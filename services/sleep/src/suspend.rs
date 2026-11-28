@@ -16,6 +16,7 @@ use crate::plan::{Plan, Step, woken_by_alarm};
 const SYSTEMD_SLEEP: &str = "/usr/lib/systemd/systemd-sleep";
 const LIDS: &str = "/proc/acpi/button/lid";
 const POWER_OFF: &str = "luft-sleep-power-off.service";
+const DRAIN: &str = "/var/lib/luft-sleep/drain";
 
 struct Alarm(OwnedFd);
 
@@ -47,6 +48,18 @@ fn lid_closed() -> Option<bool> {
     Some(state.contains("closed"))
 }
 
+fn remembered_drain() -> Option<f64> {
+    fs::read_to_string(DRAIN).ok()?.trim().parse().ok()
+}
+
+fn remember_drain(plan: &Plan) {
+    if let Some(drain) = plan.learned()
+        && let Err(error) = fs::write(DRAIN, drain.to_string())
+    {
+        eprintln!("Couldn't remember how fast the battery drains: {error}");
+    }
+}
+
 fn sleep() -> anyhow::Result<()> {
     let status = Command::new(SYSTEMD_SLEEP).arg("suspend").status()?;
     if !status.success() {
@@ -71,7 +84,7 @@ pub fn run() -> anyhow::Result<()> {
     };
     let alarm = Alarm::new().context("Couldn't set a wake-up alarm")?;
     let closed_lid = lid_closed() == Some(true);
-    let (mut plan, mut wait) = Plan::start(boot_time(), reading);
+    let (mut plan, mut wait) = Plan::start(boot_time(), reading, remembered_drain());
     loop {
         let due = boot_time() + wait;
         alarm.ring_in(wait)?;
@@ -83,7 +96,9 @@ pub fn run() -> anyhow::Result<()> {
         let Some(reading) = battery::read() else {
             return Ok(());
         };
-        match plan.woke(woke.max(due), reading) {
+        let step = plan.woke(woke.max(due), reading);
+        remember_drain(&plan);
+        match step {
             Step::SleepFor(next) => {
                 eprintln!(
                     "Battery at {:.0}%, sleeping again for {} minutes",

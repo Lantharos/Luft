@@ -106,19 +106,7 @@ impl Swaps {
     }
 
     fn activate(&self, index: u32) -> Result<()> {
-        let path = CString::new(self.path(index).as_os_str().as_bytes())?;
-        let priority = HIGHEST_PRIORITY.saturating_sub(index) as i32;
-        // SAFETY: path is a valid NUL-terminated string that outlives the call.
-        if unsafe {
-            libc::swapon(
-                path.as_ptr(),
-                SWAP_FLAG_PREFER | SWAP_FLAG_DISCARD | priority,
-            )
-        } != 0
-        {
-            return Err(io::Error::last_os_error()).context("the kernel didn't take it as swap");
-        }
-        Ok(())
+        swap_on(&self.path(index), HIGHEST_PRIORITY.saturating_sub(index))
     }
 
     pub fn remove(&mut self, index: u32) -> Result<()> {
@@ -135,7 +123,17 @@ impl Swaps {
     }
 }
 
-fn header(size: u64, page: usize) -> io::Result<Vec<u8>> {
+pub fn swap_on(target: &Path, priority: u32) -> Result<()> {
+    let path = CString::new(target.as_os_str().as_bytes())?;
+    let flags = SWAP_FLAG_PREFER | SWAP_FLAG_DISCARD | priority as i32;
+    // SAFETY: path is a valid NUL-terminated string that outlives the call.
+    if unsafe { libc::swapon(path.as_ptr(), flags) } != 0 {
+        return Err(io::Error::last_os_error()).context("the kernel didn't take it as swap");
+    }
+    Ok(())
+}
+
+pub fn header(size: u64, page: usize) -> io::Result<Vec<u8>> {
     let mut header = vec![0; page];
     let last_page = (size / page as u64 - 1) as u32;
     header[1024..1028].copy_from_slice(&HEADER_VERSION.to_ne_bytes());

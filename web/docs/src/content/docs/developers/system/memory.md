@@ -24,7 +24,9 @@ The files live in `/var/swap`, numbered from 0. On btrfs, `luft-swap prepare` ma
 
 `luft-swap` checks every 10 seconds, every second while less than 3 GB of swap is free, and at once when tasks wait on memory for 100 ms within 2 seconds, so swap grows before it is needed rather than when it's already full. At start it turns file 0 back on and deletes any other file left from before; after a restart of the service it takes over the files that are still on.
 
-Swap is only made when the filesystem holding `/var` sits on dm-crypt: the mount's device, or a partition of it, is a `CRYPT-` device-mapper target, or everything below it is. A drive without encryption, or a live system on a USB stick, gets no swap at all, and so zswap has nothing to write to. Hibernation stays off.
+Swap files are only made when the filesystem holding `/var` sits on dm-crypt: the mount's device, or a partition of it, is a `CRYPT-` device-mapper target, or everything below it is. Everywhere else, on a drive without encryption, such as a Luft that replaced another Linux in its own subvolume, or the live USB, where `/var` is an overlay in memory, `luft-swap prepare` sets up zram as Luft had before: as much as the computer has memory, at most 8 GB, compressed with zstd, with swappiness 180 and no read-ahead. zswap stays off there, since it would compress pages twice. Hibernation stays off everywhere.
+
+Encrypting swap files on such a drive with a key made at each start, through a loop device and dm-crypt, was tried and froze the computer under memory pressure: writing out a swap page then needs the loop device's worker and the filesystem below it to allocate memory, which is exactly what is running out. Mapping the file's blocks on the partition directly avoids that, but btrfs can move those blocks when it balances or shrinks, which Disks does when it resizes Luft, and nothing would stop it from overwriting other files then.
 
 The policy in `luft-swap.cil` labels `/var/swap` and its files `swapfile_t`. A new btrfs subvolume starts out unlabelled, so `luft-swap prepare` runs `restorecon` on the folder at every start, and the files made in it inherit its label.
 

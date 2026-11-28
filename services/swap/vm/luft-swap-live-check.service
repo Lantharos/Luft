@@ -1,0 +1,11 @@
+[Unit]
+Description=Check that the live session swaps to compressed memory
+ConditionPathIsMountPoint=/run/initramfs/live
+After=luft-swap.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/luft-swap-compressed-check "the live session"
+
+[Install]
+WantedBy=multi-user.target

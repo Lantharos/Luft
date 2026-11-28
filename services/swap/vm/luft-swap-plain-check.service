@@ -1,11 +1,11 @@
 [Unit]
-Description=Check that luft-swap leaves a drive without encryption alone
+Description=Check that luft-swap keeps swap off a drive without encryption
 ConditionKernelCommandLine=luft.swap-check=plain
 After=luft-swap.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/libexec/luft-swap-plain-check
+ExecStart=/usr/libexec/luft-swap-compressed-check "a drive without encryption"
 
 [Install]
 WantedBy=multi-user.target

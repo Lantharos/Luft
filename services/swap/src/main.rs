@@ -3,6 +3,7 @@ mod place;
 mod plan;
 mod system;
 mod wake;
+mod zram;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -34,7 +35,7 @@ fn main() -> ExitCode {
 
 fn run(directory: &Path) -> Result<()> {
     if !directory.is_dir() || !place::encrypted(directory)? {
-        eprintln!("Memory isn't swapped to this drive, since it isn't encrypted");
+        eprintln!("Swapping to compressed memory, since the drive isn't encrypted");
         return Ok(());
     }
     system::turn_on_zswap();

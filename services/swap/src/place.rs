@@ -11,6 +11,7 @@ use rustix::fs::{StatFs, fstatfs, major, minor};
 use rustix::ioctl::{Setter, ioctl, opcode};
 
 use crate::plan::Drive;
+use crate::zram;
 
 pub const DIRECTORY: &str = "/var/swap";
 const BTRFS_MAGIC: i64 = 0x9123_683e;
@@ -19,6 +20,7 @@ const BTRFS_SUBVOL_CREATE: u8 = 14;
 const BTRFS_NAME_LIMIT: usize = 4088;
 const SYSFS_BLOCK: &str = "/sys/dev/block";
 const RESTORECON: &str = "/usr/sbin/restorecon";
+const MODPROBE: &str = "/usr/sbin/modprobe";
 
 #[repr(C)]
 struct VolumeArguments {
@@ -44,10 +46,13 @@ pub fn drive(directory: &Path) -> io::Result<Drive> {
 }
 
 pub fn prepare(directory: &Path) -> Result<()> {
-    if !directory.exists() {
-        if !encrypted(directory)? {
-            return Ok(());
+    if !encrypted(directory)? {
+        if !Command::new(MODPROBE).arg("zram").status()?.success() {
+            bail!("modprobe couldn't load zram");
         }
+        return zram::start(crate::system::memory()?.total);
+    }
+    if !directory.exists() {
         create(directory)?;
     }
     let labelled = Command::new(RESTORECON).arg("-R").arg(directory).status()?;

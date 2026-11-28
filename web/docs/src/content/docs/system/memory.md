@@ -18,7 +18,7 @@ Luft keeps the app you're using fast, even when the apps you've opened need more
 
 Memory that hasn't been touched for a while is compressed, and what stays cold after that moves to swap files on your drive. Luft starts with 4 GB of swap and adds more before it runs out, up to as much as the computer has memory, while always leaving a tenth of the drive free. Swap it added goes away again once nothing needs it.
 
-Swap is only ever written to an encrypted drive. If Luft isn't [encrypted](/security/encrypting/), it doesn't swap to the drive at all.
+Swap is only ever written to an encrypted drive. If Luft isn't [encrypted](/security/encrypting/), or runs from the USB stick, it swaps to compressed memory instead, up to 8 GB.
 
 ## The app in front comes first
 

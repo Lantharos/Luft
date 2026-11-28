@@ -250,6 +250,8 @@ export const commands = {
 		level: number,
 	}, options?: CallOptions) => invoke<null>("display_set_brightness", params, options),
 	displayState: (options?: CallOptions) => invoke<Displays>("display_state", {}, options),
+	eraseAvailable: (options?: CallOptions) => invoke<boolean>("erase_available", {}, options),
+	eraseEverything: (options?: CallOptions) => invoke<null>("erase_everything", {}, options),
 	extensions: (options?: CallOptions) => invoke<Extension[]>("extensions", {}, options),
 	extensionsAct: (params: {
 		id: string,
@@ -1059,6 +1061,8 @@ export type Disk = {
 	encrypted: boolean,
 	encrypting: EncryptingState,
 	progress: number,
+	newKey: NewKeyState,
+	newKeyProgress: number,
 	canEncrypt: boolean,
 	tpmUnlocks: boolean,
 	unlock: UnlockMethod[],
@@ -1518,6 +1522,8 @@ export type Network = {
 };
 
 export type NetworkType = "home" | "public";
+
+export type NewKeyState = "no" | "underway" | "waiting";
 
 export type NewNetwork = {
 	connection: string,

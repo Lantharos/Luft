@@ -1,14 +1,17 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use serde::Deserialize;
 
 use crate::paths;
 use crate::system::host::command::Tool;
+use crate::system::secrets::scratch::Scratch;
+use crate::system::secrets::secret::Secret;
 
 pub const SYSTEMD_CRYPTSETUP: &str = "/usr/bin/systemd-cryptsetup";
 const COPIED_HEADER: &str = "/run/trustd/copied-header";
+const ROOT_MAPPING: &str = "root";
 
 #[derive(Deserialize)]
 struct Metadata {
@@ -39,6 +42,8 @@ pub struct Token {
     pub tpm2_pcrs: Vec<u32>,
     #[serde(default)]
     pub filesystem: String,
+    #[serde(default)]
+    pub key: String,
 }
 
 #[derive(Deserialize)]
@@ -55,6 +60,7 @@ struct Segment {
 pub enum Direction {
     Encrypt,
     Decrypt,
+    NewKey,
 }
 
 #[derive(Clone)]
@@ -117,6 +123,7 @@ fn progress(segments: &BTreeMap<String, Segment>, direction: Direction, device_s
     let wanted = match direction {
         Direction::Encrypt => "crypt",
         Direction::Decrypt => "linear",
+        Direction::NewKey => return 0.0,
     };
     let mut done = 0u64;
     let mut data_start = u64::MAX;
@@ -159,6 +166,7 @@ pub fn read(device: &Path, detached: Option<&Path>, device_size: u64) -> Result<
     let reencrypting = metadata.keyslots.values().find_map(|slot| {
         (slot.kind == "reencrypt").then_some(match slot.mode.as_deref() {
             Some("decrypt") => Direction::Decrypt,
+            Some("reencrypt") => Direction::NewKey,
             _ => Direction::Encrypt,
         })
     });
@@ -205,4 +213,27 @@ pub fn copy_header(from: &Path, to: &Path) -> Result<()> {
         .status();
     let _ = std::fs::remove_file(COPIED_HEADER);
     restored
+}
+
+/// Opens Luft's partition as the startup would. systemd measures the volume key by
+/// opening the disk with that one key, which a disk between two volume keys can't
+/// be, so `measured` is false while it gets a new one.
+pub fn attach_root(partition: &Path, key: &Secret, measured: bool) -> Result<()> {
+    let scratch = Scratch::empty()?;
+    let key_file = scratch.write("key", key)?;
+    Tool::new(SYSTEMD_CRYPTSETUP)
+        .args(["attach", ROOT_MAPPING])
+        .arg(partition)
+        .arg(&key_file)
+        .arg(if measured {
+            "discard,tpm2-measure-pcr=yes"
+        } else {
+            "discard"
+        })
+        .status()
+        .context("Luft's partition couldn't be opened")?;
+    Tool::new("udevadm")
+        .args(["trigger", "--action=change", "--settle"])
+        .arg(partition)
+        .status()
 }

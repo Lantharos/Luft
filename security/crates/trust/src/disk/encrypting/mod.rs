@@ -1,5 +1,5 @@
 mod initrd;
-mod request;
+pub mod request;
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;

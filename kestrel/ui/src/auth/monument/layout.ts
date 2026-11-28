@@ -25,6 +25,7 @@ interface MonumentParts {
   auth: Clutter.Actor;
   side: Clutter.Actor;
   controls: Clutter.Actor;
+  widestTimes: () => string[];
 }
 
 interface Placement {
@@ -117,9 +118,20 @@ export class MonumentLayout extends Clutter.LayoutManager {
 
   private fittingClock(room: number): number {
     if (!this.shownSize) return Infinity;
-    const [, natural] = this.parts.time.get_preferred_width(-1);
     const { scaleFactor } = St.ThemeContext.get_for_stage(global.stage);
-    return Math.floor(room * this.shownSize / (natural / scaleFactor));
+    const widest = this.widestTimeWidth() / scaleFactor;
+    const fitting = Math.floor(room * this.shownSize / widest);
+    return widest <= room && fitting - this.shownSize <= 1 ? this.shownSize : fitting;
+  }
+
+  private widestTimeWidth(): number {
+    const layout = this.parts.time.clutter_text.get_layout().copy();
+    layout.set_width(-1);
+    layout.set_ellipsize(Pango.EllipsizeMode.NONE);
+    return Math.max(...this.parts.widestTimes().map(text => {
+      layout.set_text(text, -1);
+      return layout.get_pixel_size()[0];
+    }));
   }
 
   private sizeClock(size: number): void {

@@ -26,7 +26,7 @@ export class Monument {
 
   constructor({ root, auth, side, controls, actionMode, preparePrompt, asleep, focusPrompt }: MonumentOptions) {
     const { time, date } = this.clock;
-    this.layout = new MonumentLayout({ time, date, auth, side, controls });
+    this.layout = new MonumentLayout({ time, date, auth, side, controls, widestTimes: () => this.clock.widestTimes });
     for (const part of [time, date, side, auth, controls]) this.actor.add_child(part);
     this.actor.layout_manager = this.layout;
     this.wake = new MonumentWake({ actor: root, layout: this.layout, actionMode, preparePrompt, asleep, focusPrompt });

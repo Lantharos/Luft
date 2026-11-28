@@ -28,7 +28,9 @@ class InstallState {
 	user = $state('');
 	fullName = $state('');
 	hostname = $state('');
+	private password = '';
 	intent = $state<Intent | null>(null);
+	forSomeoneElse = $state(false);
 	replacing = $state<LinuxSystem | null>(null);
 	movingBox = $state<MovingBox | null>(null);
 	target = $state<Target | null>(null);
@@ -79,7 +81,13 @@ class InstallState {
 		this.startError = '';
 		try {
 			await commands.installerInstall(
-				{ target, variant: this.hardware.nvidia ? 'nvidia' : 'default', windows: $state.snapshot(this.windowsChoices), encryption },
+				{
+					target,
+					variant: this.hardware.nvidia ? 'nvidia' : 'default',
+					windows: $state.snapshot(this.windowsChoices),
+					encryption,
+					forSomeoneElse: this.forSomeoneElse
+				},
 				WAIT_FOR_PERSON
 			);
 			this.replacing = target.kind === 'replace' ? (this.systems.find((system) => system.id === target.system) ?? null) : null;
@@ -98,24 +106,36 @@ class InstallState {
 		return `${name || NAME_FALLBACK}-${this.hardware.portable ? 'laptop' : 'computer'}`;
 	}
 
+	private regional() {
+		return {
+			locale: regional.language.locale,
+			keyboard: $state.snapshot(regional.keyboard),
+			timezone: regional.zone,
+			hostname: this.hostname || this.suggestHostname(this.user || this.replacing?.owner?.name || '')
+		};
+	}
+
 	configure() {
-		return commands.installerConfigure(
-			{
-				locale: regional.language.locale,
-				keyboard: $state.snapshot(regional.keyboard),
-				timezone: regional.zone,
-				hostname: this.hostname || this.suggestHostname(this.user || this.replacing?.owner?.name || '')
-			},
-			WAIT_FOR_PERSON
-		);
+		return commands.installerConfigure(this.regional(), WAIT_FOR_PERSON);
 	}
 
 	async createAccount(name: string, fullName: string, password: string, hostname: string) {
 		this.user = name;
 		this.fullName = fullName;
 		this.hostname = hostname;
+		if (this.status?.phase === 'unclaimed') {
+			this.password = password;
+			return;
+		}
 		await this.configure();
 		await commands.installerAccount({ name, fullName, password }, WAIT_FOR_PERSON);
+	}
+
+	claim(recoveryKey: string, passphrase: string) {
+		return commands.installerClaim(
+			{ regional: this.regional(), account: { name: this.user, fullName: this.fullName, password: this.password }, recoveryKey, passphrase },
+			WAIT_FOR_PERSON
+		);
 	}
 
 	encryptable(target: Target) {

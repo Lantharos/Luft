@@ -25,6 +25,12 @@
 	let problem = $state('');
 	let showingDetails = $state(false);
 	let fromStick = $derived(!install.intent);
+	let installed = $derived.by(() => {
+		if (install.forSomeoneElse && code) return { title: 'setup-secure-boot-finish-title', description: fromStick ? 'setup-handover-secure-boot-stick' : 'setup-handover-secure-boot' };
+		if (install.forSomeoneElse) return { title: 'setup-finishing-installed-title', description: fromStick ? 'setup-handover-restart-stick' : 'setup-handover-restart' };
+		if (code) return { title: 'setup-finishing-installed-title', description: fromStick ? 'setup-finishing-secure-boot-stick' : 'setup-finishing-secure-boot' };
+		return { title: 'setup-finishing-installed-title', description: fromStick ? 'setup-finishing-restart-started-stick' : 'setup-finishing-restart' };
+	});
 
 	async function restartNow() {
 		problem = '';
@@ -56,10 +62,7 @@
 		</Dialog>
 	{/if}
 {:else if install.finished && code}
-	<StepFrame
-		title={t('setup-finishing-installed-title')}
-		description={t(fromStick ? 'setup-finishing-secure-boot-stick' : 'setup-finishing-secure-boot')}
-	>
+	<StepFrame title={t(installed.title)} description={t(installed.description)}>
 		<EnrollSteps {code} />
 		{#if problem}
 			<p class="mt-5 text-[13.5px] text-[var(--danger)]">{problem}</p>
@@ -69,10 +72,7 @@
 		{/snippet}
 	</StepFrame>
 {:else if install.finished}
-	<StepFrame
-		title={t('setup-finishing-installed-title')}
-		description={t(fromStick ? 'setup-finishing-restart-started-stick' : 'setup-finishing-restart')}
-	>
+	<StepFrame title={t(installed.title)} description={t(installed.description)}>
 		{#if problem}
 			<p class="text-[13.5px] text-[var(--danger)]">{problem}</p>
 		{/if}

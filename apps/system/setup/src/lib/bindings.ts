@@ -15,6 +15,12 @@ export const commands = {
 		fullName: string,
 		password: string,
 	}, options?: CallOptions) => invoke<null>("installer_account", params, options),
+	installerClaim: (params: {
+		regional: Regional,
+		account: Account,
+		recoveryKey: string,
+		passphrase: string,
+	}, options?: CallOptions) => invoke<null>("installer_claim", params, options),
 	installerConfigure: (params: {
 		locale: string,
 		keyboard: Keyboard,
@@ -27,7 +33,9 @@ export const commands = {
 		variant: string,
 		windows?: WindowsChoices,
 		encryption?: Encryption | null,
+		forSomeoneElse?: boolean,
 	}, options?: CallOptions) => invoke<null>("installer_install", params, options),
+	installerLeaveToOwner: (options?: CallOptions) => invoke<null>("installer_leave_to_owner", {}, options),
 	installerNetworkType: (params: {
 		connection: string,
 		networkType: string,
@@ -142,6 +150,7 @@ export const commands = {
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("session_open_disks", params, options),
 	sessionRestart: (options?: CallOptions) => invoke<null>("session_restart", {}, options),
+	sessionShutDown: (options?: CallOptions) => invoke<null>("session_shut_down", {}, options),
 	trustEnroll: (options?: CallOptions) => invoke<string>("trust_enroll", {}, options),
 	trustKeyDrives: (options?: CallOptions) => invoke<KeyDrive[]>("trust_key_drives", {}, options),
 	trustPrintKey: (params: {
@@ -168,6 +177,12 @@ export const events = {
 	networkChanged: (callback: (payload: Network) => void) => listen<Network>("network.changed", callback),
 	networkFailed: (callback: (payload: Failure) => void) => listen<Failure>("network.failed", callback),
 	trustKeyDrivesChanged: (callback: (payload: KeyDrive[]) => void) => listen<KeyDrive[]>("trust.keyDrivesChanged", callback),
+};
+
+export type Account = {
+	name: string,
+	fullName: string,
+	password: string,
 };
 
 export type Airplane = {
@@ -458,7 +473,7 @@ export type Palette = {
 	taskbar: import("@luft/ui").TaskbarLooks,
 };
 
-export type Phase = "live" | "first-boot" | "installed";
+export type Phase = "live" | "handover" | "unclaimed" | "first-boot" | "installed";
 
 export type PortNetworks = "home" | "anywhere";
 
@@ -489,6 +504,13 @@ export type Radio = {
 };
 
 export type Reason = "password" | "other";
+
+export type Regional = {
+	locale: string,
+	keyboard: Keyboard,
+	timezone: string,
+	hostname: string,
+};
 
 /**
  *  Where the Luft being installed stands: still early, a nightly, and whether a
@@ -549,6 +571,8 @@ export type TrustState = {
 	key: SigningKey,
 	keyAvailable: boolean,
 	tpm: boolean,
+	tpmUnlocks: boolean,
+	sealed: boolean,
 };
 
 export type Typography = {

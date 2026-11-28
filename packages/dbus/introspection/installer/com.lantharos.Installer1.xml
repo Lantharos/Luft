@@ -20,6 +20,18 @@
     </method>
     <method name="FinishFirstBoot">
     </method>
+    <method name="LeaveToOwner">
+    </method>
+    <method name="Claim">
+      <arg name="regional" type="s" direction="in"/>
+      <arg name="name" type="s" direction="in"/>
+      <arg name="full_name" type="s" direction="in"/>
+      <arg name="password" type="s" direction="in"/>
+      <arg name="recovery_key" type="s" direction="in"/>
+      <arg name="passphrase" type="s" direction="in"/>
+    </method>
+    <method name="Erase">
+    </method>
     <method name="SetNetworkType">
       <arg name="network" type="o" direction="in"/>
       <arg name="kind" type="s" direction="in"/>

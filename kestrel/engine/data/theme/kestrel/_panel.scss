@@ -72,7 +72,7 @@
 
 .kestrel-running-dot { margin: 0; border-radius: 2px; transition-duration: $motion-quick; }
 .kestrel-task-attention { border-radius: 12px; background-color: rgba(255, 150, 40, 0.62); }
-.kestrel-task-badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background-color: $danger; color: $on_danger; font-size: 10px; font-weight: 700; font-feature-settings: "tnum"; text-align: center; }
+.kestrel-task-badge { min-width: 8px; height: 16px; padding: 0 4px; border-radius: 999px; background-color: $danger; color: $on_danger; font-size: 10px; font-weight: 700; font-feature-settings: "tnum"; text-align: center; }
 .kestrel-task-progress, .kestrel-task-progress-fill { border-radius: 999px; }
 .kestrel-peek { width: 8px; padding: 0; border-radius: 0; background-color: transparent; box-shadow: none; transition-duration: $motion-tap; }
 

@@ -23,6 +23,7 @@ pub struct Hardware {
     on_battery: bool,
     touchpad: bool,
     fingerprint: bool,
+    security_key: bool,
 }
 
 fn read(path: &Path) -> String {
@@ -63,5 +64,6 @@ pub async fn detect() -> Hardware {
             .unwrap_or(false),
         touchpad: has_touchpad(),
         fingerprint: luft_fingerprint::reader_present().await,
+        security_key: luft_security_keys::plugged_in().await,
     }
 }

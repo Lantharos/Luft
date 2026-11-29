@@ -16,6 +16,7 @@
 	let addingKey = $state(false);
 	let keyAdded = $state(false);
 
+	let reads = $derived(setup.hardware.fingerprint);
 	let phase = $derived(enrollment?.phase ?? 'choosing');
 	let enrolled = $derived(reader?.enrolled ?? []);
 	let added = $derived(enrolled.length > 0);
@@ -53,21 +54,23 @@
 </script>
 
 <StepFrame
-	title={t('setup-fingerprint-title')}
-	description={t('setup-fingerprint-description')}
+	title={t(reads ? 'setup-fingerprint-title' : 'setup-security-key-title')}
+	description={t(reads ? 'setup-fingerprint-description' : 'setup-security-key-description')}
 	onback={phase === 'choosing' ? undefined : choose}
 >
 	{#if phase === 'choosing'}
-		<div class="flex items-center gap-4 text-[14px] leading-relaxed text-[var(--text-soft)]">
-			<span class="grid h-14 w-14 flex-none place-items-center rounded-[18px] bg-[var(--accent-soft)] text-[var(--accent)]"><FingerprintIcon size={26} /></span>
-			<div class="flex flex-1 items-center justify-between gap-4">
-				<span>{t(added ? 'setup-fingerprint-another' : 'setup-fingerprint-which')}</span>
-				<Select label={t('setup-fingerprint-finger')} {options} value={finger} onchange={(next) => (finger = next)} />
+		{#if reads}
+			<div class="flex items-center gap-4 text-[14px] leading-relaxed text-[var(--text-soft)]">
+				<span class="grid h-14 w-14 flex-none place-items-center rounded-[18px] bg-[var(--accent-soft)] text-[var(--accent)]"><FingerprintIcon size={26} /></span>
+				<div class="flex flex-1 items-center justify-between gap-4">
+					<span>{t(added ? 'setup-fingerprint-another' : 'setup-fingerprint-which')}</span>
+					<Select label={t('setup-fingerprint-finger')} {options} value={finger} onchange={(next) => (finger = next)} />
+				</div>
 			</div>
-		</div>
+		{/if}
 		<button
 			type="button"
-			class="mt-3 flex w-full items-center gap-4 rounded-[18px] text-left text-[14px] text-[var(--text-soft)] transition-colors enabled:hover:bg-[var(--surface-hover)]"
+			class="flex {reads ? 'mt-3' : ''} w-full items-center gap-4 rounded-[18px] text-left text-[14px] text-[var(--text-soft)] transition-colors enabled:hover:bg-[var(--surface-hover)]"
 			disabled={keyAdded}
 			onclick={() => (addingKey = true)}
 		>
@@ -85,7 +88,7 @@
 			<button type="button" class="button primary large px-6" onclick={() => flow.next()}>{t('setup-continue')}</button>
 		{:else}
 			<button type="button" class="plain-button large" onclick={skip}>{t(added || keyAdded ? 'setup-continue' : 'setup-not-now')}</button>
-			{#if phase === 'choosing'}
+			{#if phase === 'choosing' && reads}
 				<button type="button" class="button primary large px-6" disabled={!options.length} onclick={start}>{t('setup-fingerprint-add')}</button>
 			{:else if phase === 'failed' && enrollment?.needsOtherFinger}
 				<button type="button" class="button primary large px-6" onclick={choose}>{t('setup-fingerprint-choose-another')}</button>

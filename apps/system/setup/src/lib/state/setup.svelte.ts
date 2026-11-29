@@ -10,7 +10,7 @@ function firstBootSkips(trust: TrustState | null, hardware: Hardware, newNetwork
 	const skips: Step[] = [];
 	if (!newNetworks.length) skips.push('network-type');
 	if (!trust || trust.secureBoot !== 'on' || trust.key === 'enrolled' || !trust.keyAvailable) skips.push('secure-boot');
-	if (!hardware.fingerprint) skips.push('fingerprint');
+	if (!hardware.fingerprint && !hardware.securityKey) skips.push('fingerprint');
 	return skips;
 }
 

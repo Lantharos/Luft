@@ -335,6 +335,7 @@ export type Hardware = {
 	onBattery: boolean,
 	touchpad: boolean,
 	fingerprint: boolean,
+	securityKey: boolean,
 };
 
 export type Hints = {

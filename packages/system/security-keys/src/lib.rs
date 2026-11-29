@@ -90,15 +90,20 @@ pub async fn service() -> zbus::Result<Proxy<'static>> {
     .await
 }
 
+async fn plugged() -> zbus::Result<(bool, bool, bool)> {
+    service()
+        .await?
+        .call::<_, _, (bool, bool, bool)>("FindSecurityKey", &())
+        .await
+}
+
+/// Whether a key that can sign in is plugged in right now.
+pub async fn plugged_in() -> bool {
+    plugged().await.is_ok_and(|(found, _, _)| found)
+}
+
 async fn find(Empty {}: Empty) -> Result<FoundSecurityKey, String> {
-    let (found, has_pin, checks_fingerprints) = async {
-        service()
-            .await?
-            .call::<_, _, (bool, bool, bool)>("FindSecurityKey", &())
-            .await
-    }
-    .await
-    .map_err(|error| explain(&error))?;
+    let (found, has_pin, checks_fingerprints) = plugged().await.map_err(|error| explain(&error))?;
     Ok(FoundSecurityKey {
         found,
         has_pin,

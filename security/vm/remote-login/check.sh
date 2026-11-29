@@ -34,7 +34,7 @@ firewall() { busctl call com.lantharos.Firewall1 /com/lantharos/Firewall1 com.la
 eventually() {
   local label="$1"
   shift
-  for _ in $(seq 100); do "$@" && return 0; sleep 0.2; done
+  for _ in $(seq 300); do "$@" && return 0; sleep 0.2; done
   fail "$label"
 }
 

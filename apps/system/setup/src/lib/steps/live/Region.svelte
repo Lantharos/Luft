@@ -13,7 +13,7 @@
 	let languageNames = $derived(new Intl.DisplayNames(i18n.locale, { type: 'language', languageDisplay: 'standard' }));
 </script>
 
-<StepFrame title={t('setup-region-title')} description={regional.description}>
+<StepFrame title={t(flow.phase === 'unclaimed' ? 'setup-region-yours-title' : 'setup-region-title')} description={regional.description}>
 	<div class="flex flex-col gap-2.5">
 		<Picker
 			icon={Languages}

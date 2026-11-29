@@ -30,6 +30,7 @@ setup-picker-no-match = Nothing matches
 ## Welcome step: language, keyboard and time zone
 
 setup-region-title = Welcome to Luft
+setup-region-yours-title = Your language and region
 setup-region-language = Language
 setup-region-keyboard = Keyboard
 setup-region-time-zone = Time zone

@@ -51,7 +51,7 @@
 			{#if done}
 				{t('settings-users-keys-card-added')}
 			{:else if card}
-				{card.name ? t('settings-users-keys-card-pin-named', { name: card.name }) : t('settings-users-keys-card-pin')}
+				{t('settings-users-keys-card-pin')}
 			{:else}
 				{t('settings-users-keys-insert-card')}
 			{/if}

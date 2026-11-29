@@ -119,7 +119,6 @@ settings-users-keys-remove-card-title = Remove this smart card?
 settings-users-keys-remove-last = If it’s the last way you sign in besides your password, password sign-in turns back on.
 settings-users-keys-insert-card = Insert your smart card into the reader.
 settings-users-keys-card-pin = Enter your card’s PIN.
-settings-users-keys-card-pin-named = Enter the PIN of { $name }.
 settings-users-keys-card-added = Your smart card can now sign in and unlock. Taking it out locks the screen.
 # Switch that turns signing in with the password on and off
 settings-users-keys-password = Sign in with your password

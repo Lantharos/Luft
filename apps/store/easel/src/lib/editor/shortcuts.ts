@@ -2,6 +2,7 @@ import { t } from '@luft/i18n';
 import type { App } from '#lib/app/app.svelte.js';
 import { invertSelection, eraseSelection, selectAll } from '#lib/document/actions.js';
 import { copyImage, cutImage, pasteImage } from '#lib/files/clipboard.js';
+import { printImage } from '#lib/files/print.js';
 import type { Editor } from './editor.svelte';
 import { TOOLS } from './tools';
 
@@ -29,6 +30,7 @@ export function editorShortcut(app: App, editor: Editor, event: KeyboardEvent) {
 		if (key === 's') return run(() => app.save(event.shiftKey));
 		if (key === 'o') return run(() => app.chooseAndOpen());
 		if (key === 'e') return run(() => (app.dialog = 'export'));
+		if (key === 'p') return run(() => app.working(() => printImage(doc)));
 		if (key === 'a') return run(() => selectAll(doc));
 		if (key === 'd') return run(() => doc.clearSelection(t('easel-history-deselect')));
 		if (key === 'i' && event.shiftKey) return run(() => invertSelection(doc));

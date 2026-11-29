@@ -26,6 +26,7 @@ easel-redo = Redo
 easel-save = Save
 easel-save-as = Save as…
 easel-export = Export
+easel-print = Print
 easel-history = History
 easel-resize = Resize image
 easel-resize-apply = Resize

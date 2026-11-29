@@ -9,6 +9,7 @@
 	import type { Editor } from './editor.svelte';
 	import ZoomMenu from './ZoomMenu.svelte';
 	import { upscale } from '#lib/ai/actions.js';
+	import { printImage } from '#lib/files/print.js';
 	import { FILTERS, filterName } from '#lib/filters/filters.js';
 
 	interface Props {
@@ -41,6 +42,7 @@
 		{#snippet children(close)}
 			<MenuItem onclick={() => (close(), app.save())}>{t('easel-save')}</MenuItem>
 			<MenuItem onclick={() => (close(), app.save(true))}>{t('easel-save-as')}</MenuItem>
+			<MenuItem onclick={() => (close(), void app.working(() => printImage(doc)))}>{t('easel-print')}</MenuItem>
 			<MenuSeparator />
 			<MenuItem onclick={() => (close(), (app.dialog = 'history'))}>{t('easel-history')}</MenuItem>
 			<MenuItem onclick={() => (close(), (app.dialog = 'resize'))}>{t('easel-resize')}</MenuItem>

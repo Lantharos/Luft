@@ -7,7 +7,7 @@ import { uploadBitmap } from './pixels';
 
 const PNG = 'image/png';
 
-export async function pngOf(pixels: Uint8Array, width: number, height: number) {
+export function straightImage(pixels: Uint8Array, width: number, height: number) {
 	const straight = new Uint8ClampedArray(pixels.length);
 	for (let at = 0; at < pixels.length; at += 4) {
 		const alpha = pixels[at + 3];
@@ -17,8 +17,12 @@ export async function pngOf(pixels: Uint8Array, width: number, height: number) {
 		straight[at + 2] = pixels[at + 2] * scale;
 		straight[at + 3] = alpha;
 	}
+	return new ImageData(straight, width, height);
+}
+
+export async function pngOf(pixels: Uint8Array, width: number, height: number) {
 	const canvas = new OffscreenCanvas(width, height);
-	canvas.getContext('2d')!.putImageData(new ImageData(straight, width, height), 0, 0);
+	canvas.getContext('2d')!.putImageData(straightImage(pixels, width, height), 0, 0);
 	return canvas.convertToBlob({ type: PNG });
 }
 

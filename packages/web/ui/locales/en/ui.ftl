@@ -170,3 +170,29 @@ ui-passphrase-mismatch = The passphrases don’t match
 
 # Shown while checking whether a disk can be encrypted
 ui-encryption-checking = Checking
+
+## Security keys
+
+ui-security-key-add-title = Add a security key
+ui-security-key-plug-in = Plug in your security key.
+ui-security-key-enter-pin = Enter your security key’s PIN.
+ui-security-key-choose-pin = Your key has no PIN yet. Choose one, at least 4 characters.
+ui-security-key-ready = Your key checks your fingerprint itself.
+ui-security-key-waiting = Getting your key ready
+ui-security-key-touch = Touch your security key.
+ui-security-key-touch-again = Touch it once more.
+ui-security-key-added = Your security key can now sign in and unlock.
+ui-security-key-pin-confirm = Confirm PIN
+ui-security-key-pin-mismatch = The PINs don’t match
+ui-sign-in-add = Add
+ui-sign-in-pin = PIN
+ui-sign-in-not-authorized = You need to confirm it’s you first
+ui-sign-in-no-key = Plug in a security key that supports FIDO2
+ui-sign-in-no-card = Insert a smart card with a certificate on it
+ui-sign-in-wrong-pin = That PIN didn’t work
+ui-sign-in-blocked = The PIN is blocked after too many wrong tries
+ui-sign-in-pin-too-simple = This PIN is too simple for your key
+ui-sign-in-timed-out = The key wasn’t touched in time
+ui-sign-in-already-added = This one is already added
+ui-sign-in-nothing-else = Add a security key, smart card or fingerprint first
+ui-sign-in-failed = That didn’t work. Try again.

@@ -51,7 +51,12 @@ async fn enroll(events: Events, Finger { finger }: Finger) -> Result<(), String>
     installer::call("EnrollFingerprint", &(finger,)).await
 }
 
+async fn enroll_security_key(pin: String) -> zbus::Result<String> {
+    INSTALLER.change("EnrollSecurityKey", &(pin,)).await
+}
+
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
+    let window = luft_security_keys::register(window, events, enroll_security_key);
     luft_fingerprint::register_reader(window)
         .bridge_event(&PROGRESS)
         .with_async("fingerprint_enroll", events, enroll)

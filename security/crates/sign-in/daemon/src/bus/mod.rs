@@ -20,6 +20,7 @@ pub const NAME: &str = "com.lantharos.SignIn1";
 pub const PATH: &str = "/com/lantharos/SignIn1";
 const ENROLL: &str = "com.lantharos.sign-in.enroll";
 const PASSWORD_OFF: &str = "com.lantharos.sign-in.password-off";
+const INSTALLER: &str = "com.lantharos.Installer1";
 
 type Enrolled = (String, String);
 
@@ -51,6 +52,20 @@ async fn authorize(
     }
 }
 
+async fn from_installer(connection: &Connection, header: &Header<'_>) -> Result<(), Error> {
+    let sender = header.sender().ok_or(Error::NotAuthorized)?;
+    let installer = DBusProxy::new(connection)
+        .await?
+        .get_name_owner(INSTALLER.try_into()?)
+        .await
+        .map_err(|_| Error::NotAuthorized)?;
+    if installer.as_str() == sender.as_str() {
+        Ok(())
+    } else {
+        Err(Error::NotAuthorized)
+    }
+}
+
 async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, Error> + Send + 'static,
 ) -> Result<T, Error> {
@@ -75,6 +90,32 @@ fn listed(person: &Person) -> (Vec<Enrolled>, Vec<Enrolled>) {
 }
 
 impl SignIn {
+    async fn add_key(
+        &self,
+        emitter: &SignalEmitter<'_>,
+        uid: u32,
+        name: String,
+        pin: String,
+    ) -> Result<String, Error> {
+        let _changing = self.changing.lock().await;
+        let known = Store::system().person(uid)?.keys;
+        let runtime = tokio::runtime::Handle::current();
+        let signals = emitter.to_owned();
+        let enrolled = blocking(move || {
+            enroll::security_key(&name, &pin, &known, |step| {
+                let _ = runtime.block_on(Self::touch_security_key(&signals, step));
+            })
+        })
+        .await?;
+        let id = enrolled.record.id.clone();
+        let person = Store::system().change(uid, |person| person.keys.push(enrolled.record))?;
+        if let Some(secret) = enrolled.secret {
+            keyring::key_added(uid, &id, secret.expose(), person.enrolled());
+        }
+        Self::changed(emitter, uid).await?;
+        Ok(id)
+    }
+
     pub fn new(idle: Arc<Idle>) -> Self {
         Self {
             idle,
@@ -152,23 +193,23 @@ impl SignIn {
         let _activity = self.idle.hold();
         authorize(connection, &header, ENROLL).await?;
         let (uid, name) = caller(connection, &header).await?;
-        let _changing = self.changing.lock().await;
-        let known = Store::system().person(uid)?.keys;
-        let runtime = tokio::runtime::Handle::current();
-        let signals = emitter.to_owned();
-        let enrolled = blocking(move || {
-            enroll::security_key(&name, &pin, &known, |step| {
-                let _ = runtime.block_on(Self::touch_security_key(&signals, step));
-            })
-        })
-        .await?;
-        let id = enrolled.record.id.clone();
-        let person = Store::system().change(uid, |person| person.keys.push(enrolled.record))?;
-        if let Some(secret) = enrolled.secret {
-            keyring::key_added(uid, &id, secret.expose(), person.enrolled());
-        }
-        Self::changed(&emitter, uid).await?;
-        Ok(id)
+        self.add_key(&emitter, uid, name, pin).await
+    }
+
+    /// Adds a key for the account `uid` that Install Luft is setting up,
+    /// which only the installer may ask for.
+    async fn add_security_key_for(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
+        uid: u32,
+        pin: String,
+    ) -> Result<String, Error> {
+        let _activity = self.idle.hold();
+        from_installer(connection, &header).await?;
+        let name = ways::user_name(uid).ok_or(Error::NotAuthorized)?;
+        self.add_key(&emitter, uid, name, pin).await
     }
 
     async fn remove_security_key(

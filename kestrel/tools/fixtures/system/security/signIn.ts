@@ -10,6 +10,7 @@ const SIGN_IN = `<node><interface name="com.lantharos.SignIn1">
   </method>
   <method name="FindSecurityKey"><arg type="b" direction="out"/><arg type="b" direction="out"/><arg type="b" direction="out"/></method>
   <method name="AddSecurityKey"><arg name="pin" type="s" direction="in"/><arg type="s" direction="out"/></method>
+  <method name="AddSecurityKeyFor"><arg name="uid" type="u" direction="in"/><arg name="pin" type="s" direction="in"/><arg type="s" direction="out"/></method>
   <method name="RemoveSecurityKey"><arg name="id" type="s" direction="in"/></method>
   <method name="FindSmartCard"><arg type="b" direction="out"/><arg type="s" direction="out"/></method>
   <method name="AddSmartCard"><arg name="pin" type="s" direction="in"/><arg type="s" direction="out"/></method>
@@ -57,6 +58,17 @@ export function publishSignIn(publish: Publish, fingers: (user: string) => strin
     then();
     return GLib.SOURCE_REMOVE;
   });
+  const addKey = (name: string, pin: string, invocation: Gio.DBusMethodInvocation) => {
+    if (pin !== KEY_PIN) {
+      invocation.return_dbus_error(`${ERRORS}.WrongPin`, 'Wrong PIN');
+      return;
+    }
+    service.emit_signal('TouchSecurityKey', new GLib.Variant('(u)', [1]));
+    after(TOUCH_TIME, () => {
+      service.emit_signal('TouchSecurityKey', new GLib.Variant('(u)', [2]));
+      after(TOUCH_TIME, () => invocation.return_value(new GLib.Variant('(s)', [added(person(name).keys, 'YubiKey 5 NFC')])));
+    });
+  };
   const service = publish(SIGN_IN, {
     Ways: (uid: number) => {
       const name = NAMES[uid] ?? me;
@@ -69,17 +81,8 @@ export function publishSignIn(publish: Publish, fingers: (user: string) => strin
       return [mine.keys, mine.cards, mine.password, others(mine, me)];
     },
     FindSecurityKey: () => [true, true, false],
-    AddSecurityKeyAsync: ([pin]: [string], invocation: Gio.DBusMethodInvocation) => {
-      if (pin !== KEY_PIN) {
-        invocation.return_dbus_error(`${ERRORS}.WrongPin`, 'Wrong PIN');
-        return;
-      }
-      service.emit_signal('TouchSecurityKey', new GLib.Variant('(u)', [1]));
-      after(TOUCH_TIME, () => {
-        service.emit_signal('TouchSecurityKey', new GLib.Variant('(u)', [2]));
-        after(TOUCH_TIME, () => invocation.return_value(new GLib.Variant('(s)', [added(person(me).keys, 'YubiKey 5 NFC')])));
-      });
-    },
+    AddSecurityKeyAsync: ([pin]: [string], invocation: Gio.DBusMethodInvocation) => addKey(me, pin, invocation),
+    AddSecurityKeyForAsync: ([uid, pin]: [number, string], invocation: Gio.DBusMethodInvocation) => addKey(NAMES[uid] ?? me, pin, invocation),
     RemoveSecurityKey: (id: string) => {
       const mine = person(me);
       mine.keys = mine.keys.filter(([known]) => known !== id);

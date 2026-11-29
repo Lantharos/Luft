@@ -5,7 +5,7 @@ sidebar:
   order: 2.7
 ---
 
-People add keys and cards in Settings and sign in with them on the login and lock screens, as [Security](/system/security/#security-keys-and-smart-cards) describes. This page is how that works.
+People add keys and cards in Settings, or a key during [the first start](/start/first-start/#signing-in), and sign in with them on the login and lock screens, as [Security](/system/security/#security-keys-and-smart-cards) describes. This page is how that works.
 
 ## The pieces
 
@@ -42,6 +42,10 @@ The keyring keeps its master key wrapped by each of these secrets in its vault h
 greetd's rules ask the login screen which way to use through `pam_kestrel_sign_in.so`, then run `pam_luft_sign_in.so`, which signs in with the key or card, turns password sign-in back on with the recovery key, or decides whether the password may be checked. The lock screen asks `kestrel-authenticate` for the `security-key`, `smart-card` or `lock-screen` rules, which do the same.
 
 After a card signs in or unlocks, the service watches its reader through pcscd. Taking the card out, or the reader with it, has logind lock every session of that person at the computer.
+
+## Adding a key during the first start
+
+Adding a key or card asks polkit (`com.lantharos.sign-in.enroll`) to confirm it's the caller. During the first start the person just chose their password, so Install Luft asks its installer service instead, which only answers for the account setup is pending for, signed in at the computer, outside a sandbox, while setup is open. The installer then calls `AddSecurityKeyFor(uid, pin)`, which `luft-sign-in` answers only for the program that owns `com.lantharos.Installer1`, a name only root may take.
 
 ## Turning off the password
 

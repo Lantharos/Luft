@@ -1,0 +1,23 @@
+[package]
+name = "luft-security-keys"
+version = "0.1.0"
+description = "Finding and adding security keys through luft-sign-in, shared by Settings and Setup"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[package.metadata.bindings]
+path = "../../web/ui/src/bindings/securityKeys.ts"
+
+[dependencies]
+futures-util.workspace = true
+luft-app.workspace = true
+sabine.workspace = true
+serde.workspace = true
+specta.workspace = true
+tokio = { workspace = true, features = ["time"] }
+zbus = { workspace = true, features = ["proxy", "tokio"] }
+
+[lints]
+workspace = true

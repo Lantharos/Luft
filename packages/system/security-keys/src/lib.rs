@@ -1,0 +1,155 @@
+use std::sync::OnceLock;
+use std::time::Duration;
+
+use futures_util::StreamExt;
+use luft_app::dbus::{self, error_name, explain};
+use luft_app::{Commands, Empty, Events};
+use sabine::{BridgeEvent, SabineWindow};
+use serde::{Deserialize, Serialize};
+use specta::Type;
+use zbus::message::Type as MessageType;
+use zbus::{MatchRule, MessageStream, Proxy};
+
+pub const SERVICE: &str = "com.lantharos.SignIn1";
+pub const PATH: &str = "/com/lantharos/SignIn1";
+const ERRORS: &str = "com.lantharos.SignIn1.Error.";
+const WAIT_FOR_TOUCH: Duration = Duration::from_secs(300);
+
+pub const TOUCH: BridgeEvent<u32> = BridgeEvent::new("security-key.touch");
+
+#[derive(Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+struct FoundSecurityKey {
+    found: bool,
+    has_pin: bool,
+    checks_fingerprints: bool,
+}
+
+#[derive(Deserialize, Type)]
+struct SecurityKeyPin {
+    pin: String,
+}
+
+/// Why adding or changing failed, for the page to say in its own words.
+#[derive(Serialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum SignInRefusal {
+    NotAuthorized,
+    NoKey,
+    NoCard,
+    WrongPin,
+    Blocked,
+    PinTooSimple,
+    TimedOut,
+    AlreadyEnrolled,
+    NothingElse,
+    Failed,
+}
+
+#[derive(Serialize, Type)]
+#[serde(rename_all = "camelCase", tag = "outcome", content = "refusal")]
+pub enum SignInChange {
+    Done,
+    Refused(SignInRefusal),
+}
+
+fn refusal(error: &zbus::Error) -> Option<SignInRefusal> {
+    let name = error_name(error)?;
+    Some(match name.strip_prefix(ERRORS)? {
+        "NotAuthorized" => SignInRefusal::NotAuthorized,
+        "NoKey" => SignInRefusal::NoKey,
+        "NoCard" => SignInRefusal::NoCard,
+        "WrongPin" => SignInRefusal::WrongPin,
+        "Blocked" => SignInRefusal::Blocked,
+        "PinTooSimple" => SignInRefusal::PinTooSimple,
+        "TimedOut" => SignInRefusal::TimedOut,
+        "AlreadyEnrolled" => SignInRefusal::AlreadyEnrolled,
+        "NothingElse" => SignInRefusal::NothingElse,
+        _ => SignInRefusal::Failed,
+    })
+}
+
+/// What a change to how someone signs in came to, with the sign-in
+/// service's refusals told apart from errors on the way.
+pub fn outcome<T>(result: zbus::Result<T>) -> Result<SignInChange, String> {
+    match result {
+        Ok(_) => Ok(SignInChange::Done),
+        Err(error) => refusal(&error)
+            .map(SignInChange::Refused)
+            .ok_or_else(|| explain(&error)),
+    }
+}
+
+pub async fn service() -> zbus::Result<Proxy<'static>> {
+    Proxy::new(
+        dbus::system().await.map_err(zbus::Error::Failure)?,
+        SERVICE,
+        PATH,
+        SERVICE,
+    )
+    .await
+}
+
+async fn find(Empty {}: Empty) -> Result<FoundSecurityKey, String> {
+    let (found, has_pin, checks_fingerprints) = async {
+        service()
+            .await?
+            .call::<_, _, (bool, bool, bool)>("FindSecurityKey", &())
+            .await
+    }
+    .await
+    .map_err(|error| explain(&error))?;
+    Ok(FoundSecurityKey {
+        found,
+        has_pin,
+        checks_fingerprints,
+    })
+}
+
+async fn listen_for_touches(events: Events) {
+    let Ok(system) = dbus::system().await else {
+        return;
+    };
+    let Ok(rule) = MatchRule::builder()
+        .msg_type(MessageType::Signal)
+        .sender(SERVICE)
+        .interface(SERVICE)
+        .member("TouchSecurityKey")
+        .build()
+    else {
+        return;
+    };
+    let Ok(mut messages) = MessageStream::for_match_rule(rule, system, None).await else {
+        return;
+    };
+    while let Some(message) = messages.next().await {
+        if let Ok(step) = message.and_then(|message| message.body().deserialize::<u32>()) {
+            events.emit(TOUCH, step);
+        }
+    }
+}
+
+/// Finding a plugged-in key and adding it, with `add` asking for the key
+/// to be enrolled: the sign-in service itself, or whoever may do it for
+/// the person.
+pub fn register<Fut>(window: SabineWindow, events: &Events, add: fn(String) -> Fut) -> SabineWindow
+where
+    Fut: Future<Output = zbus::Result<String>> + Send + 'static,
+{
+    static LISTENING: OnceLock<()> = OnceLock::new();
+    window
+        .bridge_event(&TOUCH)
+        .command_async("security_key_find", find)
+        .with_async(
+            "security_key_add",
+            events,
+            move |events: Events, SecurityKeyPin { pin }: SecurityKeyPin| async move {
+                LISTENING.get_or_init(|| {
+                    luft_app::spawn(listen_for_touches(events));
+                });
+                tokio::time::timeout(WAIT_FOR_TOUCH, async { outcome(add(pin).await) })
+                    .await
+                    .unwrap_or(Ok(SignInChange::Refused(SignInRefusal::TimedOut)))
+            },
+        )
+}

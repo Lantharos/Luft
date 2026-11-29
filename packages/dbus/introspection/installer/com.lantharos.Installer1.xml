@@ -42,6 +42,10 @@
     <method name="EnrollFingerprint">
       <arg name="finger" type="s" direction="in"/>
     </method>
+    <method name="EnrollSecurityKey">
+      <arg name="pin" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
     <method name="StopFingerprint">
     </method>
     <method name="UseLanguage">

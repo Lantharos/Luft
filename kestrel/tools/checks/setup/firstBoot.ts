@@ -30,8 +30,21 @@ async function released(setup: Setup, times: number, label: string) {
   await setup.app.settle(() => true);
 }
 
+async function checkSecurityKey(setup: Setup) {
+  await setup.choose('Add a security key', 'adding a security key opens a dialog that asks for its PIN');
+  await setup.app.find({text: 'Enter your security key’s PIN.'});
+  await setup.shot('security-key');
+  await setup.type('2468');
+  await setup.choose('Add', 'adding asks for a touch, then says it’s done');
+  await setup.called('installer EnrollSecurityKey', 'the installer adds the key for the account being set up');
+  await setup.choose('Done', 'the dialog closes and the step says the key was added');
+  await setup.app.find({text: 'Your security key can now sign in and unlock.'});
+  await setup.shot('security-key-added');
+}
+
 async function checkFingerprint(setup: Setup) {
   await setup.shot('fingerprint');
+  await checkSecurityKey(setup);
   await setup.click(AT.addFingerprint, 'adding a fingerprint starts scanning');
   await setup.called('fingerprint EnrollStart right-index-finger', 'the right index finger is tried first');
   await released(setup, 1, 'the reader is released once it says Windows already saved the finger');

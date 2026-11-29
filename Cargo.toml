@@ -69,6 +69,7 @@ members = [
     "packages/system/models",
     "packages/system/network",
     "packages/system/recovery-key",
+    "packages/system/security-keys",
     "packages/system/software",
     "packages/system/speech",
     "packages/system/store-seal",
@@ -167,6 +168,7 @@ default-members = [
     "packages/system/models",
     "packages/system/network",
     "packages/system/recovery-key",
+    "packages/system/security-keys",
     "packages/system/software",
     "packages/system/speech",
     "packages/system/store-seal",
@@ -228,6 +230,7 @@ luft-meet = { path = "packages/system/meet" }
 luft-network = { path = "packages/system/network" }
 luft-policy = { path = "packages/policy" }
 luft-recovery-key = { path = "packages/system/recovery-key" }
+luft-security-keys = { path = "packages/system/security-keys" }
 luft-sandbox = { path = "apps/system/schelf/sandbox" }
 luft-shelter = { path = "packages/shelter" }
 luft-sign-in-wire = { path = "security/crates/sign-in/wire" }

@@ -27,6 +27,7 @@ const INSTALLER = `<node><interface name="com.lantharos.Installer1">
   <method name="EnrollSigningKey"><arg type="s" direction="out"/></method>
   <method name="EnrollFingerprint"><arg type="s" direction="in"/></method>
   <method name="StopFingerprint"/>
+  <method name="EnrollSecurityKey"><arg type="s" direction="in"/><arg type="s" direction="out"/></method>
   <signal name="FingerprintStatus"><arg type="s"/><arg type="b"/></signal>
 </interface></node>`;
 const CONTROL = `<node><interface name="com.lantharos.KestrelChecks.Installer">
@@ -41,6 +42,7 @@ type Endpoint = [string, string, string];
 
 export const INSTALLER_NAME = 'com.lantharos.Installer1';
 const TRUST: Endpoint = ['com.lantharos.Trust1', '/com/lantharos/Trust1', 'com.lantharos.Trust1'];
+const SIGN_IN: Endpoint = ['com.lantharos.SignIn1', '/com/lantharos/SignIn1', 'com.lantharos.SignIn1'];
 const FIREWALL: Endpoint = ['com.lantharos.Firewall1', '/com/lantharos/Firewall1', 'com.lantharos.Firewall1'];
 const FPRINT = 'net.reactivated.Fprint';
 const FPRINT_DEVICE = 'net.reactivated.Fprint.Device';
@@ -198,6 +200,10 @@ export function publishInstaller(publish: Publish, calls: string[]) {
       answer(invocation, relay(FIREWALL, 'SetNetworkType', new GLib.Variant('(os)', parameters))),
     EnrollSigningKeyAsync: (_parameters: [], invocation: Gio.DBusMethodInvocation) => answer(invocation, relay(TRUST, 'EnrollSigningKey')),
     EnrollFingerprintAsync: ([finger]: [string], invocation: Gio.DBusMethodInvocation) => answer(invocation, fingerprints.start(finger)),
+    EnrollSecurityKeyAsync: ([pin]: [string], invocation: Gio.DBusMethodInvocation) => {
+      calls.push('installer EnrollSecurityKey');
+      answer(invocation, relay(SIGN_IN, 'AddSecurityKeyFor', new GLib.Variant('(us)', [new Gio.Credentials().get_unix_user(), pin])));
+    },
     StopFingerprintAsync: (_parameters: [], invocation: Gio.DBusMethodInvocation) => answer(invocation, fingerprints.stop()),
   }, '/com/lantharos/Installer1');
   publish(CONTROL, {

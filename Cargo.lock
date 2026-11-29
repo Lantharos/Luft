@@ -6366,6 +6366,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-security-keys"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "luft-app",
+ "sabine",
+ "serde",
+ "specta",
+ "tokio",
+ "zbus 6.0.0",
+]
+
+[[package]]
 name = "luft-shelter"
 version = "0.1.0"
 dependencies = [
@@ -10129,6 +10142,7 @@ dependencies = [
  "luft-i18n",
  "luft-network",
  "luft-policy",
+ "luft-security-keys",
  "luft-software",
  "luft-speech",
  "luft-trust",
@@ -10162,6 +10176,7 @@ dependencies = [
  "luft-installer-contract",
  "luft-meet",
  "luft-network",
+ "luft-security-keys",
  "luft-trust",
  "luft-variant",
  "roxmltree 0.21.2",

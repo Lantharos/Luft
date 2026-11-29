@@ -2,12 +2,14 @@
 	import { t } from '@luft/i18n';
 	import SecurityKey from '@luft/symbols/icons/security-key';
 	import { onDestroy } from 'svelte';
-	import { Dialog, PasswordField, Spinner } from '@luft/ui';
-	import { commands, events, type FoundSecurityKey } from '#lib/bindings.js';
-	import { attempt, WAIT_FOR_PERMISSION } from './refusals';
+	import Dialog from '../dialogs/Dialog.svelte';
+	import PasswordField from '../controls/PasswordField.svelte';
+	import Spinner from '../notices/Spinner.svelte';
+	import { commands, events, type FoundSecurityKey } from '../bindings/securityKeys';
+	import { signInAttempt, SIGN_IN_WAIT } from './signIn';
 
 	interface Props {
-		onclose: () => void;
+		onclose: (added: boolean) => void;
 	}
 
 	const LOOK_EVERY = 1000;
@@ -27,18 +29,18 @@
 	$effect(() => field?.focus());
 
 	let choosing = $derived(!!key && !key.hasPin && !key.checksFingerprints);
-	let mismatch = $derived(choosing && confirmation.length >= pin.length && confirmation !== pin ? t('settings-users-keys-pin-mismatch') : '');
+	let mismatch = $derived(choosing && confirmation.length >= pin.length && confirmation !== pin ? t('ui-security-key-pin-mismatch') : '');
 	let ready = $derived(!busy && !!key && (key.checksFingerprints && !key.hasPin ? true : pin.length >= SHORTEST_PIN && (!choosing || confirmation === pin)));
 
 	async function look() {
 		if (key || done) return;
-		const found = await commands.signInFindKey().catch(() => null);
+		const found = await commands.securityKeyFind().catch(() => null);
 		if (found?.found) key = found;
 	}
 
 	const looking = setInterval(() => void look(), LOOK_EVERY);
 	void look();
-	onDestroy(events.signInTouch((step) => (touch = step)));
+	onDestroy(events.securityKeyTouch((step) => (touch = step)));
 	onDestroy(() => clearInterval(looking));
 
 	async function add() {
@@ -46,7 +48,7 @@
 		busy = true;
 		problem = '';
 		touch = 0;
-		problem = (await attempt(() => commands.signInAddKey({ pin }, { timeoutMs: WAIT_FOR_PERMISSION }))) ?? '';
+		problem = (await signInAttempt(() => commands.securityKeyAdd({ pin }, { timeoutMs: SIGN_IN_WAIT }))) ?? '';
 		done = !problem;
 		busy = false;
 		pin = '';
@@ -58,29 +60,29 @@
 	}
 </script>
 
-<Dialog title={t('settings-users-keys-add-key')} onclose={onclose}>
+<Dialog title={t('ui-security-key-add-title')} onclose={() => onclose(done)}>
 	<div class="flex items-center gap-3 text-[13px] text-[var(--text-soft)]">
 		<SecurityKey size={20} />
 		<span>
 			{#if done}
-				{t('settings-users-keys-key-added')}
+				{t('ui-security-key-added')}
 			{:else if busy}
-				{touch === 2 ? t('settings-users-keys-touch-again') : touch === 1 ? t('settings-users-keys-touch') : t('settings-users-keys-waiting')}
+				{touch === 2 ? t('ui-security-key-touch-again') : touch === 1 ? t('ui-security-key-touch') : t('ui-security-key-waiting')}
 			{:else if !key}
-				{t('settings-users-keys-plug-in')}
+				{t('ui-security-key-plug-in')}
 			{:else if choosing}
-				{t('settings-users-keys-choose-pin')}
+				{t('ui-security-key-choose-pin')}
 			{:else if key.hasPin}
-				{t('settings-users-keys-enter-pin')}
+				{t('ui-security-key-enter-pin')}
 			{:else}
-				{t('settings-users-keys-ready')}
+				{t('ui-security-key-ready')}
 			{/if}
 		</span>
 	</div>
 	{#if key && !done && !busy && (key.hasPin || choosing)}
-		<PasswordField bind:this={field} label={t('settings-users-keys-pin')} showLabel bind:value={pin} live onkeydown={enter} />
+		<PasswordField bind:this={field} label={t('ui-sign-in-pin')} showLabel bind:value={pin} live onkeydown={enter} />
 		{#if choosing}
-			<PasswordField label={t('settings-users-keys-pin-confirm')} showLabel bind:value={confirmation} error={mismatch} live onkeydown={enter} />
+			<PasswordField label={t('ui-security-key-pin-confirm')} showLabel bind:value={confirmation} error={mismatch} live onkeydown={enter} />
 		{/if}
 	{/if}
 	{#if problem}
@@ -88,10 +90,10 @@
 	{/if}
 	{#snippet actions()}
 		{#if done}
-			<button type="button" class="button primary" onclick={onclose}>{t('settings-users-done')}</button>
+			<button type="button" class="button primary" onclick={() => onclose(true)}>{t('ui-dialog-done')}</button>
 		{:else}
-			<button type="button" class="button" onclick={onclose}>{t('settings-users-cancel')}</button>
-			<button type="button" class="button primary" disabled={!ready} onclick={add}>{#if busy}<Spinner />{/if}{t('settings-users-keys-add')}</button>
+			<button type="button" class="button" onclick={() => onclose(false)}>{t('ui-dialog-cancel')}</button>
+			<button type="button" class="button primary" disabled={!ready} onclick={add}>{#if busy}<Spinner />{/if}{t('ui-sign-in-add')}</button>
 		{/if}
 	{/snippet}
 </Dialog>

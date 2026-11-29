@@ -145,6 +145,10 @@ export const commands = {
 	regionalZone: (params: {
 		zone: string,
 	}, options?: CallOptions) => invoke<null>("regional_zone", params, options),
+	securityKeyAdd: (params: {
+		pin: string,
+	}, options?: CallOptions) => invoke<SignInChange>("security_key_add", params, options),
+	securityKeyFind: (options?: CallOptions) => invoke<FoundSecurityKey>("security_key_find", {}, options),
 	sessionFinish: (options?: CallOptions) => invoke<boolean>("session_finish", {}, options),
 	sessionOpenDisks: (params: {
 		token?: string | null,
@@ -176,6 +180,7 @@ export const events = {
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
 	networkChanged: (callback: (payload: Network) => void) => listen<Network>("network.changed", callback),
 	networkFailed: (callback: (payload: Failure) => void) => listen<Failure>("network.failed", callback),
+	securityKeyTouch: (callback: (payload: number) => void) => listen<number>("security-key.touch", callback),
 	trustKeyDrivesChanged: (callback: (payload: KeyDrive[]) => void) => listen<KeyDrive[]>("trust.keyDrivesChanged", callback),
 };
 
@@ -305,6 +310,12 @@ export type FirewallApp = {
 };
 
 export type FirewallAppKind = "app" | "program";
+
+export type FoundSecurityKey = {
+	found: boolean,
+	hasPin: boolean,
+	checksFingerprints: boolean,
+};
 
 export type Geolocation = {
 	time_zone: string | null,
@@ -542,6 +553,11 @@ export type SchemeColors = {
 export type SecureBoot = "on" | "off" | "setup" | "unsupported";
 
 export type Security = "open" | "owe" | "wep" | "psk" | "sae" | "enterprise";
+
+export type SignInChange = { outcome: "done" } | { outcome: "refused"; refusal: SignInRefusal };
+
+/**  Why adding or changing failed, for the page to say in its own words. */
+export type SignInRefusal = "not-authorized" | "no-key" | "no-card" | "wrong-pin" | "blocked" | "pin-too-simple" | "timed-out" | "already-enrolled" | "nothing-else" | "failed";
 
 export type SigningKey = "none" | "pending" | "enrolled";
 

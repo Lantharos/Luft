@@ -17,6 +17,10 @@
     for the card in a reader. Adding asks polkit (com.lantharos.sign-in.enroll) to confirm it's
     the caller.
 
+    AddSecurityKeyFor(uid, pin) adds a key for another account, and only the owner of
+    com.lantharos.Installer1 may call it: Install Luft asks for it during the first start, for the
+    account it's setting up.
+
     SetPasswordSignIn(false) asks polkit (com.lantharos.sign-in.password-off) and fails with
     NothingElse unless a security key, smart card or fingerprint can sign in instead. Removing the
     last of them turns password sign-in back on.
@@ -41,6 +45,11 @@
       <arg name="checks_fingerprints" type="b" direction="out"/>
     </method>
     <method name="AddSecurityKey">
+      <arg name="pin" type="s" direction="in"/>
+      <arg name="id" type="s" direction="out"/>
+    </method>
+    <method name="AddSecurityKeyFor">
+      <arg name="uid" type="u" direction="in"/>
       <arg name="pin" type="s" direction="in"/>
       <arg name="id" type="s" direction="out"/>
     </method>

@@ -2,9 +2,8 @@
 	import { t } from '@luft/i18n';
 	import IdCard from '@luft/symbols/icons/id-card';
 	import { onDestroy } from 'svelte';
-	import { Dialog, PasswordField, Spinner } from '@luft/ui';
+	import { Dialog, PasswordField, SIGN_IN_WAIT, signInAttempt, Spinner } from '@luft/ui';
 	import { commands, type FoundSmartCard } from '#lib/bindings.js';
-	import { attempt, WAIT_FOR_PERMISSION } from './refusals';
 
 	interface Props {
 		onclose: () => void;
@@ -38,7 +37,7 @@
 	async function add() {
 		if (!ready) return;
 		busy = true;
-		problem = (await attempt(() => commands.signInAddCard({ pin }, { timeoutMs: WAIT_FOR_PERMISSION }))) ?? '';
+		problem = (await signInAttempt(() => commands.signInAddCard({ pin }, { timeoutMs: SIGN_IN_WAIT }))) ?? '';
 		done = !problem;
 		busy = false;
 		pin = '';
@@ -59,7 +58,7 @@
 		</span>
 	</div>
 	{#if card && !done}
-		<PasswordField bind:this={field} label={t('settings-users-keys-pin')} showLabel bind:value={pin} disabled={busy} live onkeydown={(event) => event.key === 'Enter' && void add()} />
+		<PasswordField bind:this={field} label={t('ui-sign-in-pin')} showLabel bind:value={pin} disabled={busy} live onkeydown={(event) => event.key === 'Enter' && void add()} />
 	{/if}
 	{#if problem}
 		<p class="text-[13px] text-[var(--danger)]">{problem}</p>
@@ -69,7 +68,7 @@
 			<button type="button" class="button primary" onclick={onclose}>{t('settings-users-done')}</button>
 		{:else}
 			<button type="button" class="button" onclick={onclose}>{t('settings-users-cancel')}</button>
-			<button type="button" class="button primary" disabled={!ready} onclick={add}>{#if busy}<Spinner />{/if}{t('settings-users-keys-add')}</button>
+			<button type="button" class="button primary" disabled={!ready} onclick={add}>{#if busy}<Spinner />{/if}{t('ui-sign-in-add')}</button>
 		{/if}
 	{/snippet}
 </Dialog>

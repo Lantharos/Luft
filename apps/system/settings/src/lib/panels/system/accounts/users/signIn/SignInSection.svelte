@@ -3,11 +3,9 @@
 	import IdCard from '@luft/symbols/icons/id-card';
 	import SecurityKey from '@luft/symbols/icons/security-key';
 	import Trash from '@luft/symbols/icons/trash';
-	import { Dialog, IconButton, Row, Section, Switch } from '@luft/ui';
+	import { Dialog, IconButton, Row, SecurityKeyDialog, Section, SIGN_IN_WAIT, signInAttempt, Switch } from '@luft/ui';
 	import { commands, type SignInEnrolled, type SignInMethods } from '#lib/bindings.js';
 	import CardDialog from './CardDialog.svelte';
-	import KeyDialog from './KeyDialog.svelte';
-	import { attempt, WAIT_FOR_PERMISSION } from './refusals';
 
 	type Removing = { kind: 'key' | 'card'; entry: SignInEnrolled };
 
@@ -22,7 +20,7 @@
 	}
 
 	async function change(run: () => ReturnType<typeof commands.signInSetPassword>) {
-		problem = (await attempt(run)) ?? '';
+		problem = (await signInAttempt(run)) ?? '';
 		await load();
 	}
 
@@ -33,7 +31,7 @@
 
 	async function setPassword(allowed: boolean) {
 		turningOff = false;
-		await change(() => commands.signInSetPassword({ allowed }, { timeoutMs: WAIT_FOR_PERMISSION }));
+		await change(() => commands.signInSetPassword({ allowed }, { timeoutMs: SIGN_IN_WAIT }));
 	}
 
 	function finish() {
@@ -61,7 +59,7 @@
 	{/if}
 
 	<Section title={methods.securityKeys.length || methods.smartCards.length ? undefined : t('settings-users-keys')}>
-		<Row title={t('settings-users-keys-add-key')} icon={SecurityKey} onclick={() => (adding = 'key')} />
+		<Row title={t('ui-security-key-add-title')} icon={SecurityKey} onclick={() => (adding = 'key')} />
 		<Row title={t('settings-users-keys-add-card')} icon={IdCard} onclick={() => (adding = 'card')} />
 	</Section>
 
@@ -85,7 +83,7 @@
 {/if}
 
 {#if adding === 'key'}
-	<KeyDialog onclose={finish} />
+	<SecurityKeyDialog onclose={finish} />
 {:else if adding === 'card'}
 	<CardDialog onclose={finish} />
 {/if}

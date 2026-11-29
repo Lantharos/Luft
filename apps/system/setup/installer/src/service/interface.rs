@@ -43,6 +43,8 @@ const ERASE: &str = "com.lantharos.installer.erase";
 const LEAVING: Duration = Duration::from_secs(1);
 const FIREWALL: &str = "com.lantharos.Firewall1";
 const FIREWALL_PATH: &str = "/com/lantharos/Firewall1";
+const SIGN_IN: &str = "com.lantharos.SignIn1";
+const SIGN_IN_PATH: &str = "/com/lantharos/SignIn1";
 
 pub struct Installer {
     options: Arc<Options>,
@@ -514,6 +516,28 @@ impl Installer {
             .await?,
         );
         Ok(())
+    }
+
+    /// Adds a security key for the account being set up, whom the sign-in
+    /// service would otherwise ask for the password they just chose.
+    async fn enroll_security_key(
+        &self,
+        pin: String,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> Result<String, Error> {
+        let pin = Zeroizing::new(pin);
+        let user = self.setup_app_user(connection, &header).await?;
+        if phase::detect(&self.options.state_dir) != Phase::FirstBoot {
+            return Err(Error::not_authorized());
+        }
+        let uid = uid_of(&user).ok_or_else(Error::not_authorized)?;
+        let _activity = self.idle.hold();
+        zbus::Proxy::new(connection, SIGN_IN, SIGN_IN_PATH, SIGN_IN)
+            .await?
+            .call("AddSecurityKeyFor", &(uid, pin.as_str()))
+            .await
+            .map_err(Error::ZBus)
     }
 
     async fn stop_fingerprint(

@@ -548,6 +548,10 @@ export const commands = {
 	securityHost: (options?: CallOptions) => invoke<HostSecurity | null>("security_host", {}, options),
 	securityInstallStartup: (options?: CallOptions) => invoke<null>("security_install_startup", {}, options),
 	securityKeepOtherKeys: (options?: CallOptions) => invoke<null>("security_keep_other_keys", {}, options),
+	securityKeyAdd: (params: {
+		pin: string,
+	}, options?: CallOptions) => invoke<SignInChange>("security_key_add", params, options),
+	securityKeyFind: (options?: CallOptions) => invoke<FoundSecurityKey>("security_key_find", {}, options),
 	securityOnBattery: (options?: CallOptions) => invoke<boolean>("security_on_battery", {}, options),
 	securityPrintKey: (params: {
 		key: string,
@@ -594,11 +598,7 @@ export const commands = {
 	signInAddCard: (params: {
 		pin: string,
 	}, options?: CallOptions) => invoke<SignInChange>("sign_in_add_card", params, options),
-	signInAddKey: (params: {
-		pin: string,
-	}, options?: CallOptions) => invoke<SignInChange>("sign_in_add_key", params, options),
 	signInFindCard: (options?: CallOptions) => invoke<FoundSmartCard>("sign_in_find_card", {}, options),
-	signInFindKey: (options?: CallOptions) => invoke<FoundSecurityKey>("sign_in_find_key", {}, options),
 	signInMethods: (options?: CallOptions) => invoke<SignInMethods>("sign_in_methods", {}, options),
 	signInRemoveCard: (params: {
 		id: string,
@@ -730,11 +730,11 @@ export const events = {
 	printersChanged: (callback: (payload: PrintersState) => void) => listen<PrintersState>("printers.changed", callback),
 	remoteLoginChanged: (callback: (payload: RemoteLogin) => void) => listen<RemoteLogin>("remote-login.changed", callback),
 	remoteLoginSessions: (callback: (payload: SshSession[]) => void) => listen<SshSession[]>("remote-login.sessions", callback),
+	securityKeyTouch: (callback: (payload: number) => void) => listen<number>("security-key.touch", callback),
 	securityTrust: (callback: (payload: Trust) => void) => listen<Trust>("security.trust", callback),
 	securityUsb: (callback: (payload: UsbProtection) => void) => listen<UsbProtection>("security.usb", callback),
 	settingsChanged: (callback: (payload: SettingChange) => void) => listen<SettingChange>("settings.changed", callback),
 	sharingChanged: (callback: (payload: Shared[]) => void) => listen<Shared[]>("sharing.changed", callback),
-	signInTouch: (callback: (payload: number) => void) => listen<number>("sign-in.touch", callback),
 	soundChanged: (callback: (payload: SoundSnapshot) => void) => listen<SoundSnapshot>("sound.changed", callback),
 	soundLevel: (callback: (payload: number) => void) => listen<number>("sound.level", callback),
 	updatesActivity: (callback: (payload: Activity) => void) => listen<Activity>("updates.activity", callback),

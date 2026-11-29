@@ -19,6 +19,11 @@
       <arg name="pin" type="s" direction="in"/>
       <arg type="s" direction="out"/>
     </method>
+    <method name="AddSecurityKeyFor">
+      <arg name="uid" type="u" direction="in"/>
+      <arg name="pin" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
     <method name="RemoveSecurityKey">
       <arg name="id" type="s" direction="in"/>
     </method>

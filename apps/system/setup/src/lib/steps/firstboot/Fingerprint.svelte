@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import FingerprintIcon from '@luft/symbols/icons/fingerprint';
+	import SecurityKey from '@luft/symbols/icons/security-key';
 	import { t } from '@luft/i18n';
-	import { FINGERS, fingerLabel, FingerprintDial, FingerprintEnrollment, Select, type Fingerprints } from '@luft/ui';
+	import { FINGERS, fingerLabel, FingerprintDial, FingerprintEnrollment, SecurityKeyDialog, Select, type Fingerprints } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import StepFrame from '#lib/components/StepFrame.svelte';
 	import { flow } from '#lib/state/flow.svelte.js';
@@ -12,6 +13,8 @@
 	let enrollment = $state<FingerprintEnrollment | null>(null);
 	let finger = $state<string>(FINGERS[0][0]);
 	let readerSilent = $state(false);
+	let addingKey = $state(false);
+	let keyAdded = $state(false);
 
 	let phase = $derived(enrollment?.phase ?? 'choosing');
 	let enrolled = $derived(reader?.enrolled ?? []);
@@ -62,6 +65,15 @@
 				<Select label={t('setup-fingerprint-finger')} {options} value={finger} onchange={(next) => (finger = next)} />
 			</div>
 		</div>
+		<button
+			type="button"
+			class="mt-3 flex w-full items-center gap-4 rounded-[18px] text-left text-[14px] text-[var(--text-soft)] transition-colors enabled:hover:bg-[var(--surface-hover)]"
+			disabled={keyAdded}
+			onclick={() => (addingKey = true)}
+		>
+			<span class="grid h-14 w-14 flex-none place-items-center rounded-[18px] bg-[var(--accent-soft)] text-[var(--accent)]"><SecurityKey size={26} /></span>
+			<span>{t(keyAdded ? 'ui-security-key-added' : 'ui-security-key-add-title')}</span>
+		</button>
 	{:else if enrollment}
 		<FingerprintDial {enrollment} />
 	{/if}
@@ -72,7 +84,7 @@
 		{#if phase === 'added'}
 			<button type="button" class="button primary large px-6" onclick={() => flow.next()}>{t('setup-continue')}</button>
 		{:else}
-			<button type="button" class="plain-button large" onclick={skip}>{t(added ? 'setup-continue' : 'setup-not-now')}</button>
+			<button type="button" class="plain-button large" onclick={skip}>{t(added || keyAdded ? 'setup-continue' : 'setup-not-now')}</button>
 			{#if phase === 'choosing'}
 				<button type="button" class="button primary large px-6" disabled={!options.length} onclick={start}>{t('setup-fingerprint-add')}</button>
 			{:else if phase === 'failed' && enrollment?.needsOtherFinger}
@@ -83,3 +95,12 @@
 		{/if}
 	{/snippet}
 </StepFrame>
+
+{#if addingKey}
+	<SecurityKeyDialog
+		onclose={(done) => {
+			addingKey = false;
+			keyAdded ||= done;
+		}}
+	/>
+{/if}

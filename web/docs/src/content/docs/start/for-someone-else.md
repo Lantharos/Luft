@@ -33,7 +33,7 @@ The first start welcomes the owner and asks what Install Luft would have asked y
 2. Wi-Fi, if they like.
 3. Their name, a user name and a password.
 4. **Protect your files** shows the recovery key to keep somewhere other than this computer. Without a TPM and Secure Boot, they also choose a passphrase the computer asks for at every start.
-5. A fingerprint, when the computer has a reader.
+5. A fingerprint or a security key, when the computer has a fingerprint reader.
 
 From then on the temporary key no longer opens the drive. Whoever installed Luft could have copied what the drive was encrypted with, so Luft also encrypts the whole drive again with a new key nobody else has had. That happens in the background while the computer is used, survives restarts and power cuts, and Settings shows how far it is under **Security › Encryption**.
 

@@ -112,6 +112,12 @@
       <arg name="finger" type="s" direction="in"/>
     </method>
     <method name="StopFingerprint"/>
+    <!-- Has luft-sign-in add the plugged-in security key for the account, with its PIN, during the
+         first start only. luft-sign-in's own errors come back as they are. -->
+    <method name="EnrollSecurityKey">
+      <arg name="pin" type="s" direction="in"/>
+      <arg name="id" type="s" direction="out"/>
+    </method>
     <!-- fprintd's EnrollStatus, for the fingerprint being added. -->
     <signal name="FingerprintStatus">
       <arg name="result" type="s"/>

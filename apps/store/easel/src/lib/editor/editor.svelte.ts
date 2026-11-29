@@ -74,10 +74,14 @@ export class Editor {
 				preview: (shape) => (this.shapePreview = shape),
 				spec: (from, to) => ({ kind: settings.shape, from, to, color: settings.primary, width: settings.shapeWidth, filled: settings.shapeFilled })
 			}),
-			picker: new PickerTool(doc, (color, secondary) => {
-				if (secondary) settings.secondary = color;
-				else settings.primary = color;
-			}),
+			picker: new PickerTool(
+				doc,
+				(color, secondary) => {
+					if (secondary) settings.secondary = color;
+					else settings.primary = color;
+				},
+				show
+			),
 			crop: this.crop
 		};
 	}

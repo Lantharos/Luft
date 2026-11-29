@@ -8,4 +8,5 @@ export type Overlay =
 	| { kind: 'transform'; width: number; height: number; x: number; y: number; matrix: Projective }
 	| { kind: 'crop'; rect: Rect }
 	| { kind: 'brush'; x: number; y: number; radius: number }
-	| { kind: 'point'; x: number; y: number };
+	| { kind: 'point'; x: number; y: number }
+	| { kind: 'loupe'; x: number; y: number; pixels: Uint8ClampedArray; color: string | null };

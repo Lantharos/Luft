@@ -2,6 +2,7 @@
 	import { applyProjective } from '#lib/gpu/matrix.js';
 	import { arrowHead, type ShapeSpec } from '#lib/raster/shapes.js';
 	import type { Viewport } from '#lib/viewport/viewport.svelte.js';
+	import Loupe from './Loupe.svelte';
 	import type { Overlay } from './overlay';
 
 	interface Props {
@@ -87,6 +88,11 @@
 		<circle class="cursor-ring inner" cx={x} cy={y} r={Math.max(1.5, cursor.radius * viewport.scale)} />
 	{/if}
 </svg>
+
+{#if overlay?.kind === 'loupe'}
+	{@const [x, y] = viewport.toScreen(overlay.x + 0.5, overlay.y + 0.5)}
+	<Loupe {x} {y} {width} pixels={overlay.pixels} color={overlay.color} />
+{/if}
 
 <style>
 	svg * {

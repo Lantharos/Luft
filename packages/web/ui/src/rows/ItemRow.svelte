@@ -43,11 +43,11 @@
 		align-items: center;
 		gap: 4px;
 		padding-right: 14px;
-		transition: background-color var(--motion-tap) var(--ease-decelerate);
+		transition: box-shadow var(--motion-tap) var(--ease-decelerate);
 	}
 
 	.row:has(.interactive:hover) {
-		background: var(--surface-hover);
+		box-shadow: inset 0 0 0 100vmax var(--surface-hover);
 	}
 
 	.main {

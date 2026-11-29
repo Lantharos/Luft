@@ -37,11 +37,11 @@
 	.action-row {
 		display: flex;
 		align-items: center;
-		transition: background-color var(--motion-tap) var(--ease-decelerate);
+		transition: box-shadow var(--motion-tap) var(--ease-decelerate);
 	}
 
 	.action-row:has(.main:hover:not(:disabled)) {
-		background: var(--surface-hover);
+		box-shadow: inset 0 0 0 100vmax var(--surface-hover);
 	}
 
 	.main {

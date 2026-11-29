@@ -17,6 +17,7 @@ const SYSTEMD_SLEEP: &str = "/usr/lib/systemd/systemd-sleep";
 const LIDS: &str = "/proc/acpi/button/lid";
 const POWER_OFF: &str = "luft-sleep-power-off.service";
 const DRAIN: &str = "/var/lib/luft-sleep/drain";
+const SETTLE: Duration = Duration::from_secs(3);
 
 struct Alarm(OwnedFd);
 
@@ -106,6 +107,10 @@ pub fn run() -> anyhow::Result<()> {
                     next.as_secs() / 60
                 );
                 wait = next;
+                std::thread::sleep(SETTLE);
+                if closed_lid && lid_closed() == Some(false) {
+                    return Ok(());
+                }
             }
             Step::PowerOff => {
                 eprintln!(

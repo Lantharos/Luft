@@ -36,9 +36,9 @@ async function appButton(panel: Clutter.Actor, window: Meta.Window) {
 async function checkIndicators(panel: Clutter.Actor, window: Meta.Window) {
   const {app, button} = await appButton(panel, window);
   const launcher = spawn(['gjs', '-c', launcherEntry(app.id)]);
-  const badge = ofType(firstStyled('kestrel-task-badge', button), St.Label);
+  const badge = ofType(firstStyled('kestrel-task-badge', button), St.Bin);
   const fill = ofType(firstStyled('kestrel-task-progress-fill', button), St.Widget);
-  await eventually(() => badge.visible && badge.text === '3', 'apps show their unread count');
+  await eventually(() => badge.visible && ofType(badge.child, St.Label).text === '3', 'apps show their unread count');
   const along = (actor: Clutter.Actor) => vertical() ? actor.height : actor.width;
   await eventually(() => fill.get_parent()!.visible && Math.abs(along(fill) - along(fill.get_parent()!) / 2) <= 1, 'apps show their progress');
   await eventually(() => ofType(firstStyled('kestrel-task-attention', button), St.Widget).visible, 'apps asking for attention are highlighted');

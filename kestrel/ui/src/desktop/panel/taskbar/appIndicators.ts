@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import { animateActor, Curve, Duration } from '../../../shared/motion/motion.js';
@@ -13,7 +14,8 @@ const SETTLED_OPACITY = 190;
 
 export class AppIndicators {
   readonly attention = new St.Widget({ style_class: 'kestrel-task-attention', opacity: 0, visible: false });
-  private readonly badge = new St.Label({ style_class: 'kestrel-task-badge', visible: false, y: 1 });
+  private readonly count = new St.Label({ x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
+  private readonly badge = new St.Bin({ style_class: 'kestrel-task-badge', child: this.count, visible: false, y: 1 });
   private readonly progress = new St.Widget({ style_class: 'kestrel-task-progress', visible: false });
   private readonly fill = new St.Widget({ style_class: 'kestrel-task-progress-fill' });
   private attending = false;
@@ -52,7 +54,7 @@ export class AppIndicators {
 
   update(entry: LauncherEntry, attention: boolean, badges: boolean): void {
     this.badge.visible = badges && entry.countVisible && entry.count > 0;
-    if (this.badge.visible) this.badge.text = entry.count > 99 ? '99+' : `${entry.count}`;
+    if (this.badge.visible) this.count.text = entry.count > 99 ? '99+' : `${entry.count}`;
     this.placeBadge();
     this.progress.visible = entry.progressVisible;
     if (this.progress.visible) {

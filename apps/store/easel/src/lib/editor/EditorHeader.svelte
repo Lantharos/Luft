@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Ellipsis from '@luft/symbols/icons/ellipsis';
+	import PanelRight from '@luft/symbols/icons/panel-right';
 	import Redo from '@luft/symbols/icons/redo-2';
 	import Undo from '@luft/symbols/icons/undo-2';
 	import { t } from '@luft/i18n';
@@ -24,6 +25,14 @@
 	<h1 class="truncate text-[15px] font-semibold">{name}{doc.history.modified ? ' •' : ''}</h1>
 	<span class="ml-1 text-[13px] whitespace-nowrap text-(--text-muted) tabular-nums">{doc.width} × {doc.height}</span>
 	<div class="flex-1"></div>
+	<button
+		type="button"
+		class="icon-button"
+		aria-label={t(editor.settings.panel ? 'easel-panel-hide' : 'easel-panel-show')}
+		aria-pressed={editor.settings.panel}
+		onclick={() => (editor.settings.panel = !editor.settings.panel)}
+		{@attach tooltip(t(editor.settings.panel ? 'easel-panel-hide' : 'easel-panel-show'))}><PanelRight size={18} /></button
+	>
 	<button type="button" class="icon-button" aria-label={t('easel-undo')} disabled={!doc.history.canUndo} onclick={() => editor.undo()} {@attach tooltip(t('easel-undo'))}><Undo size={18} /></button>
 	<button type="button" class="icon-button" aria-label={t('easel-redo')} disabled={!doc.history.canRedo} onclick={() => editor.redo()} {@attach tooltip(t('easel-redo'))}><Redo size={18} /></button>
 	<ZoomMenu viewport={editor.viewport} width={doc.width} height={doc.height} />

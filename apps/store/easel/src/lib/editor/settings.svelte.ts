@@ -26,6 +26,7 @@ export class ToolSettings {
 	fontSize = $state(64);
 	fontWeight = $state(600);
 	rulers = $state(false);
+	panel = $state(true);
 	snapping = $state(true);
 
 	#saving = 0;
@@ -60,6 +61,7 @@ export class ToolSettings {
 			fontSize: this.fontSize,
 			fontWeight: this.fontWeight,
 			rulers: this.rulers,
+			panel: this.panel,
 			snapping: this.snapping
 		});
 	}

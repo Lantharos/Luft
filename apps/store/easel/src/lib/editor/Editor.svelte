@@ -24,6 +24,7 @@
 	const app = useApp();
 
 	let hover = $state<ToolEvent | null>(null);
+	let peeking = $state(false);
 	let doc = $derived(editor.doc);
 	let settings = $derived(editor.settings);
 	let painting = $derived(['brush', 'eraser', 'clone', 'heal', 'smudge'].includes(settings.tool));
@@ -37,7 +38,7 @@
 	<ToolRail {editor} />
 	<main class="glass-content">
 		<EditorHeader {editor} {name} />
-		<div class="flex min-h-0 flex-1">
+		<div class="relative flex min-h-0 flex-1">
 			<Stage
 				viewport={editor.viewport}
 				surface={(canvas) => new Presenter(canvas, () => doc.scene(editor.viewport.matrix()))}
@@ -58,7 +59,15 @@
 					<span class="absolute bottom-3.5 left-4 text-[12px] text-(--text-muted) tabular-nums">{t('easel-selection-size', { width: Math.round(doc.selectionBounds.width), height: Math.round(doc.selectionBounds.height) })}</span>
 				{/if}
 			</Stage>
-			<aside class="flex w-[280px] flex-none flex-col gap-4.5 border-l border-(--hairline) px-3.5 py-4">
+			{#if !settings.panel}
+				<div class="absolute inset-y-0 right-0 z-10 w-3" role="presentation" onpointerenter={() => (peeking = true)}></div>
+			{/if}
+			<aside
+				class="side-panel flex w-[280px] flex-none flex-col gap-4.5 border-l border-(--hairline) px-3.5 py-4"
+				class:tucked={!settings.panel}
+				class:peeking={!settings.panel && peeking}
+				onpointerleave={() => (peeking = false)}
+			>
 				<ToolOptions {editor} />
 				<div class="h-px flex-none bg-(--hairline)"></div>
 				<LayersPanel {doc} onadjust={(layer) => (editor.panel = { kind: 'adjustment', layer })} oneffects={(layer) => (editor.panel = { kind: 'effects', layer })} />
@@ -81,5 +90,26 @@
 <style>
 	:global(.stage) {
 		background: color-mix(in oklab, var(--content) 72%, black);
+	}
+
+	.side-panel.tucked {
+		position: absolute;
+		inset-block: 0;
+		right: 0;
+		z-index: 20;
+		background: var(--raised);
+		box-shadow: -12px 0 32px rgba(0, 0, 0, 0.25);
+		transform: translateX(100%);
+		transition: transform var(--motion-standard) var(--ease-decelerate);
+	}
+
+	.side-panel.tucked.peeking {
+		transform: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.side-panel.tucked {
+			transition: none;
+		}
 	}
 </style>

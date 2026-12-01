@@ -26,7 +26,7 @@
 	<header class="flex flex-col gap-2">
 		<h1 class="text-[30px] leading-tight font-semibold">{title}</h1>
 		{#if description}
-			<p class="max-w-[540px] text-[15px] leading-relaxed text-[var(--text-soft)]">{description}</p>
+			<p class="max-w-[640px] text-[15px] leading-relaxed text-[var(--text-soft)]">{description}</p>
 		{/if}
 	</header>
 	<div class="scroll-fade -mx-3 mt-7 min-h-0 flex-1 overflow-y-auto px-3 pb-2" data-step-body>

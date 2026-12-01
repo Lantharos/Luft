@@ -78,7 +78,7 @@ setup-organization-title = This computer will join { $organization }
 setup-organization-description = { $organization } decides these settings, and keeps them up to date.
 setup-organization-nothing = { $organization } doesn’t decide any settings yet.
 setup-organization-unusable-title = This computer won’t join an organization
-setup-organization-unusable-description = The organization’s file on the USB stick can’t be used, so Luft installs without it.
+setup-organization-unusable-description = The file on the stick can’t be used, so Luft installs without it.
 
 ## Where Luft goes
 

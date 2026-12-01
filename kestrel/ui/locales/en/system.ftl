@@ -734,6 +734,10 @@ network-agent-pin = PIN
 
 # Name shown on screenshot and recording notifications
 screenshot-source = Screen capture
+# Shown when someone tries to take a screenshot on a computer whose organization turned them off
+screenshot-managed = Your organization turned off screenshots
+# Shown when someone tries to record the screen on a computer whose organization turned that off
+screenshot-record-managed = Your organization turned off screen recording
 # Tooltip and screen-reader label: capture part of the screen
 screenshot-area = Select an area
 # Tooltip and screen-reader label: capture a whole display

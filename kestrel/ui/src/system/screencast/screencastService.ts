@@ -9,6 +9,7 @@ import { callerOwns } from '../../shared/dbus/processes.js';
 import { ScreencastErrors, ScreencastError } from '../../core/runtime/dbusErrors.js';
 import { loadInterfaceXML, loadSubInterfaceXML } from '../../core/runtime/dbusUtils.js';
 import { filePathStem } from './filePath.js';
+import { organizationPolicy } from '../policy.js';
 import { canScreencast } from './pipelines.js';
 import { type Area, Recorder } from './recorder.js';
 
@@ -89,6 +90,10 @@ export class ScreencastService extends ServiceImplementation {
 
   private async record(invocation: Gio.DBusMethodInvocation, area: Area, fileTemplate: string, options: Options): Promise<void> {
     if (!await this.fromKestrel(invocation)) return;
+    if (!organizationPolicy().recording) {
+      invocation.return_dbus_error('org.freedesktop.DBus.Error.AccessDenied', 'Your organization turned off screen recording');
+      return;
+    }
     if (this.lockdownSettings.get_boolean('disable-save-to-disk')) {
       invocation.return_error_literal(ScreencastErrors, ScreencastError.SAVE_TO_DISK_DISABLED, 'Saving to disk is disabled');
       return;

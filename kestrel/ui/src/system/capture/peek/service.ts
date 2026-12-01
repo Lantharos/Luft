@@ -18,6 +18,7 @@ import { bringForward, type Point } from './control/targets.js';
 import { describe, listedWindows, windowById } from './control/windows.js';
 import { PeekError, returnError, within } from './errors.js';
 import type { Policy } from './policy.js';
+import { organizationPolicy } from '../../policy.js';
 
 const BUS_NAME = 'com.lantharos.Kestrel.Peek';
 const OBJECT_PATH = '/com/lantharos/Kestrel/Peek';
@@ -200,6 +201,7 @@ export class PeekService {
     const output = fd === null ? null : new GioUnix.OutputStream({ fd, close_fd: true });
     this.answer(invocation, async caller => {
       if (!output) throw new PeekError('InvalidArgs', 'A file to write the picture to is needed');
+      if (!organizationPolicy().screenshots) throw new PeekError('Denied', t('screenshot-managed'));
       await shoot(caller, output);
       return null;
     }).finally(() => output?.close(null));

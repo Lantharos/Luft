@@ -1,5 +1,6 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import St from 'gi://St';
 import {Main} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
@@ -8,6 +9,7 @@ import {checks} from '../lib/check.js';
 import {call} from '../lib/dbus.js';
 import {press} from '../lib/input/input.js';
 import {capture} from '../lib/screenshots.js';
+import {pause} from '../lib/wait.js';
 import {unlock} from '../lockScreen/lib/shield.js';
 import {bestTitle, closeGust, descriptionOf, entry, openGust, row, rows, search, gust, titleOf, withHandler} from './search/results.js';
 
@@ -54,6 +56,20 @@ async function checkSettings() {
   await eventually(() => row('setting:network/vpn') && descriptionOf(row('setting:network/vpn')!) === 'Network settings',
     'search finds pages inside Settings pages and names their page');
   await capture('search-settings');
+  GLib.file_set_contents(GLib.getenv('KESTREL_POLICY')!, JSON.stringify({settings: {hidden: ['network/vpn']}}));
+  await eventually(async () => {
+    search('');
+    search('vpn');
+    await pause(200);
+    return !row('setting:network/vpn') && row('setting:network');
+  }, 'search leaves out a Settings page the organization hides');
+  GLib.file_set_contents(GLib.getenv('KESTREL_POLICY')!, JSON.stringify({}));
+  await eventually(async () => {
+    search('');
+    search('vpn');
+    await pause(200);
+    return row('setting:network/vpn');
+  }, 'and finds it again once the organization shows it');
   await withHandler(LINK_SCHEME, 'Settings Link Check', async opened => {
     row('setting:network/vpn')!.emit('clicked', 1);
     await eventually(() => opened().includes('kestrel-settings:network/vpn'), 'a Settings result opens its exact page');

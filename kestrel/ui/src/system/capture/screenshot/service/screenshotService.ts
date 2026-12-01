@@ -6,6 +6,7 @@ import St from 'gi://St';
 import * as KestrelUi from '../../../../kestrelUi.js';
 import * as Main from '../../../../core/main.js';
 import { loadInterfaceXML } from '../../../../core/runtime/dbusUtils.js';
+import { organizationPolicy } from '../../../policy.js';
 import { UIMode } from '../ui/screenshotUI.js';
 import { Flashspot } from './flashspot.js';
 import { PickPixel } from './pickPixel.js';
@@ -145,6 +146,10 @@ export class ScreenshotService {
 
   private createScreenshot(invocation: Gio.DBusMethodInvocation, needsDisk = true): Shell.Screenshot | null {
     if (!this.allowCaller(invocation)) return null;
+    if (!organizationPolicy().screenshots) {
+      invocation.return_error_literal(Gio.io_error_quark(), Gio.IOErrorEnum.PERMISSION_DENIED, KestrelUi.t('screenshot-managed'));
+      return null;
+    }
 
     const lockedDown = needsDisk && this.lockdownSettings.get_boolean('disable-save-to-disk');
 

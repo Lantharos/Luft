@@ -11,6 +11,7 @@ import { PeerSession } from './peerSession.js';
 import { Recording } from './recording.js';
 import { DONT_PERSIST, persistMode, persisted, storedChoice, type StoredChoice } from './restore.js';
 import { restoredSources, storedSources, type Selection, type StoredSource } from './sources.js';
+import { organizationPolicy } from '../../system/policy.js';
 
 const REMOTE_DESKTOP_XML = `<node><interface name="org.freedesktop.impl.portal.RemoteDesktop">
   <method name="CreateSession">
@@ -184,7 +185,7 @@ export class RemoteDesktopPortal {
   }
 
   async StartAsync([handle, sessionHandle]: [string, string, string, string, Options], invocation: Invocation): Promise<void> {
-    const session = findSession(sessionHandle, RemoteDesktopSession, invocation);
+    const session = organizationPolicy().recording ? findSession(sessionHandle, RemoteDesktopSession, invocation) : null;
     respond(invocation, session ? await session.start(handle) : [ENDED, {}]);
   }
 

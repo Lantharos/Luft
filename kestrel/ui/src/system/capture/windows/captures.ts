@@ -1,5 +1,6 @@
 import type Meta from 'gi://Meta';
 
+import { organizationPolicy } from '../../policy.js';
 import { sharing } from '../privacy/sharing/authority.js';
 import { windowCaptureGrant } from '../privacy/sharing/stored.js';
 
@@ -45,6 +46,10 @@ class WindowCaptures {
   }
 
   private started(id: number, window: Meta.Window, app: string): void {
+    if (!organizationPolicy().recording) {
+      global.display.stop_window_capture(id);
+      return;
+    }
     const unshare = sharing.begin(app, 'windows-record', () => global.display.stop_window_capture(id), app ? windowCaptureGrant(app) : null);
     this.captures.set(id, { window, app, unshare });
     this.changed();

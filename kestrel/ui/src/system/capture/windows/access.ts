@@ -3,6 +3,7 @@ import GLib from 'gi://GLib';
 
 import { setPermission, WINDOW_CAPTURE } from '../../../shared/dbus/permissionStore.js';
 import { t } from '../../../shared/i18n/index.js';
+import { organizationPolicy } from '../../policy.js';
 import { CaptureError } from './errors.js';
 import { askToRecordWindows } from './prompt.js';
 import type { Requester } from './requester.js';
@@ -14,6 +15,7 @@ export class WindowCaptureAccess {
   private readonly declined = new Map<string, number>();
 
   async require(requester: Requester): Promise<void> {
+    if (!organizationPolicy().recording) throw new CaptureError('Denied', t('screenshot-record-managed'));
     if (permitted(requester.app)) return;
     if (this.declined.has(requester.sender)) throw new CaptureError('Denied', t('window-capture-error-declined'));
     let asking = this.asking.get(requester.app);

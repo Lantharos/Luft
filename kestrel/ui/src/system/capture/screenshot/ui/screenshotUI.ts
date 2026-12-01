@@ -7,7 +7,9 @@ import St from 'gi://St';
 import { Curve, Duration } from '../../../../shared/motion/motion.js';
 import * as GrabHelper from '../../../../shared/popups/grabHelper.js';
 import * as Layout from '../../../../core/stage/layout.js';
+import * as KestrelUi from '../../../../kestrelUi.js';
 import * as Main from '../../../../core/main.js';
+import { organizationPolicy } from '../../../policy.js';
 import { type Finished, MarkupEditor } from '../markup/markupEditor.js';
 import type { Shot } from '../markup/shot.js';
 import type { Geometry } from '../selection/areaCursor.js';
@@ -164,6 +166,12 @@ export class ScreenshotUI extends St.Widget {
   async open(mode: UIMode = UIMode.SCREENSHOT): Promise<void> {
     if (this.openingCoroutineInProgress || this.screencaster.inProgress) return;
     if (mode === UIMode.SCREENCAST && !this.screencaster.supported) return;
+    const policy = organizationPolicy();
+    if (mode === UIMode.SCREENCAST ? !policy.recording : !policy.screenshots) {
+      const refused = mode === UIMode.SCREENCAST ? 'screenshot-record-managed' : 'screenshot-managed';
+      Main.osdWindowManager.showAll(Gio.ThemedIcon.new('camera-disabled-symbolic'), KestrelUi.t(refused), null);
+      return;
+    }
 
     this.currentMode = mode;
     if (this.penUsedLast) this.panel.drawButton.checked = true;
@@ -270,8 +278,9 @@ export class ScreenshotUI extends St.Widget {
   }
 
   private syncCastButton(): void {
-    const visible = this.screencaster.supported;
-    const reactive = visible && this.currentMode !== UIMode.SCREENSHOT_ONLY && Main.sessionMode.allowScreencast;
+    const { screenshots, recording } = organizationPolicy();
+    const visible = this.screencaster.supported && recording;
+    const reactive = visible && screenshots && this.currentMode !== UIMode.SCREENSHOT_ONLY && Main.sessionMode.allowScreencast;
     this.panel.castButton.set({ visible, reactive });
   }
 

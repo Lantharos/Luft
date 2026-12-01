@@ -7,6 +7,9 @@ const PUBLISHED = '/run/luft/policy/policy.json';
 
 interface Published {
   extensions?: { unreviewed?: boolean };
+  'screen-capture'?: { screenshots?: boolean; recording?: boolean };
+  settings?: { hidden?: string[] };
+  region?: { language?: string | null };
 }
 
 /** The policy locksmith publishes for the desktop, read again whenever it changes. */
@@ -29,6 +32,23 @@ export class Policy {
     return this.published.extensions?.unreviewed ?? true;
   }
 
+  get screenshots(): boolean {
+    return this.published['screen-capture']?.screenshots ?? true;
+  }
+
+  get recording(): boolean {
+    return this.published['screen-capture']?.recording ?? true;
+  }
+
+  /** The language every account uses, whatever each chose. */
+  get language(): string | null {
+    return this.published.region?.language ?? null;
+  }
+
+  get hiddenSettings(): readonly string[] {
+    return this.published.settings?.hidden ?? [];
+  }
+
   watch(changed: () => void): () => void {
     this.listeners.add(changed);
     return () => this.listeners.delete(changed);
@@ -48,4 +68,12 @@ export class Policy {
       return {};
     }
   }
+}
+
+let shared: Policy | null = null;
+
+/** The policy the whole desktop follows, read once and kept for as long as Kestrel runs. */
+export function organizationPolicy(): Policy {
+  shared ??= new Policy();
+  return shared;
 }

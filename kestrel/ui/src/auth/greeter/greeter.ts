@@ -25,6 +25,7 @@ import { availableSessions, sessionCommand, type Session } from './sessions.js';
 import { GreeterSignIn } from './signIn.js';
 import { UserList } from './userList.js';
 import { WakePress } from '../../session/actions/wakePress.js';
+import { organizationPolicy } from '../../system/policy.js';
 
 const IDLE_TIMEOUT = 2 * 60 * 1000;
 const ACCOUNTS_TIMEOUT = 1000;
@@ -232,7 +233,8 @@ export class Greeter {
     this.finishing = true;
     this.menus.close(true);
     await rememberSession(user, session.id, this.signIn.method);
-    const { command, environment } = sessionCommand(session, this.accounts.find(user).get_language() ?? '');
+    const language = organizationPolicy().language ?? this.accounts.find(user).get_language() ?? '';
+    const { command, environment } = sessionCommand(session, language);
     if (!await this.authentication.startSession(command, environment)) {
       this.finishing = false;
       this.prompt.cancel();

@@ -84,16 +84,39 @@ const trash = (full: boolean): Draw => (cr, s) => {
   surface(cr, FOLDED);
 };
 
-const disk: Draw = (cr, s) => {
-  roundedRect(cr, 0.07 * s + 0.5, 0.25 * s + 0.5, 0.86 * s - 1, 0.5 * s - 1, 0.1 * s);
+const disk: Draw = (cr, s, tint) => {
+  roundedRect(cr, 0.08 * s + 0.5, 0.22 * s + 0.5, 0.84 * s - 1, 0.56 * s - 1, 0.09 * s);
+  surface(cr, FOLDED);
+  roundedRect(cr, 0.08 * s + 0.5, 0.22 * s + 0.5, 0.84 * s - 1, 0.38 * s, 0.09 * s);
   surface(cr, PAPER);
+  for (const x of [0.17, 0.83]) {
+    cr.newPath();
+    cr.arc(x * s, 0.32 * s, 0.022 * s, 0, Math.PI * 2);
+    cr.setSourceRGBA(0, 0, 0, 0.18);
+    cr.fill();
+  }
+  cr.newPath();
+  cr.arc(0.79 * s, 0.69 * s, 0.028 * s, 0, Math.PI * 2);
+  cr.setSourceRGB(...tint);
+  cr.fill();
 };
 
-const usb: Draw = (cr, s) => {
-  roundedRect(cr, 0.38 * s + 0.5, 0.08 * s + 0.5, 0.24 * s - 1, 0.28 * s, 0.03 * s);
-  surface(cr, FOLDED);
-  roundedRect(cr, 0.28 * s + 0.5, 0.3 * s + 0.5, 0.44 * s - 1, 0.62 * s - 1, 0.1 * s);
+const usb: Draw = (cr, s, tint) => {
+  roundedRect(cr, 0.37 * s + 0.5, 0.08 * s + 0.5, 0.26 * s - 1, 0.3 * s, 0.02 * s);
+  surface(cr, SHADE);
+  for (const x of [0.42, 0.53]) {
+    roundedRect(cr, x * s, 0.15 * s, 0.05 * s, 0.07 * s, 0.01 * s);
+    cr.setSourceRGBA(0, 0, 0, 0.3);
+    cr.fill();
+  }
+  roundedRect(cr, 0.29 * s + 0.5, 0.33 * s + 0.5, 0.42 * s - 1, 0.6 * s - 1, 0.09 * s);
   surface(cr, PAPER);
+  roundedRect(cr, 0.29 * s + 0.5, 0.74 * s, 0.42 * s - 1, 0.19 * s - 0.5, 0.09 * s);
+  surface(cr, FOLDED);
+  cr.newPath();
+  cr.arc(0.5 * s, 0.55 * s, 0.03 * s, 0, Math.PI * 2);
+  cr.setSourceRGB(...tint);
+  cr.fill();
 };
 
 const disc: Draw = (cr, s) => {
@@ -142,21 +165,17 @@ const DRAWN: Record<DesktopObject, Draw> = {
 };
 
 const MARK_SHARE = 0.3;
-const MARK_CENTRE: Partial<Record<DesktopObject, number>> = { folder: 0.64, disk: 0.5 };
-const DEVICE_MARK_SHARE = 0.32;
+const MARK_CENTRE = 0.64;
 
 export function desktopObject(object: DesktopObject, size: number, tint: string | null, mark: Gio.Icon | null): St.Widget {
   const looks = tint ? ` kestrel-desktop-look-${tint}` : '';
   const art = new St.Widget({ width: size, height: size });
   art.add_child(drawingArea(size, `kestrel-desktop-object${looks}`, DRAWN[object]));
-  const centre = MARK_CENTRE[object];
-  if (mark && centre) {
-    const device = object !== 'folder';
-    const share = device ? DEVICE_MARK_SHARE : MARK_SHARE;
-    const glyph = size - 2 * Math.round(size * (1 - share) / 2);
+  if (mark) {
+    const glyph = size - 2 * Math.round(size * (1 - MARK_SHARE) / 2);
     art.add_child(new St.Icon({
-      style_class: device ? 'kestrel-desktop-glyph' : `kestrel-desktop-mark${looks}`, gicon: mark, icon_size: glyph,
-      x: (size - glyph) / 2, y: Math.round(size * centre - glyph / 2),
+      style_class: `kestrel-desktop-mark${looks}`, gicon: mark, icon_size: glyph,
+      x: (size - glyph) / 2, y: Math.round(size * MARK_CENTRE - glyph / 2),
     }));
   }
   return art;

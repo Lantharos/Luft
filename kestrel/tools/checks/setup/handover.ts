@@ -17,7 +17,9 @@ export async function checkForSomeoneElse() {
   const setup = new Setup();
   await setup.open();
   await setup.choose('Continue', 'continuing says Luft isn’t finished yet');
-  await setup.choose('Continue', 'continuing asks who the computer is for');
+  await setup.choose('Continue', 'continuing offers to connect to the internet');
+  await setup.shot('for-someone-else-network');
+  await setup.choose('Skip', 'skipping the network page asks who the computer is for');
   await setup.pick('Someone else', 'installing for someone else shows where to install');
   await setup.shot('for-someone-else-destination');
   await setup.click(AT.alongside, 'choosing Windows shows how to share its drive');
@@ -26,8 +28,6 @@ export async function checkForSomeoneElse() {
   await setup.choose('Install', 'confirming starts the install');
   const request = (await setup.requests()).find(asked => asked.target);
   require(request?.forSomeoneElse === true && !request.encryption, 'Luft is installed for someone else, with no keys of whoever installs it');
-  await setup.shot('for-someone-else-network');
-  await setup.choose('Skip', 'skipping the network page goes straight to copying, without an account');
   await setup.shot('for-someone-else-copying');
   require(!(await setup.calls()).some(call => call.startsWith('installer CreateAccount')), 'no account is made for a computer that’s for someone else');
   await setup.setStage('finished', 1);

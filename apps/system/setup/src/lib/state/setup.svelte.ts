@@ -6,6 +6,12 @@ import { flow, type Step } from './flow.svelte.js';
 import { install } from './install.svelte.js';
 import { regional } from './regional.svelte.js';
 
+async function onCable() {
+	const network = await commands.networkOpen().catch(() => null);
+	void commands.networkClose().catch(() => {});
+	return network?.wired.some((link) => link.state === 'connected') ?? false;
+}
+
 function firstBootSkips(trust: TrustState | null, hardware: Hardware, newNetworks: NewNetwork[]): Step[] {
 	const skips: Step[] = [];
 	if (!newNetworks.length) skips.push('network-type');
@@ -38,7 +44,9 @@ class SetupState {
 			flow.begin(phase, firstBootSkips(this.trust, this.hardware, []));
 		} else {
 			await regional.start();
-			flow.begin(phase, install.status?.release.early ? [] : ['early']);
+			const skips: Step[] = install.status?.release.early ? [] : ['early'];
+			if (await onCable()) skips.push('network');
+			flow.begin(phase, skips);
 		}
 		this.ready = true;
 		return () => stops.forEach((stop) => stop());

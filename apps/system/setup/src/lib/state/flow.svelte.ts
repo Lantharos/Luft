@@ -16,7 +16,7 @@ export type Step =
 	| 'ready'
 	| 'handed-over';
 
-const LIVE: Step[] = ['region', 'early', 'owner', 'destination', 'protect', 'network', 'account', 'finishing'];
+const LIVE: Step[] = ['region', 'early', 'network', 'owner', 'destination', 'protect', 'account', 'finishing'];
 const STEPS: Record<Phase, Step[]> = {
 	live: LIVE,
 	installed: LIVE,
@@ -24,7 +24,7 @@ const STEPS: Record<Phase, Step[]> = {
 	unclaimed: ['welcome', 'region', 'early', 'network', 'account', 'protect'],
 	'first-boot': ['network-type', 'secure-boot', 'fingerprint', 'ready']
 };
-const WHILE_INSTALLING: Step[] = ['network', 'account', 'finishing'];
+const WHILE_INSTALLING: Step[] = ['account', 'finishing'];
 const FINAL: Step[] = ['finishing', 'ready', 'handed-over'];
 
 class Flow {

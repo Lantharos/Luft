@@ -22,7 +22,7 @@ const AT = {
 
 async function checkNetwork(setup: Setup) {
   await setup.shot('network');
-  await setup.click(AT.skip, 'skipping the network page moves on to the account');
+  await setup.click(AT.skip, 'skipping the network page asks who the computer is for');
 }
 
 async function checkAccount(setup: Setup) {
@@ -69,11 +69,13 @@ async function checkFromMeet() {
   await setup.called('SetTimezone Europe/Vienna', 'the time zone Meet Luft noted becomes the live session’s');
   await setup.shot('welcome-meet');
   await setup.click(AT.continue, 'continuing says Luft isn’t finished yet');
-  await setup.click(AT.continue, 'continuing asks who the computer is for');
+  await setup.click(AT.continue, 'continuing offers to connect to the internet');
+  await setup.click(AT.skip, 'skipping the network page asks who the computer is for');
   await setup.pick('Me', 'installing for yourself shows the room Meet Luft made');
   await setup.shot('destination-meet');
   await setup.click(AT.back, 'going back from the room asks who the computer is for');
-  await setup.click(AT.back, 'going back from that question shows the early note');
+  await setup.click(AT.back, 'going back from that question shows the network page');
+  await setup.click(AT.back, 'going back from the network page shows the early note');
   await setup.click(AT.back, 'going back from the early note shows the first screen');
   await setup.shot('destination-meet-back');
   await setup.close();
@@ -88,7 +90,8 @@ export async function checkLive() {
   await setup.called('SetTimezone Europe/Berlin', 'the time zone Windows used becomes the live session’s');
   await setup.shot('welcome');
   await setup.click(AT.continue, 'continuing says Luft isn’t finished yet');
-  await setup.click(AT.continue, 'continuing asks who the computer is for');
+  await setup.click(AT.continue, 'continuing offers to connect to the internet');
+  await checkNetwork(setup);
   await setup.shot('owner');
   await setup.pick('Me', 'installing for yourself shows where to install');
   await setup.shot('destination');
@@ -96,7 +99,6 @@ export async function checkLive() {
   await setup.shot('alongside');
   await setup.click(AT.install, 'installing asks whether to encrypt Luft');
   await checkInstallStarts(setup);
-  await checkNetwork(setup);
   await checkAccount(setup);
   await setup.shot('copying');
   await setup.setStage('finished', 1);

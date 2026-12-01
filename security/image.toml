@@ -15,6 +15,7 @@ part = "boot"
 "/usr/share/polkit-1/rules.d/" = ["data/firewall/60-shield.rules"]
 "/usr/share/polkit-1/actions/" = ["data/firewall/com.lantharos.firewall.policy", "data/remote-login/com.lantharos.remote-login.policy", "data/usb/com.lantharos.usb-protection.policy", "data/sign-in/com.lantharos.sign-in.policy", "data/trust/com.lantharos.trust.policy"]
 "/usr/lib/tmpfiles.d/trustd.conf" = "data/trust/trustd.tmpfiles"
+"/usr/lib/tmpfiles.d/appguard.conf" = "data/apps/appguard.tmpfiles"
 "/usr/lib/systemd/system/sshd.service.d/remoted.conf" = "data/remote-login/sshd.service.conf"
 "/etc/ssh/sshd_config.d/05-luft.conf" = { from = "data/remote-login/05-luft.conf", mode = "600" }
 "/usr/lib/pam.d/polkit-1" = "data/sign-in/pam/polkit-1"

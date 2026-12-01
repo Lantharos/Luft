@@ -13,11 +13,31 @@ pub fn program(app: &str) -> Option<PathBuf> {
         .iter()
         .map(|folder| Path::new(folder).join(format!("{app}.desktop")))
         .find_map(|file| fs::read_to_string(file).ok())?;
-    let exec = entry
+    resolve(key(&entry, "Exec")?)
+}
+
+/// The apps whose system launchers Start shows, by their app ID.
+pub fn shown() -> Vec<String> {
+    APPLICATIONS
+        .iter()
+        .flat_map(|folder| fs::read_dir(folder).into_iter().flatten().flatten())
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            let app = name.strip_suffix(".desktop")?;
+            let entry = fs::read_to_string(entry.path()).ok()?;
+            let hidden = ["NoDisplay", "Hidden"]
+                .iter()
+                .any(|flag| key(&entry, flag) == Some("true"));
+            (!hidden).then(|| app.to_owned())
+        })
+        .collect()
+}
+
+fn key<'a>(entry: &'a str, name: &str) -> Option<&'a str> {
+    entry
         .lines()
         .take_while(|line| !line.starts_with("[Desktop Action"))
-        .find_map(|line| line.strip_prefix("Exec="))?;
-    resolve(exec)
+        .find_map(|line| line.strip_prefix(name)?.strip_prefix('='))
 }
 
 fn resolve(exec: &str) -> Option<PathBuf> {

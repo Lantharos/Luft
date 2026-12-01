@@ -13,48 +13,97 @@ const NAME: usize = 60;
 
 static OBJECT: &[u8] = aya::include_bytes_aligned!(concat!(env!("OUT_DIR"), "/blocking.bpf.o"));
 
-/// What the kernel holds back: places by the names of their path, Flatpak apps by their ID,
-/// and the administrators it lets through.
+/// Who a place or app is blocked for: everyone but administrators, and each way an account
+/// can be confined, as bits the kernel side matches against the person running it.
+pub const EVERYONE: u32 = 1;
+pub const KIOSK: u32 = 2;
+pub const ONE_APP: u32 = 4;
+
+/// Folders whose every child is an app named by the child's name: Flatpak's, the store's,
+/// AppImages kept by Luft and the ones the image brings along to install.
+const APP_FOLDERS: [[&str; 2]; 4] = [
+    ["flatpak", "app"],
+    ["sabine", "apps"],
+    ["luft", "appimages"],
+    ["luft", "preinstall"],
+];
+
+/// Who an app in an app folder is blocked for, and which confined accounts may run it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct App {
+    pub blocked: u32,
+    pub allowed: u32,
+}
+
+/// What the kernel holds back: places by the names of their path and apps by their ID, each
+/// with who it's blocked for, the confined accounts and the administrators it lets through.
 #[derive(Default, PartialEq, Eq)]
 pub struct Blocked {
-    pub places: BTreeSet<Vec<Vec<u8>>>,
-    pub flatpaks: BTreeSet<String>,
+    pub places: BTreeMap<Vec<Vec<u8>>, u32>,
+    pub apps: BTreeMap<String, App>,
+    pub confined: BTreeMap<u32, u32>,
     pub administrators: BTreeSet<u32>,
 }
 
-/// A name inside the place numbered after it, and the number the name gets and whether it's
-/// blocked, as the kernel side lays them out.
+impl Blocked {
+    pub fn is_empty(&self) -> bool {
+        self.places.is_empty() && self.apps.is_empty() && self.confined.is_empty()
+    }
+}
+
+/// A name inside the place numbered after it, and the number the name gets and who it's
+/// blocked for, as the kernel side lays them out.
 type Step = [u8; NAME + 4];
-type Place = [u8; 8];
+type Pair = [u8; 8];
+
+fn step(name: &[u8], parent: u32) -> Step {
+    let mut step = [0; NAME + 4];
+    step[..name.len()].copy_from_slice(name);
+    step[NAME..].copy_from_slice(&parent.to_ne_bytes());
+    step
+}
+
+fn pair(first: u32, second: u32) -> Pair {
+    let mut pair = [0; 8];
+    pair[..4].copy_from_slice(&first.to_ne_bytes());
+    pair[4..].copy_from_slice(&second.to_ne_bytes());
+    pair
+}
 
 /// The places as a tree the kernel walks down one name at a time from the top of a
 /// filesystem, numbered from 1 below the top, which is 0.
-fn tree(places: &BTreeSet<Vec<Vec<u8>>>) -> BTreeMap<Step, Place> {
-    let mut nodes: BTreeMap<(u32, &[u8]), (u32, bool)> = BTreeMap::new();
+fn tree(places: &BTreeMap<Vec<Vec<u8>>, u32>) -> BTreeMap<Step, Pair> {
+    let mut nodes: BTreeMap<(u32, &[u8]), (u32, u32)> = BTreeMap::new();
     let mut next = 1;
-    for path in places {
+    for (path, blocked) in places {
         let mut parent = 0;
         for (index, name) in path.iter().enumerate() {
             let node = nodes.entry((parent, name)).or_insert_with(|| {
                 next += 1;
-                (next - 1, false)
+                (next - 1, 0)
             });
-            node.1 |= index + 1 == path.len();
+            if index + 1 == path.len() {
+                node.1 |= blocked;
+            }
             parent = node.0;
         }
     }
     nodes
         .into_iter()
-        .map(|((parent, name), (id, blocked))| {
-            let mut step = [0; NAME + 4];
-            step[..name.len()].copy_from_slice(name);
-            step[NAME..].copy_from_slice(&parent.to_ne_bytes());
-            let mut place = [0; 8];
-            place[..4].copy_from_slice(&id.to_ne_bytes());
-            place[4..].copy_from_slice(&u32::from(blocked).to_ne_bytes());
-            (step, place)
-        })
+        .map(|((parent, name), (id, blocked))| (step(name, parent), pair(id, blocked)))
         .collect()
+}
+
+/// The app folders as marks: each first name numbered from 1, and the second, inside it,
+/// marked as holding apps.
+fn marks() -> BTreeMap<Step, Pair> {
+    let mut marks = BTreeMap::new();
+    for (index, [folder, apps]) in APP_FOLDERS.iter().enumerate() {
+        let id = index as u32 + 1;
+        marks.insert(step(folder.as_bytes(), 0), pair(id, 0));
+        marks.insert(step(apps.as_bytes(), id), pair(0, 1));
+    }
+    marks
 }
 
 fn name(app: &str) -> [u8; NAME] {
@@ -87,6 +136,12 @@ fn listed<K: Ord + Copy>(keys: impl Iterator<Item = K>) -> BTreeMap<K, u8> {
     keys.map(|key| (key, 1)).collect()
 }
 
+fn apps(apps: &BTreeMap<String, App>) -> BTreeMap<[u8; NAME], Pair> {
+    apps.iter()
+        .map(|(id, app)| (name(id), pair(app.blocked, app.allowed)))
+        .collect()
+}
+
 /// The kernel's checks before a program runs or a file is mapped to run, for as long as it
 /// lives.
 pub struct Guard {
@@ -105,6 +160,7 @@ impl Guard {
             lsm.attach()
                 .with_context(|| format!("Couldn't attach {program}"))?;
         }
+        sync(&mut ebpf, "marks", &BTreeMap::new(), &marks())?;
         Ok(Self {
             ebpf,
             blocked: Blocked::default(),
@@ -127,9 +183,15 @@ impl Guard {
         )?;
         sync(
             &mut self.ebpf,
-            "flatpaks",
-            &listed(before.flatpaks.iter().map(|app| name(app))),
-            &listed(blocked.flatpaks.iter().map(|app| name(app))),
+            "apps",
+            &apps(&before.apps),
+            &apps(&blocked.apps),
+        )?;
+        sync(
+            &mut self.ebpf,
+            "confined",
+            &before.confined,
+            &blocked.confined,
         )?;
         self.blocked = blocked;
         Ok(())
@@ -148,10 +210,19 @@ mod tests {
 
     #[test]
     fn places_share_the_folders_above_them_and_only_the_last_is_blocked() {
-        let places = BTreeSet::from([path("usr/lib/game"), path("usr/bin/tool")]);
+        let places = BTreeMap::from([
+            (path("usr/lib/game"), EVERYONE),
+            (path("usr/bin/tool"), KIOSK),
+            (path("usr/lib"), ONE_APP),
+        ]);
         let tree = tree(&places);
         assert_eq!(tree.len(), 5);
-        let blocked: Vec<bool> = tree.values().map(|place| place[4] == 1).collect();
-        assert_eq!(blocked.iter().filter(|blocked| **blocked).count(), 2);
+        let blocked: Vec<u32> = tree
+            .values()
+            .map(|place| u32::from_ne_bytes(place[4..].try_into().unwrap()))
+            .filter(|blocked| *blocked != 0)
+            .collect();
+        assert_eq!(blocked.len(), 3);
+        assert!(blocked.contains(&ONE_APP));
     }
 }

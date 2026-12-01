@@ -114,14 +114,26 @@ fn names(place: &Path, mounts: &[Mount]) -> Vec<PathBuf> {
     names
 }
 
-/// Every place the kernel keeps `apps` from running, as the names of its path.
-pub fn blocked(apps: &[String]) -> BTreeSet<Vec<Vec<u8>>> {
+/// Every place `apps` run from on this system, as the names of its path.
+pub fn of<'a>(apps: impl IntoIterator<Item = &'a str>) -> BTreeSet<Vec<Vec<u8>>> {
     let mounts = mounts(&fs::read_to_string(MOUNTS).unwrap_or_default());
-    apps.iter()
-        .flat_map(|app| places(app))
+    apps.into_iter()
+        .flat_map(places)
         .flat_map(|place| names(&place, &mounts))
         .map(|place| names_of(&place))
         .collect()
+}
+
+/// The apps that come with the system: Luft's own and every other one Start shows.
+pub fn system_apps() -> BTreeSet<String> {
+    let sabine = fs::read_dir(SABINE)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| entry.path().is_dir())
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .filter(|name| name.contains('.'));
+    sabine.chain(desktop::shown()).collect()
 }
 
 #[cfg(test)]

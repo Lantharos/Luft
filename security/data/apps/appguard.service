@@ -8,6 +8,7 @@ ExecStart=@libexecdir@/appguard
 Restart=always
 ProtectSystem=strict
 ProtectHome=read-only
+ReadWritePaths=/run/luft/kiosk
 PrivateTmp=yes
 PrivateDevices=yes
 PrivateNetwork=yes

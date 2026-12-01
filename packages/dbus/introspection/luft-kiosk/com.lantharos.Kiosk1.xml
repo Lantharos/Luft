@@ -8,6 +8,8 @@
     </method>
     <method name="Lock">
     </method>
+    <signal name="AdministratorArrived">
+    </signal>
     <method name="Restart">
     </method>
   </interface>

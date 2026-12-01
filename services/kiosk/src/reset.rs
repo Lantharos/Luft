@@ -22,8 +22,10 @@ const QUICKEST: Duration = Duration::from_secs(10);
     default_service = "org.freedesktop.systemd1",
     default_path = "/org/freedesktop/systemd1"
 )]
-trait Systemd {
+pub trait Systemd {
     fn restart_unit(&self, name: &str, mode: &str) -> zbus::Result<OwnedObjectPath>;
+
+    fn reload(&self) -> zbus::Result<()>;
 }
 
 /// Starts the kiosk over, one reset at a time and at most one every ten seconds, so a kiosk

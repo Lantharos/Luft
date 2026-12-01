@@ -8,6 +8,10 @@
     Authorize, Leave and Unlock need com.lantharos.kiosk.manage, which asks for an
     administrator and holds for a few minutes. Restart answers the kiosk's own account and root
     at once and needs that action from anyone else. Lock answers anyone, for their own account.
+
+    AdministratorArrived is sent whenever a security key or smart card that an administrator of
+    this computer enrolled is plugged in, put in a reader or tapped onto one, as the sign-in
+    service's Present tells, so kiosk and one-app sessions can ask for an administrator.
   -->
   <interface name="com.lantharos.Kiosk1">
     <!-- Asks for an administrator. -->
@@ -23,5 +27,6 @@
     <!-- Ends the kiosk's session, clears its home back to the skeleton, keeping its installed
          apps, and signs it in again. -->
     <method name="Restart"/>
+    <signal name="AdministratorArrived"/>
   </interface>
 </node>

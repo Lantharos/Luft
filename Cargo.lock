@@ -6667,9 +6667,12 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "futures-util",
+ "libloading 0.9.0",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-policy",
+ "rustix",
+ "serde_json",
  "tempfile",
  "tokio",
  "zbus 6.0.0",

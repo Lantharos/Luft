@@ -1,0 +1,7 @@
+<node>
+  <interface name="com.lantharos.SignIn1">
+    <method name="Present">
+      <arg type="au" direction="out"/>
+    </method>
+  </interface>
+</node>

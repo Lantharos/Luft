@@ -1,7 +1,7 @@
 [package]
 name = "luft-kiosk"
 version = "0.1.0"
-description = "Signs the kiosk in by itself, starts it over clean and lets administrators out of kiosk and one-app sessions"
+description = "Signs the kiosk in by itself, starts it over clean, keeps a web kiosk on its site and lets administrators out of kiosk and one-app sessions"
 authors = ["Kristof"]
 license.workspace = true
 edition.workspace = true
@@ -10,10 +10,13 @@ rust-version.workspace = true
 [dependencies]
 anyhow.workspace = true
 futures-util = { workspace = true, features = ["std"] }
+libloading.workspace = true
 luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true
 luft-policy = { workspace = true, features = ["follow"] }
-tokio = { workspace = true, features = ["fs", "macros", "process", "rt", "signal", "sync", "time"] }
+rustix = { workspace = true, features = ["net"] }
+serde_json.workspace = true
+tokio = { workspace = true, features = ["fs", "macros", "net", "process", "rt", "signal", "sync", "time"] }
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 
 [dev-dependencies]

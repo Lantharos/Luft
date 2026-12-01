@@ -129,6 +129,12 @@
 	"services/kiosk/src/account.rs": {
 		"/etc/passwd": "Reads the kiosk's account, which useradd makes in the system's account files"
 	},
+	"services/kiosk/src/browser.rs": {
+		"/etc/chromium/policies/managed": "Shows a web kiosk's account its own browser policy in place of the system's"
+	},
+	"services/kiosk/src/escape/mod.rs": {
+		"/etc/group": "Reads who the administrators are, whose keys and cards open a kiosk's way out"
+	},
 	"services/kiosk/src/reset.rs": {
 		"/etc/skel": "Copies the files a new account starts with into the kiosk's home when it starts over"
 	},

@@ -2,7 +2,11 @@
 set -uo pipefail
 
 kiosk=(com.lantharos.Kiosk1 /com/lantharos/Kiosk1 com.lantharos.Kiosk1)
+sign_in=(com.lantharos.SignIn1 /com/lantharos/SignIn1 com.lantharos.SignIn1)
 rules=/etc/polkit-1/rules.d/90-kiosk-check.rules
+keys=/var/lib/kiosk-check
+arrivals=/run/kiosk-check/arrivals
+managed=/etc/chromium/policies/managed
 config=/run/kiosk-check/greetd.toml
 flatpak=/var/lib/flatpak/app/org.example.Flat/x86_64/stable/0123/files/bin/run
 
@@ -10,7 +14,7 @@ say() { echo "kiosk-check: $*" > /dev/console; }
 fail() {
   say "FAIL $*"
   journalctl -b -k --no-pager -o cat -g 'avc: +denied' > /dev/console
-  journalctl -b -u luft-kiosk -u appguard -u locksmith -u greetd --no-pager -o short-monotonic -n 80 > /dev/console
+  journalctl -b -u luft-kiosk -u luft-sign-in -u appguard -u locksmith -u greetd --no-pager -o short-monotonic -n 80 > /dev/console
   systemctl poweroff
   exit 1
 }
@@ -53,7 +57,7 @@ at_startup() {
   signs_in_kiosk || fail "the login screen doesn't sign the kiosk in by itself: $(cat "$config")"
   systemctl list-timers luft-kiosk-reset.timer --no-pager | grep -q '03:00:00' || fail "there's no nightly reset at 03:00"
   grep -q 'org.freedesktop.udisks2.' /run/polkit-1/rules.d/00-luft-policy.rules || fail "the kiosk can still reach drives"
-  [[ "$(cat /run/luft/policy/browser.json)" == '{}' ]] || fail "an app kiosk limits the browser"
+  [[ ! -e /run/luft/kiosk/browser/luft.json && ! -e "$managed/luft.json" ]] || fail "an app kiosk limits the browser"
   say "ok: the kiosk account exists without a password, signs in by itself and starts over nightly"
 }
 
@@ -119,6 +123,57 @@ starts_over() {
   say "ok: starting over clears the kiosk's home, keeps its apps and signs it in again"
 }
 
+plug_in() { systemd-run --quiet --unit="kiosk-check-$1" /usr/libexec/kiosk-check-key "$keys/$1.json"; }
+key_found() { busctl call "${sign_in[@]}" FindSecurityKey | grep -q '^bbb true'; }
+take_out() { systemctl stop "kiosk-check-$1.service"; }
+arrived() { grep -q AdministratorArrived "$arrivals"; }
+within() { nsenter -t "$(systemctl show -p MainPID --value "user@$1.service")" -m "${@:2}"; }
+
+administrators_key() {
+  printf 'polkit.addRule(function (action, subject) {\n    if (action.id == "com.lantharos.sign-in.enroll" && subject.user == "ada") {\n        return polkit.Result.YES;\n    }\n});\n' > "$rules"
+  local enrolled
+  plug_in ada
+  eventually "the sign-in service finds the stand-in key" key_found
+  enrolled="$(runuser -u ada -- timeout 60 busctl call "${sign_in[@]}" AddSecurityKey s kiosk-check 2>&1)" \
+    || fail "the administrator can't enroll the stand-in key: $enrolled"
+  rm "$rules"
+  take_out ada
+  [[ "$(busctl call "${sign_in[@]}" Present)" == 'au 0' ]] || fail "the sign-in service finds a key nobody plugged in"
+  gdbus monitor --system --dest com.lantharos.Kiosk1 > "$arrivals" &
+  local monitor=$!
+  systemctl stop luft-sign-in.service
+  plug_in foreign
+  eventually "plugging in a key asks the sign-in service" systemctl is-active -q luft-sign-in.service
+  sleep 3
+  ! arrived || fail "a key nobody here enrolled opens the way out"
+  take_out foreign
+  plug_in ada
+  eventually "the administrator's key opens the way out" arrived
+  take_out ada
+  kill "$monitor"
+  say "ok: an administrator's key opens the way out, a key nobody here enrolled doesn't"
+}
+
+web_kiosk() {
+  local kiosk_uid ada_uid
+  kiosk_uid="$(id -u kiosk)" ada_uid="$(id -u ada)"
+  sed -i 's|^app = .*|site = "https://intranet.example"|' /etc/luft/policy.d/10-kiosk-check.toml
+  eventually "a web kiosk gets a browser policy of its own" grep -q intranet.example /run/luft/kiosk/browser/luft.json
+  eventually "the kiosk's systemd binds it over the system's" test -f "/run/systemd/system/user@$kiosk_uid.service.d/luft-kiosk-browser.conf"
+  [[ ! -e "$managed/luft.json" ]] || fail "the kiosk's browser policy is the system's, for everyone"
+  systemctl start "user@$kiosk_uid.service" "user@$ada_uid.service" || fail "the accounts' systemd doesn't start"
+  within "$kiosk_uid" grep -q intranet.example "$managed/luft.json" || fail "the kiosk's programs don't see its browser policy"
+  within "$ada_uid" test ! -e "$managed/luft.json" || fail "another account's browser gets the kiosk's site limit"
+  [[ "$(within "$kiosk_uid" findmnt -no OPTIONS "$managed")" == ro,* ]] || fail "the kiosk's browser policy isn't read-only"
+  [[ "$(stat -c %U /run/luft/kiosk/browser/luft.json)" == root ]] || fail "the kiosk's browser policy doesn't belong to root"
+  ! within "$kiosk_uid" setpriv --reuid=kiosk --regid=kiosk --clear-groups sh -c "echo '{}' > $managed/luft.json" 2> /dev/null \
+    || fail "the kiosk can change its browser policy"
+  ! within "$kiosk_uid" setpriv --reuid=kiosk --regid=kiosk --clear-groups unshare -rm umount "$managed" 2> /dev/null \
+    || fail "the kiosk can take its browser policy off"
+  systemctl stop "user@$kiosk_uid.service" "user@$ada_uid.service"
+  say "ok: a web kiosk's browser policy reaches only the kiosk, which can't change it"
+}
+
 leaves() {
   busctl call "${kiosk[@]}" Leave || fail "an administrator can't leave the kiosk"
   [[ -e /run/luft/kiosk/left ]] || fail "leaving isn't noted"
@@ -131,20 +186,22 @@ no_denials() {
   local denied
   denied="$(journalctl -b -k --no-pager -o cat -g 'avc: +denied')"
   [[ -z "$denied" ]] || echo "$denied" > /dev/console
-  ! grep -qE 'comm="(luft-kiosk|appguard|locksmith|useradd)"' <<< "$denied" || fail "SELinux denied the kiosk service something"
+  ! grep -qE 'comm="(luft-kiosk|luft-sign-in|appguard|locksmith|useradd)"' <<< "$denied" || fail "SELinux denied the kiosk service something"
   say "ok: SELinux enforcing, nothing of the kiosk's denied"
 }
 
 [[ "$(getenforce)" == Enforcing ]] || fail "SELinux isn't enforcing"
-mkdir -p "${config%/*}"
+mkdir -p "${config%/*}" "${arrivals%/*}"
 install -D -m 755 /usr/bin/true "$flatpak"
 at_startup
 kiosk_runs_only_its_app
 one_app_runs_only_its_apps
 no_way_out_without_an_administrator
 administrator_unlocks
+administrators_key
 starts_over
 leaves
+web_kiosk
 no_denials
 say "PASS everything"
 systemctl poweroff

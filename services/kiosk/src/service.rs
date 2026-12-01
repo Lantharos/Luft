@@ -6,6 +6,7 @@ use luft_dbus_macros::introspect;
 use luft_policy::{KIOSK_LEFT, Policy};
 use zbus::fdo::DBusProxy;
 use zbus::message::Header;
+use zbus::object_server::SignalEmitter;
 use zbus::{Connection, interface};
 
 use crate::account::Account;
@@ -120,6 +121,11 @@ impl Kiosk {
         unlocked::lock(caller(connection, &header).await?).await?;
         Ok(())
     }
+
+    /// Sent whenever a security key or smart card an administrator of this computer enrolled is
+    /// plugged in, put in a reader or tapped onto one.
+    #[zbus(signal)]
+    pub async fn administrator_arrived(emitter: &SignalEmitter<'_>) -> zbus::Result<()>;
 
     /// Starts the kiosk over clean. The kiosk itself and root may, anyone else needs an
     /// administrator.

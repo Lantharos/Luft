@@ -1,14 +1,12 @@
 use std::process::Command;
 
 use anyhow::Result;
-use luft_policy::{Policy, Shown};
-use serde_json::json;
+use luft_policy::Policy;
 
-use crate::{replace, run};
+use crate::run;
 
 const SERVICE: &str = "luft-kiosk.service";
 const RESET: &str = "luft-kiosk-reset";
-const BROWSER: &str = "/run/luft/policy/browser.json";
 
 /// Starts the service that looks after kiosk and one-app sessions while the policy has any,
 /// and the nightly reset at the time the policy sets.
@@ -36,45 +34,5 @@ pub fn apply(policy: &Policy) -> Result<()> {
             ],
         )?;
     }
-    replace(BROWSER, &browser(policy).to_string())
-}
-
-/// The browser's own policy: on a web kiosk, only the kiosk's site and nothing to download or
-/// look into, and nothing otherwise.
-fn browser(policy: &Policy) -> serde_json::Value {
-    match policy.kiosk.running() {
-        Some((_, Shown::Site(site))) => json!({
-            "URLBlocklist": ["*"],
-            "URLAllowlist": [site],
-            "DownloadRestrictions": 3,
-            "DeveloperToolsAvailability": 2,
-            "BrowserSignin": 0,
-            "PasswordManagerEnabled": false,
-        }),
-        _ => json!({}),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use luft_policy::KioskPolicy;
-
-    use super::*;
-
-    #[test]
-    fn only_a_web_kiosk_limits_the_browser() {
-        assert_eq!(browser(&Policy::default()), json!({}));
-        let policy = Policy {
-            kiosk: KioskPolicy {
-                account: Some("kiosk".into()),
-                site: Some("https://intranet.example".into()),
-                ..KioskPolicy::default()
-            },
-            ..Policy::default()
-        };
-        assert_eq!(
-            browser(&policy)["URLAllowlist"],
-            json!(["https://intranet.example"])
-        );
-    }
+    Ok(())
 }

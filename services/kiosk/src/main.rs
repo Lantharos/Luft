@@ -1,4 +1,6 @@
 mod account;
+mod browser;
+mod escape;
 mod home;
 mod logind;
 mod reset;
@@ -12,9 +14,10 @@ use anyhow::Result;
 use futures_util::StreamExt;
 use luft_policy::{Follow, Policy};
 use tokio::signal::unix::{SignalKind, signal};
+use zbus::Connection;
 
 use logind::ManagerProxy;
-use reset::Resets;
+use reset::{Resets, SystemdProxy};
 use service::{Kiosk, NAME, PATH};
 
 const NEEDED: &str = "--needed";
@@ -33,10 +36,27 @@ async fn ensure_account(policy: &Policy) {
     }
 }
 
+async fn reload(connection: &Connection) -> zbus::Result<()> {
+    SystemdProxy::new(connection).await?.reload().await
+}
+
+/// Makes the kiosk's account and gives a web kiosk its browser policy.
+async fn apply(connection: &Connection, policy: &Policy) {
+    ensure_account(policy).await;
+    match browser::apply(policy) {
+        Ok(true) => {
+            if let Err(error) = reload(connection).await {
+                eprintln!("systemd didn't take the kiosk's browser policy: {error}");
+            }
+        }
+        Ok(false) => {}
+        Err(error) => eprintln!("Couldn't give the kiosk its browser policy: {error:#}"),
+    }
+}
+
 async fn run() -> Result<()> {
     luft_dbus::panics::report();
     let mut follow = Follow::start()?;
-    ensure_account(follow.current()).await;
     let policy = Arc::new(Mutex::new(follow.current().clone()));
     let resets = Arc::new(Resets::default());
     let kiosk = Kiosk {
@@ -45,9 +65,16 @@ async fn run() -> Result<()> {
     };
     let connection = zbus::connection::Builder::system()
         .serve_at(PATH, kiosk)
-        .name(NAME)
         .build()
         .await?;
+    apply(&connection, follow.current()).await;
+    connection.request_name(NAME).await?;
+    let watching = connection.clone();
+    tokio::spawn(async move {
+        if let Err(error) = escape::watch(watching).await {
+            eprintln!("Stopped watching for administrators' keys and cards: {error:#}");
+        }
+    });
     let mut removed = ManagerProxy::new(&connection)
         .await?
         .receive_user_removed()
@@ -58,7 +85,7 @@ async fn run() -> Result<()> {
             changed = follow.changed() => {
                 changed?;
                 let current = follow.current();
-                ensure_account(current).await;
+                apply(&connection, current).await;
                 *policy.lock().expect("policy lock") = current.clone();
                 if !needed(current) {
                     return Ok(());

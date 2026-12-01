@@ -6,7 +6,7 @@ Applies the parts of [Luft's policy](https://docs.luft.computer/organizations/po
 - writes the polkit rules `/run/polkit-1/rules.d/00-luft-policy.rules` for accounts, erasing, the time zone and the language,
 - raises the flags in `/run/luft/policy` that `data/72-luft-policy.rules` follows for read-only USB drives, cameras and microphones, and turns Bluetooth off,
 - keeps the policy's Wi-Fi networks, connections and certificate authorities in place, sets the time zone and language, and hides apps from Start, search and Open with,
-- starts `luft-kiosk` for a kiosk or one-app accounts, the kiosk's nightly reset, and limits the browser to a web kiosk's site,
+- starts `luft-kiosk` for a kiosk or one-app accounts and the kiosk's nightly reset,
 - publishes the whole policy, without secrets, as JSON in `/run/luft/policy/policy.json` for Kestrel.
 
 `locksmith printers`, run by `locksmith-printers.service` once the network is up, adds the policy's printers. How each part is enforced is in [How policy is enforced](https://docs.luft.computer/developers/system/policy/).

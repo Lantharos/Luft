@@ -5,5 +5,7 @@
       <arg type="s" direction="in"/>
       <arg type="o" direction="out"/>
     </method>
+    <method name="Reload">
+    </method>
   </interface>
 </node>

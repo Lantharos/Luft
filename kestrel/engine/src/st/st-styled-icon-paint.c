@@ -404,6 +404,46 @@ colorize (cairo_surface_t         *surface,
   cairo_surface_mark_dirty (surface);
 }
 
+static GdkPixbuf *
+layered (const StStyledIconPaint *paint,
+         cairo_surface_t         *glyph,
+         int                      size)
+{
+  cairo_surface_t *plate = cairo_image_surface_create (CAIRO_FORMAT_A8, size, size);
+  GdkPixbuf *pixbuf = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, size, size);
+  const guint8 *glyphs = cairo_image_surface_get_data (glyph);
+  const guint8 *plates;
+  guint8 *out = gdk_pixbuf_get_pixels (pixbuf);
+  int glyph_stride = cairo_image_surface_get_stride (glyph);
+  int out_stride = gdk_pixbuf_get_rowstride (pixbuf);
+  int plate_stride;
+  cairo_t *cr = cairo_create (plate);
+
+  rounded_rectangle (cr, 0, size, size * paint->corner);
+  cairo_fill (cr);
+  cairo_destroy (cr);
+  cairo_surface_flush (plate);
+  cairo_surface_flush (glyph);
+  plates = cairo_image_surface_get_data (plate);
+  plate_stride = cairo_image_surface_get_stride (plate);
+
+  for (int y = 0; y < size; y++)
+    for (int x = 0; x < size; x++)
+      {
+        guint32 pixel = ((const guint32 *) (glyphs + y * glyph_stride))[x];
+        guint32 coverage = pixel >> 24;
+        guint8 *texel = out + y * out_stride + x * 4;
+
+        texel[0] = plates[y * plate_stride + x];
+        texel[1] = coverage;
+        texel[2] = coverage ? MIN (255, (pixel & 0xff) * 255 / coverage) : 0;
+        texel[3] = 255;
+      }
+
+  cairo_surface_destroy (plate);
+  return pixbuf;
+}
+
 int
 _st_styled_icon_glyph_box (const StStyledIconPaint *paint,
                            int                      size)
@@ -428,13 +468,23 @@ _st_styled_icon_paint (const StStyledIconPaint *paint,
     gdk_pixbuf_get_n_channels (source),
   };
   cairo_rectangle_int_t bounds;
-  cairo_surface_t *canvas = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, size, size);
+  cairo_surface_t *canvas;
   cairo_surface_t *mask = glyph ? symbolic_mask (&pixels, &bounds) : derived_mask (&pixels, &bounds);
   double box = _st_styled_icon_glyph_box (paint, size) * (glyph ? 1. : DERIVED_FILL);
   cairo_surface_t *placed = place_glyph (mask, &bounds, box, size);
-  cairo_t *cr = cairo_create (canvas);
+  cairo_t *cr;
   GdkPixbuf *pixbuf;
 
+  if (paint->layers)
+    {
+      pixbuf = layered (paint, placed, size);
+      cairo_surface_destroy (placed);
+      cairo_surface_destroy (mask);
+      return pixbuf;
+    }
+
+  canvas = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, size, size);
+  cr = cairo_create (canvas);
   colorize (placed, paint);
   if (!paint->bare)
     draw_plate (cr, paint, size, scale);

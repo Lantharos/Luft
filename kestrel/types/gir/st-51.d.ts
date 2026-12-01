@@ -3200,6 +3200,7 @@ export namespace St {
             "notify::corner": (pspec: GObject.ParamSpec) => void;
             "notify::glyph-names": (pspec: GObject.ParamSpec) => void;
             "notify::ink": (pspec: GObject.ParamSpec) => void;
+            "notify::layers": (pspec: GObject.ParamSpec) => void;
             "notify::plate": (pspec: GObject.ParamSpec) => void;
             "notify::rim": (pspec: GObject.ParamSpec) => void;
             "notify::shade": (pspec: GObject.ParamSpec) => void;
@@ -3213,6 +3214,7 @@ export namespace St {
             glyph_names: string[];
             glyphNames: string[];
             ink: Cogl.Color;
+            layers: boolean;
             plate: Cogl.Color;
             rim: number;
             shade: Cogl.Color;
@@ -3233,6 +3235,8 @@ export namespace St {
         get glyphNames(): string[];
 
         get ink(): Cogl.Color;
+
+        get layers(): boolean;
 
         get plate(): Cogl.Color;
 

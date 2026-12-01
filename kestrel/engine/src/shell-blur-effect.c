@@ -29,6 +29,7 @@
 #include "shell-blur-flutes.h"
 #include "shell-blur-outline.h"
 #include "shell-blur-vesa.h"
+#include "shell-blur-layer.h"
 #include "shell-global.h"
 
 #include "shell-enum-types.h"
@@ -1174,62 +1175,104 @@ wallpaper_frost (ShellBlurStyle style)
   return META_WALLPAPER_FROST_BLURRED;
 }
 
+typedef struct
+{
+  MetaWallpaperFrost frost;
+  graphene_rect_t extents;
+  float scale_x;
+  float scale_y;
+  unsigned int index;
+} WallpaperPieces;
+
+typedef struct
+{
+  CoglTexture *texture;
+  CoglPipeline *pipeline;
+  ClutterActorBox box;
+  float coords[4];
+  float map[4];
+} WallpaperPiece;
+
+static gboolean
+start_wallpaper_pieces (ShellBlurEffect *self,
+                        WallpaperPieces *pieces)
+{
+  float width, height;
+
+  clutter_actor_get_transformed_extents (self->actor, &pieces->extents);
+  clutter_actor_get_size (self->actor, &width, &height);
+  if (pieces->extents.size.width <= 0.f || pieces->extents.size.height <= 0.f)
+    return FALSE;
+
+  pieces->frost = wallpaper_frost (self->style);
+  pieces->scale_x = width / pieces->extents.size.width;
+  pieces->scale_y = height / pieces->extents.size.height;
+  pieces->index = 0;
+  return TRUE;
+}
+
+static gboolean
+next_wallpaper_piece (ShellBlurEffect *self,
+                      WallpaperPieces *pieces,
+                      WallpaperPiece  *piece)
+{
+  MetaCompositor *compositor = get_compositor ();
+  MtkRectangle area;
+
+  while ((piece->texture = meta_compositor_get_frosted_wallpaper (compositor, pieces->frost,
+                                                                  pieces->index, &area)))
+    {
+      graphene_rect_t whole = mtk_rectangle_to_graphene_rect (&area);
+      const graphene_rect_t *extents = &pieces->extents;
+      graphene_rect_t shown;
+      unsigned int index = pieces->index++;
+
+      if (!graphene_rect_intersection (extents, &whole, &shown))
+        continue;
+
+      piece->box = (ClutterActorBox) {
+        (shown.origin.x - extents->origin.x) * pieces->scale_x,
+        (shown.origin.y - extents->origin.y) * pieces->scale_y,
+        (shown.origin.x + shown.size.width - extents->origin.x) * pieces->scale_x,
+        (shown.origin.y + shown.size.height - extents->origin.y) * pieces->scale_y,
+      };
+      piece->coords[0] = (shown.origin.x - whole.origin.x) / whole.size.width;
+      piece->coords[1] = (shown.origin.y - whole.origin.y) / whole.size.height;
+      piece->coords[2] = (shown.origin.x + shown.size.width - whole.origin.x) / whole.size.width;
+      piece->coords[3] = (shown.origin.y + shown.size.height - whole.origin.y) / whole.size.height;
+      piece->map[2] = (piece->box.x2 - piece->box.x1) / (piece->coords[2] - piece->coords[0]);
+      piece->map[3] = (piece->box.y2 - piece->box.y1) / (piece->coords[3] - piece->coords[1]);
+      piece->map[0] = piece->box.x1 - piece->coords[0] * piece->map[2];
+      piece->map[1] = piece->box.y1 - piece->coords[1] * piece->map[3];
+      piece->pipeline = wallpaper_pipeline (self, index, piece->texture);
+      return TRUE;
+    }
+
+  return FALSE;
+}
+
 static void
 paint_wallpaper (ShellBlurEffect  *self,
                  ClutterPaintNode *node,
                  uint8_t           paint_opacity)
 {
-  MetaCompositor *compositor = get_compositor ();
-  MetaWallpaperFrost frost = wallpaper_frost (self->style);
-  graphene_rect_t extents;
-  float width, height;
-  MtkRectangle area;
-  CoglTexture *texture;
-  unsigned int i;
+  WallpaperPieces pieces;
+  WallpaperPiece piece;
 
-  clutter_actor_get_transformed_extents (self->actor, &extents);
-  clutter_actor_get_size (self->actor, &width, &height);
-  if (extents.size.width <= 0.f || extents.size.height <= 0.f)
+  if (!start_wallpaper_pieces (self, &pieces))
     return;
 
-  for (i = 0; (texture = meta_compositor_get_frosted_wallpaper (compositor, frost, i, &area)); i++)
+  while (next_wallpaper_piece (self, &pieces, &piece))
     {
       g_autoptr (ClutterPaintNode) wallpaper_node = NULL;
-      graphene_rect_t piece = mtk_rectangle_to_graphene_rect (&area);
-      float scale_x = width / extents.size.width;
-      float scale_y = height / extents.size.height;
-      ClutterActorBox box;
-      CoglPipeline *pipeline;
-      graphene_rect_t shown;
-      float coords[4];
-      float map[4];
 
-      if (!graphene_rect_intersection (&extents, &piece, &shown))
-        continue;
-
-      box = (ClutterActorBox) {
-        (shown.origin.x - extents.origin.x) * scale_x,
-        (shown.origin.y - extents.origin.y) * scale_y,
-        (shown.origin.x + shown.size.width - extents.origin.x) * scale_x,
-        (shown.origin.y + shown.size.height - extents.origin.y) * scale_y,
-      };
-      coords[0] = (shown.origin.x - piece.origin.x) / piece.size.width;
-      coords[1] = (shown.origin.y - piece.origin.y) / piece.size.height;
-      coords[2] = (shown.origin.x + shown.size.width - piece.origin.x) / piece.size.width;
-      coords[3] = (shown.origin.y + shown.size.height - piece.origin.y) / piece.size.height;
-      map[2] = (box.x2 - box.x1) / (coords[2] - coords[0]);
-      map[3] = (box.y2 - box.y1) / (coords[3] - coords[1]);
-      map[0] = box.x1 - coords[0] * map[2];
-      map[1] = box.y1 - coords[1] * map[3];
-
-      pipeline = wallpaper_pipeline (self, i, texture);
-      update_brightness (self, pipeline, map, WHOLE_EXTENT, WHOLE_BOUNDS, paint_opacity);
-      wallpaper_node = clutter_pipeline_node_new (pipeline);
+      update_brightness (self, piece.pipeline, piece.map, WHOLE_EXTENT, WHOLE_BOUNDS, paint_opacity);
+      wallpaper_node = clutter_pipeline_node_new (piece.pipeline);
       clutter_paint_node_set_static_name (wallpaper_node, "ShellBlurEffect (wallpaper)");
       clutter_paint_node_add_child (node, wallpaper_node);
-      clutter_paint_node_add_texture_rectangle (wallpaper_node, &box,
-                                                coords[0], coords[1],
-                                                coords[2], coords[3]);
+      clutter_paint_node_add_texture_rectangle (wallpaper_node, &piece.box,
+                                                piece.coords[0], piece.coords[1],
+                                                piece.coords[2], piece.coords[3]);
     }
 }
 
@@ -1760,6 +1803,182 @@ shell_blur_effect_clear_outline_shade (ShellBlurEffect *self)
   g_return_if_fail (SHELL_IS_BLUR_EFFECT (self));
 
   set_outline (self, &(ShellBlurOutline) { 0 });
+}
+
+static CoglPipeline *
+layer_pipeline (GHashTable           *copies,
+                CoglPipeline         *material,
+                ShellBlurLayerPrepare prepare,
+                gpointer              data)
+{
+  CoglPipeline *copy = g_hash_table_lookup (copies, material);
+  CoglTexture *texture = cogl_pipeline_get_layer_texture (material, 0);
+
+  if (!copy)
+    {
+      copy = cogl_pipeline_copy (material);
+      prepare (copy, NULL, data);
+      g_hash_table_insert (copies, g_object_ref (material), copy);
+    }
+  if (cogl_pipeline_get_layer_texture (copy, 0) != texture)
+    cogl_pipeline_set_layer_texture (copy, 0, texture);
+  return copy;
+}
+
+static void
+add_layer_node (ClutterPaintNode      *node,
+                CoglPipeline          *pipeline,
+                const ClutterActorBox *box,
+                const float           *coords,
+                const float           *shapes,
+                ShellBlurLayerPrepare  prepare,
+                gpointer               data)
+{
+  g_autoptr (ClutterPaintNode) layer_node = clutter_pipeline_node_new (pipeline);
+  float per_pixel[2] = {
+    (coords[2] - coords[0]) / (box->x2 - box->x1),
+    (coords[3] - coords[1]) / (box->y2 - box->y1),
+  };
+  float texture_coords[12] = {
+    coords[0], coords[1], coords[2], coords[3],
+    coords[0], coords[1], coords[2], coords[3],
+    shapes[0], shapes[1], shapes[2], shapes[3],
+  };
+
+  prepare (pipeline, per_pixel, data);
+  clutter_paint_node_set_static_name (layer_node, "ShellBlurEffect (layer)");
+  clutter_paint_node_add_child (node, layer_node);
+  clutter_paint_node_add_multitexture_rectangle (layer_node, box, texture_coords, 12);
+}
+
+static void
+box_in_actor (ClutterActor          *layer,
+              ClutterActor          *actor,
+              const ClutterActorBox *box,
+              ClutterActorBox       *within)
+{
+  graphene_point3d_t start = GRAPHENE_POINT3D_INIT (box->x1, box->y1, 0.f);
+  graphene_point3d_t end = GRAPHENE_POINT3D_INIT (box->x2, box->y2, 0.f);
+
+  clutter_actor_apply_relative_transform_to_point (layer, actor, &start, &start);
+  clutter_actor_apply_relative_transform_to_point (layer, actor, &end, &end);
+  *within = (ClutterActorBox) { start.x, start.y, end.x, end.y };
+}
+
+static float
+between (float from,
+         float to,
+         float at)
+{
+  return from + (to - from) * at;
+}
+
+static void
+paint_wallpaper_layer (ShellBlurEffect       *self,
+                       ClutterPaintNode      *node,
+                       const ClutterActorBox *box,
+                       const ClutterActorBox *within,
+                       uint8_t                opacity,
+                       GHashTable            *copies,
+                       ShellBlurLayerPrepare  prepare,
+                       gpointer               data)
+{
+  float width = within->x2 - within->x1;
+  float height = within->y2 - within->y1;
+  WallpaperPieces pieces;
+  WallpaperPiece piece;
+
+  if (!start_wallpaper_pieces (self, &pieces))
+    return;
+
+  while (next_wallpaper_piece (self, &pieces, &piece))
+    {
+      ClutterActorBox shown, part;
+      CoglPipeline *pipeline;
+      float coords[4], shapes[4];
+
+      shown = (ClutterActorBox) {
+        MAX (within->x1, piece.box.x1), MAX (within->y1, piece.box.y1),
+        MIN (within->x2, piece.box.x2), MIN (within->y2, piece.box.y2),
+      };
+      if (shown.x1 >= shown.x2 || shown.y1 >= shown.y2)
+        continue;
+
+      shapes[0] = (shown.x1 - within->x1) / width;
+      shapes[1] = (shown.y1 - within->y1) / height;
+      shapes[2] = (shown.x2 - within->x1) / width;
+      shapes[3] = (shown.y2 - within->y1) / height;
+      part = (ClutterActorBox) {
+        between (box->x1, box->x2, shapes[0]), between (box->y1, box->y2, shapes[1]),
+        between (box->x1, box->x2, shapes[2]), between (box->y1, box->y2, shapes[3]),
+      };
+      coords[0] = (shown.x1 - piece.map[0]) / piece.map[2];
+      coords[1] = (shown.y1 - piece.map[1]) / piece.map[3];
+      coords[2] = (shown.x2 - piece.map[0]) / piece.map[2];
+      coords[3] = (shown.y2 - piece.map[1]) / piece.map[3];
+
+      pipeline = layer_pipeline (copies, piece.pipeline, prepare, data);
+      update_brightness (self, pipeline, piece.map, WHOLE_EXTENT, WHOLE_BOUNDS, opacity);
+      add_layer_node (node, pipeline, &part, coords, shapes, prepare, data);
+    }
+}
+
+/**
+ * shell_blur_effect_paint_layer: (skip)
+ * @self: a glass #ShellBlurEffect
+ * @node: the node to add to, in the coordinates of @layer
+ * @layer: a descendant of the effect's actor
+ * @box: the area of @layer to cover
+ * @copies: where the layer keeps its copies of the effect's pipelines
+ * @prepare: adds what the layer draws to a new copy, or sets it up for a draw
+ * @data: data for @prepare
+ *
+ * Paints @box with the same glass as the effect shows behind it, from the
+ * blur the effect already made this frame, through copies of its pipelines
+ * that @prepare changes.
+ *
+ * Returns: whether the glass was there to paint
+ */
+gboolean
+shell_blur_effect_paint_layer (ShellBlurEffect       *self,
+                               ClutterPaintNode      *node,
+                               ClutterActor          *layer,
+                               const ClutterActorBox *box,
+                               GHashTable            *copies,
+                               ShellBlurLayerPrepare  prepare,
+                               gpointer               data)
+{
+  const ClutterActorBox *painted = &self->paint_box;
+  uint8_t opacity;
+  ClutterActorBox within;
+  CoglPipeline *pipeline;
+  float coords[4];
+  float map[4];
+
+  if (!clutter_actor_meta_get_enabled (CLUTTER_ACTOR_META (self)) ||
+      self->mode != SHELL_BLUR_MODE_BACKGROUND || self->radius <= 0)
+    return FALSE;
+
+  opacity = clutter_actor_get_paint_opacity (layer);
+  box_in_actor (layer, self->actor, box, &within);
+  if (!is_live (self->style))
+    {
+      paint_wallpaper_layer (self, node, box, &within, opacity, copies, prepare, data);
+      return TRUE;
+    }
+
+  if (!(self->cache_flags & BLUR_APPLIED) || !self->brightness_fb.pipeline)
+    return FALSE;
+
+  coords[0] = (within.x1 - painted->x1) / (painted->x2 - painted->x1);
+  coords[1] = (within.y1 - painted->y1) / (painted->y2 - painted->y1);
+  coords[2] = (within.x2 - painted->x1) / (painted->x2 - painted->x1);
+  coords[3] = (within.y2 - painted->y1) / (painted->y2 - painted->y1);
+  paint_box_map (self, map);
+  pipeline = layer_pipeline (copies, self->brightness_fb.pipeline, prepare, data);
+  update_brightness (self, pipeline, map, self->result_extent, self->result_bounds, opacity);
+  add_layer_node (node, pipeline, box, coords, (const float[]) { 0.f, 0.f, 1.f, 1.f }, prepare, data);
+  return TRUE;
 }
 
 static void

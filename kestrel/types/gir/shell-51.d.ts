@@ -719,6 +719,71 @@ export namespace Shell {
     }
 
 
+    namespace GlassIcon {
+        // Signal signatures
+        interface SignalSignatures extends Clutter.Effect.SignalSignatures {
+            "notify::corner": (pspec: GObject.ParamSpec) => void;
+            "notify::ink": (pspec: GObject.ParamSpec) => void;
+            "notify::plate": (pspec: GObject.ParamSpec) => void;
+            "notify::shade": (pspec: GObject.ParamSpec) => void;
+            "notify::actor": (pspec: GObject.ParamSpec) => void;
+            "notify::enabled": (pspec: GObject.ParamSpec) => void;
+            "notify::name": (pspec: GObject.ParamSpec) => void;
+        }
+
+        // Constructor properties interface
+        interface ConstructorProps extends Clutter.Effect.ConstructorProps {
+            corner: number;
+            ink: Cogl.Color;
+            plate: Cogl.Color;
+            shade: Cogl.Color;
+        }
+    }
+
+    class GlassIcon extends Clutter.Effect {
+        static $gtype: GObject.GType<GlassIcon>;
+
+        // Properties
+        get corner(): number;
+        set corner(val: number);
+
+        get ink(): Cogl.Color;
+        set ink(val: Cogl.Color);
+
+        get plate(): Cogl.Color;
+        set plate(val: Cogl.Color);
+
+        get shade(): Cogl.Color;
+        set shade(val: Cogl.Color);
+
+        /**
+         * Compile-time signal type information.
+         *
+         * This instance property is generated only for TypeScript type checking.
+         * It is not defined at runtime and should not be accessed in JS code.
+         * @internal
+         */
+        $signals: GlassIcon.SignalSignatures;
+
+        // Constructors
+        constructor(properties?: Partial<GlassIcon.ConstructorProps>, ...args: any[]);
+
+        _init(...args: any[]): void;
+
+        static ["new"](): GlassIcon;
+
+        // Signals
+        /** @signal */
+        connect<K extends keyof GlassIcon.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, GlassIcon.SignalSignatures[K]>): number;
+
+        /** @signal */
+        connect_after<K extends keyof GlassIcon.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, GlassIcon.SignalSignatures[K]>): number;
+
+        /** @signal */
+        emit<K extends keyof GlassIcon.SignalSignatures>(signal: K, ...args: GObject.GjsParameters<GlassIcon.SignalSignatures[K]>): void;
+    }
+
+
     namespace Global {
         // Signal signatures
         interface SignalSignatures extends GObject.Object.SignalSignatures {
@@ -2006,6 +2071,8 @@ export namespace Shell {
     type DesktopFilterEffectClass = typeof DesktopFilterEffect;
 
     type EdgeDragGestureClass = typeof EdgeDragGesture;
+
+    type GlassIconClass = typeof GlassIcon;
 
     type GlobalClass = typeof Global;
 

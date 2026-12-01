@@ -29,6 +29,7 @@ enum
   PROP_RIM,
   PROP_CORNER,
   PROP_BARE,
+  PROP_LAYERS,
   N_PROPS
 };
 
@@ -69,6 +70,7 @@ st_styled_icon_hash (GIcon *icon)
   hash = hash * 31 + color_hash (&self->paint.shade);
   hash = hash * 31 + (guint) (self->paint.rim * 1000);
   hash = hash * 31 + (guint) (self->paint.corner * 1000);
+  hash = hash * 31 + self->paint.layers;
   return hash * 31 + self->paint.bare;
 }
 
@@ -87,7 +89,8 @@ st_styled_icon_equal (GIcon *icon,
          cogl_color_equal (&self->paint.shade, &that->paint.shade) &&
          self->paint.rim == that->paint.rim &&
          self->paint.corner == that->paint.corner &&
-         self->paint.bare == that->paint.bare;
+         self->paint.bare == that->paint.bare &&
+         self->paint.layers == that->paint.layers;
 }
 
 static char *
@@ -116,6 +119,7 @@ st_styled_icon_to_tokens (GIcon     *icon,
   g_ptr_array_add (tokens, g_strdup_printf ("%d", (int) roundf (self->paint.rim * 1000)));
   g_ptr_array_add (tokens, g_strdup_printf ("%d", (int) roundf (self->paint.corner * 1000)));
   g_ptr_array_add (tokens, g_strdup (self->paint.bare ? "bare" : "plated"));
+  g_ptr_array_add (tokens, g_strdup (self->paint.layers ? "layers" : "painted"));
   *out_version = 0;
   return TRUE;
 }
@@ -172,6 +176,9 @@ st_styled_icon_set_property (GObject      *object,
     case PROP_BARE:
       self->paint.bare = g_value_get_boolean (value);
       break;
+    case PROP_LAYERS:
+      self->paint.layers = g_value_get_boolean (value);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
       break;
@@ -211,6 +218,9 @@ st_styled_icon_get_property (GObject    *object,
       break;
     case PROP_BARE:
       g_value_set_boolean (value, self->paint.bare);
+      break;
+    case PROP_LAYERS:
+      g_value_set_boolean (value, self->paint.layers);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -262,6 +272,16 @@ st_styled_icon_class_init (StStyledIconClass *klass)
 
   props[PROP_BARE] =
     g_param_spec_boolean ("bare", NULL, NULL, FALSE, flags);
+
+  /**
+   * StStyledIcon:layers:
+   *
+   * Whether the icon is drawn as the shapes of its plate and glyph rather
+   * than in colour: red holds the plate, green the glyph and blue how far
+   * the glyph goes from shade to ink. #ShellGlassIcon paints these as glass.
+   */
+  props[PROP_LAYERS] =
+    g_param_spec_boolean ("layers", NULL, NULL, FALSE, flags);
 
   g_object_class_install_properties (object_class, N_PROPS, props);
 }

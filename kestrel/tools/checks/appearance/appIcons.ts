@@ -3,6 +3,7 @@ import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import GioUnix from 'gi://GioUnix';
 import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 import {appIcons, toggleSurface} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
@@ -47,7 +48,11 @@ const appIconsIn = (root: Clutter.Actor) => descendants(root).filter((actor): ac
 
 const shownIcons = () => [...appIconsIn(named('kestrel-panel')!), ...appIconsIn(named('kestrel-gust-panel')!)];
 
-const inkOf = (icon: St.Icon) => icon.gicon instanceof St.StyledIcon ? icon.gicon.ink.to_string() : null;
+function inkOf(icon: St.Icon) {
+  if (!(icon.gicon instanceof St.StyledIcon)) return null;
+  const glass = icon.get_effect('glass-icon');
+  return icon.gicon.layers && glass instanceof Shell.GlassIcon ? glass.ink.to_string() : icon.gicon.ink.to_string();
+}
 
 const loaded = (icon: St.Icon) => icon.get_children().some(child => child.content && child.opacity > 0);
 const painted = (icon: St.Icon, paint: Paint) => inkOf(icon) === (paint?.ink ?? null);

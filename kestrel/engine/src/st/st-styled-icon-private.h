@@ -14,6 +14,7 @@ typedef struct
   float rim;
   float corner;
   gboolean bare;
+  gboolean layers;
 } StStyledIconPaint;
 
 StIconInfo *_st_styled_icon_lookup (StStyledIcon *icon,

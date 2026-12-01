@@ -36,6 +36,25 @@ export function styledIcon(app: IconApp, paint: Paint, square = false): St.Style
   });
 }
 
+function layeredIcon(app: IconApp, square: boolean): St.StyledIcon {
+  const source = sourceIcon(app);
+  return new St.StyledIcon({ source, glyph_names: glyphNames(app.get_id(), source), layers: true, ...square ? { corner: 0 } : {} });
+}
+
+function showGlass(icon: St.Icon, paint: Paint | null): void {
+  const glass = icon.get_effect('glass-icon') as Shell.GlassIcon | null;
+  if (!paint) {
+    if (glass) icon.remove_effect(glass);
+    return;
+  }
+  const effect = glass ?? new Shell.GlassIcon();
+  effect.plate = color(paint.plate);
+  effect.ink = color(paint.ink);
+  effect.shade = color(paint.shade);
+  effect.corner = (icon.gicon as St.StyledIcon).corner;
+  if (!glass) icon.add_effect_with_name('glass-icon', effect);
+}
+
 class AppIcons {
   private readonly settings = new Gio.Settings({ schema_id: 'com.lantharos.kestrel' });
   private readonly bound = new Map<St.Icon, IconApp>();
@@ -54,7 +73,7 @@ class AppIcons {
     this.settings.connect('changed::app-icon-tint', () => this.refresh());
     this.settings.connect('changed::rounded-window-corners', () => this.refresh());
     appSystem.connect('installed-changed', () => {
-      for (const icon of this.bound.keys()) icon.gicon = this.iconOf(icon);
+      for (const icon of this.bound.keys()) this.show(icon);
     });
   }
 
@@ -85,22 +104,25 @@ class AppIcons {
     return this.paintOf(this.taskbarFills.has(icon) ? this.taskbarPaints : this.paints);
   }
 
-  private iconOf(icon: St.Icon): Gio.Icon {
-    return this.gicon(this.bound.get(icon)!, this.paintFor(icon), this.taskbarFills.get(icon));
+  private show(icon: St.Icon): void {
+    const paint = this.paintFor(icon);
+    const glass = this.style === 'clear' ? paint : null;
+    icon.gicon = glass ? layeredIcon(this.bound.get(icon)!, this.square) : this.gicon(this.bound.get(icon)!, paint, this.taskbarFills.get(icon));
+    showGlass(icon, glass);
   }
 
   fit(icon: St.Icon, fill: number): void {
     if (this.taskbarFills.get(icon) === fill) return;
     this.taskbarFills.set(icon, fill);
-    icon.gicon = this.iconOf(icon);
+    this.show(icon);
   }
 
   bind(icon: St.Icon, app: IconApp, fill?: number): void {
     this.bound.set(icon, app);
     if (fill !== undefined) this.taskbarFills.set(icon, fill);
-    icon.gicon = this.iconOf(icon);
+    this.show(icon);
     if (icon.gicon instanceof St.StyledIcon && !icon.mapped) this.restyleHidden(icon);
-    const iconChanged = app instanceof Shell.App ? app.connect('notify::icon', () => { icon.gicon = this.iconOf(icon); }) : 0;
+    const iconChanged = app instanceof Shell.App ? app.connect('notify::icon', () => this.show(icon)) : 0;
     icon.connect('destroy', () => {
       this.bound.delete(icon);
       this.taskbarFills.delete(icon);
@@ -128,7 +150,7 @@ class AppIcons {
     if (!restyle) return;
     textureCache.evict_styled_icons();
     for (const icon of this.bound.keys()) {
-      if (icon.mapped) icon.gicon = this.iconOf(icon);
+      if (icon.mapped) this.show(icon);
       else this.restyleHidden(icon);
     }
   }
@@ -139,7 +161,7 @@ class AppIcons {
       const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
       for (const icon of [...this.hidden].slice(0, RESTYLE_BATCH)) {
         this.hidden.delete(icon);
-        icon.gicon = this.iconOf(icon);
+        this.show(icon);
         if (icon.gicon instanceof St.StyledIcon && !icon.mapped)
           textureCache.load_gicon(null, icon.gicon, icon.icon_size, scale, 1);
       }

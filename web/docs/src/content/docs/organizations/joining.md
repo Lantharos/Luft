@@ -58,7 +58,7 @@ Codes ignore capital letters, so name the file in lowercase. Anyone who knows th
 luft org stick
 ```
 
-puts `enrollment.toml` on the USB stick that's plugged in, as `luft-enrollment.toml`; name the stick's folder when several are plugged in. Plug it in before Install Luft asks who the computer is for, and after that question it says **This computer will join Acme**, with what you decide in plain words. The person installing can still choose **Don't join**. The same works in Settings under **System › About › Join an organization**, as an administrator.
+puts `enrollment.toml` on the USB stick that's plugged in, as `luft-enrollment.toml`; name the stick's folder when several are plugged in. Plug it in before Install Luft asks who the computer is for, and after that question it says **This computer will join Acme**, with what you decide in plain words, and the computer joins. When the file on the stick can't be used, such as one changed after you signed it, Install Luft says why and installs without joining. The same works in Settings under **System › About › Join an organization**, as an administrator.
 
 ## With a code
 
@@ -94,5 +94,17 @@ The file lands in `releases`. Give it to an administrator of that computer, who 
 ## Your key
 
 Computers trust the key that signed the file they joined with, and only that key. Keep `signing.key` somewhere safe and keep a copy offline: without it you can't change the policy or let computers go, and computers can only leave by erasing. A computer belongs to one organization at a time, and has to leave before it can join another.
+
+### Changing your key
+
+When someone who shouldn't may have seen `signing.key`, or simply from time to time, replace it:
+
+```sh
+luft org rotate
+```
+
+This makes a new key in `signing.key`, keeps the old one in `previous.key`, and signs `enrollment.toml` with both. Put it at your address as usual. Each computer takes the new key at its next fetch, and from then on refuses files signed only with the old one, so whoever has the old key can't change their policy anymore. New computers join with the new key.
+
+Until you delete `previous.key`, `luft org sign` keeps signing with both keys, so computers that were off or away still find their way. Once `luft org` shows the new key on every computer, delete `previous.key`; only then can you rotate again.
 
 How the files and the checks work is in [How policy is enforced](/developers/system/policy/#joining-an-organization).

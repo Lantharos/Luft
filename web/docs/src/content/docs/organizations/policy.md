@@ -163,6 +163,7 @@ hidden = ["bluetooth", "network/vpn"]   # pages Settings doesn't show
 hidden = ["com.lantharos.terminal"]                 # gone from Start, search and Open with
 blocked = ["org.mozilla.firefox"]                   # doesn't run for anyone but administrators
 installed = ["com.lantharos.easel", "flathub:org.libreoffice.LibreOffice"]  # every account gets these
+downloaded = false                                  # only the computer's own apps run
 
 [kiosk]                # see Kiosks and one-app accounts
 account = "kiosk"
@@ -216,13 +217,14 @@ Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`,
 | `apps.hidden` | The apps are gone from Start, search and Open with, but still run |
 | `apps.blocked` | The apps are hidden too, and don't run for anyone but administrators, however they're started: from a terminal, through the dynamic loader, or as a Flatpak the person installed themselves. Schelf won't install them. |
 | `apps.installed` | Each account gets these apps when it signs in, and gets them back after removing them |
+| `apps.downloaded` | With `false`, only the computer's own programs run for anyone but administrators: Luft and its system packages, and Flatpaks installed for everyone. Programs in home folders, `/tmp` and other folders people can change don't, however they're started: downloaded, copied, built, run through the dynamic loader or as a script. Schelf installs nothing for one account, so apps from schelf.store, AppImages, Flatpaks installed for one person and `apps.installed` don't run either, nor the browser and store apps Luft gives each account; put the apps people need in [your own Luft](/organizations/your-own-luft/) or install them as Flatpaks for everyone. |
 | `kiosk` | The computer signs the account in by itself into a kiosk that shows only the app or site, and starts it over clean as decided. See [Kiosks and one-app accounts](/organizations/kiosks/). |
 | `one-app` | These accounts only get the apps listed, Settings for Wi-Fi and sound, and files in Documents or none |
 
 ## What a policy can't stop
 
-Two keys are conveniences rather than locks. AccountsService asks for one permission to add, remove and change other people's accounts, so either `accounts` key denies all three there; and root, which administrators can become, adds accounts with `useradd` regardless. `software.app-sources` is kept by Schelf, the install window and the `schelf` command, but each person can install apps into their own account without them, with `flatpak --user` or by running an AppImage, since nothing in the system stands between a person and their own home folder.
+Two keys are conveniences rather than locks. AccountsService asks for one permission to add, remove and change other people's accounts, so either `accounts` key denies all three there; and root, which administrators can become, adds accounts with `useradd` regardless. `software.app-sources` is kept by Schelf, the install window and the `schelf` command, but each person can install apps into their own account without them, with `flatpak --user` or by running an AppImage, unless `apps.downloaded` is off.
 
-`apps.blocked` holds back the app as it's installed: Luft's own apps by their folder, Flatpaks by their app ID wherever they're installed, and other apps by the program their launcher starts, or its folder when it has one of its own. Someone who copies such a program elsewhere, or runs a script through its interpreter, can still run that copy; keep `software.app-sources` tight and let only administrators add system packages to make that hard. Screenshots and recording are refused by the desktop, which is the only thing that can see the screen, but nothing keeps a phone camera away from it.
+`apps.blocked` holds back the app as it's installed: Luft's own apps by their folder, Flatpaks by their app ID wherever they're installed, and other apps by the program their launcher starts, or its folder when it has one of its own. Someone who copies such a program elsewhere can still run that copy unless `apps.downloaded` is off. Even then, a script handed to one of the system's interpreters, such as `sh script.sh` or `python3 script.py`, runs, since the interpreter only reads it, and so does code a program writes into its own memory. Screenshots and recording are refused by the desktop, which is the only thing that can see the screen, but nothing keeps a phone camera away from it.
 
 How each service enforces its keys is in [How policy is enforced](/developers/system/policy/).

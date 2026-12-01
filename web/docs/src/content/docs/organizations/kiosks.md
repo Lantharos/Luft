@@ -73,7 +73,7 @@ Only a key or card an administrator of the computer set up for signing in counts
 | A one-app account | **Settings** | All of Settings opens, until it's closed |
 | A one-app account | **Sign out** | The account signs out |
 
-Nothing else gets anyone out: the apps the account can't open don't run for it however they're started, from a file, a link, another app or a terminal.
+Nothing else gets anyone out: the apps the account can't open don't run for it however they're started, from a file, a link, another app or a terminal. To keep programs these accounts download from running too, turn off [`apps.downloaded`](/organizations/policy/#what-each-key-does), with the kiosk's app in your own Luft or installed as a Flatpak for everyone.
 
 ## What to know
 

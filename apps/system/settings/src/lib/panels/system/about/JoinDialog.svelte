@@ -2,7 +2,7 @@
 	import { managed } from '@luft/organization';
 	import { t } from '@luft/i18n';
 	import { Dialog, Spinner, TextField } from '@luft/ui';
-	import { commands, events, type Joining } from '#lib/bindings.js';
+	import { commands, events, type Joining, type Stick } from '#lib/bindings.js';
 
 	const WAIT_FOR_PERSON = { timeoutMs: 300_000 };
 
@@ -15,9 +15,14 @@
 
 	let decided = $derived(joining ? managed(joining.policy) : []);
 
+	function offer(found: Stick | null) {
+		if (found?.kind === 'valid') joining ??= found;
+		else if (found && !joining) problem = found.problem;
+	}
+
 	$effect(() => {
-		void commands.organizationOnSticks().then((found) => (joining ??= found)).catch(() => {});
-		return events.organizationSticksChanged((found) => (joining ??= found));
+		void commands.organizationOnSticks().then(offer).catch(() => {});
+		return events.organizationSticksChanged(offer);
 	});
 
 	async function attempt(action: () => Promise<void>) {

@@ -34,8 +34,17 @@ async function checkCode() {
   await setup.close();
 }
 
+const plugIn = (changed: boolean) => organization('PlugInStick', new GLib.Variant('(b)', [changed]));
+
+async function installFor(setup: Setup) {
+  await setup.click(AT.alongside, 'choosing Windows shows how to share its drive');
+  await setup.choose('Install Luft', 'installing asks to confirm');
+  await setup.choose('Install', 'confirming starts the install');
+  return (await setup.requests()).filter(asked => asked.target).at(-1);
+}
+
 async function checkStick() {
-  await organization('PlugInStick');
+  await plugIn(false);
   const setup = new Setup();
   await setup.open();
   await toOwner(setup);
@@ -44,26 +53,31 @@ async function checkStick() {
   await setup.pick('Someone else', 'with the organization’s USB stick plugged in, Setup says the computer will join it');
   await setup.app.find({text: 'This computer will join Acme'});
   await setup.app.find({text: 'USB drives can be read but not changed'});
+  require((await setup.app.all({role: 'button', name: 'Don’t join'})).length === 0, 'the organization on the stick can’t be declined');
   await setup.shot('organization');
-  await setup.choose('Don’t join', 'not joining shows where to install');
-  await setup.choose('Back', 'going back from where to install asks who the computer is for again');
-  await setup.pick('Someone else', 'once declined, the organization isn’t offered again');
-  require((await setup.app.all({text: 'This computer will join Acme'})).length === 0, 'the declined organization stays declined');
-  await setup.close();
-
-  const joining = new Setup();
-  await joining.open();
-  await toOwner(joining);
-  await joining.pick('Someone else', 'the organization is offered again in a new Setup');
-  await joining.choose('Continue', 'joining shows where to install');
-  await joining.click(AT.alongside, 'choosing Windows shows how to share its drive');
-  await joining.choose('Install Luft', 'installing asks to confirm');
-  await joining.choose('Install', 'confirming starts the install');
-  const request = (await joining.requests()).filter(asked => asked.target).at(-1);
+  await setup.choose('Continue', 'joining shows where to install');
+  const request = await installFor(setup);
   const stickFile = new TextDecoder().decode(GLib.file_get_contents(STICK_FILE)[1]);
   require(request?.organization === stickFile, 'the new system joins with the enrollment file on the stick');
-  await joining.close();
-  await joining.setStage('idle', 0);
+  await setup.close();
+  await setup.setStage('idle', 0);
+  await organization('UnplugStick');
+}
+
+async function checkUnusableStick() {
+  await plugIn(true);
+  const setup = new Setup();
+  await setup.open();
+  await toOwner(setup);
+  await setup.pick('Someone else', 'with a changed enrollment file on the stick, Setup says it won’t join');
+  await setup.app.find({text: 'This computer won’t join an organization'});
+  await setup.app.find({text: 'This file was changed after its organization signed it.'});
+  await setup.shot('organization-unusable');
+  await setup.choose('Continue', 'continuing without the organization shows where to install');
+  const request = await installFor(setup);
+  require(request != null && !request.organization, 'the new system doesn’t join with a changed enrollment file');
+  await setup.close();
+  await setup.setStage('idle', 0);
   await organization('UnplugStick');
 }
 
@@ -82,5 +96,6 @@ async function checkOwnerSeesOrganization() {
 export async function checkOrganization() {
   await checkCode();
   await checkStick();
+  await checkUnusableStick();
   await checkOwnerSeesOrganization();
 }

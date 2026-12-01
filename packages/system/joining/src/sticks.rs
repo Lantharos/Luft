@@ -11,14 +11,14 @@ use luft_organization::{Enrollment, STICK_ENROLLMENT};
 use tokio::sync::Mutex;
 use zbus::Variant;
 
-use crate::Joining;
+use crate::{Joining, Stick};
 
 const LIVE_MEDIUM: &str = "/run/initramfs";
 const FILE_SYSTEM: &str = "filesystem";
 
 /// What each stick's file system held when it was first seen, so a stick is mounted to look
 /// only once, however often UDisks reports changes.
-static SEEN: Mutex<BTreeMap<String, Option<Joining>>> = Mutex::const_new(BTreeMap::new());
+static SEEN: Mutex<BTreeMap<String, Option<Stick>>> = Mutex::const_new(BTreeMap::new());
 
 fn volumes(drive: &Drive) -> impl Iterator<Item = &Volume> {
     drive.segments.iter().filter_map(|segment| match segment {
@@ -47,7 +47,7 @@ async fn mount_read_only(block: &str) -> Result<String, String> {
     udisks::call(block, FILESYSTEM, "Mount", &(options,)).await
 }
 
-async fn read(volume: &Volume) -> Option<Joining> {
+async fn read(volume: &Volume) -> Option<Stick> {
     let (folder, mounted_here) = match volume.mount_points.first() {
         Some(point) => (point.clone(), false),
         None => (mount_read_only(&volume.block).await.ok()?, true),
@@ -56,19 +56,16 @@ async fn read(volume: &Volume) -> Option<Joining> {
     if mounted_here && let Err(error) = mounting::unmount(&volume.block).await {
         eprintln!("{} couldn't be unmounted: {error}", volume.block);
     }
-    Enrollment::read(&text.ok()?)
-        .inspect_err(|error| {
-            eprintln!(
-                "The enrollment file on {} isn't used: {error}",
-                volume.block
-            )
-        })
-        .ok()
-        .map(Joining::from)
+    Some(match Enrollment::read(&text.ok()?) {
+        Ok(enrollment) => Stick::Valid(Box::new(Joining::from(enrollment))),
+        Err(error) => Stick::Invalid {
+            problem: error.to_string(),
+        },
+    })
 }
 
-/// The enrollment file on a plugged-in stick, if any holds one.
-pub async fn find() -> Result<Option<Joining>, String> {
+/// The enrollment file on a plugged-in stick, if any holds one: a valid one first.
+pub async fn find() -> Result<Option<Stick>, String> {
     let snapshot = snapshot::build(&udisks::objects().await?);
     let candidates: Vec<&Volume> = snapshot
         .drives
@@ -84,10 +81,15 @@ pub async fn find() -> Result<Option<Joining>, String> {
             unseen.insert(read(volume).await);
         }
     }
-    Ok(seen.values().flatten().next().cloned())
+    let mut found = seen.values().flatten();
+    Ok(found
+        .clone()
+        .find(|stick| matches!(stick, Stick::Valid(_)))
+        .or_else(|| found.next())
+        .cloned())
 }
 
-pub async fn watch(emit: impl Fn(Option<Joining>)) {
+pub async fn watch(emit: impl Fn(Option<Stick>)) {
     let Ok(connection) = dbus::system().await else {
         return;
     };
@@ -96,12 +98,11 @@ pub async fn watch(emit: impl Fn(Option<Joining>)) {
     };
     let mut shown = None;
     while objects::settle(&mut changes).await {
-        if let Ok(found) = find().await {
-            let text = found.as_ref().map(|joining| joining.text.clone());
-            if text != shown {
-                shown = text;
-                emit(found);
-            }
+        if let Ok(found) = find().await
+            && found != shown
+        {
+            shown = found.clone();
+            emit(found);
         }
     }
 }

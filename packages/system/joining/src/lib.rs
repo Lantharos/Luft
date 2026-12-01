@@ -12,10 +12,10 @@ use sabine::{BridgeEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-const STICKS_CHANGED: BridgeEvent<Option<Joining>> = BridgeEvent::new("organization.sticksChanged");
+const STICKS_CHANGED: BridgeEvent<Option<Stick>> = BridgeEvent::new("organization.sticksChanged");
 
 /// An organization's enrollment file, checked, with what its policy decides.
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone, PartialEq, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Joining {
     pub name: String,
@@ -35,6 +35,15 @@ impl From<Enrollment> for Joining {
             text: enrollment.text,
         }
     }
+}
+
+/// What a plugged-in stick holds: an organization's enrollment file, or one that can't be
+/// used, and why.
+#[derive(Serialize, Clone, PartialEq, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Stick {
+    Valid(Box<Joining>),
+    Invalid { problem: String },
 }
 
 #[derive(Deserialize, Type)]
@@ -60,7 +69,7 @@ static WATCHING: Once = Once::new();
 /// changes.
 fn found_and_watched(
     events: &Events,
-) -> impl Future<Output = Result<Option<Joining>, String>> + use<> {
+) -> impl Future<Output = Result<Option<Stick>, String>> + use<> {
     WATCHING.call_once(|| {
         let events = events.clone();
         luft_app::spawn(sticks::watch(move |found| {

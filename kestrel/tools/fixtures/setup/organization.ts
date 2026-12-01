@@ -15,17 +15,19 @@ const ORGANIZATION = `<node><interface name="com.lantharos.Organization1">
 </interface></node>`;
 const CONTROL = `<node><interface name="com.lantharos.KestrelChecks.Organization">
   <method name="SetName"><arg type="s" direction="in"/></method>
-  <method name="PlugInStick"/>
+  <method name="PlugInStick"><arg name="changed" type="b" direction="in"/></method>
   <method name="UnplugStick"/>
 </interface></node>`;
 
 export const ORGANIZATION_NAME = 'com.lantharos.Organization1';
 export const ENROLLMENT_FOLDER = GLib.build_filenamev([KESTREL_TOOLS.root, 'kestrel/tools/fixtures/setup/organization']);
+const CHANGED_FOLDER = GLib.build_filenamev([KESTREL_TOOLS.root, 'kestrel/tools/fixtures/setup/organization-changed']);
 
-/** The organization service, and a USB stick with its enrollment file that checks plug in and out. */
+/** The organization service, and a USB stick with its enrollment file, as signed or changed after signing, that checks plug in and out. */
 export function publishOrganization(publish: Publish, calls: string[], udisks: Model) {
   const state = {Name: ''};
-  const stick = organizationStick(ENROLLMENT_FOLDER);
+  const sticks = [organizationStick(ENROLLMENT_FOLDER, '5A1E-0C3D'), organizationStick(CHANGED_FOLDER, '5A1E-0C3E')];
+  let stick = sticks[0];
   publish(ORGANIZATION, {
     get Name() { return state.Name; },
     get Address() { return state.Name ? 'https://acme.example/.well-known/luft/k7q4m2' : ''; },
@@ -37,7 +39,10 @@ export function publishOrganization(publish: Publish, calls: string[], udisks: M
   }, '/com/lantharos/Organization1');
   publish(CONTROL, {
     SetName: (name: string) => void (state.Name = name),
-    PlugInStick: () => udisks.plugIn(stick),
+    PlugInStick: (changed: boolean) => {
+      stick = sticks[changed ? 1 : 0];
+      udisks.plugIn(stick);
+    },
     UnplugStick: () => {
       for (const block of [...udisks.blocks.values()].filter(block => block.drive === stick.drive.path && block.mountPoints?.length)) udisks.unmount(block.path);
       udisks.powerOff(stick.drive.path);

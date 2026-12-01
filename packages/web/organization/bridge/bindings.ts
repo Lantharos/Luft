@@ -14,11 +14,11 @@ export const commands = {
 		title: string,
 		files: string,
 	}, options?: CallOptions) => invoke<boolean>("organization_leave", params, options),
-	organizationOnSticks: (options?: CallOptions) => invoke<Joining | null>("organization_on_sticks", {}, options),
+	organizationOnSticks: (options?: CallOptions) => invoke<Stick | null>("organization_on_sticks", {}, options),
 };
 
 export const events = {
-	organizationSticksChanged: (callback: (payload: Joining | null) => void) => listen<Joining | null>("organization.sticksChanged", callback),
+	organizationSticksChanged: (callback: (payload: Stick | null) => void) => listen<Stick | null>("organization.sticksChanged", callback),
 };
 
 export type AccountsPolicy = {
@@ -256,6 +256,14 @@ export type SoftwarePolicy = {
 	/**  The only places apps may come from, or all of them when left out. */
 	"app-sources": AppSource[] | null,
 };
+
+/**
+ *  What a plugged-in stick holds: an organization's enrollment file, or one that can't be
+ *  used, and why.
+ */
+export type Stick = {
+	kind: "valid",
+} & Joining | { kind: "invalid"; problem: string };
 
 export type SystemUpdatesPolicy = {
 	schedule: UpdateSchedule | null,

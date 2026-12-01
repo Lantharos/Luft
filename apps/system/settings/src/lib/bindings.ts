@@ -458,7 +458,7 @@ export const commands = {
 		title: string,
 		files: string,
 	}, options?: CallOptions) => invoke<boolean>("organization_leave", params, options),
-	organizationOnSticks: (options?: CallOptions) => invoke<Joining | null>("organization_on_sticks", {}, options),
+	organizationOnSticks: (options?: CallOptions) => invoke<Stick | null>("organization_on_sticks", {}, options),
 	penDevices: (options?: CallOptions) => invoke<PenDevice[]>("pen_devices", {}, options),
 	penNotesInstalled: (options?: CallOptions) => invoke<boolean>("pen_notes_installed", {}, options),
 	policy: (options?: CallOptions) => invoke<Policy>("policy", {}, options),
@@ -742,7 +742,7 @@ export const events = {
 	loginChanged: (callback: (payload: LoginScreen) => void) => listen<LoginScreen>("login.changed", callback),
 	networkChanged: (callback: (payload: Network) => void) => listen<Network>("network.changed", callback),
 	networkFailed: (callback: (payload: Failure) => void) => listen<Failure>("network.failed", callback),
-	organizationSticksChanged: (callback: (payload: Joining | null) => void) => listen<Joining | null>("organization.sticksChanged", callback),
+	organizationSticksChanged: (callback: (payload: Stick | null) => void) => listen<Stick | null>("organization.sticksChanged", callback),
 	policyChanged: (callback: (payload: Policy) => void) => listen<Policy>("policy.changed", callback),
 	powerChanged: (callback: (payload: PowerState) => void) => listen<PowerState>("power.changed", callback),
 	printersChanged: (callback: (payload: PrintersState) => void) => listen<PrintersState>("printers.changed", callback),
@@ -2183,6 +2183,14 @@ export type StepUpdate = {
 	session: string,
 	step: Step,
 };
+
+/**
+ *  What a plugged-in stick holds: an organization's enrollment file, or one that can't be
+ *  used, and why.
+ */
+export type Stick = {
+	kind: "valid",
+} & Joining | { kind: "invalid"; problem: string };
 
 export type Storage = {
 	total: number,

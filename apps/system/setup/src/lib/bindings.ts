@@ -142,7 +142,7 @@ export const commands = {
 		title: string,
 		files: string,
 	}, options?: CallOptions) => invoke<boolean>("organization_leave", params, options),
-	organizationOnSticks: (options?: CallOptions) => invoke<Joining | null>("organization_on_sticks", {}, options),
+	organizationOnSticks: (options?: CallOptions) => invoke<Stick | null>("organization_on_sticks", {}, options),
 	regionalCatalog: (options?: CallOptions) => invoke<Catalog>("regional_catalog", {}, options),
 	regionalFormatsCountry: (options?: CallOptions) => invoke<string | null>("regional_formats_country", {}, options),
 	regionalKeyboard: (params: {
@@ -194,7 +194,7 @@ export const events = {
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
 	networkChanged: (callback: (payload: Network) => void) => listen<Network>("network.changed", callback),
 	networkFailed: (callback: (payload: Failure) => void) => listen<Failure>("network.failed", callback),
-	organizationSticksChanged: (callback: (payload: Joining | null) => void) => listen<Joining | null>("organization.sticksChanged", callback),
+	organizationSticksChanged: (callback: (payload: Stick | null) => void) => listen<Stick | null>("organization.sticksChanged", callback),
 	securityKeyTouch: (callback: (payload: number) => void) => listen<number>("security-key.touch", callback),
 	trustKeyDrivesChanged: (callback: (payload: KeyDrive[]) => void) => listen<KeyDrive[]>("trust.keyDrivesChanged", callback),
 };
@@ -822,6 +822,14 @@ export type Space = {
 export type Stage = "idle" | "preparing" | "copying" | "waiting" | "configuring" | "finished" | "failed";
 
 export type StartupPartition = "esp" | "boot";
+
+/**
+ *  What a plugged-in stick holds: an organization's enrollment file, or one that can't be
+ *  used, and why.
+ */
+export type Stick = {
+	kind: "valid",
+} & Joining | { kind: "invalid"; problem: string };
 
 export type Survey = {
 	drives: Drive[],

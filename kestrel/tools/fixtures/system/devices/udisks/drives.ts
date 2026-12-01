@@ -93,12 +93,12 @@ export const pluggedInDrive = (): FixtureDrive => ({
 });
 
 /** A USB stick with an organization's enrollment file, already mounted on `folder`. */
-export const organizationStick = (folder: string): FixtureDrive => ({
+export const organizationStick = (folder: string, uuid: string): FixtureDrive => ({
   drive: drive('Verbatim_Store', {Vendor: 'Verbatim', Model: 'Store n Go', Size: 8 * GiB, ConnectionBus: 'usb', Media: 'thumb',
     Removable: true, MediaRemovable: true, Ejectable: true, CanPowerOff: true, SortKey: '01hotplug/Verbatim'}),
   device: 'sdf', partitionPrefix: '', size: 8 * GiB, table: 'dos',
   partitions: [
-    partition('', 1, MiB, 8 * GiB - 2 * MiB, '0x0c', {IdUsage: 'filesystem', IdType: 'vfat', IdVersion: 'FAT32', IdLabel: 'ACME', IdUUID: '5A1E-0C3D',
+    partition('', 1, MiB, 8 * GiB - 2 * MiB, '0x0c', {IdUsage: 'filesystem', IdType: 'vfat', IdVersion: 'FAT32', IdLabel: 'ACME', IdUUID: uuid,
       mounts: [folder]}),
   ],
 });

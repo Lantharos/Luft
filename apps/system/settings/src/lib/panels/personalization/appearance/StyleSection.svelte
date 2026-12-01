@@ -104,6 +104,14 @@
 				{/snippet}
 			</Segmented>
 		</div>
+		{#if mode === 'dark'}
+			<div>
+				<span class="caption">{t('settings-appearance-pure-black')}</span>
+				<span class="flex h-10 items-center">
+					<Switch label={t('settings-appearance-pure-black')} checked={kestrel.values['pure-black'] ?? false} onchange={(on) => kestrel.set('pure-black', on)} />
+				</span>
+			</div>
+		{/if}
 	</Strip>
 	{#if mode === 'auto'}
 		<div class="context">
@@ -118,11 +126,6 @@
 					<TimePicker label={t('settings-appearance-light-from')} {twelveHour} value={kestrel.values['dark-schedule-to'] ?? 7} onchange={(hours) => kestrel.set('dark-schedule-to', hours)} />
 				</span>
 			{/if}
-		</div>
-	{:else if mode === 'dark'}
-		<div class="context">
-			<span>{t('settings-appearance-pure-black')}</span>
-			<Switch label={t('settings-appearance-pure-black')} checked={kestrel.values['pure-black'] ?? false} onchange={(on) => kestrel.set('pure-black', on)} />
 		</div>
 	{/if}
 </section>

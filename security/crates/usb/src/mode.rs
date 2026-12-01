@@ -1,3 +1,5 @@
+use luft_policy::Policy;
+
 use crate::usb::Function;
 
 /// How strictly new USB devices are let in. Each mode also holds new
@@ -30,6 +32,14 @@ impl Mode {
 
     pub fn named(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|mode| mode.name() == name)
+    }
+
+    /// The mode the organization decided, if it did.
+    pub fn decided(policy: &Policy) -> Option<Self> {
+        policy
+            .usb
+            .protection
+            .and_then(|protection| Self::named(protection.name()))
     }
 }
 

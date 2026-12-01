@@ -8,12 +8,17 @@ pub enum Error {
     ZBus(zbus::Error),
     NotAuthorized(String),
     Busy(String),
+    Managed(String),
     Failed(String),
 }
 
 impl Error {
     pub fn not_authorized() -> Self {
         Self::NotAuthorized(t!(L10N, "installer-not-allowed"))
+    }
+
+    pub fn managed() -> Self {
+        Self::Managed(luft_policy::MANAGED.into())
     }
 
     pub fn relayed(error: zbus::Error) -> Self {

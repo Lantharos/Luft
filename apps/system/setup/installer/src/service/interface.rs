@@ -11,6 +11,7 @@ use luft_i18n::t;
 use luft_installer_contract::{InstallPlan, Regional};
 use luft_meet::Handoff;
 use luft_meet::sealed::Code;
+use luft_policy::{Erasing, Policy};
 use luft_trust::TRUST;
 use luft_variant::ReleaseFacts;
 use tokio::sync::watch;
@@ -443,6 +444,9 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
+        if Policy::load().erase.allowed == Some(Erasing::NoOne) {
+            return Err(Error::managed());
+        }
         self.authorize(connection, &header, ERASE).await?;
         if phase::detect(&self.options.state_dir) != Phase::Installed {
             return Err(Error::not_authorized());

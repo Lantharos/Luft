@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use luft_dbus::polkit::{self, Details};
 use luft_dbus_macros::introspect;
+use luft_policy::Policy;
 use portguard::mode::Mode;
 use tokio::sync::{Mutex, Notify};
 use zbus::fdo::DBusProxy;
@@ -97,6 +98,9 @@ impl UsbProtection {
         mode: &str,
     ) -> Result<(), Error> {
         let mode = Mode::named(mode).ok_or_else(|| Error::unknown_mode(mode))?;
+        if Mode::decided(&Policy::load()).is_some() {
+            return Err(Error::managed());
+        }
         authorize(connection, &header, CONFIGURE, &Details::default()).await?;
         let change = self.protection.lock().await.set_mode(mode)?;
         Ok(self.announce(&emitter, change).await?)

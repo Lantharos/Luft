@@ -9,6 +9,8 @@ mod unlocked;
 use std::sync::Arc;
 
 use futures_util::StreamExt;
+use luft_policy::Follow;
+use portguard::mode::Mode;
 use portguard::usb::Events;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::mpsc::{self, UnboundedSender};
@@ -45,6 +47,11 @@ pub async fn run() -> anyhow::Result<()> {
         .await?
         .receive_name_owner_changed_with_args(&[(2, NO_OWNER)])
         .await?;
+    let mut policy = Follow::start()?;
+    if let Some(mode) = Mode::decided(policy.current()) {
+        let change = protection.lock().await.set_mode(mode)?;
+        announce(&interface, change).await;
+    }
     let (answers, mut answered) = mpsc::unbounded_channel::<Answered>();
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
@@ -63,6 +70,12 @@ pub async fn run() -> anyhow::Result<()> {
             event = events.next() => protection.lock().await.handle(event?),
             Some((question, answer)) = answered.recv() => {
                 protection.lock().await.answered(&question, answer)
+            }
+            decided = policy.changed() => {
+                match Mode::decided(decided?) {
+                    Some(mode) => protection.lock().await.set_mode(mode)?,
+                    None => continue,
+                }
             }
             () = changed.notified() => {
                 follow_up(&connection, &protection, &answers).await;

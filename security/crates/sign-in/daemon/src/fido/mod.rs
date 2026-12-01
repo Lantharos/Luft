@@ -1,3 +1,4 @@
+pub mod attestation;
 mod ffi;
 
 use std::ffi::{CStr, CString, c_int};
@@ -137,10 +138,13 @@ pub fn model(aaguid: &[u8]) -> Option<String> {
     })
 }
 
-/// A new credential, and the model of key it's on.
+/// A new credential, the model of key it's on, and, when the key was asked to prove its
+/// model and its signature over the credential checked out, the certificates it proved it
+/// with, its own first.
 pub struct Made {
     pub credential: Credential,
     pub model: Option<String>,
+    pub attestation: Vec<Vec<u8>>,
 }
 
 pub struct Assertion {
@@ -225,6 +229,7 @@ impl Device {
         user_name: &str,
         challenge: &[u8; 32],
         pin: Option<&str>,
+        attest: bool,
     ) -> Result<Made, Error> {
         let fido = self.fido;
         let rp = text(RELYING_PARTY)?;
@@ -282,6 +287,11 @@ impl Device {
                     (fido.fido_cred_aaguid_ptr)(cred),
                     (fido.fido_cred_aaguid_len)(cred),
                 )),
+                attestation: if attest {
+                    attestation(fido, cred)
+                } else {
+                    Vec::new()
+                },
             })
         })();
         unsafe { (fido.fido_cred_free)(&raw mut cred) };
@@ -390,6 +400,20 @@ impl Device {
         }
         Ok(raw)
     }
+}
+
+fn attestation(fido: &Fido, cred: *const ffi::Cred) -> Vec<Vec<u8>> {
+    if unsafe { (fido.fido_cred_verify)(cred) } != ffi::OK {
+        return Vec::new();
+    }
+    (0..unsafe { (fido.fido_cred_x5c_list_count)(cred) })
+        .map(|index| unsafe {
+            bytes(
+                (fido.fido_cred_x5c_list_ptr)(cred, index),
+                (fido.fido_cred_x5c_list_len)(cred, index),
+            )
+        })
+        .collect()
 }
 
 impl Drop for Device {

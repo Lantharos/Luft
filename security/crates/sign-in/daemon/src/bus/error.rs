@@ -14,6 +14,9 @@ pub enum Error {
     TimedOut,
     AlreadyEnrolled,
     NothingElse,
+    KeyNotAllowed,
+    KeyUnverified,
+    KeyCompromised,
     Managed(String),
     Failed(String),
 }

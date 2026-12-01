@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """A FIDO2 security key in software, on /dev/uhid, for sign-in checks: CTAP 2.0 with
-PIN protocol 1 and hmac-secret, touched at once. It keeps its secrets in STATE."""
+PIN protocol 1 and hmac-secret, touched at once. It keeps its secrets in STATE. While
+MODEL names a model, it is a key of that model, proving it with packed attestation;
+otherwise it proves nothing."""
 import json
 import os
 import struct
@@ -8,16 +10,17 @@ import sys
 from hashlib import sha256
 from hmac import new as hmac
 
-from cryptography.hazmat.primitives import hashes, padding
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, padding, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 STATE = sys.argv[1] if len(sys.argv) > 1 else "/var/lib/sign-in-check/key.json"
+MODEL = "/var/lib/sign-in-check/model.json"
 UHID_CREATE2, UHID_OUTPUT, UHID_INPUT2 = 11, 6, 12
 EVENT_SIZE = 4380
 REPORT = 64
 DESCRIPTOR = bytes.fromhex("06d0f10901a1010920150026ff007508954081020921150026ff00750895409102c0")
-AAGUID = bytes(16)
 OK, INVALID_CBOR, NO_CREDENTIALS, PIN_INVALID, PIN_BLOCKED, PIN_AUTH_INVALID, PIN_NOT_SET, PIN_REQUIRED = 0, 0x12, 0x2E, 0x31, 0x32, 0x33, 0x35, 0x36
 UP, UV, AT, ED = 0x01, 0x04, 0x40, 0x80
 
@@ -95,6 +98,21 @@ def cose(public):
     return {1: 2, 3: -25, -1: 1, -2: numbers.x.to_bytes(32, "big"), -3: numbers.y.to_bytes(32, "big")}
 
 
+def model():
+    """The model this key is now, as its AAGUID, attestation key and certificates."""
+    if not os.path.exists(MODEL):
+        return bytes(16), None, []
+    with open(MODEL) as file:
+        chosen = json.load(file)
+    with open(chosen["key"], "rb") as file:
+        key = serialization.load_pem_private_key(file.read(), None)
+    chain = []
+    for path in chosen["chain"]:
+        with open(path, "rb") as file:
+            chain.append(x509.load_pem_x509_certificate(file.read()).public_bytes(serialization.Encoding.DER))
+    return bytes.fromhex(chosen["aaguid"]), key, chain
+
+
 def point(key):
     numbers = ec.EllipticCurvePublicNumbers(int.from_bytes(key[-2], "big"), int.from_bytes(key[-3], "big"), ec.SECP256R1())
     return numbers.public_key()
@@ -118,7 +136,7 @@ class Key:
         return sha256(self.agreement.exchange(ec.ECDH(), point(platform))).digest()
 
     def info(self, _):
-        return OK, {1: ["FIDO_2_0"], 2: ["hmac-secret"], 3: AAGUID,
+        return OK, {1: ["FIDO_2_0"], 2: ["hmac-secret"], 3: model()[0],
                     4: {"rk": False, "up": True, "plat": False, "clientPin": self.state["pin"] is not None},
                     5: 1200, 6: [1]}
 
@@ -157,22 +175,27 @@ class Key:
             return PIN_REQUIRED, None
         if 8 in request and hmac(self.token, request[1], "sha256").digest()[:16] != request[8]:
             return PIN_AUTH_INVALID, None
+        aaguid, attestation, chain = model()
         private = ec.generate_private_key(ec.SECP256R1())
         credential = os.urandom(32)
         self.state["credentials"][credential.hex()] = {
             "key": private.private_numbers().private_value.to_bytes(32, "big").hex(),
-            "uv": os.urandom(32).hex(), "plain": os.urandom(32).hex(), "rp": request[2]["id"]}
+            "uv": os.urandom(32).hex(), "plain": os.urandom(32).hex(), "rp": request[2]["id"], "model": aaguid.hex()}
         self.save()
         public = cose(private.public_key()) | {3: -7}
         flags = UP | AT | ED | (UV if 8 in request else 0)
-        attested = AAGUID + len(credential).to_bytes(2, "big") + credential + encode(public)
+        attested = aaguid + len(credential).to_bytes(2, "big") + credential + encode(public)
         data = sha256(request[2]["id"].encode()).digest() + bytes([flags]) + bytes(4) + attested + encode({"hmac-secret": True})
-        return OK, {1: "none", 2: data, 3: {}}
+        if attestation is None:
+            return OK, {1: "none", 2: data, 3: {}}
+        signature = attestation.sign(data + request[1], ec.ECDSA(hashes.SHA256()))
+        return OK, {1: "packed", 2: data, 3: {"alg": -7, "sig": signature, "x5c": chain}}
 
     def get_assertion(self, request):
+        aaguid = model()[0].hex()
         for allowed in request.get(3, []):
             stored = self.state["credentials"].get(allowed["id"].hex())
-            if stored and stored["rp"] == request[1]:
+            if stored and stored["rp"] == request[1] and stored.get("model", bytes(16).hex()) == aaguid:
                 break
         else:
             return NO_CREDENTIALS, None

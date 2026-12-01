@@ -13,11 +13,14 @@
     Only root may ask, since it tells who is at the computer.
 
     Everything else is about the caller's own account. Methods gives its security keys as (id,
-    name, lock_on_removal) and smart cards as (id, name), whether it chose to sign in with its
-    password, and whether something else could sign in instead. FindSecurityKey says whether a key that can sign in is plugged in,
+    name, lock_on_removal, standing) and smart cards as (id, name), whether it chose to sign in
+    with its password, and whether something else could sign in instead. A key's standing is
+    counts, add-again when the organization's policy asks keys to prove their model and this one
+    was added before it did, or refused when the policy doesn't take it. FindSecurityKey says whether a key that can sign in is plugged in,
     whether it has a PIN and whether it checks fingerprints itself. AddSecurityKey makes a
     credential on it, giving it the PIN first when it has none, and sends TouchSecurityKey(1) and
-    TouchSecurityKey(2) before the two touches it needs. FindSmartCard and AddSmartCard do the same
+    TouchSecurityKey(2) before the two touches it needs. Where the policy asks keys to prove their
+    model, adding the same key again replaces one added before it asked. FindSmartCard and AddSmartCard do the same
     for the card in a reader. Adding asks polkit (com.lantharos.sign-in.enroll) to confirm it's
     the caller.
 
@@ -34,7 +37,9 @@
     last of them turns password sign-in back on.
 
     Errors are under com.lantharos.SignIn1.Error: NotAuthorized, NoKey, NoCard, WrongPin, Blocked,
-    PinTooSimple, TimedOut, AlreadyEnrolled, NothingElse and Failed.
+    PinTooSimple, TimedOut, AlreadyEnrolled, NothingElse, KeyNotAllowed (the policy doesn't take
+    this model of key), KeyUnverified (the key couldn't prove its model), KeyCompromised (its
+    model is known to be unsafe), Managed and Failed.
   -->
   <interface name="com.lantharos.SignIn1">
     <method name="Ways">
@@ -45,7 +50,7 @@
       <arg name="uids" type="au" direction="out"/>
     </method>
     <method name="Methods">
-      <arg name="security_keys" type="a(ssb)" direction="out"/>
+      <arg name="security_keys" type="a(ssbs)" direction="out"/>
       <arg name="smart_cards" type="a(ss)" direction="out"/>
       <arg name="password" type="b" direction="out"/>
       <arg name="can_turn_off_password" type="b" direction="out"/>

@@ -1,6 +1,7 @@
 use luft_policy::{Policy, SignInPolicy, SignInWay};
 
 use crate::card;
+use crate::fido::attestation::Trust;
 use crate::store::{Person, SecurityKey, SmartCard};
 use crate::ways::Ways;
 
@@ -9,21 +10,53 @@ use crate::ways::Ways;
 pub struct Rules {
     policy: SignInPolicy,
     confirming: bool,
+    trust: Option<Trust>,
+}
+
+/// Whether one of someone's security keys counts, and if not, whether adding it again would
+/// make it count.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Standing {
+    Counts,
+    AddAgain,
+    Refused,
+}
+
+impl Standing {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Counts => "counts",
+            Self::AddAgain => "add-again",
+            Self::Refused => "refused",
+        }
+    }
 }
 
 impl Rules {
-    pub fn signing_in() -> Self {
+    fn of(policy: SignInPolicy, confirming: bool) -> Self {
         Self {
-            policy: Policy::load().sign_in,
-            confirming: false,
+            trust: Trust::of(&policy),
+            policy,
+            confirming,
         }
     }
 
+    pub fn signing_in() -> Self {
+        Self::of(Policy::load().sign_in, false)
+    }
+
     pub fn confirming() -> Self {
-        Self {
-            policy: Policy::load().sign_in,
-            confirming: true,
-        }
+        Self::of(Policy::load().sign_in, true)
+    }
+
+    /// Who may vouch for the model of a key being added, when the organization asks keys to
+    /// prove it.
+    pub fn trust(&self) -> Option<&Trust> {
+        self.trust.as_ref()
+    }
+
+    pub fn allows_key_model(&self, model: Option<&str>) -> bool {
+        self.policy.allows_key_model(model)
     }
 
     pub fn allows(&self, way: SignInWay) -> bool {
@@ -35,7 +68,18 @@ impl Rules {
     }
 
     pub fn admits_key(&self, key: &SecurityKey) -> bool {
-        self.allows(SignInWay::SecurityKey) && self.policy.allows_key_model(key.model.as_deref())
+        self.standing(key) == Standing::Counts
+    }
+
+    pub fn standing(&self, key: &SecurityKey) -> Standing {
+        if !self.allows(SignInWay::SecurityKey) || !self.allows_key_model(key.model.as_deref()) {
+            return Standing::Refused;
+        }
+        match &self.trust {
+            Some(_) if key.attestation.is_none() => Standing::AddAgain,
+            Some(trust) if !trust.still_trusts(key) => Standing::Refused,
+            _ => Standing::Counts,
+        }
     }
 
     pub fn admits_card(&self, certificate: &[u8]) -> bool {
@@ -90,20 +134,13 @@ mod tests {
 
     fn key(model: Option<&str>) -> SecurityKey {
         SecurityKey {
-            id: "k".into(),
-            name: "Key".into(),
-            credential: Vec::new(),
-            public_key: Vec::new(),
-            eddsa: false,
-            salt: Vec::new(),
-            device: None,
-            lock_on_removal: false,
             model: model.map(str::to_owned),
+            ..crate::store::tests::key("k")
         }
     }
 
     fn rules(policy: SignInPolicy, confirming: bool) -> Rules {
-        Rules { policy, confirming }
+        Rules::of(policy, confirming)
     }
 
     #[test]
@@ -139,6 +176,28 @@ mod tests {
             ..Person::default()
         };
         assert_eq!(rules(policy, false).usable(&person).keys.len(), 1);
+    }
+
+    #[test]
+    fn keys_added_before_the_organization_asked_for_proof_must_be_added_again() {
+        let policy = SignInPolicy {
+            key_attestation: true,
+            ..SignInPolicy::default()
+        };
+        let mut person = Person {
+            keys: vec![key(None)],
+            ..Person::default()
+        };
+        assert_eq!(
+            rules(policy.clone(), false).standing(&person.keys[0]),
+            Standing::AddAgain
+        );
+        assert!(rules(policy.clone(), false).usable(&person).keys.is_empty());
+        person.keys[0].attestation = Some("proved".into());
+        assert_eq!(
+            rules(policy, false).standing(&person.keys[0]),
+            Standing::Counts
+        );
     }
 
     #[test]

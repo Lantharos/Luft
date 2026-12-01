@@ -6370,6 +6370,7 @@ dependencies = [
  "luft-dbus-macros",
  "luft-organization",
  "luft-policy",
+ "luft-sign-in-certificates",
  "luft-software",
  "rmcp",
  "serde",
@@ -6873,6 +6874,7 @@ dependencies = [
  "luft-dbus-macros",
  "luft-keyring-wire",
  "luft-policy",
+ "luft-sign-in-certificates",
  "luft-sign-in-wire",
  "p256",
  "p384",
@@ -6886,6 +6888,21 @@ dependencies = [
  "x509-cert",
  "zbus 6.0.0",
  "zeroize",
+]
+
+[[package]]
+name = "luft-sign-in-certificates"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "p256",
+ "p384",
+ "rsa",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "x509-cert",
 ]
 
 [[package]]

@@ -105,6 +105,10 @@ library! {
     fido_cred_type: fn(*const Cred) -> c_int;
     fido_cred_aaguid_ptr: fn(*const Cred) -> *const u8;
     fido_cred_aaguid_len: fn(*const Cred) -> usize;
+    fido_cred_verify: fn(*const Cred) -> c_int;
+    fido_cred_x5c_list_count: fn(*const Cred) -> usize;
+    fido_cred_x5c_list_ptr: fn(*const Cred, usize) -> *const u8;
+    fido_cred_x5c_list_len: fn(*const Cred, usize) -> usize;
     fido_assert_new: fn() -> *mut Assert;
     fido_assert_free: fn(*mut *mut Assert);
     fido_assert_set_clientdata_hash: fn(*mut Assert, *const u8, usize) -> c_int;

@@ -5,6 +5,7 @@ import glob
 import json
 import os
 import pwd
+import shutil
 import socket
 import struct
 import subprocess
@@ -18,6 +19,8 @@ METHOD_QUESTION = "Sign in with (fingerprint/security-key/smart-card/recovery-ke
 ANSWERS = {"Security key PIN: ": KEY_PIN, "Smart card PIN: ": CARD_PIN, "Password: ": PASSWORD}
 READER = "08e6:4433"
 POLICY = "/etc/luft/policy.d/50-sign-in-check.toml"
+ATTESTATION = "/usr/share/sign-in-check/attestation"
+MAKER_MODEL = "4c554654-0000-4000-8000-00000000000a"
 PAM_RHOST = 4
 REMOTE_HOST = b"192.0.2.7"
 person = pwd.getpwnam("luft")
@@ -247,8 +250,44 @@ def organization():
     os.remove(POLICY)
 
 
+def be_model(name):
+    """Makes the software key a key of model `name`, which proves it with that model's certificate."""
+    shutil.copy(f"{ATTESTATION}/{name}.json", os.path.join(STATE, "model.json"))
+
+
+def attestation_roots():
+    with open("/usr/share/sign-in-check/attestation/organization-root.pem") as file:
+        return f'key-attestation-roots = ["""\n{file.read()}"""]\n'
+
+
+def proving():
+    """Adds keys where the organization asks each to prove its model with its maker's certificate."""
+    decide("[sign-in]\nkey-attestation = true\n")
+    sign_in("password", "attest maker")
+    signed_in, _ = sign_in("security-key", "attest sign-in")
+    check(signed_in, "the key added again signs in where keys must prove their model")
+    be_model("self-made")
+    sign_in("password", "attest self-made")
+    be_model("compromised")
+    sign_in("password", "attest compromised")
+    be_model("organization")
+    sign_in("password", "attest organization unlisted")
+    decide("[sign-in]\nkey-attestation = true\n" + attestation_roots())
+    sign_in("password", "attest organization")
+    decide(f'[sign-in]\nkey-attestation = true\nsecurity-keys = ["{MAKER_MODEL}"]\n' + attestation_roots())
+    sign_in("password", "attest model")
+    os.remove(POLICY)
+    be_model("self-made")
+    sign_in("password", "attest off")
+    with open(f"/var/lib/luft-sign-in/users/{person.pw_uid}.json") as file:
+        keys = json.load(file)["keys"]
+    check([key["attestation"] is not None for key in keys] == [True, True, False],
+          "only keys added while the organization asked keep what proved their model")
+
+
 def main():
     os.makedirs(STATE, exist_ok=True)
+    be_model("maker")
     report("START")
     check(not replug_reader(), "a card reader nobody enrolled waits while nobody is signed in")
     signed_in, _ = sign_in("password", "enrolling")
@@ -274,6 +313,7 @@ def main():
     check(signed_in, "allowing the password again from a root shell brings it back")
     remotely(password_on=True)
     organization()
+    proving()
     if tally["failed"]:
         diagnose()
     found = denials()

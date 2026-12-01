@@ -29,6 +29,10 @@ pub struct SecurityKey {
     pub lock_on_removal: bool,
     #[serde(default)]
     pub model: Option<String>,
+    /// The SHA-256 of the certificate the key proved its model with when it was added, when
+    /// the organization asked it to.
+    #[serde(default)]
+    pub attestation: Option<String>,
 }
 
 impl SecurityKey {
@@ -199,12 +203,12 @@ fn replace(path: &Path, contents: &[u8]) -> io::Result<()> {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
 
     const YUBIKEY: &str = "usb\t1050:0407\t\t030000,030101,0b0000\tsecurity-key";
 
-    fn key(id: &str) -> SecurityKey {
+    pub fn key(id: &str) -> SecurityKey {
         SecurityKey {
             id: id.into(),
             name: "YubiKey".into(),
@@ -215,6 +219,7 @@ mod tests {
             device: Some(YUBIKEY.into()),
             lock_on_removal: false,
             model: None,
+            attestation: None,
         }
     }
 

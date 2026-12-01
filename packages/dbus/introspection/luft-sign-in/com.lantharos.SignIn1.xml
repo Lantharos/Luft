@@ -8,7 +8,7 @@
       <arg type="au" direction="out"/>
     </method>
     <method name="Methods">
-      <arg type="a(ssb)" direction="out"/>
+      <arg type="a(ssbs)" direction="out"/>
       <arg type="a(ss)" direction="out"/>
       <arg type="b" direction="out"/>
       <arg type="b" direction="out"/>

@@ -22,6 +22,7 @@ setup="semodule -i /usr/share/selinux/packages/luft/luft-sign-in.cil && dnf inst
   && mkdir -p /var/roothome"
 
 "$here/card.sh" "$vm/card" "$card_pin"
+"$here/attestation.sh" "$vm/attestation"
 start_stage
 if from_this_tree; then
   bun "$luft/os/image/parts/components/install.ts" "$stage/root" security kestrel/keyring
@@ -33,6 +34,12 @@ for script in "$here"/guest/*.py; do
 done
 place 644 "$vm/card/authentication.pem" /usr/share/sign-in-check/issuer.pem
 place 644 "$luft/security/crates/sign-in/daemon/src/card/fixtures/other.pem" /usr/share/sign-in-check/other.pem
+for file in "$vm"/attestation/*.{key,pem,json}; do
+  place 644 "$file" "/usr/share/sign-in-check/attestation/$(basename "$file")"
+done
+for model in "$vm"/attestation/models/*.json; do
+  place 644 "$model" "/usr/share/luft-sign-in/key-models/$(basename "$model")"
+done
 place 644 "$here/guest/sign-in-check.service" /usr/lib/systemd/system/sign-in-check.service
 place 644 "$here/guest/sign-in-authenticator.service" /usr/lib/systemd/system/sign-in-authenticator.service
 place 644 "$here/guest/49-sign-in-check.rules" /etc/polkit-1/rules.d/49-sign-in-check.rules

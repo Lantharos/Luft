@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use luft_dbus::idle::Idle;
 use luft_dbus_macros::introspect;
+use luft_policy::SignInWay;
 use tokio::sync::Mutex;
 use zbus::fdo::DBusProxy;
 use zbus::message::Header;
@@ -26,7 +27,7 @@ const INSTALLER: &str = "com.lantharos.Installer1";
 const ROOT: u32 = 0;
 
 type Enrolled = (String, String);
-type EnrolledKey = (String, String, bool);
+type EnrolledKey = (String, String, bool, String);
 
 pub struct SignIn {
     idle: Arc<Idle>,
@@ -79,12 +80,19 @@ async fn blocking<T: Send + 'static>(
         .map_err(|error| Error::Failed(error.to_string()))?
 }
 
-fn listed(person: &Person) -> (Vec<EnrolledKey>, Vec<Enrolled>) {
+fn listed(person: &Person, rules: &Rules) -> (Vec<EnrolledKey>, Vec<Enrolled>) {
     (
         person
             .keys
             .iter()
-            .map(|key| (key.id.clone(), key.name.clone(), key.lock_on_removal))
+            .map(|key| {
+                (
+                    key.id.clone(),
+                    key.name.clone(),
+                    key.lock_on_removal,
+                    rules.standing(key).name().to_owned(),
+                )
+            })
             .collect(),
         person
             .cards
@@ -97,26 +105,37 @@ fn listed(person: &Person) -> (Vec<EnrolledKey>, Vec<Enrolled>) {
 impl SignIn {
     async fn add_key(
         &self,
+        connection: &Connection,
         emitter: &SignalEmitter<'_>,
         uid: u32,
         name: String,
         pin: String,
     ) -> Result<String, Error> {
+        let rules = Rules::signing_in();
+        if !rules.allows(SignInWay::SecurityKey) {
+            return Err(Error::managed());
+        }
         let _changing = self.changing.lock().await;
         let known = Store::system().person(uid)?.keys;
         let runtime = tokio::runtime::Handle::current();
         let signals = emitter.to_owned();
         let enrolled = blocking(move || {
-            enroll::security_key(&name, &pin, &known, |step| {
+            enroll::security_key(&name, &pin, &known, &rules, |step| {
                 let _ = runtime.block_on(Self::touch_security_key(&signals, step));
             })
         })
         .await?;
-        if !Rules::signing_in().admits_key(&enrolled.record) {
-            return Err(Error::managed());
-        }
         let id = enrolled.record.id.clone();
-        let person = Store::system().change(uid, |person| person.keys.push(enrolled.record))?;
+        let person = Store::system().change(uid, |person| {
+            person
+                .keys
+                .retain(|key| Some(&key.id) != enrolled.replaces.as_ref());
+            person.keys.push(enrolled.record);
+        })?;
+        if let Some(replaced) = &enrolled.replaces {
+            self.watches
+                .key_changed(uid, replaced, connection, &self.idle);
+        }
         if let Some(secret) = enrolled.secret {
             keyring::key_added(uid, &id, secret.expose(), person.enrolled());
         }
@@ -179,7 +198,9 @@ impl SignIn {
         blocking(|| Ok(crate::present::accounts())).await
     }
 
-    /// The caller's security keys, with whether taking each out locks, and
+    /// The caller's security keys, with whether taking each out locks and
+    /// whether it counts (`counts`), must be added again to count (`add-again`)
+    /// or doesn't count under the organization's policy (`refused`), and
     /// smart cards, whether they sign in with a password, and whether they
     /// could turn it off.
     async fn methods(
@@ -192,7 +213,7 @@ impl SignIn {
         let person = Store::system().person(uid)?;
         let rules = Rules::signing_in();
         let ways = rules.ways(&person, ways::has_fingerprints(&name));
-        let (keys, cards) = listed(&person);
+        let (keys, cards) = listed(&person, &rules);
         Ok((
             keys,
             cards,
@@ -223,7 +244,7 @@ impl SignIn {
         let _activity = self.idle.hold();
         authorize(connection, &header, ENROLL).await?;
         let (uid, name) = caller(connection, &header).await?;
-        self.add_key(&emitter, uid, name, pin).await
+        self.add_key(connection, &emitter, uid, name, pin).await
     }
 
     /// Adds a key for the account `uid` that Install Luft is setting up,
@@ -239,7 +260,7 @@ impl SignIn {
         let _activity = self.idle.hold();
         from_installer(connection, &header).await?;
         let name = ways::user_name(uid).ok_or(Error::NotAuthorized)?;
-        self.add_key(&emitter, uid, name, pin).await
+        self.add_key(connection, &emitter, uid, name, pin).await
     }
 
     async fn remove_security_key(

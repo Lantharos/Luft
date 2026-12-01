@@ -25,6 +25,12 @@ pub struct SignInPolicy {
     pub password_off: bool,
     /// The AAGUIDs of the only models of security key that may be added.
     pub security_keys: Option<Vec<String>>,
+    /// Whether a security key must prove its model with its maker's certificate before it's
+    /// added, and only keys that did count.
+    pub key_attestation: bool,
+    /// The certificates, in PEM, of authorities whose keys prove their model besides the makers
+    /// the FIDO Alliance lists, such as the organization's own.
+    pub key_attestation_roots: Option<Vec<String>>,
     /// The certificates, in PEM, of the only authorities whose smart cards may be added.
     pub card_issuers: Option<Vec<String>>,
     pub taken_out: Option<TakenOut>,
@@ -38,6 +44,8 @@ impl Default for SignInPolicy {
             ways: None,
             password_off: true,
             security_keys: None,
+            key_attestation: false,
+            key_attestation_roots: None,
             card_issuers: None,
             taken_out: None,
             administrators: None,

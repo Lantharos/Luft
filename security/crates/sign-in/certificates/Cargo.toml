@@ -1,0 +1,28 @@
+[package]
+name = "luft-sign-in-certificates"
+description = "Checks certificate chains for sign-in, and keeps what the FIDO Alliance says about each model of security key"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "luft-fido-metadata"
+path = "src/main.rs"
+
+[dependencies]
+base64.workspace = true
+p256 = { workspace = true, features = ["ecdsa", "pkcs8", "std"] }
+p384 = { workspace = true, features = ["ecdsa", "pkcs8", "std"] }
+rsa = { workspace = true, features = ["encoding", "pkcs1v15", "std"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+x509-cert.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -82,6 +82,7 @@ members = [
     "security/crates/apps",
     "security/crates/firewall",
     "security/crates/remote-login",
+    "security/crates/sign-in/certificates",
     "security/crates/sign-in/daemon",
     "security/crates/sign-in/pam",
     "security/crates/sign-in/wire",
@@ -186,6 +187,7 @@ default-members = [
     "security/crates/apps",
     "security/crates/firewall",
     "security/crates/remote-login",
+    "security/crates/sign-in/certificates",
     "security/crates/sign-in/daemon",
     "security/crates/sign-in/pam",
     "security/crates/sign-in/wire",
@@ -245,6 +247,7 @@ luft-recovery-key = { path = "packages/system/recovery-key" }
 luft-security-keys = { path = "packages/system/security-keys" }
 luft-sandbox = { path = "apps/system/schelf/sandbox" }
 luft-shelter = { path = "packages/shelter" }
+luft-sign-in-certificates = { path = "security/crates/sign-in/certificates" }
 luft-sign-in-wire = { path = "security/crates/sign-in/wire" }
 luft-software = { path = "packages/system/software", default-features = false }
 luft-handwriting = { path = "packages/system/handwriting" }

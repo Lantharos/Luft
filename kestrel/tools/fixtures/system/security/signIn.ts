@@ -6,7 +6,7 @@ import type {Publish} from '../bus.js';
 const SIGN_IN = `<node><interface name="com.lantharos.SignIn1">
   <method name="Ways"><arg name="uid" type="u" direction="in"/><arg type="as" direction="out"/></method>
   <method name="Methods">
-    <arg type="a(ssb)" direction="out"/><arg type="a(ss)" direction="out"/><arg type="b" direction="out"/><arg type="b" direction="out"/>
+    <arg type="a(ssbs)" direction="out"/><arg type="a(ss)" direction="out"/><arg type="b" direction="out"/><arg type="b" direction="out"/>
   </method>
   <method name="FindSecurityKey"><arg type="b" direction="out"/><arg type="b" direction="out"/><arg type="b" direction="out"/></method>
   <method name="AddSecurityKey"><arg name="pin" type="s" direction="in"/><arg type="s" direction="out"/></method>
@@ -35,7 +35,7 @@ const TOUCH_TIME = 400;
 const ERRORS = 'com.lantharos.SignIn1.Error';
 
 interface Person {
-  keys: [string, string, boolean][];
+  keys: [string, string, boolean, string][];
   cards: [string, string][];
   password: boolean;
 }
@@ -67,7 +67,7 @@ export function publishSignIn(publish: Publish, fingers: (user: string) => strin
     service.emit_signal('TouchSecurityKey', new GLib.Variant('(u)', [1]));
     after(TOUCH_TIME, () => {
       service.emit_signal('TouchSecurityKey', new GLib.Variant('(u)', [2]));
-      after(TOUCH_TIME, () => invocation.return_value(new GLib.Variant('(s)', [added(person(name).keys, 'YubiKey 5 NFC', false)])));
+      after(TOUCH_TIME, () => invocation.return_value(new GLib.Variant('(s)', [added(person(name).keys, 'YubiKey 5 NFC', false, 'counts')])));
     });
   };
   const service = publish(SIGN_IN, {
@@ -116,7 +116,7 @@ export function publishSignIn(publish: Publish, fingers: (user: string) => strin
   publish(CONTROL, {
     Set: (user: string, ways: string[], password: boolean) => {
       const chosen = person(user);
-      chosen.keys = ways.includes('security-key') ? [['set-key', 'Security key', false]] : [];
+      chosen.keys = ways.includes('security-key') ? [['set-key', 'Security key', false, 'counts']] : [];
       chosen.cards = ways.includes('smart-card') ? [['set-card', 'Smart card']] : [];
       chosen.password = password;
     },

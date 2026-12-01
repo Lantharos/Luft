@@ -1,7 +1,9 @@
 use luft_keyring_wire::Secret;
 
 use crate::card::{self, random};
+use crate::fido::attestation::Refusal;
 use crate::fido::{self, Device};
+use crate::rules::Rules;
 use crate::store::{SecurityKey, SmartCard};
 use crate::usb;
 
@@ -10,6 +12,9 @@ use super::Error;
 pub struct Enrolled<T> {
     pub record: T,
     pub secret: Option<Secret>,
+    /// The record this one takes the place of: the same key, added before the organization
+    /// asked keys to prove their model.
+    pub replaces: Option<String>,
 }
 
 fn new_id() -> String {
@@ -43,20 +48,30 @@ fn fido_failed(error: fido::Error) -> Error {
     }
 }
 
+fn refused(refusal: Refusal) -> Error {
+    match refusal {
+        Refusal::Unverified => Error::KeyUnverified,
+        Refusal::Compromised => Error::KeyCompromised,
+    }
+}
+
 /// Makes a credential on the key, after its PIN and a touch, then asks it
 /// once more for the secret that unlocks the keyring. A key without a PIN
-/// gets `pin` as its first one.
+/// gets `pin` as its first one. The model of key, and the certificates it
+/// proves its model with when the organization asks, must satisfy `rules`
+/// before the second touch.
 pub fn security_key(
     user: &str,
     pin: &str,
     known: &[SecurityKey],
+    rules: &Rules,
     touch: impl Fn(u32),
 ) -> Result<Enrolled<SecurityKey>, Error> {
     let (device, plugged) = plugged_key()?;
-    if known
+    let held = known
         .iter()
-        .any(|key| device.holds(&key.credential).unwrap_or(false))
-    {
+        .find(|key| device.holds(&key.credential).unwrap_or(false));
+    if held.is_some_and(|key| rules.admits_key(key)) {
         return Err(Error::AlreadyEnrolled);
     }
     let own_check = device.verifies_by_itself() && !device.has_pin();
@@ -65,9 +80,26 @@ pub fn security_key(
     }
     let pin = (!own_check).then_some(pin);
     touch(1);
-    let fido::Made { credential, model } = device
-        .make_credential(&random::<16>(), user, &random::<32>(), pin)
+    let made = device
+        .make_credential(
+            &random::<16>(),
+            user,
+            &random::<32>(),
+            pin,
+            rules.trust().is_some(),
+        )
         .map_err(fido_failed)?;
+    if !rules.allows_key_model(made.model.as_deref()) {
+        return Err(Error::KeyNotAllowed);
+    }
+    let attestation = rules
+        .trust()
+        .map(|trust| trust.check(made.model.as_deref(), &made.attestation))
+        .transpose()
+        .map_err(refused)?;
+    let fido::Made {
+        credential, model, ..
+    } = made;
     let salt = random::<32>();
     touch(2);
     let assertion = device
@@ -85,10 +117,12 @@ pub fn security_key(
             eddsa: credential.algorithm == fido::Algorithm::EdDsa,
             salt: salt.to_vec(),
             device: usb::security_key(&plugged.path),
-            lock_on_removal: false,
+            lock_on_removal: held.is_some_and(|key| key.lock_on_removal),
             model,
+            attestation,
         },
         secret: assertion.secret.map(Secret::new),
+        replaces: held.map(|key| key.id.clone()),
     })
 }
 
@@ -150,6 +184,7 @@ pub fn smart_card(pin: &str, known: &[SmartCard]) -> Result<Enrolled<SmartCard>,
                 wrap,
             },
             secret: secret.map(|secret| Secret::new(secret.to_vec())),
+            replaces: None,
         });
     }
     Err(last)

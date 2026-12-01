@@ -123,8 +123,49 @@ def enroll():
     check(sign_in_service("Ways", "(u)", (os.getuid(),))[0] == ["security-key", "smart-card"], "the login screen learns the ways, best first, without the password")
 
 
+PROVING = {
+    "attest maker": None,
+    "attest self-made": "KeyUnverified",
+    "attest compromised": "KeyCompromised",
+    "attest organization unlisted": "KeyUnverified",
+    "attest organization": None,
+    "attest model": "KeyNotAllowed",
+    "attest off": None,
+}
+
+
+def standings():
+    return [(key[2], key[3]) for key in sign_in_service("Methods")[0]]
+
+
+def ways():
+    return sign_in_service("Ways", "(u)", (os.getuid(),))[0]
+
+
+def add_proving():
+    """Adds the plugged-in key where the organization may ask it to prove its model."""
+    refusal = PROVING[scenario]
+    if scenario == "attest maker":
+        check(standings() == [(True, "add-again")], "Settings would ask to add the key from before the policy again")
+        check("security-key" not in ways(), "a key that didn't prove its model doesn't sign in")
+    try:
+        sign_in_service("AddSecurityKey", "(s)", (KEY_PIN,))
+        error = ""
+    except GLib.Error as raised:
+        error = raised.message
+    if refusal:
+        check(f"Error.{refusal}" in error, f"the key is refused with {refusal}", error)
+    else:
+        check(not error, "the key is added", error)
+    if scenario == "attest maker":
+        check(standings() == [(True, "counts")], "adding it again replaces the old key and keeps its switch")
+        check("security-key" in ways(), "the key that proved its model signs in")
+
+
 def main():
-    if scenario == "enrolling":
+    if scenario in PROVING:
+        add_proving()
+    elif scenario == "enrolling":
         enroll()
     elif scenario in ("security key", "smart card"):
         check(unlocked_within(30), "the keyring unlocks with what signed in, without a password")

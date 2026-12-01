@@ -101,6 +101,25 @@ os/iso/build.sh                      # the USB stick, in os/iso/state
 
 The first build downloads Fedora packages, Mutter's source and the web runtime, and takes about an hour. Later builds only remake the parts whose sources changed, and the web runtime when a newer CEF build comes out: the image ships the CEF build Sabine would install, which `os/image/build.sh cef` prints and `LUFT_CEF` pins. Without signing keys, builds make throwaway ones.
 
+### The parts
+
+`os/image/build.sh plan` lists them with whether each one needs building. Each is an image named after a hash of what it's built from, the Fedora image included, so a part is only built again when one of those changes.
+
+| Part | Holds |
+| --- | --- |
+| `kestrel`, `boot`, `services` | Luft's own programs, as in the table above |
+| `assets` | Luft's cursors, the Twemoji font, and what the FIDO Alliance says about each model of security key |
+| `upstream` | bootc and xdg-desktop-portal rebuilt from Fedora's sources with the patches in `os/image/patches`, and Zypak |
+| `runtime` | Sabine and the web runtime the apps share |
+| `helium` | The Helium browser |
+| `store` | The schelf.store releases the image comes with |
+| `app-NAME` | One app from `apps/system` |
+| `nvidia` | NVIDIA's driver, signed for Secure Boot, in the NVIDIA image only |
+
+`boot` and `nvidia` are signed with the Secure Boot key as they're built. The assets are made again when the Metadata Service publishes a new list, which each build fetches from Luft's copy on `get.luft.computer`.
+
+The apps that need building are built together: one `bun install`, the Rust they have in common compiled once, then each app in turn, a few at a time, before each becomes a part of its own. The Sabine CLI that builds them and the web runtime is kept as an image too, named after its tag and Fedora's release, so it's only built again when Luft moves to a new Sabine.
+
 ### What goes into a part
 
 Every app, service and piece of Kestrel that goes into the image has an `image.toml` next to it, saying which part it belongs to and what it installs. A part's build sees only its components' folders, the crates and `workspace:` packages they depend on, and the workspace's manifests and lockfiles. Its cache key hashes those, with only the parts of `Cargo.lock` and `bun.lock` the part's crates and packages reach, so a dependency change elsewhere doesn't rebuild it. Anything else it reads goes in `sources`.
@@ -127,7 +146,7 @@ system = ["updater-check.timer"]
 user = ["neighbor-notice.service"]
 ```
 
-- `part` is `kestrel`, `boot`, `services`, or `app-NAME` for an app, which gets a part of its own. A new part also needs a stage of its own in `os/image/parts/Containerfile`.
+- `part` is `kestrel`, `boot`, `services`, `assets`, or `app-NAME` for an app, which gets a part of its own. A new part also needs a stage of its own in `os/image/parts/Containerfile`.
 - `programs` are built from the folder's crates and installed with mode 755, `files` with mode 644. A destination ending in `/` is a folder. `@libexecdir@`, `@bindir@` and `@pamdir@` in installed files become their paths.
 - `enable` turns units on by default through a preset.
 - Apps install their programs and desktop files through Sabine, so their `image.toml` only lists units, portals and D-Bus services.

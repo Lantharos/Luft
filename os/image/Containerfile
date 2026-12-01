@@ -8,19 +8,16 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     --mount=type=bind,source=os/image/packages,target=/run/luft/packages \
     --mount=type=bind,source=os/image/stages,target=/run/luft/stages \
     --mount=type=bind,from=parts,source=needed.txt,target=/run/luft/needed.txt \
-    --mount=type=bind,from=parts,source=bootc/rpms,target=/run/luft/bootc \
-    --mount=type=bind,from=parts,source=portal/rpms,target=/run/luft/portal \
-    dnf install -y /run/luft/bootc/*.rpm /run/luft/portal/*.rpm && \
+    --mount=type=bind,from=parts,source=upstream/rpms,target=/run/luft/upstream \
+    dnf install -y /run/luft/upstream/*.rpm && \
     /run/luft/stages/packages.sh /run/luft/needed.txt
 COPY --from=fedora /usr/lib/efi/ /usr/lib/efi/
 COPY --from=parts kestrel/stage/ /
 COPY --from=parts boot/stage/ /
 COPY --from=parts runtime/stage/ /
 COPY --from=parts helium/stage/ /
-COPY --from=parts cursors/stage/ /
-COPY --from=parts zypak/stage/ /
-COPY --from=parts twemoji/stage/ /
-COPY --from=parts fido-metadata/stage/ /
+COPY --from=parts assets/stage/ /
+COPY --from=parts upstream/stage/ /
 COPY --from=parts apps/ /
 COPY os/image/files/ /
 COPY --from=parts keys/luft-secureboot.der /usr/share/luft/secure-boot/luft.der

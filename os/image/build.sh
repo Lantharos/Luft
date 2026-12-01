@@ -24,7 +24,7 @@ usage() {
   cat <<USAGE
 Usage: os/image/build.sh [luft] [luft-nvidia] [PODMAN BUILD OPTIONS...]
        os/image/build.sh plan [luft | luft-nvidia]
-       os/image/build.sh part NAME [PODMAN BUILD OPTIONS...]
+       os/image/build.sh part NAME... [PODMAN BUILD OPTIONS...]
        os/image/build.sh stage NAME FOLDER
        os/image/build.sh base
        os/image/build.sh cef
@@ -39,18 +39,24 @@ the driver, so the two images share every layer below it. The kernel only
 ships inside the startup image, so it moves out of the systems into
 localhost/luft-kernel:$FEDORA, where os/image/seal.sh takes it from.
 
-The image is put together from parts: Kestrel, the boot services, Luft's cursors, the patched
-bootc and xdg-desktop-portal, the web runtime, Helium, Zypak, the Twemoji font, what the FIDO
-Alliance's Metadata Service says about each model of security key, the system services, each app, the schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's built from,
-the Fedora image's digest and the CEF build included, in LUFT_PARTS (default localhost/luft-parts),
-so a build only makes the parts that changed. Each build fetches the Metadata Service's blob
-from Luft's copy on get.luft.computer once, into LUFT_IMAGE_CACHE, and makes the security key models again when it changed. LUFT_REBUILD=1 makes every part again. Parts in a registry are
-signed without a key as they're pushed, as LUFT_PARTS_SIGNER (the workflow that builds them), and a part
-that isn't signed by it counts as missing. Compilers keep their caches in
-LUFT_IMAGE_CACHE (default ~/.cache/luft-image), shared by every checkout.
+The image is put together from parts: Kestrel, the boot services, the assets (Luft's cursors,
+the Twemoji font and what the FIDO Alliance's Metadata Service says about each model of
+security key), the upstream programs (bootc and xdg-desktop-portal rebuilt with Luft's patches,
+and Zypak), the web runtime, Helium, the system services, each app, the schelf.store releases it
+preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's
+built from, the Fedora image's digest and the CEF build included, in LUFT_PARTS (default
+localhost/luft-parts), so a build only makes the parts that changed. The apps that are missing
+are built together, sharing one install of their dependencies and the Rust they have in common.
+Each build fetches the Metadata Service's blob from Luft's copy on get.luft.computer once, into
+LUFT_IMAGE_CACHE, and makes the assets again when it changed. The Sabine CLI that builds the web
+runtime and the apps is kept in LUFT_PARTS too, named after a hash of its tag and Fedora's
+release, so a new Fedora image doesn't build it again. LUFT_REBUILD=1 makes every part again.
+Parts in a registry are signed without a key as they're pushed, as LUFT_PARTS_SIGNER (the
+workflow that builds them), and a part that isn't signed by it counts as missing. Compilers keep
+their caches in LUFT_IMAGE_CACHE (default ~/.cache/luft-image), shared by every checkout.
 
-plan lists each part with its image and whether it's missing, part builds one
-part, stage copies the files one part puts into the image to FOLDER, building
+plan lists each part with its image and whether it's missing, part builds the
+parts named, stage copies the files one part puts into the image to FOLDER, building
 the part when it's missing, and base prints the Fedora image the parts are built on (LUFT_BASE, by
 digest). cef prints the CEF build the web runtime ships, pinned with its checksum in
 os/image/parts/cef.lock, which the CEF workflow moves to the newest one Sabine would install. store
@@ -146,9 +152,9 @@ part_names() {
   local components
   components="$(in_bun /luft/os/image/parts/components/parts.ts /tree /luft names | { grep -vxF -f <(store_replaces) || true; })"
   grep -v '^app-' <<<"$components"
-  printf '%s\n' bootc portal
+  echo upstream
   [[ "$1" != luft-nvidia ]] || echo nvidia
-  printf '%s\n' runtime helium zypak twemoji
+  printf '%s\n' runtime helium
   [[ -z "$store" ]] || echo store
   grep '^app-' <<<"$components"
 }
@@ -177,12 +183,12 @@ app_folder() {
 
 part_target() {
   case "$1" in
-    app-*) echo "app APP=${1#app-} FOLDER=$(app_folder "${1#app-}")" ;;
-    bootc) echo "bootc BOOTC=$(bootc_version)" ;;
-    portal) echo "portal PORTAL=$(repo_version xdg-desktop-portal)" ;;
+    app-*) echo "app APP=${1#app-}" ;;
+    upstream) echo "upstream BOOTC=$(bootc_version) PORTAL=$(repo_version xdg-desktop-portal)" ;;
     runtime) echo "runtime CEF=$cef" ;;
     store) echo "store STORE=$(store_versions)" ;;
-    fido-metadata) echo "fido-metadata MDS=$fido_metadata" ;;
+    assets) echo "assets MDS=$fido_metadata" ;;
+    sabine) echo "sabine BASE=fedora-bootc:$FEDORA" ;;
     boot | nvidia) echo "$1 SIGNED_BY=$(signed_by)" ;;
     *) echo "$1" ;;
   esac
@@ -215,7 +221,8 @@ part_refs() {
 
 part_sources() {
   local dir="$1" paths
-  mapfile -t paths < <(in_bun /luft/os/image/parts/components/parts.ts /tree /luft sources "$2")
+  shift
+  mapfile -t paths < <(in_bun /luft/os/image/parts/components/parts.ts /tree /luft sources "$@")
   ((${#paths[@]})) || return 0
   git -C "$luft" archive --format=tar "$tree" -- "${paths[@]}" | tar -x -C "$dir"
 }
@@ -266,12 +273,41 @@ cache_dirs() {
   mkdir -p "$cache"/{cargo,sccache,ccache,bun,sabine} "$@"
 }
 
+prepare_sabine() {
+  local name
+  read -r name sabine <<<"$(part_refs sabine)"
+  if [[ -z "${LUFT_REBUILD:-}" ]] && part_exists "$sabine"; then
+    pull_part "$sabine"
+    return
+  fi
+  cache_dirs
+  podman build "${retries[@]}" --layers --security-opt label=disable --file "$image/parts/Containerfile" --target sabine \
+    --build-context "cache=$cache" --build-arg "BASE=$base" --build-arg "SABINE=$(sabine_tag)" "${bun_arguments[@]}" \
+    "${podman_options[@]}" --tag "$sabine" "$luft" || return
+  [[ "$sabine" == localhost/* ]] || publish_part "$sabine"
+}
+
+build_target() {
+  local work="$1" target="$2" ref="$3" sources="$4"
+  shift 4
+  if [[ "$target" == runtime || "$target" == app ]]; then
+    [[ -n "${sabine:-}" ]] || prepare_sabine || return
+    set -- "$@" --build-context "sabine=container-image://$sabine"
+  fi
+  [[ "$ref" == localhost/* ]] || set -- "$@" --label org.opencontainers.image.source=https://github.com/Lantharos/Luft
+  cache_dirs "$cache/work/$work"
+  podman build "${retries[@]}" --layers --security-opt label=disable --file "$image/parts/Containerfile" --target "$target" \
+    --build-context "cache=$cache" --build-context "work=$cache/work/$work" --build-context "sources=$sources" \
+    --build-arg "BASE=$base" --build-arg "SABINE=$(sabine_tag)" "${bun_arguments[@]}" "$@" "${podman_options[@]}" \
+    --tag "$ref" "$luft" || return
+  [[ "$ref" == localhost/* ]] || publish_part "$ref"
+}
+
 build_part() {
-  local name="$1" ref="$2" target rest argument work sources status=0 options=() arguments=()
+  local name="$1" ref="$2" target rest argument sources status=0 options=() arguments=()
+  [[ "$name" != app-* ]] || { build_apps "$name=$ref"; return; }
   read -r target rest <<<"$(part_target "$name")"
   read -ra arguments <<<"$rest"
-  work="$name"
-  [[ "$target" != app ]] || work=apps
   for argument in "${arguments[@]}"; do
     options+=(--build-arg "$argument")
   done
@@ -279,29 +315,34 @@ build_part() {
     require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
     options+=(--secret "id=secureboot-key,src=$LUFT_SECUREBOOT_KEY" --secret "id=secureboot-cert,src=$LUFT_SECUREBOOT_CERT")
   fi
-  [[ "$name" != fido-metadata ]] || options+=(--build-context "fido-metadata=$cache/fido-metadata")
-  [[ "$ref" == localhost/* ]] || options+=(--label org.opencontainers.image.source=https://github.com/Lantharos/Luft)
-  cache_dirs "$cache/work/$work"
+  [[ "$name" != assets ]] || options+=(--build-context "fido-metadata=$cache/fido-metadata")
   sources="$(mktemp -d "${TMPDIR:-/var/tmp}/luft-sources.XXXXXX")"
   part_sources "$sources" "$name"
-  podman build "${retries[@]}" --layers --security-opt label=disable --file "$image/parts/Containerfile" --target "$target" \
-    --build-context "cache=$cache" --build-context "work=$cache/work/$work" --build-context "sources=$sources" \
-    --build-arg "BASE=$base" --build-arg "SABINE=$(sabine_tag)" "${bun_arguments[@]}" "${options[@]}" "${podman_options[@]}" \
-    --tag "$ref" "$luft" || status=$?
+  build_target "$name" "$target" "$ref" "$sources" "${options[@]}" || status=$?
   rm -rf "$sources"
-  ((status == 0)) || return "$status"
-  [[ "$ref" == localhost/* ]] || publish_part "$ref"
+  return "$status"
 }
 
-build_in_turn() {
-  local entry
+build_apps() {
+  local entry name sources status=0 names=() apps=()
   for entry; do
-    build_part "${entry%%=*}" "${entry#*=}" 2>&1 | sed -u "s/^/[${entry%%=*}] /"
+    name="${entry%%=*}"
+    names+=("$name")
+    apps+=("${name#app-}=$(app_folder "${name#app-}")")
   done
+  sources="$(mktemp -d "${TMPDIR:-/var/tmp}/luft-sources.XXXXXX")"
+  part_sources "$sources" "${names[@]}"
+  for entry; do
+    name="${entry%%=*}"
+    build_target apps app "${entry#*=}" "$sources" --build-arg "APP=${name#app-}" --build-arg "APPS=${apps[*]}" ||
+      { status=$?; break; }
+  done
+  rm -rf "$sources"
+  return "$status"
 }
 
 build_parts() {
-  local name ref job running=0 failed=0
+  local name ref job label running=0 failed=0
   local -a jobs=() apps=() entries
   while read -r name ref; do
     if [[ "$name" == app-* ]]; then apps+=("$name=$ref"); else jobs+=("$name=$ref"); fi
@@ -311,18 +352,16 @@ build_parts() {
   cache_dirs
   podman build "${retries[@]}" --layers --file "$image/parts/Containerfile" --target builder --build-arg "BASE=$base" \
     "${bun_arguments[@]}" "${podman_options[@]}" "$luft"
-  if printf '%s\n' "${jobs[@]}" | grep -qE '(^| )(runtime|app-)'; then
-    podman build "${retries[@]}" --layers --security-opt label=disable --file "$image/parts/Containerfile" --target sabine \
-      --build-context "cache=$cache" --build-arg "BASE=$base" --build-arg "SABINE=$(sabine_tag)" \
-      "${bun_arguments[@]}" "${podman_options[@]}" "$luft"
-  fi
+  ! printf '%s\n' "${jobs[@]}" | grep -qE '(^| )(runtime|app-)' || prepare_sabine
   for job in "${jobs[@]}"; do
     if ((running >= 3)); then
       wait -n || failed=1
       running=$((running - 1))
     fi
     read -ra entries <<<"$job"
-    build_in_turn "${entries[@]}" &
+    label="${entries[0]%%=*}"
+    [[ "$label" != app-* ]] || label=apps
+    build_job "${entries[@]}" 2>&1 | sed -u "s/^/[$label] /" &
     running=$((running + 1))
   done
   while ((running > 0)); do
@@ -330,6 +369,14 @@ build_parts() {
     running=$((running - 1))
   done
   ((failed == 0))
+}
+
+build_job() {
+  if [[ "$1" == app-* ]]; then
+    build_apps "$@"
+  else
+    build_part "${1%%=*}" "${1#*=}"
+  fi
 }
 
 pull_parts() {
@@ -483,22 +530,29 @@ case "${1:-luft}" in
   plan) base="$(resolve_base)"; cef="$(resolve_cef)"; store="$(resolve_store)"; fido_metadata="$(resolve_fido_metadata)"; snapshot_tree; plan "${@:2}" ;;
   part)
     (($# >= 2)) || { usage >&2; exit 2; }
+    shift
+    names=()
+    while [[ $# -gt 0 && "$1" != -* ]]; do
+      names+=("$1")
+      shift
+    done
+    podman_options=("$@")
     base="$(resolve_base)"
-    [[ "$2" != runtime ]] || cef="$(resolve_cef)"
-    [[ "$2" != store ]] || store="$(resolve_store)"
-    [[ "$2" != fido-metadata ]] || fido_metadata="$(resolve_fido_metadata)"
-    podman_options=("${@:3}")
-    ! is_signed "$2" || require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
+    [[ " ${names[*]} " != *" runtime "* ]] || cef="$(resolve_cef)"
+    [[ " ${names[*]} " != *" store "* ]] || store="$(resolve_store)"
+    [[ " ${names[*]} " != *" assets "* ]] || fido_metadata="$(resolve_fido_metadata)"
+    for name in "${names[@]}"; do
+      ! is_signed "$name" || require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
+    done
     snapshot_tree
-    read -r name ref <<<"$(part_refs "$2")"
-    build_part "$name" "$ref"
+    part_refs "${names[@]}" | build_parts
     ;;
   stage)
     (($# == 3)) || { usage >&2; exit 2; }
     base="$(resolve_base)"
     [[ "$2" != runtime ]] || cef="$(resolve_cef)"
     [[ "$2" != store ]] || store="$(resolve_store)"
-    [[ "$2" != fido-metadata ]] || fido_metadata="$(resolve_fido_metadata)"
+    [[ "$2" != assets ]] || fido_metadata="$(resolve_fido_metadata)"
     podman_options=()
     ! is_signed "$2" || require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
     snapshot_tree

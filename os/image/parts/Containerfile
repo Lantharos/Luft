@@ -61,56 +61,40 @@ FROM scratch AS boot
 COPY --from=boot-build /stage /stage
 COPY --from=boot-build /out/ /
 
-FROM builder AS bootc-build
+FROM builder AS upstream-build
 ARG BOOTC
-COPY os/image/patches/bootc /src/os/image/patches/bootc
-COPY os/image/stages/koji.sh /src/os/image/stages/koji.sh
-COPY os/image/parts/stages/rebuild.sh /src/os/image/parts/stages/rebuild.sh
-RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
-    --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
-    /src/os/image/parts/stages/rebuild.sh bootc "${BOOTC}" /out/rpms
-
-FROM scratch AS bootc
-COPY --from=bootc-build /out/ /
-
-FROM builder AS zypak-build
-ARG ZYPAK=693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
-RUN git init --quiet /var/tmp/zypak && \
-    git -C /var/tmp/zypak fetch --quiet --depth 1 https://github.com/refi64/zypak "${ZYPAK}" && \
-    git -C /var/tmp/zypak checkout --quiet FETCH_HEAD && \
-    git -C /var/tmp/zypak submodule update --quiet --init --recursive --depth 1 && \
-    make -C /var/tmp/zypak -j"$(nproc)" && \
-    install -d /stage/usr/lib/zypak && \
-    install -m 755 /var/tmp/zypak/build/zypak-helper /var/tmp/zypak/build/zypak-sandbox /stage/usr/lib/zypak/ && \
-    install -m 644 /var/tmp/zypak/build/libzypak-preload-*.so /stage/usr/lib/zypak/ && \
-    rm -rf /var/tmp/zypak
-
-FROM scratch AS zypak
-COPY --from=zypak-build /stage /stage
-
-FROM builder AS portal-build
 ARG PORTAL
+ARG ZYPAK=693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
+COPY os/image/patches/bootc /src/os/image/patches/bootc
 COPY os/image/patches/xdg-desktop-portal /src/os/image/patches/xdg-desktop-portal
 COPY os/image/stages/koji.sh /src/os/image/stages/koji.sh
-COPY os/image/parts/stages/rebuild.sh /src/os/image/parts/stages/rebuild.sh
+COPY os/image/parts/stages/rebuild.sh os/image/parts/stages/zypak.sh /src/os/image/parts/stages/
 RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
-    /src/os/image/parts/stages/rebuild.sh xdg-desktop-portal "${PORTAL}" /out/rpms
+    --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
+    /src/os/image/parts/stages/rebuild.sh bootc "${BOOTC}" /out/rpms && \
+    /src/os/image/parts/stages/rebuild.sh xdg-desktop-portal "${PORTAL}" /out/rpms && \
+    /src/os/image/parts/stages/zypak.sh "${ZYPAK}" /stage
 
-FROM scratch AS portal
-COPY --from=portal-build /out/ /
+FROM scratch AS upstream
+COPY --from=upstream-build /stage /stage
+COPY --from=upstream-build /out/ /
 
-FROM builder AS sabine
+FROM builder AS sabine-build
 ARG SABINE
-ENV SABINE_CLI_PINNED=1
 RUN --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
     --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
-    cargo install --locked --root /usr/local --target-dir /var/tmp/sabine-target \
+    cargo install --locked --root /var/tmp/sabine --target-dir /var/tmp/sabine-target \
       --git https://github.com/Lantharos/Sabine --tag "${SABINE}" sabine-cli sabine-service && \
     rm -rf /var/tmp/sabine-target
 
-FROM sabine AS runtime-build
+FROM scratch AS sabine
+COPY --from=sabine-build /var/tmp/sabine/bin/ /usr/local/bin/
+
+FROM builder AS runtime-build
 ARG SABINE
 ARG CEF
+ENV SABINE_CLI_PINNED=1
+COPY --from=sabine /usr/local/bin/ /usr/local/bin/
 COPY os/image/parts/cef.lock /src/os/image/parts/cef.lock
 COPY os/image/parts/stages/cef.sh os/image/parts/stages/runtime.sh os/image/parts/stages/needed.sh \
   /src/os/image/parts/stages/
@@ -136,16 +120,6 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
 FROM scratch AS helium
 COPY --from=helium-build /stage /stage
 
-FROM ${BASE} AS twemoji-build
-COPY os/image/parts/twemoji /src/os/image/parts/twemoji
-COPY os/image/parts/stages/twemoji.sh /src/os/image/parts/stages/twemoji.sh
-RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
-    dnf install -y --setopt=keepcache=True python3.14 && \
-    /src/os/image/parts/stages/twemoji.sh /stage
-
-FROM scratch AS twemoji
-COPY --from=twemoji-build /stage /stage
-
 FROM builder AS store-build
 ARG STORE
 COPY os/image/parts/store /src/os/image/parts/store
@@ -160,29 +134,21 @@ FROM scratch AS store
 COPY --from=store-build /stage /stage
 COPY --from=store-build /out/ /
 
-FROM builder AS cursors-build
-COPY --from=sources . /src/
-COPY os/image/parts/stages/cursors.sh os/image/parts/stages/workspace.ts /src/os/image/parts/stages/
-RUN --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
-    --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
-    bun /src/os/image/parts/stages/workspace.ts /src && \
-    CARGO_TARGET_DIR=/var/tmp/cursors /src/os/image/parts/stages/cursors.sh /stage
-
-FROM scratch AS cursors
-COPY --from=cursors-build /stage /stage
-
-FROM builder AS fido-metadata-build
+FROM builder AS assets-build
 ARG MDS
 COPY --from=sources . /src/
-COPY os/image/parts/stages/fido-metadata.sh os/image/parts/stages/workspace.ts /src/os/image/parts/stages/
-RUN --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
+COPY os/image/parts/twemoji /src/os/image/parts/twemoji
+COPY os/image/parts/stages/assets.sh os/image/parts/stages/twemoji.sh os/image/parts/stages/workspace.ts /src/os/image/parts/stages/
+RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
+    --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
     --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
     --mount=type=bind,from=fido-metadata,source=blob.jwt,target=/run/fido-metadata.jwt \
+    dnf install -y --setopt=keepcache=True python3.14 && \
     bun /src/os/image/parts/stages/workspace.ts /src && \
-    CARGO_TARGET_DIR=/var/tmp/fido-metadata /src/os/image/parts/stages/fido-metadata.sh /stage /run/fido-metadata.jwt "${MDS}"
+    CARGO_TARGET_DIR=/var/tmp/assets /src/os/image/parts/stages/assets.sh /stage /run/fido-metadata.jwt "${MDS}"
 
-FROM scratch AS fido-metadata
-COPY --from=fido-metadata-build /stage /stage
+FROM scratch AS assets
+COPY --from=assets-build /stage /stage
 
 FROM builder AS services-build
 COPY --from=sources . /src/
@@ -202,13 +168,14 @@ FROM scratch AS services
 COPY --from=services-build /stage /stage
 COPY --from=services-build /out/ /
 
-FROM sabine AS app-build
-ARG APP
-ARG FOLDER
+FROM builder AS apps-build
+ARG APPS
+ENV SABINE_CLI_PINNED=1
+COPY --from=sabine /usr/local/bin/ /usr/local/bin/
 COPY --from=sources . /src/
 COPY os/image/parts/components /src/os/image/parts/components/
-COPY os/image/parts/stages/needed.sh os/image/parts/stages/source-times.ts os/image/parts/stages/workspace.ts \
-  /src/os/image/parts/stages/
+COPY os/image/parts/stages/apps.sh os/image/parts/stages/needed.sh os/image/parts/stages/source-times.ts \
+  os/image/parts/stages/workspace.ts /src/os/image/parts/stages/
 RUN --mount=type=cache,from=work,target=/var/cache/luft-part,sharing=locked \
     --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
     --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
@@ -217,13 +184,12 @@ RUN --mount=type=cache,from=work,target=/var/cache/luft-part,sharing=locked \
     bun /src/os/image/parts/stages/workspace.ts /src && \
     bun /src/os/image/parts/stages/source-times.ts /var/cache/luft-part/sources.json /src && \
     (cd /src && bun install --frozen-lockfile) && \
-    sabine install --bundle --system-wide --root /stage "/src/${FOLDER}" && \
-    bun /src/os/image/parts/components/install.ts /stage --part "app-${APP}" && \
-    /src/os/image/parts/stages/needed.sh /stage /out
+    /src/os/image/parts/stages/apps.sh /stage /out ${APPS}
 
 FROM scratch AS app
-COPY --from=app-build /stage /stage
-COPY --from=app-build /out/ /
+ARG APP
+COPY --from=apps-build /stage/${APP} /stage
+COPY --from=apps-build /out/${APP}/ /
 
 FROM ${BASE} AS nvidia-build
 ARG BASE

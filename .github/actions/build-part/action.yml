@@ -1,15 +1,15 @@
-name: Build a part
-description: Builds one part of the Luft image and publishes it, keeping the compilers' caches between runs.
+name: Build parts
+description: Builds parts of the Luft image and publishes them, keeping the compilers' caches between runs.
 
 inputs:
-  part:
-    description: The part, as os/image/build.sh plan names it
+  parts:
+    description: The parts, as os/image/build.sh plan names them, separated by spaces
+    required: true
+  cache:
+    description: The name the compiler caches are kept under
     required: true
   key:
-    description: The part's key, which names its compiler cache
-    required: true
-  family:
-    description: Parts whose compiler caches are close enough to start from
+    description: What the parts are built from, which names their compiler caches
     required: true
 
 runs:
@@ -29,16 +29,16 @@ runs:
         path: |
           ${{ runner.temp }}/luft-cache/sccache
           ${{ runner.temp }}/luft-cache/ccache
-        key: luft-${{ inputs.part }}-${{ inputs.key }}
-        restore-keys: |
-          luft-${{ inputs.part }}-
-          luft-${{ inputs.family }}-
+        key: luft-${{ inputs.cache }}-${{ inputs.key }}
+        restore-keys: luft-${{ inputs.cache }}-
 
-    - name: Build ${{ inputs.part }}
+    - name: Build ${{ inputs.parts }}
       shell: bash
       env:
-        PART: ${{ inputs.part }}
-      run: os/image/build.sh part "$PART" --cache-from "$CACHE" --cache-to "$CACHE"
+        PARTS: ${{ inputs.parts }}
+      run: |
+        read -ra parts <<<"$PARTS"
+        os/image/build.sh part "${parts[@]}" --cache-from "$CACHE" --cache-to "$CACHE"
 
     - name: Keep the compiler caches
       if: always() && github.ref_type != 'tag'
@@ -47,4 +47,4 @@ runs:
         path: |
           ${{ runner.temp }}/luft-cache/sccache
           ${{ runner.temp }}/luft-cache/ccache
-        key: luft-${{ inputs.part }}-${{ inputs.key }}
+        key: luft-${{ inputs.cache }}-${{ inputs.key }}

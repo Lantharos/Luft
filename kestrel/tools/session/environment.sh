@@ -124,7 +124,7 @@ use_fixture_desktop() {
   printf '/dev/luft/system / btrfs rw 0 0\n/dev/luft/travel %s exfat rw 0 0\n' "$drives/TRAVEL" > "$fixture/mounts"
   mkdir -p "$fixture/flatpak" "$XDG_DATA_HOME/sabine"
   printf '{"login_autostart":false}' > "$XDG_DATA_HOME/sabine/service-policy.json"
-  export LUFT_MOUNTS="$fixture/mounts" LUFT_SAMPLE_SYSTEM=1 FLATPAK_SYSTEM_DIR="$fixture/flatpak" KESTREL_LUFT_APPS="$(realpath -m "$root/target/release")"
+  export LUFT_MOUNTS="$fixture/mounts" LUFT_SYSTEM_ROOT="$session/state/luft-home/System" LUFT_SAMPLE_SYSTEM=1 FLATPAK_SYSTEM_DIR="$fixture/flatpak" KESTREL_LUFT_APPS="$(realpath -m "$root/target/release")"
 }
 
 export_build_paths() {

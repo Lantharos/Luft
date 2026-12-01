@@ -23,6 +23,8 @@ desktop-icons-move-to-trash = Move to trash
 desktop-icons-eject = Eject
 # Shown for a drive or network location that stays connected.
 desktop-icons-unmount = Disconnect
+# Name of a drive Windows is installed on when it has no name of its own.
+desktop-icons-windows = Windows
 desktop-icons-empty-trash = Empty trash
 # Right-click menu of the desktop itself.
 desktop-icons-new-folder = New folder

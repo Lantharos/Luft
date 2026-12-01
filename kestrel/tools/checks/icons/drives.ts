@@ -12,12 +12,16 @@ import {choose, iconNamed, iconShown, names, settings, withDesktop} from './lib/
 const {require, eventually} = checks('desktop icons drives');
 const PLUGGED_IN = 'PHOTOS';
 const PRESENT = 'TRAVEL';
+const SHOWN = ['Windows', 'Old Windows', 'Projects', 'Scratch'];
+const HIDDEN = ['SYSTEM', 'luft', 'fedora', '1.6 TB Encrypted', '629 MB Volume', '786 MB Volume', '268 MB Volume'];
 
 const volumeNamed = (name: string) => Gio.VolumeMonitor.get().get_volumes().find(volume => volume.get_name() === name) ?? null;
 
 export async function run() {
   await withDesktop({arrangement: 'grid', drives: true, network: true}, async () => {
     await iconShown(PRESENT);
+    for (const name of SHOWN) await iconShown(name);
+    for (const name of HIDDEN) await eventually(() => !iconNamed(name), `${name} stays off the desktop`);
     const shown = names();
     require(shown.indexOf(PRESENT) > shown.indexOf('Home') && shown.indexOf(PRESENT) < shown.indexOf('Trash'), 'drives sit between the home folder and the trash');
 

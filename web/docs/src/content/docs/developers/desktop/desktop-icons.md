@@ -37,7 +37,7 @@ The model knows nothing about icons beyond their span, so widgets can share it: 
 
 ## Keeping up with files
 
-The Desktop folder is watched with one file monitor. Changes are collected and handled together once they stop for 120 ms, or after 600 ms at most; each changed name is looked up again, and more than 64 at once read the whole folder again instead. Drives follow the volume monitor, at most once per main loop pass.
+The Desktop folder is watched with one file monitor. Changes are collected and handled together once they stop for 120 ms, or after 600 ms at most; each changed name is looked up again, and more than 64 at once read the whole folder again instead. Drives follow the volume monitor, at most once per main loop pass, and UDisks decides which to leave out: EFI, BIOS boot, Microsoft reserved, Windows recovery and swap partitions, anything that isn't a filesystem (such as a locked LUKS or BitLocker container), devices UDisks marks to ignore, filesystems mounted at Luft's own root, `/boot`, `/efi`, `/sysroot`, `/var`, `/etc` or `/usr`, and unnamed internal partitions under 2 GB. An unnamed NTFS partition is called Windows. `LUFT_SYSTEM_ROOT` moves Luft's root for test sessions, as it does for Disks.
 
 ## Dragging
 

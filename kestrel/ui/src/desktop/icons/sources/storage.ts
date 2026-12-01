@@ -1,6 +1,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import { t } from '../../../shared/i18n/index.js';
+import { Blocks, isSystemMount } from './blocks.js';
 import type { DesktopObject, Entry } from './entry.js';
 import { ONE_CELL } from '../model/placement.js';
 
@@ -19,10 +21,10 @@ function objectOf(mount: Gio.Mount | null, volume: Gio.Volume | null, icon: Gio.
   return drive?.is_removable() || names.includes('usb') || names.includes('removable') ? 'usb' : 'disk';
 }
 
-function entryOf(mount: Gio.Mount | null, volume: Gio.Volume | null): Entry {
+function entryOf(mount: Gio.Mount | null, volume: Gio.Volume | null, windows = false): Entry {
   const source = mount ?? volume!;
   const id = volume ? `volume:${volume.get_uuid() ?? volume.get_identifier('unix-device') ?? volume.get_name()}` : `mount:${mount!.get_root().get_uri()}`;
-  const name = source.get_name();
+  const name = windows ? t('desktop-icons-windows') : source.get_name();
   return {
     id,
     span: ONE_CELL,
@@ -47,6 +49,7 @@ function entryOf(mount: Gio.Mount | null, volume: Gio.Volume | null): Entry {
 export class StorageSource {
   private readonly monitor = Gio.VolumeMonitor.get();
   private readonly signals: number[];
+  private readonly blocks = new Blocks(() => this.queue());
   private later = 0;
 
   constructor(private readonly changed: () => void) {
@@ -63,13 +66,19 @@ export class StorageSource {
 
   entries(kinds: StorageKinds): Entry[] {
     const shown = (mount: Gio.Mount | null, volume: Gio.Volume | null) => isNetwork(mount, volume) ? kinds.network : kinds.drives;
-    const volumes = this.monitor.get_volumes().filter(volume => shown(volume.get_mount(), volume)).map(volume => entryOf(volume.get_mount(), volume));
-    const loose = this.monitor.get_mounts().filter(mount => !mount.get_volume() && !mount.is_shadowed() && shown(mount, null)).map(mount => entryOf(mount, null));
+    const volumes = this.monitor.get_volumes().flatMap(volume => {
+      const mount = volume.get_mount();
+      const block = this.blocks.of(volume.get_identifier('unix-device'));
+      if (block?.hidden || (mount && isSystemMount(mount)) || !shown(mount, volume)) return [];
+      return [entryOf(mount, volume, block?.unnamedWindows)];
+    });
+    const loose = this.monitor.get_mounts().filter(mount => !mount.get_volume() && !mount.is_shadowed() && !isSystemMount(mount) && shown(mount, null)).map(mount => entryOf(mount, null));
     return [...volumes, ...loose];
   }
 
   destroy(): void {
     if (this.later) GLib.Source.remove(this.later);
     for (const id of this.signals) this.monitor.disconnect(id);
+    this.blocks.destroy();
   }
 }

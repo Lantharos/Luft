@@ -1,0 +1,51 @@
+$desktop-ink: #ffffff;
+$desktop-shadow: rgba(0, 0, 0, 0.6);
+$looks: (red: #dd9f99, orange: #dfb08a, yellow: #ddce96, green: #a1caa8, teal: #94c9c9, blue: #99b7de, purple: #b8a8d8, pink: #dba6be);
+
+.kestrel-desktop-icon {
+  padding: 6px 4px 4px;
+  spacing: 6px;
+  border-radius: 16px;
+  transition-duration: $motion-tap;
+  &:hover { background-color: rgba(255, 255, 255, 0.12); }
+  &:focus { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+  &:selected { background-color: st-transparentize(-st-accent-color, 0.55); }
+  &:selected:hover { background-color: st-transparentize(-st-accent-color, 0.45); }
+  &.drop-into { background-color: rgba(255, 255, 255, 0.24); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75); }
+}
+
+.kestrel-desktop-label {
+  padding: 0 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: $desktop-ink;
+  text-shadow: 0 1px 3px $desktop-shadow;
+}
+
+.kestrel-desktop-rename {
+  min-height: 0;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  background-color: paper(0.96);
+  color: ink();
+  &:focus { background-color: paper(0.96); box-shadow: none; }
+}
+
+.kestrel-desktop-art { border-radius: 14px; }
+.kestrel-desktop-tile { background-color: paper(0.94); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); }
+.kestrel-desktop-tile .kestrel-desktop-glyph { color: ink(0.62); }
+.kestrel-desktop-package .kestrel-desktop-glyph { color: $success; }
+.kestrel-desktop-folder .kestrel-desktop-glyph { color: -st-accent-color; icon-shadow: 0 2px 6px rgba(0, 0, 0, 0.32); }
+.kestrel-desktop-place .kestrel-desktop-glyph { color: $desktop-ink; icon-shadow: 0 2px 6px $desktop-shadow; }
+@each $name, $tint in $looks {
+  .kestrel-desktop-folder .kestrel-desktop-look-#{$name} { color: $tint; }
+}
+
+.kestrel-desktop-band {
+  border: 1px solid st-transparentize(-st-accent-color, 0.2);
+  border-radius: 6px;
+  background-color: st-transparentize(-st-accent-color, 0.8);
+}

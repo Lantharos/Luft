@@ -2,7 +2,7 @@ import Clutter from 'gi://Clutter';
 import type GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import { createThumbnail } from '../../surfaces/clipboard/thumbnail.js';
+import { createThumbnail } from '../../shared/display/thumbnail.js';
 import { t } from '../../shared/i18n/index.js';
 import { appNames } from '../core/apps.js';
 import { openDialog } from '../core/dialog.js';

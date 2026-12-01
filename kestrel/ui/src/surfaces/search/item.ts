@@ -2,7 +2,7 @@ import type Gio from 'gi://Gio';
 import type Meta from 'gi://Meta';
 import type { IconApp } from '../../appearance/icons/appIcons.js';
 import type { MenuEntry } from '../../desktop/menus/contextMenus.js';
-import type { Thumbnail } from '../clipboard/thumbnail.js';
+import type { Thumbnail } from '../../shared/display/thumbnail.js';
 
 export type Preview =
   | { kind: 'window'; window: Meta.Window }

@@ -1,11 +1,11 @@
 import Clutter from 'gi://Clutter';
-import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import { visibleWallpaperMonitors } from '../../../../../desktop/panel/coverage.js';
 import type { Monitor } from '../../../../../desktop/panel/panel.js';
 import { PlaybackConditions } from '../../../../../desktop/wallpaper/conditions.js';
 import { showsWallpaper } from '../../../../../desktop/wallpaper/pictures.js';
+import { stackOverWallpaper } from '../../../../../desktop/wallpaper/overWallpaper.js';
 import { reducedMotion } from '../../../../../shared/motion/motion.js';
 import type { ExtensionHost } from '../../../../host.js';
 import type { LayerOptions, Rect, TaskbarOutline } from '../../types.js';
@@ -79,24 +79,14 @@ export class LayerStage {
 
   private belowWindowsGroup(): Clutter.Actor {
     if (!this.belowWindows) {
-      this.belowWindows = new Clutter.Actor();
-      global.display.connect('restacked', () => this.stackOverWallpaper());
-      this.stackOverWallpaper();
+      const group = new Clutter.Actor();
+      this.belowWindows = group;
+      stackOverWallpaper(group, this.host.desktopLayer, overVideo => {
+        this.forgetPicture?.();
+        this.forgetPicture = overVideo ? showsWallpaper(group) : null;
+      });
     }
     return this.belowWindows;
-  }
-
-  private stackOverWallpaper(): void {
-    const group = this.belowWindows!;
-    const video = global.get_window_actors().findLast(actor => actor.meta_window?.get_window_type() === Meta.WindowType.DESKTOP);
-    const parent = video ? global.window_group : this.host.desktopLayer;
-    if (group.get_parent() !== parent) {
-      group.get_parent()?.remove_child(group);
-      parent.add_child(group);
-      this.forgetPicture?.();
-      this.forgetPicture = video ? showsWallpaper(group) : null;
-    }
-    if (video) global.window_group.set_child_above_sibling(group, video);
   }
 
   taskbar(monitor: Monitor): Rect | null {

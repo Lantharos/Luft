@@ -6,7 +6,7 @@ import System from 'system';
 
 import { whenGraphicsRestored } from '../../shared/display/graphics.js';
 import { ClipboardImageFiles } from './imageFiles.js';
-import { createThumbnail, type Thumbnail, type ThumbnailBounds } from './thumbnail.js';
+import { createThumbnail, type Thumbnail, type ThumbnailBounds } from '../../shared/display/thumbnail.js';
 
 const HISTORY_LIMIT = 25;
 const IMAGE_LIMIT = 8;

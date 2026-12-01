@@ -3,6 +3,8 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as DND from '../../../shared/popups/dnd.js';
 
+import { carriesFiles } from '../../icons/view/drag.js';
+import { launch } from '../../../shared/apps/launch.js';
 import { taskbarPreferences } from '../preferences/taskbarPreferences.js';
 import { rightToLeft } from '../../../shared/layout/edge.js';
 import { glide } from '../../../shared/motion/motion.js';
@@ -15,6 +17,7 @@ const NUDGE = 0.25;
 
 export class TaskbarDrop {
   private spread = false;
+  private lit: TaskbarSlot | null = null;
   private readonly monitor = {
     dragMotion: (event: DND.DragEvent) => {
       if (!this.actor.contains(event.targetActor)) this.settle();
@@ -64,7 +67,27 @@ export class TaskbarDrop {
     return index < 0 ? slots.length : index;
   }
 
+  private opener(source: unknown, position: number): TaskbarSlot | null {
+    if (!carriesFiles(source) || !source.desktopFiles.length) return null;
+    const vertical = this.vertical();
+    return this.slots().find(({ id, slot }) => {
+      const start = vertical ? slot.y : slot.x;
+      const length = vertical ? slot.height : slot.width;
+      return position >= start && position < start + length && !!Shell.AppSystem.get_default().lookup_app(id)?.get_app_info();
+    }) ?? null;
+  }
+
+  private light(slot: TaskbarSlot | null): void {
+    if (this.lit === slot) return;
+    this.lit?.button.remove_style_pseudo_class('dropping');
+    this.lit = slot;
+    this.lit?.button.add_style_pseudo_class('dropping');
+  }
+
   private over(source: DraggedItem, position: number): DND.DragMotionResult {
+    const opener = this.opener(source, position);
+    this.light(opener);
+    if (opener) return DND.DragMotionResult.COPY_DROP;
     if (!this.pinnable(source)) return DND.DragMotionResult.CONTINUE;
     const slots = this.slots();
     const index = this.insertionIndex(slots, position);
@@ -95,6 +118,11 @@ export class TaskbarDrop {
 
   private drop(source: DraggedItem, position: number): boolean {
     this.settle();
+    const opener = this.opener(source, position);
+    if (opener && carriesFiles(source)) {
+      launch(Shell.AppSystem.get_default().lookup_app(opener.id)!.get_app_info()!, source.desktopFiles.map(file => file.get_uri()));
+      return true;
+    }
     if (!this.pinnable(source)) return false;
     const slots = this.slots();
     const index = this.insertionIndex(slots, position);
@@ -109,6 +137,7 @@ export class TaskbarDrop {
   }
 
   private settle(): void {
+    this.light(null);
     if (!this.spread) return;
     this.spread = false;
     for (const { slot } of this.slots()) glide(slot, { translation_x: 0, translation_y: 0 });

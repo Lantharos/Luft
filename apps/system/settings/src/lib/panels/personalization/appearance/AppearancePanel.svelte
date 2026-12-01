@@ -5,6 +5,7 @@
 	import Layers from '@luft/symbols/icons/layers';
 	import Lock from '@luft/symbols/icons/lock';
 	import LayoutGrid from '@luft/symbols/icons/layout-grid';
+	import Monitor from '@luft/symbols/icons/monitor';
 	import MousePointer2 from '@luft/symbols/icons/mouse-pointer-2';
 	import Type from '@luft/symbols/icons/type';
 	import { appearance, Row, Section, Switch } from '@luft/ui';
@@ -19,6 +20,8 @@
 	import { cursors } from './cursors/cursors.svelte';
 	import CursorSection from './cursors/CursorSection.svelte';
 	import CursorStore from './cursors/CursorStore.svelte';
+	import { ARRANGEMENTS, DESKTOP_KEYS, DESKTOP_SCHEMA, type DesktopSettings } from './desktop/desktop';
+	import DesktopSection from './desktop/DesktopSection.svelte';
 	import FontsPage from './fonts/FontsPage.svelte';
 	import FontsSection from './fonts/FontsSection.svelte';
 	import { GLASS_SCHEMA, glassSummary, type Glass } from './glass.js';
@@ -50,12 +53,18 @@
 	const kestrel = useSettings<Kestrel>(KESTREL_SCHEMA, ['app-icon-style', 'theme-apps', 'lock-screen-fluted']);
 	const desktop = useSettings<Interface>('org.gnome.desktop.interface', ['text-scaling-factor', 'cursor-theme']);
 	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows']);
+	const desktopIcons = useSettings<DesktopSettings>(DESKTOP_SCHEMA, DESKTOP_KEYS);
 	const wallpaper = wallpaperName();
 
 	let font = $derived(appearance.typography.interface ?? fontLibrary.defaults?.interface ?? '');
 	let text = $derived([font, percent(desktop.values['text-scaling-factor'] ?? 1)].filter(Boolean).join(', '));
 	let fluted = $derived(kestrel.values['lock-screen-fluted'] ?? false);
 	let cursorName = $derived(desktop.values['cursor-theme'] ?? '');
+	let desktopSummary = $derived(
+		desktopIcons.values.icons
+			? t(ARRANGEMENTS.find((option) => option.value === (desktopIcons.values.arrangement ?? 'grid'))!.label)
+			: t('settings-desktop-no-icons')
+	);
 	let cursorTitle = $derived(cursors.themes?.find((theme) => theme.name === cursorName)?.title ?? cursorName.replace(/[-_]/g, ' '));
 
 	if (!cursors.themes) void cursors.load();
@@ -95,6 +104,10 @@
 	<SubPage title={t('settings-cursors')} onclose={() => open(null)}>
 		<CursorSection onbrowse={() => open('cursors')} />
 	</SubPage>
+{:else if app.section === 'desktop'}
+	<SubPage title={t('settings-appearance-desktop')} onclose={() => open(null)}>
+		<DesktopSection desktop={desktopIcons} />
+	</SubPage>
 {:else if app.section === 'lock'}
 	<SubPage title={t('settings-appearance-lock-screen')} onclose={() => open(null)}>
 		<Section>
@@ -112,6 +125,9 @@
 		</Row>
 		<Row title={t('settings-appearance-icons')} icon={LayoutGrid} onclick={() => open('icons')}>
 			<RowValue text={t(ICON_STYLES[kestrel.values['app-icon-style'] ?? 'default'])} />
+		</Row>
+		<Row title={t('settings-appearance-desktop')} icon={Monitor} onclick={() => open('desktop')}>
+			<RowValue text={desktopSummary} />
 		</Row>
 		<Row title={t('settings-appearance-glass')} icon={Layers} onclick={() => open('glass')}>
 			<RowValue text={t(GLASS_STYLES[glassSummary(glass.values)])} />

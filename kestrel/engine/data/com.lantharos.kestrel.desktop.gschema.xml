@@ -1,0 +1,59 @@
+<schemalist>
+  <enum id="com.lantharos.kestrel.DesktopArrangement">
+    <value nick="grid" value="0"/>
+    <value nick="free" value="1"/>
+  </enum>
+
+  <enum id="com.lantharos.kestrel.DesktopSort">
+    <value nick="name" value="0"/>
+    <value nick="kind" value="1"/>
+    <value nick="modified" value="2"/>
+  </enum>
+
+  <enum id="com.lantharos.kestrel.DesktopIconSize">
+    <value nick="small" value="0"/>
+    <value nick="medium" value="1"/>
+    <value nick="large" value="2"/>
+  </enum>
+
+  <schema id="com.lantharos.kestrel.desktop" path="/com/lantharos/kestrel/desktop/">
+    <key name="icons" type="b">
+      <default>false</default>
+      <summary>Whether the desktop shows icons for the files in the Desktop folder, drives and places</summary>
+    </key>
+    <key name="home" type="b">
+      <default>true</default>
+      <summary>Whether the desktop shows your home folder</summary>
+    </key>
+    <key name="trash" type="b">
+      <default>true</default>
+      <summary>Whether the desktop shows the trash</summary>
+    </key>
+    <key name="drives" type="b">
+      <default>true</default>
+      <summary>Whether the desktop shows the drives inside the computer and the ones plugged into it</summary>
+    </key>
+    <key name="network" type="b">
+      <default>true</default>
+      <summary>Whether the desktop shows connected network locations</summary>
+    </key>
+    <key name="arrangement" enum="com.lantharos.kestrel.DesktopArrangement">
+      <default>'grid'</default>
+      <summary>How the desktop's icons are laid out</summary>
+      <description>“grid” keeps them in sorted columns, “free” leaves each where it was dragged.</description>
+    </key>
+    <key name="sort" enum="com.lantharos.kestrel.DesktopSort">
+      <default>'name'</default>
+      <summary>The order the grid keeps the desktop's icons in</summary>
+    </key>
+    <key name="size" enum="com.lantharos.kestrel.DesktopIconSize">
+      <default>'medium'</default>
+      <summary>How large the desktop's icons are</summary>
+    </key>
+    <key name="places" type="s">
+      <default>'{}'</default>
+      <summary>Where each icon was dragged to, for each display and resolution</summary>
+      <description>A JSON object from a display's connector and size to the icons on it, each with its position on the display's work area in pixels.</description>
+    </key>
+  </schema>
+</schemalist>

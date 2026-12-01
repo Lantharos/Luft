@@ -12,7 +12,7 @@ import type { TextInput } from '../../shared/input/textInput.js';
 import { CollapseLayout, grow, leap, vanish } from '../../shared/motion/collapse.js';
 import { leapers, moveRows, placeAfter } from '../../shared/motion/rows.js';
 import { ClipboardHistory, entryKey, TEXT_MIME_TYPES, type ClipboardEntry } from './history.js';
-import type { Thumbnail } from './thumbnail.js';
+import type { Thumbnail } from '../../shared/display/thumbnail.js';
 
 const PASTE_DELAY_MS = 120;
 const RESTORE_DELAY_MS = 500;

@@ -122,6 +122,68 @@
 			"key": "com.lantharos.kestrel.glass wallpaper-on-power-saver"
 		},
 		{
+			"id": "appearance.desktop-icons",
+			"page": "appearance",
+			"title": "settings-desktop-icons",
+			"key": "com.lantharos.kestrel.desktop icons"
+		},
+		{
+			"id": "appearance.desktop-home",
+			"page": "appearance",
+			"title": "settings-desktop-home",
+			"key": "com.lantharos.kestrel.desktop home"
+		},
+		{
+			"id": "appearance.desktop-trash",
+			"page": "appearance",
+			"title": "settings-desktop-trash",
+			"key": "com.lantharos.kestrel.desktop trash"
+		},
+		{
+			"id": "appearance.desktop-drives",
+			"page": "appearance",
+			"title": "settings-desktop-drives",
+			"key": "com.lantharos.kestrel.desktop drives"
+		},
+		{
+			"id": "appearance.desktop-network",
+			"page": "appearance",
+			"title": "settings-desktop-network",
+			"key": "com.lantharos.kestrel.desktop network"
+		},
+		{
+			"id": "appearance.desktop-arrangement",
+			"page": "appearance",
+			"title": "settings-desktop-arrangement",
+			"key": "com.lantharos.kestrel.desktop arrangement",
+			"options": [
+				{ "value": "grid", "label": "settings-desktop-arrangement-grid" },
+				{ "value": "free", "label": "settings-desktop-arrangement-free" }
+			]
+		},
+		{
+			"id": "appearance.desktop-sort",
+			"page": "appearance",
+			"title": "settings-desktop-sort",
+			"key": "com.lantharos.kestrel.desktop sort",
+			"options": [
+				{ "value": "name", "label": "settings-desktop-sort-name" },
+				{ "value": "kind", "label": "settings-desktop-sort-kind" },
+				{ "value": "modified", "label": "settings-desktop-sort-modified" }
+			]
+		},
+		{
+			"id": "appearance.desktop-size",
+			"page": "appearance",
+			"title": "settings-desktop-size",
+			"key": "com.lantharos.kestrel.desktop size",
+			"options": [
+				{ "value": "small", "label": "settings-desktop-size-small" },
+				{ "value": "medium", "label": "settings-desktop-size-medium" },
+				{ "value": "large", "label": "settings-desktop-size-large" }
+			]
+		},
+		{
 			"id": "appearance.lock-screen-fluted",
 			"page": "appearance",
 			"title": "settings-appearance-lock-fluted",

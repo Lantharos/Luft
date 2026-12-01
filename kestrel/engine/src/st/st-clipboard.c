@@ -351,14 +351,17 @@ st_clipboard_set_text (StClipboard     *clipboard,
  * @clipboard: A #StClipboard
  * @type: The type of clipboard that you want to set
  * @paths: (array zero-terminated=1): full paths of the files to copy
+ * @cut: whether pasting the files moves them instead of copying them
  *
  * Sets files as the current contents of the clipboard, for apps in a
- * sandbox too, which get them through the document portal.
+ * sandbox too, which get them through the document portal. File managers
+ * learn from `x-special/gnome-copied-files` whether to move or copy them.
  */
 void
 st_clipboard_set_files (StClipboard        *clipboard,
                         StClipboardType     type,
-                        const char * const *paths)
+                        const char * const *paths,
+                        gboolean            cut)
 {
   MetaSelectionType selection_type;
   MetaSelectionSource *source;
@@ -370,7 +373,7 @@ st_clipboard_set_files (StClipboard        *clipboard,
   if (!convert_type (type, &selection_type))
     return;
 
-  source = st_clipboard_files_new (paths);
+  source = st_clipboard_files_new (paths, cut);
   meta_selection_set_owner (meta_selection, selection_type, source);
   g_object_unref (source);
 }

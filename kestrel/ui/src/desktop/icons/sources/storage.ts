@@ -1,0 +1,65 @@
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+import type { Entry } from './entry.js';
+import { ONE_CELL } from '../model/placement.js';
+
+const SIGNALS = ['mount-added', 'mount-removed', 'mount-changed', 'volume-added', 'volume-removed', 'volume-changed'] as const;
+
+export interface StorageKinds { drives: boolean; network: boolean; }
+
+const isNetwork = (mount: Gio.Mount | null, volume: Gio.Volume | null) =>
+  volume?.get_identifier('class') === 'network' || (!!mount && !mount.get_root().has_uri_scheme('file'));
+
+function entryOf(mount: Gio.Mount | null, volume: Gio.Volume | null): Entry {
+  const source = mount ?? volume!;
+  const id = volume ? `volume:${volume.get_uuid() ?? volume.get_identifier('unix-device') ?? volume.get_name()}` : `mount:${mount!.get_root().get_uri()}`;
+  const name = source.get_name();
+  return {
+    id,
+    span: ONE_CELL,
+    section: 'drives',
+    name,
+    file: mount?.get_default_location() ?? null,
+    icon: source.get_symbolic_icon(),
+    tone: 'drive',
+    tint: null,
+    contentType: 'inode/directory',
+    modified: 0,
+    folder: !!mount,
+    picture: null,
+    editable: false,
+    storage: { mount, volume },
+    signature: [name, mount ? 'mounted' : 'away', source.get_symbolic_icon().to_string()].join('\n'),
+  };
+}
+
+export class StorageSource {
+  private readonly monitor = Gio.VolumeMonitor.get();
+  private readonly signals: number[];
+  private later = 0;
+
+  constructor(private readonly changed: () => void) {
+    this.signals = SIGNALS.map(signal => this.monitor.connect(signal, () => this.queue()));
+  }
+
+  private queue(): void {
+    this.later ||= GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+      this.later = 0;
+      this.changed();
+      return GLib.SOURCE_REMOVE;
+    });
+  }
+
+  entries(kinds: StorageKinds): Entry[] {
+    const shown = (mount: Gio.Mount | null, volume: Gio.Volume | null) => isNetwork(mount, volume) ? kinds.network : kinds.drives;
+    const volumes = this.monitor.get_volumes().filter(volume => shown(volume.get_mount(), volume)).map(volume => entryOf(volume.get_mount(), volume));
+    const loose = this.monitor.get_mounts().filter(mount => !mount.get_volume() && !mount.is_shadowed() && shown(mount, null)).map(mount => entryOf(mount, null));
+    return [...volumes, ...loose];
+  }
+
+  destroy(): void {
+    if (this.later) GLib.Source.remove(this.later);
+    for (const id of this.signals) this.monitor.disconnect(id);
+  }
+}

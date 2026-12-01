@@ -87,7 +87,8 @@ void st_clipboard_set_content (StClipboard          *clipboard,
                                GBytes               *bytes);
 void st_clipboard_set_files (StClipboard          *clipboard,
                              StClipboardType       type,
-                             const char * const   *paths);
+                             const char * const   *paths,
+                             gboolean              cut);
 void st_clipboard_get_content (StClipboard                    *clipboard,
                                StClipboardType                 type,
                                const gchar                    *mimetype,

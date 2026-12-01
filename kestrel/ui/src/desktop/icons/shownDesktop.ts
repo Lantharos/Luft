@@ -1,0 +1,310 @@
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+
+import { t } from '../../shared/i18n/index.js';
+import { rightToLeft } from '../../shared/layout/edge.js';
+import type { ContextMenus, MenuEntry } from '../menus/contextMenus.js';
+import type { Monitor } from '../panel/panel.js';
+import { stackOverWallpaper } from '../wallpaper/overWallpaper.js';
+import { offerFiles, offeredFiles, offersFiles } from './actions/clipboard.js';
+import { confirmEmptyTrash } from './actions/confirm.js';
+import { duplicate, emptyTrash, moveToTrash, naturalTransfer, newFolder, rename, transfer } from './actions/files.js';
+import { backgroundMenu, itemMenu, type MenuActions } from './actions/menus.js';
+import { eject, open, openWith, reportFailure } from './actions/open.js';
+import { arrangeFree, arrangeGrid, areaAt, ONE_CELL, placedRect, settle, type Layout, type Rect, type Spot } from './model/placement.js';
+import { Places, type Display } from './model/places.js';
+import type { Arrangement, DesktopPreferences, PreferenceKey, Sort } from './preferences.js';
+import { DesktopEntries } from './sources/entries.js';
+import { fileId, type Entry } from './sources/entry.js';
+import { TRASH } from './sources/places.js';
+import { DesktopDrag, type DropHost } from './view/drag.js';
+import { DesktopLayer, type LayerHost } from './view/layer.js';
+
+const MARGIN = 12;
+
+export interface DesktopIconsHost {
+  readonly menus: ContextMenus;
+  readonly desktopLayer: Clutter.Actor;
+  desktopMenu(): MenuEntry[];
+  monitors(): Monitor[];
+  primaryIndex(): number;
+  workArea(index: number): Rect;
+}
+
+function connectorOf(index: number): string {
+  const manager = global.backend.get_monitor_manager();
+  return manager.get_monitors()?.find(monitor => manager.get_monitor_for_connector(monitor.get_connector()) === index)?.get_connector() ?? `${index}`;
+}
+
+export class ShownDesktop implements LayerHost, DropHost, MenuActions {
+  private readonly places: Places;
+  private readonly layer: DesktopLayer;
+  private readonly drag: DesktopDrag;
+  private readonly entries: DesktopEntries;
+  private readonly unstack: () => void;
+  private readonly workAreas: number;
+  private byId = new Map<string, Entry>();
+  private renameWhenShown: string | null = null;
+  private menuPoint: [number, number] = [0, 0];
+
+  constructor(private readonly host: DesktopIconsHost, private readonly preferences: DesktopPreferences) {
+    this.places = new Places(preferences.settings);
+    this.layer = new DesktopLayer(this, icon => this.drag.attach(icon));
+    this.drag = new DesktopDrag(this.layer, this);
+    this.unstack = stackOverWallpaper(this.layer.actor, host.desktopLayer);
+    host.menus.bind(this.layer.actor, () => this.menu());
+    this.workAreas = global.display.connect('workareas-changed', () => this.render());
+    this.entries = new DesktopEntries(preferences, () => this.render());
+    this.monitorsChanged();
+  }
+
+  get arrangement(): Arrangement {
+    return this.preferences.arrangement;
+  }
+
+  set arrangement(value: Arrangement) {
+    if (value === 'free' && this.preferences.arrangement === 'grid')
+      this.places.remember(this.displays(), new Map(this.layer.ids.map(id => [id, this.layer.spotOf(id)])), new Set(this.byId.keys()));
+    this.preferences.arrangement = value;
+  }
+
+  get sort(): Sort {
+    return this.preferences.sort;
+  }
+
+  set sort(value: Sort) {
+    this.preferences.sort = value;
+  }
+
+  setVisible(visible: boolean): void {
+    this.layer.actor.visible = visible;
+  }
+
+  preferenceChanged(key: PreferenceKey): void {
+    if (key === 'home' || key === 'trash' || key === 'drives' || key === 'network' || key === 'sort') this.entries.sync();
+    else this.render();
+  }
+
+  monitorsChanged(): void {
+    const { width, height } = global.stage;
+    this.layer.resize(width, height);
+    this.render();
+  }
+
+  private monitors(): Monitor[] {
+    const primary = this.host.primaryIndex();
+    return [...this.host.monitors()].sort((a, b) => Number(b.index === primary) - Number(a.index === primary) || a.index - b.index);
+  }
+
+  private displays(): Display[] {
+    return this.monitors().map(monitor => ({ connector: connectorOf(monitor.index), width: monitor.width, height: monitor.height }));
+  }
+
+  private layout(): Layout {
+    const areas = this.monitors().map(monitor => this.host.workArea(monitor.index));
+    return { areas, cell: this.preferences.metrics.cell, margin: MARGIN, rightToLeft: rightToLeft() };
+  }
+
+  private render(): void {
+    if (!this.host.monitors().length || !this.entries.folder.loaded) return;
+    const list = this.entries.list();
+    this.byId = new Map(list.map(entry => [entry.id, entry]));
+    const layout = this.layout();
+    let spots: Map<string, Spot>;
+    if (this.preferences.arrangement === 'grid') {
+      spots = arrangeGrid(layout, list);
+    } else {
+      const displays = this.displays();
+      const saved = this.places.saved(displays);
+      spots = arrangeFree(layout, list, saved);
+      const fresh = list.filter(entry => !saved.has(entry.id));
+      if (fresh.length) this.places.remember(displays, new Map(fresh.map(entry => [entry.id, spots.get(entry.id)!])), new Set(this.byId.keys()));
+    }
+    this.layer.show(list, spots, layout, this.preferences.metrics);
+    const renaming = this.renameWhenShown && this.byId.get(this.renameWhenShown);
+    if (renaming) {
+      this.renameWhenShown = null;
+      this.layer.selection.only(renaming.id);
+      this.rename(renaming);
+    }
+  }
+
+  private entriesOf(ids: readonly string[]): Entry[] {
+    return ids.flatMap(id => this.byId.get(id) ?? []);
+  }
+
+  private get selected(): Entry[] {
+    return this.entriesOf(this.layer.selection.all);
+  }
+
+  private filesOf(entries: readonly Entry[]): Gio.File[] {
+    return entries.flatMap(entry => entry.editable && entry.file ? [entry.file] : []);
+  }
+
+  private menu(): MenuEntry[] {
+    const [x, y] = global.get_pointer();
+    this.menuPoint = [x, y];
+    const selected = this.selected;
+    return selected.length ? itemMenu(selected, this) : backgroundMenu(this, this.host.desktopMenu());
+  }
+
+  private placeAt(ids: readonly string[], x: number, y: number): void {
+    if (this.preferences.arrangement !== 'free') return;
+    const layout = this.layer.currentLayout;
+    const taken = this.layer.ids.filter(id => !ids.includes(id)).map(id => this.layer.rectOf(id));
+    const area = areaAt(layout, x, y);
+    const bounds = layout.areas[area];
+    const moved = new Map<string, Spot>();
+    for (const id of ids) {
+      const spot = settle(layout, { area, x: x - bounds.x - layout.cell.width / 2, y: y - bounds.y - layout.cell.height / 3 }, ONE_CELL, taken);
+      moved.set(id, spot);
+      taken.push(placedRect(layout, spot, ONE_CELL));
+    }
+    this.places.remember(this.displays(), moved, new Set([...this.byId.keys(), ...ids]));
+  }
+
+  pressed(): void {
+    if (global.display.focus_window) global.display.unset_input_focus(global.get_current_time());
+  }
+
+  key(symbol: number, control: boolean): boolean {
+    const selected = this.selected;
+    if (symbol === Clutter.KEY_F2 && selected.length === 1 && selected[0].editable) this.rename(selected[0]);
+    else if (symbol === Clutter.KEY_Delete && selected.length) this.trash(selected);
+    else if (control && (symbol === Clutter.KEY_c || symbol === Clutter.KEY_C) && selected.length) this.copy(selected);
+    else if (control && (symbol === Clutter.KEY_x || symbol === Clutter.KEY_X) && selected.length) this.cut(selected);
+    else if (control && (symbol === Clutter.KEY_v || symbol === Clutter.KEY_V)) this.paste();
+    else return false;
+    return true;
+  }
+
+  activate(ids: string[]): void {
+    open(this.entriesOf(ids));
+  }
+
+  open(entries: Entry[]): void {
+    open(entries);
+  }
+
+  openWith(app: Gio.AppInfo, entries: Entry[]): void {
+    openWith(app, entries);
+  }
+
+  cut(entries: Entry[]): void {
+    offerFiles(this.filesOf(entries), true);
+  }
+
+  copy(entries: Entry[]): void {
+    offerFiles(this.filesOf(entries), false);
+  }
+
+  duplicate(entries: Entry[]): void {
+    duplicate(this.filesOf(entries)).catch(reportFailure(t('desktop-icons-copy-failed')));
+  }
+
+  rename(entry: Entry): void {
+    const icon = this.layer.icon(entry.id);
+    icon?.rename(name => {
+      if (!name) return;
+      rename(entry.file!, name).then(renamed => {
+        this.places.rename(entry.id, fileId(renamed.get_basename()!));
+        this.render();
+      }).catch(reportFailure(t('desktop-icons-rename-failed', { name: entry.name })));
+    });
+  }
+
+  trash(entries: Entry[]): void {
+    moveToTrash(this.filesOf(entries)).catch(reportFailure(t('desktop-icons-trash-failed')));
+  }
+
+  eject(entry: Entry): void {
+    eject(entry);
+  }
+
+  trashItems(): number {
+    return this.entries.trash?.items ?? 0;
+  }
+
+  emptyTrash(): void {
+    const trash = this.entries.trash;
+    if (trash) confirmEmptyTrash(trash.items, () => emptyTrash(trash.file).catch(reportFailure(t('desktop-icons-trash-failed'))));
+  }
+
+  newFolder(): void {
+    const [x, y] = this.menuPoint;
+    newFolder(this.entries.folder.folder).then(folder => {
+      const id = fileId(folder.get_basename()!);
+      this.placeAt([id], x, y);
+      this.renameWhenShown = id;
+      if (this.byId.has(id)) this.render();
+    }).catch(reportFailure(t('desktop-icons-new-folder-failed')));
+  }
+
+  canPaste(): boolean {
+    return offersFiles();
+  }
+
+  paste(): void {
+    const [x, y] = this.menuPoint;
+    offeredFiles().then(offered => offered && this.bring(offered.files, offered.cut ? 'move' : 'copy', x, y))
+      .catch(reportFailure(t('desktop-icons-copy-failed')));
+  }
+
+  private async bring(files: Gio.File[], how: 'move' | 'copy' | null, x: number, y: number): Promise<void> {
+    const folder = this.entries.folder.folder;
+    const placed = await transfer(files, folder, how ?? await naturalTransfer(files, folder));
+    this.placeAt(placed.map(file => fileId(file.get_basename()!)), x, y);
+  }
+
+  settings(): void {
+    this.host.menus.settings('appearance/desktop');
+  }
+
+  receives(entry: Entry): boolean {
+    return entry.folder;
+  }
+
+  repositions(): boolean {
+    return this.preferences.arrangement === 'free';
+  }
+
+  dropOnto(entry: Entry, files: Gio.File[], copy: boolean): void {
+    const failed = reportFailure(t('desktop-icons-copy-failed'));
+    if (entry.id === TRASH) {
+      moveToTrash(files).catch(failed);
+      return;
+    }
+    const folder = entry.file!;
+    (copy ? Promise.resolve('copy' as const) : naturalTransfer(files, folder)).then(how => transfer(files, folder, how)).catch(failed);
+  }
+
+  moved(ids: string[], dx: number, dy: number): void {
+    const layout = this.layer.currentLayout;
+    const taken = this.layer.ids.filter(id => !ids.includes(id)).map(id => this.layer.rectOf(id));
+    const moved = new Map<string, Spot>();
+    for (const id of ids) {
+      const rect = this.layer.rectOf(id);
+      const [x, y] = [rect.x + dx, rect.y + dy];
+      const area = areaAt(layout, x + rect.width / 2, y + rect.height / 2);
+      const bounds = layout.areas[area];
+      const span = this.byId.get(id)!.span;
+      const spot = settle(layout, { area, x: x - bounds.x, y: y - bounds.y }, span, taken);
+      moved.set(id, spot);
+      taken.push(placedRect(layout, spot, span));
+    }
+    this.places.remember(this.displays(), moved, new Set(this.byId.keys()));
+    this.render();
+  }
+
+  droppedFiles(files: Gio.File[], target: Entry | null, x: number, y: number): void {
+    if (target) this.dropOnto(target, files, false);
+    else this.bring(files, null, x, y).catch(reportFailure(t('desktop-icons-copy-failed')));
+  }
+
+  destroy(): void {
+    global.display.disconnect(this.workAreas);
+    this.entries.destroy();
+    this.unstack();
+    this.layer.destroy();
+  }
+}

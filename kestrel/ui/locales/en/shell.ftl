@@ -6,6 +6,56 @@ desktop-menu-display-settings = Display settings
 desktop-menu-terminal = Terminal
 desktop-menu-settings = Settings
 
+## Desktop icons
+
+# Names of the icons on the desktop for the home folder and the trash.
+desktop-icons-home = Home
+desktop-icons-trash = Trash
+# Right-click menu of icons on the desktop. "Open" is a verb.
+desktop-icons-open = Open
+desktop-icons-open-with = Open with
+desktop-icons-cut = Cut
+desktop-icons-copy = Copy
+desktop-icons-duplicate = Duplicate
+desktop-icons-rename = Rename
+desktop-icons-move-to-trash = Move to trash
+# Shown for a drive that can be taken out of the computer.
+desktop-icons-eject = Eject
+# Shown for a drive or network location that stays connected.
+desktop-icons-unmount = Disconnect
+desktop-icons-empty-trash = Empty trash
+# Right-click menu of the desktop itself.
+desktop-icons-new-folder = New folder
+desktop-icons-paste = Paste
+desktop-icons-arrange = Arrange icons
+desktop-icons-arrange-grid = In a grid
+desktop-icons-arrange-free = Where you put them
+desktop-icons-sort = Sort by
+desktop-icons-sort-name = Name
+desktop-icons-sort-kind = Kind
+desktop-icons-sort-modified = Date modified
+desktop-icons-settings = Desktop settings
+# Name of a new folder made on the desktop, before it is renamed.
+desktop-icons-new-folder-name = New folder
+# Name of a copy of a file. $name is the original name without its extension.
+desktop-icons-copy-name = { $name } copy
+# Name given to a file when one with its name is already there. $name is the name without its extension, $number counts up from 2.
+desktop-icons-numbered-name = { $name } ({ $number })
+# Asked before emptying the trash from the desktop.
+desktop-icons-empty-trash-title = Empty the trash?
+desktop-icons-empty-trash-description = { $count ->
+    [one] The item in the trash will be deleted for good.
+   *[other] The { $count } items in the trash will be deleted for good.
+}
+desktop-icons-cancel = Cancel
+# Notifications when something done with desktop icons doesn't work. $name is the file or drive.
+desktop-icons-open-failed = Couldn't open { $name }
+desktop-icons-eject-failed = Couldn't disconnect { $name }
+desktop-icons-rename-failed = Couldn't rename { $name }
+desktop-icons-copy-failed = Couldn't copy or move the files
+desktop-icons-trash-failed = Couldn't move the files to the trash
+desktop-icons-new-folder-failed = Couldn't make a new folder
+
 ## Battery
 
 # Screen-reader label of the battery icon. $percentage is the charge from 0 to 100; write the percent sign the way your language does (e.g. "57 %").

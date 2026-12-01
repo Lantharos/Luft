@@ -19,6 +19,7 @@
 #include "st-clipboard-files.h"
 
 #define URI_LIST "text/uri-list"
+#define COPIED_FILES "x-special/gnome-copied-files"
 #define DOCUMENTS "org.freedesktop.portal.Documents"
 #define DOCUMENTS_PATH "/org/freedesktop/portal/documents"
 #define FILE_TRANSFER "org.freedesktop.portal.FileTransfer"
@@ -35,6 +36,7 @@ struct _StClipboardFiles
 
   GStrv paths;
   GBytes *uri_list;
+  GBytes *copied_files;
 };
 
 G_DEFINE_FINAL_TYPE (StClipboardFiles, st_clipboard_files,
@@ -194,6 +196,10 @@ st_clipboard_files_read_async (MetaSelectionSource *source,
     g_task_return_pointer (task,
                            g_memory_input_stream_new_from_bytes (files->uri_list),
                            g_object_unref);
+  else if (g_strcmp0 (mimetype, COPIED_FILES) == 0)
+    g_task_return_pointer (task,
+                           g_memory_input_stream_new_from_bytes (files->copied_files),
+                           g_object_unref);
   else
     g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
                              "Files can't be read as %s", mimetype);
@@ -212,6 +218,8 @@ st_clipboard_files_get_mimetypes (MetaSelectionSource *source)
 {
   GList *mimetypes = g_list_append (NULL, g_strdup (URI_LIST));
 
+  mimetypes = g_list_append (mimetypes, g_strdup (COPIED_FILES));
+
   for (int i = 0; transfer_types[i]; i++)
     mimetypes = g_list_append (mimetypes, g_strdup (transfer_types[i]));
 
@@ -225,6 +233,7 @@ st_clipboard_files_finalize (GObject *object)
 
   g_strfreev (files->paths);
   g_bytes_unref (files->uri_list);
+  g_bytes_unref (files->copied_files);
 
   G_OBJECT_CLASS (st_clipboard_files_parent_class)->finalize (object);
 }
@@ -248,20 +257,26 @@ st_clipboard_files_init (StClipboardFiles *files)
 }
 
 MetaSelectionSource *
-st_clipboard_files_new (const char * const *paths)
+st_clipboard_files_new (const char * const *paths,
+                        gboolean            cut)
 {
   StClipboardFiles *files = g_object_new (ST_TYPE_CLIPBOARD_FILES, NULL);
   GString *uri_list = g_string_new (NULL);
+  GString *copied_files = g_string_new (cut ? "cut" : "copy");
 
   files->paths = g_strdupv ((GStrv) paths);
   for (int i = 0; paths[i]; i++)
     {
       g_autofree char *uri = g_filename_to_uri (paths[i], NULL, NULL);
 
-      if (uri)
-        g_string_append_printf (uri_list, "%s\r\n", uri);
+      if (!uri)
+        continue;
+
+      g_string_append_printf (uri_list, "%s\r\n", uri);
+      g_string_append_printf (copied_files, "\n%s", uri);
     }
   files->uri_list = g_string_free_to_bytes (uri_list);
+  files->copied_files = g_string_free_to_bytes (copied_files);
 
   return META_SELECTION_SOURCE (files);
 }

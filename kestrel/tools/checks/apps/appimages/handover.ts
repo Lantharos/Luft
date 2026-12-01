@@ -81,7 +81,7 @@ async function checkGtk(rover: LuftApp) {
   const receiver = await Receiver.gtk([program, ...rest, 'gjs', '-m', script, inFolder(UNHANDED), inFolder(HANDED)], id);
   try {
     await handOver(rover, receiver, 'a GTK 4 app');
-    St.Clipboard.get_default().set_files(St.ClipboardType.CLIPBOARD, [inFolder(HANDED)]);
+    St.Clipboard.get_default().set_files(St.ClipboardType.CLIPBOARD, [inFolder(HANDED)], false);
     const copied = await receiver.paste('a file Kestrel copies is pasted into the GTK 4 app');
     reportHanded('a GTK 4 app, pasted into from Kestrel,', copied);
     require(readable(copied), 'a file Kestrel copies, as for an extension, is readable in the app it is pasted into');

@@ -1,0 +1,84 @@
+import Clutter from 'gi://Clutter';
+import {Main} from 'resource:///com/lantharos/kestrel/kestrel.js';
+
+import {exists} from '../apps/lib/files.js';
+import {checks} from '../lib/check.js';
+import {hold, release, rest} from '../lib/input/input.js';
+import {capture} from '../lib/screenshots.js';
+import {settled, waitUntil} from '../lib/wait.js';
+import {choose, dragTo, fillDesktop, iconNamed, icons, iconShown, layer, onDesktop, settings, withDesktop} from './lib/desktop.js';
+
+const {require, eventually} = checks('desktop icons free placement');
+const FILES = {'Inbox': null, 'Notes.txt': 'Call the landlord\n', 'Ticket.pdf': '%PDF-1.4\n', 'Draft.md': '# Draft\n'};
+
+const overlapping = () => icons().some((icon, index) => icons().slice(index + 1).some(other =>
+  icon.x < other.x + other.width && other.x < icon.x + icon.width && icon.y < other.y + other.height && other.y < icon.y + icon.height));
+
+function middleOfDesktop(): [number, number] {
+  const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+  return [Math.round(area.x + area.width * 0.6), Math.round(area.y + area.height * 0.45)];
+}
+
+async function checkDraggingAnywhere() {
+  const [x, y] = middleOfDesktop();
+  const notes = await iconShown('Notes.txt');
+  const [startX, startY] = notes.get_transformed_position();
+  await dragTo(notes, [x, y]);
+  const moved = await eventually(() => {
+    const icon = iconNamed('Notes.txt');
+    return icon && icon.translation_x === 0 && Math.abs(icon.x + icon.width / 2 - x) < 12 && Math.abs(icon.y + icon.height / 2 - y) < 12 && icon;
+  }, 'an icon dragged to an empty spot stays where it was dropped');
+  require(moved.x !== startX || moved.y !== startY, 'the icon left its first place');
+  require(Object.values(JSON.parse(settings.get_string('places')) as Record<string, Record<string, unknown>>).some(spots => 'file:Notes.txt' in spots), 'the place is remembered for this display');
+
+  await dragTo(await iconShown('Draft.md'), [x + 10, y + 6]);
+  await eventually(() => iconNamed('Draft.md')?.translation_x === 0 && !overlapping(), 'an icon dropped onto another moves aside instead of covering it');
+}
+
+async function checkDroppingIntoFolder() {
+  await dragTo(await iconShown('Ticket.pdf'), await iconShown('Inbox'));
+  await eventually(() => exists(onDesktop('Inbox/Ticket.pdf')) && !exists(onDesktop('Ticket.pdf')), 'dropping a file on a folder moves it into the folder');
+  await eventually(() => !iconNamed('Ticket.pdf'), 'the moved file leaves the desktop');
+
+  fillDesktop({'Copy me.txt': 'twice\n'});
+  const copied = await iconShown('Copy me.txt');
+  hold(Clutter.KEY_Control_L);
+  await dragTo(copied, await iconShown('Inbox'));
+  release(Clutter.KEY_Control_L);
+  await eventually(() => exists(onDesktop('Inbox/Copy me.txt')) && exists(onDesktop('Copy me.txt')), 'holding Ctrl copies into the folder instead');
+}
+
+async function checkRemembered() {
+  const before = iconNamed('Notes.txt')!;
+  const [x, y] = [before.x, before.y];
+  settings.set_boolean('icons', false);
+  await waitUntil(() => !layer(), 'desktop icons turn off');
+  settings.set_boolean('icons', true);
+  const after = await iconShown('Notes.txt');
+  require(after.x === x && after.y === y, 'icons come back where they were left');
+}
+
+async function checkBackToGrid() {
+  const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+  await choose([area.x + area.width - 40, area.y + area.height - 40], 'Arrange icons', 'In a grid');
+  await eventually(() => settings.get_string('arrangement') === 'grid', 'the desktop menu puts icons back in a grid');
+  await eventually(() => icons().every(icon => icon.translation_x === 0 && icon.x - area.x < area.width / 2), 'the icons line up in columns again');
+  await choose([area.x + area.width - 40, area.y + area.height - 40], 'Arrange icons', 'Where you put them');
+  await eventually(() => settings.get_string('arrangement') === 'free', 'and back to free placement');
+  await settled();
+  require(icons().every(icon => icon.x - area.x < area.width / 2), 'switching to free placement keeps icons where the grid had them');
+}
+
+export async function run() {
+  fillDesktop(FILES);
+  await withDesktop({arrangement: 'free', drives: false, network: false, places: '{}'}, async () => {
+    await iconShown('Draft.md');
+    await checkDraggingAnywhere();
+    await checkDroppingIntoFolder();
+    await checkRemembered();
+    rest();
+    await settled();
+    await capture('desktop-icons-free');
+    await checkBackToGrid();
+  });
+}

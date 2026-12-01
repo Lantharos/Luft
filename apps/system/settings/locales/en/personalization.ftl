@@ -69,6 +69,32 @@ settings-appearance-lock-frosted = Frosted glass
 settings-appearance-lock-fluted = Fluted glass
 settings-appearance-lock-fluted-description = Shows your wallpaper through ribbed glass
 
+## Appearance: desktop
+
+settings-appearance-desktop = Desktop
+# Shown next to Desktop on the Appearance page while the desktop has no icons.
+settings-desktop-no-icons = No icons
+settings-desktop-icons = Icons on the desktop
+settings-desktop-icons-description = Files in your Desktop folder, drives and places
+settings-desktop-shown = Also show
+settings-desktop-home = Home folder
+settings-desktop-trash = Trash
+settings-desktop-drives = Drives
+settings-desktop-network = Network locations
+settings-desktop-arrangement = Arrange
+settings-desktop-arrangement-grid = In a grid
+settings-desktop-arrangement-free = Freely
+settings-desktop-arrangement-grid-description = Icons line up in columns, in the order you choose
+settings-desktop-arrangement-free-description = Icons stay where you drag them, on each display
+settings-desktop-sort = Sort by
+settings-desktop-sort-name = Name
+settings-desktop-sort-kind = Kind
+settings-desktop-sort-modified = Date modified
+settings-desktop-size = Icon size
+settings-desktop-size-small = Small
+settings-desktop-size-medium = Medium
+settings-desktop-size-large = Large
+
 ## Appearance: glass
 
 settings-appearance-glass = Glass

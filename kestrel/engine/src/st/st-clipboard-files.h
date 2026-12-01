@@ -10,6 +10,7 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (StClipboardFiles, st_clipboard_files,
                       ST, CLIPBOARD_FILES, MetaSelectionSource)
 
-MetaSelectionSource * st_clipboard_files_new (const char * const *paths);
+MetaSelectionSource * st_clipboard_files_new (const char * const *paths,
+                                              gboolean            cut);
 
 G_END_DECLS

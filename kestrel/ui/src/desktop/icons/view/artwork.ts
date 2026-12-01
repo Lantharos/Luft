@@ -3,12 +3,13 @@ import type Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import { createThumbnail } from '../../../shared/display/thumbnail.js';
-import type { Entry } from '../sources/entry.js';
+import type { DesktopObject, Entry } from '../sources/entry.js';
 import { desktopObject } from './objects.js';
 import { documentPage } from './page.js';
 
 const DECODING_AT_ONCE = 2;
 const PICTURE_RADIUS = 6;
+const DEVICES = new Set<DesktopObject>(['disk']);
 
 type Job = () => Promise<void>;
 const waiting: Job[] = [];
@@ -39,7 +40,7 @@ function decode(file: Gio.File, size: number, shown: (picture: Clutter.Actor) =>
 
 export function artwork(entry: Entry, size: number): St.Bin {
   const art = new St.Bin({ style_class: `kestrel-desktop-art kestrel-desktop-${entry.tone}`, width: size, height: size, x_align: Clutter.ActorAlign.CENTER });
-  art.set_child(entry.object ? desktopObject(entry.object, size, entry.tint, entry.mark) : documentPage(entry.icon, size));
+  art.set_child(entry.object ? desktopObject(entry.object, size, entry.tint, entry.mark ?? (DEVICES.has(entry.object) ? entry.icon : null)) : documentPage(entry.icon, size));
   if (entry.picture) {
     let alive = true;
     art.connect('destroy', () => { alive = false; });

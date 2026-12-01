@@ -6,6 +6,9 @@ import { Authentication } from './authentication.js';
 import { type FingerprintState, watchVerifyResults } from './fingerprintState.js';
 import { connectAuthenticator } from './greetd.js';
 
+/** A conversation that runs only the fingerprint reader's rules. */
+export type FingerprintConversation = Pick<Authentication, 'begin' | 'cancel' | 'destroy' | 'connectObject'>;
+
 interface FingerprintSignals {
   'state-changed': (state: FingerprintState) => void;
   'succeeded': () => void;
@@ -16,12 +19,11 @@ export class FingerprintAuthentication extends Signals.EventEmitter {
   declare connect: GObject.SignalMethods<this, FingerprintSignals>['connect'];
   declare emit: GObject.SignalMethods<this, FingerprintSignals>['emit'];
 
-  private readonly authentication = new Authentication(connectAuthenticator, { mode: 'fingerprint' });
   private stopWatching: (() => void) | null = null;
   private attempted = false;
   state: FingerprintState = { kind: 'idle' };
 
-  constructor() {
+  constructor(private readonly authentication: FingerprintConversation = new Authentication(connectAuthenticator, { mode: 'fingerprint' })) {
     super();
     this.authentication.connectObject(
       'question', () => this.stop(),

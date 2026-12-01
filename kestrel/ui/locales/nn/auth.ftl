@@ -64,7 +64,6 @@ auth-prompt-show-password = Vis passord
 
 polkit-administrator = Administrator
 polkit-cancel = Avbryt
-polkit-failed = Det fungerte ikkje. Prøv igjen.
 
 ## Log out, power off and restart dialog
 

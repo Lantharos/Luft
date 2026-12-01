@@ -64,7 +64,6 @@ auth-prompt-show-password = Parolayı göster
 
 polkit-administrator = Yönetici
 polkit-cancel = İptal
-polkit-failed = İşe yaramadı. Yeniden deneyin.
 
 ## Log out, power off and restart dialog
 

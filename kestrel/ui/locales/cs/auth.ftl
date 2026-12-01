@@ -64,7 +64,6 @@ auth-prompt-show-password = Zobrazit heslo
 
 polkit-administrator = Správce
 polkit-cancel = Zrušit
-polkit-failed = Nepodařilo se. Zkuste to znovu.
 
 ## Log out, power off and restart dialog
 

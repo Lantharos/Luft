@@ -64,7 +64,6 @@ auth-prompt-show-password = Uri l-password
 
 polkit-administrator = Amministratur
 polkit-cancel = Ikkanċella
-polkit-failed = Ma ħadimx. Erġa’ pprova.
 
 ## Log out, power off and restart dialog
 

@@ -64,7 +64,6 @@ auth-prompt-show-password = Shfaq fjalëkalimin
 
 polkit-administrator = Administratori
 polkit-cancel = Anulo
-polkit-failed = Na vjen keq, nuk funksionoi. Provo sërish.
 
 ## Log out, power off and restart dialog
 

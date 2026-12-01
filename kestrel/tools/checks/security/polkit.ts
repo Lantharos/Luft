@@ -2,12 +2,13 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import {POLKIT_PASSWORD} from '../../fixtures/auth/polkitSession.js';
-import {answerable, descendants, labelled, named, shown, shownStyled, showsText, textOf} from '../lib/actors.js';
+import {POLKIT_CARD_PIN, POLKIT_KEY_PIN, POLKIT_PASSWORD} from '../../fixtures/auth/polkitSession.js';
+import {answerable, descendants, named, shown, shownStyled, showsText, textOf} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {click, press, type} from '../lib/input/input.js';
 import {capture, output, screenshot} from '../lib/screenshots.js';
 import {pause, settled, within} from '../lib/wait.js';
+import {setWays} from '../lib/signIn.js';
 import {enroll, scan} from '../lockScreen/lib/fingerprint.js';
 import {ask, myUid, type Outcome, type Request, withStandInHelper} from './lib/polkit.js';
 
@@ -17,6 +18,9 @@ const SCANNING = 'Touch the fingerprint reader';
 const NOT_RECOGNIZED = 'Fingerprint not recognized';
 const UNAVAILABLE = 'Fingerprint isn’t available, enter your password';
 const WRONG = 'That password didn’t work';
+const WRONG_PIN = 'That PIN didn’t work';
+const TOUCH = 'Touch your security key';
+const INSERT = 'Insert your smart card';
 const TINTED = 400;
 const ANSWERED = 5000;
 const CHECKED = 600;
@@ -26,13 +30,12 @@ const INES = 2003;
 const dialog = () => shownStyled(DIALOG);
 const entry = () => descendants(dialog() ?? global.stage).find((actor): actor is St.PasswordEntry => actor instanceof St.PasswordEntry && shown(actor)) ?? null;
 const hint = () => {
-  const label = dialog() && descendants(dialog()!).find(actor => actor instanceof St.Widget && actor.has_style_class_name('kestrel-auth-hint'));
-  return label && shown(label) ? textOf(label) : null;
+  const label = dialog() && descendants(dialog()!).find(actor => actor instanceof St.Widget && actor.has_style_class_name('kestrel-auth-hint') && shown(actor));
+  return label ? textOf(label) : null;
 };
-const button = (label: string) => {
-  const found = dialog() && labelled(label, dialog()!);
-  return shown(found) ? found as St.Button : null;
-};
+const field = () => descendants(dialog() ?? global.stage).find((actor): actor is St.Entry => actor instanceof St.Entry && shown(actor)) ?? null;
+const button = (label: string) => descendants(dialog() ?? global.stage)
+  .find((actor): actor is St.Button => actor instanceof St.Button && (actor.label ?? actor.accessible_name) === label && shown(actor)) ?? null;
 const fingerprintShown = () => !entry() && !!button('Use password instead');
 const glyphFirst = () => hint() === SCANNING && fingerprintShown();
 const focused = () => entry()?.clutter_text.has_key_focus();
@@ -146,6 +149,48 @@ async function cancelled() {
   require(!await scan('verify-match'), 'cancelling stops the reader');
 }
 
+async function securityKey() {
+  await setWays(GLib.get_user_name(), ['security-key'], true);
+  const {outcome} = await opened();
+  await eventually(() => field()?.hint_text === 'Security key PIN' && field()!.clutter_text.has_key_focus(),
+    'with a key enrolled the prompt opens on its PIN');
+  require(!!button('Use password instead'), 'the password stays a click away while it’s on');
+  await settledCapture('polkit-security-key-dark');
+  type('1111');
+  press(Clutter.KEY_Return);
+  await eventually(() => showsText(WRONG_PIN) && field()?.text === '' && field()?.reactive, 'a wrong PIN says so and asks again');
+  type(POLKIT_KEY_PIN);
+  await eventually(() => button('Allow')?.reactive, 'Allow takes a typed PIN');
+  click(button('Allow')!);
+  await eventually(() => hint() === TOUCH, 'after the PIN the prompt asks for a touch');
+  await settledCapture('polkit-touch-key-dark');
+  require(!button('Allow')?.reactive, 'Allow waits while the key is touched');
+  await finished(outcome, 'authorized', 'the touch allows the change');
+}
+
+async function smartCardWithoutPassword() {
+  await setWays(GLib.get_user_name(), ['smart-card'], false);
+  const {outcome} = await opened();
+  await eventually(() => hint() === INSERT, 'with a card enrolled the prompt asks for it first');
+  require(!button('Use password instead'), 'with the password turned off nothing offers it');
+  await settledCapture('polkit-insert-card-dark');
+  await eventually(() => field()?.hint_text === 'Smart card PIN' && field()!.clutter_text.has_key_focus(), 'once the card is in, its PIN is asked');
+  type(POLKIT_CARD_PIN);
+  press(Clutter.KEY_Return);
+  await finished(outcome, 'authorized', 'the card’s PIN allows the change');
+}
+
+async function passwordTurnedOff() {
+  await setWays(GLib.get_user_name(), ['security-key', 'smart-card'], false);
+  const {outcome} = await opened();
+  await eventually(() => field()?.hint_text === 'Security key PIN', 'the prompt opens on the best way');
+  require(!!button('Use smart card') && !button('Use password instead'), 'the other ways are offered, the password isn’t');
+  click(button('Use smart card')!);
+  await eventually(() => hint() === INSERT, 'the card is a click away');
+  press(Clutter.KEY_Escape);
+  await finished(outcome, 'dismissed', 'Escape cancels while waiting for the card');
+}
+
 export async function run() {
   await withStandInHelper(async () => {
     await enroll(GLib.get_user_name(), ['right-index-finger']);
@@ -159,6 +204,13 @@ export async function run() {
     }
     await passwordOnly();
     await administrators();
+    try {
+      await securityKey();
+      await smartCardWithoutPassword();
+      await passwordTurnedOff();
+    } finally {
+      await setWays(GLib.get_user_name(), [], true);
+    }
   });
   require(!named('kestrel-auth-use-password'), 'no prompt is left behind');
 }

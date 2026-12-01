@@ -64,7 +64,6 @@ auth-prompt-show-password = Rādīt paroli
 
 polkit-administrator = Administrators
 polkit-cancel = Atcelt
-polkit-failed = Neizdevās. Mēģiniet vēlreiz.
 
 ## Log out, power off and restart dialog
 

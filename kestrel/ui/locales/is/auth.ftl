@@ -64,7 +64,6 @@ auth-prompt-show-password = Sýna lykilorð
 
 polkit-administrator = Stjórnandi
 polkit-cancel = Hætta við
-polkit-failed = Þetta tókst ekki. Reyndu aftur.
 
 ## Log out, power off and restart dialog
 

@@ -42,14 +42,9 @@
 .polkit-dialog-person-box { spacing: 8px; }
 .polkit-dialog-avatar { icon-size: 22px; border-radius: 999px; background-color: fill(0.12); color: ink(0.9); }
 .polkit-dialog-name { font-size: 13px; font-weight: 500; }
-.polkit-dialog-methods.with-fingerprint .polkit-dialog-password { min-height: 138px; }
-.polkit-dialog-fingerprint { spacing: 8px; }
-.polkit-dialog .kestrel-fingerprint-glyph { width: 64px; height: 64px; margin-bottom: 6px; }
-.polkit-dialog .kestrel-auth-hint { text-align: center; }
-.polkit-dialog-password { spacing: 8px; }
-.polkit-dialog-feedback { spacing: 4px; }
-.polkit-dialog-message { font-size: 13px; color: ink(0.72); }
-.polkit-dialog-message.warning { color: $warning; }
+.polkit-dialog .kestrel-auth-field { width: auto; }
+.polkit-dialog .kestrel-auth-waiting-icon { icon-size: 32px; }
+.polkit-dialog .kestrel-auth-message.warning { color: $warning; }
 .audio-device-selection-dialog { width: 26em; min-width: 0; }
 .audio-device-selection-dialog .audio-selection-box { spacing: 8px; }
 .audio-device-selection-dialog .audio-selection-device { padding: 0; }
@@ -73,7 +68,7 @@
 .modal-dialog .check-box:focus StBin { box-shadow: inset 0 0 0 1px ink(0.5); }
 
 .modal-dialog .message-dialog-title:rtl, .modal-dialog .message-dialog-description:rtl,
-.modal-dialog .dialog-list-title:rtl, .polkit-dialog-message:rtl,
+.modal-dialog .dialog-list-title:rtl,
 .audio-device-selection-dialog .audio-selection-device-label:rtl,
 .prompt-dialog .prompt-dialog-error-label:rtl, .prompt-dialog .prompt-dialog-info-label:rtl,
 .access-dialog:rtl { text-align: right; }

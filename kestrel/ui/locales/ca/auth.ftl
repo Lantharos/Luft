@@ -64,7 +64,6 @@ auth-prompt-show-password = Mostra la contrasenya
 
 polkit-administrator = Administrador
 polkit-cancel = Cancel·la
-polkit-failed = No ha funcionat. Torneu-ho a provar.
 
 ## Log out, power off and restart dialog
 

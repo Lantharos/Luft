@@ -64,7 +64,6 @@ auth-prompt-show-password = Εμφάνιση κωδικού πρόσβασης
 
 polkit-administrator = Διαχειριστής
 polkit-cancel = Ακύρωση
-polkit-failed = Δεν λειτούργησε. Δοκιμάστε ξανά.
 
 ## Log out, power off and restart dialog
 

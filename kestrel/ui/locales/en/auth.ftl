@@ -121,6 +121,8 @@ auth-prompt-wrong-pin = That PIN didn’t work
 auth-prompt-pin-blocked = The PIN is blocked after too many wrong tries
 auth-prompt-not-enrolled = This isn’t set up for your account
 auth-prompt-wrong-recovery-key = That isn’t this computer’s recovery key
+# Shown when a security key or smart card was used from another computer, such as over SSH
+auth-prompt-not-here = Security keys and smart cards only work at the computer itself
 
 ## Administrator authentication
 
@@ -131,10 +133,8 @@ polkit-allow-app-title = Allow { $app } to make this change?
 # Shown instead of the user name "root"
 polkit-administrator = Administrator
 polkit-cancel = Cancel
-# Button that confirms with the typed password
+# Button that confirms with the typed password or PIN
 polkit-allow = Allow
-# Shown when the password or other authentication was wrong
-polkit-failed = That didn’t work. Try again.
 
 ## Sign out, power off and restart dialog
 

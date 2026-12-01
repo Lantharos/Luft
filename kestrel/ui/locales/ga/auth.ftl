@@ -64,7 +64,6 @@ auth-prompt-show-password = Taispeáin an pasfhocal
 
 polkit-administrator = Riarthóir
 polkit-cancel = Cealaigh
-polkit-failed = Níor oibrigh sé sin. Bain triail eile as.
 
 ## Log out, power off and restart dialog
 

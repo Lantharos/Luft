@@ -64,7 +64,6 @@ auth-prompt-show-password = Mostrar palavra-passe
 
 polkit-administrator = Administrador
 polkit-cancel = Cancelar
-polkit-failed = Não funcionou. Tente novamente.
 
 ## Log out, power off and restart dialog
 

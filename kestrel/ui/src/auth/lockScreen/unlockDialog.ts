@@ -11,11 +11,11 @@ import * as Main from '../../core/main.js';
 import { Curve, reducedMotion } from '../../shared/motion/motion.js';
 import { Authentication } from '../prompt/authentication.js';
 import { AuthPrompt } from '../prompt/authPrompt.js';
+import { PromptFingerprint } from '../prompt/promptFingerprint.js';
 import { connectAuthenticator } from '../prompt/greetd.js';
 import { Monument } from '../monument/monument.js';
 import { LockBackdrop } from './backdrop.js';
 import { NotificationsBox } from './notifications.js';
-import { LockFingerprint } from './lockFingerprint.js';
 import { rememberedMethod, rememberMethod, type SignInMethod } from './signInMethod.js';
 import type { AuthenticatorMode } from '../prompt/greetd.js';
 import { allowsPassword, fetchWays, pickMethod, usableWays } from '../prompt/ways.js';
@@ -61,7 +61,7 @@ export class UnlockDialog extends St.Widget {
   private readonly userName = GLib.get_user_name();
   private readonly user = AccountsService.UserManager.get_default().get_user(this.userName);
   private readonly authentication = new Authentication(connectAuthenticator, { mode: 'lock-screen' });
-  private readonly fingerprint: LockFingerprint;
+  private readonly fingerprint: PromptFingerprint;
   private ways: SignInMethod[] = ['password'];
   private way: SignInMethod = 'password';
   private running: AuthenticatorMode | null = null;
@@ -106,7 +106,7 @@ export class UnlockDialog extends St.Widget {
     this.monument.actor.set_pivot_point(0.5, 0.5);
     this.add_child(this.monument.actor);
 
-    this.fingerprint = new LockFingerprint({
+    this.fingerprint = new PromptFingerprint({
       userName: this.userName,
       promptShown: () => this.monument.wake.promptShown,
       chosen: () => this.way === 'fingerprint',

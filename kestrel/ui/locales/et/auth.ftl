@@ -67,7 +67,6 @@ auth-prompt-show-password = Näita salasõna
 
 polkit-administrator = Administraator
 polkit-cancel = Loobu
-polkit-failed = See ei õnnestunud. Proovi uuesti.
 
 ## Log out, power off and restart dialog
 

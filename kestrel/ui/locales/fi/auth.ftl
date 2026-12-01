@@ -64,7 +64,6 @@ auth-prompt-show-password = Näytä salasana
 
 polkit-administrator = Järjestelmänvalvoja
 polkit-cancel = Peruuta
-polkit-failed = Se ei onnistunut. Yritä uudelleen.
 
 ## Log out, power off and restart dialog
 

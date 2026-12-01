@@ -112,6 +112,12 @@ export class MethodArea extends St.Widget {
     for (const hidden of [this.fingerprintRow, this.waitingRow]) hidden.set({ opacity: 0, visible: false, translation_y: HIDDEN_DROP });
   }
 
+  /** Spreads the field over the whole width, with every way's view starting at its left edge. */
+  fillWidth(): void {
+    this.set({ x_expand: true, x_align: Clutter.ActorAlign.FILL });
+    for (const method of [this.fingerprintRow, this.waitingRow, this.passwordColumn]) method.x_expand = true;
+  }
+
   /** The ways someone may sign in, and the one the field is for now. */
   setWays(ways: Way[], current: Way): void {
     this.ways = ways;

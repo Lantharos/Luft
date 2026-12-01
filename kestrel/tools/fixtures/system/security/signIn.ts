@@ -6,12 +6,13 @@ import type {Publish} from '../bus.js';
 const SIGN_IN = `<node><interface name="com.lantharos.SignIn1">
   <method name="Ways"><arg name="uid" type="u" direction="in"/><arg type="as" direction="out"/></method>
   <method name="Methods">
-    <arg type="a(ss)" direction="out"/><arg type="a(ss)" direction="out"/><arg type="b" direction="out"/><arg type="b" direction="out"/>
+    <arg type="a(ssb)" direction="out"/><arg type="a(ss)" direction="out"/><arg type="b" direction="out"/><arg type="b" direction="out"/>
   </method>
   <method name="FindSecurityKey"><arg type="b" direction="out"/><arg type="b" direction="out"/><arg type="b" direction="out"/></method>
   <method name="AddSecurityKey"><arg name="pin" type="s" direction="in"/><arg type="s" direction="out"/></method>
   <method name="AddSecurityKeyFor"><arg name="uid" type="u" direction="in"/><arg name="pin" type="s" direction="in"/><arg type="s" direction="out"/></method>
   <method name="RemoveSecurityKey"><arg name="id" type="s" direction="in"/></method>
+  <method name="SetLockOnRemoval"><arg name="id" type="s" direction="in"/><arg name="lock" type="b" direction="in"/></method>
   <method name="FindSmartCard"><arg type="b" direction="out"/><arg type="s" direction="out"/></method>
   <method name="AddSmartCard"><arg name="pin" type="s" direction="in"/><arg type="s" direction="out"/></method>
   <method name="RemoveSmartCard"><arg name="id" type="s" direction="in"/></method>
@@ -34,7 +35,7 @@ const TOUCH_TIME = 400;
 const ERRORS = 'com.lantharos.SignIn1.Error';
 
 interface Person {
-  keys: [string, string][];
+  keys: [string, string, boolean][];
   cards: [string, string][];
   password: boolean;
 }
@@ -49,9 +50,9 @@ export function publishSignIn(publish: Publish, fingers: (user: string) => strin
   };
   const others = ({keys, cards}: Person, name: string) => keys.length + cards.length + fingers(name).length > 0;
   let serial = 0;
-  const added = (list: [string, string][], name: string) => {
+  const added = <T extends unknown[]>(list: [string, string, ...T][], name: string, ...rest: T) => {
     const id = `enrolled-${++serial}`;
-    list.push([id, name]);
+    list.push([id, name, ...rest]);
     return id;
   };
   const after = (milliseconds: number, then: () => void) => GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => {
@@ -66,7 +67,7 @@ export function publishSignIn(publish: Publish, fingers: (user: string) => strin
     service.emit_signal('TouchSecurityKey', new GLib.Variant('(u)', [1]));
     after(TOUCH_TIME, () => {
       service.emit_signal('TouchSecurityKey', new GLib.Variant('(u)', [2]));
-      after(TOUCH_TIME, () => invocation.return_value(new GLib.Variant('(s)', [added(person(name).keys, 'YubiKey 5 NFC')])));
+      after(TOUCH_TIME, () => invocation.return_value(new GLib.Variant('(s)', [added(person(name).keys, 'YubiKey 5 NFC', false)])));
     });
   };
   const service = publish(SIGN_IN, {
@@ -87,6 +88,10 @@ export function publishSignIn(publish: Publish, fingers: (user: string) => strin
       const mine = person(me);
       mine.keys = mine.keys.filter(([known]) => known !== id);
       mine.password ||= !others(mine, me);
+    },
+    SetLockOnRemoval: (id: string, lock: boolean) => {
+      for (const key of person(me).keys.filter(([known]) => known === id)) key[2] = lock;
+      service.emit_signal('Changed', new GLib.Variant('(u)', [new Gio.Credentials().get_unix_user()]));
     },
     FindSmartCard: () => [true, 'Company badge'],
     AddSmartCardAsync: ([pin]: [string], invocation: Gio.DBusMethodInvocation) => {
@@ -111,7 +116,7 @@ export function publishSignIn(publish: Publish, fingers: (user: string) => strin
   publish(CONTROL, {
     Set: (user: string, ways: string[], password: boolean) => {
       const chosen = person(user);
-      chosen.keys = ways.includes('security-key') ? [['set-key', 'Security key']] : [];
+      chosen.keys = ways.includes('security-key') ? [['set-key', 'Security key', false]] : [];
       chosen.cards = ways.includes('smart-card') ? [['set-card', 'Smart card']] : [];
       chosen.password = password;
     },

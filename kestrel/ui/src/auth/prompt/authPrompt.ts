@@ -9,35 +9,9 @@ import { Avatar } from '../../shared/widgets/userWidget.js';
 import type { Authentication } from './authentication.js';
 import type { FingerprintState } from './fingerprintState.js';
 import { MethodArea, type Way } from './methodArea.js';
+import { FIELD_HINTS, isPasswordQuestion, MESSAGES, messageText, questionHint, WAITING_ICONS } from './messages.js';
 import { StatusRing } from './statusRing.js';
 
-const PASSWORD_QUESTIONS = ['Password:', 'Password: '];
-const QUESTIONS: Record<string, string> = {
-  'Security key PIN: ': 'auth-prompt-key-pin',
-  'Smart card PIN: ': 'auth-prompt-card-pin',
-  'Recovery key: ': 'auth-prompt-recovery-key',
-};
-const MESSAGES: Record<string, string> = {
-  'Plug in your security key': 'auth-prompt-plug-in-key',
-  'Touch your security key': 'auth-prompt-touch-key',
-  'Insert your smart card': 'auth-prompt-insert-card',
-  'Password sign-in is back on': 'auth-prompt-password-back',
-  'Password sign-in is turned off': 'auth-prompt-password-off',
-  'Wrong PIN': 'auth-prompt-wrong-pin',
-  'The PIN is blocked': 'auth-prompt-pin-blocked',
-  'This isn\'t set up for this account': 'auth-prompt-not-enrolled',
-  'That isn\'t this computer\'s recovery key': 'auth-prompt-wrong-recovery-key',
-};
-const WAITING_ICONS: Record<string, string> = {
-  'Plug in your security key': 'security-key-symbolic',
-  'Touch your security key': 'security-key-symbolic',
-  'Insert your smart card': 'id-card-symbolic',
-};
-const FIELD_HINTS: Partial<Record<Way, string>> = {
-  'security-key': 'auth-prompt-key-pin',
-  'smart-card': 'auth-prompt-card-pin',
-  'recovery-key': 'auth-prompt-recovery-key',
-};
 const SUCCESS_FILL = 260;
 const SUCCESS_HOLD = 320;
 const RETRY_FILL = 420;
@@ -51,21 +25,19 @@ interface Question {
   step: number;
 }
 
+interface AuthPromptOptions {
+  /** Whether the prompt shows whose it is, with their picture and name; without, it fills its width. */
+  person?: boolean;
+}
+
 interface AuthPromptSignals extends St.BoxLayout.SignalSignatures {
+  'changed': () => void;
   'cancelled': () => void;
   'succeeded': () => void;
   'user-name': (name: string) => void;
   'loading': (busy: boolean) => void;
   'use-way': (way: string) => void;
 }
-
-function questionHint(question: string): string {
-  if (PASSWORD_QUESTIONS.includes(question)) return KestrelUi.t('auth-prompt-password');
-  if (question in QUESTIONS) return KestrelUi.t(QUESTIONS[question]);
-  return question.replace(/[:：] *$/, '').trim();
-}
-
-const messageText = (text: string) => (text in MESSAGES ? KestrelUi.t(MESSAGES[text]) : text);
 
 function displayName(user: AccountsService.User | null): string {
   if (!user?.is_loaded) return '';
@@ -74,6 +46,7 @@ function displayName(user: AccountsService.User | null): string {
 
 export const AuthPrompt = GObject.registerClass({
   Signals: {
+    'changed': {},
     'cancelled': {},
     'succeeded': {},
     'user-name': { param_types: [GObject.TYPE_STRING] },
@@ -98,11 +71,11 @@ export const AuthPrompt = GObject.registerClass({
   private ways: Way[] = ['password'];
   private user: AccountsService.User | null = null;
   private readonly avatarWell = new St.Bin({ style_class: 'kestrel-auth-avatar-well' });
-  private readonly ring = new StatusRing(this.avatarWell);
+  private readonly ring: StatusRing | null;
   private readonly nameLabel = new St.Label({ name: 'kestrel-auth-name', style_class: 'kestrel-auth-name', x_align: Clutter.ActorAlign.START });
   private readonly method = new MethodArea();
 
-  constructor(private readonly authentication: PromptAuthentication) {
+  constructor(private readonly authentication: PromptAuthentication, { person = true }: AuthPromptOptions = {}) {
     super({
       name: 'kestrel-auth',
       style_class: 'kestrel-auth',
@@ -118,8 +91,13 @@ export const AuthPrompt = GObject.registerClass({
       'succeeded', () => this.succeed(),
       this);
 
-    this.add_child(this.ring);
-    this.add_child(this.nameLabel);
+    this.ring = person ? new StatusRing(this.avatarWell) : null;
+    if (this.ring) {
+      this.add_child(this.ring);
+      this.add_child(this.nameLabel);
+    } else {
+      this.method.fillWidth();
+    }
     this.add_child(this.method);
 
     const { field } = this.method;
@@ -127,6 +105,7 @@ export const AuthPrompt = GObject.registerClass({
     field.connect('back', () => this.cancel());
     field.connect('changed', () => {
       if (field.text) this.method.fadeMessage();
+      this.emit('changed');
     });
     this.method.connect('use-way', (_method, way: string) => (way === 'password' ? this.usePassword('') : this.emit('use-way', way)));
 
@@ -194,6 +173,7 @@ export const AuthPrompt = GObject.registerClass({
    * prompt opens on it without showing another first.
    */
   setWays(ways: Way[], way: Way): void {
+    if (way === 'fingerprint' && this.way !== way) this.method.field.clear();
     this.ways = ways;
     this.way = way;
     this.method.setWays(ways, way);
@@ -254,7 +234,7 @@ export const AuthPrompt = GObject.registerClass({
     if (this.successId) return;
     this.question = null;
     this.reactive = false;
-    this.ring.fill(1, SUCCESS_FILL);
+    this.ring?.fill(1, SUCCESS_FILL);
     this.successId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SUCCESS_HOLD, () => {
       this.successId = 0;
       this.emit('succeeded');
@@ -266,15 +246,15 @@ export const AuthPrompt = GObject.registerClass({
     if (this.method.field.waiting) return;
     switch (state.kind) {
     case 'retry':
-      this.ring.fill(0.36, RETRY_FILL);
+      this.ring?.fill(0.36, RETRY_FILL);
       break;
     case 'no-match':
-      this.ring.fail();
+      this.ring?.fail();
       break;
     case 'match':
       break;
     default:
-      this.ring.clear();
+      this.ring?.clear();
     }
   }
 
@@ -289,7 +269,7 @@ export const AuthPrompt = GObject.registerClass({
     this.method.field.canGoBack = this.canGoBack || (this.question?.step ?? 0) > 1;
   }
 
-  private submit(): void {
+  submit(): void {
     const { field } = this.method;
     if (field.waiting) return;
 
@@ -342,10 +322,10 @@ export const AuthPrompt = GObject.registerClass({
   private onFailed(authError: boolean, description: string): void {
     if (!authError) console.warn(`Authentication did not complete: ${description}`);
     this.method.waitFor(null);
-    const password = this.question?.secret && PASSWORD_QUESTIONS.includes(this.question.text);
+    const password = this.question?.secret && isPasswordQuestion(this.question.text);
     this.method.setMessage(this.told ?? KestrelUi.t(password ? 'auth-prompt-wrong-password' : 'auth-prompt-failed'), true);
     this.told = null;
-    this.ring.fail();
+    this.ring?.fail();
     this.method.field.shake();
     KestrelUi.playSound('error');
     this.question = null;
@@ -365,9 +345,9 @@ export const AuthPrompt = GObject.registerClass({
   private setBusy(busy: boolean): void {
     this.method.field.waiting = busy;
     if (busy) {
-      this.ring.sweep();
+      this.ring?.sweep();
     } else {
-      if (!this.successId) this.ring.clear();
+      if (!this.successId) this.ring?.clear();
       this.focus();
     }
     this.emit('loading', busy);

@@ -64,7 +64,6 @@ auth-prompt-show-password = Afficher le mot de passe
 
 polkit-administrator = Administrateur
 polkit-cancel = Annuler
-polkit-failed = Cela n’a pas fonctionné. Réessayez.
 
 ## Log out, power off and restart dialog
 

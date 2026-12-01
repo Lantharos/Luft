@@ -64,7 +64,6 @@ auth-prompt-show-password = Jelszó megjelenítése
 
 polkit-administrator = Rendszergazda
 polkit-cancel = Mégse
-polkit-failed = Ez nem sikerült. Próbálja újra.
 
 ## Log out, power off and restart dialog
 

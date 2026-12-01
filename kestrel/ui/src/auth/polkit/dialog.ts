@@ -8,17 +8,20 @@ import St from 'gi://St';
 
 import * as KestrelUi from '../../kestrelUi.js';
 import { appIcon } from '../../appearance/icons/appIcons.js';
+import { getLoginManager } from '../../session/actions/loginManager.js';
 import { identifyProcess, launchingApp, verifiedApp } from '../../shared/apps/identity.js';
 import { MessageDialogContent } from '../../shared/dialogs/dialog.js';
 import { ModalDialog, State } from '../../shared/dialogs/modalDialog.js';
-import type { FingerprintState } from '../prompt/fingerprintState.js';
+import type { SignInMethod } from '../lockScreen/signInMethod.js';
+import { AuthPrompt } from '../prompt/authPrompt.js';
+import { matchShown } from '../prompt/fingerprintGlyph.js';
+import { PromptFingerprint } from '../prompt/promptFingerprint.js';
+import { allowsPassword, fetchWays, pickMethod, usableWays } from '../prompt/ways.js';
 import { Administrators } from './administrators.js';
-import { Conversations } from './conversations.js';
-import { PolkitMethods } from './methods.js';
+import { PolkitAuthentication } from './authentication.js';
 
 const APP_ICON_SIZE = 44;
 const DEFAULT_ICON = 'security-high-symbolic';
-const PASSWORD_QUESTIONS = ['Password:', 'Password: '];
 const ROOT = 0;
 
 export interface Request {
@@ -29,8 +32,6 @@ export interface Request {
   uids: number[];
   details: Record<string, string>;
 }
-
-type Choice = 'fingerprint' | 'password' | null;
 
 const ME = new Gio.Credentials().get_unix_user();
 
@@ -52,16 +53,16 @@ function header({ message, iconName, details }: Request): MessageDialogContent {
   return content;
 }
 
-function questionHint(question: string): string {
-  return PASSWORD_QUESTIONS.includes(question) ? KestrelUi.t('auth-prompt-password') : question.replace(/[:：] *$/, '').trim();
-}
-
 export namespace AuthenticationDialog {
   export interface Signals extends ModalDialog.Signals {
     'done': (dismissed: boolean) => void;
   }
 }
 
+/**
+ * Asks an administrator to allow a change, in the same ways the lock screen offers: a security
+ * key, a smart card, a fingerprint or the password, opening on the best one they have.
+ */
 export class AuthenticationDialog extends ModalDialog {
   static [GObject.signals] = {
     'done': { param_types: [GObject.TYPE_BOOLEAN] },
@@ -74,53 +75,61 @@ export class AuthenticationDialog extends ModalDialog {
   declare connect: GObject.SignalMethods<this, AuthenticationDialog.Signals>['connect'];
   declare emit: GObject.SignalMethods<this, AuthenticationDialog.Signals>['emit'];
 
-  private readonly conversations: Conversations;
-  private readonly methods = new PolkitMethods();
+  private readonly authentication: PolkitAuthentication;
+  private readonly reader: PolkitAuthentication;
+  private readonly fingerprint: PromptFingerprint;
+  private readonly authPrompt: AuthPrompt;
   private readonly allowButton: St.Button;
   private user: AccountsService.User | null = null;
   private uid = ROOT;
-  private choice: Choice = null;
+  private ways: SignInMethod[] = ['password'];
+  private way: SignInMethod = 'password';
+  private running: string | null = null;
   private confirming = false;
-  private askedPassword = false;
   private finished = false;
   private announced = false;
   private holdId = 0;
 
   constructor(private readonly request: Request) {
     super({ styleClass: 'prompt-dialog polkit-dialog', prompt: true });
-    this.conversations = new Conversations(request.cookie);
+
+    const choices = administrators(request.uids);
+    const chosen = request.uids.includes(ME) ? ME : choices[0];
+    this.authentication = new PolkitAuthentication(request.cookie, 'password');
+    this.reader = new PolkitAuthentication(request.cookie, 'fingerprint');
+    this.authPrompt = new AuthPrompt(this.authentication, { person: false });
+    this.authPrompt.set({ x_expand: true, x_align: Clutter.ActorAlign.FILL });
+    this.fingerprint = new PromptFingerprint({
+      userName: '',
+      conversation: this.reader,
+      promptShown: () => true,
+      chosen: () => this.way === 'fingerprint',
+      passwordAllowed: () => allowsPassword(this.ways),
+      unlock: () => this.recognized(),
+    });
+    this.fingerprint.attach(this.authPrompt);
 
     const content = header(request);
     const form = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'kestrel-dialog-form' });
     content.add_child(form);
     this.contentLayout.add_child(content);
-
-    const choices = administrators(request.uids);
-    const chosen = request.uids.includes(ME) ? ME : choices[0];
     if (chosen !== ME) {
       const people = new Administrators(choices, chosen);
       people.connect('chosen', (_people, uid) => this.select(uid));
       form.add_child(people);
     }
-    form.add_child(this.methods);
+    form.add_child(this.authPrompt);
 
     this.addButton({ label: KestrelUi.t('polkit-cancel'), action: () => this.cancel(), key: Clutter.KEY_Escape });
     this.allowButton = this.addButton({ label: KestrelUi.t('polkit-allow'), action: () => this.allow(), reactive: false });
     this.allowButton.add_style_class_name('suggested-action');
     this.allowButton.bind_property('reactive', this.allowButton, 'can-focus', GObject.BindingFlags.SYNC_CREATE);
 
-    this.methods.entry.clutter_text.connect('text-changed', () => this.syncAllow());
-    this.methods.connect('submit', () => this.allow());
-    this.methods.connect('use-password', (_methods, typed) => this.usePassword(typed));
-    this.methods.connect('use-fingerprint', () => this.useFingerprint());
-
-    this.conversations.connectObject(
-      'fingerprint', (_conversations: Conversations, state: FingerprintState) => this.onFingerprint(state),
-      'question', (_conversations: Conversations, text: string, echoOn: boolean) => this.onQuestion(text, echoOn),
-      'message', (_conversations: Conversations, text: string, isError: boolean) => this.onMessage(text, isError),
-      'failed', () => this.onFailed(),
-      'succeeded', () => this.onSucceeded(),
-      this);
+    this.authPrompt.connect('changed', () => this.syncAllow());
+    this.authPrompt.connect('cancelled', () => this.cancel());
+    this.authPrompt.connect('use-way', (_prompt, way: string) => this.choose(way as SignInMethod));
+    this.authPrompt.connect('succeeded', () => this.finish(false));
+    getLoginManager().connectObject('lid-changed', () => this.pickAgain(), this);
 
     this.connect('closed', () => this.release());
     this.connect('notify::state', () => {
@@ -146,120 +155,101 @@ export class AuthenticationDialog extends ModalDialog {
     this.user?.disconnectObject(this);
     this.user = AccountsService.UserManager.get_default().get_user_by_id(uid);
     this.confirming = false;
-    this.choice = null;
-    this.methods.entry.text = '';
-    this.methods.setMessage(null, false);
-    this.user.connectObject('notify::is-loaded', () => this.begin(), this);
-    if (this.user.is_loaded) this.begin();
+    this.running = null;
+    this.authentication.cancel();
+    this.fingerprint.cancel();
+    this.fingerprint.enrolled = false;
+    const identity = Polkit.UnixUser.new(uid);
+    this.authentication.identity = identity;
+    this.reader.identity = identity;
+    this.user.connectObject('notify::is-loaded', () => void this.begin(), this);
+    if (this.user.is_loaded) void this.begin();
   }
 
-  private begin(): void {
-    this.user!.disconnectObject(this);
-    if (this.user!.get_password_mode() === AccountsService.UserPasswordMode.NONE) {
+  private async begin(): Promise<void> {
+    const uid = this.uid;
+    const user = this.user!;
+    user.disconnectObject(this);
+    if (user.get_password_mode() === AccountsService.UserPasswordMode.NONE) {
       this.confirming = true;
-      this.methods.hide();
+      this.authPrompt.hide();
       this.syncAllow();
       this.appear();
       return;
     }
-    this.conversations.begin(Polkit.UnixUser.new(this.uid));
+    const ways = await fetchWays(uid);
+    if (uid !== this.uid || this.finished) return;
+    this.ways = ways;
+    this.fingerprint.enrolled = ways.includes('fingerprint');
+    this.use(pickMethod(ways, null, getLoginManager().lidClosed));
+    this.fingerprint.start();
+    this.converse();
+    this.appear();
+  }
+
+  private pickAgain(): void {
+    if (!this.authPrompt.typed) this.choose(pickMethod(this.ways, null, getLoginManager().lidClosed));
+  }
+
+  private use(way: SignInMethod): void {
+    this.way = way;
+    this.authPrompt.setWays(usableWays(this.ways, getLoginManager().lidClosed), way);
+    this.fingerprint.sync(true);
+  }
+
+  private choose(way: SignInMethod): void {
+    this.use(way);
+    if (way === 'fingerprint') this.fingerprint.start();
+    this.converse();
+  }
+
+  /**
+   * Runs the rules for the chosen way: the password's beside the fingerprint reader when the
+   * password may confirm it, nothing else beside the reader when it may not.
+   */
+  private converse(): void {
+    const way = this.way === 'fingerprint' ? (allowsPassword(this.ways) ? 'password' : null) : this.way;
+    if (way === this.running) return;
+    this.running = way;
+    if (!way) {
+      this.authentication.cancel();
+      return;
+    }
+    this.authentication.way = way;
+    this.authPrompt.begin(this.user!.get_user_name());
   }
 
   private appear(): void {
-    if (this.open()) return;
-    log(`polkitAuthenticationAgent: Failed to show modal dialog. Dismissing authentication request for action-id ${this.request.actionId} cookie ${this.request.cookie}`);
-    this.finish(true);
-  }
-
-  private focusMethod(): void {
-    const target = this.methods.focusTarget;
-    this.setInitialKeyFocus(target);
-    if (this.state === State.OPENED || this.state === State.OPENING) target.grab_key_focus();
-  }
-
-  private onFingerprint(state: FingerprintState): void {
-    const listening = state.kind !== 'idle' && state.kind !== 'unavailable';
-    const wasShown = this.methods.showsFingerprint;
-    if (state.kind === 'unavailable' && this.choice === 'fingerprint') this.choice = null;
-    this.methods.present(state, listening && this.choice !== 'password');
-    if (state.kind === 'idle') return;
-    this.methods.show();
-    if (wasShown !== this.methods.showsFingerprint) this.focusMethod();
-    this.appear();
-  }
-
-  private onQuestion(text: string, echoOn: boolean): void {
-    this.askedPassword = PASSWORD_QUESTIONS.includes(text);
-    this.methods.setQuestion(questionHint(text), echoOn);
-    this.methods.entry.reactive = true;
-    this.methods.show();
-    this.syncAllow();
-    if (!this.methods.showsFingerprint) this.focusMethod();
-    this.appear();
-  }
-
-  private onMessage(text: string, isError: boolean): void {
-    this.methods.setMessage(text, isError);
-    this.appear();
-  }
-
-  private onFailed(): void {
-    this.methods.entry.text = '';
-    this.methods.entry.reactive = true;
-    this.methods.reject(KestrelUi.t(this.askedPassword ? 'auth-prompt-wrong-password' : 'polkit-failed'));
-    KestrelUi.playSound('error');
-    this.syncAllow();
-  }
-
-  private onSucceeded(): void {
-    const remaining = this.methods.matchRemaining;
-    if (!remaining) {
-      this.finish(false);
+    if (!this.open()) {
+      log(`polkitAuthenticationAgent: Failed to show modal dialog. Dismissing authentication request for action-id ${this.request.actionId} cookie ${this.request.cookie}`);
+      this.finish(true);
       return;
     }
+    this.authPrompt.focus();
+  }
+
+  private recognized(): void {
+    this.authentication.cancel();
     this.reactive = false;
-    this.holdId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, remaining, () => {
+    this.holdId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, matchShown(), () => {
       this.holdId = 0;
       this.finish(false);
       return GLib.SOURCE_REMOVE;
     });
   }
 
-  private usePassword(typed: string): void {
-    this.choice = 'password';
-    this.conversations.usePassword();
-    this.methods.present(this.conversations.fingerprint, false);
-    const { entry } = this.methods;
-    if (typed) entry.clutter_text.insert_text(typed, entry.clutter_text.cursor_position);
-    this.focusMethod();
-  }
-
-  private useFingerprint(): void {
-    this.choice = 'fingerprint';
-    this.methods.entry.text = '';
-    this.methods.setMessage(null, false);
-    if (this.conversations.fingerprint.kind === 'unavailable') this.conversations.tryFingerprint();
-    else this.onFingerprint(this.conversations.fingerprint);
-  }
-
   private allow(): void {
-    if (this.confirming) {
-      this.confirming = false;
-      this.conversations.begin(Polkit.UnixUser.new(this.uid));
+    if (!this.confirming) {
+      this.authPrompt.submit();
       return;
     }
-    const { entry } = this.methods;
-    if (!entry.text || !entry.reactive || this.methods.showsFingerprint) return;
-    const response = entry.text;
-    entry.text = '';
-    entry.reactive = false;
-    this.methods.setMessage(null, false);
-    this.syncAllow();
-    this.conversations.answer(response);
+    this.confirming = false;
+    this.authentication.way = 'password';
+    this.authPrompt.begin(this.user!.get_user_name());
   }
 
   private syncAllow(): void {
-    this.allowButton.reactive = this.confirming || (!this.methods.showsFingerprint && this.methods.entry.reactive && this.methods.entry.text !== '');
+    this.allowButton.reactive = this.confirming || this.authPrompt.typed;
   }
 
   private finish(dismissed: boolean): void {
@@ -272,8 +262,8 @@ export class AuthenticationDialog extends ModalDialog {
     if (this.holdId) GLib.source_remove(this.holdId);
     this.holdId = 0;
     this.user?.disconnectObject(this);
-    this.conversations.disconnectObject(this);
-    this.conversations.cancel();
-    this.methods.entry.text = '';
+    getLoginManager().disconnectObject(this);
+    this.authentication.destroy();
+    this.fingerprint.destroy();
   }
 }

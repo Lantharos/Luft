@@ -64,7 +64,6 @@ auth-prompt-show-password = Rodyti slaptažodį
 
 polkit-administrator = Administratorius
 polkit-cancel = Atšaukti
-polkit-failed = Nepavyko. Bandykite dar kartą.
 
 ## Log out, power off and restart dialog
 

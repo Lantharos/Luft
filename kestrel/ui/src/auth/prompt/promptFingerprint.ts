@@ -1,17 +1,19 @@
 import { getLoginManager } from '../../session/actions/loginManager.js';
-import type { AuthPrompt } from '../prompt/authPrompt.js';
-import { FingerprintAuthentication } from '../prompt/fingerprint.js';
+import type { AuthPrompt } from './authPrompt.js';
+import { FingerprintAuthentication, type FingerprintConversation } from './fingerprint.js';
 
-interface LockFingerprintOptions {
+interface PromptFingerprintOptions {
   userName: string;
+  conversation?: FingerprintConversation;
   promptShown: () => boolean;
   chosen: () => boolean;
   passwordAllowed: () => boolean;
   unlock: () => void;
 }
 
-export class LockFingerprint {
-  private readonly fingerprint = new FingerprintAuthentication();
+/** The fingerprint reader beside a prompt, listening while the prompt shows or before it does. */
+export class PromptFingerprint {
+  private readonly fingerprint: FingerprintAuthentication;
   private readonly loginManager = getLoginManager();
   private readonly userName: string;
   private readonly promptShown: () => boolean;
@@ -20,7 +22,8 @@ export class LockFingerprint {
   private prompt: AuthPrompt | null = null;
   enrolled = false;
 
-  constructor({ userName, promptShown, chosen, passwordAllowed, unlock }: LockFingerprintOptions) {
+  constructor({ userName, conversation, promptShown, chosen, passwordAllowed, unlock }: PromptFingerprintOptions) {
+    this.fingerprint = new FingerprintAuthentication(conversation);
     this.userName = userName;
     this.promptShown = promptShown;
     this.chosen = chosen;

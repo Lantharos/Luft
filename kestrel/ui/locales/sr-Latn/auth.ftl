@@ -64,7 +64,6 @@ auth-prompt-show-password = Prikaži lozinku
 
 polkit-administrator = Administrator
 polkit-cancel = Otkaži
-polkit-failed = Nije uspelo. Pokušajte ponovo.
 
 ## Log out, power off and restart dialog
 

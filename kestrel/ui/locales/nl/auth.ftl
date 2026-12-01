@@ -64,7 +64,6 @@ auth-prompt-show-password = Wachtwoord tonen
 
 polkit-administrator = Beheerder
 polkit-cancel = Annuleren
-polkit-failed = Dat werkte niet. Probeer het opnieuw.
 
 ## Log out, power off and restart dialog
 

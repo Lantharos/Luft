@@ -64,7 +64,6 @@ auth-prompt-show-password = Afișează parola
 
 polkit-administrator = Administrator
 polkit-cancel = Anulează
-polkit-failed = Nu a funcționat. Încercați din nou.
 
 ## Log out, power off and restart dialog
 

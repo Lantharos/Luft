@@ -171,6 +171,19 @@ RUN --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
 FROM scratch AS cursors
 COPY --from=cursors-build /stage /stage
 
+FROM builder AS fido-metadata-build
+ARG MDS
+COPY --from=sources . /src/
+COPY os/image/parts/stages/fido-metadata.sh os/image/parts/stages/workspace.ts /src/os/image/parts/stages/
+RUN --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
+    --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
+    --mount=type=bind,from=fido-metadata,source=blob.jwt,target=/run/fido-metadata.jwt \
+    bun /src/os/image/parts/stages/workspace.ts /src && \
+    CARGO_TARGET_DIR=/var/tmp/fido-metadata /src/os/image/parts/stages/fido-metadata.sh /stage /run/fido-metadata.jwt "${MDS}"
+
+FROM scratch AS fido-metadata
+COPY --from=fido-metadata-build /stage /stage
+
 FROM builder AS services-build
 COPY --from=sources . /src/
 COPY os/image/parts/components /src/os/image/parts/components/

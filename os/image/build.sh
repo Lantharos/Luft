@@ -40,10 +40,11 @@ ships inside the startup image, so it moves out of the systems into
 localhost/luft-kernel:$FEDORA, where os/image/seal.sh takes it from.
 
 The image is put together from parts: Kestrel, the boot services, Luft's cursors, the patched
-bootc and xdg-desktop-portal, the web runtime, Helium, Zypak, the Twemoji font, the system
-services, each app, the schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's built from,
+bootc and xdg-desktop-portal, the web runtime, Helium, Zypak, the Twemoji font, what the FIDO
+Alliance's Metadata Service says about each model of security key, the system services, each app, the schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's built from,
 the Fedora image's digest and the CEF build included, in LUFT_PARTS (default localhost/luft-parts),
-so a build only makes the parts that changed. LUFT_REBUILD=1 makes every part again. Parts in a registry are
+so a build only makes the parts that changed. Each build fetches the Metadata Service's blob
+once, into LUFT_IMAGE_CACHE, and makes the security key models again when it changed. LUFT_REBUILD=1 makes every part again. Parts in a registry are
 signed without a key as they're pushed, as LUFT_PARTS_SIGNER (the workflow that builds them), and a part
 that isn't signed by it counts as missing. Compilers keep their caches in
 LUFT_IMAGE_CACHE (default ~/.cache/luft-image), shared by every checkout.
@@ -90,6 +91,12 @@ require_keys() {
 signed_by() {
   require_keys LUFT_SECUREBOOT_CERT
   openssl x509 -in "$LUFT_SECUREBOOT_CERT" -noout -fingerprint -sha256 | tr ' ' _
+}
+
+resolve_fido_metadata() {
+  mkdir -p "$cache/fido-metadata"
+  curl -fsSL --retry 8 --retry-all-errors -o "$cache/fido-metadata/blob.jwt" https://mds3.fidoalliance.org/
+  sha256sum "$cache/fido-metadata/blob.jwt" | cut -d' ' -f1
 }
 
 resolve_cef() {
@@ -175,6 +182,7 @@ part_target() {
     portal) echo "portal PORTAL=$(repo_version xdg-desktop-portal)" ;;
     runtime) echo "runtime CEF=$cef" ;;
     store) echo "store STORE=$(store_versions)" ;;
+    fido-metadata) echo "fido-metadata MDS=$fido_metadata" ;;
     boot | nvidia) echo "$1 SIGNED_BY=$(signed_by)" ;;
     *) echo "$1" ;;
   esac
@@ -271,6 +279,7 @@ build_part() {
     require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
     options+=(--secret "id=secureboot-key,src=$LUFT_SECUREBOOT_KEY" --secret "id=secureboot-cert,src=$LUFT_SECUREBOOT_CERT")
   fi
+  [[ "$name" != fido-metadata ]] || options+=(--build-context "fido-metadata=$cache/fido-metadata")
   [[ "$ref" == localhost/* ]] || options+=(--label org.opencontainers.image.source=https://github.com/Lantharos/Luft)
   cache_dirs "$cache/work/$work"
   sources="$(mktemp -d "${TMPDIR:-/var/tmp}/luft-sources.XXXXXX")"
@@ -471,12 +480,13 @@ case "${1:-luft}" in
   base) resolve_base ;;
   cef) resolve_cef ;;
   store) resolve_store ;;
-  plan) base="$(resolve_base)"; cef="$(resolve_cef)"; store="$(resolve_store)"; snapshot_tree; plan "${@:2}" ;;
+  plan) base="$(resolve_base)"; cef="$(resolve_cef)"; store="$(resolve_store)"; fido_metadata="$(resolve_fido_metadata)"; snapshot_tree; plan "${@:2}" ;;
   part)
     (($# >= 2)) || { usage >&2; exit 2; }
     base="$(resolve_base)"
     [[ "$2" != runtime ]] || cef="$(resolve_cef)"
     [[ "$2" != store ]] || store="$(resolve_store)"
+    [[ "$2" != fido-metadata ]] || fido_metadata="$(resolve_fido_metadata)"
     podman_options=("${@:3}")
     ! is_signed "$2" || require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
     snapshot_tree
@@ -488,6 +498,7 @@ case "${1:-luft}" in
     base="$(resolve_base)"
     [[ "$2" != runtime ]] || cef="$(resolve_cef)"
     [[ "$2" != store ]] || store="$(resolve_store)"
+    [[ "$2" != fido-metadata ]] || fido_metadata="$(resolve_fido_metadata)"
     podman_options=()
     ! is_signed "$2" || require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
     snapshot_tree
@@ -497,6 +508,7 @@ case "${1:-luft}" in
     base="$(resolve_base)"
     cef="$(resolve_cef)"
     store="$(resolve_store)"
+    fido_metadata="$(resolve_fido_metadata)"
     variants=()
     while [[ "${1:-}" == luft || "${1:-}" == luft-nvidia ]]; do
       variants+=("$1")

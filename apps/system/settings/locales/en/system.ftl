@@ -117,6 +117,11 @@ settings-users-keys-remove-key = Remove security key
 settings-users-keys-remove-card = Remove smart card
 # Switch beside each security key, off at first
 settings-users-keys-lock = Lock when this key is taken out
+# Under a key added before the organization started checking which model each key is
+settings-users-keys-standing-add-again = Add this key again so your organization can check it
+settings-users-keys-standing-refused = Your organization doesn’t accept this key
+# Button beside a key that must be added again before it signs in
+settings-users-keys-add-again = Add again
 settings-users-keys-remove-key-title = Remove this security key?
 settings-users-keys-remove-card-title = Remove this smart card?
 # Shown when removing a key or card while password sign-in is off

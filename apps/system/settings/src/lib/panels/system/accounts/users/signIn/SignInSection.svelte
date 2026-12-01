@@ -4,11 +4,17 @@
 	import SecurityKey from '@luft/symbols/icons/security-key';
 	import Trash from '@luft/symbols/icons/trash';
 	import { Dialog, IconButton, Row, SecurityKeyDialog, Section, SIGN_IN_WAIT, signInAttempt, Switch } from '@luft/ui';
-	import { commands, type SignInEnrolled, type SignInMethods, type SignInWay } from '#lib/bindings.js';
+	import { commands, type KeyStanding, type SignInEnrolled, type SignInMethods, type SignInWay } from '#lib/bindings.js';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import CardDialog from './CardDialog.svelte';
 
 	type Removing = { kind: 'key' | 'card'; entry: SignInEnrolled };
+
+	const STANDING: Record<KeyStanding, string> = {
+		counts: 'settings-users-keys-lock',
+		'add-again': 'settings-users-keys-standing-add-again',
+		refused: 'settings-users-keys-standing-refused'
+	};
 
 	let methods = $state<SignInMethods | null>(null);
 	let adding = $state<'key' | 'card' | null>(null);
@@ -55,8 +61,12 @@
 	{#if methods.securityKeys.length || methods.smartCards.length}
 		<Section title={t('settings-users-keys')}>
 			{#each methods.securityKeys as key (key.id)}
-				<Row title={key.name || t('settings-users-keys-key')} description={t('settings-users-keys-lock')} icon={SecurityKey}>
-					<Switch checked={key.lockOnRemoval} label={t('settings-users-keys-lock')} onchange={(lock) => void setLock(key.id, lock)} />
+				<Row title={key.name || t('settings-users-keys-key')} description={t(STANDING[key.standing])} icon={SecurityKey}>
+					{#if key.standing === 'counts'}
+						<Switch checked={key.lockOnRemoval} label={t('settings-users-keys-lock')} onchange={(lock) => void setLock(key.id, lock)} />
+					{:else if key.standing === 'add-again'}
+						<button type="button" class="button" onclick={() => (adding = 'key')}>{t('settings-users-keys-add-again')}</button>
+					{/if}
 					<IconButton icon={Trash} label={t('settings-users-keys-remove-key')} onclick={() => (removing = { kind: 'key', entry: key })} />
 				</Row>
 			{/each}

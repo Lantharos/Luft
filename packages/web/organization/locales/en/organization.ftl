@@ -40,6 +40,7 @@ organization-managed-crash-reports-never = Crash reports are never sent
 organization-managed-sign-in-ways = People sign in with { $ways }
 organization-managed-password-stays = Nobody can turn off their password
 organization-managed-security-keys = Only security keys the organization chose can be added
+organization-managed-key-attestation = Security keys must prove who made them
 organization-managed-card-issuers = Only the organization’s smart cards can be added
 organization-managed-taken-out-lock = Taking out a smart card locks the computer
 organization-managed-taken-out-sign-out = Taking out a smart card signs out

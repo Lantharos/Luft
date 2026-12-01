@@ -43,6 +43,10 @@ pub enum SignInRefusal {
     TimedOut,
     AlreadyEnrolled,
     NothingElse,
+    KeyNotAllowed,
+    KeyUnverified,
+    KeyCompromised,
+    Managed,
     Failed,
 }
 
@@ -65,6 +69,10 @@ fn refusal(error: &zbus::Error) -> Option<SignInRefusal> {
         "TimedOut" => SignInRefusal::TimedOut,
         "AlreadyEnrolled" => SignInRefusal::AlreadyEnrolled,
         "NothingElse" => SignInRefusal::NothingElse,
+        "KeyNotAllowed" => SignInRefusal::KeyNotAllowed,
+        "KeyUnverified" => SignInRefusal::KeyUnverified,
+        "KeyCompromised" => SignInRefusal::KeyCompromised,
+        "Managed" => SignInRefusal::Managed,
         _ => SignInRefusal::Failed,
     })
 }

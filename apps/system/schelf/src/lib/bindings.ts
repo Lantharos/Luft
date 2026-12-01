@@ -968,6 +968,16 @@ export type SignInPolicy = {
 	"password-off": boolean,
 	/**  The AAGUIDs of the only models of security key that may be added. */
 	"security-keys": string[] | null,
+	/**
+	 *  Whether a security key must prove its model with its maker's certificate before it's
+	 *  added, and only keys that did count.
+	 */
+	"key-attestation": boolean,
+	/**
+	 *  The certificates, in PEM, of authorities whose keys prove their model besides the makers
+	 *  the FIDO Alliance lists, such as the organization's own.
+	 */
+	"key-attestation-roots": string[] | null,
 	/**  The certificates, in PEM, of the only authorities whose smart cards may be added. */
 	"card-issuers": string[] | null,
 	"taken-out": TakenOut | null,

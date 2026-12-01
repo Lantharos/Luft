@@ -9,12 +9,32 @@ use zbus::proxy::MethodFlags;
 use zbus::zvariant::DynamicDeserialize;
 
 type Listed = Vec<(String, String)>;
-type ListedKeys = Vec<(String, String, bool)>;
+type ListedKeys = Vec<(String, String, bool, String)>;
 
 #[derive(Serialize, Type)]
 struct SignInEnrolled {
     id: String,
     name: String,
+}
+
+/// Whether a key counts, must be added again so the organization can check its model, or
+/// doesn't count under the organization's policy.
+#[derive(Serialize, Type)]
+#[serde(rename_all = "kebab-case")]
+enum KeyStanding {
+    Counts,
+    AddAgain,
+    Refused,
+}
+
+impl KeyStanding {
+    fn of(name: &str) -> Self {
+        match name {
+            "add-again" => Self::AddAgain,
+            "refused" => Self::Refused,
+            _ => Self::Counts,
+        }
+    }
 }
 
 #[derive(Serialize, Type)]
@@ -23,6 +43,7 @@ struct SignInKey {
     id: String,
     name: String,
     lock_on_removal: bool,
+    standing: KeyStanding,
 }
 
 #[derive(Serialize, Type)]
@@ -87,10 +108,11 @@ async fn methods(Empty {}: Empty) -> Result<SignInMethods, String> {
     Ok(SignInMethods {
         security_keys: keys
             .into_iter()
-            .map(|(id, name, lock_on_removal)| SignInKey {
+            .map(|(id, name, lock_on_removal, standing)| SignInKey {
                 id,
                 name,
                 lock_on_removal,
+                standing: KeyStanding::of(&standing),
             })
             .collect(),
         smart_cards: cards

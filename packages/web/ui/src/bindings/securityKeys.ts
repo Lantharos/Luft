@@ -22,4 +22,4 @@ export type FoundSecurityKey = {
 export type SignInChange = { outcome: "done" } | { outcome: "refused"; refusal: SignInRefusal };
 
 /**  Why adding or changing failed, for the page to say in its own words. */
-export type SignInRefusal = "not-authorized" | "no-key" | "no-card" | "wrong-pin" | "blocked" | "pin-too-simple" | "timed-out" | "already-enrolled" | "nothing-else" | "failed";
+export type SignInRefusal = "not-authorized" | "no-key" | "no-card" | "wrong-pin" | "blocked" | "pin-too-simple" | "timed-out" | "already-enrolled" | "nothing-else" | "key-not-allowed" | "key-unverified" | "key-compromised" | "managed" | "failed";

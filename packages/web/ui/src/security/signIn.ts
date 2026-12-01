@@ -14,6 +14,10 @@ const REFUSALS: Record<SignInRefusal, string> = {
 	'timed-out': 'ui-sign-in-timed-out',
 	'already-enrolled': 'ui-sign-in-already-added',
 	'nothing-else': 'ui-sign-in-nothing-else',
+	'key-not-allowed': 'ui-sign-in-key-not-allowed',
+	'key-unverified': 'ui-sign-in-key-unverified',
+	'key-compromised': 'ui-sign-in-key-compromised',
+	managed: 'ui-sign-in-managed',
 	failed: 'ui-sign-in-failed'
 };
 

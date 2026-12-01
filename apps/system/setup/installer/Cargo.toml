@@ -12,6 +12,9 @@ anyhow.workspace = true
 futures-util.workspace = true
 getrandom.workspace = true
 clap.workspace = true
+composefs.workspace = true
+composefs-oci.workspace = true
+containers-image-proxy.workspace = true
 libc.workspace = true
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
@@ -26,7 +29,7 @@ luft-variant.workspace = true
 luft-windows.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
+tokio = { workspace = true, features = ["io-util", "macros", "rt", "rt-multi-thread", "sync", "time"] }
 toml.workspace = true
 toml_edit.workspace = true
 zbus = { workspace = true, features = ["service", "tokio"] }

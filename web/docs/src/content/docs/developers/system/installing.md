@@ -28,6 +28,19 @@ The stick keeps both images in a read-only image store that the live session add
 
 When the drive's EFI system partition is smaller than 1 GB, as Windows' usually is, the installer adds a 2 GB XBOOTLDR partition in front of Luft's for the startup images and boot entries. bootc uses it for them since 1.17.5.
 
+## Installing the newest version
+
+A stick can be weeks old, so when the computer is online as copying starts, the installer installs the newest image of the stick's channel from `target` instead, and uses the stick as a cache for it:
+
+1. It opens `target` in the registry through skopeo with a policy of its own: the rules `/etc/containers/policy.json` sets for that repository, the same signatures updates check, with everything else refused. An image without them, a repository the policy doesn't require signatures for, or no answer within 15 seconds means the stick's image is installed, as it would be offline.
+2. It installs the registry's image only when its `org.opencontainers.image.version` is newer than the stick's, both are nightlies or both releases, and both have NVIDIA's driver or neither (`com.lantharos.nvidia-driver`).
+3. It opens the new system's composefs repository the way bootc creates it, and fills it from both sides at once, four layers at a time each: the layers the two images share come from the stick, matched by their uncompressed digest, and only the others download. skopeo checks every layer against its digest before it's kept.
+4. With every layer there, it stores the image's configuration next to them and writes an OCI layout with only the manifest and configuration into the scratch folder on the new drive. bootc installs from that layout, finds every layer already in the repository, and builds the system without another download. The repository folder is bind-mounted onto itself, like the scratch folder, since bootc wants an empty root.
+
+When a layer fails to download, or nothing arrives for 30 seconds, the installer gives up on the download and bootc installs the stick's image, finding the shared layers already copied. bootc only ever installs one complete image, so a system is never half the stick's and half the newer one. Layers that downloaded for nothing stay in the repository until the first update collects them.
+
+The progress bar follows whichever side is further behind while both run, and bootc's own work after them.
+
 ## The live session
 
 The stick's kernel command line has `rd.live.image`, which is how the installer knows where it runs. greetd signs in the passwordless `live` account with `kestrel-session --setup` as its `initial_session`, polkit allows that account everything, and Install Luft appears in Gust only there.

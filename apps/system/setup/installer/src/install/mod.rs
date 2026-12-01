@@ -1,6 +1,7 @@
 pub mod configure;
 mod copy;
 pub mod drive;
+mod newest;
 mod replace;
 mod startup;
 pub mod windows;

@@ -40,6 +40,9 @@ fn main() {
         .iter()
         .find(|command| args.iter().any(|arg| arg == command.flag))
     else {
+        if rover_lib::browsing_refused() {
+            return;
+        }
         rover_lib::run_app();
     };
     match (command.run)() {

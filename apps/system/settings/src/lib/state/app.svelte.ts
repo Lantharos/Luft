@@ -5,6 +5,7 @@ import { appearance, keepWindowState } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import { DEFAULT_PANEL, PANELS, resolveLink, type Panel, type PanelId } from '#lib/panels/registry.js';
 import { hardware } from './hardware.svelte';
+import { policy } from './policy.svelte';
 import { updates } from './updates.svelte';
 
 export interface PanelView {
@@ -80,7 +81,7 @@ class AppStore {
 	}
 
 	async start() {
-		const [state, restored] = await Promise.all([commands.appState(), appWindow.restoredState<Place>(), hardware.start(), updates.start()]);
+		const [state, restored] = await Promise.all([commands.appState(), appWindow.restoredState<Place>(), hardware.start(), updates.start(), policy.ready]);
 		appearance.start(state);
 		await i18n.ready;
 		sabineEvents.singleInstance(({ arguments: args }) => {
@@ -104,10 +105,7 @@ class AppStore {
 	}
 
 	private reopen(place: Place) {
-		if (!PANELS.some((panel) => panel.id === place.panel)) return;
-		this.panel = place.panel;
-		this.section = place.section;
-		return this.show(place.panel);
+		return this.open([place.panel, place.section].filter(Boolean).join('/'));
 	}
 
 	private remember() {

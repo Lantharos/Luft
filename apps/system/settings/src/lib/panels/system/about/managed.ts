@@ -119,6 +119,30 @@ function setup({ network, certificates, printers, appearance, region, settings, 
 	];
 }
 
+function clock(time: string) {
+	const [hours, minutes] = time.split(':').map(Number);
+	return new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(2000, 0, 1, hours, minutes));
+}
+
+function kiosk({ kiosk, 'one-app': oneApp }: Policy): string[] {
+	const shows = kiosk.account && (kiosk.site || kiosk.app);
+	const after = kiosk['reset-after'];
+	const at = kiosk['reset-at'];
+	return [
+		...(shows
+			? [
+					kiosk.site
+						? t('settings-managed-kiosk-site', { account: kiosk.account!, site: kiosk.site })
+						: t('settings-managed-kiosk-app', { account: kiosk.account! }),
+					...(after ? [t('settings-managed-kiosk-reset-after', { duration: longDuration(after) })] : []),
+					...(at ? [t('settings-managed-kiosk-reset-at', { time: clock(at) })] : [])
+				]
+			: []),
+		...counted(oneApp.accounts, 'settings-managed-one-app'),
+		...(oneApp.accounts.length ? [t(oneApp['file-picker'] === 'off' ? 'settings-managed-one-app-files-off' : 'settings-managed-one-app-documents')] : [])
+	];
+}
+
 /** Each setting the organization decided, in plain words; `language` names a locale. */
 export const managed = (policy: Policy, language: (locale: string) => string): string[] => [
 	...screen(policy),
@@ -127,5 +151,6 @@ export const managed = (policy: Policy, language: (locale: string) => string): s
 	...access(policy),
 	...signIn(policy),
 	...devices(policy),
-	...setup(policy, language)
+	...setup(policy, language),
+	...kiosk(policy)
 ];

@@ -47,7 +47,7 @@
 			{/snippet}
 		</ActionRow>
 	{/if}
-	{#each network.wired as wired (wired.device)}
+	{#each hiddenByPolicy('network/ethernet') ? [] : network.wired as wired (wired.device)}
 		<ActionRow
 			title={connections.wiredTitle(wired)}
 			icon={wired.phone ? Smartphone : EthernetPort}

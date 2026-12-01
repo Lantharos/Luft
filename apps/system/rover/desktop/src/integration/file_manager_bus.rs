@@ -87,6 +87,9 @@ fn open_in_rover(uris: &[String], token: Option<&str>) {
 }
 
 pub fn run() -> Result<(), String> {
+    if crate::browsing_refused() {
+        return Ok(());
+    }
     serve_dbus(BUS_NAME, SERVICE_PATH, FileManager)
 }
 

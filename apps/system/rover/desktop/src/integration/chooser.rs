@@ -41,6 +41,7 @@ pub struct ChooserConfig {
     pub files: Vec<String>,
     pub filters: Vec<ChooserFilter>,
     pub filter: Option<u32>,
+    pub root: Option<String>,
 }
 
 #[derive(Debug, Default)]
@@ -92,7 +93,12 @@ impl Choosers {
             .filter(|title| !title.is_empty())
             .unwrap_or(APP_NAME);
         let window = SabineWindow::for_current_app().map_err(|error| error.to_string())?;
-        let mut window = crate::glass_window(window, title, None)
+        let sidebar_width = if config.root.is_some() {
+            0
+        } else {
+            crate::SIDEBAR_WIDTH
+        };
+        let mut window = crate::framed(window, title, None, sidebar_width)
             .content_suffix(format!("#chooser/{request}"))
             .modal(true)
             .on_closed(move |_| closed(request));

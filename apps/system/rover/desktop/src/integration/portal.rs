@@ -7,6 +7,7 @@ use zbus::interface;
 use zbus::{OwnedObjectPath, OwnedVariant, Variant};
 
 use super::chooser::{ChooserConfig, ChooserFilter, ChooserMode, ChooserResponse};
+use super::confinement::{self, Confinement};
 use super::{data_dir, install_dbus_service, serve, write_file};
 use crate::app::state::RoverState;
 
@@ -15,6 +16,7 @@ const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
 const FILE_CHOOSER_INTERFACE: &str = "org.freedesktop.impl.portal.FileChooser";
 const RESPONSE_SUCCESS: u32 = 0;
 const RESPONSE_CANCELLED: u32 = 1;
+const RESPONSE_ENDED: u32 = 2;
 
 type Options = HashMap<String, OwnedVariant>;
 type Results = HashMap<String, OwnedVariant>;
@@ -77,8 +79,12 @@ impl FileChooser {
         options: &Options,
         mode: ChooserMode,
     ) -> zbus::fdo::Result<(u32, Results)> {
+        let confinement = confinement::current();
+        if let Confinement::Nowhere = confinement {
+            return Ok((RESPONSE_ENDED, Results::new()));
+        }
         let filters = option_filters(options);
-        let config = chooser_config(title, options, &filters, mode);
+        let config = confined(chooser_config(title, options, &filters, mode), confinement);
         let state = self.state.clone();
         let answered = tokio::task::spawn_blocking(move || {
             let closing = state.clone();
@@ -90,6 +96,13 @@ impl FileChooser {
         .map_err(|error| zbus::fdo::Error::Failed(error.to_string()))?
         .map_err(zbus::fdo::Error::Failed)?;
         let response = answered.await.unwrap_or_default();
+        if !response
+            .paths
+            .iter()
+            .all(|path| confinement.allows(Path::new(path)))
+        {
+            return Ok((RESPONSE_ENDED, Results::new()));
+        }
         Ok(portal_results(response, filters))
     }
 }
@@ -148,7 +161,24 @@ fn chooser_config(
         filter: option::<Filter>(options, "current_filter")
             .and_then(|current| filters.iter().position(|filter| *filter == current))
             .map(|index| index as u32),
+        root: None,
     }
+}
+
+fn confined(mut config: ChooserConfig, confinement: &Confinement) -> ChooserConfig {
+    let Some(root) = confinement.root() else {
+        return config;
+    };
+    let root = root.to_string_lossy().into_owned();
+    if !config
+        .current_folder
+        .as_deref()
+        .is_some_and(|folder| confinement.allows(Path::new(folder)))
+    {
+        config.current_folder = Some(root.clone());
+    }
+    config.root = Some(root);
+    config
 }
 
 fn portal_results(response: ChooserResponse, mut filters: Vec<Filter>) -> (u32, Results) {

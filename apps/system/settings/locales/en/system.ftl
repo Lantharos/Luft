@@ -56,6 +56,8 @@ settings-users-password = Password
 settings-users-password-set = Set password
 settings-users-administrator = Administrator
 settings-users-standard = Standard account
+settings-users-kiosk = Kiosk, managed by your organization
+settings-users-one-app = Only chosen apps, managed by your organization
 settings-users-others = Other people on this computer
 settings-users-name-title = Change your name
 settings-users-save = Save
@@ -428,6 +430,21 @@ settings-managed-installed-apps = { $count ->
     [one] One app is added for everyone
    *[other] { $count } apps are added for everyone
 }
+# $account is the name of the account the kiosk signs in to
+settings-managed-kiosk-app = { $account } signs in by itself and shows one app full screen
+# $account is the name of the account the kiosk signs in to, $site a web address
+settings-managed-kiosk-site = { $account } signs in by itself and shows only { $site }
+# $duration is how long nobody touched the kiosk, such as "5 minutes"
+settings-managed-kiosk-reset-after = The kiosk starts over after { $duration } without use
+# $time is a time of day, such as "03:00"
+settings-managed-kiosk-reset-at = The kiosk starts over every day at { $time }
+# $count is how many accounts can only open the apps the organization chose
+settings-managed-one-app = { $count ->
+    [one] One account opens only the apps the organization chose
+   *[other] { $count } accounts open only the apps the organization chose
+}
+settings-managed-one-app-documents = Apps on those accounts open and save files only in Documents
+settings-managed-one-app-files-off = Apps on those accounts can’t open or save files
 
 ## Language & Region
 

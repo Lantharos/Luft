@@ -73,6 +73,7 @@ export class FileManager {
 	clipboard = $state.raw<ClipboardState>({ items: [], operation: null });
 	canPaste = $state(false);
 	entryFilter = $state.raw<((entry: FileEntry) => boolean) | null>(null);
+	root = $state<string | null>(null);
 	revealCreated = (entry: FileEntry): unknown => this.selectOnly(entry.path);
 	notice = $state<string | null>(null);
 	operations = $state.raw<Operation[]>([]);
@@ -177,7 +178,7 @@ export class FileManager {
 	}
 
 	get homePath() {
-		return this.userDirs?.home ?? '/';
+		return this.root ?? this.userDirs?.home ?? '/';
 	}
 
 	get selectedEntries() {
@@ -206,7 +207,8 @@ export class FileManager {
 		active: this.tabs.list.findIndex((tab) => tab.id === this.tabs.activeId)
 	});
 
-	loadDirectory = async (path: string) => {
+	loadDirectory = async (wanted: string) => {
+		const path = this.#reachable(wanted);
 		const token = this.loading.start();
 		this.error = null;
 		try {
@@ -287,7 +289,7 @@ export class FileManager {
 	};
 
 	showView = async (view: SidebarView) => {
-		if (view === 'home') return this.navigate(this.homePath);
+		if (view === 'home' || this.root) return this.navigate(this.homePath);
 		this.#remember();
 		this.tabs.navigate({ path: this.currentPath || this.homePath, title: t(VIEW_TITLES[view]), view });
 		await this.#enterView(view);
@@ -300,7 +302,7 @@ export class FileManager {
 	};
 
 	openViewInTab = async (view: SidebarView) => {
-		if (view === 'home') return this.openTab(this.homePath);
+		if (view === 'home' || this.root) return this.openTab(this.homePath);
 		this.#remember();
 		this.tabs.open({ path: this.currentPath || this.homePath, title: t(VIEW_TITLES[view]), view });
 		await this.#enterView(view);
@@ -497,6 +499,11 @@ export class FileManager {
 	#arrive(from: string) {
 		this.arrival = { from, memory: this.#recalling };
 		this.#recalling = null;
+	}
+
+	#reachable(path: string) {
+		const root = this.root;
+		return root === null || path === root || path.startsWith(`${root}/`) ? path : root;
 	}
 
 	#showListing(path: string, entries: FileEntry[], writable: boolean) {

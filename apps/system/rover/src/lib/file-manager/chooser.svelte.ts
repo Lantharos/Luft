@@ -32,6 +32,7 @@ export class ChooserState {
 		this.#request = request;
 		this.config = config;
 		this.#manager = manager;
+		manager.root = config.root;
 		this.saveName = config.currentName ?? '';
 		this.filter = config.filter ?? (config.filters.length > 0 ? 0 : null);
 		const matchers = config.filters.map(filterMatcher);

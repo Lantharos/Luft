@@ -135,8 +135,11 @@ export interface Link {
 	section: string | null;
 }
 
+const ONE_APP_PAGES = ['network', 'network/wifi', 'sound', 'sound/custom'];
+
 /** Whether the organization hides the page `id`, or the panel it's on. */
 export const hiddenByPolicy = (id: string) => {
+	if (policy.confinement === 'one-app' && !ONE_APP_PAGES.includes(id)) return true;
 	const hidden = policy.current?.settings.hidden ?? [];
 	return hidden.includes(id) || hidden.includes(id.split('/')[0]);
 };

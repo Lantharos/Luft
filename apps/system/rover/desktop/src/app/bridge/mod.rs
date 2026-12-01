@@ -9,6 +9,7 @@ use crate::app::state::RoverState;
 use crate::details::vcs;
 use crate::files::{entries, folders, transfer, trash};
 use crate::integration::chooser::ChooserResponse;
+use crate::integration::confinement;
 use crate::integration::launch_args;
 use crate::locations::drives;
 use params::*;
@@ -30,6 +31,7 @@ pub fn register(window: SabineWindow, state: &RoverState) -> SabineWindow {
 fn register_files(window: SabineWindow, state: &RoverState) -> SabineWindow {
     window
         .command("list_directory", |Listing { path, show_hidden }| {
+            confinement::check(&path)?;
             entries::list_directory(path, show_hidden)
         })
         .with(
@@ -37,7 +39,10 @@ fn register_files(window: SabineWindow, state: &RoverState) -> SabineWindow {
             state,
             |state, Watching { viewer, path }| state.watcher.watch(viewer, path),
         )
-        .command("list_folders", |Path { path }| folders::list_folders(path))
+        .command("list_folders", |Path { path }| {
+            confinement::check(&path)?;
+            folders::list_folders(path)
+        })
         .with(
             "count_items",
             state,
@@ -61,7 +66,8 @@ fn register_files(window: SabineWindow, state: &RoverState) -> SabineWindow {
             Ok(entries::existing(paths))
         })
         .command("is_folder", |Path { path }| {
-            Ok(std::path::Path::new(&path).is_dir())
+            let path = std::path::Path::new(&path);
+            Ok(confinement::current().allows(path) && path.is_dir())
         })
         .command("is_pdf", |Path { path }| Ok(entries::is_pdf(&path)))
         .with("create_file", state, |state, NewEntry { path, name }| {

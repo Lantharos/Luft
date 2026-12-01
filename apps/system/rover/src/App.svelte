@@ -123,8 +123,10 @@
 />
 
 <div class="h-[100dvh] w-screen min-w-[800px] overflow-hidden bg-transparent text-[var(--text)]">
-	<GlassShell class="h-full [--sidebar-width:260px]">
-		<Sidebar bind:this={sidebar} {manager} {drag} {chooser} {trash} />
+	<GlassShell class={['h-full', manager.root ? '[--sidebar-width:0px]' : '[--sidebar-width:260px]']}>
+		{#if !manager.root}
+			<Sidebar bind:this={sidebar} {manager} {drag} {chooser} {trash} />
+		{/if}
 
 		<main class="glass-content relative isolate">
 			<Toolbar {manager} {drag} {view} {vcs} {chooser} />

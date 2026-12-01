@@ -144,6 +144,8 @@ rover-chooser-filter = Kind of file
 rover-chooser-name = Name
 # The name a new file gets until one is typed.
 rover-chooser-untitled = Untitled
+rover-chooser-confined = Only your Documents folder can be opened here.
+rover-managed = Your organization doesn't let this account browse files.
 rover-chooser-file-name = File name
 # Shown on the New folder button in a folder the person can’t change.
 rover-chooser-no-new-folder = You can’t make folders here

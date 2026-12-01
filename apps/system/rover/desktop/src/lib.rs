@@ -21,6 +21,15 @@ pub use integration::portal::{install as install_file_chooser_portal, run as run
 const APP_NAME: &str = "Rover";
 const APP_ID: &str = "com.lantharos.rover";
 
+/// Says why, when the organization keeps this account from browsing files.
+pub fn browsing_refused() -> bool {
+    let refused = !integration::confinement::browsing_allowed();
+    if refused {
+        eprintln!("{}", luft_i18n::t!(l10n::L10N, "rover-managed"));
+    }
+    refused
+}
+
 pub fn run_app() -> ! {
     integration::activation::claim_before_threads();
     let state = RoverState::new();
@@ -42,12 +51,23 @@ pub fn run_app() -> ! {
     )
 }
 
+const SIDEBAR_WIDTH: i32 = 260;
+
 fn glass_window(window: SabineWindow, title: &str, single_instance: Option<&str>) -> SabineWindow {
+    framed(window, title, single_instance, SIDEBAR_WIDTH)
+}
+
+fn framed(
+    window: SabineWindow,
+    title: &str,
+    single_instance: Option<&str>,
+    sidebar_width: i32,
+) -> SabineWindow {
     GlassWindow {
         title,
         size: (1200, 800),
         min_size: (800, 600),
-        sidebar_width: 260,
+        sidebar_width,
         single_instance,
         backdrop: Backdrop::WINDOW,
     }

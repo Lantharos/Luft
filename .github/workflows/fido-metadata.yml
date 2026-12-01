@@ -1,0 +1,36 @@
+name: FIDO metadata
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - name: Copy a newer Metadata Service blob to get.luft.computer
+        run: |
+          number() { local part; part="$(cut -d. -f2 "$1" | tr '_-' '/+')"; while (( ${#part} % 4 )); do part+="="; done; base64 -d <<<"$part" | jq -r .no; }
+          curl -fsSL --retry 8 --retry-all-errors -o fresh.jwt https://mds3.fidoalliance.org/
+          fresh="$(number fresh.jwt)"
+          [[ "$fresh" =~ ^[0-9]+$ ]] || { echo "The Metadata Service sent something that isn't a blob" >&2; exit 1; }
+          if curl -fsSL -o mirrored.jwt https://get.luft.computer/fido/blob.jwt && (( fresh <= $(number mirrored.jwt) )); then
+            echo "get.luft.computer already has blob $fresh"
+            exit 0
+          fi
+          aws s3 cp fresh.jwt "s3://$R2_BUCKET/fido/blob.jwt" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" \
+            --only-show-errors --content-type application/jwt --cache-control max-age=3600
+          echo "Copied blob $fresh"

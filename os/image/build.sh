@@ -44,7 +44,7 @@ bootc and xdg-desktop-portal, the web runtime, Helium, Zypak, the Twemoji font, 
 Alliance's Metadata Service says about each model of security key, the system services, each app, the schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's built from,
 the Fedora image's digest and the CEF build included, in LUFT_PARTS (default localhost/luft-parts),
 so a build only makes the parts that changed. Each build fetches the Metadata Service's blob
-once, into LUFT_IMAGE_CACHE, and makes the security key models again when it changed. LUFT_REBUILD=1 makes every part again. Parts in a registry are
+from Luft's copy on get.luft.computer once, into LUFT_IMAGE_CACHE, and makes the security key models again when it changed. LUFT_REBUILD=1 makes every part again. Parts in a registry are
 signed without a key as they're pushed, as LUFT_PARTS_SIGNER (the workflow that builds them), and a part
 that isn't signed by it counts as missing. Compilers keep their caches in
 LUFT_IMAGE_CACHE (default ~/.cache/luft-image), shared by every checkout.
@@ -95,7 +95,7 @@ signed_by() {
 
 resolve_fido_metadata() {
   mkdir -p "$cache/fido-metadata"
-  curl -fsSL --retry 8 --retry-all-errors -o "$cache/fido-metadata/blob.jwt" https://mds3.fidoalliance.org/
+  curl -fsSL --retry 5 -o "$cache/fido-metadata/blob.jwt" https://get.luft.computer/fido/blob.jwt
   sha256sum "$cache/fido-metadata/blob.jwt" | cut -d' ' -f1
 }
 

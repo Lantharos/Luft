@@ -28,7 +28,7 @@ A key says which model it is with its AAGUID, and a key someone built could clai
 
 Without `key-attestation`, the service never reads or keeps a key's attestation.
 
-The Metadata Service blob comes in with every image build. The build fetches it, checks its JWT signature, made by the certificate for `mds.fidoalliance.org`, through its chain to the GlobalSign Root CA R3 that Luft pins, and keeps only each FIDO2 model's roots and refusals, one file per AAGUID in `/usr/share/luft-sign-in/key-models`. Checking a key reads only its own model's file.
+The Metadata Service blob comes in with every image build. A weekly workflow keeps a copy on get.luft.computer, since the Metadata Service turns away repeated downloads, and the build fetches that copy, checks its JWT signature, made by the certificate for `mds.fidoalliance.org`, through its chain to the GlobalSign Root CA R3 that Luft pins, and keeps only each FIDO2 model's roots and refusals, one file per AAGUID in `/usr/share/luft-sign-in/key-models`. Checking a key reads only its own model's file.
 
 ## What's kept
 

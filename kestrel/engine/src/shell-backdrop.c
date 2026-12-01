@@ -1,6 +1,7 @@
 #include "config.h"
 
 #include <math.h>
+#include <string.h>
 
 #include "shell-backdrop-private.h"
 
@@ -234,7 +235,7 @@ clamp_to_shown_area (Backdrop        *backdrop,
   MtkRectangle shown = mtk_region_get_extents (visible);
   float texel_x = 0.5f / backdrop->capacity_width;
   float texel_y = 0.5f / backdrop->capacity_height;
-  float area[4];
+  float *area = backdrop->shown_area;
 
   if (mtk_rectangle_equal (&backdrop->shown, &shown))
     return FALSE;
@@ -282,6 +283,7 @@ shell_backdrop_capture (GHashTable          *cache,
                         ClutterActorBox     *actor_box,
                         ClutterActorBox     *area,
                         float                scale,
+                        float               *shown_area,
                         gboolean            *changed)
 {
   ClutterStageView *view = clutter_paint_context_get_stage_view (context);
@@ -349,5 +351,6 @@ shell_backdrop_capture (GHashTable          *cache,
   if (!mtk_region_is_empty (visible))
     clutter_actor_queue_redraw (actor);
 
+  memcpy (shown_area, backdrop->shown_area, sizeof (backdrop->shown_area));
   return backdrop->pipeline;
 }

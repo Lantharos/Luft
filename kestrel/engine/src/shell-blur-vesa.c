@@ -39,12 +39,19 @@
 
 #define LENSES 16
 
+static const char *vesa_globals =
+"vec2 vesa_nudge = vec2(0.0);\n";
+
 static const char *vesa_declarations =
 "uniform float vesa;\n"
+"uniform vec4 surface_map;\n"
 
 "uniform sampler2D vesa_texture;\n"
 "uniform vec4 vesa_sample_map;\n"
 "uniform vec4 vesa_sample_bounds;\n"
+"uniform vec4 vesa_sharp_map;\n"
+"uniform vec4 vesa_sharp_bounds;\n"
+"uniform float vesa_frost;\n"
 "uniform vec4 vesa_open;\n"
 "uniform vec4 vesa_room;\n"
 "uniform int vesa_lens_count;\n"
@@ -56,12 +63,14 @@ static const char *vesa_declarations =
 "const float VESA_BEZEL_MAX = " G_STRINGIFY (SHELL_BLUR_VESA_BEZEL_MAX) ";\n"
 "const float VESA_BEZEL_FIT = " G_STRINGIFY (SHELL_BLUR_VESA_BEZEL_FIT) ";\n"
 "const float VESA_REACH = " G_STRINGIFY (SHELL_BLUR_VESA_REACH) ";\n"
+"const float VESA_BODY_SHARE = " G_STRINGIFY (SHELL_BLUR_VESA_BODY_SHARE) ";\n"
+"const float VESA_BODY_MAX = " G_STRINGIFY (SHELL_BLUR_VESA_BODY_MAX) ";\n"
+"const float VESA_BODY_PEAK = 0.8443;\n"
 "const float VESA_INNER_BEZEL_MIN = 5.0;\n"
 "const float VESA_INNER_BEZEL_MAX = 10.0;\n"
 "const float VESA_INNER_REACH = 1.2;\n"
 "const float VESA_DISPERSION = " G_STRINGIFY (SHELL_BLUR_VESA_DISPERSION) ";\n"
 "const float VESA_WIDEST_FRINGE = " G_STRINGIFY (SHELL_BLUR_VESA_WIDEST_FRINGE) ";\n"
-"const float VESA_SPECTRAL_FRINGE = 1.0;\n"
 "const float VESA_IOR = 1.5;\n"
 "const float VESA_THICKNESS = 0.6;\n"
 "const float VESA_PROFILE_PEAK = 0.985;\n"
@@ -78,6 +87,7 @@ static const char *vesa_declarations =
 "const float VESA_GLOW_CHROMA = 1.3;\n"
 "const float VESA_WHITE = 0.08;\n"
 "const float VESA_GROOVE = 0.23;\n"
+"const float VESA_FRESNEL = 0.3;\n"
 "vec4 vesa_edge;\n"
 "vec3 vesa_lens;\n"
 "vec4 vesa_inner;\n"
@@ -86,9 +96,16 @@ static const char *vesa_declarations =
 "vec2 vesa_normal;\n"
 "vec2 vesa_point;\n"
 "vec2 vesa_half;\n"
+"float vesa_reach;\n"
+"float vesa_rise;\n"
 "vec4 vesa_sample (vec2 position) {\n"
 "  vec2 uv = vesa_sample_map.xy + position * vesa_sample_map.zw;\n"
 "  return texture2D(vesa_texture, clamp(uv, vesa_sample_bounds.xy, vesa_sample_bounds.zw));\n"
+"}\n"
+"vec4 vesa_sharp (vec2 position) {\n"
+"  vec2 uv = vesa_sharp_map.xy + position * vesa_sharp_map.zw;\n"
+"  return texture2D(cogl_sampler" G_STRINGIFY (SHELL_BLUR_VESA_SHARP_LAYER) ",\n"
+"                   clamp(uv, vesa_sharp_bounds.xy, vesa_sharp_bounds.zw));\n"
 "}\n"
 "float vesa_luma (vec3 color) {\n"
 "  return dot(color, vec3(0.2126, 0.7152, 0.0722));\n"
@@ -160,40 +177,61 @@ static const char *vesa_declarations =
 "    break;\n"
 "  }\n"
 "}\n"
-"vec2 vesa_bend (float inside, float bezel, vec2 normal) {\n"
-"  float s = 1.0 - clamp(inside / bezel, 0.004, 1.0);\n"
-"  float height = pow(1.0 - s * s * s * s, 0.25);\n"
-"  float slope = s * s * s / max(height * height * height, 1e-4);\n"
+"float vesa_deflect (float slope) {\n"
 "  float leaving = slope * inversesqrt(1.0 + slope * slope) / VESA_IOR;\n"
 "  float turned = leaving * inversesqrt(1.0 - leaving * leaving);\n"
-"  float deflection = (slope - turned) / (1.0 + slope * turned);\n"
-"  return normal * deflection * (VESA_THICKNESS + height) / VESA_PROFILE_PEAK * bezel;\n"
+"  return (slope - turned) / (1.0 + slope * turned);\n"
 "}\n"
-"float vesa_fit (float inside, vec2 normal, float reach) {\n"
-"  vec2 uv = vesa_sample_map.xy + surface_position * vesa_sample_map.zw;\n"
-"  vec2 stride = normal * vesa_sample_map.zw;\n"
-"  vec2 ahead = step(0.0, normal);\n"
-"  vec2 sampled = mix(uv - vesa_sample_bounds.xy, vesa_sample_bounds.zw - uv, ahead) /\n"
-"    max(abs(stride), vec2(1e-6));\n"
-"  vec2 clear = mix(surface_position + vesa_room.xy, surface_size + vesa_room.zw - surface_position, ahead) /\n"
-"    max(abs(normal), vec2(1e-6));\n"
-"  vec2 room = min(sampled, clear);\n"
-"  return clamp((min(room.x, room.y) - inside) / reach, 0.0, 1.0);\n"
+"vec2 vesa_profile (float inside, float bezel) {\n"
+"  float s = 1.0 - clamp(inside / bezel, 0.004, 1.0);\n"
+"  float height = pow(1.0 - s * s * s * s, 0.25);\n"
+"  return vec2(height, s * s * s / max(height * height * height, 1e-4));\n"
+"}\n"
+"vec2 vesa_bend (float inside, float bezel, vec2 normal) {\n"
+"  vec2 profile = vesa_profile(inside, bezel);\n"
+"  return normal * vesa_deflect(profile.y) * (VESA_THICKNESS + profile.x) / VESA_PROFILE_PEAK * bezel;\n"
+"}\n"
+"vec2 vesa_body () {\n"
+"  vec4 grown = (1.0 - vesa_open) * vec4(surface_size, surface_size);\n"
+"  vec2 extent = (surface_size + grown.xy + grown.zw) * 0.5;\n"
+"  vec2 p = surface_position + grown.xy - extent;\n"
+"  vec2 q = min(abs(p) / extent, vec2(1.0));\n"
+"  vec2 cubed = q * q * q;\n"
+"  vec2 rise = sign(p) * cubed / extent;\n"
+"  float amplitude = min(min(extent.x, extent.y) * VESA_BODY_SHARE, VESA_BODY_MAX);\n"
+"  vesa_reach = amplitude + vesa_edge.y * VESA_REACH;\n"
+"  vesa_rise = 0.0;\n"
+"  if (dot(rise, rise) < 1e-12)\n"
+"    return vec2(0.0);\n"
+"  float s = min(sqrt(sqrt(dot(cubed, q))), 0.999);\n"
+"  vesa_rise = s;\n"
+"  float height = pow(1.0 - s * s * s, 1.0 / 3.0);\n"
+"  float slope = s * s / (height * height);\n"
+"  return normalize(rise) * vesa_deflect(slope) * (VESA_THICKNESS + height) / VESA_BODY_PEAK * amplitude;\n"
+"}\n"
+"vec2 vesa_fit (vec2 shift) {\n"
+"  vec2 start = (vesa_sharp_bounds.xy - vesa_sharp_map.xy) / vesa_sharp_map.zw;\n"
+"  vec2 end = (vesa_sharp_bounds.zw - vesa_sharp_map.xy) / vesa_sharp_map.zw;\n"
+"  vec4 room = min(vesa_room, vec4(-start, end - surface_size));\n"
+"  vec2 side = mix(room.xy, room.zw, step(0.0, shift));\n"
+"  return shift * clamp(side / vesa_reach, 0.0, 1.0);\n"
 "}\n"
 "vec4 vesa_refract () {\n"
-"  vec2 shift = vesa_bend(vesa_lens.x, vesa_edge.y, vesa_lens.yz) * VESA_REACH *\n"
-"    vesa_fit(vesa_lens.x, vesa_lens.yz, vesa_edge.y * VESA_REACH) +\n"
+"  vec2 shift = vesa_fit(vesa_body() + vesa_bend(vesa_lens.x, vesa_edge.y, vesa_lens.yz) * VESA_REACH) +\n"
 "    vesa_bend(vesa_inner.x, vesa_inner_bezel, vesa_inner.yz) * VESA_INNER_REACH * vesa_inner.w;\n"
-"  vec2 at = surface_position + shift;\n"
+"  vec2 at = surface_position + vesa_nudge * surface_map.zw + shift;\n"
 "  vec2 fringe = shift * min(VESA_DISPERSION, VESA_WIDEST_FRINGE / max(length(shift), 0.001));\n"
-"  vec4 green = vesa_sample(at);\n"
-"  if (dot(fringe, fringe) < VESA_SPECTRAL_FRINGE * VESA_SPECTRAL_FRINGE)\n"
-"    return vec4(vesa_sample(at - fringe).r, green.g, vesa_sample(at + fringe).b, green.a);\n"
-"  vec4 orange = vesa_sample(at - fringe * 0.5);\n"
-"  vec4 cyan = vesa_sample(at + fringe * 0.5);\n"
-"  return vec4((vesa_sample(at - fringe).r * 2.0 + orange.r) / 3.0,\n"
-"              (orange.g + green.g * 2.0 + cyan.g) / 4.0,\n"
-"              (cyan.b + vesa_sample(at + fringe).b * 2.0) / 3.0, green.a);\n"
+"  vec4 green = vesa_sharp(at);\n"
+"  vec4 color = vec4(vesa_sharp(at - fringe).r, green.g, vesa_sharp(at + fringe).b, green.a);\n"
+"  if (vesa_frost > 0.0)\n"
+"    color = mix(color, vesa_sample(at), vesa_frost * (1.0 - vesa_rise * vesa_rise));\n"
+"  return color;\n"
+"}\n"
+"vec3 vesa_fresnel (vec3 color, float inside, float bezel, float strength) {\n"
+"  float slope = vesa_profile(inside, bezel).y;\n"
+"  float facing = inversesqrt(1.0 + slope * slope);\n"
+"  float grazing = pow(1.0 - facing, 5.0);\n"
+"  return mix(color, vec3(1.0), grazing * strength);\n"
 "}\n"
 "vec3 vesa_rim (vec3 color, float inside, vec2 normal, vec2 aim, float shine) {\n"
 "  float width = max(VESA_RIM, 1.5 / vesa);\n"
@@ -216,10 +254,13 @@ static const char *vesa_declarations =
 "  return clamp(mix(color, glare, min(lit, 1.0)), 0.0, 1.0);\n"
 "}\n"
 "vec3 vesa_light (vec3 color) {\n"
+"  color = vesa_fresnel(color, vesa_lens.x, vesa_edge.y, VESA_FRESNEL);\n"
 "  if (vesa_open == vec4(1.0))\n"
 "    color = vesa_rim(color, vesa_edge.x, vesa_normal, vesa_point / vesa_half, VESA_SHINE);\n"
-"  if (vesa_inner.w > 0.0)\n"
+"  if (vesa_inner.w > 0.0) {\n"
+"    color = vesa_fresnel(color, vesa_inner.x, vesa_inner_bezel, VESA_FRESNEL * vesa_inner.w);\n"
 "    color = vesa_rim(color, vesa_inner.x, vesa_inner.yz, vesa_inner_aim, VESA_INNER_SHINE * vesa_inner.w);\n"
+"  }\n"
 "  return color;\n"
 "}\n";
 
@@ -227,8 +268,7 @@ static const char *vesa_refraction =
 "  if (vesa > 0.0) {\n"
 "    vesa_edge = vesa_find_edge();\n"
 "    vesa_find_inner();\n"
-"    if (vesa_lens.x < vesa_edge.y || vesa_inner.x < vesa_inner_bezel)\n"
-"      cogl_color_out = vesa_refract() * cogl_color_in;\n"
+"    cogl_color_out = vesa_refract() * cogl_color_in;\n"
 "  }\n";
 
 static const char *vesa_lighting =
@@ -247,17 +287,31 @@ shell_blur_vesa_reach (float corner_radius,
                             SHELL_BLUR_VESA_BEZEL_MIN, SHELL_BLUR_VESA_BEZEL_MAX),
                      narrow * SHELL_BLUR_VESA_BEZEL_FIT);
 
-  return bezel * SHELL_BLUR_VESA_REACH + SHELL_BLUR_VESA_WIDEST_FRINGE;
+  float body = MIN (narrow * SHELL_BLUR_VESA_BODY_SHARE, SHELL_BLUR_VESA_BODY_MAX);
+
+  return body + bezel * SHELL_BLUR_VESA_REACH + SHELL_BLUR_VESA_WIDEST_FRINGE;
 }
 
 void
 shell_blur_vesa_add_refraction (CoglPipeline *pipeline)
 {
+  static CoglSnippet *globals;
   static CoglSnippet *snippet;
 
   if (!snippet)
-    snippet = cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT, vesa_declarations, vesa_refraction);
+    {
+      globals = cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT_GLOBALS, vesa_globals, NULL);
+      snippet = cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT, vesa_declarations, vesa_refraction);
+    }
 
+  cogl_pipeline_set_layer_null_texture (pipeline, SHELL_BLUR_VESA_SHARP_LAYER);
+  cogl_pipeline_set_layer_filters (pipeline, SHELL_BLUR_VESA_SHARP_LAYER,
+                                   COGL_PIPELINE_FILTER_LINEAR, COGL_PIPELINE_FILTER_LINEAR);
+  cogl_pipeline_set_layer_wrap_mode (pipeline, SHELL_BLUR_VESA_SHARP_LAYER,
+                                     COGL_PIPELINE_WRAP_MODE_CLAMP_TO_EDGE);
+  cogl_pipeline_set_layer_combine (pipeline, SHELL_BLUR_VESA_SHARP_LAYER,
+                                   "RGBA = REPLACE(PREVIOUS)", NULL);
+  cogl_pipeline_add_snippet (pipeline, globals);
   cogl_pipeline_add_snippet (pipeline, snippet);
 }
 
@@ -411,23 +465,29 @@ set_lenses (CoglPipeline *pipeline,
                                    2, count, shapes);
 }
 
-void
-shell_blur_vesa_set_uniforms (CoglPipeline *pipeline,
-                              float         scale,
-                              const float  *map,
-                              const float  *extent,
-                              const float  *bounds,
-                              const float  *open,
-                              const float  *room,
-                              ClutterActor *surface,
-                              GPtrArray    *lenses)
+static void
+source_map (const float               *map,
+            const ShellBlurVesaSource *source,
+            float                     *sample_map)
 {
-  float sample_map[4] = {
-    -map[0] * extent[0] / map[2],
-    -map[1] * extent[1] / map[3],
-    extent[0] / map[2],
-    extent[1] / map[3],
-  };
+  sample_map[0] = -map[0] * source->extent[0] / map[2];
+  sample_map[1] = -map[1] * source->extent[1] / map[3];
+  sample_map[2] = source->extent[0] / map[2];
+  sample_map[3] = source->extent[1] / map[3];
+}
+
+void
+shell_blur_vesa_set_uniforms (CoglPipeline              *pipeline,
+                              float                      scale,
+                              const float               *map,
+                              const ShellBlurVesaSource *frosted,
+                              const ShellBlurVesaSource *sharp,
+                              const float               *open,
+                              const float               *room,
+                              ClutterActor              *surface,
+                              GPtrArray                 *lenses)
+{
+  float sample_map[4];
 
   cogl_pipeline_set_uniform_1f (pipeline,
                                 cogl_pipeline_get_uniform_location (pipeline, "vesa"),
@@ -435,12 +495,26 @@ shell_blur_vesa_set_uniforms (CoglPipeline *pipeline,
   if (scale <= 0.f)
     return;
 
+  source_map (map, sharp, sample_map);
   cogl_pipeline_set_uniform_float (pipeline,
-                                   cogl_pipeline_get_uniform_location (pipeline, "vesa_sample_map"),
+                                   cogl_pipeline_get_uniform_location (pipeline, "vesa_sharp_map"),
                                    4, 1, sample_map);
   cogl_pipeline_set_uniform_float (pipeline,
-                                   cogl_pipeline_get_uniform_location (pipeline, "vesa_sample_bounds"),
-                                   4, 1, bounds);
+                                   cogl_pipeline_get_uniform_location (pipeline, "vesa_sharp_bounds"),
+                                   4, 1, sharp->bounds);
+  cogl_pipeline_set_uniform_1f (pipeline,
+                                cogl_pipeline_get_uniform_location (pipeline, "vesa_frost"),
+                                frosted ? SHELL_BLUR_VESA_FROST : 0.f);
+  if (frosted)
+    {
+      source_map (map, frosted, sample_map);
+      cogl_pipeline_set_uniform_float (pipeline,
+                                       cogl_pipeline_get_uniform_location (pipeline, "vesa_sample_map"),
+                                       4, 1, sample_map);
+      cogl_pipeline_set_uniform_float (pipeline,
+                                       cogl_pipeline_get_uniform_location (pipeline, "vesa_sample_bounds"),
+                                       4, 1, frosted->bounds);
+    }
   cogl_pipeline_set_uniform_float (pipeline,
                                    cogl_pipeline_get_uniform_location (pipeline, "vesa_open"),
                                    4, 1, open);

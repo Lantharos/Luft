@@ -11,6 +11,7 @@ CoglPipeline *shell_backdrop_capture (GHashTable          *cache,
                                      ClutterActorBox     *actor_box,
                                      ClutterActorBox     *area,
                                      float                scale,
+                                     float               *shown_area,
                                      gboolean            *changed);
 
 ShellBackdropSpread *shell_backdrop_spread_new (ClutterActorMeta *effect,

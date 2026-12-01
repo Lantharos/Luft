@@ -9,7 +9,7 @@
 #include "shell-global.h"
 #include "st.h"
 
-#define SHAPES 2
+#define SHAPES 3
 
 /**
  * ShellGlassIcon:
@@ -125,8 +125,9 @@ static const char *shape_declarations =
 "}\n";
 
 static const char *layer_lookup =
-"  glass_shape(cogl_sampler2, cogl_tex_coord2_in.st);\n"
-"  cogl_tex_coord.st += glass_shift * glass_per_pixel;\n";
+"  glass_shape(cogl_sampler3, cogl_tex_coord3_in.st);\n"
+"  cogl_tex_coord.st += glass_shift * glass_per_pixel;\n"
+"  vesa_nudge = glass_shift * glass_per_pixel;\n";
 
 static const char *layer_declarations =
 "const float GLASS_PLATE_TINT = 1.0;\n"

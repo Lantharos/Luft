@@ -23,6 +23,7 @@ typedef struct
   int capacity_height;
   MtkRectangle geometry;
   MtkRectangle shown;
+  float shown_area[4];
   int shown_uniform;
   MtkRegion *valid;
   BackdropFrame frame;

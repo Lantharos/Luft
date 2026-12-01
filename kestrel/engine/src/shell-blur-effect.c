@@ -61,10 +61,10 @@
  * each mirror and compress what is behind them like a cylindrical lens, toned
  * to the lightness of the glass surface colour.
  *
- * @SHELL_BLUR_STYLE_VESA and @SHELL_BLUR_STYLE_VESA_WALLPAPER blur like Luca
- * and its wallpaper too, bend and light what they show along the edge, and
- * do the same along the edge of every lens added with
- * shell_blur_effect_add_lens().
+ * @SHELL_BLUR_STYLE_VESA and @SHELL_BLUR_STYLE_VESA_WALLPAPER bend what is
+ * behind them, unblurred, across the whole surface like a lens, frost it
+ * lightly with a blur like Luca's, light it along the edge, and bend and light
+ * along the edge of every lens added with shell_blur_effect_add_lens() too.
  */
 
 static const gchar *position_glsl_declarations =
@@ -161,8 +161,7 @@ static const gchar *brightness_glsl =
 #define VESA_BACKGROUND 0.35f
 #define VESA_SHADING 0.4f
 
-static const float WHOLE_EXTENT[2] = { 1.f, 1.f };
-static const float WHOLE_BOUNDS[4] = { 0.f, 0.f, 1.f, 1.f };
+static const ShellBlurVesaSource WHOLE = { { 1.f, 1.f }, { 0.f, 0.f, 1.f, 1.f } };
 
 typedef enum
 {
@@ -187,12 +186,12 @@ struct _ShellBlurEffect
   unsigned int tex_height;
   unsigned int result_width;
   unsigned int result_height;
-  float result_extent[2];
+  ShellBlurVesaSource result;
+  ShellBlurVesaSource sharp;
   float open_edges[4];
   float room[4];
   float scale;
   GPtrArray *lenses;
-  float result_bounds[4];
   ClutterActorBox paint_box;
 
   /* The cached contents */
@@ -555,12 +554,12 @@ find_open_edges (ShellBlurEffect *self,
 }
 
 static void
-update_brightness (ShellBlurEffect *self,
-                   CoglPipeline    *pipeline,
-                   const float     *map,
-                   const float     *extent,
-                   const float     *bounds,
-                   uint8_t          paint_opacity)
+update_brightness (ShellBlurEffect           *self,
+                   CoglPipeline              *pipeline,
+                   const float               *map,
+                   const ShellBlurVesaSource *frosted,
+                   const ShellBlurVesaSource *sharp,
+                   uint8_t                    paint_opacity)
 {
   gboolean shaded = self->style == SHELL_BLUR_STYLE_LUCA || self->style == SHELL_BLUR_STYLE_WALLPAPER ||
     is_vesa (self->style);
@@ -591,7 +590,7 @@ update_brightness (ShellBlurEffect *self,
                                 background && is_niko (self->style) ? NIKO_SPECKLE : 0.f);
   if (self->fluted)
     shell_blur_set_flutes (pipeline, meta_compositor_get_glass_surface (get_compositor (), &luminosity));
-  shell_blur_vesa_set_uniforms (pipeline, vesa ? self->scale : 0.f, map, extent, bounds,
+  shell_blur_vesa_set_uniforms (pipeline, vesa ? self->scale : 0.f, map, frosted, sharp,
                                 self->open_edges, self->room, self->actor, self->lenses);
 
   cogl_color_init_from_4f (&color,
@@ -672,12 +671,12 @@ show_result_area (ShellBlurEffect *self)
   graphene_matrix_init_scale (&matrix, self->result_width / width, self->result_height / height, 1.f);
   cogl_pipeline_set_layer_matrix (self->brightness_fb.pipeline, 0, &matrix);
   cogl_pipeline_set_uniform_float (self->brightness_fb.pipeline, self->result_area_end_uniform, 2, 1, end);
-  self->result_extent[0] = self->result_width / width;
-  self->result_extent[1] = self->result_height / height;
-  self->result_bounds[0] = 0.5f / width;
-  self->result_bounds[1] = 0.5f / height;
-  self->result_bounds[2] = end[0];
-  self->result_bounds[3] = end[1];
+  self->result.extent[0] = self->result_width / width;
+  self->result.extent[1] = self->result_height / height;
+  self->result.bounds[0] = 0.5f / width;
+  self->result.bounds[1] = 0.5f / height;
+  self->result.bounds[2] = end[0];
+  self->result.bounds[3] = end[1];
 }
 
 static float
@@ -943,7 +942,7 @@ add_blurred_pipeline (ShellBlurEffect  *self,
 
   paint_box_map (self, map);
   update_brightness (self, self->brightness_fb.pipeline, map,
-                     self->result_extent, self->result_bounds, paint_opacity);
+                     &self->result, &self->sharp, paint_opacity);
 
   pipeline_node = clutter_pipeline_node_new (self->brightness_fb.pipeline);
   clutter_paint_node_set_static_name (pipeline_node, "ShellBlurEffect (final)");
@@ -963,7 +962,7 @@ create_blur_nodes (ShellBlurEffect  *self,
 
   paint_box_map (self, map);
   update_brightness (self, self->brightness_fb.pipeline, map,
-                     self->result_extent, self->result_bounds, paint_opacity);
+                     &self->result, &self->sharp, paint_opacity);
   brightness_node = clutter_layer_node_new_to_framebuffer (self->brightness_fb.framebuffer,
                                                            self->brightness_fb.pipeline);
   clutter_paint_node_set_static_name (brightness_node, "ShellBlurEffect (brightness)");
@@ -1138,6 +1137,15 @@ needs_repaint (ShellBlurEffect         *self,
   return TRUE;
 }
 
+static void
+show_texture (CoglPipeline *pipeline,
+              int           layer,
+              CoglTexture  *texture)
+{
+  if (cogl_pipeline_get_layer_texture (pipeline, layer) != texture)
+    cogl_pipeline_set_layer_texture (pipeline, layer, texture);
+}
+
 static CoglPipeline *
 wallpaper_pipeline (ShellBlurEffect *self,
                     unsigned int     index,
@@ -1150,8 +1158,9 @@ wallpaper_pipeline (ShellBlurEffect *self,
                      create_brightness_pipeline (get_cogl_context (), self->fluted));
 
   pipeline = g_ptr_array_index (self->wallpaper_pipelines, index);
-  if (cogl_pipeline_get_layer_texture (pipeline, 0) != texture)
-    cogl_pipeline_set_layer_texture (pipeline, 0, texture);
+  show_texture (pipeline, 0, texture);
+  if (is_vesa (self->style))
+    show_texture (pipeline, SHELL_BLUR_VESA_SHARP_LAYER, texture);
   return pipeline;
 }
 
@@ -1266,7 +1275,7 @@ paint_wallpaper (ShellBlurEffect  *self,
     {
       g_autoptr (ClutterPaintNode) wallpaper_node = NULL;
 
-      update_brightness (self, piece.pipeline, piece.map, WHOLE_EXTENT, WHOLE_BOUNDS, paint_opacity);
+      update_brightness (self, piece.pipeline, piece.map, NULL, &WHOLE, paint_opacity);
       wallpaper_node = clutter_pipeline_node_new (piece.pipeline);
       clutter_paint_node_set_static_name (wallpaper_node, "ShellBlurEffect (wallpaper)");
       clutter_paint_node_add_child (node, wallpaper_node);
@@ -1274,6 +1283,19 @@ paint_wallpaper (ShellBlurEffect  *self,
                                                 piece.coords[0], piece.coords[1],
                                                 piece.coords[2], piece.coords[3]);
     }
+}
+
+static void
+take_sharp (ShellBlurEffect *self,
+            CoglPipeline    *backdrop,
+            const float     *shown_area)
+{
+  CoglTexture *texture = cogl_pipeline_get_layer_texture (backdrop, 0);
+
+  self->sharp.extent[0] = self->tex_width / (float) cogl_texture_get_width (texture);
+  self->sharp.extent[1] = self->tex_height / (float) cogl_texture_get_height (texture);
+  memcpy (self->sharp.bounds, shown_area, sizeof (self->sharp.bounds));
+  show_texture (self->brightness_fb.pipeline, SHELL_BLUR_VESA_SHARP_LAYER, texture);
 }
 
 static gboolean
@@ -1288,6 +1310,7 @@ paint_live (ShellBlurEffect         *self,
   ClutterActorBox actor_box;
   ClutterActorBox area;
   gboolean background_changed = FALSE;
+  float shown_area[4];
   float scale;
 
   scale = update_actor_box (self, paint_context, &actor_box);
@@ -1307,9 +1330,12 @@ paint_live (ShellBlurEffect         *self,
       shell_backdrop_spread_set_reach (self->spread, blur_reach (self), lens_band (self));
       backdrop = shell_backdrop_capture (self->backdrops, self->actor,
                                          paint_context, &actor_box, &area,
-                                         scale, &background_changed);
+                                         scale, shown_area, &background_changed);
       if (!backdrop)
         return FALSE;
+
+      if (is_vesa (self->style))
+        take_sharp (self, backdrop, shown_area);
 
       background_changed |= backdrop != self->last_backdrop;
       g_set_object (&self->last_backdrop, backdrop);
@@ -1812,7 +1838,6 @@ layer_pipeline (GHashTable           *copies,
                 gpointer              data)
 {
   CoglPipeline *copy = g_hash_table_lookup (copies, material);
-  CoglTexture *texture = cogl_pipeline_get_layer_texture (material, 0);
 
   if (!copy)
     {
@@ -1820,8 +1845,9 @@ layer_pipeline (GHashTable           *copies,
       prepare (copy, NULL, data);
       g_hash_table_insert (copies, g_object_ref (material), copy);
     }
-  if (cogl_pipeline_get_layer_texture (copy, 0) != texture)
-    cogl_pipeline_set_layer_texture (copy, 0, texture);
+  show_texture (copy, 0, cogl_pipeline_get_layer_texture (material, 0));
+  show_texture (copy, SHELL_BLUR_VESA_SHARP_LAYER,
+                cogl_pipeline_get_layer_texture (material, SHELL_BLUR_VESA_SHARP_LAYER));
   return copy;
 }
 
@@ -1839,7 +1865,8 @@ add_layer_node (ClutterPaintNode      *node,
     (coords[2] - coords[0]) / (box->x2 - box->x1),
     (coords[3] - coords[1]) / (box->y2 - box->y1),
   };
-  float texture_coords[12] = {
+  float texture_coords[16] = {
+    coords[0], coords[1], coords[2], coords[3],
     coords[0], coords[1], coords[2], coords[3],
     coords[0], coords[1], coords[2], coords[3],
     shapes[0], shapes[1], shapes[2], shapes[3],
@@ -1848,7 +1875,7 @@ add_layer_node (ClutterPaintNode      *node,
   prepare (pipeline, per_pixel, data);
   clutter_paint_node_set_static_name (layer_node, "ShellBlurEffect (layer)");
   clutter_paint_node_add_child (node, layer_node);
-  clutter_paint_node_add_multitexture_rectangle (layer_node, box, texture_coords, 12);
+  clutter_paint_node_add_multitexture_rectangle (layer_node, box, texture_coords, 16);
 }
 
 static void
@@ -1918,7 +1945,7 @@ paint_wallpaper_layer (ShellBlurEffect       *self,
       coords[3] = (shown.y2 - piece.map[1]) / piece.map[3];
 
       pipeline = layer_pipeline (copies, piece.pipeline, prepare, data);
-      update_brightness (self, pipeline, piece.map, WHOLE_EXTENT, WHOLE_BOUNDS, opacity);
+      update_brightness (self, pipeline, piece.map, NULL, &WHOLE, opacity);
       add_layer_node (node, pipeline, &part, coords, shapes, prepare, data);
     }
 }
@@ -1976,7 +2003,7 @@ shell_blur_effect_paint_layer (ShellBlurEffect       *self,
   coords[3] = (within.y2 - painted->y1) / (painted->y2 - painted->y1);
   paint_box_map (self, map);
   pipeline = layer_pipeline (copies, self->brightness_fb.pipeline, prepare, data);
-  update_brightness (self, pipeline, map, self->result_extent, self->result_bounds, opacity);
+  update_brightness (self, pipeline, map, &self->result, &self->sharp, opacity);
   add_layer_node (node, pipeline, box, coords, (const float[]) { 0.f, 0.f, 1.f, 1.f }, prepare, data);
   return TRUE;
 }

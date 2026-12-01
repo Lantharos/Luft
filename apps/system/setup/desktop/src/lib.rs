@@ -57,6 +57,7 @@ async fn app_state(Empty {}: Empty) -> Result<AppState, String> {
 fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     let window = window.command_async("app_state", app_state);
     let window = luft_network::register(window, events);
+    let window = luft_joining::register(window, events);
     let window = fingerprint::register(window, events);
     let window = installer::register(window);
     let window = trust::register(window);

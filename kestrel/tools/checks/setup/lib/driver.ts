@@ -21,6 +21,7 @@ interface InstallRequest {
   passphrase?: string;
   target: {kind: string; drive: string; size: number};
   encryption?: {recoveryKey?: string; passphrase: string};
+  organization?: string | null;
 }
 
 interface RegionalRequest {

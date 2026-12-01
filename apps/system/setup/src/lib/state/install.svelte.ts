@@ -13,6 +13,7 @@ import {
 	type WindowsChoices,
 } from '#lib/bindings.js';
 import { NO_HARDWARE, WAIT_FOR_PERSON } from '#lib/bridge/system.js';
+import { organization } from './organization.svelte.js';
 import { regional } from './regional.svelte.js';
 
 const NAME_FALLBACK = 'luft';
@@ -86,7 +87,8 @@ class InstallState {
 					variant: this.hardware.nvidia ? 'nvidia' : 'default',
 					windows: $state.snapshot(this.windowsChoices),
 					encryption,
-					forSomeoneElse: this.forSomeoneElse
+					forSomeoneElse: this.forSomeoneElse,
+					organization: organization.joining?.text ?? null
 				},
 				WAIT_FOR_PERSON
 			);

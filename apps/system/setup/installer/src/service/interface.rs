@@ -244,6 +244,12 @@ impl Installer {
             ))
         })?;
         let image = self.config.image(&request.variant)?;
+        let organization = request
+            .organization
+            .as_deref()
+            .map(luft_organization::Enrollment::read)
+            .transpose()
+            .map_err(|error| Error::Failed(error.to_string()))?;
         let protection = match (request.for_someone_else, request.encryption.take()) {
             (true, _) => Some(Protection::Temporary),
             (false, encryption) => encryption.map(Protection::Owner),
@@ -291,6 +297,7 @@ impl Installer {
                     meet,
                     protection,
                     box_code: box_code.as_deref().and_then(|code| Code::parse(code)),
+                    organization,
                 };
                 install::run(job, |status| {
                     let _ = sender.send(status);

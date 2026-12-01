@@ -1,15 +1,38 @@
 <script lang="ts">
 	import Building from '@luft/symbols/icons/building-2';
+	import { managed } from '@luft/organization';
 	import { t } from '@luft/i18n';
-	import { Dialog, Row, Section } from '@luft/ui';
+	import { Dialog, Row, Section, Spinner } from '@luft/ui';
+	import { commands, type Member } from '#lib/bindings.js';
 	import { policy } from '#lib/state/policy.svelte.js';
-	import { managed } from './managed';
+
+	const WAIT_FOR_PERSON = { timeoutMs: 300_000 };
 
 	let showing = $state(false);
+	let leaving = $state(false);
+	let problem = $state('');
+	let member = $state<Member | null>(null);
 
 	const name = $derived(policy.current?.organization.name ?? null);
-	const languageName = (locale: string) => new Intl.DisplayNames([locale.split(/[._@]/)[0].replace('_', '-')], { type: 'language' }).of(locale.split(/[.@]/)[0].replace('_', '-')) ?? locale;
-	const decided = $derived(policy.current ? managed(policy.current, languageName) : []);
+	const decided = $derived(policy.current ? managed(policy.current) : []);
+
+	$effect(() => {
+		void policy.current;
+		void commands.organizationCurrent().then((current) => (member = current)).catch(() => {});
+	});
+
+	async function leave(organization: string) {
+		leaving = true;
+		problem = '';
+		try {
+			const left = await commands.organizationLeave({ title: t('settings-about-leave-choose', { organization }), files: t('settings-about-leave-files') }, WAIT_FOR_PERSON);
+			if (left) showing = false;
+		} catch (error) {
+			problem = String(error);
+		} finally {
+			leaving = false;
+		}
+	}
 </script>
 
 {#if name || decided.length}
@@ -29,7 +52,14 @@
 		{:else}
 			<p class="text-[14px] text-[var(--text-soft)]">{t('settings-about-managed-nothing')}</p>
 		{/if}
+		{#if problem}
+			<p class="mt-4 text-[13.5px] text-[var(--danger)]">{problem}</p>
+		{/if}
 		{#snippet actions()}
+			{#if member?.name}
+				{@const organization = member.name}
+				<button type="button" class="button" disabled={leaving} onclick={() => leave(organization)}>{#if leaving}<Spinner />{/if}{t('settings-about-leave', { organization })}</button>
+			{/if}
 			<button type="button" class="button primary" onclick={() => (showing = false)}>{t('settings-about-done')}</button>
 		{/snippet}
 	</Dialog>

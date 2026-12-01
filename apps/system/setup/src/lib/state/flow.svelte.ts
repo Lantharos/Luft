@@ -5,6 +5,7 @@ export type Step =
 	| 'region'
 	| 'early'
 	| 'owner'
+	| 'organization'
 	| 'destination'
 	| 'network'
 	| 'account'
@@ -16,7 +17,7 @@ export type Step =
 	| 'ready'
 	| 'handed-over';
 
-const LIVE: Step[] = ['region', 'early', 'network', 'owner', 'destination', 'protect', 'account', 'finishing'];
+const LIVE: Step[] = ['region', 'early', 'network', 'owner', 'organization', 'destination', 'protect', 'account', 'finishing'];
 const STEPS: Record<Phase, Step[]> = {
 	live: LIVE,
 	installed: LIVE,
@@ -43,6 +44,12 @@ class Flow {
 
 	skip(step: Step) {
 		if (!this.skipped.includes(step)) this.skipped = [...this.skipped, step];
+	}
+
+	/** Whether the person got as far as `step`, or past where it would be. */
+	reached(step: Step) {
+		const order = STEPS[this.phase ?? 'live'];
+		return order.indexOf(this.step) >= order.indexOf(step);
 	}
 
 	restore(steps: Step[]) {

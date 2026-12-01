@@ -1,0 +1,28 @@
+# luft-signature: ALdLLZSp8zaMRkduon/Zz/Va+ljJspC0a5zlxgrYI9KogdsnT6O/olxDCbWwReK1ikgxeByQCsn4bs79xKd0DA==
+[enrollment]
+key = "B+Oe8GYz4yZLFjTJOymo3gtWGbXVjqA2DjzlWL13k6g="
+address = "https://acme.example/.well-known/luft/k7q4m2"
+serial = 1796125989
+
+[organization]
+name = "Acme"
+
+[screen-lock]
+enabled = true
+lock-after = 0
+
+[updates]
+schedule = "daily"
+
+[software]
+system-packages = false
+
+[usb]
+read-only = true
+
+[sign-in]
+ways = ["smart-card", "password"]
+
+[[printers]]
+name = "Reception"
+address = "ipp://printer.acme.example/ipp/print"

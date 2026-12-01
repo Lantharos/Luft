@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { flow } from '#lib/state/flow.svelte.js';
+	import { organization } from '#lib/state/organization.svelte.js';
 </script>
 
 <section class="flex h-full flex-col items-center justify-center gap-9 px-14 pb-6 text-center">
@@ -16,7 +17,9 @@
 	</svg>
 	<header class="words flex flex-col gap-2.5">
 		<h1 class="text-[34px] leading-tight font-semibold">{t('setup-welcome-title')}</h1>
-		<p class="text-[15px] text-[var(--text-soft)]">{t('setup-welcome-line')}</p>
+		<p class="text-[15px] text-[var(--text-soft)]">
+			{organization.belongsTo ? t('setup-welcome-organization', { organization: organization.belongsTo }) : t('setup-welcome-line')}
+		</p>
 	</header>
 	<button type="button" class="start button primary large px-7" onclick={() => flow.next()}>{t('setup-welcome-start')}</button>
 </section>

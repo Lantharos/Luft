@@ -447,6 +447,18 @@ export const commands = {
 	networkWireguardPublicKey: (params: {
 		key: string,
 	}, options?: CallOptions) => invoke<string>("network_wireguard_public_key", params, options),
+	organizationCurrent: (options?: CallOptions) => invoke<Member>("organization_current", {}, options),
+	organizationFromCode: (params: {
+		code: string,
+	}, options?: CallOptions) => invoke<Joining>("organization_from_code", params, options),
+	organizationJoin: (params: {
+		text: string,
+	}, options?: CallOptions) => invoke<null>("organization_join", params, options),
+	organizationLeave: (params: {
+		title: string,
+		files: string,
+	}, options?: CallOptions) => invoke<boolean>("organization_leave", params, options),
+	organizationOnSticks: (options?: CallOptions) => invoke<Joining | null>("organization_on_sticks", {}, options),
 	penDevices: (options?: CallOptions) => invoke<PenDevice[]>("pen_devices", {}, options),
 	penNotesInstalled: (options?: CallOptions) => invoke<boolean>("pen_notes_installed", {}, options),
 	policy: (options?: CallOptions) => invoke<Policy>("policy", {}, options),
@@ -730,6 +742,7 @@ export const events = {
 	loginChanged: (callback: (payload: LoginScreen) => void) => listen<LoginScreen>("login.changed", callback),
 	networkChanged: (callback: (payload: Network) => void) => listen<Network>("network.changed", callback),
 	networkFailed: (callback: (payload: Failure) => void) => listen<Failure>("network.failed", callback),
+	organizationSticksChanged: (callback: (payload: Joining | null) => void) => listen<Joining | null>("organization.sticksChanged", callback),
 	policyChanged: (callback: (payload: Policy) => void) => listen<Policy>("policy.changed", callback),
 	powerChanged: (callback: (payload: PowerState) => void) => listen<PowerState>("power.changed", callback),
 	printersChanged: (callback: (payload: PrintersState) => void) => listen<PrintersState>("printers.changed", callback),
@@ -1420,6 +1433,15 @@ export type Ip = {
 	routes: Route[],
 };
 
+/**  An organization's enrollment file, checked, with what its policy decides. */
+export type Joining = {
+	name: string,
+	address: string,
+	key: string,
+	policy: Policy,
+	text: string,
+};
+
 export type KeyKind = "ed25519" | "ecdsa";
 
 export type Keyboard = {
@@ -1551,6 +1573,14 @@ export type ManagedWifi = {
 };
 
 export type Medium = "wifi" | "wired";
+
+/**  The organization this computer belongs to. */
+export type Member = {
+	name: string | null,
+	address: string,
+	key: string,
+	computer: string,
+};
 
 export type Metered = "automatic" | "yes" | "no";
 

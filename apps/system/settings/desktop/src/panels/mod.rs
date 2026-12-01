@@ -38,5 +38,6 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     let window = system::language::register(window, events);
     let window = system::updates::register(window, events);
     let window = system::erase::register(window);
+    let window = luft_joining::register(window, events);
     system::about::register(window, events)
 }

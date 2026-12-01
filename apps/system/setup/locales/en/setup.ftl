@@ -65,6 +65,20 @@ setup-owner-me-description = Set it up for yourself now.
 setup-owner-someone-else = Someone else
 setup-owner-someone-else-description = Install Luft now. Its owner sets it up when they first start it.
 
+## Joining an organization
+
+# Button under the choice of who the computer is for
+setup-organization-join = Join an organization
+setup-organization-code-title = Join an organization
+setup-organization-code-description = Type the code your organization gave you.
+setup-organization-code = Code
+setup-organization-cancel = Cancel
+# $organization is the organization's name, such as "Acme"
+setup-organization-title = This computer will join { $organization }
+setup-organization-description = { $organization } decides these settings, and keeps them up to date.
+setup-organization-nothing = { $organization } doesn’t decide any settings yet.
+setup-organization-decline = Don’t join
+
 ## Where Luft goes
 
 setup-destination-choose-title = Where should Luft go?
@@ -415,4 +429,6 @@ setup-shut-down = Shut down
 
 setup-welcome-title = Welcome to your new computer
 setup-welcome-line = A few questions, and it’s yours.
+# $organization is the organization's name, such as "Acme"
+setup-welcome-organization = This computer belongs to { $organization } and follows its policy.
 setup-welcome-start = Get started

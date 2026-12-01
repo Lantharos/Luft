@@ -43,4 +43,7 @@ pub struct InstallPlan {
     pub encryption: Option<Encryption>,
     #[serde(default)]
     pub for_someone_else: bool,
+    /// An organization's enrollment file the new system joins.
+    #[serde(default)]
+    pub organization: Option<String>,
 }

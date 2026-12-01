@@ -11,3 +11,4 @@ apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Shim UEFI key mana
 apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	Booting in 60 seconds
 apps/system/setup/src/lib/components/trust/EnrollSteps.svelte	View key 0
 apps/system/setup/src/lib/steps/live/destination/MovingBox.svelte	XXXX-XXXX-XXXX
+apps/system/setup/src/lib/components/organization/CodeDialog.svelte	acme.example/k7q4m2

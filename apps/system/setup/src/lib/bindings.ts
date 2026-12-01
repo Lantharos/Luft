@@ -34,6 +34,8 @@ export const commands = {
 		windows?: WindowsChoices,
 		encryption?: Encryption | null,
 		forSomeoneElse?: boolean,
+		/**  An organization's enrollment file the new system joins. */
+		organization?: string | null,
 	}, options?: CallOptions) => invoke<null>("installer_install", params, options),
 	installerLeaveToOwner: (options?: CallOptions) => invoke<null>("installer_leave_to_owner", {}, options),
 	installerNetworkType: (params: {
@@ -129,6 +131,18 @@ export const commands = {
 	networkWireguardPublicKey: (params: {
 		key: string,
 	}, options?: CallOptions) => invoke<string>("network_wireguard_public_key", params, options),
+	organizationCurrent: (options?: CallOptions) => invoke<Member>("organization_current", {}, options),
+	organizationFromCode: (params: {
+		code: string,
+	}, options?: CallOptions) => invoke<Joining>("organization_from_code", params, options),
+	organizationJoin: (params: {
+		text: string,
+	}, options?: CallOptions) => invoke<null>("organization_join", params, options),
+	organizationLeave: (params: {
+		title: string,
+		files: string,
+	}, options?: CallOptions) => invoke<boolean>("organization_leave", params, options),
+	organizationOnSticks: (options?: CallOptions) => invoke<Joining | null>("organization_on_sticks", {}, options),
 	regionalCatalog: (options?: CallOptions) => invoke<Catalog>("regional_catalog", {}, options),
 	regionalFormatsCountry: (options?: CallOptions) => invoke<string | null>("regional_formats_country", {}, options),
 	regionalKeyboard: (params: {
@@ -180,6 +194,7 @@ export const events = {
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
 	networkChanged: (callback: (payload: Network) => void) => listen<Network>("network.changed", callback),
 	networkFailed: (callback: (payload: Failure) => void) => listen<Failure>("network.failed", callback),
+	organizationSticksChanged: (callback: (payload: Joining | null) => void) => listen<Joining | null>("organization.sticksChanged", callback),
 	securityKeyTouch: (callback: (payload: number) => void) => listen<number>("security-key.touch", callback),
 	trustKeyDrivesChanged: (callback: (payload: KeyDrive[]) => void) => listen<KeyDrive[]>("trust.keyDrivesChanged", callback),
 };
@@ -188,6 +203,12 @@ export type Account = {
 	name: string,
 	fullName: string,
 	password: string,
+};
+
+export type AccountsPolicy = {
+	add: boolean,
+	administrators: boolean,
+	"automatic-sign-in": boolean,
 };
 
 export type Airplane = {
@@ -205,6 +226,8 @@ export type AppIcons = {
 	monochrome: IconPaint,
 };
 
+export type AppSource = "schelf-store" | "flathub" | "appimage" | "ubuntu";
+
 export type AppState = {
 	hardware: Hardware,
 	meet: Intent | null,
@@ -221,12 +244,43 @@ export type Appearance = {
 	locale: Locale,
 };
 
+export type AppearancePolicy = {
+	/**  The picture every desktop and the login screen shows. */
+	wallpaper: string | null,
+};
+
+export type AppsPolicy = {
+	/**  Apps left out of Start, search and Open with, by their app ID. */
+	hidden: string[],
+	/**  Apps nobody but administrators can run, by their app ID. */
+	blocked: string[],
+	/**  Apps every account gets: a schelf.store app ID, or `flathub:` and a Flathub app ID. */
+	installed: string[],
+};
+
 export type Catalog = {
 	keyboards: KeyboardLayout[],
 	zones: Zone[],
 };
 
+export type CertificatesPolicy = {
+	/**  Certificate authorities every computer trusts, in PEM. */
+	authorities: string[],
+};
+
+/**
+ *  Which of Luft's releases a computer follows: the stable versions, tagged with the major
+ *  version alone such as `:1`, or the nightly builds, tagged `:1-nightly`.
+ */
+export type Channel = "stable" | "nightly";
+
 export type Corners = "rounded" | "square";
+
+export type CrashReportSending = "always" | "never";
+
+export type CrashReportsPolicy = {
+	send: CrashReportSending | null,
+};
 
 export type Details = {
 	ipv4: string[],
@@ -234,6 +288,16 @@ export type Details = {
 	gateway: string | null,
 	dns: string[],
 	mac: string,
+};
+
+export type DeveloperPolicy = {
+	tools: boolean | null,
+};
+
+export type DevicesPolicy = {
+	camera: boolean,
+	microphone: boolean,
+	bluetooth: boolean,
 };
 
 export type Drive = {
@@ -263,6 +327,10 @@ export type Encryption = {
 	passphrase?: string,
 };
 
+export type EncryptionPolicy = {
+	required: boolean,
+};
+
 export type EnrollProgress = {
 	result: string,
 	done: boolean,
@@ -280,11 +348,28 @@ export type Enterprise = {
 	privateKey: string | null,
 };
 
+export type ErasePolicy = {
+	allowed: Erasing | null,
+};
+
+export type Erasing = "everyone" | "administrators" | "no-one";
+
+export type ExtensionsPolicy = {
+	unreviewed: boolean,
+};
+
 export type Failure = {
 	path: string,
 	name: string,
 	reason: Reason,
 };
+
+/**  Where apps of a one-app account may open and save files. */
+export type FilePicker = 
+/**  Only in the account's Documents folder. */
+"documents" | 
+/**  Nowhere: apps can't ask for files. */
+"off";
 
 export type Fingerprints = {
 	swipe: boolean,
@@ -310,6 +395,12 @@ export type FirewallApp = {
 };
 
 export type FirewallAppKind = "app" | "program";
+
+export type FirewallPolicy = {
+	"home-networks": boolean,
+	"public-access": boolean,
+	"open-ports": boolean,
+};
 
 export type FoundSecurityKey = {
 	found: boolean,
@@ -374,6 +465,15 @@ export type Ip = {
 	routes: Route[],
 };
 
+/**  An organization's enrollment file, checked, with what its policy decides. */
+export type Joining = {
+	name: string,
+	address: string,
+	key: string,
+	policy: Policy,
+	text: string,
+};
+
 export type KeyDrive = {
 	block: string,
 	name: string,
@@ -392,6 +492,19 @@ export type KeyboardLayout = {
 };
 
 export type Kind = "wired" | "wifi" | "vpn" | "other";
+
+export type KioskPolicy = {
+	/**  The account that signs in by itself and shows only the kiosk. */
+	account: string | null,
+	/**  The one app the kiosk shows full screen, by its app ID. */
+	app: string | null,
+	/**  The website a web kiosk shows, the browser kept from every other. */
+	site: string | null,
+	/**  Seconds without input after which the kiosk starts over clean. */
+	"reset-after": number | null,
+	/**  The time of day the kiosk starts over clean, such as `03:00`. */
+	"reset-at": TimeOfDay | null,
+};
 
 export type Known = {
 	connection: string,
@@ -428,6 +541,26 @@ export type Locale = {
 	fixed: boolean,
 };
 
+/**
+ *  Any other connection, such as a VPN or a Wi-Fi network that signs in with a certificate,
+ *  as a NetworkManager keyfile.
+ */
+export type ManagedConnection = {
+	name: string,
+};
+
+/**  A printer added on every computer, by its address, such as `ipp://printer.example/ipp/print`. */
+export type ManagedPrinter = {
+	name: string,
+	address: string,
+};
+
+/**  A Wi-Fi network every computer joins, open or with a password. */
+export type ManagedWifi = {
+	name: string,
+	hidden: boolean,
+};
+
 export type Medium = "wifi" | "wired";
 
 export type MeetSurvey = {
@@ -437,6 +570,14 @@ export type MeetSurvey = {
 	intent: Intent,
 	room: Room | null,
 	movingBox: boolean,
+};
+
+/**  The organization this computer belongs to. */
+export type Member = {
+	name: string | null,
+	address: string,
+	key: string,
+	computer: string,
 };
 
 export type Metered = "automatic" | "yes" | "no";
@@ -449,12 +590,21 @@ export type MovingBox = {
 	userName: string | null,
 };
 
+export type NearbySharingPolicy = {
+	"visible-to": Visibility | null,
+};
+
 export type Network = {
 	wifi: Wifi | null,
 	known: Known[],
 	wired: Wired[],
 	vpns: Vpn[],
 	airplane: Airplane | null,
+};
+
+export type NetworkPolicy = {
+	wifi: ManagedWifi[],
+	profiles: ManagedConnection[],
 };
 
 export type NetworkType = "home" | "public";
@@ -464,10 +614,22 @@ export type NewNetwork = {
 	name: string,
 };
 
+export type OneAppPolicy = {
+	/**  The accounts that sign in as usual and get only `apps`. */
+	accounts: string[],
+	/**  The apps these accounts may open, by their app ID. */
+	apps: string[],
+	"file-picker": FilePicker,
+};
+
 export type OpenPort = {
 	port: number,
 	protocol: Protocol,
 	networks: PortNetworks,
+};
+
+export type OrganizationPolicy = {
+	name: string | null,
 };
 
 export type Owner = {
@@ -487,6 +649,40 @@ export type Palette = {
 };
 
 export type Phase = "live" | "handover" | "unclaimed" | "first-boot" | "installed";
+
+/**
+ *  The settings an organization decided for its computers. A value left out stays the
+ *  person's choice; one given is applied by the service that owns the setting, which refuses
+ *  to change it.
+ */
+export type Policy = {
+	organization: OrganizationPolicy,
+	"screen-lock": ScreenLockPolicy,
+	updates: SystemUpdatesPolicy,
+	firewall: FirewallPolicy,
+	software: SoftwarePolicy,
+	developer: DeveloperPolicy,
+	extensions: ExtensionsPolicy,
+	encryption: EncryptionPolicy,
+	accounts: AccountsPolicy,
+	"remote-login": RemoteLoginPolicy,
+	"nearby-sharing": NearbySharingPolicy,
+	"crash-reports": CrashReportsPolicy,
+	"sign-in": SignInPolicy,
+	usb: UsbPolicy,
+	erase: ErasePolicy,
+	devices: DevicesPolicy,
+	"screen-capture": ScreenCapturePolicy,
+	network: NetworkPolicy,
+	certificates: CertificatesPolicy,
+	printers: ManagedPrinter[],
+	appearance: AppearancePolicy,
+	region: RegionPolicy,
+	settings: SettingsPolicy,
+	apps: AppsPolicy,
+	kiosk: KioskPolicy,
+	"one-app": OneAppPolicy,
+};
 
 export type PortNetworks = "home" | "anywhere";
 
@@ -518,6 +714,13 @@ export type Radio = {
 
 export type Reason = "password" | "other";
 
+export type RegionPolicy = {
+	/**  A time zone from the tz database, such as `Europe/Tirane`. */
+	"time-zone": string | null,
+	/**  A locale every account and the login screen use, such as `sq_AL.UTF-8`. */
+	language: string | null,
+};
+
 export type Regional = {
 	locale: string,
 	keyboard: Keyboard,
@@ -533,6 +736,11 @@ export type Release = {
 	early: boolean,
 	nightly: boolean,
 	stableReleased: boolean,
+};
+
+export type RemoteLoginPolicy = {
+	allowed: boolean,
+	passwords: boolean,
 };
 
 export type Room = {
@@ -552,16 +760,54 @@ export type SchemeColors = {
 	dark: { [key in string]: string },
 };
 
+export type ScreenCapturePolicy = {
+	screenshots: boolean,
+	recording: boolean,
+};
+
+export type ScreenLockPolicy = {
+	enabled: boolean | null,
+	"screen-off": number | null,
+	"lock-after": number | null,
+};
+
 export type SecureBoot = "on" | "off" | "setup" | "unsupported";
 
 export type Security = "open" | "owe" | "wep" | "psk" | "sae" | "enterprise";
 
+export type SettingsPolicy = {
+	/**  Pages Settings doesn't show, such as `bluetooth` or `network/vpn`. */
+	hidden: string[],
+};
+
 export type SignInChange = { outcome: "done" } | { outcome: "refused"; refusal: SignInRefusal };
+
+export type SignInPolicy = {
+	/**  The only ways anyone signs in, or all of them when left out. */
+	ways: SignInWay[] | null,
+	"password-off": boolean,
+	/**  The AAGUIDs of the only models of security key that may be added. */
+	"security-keys": string[] | null,
+	/**  The certificates, in PEM, of the only authorities whose smart cards may be added. */
+	"card-issuers": string[] | null,
+	"taken-out": TakenOut | null,
+	/**  The only ways administrators confirm it's them, or the ways they sign in with. */
+	administrators: SignInWay[] | null,
+};
 
 /**  Why adding or changing failed, for the page to say in its own words. */
 export type SignInRefusal = "not-authorized" | "no-key" | "no-card" | "wrong-pin" | "blocked" | "pin-too-simple" | "timed-out" | "already-enrolled" | "nothing-else" | "failed";
 
+export type SignInWay = "security-key" | "smart-card" | "fingerprint" | "password";
+
 export type SigningKey = "none" | "pending" | "enrolled";
+
+export type SoftwarePolicy = {
+	"system-packages": boolean,
+	"package-sources": boolean,
+	/**  The only places apps may come from, or all of them when left out. */
+	"app-sources": AppSource[] | null,
+};
 
 export type Space = {
 	offset: number,
@@ -582,7 +828,19 @@ export type Survey = {
 
 export type SystemBlock = "layout" | "read-only" | "startup" | "no-account" | "running";
 
+export type SystemUpdatesPolicy = {
+	schedule: UpdateSchedule | null,
+	download: boolean | null,
+	channel: Channel | null,
+	image: string | null,
+};
+
+export type TakenOut = "lock" | "sign-out";
+
 export type Target = { kind: "whole"; drive: string } | { kind: "alongside"; drive: string; size: number } | { kind: "free"; drive: string; offset: number } | { kind: "replace"; system: string };
+
+/**  A time of day as `HH:MM` on the 24-hour clock. */
+export type TimeOfDay = string;
 
 export type TrustState = {
 	secureBoot: SecureBoot,
@@ -598,6 +856,17 @@ export type Typography = {
 	monospace: string | null,
 	textScale: number,
 };
+
+export type UpdateSchedule = "daily" | "weekly" | "never";
+
+export type UsbPolicy = {
+	protection: UsbProtectionMode | null,
+	"read-only": boolean,
+};
+
+export type UsbProtectionMode = "off" | "while-locked" | "no-drives" | "known-only";
+
+export type Visibility = "no-one" | "your-devices" | "everyone";
 
 export type Vpn = {
 	connection: string,

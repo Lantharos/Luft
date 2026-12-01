@@ -10,6 +10,7 @@
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { builtOn, versionLabel } from '../version';
 	import { openDisks, removeSystem } from './api';
+	import JoinRow from './JoinRow.svelte';
 	import ManagedRow from './ManagedRow.svelte';
 	import RecentProblems from './RecentProblems.svelte';
 
@@ -110,6 +111,8 @@
 		</Section>
 
 		<RecentProblems />
+
+		<JoinRow />
 	{/if}
 </SubPage>
 

@@ -5051,6 +5051,7 @@ dependencies = [
  "luft-installer-contract",
  "luft-keyring-vault",
  "luft-meet",
+ "luft-organization",
  "luft-policy",
  "luft-trust",
  "luft-variant",
@@ -6367,6 +6368,7 @@ dependencies = [
  "luft-crash-report",
  "luft-dbus",
  "luft-dbus-macros",
+ "luft-organization",
  "luft-policy",
  "luft-software",
  "rmcp",
@@ -6571,6 +6573,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-joining"
+version = "0.1.0"
+dependencies = [
+ "gio",
+ "luft-app",
+ "luft-disks",
+ "luft-organization",
+ "luft-policy",
+ "sabine",
+ "serde",
+ "specta",
+ "tokio",
+ "zbus 6.0.0",
+]
+
+[[package]]
 name = "luft-keyring"
 version = "0.1.0"
 dependencies = [
@@ -6727,6 +6745,33 @@ dependencies = [
  "specta",
  "tokio",
  "x25519-dalek",
+ "zbus 6.0.0",
+]
+
+[[package]]
+name = "luft-organization"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "ed25519-dalek",
+ "getrandom 0.4.3",
+ "luft-i18n",
+ "luft-policy",
+ "serde",
+ "sha2",
+ "tempfile",
+ "toml 1.1.8+spec-1.1.0",
+ "ureq",
+]
+
+[[package]]
+name = "luft-organization-service"
+version = "0.1.0"
+dependencies = [
+ "luft-dbus",
+ "luft-dbus-macros",
+ "luft-organization",
+ "tokio",
  "zbus 6.0.0",
 ]
 
@@ -10680,6 +10725,7 @@ dependencies = [
  "luft-disks",
  "luft-fingerprint",
  "luft-i18n",
+ "luft-joining",
  "luft-network",
  "luft-policy",
  "luft-security-keys",
@@ -10715,6 +10761,7 @@ dependencies = [
  "luft-fingerprint",
  "luft-i18n",
  "luft-installer-contract",
+ "luft-joining",
  "luft-meet",
  "luft-network",
  "luft-security-keys",

@@ -17,6 +17,7 @@
 	"devDependencies": {
 		"@luft/i18n": "workspace:*",
 		"@luft/network": "workspace:*",
+		"@luft/organization": "workspace:*",
 		"@luft/settings-pages": "workspace:*",
 		"@luft/symbols": "workspace:*",
 		"@luft/ui": "workspace:*",

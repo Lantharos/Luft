@@ -312,6 +312,7 @@
       "devDependencies": {
         "@luft/i18n": "workspace:*",
         "@luft/network": "workspace:*",
+        "@luft/organization": "workspace:*",
         "@luft/settings-pages": "workspace:*",
         "@luft/symbols": "workspace:*",
         "@luft/ui": "workspace:*",
@@ -334,6 +335,7 @@
       "devDependencies": {
         "@luft/i18n": "workspace:*",
         "@luft/network": "workspace:*",
+        "@luft/organization": "workspace:*",
         "@luft/symbols": "workspace:*",
         "@luft/ui": "workspace:*",
         "@sveltejs/vite-plugin-svelte": "^7.3.1",
@@ -477,6 +479,17 @@
       },
       "devDependencies": {
         "typescript": "~6.0.3",
+      },
+    },
+    "packages/web/organization": {
+      "name": "@luft/organization",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
+      },
+      "devDependencies": {
+        "@luft/i18n": "workspace:*",
+        "@luft/ui": "workspace:*",
       },
     },
     "packages/web/settings-catalogue": {
@@ -984,6 +997,8 @@
     "@luft/motion": ["@luft/motion@workspace:packages/web/motion"],
 
     "@luft/network": ["@luft/network@workspace:packages/web/network"],
+
+    "@luft/organization": ["@luft/organization@workspace:packages/web/organization"],
 
     "@luft/pult": ["@luft/pult@workspace:web/pult"],
 
@@ -2078,6 +2093,8 @@
     "@luft/i18n/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
     "@luft/network/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "@luft/organization/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "@luft/pult/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 

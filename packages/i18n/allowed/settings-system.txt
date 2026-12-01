@@ -1,2 +1,3 @@
 apps/system/settings/src/lib/panels/system/about/AboutPage.svelte	Kestrel
 apps/system/settings/src/lib/panels/system/accounts/online/SignInDialog.svelte	you@icloud.com
+apps/system/settings/src/lib/panels/system/about/JoinDialog.svelte	acme.example/k7q4m2

@@ -24,6 +24,7 @@ luft-keyring-vault.workspace = true
 luft-disks.workspace = true
 luft-i18n.workspace = true
 luft-meet.workspace = true
+luft-organization.workspace = true
 luft-policy.workspace = true
 luft-trust.workspace = true
 luft-variant.workspace = true

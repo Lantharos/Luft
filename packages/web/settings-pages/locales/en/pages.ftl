@@ -69,7 +69,7 @@ settings-page-login = Login screen
 settings-page-add-account = Add an account
     .keywords = sign in, online accounts, icloud, onedrive, dropbox, nextcloud, webdav
 settings-page-about = About
-    .keywords = device name, system, hardware, memory, processor, graphics, storage
+    .keywords = device name, system, hardware, memory, processor, graphics, storage, organization, join, managed, company, school
 
 ## Search terms for parts of pages
 # These names never show as titles. They and their .keywords help search find the page that holds these settings.

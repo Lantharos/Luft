@@ -4,6 +4,7 @@ import { commands, type Hardware, type NewNetwork, type TrustState } from '#lib/
 import { NO_HARDWARE } from '#lib/bridge/system.js';
 import { flow, type Step } from './flow.svelte.js';
 import { install } from './install.svelte.js';
+import { organization } from './organization.svelte.js';
 import { regional } from './regional.svelte.js';
 
 async function onCable() {
@@ -44,10 +45,12 @@ class SetupState {
 			flow.begin(phase, firstBootSkips(this.trust, this.hardware, []));
 		} else {
 			await regional.start();
-			const skips: Step[] = install.status?.release.early ? [] : ['early'];
+			const skips: Step[] = install.status?.release.early ? ['organization'] : ['early', 'organization'];
 			if (await onCable()) skips.push('network');
 			flow.begin(phase, skips);
 		}
+		if (phase === 'live' || phase === 'installed') stops.push(await organization.start());
+		else if (phase === 'unclaimed') void organization.lookUp();
 		this.ready = true;
 		return () => stops.forEach((stop) => stop());
 	}

@@ -13,12 +13,13 @@ use anyhow::{Context, Result};
 use luft_installer_contract::Regional;
 use luft_meet::Handoff;
 use luft_meet::sealed::Code;
+use luft_organization::Enrollment;
 
 pub use configure::account::Account;
 
 use crate::config::Image;
 use configure::deployment::Deployment;
-use configure::{handoff, networks, trust};
+use configure::{handoff, networks, organization, trust};
 use drive::encryption::Protection;
 use drive::partition;
 use drive::plan::Plan;
@@ -152,6 +153,7 @@ pub struct Job<'a> {
     pub meet: Option<Handoff>,
     pub protection: Option<Protection>,
     pub box_code: Option<Code>,
+    pub organization: Option<Enrollment>,
 }
 
 fn unpack_box(
@@ -296,6 +298,9 @@ fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
         trust::seal(&deployment, encryption, opened)?;
     }
     configure::regional::apply(&regional, &deployment)?;
+    if let Some(enrollment) = &job.organization {
+        organization::join(&deployment, enrollment)?;
+    }
     if let Some(meet) = &job.meet {
         trust::remember_meet(&deployment, meet)?;
     }

@@ -330,121 +330,21 @@ settings-about-managed-unnamed = Managed by your organization
 settings-about-managed-title = What { $organization } decides
 settings-about-managed-title-unnamed = What your organization decides
 settings-about-managed-nothing = Your organization doesn’t decide any settings on this computer.
-settings-managed-lock-on = The screen locks when it turns off
-settings-managed-lock-off = The screen doesn’t lock when it turns off
-# $duration is how long, such as "5 minutes"
-settings-managed-screen-off = The screen turns off after { $duration } without use
-settings-managed-screen-stays-on = The screen stays on
-settings-managed-lock-after = The screen locks { $duration } after it turns off
-settings-managed-lock-at-once = The screen locks as soon as it turns off
-settings-managed-updates-daily = Luft looks for updates every day
-settings-managed-updates-weekly = Luft looks for updates every week
-settings-managed-updates-never = Luft doesn’t look for updates by itself
-settings-managed-download-on = Updates download in the background
-settings-managed-download-off = Updates don’t download in the background
-settings-managed-channel-stable = Luft gets stable versions
-settings-managed-channel-nightly = Luft gets nightly versions
-settings-managed-system-packages = System packages can’t be added
-settings-managed-package-sources = Software sources can’t be added
-# $sources lists where apps can come from, such as "Flathub or schelf.store"
-settings-managed-app-sources = Apps can only come from { $sources }
-settings-managed-no-apps = No apps can be installed
-settings-managed-developer-on = Developer tools stays on
-settings-managed-developer-off = Developer tools stays off
-settings-managed-unreviewed-extensions = Extensions nobody reviewed don’t run
-settings-managed-encryption = Luft’s disk has to be encrypted
-settings-managed-home-networks = Every network counts as public
-settings-managed-public-access = Nothing on this computer can be reached from public networks
-settings-managed-open-ports = No ports can be opened for services
-settings-managed-accounts = Accounts can’t be added, removed or made administrators
-settings-managed-automatic-sign-in = Nobody signs in automatically
-settings-managed-remote-login-off = Remote login stays off
-settings-managed-remote-login-keys = Remote login only takes keys, not passwords
-settings-managed-nearby-no-one = Nobody nearby can send to this computer
-settings-managed-nearby-your-devices = Only your own devices can send to this computer
-settings-managed-nearby-everyone = Everyone nearby can send to this computer
-settings-managed-crash-reports-always = Crash reports are always sent
-settings-managed-crash-reports-never = Crash reports are never sent
-# $ways lists how people sign in, such as "a security key or a smart card"
-settings-managed-sign-in-ways = People sign in with { $ways }
-settings-managed-password-stays = Nobody can turn off their password
-settings-managed-security-keys = Only security keys the organization chose can be added
-settings-managed-card-issuers = Only the organization’s smart cards can be added
-settings-managed-taken-out-lock = Taking out a smart card locks the computer
-settings-managed-taken-out-sign-out = Taking out a smart card signs out
-# $ways lists how administrators confirm it's them, such as "a security key or a smart card"
-settings-managed-administrators = Administrators confirm it’s them with { $ways }
-settings-managed-way-security-key = a security key
-settings-managed-way-smart-card = a smart card
-settings-managed-way-fingerprint = a fingerprint
-settings-managed-way-password = a password
-settings-managed-usb-off = USB protection is off
-settings-managed-usb-while-locked = USB devices wait while the computer is locked
-settings-managed-usb-no-drives = USB drives can’t be used
-settings-managed-usb-known-only = Only USB devices someone trusted can be used
-settings-managed-usb-read-only = USB drives can be read but not changed
-settings-managed-erase-everyone = Anyone at the computer can erase everything
-settings-managed-erase-no-one = Nobody can erase everything
-settings-managed-camera = Cameras are turned off
-settings-managed-microphone = Microphones are turned off
-settings-managed-bluetooth = Bluetooth is turned off
-settings-managed-screenshots = Screenshots are turned off
-settings-managed-recording = Screen recording and sharing are turned off
-# $count is how many Wi-Fi networks and other connections the organization set up
-settings-managed-networks = { $count ->
-    [one] One network is set up for everyone
-   *[other] { $count } networks are set up for everyone
-}
-# $count is how many certificate authorities every program trusts
-settings-managed-certificates = { $count ->
-    [one] Programs trust one certificate authority of the organization
-   *[other] Programs trust { $count } certificate authorities of the organization
-}
-# $count is how many printers the organization added
-settings-managed-printers = { $count ->
-    [one] One printer is added for everyone
-   *[other] { $count } printers are added for everyone
-}
-settings-managed-wallpaper = Everyone gets the same wallpaper
-# $zone is a time zone, such as "Europe/Tirane"
-settings-managed-time-zone = The time zone is { $zone }
-# $language is a language, such as "Shqip"
-settings-managed-language = Luft speaks { $language }
-# $count is how many pages of Settings are hidden
-settings-managed-hidden-settings = { $count ->
-    [one] One page of Settings is hidden
-   *[other] { $count } pages of Settings are hidden
-}
-# $count is how many apps are hidden
-settings-managed-hidden-apps = { $count ->
-    [one] One app is hidden
-   *[other] { $count } apps are hidden
-}
-# $count is how many apps nobody but administrators can open
-settings-managed-blocked-apps = { $count ->
-    [one] One app only opens for administrators
-   *[other] { $count } apps only open for administrators
-}
-# $count is how many apps every account gets
-settings-managed-installed-apps = { $count ->
-    [one] One app is added for everyone
-   *[other] { $count } apps are added for everyone
-}
-# $account is the name of the account the kiosk signs in to
-settings-managed-kiosk-app = { $account } signs in by itself and shows one app full screen
-# $account is the name of the account the kiosk signs in to, $site a web address
-settings-managed-kiosk-site = { $account } signs in by itself and shows only { $site }
-# $duration is how long nobody touched the kiosk, such as "5 minutes"
-settings-managed-kiosk-reset-after = The kiosk starts over after { $duration } without use
-# $time is a time of day, such as "03:00"
-settings-managed-kiosk-reset-at = The kiosk starts over every day at { $time }
-# $count is how many accounts can only open the apps the organization chose
-settings-managed-one-app = { $count ->
-    [one] One account opens only the apps the organization chose
-   *[other] { $count } accounts open only the apps the organization chose
-}
-settings-managed-one-app-documents = Apps on those accounts open and save files only in Documents
-settings-managed-one-app-files-off = Apps on those accounts can’t open or save files
+settings-about-join = Join an organization
+settings-about-join-description = Type the code your organization gave you, or plug in its USB stick.
+settings-about-join-code = Code
+settings-about-join-continue = Continue
+# $organization is the organization's name, such as "Acme"
+settings-about-join-title = Join { $organization }?
+settings-about-join-decides = { $organization } will decide these settings, and keep them up to date.
+settings-about-join-nothing = { $organization } doesn’t decide any settings yet.
+settings-about-join-confirm = Join
+# Opens a file chooser for the file the organization signed to let this computer go
+settings-about-leave = Leave { $organization }
+# Title of the file chooser
+settings-about-leave-choose = Choose the file { $organization } gave you to leave
+# Name of the kind of file in the file chooser
+settings-about-leave-files = Release files
 
 ## Language & Region
 

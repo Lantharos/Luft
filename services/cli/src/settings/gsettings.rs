@@ -122,6 +122,9 @@ impl Key {
     }
 
     pub fn write(&self, value: &Json) -> Outcome {
+        if !self.settings.is_writable(&self.key) {
+            return Err(Failure::managed());
+        }
         if value.is_null() {
             self.settings.reset(&self.key);
             return Ok(());

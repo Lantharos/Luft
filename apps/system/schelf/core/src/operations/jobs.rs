@@ -187,18 +187,26 @@ impl Job {
         )
     }
 
-    /// Whether the policy lets this job add what it adds. Updates and removals always run, so
-    /// what was installed before stays up to date and can go.
+    /// Whether the policy lets this job add or remove what it does. Updates always run, and
+    /// removals do unless the policy gives everyone the app, so what was installed before stays
+    /// up to date and can go.
     pub fn allowed_by(&self, policy: &Policy) -> bool {
         let software = &policy.software;
+        let apps = &policy.apps;
         match self {
-            Self::InstallFlathub { .. }
-            | Self::InstallFlatpakRef { .. }
-            | Self::InstallFlatpakBundle { .. } => software.allows(AppSource::Flathub),
-            Self::AddFlatpakRepo { .. } => software.app_sources.is_none(),
-            Self::InstallStore { .. } | Self::InstallStoreTool { .. } => {
-                software.allows(AppSource::SchelfStore)
+            Self::InstallFlathub { id } => software.allows(AppSource::Flathub) && !apps.blocks(id),
+            Self::InstallFlatpakRef { .. } | Self::InstallFlatpakBundle { .. } => {
+                software.allows(AppSource::Flathub)
             }
+            Self::AddFlatpakRepo { .. } => software.app_sources.is_none(),
+            Self::InstallStore { id, .. } => {
+                software.allows(AppSource::SchelfStore) && !apps.blocks(id)
+            }
+            Self::InstallStoreTool { .. } => software.allows(AppSource::SchelfStore),
+            Self::RemoveStore { id } => !apps.from_store().any(|kept| kept == id),
+            Self::RemoveFlatpak { reference, .. } => !apps
+                .from_flathub()
+                .any(|kept| reference.split('/').nth(1) == Some(kept)),
             Self::InstallDeb { .. } => software.allows(AppSource::Ubuntu),
             Self::InstallAppImage { .. } => software.allows(AppSource::Appimage),
             Self::InstallSystemPackages { .. } => software.system_packages,

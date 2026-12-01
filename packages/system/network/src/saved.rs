@@ -26,7 +26,11 @@ pub struct Saved {
     pub kind: Kind,
     pub joined: bool,
     pub network_type: Option<NetworkType>,
+    pub managed: bool,
 }
+
+/// Where Luft's policy puts the connections an organization hands out.
+const MANAGED: &str = "/run/NetworkManager/system-connections/luft-policy-";
 
 static CACHE: LazyLock<Mutex<HashMap<String, Saved>>> = LazyLock::new(Mutex::default);
 
@@ -53,12 +57,11 @@ async fn connection(path: &str) -> Result<Proxy<'_>, String> {
 }
 
 async fn load(path: String) -> Result<Saved, String> {
-    let settings: Settings = connection(&path)
-        .await?
-        .call("GetSettings", &())
-        .await
-        .map_err(failed)?;
+    let proxy = connection(&path).await?;
+    let settings: Settings = proxy.call("GetSettings", &()).await.map_err(failed)?;
+    let file: String = proxy.get_property("Filename").await.unwrap_or_default();
     Ok(Saved {
+        managed: file.starts_with(MANAGED),
         name: get(&settings, "connection", "id").unwrap_or_default(),
         kind: kind(&settings),
         joined: get::<u64>(&settings, "connection", "timestamp")
@@ -107,6 +110,9 @@ pub fn invalidate_all() {
 }
 
 pub async fn delete(path: &str) -> Result<(), String> {
+    if load(path.to_owned()).await?.managed {
+        return Err(luft_policy::MANAGED.to_owned());
+    }
     connection(path)
         .await?
         .call_with_flags::<_, _, ()>("Delete", MethodFlags::ALLOW_INTERACTIVE_AUTH, &())

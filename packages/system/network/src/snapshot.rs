@@ -99,6 +99,7 @@ pub struct Vpn {
     name: String,
     active: Option<String>,
     state: Link,
+    managed: bool,
 }
 
 #[derive(Serialize, Type)]
@@ -107,6 +108,7 @@ pub struct Known {
     connection: String,
     ssid: String,
     network_type: Option<NetworkType>,
+    managed: bool,
 }
 
 #[derive(Serialize, Type)]
@@ -346,6 +348,7 @@ fn vpns(objects: &Objects, saved: &[Saved]) -> Vec<Vpn> {
                     Some(ACTIVE_ACTIVATING) => Link::Connecting,
                     _ => Link::Disconnected,
                 },
+                managed: saved.managed,
             }
         })
         .collect();
@@ -361,6 +364,7 @@ fn known(saved: &[Saved]) -> Vec<Known> {
                 connection: saved.path.clone(),
                 ssid: String::from_utf8_lossy(ssid).into_owned(),
                 network_type: saved.network_type,
+                managed: saved.managed,
             }),
             _ => None,
         })

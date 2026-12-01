@@ -10,6 +10,7 @@
 	import { ActionRow, Row, Section, Switch } from '@luft/ui';
 	import type { Network, Wired } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
+	import { hiddenByPolicy } from '#lib/panels/registry.js';
 	import { firewallSummary } from './firewall/summary';
 	import { proxyLabel, type Proxy } from './proxy/proxy.svelte';
 	import type { NetworkState } from './state.svelte';
@@ -64,8 +65,10 @@
 			{/snippet}
 		</ActionRow>
 	{/each}
-	<Row title={t('settings-network-vpn')} icon={Shield} description={vpnSummary} onclick={() => onopen('vpn')} />
-	{#if connections.firewall}
+	{#if !hiddenByPolicy('network/vpn')}
+		<Row title={t('settings-network-vpn')} icon={Shield} description={vpnSummary} onclick={() => onopen('vpn')} />
+	{/if}
+	{#if connections.firewall && !hiddenByPolicy('network/firewall')}
 		<Row title={t('settings-page-firewall')} icon={BrickWallShield} description={firewallSummary(connections.firewall)} onclick={() => onopen('firewall')} />
 	{/if}
 	{#if network.airplane}
@@ -74,7 +77,7 @@
 			<Switch label={t('settings-network-airplane')} checked={airplane.enabled || airplane.hardware} disabled={airplane.hardware} onchange={(enabled) => commands.networkSetAirplane({ enabled })} />
 		</Row>
 	{/if}
-	{#if proxy.available}
+	{#if proxy.available && !hiddenByPolicy('network/proxy')}
 		<Row
 			title={t('settings-network-proxy')}
 			icon={Globe}

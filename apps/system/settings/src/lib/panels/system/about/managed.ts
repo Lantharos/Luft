@@ -1,6 +1,6 @@
 import { t } from '@luft/i18n';
 import { longDuration } from '@luft/ui';
-import type { AppSource, Policy } from '#lib/bindings.js';
+import type { AppSource, Policy, SignInWay, UsbProtectionMode } from '#lib/bindings.js';
 
 const SOURCES: Record<AppSource, string> = {
 	'schelf-store': 'schelf.store',
@@ -14,7 +14,25 @@ const CHANNELS = { stable: 'settings-managed-channel-stable', nightly: 'settings
 const NEARBY = { 'no-one': 'settings-managed-nearby-no-one', 'your-devices': 'settings-managed-nearby-your-devices', everyone: 'settings-managed-nearby-everyone' };
 const CRASH_REPORTS = { always: 'settings-managed-crash-reports-always', never: 'settings-managed-crash-reports-never' };
 
+const USB: Record<UsbProtectionMode, string> = {
+	off: 'settings-managed-usb-off',
+	'while-locked': 'settings-managed-usb-while-locked',
+	'no-drives': 'settings-managed-usb-no-drives',
+	'known-only': 'settings-managed-usb-known-only'
+};
+
+const WAYS: Record<SignInWay, string> = {
+	'security-key': 'settings-managed-way-security-key',
+	'smart-card': 'settings-managed-way-smart-card',
+	fingerprint: 'settings-managed-way-fingerprint',
+	password: 'settings-managed-way-password'
+};
+const TAKEN_OUT = { lock: 'settings-managed-taken-out-lock', 'sign-out': 'settings-managed-taken-out-sign-out' };
+const ERASE = { everyone: 'settings-managed-erase-everyone', 'no-one': 'settings-managed-erase-no-one' };
+
 const when = (decided: boolean, line: string) => (decided ? [t(line)] : []);
+const counted = (items: unknown[], line: string) => (items.length ? [t(line, { count: items.length })] : []);
+const ways = (listed: SignInWay[]) => new Intl.ListFormat(undefined, { type: 'disjunction' }).format(listed.map((way) => t(WAYS[way])));
 
 function screen({ 'screen-lock': lock }: Policy): string[] {
 	const off = lock['screen-off'];
@@ -61,5 +79,53 @@ function access({ firewall, accounts, 'remote-login': remote, 'nearby-sharing': 
 	];
 }
 
-/** Each setting the organization decided, in plain words. */
-export const managed = (policy: Policy): string[] => [...screen(policy), ...updates(policy), ...software(policy), ...access(policy)];
+function signIn({ 'sign-in': signIn }: Policy): string[] {
+	const taken = signIn['taken-out'];
+	return [
+		...(signIn.ways ? [t('settings-managed-sign-in-ways', { ways: ways(signIn.ways) })] : []),
+		...when(!signIn['password-off'], 'settings-managed-password-stays'),
+		...when(signIn['security-keys'] != null, 'settings-managed-security-keys'),
+		...when(signIn['card-issuers'] != null, 'settings-managed-card-issuers'),
+		...(taken ? [t(TAKEN_OUT[taken])] : []),
+		...(signIn.administrators ? [t('settings-managed-administrators', { ways: ways(signIn.administrators) })] : [])
+	];
+}
+
+function devices({ usb, erase, devices, 'screen-capture': capture }: Policy): string[] {
+	return [
+		...(usb.protection ? [t(USB[usb.protection])] : []),
+		...when(usb['read-only'], 'settings-managed-usb-read-only'),
+		...(erase.allowed === 'everyone' || erase.allowed === 'no-one' ? [t(ERASE[erase.allowed])] : []),
+		...when(!devices.camera, 'settings-managed-camera'),
+		...when(!devices.microphone, 'settings-managed-microphone'),
+		...when(!devices.bluetooth, 'settings-managed-bluetooth'),
+		...when(!capture.screenshots, 'settings-managed-screenshots'),
+		...when(!capture.recording, 'settings-managed-recording')
+	];
+}
+
+function setup({ network, certificates, printers, appearance, region, settings, apps }: Policy, language: (locale: string) => string): string[] {
+	return [
+		...counted([...network.wifi, ...network.profiles], 'settings-managed-networks'),
+		...counted(certificates.authorities, 'settings-managed-certificates'),
+		...counted(printers, 'settings-managed-printers'),
+		...when(appearance.wallpaper != null, 'settings-managed-wallpaper'),
+		...(region['time-zone'] ? [t('settings-managed-time-zone', { zone: region['time-zone'] })] : []),
+		...(region.language ? [t('settings-managed-language', { language: language(region.language) })] : []),
+		...counted(settings.hidden, 'settings-managed-hidden-settings'),
+		...counted(apps.hidden, 'settings-managed-hidden-apps'),
+		...counted(apps.blocked, 'settings-managed-blocked-apps'),
+		...counted(apps.installed, 'settings-managed-installed-apps')
+	];
+}
+
+/** Each setting the organization decided, in plain words; `language` names a locale. */
+export const managed = (policy: Policy, language: (locale: string) => string): string[] => [
+	...screen(policy),
+	...updates(policy),
+	...software(policy),
+	...access(policy),
+	...signIn(policy),
+	...devices(policy),
+	...setup(policy, language)
+];

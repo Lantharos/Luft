@@ -4,6 +4,7 @@
 	import ImagePlus from '@luft/symbols/icons/image-plus';
 	import { Row, Section, Select } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
+	import { policy } from '#lib/state/policy.svelte.js';
 	import { openFolder } from './api';
 	import type { WallpaperChoice } from './choice.svelte';
 	import GroupRow from './grid/GroupRow.svelte';
@@ -29,6 +30,8 @@
 		{ value: 'spanned', label: t('settings-appearance-wallpaper-span') }
 	]);
 
+	const managed = $derived(policy.current?.appearance.wallpaper != null);
+
 	let available = $derived(
 		choice.current && wallpaperLibrary.loaded && !wallpaperLibrary.includes(choice.current) ? [choice.currentWallpaper, ...wallpaperLibrary.loose] : wallpaperLibrary.loose
 	);
@@ -40,18 +43,22 @@
 			<WallpaperPreview path={choice.current} focus={choice.focus} fill={choice.fit === 'zoom'} {shape} onchange={choice.reposition} />
 		</div>
 	{/if}
-	{#if wallpaperLibrary.empty}
-		<p class="empty">{t('settings-appearance-wallpaper-empty')}</p>
+	{#if managed}
+		<Row title={t('settings-page-wallpaper')} locked />
+	{:else}
+		{#if wallpaperLibrary.empty}
+			<p class="empty">{t('settings-appearance-wallpaper-empty')}</p>
+		{/if}
+		<WallpaperGrid wallpapers={available} {choice} {shape}>
+			<button type="button" class="add-tile" style:aspect-ratio={shape} onclick={() => commands.appearanceAddWallpapers()}>
+				<ImagePlus size={22} />
+				<span>{t('settings-appearance-wallpaper-add')}</span>
+			</button>
+		</WallpaperGrid>
 	{/if}
-	<WallpaperGrid wallpapers={available} {choice} {shape}>
-		<button type="button" class="add-tile" style:aspect-ratio={shape} onclick={() => commands.appearanceAddWallpapers()}>
-			<ImagePlus size={22} />
-			<span>{t('settings-appearance-wallpaper-add')}</span>
-		</button>
-	</WallpaperGrid>
 </Section>
 
-{#if wallpaperLibrary.groups.length}
+{#if wallpaperLibrary.groups.length && !managed}
 	<Section>
 		{#each wallpaperLibrary.groups as group (group.id)}
 			<GroupRow {group} current={choice.current} {shape} onopen={() => onopen(group.id)} />

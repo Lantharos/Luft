@@ -4,6 +4,7 @@
 	import { t } from '@luft/i18n';
 	import { ConfirmDialog, errorText, Row, Select } from '@luft/ui';
 	import type { UsbMode, UsbProtection } from '#lib/bindings.js';
+	import { policy } from '#lib/state/policy.svelte.js';
 	import { setUsbMode } from '../api';
 	import type { SecurityState } from '../state.svelte';
 	import UsbDevicesDialog from './UsbDevicesDialog.svelte';
@@ -52,7 +53,7 @@
 	<p class="pl-[34px] text-[12.5px] text-[var(--danger)]">{error}</p>
 {/snippet}
 
-<Row title={t('settings-usb-mode')} description={t(description)} icon={Usb} below={error ? failure : undefined}>
+<Row title={t('settings-usb-mode')} description={t(description)} icon={Usb} locked={policy.current?.usb.protection != null} below={error ? failure : undefined}>
 	<Select label={t('settings-usb-mode')} {options} value={usb.mode} disabled={busy} onchange={choose} />
 </Row>
 

@@ -342,6 +342,25 @@ pub fn download_ahead(id: &str, consent: &Consent, task: Task) -> Result<(), Str
     download::ahead(offer.artifact, task)
 }
 
+/// What installing `id` from schelf.store asks for now, which an organization agrees to for
+/// the people it gives the app to.
+pub fn offered(id: &str) -> Result<Consent, String> {
+    let listing = listing::fetch(id, Age::Current)?;
+    let release = listing
+        .release(false)
+        .ok_or_else(|| unavailable(&listing))?
+        .release;
+    Ok(Consent {
+        version: release.version.clone(),
+        permissions: release.permissions.clone(),
+        extension: release.extension.clone(),
+        full_access: release
+            .permissions
+            .as_ref()
+            .is_none_or(|declared| declared.unsandboxed.is_some()),
+    })
+}
+
 /// Installs or updates `id` from schelf.store, as you agreed to in `consent`.
 /// Updating an app another took the place of moves you to that one.
 pub fn install(id: &str, consent: &Consent, reason: Reason, task: Task) -> Result<(), String> {

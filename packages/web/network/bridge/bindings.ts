@@ -170,6 +170,7 @@ export type Known = {
 	connection: string,
 	ssid: string,
 	networkType: NetworkType | null,
+	managed: boolean,
 };
 
 export type Link = "connected" | "connecting" | "disconnected" | "unplugged";
@@ -239,6 +240,7 @@ export type Vpn = {
 	name: string,
 	active: string | null,
 	state: Link,
+	managed: boolean,
 };
 
 export type Wifi = {

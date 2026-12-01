@@ -5,6 +5,7 @@
 	import { commands } from '#lib/bindings.js';
 	import type { Printer, PrintJob } from '#lib/bindings.js';
 	import SubPage from '#lib/components/SubPage.svelte';
+	import { policy } from '#lib/state/policy.svelte.js';
 	import { percent } from '#lib/format.js';
 	import { colorOptions, connection, needsAttention, papers, sideOptions, status, swatch } from './describe';
 
@@ -15,6 +16,9 @@
 	}
 
 	let { printer, jobs, onclose }: Props = $props();
+
+	const queue = (name: string) => name.replace(/[^A-Za-z0-9]/g, '_');
+	const managed = $derived(policy.current?.printers.some((listed) => queue(listed.name) === printer.name) ?? false);
 
 	const HELD = 4;
 	const PRINTING = 5;
@@ -126,7 +130,9 @@
 			description={note && !failed ? note : t('settings-printers-test-page-description')}
 			onclick={() => attempt(() => commands.printersTestPage({ name: printer.name }), t('settings-printers-test-page-sent'))}
 		/>
-		{#if !printer.temporary}
+		{#if managed}
+			<Row title={t('settings-printers-remove')} locked />
+		{:else if !printer.temporary}
 			<Row title={t('settings-printers-remove')} description={t('settings-printers-remove-description')} onclick={() => (removing = true)} />
 		{/if}
 	</Section>

@@ -10,6 +10,7 @@ pub enum Exit {
     Declined = 4,
     Unavailable = 5,
     InSettings = 6,
+    Managed = 7,
 }
 
 #[derive(Debug)]
@@ -38,6 +39,10 @@ impl Failure {
         Self::new(Exit::Unavailable, message)
     }
 
+    pub fn managed() -> Self {
+        Self::new(Exit::Managed, luft_policy::MANAGED)
+    }
+
     pub fn code(&self) -> ExitCode {
         ExitCode::from(self.exit as u8)
     }
@@ -62,6 +67,11 @@ impl From<zbus::Error> for Failure {
                 "A service luft needs isn't running: {}",
                 luft_dbus::explain(&error)
             ));
+        }
+        if let zbus::Error::MethodError(name, _, _) = &error
+            && name.ends_with(".Managed")
+        {
+            return Self::managed();
         }
         Self::failed(luft_dbus::explain(&error))
     }

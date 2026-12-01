@@ -4,6 +4,7 @@
 	import Trash from '@luft/symbols/icons/trash';
 	import { Dialog, errorText, fingerInSentence, fingerLabel, type Fingerprints, FINGERS, IconButton, Row, Section } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
+	import { policy } from '#lib/state/policy.svelte.js';
 	import EnrollDialog from './EnrollDialog.svelte';
 
 	let prints = $state<Fingerprints | null>(null);
@@ -11,6 +12,8 @@
 	let removing = $state<string | null>(null);
 	let problem = $state('');
 
+	const ways = $derived(policy.current?.['sign-in'].ways);
+	const managed = $derived(Boolean(ways && !ways.includes('fingerprint')));
 	let available = $derived(prints ? FINGERS.map(([finger]) => finger).filter((finger) => !prints!.enrolled.includes(finger)) : []);
 
 	async function load() {
@@ -48,12 +51,16 @@
 	{/if}
 	{#if available.length}
 		<Section title={prints.enrolled.length ? undefined : t('settings-users-fingerprints')}>
-			<Row
-				title={t('settings-users-fingerprint-add')}
-				icon={Fingerprint}
-				description={prints.enrolled.length ? undefined : t('settings-users-fingerprint-add-description')}
-				onclick={() => (enrolling = true)}
-			/>
+			{#if managed}
+				<Row title={t('settings-users-fingerprint-add')} icon={Fingerprint} locked />
+			{:else}
+				<Row
+					title={t('settings-users-fingerprint-add')}
+					icon={Fingerprint}
+					description={prints.enrolled.length ? undefined : t('settings-users-fingerprint-add-description')}
+					onclick={() => (enrolling = true)}
+				/>
+			{/if}
 		</Section>
 	{/if}
 

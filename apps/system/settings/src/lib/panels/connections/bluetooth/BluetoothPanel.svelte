@@ -6,6 +6,7 @@
 	import { t } from '@luft/i18n';
 	import { ActionRow, Dialog, errorText, IconButton, Row, Section, Select, Spinner, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
+	import { policy } from '#lib/state/policy.svelte.js';
 	import type { Adapter, Bluetooth, BluetoothDevice, PairingRequest } from '#lib/bindings.js';
 	import MoreRow, { COLLAPSED } from '#lib/components/MoreRow.svelte';
 	import { percent } from '#lib/format.js';
@@ -147,7 +148,11 @@
 	</ActionRow>
 {/snippet}
 
-{#if bluetooth}
+{#if policy.current?.devices.bluetooth === false}
+	<Section>
+		<Row title={t('settings-page-bluetooth')} icon={BluetoothIcon} locked />
+	</Section>
+{:else if bluetooth}
 	{#if adapter}
 		<Section>
 			<Row

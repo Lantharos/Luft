@@ -4,6 +4,7 @@
 	import { Row, Section, Segmented, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Clock, Zone } from '#lib/bindings.js';
+	import { policy } from '#lib/state/policy.svelte.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import DateTimeDialog from './DateTimeDialog.svelte';
 	import TimeZoneDialog from './TimeZoneDialog.svelte';
@@ -28,6 +29,7 @@
 
 	let hour12 = $derived(desktop.values['clock-format'] === '12h');
 	let seconds = $derived(desktop.values['clock-show-seconds'] ?? false);
+	const zoneManaged = $derived(policy.current?.region['time-zone'] != null);
 	let automaticZone = $derived(datetime.values['automatic-timezone'] ?? false);
 	let zone = $derived(clock?.timezone ?? 'UTC');
 	let timeFormat = $derived(
@@ -87,13 +89,15 @@
 	<Row
 		title={t('settings-datetime-automatic-zone')}
 		description={automaticZone && !location.values.enabled ? t('settings-datetime-automatic-zone-location-off') : t('settings-datetime-automatic-zone-description')}
+		locked={zoneManaged}
 	>
 		<Switch label={t('settings-datetime-automatic-zone')} checked={automaticZone} onchange={(on) => datetime.set('automatic-timezone', on)} />
 	</Row>
 	<Row
 		title={t('settings-datetime-zone')}
 		description={place ? t('settings-datetime-zone-description', { place, offset }) : offset}
-		disabled={!clock || automaticZone}
+		disabled={!clock || automaticZone || zoneManaged}
+		locked={zoneManaged}
 		onclick={() => (editing = 'zone')}
 	>
 		<span>{city(zone)}</span>

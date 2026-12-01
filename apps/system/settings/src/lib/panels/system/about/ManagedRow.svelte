@@ -8,7 +8,8 @@
 	let showing = $state(false);
 
 	const name = $derived(policy.current?.organization.name ?? null);
-	const decided = $derived(policy.current ? managed(policy.current) : []);
+	const languageName = (locale: string) => new Intl.DisplayNames([locale.split(/[._@]/)[0].replace('_', '-')], { type: 'language' }).of(locale.split(/[.@]/)[0].replace('_', '-')) ?? locale;
+	const decided = $derived(policy.current ? managed(policy.current, languageName) : []);
 </script>
 
 {#if name || decided.length}

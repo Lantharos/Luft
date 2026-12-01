@@ -10,6 +10,8 @@ use luft_software::apps::flatpak::{self, Installation};
 use luft_software::apps::{startup, updates};
 use luft_software::task::{Cancel, Task};
 
+use luft_policy::Policy;
+use schelf_core::operations::Job;
 use schelf_core::store;
 use schelf_core::store::install::Reason;
 
@@ -99,7 +101,34 @@ fn preinstall() -> Result<(), String> {
         let lines: Vec<&str> = done.iter().map(String::as_str).collect();
         fs::write(&record, lines.join("\n") + "\n").map_err(|error| error.to_string())?;
     }
+    for (app, job) in organization_apps() {
+        if let Err(error) = job.and_then(|job| quietly(|task| job.run(task))) {
+            failures.push(format!("{app}: {error}"));
+        }
+    }
     finish(failures)
+}
+
+/// The apps the policy gives every account that this one doesn't have yet, which come back
+/// when someone removed them.
+fn organization_apps() -> Vec<(String, Result<Job, String>)> {
+    let policy = Policy::load();
+    let apps = &policy.apps;
+    let flathub = apps
+        .from_flathub()
+        .filter(|id| !flatpak::is_installed(id))
+        .map(|id| (id.to_owned(), Ok(Job::InstallFlathub { id: id.to_owned() })));
+    let store = apps
+        .from_store()
+        .filter(|id| store::record::get(id).is_none())
+        .map(|id| {
+            let job = store::install::offered(id).map(|consent| Job::InstallStore {
+                id: id.to_owned(),
+                consent,
+            });
+            (id.to_owned(), job)
+        });
+    flathub.chain(store).collect()
 }
 
 fn install_seed(seed: &Path) -> Result<(), String> {

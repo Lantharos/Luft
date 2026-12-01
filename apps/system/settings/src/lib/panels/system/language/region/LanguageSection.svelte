@@ -2,6 +2,7 @@
 	import { i18n, LANGUAGES, t } from '@luft/i18n';
 	import { Row, Section, Segmented, Select } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
+	import { policy } from '#lib/state/policy.svelte.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { useWeekStart, weekdayName } from '../datetime/weekStart.svelte';
 	import { FORMATS, formatsName, formatsSample, formatsTag } from './formats';
@@ -42,7 +43,11 @@
 </script>
 
 <Section>
-	<Row title={t('settings-region-language')} description={problem || (changed ? t('settings-region-language-next-sign-in') : t('settings-region-language-description'))}>
+	<Row
+		title={t('settings-region-language')}
+		description={problem || (changed ? t('settings-region-language-next-sign-in') : t('settings-region-language-description'))}
+		locked={policy.current?.region.language != null}
+	>
 		<Select label={t('settings-region-language')} options={languages} value={language.posix} onchange={chooseLanguage} />
 	</Row>
 	<Row title={t('settings-region-formats')} description={region ? t('settings-region-formats-next-sign-in', { sample: formatsSample(region) }) : t('settings-region-formats-description')}>

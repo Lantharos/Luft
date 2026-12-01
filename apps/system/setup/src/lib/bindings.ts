@@ -397,6 +397,7 @@ export type Known = {
 	connection: string,
 	ssid: string,
 	networkType: NetworkType | null,
+	managed: boolean,
 };
 
 export type Layout = "subvolumes" | "separateHome" | "single" | "encrypted" | "unknown";
@@ -603,6 +604,7 @@ export type Vpn = {
 	name: string,
 	active: string | null,
 	state: Link,
+	managed: boolean,
 };
 
 export type Wifi = {

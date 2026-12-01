@@ -363,6 +363,71 @@ settings-managed-nearby-your-devices = Only your own devices can send to this co
 settings-managed-nearby-everyone = Everyone nearby can send to this computer
 settings-managed-crash-reports-always = Crash reports are always sent
 settings-managed-crash-reports-never = Crash reports are never sent
+# $ways lists how people sign in, such as "a security key or a smart card"
+settings-managed-sign-in-ways = People sign in with { $ways }
+settings-managed-password-stays = Nobody can turn off their password
+settings-managed-security-keys = Only security keys the organization chose can be added
+settings-managed-card-issuers = Only the organization’s smart cards can be added
+settings-managed-taken-out-lock = Taking out a smart card locks the computer
+settings-managed-taken-out-sign-out = Taking out a smart card signs out
+# $ways lists how administrators confirm it's them, such as "a security key or a smart card"
+settings-managed-administrators = Administrators confirm it’s them with { $ways }
+settings-managed-way-security-key = a security key
+settings-managed-way-smart-card = a smart card
+settings-managed-way-fingerprint = a fingerprint
+settings-managed-way-password = a password
+settings-managed-usb-off = USB protection is off
+settings-managed-usb-while-locked = USB devices wait while the computer is locked
+settings-managed-usb-no-drives = USB drives can’t be used
+settings-managed-usb-known-only = Only USB devices someone trusted can be used
+settings-managed-usb-read-only = USB drives can be read but not changed
+settings-managed-erase-everyone = Anyone at the computer can erase everything
+settings-managed-erase-no-one = Nobody can erase everything
+settings-managed-camera = Cameras are turned off
+settings-managed-microphone = Microphones are turned off
+settings-managed-bluetooth = Bluetooth is turned off
+settings-managed-screenshots = Screenshots are turned off
+settings-managed-recording = Screen recording and sharing are turned off
+# $count is how many Wi-Fi networks and other connections the organization set up
+settings-managed-networks = { $count ->
+    [one] One network is set up for everyone
+   *[other] { $count } networks are set up for everyone
+}
+# $count is how many certificate authorities every program trusts
+settings-managed-certificates = { $count ->
+    [one] Programs trust one certificate authority of the organization
+   *[other] Programs trust { $count } certificate authorities of the organization
+}
+# $count is how many printers the organization added
+settings-managed-printers = { $count ->
+    [one] One printer is added for everyone
+   *[other] { $count } printers are added for everyone
+}
+settings-managed-wallpaper = Everyone gets the same wallpaper
+# $zone is a time zone, such as "Europe/Tirane"
+settings-managed-time-zone = The time zone is { $zone }
+# $language is a language, such as "Shqip"
+settings-managed-language = Luft speaks { $language }
+# $count is how many pages of Settings are hidden
+settings-managed-hidden-settings = { $count ->
+    [one] One page of Settings is hidden
+   *[other] { $count } pages of Settings are hidden
+}
+# $count is how many apps are hidden
+settings-managed-hidden-apps = { $count ->
+    [one] One app is hidden
+   *[other] { $count } apps are hidden
+}
+# $count is how many apps nobody but administrators can open
+settings-managed-blocked-apps = { $count ->
+    [one] One app only opens for administrators
+   *[other] { $count } apps only open for administrators
+}
+# $count is how many apps every account gets
+settings-managed-installed-apps = { $count ->
+    [one] One app is added for everyone
+   *[other] { $count } apps are added for everyone
+}
 
 ## Language & Region
 

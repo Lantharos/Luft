@@ -35,6 +35,7 @@ import Wifi from '@luft/symbols/icons/wifi';
 import { t } from '@luft/i18n';
 import type { Hardware } from '#lib/bindings.js';
 import { english } from '#lib/state/english.svelte.js';
+import { policy } from '#lib/state/policy.svelte.js';
 import { PANEL_PAGES, pageKeywords, SUBPAGES, type Page, type PageId, type PanelId } from '@luft/settings-pages';
 import { ROWS } from 'virtual:settings-rows';
 
@@ -134,6 +135,12 @@ export interface Link {
 	section: string | null;
 }
 
+/** Whether the organization hides the page `id`, or the panel it's on. */
+export const hiddenByPolicy = (id: string) => {
+	const hidden = policy.current?.settings.hidden ?? [];
+	return hidden.includes(id) || hidden.includes(id.split('/')[0]);
+};
+
 export function resolveLink(target: string): Link | null {
 	const [name, ...section] = target
 		.replace(/^kestrel-settings:(\/\/)?/, '')
@@ -141,7 +148,8 @@ export function resolveLink(target: string): Link | null {
 		.toLowerCase()
 		.split('/');
 	const panel = PANELS.find((candidate) => candidate.id === name);
-	return panel ? { panel: name as PanelId, section: section.join('/') || null } : null;
+	const page = [name, ...section].join('/');
+	return panel && !hiddenByPolicy(page) ? { panel: name as PanelId, section: section.join('/') || null } : null;
 }
 
 export function titleOf(panel: Panel, hardware: Hardware) {
@@ -153,7 +161,7 @@ export function iconOf(panel: Panel, hardware: Hardware) {
 }
 
 export function isShown(panel: Panel, hardware: Hardware) {
-	return panel.needs?.present(hardware) ?? true;
+	return !hiddenByPolicy(panel.id) && (panel.needs?.present(hardware) ?? true);
 }
 
 export function shownGroups(hardware: Hardware): Group[] {
@@ -167,7 +175,8 @@ export interface Found {
 
 const ALL_PANELS = [...PANELS, ...SUBPAGE_PANELS];
 
-const shownPage = (panel: Panel, hardware: Hardware) => isShown(PANELS.find((parent) => parent.id === panel.id.split('/')[0])!, hardware);
+const shownPage = (panel: Panel, hardware: Hardware) =>
+	!hiddenByPolicy(panel.id) && isShown(PANELS.find((parent) => parent.id === panel.id.split('/')[0])!, hardware);
 
 export function search(query: string, hardware: Hardware): Found[] {
 	const needle = query.trim().toLocaleLowerCase();

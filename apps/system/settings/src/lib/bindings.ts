@@ -888,6 +888,20 @@ export type Appearance = {
 	locale: Locale,
 };
 
+export type AppearancePolicy = {
+	/**  The picture every desktop and the login screen shows. */
+	wallpaper: string | null,
+};
+
+export type AppsPolicy = {
+	/**  Apps left out of Start, search and Open with, by their app ID. */
+	hidden: string[],
+	/**  Apps nobody but administrators can run, by their app ID. */
+	blocked: string[],
+	/**  Apps every account gets: a schelf.store app ID, or `flathub:` and a Flathub app ID. */
+	installed: string[],
+};
+
 export type Area = "desktop" | "apps" | "system" | "installing";
 
 export type AuthorizedKey = {
@@ -956,6 +970,11 @@ export type CardView = {
 };
 
 export type Category = "system" | "windows" | "tiling" | "workspaces" | "screenshots" | "media";
+
+export type CertificatesPolicy = {
+	/**  Certificate authorities every computer trusts, in PEM. */
+	authorities: string[],
+};
 
 export type Changing = {
 	change: EncryptionChange | null,
@@ -1058,6 +1077,12 @@ export type DeviceView = {
 	ports: Port[],
 };
 
+export type DevicesPolicy = {
+	camera: boolean,
+	microphone: boolean,
+	bluetooth: boolean,
+};
+
 export type Direction = "output" | "input";
 
 export type Disk = {
@@ -1150,6 +1175,12 @@ export type Entry = {
 	enabled: boolean,
 	removable: boolean,
 } & App;
+
+export type ErasePolicy = {
+	allowed: Erasing | null,
+};
+
+export type Erasing = "everyone" | "administrators" | "no-one";
 
 export type Extension = {
 	id: string,
@@ -1406,6 +1437,7 @@ export type Known = {
 	connection: string,
 	ssid: string,
 	networkType: NetworkType | null,
+	managed: boolean,
 };
 
 export type Language = {
@@ -1474,6 +1506,26 @@ export type LoginSession = {
 	name: string,
 };
 
+/**
+ *  Any other connection, such as a VPN or a Wi-Fi network that signs in with a certificate,
+ *  as a NetworkManager keyfile.
+ */
+export type ManagedConnection = {
+	name: string,
+};
+
+/**  A printer added on every computer, by its address, such as `ipp://printer.example/ipp/print`. */
+export type ManagedPrinter = {
+	name: string,
+	address: string,
+};
+
+/**  A Wi-Fi network every computer joins, open or with a password. */
+export type ManagedWifi = {
+	name: string,
+	hidden: boolean,
+};
+
 export type Medium = "wifi" | "wired";
 
 export type Metered = "automatic" | "yes" | "no";
@@ -1523,6 +1575,11 @@ export type Network = {
 	wired: Wired[],
 	vpns: Vpn[],
 	airplane: Airplane | null,
+};
+
+export type NetworkPolicy = {
+	wifi: ManagedWifi[],
+	profiles: ManagedConnection[],
 };
 
 export type NetworkType = "home" | "public";
@@ -1666,6 +1723,18 @@ export type Policy = {
 	"remote-login": RemoteLoginPolicy,
 	"nearby-sharing": NearbySharingPolicy,
 	"crash-reports": CrashReportsPolicy,
+	"sign-in": SignInPolicy,
+	usb: UsbPolicy,
+	erase: ErasePolicy,
+	devices: DevicesPolicy,
+	"screen-capture": ScreenCapturePolicy,
+	network: NetworkPolicy,
+	certificates: CertificatesPolicy,
+	printers: ManagedPrinter[],
+	appearance: AppearancePolicy,
+	region: RegionPolicy,
+	settings: SettingsPolicy,
+	apps: AppsPolicy,
 };
 
 export type Port = {
@@ -1807,6 +1876,13 @@ export type Radio = {
 
 export type Reason = "password" | "other";
 
+export type RegionPolicy = {
+	/**  A time zone from the tz database, such as `Europe/Tirane`. */
+	"time-zone": string | null,
+	/**  A locale every account and the login screen use, such as `sq_AL.UTF-8`. */
+	language: string | null,
+};
+
 export type Release = {
 	version: string | null,
 	notes: Section[] | null,
@@ -1861,6 +1937,11 @@ export type SchemeColors = {
 	dark: { [key in string]: string },
 };
 
+export type ScreenCapturePolicy = {
+	screenshots: boolean,
+	recording: boolean,
+};
+
 export type ScreenLockPolicy = {
 	enabled: boolean | null,
 	"screen-off": number | null,
@@ -1884,6 +1965,11 @@ export type SettingChange = {
 	path: string | null,
 	key: string,
 	value: Value,
+};
+
+export type SettingsPolicy = {
+	/**  Pages Settings doesn't show, such as `bluetooth` or `network/vpn`. */
+	hidden: string[],
 };
 
 export type Shared = {
@@ -1928,8 +2014,23 @@ export type SignInMethods = {
 	canTurnOffPassword: boolean,
 };
 
+export type SignInPolicy = {
+	/**  The only ways anyone signs in, or all of them when left out. */
+	ways: SignInWay[] | null,
+	"password-off": boolean,
+	/**  The AAGUIDs of the only models of security key that may be added. */
+	"security-keys": string[] | null,
+	/**  The certificates, in PEM, of the only authorities whose smart cards may be added. */
+	"card-issuers": string[] | null,
+	"taken-out": TakenOut | null,
+	/**  The only ways administrators confirm it's them, or the ways they sign in with. */
+	administrators: SignInWay[] | null,
+};
+
 /**  Why adding or changing failed, for the page to say in its own words. */
 export type SignInRefusal = "not-authorized" | "no-key" | "no-card" | "wrong-pin" | "blocked" | "pin-too-simple" | "timed-out" | "already-enrolled" | "nothing-else" | "failed";
+
+export type SignInWay = "security-key" | "smart-card" | "fingerprint" | "password";
 
 export type SigningKey = {
 	state: SigningKeyState,
@@ -2060,6 +2161,8 @@ export type SystemUpdatesPolicy = {
 	image: string | null,
 };
 
+export type TakenOut = "lock" | "sign-out";
+
 export type Target = "output" | "input" | "app";
 
 export type Tpm = {
@@ -2124,11 +2227,18 @@ export type UsbDevice = {
 
 export type UsbMode = "off" | "while-locked" | "no-drives" | "known-only";
 
+export type UsbPolicy = {
+	protection: UsbProtectionMode | null,
+	"read-only": boolean,
+};
+
 export type UsbProtection = {
 	mode: UsbMode,
 	waiting: UsbDevice[],
 	trusted: UsbDevice[],
 };
+
+export type UsbProtectionMode = "off" | "while-locked" | "no-drives" | "known-only";
 
 export type User = {
 	userName: string,
@@ -2154,6 +2264,7 @@ export type Vpn = {
 	name: string,
 	active: string | null,
 	state: Link,
+	managed: boolean,
 };
 
 export type Wallpaper = {

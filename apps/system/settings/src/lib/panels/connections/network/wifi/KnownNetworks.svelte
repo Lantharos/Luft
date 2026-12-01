@@ -65,15 +65,17 @@
 
 	<Section>
 		{#each network.known as known (known.connection)}
-			<Row title={known.ssid} description={describe(known)}>
+			<Row title={known.ssid} description={describe(known) ?? (known.managed ? t('ui-row-managed') : undefined)}>
 				{#if nearby.get(known.ssid)?.state === 'connecting'}<Spinner />{/if}
 				<Segmented label={known.ssid} options={types} value={known.networkType ?? 'public'} onchange={(networkType) => classify(known, networkType)} />
-				<IconButton
-					icon={Settings}
-					label={t('settings-network-wifi-settings')}
-					onclick={() => onconfigure({ kind: 'wifi', path: known.connection, ssid: known.ssid }, known.ssid)}
-				/>
-				<button type="button" class="button" disabled={forgetting === known.connection} onclick={() => forget(known)}>{t('settings-network-forget.button')}</button>
+				{#if !known.managed}
+					<IconButton
+						icon={Settings}
+						label={t('settings-network-wifi-settings')}
+						onclick={() => onconfigure({ kind: 'wifi', path: known.connection, ssid: known.ssid }, known.ssid)}
+					/>
+					<button type="button" class="button" disabled={forgetting === known.connection} onclick={() => forget(known)}>{t('settings-network-forget.button')}</button>
+				{/if}
 			</Row>
 		{/each}
 	</Section>

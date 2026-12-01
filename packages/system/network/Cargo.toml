@@ -15,6 +15,7 @@ futures-util.workspace = true
 getrandom.workspace = true
 gio.workspace = true
 luft-app = { workspace = true, features = ["apps"] }
+luft-policy.workspace = true
 sabine.workspace = true
 serde.workspace = true
 serde_json.workspace = true

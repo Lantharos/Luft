@@ -2,6 +2,7 @@
 	import { t } from '@luft/i18n';
 	import { Dialog, errorText, Row, Section, Spinner } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
+	import { policy } from '#lib/state/policy.svelte.js';
 
 	const WAIT_FOR_PASSWORD = { timeoutMs: 300_000 };
 
@@ -26,7 +27,7 @@
 
 {#if available}
 	<Section>
-		<Row title={t('settings-erase')} description={t('settings-erase-description')}>
+		<Row title={t('settings-erase')} description={t('settings-erase-description')} locked={policy.current?.erase.allowed === 'no-one'}>
 			<button type="button" class="button danger" onclick={() => (asking = true)}>{t('settings-erase-open')}</button>
 		</Row>
 	</Section>

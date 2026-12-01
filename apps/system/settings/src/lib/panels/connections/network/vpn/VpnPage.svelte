@@ -46,11 +46,13 @@
 	<Section>
 		{#each vpns as vpn (vpn.connection)}
 			<Row title={vpn.name} icon={Shield} description={connections.vpnSummary(vpn)}>
-				<IconButton
-					icon={Settings}
-					label={t('settings-network-connection-settings')}
-					onclick={() => onconfigure({ kind: 'vpn', path: vpn.connection }, vpn.name)}
-				/>
+				{#if !vpn.managed}
+					<IconButton
+						icon={Settings}
+						label={t('settings-network-connection-settings')}
+						onclick={() => onconfigure({ kind: 'vpn', path: vpn.connection }, vpn.name)}
+					/>
+				{/if}
 				<Switch label={vpn.name} checked={vpn.state !== 'disconnected'} onchange={(on) => connections.toggleVpn(vpn, on)} />
 			</Row>
 		{/each}

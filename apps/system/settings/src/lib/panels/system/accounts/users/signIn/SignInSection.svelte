@@ -4,7 +4,8 @@
 	import SecurityKey from '@luft/symbols/icons/security-key';
 	import Trash from '@luft/symbols/icons/trash';
 	import { Dialog, IconButton, Row, SecurityKeyDialog, Section, SIGN_IN_WAIT, signInAttempt, Switch } from '@luft/ui';
-	import { commands, type SignInEnrolled, type SignInMethods } from '#lib/bindings.js';
+	import { commands, type SignInEnrolled, type SignInMethods, type SignInWay } from '#lib/bindings.js';
+	import { policy } from '#lib/state/policy.svelte.js';
 	import CardDialog from './CardDialog.svelte';
 
 	type Removing = { kind: 'key' | 'card'; entry: SignInEnrolled };
@@ -14,6 +15,10 @@
 	let removing = $state<Removing | null>(null);
 	let turningOff = $state(false);
 	let problem = $state('');
+
+	const signIn = $derived(policy.current?.['sign-in']);
+	const allows = (way: SignInWay) => !signIn?.ways || signIn.ways.includes(way);
+	const passwordLocked = $derived(signIn?.['password-off'] === false || !allows('password'));
 
 	async function load() {
 		methods = await commands.signInMethods().catch(() => null);
@@ -64,14 +69,23 @@
 	{/if}
 
 	<Section title={methods.securityKeys.length || methods.smartCards.length ? undefined : t('settings-users-keys')}>
-		<Row title={t('ui-security-key-add-title')} icon={SecurityKey} onclick={() => (adding = 'key')} />
-		<Row title={t('settings-users-keys-add-card')} icon={IdCard} onclick={() => (adding = 'card')} />
+		{#if allows('security-key')}
+			<Row title={t('ui-security-key-add-title')} icon={SecurityKey} onclick={() => (adding = 'key')} />
+		{:else}
+			<Row title={t('ui-security-key-add-title')} icon={SecurityKey} locked />
+		{/if}
+		{#if allows('smart-card')}
+			<Row title={t('settings-users-keys-add-card')} icon={IdCard} onclick={() => (adding = 'card')} />
+		{:else}
+			<Row title={t('settings-users-keys-add-card')} icon={IdCard} locked />
+		{/if}
 	</Section>
 
 	<Section>
 		<Row
 			title={t('settings-users-keys-password')}
 			description={methods.password && !methods.canTurnOffPassword ? t('settings-users-keys-password-needs-another') : undefined}
+			locked={passwordLocked}
 		>
 			<Switch
 				checked={methods.password}

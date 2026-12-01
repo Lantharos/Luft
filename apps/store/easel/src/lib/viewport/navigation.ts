@@ -1,3 +1,4 @@
+import { DEAD_ZONE, normalAngle, snapped } from './turning';
 import type { Viewport } from './viewport.svelte';
 
 const LINE = 40;
@@ -7,13 +8,23 @@ type Point = { x: number; y: number };
 
 export interface NavigationOptions {
 	fingerPans: boolean;
+	rotates: boolean;
+}
+
+interface Pinch {
+	distance: number;
+	center: Point;
+	scale: number;
+	turn: number;
+	angle: number;
+	turning: boolean;
 }
 
 export class Navigation {
 	spaceHeld = false;
 	#drag: { id: number; x: number; y: number } | null = null;
 	#touches = new Map<number, Point>();
-	#pinch: { distance: number; center: Point; scale: number } | null = null;
+	#pinch: Pinch | null = null;
 
 	constructor(
 		private readonly element: HTMLElement,
@@ -90,20 +101,30 @@ export class Navigation {
 		return { x: points.reduce((sum, point) => sum + point.x, 0) / points.length, y: points.reduce((sum, point) => sum + point.y, 0) / points.length };
 	}
 
-	#spread() {
+	#fingers() {
 		const [a, b] = [...this.#touches.values()];
-		return Math.hypot(a.x - b.x, a.y - b.y);
+		return { spread: Math.hypot(a.x - b.x, a.y - b.y), turn: Math.atan2(b.y - a.y, b.x - a.x) };
 	}
 
 	#startPinch() {
-		this.#pinch = this.#touches.size >= 2 ? { distance: this.#spread(), center: this.#centroid(), scale: this.viewport.scale } : null;
+		if (this.#touches.size < 2) return void (this.#pinch = null);
+		const { spread, turn } = this.#fingers();
+		this.#pinch = { distance: spread, center: this.#centroid(), scale: this.viewport.scale, turn, angle: this.viewport.angle, turning: false };
 	}
 
 	#pinchMove() {
-		if (!this.#pinch) return;
+		const pinch = this.#pinch;
+		if (!pinch) return;
 		const center = this.#centroid();
-		this.viewport.panBy(center.x - this.#pinch.center.x, center.y - this.#pinch.center.y);
-		this.viewport.zoomAt(this.#pinch.scale * (this.#spread() / this.#pinch.distance), center.x, center.y);
-		this.#pinch.center = center;
+		const { spread, turn } = this.#fingers();
+		this.viewport.panBy(center.x - pinch.center.x, center.y - pinch.center.y);
+		this.viewport.zoomAt(pinch.scale * (spread / pinch.distance), center.x, center.y);
+		pinch.center = center;
+		if (!this.options.rotates) return;
+		const turned = normalAngle(turn - pinch.turn);
+		if (pinch.turning) return this.viewport.rotateAt(snapped(normalAngle(pinch.angle + turned)), center.x, center.y);
+		if (Math.abs(turned) < DEAD_ZONE) return;
+		pinch.turning = true;
+		pinch.turn = turn;
 	}
 }

@@ -16,27 +16,30 @@
 
 	let { viewport, overlay, shape, cursor, width, height }: Props = $props();
 
-	let view = $derived(`matrix(${viewport.scale} 0 0 ${viewport.scale} ${viewport.x} ${viewport.y})`);
+	let view = $derived.by(() => {
+		const [e, f] = viewport.toScreen(0, 0);
+		const [a, b] = viewport.toScreen(1, 0);
+		const [c, d] = viewport.toScreen(0, 1);
+		return `matrix(${a - e} ${b - f} ${c - e} ${d - f} ${e} ${f})`;
+	});
+	let tilt = $derived((viewport.angle * 180) / Math.PI);
 
 	function corners(entry: Extract<Overlay, { kind: 'transform' }>) {
 		const { x, y, width: w, height: h, matrix } = entry;
 		return [applyProjective(matrix, x, y), applyProjective(matrix, x + w, y), applyProjective(matrix, x + w, y + h), applyProjective(matrix, x, y + h)].map(([px, py]) => viewport.toScreen(px, py));
 	}
-
-	function screenRect(rect: { x: number; y: number; width: number; height: number }) {
-		const [x, y] = viewport.toScreen(rect.x, rect.y);
-		return { x, y, width: rect.width * viewport.scale, height: rect.height * viewport.scale };
-	}
 </script>
 
 <svg class="pointer-events-none absolute inset-0 size-full overflow-visible" aria-hidden="true">
 	{#if overlay?.kind === 'marquee'}
-		{@const rect = screenRect(overlay.rect)}
-		{#if overlay.shape === 'ellipse'}
-			<ellipse class="ants" cx={rect.x + rect.width / 2} cy={rect.y + rect.height / 2} rx={rect.width / 2} ry={rect.height / 2} />
-		{:else}
-			<rect class="ants" {...rect} />
-		{/if}
+		{@const rect = overlay.rect}
+		<g transform={view}>
+			{#if overlay.shape === 'ellipse'}
+				<ellipse class="ants" cx={rect.x + rect.width / 2} cy={rect.y + rect.height / 2} rx={rect.width / 2} ry={rect.height / 2} vector-effect="non-scaling-stroke" />
+			{:else}
+				<rect class="ants" x={rect.x} y={rect.y} width={rect.width} height={rect.height} vector-effect="non-scaling-stroke" />
+			{/if}
+		</g>
 	{:else if overlay?.kind === 'lasso'}
 		<g transform={view}>
 			<polyline class="ants" points={overlay.points.join(' ')} vector-effect="non-scaling-stroke" />
@@ -51,22 +54,30 @@
 		{@const points = corners(overlay)}
 		<polygon class="frame" points={points.map(([x, y]) => `${x},${y}`).join(' ')} />
 		{#each points as [x, y], index (index)}
-			<rect class="handle" x={x - 5} y={y - 5} width="10" height="10" rx="3" />
+			<rect class="handle" x={x - 5} y={y - 5} width="10" height="10" rx="3" transform="rotate({tilt} {x} {y})" />
 		{/each}
 	{:else if overlay?.kind === 'point'}
 		{@const [x, y] = viewport.toScreen(overlay.x, overlay.y)}
 		<path class="guide" d="M{x - 9} {y}H{x + 9}M{x} {y - 9}V{y + 9}" />
 		<circle class="guide" cx={x} cy={y} r="5" />
 	{:else if overlay?.kind === 'crop'}
-		{@const doc = screenRect({ x: 0, y: 0, width, height })}
-		{@const rect = screenRect(overlay.rect)}
-		<path class="shade" fill-rule="evenodd" d="M{doc.x} {doc.y}h{doc.width}v{doc.height}h{-doc.width}Z M{rect.x} {rect.y}v{rect.height}h{rect.width}v{-rect.height}Z" />
-		<rect class="frame" {...rect} />
-		{#each [1, 2] as third (third)}
-			<line class="third" x1={rect.x + (rect.width * third) / 3} y1={rect.y} x2={rect.x + (rect.width * third) / 3} y2={rect.y + rect.height} />
-			<line class="third" x1={rect.x} y1={rect.y + (rect.height * third) / 3} x2={rect.x + rect.width} y2={rect.y + (rect.height * third) / 3} />
-		{/each}
-		<path class="corner" d="M{rect.x} {rect.y + 18}V{rect.y}H{rect.x + 18} M{rect.x + rect.width - 18} {rect.y}H{rect.x + rect.width}V{rect.y + 18} M{rect.x + rect.width} {rect.y + rect.height - 18}V{rect.y + rect.height}H{rect.x + rect.width - 18} M{rect.x + 18} {rect.y + rect.height}H{rect.x}V{rect.y + rect.height - 18}" />
+		{@const rect = overlay.rect}
+		{@const corner = 18 / viewport.scale}
+		{@const right = rect.x + rect.width}
+		{@const bottom = rect.y + rect.height}
+		<g transform={view}>
+			<path class="shade" fill-rule="evenodd" d="M0 0h{width}v{height}h{-width}Z M{rect.x} {rect.y}v{rect.height}h{rect.width}v{-rect.height}Z" />
+			<rect class="frame" x={rect.x} y={rect.y} width={rect.width} height={rect.height} vector-effect="non-scaling-stroke" />
+			{#each [1, 2] as third (third)}
+				<line class="third" x1={rect.x + (rect.width * third) / 3} y1={rect.y} x2={rect.x + (rect.width * third) / 3} y2={bottom} vector-effect="non-scaling-stroke" />
+				<line class="third" x1={rect.x} y1={rect.y + (rect.height * third) / 3} x2={right} y2={rect.y + (rect.height * third) / 3} vector-effect="non-scaling-stroke" />
+			{/each}
+			<path
+				class="corner"
+				d="M{rect.x} {rect.y + corner}V{rect.y}H{rect.x + corner} M{right - corner} {rect.y}H{right}V{rect.y + corner} M{right} {bottom - corner}V{bottom}H{right - corner} M{rect.x + corner} {bottom}H{rect.x}V{bottom - corner}"
+				vector-effect="non-scaling-stroke"
+			/>
+		</g>
 	{/if}
 	{#if shape}
 		<g transform={view} style:color={shape.color}>
@@ -91,7 +102,7 @@
 
 {#if overlay?.kind === 'loupe'}
 	{@const [x, y] = viewport.toScreen(overlay.x + 0.5, overlay.y + 0.5)}
-	<Loupe {x} {y} {width} pixels={overlay.pixels} color={overlay.color} />
+	<Loupe {x} {y} width={viewport.width} pixels={overlay.pixels} color={overlay.color} />
 {/if}
 
 <style>

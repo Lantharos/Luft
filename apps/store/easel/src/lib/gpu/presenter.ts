@@ -1,6 +1,6 @@
 import { canvasFormat, device } from './device';
 import { kit, PREMULTIPLIED } from './kit';
-import { packed, packedProjective, projective, IDENTITY, type Matrix, type Projective } from './matrix';
+import { apply, invert, packed, packedProjective, projective, IDENTITY, type Matrix, type Projective } from './matrix';
 import { ANTS, CHECKER, PRESENT, PRESENT_MASK, QUICK_MASK } from './shaders/view';
 import { TILE, type Rect, type TileGrid } from './tiles';
 
@@ -147,10 +147,13 @@ export class Presenter {
 	}
 
 	#visible(scene: Scene, width: number, height: number): Rect {
-		const [a, , , d, e, f] = scene.view;
-		const x = -e / a;
-		const y = -f / d;
-		return { x, y, width: width / a, height: height / d };
+		const inverse = invert(scene.view);
+		const corners = [apply(inverse, 0, 0), apply(inverse, width, 0), apply(inverse, 0, height), apply(inverse, width, height)];
+		const xs = corners.map(([x]) => x);
+		const ys = corners.map(([, y]) => y);
+		const x = Math.min(...xs);
+		const y = Math.min(...ys);
+		return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 	}
 
 	destroy() {

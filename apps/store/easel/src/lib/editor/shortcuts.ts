@@ -7,6 +7,7 @@ import type { Editor } from './editor.svelte';
 import { TOOLS } from './tools';
 
 const BRUSH_STEP = 1.2;
+export const TURN_KEYS = { left: '4', upright: '5', right: '6' };
 
 function typing(event: KeyboardEvent) {
 	const target = event.target as HTMLElement | null;
@@ -46,6 +47,9 @@ export function editorShortcut(app: App, editor: Editor, event: KeyboardEvent) {
 	if (event.altKey) return;
 	if (key === 'delete' || key === 'backspace') return run(() => eraseSelection(doc));
 	if (key === 'x') return run(() => settings.swap());
+	if (key === TURN_KEYS.left) return run(() => viewport.turn(-1));
+	if (key === TURN_KEYS.right) return run(() => viewport.turn(1));
+	if (key === TURN_KEYS.upright) return run(() => viewport.rotateAt(0));
 	if (key === 'q') return run(() => editor.toggleQuickMask());
 	if (key === '[' || key === ']') {
 		const brush = settings.tool === 'eraser' ? settings.eraser : settings.brush;

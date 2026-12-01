@@ -11,13 +11,14 @@
 		handler: ToolHandler | null;
 		cursor?: string;
 		fingerPans?: boolean;
+		rotates?: boolean;
 		connect: (invalidate: () => void) => void;
 		onhover?: (event: ToolEvent | null) => void;
 		adjust?: (event: ToolEvent) => ToolEvent;
 		children?: Snippet;
 	}
 
-	let { viewport, surface, handler, cursor = 'default', fingerPans = false, connect, onhover, adjust = (event) => event, children }: Props = $props();
+	let { viewport, surface, handler, cursor = 'default', fingerPans = false, rotates = false, connect, onhover, adjust = (event) => event, children }: Props = $props();
 
 	const ERASER_BUTTON = 32;
 	const TOUCH_HOLD_MS = 120;
@@ -35,7 +36,7 @@
 		if (!host || !canvas) return;
 		const target = canvas;
 		const presenter = surface(target);
-		navigation = new Navigation(host, viewport, { fingerPans });
+		navigation = new Navigation(host, viewport, { fingerPans, rotates });
 		connect(presenter.invalidate);
 		viewport.onchange = presenter.invalidate;
 		const observer = new ResizeObserver(([entry]) => {

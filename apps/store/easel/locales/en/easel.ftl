@@ -41,6 +41,10 @@ easel-zoom-in = Zoom in
 easel-zoom-out = Zoom out
 easel-zoom-fit = Fit
 easel-zoom-actual = Actual size
+easel-view-rotate-left = Turn left
+easel-view-rotate-right = Turn right
+easel-view-straighten = Turn upright
+easel-view-angle = { $degrees }°
 
 ## New image
 

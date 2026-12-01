@@ -1,4 +1,5 @@
 import type { Matrix } from '#lib/gpu/matrix.js';
+import { normalAngle, stepped } from './turning';
 
 export const MIN_ZOOM = 0.02;
 export const MAX_ZOOM = 64;
@@ -6,6 +7,7 @@ const FIT_MARGIN = 48;
 
 export class Viewport {
 	scale = $state(1);
+	angle = $state(0);
 	x = $state(0);
 	y = $state(0);
 	width = $state(0);
@@ -19,17 +21,29 @@ export class Viewport {
 		else this.#waiting = run;
 	}
 
+	get rotated() {
+		return this.angle !== 0;
+	}
+
 	matrix(): Matrix {
-		const { scale, ratio } = this;
-		return [scale * ratio, 0, 0, scale * ratio, this.x * ratio, this.y * ratio];
+		const { scale, ratio, angle } = this;
+		const cos = Math.cos(angle) * scale * ratio;
+		const sin = Math.sin(angle) * scale * ratio;
+		return [cos, sin, -sin, cos, this.x * ratio, this.y * ratio];
 	}
 
 	toDocument(localX: number, localY: number): [number, number] {
-		return [(localX - this.x) / this.scale, (localY - this.y) / this.scale];
+		const cos = Math.cos(this.angle);
+		const sin = Math.sin(this.angle);
+		const dx = localX - this.x;
+		const dy = localY - this.y;
+		return [(cos * dx + sin * dy) / this.scale, (cos * dy - sin * dx) / this.scale];
 	}
 
 	toScreen(x: number, y: number): [number, number] {
-		return [x * this.scale + this.x, y * this.scale + this.y];
+		const cos = Math.cos(this.angle) * this.scale;
+		const sin = Math.sin(this.angle) * this.scale;
+		return [cos * x - sin * y + this.x, sin * x + cos * y + this.y];
 	}
 
 	resize(width: number, height: number, ratio: number) {
@@ -45,13 +59,13 @@ export class Viewport {
 	}
 
 	centerOn(x: number, y: number) {
-		this.x = this.width / 2 - x * this.scale;
-		this.y = this.height / 2 - y * this.scale;
-		this.onchange();
+		this.#pin(x, y, this.width / 2, this.height / 2);
 	}
 
 	fit(width: number, height: number, upscale = false) {
-		const fitting = Math.min((this.width - FIT_MARGIN * 2) / width, (this.height - FIT_MARGIN * 2) / height);
+		const cos = Math.abs(Math.cos(this.angle));
+		const sin = Math.abs(Math.sin(this.angle));
+		const fitting = Math.min((this.width - FIT_MARGIN * 2) / (width * cos + height * sin), (this.height - FIT_MARGIN * 2) / (width * sin + height * cos));
 		this.scale = Math.max(MIN_ZOOM, upscale ? fitting : Math.min(1, fitting));
 		this.centerOn(width / 2, height / 2);
 	}
@@ -62,21 +76,36 @@ export class Viewport {
 	}
 
 	zoomAt(scale: number, localX: number, localY: number) {
-		const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale));
 		const [x, y] = this.toDocument(localX, localY);
-		this.scale = next;
-		this.x = localX - x * next;
-		this.y = localY - y * next;
-		this.onchange();
+		this.scale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale));
+		this.#pin(x, y, localX, localY);
 	}
 
 	zoomBy(factor: number, localX = this.width / 2, localY = this.height / 2) {
 		this.zoomAt(this.scale * factor, localX, localY);
 	}
 
+	rotateAt(angle: number, localX = this.width / 2, localY = this.height / 2) {
+		const [x, y] = this.toDocument(localX, localY);
+		this.angle = normalAngle(angle);
+		this.#pin(x, y, localX, localY);
+	}
+
+	turn(direction: 1 | -1) {
+		this.rotateAt(stepped(this.angle, direction));
+	}
+
 	panBy(dx: number, dy: number) {
 		this.x += dx;
 		this.y += dy;
+		this.onchange();
+	}
+
+	#pin(x: number, y: number, localX: number, localY: number) {
+		const cos = Math.cos(this.angle) * this.scale;
+		const sin = Math.sin(this.angle) * this.scale;
+		this.x = localX - (cos * x - sin * y);
+		this.y = localY - (sin * x + cos * y);
 		this.onchange();
 	}
 }

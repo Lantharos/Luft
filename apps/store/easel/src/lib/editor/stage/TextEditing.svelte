@@ -14,6 +14,7 @@
 	aria-label={t('easel-text-content')}
 	style:left="{position[0]}px"
 	style:top="{position[1]}px"
+	style:rotate="{viewport.angle}rad"
 	style:font={fontOf({ ...edit.style, size: edit.style.size * viewport.scale })}
 	style:color={edit.style.color}
 	style:line-height="1.25"
@@ -32,6 +33,7 @@
 <style>
 	.editing {
 		position: absolute;
+		transform-origin: 0 0;
 		min-width: 40px;
 		field-sizing: content;
 		resize: none;

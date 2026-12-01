@@ -3,7 +3,8 @@ import GLib from 'gi://GLib';
 
 import type {LuftApp} from '../lib/apps/luftApp.js';
 import {checks} from '../lib/check.js';
-import {press, type} from '../lib/input/input.js';
+import {drag, press, type} from '../lib/input/input.js';
+import {middle} from '../lib/apps/probe.js';
 import {withApp} from './lib/apps.js';
 import {exists, removeTree} from './lib/files.js';
 import {answerChooser, colorsOf, documentOf, folder, inFolder, near, pixelAt, remove, sizeOf, writePicture, type Rgb} from './easel/files.js';
@@ -109,6 +110,26 @@ async function checkMasksAndAdjustments(source: string, saved: string) {
   });
 }
 
+async function checkTurning(source: string) {
+  await withApp('easel', [source], async app => {
+    app.click(await app.find(button('Open in editor')));
+    app.click(await app.find(button('Select')));
+    const upright = await app.frame();
+    for (let step = 0; step < 6; step++) press(Clutter.KEY_6);
+    await app.find(button('Turn upright'));
+    await app.changes(upright, 'turning the view redraws the picture at an angle');
+    const [x, y] = middle(await app.find({role: 'application'}));
+    await drag(app.at([x - 100, y - 40]), app.at([x + 100, y + 40]));
+    app.click(await app.find({...button('Fill'), within: {role: 'region', name: 'Tool options'}}));
+    (await app.settle(() => true)).save('easel-turned');
+    press(Clutter.KEY_Control_L, Clutter.KEY_d);
+    press(Clutter.KEY_5);
+    await app.waitUntil(async () => !(await app.all(button('Turn upright'))).length, 'turning the view upright hides its control');
+    const path = await exported(app, 'turned.png');
+    require(near(pixelAt(path, 300, 155), FILL) && near(pixelAt(path, 230, 200), BASE), 'a selection dragged across a quarter-turned view lands turned on the picture');
+  });
+}
+
 async function checkBoard(saved: string) {
   await withApp('easel', [], async app => {
     app.click(await app.find({text: 'New board'}));
@@ -144,6 +165,7 @@ export async function run() {
   try {
     await checkLayers(source, inFolder('layers.easel'));
     await checkMasksAndAdjustments(source, inFolder('masks.easel'));
+    await checkTurning(source);
     await checkBoard(inFolder('board.easel'));
   } finally {
     if (GLib.file_test(folder, GLib.FileTest.IS_DIR)) removeTree(folder);

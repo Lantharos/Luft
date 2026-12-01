@@ -41,6 +41,7 @@
 		<div class="relative flex min-h-0 flex-1">
 			<Stage
 				viewport={editor.viewport}
+				rotates
 				surface={(canvas) => new Presenter(canvas, () => doc.scene(editor.viewport.matrix()))}
 				handler={editor.handler}
 				cursor={editor.handler.cursor}

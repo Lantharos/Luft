@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ImageDocument } from '#lib/document/image.svelte.js';
+	import type { Guide, ImageDocument } from '#lib/document/image.svelte.js';
 	import type { Viewport } from '#lib/viewport/viewport.svelte.js';
 
 	let { doc, viewport }: { doc: ImageDocument; viewport: Viewport } = $props();
@@ -77,13 +77,24 @@
 	}
 
 	let shown = $derived(dragging ? [...doc.guides.filter((_, index) => index !== dragging!.index), { axis: dragging.axis, at: dragging.at }] : doc.guides);
+	let reach = $derived(Math.hypot(viewport.width, viewport.height) * 2);
+
+	function nearestToCenter(guide: Guide) {
+		const [x, y] = guide.axis === 'x' ? viewport.toScreen(guide.at, 0) : viewport.toScreen(0, guide.at);
+		const [alongX, alongY] = guide.axis === 'x' ? [-Math.sin(viewport.angle), Math.cos(viewport.angle)] : [Math.cos(viewport.angle), Math.sin(viewport.angle)];
+		const along = (viewport.width / 2 - x) * alongX + (viewport.height / 2 - y) * alongY;
+		return [x + alongX * along, y + alongY * along];
+	}
 </script>
 
 {#each shown as guide, index (index)}
-	{@const position = guide.axis === 'x' ? viewport.toScreen(guide.at, 0)[0] : viewport.toScreen(0, guide.at)[1]}
+	{@const [x, y] = nearestToCenter(guide)}
 	<div
 		class={['guide', guide.axis === 'x' ? 'vertical' : 'horizontal']}
-		style={guide.axis === 'x' ? `left:${position - 3}px` : `top:${position - 3}px`}
+		style:left="{x}px"
+		style:top="{y}px"
+		style:rotate="{viewport.angle}rad"
+		style:--reach="{reach}px"
 		role="separator"
 		aria-orientation={guide.axis === 'x' ? 'vertical' : 'horizontal'}
 		onpointerdown={(event) => start(guide.axis, doc.guides.indexOf(guide), event)}
@@ -91,8 +102,10 @@
 		onpointerup={finish}
 	></div>
 {/each}
-<canvas bind:this={top} class="ruler top" onpointerdown={(event) => start('y', null, event)} onpointermove={follow} onpointerup={finish}></canvas>
-<canvas bind:this={left} class="ruler left" onpointerdown={(event) => start('x', null, event)} onpointermove={follow} onpointerup={finish}></canvas>
+{#if !viewport.rotated}
+	<canvas bind:this={top} class="ruler top" onpointerdown={(event) => start('y', null, event)} onpointermove={follow} onpointerup={finish}></canvas>
+	<canvas bind:this={left} class="ruler left" onpointerdown={(event) => start('x', null, event)} onpointermove={follow} onpointerup={finish}></canvas>
+{/if}
 
 <style>
 	.ruler {
@@ -121,6 +134,7 @@
 	.guide {
 		position: absolute;
 		z-index: 1;
+		translate: -50% -50%;
 	}
 
 	.guide::after {
@@ -130,9 +144,8 @@
 	}
 
 	.vertical {
-		top: 0;
-		bottom: 0;
 		width: 7px;
+		height: var(--reach);
 		cursor: col-resize;
 	}
 
@@ -143,8 +156,7 @@
 	}
 
 	.horizontal {
-		left: 0;
-		right: 0;
+		width: var(--reach);
 		height: 7px;
 		cursor: row-resize;
 	}

@@ -379,6 +379,23 @@ st_clipboard_set_files (StClipboard        *clipboard,
 }
 
 /**
+ * st_clipboard_files_source:
+ * @paths: (array zero-terminated=1): full paths of the files
+ * @cut: whether taking the files moves them instead of copying them
+ *
+ * Makes a selection source offering files the way the clipboard does, for a
+ * drag from the shell.
+ *
+ * Returns: (transfer full): the selection source
+ */
+MetaSelectionSource *
+st_clipboard_files_source (const char * const *paths,
+                           gboolean            cut)
+{
+  return st_clipboard_files_new (paths, cut);
+}
+
+/**
  * st_clipboard_set_selection: (skip)
  *
  * Sets the #MetaSelection of the default #StClipboard.

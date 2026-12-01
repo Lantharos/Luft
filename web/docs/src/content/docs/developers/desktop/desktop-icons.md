@@ -41,6 +41,12 @@ The Desktop folder is watched with one file monitor. Changes are collected and h
 
 ## Dragging
 
-Icons are dragged with Kestrel's own drag and drop, carrying the selected files. The layer takes them on folders, drives, the home folder and the trash, or as a new place when icons are free; apps on the taskbar open them. Files dragged from apps arrive through the compositor's shell drop target, as they do on the taskbar. Files dropped within one filesystem move, and between filesystems they are copied; holding Ctrl copies.
+A drag starts as a real Wayland drag from the shell, through `meta_dnd_start_shell_drag()` in Kestrel's Mutter. It offers the selected files as `text/uri-list`, `x-special/gnome-copied-files` and through the document portal, the same way copying them does, so Rover, other Wayland apps and X11 apps take them as they would from another app, copying or moving as they choose. Kestrel draws the dragged icons itself and follows the drag's position, and `shell-drag-end` says how it ended.
+
+Over Kestrel's own actors the drag arrives like any file drag from an app: the desktop takes it on folders, drives, the home folder and the trash, or as a new place when icons are free, and apps on the taskbar open the files. Files dropped within one filesystem move, and between filesystems they are copied; holding Ctrl copies.
+
+## How icons look
+
+Files are drawn as a page with a folded corner and their kind's symbol, pictures as their thumbnail, folders in Rover's shapes and colours. Labels and the symbols of places and drives take dark ink where the wallpaper under them is light and light ink where it's dark, from the same samples of the wallpaper the taskbar picks its ink from.
 
 Cut and copy put the files on the clipboard with `x-special/gnome-copied-files` beside the URI list, so Rover and other file managers know whether to move or copy them.

@@ -95,6 +95,9 @@ void st_clipboard_get_content (StClipboard                    *clipboard,
                                StClipboardContentCallbackFunc  callback,
                                gpointer                        user_data);
 
+MetaSelectionSource * st_clipboard_files_source (const char * const *paths,
+                                                 gboolean            cut);
+
 void st_clipboard_set_selection (MetaSelection *selection);
 
 G_END_DECLS

@@ -4,10 +4,13 @@ import St from 'gi://St';
 
 import { createThumbnail } from '../../../shared/display/thumbnail.js';
 import type { Entry } from '../sources/entry.js';
+import type { Tone } from '../sources/kinds.js';
+import { documentPage } from './page.js';
 
 const DECODING_AT_ONCE = 2;
-const GLYPH_SHARE = 0.5;
-const PICTURE_RADIUS = 10;
+const SYMBOL_SHARE = 0.84;
+const PICTURE_RADIUS = 6;
+const PAGES = new Set<Tone>(['file', 'document', 'code', 'media', 'archive', 'package']);
 
 type Job = () => Promise<void>;
 const waiting: Job[] = [];
@@ -37,19 +40,18 @@ function decode(file: Gio.File, size: number, shown: (picture: Clutter.Actor) =>
 }
 
 export function artwork(entry: Entry, size: number): St.Bin {
-  const tiled = entry.tone !== 'folder' && entry.tone !== 'place';
   const art = new St.Bin({ style_class: `kestrel-desktop-art kestrel-desktop-${entry.tone}`, width: size, height: size, x_align: Clutter.ActorAlign.CENTER });
-  if (tiled) art.add_style_class_name('kestrel-desktop-tile');
-  const glyph = new St.Icon({ style_class: 'kestrel-desktop-glyph', gicon: entry.icon, icon_size: Math.round(tiled ? size * GLYPH_SHARE : size) });
-  if (entry.tint) glyph.add_style_class_name(`kestrel-desktop-look-${entry.tint}`);
-  art.set_child(glyph);
+  if (PAGES.has(entry.tone)) {
+    art.set_child(documentPage(entry.icon, size));
+  } else {
+    const glyph = new St.Icon({ style_class: 'kestrel-desktop-glyph', gicon: entry.icon, icon_size: Math.round(entry.tone === 'folder' ? size : size * SYMBOL_SHARE) });
+    if (entry.tint) glyph.add_style_class_name(`kestrel-desktop-look-${entry.tint}`);
+    art.set_child(glyph);
+  }
   if (entry.picture) {
     let alive = true;
     art.connect('destroy', () => { alive = false; });
-    decode(entry.picture, size, picture => {
-      art.remove_style_class_name('kestrel-desktop-tile');
-      art.set_child(picture);
-    }, () => alive);
+    decode(entry.picture, size, picture => art.set_child(picture), () => alive);
   }
   return art;
 }

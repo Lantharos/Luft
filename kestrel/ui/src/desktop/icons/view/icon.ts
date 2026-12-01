@@ -1,6 +1,5 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
-import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
@@ -9,22 +8,13 @@ import type { Entry } from '../sources/entry.js';
 import { artwork } from './artwork.js';
 
 const INSET = 4;
-const SHADOW_REACH = 10;
-
-const IconActor = GObject.registerClass(class IconActor extends St.BoxLayout {
-  vfunc_get_paint_volume(volume: Clutter.PaintVolume): boolean {
-    volume.set_from_allocation(this);
-    volume.union_box(new Clutter.ActorBox({ x1: -SHADOW_REACH, y1: -SHADOW_REACH, x2: this.width + SHADOW_REACH, y2: this.height + SHADOW_REACH }));
-    return true;
-  }
-});
 
 export class DesktopIcon {
-  readonly actor = new IconActor({
+  readonly actor = new St.BoxLayout({
     style_class: 'kestrel-desktop-icon', orientation: Clutter.Orientation.VERTICAL, reactive: true, can_focus: true, track_hover: true,
   });
   private art: St.Bin;
-  private readonly label = new St.Label({ style_class: 'kestrel-desktop-label', x_expand: true });
+  private readonly label = new St.Label({ style_class: 'kestrel-desktop-label', x_align: Clutter.ActorAlign.CENTER });
   private renaming: St.Entry | null = null;
 
   constructor(private current: Entry, private metrics: Metrics) {
@@ -64,6 +54,11 @@ export class DesktopIcon {
   set selected(selected: boolean) {
     if (selected) this.actor.add_style_pseudo_class('selected');
     else this.actor.remove_style_pseudo_class('selected');
+  }
+
+  set darkInk(dark: boolean) {
+    if (dark) this.actor.add_style_class_name('kestrel-desktop-dark-ink');
+    else this.actor.remove_style_class_name('kestrel-desktop-dark-ink');
   }
 
   set dropping(dropping: boolean) {

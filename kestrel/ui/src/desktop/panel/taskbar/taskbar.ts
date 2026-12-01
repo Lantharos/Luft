@@ -21,6 +21,7 @@ import { AppIndicators } from './appIndicators.js';
 import { launcherEntries } from './launcherEntries.js';
 import { appKey, launchHistory } from '../../../shared/apps/launchHistory.js';
 import * as DND from '../../../shared/popups/dnd.js';
+import { launch } from '../../../shared/apps/launch.js';
 import { frameOnPixels, pixelScale, whenPixelScaleChanges, type PixelFrame } from '../../../shared/display/graphics.js';
 
 const DOT_SIZE = 4;
@@ -332,6 +333,14 @@ export class Taskbar {
       folder: false,
       getDragActor: () => taskbarAppIcon(item.app, this.iconSize, this.artworkFill),
       getDragActorSource: () => item.icon,
+      fileDrop: {
+        takes: () => !!item.app.get_app_info()?.supports_uris(),
+        hover: (over: boolean) => {
+          if (over) item.button.add_style_pseudo_class('dropping');
+          else item.button.remove_style_pseudo_class('dropping');
+        },
+        drop: (paths: string[]) => launch(item.app.get_app_info()!, paths.map(path => Gio.File.new_for_path(path).get_uri())),
+      },
     };
     const draggable = DND.makeDraggable(item.button, { dragActorOpacity: 220 });
     draggable.connect('drag-begin', () => {

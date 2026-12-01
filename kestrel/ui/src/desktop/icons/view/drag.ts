@@ -1,17 +1,16 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
 
-import * as DND from '../../../shared/popups/dnd.js';
+import { uiGroup } from '../../../core/main.js';
+import type { DragDelegate } from '../../../shared/popups/dndTargets.js';
 import type { Entry } from '../sources/entry.js';
 import type { DesktopIcon } from './icon.js';
 import type { DesktopLayer } from './layer.js';
 
 const LIFTED_OPACITY = 90;
 const CARRIED_OPACITY = 230;
-
-export interface CarriedFiles {
-  desktopFiles: Gio.File[];
-}
 
 export interface DropHost {
   receives(entry: Entry): boolean;
@@ -21,24 +20,29 @@ export interface DropHost {
   droppedFiles(files: Gio.File[], target: Entry | null, x: number, y: number): void;
 }
 
-type Delegated = Clutter.Actor & { _delegate?: DND.DragDelegate & Partial<CarriedFiles> & { ids?: string[] } };
+interface Carried {
+  ids: Set<string>;
+  copy: boolean;
+  lifted: DesktopIcon[];
+  paths: Set<string>;
+  start: [number, number];
+}
 
-export const carriesFiles = (source: unknown): source is CarriedFiles =>
-  !!source && Array.isArray((source as Partial<CarriedFiles>).desktopFiles);
+interface Carrying extends Carried {
+  actor: Clutter.Actor;
+  offset: [number, number];
+  signals: number[];
+}
 
-const copying = () => !!((Clutter.get_current_event()?.get_state() ?? global.get_pointer()[2]) & Clutter.ModifierType.CONTROL_MASK);
+const copying = () => !!(global.get_pointer()[2] & Clutter.ModifierType.CONTROL_MASK);
 
 export class DesktopDrag {
   private highlighted: DesktopIcon | null = null;
-  private lifted: DesktopIcon[] = [];
-  private carried: Set<string> = new Set();
-  private origin: [number, number] = [0, 0];
+  private carrying: Carrying | null = null;
+  private carried: Carried | null = null;
 
   constructor(private readonly layer: DesktopLayer, private readonly host: DropHost) {
-    const actor = layer.actor as Delegated;
-    actor._delegate = {
-      handleDragOver: (source, _dragActor, x, y) => this.over(source, x, y),
-      acceptDrop: (source, dragActor, x, y) => this.drop(source, dragActor, x, y),
+    (layer.actor as Clutter.Actor & { _delegate?: DragDelegate })._delegate = {
       fileDrop: {
         takes: () => {
           this.followPointer();
@@ -51,41 +55,56 @@ export class DesktopDrag {
   }
 
   attach(icon: DesktopIcon): void {
-    const actor = icon.actor as Delegated;
-    const delegate: NonNullable<Delegated['_delegate']> = {
-      desktopFiles: [],
-      getDragActor: () => this.carry(icon),
-      getDragActorSource: () => icon.actor,
-    };
-    actor._delegate = delegate;
-    const draggable = DND.makeDraggable(icon.actor, { dragActorOpacity: CARRIED_OPACITY });
-    draggable.connect('drag-begin', () => {
-      this.layer.dragStarted();
-      if (!this.layer.selection.has(icon.entry.id)) this.layer.selection.only(icon.entry.id);
-      this.lifted = this.layer.selected;
-      this.carried = new Set(this.lifted.map(lifted => lifted.entry.id));
-      delegate.desktopFiles = this.lifted.flatMap(lifted => lifted.entry.editable && lifted.entry.file ? [lifted.entry.file] : []);
-      for (const lifted of this.lifted) lifted.actor.opacity = LIFTED_OPACITY;
-    });
-    draggable.connect('drag-end', () => {
-      for (const lifted of this.lifted) lifted.actor.opacity = 255;
-      this.lifted = [];
-      this.carried = new Set();
-      this.highlight(null);
-    });
+    const gesture = new St.DndStartGesture();
+    gesture.connect('recognize', () => this.start(icon, gesture.get_drag_triggering_event(), gesture.get_point_begin_event().get_coords()));
+    icon.actor.add_action(gesture);
   }
 
-  private carry(grabbed: DesktopIcon): Clutter.Actor {
-    const group = new Clutter.Actor();
+  private start(icon: DesktopIcon, event: Clutter.Event, [x, y]: [number, number]): void {
+    this.layer.dragStarted();
+    if (!this.layer.selection.has(icon.entry.id)) this.layer.selection.only(icon.entry.id);
+    const lifted = this.layer.selected;
+    const paths = lifted.flatMap(each => each.entry.file?.get_path() ?? []);
+    if (!paths.length) return;
+    const dnd = global.backend.get_dnd();
+    if (!dnd.start_shell_drag(St.Clipboard.files_source(paths, false), event)) return;
+    const actor = this.carry(icon, lifted);
+    const [iconX, iconY] = icon.actor.get_transformed_position();
+    this.carrying = {
+      ids: new Set(lifted.map(each => each.entry.id)), lifted, paths: new Set(paths), copy: copying(), actor, start: [x, y], offset: [iconX - x, iconY - y],
+      signals: [
+        dnd.connect('dnd-position-change', (_dnd, toX: number, toY: number) => {
+          actor.set_position(toX + this.carrying!.offset[0], toY + this.carrying!.offset[1]);
+          this.carrying!.copy = copying();
+        }),
+        dnd.connect('shell-drag-end', () => this.finish()),
+      ],
+    };
+    for (const each of lifted) each.actor.opacity = LIFTED_OPACITY;
+  }
+
+  private carry(grabbed: DesktopIcon, lifted: DesktopIcon[]): Clutter.Actor {
     const [baseX, baseY] = grabbed.actor.get_transformed_position();
-    const lifted = this.layer.selection.has(grabbed.entry.id) ? this.layer.selected : [grabbed];
+    const group = new Clutter.Actor({ x: baseX, y: baseY, opacity: CARRIED_OPACITY });
     for (const icon of lifted) {
       const [x, y] = icon.actor.get_transformed_position();
       group.add_child(new Clutter.Clone({ source: icon.actor, x: x - baseX, y: y - baseY }));
     }
-    this.origin = [baseX, baseY];
-    group.set_position(baseX, baseY);
+    uiGroup.add_child(group);
+    Shell.util_set_hidden_from_pick(group, true);
     return group;
+  }
+
+  private finish(): void {
+    const carrying = this.carrying;
+    if (!carrying) return;
+    const dnd = global.backend.get_dnd();
+    for (const id of carrying.signals) dnd.disconnect(id);
+    for (const each of carrying.lifted) each.actor.opacity = 255;
+    carrying.actor.destroy();
+    this.highlight(null);
+    this.carrying = null;
+    this.carried = carrying;
   }
 
   private highlight(icon: DesktopIcon | null): void {
@@ -96,31 +115,9 @@ export class DesktopDrag {
   }
 
   private receiverAt(x: number, y: number): DesktopIcon | null {
-    const id = this.layer.idAt(x, y, this.carried);
+    const id = this.layer.idAt(x, y, this.carrying?.ids);
     const icon = id ? this.layer.icon(id)! : null;
     return icon && this.host.receives(icon.entry) ? icon : null;
-  }
-
-  private over(source: unknown, x: number, y: number): DND.DragMotionResult {
-    if (!carriesFiles(source)) return DND.DragMotionResult.CONTINUE;
-    const receiver = this.receiverAt(x, y);
-    this.highlight(receiver);
-    if (receiver) return copying() ? DND.DragMotionResult.COPY_DROP : DND.DragMotionResult.MOVE_DROP;
-    return this.carried.size && this.host.repositions() ? DND.DragMotionResult.MOVE_DROP : DND.DragMotionResult.CONTINUE;
-  }
-
-  private drop(source: unknown, dragActor: Clutter.Actor, x: number, y: number): boolean {
-    if (!carriesFiles(source)) return false;
-    const receiver = this.receiverAt(x, y);
-    this.highlight(null);
-    if (receiver) {
-      this.host.dropOnto(receiver.entry, source.desktopFiles, copying());
-      return true;
-    }
-    if (!this.carried.size || !this.host.repositions()) return false;
-    const [toX, toY] = dragActor.get_transformed_position();
-    this.host.moved([...this.carried], toX - this.origin[0], toY - this.origin[1]);
-    return true;
   }
 
   private followPointer(): void {
@@ -131,7 +128,16 @@ export class DesktopDrag {
   private dropPaths(paths: string[]): void {
     const [x, y] = global.get_pointer();
     const receiver = this.receiverAt(x, y);
+    const files = paths.map(path => Gio.File.new_for_path(path));
+    const carrying = this.carrying ?? this.carried;
+    this.carried = null;
     this.highlight(null);
-    this.host.droppedFiles(paths.map(path => Gio.File.new_for_path(path)), receiver?.entry ?? null, x, y);
+    if (!carrying || paths.some(path => !carrying.paths.has(path))) {
+      this.host.droppedFiles(files, receiver?.entry ?? null, x, y);
+      return;
+    }
+    const own = carrying.lifted.flatMap(each => each.entry.editable && each.entry.file ? [each.entry.file] : []);
+    if (receiver) this.host.dropOnto(receiver.entry, own, carrying.copy);
+    else if (this.host.repositions()) this.host.moved([...carrying.ids], x - carrying.start[0], y - carrying.start[1]);
   }
 }

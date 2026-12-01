@@ -65,6 +65,15 @@ export class WallpaperFloor implements Backdrop {
     return true;
   }
 
+  within(left: number, top: number, right: number, bottom: number): Backdrop {
+    const grid = Math.round(Math.sqrt(this.samples.length));
+    const cell = (fraction: number) => Math.min(grid - 1, Math.max(0, Math.floor(fraction * grid)));
+    const picked: Rgb[] = [];
+    for (let row = cell(top); row <= cell(bottom); row++)
+      for (let column = cell(left); column <= cell(right); column++) picked.push(this.samples[row * grid + column]);
+    return backdropOf(picked);
+  }
+
   around(fraction: number): Backdrop {
     const reach = Math.max(1, Math.round(this.band.length * NEARBY_SHARE / 2));
     const center = Math.round(fraction * (this.band.length - 1));

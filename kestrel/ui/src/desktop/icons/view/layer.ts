@@ -103,6 +103,10 @@ export class DesktopLayer {
     this.paintSelection();
   }
 
+  paintInk(onLight: (rect: Rect) => boolean): void {
+    for (const [id, icon] of this.icons) icon.darkInk = onLight(this.rectOf(id));
+  }
+
   resize(width: number, height: number): void {
     this.actor.set_position(0, 0);
     this.actor.set_size(width, height);

@@ -5,6 +5,8 @@ import { t } from '../../shared/i18n/index.js';
 import { rightToLeft } from '../../shared/layout/edge.js';
 import type { ContextMenus, MenuEntry } from '../menus/contextMenus.js';
 import type { Monitor } from '../panel/panel.js';
+import { contrast, type Rgb } from '../../appearance/color.js';
+import { wallpaperFloor } from '../wallpaper/floor.js';
 import { stackOverWallpaper } from '../wallpaper/overWallpaper.js';
 import { offerFiles, offeredFiles, offersFiles } from './actions/clipboard.js';
 import { confirmEmptyTrash } from './actions/confirm.js';
@@ -21,6 +23,8 @@ import { DesktopDrag, type DropHost } from './view/drag.js';
 import { DesktopLayer, type LayerHost } from './view/layer.js';
 
 const MARGIN = 12;
+const DARK_INK: Rgb = [27, 27, 31];
+const LIGHT_INK: Rgb = [255, 255, 255];
 
 export interface DesktopIconsHost {
   readonly menus: ContextMenus;
@@ -43,6 +47,7 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
   private readonly entries: DesktopEntries;
   private readonly unstack: () => void;
   private readonly workAreas: number;
+  private readonly unwatchWallpaper: () => void;
   private byId = new Map<string, Entry>();
   private renameWhenShown: string | null = null;
   private menuPoint: [number, number] = [0, 0];
@@ -54,6 +59,7 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
     this.unstack = stackOverWallpaper(this.layer.actor, host.desktopLayer);
     host.menus.bind(this.layer.actor, () => this.menu());
     this.workAreas = global.display.connect('workareas-changed', () => this.render());
+    this.unwatchWallpaper = wallpaperFloor.watch(() => this.paintInk());
     this.entries = new DesktopEntries(preferences, () => this.render());
     this.monitorsChanged();
   }
@@ -121,12 +127,24 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
       if (fresh.length) this.places.remember(displays, new Map(fresh.map(entry => [entry.id, spots.get(entry.id)!])), new Set(this.byId.keys()));
     }
     this.layer.show(list, spots, layout, this.preferences.metrics);
+    this.paintInk();
     const renaming = this.renameWhenShown && this.byId.get(this.renameWhenShown);
     if (renaming) {
       this.renameWhenShown = null;
       this.layer.selection.only(renaming.id);
       this.rename(renaming);
     }
+  }
+
+  private paintInk(): void {
+    const monitors = this.host.monitors();
+    this.layer.paintInk(({ x, y, width, height }) => {
+      const monitor = monitors.find(screen => x >= screen.x && x < screen.x + screen.width && y >= screen.y && y < screen.y + screen.height) ?? monitors[0];
+      const fraction = (value: number, start: number, length: number) => (value - start) / length;
+      const { extremes: [darkest, lightest] } = wallpaperFloor.within(fraction(x, monitor.x, monitor.width), fraction(y + height * 0.6, monitor.y, monitor.height),
+        fraction(x + width, monitor.x, monitor.width), fraction(y + height, monitor.y, monitor.height));
+      return !!darkest && contrast(DARK_INK, darkest) > contrast(LIGHT_INK, lightest);
+    });
   }
 
   private entriesOf(ids: readonly string[]): Entry[] {
@@ -303,6 +321,7 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
 
   destroy(): void {
     global.display.disconnect(this.workAreas);
+    this.unwatchWallpaper();
     this.entries.destroy();
     this.unstack();
     this.layer.destroy();

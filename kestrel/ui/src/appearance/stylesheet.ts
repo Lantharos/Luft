@@ -58,9 +58,9 @@ function accentStylesheet(seed: Seed, palette: Palette, variant: Variant): strin
 .kestrel-extension-button.kestrel-extension-button.primary { background-color: ${rgba(solid.primary, 0.9)}; color: ${solid.onPrimary}; }
 .kestrel-extension-button.kestrel-extension-button.primary:hover { background-color: ${solid.primary}; }
 .kestrel-snap-zone.kestrel-snap-zone:hover, .kestrel-snap-zone.kestrel-snap-zone:focus { background-color: ${rgba(highlight, 0.75)}; }
-.kestrel-desktop-media.kestrel-desktop-media .kestrel-desktop-glyph { color: ${scheme.tertiary}; }
-.kestrel-desktop-code.kestrel-desktop-code .kestrel-desktop-glyph { color: ${scheme.secondary}; }
-.kestrel-desktop-archive.kestrel-desktop-archive .kestrel-desktop-glyph { color: ${scheme.primary}; }
+.kestrel-desktop-media.kestrel-desktop-media .kestrel-desktop-glyph { color: ${palette.light.colors.tertiary}; }
+.kestrel-desktop-code.kestrel-desktop-code .kestrel-desktop-glyph { color: ${palette.light.colors.secondary}; }
+.kestrel-desktop-archive.kestrel-desktop-archive .kestrel-desktop-glyph { color: ${palette.light.colors.primary}; }
 `;
 }
 

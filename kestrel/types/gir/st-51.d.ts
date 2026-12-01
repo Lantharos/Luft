@@ -1001,6 +1001,8 @@ export namespace St {
         emit<K extends keyof Clipboard.SignalSignatures>(signal: K, ...args: GObject.GjsParameters<Clipboard.SignalSignatures[K]>): void;
 
         // Static methods
+        static files_source(paths: string[], cut: boolean): Meta.SelectionSource;
+
         static get_default(): Clipboard;
 
         // Methods

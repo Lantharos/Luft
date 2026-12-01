@@ -64,7 +64,7 @@ function shipped(base: string): string | undefined {
 export function glyphNames(id: string | null, source: Gio.Icon): string[] {
   const base = id?.replace(/\.desktop$/, '') ?? null;
   const themed = source instanceof Gio.ThemedIcon ? source.get_names().filter(name => !name.endsWith('-symbolic')) : [];
-  const glyph = base ? shipped(base) : undefined;
+  const glyph = [...base ? [base] : [], ...themed].map(shipped).find(Boolean);
   const names = [...base ? [base] : [], ...themed].map(name => `${name}-symbolic`);
   if (glyph) names.push(`kestrel-${glyph}-symbolic`);
   return [...new Set(names)];

@@ -13,6 +13,7 @@ use zbus::{Connection, interface};
 
 use crate::keyring;
 use crate::store::{Person, Store};
+use crate::watch::Watches;
 use crate::ways::{self, Ways};
 pub use error::Error;
 
@@ -23,9 +24,11 @@ const PASSWORD_OFF: &str = "com.lantharos.sign-in.password-off";
 const INSTALLER: &str = "com.lantharos.Installer1";
 
 type Enrolled = (String, String);
+type EnrolledKey = (String, String, bool);
 
 pub struct SignIn {
     idle: Arc<Idle>,
+    watches: Arc<Watches>,
     changing: Mutex<()>,
 }
 
@@ -74,12 +77,12 @@ async fn blocking<T: Send + 'static>(
         .map_err(|error| Error::Failed(error.to_string()))?
 }
 
-fn listed(person: &Person) -> (Vec<Enrolled>, Vec<Enrolled>) {
+fn listed(person: &Person) -> (Vec<EnrolledKey>, Vec<Enrolled>) {
     (
         person
             .keys
             .iter()
-            .map(|key| (key.id.clone(), key.name.clone()))
+            .map(|key| (key.id.clone(), key.name.clone(), key.lock_on_removal))
             .collect(),
         person
             .cards
@@ -116,9 +119,10 @@ impl SignIn {
         Ok(id)
     }
 
-    pub fn new(idle: Arc<Idle>) -> Self {
+    pub fn new(idle: Arc<Idle>, watches: Arc<Watches>) -> Self {
         Self {
             idle,
+            watches,
             changing: Mutex::new(()),
         }
     }
@@ -156,13 +160,14 @@ impl SignIn {
         Ok(Ways::of(&person, fingerprint).names())
     }
 
-    /// The caller's security keys and smart cards, whether they chose to sign
-    /// in with a password, and whether they could turn it off.
+    /// The caller's security keys, with whether taking each out locks, and
+    /// smart cards, whether they chose to sign in with a password, and
+    /// whether they could turn it off.
     async fn methods(
         &self,
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
-    ) -> Result<(Vec<Enrolled>, Vec<Enrolled>, bool, bool), Error> {
+    ) -> Result<(Vec<EnrolledKey>, Vec<Enrolled>, bool, bool), Error> {
         let _activity = self.idle.hold();
         let (uid, name) = caller(connection, &header).await?;
         let person = Store::system().person(uid)?;
@@ -225,6 +230,33 @@ impl SignIn {
             person.keys.retain(|key| key.id != id)
         })
         .await?;
+        self.watches.key_changed(uid, &id, connection, &self.idle);
+        Ok(Self::changed(&emitter, uid).await?)
+    }
+
+    /// Whether taking the caller's key `id` out locks their sessions, once
+    /// they signed in or unlocked with it. Turning it on while signed in
+    /// with that key watches it at once.
+    async fn set_lock_on_removal(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
+        id: String,
+        lock: bool,
+    ) -> Result<(), Error> {
+        let _activity = self.idle.hold();
+        let (uid, _) = caller(connection, &header).await?;
+        let _changing = self.changing.lock().await;
+        let person = Store::system().change(uid, |person| {
+            for key in person.keys.iter_mut().filter(|key| key.id == id) {
+                key.lock_on_removal = lock;
+            }
+        })?;
+        if !person.keys.iter().any(|key| key.id == id) {
+            return Err(Error::Failed("There's no such key".into()));
+        }
+        self.watches.key_changed(uid, &id, connection, &self.idle);
         Ok(Self::changed(&emitter, uid).await?)
     }
 

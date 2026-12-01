@@ -1,0 +1,12 @@
+#%PAM-1.0
+auth       required    pam_env.so
+auth       [success=done ignore=ignore default=die]  @pamdir@/pam_luft_sign_in.so confirm-plugged
+auth       sufficient  pam_fprintd.so
+auth       requisite   @pamdir@/pam_luft_sign_in.so password
+auth       substack    password-auth
+
+account    include     system-auth
+password   include     system-auth
+session    optional    pam_keyinit.so revoke
+session    required    pam_limits.so
+session    include     system-auth

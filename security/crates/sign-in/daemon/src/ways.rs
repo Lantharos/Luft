@@ -56,10 +56,16 @@ impl Ways {
     }
 
     pub fn names(self) -> Vec<String> {
+        self.usable(true)
+    }
+
+    /// The ways that count from where someone is: away from the computer,
+    /// over SSH for one, only the password, and only while it's allowed.
+    pub fn usable(self, at_computer: bool) -> Vec<String> {
         [
-            (self.security_key, SECURITY_KEY),
-            (self.smart_card, SMART_CARD),
-            (self.fingerprint, FINGERPRINT),
+            (at_computer && self.security_key, SECURITY_KEY),
+            (at_computer && self.smart_card, SMART_CARD),
+            (at_computer && self.fingerprint, FINGERPRINT),
             (self.password(), PASSWORD),
         ]
         .into_iter()
@@ -116,5 +122,20 @@ mod tests {
             Ways::of(&person, true).names(),
             [SMART_CARD, FINGERPRINT, PASSWORD]
         );
+    }
+
+    #[test]
+    fn away_from_the_computer_only_an_allowed_password_counts() {
+        let mut person = Person::default();
+        person.cards.push(crate::store::SmartCard {
+            id: "c".into(),
+            name: "Badge".into(),
+            certificate: Vec::new(),
+            wrap: None,
+            reader: None,
+        });
+        assert_eq!(Ways::of(&person, true).usable(false), [PASSWORD]);
+        person.password = false;
+        assert!(Ways::of(&person, true).usable(false).is_empty());
     }
 }

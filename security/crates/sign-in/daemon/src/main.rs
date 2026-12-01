@@ -8,6 +8,7 @@ mod sessions;
 mod store;
 mod usb;
 mod verify;
+mod watch;
 mod ways;
 
 use std::os::fd::FromRawFd;
@@ -20,6 +21,7 @@ use tokio::net::UnixListener;
 
 use bus::{NAME, PATH, SignIn};
 use verify::Verifier;
+use watch::Watches;
 
 const IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 const LISTEN_FD: i32 = 3;
@@ -54,15 +56,17 @@ fn activated_listener() -> Option<std::os::unix::net::UnixListener> {
 #[tokio::main]
 async fn serve() -> anyhow::Result<()> {
     let idle = Arc::new(Idle::default());
+    let watches = Arc::new(Watches::default());
     let connection = zbus::connection::Builder::system()
-        .serve_at(PATH, SignIn::new(idle.clone()))
+        .serve_at(PATH, SignIn::new(idle.clone(), watches.clone()))
         .name(NAME)
         .build()
         .await?;
+    watches.rearm(&connection, &idle).await;
     let verifier = Arc::new(Verifier {
         connection: connection.clone(),
         idle: idle.clone(),
-        watches: Arc::default(),
+        watches,
     });
     let listening = async {
         match activated_listener() {

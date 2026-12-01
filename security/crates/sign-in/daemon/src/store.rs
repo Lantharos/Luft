@@ -25,6 +25,8 @@ pub struct SecurityKey {
     #[serde(with = "bytes")]
     pub salt: Vec<u8>,
     pub device: Option<String>,
+    #[serde(default)]
+    pub lock_on_removal: bool,
 }
 
 impl SecurityKey {
@@ -209,6 +211,7 @@ mod tests {
             eddsa: false,
             salt: vec![5; 32],
             device: Some(YUBIKEY.into()),
+            lock_on_removal: false,
         }
     }
 

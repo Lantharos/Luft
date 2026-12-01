@@ -71,7 +71,7 @@ pub fn security_key(
     let salt = random::<32>();
     touch(2);
     let assertion = device
-        .assert(&credential, &random::<32>(), &salt, pin)
+        .assert(&credential, &random::<32>(), Some(&salt), pin)
         .map_err(fido_failed)?;
     if !assertion.verified {
         return Err(Error::Failed("the key's answer didn't check out".into()));
@@ -85,6 +85,7 @@ pub fn security_key(
             eddsa: credential.algorithm == fido::Algorithm::EdDsa,
             salt: salt.to_vec(),
             device: usb::security_key(&plugged.path),
+            lock_on_removal: false,
         },
         secret: assertion.secret.map(Secret::new),
     })

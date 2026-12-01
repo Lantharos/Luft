@@ -5,7 +5,7 @@
       <arg type="as" direction="out"/>
     </method>
     <method name="Methods">
-      <arg type="a(ss)" direction="out"/>
+      <arg type="a(ssb)" direction="out"/>
       <arg type="a(ss)" direction="out"/>
       <arg type="b" direction="out"/>
       <arg type="b" direction="out"/>
@@ -26,6 +26,10 @@
     </method>
     <method name="RemoveSecurityKey">
       <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="SetLockOnRemoval">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="lock" type="b" direction="in"/>
     </method>
     <method name="FindSmartCard">
       <arg type="b" direction="out"/>

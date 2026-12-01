@@ -271,19 +271,20 @@ impl Device {
     }
 
     /// Asks the key, after its PIN and a touch, to sign `challenge` with
-    /// `credential` and to derive its secret for `salt`. The signature is
-    /// checked against `public_key` here, never trusted from the key.
+    /// `credential`, and to derive its secret for `salt` when there is one.
+    /// The signature is checked against `public_key` here, never trusted
+    /// from the key.
     pub fn assert(
         &self,
         credential: &Credential,
         challenge: &[u8; 32],
-        salt: &[u8; 32],
+        salt: Option<&[u8; 32]>,
         pin: Option<&str>,
     ) -> Result<Assertion, Error> {
         self.get_assertion(
             &credential.id,
             challenge,
-            Some(salt),
+            salt,
             true,
             pin.map(text).transpose()?.as_deref(),
         )

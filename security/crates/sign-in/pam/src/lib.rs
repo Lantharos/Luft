@@ -5,17 +5,19 @@ use std::ffi::{CStr, c_char, c_int};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use handle::{Handle, PamHandle};
-use luft_sign_in_wire::{Notice, Problem, Question, Reply, Way};
+use luft_sign_in_wire::{Notice, Problem, Question, Reply, Request, Way};
 
 const PAM_SUCCESS: c_int = 0;
 const PAM_SERVICE_ERR: c_int = 3;
 const PAM_AUTH_ERR: c_int = 7;
 const PAM_USER_UNKNOWN: c_int = 10;
+const PAM_CONV_ERR: c_int = 19;
 const PAM_IGNORE: c_int = 25;
 
 const METHOD: &CStr = c"kestrel-sign-in-method";
 const VERIFIED: &CStr = c"luft-sign-in-verified";
 const FINGERPRINT_VERIFIED: &CStr = c"kestrel-fingerprint-verified";
+const FINGERPRINT_CHOSEN: &CStr = c"luft-sign-in-fingerprint-chosen";
 
 const KEY_PIN: &str = "Security key PIN: ";
 const CARD_PIN: &str = "Smart card PIN: ";
@@ -29,6 +31,8 @@ const WRONG_PIN: &str = "Wrong PIN";
 const BLOCKED: &str = "The PIN is blocked";
 const NOT_ENROLLED: &str = "This isn't set up for this account";
 const WRONG_RECOVERY_KEY: &str = "That isn't this computer's recovery key";
+const NOT_HERE: &str = "Security keys and smart cards only work at the computer itself";
+const FINGERPRINT: &str = "fingerprint";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
@@ -36,6 +40,9 @@ enum Mode {
     Verified,
     Password,
     Way(Way),
+    Confirm,
+    ConfirmPlugged,
+    UnlessFingerprint,
 }
 
 fn mode(argc: c_int, argv: *const *const c_char) -> Option<Mode> {
@@ -56,8 +63,19 @@ fn method(name: &[u8]) -> Option<Mode> {
         b"security-key" => Mode::Way(Way::SecurityKey),
         b"smart-card" => Mode::Way(Way::SmartCard),
         b"recovery-key" => Mode::Way(Way::RecoveryKey),
+        b"confirm" => Mode::Confirm,
+        b"confirm-plugged" => Mode::ConfirmPlugged,
+        b"unless-fingerprint" => Mode::UnlessFingerprint,
         _ => return None,
     })
+}
+
+fn confirming_way(name: &str) -> Option<Way> {
+    match name {
+        "security-key" => Some(Way::SecurityKey),
+        "smart-card" => Some(Way::SmartCard),
+        _ => None,
+    }
 }
 
 fn question(question: Question) -> (&'static str, bool) {
@@ -82,6 +100,7 @@ fn explain(handle: &Handle, problem: &Problem) {
         Problem::Blocked => BLOCKED,
         Problem::NothingEnrolled | Problem::NotEnrolledHere => NOT_ENROLLED,
         Problem::WrongRecoveryKey => WRONG_RECOVERY_KEY,
+        Problem::NotHere => NOT_HERE,
         Problem::TimedOut => return,
         Problem::Failed(reason) => {
             eprintln!("pam_luft_sign_in: {reason}");
@@ -91,8 +110,8 @@ fn explain(handle: &Handle, problem: &Problem) {
     handle.tell(text, true);
 }
 
-fn verify(handle: &Handle, user: &str, way: Way) -> c_int {
-    let outcome = service::verify(user, way, |reply| match reply {
+fn converse(handle: &Handle, request: &Request) -> Option<Reply> {
+    service::converse(request, |reply| match reply {
         Reply::Ask(asked) => {
             let (text, visible) = question(*asked);
             handle.ask(text, visible)
@@ -102,8 +121,20 @@ fn verify(handle: &Handle, user: &str, way: Way) -> c_int {
             Some(Vec::new())
         }
         _ => Some(Vec::new()),
-    });
-    match outcome {
+    })
+}
+
+fn refused(handle: &Handle, problem: &Problem) -> c_int {
+    explain(handle, problem);
+    PAM_AUTH_ERR
+}
+
+fn verify(handle: &Handle, user: &str, way: Way) -> c_int {
+    let request = Request::Verify {
+        user: user.to_owned(),
+        way,
+    };
+    match converse(handle, &request) {
         Some(Reply::Verified(token)) => {
             if token.is_some_and(|token| !handle.stash_token(&token)) || !handle.mark(VERIFIED) {
                 return PAM_SERVICE_ERR;
@@ -114,12 +145,54 @@ fn verify(handle: &Handle, user: &str, way: Way) -> c_int {
             handle.tell(PASSWORD_BACK, false);
             PAM_IGNORE
         }
-        Some(Reply::Refused(problem)) => {
-            explain(handle, &problem);
-            PAM_AUTH_ERR
-        }
+        Some(Reply::Refused(problem)) => refused(handle, &problem),
         _ => PAM_AUTH_ERR,
     }
+}
+
+/// Confirms it's an administrator with a key or card, the one chosen or,
+/// without a choice, the one plugged in. Anything else is left to the
+/// fingerprint's and password's rules after it.
+fn confirm(handle: &Handle, user: &str, way: Option<Way>) -> c_int {
+    let request = Request::Confirm {
+        user: user.to_owned(),
+        way,
+    };
+    match converse(handle, &request) {
+        Some(Reply::Verified(_)) => PAM_SUCCESS,
+        Some(Reply::Refused(problem)) => refused(handle, &problem),
+        Some(Reply::Skipped) | None => PAM_IGNORE,
+        Some(_) => PAM_AUTH_ERR,
+    }
+}
+
+/// Asks which way to confirm with, when there's more than one from where
+/// this runs, and leaves the choice for the rules after it.
+fn choose(handle: &Handle, user: &str) -> c_int {
+    let ways = service::ways(user);
+    let chosen = match ways.as_slice() {
+        [] => {
+            handle.tell(PASSWORD_OFF, true);
+            return PAM_AUTH_ERR;
+        }
+        [only] => only.clone(),
+        [first, ..] => {
+            let Some(answer) = handle.ask(&format!("Confirm with ({}): ", ways.join("/")), true)
+            else {
+                return PAM_CONV_ERR;
+            };
+            let answer = String::from_utf8_lossy(&answer).trim().to_owned();
+            if ways.contains(&answer) {
+                answer
+            } else {
+                first.clone()
+            }
+        }
+    };
+    if chosen == FINGERPRINT && !handle.mark(FINGERPRINT_CHOSEN) {
+        return PAM_SERVICE_ERR;
+    }
+    confirming_way(&chosen).map_or(PAM_IGNORE, |way| confirm(handle, user, Some(way)))
 }
 
 /// Lets the password decide only while it may: someone who turned it off
@@ -143,9 +216,21 @@ fn verified(handle: &Handle) -> c_int {
     }
 }
 
+/// Succeeds unless the fingerprint was chosen, so the rules can skip the
+/// reader for every other way.
+fn unless_fingerprint(handle: &Handle) -> c_int {
+    if handle.has_data(FINGERPRINT_CHOSEN) {
+        PAM_IGNORE
+    } else {
+        PAM_SUCCESS
+    }
+}
+
 fn authenticate(handle: &Handle, mode: Mode) -> c_int {
-    if mode == Mode::Verified {
-        return verified(handle);
+    match mode {
+        Mode::Verified => return verified(handle),
+        Mode::UnlessFingerprint => return unless_fingerprint(handle),
+        _ => {}
     }
     let Some(user) = handle.user() else {
         return PAM_USER_UNKNOWN;
@@ -160,6 +245,8 @@ fn authenticate(handle: &Handle, mode: Mode) -> c_int {
     };
     match mode {
         Mode::Way(way) => verify(handle, &user, way),
+        Mode::Confirm => choose(handle, &user),
+        Mode::ConfirmPlugged => confirm(handle, &user, None),
         _ => password(handle, &user),
     }
 }

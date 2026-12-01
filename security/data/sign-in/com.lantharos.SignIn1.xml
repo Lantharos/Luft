@@ -8,9 +8,9 @@
     "fingerprint" and "password". Password is listed last, and only while the account keeps it on or
     has nothing else. Anyone may ask, so the login screen can open on the right way.
 
-    Everything else is about the caller's own account. Methods gives its security keys and smart
-    cards as (id, name), whether it chose to sign in with its password, and whether something else
-    could sign in instead. FindSecurityKey says whether a key that can sign in is plugged in,
+    Everything else is about the caller's own account. Methods gives its security keys as (id,
+    name, lock_on_removal) and smart cards as (id, name), whether it chose to sign in with its
+    password, and whether something else could sign in instead. FindSecurityKey says whether a key that can sign in is plugged in,
     whether it has a PIN and whether it checks fingerprints itself. AddSecurityKey makes a
     credential on it, giving it the PIN first when it has none, and sends TouchSecurityKey(1) and
     TouchSecurityKey(2) before the two touches it needs. FindSmartCard and AddSmartCard do the same
@@ -20,6 +20,10 @@
     AddSecurityKeyFor(uid, pin) adds a key for another account, and only the owner of
     com.lantharos.Installer1 may call it: Install Luft asks for it during the first start, for the
     account it's setting up.
+
+    SetLockOnRemoval(id, lock) chooses whether taking that key out locks every session of the
+    caller's at the computer, once they signed in or unlocked with it. Turning it on while signed
+    in with that key watches it at once.
 
     SetPasswordSignIn(false) asks polkit (com.lantharos.sign-in.password-off) and fails with
     NothingElse unless a security key, smart card or fingerprint can sign in instead. Removing the
@@ -34,7 +38,7 @@
       <arg name="ways" type="as" direction="out"/>
     </method>
     <method name="Methods">
-      <arg name="security_keys" type="a(ss)" direction="out"/>
+      <arg name="security_keys" type="a(ssb)" direction="out"/>
       <arg name="smart_cards" type="a(ss)" direction="out"/>
       <arg name="password" type="b" direction="out"/>
       <arg name="can_turn_off_password" type="b" direction="out"/>
@@ -66,6 +70,10 @@
     </method>
     <method name="RemoveSmartCard">
       <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="SetLockOnRemoval">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="lock" type="b" direction="in"/>
     </method>
     <method name="SetPasswordSignIn">
       <arg name="allowed" type="b" direction="in"/>

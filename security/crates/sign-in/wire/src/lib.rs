@@ -13,8 +13,23 @@ pub enum Way {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub enum Request {
-    Verify { user: String, way: Way },
-    PasswordAllowed { user: String },
+    Verify {
+        user: String,
+        way: Way,
+    },
+    /// Confirms it's `user` for an administrator's prompt or sudo, with the
+    /// way they chose, or with whatever key or card is plugged in.
+    Confirm {
+        user: String,
+        way: Option<Way>,
+    },
+    /// The ways `user` may confirm it's them from where the caller runs.
+    Ways {
+        user: String,
+    },
+    PasswordAllowed {
+        user: String,
+    },
     Answer(Secret),
 }
 
@@ -26,6 +41,8 @@ pub enum Reply {
     PasswordBack,
     Refused(Problem),
     Allowed(bool),
+    Ways(Vec<String>),
+    Skipped,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,6 +66,7 @@ pub enum Problem {
     WrongPin { tries_left: Option<u8> },
     Blocked,
     WrongRecoveryKey,
+    NotHere,
     TimedOut,
     Failed(String),
 }

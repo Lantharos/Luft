@@ -7,7 +7,7 @@ use luft_sign_in_wire::{Notice, Problem, Question, Reply, Token};
 
 use super::conversation::{Conversation, hung_up};
 use crate::card::random;
-use crate::fido::{self, Device, Error};
+use crate::fido::{self, Assertion, Device, Error};
 use crate::store::{SecurityKey, Store};
 
 const PATIENCE: Duration = Duration::from_secs(120);
@@ -25,12 +25,21 @@ pub fn problem(error: Error, device: &Device) -> Problem {
     }
 }
 
-/// Waits for a plugged-in key that holds one of `keys`, asking for it to be
-/// plugged in only when none is there yet.
+/// A plugged-in key that holds one of the person's credentials.
+pub struct Plugged {
+    device: Device,
+    pub key: SecurityKey,
+    pub node: String,
+}
+
+/// Looks for a plugged-in key that holds one of `keys`. With `wait`, asks
+/// for one to be plugged in when none is there yet, and waits for it;
+/// without, it skips.
 fn find(
     conversation: &mut Conversation,
     keys: &[SecurityKey],
-) -> Result<(Device, SecurityKey), Reply> {
+    wait: bool,
+) -> Result<Plugged, Reply> {
     let started = Instant::now();
     let mut asked = false;
     let mut probed = Vec::new();
@@ -47,8 +56,15 @@ fn find(
                 .iter()
                 .find(|key| device.holds(&key.credential).unwrap_or(false))
             {
-                return Ok((device, key.clone()));
+                return Ok(Plugged {
+                    device,
+                    key: key.clone(),
+                    node: plugged.path,
+                });
             }
+        }
+        if !wait {
+            return Err(Reply::Skipped);
         }
         if !asked {
             asked = true;
@@ -85,7 +101,47 @@ pub fn cancellable<T>(conversation: &Conversation, device: &Device, wait: impl F
     })
 }
 
-pub fn verify(conversation: &mut Conversation, uid: u32) -> Reply {
+fn pin(conversation: &mut Conversation, device: &Device) -> Result<Option<String>, Reply> {
+    if device.verifies_by_itself() && !device.has_pin() {
+        return Ok(None);
+    }
+    conversation
+        .ask(Question::KeyPin)
+        .map(|pin| Some(String::from_utf8_lossy(pin.expose()).into_owned()))
+        .map_err(|_| Reply::Refused(Problem::TimedOut))
+}
+
+/// Asks for the touch and has the key sign a fresh challenge, deriving
+/// its secret too when `salt` is given.
+fn touch(
+    conversation: &mut Conversation,
+    plugged: &Plugged,
+    pin: Option<&str>,
+    salt: Option<&[u8; 32]>,
+) -> Result<Assertion, Reply> {
+    if conversation.tell(Notice::TouchKey).is_err() {
+        return Err(Reply::Refused(Problem::TimedOut));
+    }
+    let challenge = random::<32>();
+    let device = &plugged.device;
+    match cancellable(conversation, device, || {
+        device.assert(&plugged.key.credential(), &challenge, salt, pin)
+    }) {
+        Ok(assertion) if assertion.verified => Ok(assertion),
+        Ok(_) => Err(Reply::Refused(Problem::Failed(
+            "the key's answer didn't check out".into(),
+        ))),
+        Err(error) => Err(Reply::Refused(problem(error, device))),
+    }
+}
+
+/// Signs in with a key someone enrolled, telling `signed_in` which key it
+/// was and where it's plugged in.
+pub fn verify(
+    conversation: &mut Conversation,
+    uid: u32,
+    signed_in: impl FnOnce(&Plugged),
+) -> Reply {
     let person = match Store::system().person(uid) {
         Ok(person) => person,
         Err(error) => return Reply::Refused(Problem::Failed(error.to_string())),
@@ -93,34 +149,42 @@ pub fn verify(conversation: &mut Conversation, uid: u32) -> Reply {
     if person.keys.is_empty() {
         return Reply::Refused(Problem::NothingEnrolled);
     }
-    let (device, key) = match find(conversation, &person.keys) {
-        Ok(found) => found,
-        Err(reply) => return reply,
-    };
-    let pin = if device.verifies_by_itself() && !device.has_pin() {
-        None
-    } else {
-        match conversation.ask(Question::KeyPin) {
-            Ok(pin) => Some(String::from_utf8_lossy(pin.expose()).into_owned()),
-            Err(_) => return Reply::Refused(Problem::TimedOut),
-        }
-    };
-    if conversation.tell(Notice::TouchKey).is_err() {
-        return Reply::Refused(Problem::TimedOut);
-    }
-    let challenge = random::<32>();
-    let asserted = cancellable(conversation, &device, || {
-        device.assert(&key.credential(), &challenge, &key.salt(), pin.as_deref())
+    let attempt = find(conversation, &person.keys, true).and_then(|plugged| {
+        let pin = pin(conversation, &plugged.device)?;
+        let assertion = touch(
+            conversation,
+            &plugged,
+            pin.as_deref(),
+            Some(&plugged.key.salt()),
+        )?;
+        Ok((plugged, assertion))
     });
-    match asserted {
-        Ok(assertion) if assertion.verified => {
+    match attempt {
+        Ok((plugged, assertion)) => {
+            signed_in(&plugged);
             Reply::Verified(assertion.secret.map(|secret| Token {
-                id: key.id.clone(),
+                id: plugged.key.id.clone(),
                 secret: secret.into(),
                 enrolled: person.enrolled(),
             }))
         }
-        Ok(_) => Reply::Refused(Problem::Failed("the key's answer didn't check out".into())),
-        Err(error) => Reply::Refused(problem(error, &device)),
+        Err(reply) => reply,
+    }
+}
+
+/// Confirms it's the person for an administrator's prompt, without the
+/// secret that unlocks the keyring. Without `wait`, only a key plugged in
+/// already counts. An empty PIN skips to the next way.
+pub fn confirm(conversation: &mut Conversation, keys: &[SecurityKey], wait: bool) -> Reply {
+    let attempt = find(conversation, keys, wait).and_then(|plugged| {
+        let pin = pin(conversation, &plugged.device)?;
+        if pin.as_deref() == Some("") {
+            return Err(Reply::Skipped);
+        }
+        touch(conversation, &plugged, pin.as_deref(), None)
+    });
+    match attempt {
+        Ok(_) => Reply::Verified(None),
+        Err(reply) => reply,
     }
 }

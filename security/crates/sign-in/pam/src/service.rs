@@ -1,7 +1,9 @@
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
 
-use luft_sign_in_wire::{Reply, Request, SOCKET, Secret, Way, read, write};
+use luft_sign_in_wire::{Reply, Request, SOCKET, Secret, read, write};
+
+pub const PASSWORD: &str = "password";
 
 const QUESTION_PATIENCE: Duration = Duration::from_secs(10);
 const WAIT_PATIENCE: Duration = Duration::from_secs(320);
@@ -13,41 +15,42 @@ fn connect(patience: Duration) -> Option<UnixStream> {
     Some(stream)
 }
 
+fn ask(request: &Request) -> Option<Reply> {
+    let mut stream = connect(QUESTION_PATIENCE)?;
+    write(&mut stream, request).ok()?;
+    read::<Reply>(&mut stream).ok()
+}
+
 /// Asks the sign-in service. Without an answer from it the password stays
 /// allowed, so a service that can't start never locks anyone out.
 pub fn password_allowed(user: &str) -> bool {
-    let Some(mut stream) = connect(QUESTION_PATIENCE) else {
-        return true;
-    };
-    if write(
-        &mut stream,
-        &Request::PasswordAllowed {
+    !matches!(
+        ask(&Request::PasswordAllowed {
             user: user.to_owned(),
-        },
+        }),
+        Some(Reply::Allowed(false))
     )
-    .is_err()
-    {
-        return true;
-    }
-    !matches!(read::<Reply>(&mut stream), Ok(Reply::Allowed(false)))
 }
 
-/// Runs the service's conversation for `way`, handing each question and
+/// The ways `user` may confirm it's them from where this runs, best first,
+/// or only the password when the service can't say.
+pub fn ways(user: &str) -> Vec<String> {
+    match ask(&Request::Ways {
+        user: user.to_owned(),
+    }) {
+        Some(Reply::Ways(ways)) => ways,
+        _ => vec![PASSWORD.to_owned()],
+    }
+}
+
+/// Runs the service's conversation for `request`, handing each question and
 /// notice to `relay`, and returns how it ended.
-pub fn verify(
-    user: &str,
-    way: Way,
+pub fn converse(
+    request: &Request,
     mut relay: impl FnMut(&Reply) -> Option<Vec<u8>>,
 ) -> Option<Reply> {
     let mut stream = connect(WAIT_PATIENCE)?;
-    write(
-        &mut stream,
-        &Request::Verify {
-            user: user.to_owned(),
-            way,
-        },
-    )
-    .ok()?;
+    write(&mut stream, request).ok()?;
     loop {
         let reply = read::<Reply>(&mut stream).ok()?;
         match reply {

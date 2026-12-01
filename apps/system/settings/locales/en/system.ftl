@@ -113,6 +113,8 @@ settings-users-keys-card = Smart card
 settings-users-keys-add-card = Add a smart card
 settings-users-keys-remove-key = Remove security key
 settings-users-keys-remove-card = Remove smart card
+# Switch beside each security key, off at first
+settings-users-keys-lock = Lock when this key is taken out
 settings-users-keys-remove-key-title = Remove this security key?
 settings-users-keys-remove-card-title = Remove this smart card?
 # Shown when removing a key or card while password sign-in is off

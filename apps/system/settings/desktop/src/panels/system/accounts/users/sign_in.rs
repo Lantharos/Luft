@@ -9,6 +9,7 @@ use zbus::proxy::MethodFlags;
 use zbus::zvariant::DynamicDeserialize;
 
 type Listed = Vec<(String, String)>;
+type ListedKeys = Vec<(String, String, bool)>;
 
 #[derive(Serialize, Type)]
 struct SignInEnrolled {
@@ -18,8 +19,16 @@ struct SignInEnrolled {
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
+struct SignInKey {
+    id: String,
+    name: String,
+    lock_on_removal: bool,
+}
+
+#[derive(Serialize, Type)]
+#[serde(rename_all = "camelCase")]
 struct SignInMethods {
-    security_keys: Vec<SignInEnrolled>,
+    security_keys: Vec<SignInKey>,
     smart_cards: Vec<SignInEnrolled>,
     password: bool,
     can_turn_off_password: bool,
@@ -39,6 +48,12 @@ struct SignInPin {
 #[derive(Deserialize, Type)]
 struct SignInId {
     id: String,
+}
+
+#[derive(Deserialize, Type)]
+struct KeyLock {
+    id: String,
+    lock: bool,
 }
 
 #[derive(Deserialize, Type)]
@@ -65,19 +80,23 @@ async fn change<R: for<'d> DynamicDeserialize<'d>>(
 }
 
 async fn methods(Empty {}: Empty) -> Result<SignInMethods, String> {
-    let (keys, cards, password, can_turn_off_password): (Listed, Listed, bool, bool) =
+    let (keys, cards, password, can_turn_off_password): (ListedKeys, Listed, bool, bool) =
         call("Methods", &())
             .await
             .map_err(|error| explain(&error))?;
-    let listed = |entries: Listed| {
-        entries
+    Ok(SignInMethods {
+        security_keys: keys
+            .into_iter()
+            .map(|(id, name, lock_on_removal)| SignInKey {
+                id,
+                name,
+                lock_on_removal,
+            })
+            .collect(),
+        smart_cards: cards
             .into_iter()
             .map(|(id, name)| SignInEnrolled { id, name })
-            .collect()
-    };
-    Ok(SignInMethods {
-        security_keys: listed(keys),
-        smart_cards: listed(cards),
+            .collect(),
         password,
         can_turn_off_password,
     })
@@ -99,6 +118,9 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command_async("sign_in_methods", methods)
         .command_async("sign_in_remove_key", |SignInId { id }| async move {
             change::<()>("RemoveSecurityKey", &id).await
+        })
+        .command_async("sign_in_set_key_lock", |KeyLock { id, lock }| async move {
+            change::<()>("SetLockOnRemoval", &(id, lock)).await
         })
         .command_async("sign_in_find_card", find_card)
         .command_async("sign_in_add_card", |SignInPin { pin }| async move {

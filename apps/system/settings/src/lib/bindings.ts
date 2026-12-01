@@ -606,6 +606,10 @@ export const commands = {
 	signInRemoveKey: (params: {
 		id: string,
 	}, options?: CallOptions) => invoke<SignInChange>("sign_in_remove_key", params, options),
+	signInSetKeyLock: (params: {
+		id: string,
+		lock: boolean,
+	}, options?: CallOptions) => invoke<SignInChange>("sign_in_set_key_lock", params, options),
 	signInSetPassword: (params: {
 		allowed: boolean,
 	}, options?: CallOptions) => invoke<SignInChange>("sign_in_set_password", params, options),
@@ -1911,8 +1915,14 @@ export type SignInEnrolled = {
 	name: string,
 };
 
+export type SignInKey = {
+	id: string,
+	name: string,
+	lockOnRemoval: boolean,
+};
+
 export type SignInMethods = {
-	securityKeys: SignInEnrolled[],
+	securityKeys: SignInKey[],
 	smartCards: SignInEnrolled[],
 	password: boolean,
 	canTurnOffPassword: boolean,

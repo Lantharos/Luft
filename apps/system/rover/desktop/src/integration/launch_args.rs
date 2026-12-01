@@ -4,6 +4,7 @@ use specta::Type;
 use url::Url;
 
 pub const REVEAL: &str = "--reveal";
+const TRASH: &str = "trash:///";
 
 #[derive(Clone, Serialize, Type)]
 pub struct Launch {
@@ -32,6 +33,9 @@ pub fn resolve(activation: &Activation) -> Launch {
 }
 
 fn target(activation: &Activation, argument: &str) -> Option<String> {
+    if argument == TRASH {
+        return Some(argument.to_owned());
+    }
     if let Ok(url) = Url::parse(argument)
         && url.scheme() != "file"
         && url.has_host()

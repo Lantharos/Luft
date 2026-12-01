@@ -6,15 +6,21 @@ import { isArchive } from '#lib/features/archives.js';
 import { looksRemote } from './location/addresses';
 import type { FileManager } from './manager.svelte';
 
+const TRASH = 'trash:///';
+
 export async function openLaunch(manager: FileManager, { paths, reveal }: Launch) {
 	for (const [index, path] of paths.entries()) {
-		await open(manager, path, reveal, index === 0 ? manager.navigate : manager.openTab);
+		if (path === TRASH) await (index === 0 ? manager.showView('trash') : manager.openViewInTab('trash'));
+		else await open(manager, path, reveal, index === 0 ? manager.navigate : manager.openTab);
 	}
 }
 
 export async function openActivation(manager: FileManager, activation: SingleInstanceEvent) {
 	const { paths, reveal } = await commands.resolveArguments(activation);
-	for (const path of paths) await open(manager, path, reveal, manager.openTab);
+	for (const path of paths) {
+		if (path === TRASH) await manager.openViewInTab('trash');
+		else await open(manager, path, reveal, manager.openTab);
+	}
 }
 
 async function open(manager: FileManager, path: string, reveal: boolean, show: (folder: string) => Promise<void>) {

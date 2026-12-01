@@ -335,3 +335,4 @@ account-not-now = Not now
 
 # Shown instead of installing when the person's organization doesn't allow it
 schelf-managed = Managed by your organization
+schelf-managed-downloaded = Your organization lets only the apps that come with this computer run

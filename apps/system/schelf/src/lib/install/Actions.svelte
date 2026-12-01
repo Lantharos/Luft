@@ -105,7 +105,7 @@
 	{#key `${phase}:${!!install.listed}`}
 		<div class="flex items-center gap-2" in:fade>
 			{#if phase === 'ready' && !permit.allowed && !install.existing}
-				<Managed />
+				<Managed app={install.job?.kind !== 'installSystemPackageFile'} />
 			{/if}
 			{#each actions as action (action.label)}
 				<button type="button" class={['button', action.primary && 'primary']} onclick={action.run}>{action.label}</button>

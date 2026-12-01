@@ -11,14 +11,34 @@
 #define NAME 60
 #define MISSING 0xffffffff
 #define EVERYONE 1
+#define FILE_TYPE 0170000
+#define REGULAR_FILE 0100000
+#define WRITABLE_BY_OTHERS 022
+#define READ_ONLY 1
+#define RULE 0
+
+typedef struct {
+	__u32 val;
+} kuid_t;
 
 struct qstr {
 	const unsigned char *name;
 } CORE;
 
+struct inode {
+	kuid_t i_uid;
+	unsigned short i_mode;
+} CORE;
+
+struct super_block {
+	__u32 s_dev;
+} CORE;
+
 struct dentry {
 	struct dentry *d_parent;
 	struct qstr d_name;
+	struct inode *d_inode;
+	struct super_block *d_sb;
 } CORE;
 
 struct path {
@@ -101,6 +121,23 @@ struct {
 	__type(value, __u32);
 } confined SEC(".maps");
 
+/* The filesystems the system's own programs are on, by device: READ_ONLY for one nothing
+ * can change, or 0 for a writable one, where only what root alone can change counts. */
+struct {
+	__uint(type, BPF_MAP_TYPE_HASH);
+	__uint(max_entries, 16);
+	__type(key, __u32);
+	__type(value, __u32);
+} filesystems SEC(".maps");
+
+/* At RULE, the bits of those who may run only the system's own programs. */
+struct {
+	__uint(type, BPF_MAP_TYPE_HASH);
+	__uint(max_entries, 1);
+	__type(key, __u32);
+	__type(value, __u32);
+} system_only SEC(".maps");
+
 /* Who's running: the bits of the places blocked for them, and those of the ways they're
  * confined, or none at all for root and administrators who aren't confined. */
 struct runner {
@@ -178,6 +215,56 @@ static __always_inline int blocked(struct dentry *dentry, struct runner *runner)
 	return 0;
 }
 
+static __always_inline int held_to_system(struct runner *runner)
+{
+	__u32 rule = RULE;
+	__u32 *held = bpf_map_lookup_elem(&system_only, &rule);
+	return held && (*held & runner->mask);
+}
+
+/* Whether a regular file is one of the system's own programs: on a read-only filesystem the
+ * system runs from, or on its writable one inside folders nobody but root can change. */
+static __always_inline int from_system(struct dentry *dentry)
+{
+	struct super_block *sb = 0;
+	READ(sb, dentry->d_sb);
+	__u32 device = 0;
+	READ(device, sb->s_dev);
+	__u32 *kind = bpf_map_lookup_elem(&filesystems, &device);
+	if (!kind)
+		return 0;
+	if (*kind == READ_ONLY)
+		return 1;
+	for (int i = 0; i < DEPTH; i++) {
+		struct inode *inode = 0;
+		READ(inode, dentry->d_inode);
+		if (!inode)
+			return 0;
+		kuid_t owner = {};
+		unsigned short mode = 0;
+		READ(owner, inode->i_uid);
+		READ(mode, inode->i_mode);
+		if (owner.val || (mode & WRITABLE_BY_OTHERS))
+			return 0;
+		struct dentry *parent = 0;
+		READ(parent, dentry->d_parent);
+		if (!parent || parent == dentry)
+			return 1;
+		dentry = parent;
+	}
+	return 0;
+}
+
+static __always_inline int regular(struct dentry *dentry)
+{
+	struct inode *inode = 0;
+	READ(inode, dentry->d_inode);
+	unsigned short mode = 0;
+	if (inode)
+		READ(mode, inode->i_mode);
+	return (mode & FILE_TYPE) == REGULAR_FILE;
+}
+
 static __always_inline int checked(struct file *file)
 {
 	struct runner runner;
@@ -185,7 +272,11 @@ static __always_inline int checked(struct file *file)
 		return 0;
 	struct dentry *dentry = 0;
 	READ(dentry, file->f_path.dentry);
-	return dentry && blocked(dentry, &runner) ? -EPERM : 0;
+	if (!dentry)
+		return 0;
+	if (held_to_system(&runner) && regular(dentry) && !from_system(dentry))
+		return -EPERM;
+	return blocked(dentry, &runner) ? -EPERM : 0;
 }
 
 SEC("lsm/bprm_check_security")

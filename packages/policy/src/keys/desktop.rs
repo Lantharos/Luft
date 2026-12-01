@@ -24,7 +24,7 @@ pub struct SettingsPolicy {
     pub hidden: Vec<String>,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq, Type)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields, default)]
 pub struct AppsPolicy {
     /// Apps left out of Start, search and Open with, by their app ID.
@@ -33,6 +33,20 @@ pub struct AppsPolicy {
     pub blocked: Vec<String>,
     /// Apps every account gets: a schelf.store app ID, or `flathub:` and a Flathub app ID.
     pub installed: Vec<String>,
+    /// Whether programs people download or make themselves run. Off, only the system's own
+    /// programs and Flatpaks installed for everyone run for anyone but administrators.
+    pub downloaded: bool,
+}
+
+impl Default for AppsPolicy {
+    fn default() -> Self {
+        Self {
+            hidden: Vec::new(),
+            blocked: Vec::new(),
+            installed: Vec::new(),
+            downloaded: true,
+        }
+    }
 }
 
 impl AppsPolicy {

@@ -90,7 +90,7 @@
 				<button type="button" class="button primary large" onclick={() => opening.open(installed)}>{t('app-open')}</button>
 			{/if}
 		{:else if listing && !policy.installs(listing.origin)}
-			<Managed />
+			<Managed app={listing.origin !== 'fedora'} />
 		{:else if listing && (listing.origin !== 'schelf' || store?.installer)}
 			<button type="button" class="button primary large" onclick={install}>{t('app-install')}</button>
 		{:else if store?.needsLuft}

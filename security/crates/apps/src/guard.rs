@@ -9,6 +9,7 @@ const PROGRAMS: [(&str, &str); 2] = [
     ("check_exec", "bprm_check_security"),
     ("check_mapping", "mmap_file"),
 ];
+const RULE: u32 = 0;
 const NAME: usize = 60;
 
 static OBJECT: &[u8] = aya::include_bytes_aligned!(concat!(env!("OUT_DIR"), "/blocking.bpf.o"));
@@ -36,18 +37,28 @@ pub struct App {
 }
 
 /// What the kernel holds back: places by the names of their path and apps by their ID, each
-/// with who it's blocked for, the confined accounts and the administrators it lets through.
+/// with who it's blocked for, the confined accounts and the administrators it lets through,
+/// and who may run only the system's own programs, from the filesystems it names.
 #[derive(Default, PartialEq, Eq)]
 pub struct Blocked {
     pub places: BTreeMap<Vec<Vec<u8>>, u32>,
     pub apps: BTreeMap<String, App>,
     pub confined: BTreeMap<u32, u32>,
     pub administrators: BTreeSet<u32>,
+    pub system_only: u32,
+    pub filesystems: BTreeMap<u32, u32>,
 }
 
 impl Blocked {
     pub fn is_empty(&self) -> bool {
-        self.places.is_empty() && self.apps.is_empty() && self.confined.is_empty()
+        self.places.is_empty()
+            && self.apps.is_empty()
+            && self.confined.is_empty()
+            && self.system_only == 0
+    }
+
+    fn rule(&self) -> BTreeMap<u32, u32> {
+        BTreeMap::from_iter((self.system_only != 0).then_some((RULE, self.system_only)))
     }
 }
 
@@ -121,13 +132,13 @@ fn sync<K: Pod + Ord, V: Pod + PartialEq>(
 ) -> anyhow::Result<()> {
     let mut entries: HashMap<_, K, V> =
         HashMap::try_from(ebpf.map_mut(map).context(map.to_owned())?)?;
-    for gone in from.keys().filter(|key| !to.contains_key(key)) {
-        entries.remove(gone)?;
-    }
     for (key, value) in to {
         if from.get(key) != Some(value) {
             entries.insert(key, value, 0)?;
         }
+    }
+    for gone in from.keys().filter(|key| !to.contains_key(key)) {
+        entries.remove(gone)?;
     }
     Ok(())
 }
@@ -193,6 +204,19 @@ impl Guard {
             &before.confined,
             &blocked.confined,
         )?;
+        let rule = |ebpf: &mut Ebpf| sync(ebpf, "system_only", &before.rule(), &blocked.rule());
+        if blocked.system_only == 0 {
+            rule(&mut self.ebpf)?;
+        }
+        sync(
+            &mut self.ebpf,
+            "filesystems",
+            &before.filesystems,
+            &blocked.filesystems,
+        )?;
+        if blocked.system_only != 0 {
+            rule(&mut self.ebpf)?;
+        }
         self.blocked = blocked;
         Ok(())
     }

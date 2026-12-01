@@ -85,6 +85,9 @@ fn allowed(policy: &Policy, account: &str, app: &str) -> bool {
 
 fn preinstall() -> Result<(), String> {
     let policy = Policy::load();
+    if !policy.apps.downloaded {
+        return Ok(());
+    }
     let account = std::env::var("USER").unwrap_or_default();
     let mut failures = Vec::new();
     if policy.confines(&account).is_none() {

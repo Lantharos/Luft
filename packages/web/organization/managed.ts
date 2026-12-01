@@ -120,7 +120,8 @@ function setup({ network, certificates, printers, appearance, region, settings, 
 		...counted(settings.hidden, 'organization-managed-hidden-settings'),
 		...counted(apps.hidden, 'organization-managed-hidden-apps'),
 		...counted(apps.blocked, 'organization-managed-blocked-apps'),
-		...counted(apps.installed, 'organization-managed-installed-apps')
+		...counted(apps.installed, 'organization-managed-installed-apps'),
+		...when(!apps.downloaded, 'organization-managed-downloaded')
 	];
 }
 

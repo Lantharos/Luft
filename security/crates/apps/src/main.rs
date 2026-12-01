@@ -4,12 +4,14 @@ mod desktop;
 mod guard;
 mod places;
 
-use std::fs;
+use std::fs::{self, File};
 use std::path::Path;
 
 use futures_util::StreamExt;
 use inotify::{Inotify, WatchMask};
 use luft_policy::{Follow, KIOSK_APPLIED, KIOSK_UNLOCKED, Policy};
+use tokio::io::Interest;
+use tokio::io::unix::AsyncFd;
 use tokio::signal::unix::{SignalKind, signal};
 
 use guard::{Blocked, EVERYONE, Guard};
@@ -17,6 +19,7 @@ use guard::{Blocked, EVERYONE, Guard};
 const ACCOUNTS: &str = "/etc";
 const ACCOUNT_FILES: [&str; 2] = ["group", "passwd"];
 const BUFFER: usize = 4096;
+const MOUNTS: &str = "/proc/self/mountinfo";
 
 fn blocked(policy: &Policy) -> (Blocked, String) {
     let apps = &policy.apps.blocked;
@@ -30,6 +33,10 @@ fn blocked(policy: &Policy) -> (Blocked, String) {
     };
     for app in apps {
         blocked.apps.entry(app.clone()).or_default().blocked |= EVERYONE;
+    }
+    if !policy.apps.downloaded {
+        blocked.system_only = EVERYONE;
+        blocked.filesystems = places::system_filesystems();
     }
     let unlocked = confinement::add(&mut blocked, policy);
     (blocked, unlocked)
@@ -71,6 +78,9 @@ async fn main() -> anyhow::Result<()> {
         WatchMask::MOVED_TO | WatchMask::CLOSE_WRITE | WatchMask::DELETE,
     )?;
     let mut watched = watched.into_event_stream(vec![0; BUFFER])?;
+    // SAFETY: the File owns its descriptor for as long as the AsyncFd holds it.
+    let mounts =
+        unsafe { AsyncFd::register_with_interest(File::open(MOUNTS)?, Interest::PRIORITY) }?;
     let mut guard = None;
     follow(&mut guard, policy.current())?;
     let mut terminate = signal(SignalKind::terminate())?;
@@ -90,6 +100,9 @@ async fn main() -> anyhow::Result<()> {
                 if !relevant {
                     continue;
                 }
+            }
+            mounted = mounts.ready(Interest::PRIORITY), if guard.is_some() => {
+                mounted?.clear_ready();
             }
             _ = terminate.recv() => return Ok(()),
         }

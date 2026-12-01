@@ -193,6 +193,9 @@ impl Job {
     pub fn allowed_by(&self, policy: &Policy) -> bool {
         let software = &policy.software;
         let apps = &policy.apps;
+        if self.adds_for_this_account() && !apps.downloaded {
+            return false;
+        }
         match self {
             Self::InstallFlathub { id } => software.allows(AppSource::Flathub) && !apps.blocks(id),
             Self::InstallFlatpakRef { .. } | Self::InstallFlatpakBundle { .. } => {
@@ -219,9 +222,30 @@ impl Job {
         }
     }
 
+    /// Whether the job adds an app or tool that only this account has, which runs from its own
+    /// folders.
+    fn adds_for_this_account(&self) -> bool {
+        matches!(
+            self,
+            Self::InstallFlathub { .. }
+                | Self::InstallStore { .. }
+                | Self::InstallFlatpakRef { .. }
+                | Self::InstallFlatpakBundle { .. }
+                | Self::InstallDeb { .. }
+                | Self::AddFlatpakRepo { .. }
+                | Self::InstallAppImage { .. }
+                | Self::InstallStoreTool { .. }
+        )
+    }
+
     pub fn run(&self, task: Task) -> Result<(), String> {
-        if !self.allowed_by(&Policy::load()) {
-            return Err(luft_policy::MANAGED.to_owned());
+        let policy = Policy::load();
+        if !self.allowed_by(&policy) {
+            return Err(if self.adds_for_this_account() && !policy.apps.downloaded {
+                t!(L10N, "core-managed-downloaded")
+            } else {
+                luft_policy::MANAGED.to_owned()
+            });
         }
         let _exclusive = if self.downloads_first() {
             None

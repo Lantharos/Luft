@@ -914,6 +914,11 @@ export type AppsPolicy = {
 	blocked: string[],
 	/**  Apps every account gets: a schelf.store app ID, or `flathub:` and a Flathub app ID. */
 	installed: string[],
+	/**
+	 *  Whether programs people download or make themselves run. Off, only the system's own
+	 *  programs and Flatpaks installed for everyone run for anyone but administrators.
+	 */
+	downloaded: boolean,
 };
 
 export type Area = "desktop" | "apps" | "system" | "installing";

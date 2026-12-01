@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
@@ -17,11 +17,24 @@ const SHARED: [&str; 7] = [
     "/opt",
 ];
 const NAME: usize = 59;
+/// Where the system's own programs are: the image, its packages and Flatpaks installed for
+/// everyone.
+const SYSTEM: [&str; 3] = ["/", "/usr", "/var/lib/flatpak"];
+const READ_ONLY: u32 = 1;
+const WRITABLE: u32 = 0;
 
-/// A mount: the folder it shows of its filesystem, and where.
+/// A mount: the folder it shows of its filesystem, and where, and the filesystem's device as
+/// the kernel numbers it and whether nothing can change it.
 struct Mount {
     root: PathBuf,
     point: PathBuf,
+    device: u32,
+    read_only: bool,
+}
+
+fn device(field: &str) -> Option<u32> {
+    let (major, minor) = field.split_once(':')?;
+    Some((major.parse::<u32>().ok()? << 20) | minor.parse::<u32>().ok()?)
 }
 
 fn unescape(field: &str) -> PathBuf {
@@ -50,22 +63,51 @@ fn unescape(field: &str) -> PathBuf {
 fn mounts(text: &str) -> Vec<Mount> {
     text.lines()
         .filter_map(|line| {
-            let mut fields = line.split(' ').skip(3);
+            let (mount, filesystem) = line.split_once(" - ")?;
+            let mut fields = mount.split(' ').skip(2);
+            let options = filesystem.split(' ').nth(2)?;
             Some(Mount {
+                device: device(fields.next()?)?,
                 root: unescape(fields.next()?),
                 point: unescape(fields.next()?),
+                read_only: options.split(',').any(|option| option == "ro"),
             })
         })
         .collect()
 }
 
-/// Where `path` is within its own filesystem, which is what the kernel walks up to the top.
-fn within_filesystem(path: &Path, mounts: &[Mount]) -> Option<PathBuf> {
-    let mount = mounts
+fn mount_of<'a>(path: &Path, mounts: &'a [Mount]) -> Option<&'a Mount> {
+    mounts
         .iter()
         .filter(|mount| path.starts_with(&mount.point))
-        .max_by_key(|mount| mount.point.components().count())?;
+        .max_by_key(|mount| mount.point.components().count())
+}
+
+/// Where `path` is within its own filesystem, which is what the kernel walks up to the top.
+fn within_filesystem(path: &Path, mounts: &[Mount]) -> Option<PathBuf> {
+    let mount = mount_of(path, mounts)?;
     Some(mount.root.join(path.strip_prefix(&mount.point).ok()?))
+}
+
+fn system_filesystems_in(mounts: &[Mount]) -> BTreeMap<u32, u32> {
+    let mut filesystems = BTreeMap::new();
+    for mount in SYSTEM
+        .iter()
+        .filter_map(|place| mount_of(Path::new(place), mounts))
+    {
+        let kind = if mount.read_only { READ_ONLY } else { WRITABLE };
+        filesystems
+            .entry(mount.device)
+            .and_modify(|known: &mut u32| *known = (*known).min(kind))
+            .or_insert(kind);
+    }
+    filesystems
+}
+
+/// The filesystems the system's own programs are on, by the kernel's number for each, and
+/// whether it's read-only.
+pub fn system_filesystems() -> BTreeMap<u32, u32> {
+    system_filesystems_in(&mounts(&fs::read_to_string(MOUNTS).unwrap_or_default()))
 }
 
 /// The path's names from the top, each cut to the length the kernel side reads.
@@ -160,6 +202,19 @@ mod tests {
         assert_eq!(
             within("/var/home/ana/bin"),
             Path::new("/home/with space/bin")
+        );
+    }
+
+    #[test]
+    fn the_system_is_on_the_image_its_packages_and_the_writable_drive() {
+        let filesystems = system_filesystems_in(&mounts(MOUNTINFO));
+        assert_eq!(
+            filesystems,
+            BTreeMap::from([
+                (26, READ_ONLY),
+                (45, READ_ONLY),
+                ((259 << 20) | 3, WRITABLE)
+            ])
         );
     }
 

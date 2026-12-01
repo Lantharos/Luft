@@ -5,6 +5,8 @@ policy=/etc/luft/policy.d/10-appguard-check.toml
 hidden=/run/luft/policy/share/applications
 flatpak=/var/lib/flatpak/app/org.example.Flat/x86_64/stable/0123/files/bin/run
 own_flatpak=/home/pat/.local/share/flatpak/app/org.example.Flat/x86_64/stable/4567/files/bin/run
+everyones=/var/lib/flatpak/app/org.example.Everyone/x86_64/stable/89ab/files/bin/run
+personal=/home/pat/.local/share/flatpak/app/org.example.Mine/x86_64/stable/cdef/files/bin/run
 
 say() { echo "appguard-check: $*" > /dev/console; }
 fail() {
@@ -30,11 +32,14 @@ refused() {
   grep -q 'Operation not permitted' <<< "$answer" || { say "answered: $answer"; return 1; }
 }
 
+attached() { ls -l "/proc/$(systemctl show -P MainPID appguard)/fd" | grep -q bpf; }
+
 before() {
   install -D -m 755 /usr/share/appguard-check/flatpak-run "$flatpak"
   as pat install -D -m 755 /usr/bin/true "$own_flatpak"
   runs pat /usr/lib/game/run || fail "the game doesn't run before anything is blocked"
-  say "ok: nothing is held back while the policy blocks nothing"
+  ! attached || fail "appguard attached something while the policy blocks nothing"
+  say "ok: nothing is held back or attached while the policy blocks nothing"
 }
 
 blocking() {
@@ -73,6 +78,38 @@ administrators_change() {
   say "ok: who counts as an administrator follows the group as it changes"
 }
 
+system_only() {
+  local place
+  as pat cp /usr/lib/game/run /home/pat/game
+  as pat install -D -m 755 /usr/bin/true /home/pat/bin/interpreter
+  install -D -m 755 -o pat -g pat /dev/stdin /home/pat/hello.sh <<< $'#!/bin/sh\nexit 0'
+  as pat install -D -m 755 /usr/bin/true "$personal"
+  as ada install -D -m 755 /usr/bin/true /home/ada/tool
+  install -D -m 755 /usr/share/appguard-check/flatpak-run "$everyones"
+  for place in /tmp /var/tmp /dev/shm; do as pat cp /usr/bin/true "$place/pat-true"; done
+  runs pat /home/pat/game || fail "a copied program doesn't run before the policy"
+  install -D -m 644 /dev/stdin "$policy" <<< $'[apps]\ndownloaded = false'
+  eventually "a copied program is held back" refused pat /home/pat/game
+  refused pat /home/pat/bin/interpreter || fail "a downloaded program in the home folder runs"
+  refused pat /home/pat/hello.sh || fail "a script in the home folder runs"
+  refused pat /usr/share/appguard-check/own-interpreter || fail "a system script runs with a downloaded interpreter"
+  ! runs pat /lib64/ld-linux-x86-64.so.2 /home/pat/game || fail "the dynamic loader runs a copied program"
+  refused pat "$personal" || fail "a Flatpak the person installed runs"
+  for place in /tmp /var/tmp /dev/shm; do
+    refused pat "$place/pat-true" || fail "a program in $place runs"
+  done
+  runs pat "$everyones" || fail "a Flatpak installed for everyone doesn't run"
+  runs pat /usr/bin/true || fail "the system's programs don't run"
+  runs pat /usr/lib/game/run || fail "an app in the image doesn't run"
+  runs ada /home/ada/tool || fail "an administrator's own program doesn't run"
+  /home/pat/game || fail "root can't run a program in a home folder"
+  [[ "$(as pat luft policy)" == *'apps.downloaded = false'* ]] || fail "luft policy doesn't show that only the system's programs run"
+  rm "$policy"
+  eventually "programs in the home folder run again once the policy allows them" runs pat /home/pat/game
+  eventually "appguard detaches once the policy holds nothing back" sh -c '! ls -l "/proc/$(systemctl show -P MainPID appguard)/fd" | grep -q bpf'
+  say "ok: only the system's programs and Flatpaks for everyone run, however others are started, but for administrators; nothing stays attached after"
+}
+
 no_denials() {
   local denied
   denied="$(journalctl -b -k --no-pager -o cat -g 'avc: +denied')"
@@ -86,6 +123,7 @@ before
 blocking
 hiding
 administrators_change
+system_only
 no_denials
 say "PASS everything"
 systemctl poweroff

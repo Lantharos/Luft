@@ -122,3 +122,7 @@ core-updates-check-failed = { $source ->
 ## Fedora's packages
 
 core-fedora-unreachable = Fedora's software sources can't be reached right now.
+
+## Refusing what the organization's policy doesn't allow
+
+core-managed-downloaded = Your organization lets only the apps that come with this computer run.

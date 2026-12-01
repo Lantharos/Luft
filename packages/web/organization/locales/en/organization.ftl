@@ -101,6 +101,7 @@ organization-managed-installed-apps = { $count ->
     [one] One app is added for everyone
    *[other] { $count } apps are added for everyone
 }
+organization-managed-downloaded = Only the apps that come with this computer run
 # $account is the name of the account the kiosk signs in to
 organization-managed-kiosk-app = { $account } signs in by itself and shows one app full screen
 # $account is the name of the account the kiosk signs in to, $site a web address

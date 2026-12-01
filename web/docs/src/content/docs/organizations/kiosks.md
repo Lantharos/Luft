@@ -12,6 +12,7 @@ asks:
   - point of sale
   - { ask: web kiosk, to: a-kiosk }
   - { ask: leave kiosk, to: getting-out }
+  - { ask: kiosk without keyboard, to: getting-out }
   - { ask: restrict apps for an account, to: one-app-accounts }
 ---
 
@@ -56,7 +57,13 @@ These people sign in as usual but only get the apps listed. Start and search sho
 
 ## Getting out
 
-An administrator at the computer presses **Ctrl+Alt+Shift+Delete** in a kiosk or a one-app account and confirms who they are the way they always do, with their password, security key, smart card or fingerprint. Then they choose:
+An administrator at the computer, in a kiosk or a one-app account, does one of these:
+
+- presses **Ctrl+Alt+Shift+Delete**
+- holds a finger still on the screen's top left corner for 5 seconds, or the top right one where text runs right to left
+- plugs in their security key, or puts their smart card in a reader or taps it on one
+
+Only a key or card an administrator of the computer set up for signing in counts. Then they confirm who they are the way they always do, with their password, security key, smart card or fingerprint, and choose:
 
 | In | Choice | What happens |
 | --- | --- | --- |
@@ -70,6 +77,6 @@ Nothing else gets anyone out: the apps the account can't open don't run for it h
 
 ## What to know
 
-A web kiosk's limits on the browser hold for every account on that computer, since the browser reads them from the system. Give a web kiosk a computer of its own.
+A web kiosk's limits on the browser hold only for the kiosk. Everyone else who signs in to that computer gets the browser as usual.
 
 The kiosk only starts by itself once the computer starts with the policy in place. A policy that adds or changes a kiosk on a running computer takes effect at the next start.

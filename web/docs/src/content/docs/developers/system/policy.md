@@ -24,14 +24,37 @@ The services that own a setting apply what the [policy](/organizations/policy/) 
 | `accounts.automatic-sign-in` | The greeter service refuses `SetAutomaticLogin` for a person, and the login screen doesn't sign anyone in by itself |
 | `remote-login` | `remoted`: `Enabled` and `PasswordLogin` report what the policy leaves, turning remote login or passwords on fails, and a running SSH server is stopped, or loses passwords, as soon as the policy changes. At startup, `sshd` only starts when the policy allows it. |
 | `crash-reports` | The crash reports service in each session: its `Choice` is the policy's, `SetChoice` fails, and with `"never"` nothing waiting or queued is sent |
+| `sign-in` | `luft-sign-in`, below |
+| `usb.protection` | `portguard` follows the policy and keeps its mode, which it saves so the startup image holds devices back the same way; `SetMode` fails |
+| `usb.read-only`, `devices.camera`, `devices.microphone` | `locksmith` raises a flag in `/run/luft/policy` that `72-luft-policy.rules` follows: USB drives are set read-only with `blockdev --setro` as they're added, and cameras and microphones' capture devices lose their `uaccess` tag and belong to root alone |
+| `devices.bluetooth` | `locksmith` masks `bluetooth.service` for the running system and stops it |
+| `erase` | `locksmith`'s polkit rule turns `com.lantharos.installer.erase` into `auth_self` for everyone or `no` for everyone, and the installer service refuses `Erase` while nobody may |
+| `screen-capture` | Kestrel refuses `org.gnome.Shell.Screenshot` and `org.gnome.Shell.Screencast`, the screenshot interface, starting screen casts and remote desktop through the portal, window captures and Peek |
+| `network`, `certificates` | `locksmith` keeps `/run/NetworkManager/system-connections/luft-policy-*.nmconnection` and `/etc/pki/ca-trust/source/anchors/luft-policy-*.pem` as the policy lists them, again at every start, and reloads NetworkManager or runs `update-ca-trust`. Settings shows those connections without a way to change or forget them, and `luft-network` refuses to delete them. |
+| `printers` | `locksmith-printers.service`, once the network is up, adds each printer as a driverless queue with `lpadmin` and removes the ones the policy no longer lists |
+| `appearance`, `region` | `locksmith` locks the wallpaper and automatic time zone in dconf, sets the time zone and the system language, and its polkit rule denies `org.freedesktop.timedate1.set-timezone` and `org.freedesktop.locale1.set-locale`. The login screen starts sessions in the policy's language. |
+| `settings` | Settings and Kestrel's search leave the pages out |
+| `apps.hidden` | `locksmith` writes a launcher marked `Hidden=true` for each app to `/run/luft/policy/share/applications`, which sessions have first in `XDG_DATA_DIRS`, so it stands in for the app's own in Start, search and Open with |
+| `apps.blocked` | `appguard`, below, and Schelf refuses installing them |
+| `apps.installed` | Schelf installs them at every sign-in, as `--preinstall` does, and refuses removing them |
 
 A refused call fails with the service's `Managed` error, such as `com.lantharos.Updater1.Error.Managed`.
 
 ### Desktop settings, accounts and Kestrel
 
-The screen lock and Post's visibility are desktop settings each person keeps in their own dconf database, so a service can't refuse changes to them. Instead, `locksmith.service` compiles the decided values into the dconf system database `/etc/dconf/db/luft_policy`, with each key locked, and Kestrel's session puts that database right after each person's own, so its values are the ones read and the person's own can't be written. `locksmith.path` runs it again whenever a policy folder changes; it marks the old database as replaced and tells running sessions over the system bus, the way `dconf update` does, so the new values reach them at once.
+The screen lock, Post's visibility, the wallpaper and the automatic time zone are desktop settings each person keeps in their own dconf database, so a service can't refuse changes to them. Instead, `locksmith.service` compiles the decided values into the dconf system database `/etc/dconf/db/luft_policy`, with each key locked, and Kestrel's session puts that database right after each person's own, so its values are the ones read and the person's own can't be written. `locksmith.path` runs it again whenever a policy folder changes; it marks the old database as replaced and tells running sessions over the system bus, the way `dconf update` does, so the new values reach them at once.
 
-The same run writes the polkit rule for `accounts` to `/run/polkit-1/rules.d/00-luft-policy.rules`, which polkit reads as soon as it changes, and publishes the whole policy as JSON in `/run/luft/policy/policy.json`, which Kestrel follows for `extensions`.
+The same run writes the polkit rules for `accounts`, `erase` and `region` to `/run/polkit-1/rules.d/00-luft-policy.rules`, which polkit reads as soon as it changes, applies the devices, networks, certificates, time zone and language the policy decides, hides apps, and publishes the whole policy as JSON in `/run/luft/policy/policy.json`, without passwords and keyfiles, which Kestrel follows for `extensions`, `screen-capture`, `settings` and the language. Each part is applied on its own, so one that fails, such as NetworkManager not answering, doesn't hold back the others, and the run fails afterwards so the journal shows it.
+
+### Signing in
+
+`luft-sign-in` reads the policy at every request. Keys whose model isn't in `security-keys`, judged by the AAGUID the key reported when it was added, and cards whose certificate none of `card-issuers` signed stop counting, as do whole ways `ways` leaves out; `AddSecurityKey` and `AddSmartCard` refuse them with `Managed`. The password counts while the person keeps it on or `password-off` is off, and only while `ways` lists it, but, as before, also whenever nothing else is left, so nobody is locked out. For administrator prompts and `sudo` the same rules run with `administrators` narrowing the ways further. The PAM module's `confirm-password` and `confirm-fingerprint` ask about prompts and `sudo`, and `fingerprint` about the lock screen's fingerprint rules. With `taken-out = "sign-out"`, logind ends the sessions instead of locking them.
+
+### Blocking apps
+
+`appguard.service` runs from the start and follows the policy. While the policy blocks no app it attaches nothing; once it blocks one, it attaches two BPF LSM programs, `bprm_check_security` and `mmap_file`, which run for every program started and every file mapped to run, and keeps them up to date. For anyone but root and the members of `wheel`, which it follows through `/etc/group`, they walk from the file up to the top of its filesystem and refuse with `EPERM` when the path so far matches a place on the list, or when a folder named after a blocked app sits in a Flatpak `app` folder, whoever installed it. The list holds a hash of each place within its own filesystem, read from `/proc/self/mountinfo`, so a program is found the same way from the system, inside a Flatpak sandbox or with system packages merged over `/usr`. Checking `mmap_file` too keeps the dynamic loader from running a blocked program, and they cost one hash lookup per folder, and nothing at all while no app is blocked.
+
+BPF LSM rather than fapolicyd or SELinux: fapolicyd asks a daemon about every file opened and run, which slows the whole system and stalls it when the daemon hangs, and it names files by paths that look different from inside a sandbox. SELinux can't change the labels of the signed, read-only image at run time, and Luft's people all run unconfined, so it has no notion of who is an administrator to work with.
 
 ## In code
 

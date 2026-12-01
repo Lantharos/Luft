@@ -10,9 +10,12 @@ asks:
   - policy file
   - { ask: check policy file, to: policy-files }
   - { ask: disable app installs, to: keys }
+  - { ask: block an app, to: what-each-key-does }
+  - { ask: smart card only, to: keys }
+  - { ask: push wifi networks, to: keys }
 ---
 
-An organization can decide some settings for everyone on its computers: how soon the screen locks, how updates arrive, what the firewall lets through, where software comes from, who can sign in from elsewhere and more. Luft applies the decided values and refuses every attempt to change them, from Settings, the `luft` command or a script alike. Settings shows such a setting as it is, can't change it, and says the organization manages it. **System › About** says who manages the computer and lists, in plain words, everything the organization decided.
+An organization can decide some settings for everyone on its computers: how soon the screen locks, how updates arrive, what the firewall lets through, where software comes from, how people sign in, which apps they get or can't run, who can sign in from elsewhere and more. Luft applies the decided values and refuses every attempt to change them, from Settings, the `luft` command or a script alike. Settings shows such a setting as it is, can't change it, and says the organization manages it. **System › About** says who manages the computer and lists, in plain words, everything the organization decided.
 
 ## Policy files
 
@@ -90,9 +93,81 @@ visible-to = "your-devices"  # "no-one", "your-devices" or "everyone"
 
 [crash-reports]
 send = "never"         # "always" or "never"
+
+[sign-in]
+ways = ["smart-card", "security-key"]   # the only ways people sign in: "security-key", "smart-card", "fingerprint", "password"
+password-off = false                    # nobody turns off their password
+security-keys = ["cb69481e-8ff7-4039-93ec-0a2729a154a8"]  # only these models of security key, by AAGUID
+card-issuers = ["""
+-----BEGIN CERTIFICATE-----
+...
+-----END CERTIFICATE-----
+"""]                                    # only smart cards these authorities issued
+taken-out = "sign-out"                  # taking out the card that signed someone in: "lock" or "sign-out"
+administrators = ["security-key", "smart-card"]  # the only ways administrators confirm it's them
+
+[usb]
+protection = "no-drives"  # "off", "while-locked", "no-drives" or "known-only"
+read-only = true          # USB drives can be read but not written
+
+[erase]
+allowed = "no-one"     # who can erase everything: "everyone", "administrators" or "no-one"
+
+[devices]
+camera = false
+microphone = false
+bluetooth = false
+
+[screen-capture]
+screenshots = false
+recording = false      # recording the screen, and sharing it with apps
+
+[[network.wifi]]
+name = "Acme"
+password = "correct horse battery staple"   # leave out for an open network
+hidden = false
+
+[[network.profiles]]   # any other connection, such as a VPN, as a NetworkManager keyfile
+name = "Acme VPN"
+keyfile = """
+[connection]
+id=Acme VPN
+type=wireguard
+...
+"""
+
+[certificates]
+authorities = ["""
+-----BEGIN CERTIFICATE-----
+...
+-----END CERTIFICATE-----
+"""]
+
+[[printers]]
+name = "Second floor"
+address = "ipp://printer.acme.example/ipp/print"
+
+[appearance]
+wallpaper = "/usr/share/backgrounds/acme.jpg"
+
+[region]
+time-zone = "Europe/Tirane"
+language = "sq_AL.UTF-8"
+
+[settings]
+hidden = ["bluetooth", "network/vpn"]   # pages Settings doesn't show
+
+[apps]
+hidden = ["com.lantharos.terminal"]                 # gone from Start, search and Open with
+blocked = ["org.mozilla.firefox"]                   # doesn't run for anyone but administrators
+installed = ["com.lantharos.easel", "flathub:org.libreoffice.LibreOffice"]  # every account gets these
 ```
 
-Keys that only take something away, such as everything under `firewall`, `accounts` and `remote-login`, `software`'s two switches and `extensions.unreviewed`, are on unless a file turns them off; turning one on again has nothing to lock.
+Keep Wi-Fi passwords and connection keyfiles in a file of their own that only root can read, such as `50-networks.toml` with mode `600`. The computer still applies it, and the rest of the policy stays readable to the people using the computer.
+
+Keys that only take something away, such as everything under `firewall`, `accounts`, `remote-login`, `devices` and `screen-capture`, `software`'s two switches, `extensions.unreviewed` and `sign-in.password-off`, are on unless a file turns them off; turning one on again has nothing to lock.
+
+Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`, `privacy`, `network/vpn` or `security/remote-login`. Apps are named by their app ID, which is the name of their launcher without `.desktop`.
 
 `nearby-sharing.visible-to` decides who can find the computer in [Post](/desktop/post/). Post has no idea of an organization: it knows the devices each person paired, so `"your-devices"` is the closest it comes to keeping sharing inside the organization.
 
@@ -112,9 +187,27 @@ Keys that only take something away, such as everything under `firewall`, `accoun
 | `remote-login` | Remote login, or signing in to it with a password, is off and stays off |
 | `nearby-sharing` | Who can find the computer in Post |
 | `crash-reports` | Reports are always or never sent, and nobody is asked |
+| `sign-in` | Only the listed ways sign anyone in, and Settings only adds those. A person who has none of them yet still signs in with their password until they add one, so nobody is locked out. Keys and cards the policy doesn't allow stop counting, including ones added earlier. With `password-off = false`, nobody can turn off their password. |
+| `sign-in.taken-out` | Taking out the smart card someone signed in with, or a key whose **Lock when this key is taken out** is on, locks their sessions or signs them out |
+| `sign-in.administrators` | Administrator prompts and `sudo` only take these ways. An administrator who has none of them yet still confirms with their password until they add one. |
+| `usb` | USB protection stays in the mode decided. With `read-only`, USB drives plugged in afterwards can be read but not changed. |
+| `erase` | **Erase everything** is open to anyone at the computer, only to administrators, which is how Luft starts, or to nobody |
+| `devices` | Cameras and microphones can't be opened by anyone but root, and Bluetooth stays off |
+| `screen-capture` | Screenshots, screen recording and sharing the screen or a window with apps are refused |
+| `network` | Every account gets these Wi-Fi networks and connections. They show in Settings without a way to change or forget them. |
+| `certificates` | Every program trusts these certificate authorities |
+| `printers` | These printers are added as soon as the computer reaches them |
+| `appearance` | Everyone, and the login screen, gets this wallpaper |
+| `region` | The time zone and the language are fixed, for every account and the login screen |
+| `settings` | Settings doesn't show these pages, and search and links don't find them |
+| `apps.hidden` | The apps are gone from Start, search and Open with, but still run |
+| `apps.blocked` | The apps are hidden too, and don't run for anyone but administrators, however they're started: from a terminal, through the dynamic loader, or as a Flatpak the person installed themselves. Schelf won't install them. |
+| `apps.installed` | Each account gets these apps when it signs in, and gets them back after removing them |
 
 ## What a policy can't stop
 
 Two keys are conveniences rather than locks. AccountsService asks for one permission to add, remove and change other people's accounts, so either `accounts` key denies all three there; and root, which administrators can become, adds accounts with `useradd` regardless. `software.app-sources` is kept by Schelf, the install window and the `schelf` command, but each person can install apps into their own account without them, with `flatpak --user` or by running an AppImage, since nothing in the system stands between a person and their own home folder.
+
+`apps.blocked` holds back the app as it's installed: Luft's own apps by their folder, Flatpaks by their app ID wherever they're installed, and other apps by the program their launcher starts, or its folder when it has one of its own. Someone who copies such a program elsewhere, or runs a script through its interpreter, can still run that copy; keep `software.app-sources` tight and let only administrators add system packages to make that hard. Screenshots and recording are refused by the desktop, which is the only thing that can see the screen, but nothing keeps a phone camera away from it.
 
 How each service enforces its keys is in [How policy is enforced](/developers/system/policy/).

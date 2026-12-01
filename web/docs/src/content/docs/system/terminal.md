@@ -100,6 +100,7 @@ Every command takes `--json` and prints its answer as JSON. The exit code says h
 | 4 | The changes were declined on the screen, or the password wasn't given |
 | 5 | Something needed isn't there right now, such as the desktop, or another review is open |
 | 6 | Only Settings can do this, and luft said where |
+| 7 | Your organization decides this setting; nothing changed |
 
 `luft completions bash`, `zsh` and `fish` print completions; Luft already has them installed for all three.
 

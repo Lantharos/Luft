@@ -206,6 +206,7 @@ export const commands = {
 		timeout: number,
 	}, options?: CallOptions) => invoke<null>("bluetooth_set_visible", params, options),
 	bluetoothWindows: (options?: CallOptions) => invoke<WindowsDevice[]>("bluetooth_windows", {}, options),
+	confinement: (options?: CallOptions) => invoke<Confinement | null>("confinement", {}, options),
 	crashReportsChoose: (params: {
 		choice: string,
 	}, options?: CallOptions) => invoke<null>("crash_reports_choose", params, options),
@@ -1023,6 +1024,9 @@ export type CloudConflict = {
 	at: number,
 };
 
+/**  How the organization confines the account Settings runs in. */
+export type Confinement = "kiosk" | "one-app";
+
 export type Corners = "rounded" | "square";
 
 export type CrashReportSending = "always" | "never";
@@ -1256,6 +1260,13 @@ export type Failure = {
 	reason: Reason,
 };
 
+/**  Where apps of a one-app account may open and save files. */
+export type FilePicker = 
+/**  Only in the account's Documents folder. */
+"documents" | 
+/**  Nowhere: apps can't ask for files. */
+"off";
+
 export type Fingerprints = {
 	swipe: boolean,
 	stages: number,
@@ -1433,6 +1444,19 @@ export type KeyringStatus = {
 
 export type Kind = "wired" | "wifi" | "vpn" | "other";
 
+export type KioskPolicy = {
+	/**  The account that signs in by itself and shows only the kiosk. */
+	account: string | null,
+	/**  The one app the kiosk shows full screen, by its app ID. */
+	app: string | null,
+	/**  The website a web kiosk shows, the browser kept from every other. */
+	site: string | null,
+	/**  Seconds without input after which the kiosk starts over clean. */
+	"reset-after": number | null,
+	/**  The time of day the kiosk starts over clean, such as `03:00`. */
+	"reset-at": TimeOfDay | null,
+};
+
 export type Known = {
 	connection: string,
 	ssid: string,
@@ -1596,6 +1620,14 @@ export type Offer = {
 	size: number | null,
 };
 
+export type OneAppPolicy = {
+	/**  The accounts that sign in as usual and get only `apps`. */
+	accounts: string[],
+	/**  The apps these accounts may open, by their app ID. */
+	apps: string[],
+	"file-picker": FilePicker,
+};
+
 export type OnlineAccounts = { state: "ready"; snapshot: AccountsSnapshot } | { state: "notInstalled" } | { state: "refused" } | { state: "failed"; error: string };
 
 export type OpenPort = {
@@ -1735,6 +1767,8 @@ export type Policy = {
 	region: RegionPolicy,
 	settings: SettingsPolicy,
 	apps: AppsPolicy,
+	kiosk: KioskPolicy,
+	"one-app": OneAppPolicy,
 };
 
 export type Port = {
@@ -2164,6 +2198,9 @@ export type SystemUpdatesPolicy = {
 export type TakenOut = "lock" | "sign-out";
 
 export type Target = "output" | "input" | "app";
+
+/**  A time of day as `HH:MM` on the 24-hour clock. */
+export type TimeOfDay = string;
 
 export type Tpm = {
 	usable: boolean,

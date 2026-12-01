@@ -343,6 +343,11 @@ export type Appearance = {
 	locale: Locale,
 };
 
+export type AppearancePolicy = {
+	/**  The picture every desktop and the login screen shows. */
+	wallpaper: string | null,
+};
+
 /**
  *  What signing in shows: the code to compare on the page that approves it,
  *  and how long to wait between asking whether it was.
@@ -355,6 +360,15 @@ export type Approval = {
 
 /**  What the app asks to be approved in the browser, as schelf.store names it. */
 export type ApprovalAction = { type: "release.rollback"; app: string; release: string } | { type: "release.inside-luft"; app: string; release: string } | { type: "channel.invite"; app: string; channel: string; email: string } | { type: "member.invite"; publisher: string; to: Invitee; role: Role } | { type: "member.role"; publisher: string; user: string; role: Role } | { type: "member.remove"; publisher: string; user: string } | { type: "publisher.domain"; publisher: string; domain?: string | null };
+
+export type AppsPolicy = {
+	/**  Apps left out of Start, search and Open with, by their app ID. */
+	hidden: string[],
+	/**  Apps nobody but administrators can run, by their app ID. */
+	blocked: string[],
+	/**  Apps every account gets: a schelf.store app ID, or `flathub:` and a Flathub app ID. */
+	installed: string[],
+};
 
 /**  Why an app or one of its versions was pulled or flagged. */
 export type Block = {
@@ -377,6 +391,11 @@ export type CatalogApp = {
 	art: string | null,
 	developer: string | null,
 	package: string | null,
+};
+
+export type CertificatesPolicy = {
+	/**  Certificate authorities every computer trusts, in PEM. */
+	authorities: string[],
 };
 
 /**
@@ -460,6 +479,12 @@ export type DeveloperPolicy = {
 	tools: boolean | null,
 };
 
+export type DevicesPolicy = {
+	camera: boolean,
+	microphone: boolean,
+	bluetooth: boolean,
+};
+
 export type DialogState = {
 	path: string,
 	dialog: import("#lib/install/dialogs/dialog.js").InstallDialog,
@@ -475,6 +500,12 @@ export type Download = {
 export type EncryptionPolicy = {
 	required: boolean,
 };
+
+export type ErasePolicy = {
+	allowed: Erasing | null,
+};
+
+export type Erasing = "everyone" | "administrators" | "no-one";
 
 /**
  *  What an extension asks for: permissions from the extension API, whether
@@ -513,6 +544,13 @@ export type FedoraDetails = {
 
 /**  What asking schelf.store came to, with the cases the page shows its own way. */
 export type Fetched<T> = { state: "ready"; data: T } | { state: "offline" } | { state: "signedOut" } | { state: "failed"; error: string };
+
+/**  Where apps of a one-app account may open and save files. */
+export type FilePicker = 
+/**  Only in the account's Documents folder. */
+"documents" | 
+/**  Nowhere: apps can't ask for files. */
+"off";
 
 export type Finished = {
 	keys: string[],
@@ -604,6 +642,19 @@ fullAccess: boolean } | { kind: "removeFlatpak"; installation: Installation; ref
 
 export type Kind = "app" | "extension";
 
+export type KioskPolicy = {
+	/**  The account that signs in by itself and shows only the kiosk. */
+	account: string | null,
+	/**  The one app the kiosk shows full screen, by its app ID. */
+	app: string | null,
+	/**  The website a web kiosk shows, the browser kept from every other. */
+	site: string | null,
+	/**  Seconds without input after which the kiosk starts over clean. */
+	"reset-after": number | null,
+	/**  The time of day the kiosk starts over clean, such as `03:00`. */
+	"reset-at": TimeOfDay | null,
+};
+
 export type Lines = "none" | "lines" | "scanlines";
 
 /**  A port an extension takes connections on from devices on the network. */
@@ -624,6 +675,26 @@ export type Lost = {
 	channel: string,
 };
 
+/**
+ *  Any other connection, such as a VPN or a Wi-Fi network that signs in with a certificate,
+ *  as a NetworkManager keyfile.
+ */
+export type ManagedConnection = {
+	name: string,
+};
+
+/**  A printer added on every computer, by its address, such as `ipp://printer.example/ipp/print`. */
+export type ManagedPrinter = {
+	name: string,
+	address: string,
+};
+
+/**  A Wi-Fi network every computer joins, open or with a password. */
+export type ManagedWifi = {
+	name: string,
+	hidden: boolean,
+};
+
 /**  Something an app looked for when it started and didn't find. */
 export type Missing = {
 	kind: Need,
@@ -642,6 +713,11 @@ export type NearbySharingPolicy = {
 };
 
 export type Need = "library" | "program" | "perlModule" | "pythonModule" | "typelib";
+
+export type NetworkPolicy = {
+	wifi: ManagedWifi[],
+	profiles: ManagedConnection[],
+};
 
 /**
  *  What to tell you about once: the channels you lost, and whether your
@@ -670,6 +746,14 @@ export type OnFlathub = {
 	summary: string | null,
 	icon: string | null,
 	verified: boolean,
+};
+
+export type OneAppPolicy = {
+	/**  The accounts that sign in as usual and get only `apps`. */
+	accounts: string[],
+	/**  The apps these accounts may open, by their app ID. */
+	apps: string[],
+	"file-picker": FilePicker,
 };
 
 export type OpenedFile = { kind: "flatpakRef"; path: string; id: string; title: string; branch: string | null; url: string; runtime: boolean; summary: string | null; homepage: string | null } | { kind: "flatpakBundle"; path: string; id: string; title: string; branch: string; summary: string | null; developer: string | null; icon: string | null; size: number; runtime: string | null; 
@@ -764,6 +848,20 @@ export type Policy = {
 	"remote-login": RemoteLoginPolicy,
 	"nearby-sharing": NearbySharingPolicy,
 	"crash-reports": CrashReportsPolicy,
+	"sign-in": SignInPolicy,
+	usb: UsbPolicy,
+	erase: ErasePolicy,
+	devices: DevicesPolicy,
+	"screen-capture": ScreenCapturePolicy,
+	network: NetworkPolicy,
+	certificates: CertificatesPolicy,
+	printers: ManagedPrinter[],
+	appearance: AppearancePolicy,
+	region: RegionPolicy,
+	settings: SettingsPolicy,
+	apps: AppsPolicy,
+	kiosk: KioskPolicy,
+	"one-app": OneAppPolicy,
 };
 
 /**  Whether the computer is used as a laptop or folded into a tablet. */
@@ -781,6 +879,13 @@ export type Provenance = {
 	repository: string | null,
 	commit: string | null,
 	run: string | null,
+};
+
+export type RegionPolicy = {
+	/**  A time zone from the tz database, such as `Europe/Tirane`. */
+	"time-zone": string | null,
+	/**  A locale every account and the login screen use, such as `sq_AL.UTF-8`. */
+	language: string | null,
 };
 
 export type RemoteLoginPolicy = {
@@ -825,6 +930,11 @@ export type SchemeColors = {
 	dark: { [key in string]: string },
 };
 
+export type ScreenCapturePolicy = {
+	screenshots: boolean,
+	recording: boolean,
+};
+
 export type ScreenLockPolicy = {
 	enabled: boolean | null,
 	"screen-off": number | null,
@@ -838,9 +948,29 @@ export type Screenshot = {
 
 export type Setting = { setting: "allowed"; value: boolean } | { setting: "banners"; value: boolean } | { setting: "lockScreen"; value: boolean } | { setting: "detailsOnLockScreen"; value: boolean } | { setting: "sound"; value: string } | { setting: "duringDoNotDisturb"; value: string } | { setting: "keptInList"; value: boolean };
 
+export type SettingsPolicy = {
+	/**  Pages Settings doesn't show, such as `bluetooth` or `network/vpn`. */
+	hidden: string[],
+};
+
 export type Severity = "block" | "warn";
 
 export type SignIn = { state: "waiting"; intervalMs: number } | { state: "approved"; account: Account } | { state: "declined" } | { state: "expired" };
+
+export type SignInPolicy = {
+	/**  The only ways anyone signs in, or all of them when left out. */
+	ways: SignInWay[] | null,
+	"password-off": boolean,
+	/**  The AAGUIDs of the only models of security key that may be added. */
+	"security-keys": string[] | null,
+	/**  The certificates, in PEM, of the only authorities whose smart cards may be added. */
+	"card-issuers": string[] | null,
+	"taken-out": TakenOut | null,
+	/**  The only ways administrators confirm it's them, or the ways they sign in with. */
+	administrators: SignInWay[] | null,
+};
+
+export type SignInWay = "security-key" | "smart-card" | "fingerprint" | "password";
 
 export type SoftwarePolicy = {
 	"system-packages": boolean,
@@ -966,6 +1096,11 @@ export type SystemUpdatesPolicy = {
 	image: string | null,
 };
 
+export type TakenOut = "lock" | "sign-out";
+
+/**  A time of day as `HH:MM` on the 24-hour clock. */
+export type TimeOfDay = string;
+
 /**  How many bytes of a download arrived, out of how many. */
 export type Transfer = {
 	done: number,
@@ -991,5 +1126,12 @@ export type Updates = {
 	ahead: string[],
 	sabine: SabineHold | null,
 };
+
+export type UsbPolicy = {
+	protection: UsbProtectionMode | null,
+	"read-only": boolean,
+};
+
+export type UsbProtectionMode = "off" | "while-locked" | "no-drives" | "known-only";
 
 export type Visibility = "no-one" | "your-devices" | "everyone";

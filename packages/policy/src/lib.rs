@@ -43,6 +43,8 @@ pub struct Policy {
     pub region: RegionPolicy,
     pub settings: SettingsPolicy,
     pub apps: AppsPolicy,
+    pub kiosk: KioskPolicy,
+    pub one_app: OneAppPolicy,
 }
 
 /// What a service answers when a call would change a setting the policy decides.

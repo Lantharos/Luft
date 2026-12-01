@@ -352,6 +352,7 @@ export type ChooserConfig = {
 	files: string[],
 	filters: ChooserFilter[],
 	filter: number | null,
+	root: string | null,
 };
 
 export type ChooserFilter = {

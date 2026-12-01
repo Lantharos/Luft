@@ -86,7 +86,7 @@ mod tests {
     #[test]
     fn accepts_every_kind_of_key() {
         let table = check(
-            "organization.name = \"Acme\"\n[software]\napp-sources = [\"flathub\", \"ubuntu\"]\n[crash-reports]\nsend = \"never\"\n[remote-login]\npasswords = false\n[sign-in]\nways = [\"smart-card\"]\ntaken-out = \"sign-out\"\n[[network.wifi]]\nname = \"Acme\"\npassword = \"secret\"\n[[printers]]\nname = \"Office\"\naddress = \"ipp://printer/ipp/print\"\n[apps]\nblocked = [\"org.example.Game\"]\n",
+            "organization.name = \"Acme\"\n[software]\napp-sources = [\"flathub\", \"ubuntu\"]\n[crash-reports]\nsend = \"never\"\n[remote-login]\npasswords = false\n[sign-in]\nways = [\"smart-card\"]\ntaken-out = \"sign-out\"\n[[network.wifi]]\nname = \"Acme\"\npassword = \"secret\"\n[[printers]]\nname = \"Office\"\naddress = \"ipp://printer/ipp/print\"\n[apps]\nblocked = [\"org.example.Game\"]\n[kiosk]\naccount = \"kiosk\"\napp = \"org.example.Signage\"\nreset-at = \"03:00\"\n[one-app]\naccounts = [\"front-desk\"]\nfile-picker = \"off\"\n",
         )
         .unwrap();
         let policy: Policy = Value::Table(table).try_into().unwrap();
@@ -101,5 +101,7 @@ mod tests {
         assert_eq!(policy.printers[0].name, "Office");
         assert!(policy.apps.blocks("org.example.Game.desktop"));
         assert!(policy.apps.hides("org.example.Game"));
+        assert_eq!(policy.kiosk.reset_at.unwrap().hour_and_minute(), (3, 0));
+        assert_eq!(policy.one_app.file_picker, crate::FilePicker::Off);
     }
 }

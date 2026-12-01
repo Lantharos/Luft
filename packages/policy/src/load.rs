@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use toml::{Table, Value};
@@ -37,7 +38,8 @@ impl Policy {
 
     /// Merges the `.toml` files of each folder in name order, the folders in the order given,
     /// each value replacing the one an earlier file set. A file that doesn't read as policy is
-    /// left out whole and named on standard error.
+    /// left out whole and named on standard error; one only root may read, such as a file of
+    /// network passwords, counts only for programs running as root.
     pub fn from_folders(folders: &[&Path]) -> Self {
         let mut merged = Table::new();
         for (file, read) in layers(folders) {
@@ -66,7 +68,7 @@ impl Policy {
         for (file, read) in layers(folders) {
             match read {
                 Ok(table) => flatten(&table, "", &mut |key, value| {
-                    decided.insert(key, (value.clone(), file.clone()));
+                    decided.insert(key, (hidden(value.clone()), file.clone()));
                 }),
                 Err(problems) => left_out.push((file, problems)),
             }
@@ -87,11 +89,14 @@ fn layers(folders: &[&Path]) -> Vec<Layer> {
     folders
         .iter()
         .flat_map(|folder| files(folder))
-        .map(|file| {
-            let read = fs::read_to_string(&file)
-                .map_err(|error| vec![error.to_string()])
-                .and_then(|text| check(&text));
-            (file, read)
+        .filter_map(|file| {
+            let read = match fs::read_to_string(&file) {
+                Err(error) if error.kind() == ErrorKind::PermissionDenied => return None,
+                read => read
+                    .map_err(|error| vec![error.to_string()])
+                    .and_then(|text| check(&text)),
+            };
+            Some((file, read))
         })
         .collect()
 }
@@ -119,6 +124,31 @@ fn merge(into: &mut Table, from: Table) {
                 into.insert(key, value);
             }
         }
+    }
+}
+
+/// Keys whose values are secrets, such as Wi-Fi passwords, which explaining the policy names
+/// without showing.
+const SECRETS: [&str; 2] = ["password", "keyfile"];
+const HIDDEN: &str = "(hidden)";
+
+fn hidden(value: Value) -> Value {
+    match value {
+        Value::Array(values) => Value::Array(values.into_iter().map(hidden).collect()),
+        Value::Table(table) => Value::Table(
+            table
+                .into_iter()
+                .map(|(key, value)| {
+                    let value = if SECRETS.contains(&key.as_str()) {
+                        Value::String(HIDDEN.to_owned())
+                    } else {
+                        hidden(value)
+                    };
+                    (key, value)
+                })
+                .collect(),
+        ),
+        value => value,
     }
 }
 
@@ -248,6 +278,17 @@ mod tests {
             ]
         );
         assert_eq!(explained.left_out.len(), 1);
+        let networks = folder(&[(
+            "50-networks.toml",
+            "[[network.wifi]]\nname = \"Acme\"\npassword = \"secret\"\n",
+        )]);
+        let shown = Policy::explain_folders(&[networks.path()]).decided[0]
+            .value
+            .to_string();
+        assert!(
+            shown.contains("Acme") && !shown.contains("secret"),
+            "{shown}"
+        );
         assert_eq!(explained.left_out[0].0, local.path().join("20-typo.toml"));
     }
 }

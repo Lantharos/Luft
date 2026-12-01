@@ -86,7 +86,7 @@ mod tests {
     #[test]
     fn accepts_every_kind_of_key() {
         let table = check(
-            "organization.name = \"Acme\"\n[software]\napp-sources = [\"flathub\", \"ubuntu\"]\n[crash-reports]\nsend = \"never\"\n[remote-login]\npasswords = false\n",
+            "organization.name = \"Acme\"\n[software]\napp-sources = [\"flathub\", \"ubuntu\"]\n[crash-reports]\nsend = \"never\"\n[remote-login]\npasswords = false\n[sign-in]\nways = [\"smart-card\"]\ntaken-out = \"sign-out\"\n[[network.wifi]]\nname = \"Acme\"\npassword = \"secret\"\n[[printers]]\nname = \"Office\"\naddress = \"ipp://printer/ipp/print\"\n[apps]\nblocked = [\"org.example.Game\"]\n",
         )
         .unwrap();
         let policy: Policy = Value::Table(table).try_into().unwrap();
@@ -95,5 +95,11 @@ mod tests {
         assert!(policy.software.allows(crate::AppSource::Ubuntu));
         assert!(policy.remote_login.allowed);
         assert!(!policy.remote_login.passwords);
+        assert!(!policy.sign_in.allows(crate::SignInWay::Password));
+        assert_eq!(policy.sign_in.taken_out, Some(crate::TakenOut::SignOut));
+        assert_eq!(policy.network.wifi[0].password.as_deref(), Some("secret"));
+        assert_eq!(policy.printers[0].name, "Office");
+        assert!(policy.apps.blocks("org.example.Game.desktop"));
+        assert!(policy.apps.hides("org.example.Game"));
     }
 }

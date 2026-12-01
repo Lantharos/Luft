@@ -31,6 +31,18 @@ pub struct Policy {
     pub remote_login: RemoteLoginPolicy,
     pub nearby_sharing: NearbySharingPolicy,
     pub crash_reports: CrashReportsPolicy,
+    pub sign_in: SignInPolicy,
+    pub usb: UsbPolicy,
+    pub erase: ErasePolicy,
+    pub devices: DevicesPolicy,
+    pub screen_capture: ScreenCapturePolicy,
+    pub network: NetworkPolicy,
+    pub certificates: CertificatesPolicy,
+    pub printers: Vec<ManagedPrinter>,
+    pub appearance: AppearancePolicy,
+    pub region: RegionPolicy,
+    pub settings: SettingsPolicy,
+    pub apps: AppsPolicy,
 }
 
 /// What a service answers when a call would change a setting the policy decides.

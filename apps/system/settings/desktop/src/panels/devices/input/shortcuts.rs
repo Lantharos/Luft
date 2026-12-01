@@ -113,7 +113,11 @@ fn category(key: &str, group: &str) -> Category {
     if key.contains("brightness") || group == "Sound and Media" {
         return Category::Media;
     }
-    if key.contains("tiled") || key == "snap-layouts" || matches!(group, "Navigation" | "Windows") {
+    if key.contains("tiled")
+        || key.starts_with("switcher-")
+        || key == "snap-layouts"
+        || matches!(group, "Navigation" | "Windows")
+    {
         return Category::Windows;
     }
     Category::System

@@ -54,7 +54,7 @@ asks:
 
 | Shortcut | Does |
 | --- | --- |
-| <kbd>Alt</kbd>+<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>Tab</kbd> | Switch windows on this workspace. In the switcher, <kbd>W</kbd> closes the selected window |
+| <kbd>Alt</kbd>+<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>Tab</kbd> | Switch windows on this workspace. In the switcher, <kbd>W</kbd> closes the selected window, one window per press; change or turn it off in Settings → Keyboard → Shortcuts |
 | <kbd>Alt</kbd>+<kbd>`</kbd> or <kbd>Super</kbd>+<kbd>`</kbd> | Switch between windows of the same app |
 | <kbd>Alt</kbd>+<kbd>Esc</kbd> | Cycle windows directly, without the switcher |
 | <kbd>Alt</kbd>+<kbd>F4</kbd> or <kbd>Super</kbd>+<kbd>Q</kbd> | Close |

@@ -37,6 +37,16 @@ async function checkClosingFromSwitcher(windows: Meta.Window[]) {
   await eventually(() => Main.modalCount === 0, 'releasing Alt leaves the switcher');
 }
 
+async function checkClosingWithKey(windows: Meta.Window[]) {
+  hold(Clutter.KEY_Alt_L);
+  press(Clutter.KEY_Tab);
+  await eventually(() => switcher()?.opacity === 255, 'Alt-Tab opens the window switcher with one window left');
+  press(Clutter.KEY_w);
+  await eventually(() => windows.every(window => !window.get_compositor_private()) && Main.modalCount === 0,
+    'W closes the selected window and the empty switcher goes away');
+  release(Clutter.KEY_Alt_L);
+}
+
 async function checkWindowMenu() {
   await chord(Clutter.KEY_Alt_L, Clutter.KEY_space);
   await eventually(() => shownStyled('window-menu'), 'Alt+Space opens the window menu');
@@ -63,4 +73,5 @@ export async function run() {
   await checkClosingFromSwitcher(windows);
   await checkWindowMenu();
   await checkShellFocus();
+  await checkClosingWithKey(windows);
 }

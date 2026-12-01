@@ -9,6 +9,7 @@ import Shell from 'gi://Shell';
 import * as KestrelUi from '../../kestrelUi.js';
 import * as Main from '../../core/main.js';
 import { t } from '../../shared/i18n/index.js';
+import { switcherCloseAction } from '../windowManager/keybindings.js';
 import { SwitcherList } from './switcherList.js';
 import { SwitcherPopup } from './switcherPopup.js';
 
@@ -28,6 +29,8 @@ export function switchableWindows(focusedAppOnly: boolean): Meta.Window[] {
   const app = tracker.focus_app;
   return windows.filter(window => tracker.get_window_app(window) === app);
 }
+
+const closesWindow = (action: number) => action === Meta.KeyBindingAction.CLOSE || action === switcherCloseAction;
 
 class WindowCard extends St.BoxLayout {
   static {
@@ -166,10 +169,15 @@ export class WindowSwitcherPopup extends SwitcherPopup<WindowCard> {
 
     if (keysym === Clutter.KEY_Left) this.select(rtl ? this.next() : this.previous());
     else if (keysym === Clutter.KEY_Right) this.select(rtl ? this.previous() : this.next());
-    else if (keysym === Clutter.KEY_w || keysym === Clutter.KEY_W || keysym === Clutter.KEY_F4) this.items[this.selectedIndex]?.window.delete(global.get_current_time());
+    else if (closesWindow(action)) this.closeSelected();
     else return Clutter.EVENT_PROPAGATE;
 
     return Clutter.EVENT_STOP;
+  }
+
+  private closeSelected(): void {
+    const repeated = Clutter.get_current_event().get_flags() & Clutter.EventFlags.FLAG_REPEATED;
+    if (this.opacity === 255 && !repeated) this.items[this.selectedIndex]?.window.delete(global.get_current_time());
   }
 
   protected finish(timestamp: number): void {

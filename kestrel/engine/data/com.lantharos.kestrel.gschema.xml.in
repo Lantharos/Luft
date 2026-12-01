@@ -779,6 +779,13 @@
       <default>["&lt;Control&gt;&lt;Shift&gt;Escape"]</default>
       <summary>Open the system monitor</summary>
     </key>
+    <key name="switcher-close-window" type="as">
+      <default>["&lt;Alt&gt;w"]</default>
+      <summary>Close the highlighted window in the window switcher</summary>
+      <description>
+        Pressed while the window switcher is open. Holding the key closes one window, not one after another, and a key already held when the switcher opens does nothing.
+      </description>
+    </key>
     <key name="relight-displays" type="as">
       <default>["&lt;Super&gt;&lt;Control&gt;&lt;Shift&gt;b"]</default>
       <summary>Light the displays again when one shows no picture</summary>

@@ -46,6 +46,8 @@ const SURFACE_KEYS: [string, Shell.ActionMode, () => void][] = [
   ['relight-displays', EVERYWHERE_BUT_SYSTEM_MODALS, () => recoverDisplays().catch(logError)],
 ];
 
+export let switcherCloseAction: number = Meta.KeyBindingAction.NONE;
+
 interface KeyHandlers {
   workspaceSwitcher: Meta.KeyHandlerFunc;
   switcher: Meta.KeyHandlerFunc;
@@ -69,6 +71,8 @@ export function bindKeys(wm: WindowManager, { workspaceSwitcher, switcher, a11yS
   const settings = new Gio.Settings({ schema_id: SHELL_KEYBINDINGS_SCHEMA });
   for (const [name, modes, handler] of SURFACE_KEYS)
     wm.addKeybinding(name, settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, modes, handler);
+
+  switcherCloseAction = wm.addKeybinding('switcher-close-window', settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, Shell.ActionMode.NONE, () => {});
 
   for (let index = 1; index <= SHORTCUT_WORKSPACES; index++) {
     wm.addKeybinding(`workspace-${index}`, settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, NORMAL,

@@ -82,6 +82,7 @@ fn message(key: &str) -> Option<&'static str> {
         "switch-windows" => "desktop-shortcut-switch-windows",
         "switch-group" => "desktop-shortcut-switch-group",
         "switch-panels" => "desktop-shortcut-switch-panels",
+        "switcher-close-window" => "desktop-shortcut-switcher-close-window",
         "cycle-windows" => "desktop-shortcut-cycle-windows",
         "cycle-group" => "desktop-shortcut-cycle-group",
         "cycle-panels" => "desktop-shortcut-cycle-panels",

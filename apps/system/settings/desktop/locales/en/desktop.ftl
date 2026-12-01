@@ -119,6 +119,7 @@ desktop-shortcut-eject = Eject the disc
 # Shows a switcher of open apps
 desktop-shortcut-switch-applications = Switch applications
 desktop-shortcut-switch-windows = Switch windows
+desktop-shortcut-switcher-close-window = Close the highlighted window while switching
 desktop-shortcut-switch-group = Switch windows of an application
 # Moves keyboard focus between the taskbar and other parts of the desktop
 desktop-shortcut-switch-panels = Switch system controls

@@ -10,7 +10,7 @@ use luft_software::apps::flatpak::{self, Installation};
 use luft_software::apps::{startup, updates};
 use luft_software::task::{Cancel, Task};
 
-use luft_policy::Policy;
+use luft_policy::{Confined, Policy, Shown};
 use schelf_core::operations::Job;
 use schelf_core::store;
 use schelf_core::store::install::Reason;
@@ -73,14 +73,38 @@ fn seeds() -> Vec<PathBuf> {
     seeds
 }
 
+/// Whether the policy lets this account have `app`: any app, unless it confines the account to
+/// a kiosk or a few apps.
+fn allowed(policy: &Policy, account: &str, app: &str) -> bool {
+    match policy.confines(account) {
+        None => true,
+        Some(Confined::Kiosk(shown)) => shown == Shown::App(app),
+        Some(Confined::OneApp(one_app)) => one_app.apps.iter().any(|allowed| allowed == app),
+    }
+}
+
 fn preinstall() -> Result<(), String> {
+    let policy = Policy::load();
+    let account = std::env::var("USER").unwrap_or_default();
+    let mut failures = Vec::new();
+    if policy.confines(&account).is_none() {
+        install_seeds(&mut failures)?;
+    }
+    for (app, job) in organization_apps(&policy, &account) {
+        if let Err(error) = job.and_then(|job| quietly(|task| job.run(task))) {
+            failures.push(format!("{app}: {error}"));
+        }
+    }
+    finish(failures)
+}
+
+fn install_seeds(failures: &mut Vec<String>) -> Result<(), String> {
     let record = record();
     let mut done: BTreeSet<String> = fs::read_to_string(&record)
         .unwrap_or_default()
         .lines()
         .map(str::to_owned)
         .collect();
-    let mut failures = Vec::new();
     for seed in seeds() {
         let Some(name) = seed
             .file_name()
@@ -101,25 +125,21 @@ fn preinstall() -> Result<(), String> {
         let lines: Vec<&str> = done.iter().map(String::as_str).collect();
         fs::write(&record, lines.join("\n") + "\n").map_err(|error| error.to_string())?;
     }
-    for (app, job) in organization_apps() {
-        if let Err(error) = job.and_then(|job| quietly(|task| job.run(task))) {
-            failures.push(format!("{app}: {error}"));
-        }
-    }
-    finish(failures)
+    Ok(())
 }
 
 /// The apps the policy gives every account that this one doesn't have yet, which come back
 /// when someone removed them.
-fn organization_apps() -> Vec<(String, Result<Job, String>)> {
-    let policy = Policy::load();
+fn organization_apps(policy: &Policy, account: &str) -> Vec<(String, Result<Job, String>)> {
     let apps = &policy.apps;
     let flathub = apps
         .from_flathub()
+        .filter(|id| allowed(policy, account, id))
         .filter(|id| !flatpak::is_installed(id))
         .map(|id| (id.to_owned(), Ok(Job::InstallFlathub { id: id.to_owned() })));
     let store = apps
         .from_store()
+        .filter(|id| allowed(policy, account, id))
         .filter(|id| store::record::get(id).is_none())
         .map(|id| {
             let job = store::install::offered(id).map(|consent| Job::InstallStore {

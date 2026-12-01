@@ -6644,6 +6644,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-kiosk"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "futures-util",
+ "luft-dbus",
+ "luft-dbus-macros",
+ "luft-policy",
+ "tempfile",
+ "tokio",
+ "zbus 6.0.0",
+]
+
+[[package]]
 name = "luft-language"
 version = "0.1.0"
 dependencies = [
@@ -9782,6 +9796,7 @@ dependencies = [
  "luft-dbus-macros",
  "luft-files",
  "luft-i18n",
+ "luft-policy",
  "luft-unpack",
  "memchr",
  "parking_lot 0.13.0",
@@ -9795,6 +9810,7 @@ dependencies = [
  "sevenz-rust2",
  "specta",
  "tar",
+ "tempfile",
  "tokio",
  "url",
  "uzers",
@@ -10682,6 +10698,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "ureq",
+ "uzers",
  "zbus 6.0.0",
 ]
 

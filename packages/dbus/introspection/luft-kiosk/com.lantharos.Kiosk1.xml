@@ -1,0 +1,14 @@
+<node>
+  <interface name="com.lantharos.Kiosk1">
+    <method name="Authorize">
+    </method>
+    <method name="Leave">
+    </method>
+    <method name="Unlock">
+    </method>
+    <method name="Lock">
+    </method>
+    <method name="Restart">
+    </method>
+  </interface>
+</node>

@@ -1,0 +1,18 @@
+<node>
+  <interface name="org.freedesktop.login1.Manager">
+    <method name="ListUsers">
+      <arg type="a(uso)" direction="out"/>
+    </method>
+    <method name="TerminateUser">
+      <arg type="u" direction="in"/>
+    </method>
+    <method name="KillUser">
+      <arg type="u" direction="in"/>
+      <arg type="i" direction="in"/>
+    </method>
+    <signal name="UserRemoved">
+      <arg type="u"/>
+      <arg type="o"/>
+    </signal>
+  </interface>
+</node>

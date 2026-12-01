@@ -2,8 +2,10 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use luft_policy::{KIOSK_LEFT, Policy};
 use toml_edit::{DocumentMut, Item, Table, TomlError, value};
 
+use super::sessions;
 use crate::files::{self, Readers, write_atomically};
 
 const DEFAULTS: &str = "/usr/lib/kestrel-greeter/greetd.toml";
@@ -54,7 +56,13 @@ impl Greetd {
     }
 
     fn initial_session(&self) -> Option<Table> {
-        if !luft_policy::Policy::load().accounts.automatic_sign_in {
+        let policy = Policy::load();
+        if let Some((account, _)) = policy.kiosk.running()
+            && !Path::new(KIOSK_LEFT).exists()
+        {
+            return kiosk(account);
+        }
+        if !policy.accounts.automatic_sign_in {
             return None;
         }
         let text = match fs::read_to_string(&self.initial_session) {
@@ -73,6 +81,16 @@ impl Greetd {
             }
         }
     }
+}
+
+/// The kiosk's account signed in by itself into Kestrel, which shows it only the kiosk.
+fn kiosk(account: &str) -> Option<Table> {
+    let sessions = sessions::discover();
+    let session = sessions::preferred(&sessions, "")?;
+    let mut table = Table::new();
+    table["user"] = value(account);
+    table["command"] = value(session.command());
+    Some(table)
 }
 
 fn complete(session: &Table) -> Option<Table> {

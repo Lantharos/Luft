@@ -1,0 +1,14 @@
+part = "services"
+
+[programs]
+"/usr/libexec/" = ["luft-kiosk"]
+
+[files]
+"/usr/share/dbus-1/system.d/" = ["data/com.lantharos.Kiosk1.conf"]
+"/usr/share/dbus-1/system-services/" = ["data/com.lantharos.Kiosk1.service"]
+"/usr/share/dbus-1/interfaces/" = ["data/com.lantharos.Kiosk1.xml"]
+"/usr/lib/systemd/system/" = ["data/luft-kiosk.service"]
+"/usr/share/polkit-1/actions/" = ["data/com.lantharos.kiosk.policy"]
+
+[enable]
+system = ["luft-kiosk.service"]

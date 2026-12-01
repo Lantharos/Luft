@@ -61,6 +61,7 @@
 	"services/crashes/data/luft-crash-reports.service": 5.8,
 	"services/files/data/files.service": 2.1,
 	"services/handwriting/data/luft-handwriting.service": 5.9,
+	"services/kiosk/data/luft-kiosk.service": 3.7,
 	"services/language/data/luft-language.service": 5.9,
 	"services/locksmith/data/locksmith-printers.service": 1.3,
 	"services/locksmith/data/locksmith.service": 2,

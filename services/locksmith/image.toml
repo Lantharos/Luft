@@ -8,5 +8,8 @@ part = "services"
 "/usr/lib/udev/rules.d/" = ["data/72-luft-policy.rules"]
 "/usr/lib/tmpfiles.d/locksmith.conf" = "data/locksmith.tmpfiles"
 
+[links]
+"/etc/chromium/policies/managed/luft.json" = "/run/luft/policy/browser.json"
+
 [enable]
 system = ["locksmith.service", "locksmith.path", "locksmith-printers.service"]

@@ -1,0 +1,12 @@
+[Unit]
+Description=Kiosk and one-app check
+After=appguard.service locksmith.service luft-kiosk.service polkit.service dbus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/kiosk-check
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

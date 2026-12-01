@@ -1,0 +1,30 @@
+[Unit]
+Description=Look after the kiosk and one-app sessions
+Before=greetd.service
+After=appguard.service
+
+[Service]
+Type=dbus
+BusName=com.lantharos.Kiosk1
+ExecCondition=/usr/libexec/luft-kiosk --needed
+ExecStart=/usr/libexec/luft-kiosk
+ProtectSystem=true
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,6 +1,7 @@
 mod apps;
 mod dconf;
 mod devices;
+mod kiosk;
 mod network;
 mod polkit;
 mod printers;
@@ -38,6 +39,7 @@ fn main() -> ExitCode {
             ("networks", network::connections),
             ("certificates", network::certificates),
             ("time zone and language", region::apply),
+            ("kiosk", kiosk::apply),
             ("printers", add_printers),
         ]
     };

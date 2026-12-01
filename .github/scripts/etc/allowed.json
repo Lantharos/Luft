@@ -91,9 +91,9 @@
 	"packages/system/software/src/system/repositories/script.rs": {
 		"/etc/yum.repos.d/": "Finds the repository files a package's scriptlets write"
 	},
-	"security/crates/apps/src/administrators.rs": {
+	"security/crates/apps/src/accounts.rs": {
 		"/etc/group": "Reads who is in the administrators' group",
-		"/etc/passwd": "Reads the accounts of the administrators' group"
+		"/etc/passwd": "Reads the accounts of the administrators' group and the confined accounts"
 	},
 	"security/crates/apps/src/main.rs": {
 		"/etc": "Follows the administrators' group in /etc/group"
@@ -119,6 +119,12 @@
 	},
 	"security/data/trust/systemd/trustd-policy.path": {
 		"/etc/luft/policy.d": "Follows the policy for device encryption when a local administrator changes it"
+	},
+	"services/kiosk/src/account.rs": {
+		"/etc/passwd": "Reads the kiosk's account, which useradd makes in the system's account files"
+	},
+	"services/kiosk/src/reset.rs": {
+		"/etc/skel": "Copies the files a new account starts with into the kiosk's home when it starts over"
 	},
 	"services/locksmith/data/locksmith.path": {
 		"/etc/luft/policy.d": "Locks the settings again when a local administrator changes the policy"

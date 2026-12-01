@@ -1,0 +1,8 @@
+[kiosk]
+account = "kiosk"
+app = "org.example.Signage"
+reset-at = "03:00"
+
+[one-app]
+accounts = ["desk"]
+apps = ["org.example.Pos"]

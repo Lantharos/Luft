@@ -6,10 +6,20 @@ const ADMINISTRATION: &str = "org.freedesktop.accounts.user-administration";
 const ERASE: &str = "com.lantharos.installer.erase";
 const TIME_ZONE: &str = "org.freedesktop.timedate1.set-timezone";
 const LANGUAGE: &str = "org.freedesktop.locale1.set-locale";
+const DRIVES: &str = "org.freedesktop.udisks2.";
 
 fn rule(action: &str, result: &str) -> String {
     format!(
         "polkit.addRule(function (action, subject) {{\n    if (action.id == \"{action}\" && subject.user != \"root\") {{\n        return polkit.Result.{result};\n    }}\n}});\n"
+    )
+}
+
+/// Keeps the kiosk from USB drives and every other drive: nobody at a kiosk mounts, unlocks or
+/// formats one.
+fn kiosk_drives(account: &str) -> String {
+    let account = serde_json::to_string(account).expect("a name serializes");
+    format!(
+        "polkit.addRule(function (action, subject) {{\n    if (action.id.indexOf(\"{DRIVES}\") == 0 && subject.user == {account}) {{\n        return polkit.Result.NO;\n    }}\n}});\n"
     )
 }
 
@@ -35,6 +45,10 @@ pub fn rules(policy: &Policy) -> Option<String> {
             .language
             .as_ref()
             .map(|_| rule(LANGUAGE, "NO")),
+        policy
+            .kiosk
+            .running()
+            .map(|(account, _)| kiosk_drives(account)),
     ]
     .into_iter()
     .flatten()

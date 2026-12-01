@@ -1,0 +1,27 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "https://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node name="/com/lantharos/Kiosk1">
+  <!--
+    Looks after kiosk and one-app sessions, which the organization's policy sets up. Runs while
+    the policy has a kiosk or one-app accounts, or an account is unlocked.
+
+    Authorize, Leave and Unlock need com.lantharos.kiosk.manage, which asks for an
+    administrator and holds for a few minutes. Restart answers the kiosk's own account and root
+    at once and needs that action from anyone else. Lock answers anyone, for their own account.
+  -->
+  <interface name="com.lantharos.Kiosk1">
+    <!-- Asks for an administrator. -->
+    <method name="Authorize"/>
+    <!-- Ends the kiosk's session and shows the login screen, which doesn't sign the kiosk in by
+         itself until the computer starts again. -->
+    <method name="Leave"/>
+    <!-- Lets the caller's kiosk or one-app account run every app until it signs out, the kiosk
+         starts over or it calls Lock. -->
+    <method name="Unlock"/>
+    <!-- Confines the caller's account again. -->
+    <method name="Lock"/>
+    <!-- Ends the kiosk's session, clears its home back to the skeleton, keeping its installed
+         apps, and signs it in again. -->
+    <method name="Restart"/>
+  </interface>
+</node>

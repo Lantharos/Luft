@@ -41,7 +41,7 @@ export function recordShortcuts(appId: string, current: AppShortcuts, unavailabl
       if (!recording || event.type() !== Clutter.EventType.KEY_PRESS) return Clutter.EVENT_PROPAGATE;
       const { id, key } = recording;
       const symbol = event.get_key_symbol();
-      if (symbol === Clutter.KEY_BackSpace) edited[id].shortcuts = [];
+      if (symbol === Clutter.KEY_BackSpace) edited[id] = { ...edited[id], shortcuts: [], chosen: true };
       else if (symbol !== Clutter.KEY_Escape) {
         const accelerator = fromEvent(event);
         if (!accelerator) return Clutter.EVENT_STOP;
@@ -54,7 +54,7 @@ export function recordShortcuts(appId: string, current: AppShortcuts, unavailabl
           key.label = t('shortcuts-taken', { shortcut: label(accelerator) });
           return Clutter.EVENT_STOP;
         }
-        edited[id].shortcuts = [accelerator];
+        edited[id] = { ...edited[id], shortcuts: [accelerator], chosen: true };
       }
       key.label = describe(id);
       recording = null;

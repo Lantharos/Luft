@@ -108,6 +108,35 @@ async function checkGame(signals: Signal[], discordHandles: string[]) {
   }
 }
 
+async function checkHandover(signals: Signal[], sessions: Record<string, string>) {
+  const pressed = (handle: string, id: string) => signals.some(([signal, from, shortcut]) => signal === 'Activated' && from === handle && shortcut === id);
+  for (const name of ['discord', 'discordAgain']) {
+    await call('Session', 'Close', null, null, sessions[name]);
+    delete sessions[name];
+  }
+  const freed = triggers(await answer(request(sessions.obs, [['mute', 'Mute desktop audio', 'CTRL+ALT+m']]), 'Allow', ['Mute desktop audio']));
+  require(freed.mute === 'Ctrl+Alt+M', 'a shortcut another app held is offered again once that app has closed');
+
+  sessions.kadar = await session('al.kaleid.Kadar.dev');
+  const clip = triggers(await answer(request(sessions.kadar, [['save-clip', 'Save a clip', 'F9']]), 'Allow', ['Save a clip']));
+  require(clip['save-clip'] === 'F9', 'an app that has closed holds none of its shortcuts');
+  sessions.discord = await session('discord');
+  await bind(sessions.discord, [['board', 'Play a sound', 'F9']]);
+  press(Clutter.KEY_F9);
+  await eventually(() => pressed(sessions.kadar, 'save-clip'), 'the app that took a free shortcut keeps it while it runs');
+  require(!pressed(sessions.discord, 'board'), 'two apps never hold the same shortcut');
+  await call('Session', 'Close', null, null, sessions.kadar);
+  delete sessions.kadar;
+  press(Clutter.KEY_F9);
+  await eventually(() => pressed(sessions.discord, 'board'), 'an app gets its shortcut back once the other app closes');
+
+  const settings = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
+  const stored = JSON.parse(settings.get_string('global-shortcuts')) as Record<string, Record<string, {description: string; shortcuts: string[]; chosen?: boolean}>>;
+  stored['com.obsproject.Studio'].mute = {description: 'Mute desktop audio', shortcuts: [], chosen: true};
+  settings.set_string('global-shortcuts', JSON.stringify(stored));
+  require((await bind(sessions.obs, [['mute', 'Mute desktop audio', 'CTRL+ALT+m']])).mute === null, 'a shortcut the person cleared stays cleared');
+}
+
 async function checkDialog(signals: Signal[], {discord, discordAgain}: {discord: string; discordAgain: string}) {
   await call(SHORTCUTS, 'ConfigureShortcuts', new GLib.Variant('(osa{sv})', [discordAgain, '', {}]), null);
   const keys = () => styled('kestrel-shortcut-key', shortcutsDialog());
@@ -143,6 +172,7 @@ export async function run() {
     await checkTrigger(signals, [sessions.discord, sessions.discordAgain]);
     await checkGame(signals, [sessions.discord, sessions.discordAgain]);
     await checkDialog(signals, sessions);
+    await checkHandover(signals, sessions);
   } finally {
     unsubscribe();
     for (const handle of Object.values(sessions)) await call('Session', 'Close', null, null, handle);

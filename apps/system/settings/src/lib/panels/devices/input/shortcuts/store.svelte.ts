@@ -21,7 +21,7 @@ const REPLACED_WHILE_TILING = new Set([
 ]);
 
 type Accelerators = Record<string, string[]>;
-type Registered = Record<string, Record<string, { description: string; shortcuts: string[] }>>;
+type Registered = Record<string, Record<string, { description: string; shortcuts: string[]; chosen?: boolean }>>;
 
 export type Custom = { name: string; command: string; binding: string };
 
@@ -170,7 +170,7 @@ export class ShortcutStore {
 		const shortcuts = this.registered[binding.app];
 		const next: Registered = {
 			...this.registered,
-			[binding.app]: { ...shortcuts, [binding.shortcut]: { ...shortcuts[binding.shortcut], shortcuts: accelerators } }
+			[binding.app]: { ...shortcuts, [binding.shortcut]: { ...shortcuts[binding.shortcut], shortcuts: accelerators, chosen: true } }
 		};
 		await this.registry.set('global-shortcuts', JSON.stringify(next));
 	}

@@ -49,6 +49,7 @@ function preferred(options: Options): string[] {
 class ShortcutSession extends PortalSession {
   ids: string[] = [];
   readonly grabs = new Map<number, string>();
+  readonly held = new Set<string>();
 
   constructor(handle: string, appId: string, owner: string, private readonly onClosed: (session: ShortcutSession) => void) {
     super(handle, appId, owner);
@@ -57,6 +58,7 @@ class ShortcutSession extends PortalSession {
   release(): void {
     for (const action of this.grabs.keys()) global.display.ungrab_accelerator(action);
     this.grabs.clear();
+    this.held.clear();
   }
 
   protected closed(): void {
@@ -80,7 +82,7 @@ export class GlobalShortcutsPortal {
   }
 
   CreateSessionAsync([, sessionHandle, appId]: [string, string, string, Options], invocation: Invocation): void {
-    this.sessions.add(new ShortcutSession(sessionHandle, appId, invocation.get_sender()!, session => this.sessions.delete(session)));
+    this.sessions.add(new ShortcutSession(sessionHandle, appId, invocation.get_sender()!, session => this.forget(session)));
     respond(invocation, [SUCCESS, {}]);
   }
 
@@ -92,7 +94,7 @@ export class GlobalShortcutsPortal {
     }
     const stored = this.store.app(session.appId);
     const proposed = this.bind(session.appId, requested);
-    const added = requested.map(([id]) => id).filter(id => !stored[id] && proposed[id].shortcuts.length).map(id => proposed[id]);
+    const added = requested.map(([id]) => id).filter(id => !stored[id]?.shortcuts.length && proposed[id].shortcuts.length).map(id => proposed[id]);
     if (added.length && !await allowShortcuts(handle, session.appId, added)) {
       respond(invocation, [CANCELLED, {}]);
       return;
@@ -121,7 +123,7 @@ export class GlobalShortcutsPortal {
       return;
     }
     invocation.return_value(null);
-    const unavailable = new Set([...reservedAccelerators(), ...this.store.takenByOthers(session.appId)]);
+    const unavailable = new Set([...reservedAccelerators(), ...this.heldByOthers(session.appId)]);
     const stored = this.store.app(session.appId);
     const wanted = new Set([...this.sessions].filter(other => other.appId === session.appId).flatMap(other => other.ids));
     void recordShortcuts(session.appId, Object.fromEntries(Object.entries(stored).filter(([id]) => wanted.has(id))), unavailable).then(edited => {
@@ -140,14 +142,23 @@ export class GlobalShortcutsPortal {
     for (const id of this.signals) global.display.disconnect(id);
   }
 
+  private forget(session: ShortcutSession): void {
+    this.sessions.delete(session);
+    for (const other of this.sessions) this.grab(other, this.store.app(other.appId));
+  }
+
+  private heldByOthers(appId: string): string[] {
+    return [...this.sessions].filter(other => other.appId !== appId).flatMap(other => [...other.held]);
+  }
+
   private bind(appId: string, requested: Requested): AppShortcuts {
     const stored = this.store.app(appId);
-    const unavailable = new Set([...reservedAccelerators(), ...this.store.takenByOthers(appId),
+    const unavailable = new Set([...reservedAccelerators(), ...this.heldByOthers(appId),
       ...Object.values(stored).flatMap(shortcut => shortcut.shortcuts.map(canonical))]);
     const bound: AppShortcuts = { ...stored };
     for (const [id, options] of requested) {
       const description = (options.description?.deepUnpack() as string | undefined) ?? stored[id]?.description ?? id;
-      if (stored[id]) {
+      if (stored[id]?.shortcuts.length || stored[id]?.chosen) {
         bound[id] = { ...stored[id], description };
         continue;
       }
@@ -166,6 +177,7 @@ export class GlobalShortcutsPortal {
         if (action === Meta.KeyBindingAction.NONE) continue;
         this.keybindings.allow(Meta.external_binding_name_for_action(action), Shell.ActionMode.NORMAL);
         session.grabs.set(action, id);
+        session.held.add(canonical(accelerator));
       }
     }
   }

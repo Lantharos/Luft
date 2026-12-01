@@ -1,8 +1,6 @@
 import Gio from 'gi://Gio';
 
-import { canonical } from './accelerators.js';
-
-interface StoredShortcut { description: string; shortcuts: string[] }
+interface StoredShortcut { description: string; shortcuts: string[]; chosen?: boolean }
 export type AppShortcuts = Record<string, StoredShortcut>;
 
 const KEY = 'global-shortcuts';
@@ -16,11 +14,6 @@ export class ShortcutStore {
 
   save(appId: string, shortcuts: AppShortcuts): void {
     this.settings.set_string(KEY, JSON.stringify({ ...this.all(), [appId]: shortcuts }));
-  }
-
-  takenByOthers(appId: string): Set<string> {
-    return new Set(Object.entries(this.all()).filter(([id]) => id !== appId)
-      .flatMap(([, shortcuts]) => Object.values(shortcuts).flatMap(shortcut => shortcut.shortcuts.map(canonical))));
   }
 
   private all(): Record<string, AppShortcuts> {

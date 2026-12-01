@@ -102,8 +102,11 @@
 
 	function rowDragOver(event: DragEvent, row: SidebarRow) {
 		if (!moving) {
+			if (!dropTarget(row)) return;
+			event.stopPropagation();
+			receiving = false;
 			if (view(row) === 'trash') drag.overTrash(event, dropTarget(row)!);
-			else if (sidebar.opensFolder(row.entry)) drag.overPath(event, row.path!, dropTarget(row)!);
+			else drag.overPath(event, row.path!, dropTarget(row)!);
 			return;
 		}
 		if (moving === row.key) return;
@@ -115,8 +118,11 @@
 
 	function rowDrop(event: DragEvent, row: SidebarRow) {
 		if (!moving) {
+			if (!dropTarget(row)) return;
+			event.stopPropagation();
+			finish();
 			if (view(row) === 'trash') void drag.dropOnTrash(event);
-			else if (sidebar.opensFolder(row.entry)) void drag.drop(event, row.path!);
+			else void drag.drop(event, row.path!);
 			return;
 		}
 		if (moving === row.key) return;
@@ -144,7 +150,6 @@
 	class={['sidebar-list flex flex-col gap-px', receiving && 'is-receiving']}
 	role="group"
 	aria-label={t('rover-sidebar-places')}
-	ondragenter={groupDragOver}
 	ondragover={groupDragOver}
 	ondragleave={groupDragLeave}
 	ondrop={groupDrop}

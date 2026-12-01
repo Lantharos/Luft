@@ -3,7 +3,7 @@ import Gio from 'gi://Gio';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import { uiGroup } from '../../../core/main.js';
+import { popModal, pushModal, uiGroup } from '../../../core/main.js';
 import type { DragDelegate } from '../../../shared/popups/dndTargets.js';
 import type { Entry } from '../sources/entry.js';
 import type { DesktopIcon } from './icon.js';
@@ -65,7 +65,10 @@ export class DesktopDrag {
     if (!this.layer.selection.has(icon.entry.id)) this.layer.selection.only(icon.entry.id);
     const lifted = this.layer.selected;
     const paths = lifted.flatMap(each => each.entry.file?.get_path() ?? []);
-    if (!paths.length) return;
+    if (!paths.length) {
+      if (this.host.repositions()) this.slide(icon, lifted, [x, y]);
+      return;
+    }
     const dnd = global.backend.get_dnd();
     if (!dnd.start_shell_drag(St.Clipboard.files_source(paths, false), event)) return;
     const actor = this.carry(icon, lifted);
@@ -81,6 +84,31 @@ export class DesktopDrag {
       ],
     };
     for (const each of lifted) each.actor.opacity = LIFTED_OPACITY;
+  }
+
+  private slide(icon: DesktopIcon, lifted: DesktopIcon[], start: [number, number]): void {
+    const actor = this.carry(icon, lifted);
+    const [iconX, iconY] = icon.actor.get_transformed_position();
+    for (const each of lifted) each.actor.opacity = LIFTED_OPACITY;
+    const catcher = new Clutter.Actor({ reactive: true });
+    uiGroup.add_child(catcher);
+    const grab = pushModal(catcher, { dismissShell: false });
+    catcher.connect('event', (_catcher, event: Clutter.Event) => {
+      const type = event.type();
+      const [x, y] = event.get_coords();
+      if (type === Clutter.EventType.MOTION || type === Clutter.EventType.TOUCH_UPDATE) {
+        actor.set_position(iconX + x - start[0], iconY + y - start[1]);
+        return Clutter.EVENT_STOP;
+      }
+      const cancelled = type === Clutter.EventType.TOUCH_CANCEL || (type === Clutter.EventType.KEY_PRESS && event.get_key_symbol() === Clutter.KEY_Escape);
+      if (!cancelled && type !== Clutter.EventType.BUTTON_RELEASE && type !== Clutter.EventType.TOUCH_END) return Clutter.EVENT_PROPAGATE;
+      popModal(grab);
+      catcher.destroy();
+      actor.destroy();
+      for (const each of lifted) each.actor.opacity = 255;
+      if (!cancelled) this.setDown(lifted.map(each => each.entry.id), x - start[0], y - start[1]);
+      return Clutter.EVENT_STOP;
+    });
   }
 
   private carry(grabbed: DesktopIcon, lifted: DesktopIcon[]): Clutter.Actor {
@@ -138,6 +166,11 @@ export class DesktopDrag {
     }
     const own = carrying.lifted.flatMap(each => each.entry.editable && each.entry.file ? [each.entry.file] : []);
     if (receiver) this.host.dropOnto(receiver.entry, own, carrying.copy);
-    else if (this.host.repositions()) this.host.moved([...carrying.ids], x - carrying.start[0], y - carrying.start[1]);
+    else if (this.host.repositions()) this.setDown([...carrying.ids], x - carrying.start[0], y - carrying.start[1]);
+  }
+
+  private setDown(ids: string[], dx: number, dy: number): void {
+    this.layer.setDown(ids, dx, dy);
+    this.host.moved(ids, dx, dy);
   }
 }

@@ -17,11 +17,12 @@ Gio._promisify(Gio.File.prototype, 'trash_async');
 Gio._promisify(Gio.File.prototype, 'delete_async');
 Gio._promisify(Gio.File.prototype, 'set_display_name_async');
 Gio._promisify(Gio.File.prototype, 'make_directory_async');
+Gio._promisify(Gio.File.prototype, 'make_symbolic_link_async');
 Gio._promisify(Gio.File.prototype, 'query_info_async');
 Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
 Gio._promisify(Gio.FileEnumerator.prototype, 'next_files_async');
 
-export type Transfer = 'move' | 'copy';
+export type Transfer = 'move' | 'copy' | 'link';
 
 const PRIORITY = GLib.PRIORITY_DEFAULT;
 const NO_FOLLOW = Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS;
@@ -99,13 +100,21 @@ export async function transfer(sources: Gio.File[], folder: Gio.File, how: Trans
   const placed: Gio.File[] = [];
   for (const source of sources) {
     if (folder.equal(source) || folder.has_prefix(source)) continue;
-    if (how === 'move' && source.get_parent()?.equal(folder)) continue;
+    if (how !== 'copy' && source.get_parent()?.equal(folder)) continue;
     const destination = await freeChild(folder, source.get_basename()!, await isDirectory(source));
     if (how === 'move') await moveOne(source, destination);
+    else if (how === 'link') await destination.make_symbolic_link_async(source.get_path()!, PRIORITY, null);
     else await copyTree(source, destination);
     placed.push(destination);
   }
   return placed;
+}
+
+export async function dropIn(sources: Gio.File[], folder: Gio.File): Promise<Gio.File[]> {
+  const kinds = await Promise.all(sources.map(isDirectory));
+  const folders = sources.filter((_, index) => kinds[index]);
+  const files = sources.filter((_, index) => !kinds[index]);
+  return [...await transfer(folders, folder, 'link'), ...await transfer(files, folder, await naturalTransfer(files, folder))];
 }
 
 export async function duplicate(sources: Gio.File[]): Promise<void> {

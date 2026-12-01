@@ -43,7 +43,7 @@ The Desktop folder is watched with one file monitor. Changes are collected and h
 
 A drag starts as a real Wayland drag from the shell, through `meta_dnd_start_shell_drag()` in Kestrel's Mutter. It offers the selected files as `text/uri-list`, `x-special/gnome-copied-files` and through the document portal, the same way copying them does, so Rover, other Wayland apps and X11 apps take them as they would from another app, copying or moving as they choose. Kestrel draws the dragged icons itself and follows the drag's position, and `shell-drag-end` says how it ended.
 
-Over Kestrel's own actors the drag arrives like any file drag from an app: the desktop takes it on folders, drives, the home folder and the trash, or as a new place when icons are free, and apps on the taskbar open the files. Files dropped within one filesystem move, and between filesystems they are copied; holding Ctrl copies.
+Over Kestrel's own actors the drag arrives like any file drag from an app: the desktop takes it on folders, drives, the home folder and the trash, or as a new place when icons are free, and apps on the taskbar open the files. Files dropped within one filesystem move, and between filesystems they are copied; holding Ctrl copies. Folders from an app's drag get a symbolic link in the Desktop folder instead. Icons with no local path, such as the trash, can't be handed to apps, so when icons are free they move with a pointer grab inside the shell instead of a Wayland drag. Either way, dropped icons are set down where they were let go before they take their new place, so they never slide back from where they started.
 
 ## How icons look
 

@@ -1,9 +1,10 @@
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import {Main} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
-import {exists} from '../apps/lib/files.js';
+import {exists, removeTree} from '../apps/lib/files.js';
 import {checks} from '../lib/check.js';
-import {hold, release, rest} from '../lib/input/input.js';
+import {hold, moveTo, release, rest} from '../lib/input/input.js';
 import {capture} from '../lib/screenshots.js';
 import {settled, waitUntil} from '../lib/wait.js';
 import {choose, dragTo, fillDesktop, iconNamed, icons, iconShown, layer, onDesktop, settings, withDesktop} from './lib/desktop.js';
@@ -22,8 +23,13 @@ function middleOfDesktop(): [number, number] {
 async function checkDraggingAnywhere() {
   const [x, y] = middleOfDesktop();
   const notes = await iconShown('Notes.txt');
-  const [startX, startY] = notes.get_transformed_position();
+  const [startX, startY] = [notes.x, notes.y];
   await dragTo(notes, [x, y]);
+  const dropped = await waitUntil(() => {
+    const icon = iconNamed('Notes.txt');
+    return icon && (icon.x !== startX || icon.y !== startY) && icon;
+  }, 'the dropped icon gets its new place');
+  require(Math.abs(dropped.x + dropped.translation_x + dropped.width / 2 - x) < 24 && Math.abs(dropped.y + dropped.translation_y + dropped.height / 2 - y) < 24, 'a dropped icon is set down where it was let go, not slid back from its first place');
   const moved = await eventually(() => {
     const icon = iconNamed('Notes.txt');
     return icon && icon.translation_x === 0 && Math.abs(icon.x + icon.width / 2 - x) < 12 && Math.abs(icon.y + icon.height / 2 - y) < 12 && icon;
@@ -33,6 +39,34 @@ async function checkDraggingAnywhere() {
 
   await dragTo(await iconShown('Draft.md'), [x + 10, y + 6]);
   await eventually(() => iconNamed('Draft.md')?.translation_x === 0 && !overlapping(), 'an icon dropped onto another moves aside instead of covering it');
+}
+
+async function checkMovingTheTrash() {
+  const [x, y] = middleOfDesktop();
+  const [toX, toY] = [x - 320, y + 200];
+  await dragTo(await iconShown('Trash'), [toX, toY]);
+  await eventually(() => {
+    const icon = iconNamed('Trash');
+    return icon && icon.translation_x === 0 && Math.abs(icon.x + icon.width / 2 - toX) < 12 && Math.abs(icon.y + icon.height / 2 - toY) < 12;
+  }, 'the trash can be dragged anywhere too');
+}
+
+async function checkFolderFromAnApp() {
+  const project = GLib.build_filenamev([GLib.get_home_dir(), 'Shelved project']);
+  GLib.mkdir_with_parents(project, 0o755);
+  const [x, y] = middleOfDesktop();
+  try {
+    moveTo([x, y - 160]);
+    await settled();
+    (layer() as Clutter.Actor & {_delegate: {fileDrop: {drop(paths: string[]): void}}})._delegate.fileDrop.drop([project]);
+    const link = onDesktop('Shelved project');
+    await eventually(() => GLib.file_test(link, GLib.FileTest.IS_SYMLINK), 'a folder dropped from an app shows on the desktop as a link');
+    require(GLib.file_read_link(link) === project && exists(project), 'the link points at the folder, which stays where it was');
+    await iconShown('Shelved project');
+    GLib.unlink(link);
+  } finally {
+    removeTree(project);
+  }
 }
 
 async function checkDroppingIntoFolder() {
@@ -74,6 +108,8 @@ export async function run() {
   await withDesktop({arrangement: 'free', drives: false, network: false, places: '{}'}, async () => {
     await iconShown('Draft.md');
     await checkDraggingAnywhere();
+    await checkMovingTheTrash();
+    await checkFolderFromAnApp();
     await checkDroppingIntoFolder();
     await checkRemembered();
     rest();

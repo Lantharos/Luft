@@ -10,7 +10,7 @@ import { wallpaperFloor } from '../wallpaper/floor.js';
 import { stackOverWallpaper } from '../wallpaper/overWallpaper.js';
 import { offerFiles, offeredFiles, offersFiles } from './actions/clipboard.js';
 import { confirmEmptyTrash } from './actions/confirm.js';
-import { duplicate, emptyTrash, moveToTrash, naturalTransfer, newFolder, rename, transfer } from './actions/files.js';
+import { dropIn, duplicate, emptyTrash, moveToTrash, naturalTransfer, newFolder, rename, transfer, type Transfer } from './actions/files.js';
 import { backgroundMenu, itemMenu, type MenuActions } from './actions/menus.js';
 import { eject, open, openWith, reportFailure } from './actions/open.js';
 import { arrangeFree, arrangeGrid, areaAt, ONE_CELL, placedRect, settle, type Layout, type Rect, type Spot } from './model/placement.js';
@@ -268,9 +268,9 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
       .catch(reportFailure(t('desktop-icons-copy-failed')));
   }
 
-  private async bring(files: Gio.File[], how: 'move' | 'copy' | null, x: number, y: number): Promise<void> {
+  private async bring(files: Gio.File[], how: Transfer | null, x: number, y: number): Promise<void> {
     const folder = this.entries.folder.folder;
-    const placed = await transfer(files, folder, how ?? await naturalTransfer(files, folder));
+    const placed = how ? await transfer(files, folder, how) : await dropIn(files, folder);
     this.placeAt(placed.map(file => fileId(file.get_basename()!)), x, y);
   }
 

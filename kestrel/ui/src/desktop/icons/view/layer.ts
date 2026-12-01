@@ -117,6 +117,13 @@ export class DesktopLayer {
     return placedRect(this.layout!, this.spots.get(id)!, icon.entry.span);
   }
 
+  setDown(ids: string[], dx: number, dy: number): void {
+    for (const id of ids) {
+      const actor = this.icons.get(id)!.actor;
+      actor.set_position(actor.x + dx, actor.y + dy);
+    }
+  }
+
   spotOf(id: string): Spot {
     return this.spots.get(id)!;
   }

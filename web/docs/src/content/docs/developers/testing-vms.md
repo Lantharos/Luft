@@ -64,6 +64,7 @@ Checks of single parts live in a `vm` folder next to their code and share `os/vm
 | Check | Covers | Takes |
 | --- | --- | --- |
 | `apps/system/setup/installer/vm/run.sh` | Installing onto a whole drive, beside a kept partition and beside Windows, encryption and the recovery key, and setup on the installed drives | up to 30 min |
+| `apps/system/setup/installer/vm/newest/run.sh` | Installing a newer Luft than the stick's from a registry on this computer, with the stick as its cache: online, signed with another key, with the network gone partway and offline, and the installed drives starting | up to 40 min |
 | `kestrel/keyring/tools/vm/build.sh`, then `run.sh tpm`, `gone`, `none` | Signing in with a password or a fingerprint, the lock screen, `sudo`, PINs and resealing, with a TPM, after it's gone and without one | 3 min each |
 | `packages/shelter/vm/run.sh` | Other programs of the same account can't read the keyring, and the unlock service refuses them | 1 min |
 | `security/vm/encryption/run.sh` | On an installed drive with Secure Boot and a TPM, a policy that requires encryption has Luft encrypt itself from the next restart, unlocked by the TPM | 20 min |

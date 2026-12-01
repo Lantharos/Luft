@@ -1,0 +1,14 @@
+[Unit]
+Description=Check that the installer installs the newest Luft, with the stick as a cache
+After=dbus.service local-fs.target NetworkManager.service systemd-user-sessions.service
+ConditionPathExists=/dev/disk/by-label/luft-stick
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/mkdir -p /run/luft/store
+ExecStartPre=/usr/bin/mount /dev/disk/by-label/luft-stick /run/luft/store
+ExecStart=/usr/libexec/installer-newest-check
+ExecStopPost=/usr/bin/systemctl poweroff --no-block
+
+[Install]
+WantedBy=multi-user.target

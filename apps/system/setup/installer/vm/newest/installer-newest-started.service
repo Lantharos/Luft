@@ -1,0 +1,10 @@
+[Unit]
+Description=Tell the installer check which Luft the installed system runs
+ConditionPathExists=!/dev/disk/by-label/luft-stick
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sh -c 'echo "installer-newest: RUNNING $(cat /usr/share/luft/newest-check)" > /dev/ttyS0'
+
+[Install]
+WantedBy=multi-user.target

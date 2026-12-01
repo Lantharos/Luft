@@ -12,8 +12,8 @@
 #define SHELL_BLUR_VESA_BEZEL_MAX 18.0
 #define SHELL_BLUR_VESA_BEZEL_FIT 0.3
 #define SHELL_BLUR_VESA_REACH 0.9
-#define SHELL_BLUR_VESA_FRINGING 0.05
-#define SHELL_BLUR_VESA_WIDEST_FRINGE 0.8
+#define SHELL_BLUR_VESA_DISPERSION 0.08
+#define SHELL_BLUR_VESA_WIDEST_FRINGE 3.0
 
 float shell_blur_vesa_reach (float corner_radius,
                              float width,

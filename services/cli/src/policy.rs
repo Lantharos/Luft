@@ -1,7 +1,9 @@
 use std::path::Path;
 
 use luft_policy::{Explained, Policy};
+use luft_sign_in_certificates::chain;
 use serde_json::json;
+use toml::Value;
 
 use crate::cli::PolicyAction;
 use crate::failure::{Failure, Outcome};
@@ -37,7 +39,7 @@ fn words(explained: &Explained) -> String {
         let keys: Vec<String> = explained
             .decided
             .iter()
-            .map(|decided| format!("{} = {}", decided.key, decided.value))
+            .map(|decided| format!("{} = {}", decided.key, shown(&decided.value)))
             .collect();
         table(
             keys.iter()
@@ -52,6 +54,24 @@ fn words(explained: &Explained) -> String {
         }
     }
     text
+}
+
+/// The value as a line of text, with certificates named by who they're for instead of spelled
+/// out in PEM.
+fn shown(value: &Value) -> Value {
+    match value {
+        Value::Array(values) => Value::Array(values.iter().map(shown).collect()),
+        Value::String(text) => Value::String(chain::parse_pem(text).map_or_else(
+            || text.clone(),
+            |certificate| {
+                format!(
+                    "certificate for {}",
+                    certificate.tbs_certificate().subject()
+                )
+            },
+        )),
+        value => value.clone(),
+    }
 }
 
 fn check(file: &Path, output: Output) -> Outcome {
@@ -70,5 +90,44 @@ fn check(file: &Path, output: Output) -> Outcome {
                 .collect::<Vec<_>>()
                 .join("\n")
         ))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use luft_policy::Decided;
+
+    use super::*;
+
+    const ROOT: &str = include_str!(
+        "../../../security/crates/sign-in/certificates/src/fixtures/metadata-root.pem"
+    );
+
+    #[test]
+    fn certificates_show_who_they_are_for() {
+        let decided = |key: &str, value: Value| Decided {
+            key: key.into(),
+            value,
+            file: PathBuf::from("/etc/luft/policy.d/10-keys.toml"),
+        };
+        let text = words(&Explained {
+            decided: vec![
+                decided("sign-in.key-attestation", Value::Boolean(true)),
+                decided(
+                    "sign-in.key-attestation-roots",
+                    Value::Array(vec![Value::String(ROOT.into())]),
+                ),
+            ],
+            left_out: Vec::new(),
+        });
+        assert!(text.contains("sign-in.key-attestation = true"), "{text}");
+        assert!(
+            text.contains(
+                r#"sign-in.key-attestation-roots = ["certificate for CN=Test Metadata Root,O=Luft Test"]"#
+            ),
+            "{text}"
+        );
     }
 }

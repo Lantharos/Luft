@@ -22,6 +22,7 @@ luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 luft-organization = { workspace = true, features = ["fetch"] }
 luft-policy.workspace = true
+luft-sign-in-certificates.workspace = true
 luft-software = { workspace = true, features = ["image"] }
 rmcp = { workspace = true, features = ["server", "transport-io"] }
 serde.workspace = true

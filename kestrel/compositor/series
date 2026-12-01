@@ -91,3 +91,4 @@
 0091-backends-let-the-nested-session-s-viewer-create-its-.patch
 0092-compositor-give-glass-a-Vesa-material.patch
 0093-keybindings-let-accelerator-grabs-stay-active-while-.patch
+0094-wayland-let-the-shell-drag-files-to-clients.patch

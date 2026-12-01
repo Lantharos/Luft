@@ -2412,6 +2412,8 @@ export namespace Meta {
             "dnd-leave": () => void;
             /** @signal */
             "dnd-position-change": (object: number, p0: number) => void;
+            /** @signal */
+            "shell-drag-end": (dropped: boolean, action: number) => void;
         }
 
         // Constructor properties interface
@@ -2447,6 +2449,8 @@ export namespace Meta {
 
         // Methods
         set_shell_target(takes_files: boolean): void;
+
+        start_shell_drag(source: SelectionSource, event: Clutter.Event): boolean;
     }
 
 

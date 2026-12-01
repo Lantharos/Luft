@@ -1,0 +1,507 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Tue, 1 Dec 2026 09:25:37 +0100
+Subject: [PATCH] wayland: let the shell drag files to clients
+
+The shell could take drags from clients, but had no way to start one, so
+files on the desktop couldn't be dragged into a file manager or an app.
+meta_dnd_start_shell_drag() now starts a drag offering what one of the
+shell's selection sources holds, from a pointer event whose button is
+held. A drag needs no client surface to start from any more. Wayland and
+X11 clients take it like a drag from another client, offering to copy or
+move, the shell still hears where it goes and can take it itself, and
+MetaDnd::shell-drag-end tells it whether it was dropped and how.
+
+Upstream-Status: luft-only API for the shell's desktop icons
+---
+ src/backends/meta-dnd-private.h              |   4 +
+ src/compositor/meta-dnd.c                    |  72 ++++++++
+ src/meson.build                              |   2 +
+ src/meta/meta-dnd.h                          |   6 +
+ src/wayland/meta-wayland-data-device.c       |  50 ++++--
+ src/wayland/meta-wayland-data-device.h       |   6 +
+ src/wayland/meta-wayland-data-source-shell.c | 179 +++++++++++++++++++
+ src/wayland/meta-wayland-data-source-shell.h |  32 ++++
+ 8 files changed, 339 insertions(+), 12 deletions(-)
+ create mode 100644 src/wayland/meta-wayland-data-source-shell.c
+ create mode 100644 src/wayland/meta-wayland-data-source-shell.h
+
+diff --git a/src/backends/meta-dnd-private.h b/src/backends/meta-dnd-private.h
+index 1ee72473fa89e4f882871ae16983b76c19663ca4..42c13e819464dc8f77725ebfb240290b7163b8b0 100644
+--- a/src/backends/meta-dnd-private.h
++++ b/src/backends/meta-dnd-private.h
+@@ -34,3 +34,7 @@ gboolean meta_dnd_get_shell_target (MetaDnd *dnd);
+ 
+ void meta_dnd_notify_dnd_drop (MetaDnd    *dnd,
+                                const char *uris);
++
++void meta_dnd_notify_shell_drag_end (MetaDnd  *dnd,
++                                     gboolean  dropped,
++                                     guint     action);
+diff --git a/src/compositor/meta-dnd.c b/src/compositor/meta-dnd.c
+index 46c7de7428bf42ca865a5e9bcb4da8563cfb82dc..8611450fb9f2899966cfd9b1f7662350a792edaa 100644
+--- a/src/compositor/meta-dnd.c
++++ b/src/compositor/meta-dnd.c
+@@ -27,6 +27,7 @@
+ #include "backends/meta-dnd-private.h"
+ #include "wayland/meta-wayland-private.h"
+ #include "wayland/meta-wayland-data-device.h"
++#include "wayland/meta-wayland-data-source-shell.h"
+ 
+ struct _MetaDndClass
+ {
+@@ -41,6 +42,7 @@ struct _MetaDndPrivate
+ 
+   gboolean dnd_during_modal;
+   gboolean shell_target;
++  MetaWaylandDataSource *shell_source;
+ };
+ 
+ struct _MetaDnd
+@@ -56,6 +58,7 @@ enum
+   POSITION_CHANGE,
+   LEAVE,
+   DROP,
++  SHELL_DRAG_END,
+ 
+   LAST_SIGNAL
+ };
+@@ -107,6 +110,22 @@ meta_dnd_class_init (MetaDndClass *klass)
+                   0,
+                   NULL, NULL, NULL,
+                   G_TYPE_NONE, 1, G_TYPE_STRING);
++
++  /**
++   * MetaDnd::shell-drag-end:
++   * @dnd: the #MetaDnd
++   * @dropped: whether something took the drop
++   * @action: the `wl_data_device_manager` action it took, copy or move
++   *
++   * A drag meta_dnd_start_shell_drag() started has ended.
++   */
++  signals[SHELL_DRAG_END] =
++    g_signal_new ("shell-drag-end",
++                  G_TYPE_FROM_CLASS (object_class),
++                  G_SIGNAL_RUN_LAST,
++                  0,
++                  NULL, NULL, NULL,
++                  G_TYPE_NONE, 2, G_TYPE_BOOLEAN, G_TYPE_UINT);
+ }
+ 
+ static void
+@@ -192,6 +211,59 @@ meta_dnd_notify_dnd_drop (MetaDnd    *dnd,
+   g_signal_emit (dnd, signals[DROP], 0, uris);
+ }
+ 
++void
++meta_dnd_notify_shell_drag_end (MetaDnd  *dnd,
++                                gboolean  dropped,
++                                guint     action)
++{
++  g_signal_emit (dnd, signals[SHELL_DRAG_END], 0, dropped, action);
++}
++
++/**
++ * meta_dnd_start_shell_drag:
++ * @dnd: a #MetaDnd
++ * @source: what the drag offers, in each of its types
++ * @event: the pointer event the drag starts from, with its button held
++ *
++ * Starts a drag from the shell that Wayland and X11 clients take like one
++ * from another client, offering to copy or move. The shell still hears
++ * where it goes and can take it itself, as with drags from clients, and
++ * learns from #MetaDnd::shell-drag-end how it ended.
++ *
++ * Returns: whether the drag started; it doesn't while another is going on
++ */
++gboolean
++meta_dnd_start_shell_drag (MetaDnd             *dnd,
++                           MetaSelectionSource *source,
++                           const ClutterEvent  *event)
++{
++  MetaDndPrivate *priv = meta_dnd_get_instance_private (dnd);
++  MetaContext *context = meta_backend_get_context (priv->backend);
++  MetaWaylandCompositor *compositor =
++    meta_context_get_wayland_compositor (context);
++  MetaWaylandDataDevice *data_device = &compositor->seat->data_device;
++  ClutterStage *stage = CLUTTER_STAGE (meta_backend_get_stage (priv->backend));
++  ClutterBackend *clutter_backend =
++    meta_backend_get_clutter_backend (priv->backend);
++  ClutterSprite *sprite;
++  graphene_point_t point;
++
++  if (meta_wayland_data_device_get_current_grab (data_device))
++    return FALSE;
++
++  sprite = clutter_backend_get_sprite (clutter_backend, stage, event);
++  if (!sprite)
++    return FALSE;
++
++  clutter_event_get_position (event, &point);
++  g_clear_object (&priv->shell_source);
++  priv->shell_source = meta_wayland_data_source_shell_new (compositor, dnd,
++                                                           source);
++  meta_wayland_data_device_start_shell_drag (data_device, priv->shell_source,
++                                             source, sprite, point);
++  return TRUE;
++}
++
+ void
+ meta_dnd_wayland_handle_begin_modal (MetaCompositor *compositor)
+ {
+diff --git a/src/meson.build b/src/meson.build
+index eee5ab8531b16694e68ea1d26da346e0de81ec9e..19a2b3f81185310fb277acebd84770be7290fc98 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -542,6 +542,8 @@ mutter_sources += [
+   'wayland/meta-wayland-data-offer.h',
+   'wayland/meta-wayland-data-source.c',
+   'wayland/meta-wayland-data-source.h',
++  'wayland/meta-wayland-data-source-shell.c',
++  'wayland/meta-wayland-data-source-shell.h',
+   'wayland/meta-wayland-dma-buf.c',
+   'wayland/meta-wayland-dma-buf.h',
+   'wayland/meta-wayland-dnd-surface.c',
+diff --git a/src/meta/meta-dnd.h b/src/meta/meta-dnd.h
+index 4f12d859e50be89033a428c12a645ca57090c0de..8c32533562dd1d5fc4baf520e866de9ea543e9f7 100644
+--- a/src/meta/meta-dnd.h
++++ b/src/meta/meta-dnd.h
+@@ -23,6 +23,7 @@
+ #include <string.h>
+ 
+ #include "meta/common.h"
++#include "meta/meta-selection-source.h"
+ #include "meta/types.h"
+ 
+ #define META_TYPE_DND (meta_dnd_get_type ())
+@@ -33,3 +34,8 @@ G_DECLARE_FINAL_TYPE (MetaDnd, meta_dnd, META, DND, GObject)
+ META_EXPORT
+ void meta_dnd_set_shell_target (MetaDnd  *dnd,
+                                 gboolean  takes_files);
++
++META_EXPORT
++gboolean meta_dnd_start_shell_drag (MetaDnd             *dnd,
++                                    MetaSelectionSource *source,
++                                    const ClutterEvent  *event);
+diff --git a/src/wayland/meta-wayland-data-device.c b/src/wayland/meta-wayland-data-device.c
+index 9a6b51de3c0f261bc860605f1d590794fa7e399f..339402f2c37adc84aa81614422b611f502ebe5dc 100644
+--- a/src/wayland/meta-wayland-data-device.c
++++ b/src/wayland/meta-wayland-data-device.c
+@@ -46,6 +46,7 @@
+ #include "meta/meta-wayland-surface.h"
+ #include "wayland/meta-selection-source-wayland-private.h"
+ #include "wayland/meta-wayland-data-source.h"
++#include "wayland/meta-wayland-data-source-shell.h"
+ #include "wayland/meta-wayland-dnd-surface.h"
+ #include "wayland/meta-wayland-pointer.h"
+ #include "wayland/meta-wayland-private.h"
+@@ -483,6 +484,9 @@ data_device_end_drag_grab (MetaWaylandDragGrab *drag_grab)
+ 
+   meta_wayland_drag_grab_set_cursor (drag_grab, CLUTTER_CURSOR_DEFAULT);
+ 
++  if (META_IS_WAYLAND_DATA_SOURCE_SHELL (drag_grab->drag_data_source))
++    meta_wayland_data_source_shell_end (drag_grab->drag_data_source);
++
+   meta_wayland_drag_grab_set_source (drag_grab, NULL);
+   meta_wayland_drag_grab_set_focus (drag_grab, NULL);
+ 
+@@ -888,18 +892,26 @@ meta_wayland_data_device_start_drag (MetaWaylandDataDevice           *data_devic
+   drag_grab->sprite = sprite;
+ 
+   drag_grab->drag_origin = surface;
+-  drag_grab->drag_origin_listener.notify = destroy_data_device_origin;
+-  wl_resource_add_destroy_listener (surface->resource,
+-                                    &drag_grab->drag_origin_listener);
+-
+-  surface_actor = meta_wayland_surface_get_actor (surface);
+-
+-  clutter_actor_transform_stage_point (CLUTTER_ACTOR (surface_actor),
+-                                       drag_start.x,
+-                                       drag_start.y,
+-                                       &surface_pos.x, &surface_pos.y);
+-  drag_grab->drag_start_x = (int) surface_pos.x;
+-  drag_grab->drag_start_y = (int) surface_pos.y;
++  if (surface)
++    {
++      drag_grab->drag_origin_listener.notify = destroy_data_device_origin;
++      wl_resource_add_destroy_listener (surface->resource,
++                                        &drag_grab->drag_origin_listener);
++
++      surface_actor = meta_wayland_surface_get_actor (surface);
++
++      clutter_actor_transform_stage_point (CLUTTER_ACTOR (surface_actor),
++                                           drag_start.x,
++                                           drag_start.y,
++                                           &surface_pos.x, &surface_pos.y);
++      drag_grab->drag_start_x = (int) surface_pos.x;
++      drag_grab->drag_start_y = (int) surface_pos.y;
++    }
++  else
++    {
++      drag_grab->drag_start_x = (int) drag_start.x;
++      drag_grab->drag_start_y = (int) drag_start.y;
++    }
+ 
+   drag_grab->need_initial_focus = TRUE;
+ 
+@@ -1022,6 +1034,20 @@ data_device_start_drag (struct wl_client  *client,
+                                        GRAPHENE_POINT_INIT (x, y));
+ }
+ 
++void
++meta_wayland_data_device_start_shell_drag (MetaWaylandDataDevice *data_device,
++                                           MetaWaylandDataSource *source,
++                                           MetaSelectionSource   *selection,
++                                           ClutterSprite         *sprite,
++                                           graphene_point_t       drag_start)
++{
++  set_selection_source (data_device, META_SELECTION_DND, selection);
++  meta_wayland_data_device_start_drag (data_device, NULL,
++                                       &dnd_event_interface,
++                                       NULL, source, NULL,
++                                       sprite, drag_start);
++}
++
+ static void
+ selection_data_source_destroyed (gpointer data, GObject *object_was_here)
+ {
+diff --git a/src/wayland/meta-wayland-data-device.h b/src/wayland/meta-wayland-data-device.h
+index 881132ab0542a96274fd511611401eea814beca4..07ce12a31e0b876c3a8891f9ca3dd723ba56e326 100644
+--- a/src/wayland/meta-wayland-data-device.h
++++ b/src/wayland/meta-wayland-data-device.h
+@@ -82,6 +82,12 @@ void meta_wayland_data_device_start_drag (MetaWaylandDataDevice           *data_
+                                           ClutterSprite                   *sprite,
+                                           graphene_point_t                 drag_start);
+ 
++void meta_wayland_data_device_start_shell_drag (MetaWaylandDataDevice *data_device,
++                                                MetaWaylandDataSource *source,
++                                                MetaSelectionSource   *selection,
++                                                ClutterSprite         *sprite,
++                                                graphene_point_t       drag_start);
++
+ void     meta_wayland_data_device_end_drag       (MetaWaylandDataDevice                 *data_device);
+ 
+ MetaWaylandToplevelDrag *
+diff --git a/src/wayland/meta-wayland-data-source-shell.c b/src/wayland/meta-wayland-data-source-shell.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..984b643b857e1b3c352389d13d2c484973d5e214
+--- /dev/null
++++ b/src/wayland/meta-wayland-data-source-shell.c
+@@ -0,0 +1,179 @@
++/*
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include "config.h"
++
++#include "wayland/meta-wayland-data-source-shell.h"
++
++#include <gio/gunixoutputstream.h>
++#include <unistd.h>
++
++#include "backends/meta-dnd-private.h"
++#include "wayland/meta-wayland-data-device.h"
++
++struct _MetaWaylandDataSourceShell
++{
++  MetaWaylandDataSource parent;
++
++  MetaDnd *dnd;
++  MetaSelectionSource *selection;
++  gboolean ended;
++};
++
++G_DEFINE_FINAL_TYPE (MetaWaylandDataSourceShell, meta_wayland_data_source_shell,
++                     META_TYPE_WAYLAND_DATA_SOURCE)
++
++static void
++on_read (GObject      *object,
++         GAsyncResult *result,
++         gpointer      user_data)
++{
++  g_autoptr (GOutputStream) output = user_data;
++  g_autoptr (GInputStream) input = NULL;
++
++  input = meta_selection_source_read_finish (META_SELECTION_SOURCE (object),
++                                             result, NULL);
++  if (!input)
++    return;
++
++  g_output_stream_splice_async (output, input,
++                                G_OUTPUT_STREAM_SPLICE_CLOSE_SOURCE |
++                                G_OUTPUT_STREAM_SPLICE_CLOSE_TARGET,
++                                G_PRIORITY_DEFAULT, NULL, NULL, NULL);
++}
++
++static void
++meta_wayland_data_source_shell_send (MetaWaylandDataSource *source,
++                                     const char            *mime_type,
++                                     int                    fd)
++{
++  MetaWaylandDataSourceShell *shell = META_WAYLAND_DATA_SOURCE_SHELL (source);
++
++  meta_selection_source_read_async (shell->selection, mime_type, NULL,
++                                    on_read,
++                                    g_unix_output_stream_new (dup (fd), TRUE));
++}
++
++static void
++meta_wayland_data_source_shell_target (MetaWaylandDataSource *source,
++                                       const char            *mime_type)
++{
++}
++
++static void
++meta_wayland_data_source_shell_action (MetaWaylandDataSource *source,
++                                       uint32_t               action)
++{
++}
++
++static void
++end (MetaWaylandDataSourceShell *shell,
++     gboolean                    dropped)
++{
++  MetaWaylandDataSource *source = META_WAYLAND_DATA_SOURCE (shell);
++  int action = 0;
++
++  if (shell->ended)
++    return;
++
++  shell->ended = TRUE;
++  if (dropped)
++    action = meta_wayland_data_source_get_current_action (source);
++  meta_dnd_notify_shell_drag_end (shell->dnd, dropped, MAX (action, 0));
++}
++
++static void
++meta_wayland_data_source_shell_cancel (MetaWaylandDataSource *source)
++{
++  end (META_WAYLAND_DATA_SOURCE_SHELL (source), FALSE);
++}
++
++static void
++meta_wayland_data_source_shell_drop_performed (MetaWaylandDataSource *source)
++{
++  end (META_WAYLAND_DATA_SOURCE_SHELL (source), TRUE);
++}
++
++static void
++meta_wayland_data_source_shell_drag_finished (MetaWaylandDataSource *source)
++{
++  end (META_WAYLAND_DATA_SOURCE_SHELL (source), TRUE);
++}
++
++static void
++meta_wayland_data_source_shell_finalize (GObject *object)
++{
++  MetaWaylandDataSourceShell *shell = META_WAYLAND_DATA_SOURCE_SHELL (object);
++
++  g_clear_object (&shell->selection);
++
++  G_OBJECT_CLASS (meta_wayland_data_source_shell_parent_class)->finalize (object);
++}
++
++static void
++meta_wayland_data_source_shell_init (MetaWaylandDataSourceShell *shell)
++{
++}
++
++static void
++meta_wayland_data_source_shell_class_init (MetaWaylandDataSourceShellClass *klass)
++{
++  GObjectClass *object_class = G_OBJECT_CLASS (klass);
++  MetaWaylandDataSourceClass *source_class = META_WAYLAND_DATA_SOURCE_CLASS (klass);
++
++  object_class->finalize = meta_wayland_data_source_shell_finalize;
++
++  source_class->send = meta_wayland_data_source_shell_send;
++  source_class->target = meta_wayland_data_source_shell_target;
++  source_class->cancel = meta_wayland_data_source_shell_cancel;
++  source_class->action = meta_wayland_data_source_shell_action;
++  source_class->drop_performed = meta_wayland_data_source_shell_drop_performed;
++  source_class->drag_finished = meta_wayland_data_source_shell_drag_finished;
++}
++
++MetaWaylandDataSource *
++meta_wayland_data_source_shell_new (MetaWaylandCompositor *compositor,
++                                    MetaDnd               *dnd,
++                                    MetaSelectionSource   *selection)
++{
++  MetaWaylandDataSourceShell *shell;
++  MetaWaylandDataSource *source;
++  GList *mime_types;
++
++  shell = g_object_new (META_TYPE_WAYLAND_DATA_SOURCE_SHELL,
++                        "compositor", compositor,
++                        NULL);
++  shell->dnd = dnd;
++  shell->selection = g_object_ref (selection);
++
++  source = META_WAYLAND_DATA_SOURCE (shell);
++  mime_types = meta_selection_source_get_mimetypes (selection);
++  for (GList *l = mime_types; l; l = l->next)
++    meta_wayland_data_source_add_mime_type (source, l->data);
++  g_list_free_full (mime_types, g_free);
++  meta_wayland_data_source_set_actions (source,
++                                        WL_DATA_DEVICE_MANAGER_DND_ACTION_COPY |
++                                        WL_DATA_DEVICE_MANAGER_DND_ACTION_MOVE);
++
++  return source;
++}
++
++void
++meta_wayland_data_source_shell_end (MetaWaylandDataSource *source)
++{
++  MetaWaylandDataSourceShell *shell = META_WAYLAND_DATA_SOURCE_SHELL (source);
++
++  end (shell, meta_wayland_data_source_get_drop_performed (source));
++}
+diff --git a/src/wayland/meta-wayland-data-source-shell.h b/src/wayland/meta-wayland-data-source-shell.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..f98765258abcc3808d2e3cc2f827422645296e02
+--- /dev/null
++++ b/src/wayland/meta-wayland-data-source-shell.h
+@@ -0,0 +1,32 @@
++/*
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++#pragma once
++
++#include "meta/meta-dnd.h"
++#include "meta/meta-selection-source.h"
++#include "wayland/meta-wayland-data-source.h"
++
++#define META_TYPE_WAYLAND_DATA_SOURCE_SHELL (meta_wayland_data_source_shell_get_type ())
++G_DECLARE_FINAL_TYPE (MetaWaylandDataSourceShell,
++                      meta_wayland_data_source_shell,
++                      META, WAYLAND_DATA_SOURCE_SHELL,
++                      MetaWaylandDataSource)
++
++MetaWaylandDataSource * meta_wayland_data_source_shell_new (MetaWaylandCompositor *compositor,
++                                                            MetaDnd               *dnd,
++                                                            MetaSelectionSource   *selection);
++
++void meta_wayland_data_source_shell_end (MetaWaylandDataSource *source);

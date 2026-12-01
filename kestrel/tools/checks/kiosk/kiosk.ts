@@ -11,14 +11,17 @@ import {chord, click, press} from '../lib/input/input.js';
 import {windows} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {pause} from '../lib/wait.js';
+import {plugInTouchscreen, tap, touchDown, touchUp} from '../tablet/lib/touch.js';
 
 const {require, eventually} = checks('kiosk');
 const CHECKS = 'com.lantharos.KestrelChecks';
 const TITLE = 'This computer is managed';
 const IDLE = 2000;
 const SETTLE = 600;
+const HOLD = 5000;
+const CORNER: [number, number] = [6, 6];
 
-const signage = () => windows().find(window => window.get_title() === 'Signage') ?? null;
+const signage = () => windows().find(window => window.get_title()?.startsWith('Signage')) ?? null;
 const fullscreen = () => {
   const window = signage();
   return window?.is_fullscreen() && global.display.focus_window === window ? window : null;
@@ -79,12 +82,45 @@ async function escapes() {
   require((await asked()).includes('Kiosk1.Authorize'), 'only after asking for an administrator');
   require(['Start over', 'Settings', 'Leave kiosk', 'Cancel'].every(button), 'the choices are starting over, Settings and leaving the kiosk');
   await capture('kiosk-escape');
-  click(button('Cancel')!);
-  await eventually(() => !showsText(TITLE), 'Cancel goes back to the kiosk');
+  await cancel();
   await escape('Leave kiosk');
   require((await asked()).includes('Kiosk1.Leave'), 'leaving asks the kiosk service to end the kiosk');
   await escape('Start over');
   require((await asked()).includes('Kiosk1.Restart'), 'starting over asks the kiosk service to start the kiosk over');
+}
+
+async function cancel() {
+  click(button('Cancel')!);
+  await eventually(() => !showsText(TITLE), 'Cancel goes back to the kiosk');
+}
+
+async function cornerHold(window: Meta.Window) {
+  await asked();
+  const middle: [number, number] = [global.screen_width / 2, global.screen_height / 2];
+  await tap(middle);
+  await eventually(() => window.get_title() === 'Signage, touched 1', 'a tap reaches the kiosk app');
+  await tap(CORNER);
+  await eventually(() => window.get_title() === 'Signage, touched 2', 'so does a tap in the corner');
+  await pause(SETTLE);
+  require(!showsText(TITLE) && !(await asked()).includes('Kiosk1.Authorize'), 'and asks for no administrator');
+  touchDown(middle);
+  await pause(HOLD + SETTLE);
+  touchUp();
+  require(!showsText(TITLE) && !(await asked()).includes('Kiosk1.Authorize'), 'holding a finger away from the corner asks for nothing');
+  touchDown(CORNER);
+  await eventually(() => showsText(TITLE) && button('Leave kiosk'), 'holding a finger still in the corner asks for an administrator, then offers the way out', HOLD + 3000);
+  touchUp();
+  require((await asked()).includes('Kiosk1.Authorize'), 'only after asking for an administrator');
+  await capture('kiosk-corner-hold');
+  await cancel();
+}
+
+async function administratorsKey() {
+  await asked();
+  await call(CHECKS, '/com/lantharos/KestrelChecks/Kiosk', `${CHECKS}.Kiosk`, 'AdministratorArrives', null, null, {connection: Gio.DBus.system});
+  await eventually(() => showsText(TITLE) && button('Leave kiosk'), 'an administrator\'s security key or smart card asks for them, then offers the way out');
+  require((await asked()).includes('Kiosk1.Authorize'), 'through the same administrator prompt');
+  await cancel();
 }
 
 async function startsOverWhenIdle() {
@@ -96,10 +132,13 @@ async function startsOverWhenIdle() {
 
 export async function checkKiosk() {
   require(Main.sessionMode.isKiosk, 'the kiosk account signs in to the kiosk session');
+  plugInTouchscreen();
   const window = await eventually(fullscreen, 'the kiosk app opens full screen with the keyboard');
   await capture('kiosk');
   await shortcutsDoNothing(window);
   await relaunched(window);
   await escapes();
+  await cornerHold(await eventually(fullscreen, 'the kiosk app is back full screen'));
+  await administratorsKey();
   await startsOverWhenIdle();
 }

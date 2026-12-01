@@ -3,33 +3,33 @@ From: Kristof Imeri <kristof@lanth.me>
 Date: Wed, 25 Nov 2026 17:33:21 +0100
 Subject: [PATCH] compositor: give glass a Rina material
 
-Rina glass blurs like Luca, and on app glass lights the window's
-rounded edges with a narrow rim in the colour of the glass behind it:
-brightest on the corner facing a light above and to the left, fading
-along the two edges that meet there, back at a lower strength on the
-opposite corner, and never gone anywhere along the outline. It never
-bends what is behind a window, since a bend along a long window edge
-looks like a fault in the glass. Apps hear it as its own material,
-draw their own tint over it like over Luca and can ask for it. A third
-frosted wallpaper, barely softened, is there for Rina shell glass that
-blurs only the wallpaper.
+Rina glass blurs like Luca, and on app glass catches a glint along the
+window's rounded edges: a white line 1.2 pixels wide, strong on the
+corner facing a light above and to the left and at 60% on the opposite
+corner, and all but gone along the straight edges between them, so the
+outline isn't drawn. It never bends what is behind a window, since a
+bend along a long window edge looks like a fault in the glass. Apps
+hear it as its own material, draw their own tint over it like over
+Luca and can ask for it. A third frosted wallpaper, the wallpaper
+unblurred at half size, is there for Rina shell glass that blurs only
+the wallpaper.
 
 Upstream-Status: luft-only Kestrel's Rina material
 ---
- src/compositor/compositor.c                   | 18 +++++-
+ src/compositor/compositor.c                   | 18 +++++++-
  src/compositor/meta-background-blur-private.h |  2 +
- src/compositor/meta-background-effect.c       |  5 +-
- src/compositor/meta-background-wallpaper.c    |  8 +++
- src/compositor/meta-glass.h                   |  3 +
- src/compositor/meta-window-corners.c          | 59 ++++++++++++++++++-
+ src/compositor/meta-background-effect.c       |  5 ++-
+ src/compositor/meta-background-wallpaper.c    |  8 ++++
+ src/compositor/meta-glass.h                   |  3 ++
+ src/compositor/meta-window-corners.c          | 45 +++++++++++++++++--
  src/compositor/meta-window-corners.h          |  1 +
- src/meta/compositor.h                         |  5 ++
- src/wayland/meta-wayland-kestrel-glass.c      |  6 ++
- src/wayland/protocol/kestrel-glass-v1.xml     | 19 +++---
- 10 files changed, 113 insertions(+), 13 deletions(-)
+ src/meta/compositor.h                         |  5 +++
+ src/wayland/meta-wayland-kestrel-glass.c      |  6 +++
+ src/wayland/protocol/kestrel-glass-v1.xml     | 19 +++++---
+ 10 files changed, 99 insertions(+), 13 deletions(-)
 
 diff --git a/src/compositor/compositor.c b/src/compositor/compositor.c
-index 04f81917f65277021c4c771440691ec9ad531402..fa40ad3b444e12cf246900659c752d62a3cbfb05 100644
+index 04f81917f65277021c4c771440691ec9ad531402..f6a00b0723d785f616dc25bb46a8905939fa37d6 100644
 --- a/src/compositor/compositor.c
 +++ b/src/compositor/compositor.c
 @@ -151,7 +151,7 @@ typedef struct _MetaCompositorPrivate
@@ -93,7 +93,7 @@ index 04f81917f65277021c4c771440691ec9ad531402..fa40ad3b444e12cf246900659c752d62
  void
  meta_compositor_add_frosted_wallpaper (MetaCompositor     *compositor,
 diff --git a/src/compositor/meta-background-blur-private.h b/src/compositor/meta-background-blur-private.h
-index c76b682c40b769846d299c2fca8cf637def918ac..bd68fe9e00de1812d16d1a5628cef43f1503bbdd 100644
+index c76b682c40b769846d299c2fca8cf637def918ac..76919b960d547c0de9fddb41d95dbfbdd5ad98ea 100644
 --- a/src/compositor/meta-background-blur-private.h
 +++ b/src/compositor/meta-background-blur-private.h
 @@ -146,6 +146,8 @@ void meta_background_apply_corners (const MetaBackgroundPaint *paint,
@@ -106,7 +106,7 @@ index c76b682c40b769846d299c2fca8cf637def918ac..bd68fe9e00de1812d16d1a5628cef43f
                                         CoglPipeline              *pipeline);
  
 diff --git a/src/compositor/meta-background-effect.c b/src/compositor/meta-background-effect.c
-index 0ab5f3ddb72bf977f5269b58d5ce5f8be09cc64e..d4a9d0217270d14424d2bc0d22fd9ff8c82c911d 100644
+index 0ab5f3ddb72bf977f5269b58d5ce5f8be09cc64e..0bbb5e426b615f17cf9425b17c7b2e82f70bc32d 100644
 --- a/src/compositor/meta-background-effect.c
 +++ b/src/compositor/meta-background-effect.c
 @@ -112,7 +112,10 @@ meta_background_apply_corners (const MetaBackgroundPaint *paint,
@@ -122,7 +122,7 @@ index 0ab5f3ddb72bf977f5269b58d5ce5f8be09cc64e..d4a9d0217270d14424d2bc0d22fd9ff8
                               (int) roundf (space->size.height));
  }
 diff --git a/src/compositor/meta-background-wallpaper.c b/src/compositor/meta-background-wallpaper.c
-index f5de599f915959a28bffa23193e4f0f6f81b8bda..a52ea2c4cdf396236d50da014ffc510880c50e42 100644
+index f5de599f915959a28bffa23193e4f0f6f81b8bda..05f663cf6c7dff67ecff63020fa5ac1a64644fc3 100644
 --- a/src/compositor/meta-background-wallpaper.c
 +++ b/src/compositor/meta-background-wallpaper.c
 @@ -59,6 +59,13 @@ meta_background_is_niko (MetaGlassMaterial material)
@@ -148,7 +148,7 @@ index f5de599f915959a28bffa23193e4f0f6f81b8bda..a52ea2c4cdf396236d50da014ffc5108
  }
  
 diff --git a/src/compositor/meta-glass.h b/src/compositor/meta-glass.h
-index 7b1d9b33c33c2dc9b07b1e7945588ff1f69905bf..1ac077d48a7bfca0abe9be64dab36813b80f5d67 100644
+index 7b1d9b33c33c2dc9b07b1e7945588ff1f69905bf..c294975f5e5314bff136009e6c53ed8a969cdc93 100644
 --- a/src/compositor/meta-glass.h
 +++ b/src/compositor/meta-glass.h
 @@ -24,6 +24,8 @@ typedef enum
@@ -167,10 +167,10 @@ index 7b1d9b33c33c2dc9b07b1e7945588ff1f69905bf..1ac077d48a7bfca0abe9be64dab36813
 +  META_GLASS_PREFERENCE_RINA,
  } MetaGlassPreference;
 diff --git a/src/compositor/meta-window-corners.c b/src/compositor/meta-window-corners.c
-index 913c5bd8668ec5399f21dc0134989aa587954274..5bdf1d9ec9bf944cca5ffc414982661d3d42303a 100644
+index 913c5bd8668ec5399f21dc0134989aa587954274..363b3ac7da1157dc47fbb1036363846270848d55 100644
 --- a/src/compositor/meta-window-corners.c
 +++ b/src/compositor/meta-window-corners.c
-@@ -447,6 +447,50 @@ get_shadow_snippet (void)
+@@ -447,6 +447,36 @@ get_shadow_snippet (void)
    return snippet;
  }
  
@@ -195,24 +195,10 @@ index 913c5bd8668ec5399f21dc0134989aa587954274..5bdf1d9ec9bf944cca5ffc414982661d
 +        "cogl_color_out *= clamp(0.5 - distance / pixel, 0.0, 1.0);\n"
 +        "vec2 outward = sign(offset) * (all(greaterThan(q, vec2(0.0))) ? normalize(q) :\n"
 +        "  (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0)));\n"
-+        "float inside = max(-distance, 0.0);\n"
-+        "float width = max(1.2, 1.5 * pixel);\n"
-+        "float facing = dot(normalize(outward + offset / half_size * 1.5), vec2(-0.7071, -0.7071));\n"
-+        "float lobe = pow(abs(facing), 3.0) * (facing > 0.0 ? 1.0 : 0.6);\n"
-+        "float line = clamp(1.0 - inside / width, 0.0, 1.0) +\n"
-+        "  0.21 * clamp(1.0 - inside / (4.0 * width), 0.0, 1.0);\n"
-+        "vec3 color = cogl_color_out.rgb / max(cogl_color_out.a, 0.001);\n"
-+        "float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));\n"
-+        "float groove = smoothstep(0.5 * width, 1.5 * width, inside) *\n"
-+        "  (1.0 - smoothstep(1.5 * width, 3.5 * width, inside));\n"
-+        "float shade = groove * 0.18 * smoothstep(0.45, 0.85, luma) * (1.0 - lobe);\n"
-+        "color = mix(vec3(luma), color, 1.0 + shade) * (1.0 - shade);\n"
-+        "float peak = max(max(color.r, color.g), color.b);\n"
-+        "vec3 hue = mix(vec3(1.0), color / max(peak, 0.001), smoothstep(0.0, 0.08, peak));\n"
-+        "hue = mix(vec3(dot(hue, vec3(0.2126, 0.7152, 0.0722))), hue, 1.3);\n"
-+        "vec3 glare = mix(mix(color, hue, 0.78), vec3(1.0), 0.08 * lobe * lobe);\n"
-+        "color = mix(color, glare, min(line * mix(0.1, 1.0, lobe) * 0.5, 1.0));\n"
-+        "cogl_color_out.rgb = clamp(color, 0.0, 1.0) * cogl_color_out.a;\n");
++        "float facing = pow(max(max(dot(outward, vec2(-0.7071, -0.7071)), 0.0),\n"
++        "                       0.6 * max(dot(outward, vec2(0.7071, 0.7071)), 0.0)), 6.0);\n"
++        "float line = clamp(1.0 - max(-distance, 0.0) / max(1.2, pixel), 0.0, 1.0);\n"
++        "cogl_color_out.rgb = mix(cogl_color_out.rgb, vec3(cogl_color_out.a), 0.6 * facing * line);\n");
 +    }
 +
 +  return snippet;
@@ -221,7 +207,7 @@ index 913c5bd8668ec5399f21dc0134989aa587954274..5bdf1d9ec9bf944cca5ffc414982661d
  void
  meta_window_corners_apply (const MetaWindowCorners *corners,
                             MetaWindowCornerFill     fill,
-@@ -461,9 +505,18 @@ meta_window_corners_apply (const MetaWindowCorners *corners,
+@@ -461,9 +491,18 @@ meta_window_corners_apply (const MetaWindowCorners *corners,
      return;
  
    cogl_pipeline_add_snippet (pipeline, get_vertex_snippet ());
@@ -256,7 +242,7 @@ index e3ebbcd6cfea265f8b94ad3bacabfaca965bdb26..8338977057c91064239a6fde7e1cf52c
  
  void meta_window_corners_set_rounded (gboolean rounded);
 diff --git a/src/meta/compositor.h b/src/meta/compositor.h
-index 1e29fb506a3153e0133e11da211818011bdbacca..88ed52b72b212ca899f0a8fdd7ef7398018fee81 100644
+index 1e29fb506a3153e0133e11da211818011bdbacca..015dd05e7968d805ef189cdae1192feddf00a19f 100644
 --- a/src/meta/compositor.h
 +++ b/src/meta/compositor.h
 @@ -126,12 +126,15 @@ void meta_compositor_get_background_blur_params (MetaCompositor *compositor,
@@ -290,7 +276,7 @@ index 1e29fb506a3153e0133e11da211818011bdbacca..88ed52b72b212ca899f0a8fdd7ef7398
  
  META_EXPORT
 diff --git a/src/wayland/meta-wayland-kestrel-glass.c b/src/wayland/meta-wayland-kestrel-glass.c
-index 39bba81bc5e17df9082a16f97f616f30318784e2..f111b5b368fe0466a22c40b6c8a08527c4dc78f1 100644
+index 39bba81bc5e17df9082a16f97f616f30318784e2..28b5f642af74135aae32ef7e73b97b3aee49e7dc 100644
 --- a/src/wayland/meta-wayland-kestrel-glass.c
 +++ b/src/wayland/meta-wayland-kestrel-glass.c
 @@ -48,6 +48,9 @@ material_of (MetaGlassMaterial material)
@@ -314,7 +300,7 @@ index 39bba81bc5e17df9082a16f97f616f30318784e2..f111b5b368fe0466a22c40b6c8a08527
        set_preference (glass, META_GLASS_PREFERENCE_USER);
        break;
 diff --git a/src/wayland/protocol/kestrel-glass-v1.xml b/src/wayland/protocol/kestrel-glass-v1.xml
-index 8f51209a4be7bf4437890e493b680d9aa1e07c38..0fe97f444b85ab4264d870eb4c0ce705500db981 100644
+index 8f51209a4be7bf4437890e493b680d9aa1e07c38..03c7e5233d64d299a2b21b8e63eae18978ee1ebf 100644
 --- a/src/wayland/protocol/kestrel-glass-v1.xml
 +++ b/src/wayland/protocol/kestrel-glass-v1.xml
 @@ -26,16 +26,18 @@

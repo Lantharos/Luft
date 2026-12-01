@@ -12,7 +12,7 @@ import {settled} from '../lib/wait.js';
 
 const {require, eventually} = checks('glass');
 const KINDS = ['taskbar', 'surfaces', 'windows'] as const;
-const KEYS = [...KINDS, 'blurs', 'wallpaper-on-power-saver'];
+const KEYS = [...KINDS, 'blurs', 'wallpaper-on-power-saver', 'rina-frost'];
 const BACKDROP_COLOR = 'd02020';
 const REDDISH = 60;
 const NIKO_REDDISH = 30;
@@ -166,6 +166,11 @@ export async function run() {
     await settled();
     require(reddish(await centerOf(glass.window)), 'Rina glass on an app window blurs the window behind it');
     await captureSurfaces('rina');
+    settings.set_double('rina-frost', 0.6);
+    await eventually(() => backdrops().every(effect => Math.abs(effect.frost - 0.6) < 0.01), 'Rina glass frosts as its frost is turned up, without a restart');
+    await captureSurfaces('rina-frosted');
+    settings.reset('rina-frost');
+    await eventually(() => backdrops().every(effect => effect.frost === 0), 'Rina glass turns clear again');
 
     choose({taskbar: 'rina', surfaces: 'rina', windows: 'rina'}, 'wallpaper');
     await eventually(() => backdrops().every(effect => effect.style === Shell.BlurStyle.RINA_WALLPAPER),

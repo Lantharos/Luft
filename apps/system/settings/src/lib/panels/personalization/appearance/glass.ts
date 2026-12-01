@@ -11,6 +11,7 @@ export type Glass = {
 	'see-through': GlassStyle;
 	blurs: GlassBlurs;
 	'wallpaper-on-power-saver': boolean;
+	'rina-frost': number;
 };
 
 export function glassSummary(glass: Partial<Glass>): GlassStyle | 'mixed' {

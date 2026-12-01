@@ -61,10 +61,10 @@
  * each mirror and compress what is behind them like a cylindrical lens, toned
  * to the lightness of the glass surface colour.
  *
- * @SHELL_BLUR_STYLE_RINA and @SHELL_BLUR_STYLE_RINA_WALLPAPER bend what is
- * behind them, unblurred, across the whole surface like a lens, frost it
- * lightly with a blur like Luca's, light it along the edge, and bend and light
- * along the edge of every lens added with shell_blur_effect_add_lens() too.
+ * @SHELL_BLUR_STYLE_RINA and @SHELL_BLUR_STYLE_RINA_WALLPAPER show what is
+ * behind them, or the wallpaper, unblurred, and bend it through a bevel along
+ * their edge and the edge of every lens added with
+ * shell_blur_effect_add_lens(), with a glint where the bevel faces the light.
  */
 
 static const gchar *position_glsl_declarations =
@@ -189,7 +189,6 @@ struct _ShellBlurEffect
   ShellBlurRinaSource result;
   ShellBlurRinaSource sharp;
   float open_edges[4];
-  float room[4];
   float scale;
   GPtrArray *lenses;
   ClutterActorBox paint_box;
@@ -229,11 +228,10 @@ struct _ShellBlurEffect
   float brightness;
   int radius;
   gboolean fluted;
+  float frost;
 };
 
 G_DEFINE_TYPE (ShellBlurEffect, shell_blur_effect, CLUTTER_TYPE_EFFECT)
-
-static GList *surfaces;
 
 enum {
   PROP_0,
@@ -246,6 +244,7 @@ enum {
   PROP_MODE,
   PROP_STYLE,
   PROP_FLUTED,
+  PROP_FROST,
   N_PROPS
 };
 
@@ -590,8 +589,8 @@ update_brightness (ShellBlurEffect           *self,
                                 background && is_niko (self->style) ? NIKO_SPECKLE : 0.f);
   if (self->fluted)
     shell_blur_set_flutes (pipeline, meta_compositor_get_glass_surface (get_compositor (), &luminosity));
-  shell_blur_rina_set_uniforms (pipeline, rina ? self->scale : 0.f, map, frosted, sharp,
-                                self->open_edges, self->room, self->actor, self->lenses);
+  shell_blur_rina_set_uniforms (pipeline, rina ? self->scale : 0.f, map, self->frost, frosted, sharp,
+                                self->open_edges, self->actor, self->lenses);
 
   cogl_color_init_from_4f (&color,
                            paint_opacity / 255.0, paint_opacity / 255.0,
@@ -682,84 +681,7 @@ show_result_area (ShellBlurEffect *self)
 static float
 blur_reach (ShellBlurEffect *self)
 {
-  return ceilf (1.5f * self->radius);
-}
-
-static float
-lens_band (ShellBlurEffect *self)
-{
-  float width, height;
-
-  if (self->mode != SHELL_BLUR_MODE_BACKGROUND || !is_rina (self->style))
-    return 0.f;
-
-  clutter_actor_get_size (self->actor, &width, &height);
-  return shell_blur_rina_reach (self->corner_radius, width, height);
-}
-
-static gboolean
-lies_beside (ShellBlurEffect *self,
-             ShellBlurEffect *other)
-{
-  return other != self && other->mode == SHELL_BLUR_MODE_BACKGROUND &&
-    clutter_actor_is_mapped (other->actor) &&
-    clutter_actor_get_paint_opacity (other->actor) > 0 &&
-    !clutter_actor_contains (other->actor, self->actor) &&
-    !clutter_actor_contains (self->actor, other->actor);
-}
-
-static void
-find_room (ShellBlurEffect *self)
-{
-  float reach = lens_band (self);
-  graphene_rect_t own, grown;
-  GList *l;
-
-  self->room[0] = self->room[1] = self->room[2] = self->room[3] = reach;
-  if (self->style != SHELL_BLUR_STYLE_RINA)
-    return;
-
-  clutter_actor_get_transformed_extents (self->actor, &own);
-  graphene_rect_inset_r (&own, -reach, -reach, &grown);
-  for (l = surfaces; l; l = l->next)
-    {
-      ShellBlurEffect *other = l->data;
-      graphene_rect_t box;
-      float left, top, right, bottom;
-
-      if (!lies_beside (self, other))
-        continue;
-
-      clutter_actor_get_transformed_extents (other->actor, &box);
-      if (!graphene_rect_intersection (&grown, &box, NULL))
-        continue;
-
-      left = own.origin.x - (box.origin.x + box.size.width);
-      top = own.origin.y - (box.origin.y + box.size.height);
-      right = box.origin.x - (own.origin.x + own.size.width);
-      bottom = box.origin.y - (own.origin.y + own.size.height);
-      if (left >= 0.f)
-        self->room[0] = MIN (self->room[0], left);
-      if (top >= 0.f)
-        self->room[1] = MIN (self->room[1], top);
-      if (right >= 0.f)
-        self->room[2] = MIN (self->room[2], right);
-      if (bottom >= 0.f)
-        self->room[3] = MIN (self->room[3], bottom);
-    }
-}
-
-static void
-pad_area (ClutterPaintContext *paint_context,
-          ClutterActorBox     *area,
-          float                pad)
-{
-  CoglFramebuffer *framebuffer = clutter_paint_context_get_framebuffer (paint_context);
-
-  area->x1 = MIN (area->x1, MAX (area->x1 - pad, 0.f));
-  area->y1 = MIN (area->y1, MAX (area->y1 - pad, 0.f));
-  area->x2 = MAX (area->x2, MIN (area->x2 + pad, cogl_framebuffer_get_width (framebuffer)));
-  area->y2 = MAX (area->y2, MIN (area->y2 + pad, cogl_framebuffer_get_height (framebuffer)));
+  return is_rina (self->style) ? 1.f : ceilf (1.5f * self->radius);
 }
 
 static void
@@ -792,9 +714,6 @@ shell_blur_effect_set_actor (ClutterActorMeta *meta,
 
   /* we keep a back pointer here, to avoid going through the ActorMeta */
   self->actor = clutter_actor_meta_get_actor (meta);
-  surfaces = g_list_remove (surfaces, self);
-  if (self->actor)
-    surfaces = g_list_prepend (surfaces, self);
   sync_spread (self);
 }
 
@@ -1149,7 +1068,8 @@ show_texture (CoglPipeline *pipeline,
 static CoglPipeline *
 wallpaper_pipeline (ShellBlurEffect *self,
                     unsigned int     index,
-                    CoglTexture     *texture)
+                    CoglTexture     *texture,
+                    CoglTexture     *sharp)
 {
   CoglPipeline *pipeline;
 
@@ -1159,8 +1079,7 @@ wallpaper_pipeline (ShellBlurEffect *self,
 
   pipeline = g_ptr_array_index (self->wallpaper_pipelines, index);
   show_texture (pipeline, 0, texture);
-  if (is_rina (self->style))
-    show_texture (pipeline, SHELL_BLUR_RINA_SHARP_LAYER, texture);
+  show_texture (pipeline, SHELL_BLUR_RINA_SHARP_LAYER, sharp);
   return pipeline;
 }
 
@@ -1171,13 +1090,12 @@ wallpaper_frost (ShellBlurStyle style)
     {
     case SHELL_BLUR_STYLE_MARIS:
       return META_WALLPAPER_FROST_WIDE;
-    case SHELL_BLUR_STYLE_RINA_WALLPAPER:
-      return META_WALLPAPER_FROST_CLEAR;
     case SHELL_BLUR_STYLE_LUCA:
     case SHELL_BLUR_STYLE_WALLPAPER:
     case SHELL_BLUR_STYLE_NIKO:
     case SHELL_BLUR_STYLE_NIKO_WALLPAPER:
     case SHELL_BLUR_STYLE_RINA:
+    case SHELL_BLUR_STYLE_RINA_WALLPAPER:
       break;
     }
 
@@ -1220,6 +1138,18 @@ start_wallpaper_pieces (ShellBlurEffect *self,
   return TRUE;
 }
 
+static CoglTexture *
+sharp_wallpaper (ShellBlurEffect *self,
+                 unsigned int     index)
+{
+  MtkRectangle area;
+
+  if (!is_rina (self->style))
+    return NULL;
+
+  return meta_compositor_get_frosted_wallpaper (get_compositor (), META_WALLPAPER_FROST_CLEAR, index, &area);
+}
+
 static gboolean
 next_wallpaper_piece (ShellBlurEffect *self,
                       WallpaperPieces *pieces,
@@ -1253,7 +1183,7 @@ next_wallpaper_piece (ShellBlurEffect *self,
       piece->map[3] = (piece->box.y2 - piece->box.y1) / (piece->coords[3] - piece->coords[1]);
       piece->map[0] = piece->box.x1 - piece->coords[0] * piece->map[2];
       piece->map[1] = piece->box.y1 - piece->coords[1] * piece->map[3];
-      piece->pipeline = wallpaper_pipeline (self, index, piece->texture);
+      piece->pipeline = wallpaper_pipeline (self, index, piece->texture, sharp_wallpaper (self, index));
       return TRUE;
     }
 
@@ -1275,7 +1205,7 @@ paint_wallpaper (ShellBlurEffect  *self,
     {
       g_autoptr (ClutterPaintNode) wallpaper_node = NULL;
 
-      update_brightness (self, piece.pipeline, piece.map, NULL, &WHOLE, paint_opacity);
+      update_brightness (self, piece.pipeline, piece.map, &WHOLE, &WHOLE, paint_opacity);
       wallpaper_node = clutter_pipeline_node_new (piece.pipeline);
       clutter_paint_node_set_static_name (wallpaper_node, "ShellBlurEffect (wallpaper)");
       clutter_paint_node_add_child (node, wallpaper_node);
@@ -1318,7 +1248,6 @@ paint_live (ShellBlurEffect         *self,
   if (self->mode == SHELL_BLUR_MODE_BACKGROUND &&
       !fit_to_framebuffer (paint_context, &area))
     return FALSE;
-  pad_area (paint_context, &area, ceilf (lens_band (self) * scale));
 
   if (!update_framebuffers (self, &area))
     return FALSE;
@@ -1327,7 +1256,7 @@ paint_live (ShellBlurEffect         *self,
 
   if (self->mode == SHELL_BLUR_MODE_BACKGROUND)
     {
-      shell_backdrop_spread_set_reach (self->spread, blur_reach (self), lens_band (self));
+      shell_backdrop_spread_set_reach (self->spread, blur_reach (self));
       backdrop = shell_backdrop_capture (self->backdrops, self->actor,
                                          paint_context, &actor_box, &area,
                                          scale, shown_area, &background_changed);
@@ -1343,9 +1272,10 @@ paint_live (ShellBlurEffect         *self,
         g_hash_table_remove (self->backdrops, NULL);
     }
 
-  if (!needs_repaint (self, flags, background_changed))
+  if ((is_rina (self->style) && self->frost <= 0.f) || !needs_repaint (self, flags, background_changed))
     {
       add_blurred_pipeline (self, node, paint_opacity);
+      self->cache_flags |= BLUR_APPLIED;
       return TRUE;
     }
 
@@ -1388,7 +1318,6 @@ shell_blur_effect_paint_node (ClutterEffect           *effect,
     }
 
   lit_by_rina = is_rina (self->style) && find_open_edges (self, self->open_edges);
-  find_room (self);
   self->scale = stage_to_framebuffer (self, paint_context, &offset_x, &offset_y);
   if (!is_live (self->style))
     paint_wallpaper (self, node, paint_opacity);
@@ -1401,26 +1330,6 @@ shell_blur_effect_paint_node (ClutterEffect           *effect,
   add_actor_node (self, node, -1);
   if (!lit_by_rina)
     shell_blur_add_outline (self->actor, node, &self->outline, self->corner_radius, paint_opacity);
-}
-
-static gboolean
-shell_blur_effect_modify_paint_volume (ClutterEffect      *effect,
-                                       ClutterPaintVolume *volume)
-{
-  ShellBlurEffect *self = SHELL_BLUR_EFFECT (effect);
-  float band = lens_band (self);
-  graphene_point3d_t origin;
-
-  if (band <= 0.f)
-    return TRUE;
-
-  clutter_paint_volume_get_origin (volume, &origin);
-  origin.x -= band;
-  origin.y -= band;
-  clutter_paint_volume_set_origin (volume, &origin);
-  clutter_paint_volume_set_width (volume, clutter_paint_volume_get_width (volume) + 2.f * band);
-  clutter_paint_volume_set_height (volume, clutter_paint_volume_get_height (volume) + 2.f * band);
-  return TRUE;
 }
 
 static void
@@ -1436,7 +1345,6 @@ shell_blur_effect_finalize (GObject *object)
 {
   ShellBlurEffect *self = (ShellBlurEffect *)object;
 
-  surfaces = g_list_remove (surfaces, self);
   clear_graphics (self);
   g_clear_pointer (&self->wallpaper_pipelines, g_ptr_array_unref);
   g_clear_pointer (&self->backdrops, g_hash_table_unref);
@@ -1444,6 +1352,21 @@ shell_blur_effect_finalize (GObject *object)
   g_clear_pointer (&self->spread, shell_backdrop_spread_free);
 
   G_OBJECT_CLASS (shell_blur_effect_parent_class)->finalize (object);
+}
+
+static void
+set_frost (ShellBlurEffect *self,
+           float            frost)
+{
+  if (self->frost == frost)
+    return;
+
+  if ((self->frost > 0.f) != (frost > 0.f))
+    self->cache_flags &= ~BLUR_APPLIED;
+  self->frost = frost;
+  if (self->actor)
+    clutter_effect_queue_repaint (CLUTTER_EFFECT (self));
+  g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_FROST]);
 }
 
 static void
@@ -1490,6 +1413,10 @@ shell_blur_effect_get_property (GObject    *object,
 
     case PROP_FLUTED:
       g_value_set_boolean (value, self->fluted);
+      break;
+
+    case PROP_FROST:
+      g_value_set_float (value, self->frost);
       break;
 
     default:
@@ -1569,6 +1496,10 @@ shell_blur_effect_set_property (GObject      *object,
       self->fluted = g_value_get_boolean (value);
       break;
 
+    case PROP_FROST:
+      set_frost (self, g_value_get_float (value));
+      break;
+
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
     }
@@ -1600,7 +1531,6 @@ shell_blur_effect_class_init (ShellBlurEffectClass *klass)
   meta_class->set_actor = shell_blur_effect_set_actor;
 
   effect_class->paint_node = shell_blur_effect_paint_node;
-  effect_class->modify_paint_volume = shell_blur_effect_modify_paint_volume;
   effect_class->unrealize = shell_blur_effect_unrealize;
 
   properties[PROP_RADIUS] =
@@ -1649,6 +1579,11 @@ shell_blur_effect_class_init (ShellBlurEffectClass *klass)
     g_param_spec_boolean ("fluted", NULL, NULL,
                           FALSE,
                           G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
+
+  properties[PROP_FROST] =
+    g_param_spec_float ("frost", NULL, NULL,
+                        0.f, 1.f, 0.f,
+                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | G_PARAM_EXPLICIT_NOTIFY);
 
   g_object_class_install_properties (object_class, N_PROPS, properties);
 }
@@ -1945,7 +1880,7 @@ paint_wallpaper_layer (ShellBlurEffect       *self,
       coords[3] = (shown.y2 - piece.map[1]) / piece.map[3];
 
       pipeline = layer_pipeline (copies, piece.pipeline, prepare, data);
-      update_brightness (self, pipeline, piece.map, NULL, &WHOLE, opacity);
+      update_brightness (self, pipeline, piece.map, &WHOLE, &WHOLE, opacity);
       add_layer_node (node, pipeline, &part, coords, shapes, prepare, data);
     }
 }

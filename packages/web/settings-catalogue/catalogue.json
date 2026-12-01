@@ -122,6 +122,13 @@
 			"key": "com.lantharos.kestrel.glass wallpaper-on-power-saver"
 		},
 		{
+			"id": "appearance.glass-frost",
+			"page": "appearance",
+			"title": "settings-appearance-glass-frost",
+			"key": "com.lantharos.kestrel.glass rina-frost",
+			"range": { "min": 0, "max": 1 }
+		},
+		{
 			"id": "appearance.desktop-icons",
 			"page": "appearance",
 			"title": "settings-desktop-icons",

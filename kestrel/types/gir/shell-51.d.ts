@@ -445,6 +445,7 @@ export namespace Shell {
             "notify::corner-radius": (pspec: GObject.ParamSpec) => void;
             "notify::dark-lift": (pspec: GObject.ParamSpec) => void;
             "notify::fluted": (pspec: GObject.ParamSpec) => void;
+            "notify::frost": (pspec: GObject.ParamSpec) => void;
             "notify::mode": (pspec: GObject.ParamSpec) => void;
             "notify::radius": (pspec: GObject.ParamSpec) => void;
             "notify::saturation": (pspec: GObject.ParamSpec) => void;
@@ -464,6 +465,7 @@ export namespace Shell {
             dark_lift: number;
             darkLift: number;
             fluted: boolean;
+            frost: number;
             mode: BlurMode;
             radius: number;
             saturation: number;
@@ -497,6 +499,9 @@ export namespace Shell {
         set darkLift(val: number);
 
         get fluted(): boolean;
+
+        get frost(): number;
+        set frost(val: number);
 
         get mode(): BlurMode;
         set mode(val: BlurMode);

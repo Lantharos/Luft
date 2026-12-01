@@ -22,7 +22,6 @@ export type GlassKind = 'taskbar' | 'surfaces' | 'windows' | 'see-through';
 
 const LUCA_RADIUS = 30;
 const NIKO_RADIUS = 60;
-const RINA_RADIUS = 4;
 
 const surfaces = new Set<Backdrop>();
 const cornered = new Set<Backdrop>();
@@ -35,6 +34,7 @@ const styles: Record<GlassKind, Shell.BlurStyle> = {
 };
 let solid = false;
 let square = false;
+let rinaFrost = 0;
 
 function makeSolid({ actor, effect, corners }: Backdrop, enabled: boolean): void {
   effect.enabled = !enabled;
@@ -83,8 +83,6 @@ function followTheme(actor: St.Widget, effect: Shell.BlurEffect): void {
 const RADII: Partial<Record<Shell.BlurStyle, number>> = {
   [Shell.BlurStyle.NIKO]: NIKO_RADIUS,
   [Shell.BlurStyle.NIKO_WALLPAPER]: NIKO_RADIUS,
-  [Shell.BlurStyle.RINA]: RINA_RADIUS,
-  [Shell.BlurStyle.RINA_WALLPAPER]: RINA_RADIUS,
 };
 
 function blurRadius(kind: GlassKind): number {
@@ -94,6 +92,12 @@ function blurRadius(kind: GlassKind): number {
 function applyStyle(effect: Shell.BlurEffect, kind: GlassKind): void {
   effect.style = styles[kind];
   effect.radius = blurRadius(kind);
+  effect.frost = rinaFrost;
+}
+
+export function setRinaFrost(value: number): void {
+  rinaFrost = value;
+  for (const effect of backdrops.keys()) effect.frost = rinaFrost;
 }
 
 export function setGlassStyle(kind: GlassKind, style: Shell.BlurStyle): void {

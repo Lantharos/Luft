@@ -8,7 +8,7 @@ import { fromHex, type Rgb } from '../color.js';
 import { setLuminosity, type Channels } from './blend.js';
 import { WallpaperFrost, type FrostKind } from '../../core/stage/background/wallpaperFrost.js';
 import { PlaybackConditions } from '../../desktop/wallpaper/conditions.js';
-import { repaintWallpaperGlass, setGlassStyle, type GlassKind } from './kestrelGlass.js';
+import { repaintWallpaperGlass, setGlassStyle, setRinaFrost, type GlassKind } from './kestrelGlass.js';
 
 const KINDS: GlassKind[] = ['taskbar', 'surfaces', 'windows', 'see-through'];
 const MARIS = { luminosity: 1, cover: { dark: 0.8, light: 0.5 } };
@@ -109,7 +109,7 @@ export class GlassStyles {
       case Meta.GlassStyle.NIKO:
         return frosted ? Shell.BlurStyle.NIKO_WALLPAPER : Shell.BlurStyle.NIKO;
       case Meta.GlassStyle.RINA:
-        return wallpaperOnly && this.clear.ready ? Shell.BlurStyle.RINA_WALLPAPER : Shell.BlurStyle.RINA;
+        return frosted && this.clear.ready ? Shell.BlurStyle.RINA_WALLPAPER : Shell.BlurStyle.RINA;
       default:
         return frosted ? Shell.BlurStyle.WALLPAPER : Shell.BlurStyle.LUCA;
     }
@@ -120,6 +120,7 @@ export class GlassStyles {
     this.blurred.want(wallpaperOnly);
     this.clear.want(wallpaperOnly && KINDS.some(kind => this.chosen(kind) === Meta.GlassStyle.RINA));
     this.wide.want(KINDS.some(kind => this.chosen(kind) === Meta.GlassStyle.MARIS) || global.compositor.get_maris_requested());
+    setRinaFrost(this.settings.get_double('rina-frost'));
     for (const kind of KINDS) setGlassStyle(kind, this.shellStyle(kind, this.blursWallpaperOnly(kind, wallpaperOnly)));
     global.compositor.set_glass(this.chosen('windows'), this.chosen('surfaces'), wallpaperOnly);
   }

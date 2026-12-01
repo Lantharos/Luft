@@ -15,22 +15,22 @@
     <key name="taskbar" enum="com.lantharos.kestrel.GlassStyle">
       <default>'niko'</default>
       <summary>How the taskbar's glass looks</summary>
-      <description>“luca” is glass that blurs what is behind it, “maris” the surface colour with a hint of the wallpaper, “niko” glass that blurs what is behind it in the lightness of the surface colour, “rina” clear glass that bends what is behind it like a lens.</description>
+      <description>“luca” is glass that blurs what is behind it, “maris” the surface colour with a hint of the wallpaper, “niko” glass that blurs what is behind it in the lightness of the surface colour, “rina” clear glass whose edges bend what is behind it.</description>
     </key>
     <key name="surfaces" enum="com.lantharos.kestrel.GlassStyle">
       <default>'niko'</default>
       <summary>How the glass of Gust, panels and menus looks</summary>
-      <description>“luca” is glass that blurs what is behind it, “maris” the surface colour with a hint of the wallpaper, “niko” glass that blurs what is behind it in the lightness of the surface colour, “rina” clear glass that bends what is behind it like a lens. Apps’ popovers and palettes follow it too.</description>
+      <description>“luca” is glass that blurs what is behind it, “maris” the surface colour with a hint of the wallpaper, “niko” glass that blurs what is behind it in the lightness of the surface colour, “rina” clear glass whose edges bend what is behind it. Apps’ popovers and palettes follow it too.</description>
     </key>
     <key name="windows" enum="com.lantharos.kestrel.GlassStyle">
       <default>'niko'</default>
       <summary>How the glass of app windows looks</summary>
-      <description>“luca” is glass that blurs what is behind it, “maris” the surface colour with a hint of the wallpaper, “niko” glass that blurs what is behind it in the lightness of the surface colour, “rina” clear glass that bends what is behind it along its edges.</description>
+      <description>“luca” is glass that blurs what is behind it, “maris” the surface colour with a hint of the wallpaper, “niko” glass that blurs what is behind it in the lightness of the surface colour, “rina” glass that blurs what is behind it and catches a glint on its corners.</description>
     </key>
     <key name="see-through" enum="com.lantharos.kestrel.GlassStyle">
       <default>'niko'</default>
       <summary>How the glass behind see-through windows looks</summary>
-      <description>“luca” is glass that blurs what is behind it, “maris” the surface colour with a hint of the wallpaper, “niko” glass that blurs what is behind it in the lightness of the surface colour, “rina” clear glass that bends what is behind it like a lens.</description>
+      <description>“luca” is glass that blurs what is behind it, “maris” the surface colour with a hint of the wallpaper, “niko” glass that blurs what is behind it in the lightness of the surface colour, “rina” clear glass whose edges bend what is behind it.</description>
     </key>
     <key name="blurs" enum="com.lantharos.kestrel.GlassBlurs">
       <default>'wallpaper'</default>
@@ -40,6 +40,12 @@
     <key name="wallpaper-on-power-saver" type="b">
       <default>true</default>
       <summary>Whether glass blurs only the wallpaper while the power saver is on</summary>
+    </key>
+    <key name="rina-frost" type="d">
+      <range min="0" max="1"/>
+      <default>0</default>
+      <summary>How frosted Rina glass is</summary>
+      <description>0 is clear glass that shows what is behind it sharp, 1 shows Luca’s blur through it. Its edges bend the same at every value.</description>
     </key>
   </schema>
 </schemalist>

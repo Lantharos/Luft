@@ -19,9 +19,12 @@ fi
 place 755 "$here/check.sh" /usr/libexec/locksmith-check
 place 644 "$here/locksmith-check.service" /usr/lib/systemd/system/locksmith-check.service
 place 644 "$here/check.rules" /etc/polkit-1/rules.d/90-locksmith-check.rules
+place 644 "$here/organization.toml" /usr/share/locksmith-check/organization.toml
 build_check_image "$(base_image)" "$image_name-locksmith-check" "$setup"
 make_root_drive "$image_name-locksmith-check"
 relabel_root_drive "$serial.relabel"
 
-CPUS=2 MEMORY=3072 SELINUX="selinux=1 enforcing=1" boot_root_drive "$serial" 10
+truncate -s 16M "$vm/stick.img"
+CPUS=2 MEMORY=3072 SELINUX="selinux=1 enforcing=1" boot_root_drive "$serial" 10 \
+  -device qemu-xhci,id=check -drive "if=none,id=stick,format=raw,file=$vm/stick.img" -device usb-storage,bus=check.0,drive=stick,serial=STICK
 expect_in_log "$serial" locksmith-check "PASS everything"

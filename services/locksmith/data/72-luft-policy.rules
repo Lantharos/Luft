@@ -1,0 +1,3 @@
+SUBSYSTEM=="video4linux|media", TEST=="/run/luft/policy/camera-off", TAG-="uaccess", GROUP="root", MODE="0600"
+SUBSYSTEM=="sound", KERNEL=="pcmC*D*c", TEST=="/run/luft/policy/microphone-off", TAG-="uaccess", GROUP="root", MODE="0600"
+ACTION!="remove", SUBSYSTEM=="block", ENV{ID_BUS}=="usb", TEST=="/run/luft/policy/usb-read-only", RUN+="/usr/sbin/blockdev --setro $devnode"

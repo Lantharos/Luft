@@ -70,12 +70,17 @@ session_settings() {
 }
 
 create_user() { runuser -u checker -- busctl call "${accounts[@]}" CreateUser ssi policy-made "Policy made" 0; }
+refuses_accounts() {
+  create_user > /dev/null 2>&1 || return 0
+  userdel -r policy-made 2> /dev/null
+  return 1
+}
 
 account_changes() {
   decide $'[accounts]\nadd = false'
   eventually "locksmith writes the polkit rule" test -f "$rules"
   [[ "$(stat -c %C "$rules")" == *:policykit_var_run_t:* ]] || fail "$rules is labelled $(stat -c %C "$rules")"
-  eventually "polkit refuses adding accounts under the policy" sh -c "! runuser -u checker -- busctl call ${accounts[*]} CreateUser ssi policy-made 'Policy made' 0 2> /dev/null"
+  eventually "polkit refuses adding accounts under the policy" refuses_accounts
   rm "$policy"
   eventually "locksmith takes the polkit rule away" test ! -e "$rules"
   eventually "adding accounts works again once the policy is gone" create_user > /dev/null
@@ -108,11 +113,36 @@ required_encryption() {
   say "ok: the policy starts trustd when it changes, which refuses calling off required encryption"
 }
 
+organization() {
+  local stick
+  stick="$(readlink -f /dev/disk/by-id/usb-*STICK*-0:0 2> /dev/null | head -n 1)"
+  [[ -b "$stick" && "$(blockdev --getro "$stick")" == 0 ]] || fail "the USB stick isn't there, or is read-only before the policy"
+  decide "$(cat /usr/share/locksmith-check/organization.toml)"
+  chmod 600 "$policy"
+  eventually "locksmith raises the device flags" sh -c 'test -f /run/luft/policy/usb-read-only && test -f /run/luft/policy/camera-off'
+  eventually "a USB drive turns read-only" sh -c "[ \"\$(blockdev --getro $stick)\" = 1 ]"
+  eventually "Bluetooth is masked" sh -c '[ "$(systemctl show -P LoadState bluetooth.service)" = masked ]'
+  eventually "the time zone is the policy's" sh -c '[ "$(timedatectl show -P Timezone)" = Europe/Tirane ]'
+  reads /org/gnome/desktop/background/picture-uri "'file:///usr/share/backgrounds/locksmith-check.png'" || fail "the wallpaper isn't locked"
+  grep -q 'com.lantharos.installer.erase' "$rules" && grep -q 'timedate1.set-timezone' "$rules" || fail "the polkit rules miss erasing or the time zone: $(cat "$rules")"
+  eventually "the policy's Wi-Fi network is handed to NetworkManager" sh -c 'nmcli -g NAME connection show | grep -qx "Locksmith Guest"'
+  [[ "$(stat -c %a /run/NetworkManager/system-connections/luft-policy-locksmith-guest.nmconnection)" == 600 ]] || fail "the Wi-Fi keyfile can be read by others"
+  eventually "the policy's certificate authority is trusted" sh -c "trust list --filter=ca-anchors | grep -q 'Locksmith Check CA'"
+  [[ -f /run/luft/policy/share/applications/org.example.Hidden.desktop ]] || fail "the hidden app has no hidden launcher"
+  ! grep -q 'never-published' "$published" || fail "the published policy holds the Wi-Fi password"
+  rm "$policy"
+  eventually "the device flags come down" sh -c '! test -e /run/luft/policy/camera-off'
+  eventually "Bluetooth comes back" sh -c '[ "$(systemctl show -P LoadState bluetooth.service)" = loaded ]'
+  eventually "the Wi-Fi network goes again" sh -c '! nmcli -g NAME connection show | grep -qx "Locksmith Guest"'
+  eventually "the certificate authority is no longer trusted once the policy lets it go" sh -c "! trust list --filter=ca-anchors | grep -q 'Locksmith Check CA'"
+  say "ok: devices, Bluetooth, the time zone, the wallpaper, networks, certificates and hidden apps follow the policy, and secrets stay unpublished"
+}
+
 no_denials() {
   local denied
   denied="$(journalctl -b -k --no-pager -o cat -g 'avc: +denied')"
   [[ -z "$denied" ]] || echo "$denied" > /dev/console
-  ! grep -qE 'comm="(locksmith|dconf|polkitd|kestrel-greeter|trustd)"' <<< "$denied" || fail "SELinux denied the policy something"
+  ! grep -qE 'comm="(locksmith|dconf|polkitd|kestrel-greeter|trustd|udevadm|systemctl|nmcli|update-ca-trust|p11-kit|timedatectl)"' <<< "$denied" || fail "SELinux denied the policy something"
   say "ok: SELinux enforcing, nothing of the policy's denied"
 }
 
@@ -122,6 +152,7 @@ session_settings
 account_changes
 automatic_sign_in
 required_encryption
+organization
 no_denials
 say "PASS everything"
 systemctl poweroff

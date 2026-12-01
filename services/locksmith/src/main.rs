@@ -1,5 +1,10 @@
+mod apps;
 mod dconf;
+mod devices;
+mod network;
 mod polkit;
+mod printers;
+mod region;
 mod sessions;
 
 use std::fs::{self, OpenOptions};
@@ -14,19 +19,47 @@ const PUBLISHED: &str = "/run/luft/policy/policy.json";
 const DATABASE: &str = "/etc/dconf/db/luft_policy";
 const KEYFILES: &str = "/run/luft/policy/keyfiles";
 const RULES: &str = "/run/polkit-1/rules.d/00-luft-policy.rules";
+const PRINTERS: &str = "printers";
+const PRINTERS_UNIT: &str = "locksmith-printers.service";
+
+type Step = (&'static str, fn(&Policy) -> Result<()>);
 
 fn main() -> ExitCode {
     let policy = Policy::load();
-    let applied = publish(&policy)
-        .and_then(|()| lock_settings(&policy))
-        .and_then(|()| lock_accounts(&policy));
-    match applied {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(error) => {
-            eprintln!("{error:#}");
-            ExitCode::FAILURE
+    let steps: Vec<Step> = if std::env::args().nth(1).as_deref() == Some(PRINTERS) {
+        vec![("printers", printers::apply)]
+    } else {
+        vec![
+            ("the published policy", publish),
+            ("desktop settings", lock_settings),
+            ("polkit rules", lock_actions),
+            ("apps", apps::hide),
+            ("devices", devices::apply),
+            ("networks", network::connections),
+            ("certificates", network::certificates),
+            ("time zone and language", region::apply),
+            ("printers", add_printers),
+        ]
+    };
+    let mut applied = ExitCode::SUCCESS;
+    for (what, step) in steps {
+        if let Err(error) = step(&policy) {
+            eprintln!("Couldn't apply the policy for {what}: {error:#}");
+            applied = ExitCode::FAILURE;
         }
     }
+    applied
+}
+
+pub fn run(program: &str, arguments: &[&str]) -> Result<()> {
+    let status = Command::new(program)
+        .args(arguments)
+        .status()
+        .with_context(|| format!("Running {program}"))?;
+    if !status.success() {
+        bail!("{program} {} failed: {status}", arguments.join(" "));
+    }
+    Ok(())
 }
 
 fn replace(path: &str, text: &str) -> Result<()> {
@@ -35,10 +68,11 @@ fn replace(path: &str, text: &str) -> Result<()> {
     fs::rename(&staged, path).with_context(|| format!("Replacing {path}"))
 }
 
-fn remove(path: &str) -> Result<()> {
+pub fn remove(path: impl AsRef<Path>) -> Result<()> {
+    let path = path.as_ref();
     match fs::remove_file(path) {
         Err(error) if error.kind() != io::ErrorKind::NotFound => {
-            Err(error).with_context(|| format!("Removing {path}"))
+            Err(error).with_context(|| format!("Removing {}", path.display()))
         }
         _ => Ok(()),
     }
@@ -49,11 +83,18 @@ fn publish(policy: &Policy) -> Result<()> {
     replace(PUBLISHED, &text)
 }
 
-fn lock_accounts(policy: &Policy) -> Result<()> {
-    match polkit::rules(&policy.accounts) {
+fn lock_actions(policy: &Policy) -> Result<()> {
+    match polkit::rules(policy) {
         Some(rules) => replace(RULES, &rules),
         None => remove(RULES),
     }
+}
+
+fn add_printers(policy: &Policy) -> Result<()> {
+    if policy.printers.is_empty() && !Path::new(printers::ADDED).exists() {
+        return Ok(());
+    }
+    run("systemctl", &["start", "--no-block", PRINTERS_UNIT])
 }
 
 fn lock_settings(policy: &Policy) -> Result<()> {

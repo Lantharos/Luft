@@ -6,14 +6,31 @@ use luft_policy::Policy;
 const SCREENSAVER: &str = "org/gnome/desktop/screensaver";
 const SESSION: &str = "org/gnome/desktop/session";
 const POST: &str = "com/lantharos/kestrel/post";
+const BACKGROUND: &str = "org/gnome/desktop/background";
+const DATETIME: &str = "org/gnome/desktop/datetime";
 
 /// Every key the policy can lock, so sessions hear about each of them when the policy changes.
-pub const LOCKABLE: [(&str, &str); 4] = [
+pub const LOCKABLE: [(&str, &str); 7] = [
     (SCREENSAVER, "lock-enabled"),
     (SCREENSAVER, "lock-delay"),
     (SESSION, "idle-delay"),
     (POST, "visibility"),
+    (BACKGROUND, "picture-uri"),
+    (BACKGROUND, "picture-uri-dark"),
+    (DATETIME, "automatic-timezone"),
 ];
+
+fn text(value: &str) -> String {
+    format!("'{}'", value.replace('\\', "\\\\").replace('\'', "\\'"))
+}
+
+fn uri(picture: &str) -> String {
+    if picture.contains("://") {
+        picture.to_owned()
+    } else {
+        format!("file://{picture}")
+    }
+}
 
 /// A desktop setting the policy decides, with its value as GVariant text.
 #[derive(Debug, PartialEq, Eq)]
@@ -45,8 +62,22 @@ pub fn locked(policy: &Policy) -> Vec<Locked> {
         key: "visibility",
         value: format!("'{}'", visibility.name()),
     });
-    [enabled, lock_after, screen_off, visibility]
+    let wallpaper = policy.appearance.wallpaper.as_deref().map(uri);
+    let pictures = ["picture-uri", "picture-uri-dark"].map(|key| {
+        wallpaper.as_deref().map(|wallpaper| Locked {
+            folder: BACKGROUND,
+            key,
+            value: text(wallpaper),
+        })
+    });
+    let automatic_zone = policy.region.time_zone.as_ref().map(|_| Locked {
+        folder: DATETIME,
+        key: "automatic-timezone",
+        value: "false".to_owned(),
+    });
+    [enabled, lock_after, screen_off, visibility, automatic_zone]
         .into_iter()
+        .chain(pictures)
         .flatten()
         .collect()
 }
@@ -78,7 +109,7 @@ pub fn locks(locked: &[Locked]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use luft_policy::{NearbySharingPolicy, ScreenLockPolicy, Visibility};
+    use luft_policy::{AppearancePolicy, NearbySharingPolicy, ScreenLockPolicy, Visibility};
 
     use super::*;
 
@@ -93,15 +124,18 @@ mod tests {
             nearby_sharing: NearbySharingPolicy {
                 visible_to: Some(Visibility::NoOne),
             },
+            appearance: AppearancePolicy {
+                wallpaper: Some("/usr/share/backgrounds/Acme's.jpg".into()),
+            },
             ..Policy::default()
         });
         assert_eq!(
             keyfile(&locked),
-            "[com/lantharos/kestrel/post]\nvisibility='no-one'\n\n[org/gnome/desktop/screensaver]\nlock-enabled=true\n\n[org/gnome/desktop/session]\nidle-delay=uint32 300\n\n"
+            "[com/lantharos/kestrel/post]\nvisibility='no-one'\n\n[org/gnome/desktop/background]\npicture-uri='file:///usr/share/backgrounds/Acme\\'s.jpg'\npicture-uri-dark='file:///usr/share/backgrounds/Acme\\'s.jpg'\n\n[org/gnome/desktop/screensaver]\nlock-enabled=true\n\n[org/gnome/desktop/session]\nidle-delay=uint32 300\n\n"
         );
         assert_eq!(
             locks(&locked),
-            "/org/gnome/desktop/screensaver/lock-enabled\n/org/gnome/desktop/session/idle-delay\n/com/lantharos/kestrel/post/visibility\n"
+            "/org/gnome/desktop/screensaver/lock-enabled\n/org/gnome/desktop/session/idle-delay\n/com/lantharos/kestrel/post/visibility\n/org/gnome/desktop/background/picture-uri\n/org/gnome/desktop/background/picture-uri-dark\n"
         );
     }
 }

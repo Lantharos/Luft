@@ -1,0 +1,38 @@
+organization.name = "Locksmith check"
+
+[usb]
+read-only = true
+
+[devices]
+camera = false
+microphone = false
+bluetooth = false
+
+[erase]
+allowed = "no-one"
+
+[region]
+time-zone = "Europe/Tirane"
+
+[appearance]
+wallpaper = "/usr/share/backgrounds/locksmith-check.png"
+
+[apps]
+hidden = ["org.example.Hidden"]
+
+[[network.wifi]]
+name = "Locksmith Guest"
+password = "never-published"
+
+[certificates]
+authorities = ["""
+-----BEGIN CERTIFICATE-----
+MIIBcDCCARagAwIBAgIUZzq9kAg5arxvs34dMQDjJmrTp+8wCgYIKoZIzj0EAwIw
+HTEbMBkGA1UEAwwSTG9ja3NtaXRoIENoZWNrIENBMCAXDTI2MTIwMTA4MTY1NVoY
+DzIxMjYxMTA3MDgxNjU1WjAdMRswGQYDVQQDDBJMb2Nrc21pdGggQ2hlY2sgQ0Ew
+WTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAAS2UidtXfWP/3NHG7UW+nBT6CLbNYVL
+Xh/ZlW0dArm0XKWrbXQtAlsGH5s6smJTKZOfVaeaoH97MWztKvRfy/IDozIwMDAd
+BgNVHQ4EFgQUW6RkbwUHAtHf/U39jx7kfghdcXYwDwYDVR0TAQH/BAUwAwEB/zAK
+BggqhkjOPQQDAgNIADBFAiEAhU4UB+zkmOnGf4Pon7tQaI68sXWNjl74a4lHn9Z6
+dsICIH03BcVeughPqGm+ObD+hstxYMZkRXMcQBMbAuYxRwyJ
+-----END CERTIFICATE-----"""]

@@ -4,7 +4,9 @@ part = "services"
 "/usr/libexec/" = ["locksmith"]
 
 [files]
-"/usr/lib/systemd/system/" = ["data/locksmith.service", "data/locksmith.path"]
+"/usr/lib/systemd/system/" = ["data/locksmith.service", "data/locksmith.path", "data/locksmith-printers.service"]
+"/usr/lib/udev/rules.d/" = ["data/72-luft-policy.rules"]
+"/usr/lib/tmpfiles.d/locksmith.conf" = "data/locksmith.tmpfiles"
 
 [enable]
-system = ["locksmith.service", "locksmith.path"]
+system = ["locksmith.service", "locksmith.path", "locksmith-printers.service"]

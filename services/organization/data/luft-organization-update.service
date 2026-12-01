@@ -1,0 +1,33 @@
+[Unit]
+Description=Fetch the organization's newest policy
+ConditionPathExists=/var/lib/luft-organization/enrollment.toml
+After=network-online.target luft-organization-image.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/luft-organization update
+StateDirectory=luft-organization
+StateDirectoryMode=0700
+UMask=0022
+Nice=10
+ProtectSystem=strict
+ReadWritePaths=/etc/luft/policy.d
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=

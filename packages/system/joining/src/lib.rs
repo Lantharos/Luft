@@ -1,0 +1,84 @@
+mod member;
+mod sticks;
+
+pub use sticks::find as on_sticks;
+
+use std::sync::Once;
+
+use luft_app::{Commands, Empty, Events};
+use luft_organization::Enrollment;
+use luft_policy::Policy;
+use sabine::{BridgeEvent, SabineWindow};
+use serde::{Deserialize, Serialize};
+use specta::Type;
+
+const STICKS_CHANGED: BridgeEvent<Option<Joining>> = BridgeEvent::new("organization.sticksChanged");
+
+/// An organization's enrollment file, checked, with what its policy decides.
+#[derive(Serialize, Clone, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Joining {
+    pub name: String,
+    pub address: String,
+    pub key: String,
+    pub policy: Policy,
+    pub text: String,
+}
+
+impl From<Enrollment> for Joining {
+    fn from(enrollment: Enrollment) -> Self {
+        Self {
+            name: enrollment.name.clone(),
+            address: enrollment.address.clone(),
+            key: enrollment.key.id(),
+            policy: enrollment.decided(),
+            text: enrollment.text,
+        }
+    }
+}
+
+#[derive(Deserialize, Type)]
+struct Code {
+    code: String,
+}
+
+async fn from_code(Code { code }: Code) -> Result<Joining, String> {
+    let address = luft_organization::address(&code).map_err(|error| error.to_string())?;
+    tokio::task::spawn_blocking(move || {
+        let text = luft_organization::fetch(&address)?;
+        Enrollment::read(&text)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+    .map(Joining::from)
+    .map_err(|error| error.to_string())
+}
+
+static WATCHING: Once = Once::new();
+
+/// Finds the enrollment file on the sticks plugged in now, and from then on says when that
+/// changes.
+fn found_and_watched(
+    events: &Events,
+) -> impl Future<Output = Result<Option<Joining>, String>> + use<> {
+    WATCHING.call_once(|| {
+        let events = events.clone();
+        luft_app::spawn(sticks::watch(move |found| {
+            events.emit(STICKS_CHANGED, found);
+        }));
+    });
+    sticks::find()
+}
+
+pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
+    let events = events.clone();
+    window
+        .bridge_event(&STICKS_CHANGED)
+        .command_async("organization_from_code", from_code)
+        .command_async("organization_on_sticks", move |Empty {}| {
+            found_and_watched(&events)
+        })
+        .command_async("organization_current", |Empty {}| member::current())
+        .command_async("organization_join", member::join)
+        .command_async("organization_leave", member::leave)
+}

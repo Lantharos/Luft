@@ -1,0 +1,5 @@
+polkit.addRule(function (action, subject) {
+    if (action.id == "com.lantharos.organization.manage" && subject.user == "checker") {
+        return polkit.Result.YES;
+    }
+});

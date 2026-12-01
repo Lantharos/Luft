@@ -1,0 +1,22 @@
+[package]
+name = "luft-organization-service"
+version = "0.1.0"
+description = "Joins and leaves an organization and keeps its signed policy up to date"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "luft-organization"
+path = "src/main.rs"
+
+[dependencies]
+luft-dbus = { workspace = true, features = ["service"] }
+luft-dbus-macros.workspace = true
+luft-organization = { workspace = true, features = ["fetch"] }
+tokio = { workspace = true, features = ["macros", "rt"] }
+zbus = { workspace = true, features = ["service", "tokio"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+[Unit]
+Description=Fetch the organization's newest policy every few hours
+
+[Timer]
+OnStartupSec=5min
+OnUnitActiveSec=3h
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target

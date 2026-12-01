@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=com.lantharos.Organization1
+Exec=/usr/libexec/luft-organization
+User=root
+SystemdService=luft-organization.service

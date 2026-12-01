@@ -1,0 +1,13 @@
+[Unit]
+Description=Organization check
+After=locksmith.service polkit.service dbus.service udisks2.service NetworkManager-wait-online.service
+Wants=udisks2.service NetworkManager-wait-online.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/organization-check
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+#!/bin/sh
+case "$2" in
+up | connectivity-change) exec systemctl start --no-block luft-organization-update.service ;;
+esac

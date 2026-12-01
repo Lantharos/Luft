@@ -11,7 +11,7 @@ pub use check::check;
 #[cfg(feature = "follow")]
 pub use follow::Follow;
 pub use keys::*;
-pub use load::{Decided, Explained, IMAGE, LOCAL};
+pub use load::{Decided, Explained, IMAGE, LOCAL, SECRETS};
 
 /// The settings an organization decided for its computers. A value left out stays the
 /// person's choice; one given is applied by the service that owns the setting, which refuses

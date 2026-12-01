@@ -1,0 +1,28 @@
+[package]
+name = "luft-organization"
+version = "0.1.0"
+description = "Joining an organization: its signed enrollment and release files, the key a computer pins and the policy it keeps up to date"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+fetch = ["dep:ureq"]
+
+[dependencies]
+base64.workspace = true
+ed25519-dalek.workspace = true
+getrandom.workspace = true
+luft-i18n.workspace = true
+luft-policy.workspace = true
+serde.workspace = true
+sha2.workspace = true
+toml.workspace = true
+ureq = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

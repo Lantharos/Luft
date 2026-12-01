@@ -1,0 +1,26 @@
+[package]
+name = "luft-joining"
+version = "0.1.0"
+description = "Finding an organization's enrollment file on a USB stick or by its code, joining and leaving, shared by Settings and Setup"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[package.metadata.bindings]
+path = "../../web/organization/bridge/bindings.ts"
+
+[dependencies]
+gio.workspace = true
+luft-app = { workspace = true, features = ["apps"] }
+luft-disks.workspace = true
+luft-organization = { workspace = true, features = ["fetch"] }
+luft-policy.workspace = true
+sabine.workspace = true
+serde.workspace = true
+specta.workspace = true
+tokio = { workspace = true, features = ["fs", "rt", "sync"] }
+zbus = { workspace = true, features = ["proxy", "tokio"] }
+
+[lints]
+workspace = true

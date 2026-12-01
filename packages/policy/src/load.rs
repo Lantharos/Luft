@@ -129,7 +129,7 @@ fn merge(into: &mut Table, from: Table) {
 
 /// Keys whose values are secrets, such as Wi-Fi passwords, which explaining the policy names
 /// without showing.
-const SECRETS: [&str; 2] = ["password", "keyfile"];
+pub const SECRETS: [&str; 2] = ["password", "keyfile"];
 const HIDDEN: &str = "(hidden)";
 
 fn hidden(value: Value) -> Value {

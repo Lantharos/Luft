@@ -1,0 +1,35 @@
+[Unit]
+Description=Join the organization this Luft was built for
+ConditionPathExists=/usr/share/luft/enrollment.toml
+Before=locksmith.service greetd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/luft-organization image
+StateDirectory=luft-organization
+StateDirectoryMode=0700
+UMask=0022
+ProtectSystem=strict
+ReadWritePaths=/etc/luft/policy.d
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

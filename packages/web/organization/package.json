@@ -1,0 +1,17 @@
+{
+	"name": "@luft/organization",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"license": "GPL-3.0-or-later",
+	"exports": {
+		".": "./index.ts"
+	},
+	"dependencies": {
+		"@lantharos/sabine": "github:Lantharos/Sabine#v0.116"
+	},
+	"devDependencies": {
+		"@luft/i18n": "workspace:*",
+		"@luft/ui": "workspace:*"
+	}
+}

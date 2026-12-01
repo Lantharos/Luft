@@ -1,0 +1,21 @@
+part = "services"
+
+[programs]
+"/usr/libexec/" = ["luft-organization"]
+
+[files]
+"/usr/share/dbus-1/system.d/" = ["data/com.lantharos.Organization1.conf"]
+"/usr/share/dbus-1/system-services/" = ["data/com.lantharos.Organization1.service"]
+"/usr/share/dbus-1/interfaces/" = ["data/com.lantharos.Organization1.xml"]
+"/usr/share/polkit-1/actions/" = ["data/com.lantharos.organization.policy"]
+"/usr/lib/systemd/system/" = [
+    "data/luft-organization.service",
+    "data/luft-organization-image.service",
+    "data/luft-organization-update.service",
+    "data/luft-organization-update.timer",
+]
+"/usr/lib/tmpfiles.d/luft-organization.conf" = "data/luft-organization.tmpfiles"
+"/usr/lib/NetworkManager/dispatcher.d/" = [{ from = "data/90-luft-organization", mode = "755" }]
+
+[enable]
+system = ["luft-organization-image.service", "luft-organization-update.timer"]

@@ -1,0 +1,15 @@
+<node>
+  <interface name="com.lantharos.Organization1">
+    <method name="Join">
+      <arg name="enrollment" type="s" direction="in"/>
+    </method>
+    <method name="Leave">
+      <arg name="release" type="s" direction="in"/>
+    </method>
+    <property name="Address" type="s" access="read"/>
+    <property name="Computer" type="s" access="read"/>
+    <property name="Key" type="s" access="read"/>
+    <property name="Name" type="s" access="read"/>
+    <property name="Serial" type="t" access="read"/>
+  </interface>
+</node>

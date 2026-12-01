@@ -1,0 +1,34 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "https://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node name="/com/lantharos/Organization1">
+  <!--
+    Joins and leaves an organization. Started on demand, and gone again after half a minute
+    without calls.
+
+    Join and Leave need com.lantharos.organization.manage, which asks for an administrator.
+    Both fail with com.lantharos.Organization1.Error.Refused, in plain words, for a file that
+    isn't signed, was changed, comes from another organization or is older than the policy
+    this computer has.
+  -->
+  <interface name="com.lantharos.Organization1">
+    <!-- Joins the organization of an enrollment file, pinning the key that signed it, or takes
+         a newer file of the organization this computer belongs to. -->
+    <method name="Join">
+      <arg name="enrollment" type="s" direction="in"/>
+    </method>
+    <!-- Leaves the organization with a release file it signed for this computer or for all. -->
+    <method name="Leave">
+      <arg name="release" type="s" direction="in"/>
+    </method>
+    <!-- The organization's name, or empty when this computer doesn't belong to one. -->
+    <property name="Name" type="s" access="read"/>
+    <!-- The https address newer policy comes from. -->
+    <property name="Address" type="s" access="read"/>
+    <!-- The fingerprint of the pinned key. -->
+    <property name="Key" type="s" access="read"/>
+    <!-- The serial of the policy this computer has; newer files have higher ones. -->
+    <property name="Serial" type="t" access="read"/>
+    <!-- The id release files name this computer by. -->
+    <property name="Computer" type="s" access="read"/>
+  </interface>
+</node>

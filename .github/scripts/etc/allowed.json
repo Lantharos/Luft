@@ -73,6 +73,9 @@
 	"packages/daylight/src/place.rs": {
 		"/etc/localtime": "Reads the time zone"
 	},
+	"packages/organization/src/computer.rs": {
+		"/etc/machine-id": "Reads the machine ID, to name the computer in an organization's release files without revealing it"
+	},
 	"packages/policy/src/load.rs": {
 		"/etc/luft/policy.d": "Reads the policy a local administrator chose"
 	},
@@ -138,6 +141,15 @@
 	},
 	"services/locksmith/src/network.rs": {
 		"/etc/pki/ca-trust/source/anchors": "Puts the policy's certificate authorities where every program's trust store is built from, again at every start, so each version of the system has them"
+	},
+	"services/organization/data/luft-organization-image.service": {
+		"/etc/luft/policy.d": "Writes the policy of the organization the computer joined, which counts like a local administrator's"
+	},
+	"services/organization/data/luft-organization-update.service": {
+		"/etc/luft/policy.d": "Writes the policy of the organization the computer joined, which counts like a local administrator's"
+	},
+	"services/organization/data/luft-organization.service": {
+		"/etc/luft/policy.d": "Writes the policy of the organization the computer joined, which counts like a local administrator's"
 	},
 	"services/packages/data/luft-system-packages.conf": {
 		"/etc/yum.repos.d": "Keeps dnf's own folders for an administrator's repositories",

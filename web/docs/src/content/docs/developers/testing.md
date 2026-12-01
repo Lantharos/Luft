@@ -15,6 +15,7 @@ Kestrel and the apps are tested in sessions that change nothing on the computer.
 | `session.sh capture` | Every headless check, saving a screenshot of every surface |
 | `session.sh greeter` | The login screen checks, against a stand-in greetd |
 | `session.sh setup` | The first-run setup checks, in Kestrel's setup mode with Install Luft |
+| `session.sh kiosk` | The kiosk checks, signed in as the kiosk of a stand-in policy |
 | `session.sh scaling` | The default display scale for panels and monitors of different sizes |
 | `session.sh performance` | Startup memory, stalls, idle paints, wakeups and CPU of Kestrel and its services |
 | `session.sh frames` | Frame times of animations and gestures |

@@ -17,6 +17,7 @@ Luft runs the same way on one computer or on a thousand. An organization can tak
 | You want to | Do this |
 | --- | --- |
 | Decide some settings for everyone, such as the screen lock, updates, the firewall or where apps come from | Hand out [policy files](/organizations/policy/) with your configuration management |
+| Make a computer a kiosk, or keep some people to a few apps | Add a [kiosk or one-app accounts](/organizations/kiosks/) to the policy |
 | Add your own software, certificates, settings and policy to every computer | [Build your own Luft](/organizations/your-own-luft/) on top of Luft's, signed with your keys |
 | Test each update on a few computers before everyone gets it | Pilot computers follow your test builds, and you [promote](/organizations/your-own-luft/#5-test-on-the-pilot-computers) a build when it's ready |
 | Keep everything in-house | Mirror Luft into your own registry, or carry it over on a drive into a network without internet. Builds, updates and computers never reach Luft's servers |

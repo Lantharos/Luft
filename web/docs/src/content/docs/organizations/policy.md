@@ -161,6 +161,17 @@ hidden = ["bluetooth", "network/vpn"]   # pages Settings doesn't show
 hidden = ["com.lantharos.terminal"]                 # gone from Start, search and Open with
 blocked = ["org.mozilla.firefox"]                   # doesn't run for anyone but administrators
 installed = ["com.lantharos.easel", "flathub:org.libreoffice.LibreOffice"]  # every account gets these
+
+[kiosk]                # see Kiosks and one-app accounts
+account = "kiosk"
+app = "com.acme.Signage"
+reset-after = 300
+reset-at = "03:00"
+
+[one-app]
+accounts = ["front-desk"]
+apps = ["com.acme.Pos"]
+file-picker = "documents"
 ```
 
 Keep Wi-Fi passwords and connection keyfiles in a file of their own that only root can read, such as `50-networks.toml` with mode `600`. The computer still applies it, and the rest of the policy stays readable to the people using the computer.
@@ -203,6 +214,8 @@ Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`,
 | `apps.hidden` | The apps are gone from Start, search and Open with, but still run |
 | `apps.blocked` | The apps are hidden too, and don't run for anyone but administrators, however they're started: from a terminal, through the dynamic loader, or as a Flatpak the person installed themselves. Schelf won't install them. |
 | `apps.installed` | Each account gets these apps when it signs in, and gets them back after removing them |
+| `kiosk` | The computer signs the account in by itself into a kiosk that shows only the app or site, and starts it over clean as decided. See [Kiosks and one-app accounts](/organizations/kiosks/). |
+| `one-app` | These accounts only get the apps listed, Settings for Wi-Fi and sound, and files in Documents or none |
 
 ## What a policy can't stop
 

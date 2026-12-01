@@ -41,6 +41,8 @@ Changes count at once. Every service that applies the policy follows both folder
 
 To ship policy in [your own Luft](/organizations/your-own-luft/), put the files in your repository's `policy` folder.
 
+A computer that [joined your organization](/organizations/joining/) keeps your policy in `/etc/luft/policy.d/90-organization.toml`, and the parts with passwords and keyfiles in `91-organization-private.toml`, which only root can read. Joining writes both, and a newer signed policy replaces them.
+
 ## Keys
 
 A key left out stays each person's choice.

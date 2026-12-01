@@ -13,7 +13,7 @@ asks:
   - { ask: air gapped, to: networks-without-internet }
   - { ask: pin luft version, to: 3-choose-the-luft-you-build-on }
   - { ask: pilot computers, to: 5-test-on-the-pilot-computers }
-  - { ask: join organization, to: computers-that-already-run-luft }
+  - { ask: move computers to our image, to: computers-that-already-run-luft }
 ---
 
 Your own Luft is Luft's image with your apps, certificates, settings and policy on top, signed with your keys and published to your registry. Your computers then update from you instead of from Luft: first the pilot computers you test on, then everyone.
@@ -51,7 +51,7 @@ nvidia = true
 | `Containerfile` | Your changes, as `RUN` and `COPY` lines after the ones that are there, such as `RUN dnf install -y freeipa-client` |
 | `certificates` | Certificate authorities every computer trusts, as `.crt` or `.pem` files |
 | `policy` | [Policy files](/organizations/policy/), which go to `/usr/share/luft/policy.d` |
-| `files` | Files copied onto the system as they are, such as `files/etc/sssd/sssd.conf` |
+| `files` | Files copied onto the system as they are, such as `files/etc/sssd/sssd.conf`, or your [enrollment file](/organizations/joining/#built-into-your-own-luft) as `files/usr/share/luft/enrollment.toml` |
 | `keys` | The public halves of your keys, made in the next step |
 | `ci` | Example jobs for running the build on a schedule |
 

@@ -27,7 +27,7 @@ There's nothing to choose about encryption: the drive is always encrypted. Until
 
 ## When its owner starts it
 
-The first start welcomes the owner and asks what Install Luft would have asked you:
+The first start welcomes the owner, and says which organization the computer belongs to when you [joined one](/organizations/joining/) while installing. Then it asks what Install Luft would have asked you:
 
 1. Language, keyboard and time zone.
 2. Wi-Fi, if they like.

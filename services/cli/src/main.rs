@@ -6,6 +6,7 @@ mod extension;
 mod failure;
 mod logs;
 mod mcp;
+mod org;
 mod output;
 mod policy;
 mod report;
@@ -34,6 +35,7 @@ fn run(cli: Cli) -> Outcome {
         Command::Undo => changes::undo(output),
         Command::History { limit } => changes::history(limit, output),
         Command::Policy { action } => policy::run(action, output),
+        Command::Org { action } => org::run(action, output),
         Command::Logs(arguments) => logs::run(arguments, output),
         Command::Report { output: path } => report::run(path, output),
         Command::Extension { action } => extension::run(action, output),

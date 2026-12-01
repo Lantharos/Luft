@@ -69,6 +69,11 @@ pub enum Command {
         #[command(subcommand)]
         action: Option<PolicyAction>,
     },
+    /// Show the organization this computer belongs to, join or leave one, or run your own
+    Org {
+        #[command(subcommand)]
+        action: Option<OrgAction>,
+    },
     /// Show the logs of a part of Luft, such as kestrel, updater or keyring
     Logs(LogsArgs),
     /// Gather what helps with a bug report into one file, with personal details taken out
@@ -124,6 +129,43 @@ pub enum DeveloperAction {
 pub enum PolicyAction {
     /// Check a policy file before adding it: every key Luft doesn't know and every value of the wrong kind
     Check { file: PathBuf },
+}
+
+#[derive(Subcommand)]
+pub enum OrgAction {
+    /// Join an organization with its enrollment file or code, as an administrator
+    Join {
+        /// An enrollment file, or a code such as acme.example/k7q4m2
+        enrollment: String,
+    },
+    /// Leave the organization with a release file it signed, as an administrator
+    Leave { release: PathBuf },
+    /// Make a key and a folder for your organization's enrollment files
+    New {
+        /// Your organization's name, as computers show it
+        name: String,
+        /// Where computers fetch newer policy: an https address or a code such as acme.example/k7q4m2
+        #[arg(long)]
+        address: String,
+        /// The folder to make, named after the organization when left out
+        #[arg(long)]
+        folder: Option<PathBuf>,
+    },
+    /// Sign the folder's policy.toml into enrollment.toml, or sign a release file
+    Sign {
+        /// Sign a release for a computer, by the id `luft org` shows on it, or "all"
+        #[arg(long)]
+        release: Option<String>,
+        #[arg(long, default_value = ".")]
+        folder: PathBuf,
+    },
+    /// Put the folder's enrollment.toml on a USB stick, for Setup or Settings to find
+    Stick {
+        /// The stick's folder, such as /run/media/you/STICK; the only stick plugged in when left out
+        drive: Option<PathBuf>,
+        #[arg(long, default_value = ".")]
+        folder: PathBuf,
+    },
 }
 
 #[derive(Subcommand)]

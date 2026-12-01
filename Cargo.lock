@@ -337,6 +337,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
+name = "appguard"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "aya",
+ "futures-util",
+ "inotify",
+ "luft-policy",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "approx"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5038,6 +5051,7 @@ dependencies = [
  "luft-installer-contract",
  "luft-keyring-vault",
  "luft-meet",
+ "luft-policy",
  "luft-trust",
  "luft-variant",
  "luft-windows",
@@ -6147,6 +6161,7 @@ dependencies = [
  "anyhow",
  "luft-policy",
  "serde_json",
+ "sha2",
  "tokio",
  "zbus 6.0.0",
 ]
@@ -6691,6 +6706,7 @@ dependencies = [
  "getrandom 0.4.3",
  "gio",
  "luft-app",
+ "luft-policy",
  "sabine",
  "serde",
  "serde_json",
@@ -6794,6 +6810,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-keyring-wire",
+ "luft-policy",
  "luft-sign-in-wire",
  "p256",
  "p384",
@@ -8847,6 +8864,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",
+ "luft-policy",
  "rustix",
  "tokio",
  "zbus 6.0.0",

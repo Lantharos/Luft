@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=Game
+Exec=/usr/lib/game/run %U

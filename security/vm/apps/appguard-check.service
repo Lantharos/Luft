@@ -1,0 +1,12 @@
+[Unit]
+Description=App blocking check
+After=appguard.service locksmith.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/appguard-check
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

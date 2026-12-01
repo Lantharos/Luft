@@ -91,6 +91,13 @@
 	"packages/system/software/src/system/repositories/script.rs": {
 		"/etc/yum.repos.d/": "Finds the repository files a package's scriptlets write"
 	},
+	"security/crates/apps/src/administrators.rs": {
+		"/etc/group": "Reads who is in the administrators' group",
+		"/etc/passwd": "Reads the accounts of the administrators' group"
+	},
+	"security/crates/apps/src/main.rs": {
+		"/etc": "Follows the administrators' group in /etc/group"
+	},
 	"security/crates/remote-login/src/sshd.rs": {
 		"/etc/ssh/ssh_host_ecdsa_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint",
 		"/etc/ssh/ssh_host_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint",
@@ -117,10 +124,14 @@
 		"/etc/luft/policy.d": "Locks the settings again when a local administrator changes the policy"
 	},
 	"services/locksmith/data/locksmith.service": {
-		"/etc/dconf/db": "Keeps the settings the policy locks as a dconf system database"
+		"/etc/dconf/db": "Keeps the settings the policy locks as a dconf system database",
+		"/etc/pki/ca-trust": "Puts the policy's certificate authorities where every program's trust store is built from, again at every start, so each version of the system has them"
 	},
 	"services/locksmith/src/main.rs": {
 		"/etc/dconf/db/luft_policy": "Keeps the settings the policy locks as a dconf system database"
+	},
+	"services/locksmith/src/network.rs": {
+		"/etc/pki/ca-trust/source/anchors": "Puts the policy's certificate authorities where every program's trust store is built from, again at every start, so each version of the system has them"
 	},
 	"services/packages/data/luft-system-packages.conf": {
 		"/etc/yum.repos.d": "Keeps dnf's own folders for an administrator's repositories",

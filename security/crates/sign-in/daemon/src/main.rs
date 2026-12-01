@@ -3,6 +3,7 @@ mod bytes;
 mod card;
 mod fido;
 mod keyring;
+mod present;
 mod recovery;
 mod rules;
 mod sessions;

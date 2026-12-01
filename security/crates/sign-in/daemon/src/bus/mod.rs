@@ -23,6 +23,7 @@ pub const PATH: &str = "/com/lantharos/SignIn1";
 const ENROLL: &str = "com.lantharos.sign-in.enroll";
 const PASSWORD_OFF: &str = "com.lantharos.sign-in.password-off";
 const INSTALLER: &str = "com.lantharos.Installer1";
+const ROOT: u32 = 0;
 
 type Enrolled = (String, String);
 type EnrolledKey = (String, String, bool);
@@ -162,6 +163,20 @@ impl SignIn {
         let person = Store::system().person(uid)?;
         let fingerprint = ways::user_name(uid).is_some_and(|name| ways::has_fingerprints(&name));
         Ok(Rules::signing_in().ways(&person, fingerprint).names())
+    }
+
+    /// The accounts whose enrolled security key or smart card is at the computer now. Only
+    /// root may ask, since it tells who is there.
+    async fn present(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> Result<Vec<u32>, Error> {
+        let _activity = self.idle.hold();
+        if caller(connection, &header).await?.0 != ROOT {
+            return Err(Error::NotAuthorized);
+        }
+        blocking(|| Ok(crate::present::accounts())).await
     }
 
     /// The caller's security keys, with whether taking each out locks, and

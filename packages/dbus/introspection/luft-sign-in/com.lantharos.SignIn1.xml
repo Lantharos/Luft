@@ -4,6 +4,9 @@
       <arg name="uid" type="u" direction="in"/>
       <arg type="as" direction="out"/>
     </method>
+    <method name="Present">
+      <arg type="au" direction="out"/>
+    </method>
     <method name="Methods">
       <arg type="a(ssb)" direction="out"/>
       <arg type="a(ss)" direction="out"/>

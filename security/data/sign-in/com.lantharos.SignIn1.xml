@@ -8,6 +8,10 @@
     "fingerprint" and "password". Password is listed last, and only while the account keeps it on or
     has nothing else. Anyone may ask, so the login screen can open on the right way.
 
+    Present(): the accounts whose enrolled security key is plugged in or whose enrolled smart card
+    is in a reader, among what the policy lets them sign in with. Keys are asked without a touch.
+    Only root may ask, since it tells who is at the computer.
+
     Everything else is about the caller's own account. Methods gives its security keys as (id,
     name, lock_on_removal) and smart cards as (id, name), whether it chose to sign in with its
     password, and whether something else could sign in instead. FindSecurityKey says whether a key that can sign in is plugged in,
@@ -36,6 +40,9 @@
     <method name="Ways">
       <arg name="uid" type="u" direction="in"/>
       <arg name="ways" type="as" direction="out"/>
+    </method>
+    <method name="Present">
+      <arg name="uids" type="au" direction="out"/>
     </method>
     <method name="Methods">
       <arg name="security_keys" type="a(ssb)" direction="out"/>

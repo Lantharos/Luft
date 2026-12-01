@@ -28,7 +28,7 @@
 #include "shell-backdrop.h"
 #include "shell-blur-flutes.h"
 #include "shell-blur-outline.h"
-#include "shell-blur-vesa.h"
+#include "shell-blur-rina.h"
 #include "shell-blur-layer.h"
 #include "shell-global.h"
 
@@ -61,7 +61,7 @@
  * each mirror and compress what is behind them like a cylindrical lens, toned
  * to the lightness of the glass surface colour.
  *
- * @SHELL_BLUR_STYLE_VESA and @SHELL_BLUR_STYLE_VESA_WALLPAPER bend what is
+ * @SHELL_BLUR_STYLE_RINA and @SHELL_BLUR_STYLE_RINA_WALLPAPER bend what is
  * behind them, unblurred, across the whole surface like a lens, frost it
  * lightly with a blur like Luca's, light it along the edge, and bend and light
  * along the edge of every lens added with shell_blur_effect_add_lens() too.
@@ -153,15 +153,15 @@ static const gchar *brightness_glsl =
 "  vec2 q = p - half_size + vec2(r);                                        \n"
 "  float d = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;       \n"
 "  if (corner_radius > 0.0)                                                \n"
-"    cogl_color_out *= 1.0 - smoothstep(-0.5, 0.5, d * max(vesa, 1.0));    \n";
+"    cogl_color_out *= 1.0 - smoothstep(-0.5, 0.5, d * max(rina, 1.0));    \n";
 
 #define RESULT_SIZE_STEP 64
 #define GRAIN 0.005f
 #define NIKO_SPECKLE 0.02f
-#define VESA_BACKGROUND 0.35f
-#define VESA_SHADING 0.4f
+#define RINA_BACKGROUND 0.35f
+#define RINA_SHADING 0.4f
 
-static const ShellBlurVesaSource WHOLE = { { 1.f, 1.f }, { 0.f, 0.f, 1.f, 1.f } };
+static const ShellBlurRinaSource WHOLE = { { 1.f, 1.f }, { 0.f, 0.f, 1.f, 1.f } };
 
 typedef enum
 {
@@ -186,8 +186,8 @@ struct _ShellBlurEffect
   unsigned int tex_height;
   unsigned int result_width;
   unsigned int result_height;
-  ShellBlurVesaSource result;
-  ShellBlurVesaSource sharp;
+  ShellBlurRinaSource result;
+  ShellBlurRinaSource sharp;
   float open_edges[4];
   float room[4];
   float scale;
@@ -322,7 +322,7 @@ create_brightness_pipeline (CoglContext *ctx,
                                   NULL);
       cogl_pipeline_add_snippet (brightness_pipeline, snippet);
       g_object_unref (snippet);
-      shell_blur_vesa_add_refraction (brightness_pipeline);
+      shell_blur_rina_add_refraction (brightness_pipeline);
       snippet = fluted ?
         shell_blur_fluted_snippet (brightness_glsl_declarations, brightness_glsl) :
         cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT,
@@ -330,7 +330,7 @@ create_brightness_pipeline (CoglContext *ctx,
                           brightness_glsl);
       cogl_pipeline_add_snippet (brightness_pipeline, snippet);
       g_object_unref (snippet);
-      shell_blur_vesa_add_lighting (brightness_pipeline);
+      shell_blur_rina_add_lighting (brightness_pipeline);
       cogl_context_set_named_pipeline (ctx, key, brightness_pipeline);
     }
 
@@ -446,16 +446,16 @@ is_niko (ShellBlurStyle style)
 }
 
 static gboolean
-is_vesa (ShellBlurStyle style)
+is_rina (ShellBlurStyle style)
 {
-  return style == SHELL_BLUR_STYLE_VESA || style == SHELL_BLUR_STYLE_VESA_WALLPAPER;
+  return style == SHELL_BLUR_STYLE_RINA || style == SHELL_BLUR_STYLE_RINA_WALLPAPER;
 }
 
 static gboolean
 is_live (ShellBlurStyle style)
 {
   return style == SHELL_BLUR_STYLE_LUCA || style == SHELL_BLUR_STYLE_NIKO ||
-    style == SHELL_BLUR_STYLE_VESA;
+    style == SHELL_BLUR_STYLE_RINA;
 }
 
 static void
@@ -524,10 +524,10 @@ surface_shade (ShellBlurEffect *self)
       shade.hue = cogl_color_get_alpha (tint);
       cancel_background (&background, 0.f, shade.cancel);
     }
-  else if (is_vesa (self->style))
+  else if (is_rina (self->style))
     {
       own_background (self, &background);
-      cancel_background (&background, VESA_BACKGROUND, shade.cancel);
+      cancel_background (&background, RINA_BACKGROUND, shade.cancel);
     }
 
   return shade;
@@ -557,15 +557,15 @@ static void
 update_brightness (ShellBlurEffect           *self,
                    CoglPipeline              *pipeline,
                    const float               *map,
-                   const ShellBlurVesaSource *frosted,
-                   const ShellBlurVesaSource *sharp,
+                   const ShellBlurRinaSource *frosted,
+                   const ShellBlurRinaSource *sharp,
                    uint8_t                    paint_opacity)
 {
   gboolean shaded = self->style == SHELL_BLUR_STYLE_LUCA || self->style == SHELL_BLUR_STYLE_WALLPAPER ||
-    is_vesa (self->style);
+    is_rina (self->style);
   gboolean background = self->mode == SHELL_BLUR_MODE_BACKGROUND;
-  gboolean vesa = background && is_vesa (self->style) && !self->fluted;
-  float shading = is_vesa (self->style) ? VESA_SHADING : 1.f;
+  gboolean rina = background && is_rina (self->style) && !self->fluted;
+  float shading = is_rina (self->style) ? RINA_SHADING : 1.f;
   SurfaceShade shade = surface_shade (self);
   CoglColor color;
   float luminosity;
@@ -590,7 +590,7 @@ update_brightness (ShellBlurEffect           *self,
                                 background && is_niko (self->style) ? NIKO_SPECKLE : 0.f);
   if (self->fluted)
     shell_blur_set_flutes (pipeline, meta_compositor_get_glass_surface (get_compositor (), &luminosity));
-  shell_blur_vesa_set_uniforms (pipeline, vesa ? self->scale : 0.f, map, frosted, sharp,
+  shell_blur_rina_set_uniforms (pipeline, rina ? self->scale : 0.f, map, frosted, sharp,
                                 self->open_edges, self->room, self->actor, self->lenses);
 
   cogl_color_init_from_4f (&color,
@@ -690,11 +690,11 @@ lens_band (ShellBlurEffect *self)
 {
   float width, height;
 
-  if (self->mode != SHELL_BLUR_MODE_BACKGROUND || !is_vesa (self->style))
+  if (self->mode != SHELL_BLUR_MODE_BACKGROUND || !is_rina (self->style))
     return 0.f;
 
   clutter_actor_get_size (self->actor, &width, &height);
-  return shell_blur_vesa_reach (self->corner_radius, width, height);
+  return shell_blur_rina_reach (self->corner_radius, width, height);
 }
 
 static gboolean
@@ -716,7 +716,7 @@ find_room (ShellBlurEffect *self)
   GList *l;
 
   self->room[0] = self->room[1] = self->room[2] = self->room[3] = reach;
-  if (self->style != SHELL_BLUR_STYLE_VESA)
+  if (self->style != SHELL_BLUR_STYLE_RINA)
     return;
 
   clutter_actor_get_transformed_extents (self->actor, &own);
@@ -1159,8 +1159,8 @@ wallpaper_pipeline (ShellBlurEffect *self,
 
   pipeline = g_ptr_array_index (self->wallpaper_pipelines, index);
   show_texture (pipeline, 0, texture);
-  if (is_vesa (self->style))
-    show_texture (pipeline, SHELL_BLUR_VESA_SHARP_LAYER, texture);
+  if (is_rina (self->style))
+    show_texture (pipeline, SHELL_BLUR_RINA_SHARP_LAYER, texture);
   return pipeline;
 }
 
@@ -1171,13 +1171,13 @@ wallpaper_frost (ShellBlurStyle style)
     {
     case SHELL_BLUR_STYLE_MARIS:
       return META_WALLPAPER_FROST_WIDE;
-    case SHELL_BLUR_STYLE_VESA_WALLPAPER:
+    case SHELL_BLUR_STYLE_RINA_WALLPAPER:
       return META_WALLPAPER_FROST_CLEAR;
     case SHELL_BLUR_STYLE_LUCA:
     case SHELL_BLUR_STYLE_WALLPAPER:
     case SHELL_BLUR_STYLE_NIKO:
     case SHELL_BLUR_STYLE_NIKO_WALLPAPER:
-    case SHELL_BLUR_STYLE_VESA:
+    case SHELL_BLUR_STYLE_RINA:
       break;
     }
 
@@ -1295,7 +1295,7 @@ take_sharp (ShellBlurEffect *self,
   self->sharp.extent[0] = self->tex_width / (float) cogl_texture_get_width (texture);
   self->sharp.extent[1] = self->tex_height / (float) cogl_texture_get_height (texture);
   memcpy (self->sharp.bounds, shown_area, sizeof (self->sharp.bounds));
-  show_texture (self->brightness_fb.pipeline, SHELL_BLUR_VESA_SHARP_LAYER, texture);
+  show_texture (self->brightness_fb.pipeline, SHELL_BLUR_RINA_SHARP_LAYER, texture);
 }
 
 static gboolean
@@ -1334,7 +1334,7 @@ paint_live (ShellBlurEffect         *self,
       if (!backdrop)
         return FALSE;
 
-      if (is_vesa (self->style))
+      if (is_rina (self->style))
         take_sharp (self, backdrop, shown_area);
 
       background_changed |= backdrop != self->last_backdrop;
@@ -1365,7 +1365,7 @@ shell_blur_effect_paint_node (ClutterEffect           *effect,
                               ClutterEffectPaintFlags  flags)
 {
   ShellBlurEffect *self = SHELL_BLUR_EFFECT (effect);
-  gboolean lit_by_vesa;
+  gboolean lit_by_rina;
   uint8_t paint_opacity;
   float offset_x, offset_y;
 
@@ -1387,7 +1387,7 @@ shell_blur_effect_paint_node (ClutterEffect           *effect,
       return;
     }
 
-  lit_by_vesa = is_vesa (self->style) && find_open_edges (self, self->open_edges);
+  lit_by_rina = is_rina (self->style) && find_open_edges (self, self->open_edges);
   find_room (self);
   self->scale = stage_to_framebuffer (self, paint_context, &offset_x, &offset_y);
   if (!is_live (self->style))
@@ -1399,7 +1399,7 @@ shell_blur_effect_paint_node (ClutterEffect           *effect,
     }
 
   add_actor_node (self, node, -1);
-  if (!lit_by_vesa)
+  if (!lit_by_rina)
     shell_blur_add_outline (self->actor, node, &self->outline, self->corner_radius, paint_opacity);
 }
 
@@ -1519,7 +1519,7 @@ shell_blur_effect_set_property (GObject      *object,
       if (self->corner_radius != g_value_get_float (value))
         {
           self->corner_radius = g_value_get_float (value);
-          if (self->actor && is_vesa (self->style))
+          if (self->actor && is_rina (self->style))
             clutter_actor_queue_relayout (self->actor);
           if (self->actor)
             clutter_effect_queue_repaint (CLUTTER_EFFECT (self));
@@ -1846,8 +1846,8 @@ layer_pipeline (GHashTable           *copies,
       g_hash_table_insert (copies, g_object_ref (material), copy);
     }
   show_texture (copy, 0, cogl_pipeline_get_layer_texture (material, 0));
-  show_texture (copy, SHELL_BLUR_VESA_SHARP_LAYER,
-                cogl_pipeline_get_layer_texture (material, SHELL_BLUR_VESA_SHARP_LAYER));
+  show_texture (copy, SHELL_BLUR_RINA_SHARP_LAYER,
+                cogl_pipeline_get_layer_texture (material, SHELL_BLUR_RINA_SHARP_LAYER));
   return copy;
 }
 
@@ -2020,7 +2020,7 @@ lens_destroyed (ShellBlurEffect *self,
  * @self: a #ShellBlurEffect
  * @lens: a descendant of the effect's actor
  *
- * Makes @lens a piece of glass of its own inside Vesa glass, which bends and
+ * Makes @lens a piece of glass of its own inside Rina glass, which bends and
  * lights what the effect shows along the edge of @lens, rounded like its
  * style's corners. Other styles leave it alone.
  */

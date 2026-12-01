@@ -1,9 +1,9 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Kristof Imeri <kristof@lanth.me>
 Date: Wed, 25 Nov 2026 17:33:21 +0100
-Subject: [PATCH] compositor: give glass a Vesa material
+Subject: [PATCH] compositor: give glass a Rina material
 
-Vesa glass blurs like Luca, and on app glass lights the window's
+Rina glass blurs like Luca, and on app glass lights the window's
 rounded edges with a narrow rim in the colour of the glass behind it:
 brightest on the corner facing a light above and to the left, fading
 along the two edges that meet there, back at a lower strength on the
@@ -11,10 +11,10 @@ opposite corner, and never gone anywhere along the outline. It never
 bends what is behind a window, since a bend along a long window edge
 looks like a fault in the glass. Apps hear it as its own material,
 draw their own tint over it like over Luca and can ask for it. A third
-frosted wallpaper, barely softened, is there for Vesa shell glass that
+frosted wallpaper, barely softened, is there for Rina shell glass that
 blurs only the wallpaper.
 
-Upstream-Status: luft-only Kestrel's Vesa material
+Upstream-Status: luft-only Kestrel's Rina material
 ---
  src/compositor/compositor.c                   | 18 +++++-
  src/compositor/meta-background-blur-private.h |  2 +
@@ -54,12 +54,12 @@ index 04f81917f65277021c4c771440691ec9ad531402..fa40ad3b444e12cf246900659c752d62
  }
  
 +static MetaGlassMaterial
-+vesa_material (MetaCompositor *compositor)
++rina_material (MetaCompositor *compositor)
 +{
 +  MetaCompositorPrivate *priv =
 +    meta_compositor_get_instance_private (compositor);
 +
-+  return priv->luca_from_wallpaper ? META_GLASS_MATERIAL_VESA_WALLPAPER : META_GLASS_MATERIAL_VESA;
++  return priv->luca_from_wallpaper ? META_GLASS_MATERIAL_RINA_WALLPAPER : META_GLASS_MATERIAL_RINA;
 +}
 +
  MetaGlassMaterial
@@ -69,8 +69,8 @@ index 04f81917f65277021c4c771440691ec9ad531402..fa40ad3b444e12cf246900659c752d62
        return luca_material (compositor);
      case META_GLASS_PREFERENCE_NIKO:
        return niko_material (compositor);
-+    case META_GLASS_PREFERENCE_VESA:
-+      return vesa_material (compositor);
++    case META_GLASS_PREFERENCE_RINA:
++      return rina_material (compositor);
      case META_GLASS_PREFERENCE_USER:
        break;
      }
@@ -78,8 +78,8 @@ index 04f81917f65277021c4c771440691ec9ad531402..fa40ad3b444e12cf246900659c752d62
        return META_GLASS_MATERIAL_SURFACE;
      case META_GLASS_STYLE_NIKO:
        return niko_material (compositor);
-+    case META_GLASS_STYLE_VESA:
-+      return vesa_material (compositor);
++    case META_GLASS_STYLE_RINA:
++      return rina_material (compositor);
      case META_GLASS_STYLE_LUCA:
        break;
      }
@@ -88,7 +88,7 @@ index 04f81917f65277021c4c771440691ec9ad531402..fa40ad3b444e12cf246900659c752d62
   * Adds a piece of blurred wallpaper that glass shows instead of blurring
   * what is behind it: the blurred one for Luca glass that blurs only the
 - * wallpaper, the wide one for Maris.
-+ * wallpaper, the wide one for Maris and the clear one for Vesa shell glass.
++ * wallpaper, the wide one for Maris and the clear one for Rina shell glass.
   */
  void
  meta_compositor_add_frosted_wallpaper (MetaCompositor     *compositor,
@@ -100,7 +100,7 @@ index c76b682c40b769846d299c2fca8cf637def918ac..bd68fe9e00de1812d16d1a5628cef43f
  
  gboolean meta_background_is_niko (MetaGlassMaterial material);
  
-+gboolean meta_background_is_vesa (MetaGlassMaterial material);
++gboolean meta_background_is_rina (MetaGlassMaterial material);
 +
  void meta_background_add_glass_effect (const MetaBackgroundPaint *paint,
                                         CoglPipeline              *pipeline);
@@ -115,7 +115,7 @@ index 0ab5f3ddb72bf977f5269b58d5ce5f8be09cc64e..d4a9d0217270d14424d2bc0d22fd9ff8
    corners.radius *= paint->transform.scale;
 -  meta_window_corners_apply (&corners, META_WINDOW_CORNER_FILL_CLEAR, pipeline,
 +  meta_window_corners_apply (&corners,
-+                             meta_background_is_vesa (paint->material) ?
++                             meta_background_is_rina (paint->material) ?
 +                             META_WINDOW_CORNER_FILL_RIM : META_WINDOW_CORNER_FILL_CLEAR,
 +                             pipeline,
                               (int) roundf (space->size.width),
@@ -130,10 +130,10 @@ index f5de599f915959a28bffa23193e4f0f6f81b8bda..a52ea2c4cdf396236d50da014ffc5108
  }
  
 +gboolean
-+meta_background_is_vesa (MetaGlassMaterial material)
++meta_background_is_rina (MetaGlassMaterial material)
 +{
-+  return material == META_GLASS_MATERIAL_VESA ||
-+    material == META_GLASS_MATERIAL_VESA_WALLPAPER;
++  return material == META_GLASS_MATERIAL_RINA ||
++    material == META_GLASS_MATERIAL_RINA_WALLPAPER;
 +}
 +
  void
@@ -143,7 +143,7 @@ index f5de599f915959a28bffa23193e4f0f6f81b8bda..a52ea2c4cdf396236d50da014ffc5108
  
    return material != META_GLASS_MATERIAL_LIVE &&
      material != META_GLASS_MATERIAL_NIKO &&
-+    material != META_GLASS_MATERIAL_VESA &&
++    material != META_GLASS_MATERIAL_RINA &&
      meta_compositor_get_frosted_wallpaper (compositor, frost_of (material), 0, &area);
  }
  
@@ -155,8 +155,8 @@ index 7b1d9b33c33c2dc9b07b1e7945588ff1f69905bf..1ac077d48a7bfca0abe9be64dab36813
    META_GLASS_MATERIAL_SURFACE,
    META_GLASS_MATERIAL_NIKO,
    META_GLASS_MATERIAL_NIKO_WALLPAPER,
-+  META_GLASS_MATERIAL_VESA,
-+  META_GLASS_MATERIAL_VESA_WALLPAPER,
++  META_GLASS_MATERIAL_RINA,
++  META_GLASS_MATERIAL_RINA_WALLPAPER,
  } MetaGlassMaterial;
  
  typedef enum
@@ -164,7 +164,7 @@ index 7b1d9b33c33c2dc9b07b1e7945588ff1f69905bf..1ac077d48a7bfca0abe9be64dab36813
    META_GLASS_PREFERENCE_LUCA,
    META_GLASS_PREFERENCE_MARIS,
    META_GLASS_PREFERENCE_NIKO,
-+  META_GLASS_PREFERENCE_VESA,
++  META_GLASS_PREFERENCE_RINA,
  } MetaGlassPreference;
 diff --git a/src/compositor/meta-window-corners.c b/src/compositor/meta-window-corners.c
 index 913c5bd8668ec5399f21dc0134989aa587954274..5bdf1d9ec9bf944cca5ffc414982661d3d42303a 100644
@@ -263,7 +263,7 @@ index 1e29fb506a3153e0133e11da211818011bdbacca..88ed52b72b212ca899f0a8fdd7ef7398
   * @META_GLASS_STYLE_NIKO: glass blurs what is behind it, or only the
   *   wallpaper whenever Luca does, and takes the luminosity and some of the
   *   hue of the Niko tint, like Acrylic, see meta_compositor_set_niko_tint()
-+ * @META_GLASS_STYLE_VESA: glass blurs like Luca and catches light along
++ * @META_GLASS_STYLE_RINA: glass blurs like Luca and catches light along
 + *   the edges of its window, like liquid glass
   */
  typedef enum
@@ -271,7 +271,7 @@ index 1e29fb506a3153e0133e11da211818011bdbacca..88ed52b72b212ca899f0a8fdd7ef7398
    META_GLASS_STYLE_LUCA,
    META_GLASS_STYLE_MARIS,
    META_GLASS_STYLE_NIKO,
-+  META_GLASS_STYLE_VESA,
++  META_GLASS_STYLE_RINA,
  } MetaGlassStyle;
  
  /**
@@ -279,7 +279,7 @@ index 1e29fb506a3153e0133e11da211818011bdbacca..88ed52b72b212ca899f0a8fdd7ef7398
   * @META_WALLPAPER_FROST_BLURRED: the wallpaper blurred like Luca glass
   * @META_WALLPAPER_FROST_WIDE: the wallpaper blurred so wide that only its
   *   colours are left, for Maris
-+ * @META_WALLPAPER_FROST_CLEAR: the wallpaper barely softened, for Vesa
++ * @META_WALLPAPER_FROST_CLEAR: the wallpaper barely softened, for Rina
   */
  typedef enum
  {
@@ -297,9 +297,9 @@ index 39bba81bc5e17df9082a16f97f616f30318784e2..f111b5b368fe0466a22c40b6c8a08527
      case META_GLASS_MATERIAL_NIKO:
      case META_GLASS_MATERIAL_NIKO_WALLPAPER:
        return KESTREL_GLASS_V1_MATERIAL_NIKO;
-+    case META_GLASS_MATERIAL_VESA:
-+    case META_GLASS_MATERIAL_VESA_WALLPAPER:
-+      return KESTREL_GLASS_V1_MATERIAL_VESA;
++    case META_GLASS_MATERIAL_RINA:
++    case META_GLASS_MATERIAL_RINA_WALLPAPER:
++      return KESTREL_GLASS_V1_MATERIAL_RINA;
      case META_GLASS_MATERIAL_LIVE:
      case META_GLASS_MATERIAL_WALLPAPER:
        break;
@@ -307,8 +307,8 @@ index 39bba81bc5e17df9082a16f97f616f30318784e2..f111b5b368fe0466a22c40b6c8a08527
      case KESTREL_GLASS_V1_PREFERENCE_NIKO:
        set_preference (glass, META_GLASS_PREFERENCE_NIKO);
        break;
-+    case KESTREL_GLASS_V1_PREFERENCE_VESA:
-+      set_preference (glass, META_GLASS_PREFERENCE_VESA);
++    case KESTREL_GLASS_V1_PREFERENCE_RINA:
++      set_preference (glass, META_GLASS_PREFERENCE_RINA);
 +      break;
      default:
        set_preference (glass, META_GLASS_PREFERENCE_USER);
@@ -328,14 +328,14 @@ index 8f51209a4be7bf4437890e493b680d9aa1e07c38..0fe97f444b85ab4264d870eb4c0ce705
 -      that covers most of it; and Niko, a blur of what is behind the surface
 -      that takes the lightness of the surface colour.
 +      that covers most of it; Niko, a blur of what is behind the surface
-+      that takes the lightness of the surface colour; and Vesa, Luca's blur
++      that takes the lightness of the surface colour; and Rina, Luca's blur
 +      with light caught along the window's edges.
  
        Through a glass object, a client says what kind of surface the glass
        belongs to and which material it would like, and hears which material
 -      the glass has. A client draws its own tint over Luca glass, and none
 -      over Maris or Niko glass, which already are the whole surface.
-+      the glass has. A client draws its own tint over Luca and Vesa glass,
++      the glass has. A client draws its own tint over Luca and Rina glass,
 +      and none over Maris or Niko glass, which already are the whole
 +      surface.
      </description>
@@ -345,7 +345,7 @@ index 8f51209a4be7bf4437890e493b680d9aa1e07c38..0fe97f444b85ab4264d870eb4c0ce705
        <entry name="luca" value="1" summary="Luca"/>
        <entry name="maris" value="2" summary="Maris"/>
        <entry name="niko" value="3" summary="Niko"/>
-+      <entry name="vesa" value="4" summary="Vesa"/>
++      <entry name="rina" value="4" summary="Rina"/>
      </enum>
  
      <enum name="material">
@@ -353,7 +353,7 @@ index 8f51209a4be7bf4437890e493b680d9aa1e07c38..0fe97f444b85ab4264d870eb4c0ce705
               summary="the surface colour over a wide blur of the wallpaper"/>
        <entry name="niko" value="2"
               summary="a blur of what is behind, or of the wallpaper only, in the lightness of the surface colour"/>
-+      <entry name="vesa" value="3"
++      <entry name="rina" value="3"
 +             summary="a blur of what is behind, or of the wallpaper only, that catches light along the window's edges"/>
      </enum>
  
@@ -364,7 +364,7 @@ index 8f51209a4be7bf4437890e493b680d9aa1e07c38..0fe97f444b85ab4264d870eb4c0ce705
        <description summary="ask for a material">
 -        Maris is always granted. Luca and Niko are granted too, and then blur
 -        only the wallpaper whenever the person's Luca glass does, such as
-+        Maris is always granted. Luca, Niko and Vesa are granted too, and then
++        Maris is always granted. Luca, Niko and Rina are granted too, and then
 +        blur only the wallpaper whenever the person's Luca glass does, such as
          while the power saver is on. The default is user.
        </description>

@@ -22,7 +22,7 @@ export type GlassKind = 'taskbar' | 'surfaces' | 'windows' | 'see-through';
 
 const LUCA_RADIUS = 30;
 const NIKO_RADIUS = 60;
-const VESA_RADIUS = 4;
+const RINA_RADIUS = 4;
 
 const surfaces = new Set<Backdrop>();
 const cornered = new Set<Backdrop>();
@@ -83,8 +83,8 @@ function followTheme(actor: St.Widget, effect: Shell.BlurEffect): void {
 const RADII: Partial<Record<Shell.BlurStyle, number>> = {
   [Shell.BlurStyle.NIKO]: NIKO_RADIUS,
   [Shell.BlurStyle.NIKO_WALLPAPER]: NIKO_RADIUS,
-  [Shell.BlurStyle.VESA]: VESA_RADIUS,
-  [Shell.BlurStyle.VESA_WALLPAPER]: VESA_RADIUS,
+  [Shell.BlurStyle.RINA]: RINA_RADIUS,
+  [Shell.BlurStyle.RINA_WALLPAPER]: RINA_RADIUS,
 };
 
 function blurRadius(kind: GlassKind): number {

@@ -49,9 +49,9 @@ typedef enum
  *   the lightness of the Niko tint, see meta_compositor_set_niko_tint()
  * @SHELL_BLUR_STYLE_NIKO_WALLPAPER: show the compositor's blurred wallpaper
  *   in the lightness of the Niko tint
- * @SHELL_BLUR_STYLE_VESA: blur what is beneath the actor as it changes, and
+ * @SHELL_BLUR_STYLE_RINA: blur what is beneath the actor as it changes, and
  *   bend and light it along the actor's edge like liquid glass
- * @SHELL_BLUR_STYLE_VESA_WALLPAPER: show the compositor's clear wallpaper,
+ * @SHELL_BLUR_STYLE_RINA_WALLPAPER: show the compositor's clear wallpaper,
  *   bent and lit along the actor's edge like liquid glass
  *
  * How a background blur looks.
@@ -63,8 +63,8 @@ typedef enum
   SHELL_BLUR_STYLE_MARIS,
   SHELL_BLUR_STYLE_NIKO,
   SHELL_BLUR_STYLE_NIKO_WALLPAPER,
-  SHELL_BLUR_STYLE_VESA,
-  SHELL_BLUR_STYLE_VESA_WALLPAPER,
+  SHELL_BLUR_STYLE_RINA,
+  SHELL_BLUR_STYLE_RINA_WALLPAPER,
 } ShellBlurStyle;
 
 #define SHELL_TYPE_BLUR_EFFECT (shell_blur_effect_get_type())

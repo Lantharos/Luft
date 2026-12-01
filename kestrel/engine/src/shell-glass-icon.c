@@ -127,7 +127,7 @@ static const char *shape_declarations =
 static const char *layer_lookup =
 "  glass_shape(cogl_sampler3, cogl_tex_coord3_in.st);\n"
 "  cogl_tex_coord.st += glass_shift * glass_per_pixel;\n"
-"  vesa_nudge = glass_shift * glass_per_pixel;\n";
+"  rina_nudge = glass_shift * glass_per_pixel;\n";
 
 static const char *layer_declarations =
 "const float GLASS_PLATE_TINT = 1.0;\n"

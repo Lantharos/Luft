@@ -79,15 +79,15 @@
 	}
 
 	.luca .tint,
-	.vesa .tint {
+	.rina .tint {
 		background: var(--sidebar-glass);
 	}
 
-	.vesa .behind {
+	.rina .behind {
 		filter: blur(0.5px);
 	}
 
-	.vesa .tint {
+	.rina .tint {
 		box-shadow: inset 1px 1px 3px rgb(255 255 255 / 0.3);
 	}
 

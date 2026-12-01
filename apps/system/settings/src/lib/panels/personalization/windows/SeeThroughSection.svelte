@@ -30,7 +30,7 @@
 		{ value: 'luca', label: t('settings-appearance-glass-luca') },
 		{ value: 'maris', label: t('settings-appearance-glass-maris') },
 		{ value: 'niko', label: t('settings-appearance-glass-niko') },
-		{ value: 'vesa', label: t('settings-appearance-glass-vesa') }
+		{ value: 'rina', label: t('settings-appearance-glass-rina') }
 	]);
 	let apps = $derived(ids.map((id) => installed.find((app) => app.id === id) ?? { id, name: id, icon: null }));
 

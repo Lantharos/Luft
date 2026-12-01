@@ -159,7 +159,7 @@ export namespace Meta {
         LUCA = 0,
         MARIS = 1,
         NIKO = 2,
-        VESA = 3,
+        RINA = 3,
     }
 
 

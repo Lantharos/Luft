@@ -110,8 +110,8 @@ export namespace Shell {
         MARIS = 2,
         NIKO = 3,
         NIKO_WALLPAPER = 4,
-        VESA = 5,
-        VESA_WALLPAPER = 6,
+        RINA = 5,
+        RINA_WALLPAPER = 6,
     }
 
 

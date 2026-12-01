@@ -44,7 +44,7 @@ function nearSurface(color: number[]) {
   return Math.max(...expected.map((channel, index) => Math.abs(channel - color[index]))) < SURFACE_DISTANCE;
 }
 
-function choose(styles: Partial<Record<Kind, 'luca' | 'maris' | 'niko' | 'vesa'>>, blurs: 'everything' | 'wallpaper' = 'everything') {
+function choose(styles: Partial<Record<Kind, 'luca' | 'maris' | 'niko' | 'rina'>>, blurs: 'everything' | 'wallpaper' = 'everything') {
   for (const kind of KINDS) settings.set_string(kind, styles[kind] ?? 'luca');
   settings.set_string('blurs', blurs);
 }
@@ -70,9 +70,9 @@ async function captureSurfaces(name: string) {
 
 async function checkAppMaterials() {
   choose({});
-  const vesa = await glassClient('Asks for Vesa', ['window', 'vesa']);
-  await eventually(() => vesa.materials.at(-1) === 'vesa', 'an app asking for Vesa hears it has Vesa');
-  await stop(vesa.process);
+  const rina = await glassClient('Asks for Rina', ['window', 'rina']);
+  await eventually(() => rina.materials.at(-1) === 'rina', 'an app asking for Rina hears it has Rina');
+  await stop(rina.process);
 
   const niko = await glassClient('Asks for Niko', ['window', 'niko']);
   await eventually(() => niko.materials.at(-1) === 'niko', 'an app asking for Niko hears it has Niko');
@@ -161,17 +161,17 @@ export async function run() {
     require(redness(await centerOf(glass.window)) < NIKO_REDDISH, 'Niko glass on an app window shows the wallpaper instead of the window behind it while glass blurs only the wallpaper');
     interfaceSettings.reset('color-scheme');
 
-    choose({taskbar: 'vesa', surfaces: 'vesa', windows: 'vesa'});
-    await eventually(() => backdrops().every(effect => effect.style === Shell.BlurStyle.VESA), 'every kind of glass turns to Vesa');
+    choose({taskbar: 'rina', surfaces: 'rina', windows: 'rina'});
+    await eventually(() => backdrops().every(effect => effect.style === Shell.BlurStyle.RINA), 'every kind of glass turns to Rina');
     await settled();
-    require(reddish(await centerOf(glass.window)), 'Vesa glass on an app window blurs the window behind it');
-    await captureSurfaces('vesa');
+    require(reddish(await centerOf(glass.window)), 'Rina glass on an app window blurs the window behind it');
+    await captureSurfaces('rina');
 
-    choose({taskbar: 'vesa', surfaces: 'vesa', windows: 'vesa'}, 'wallpaper');
-    await eventually(() => backdrops().every(effect => effect.style === Shell.BlurStyle.VESA_WALLPAPER),
-      'Vesa glass blurs only the wallpaper when asked to');
+    choose({taskbar: 'rina', surfaces: 'rina', windows: 'rina'}, 'wallpaper');
+    await eventually(() => backdrops().every(effect => effect.style === Shell.BlurStyle.RINA_WALLPAPER),
+      'Rina glass blurs only the wallpaper when asked to');
     await settled();
-    require(!reddish(await centerOf(glass.window)), 'Vesa glass on an app window shows the wallpaper instead of the window behind it while glass blurs only the wallpaper');
+    require(!reddish(await centerOf(glass.window)), 'Rina glass on an app window shows the wallpaper instead of the window behind it while glass blurs only the wallpaper');
 
     if (global.display.get_monitor_scale(Main.layoutManager.primaryIndex) === 1) {
       await checkAppMaterials();

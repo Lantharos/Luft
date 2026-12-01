@@ -39,7 +39,7 @@
 		luca: 'settings-appearance-glass-luca',
 		maris: 'settings-appearance-glass-maris',
 		niko: 'settings-appearance-glass-niko',
-		vesa: 'settings-appearance-glass-vesa',
+		rina: 'settings-appearance-glass-rina',
 		mixed: 'settings-appearance-glass-mixed'
 	};
 

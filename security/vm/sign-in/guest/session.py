@@ -9,6 +9,8 @@ import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib
 
+from terminal import OFFERED, answers, converse
+
 HOME = os.path.expanduser("~")
 KEY_PIN = "123456"
 CARD_PIN = "12345678"
@@ -18,8 +20,8 @@ with open("/var/lib/sign-in-check/scenario.json") as file:
 results = []
 
 
-def check(passed, label):
-    results.append((label, bool(passed)))
+def check(passed, label, output=""):
+    results.append((label if passed or not output else f"{label}, but it wrote: {output[-300:]!r}", bool(passed)))
 
 
 def sign_in_service(method, signature=None, arguments=()):
@@ -64,6 +66,41 @@ def lock_signal_after(remove):
     return bool(locked)
 
 
+def asked_for(name):
+    """Has check.py act on `name`, such as taking the key out, and waits until it did."""
+    path = os.path.join(HOME, name)
+    open(path, "w").close()
+    for _ in range(120):
+        if not os.path.exists(path):
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def offered(output):
+    found = OFFERED.search(output)
+    return found.group(1).split("/") if found else []
+
+
+def administrator():
+    """Asks for administrator rights the ways someone at the computer does, with the password off."""
+    status, output = converse(["pkexec", "/usr/bin/id", "-u"], answers(way="security-key", pin=KEY_PIN))
+    check(offered(output) == ["security-key", "smart-card"], "polkit offers the key and card, and not the turned-off password", output)
+    check(status == 0 and "Touch your security key" in output and "\n0" in output, "pkexec allows with the key's PIN and a touch", output)
+    status, output = converse(["pkexec", "/usr/bin/id", "-u"], answers(way="smart-card", pin=CARD_PIN))
+    check(status == 0 and "\n0" in output, "pkexec allows with the smart card's PIN", output)
+    status, output = converse(["sudo", "-k", "/usr/bin/id", "-u"], answers(pin=KEY_PIN))
+    check(status == 0 and "Touch your security key" in output and "\n0" in output, "sudo asks for the PIN, then a touch", output)
+    status, output = converse(["sudo", "-k", "/usr/bin/id", "-u"], answers(pin="", password="luft-vm"))
+    check(status != 0 and "Password sign-in is turned off" in output and "password for" not in output,
+          "sudo never takes the password while it's turned off")
+    key = sign_in_service("Methods")[0][0]
+    check(not key[2], "taking a key out doesn't lock unless chosen")
+    sign_in_service("SetLockOnRemoval", "(sb)", (key[0], True))
+    check(sign_in_service("Methods")[0][0][2], "Settings would show the key's switch on")
+    check(lock_signal_after(lambda: asked_for("remove-key")), "taking the key out locks the session once chosen")
+
+
 def card_inserted():
     for _ in range(60):
         if sign_in_service("FindSmartCard")[0]:
@@ -92,8 +129,11 @@ def main():
     elif scenario in ("security key", "smart card"):
         check(unlocked_within(30), "the keyring unlocks with what signed in, without a password")
         if scenario == "smart card":
+            check(asked_for("restart-service"), "the sign-in service starts again after it crashed")
             check(lock_signal_after(lambda: open(os.path.join(HOME, "remove-card"), "w").close()),
-                  "taking the card out locks the session")
+                  "taking the card out still locks the session after the service started again")
+    elif scenario == "administrator":
+        administrator()
     else:
         check(True, "the session started")
     with open(os.path.join(HOME, "result.json"), "w") as output:

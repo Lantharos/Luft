@@ -84,7 +84,9 @@ You can sign in and unlock with a FIDO2 security key, such as a YubiKey, or with
 - **Add a security key** asks you to plug it in and type its PIN, or choose one if it has none, then to touch it twice. A key with its own fingerprint reader asks for your finger instead of a PIN.
 - **Add a smart card** asks you to insert the card and type its PIN.
 
-The login screen and the lock screen then open on the key or card: type its PIN, and touch the key when it asks. The links below the field switch to your password or fingerprint. Taking the card out locks the screen. Badges that only type a number, like many door badges, can't sign in: anyone could copy that number.
+The login screen and the lock screen then open on the key or card: type its PIN, and touch the key when it asks. The links below the field switch to your password or fingerprint. Taking the card out locks the screen, and so does taking a key out once you turn on **Lock when this key is taken out** beside it. Badges that only type a number, like many door badges, can't sign in: anyone could copy that number.
+
+Administrator prompts take the same ways. They open on your best one, and `sudo` in a terminal uses a key or card that's plugged in: type its PIN, then touch the key. Keys and cards only count at the computer itself, so over SSH it's your password.
 
 Signing in this way unlocks [Luft Keyring](#luft-keyring) as your password does, also on a computer without a TPM, once you've used the key or card one time while the keyring was open.
 
@@ -92,7 +94,7 @@ While the computer is locked or at the login screen, [USB protection](#usb-prote
 
 ### Turning off the password
 
-Once a security key, smart card or fingerprint can sign you in, you can turn off **Sign in with your password** in the same place. The login and lock screens then don't take your password any more, even from someone who saw you type it. Your password still exists: you use it for administrator prompts, and to turn password sign-in back on.
+Once a security key, smart card or fingerprint can sign you in, you can turn off **Sign in with your password** in the same place. The login and lock screens, administrator prompts and `sudo` then don't take your password any more, even from someone who saw you type it. Your password still exists, to turn password sign-in back on.
 
 You can't lock yourself out this way. If you remove the last key, card or fingerprint, the password signs in again by itself. If you lose them, choose **Lost your key?** at the login screen and type your [recovery key](#device-encryption): password sign-in turns back on, and you sign in with your password. Without device encryption there's no recovery key, so start **Rescue** from the boot menu and run `/usr/libexec/luft-sign-in allow-password NAME`, with your account's name.
 

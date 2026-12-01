@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+import ctypes
+import ctypes.util
 import glob
 import json
 import os
@@ -15,6 +17,8 @@ CARD_PIN = "12345678"
 METHOD_QUESTION = "Sign in with (fingerprint/security-key/smart-card/recovery-key/password): "
 ANSWERS = {"Security key PIN: ": KEY_PIN, "Smart card PIN: ": CARD_PIN, "Password: ": PASSWORD}
 READER = "08e6:4433"
+PAM_RHOST = 4
+REMOTE_HOST = b"192.0.2.7"
 person = pwd.getpwnam("luft")
 result_path = os.path.join(person.pw_dir, "result.json")
 tally = {"passed": 0, "failed": 0}
@@ -72,13 +76,14 @@ def sign_in(way, scenario, pins=None):
             exchange(connection, {"type": "cancel_session"})
             return False, messages
         exchange(connection, {"type": "start_session", "cmd": ["/usr/libexec/sign-in-check/session.py"], "env": []})
-    removal = os.path.join(person.pw_dir, "remove-card")
     for _ in range(180):
         if os.path.exists(result_path):
             break
-        if os.path.exists(removal):
-            os.remove(removal)
-            report("remove card")
+        for request, act in REQUESTS.items():
+            path = os.path.join(person.pw_dir, request)
+            if os.path.exists(path):
+                act()
+                os.remove(path)
         time.sleep(1)
     else:
         check(False, f"{scenario}: the session reported back")
@@ -88,6 +93,60 @@ def sign_in(way, scenario, pins=None):
             check(passed, f"{scenario}: {label}")
     signed_out()
     return True, messages
+
+
+def systemctl(*arguments):
+    return subprocess.run(["systemctl", *arguments], capture_output=True, text=True, check=False).stdout.strip()
+
+
+def restart_service():
+    """Kills the sign-in service as a crash would, and waits for systemd to start it again."""
+    before = systemctl("show", "luft-sign-in.service", "--property=MainPID", "--value")
+    systemctl("kill", "--signal=KILL", "luft-sign-in.service")
+    for _ in range(100):
+        time.sleep(0.2)
+        now = systemctl("show", "luft-sign-in.service", "--property=MainPID", "--value")
+        if systemctl("is-active", "luft-sign-in.service") == "active" and now not in ("0", before):
+            return
+
+
+REQUESTS = {
+    "remove-card": lambda: report("remove card"),
+    "remove-key": lambda: systemctl("stop", "sign-in-authenticator.service"),
+    "restart-service": restart_service,
+}
+
+
+def remotely(password_on):
+    """Runs remote.py as the person in a session logind counts as remote, as SSH's are."""
+    result = os.path.join(person.pw_dir, "remote.json")
+    if os.path.exists(result):
+        os.remove(result)
+    child = os.fork()
+    if child == 0:
+        pam = ctypes.CDLL(ctypes.util.find_library("pam"))
+        conversation = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)(lambda *_: 19)
+        conv = (ctypes.c_void_p * 2)(ctypes.cast(conversation, ctypes.c_void_p), None)
+        handle = ctypes.c_void_p()
+        opened = (pam.pam_start(b"sign-in-check-remote", person.pw_name.encode(), conv, ctypes.byref(handle)) == 0
+                  and pam.pam_set_item(handle, PAM_RHOST, REMOTE_HOST) == 0
+                  and pam.pam_open_session(handle, 0) == 0)
+        if not opened:
+            os._exit(1)
+        environment = {"PATH": "/usr/bin", "HOME": person.pw_dir, "USER": person.pw_name, "TERM": "xterm"}
+        os.setgid(person.pw_gid)
+        os.initgroups(person.pw_name, person.pw_gid)
+        os.setuid(person.pw_uid)
+        os.chdir(person.pw_dir)
+        os.execve("/usr/libexec/sign-in-check/remote.py",
+                  ["remote.py", "password-on" if password_on else "password-off"], environment)
+    _, status = os.waitpid(child, 0)
+    if not os.path.exists(result):
+        check(False, f"the remote session ran (status {status})")
+        return
+    with open(result) as file:
+        for label, passed in json.load(file):
+            check(passed, label)
 
 
 def loginctl(*arguments):
@@ -173,11 +232,16 @@ def main():
     check(not signed_in and "Wrong PIN" in messages, "a wrong security key PIN is refused")
     signed_in, messages = sign_in("security-key", "security key")
     check(signed_in and "Touch your security key" in messages, "the security key signs in after its PIN and a touch")
+    signed_in, _ = sign_in("security-key", "administrator")
+    check(signed_in, "the key signs in to ask for administrator rights")
+    systemctl("start", "sign-in-authenticator.service")
+    remotely(password_on=False)
     signed_in, _ = sign_in("smart-card", "smart card")
     check(signed_in, "the smart card signs in after its PIN")
     subprocess.run(["/usr/libexec/luft-sign-in", "allow-password", "luft"], check=True)
     signed_in, _ = sign_in("password", "password again")
     check(signed_in, "allowing the password again from a root shell brings it back")
+    remotely(password_on=True)
     if tally["failed"]:
         diagnose()
     found = denials()

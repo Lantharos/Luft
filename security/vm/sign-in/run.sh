@@ -33,6 +33,8 @@ done
 place 644 "$here/guest/sign-in-check.service" /usr/lib/systemd/system/sign-in-check.service
 place 644 "$here/guest/sign-in-authenticator.service" /usr/lib/systemd/system/sign-in-authenticator.service
 place 644 "$here/guest/49-sign-in-check.rules" /etc/polkit-1/rules.d/49-sign-in-check.rules
+place 644 "$here/guest/sign-in-check-remote.pam" /etc/pam.d/sign-in-check-remote
+place 440 "$here/guest/sudoers" /etc/sudoers.d/sign-in-check
 printf '[terminal]\nvt = 7\n\n[default_session]\ncommand = "/usr/bin/sleep infinity"\nuser = "greetd"\n' |
   install -Dm644 /dev/stdin "$stage/root/etc/greetd/config.toml"
 build_check_image "$base" "$image_name-sign-in-check" "$setup"

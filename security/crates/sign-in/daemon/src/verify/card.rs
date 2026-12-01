@@ -6,6 +6,7 @@ use zeroize::Zeroizing;
 
 use super::conversation::Conversation;
 use crate::card::{self, Error, Found};
+use crate::rules::Rules;
 use crate::store::{SmartCard, Store};
 
 const PATIENCE: Duration = Duration::from_secs(120);
@@ -74,16 +75,18 @@ fn prove(
 pub fn verify(
     conversation: &mut Conversation,
     uid: u32,
+    rules: &Rules,
     signed_in: impl FnOnce(&SmartCard, &str),
 ) -> Reply {
     let person = match Store::system().person(uid) {
         Ok(person) => person,
         Err(error) => return Reply::Refused(Problem::Failed(error.to_string())),
     };
-    if person.cards.is_empty() {
+    let cards = rules.usable(&person).cards;
+    if cards.is_empty() {
         return Reply::Refused(Problem::NothingEnrolled);
     }
-    let attempt = find(conversation, &person.cards, true).and_then(|(found, enrolled)| {
+    let attempt = find(conversation, &cards, true).and_then(|(found, enrolled)| {
         let secret = prove(&found, &pin(conversation)?, Some(&enrolled))?;
         Ok((found, enrolled, secret))
     });

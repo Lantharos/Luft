@@ -122,6 +122,27 @@ pub struct Credential {
     pub algorithm: Algorithm,
 }
 
+/// The model of key that made a credential, written as a UUID.
+pub fn model(aaguid: &[u8]) -> Option<String> {
+    let hex: String = aaguid.iter().map(|byte| format!("{byte:02x}")).collect();
+    (aaguid.len() == 16).then(|| {
+        format!(
+            "{}-{}-{}-{}-{}",
+            &hex[..8],
+            &hex[8..12],
+            &hex[12..16],
+            &hex[16..20],
+            &hex[20..]
+        )
+    })
+}
+
+/// A new credential, and the model of key it's on.
+pub struct Made {
+    pub credential: Credential,
+    pub model: Option<String>,
+}
+
 pub struct Assertion {
     pub verified: bool,
     pub secret: Option<Vec<u8>>,
@@ -204,7 +225,7 @@ impl Device {
         user_name: &str,
         challenge: &[u8; 32],
         pin: Option<&str>,
-    ) -> Result<Credential, Error> {
+    ) -> Result<Made, Error> {
         let fido = self.fido;
         let rp = text(RELYING_PARTY)?;
         let name = text(user_name)?;
@@ -248,13 +269,19 @@ impl Device {
                 ffi::COSE_EDDSA => Algorithm::EdDsa,
                 _ => Algorithm::Es256,
             };
-            Ok(Credential {
-                id: bytes((fido.fido_cred_id_ptr)(cred), (fido.fido_cred_id_len)(cred)),
-                public_key: bytes(
-                    (fido.fido_cred_pubkey_ptr)(cred),
-                    (fido.fido_cred_pubkey_len)(cred),
-                ),
-                algorithm,
+            Ok(Made {
+                credential: Credential {
+                    id: bytes((fido.fido_cred_id_ptr)(cred), (fido.fido_cred_id_len)(cred)),
+                    public_key: bytes(
+                        (fido.fido_cred_pubkey_ptr)(cred),
+                        (fido.fido_cred_pubkey_len)(cred),
+                    ),
+                    algorithm,
+                },
+                model: model(&bytes(
+                    (fido.fido_cred_aaguid_ptr)(cred),
+                    (fido.fido_cred_aaguid_len)(cred),
+                )),
             })
         })();
         unsafe { (fido.fido_cred_free)(&raw mut cred) };

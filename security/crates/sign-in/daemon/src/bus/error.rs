@@ -14,7 +14,14 @@ pub enum Error {
     TimedOut,
     AlreadyEnrolled,
     NothingElse,
+    Managed(String),
     Failed(String),
+}
+
+impl Error {
+    pub fn managed() -> Self {
+        Self::Managed(luft_policy::MANAGED.into())
+    }
 }
 
 impl From<io::Error> for Error {

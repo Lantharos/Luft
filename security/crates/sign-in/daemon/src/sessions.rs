@@ -17,6 +17,8 @@ trait Logind {
 
     fn lock_session(&self, session_id: &str) -> zbus::Result<()>;
 
+    fn terminate_session(&self, session_id: &str) -> zbus::Result<()>;
+
     #[zbus(name = "GetSessionByPID")]
     fn get_session_by_pid(&self, pid: u32) -> zbus::Result<OwnedObjectPath>;
 
@@ -56,12 +58,18 @@ trait User {
     fn sessions(&self) -> zbus::Result<Vec<Named>>;
 }
 
-/// Locks every session `uid` has at the computer's own screen; sessions
-/// without a seat, such as the user manager's, have no screen to lock.
-pub async fn lock(connection: &Connection, uid: u32) -> zbus::Result<()> {
+/// Locks every session `uid` has at the computer's own screen, or with
+/// `sign_out` ends them; sessions without a seat, such as the user
+/// manager's, have no screen to lock.
+pub async fn lock(connection: &Connection, uid: u32, sign_out: bool) -> zbus::Result<()> {
     let logind = LogindProxy::new(connection).await?;
     for (id, owner, _, seat, _) in logind.list_sessions().await? {
-        if owner == uid && !seat.is_empty() {
+        if owner != uid || seat.is_empty() {
+            continue;
+        }
+        if sign_out {
+            logind.terminate_session(&id).await?;
+        } else {
             logind.lock_session(&id).await?;
         }
     }

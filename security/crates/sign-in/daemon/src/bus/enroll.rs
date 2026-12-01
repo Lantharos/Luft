@@ -65,7 +65,7 @@ pub fn security_key(
     }
     let pin = (!own_check).then_some(pin);
     touch(1);
-    let credential = device
+    let fido::Made { credential, model } = device
         .make_credential(&random::<16>(), user, &random::<32>(), pin)
         .map_err(fido_failed)?;
     let salt = random::<32>();
@@ -86,6 +86,7 @@ pub fn security_key(
             salt: salt.to_vec(),
             device: usb::security_key(&plugged.path),
             lock_on_removal: false,
+            model,
         },
         secret: assertion.secret.map(Secret::new),
     })

@@ -1,9 +1,10 @@
 #%PAM-1.0
 auth       required    pam_env.so
 auth       [success=done ignore=ignore default=die]  @pamdir@/pam_luft_sign_in.so confirm
-auth       [success=1 default=ignore]  @pamdir@/pam_luft_sign_in.so unless-fingerprint
+auth       [success=2 default=ignore]  @pamdir@/pam_luft_sign_in.so unless-fingerprint
+auth       [success=ignore default=1]  @pamdir@/pam_luft_sign_in.so confirm-fingerprint
 auth       sufficient  pam_fprintd.so
-auth       requisite   @pamdir@/pam_luft_sign_in.so password
+auth       requisite   @pamdir@/pam_luft_sign_in.so confirm-password
 auth       substack    password-auth
 
 account    include     system-auth

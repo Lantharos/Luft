@@ -38,7 +38,8 @@ const FINGERPRINT: &str = "fingerprint";
 enum Mode {
     SignIn,
     Verified,
-    Password,
+    Password { confirming: bool },
+    Fingerprint { confirming: bool },
     Way(Way),
     Confirm,
     ConfirmPlugged,
@@ -58,7 +59,10 @@ fn mode(argc: c_int, argv: *const *const c_char) -> Option<Mode> {
 
 fn method(name: &[u8]) -> Option<Mode> {
     Some(match name {
-        b"password" => Mode::Password,
+        b"password" => Mode::Password { confirming: false },
+        b"confirm-password" => Mode::Password { confirming: true },
+        b"fingerprint" => Mode::Fingerprint { confirming: false },
+        b"confirm-fingerprint" => Mode::Fingerprint { confirming: true },
         b"verified" => Mode::Verified,
         b"security-key" => Mode::Way(Way::SecurityKey),
         b"smart-card" => Mode::Way(Way::SmartCard),
@@ -195,14 +199,25 @@ fn choose(handle: &Handle, user: &str) -> c_int {
     confirming_way(&chosen).map_or(PAM_IGNORE, |way| confirm(handle, user, Some(way)))
 }
 
-/// Lets the password decide only while it may: someone who turned it off
-/// signs in another way, unless nothing else is left.
-fn password(handle: &Handle, user: &str) -> c_int {
-    if service::password_allowed(user) {
+/// Lets the password decide only while it may: someone who turned it off,
+/// or whose organization did, signs in another way, unless nothing else is
+/// left.
+fn password(handle: &Handle, user: &str, confirming: bool) -> c_int {
+    if service::password_allowed(user, confirming) {
         PAM_IGNORE
     } else {
         handle.tell(PASSWORD_OFF, true);
         PAM_AUTH_ERR
+    }
+}
+
+/// Lets the fingerprint reader's rules after it run only while the
+/// organization lets fingerprints count.
+fn fingerprint(user: &str, confirming: bool) -> c_int {
+    if service::fingerprint_allowed(user, confirming) {
+        PAM_SUCCESS
+    } else {
+        PAM_IGNORE
     }
 }
 
@@ -237,9 +252,14 @@ fn authenticate(handle: &Handle, mode: Mode) -> c_int {
     };
     let mode = match mode {
         Mode::SignIn => match handle.text_data(METHOD).as_deref() {
-            Some("fingerprint") if handle.has_data(FINGERPRINT_VERIFIED) => return PAM_IGNORE,
-            Some(name) => method(name.as_bytes()).unwrap_or(Mode::Password),
-            None => Mode::Password,
+            Some(FINGERPRINT) if handle.has_data(FINGERPRINT_VERIFIED) => {
+                return match fingerprint(&user, false) {
+                    PAM_SUCCESS => PAM_IGNORE,
+                    _ => PAM_AUTH_ERR,
+                };
+            }
+            Some(name) => method(name.as_bytes()).unwrap_or(Mode::Password { confirming: false }),
+            None => Mode::Password { confirming: false },
         },
         mode => mode,
     };
@@ -247,7 +267,9 @@ fn authenticate(handle: &Handle, mode: Mode) -> c_int {
         Mode::Way(way) => verify(handle, &user, way),
         Mode::Confirm => choose(handle, &user),
         Mode::ConfirmPlugged => confirm(handle, &user, None),
-        _ => password(handle, &user),
+        Mode::Fingerprint { confirming } => fingerprint(&user, confirming),
+        Mode::Password { confirming } => password(handle, &user, confirming),
+        _ => password(handle, &user, false),
     }
 }
 

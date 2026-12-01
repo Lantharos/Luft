@@ -21,6 +21,7 @@ setup="semodule -i /usr/share/selinux/packages/luft/luft-sign-in.cil && dnf inst
   && systemctl enable sign-in-check.service luft-sign-in.socket pcscd.socket portguard.service \
   && mkdir -p /var/roothome"
 
+"$here/card.sh" "$vm/card" "$card_pin"
 start_stage
 if from_this_tree; then
   bun "$luft/os/image/parts/components/install.ts" "$stage/root" security kestrel/keyring
@@ -30,6 +31,8 @@ fi
 for script in "$here"/guest/*.py; do
   place 755 "$script" "/usr/libexec/sign-in-check/$(basename "$script")"
 done
+place 644 "$vm/card/authentication.pem" /usr/share/sign-in-check/issuer.pem
+place 644 "$luft/security/crates/sign-in/daemon/src/card/fixtures/other.pem" /usr/share/sign-in-check/other.pem
 place 644 "$here/guest/sign-in-check.service" /usr/lib/systemd/system/sign-in-check.service
 place 644 "$here/guest/sign-in-authenticator.service" /usr/lib/systemd/system/sign-in-authenticator.service
 place 644 "$here/guest/49-sign-in-check.rules" /etc/polkit-1/rules.d/49-sign-in-check.rules
@@ -39,7 +42,6 @@ printf '[terminal]\nvt = 7\n\n[default_session]\ncommand = "/usr/bin/sleep infin
   install -Dm644 /dev/stdin "$stage/root/etc/greetd/config.toml"
 build_check_image "$base" "$image_name-sign-in-check" "$setup"
 make_check_disk "$image_name-sign-in-check"
-"$here/card.sh" "$vm/card" "$card_pin"
 
 rm -f "$serial"
 python3 "$here/plug.py" "$vm" "$serial" "$vm/card" &

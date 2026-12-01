@@ -134,6 +134,13 @@ def main():
                   "taking the card out still locks the session after the service started again")
     elif scenario == "administrator":
         administrator()
+    elif scenario == "policy card":
+        check(sign_in_service("Ways", "(u)", (os.getuid(),))[0] == ["smart-card"], "the login screen only offers what the policy takes")
+        try:
+            sign_in_service("SetPasswordSignIn", "(b)", (False,))
+            check(False, "turning off the password is refused where the policy keeps it")
+        except GLib.Error as error:
+            check("Managed" in error.message, "turning off the password is refused as managed", error.message)
     else:
         check(True, "the session started")
     with open(os.path.join(HOME, "result.json"), "w") as output:

@@ -27,8 +27,15 @@ pub enum Request {
     Ways {
         user: String,
     },
+    /// Whether `user` may use their password, to sign in or, with `confirming`, to confirm
+    /// it's them for an administrator's prompt or sudo.
     PasswordAllowed {
         user: String,
+        confirming: bool,
+    },
+    FingerprintAllowed {
+        user: String,
+        confirming: bool,
     },
     Answer(Secret),
 }

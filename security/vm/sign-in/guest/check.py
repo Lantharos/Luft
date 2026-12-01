@@ -17,6 +17,7 @@ CARD_PIN = "12345678"
 METHOD_QUESTION = "Sign in with (fingerprint/security-key/smart-card/recovery-key/password): "
 ANSWERS = {"Security key PIN: ": KEY_PIN, "Smart card PIN: ": CARD_PIN, "Password: ": PASSWORD}
 READER = "08e6:4433"
+POLICY = "/etc/luft/policy.d/50-sign-in-check.toml"
 PAM_RHOST = 4
 REMOTE_HOST = b"192.0.2.7"
 person = pwd.getpwnam("luft")
@@ -216,6 +217,36 @@ def diagnose():
             report(f"{command[0]}: {line}")
 
 
+def decide(policy):
+    os.makedirs(os.path.dirname(POLICY), exist_ok=True)
+    with open(POLICY, "w") as file:
+        file.write(policy)
+
+
+def issuer(name):
+    with open(f"/usr/share/sign-in-check/{name}.pem") as file:
+        return f'[sign-in]\ncard-issuers = ["""\n{file.read()}"""]\n'
+
+
+def organization():
+    """Signs in under an organization's rules: only the card, and only cards its authority issued."""
+    check(replug_reader(), "the card goes back in for the organization's rules")
+    decide('[sign-in]\nways = ["smart-card"]\npassword-off = false\n')
+    signed_in, _ = sign_in("security-key", "policy key")
+    check(not signed_in, "a security key doesn't sign in where the policy only takes smart cards")
+    signed_in, messages = sign_in("password", "policy password")
+    check(not signed_in and "Password sign-in is turned off" in messages, "the password doesn't sign in where the policy only takes smart cards")
+    signed_in, _ = sign_in("smart-card", "policy card")
+    check(signed_in, "the smart card signs in where the policy only takes smart cards")
+    decide(issuer("other"))
+    signed_in, _ = sign_in("smart-card", "policy other issuer")
+    check(not signed_in, "a card another authority issued doesn't sign in")
+    decide(issuer("issuer"))
+    signed_in, _ = sign_in("smart-card", "policy own issuer")
+    check(signed_in, "a card the organization's authority issued signs in")
+    os.remove(POLICY)
+
+
 def main():
     os.makedirs(STATE, exist_ok=True)
     report("START")
@@ -242,6 +273,7 @@ def main():
     signed_in, _ = sign_in("password", "password again")
     check(signed_in, "allowing the password again from a root shell brings it back")
     remotely(password_on=True)
+    organization()
     if tally["failed"]:
         diagnose()
     found = denials()

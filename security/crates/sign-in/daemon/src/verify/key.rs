@@ -8,6 +8,7 @@ use luft_sign_in_wire::{Notice, Problem, Question, Reply, Token};
 use super::conversation::{Conversation, hung_up};
 use crate::card::random;
 use crate::fido::{self, Assertion, Device, Error};
+use crate::rules::Rules;
 use crate::store::{SecurityKey, Store};
 
 const PATIENCE: Duration = Duration::from_secs(120);
@@ -140,16 +141,18 @@ fn touch(
 pub fn verify(
     conversation: &mut Conversation,
     uid: u32,
+    rules: &Rules,
     signed_in: impl FnOnce(&Plugged),
 ) -> Reply {
     let person = match Store::system().person(uid) {
         Ok(person) => person,
         Err(error) => return Reply::Refused(Problem::Failed(error.to_string())),
     };
-    if person.keys.is_empty() {
+    let keys = rules.usable(&person).keys;
+    if keys.is_empty() {
         return Reply::Refused(Problem::NothingEnrolled);
     }
-    let attempt = find(conversation, &person.keys, true).and_then(|plugged| {
+    let attempt = find(conversation, &keys, true).and_then(|plugged| {
         let pin = pin(conversation, &plugged.device)?;
         let assertion = touch(
             conversation,

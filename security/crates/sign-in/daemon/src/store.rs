@@ -27,6 +27,8 @@ pub struct SecurityKey {
     pub device: Option<String>,
     #[serde(default)]
     pub lock_on_removal: bool,
+    #[serde(default)]
+    pub model: Option<String>,
 }
 
 impl SecurityKey {
@@ -212,6 +214,7 @@ mod tests {
             salt: vec![5; 32],
             device: Some(YUBIKEY.into()),
             lock_on_removal: false,
+            model: None,
         }
     }
 

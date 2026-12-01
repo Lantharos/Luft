@@ -14,6 +14,7 @@ use tokio::net::UnixListener;
 use zbus::Connection;
 
 use crate::recovery;
+use crate::rules::Rules;
 use crate::sessions;
 use crate::store::{Person, Store};
 use crate::watch::{SignedIn, Watches, key_device};
@@ -59,7 +60,12 @@ impl Verifier {
         };
         let at_computer = || runtime.block_on(sessions::at_computer(&self.connection, peer.pid));
         let reply = match request {
-            Request::PasswordAllowed { user } => Reply::Allowed(password_allowed(&user)),
+            Request::PasswordAllowed { user, confirming } => {
+                Reply::Allowed(password_allowed(&user, &rules(confirming)))
+            }
+            Request::FingerprintAllowed { user, confirming } => {
+                Reply::Allowed(fingerprint_allowed(&user, &rules(confirming)))
+            }
             Request::Ways { user } => Reply::Ways(confirming_ways(&user, at_computer())),
             Request::Verify { user, way } => {
                 let Some(uid) = ways::uid_of(&user) else {
@@ -91,13 +97,14 @@ impl Verifier {
         way: Way,
         runtime: &tokio::runtime::Handle,
     ) -> Reply {
+        let rules = Rules::signing_in();
         let signed_in = |signed_in: SignedIn| {
             let _guard = runtime.enter();
             self.watches
                 .signed_in(uid, signed_in, &self.connection, &self.idle);
         };
         match way {
-            Way::SecurityKey => key::verify(conversation, uid, |plugged| {
+            Way::SecurityKey => key::verify(conversation, uid, &rules, |plugged| {
                 if let Some(device) = key_device(&plugged.node) {
                     signed_in(SignedIn::SecurityKey {
                         id: plugged.key.id.clone(),
@@ -106,7 +113,7 @@ impl Verifier {
                     });
                 }
             }),
-            Way::SmartCard => card::verify(conversation, uid, |card, reader| {
+            Way::SmartCard => card::verify(conversation, uid, &rules, |card, reader| {
                 signed_in(SignedIn::SmartCard {
                     id: card.id.clone(),
                     reader: reader.to_owned(),
@@ -131,18 +138,31 @@ impl Verifier {
     }
 }
 
-fn person_ways(user: &str) -> Option<(Person, Ways)> {
-    let person = Store::system().person(ways::uid_of(user)?).ok()?;
-    let ways = Ways::of(&person, ways::has_fingerprints(user));
+fn rules(confirming: bool) -> Rules {
+    if confirming {
+        Rules::confirming()
+    } else {
+        Rules::signing_in()
+    }
+}
+
+/// What of `user`'s counts under `rules`, and the ways that leaves them.
+fn person_ways(user: &str, rules: &Rules) -> Option<(Person, Ways)> {
+    let person = rules.usable(&Store::system().person(ways::uid_of(user)?).ok()?);
+    let ways = rules.ways(&person, ways::has_fingerprints(user));
     Some((person, ways))
 }
 
-fn password_allowed(user: &str) -> bool {
-    person_ways(user).is_none_or(|(_, ways)| ways.password())
+fn password_allowed(user: &str, rules: &Rules) -> bool {
+    person_ways(user, rules).is_none_or(|(_, ways)| ways.password())
+}
+
+fn fingerprint_allowed(user: &str, rules: &Rules) -> bool {
+    person_ways(user, rules).is_none_or(|(_, ways)| ways.fingerprint)
 }
 
 fn confirming_ways(user: &str, at_computer: bool) -> Vec<String> {
-    person_ways(user).map_or_else(
+    person_ways(user, &Rules::confirming()).map_or_else(
         || vec![ways::PASSWORD.to_owned()],
         |(_, ways)| ways.usable(at_computer),
     )
@@ -158,7 +178,7 @@ fn confirm(
     way: Option<Way>,
     at_computer: bool,
 ) -> Reply {
-    let Some((person, ways)) = person_ways(user) else {
+    let Some((person, ways)) = person_ways(user, &Rules::confirming()) else {
         return Reply::Skipped;
     };
     match way {

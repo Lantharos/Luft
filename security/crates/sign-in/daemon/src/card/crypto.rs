@@ -1,12 +1,17 @@
 use hkdf::Hkdf;
 use p256::elliptic_curve::sec1::ToSec1Point;
-use sha2::{Digest, Sha256};
+use sha2::{Digest, Sha256, Sha384, Sha512};
 use x509_cert::Certificate;
-use x509_cert::der::{Decode, Encode};
+use x509_cert::der::{Decode, DecodePem, Encode};
 use x509_cert::spki::DecodePublicKey;
 use zeroize::Zeroizing;
 
 const WRAP_CONTEXT: &[u8] = b"luft-sign-in smart card wrap";
+const RSA_SHA256: &str = "1.2.840.113549.1.1.11";
+const RSA_SHA384: &str = "1.2.840.113549.1.1.12";
+const RSA_SHA512: &str = "1.2.840.113549.1.1.13";
+const ECDSA_SHA256: &str = "1.2.840.10045.4.3.2";
+const ECDSA_SHA384: &str = "1.2.840.10045.4.3.3";
 
 /// The public half of a card's key, as its certificate names it.
 pub enum PublicKey {
@@ -17,7 +22,10 @@ pub enum PublicKey {
 
 impl PublicKey {
     pub fn of_certificate(certificate: &[u8]) -> Option<Self> {
-        let certificate = Certificate::from_der(certificate).ok()?;
+        Self::of(&Certificate::from_der(certificate).ok()?)
+    }
+
+    fn of(certificate: &Certificate) -> Option<Self> {
         let spki = certificate
             .tbs_certificate()
             .subject_public_key_info()
@@ -64,6 +72,73 @@ impl PublicKey {
     pub fn is_rsa(&self) -> bool {
         matches!(self, Self::Rsa(_))
     }
+
+    /// Whether `signature` is this key's signature over `signed`, made the way the
+    /// certificate's algorithm `oid` names.
+    fn signed(&self, oid: &str, signed: &[u8], signature: &[u8]) -> bool {
+        use rsa::signature::Verifier;
+        use rsa::signature::hazmat::PrehashVerifier;
+        fn rsa<D: Digest + x509_cert::der::oid::AssociatedOid>(
+            key: &rsa::PublicKey,
+            signed: &[u8],
+            signature: &[u8],
+        ) -> bool {
+            rsa::pkcs1v15::Signature::try_from(signature).is_ok_and(|signature| {
+                rsa::pkcs1v15::VerifyingKey::<D>::new(key.clone())
+                    .verify(signed, &signature)
+                    .is_ok()
+            })
+        }
+        let digest = match oid {
+            ECDSA_SHA256 => Sha256::digest(signed).to_vec(),
+            ECDSA_SHA384 => Sha384::digest(signed).to_vec(),
+            _ => Vec::new(),
+        };
+        match (self, oid) {
+            (Self::Rsa(key), RSA_SHA256) => rsa::<Sha256>(key, signed, signature),
+            (Self::Rsa(key), RSA_SHA384) => rsa::<Sha384>(key, signed, signature),
+            (Self::Rsa(key), RSA_SHA512) => rsa::<Sha512>(key, signed, signature),
+            (Self::P256(key), ECDSA_SHA256 | ECDSA_SHA384) => {
+                p256::ecdsa::Signature::from_der(signature).is_ok_and(|signature| {
+                    p256::ecdsa::VerifyingKey::from(key)
+                        .verify_prehash(&digest, &signature)
+                        .is_ok()
+                })
+            }
+            (Self::P384(key), ECDSA_SHA256 | ECDSA_SHA384) => {
+                p384::ecdsa::Signature::from_der(signature).is_ok_and(|signature| {
+                    p384::ecdsa::VerifyingKey::from(key)
+                        .verify_prehash(&digest, &signature)
+                        .is_ok()
+                })
+            }
+            _ => false,
+        }
+    }
+}
+
+/// Whether the authority whose certificate `authority` holds, in PEM, issued `certificate`.
+pub fn issued_by(certificate: &[u8], authority: &str) -> bool {
+    let (Ok(certificate), Ok(authority)) = (
+        Certificate::from_der(certificate),
+        Certificate::from_pem(authority.trim()),
+    ) else {
+        return false;
+    };
+    let tbs = certificate.tbs_certificate();
+    let (Some(key), Ok(signed), Some(signature)) = (
+        PublicKey::of(&authority),
+        tbs.to_der(),
+        certificate.signature().as_bytes(),
+    ) else {
+        return false;
+    };
+    tbs.issuer() == authority.tbs_certificate().subject()
+        && key.signed(
+            &certificate.signature_algorithm().oid.to_string(),
+            &signed,
+            signature,
+        )
 }
 
 pub fn random<const N: usize>() -> [u8; N] {
@@ -135,3 +210,18 @@ impl rsa::rand_core::TryRng for Random {
 }
 
 impl rsa::rand_core::TryCryptoRng for Random {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const CARD: &[u8] = include_bytes!("fixtures/card.der");
+    const ISSUER: &str = include_str!("fixtures/issuer.pem");
+    const SAME_NAME: &str = include_str!("fixtures/other.pem");
+
+    #[test]
+    fn only_the_authority_that_signed_a_card_issued_it() {
+        assert!(issued_by(CARD, ISSUER));
+        assert!(!issued_by(CARD, SAME_NAME));
+    }
+}

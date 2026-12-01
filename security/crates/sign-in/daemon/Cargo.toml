@@ -19,6 +19,7 @@ libloading.workspace = true
 luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true
 luft-keyring-wire.workspace = true
+luft-policy.workspace = true
 luft-sign-in-wire.workspace = true
 p256 = { workspace = true, features = ["ecdh", "ecdsa", "pkcs8", "std"] }
 p384 = { workspace = true, features = ["ecdh", "ecdsa", "pkcs8", "std"] }

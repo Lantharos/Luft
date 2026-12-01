@@ -12,6 +12,7 @@ use zbus::object_server::SignalEmitter;
 use zbus::{Connection, interface};
 
 use crate::keyring;
+use crate::rules::Rules;
 use crate::store::{Person, Store};
 use crate::watch::Watches;
 use crate::ways::{self, Ways};
@@ -110,6 +111,9 @@ impl SignIn {
             })
         })
         .await?;
+        if !Rules::signing_in().admits_key(&enrolled.record) {
+            return Err(Error::managed());
+        }
         let id = enrolled.record.id.clone();
         let person = Store::system().change(uid, |person| person.keys.push(enrolled.record))?;
         if let Some(secret) = enrolled.secret {
@@ -157,12 +161,12 @@ impl SignIn {
         let _activity = self.idle.hold();
         let person = Store::system().person(uid)?;
         let fingerprint = ways::user_name(uid).is_some_and(|name| ways::has_fingerprints(&name));
-        Ok(Ways::of(&person, fingerprint).names())
+        Ok(Rules::signing_in().ways(&person, fingerprint).names())
     }
 
     /// The caller's security keys, with whether taking each out locks, and
-    /// smart cards, whether they chose to sign in with a password, and
-    /// whether they could turn it off.
+    /// smart cards, whether they sign in with a password, and whether they
+    /// could turn it off.
     async fn methods(
         &self,
         #[zbus(connection)] connection: &Connection,
@@ -171,9 +175,15 @@ impl SignIn {
         let _activity = self.idle.hold();
         let (uid, name) = caller(connection, &header).await?;
         let person = Store::system().person(uid)?;
-        let ways = Ways::of(&person, ways::has_fingerprints(&name));
+        let rules = Rules::signing_in();
+        let ways = rules.ways(&person, ways::has_fingerprints(&name));
         let (keys, cards) = listed(&person);
-        Ok((keys, cards, person.password, ways.has_another()))
+        Ok((
+            keys,
+            cards,
+            person.password || !rules.password_can_go_off(),
+            ways.has_another() && rules.password_can_go_off(),
+        ))
     }
 
     /// Whether a key that can sign in is plugged in, whether it has a PIN,
@@ -286,6 +296,9 @@ impl SignIn {
         let _changing = self.changing.lock().await;
         let known = Store::system().person(uid)?.cards;
         let enrolled = blocking(move || enroll::smart_card(&pin, &known)).await?;
+        if !Rules::signing_in().admits_card(&enrolled.record.certificate) {
+            return Err(Error::managed());
+        }
         let id = enrolled.record.id.clone();
         let person = Store::system().change(uid, |person| person.cards.push(enrolled.record))?;
         if let Some(secret) = enrolled.secret {
@@ -321,13 +334,21 @@ impl SignIn {
         allowed: bool,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
+        let rules = Rules::signing_in();
         if !allowed {
+            if !rules.password_can_go_off() {
+                return Err(Error::managed());
+            }
             authorize(connection, &header, PASSWORD_OFF).await?;
         }
         let (uid, name) = caller(connection, &header).await?;
         let _changing = self.changing.lock().await;
         let store = Store::system();
-        if !allowed && !Ways::of(&store.person(uid)?, ways::has_fingerprints(&name)).has_another() {
+        if !allowed
+            && !rules
+                .ways(&store.person(uid)?, ways::has_fingerprints(&name))
+                .has_another()
+        {
             return Err(Error::NothingElse);
         }
         store.change(uid, |person| person.password = allowed)?;

@@ -1,4 +1,5 @@
 #%PAM-1.0
+auth       [success=ok default=die]  @pamdir@/pam_luft_sign_in.so fingerprint
 auth       substack    fingerprint-auth
 -auth      optional    @pamdir@/pam_luft_keyring.so
 account    include     fingerprint-auth

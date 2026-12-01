@@ -21,12 +21,26 @@ fn ask(request: &Request) -> Option<Reply> {
     read::<Reply>(&mut stream).ok()
 }
 
-/// Asks the sign-in service. Without an answer from it the password stays
-/// allowed, so a service that can't start never locks anyone out.
-pub fn password_allowed(user: &str) -> bool {
+/// Asks the sign-in service whether `user` may use their password, or
+/// with `confirming` confirm it's them with it. Without an answer from it
+/// the password stays allowed, so a service that can't start never locks
+/// anyone out.
+pub fn password_allowed(user: &str, confirming: bool) -> bool {
     !matches!(
         ask(&Request::PasswordAllowed {
             user: user.to_owned(),
+            confirming,
+        }),
+        Some(Reply::Allowed(false))
+    )
+}
+
+/// The same for the fingerprint.
+pub fn fingerprint_allowed(user: &str, confirming: bool) -> bool {
+    !matches!(
+        ask(&Request::FingerprintAllowed {
+            user: user.to_owned(),
+            confirming,
         }),
         Some(Reply::Allowed(false))
     )

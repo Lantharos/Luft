@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use luft_dbus::idle::Idle;
+use luft_policy::{Policy, TakenOut};
 use zbus::Connection;
 
 use crate::card::pcsc::{Change, Readers, reader_named};
@@ -47,8 +48,8 @@ fn locks(uid: u32, id: &str) -> bool {
 }
 
 /// The cards and keys someone signed in or unlocked with whose removal
-/// locks every session of theirs: always a card, and a key when they chose
-/// so for it. What each person signed in with last is kept in `/run`, so a
+/// locks every session of theirs, or signs them out when the policy says
+/// so: always a card, and a key when they chose so for it. What each person signed in with last is kept in `/run`, so a
 /// service that started again watches it again.
 #[derive(Default)]
 pub struct Watches {
@@ -237,7 +238,8 @@ impl Watches {
 }
 
 async fn lock(connection: &Connection, uid: u32, what: &str) {
-    if let Err(error) = sessions::lock(connection, uid).await {
+    let sign_out = Policy::load().sign_in.taken_out == Some(TakenOut::SignOut);
+    if let Err(error) = sessions::lock(connection, uid, sign_out).await {
         eprintln!("Couldn't lock the screen after the {what} came out: {error}");
     }
 }

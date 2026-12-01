@@ -15,5 +15,6 @@ podman run --rm --network=host -v "$folder:/card:Z" registry.fedoraproject.org/f
     head -c 64 /dev/urandom > /card/noise
     certutil -S -d sql:/card -f /card/pin -z /card/noise -n \$name -s \"CN=Luft check \$name\" -x -t ',,' -k rsa -g 2048 -v 12 >/dev/null
   done
+  certutil -L -d sql:/card -n authentication -a > /card/authentication.pem
   rm /card/noise /card/pin
 "

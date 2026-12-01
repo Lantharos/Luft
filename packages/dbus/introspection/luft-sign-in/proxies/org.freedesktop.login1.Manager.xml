@@ -6,6 +6,9 @@
     <method name="LockSession">
       <arg type="s" direction="in"/>
     </method>
+    <method name="TerminateSession">
+      <arg type="s" direction="in"/>
+    </method>
     <method name="GetSessionByPID">
       <arg type="u" direction="in"/>
       <arg type="o" direction="out"/>

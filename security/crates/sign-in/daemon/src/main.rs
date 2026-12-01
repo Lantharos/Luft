@@ -4,6 +4,7 @@ mod card;
 mod fido;
 mod keyring;
 mod recovery;
+mod rules;
 mod sessions;
 mod store;
 mod usb;

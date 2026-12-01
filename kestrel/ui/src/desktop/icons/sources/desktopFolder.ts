@@ -18,12 +18,12 @@ const BATCH = 100;
 const SETTLE_MS = 120;
 const LONGEST_WAIT_MS = 600;
 const RELOAD_AFTER = 64;
-const LOOK_FOLDERS: Record<string, string> = {
-  'file-text': 'folder-documents-symbolic',
-  download: 'folder-download-symbolic',
-  music: 'folder-music-symbolic',
-  image: 'folder-pictures-symbolic',
-  video: 'folder-videos-symbolic',
+const LOOK_GLYPHS: Record<string, string> = {
+  'file-text': 'x-office-document-symbolic',
+  download: 'go-down-symbolic',
+  music: 'audio-x-generic-symbolic',
+  image: 'image-x-generic-symbolic',
+  video: 'video-x-generic-symbolic',
 };
 
 export function desktopFolder(): Gio.File {
@@ -34,7 +34,7 @@ export function desktopFolder(): Gio.File {
 
 function look(info: Gio.FileInfo): { glyph: string | null; tint: string | null } {
   const [glyph = '', tint = ''] = (info.get_attribute_string('xattr::luft.look') ?? '').split(':');
-  return { glyph: LOOK_FOLDERS[glyph] ?? null, tint: tint || null };
+  return { glyph: LOOK_GLYPHS[glyph] ?? null, tint: tint || null };
 }
 
 function picture(info: Gio.FileInfo, file: Gio.File, type: string): Gio.File | null {
@@ -58,8 +58,10 @@ function entryOf(folder: Gio.File, info: Gio.FileInfo): Entry | null {
     section: 'files',
     name: info.get_display_name(),
     file,
-    icon: glyph ? new Gio.ThemedIcon({ name: glyph }) : info.get_symbolic_icon() ?? new Gio.ThemedIcon({ name: 'text-x-generic-symbolic' }),
+    icon: info.get_symbolic_icon() ?? new Gio.ThemedIcon({ name: 'text-x-generic-symbolic' }),
     tone: toneOf(type, directory),
+    object: directory ? 'folder' : null,
+    mark: glyph ? new Gio.ThemedIcon({ name: glyph }) : null,
     tint,
     contentType: type,
     modified,

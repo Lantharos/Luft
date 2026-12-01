@@ -4,6 +4,7 @@ import type { DesktopItem } from '../model/placement.js';
 import type { Tone } from './kinds.js';
 
 export type Section = 'home' | 'drives' | 'files' | 'trash';
+export type DesktopObject = 'folder' | 'home' | 'trash' | 'trash-full' | 'disk' | 'usb' | 'disc' | 'network';
 
 export interface Storage {
   readonly mount: Gio.Mount | null;
@@ -16,6 +17,8 @@ export interface Entry extends DesktopItem {
   readonly file: Gio.File | null;
   readonly icon: Gio.Icon;
   readonly tone: Tone;
+  readonly object: DesktopObject | null;
+  readonly mark: Gio.Icon | null;
   readonly tint: string | null;
   readonly contentType: string;
   readonly modified: number;

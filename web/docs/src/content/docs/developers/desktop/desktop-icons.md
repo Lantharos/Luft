@@ -47,6 +47,6 @@ Over Kestrel's own actors the drag arrives like any file drag from an app: the d
 
 ## How icons look
 
-Files are drawn as a page with a folded corner and their kind's symbol, pictures as their thumbnail, folders in Rover's shapes and colours. Labels and the symbols of places and drives take dark ink where the wallpaper under them is light and light ink where it's dark, from the same samples of the wallpaper the taskbar picks its ink from.
+Kestrel draws every icon itself, from one set of light surfaces and soft folds: files as a page with a folded corner and their kind's symbol, folders with a back, a sheet and a front flap in the accent colour or the colour picked in Rover, the home folder as a house, the trash as a bin that shows when something is in it, internal drives as a disk, removable ones as a USB stick, discs and network locations as a disc and a globe. Pictures show their thumbnail. Labels take dark ink where the wallpaper under them is light and light ink where it's dark, from the same samples of the wallpaper the taskbar picks its ink from.
 
 Cut and copy put the files on the clipboard with `x-special/gnome-copied-files` beside the URI list, so Rover and other file managers know whether to move or copy them.

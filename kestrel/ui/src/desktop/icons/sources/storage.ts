@@ -1,7 +1,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import type { Entry } from './entry.js';
+import type { DesktopObject, Entry } from './entry.js';
 import { ONE_CELL } from '../model/placement.js';
 
 const SIGNALS = ['mount-added', 'mount-removed', 'mount-changed', 'volume-added', 'volume-removed', 'volume-changed'] as const;
@@ -10,6 +10,14 @@ export interface StorageKinds { drives: boolean; network: boolean; }
 
 const isNetwork = (mount: Gio.Mount | null, volume: Gio.Volume | null) =>
   volume?.get_identifier('class') === 'network' || (!!mount && !mount.get_root().has_uri_scheme('file'));
+
+function objectOf(mount: Gio.Mount | null, volume: Gio.Volume | null, icon: Gio.Icon): DesktopObject {
+  if (isNetwork(mount, volume)) return 'network';
+  const names = icon instanceof Gio.ThemedIcon ? icon.get_names().join(' ') : '';
+  if (names.includes('optical')) return 'disc';
+  const drive = volume?.get_drive() ?? mount?.get_drive() ?? null;
+  return drive?.is_removable() || names.includes('usb') || names.includes('removable') ? 'usb' : 'disk';
+}
 
 function entryOf(mount: Gio.Mount | null, volume: Gio.Volume | null): Entry {
   const source = mount ?? volume!;
@@ -23,6 +31,8 @@ function entryOf(mount: Gio.Mount | null, volume: Gio.Volume | null): Entry {
     file: mount?.get_default_location() ?? null,
     icon: source.get_symbolic_icon(),
     tone: 'drive',
+    object: objectOf(mount, volume, source.get_symbolic_icon()),
+    mark: null,
     tint: null,
     contentType: 'inode/directory',
     modified: 0,

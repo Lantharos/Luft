@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import {Main} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {exists} from '../apps/lib/files.js';
@@ -16,7 +17,7 @@ const FILES = {'Projects': null, [LONG]: '%PDF-1.4\n', 'Itinerary.txt': 'Train a
 function checkGrid() {
   const shown = names();
   require(shown[0] === 'Home' && shown.at(-1) === 'Trash', 'the home folder leads the grid and the trash ends it');
-  require(shown.indexOf('Projects') < shown.indexOf('Budget.csv'), 'folders come before files');
+  require(shown.indexOf('Projects') < shown.indexOf('Budget.csv') && shown.indexOf('Photos') < shown.indexOf('Budget.csv'), 'folders come before files');
   const [first, second] = icons().sort((a, b) => a.x - b.x || a.y - b.y);
   const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
   require(first.x - area.x < 24 && first.y - area.y < 24, 'the grid starts in the top corner of the work area');
@@ -93,6 +94,8 @@ async function checkMenus() {
   await settled();
   await choose(await iconShown('Packing.md'), 'Move to trash');
   await eventually(() => !exists(onDesktop('Packing.md')) && !iconNamed('Packing.md'), 'moving an icon to the trash takes it off the desktop');
+  rest();
+  await capture('desktop-icons-trash-full');
 }
 
 async function checkOpening() {
@@ -107,7 +110,8 @@ async function checkOpening() {
 }
 
 export async function run() {
-  fillDesktop(FILES);
+  fillDesktop({...FILES, 'Photos': null});
+  Gio.File.new_for_path(onDesktop('Photos')).set_attribute_string('xattr::luft.look', 'image:teal', Gio.FileQueryInfoFlags.NONE, null);
   picture(onDesktop('Sunset.png'));
   await withDesktop({arrangement: 'grid', sort: 'name', drives: false, network: false}, async () => {
     await iconShown('Sunset.png');
@@ -117,6 +121,13 @@ export async function run() {
     rest();
     await settled();
     await capture('desktop-icons-grid');
+    for (const size of ['small', 'large']) {
+      settings.set_string('size', size);
+      await settled();
+      await capture(`desktop-icons-${size}`);
+    }
+    settings.set_string('size', 'medium');
+    await settled();
     await checkSelecting();
     await checkRenaming();
     await checkNewFolder();

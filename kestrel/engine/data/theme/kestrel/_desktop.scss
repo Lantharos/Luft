@@ -1,4 +1,4 @@
-$looks: (red: #dd9f99, orange: #dfb08a, yellow: #ddce96, green: #a1caa8, teal: #94c9c9, blue: #99b7de, purple: #b8a8d8, pink: #dba6be);
+$looks: (red: #b14e49, orange: #b66b31, yellow: #b18c39, green: #428252, teal: #2a8080, blue: #3d6daa, purple: #775aa6, pink: #a7547e);
 $light-ink: #ffffff;
 $dark-ink: #1b1b1f;
 
@@ -38,11 +38,10 @@ $dark-ink: #1b1b1f;
 
 .kestrel-desktop-glyph { color: #6b6a70; }
 .kestrel-desktop-package .kestrel-desktop-glyph { color: #1f8f4e; }
-.kestrel-desktop-folder .kestrel-desktop-glyph { color: -st-accent-color; }
-.kestrel-desktop-place .kestrel-desktop-glyph, .kestrel-desktop-drive .kestrel-desktop-glyph { color: $light-ink; }
-.kestrel-desktop-dark-ink .kestrel-desktop-place .kestrel-desktop-glyph, .kestrel-desktop-dark-ink .kestrel-desktop-drive .kestrel-desktop-glyph { color: rgba(27, 27, 31, 0.82); }
+.kestrel-desktop-object { color: -st-accent-color; }
+.kestrel-desktop-mark { color: rgba(27, 27, 31, 0.5); }
 @each $name, $tint in $looks {
-  .kestrel-desktop-folder .kestrel-desktop-look-#{$name} { color: $tint; }
+  .kestrel-desktop-object.kestrel-desktop-look-#{$name} { color: $tint; }
 }
 
 .kestrel-desktop-band {

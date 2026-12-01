@@ -34,7 +34,7 @@ export class DesktopEntries {
   }
 
   sync(): void {
-    if (this.preferences.trash && !this.trashSource) this.trashSource = new TrashSource();
+    if (this.preferences.trash && !this.trashSource) this.trashSource = new TrashSource(() => this.queue());
     if (!this.preferences.trash && this.trashSource) {
       this.trashSource.destroy();
       this.trashSource = null;

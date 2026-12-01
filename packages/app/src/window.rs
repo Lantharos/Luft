@@ -1,6 +1,6 @@
 use sabine::{
-    BackdropPreference, BackdropRole, SabineLifecyclePolicy, SabineWindow, SingleInstancePolicy,
-    WindowInsets, WindowRegion,
+    BackdropPreference, BackdropRole, SabineColor, SabineLifecyclePolicy, SabineWindow,
+    SingleInstancePolicy, WindowInsets, WindowRegion,
 };
 use serde::Serialize;
 use specta::Type;
@@ -16,6 +16,8 @@ use crate::probe::Probe;
 const WINDOW_RADIUS: i32 = 15;
 const SHEET_INSET: i32 = 8;
 const SHEET_RADIUS: i32 = 9;
+const LIGHT_SHEET: SabineColor = SabineColor::rgb8(251, 251, 249);
+const DARK_SHEET: SabineColor = SabineColor::rgb8(30, 30, 28);
 
 #[derive(Clone, Copy)]
 pub struct Backdrop {
@@ -48,6 +50,7 @@ impl GlassWindow<'_> {
                 .min_size(self.min_size.0, self.min_size.1)
                 .frameless()
                 .glass()
+                .background_colors(LIGHT_SHEET, DARK_SHEET)
                 .backdrop(self.backdrop.role, self.backdrop.preference)
                 .lifecycle_policy(SabineLifecyclePolicy::browser_tab())
                 .input_region(WindowRegion::rounded_rect(WINDOW_RADIUS)),

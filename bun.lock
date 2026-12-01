@@ -17,7 +17,7 @@
       "name": "convertible",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -43,7 +43,7 @@
         "@codemirror/search": "^6.7.2",
         "@codemirror/state": "^6.7.6",
         "@codemirror/view": "^6.43.13",
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -63,7 +63,7 @@
       "name": "easel",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -85,7 +85,7 @@
       "name": "flatbed",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -105,7 +105,7 @@
       "name": "heft",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
         "pdfjs-dist": "^6.4.299",
       },
       "devDependencies": {
@@ -126,7 +126,7 @@
       "name": "magpie",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
         "pdfjs-dist": "^6.4.299",
       },
       "devDependencies": {
@@ -147,7 +147,7 @@
       "name": "mailman",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -167,7 +167,7 @@
       "name": "meet",
       "version": "0.1.2",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -187,7 +187,7 @@
       "name": "soundboard",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -207,7 +207,7 @@
       "name": "barometer",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -227,7 +227,7 @@
       "name": "disks",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -247,7 +247,7 @@
       "name": "keys",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -267,7 +267,7 @@
       "name": "rover",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -287,7 +287,7 @@
       "name": "schelf",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -307,7 +307,7 @@
       "name": "settings",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -329,7 +329,7 @@
       "name": "setup",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -350,7 +350,7 @@
       "name": "signin",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -370,7 +370,7 @@
       "name": "terminal",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.115",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.116",
         "@xterm/addon-clipboard": "^0.2.0",
         "@xterm/addon-fit": "^0.11.0",
         "@xterm/addon-search": "^0.16.0",
@@ -2113,6 +2113,8 @@
 
     "anymatch/picomatch": ["picomatch@2.3.2", "", {}, "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA=="],
 
+    "barometer/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
+
     "barometer/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "barometer/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
@@ -2123,11 +2125,15 @@
 
     "cloudflare/@types/node": ["@types/node@18.19.130", "", { "dependencies": { "undici-types": "~5.26.4" } }, "sha512-GRaXQx6jGfL8sKfaIDD6OupbIHBr9jv7Jnaml9tB7l4v068PAOXqfcujMMo5PhbIs6ggR1XODELqahT2R8v0fg=="],
 
+    "convertible/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
+
     "convertible/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "convertible/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
     "csso/css-tree": ["css-tree@2.2.1", "", { "dependencies": { "mdn-data": "2.0.28", "source-map-js": "^1.0.1" } }, "sha512-OA0mILzGc1kCOCSJerOeqDxDQ4HOh+G8NbOJFOTgOCzpw7fCBubk0fEyxp8AgOL/jvLgYA/uV0cMbe43ElF1JA=="],
+
+    "disks/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "disks/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
@@ -2135,33 +2141,49 @@
 
     "dom-serializer/entities": ["entities@4.5.0", "", {}, "sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw=="],
 
+    "draft/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
+
     "draft/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "draft/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "easel/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "easel/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "easel/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
+    "flatbed/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
+
     "flatbed/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "flatbed/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "heft/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "heft/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "heft/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
+    "keys/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
+
     "keys/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "keys/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "magpie/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "magpie/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "magpie/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
+    "mailman/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
+
     "mailman/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "mailman/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "meet/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "meet/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
@@ -2171,25 +2193,37 @@
 
     "parse5/entities": ["entities@9.0.0", "", {}, "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg=="],
 
+    "rover/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
+
     "rover/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "rover/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "schelf/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "schelf/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "schelf/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
+    "settings/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
+
     "settings/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "settings/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "setup/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "setup/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "setup/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
+    "signin/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
+
     "signin/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
     "signin/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
+
+    "soundboard/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "soundboard/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 
@@ -2200,6 +2234,8 @@
     "svelte/devalue": ["devalue@5.9.4", "", {}, "sha512-sPAT4pztbu6586/hrhOnMKS17IJrvg12mXiSPSS3W5qDeN2RGgvZ0diZCm31dBbnevfVmujNO3IM2wrS4Y2Rhg=="],
 
     "svelte/magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
+
+    "terminal/@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#bdf582d", {}, "Lantharos-Sabine-bdf582d", "sha512-fyfvnBm0/ypbfz54OB8WHDwJ9PFA6EbrZdNuTNhKTQdcjJZ5kiuz7Kolk9c+QQCrIoKDe4byKB+QY3gL/Phx6Q=="],
 
     "terminal/svelte-check": ["svelte-check@4.7.8", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.25", "@sveltejs/load-config": "^0.2.3", "chokidar": "^4.0.1", "fdir": "^6.2.0", "picocolors": "^1.0.0", "sade": "^1.7.4" }, "peerDependencies": { "svelte": "^4.0.0 || ^5.0.0-next.0", "typescript": "^5.0.0 || ^6.0.0" }, "bin": { "svelte-check": "bin/svelte-check" } }, "sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ=="],
 

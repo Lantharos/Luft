@@ -23,6 +23,7 @@ import { appKey, launchHistory } from '../../../shared/apps/launchHistory.js';
 import * as DND from '../../../shared/popups/dnd.js';
 import { launch } from '../../../shared/apps/launch.js';
 import { frameOnPixels, pixelScale, whenPixelScaleChanges, type PixelFrame } from '../../../shared/display/graphics.js';
+import { allowsApp } from '../../../system/confinement.js';
 
 const DOT_SIZE = 4;
 const DOT_GAP = 3;
@@ -101,7 +102,7 @@ export class Taskbar {
   }
 
   private pinned(): Set<string> {
-    return new Set(taskbarPreferences.showPinned ? this.favorites.get_strv('favorite-apps') : []);
+    return new Set(taskbarPreferences.showPinned ? this.favorites.get_strv('favorite-apps').filter(allowsApp) : []);
   }
 
   resize(metrics: TaskbarMetrics): void {

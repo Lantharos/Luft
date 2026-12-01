@@ -2,8 +2,9 @@ import type GObject from 'gi://GObject';
 
 import { EventEmitter } from './runtime/signals.js';
 import { UnlockDialog } from '../auth/lockScreen/unlockDialog.js';
+import { confinement } from '../system/confinement.js';
 
-type ModeName = 'restrictive' | 'greeter' | 'peek' | 'setup' | 'unlock-dialog' | 'user';
+type ModeName = 'restrictive' | 'greeter' | 'kiosk' | 'peek' | 'setup' | 'unlock-dialog' | 'user';
 
 interface ModeProperties {
   stylesheetName: string;
@@ -16,6 +17,7 @@ interface ModeProperties {
   hasWmMenus: boolean;
   isLocked: boolean;
   isGreeter: boolean;
+  isKiosk: boolean;
   isPeek: boolean;
   isSetup: boolean;
   isPrimary: boolean;
@@ -46,6 +48,7 @@ const modes: Record<ModeName, Partial<ModeProperties>> = {
     hasWmMenus: false,
     isLocked: false,
     isGreeter: false,
+    isKiosk: false,
     isPeek: false,
     isSetup: false,
     isPrimary: false,
@@ -56,6 +59,13 @@ const modes: Record<ModeName, Partial<ModeProperties>> = {
   'greeter': {
     isGreeter: true,
     isPrimary: true,
+  },
+
+  'kiosk': {
+    isKiosk: true,
+    isPrimary: true,
+    hasWindows: true,
+    components: ['polkitAgent'],
   },
 
   'peek': {
@@ -89,6 +99,11 @@ const modes: Record<ModeName, Partial<ModeProperties>> = {
   },
 };
 
+function initialMode(): ModeName {
+  const mode = global.session_mode as ModeName;
+  return mode === 'user' && confinement()?.kind === 'kiosk' ? 'kiosk' : mode;
+}
+
 export interface SessionMode extends ModeProperties {}
 
 export class SessionMode extends EventEmitter {
@@ -100,7 +115,7 @@ export class SessionMode extends EventEmitter {
   constructor() {
     super();
 
-    this.modeStack = [global.session_mode as ModeName];
+    this.modeStack = [initialMode()];
     this.sync();
   }
 

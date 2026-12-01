@@ -10,6 +10,15 @@ interface Published {
   'screen-capture'?: { screenshots?: boolean; recording?: boolean };
   settings?: { hidden?: string[] };
   region?: { language?: string | null };
+  kiosk?: { account?: string | null; app?: string | null; site?: string | null; 'reset-after'?: number | null };
+  'one-app'?: { accounts?: string[]; apps?: string[] };
+}
+
+export interface Kiosk {
+  account: string;
+  app: string | null;
+  site: string | null;
+  resetAfter: number | null;
 }
 
 /** The policy locksmith publishes for the desktop, read again whenever it changes. */
@@ -47,6 +56,21 @@ export class Policy {
 
   get hiddenSettings(): readonly string[] {
     return this.published.settings?.hidden ?? [];
+  }
+
+  /** The kiosk, once the policy names its account and what it shows. */
+  get kiosk(): Kiosk | null {
+    const { account, app, site, 'reset-after': resetAfter } = this.published.kiosk ?? {};
+    if (!account || !(app || site)) return null;
+    return { account, app: app ?? null, site: site ?? null, resetAfter: resetAfter ?? null };
+  }
+
+  get oneAppAccounts(): readonly string[] {
+    return this.published['one-app']?.accounts ?? [];
+  }
+
+  get oneApps(): readonly string[] {
+    return this.published['one-app']?.apps ?? [];
   }
 
   watch(changed: () => void): () => void {

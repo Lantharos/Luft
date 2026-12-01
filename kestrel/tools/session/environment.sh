@@ -127,6 +127,13 @@ use_fixture_desktop() {
   export LUFT_MOUNTS="$fixture/mounts" LUFT_SYSTEM_ROOT="$session/state/luft-home/System" LUFT_SAMPLE_SYSTEM=1 FLATPAK_SYSTEM_DIR="$fixture/flatpak" KESTREL_LUFT_APPS="$(realpath -m "$root/target/release")"
 }
 
+use_fixture_kiosk() {
+  local app=com.lantharos.KestrelChecks.Signage
+  printf '[Desktop Entry]\nType=Application\nName=Signage\nExec=%s -m %s\n' "$(command -v gjs)" "$built_tools/fixtures/clients/apps/signage.js" \
+    > "$session/fixture/applications/$app.desktop"
+  printf '{"kiosk":{"account":"%s","app":"%s","reset-after":2}}' "$(id -un)" "$app" > "$session/policy.json"
+}
+
 export_build_paths() {
   export LD_LIBRARY_PATH="$build/src:$build/src/st:$compositor:$compositor/mutter-51${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   export GI_TYPELIB_PATH="$build/src:$build/src/st:$compositor/mutter-51${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}"

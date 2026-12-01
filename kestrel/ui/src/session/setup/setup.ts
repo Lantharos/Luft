@@ -49,7 +49,7 @@ function firstWindow(): Promise<void> {
 
 export class Setup {
   private readonly backdrop = new LockBackdrop();
-  private readonly portal = PortalBackend.forSetup();
+  private readonly portal = PortalBackend.minimal();
   private readonly appearance = new AppearanceService(color => this.portal.setAccent(color));
   private readonly loginWallpaper = new LoginWallpaper();
   private readonly dbus = Gio.DBusExportedObject.wrapJSObject(INTERFACE, this);

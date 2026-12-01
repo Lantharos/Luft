@@ -7,6 +7,7 @@ import St from 'gi://St';
 
 import * as Dialog from '../../../shared/dialogs/dialog.js';
 import * as KestrelUi from '../../../kestrelUi.js';
+import * as Main from '../../../core/main.js';
 import { ModalDialog } from '../../../shared/dialogs/modalDialog.js';
 import { verifiedName } from '../../../shared/apps/identity.js';
 import { isLuftAppWindow } from '../../../shared/apps/luftApps.js';
@@ -125,6 +126,10 @@ export const InhibitShortcutsDialog = GObject.registerClass({
   }
 
   vfunc_show(): void {
+    if (Main.sessionMode.isKiosk) {
+      this.emitResponse(DialogResponse.DENY);
+      return;
+    }
     if (isLuftAppWindow(this.currentWindow)) {
       this.emitResponse(DialogResponse.ALLOW);
       return;

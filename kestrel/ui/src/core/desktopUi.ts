@@ -49,6 +49,7 @@ import { TaskbarEditor } from '../desktop/panel/editing/editor.js';
 import { TaskbarService } from '../desktop/panel/editing/service.js';
 import { SystemServices } from '../system/services.js';
 import { PenActions } from '../system/hardware/pens/actions.js';
+import { allowsApp, allowsSettingsPage } from '../system/confinement.js';
 
 const TERMINAL = 'com.lantharos.terminal.desktop';
 
@@ -357,15 +358,19 @@ export class DesktopUi {
 
   private desktopMenu(): MenuEntry[] {
     const { shown, touch } = this.panels.primary.screen;
-    const terminal = Shell.AppSystem.get_default().lookup_app(TERMINAL);
-    const monitor = systemMonitor();
+    const allowed = (app: Shell.App | null) => app && allowsApp(app.get_id()) ? app : null;
+    const terminal = allowed(Shell.AppSystem.get_default().lookup_app(TERMINAL));
+    const monitor = allowed(systemMonitor());
     const tools = [
       ...terminal ? [{ label: t('desktop-menu-terminal'), run: () => terminal.activate() }] : [],
       ...monitor ? [{ label: t('taskbar-system-monitor'), run: () => monitor.activate() }] : [],
     ];
+    const pages = [
+      { label: t('desktop-menu-wallpaper'), page: 'appearance/wallpaper' as const },
+      { label: t('desktop-menu-display-settings'), page: 'display' as const },
+    ].filter(({ page }) => allowsSettingsPage(page));
     return [
-      { label: t('desktop-menu-wallpaper'), run: () => this.menus.settings('appearance/wallpaper') },
-      { label: t('desktop-menu-display-settings'), run: () => this.menus.settings('display') },
+      ...pages.map(({ label, page }) => ({ label, run: () => this.menus.settings(page) })),
       ...tools.length ? ['separator' as const, ...tools] : [],
       'separator',
       ...shown && !touch ? [{ label: t('taskbar-arrange'), run: () => this.arrangeTaskbar() }] : [],

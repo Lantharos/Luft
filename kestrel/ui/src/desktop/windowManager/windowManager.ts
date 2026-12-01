@@ -51,6 +51,7 @@ export class WindowManager {
   private readonly dimming = new WindowDimming(() => this.shouldAnimate());
   private readonly skippedActors = new Set<Meta.WindowActor>();
   private readonly allowedKeybindings = new Map<string, Shell.ActionMode>();
+  private readonly kioskKeybindings = new Set<string>();
   private readonly cornerSnap = new CornerSnap((window, rect, monitorIndex) => this.showCornerPreview(window, rect, monitorIndex),
     window => this.morphWindow(window));
   readonly windowMenuManager: WindowMenuManager;
@@ -212,6 +213,11 @@ export class WindowManager {
     this.allowedKeybindings.set(name, modes);
   }
 
+  /** Lets the keybinding through in a kiosk, which lets no other through. */
+  allowInKiosk(name: string): void {
+    this.kioskKeybindings.add(name);
+  }
+
   private animationWindowType(actor: Meta.WindowActor): Meta.WindowType {
     const window = actor.meta_window!;
     const { windowType } = window;
@@ -294,6 +300,7 @@ export class WindowManager {
   }
 
   private filterKeybinding(binding: Meta.KeyBinding): boolean {
+    if (Main.sessionMode.isKiosk) return !this.kioskKeybindings.has(binding.get_name());
     if (Main.actionMode === Shell.ActionMode.NONE) return true;
     if (Main.actionMode === Shell.ActionMode.NORMAL && binding.is_builtin()) return false;
     return !((this.allowedKeybindings.get(binding.get_name()) ?? 0) & Main.actionMode);

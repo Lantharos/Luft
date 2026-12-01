@@ -6,6 +6,7 @@ import {BASIC_NAMES, publishBasics} from './basics.js';
 import {CHANGES_NAME, publishChanges} from './security/changes.js';
 import {FILES_NAME, publishFiles} from './software/files.js';
 import {FINGERPRINT_NAME, publishFingerprint} from './security/fingerprint.js';
+import {KIOSK_NAME, publishKiosk} from './security/kiosk.js';
 import {LOGIN_SCREEN_NAME, publishLoginScreen} from './security/loginScreen.js';
 import {FIREWALL_NAME, publishFirewall} from './network/firewall.js';
 import {NETWORK_MANAGER_NAME, publishNetworkManager} from './network/networkManager.js';
@@ -63,7 +64,8 @@ publishUpdater(publish, calls);
 publishPackages(publish, calls, publishLoginScreen(publish, calls));
 publishSignIn(publish, publishFingerprint(publish, calls));
 publishChanges(publish, calls);
+publishKiosk(publish, calls);
 
-for (const name of [...BASIC_NAMES, CHANGES_NAME, ACCOUNTS_NAME, NETWORK_MANAGER_NAME, FIREWALL_NAME, 'com.lantharos.KestrelChecks', 'org.freedesktop.UDisks2', WINDOWS_NAME, FILES_NAME, PRINTERS_NAME, UPDATER_NAME, PACKAGES_NAME, FINGERPRINT_NAME, SIGN_IN_NAME, REMOTE_LOGIN_NAME, LOGIN_SCREEN_NAME, ...SECURITY_NAMES])
+for (const name of [...BASIC_NAMES, CHANGES_NAME, KIOSK_NAME, ACCOUNTS_NAME, NETWORK_MANAGER_NAME, FIREWALL_NAME, 'com.lantharos.KestrelChecks', 'org.freedesktop.UDisks2', WINDOWS_NAME, FILES_NAME, PRINTERS_NAME, UPDATER_NAME, PACKAGES_NAME, FINGERPRINT_NAME, SIGN_IN_NAME, REMOTE_LOGIN_NAME, LOGIN_SCREEN_NAME, ...SECURITY_NAMES])
   Gio.bus_own_name_on_connection(Gio.DBus.system, name, Gio.BusNameOwnerFlags.NONE, null, null);
 new GLib.MainLoop(null, false).run();

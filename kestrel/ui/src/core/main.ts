@@ -39,6 +39,7 @@ import { formatError } from './runtime/errorUtils.js';
 import { AnimationsSettings } from './startup/animationsSettings.js';
 import { loadAutomation } from './startup/automation.js';
 import { loadWorkspacesAdjustment } from './startup/workspacesAdjustment.js';
+import { organizationPolicy } from '../system/policy.js';
 
 export { createWorkspacesAdjustment } from './startup/workspacesAdjustment.js';
 
@@ -155,6 +156,12 @@ export async function start(): Promise<void> {
     return;
   }
 
+  if (sessionMode.isKiosk) {
+    await initializeKiosk();
+    sessionUpdated();
+    return;
+  }
+
   global.connect('notify-error', (_global, msg, detail) => notifyError(msg, detail));
 
   await initializeUI();
@@ -232,6 +239,38 @@ async function initializeSetup(): Promise<void> {
   const runAutomation = await loadAutomation();
   layoutManager.connect('startup-complete', () => {
     actionMode = Shell.ActionMode.NORMAL;
+    runAutomation?.();
+  });
+}
+
+async function initializeKiosk(): Promise<void> {
+  warnOnNotifyError();
+
+  reloadThemeResource();
+  loadIcons();
+  loadOskLayouts();
+  updateTheme();
+
+  new AnimationsSettings();
+
+  layoutManager = new Layout.LayoutManager();
+  uiGroup = layoutManager.uiGroup;
+  wm = new WindowManager.WindowManager();
+  startInputMethod();
+  keyboard = new Keyboard.KeyboardManager();
+  InputSources.getInputSourceManager().reload();
+  componentManager = new Components.ComponentManager();
+
+  layoutManager.init();
+  global.connect('shutdown', () => KestrelUi.shutdown());
+
+  KestrelUi.portalPublished.then(() => Shell.util_sd_notify());
+  GLib.idle_add_once(GLib.PRIORITY_DEFAULT, () => global.context.notify_ready());
+
+  const runAutomation = await loadAutomation();
+  layoutManager.connect('startup-complete', () => {
+    actionMode = Shell.ActionMode.NORMAL;
+    KestrelUi.startKiosk(organizationPolicy().kiosk!);
     runAutomation?.();
   });
 }

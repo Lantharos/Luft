@@ -3,6 +3,7 @@ import Gio from 'gi://Gio';
 import { onLocaleChanged, t } from '../../../shared/i18n/index.js';
 import { launchHistory } from '../../../shared/apps/launchHistory.js';
 import { openSettings, SETTINGS_PAGES, type SettingsPage, settingsPageKeywords, settingsPageTitle } from '../../../system/settingsPages.js';
+import { allowsSettingsPage } from '../../../system/confinement.js';
 import { organizationPolicy } from '../../../system/policy.js';
 import { themedIcon } from '../icons.js';
 import type { Ranked, SearchItem } from '../item.js';
@@ -29,7 +30,7 @@ export class SettingsResults {
   find(search: Query, launches: (key: string) => number): Ranked[] {
     pages ??= SETTINGS_PAGES.map(page => searchable({ page }, `setting:${page.id}`, settingsPageTitle(page, t), settingsPageKeywords(page, copilotKeySeen)));
     const hidden = organizationPolicy().hiddenSettings;
-    const shown = pages.filter(({ page }) => !hidden.includes(page.id) && !hidden.includes(page.id.split('/')[0]));
+    const shown = pages.filter(({ page }) => !hidden.includes(page.id) && !hidden.includes(page.id.split('/')[0]) && allowsSettingsPage(page.id));
     return rank(shown, search, BIAS, launches).slice(0, LIMIT).map(({ entry, score }) => ({ item: this.item(entry.page, entry.key), score }));
   }
 

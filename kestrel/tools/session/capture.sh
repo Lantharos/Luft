@@ -34,12 +34,12 @@ usage() {
 
 all_groups() {
   local variant group
-  (cd "$tools/checks" && find . -mindepth 2 -maxdepth 2 -name '*.ts' -not -path './lib/*' -not -path './greeter/*' -not -path './setup/*' -not -path './scaling/*') \
+  (cd "$tools/checks" && find . -mindepth 2 -maxdepth 2 -name '*.ts' -not -path './lib/*' -not -path './greeter/*' -not -path './setup/*' -not -path './scaling/*' -not -path './kiosk/*') \
     | sed 's|^\./||; s|\.ts$||; s|/|:|' | sort | if [[ -n "${LUFT_LOCALE:-}" ]]; then cat; else grep -vx system:translations; fi
   for variant in "${!variant_groups[@]}"; do
     for group in ${variant_groups[$variant]}; do echo "$group+$variant"; done
   done | sort
-  printf '%s\n' greeter setup scaling
+  printf '%s\n' greeter setup scaling kiosk
 }
 
 select_groups() {
@@ -140,7 +140,7 @@ start_worker() {
 }
 
 standalone() {
-  [[ "$1" == greeter || "$1" == setup || "$1" == scaling ]]
+  [[ "$1" == greeter || "$1" == setup || "$1" == scaling || "$1" == kiosk ]]
 }
 
 start_standalone() {

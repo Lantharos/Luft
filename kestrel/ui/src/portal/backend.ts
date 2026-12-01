@@ -49,7 +49,7 @@ export class PortalBackend {
     return new PortalBackend(sessionPortals(context));
   }
 
-  static forSetup(): PortalBackend {
+  static minimal(): PortalBackend {
     return new PortalBackend([]);
   }
 

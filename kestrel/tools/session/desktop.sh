@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: kestrel/tools/session/desktop.sh nested|capture|performance|frames|motion|setup|scaling" >&2
+  echo "Usage: kestrel/tools/session/desktop.sh nested|capture|performance|frames|motion|setup|scaling|kiosk" >&2
   echo "Starts one Kestrel session. kestrel/tools/session.sh is the way to run it." >&2
   exit 2
 }
@@ -17,6 +17,7 @@ case "$mode" in
   capture) args=(--headless --virtual-monitor "$size" --automation-script "$built_tools/automation/capture.js") ;;
   performance | frames | motion) args=(--headless --virtual-monitor "$size" --automation-script "$built_tools/automation/$mode.js") ;;
   setup) args=(--setup --headless --virtual-monitor "$size" --automation-script "$built_tools/automation/setup.js") ;;
+  kiosk) args=(--headless --virtual-monitor "$size" --automation-script "$built_tools/automation/kiosk.js") ;;
   scaling)
     args=(--headless --automation-script "$built_tools/automation/scaling.js")
     while IFS=$'\t' read -r panel _; do args+=(--virtual-monitor "$panel"); done < "$tools/fixtures/scaling/panels.tsv"
@@ -40,6 +41,7 @@ export PIPEWIRE_RUNTIME_DIR="$runtime-pipewire" PULSE_RUNTIME_PATH="$runtime-pul
 export CUPS_SERVER="$runtime-cups.sock" KESTREL_AUTHENTICATE_SOCK="$runtime-authenticate.sock" KESTREL_READY_SOCK="$runtime-ready.sock"
 export PULSE_SERVER="unix:$PULSE_RUNTIME_PATH/native"
 [[ "$mode" == nested ]] || use_fixture_desktop "$drives"
+[[ "$mode" != kiosk ]] || use_fixture_kiosk
 
 scope="kestrel-session-$(session_hash "$session" 12)"
 export KESTREL_SESSION_SCOPE="$scope.scope"

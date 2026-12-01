@@ -1,5 +1,6 @@
 import AccountsService from 'gi://AccountsService';
 
+import { organizationPolicy } from '../../system/policy.js';
 import type { GreeterConfig } from './config.js';
 
 export const displayName = (user: AccountsService.User) => user.get_real_name() || user.user_name;
@@ -19,8 +20,9 @@ export class Accounts {
 
   listed(config: GreeterConfig): AccountsService.User[] {
     if (!config.showUsers) return [];
+    const kiosk = organizationPolicy().kiosk?.account;
     return this.manager.list_users()
-      .filter(user => !user.system_account && !user.locked && !config.hiddenUsers.includes(user.user_name))
+      .filter(user => !user.system_account && !user.locked && user.user_name !== kiosk && !config.hiddenUsers.includes(user.user_name))
       .sort((a, b) => displayName(a).localeCompare(displayName(b)));
   }
 

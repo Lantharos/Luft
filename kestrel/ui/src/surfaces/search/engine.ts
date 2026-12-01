@@ -4,6 +4,7 @@ import type Meta from 'gi://Meta';
 
 import type { ContextMenus, MenuEntry } from '../../desktop/menus/contextMenus.js';
 import { t } from '../../shared/i18n/index.js';
+import { confinement } from '../../system/confinement.js';
 import { launchHistory } from '../../shared/apps/launchHistory.js';
 import type { QuickSettingsSource } from '../quickSettings/quickControls.js';
 import { Calculator } from './calculator/calculator.js';
@@ -101,6 +102,11 @@ export class SearchEngine {
     this.extensions = new ExtensionResults(() => this.emit(false), host.close);
   }
 
+  /** Whether this account may look for files and on the web, which confined ones may not. */
+  private get withFiles(): boolean {
+    return confinement() === null;
+  }
+
   update(apps: Gio.AppInfo[]): void {
     this.apps.update(apps);
     this.commands.update(apps);
@@ -111,10 +117,12 @@ export class SearchEngine {
     if (this.preparing) return;
     this.preparing = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
       this.preparing = 0;
-      void this.recent.refresh().then(changed => {
-        if (changed && this.text) this.emit(false);
-      });
-      fileIndex.refresh();
+      if (this.withFiles) {
+        void this.recent.refresh().then(changed => {
+          if (changed && this.text) this.emit(false);
+        });
+        fileIndex.refresh();
+      }
       this.rates.prepare();
       this.answers.prepare();
       this.emoji.prepare();
@@ -168,6 +176,7 @@ export class SearchEngine {
     const cancellable = this.cancellable = new Gio.Cancellable();
     this.waiting.clear();
     if (text.length >= SHORTEST_EXTRA_QUERY) this.extensions.lookUp(text, cancellable);
+    if (!this.withFiles) return;
     if (text.length >= SHORTEST_NAME_QUERY) {
       this.waiting.add('names');
       this.later(callback => GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, callback), () => {
@@ -258,6 +267,10 @@ export class SearchEngine {
     groups.push({ title: t(TITLES.contents), items: this.mentionItems(files.shown) }, ...this.extensions.groups(this.text));
     const pending = this.waiting.size > 0;
     const found = groups.filter(group => group.items.length);
+    if (!this.withFiles) {
+      this.show({ best, groups: found, pending, fresh });
+      return;
+    }
     if (best || pending) found.push({ title: t(TITLES.web), items: [web] });
     this.show({ best: best ?? (pending ? null : web), groups: found, pending, fresh });
   }

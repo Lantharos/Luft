@@ -136,6 +136,19 @@ polkit-cancel = Cancel
 # Button that confirms with the typed password or PIN
 polkit-allow = Allow
 
+## Way out of a kiosk or one-app session, which an administrator opens with a hidden key combination
+
+confinement-escape-title = This computer is managed
+confinement-escape-description = Choose what to do as an administrator.
+confinement-escape-cancel = Cancel
+# Clears the kiosk back to how it started and opens its app again
+confinement-escape-restart = Start over
+# Opens all of Settings
+confinement-escape-settings = Settings
+# Ends the kiosk and shows the sign-in screen until the computer starts again
+confinement-escape-leave = Leave kiosk
+confinement-escape-sign-out = Sign out
+
 ## Sign out, power off and restart dialog
 
 # Dialog title. $userName is the person's full name

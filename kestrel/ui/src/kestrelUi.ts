@@ -11,7 +11,12 @@ import type { Monitor } from './desktop/panel/panel.js';
 import { taskbarPreferences } from './desktop/panel/preferences/taskbarPreferences.js';
 import { systemMonitor } from './desktop/panel/widgets/systemMonitor.js';
 import { wallpaperFloor } from './desktop/wallpaper/floor.js';
+import type { Escape } from './session/kiosk/escape.js';
+import { KioskSession } from './session/kiosk/kiosk.js';
+import { oneAppEscape } from './session/kiosk/oneApp.js';
 import { Setup, type SetupContext } from './session/setup/setup.js';
+import { confinement } from './system/confinement.js';
+import type { Kiosk } from './system/policy.js';
 import { prewarmSettled } from './surfaces/prewarm/queue.js';
 import type { Surface } from './surfaces/surfaces.js';
 import { confirmStartupOnceSettled } from './system/status/health/startup.js';
@@ -41,11 +46,14 @@ let currentUi: DesktopUi | null = null;
 let greeter: Greeter | null = null;
 let peekHost: PeekService | null = null;
 let setup: Setup | null = null;
+let kioskSession: KioskSession | null = null;
+let escape: Escape | null = null;
 
 let pendingWallpaper: Rgb[] | null = null;
 
 export function initialize(context: Context): void {
   currentUi = new DesktopUi(context);
+  if (confinement()?.kind === 'one-app') escape = oneAppEscape();
   if (pendingWallpaper) currentUi.appearance.apply(pendingWallpaper);
   pendingWallpaper = null;
 }
@@ -54,6 +62,10 @@ export function startGreeter(context: GreeterContext): Promise<void> {
   greeter = new Greeter(context);
   confirmStartupOnceSettled(context.layoutManager);
   return greeter.wallpaperShown;
+}
+
+export function startKiosk(kiosk: Kiosk): void {
+  kioskSession = new KioskSession(kiosk);
 }
 
 export function startSetup(context: SetupContext): Promise<void> {
@@ -81,6 +93,8 @@ export function shutdown(): void {
   currentUi?.shutdown();
   peekHost?.destroy();
   setup?.destroy();
+  kioskSession?.destroy();
+  escape?.destroy();
 }
 
 export function surfacesPrepared(): Promise<void> { return prewarmSettled(); }

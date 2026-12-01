@@ -16,6 +16,7 @@ Modes:
   motion        Record every painted frame of animations headless.
   greeter       Run the login screen checks headless.
   setup         Run the first-run setup checks headless.
+  kiosk         Run the kiosk checks headless, signed in as the kiosk.
   scaling       Check the default scale of laptop panels and monitors headless.
 
 Capture options:
@@ -56,7 +57,7 @@ case "$mode" in
     exec "$tools/session/desktop.sh" "$mode"
     ;;
   capture) exec "$tools/session/capture.sh" "$@" ;;
-  setup | scaling)
+  setup | scaling | kiosk)
     [[ $# -eq 0 ]] || { usage >&2; exit 2; }
     require_build
     build_helpers

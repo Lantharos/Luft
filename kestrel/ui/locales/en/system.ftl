@@ -881,5 +881,11 @@ changes-from-to = { $from } → { $to }
 changes-on = On
 changes-off = Off
 changes-unknown = Not known
+changes-seconds = { $count ->
+    [one] { $count } second
+   *[other] { $count } seconds
+}
+changes-milliseconds = { $count } ms
+changes-pixels = { $count } px
 changes-decline = Don’t change
 changes-approve = Change

@@ -151,10 +151,9 @@ export async function checkFloating() {
 }
 
 export async function checkSizes() {
-  for (const size of ['compact', 'large', 'normal'] as const) {
+  for (const size of [HEIGHTS.small, 44, HEIGHTS.large, HEIGHTS.normal]) {
     set('taskbar-size', size);
-    await eventually(() => thickness(panel()) === HEIGHTS[size] && edgeGap() === HEIGHTS[size],
-      `the ${size} taskbar is ${HEIGHTS[size]} pixels thick and reserves that much`);
-    if (size !== 'normal') await captureEdge(`taskbar-${size}`);
+    await eventually(() => thickness(panel()) === size && edgeGap() === size, `a taskbar set to ${size} pixels is that thick and reserves that much`);
+    if (size !== HEIGHTS.normal) await captureEdge(`taskbar-${size}`);
   }
 }

@@ -2,7 +2,6 @@ import type { PresetName, StoredArrangement } from '@luft/ui/taskbar';
 
 export type Look = 'glass' | 'solid' | 'transparent' | 'accent';
 export type Style = 'bar' | 'floating' | 'separate';
-export type Size = 'compact' | 'normal' | 'large';
 export type AutoHide = 'never' | 'always' | 'windows';
 export type Displays = 'all' | 'primary';
 export type GustLook = 'panel' | 'palette';
@@ -12,7 +11,7 @@ export type TaskbarSettings = {
 	'taskbar-arrangement': StoredArrangement;
 	'taskbar-look': Look;
 	'taskbar-style': Style;
-	'taskbar-size': Size;
+	'taskbar-size': number;
 	'taskbar-auto-hide': AutoHide;
 	'taskbar-show-pinned': boolean;
 	'taskbar-displays': Displays;
@@ -81,11 +80,12 @@ export const STYLES: { value: Style; label: string }[] = [
 	{ value: 'separate', label: 'settings-taskbar-shape-separate' }
 ];
 
-export const SIZES: { value: Size; label: string }[] = [
-	{ value: 'compact', label: 'settings-taskbar-size-small' },
-	{ value: 'normal', label: 'settings-taskbar-size-medium' },
-	{ value: 'large', label: 'settings-taskbar-size-large' }
-];
+export const SIZE_DETENTS = [40, 48, 56];
+
+export function atSize([small, medium, large]: number[], size: number) {
+	const [smallest, middle, largest] = SIZE_DETENTS;
+	return size <= middle ? small + ((medium - small) * (size - smallest)) / (middle - smallest) : medium + ((large - medium) * (size - middle)) / (largest - middle);
+}
 
 export const AUTO_HIDE: { value: AutoHide; label: string }[] = [
 	{ value: 'never', label: 'settings-taskbar-hide-never' },

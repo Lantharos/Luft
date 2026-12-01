@@ -83,6 +83,12 @@ export function setAccent(stylesheet: Gio.File, color: Cogl.Color, fgColor: Cogl
   themeContext.set_theme_and_accent_color(buildTheme(stylesheets), color, fgColor);
 }
 
+export function reloadStylesheet(stylesheet: Gio.File): void {
+  const themeContext = St.ThemeContext.get_for_stage(global.stage);
+  const others = themeContext.get_theme().get_custom_stylesheets().reverse().filter(file => !file.equal(stylesheet));
+  themeContext.set_theme(buildTheme([...others, stylesheet]));
+}
+
 export function setSquareCorners(square: boolean): void {
   const themeContext = St.ThemeContext.get_for_stage(global.stage);
   const stylesheet = findStylesheet(SQUARE_CORNERS);

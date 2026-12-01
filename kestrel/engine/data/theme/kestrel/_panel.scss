@@ -12,14 +12,7 @@
 .kestrel-panel.kestrel-taskbar-transparent { @include halo(soft); }
 .kestrel-panel.kestrel-taskbar-transparent .kestrel-tablet-strip-handle { box-shadow: 0 0 3px halo(0.55); }
 .kestrel-extension-element { padding: 0 8px; border-radius: 12px; transition-duration: $motion-tap; }
-.kestrel-taskbar-compact .kestrel-status-button { height: 34px; padding: 0 6px; }
-.kestrel-taskbar-large .kestrel-status-button { height: 48px; padding: 0 10px; }
-.kestrel-taskbar-compact .kestrel-extension-element { padding: 0 6px; }
-.kestrel-taskbar-large .kestrel-extension-element { padding: 0 10px; }
 .kestrel-taskbar-touch .kestrel-extension-element { padding: 0 14px; border-radius: 16px; }
-.kestrel-taskbar-compact .kestrel-task-button, .kestrel-taskbar-compact .kestrel-status-button, .kestrel-taskbar-compact .kestrel-extension-element, .kestrel-taskbar-compact .kestrel-task-attention { border-radius: 10px; }
-.kestrel-taskbar-large .kestrel-task-button, .kestrel-taskbar-large .kestrel-status-button, .kestrel-taskbar-large .kestrel-extension-element, .kestrel-taskbar-large .kestrel-task-attention { border-radius: 14px; }
-.kestrel-taskbar-large .kestrel-clock { font-size: 13px; }
 .kestrel-taskbar-touch .kestrel-status-button { height: 52px; padding: 0 14px; border-radius: 16px; }
 .kestrel-taskbar-touch .kestrel-task-button, .kestrel-taskbar-touch .kestrel-task-attention { border-radius: 16px; }
 .kestrel-taskbar-touch .kestrel-clock { font-size: 13px; }
@@ -35,13 +28,9 @@
 .kestrel-taskbar-touch .kestrel-panel-status { spacing: 6px; }
 
 .kestrel-taskbar-vertical .kestrel-status-button { width: 40px; height: auto; padding: 8px 0; }
-.kestrel-taskbar-vertical.kestrel-taskbar-compact .kestrel-status-button { width: 34px; padding: 6px 0; }
-.kestrel-taskbar-vertical.kestrel-taskbar-large .kestrel-status-button { width: 48px; padding: 10px 0; }
 .kestrel-taskbar-vertical .kestrel-extension-element { padding: 8px 0; }
-.kestrel-taskbar-vertical.kestrel-taskbar-compact .kestrel-extension-element { padding: 6px 0; }
-.kestrel-taskbar-vertical.kestrel-taskbar-large .kestrel-extension-element { padding: 10px 0; }
 .kestrel-taskbar-vertical .kestrel-tray-button { padding: 7px 0; }
-.kestrel-taskbar-vertical .kestrel-privacy { width: 28px; padding: 10px 0; margin: 4px 0; }
+.kestrel-panel.kestrel-taskbar-vertical .kestrel-status-button.kestrel-privacy { width: 28px; height: auto; padding: 10px 0; margin: 4px 0; }
 .kestrel-taskbar-vertical .kestrel-status-icons { spacing: 10px; }
 
 .kestrel-status-group { spacing: 0; }
@@ -52,7 +41,6 @@
 .kestrel-panel.kestrel-taskbar-vertical .kestrel-status-button.kestrel-status-extra,
 .kestrel-panel.kestrel-taskbar-vertical .kestrel-status-button.kestrel-after-extra { padding: 5px 0; }
 .kestrel-taskbar-vertical .kestrel-clock { font-size: 11px; text-align: center; }
-.kestrel-taskbar-vertical.kestrel-taskbar-large .kestrel-clock { font-size: 12px; }
 .kestrel-taskbar-vertical .kestrel-peek { width: auto; height: 8px; }
 
 .kestrel-tablet-strip { padding: 0 12px; border-radius: 0; background-color: transparent; box-shadow: none; }
@@ -84,7 +72,7 @@
   transition-duration: $motion-tap;
 }
 .kestrel-status-button:active { background-color: fill(0.14); }
-.kestrel-privacy { height: 28px; padding: 0 10px; margin: 0 4px; border-radius: 999px; }
+.kestrel-status-button.kestrel-privacy, .kestrel-panel .kestrel-status-button.kestrel-privacy { height: 28px; padding: 0 10px; margin: 0 4px; border-radius: 999px; }
 .kestrel-privacy-icons { spacing: 6px; }
 .kestrel-clock { text-align: right; font-size: 12px; font-weight: 500; font-feature-settings: "tnum"; }
 .kestrel-input-source-label { min-width: 20px; text-align: center; font-size: 12px; font-weight: 500; }

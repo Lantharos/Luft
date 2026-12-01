@@ -17,7 +17,7 @@ asks:
 ```sh
 luft status
 luft settings list --page taskbar
-luft set appearance.style=dark taskbar.size=large
+luft set appearance.style=dark taskbar.size=56
 ```
 
 ## Settings

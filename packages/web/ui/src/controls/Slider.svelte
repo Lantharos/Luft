@@ -9,20 +9,24 @@
 		label: string;
 		disabled?: boolean;
 		format?: (value: number) => string;
+		detents?: number[];
 		oninput?: (value: number) => void;
 		onchange: (value: number) => void;
 	}
 
-	let { value, min = 0, max = 1, step = 0.01, label, disabled = false, format, oninput, onchange }: Props = $props();
+	let { value, min = 0, max = 1, step = 0.01, label, disabled = false, format, detents = [], oninput, onchange }: Props = $props();
 
 	const THUMB = 20;
+	const DETENT_PULL = 6;
 
 	let track = $state<HTMLDivElement>();
 	let dragging = $state(false);
 	let draft = $state<number | null>(null);
 
+	const fractionOf = (at: number) => (max === min ? 0 : (at - min) / (max - min));
+
 	let current = $derived(draft ?? value);
-	let fraction = $derived(max === min ? 0 : (current - min) / (max - min));
+	let fraction = $derived(fractionOf(current));
 
 	let stretch: Stretch | undefined;
 	let shown: number | undefined;
@@ -40,8 +44,10 @@
 
 	function fromPointer(event: PointerEvent) {
 		const box = track!.getBoundingClientRect();
-		const travel = (event.clientX - box.left - THUMB / 2) / (box.width - THUMB);
-		return snap(min + Math.min(1, Math.max(0, travel)) * (max - min));
+		const span = box.width - THUMB;
+		const travel = Math.min(1, Math.max(0, (event.clientX - box.left - THUMB / 2) / span));
+		const detent = detents.find((at) => Math.abs(fractionOf(at) - travel) * span <= DETENT_PULL);
+		return detent ?? snap(min + travel * (max - min));
 	}
 
 	function update(next: number) {
@@ -121,6 +127,9 @@
 >
 	<div class="rail">
 		<div class="fill"></div>
+		{#each detents as at (at)}
+			<span class="detent" style:--at={fractionOf(at)}></span>
+		{/each}
 	</div>
 	<div class="handle">
 		<div class="thumb" {@attach (thumb) => void (stretch = new Stretch(thumb))}></div>
@@ -169,6 +178,17 @@
 		height: 100%;
 		background: var(--accent);
 		translate: calc(var(--travel) - 100%) 0;
+	}
+
+	.detent {
+		position: absolute;
+		top: 1px;
+		bottom: 1px;
+		left: calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)) - 2px);
+		width: 4px;
+		border-radius: var(--radius-pill);
+		background: var(--text);
+		opacity: 0.35;
 	}
 
 	.handle {

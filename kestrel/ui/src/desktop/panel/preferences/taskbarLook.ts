@@ -54,11 +54,11 @@ export class TaskbarSurface {
 
   sync(): void {
     const { look, pureBlack } = taskbarPreferences;
-    const { size, style, touch, vertical } = this.screen();
+    const { style, touch, vertical } = this.screen();
     const opaque = pureBlack && isDark();
     const separate = this.separate;
     const surface = [`kestrel-taskbar-${look}`, ...opaque ? ['kestrel-taskbar-opaque'] : []];
-    const sizing = touch ? 'kestrel-taskbar-touch' : `kestrel-taskbar-${size}`;
+    const sizing = touch ? 'kestrel-taskbar-touch' : 'kestrel-taskbar-sized';
     const across = (runsDown: boolean) => runsDown ? ['kestrel-taskbar-vertical'] : [];
     this.actor.style_class = separate
       ? ['kestrel-taskbar-separate', sizing].join(' ')

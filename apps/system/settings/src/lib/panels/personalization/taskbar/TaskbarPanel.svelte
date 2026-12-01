@@ -5,7 +5,7 @@
 	import Move from '@luft/symbols/icons/move';
 	import SlidersHorizontal from '@luft/symbols/icons/sliders-horizontal';
 	import { onDestroy } from 'svelte';
-	import { appearance, Row, Section, Segmented } from '@luft/ui';
+	import { appearance, Row, Section, Segmented, Slider } from '@luft/ui';
 	import {
 		BUILT_IN_ELEMENTS,
 		completeArrangement,
@@ -28,7 +28,7 @@
 	import { extensions } from '../extensions/extensions.svelte';
 	import { currentWallpaper } from '../wallpaper/current.svelte';
 	import MoreOptions from './MoreOptions.svelte';
-	import { LOOKS, SIZES, GUST_LOOKS, STYLES, TASKBAR_KEYS, WEB_SEARCH, type Look, type TaskbarSettings } from './options';
+	import { LOOKS, SIZE_DETENTS, GUST_LOOKS, STYLES, TASKBAR_KEYS, WEB_SEARCH, type Look, type TaskbarSettings } from './options';
 	import Presets from './Presets.svelte';
 	import GustOptions from './GustOptions.svelte';
 	import TaskbarPreview from './preview/TaskbarPreview.svelte';
@@ -90,7 +90,14 @@
 	};
 
 	let styles = $derived(translated(STYLES));
-	let sizes = $derived(translated(SIZES));
+	let sliding = $state<number | null>(null);
+	let storedSize = $derived(values['taskbar-size'] ?? SIZE_DETENTS[1]);
+	let size = $derived(sliding ?? storedSize);
+	const pixels = (value: number) => t('settings-taskbar-size-pixels', { size: value });
+	const resize = (value: number) => {
+		sliding = null;
+		void taskbar.set('taskbar-size', value);
+	};
 	let looks = $derived(
 		LOOKS.map((option) => {
 			const surface = appearance.taskbar?.[option.value]?.surface ?? 'transparent';
@@ -131,7 +138,7 @@
 			{arrangement}
 			{look}
 			{style}
-			size={values['taskbar-size'] ?? 'normal'}
+			{size}
 			autoHide={values['taskbar-auto-hide'] ?? 'never'}
 			{shown}
 			{present}
@@ -151,7 +158,20 @@
 			</div>
 			<div>
 				<span class="caption">{t('settings-taskbar-size')}</span>
-				<Segmented label={t('settings-taskbar-size')} options={sizes} value={values['taskbar-size'] ?? 'normal'} onchange={(value) => taskbar.set('taskbar-size', value)} />
+				<span class="flex h-10 w-[240px] items-center gap-4">
+					<Slider
+						label={t('settings-taskbar-size')}
+						value={storedSize}
+						min={SIZE_DETENTS[0]}
+						max={SIZE_DETENTS[2]}
+						step={1}
+						detents={SIZE_DETENTS}
+						format={pixels}
+						oninput={(value) => (sliding = value === storedSize ? null : value)}
+						onchange={resize}
+					/>
+					<span class="w-12 shrink-0 text-[13px] tabular-nums text-[var(--text-soft)]">{pixels(size)}</span>
+				</span>
 			</div>
 		</Strip>
 		<Strip>

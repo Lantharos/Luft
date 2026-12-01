@@ -20,7 +20,7 @@
 	import Volume2 from '@luft/symbols/icons/volume-2';
 	import Wifi from '@luft/symbols/icons/wifi';
 	import type { App } from '#lib/bindings.js';
-	import type { AutoHide, Look, Size, Style } from '../options';
+	import { atSize, type AutoHide, type Look, type Style } from '../options';
 	import { Arranging, type Grip, type ShownIsland } from './arranging.svelte';
 	import PreviewElement from './PreviewElement.svelte';
 
@@ -30,7 +30,7 @@
 		arrangement: Arrangement;
 		look: Look;
 		style: Style;
-		size: Size;
+		size: number;
 		autoHide: AutoHide;
 		shown: boolean;
 		present: (element: string) => boolean;
@@ -40,11 +40,7 @@
 
 	let { wallpaper, apps, arrangement, look, style, size, autoHide, shown, present, label, onarrange }: Props = $props();
 
-	const METRICS: Record<Size, { height: number; button: number; icon: number; plate: number }> = {
-		compact: { height: 26, button: 22, icon: 14, plate: 14 },
-		normal: { height: 31, button: 26, icon: 16, plate: 18 },
-		large: { height: 36, button: 31, icon: 20, plate: 22 }
-	};
+	const METRICS = { height: [26, 31, 36], button: [22, 26, 31], icon: [14, 16, 20], plate: [14, 18, 22] };
 	const SCALE = 0.65;
 	const FLOATING_MARGIN = 8;
 	const TARGET_BUTTONS = 3;
@@ -55,7 +51,12 @@
 	let screen = $state<HTMLDivElement>();
 	let natural = $state<Record<string, { width: number; height: number }>>({});
 
-	let metrics = $derived(METRICS[size]);
+	let metrics = $derived({
+		height: Math.round(atSize(METRICS.height, size)),
+		button: Math.round(atSize(METRICS.button, size)),
+		icon: Math.round(atSize(METRICS.icon, size)),
+		plate: Math.round(atSize(METRICS.plate, size))
+	});
 	let joined = $derived(style !== 'separate');
 	let paint = $derived(appearance.taskbar?.[look]);
 	let cornerPaint = $derived(appearance.taskbar?.glass);

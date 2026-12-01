@@ -172,11 +172,7 @@
 			"page": "taskbar",
 			"title": "settings-taskbar-size",
 			"key": "com.lantharos.kestrel taskbar-size",
-			"options": [
-				{ "value": "compact", "label": "settings-taskbar-size-small" },
-				{ "value": "normal", "label": "settings-taskbar-size-medium" },
-				{ "value": "large", "label": "settings-taskbar-size-large" }
-			]
+			"unit": "pixels"
 		},
 		{
 			"id": "taskbar.show-pinned",

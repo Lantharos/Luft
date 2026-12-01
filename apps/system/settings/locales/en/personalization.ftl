@@ -159,9 +159,8 @@ settings-taskbar-shape-bar = Edge to edge
 settings-taskbar-shape-floating = Floating
 settings-taskbar-shape-separate = Separate
 settings-taskbar-size = Size
-settings-taskbar-size-small = Small
-settings-taskbar-size-medium = Medium
-settings-taskbar-size-large = Large
+# { $size } is the thickness of the taskbar in pixels
+settings-taskbar-size-pixels = { $size } px
 settings-taskbar-auto-hide = Hide automatically
 settings-taskbar-hide-never = Never
 settings-taskbar-hide-always = Always

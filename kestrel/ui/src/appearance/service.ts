@@ -1,6 +1,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import { followCorners } from './corners.js';
+import { followTaskbarSize } from '../desktop/panel/preferences/taskbarSize.js';
 import { setSolidSurfaces } from './glass/kestrelGlass.js';
 import { castScale } from './glass/cast.js';
 import { GlassStyles, nikoGlass } from './glass/styles.js';
@@ -61,6 +62,7 @@ export class AppearanceService {
   });
   private readonly unwatchScheme = watchScheme(() => this.update());
   private readonly unwatchCorners = followCorners(this.settings);
+  private readonly unwatchTaskbarSize = followTaskbarSize(this.settings);
   private readonly glass = new GlassStyles();
   private readonly glassSettings = new Gio.Settings({ schema_id: 'com.lantharos.kestrel.glass' });
   private wallpaperSeed: Seed | null = null;
@@ -220,6 +222,7 @@ export class AppearanceService {
     this.unwatchIcons();
     this.unwatchScheme();
     this.unwatchCorners();
+    this.unwatchTaskbarSize();
     this.glass.destroy();
     Gio.bus_unown_name(this.nameId);
     this.dbus.unexport();

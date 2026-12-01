@@ -6,9 +6,9 @@ import { isVertical, type Edge } from '../../../shared/layout/edge.js';
 import { taskbarArrangement } from './arrangement.js';
 import { directInput } from '../tablet/directInput.js';
 import { tabletMode } from '../tablet/tabletMode.js';
+import { taskbarSize, type TaskbarSize } from './taskbarSize.js';
 
 type TaskbarStyle = 'bar' | 'floating' | 'separate';
-type TaskbarSize = 'compact' | 'normal' | 'large';
 type TaskbarAutoHide = 'never' | 'always' | 'windows';
 type TaskbarDisplays = 'all' | 'primary';
 type GustLook = 'panel' | 'palette';
@@ -25,11 +25,6 @@ export interface TaskbarMetrics {
   gap: number;
 }
 
-const SIZES: Record<TaskbarSize, { thickness: number; button: number; icon: number; artwork: number; plate: number; buttonRadius: number }> = {
-  compact: { thickness: 40, button: 34, icon: 26, artwork: 21, plate: 22, buttonRadius: 10 },
-  normal: { thickness: 48, button: 40, icon: 28, artwork: 25, plate: 28, buttonRadius: 12 },
-  large: { thickness: 56, button: 48, icon: 32, artwork: 30, plate: 34, buttonRadius: 14 },
-};
 const TOUCH = { thickness: 64, button: 52, icon: 36, artwork: 32, plate: 36 };
 const FLOATING_MARGIN = 8;
 const BAR_INSET = 4;
@@ -94,19 +89,19 @@ export class TaskbarLayout {
   get vertical(): boolean { return isVertical(this.edge); }
   get style(): TaskbarStyle { return this.touch ? 'bar' : this.settings.get_string('taskbar-style') as TaskbarStyle; }
   get joined(): boolean { return this.style !== 'separate'; }
-  get size(): TaskbarSize { return this.settings.get_string('taskbar-size') as TaskbarSize; }
+  get size(): TaskbarSize { return taskbarSize(this.settings.get_int('taskbar-size')); }
   get autoHide(): TaskbarAutoHide { return this.touch ? 'never' : this.settings.get_string('taskbar-auto-hide') as TaskbarAutoHide; }
   get shown(): boolean { return this.touch || this.settings.get_boolean('taskbar-shown'); }
   get gustButtonShown(): boolean { return this.touch || this.settings.get_boolean('taskbar-gust-button'); }
 
   get metrics(): TaskbarMetrics {
     if (this.touch) return { ...TOUCH, margin: 0, radius: 0, inset: TOUCH_INSET, gap: TOUCH_SLOT_GAP };
-    const { buttonRadius, ...size } = SIZES[this.size];
+    const { thickness, button, icon, artwork, plate, buttonRadius } = this.size;
     const style = this.style;
     const lifted = style !== 'bar';
-    const around = (size.thickness - size.button) / 2;
+    const around = (thickness - button) / 2;
     return {
-      ...size,
+      thickness, button, icon, artwork, plate,
       margin: lifted ? FLOATING_MARGIN : 0,
       radius: lifted && this.settings.get_boolean('rounded-window-corners') ? buttonRadius + around : 0,
       inset: style === 'floating' ? around : style === 'separate' ? 0 : BAR_INSET,

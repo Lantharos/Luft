@@ -30,7 +30,7 @@ const DEVELOPER_TOOLS = 'Security · Developer tools';
 const USB = 'Security · USB devices';
 const DEVELOPER_WARNING = 'Programs you run can then see your screen';
 const USB_WARNING = 'such as a device that pretends to be a keyboard';
-const MANY = ['appearance.style=dark', 'appearance.pure-black=on', 'taskbar.size=large', 'taskbar.look=solid', 'taskbar.shape=floating', 'keyboard.repeat-delay=400',
+const MANY = ['appearance.style=dark', 'appearance.pure-black=on', 'taskbar.size=56', 'taskbar.look=solid', 'taskbar.shape=floating', 'keyboard.repeat-delay=400',
   'clock.seconds=on', 'clock.weekday=on', 'accessibility.high-contrast=on', 'security.developer-tools=on', 'security.usb-protection=off', 'updates.look=weekly'];
 
 interface Ran {
@@ -92,11 +92,11 @@ async function answer(button: string, label: string) {
 
 async function checkOneReviewForTheWholeSet() {
   takeCalls();
-  const asking = luft(['set', 'appearance.style=dark', 'taskbar.size=large', 'security.developer-tools=on', 'security.usb-protection=off']);
+  const asking = luft(['set', 'appearance.style=dark', 'taskbar.size=56', 'security.developer-tools=on', 'security.usb-protection=off']);
   const dialog = await waitUntil(review, 'a set with a system setting opens one review');
   await settled();
   await capture('changes-review');
-  for (const text of ['Change these 4 settings?', 'wants to change these settings.', 'Appearance · Style', 'Light → Dark', 'Taskbar and Gust · Size', 'Medium → Large', 'administrator'])
+  for (const text of ['Change these 4 settings?', 'wants to change these settings.', 'Appearance · Style', 'Light → Dark', 'Taskbar and Gust · Size', '48 px → 56 px', 'administrator'])
     require(says(text, dialog), `the review shows ${text}`);
   require(!says('luft', dialog), 'the review names who asked, not luft');
   const developer = rowOf(DEVELOPER_TOOLS, dialog);
@@ -107,14 +107,14 @@ async function checkOneReviewForTheWholeSet() {
   await answer(DECLINE, 'the review waits for an answer');
   const declined = await asking;
   require(declined.status === DECLINED, `luft says the changes were declined (${declined.status}: ${declined.stderr})`);
-  require(desktop().get_string('color-scheme') !== 'prefer-dark' && kestrel().get_string('taskbar-size') === 'normal', 'declining changes none of the settings');
+  require(desktop().get_string('color-scheme') !== 'prefer-dark' && kestrel().get_int('taskbar-size') === 48, 'declining changes none of the settings');
   require(applied().length === 0, 'declining hands nothing to the system service');
 
-  const approving = luft(['set', 'appearance.style=dark', 'taskbar.size=large', 'security.developer-tools=on', 'security.usb-protection=off']);
+  const approving = luft(['set', 'appearance.style=dark', 'taskbar.size=56', 'security.developer-tools=on', 'security.usb-protection=off']);
   await answer(APPROVE, 'the same set opens the review again');
   const approved = await approving;
   require(approved.status === 0, `approving applies the set (${approved.stderr})`);
-  require(desktop().get_string('color-scheme') === 'prefer-dark' && kestrel().get_string('taskbar-size') === 'large', 'approving makes the personal changes');
+  require(desktop().get_string('color-scheme') === 'prefer-dark' && kestrel().get_int('taskbar-size') === 56, 'approving makes the personal changes');
   require(applied().join() === 'Changes1.Apply developer-tools true,Changes1.Apply usb-protection off', 'the system service gets exactly the reviewed system changes');
   const result = JSON.parse(approved.stdout) as {reviewed: boolean; changes: {setting: string}[]};
   require(result.reviewed && result.changes.length === 4, 'luft lists every change it made after review');
@@ -126,14 +126,14 @@ async function checkUndoAsksAgain() {
   require(says('On → Off', rowOf(DEVELOPER_TOOLS, dialog)) && says('Allow all → Hold back while locked', rowOf(USB, dialog)), 'the review shows the settings going back');
   await answer(APPROVE, 'the undo review waits');
   require((await undoing).status === 0, 'undo puts the set back once approved');
-  require(desktop().get_string('color-scheme') !== 'prefer-dark' && kestrel().get_string('taskbar-size') === 'normal', 'undo puts the personal settings back');
+  require(desktop().get_string('color-scheme') !== 'prefer-dark' && kestrel().get_int('taskbar-size') === 48, 'undo puts the personal settings back');
   require(applied().join() === 'Changes1.Apply developer-tools false,Changes1.Apply usb-protection while-locked', 'undo hands the system service the values from before');
 }
 
 async function checkPersonalChangesApplyDirectly() {
-  const direct = await luft(['set', 'taskbar.size=large']);
+  const direct = await luft(['set', 'taskbar.size=56']);
   require(direct.status === 0 && !shownStyled(DIALOG), 'a set of settings any program may change applies without a review');
-  require(kestrel().get_string('taskbar-size') === 'large', 'the change is made');
+  require(kestrel().get_int('taskbar-size') === 56, 'the change is made');
   require((await luft(['undo'])).status === 0 && kestrel().get_user_value('taskbar-size') === null, 'undo gives the key its default back');
 }
 

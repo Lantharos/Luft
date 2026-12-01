@@ -10,7 +10,7 @@ import {captureArea} from '../../lib/screenshots.js';
 import {reservedGap, taskbarEdge, vertical, type Edge} from '../../lib/edge.js';
 
 export const {require, eventually} = checks('taskbar option');
-export const HEIGHTS = {compact: 40, normal: 48, large: 56};
+export const HEIGHTS = {small: 40, normal: 48, large: 56};
 export const FLOATING_MARGIN = 8;
 export const KEYS = ['taskbar-arrangement', 'taskbar-look', 'taskbar-style', 'taskbar-size', 'taskbar-auto-hide',
   'taskbar-show-pinned', 'taskbar-displays', 'taskbar-windows-per-display', 'taskbar-windows-per-workspace'];
@@ -22,8 +22,9 @@ export const islandOf = (element: string) => ofType(named(`kestrel-taskbar-${ele
 export const primary = () => Main.layoutManager.primaryMonitor!;
 export const otherMonitor = () => Main.layoutManager.monitors.find(monitor => monitor !== primary()) ?? null;
 
-export function set(key: string, value: boolean | string) {
+export function set(key: string, value: boolean | number | string) {
   if (typeof value === 'boolean') settings.set_boolean(key, value);
+  else if (typeof value === 'number') settings.set_int(key, value);
   else settings.set_string(key, value);
 }
 

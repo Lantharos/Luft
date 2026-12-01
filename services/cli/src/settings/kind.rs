@@ -111,6 +111,13 @@ impl Kind {
                 },
                 value,
             ) => format!("{} ms", typed(value)),
+            (
+                Self::Number {
+                    unit: Some(Unit::Pixels),
+                    ..
+                },
+                value,
+            ) => format!("{} px", typed(value)),
             (_, value) => typed(value),
         }
     }

@@ -74,12 +74,6 @@
     <value nick="separate" value="2"/>
   </enum>
 
-  <enum id="com.lantharos.kestrel.TaskbarSize">
-    <value nick="compact" value="0"/>
-    <value nick="normal" value="1"/>
-    <value nick="large" value="2"/>
-  </enum>
-
   <enum id="com.lantharos.kestrel.TaskbarAutoHide">
     <value nick="never" value="0"/>
     <value nick="always" value="1"/>
@@ -476,9 +470,13 @@
         pieces of their own with nothing between them.
       </description>
     </key>
-    <key name="taskbar-size" enum="com.lantharos.kestrel.TaskbarSize">
-      <default>'normal'</default>
-      <summary>Thickness of the taskbar and size of its icons</summary>
+    <key name="taskbar-size" type="i">
+      <range min="40" max="56"/>
+      <default>48</default>
+      <summary>Thickness of the taskbar in pixels</summary>
+      <description>
+        Its icons, buttons, padding and clock grow and shrink with it.
+      </description>
     </key>
     <key name="taskbar-auto-hide" enum="com.lantharos.kestrel.TaskbarAutoHide">
       <default>'never'</default>

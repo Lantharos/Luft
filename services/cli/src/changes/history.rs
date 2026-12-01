@@ -158,10 +158,10 @@ mod tests {
         let changed = Changed {
             setting: "taskbar.size".to_owned(),
             name: "Size".to_owned(),
-            from: json!("normal"),
-            to: json!("large"),
-            from_words: "Medium".to_owned(),
-            to_words: "Large".to_owned(),
+            from: json!(48),
+            to: json!(56),
+            from_words: "48 px".to_owned(),
+            to_words: "56 px".to_owned(),
         };
         let restore = Restore::Key {
             setting: "taskbar.size".to_owned(),

@@ -31,13 +31,13 @@ const TOUCH_ROW = 52;
 interface Layout {
   name: string;
   style: string;
-  size?: string;
+  size?: number;
   islands: Arrangement;
 }
 
 const LAYOUTS: Layout[] = [
   {name: 'classic', style: 'bar', islands: [['bottom-start', ['gust', 'dock']], ['bottom-end', SYSTEM]]},
-  {name: 'classic-large', style: 'bar', size: 'large', islands: [['bottom-start', ['gust', 'dock']], ['bottom-end', [WEATHER, ...SYSTEM]]]},
+  {name: 'classic-large', style: 'bar', size: 56, islands: [['bottom-start', ['gust', 'dock']], ['bottom-end', [WEATHER, ...SYSTEM]]]},
   {name: 'centered', style: 'floating', islands: [['bottom-center', ['gust', 'dock']], ['bottom-end', [PLAYING, WEATHER, ...SYSTEM]]]},
   {name: 'separate', style: 'separate', islands: [['bottom-center', ['gust', 'dock', PLAYING]], ['bottom-end', [WEATHER, ...SYSTEM]]]},
   {name: 'apps-alone', style: 'separate', islands: [['bottom-start', ['gust']], ['bottom-center', ['dock']], ['bottom-end', [PLAYING, ...SYSTEM]]]},
@@ -123,7 +123,7 @@ async function checkPopup(name: string) {
 
 async function checkLayout(layout: Layout) {
   settings.set_string('taskbar-style', layout.style);
-  settings.set_string('taskbar-size', layout.size ?? 'normal');
+  settings.set_int('taskbar-size', layout.size ?? 48);
   arrange(layout.islands);
   for (const count of COUNTS) {
     await pin(count);

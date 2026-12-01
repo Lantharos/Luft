@@ -24,6 +24,7 @@ pub enum Declared {
 pub enum Unit {
     Seconds,
     Milliseconds,
+    Pixels,
 }
 
 #[derive(Deserialize, Clone, Debug, PartialEq)]

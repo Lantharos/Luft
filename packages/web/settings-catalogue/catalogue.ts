@@ -26,7 +26,7 @@ export interface Setting {
 	developer?: boolean;
 	type?: 'switch' | 'choice' | 'text';
 	key?: string;
-	unit?: 'seconds' | 'milliseconds';
+	unit?: 'seconds' | 'milliseconds' | 'pixels';
 	range?: { min: number; max: number };
 	system?: SystemSetting;
 	service?: ServiceSetting;

@@ -46,6 +46,7 @@ impl Root {
 pub enum Updated {
     Joined,
     Changed,
+    Rotated,
     Unchanged,
     Left,
 }
@@ -88,6 +89,12 @@ fn replace(path: &Path, text: &str, mode: u32) -> Result<(), Error> {
     file.sync_all()?;
     fs::rename(&staged, path)?;
     Ok(())
+}
+
+/// Whether a computer that pinned `current`'s key takes `newer`: signed by that key, or a
+/// rotation that key signed.
+fn trusts(current: &Enrollment, newer: &Enrollment) -> bool {
+    newer.key == current.key || newer.endorsed_by(&current.key)
 }
 
 fn remove(path: &Path) -> Result<(), Error> {
@@ -147,7 +154,7 @@ impl Membership {
                 self.apply(&enrollment)?;
                 Ok(Updated::Joined)
             }
-            Some(current) if current.key == enrollment.key => self.replace(&current, enrollment),
+            Some(current) if trusts(&current, &enrollment) => self.replace(&current, enrollment),
             Some(current) => Err(Error::OtherOrganization(current.name)),
         }
     }
@@ -164,14 +171,14 @@ impl Membership {
     }
 
     /// Takes a file fetched from the organization or handed to the computer: a newer
-    /// enrollment file, or a release for this computer.
+    /// enrollment file, a rotation to a new key, or a release for this computer.
     pub fn update(&self, text: &str, computer: &str) -> Result<Updated, Error> {
         let _lock = self.lock()?;
         match self.signed_by_current(text)? {
-            (current, Document::Enrollment(enrollment)) if enrollment.key != current.key => {
-                Err(Error::OtherKey(current.name))
+            (current, Document::Enrollment(enrollment)) if trusts(&current, &enrollment) => {
+                self.replace(&current, *enrollment)
             }
-            (current, Document::Enrollment(enrollment)) => self.replace(&current, *enrollment),
+            (current, Document::Enrollment(_)) => Err(Error::OtherKey(current.name)),
             (current, Document::Release(release)) => self.release(&current, &release, computer),
         }
     }
@@ -213,7 +220,11 @@ impl Membership {
             return Err(Error::Older);
         }
         self.apply(&newer)?;
-        Ok(Updated::Changed)
+        Ok(if newer.key == current.key {
+            Updated::Changed
+        } else {
+            Updated::Rotated
+        })
     }
 
     fn apply(&self, enrollment: &Enrollment) -> Result<(), Error> {
@@ -300,6 +311,50 @@ mod tests {
         assert_eq!(
             membership.update(&Enrollment::sign(&stranger, ADDRESS, 50, POLICY), COMPUTER),
             Err(Error::OtherKey("Acme".to_owned()))
+        );
+    }
+
+    #[test]
+    fn a_rotation_the_pinned_key_signed_pins_the_new_key() {
+        let folder = TempDir::new().unwrap();
+        let membership = membership(&folder);
+        let old = Key::generate();
+        let new = Key::generate();
+        membership.join(signed(&old, 5, POLICY)).unwrap();
+        let rotation = old.sign(&Enrollment::sign(&new, ADDRESS, 6, POLICY));
+        assert_eq!(membership.update(&rotation, COMPUTER), Ok(Updated::Rotated));
+        assert_eq!(membership.current().unwrap().key, new.public());
+        assert_eq!(
+            membership.update(&rotation, COMPUTER),
+            Ok(Updated::Unchanged)
+        );
+        assert_eq!(
+            membership.update(&Enrollment::sign(&old, ADDRESS, 7, POLICY), COMPUTER),
+            Err(Error::OtherKey("Acme".to_owned()))
+        );
+        let release = Release {
+            computer: Computer::Every,
+            serial: 7,
+        };
+        assert_eq!(
+            membership.leave(&release.sign(&old), COMPUTER),
+            Err(Error::OtherKey("Acme".to_owned()))
+        );
+        assert_eq!(
+            membership.update(&Enrollment::sign(&new, ADDRESS, 7, POLICY), COMPUTER),
+            Ok(Updated::Changed)
+        );
+        assert_eq!(membership.update(&rotation, COMPUTER), Err(Error::Older));
+
+        let stranger = Key::generate();
+        let foreign = stranger.sign(&Enrollment::sign(&Key::generate(), ADDRESS, 9, POLICY));
+        assert_eq!(
+            membership.update(&foreign, COMPUTER),
+            Err(Error::OtherKey("Acme".to_owned()))
+        );
+        assert_eq!(
+            membership.leave(&old.sign(&release.sign(&new)), COMPUTER),
+            Err(Error::Older)
         );
     }
 

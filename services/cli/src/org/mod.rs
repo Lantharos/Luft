@@ -52,6 +52,7 @@ pub fn run(action: Option<OrgAction>, output: Output) -> Outcome {
             folder,
         }) => folder::new(&name, &address, folder, output),
         Some(OrgAction::Sign { release, folder }) => folder::sign(&folder, release, output),
+        Some(OrgAction::Rotate { folder }) => folder::rotate(&folder, output),
         Some(OrgAction::Stick { drive, folder }) => folder::stick(&folder, drive, output),
     }
 }

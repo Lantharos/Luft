@@ -159,6 +159,11 @@ pub enum OrgAction {
         #[arg(long, default_value = ".")]
         folder: PathBuf,
     },
+    /// Make a new key for the folder and sign its policy with it and the old one, so computers move to it
+    Rotate {
+        #[arg(long, default_value = ".")]
+        folder: PathBuf,
+    },
     /// Put the folder's enrollment.toml on a USB stick, for Setup or Settings to find
     Stick {
         /// The stick's folder, such as /run/media/you/STICK; the only stick plugged in when left out

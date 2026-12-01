@@ -25,7 +25,8 @@ struct ReleaseHeader {
 }
 
 /// An organization's enrollment file: its name and policy, the key that signed it and the
-/// address newer ones come from. Each newer file has a higher serial.
+/// address newer ones come from. Each newer file has a higher serial. A rotation is such a
+/// file signed again, as a whole, by the key it replaces, which `endorsement` keeps.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Enrollment {
     pub name: String,
@@ -34,6 +35,7 @@ pub struct Enrollment {
     pub serial: u64,
     pub policy: Table,
     pub text: String,
+    endorsement: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -64,26 +66,51 @@ fn body(signed: &Signed) -> Result<Table, Error> {
 }
 
 impl Document {
-    /// Reads a file only when `key` signed it.
+    /// Reads a release only when `key` signed it, directly or by signing it again, and an
+    /// enrollment file when the key it names signed it, leaving whether to trust that key to
+    /// the caller.
     pub fn read(text: &str, key: &PublicKey) -> Result<Self, Error> {
         let signed = Signed::open(text)?;
-        key.verify(&signed)?;
-        let mut table = body(&signed)?;
-        match table.remove(RELEASE) {
-            Some(release) => Release::from(release).map(Self::Release),
-            None => Enrollment::from(table, text)
-                .map(|enrollment| Self::Enrollment(Box::new(enrollment))),
+        match body(&signed)?.remove(RELEASE) {
+            Some(release) => {
+                key.verify(&signed).or_else(|error| {
+                    Signed::open(signed.body)
+                        .and_then(|inner| key.verify(&inner))
+                        .map_err(|_| error)
+                })?;
+                Release::from(release).map(Self::Release)
+            }
+            None => Enrollment::read(text).map(|enrollment| Self::Enrollment(Box::new(enrollment))),
         }
     }
 }
 
 impl Enrollment {
-    /// Reads an enrollment file signed by the key it names.
+    /// Reads an enrollment file signed by the key it names, or a rotation that carries one.
     pub fn read(text: &str) -> Result<Self, Error> {
         let signed = Signed::open(text)?;
+        let carried =
+            Signed::open(signed.body).and_then(|inner| Self::signed_by_its_key(inner, signed.body));
+        if let Ok(carried) = carried {
+            return Ok(Self {
+                endorsement: Some(text.to_owned()),
+                ..carried
+            });
+        }
+        Self::signed_by_its_key(signed, text)
+    }
+
+    fn signed_by_its_key(signed: Signed, text: &str) -> Result<Self, Error> {
         let enrollment = Self::from(body(&signed)?, text)?;
         enrollment.key.verify(&signed)?;
         Ok(enrollment)
+    }
+
+    /// Whether `key` signed this file again, handing its computers over to the key it names.
+    pub fn endorsed_by(&self, key: &PublicKey) -> bool {
+        self.endorsement
+            .as_deref()
+            .is_some_and(|text| Signed::open(text).is_ok_and(|signed| key.verify(&signed).is_ok()))
     }
 
     fn from(mut table: Table, text: &str) -> Result<Self, Error> {
@@ -113,6 +140,7 @@ impl Enrollment {
             serial: header.serial,
             policy,
             text: text.to_owned(),
+            endorsement: None,
         })
     }
 
@@ -195,13 +223,39 @@ mod tests {
     }
 
     #[test]
+    fn a_rotation_carries_the_new_enrollment_and_who_signed_it_again() {
+        let old = Key::generate();
+        let new = Key::generate();
+        let carried = Enrollment::sign(&new, ADDRESS, 8, POLICY);
+        let rotation = Enrollment::read(&old.sign(&carried)).unwrap();
+        assert_eq!(rotation.key, new.public());
+        assert_eq!(rotation.text, carried);
+        assert!(rotation.endorsed_by(&old.public()));
+        assert!(!rotation.endorsed_by(&Key::generate().public()));
+        assert!(
+            !Enrollment::read(&carried)
+                .unwrap()
+                .endorsed_by(&new.public())
+        );
+        let changed = old.sign(&carried.replace("enabled = true", "enabled = false"));
+        assert_eq!(Enrollment::read(&changed), Err(Error::Tampered));
+    }
+
+    #[test]
     fn refuses_files_it_cant_trust() {
         let key = Key::generate();
         let text = Enrollment::sign(&key, ADDRESS, 1, POLICY);
         let other = Key::generate();
         let swapped = text.replace(&key.public().text(), &other.public().text());
         assert_eq!(Enrollment::read(&swapped), Err(Error::Tampered));
-        assert_eq!(Document::read(&text, &other.public()), Err(Error::Tampered));
+        let release = Release {
+            computer: Computer::Every,
+            serial: 2,
+        };
+        assert_eq!(
+            Document::read(&release.sign(&key), &other.public()),
+            Err(Error::Tampered)
+        );
         assert_eq!(
             Enrollment::read(&Enrollment::sign(
                 &key,

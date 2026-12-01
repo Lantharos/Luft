@@ -16,6 +16,7 @@ use crate::output::Output;
 const SETTINGS: &str = "organization.toml";
 const POLICY: &str = "policy.toml";
 const KEY: &str = "signing.key";
+const PREVIOUS: &str = "previous.key";
 const ENROLLMENT: &str = "enrollment.toml";
 const RELEASES: &str = "releases";
 const EVERY_COMPUTER: &str = "all";
@@ -77,7 +78,11 @@ pub fn new(name: &str, address: &str, folder: Option<PathBuf>, output: Output) -
         ),
         0o644,
     )?;
-    write(&folder.join(".gitignore"), &format!("{KEY}\n"), 0o644)?;
+    write(
+        &folder.join(".gitignore"),
+        &format!("{KEY}\n{PREVIOUS}\n"),
+        0o644,
+    )?;
     let id = key.public().id();
     output.show(
         &json!({ "folder": folder, "address": address, "key": id }),
@@ -105,57 +110,118 @@ fn next_serial(folder: &Path) -> u64 {
     now().max(signed + 1)
 }
 
-fn key(folder: &Path) -> Outcome<Key> {
-    let path = folder.join(KEY);
-    Key::read(&read(&path)?)
+fn key_in(path: &Path) -> Outcome<Key> {
+    Key::read(&read(path)?)
         .ok_or_else(|| Failure::invalid(format!("{} doesn't hold a signing key.", path.display())))
+}
+
+fn key(folder: &Path) -> Outcome<Key> {
+    key_in(&folder.join(KEY))
+}
+
+/// The file signed again with the key before the last rotation while the folder keeps it, so
+/// computers that haven't taken the new key yet still follow.
+fn signed_for_everyone(folder: &Path, file: String) -> Outcome<String> {
+    let previous = folder.join(PREVIOUS);
+    if !previous.exists() {
+        return Ok(file);
+    }
+    Ok(key_in(&previous)?.sign(&file))
 }
 
 pub fn sign(folder: &Path, release: Option<String>, output: Output) -> Outcome {
     let key = key(folder)?;
     let serial = next_serial(folder);
-    match release {
-        Some(computer) => {
-            let release = Release {
-                computer: if computer == EVERY_COMPUTER {
-                    Computer::Every
-                } else {
-                    Computer::One(computer.clone())
-                },
-                serial,
-            };
-            let releases = folder.join(RELEASES);
-            fs::create_dir_all(&releases)?;
-            let path = releases.join(format!("{computer}.toml"));
-            replace(&path, &release.sign(&key))?;
-            output.show(&json!({ "release": path, "serial": serial }), || {
+    let Some(computer) = release else {
+        let (path, enrollment) = sign_enrollment(folder, &key, serial)?;
+        return output.show(
+            &json!({ "enrollment": path, "serial": serial, "address": enrollment.address }),
+            || {
                 format!(
-                    "Signed {}. Hand it to the computer, or put it at your address for every computer to find, before you sign newer policy.",
-                    path.display()
+                    "Signed {} for {}, serial {serial}.\nPut it at {} for computers that joined, and on a USB stick with luft org stick for new ones.",
+                    path.display(),
+                    enrollment.name,
+                    enrollment.address
                 )
-            })
-        }
-        None => {
-            let settings: Settings = toml::from_str(&read(&folder.join(SETTINGS))?)
-                .map_err(|error| Failure::invalid(format!("{SETTINGS}: {error}")))?;
-            let policy = read(&folder.join(POLICY))?;
-            let text = Enrollment::sign(&key, &settings.address, serial, &policy);
-            let enrollment = Enrollment::read(&text).map_err(refused)?;
-            let path = folder.join(ENROLLMENT);
-            replace(&path, &text)?;
-            output.show(
-                &json!({ "enrollment": path, "serial": serial, "address": enrollment.address }),
-                || {
-                    format!(
-                        "Signed {} for {}, serial {serial}.\nPut it at {} for computers that joined, and on a USB stick with luft org stick for new ones.",
-                        path.display(),
-                        enrollment.name,
-                        enrollment.address
-                    )
-                },
-            )
-        }
+            },
+        );
+    };
+    let release = Release {
+        computer: if computer == EVERY_COMPUTER {
+            Computer::Every
+        } else {
+            Computer::One(computer.clone())
+        },
+        serial,
+    };
+    let releases = folder.join(RELEASES);
+    fs::create_dir_all(&releases)?;
+    let path = releases.join(format!("{computer}.toml"));
+    replace(&path, &signed_for_everyone(folder, release.sign(&key))?)?;
+    output.show(&json!({ "release": path, "serial": serial }), || {
+        format!(
+            "Signed {}. Hand it to the computer, or put it at your address for every computer to find, before you sign newer policy.",
+            path.display()
+        )
+    })
+}
+
+fn sign_enrollment(folder: &Path, key: &Key, serial: u64) -> Outcome<(PathBuf, Enrollment)> {
+    let settings: Settings = toml::from_str(&read(&folder.join(SETTINGS))?)
+        .map_err(|error| Failure::invalid(format!("{SETTINGS}: {error}")))?;
+    let policy = read(&folder.join(POLICY))?;
+    let text = signed_for_everyone(
+        folder,
+        Enrollment::sign(key, &settings.address, serial, &policy),
+    )?;
+    let enrollment = Enrollment::read(&text).map_err(refused)?;
+    let path = folder.join(ENROLLMENT);
+    replace(&path, &text)?;
+    Ok((path, enrollment))
+}
+
+fn ignore(folder: &Path, name: &str) -> Outcome {
+    let path = folder.join(".gitignore");
+    let ignored = fs::read_to_string(&path).unwrap_or_default();
+    if ignored.lines().any(|line| line == name) {
+        return Ok(());
     }
+    let mut file = OpenOptions::new().append(true).create(true).open(&path)?;
+    Ok(file.write_all(format!("{name}\n").as_bytes())?)
+}
+
+/// Makes a new key for the folder and signs its policy with it, signed again with the old
+/// key, which the folder keeps in previous.key until every computer took the new one.
+pub fn rotate(folder: &Path, output: Output) -> Outcome {
+    let old = key(folder)?;
+    let previous = folder.join(PREVIOUS);
+    if previous.exists() {
+        return Err(Failure::invalid(format!(
+            "{} still holds the key before the last rotation. Delete it once luft org shows key {} on every computer, then rotate again.",
+            previous.display(),
+            old.public().id()
+        )));
+    }
+    let new = Key::generate();
+    ignore(folder, PREVIOUS)?;
+    write(&previous, &old.text(), 0o600)?;
+    let key = folder.join(KEY);
+    fs::remove_file(&key)?;
+    write(&key, &new.text(), 0o600)?;
+    let (path, enrollment) = sign_enrollment(folder, &new, next_serial(folder))?;
+    let id = new.public().id();
+    output.show(
+        &json!({ "enrollment": path, "key": id, "previous": previous }),
+        || {
+            format!(
+                "Your new key is {id}, in {key}, and the old one is in {previous}.\nPut {path} at {address}: computers take the new key from it and refuse files signed only with the old one from then on.\nUntil you delete {previous}, luft org sign signs with both keys, so computers that haven't fetched yet still follow. Delete it once luft org shows key {id} on every computer.",
+                key = key.display(),
+                previous = previous.display(),
+                path = path.display(),
+                address = enrollment.address
+            )
+        },
+    )
 }
 
 fn only_stick() -> Outcome<PathBuf> {

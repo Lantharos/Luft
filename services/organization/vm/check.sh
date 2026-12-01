@@ -50,6 +50,8 @@ updates() { journalctl -b -u luft-organization-update.service -o cat -g "policy 
 fetched_since() { [[ "$(updates)" != "$1" ]]; }
 stick_plugged() { compgen -G '/dev/disk/by-id/usb-*STICK*' > /dev/null; }
 policy_names() { grep -q "$1" "$published"; }
+pinned() { luft org --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["key"])'; }
+last_said() { journalctl -b _SYSTEMD_UNIT=luft-organization-update.service -o cat -n 1 | grep -q "$1"; }
 
 from_the_stick() {
   install -d -m 755 "$work"
@@ -142,6 +144,31 @@ own_image() {
   say "ok: joins the organization an image carries without asking"
 }
 
+rotating() {
+  local old
+  old="$(pinned)"
+  serve rotation
+  fetched || fail "the rotation to a new key wasn't taken"
+  eventually "taking the rotation says so" last_said "new key"
+  grep -q 'lock-after = 180' "$public" || fail "the rotation's policy wasn't taken"
+  [[ "$(pinned)" != "$old" ]] || fail "the computer still pins the old key"
+  serve old-key
+  ! fetched || fail "a newer file signed with the old key was taken after the rotation"
+  eventually "refusing the old key says so" last_said "signed by Acme"
+  serve foreign-rotation
+  ! fetched || fail "a rotation signed by another organization's key was taken"
+  eventually "refusing the foreign rotation says so" last_said "signed by Acme"
+  grep -q 'lock-after = 180' "$public" || fail "a refused file changed the policy"
+  serve new-key
+  fetched || fail "newer policy signed with the new key wasn't taken"
+  grep -q 'lock-after = 300' "$public" || fail "the new key's policy wasn't taken"
+  serve rotation
+  ! fetched || fail "the old rotation was taken again"
+  eventually "refusing the old rotation says so" last_said "already has a newer policy"
+  grep -q 'lock-after = 300' "$public" || fail "replaying the rotation changed the policy"
+  say "ok: takes a rotation the pinned key signed, then refuses the old key, foreign rotations and replays"
+}
+
 from_the_stick
 web_server
 newer_policy
@@ -149,5 +176,6 @@ refusing
 network_connects
 leaving
 own_image
+rotating
 say "PASS everything"
 systemctl poweroff

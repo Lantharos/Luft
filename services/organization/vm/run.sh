@@ -14,7 +14,7 @@ files="$vm/files"
 (cd "$luft" && cargo build -q -p luft-cli && cargo build -q -p luft-joining --example sticks)
 luft_org() { "$target/debug/luft" org "$@" > /dev/null; }
 
-rm -rf "$files" "$vm/acme" "$vm/other"
+rm -rf "$files" "$vm/acme" "$vm/other" "$vm/rotated" "$vm/retired"
 mkdir -p "$files/stick"
 luft_org new Acme --address "$address" --folder "$vm/acme"
 luft_org new Other --address "$address" --folder "$vm/other"
@@ -34,6 +34,21 @@ luft_org sign --release 0000-0000-0000-0000 --folder "$vm/acme"
 cp "$vm/acme/releases/all.toml" "$files/release-all.toml"
 cp "$vm/acme/releases/0000-0000-0000-0000.toml" "$files/release-other.toml"
 rm -rf "$vm/acme/releases"
+cp -a "$vm/acme" "$vm/rotated"
+sed -i 's/lock-after = 120/lock-after = 180/' "$vm/rotated/policy.toml"
+luft_org rotate --folder "$vm/rotated"
+cp "$vm/rotated/enrollment.toml" "$files/rotation.toml"
+cp -a "$vm/rotated" "$vm/retired"
+mv "$vm/retired/previous.key" "$vm/retired/signing.key"
+sed -i 's/lock-after = 180/lock-after = 240/' "$vm/retired/policy.toml"
+luft_org sign --folder "$vm/retired"
+cp "$vm/retired/enrollment.toml" "$files/old-key.toml"
+rm "$vm/rotated/previous.key"
+sed -i 's/lock-after = 180/lock-after = 300/' "$vm/rotated/policy.toml"
+luft_org sign --folder "$vm/rotated"
+cp "$vm/rotated/enrollment.toml" "$files/new-key.toml"
+luft_org rotate --folder "$vm/other"
+cp "$vm/other/enrollment.toml" "$files/foreign-rotation.toml"
 mkfs.ext4 -q -F -L ACME -d "$files/stick" "$vm/stick.img" 16M
 
 setup="useradd -m -G wheel checker && useradd -m mara \

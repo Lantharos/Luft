@@ -6,6 +6,7 @@ fn say(updated: Updated, name: &str) {
     match updated {
         Updated::Joined => println!("Joined {name}"),
         Updated::Changed => println!("Took {name}'s newer policy"),
+        Updated::Rotated => println!("Took {name}'s new key and its policy"),
         Updated::Unchanged => println!("{name}'s policy is up to date"),
         Updated::Left => println!("Left {name}, which released this computer"),
     }

@@ -66,6 +66,8 @@ static const char *vesa_declarations =
 "const float VESA_BODY_SHARE = " G_STRINGIFY (SHELL_BLUR_VESA_BODY_SHARE) ";\n"
 "const float VESA_BODY_MAX = " G_STRINGIFY (SHELL_BLUR_VESA_BODY_MAX) ";\n"
 "const float VESA_BODY_PEAK = 0.8443;\n"
+"const float VESA_BODY_SWELL = " G_STRINGIFY (SHELL_BLUR_VESA_BODY_SWELL) ";\n"
+"const float VESA_BODY_CREST = " G_STRINGIFY (SHELL_BLUR_VESA_BODY_CREST) ";\n"
 "const float VESA_INNER_BEZEL_MIN = 5.0;\n"
 "const float VESA_INNER_BEZEL_MAX = 10.0;\n"
 "const float VESA_INNER_REACH = 1.2;\n"
@@ -198,16 +200,20 @@ static const char *vesa_declarations =
 "  vec2 q = min(abs(p) / extent, vec2(1.0));\n"
 "  vec2 cubed = q * q * q;\n"
 "  vec2 rise = sign(p) * cubed / extent;\n"
+"  vec2 swell = sign(p) * q / extent;\n"
 "  float amplitude = min(min(extent.x, extent.y) * VESA_BODY_SHARE, VESA_BODY_MAX);\n"
-"  vesa_reach = amplitude + vesa_edge.y * VESA_REACH;\n"
+"  vesa_reach = amplitude * VESA_BODY_CREST + vesa_edge.y * VESA_REACH;\n"
 "  vesa_rise = 0.0;\n"
-"  if (dot(rise, rise) < 1e-12)\n"
+"  if (dot(swell, swell) < 1e-12)\n"
 "    return vec2(0.0);\n"
 "  float s = min(sqrt(sqrt(dot(cubed, q))), 0.999);\n"
 "  vesa_rise = s;\n"
 "  float height = pow(1.0 - s * s * s, 1.0 / 3.0);\n"
 "  float slope = s * s / (height * height);\n"
-"  return normalize(rise) * vesa_deflect(slope) * (VESA_THICKNESS + height) / VESA_BODY_PEAK * amplitude;\n"
+"  float round_ = min(dot(q, q), 1.0);\n"
+"  vec2 lens = dot(rise, rise) < 1e-12 ? vec2(0.0) :\n"
+"    normalize(rise) * vesa_deflect(slope) * (VESA_THICKNESS + height) / VESA_BODY_PEAK;\n"
+"  return (lens + normalize(swell) * VESA_BODY_SWELL * round_ * (1.0 - round_)) * amplitude;\n"
 "}\n"
 "vec2 vesa_fit (vec2 shift) {\n"
 "  vec2 start = (vesa_sharp_bounds.xy - vesa_sharp_map.xy) / vesa_sharp_map.zw;\n"
@@ -224,7 +230,7 @@ static const char *vesa_declarations =
 "  vec4 green = vesa_sharp(at);\n"
 "  vec4 color = vec4(vesa_sharp(at - fringe).r, green.g, vesa_sharp(at + fringe).b, green.a);\n"
 "  if (vesa_frost > 0.0)\n"
-"    color = mix(color, vesa_sample(at), vesa_frost * (1.0 - vesa_rise * vesa_rise));\n"
+"    color = mix(color, vesa_sample(at), vesa_frost * (1.0 - pow(vesa_rise, 4.0)));\n"
 "  return color;\n"
 "}\n"
 "vec3 vesa_fresnel (vec3 color, float inside, float bezel, float strength) {\n"
@@ -287,7 +293,8 @@ shell_blur_vesa_reach (float corner_radius,
                             SHELL_BLUR_VESA_BEZEL_MIN, SHELL_BLUR_VESA_BEZEL_MAX),
                      narrow * SHELL_BLUR_VESA_BEZEL_FIT);
 
-  float body = MIN (narrow * SHELL_BLUR_VESA_BODY_SHARE, SHELL_BLUR_VESA_BODY_MAX);
+  float body = MIN (narrow * SHELL_BLUR_VESA_BODY_SHARE, SHELL_BLUR_VESA_BODY_MAX) *
+    SHELL_BLUR_VESA_BODY_CREST;
 
   return body + bezel * SHELL_BLUR_VESA_REACH + SHELL_BLUR_VESA_WIDEST_FRINGE;
 }

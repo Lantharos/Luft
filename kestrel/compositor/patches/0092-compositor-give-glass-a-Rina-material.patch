@@ -96,10 +96,10 @@ index 0000000000000000000000000000000000000000..f572fa51713f6e502672e1f6abfe7edf
 +
 +#include "clutter/clutter-blur-rina.h"
 +
-+#define BEVEL_MAX 48.0
-+#define INNER_BEVEL_MAX 28.0
-+#define PULL 1.0
-+#define EASE 3.0
++#define BEVEL_MAX 36.0
++#define INNER_BEVEL_MAX 24.0
++#define PULL 0.65
++#define EASE 2.0
 +#define WIDEST_FRINGE 1.0
 +#define SHINE 0.75
 +

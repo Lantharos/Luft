@@ -17,7 +17,8 @@
 .kestrel-calendar-day:checked { background-color: ink(0.94); color: paper(); font-weight: 600; }
 
 .message.kestrel-glass { border-radius: 20px; background-color: glass(clear); }
-.notification-banner.kestrel-glass { width: 380px; min-height: 0; margin: 12px; padding: 12px; box-shadow: none; }
+.notification-stack { spacing: 8px; padding: 12px; }
+.notification-banner.kestrel-glass { width: 380px; min-height: 0; margin: 0; padding: 12px; box-shadow: none; }
 .notification-banner .message-header { padding: 0 0 8px; }
 .notification-banner .message-header .message-header-content { min-height: 0; padding-bottom: 0; }
 .notification-banner .message-box { padding: 0; }

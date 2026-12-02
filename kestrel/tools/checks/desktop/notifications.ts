@@ -9,7 +9,7 @@ import {descendants, existing, firstStyled, labelled, named, ofType, shown, styl
 import {checks} from '../lib/check.js';
 import {call, subscribe} from '../lib/dbus.js';
 import {centerOf, click, type Point, fingerScroll, liftFingers, moveTo, pressButton, releaseButton, rest, scroll} from '../lib/input/input.js';
-import {clearNotifications} from '../lib/notifications.js';
+import {clearNotifications, notify} from '../lib/notifications.js';
 import {LuftApp} from '../lib/apps/luftApp.js';
 import {gjs, spawn, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
@@ -27,15 +27,6 @@ const WEEKS_DRAGGED = 3;
 const DISMISSED = 2;
 const DISMISS_SHARE = 0.4;
 const clips = GLib.build_filenamev([GLib.getenv('KESTREL_CAPTURE_DIR')!, 'clips']);
-
-async function notify(app: string, title: string, body: string, actions: string[] = []) {
-  const reply = await call('org.gnome.Shell', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications', 'Notify',
-    new GLib.Variant('(susssasa{sv}i)', [app, 0, '', title, body, actions, {
-      'x-shell-sender': new GLib.Variant('s', Gio.DBus.session.get_unique_name()!),
-      'x-shell-sender-pid': new GLib.Variant('u', app.length),
-    }, -1]), '(u)');
-  return reply.deepUnpack()[0];
-}
 
 const classed = (name: string, root: Clutter.Actor) =>
   descendants(root).filter((actor): actor is St.Widget => actor instanceof St.Widget && actor.get_style_class_name() === name);
@@ -85,9 +76,7 @@ async function checkCenter(replies: Reply[]) {
 async function checkBanner(replies: Reply[]) {
   clearNotifications();
   const id = await notify('Chatter', 'Maya', 'Are you coming?', ['inline-reply', 'Reply']);
-  const banner = await waitUntil(() => descendants(global.stage)
-    .find((actor): actor is NotificationMessage => actor instanceof NotificationMessage && actor.has_style_class_name('notification-banner') && actor.mapped),
-  'the banner shows');
+  const banner = await waitUntil(() => bannerOf('Maya'), 'the banner shows');
   await settled();
   require(squareInset(banner, 'message-header'), 'the app name sits as far from the top of a banner as from its side');
   banner.expand(false);
@@ -111,13 +100,13 @@ async function checkUpdateWhileHiding() {
   const notification = new MessageTray.Notification({source, title: 'Downloading photos', body: '10 of 40'});
   try {
     source.addNotification(notification);
-    await eventually(() => tray.activeNotification === notification && tray.bannerState === MessageTray.State.SHOWN, 'the download banner shows');
+    await eventually(() => tray.stateOf(notification) === MessageTray.State.SHOWN, 'the download banner shows');
     tray.expireNotification();
-    require(tray.bannerState === MessageTray.State.HIDING, 'the banner starts hiding once it expires');
+    require(tray.stateOf(notification) === MessageTray.State.HIDING, 'the banner starts hiding once it expires');
     notification.set({body: '20 of 40'});
     notification.acknowledged = false;
-    await eventually(() => tray.bannerState === MessageTray.State.SHOWN, 'the banner comes back when its notification updates while hiding');
-    require(tray.activeNotification === notification && shown(tray.activeBanner), 'the updated notification keeps its banner');
+    await eventually(() => tray.stateOf(notification) === MessageTray.State.SHOWN, 'the banner comes back when its notification updates while hiding');
+    require(shown(tray.bannerFor(notification)), 'the updated notification keeps its banner');
   } finally {
     source.destroy();
   }
@@ -137,7 +126,7 @@ async function checkAppRules() {
     return notification;
   };
   const bannered = (notification: MessageTray.Notification) =>
-    Main.messageTray.activeNotification === notification || Main.messageTray.queuedNotifications.includes(notification);
+    Main.messageTray.shownNotifications.includes(notification) || Main.messageTray.queuedNotifications.includes(notification);
   try {
     general.set_boolean('show-banners', false);
     require(!bannered(send(MessageTray.Urgency.NORMAL)) && bannered(send(MessageTray.Urgency.CRITICAL)),
@@ -260,7 +249,7 @@ async function showBanner(title: string, actions: string[] = []) {
   clearNotifications();
   const id = await notify('Chatter', title, 'Swipe this away', actions);
   const banner = await waitUntil(() => bannerOf(title), `the ${title} banner shows`);
-  await waitUntil(() => Main.messageTray.bannerState === MessageTray.State.SHOWN, `the ${title} banner settles`);
+  await waitUntil(() => Main.messageTray.stateOf(banner.notification!) === MessageTray.State.SHOWN, `the ${title} banner settles`);
   await settled();
   return {id, banner};
 }

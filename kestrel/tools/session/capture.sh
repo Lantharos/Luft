@@ -13,7 +13,7 @@ memory_per_session_kb=$((2 * 1024 * 1024))
 declare -A screens=([laptop]=1920x1200:302x189mm [laptop15]=1920x1080:344x194mm [small]=1280x720 [square]=1024x768 [portrait]=800x1280)
 taskbar_positions=(left top right)
 scaled_groups="appearance:glass board:board board:corner board:glass board:touch board:view board:x11 input:scrolling panel:battery panel:markup panel:repaints panel:screenshot"
-edge_groups="taskbar:hiddenTaskbar taskbar:taskbar taskbar:taskbarOptions panel:motion panel:repaints panel:screenshot panel:surfaces"
+edge_groups="desktop:bannerStack taskbar:hiddenTaskbar taskbar:taskbar taskbar:taskbarOptions panel:motion panel:repaints panel:screenshot panel:surfaces"
 declare -A variant_groups=(
   [laptop]="$scaled_groups input:shakePointer tablet:keyboard"
   [laptop15]="$scaled_groups windows:serverDecorations windows:x11Frames"

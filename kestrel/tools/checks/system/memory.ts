@@ -135,9 +135,9 @@ async function checkClosingOrder(game: App, notes: App, chat: App) {
 
   require(!hangUntil(() => closed(game)), 'the focused game isn\'t closed before Luft warned about it');
   await eventually(() => notified('Luft is low on memory'), 'the warning names the game', 10000);
-  require(Main.layoutManager.primaryMonitor!.inFullscreen && Main.messageTray.activeNotification?.title === 'Luft is low on memory',
-    'and shows on top of it in fullscreen');
-  require(Main.messageTray.activeNotification!.body?.startsWith(`${game.title} is using`), 'naming the game, not Steam');
+  const warning = Main.messageTray.shownNotifications.find(notification => notification.title === 'Luft is low on memory');
+  require(Main.layoutManager.primaryMonitor!.inFullscreen && warning, 'and shows on top of it in fullscreen');
+  require(warning!.body?.startsWith(`${game.title} is using`), 'naming the game, not Steam');
   await capture('memory-warning-over-a-game');
 
   require(hangUntil(() => closed(game)), 'once warned, a desktop still stuck closes the game');

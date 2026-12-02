@@ -5,6 +5,7 @@ sidebar:
   order: 5
 asks:
   - notification center
+  - { ask: notification banners, to: banners }
   - { ask: dismiss notification, to: clearing-and-answering-notifications }
   - { ask: clear all notifications, to: clearing-and-answering-notifications }
   - { ask: reply from notification, to: clearing-and-answering-notifications }
@@ -27,6 +28,10 @@ import Shot from '../../../components/Shot.astro';
 Click the clock on the taskbar, or press <kbd>Super</kbd>+<kbd>N</kbd>, to open the notification center. What's playing sits on top, then your notifications, then a calendar.
 
 <Shot name="notification-center" alt="The notification center with a media player, notifications and the calendar" />
+
+## Banners
+
+New notifications pop up beside the clock, the newest closest to it. Up to four show at once, as many as fit on the screen, and the rest wait their turn. Each leaves after a few seconds, but they all stay while the pointer rests on them.
 
 ## Clearing and answering notifications
 

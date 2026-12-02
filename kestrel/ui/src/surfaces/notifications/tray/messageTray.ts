@@ -10,15 +10,17 @@ import * as GnomeSession from '../../../session/actions/gnomeSession.js';
 import * as KestrelUi from '../../../kestrelUi.js';
 import * as Layout from '../../../core/stage/layout.js';
 import * as Main from '../../../core/main.js';
-import { Curve, Duration, pressable, Spring, stillMotion } from '../../../shared/motion/motion.js';
+import { pressable } from '../../../shared/motion/motion.js';
 import { NotificationMessage } from '../messages/notificationMessage.js';
 
+import { BannerStack } from './banners/bannerStack.js';
 import { bannerAllowed, heldBack, soundAllowed } from './bannerRules.js';
-import { FocusGrabber } from './focusGrabber.js';
+import { FocusGrabber } from './banners/focusGrabber.js';
+import { StackPointer } from './banners/stackPointer.js';
 import { Notification, Source } from './notification.js';
 import { NotificationDestroyedReason, State, Urgency } from './notificationEnums.js';
 import type { NotificationPolicy } from './notificationPolicy.js';
-import { direction, isVertical, toward, type Edge } from '../../../shared/layout/edge.js';
+import { direction } from '../../../shared/layout/edge.js';
 
 export { Action, Notification, Sound, Source } from './notification.js';
 export { NotificationDestroyedReason, PrivacyScope, State, Urgency } from './notificationEnums.js';
@@ -27,16 +29,12 @@ export { getSystemSource } from './systemSource.js';
 
 const SHELL_KEYBINDINGS_SCHEMA = 'com.lantharos.kestrel.keybindings';
 
-const BANNER_SLIDE_DISTANCE = 48;
-
 const NOTIFICATION_TIMEOUT = 4000;
+const NOTICED_TIMEOUT = 2000;
+const NUDGED_TIMEOUT = 1000;
 
-const HIDE_TIMEOUT = 200;
-const LONGER_HIDE_TIMEOUT = 600;
-
-const MAX_NOTIFICATIONS_IN_QUEUE = 3;
-
-const MOUSE_LEFT_ACTOR_THRESHOLD = 20;
+const MAX_BANNERS = 4;
+const MAX_WAITING = 3;
 
 const IDLE_TIME = 1000;
 
@@ -46,6 +44,19 @@ interface PresenceRemote {
 }
 
 type NotificationBanner = InstanceType<typeof NotificationMessage>;
+
+interface ShownBanner {
+  readonly notification: Notification;
+  readonly banner: NotificationBanner;
+  state: State;
+  timeoutId: number;
+  removed: boolean;
+  expired: boolean;
+  held: boolean;
+  looked: boolean;
+  noticed: boolean;
+  lastSeen: [number, number];
+}
 
 export namespace MessageTray {
   export interface Signals extends St.Widget.SignalSignatures {
@@ -78,31 +89,17 @@ export class MessageTray extends St.Widget {
   private busy = false;
   private bannerBlockedValue = false;
   private readonly notificationSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.notifications' });
-  private readonly bannerBin: St.Widget;
-  private readonly notificationFocusGrabber: FocusGrabber;
+  private readonly stack = new BannerStack();
+  private readonly focusGrabber: FocusGrabber;
   private notificationQueue: Notification[] = [];
-  private notification: Notification | null = null;
-  private banner: NotificationBanner | null = null;
-  private userActiveWhileNotificationShown = false;
+  private shown: ShownBanner[] = [];
+  private full = false;
+  private activeWatch = 0;
   private readonly idleMonitor = global.backend.get_core_idle_monitor();
-  private useLongerNotificationLeftTimeout = false;
+  private readonly pointer: StackPointer;
   private pointerInNotification = false;
-  private notificationHovered = false;
-  private bannerHeld = false;
-  private notificationState: State = State.HIDDEN;
-  private notificationTimeoutId = 0;
-  private notificationRemoved = false;
-  private notificationExpired = false;
-  private notificationLeftTimeoutId = 0;
-  private notificationLeftMouseX = -1;
-  private notificationLeftMouseY = -1;
-  private showNotificationMouseX = -1;
-  private showNotificationMouseY = -1;
-  private lastSeenMouseX = 0;
-  private lastSeenMouseY = 0;
   private updatingState = false;
   private readonly sources = new Set<Source>();
-  private bannerEdge: Edge = 'bottom';
 
   constructor() {
     super({
@@ -116,23 +113,13 @@ export class MessageTray extends St.Widget {
 
     this.add_constraint(new Layout.MonitorConstraint({ primary: true, work_area: true }));
 
-    this.bannerBin = new St.Widget({
-      name: 'notification-container',
-      reactive: true,
-      track_hover: true,
-      y_align: Clutter.ActorAlign.END,
-      x_align: Clutter.ActorAlign.END,
-      y_expand: true,
-      x_expand: true,
-      layout_manager: new Clutter.BinLayout(),
-    });
-    this.bannerBin.connect('notify::hover', () => this.onNotificationHoverChanged());
-    this.add_child(this.bannerBin);
+    this.pointer = new StackPointer(this.stack.actor, () => this.onPointerEntered(), () => this.onPointerLeft());
+    this.add_child(this.stack.actor);
 
-    this.notificationFocusGrabber = new FocusGrabber(this.bannerBin);
+    this.focusGrabber = new FocusGrabber(this.stack.actor);
 
     Main.layoutManager.addChrome(this);
-    Main.layoutManager.trackChrome(this.bannerBin);
+    Main.layoutManager.trackChrome(this.stack.actor);
 
     global.display.connectObject('in-fullscreen-changed', () => this.updateState(), this);
 
@@ -145,13 +132,15 @@ export class MessageTray extends St.Widget {
       new Gio.Settings({ schema_id: SHELL_KEYBINDINGS_SCHEMA }),
       Meta.KeyBindingFlags.NONE,
       Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
-      () => this.expandActiveNotification());
+      () => this.expandNewestNotification());
 
     this.updateState();
   }
 
   expireNotification(): void {
-    this.notificationExpired = true;
+    const focus = global.stage.get_key_focus();
+    const focused = focus && this.shown.find(shown => shown.banner.contains(focus));
+    for (const shown of focused ? [focused] : this.shown) shown.expired = true;
     this.updateState();
   }
 
@@ -163,16 +152,16 @@ export class MessageTray extends St.Widget {
     return this.notificationQueue;
   }
 
-  get activeNotification(): Notification | null {
-    return this.notification;
+  get shownNotifications(): Notification[] {
+    return this.shown.map(shown => shown.notification);
   }
 
-  get activeBanner(): NotificationBanner | null {
-    return this.banner;
+  bannerFor(notification: Notification): NotificationBanner | null {
+    return this.shownFor(notification)?.banner ?? null;
   }
 
-  get bannerState(): State {
-    return this.notificationState;
+  stateOf(notification: Notification): State {
+    return this.shownFor(notification)?.state ?? State.HIDDEN;
   }
 
   set bannerBlocked(blocked: boolean) {
@@ -224,12 +213,20 @@ export class MessageTray extends St.Widget {
       this.removeSource(source);
   }
 
+  private shownFor(notification: Notification): ShownBanner | undefined {
+    return this.shown.find(shown => shown.notification === notification);
+  }
+
+  private showing(): ShownBanner[] {
+    return this.shown.filter(shown => shown.state !== State.HIDING);
+  }
+
   private onNotificationRemoved(notification: Notification): void {
-    if (this.notification === notification) {
-      this.notificationRemoved = true;
-      if (this.notificationState === State.SHOWN || this.notificationState === State.SHOWING) {
-        this.pointerInNotification = false;
-        this.updateNotificationTimeout(0);
+    const shown = this.shownFor(notification);
+    if (shown) {
+      shown.removed = true;
+      if (shown.state !== State.HIDING) {
+        this.updateTimeout(shown, 0);
         this.updateState();
       }
       return;
@@ -254,11 +251,11 @@ export class MessageTray extends St.Widget {
       return;
     }
 
-    if (this.notification === notification) {
-      this.updateShowingNotification();
+    const shown = this.shownFor(notification);
+    if (shown) {
+      this.updateShowingNotification(shown);
     } else if (!this.notificationQueue.includes(notification)) {
-      const bannerCount = this.notification ? 1 : 0;
-      const full = this.queueCount + bannerCount >= MAX_NOTIFICATIONS_IN_QUEUE;
+      const full = this.queueCount + this.showing().length >= MAX_BANNERS + MAX_WAITING;
       if (!full || notification.urgency === Urgency.CRITICAL) {
         this.notificationQueue.push(notification);
         this.notificationQueue.sort((n1, n2) => n2.urgency - n1.urgency);
@@ -280,53 +277,9 @@ export class MessageTray extends St.Widget {
     });
   }
 
-  private resetNotificationLeftTimeout(): void {
-    this.useLongerNotificationLeftTimeout = false;
-    if (!this.notificationLeftTimeoutId) return;
-    GLib.source_remove(this.notificationLeftTimeoutId);
-    this.notificationLeftTimeoutId = 0;
-    this.notificationLeftMouseX = -1;
-    this.notificationLeftMouseY = -1;
-  }
-
-  private onNotificationHoverChanged(): void {
-    if (this.bannerBin.hover === this.notificationHovered) return;
-
-    this.notificationHovered = this.bannerBin.hover;
-    if (this.notificationHovered) {
-      this.resetNotificationLeftTimeout();
-
-      if (this.showNotificationMouseX >= 0) {
-        const actorAtShowNotificationPosition =
-          global.stage.get_actor_at_pos(Clutter.PickMode.ALL, this.showNotificationMouseX, this.showNotificationMouseY);
-        this.showNotificationMouseX = -1;
-        this.showNotificationMouseY = -1;
-        if (this.bannerBin.contains(actorAtShowNotificationPosition)) {
-          this.useLongerNotificationLeftTimeout = true;
-          return;
-        }
-      }
-
-      this.pointerInNotification = true;
-      this.updateState();
-      return;
-    }
-
-    const [x, y] = global.get_pointer();
-    this.notificationLeftMouseX = x;
-    this.notificationLeftMouseY = y;
-
-    const timeout = this.useLongerNotificationLeftTimeout ? LONGER_HIDE_TIMEOUT : HIDE_TIMEOUT;
-    this.scheduleNotificationLeftTimeout(timeout);
-  }
-
-  private scheduleNotificationLeftTimeout(timeout: number): void {
-    this.notificationLeftTimeoutId = GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, timeout, () => this.onNotificationLeftTimeout());
-  }
-
   private onStatusChanged(status: number): void {
     if (status === GnomeSession.PresenceStatus.BUSY) {
-      this.updateNotificationTimeout(0);
+      for (const shown of this.shown) this.updateTimeout(shown, 0);
       this.busy = true;
     } else if (status !== GnomeSession.PresenceStatus.IDLE) {
       this.busy = false;
@@ -334,27 +287,23 @@ export class MessageTray extends St.Widget {
     this.updateState();
   }
 
-  private onNotificationLeftTimeout(): void {
-    const [x, y] = global.get_pointer();
-    if (this.notificationLeftMouseX > -1 &&
-      y < this.notificationLeftMouseY + MOUSE_LEFT_ACTOR_THRESHOLD &&
-      y > this.notificationLeftMouseY - MOUSE_LEFT_ACTOR_THRESHOLD &&
-      x < this.notificationLeftMouseX + MOUSE_LEFT_ACTOR_THRESHOLD &&
-      x > this.notificationLeftMouseX - MOUSE_LEFT_ACTOR_THRESHOLD) {
-      this.notificationLeftMouseX = -1;
-      this.scheduleNotificationLeftTimeout(LONGER_HIDE_TIMEOUT);
-      return;
-    }
-    this.notificationLeftTimeoutId = 0;
-    this.useLongerNotificationLeftTimeout = false;
+  private onPointerEntered(): void {
+    this.pointerInNotification = true;
+    this.updateState();
+  }
+
+  private onPointerLeft(): void {
     this.pointerInNotification = false;
-    this.updateNotificationTimeout(0);
+    for (const shown of this.shown) {
+      if (shown.looked) this.updateTimeout(shown, 0);
+      else if (shown.state === State.SHOWN && !shown.held) this.startTimeout(shown);
+    }
     this.updateState();
   }
 
   private updateState(): void {
     const hasMonitor = Main.layoutManager.primaryMonitor != null;
-    this.visible = !this.bannerBlockedValue && hasMonitor && this.banner != null;
+    this.visible = !this.bannerBlockedValue && hasMonitor && this.shown.length > 0;
     if (this.bannerBlockedValue || !hasMonitor) return;
     if (this.updatingState) return;
 
@@ -370,187 +319,202 @@ export class MessageTray extends St.Widget {
 
     const hasNotifications: boolean = Main.sessionMode.hasNotifications;
 
-    if (this.notificationState === State.HIDDEN) {
-      const nextNotification = this.notificationQueue[0] || null;
-      if (hasNotifications && nextNotification) {
-        const limited = this.busy || Main.layoutManager.primaryMonitor!.inFullscreen;
-        if (!limited || nextNotification.forFeedback || nextNotification.urgency === Urgency.CRITICAL)
-          this.showNotification();
-      }
-    } else if (this.notificationState === State.SHOWING || this.notificationState === State.SHOWN) {
-      const expired = (!this.bannerHeld &&
-        this.userActiveWhileNotificationShown &&
-        this.notificationState === State.SHOWN &&
-        this.notificationTimeoutId === 0 &&
-        this.notification!.urgency !== Urgency.CRITICAL &&
-        !this.pointerInNotification) || this.notificationExpired;
-      const mustClose = this.notificationRemoved || !hasNotifications || expired;
-
-      if (mustClose)
-        this.hideNotification(hasNotifications && !this.notificationRemoved);
-      else if (this.notificationState === State.SHOWN && this.pointerInNotification && !this.banner!.expanded)
-        this.expandBanner(false);
-      else if (this.notificationState === State.SHOWN && this.pointerInNotification)
-        this.notificationFocusGrabber.grabFocus();
+    for (const shown of this.showing()) {
+      if (shown.removed || !hasNotifications || shown.expired || this.expires(shown))
+        this.hideNotification(shown, hasNotifications);
+      shown.expired = false;
     }
+    this.followPointer();
+    if (hasNotifications)
+      this.showQueued();
 
     this.updatingState = false;
-    this.notificationExpired = false;
+  }
+
+  private expires(shown: ShownBanner): boolean {
+    return !shown.held &&
+      shown.noticed &&
+      shown.state === State.SHOWN &&
+      shown.timeoutId === 0 &&
+      shown.notification.urgency !== Urgency.CRITICAL &&
+      !this.pointerInNotification;
+  }
+
+  private followPointer(): void {
+    if (!this.pointerInNotification) return;
+    const hovered = this.shown.find(shown => shown.state === State.SHOWN && shown.banner.hover);
+    if (!hovered) return;
+    hovered.looked = true;
+    this.expandBanner(hovered, false);
+  }
+
+  private showQueued(): void {
+    while (this.notificationQueue.length && !this.full && this.showing().length < MAX_BANNERS) {
+      const next = this.notificationQueue[0];
+      const limited = this.busy || Main.layoutManager.primaryMonitor!.inFullscreen;
+      if (limited && !next.forFeedback && next.urgency !== Urgency.CRITICAL) return;
+      this.full = !this.showNotification(next);
+    }
   }
 
   private onIdleMonitorBecameActive(): void {
-    this.userActiveWhileNotificationShown = true;
-    this.updateNotificationTimeout(2000);
+    this.activeWatch = 0;
+    for (const shown of this.showing().filter(shown => !shown.noticed)) {
+      shown.noticed = true;
+      this.updateTimeout(shown, NOTICED_TIMEOUT);
+    }
     this.updateState();
   }
 
-  private showNotification(): void {
-    const notification = this.notificationQueue.shift()!;
-    this.notification = notification;
-    this.emit('queue-changed');
+  private noticed(): boolean {
+    if (this.idleMonitor.get_idletime() <= IDLE_TIME) return true;
+    this.activeWatch ||= this.idleMonitor.add_user_active_watch(() => this.onIdleMonitorBecameActive());
+    return false;
+  }
 
-    this.userActiveWhileNotificationShown = this.idleMonitor.get_idletime() <= IDLE_TIME;
-    if (!this.userActiveWhileNotificationShown)
-      this.idleMonitor.add_user_active_watch(() => this.onIdleMonitorBecameActive());
-
-    const banner = this.banner = new NotificationMessage(notification);
+  private showNotification(notification: Notification): boolean {
+    const banner = new NotificationMessage(notification);
     banner.can_focus = false;
     banner.header.expandButton.visible = false;
     banner.add_style_class_name('notification-banner');
 
-    const { edge, target, align } = KestrelUi.taskbarAnchor('notifications');
-    this.bannerEdge = edge;
-    const monitor = global.display.get_monitor_geometry(global.display.get_primary_monitor());
-    const towardEnd = isVertical(edge) ? target > monitor.y + monitor.height / 2 : align >= 0;
-    const near = (start: boolean) => start ? Clutter.ActorAlign.START : Clutter.ActorAlign.END;
-    this.bannerBin.x_align = isVertical(edge) ? near(edge === 'left') : near(!towardEnd);
-    this.bannerBin.y_align = isVertical(edge) ? near(!towardEnd) : near(edge === 'top');
-    this.bannerBin.add_child(banner);
+    if (!this.shown.length) {
+      this.stack.anchor();
+      this.show();
+      global.compositor.disable_unredirect();
+      this.pointer.reset();
+    }
+
+    const [x, y] = global.get_pointer();
+    const shown: ShownBanner = {
+      notification,
+      banner,
+      state: State.SHOWING,
+      timeoutId: 0,
+      removed: false,
+      expired: false,
+      held: false,
+      looked: false,
+      noticed: this.noticed(),
+      lastSeen: [x, y],
+    };
+    this.shown.push(shown);
+    const room = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex).height;
+    if (!this.stack.add(banner, room, () => this.arrived(shown))) {
+      this.shown.pop();
+      return false;
+    }
+
+    this.notificationQueue.shift();
+    this.emit('queue-changed');
+
     new KestrelUi.SwipeAway(banner, {
-      downward: edge === 'bottom',
-      held: held => this.holdBanner(held),
-      dismissed: () => this.notification!.destroy(NotificationDestroyedReason.DISMISSED),
+      downward: this.stack.edge === 'bottom',
+      held: held => this.holdBanner(shown, held),
+      dismissed: () => notification.destroy(NotificationDestroyedReason.DISMISSED),
     });
     pressable(banner);
+    banner.connect('notify::hover', () => this.updateState());
 
-    this.bannerBin.opacity = 0;
-    this.bannerBin.set(toward(edge, stillMotion() ? 0 : BANNER_SLIDE_DISTANCE));
-    this.show();
-
-    global.compositor.disable_unredirect();
-    this.updateShowingNotification();
-
-    const [x, y] = global.get_pointer();
-    this.showNotificationMouseX = x;
-    this.showNotificationMouseY = y;
-    this.lastSeenMouseX = x;
-    this.lastSeenMouseY = y;
-
-    this.resetNotificationLeftTimeout();
+    this.acknowledge(shown);
+    this.pointer.shownAt(x, y);
+    return true;
   }
 
-  private updateShowingNotification(): void {
-    const notification = this.notification!;
+  private acknowledge(shown: ShownBanner): void {
+    const { notification } = shown;
     notification.acknowledged = true;
-
     if (notification.urgency === Urgency.CRITICAL || notification.source.policy.forceExpanded)
-      this.expandBanner(true);
-
-    this.notificationState = State.SHOWING;
-    this.bannerBin.ease({ opacity: 255, duration: Duration.quick, curve: Curve.decelerate });
-    this.bannerBin.ease({
-      translation_x: 0,
-      translation_y: 0,
-      spring: Spring.arrive,
-      onComplete: () => {
-        this.notificationState = State.SHOWN;
-        this.showNotificationCompleted();
-        this.updateState();
-      },
-    });
+      this.expandBanner(shown, true);
   }
 
-  private holdBanner(held: boolean): void {
-    this.bannerHeld = held;
+  private updateShowingNotification(shown: ShownBanner): void {
+    this.acknowledge(shown);
+    if (shown.state === State.HIDING) {
+      shown.state = State.SHOWING;
+      this.stack.restore(shown.banner, () => this.arrived(shown));
+    } else if (shown.state === State.SHOWN) {
+      this.startTimeout(shown);
+    }
+  }
+
+  private arrived(shown: ShownBanner): void {
+    if (shown.state !== State.SHOWING) return;
+    shown.state = State.SHOWN;
+    this.startTimeout(shown);
+    this.updateState();
+  }
+
+  private holdBanner(shown: ShownBanner, held: boolean): void {
+    shown.held = held;
     if (held)
-      this.updateNotificationTimeout(0);
-    else if (this.notificationState === State.SHOWN)
-      this.showNotificationCompleted();
+      this.updateTimeout(shown, 0);
+    else if (shown.state === State.SHOWN)
+      this.startTimeout(shown);
   }
 
-  private showNotificationCompleted(): void {
-    if (this.notification!.urgency !== Urgency.CRITICAL)
-      this.updateNotificationTimeout(NOTIFICATION_TIMEOUT);
+  private startTimeout(shown: ShownBanner): void {
+    if (shown.notification.urgency !== Urgency.CRITICAL)
+      this.updateTimeout(shown, NOTIFICATION_TIMEOUT);
   }
 
-  private updateNotificationTimeout(timeout: number): void {
-    if (this.notificationTimeoutId) {
-      GLib.source_remove(this.notificationTimeoutId);
-      this.notificationTimeoutId = 0;
+  private updateTimeout(shown: ShownBanner, timeout: number): void {
+    if (shown.timeoutId) {
+      GLib.source_remove(shown.timeoutId);
+      shown.timeoutId = 0;
     }
     if (timeout <= 0) return;
-    this.notificationTimeoutId = GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, timeout, () => this.notificationTimeout());
+    shown.timeoutId = GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, timeout, () => this.notificationTimeout(shown));
   }
 
-  private notificationTimeout(): void {
+  private notificationTimeout(shown: ShownBanner): void {
+    shown.timeoutId = 0;
     const [x, y] = global.get_pointer();
-    const [awayX, awayY] = direction(this.bannerEdge);
-    if ((x - this.lastSeenMouseX) * awayX + (y - this.lastSeenMouseY) * awayY > 10 && !this.notificationHovered) {
-      this.updateNotificationTimeout(1000);
-    } else if (this.useLongerNotificationLeftTimeout && !this.notificationLeftTimeoutId &&
-      (x !== this.lastSeenMouseX || y !== this.lastSeenMouseY)) {
-      this.updateNotificationTimeout(1000);
-    } else {
-      this.notificationTimeoutId = 0;
+    const [lastX, lastY] = shown.lastSeen;
+    const [awayX, awayY] = direction(this.stack.edge);
+    shown.lastSeen = [x, y];
+    if ((x - lastX) * awayX + (y - lastY) * awayY > 10 && !this.pointer.hovered)
+      this.updateTimeout(shown, NUDGED_TIMEOUT);
+    else if (this.pointer.lingering && (x !== lastX || y !== lastY))
+      this.updateTimeout(shown, NUDGED_TIMEOUT);
+    else
       this.updateState();
-    }
-    this.lastSeenMouseX = x;
-    this.lastSeenMouseY = y;
   }
 
-  private hideNotification(animate: boolean): void {
-    this.notificationFocusGrabber.ungrabFocus();
-    this.resetNotificationLeftTimeout();
-    this.bannerBin.remove_all_transitions();
-
-    this.notificationState = State.HIDING;
-    this.bannerBin.ease({
-      opacity: 0,
-      ...toward(this.bannerEdge, stillMotion() ? 0 : BANNER_SLIDE_DISTANCE),
-      duration: animate ? Duration.moderate : 0,
-      curve: Curve.accelerate,
-      onComplete: () => {
-        this.notificationState = State.HIDDEN;
-        this.hideNotificationCompleted();
-        this.updateState();
-      },
-    });
+  private hideNotification(shown: ShownBanner, animate: boolean): void {
+    const focus = global.stage.get_key_focus();
+    if (focus && shown.banner.contains(focus))
+      this.focusGrabber.ungrabFocus();
+    this.updateTimeout(shown, 0);
+    shown.state = State.HIDING;
+    this.stack.remove(shown.banner, animate, () => this.hideNotificationCompleted(shown));
   }
 
-  private hideNotificationCompleted(): void {
-    const notification = this.notification!;
-    this.notification = null;
-    if (!this.notificationRemoved && (notification.isTransient || !notification.source.policy.keepInList))
+  private hideNotificationCompleted(shown: ShownBanner): void {
+    this.shown.splice(this.shown.indexOf(shown), 1);
+    const { notification } = shown;
+    if (!shown.removed && (notification.isTransient || !notification.source.policy.keepInList))
       notification.destroy(NotificationDestroyedReason.EXPIRED);
 
-    this.pointerInNotification = false;
-    this.notificationRemoved = false;
-    this.bannerHeld = false;
-    global.compositor.enable_unredirect();
-
-    this.banner!.destroy();
-    this.banner = null;
-    this.hide();
+    this.full = false;
+    if (!this.shown.length) {
+      this.pointerInNotification = false;
+      this.pointer.reset();
+      global.compositor.enable_unredirect();
+      this.hide();
+    }
+    this.updateState();
   }
 
-  private expandActiveNotification(): void {
-    if (this.banner)
-      this.expandBanner(false);
+  private expandNewestNotification(): void {
+    const newest = this.showing().at(-1);
+    if (newest)
+      this.expandBanner(newest, false);
   }
 
-  private expandBanner(autoExpanding: boolean): void {
-    this.banner!.expand(!autoExpanding);
+  private expandBanner(shown: ShownBanner, autoExpanding: boolean): void {
+    shown.banner.expand(!autoExpanding);
     if (!autoExpanding)
-      this.notificationFocusGrabber.grabFocus();
+      this.focusGrabber.grabFocus(shown.banner);
   }
 }

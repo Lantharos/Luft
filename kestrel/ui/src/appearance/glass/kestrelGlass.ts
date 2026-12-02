@@ -97,6 +97,7 @@ function applyStyle(effect: Shell.BlurEffect, kind: GlassKind): void {
 
 export function setRinaFrost(value: number): void {
   rinaFrost = value;
+  global.compositor.set_rina_frost(value);
   for (const effect of backdrops.keys()) effect.frost = rinaFrost;
 }
 

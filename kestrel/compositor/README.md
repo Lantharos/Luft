@@ -32,4 +32,4 @@ What the patches add, editing them, moving to a new Mutter release and the diagn
 
 ## License
 
-The patches are GPL-2.0-or-later, like Mutter.
+The patches are GPL-2.0-or-later, like Mutter, except Rina's shader in `clutter/clutter/clutter-blur-rina.c`, which is GPL-3.0-or-later like the shader it started from.

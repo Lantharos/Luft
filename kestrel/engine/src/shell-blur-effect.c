@@ -159,9 +159,8 @@ static const gchar *brightness_glsl =
 #define GRAIN 0.005f
 #define NIKO_SPECKLE 0.02f
 #define RINA_BACKGROUND 0.35f
-#define RINA_SHADING 0.4f
 
-static const ShellBlurRinaSource WHOLE = { { 1.f, 1.f }, { 0.f, 0.f, 1.f, 1.f } };
+static const ClutterBlurRinaSource WHOLE = { { 1.f, 1.f }, { 0.f, 0.f, 1.f, 1.f } };
 
 typedef enum
 {
@@ -186,8 +185,8 @@ struct _ShellBlurEffect
   unsigned int tex_height;
   unsigned int result_width;
   unsigned int result_height;
-  ShellBlurRinaSource result;
-  ShellBlurRinaSource sharp;
+  ClutterBlurRinaSource result;
+  ClutterBlurRinaSource sharp;
   float open_edges[4];
   float scale;
   GPtrArray *lenses;
@@ -321,7 +320,7 @@ create_brightness_pipeline (CoglContext *ctx,
                                   NULL);
       cogl_pipeline_add_snippet (brightness_pipeline, snippet);
       g_object_unref (snippet);
-      shell_blur_rina_add_refraction (brightness_pipeline);
+      clutter_blur_rina_add_refraction (brightness_pipeline);
       snippet = fluted ?
         shell_blur_fluted_snippet (brightness_glsl_declarations, brightness_glsl) :
         cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT,
@@ -329,7 +328,7 @@ create_brightness_pipeline (CoglContext *ctx,
                           brightness_glsl);
       cogl_pipeline_add_snippet (brightness_pipeline, snippet);
       g_object_unref (snippet);
-      shell_blur_rina_add_lighting (brightness_pipeline);
+      clutter_blur_rina_add_lighting (brightness_pipeline);
       cogl_context_set_named_pipeline (ctx, key, brightness_pipeline);
     }
 
@@ -553,18 +552,40 @@ find_open_edges (ShellBlurEffect *self,
 }
 
 static void
-update_brightness (ShellBlurEffect           *self,
-                   CoglPipeline              *pipeline,
-                   const float               *map,
-                   const ShellBlurRinaSource *frosted,
-                   const ShellBlurRinaSource *sharp,
-                   uint8_t                    paint_opacity)
+set_rina (ShellBlurEffect             *self,
+          CoglPipeline                *pipeline,
+          const float                 *map,
+          const float                 *size,
+          const ClutterBlurRinaSource *frosted,
+          const ClutterBlurRinaSource *sharp)
+{
+  ClutterBlurRina rina = {
+    .scale = self->scale,
+    .size = { size[0], size[1] },
+    .radii = { self->corner_radius, self->corner_radius, self->corner_radius, self->corner_radius },
+    .frost = self->frost,
+    .frosted = *frosted,
+    .sharp = *sharp,
+  };
+
+  memcpy (rina.map, map, sizeof (rina.map));
+  memcpy (rina.open, self->open_edges, sizeof (rina.open));
+  shell_blur_rina_set (pipeline, &rina, self->actor, self->lenses);
+}
+
+static void
+update_brightness (ShellBlurEffect             *self,
+                   CoglPipeline                *pipeline,
+                   const float                 *map,
+                   const ClutterBlurRinaSource *frosted,
+                   const ClutterBlurRinaSource *sharp,
+                   uint8_t                      paint_opacity)
 {
   gboolean shaded = self->style == SHELL_BLUR_STYLE_LUCA || self->style == SHELL_BLUR_STYLE_WALLPAPER ||
     is_rina (self->style);
   gboolean background = self->mode == SHELL_BLUR_MODE_BACKGROUND;
   gboolean rina = background && is_rina (self->style) && !self->fluted;
-  float shading = is_rina (self->style) ? RINA_SHADING : 1.f;
+  float shading = is_rina (self->style) ? CLUTTER_BLUR_RINA_SHADING : 1.f;
   SurfaceShade shade = surface_shade (self);
   CoglColor color;
   float luminosity;
@@ -589,8 +610,10 @@ update_brightness (ShellBlurEffect           *self,
                                 background && is_niko (self->style) ? NIKO_SPECKLE : 0.f);
   if (self->fluted)
     shell_blur_set_flutes (pipeline, meta_compositor_get_glass_surface (get_compositor (), &luminosity));
-  shell_blur_rina_set_uniforms (pipeline, rina ? self->scale : 0.f, map, self->frost, frosted, sharp,
-                                self->open_edges, self->actor, self->lenses);
+  if (rina)
+    set_rina (self, pipeline, map, size, frosted, sharp);
+  else
+    clutter_blur_rina_set_off (pipeline);
 
   cogl_color_init_from_4f (&color,
                            paint_opacity / 255.0, paint_opacity / 255.0,
@@ -1079,7 +1102,7 @@ wallpaper_pipeline (ShellBlurEffect *self,
 
   pipeline = g_ptr_array_index (self->wallpaper_pipelines, index);
   show_texture (pipeline, 0, texture);
-  show_texture (pipeline, SHELL_BLUR_RINA_SHARP_LAYER, sharp);
+  show_texture (pipeline, CLUTTER_BLUR_RINA_SHARP_LAYER, sharp);
   return pipeline;
 }
 
@@ -1225,7 +1248,7 @@ take_sharp (ShellBlurEffect *self,
   self->sharp.extent[0] = self->tex_width / (float) cogl_texture_get_width (texture);
   self->sharp.extent[1] = self->tex_height / (float) cogl_texture_get_height (texture);
   memcpy (self->sharp.bounds, shown_area, sizeof (self->sharp.bounds));
-  show_texture (self->brightness_fb.pipeline, SHELL_BLUR_RINA_SHARP_LAYER, texture);
+  show_texture (self->brightness_fb.pipeline, CLUTTER_BLUR_RINA_SHARP_LAYER, texture);
 }
 
 static gboolean
@@ -1781,8 +1804,8 @@ layer_pipeline (GHashTable           *copies,
       g_hash_table_insert (copies, g_object_ref (material), copy);
     }
   show_texture (copy, 0, cogl_pipeline_get_layer_texture (material, 0));
-  show_texture (copy, SHELL_BLUR_RINA_SHARP_LAYER,
-                cogl_pipeline_get_layer_texture (material, SHELL_BLUR_RINA_SHARP_LAYER));
+  show_texture (copy, CLUTTER_BLUR_RINA_SHARP_LAYER,
+                cogl_pipeline_get_layer_texture (material, CLUTTER_BLUR_RINA_SHARP_LAYER));
   return copy;
 }
 

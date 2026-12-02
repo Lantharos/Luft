@@ -14,6 +14,10 @@ const {require, eventually} = checks('glass');
 const KINDS = ['taskbar', 'surfaces', 'windows'] as const;
 const KEYS = [...KINDS, 'blurs', 'wallpaper-on-power-saver', 'rina-frost'];
 const BACKDROP_COLOR = 'd02020';
+const EDGE_COLOR = '2020d0';
+const EDGE_OFFSET = 40;
+const EDGE_SIDE = 6;
+const SHARP_EDGE = 150;
 const REDDISH = 60;
 const NIKO_REDDISH = 30;
 const SURFACE_DISTANCE = 24;
@@ -28,14 +32,17 @@ const backdrops = () => descendants(global.stage).flatMap(actor => actor.mapped 
   .filter((effect): effect is Shell.BlurEffect => effect instanceof Shell.BlurEffect && effect.mode === Shell.BlurMode.BACKGROUND);
 const taskbarGlass = () => named('kestrel-panel')!.get_effects().find((effect): effect is Shell.BlurEffect => effect instanceof Shell.BlurEffect)!;
 
-async function centerOf(window: Meta.Window) {
+async function pixelOf(window: Meta.Window, dx = 0) {
   const frame = window.get_frame_rect();
-  const shot = await captureFrame({x: frame.x + Math.round(frame.width / 2), y: frame.y + Math.round(frame.height / 2), width: 1, height: 1});
+  const shot = await captureFrame({x: frame.x + Math.round(frame.width / 2) + dx, y: frame.y + Math.round(frame.height / 2), width: 1, height: 1});
   const [red, green, blue] = shot.pixbuf.get_pixels();
   return [red, green, blue];
 }
 
+const centerOf = (window: Meta.Window) => pixelOf(window);
 const redness = ([red, green, blue]: number[]) => red - Math.max(green, blue);
+const edgeContrast = async (window: Meta.Window) =>
+  redness(await pixelOf(window, EDGE_OFFSET - EDGE_SIDE)) - redness(await pixelOf(window, EDGE_OFFSET + EDGE_SIDE));
 const reddish = (color: number[]) => redness(color) > REDDISH;
 
 function nearSurface(color: number[]) {
@@ -94,6 +101,31 @@ async function checkAppMaterials() {
   settings.set_string('surfaces', 'niko');
   await eventually(() => transient.materials.at(-1) === 'niko', 'a transient surface follows panels and menus to Niko');
   await stop(transient.process);
+}
+
+async function edgeBehind(glass: Meta.Window) {
+  const frame = glass.get_frame_rect();
+  const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+  const x = frame.x + Math.round(frame.width / 2) + EDGE_OFFSET;
+  const process = spawn(['python3', fixture('clients', 'wayland', 'decorationClient.py'), 'client', 'Edge', EDGE_COLOR]);
+  const edge = await waitForWindow('Edge');
+  edge.move_resize_frame(true, x, area.y, area.x + area.width - x, area.height);
+  glass.raise();
+  await settled();
+  return process;
+}
+
+async function checkRinaOptics(glass: Meta.Window) {
+  const edge = await edgeBehind(glass);
+  require(await edgeContrast(glass) > SHARP_EDGE, 'Rina glass on an app window shows what is behind its middle sharp');
+  settings.set_string('windows', 'luca');
+  await eventually(async () => await edgeContrast(glass) < SHARP_EDGE, 'Luca glass on an app window blurs what Rina shows sharp');
+  settings.set_string('windows', 'rina');
+  await eventually(async () => await edgeContrast(glass) > SHARP_EDGE, 'app windows turn back to clear Rina');
+  settings.set_double('rina-frost', 1);
+  await eventually(async () => await edgeContrast(glass) < SHARP_EDGE, 'Rina glass on an app window frosts as its frost is turned up');
+  settings.reset('rina-frost');
+  await stop(edge);
 }
 
 async function checkPowerSaver(glass: Meta.Window) {
@@ -164,7 +196,8 @@ export async function run() {
     choose({taskbar: 'rina', surfaces: 'rina', windows: 'rina'});
     await eventually(() => backdrops().every(effect => effect.style === Shell.BlurStyle.RINA), 'every kind of glass turns to Rina');
     await settled();
-    require(reddish(await centerOf(glass.window)), 'Rina glass on an app window blurs the window behind it');
+    require(reddish(await centerOf(glass.window)), 'Rina glass on an app window shows the window behind it');
+    await checkRinaOptics(glass.window);
     await captureSurfaces('rina');
     settings.set_double('rina-frost', 0.6);
     await eventually(() => backdrops().every(effect => Math.abs(effect.frost - 0.6) < 0.01), 'Rina glass frosts as its frost is turned up, without a restart');

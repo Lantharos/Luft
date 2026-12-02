@@ -7,28 +7,7 @@
 
 #include <clutter/clutter.h>
 
-#define SHELL_BLUR_RINA_SHARP_LAYER 2
-#define SHELL_BLUR_RINA_BEVEL_MAX 48.0
-#define SHELL_BLUR_RINA_INNER_BEVEL_MAX 28.0
-#define SHELL_BLUR_RINA_PULL 1.0
-#define SHELL_BLUR_RINA_EASE 3.0
-#define SHELL_BLUR_RINA_WIDEST_FRINGE 1.0
-#define SHELL_BLUR_RINA_SHINE 0.75
-
-typedef struct
-{
-  float extent[2];
-  float bounds[4];
-} ShellBlurRinaSource;
-
-void shell_blur_rina_add_refraction (CoglPipeline *pipeline);
-void shell_blur_rina_add_lighting (CoglPipeline *pipeline);
-void shell_blur_rina_set_uniforms (CoglPipeline              *pipeline,
-                                   float                      scale,
-                                   const float               *map,
-                                   float                      frost,
-                                   const ShellBlurRinaSource *frosted,
-                                   const ShellBlurRinaSource *sharp,
-                                   const float               *open,
-                                   ClutterActor              *surface,
-                                   GPtrArray                 *lenses);
+void shell_blur_rina_set (CoglPipeline          *pipeline,
+                          const ClutterBlurRina *rina,
+                          ClutterActor          *surface,
+                          GPtrArray             *lenses);

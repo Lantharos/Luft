@@ -150,10 +150,10 @@ index 46c7de7428bf42ca865a5e9bcb4da8563cfb82dc..8611450fb9f2899966cfd9b1f7662350
  meta_dnd_wayland_handle_begin_modal (MetaCompositor *compositor)
  {
 diff --git a/src/meson.build b/src/meson.build
-index eee5ab8531b16694e68ea1d26da346e0de81ec9e..19a2b3f81185310fb277acebd84770be7290fc98 100644
+index 62ee4305f7c0d1636909845f9c514988dae812e1..ec245e36887ea0d63e1f8d0325fe6bf55ad10db2 100644
 --- a/src/meson.build
 +++ b/src/meson.build
-@@ -542,6 +542,8 @@ mutter_sources += [
+@@ -543,6 +543,8 @@ mutter_sources += [
    'wayland/meta-wayland-data-offer.h',
    'wayland/meta-wayland-data-source.c',
    'wayland/meta-wayland-data-source.h',

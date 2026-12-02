@@ -1858,6 +1858,8 @@ export namespace Meta {
 
         get_niko_tint(): [Cogl.Color, number];
 
+        get_rina_requested(): boolean;
+
         get_stage(): Clutter.Stage;
 
         get_top_window_group(): Clutter.Actor;
@@ -1877,6 +1879,8 @@ export namespace Meta {
         set_monitor_gap(monitor: number, gap: boolean): void;
 
         set_niko_tint(tint: Cogl.Color, luminosity: number): void;
+
+        set_rina_frost(frost: number): void;
     }
 
 

@@ -89,6 +89,10 @@ export class GlassStyles {
     return STYLES[this.settings.get_string(kind)];
   }
 
+  private anyChosen(style: Meta.GlassStyle): boolean {
+    return KINDS.some(kind => this.chosen(kind) === style);
+  }
+
   private savingPower(): boolean {
     return this.conditions.powerSaving && this.settings.get_boolean('wallpaper-on-power-saver');
   }
@@ -118,8 +122,8 @@ export class GlassStyles {
   private sync(): void {
     const wallpaperOnly = this.wallpaperOnly();
     this.blurred.want(wallpaperOnly);
-    this.clear.want(wallpaperOnly && KINDS.some(kind => this.chosen(kind) === Meta.GlassStyle.RINA));
-    this.wide.want(KINDS.some(kind => this.chosen(kind) === Meta.GlassStyle.MARIS) || global.compositor.get_maris_requested());
+    this.clear.want(wallpaperOnly && (this.anyChosen(Meta.GlassStyle.RINA) || global.compositor.get_rina_requested()));
+    this.wide.want(this.anyChosen(Meta.GlassStyle.MARIS) || global.compositor.get_maris_requested());
     setRinaFrost(this.settings.get_double('rina-frost'));
     for (const kind of KINDS) setGlassStyle(kind, this.shellStyle(kind, this.blursWallpaperOnly(kind, wallpaperOnly)));
     global.compositor.set_glass(this.chosen('windows'), this.chosen('surfaces'), wallpaperOnly);

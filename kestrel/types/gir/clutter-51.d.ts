@@ -803,6 +803,12 @@ export namespace Clutter {
     }
 
 
+    const BLUR_RINA_LENSES: number;
+
+    const BLUR_RINA_SHADING: number;
+
+    const BLUR_RINA_SHARP_LAYER: number;
+
     const BUTTON_MIDDLE: number;
 
     const BUTTON_PRIMARY: number;

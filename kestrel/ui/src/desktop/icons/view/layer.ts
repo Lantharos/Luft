@@ -200,7 +200,11 @@ export class DesktopLayer {
     const [x, y] = event.get_coords();
     const actor = new St.Widget({ style_class: 'kestrel-desktop-band', x, y, width: 0, height: 0 });
     this.actor.add_child(actor);
-    this.band = { actor, grab: global.stage.grab(this.actor), x, y, added: new Set(event.get_state() & (CONTROL | SHIFT) ? this.selection.all : []) };
+    const grab = global.stage.grab(this.actor);
+    grab.connect('notify::revoked', () => {
+      if (grab.revoked && this.band?.grab === grab) this.endBand();
+    });
+    this.band = { actor, grab, x, y, added: new Set(event.get_state() & (CONTROL | SHIFT) ? this.selection.all : []) };
   }
 
   private motion(event: Clutter.Event): boolean {

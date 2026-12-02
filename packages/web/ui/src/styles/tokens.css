@@ -104,3 +104,11 @@
 	--shadow-soft: rgba(27, 27, 25, 0.14);
 	--shadow-faint: rgba(27, 27, 25, 0.08);
 }
+
+:root[data-backdrop='rina']:not([data-black]):not([data-scheme='light']) {
+	--sidebar-glass: color-mix(in oklab, var(--kestrel-dark-surface, #121211) 18%, transparent);
+}
+
+:root[data-backdrop='rina'][data-scheme='light'] {
+	--sidebar-glass: color-mix(in oklab, var(--kestrel-light-surface, #f6f6f3) 23%, transparent);
+}

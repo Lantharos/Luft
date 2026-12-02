@@ -69,7 +69,7 @@ The lock screen's backdrop is a frosted wallpaper of its own, made by `LockBackd
 | `niko` | Niko, which blurs only the wallpaper whenever people's glass does |
 | `rina` | Rina, which blurs only the wallpaper whenever people's glass does |
 
-The app hears which material its glass has through the `material` event, sent when the object is created and whenever it changes. Over Maris and Niko it draws no tint of its own, since they already are the whole surface; over Luca and Rina it does. Apps that speak only `ext_background_effect_v1` get the person's choice for app windows. Sabine speaks the protocol for its windows; Luft's apps set it through `GlassWindow`'s `backdrop`, see [Writing apps](/developers/desktop/writing-apps/#glass).
+The app hears which material its glass has through the `material` event, sent when the object is created and whenever it changes. Over Maris and Niko it draws no tint of its own, since they already are the whole surface; over Luca it does, and a much lighter one over Rina. Apps that speak only `ext_background_effect_v1` get the person's choice for app windows. Sabine speaks the protocol for its windows; Luft's apps set it through `GlassWindow`'s `backdrop`, see [Writing apps](/developers/desktop/writing-apps/#glass).
 
 ## Shake to find the pointer
 

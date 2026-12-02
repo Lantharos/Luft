@@ -14,7 +14,11 @@ import { AuthPrompt } from '../prompt/authPrompt.js';
 import { PromptFingerprint } from '../prompt/promptFingerprint.js';
 import { connectAuthenticator } from '../prompt/greetd.js';
 import { Monument } from '../monument/monument.js';
+import { MonumentWake } from '../monument/wake.js';
 import { LockBackdrop } from './backdrop.js';
+import { settingsLook, slides } from './look/look.js';
+import { GlassSheet } from './sheet.js';
+import { LockWidgets } from './widgets.js';
 import { NotificationsBox } from './notifications.js';
 import { rememberedMethod, rememberMethod, type SignInMethod } from './signInMethod.js';
 import type { AuthenticatorMode } from '../prompt/greetd.js';
@@ -69,8 +73,14 @@ export class UnlockDialog extends St.Widget {
   private promptActive = false;
   private readonly promptBox = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
   private readonly controls = KestrelUi.lockControls();
-  private readonly frost = new LockBackdrop().actor;
+  private readonly look = settingsLook();
+  private readonly backdrop = new LockBackdrop({ loaded: () => this.repaint() });
+  private readonly frost = this.backdrop.actor;
+  private readonly widgets = new LockWidgets();
   private readonly monument: Monument;
+  private readonly wake: MonumentWake;
+  private readonly sheet: GlassSheet;
+  private readonly unwatchLook: () => void;
   private readonly idleMonitor = global.backend.get_core_idle_monitor();
   private readonly idleWatchId: number;
   private prewarmId = 0;
@@ -93,22 +103,30 @@ export class UnlockDialog extends St.Widget {
     const notificationsBox = new NotificationsBox();
     notificationsBox.connect('wake-up-screen', () => this.emit('wake-up-screen'));
 
-    this.monument = new Monument({
-      root: this,
-      auth: this.promptBox,
-      side: notificationsBox,
-      controls: this.controls.actor,
+    this.monument = new Monument({ auth: this.promptBox, side: notificationsBox, controls: this.controls.actor, widgets: this.widgets.actor });
+    this.monument.actor.set_pivot_point(0.5, 0.5);
+    this.add_child(this.monument.actor);
+    this.sheet = new GlassSheet({ glass: this.frost, riders: [this.monument.actor] });
+    this.wake = new MonumentWake({
+      actor: this,
+      layout: this.monument.layout,
       actionMode: Shell.ActionMode.UNLOCK_SCREEN,
       preparePrompt: () => this.ensureAuthPrompt(),
       asleep: () => this.restAuthPrompt(),
       focusPrompt: typed => this.authPrompt!.focus(typed),
+      pull: {
+        allowed: () => !Main.screenShield.locked && slides(this.look.look),
+        progress: () => this.sheet.progress,
+        follow: progress => this.sheet.follow(progress),
+        release: away => (away ? this.emit('unlocked') : this.sheet.slide(false)),
+      },
     });
-    this.monument.actor.set_pivot_point(0.5, 0.5);
-    this.add_child(this.monument.actor);
+    this.repaint();
+    this.unwatchLook = this.look.watch(() => this.repaint());
 
     this.fingerprint = new PromptFingerprint({
       userName: this.userName,
-      promptShown: () => this.monument.wake.promptShown,
+      promptShown: () => this.wake.promptShown,
       chosen: () => this.way === 'fingerprint',
       passwordAllowed: () => allowsPassword(this.ways),
       unlock: () => this.unlockWithFingerprint(),
@@ -240,14 +258,26 @@ export class UnlockDialog extends St.Widget {
     this.fingerprint.detach();
   }
 
+  private repaint(): void {
+    this.widgets.show(this.look.look.widgets);
+    this.monument.paint(this.look.look, this.backdrop.samples);
+  }
+
   private fail(): void {
-    this.monument.wake.sleep();
+    this.wake.sleep();
     this.emit('failed');
   }
 
   lift(locking: boolean, onComplete: () => void): void {
     const ui = this.monument.actor;
     for (const actor of [this.frost, ui]) actor.remove_all_transitions();
+    if (slides(this.look.look)) {
+      for (const actor of [this.frost, ui]) actor.set({ opacity: 255, scale_x: 1, scale_y: 1 });
+      if (locking) this.sheet.follow(1);
+      this.sheet.slide(!locking, () => onComplete());
+      return;
+    }
+    this.sheet.follow(0);
     if (reducedMotion()) {
       this.frost.set({ opacity: 255, scale_x: 1, scale_y: 1 });
       ui.set({ scale_x: 1, scale_y: 1 });
@@ -271,10 +301,12 @@ export class UnlockDialog extends St.Widget {
       actor.remove_all_transitions();
       actor.set({ opacity: 255, scale_x: 1, scale_y: 1 });
     }
-    this.frost.set({ scale_x: FROST_SCALE, scale_y: FROST_SCALE });
+    this.sheet.follow(0);
+    if (!slides(this.look.look)) this.frost.set({ scale_x: FROST_SCALE, scale_y: FROST_SCALE });
   }
 
   private onDestroy(): void {
+    this.unwatchLook();
     getLoginManager().disconnectObject(this);
     if (this.prewarmId) GLib.Source.remove(this.prewarmId);
     this.popModal();

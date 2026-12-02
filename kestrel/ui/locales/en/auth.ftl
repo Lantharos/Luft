@@ -217,7 +217,34 @@ end-session-remote-user = { $userName } (remote)
 # A user signed in on a text console. $userName is their name
 end-session-console-user = { $userName } (console)
 
-## Lock screen clock
+## Lock screen editor, opened from Settings to change how the lock screen looks
+
+lock-editor-cancel = Cancel
+lock-editor-done = Done
+lock-editor-clock = Clock
+lock-editor-glass = Glass
+lock-editor-picture = Picture
+lock-editor-widgets = Widgets
+# Clock color chosen from the picture behind it
+lock-editor-color-auto = Auto
+lock-editor-date-above = Date above
+lock-editor-date-below = Date below
+# How the lock screen leaves when unlocking: it fades out
+lock-editor-fade = Fade
+# How the lock screen leaves when unlocking: the glass slides up off the screen
+lock-editor-slide = Slide away
+lock-editor-frosted = Frosted
+lock-editor-fluted = Fluted
+# Luca, Maris, Niko and Rina are names of glass styles; keep them as they are
+lock-editor-luca = Luca
+lock-editor-maris = Maris
+lock-editor-niko = Niko
+lock-editor-rina = Rina
+lock-editor-clear = Clear
+# Shows the desktop wallpaper on the lock screen
+lock-editor-wallpaper = Wallpaper
+lock-editor-choose-photo = Choose a photo
+lock-editor-choose-folder = Choose a folder
 
 
 ## Ctrl+Alt+Tab switcher, which moves keyboard focus between parts of the desktop

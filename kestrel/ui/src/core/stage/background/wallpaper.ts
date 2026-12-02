@@ -5,6 +5,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 
+import type { Rgb } from '../../../appearance/color.js';
 import * as KestrelUi from '../../../kestrelUi.js';
 import type { LayoutManager } from '../layout.js';
 import { getBackgroundCache } from './cache.js';
@@ -16,7 +17,7 @@ export const DEFAULT_BACKGROUND_COLOR = new Cogl.Color({ red: 0, green: 0, blue:
 
 interface BackgroundOptions {
   layoutManager: LayoutManager;
-  settings: Gio.Settings;
+  settings: Gio.Settings | null;
   file: Gio.File | null;
   style: GDesktopEnums.BackgroundStyle;
   focusKey: string | null;
@@ -38,7 +39,8 @@ export const Background = GObject.registerClass({
 
   declare focus: [number, number];
   declare isLoaded: boolean;
-  declare private settings: Gio.Settings;
+  declare samples: Rgb[];
+  declare private settings: Gio.Settings | null;
   declare private file: Gio.File | null;
   declare private style: GDesktopEnums.BackgroundStyle;
   declare private focusKey: string | null;
@@ -62,12 +64,13 @@ export const Background = GObject.registerClass({
     this.fileWatches = new Map();
     this.cancellable = new Gio.Cancellable();
     this.isLoaded = false;
+    this.samples = [];
     this.changedIdleId = 0;
 
     this.interfaceSettings = new Gio.Settings({ schema_id: INTERFACE_SCHEMA });
     this.kestrelSettings = new Gio.Settings({ schema_id: KESTREL_SCHEMA });
 
-    this.settings.connectObject('changed', () => this.emitChangedSignal(), this);
+    this.settings?.connectObject('changed', () => this.emitChangedSignal(), this);
     this.interfaceSettings.connectObject(`changed::${COLOR_SCHEME_KEY}`, () => this.emitChangedSignal(), this);
 
     if (focusKey) {
@@ -89,7 +92,7 @@ export const Background = GObject.registerClass({
     for (const signalId of this.fileWatches.values()) cache.disconnect(signalId);
     this.fileWatches.clear();
 
-    this.settings.disconnectObject(this);
+    this.settings?.disconnectObject(this);
     this.interfaceSettings.disconnectObject(this);
     this.kestrelSettings.disconnectObject(this);
     graphicsRecovery().disconnectObject(this);
@@ -153,7 +156,8 @@ export const Background = GObject.registerClass({
       cache.hold(this, [entry]);
       const { texture, colorState, samples } = entry;
       this.set_texture(texture, this.style, colorState);
-      KestrelUi.wallpaperSampled(samples);
+      this.samples = samples;
+      if (this.settings) KestrelUi.wallpaperSampled(samples);
       this.setLoaded();
     } catch (err) {
       if (!(err as GLib.Error).matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) logError(err as Error, 'Failed to load background');

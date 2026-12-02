@@ -7,6 +7,8 @@ import St from 'gi://St';
 import { Curve, Duration } from '../../shared/motion/motion.js';
 import * as Background from './background.js';
 import { LockBackdrop } from '../../auth/lockScreen/backdrop.js';
+import { settingsLook, slides } from '../../auth/lockScreen/look/look.js';
+import { GlassSheet } from '../../auth/lockScreen/sheet.js';
 import * as Main from '../main.js';
 import { logErrorUnlessCancelled } from '../runtime/errorUtils.js';
 import { MonitorBackgrounds } from './layout/backgrounds.js';
@@ -60,6 +62,7 @@ export const LayoutManager = GObject.registerClass({
   private readonly bgGroup: Meta.BackgroundGroup;
   readonly backgrounds: MonitorBackgrounds;
   private systemBackground: Clutter.Actor | null = null;
+  private startupSheet: GlassSheet | null = null;
   private coverPane: Clutter.Actor | null = null;
   private backdropStore: LockBackdrop | null = null;
 
@@ -337,11 +340,13 @@ export const LayoutManager = GObject.registerClass({
     } else {
       const backdrop = new LockBackdrop();
       systemBackground = backdrop.actor;
+      if (slides(settingsLook().look)) this.startupSheet = new GlassSheet({ glass: systemBackground });
       await backdrop.loaded;
     }
     this.systemBackground = systemBackground;
     systemBackground.hide();
-    global.stage.insert_child_below(systemBackground, null);
+    if (this.startupSheet) global.stage.insert_child_above(systemBackground, null);
+    else global.stage.insert_child_below(systemBackground, null);
     return systemBackground;
   }
 
@@ -366,8 +371,10 @@ export const LayoutManager = GObject.registerClass({
     const y = monitor.y + monitor.height / 2.0;
 
     this.uiGroup.set_pivot_point(x / global.screen_width, y / global.screen_height);
-    this.uiGroup.scale_x = this.uiGroup.scale_y = STARTUP_SCALE;
-    this.uiGroup.opacity = 0;
+    if (!this.startupSheet) {
+      this.uiGroup.scale_x = this.uiGroup.scale_y = STARTUP_SCALE;
+      this.uiGroup.opacity = 0;
+    }
 
     await this.backgrounds.update(this.startingUp);
   }
@@ -375,6 +382,12 @@ export const LayoutManager = GObject.registerClass({
   private async startupAnimation(): Promise<void> {
     if (Main.sessionMode.isPeek) {
       this.uiGroup.set({ scale_x: 1, scale_y: 1, opacity: 255 });
+      return;
+    }
+
+    const sheet = this.startupSheet;
+    if (sheet) {
+      await new Promise(resolve => sheet.slide(true, resolve));
       return;
     }
 
@@ -393,6 +406,7 @@ export const LayoutManager = GObject.registerClass({
 
     this.systemBackground!.destroy();
     this.systemBackground = null;
+    this.startupSheet = null;
 
     if (!Main.sessionMode.isPeek && !Main.sessionMode.isSetup) {
       this.backdropStore = new LockBackdrop({ offscreen: true });

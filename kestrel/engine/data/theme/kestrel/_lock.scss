@@ -60,3 +60,38 @@
 .kestrel-login-control:active { background-color: fill(0.14); }
 .kestrel-login-control .kestrel-battery { @include battery-tints; }
 .kestrel-login-label { font-size: 13px; font-weight: 500; }
+
+.kestrel-lock-widgets { spacing: 12px; }
+
+.kestrel-lock-editor { background-color: rgba(0, 0, 0, 0.82); }
+.kestrel-lock-editor-button { padding: 9px 18px; font-size: 14px; font-weight: 500; color: ink(); transition-duration: $motion-tap; }
+.kestrel-lock-editor-button:hover { background-color: fill(0.12); }
+.kestrel-lock-editor-button:focus { box-shadow: inset 0 0 0 1px ink(0.4); }
+.kestrel-lock-editor-done { font-weight: 600; background-color: fill(0.2); }
+.kestrel-lock-editor-done:hover { background-color: fill(0.28); }
+
+.kestrel-lock-drawer { padding: 8px; spacing: 6px; color: ink(); }
+.kestrel-lock-page { padding: 12px 8px 8px; spacing: 16px; }
+.kestrel-lock-editor-row { spacing: 8px; }
+
+.kestrel-lock-segments { padding: 3px; spacing: 2px; border-radius: 999px; background-color: fill(0.07); }
+.kestrel-lock-segment { padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; color: ink(0.72); transition-duration: $motion-tap; }
+.kestrel-lock-segment:hover { background-color: fill(0.08); color: ink(); }
+.kestrel-lock-segment:focus { box-shadow: inset 0 0 0 1px ink(0.35); }
+.kestrel-lock-segment:checked { background-color: fill(0.22); color: ink(); }
+.kestrel-lock-action { background-color: fill(0.07); }
+
+.kestrel-lock-choice { padding: 4px; border-radius: 16px; transition-duration: $motion-tap; }
+.kestrel-lock-choice:hover { background-color: fill(0.08); }
+.kestrel-lock-choice:focus { box-shadow: inset 0 0 0 1px ink(0.35); }
+.kestrel-lock-choice:checked { box-shadow: inset 0 0 0 2px ink(0.9); }
+.kestrel-lock-face { min-width: 96px; height: 72px; padding: 4px 14px; background-color: fill(0.06); }
+.kestrel-lock-named { spacing: 6px; }
+.kestrel-lock-name { font-size: 12px; font-weight: 500; color: ink(0.78); }
+.kestrel-lock-picture { background-color: fill(0.08); }
+
+.kestrel-lock-swatch { width: 30px; height: 30px; padding: 4px; border-radius: 999px; transition-duration: $motion-tap; }
+.kestrel-lock-swatch:hover { background-color: fill(0.1); }
+.kestrel-lock-swatch:checked { box-shadow: inset 0 0 0 2px ink(0.9); }
+.kestrel-lock-swatch-fill { width: 22px; height: 22px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.kestrel-lock-swatch-auto { width: auto; padding: 4px 14px; font-size: 13px; font-weight: 500; background-color: fill(0.08); }

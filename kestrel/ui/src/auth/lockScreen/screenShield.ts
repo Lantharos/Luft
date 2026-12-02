@@ -17,6 +17,7 @@ import * as Main from '../../core/main.js';
 import * as MessageTray from '../../surfaces/notifications/tray/messageTray.js';
 import * as ShellDBus from '../../core/shellDBus.js';
 import type { UnlockDialog } from './unlockDialog.js';
+import { showNextPhoto } from './look/picture.js';
 import { UsbLockState } from './usbProtection.js';
 
 import { adjustAnimationTime } from '../../core/runtime/animationUtils.js';
@@ -78,6 +79,7 @@ export class ScreenShield extends Signals.EventEmitter {
   private loginSession: LoginManager.LoginSession | null = null;
   private readonly loginSessionReady: Promise<void>;
   private readonly settings = new Gio.Settings({ schema_id: SCREENSAVER_SCHEMA });
+  private readonly kestrel = new Gio.Settings({ schema_id: 'com.lantharos.kestrel' });
   private dialog: UnlockDialog | null = null;
   private grab: Clutter.Grab | null = null;
   private usbLockState: UsbLockState | null = null;
@@ -427,6 +429,7 @@ export class ScreenShield extends Signals.EventEmitter {
     this.activationTimeValue = 0;
     this.setActive(false);
     this.setLocked(false);
+    showNextPhoto(this.kestrel).catch(logError);
   }
 
   activate(animate: boolean): void {

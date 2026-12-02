@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import type Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import type GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
@@ -6,7 +7,7 @@ import Meta from 'gi://Meta';
 import { Curve, Duration } from '../../shared/motion/motion.js';
 import * as Main from '../main.js';
 import { EventEmitter } from '../runtime/signals.js';
-import { getBackgroundCache, type BackgroundSource } from './background/cache.js';
+import { getBackgroundCache, PictureSource, type BackgroundSource } from './background/cache.js';
 import { SystemBackground } from './background/system.js';
 import type { Background } from './background/wallpaper.js';
 import type { LayoutManager } from './layout.js';
@@ -24,6 +25,7 @@ interface BackgroundManagerOptions {
   monitorIndex: number;
   layoutManager?: LayoutManager;
   controlPosition?: boolean;
+  picture?: Gio.File | null;
 }
 
 interface BackgroundManagerSignals {
@@ -38,7 +40,7 @@ export class BackgroundManager extends EventEmitter {
 
   backgroundActor: BackgroundActor;
   private newBackgroundActor: BackgroundActor | null = null;
-  private readonly backgroundSource: BackgroundSource;
+  private readonly backgroundSource: BackgroundSource | PictureSource;
   readonly container: Clutter.Actor;
   private readonly layoutManager: LayoutManager;
   private readonly monitorIndex: number;
@@ -49,9 +51,10 @@ export class BackgroundManager extends EventEmitter {
     monitorIndex,
     layoutManager = Main.layoutManager,
     controlPosition = true,
+    picture = null,
   }: BackgroundManagerOptions) {
     super();
-    this.backgroundSource = getBackgroundCache().getBackgroundSource(layoutManager);
+    this.backgroundSource = picture ? new PictureSource(layoutManager, picture) : getBackgroundCache().getBackgroundSource(layoutManager);
     this.container = container;
     this.layoutManager = layoutManager;
     this.monitorIndex = monitorIndex;
@@ -61,7 +64,8 @@ export class BackgroundManager extends EventEmitter {
   }
 
   destroy(): void {
-    getBackgroundCache().releaseBackgroundSource();
+    if (this.backgroundSource instanceof PictureSource) this.backgroundSource.destroy();
+    else getBackgroundCache().releaseBackgroundSource();
 
     this.newBackgroundActor?.destroy();
     this.newBackgroundActor = null;

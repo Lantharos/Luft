@@ -5,6 +5,7 @@ import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import type { Rgb } from '../../../appearance/color.js';
 import { BackgroundManager } from '../background.js';
 import * as BackgroundStore from '../backgroundStore.js';
 
@@ -24,6 +25,11 @@ export interface FrostMonitor {
   width: number;
   height: number;
   geometry_scale: number;
+}
+
+interface FrostOptions {
+  picture?: Gio.File | null;
+  remembered?: boolean;
 }
 
 interface Kept {
@@ -72,9 +78,12 @@ export class FrostedWallpaper {
   private readonly widget: St.Widget;
   private readonly blur: Shell.BlurEffect;
   private readonly manager: BackgroundManager;
+  private readonly remembered: boolean;
   private generation = 0;
 
-  constructor(parent: Clutter.Actor, private readonly monitor: FrostMonitor, monitorIndex: number, private readonly frost: Frost, private readonly show: (texture: Cogl.Texture) => void) {
+  constructor(parent: Clutter.Actor, private readonly monitor: FrostMonitor, monitorIndex: number, private readonly frost: Frost, private readonly show: (texture: Cogl.Texture) => void,
+    { picture = null, remembered = true }: FrostOptions = {}) {
+    this.remembered = remembered;
     const { scaleFactor } = St.ThemeContext.get_for_stage(global.stage);
     const { x, y, width, height } = monitor;
     this.radius = frost.radius * scaleFactor;
@@ -87,7 +96,7 @@ export class FrostedWallpaper {
     parent.add_child(this.source);
     parent.set_child_below_sibling(this.source, null);
 
-    this.manager = new BackgroundManager({ container: this.widget, monitorIndex, controlPosition: false });
+    this.manager = new BackgroundManager({ container: this.widget, monitorIndex, controlPosition: false, picture });
     const loaded = new Promise<void>(resolve => {
       const id = this.manager.connect('loaded', () => {
         this.manager.disconnect(id);
@@ -96,6 +105,10 @@ export class FrostedWallpaper {
     });
     this.shown = loaded.then(() => this.refresh());
     this.manager.connect('changed', () => void this.refresh());
+  }
+
+  get samples(): Rgb[] {
+    return this.manager.backgroundActor.content.background.samples;
   }
 
   async key(): Promise<string | null> {
@@ -164,7 +177,7 @@ export class FrostedWallpaper {
   }
 
   private keep(key: string, texture: Cogl.Texture): void {
-    kept.set(this.slot, { key, texture });
+    if (this.remembered) kept.set(this.slot, { key, texture });
     this.reveal(texture);
   }
 

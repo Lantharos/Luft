@@ -1,35 +1,40 @@
-import type Clutter from 'gi://Clutter';
-import type Shell from 'gi://Shell';
+import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import type { Rgb } from '../../appearance/color.js';
 import { MonitorConstraint } from '../../core/stage/layout.js';
+import { isDark } from '../../shared/display/scheme.js';
+import { clockColor } from '../lockScreen/look/clockColor.js';
+import type { LockLook } from '../lockScreen/look/look.js';
 import { MonumentClock } from './clock.js';
+import { FACES } from './faces.js';
 import { MonumentLayout } from './layout.js';
-import { MonumentWake } from './wake.js';
 
 interface MonumentOptions {
-  root: St.Widget;
-  auth: Clutter.Actor;
-  side: Clutter.Actor;
-  controls: Clutter.Actor;
-  actionMode: Shell.ActionMode;
-  preparePrompt: () => void;
-  asleep: () => void;
-  focusPrompt: (typed: string) => void;
+  auth?: Clutter.Actor;
+  side?: Clutter.Actor;
+  controls?: Clutter.Actor;
+  widgets?: Clutter.Actor;
+  placement?: Clutter.Constraint;
 }
 
 export class Monument {
-  readonly actor = new St.Widget({ name: 'kestrel-monument', constraints: new MonitorConstraint({ primary: true }) });
-  readonly wake: MonumentWake;
-  private readonly clock = new MonumentClock();
-  private readonly layout: MonumentLayout;
+  readonly actor: St.Widget;
+  readonly clock = new MonumentClock();
+  readonly layout: MonumentLayout;
 
-  constructor({ root, auth, side, controls, actionMode, preparePrompt, asleep, focusPrompt }: MonumentOptions) {
+  constructor({ auth = new Clutter.Actor(), side = new Clutter.Actor(), controls = new Clutter.Actor(), widgets = new Clutter.Actor(), placement = new MonitorConstraint({ primary: true }) }: MonumentOptions = {}) {
+    this.actor = new St.Widget({ name: 'kestrel-monument', constraints: placement });
     const { time, date } = this.clock;
-    this.layout = new MonumentLayout({ time, date, auth, side, controls, widestTimes: () => this.clock.widestTimes });
-    for (const part of [time, date, side, auth, controls]) this.actor.add_child(part);
+    this.layout = new MonumentLayout({ time, date, widgets, auth, side, controls, widestTimes: () => this.clock.widestTimes });
+    for (const part of [time, date, widgets, side, auth, controls]) this.actor.add_child(part);
     this.actor.layout_manager = this.layout;
-    this.wake = new MonumentWake({ actor: root, layout: this.layout, actionMode, preparePrompt, asleep, focusPrompt });
+  }
+
+  paint(look: LockLook, samples: Rgb[]): void {
+    const face = FACES[look.clock];
+    this.clock.face = face;
+    this.layout.paint(face, clockColor(look, samples, isDark()), look.date === 'below');
   }
 
   set keyboardHeight(height: number) {

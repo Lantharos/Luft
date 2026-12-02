@@ -62,6 +62,38 @@ class BackgroundSource {
   }
 }
 
+class PictureSource {
+  private background: Background | null = null;
+  private changedId = 0;
+
+  constructor(private readonly layoutManager: LayoutManager, private readonly file: Gio.File) {}
+
+  getBackground(): Background {
+    if (this.background) return this.background;
+    const background = new Background({
+      layoutManager: this.layoutManager,
+      settings: null,
+      file: this.file,
+      style: GDesktopEnums.BackgroundStyle.ZOOM,
+      focusKey: null,
+    });
+    this.changedId = background.connect('bg-changed', () => {
+      background.disconnect(this.changedId);
+      background.destroy();
+      this.background = null;
+    });
+    this.background = background;
+    return background;
+  }
+
+  destroy(): void {
+    if (!this.background) return;
+    this.background.disconnect(this.changedId);
+    this.background.destroy();
+    this.background = null;
+  }
+}
+
 class BackgroundCache extends EventEmitter {
   declare connect: GObject.SignalMethods<this, BackgroundCacheSignals>['connect'];
   declare emit: GObject.SignalMethods<this, BackgroundCacheSignals>['emit'];
@@ -106,4 +138,5 @@ export function getBackgroundCache(): BackgroundCache {
   return backgroundCache;
 }
 
+export { PictureSource };
 export type { BackgroundSource };

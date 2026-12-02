@@ -1,30 +1,24 @@
 import Clutter from 'gi://Clutter';
-import Cogl from 'gi://Cogl';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 
+import type { Rgb } from '../../appearance/color.js';
 import { FrostedWallpaper, type Frost, type FrostMonitor } from '../../core/stage/background/frost.js';
 import * as Main from '../../core/main.js';
-
-type Scheme = 'dark' | 'light';
-
-const FROSTS: Record<Scheme, Frost> = {
-  dark: { name: 'dark', radius: 90, downscale: 4, brightness: 0.65, saturation: 1, wash: null, fluted: false },
-  light: { name: 'light', radius: 90, downscale: 4, brightness: 1, saturation: 1.5, wash: new Cogl.Color({ red: 250, green: 250, blue: 252, alpha: 77 }), fluted: false },
-};
-
-const FLUTED: Record<Scheme, Frost> = {
-  dark: { name: 'fluted-dark', radius: 8, downscale: 1, brightness: 1, saturation: 1, wash: null, fluted: true },
-  light: { name: 'fluted-light', radius: 8, downscale: 1, brightness: 1, saturation: 1, wash: null, fluted: true },
-};
+import { settingsLook, type LockLook, type LookSource } from './look/look.js';
+import { materialFrost } from './look/materials.js';
+import { pictureFile } from './look/picture.js';
 
 interface LockBackdropOptions {
   offscreen?: boolean;
+  primaryOnly?: boolean;
+  look?: LookSource;
+  loaded?: () => void;
 }
 
 class MonitorBackdrop extends FrostedWallpaper {
-  constructor(private readonly display: Clutter.Actor, monitor: FrostMonitor, monitorIndex: number, frost: Frost) {
-    super(display.get_parent()!, monitor, monitorIndex, frost, texture => display.set_content(Clutter.TextureContent.new_from_texture(texture, null)));
+  constructor(private readonly display: Clutter.Actor, monitor: FrostMonitor, monitorIndex: number, frost: Frost, picture: Gio.File | null) {
+    super(display.get_parent()!, monitor, monitorIndex, frost, texture => display.set_content(Clutter.TextureContent.new_from_texture(texture, null)), { picture });
   }
 
   override destroy(): void {
@@ -33,30 +27,47 @@ class MonitorBackdrop extends FrostedWallpaper {
   }
 }
 
+const shownFrom = (look: LockLook) => `${look.material} ${pictureFile(look)?.get_uri() ?? ''}`;
+
 export class LockBackdrop {
   readonly actor: Clutter.Actor;
   loaded!: Promise<void[]>;
   private readonly interfaceSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
-  private readonly settings = new Gio.Settings({ schema_id: 'com.lantharos.kestrel' });
   private readonly offscreen: boolean;
+  private readonly primaryOnly: boolean;
+  private readonly look: LookSource;
+  private readonly onLoaded: () => void;
   private backdrops: MonitorBackdrop[] = [];
   private retiring: MonitorBackdrop[] = [];
+  private shown = '';
 
-  constructor({ offscreen = false }: LockBackdropOptions = {}) {
+  constructor({ offscreen = false, primaryOnly = false, look = settingsLook(), loaded = () => {} }: LockBackdropOptions = {}) {
     this.actor = new Clutter.Actor({ opacity: offscreen ? 0 : 255 });
     this.offscreen = offscreen;
+    this.primaryOnly = primaryOnly;
+    this.look = look;
+    this.onLoaded = loaded;
 
     St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor', () => this.rebuild(), this.actor);
     Main.layoutManager.connectObject('monitors-changed', () => this.rebuild(), this.actor);
     this.interfaceSettings.connectObject('changed::color-scheme', () => this.rebuild(), this.actor);
-    this.settings.connectObject('changed::lock-screen-fluted', () => this.rebuild(), this.actor);
-    this.actor.connect('destroy', () => this.destroyMonitors());
+    const unwatch = look.watch(changed => {
+      if (shownFrom(changed) !== this.shown) this.rebuild();
+    });
+    this.actor.connect('destroy', () => {
+      unwatch();
+      this.destroyMonitors();
+    });
 
     this.rebuild();
   }
 
   get monitors(): readonly MonitorBackdrop[] {
     return this.backdrops;
+  }
+
+  get samples(): Rgb[] {
+    return this.backdrops[0]?.samples ?? [];
   }
 
   private destroyMonitors(): void {
@@ -71,21 +82,25 @@ export class LockBackdrop {
     for (const monitor of retired) monitor.destroy();
   }
 
-  private get frost(): Frost {
-    const scheme = this.interfaceSettings.get_string('color-scheme') === 'prefer-dark' ? 'dark' : 'light';
-    return (this.settings.get_boolean('lock-screen-fluted') ? FLUTED : FROSTS)[scheme];
-  }
-
   private rebuild(): void {
     const previous = this.backdrops;
     this.retiring.push(...previous);
-    const frost = this.frost;
-    this.backdrops = Main.layoutManager.monitors.map((monitor: FrostMonitor, monitorIndex: number) => {
+    const { look } = this.look;
+    this.shown = shownFrom(look);
+    const frost = materialFrost(look.material, this.interfaceSettings.get_string('color-scheme') === 'prefer-dark' ? 'dark' : 'light');
+    const picture = pictureFile(look);
+    const { monitors, primaryIndex } = Main.layoutManager;
+    this.backdrops = monitors.flatMap((monitor: FrostMonitor, monitorIndex: number) => {
+      if (this.primaryOnly && monitorIndex !== primaryIndex) return [];
       const display = new Clutter.Actor({ x: monitor.x, y: monitor.y, width: monitor.width, height: monitor.height, visible: !this.offscreen });
       this.actor.add_child(display);
-      return new MonitorBackdrop(display, monitor, monitorIndex, frost);
+      return new MonitorBackdrop(display, monitor, monitorIndex, frost, picture);
     });
-    this.loaded = Promise.all(this.backdrops.map(monitor => monitor.shown));
-    void this.loaded.then(() => this.retire(previous));
+    const backdrops = this.backdrops;
+    this.loaded = Promise.all(backdrops.map(monitor => monitor.shown));
+    void this.loaded.then(() => {
+      this.retire(previous);
+      if (this.backdrops === backdrops) this.onLoaded();
+    });
   }
 }

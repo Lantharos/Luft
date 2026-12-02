@@ -1,17 +1,22 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import { settingsLook } from '../../auth/lockScreen/look/look.js';
+import { pictureFile } from '../../auth/lockScreen/look/picture.js';
 import { sendToLoginScreen, tellLoginScreen } from '../../session/loginScreen/send.js';
 
 const SYNC_DELAY = 1500;
 const UNKNOWN_PLACE: [number, number] = [91, 181];
+const CENTER = new GLib.Variant('(dd)', [0.5, 0.5]);
 
 export class LoginWallpaper {
   private readonly background = new Gio.Settings({ schema_id: 'org.gnome.desktop.background' });
   private readonly interfaceSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
   private readonly kestrel = new Gio.Settings({ schema_id: 'com.lantharos.kestrel' });
   private readonly nightLight = new Gio.Settings({ schema_id: 'com.lantharos.kestrel.night-light' });
+  private readonly look = settingsLook();
   private readonly signals: [Gio.Settings, number][];
+  private readonly unwatchLook: () => void;
   private timer = 0;
 
   constructor() {
@@ -20,9 +25,10 @@ export class LoginWallpaper {
     this.signals = [
       ...watch(this.background, ['picture-uri', 'picture-uri-dark']),
       ...watch(this.interfaceSettings, ['color-scheme']),
-      ...watch(this.kestrel, ['wallpaper-focus', 'wallpaper-focus-dark', 'dark-schedule', 'dark-schedule-from', 'dark-schedule-to', 'rounded-window-corners', 'lock-screen-fluted']),
+      ...watch(this.kestrel, ['wallpaper-focus', 'wallpaper-focus-dark', 'dark-schedule', 'dark-schedule-from', 'dark-schedule-to', 'rounded-window-corners']),
       ...watch(this.nightLight, ['last-coordinates']),
     ];
+    this.unwatchLook = this.look.watch(() => this.schedule());
     this.schedule();
   }
 
@@ -36,7 +42,9 @@ export class LoginWallpaper {
   }
 
   private sync(): void {
-    sendToLoginScreen('SetAppearance', [
+    const { look } = this.look;
+    const picture = pictureFile(look);
+    sendToLoginScreen('SetAppearance', picture ? [[picture, CENTER], [picture, CENTER]] : [
       [Gio.File.new_for_uri(this.background.get_string('picture-uri')), this.kestrel.get_value('wallpaper-focus')],
       [Gio.File.new_for_uri(this.background.get_string('picture-uri-dark')), this.kestrel.get_value('wallpaper-focus-dark')],
     ], 'login-wallpaper', 'wallpaper');
@@ -45,11 +53,12 @@ export class LoginWallpaper {
     const window: [number, number] = [this.kestrel.get_double('dark-schedule-from'), this.kestrel.get_double('dark-schedule-to')];
     const place = schedule === 'sunset' ? this.nightLight.get_value('last-coordinates').deepUnpack<[number, number]>() : UNKNOWN_PLACE;
     const roundedCorners = this.kestrel.get_boolean('rounded-window-corners');
-    const flutedLockScreen = this.kestrel.get_boolean('lock-screen-fluted');
-    tellLoginScreen('SetStyle', new GLib.Variant('(ss(dd)(dd)bb)', [style, schedule, window, place, roundedCorners, flutedLockScreen]), 'login-style', 'style');
+    const lock: [string, string, string, string] = [look.clock, look.clockColor, look.date, look.material];
+    tellLoginScreen('SetStyle', new GLib.Variant('(ss(dd)(dd)b(ssss))', [style, schedule, window, place, roundedCorners, lock]), 'login-style', 'style');
   }
 
   destroy(): void {
+    this.unwatchLook();
     if (this.timer) GLib.source_remove(this.timer);
     for (const [settings, id] of this.signals) settings.disconnect(id);
   }

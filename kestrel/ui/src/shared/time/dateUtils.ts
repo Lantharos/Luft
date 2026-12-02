@@ -44,6 +44,17 @@ export function formatTime(dateTime: GLib.DateTime, { twelveHour = prefersTwelve
   })).format(wallTime(dateTime));
 }
 
+export function formatHourMinute(dateTime: GLib.DateTime, { twelveHour = prefersTwelveHour() } = {}): [string, string] {
+  const parts = formatter(`hour-minute|${twelveHour}`, locale => new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: twelveHour ? 'h12' : 'h23',
+    timeZone: 'UTC',
+  })).formatToParts(wallTime(dateTime));
+  const part = (type: string) => parts.find(entry => entry.type === type)!.value;
+  return [part('hour'), part('minute')];
+}
+
 export function formatLongDate(dateTime: GLib.DateTime): string {
   return formatter('long-date', locale => new Intl.DateTimeFormat(locale, {
     weekday: 'long',

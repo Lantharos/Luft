@@ -100,6 +100,35 @@
     <value nick="primary" value="1"/>
   </enum>
 
+  <enum id="com.lantharos.kestrel.LockClock">
+    <value nick="monument" value="0"/>
+    <value nick="centered" value="1"/>
+    <value nick="stacked" value="2"/>
+    <value nick="serif" value="3"/>
+    <value nick="heavy" value="4"/>
+    <value nick="thin" value="5"/>
+  </enum>
+
+  <enum id="com.lantharos.kestrel.LockDate">
+    <value nick="above" value="0"/>
+    <value nick="below" value="1"/>
+  </enum>
+
+  <enum id="com.lantharos.kestrel.LockMaterial">
+    <value nick="frosted" value="0"/>
+    <value nick="fluted" value="1"/>
+    <value nick="luca" value="2"/>
+    <value nick="maris" value="3"/>
+    <value nick="niko" value="4"/>
+    <value nick="rina" value="5"/>
+    <value nick="clear" value="6"/>
+  </enum>
+
+  <enum id="com.lantharos.kestrel.LockTransition">
+    <value nick="fade" value="0"/>
+    <value nick="slide" value="1"/>
+  </enum>
+
   <schema id="com.lantharos.kestrel" path="/com/lantharos/kestrel/"
           gettext-domain="@GETTEXT_PACKAGE@">
     <key name="lock-screen-content" type="b">
@@ -111,12 +140,57 @@
         show their content; other apps show their name and a count.
       </description>
     </key>
-    <key name="lock-screen-fluted" type="b">
-      <default>false</default>
-      <summary>Show the wallpaper on the lock screen through fluted glass</summary>
+    <key name="lock-screen-clock" enum="com.lantharos.kestrel.LockClock">
+      <default>'monument'</default>
+      <summary>How the lock screen shows the time</summary>
+    </key>
+    <key name="lock-screen-clock-color" type="s">
+      <default>''</default>
+      <summary>Color of the lock screen clock</summary>
       <description>
-        When enabled, the lock screen shows the wallpaper lightly blurred
-        behind upright glass ribs instead of frosted.
+        A color such as #f3e9d2, or empty to take a color from the lock
+        screen's picture.
+      </description>
+    </key>
+    <key name="lock-screen-date" enum="com.lantharos.kestrel.LockDate">
+      <default>'above'</default>
+      <summary>Whether the date sits above or below the lock screen clock</summary>
+    </key>
+    <key name="lock-screen-material" enum="com.lantharos.kestrel.LockMaterial">
+      <default>'frosted'</default>
+      <summary>The glass the lock screen shows its picture through</summary>
+      <description>
+        Frosted and fluted glass, the Luca, Maris, Niko and Rina glass
+        styles, or clear to show the picture without blurring it.
+      </description>
+    </key>
+    <key name="lock-screen-picture" type="s">
+      <default>''</default>
+      <summary>Picture on the lock screen</summary>
+      <description>
+        Empty to show the desktop wallpaper, or the URI of a photo or of a
+        folder of photos, which shows another of them each time the screen
+        locks.
+      </description>
+    </key>
+    <key name="lock-screen-picture-shown" type="s">
+      <default>''</default>
+      <summary>The photo from the lock screen folder shown now</summary>
+    </key>
+    <key name="lock-screen-widgets" type="as">
+      <default>['weather', 'battery']</default>
+      <summary>Widgets on the lock screen</summary>
+      <description>
+        The kinds of widget the lock screen shows in a row, in order. Only
+        kinds that show nothing private and take no input appear.
+      </description>
+    </key>
+    <key name="lock-screen-transition" enum="com.lantharos.kestrel.LockTransition">
+      <default>'fade'</default>
+      <summary>How the lock screen leaves when unlocking or signing in</summary>
+      <description>
+        Fade, or slide to pull the glass up off the screen. Clear glass
+        always fades.
       </description>
     </key>
     <key name="gust-layout" type="s">

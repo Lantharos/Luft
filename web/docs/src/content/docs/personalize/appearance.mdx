@@ -31,6 +31,10 @@ asks:
   - { ask: change cursor, to: cursors }
   - { ask: cursor theme, to: cursors }
   - { ask: lock screen background, to: lock-screen }
+  - { ask: lock screen clock, to: lock-screen }
+  - { ask: lock screen photo, to: lock-screen }
+  - { ask: unlock animation, to: lock-screen }
+  - { ask: lock screen widgets, to: lock-screen }
 ---
 
 import Shot from '../../../components/Shot.astro';
@@ -115,4 +119,11 @@ Luft comes with Plume, in light and dark. Pick a cursor theme and size. **Get mo
 
 ## Lock screen
 
-The lock screen shows your wallpaper through frosted glass. Turn on **Fluted glass** to see it through ribbed glass instead, sharper and with the ribs bending the picture behind them. The login screen uses the same glass when it shows you.
+**Edit lock screen** opens your lock screen over the desktop, as it will look, without locking. Change it there and press **Done** to keep it, or **Cancel**.
+
+- **Clock**: click the clock to try the next style, or pick one with a colour and whether the date sits above or below. **Auto** picks a colour from the picture behind the clock.
+- **Glass**: the picture shows through Frosted, Fluted, Luca, Maris, Niko or Rina glass, or Clear with nothing in front. **Slide away** lifts the glass off the screen when you unlock, and follows your finger when you swipe up on a screen that isn't locked with a password. **Fade** dissolves it.
+- **Picture**: your wallpaper, a photo, or a folder of photos that shows the next one each time you unlock.
+- **Widgets**: up to four widgets by the clock, such as the weather and the battery. Only widgets that need no input can go there. Click one in the top row to take it off, drag it to move it, and click one below to add it.
+
+The login screen shows the same clock, glass and picture when it's about to sign you in. Whether notifications and their content show on the lock screen is set on the same page.

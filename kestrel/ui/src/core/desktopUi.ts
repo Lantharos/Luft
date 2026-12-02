@@ -48,6 +48,7 @@ import { followUserLanguage } from '../system/input/language/language.js';
 import { EDGE_MARGIN, NO_DEPTHS, type Anchor, type Depths } from '../shared/layout/anchor.js';
 import { TaskbarEditor } from '../desktop/panel/editing/editor.js';
 import { TaskbarService } from '../desktop/panel/editing/service.js';
+import { LockEditor } from '../auth/lockScreen/editor/editor.js';
 import { SystemServices } from '../system/services.js';
 import { PenActions } from '../system/hardware/pens/actions.js';
 import { allowsApp, allowsSettingsPage } from '../system/confinement.js';
@@ -89,12 +90,13 @@ export class DesktopUi {
   private sessionSyncLater = 0;
   private cancelGustPrewarm = () => {};
   private arranging: TaskbarEditor | null = null;
+  private lockEditor: LockEditor | null = null;
   private readonly taskbarService = new TaskbarService(() => this.arrangeTaskbar());
   private draggedWindow: Meta.Window | null = null;
   private readonly syncSessionAfterMotion = () => this.syncSession();
 
   constructor(private readonly context: Context) {
-    this.services = new SystemServices(context, () => this.openGust());
+    this.services = new SystemServices(context, () => this.openGust(), () => this.editLockScreen());
     const close = () => this.surfaces.close();
     const place = () => this.surfaces.place();
     const monitorAt = (x: number, y: number) => this.surfaces.monitorAt(x, y);
@@ -479,6 +481,12 @@ export class DesktopUi {
     if (this.arranging || !screen.shown || screen.touch || !this.canInteract()) return;
     this.dismissImmediately();
     this.arranging = new TaskbarEditor(this.context.layoutManager, this.panels, () => (this.arranging = null));
+  }
+
+  editLockScreen(): void {
+    if (this.lockEditor || !this.canInteract()) return;
+    this.dismissImmediately();
+    this.lockEditor = new LockEditor(this.context.layoutManager, () => (this.lockEditor = null));
   }
 
   private prewarmGust(): void {

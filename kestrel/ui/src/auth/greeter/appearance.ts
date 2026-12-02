@@ -45,18 +45,21 @@ function focusOf(details: Gio.File): GLib.Variant {
   }
 }
 
-type LoginStyle = [style: string, secondsUntilChange: number, roundedCorners: boolean, flutedLockScreen: boolean];
+type LockStyle = [clock: string, clockColor: string, date: string, material: string];
+type LoginStyle = [style: string, secondsUntilChange: number, roundedCorners: boolean, lock: LockStyle];
+
+const LOCK_KEYS = ['lock-screen-clock', 'lock-screen-clock-color', 'lock-screen-date', 'lock-screen-material'];
 
 function currentStyle(uid: number): Promise<LoginStyle> {
   return new Promise(resolve => Gio.DBus.system.call(
     'com.lantharos.Greeter1', '/com/lantharos/Greeter1', 'com.lantharos.Greeter1', 'CurrentStyle',
-    new GLib.Variant('(u)', [uid]), new GLib.VariantType('(subb)'), Gio.DBusCallFlags.NONE, STYLE_TIMEOUT, null,
+    new GLib.Variant('(u)', [uid]), new GLib.VariantType('(sub(ssss))'), Gio.DBusCallFlags.NONE, STYLE_TIMEOUT, null,
     (connection, result) => {
       try {
         resolve(connection!.call_finish(result).deepUnpack<LoginStyle>());
       } catch (error) {
         console.warn(`The login screen style is unknown: ${error}`);
-        resolve(['dark', 0, true, false]);
+        resolve(['dark', 0, true, ['monument', '', 'above', 'frosted']]);
       }
     }));
 }
@@ -92,12 +95,11 @@ export class LoginAppearance {
       dark: luftDefault(this.background, 'picture-uri-dark'),
     });
     if (!style) {
-      this.kestrel.reset('rounded-window-corners');
-      this.kestrel.reset('lock-screen-fluted');
+      for (const key of ['rounded-window-corners', ...LOCK_KEYS]) this.kestrel.reset(key);
       return;
     }
-    const [name, secondsUntilChange, roundedCorners, flutedLockScreen] = style;
-    this.showStyle(name, roundedCorners, flutedLockScreen);
+    const [name, secondsUntilChange, roundedCorners, lock] = style;
+    this.showStyle(name, roundedCorners, lock);
     if (secondsUntilChange) this.styleChange = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, secondsUntilChange, () => {
       this.styleChange = 0;
       void this.showWallpaperOf(uid);
@@ -120,11 +122,15 @@ export class LoginAppearance {
     this.background.apply();
   }
 
-  private showStyle(style: string, roundedCorners: boolean, flutedLockScreen: boolean): void {
+  private showStyle(style: string, roundedCorners: boolean, lock: LockStyle): void {
     const scheme = style === 'light' ? 'default' : 'prefer-dark';
     if (this.interfaceSettings.get_string('color-scheme') !== scheme) this.interfaceSettings.set_string('color-scheme', scheme);
     if (this.kestrel.get_boolean('rounded-window-corners') !== roundedCorners) this.kestrel.set_boolean('rounded-window-corners', roundedCorners);
-    if (this.kestrel.get_boolean('lock-screen-fluted') !== flutedLockScreen) this.kestrel.set_boolean('lock-screen-fluted', flutedLockScreen);
+    this.kestrel.delay();
+    LOCK_KEYS.forEach((key, index) => {
+      if (this.kestrel.get_string(key) !== lock[index]) this.kestrel.set_string(key, lock[index]);
+    });
+    this.kestrel.apply();
   }
 
   wallpaperSampled(samples: Rgb[]): void {

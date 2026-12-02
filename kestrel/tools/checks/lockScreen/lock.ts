@@ -44,7 +44,7 @@ async function checkLockScreen() {
     source.destroy();
     await eventually(() => previews().length === 0, 'the preview goes with its app');
     const frosted = backdrop().get_children();
-    shell.set_boolean('lock-screen-fluted', true);
+    shell.set_string('lock-screen-material', 'fluted');
     await eventually(() => frosted.every(actor => !actor.get_parent()), 'the lock screen swaps its frosted wallpaper for fluted glass');
     await settled();
     await capture('lock-screen-fluted');
@@ -52,7 +52,7 @@ async function checkLockScreen() {
     await capture('unlock-prompt');
   } finally {
     shell.reset('lock-screen-content');
-    shell.reset('lock-screen-fluted');
+    shell.reset('lock-screen-material');
     await unlock();
   }
 }

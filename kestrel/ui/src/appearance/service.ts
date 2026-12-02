@@ -20,6 +20,7 @@ import { taskbarStylesheet } from '../desktop/panel/ink/taskbarStylesheet.js';
 import { titleBarStylesheet } from '../desktop/windows/titleBars/titleBarStylesheet.js';
 import { taskbarScheme } from '../desktop/panel/ink/taskbarScheme.js';
 import { wallpaperFloor } from '../desktop/wallpaper/floor.js';
+import { refuseSandboxed } from '../shared/dbus/sandbox.js';
 
 const APPEARANCE_INTERFACE = `<node>
   <interface name="com.lantharos.Kestrel.Appearance">
@@ -32,6 +33,7 @@ const APPEARANCE_INTERFACE = `<node>
     <property name="DarkTerminalColors" type="a{ss}" access="read"/>
     <property name="AppIcons" type="a{ss}" access="read"/>
     <property name="Taskbar" type="s" access="read"/>
+    <method name="EditLockScreen"/>
   </interface>
 </node>`;
 
@@ -76,7 +78,7 @@ export class AppearanceService {
   private readonly accentListeners = new Set<() => void>();
   private readonly paletteListeners = new Set<() => void>();
 
-  constructor(private readonly changed: (color: Rgb) => void) {
+  constructor(private readonly changed: (color: Rgb) => void, private readonly editLockScreen: () => void = () => {}) {
     this.dbus.export(Gio.DBus.session, '/com/lantharos/Kestrel/Appearance');
     this.nameId = Gio.bus_own_name_on_connection(Gio.DBus.session, 'com.lantharos.Kestrel', Gio.BusNameOwnerFlags.NONE, null, null);
     this.signalIds = [
@@ -111,6 +113,14 @@ export class AppearanceService {
   }
 
   get Taskbar(): string { return this.taskbar; }
+
+  EditLockScreenAsync(_parameters: [], invocation: Gio.DBusMethodInvocation): void {
+    void refuseSandboxed(invocation, 'edit the lock screen').then(refused => {
+      if (refused) return;
+      this.editLockScreen();
+      invocation.return_value(null);
+    });
+  }
 
   apply(samples: Rgb[]): void {
     this.wallpaperCast = castScale(samples);

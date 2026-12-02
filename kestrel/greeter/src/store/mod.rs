@@ -1,6 +1,7 @@
 mod choices;
 mod config;
 mod displays;
+mod lock;
 mod style;
 mod wallpaper;
 
@@ -11,6 +12,7 @@ use std::path::{Path, PathBuf};
 pub use choices::{SignInMethod, Style};
 pub use config::Config;
 pub use displays::prepare as prepare_displays;
+pub use lock::LockLook;
 pub use style::StyleChoice;
 pub use wallpaper::Focus;
 

@@ -9,7 +9,9 @@ import { Authentication } from '../prompt/authentication.js';
 import { AuthPrompt } from '../prompt/authPrompt.js';
 import { connectGreetd } from '../prompt/greetd.js';
 import { LockBackdrop } from '../lockScreen/backdrop.js';
+import { settingsLook } from '../lockScreen/look/look.js';
 import { Monument } from '../monument/monument.js';
+import { MonumentWake } from '../monument/wake.js';
 
 import type { Rgb } from '../../appearance/color.js';
 import { ContextMenus } from '../../desktop/menus/contextMenus.js';
@@ -70,6 +72,9 @@ export class Greeter {
   private readonly controls: GreeterControls;
   private readonly wakePress = new WakePress();
   private readonly monument: Monument;
+  private readonly wake: MonumentWake;
+  private readonly look = settingsLook();
+  private backdrop: LockBackdrop | null = null;
   private backdropShown: Promise<void> | null = null;
   private showWallpaper!: () => void;
   readonly wallpaperShown = new Promise<void>(resolve => (this.showWallpaper = resolve));
@@ -87,17 +92,18 @@ export class Greeter {
     this.controls = new GreeterControls(this.menus, this.sessions, session => this.useSession(session));
 
     this.promptBox.add_child(this.prompt);
-    this.monument = new Monument({
-      root: this.dialog,
-      auth: this.promptBox,
-      side: this.userList.actor,
-      controls: this.controls.actor,
+    this.monument = new Monument({ auth: this.promptBox, side: this.userList.actor, controls: this.controls.actor });
+    this.dialog.add_child(this.monument.actor);
+    this.wake = new MonumentWake({
+      actor: this.dialog,
+      layout: this.monument.layout,
       actionMode: Shell.ActionMode.LOGIN_SCREEN,
       preparePrompt: () => this.begin(),
       asleep: () => this.stop(),
       focusPrompt: typed => this.prompt.focus(typed),
     });
-    this.dialog.add_child(this.monument.actor);
+    this.repaint();
+    this.look.watch(() => this.repaint());
 
     this.prompt.connect('user-name', (_prompt, name) => this.enterUserName(name));
     this.prompt.connect('cancelled', () => this.goBack());
@@ -105,7 +111,7 @@ export class Greeter {
     this.prompt.connect('loading', (_prompt, busy) => (this.userList.sensitive = !busy));
 
     const idleMonitor = global.backend.get_core_idle_monitor();
-    idleMonitor.add_idle_watch(IDLE_TIMEOUT, () => this.monument.wake.sleep());
+    idleMonitor.add_idle_watch(IDLE_TIMEOUT, () => this.wake.sleep());
 
     const shield = context.layoutManager.screenShieldGroup;
     shield.add_child(this.dialog);
@@ -156,9 +162,9 @@ export class Greeter {
     this.userList.select(user);
     const appearance = this.appearance.showWallpaperOf(user?.get_uid() ?? null);
     this.backdropShown ??= appearance.then(() => {
-      const backdrop = new LockBackdrop();
-      this.dialog.insert_child_at_index(backdrop.actor, 0);
-      return backdrop.loaded.then(this.showWallpaper);
+      this.backdrop = new LockBackdrop({ loaded: () => this.repaint() });
+      this.dialog.insert_child_at_index(this.backdrop.actor, 0);
+      return this.backdrop.loaded.then(this.showWallpaper);
     });
     this.useSession(this.preferredSession(user));
     const restart = this.started;
@@ -167,7 +173,7 @@ export class Greeter {
       opacity: 0, duration: Duration.tap, curve: Curve.decelerate,
       onComplete: () => {
         this.prompt.setUser(user);
-        if (restart || this.monument.wake.promptShown) this.begin();
+        if (restart || this.wake.promptShown) this.begin();
         animateActor(this.prompt, { opacity: 255, duration: Duration.quick, curve: Curve.decelerate });
       },
     });
@@ -210,7 +216,11 @@ export class Greeter {
       this.prompt.askForUserName();
       return;
     }
-    this.monument.wake.sleep();
+    this.wake.sleep();
+  }
+
+  private repaint(): void {
+    this.monument.paint(this.look.look, this.backdrop?.samples ?? []);
   }
 
   private preferredSession(user: AccountsService.User | null): Session | null {

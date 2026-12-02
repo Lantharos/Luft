@@ -62,20 +62,26 @@ async function decode(source: Gio.File | GLib.Bytes): Promise<Gly.Frame | null> 
 function render(frame: Gly.Frame, bounds: ThumbnailBounds): Thumbnail {
   const context = global.stage.context.get_backend().get_cogl_context();
   const source = new St.ImageContent();
-  const [imageWidth, imageHeight] = [frame.get_width(), frame.get_height()];
-  source.set_bytes(context, frame.get_buf_bytes(), Cogl.PixelFormat.RGBA_8888_PRE, imageWidth, imageHeight, frame.get_stride());
+  source.set_bytes(context, frame.get_buf_bytes(), Cogl.PixelFormat.RGBA_8888_PRE, frame.get_width(), frame.get_height(), frame.get_stride());
+  const thumbnail = thumbnailOf(source.get_texture()!, bounds);
+  source.get_texture()!.run_dispose();
+  return thumbnail;
+}
 
+export function thumbnailOf(texture: Cogl.Texture, bounds: ThumbnailBounds): Thumbnail {
+  const context = global.stage.context.get_backend().get_cogl_context();
+  const [imageWidth, imageHeight] = [texture.get_width(), texture.get_height()];
   const [width, height] = fit(imageWidth, imageHeight, bounds);
   const scale = displayScale();
   const [pixelWidth, pixelHeight] = [Math.ceil(width * scale), Math.ceil(height * scale)];
-  const texture = Cogl.Texture2D.new_with_size(context, pixelWidth, pixelHeight);
-  const framebuffer = Cogl.Offscreen.new_with_texture(texture);
+  const target = Cogl.Texture2D.new_with_size(context, pixelWidth, pixelHeight);
+  const framebuffer = Cogl.Offscreen.new_with_texture(target);
   framebuffer.allocate();
   framebuffer.orthographic(0, 0, pixelWidth, pixelHeight, -1, 1);
   framebuffer.clear4f(Cogl.BufferBit.COLOR, 0, 0, 0, 0);
 
   const pipeline = Cogl.Pipeline.new(context);
-  pipeline.set_layer_texture(0, source.get_texture()!);
+  pipeline.set_layer_texture(0, texture);
   pipeline.set_layer_filters(0, Cogl.PipelineFilter.LINEAR_MIPMAP_LINEAR, Cogl.PipelineFilter.LINEAR);
   pipeline.set_blend('RGBA = ADD (SRC_COLOR, 0)');
   pipeline.add_snippet(ROUNDED_CORNERS);
@@ -85,9 +91,8 @@ function render(frame: Gly.Frame, bounds: ThumbnailBounds): Thumbnail {
   pipeline.set_uniform_float(pipeline.get_uniform_location('crop'), 4, 1, crop);
   framebuffer.draw_textured_rectangle(pipeline, 0, 0, pixelWidth, pixelHeight, crop[0], crop[1], crop[0] + crop[2], crop[1] + crop[3]);
   framebuffer.flush();
-  source.get_texture()!.run_dispose();
 
-  return { content: Clutter.TextureContent.new_from_texture(texture, null), width, height, imageWidth, imageHeight };
+  return { content: Clutter.TextureContent.new_from_texture(target, null), width, height, imageWidth, imageHeight };
 }
 
 export async function createThumbnail(source: Gio.File | GLib.Bytes, bounds: ThumbnailBounds): Promise<Thumbnail | null> {

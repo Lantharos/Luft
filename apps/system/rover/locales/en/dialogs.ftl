@@ -359,6 +359,7 @@ rover-encrypt-add-key = Add security key
 rover-encrypt = Encrypt
 rover-recovery-title = Your recovery key
 rover-recovery-description = If every password and key is lost, this key still opens it.
+rover-recovery-beside = Keeping the key next to what it opens defeats it.
 
 ## Security keys
 

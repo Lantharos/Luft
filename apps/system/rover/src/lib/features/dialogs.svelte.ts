@@ -12,7 +12,7 @@ export type OpenDialog =
 	| { kind: 'delete-items'; paths: string[] }
 	| { kind: 'encrypt'; entries: FileEntry[] }
 	| { kind: 'unlock'; request: UnlockRequest }
-	| { kind: 'recovery-key'; key: string }
+	| { kind: 'recovery-key'; key: string; opens: string[] }
 	| { kind: 'change-lock'; entry: FileEntry; ways: Ways }
 	| { kind: 'share-encrypted'; entry: FileEntry; ways: Ways | null }
 	| { kind: 'my-key' }
@@ -48,8 +48,8 @@ class Dialogs {
 		this.current = { kind: 'unlock', request };
 	};
 
-	recoveryKey = (key: string) => {
-		this.current = { kind: 'recovery-key', key };
+	recoveryKey = (key: string, opens: string[]) => {
+		this.current = { kind: 'recovery-key', key, opens };
 	};
 
 	changeLock = (entry: FileEntry, ways: Ways) => {

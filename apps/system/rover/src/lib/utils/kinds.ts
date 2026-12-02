@@ -6,6 +6,7 @@ export type FileKind = 'folder' | 'file' | 'image' | 'video' | 'audio' | 'archiv
 export type PreviewKind = 'folder' | 'image' | 'video' | 'audio' | 'markdown' | 'text' | 'pdf' | 'none';
 
 type KindSource = Pick<FileEntry, 'isDir' | 'mimeType'>;
+type ContentSource = KindSource & Pick<FileEntry, 'locked'>;
 type LabelSource = KindSource & Pick<FileEntry, 'extension'>;
 
 const APP_BUNDLES = new Set(['application/vnd.appimage', 'application/x-iso9660-appimage', 'application/vnd.flatpak', 'application/vnd.flatpak.ref']);
@@ -124,14 +125,14 @@ export function fileKind({ isDir, mimeType }: KindSource): FileKind {
 	return 'file';
 }
 
-export function previewKind({ isDir, mimeType }: KindSource): PreviewKind {
+export function previewKind({ isDir, mimeType, locked }: ContentSource): PreviewKind {
 	if (isDir) return 'folder';
-	if (!mimeType) return 'none';
+	if (!mimeType || locked) return 'none';
 	return PREVIEW_BY_MIME.get(mimeType) ?? (isText(mimeType) ? 'text' : 'none');
 }
 
-export function isPrintable({ isDir, mimeType }: KindSource) {
-	if (isDir || !mimeType) return false;
+export function isPrintable({ isDir, mimeType, locked }: ContentSource) {
+	if (isDir || !mimeType || locked) return false;
 	return mimeType === 'application/pdf' || PREVIEW_BY_MIME.get(mimeType) === 'image' || isText(mimeType);
 }
 

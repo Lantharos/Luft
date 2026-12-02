@@ -28,7 +28,7 @@
 		if (!ready) return;
 		const request = { paths: entries.map((entry) => entry.path), password: password || null, keys: $state.snapshot(keys) };
 		onclose();
-		await commands.encryptItems(request, LONG_WORK).then(dialogs.recoveryKey, notify);
+		await commands.encryptItems(request, LONG_WORK).then((key) => dialogs.recoveryKey(key, request.paths), notify);
 	}
 </script>
 

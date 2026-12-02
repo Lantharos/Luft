@@ -209,6 +209,9 @@ rover-menu-decrypt = Decrypt
 rover-menu-lock = Lock
 rover-menu-change-lock = Change password or key…
 rover-menu-share-encrypted = Share encrypted…
+# Read out for the lock drawn on an encrypted file's or folder's icon.
+rover-lock-mark = Encrypted
+rover-lock-mark-open = Unlocked
 rover-menu-show-git-status = Show Git status…
 
 ## Copying, moving and deleting

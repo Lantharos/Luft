@@ -25,7 +25,8 @@ export interface Entry extends DesktopItem {
   readonly folder: boolean;
   readonly picture: Gio.File | null;
   readonly editable: boolean;
-  readonly locked: boolean;
+  /** The suffix that marks a locked file or vault, kept on disk but not shown. */
+  readonly lockedSuffix: string | null;
   readonly storage: Storage | null;
   readonly signature: string;
 }

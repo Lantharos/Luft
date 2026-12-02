@@ -34,6 +34,12 @@ Headers show which kind of ways open a file, the security key's product name, an
 
 Files shared with **Share encrypted…** use only standard stanzas: `scrypt` for a password, or the person's own `age1pq…` or `age1…` recipient. Each person's own identity is in Luft Keyring's app secrets under `com.lantharos.rover`, `age-identity`.
 
+## In Rover and on the desktop
+
+A locked file's entry carries the name without `.age`, and its type comes from that name alone, never from its contents, so it shows the icon and kind of what it holds with a lock mark. A vault's entry drops `.vault`. Renaming adds the suffix back, sorting falls back to the full path so a plain file of the same name stays put beside it, and locked files get no thumbnail, preview or print. Kestrel's desktop icons do the same.
+
+The recovery key's file dialog starts in Documents. When the place chosen is the folder of something it opens, inside a vault, or inside an unlocked one, the dialog warns that the key there protects nothing.
+
 ## Writing safely
 
 Every change writes a new file beside the old one under a random name, opens it again and compares it byte for byte with what it should hold, and only then renames it into place:

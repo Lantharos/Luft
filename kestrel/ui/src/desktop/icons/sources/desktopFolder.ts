@@ -46,9 +46,9 @@ function picture(info: Gio.FileInfo, file: Gio.File, type: string): Gio.File | n
   return decodesAsPicture(type) ? file : null;
 }
 
-function isLocked(file: Gio.File, name: string, directory: boolean): boolean {
-  if (!directory) return name.endsWith(LOCKED_FILE);
-  return name.endsWith(VAULT) && file.get_child(VAULT_UNLOCK).query_exists(null);
+function lockedSuffix(file: Gio.File, name: string, directory: boolean): string | null {
+  if (!directory) return name.endsWith(LOCKED_FILE) ? LOCKED_FILE : null;
+  return name.endsWith(VAULT) && file.get_child(VAULT_UNLOCK).query_exists(null) ? VAULT : null;
 }
 
 function entryOf(folder: Gio.File, info: Gio.FileInfo): Entry | null {
@@ -56,17 +56,20 @@ function entryOf(folder: Gio.File, info: Gio.FileInfo): Entry | null {
   const name = info.get_name();
   const file = folder.get_child(name);
   const directory = info.get_file_type() === Gio.FileType.DIRECTORY;
-  const type = info.get_content_type() ?? 'application/octet-stream';
+  const suffix = lockedSuffix(file, name, directory);
+  const shownName = suffix ? info.get_display_name().slice(0, -suffix.length) : info.get_display_name();
+  const type = suffix && !directory ? Gio.content_type_guess(shownName, null)[0] : info.get_content_type() ?? 'application/octet-stream';
   const { glyph, tint } = directory ? look(info) : { glyph: null, tint: null };
   const modified = info.get_modification_date_time()?.to_unix() ?? 0;
-  const shown = picture(info, file, type);
+  const shown = suffix ? null : picture(info, file, type);
+  const icon = suffix && !directory ? Gio.content_type_get_symbolic_icon(type) : info.get_symbolic_icon();
   return {
     id: fileId(name),
     span: ONE_CELL,
     section: 'files',
-    name: info.get_display_name(),
+    name: shownName,
     file,
-    icon: info.get_symbolic_icon() ?? new Gio.ThemedIcon({ name: 'text-x-generic-symbolic' }),
+    icon: icon ?? new Gio.ThemedIcon({ name: 'text-x-generic-symbolic' }),
     tone: toneOf(type, directory),
     object: directory ? 'folder' : null,
     mark: glyph ? new Gio.ThemedIcon({ name: glyph }) : null,
@@ -76,9 +79,9 @@ function entryOf(folder: Gio.File, info: Gio.FileInfo): Entry | null {
     folder: directory,
     picture: shown,
     editable: true,
-    locked: isLocked(file, name, directory),
+    lockedSuffix: suffix,
     storage: null,
-    signature: [info.get_display_name(), type, modified, glyph, tint, shown?.get_path()].join('\n'),
+    signature: [info.get_display_name(), type, modified, glyph, tint, shown?.get_path(), suffix].join('\n'),
   };
 }
 

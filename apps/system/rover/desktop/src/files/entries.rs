@@ -207,7 +207,10 @@ pub fn rename_item(path: String, new_name: String, history: &History) -> Result<
     let parent = old_path
         .parent()
         .ok_or_else(|| t!(L10N, "rover-files-rename-root"))?;
-    let new_path = parent.join(valid_name(&new_name)?);
+    let new_path = parent.join(crate::encryption::keep_hidden_suffix(
+        &old_path,
+        valid_name(&new_name)?,
+    ));
 
     match super::rename_no_replace(&old_path, &new_path) {
         Ok(()) => {}
@@ -276,17 +279,22 @@ pub(crate) fn file_entry(path: &Path) -> std::io::Result<FileEntry> {
     };
     let is_dir = target.as_ref().is_some_and(fs::Metadata::is_dir);
     let is_file = target.as_ref().is_some_and(fs::Metadata::is_file);
-    let name = path
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default();
     let locked = target
         .as_ref()
         .and_then(|target| locked(path, is_dir, target));
-    let mime_type = target
-        .as_ref()
-        .filter(|_| is_file && locked.is_none())
-        .and_then(|target| mime_type(path, &name, target));
+    let shown = match locked {
+        Some(Locked::File | Locked::Vault) => path.with_extension(""),
+        _ => path.to_path_buf(),
+    };
+    let name = shown
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let mime_type = match (locked, target.as_ref()) {
+        (Some(Locked::File), _) => named_mime_type(&name),
+        (None, Some(target)) if is_file => mime_type(path, &name, target),
+        _ => None,
+    };
 
     Ok(FileEntry {
         locked,
@@ -306,7 +314,8 @@ pub(crate) fn file_entry(path: &Path) -> std::io::Result<FileEntry> {
         mime_type,
         extension: is_file
             .then(|| {
-                path.extension()
+                shown
+                    .extension()
                     .map(|ext| ext.to_string_lossy().into_owned())
             })
             .flatten(),
@@ -338,15 +347,16 @@ struct Sniffed {
 static SNIFFED: Mutex<Option<FxHashMap<PathBuf, Sniffed>>> = Mutex::new(None);
 
 fn mime_type(path: &Path, name: &str, metadata: &fs::Metadata) -> Option<String> {
+    named_mime_type(name).or_else(|| remembered_sniff(path, metadata).map(str::to_owned))
+}
+
+fn named_mime_type(name: &str) -> Option<String> {
     let suffix = name
         .char_indices()
         .skip(1)
         .find(|&(_, character)| character == '.')
-        .map(|(dot, _)| &name[dot + 1..]);
-    match suffix.and_then(suffix_mime_type) {
-        Some(mime) => Some(mime.to_string()),
-        None => remembered_sniff(path, metadata).map(str::to_owned),
-    }
+        .map(|(dot, _)| &name[dot + 1..])?;
+    suffix_mime_type(suffix).map(|mime| mime.to_string())
 }
 
 fn remembered_sniff(path: &Path, metadata: &fs::Metadata) -> Option<&'static str> {

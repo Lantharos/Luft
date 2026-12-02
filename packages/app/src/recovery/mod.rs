@@ -155,16 +155,23 @@ impl Sheet<'_> {
         Ok(path)
     }
 
-    pub async fn save(&self, file_name: &str) -> Result<bool, String> {
+    /// Asks where to save the sheet, starting in `folder` when there is one,
+    /// and says where it went.
+    pub async fn save(
+        &self,
+        file_name: &str,
+        folder: Option<&Path>,
+    ) -> Result<Option<PathBuf>, String> {
         let Some(uri) = FileChooser {
             title: "Save recovery key",
             current_name: Some(file_name),
+            current_folder: folder,
             ..FileChooser::default()
         }
         .save()
         .await?
         else {
-            return Ok(false);
+            return Ok(None);
         };
         let path = uri_path(&uri).ok_or("This place can't be saved to")?;
         OpenOptions::new()
@@ -172,10 +179,10 @@ impl Sheet<'_> {
             .create(true)
             .truncate(true)
             .mode(0o600)
-            .open(path)
+            .open(&path)
             .and_then(|mut file| file.write_all(self.text().as_bytes()))
             .map_err(failed)?;
-        Ok(true)
+        Ok(Some(path))
     }
 
     pub async fn print(&self) -> Result<bool, String> {

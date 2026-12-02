@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Lock from '@luft/symbols/icons/lock';
+	import { t } from '@luft/i18n';
 	import LockOpen from '@luft/symbols/icons/lock-open';
 	import type { Locked } from '#lib/bindings.js';
 	import type { FileKind } from '#lib/utils/kinds.js';
@@ -19,8 +20,10 @@
 	}
 
 	const FOLDER_SHARE = 0.84;
-	const MARK_SHARE = 0.3;
-	const SMALLEST_MARK = 10;
+	const MARK_SHARE = 0.36;
+	const SMALLEST_MARK = 12;
+	const LARGEST_MARK = 22;
+	const MARK_PLATE = 6;
 
 	let { kind, size, glyph = 'folder', tint = null, thumbnail = null, backdrop = false, app = false, fit = 'cover', locked = null }: Props = $props();
 	let failedThumbnail = $state<string | null>(null);
@@ -38,14 +41,13 @@
 	let Icon = $derived(KIND_ICONS[kind]);
 	let showThumbnail = $derived(Boolean(thumbnail) && failedThumbnail !== thumbnail);
 	let artwork = $derived(app ? 'entry-icon--app' : `entry-icon--thumbnail entry-icon--${fit}`);
-	let mark = $derived(Math.round(Math.max(SMALLEST_MARK, size * MARK_SHARE)));
+	let mark = $derived(Math.round(Math.min(LARGEST_MARK, Math.max(SMALLEST_MARK, size * MARK_SHARE))));
 </script>
 
 <span
 	class={['entry-icon', showThumbnail ? artwork : `entry-icon--${TONES[kind] ?? 'file'}`]}
 	style:--icon-size="{size}px"
 	style:--tint={tint}
-	aria-hidden="true"
 >
 	{#if showThumbnail}
 		<img
@@ -64,8 +66,8 @@
 	{/if}
 	{#if locked}
 		{@const Mark = locked === 'openVault' ? LockOpen : Lock}
-		<span class="lock-mark" style:--mark-size="{mark}px">
-			<Mark size={Math.round(mark * 0.72)} />
+		<span class="lock-mark" style:--mark-size="{mark + MARK_PLATE}px" role="img" aria-label={t(locked === 'openVault' ? 'rover-lock-mark-open' : 'rover-lock-mark')}>
+			<Mark size={mark} />
 		</span>
 	{/if}
 </span>
@@ -85,16 +87,16 @@
 
 	.lock-mark {
 		position: absolute;
-		right: calc(var(--mark-size) * -0.18);
-		bottom: calc(var(--mark-size) * -0.12);
+		right: calc(var(--mark-size) * -0.22);
+		bottom: calc(var(--mark-size) * -0.18);
 		display: grid;
 		height: var(--mark-size);
 		width: var(--mark-size);
 		place-items: center;
 		border-radius: 50%;
 		background: var(--content);
-		color: var(--text-soft);
-		box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent);
+		color: var(--text);
+		box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent), 0 1px 3px rgba(0, 0, 0, 0.25);
 	}
 
 	.entry-icon--folder {

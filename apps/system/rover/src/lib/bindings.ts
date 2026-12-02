@@ -131,7 +131,8 @@ export const commands = {
 	}, options?: CallOptions) => invoke<boolean>("encryption_print_key", params, options),
 	encryptionSaveKey: (params: {
 		key: string,
-	}, options?: CallOptions) => invoke<boolean>("encryption_save_key", params, options),
+		opens: string[],
+	}, options?: CallOptions) => invoke<SavedKey>("encryption_save_key", params, options),
 	encryptionShare: (params: {
 		path: string,
 		unlocking?: Unlocking | null,
@@ -693,6 +694,12 @@ export type Renaming = {
 };
 
 export type Resolution = "replace" | "merge" | "skip" | "keepBoth";
+
+/**  Where a recovery key went, and whether that's beside what it opens. */
+export type SavedKey = {
+	saved: boolean,
+	besideWhatItOpens: boolean,
+};
 
 export type SchemeColors = {
 	light: { [key in string]: string },

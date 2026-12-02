@@ -8,12 +8,13 @@
 		title: string;
 		description: string;
 		fresh?: boolean;
+		warning?: string;
 		onsave: () => Promise<boolean>;
 		onprint: () => Promise<boolean>;
 		onclose: () => void;
 	}
 
-	let { key, title, description, fresh = false, onsave, onprint, onclose }: Props = $props();
+	let { key, title, description, fresh = false, warning, onsave, onprint, onclose }: Props = $props();
 
 	let kept = $state(false);
 
@@ -22,6 +23,9 @@
 
 <Dialog {title} {description} wide onclose={close}>
 	<RecoveryKey {key} {onsave} {onprint} onkept={fresh ? () => (kept = true) : undefined} />
+	{#if warning}
+		<p class="px-1 text-[12.5px] text-[var(--danger)]">{warning}</p>
+	{/if}
 	{#snippet actions()}
 		<button type="button" class="button primary" disabled={fresh && !kept} onclick={onclose}>{t('ui-dialog-done')}</button>
 	{/snippet}

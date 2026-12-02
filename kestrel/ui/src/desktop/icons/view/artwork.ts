@@ -56,7 +56,7 @@ export function artwork(entry: Entry, size: number): St.Widget {
     art.connect('destroy', () => { alive = false; });
     decode(entry.picture, size, picture => art.set_child(picture), () => alive);
   }
-  if (!entry.locked) return art;
+  if (entry.lockedSuffix === null) return art;
   const locked = new St.Widget({ width: size, height: size, x_align: Clutter.ActorAlign.CENTER });
   locked.add_child(art);
   locked.add_child(lockMark(size));

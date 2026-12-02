@@ -1,17 +1,17 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use age::secrecy::SecretString;
 use age::{Recipient, pq, scrypt};
 use luft_app::portal::{FileChooser, uri_path};
 use luft_app::recovery::Sheet;
 use luft_i18n::t;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 use zeroize::Zeroizing;
 
 use crate::encryption::files::{self, failed};
-use crate::encryption::identity;
 use crate::encryption::unlocking::{Opener, Unlocking};
+use crate::encryption::{identity, vault};
 use crate::l10n::L10N;
 
 #[derive(Deserialize, Type)]
@@ -99,16 +99,43 @@ pub async fn my_key() -> Result<String, String> {
     identity::recipient().await
 }
 
-pub async fn save_recovery_key(key: String) -> Result<bool, String> {
+/// Where a recovery key went, and whether that's beside what it opens.
+#[derive(Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SavedKey {
+    saved: bool,
+    beside_what_it_opens: bool,
+}
+
+/// Saves a recovery key, starting in Documents, and says when the place
+/// chosen is beside or inside what the key opens, where it protects nothing.
+pub async fn save_recovery_key(key: String, opens: Vec<String>) -> Result<SavedKey, String> {
     let key = Zeroizing::new(key);
     let explanation = t!(L10N, "rover-recovery-sheet");
-    Sheet {
+    let start = dirs::document_dir().or_else(dirs::home_dir);
+    let saved = Sheet {
         key: &key,
         name: t!(L10N, "rover-recovery-sheet-name"),
         explanation: &[&explanation],
     }
-    .save(&t!(L10N, "rover-recovery-file-name"))
-    .await
+    .save(&t!(L10N, "rover-recovery-file-name"), start.as_deref())
+    .await?;
+    Ok(SavedKey {
+        beside_what_it_opens: saved.as_deref().is_some_and(|saved| beside(saved, &opens)),
+        saved: saved.is_some(),
+    })
+}
+
+fn beside(saved: &Path, opens: &[String]) -> bool {
+    let near = |item: &Path| {
+        saved.parent() == item.parent()
+            || saved.starts_with(item)
+            || saved.starts_with(vault::locked_name(item))
+    };
+    opens.iter().any(|item| near(Path::new(item)))
+        || vault::open_folders()
+            .iter()
+            .any(|folder| saved.starts_with(folder))
 }
 
 pub async fn print_recovery_key(key: String) -> Result<bool, String> {

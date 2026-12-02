@@ -41,7 +41,7 @@ function entryOf(mount: Gio.Mount | null, volume: Gio.Volume | null, windows = f
     folder: !!mount,
     picture: null,
     editable: false,
-    locked: false,
+    lockedSuffix: null,
     storage: { mount, volume },
     signature: [name, mount ? 'mounted' : 'away', source.get_symbolic_icon().to_string()].join('\n'),
   };

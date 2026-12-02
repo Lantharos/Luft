@@ -224,7 +224,7 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
     const icon = this.layer.icon(entry.id);
     icon?.rename(name => {
       if (!name) return;
-      rename(entry.file!, name).then(renamed => {
+      rename(entry.file!, `${name}${entry.lockedSuffix ?? ''}`).then(renamed => {
         this.places.rename(entry.id, fileId(renamed.get_basename()!));
         this.render();
       }).catch(reportFailure(t('desktop-icons-rename-failed', { name: entry.name })));

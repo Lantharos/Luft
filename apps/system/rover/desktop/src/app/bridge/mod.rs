@@ -55,6 +55,7 @@ fn register_files(window: SabineWindow, state: &RoverState) -> SabineWindow {
                 paths.retain(|path| {
                     !crate::locations::network::is_remote(path)
                         && !crate::locations::cloud::is_cloud(path)
+                        && !crate::encryption::vault::is_vault(std::path::Path::new(path))
                 });
                 state.counts.request(paths, show_hidden);
                 Ok(())

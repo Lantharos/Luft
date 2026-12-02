@@ -69,7 +69,7 @@ fn plan(renamings: Vec<Renaming>) -> Result<Vec<(PathBuf, PathBuf)>, String> {
         let to = from
             .parent()
             .ok_or_else(|| t!(L10N, "rover-files-renaming-root"))?
-            .join(name);
+            .join(crate::encryption::keep_hidden_suffix(&from, name));
         if !targets.insert(to.clone()) {
             return Err(t!(L10N, "rover-files-same-name", name = name));
         }

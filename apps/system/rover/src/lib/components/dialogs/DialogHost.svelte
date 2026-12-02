@@ -40,6 +40,7 @@
 
 	const LIST_ICON_PIXELS = 32;
 
+	let keyBeside = $state(false);
 	let conflicted = $derived(manager.operations.find((operation) => operation.conflict));
 	let dialog = $derived(dialogs.current);
 	let pixels = $derived((manager.viewMode === 'grid' ? settings.value.gridSize : LIST_ICON_PIXELS) * window.devicePixelRatio);
@@ -57,6 +58,11 @@
 	});
 
 	$effect(() => thumbnails.resize(thumbnailSize(pixels)));
+
+	$effect(() => {
+		void dialog;
+		keyBeside = false;
+	});
 
 	$effect(() => {
 		void manager.entries;
@@ -100,13 +106,18 @@
 		<UnlockDialog request={dialog.request} onclose={dialogs.close} />
 	{/key}
 {:else if dialog?.kind === 'recovery-key'}
-	{@const key = dialog.key}
+	{@const { key, opens } = dialog}
 	<RecoveryKeyDialog
 		{key}
 		title={t('rover-recovery-title')}
 		description={t('rover-recovery-description')}
 		fresh
-		onsave={() => commands.encryptionSaveKey({ key }, { timeoutMs: 600_000 })}
+		warning={keyBeside ? t('rover-recovery-beside') : undefined}
+		onsave={async () => {
+			const saved = await commands.encryptionSaveKey({ key, opens }, { timeoutMs: 600_000 });
+			keyBeside = saved.besideWhatItOpens;
+			return saved.saved;
+		}}
 		onprint={() => commands.encryptionPrintKey({ key }, { timeoutMs: 600_000 })}
 		onclose={dialogs.close}
 	/>

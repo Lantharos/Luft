@@ -197,8 +197,9 @@ pub async fn save_key(key: &str, name: &str) -> Result<bool, String> {
     let explanation = t!(L10N, "disks-recovery-explanation");
     let lines: Vec<&str> = explanation.lines().collect();
     sheet(key, name, &lines)
-        .save(&t!(L10N, "disks-recovery-file-name", drive = name))
+        .save(&t!(L10N, "disks-recovery-file-name", drive = name), None)
         .await
+        .map(|saved| saved.is_some())
 }
 
 pub async fn print_key(key: &str, name: &str) -> Result<bool, String> {

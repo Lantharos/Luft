@@ -15,7 +15,7 @@ export function sortedEntries(items: FileEntry[], sortBy: SortBy, sortAsc: boole
 	const direction = sortAsc ? 1 : -1;
 	return items.toSorted((a, b) => {
 		if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
-		return compare(a, b) * direction;
+		return compare(a, b) * direction || collator.compare(a.path, b.path);
 	});
 }
 

@@ -21,14 +21,16 @@ Rover encrypts files and folders right where they are. An encrypted file is unre
 
 Right-click a file or folder in [Rover](/apps/rover/) and choose **Encrypt…**. Choose a password, add one or more security keys with **Add security key**, or both. Any one of them opens it.
 
-- A file becomes `name.ext.age`, encrypted in the open [age](https://age-encryption.org) format, and shows a lock on its icon.
-- A folder becomes a vault, `Name.vault`, which shows as one locked folder.
+- A file is encrypted in the open [age](https://age-encryption.org) format. On disk it's `name.ext.age`; Rover and the desktop show it by its own name and kind, with a lock on its icon.
+- A folder becomes a vault, `Name.vault` on disk, which shows as one folder with a lock.
+
+Renaming keeps it encrypted. A plain file with the same name can sit beside it, told apart by the lock.
 
 The original goes only after the encrypted copy has been read back and checked.
 
 ## The recovery key
 
-When Rover encrypts something, it shows a recovery key. Save it to a file, print it or copy it into a password manager, and keep it away from the computer. If every password and security key is lost, the recovery key still opens what you encrypted: choose **Recovery key** when Rover asks how to unlock.
+When Rover encrypts something, it shows a recovery key. Save it to a file, print it or copy it into a password manager, and keep it away from the computer. Saving starts in Documents, and Rover warns when the key lands next to what it opens. If every password and security key is lost, the recovery key still opens what you encrypted: choose **Recovery key** when Rover asks how to unlock.
 
 The recovery key is a standard age identity, so any age app opens the files with it too.
 

@@ -11,6 +11,9 @@ mod private;
 mod unlocking;
 pub mod vault;
 
+use std::ffi::OsString;
+use std::path::Path;
+
 use luft_app::{Commands, Empty};
 use sabine::SabineWindow;
 use serde::Deserialize;
@@ -26,6 +29,23 @@ struct Located {
 #[derive(Deserialize, Type)]
 struct RecoveryKey {
     key: String,
+}
+
+#[derive(Deserialize, Type)]
+struct SavingKey {
+    key: String,
+    opens: Vec<String>,
+}
+
+/// The name a locked file or vault gets on disk when it's renamed to `name`:
+/// Rover shows it without the suffix that marks it locked, and keeps it.
+pub fn keep_hidden_suffix(path: &Path, name: &str) -> OsString {
+    let mut renamed = OsString::from(name);
+    if (path.is_file() && files::is_locked(path)) || vault::is_vault(path) {
+        renamed.push(".");
+        renamed.push(path.extension().unwrap_or_default());
+    }
+    renamed
 }
 
 /// Keeps this process out of core dumps, which would put passwords, keys and
@@ -50,8 +70,8 @@ pub fn register(window: SabineWindow, state: &RoverState) -> SabineWindow {
         .command_async("encryption_change", commands::change)
         .command_async("encryption_share", commands::share)
         .command_async("encryption_my_key", |Empty {}| commands::my_key())
-        .command_async("encryption_save_key", |RecoveryKey { key }| {
-            commands::save_recovery_key(key)
+        .command_async("encryption_save_key", |SavingKey { key, opens }| {
+            commands::save_recovery_key(key, opens)
         })
         .command_async("encryption_print_key", |RecoveryKey { key }| {
             commands::print_recovery_key(key)

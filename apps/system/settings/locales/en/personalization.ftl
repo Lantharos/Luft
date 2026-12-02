@@ -456,6 +456,7 @@ settings-extensions-permission-do-not-disturb = Hold back notifications for a wh
 settings-extensions-permission-screen-effects = Draw over and change how your windows and the whole screen look
 settings-extensions-permission-clipboard = Copy to your clipboard
 settings-extensions-permission-file-actions = Add to the menu of files and folders in Rover
+settings-extensions-permission-calendar = See your calendars and add one of its own
 # $hosts lists the web addresses the extension connects to, such as "app.pult.sh"
 settings-extensions-permission-network = Connect to { $hosts }
 # $ports lists port numbers, such as "53317"; $count is how many there are

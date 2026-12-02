@@ -5,7 +5,7 @@
 use serde::Serialize;
 use toml::{Table, Value};
 
-const PERMISSIONS: [&str; 19] = [
+const PERMISSIONS: [&str; 20] = [
     "wallpaper",
     "quick-settings",
     "taskbar",
@@ -25,6 +25,7 @@ const PERMISSIONS: [&str; 19] = [
     "screen-effects",
     "clipboard",
     "file-actions",
+    "calendar",
 ];
 const NEEDS: [(&str, &str); 2] = [("locked-sounds", "sounds"), ("input-sounds", "sounds")];
 const APART: [(&str, &str); 1] = [("input-sounds", "audio-levels")];

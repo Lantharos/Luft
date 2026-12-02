@@ -1,7 +1,7 @@
 import type {
-  Clipboard, DoNotDisturb, HeldNotifications, Location, Network, NotificationHold, Response, Shortcuts, Weather,
+  Calendar, CalendarEvent, CalendarInfo, Clipboard, DoNotDisturb, HeldNotifications, Location, Network, NotificationHold, ProvidedCalendar, Response, Shortcuts, Weather,
 } from '../../api/v1/types.js';
-import { type HostContext, Listeners, made, watching } from './basics.js';
+import { type HostContext, Listeners, made, thing, watching } from './basics.js';
 
 export function doNotDisturbApi(context: HostContext): DoNotDisturb {
   const { link, scope } = context;
@@ -78,3 +78,10 @@ export function shortcutsApi(context: HostContext): Shortcuts {
     },
   };
 }
+
+export const calendarApi = (context: HostContext): Calendar => ({
+  calendars: () => context.link.ask<CalendarInfo[]>('calendar.calendars'),
+  events: (start, end) => context.link.ask<CalendarEvent[]>('calendar.events', [start, end]),
+  onChanged: changed => made(context, 'calendar.onChanged', [changed]),
+  provide: calendar => thing(context, 'calendar.provide', calendar, () => ({})) as ProvidedCalendar,
+});

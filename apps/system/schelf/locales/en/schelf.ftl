@@ -201,6 +201,8 @@ extension-access-clipboard = Copy to your clipboard
     .needs = copy to your clipboard
 extension-access-file-actions = Add to the menu of files and folders in Rover
     .needs = add to the menu of files and folders in Rover
+extension-access-calendar = See your calendars and add one of its own
+    .needs = see your calendars and add one of its own
 # $hosts lists the websites it connects to
 extension-access-network = Connect to { $hosts }
 # $ports lists the network ports it listens on

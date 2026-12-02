@@ -1,17 +1,7 @@
 import type {
   DesktopWidget, Notifications, Popup, Popups, QuickSettings, Search, Taskbar, TaskbarElement, TaskbarItem, Toggle, Widgets,
 } from '../../api/v1/types.js';
-import { type HostContext, made, watching } from './basics.js';
-
-function thing<Extra extends object>({ link, scope }: HostContext, path: string, options: object, extra: (ref: number) => Extra, state?: (state: Record<string, unknown>) => void) {
-  const ref = link.make(path, [options], state);
-  const handle = scope.disposable(() => link.end(ref));
-  return link.adopt(ref, {
-    update: (changes: object) => link.update(ref, changes as Record<string, unknown>),
-    dispose: () => handle.dispose(),
-    ...extra(ref),
-  });
-}
+import { type HostContext, made, thing, watching } from './basics.js';
 
 export const quickSettingsApi = (context: HostContext): QuickSettings => ({
   addToggle: options => thing(context, 'quickSettings.addToggle', options, () => ({})) as Toggle,

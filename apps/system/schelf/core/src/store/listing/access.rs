@@ -221,6 +221,7 @@ pub fn permission_title(permission: &str) -> String {
         "screen-effects" => t!(L10N, "core-access-screen-effects"),
         "clipboard" => t!(L10N, "core-access-clipboard"),
         "file-actions" => t!(L10N, "core-access-file-actions"),
+        "calendar" => t!(L10N, "core-access-calendar"),
         other => other.to_owned(),
     }
 }
@@ -246,6 +247,7 @@ fn permission_needs(permission: &str) -> String {
         "screen-effects" => t!(L10N, "core-access-screen-effects-needs"),
         "clipboard" => t!(L10N, "core-access-clipboard-needs"),
         "file-actions" => t!(L10N, "core-access-file-actions-needs"),
+        "calendar" => t!(L10N, "core-access-calendar-needs"),
         "listen" => t!(L10N, "core-access-listen-needs"),
         other => other.to_owned(),
     }

@@ -3,7 +3,7 @@ name = "Reminders"
 description = "Birthdays, to-dos and goals in the taskbar, with notifications that come back until you answer them."
 version = "1.0.0"
 api = 1
-permissions = ["taskbar", "popups", "notifications", "search"]
+permissions = ["taskbar", "popups", "notifications", "search", "calendar"]
 
 [[settings]]
 key = "morning"

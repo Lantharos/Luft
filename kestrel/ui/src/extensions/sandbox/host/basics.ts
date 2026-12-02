@@ -43,6 +43,16 @@ export function made({ link, scope }: HostContext, path: string, args: unknown[]
   return scope.disposable(() => link.end(ref));
 }
 
+export function thing<Extra extends object>({ link, scope }: HostContext, path: string, options: object, extra: (ref: number) => Extra, state?: (state: Record<string, unknown>) => void) {
+  const ref = link.make(path, [options], state);
+  const handle = scope.disposable(() => link.end(ref));
+  return link.adopt(ref, {
+    update: (changes: object) => link.update(ref, changes as Record<string, unknown>),
+    dispose: () => handle.dispose(),
+    ...extra(ref),
+  });
+}
+
 function timer({ scope }: HostContext, milliseconds: number, callback: () => void, repeat: boolean): Disposable {
   let source = 0;
   const handle = scope.disposable(() => {

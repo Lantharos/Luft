@@ -34,6 +34,7 @@ import { deleteFile, readText, writeText } from './files.js';
 import { typingApi } from '../desktop/typing.js';
 import { wallpaperApi } from '../visuals/wallpaper/wallpaper.js';
 import { weatherApi } from '../services/weather.js';
+import { calendarApi } from '../services/calendar.js';
 
 const PARTS: { [Name in Capability]: (context: ApiContext) => Capabilities[Name] } = {
   'wallpaper': wallpaperApi,
@@ -55,6 +56,7 @@ const PARTS: { [Name in Capability]: (context: ApiContext) => Capabilities[Name]
   'screen-effects': screenEffectsApi,
   'clipboard': clipboardApi,
   'file-actions': fileActionsApi,
+  'calendar': calendarApi,
   'helper': helperApi,
   'shortcuts': shortcutsApi,
   'network': networkApi,

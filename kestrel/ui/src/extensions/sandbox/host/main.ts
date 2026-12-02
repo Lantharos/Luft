@@ -9,7 +9,7 @@ import { Translations } from '../../runtime/translations.js';
 import type { Init } from '../protocol.js';
 import { basicsApi, type HostContext, SettingsMirror } from './basics.js';
 import { Link } from './link.js';
-import { clipboardApi, doNotDisturbApi, locationApi, networkApi, shortcutsApi, weatherApi } from './services.js';
+import { calendarApi, clipboardApi, doNotDisturbApi, locationApi, networkApi, shortcutsApi, weatherApi } from './services.js';
 import { callsApi, inputSoundsApi, lockedSoundsApi, mediaApi, soundsApi } from './sound.js';
 import { notificationsApi, popupsApi, quickSettingsApi, searchApi, taskbarApi } from './surfaces.js';
 
@@ -30,6 +30,7 @@ const PARTS: Partial<Record<Capability, Part>> = {
   'input-sounds': inputSoundsApi,
   'do-not-disturb': doNotDisturbApi,
   'clipboard': clipboardApi,
+  'calendar': calendarApi,
   'helper': context => helperApi({ ...context, helpers: new Set() }),
   'shortcuts': shortcutsApi,
   'network': networkApi,

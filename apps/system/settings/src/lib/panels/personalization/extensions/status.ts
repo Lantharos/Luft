@@ -43,7 +43,8 @@ export const PERMISSIONS: Record<string, string> = {
 	'do-not-disturb': 'settings-extensions-permission-do-not-disturb',
 	'screen-effects': 'settings-extensions-permission-screen-effects',
 	clipboard: 'settings-extensions-permission-clipboard',
-	'file-actions': 'settings-extensions-permission-file-actions'
+	'file-actions': 'settings-extensions-permission-file-actions',
+	calendar: 'settings-extensions-permission-calendar'
 };
 
 function detail(extension: Extension, unreviewed: boolean): string {

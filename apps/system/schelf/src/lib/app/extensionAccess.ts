@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import Bell from '@luft/symbols/icons/bell';
+import Calendar from '@luft/symbols/icons/calendar';
 import BellOff from '@luft/symbols/icons/bell-off';
 import Clipboard from '@luft/symbols/icons/clipboard';
 import CloudSun from '@luft/symbols/icons/cloud-sun';
@@ -48,7 +49,8 @@ const PERMISSIONS: Record<string, { icon: Component; id: string }> = {
 	'do-not-disturb': { icon: BellOff, id: 'extension-access-do-not-disturb' },
 	'screen-effects': { icon: Sparkles, id: 'extension-access-screen-effects' },
 	clipboard: { icon: Clipboard, id: 'extension-access-clipboard' },
-	'file-actions': { icon: ListPlus, id: 'extension-access-file-actions' }
+	'file-actions': { icon: ListPlus, id: 'extension-access-file-actions' },
+	calendar: { icon: Calendar, id: 'extension-access-calendar' }
 };
 
 const list = (items: string[]) => new Intl.ListFormat(i18n.formats, { type: 'conjunction' }).format(items);

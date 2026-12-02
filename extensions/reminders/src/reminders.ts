@@ -6,7 +6,7 @@ import { nextMidnight } from './model/days.js';
 import { completed, momentsOf, type MomentKind, rang, rolled, type Rules, warnAt } from './model/moments.js';
 import type { Draft, Reminder } from './model/types.js';
 
-export type Granted = 'taskbar' | 'popups' | 'notifications' | 'search' | 'shortcuts';
+export type Granted = 'taskbar' | 'popups' | 'notifications' | 'search' | 'shortcuts' | 'calendar';
 
 const FILE = 'reminders.json';
 const FORMAT = 1;

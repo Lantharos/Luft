@@ -1,3 +1,4 @@
+import type { Calendar } from './types/calendar.js';
 import type { ScreenEffects } from './types/screenEffects.js';
 import type { Wallpaper } from './types/wallpaper.js';
 import type { Popups, QuickSettings, Taskbar } from './types/surfaces.js';
@@ -32,11 +33,12 @@ export interface Disposable {
  * - `screen-effects`: Draw over and change how your windows and the whole screen look
  * - `clipboard`: Copy to your clipboard
  * - `file-actions`: Add to the menu of files and folders in Rover
+ * - `calendar`: See your calendars and add one of its own
  */
 export type Permission =
   | 'wallpaper' | 'quick-settings' | 'taskbar' | 'search' | 'notifications' | 'weather' | 'location' | 'media'
   | 'popups' | 'typing' | 'sounds' | 'audio-levels' | 'calls' | 'locked-sounds' | 'input-sounds' | 'do-not-disturb' | 'screen-effects'
-  | 'clipboard' | 'file-actions';
+  | 'clipboard' | 'file-actions' | 'calendar';
 
 /**
  * A permission, `helper` for an extension whose manifest declares a native helper, `shortcuts` for one that declares
@@ -65,6 +67,7 @@ export interface Capabilities {
   'screen-effects': ScreenEffects;
   clipboard: Clipboard;
   'file-actions': FileActions;
+  calendar: Calendar;
   helper: Helper;
   shortcuts: Shortcuts;
   network: Network;
@@ -76,5 +79,6 @@ export * from './types/wallpaper.js';
 export * from './types/surfaces.js';
 export * from './types/inputAndSound.js';
 export * from './types/services.js';
+export * from './types/calendar.js';
 export * from './types/settingsPage.js';
 export * from './types/widgets.js';

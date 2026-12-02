@@ -7,7 +7,7 @@ use super::ConfigIssue;
 use super::check::{Checker, Text, Words, at};
 use super::permissions::shown;
 
-pub const PERMISSIONS: [(&str, &str); 19] = [
+pub const PERMISSIONS: [(&str, &str); 20] = [
     ("wallpaper", "Draw over the wallpaper"),
     ("quick-settings", "Add tiles to quick settings"),
     ("taskbar", "Add buttons to the taskbar"),
@@ -39,6 +39,7 @@ pub const PERMISSIONS: [(&str, &str); 19] = [
         "file-actions",
         "Add to the menu of files and folders in Rover",
     ),
+    ("calendar", "See your calendars and add one of its own"),
 ];
 const HELPER_LABEL: &str = "Runs its own program";
 

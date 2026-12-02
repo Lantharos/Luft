@@ -47,6 +47,8 @@ core-access-clipboard = Copy to your clipboard
 core-access-clipboard-needs = copy to your clipboard
 core-access-file-actions = Add to the menu of files and folders in Rover
 core-access-file-actions-needs = add to the menu of files and folders in Rover
+core-access-calendar = See your calendars and add one of its own
+core-access-calendar-needs = see your calendars and add one of its own
 core-access-listen-needs = take connections from devices on your network
 
 ## Opening an app file

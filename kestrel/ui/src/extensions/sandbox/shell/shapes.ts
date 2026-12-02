@@ -89,3 +89,10 @@ export const notificationOptions = shape({
 const searchResult = shape({ title: label, description: optional(longText), icon: optional(icon), activate: fn() });
 
 export const searchProvider = shape({ title: label, search: fn(optional(list(searchResult, 50))) });
+
+const ownEvent = shape({
+  id: key, title: label, start: number(), end: number(), allDay: optional(flag), location: optional(label), joinUrl: optional(text(8192)),
+});
+
+export const ownCalendarFields = { title: label, color: key, events: list(ownEvent, 20000) };
+export const ownCalendar = shape(ownCalendarFields);

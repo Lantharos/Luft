@@ -4,13 +4,13 @@ import type {
 import { type Accept, either, flag, fn, keyed, list, literal, number, optional, partial, Refused, shape, stored, type Stub, text, tree } from './accept.js';
 import { elementAnchors, sandboxedElement, sandboxedWidget } from './elements.js';
 import {
-  elementChanges, elementOptions, fade, itemChanges, itemOptions, key, label, notificationOptions, path, popupOptions, searchProvider, toggleChanges,
-  toggleOptions, unit, view, widgetChanges, widgetOptions,
+  elementChanges, elementOptions, fade, itemChanges, itemOptions, key, label, notificationOptions, ownCalendar, ownCalendarFields, path, popupOptions,
+  searchProvider, toggleChanges, toggleOptions, unit, view, widgetChanges, widgetOptions,
 } from './shapes.js';
 
 export type Api = Extension<Capability>;
 
-export type Kind = 'disposable' | 'notification' | 'toggle' | 'taskbarItem' | 'taskbarElement' | 'widget' | 'popup' | 'sound' | 'hold';
+export type Kind = 'disposable' | 'notification' | 'toggle' | 'taskbarItem' | 'taskbarElement' | 'widget' | 'popup' | 'sound' | 'hold' | 'calendar';
 
 export interface Made {
   push(state: Record<string, unknown>): void;
@@ -128,6 +128,10 @@ export const CALLS: Record<string, Call> = {
   'clipboard.setText': call<[string]>([text(LARGEST_TEXT)], (api, [copied]) => api.clipboard.setText(copied), { needs: 'clipboard' }),
   'clipboard.setImage': call<[string]>([path], (api, [image]) => api.clipboard.setImage(image), { needs: 'clipboard' }),
   'clipboard.setFiles': call<[string[]]>([list(path, 100)], (api, [files]) => api.clipboard.setFiles(files), { needs: 'clipboard' }),
+  'calendar.calendars': call([], api => api.calendar.calendars(), { needs: 'calendar' }),
+  'calendar.events': call<[number, number]>([number(), number()], (api, [start, end]) => api.calendar.events(start, end), { needs: 'calendar' }),
+  'calendar.onChanged': call<[Stub]>([fn()], (api, [changed]) => api.calendar.onChanged(changed), { needs: 'calendar', kind: 'disposable' }),
+  'calendar.provide': call<[never]>([ownCalendar as Accept<never>], (api, [calendar]) => api.calendar.provide(calendar), { needs: 'calendar', kind: 'calendar' }),
   'shortcuts.onActivated': call<[string, Stub]>([key, fn()], (api, [shortcut, activated]) => api.shortcuts.onActivated(shortcut, activated), { needs: 'shortcuts', kind: 'disposable' }),
 };
 
@@ -141,6 +145,7 @@ export const METHODS: Record<Kind, Record<string, Accept<unknown>[]>> = {
   popup: { update: [view], dispose: [] },
   sound: { setVolume: [unit, fade], stop: [fade], dispose: [] },
   hold: { release: [], dispose: [] },
+  calendar: { update: [partial(ownCalendarFields)], dispose: [] },
 };
 
 export const ENDS_REF = new Set(['dispose', 'release']);

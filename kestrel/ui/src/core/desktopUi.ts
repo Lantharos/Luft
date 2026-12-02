@@ -69,7 +69,7 @@ export class DesktopUi {
   readonly board: Board;
   private readonly tiling: Tiling;
   private readonly liveWallpaper: LiveWallpaper;
-  private readonly desktopIcons: DesktopIcons;
+  readonly desktopIcons: DesktopIcons;
   private readonly extensions: Extensions;
   private readonly post: Post;
   private readonly printing: Printing;

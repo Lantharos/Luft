@@ -64,6 +64,10 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
     this.monitorsChanged();
   }
 
+  get actor(): Clutter.Actor {
+    return this.layer.actor;
+  }
+
   get arrangement(): Arrangement {
     return this.preferences.arrangement;
   }

@@ -1,3 +1,5 @@
+import type Clutter from 'gi://Clutter';
+
 import { DesktopPreferences, type PreferenceKey } from './preferences.js';
 import { ShownDesktop, type DesktopIconsHost } from './shownDesktop.js';
 
@@ -25,6 +27,10 @@ export class DesktopIcons {
       this.shown.destroy();
       this.shown = null;
     }
+  }
+
+  get actor(): Clutter.Actor | null {
+    return this.shown?.actor ?? null;
   }
 
   sync(visible: boolean): void {

@@ -150,6 +150,10 @@ export function boardView(workspace: Meta.Workspace): BoardFrame | null {
   return currentUi?.board.frameOf(workspace) ?? null;
 }
 
+export function desktopIcons(): Clutter.Actor | null {
+  return currentUi?.desktopIcons.actor ?? null;
+}
+
 export function boardBackdrop(workspace: Meta.Workspace, monitor: Monitor): St.Widget | null {
   return currentUi?.board.backdropFor(workspace, monitor) ?? null;
 }

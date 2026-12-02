@@ -9,6 +9,9 @@ import { documentPage } from './page.js';
 
 const DECODING_AT_ONCE = 2;
 const PICTURE_RADIUS = 6;
+const LOCK_SHARE = 0.34;
+const LOCK_GLYPH = 0.62;
+const LOCK_ICON = 'system-lock-screen-symbolic';
 
 type Job = () => Promise<void>;
 const waiting: Job[] = [];
@@ -37,7 +40,15 @@ function decode(file: Gio.File, size: number, shown: (picture: Clutter.Actor) =>
   next();
 }
 
-export function artwork(entry: Entry, size: number): St.Bin {
+function lockMark(size: number): St.Icon {
+  const mark = Math.round(size * LOCK_SHARE);
+  return new St.Icon({
+    style_class: 'kestrel-desktop-lock', icon_name: LOCK_ICON, icon_size: Math.round(mark * LOCK_GLYPH),
+    width: mark, height: mark, x: size - mark, y: size - mark,
+  });
+}
+
+export function artwork(entry: Entry, size: number): St.Widget {
   const art = new St.Bin({ style_class: `kestrel-desktop-art kestrel-desktop-${entry.tone}`, width: size, height: size, x_align: Clutter.ActorAlign.CENTER });
   art.set_child(entry.object ? desktopObject(entry.object, size, entry.tint, entry.mark) : documentPage(entry.icon, size));
   if (entry.picture) {
@@ -45,5 +56,9 @@ export function artwork(entry: Entry, size: number): St.Bin {
     art.connect('destroy', () => { alive = false; });
     decode(entry.picture, size, picture => art.set_child(picture), () => alive);
   }
-  return art;
+  if (!entry.locked) return art;
+  const locked = new St.Widget({ width: size, height: size, x_align: Clutter.ActorAlign.CENTER });
+  locked.add_child(art);
+  locked.add_child(lockMark(size));
+  return locked;
 }

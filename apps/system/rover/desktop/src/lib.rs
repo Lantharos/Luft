@@ -1,6 +1,7 @@
 mod app;
 mod archives;
 mod details;
+mod encryption;
 mod files;
 mod history;
 mod integration;
@@ -13,6 +14,7 @@ use app::state::RoverState;
 use luft_app::{Backdrop, GlassWindow};
 use sabine::SabineWindow;
 
+pub use encryption::hold::{HOLD_FILE, HOLD_VAULT, hold_file, hold_vault};
 pub use integration::file_manager_bus::{
     install as install_file_manager_bus, run as run_file_manager_bus,
 };

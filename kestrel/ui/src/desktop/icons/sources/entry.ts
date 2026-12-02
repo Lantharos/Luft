@@ -25,6 +25,7 @@ export interface Entry extends DesktopItem {
   readonly folder: boolean;
   readonly picture: Gio.File | null;
   readonly editable: boolean;
+  readonly locked: boolean;
   readonly storage: Storage | null;
   readonly signature: string;
 }

@@ -37,6 +37,7 @@ gjs
 glib-networking
 glibc-all-langpacks
 glycin-loaders
+gocryptfs
 google-carlito-fonts
 google-crosextra-caladea-fonts
 google-noto-sans-cjk-vf-fonts

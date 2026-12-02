@@ -1,0 +1,72 @@
+---
+title: Encrypting files and folders
+description: Lock a file or folder with a password or a security key, open it, share it, and get back in with a recovery key.
+sidebar:
+  order: 3
+asks:
+  - encrypt a file
+  - password protect a folder
+  - encrypted folder
+  - vault
+  - age file
+  - { ask: open encrypted file, to: opening-and-editing }
+  - { ask: send encrypted file, to: sharing }
+  - { ask: yubikey file encryption, to: security-keys }
+  - { ask: forgot file password, to: the-recovery-key }
+---
+
+Rover encrypts files and folders right where they are. An encrypted file is unreadable to anyone who gets hold of it without the password or key: on a lost laptop, from another account on the computer, or in a cloud drive that keeps a copy.
+
+## Encrypting
+
+Right-click a file or folder in [Rover](/apps/rover/) and choose **Encrypt…**. Choose a password, add one or more security keys with **Add security key**, or both. Any one of them opens it.
+
+- A file becomes `name.ext.age`, encrypted in the open [age](https://age-encryption.org) format, and shows a lock on its icon.
+- A folder becomes a vault, `Name.vault`, which shows as one locked folder.
+
+The original goes only after the encrypted copy has been read back and checked.
+
+## The recovery key
+
+When Rover encrypts something, it shows a recovery key. Save it to a file, print it or copy it into a password manager, and keep it away from the computer. If every password and security key is lost, the recovery key still opens what you encrypted: choose **Recovery key** when Rover asks how to unlock.
+
+The recovery key is a standard age identity, so any age app opens the files with it too.
+
+## Opening and editing
+
+Open an encrypted file as you'd open any other. Rover asks for the password, or for a touch of your security key and its PIN, and opens the file in the app that handles it.
+
+- The app works on a decrypted copy kept in memory, never on the disk.
+- When the app saves, Rover encrypts the file again.
+- The copy goes when the app's window closes, when the screen locks, or when you sign out. Save before you lock the screen.
+
+Files someone shared with you open the same way, but changes to them aren't saved back. Use **Decrypt** to keep a normal copy.
+
+## Vaults
+
+Open a vault to unlock it. Its files then appear at the folder's own name, and every app sees them as a normal folder. Thumbnails of what's inside stay in memory.
+
+While a vault is unlocked, apps that copy that folder, such as a sync or backup app, see its files unencrypted, so keep vaults out of folders they copy.
+
+A vault locks again when the screen locks, when you sign out, or when you choose **Lock** in its menu. **Lock when unused** in the unlock dialog can also lock it after a while without use. Apps that still have a file from it open keep only that file until they close it.
+
+## Changing how it opens
+
+**Change password or key…** in the right-click menu changes or removes the password and adds or removes security keys. Saving asks you to unlock once more. The recovery key stays the same.
+
+**Decrypt** turns a file or vault back into a normal file or folder.
+
+## Security keys
+
+Any FIDO2 security key that supports hmac-secret works, such as a YubiKey 5 or a Nitrokey 3. Adding a key asks for its PIN, or to choose one if it has none, and for two touches. A key with a fingerprint reader asks for your finger instead of a PIN.
+
+The same key works on any computer with Luft. Too many wrong PINs lock the key itself, so keep another way in, a password or a second key, and the recovery key.
+
+## Sharing
+
+**Share encrypted…** saves an encrypted copy for someone else, locked with either:
+
+- **A password**: tell it to them some other way than the file. Anyone can open it with Luft or any age app.
+- **Their key**: paste their age public key. Only they can open it.
+
+**Your encryption key**, in Rover's **More** menu, shows your own public key to give to others. Luft Keyring keeps its private half, so files shared with you open without a password while you're signed in.

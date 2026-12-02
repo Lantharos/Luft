@@ -18,6 +18,9 @@ const BATCH = 100;
 const SETTLE_MS = 120;
 const LONGEST_WAIT_MS = 600;
 const RELOAD_AFTER = 64;
+const LOCKED_FILE = '.age';
+const VAULT = '.vault';
+const VAULT_UNLOCK = 'unlock.age';
 const LOOK_GLYPHS: Record<string, string> = {
   'file-text': 'x-office-document-symbolic',
   download: 'go-down-symbolic',
@@ -41,6 +44,11 @@ function picture(info: Gio.FileInfo, file: Gio.File, type: string): Gio.File | n
   const thumbnail = info.get_attribute_byte_string('thumbnail::path');
   if (thumbnail && info.get_attribute_boolean('thumbnail::is-valid')) return Gio.File.new_for_path(thumbnail);
   return decodesAsPicture(type) ? file : null;
+}
+
+function isLocked(file: Gio.File, name: string, directory: boolean): boolean {
+  if (!directory) return name.endsWith(LOCKED_FILE);
+  return name.endsWith(VAULT) && file.get_child(VAULT_UNLOCK).query_exists(null);
 }
 
 function entryOf(folder: Gio.File, info: Gio.FileInfo): Entry | null {
@@ -68,6 +76,7 @@ function entryOf(folder: Gio.File, info: Gio.FileInfo): Entry | null {
     folder: directory,
     picture: shown,
     editable: true,
+    locked: isLocked(file, name, directory),
     storage: null,
     signature: [info.get_display_name(), type, modified, glyph, tint, shown?.get_path()].join('\n'),
   };

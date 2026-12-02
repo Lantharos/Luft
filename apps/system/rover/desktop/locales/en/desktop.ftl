@@ -169,3 +169,43 @@ rover-terminal-missing = Terminal isn't installed
 rover-terminal-failed = Terminal couldn't start: { $error }
 rover-chooser-starting = Rover is still starting
 rover-chooser-closed = This file chooser has already closed
+
+## Encrypting files and folders
+
+rover-encryption-needs-a-way = Choose a password or add a security key
+rover-encryption-wrong-password = That password doesn't open it
+rover-encryption-wrong-recovery-key = That recovery key doesn't open it
+rover-encryption-not-recovery-key = That isn't a recovery key
+rover-encryption-not-yours = This wasn't encrypted for you
+rover-encryption-damaged = This file is damaged or was changed
+rover-encryption-too-slow = This file asks for more work to open than Rover allows
+rover-encryption-check-failed = The encrypted copy didn't check out, so nothing was changed
+rover-encryption-not-luft = Changes to this file can't be saved encrypted
+rover-encryption-not-a-key = That isn't an age public key
+rover-encryption-share-title = Save encrypted copy
+rover-encryption-share-nowhere = The copy can't be saved there
+rover-encryption-not-plain-file = Only files with one name can be encrypted, not links
+rover-encryption-identity-damaged = Your encryption key in the keyring is damaged
+rover-recovery-sheet = This key opens what you encrypted when every password and security key is lost.
+rover-recovery-sheet-name = Encrypted files
+# The file name a recovery key is saved under.
+rover-recovery-file-name = Encrypted files recovery key.txt
+
+## Security keys
+
+rover-key-none = Plug in a security key that opens this
+rover-key-needs-pin = Enter your security key's PIN
+rover-key-wrong-pin = That PIN isn't right
+rover-key-blocked = This security key is locked after too many wrong PINs
+rover-key-pin-too-simple = Choose a longer PIN
+rover-key-timed-out = The security key wasn't touched in time
+rover-key-failed = The security key didn't answer
+rover-key-add-again = Add the security key again
+
+## Vaults
+
+rover-vault-missing-gocryptfs = Encrypted folders need gocryptfs
+rover-vault-damaged = This vault is damaged
+rover-vault-in-the-way = Something else already has this folder's name
+rover-vault-failed = The vault couldn't be opened or locked
+rover-vault-unusual-contents = This folder holds a drive, device or pipe, which can't go into a vault

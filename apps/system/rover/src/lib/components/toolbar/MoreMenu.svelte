@@ -3,6 +3,7 @@
 	import Eye from '@luft/symbols/icons/eye';
 	import EyeOff from '@luft/symbols/icons/eye-off';
 	import Globe from '@luft/symbols/icons/globe';
+	import KeyRound from '@luft/symbols/icons/key-round';
 	import LayoutGrid from '@luft/symbols/icons/layout-grid';
 	import Minus from '@luft/symbols/icons/minus';
 	import PanelRight from '@luft/symbols/icons/panel-right';
@@ -100,6 +101,10 @@
 			<MenuItem onclick={() => run(dialogs.connect, close)}>
 				<Globe size={16} />
 				<span class="flex-1">{t('rover-connect-to-server')}</span>
+			</MenuItem>
+			<MenuItem onclick={() => run(dialogs.myKey, close)}>
+				<KeyRound size={16} />
+				<span class="flex-1">{t('rover-my-key-title')}</span>
 			</MenuItem>
 		{/if}
 		<MenuItem onclick={() => run(manager.refresh, close)}>

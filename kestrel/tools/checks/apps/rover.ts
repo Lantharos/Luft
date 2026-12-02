@@ -10,6 +10,7 @@ import {drag, press, type} from '../lib/input/input.js';
 import {changes, withApp} from './lib/apps.js';
 import {exists, removeTree, write} from './lib/files.js';
 import {checkPalette, showDark, withPalette} from './lib/palette.js';
+import {checkEncryption} from './rover/encryption.js';
 import {checkLooks} from './rover/looks.js';
 import {checkNetwork} from './rover/network.js';
 import {checkPicker} from './rover/picker.js';
@@ -74,6 +75,7 @@ export async function run() {
         await checkPlaces(app);
         await checkLooks(app, GLib.build_filenamev([FOLDER, 'Looks']), open);
         await checkThumbnails(app, GLib.build_filenamev([FOLDER, 'Thumbnails']), open);
+        await checkEncryption(app, GLib.build_filenamev([FOLDER, 'Encryption']), open);
       })));
       await checkPicker(GLib.build_filenamev([FOLDER, 'Picker']));
       const rclone = GLib.find_program_in_path('rclone');

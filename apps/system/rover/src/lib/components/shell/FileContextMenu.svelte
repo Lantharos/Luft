@@ -18,7 +18,10 @@
 	import GitBranch from '@luft/symbols/icons/git-branch';
 	import Globe from '@luft/symbols/icons/globe';
 	import Info from '@luft/symbols/icons/info';
+	import KeyRound from '@luft/symbols/icons/key-round';
 	import Link from '@luft/symbols/icons/link';
+	import Lock from '@luft/symbols/icons/lock';
+	import LockOpen from '@luft/symbols/icons/lock-open';
 	import PackageOpen from '@luft/symbols/icons/package-open';
 	import Palette from '@luft/symbols/icons/palette';
 	import PanelLeft from '@luft/symbols/icons/panel-left';
@@ -27,6 +30,7 @@
 	import RefreshCw from '@luft/symbols/icons/refresh-cw';
 	import Scissors from '@luft/symbols/icons/scissors';
 	import Search from '@luft/symbols/icons/search';
+	import Send from '@luft/symbols/icons/send';
 	import SquarePen from '@luft/symbols/icons/square-pen';
 	import Terminal from '@luft/symbols/icons/terminal';
 	import Trash2 from '@luft/symbols/icons/trash-2';
@@ -36,6 +40,7 @@
 	import type { FileAction, FileActionChoice, FileEntry } from '#lib/bindings.js';
 	import * as tools from '#lib/features/actions.js';
 	import * as cloud from '#lib/features/cloud.js';
+	import * as encryption from '#lib/features/encryption.svelte.js';
 	import { isArchive } from '#lib/features/archives.js';
 	import { dialogs } from '#lib/features/dialogs.svelte.js';
 	import type { ContextMenuState, FileManager } from '#lib/file-manager/manager.svelte.js';
@@ -61,6 +66,8 @@
 	let kept = $derived(cloud.keptEverywhere(manager, targets));
 	let archives = $derived(targets.length > 0 && targets.every((entry) => !entry.isDir && isArchive(entry.name)));
 	let printable = $derived(tools.printable(targets));
+	let plain = $derived(targets.length > 0 && targets.every((entry) => !entry.locked));
+	let locked = $derived(targets.length > 0 && targets.every((entry) => entry.locked === 'file' || entry.locked === 'vault'));
 	let added = $derived(manager.fileActions.for(targets));
 	let choosingId = $state<string | null>(null);
 	let choosing = $derived(choosingId ? (manager.fileActions.actions.find((action) => action.id === choosingId) ?? null) : null);
@@ -183,6 +190,22 @@
 		{/if}
 		{#if printable}
 			{@render item(Printer, t('rover-menu-print'), () => tools.printFiles(manager, targets))}
+		{/if}
+		{#if plain || locked || target.locked === 'openVault'}
+			<MenuSeparator />
+		{/if}
+		{#if plain}
+			{@render item(Lock, t('rover-menu-encrypt'), () => encryption.encrypt(targets))}
+		{:else if locked}
+			{@render item(LockOpen, t('rover-menu-decrypt'), () => encryption.decrypt(manager, targets))}
+		{:else if target.locked === 'openVault' && targets.length === 1}
+			{@render item(Lock, t('rover-menu-lock'), () => encryption.lock(manager, target))}
+		{/if}
+		{#if locked && targets.length === 1}
+			{@render item(KeyRound, t('rover-menu-change-lock'), () => encryption.change(manager, target))}
+		{/if}
+		{#if targets.length === 1 && !target.isDir}
+			{@render item(Send, t('rover-menu-share-encrypted'), () => encryption.share(manager, target))}
 		{/if}
 		{#each added as action (action.id)}
 			<MenuItem onclick={() => openAction(action)}>

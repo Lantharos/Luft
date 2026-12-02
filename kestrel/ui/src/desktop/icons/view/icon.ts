@@ -13,7 +13,7 @@ export class DesktopIcon {
   readonly actor = new St.BoxLayout({
     style_class: 'kestrel-desktop-icon', orientation: Clutter.Orientation.VERTICAL, reactive: true, can_focus: true, track_hover: true,
   });
-  private art: St.Bin;
+  private art: St.Widget;
   private readonly label = new St.Label({ style_class: 'kestrel-desktop-label', x_align: Clutter.ActorAlign.CENTER });
   private renaming: St.Entry | null = null;
 
@@ -66,7 +66,7 @@ export class DesktopIcon {
     else this.actor.remove_style_class_name('drop-into');
   }
 
-  get artActor(): St.Bin {
+  get artActor(): St.Widget {
     return this.art;
   }
 

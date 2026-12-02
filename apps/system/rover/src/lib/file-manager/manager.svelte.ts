@@ -4,6 +4,7 @@ import { appearance, basename, errorText, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import type { AppState, Changes, DriveInfo, FileEntry, GroupBy, Operation, SortBy, TrashContents, UserDirs, ViewMode } from '#lib/bindings.js';
 import * as api from '#lib/bridge/index.js';
+import * as encryption from '#lib/features/encryption.svelte.js';
 import { folderLooks } from '#lib/features/looks/looks.svelte.js';
 import { FileActionsState } from '#lib/features/fileActions.svelte.js';
 import { settings } from '#lib/state/settings.svelte.js';
@@ -39,6 +40,7 @@ function placeKey(place: SidebarPlace): string {
 }
 
 const DUPLICATE_EVENT_MS = 120;
+const LOCKED_SUFFIX = 'age';
 const NOTICE_MS = 4000;
 const VIEW_TITLES: Record<SidebarView, string> = {
 	home: 'rover-place-home',
@@ -379,13 +381,18 @@ export class FileManager {
 		if (!this.selection.delete(path)) this.selection.add(path);
 	};
 
-	openEntry = (entry: Pick<FileEntry, 'path' | 'isDir'>) => {
-		if (entry.isDir) void this.navigate(entry.path);
+	openEntry = (entry: Pick<FileEntry, 'path' | 'isDir'> | FileEntry) => {
+		if ('locked' in entry && (entry.locked === 'file' || entry.locked === 'vault')) void encryption.open(this, entry);
+		else if (entry.isDir) void this.navigate(entry.path);
 		else if (this.cloud.unreachable(entry.path)) this.notify(t('rover-cloud-unreachable'));
 		else void this.openFile(entry.path);
 	};
 
 	openFile = async (path: string) => {
+		if (path.endsWith(`.${LOCKED_SUFFIX}`)) {
+			await commands.getFileInfo({ path }).then((entry) => encryption.open(this, entry), this.notify);
+			return;
+		}
 		try {
 			if (await api.openWithDefault(path)) await this.actions.extractNextTo(path);
 		} catch (caught) {

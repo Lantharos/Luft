@@ -16,7 +16,8 @@ export function withDraft(entries: FileEntry[], draft: InlineDraft | null): File
 		modified: null,
 		mimeType: null,
 		extension: null,
-		writable: false
+		writable: false,
+		locked: null
 	};
 	return [placeholder, ...entries];
 }

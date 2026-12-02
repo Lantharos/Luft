@@ -11,12 +11,22 @@ rust-version.workspace = true
 name = "rover_lib"
 
 [dependencies]
+age.workspace = true
+age-core.workspace = true
+base64.workspace = true
+bech32.workspace = true
+getrandom.workspace = true
+hmac.workspace = true
+luft-fido.workspace = true
+scrypt.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
 luft-dbus-macros.workspace = true
 sabine.workspace = true
 serde_json.workspace = true
 specta.workspace = true
 serde.workspace = true
-tokio = { workspace = true, features = ["default", "process", "rt", "sync"] }
+tokio = { workspace = true, features = ["default", "macros", "process", "rt", "signal", "sync", "time"] }
 walkdir.workspace = true
 dirs.workspace = true
 chrono.workspace = true
@@ -27,7 +37,7 @@ luft-unpack.workspace = true
 luft-files.workspace = true
 luft-i18n.workspace = true
 luft-policy.workspace = true
-luft-app = { workspace = true, features = ["apps", "launch", "settings", "thumbnails", "watch"] }
+luft-app = { workspace = true, features = ["apps", "launch", "recovery", "settings", "thumbnails", "watch"] }
 gio.workspace = true
 gio-unix.workspace = true
 imagesize.workspace = true

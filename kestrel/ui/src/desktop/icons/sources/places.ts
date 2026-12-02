@@ -15,7 +15,7 @@ const ITEM_COUNT = 'trash::item-count';
 function place(id: string, section: Section, name: string, file: Gio.File, icon: string, object: DesktopObject): Entry {
   return {
     id, span: ONE_CELL, section, name, file, icon: new Gio.ThemedIcon({ name: icon }), tone: 'place', object, mark: null, tint: null, contentType: 'inode/directory',
-    modified: 0, folder: true, picture: null, editable: false, storage: null, signature: `${name}\n${object}`,
+    modified: 0, folder: true, picture: null, editable: false, locked: false, storage: null, signature: `${name}\n${object}`,
   };
 }
 

@@ -13,6 +13,9 @@ const FAIL_FOLDER: &str = concat!("fail/luft-", env!("CARGO_PKG_VERSION"));
 const PNG_SIGNATURE: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
 const URI_KEY: &str = "Thumb::URI";
 const MTIME_KEY: &str = "Thumb::MTime";
+const MOUNTS: &str = "/proc/self/mountinfo";
+const VAULT_FILESYSTEM: &str = "fuse.gocryptfs";
+const PRIVATE_FOLDER: &str = "luft-thumbnails";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Type)]
 #[serde(rename_all = "kebab-case")]
@@ -51,6 +54,7 @@ pub struct Source {
     pub mtime: i64,
     pub bytes: u64,
     hash: String,
+    private: bool,
 }
 
 impl Source {
@@ -65,6 +69,7 @@ impl Source {
             .map(|byte| format!("{byte:02x}"))
             .collect();
         Some(Self {
+            private: is_private(&path, metadata.dev()),
             path,
             uri,
             mtime: metadata.mtime(),
@@ -75,7 +80,45 @@ impl Source {
 
     pub fn is_cache_file(&self) -> bool {
         self.path.starts_with(root())
+            || private_root().is_some_and(|root| self.path.starts_with(root))
     }
+
+    fn root(&self) -> &'static Path {
+        match private_root() {
+            Some(root) if self.private => root,
+            _ => root(),
+        }
+    }
+}
+
+/// Files decrypted for the person, in an unlocked vault or in memory, whose
+/// thumbnails stay in memory too and go when they sign out.
+fn is_private(path: &Path, device: u64) -> bool {
+    dirs::runtime_dir().is_some_and(|runtime| path.starts_with(runtime))
+        || fs::read_to_string(MOUNTS).is_ok_and(|mounts| {
+            mounts.lines().any(|line| {
+                let Some((mount, filesystem)) = line.split_once(" - ") else {
+                    return false;
+                };
+                filesystem.split(' ').next() == Some(VAULT_FILESYSTEM)
+                    && mount
+                        .split(' ')
+                        .nth(2)
+                        .and_then(|numbers| numbers.split_once(':'))
+                        .and_then(|(major, minor)| {
+                            Some(libc::makedev(major.parse().ok()?, minor.parse().ok()?))
+                        })
+                        == Some(device)
+            })
+        })
+}
+
+/// Where private thumbnails go: memory that lasts while the person is signed
+/// in. Rover empties it whenever a vault locks.
+pub fn private_root() -> Option<&'static Path> {
+    static ROOT: OnceLock<Option<PathBuf>> = OnceLock::new();
+    ROOT.get_or_init(|| dirs::runtime_dir().map(|runtime| runtime.join(PRIVATE_FOLDER)))
+        .as_deref()
 }
 
 pub fn lookup(source: &Source, size: ThumbnailSize) -> Option<PathBuf> {
@@ -121,7 +164,10 @@ fn root() -> &'static Path {
 }
 
 fn entry(folder: &str, source: &Source) -> PathBuf {
-    root().join(folder).join(format!("{}.png", source.hash))
+    source
+        .root()
+        .join(folder)
+        .join(format!("{}.png", source.hash))
 }
 
 fn matches(path: &Path, source: &Source) -> bool {

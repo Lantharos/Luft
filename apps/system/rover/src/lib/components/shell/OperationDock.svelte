@@ -2,6 +2,8 @@
 	import Archive from '@luft/symbols/icons/archive';
 	import Check from '@luft/symbols/icons/check';
 	import Copy from '@luft/symbols/icons/copy';
+	import Lock from '@luft/symbols/icons/lock';
+	import LockOpen from '@luft/symbols/icons/lock-open';
 	import Pause from '@luft/symbols/icons/pause';
 	import Play from '@luft/symbols/icons/play';
 	import Trash2 from '@luft/symbols/icons/trash-2';
@@ -70,6 +72,8 @@
 	function icon(operation: Operation) {
 		if (operation.phase === 'SafeToEject') return Check;
 		if (operation.opType === 'Compress' || operation.opType === 'Extract') return Archive;
+		if (operation.opType === 'Encrypt') return Lock;
+		if (operation.opType === 'Decrypt') return LockOpen;
 		if (operation.phase === 'Finalizing' && operation.destinationIsRemovable) return Usb;
 		if (operation.opType === 'Delete' || operation.opType === 'Trash') return Trash2;
 		return operation.opType === 'Move' ? Upload : Copy;

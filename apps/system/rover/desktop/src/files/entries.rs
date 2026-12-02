@@ -3,6 +3,7 @@ use std::ffi::CString;
 use std::fs;
 use std::io::Read;
 use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::SystemTime;
@@ -15,6 +16,7 @@ use specta::Type;
 
 use super::privileged::{self, is_permission_error};
 use super::rename::valid_name;
+use crate::encryption;
 use crate::files::text::name_of;
 use crate::history::{History, Step};
 use crate::l10n::L10N;
@@ -33,6 +35,32 @@ pub struct FileEntry {
     pub mime_type: Option<String>,
     pub extension: Option<String>,
     pub writable: bool,
+    pub locked: Option<Locked>,
+}
+
+/// How an entry is encrypted: a locked file, a locked vault, or a vault
+/// unlocked and showing its files.
+#[derive(Debug, Serialize, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum Locked {
+    File,
+    Vault,
+    OpenVault,
+}
+
+fn locked(path: &Path, is_dir: bool, metadata: &fs::Metadata) -> Option<Locked> {
+    if !is_dir {
+        return encryption::files::is_locked(path).then_some(Locked::File);
+    }
+    if encryption::vault::is_vault(path) {
+        return Some(Locked::Vault);
+    }
+    let shown_by_vault = encryption::vault::is_vault(&encryption::vault::locked_name(path))
+        && path
+            .parent()
+            .and_then(|parent| fs::metadata(parent).ok())
+            .is_some_and(|parent| parent.dev() != metadata.dev());
+    shown_by_vault.then_some(Locked::OpenVault)
 }
 
 #[derive(Debug, Serialize, Type)]
@@ -72,12 +100,29 @@ pub fn list_directory(path: String, show_hidden: bool) -> Result<DirectoryConten
         .filter(|entry_path| !mount_points.contains(entry_path))
         .filter_map(|entry_path| file_entry(&entry_path).ok())
         .collect();
+    let entries = without_open_vaults(entries);
 
     Ok(DirectoryContents {
         writable: writable(&directory),
         path,
         entries,
     })
+}
+
+/// Leaves out the vaults whose files show beside them, unlocked.
+fn without_open_vaults(entries: Vec<FileEntry>) -> Vec<FileEntry> {
+    let open: HashSet<PathBuf> = entries
+        .iter()
+        .filter(|entry| entry.locked == Some(Locked::OpenVault))
+        .map(|entry| encryption::vault::locked_name(Path::new(&entry.path)))
+        .collect();
+    if open.is_empty() {
+        return entries;
+    }
+    entries
+        .into_iter()
+        .filter(|entry| !open.contains(Path::new(&entry.path)))
+        .collect()
 }
 
 fn writable(directory: &Path) -> bool {
@@ -235,12 +280,16 @@ pub(crate) fn file_entry(path: &Path) -> std::io::Result<FileEntry> {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
+    let locked = target
+        .as_ref()
+        .and_then(|target| locked(path, is_dir, target));
     let mime_type = target
         .as_ref()
-        .filter(|_| is_file)
+        .filter(|_| is_file && locked.is_none())
         .and_then(|target| mime_type(path, &name, target));
 
     Ok(FileEntry {
+        locked,
         writable: is_dir && writable(path),
         is_hidden: name.starts_with('.'),
         name,

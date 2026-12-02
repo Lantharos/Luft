@@ -1,0 +1,177 @@
+//! Holds an opened file's decrypted copy while an app shows it: locks each
+//! save again, and removes the copy once no window shows it and no app has it
+//! open, when the screen locks, or when the session ends.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant, SystemTime};
+
+use luft_app::watch::{FolderWatcher, Report, Watch, WatchMask};
+use tokio::signal::unix::{SignalKind, signal};
+use tokio::sync::mpsc;
+use zbus::Connection;
+
+use super::claim::Claimed;
+use super::session;
+use crate::encryption::files;
+use crate::encryption::lock::Lock;
+
+const LOOK_EVERY: Duration = Duration::from_secs(2);
+const UNUSED_FOR: Duration = Duration::from_secs(6);
+const NEVER_SHOWN_AFTER: Duration = Duration::from_secs(90);
+
+#[derive(PartialEq)]
+struct Stamp {
+    modified: Option<SystemTime>,
+    length: u64,
+    inode: u64,
+}
+
+fn stamp(path: &Path) -> Option<Stamp> {
+    use std::os::unix::fs::MetadataExt;
+    let metadata = fs::metadata(path).ok()?;
+    Some(Stamp {
+        modified: metadata.modified().ok(),
+        length: metadata.len(),
+        inode: metadata.ino(),
+    })
+}
+
+struct Held {
+    encrypted: PathBuf,
+    plain: PathBuf,
+    lock: Option<Lock>,
+}
+
+/// Opens the copy in the app for its type.
+pub fn launch(claimed: &Claimed) -> Result<(), String> {
+    let claim = claimed.claim.as_ref().ok_or("the claim says nothing")?;
+    crate::details::inspect::open_with::launch_default(
+        &claim.plain.to_string_lossy(),
+        claim.token.as_deref(),
+    )
+    .map(drop)
+}
+
+pub async fn hold(claimed: Claimed) -> Result<(), String> {
+    let claim = claimed.claim.as_ref().ok_or("the claim says nothing")?;
+    let lock = claim
+        .editable
+        .then(|| {
+            Lock::of(&super::claim::stanzas(&claim.header))
+                .ok()
+                .flatten()
+        })
+        .flatten();
+    let held = Held {
+        encrypted: claim.encrypted.clone(),
+        plain: claim.plain.clone(),
+        lock,
+    };
+    let connection = Connection::session()
+        .await
+        .map_err(|error| error.to_string())?;
+    let mut stored = stamp(&held.plain);
+    let (changed, mut changes) = mpsc::unbounded_channel();
+    let watcher = FolderWatcher::spawn(
+        Watch {
+            events: WatchMask::CLOSE_WRITE | WatchMask::MOVED_TO | WatchMask::CREATE,
+            report: Report::Folders,
+            quiet: Duration::from_millis(300),
+            latest: Duration::from_secs(2),
+        },
+        move |_| {
+            let _ = changed.send(());
+        },
+    )
+    .map_err(files::failed)?;
+    watcher
+        .watch([claimed.folder.clone()])
+        .map_err(files::failed)?;
+
+    let mut ending = signal(SignalKind::terminate()).map_err(files::failed)?;
+    let mut hanging_up = signal(SignalKind::hangup()).map_err(files::failed)?;
+    let locked = session::screen_locked(&connection);
+    tokio::pin!(locked);
+    let mut looking = tokio::time::interval(LOOK_EVERY);
+    let started = Instant::now();
+    let mut last_used: Option<Instant> = None;
+    let mut document = None;
+
+    loop {
+        tokio::select! {
+            () = &mut locked => break,
+            _ = ending.recv() => break,
+            _ = hanging_up.recv() => break,
+            Some(()) = changes.recv() => held.store(&mut stored),
+            _ = looking.tick() => {
+                if document.is_none() {
+                    document = session::portal_document(&connection, &held.plain).await;
+                }
+                if held.in_use(&connection, document.as_ref().map(|(_, shown)| shown)).await {
+                    last_used = Some(Instant::now());
+                } else if last_used.map_or(started.elapsed() > NEVER_SHOWN_AFTER, |used| used.elapsed() > UNUSED_FOR) {
+                    break;
+                }
+            }
+        }
+    }
+
+    drop(watcher);
+    if let Some((id, _)) = &document {
+        session::forget_document(&connection, id).await;
+    }
+    if held.keep(&stored) {
+        super::let_go(&held.plain);
+    }
+    drop(claimed);
+    Ok(())
+}
+
+impl Held {
+    fn changed(&self, stored: &Option<Stamp>) -> bool {
+        let now = stamp(&self.plain);
+        now.is_some() && now != *stored
+    }
+
+    fn store(&self, stored: &mut Option<Stamp>) {
+        let Some(lock) = &self.lock else {
+            return;
+        };
+        if self.changed(stored) && files::store(&self.plain, &self.encrypted, lock).is_ok() {
+            *stored = stamp(&self.plain);
+        }
+    }
+
+    /// Whether every change is locked away, beside the file when it can't take
+    /// it, so the copy can go.
+    fn keep(&self, stored: &Option<Stamp>) -> bool {
+        match &self.lock {
+            Some(lock) if self.changed(stored) => {
+                super::keep_edits(&self.plain, &self.encrypted, lock).is_ok()
+            }
+            _ => true,
+        }
+    }
+
+    async fn in_use(&self, connection: &Connection, shown: Option<&PathBuf>) -> bool {
+        let Some(name) = self.plain.file_name().map(|name| name.to_string_lossy()) else {
+            return false;
+        };
+        if session::window_titles(connection)
+            .await
+            .iter()
+            .any(|title| title.contains(name.as_ref()))
+        {
+            return true;
+        }
+        let paths: Vec<PathBuf> = [Some(&self.plain), shown]
+            .into_iter()
+            .flatten()
+            .cloned()
+            .collect();
+        tokio::task::spawn_blocking(move || session::open_anywhere(&paths))
+            .await
+            .unwrap_or(false)
+    }
+}

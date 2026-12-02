@@ -1,5 +1,5 @@
 mod details;
-mod open_with;
+pub mod open_with;
 
 use luft_app::{Commands, Empty};
 use sabine::SabineWindow;

@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { appWindow } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
-	import { Dialog } from '@luft/ui';
+	import { Dialog, RecoveryKeyDialog } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { FileEntry } from '#lib/bindings.js';
 	import type { FileManager } from '#lib/file-manager/manager.svelte.js';
@@ -15,6 +15,11 @@
 	import { thumbnailSize, thumbnails } from '#lib/features/onscreen/thumbnails.svelte.js';
 	import { settings } from '#lib/state/settings.svelte.js';
 	import CompressDialog from './archive/CompressDialog.svelte';
+	import ChangeLockDialog from './encryption/ChangeLockDialog.svelte';
+	import EncryptDialog from './encryption/EncryptDialog.svelte';
+	import MyKeyDialog from './encryption/MyKeyDialog.svelte';
+	import ShareDialog from './encryption/ShareDialog.svelte';
+	import UnlockDialog from './encryption/UnlockDialog.svelte';
 	import FolderLookDialog from './look/FolderLookDialog.svelte';
 	import DeleteForeverDialog from './trash/DeleteForeverDialog.svelte';
 	import EmptyTrashDialog from './trash/EmptyTrashDialog.svelte';
@@ -88,6 +93,29 @@
 {:else if dialog?.kind === 'delete-items'}
 	{@const paths = dialog.paths}
 	<DeleteForeverDialog count={paths.length} onconfirm={() => manager.actions.deleteItems(paths)} onclose={dialogs.close} />
+{:else if dialog?.kind === 'encrypt'}
+	<EncryptDialog entries={dialog.entries} notify={manager.notify} onclose={dialogs.close} />
+{:else if dialog?.kind === 'unlock'}
+	{#key dialog.request}
+		<UnlockDialog request={dialog.request} onclose={dialogs.close} />
+	{/key}
+{:else if dialog?.kind === 'recovery-key'}
+	{@const key = dialog.key}
+	<RecoveryKeyDialog
+		{key}
+		title={t('rover-recovery-title')}
+		description={t('rover-recovery-description')}
+		fresh
+		onsave={() => commands.encryptionSaveKey({ key }, { timeoutMs: 600_000 })}
+		onprint={() => commands.encryptionPrintKey({ key }, { timeoutMs: 600_000 })}
+		onclose={dialogs.close}
+	/>
+{:else if dialog?.kind === 'change-lock'}
+	<ChangeLockDialog entry={dialog.entry} ways={dialog.ways} onclose={dialogs.close} />
+{:else if dialog?.kind === 'share-encrypted'}
+	<ShareDialog entry={dialog.entry} ways={dialog.ways} notify={manager.notify} onclose={dialogs.close} />
+{:else if dialog?.kind === 'my-key'}
+	<MyKeyDialog onclose={dialogs.close} />
 {:else if dialog?.kind === 'still-working'}
 	<Dialog
 		title={t('rover-closing-title')}

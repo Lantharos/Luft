@@ -1,4 +1,5 @@
-import type { FileEntry } from '#lib/bindings.js';
+import type { FileEntry, Ways } from '#lib/bindings.js';
+import type { UnlockRequest } from './encryption.svelte';
 
 
 export type OpenDialog =
@@ -9,6 +10,12 @@ export type OpenDialog =
 	| { kind: 'empty-trash'; trashPath: string | null }
 	| { kind: 'delete-forever'; ids: string[] }
 	| { kind: 'delete-items'; paths: string[] }
+	| { kind: 'encrypt'; entries: FileEntry[] }
+	| { kind: 'unlock'; request: UnlockRequest }
+	| { kind: 'recovery-key'; key: string }
+	| { kind: 'change-lock'; entry: FileEntry; ways: Ways }
+	| { kind: 'share-encrypted'; entry: FileEntry; ways: Ways | null }
+	| { kind: 'my-key' }
 	| { kind: 'still-working' }
 	| { kind: 'connect' };
 
@@ -33,6 +40,28 @@ class Dialogs {
 
 	deleteItems = (paths: string[]) => {
 		this.current = { kind: 'delete-items', paths };
+	};
+
+	encrypt = (entries: FileEntry[]) => this.#open({ kind: 'encrypt', entries });
+
+	unlock = (request: UnlockRequest) => {
+		this.current = { kind: 'unlock', request };
+	};
+
+	recoveryKey = (key: string) => {
+		this.current = { kind: 'recovery-key', key };
+	};
+
+	changeLock = (entry: FileEntry, ways: Ways) => {
+		this.current = { kind: 'change-lock', entry, ways };
+	};
+
+	shareEncrypted = (entry: FileEntry, ways: Ways | null) => {
+		this.current = { kind: 'share-encrypted', entry, ways };
+	};
+
+	myKey = () => {
+		this.current = { kind: 'my-key' };
 	};
 
 	stillWorking = () => {

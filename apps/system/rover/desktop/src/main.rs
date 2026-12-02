@@ -7,7 +7,7 @@ struct Command {
 
 const PORTAL_BACKEND: &str = "--portal-backend";
 
-const COMMANDS: [Command; 3] = [
+const COMMANDS: [Command; 5] = [
     Command {
         flag: "--install-file-chooser-portal",
         run: rover_lib::install_file_chooser_portal,
@@ -25,6 +25,18 @@ const COMMANDS: [Command; 3] = [
         run: rover_lib::install_file_manager_bus,
         success: Some("Rover file manager bus installed for this user."),
         failure: "Could not install the Rover file manager bus",
+    },
+    Command {
+        flag: rover_lib::HOLD_FILE,
+        run: rover_lib::hold_file,
+        success: None,
+        failure: "Rover couldn't hold the opened file",
+    },
+    Command {
+        flag: rover_lib::HOLD_VAULT,
+        run: rover_lib::hold_vault,
+        success: None,
+        failure: "Rover couldn't hold the unlocked vault",
     },
 ];
 

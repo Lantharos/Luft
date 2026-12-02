@@ -68,9 +68,11 @@ pub fn security_key(
     touch: impl Fn(u32),
 ) -> Result<Enrolled<SecurityKey>, Error> {
     let (device, plugged) = plugged_key()?;
-    let held = known
-        .iter()
-        .find(|key| device.holds(&key.credential).unwrap_or(false));
+    let held = known.iter().find(|key| {
+        device
+            .holds(fido::RELYING_PARTY, &key.credential)
+            .unwrap_or(false)
+    });
     if held.is_some_and(|key| rules.admits_key(key)) {
         return Err(Error::AlreadyEnrolled);
     }
@@ -82,6 +84,7 @@ pub fn security_key(
     touch(1);
     let made = device
         .make_credential(
+            fido::RELYING_PARTY,
             &random::<16>(),
             user,
             &random::<32>(),
@@ -103,7 +106,13 @@ pub fn security_key(
     let salt = random::<32>();
     touch(2);
     let assertion = device
-        .assert(&credential, &random::<32>(), Some(&salt), pin)
+        .assert(
+            fido::RELYING_PARTY,
+            &credential,
+            &random::<32>(),
+            Some(&salt),
+            pin,
+        )
         .map_err(fido_failed)?;
     if !assertion.verified {
         return Err(Error::Failed("the key's answer didn't check out".into()));

@@ -204,6 +204,11 @@ rover-menu-paste = Paste
 rover-menu-search-here = Search in this folder
 rover-menu-terminal-here = Open terminal here
 rover-menu-sync-project = Sync project
+rover-menu-encrypt = Encrypt…
+rover-menu-decrypt = Decrypt
+rover-menu-lock = Lock
+rover-menu-change-lock = Change password or key…
+rover-menu-share-encrypted = Share encrypted…
 rover-menu-show-git-status = Show Git status…
 
 ## Copying, moving and deleting
@@ -217,6 +222,8 @@ rover-operation-done = { $operation ->
     [trash] Moved to trash
     [delete] Deleted
     [compress] Compressed
+    [encrypt] Encrypted
+    [decrypt] Decrypted
    *[extract] Extracted
 }
 rover-operation-running = { $operation ->
@@ -225,6 +232,8 @@ rover-operation-running = { $operation ->
     [trash] Moving to trash
     [delete] Deleting
     [compress] Compressing
+    [encrypt] Encrypting
+    [decrypt] Decrypting
    *[extract] Extracting
 }
 # The variable is the folder or drive the items go to.

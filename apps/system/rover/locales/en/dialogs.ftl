@@ -347,3 +347,78 @@ rover-look-color-teal = Teal
 rover-look-color-blue = Blue
 rover-look-color-purple = Purple
 rover-look-color-pink = Pink
+
+## Encrypting
+
+rover-encrypt-title-one = Encrypt { $name }
+rover-encrypt-title = Encrypt { $count } items
+rover-encrypt-password = Password
+rover-encrypt-confirm = Confirm password
+rover-encrypt-mismatch = The passwords don’t match
+rover-encrypt-add-key = Add security key
+rover-encrypt = Encrypt
+rover-recovery-title = Your recovery key
+rover-recovery-description = If every password and key is lost, this key still opens it.
+
+## Security keys
+
+rover-key-add-title = Add a security key
+rover-key-add = Add
+rover-key-plug-in = Plug in your security key
+rover-key-pin = PIN
+rover-key-choose-pin = Choose a PIN for this key
+rover-key-confirm-pin = Confirm PIN
+rover-key-pin-mismatch = The PINs don’t match
+rover-key-touch = Touch your security key
+rover-key-touch-again = Touch it again
+rover-key-unnamed = Security key
+# The variable is the name of a security key, such as "YubiKey 5".
+rover-key-remove = Remove { $name }
+
+## Opening encrypted files and folders
+
+rover-unlock-title = Open { $name }
+rover-unlock-vault-title = Unlock { $name }
+rover-unlock = Unlock
+rover-unlock-with = Unlock with
+rover-unlock-password = Password
+rover-unlock-key = Security key
+rover-unlock-recovery = Recovery key
+rover-encrypted-not-yours = This wasn’t encrypted for you
+rover-vault-idle = Lock when unused
+rover-vault-idle-never = Never
+rover-vault-idle-after = { $minutes ->
+    [60] After an hour
+   *[other] After { $minutes } minutes
+}
+rover-continue = Continue
+rover-decrypt = Decrypt
+rover-decrypt-title = { $count ->
+    [one] Decrypt { $name }
+   *[other] Decrypt { $count } items
+}
+
+## Changing how something opens
+
+rover-change-lock-title = Password and keys for { $name }
+rover-change-password-set = Password
+rover-change-password-none = No password
+rover-change-password = Change password
+rover-change-password-add = Add password
+rover-change-password-remove = Remove
+rover-change-save = Save
+
+## Sharing encrypted
+
+rover-share-title = Share { $name } encrypted
+rover-share-with = Lock with
+rover-share-password = A password
+rover-share-person = Their key
+rover-share-person-field = Their age key
+rover-share-my-key = Your key
+rover-share-save = Save copy
+rover-share-saved = Encrypted copy saved
+rover-my-key-title = Your encryption key
+rover-my-key-description = People encrypt files to this key to share them with you.
+rover-my-key-copy = Copy
+rover-my-key-copied = Copied

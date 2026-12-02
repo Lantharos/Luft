@@ -24,6 +24,7 @@ pub const NETWORK_CHANGED: BridgeEvent<()> = BridgeEvent::new("rover.network");
 pub const NETWORK_ASK: BridgeEvent<NetworkAsk> = BridgeEvent::new("rover.network.ask");
 pub const CLOUD_CHANGED: BridgeEvent<()> = BridgeEvent::new("rover.cloud");
 pub const CLOSE_ASKED: BridgeEvent<()> = BridgeEvent::new("rover.closeAsked");
+pub const ENCRYPTION_TOUCH: BridgeEvent<u8> = BridgeEvent::new("rover.encryption.touch");
 pub const FILE_ACTIONS_CHANGED: BridgeEvent<Vec<FileAction>> =
     BridgeEvent::new("rover.fileActions");
 
@@ -43,4 +44,5 @@ pub fn declare(window: SabineWindow) -> SabineWindow {
         .bridge_event(&CLOUD_CHANGED)
         .bridge_event(&FILE_ACTIONS_CHANGED)
         .bridge_event(&CLOSE_ASKED)
+        .bridge_event(&ENCRYPTION_TOUCH)
 }

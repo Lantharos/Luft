@@ -9,8 +9,8 @@ use x509_cert::der::Decode;
 use x509_cert::der::asn1::OctetString;
 use x509_cert::der::oid::ObjectIdentifier;
 
-use super::model;
 use crate::store::SecurityKey;
+use luft_fido::model;
 
 const FIDO_AAGUID: ObjectIdentifier = ObjectIdentifier::new_unwrap("1.3.6.1.4.1.45724.1.1.4");
 

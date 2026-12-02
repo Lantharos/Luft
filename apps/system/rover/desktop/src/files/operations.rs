@@ -25,6 +25,8 @@ pub enum OperationType {
     Trash,
     Compress,
     Extract,
+    Encrypt,
+    Decrypt,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Type)]
@@ -44,6 +46,8 @@ pub enum OperationPhase {
     Deleting,
     Compressing,
     Extracting,
+    Encrypting,
+    Decrypting,
     Finalizing,
     Completed,
     SafeToEject,

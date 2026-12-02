@@ -1,0 +1,15 @@
+[package]
+name = "luft-fido"
+version = "0.1.0"
+description = "Security keys through libfido2: making credentials, signing and deriving secrets with hmac-secret"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+libloading.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true

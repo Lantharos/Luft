@@ -19,6 +19,7 @@ pub fn register(window: SabineWindow, state: &RoverState) -> SabineWindow {
     let window = register_trash(window, state);
     let window = register_vcs(window, state);
     let window = tools::register(window, state);
+    let window = crate::encryption::register(window, state);
     let window = crate::locations::places::register(crate::details::inspect::register(
         crate::details::look::register(window),
     ));

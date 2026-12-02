@@ -81,6 +81,10 @@ export const commands = {
 		path: string,
 		name: string,
 	}, options?: CallOptions) => invoke<FileEntry>("create_file", params, options),
+	decryptItems: (params: {
+		paths: string[],
+		unlocking: Unlocking,
+	}, options?: CallOptions) => invoke<null>("decrypt_items", params, options),
 	deleteItems: (params: {
 		paths: string[],
 	}, options?: CallOptions) => invoke<null>("delete_items", params, options),
@@ -97,6 +101,45 @@ export const commands = {
 	emptyTrash: (params: {
 		trashPath?: string | null,
 	}, options?: CallOptions) => invoke<null>("empty_trash", params, options),
+	encryptItems: (params: {
+		paths: string[],
+		password?: string | null,
+		keys: SecurityKey[],
+	}, options?: CallOptions) => invoke<string>("encrypt_items", params, options),
+	encryptionCancelKey: (options?: CallOptions) => invoke<null>("encryption_cancel_key", {}, options),
+	encryptionChange: (params: {
+		path: string,
+		unlocking: Unlocking,
+		password: PasswordChange,
+		keys: SecurityKey[],
+	}, options?: CallOptions) => invoke<null>("encryption_change", params, options),
+	encryptionEnroll: (params: {
+		pin?: string | null,
+	}, options?: CallOptions) => invoke<SecurityKey>("encryption_enroll", params, options),
+	encryptionKey: (options?: CallOptions) => invoke<PluggedKey | null>("encryption_key", {}, options),
+	encryptionLock: (params: {
+		path: string,
+	}, options?: CallOptions) => invoke<null>("encryption_lock", params, options),
+	encryptionMyKey: (options?: CallOptions) => invoke<string>("encryption_my_key", {}, options),
+	encryptionOpen: (params: {
+		path: string,
+		unlocking: Unlocking,
+		token?: string | null,
+	}, options?: CallOptions) => invoke<Opened>("encryption_open", params, options),
+	encryptionPrintKey: (params: {
+		key: string,
+	}, options?: CallOptions) => invoke<boolean>("encryption_print_key", params, options),
+	encryptionSaveKey: (params: {
+		key: string,
+	}, options?: CallOptions) => invoke<boolean>("encryption_save_key", params, options),
+	encryptionShare: (params: {
+		path: string,
+		unlocking?: Unlocking | null,
+		to: ShareTo,
+	}, options?: CallOptions) => invoke<boolean>("encryption_share", params, options),
+	encryptionWays: (params: {
+		path: string,
+	}, options?: CallOptions) => invoke<Ways>("encryption_ways", params, options),
 	existingPaths: (params: {
 		paths: string[],
 	}, options?: CallOptions) => invoke<string[]>("existing_paths", params, options),
@@ -289,6 +332,7 @@ export const events = {
 	roverCounts: (callback: (payload: CountBatch) => void) => listen<CountBatch>("rover.counts", callback),
 	roverDirectory: (callback: (payload: DirectoryChanged) => void) => listen<DirectoryChanged>("rover.directory", callback),
 	roverDrives: (callback: (payload: null) => void) => listen<null>("rover.drives", callback),
+	roverEncryptionTouch: (callback: (payload: number) => void) => listen<number>("rover.encryption.touch", callback),
 	roverFileActions: (callback: (payload: FileAction[]) => void) => listen<FileAction[]>("rover.fileActions", callback),
 	roverHistory: (callback: (payload: HistoryState) => void) => listen<HistoryState>("rover.history", callback),
 	roverMeasure: (callback: (payload: Measurement) => void) => listen<Measurement>("rover.measure", callback),
@@ -470,6 +514,7 @@ export type FileEntry = {
 	mimeType: string | null,
 	extension: string | null,
 	writable: boolean,
+	locked: Locked | null,
 };
 
 export type FileState = "online" | "local" | "syncing";
@@ -515,6 +560,12 @@ export type Locale = {
 	fixed: boolean,
 };
 
+/**
+ *  How an entry is encrypted: a locked file, a locked vault, or a vault
+ *  unlocked and showing its files.
+ */
+export type Locked = "file" | "vault" | "openVault";
+
 export type Measurement = {
 	id: number,
 	bytes: number,
@@ -551,6 +602,8 @@ export type OpenWithApps = {
 	others: App[],
 };
 
+export type Opened = { kind: "file" } | { kind: "folder"; path: string };
+
 export type Operation = {
 	id: string,
 	opType: OperationType,
@@ -572,11 +625,11 @@ export type Operation = {
 	completedAt: number | null,
 };
 
-export type OperationPhase = "Preparing" | "Copying" | "Moving" | "Deleting" | "Compressing" | "Extracting" | "Finalizing" | "Completed" | "SafeToEject";
+export type OperationPhase = "Preparing" | "Copying" | "Moving" | "Deleting" | "Compressing" | "Extracting" | "Encrypting" | "Decrypting" | "Finalizing" | "Completed" | "SafeToEject";
 
 export type OperationStatus = "InProgress" | "Paused" | "Completed" | "Failed" | "Cancelled";
 
-export type OperationType = "Copy" | "Move" | "Delete" | "Trash" | "Compress" | "Extract";
+export type OperationType = "Copy" | "Move" | "Delete" | "Trash" | "Compress" | "Extract" | "Encrypt" | "Decrypt";
 
 export type Ownership = {
 	owner: string,
@@ -595,6 +648,8 @@ export type Palette = {
 	taskbar: import("@luft/ui").TaskbarLooks,
 };
 
+export type PasswordChange = { kind: "keep" } | { kind: "set"; password: string } | { kind: "remove" };
+
 export type Pause = "metered" | "battery";
 
 export type PinnedItem = {
@@ -609,6 +664,16 @@ export type Place = "home" | "recent" | "documents" | "downloads" | "music" | "p
 export type PluggedDevice = {
 	name: string,
 	uri: string,
+};
+
+/**
+ *  A security key plugged in that can lock files: one that derives secrets
+ *  with hmac-secret.
+ */
+export type PluggedKey = {
+	name: string,
+	hasPin: boolean,
+	verifiesByItself: boolean,
 };
 
 /**  Whether the computer is used as a laptop or folded into a tablet. */
@@ -659,6 +724,18 @@ export type SearchUpdate = {
 	elapsedMs: number,
 };
 
+/**
+ *  A security key that opens a file, as the key made it. Nothing here is
+ *  secret: the key derives the secret from its credential and salt.
+ */
+export type SecurityKey = {
+	credential: string,
+	salt: string,
+	pin: boolean,
+	name: string,
+	recipient: string,
+};
+
 export type Settings = {
 	folderViewModes: { [key in string]: ViewMode },
 	sortBy: SortBy,
@@ -672,7 +749,10 @@ export type Settings = {
 	networkPlaces: NetworkPlace[],
 	recentServers: string[],
 	trustedFolders: string[],
+	vaultIdleMinutes: number,
 };
+
+export type ShareTo = { kind: "password"; password: string } | { kind: "person"; recipient: string };
 
 export type Side = "thisDevice" | "cloud";
 
@@ -714,6 +794,9 @@ export type Typography = {
 	textScale: number,
 };
 
+/**  How a person opens a locked file: what they typed, or the key they touch. */
+export type Unlocking = { kind: "password"; password: string } | { kind: "key"; pin?: string | null } | { kind: "recovery"; key: string } | { kind: "mine" };
+
 export type Usage = {
 	used: number,
 	total: number,
@@ -754,6 +837,17 @@ export type VcsStatusEvent = {
 };
 
 export type ViewMode = "list" | "grid" | "columns";
+
+/**  The ways that open a file, for people to see and change. */
+export type Ways = {
+	password: boolean,
+	keys: SecurityKey[],
+	recovery: boolean,
+	/**  Locked to a password with plain age, as files shared with a password are. */
+	sharedPassword: boolean,
+	/**  Locked to someone's own key, as files shared with a person are. */
+	sharedKey: boolean,
+};
 
 export type WindowsDrive = {
 	device: string,

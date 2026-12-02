@@ -18,6 +18,7 @@ libc.workspace = true
 libloading.workspace = true
 luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true
+luft-fido.workspace = true
 luft-keyring-wire.workspace = true
 luft-policy.workspace = true
 luft-sign-in-certificates.workspace = true

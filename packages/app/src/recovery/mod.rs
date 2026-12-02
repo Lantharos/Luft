@@ -14,6 +14,8 @@ use crate::portal::{self, FileChooser, Response, uri_path};
 use sheet::{Font, Line};
 
 const GROUPS_PER_LINE: usize = 4;
+const LONGEST_GROUP: usize = 12;
+const WIDEST_ROW: usize = 40;
 const WORDS_PER_LINE: usize = 3;
 
 pub struct Sheet<'a> {
@@ -71,6 +73,9 @@ impl Sheet<'_> {
             None => {
                 let key = self.key.to_ascii_uppercase();
                 let groups: Vec<&str> = key.split('-').collect();
+                if groups.iter().any(|group| group.len() > LONGEST_GROUP) {
+                    return vec![key];
+                }
                 groups
                     .chunks(GROUPS_PER_LINE)
                     .map(|chunk| chunk.join("-"))
@@ -115,7 +120,7 @@ impl Sheet<'_> {
                 .enumerate()
                 .map(|(index, row)| Line {
                     font: Font::Key,
-                    size: 18,
+                    size: if row.len() > WIDEST_ROW { 11 } else { 18 },
                     gap: if index == 0 { 60 } else { 32 },
                     text: row,
                 }),

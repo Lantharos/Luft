@@ -53,10 +53,11 @@ fn find(
             let Ok(device) = Device::open(&plugged.path) else {
                 continue;
             };
-            if let Some(key) = keys
-                .iter()
-                .find(|key| device.holds(&key.credential).unwrap_or(false))
-            {
+            if let Some(key) = keys.iter().find(|key| {
+                device
+                    .holds(fido::RELYING_PARTY, &key.credential)
+                    .unwrap_or(false)
+            }) {
                 return Ok(Plugged {
                     device,
                     key: key.clone(),
@@ -126,7 +127,13 @@ fn touch(
     let challenge = random::<32>();
     let device = &plugged.device;
     match cancellable(conversation, device, || {
-        device.assert(&plugged.key.credential(), &challenge, salt, pin)
+        device.assert(
+            fido::RELYING_PARTY,
+            &plugged.key.credential(),
+            &challenge,
+            salt,
+            pin,
+        )
     }) {
         Ok(assertion) if assertion.verified => Ok(assertion),
         Ok(_) => Err(Reply::Refused(Problem::Failed(

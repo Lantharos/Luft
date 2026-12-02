@@ -5,9 +5,11 @@ use crate::store::{Person, Store};
 
 fn holds_a_key(person: &Person, devices: &[Device]) -> bool {
     person.keys.iter().any(|key| {
-        devices
-            .iter()
-            .any(|device| device.holds(&key.credential).unwrap_or(false))
+        devices.iter().any(|device| {
+            device
+                .holds(fido::RELYING_PARTY, &key.credential)
+                .unwrap_or(false)
+        })
     })
 }
 

@@ -22,7 +22,7 @@ use sabine::BridgeEvent;
 use serde::Serialize;
 
 use crate::bridge::events::Events;
-pub use cache::ThumbnailSize;
+pub use cache::{ThumbnailSize, private_root};
 use child::Cancellation;
 use generate::Ready;
 use specta::Type;

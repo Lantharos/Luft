@@ -40,6 +40,12 @@ $dark-ink: #1b1b1f;
 .kestrel-desktop-package .kestrel-desktop-glyph { color: #1f8f4e; }
 .kestrel-desktop-object { color: -st-accent-color; }
 .kestrel-desktop-mark { color: rgba(27, 27, 31, 0.5); }
+.kestrel-desktop-lock {
+  border-radius: 999px;
+  background-color: paper(0.96);
+  color: ink();
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
 @each $name, $tint in $looks {
   .kestrel-desktop-object.kestrel-desktop-look-#{$name} { color: $tint; }
 }

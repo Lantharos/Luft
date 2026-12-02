@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::time::Duration;
 
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
@@ -109,6 +110,7 @@ pub struct Settings {
     pub network_places: Vec<NetworkPlace>,
     pub recent_servers: Vec<String>,
     pub trusted_folders: Vec<String>,
+    pub vault_idle_minutes: u32,
 }
 
 impl Default for Settings {
@@ -142,6 +144,7 @@ impl Default for Settings {
             network_places: Vec::new(),
             recent_servers: Vec::new(),
             trusted_folders: Vec::new(),
+            vault_idle_minutes: 0,
         }
     }
 }
@@ -155,6 +158,12 @@ impl Settings {
 
     pub fn save(&self) -> Result<(), String> {
         luft_app::settings::save(FILE, self)
+    }
+
+    /// How long an unlocked vault waits unused before it locks itself.
+    pub fn vault_idle(&self) -> Option<Duration> {
+        (self.vault_idle_minutes > 0)
+            .then(|| Duration::from_secs(u64::from(self.vault_idle_minutes) * 60))
     }
 }
 

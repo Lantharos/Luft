@@ -1,4 +1,5 @@
 edk2-ovmf
+gocryptfs
 greetd
 gstreamer1-plugin-gtk4
 ibus-mozc

@@ -163,7 +163,7 @@ export interface Popup extends Disposable {
  */
 export type View =
   | StackView | TextView | IconView | ImageView | ButtonView | SwitchView | SliderView | EntryView | ItemView | ProgressView
-  | SpinnerView | { type: 'separator' } | { type: 'spacer' };
+  | SpinnerView | RingView | { type: 'separator' } | { type: 'spacer' };
 
 export interface StackView {
   type: 'column' | 'row';
@@ -197,6 +197,8 @@ export interface ImageView {
   path: string;
   width: number;
   height: number;
+  /** Grows to fill the room its stack gives it, cropping the picture to cover it, such as artwork filling a widget. */
+  fill?: boolean;
   /** Rounded corners, in pixels. */
   radius?: number;
   /** A thin ring around the picture, filled this far from 0 to 1, such as how far along a track is. */
@@ -259,6 +261,19 @@ export interface ProgressView {
   type: 'progress';
   /** 0 to 1. */
   value: number;
+}
+
+/** A ring filled from the top, such as how far along a timer or a battery is, with an icon or a short text inside. */
+export interface RingView {
+  type: 'ring';
+  /** 0 to 1. */
+  value: number;
+  /** Pixels across; 48 without it. */
+  size?: number;
+  /** Pixels; 5 without it. */
+  thickness?: number;
+  icon?: Icon;
+  text?: string;
 }
 
 /**

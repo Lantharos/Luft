@@ -5,6 +5,8 @@
 
 .kestrel-extension-button { padding: 7px 14px; font-size: 13px; font-weight: 500; }
 .kestrel-extension-button-box { spacing: 6px; }
+.kestrel-extension-ring-view { -kestrel-ring-color: -st-accent-color; }
+.kestrel-extension-ring-text { font-size: 12px; font-weight: 600; font-feature-settings: "tnum"; }
 .kestrel-extension-button.icon-only { padding: 7px; }
 .kestrel-extension-button.small { padding: 4px 8px; font-size: 12px; }
 .kestrel-extension-button.icon-only.small { padding: 3px; }

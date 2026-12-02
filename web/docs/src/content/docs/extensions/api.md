@@ -39,6 +39,7 @@ An extension in your own folder runs in a sandbox and gets this same object, wit
 | `session.active`, `session.onChanged(changed)` | Whether someone is using the desktop: signed in and not locked |
 | `desktop.wallpaperVisible`, `desktop.onChanged(changed)` | Whether the wallpaper shows anywhere: windows leave some uncovered, nothing is full screen, the screen isn't locked |
 | `power.onBattery`, `power.saving`, `power.onChanged(changed)` | Whether it runs on battery, and whether power saver is on. Do less while it is |
+| `widgets.add(options)` | Adds a widget to the widget picker, see [widgets](#widgets) |
 | `appearance.accent`, `appearance.wallpaperAccent`, `appearance.dark`, `appearance.colors`, `appearance.font`, `appearance.textScale`, `appearance.squareCorners`, `appearance.reducedMotion`, `appearance.onChanged(changed)` | The accent colour and the colour the wallpaper suggests as `#rrggbb`, whether the dark style is on, the current style's colours by role, the interface font, how much larger text is, whether corners are square, and whether people asked for less motion or turned animations off |
 
 ## wallpaper
@@ -157,13 +158,14 @@ Content is a tree of Luft's own controls, so a pop-up looks and behaves like the
 | `{ type: 'column' \| 'row', children, spacing?, align? }` | Children one under or beside the other. `align` is `start`, `center`, `end` or `fill` |
 | `{ type: 'text', text, style?, maxWidth?, marquee? }` | `title`, `body`, `caption`, or `number` for digits that keep their width. Text wider than `maxWidth` ends in an ellipsis, or with `marquee` slides along once when it changes and while the pointer is over it |
 | `{ type: 'icon', icon, size? }` | An icon |
-| `{ type: 'image', path, width, height, radius?, progress? }` | A picture from the extension's folders, or a player's artwork, with rounded corners. `progress`, 0 to 1, draws a thin ring around a round picture, such as how far along a track is |
+| `{ type: 'image', path, width, height, radius?, progress?, fill? }` | A picture from the extension's folders, or a player's artwork, with rounded corners. `progress`, 0 to 1, draws a thin ring around a round picture, such as how far along a track is. `fill` grows it to the room its stack gives it, cropped to cover, such as artwork filling a widget |
 | `{ type: 'button', label?, icon?, iconOnly?, style?, small?, disabled?, onActivate }` | `style` is `default`, `primary` or `flat`; `small` makes it smaller, such as controls under a title in the taskbar |
 | `{ type: 'switch', label, checked, onToggled(checked) }` | A switch with its label |
 | `{ type: 'slider', label, value, onChanged(value) }` | A slider from 0 to 1 |
 | `{ type: 'entry', label, placeholder?, text?, onChanged?(text), onSubmit?(text) }` | A text field; `onSubmit` runs on Enter |
 | `{ type: 'item', title, subtitle?, icon?, checked?, onActivate? }` | A row to pick, as in a list of results |
 | `{ type: 'progress', value }` | A bar from 0 to 1 |
+| `{ type: 'ring', value, size?, thickness?, icon?, text? }` | A ring filled from the top, 0 to 1, such as how far along a timer is, with an icon or a short text inside. 48 pixels across and 5 thick without them |
 | `{ type: 'spinner', size? }` | Something going on whose end isn't known yet, such as looking for something. Never next to a progress bar or a percentage, which already show it |
 | `{ type: 'separator' }`, `{ type: 'spacer' }` | A line, and room that pushes the rest apart |
 
@@ -402,6 +404,34 @@ const print = ext.fileActions.add({
 });
 ```
 
+## widgets
+
+`widgets.add(options)` offers a widget in the [widget picker](/desktop/widgets/). People put it on their desktop as often as they like, in the sizes it has, and Kestrel draws each from views, on glass or straight on the wallpaper. It shows up under the extension's name.
+
+| Option | Is |
+| --- | --- |
+| `key` | Names it among the extension's widgets, lowercase with dashes. Placed widgets are kept by this, so keep it across versions |
+| `name` | Its name in the picker and for screen readers |
+| `sizes` | Which of `small` (one cell), `wide` (two across), `large` (two by two) and `tall` (two down) it comes in, in the picker's order |
+| `content(layout)` | The view for a size. `layout` has `size`, and `width` and `height` in pixels for pictures and rings to fill |
+| `onShownChanged(shown)` | Its widgets started showing, or the last one stopped: none are placed or in the picker, the desktop is covered or behind something full screen, or the display is off. Follow what they show only while it's on |
+| `menu` | Entries for its right-click menu on the desktop, after Kestrel's own |
+
+The widget has `update(changes)`, `refresh()` to ask for `content` again when what it shows changed, and `dispose()`, which takes it off the desktop. Buttons, switches and sliders in it work as they do in a pop-up; the copies in the picker show without reacting.
+
+```js
+const timer = ext.widgets.add({
+  key: 'timer',
+  name: 'Timer',
+  sizes: ['small', 'wide'],
+  content: ({ size }) => ({ type: 'column', align: 'center', children: [
+    { type: 'ring', value: done(), size: size === 'small' ? 72 : 88, text: left() },
+    { type: 'button', label: 'Start', style: 'primary', small: true, onActivate: start },
+  ] }),
+  onShownChanged: shown => shown ? follow() : stop(),
+});
+```
+
 ## helper
 
 `helper.start(args?)` starts the program `[helper]` names, in the extension's folder and with `LUFT_EXTENSION_DIR` set to it. The process has `running`, `write(line)` to its standard input, `onLine(received)` for lines it prints, `onExit(exited)`, `close()` to close its input so it can finish, and `dispose()` to stop it. Kestrel stops it when the extension is turned off, and Settings counts what it uses.
@@ -412,7 +442,7 @@ const print = ext.fileActions.add({
 | --- | --- |
 | `location.current()` | Resolves to `{ latitude, longitude, accuracy }` to about a city, or `null` while location services are off |
 | `location.onChanged(changed)` | The computer moved to another city, checked about every ten minutes while someone listens |
-| `weather.current()` | Resolves to `{ condition, temperature, precipitation, wind, daytime, sunrise, sunset, season, time }` for where the computer is, or `null` |
+| `weather.current()` | Resolves to `{ condition, temperature, precipitation, wind, daytime, sunrise, sunset, nextSunrise, season, time, hours }` for where the computer is, or `null` |
 | `weather.onChanged(changed)` | A new report about every half hour |
 | `media.player` | What the media keys would control, or `null` |
 | `media.players` | Every player there is |
@@ -421,7 +451,7 @@ const print = ext.fileActions.add({
 
 A player has `id`, `app`, `appName`, `title`, `artist`, `album`, `artwork` (a file views can show, or `null` until it's fetched), `playing`, `length` in seconds, `canGoNext`, `canGoPrevious`, `canSeek`, `position()` resolving to seconds, `seek(seconds)`, `playPause()`, `next()`, `previous()` and `raise()`.
 
-`condition` is `clear`, `clouds`, `fog`, `drizzle`, `rain`, `snow` or `storm`, in degrees Celsius, millimetres and kilometres an hour. `sunrise` and `sunset` are today's there, in milliseconds since 1970, and `season` is `spring`, `summer`, `autumn` or `winter` by the date and the side of the equator. Weather is asked of Luft's own site, luft.computer, which passes the question on to Open-Meteo. All that's sent is the position rounded to a tenth of a degree, about ten kilometres: no account, no identifier and no cookies, and the site keeps no record of who asked.
+`condition` is `clear`, `clouds`, `fog`, `drizzle`, `rain`, `snow` or `storm`, in degrees Celsius, millimetres and kilometres an hour. `sunrise` and `sunset` are today's there and `nextSunrise` tomorrow's, in milliseconds since 1970, `hours` the coming hours from the one the report was made in, each with `time`, `condition`, `temperature` and `daytime`, and `season` is `spring`, `summer`, `autumn` or `winter` by the date and the side of the equator. Weather is asked of Luft's own site, luft.computer, which passes the question on to Open-Meteo. All that's sent is the position rounded to a tenth of a degree, about ten kilometres: no account, no identifier and no cookies, and the site keeps no record of who asked.
 
 ## Icons
 

@@ -26,6 +26,7 @@ import { settingsPageApi } from '../ui/settingsPage/settingsPage.js';
 import { shortcutsApi } from '../desktop/shortcuts.js';
 import { desktopApi, powerApi } from '../desktop/system.js';
 import { taskbarApi } from '../ui/taskbar/taskbar.js';
+import { widgetsApi } from '../ui/widgets/widgets.js';
 import type { Basics, Capabilities, Capability } from '../types.js';
 import { capabilityProperty, grantedCapabilities } from './granted.js';
 import { chooseFiles, pickFiles, saveFile } from '../desktop/picking.js';
@@ -79,6 +80,7 @@ export function createApi(context: ApiContext): Readonly<Basics & Record<string,
     desktop: desktopApi(context),
     power: powerApi(context),
     appearance: appearanceApi(context),
+    widgets: widgetsApi(context),
     t: (id, args) => translations.t(id, args),
     open: opener(context),
     openSettings: () => context.openSettings(),

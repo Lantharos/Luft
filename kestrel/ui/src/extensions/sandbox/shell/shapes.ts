@@ -23,7 +23,9 @@ const VIEWS: Record<View['type'], Accept<unknown>> = {
   row: stack('row'),
   text: shape({ type: literal('text'), text: longText, style: optional(literal('title', 'body', 'caption', 'number')), maxWidth: optional(pixels), marquee: optional(flag) }),
   icon: shape({ type: literal('icon'), icon, size: optional(number(1, 512)) }),
-  image: shape({ type: literal('image'), path, width: pixels, height: pixels, radius: optional(number(0, PIXELS)), progress: optional(unit) }),
+  image: shape({
+    type: literal('image'), path, width: pixels, height: pixels, fill: optional(flag), radius: optional(number(0, PIXELS)), progress: optional(unit),
+  }),
   button: shape({
     type: literal('button'), label: optional(label), icon: optional(icon), iconOnly: optional(flag), style: optional(literal('default', 'primary', 'flat')),
     small: optional(flag), disabled: optional(flag), onActivate: fn(),
@@ -34,6 +36,7 @@ const VIEWS: Record<View['type'], Accept<unknown>> = {
   item: shape({ type: literal('item'), title: label, subtitle: optional(label), icon: optional(icon), checked: optional(flag), onActivate: optional(fn()) }),
   progress: shape({ type: literal('progress'), value: unit }),
   spinner: shape({ type: literal('spinner'), size: optional(number(1, 512)) }),
+  ring: shape({ type: literal('ring'), value: unit, size: optional(number(1, 512)), thickness: optional(number(1, 64)), icon: optional(icon), text: optional(label) }),
   separator: shape({ type: literal('separator') }),
   spacer: shape({ type: literal('spacer') }),
 };
@@ -65,6 +68,11 @@ export const elementOptions = shape({
   key, label, content: fn(view), expanded: optional(fn(view)), shown: optional(flag), onClick: optional(fn()), onExpandedChanged: optional(fn()),
   menu: optional(actionItems),
 });
+
+const widgetSizes = list(literal('small', 'wide', 'large', 'tall'), 4);
+
+export const widgetChanges = { name: label, content: fn(view), onShownChanged: fn(), menu: actionItems };
+export const widgetOptions = shape({ key, name: label, sizes: widgetSizes, content: fn(view), onShownChanged: optional(fn()), menu: optional(actionItems) });
 
 const POSITIONS = ['pointer', 'top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'] as const;
 

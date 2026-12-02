@@ -6,6 +6,7 @@ import type { Scope } from '../../runtime/scope.js';
 import type { Translations } from '../../runtime/translations.js';
 import type { Init } from '../protocol.js';
 import type { Link } from './link.js';
+import { widgetsApi } from './surfaces.js';
 
 export interface HostContext {
   readonly link: Link;
@@ -172,6 +173,7 @@ export function basicsApi(context: HostContext, init: Init, settings: SettingsMi
       onChanged: watching(context, 'power'),
     },
     appearance: appearance(context),
+    widgets: widgetsApi(context),
     t: (id, args) => translations.t(id, args),
     open: uri => link.call('open', [uri]),
     openSettings: () => link.call('openSettings'),

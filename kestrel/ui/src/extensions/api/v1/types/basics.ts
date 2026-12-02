@@ -1,4 +1,5 @@
 import type { SettingsPage } from './settingsPage.js';
+import type { Widgets } from './widgets.js';
 import type { Capabilities, Capability, Disposable } from '../types.js';
 
 /** What every extension gets, whatever it asked for. */
@@ -25,6 +26,8 @@ export interface Basics {
   readonly desktop: Desktop;
   readonly power: Power;
   readonly appearance: Appearance;
+  /** Widgets people can put on their desktop. */
+  readonly widgets: Widgets;
   /** A message from the extension's translations, in the language Kestrel uses. Kestrel turns the extension off and on again when the language changes. */
   t(id: string, args?: Record<string, string | number>): string;
   /**

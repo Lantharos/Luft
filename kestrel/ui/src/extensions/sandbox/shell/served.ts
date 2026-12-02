@@ -1,14 +1,16 @@
-import type { Capability, Extension, InputSound, PopupOptions, SettingValue, Sound, Stored, TaskbarElementOptions, TaskbarItem } from '../../api/v1/types.js';
+import type {
+  Capability, DesktopWidgetOptions, Extension, InputSound, PopupOptions, SettingValue, Sound, Stored, TaskbarElementOptions, TaskbarItem,
+} from '../../api/v1/types.js';
 import { type Accept, either, flag, fn, keyed, list, literal, number, optional, partial, Refused, shape, stored, type Stub, text, tree } from './accept.js';
-import { elementAnchors, sandboxedElement } from './elements.js';
+import { elementAnchors, sandboxedElement, sandboxedWidget } from './elements.js';
 import {
   elementChanges, elementOptions, fade, itemChanges, itemOptions, key, label, notificationOptions, path, popupOptions, searchProvider, toggleChanges,
-  toggleOptions, unit, view,
+  toggleOptions, unit, view, widgetChanges, widgetOptions,
 } from './shapes.js';
 
 export type Api = Extension<Capability>;
 
-export type Kind = 'disposable' | 'notification' | 'toggle' | 'taskbarItem' | 'taskbarElement' | 'popup' | 'sound' | 'hold';
+export type Kind = 'disposable' | 'notification' | 'toggle' | 'taskbarItem' | 'taskbarElement' | 'widget' | 'popup' | 'sound' | 'hold';
 
 export interface Made {
   push(state: Record<string, unknown>): void;
@@ -65,6 +67,7 @@ export const CALLS: Record<string, Call> = {
   'peers.request': call<[string, string, Stored | undefined]>([extensionId, name, optional(stored)], (api, [id, request, value]) => api.peers.request(id, request, value)),
   'settingsPage.describe': call<[Stub]>([fn(tree)], (api, [build]) => api.settingsPage.describe(build as never), { kind: 'disposable' }),
   'settingsPage.refresh': call([], api => api.settingsPage.refresh()),
+  'widgets.add': call<[DesktopWidgetOptions & { content: Stub }]>([widgetOptions as Accept<never>], (api, [options]) => sandboxedWidget(api.widgets, options), { kind: 'widget' }),
   'timers.onClockChanged': call<[Stub]>([fn()], (api, [changed]) => api.timers.onClockChanged(changed), { kind: 'disposable' }),
 
   'quickSettings.addToggle': call<[never]>([toggleOptions as Accept<never>], (api, [options]) => api.quickSettings.addToggle(options), { needs: 'quick-settings', kind: 'toggle' }),
@@ -134,6 +137,7 @@ export const METHODS: Record<Kind, Record<string, Accept<unknown>[]>> = {
   toggle: { update: [partial(toggleChanges)], dispose: [] },
   taskbarItem: { update: [partial(itemChanges)], dispose: [] },
   taskbarElement: { update: [partial(elementChanges)], refresh: [], dispose: [] },
+  widget: { update: [partial(widgetChanges)], refresh: [], dispose: [] },
   popup: { update: [view], dispose: [] },
   sound: { setVolume: [unit, fade], stop: [fade], dispose: [] },
   hold: { release: [], dispose: [] },

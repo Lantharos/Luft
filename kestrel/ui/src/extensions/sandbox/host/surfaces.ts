@@ -1,4 +1,6 @@
-import type { Notifications, Popup, Popups, QuickSettings, Search, Taskbar, TaskbarElement, TaskbarItem, Toggle } from '../../api/v1/types.js';
+import type {
+  DesktopWidget, Notifications, Popup, Popups, QuickSettings, Search, Taskbar, TaskbarElement, TaskbarItem, Toggle, Widgets,
+} from '../../api/v1/types.js';
 import { type HostContext, made, watching } from './basics.js';
 
 function thing<Extra extends object>({ link, scope }: HostContext, path: string, options: object, extra: (ref: number) => Extra, state?: (state: Record<string, unknown>) => void) {
@@ -20,6 +22,12 @@ export const taskbarApi = (context: HostContext): Taskbar => ({
   addElement: options => thing(context, 'taskbar.addElement', { ...options, onDrop: undefined }, ref => ({
     refresh: () => context.link.method(ref, 'refresh'),
   })) as TaskbarElement,
+});
+
+export const widgetsApi = (context: HostContext): Widgets => ({
+  add: options => thing(context, 'widgets.add', options, ref => ({
+    refresh: () => context.link.method(ref, 'refresh'),
+  })) as DesktopWidget,
 });
 
 export function popupsApi(context: HostContext): Popups {

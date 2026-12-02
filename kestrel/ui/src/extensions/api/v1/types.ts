@@ -77,3 +77,4 @@ export * from './types/surfaces.js';
 export * from './types/inputAndSound.js';
 export * from './types/services.js';
 export * from './types/settingsPage.js';
+export * from './types/widgets.js';

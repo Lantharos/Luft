@@ -7,6 +7,7 @@ import {
   buttonControl, type Control, type ControlHost, entryControl, iconControl, imageControl, itemControl, progressControl, sliderControl, switchControl,
   textControl,
 } from './controls.js';
+import { ringControl } from './ring.js';
 
 const ALIGN: Record<NonNullable<StackView['align']>, Clutter.ActorAlign> = {
   start: Clutter.ActorAlign.START, center: Clutter.ActorAlign.CENTER, end: Clutter.ActorAlign.END, fill: Clutter.ActorAlign.FILL,
@@ -61,6 +62,7 @@ function create(node: View, host: ControlHost, depth: number): Control {
     case 'item': return itemControl(node, host) as Control;
     case 'progress': return progressControl(node) as Control;
     case 'spinner': return spinnerControl(node) as Control;
+    case 'ring': return ringControl(node, host) as Control;
     case 'separator': return { actor: new St.Widget({ style_class: 'kestrel-context-separator' }), update: () => {} };
     case 'spacer': return { actor: new St.Widget({ x_expand: true, y_expand: true }), update: () => {} };
     default: throw new Error(`${(node as { type?: unknown }).type} isn't a kind of view`);

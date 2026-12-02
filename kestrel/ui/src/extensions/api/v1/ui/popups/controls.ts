@@ -150,8 +150,12 @@ export function imageControl(node: ImageView, host: ControlHost): Control<ImageV
   const update = (next: ImageView) => {
     const ringed = next.progress !== undefined;
     const inset = ringed ? (RING_WIDTH + 2) * 2 : 0;
-    holder.set_size(next.width, next.height);
-    picture.set_size(next.width - inset, next.height - inset);
+    holder.x_expand = holder.y_expand = !!next.fill;
+    holder.y_align = next.fill ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.CENTER;
+    picture.x_expand = picture.y_expand = !!next.fill;
+    picture.x_align = picture.y_align = next.fill ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.CENTER;
+    holder.set_size(next.fill ? -1 : next.width, next.fill ? -1 : next.height);
+    picture.set_size(next.fill ? -1 : next.width - inset, next.fill ? -1 : next.height - inset);
     const uri = imageFile(host, next.path).get_uri();
     const radius = Math.max(0, ringed ? (next.width - inset) / 2 : next.radius ?? 0);
     picture.style = `background-image: url("${uri}"); background-size: cover; border-radius: ${radius}px;`;

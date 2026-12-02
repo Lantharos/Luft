@@ -281,6 +281,8 @@ export interface Basics {
   readonly desktop: Desktop;
   readonly power: Power;
   readonly appearance: Appearance;
+  /** Widgets people can put on their desktop. */
+  readonly widgets: Widgets;
   /** A message from the extension's translations, in the language Kestrel uses. Kestrel turns the extension off and on again when the language changes. */
   t(id: string, args?: Record<string, string | number>): string;
   /**
@@ -958,7 +960,7 @@ export interface Popup extends Disposable {
  */
 export type View =
   | StackView | TextView | IconView | ImageView | ButtonView | SwitchView | SliderView | EntryView | ItemView | ProgressView
-  | SpinnerView | { type: 'separator' } | { type: 'spacer' };
+  | SpinnerView | RingView | { type: 'separator' } | { type: 'spacer' };
 
 export interface StackView {
   type: 'column' | 'row';
@@ -992,6 +994,8 @@ export interface ImageView {
   path: string;
   width: number;
   height: number;
+  /** Grows to fill the room its stack gives it, cropping the picture to cover it, such as artwork filling a widget. */
+  fill?: boolean;
   /** Rounded corners, in pixels. */
   radius?: number;
   /** A thin ring around the picture, filled this far from 0 to 1, such as how far along a track is. */
@@ -1054,6 +1058,19 @@ export interface ProgressView {
   type: 'progress';
   /** 0 to 1. */
   value: number;
+}
+
+/** A ring filled from the top, such as how far along a timer or a battery is, with an icon or a short text inside. */
+export interface RingView {
+  type: 'ring';
+  /** 0 to 1. */
+  value: number;
+  /** Pixels across; 48 without it. */
+  size?: number;
+  /** Pixels; 5 without it. */
+  thickness?: number;
+  icon?: Icon;
+  text?: string;
 }
 
 /**
@@ -1415,9 +1432,22 @@ export interface WeatherReport {
   /** Today's sunrise and sunset there, in milliseconds since 1970. */
   sunrise: number;
   sunset: number;
+  /** Tomorrow's sunrise, in milliseconds since 1970. */
+  nextSunrise: number;
   season: Season;
   /** When the report was made, in milliseconds since 1970. */
   time: number;
+  /** The coming hours, one each, starting with the hour the report was made in. */
+  hours: readonly WeatherHour[];
+}
+
+export interface WeatherHour {
+  /** The hour's start, in milliseconds since 1970. */
+  time: number;
+  condition: WeatherCondition;
+  /** Degrees Celsius. */
+  temperature: number;
+  daytime: boolean;
 }
 
 export interface Weather {
@@ -1776,4 +1806,46 @@ export interface Manifest {
 export interface ListenPort {
   port: number;
   protocol: 'tcp' | 'udp';
+}
+
+/** How much of the desktop's grid a widget takes: one cell, two across, two by two, or two down. */
+export type WidgetSize = 'small' | 'wide' | 'large' | 'tall';
+
+export interface Widgets {
+  /**
+   * Offers a widget in the widget picker. People put it on their desktop, as often as they like and in the sizes it
+   * has, and Kestrel draws each one from views the extension gives, on glass or straight on the wallpaper.
+   */
+  add(widget: DesktopWidgetOptions): DesktopWidget;
+}
+
+export interface WidgetLayout {
+  readonly size: WidgetSize;
+  /** The widget's width and height in pixels, for pictures and rings to fill. */
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface DesktopWidgetOptions {
+  /** Names the widget among the extension's widgets, lowercase with dashes. Placed widgets are kept by this key, so keep it the same across versions. */
+  key: string;
+  /** Its name in the widget picker and for screen readers. */
+  name: string;
+  /** The sizes people can choose from, in the order the picker shows them. */
+  sizes: readonly WidgetSize[];
+  /** What it shows in a size. Kestrel calls it for every size shown and again after {@link DesktopWidget.refresh}. */
+  content(layout: WidgetLayout): View;
+  /**
+   * Runs when its widgets start showing and when the last one stops: none are on the desktop or in the picker, or the
+   * desktop is covered, behind something full screen, or the display is off. Only follow what they show while it's on.
+   */
+  onShownChanged?(shown: boolean): void;
+  /** Entries to add to its menu on the desktop, after Kestrel's own. */
+  menu?: ActionItem[];
+}
+
+export interface DesktopWidget extends Disposable {
+  update(changes: Partial<Omit<DesktopWidgetOptions, 'key' | 'sizes'>>): void;
+  /** Asks for `content` again, when what it shows has changed. */
+  refresh(): void;
 }

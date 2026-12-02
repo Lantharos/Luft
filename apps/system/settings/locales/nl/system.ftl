@@ -75,13 +75,6 @@ settings-users-password-too-similar = Dit lijkt te veel op je huidige wachtwoord
 settings-users-password-dictionary-word = Dit is gebaseerd op een woord uit het woordenboek. Probeer iets minder gangbaars.
 settings-users-password-too-simple = Dit is te eenvoudig. Maak het langer of gebruik meer soorten tekens.
 settings-users-password-rejected = Dit wachtwoord is niet geaccepteerd. Probeer een ander.
-settings-users-password-minimum = { $count ->
-    [one] Gebruik minstens { $count } teken
-   *[other] Gebruik minstens { $count } tekens
-}
-settings-users-password-weak = Zwak. Langere wachtwoorden met een mix van woorden zijn moeilijker te raden.
-settings-users-password-fair = Redelijk. Met een paar tekens meer wordt het sterker.
-settings-users-password-strong = Sterk
 settings-users-fingerprints = Vingerafdrukken
 settings-users-fingerprint-add = Vingerafdruk toevoegen
 settings-users-fingerprint-add-description = Meld je aan en ontgrendel met je vinger in plaats van je wachtwoord te typen

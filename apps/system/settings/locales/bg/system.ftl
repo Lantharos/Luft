@@ -75,13 +75,6 @@ settings-users-password-too-similar = Прекалено прилича на т�
 settings-users-password-dictionary-word = Основана е на дума от речника. Опитайте нещо по-необичайно.
 settings-users-password-too-simple = Прекалено е проста. Направете я по-дълга или добавете различни видове знаци.
 settings-users-password-rejected = Паролата не беше приета. Опитайте с друга.
-settings-users-password-minimum = { $count ->
-    [one] Използвайте поне { $count } знак
-   *[other] Използвайте поне { $count } знака
-}
-settings-users-password-weak = Слаба. По-дългите пароли от няколко думи се отгатват по-трудно.
-settings-users-password-fair = Средна. Още няколко знака ще я направят по-силна.
-settings-users-password-strong = Силна
 settings-users-fingerprints = Пръстови отпечатъци
 settings-users-fingerprint-add = Добавяне на пръстов отпечатък
 settings-users-fingerprint-add-description = Влизайте и отключвайте с пръст, вместо да въвеждате паролата си

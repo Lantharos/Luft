@@ -77,15 +77,6 @@ settings-users-password-too-similar = Він надто схожий на ваш
 settings-users-password-dictionary-word = Він ґрунтується на словниковому слові. Спробуйте щось менш поширене.
 settings-users-password-too-simple = Він надто простий. Зробіть його довшим або додайте більше різних символів.
 settings-users-password-rejected = Цей пароль не прийнято. Спробуйте інший.
-settings-users-password-minimum = { $count ->
-    [one] Потрібно щонайменше { $count } символ
-    [few] Потрібно щонайменше { $count } символи
-    [many] Потрібно щонайменше { $count } символів
-   *[other] Потрібно щонайменше { $count } символу
-}
-settings-users-password-weak = Слабкий. Довші паролі з кількох слів важче вгадати.
-settings-users-password-fair = Посередній. Ще кілька символів зроблять його надійнішим.
-settings-users-password-strong = Надійний
 settings-users-fingerprints = Відбитки пальців
 settings-users-fingerprint-add = Додати відбиток пальця
 settings-users-fingerprint-add-description = Входьте й розблоковуйте пальцем замість введення пароля

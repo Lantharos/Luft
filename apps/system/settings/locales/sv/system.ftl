@@ -75,13 +75,6 @@ settings-users-password-too-similar = Det liknar ditt nuvarande lösenord för m
 settings-users-password-dictionary-word = Det bygger på ett ord i ordlistan. Prova något mindre vanligt.
 settings-users-password-too-simple = Det är för enkelt. Gör det längre eller blanda in fler sorters tecken.
 settings-users-password-rejected = Lösenordet godtogs inte. Prova ett annat.
-settings-users-password-minimum = { $count ->
-    [one] Använd minst { $count } tecken
-   *[other] Använd minst { $count } tecken
-}
-settings-users-password-weak = Svagt. Längre lösenord med en blandning av ord är svårare att gissa.
-settings-users-password-fair = Godtagbart. Några tecken till gör det starkare.
-settings-users-password-strong = Starkt
 settings-users-fingerprints = Fingeravtryck
 settings-users-fingerprint-add = Lägg till ett fingeravtryck
 settings-users-fingerprint-add-description = Logga in och lås upp med fingret i stället för att skriva lösenordet

@@ -78,16 +78,6 @@ settings-users-password-too-similar = Tá sé seo rócosúil le do phasfhocal re
 settings-users-password-dictionary-word = Tá sé seo bunaithe ar fhocal foclóra. Bain triail as rud éigin nach bhfuil chomh coitianta.
 settings-users-password-too-simple = Tá sé seo róshimplí. Déan níos faide é nó measc níos mó cineálacha carachtar ann.
 settings-users-password-rejected = Níor glacadh leis an bpasfhocal seo. Bain triail as ceann eile.
-settings-users-password-minimum = { $count ->
-    [one] Úsáid { $count } charachtar ar a laghad
-    [two] Úsáid { $count } charachtar ar a laghad
-    [few] Úsáid { $count } charachtar ar a laghad
-    [many] Úsáid { $count } gcarachtar ar a laghad
-   *[other] Úsáid { $count } carachtar ar a laghad
-}
-settings-users-password-weak = Lag. Is deacra pasfhocail níos faide a bhfuil meascán focal iontu a thomhas.
-settings-users-password-fair = Measartha. Déanfaidh cúpla carachtar eile níos láidre é.
-settings-users-password-strong = Láidir
 settings-users-fingerprints = Méarloirg
 settings-users-fingerprint-add = Cuir méarlorg leis
 settings-users-fingerprint-add-description = Sínigh isteach agus díghlasáil le do mhéar in áit do phasfhocal a chlóscríobh

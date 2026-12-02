@@ -10,6 +10,8 @@
 
 	const words = $derived(keyWords(key));
 	const groups = $derived(key.toUpperCase().split('-'));
+	const LONGEST_GROUP = 12;
+	const long = $derived(groups.some((group) => group.length > LONGEST_GROUP));
 </script>
 
 {#if words}
@@ -18,6 +20,8 @@
 			<li><span class="number">{index + 1}</span>{word}</li>
 		{/each}
 	</ol>
+{:else if long}
+	<p class="whole" aria-label={label}>{key}</p>
 {:else}
 	<div class="letters" aria-label={label}>
 		{#each groups as group, index (index)}
@@ -28,7 +32,8 @@
 
 <style>
 	.words,
-	.letters {
+	.letters,
+	.whole {
 		display: grid;
 		padding: 18px 20px;
 		border-radius: 16px;
@@ -58,6 +63,13 @@
 		font-variant-numeric: tabular-nums;
 		color: var(--text-muted);
 		user-select: none;
+	}
+
+	.whole {
+		font-family: var(--font-mono);
+		font-size: 14.5px;
+		line-height: 1.6;
+		word-break: break-all;
 	}
 
 	.letters {

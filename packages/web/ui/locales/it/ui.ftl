@@ -115,3 +115,13 @@ ui-passphrase-mismatch = Le passphrase non corrispondono
 ## Encryption
 
 ui-encryption-checking = Verifica
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Usa almeno { $count } carattere
+   *[other] Usa almeno { $count } caratteri
+}
+ui-password-strength-weak = Debole. Le password più lunghe, fatte di più parole, sono più difficili da indovinare.
+ui-password-strength-fair = Discreta. Qualche carattere in più la rende più sicura.
+ui-password-strength-strong = Sicura

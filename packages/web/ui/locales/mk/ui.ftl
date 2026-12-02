@@ -115,3 +115,13 @@ ui-passphrase-mismatch = Тајните фрази не се совпаѓаат
 ## Encryption
 
 ui-encryption-checking = Се проверува
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Користете најмалку { $count } знак
+   *[other] Користете најмалку { $count } знаци
+}
+ui-password-strength-weak = Слаба. Подолгите лозинки со мешавина од зборови потешко се погодуваат.
+ui-password-strength-fair = Солидна. Со уште неколку знаци ќе биде посилна.
+ui-password-strength-strong = Силна

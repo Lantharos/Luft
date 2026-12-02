@@ -3,6 +3,7 @@
 	import SecurityKey from '@luft/symbols/icons/security-key';
 	import { onDestroy } from 'svelte';
 	import Dialog from '../dialogs/Dialog.svelte';
+	import KeyTouch from './KeyTouch.svelte';
 	import PasswordField from '../controls/PasswordField.svelte';
 	import Spinner from '../notices/Spinner.svelte';
 	import { commands, events, type FoundSecurityKey } from '../bindings/securityKeys';
@@ -61,24 +62,26 @@
 </script>
 
 <Dialog title={t('ui-security-key-add-title')} onclose={() => onclose(done)}>
-	<div class="flex items-center gap-3 text-[13px] text-[var(--text-soft)]">
-		<SecurityKey size={20} />
-		<span>
-			{#if done}
-				{t('ui-security-key-added')}
-			{:else if busy}
-				{touch === 2 ? t('ui-security-key-touch-again') : touch === 1 ? t('ui-security-key-touch') : t('ui-security-key-waiting')}
-			{:else if !key}
-				{t('ui-security-key-plug-in')}
-			{:else if choosing}
-				{t('ui-security-key-choose-pin')}
-			{:else if key.hasPin}
-				{t('ui-security-key-enter-pin')}
-			{:else}
-				{t('ui-security-key-ready')}
-			{/if}
-		</span>
-	</div>
+	{#if busy}
+		<KeyTouch label={touch === 2 ? t('ui-security-key-touch-again') : touch === 1 ? t('ui-security-key-touch') : t('ui-security-key-waiting')} waiting={touch > 0} />
+	{:else}
+		<div class="flex items-center gap-3 text-[13px] text-[var(--text-soft)]">
+			<SecurityKey size={20} />
+			<span>
+				{#if done}
+					{t('ui-security-key-added')}
+				{:else if !key}
+					{t('ui-security-key-plug-in')}
+				{:else if choosing}
+					{t('ui-security-key-choose-pin')}
+				{:else if key.hasPin}
+					{t('ui-security-key-enter-pin')}
+				{:else}
+					{t('ui-security-key-ready')}
+				{/if}
+			</span>
+		</div>
+	{/if}
 	{#if key && !done && !busy && (key.hasPin || choosing)}
 		<PasswordField bind:this={field} label={t('ui-sign-in-pin')} showLabel bind:value={pin} live onkeydown={enter} />
 		{#if choosing}

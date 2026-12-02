@@ -58,6 +58,9 @@ export { default as SecurityKeyDialog } from './security/SecurityKeyDialog.svelt
 export { SIGN_IN_WAIT, signInAttempt, type SignInChange } from './security/signIn';
 export { default as EncryptionWizard, type EncryptionCheck, type EncryptionStep } from './security/EncryptionWizard.svelte';
 export { default as PassphraseFields } from './security/PassphraseFields.svelte';
+export { default as KeyTouch } from './security/KeyTouch.svelte';
+export { default as StrengthMeter } from './security/strength/StrengthMeter.svelte';
+export { PASSWORD_MINIMUM, passwordStrength, type PasswordStrength } from './security/strength/strength';
 export { default as RecoveryKey } from './security/recovery/RecoveryKey.svelte';
 export { default as RecoveryKeyDialog } from './security/recovery/RecoveryKeyDialog.svelte';
 export { default as RecoveryWords } from './security/recovery/RecoveryWords.svelte';

@@ -117,3 +117,15 @@ ui-passphrase-mismatch = Prístupové frázy sa nezhodujú
 ## Encryption
 
 ui-encryption-checking = Kontroluje sa
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Použite aspoň { $count } znak
+    [few] Použite aspoň { $count } znaky
+    [many] Použite aspoň { $count } znaku
+   *[other] Použite aspoň { $count } znakov
+}
+ui-password-strength-weak = Slabé. Dlhšie heslá zložené z viacerých slov sa ťažšie uhádnu.
+ui-password-strength-fair = Priemerné. Niekoľko ďalších znakov ho posilní.
+ui-password-strength-strong = Silné

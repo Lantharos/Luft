@@ -75,13 +75,6 @@ settings-users-password-too-similar = Bu, geçerli parolanıza çok benziyor
 settings-users-password-dictionary-word = Bu, sözlükteki bir sözcüğe dayanıyor. Daha az yaygın bir şey deneyin.
 settings-users-password-too-simple = Bu çok basit. Uzatın ya da daha fazla türde karakter ekleyin.
 settings-users-password-rejected = Bu parola kabul edilmedi. Başka bir parola deneyin.
-settings-users-password-minimum = { $count ->
-    [one] En az { $count } karakter kullanın
-   *[other] En az { $count } karakter kullanın
-}
-settings-users-password-weak = Zayıf. Birkaç sözcükten oluşan uzun parolaları tahmin etmek daha zordur.
-settings-users-password-fair = Orta. Birkaç karakter daha eklemek parolayı güçlendirir.
-settings-users-password-strong = Güçlü
 settings-users-fingerprints = Parmak izleri
 settings-users-fingerprint-add = Parmak izi ekle
 settings-users-fingerprint-add-description = Parolanızı yazmak yerine parmağınızla oturum açın ve kilidi açın

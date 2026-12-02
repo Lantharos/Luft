@@ -117,3 +117,15 @@ ui-passphrase-mismatch = Frazy hasła nie są zgodne
 ## Encryption
 
 ui-encryption-checking = Sprawdzanie
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Użyj co najmniej { $count } znaku
+    [few] Użyj co najmniej { $count } znaków
+    [many] Użyj co najmniej { $count } znaków
+   *[other] Użyj co najmniej { $count } znaku
+}
+ui-password-strength-weak = Słabe. Dłuższe hasła złożone z kilku słów trudniej odgadnąć.
+ui-password-strength-fair = Średnie. Kilka dodatkowych znaków je wzmocni.
+ui-password-strength-strong = Silne

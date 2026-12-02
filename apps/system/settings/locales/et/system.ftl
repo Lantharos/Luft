@@ -76,14 +76,6 @@ settings-users-password-too-similar = See on liiga sarnane sinu praeguse salasõ
 settings-users-password-dictionary-word = See põhineb sõnastikusõnal. Proovi midagi vähem levinut.
 settings-users-password-too-simple = See salasõna on liiga lihtne. Muuda see pikemaks või kasuta rohkem eri tüüpi märke.
 settings-users-password-rejected = See salasõna ei sobinud. Proovi muud salasõna.
-settings-users-password-minimum =
-    { $count ->
-        [one] Kasuta vähemalt { $count } märki
-       *[other] Kasuta vähemalt { $count } märki
-    }
-settings-users-password-weak = Nõrk. Pikemaid ja mitmest sõnast koosnevaid salasõnu on raskem ära arvata.
-settings-users-password-fair = Rahuldav. Mõne märgi lisamine muudab selle tugevamaks.
-settings-users-password-strong = Tugev
 settings-users-fingerprints = Sõrmejäljed
 settings-users-fingerprint-add = Lisa sõrmejälg
 settings-users-fingerprint-add-description = Logi sisse ja ava lukk sõrmejäljega, salasõna sisestamata

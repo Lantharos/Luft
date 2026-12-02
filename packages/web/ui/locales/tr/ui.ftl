@@ -115,3 +115,13 @@ ui-passphrase-mismatch = Disk parolaları eşleşmiyor
 ## Encryption
 
 ui-encryption-checking = Denetleniyor
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] En az { $count } karakter kullanın
+   *[other] En az { $count } karakter kullanın
+}
+ui-password-strength-weak = Zayıf. Birkaç sözcükten oluşan uzun parolaları tahmin etmek daha zordur.
+ui-password-strength-fair = Orta. Birkaç karakter daha eklemek parolayı güçlendirir.
+ui-password-strength-strong = Güçlü

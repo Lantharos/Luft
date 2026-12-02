@@ -78,16 +78,6 @@ settings-users-password-too-similar = Din tixbah wisq lill-password attwali
 settings-users-password-dictionary-word = Din hija bbażata fuq kelma tad-dizzjunarju. Ipprova xi ħaġa inqas komuni.
 settings-users-password-too-simple = Din sempliċi wisq. Agħmilha itwal jew ħallat aktar tipi ta’ karattri.
 settings-users-password-rejected = Din il-password ma ġietx aċċettata. Ipprova oħra.
-settings-users-password-minimum = { $count ->
-    [one] Uża mill-inqas { $count } karattru
-    [two] Uża mill-inqas { $count } karattri
-    [few] Uża mill-inqas { $count } karattri
-    [many] Uża mill-inqas { $count } karattru
-   *[other] Uża mill-inqas { $count } karattru
-}
-settings-users-password-weak = Dgħajfa. Passwords itwal b’taħlita ta’ kliem huma iktar diffiċli biex jiġu indovinati.
-settings-users-password-fair = Raġonevoli. Ftit karattri oħra jagħmluha aktar b’saħħitha.
-settings-users-password-strong = B’saħħitha
 settings-users-fingerprints = Marki tas-swaba’
 settings-users-fingerprint-add = Żid marka tas-saba’
 settings-users-fingerprint-add-description = Idħol u żblokka b’subgħajk minflok tittajpja l-password

@@ -77,15 +77,6 @@ settings-users-password-too-similar = Preveč je podobno vašemu trenutnemu gesl
 settings-users-password-dictionary-word = Temelji na slovarski besedi. Poskusite z nečim manj običajnim.
 settings-users-password-too-simple = Preveč je preprosto. Podaljšajte ga ali uporabite več vrst znakov.
 settings-users-password-rejected = To geslo ni bilo sprejeto. Poskusite z drugim.
-settings-users-password-minimum = { $count ->
-    [one] Uporabite vsaj { $count } znak
-    [two] Uporabite vsaj { $count } znaka
-    [few] Uporabite vsaj { $count } znake
-   *[other] Uporabite vsaj { $count } znakov
-}
-settings-users-password-weak = Šibko. Daljša gesla iz več besed je težje uganiti.
-settings-users-password-fair = Zadovoljivo. Z nekaj dodatnimi znaki bo močnejše.
-settings-users-password-strong = Močno
 settings-users-fingerprints = Prstni odtisi
 settings-users-fingerprint-add = Dodaj prstni odtis
 settings-users-fingerprint-add-description = Prijavite se in odklepajte s prstom, namesto da vnašate geslo

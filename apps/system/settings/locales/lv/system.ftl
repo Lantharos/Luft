@@ -76,14 +76,6 @@ settings-users-password-too-similar = Šī parole ir pārāk līdzīga pašreiz�
 settings-users-password-dictionary-word = Tā ir veidota no vārdnīcas vārda. Izmēģiniet kaut ko mazāk ierastu.
 settings-users-password-too-simple = Tā ir pārāk vienkārša. Padariet to garāku vai izmantojiet dažādākas rakstzīmes.
 settings-users-password-rejected = Šī parole netika pieņemta. Izmēģiniet citu.
-settings-users-password-minimum = { $count ->
-    [zero] Izmantojiet vismaz { $count } rakstzīmes
-    [one] Izmantojiet vismaz { $count } rakstzīmi
-   *[other] Izmantojiet vismaz { $count } rakstzīmes
-}
-settings-users-password-weak = Vāja. Garākas paroles ar vairākiem vārdiem ir grūtāk uzminēt.
-settings-users-password-fair = Pieņemama. Dažas papildu rakstzīmes to padarīs stiprāku.
-settings-users-password-strong = Stipra
 settings-users-fingerprints = Pirkstu nospiedumi
 settings-users-fingerprint-add = Pievienot pirksta nospiedumu
 settings-users-fingerprint-add-description = Pierakstieties un atbloķējiet ar pirkstu, nevis rakstot paroli

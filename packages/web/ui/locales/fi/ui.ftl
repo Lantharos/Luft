@@ -115,3 +115,13 @@ ui-passphrase-mismatch = Tunnuslauseet eivät täsmää
 ## Encryption
 
 ui-encryption-checking = Tarkistetaan
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Käytä vähintään { $count } merkki
+   *[other] Käytä vähintään { $count } merkkiä
+}
+ui-password-strength-weak = Heikko. Pidemmät, useista sanoista koostuvat salasanat ovat vaikeampia arvata.
+ui-password-strength-fair = Kohtalainen. Muutama merkki lisää tekee siitä vahvemman.
+ui-password-strength-strong = Vahva

@@ -75,13 +75,6 @@ settings-users-password-too-similar = Þetta er of líkt núverandi lykilorðinu
 settings-users-password-dictionary-word = Þetta byggir á orði úr orðabók. Prófaðu eitthvað óalgengara.
 settings-users-password-too-simple = Þetta er of einfalt. Hafðu það lengra eða blandaðu saman fleiri tegundum stafa.
 settings-users-password-rejected = Þetta lykilorð var ekki samþykkt. Prófaðu annað.
-settings-users-password-minimum = { $count ->
-    [one] Notaðu að minnsta kosti { $count } staf
-   *[other] Notaðu að minnsta kosti { $count } stafi
-}
-settings-users-password-weak = Veikt. Lengri lykilorð úr nokkrum orðum er erfiðara að giska á.
-settings-users-password-fair = Sæmilegt. Nokkrir stafir í viðbót gera það sterkara.
-settings-users-password-strong = Sterkt
 settings-users-fingerprints = Fingraför
 settings-users-fingerprint-add = Bæta við fingrafari
 settings-users-fingerprint-add-description = Skráðu þig inn og taktu úr lás með fingrinum í stað þess að slá inn lykilorðið

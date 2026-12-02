@@ -117,3 +117,15 @@ ui-passphrase-mismatch = Slaptafrazės nesutampa
 ## Encryption
 
 ui-encryption-checking = Tikrinama
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Naudokite bent { $count } simbolį
+    [few] Naudokite bent { $count } simbolius
+    [many] Naudokite bent { $count } simbolio
+   *[other] Naudokite bent { $count } simbolių
+}
+ui-password-strength-weak = Silpnas. Ilgesnius, iš kelių žodžių sudarytus slaptažodžius sunkiau atspėti.
+ui-password-strength-fair = Vidutinis. Pridėjus dar kelis simbolius, jis taps stipresnis.
+ui-password-strength-strong = Stiprus

@@ -75,13 +75,6 @@ settings-users-password-too-similar = Ce mot de passe ressemble trop à l’actu
 settings-users-password-dictionary-word = Ce mot de passe repose sur un mot du dictionnaire. Choisissez quelque chose de moins courant.
 settings-users-password-too-simple = Ce mot de passe est trop simple. Allongez-le ou mélangez plus de types de caractères.
 settings-users-password-rejected = Ce mot de passe n’a pas été accepté. Essayez-en un autre.
-settings-users-password-minimum = { $count ->
-    [one] Utilisez au moins { $count } caractère
-   *[other] Utilisez au moins { $count } caractères
-}
-settings-users-password-weak = Faible. Un mot de passe plus long, composé de plusieurs mots, est plus difficile à deviner.
-settings-users-password-fair = Moyen. Quelques caractères de plus le rendront plus robuste.
-settings-users-password-strong = Robuste
 settings-users-fingerprints = Empreintes digitales
 settings-users-fingerprint-add = Ajouter une empreinte
 settings-users-fingerprint-add-description = Connectez-vous et déverrouillez avec votre doigt au lieu de taper votre mot de passe

@@ -117,3 +117,15 @@ ui-passphrase-mismatch = Парольні фрази не збігаються
 ## Encryption
 
 ui-encryption-checking = Перевірка
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Потрібно щонайменше { $count } символ
+    [few] Потрібно щонайменше { $count } символи
+    [many] Потрібно щонайменше { $count } символів
+   *[other] Потрібно щонайменше { $count } символу
+}
+ui-password-strength-weak = Слабкий. Довші паролі з кількох слів важче вгадати.
+ui-password-strength-fair = Посередній. Ще кілька символів зроблять його надійнішим.
+ui-password-strength-strong = Надійний

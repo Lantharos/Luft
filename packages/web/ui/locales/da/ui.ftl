@@ -115,3 +115,13 @@ ui-passphrase-mismatch = Adgangsfraserne er ikke ens
 ## Encryption
 
 ui-encryption-checking = Kontrollerer
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Brug mindst { $count } tegn
+   *[other] Brug mindst { $count } tegn
+}
+ui-password-strength-weak = Svag. Længere adgangskoder med flere forskellige ord er sværere at gætte.
+ui-password-strength-fair = Rimelig. Et par tegn mere gør den stærkere.
+ui-password-strength-strong = Stærk

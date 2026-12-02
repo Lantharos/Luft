@@ -1,10 +1,8 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { Dialog, errorText, PasswordField, Spinner } from '@luft/ui';
+	import { Dialog, errorText, PASSWORD_MINIMUM, PasswordField, passwordStrength, Spinner, StrengthMeter } from '@luft/ui';
 	import type { User, Weakness } from '#lib/bindings.js';
 	import { changePassword } from './api';
-	import StrengthMeter from './StrengthMeter.svelte';
-	import { MINIMUM_LENGTH, measure } from './strength';
 
 	interface Props {
 		user: User;
@@ -30,11 +28,11 @@
 	let problem = $state('');
 	let busy = $state(false);
 
-	let strength = $derived(password ? measure(password, [user.userName, ...user.realName.split(/\s+/)]) : null);
+	let strength = $derived(password ? passwordStrength(password, [user.userName, ...user.realName.split(/\s+/)]) : null);
 	let wrong = $derived(current === rejectedCurrent ? t('settings-users-password-wrong') : '');
 	let refused = $derived(rejection?.password === password ? t(rejection.message) : '');
 	let mismatch = $derived(confirmation.length >= password.length && confirmation !== password ? t('settings-users-password-mismatch') : '');
-	let ready = $derived(!busy && (!user.hasPassword || current.length > 0) && password.length >= MINIMUM_LENGTH && confirmation === password);
+	let ready = $derived(!busy && (!user.hasPassword || current.length > 0) && password.length >= PASSWORD_MINIMUM && confirmation === password);
 
 	async function submit() {
 		if (!ready) return;
@@ -64,7 +62,7 @@
 		<PasswordField label={t('settings-users-password-current')} showLabel bind:value={current} autocomplete="current-password" error={wrong} live onkeydown={enter} />
 	{/if}
 	<div class="flex flex-col gap-2">
-		<PasswordField label={t('settings-users-password-new')} showLabel bind:value={password} placeholder={t('settings-users-password-new-placeholder', { count: MINIMUM_LENGTH })} autocomplete="new-password" error={refused} live onkeydown={enter} />
+		<PasswordField label={t('settings-users-password-new')} showLabel bind:value={password} placeholder={t('settings-users-password-new-placeholder', { count: PASSWORD_MINIMUM })} autocomplete="new-password" error={refused} live onkeydown={enter} />
 		{#if strength}
 			<StrengthMeter {strength} />
 		{/if}

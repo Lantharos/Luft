@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Strength } from './strength';
+	import type { PasswordStrength } from './strength';
 
-	let { strength }: { strength: Strength } = $props();
+	let { strength }: { strength: PasswordStrength } = $props();
 </script>
 
 <div class="flex flex-col gap-1.5 px-1">

@@ -76,14 +76,6 @@ settings-users-password-too-similar = Parola seamănă prea mult cu cea actuală
 settings-users-password-dictionary-word = Parola se bazează pe un cuvânt din dicționar. Încercați ceva mai puțin obișnuit.
 settings-users-password-too-simple = Parola este prea simplă. Faceți-o mai lungă sau combinați mai multe tipuri de caractere.
 settings-users-password-rejected = Parola nu a fost acceptată. Încercați alta.
-settings-users-password-minimum = { $count ->
-    [one] Folosiți cel puțin { $count } caracter
-    [few] Folosiți cel puțin { $count } caractere
-   *[other] Folosiți cel puțin { $count } de caractere
-}
-settings-users-password-weak = Slabă. Parolele mai lungi, cu mai multe cuvinte amestecate, sunt mai greu de ghicit.
-settings-users-password-fair = Acceptabilă. Câteva caractere în plus o fac mai puternică.
-settings-users-password-strong = Puternică
 settings-users-fingerprints = Amprente
 settings-users-fingerprint-add = Adaugă o amprentă
 settings-users-fingerprint-add-description = Conectați-vă și deblocați cu degetul în loc să tastați parola

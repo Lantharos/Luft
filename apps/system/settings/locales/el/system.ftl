@@ -75,13 +75,6 @@ settings-users-password-too-similar = Μοιάζει πολύ με τον τρέ
 settings-users-password-dictionary-word = Βασίζεται σε λέξη του λεξικού. Δοκιμάστε κάτι λιγότερο συνηθισμένο.
 settings-users-password-too-simple = Είναι πολύ απλός. Κάντε τον μεγαλύτερο ή χρησιμοποιήστε περισσότερα είδη χαρακτήρων.
 settings-users-password-rejected = Αυτός ο κωδικός πρόσβασης δεν έγινε δεκτός. Δοκιμάστε έναν άλλο.
-settings-users-password-minimum = { $count ->
-    [one] Χρησιμοποιήστε τουλάχιστον { $count } χαρακτήρα
-   *[other] Χρησιμοποιήστε τουλάχιστον { $count } χαρακτήρες
-}
-settings-users-password-weak = Αδύναμος. Οι μεγαλύτεροι κωδικοί με συνδυασμό λέξεων μαντεύονται πιο δύσκολα.
-settings-users-password-fair = Μέτριος. Λίγοι ακόμη χαρακτήρες τον κάνουν ισχυρότερο.
-settings-users-password-strong = Ισχυρός
 settings-users-fingerprints = Δακτυλικά αποτυπώματα
 settings-users-fingerprint-add = Προσθήκη δακτυλικού αποτυπώματος
 settings-users-fingerprint-add-description = Σύνδεση και ξεκλείδωμα με το δάχτυλό σας αντί για πληκτρολόγηση του κωδικού πρόσβασης

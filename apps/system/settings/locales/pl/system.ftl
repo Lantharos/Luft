@@ -77,15 +77,6 @@ settings-users-password-too-similar = To hasło jest zbyt podobne do obecnego
 settings-users-password-dictionary-word = To hasło opiera się na słowie ze słownika. Spróbuj czegoś mniej typowego.
 settings-users-password-too-simple = To hasło jest zbyt proste. Wydłuż je lub użyj więcej rodzajów znaków.
 settings-users-password-rejected = To hasło nie zostało zaakceptowane. Spróbuj innego.
-settings-users-password-minimum = { $count ->
-    [one] Użyj co najmniej { $count } znaku
-    [few] Użyj co najmniej { $count } znaków
-    [many] Użyj co najmniej { $count } znaków
-   *[other] Użyj co najmniej { $count } znaku
-}
-settings-users-password-weak = Słabe. Dłuższe hasła złożone z kilku słów trudniej odgadnąć.
-settings-users-password-fair = Średnie. Kilka dodatkowych znaków je wzmocni.
-settings-users-password-strong = Silne
 settings-users-fingerprints = Odciski palców
 settings-users-fingerprint-add = Dodaj odcisk palca
 settings-users-fingerprint-add-description = Loguj się i odblokowuj komputer palcem zamiast wpisywać hasło

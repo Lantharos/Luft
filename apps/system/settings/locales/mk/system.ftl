@@ -75,13 +75,6 @@ settings-users-password-too-similar = Премногу е слична на ва
 settings-users-password-dictionary-word = Се заснова на збор од речник. Обидете се со нешто помалку вообичаено.
 settings-users-password-too-simple = Премногу е едноставна. Направете ја подолга или комбинирајте повеќе видови знаци.
 settings-users-password-rejected = Лозинката не е прифатена. Обидете се со друга.
-settings-users-password-minimum = { $count ->
-    [one] Користете најмалку { $count } знак
-   *[other] Користете најмалку { $count } знаци
-}
-settings-users-password-weak = Слаба. Подолгите лозинки со мешавина од зборови потешко се погодуваат.
-settings-users-password-fair = Солидна. Со уште неколку знаци ќе биде посилна.
-settings-users-password-strong = Силна
 settings-users-fingerprints = Отпечатоци од прсти
 settings-users-fingerprint-add = Додај отпечаток од прст
 settings-users-fingerprint-add-description = Најавувајте се и отклучувајте со прстот наместо да ја внесувате лозинката

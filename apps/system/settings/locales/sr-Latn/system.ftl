@@ -76,14 +76,6 @@ settings-users-password-too-similar = Ova lozinka je previše slična trenutnoj
 settings-users-password-dictionary-word = Ova lozinka se zasniva na reči iz rečnika. Probajte nešto manje uobičajeno.
 settings-users-password-too-simple = Ova lozinka je previše jednostavna. Produžite je ili dodajte više vrsta znakova.
 settings-users-password-rejected = Ova lozinka nije prihvaćena. Probajte drugu.
-settings-users-password-minimum = { $count ->
-    [one] Koristite najmanje { $count } znak
-    [few] Koristite najmanje { $count } znaka
-   *[other] Koristite najmanje { $count } znakova
-}
-settings-users-password-weak = Slaba. Duže lozinke sastavljene od više reči teže je pogoditi.
-settings-users-password-fair = Osrednja. Sa još nekoliko znakova biće jača.
-settings-users-password-strong = Jaka
 settings-users-fingerprints = Otisci prstiju
 settings-users-fingerprint-add = Dodaj otisak prsta
 settings-users-fingerprint-add-description = Prijavite se i otključajte prstom umesto da unosite lozinku

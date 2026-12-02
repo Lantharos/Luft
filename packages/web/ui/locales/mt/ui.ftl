@@ -118,3 +118,16 @@ ui-passphrase-mismatch = Il-passphrases ma jaqblux
 ## Encryption
 
 ui-encryption-checking = Qed jiċċekkja
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Uża mill-inqas { $count } karattru
+    [two] Uża mill-inqas { $count } karattri
+    [few] Uża mill-inqas { $count } karattri
+    [many] Uża mill-inqas { $count } karattru
+   *[other] Uża mill-inqas { $count } karattru
+}
+ui-password-strength-weak = Dgħajfa. Passwords itwal b’taħlita ta’ kliem huma iktar diffiċli biex jiġu indovinati.
+ui-password-strength-fair = Raġonevoli. Ftit karattri oħra jagħmluha aktar b’saħħitha.
+ui-password-strength-strong = B’saħħitha

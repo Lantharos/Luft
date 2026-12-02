@@ -77,15 +77,6 @@ settings-users-password-too-similar = Toto heslo je příliš podobné tomu sou�
 settings-users-password-dictionary-word = Toto heslo vychází ze slova ze slovníku. Zkuste něco méně běžného.
 settings-users-password-too-simple = Toto heslo je příliš jednoduché. Prodlužte ho nebo přidejte více druhů znaků.
 settings-users-password-rejected = Toto heslo nebylo přijato. Zkuste jiné.
-settings-users-password-minimum = { $count ->
-    [one] Použijte alespoň { $count } znak
-    [few] Použijte alespoň { $count } znaky
-    [many] Použijte alespoň { $count } znaku
-   *[other] Použijte alespoň { $count } znaků
-}
-settings-users-password-weak = Slabé. Delší hesla složená z více slov se hůř uhodnou.
-settings-users-password-fair = Přijatelné. Pár dalších znaků ho posílí.
-settings-users-password-strong = Silné
 settings-users-fingerprints = Otisky prstů
 settings-users-fingerprint-add = Přidat otisk prstu
 settings-users-fingerprint-add-description = Přihlašujte se a odemykejte prstem místo zadávání hesla

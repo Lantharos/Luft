@@ -75,13 +75,6 @@ settings-users-password-too-similar = S’assembla massa a la contrasenya actual
 settings-users-password-dictionary-word = Es basa en una paraula del diccionari. Proveu-ne una de menys habitual.
 settings-users-password-too-simple = És massa senzilla. Allargueu-la o combineu-hi més tipus de caràcters.
 settings-users-password-rejected = No s’ha acceptat aquesta contrasenya. Proveu-ne una altra.
-settings-users-password-minimum = { $count ->
-    [one] Feu servir com a mínim { $count } caràcter
-   *[other] Feu servir com a mínim { $count } caràcters
-}
-settings-users-password-weak = Feble. Les contrasenyes més llargues amb diverses paraules són més difícils d’endevinar.
-settings-users-password-fair = Acceptable. Si hi afegiu uns quants caràcters més, serà més forta.
-settings-users-password-strong = Forta
 settings-users-fingerprints = Empremtes digitals
 settings-users-fingerprint-add = Afegeix una empremta digital
 settings-users-fingerprint-add-description = Inicieu la sessió i desbloquegeu amb el dit en lloc d’escriure la contrasenya

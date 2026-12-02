@@ -75,13 +75,6 @@ settings-users-password-too-similar = Tämä on liian samanlainen kuin nykyinen 
 settings-users-password-dictionary-word = Tämä perustuu sanakirjan sanaan. Kokeile jotain harvinaisempaa.
 settings-users-password-too-simple = Tämä on liian yksinkertainen. Pidennä sitä tai käytä useampia merkkityyppejä.
 settings-users-password-rejected = Salasanaa ei hyväksytty. Kokeile toista.
-settings-users-password-minimum = { $count ->
-    [one] Käytä vähintään { $count } merkki
-   *[other] Käytä vähintään { $count } merkkiä
-}
-settings-users-password-weak = Heikko. Pidemmät, useista sanoista koostuvat salasanat ovat vaikeampia arvata.
-settings-users-password-fair = Kohtalainen. Muutama merkki lisää tekee siitä vahvemman.
-settings-users-password-strong = Vahva
 settings-users-fingerprints = Sormenjäljet
 settings-users-fingerprint-add = Lisää sormenjälki
 settings-users-fingerprint-add-description = Kirjaudu ja avaa lukitus sormella salasanan kirjoittamisen sijaan

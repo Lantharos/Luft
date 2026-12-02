@@ -75,13 +75,6 @@ settings-users-password-too-similar = Túlságosan hasonlít a jelenlegi jelszav
 settings-users-password-dictionary-word = Ez egy szótári szón alapul. Próbáljon kevésbé gyakorit.
 settings-users-password-too-simple = Ez túl egyszerű. Legyen hosszabb, vagy keverjen bele többféle karaktert.
 settings-users-password-rejected = Ez a jelszó nem fogadható el. Próbáljon egy másikat.
-settings-users-password-minimum = { $count ->
-    [one] Legalább { $count } karaktert használjon
-   *[other] Legalább { $count } karaktert használjon
-}
-settings-users-password-weak = Gyenge. A több szóból álló, hosszabb jelszavakat nehezebb kitalálni.
-settings-users-password-fair = Közepes. Néhány további karakterrel erősebb lesz.
-settings-users-password-strong = Erős
 settings-users-fingerprints = Ujjlenyomatok
 settings-users-fingerprint-add = Ujjlenyomat hozzáadása
 settings-users-fingerprint-add-description = Bejelentkezés és feloldás az ujjával, jelszó beírása helyett

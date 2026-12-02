@@ -77,15 +77,6 @@ settings-users-password-too-similar = Jis per daug panašus į dabartinį slapta
 settings-users-password-dictionary-word = Jis paremtas žodyno žodžiu. Pabandykite ką nors retesnio.
 settings-users-password-too-simple = Jis per paprastas. Pailginkite jį arba įmaišykite daugiau skirtingų simbolių.
 settings-users-password-rejected = Šis slaptažodis nepriimtas. Pabandykite kitą.
-settings-users-password-minimum = { $count ->
-    [one] Naudokite bent { $count } simbolį
-    [few] Naudokite bent { $count } simbolius
-    [many] Naudokite bent { $count } simbolio
-   *[other] Naudokite bent { $count } simbolių
-}
-settings-users-password-weak = Silpnas. Ilgesnius, iš kelių žodžių sudarytus slaptažodžius sunkiau atspėti.
-settings-users-password-fair = Vidutinis. Pridėjus dar kelis simbolius, jis taps stipresnis.
-settings-users-password-strong = Stiprus
 settings-users-fingerprints = Pirštų atspaudai
 settings-users-fingerprint-add = Pridėti piršto atspaudą
 settings-users-fingerprint-add-description = Prisijunkite ir atrakinkite pirštu, užuot vedę slaptažodį

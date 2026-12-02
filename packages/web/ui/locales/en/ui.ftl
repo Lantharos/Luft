@@ -200,3 +200,13 @@ ui-sign-in-key-unverified = Your organization couldn’t confirm who made this k
 ui-sign-in-key-compromised = This model of key has a known security flaw
 ui-sign-in-managed = Your organization doesn’t allow this
 ui-sign-in-failed = That didn’t work. Try again.
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Use at least { $count } character
+   *[other] Use at least { $count } characters
+}
+ui-password-strength-weak = Weak. Longer passwords with a mix of words are harder to guess.
+ui-password-strength-fair = Fair. Adding a few more characters makes it stronger.
+ui-password-strength-strong = Strong

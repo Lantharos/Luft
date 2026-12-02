@@ -115,3 +115,13 @@ ui-passphrase-mismatch = Lykilsetningarnar passa ekki saman
 ## Encryption
 
 ui-encryption-checking = Athugar
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Notaðu að minnsta kosti { $count } staf
+   *[other] Notaðu að minnsta kosti { $count } stafi
+}
+ui-password-strength-weak = Veikt. Lengri lykilorð úr nokkrum orðum er erfiðara að giska á.
+ui-password-strength-fair = Sæmilegt. Nokkrir stafir í viðbót gera það sterkara.
+ui-password-strength-strong = Sterkt

@@ -115,3 +115,13 @@ ui-passphrase-mismatch = Les frases de pas no coincideixen
 ## Encryption
 
 ui-encryption-checking = S’està comprovant
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Feu servir com a mínim { $count } caràcter
+   *[other] Feu servir com a mínim { $count } caràcters
+}
+ui-password-strength-weak = Feble. Les contrasenyes més llargues amb diverses paraules són més difícils d’endevinar.
+ui-password-strength-fair = Acceptable. Si hi afegiu uns quants caràcters més, serà més forta.
+ui-password-strength-strong = Forta

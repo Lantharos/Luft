@@ -75,13 +75,6 @@ settings-users-password-too-similar = Das ist deinem aktuellen Passwort zu ähnl
 settings-users-password-dictionary-word = Das beruht auf einem Wörterbuchwort. Versuch etwas weniger Gebräuchliches.
 settings-users-password-too-simple = Das ist zu einfach. Mach es länger oder misch mehr Arten von Zeichen hinein.
 settings-users-password-rejected = Dieses Passwort wurde nicht akzeptiert. Versuch ein anderes.
-settings-users-password-minimum = { $count ->
-    [one] Mindestens { $count } Zeichen verwenden
-   *[other] Mindestens { $count } Zeichen verwenden
-}
-settings-users-password-weak = Schwach. Längere Passwörter aus mehreren Wörtern sind schwerer zu erraten.
-settings-users-password-fair = Mittel. Ein paar Zeichen mehr machen es stärker.
-settings-users-password-strong = Stark
 settings-users-fingerprints = Fingerabdrücke
 settings-users-fingerprint-add = Fingerabdruck hinzufügen
 settings-users-fingerprint-add-description = Mit dem Finger anmelden und entsperren, statt das Passwort einzugeben

@@ -116,3 +116,14 @@ ui-passphrase-mismatch = Pristupne fraze se ne poklapaju
 ## Encryption
 
 ui-encryption-checking = Provera
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Koristite najmanje { $count } znak
+    [few] Koristite najmanje { $count } znaka
+   *[other] Koristite najmanje { $count } znakova
+}
+ui-password-strength-weak = Slaba. Duže lozinke sastavljene od više reči teže je pogoditi.
+ui-password-strength-fair = Osrednja. Sa još nekoliko znakova biće jača.
+ui-password-strength-strong = Jaka

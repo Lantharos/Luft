@@ -1,11 +1,11 @@
 import { t } from '@luft/i18n';
 
-export interface Strength {
+export interface PasswordStrength {
 	level: 0 | 1 | 2 | 3;
 	label: string;
 }
 
-export const MINIMUM_LENGTH = 8;
+export const PASSWORD_MINIMUM = 8;
 
 const COMMON = ['password', 'passw0rd', 'qwerty', 'letmein', 'welcome', 'admin', 'iloveyou', 'monkey', 'dragon', 'abc123', '123456', '111111'];
 const SEQUENCES = ['0123456789', 'abcdefghijklmnopqrstuvwxyz', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
@@ -30,10 +30,10 @@ function predictable(password: string, names: string[]) {
 	return COMMON.some((word) => lower.includes(word)) || personal || sequence || run > password.length / 3;
 }
 
-export function measure(password: string, names: string[]): Strength {
-	if (password.length < MINIMUM_LENGTH) return { level: 0, label: t('settings-users-password-minimum', { count: MINIMUM_LENGTH }) };
+export function passwordStrength(password: string, names: string[]): PasswordStrength {
+	if (password.length < PASSWORD_MINIMUM) return { level: 0, label: t('ui-password-strength-minimum', { count: PASSWORD_MINIMUM }) };
 	const bits = password.length * Math.log2(pool(password)) - (predictable(password, names) ? 24 : 0);
-	if (bits < 40) return { level: 1, label: t('settings-users-password-weak') };
-	if (bits < 60) return { level: 2, label: t('settings-users-password-fair') };
-	return { level: 3, label: t('settings-users-password-strong') };
+	if (bits < 40) return { level: 1, label: t('ui-password-strength-weak') };
+	if (bits < 60) return { level: 2, label: t('ui-password-strength-fair') };
+	return { level: 3, label: t('ui-password-strength-strong') };
 }

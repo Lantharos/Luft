@@ -75,13 +75,6 @@ settings-users-password-too-similar = Se parece demasiado a tu contraseña actua
 settings-users-password-dictionary-word = Se basa en una palabra del diccionario. Prueba con algo menos común.
 settings-users-password-too-simple = Es demasiado sencilla. Hazla más larga o combina más tipos de caracteres.
 settings-users-password-rejected = Esta contraseña no se ha aceptado. Prueba con otra.
-settings-users-password-minimum = { $count ->
-    [one] Usa al menos { $count } carácter
-   *[other] Usa al menos { $count } caracteres
-}
-settings-users-password-weak = Débil. Las contraseñas más largas que combinan varias palabras son más difíciles de adivinar.
-settings-users-password-fair = Aceptable. Añadir unos pocos caracteres más la hace más segura.
-settings-users-password-strong = Segura
 settings-users-fingerprints = Huellas dactilares
 settings-users-fingerprint-add = Añadir una huella
 settings-users-fingerprint-add-description = Inicia sesión y desbloquea con el dedo en lugar de escribir la contraseña

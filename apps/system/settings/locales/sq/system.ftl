@@ -75,13 +75,6 @@ settings-users-password-too-similar = Ky është shumë i ngjashëm me fjalëkal
 settings-users-password-dictionary-word = Ky bazohet në një fjalë fjalori. Provo diçka më pak të zakonshme.
 settings-users-password-too-simple = Ky është shumë i thjeshtë. Bëje më të gjatë ose përziej më shumë lloje karakteresh.
 settings-users-password-rejected = Ky fjalëkalim nuk u pranua. Provo një tjetër.
-settings-users-password-minimum = { $count ->
-    [one] Përdor të paktën { $count } karakter
-   *[other] Përdor të paktën { $count } karaktere
-}
-settings-users-password-weak = I dobët. Fjalëkalimet më të gjata me disa fjalë të përziera merren me mend më vështirë.
-settings-users-password-fair = Mesatar. Disa karaktere më shumë e bëjnë më të fortë.
-settings-users-password-strong = I fortë
 settings-users-fingerprints = Gjurmët e gishtave
 settings-users-fingerprint-add = Shto një gjurmë gishti
 settings-users-fingerprint-add-description = Hyr dhe zhblloko me gisht në vend që të shkruash fjalëkalimin

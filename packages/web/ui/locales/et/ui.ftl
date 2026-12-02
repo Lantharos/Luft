@@ -128,3 +128,14 @@ ui-recovery-key-check-title = Kontrolli, mida oled üles tähendanud
 ui-recovery-key-word = { $number }. sõna
 ui-recovery-key-word-wrong = See pole { $number }. sõna
 ui-recovery-key-check = Sisesta { $first }., { $second }. ja { $third }. sõna oma paberilt või salasõnalaekast. Igaühe puhul piisab neljast tähest.
+
+## Password strength
+
+ui-password-strength-minimum =
+    { $count ->
+        [one] Kasuta vähemalt { $count } märki
+       *[other] Kasuta vähemalt { $count } märki
+    }
+ui-password-strength-weak = Nõrk. Pikemaid ja mitmest sõnast koosnevaid salasõnu on raskem ära arvata.
+ui-password-strength-fair = Rahuldav. Mõne märgi lisamine muudab selle tugevamaks.
+ui-password-strength-strong = Tugev

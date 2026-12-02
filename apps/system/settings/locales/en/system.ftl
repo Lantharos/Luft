@@ -88,13 +88,6 @@ settings-users-password-dictionary-word = This is based on a dictionary word. Tr
 settings-users-password-too-simple = This is too simple. Make it longer or mix in more kinds of characters.
 settings-users-password-contains-name = This contains your name. Try something others couldn’t guess.
 settings-users-password-rejected = This password wasn’t accepted. Try a different one.
-settings-users-password-minimum = { $count ->
-    [one] Use at least { $count } character
-   *[other] Use at least { $count } characters
-}
-settings-users-password-weak = Weak. Longer passwords with a mix of words are harder to guess.
-settings-users-password-fair = Fair. Adding a few more characters makes it stronger.
-settings-users-password-strong = Strong
 settings-users-fingerprints = Fingerprints
 settings-users-fingerprint-add = Add a fingerprint
 settings-users-fingerprint-add-description = Sign in and unlock without typing your password

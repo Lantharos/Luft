@@ -118,3 +118,16 @@ ui-passphrase-mismatch = Níl na frásaí faire mar a chéile
 ## Encryption
 
 ui-encryption-checking = Á sheiceáil
+
+## Password strength
+
+ui-password-strength-minimum = { $count ->
+    [one] Úsáid { $count } charachtar ar a laghad
+    [two] Úsáid { $count } charachtar ar a laghad
+    [few] Úsáid { $count } charachtar ar a laghad
+    [many] Úsáid { $count } gcarachtar ar a laghad
+   *[other] Úsáid { $count } carachtar ar a laghad
+}
+ui-password-strength-weak = Lag. Is deacra pasfhocail níos faide a bhfuil meascán focal iontu a thomhas.
+ui-password-strength-fair = Measartha. Déanfaidh cúpla carachtar eile níos láidre é.
+ui-password-strength-strong = Láidir

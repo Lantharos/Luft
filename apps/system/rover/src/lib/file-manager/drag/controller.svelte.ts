@@ -8,12 +8,14 @@ import { dropKey, TRASH_DROP_PATH, tabDropKey, type DropTarget } from './drop-ta
 const TAB_SWITCH_DELAY_MS = 450;
 const SPRING_DELAY_MS = 700;
 const SPRING_SCOPES = ['entry:', 'sidebar:', 'pathbar:'];
+const LEAVE_GRACE_MS = 120;
 
 export class DragController {
 	#manager: FileManager;
 	#pendingTab: { id: string; timer: ReturnType<typeof setTimeout> } | null = null;
 	#spring: { key: string; timer: ReturnType<typeof setTimeout> } | null = null;
 	#committed = false;
+	#leaving: ReturnType<typeof setTimeout> | undefined;
 
 	dragging = $state(false);
 	paths = $state.raw<string[]>([]);
@@ -37,6 +39,7 @@ export class DragController {
 	};
 
 	end = () => {
+		clearTimeout(this.#leaving);
 		this.dragging = false;
 		this.anchor = null;
 		this.paths = [];
@@ -50,7 +53,8 @@ export class DragController {
 	};
 
 	leave = () => {
-		this.target = null;
+		clearTimeout(this.#leaving);
+		this.#leaving = setTimeout(() => (this.target = null), LEAVE_GRACE_MS);
 	};
 
 	overEntry = (event: DragEvent, entry?: FileEntry, key?: string) => {
@@ -121,6 +125,7 @@ export class DragController {
 	#accept(event: DragEvent, target: DropTarget, effect: DataTransfer['dropEffect']) {
 		event.preventDefault();
 		event.stopPropagation();
+		clearTimeout(this.#leaving);
 		this.target = target;
 		if (event.dataTransfer) event.dataTransfer.dropEffect = effect;
 		this.#prime(target);

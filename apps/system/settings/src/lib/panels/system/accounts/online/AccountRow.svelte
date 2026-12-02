@@ -2,9 +2,11 @@
 	import { t } from '@luft/i18n';
 	import { bytes, Dialog, Row, Spinner, TextField } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
-	import type { Account, Drive } from '#lib/bindings.js';
+	import type { Account, Drive, Service } from '#lib/bindings.js';
 	import { remove } from './api';
+	import AppPasswordDialog from './AppPasswordDialog.svelte';
 	import { provider } from './providers';
+	import ServicesChoice from './ServicesChoice.svelte';
 
 	interface Props {
 		account: Account;
@@ -20,9 +22,11 @@
 	let removing = $state(false);
 	let unsynced = $state(false);
 	let problem = $state('');
+	let askingPassword = $state<Service[] | null>(null);
 
 	let info = $derived(provider(account.provider));
 	let signInAgain = $derived(account.standing.kind === 'signInAgain');
+	let files = $derived(account.services.includes('files'));
 	let folder = $derived(drive?.path.replace(/^\/(home|var\/home)\/[^/]+/, '~') ?? `~/Cloud/${account.name}`);
 
 	function status() {
@@ -58,6 +62,15 @@
 		unsynced = false;
 	}
 
+	async function use(services: Service[]) {
+		if (account.provider === 'icloud' && services.includes('calendars') && !account.services.includes('calendars')) {
+			askingPassword = services;
+			return;
+		}
+		problem = '';
+		await commands.accountsSetServices({ account: account.id, services, password: '' }).catch((reason) => (problem = String(reason)));
+	}
+
 	async function forget() {
 		removing = true;
 		problem = '';
@@ -80,9 +93,14 @@
 			<p class="text-[13px] leading-relaxed text-[var(--danger)]">{account.standing.reason}</p>
 		{/if}
 		<TextField bind:value={name} label={t('settings-accounts-name')} showLabel onkeydown={(event) => event.key === 'Enter' && void saveName()} />
+		{#if info.services.length > 1}
+			<ServicesChoice offered={info.services} chosen={account.services} onchange={use} />
+		{/if}
 		<dl class="details">
-			<dt>{t('settings-accounts-folder')}</dt>
-			<dd class="select-text">{folder}</dd>
+			{#if files}
+				<dt>{t('settings-accounts-folder')}</dt>
+				<dd class="select-text">{folder}</dd>
+			{/if}
 			{#if account.server}
 				<dt>{t('settings-accounts-server')}</dt>
 				<dd class="select-text">{account.server}</dd>
@@ -91,14 +109,16 @@
 				<dt>{t('settings-accounts-storage')}</dt>
 				<dd>{t('settings-accounts-storage-used', { used: bytes(drive.usage.used), total: bytes(drive.usage.total) })}</dd>
 			{/if}
-			<dt>{t('settings-accounts-on-device')}</dt>
-			<dd>{drive?.kept.length ? t('settings-accounts-kept', { count: drive.kept.length }) : t('settings-accounts-on-demand')}</dd>
+			{#if files}
+				<dt>{t('settings-accounts-on-device')}</dt>
+				<dd>{drive?.kept.length ? t('settings-accounts-kept', { count: drive.kept.length }) : t('settings-accounts-on-demand')}</dd>
+			{/if}
 		</dl>
 		{#if problem}
 			<p class="text-[12.5px] text-[var(--danger)]">{problem}</p>
 		{/if}
 		{#if confirming}
-			<p class="text-[12.5px] text-[var(--text-muted)]">{t('settings-accounts-remove-note', { provider: info.name })}</p>
+			<p class="text-[12.5px] text-[var(--text-muted)]">{t(files ? 'settings-accounts-remove-note' : 'settings-accounts-remove-calendars-note', { provider: info.name })}</p>
 		{/if}
 		{#snippet actions()}
 			{#if signInAgain}
@@ -115,6 +135,10 @@
 			{/if}
 		{/snippet}
 	</Dialog>
+{/if}
+
+{#if askingPassword}
+	<AppPasswordDialog {account} services={askingPassword} onclose={() => (askingPassword = null)} />
 {/if}
 
 {#if unsynced}

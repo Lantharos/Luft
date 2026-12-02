@@ -363,8 +363,8 @@ settings-accounts-refused = Accounts didn’t recognise Settings
     .description = Close Settings and open it again
 settings-accounts-failed = Accounts couldn’t be loaded
 settings-accounts-online = Online accounts
-    .description = Each account becomes a folder in Cloud, and files download when you open them.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud or WebDAV
+    .description = Files from an account show in a folder in Cloud and download when you open them. Its calendars show beside the clock.
+settings-accounts-add-description = iCloud, Google, OneDrive, Dropbox, Nextcloud, WebDAV or CalDAV
 
 ## Accounts: an account's row
 
@@ -406,6 +406,17 @@ settings-accounts-remove-confirm = Remove from this computer
 settings-accounts-removing = Removing
 # $provider is the service's name, like "OneDrive"
 settings-accounts-remove-note = Your files stay in { $provider }. Changes made here are sent up first.
+# For an account used only for calendars; $provider is the service's name, like "Google"
+settings-accounts-remove-calendars-note = Your calendars stay in { $provider }.
+# Above switches for what an account is used for
+settings-accounts-use-for = Use for
+settings-accounts-use-files = Files
+settings-accounts-use-calendars = Calendars
+# Dialog title when turning on iCloud calendars
+settings-accounts-icloud-calendars = iCloud calendars
+    .description = Apple lets calendars in only with an app-specific password. Make one at account.apple.com, under Sign-In and Security.
+settings-accounts-app-specific-password = App-specific password for calendars
+settings-accounts-error-app-specific-password = Enter the app-specific password
 
 ## Accounts: providers
 
@@ -414,6 +425,8 @@ settings-accounts-provider-onedrive = A personal, work or school Microsoft accou
 settings-accounts-provider-dropbox = A Dropbox account, in your browser
 settings-accounts-provider-nextcloud = Your own or your organization’s server
 settings-accounts-provider-webdav = Any server that speaks WebDAV
+settings-accounts-provider-google = Google Calendar, in your browser
+settings-accounts-provider-caldav = Any calendar server, such as Fastmail or your own
 
 ## Accounts: signing in
 
@@ -460,6 +473,34 @@ settings-accounts-text-me = Text me a code instead
 settings-accounts-choose-phone = Which number should Apple text the code to?
     .description = Send a text message
 settings-accounts-approve = Your Apple Account uses Advanced Data Protection. Approve the request on your iPhone, iPad or Mac to let this computer open iCloud Drive.
+
+## Accounts: calendars
+
+settings-calendars = Calendars
+# The calendar kept on this computer
+settings-calendars-personal = Personal
+settings-calendars-on-this-computer = On this computer
+settings-calendars-name = Name
+settings-calendars-name-placeholder = From the calendar
+settings-calendars-color = Color
+settings-calendars-color-blue = Blue
+settings-calendars-color-teal = Teal
+settings-calendars-color-green = Green
+settings-calendars-color-amber = Amber
+settings-calendars-color-red = Red
+settings-calendars-color-pink = Pink
+settings-calendars-color-purple = Purple
+settings-calendars-color-brown = Brown
+# A color the calendar came with from its server
+settings-calendars-color-own = Its own color
+settings-calendars-show = Show its events
+settings-calendars-subscribe = Subscribe to a calendar
+settings-calendars-subscription = Calendar subscription
+    .description = Holidays, sports or anything else published as a calendar address
+settings-calendars-address = Address
+settings-calendars-error-address = Enter the calendar’s address
+settings-calendars-subscribe-confirm = Subscribe
+settings-calendars-unsubscribe = Unsubscribe
 
 ## Apps
 

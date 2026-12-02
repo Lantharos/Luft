@@ -1,18 +1,21 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
 	import { t } from '@luft/i18n';
+	import Link from '@luft/symbols/icons/link';
 	import { Choice, Dialog, PasswordField, TextField } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
-	import type { Account, Credentials, Step } from '#lib/bindings.js';
+	import type { Account, Credentials, Service, Step } from '#lib/bindings.js';
 	import { PROVIDERS, provider as providerOf, type ProviderInfo } from './providers';
+	import ServicesChoice from './ServicesChoice.svelte';
 	import SignInFlow from './SignInFlow.svelte';
 
 	interface Props {
 		again?: Account;
 		onclose: () => void;
+		onsubscribe?: () => void;
 	}
 
-	let { again, onclose }: Props = $props();
+	let { again, onclose, onsubscribe }: Props = $props();
 
 	type Stage = 'choose' | 'details' | 'flow';
 
@@ -24,20 +27,33 @@
 	let user = $state(initial?.user ?? '');
 	let password = $state('');
 	let appPassword = $state(false);
+	let services = $state<Service[]>(initial?.services ?? []);
+	let calendarPassword = $state('');
 	let session = $state('');
 	let step = $state<Step>({ step: 'working' });
 	let code = $state('');
 	let error = $state('');
 	let flow = $state<SignInFlow>();
 
+	let icloudCalendars = $derived(!again && chosen?.id === 'icloud' && services.includes('calendars'));
 	let needsPassword = $derived(chosen?.signIn === 'password' || chosen?.signIn === 'apple' || (chosen?.signIn === 'nextcloud' && appPassword));
 	let canCode = $derived(step.step === 'code' && code.replace(/\D/g, '').length === 6);
 	let title = $derived(again ? t('settings-accounts-sign-in-again-title', { account: again.name }) : chosen ? chosen.name : t('settings-page-add-account'));
 	let description = $derived(again?.standing.kind === 'signInAgain' && stage !== 'flow' ? again.standing.reason : undefined);
 
 	$effect(() => {
-		if (step.step === 'done') onclose();
+		if (step.step === 'done') void finish(step.account);
 	});
+
+	async function finish(account: string) {
+		if (!icloudCalendars) return onclose();
+		try {
+			await commands.accountsSetServices({ account, services, password: calendarPassword });
+			onclose();
+		} catch (reason) {
+			step = { step: 'failed', message: String(reason) };
+		}
+	}
 
 	onDestroy(() => {
 		if (session && !['done', 'failed'].includes(step.step)) void commands.accountsCancel({ session });
@@ -48,6 +64,7 @@
 
 	function choose(info: ProviderInfo) {
 		chosen = info;
+		services = info.services;
 		error = '';
 		stage = 'details';
 	}
@@ -55,13 +72,13 @@
 	function credentials(): Credentials {
 		switch (chosen!.signIn) {
 			case 'apple':
-				return { user: user.trim(), password };
+				return { user: user.trim(), password, services };
 			case 'nextcloud':
-				return appPassword ? { server: server.trim(), user: user.trim(), password } : { server: server.trim() };
+				return appPassword ? { server: server.trim(), user: user.trim(), password, services } : { server: server.trim(), services };
 			case 'password':
-				return { server: server.trim(), user: user.trim(), password };
+				return { server: server.trim(), user: user.trim(), password, services };
 			case 'browser':
-				return {};
+				return { services };
 		}
 	}
 
@@ -70,6 +87,7 @@
 		if (!again && (kind === 'nextcloud' || kind === 'password') && !server.trim()) return t('settings-accounts-error-server');
 		if (!again && needsPassword && !user.trim()) return kind === 'apple' ? t('settings-accounts-error-apple-account') : t('settings-accounts-error-user');
 		if (needsPassword && !password) return t('settings-accounts-error-password');
+		if (icloudCalendars && !calendarPassword) return t('settings-accounts-error-app-specific-password');
 		return '';
 	}
 
@@ -112,11 +130,17 @@
 				{#each PROVIDERS as info (info.id)}
 					<Choice icon={info.icon} title={info.name} description={t(info.description)} onclick={() => choose(info)} />
 				{/each}
+				{#if onsubscribe}
+					<Choice icon={Link} title={t('settings-calendars-subscription')} description={t('settings-calendars-subscription.description')} onclick={onsubscribe} />
+				{/if}
 			</div>
 		{:else if stage === 'details' && chosen}
+			{#if !again && chosen.services.length > 1}
+				<ServicesChoice offered={chosen.services} chosen={services} onchange={(next) => (services = next)} />
+			{/if}
 			{#if chosen.signIn === 'browser'}
 				<p class="text-[14px] leading-relaxed text-[var(--text-soft)]">
-					{t('settings-accounts-browser', { provider: chosen.id === 'onedrive' ? 'Microsoft' : 'Dropbox' })}
+					{t('settings-accounts-browser', { provider: chosen.id === 'onedrive' ? 'Microsoft' : chosen.name })}
 				</p>
 			{:else if chosen.signIn === 'apple'}
 				{#if again}
@@ -128,13 +152,17 @@
 				<p class="text-[12.5px] leading-relaxed text-[var(--text-muted)]">
 					{t('settings-accounts-apple-note')}
 				</p>
+				{#if icloudCalendars}
+					<PasswordField bind:value={calendarPassword} label={t('settings-accounts-app-specific-password')} showLabel autocomplete="off" />
+					<p class="text-[12.5px] leading-relaxed text-[var(--text-muted)]">{t('settings-accounts-icloud-calendars.description')}</p>
+				{/if}
 			{:else}
 				{#if !again}
 					<TextField
 						bind:value={server}
 						label={t('settings-accounts-server')}
 						showLabel
-						placeholder={chosen.signIn === 'nextcloud' ? 'cloud.example.com' : 'https://dav.example.com/files'}
+						placeholder={chosen.placeholder ?? 'cloud.example.com'}
 						type="url"
 						inputmode="url"
 					/>
@@ -149,7 +177,8 @@
 					<button type="button" class="plain-button self-start" onclick={() => (appPassword = true)}>{t('settings-accounts-use-app-password')}</button>
 				{/if}
 			{/if}
-		{:else if stage === 'flow'}
+		{/if}
+		{#if stage === 'flow'}
 			<SignInFlow bind:this={flow} {session} providerName={chosen!.name} bind:step bind:code />
 		{/if}
 		{#if error}
@@ -160,7 +189,7 @@
 		{#if stage === 'choose'}
 			<button type="button" class="button" onclick={onclose}>{t('settings-accounts-cancel')}</button>
 		{:else if stage === 'details'}
-			<button type="button" class="button" onclick={again ? onclose : () => ((stage = 'choose'), (appPassword = false))}>{again ? t('settings-accounts-cancel') : t('settings-accounts-back')}</button>
+			<button type="button" class="button" onclick={again ? onclose : () => ((stage = 'choose'), (chosen = null), (appPassword = false))}>{again ? t('settings-accounts-cancel') : t('settings-accounts-back')}</button>
 			<button type="button" class="button primary" onclick={start}>
 				{chosen?.signIn === 'browser' || (chosen?.signIn === 'nextcloud' && !appPassword) ? t('settings-accounts-continue-in-browser') : t('settings-accounts-sign-in')}
 			</button>

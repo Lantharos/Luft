@@ -27,6 +27,7 @@ uzers.workspace = true
 liblzma.workspace = true
 libpulse-binding.workspace = true
 luft-accounts = { workspace = true, features = ["default"] }
+luft-calendar.workspace = true
 luft-app = { workspace = true, features = ["apps", "folders", "fonts", "ibus", "launch", "recovery", "watch"] }
 luft-dbus-macros.workspace = true
 luft-disks.workspace = true

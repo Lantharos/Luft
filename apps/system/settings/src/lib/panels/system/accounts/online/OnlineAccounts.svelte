@@ -6,11 +6,13 @@
 	import { commands, events } from '#lib/bindings.js';
 	import type { Account, OnlineAccounts } from '#lib/bindings.js';
 	import { app } from '#lib/state/app.svelte.js';
+	import SubscribeDialog from '../calendars/SubscribeDialog.svelte';
 	import AccountRow from './AccountRow.svelte';
 	import SignInDialog from './SignInDialog.svelte';
 
 	let online = $state<OnlineAccounts | undefined>();
 	let adding = $state(false);
+	let subscribing = $state(false);
 	let again = $state<Account | null>(null);
 
 	const stop = events.accountsChanged((snapshot) => (online = { state: 'ready', snapshot }));
@@ -51,7 +53,11 @@
 {/if}
 
 {#if adding}
-	<SignInDialog onclose={() => (adding = false)} />
+	<SignInDialog onclose={() => (adding = false)} onsubscribe={() => ((adding = false), (subscribing = true))} />
+{/if}
+
+{#if subscribing}
+	<SubscribeDialog onclose={() => (subscribing = false)} />
 {/if}
 
 {#if again}

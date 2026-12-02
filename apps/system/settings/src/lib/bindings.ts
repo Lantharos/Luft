@@ -41,6 +41,11 @@ export const commands = {
 		account: string,
 		name: string,
 	}, options?: CallOptions) => invoke<null>("accounts_rename", params, options),
+	accountsSetServices: (params: {
+		account: string,
+		services: Service[],
+		password: string,
+	}, options?: CallOptions) => invoke<null>("accounts_set_services", params, options),
 	accountsSignIn: (params: {
 		provider: Provider,
 		credentials: Credentials,
@@ -207,6 +212,18 @@ export const commands = {
 		timeout: number,
 	}, options?: CallOptions) => invoke<null>("bluetooth_set_visible", params, options),
 	bluetoothWindows: (options?: CallOptions) => invoke<WindowsDevice[]>("bluetooth_windows", {}, options),
+	calendars: (options?: CallOptions) => invoke<CalendarInfo[]>("calendars", {}, options),
+	calendarsChange: (params: {
+		calendar: string,
+		change: CalendarChange,
+	}, options?: CallOptions) => invoke<null>("calendars_change", params, options),
+	calendarsRemove: (params: {
+		calendar: string,
+	}, options?: CallOptions) => invoke<null>("calendars_remove", params, options),
+	calendarsSubscribe: (params: {
+		url: string,
+		title: string,
+	}, options?: CallOptions) => invoke<string>("calendars_subscribe", params, options),
 	confinement: (options?: CallOptions) => invoke<Confinement | null>("confinement", {}, options),
 	crashReportsChoose: (params: {
 		choice: string,
@@ -730,6 +747,7 @@ export const events = {
 	bluetoothCancel: (callback: (payload: null) => void) => listen<null>("bluetooth.cancel", callback),
 	bluetoothChanged: (callback: (payload: Bluetooth) => void) => listen<Bluetooth>("bluetooth.changed", callback),
 	bluetoothRequest: (callback: (payload: PairingRequest) => void) => listen<PairingRequest>("bluetooth.request", callback),
+	calendarsChanged: (callback: (payload: CalendarInfo[]) => void) => listen<CalendarInfo[]>("calendars.changed", callback),
 	datetimeChanged: (callback: (payload: Clock) => void) => listen<Clock>("datetime.changed", callback),
 	dictationChanged: (callback: (payload: Overview) => void) => listen<Overview>("dictation.changed", callback),
 	displayBrightness: (callback: (payload: Brightness) => void) => listen<Brightness>("display.brightness", callback),
@@ -977,6 +995,24 @@ export type Brightness = {
 
 export type BrightnessControl = { state: "ready"; level: number } | { state: "unresponsive" } | { state: "unsupported" };
 
+export type CalendarChange = {
+	title?: string | null,
+	color?: string | null,
+	shown?: boolean | null,
+};
+
+export type CalendarInfo = {
+	id: string,
+	title: string,
+	/**  `#rrggbb`. */
+	color: string,
+	shown: boolean,
+	writable: boolean,
+	source: Source,
+	/**  Why the calendar couldn't be brought up to date the last time, in English. */
+	problem: string | null,
+};
+
 export type Capacity = {
 	full: number,
 	design: number,
@@ -1063,6 +1099,8 @@ export type Credentials = {
 	server?: string | null,
 	user?: string | null,
 	password?: string | null,
+	/**  What the account is for; all its provider offers when empty. */
+	services?: Service[],
 };
 
 export type CursorTheme = {
@@ -1940,7 +1978,7 @@ export type Protection = {
 
 export type Protocol = "tcp" | "udp";
 
-export type Provider = "onedrive" | "dropbox" | "icloud" | "nextcloud" | "webdav";
+export type Provider = "onedrive" | "dropbox" | "icloud" | "nextcloud" | "webdav" | "google" | "caldav";
 
 export type Purpose = "authority" | "client" | "key";
 
@@ -2034,7 +2072,7 @@ export type SecureBoot = "on" | "off" | "setup" | "unsupported";
 
 export type Security = "open" | "owe" | "wep" | "psk" | "sae" | "enterprise";
 
-export type Service = "files";
+export type Service = "files" | "calendars";
 
 export type SettingChange = {
 	schema: string,
@@ -2149,6 +2187,15 @@ export type SoundSnapshot = {
 	defaultOutput: string,
 	defaultInput: string,
 };
+
+/**  Where a calendar comes from. */
+export type Source = 
+/**  Kept on this computer only. */
+{ kind: "local" } | 
+/**  One of an online account's calendars, `name` being the account's. */
+{ kind: "account"; account: string; name: string } | 
+/**  A calendar read from an address, such as a `.ics` subscription. */
+{ kind: "subscription"; url: string };
 
 export type Ssh = {
 	socket: string,

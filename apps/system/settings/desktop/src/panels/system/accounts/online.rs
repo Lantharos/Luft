@@ -3,7 +3,7 @@ use std::sync::Once;
 
 use futures_util::StreamExt;
 use luft_accounts::client::{self, Refused, Signal};
-use luft_accounts::types::{Account, Answer, Credentials, Drive, Provider, Step};
+use luft_accounts::types::{Account, Answer, Credentials, Drive, Provider, Service, Step};
 use luft_app::{Commands, Empty, Events, launch};
 use luft_i18n::t;
 use sabine::{BridgeEvent, SabineWindow};
@@ -71,6 +71,13 @@ struct SignInSession {
 struct Answering {
     session: String,
     answer: Answer,
+}
+
+#[derive(Deserialize, Type)]
+struct ServicesChoice {
+    account: String,
+    services: Vec<Service>,
+    password: String,
 }
 
 #[derive(Deserialize, Type)]
@@ -199,6 +206,14 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command_async(
             "accounts_rename",
             |AccountRename { account, name }| async move { client::rename(&account, &name).await },
+        )
+        .command_async(
+            "accounts_set_services",
+            |ServicesChoice {
+                 account,
+                 services,
+                 password,
+             }| async move { client::set_services(&account, &services, &password).await },
         )
         .command_async("accounts_remove", remove)
         .command("accounts_open", open)

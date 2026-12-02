@@ -152,10 +152,6 @@ name = "Playthings"
 files = ["extensions/playthings/locales/{lang}/*.ftl"]
 
 [[areas]]
-name = "Pult"
-files = ["extensions/pult/locales/{lang}/*.ftl"]
-
-[[areas]]
 name = "Reminders"
 files = ["extensions/reminders/locales/{lang}/*.ftl"]
 

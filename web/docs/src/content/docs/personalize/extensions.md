@@ -1,6 +1,6 @@
 ---
 title: Extensions
-description: Seasons, Strays, Playthings, Keystrokes, Phosphor, Soundscapes, Focus, Reminders, Pult and other extensions that add to the desktop, and how to turn them off, set them up or remove them.
+description: Seasons, Strays, Playthings, Keystrokes, Phosphor, Soundscapes, Focus, Reminders and other extensions that add to the desktop, and how to turn them off, set them up or remove them.
 sidebar:
   order: 5
 asks:
@@ -38,7 +38,7 @@ asks:
   - { ask: work timer, to: focus }
 ---
 
-Extensions add to the desktop: something on the wallpaper, a tile in quick settings, a button on the taskbar, results in search. You find them in [Schelf](/apps/schelf/), such as Seasons, [Strays](/personalize/strays/), [Playthings](/personalize/playthings/), [Keystrokes](/personalize/keystrokes/), Phosphor, Soundscapes, Focus, [Reminders](/personalize/reminders/) and Pult.
+Extensions add to the desktop: something on the wallpaper, a tile in quick settings, a button on the taskbar, results in search. You find them in [Schelf](/apps/schelf/), such as Seasons, [Strays](/personalize/strays/), [Playthings](/personalize/playthings/), [Keystrokes](/personalize/keystrokes/), Phosphor, Soundscapes, Focus and [Reminders](/personalize/reminders/).
 
 **Settings → Extensions** lists them. The switch next to each turns it on or off; opening one shows what it can do, its own settings while it's on, and **Remove**.
 
@@ -128,12 +128,3 @@ During a session, banners and notification sounds wait. Urgent notifications and
 
 **Super+Alt+F** starts or ends a session. In Settings → Extensions → Focus you choose the length a session starts with, and whether it holds notifications back and plays Soundscapes.
 
-## Pult
-
-Pult puts how much is waiting in your [Pult](https://pult.sh) inboxes on the taskbar, tells you about urgent items with a notification, and finds your items when you search in Gust.
-
-To sign in, open Settings → Extensions → Pult and choose **Sign in**. Pult opens in your browser with a code; check that it matches the one in Settings and confirm. The extension can then see your inboxes in every project you're in, but can't change anything, and it keeps its sign-in in your keyring. You can sign it out in Settings, or from Pult under Settings → Security.
-
-Pult checks for new items every minute while you're signed in and the screen is unlocked, every three minutes on battery, and not at all while the power saver is on. Clicking it on the taskbar checks right away. If Pult can't be reached, it says so and tries again by itself, less and less often, or when you choose **Try again**.
-
-Clicking it on the taskbar lists urgent items and every inbox with something waiting, each opening in Pult. Choose whether the number counts everything waiting or only what you haven't read, and whether it hides when nothing waits. Urgent items show even during Do Not Disturb and focus sessions; turn off **Notify about urgent items** if you'd rather just see the count.

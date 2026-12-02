@@ -432,6 +432,17 @@ const timer = ext.widgets.add({
 });
 ```
 
+## calendar
+
+`calendar.events(start, end)` resolves to the events of the calendars people show, from their accounts, subscriptions and other extensions, that overlap `start` to `end`, soonest first. Each repeat of a repeating event is an event of its own. An event has `id`, `calendarId`, `title`, `start` and `end` in milliseconds since 1970, `allDay`, `color`, and `location` and `joinUrl` when it has them. `calendar.calendars()` resolves to `{ id, title, color, writable }` for each, and `calendar.onChanged(changed)` says when calendars or events change.
+
+`calendar.provide({ title, color, events })` shows a calendar of the extension's own beside them, in the notification center and to other extensions, until it's disposed or the extension is turned off. Its events are `{ id, title, start, end, allDay?, location?, joinUrl? }`, each repeat its own, with `id` unique within the calendar. `update(changes)` changes the title, the color or the events, which replace the ones shown before.
+
+```ts
+const own = ext.calendar.provide({ title: ext.t('reminders'), color: '#f5a524', events: dated() });
+reminders.onChanged(() => own.update({ events: dated() }));
+```
+
 ## helper
 
 `helper.start(args?)` starts the program `[helper]` names, in the extension's folder and with `LUFT_EXTENSION_DIR` set to it. The process has `running`, `write(line)` to its standard input, `onLine(received)` for lines it prints, `onExit(exited)`, `close()` to close its input so it can finish, and `dispose()` to stop it. Kestrel stops it when the extension is turned off, and Settings counts what it uses.

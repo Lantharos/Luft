@@ -31,6 +31,8 @@ Sign in to a cloud service once in Settings, under **Accounts**, and its files a
 | Nextcloud | The server's address, then in your browser, or with a user name and app password |
 | WebDAV | The server's address, user name and password |
 
+An account can also bring its calendars; choose what it's used for when adding it or by opening it in Settings. [Calendars](/desktop/calendars/) covers those.
+
 Nextcloud and WebDAV servers need an address that starts with `https://`, so your password is protected on the way.
 
 Passwords and sign-in tokens are kept in [Luft Keyring](/files/keyring/) and never written to a file. Removing an account removes its keyring entry and the copies on this computer; the files stay in the cloud. Anything changed here is sent up first, and while that can't be done, for example without a connection, the account stays until you choose to remove it anyway.
@@ -71,7 +73,7 @@ Right-click a file or folder in a OneDrive, Dropbox or Nextcloud drive and open 
 ## iCloud Drive
 
 - Apple asks you to confirm it's you about once a month. When that happens, a notification and Settings ask you to sign in again; it only takes the code from your Apple device.
-- App-specific passwords don't work. Use your Apple Account password.
+- App-specific passwords don't work for signing in. Use your Apple Account password; calendars need an app-specific password as well, see [Calendars](/desktop/calendars/#adding-calendars).
 - With Advanced Data Protection on, iCloud Drive only works outside Apple devices when **Access iCloud Data on the Web** is on. On an iPhone it's in Settings, your name, iCloud. After turning it on, sign in again and approve the request on your iPhone.
 
 ## Renaming and folders

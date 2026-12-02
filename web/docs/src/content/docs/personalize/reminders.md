@@ -60,6 +60,8 @@ Say "by" and a date, or start with "goal:", and you have a goal. Once its date p
 
 ## Calendars
 
+Dated reminders and birthdays also show among your [calendars](/desktop/calendars/), in the notification center.
+
 **Settings → Extensions → Reminders** can import an `.ics` file and export your reminders as one, to move them to or from a calendar app. Importing leaves out past events and finished tasks, and importing the same file twice changes nothing. Repeating events keep repeating, and times in other time zones become local time.
 
 Your reminders stay on your computer and are never sent anywhere. Removing the extension deletes them, so export them first if you want to keep them.

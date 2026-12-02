@@ -63,7 +63,7 @@ Luft's apps are built with [Sabine](https://github.com/Lantharos/Sabine): a Svel
 
 ## The services
 
-Apps reach the system through D-Bus services in `services` and `security` that run with only the rights they need: `com.lantharos.Updater1` for updates, `com.lantharos.Packages1` for system packages, `com.lantharos.Trust1` for trustd, `com.lantharos.Installer1` for the installer, `com.lantharos.Accounts1` for cloud drives, and `com.lantharos.Windows1` for Windows on the same computer. Each checks polkit for what it changes, and says why a call failed the way [D-Bus interfaces](/developers/desktop/dbus/#errors) describes.
+Apps reach the system through D-Bus services in `services` and `security` that run with only the rights they need: `com.lantharos.Updater1` for updates, `com.lantharos.Packages1` for system packages, `com.lantharos.Trust1` for trustd, `com.lantharos.Installer1` for the installer, `com.lantharos.Accounts1` for online accounts and cloud drives, `com.lantharos.Calendar1` for [calendars](/developers/system/calendars/), and `com.lantharos.Windows1` for Windows on the same computer. Each checks polkit for what it changes, and says why a call failed the way [D-Bus interfaces](/developers/desktop/dbus/#errors) describes.
 
 Every name is in the `com.lantharos` namespace: app IDs such as `com.lantharos.rover`, GSettings schemas such as `com.lantharos.kestrel`, and D-Bus names such as `com.lantharos.Kestrel`.
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { menu as sabineMenu, spellcheck, type MenuContext, type MenuRole } from '@lantharos/sabine';
+	import { clipboard, menu as sabineMenu, spellcheck, type MenuContext, type MenuRole } from '@lantharos/sabine';
 	import BookPlus from '@luft/symbols/icons/book-plus';
 	import ClipboardPaste from '@luft/symbols/icons/clipboard-paste';
 	import Copy from '@luft/symbols/icons/copy';
@@ -29,6 +29,11 @@
 
 	const run = (role: MenuRole) => choose(() => sabineMenu.run(role));
 	const selectAll = () => choose(() => editorSelectsAll() || sabineMenu.run('selectAll'));
+
+	function copySelection(text: string) {
+		const copied = clipboard.write({ 'text/plain': text });
+		choose(() => copied);
+	}
 </script>
 
 {#if shown}
@@ -77,7 +82,7 @@
 				<span>{t('ui-edit-select-all')}</span>
 			</MenuItem>
 		{:else}
-			<MenuItem onclick={() => run('copy')}>
+			<MenuItem onclick={() => copySelection(context.selection)}>
 				<Copy size={16} />
 				<span>{t('ui-edit-copy')}</span>
 			</MenuItem>

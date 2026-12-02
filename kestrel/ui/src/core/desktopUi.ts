@@ -31,6 +31,7 @@ import { setTaskbarBlurHeld } from '../desktop/panel/preferences/taskbarLook.js'
 import { Extensions } from '../extensions/extensions.js';
 import { createPost, type Post } from '../system/connectivity/post/post.js';
 import { createPrinting, type Printing } from '../system/printing/printing.js';
+import { CalendarReminders } from '../surfaces/notifications/calendar/reminders.js';
 import { afterMotion, dropAfterMotion } from '../shared/motion/afterMotion.js';
 import { navigateWithKeyboard } from '../shared/input/keyboardNavigation.js';
 import { t } from '../shared/i18n/index.js';
@@ -76,6 +77,7 @@ export class DesktopUi {
   private readonly extensions: Extensions;
   private readonly post: Post;
   private readonly printing: Printing;
+  private readonly reminders = new CalendarReminders();
   private readonly rotation: RotationAnimation;
   private readonly copilot: CopilotActions;
   private readonly penActions: PenActions;
@@ -571,6 +573,7 @@ export class DesktopUi {
     this.extensions.shutdown();
     this.post.destroy();
     this.printing.destroy();
+    this.reminders.destroy();
     this.rotation.destroy();
     this.copilot.destroy();
     this.penActions.destroy();

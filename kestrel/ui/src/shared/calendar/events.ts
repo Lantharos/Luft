@@ -1,6 +1,7 @@
 import GLib from 'gi://GLib';
 
 import * as Signals from '../../core/runtime/signals.js';
+import { t } from '../i18n/index.js';
 import * as service from './service.js';
 
 const DAY_MS = 86_400_000;
@@ -32,6 +33,12 @@ export interface ProvidedCalendar {
   readonly events: readonly CalendarEvent[];
 }
 
+/** When to remind people of an event. */
+export interface CalendarAlert {
+  at: Date;
+  event: CalendarEvent;
+}
+
 interface Range {
   start: number;
   end: number;
@@ -53,6 +60,7 @@ function around(time: number): Range {
  */
 export class CalendarEvents extends Signals.EventEmitter {
   private fromService: CalendarEvent[] = [];
+  private serviceAlerts: CalendarAlert[] = [];
   private serviceCalendars: CalendarInfo[] = [];
   private readonly provided = new Set<ProvidedCalendar>();
   private merged: CalendarEvent[] | null = null;
@@ -86,6 +94,19 @@ export class CalendarEvents extends Signals.EventEmitter {
       if (found.length === limit) break;
     }
     return found;
+  }
+
+  /** Alerts that fall after `after` and up to `until`, soonest first. */
+  alerts(after: Date, until: Date): CalendarAlert[] {
+    const from = after.getTime();
+    const to = until.getTime();
+    return this.serviceAlerts.filter(({ at }) => at.getTime() > from && at.getTime() <= to);
+  }
+
+  /** The first alert after `after`, if one is loaded. */
+  nextAlert(after: Date): CalendarAlert | undefined {
+    const from = after.getTime();
+    return this.serviceAlerts.find(({ at }) => at.getTime() > from);
   }
 
   calendars(): CalendarInfo[] {
@@ -140,13 +161,14 @@ export class CalendarEvents extends Signals.EventEmitter {
       const [calendars, events] = await Promise.all([service.calendars(), service.events(range.start, range.end)]);
       const colors = new Map(calendars.map(calendar => [calendar.id, calendar.color]));
       this.serviceCalendars = calendars.filter(calendar => calendar.shown)
-        .map(({ id, title, color, writable }) => ({ id, title, color, writable }));
-      this.fromService = events.map(event => ({
-        ...event,
-        start: new Date(event.start),
-        end: new Date(event.end),
-        color: colors.get(event.calendarId) ?? '',
-      }));
+        .map(({ id, title, color, writable }) => ({ id, title: title || t('calendar-personal'), color, writable }));
+      const alerts: CalendarAlert[] = [];
+      this.fromService = events.map(({ alerts: times, ...fields }) => {
+        const event = { ...fields, start: new Date(fields.start), end: new Date(fields.end), color: colors.get(fields.calendarId) ?? '' };
+        for (const at of times) alerts.push({ at: new Date(at), event });
+        return event;
+      });
+      this.serviceAlerts = alerts.sort((a, b) => a.at.getTime() - b.at.getTime());
       this.loaded = range;
       this.refresh();
     } catch (error) {

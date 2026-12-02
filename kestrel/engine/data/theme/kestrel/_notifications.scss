@@ -10,11 +10,20 @@
 .kestrel-calendar-month:hover, .kestrel-calendar-month:focus { background-color: fill(0.10); }
 .kestrel-calendar-page { padding: 8px; }
 .kestrel-calendar-heading { padding: 2px 0 6px; font-size: 11px; font-weight: 500; text-align: center; color: ink(0.50); }
-.kestrel-calendar-day { width: 34px; padding: 8px 0; border-radius: 17px; font-size: 13px; text-align: center; transition-duration: $motion-tap; }
+.kestrel-calendar-day { width: 34px; padding: 6px 0 3px; border-radius: 17px; font-size: 13px; text-align: center; transition-duration: $motion-tap; }
+.kestrel-calendar-dot { width: 4px; height: 4px; margin-top: 2px; border-radius: 2px; background-color: ink(0.60); }
+.kestrel-calendar-day:checked .kestrel-calendar-dot { background-color: paper(); }
 .kestrel-calendar-day:hover, .kestrel-calendar-day:focus { background-color: fill(0.10); }
 .kestrel-calendar-today { font-weight: 600; }
 .kestrel-calendar-outside { color: ink(0.30); }
 .kestrel-calendar-day:checked { background-color: ink(0.94); color: paper(); font-weight: 600; }
+.kestrel-calendar-agenda-scroll { max-height: 232px; }
+.kestrel-calendar-agenda { spacing: 2px; }
+.kestrel-calendar-event { spacing: 10px; padding: 7px 8px; border-radius: 12px; }
+.kestrel-calendar-event-color { width: 3px; border-radius: 2px; }
+.kestrel-calendar-event-title { font-size: 13px; font-weight: 600; }
+.kestrel-calendar-event-when { font-size: 12px; color: ink(0.55); }
+.kestrel-calendar-join { background-color: fill(0.10); font-weight: 600; }
 
 .message.kestrel-glass { border-radius: 20px; background-color: glass(clear); }
 .notification-stack { spacing: 8px; padding: 12px; }

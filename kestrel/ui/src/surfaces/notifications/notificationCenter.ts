@@ -37,7 +37,7 @@ export class NotificationCenter {
     layout_manager: new CollapseLayout({ orientation: Clutter.Orientation.VERTICAL }) });
   private readonly headerLayout = new HeaderLayout();
   private readonly header = new St.BoxLayout({ style_class: 'kestrel-notification-header', layout_manager: this.headerLayout });
-  private readonly calendar = new Calendar();
+  private readonly calendar: Calendar;
   private readonly media: MediaCard;
 
   constructor(private readonly tray: MessageTray, private readonly menus: ContextMenus, private readonly layoutChanged: () => void, private readonly close: () => void) {
@@ -49,6 +49,7 @@ export class NotificationCenter {
       reactive: true,
     });
     blurSurface(this.actor);
+    this.calendar = new Calendar(() => { if (this.actor.visible) this.layoutChanged(); }, close);
     menus.bind(this.actor, () => [
       { label: t('notifications-clear-everything'), enabled: this.tray.getSources().some(source => source.notifications.length > 0), run: () => this.clear() },
       { label: t('notifications-lock-screen-content'), checked: this.shellSettings.get_boolean(LOCK_SCREEN_CONTENT),

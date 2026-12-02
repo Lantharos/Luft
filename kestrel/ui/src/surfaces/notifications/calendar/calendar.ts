@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import { calendarEvents } from '../../../shared/calendar/events.js';
 import { formatsLocale, t } from '../../../shared/i18n/index.js';
 import { animateActor, projection, Spring } from '../../../shared/motion/motion.js';
 import { MonthScroll } from './monthScroll.js';
@@ -9,6 +10,7 @@ import { weekdayHeadings, WeekStrip } from './weekStrip.js';
 import { dayNumber, dayOf } from '../../../shared/time/days.js';
 import { dateOf, firstOfMonth, isoWeek, monthIndex, Weeks } from './weeks.js';
 import { WeekStart } from './weekStart.js';
+import { Agenda } from './agenda.js';
 
 const THROWN_WEEKS_PER_SECOND = 6;
 
@@ -20,13 +22,16 @@ export class Calendar {
   private readonly weekStart = new WeekStart();
   private readonly weeks = new Weeks();
   private readonly scroll = new MonthScroll(this);
+  private readonly events = calendarEvents();
+  private readonly agenda: Agenda;
   private shown = monthIndex(new Date());
   private selected: number | null = null;
   private drawn = { week: NaN, month: NaN, today: NaN, selected: NaN };
   private readonly monthTitle = new Intl.DateTimeFormat(formatsLocale(), { month: 'long', year: 'numeric' });
   private readonly weekdayName = new Intl.DateTimeFormat(formatsLocale(), { weekday: 'short' });
 
-  constructor() {
+  constructor(private readonly resized: () => void, close: () => void) {
+    this.agenda = new Agenda(close);
     const navigation = new St.BoxLayout({ style_class: 'kestrel-calendar-navigation' });
     this.month.connect('clicked', () => this.showToday(true));
     navigation.add_child(this.month);
@@ -37,12 +42,20 @@ export class Calendar {
     grid.add_child(this.headings[0].get_parent()!);
     grid.add_child(this.strip);
     this.actor.add_child(grid);
+    this.actor.add_child(this.agenda.actor);
     this.strip.rows.forEach((cells, row) => cells.forEach((cell, column) =>
       cell.connect('clicked', () => this.select(this.weeks.firstDay(this.drawn.week + row) + column))));
     this.strip.connect('notify::week', () => this.render());
     this.actor.connect('scroll-event', (_actor, event: Clutter.Event) => this.scroll.handle(event));
     const unwatch = this.weekStart.watch(() => this.align());
-    this.actor.connect('destroy', unwatch);
+    const changed = this.events.connect('changed', () => {
+      this.drawn.week = NaN;
+      this.render();
+    });
+    this.actor.connect('destroy', () => {
+      unwatch();
+      this.events.disconnect(changed);
+    });
     this.align();
   }
 
@@ -105,6 +118,18 @@ export class Calendar {
     return button;
   }
 
+  private marks(first: number): Map<number, string> {
+    const marks = new Map<number, string>();
+    const last = first + this.strip.rows.length * 7;
+    for (const event of this.events.between(dateOf(first), dateOf(last))) {
+      const ends = event.end.getTime() > event.start.getTime() ? new Date(event.end.getTime() - 1) : event.start;
+      for (let day = Math.max(first, dayNumber(dayOf(event.start))); day <= Math.min(last - 1, dayNumber(dayOf(ends))); day++) {
+        if (!marks.has(day)) marks.set(day, event.color);
+      }
+    }
+    return marks;
+  }
+
   private render(): void {
     const today = dayNumber(dayOf(new Date()));
     const selected = this.selected ?? today;
@@ -116,16 +141,15 @@ export class Calendar {
     const selectedDate = dateOf(selected);
     const marked = monthIndex(selectedDate) === month ? selectedDate : firstOfMonth(month);
     this.month.label = t('calendar-month-week', { month: this.monthTitle.format(firstOfMonth(month)), week: isoWeek(marked) });
-    this.strip.rows.forEach((cells, row) => {
-      const first = this.weeks.firstDay(week + row);
-      cells.forEach((cell, column) => {
-        const day = first + column;
-        const date = dateOf(day);
-        cell.label = `${date.getDate()}`;
-        cell.checked = day === selected;
-        toggleStyleClass(cell, 'kestrel-calendar-today', day === today);
-        toggleStyleClass(cell, 'kestrel-calendar-outside', monthIndex(date) !== month);
-      });
-    });
+    const first = this.weeks.firstDay(week);
+    const marks = this.marks(first);
+    this.strip.rows.forEach((cells, row) => cells.forEach((cell, column) => {
+      const day = first + row * 7 + column;
+      const date = dateOf(day);
+      cell.draw(date.getDate(), day === selected, marks.get(day) ?? null);
+      toggleStyleClass(cell, 'kestrel-calendar-today', day === today);
+      toggleStyleClass(cell, 'kestrel-calendar-outside', monthIndex(date) !== month);
+    }));
+    if (this.agenda.show(selectedDate, this.events.between(selectedDate, dateOf(selected + 1)))) this.resized();
   }
 }

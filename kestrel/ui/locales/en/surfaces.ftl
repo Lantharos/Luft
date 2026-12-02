@@ -216,6 +216,21 @@ calendar-previous-month = Previous month
 calendar-next-month = Next month
 # $month is the month and year, such as "March 2026"; $week is the week number of the year
 calendar-month-week = { $month }, week { $week }
+# The calendar kept on this computer
+calendar-personal = Personal
+# Where reminders of calendar events come from, in notifications
+calendar-source = Calendar
+calendar-all-day = All day
+# $start and $end are times of day, such as "9:30"
+calendar-event-hours = { $start } – { $end }
+# An event that started on an earlier day and ends at $end
+calendar-event-until = Until { $end }
+# An event that goes on past midnight, from $start
+calendar-event-from = From { $start }
+# $day is a date, such as "Thursday, March 5"; $hours is when the event happens that day
+calendar-event-day = { $day }, { $hours }
+# Joins the online meeting an event links to
+calendar-join = Join
 
 ## Clipboard history
 

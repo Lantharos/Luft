@@ -22,16 +22,35 @@ export function weekdayHeadings(): St.Label[] {
     new St.Label({ style_class: 'kestrel-calendar-heading', x_expand: true, x_align: Clutter.ActorAlign.CENTER }));
 }
 
-function dayCell(): St.Button {
-  return new St.Button({ style_class: 'kestrel-calendar-day', can_focus: true, track_hover: true, x_expand: true, x_align: Clutter.ActorAlign.CENTER });
-}
+export const DayCell = GObject.registerClass(class DayCell extends St.Button {
+  private readonly number = new St.Label({ style_class: 'kestrel-calendar-number', x_align: Clutter.ActorAlign.CENTER });
+  private readonly dot = new St.Widget({ style_class: 'kestrel-calendar-dot', x_align: Clutter.ActorAlign.CENTER, opacity: 0 });
+
+  constructor() {
+    super({ style_class: 'kestrel-calendar-day', can_focus: true, track_hover: true, x_expand: true, x_align: Clutter.ActorAlign.CENTER });
+    const content = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
+    content.add_child(this.number);
+    content.add_child(this.dot);
+    this.child = content;
+  }
+
+  /** Shows the day of the month, with a dot in `marked`'s color when the day has events. */
+  draw(day: number, selected: boolean, marked: string | null): void {
+    this.number.text = `${day}`;
+    this.checked = selected;
+    this.dot.opacity = marked ? 255 : 0;
+    this.dot.set_style(marked && !selected ? `background-color: ${marked};` : null);
+  }
+});
+
+export type DayCell = InstanceType<typeof DayCell>;
 
 export const WeekStrip = GObject.registerClass({
   Properties: {
     'week': GObject.ParamSpec.double('week', null, null, GObject.ParamFlags.READWRITE, -Number.MAX_VALUE, Number.MAX_VALUE, 0),
   },
 }, class WeekStrip extends St.Widget {
-  readonly rows: St.Button[][];
+  readonly rows: DayCell[][];
   private readonly strip = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'kestrel-calendar-weeks' });
   private value = 0;
   private pitchValue = 0;
@@ -39,7 +58,7 @@ export const WeekStrip = GObject.registerClass({
   constructor() {
     super({ style_class: 'kestrel-calendar-viewport', clip_to_allocation: true });
     this.rows = Array.from({ length: ROWS }, () => {
-      const cells = weekRow('kestrel-calendar-week', dayCell);
+      const cells = weekRow('kestrel-calendar-week', () => new DayCell());
       this.strip.add_child(cells[0].get_parent()!);
       return cells;
     });

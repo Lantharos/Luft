@@ -67,7 +67,7 @@ build_helpers() {
   bun "$tools/build.ts" "$KESTREL_BUILT"
   build_extensions
   (cd "$root" && cargo build --release --quiet -p kestrel-session-manager -p kestrel-settings -p kestrel-search -p kestrel-portal -p kestrel-post -p luft-pinentry \
-    -p kestrel-openconnect -p kestrel-greeter-service -p kestrel-wrapper -p peek -p luft-accounts-service -p luft-speech-service --features luft-speech-service/recorded-audio \
+    -p kestrel-openconnect -p kestrel-greeter-service -p kestrel-wrapper -p peek -p luft-accounts-service -p luft-calendar-service -p luft-speech-service --features luft-speech-service/recorded-audio \
     -p crashd -p luft-crash-reports -p luft-crash-fixture -p luft-cli -p luft-thumbnailer)
 }
 
@@ -87,6 +87,7 @@ write_dbus_services() {
   dbus_service org.freedesktop.Notifications "$(command -v gjs)" -m "$build/ui/com.lantharos.Kestrel.Notifications"
   dbus_service com.lantharos.Kestrel.HotplugSniffer "$build/src/hotplug-sniffer/kestrel-hotplug-sniffer"
   dbus_service com.lantharos.Kestrel.Portal "$root/target/release/kestrel-portal"
+  dbus_service com.lantharos.Calendar1 "$root/target/release/luft-calendar"
   dbus_service com.lantharos.Kestrel.Post "$tools/session/postNetwork.sh" run "$session/post-network" this "$root/target/release/kestrel-post"
   dbus_service org.freedesktop.impl.portal.desktop.rover "$(command -v gjs)" -m "$built_tools/fixtures/session/fileChooser.js"
   export LUFT_CRASH_COLLECTOR_POKE="$KESTREL_APP_RUNTIME_DIR/crash-collector.poke"

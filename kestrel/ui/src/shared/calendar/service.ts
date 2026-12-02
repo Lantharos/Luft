@@ -23,6 +23,7 @@ export interface ServiceEvent {
   allDay: boolean;
   location?: string;
   joinUrl?: string;
+  alerts: number[];
 }
 
 async function ask<T>(method: string, parameters: GLib.Variant | null = null): Promise<T> {

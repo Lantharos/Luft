@@ -45,6 +45,19 @@ const TWO_TAPS_IN_ONE_SLOT: Recording = {
   ],
 };
 
+const PINCH_AFTER_A_STROKE: Recording = {
+  size: [300, 200],
+  touches: ['finger', 'finger'],
+  events: [
+    [0, 'near', 'pen'], [10, 'move', 150, 100, 0], [20, 'tip'], [60, 'move', 155, 102, 0.5], [100, 'lift'], [120, 'away', 'pen'],
+    [400, 'down', 0, 170, 120], [420, 'down', 1, 200, 125],
+    [440, 'drag', 0, 166, 120], [440, 'drag', 1, 204, 125],
+    [460, 'drag', 0, 162, 120], [460, 'drag', 1, 208, 125],
+    [480, 'drag', 0, 158, 120], [480, 'drag', 1, 212, 125],
+    [520, 'up', 0], [520, 'up', 1],
+  ],
+};
+
 const seat = global.stage.context.get_backend().get_default_seat();
 const touchscreen = seat.create_virtual_device(Clutter.InputDeviceType.TOUCHSCREEN_DEVICE);
 const pen = seat.create_virtual_device(Clutter.InputDeviceType.TABLET_DEVICE);
@@ -137,6 +150,7 @@ export async function run() {
       const recordings: [string, Recording][] = [
         ...RECORDINGS.map((name): [string, Recording] => [name, load(name)]),
         ['two taps in one slot', TWO_TAPS_IN_ONE_SLOT],
+        ['pinch after a stroke', PINCH_AFTER_A_STROKE],
       ];
       for (const [name, recording] of recordings) {
         sent = [];

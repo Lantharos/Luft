@@ -14,15 +14,20 @@ screen, the same libinput device group, are judged by where they land
 relative to the last point of the pen and by the hand from
 com.lantharos.kestrel.pen. For 1.5 seconds after the pen leaves, a
 touch in the area the side of the hand covers (from 50 mm behind the
-tip to 140 mm ahead of it, 45 mm above to 95 mm below) is dropped, and
-one within 20 mm of it is held for up to 150 ms and let through if it
-lifts as a tap, drags away or stays still. Until 4.5 seconds, a touch
-in that area waits 450 ms and is dropped if the pen comes back in that
-time. A contact that lands within 50 mm of one already taken for a palm
-is dropped too, and any touch still held when the pen comes back. Held
-touches are replayed with their own times when let through. Without a
-pen nearby, touches take the same path as before, and the filter costs
-a branch.
+tip to 140 mm ahead of it, 45 mm above to 95 mm below) is held for
+80 ms and dropped unless a second finger joins it, and one within
+20 mm of it is held for up to 150 ms and let through if it lifts as a
+tap, drags away or stays still. Until 4.5 seconds, a touch in that area
+waits 450 ms and is dropped if the pen comes back in that time.
+
+A second finger that lands 10 to 70 mm from a held touch within 80 ms
+of it pairs with it. The two are held for up to 500 ms and let
+through together as soon as both move 6 mm, so a pan or pinch right
+after a stroke works, and dropped if either lifts first. A contact that
+lands within 50 mm of one already taken for a palm is dropped too, and
+any touch still held when the pen comes back. Held touches are replayed
+with their own times when let through. Without a pen nearby, touches
+take the same path as before, and the filter costs a branch.
 
 Upstream-Status: luft-only tuned on recordings of one 2-in-1; wants hardware data from more pens before it is proposed
 ---
@@ -30,17 +35,17 @@ Upstream-Status: luft-only tuned on recordings of one 2-in-1; wants hardware dat
  src/backends/meta-input-settings.c            |  23 +
  .../native/meta-input-settings-native.c       |  11 +
  src/backends/native/meta-input-thread.h       |   1 +
- src/backends/native/meta-palm-filter.c        | 452 ++++++++++++++++++
- src/backends/native/meta-palm-filter.h        |  58 +++
+ src/backends/native/meta-palm-filter.c        | 587 ++++++++++++++++++
+ src/backends/native/meta-palm-filter.h        |  58 ++
  src/backends/native/meta-seat-impl.c          |  22 +
  src/backends/native/meta-seat-impl.h          |   9 +
  src/meson.build                               |   2 +
- 9 files changed, 581 insertions(+)
+ 9 files changed, 716 insertions(+)
  create mode 100644 src/backends/native/meta-palm-filter.c
  create mode 100644 src/backends/native/meta-palm-filter.h
 
 diff --git a/src/backends/meta-input-settings-private.h b/src/backends/meta-input-settings-private.h
-index ebcd9eafb8799b100cd5a4b6e04146fb0ef59f0e..cbbe1c4e3f85f5a1e9c61b59a48c6cecf5ef1561 100644
+index 2c18ae0ad588a6b98ccddbac091893481d0f6ffb..cb11c7c00a0e62f8e62f71f77d41f15d17c4c7a0 100644
 --- a/src/backends/meta-input-settings-private.h
 +++ b/src/backends/meta-input-settings-private.h
 @@ -180,6 +180,9 @@ struct _MetaInputSettingsClass
@@ -144,10 +149,10 @@ index 3694ed02cb1ac0f9cb233b887b0bf72670d09694..0be5a4dcebe0e27a04ec559fa84e9a2a
  #undef META_INPUT_THREAD_H_INSIDE
 diff --git a/src/backends/native/meta-palm-filter.c b/src/backends/native/meta-palm-filter.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa37bb2e8d8
+index 0000000000000000000000000000000000000000..4f9462a22dc96d7a567f674b003741ebf7591cb1
 --- /dev/null
 +++ b/src/backends/native/meta-palm-filter.c
-@@ -0,0 +1,452 @@
+@@ -0,0 +1,587 @@
 +/*
 + * Copyright (C) 2026 Kristof Imeri
 + *
@@ -176,6 +181,9 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +#define SETTLING_US (4500 * G_TIME_SPAN_MILLISECOND)
 +#define SETTLING_HOLD_MS 450
 +#define EDGE_HOLD_MS 150
++#define LONE_HOLD_MS 80
++#define PAIR_US (80 * G_TIME_SPAN_MILLISECOND)
++#define PAIR_HOLD_MS 500
 +
 +#define ZONE_BEHIND_MM 50.0
 +#define ZONE_AHEAD_MM 140.0
@@ -185,6 +193,8 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +#define CROWD_MM 50.0
 +#define DRAG_MM 6.0
 +#define STILL_MM 2.0
++#define PAIR_MIN_MM 10.0
++#define PAIR_MAX_MM 70.0
 +#define VIRTUAL_PX_PER_MM 4.0f
 +
 +typedef enum
@@ -192,6 +202,8 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +  TOUCH_DROPPED,
 +  TOUCH_AT_EDGE,
 +  TOUCH_SETTLING,
++  TOUCH_LONE,
++  TOUCH_PAIRED,
 +} TouchVerdict;
 +
 +typedef struct
@@ -207,6 +219,8 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +  MetaPalmFilter *filter;
 +  ClutterInputDevice *device;
 +  int slot;
++  int partner;
++  uint64_t begin_us;
 +  TouchVerdict verdict;
 +  float start_x;
 +  float start_y;
@@ -229,7 +243,9 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +  GHashTable *touches;
 +};
 +
-+static const char *verdict_names[] = { "dropped", "at the edge", "settling" };
++static const char *verdict_names[] = { "dropped", "at the edge", "settling",
++                                       "waiting for a second finger",
++                                       "one of two fingers" };
 +
 +static void
 +touch_free (Touch *touch)
@@ -339,24 +355,70 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +}
 +
 +static void
++deliver (Touch     *touch,
++         HeldEvent *event)
++{
++  meta_seat_impl_deliver_touch_in_impl (touch->filter->seat_impl, touch->device,
++                                        event->type, event->time_us,
++                                        touch->slot, event->x, event->y);
++}
++
++static void
 +let_through (Touch *touch)
 +{
-+  MetaPalmFilter *filter = touch->filter;
 +  unsigned int i;
 +
 +  meta_topic (META_DEBUG_INPUT, "Palm filter: touch %d is a finger",
 +              touch->slot);
 +
 +  for (i = 0; i < touch->events->len; i++)
-+    {
-+      HeldEvent *event = &g_array_index (touch->events, HeldEvent, i);
++    deliver (touch, &g_array_index (touch->events, HeldEvent, i));
 +
-+      meta_seat_impl_deliver_touch_in_impl (filter->seat_impl, touch->device,
-+                                            event->type, event->time_us,
-+                                            touch->slot, event->x, event->y);
++  g_hash_table_remove (touch->filter->touches, GINT_TO_POINTER (touch->slot));
++}
++
++static Touch *
++partner_of (Touch *touch)
++{
++  Touch *partner = g_hash_table_lookup (touch->filter->touches,
++                                        GINT_TO_POINTER (touch->partner));
++
++  if (!partner || partner->verdict != TOUCH_PAIRED || partner->partner != touch->slot)
++    return NULL;
++
++  return partner;
++}
++
++static void
++let_pair_through (Touch *first,
++                  Touch *second)
++{
++  unsigned int i = 0, j = 0;
++
++  meta_topic (META_DEBUG_INPUT, "Palm filter: touches %d and %d are two fingers",
++              first->slot, second->slot);
++
++  while (i < first->events->len || j < second->events->len)
++    {
++      HeldEvent *a = i < first->events->len ?
++        &g_array_index (first->events, HeldEvent, i) : NULL;
++      HeldEvent *b = j < second->events->len ?
++        &g_array_index (second->events, HeldEvent, j) : NULL;
++
++      if (a && (!b || a->time_us <= b->time_us))
++        {
++          deliver (first, a);
++          i++;
++        }
++      else
++        {
++          deliver (second, b);
++          j++;
++        }
 +    }
 +
-+  g_hash_table_remove (filter->touches, GINT_TO_POINTER (touch->slot));
++  g_hash_table_remove (first->filter->touches, GINT_TO_POINTER (first->slot));
++  g_hash_table_remove (second->filter->touches, GINT_TO_POINTER (second->slot));
 +}
 +
 +static void
@@ -382,6 +444,23 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +  return touch->ended;
 +}
 +
++static void
++drop (Touch *touch)
++{
++  if (discard (touch))
++    g_hash_table_remove (touch->filter->touches, GINT_TO_POINTER (touch->slot));
++}
++
++static void
++drop_pair (Touch *touch)
++{
++  Touch *partner = partner_of (touch);
++
++  drop (touch);
++  if (partner)
++    drop (partner);
++}
++
 +static gboolean
 +hold_expired (gpointer user_data)
 +{
@@ -389,15 +468,13 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +
 +  g_clear_pointer (&touch->timeout, g_source_unref);
 +
-+  if (touch->verdict == TOUCH_AT_EDGE && touch->travel_mm > STILL_MM)
-+    {
-+      if (discard (touch))
-+        g_hash_table_remove (touch->filter->touches, GINT_TO_POINTER (touch->slot));
-+    }
++  if (touch->verdict == TOUCH_PAIRED)
++    drop_pair (touch);
++  else if (touch->verdict == TOUCH_LONE ||
++           (touch->verdict == TOUCH_AT_EDGE && touch->travel_mm > STILL_MM))
++    drop (touch);
 +  else
-+    {
-+      let_through (touch);
-+    }
++    let_through (touch);
 +
 +  return G_SOURCE_REMOVE;
 +}
@@ -420,10 +497,38 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +  if (!touch)
 +    return;
 +
-+  if (touch->verdict == TOUCH_DROPPED)
-+    g_hash_table_remove (filter->touches, GINT_TO_POINTER (slot));
-+  else
++  if (touch->verdict == TOUCH_AT_EDGE || touch->verdict == TOUCH_SETTLING)
 +    let_through (touch);
++  else
++    g_hash_table_remove (filter->touches, GINT_TO_POINTER (slot));
++}
++
++static Touch *
++waiting_partner (MetaPalmFilter *filter,
++                 uint64_t        time_us,
++                 float           x,
++                 float           y,
++                 float           px_per_mm)
++{
++  GHashTableIter iter;
++  Touch *touch;
++  double apart_mm;
++
++  g_hash_table_iter_init (&iter, filter->touches);
++  while (g_hash_table_iter_next (&iter, NULL, (gpointer *) &touch))
++    {
++      if (touch->verdict == TOUCH_DROPPED || touch->verdict == TOUCH_PAIRED ||
++          touch->ended || time_us - touch->begin_us > PAIR_US)
++        continue;
++
++      apart_mm = hypot (touch->start_x - x, touch->start_y - y) / px_per_mm;
++      if (apart_mm < PAIR_MIN_MM || apart_mm > PAIR_MAX_MM)
++        continue;
++
++      return touch;
++    }
++
++  return NULL;
 +}
 +
 +static gboolean
@@ -462,7 +567,7 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +  gboolean fresh;
 +  double ahead_mm, below_mm;
 +  float scale;
-+  Touch *touch;
++  Touch *touch, *partner;
 +  TouchVerdict verdict;
 +
 +  since_pen = filter->pen_near ? 0 : MAX (0, (int64_t) (time_us - filter->pen_left_us));
@@ -474,10 +579,14 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +  below_mm = (y - filter->pen_y) / scale;
 +  fresh = since_pen < FRESH_US;
 +
-+  if (crowds_a_palm (filter, x, y, scale))
++  partner = waiting_partner (filter, time_us, x, y, scale);
++
++  if (partner)
++    verdict = TOUCH_PAIRED;
++  else if (crowds_a_palm (filter, x, y, scale))
 +    verdict = TOUCH_DROPPED;
 +  else if (in_palm_zone (filter, ahead_mm, below_mm, 0))
-+    verdict = fresh ? TOUCH_DROPPED : TOUCH_SETTLING;
++    verdict = fresh ? TOUCH_LONE : TOUCH_SETTLING;
 +  else if (fresh && in_palm_zone (filter, ahead_mm, below_mm, EDGE_MM))
 +    verdict = TOUCH_AT_EDGE;
 +  else
@@ -493,6 +602,7 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +  touch->filter = filter;
 +  touch->device = g_object_ref (device);
 +  touch->slot = slot;
++  touch->begin_us = time_us;
 +  touch->verdict = verdict;
 +  touch->start_x = x;
 +  touch->start_y = y;
@@ -504,8 +614,34 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +    return TRUE;
 +
 +  hold_event (touch, CLUTTER_TOUCH_BEGIN, time_us, x, y);
-+  start_hold (touch, verdict == TOUCH_AT_EDGE ? EDGE_HOLD_MS : SETTLING_HOLD_MS);
++
++  if (partner)
++    {
++      stop_hold (partner);
++      partner->verdict = TOUCH_PAIRED;
++      partner->partner = slot;
++      touch->partner = partner->slot;
++      start_hold (touch, PAIR_HOLD_MS);
++    }
++  else
++    {
++      start_hold (touch, verdict == TOUCH_AT_EDGE ? EDGE_HOLD_MS :
++                         verdict == TOUCH_LONE ? LONE_HOLD_MS : SETTLING_HOLD_MS);
++    }
++
 +  return TRUE;
++}
++
++static void
++judge_pair (Touch *touch)
++{
++  Touch *partner = partner_of (touch);
++
++  if (!partner)
++    drop (touch);
++  else if (touch->travel_mm >= DRAG_MM && partner->travel_mm >= DRAG_MM)
++    let_pair_through (touch->begin_us <= partner->begin_us ? touch : partner,
++                      touch->begin_us <= partner->begin_us ? partner : touch);
 +}
 +
 +gboolean
@@ -551,12 +687,16 @@ index 0000000000000000000000000000000000000000..2e0c07d66fc00fc496319e426accafa3
 +                              touch->px_per_mm);
 +      if (touch->verdict == TOUCH_AT_EDGE && touch->travel_mm >= DRAG_MM)
 +        let_through (touch);
++      else if (touch->verdict == TOUCH_PAIRED)
++        judge_pair (touch);
 +    }
 +  else
 +    {
 +      touch->ended = TRUE;
 +      if (touch->verdict == TOUCH_AT_EDGE)
 +        let_through (touch);
++      else if (touch->verdict == TOUCH_PAIRED)
++        drop_pair (touch);
 +    }
 +
 +  return TRUE;
@@ -665,7 +805,7 @@ index 0000000000000000000000000000000000000000..85f9efd77e415fda4d1e6c18db57e48f
 +                                      float               x,
 +                                      float               y);
 diff --git a/src/backends/native/meta-seat-impl.c b/src/backends/native/meta-seat-impl.c
-index 6201c07b4987a80851f09b130e0baa586f961fad..5514ed430a6c60c217083613a574764ee88bfd7e 100644
+index d0f8de4230e0495a22eac5b1fa68897ad1a21378..a64a1722242de80ea7cb9f16e5a6888d706584ed 100644
 --- a/src/backends/native/meta-seat-impl.c
 +++ b/src/backends/native/meta-seat-impl.c
 @@ -1502,6 +1502,23 @@ meta_seat_impl_notify_touch_event_in_impl (MetaSeatImpl       *seat_impl,

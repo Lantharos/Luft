@@ -51,7 +51,7 @@ Upstream-Status: luft-only Kestrel's Rina material
 
 diff --git a/clutter/clutter/clutter-blur-rina.c b/clutter/clutter/clutter-blur-rina.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..f572fa51713f6e502672e1f6abfe7edfe6c0fc08
+index 0000000000000000000000000000000000000000..75107732d7a8466d1dfed26433a02384c51ce1cc
 --- /dev/null
 +++ b/clutter/clutter/clutter-blur-rina.c
 @@ -0,0 +1,386 @@

@@ -148,10 +148,11 @@ libinput ignores a pen's touchscreen while the pen is near it, but the pens of m
 
 | Since the pen left | A touch that starts... | Is |
 | --- | --- | --- |
-| Under 1.5 s, or the pen is near | where the side of the hand rests | Dropped |
+| Under 1.5 s, or the pen is near | where the side of the hand rests | Held 80 ms, then dropped unless a second finger joins it |
 | Under 1.5 s | within 20 mm of that area | Held up to 150 ms, then let through as a tap, a drag or a still press, or dropped while it creeps |
 | 1.5 s to 4.5 s | where the side of the hand rests | Held 450 ms, then let through unless the pen came back |
-| Any time in the session | within 50 mm of another touch the filter is holding or dropped | Dropped, along with any held touch near it |
+| Any time in the session | 10 to 70 mm from a held touch, within 80 ms of it | Held with it up to 500 ms, and both let through once both move 6 mm, so a pan or pinch works right after a stroke |
+| Any time in the session | otherwise within 50 mm of another touch the filter is holding or dropped | Dropped, along with any held touch near it |
 | After 4.5 s, on another screen, or anywhere else | | Let through at once |
 
 The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm above it to 95 mm below, ahead meaning towards the writing hand's side, which `hand` in `com.lantharos.kestrel.pen` sets. The numbers come from recordings in `kestrel/tools/fixtures/pen`, which the `tablet:palm` check replays for either hand. A new recording, made with `sudo libinput debug-events` while writing, becomes a fixture with `bun kestrel/tools/pen/convert.ts RECORDING NAME TOUCHES`. `MUTTER_DEBUG=input` logs every touch the filter judges.

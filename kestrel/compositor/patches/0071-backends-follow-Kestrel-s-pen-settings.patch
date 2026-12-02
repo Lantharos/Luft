@@ -31,7 +31,7 @@ Upstream-Status: luft-only follows Kestrel's settings instead of GNOME's
  10 files changed, 178 insertions(+), 45 deletions(-)
 
 diff --git a/src/backends/meta-input-settings-private.h b/src/backends/meta-input-settings-private.h
-index cca87fa76f093b5e6f3b967519a839956fd8f9a4..ebcd9eafb8799b100cd5a4b6e04146fb0ef59f0e 100644
+index cca87fa76f093b5e6f3b967519a839956fd8f9a4..2c18ae0ad588a6b98ccddbac091893481d0f6ffb 100644
 --- a/src/backends/meta-input-settings-private.h
 +++ b/src/backends/meta-input-settings-private.h
 @@ -31,6 +31,15 @@
@@ -287,7 +287,7 @@ index 3839ba050385d990c34e5b41d25841d34acdda8e..b3198d70a7148ac008aad26acf8ffa2c
                                                                                     double                  pressure);
  GDesktopStylusButtonAction meta_input_device_tool_native_get_button_code_in_impl (ClutterInputDeviceTool *tool,
 diff --git a/src/backends/native/meta-seat-impl.c b/src/backends/native/meta-seat-impl.c
-index d86d5ecf30fa23466f3921aefcca4fa082ef4c24..6201c07b4987a80851f09b130e0baa586f961fad 100644
+index d86d5ecf30fa23466f3921aefcca4fa082ef4c24..d0f8de4230e0495a22eac5b1fa68897ad1a21378 100644
 --- a/src/backends/native/meta-seat-impl.c
 +++ b/src/backends/native/meta-seat-impl.c
 @@ -1004,6 +1004,56 @@ meta_seat_impl_notify_absolute_motion_in_impl (MetaSeatImpl       *seat_impl,
@@ -389,7 +389,7 @@ index b9913e0b8fd133e31f83a00b0ec6a8e711fa11c4..a166cc6952f77a9396c434eb49a7072b
                                                     const ClutterEvent *event);
  
 diff --git a/src/core/display.c b/src/core/display.c
-index 222054e8fc62d3c842bc9c0750b345e199083555..0194b6c2729a303279ab9a71367146eb8dd966a0 100644
+index 222054e8fc62d3c842bc9c0750b345e199083555..d0c2d950cb6f0c772abfca5ec164fe62e24043bd 100644
 --- a/src/core/display.c
 +++ b/src/core/display.c
 @@ -181,6 +181,7 @@ enum
@@ -440,7 +440,7 @@ index 222054e8fc62d3c842bc9c0750b345e199083555..0194b6c2729a303279ab9a71367146eb
  meta_display_notify_pad_group_switch (MetaDisplay        *display,
                                        ClutterInputDevice *pad,
 diff --git a/src/core/meta-tool-action-mapper.c b/src/core/meta-tool-action-mapper.c
-index a969535a8b702c83e9f06db1fc0b57e15a366671..369c4090deada9ef9ff8994e1ffee255282e4444 100644
+index a969535a8b702c83e9f06db1fc0b57e15a366671..61956f447c8095f043499b40bcd4bc04917bedd0 100644
 --- a/src/core/meta-tool-action-mapper.c
 +++ b/src/core/meta-tool-action-mapper.c
 @@ -33,6 +33,7 @@

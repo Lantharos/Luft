@@ -32,7 +32,7 @@ export { isGame } from './desktop/windows/games.js';
 export { VpnSecrets } from './system/connectivity/network/vpnSecrets.js';
 export { battery } from './shared/battery/battery.js';
 export { weatherSource } from './extensions/api/v1/services/weather.js';
-export { renderWidget, widgetCatalog } from './desktop/widgets/index.js';
+export { Pace, renderWidget, widgetCatalog } from './desktop/widgets/index.js';
 export { accelerometer } from './desktop/rotation/accelerometer.js';
 export { holdMotion } from './shared/motion/afterMotion.js';
 export { Curve, Duration, Gesture, projection, reducedMotion, rubberband, Spring } from './shared/motion/motion.js';

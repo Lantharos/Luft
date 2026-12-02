@@ -10,6 +10,7 @@ import type { WidgetKind } from '../../core/types.js';
 import { latestWeather, weatherNews } from '../sky/feed.js';
 
 const HORIZON = 0.8;
+const ARC_SHARE = 0.42;
 
 interface Sky { sunrise: number; sunset: number; nextSunrise: number; now: number; }
 
@@ -69,12 +70,12 @@ export const sunArc: WidgetKind = {
   defaults: {},
   create: ({ pace, height }) => {
     let sky: Sky | null = null;
-    const arc = new St.DrawingArea({ style_class: 'kestrel-widget-arc', x_expand: true, height: Math.round(height * 0.5) });
+    const arc = new St.DrawingArea({ style_class: 'kestrel-widget-arc', x_expand: true, height: Math.round(height * ARC_SHARE) });
     paint(arc, () => sky);
     const rise = label('kestrel-widget-caption');
-    const middle = label('kestrel-widget-sun-wait', { x_align: Clutter.ActorAlign.CENTER, x_expand: true });
+    const middle = label('kestrel-widget-sun-wait', { x_align: Clutter.ActorAlign.CENTER });
     const set = label('kestrel-widget-caption');
-    const body = column('kestrel-widget-body', [arc, spacer(), row('kestrel-widget-sun-times', [rise, middle, set])]);
+    const body = column('kestrel-widget-body', [arc, middle, spacer(), row('kestrel-widget-sun-times', [rise, spacer(), set])]);
     follow(body, pace, [everyMinute, weatherNews], () => {
       const report = latestWeather();
       const now = Date.now();

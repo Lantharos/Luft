@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 
 import { t } from '../../../../shared/i18n/index.js';
+import { Fit } from '../../core/fit.js';
 import { clockOf, formatter } from '../../core/format.js';
 import { follow } from '../../core/live.js';
 import { column, label, row, setText, spacer } from '../../core/text.js';
@@ -19,11 +20,11 @@ export const digitalClock: WidgetKind = {
     const small = size === 'small';
     const time = label(`kestrel-widget-clock-time kestrel-widget-clock-${size}`);
     const period = label(`kestrel-widget-clock-period kestrel-widget-clock-period-${size}`, { y_align: Clutter.ActorAlign.END });
-    const date = label(small ? 'kestrel-widget-caption' : 'kestrel-widget-clock-date');
-    const face = row('kestrel-widget-clock-face', [time, period]);
+    const date = label('kestrel-widget-clock-date');
+    const face = new Fit(row('kestrel-widget-clock-face', [time, period]), size === 'large' ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START);
     const body = column(`kestrel-widget-body kestrel-widget-clock`, small ? [date, spacer(), face] : [spacer(), face, date, spacer()],
       { y_align: Clutter.ActorAlign.FILL });
-    if (size === 'large') for (const text of [face, date]) text.x_align = Clutter.ActorAlign.CENTER;
+    if (size === 'large') date.x_align = Clutter.ActorAlign.CENTER;
     follow(body, pace, [everyMinute], () => {
       const now = new Date();
       const shown = clockOf(now);

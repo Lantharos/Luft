@@ -36,7 +36,7 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
 .kestrel-widget .kestrel-extension-text-number { font-size: 34px; letter-spacing: -1px; }
 .kestrel-widget-big { font-size: 40px; font-weight: 600; letter-spacing: -1px; }
 .kestrel-widget-huge { font-size: 52px; font-weight: 600; letter-spacing: -2px; }
-.kestrel-widget-level { font-size: 13px; font-weight: 600; }
+.kestrel-widget-level { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
 .kestrel-widget-pill {
   padding: 5px 12px;
   border-radius: 999px;
@@ -75,6 +75,8 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
 .kestrel-widget-zone-city { font-size: 14px; font-weight: 600; }
 .kestrel-widget-zone-offset { font-size: 12px; }
 .kestrel-widget-zone-time { font-size: 20px; font-weight: 600; }
+.kestrel-widget-zone-time-small { font-size: 26px; letter-spacing: -0.5px; }
+.kestrel-widget-zone-stack { spacing: 0; }
 .kestrel-widget-zone-dot {
   width: 8px;
   height: 8px;
@@ -85,7 +87,7 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
 
 .kestrel-widget-arc { -kestrel-ring-color: #f2b84b; }
 .kestrel-widget-sun-times { spacing: 12px; font-size: 13px; font-weight: 600; }
-.kestrel-widget-sun-wait { font-size: 12px; }
+.kestrel-widget-sun-wait { font-size: 13px; }
 
 .kestrel-widget-weather-icon { icon-size: 34px; }
 .kestrel-widget-hours { spacing: 4px; }
@@ -97,18 +99,25 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
 
 .kestrel-widget-month { spacing-rows: 2px; spacing-columns: 2px; }
 .kestrel-widget-month-head { font-size: 11px; font-weight: 600; text-align: center; }
-.kestrel-widget-month-cell { spacing: 1px; }
+.kestrel-widget-small .kestrel-widget-month-body { padding: 14px 16px; }
 .kestrel-widget-month-day {
   min-width: 20px;
-  padding: 2px 0;
+  padding: 2px 0 3px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 500;
   text-align: center;
   &.today { font-weight: 700; color: #ffffff; background-color: -st-accent-color; }
 }
-.kestrel-widget-month-large .kestrel-widget-month-day { min-width: 30px; padding: 5px 0; font-size: 14px; }
-.kestrel-widget-month-dot { width: 4px; height: 4px; border-radius: 999px; background-color: -st-accent-color; }
+.kestrel-widget-month-large .kestrel-widget-month-day { min-width: 30px; padding: 5px 0 7px; font-size: 14px; }
+.kestrel-widget-month-dot {
+  width: 3px;
+  height: 3px;
+  margin-bottom: 1px;
+  border-radius: 999px;
+  background-color: -st-accent-color;
+  &.today { background-color: #ffffff; }
+}
 
 .kestrel-widget-events { spacing: 10px; }
 .kestrel-widget-event { spacing: 10px; }
@@ -130,8 +139,7 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
 .kestrel-widget-batteries { spacing: 14px; }
 .kestrel-widget-battery-slot { spacing: 6px; }
 .kestrel-widget-battery-icon { icon-size: 18px; }
-.kestrel-widget-bar { height: 8px; border-radius: 999px; background-color: fill(0.14); }
-.kestrel-widget-bar-fill { border-radius: 999px; background-color: -st-accent-color; }
+.kestrel-widget-bar { height: 8px; }
 
 .kestrel-widget-paper {
   border-radius: 24px;

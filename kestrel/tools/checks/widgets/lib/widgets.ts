@@ -30,7 +30,7 @@ export const DESK: Placing[] = [
 export const layer = () => named('kestrel-desktop-widgets');
 export const shownWidgets = () => (layer()?.get_children() ?? []).filter(actor => (actor as St.Widget).has_style_class_name?.('kestrel-widget')) as St.Widget[];
 
-function sampleWeather() {
+export function sampleWeather() {
   const now = Date.now();
   const hour = now - now % HOUR;
   const conditions = ['clear', 'clear', 'clouds', 'clouds', 'rain', 'rain', 'clouds', 'clear', 'clear', 'clear', 'clouds', 'clear'] as const;

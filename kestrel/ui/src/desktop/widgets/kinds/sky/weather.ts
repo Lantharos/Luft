@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import { t } from '../../../../shared/i18n/index.js';
+import { Fit } from '../../core/fit.js';
 import { hourOf } from '../../core/format.js';
 import { follow } from '../../core/live.js';
 import { column, label, row, setText, spacer } from '../../core/text.js';
@@ -23,7 +24,7 @@ export const weather: WidgetKind = {
     const icon = new St.Icon({ style_class: 'kestrel-widget-weather-icon', x_align: Clutter.ActorAlign.START });
     const temperature = label('kestrel-widget-big');
     const caption = label('kestrel-widget-caption');
-    const body = column('kestrel-widget-body', [icon, spacer(), temperature, caption]);
+    const body = column('kestrel-widget-body', [icon, spacer(), new Fit(temperature), caption]);
     follow(body, pace, [weatherNews], () => {
       const report = latestWeather();
       icon.icon_name = report ? weatherIcon(report.condition, report.daytime) : 'weather-severe-alert-symbolic';

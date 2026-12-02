@@ -4,6 +4,7 @@ import St from 'gi://St';
 import { battery, type BatteryState } from '../../../../shared/battery/battery.js';
 import { t } from '../../../../shared/i18n/index.js';
 import { lengthOf } from '../../core/format.js';
+import { Fit } from '../../core/fit.js';
 import { follow, type Source } from '../../core/live.js';
 import { Ring } from '../../core/ring.js';
 import { column, label, row, setText, spacer } from '../../core/text.js';
@@ -52,12 +53,13 @@ export const batteryWidget: WidgetKind = {
       const ring = new Ring(ringSize, Math.round(ringSize * 0.094));
       const level = label('kestrel-widget-level');
       const detail = label('kestrel-widget-caption');
-      const body = column('kestrel-widget-body', [ring.actor, spacer(), level, detail]);
+      const body = column('kestrel-widget-body', [ring.actor, spacer(), new Fit(level), detail]);
       follow(body, pace, [pcNews, peripheralNews], () => {
         const [shown] = gauges();
         ring.fill = (shown?.percentage ?? 0) / 100;
         ring.actor.style_class = ringStyle(shown?.percentage ?? 100);
-        setText(level, shown ? `${shown.percentage}%` : '–');
+        level.visible = !!shown;
+        if (shown) setText(level, `${shown.percentage}%`);
         setText(detail, shown?.detail ?? t('widgets-battery-none'));
       });
       return body;

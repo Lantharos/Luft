@@ -3,6 +3,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import { t } from '../../../../shared/i18n/index.js';
+import { Fit } from '../../core/fit.js';
 import { timeOf } from '../../core/format.js';
 import { follow } from '../../core/live.js';
 import { column, label, row, setText } from '../../core/text.js';
@@ -12,6 +13,7 @@ import { type City, DEFAULT_CITIES } from './cities.js';
 
 const DAY_FROM = 7;
 const DAY_UNTIL = 19;
+const SHOWN = { small: 2, wide: 4 } as const;
 
 function offsetHours(zone: string, now: number): number {
   const there = GLib.TimeZone.new_identifier(zone)!;
@@ -43,13 +45,14 @@ export const worldClocks: WidgetKind = {
   options: () => [{ type: 'cities', key: 'cities', label: t('widgets-world-clocks-cities'), most: 4 }],
   create: ({ size, options, pace }) => {
     const wide = size === 'wide';
-    const cities = (options.cities as City[]).slice(0, 4);
+    const cities = (options.cities as City[]).slice(0, SHOWN[wide ? 'wide' : 'small']);
     const lines = cities.map(city => {
-      const dot = new St.Widget({ style_class: 'kestrel-widget-zone-dot', y_align: Clutter.ActorAlign.CENTER, visible: wide });
+      const dot = new St.Widget({ style_class: 'kestrel-widget-zone-dot', y_align: Clutter.ActorAlign.CENTER });
       const name = label('kestrel-widget-zone-city', { text: city.name, x_expand: true });
-      const offset = label('kestrel-widget-zone-offset', { visible: wide });
-      const time = label('kestrel-widget-zone-time');
-      return { city, dot, offset, time, actor: row('kestrel-widget-zone', [dot, name, offset, time]) };
+      const offset = label('kestrel-widget-zone-offset');
+      const time = label(`kestrel-widget-zone-time kestrel-widget-zone-time-${size}`);
+      const actor = wide ? row('kestrel-widget-zone', [dot, name, offset, new Fit(time, Clutter.ActorAlign.END)]) : column('kestrel-widget-zone-stack', [name, new Fit(time)]);
+      return { city, dot, offset, time, actor };
     });
     const body = column('kestrel-widget-body kestrel-widget-zones', lines.map(line => line.actor), { y_align: Clutter.ActorAlign.CENTER });
     follow(body, pace, [everyMinute], () => {

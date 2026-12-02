@@ -2,9 +2,10 @@ import Clutter from 'gi://Clutter';
 
 import { calendarEvents } from '../../../../shared/calendar/events.js';
 import { t } from '../../../../shared/i18n/index.js';
+import { Fit } from '../../core/fit.js';
 import { daysBetween, formatter, lengthOf } from '../../core/format.js';
 import { follow } from '../../core/live.js';
-import { column, label, setText, spacer } from '../../core/text.js';
+import { column, label, setText, spacer, wrapped } from '../../core/text.js';
 import { everyMinute } from '../../core/ticker.js';
 import type { WidgetKind } from '../../core/types.js';
 import { calendarNews } from './feed.js';
@@ -30,18 +31,13 @@ export const countdown: WidgetKind = {
   options: () => [{ type: 'text', key: 'title', label: t('widgets-countdown-what'), placeholder: t('widgets-countdown-placeholder') },
     { type: 'moment', key: 'target', label: t('widgets-countdown-when') }],
   create: ({ options, pace }) => {
+    const stored = options.target as Target | null;
+    if (!stored) return column('kestrel-widget-body', [spacer(), wrapped('kestrel-widget-caption', t('widgets-countdown-pick')), spacer()]);
     const what = label('kestrel-widget-caption');
     const count = label('kestrel-widget-huge');
     const unit = label('kestrel-widget-caption');
-    const body = column('kestrel-widget-body', [what, spacer(), count, unit], { y_align: Clutter.ActorAlign.FILL });
+    const body = column('kestrel-widget-body', [what, spacer(), new Fit(count), unit], { y_align: Clutter.ActorAlign.FILL });
     follow(body, pace, [everyMinute, calendarNews], () => {
-      const stored = options.target as Target | null;
-      if (!stored) {
-        setText(what, t('widgets-countdown-pick'));
-        setText(count, '–');
-        setText(unit, '');
-        return;
-      }
       const target = followed({ ...stored, title: (options.title as string | undefined) || stored.title });
       const now = new Date();
       const date = new Date(target.date);

@@ -21,7 +21,7 @@ Widgets live in Kestrel, in `kestrel/ui/src/desktop/widgets`. Their placements a
 
 A `WidgetKind` has an `id`, a name and category, the `sizes` it comes in, `defaults` for its options, optional `options` fields for the options dialog and `menu` entries, its `ground` (a `tile` that follows glass or plain, an edge-to-edge `picture`, or `paper`), and `create(context)`, which returns an actor. The context brings the size in pixels, the options, the `Pace`, whether it's a `preview`, `save(options)` for what the widget changes itself, such as a note's text, and `add(kind, options)` to place another next to it.
 
-Sizes span cells of 168 pixels with 16 between them: `small` one, `wide` two across, `large` two by two, `tall` two down. `pixelsOf` turns a size into pixels at a scale, and `sizeOfSpan` back.
+Sizes span cells of 168 pixels with 16 between them: `small` one, `wide` two across, `large` two by two, `tall` two down. `pixelsOf` turns a size into pixels at a scale, and `sizeOfSpan` back. Clocks, temperatures and other figures sit in a `Fit`, which lays them out at their natural size and shrinks them to the width they get, so they're never cut off; `widgets:sizes` renders every kind at every size and fails on any text cut short.
 
 ## Pace and power
 

@@ -8,6 +8,13 @@ export function label(style: string, props: Partial<St.Label.ConstructorProps> =
   return made;
 }
 
+export function wrapped(style: string, text: string): St.Label {
+  const made = new St.Label({ style_class: style, text });
+  made.clutter_text.line_wrap = true;
+  made.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+  return made;
+}
+
 export function setText(target: St.Label, text: string): void {
   if (target.text !== text) target.text = text;
 }

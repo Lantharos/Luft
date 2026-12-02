@@ -84,7 +84,8 @@ class Pictures {
       this.back.destroy_all_children();
       this.back.add_child(new Clutter.Actor({ content: old.content, x_expand: true, y_expand: true }));
     }
-    const picture = thumbnail ? new Clutter.Actor({ content: thumbnail.content, x_expand: true, y_expand: true, opacity: 0 }) : emptyState();
+    const picture = thumbnail ? new Clutter.Actor({ content: thumbnail.content, x_expand: true, y_expand: true, opacity: 0 })
+      : target === this.front ? emptyState() : new Clutter.Actor();
     target.add_child(picture);
     target.remove_style_class_name('empty');
     if (!thumbnail) target.add_style_class_name('empty');

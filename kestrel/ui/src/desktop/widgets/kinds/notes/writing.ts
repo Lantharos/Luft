@@ -21,6 +21,7 @@ export class Writing {
       x_expand: true, y_expand: !singleLine, y_align: Clutter.ActorAlign.START,
     });
     const hint = new St.Label({ style_class: `${style} kestrel-widget-hint`, text: placeholder, y_align: Clutter.ActorAlign.START, visible: !initial });
+    hint.clutter_text.line_wrap = !singleLine;
     this.actor.add_child(hint);
     this.actor.add_child(this.text);
     this.actor.connect('style-changed', () => {

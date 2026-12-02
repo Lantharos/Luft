@@ -36,8 +36,10 @@ export const monthCalendar: WidgetKind = {
     });
     const cells = Array.from({ length: WEEKS * 7 }, (_, index) => {
       const day = label('kestrel-widget-month-day', { x_align: Clutter.ActorAlign.CENTER });
-      const dot = new St.Widget({ style_class: 'kestrel-widget-month-dot', x_align: Clutter.ActorAlign.CENTER, opacity: 0 });
-      const cell = column('kestrel-widget-month-cell', [day, dot], { x_align: Clutter.ActorAlign.CENTER });
+      const dot = new St.Widget({ style_class: 'kestrel-widget-month-dot', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END, opacity: 0 });
+      const cell = new St.Widget({ layout_manager: new Clutter.BinLayout(), x_align: Clutter.ActorAlign.CENTER });
+      cell.add_child(day);
+      cell.add_child(dot);
       layout.attach(cell, index % 7, Math.floor(index / 7) + 1, 1, 1);
       return { cell, day, dot };
     });
@@ -69,7 +71,9 @@ export const monthCalendar: WidgetKind = {
         const inMonth = date.getMonth() === today.getMonth();
         cell.visible = Math.floor(index / 7) < rows;
         setText(day, inMonth ? `${date.getDate()}` : '');
-        day.style_class = `kestrel-widget-month-day${date.getTime() === today.getTime() ? ' today' : ''}`;
+        const isToday = date.getTime() === today.getTime();
+        day.style_class = `kestrel-widget-month-day${isToday ? ' today' : ''}`;
+        dot.style_class = `kestrel-widget-month-dot${isToday ? ' today' : ''}`;
         dot.opacity = inMonth && busy.has(date.getTime()) ? 255 : 0;
       });
     });

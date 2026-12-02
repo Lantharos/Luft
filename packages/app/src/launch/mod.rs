@@ -5,6 +5,8 @@
 mod context;
 #[cfg(feature = "launch")]
 mod start;
+#[cfg(feature = "launch")]
+mod terminal;
 
 use std::process::Command;
 
@@ -15,6 +17,8 @@ use specta::Type;
 pub use context::context;
 #[cfg(feature = "launch")]
 pub use start::{open, open_async, open_files, start};
+#[cfg(feature = "launch")]
+pub use terminal::terminal;
 
 pub const TOKEN_VARIABLES: [&str; 2] = ["XDG_ACTIVATION_TOKEN", "DESKTOP_STARTUP_ID"];
 

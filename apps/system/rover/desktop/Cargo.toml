@@ -37,6 +37,7 @@ luft-unpack.workspace = true
 luft-files.workspace = true
 luft-i18n.workspace = true
 luft-policy.workspace = true
+luft-software.workspace = true
 luft-app = { workspace = true, features = ["apps", "launch", "recovery", "settings", "thumbnails", "watch"] }
 gio.workspace = true
 gio-unix.workspace = true

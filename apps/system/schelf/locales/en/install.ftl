@@ -15,6 +15,8 @@ install-update = Update
 install-reinstall = Reinstall
 install-remove = Remove
 install-try-again = Try again
+# Starts a program someone downloaded
+install-run = Run
 install-details = Details
 install-from-store = Install from schelf.store
 install-from-flathub = Install from Flathub
@@ -52,6 +54,11 @@ install-updates-from = Updates from { $host }
 install-updates-by-file = Updates when you open a newer file
 install-installs-from = Installs from { $host }
 install-adds-flatpak-source = Adds { $host } as a source of apps
+install-program-unsandboxed = Runs outside a sandbox, so Luft can’t check what it does
+# $host is the website it was downloaded from
+install-program-from = Downloaded from { $host }
+install-program-no-origin = No record of where it came from
+install-program-terminal = Opens in Terminal
 # $file is the file's name and $size its size, such as 84 MB
 install-file-size = { $file }, { $size }
 

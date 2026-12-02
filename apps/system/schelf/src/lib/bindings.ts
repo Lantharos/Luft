@@ -100,6 +100,10 @@ export const commands = {
 	filesInspect: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<OpenedFile>("files_inspect", params, options),
+	filesRun: (params: {
+		path: string,
+		token?: string | null,
+	}, options?: CallOptions) => invoke<null>("files_run", params, options),
 	flathubAppstream: (params: {
 		id: string,
 	}, options?: CallOptions) => invoke<import("#lib/catalog/flathub.js").Appstream>("flathub_appstream", params, options),
@@ -776,7 +780,13 @@ desktop: string | null;
 /**  What it declared it needs, for a Sabine app. */
 permissions: Permissions | null; 
 /**  Why it asks to run outside a sandbox, when it does. */
-unsandboxed: string | null };
+unsandboxed: string | null } | { kind: "program"; path: string; name: string; size: number; 
+/**  The address it was downloaded from, when the browser kept it. */
+origin: string | null; 
+/**  Whether it opens windows, rather than writing to a terminal. */
+graphical: boolean; runsHere: boolean; 
+/**  Whether the organization only lets the computer's own programs run. */
+blocked: boolean };
 
 export type Operation = {
 	id: number,

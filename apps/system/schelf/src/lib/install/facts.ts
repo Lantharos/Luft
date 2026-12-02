@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import Box from '@luft/symbols/icons/box';
+import CircleHelp from '@luft/symbols/icons/circle-help';
 import Cpu from '@luft/symbols/icons/cpu';
 import Eye from '@luft/symbols/icons/eye';
 import File from '@luft/symbols/icons/file';
@@ -9,6 +10,7 @@ import RefreshCw from '@luft/symbols/icons/refresh-cw';
 import Shield from '@luft/symbols/icons/shield';
 import ShieldAlert from '@luft/symbols/icons/shield-alert';
 import ShieldCheck from '@luft/symbols/icons/shield-check';
+import SquareTerminal from '@luft/symbols/icons/square-terminal';
 import User from '@luft/symbols/icons/user';
 import Users from '@luft/symbols/icons/users';
 import { t } from '@luft/i18n';
@@ -58,6 +60,12 @@ function trust(file: OpenedFile, install: FileInstall): Fact[] {
 		return [
 			install.broad.length ? { icon: ShieldAlert, text: t('install-asks-more'), warning: true } : { icon: Shield, text: t('install-sandboxed') },
 			file.origin ? { icon: RefreshCw, text: t('install-updates-from', { host: host(file.origin) }) } : { icon: RefreshCw, text: t('install-updates-by-file') }
+		];
+	if (file.kind === 'program')
+		return [
+			file.runsHere ? { icon: ShieldAlert, text: t('install-program-unsandboxed'), warning: true } : { icon: Cpu, text: t('install-wrong-computer'), warning: true },
+			file.origin ? { icon: Globe, text: t('install-program-from', { host: host(file.origin) }) } : { icon: CircleHelp, text: t('install-program-no-origin') },
+			...(file.graphical ? [] : [{ icon: SquareTerminal, text: t('install-program-terminal') }])
 		];
 	if (file.kind === 'flatpakRef') return [{ icon: Globe, text: t('install-installs-from', { host: host(file.url) }) }];
 	return [{ icon: Globe, text: t('install-adds-flatpak-source', { host: host(file.url) }) }];

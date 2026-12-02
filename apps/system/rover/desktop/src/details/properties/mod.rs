@@ -7,6 +7,7 @@ use std::path::Path;
 
 use gio::prelude::*;
 use luft_i18n::t;
+use luft_software::apps::program;
 use serde::Serialize;
 use specta::Type;
 
@@ -47,6 +48,22 @@ pub fn ownership(path: &str) -> Result<Ownership, String> {
 pub fn set_permissions(path: &str, mode: u32) -> Result<(), String> {
     fs::set_permissions(path, fs::Permissions::from_mode(mode & MODE_BITS))
         .map_err(|error| error.to_string())
+}
+
+/// Whether a program file may run, or nothing when the file isn't a program.
+pub fn program_allowed(path: &str) -> Option<bool> {
+    let path = Path::new(path);
+    program::inspect(path).map(|_| program::allowed(path))
+}
+
+pub fn set_program_allowed(path: &str, allowed: bool) -> Result<(), String> {
+    let path = Path::new(path);
+    if allowed {
+        program::allow(path)
+    } else {
+        program::forbid(path)
+    }
+    .map_err(|error| error.to_string())
 }
 
 pub fn set_default_app(path: &str, app: &str) -> Result<(), String> {

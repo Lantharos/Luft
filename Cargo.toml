@@ -317,6 +317,7 @@ gio = "0.22.10"
 gio-unix = "0.22.8"
 glib = "0.22.10"
 glob = "0.3.4"
+goblin = { version = "0.10.7", default-features = false, features = ["elf32", "elf64", "endian_fd", "std"] }
 glycin = { version = "4.0.3", default-features = false }
 gstreamer = "0.25.4"
 gstreamer-app = "0.25.2"

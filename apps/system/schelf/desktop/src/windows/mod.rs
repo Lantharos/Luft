@@ -1,14 +1,17 @@
 mod install;
 
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use luft_app::launch::TOKEN_VARIABLES;
 use luft_app::{Activation, Commands, Empty};
 use luft_i18n::t;
+use luft_software::apps::program;
 use sabine::{BridgeEvent, PlatformEvent, SabineProcessHandle, SabineWindow, SingleInstancePolicy};
 
+use crate::commands::files::program::run;
 use crate::l10n::L10N;
 use crate::operations::Queue;
 
@@ -105,12 +108,17 @@ impl Windows {
             .find(|argument| argument.starts_with(PAGE_SCHEME))
             .cloned();
         for file in &files {
+            if program::allowed(Path::new(file)) && run(file, token.as_deref()).is_ok() {
+                continue;
+            }
             if let Err(error) = self.open_installer(file.clone()) {
                 eprintln!("Schelf can't open a window for {file}: {error}");
             }
         }
         if page.is_some() || files.is_empty() {
             self.show(page, token);
+        } else {
+            self.quit_once_settled();
         }
     }
 

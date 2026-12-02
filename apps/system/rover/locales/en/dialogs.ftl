@@ -167,6 +167,7 @@ rover-properties-permissions = Permissions
 # $owner is the user name of the file's owner.
 rover-properties-owner-only = Only { $owner } can change these.
 rover-properties-opens-with = Opens with
+rover-properties-allow-running = Allow running
 rover-properties-choose-app = Choose an app
 rover-properties-no-app = No installed app opens this kind of file
 rover-properties-done = Done

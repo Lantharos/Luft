@@ -1,3 +1,5 @@
+import { appWindow } from '@lantharos/sabine';
+import { activationToken } from '@luft/ui';
 import { commands, type CatalogApp, type InstalledApp, type Job, type OpenedFile, type StoreDetails } from '#lib/bindings.js';
 import { storeJob } from '#lib/app/jobs.js';
 import { describe } from '#lib/app/permissions.js';
@@ -21,7 +23,8 @@ export interface Listed {
 const APP_ID = /^[A-Za-z_][\w-]*(\.[A-Za-z_][\w-]*){2,}$/;
 const versions = new Intl.Collator(undefined, { numeric: true });
 
-function job(opened: OpenedFile): Job {
+function job(opened: OpenedFile): Job | null {
+	if (opened.kind === 'program') return null;
 	if (opened.kind === 'flatpakRef') return { kind: 'installFlatpakRef', path: opened.path };
 	if (opened.kind === 'flatpakBundle') return { kind: 'installFlatpakBundle', path: opened.path };
 	if (opened.kind === 'deb') return { kind: 'installDeb', path: opened.path };
@@ -65,6 +68,7 @@ export class FileInstall {
 	file = $state<OpenedFile | null>(null);
 	error = $state<string | null>(null);
 	started = $state(false);
+	runError = $state<string | null>(null);
 	listed = $state<Listed | null>(null);
 	listedStarted = $state(false);
 	#ask: Ask;
@@ -158,13 +162,26 @@ export class FileInstall {
 		return needed;
 	}
 
+	/** Runs a program file, after which this window has nothing left to show. */
+	async run() {
+		this.runError = null;
+		try {
+			await commands.filesRun({ path: this.path, token: await activationToken() });
+		} catch (reason) {
+			this.runError = reason instanceof Error ? reason.message : String(reason);
+			return;
+		}
+		void appWindow.close();
+	}
+
 	async install() {
 		const file = this.file;
-		if (!file) return;
+		const install = file && job(file);
+		if (!file || !install) return;
 		for (const consent of this.#needed()) if (!(await this.ask({ kind: 'consent', consent, file }))) return;
 		if (this.failed) void operations.cancel(this.failed.id);
 		this.started = true;
-		void operations.run(this.key, this.name, job(file));
+		void operations.run(this.key, this.name, install);
 	}
 
 	async installListed() {

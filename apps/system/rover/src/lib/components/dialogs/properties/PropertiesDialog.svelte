@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { bytes, dateTime, Dialog, errorText, parent, Spinner } from '@luft/ui';
+	import { bytes, dateTime, Dialog, errorText, parent, Spinner, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import { exploreSpace } from '#lib/bridge/index.js';
 	import type { DriveInfo, FileDetails, FileEntry, Measurement, Ownership } from '#lib/bindings.js';
@@ -18,6 +18,7 @@
 	let details = $state.raw<FileDetails | null>(null);
 	let ownership = $state.raw<Ownership | null>(null);
 	let measurement = $state.raw<Measurement | null>(null);
+	let runs = $state<boolean | null>(null);
 	let error = $state<string | null>(null);
 
 	let single = $derived(entries.length === 1 ? entries[0] : null);
@@ -32,6 +33,7 @@
 		const path = single.path;
 		void commands.fileDetails({ path }).then((result) => (details = result)).catch(() => (details = null));
 		void commands.fileOwnership({ path }).then((result) => (ownership = result)).catch(() => (ownership = null));
+		void commands.programAllowed({ path }).then((result) => (runs = result));
 	});
 
 	$effect(() => {
@@ -69,6 +71,20 @@
 		return t('rover-properties-contents', { size, files: measurement.files });
 	}
 
+	async function allowRunning(allowed: boolean) {
+		if (!single) return;
+		const path = single.path;
+		runs = allowed;
+		error = null;
+		try {
+			await commands.setProgramAllowed({ path, allowed });
+		} catch (caught) {
+			runs = !allowed;
+			error = errorText(caught);
+		}
+		ownership = await commands.fileOwnership({ path });
+	}
+
 	async function changeMode(mode: number) {
 		if (!single || !ownership) return;
 		const previous = ownership;
@@ -76,6 +92,7 @@
 		error = null;
 		try {
 			await commands.setPermissions({ path: single.path, mode });
+			runs = await commands.programAllowed({ path: single.path });
 		} catch (caught) {
 			ownership = previous;
 			error = errorText(caught);
@@ -121,6 +138,13 @@
 			{#if !ownership.editable}
 				<p class="text-[12px] text-[var(--text-muted)]">{t('rover-properties-owner-only', { owner: ownership.owner })}</p>
 			{/if}
+		</div>
+	{/if}
+
+	{#if runs !== null && ownership?.editable}
+		<div class="flex items-center justify-between gap-4 pt-2 text-[13px]">
+			<span class="font-medium">{t('rover-properties-allow-running')}</span>
+			<Switch checked={runs} label={t('rover-properties-allow-running')} onchange={allowRunning} />
 		</div>
 	{/if}
 

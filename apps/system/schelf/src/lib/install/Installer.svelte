@@ -89,7 +89,12 @@
 							<li class="line" class:warning={line.warning}><line.icon size={16} />{line.text}</li>
 						{/each}
 					</ul>
-					<button type="button" class="quiet mt-3 -ml-2" onclick={details}>{t('install-details')}</button>
+					{#if install.runError}
+						<p class="line warning mt-2.5"><CircleAlert size={16} />{install.runError}</p>
+					{/if}
+					{#if file?.kind !== 'program'}
+						<button type="button" class="quiet mt-3 -ml-2" onclick={details}>{t('install-details')}</button>
+					{/if}
 				{/if}
 			</div>
 		{/key}

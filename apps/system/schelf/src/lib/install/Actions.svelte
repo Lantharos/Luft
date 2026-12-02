@@ -27,6 +27,7 @@
 
 	const close = () => void appWindow.close();
 	const permit = allowance(() => install.job);
+	const blocked = $derived(install.file?.kind === 'program' ? install.file.blocked : !permit.allowed);
 
 	async function open(app: InstalledApp, desktop: string | null) {
 		await opening.open(app, desktop);
@@ -52,11 +53,15 @@
 
 	function ready(): Action[] {
 		const file = install.file!;
+		if (file.kind === 'program') {
+			if (blocked || !file.runsHere) return [{ label: t('install-close'), run: close, primary: true }];
+			return [{ label: t('install-run'), run: () => void install.run(), primary: true }];
+		}
 		const existing = install.existing;
 		const installed = existing || ((file.kind === 'package' || file.kind === 'deb') && file.installed);
 		if (file.kind === 'deb' && !file.runsHere) return [{ label: t('install-close'), run: close, primary: true }];
 		if (!installed) {
-			if (!permit.allowed) return [{ label: t('install-close'), run: close, primary: true }];
+			if (blocked) return [{ label: t('install-close'), run: close, primary: true }];
 			if (install.listed) return listedActions();
 			return [{ label: t(file.kind === 'flatpakRepo' ? 'install-add-source' : 'install-install'), run: () => install.install(), primary: true }];
 		}
@@ -104,8 +109,8 @@
 {:else}
 	{#key `${phase}:${!!install.listed}`}
 		<div class="flex items-center gap-2" in:fade>
-			{#if phase === 'ready' && !permit.allowed && !install.existing}
-				<Managed app={install.job?.kind !== 'installSystemPackageFile'} />
+			{#if phase === 'ready' && blocked && !install.existing}
+				<Managed app={install.file?.kind === 'program' || install.job?.kind !== 'installSystemPackageFile'} />
 			{/if}
 			{#each actions as action (action.label)}
 				<button type="button" class={['button', action.primary && 'primary']} onclick={action.run}>{action.label}</button>

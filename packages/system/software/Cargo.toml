@@ -19,7 +19,9 @@ dirs.workspace = true
 flate2 = { workspace = true, features = ["zlib-rs"] }
 futures-util = { workspace = true, features = ["async-await-macro", "std"], optional = true }
 glob.workspace = true
+goblin.workspace = true
 libc.workspace = true
+memmap2.workspace = true
 liblzma.workspace = true
 luft-dbus = { workspace = true, optional = true }
 luft-identity = { workspace = true, optional = true }

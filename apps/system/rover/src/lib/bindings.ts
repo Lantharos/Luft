@@ -243,6 +243,9 @@ export const commands = {
 	pauseOperation: (params: {
 		id: string,
 	}, options?: CallOptions) => invoke<null>("pause_operation", params, options),
+	programAllowed: (params: {
+		path: string,
+	}, options?: CallOptions) => invoke<boolean | null>("program_allowed", params, options),
 	recentFiles: (options?: CallOptions) => invoke<FileEntry[]>("recent_files", {}, options),
 	redo: (options?: CallOptions) => invoke<null>("redo", {}, options),
 	renameItem: (params: {
@@ -285,6 +288,10 @@ export const commands = {
 		path: string,
 		mode: number,
 	}, options?: CallOptions) => invoke<null>("set_permissions", params, options),
+	setProgramAllowed: (params: {
+		path: string,
+		allowed: boolean,
+	}, options?: CallOptions) => invoke<null>("set_program_allowed", params, options),
 	startSearch: (params: {
 		query: SearchQuery,
 	}, options?: CallOptions) => invoke<number>("start_search", params, options),

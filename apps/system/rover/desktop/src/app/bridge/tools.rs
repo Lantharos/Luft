@@ -64,6 +64,12 @@ struct Permissions {
 }
 
 #[derive(Deserialize, Type)]
+struct AllowRunning {
+    path: String,
+    allowed: bool,
+}
+
+#[derive(Deserialize, Type)]
 struct DefaultApp {
     path: String,
     app: String,
@@ -171,6 +177,12 @@ fn register_properties(window: SabineWindow, state: &RoverState) -> SabineWindow
         })
         .command("set_permissions", |Permissions { path, mode }| {
             properties::set_permissions(&path, mode)
+        })
+        .command("program_allowed", |Path { path }| {
+            Ok::<_, String>(properties::program_allowed(&path))
+        })
+        .command("set_program_allowed", |AllowRunning { path, allowed }| {
+            properties::set_program_allowed(&path, allowed)
         })
         .command("set_default_app", |DefaultApp { path, app }| {
             properties::set_default_app(&path, &app)

@@ -303,7 +303,7 @@ async function checkCalendars() {
   const exporting = file('reminders-export.ics');
   await answerChooser(exporting);
   await invokePage('Export');
-  await eventually(() => GLib.file_test(exporting, GLib.FileTest.EXISTS), 'exporting saves a calendar file');
+  await eventually(() => GLib.file_test(exporting, GLib.FileTest.EXISTS) && read(exporting).includes('END:VCALENDAR'), 'exporting saves a calendar file');
   const written = read(exporting);
   require(written.includes('BEGIN:VCALENDAR') && written.includes('SUMMARY:Ana\\, birthday') && written.includes('RRULE:FREQ=YEARLY') && written.includes('TRIGGER:-P2D'), 'with what the extension holds');
 }

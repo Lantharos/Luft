@@ -149,6 +149,11 @@ impl Interface {
         deauthorize(&self.path);
     }
 
+    /// Whether a drive behind this part is in use, as the one the system runs from is.
+    pub fn holds_system(&self) -> bool {
+        super::system_disk::in_use(&self.path)
+    }
+
     pub fn is_drive(&self, function: Function) -> bool {
         function.is_drive()
             || (function.class == VENDOR_SPECIFIC

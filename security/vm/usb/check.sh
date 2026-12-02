@@ -128,11 +128,35 @@ second_boot() {
   sign_in
   stays_out STICKD "the stick plugged in before start connects once portguard runs"
   say "ok: a stick plugged in before start stays out, the trusted keyboard works"
+  busctl call "$name" "$path" "$name" SetMode s while-locked || fail "the default mode can't be turned back on"
   say "PASS second"
+}
+
+third_boot() {
+  eventually "the stick used before doesn't show up" present STICKC
+  eventually "the new stick doesn't show up" present STICKE
+  part_authorized STICKC || fail "the stick used here before doesn't get its drive at the login screen"
+  ! part_authorized STICKE || fail "a stick nobody used here gets its drive before anyone signs in"
+  authorized KBDA || fail "the keyboard doesn't work at the login screen"
+  journalctl -b -t portguard -o cat | grep -q 'Held back part of QEMU USB HARDDRIVE' ||
+    fail "the startup image didn't hold back the new stick"
+  sign_in
+  eventually "the new stick doesn't get its drive once someone signs in" part_authorized STICKE
+  say "ok: at start, a stick used before connects and a new one waits for the first sign-in"
+  say "PASS third"
+}
+
+fourth_boot() {
+  part_authorized drive0 || fail "the USB drive the system runs from isn't connected"
+  ! journalctl -b -t portguard -o cat | grep -q 'Held back' || fail "the startup image held back the drive the system runs from"
+  say "ok: the system starts from a USB drive nobody used here before"
+  say "PASS fourth"
 }
 
 case "$boot" in
   first) first_boot ;;
   second) second_boot ;;
+  third) third_boot ;;
+  fourth) fourth_boot ;;
 esac
 systemctl poweroff

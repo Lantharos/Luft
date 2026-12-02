@@ -10,8 +10,9 @@ const STATE: &str = "var/lib/portguard";
 const SIGN_IN_DEVICES: &str = "var/lib/luft-sign-in/devices";
 const MODE: &str = "mode";
 const TRUSTED: &str = "trusted";
+const SEEN: &str = "seen";
 
-/// Where the mode and the trusted devices are kept: `/var/lib/portguard`
+/// Where the mode, the trusted devices and the devices used here are kept: `/var/lib/portguard`
 /// of the system, or of the one mounted at `root` before it starts.
 pub struct Store {
     folder: PathBuf,
@@ -42,7 +43,16 @@ impl Store {
     }
 
     pub fn trusted(&self) -> Trusted {
-        fs::read_to_string(self.folder.join(TRUSTED))
+        self.devices(TRUSTED)
+    }
+
+    /// The devices someone used here while signed in, which connect at the next start.
+    pub fn seen(&self) -> Trusted {
+        self.devices(SEEN)
+    }
+
+    fn devices(&self, name: &str) -> Trusted {
+        fs::read_to_string(self.folder.join(name))
             .map(|text| Trusted::parse(&text))
             .unwrap_or_default()
     }
@@ -55,6 +65,10 @@ impl Store {
 
     pub fn save_trusted(&self, trusted: &Trusted) -> io::Result<()> {
         self.replace(TRUSTED, &trusted.render())
+    }
+
+    pub fn save_seen(&self, seen: &Trusted) -> io::Result<()> {
+        self.replace(SEEN, &seen.render())
     }
 
     fn replace(&self, name: &str, contents: &str) -> io::Result<()> {

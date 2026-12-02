@@ -15,9 +15,9 @@ QEMU OPTIONS are passed on, such as more drives.
   DISK=path         start from another drive, raw unless it ends in .qcow2;
                     DISK= without a path starts with none
   DRIVES="a.img b.qcow2:ro"  attach more drives after DISK, in this order;
-                    :ro attaches one read-only, and :nvme, :sata or
+                    :ro attaches one read-only, and :nvme, :sata, :usb or
                     :virtio puts one on that bus
-  DISK_BUS=nvme     attach the drives as NVMe instead of virtio
+  DISK_BUS=nvme     attach the drives as NVMe, or usb as USB drives, instead of virtio
   SECOND=64G        add an empty second drive of that size, kept in LUFT_VM
   ISO=luft.iso      also attach a start medium and start from it, with an
                     empty LUFT_VM/target.qcow2 to install onto unless DISK is set
@@ -70,7 +70,7 @@ format_of() {
 
 attach() {
   local file="$1" boot="${2:-}" id="drive$((${#drives[@]} / 4))" readonly="" own="$bus"
-  while [[ "$file" =~ :(ro|virtio|nvme|sata)$ ]]; do
+  while [[ "$file" =~ :(ro|virtio|nvme|sata|usb)$ ]]; do
     case "${BASH_REMATCH[1]}" in
       ro) readonly=",readonly=on" ;;
       *) own="${BASH_REMATCH[1]}" ;;
@@ -82,6 +82,7 @@ attach() {
     virtio) drives+=(-device "virtio-blk-pci,drive=$id$boot") ;;
     nvme) drives+=(-device "nvme,serial=$id,drive=$id$boot") ;;
     sata) drives+=(-device "ide-hd,bus=ide.$((sata++)),drive=$id,rotation_rate=1$boot") ;;
+    usb) drives+=(-device "usb-storage,bus=usb.0,drive=$id,serial=$id$boot") ;;
   esac
 }
 

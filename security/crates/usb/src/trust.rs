@@ -177,6 +177,16 @@ impl Trusted {
         new
     }
 
+    /// Adds the device, letting the earliest ones go once more than `keep` are listed.
+    pub fn remember(&mut self, known: Known, keep: usize) -> bool {
+        if !self.add(known) {
+            return false;
+        }
+        let excess = self.0.len().saturating_sub(keep);
+        self.0.drain(..excess);
+        true
+    }
+
     pub fn forget(&mut self, key: &str) -> bool {
         let before = self.0.len();
         self.0.retain(|known| known.key() != key);
@@ -231,6 +241,18 @@ mod tests {
         assert!(!trusted.knows(&other_serial, FRONT));
         let thunderbolt = Identity::new(Bus::Thunderbolt, 0x046d, 0xc31c, "A1B2", [KEYBOARD]);
         assert!(!trusted.knows(&thunderbolt, FRONT));
+    }
+
+    #[test]
+    fn remembering_past_the_limit_lets_the_earliest_go() {
+        let mut seen = trusted();
+        assert!(!seen.remember(Known::new(keyboard(), FRONT, "Logitech Keyboard"), 2));
+        assert!(seen.remember(Known::new(keyboard(), BACK, "Logitech Keyboard"), 2));
+        let stick = Identity::new(Bus::Usb, 0x0781, 0x5581, "C3D4", [STICK]);
+        assert!(seen.remember(Known::new(stick.clone(), FRONT, "SanDisk"), 2));
+        assert!(!seen.knows(&keyboard(), FRONT));
+        assert!(seen.knows(&keyboard(), BACK));
+        assert!(seen.knows(&stick, FRONT));
     }
 
     #[test]

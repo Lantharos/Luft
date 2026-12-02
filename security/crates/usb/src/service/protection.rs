@@ -13,6 +13,9 @@ use super::unlocked::Unlocked;
 
 pub type Device = (String, String);
 
+/// How many devices used here are remembered, the earliest going first.
+const SEEN: usize = 256;
+
 #[derive(Clone, PartialEq, Eq)]
 struct Held {
     name: String,
@@ -59,6 +62,7 @@ pub struct Protection {
     store: Store,
     mode: Mode,
     trusted: Trusted,
+    seen: Trusted,
     unlocked: Unlocked,
     rules: Rules,
     held: BTreeMap<String, Held>,
@@ -102,6 +106,7 @@ impl Protection {
         };
         let mut protection = Self {
             trusted: store.trusted(),
+            seen: store.seen(),
             store,
             mode,
             unlocked,
@@ -351,12 +356,31 @@ impl Protection {
             self.trusted.clone(),
         );
         let released = apply(self);
+        if !self.rules.locked {
+            self.remember_connected();
+        }
         Change {
             mode: mode != self.mode,
             held: held != self.held,
             waiting: unknown != self.waiting(),
             trusted: trusted != self.trusted,
             released,
+        }
+    }
+
+    /// Remembers what is connected while someone is signed in, so it connects at the next start.
+    fn remember_connected(&mut self) {
+        let mut seen = self.seen.clone();
+        let mut added = false;
+        for known in usb::connected() {
+            added |= seen.remember(known, SEEN);
+        }
+        if !added {
+            return;
+        }
+        match self.store.save_seen(&seen) {
+            Ok(()) => self.seen = seen,
+            Err(error) => eprintln!("Couldn't remember the devices used here: {error}"),
         }
     }
 

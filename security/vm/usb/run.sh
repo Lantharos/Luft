@@ -27,12 +27,14 @@ podman unshare sh -c "
 "
 relabel_root_drive "$serial.relabel"
 
-for stick in stick-a stick-b stick-c stick-d; do
+for stick in stick-a stick-b stick-c stick-d stick-e; do
   truncate -s 16M "$vm/$stick.img"
 done
 
 controller=(-device "qemu-xhci,id=check,p2=8,p3=8" -device "usb-kbd,bus=check.0,port=1,id=keyboard-a,serial=KBDA")
-before_start=(-drive "if=none,id=stick-d,format=raw,file=$vm/stick-d.img" -device "usb-storage,bus=check.0,port=2,drive=stick-d,serial=STICKD")
+stick() { echo -drive "if=none,id=$1,format=raw,file=$vm/$1.img" -device "usb-storage,bus=check.0,port=$2,drive=$1,serial=$3"; }
+read -ra before_start <<<"$(stick stick-d 2 STICKD)"
+read -ra used_and_new <<<"$(stick stick-c 5 STICKC) $(stick stick-e 7 STICKE)"
 
 boot() {
   local boot="$1"
@@ -47,3 +49,5 @@ boot() {
 
 boot first
 boot second "${before_start[@]}"
+boot third "${used_and_new[@]}"
+DISK_BUS=usb boot fourth

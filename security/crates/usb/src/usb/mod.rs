@@ -2,6 +2,7 @@ mod descriptors;
 mod events;
 mod port;
 mod sysfs;
+mod system_disk;
 
 pub use descriptors::Function;
 pub use events::{Event, Events};
@@ -167,6 +168,38 @@ pub fn turn_away_unknown(trusted: &Trusted) {
                 device.name()
             );
             device.deauthorize();
+        }
+    }
+}
+
+/// Disconnects what couldn't connect while locked of every device nobody used or trusted here,
+/// so it waits for the first unlock like one plugged in at the login screen. What's built in,
+/// the drive the system runs from and the part an enrolled key signs in with stay.
+pub fn hold_back_unseen(rules: Rules, seen: &Trusted, trusted: &Trusted, sign_in: &SignInDevices) {
+    for id in devices() {
+        let device = Device::named(&id);
+        if !device.is_authorized() || knows(&id, seen) || knows(&id, trusted) {
+            continue;
+        }
+        let enrolled = identity(&id).filter(|identity| sign_in.signs_in(identity));
+        for interface in device
+            .interfaces()
+            .filter(|interface| interface.is_authorized())
+        {
+            let Some(function) = interface.function() else {
+                continue;
+            };
+            let signs_in = enrolled
+                .as_ref()
+                .is_some_and(|identity| sign_in.signs_in_with(identity, function));
+            if signs_in
+                || rules.admits_part(function, interface.is_drive(function))
+                || interface.holds_system()
+            {
+                continue;
+            }
+            eprintln!("Held back part of {} until the first unlock", device.name());
+            interface.deauthorize();
         }
     }
 }

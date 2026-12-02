@@ -147,6 +147,8 @@
 		min-height: 0;
 		flex-direction: column;
 		gap: 12px;
+		margin: -20px -22px;
+		padding: 20px 22px;
 		overflow-x: hidden;
 		overflow-y: auto;
 	}

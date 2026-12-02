@@ -16,11 +16,9 @@
 		background: var(--popover);
 		box-shadow: 0 12px 40px var(--shadow-soft);
 		outline: none;
-		visibility: hidden;
 	}
 
 	.menu-panel.placed {
-		visibility: visible;
 		animation: menu-open var(--motion-standard) var(--ease-decelerate);
 	}
 

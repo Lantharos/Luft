@@ -519,7 +519,7 @@ export class FileManager {
 		this.entries = entries;
 		this.writable = writable;
 		this.cloud.follow(path);
-		this.viewMode = this.viewMode === 'columns' ? 'columns' : viewModeForPath(path, settings.value, this.userDirs);
+		this.viewMode = this.viewMode === 'columns' ? 'columns' : viewModeForPath(path, entries, settings.value, this.userDirs);
 		this.view = 'home';
 		this.searchQuery = '';
 		this.draft = null;

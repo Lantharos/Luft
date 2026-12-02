@@ -15,7 +15,7 @@
 		<span class="ring late"></span>
 		<SecurityKey size={22} />
 	</span>
-	<span class="text-[13.5px] text-[var(--text)]">{label}</span>
+	<span class="relative text-[13.5px] text-[var(--text)]">{label}</span>
 </div>
 
 <style>

@@ -64,10 +64,16 @@ settings-appearance-wallpaper-battery-description = Otherwise video wallpapers p
 ## Appearance: lock screen
 
 settings-appearance-lock-screen = Lock screen
+settings-appearance-lock-edit = Edit lock screen
+settings-appearance-lock-edit-description = Clock, glass and picture
+# The glass the lock screen shows its picture through. Luca, Maris, Niko and Rina are names of glass styles; keep them as they are.
 settings-appearance-lock-frosted = Frosted glass
-# Lock screen look: the wallpaper seen through ribbed glass instead of frosted
 settings-appearance-lock-fluted = Fluted glass
-settings-appearance-lock-fluted-description = Shows your wallpaper through ribbed glass
+settings-appearance-lock-luca = Luca
+settings-appearance-lock-maris = Maris
+settings-appearance-lock-niko = Niko
+settings-appearance-lock-rina = Rina
+settings-appearance-lock-clear = Clear
 
 ## Appearance: desktop
 

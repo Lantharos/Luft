@@ -77,6 +77,7 @@ export const commands = {
 		page: number,
 	}, options?: CallOptions) => invoke<StorePage>("appearance_cursor_store", params, options),
 	appearanceCursorThemes: (options?: CallOptions) => invoke<CursorTheme[]>("appearance_cursor_themes", {}, options),
+	appearanceEditLockScreen: (options?: CallOptions) => invoke<null>("appearance_edit_lock_screen", {}, options),
 	appearanceFontDefaults: (options?: CallOptions) => invoke<Defaults>("appearance_font_defaults", {}, options),
 	appearanceFontOpen: (params: {
 		file: string,

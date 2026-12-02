@@ -1,5 +1,6 @@
 mod cursors;
 mod fonts;
+mod lock_screen;
 pub mod wallpaper;
 
 use luft_app::{Commands, Events};
@@ -14,4 +15,5 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command("appearance_font_defaults", fonts::defaults)
         .command("appearance_font_use", fonts::use_family)
         .command("appearance_font_reset", fonts::reset)
+        .command_async("appearance_edit_lock_screen", lock_screen::edit)
 }

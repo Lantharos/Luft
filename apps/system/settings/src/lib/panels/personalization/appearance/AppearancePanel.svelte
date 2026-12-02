@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { commands } from '#lib/bindings.js';
 	import ExtensionRows from '#lib/panels/personalization/extensions/ExtensionRows.svelte';
+	import MessageContent from '#lib/panels/protection/privacy/MessageContent.svelte';
 	import { t } from '@luft/i18n';
 	import Image from '@luft/symbols/icons/image';
 	import Layers from '@luft/symbols/icons/layers';
@@ -7,6 +9,7 @@
 	import LayoutGrid from '@luft/symbols/icons/layout-grid';
 	import Monitor from '@luft/symbols/icons/monitor';
 	import MousePointer2 from '@luft/symbols/icons/mouse-pointer-2';
+	import Paintbrush from '@luft/symbols/icons/paintbrush';
 	import Type from '@luft/symbols/icons/type';
 	import { appearance, Row, Section, Switch } from '@luft/ui';
 	import RowValue from '#lib/components/RowValue.svelte';
@@ -29,7 +32,7 @@
 	import { fontLibrary } from './fonts/library.svelte';
 	import StyleSection from './StyleSection.svelte';
 
-	type Kestrel = { 'app-icon-style': string; 'theme-apps': boolean; 'lock-screen-fluted': boolean };
+	type Kestrel = { 'app-icon-style': string; 'theme-apps': boolean; 'lock-screen-material': string };
 	type Interface = { 'text-scaling-factor': number; 'cursor-theme': string };
 
 	const WALLPAPER = 'wallpaper';
@@ -50,7 +53,8 @@
 		monochrome: 'settings-appearance-icons-monochrome'
 	};
 
-	const kestrel = useSettings<Kestrel>(KESTREL_SCHEMA, ['app-icon-style', 'theme-apps', 'lock-screen-fluted']);
+	const kestrel = useSettings<Kestrel>(KESTREL_SCHEMA, ['app-icon-style', 'theme-apps', 'lock-screen-material']);
+	const notifications = useSettings<{ 'show-in-lock-screen': boolean }>('org.gnome.desktop.notifications', ['show-in-lock-screen']);
 	const desktop = useSettings<Interface>('org.gnome.desktop.interface', ['text-scaling-factor', 'cursor-theme']);
 	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows', 'widgets']);
 	const desktopIcons = useSettings<DesktopSettings>(DESKTOP_SCHEMA, DESKTOP_KEYS);
@@ -58,7 +62,7 @@
 
 	let font = $derived(appearance.typography.interface ?? fontLibrary.defaults?.interface ?? '');
 	let text = $derived([font, percent(desktop.values['text-scaling-factor'] ?? 1)].filter(Boolean).join(', '));
-	let fluted = $derived(kestrel.values['lock-screen-fluted'] ?? false);
+	let lockNotifications = $derived(notifications.values['show-in-lock-screen'] ?? true);
 	let cursorName = $derived(desktop.values['cursor-theme'] ?? '');
 	let desktopSummary = $derived(
 		desktopIcons.values.icons
@@ -111,9 +115,20 @@
 {:else if app.section === 'lock'}
 	<SubPage title={t('settings-appearance-lock-screen')} onclose={() => open(null)}>
 		<Section>
-			<Row title={t('settings-appearance-lock-fluted')} description={t('settings-appearance-lock-fluted-description')}>
-				<Switch label={t('settings-appearance-lock-fluted')} checked={fluted} onchange={(on) => kestrel.set('lock-screen-fluted', on)} />
+			<Row
+				title={t('settings-appearance-lock-edit')}
+				description={t('settings-appearance-lock-edit-description')}
+				icon={Paintbrush}
+				onclick={() => commands.appearanceEditLockScreen()} />
+		</Section>
+		<Section>
+			<Row title={t('settings-notifications-show-lock-screen')}>
+				<Switch
+					label={t('settings-notifications-show-lock-screen')}
+					checked={lockNotifications}
+					onchange={(on) => notifications.set('show-in-lock-screen', on)} />
 			</Row>
+			<MessageContent lockScreen={lockNotifications} />
 		</Section>
 	</SubPage>
 {:else}
@@ -139,7 +154,7 @@
 			<RowValue text={cursorTitle} />
 		</Row>
 		<Row title={t('settings-appearance-lock-screen')} icon={Lock} onclick={() => open('lock')}>
-			<RowValue text={t(fluted ? 'settings-appearance-lock-fluted' : 'settings-appearance-lock-frosted')} />
+			<RowValue text={t(`settings-appearance-lock-${kestrel.values['lock-screen-material'] ?? 'frosted'}`)} />
 		</Row>
 	</Section>
 

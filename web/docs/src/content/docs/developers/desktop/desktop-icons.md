@@ -33,7 +33,7 @@ Everything on the desktop is an item with a span of columns and rows, one by one
 
 Places are kept in `places` as JSON, from a display's connector and resolution to its items. A display at a resolution it has no places for borrows them from the same connector at another resolution, scaled. Switching from the grid to free placement first remembers where the grid had everything.
 
-The model knows nothing about icons beyond their span, so widgets can share it: a widget is an item of a few cells, and the grid and free placement keep icons out of its way.
+The model knows nothing about icons beyond their span. Its layout also takes the rectangles that [widgets](/developers/desktop/widgets/) cover: the grid skips the cells under them, and free placement settles new items and saved places that would land on one the same way as a drop onto another item.
 
 ## Keeping up with files
 

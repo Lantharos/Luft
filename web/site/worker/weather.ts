@@ -1,14 +1,27 @@
 import { refused, shared } from './shared';
 
 const FORECAST =
-	'https://api.open-meteo.com/v1/forecast?timeformat=unixtime&timezone=auto&forecast_days=1' +
-	'&current=temperature_2m,precipitation,weather_code,wind_speed_10m,is_day&daily=sunrise,sunset';
+	'https://api.open-meteo.com/v1/forecast?timeformat=unixtime&timezone=auto&forecast_days=2' +
+	'&current=temperature_2m,precipitation,weather_code,wind_speed_10m,is_day&daily=sunrise,sunset' +
+	'&hourly=temperature_2m,weather_code,is_day';
+const HOURS = 12;
 const TENTHS = /^-?\d{1,3}\.\d$/;
 const SHARED_SECONDS = 15 * 60;
 
 interface Forecast {
 	current: { time: number; temperature_2m: number; precipitation: number; weather_code: number; wind_speed_10m: number; is_day: number };
 	daily: { sunrise: number[]; sunset: number[] };
+	hourly: { time: number[]; temperature_2m: number[]; weather_code: number[]; is_day: number[] };
+}
+
+function coming({ time, temperature_2m, weather_code, is_day }: Forecast['hourly'], from: number) {
+	const first = Math.max(0, time.findLastIndex((start) => start <= from));
+	return time.slice(first, first + HOURS).map((start, index) => ({
+		time: start,
+		code: weather_code[first + index],
+		temperature: temperature_2m[first + index],
+		day: is_day[first + index] === 1
+	}));
 }
 
 function degrees(text: string | null, furthest: number) {
@@ -19,7 +32,7 @@ function degrees(text: string | null, furthest: number) {
 async function report(latitude: string, longitude: string) {
 	const response = await fetch(`${FORECAST}&latitude=${latitude}&longitude=${longitude}`);
 	if (!response.ok) return null;
-	const { current, daily }: Forecast = await response.json();
+	const { current, daily, hourly }: Forecast = await response.json();
 	const numbers = {
 		time: current.time,
 		code: current.weather_code,
@@ -27,10 +40,13 @@ async function report(latitude: string, longitude: string) {
 		precipitation: current.precipitation,
 		wind: current.wind_speed_10m,
 		sunrise: daily.sunrise[0],
-		sunset: daily.sunset[0]
+		sunset: daily.sunset[0],
+		nextSunrise: daily.sunrise[1]
 	};
 	if (!Object.values(numbers).every(Number.isFinite)) return null;
-	return { ...numbers, day: current.is_day === 1 };
+	const hours = coming(hourly, current.time);
+	if (!hours.every(({ time, code, temperature }) => [time, code, temperature].every(Number.isFinite))) return null;
+	return { ...numbers, day: current.is_day === 1, hours };
 }
 
 export function weather(url: URL, context: ExecutionContext) {

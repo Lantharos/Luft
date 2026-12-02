@@ -106,6 +106,7 @@ settings-appearance-glass-mixed = Mixed
 settings-appearance-glass-taskbar = Taskbar
 settings-appearance-glass-surfaces = Gust, panels and menus
 settings-appearance-glass-windows = App windows
+settings-appearance-glass-widgets = Desktop widgets
 settings-appearance-glass-blurs = Glass blurs only the wallpaper
 settings-appearance-glass-power-saver = Wallpaper only in power saver
 settings-appearance-glass-frost = Frost

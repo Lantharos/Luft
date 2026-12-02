@@ -8,6 +8,7 @@ const layout: Layout = {
   cell: { width: 100, height: 100 },
   margin: 10,
   rightToLeft: false,
+  blocked: [],
 };
 const icons = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `${index}`, span: ONE_CELL }));
 
@@ -29,6 +30,11 @@ describe('the grid', () => {
     expect(spots.get('wide')).toEqual({ area: 0, x: 10, y: 10 });
     expect(spots.get('0')).toEqual({ area: 0, x: 10, y: 110 });
     expect(spots.get('1')).toEqual({ area: 0, x: 110, y: 110 });
+  });
+
+  test('leaves the cells under widgets free', () => {
+    const spots = arrangeGrid({ ...layout, blocked: [{ x: 0, y: 0, width: 110, height: 220 }] }, icons(2));
+    expect([...spots.values()]).toEqual([{ area: 0, x: 110, y: 10 }, { area: 0, x: 110, y: 110 }]);
   });
 });
 

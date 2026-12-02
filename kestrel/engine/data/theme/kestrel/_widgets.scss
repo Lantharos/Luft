@@ -1,0 +1,250 @@
+$widget-light-ink: #ffffff;
+$widget-dark-ink: #1b1b1f;
+$papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
+
+@mixin inked($ink) {
+  color: $ink;
+  .kestrel-widget-caption, .kestrel-widget-sun-wait, .kestrel-widget-zone-offset, .kestrel-widget-hour-at { color: rgba($ink, 0.65); }
+  .kestrel-widget-clock-date { color: rgba($ink, 0.8); }
+  .kestrel-widget-hint { color: rgba($ink, 0.5); }
+  .kestrel-widget-month-head { color: rgba($ink, 0.55); }
+  .kestrel-widget-hand-hour, .kestrel-widget-hand-minute { background-color: $ink; }
+  .kestrel-widget-ticks, .kestrel-widget-arc, .kestrel-widget-ring, .kestrel-extension-ring-view { color: $ink; }
+  .kestrel-extension-text-title, .kestrel-extension-text-number { color: $ink; }
+  .kestrel-extension-text-caption { color: rgba($ink, 0.65); }
+  .kestrel-widget-moon { color: rgba($ink, 0.2); }
+}
+
+.kestrel-widget {
+  border-radius: 24px;
+  font-feature-settings: "tnum";
+}
+.kestrel-widget-tile { @include inked(pick($widget-dark-ink, $widget-light-ink)); }
+
+.kestrel-widget-glass { border-radius: 24px; }
+
+.kestrel-widget-tile.kestrel-widget-plain {
+  @include inked($widget-light-ink);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  &.kestrel-widget-dark-ink { @include inked($widget-dark-ink); text-shadow: 0 1px 6px rgba(255, 255, 255, 0.35); }
+}
+
+.kestrel-widget-body { padding: 18px 20px; spacing: 4px; }
+.kestrel-widget-header, .kestrel-widget-footer { spacing: 8px; }
+.kestrel-widget-title { font-size: 15px; font-weight: 600; }
+.kestrel-widget-caption { font-size: 13px; font-weight: 500; }
+.kestrel-widget .kestrel-extension-text-number { font-size: 34px; letter-spacing: -1px; }
+.kestrel-widget-big { font-size: 40px; font-weight: 600; letter-spacing: -1px; }
+.kestrel-widget-huge { font-size: 52px; font-weight: 600; letter-spacing: -2px; }
+.kestrel-widget-level { font-size: 13px; font-weight: 600; }
+.kestrel-widget-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: -st-accent-color;
+  &:hover { background-color: st-lighten(-st-accent-color, 6%); }
+}
+.kestrel-widget-round-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background-color: fill(0.1);
+  &:hover { background-color: fill(0.16); }
+}
+
+.kestrel-widget-clock { spacing: 0; }
+.kestrel-widget-clock-face { spacing: 6px; }
+.kestrel-widget-clock-time { font-weight: 600; }
+.kestrel-widget-clock-period { font-weight: 600; padding-bottom: 6px; }
+.kestrel-widget-clock-period-small { font-size: 15px; padding-bottom: 4px; }
+.kestrel-widget-clock-period-wide { font-size: 20px; }
+.kestrel-widget-clock-period-large { font-size: 28px; padding-bottom: 14px; }
+.kestrel-widget-clock-small { font-size: 44px; letter-spacing: -1.5px; }
+.kestrel-widget-clock-wide { font-size: 64px; letter-spacing: -2.5px; }
+.kestrel-widget-clock-large { font-size: 104px; letter-spacing: -4.5px; }
+.kestrel-widget-clock-date { font-size: 17px; font-weight: 500; }
+
+.kestrel-widget-hand { border-radius: 999px; }
+.kestrel-widget-hand-second, .kestrel-widget-hand-pin { background-color: -st-accent-color; }
+.kestrel-widget-hand-pin { border-radius: 999px; }
+
+.kestrel-widget-zones { spacing: 10px; }
+.kestrel-widget-zone { spacing: 10px; }
+.kestrel-widget-zone-city { font-size: 14px; font-weight: 600; }
+.kestrel-widget-zone-offset { font-size: 12px; }
+.kestrel-widget-zone-time { font-size: 20px; font-weight: 600; }
+.kestrel-widget-zone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  &.day { background-color: #f2b84b; }
+  &.night { background-color: #7c8fd6; }
+}
+
+.kestrel-widget-arc { -kestrel-ring-color: #f2b84b; }
+.kestrel-widget-sun-times { spacing: 12px; font-size: 13px; font-weight: 600; }
+.kestrel-widget-sun-wait { font-size: 12px; }
+
+.kestrel-widget-weather-icon { icon-size: 34px; }
+.kestrel-widget-hours { spacing: 4px; }
+.kestrel-widget-hour { spacing: 6px; }
+.kestrel-widget-hour-at { font-size: 12px; }
+.kestrel-widget-hour-icon { icon-size: 22px; }
+.kestrel-widget-hour-temperature { font-size: 15px; font-weight: 600; }
+.kestrel-widget-moon { -kestrel-ring-color: #ecebe4; }
+
+.kestrel-widget-month { spacing-rows: 2px; spacing-columns: 2px; }
+.kestrel-widget-month-head { font-size: 11px; font-weight: 600; text-align: center; }
+.kestrel-widget-month-cell { spacing: 1px; }
+.kestrel-widget-month-day {
+  min-width: 20px;
+  padding: 2px 0;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  &.today { font-weight: 700; color: #ffffff; background-color: -st-accent-color; }
+}
+.kestrel-widget-month-large .kestrel-widget-month-day { min-width: 30px; padding: 5px 0; font-size: 14px; }
+.kestrel-widget-month-dot { width: 4px; height: 4px; border-radius: 999px; background-color: -st-accent-color; }
+
+.kestrel-widget-events { spacing: 10px; }
+.kestrel-widget-event { spacing: 10px; }
+.kestrel-widget-event-bar { width: 4px; border-radius: 999px; }
+.kestrel-widget-event-texts { spacing: 1px; }
+.kestrel-widget-event-title { font-size: 14px; font-weight: 600; }
+
+.kestrel-widget-picture { border-radius: 24px; }
+.kestrel-widget-photo {
+  border-radius: 24px;
+  background-color: fill(0.12);
+  &.stacked { border-radius: 18px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+}
+.kestrel-widget-photo-empty { spacing: 8px; color: ink(0.7); }
+.kestrel-widget-photo-icon { icon-size: 28px; }
+
+.kestrel-widget-ring { -kestrel-ring-color: $success; }
+.kestrel-widget-battery-ring.low { -kestrel-ring-color: $warning; }
+.kestrel-widget-batteries { spacing: 14px; }
+.kestrel-widget-battery-slot { spacing: 6px; }
+.kestrel-widget-battery-icon { icon-size: 18px; }
+.kestrel-widget-bar { height: 8px; border-radius: 999px; background-color: fill(0.14); }
+.kestrel-widget-bar-fill { border-radius: 999px; background-color: -st-accent-color; }
+
+.kestrel-widget-paper {
+  border-radius: 24px;
+  color: #2a2620;
+  text-shadow: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+@each $name, $tint in $papers {
+  .kestrel-widget-paper.paper-#{$name} { background-color: $tint; }
+}
+.kestrel-widget-note-title { font-size: 16px; font-weight: 700; }
+.kestrel-widget-note-text { font-size: 14px; }
+.kestrel-widget-quick-text { font-size: 14px; }
+
+.kestrel-widgets-shade { background-color: rgba(0, 0, 0, 0.35); }
+.kestrel-widgets-dots { color: rgba(255, 255, 255, 0.28); }
+.kestrel-widgets-outline { color: rgba(255, 255, 255, 0.85); }
+
+.kestrel-widgets-remove {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: ink();
+  background-color: paper(0.96);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  StIcon { icon-size: 14px; }
+  &:hover { background-color: paper(); }
+}
+.kestrel-widgets-corner {
+  width: 18px;
+  height: 18px;
+  border-right: 3px solid rgba(255, 255, 255, 0.9);
+  border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 0 0 12px 0;
+}
+
+.kestrel-widgets-bar { spacing: 10px; }
+.kestrel-widgets-segmented {
+  padding: 3px;
+  spacing: 2px;
+  border-radius: 999px;
+  background-color: fill(0.1);
+}
+.kestrel-widgets-bar .kestrel-widgets-segmented { background-color: rgba(0, 0, 0, 0.35); color: #ffffff; }
+.kestrel-widgets-segment {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  transition-duration: $motion-tap;
+  &:hover { background-color: fill(0.08); }
+  &:checked { background-color: paper(0.96); color: ink(); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+}
+.kestrel-widgets-done {
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: -st-accent-color;
+  &:hover, &:focus { background-color: st-lighten(-st-accent-color, 6%); }
+}
+
+.kestrel-widgets-picker { padding: 22px; spacing: 22px; border-radius: 30px; }
+.kestrel-widgets-picker-side { width: 220px; spacing: 14px; }
+.kestrel-widgets-search { padding: 9px 12px; border-radius: 999px; }
+.kestrel-widgets-categories { spacing: 2px; }
+.kestrel-widgets-category {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  &:hover { background-color: fill(0.07); }
+  &:checked { background-color: fill(0.12); font-weight: 600; }
+}
+.kestrel-widgets-picker-main { spacing: 12px; }
+.kestrel-widgets-picker-title { font-size: 20px; font-weight: 600; }
+.kestrel-widgets-picker-empty { font-size: 14px; color: ink(0.6); }
+.kestrel-widgets-shelf { spacing: 18px; }
+.kestrel-widgets-section { spacing: 10px; }
+.kestrel-widgets-section-name { font-size: 15px; font-weight: 600; }
+.kestrel-widgets-previews { spacing: 18px; }
+.kestrel-widgets-preview-item { spacing: 8px; }
+.kestrel-widgets-preview {
+  border-radius: 18px;
+  transition-duration: $motion-tap;
+  &:hover { box-shadow: 0 0 0 2px st-transparentize(-st-accent-color, 0.3); }
+  &:focus { box-shadow: 0 0 0 2px -st-accent-color; }
+}
+.kestrel-widgets-preview-size { font-size: 12px; font-weight: 500; color: ink(0.65); }
+
+.kestrel-widgets-options-box { spacing: 10px; min-width: 360px; }
+.kestrel-widgets-options-title { font-size: 19px; font-weight: 600; padding-bottom: 6px; }
+.kestrel-widgets-option-label { font-size: 13px; font-weight: 600; color: ink(0.7); padding-top: 6px; }
+.kestrel-widgets-option-quiet { font-size: 12px; color: ink(0.6); }
+.kestrel-widgets-option-list { spacing: 4px; }
+.kestrel-widgets-option-row { spacing: 10px; }
+.kestrel-widgets-option-item, .kestrel-widgets-option-switch {
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  background-color: fill(0.05);
+  &:hover { background-color: fill(0.1); }
+}
+.kestrel-widgets-option-entry { padding: 9px 12px; border-radius: 12px; }
+.kestrel-widgets-option-dot { width: 10px; height: 10px; border-radius: 999px; }
+.kestrel-widgets-steppers { spacing: 8px; padding-top: 4px; }
+.kestrel-widgets-stepper { padding: 3px; border-radius: 12px; background-color: fill(0.05); }
+.kestrel-widgets-stepper-value { font-size: 14px; font-weight: 500; }
+.kestrel-widgets-stepper-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  &:hover { background-color: fill(0.1); }
+}

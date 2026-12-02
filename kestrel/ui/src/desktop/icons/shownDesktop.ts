@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 
 import { t } from '../../shared/i18n/index.js';
+import { connectorOf } from '../../shared/display/connector.js';
 import { rightToLeft } from '../../shared/layout/edge.js';
 import type { ContextMenus, MenuEntry } from '../menus/contextMenus.js';
 import type { Monitor } from '../panel/panel.js';
@@ -33,11 +34,8 @@ export interface DesktopIconsHost {
   monitors(): Monitor[];
   primaryIndex(): number;
   workArea(index: number): Rect;
-}
-
-function connectorOf(index: number): string {
-  const manager = global.backend.get_monitor_manager();
-  return manager.get_monitors()?.find(monitor => manager.get_monitor_for_connector(monitor.get_connector()) === index)?.get_connector() ?? `${index}`;
+  /** Where widgets are, for icons to keep clear of. */
+  blocked(): readonly Rect[];
 }
 
 export class ShownDesktop implements LayerHost, DropHost, MenuActions {
@@ -112,10 +110,10 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
 
   private layout(): Layout {
     const areas = this.monitors().map(monitor => this.host.workArea(monitor.index));
-    return { areas, cell: this.preferences.metrics.cell, margin: MARGIN, rightToLeft: rightToLeft() };
+    return { areas, cell: this.preferences.metrics.cell, margin: MARGIN, rightToLeft: rightToLeft(), blocked: this.host.blocked() };
   }
 
-  private render(): void {
+  render(): void {
     if (!this.host.monitors().length || !this.entries.folder.loaded) return;
     const list = this.entries.list();
     this.byId = new Map(list.map(entry => [entry.id, entry]));
@@ -173,7 +171,7 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
   private placeAt(ids: readonly string[], x: number, y: number): void {
     if (this.preferences.arrangement !== 'free') return;
     const layout = this.layer.currentLayout;
-    const taken = this.layer.ids.filter(id => !ids.includes(id)).map(id => this.layer.rectOf(id));
+    const taken = [...layout.blocked, ...this.layer.ids.filter(id => !ids.includes(id)).map(id => this.layer.rectOf(id))];
     const area = areaAt(layout, x, y);
     const bounds = layout.areas[area];
     const moved = new Map<string, Spot>();
@@ -302,7 +300,7 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
 
   moved(ids: string[], dx: number, dy: number): void {
     const layout = this.layer.currentLayout;
-    const taken = this.layer.ids.filter(id => !ids.includes(id)).map(id => this.layer.rectOf(id));
+    const taken = [...layout.blocked, ...this.layer.ids.filter(id => !ids.includes(id)).map(id => this.layer.rectOf(id))];
     const moved = new Map<string, Spot>();
     for (const id of ids) {
       const rect = this.layer.rectOf(id);

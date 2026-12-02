@@ -55,8 +55,12 @@ export class PlaybackConditions {
     return this.property<string>(PROFILES, 'ActiveProfile') === 'power-saver';
   }
 
+  get displayOn(): boolean {
+    return !DISPLAY_OFF_MODES.includes(this.property<number>(DISPLAY, 'PowerSaveMode') ?? 0);
+  }
+
   get allowed(): boolean {
-    return !DISPLAY_OFF_MODES.includes(this.property<number>(DISPLAY, 'PowerSaveMode') ?? 0) &&
+    return this.displayOn &&
       (!this.batteryKey || this.settings.get_boolean(this.batteryKey) || !this.property<boolean>(POWER, 'OnBattery')) &&
       this.property<string>(PROFILES, 'ActiveProfile') !== 'power-saver';
   }

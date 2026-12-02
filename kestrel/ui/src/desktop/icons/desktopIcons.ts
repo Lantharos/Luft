@@ -38,6 +38,10 @@ export class DesktopIcons {
     this.shown?.setVisible(visible);
   }
 
+  blockedChanged(): void {
+    this.shown?.render();
+  }
+
   monitorsChanged(): void {
     this.shown?.monitorsChanged();
   }

@@ -52,7 +52,7 @@
 
 	const kestrel = useSettings<Kestrel>(KESTREL_SCHEMA, ['app-icon-style', 'theme-apps', 'lock-screen-fluted']);
 	const desktop = useSettings<Interface>('org.gnome.desktop.interface', ['text-scaling-factor', 'cursor-theme']);
-	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows']);
+	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows', 'widgets']);
 	const desktopIcons = useSettings<DesktopSettings>(DESKTOP_SCHEMA, DESKTOP_KEYS);
 	const wallpaper = wallpaperName();
 

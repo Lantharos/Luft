@@ -84,8 +84,8 @@ class WorkspaceBackground extends Clutter.Actor {
     });
 
     new WindowClones(this, this, monitor.x, monitor.y, window => isDesktopWindow(window) && isOnMonitor(window, monitor));
-    const icons = KestrelUi.desktopIcons();
-    if (icons) this.add_child(new Clutter.Clone({ source: icons, x: -monitor.x, y: -monitor.y }));
+    for (const layer of [KestrelUi.desktopWidgets(), KestrelUi.desktopIcons()])
+      if (layer) this.add_child(new Clutter.Clone({ source: layer, x: -monitor.x, y: -monitor.y }));
     this.connect('destroy', () => manager.destroy());
   }
 });

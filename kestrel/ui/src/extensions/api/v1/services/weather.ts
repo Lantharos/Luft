@@ -3,13 +3,15 @@ import GLib from 'gi://GLib';
 import { askLuft, lookupsAllowed } from '../../../../shared/network/luftSite.js';
 import type { ApiContext } from '../core/context.js';
 import { whereabouts } from './location.js';
-import type { Season, Weather, WeatherCondition, WeatherReport } from '../types.js';
+import type { Season, Weather, WeatherCondition, WeatherHour, WeatherReport } from '../types.js';
 
 const WEATHER = '/api/weather';
-const MAX_BYTES = 4096;
+const MAX_BYTES = 8192;
 const LATEST_TIME_S = 4_102_444_800;
 const REFRESH_S = 30 * 60;
 const FRESH_FOR_US = REFRESH_S * GLib.USEC_PER_SEC;
+const MOST_HOURS = 12;
+const DAY_MS = 86_400_000;
 const decoder = new TextDecoder();
 
 const NORTHERN_SEASONS: Season[] = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
@@ -32,10 +34,18 @@ function condition(code: number): WeatherCondition {
 const within = (value: unknown, lowest: number, highest: number): value is number => typeof value === 'number' && value >= lowest && value <= highest;
 const isTime = (value: unknown): value is number => Number.isInteger(value) && within(value, 0, LATEST_TIME_S);
 const tenth = (degrees: number) => (Math.round(degrees * 10) / 10).toFixed(1);
+const isCode = (code: unknown): code is number => Number.isInteger(code) && within(code, 0, 99);
+const isTemperature = (degrees: unknown): degrees is number => within(degrees, -100, 70);
+
+function hourOf(value: unknown): WeatherHour {
+  const { time, code, temperature, day } = value as Record<string, unknown>;
+  if (!isTime(time) || !isCode(code) || !isTemperature(temperature) || typeof day !== 'boolean') throw new Error('The weather report is out of bounds');
+  return { time: time * 1000, condition: condition(code), temperature, daytime: day };
+}
 
 function report(text: string, latitude: number): WeatherReport {
-  const { time, code, temperature, precipitation, wind, day, sunrise, sunset } = JSON.parse(text) as Record<string, unknown>;
-  if (!isTime(time) || !isTime(sunrise) || !isTime(sunset) || !Number.isInteger(code) || !within(code, 0, 99) || !within(temperature, -100, 70) ||
+  const { time, code, temperature, precipitation, wind, day, sunrise, sunset, nextSunrise, hours } = JSON.parse(text) as Record<string, unknown>;
+  if (!isTime(time) || !isTime(sunrise) || !isTime(sunset) || !isCode(code) || !isTemperature(temperature) ||
     !within(precipitation, 0, 1000) || !within(wind, 0, 500) || typeof day !== 'boolean')
     throw new Error('The weather report is out of bounds');
   return {
@@ -46,26 +56,41 @@ function report(text: string, latitude: number): WeatherReport {
     daytime: day,
     sunrise: sunrise * 1000,
     sunset: sunset * 1000,
+    nextSunrise: isTime(nextSunrise) ? nextSunrise * 1000 : sunrise * 1000 + DAY_MS,
     season: seasonAt(latitude, new Date(time * 1000)),
     time: time * 1000,
+    hours: Array.isArray(hours) ? hours.slice(0, MOST_HOURS).map(hourOf) : [],
   };
 }
 
-class WeatherSource {
+export class WeatherSource {
   private readonly listeners = new Set<(report: WeatherReport) => void>();
   private report: { value: WeatherReport; at: number } | null = null;
   private pending: Promise<WeatherReport | null> | null = null;
+  private pinned: WeatherReport | null | undefined;
   private timer = 0;
 
+  /** The last report, without asking for a new one. */
+  get latest(): WeatherReport | null {
+    return this.pinned === undefined ? this.report?.value ?? null : this.pinned;
+  }
+
+  pin(report: WeatherReport | null | undefined): void {
+    this.pinned = report;
+    const shown = this.latest;
+    if (shown) for (const listener of [...this.listeners]) listener(shown);
+  }
+
   current(): Promise<WeatherReport | null> {
+    if (this.pinned !== undefined) return Promise.resolve(this.pinned);
     if (this.report && GLib.get_monotonic_time() - this.report.at < FRESH_FOR_US) return Promise.resolve(this.report.value);
     this.pending ??= this.fetch().catch(() => null).then(report => {
       this.pending = null;
       if (report) {
         this.report = { value: report, at: GLib.get_monotonic_time() };
-        for (const listener of [...this.listeners]) listener(report);
+        if (this.pinned === undefined) for (const listener of [...this.listeners]) listener(report);
       }
-      return report;
+      return this.latest;
     });
     return this.pending;
   }
@@ -95,8 +120,13 @@ class WeatherSource {
 
 let shared: WeatherSource | null = null;
 
+export function weatherSource(): WeatherSource {
+  shared ??= new WeatherSource();
+  return shared;
+}
+
 export function weatherApi({ scope }: ApiContext): Weather {
-  const source = shared ??= new WeatherSource();
+  const source = weatherSource();
   return {
     current: () => source.current(),
     onChanged: changed => scope.disposable(source.watch(scope.guard(changed))),

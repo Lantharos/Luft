@@ -153,3 +153,154 @@ title-bar-menu-monitor-down = Move to display below
 title-bar-menu-monitor-left = Move to display on the left
 title-bar-menu-monitor-right = Move to display on the right
 title-bar-menu-close = Close
+
+## Desktop widgets
+
+# Desktop and widget right-click menu item that opens editing widgets.
+widgets-menu-edit = Edit widgets
+widgets-menu-options = Widget options
+widgets-menu-remove = Remove widget
+# Screen-reader label of the button on a widget while editing.
+widgets-remove = Remove { $name }
+widgets-done = Done
+# The two looks of widgets while editing: on glass tiles, or text straight on the wallpaper.
+widgets-look-glass = Glass
+widgets-look-plain = Plain
+widgets-search = Search widgets
+widgets-search-nothing = No widgets found
+widgets-size-small = Small
+widgets-size-wide = Wide
+widgets-size-large = Large
+widgets-size-tall = Tall
+widgets-cancel = Cancel
+# Button that keeps the changed options of a widget.
+widgets-keep = Done
+widgets-earlier = Earlier
+widgets-later = Later
+
+widgets-category-time = Time
+widgets-category-calendar = Calendar
+widgets-category-weather = Weather
+widgets-category-photos = Photos
+widgets-category-system = System
+widgets-category-notes = Notes
+
+widgets-today = Today
+widgets-tomorrow = Tomorrow
+widgets-now = Now
+widgets-minutes = { $minutes ->
+    [one] { $minutes } minute
+   *[other] { $minutes } minutes
+}
+widgets-hours = { $hours ->
+    [one] { $hours } hour
+   *[other] { $hours } hours
+}
+# A length of time, such as "2 h 15 min".
+widgets-hours-minutes = { $hours } h { $minutes } min
+
+widgets-digital-clock = Clock
+widgets-analog-clock = Analog clock
+widgets-analog-clock-seconds = Second hand
+widgets-world-clocks = World clocks
+widgets-world-clocks-cities = Cities
+# Shown instead of the hours a city is ahead or behind when it keeps the same time.
+widgets-world-clocks-same = Local
+widgets-cities-search = Add a city
+widgets-sun-arc = Sun
+widgets-sunrise = Sunrise { $time }
+widgets-sunset = Sunset { $time }
+widgets-sun-arc-dark-in = Dark in { $length }
+widgets-sun-arc-light-in = Light in { $length }
+widgets-sun-arc-unknown = Waiting for your location
+
+widgets-month-calendar = Month
+widgets-up-next = Up next
+widgets-up-next-join = Join
+widgets-up-next-nothing = Nothing else today
+widgets-calendars = Calendars
+widgets-calendars-none = No calendars yet
+widgets-countdown = Countdown
+widgets-countdown-what = What
+widgets-countdown-placeholder = Holidays
+widgets-countdown-when = When
+widgets-countdown-day = Day
+widgets-countdown-time = Time
+widgets-countdown-pick = Pick a day in its options
+widgets-countdown-days = { $days ->
+    [one] day
+   *[other] days
+}
+widgets-countdown-today = Now
+
+widgets-weather = Weather
+widgets-hourly-forecast = Hourly forecast
+widgets-weather-unknown = No weather yet
+# Such as "Rain from 15".
+widgets-weather-from = { $condition } from { $time }
+widgets-weather-clear = Clear
+widgets-weather-clouds = Cloudy
+widgets-weather-fog = Fog
+widgets-weather-drizzle = Drizzle
+widgets-weather-rain = Rain
+widgets-weather-snow = Snow
+widgets-weather-storm = Storm
+widgets-moon-phase = Moon
+widgets-moon-new = New moon
+widgets-moon-waxing-crescent = Waxing crescent
+widgets-moon-first-quarter = First quarter
+widgets-moon-waxing-gibbous = Waxing gibbous
+widgets-moon-full = Full moon
+widgets-moon-waning-gibbous = Waning gibbous
+widgets-moon-last-quarter = Last quarter
+widgets-moon-waning-crescent = Waning crescent
+widgets-moon-full-in = { $days ->
+    [0] Full tonight
+    [one] Full tomorrow
+   *[other] Full in { $days } days
+}
+widgets-moon-new-in = { $days ->
+    [0] New tonight
+    [one] New tomorrow
+   *[other] New in { $days } days
+}
+
+widgets-photo = Photo
+widgets-photo-stack = Photo stack
+widgets-photo-none = No photos here
+widgets-photo-source = Photos from
+widgets-photo-folder = A folder
+widgets-photo-one = One photo
+widgets-photo-photos = Photos
+widgets-photo-choose-folder = Choose a folder
+widgets-photo-choose-photo = Choose a photo
+widgets-photo-every = Next photo
+widgets-photo-every-5 = Every 5 minutes
+widgets-photo-every-30 = Every 30 minutes
+widgets-photo-every-60 = Every hour
+widgets-photo-every-1440 = Every day
+
+widgets-battery = Batteries
+# The PC's own battery, next to those of connected devices.
+widgets-battery-computer = This computer
+widgets-battery-charging = Charging
+widgets-battery-full = Charged
+widgets-battery-plugged = Plugged in
+widgets-battery-left = { $length } left
+widgets-battery-until-full = Full in { $length }
+widgets-battery-none = No batteries
+widgets-storage = Storage
+# Such as "of 512 GB".
+widgets-storage-free-of = free of { $size }
+
+widgets-sticky-note = Sticky note
+widgets-sticky-note-paper = Paper
+widgets-sticky-note-title = Title
+widgets-sticky-note-text = Write something
+widgets-paper-yellow = Yellow
+widgets-paper-pink = Pink
+widgets-paper-green = Green
+widgets-paper-blue = Blue
+widgets-quick-note = Quick note
+widgets-quick-note-placeholder = Jot something down
+widgets-quick-note-pin = Pin as a sticky note

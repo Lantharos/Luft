@@ -10,6 +10,7 @@ import { FourFingerSwipe, type SwipeDirection, type SwipeTrack } from '../deskto
 import { TouchscreenGestures } from '../desktop/gestures/touchscreen.js';
 import { ContextMenus, type MenuEntry } from '../desktop/menus/contextMenus.js';
 import { DesktopIcons } from '../desktop/icons/desktopIcons.js';
+import { DesktopWidgets } from '../desktop/widgets/desktop/desktopWidgets.js';
 import { coveredMonitors } from '../desktop/panel/coverage.js';
 import type { Monitor } from '../desktop/panel/panel.js';
 import { PanelSet } from '../desktop/panel/panels.js';
@@ -70,6 +71,7 @@ export class DesktopUi {
   private readonly tiling: Tiling;
   private readonly liveWallpaper: LiveWallpaper;
   readonly desktopIcons: DesktopIcons;
+  readonly desktopWidgets: DesktopWidgets;
   private readonly extensions: Extensions;
   private readonly post: Post;
   private readonly printing: Printing;
@@ -151,17 +153,29 @@ export class DesktopUi {
     };
     this.taskView = new TaskView(context.createBackground, workspace => this.board.frameOf(workspace), close, context.activateWindow);
     this.liveWallpaper = new LiveWallpaper(() => context.layoutManager.monitors);
+    const workArea = (index: number) => {
+      const { x, y, width, height } = context.layoutManager.getWorkAreaForMonitor(index);
+      return { x, y, width, height };
+    };
+    this.desktopWidgets = new DesktopWidgets({
+      menus: this.menus,
+      desktopLayer: context.desktopLayer,
+      monitors: () => context.layoutManager.monitors,
+      primaryIndex: () => context.layoutManager.primaryMonitor?.index ?? 0,
+      workArea,
+      addChrome: actor => context.layoutManager.addChrome(actor),
+      removeChrome: actor => context.layoutManager.removeChrome(actor),
+    });
     this.desktopIcons = new DesktopIcons({
       menus: this.menus,
       desktopLayer: context.desktopLayer,
       desktopMenu: () => this.desktopMenu(),
       monitors: () => context.layoutManager.monitors,
       primaryIndex: () => context.layoutManager.primaryMonitor?.index ?? 0,
-      workArea: index => {
-        const { x, y, width, height } = context.layoutManager.getWorkAreaForMonitor(index);
-        return { x, y, width, height };
-      },
+      workArea,
+      blocked: () => this.desktopWidgets.rects,
     });
+    this.disconnectors.push(this.desktopWidgets.watch(() => this.desktopIcons.blockedChanged()));
     this.extensions = new Extensions({
       menus: this.menus,
       keybindings: context.keybindings,
@@ -325,6 +339,7 @@ export class DesktopUi {
       this.dismissImmediately();
       this.panels.sync();
       this.liveWallpaper.monitorsChanged();
+      this.desktopWidgets.monitorsChanged();
       this.desktopIcons.monitorsChanged();
       this.extensions.monitorsChanged();
       this.board.monitorsChanged();
@@ -370,6 +385,8 @@ export class DesktopUi {
       { label: t('desktop-menu-display-settings'), page: 'display' as const },
     ].filter(({ page }) => allowsSettingsPage(page));
     return [
+      { label: t('widgets-menu-edit'), run: () => this.desktopWidgets.edit() },
+      'separator',
       ...pages.map(({ label, page }) => ({ label, run: () => this.menus.settings(page) })),
       ...tools.length ? ['separator' as const, ...tools] : [],
       'separator',
@@ -423,6 +440,7 @@ export class DesktopUi {
     this.panels.showCorner(!!primary && !taskbarPreferences.on(primary.index).shown && available && !this.taskView.visible && !this.board.shown && !covered.has(primary.index));
     this.syncPrinting(covered);
     this.liveWallpaper.sync(available && !this.taskView.visible && !this.board.shown);
+    this.desktopWidgets.sync(available && !this.taskView.visible && !this.board.shown);
     this.desktopIcons.sync(available && !this.taskView.visible && !this.board.shown);
     this.extensions.syncDesktop(available && !this.taskView.visible && !this.board.shown, available, this.context.sessionMode.isLocked || !!this.context.screenShield?.active);
     if (!available) this.dismissImmediately();
@@ -540,6 +558,7 @@ export class DesktopUi {
     this.panels.shutdown();
     this.liveWallpaper.destroy();
     this.desktopIcons.destroy();
+    this.desktopWidgets.destroy();
     this.touchscreen.destroy();
     this.extensions.shutdown();
     this.post.destroy();

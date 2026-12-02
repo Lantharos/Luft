@@ -227,9 +227,22 @@ export interface WeatherReport {
   /** Today's sunrise and sunset there, in milliseconds since 1970. */
   sunrise: number;
   sunset: number;
+  /** Tomorrow's sunrise, in milliseconds since 1970. */
+  nextSunrise: number;
   season: Season;
   /** When the report was made, in milliseconds since 1970. */
   time: number;
+  /** The coming hours, one each, starting with the hour the report was made in. */
+  hours: readonly WeatherHour[];
+}
+
+export interface WeatherHour {
+  /** The hour's start, in milliseconds since 1970. */
+  time: number;
+  condition: WeatherCondition;
+  /** Degrees Celsius. */
+  temperature: number;
+  daytime: boolean;
 }
 
 export interface Weather {

@@ -11,8 +11,8 @@ Gio._promisify(Gly.Image.prototype, 'next_frame_async');
 
 const PIXEL_LIMIT = 40_000_000;
 
-const ROUNDED_CORNERS = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, 'uniform vec2 thumbnail_size; uniform float corner_radius;', `
-  vec2 position = cogl_tex_coord_in[0].xy * thumbnail_size;
+const ROUNDED_CORNERS = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, 'uniform vec2 thumbnail_size; uniform float corner_radius; uniform vec4 crop;', `
+  vec2 position = (cogl_tex_coord_in[0].xy - crop.xy) / crop.zw * thumbnail_size;
   vec2 corner = max(abs(position - thumbnail_size * 0.5) - (thumbnail_size * 0.5 - corner_radius), 0.0);
   cogl_color_out *= clamp(corner_radius + 0.5 - length(corner), 0.0, 1.0);
 `);
@@ -21,6 +21,8 @@ export interface ThumbnailBounds {
   width: number;
   height: number;
   radius: number;
+  /** Fills the bounds, cutting off what sticks out, instead of fitting inside them. */
+  cover?: boolean;
 }
 
 export interface Thumbnail {
@@ -37,8 +39,16 @@ function displayScale(): number {
 }
 
 function fit(width: number, height: number, bounds: ThumbnailBounds): [number, number] {
+  if (bounds.cover) return [bounds.width, bounds.height];
   const scale = Math.min(1, bounds.width / width, bounds.height / height);
   return [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
+}
+
+function cropOf(width: number, height: number, bounds: ThumbnailBounds): [number, number, number, number] {
+  if (!bounds.cover) return [0, 0, 1, 1];
+  const scale = Math.max(bounds.width / width, bounds.height / height);
+  const [shownWidth, shownHeight] = [bounds.width / scale / width, bounds.height / scale / height];
+  return [(1 - shownWidth) / 2, (1 - shownHeight) / 2, shownWidth, shownHeight];
 }
 
 async function decode(source: Gio.File | GLib.Bytes): Promise<Gly.Frame | null> {
@@ -71,7 +81,9 @@ function render(frame: Gly.Frame, bounds: ThumbnailBounds): Thumbnail {
   pipeline.add_snippet(ROUNDED_CORNERS);
   pipeline.set_uniform_float(pipeline.get_uniform_location('thumbnail_size'), 2, 1, [pixelWidth, pixelHeight]);
   pipeline.set_uniform_1f(pipeline.get_uniform_location('corner_radius'), Math.min(cornerRadius(bounds.radius) * scale, pixelWidth / 2, pixelHeight / 2));
-  framebuffer.draw_rectangle(pipeline, 0, 0, pixelWidth, pixelHeight);
+  const crop = cropOf(imageWidth, imageHeight, bounds);
+  pipeline.set_uniform_float(pipeline.get_uniform_location('crop'), 4, 1, crop);
+  framebuffer.draw_textured_rectangle(pipeline, 0, 0, pixelWidth, pixelHeight, crop[0], crop[1], crop[0] + crop[2], crop[1] + crop[3]);
   framebuffer.flush();
   source.get_texture()!.run_dispose();
 

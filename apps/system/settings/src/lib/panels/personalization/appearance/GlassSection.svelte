@@ -7,7 +7,7 @@
 	import { GLASS_SCHEMA, type Glass, type GlassKind, type GlassStyle } from './glass.js';
 	import GlassPreview from './GlassPreview.svelte';
 
-	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows', 'see-through', 'blurs', 'wallpaper-on-power-saver', 'rina-frost']);
+	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows', 'widgets', 'see-through', 'blurs', 'wallpaper-on-power-saver', 'rina-frost']);
 	const wallpaper = currentWallpaper();
 
 	let styles = $derived<{ value: GlassStyle; label: string }[]>([
@@ -19,9 +19,10 @@
 	let kinds = $derived<{ key: GlassKind; title: string }[]>([
 		{ key: 'taskbar', title: t('settings-appearance-glass-taskbar') },
 		{ key: 'surfaces', title: t('settings-appearance-glass-surfaces') },
-		{ key: 'windows', title: t('settings-appearance-glass-windows') }
+		{ key: 'windows', title: t('settings-appearance-glass-windows') },
+		{ key: 'widgets', title: t('settings-appearance-glass-widgets') }
 	]);
-	let rina = $derived((['taskbar', 'surfaces', 'windows', 'see-through'] as const).some((kind) => glass.values[kind] === 'rina'));
+	let rina = $derived((['taskbar', 'surfaces', 'windows', 'widgets', 'see-through'] as const).some((kind) => glass.values[kind] === 'rina'));
 	let frost = $derived(glass.values['rina-frost'] ?? 0);
 </script>
 

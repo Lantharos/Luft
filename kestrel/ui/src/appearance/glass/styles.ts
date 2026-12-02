@@ -10,7 +10,7 @@ import { WallpaperFrost, type FrostKind } from '../../core/stage/background/wall
 import { PlaybackConditions } from '../../desktop/wallpaper/conditions.js';
 import { repaintWallpaperGlass, setGlassStyle, setRinaFrost, type GlassKind } from './kestrelGlass.js';
 
-const KINDS: GlassKind[] = ['taskbar', 'surfaces', 'windows', 'see-through'];
+const KINDS: GlassKind[] = ['taskbar', 'surfaces', 'windows', 'see-through', 'widgets'];
 const MARIS = { luminosity: 1, cover: { dark: 0.8, light: 0.5 } };
 const NIKO = {
   dark: { tint: 0.15, luminosity: 0.96, lightness: 0x2c / 255 },

@@ -31,6 +31,8 @@ export { signInToNetwork } from './system/connectivity/network/signIn.js';
 export { isGame } from './desktop/windows/games.js';
 export { VpnSecrets } from './system/connectivity/network/vpnSecrets.js';
 export { battery } from './shared/battery/battery.js';
+export { weatherSource } from './extensions/api/v1/services/weather.js';
+export { renderWidget, widgetCatalog } from './desktop/widgets/index.js';
 export { accelerometer } from './desktop/rotation/accelerometer.js';
 export { holdMotion } from './shared/motion/afterMotion.js';
 export { Curve, Duration, Gesture, projection, reducedMotion, rubberband, Spring } from './shared/motion/motion.js';
@@ -152,6 +154,14 @@ export function boardView(workspace: Meta.Workspace): BoardFrame | null {
 
 export function desktopIcons(): Clutter.Actor | null {
   return currentUi?.desktopIcons.actor ?? null;
+}
+
+export function desktopWidgets(): Clutter.Actor | null {
+  return currentUi?.desktopWidgets.actor ?? null;
+}
+
+export function editWidgets(): void {
+  currentUi?.desktopWidgets.edit();
 }
 
 export function boardBackdrop(workspace: Meta.Workspace, monitor: Monitor): St.Widget | null {

@@ -73,7 +73,7 @@ configure_file(
   configuration: schemaconf,
   install_dir: schemadir
 )
-foreach name : ['copilot-key', 'desktop', 'diagnostics', 'dictation', 'drives', 'glass', 'housekeeping', 'media-keys', 'night-light', 'pen', 'post', 'power', 'sounds', 'touchscreen']
+foreach name : ['copilot-key', 'desktop', 'diagnostics', 'dictation', 'drives', 'glass', 'housekeeping', 'media-keys', 'night-light', 'pen', 'post', 'power', 'sounds', 'touchscreen', 'widgets']
   configure_file(
     input: 'com.lantharos.kestrel.@0@.gschema.xml'.format(name),
     output: 'com.lantharos.kestrel.@0@.gschema.xml'.format(name),

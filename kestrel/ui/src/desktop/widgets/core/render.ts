@@ -1,0 +1,31 @@
+import type Clutter from 'gi://Clutter';
+
+import { WidgetFrame } from './frame.js';
+import type { Pace } from './pace.js';
+import { pixelsOf } from './sizes.js';
+import type { Material, WidgetKind, WidgetOptions, WidgetSize } from './types.js';
+
+export interface RenderOptions {
+  size: WidgetSize;
+  material: Material;
+  options: WidgetOptions;
+  pace: Pace;
+  preview?: boolean;
+  scale?: number;
+  save?(options: WidgetOptions): void;
+  add?(kind: string, options: WidgetOptions): void;
+}
+
+/** A widget drawn into an actor of its size, for any place that shows widgets: the desktop, the picker or the lock screen. */
+export interface RenderedWidget {
+  readonly actor: Clutter.Actor;
+  readonly frame: WidgetFrame;
+}
+
+export function renderWidget(kind: WidgetKind, { size, material, options, pace, preview = false, scale, save = () => {}, add = () => {} }: RenderOptions): RenderedWidget {
+  const { width, height } = pixelsOf(size, scale);
+  const content = kind.create({ size, width, height, options: { ...kind.defaults, ...options }, pace, preview, save, add });
+  const frame = new WidgetFrame(kind.ground, size, width, height, content);
+  frame.material = material;
+  return { actor: frame.actor, frame };
+}

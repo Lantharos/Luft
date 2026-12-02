@@ -12,6 +12,8 @@ export interface Layout {
   readonly cell: Cell;
   readonly margin: number;
   readonly rightToLeft: boolean;
+  /** What else is on the desktop, such as widgets, for icons to keep clear of. */
+  readonly blocked: readonly Rect[];
 }
 
 export function sizeOf(layout: Layout, span: Span): { width: number; height: number } {
@@ -73,13 +75,18 @@ function lastResort(layout: Layout, span: Span): Spot {
   return { area: 0, x: layout.rightToLeft ? layout.margin : area.width - layout.margin - width, y: area.height - layout.margin - height };
 }
 
+function clearOf(layout: Layout, area: number, others: readonly Rect[]): (rect: Rect) => boolean {
+  const bounds = layout.areas[area];
+  return rect => !others.some(other => overlaps({ ...rect, x: rect.x + bounds.x, y: rect.y + bounds.y }, other));
+}
+
 export function arrangeGrid(layout: Layout, items: readonly DesktopItem[]): Map<string, Spot> {
   const grids = layout.areas.map(area => new Grid(layout, area));
   const spots = new Map<string, Spot>();
   let area = 0;
   for (const item of items) {
     let origin = null;
-    while (area < grids.length && !(origin = grids[area].claim(item.span))) area++;
+    while (area < grids.length && !(origin = grids[area].claim(item.span, clearOf(layout, area, layout.blocked)))) area++;
     spots.set(item.id, origin ? { area, ...origin } : lastResort(layout, item.span));
   }
   return spots;
@@ -102,11 +109,11 @@ export function placedRect(layout: Layout, spot: Spot, span: Span): Rect {
 
 export function arrangeFree(layout: Layout, items: readonly DesktopItem[], saved: ReadonlyMap<string, Spot>): Map<string, Spot> {
   const spots = new Map<string, Spot>();
-  const taken: Rect[] = [];
+  const taken: Rect[] = [...layout.blocked];
   for (const item of items) {
     const spot = saved.get(item.id);
     if (!spot || spot.area >= layout.areas.length) continue;
-    const fitted = clamped(layout, spot, item.span);
+    const fitted = settle(layout, spot, item.span, taken);
     spots.set(item.id, fitted);
     taken.push(placedRect(layout, fitted, item.span));
   }
@@ -115,8 +122,7 @@ export function arrangeFree(layout: Layout, items: readonly DesktopItem[], saved
     if (spots.has(item.id)) continue;
     let spot: Spot | null = null;
     for (let area = 0; area < grids.length && !spot; area++) {
-      const bounds = layout.areas[area];
-      const origin = grids[area].claim(item.span, rect => !taken.some(other => overlaps({ ...rect, x: rect.x + bounds.x, y: rect.y + bounds.y }, other)));
+      const origin = grids[area].claim(item.span, clearOf(layout, area, taken));
       if (origin) spot = { area, ...origin };
     }
     spot ??= lastResort(layout, item.span);

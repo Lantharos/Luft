@@ -99,6 +99,11 @@ pub fn knows(id: &str, trusted: &Trusted) -> bool {
 /// Connects what `rules` let in of the device `id`, and the part an enrolled
 /// security key or card reader signs in with, and says whether anything of
 /// it still waits.
+/// Whether the device is enrolled to sign in with, so the part that signs in works while locked.
+pub fn signs_in(id: &str, sign_in: &SignInDevices) -> bool {
+    identity(id).is_some_and(|identity| sign_in.signs_in(&identity))
+}
+
 pub fn admit(id: &str, rules: Rules, trusted: &Trusted, sign_in: &SignInDevices) -> Outcome {
     let device = Device::named(id);
     let Some(descriptors) = device.descriptors() else {

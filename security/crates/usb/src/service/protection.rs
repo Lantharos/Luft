@@ -17,6 +17,8 @@ pub type Device = (String, String);
 struct Held {
     name: String,
     announce: bool,
+    /// Whether letting it in tells the person, which a device they already signed in with doesn't need.
+    notify: bool,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -373,11 +375,14 @@ impl Protection {
             Outcome::Connected => {}
             Outcome::WaitsForUnlock => {
                 let announce = self.held.get(id).map_or(announce, |held| held.announce);
+                let notify = thunderbolt::named(id).is_some()
+                    || !usb::signs_in(id, &self.store.sign_in_devices());
                 self.held.insert(
                     id.to_owned(),
                     Held {
                         name: name(id),
                         announce,
+                        notify,
                     },
                 );
             }
@@ -462,7 +467,9 @@ impl Protection {
                 if was.announce && thunderbolt::named(&id).is_none() {
                     usb::announce(&id);
                 }
-                released.push((id, was.name));
+                if was.notify {
+                    released.push((id, was.name));
+                }
             }
         }
         released

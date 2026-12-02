@@ -19,6 +19,7 @@ export namespace UIAreaSelector {
   export interface Signals extends St.Widget.SignalSignatures {
     'drag-started': () => void;
     'drag-ended': () => void;
+    'moved': () => void;
   }
 }
 
@@ -26,6 +27,7 @@ export class UIAreaSelector extends St.Widget {
   static [GObject.signals] = {
     'drag-started': {},
     'drag-ended': {},
+    'moved': {},
   };
 
   static {
@@ -309,6 +311,7 @@ export class UIAreaSelector extends St.Widget {
     this.topRightHandle.set_position(x + w - 1 - offset, y - offset);
     this.bottomLeftHandle.set_position(x - offset, y + h - 1 - offset);
     this.bottomRightHandle.set_position(x + w - 1 - offset, y + h - 1 - offset);
+    this.emit('moved');
   }
 
   private updateCursor(x: number, y: number): void {

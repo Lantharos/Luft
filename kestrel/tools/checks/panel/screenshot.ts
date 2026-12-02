@@ -5,7 +5,7 @@ import {Main} from 'resource:///com/lantharos/kestrel/kestrel.js';
 import {named} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {property} from '../lib/dbus.js';
-import {rest} from '../lib/input/input.js';
+import {drag, rest} from '../lib/input/input.js';
 import {inputMethodSettled} from '../lib/input/inputMethod.js';
 import {capture, captureFrame, renderedFrame, screenshot, type Area, type Frame} from '../lib/screenshots.js';
 import {settled, within} from '../lib/wait.js';
@@ -87,6 +87,36 @@ async function checkScheme(scheme: string) {
   require(frozen.looksLike(onScreen, TOLERANCE), `the ${scheme} taskbar keeps its look under the screenshot tool`);
 }
 
+const TOOLBAR_GAP = 16;
+
+async function selectArea(from: [number, number], to: [number, number]) {
+  Main.screenshotUI.panel.selectionButton.checked = true;
+  await settled();
+  await drag(from, to);
+  await settled();
+  const panel = Main.screenshotUI.panel;
+  const [x, y] = panel.get_transformed_position();
+  return {centre: x + panel.width / 2, top: y, bottom: y + panel.height};
+}
+
+async function checkToolbarFollowsSelection() {
+  const {width, height} = global.stage;
+  Main.screenshotUI.open();
+  await eventually(() => Main.screenshotUI.visible && Main.screenshotUI.opacity === 255, 'the screenshot tool opens');
+  try {
+    const middle = await selectArea([width * 0.3, height * 0.2], [width * 0.6, height * 0.5]);
+    require(Math.abs(middle.centre - width * 0.45) <= 2 && Math.abs(middle.top - (height * 0.5 + TOOLBAR_GAP)) <= 2,
+      'the toolbar sits centred just below the selected area');
+    await capture('screenshot-tool-toolbar-below');
+    const low = await selectArea([width * 0.2, height * 0.7], [width * 0.4, height - 10]);
+    require(Math.abs(low.centre - width * 0.3) <= 2 && Math.abs(low.bottom - (height * 0.7 - TOOLBAR_GAP)) <= 2,
+      'the toolbar moves above an area that reaches the bottom of the screen');
+  } finally {
+    await closeScreenshotTool();
+    rest();
+  }
+}
+
 const EMPTY_AREAS = [{x: 0, y: 0, width: 0, height: 0}, {x: 10, y: 10, width: -4, height: 20}];
 const PROBE = {x: 0, y: 0, width: 16, height: 16};
 
@@ -113,6 +143,7 @@ export async function run() {
   try {
     await eventually(inputMethodSettled, 'IBus has settled, so the taskbar shows its final input source', INPUT_METHOD_TIMEOUT);
     await showStripes();
+    await checkToolbarFollowsSelection();
     for (const [scheme, colorScheme] of SCHEMES) {
       interfaceSettings.set_string('color-scheme', colorScheme);
       await checkScheme(scheme);

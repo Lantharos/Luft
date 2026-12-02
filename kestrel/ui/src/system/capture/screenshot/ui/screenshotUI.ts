@@ -18,6 +18,7 @@ import { UIAreaSelector } from '../selection/areaSelector.js';
 import { UIWindowSelector, type UIWindowSelectorWindow } from '../selection/windowSelector.js';
 import { SELECTION_KEYBOARD_INCREMENT, addShortcuts, installKeyBindings } from './keyBindings.js';
 import { ScreenshotPanel } from './panel.js';
+import { docked, underSelection } from './placement.js';
 import { Screencaster } from './screencaster.js';
 import { areaShot, saveShot, windowShot } from './shots.js';
 
@@ -258,6 +259,7 @@ export class ScreenshotUI extends St.Widget {
       }));
     }
 
+    this.areaSelector.connect('moved', () => this.followSelection());
     panel.selectionButton.connect('notify::checked', () => this.onSelectionButtonToggled());
     panel.screenButton.connect('notify::checked', () => this.onScreenButtonToggled());
     panel.windowButton.connect('notify::checked', () => this.onWindowButtonToggled());
@@ -423,8 +425,10 @@ export class ScreenshotUI extends St.Widget {
 
       this.areaSelector.reactive = true;
       fadeIn(this.areaSelector);
+      this.followSelection();
     } else {
       selectionButton.toggle_mode = true;
+      docked(this.panel);
 
       this.areaSelector.stopDrag();
       this.set_cursor_type(Clutter.CursorType.INHERIT);
@@ -432,6 +436,10 @@ export class ScreenshotUI extends St.Widget {
       this.areaSelector.reactive = false;
       fadeOut(this.areaSelector);
     }
+  }
+
+  private followSelection(): void {
+    if (this.panel.selectionButton.checked) underSelection(this.panel, this.areaSelector.getGeometry());
   }
 
   private onScreenButtonToggled(): void {

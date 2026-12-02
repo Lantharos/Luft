@@ -20,10 +20,10 @@
 	}
 
 	const FOLDER_SHARE = 0.84;
-	const MARK_SHARE = 0.36;
-	const SMALLEST_MARK = 12;
-	const LARGEST_MARK = 22;
-	const MARK_PLATE = 6;
+	const MARK_SHARE = 0.2;
+	const SMALLEST_MARK = 10;
+	const LARGEST_MARK = 14;
+	const MARK_PLATE = 5;
 
 	let { kind, size, glyph = 'folder', tint = null, thumbnail = null, backdrop = false, app = false, fit = 'cover', locked = null }: Props = $props();
 	let failedThumbnail = $state<string | null>(null);

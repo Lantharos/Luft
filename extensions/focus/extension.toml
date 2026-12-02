@@ -42,5 +42,5 @@ label = "expand-on-hover"
 default = true
 
 [luft]
-minimum = "1.0-nightly.27"
+minimum = "1.0-nightly.34"
 inside = true

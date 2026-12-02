@@ -4,6 +4,7 @@ import { compact, expanded, type Layout } from './element.js';
 import { Following } from './following.js';
 import { describePage } from './page.js';
 import { nowPlaying } from './popup.js';
+import { widget } from './widget.js';
 
 type Granted = 'taskbar' | 'media' | 'popups';
 
@@ -12,6 +13,7 @@ const enable: Enable<Granted> = extension => {
   let popup: Popup | null = null;
   let stopWatching: (() => void) | null = null;
   let stopRing: (() => void) | null = null;
+  let stopWidgets: (() => void) | null = null;
 
   const shown = () => {
     const player = following.player;
@@ -28,6 +30,7 @@ const enable: Enable<Granted> = extension => {
   const changed = () => {
     keepCoverRingMoving();
     element.update({ shown: shown() });
+    desk.refresh();
     if (popup?.open) popup.update(nowPlaying(extension, following));
   };
   const following = new Following(extension, () => changed());
@@ -61,6 +64,20 @@ const enable: Enable<Granted> = extension => {
       });
     },
     menu: ['settings'],
+  });
+
+  const desk = extension.widgets.add({
+    key: 'now-playing',
+    name: extension.t('now-playing'),
+    sizes: ['small', 'wide', 'large'],
+    content: layout => widget(extension, following, layout),
+    onShownChanged: shownOnDesk => {
+      if (shownOnDesk) stopWidgets ??= following.watch();
+      else {
+        stopWidgets?.();
+        stopWidgets = null;
+      }
+    },
   });
 
   media.onChanged(() => {

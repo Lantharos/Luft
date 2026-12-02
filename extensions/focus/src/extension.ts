@@ -5,6 +5,7 @@ import { describePage } from './page.js';
 import { panel } from './panel.js';
 import { FocusSession, type Granted } from './session.js';
 import { sumUp } from './summary.js';
+import { widget } from './widget.js';
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60_000;
@@ -27,6 +28,13 @@ const enable: Enable<Granted> = extension => {
     },
     onClick: () => toggle(),
     menu: ['settings'],
+  });
+
+  const desk = extension.widgets.add({
+    key: 'focus',
+    name: extension.t('focus'),
+    sizes: ['small', 'wide'],
+    content: layout => widget(extension, session, layout),
   });
 
   function toggle(): void {
@@ -59,6 +67,7 @@ const enable: Enable<Granted> = extension => {
 
   function refresh(): void {
     element.refresh();
+    desk.refresh();
     if (popup?.open) popup.update(panel(extension, session));
     tick();
   }

@@ -6,6 +6,7 @@ import { addSearch } from './search.js';
 import { compact, expanded } from './view/element.js';
 import { SettingsPage } from './view/page.js';
 import { RemindersPanel } from './view/panel.js';
+import { widget } from './view/widget.js';
 
 const enable: Enable<Granted> = extension => {
   const reminders = new Reminders(extension);
@@ -20,8 +21,15 @@ const enable: Enable<Granted> = extension => {
     onClick: () => panel.toggle(),
     menu: ['settings'],
   });
+  const desk = extension.widgets.add({
+    key: 'reminders',
+    name: extension.t('reminders'),
+    sizes: ['wide', 'large', 'tall'],
+    content: layout => widget(extension, reminders, layout, id => panel.show(id)),
+  });
   reminders.onChanged(() => {
     element!.refresh();
+    desk.refresh();
     panel.refresh();
   });
   extension.settings.onChanged(key => key === 'expand-on-hover' && element!.update({ expanded: hoverView() }));

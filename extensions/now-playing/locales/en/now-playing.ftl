@@ -29,6 +29,8 @@ output = Sound goes to
 players-playing = Playing
 # Shown under a track's title when the player names no artist
 unknown-artist = Unknown artist
+# Shown on the desktop widget while no app plays anything
+nothing-playing = Nothing playing
 # $position and $length are times such as 1:23
 progress = { $position } of { $length }
 

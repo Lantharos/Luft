@@ -168,7 +168,9 @@ rover-chooser-missing-folder = There’s no folder at { $path }
 ## Right-click menu
 
 # Goes back to the rest of the menu.
-rover-menu-back = Back
+rover-menu-changes = Changes
+rover-menu-share = Share
+rover-menu-more = More
 rover-menu-quick-look = Quick Look
 rover-menu-view-project-changes = View project changes
 rover-menu-view-changes = View changes

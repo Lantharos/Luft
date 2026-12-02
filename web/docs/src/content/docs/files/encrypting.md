@@ -54,7 +54,7 @@ A vault locks again when the screen locks, when you sign out, or when you choose
 
 ## Changing how it opens
 
-**Change password or key…** in the right-click menu changes or removes the password and adds or removes security keys. Saving asks you to unlock once more. The recovery key stays the same.
+**More › Change password or key…** in the right-click menu changes or removes the password and adds or removes security keys. Saving asks you to unlock once more. The recovery key stays the same.
 
 **Decrypt** turns a file or vault back into a normal file or folder.
 
@@ -66,7 +66,7 @@ The same key works on any computer with Luft. Too many wrong PINs lock the key i
 
 ## Sharing
 
-**Share encrypted…** saves an encrypted copy for someone else, locked with either:
+**Share › Share encrypted…** in the right-click menu saves an encrypted copy for someone else, locked with either:
 
 - **A password**: tell it to them some other way than the file. Anyone can open it with Luft or any age app.
 - **Their key**: paste their age public key. Only they can open it.

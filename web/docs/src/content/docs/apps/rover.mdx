@@ -47,8 +47,8 @@ Rover is Luft's file manager. It's also the file dialog: when any app asks you t
 
 - **Tabs**, and list, grid and column views. Rover remembers the view for each folder. List columns can be sorted, resized and reordered.
 - **The sidebar** holds your folders, Recent, Trash, drives, [cloud drives](/files/cloud-drives/), network locations, and Windows' drive when it's on the same computer.
-- **Add to sidebar** in the right-click menu of any file or folder puts it in the sidebar, as does dropping it there, and **Remove from sidebar** takes it out. Drag anything in the top list to put it in the order you like. Home, Recent and the other places you removed come back with **Show** in the right-click menu of the sidebar.
-- **Change icon…** in the right-click menu of any folder gives it one of Rover's icons and a color, in the sidebar and in every view. The icon is kept with the folder itself, so it stays when you move or rename it, and copies made in Rover keep it too. Drives formatted as FAT32 or exFAT can't keep folder icons.
+- **More › Add to sidebar** in the right-click menu of any file or folder puts it in the sidebar, as does dropping it there, and **Remove from sidebar** takes it out. Drag anything in the top list to put it in the order you like. Home, Recent and the other places you removed come back with **Show** in the right-click menu of the sidebar.
+- **More › Change icon…** in the right-click menu of any folder gives it one of Rover's icons and a color, in the sidebar and in every view. The icon is kept with the folder itself, so it stays when you move or rename it, and copies made in Rover keep it too. Drives formatted as FAT32 or exFAT can't keep folder icons.
 - **Search** by name or by what's inside files, narrowed by kind, date and size. Searching your home folder leaves cloud drives out, and inside a cloud drive it goes by name only, so nothing is downloaded just to be searched. <kbd>Ctrl</kbd>+<kbd>F</kbd> filters the folder you're in, and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> searches everything inside it.
 - **The details pane** and **Quick Look** (<kbd>Space</kbd>) preview pictures, video, audio, text, code, Markdown and PDFs without opening an app.
 - **App icons**: AppImages, Flatpak bundles and Flatpak references show the icon of the app inside them.
@@ -63,10 +63,10 @@ Rover is Luft's file manager. It's also the file dialog: when any app asks you t
 - [Cloud drives](/files/cloud-drives/) have no trash: there, Rover offers **Delete permanently** and asks first.
 - **Batch rename** a selection: change the case, replace text, or number them.
 - **Compress** to zip or tar.zst, and **extract** zip, tar, 7z and single compressed files. Opening an archive extracts it next to itself and selects what came out.
-- **Convert…** in the right-click menu brings the selection to [Convertible](/apps/convertible/), when it's installed.
+- **More › Convert…** in the right-click menu brings the selection to [Convertible](/apps/convertible/), when it's installed.
 - **Properties** shows permissions as a grid you can change, and the app that opens this kind of file. For a program, **Allow running** lets it start without [Parcel](/apps/schelf/) asking first. For a folder it adds up everything inside, counting a file it reaches twice, through hard links or a folder mounted in two places, only once, and leaving out cloud and system folders mounted inside it. For a drive it shows how much space is used and free, and **Free up space** opens [Disks](/apps/disks/) on what's using it. A copy or move that doesn't fit on a drive offers the same.
-- **Open in terminal** opens [Terminal](/apps/terminal/) in that folder.
-- **Print** PDFs, pictures and text files, several at once as one document.
+- **More › Open in terminal** opens [Terminal](/apps/terminal/) in that folder.
+- **More › Print…** prints PDFs, pictures and text files, several at once as one document.
 - **Encrypt…** locks a file or folder with a password or a security key, as [Encrypting files and folders](/files/encrypting/) explains.
 - **Send to device** sends what you chose to a phone or computer nearby with [Post](/desktop/post/); **Look again** in its list searches again while the menu stays open. Other apps offer the same devices in their **Send** sheet.
 - Extensions can add to the right-click menu too.
@@ -98,7 +98,7 @@ Rover connects to SFTP, SMB, FTP, WebDAV and NFS servers. Type an address such a
 
 ## Code folders
 
-In a folder kept in Git, Rover shows the branch in the toolbar and marks what changed; click the branch to see the changes with diffs. It does this by itself only for your own folders on the computer's drives. Git follows a folder's own settings, which can run programs, so on USB drives, network locations and folders that belong to someone else Rover leaves Git alone until you right-click the empty space in the folder and choose **Show Git status…**, and remembers that you trust the folder. You can commit changes and sync with the remote from there. Sync only runs when it can do so safely; with changes on both sides, it asks you to pull from a terminal first.
+In a folder kept in Git, Rover shows the branch in the toolbar and marks what changed; click the branch to see the changes with diffs. It does this by itself only for your own folders on the computer's drives. Git follows a folder's own settings, which can run programs, so on USB drives, network locations and folders that belong to someone else Rover leaves Git alone until you right-click the empty space in the folder and choose **Show Git status…**, and remembers that you trust the folder. **Changes** in the right-click menu views and commits changes and syncs with the remote. Sync only runs when it can do so safely; with changes on both sides, it asks you to pull from a terminal first.
 
 ## Keyboard shortcuts
 

@@ -72,3 +72,14 @@ export function atPoint(point: Point, size: Size): PointPlacement {
 		origin: `${opensUp ? 'bottom' : 'top'} ${opensLeft ? 'right' : 'left'}`
 	};
 }
+
+export function besideItem(item: DOMRect, size: Size): PointPlacement {
+	const right = item.right + ANCHOR_GAP;
+	const left = item.left - ANCHOR_GAP - size.width;
+	const onRight = right + size.width <= innerWidth - VIEWPORT_MARGIN || left < VIEWPORT_MARGIN;
+	return {
+		left: clamp(onRight ? right : left, innerWidth - size.width - VIEWPORT_MARGIN),
+		top: clamp(item.top - 4, innerHeight - size.height - VIEWPORT_MARGIN),
+		origin: `top ${onRight ? 'left' : 'right'}`
+	};
+}

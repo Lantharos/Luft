@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Archive from '@luft/symbols/icons/archive';
-	import ArrowLeft from '@luft/symbols/icons/arrow-left';
 	import ArrowLeftRight from '@luft/symbols/icons/arrow-left-right';
 	import ChartPie from '@luft/symbols/icons/chart-pie';
 	import Check from '@luft/symbols/icons/check';
@@ -10,6 +9,7 @@
 	import Copy from '@luft/symbols/icons/copy';
 	import CopyPlus from '@luft/symbols/icons/copy-plus';
 	import Download from '@luft/symbols/icons/download';
+	import Ellipsis from '@luft/symbols/icons/ellipsis';
 	import ExternalLink from '@luft/symbols/icons/external-link';
 	import Eye from '@luft/symbols/icons/eye';
 	import EyeOff from '@luft/symbols/icons/eye-off';
@@ -35,7 +35,7 @@
 	import Terminal from '@luft/symbols/icons/terminal';
 	import Trash2 from '@luft/symbols/icons/trash-2';
 	import { t } from '@luft/i18n';
-	import { ContextMenu, MenuItem, MenuSeparator } from '@luft/ui';
+	import { ContextMenu, MenuItem, MenuSeparator, MenuSubmenu } from '@luft/ui';
 	import type { Component } from 'svelte';
 	import type { FileAction, FileActionChoice, FileEntry } from '#lib/bindings.js';
 	import * as tools from '#lib/features/actions.js';
@@ -69,20 +69,10 @@
 	let plain = $derived(targets.length > 0 && targets.every((entry) => !entry.locked));
 	let locked = $derived(targets.length > 0 && targets.every((entry) => entry.locked === 'file' || entry.locked === 'vault'));
 	let added = $derived(manager.fileActions.for(targets));
-	let choosingId = $state<string | null>(null);
-	let choosing = $derived(choosingId ? (manager.fileActions.actions.find((action) => action.id === choosingId) ?? null) : null);
+	let shareable = $derived(targets.length === 1 && (!target?.isDir || Boolean(cloudDrive?.shareLinks || cloudDrive?.web)));
 
 	const runAdded = (action: FileAction, choice: string | null = null) =>
 		manager.fileActions.run(action.id, targets.map((entry) => entry.path), choice).catch(manager.notify);
-
-	function openAction(action: FileAction) {
-		if (!action.items) {
-			run(() => runAdded(action));
-			return;
-		}
-		choosingId = action.id;
-		manager.fileActions.opened(action.id);
-	}
 
 	function choose(action: FileAction, choice: Extract<FileActionChoice, { kind: 'choice' }>) {
 		if (choice.keepsMenuOpen) void runAdded(action, choice.key);
@@ -115,6 +105,11 @@
 	</MenuItem>
 {/snippet}
 
+{#snippet heading(Icon: Component, label: string)}
+	<Icon size={16} />
+	<span>{label}</span>
+{/snippet}
+
 {#snippet glyph(icon: string | null)}
 	{#if icon}
 		<SymbolicIcon path={icon} />
@@ -123,77 +118,60 @@
 	{/if}
 {/snippet}
 
-<ContextMenu at={menu} onclose={close}>
-	{#if target && choosing}
-		<MenuItem onclick={() => (choosingId = null)}>
-			<ArrowLeft size={16} />
-			<span>{t('rover-menu-back')}</span>
+{#snippet addedAction(action: FileAction)}
+	{#if action.items}
+		<MenuSubmenu onopen={() => manager.fileActions.opened(action.id)}>
+			{#snippet label()}
+				{@render glyph(action.icon)}
+				<span>{action.label}</span>
+			{/snippet}
+			{#each action.items as choice, index (choice.kind === 'choice' ? choice.key : `separator-${index}`)}
+				{#if choice.kind === 'separator'}
+					<MenuSeparator />
+				{:else}
+					<MenuItem disabled={choice.disabled} onclick={() => choose(action, choice)}>
+						{@render glyph(choice.icon)}
+						<span>{choice.label}</span>
+					</MenuItem>
+				{/if}
+			{/each}
+		</MenuSubmenu>
+	{:else}
+		<MenuItem onclick={() => run(() => runAdded(action))}>
+			{@render glyph(action.icon)}
+			<span>{action.label}</span>
 		</MenuItem>
-		<MenuSeparator />
-		{#each choosing.items ?? [] as choice, index (choice.kind === 'choice' ? choice.key : `separator-${index}`)}
-			{#if choice.kind === 'separator'}
-				<MenuSeparator />
-			{:else}
-				<MenuItem disabled={choice.disabled} onclick={() => choose(choosing, choice)}>
-					{@render glyph(choice.icon)}
-					<span>{choice.label}</span>
-				</MenuItem>
-			{/if}
-		{/each}
-	{:else if target}
+	{/if}
+{/snippet}
+
+<ContextMenu at={menu} onclose={close}>
+	{#if target}
 		{@render item(ExternalLink, t('rover-open'), () => manager.openEntry(target))}
-		{#if !target.isDir}
+		{#if target.isDir}
+			{@render item(Plus, t('rover-menu-open-in-tab'), () => manager.openTab(target.path))}
+		{:else}
 			{@render item(Eye, t('rover-menu-quick-look'), view.toggleQuickLook)}
 		{/if}
 		{#if offersVcs}
-			{@render item(Code, target.isDir ? t('rover-menu-view-project-changes') : t('rover-menu-view-changes'), () => viewChanges(target))}
-			{@render item(Check, target.isDir ? t('rover-menu-commit-changes') : t('rover-menu-commit-file'), () => saveChanges(target))}
-		{/if}
-		{#if target.isDir}
-			{@render item(Plus, t('rover-menu-open-in-tab'), () => manager.openTab(target.path))}
-		{/if}
-		{#if inSidebar}
-			{@render item(EyeOff, t('rover-menu-remove-from-sidebar'), () => sidebar.removePath(target.path, manager.userDirs))}
-		{:else}
-			{@render item(PanelLeft, t('rover-menu-add-to-sidebar'), () => sidebar.add([target.path], manager.entries, manager.userDirs))}
-		{/if}
-		{#if targets.every((entry) => entry.isDir)}
-			{@render item(Palette, t('rover-menu-change-icon'), () => dialogs.look(targets))}
-		{/if}
-		{#if cloudDrive}
-			<MenuSeparator />
-			{#if kept}
-				{@render item(Cloud, t('rover-free-up-space'), () => cloud.free(manager, targets))}
-			{:else}
-				{@render item(Download, t('rover-menu-keep-on-device'), () => cloud.keep(manager, targets))}
-			{/if}
-			{#if targets.length === 1 && cloudDrive.shareLinks}
-				{@render item(Link, t('rover-menu-copy-share-link'), () => cloud.copyShareLink(manager, target))}
-			{/if}
-			{#if targets.length === 1 && cloudDrive.web}
-				{@render item(Globe, t('rover-menu-open-in-browser'), () => cloud.openInBrowser(manager, target))}
-			{/if}
+			<MenuSubmenu>
+				{#snippet label()}
+					{@render heading(GitBranch, t('rover-menu-changes'))}
+				{/snippet}
+				{@render item(Code, target.isDir ? t('rover-menu-view-project-changes') : t('rover-menu-view-changes'), () => viewChanges(target))}
+				{@render item(Check, target.isDir ? t('rover-menu-commit-changes') : t('rover-menu-commit-file'), () => saveChanges(target))}
+			</MenuSubmenu>
 		{/if}
 		<MenuSeparator />
 		{@render item(Scissors, t('rover-menu-cut'), manager.actions.cut)}
 		{@render item(Copy, t('rover-menu-copy'), manager.actions.copy)}
-		{@render item(CopyPlus, t('rover-menu-duplicate'), () => tools.duplicate(manager, targets))}
 		{@render item(Link, t('rover-menu-copy-paths', { count: targets.length }), () => tools.copyPaths(manager, targets))}
-		<MenuSeparator />
+		{@render item(CopyPlus, t('rover-menu-duplicate'), () => tools.duplicate(manager, targets))}
 		{@render item(SquarePen, targets.length > 1 ? t('rover-menu-rename-several') : t('rover-menu-rename'), () => tools.rename(manager, targets))}
-		{@render item(Archive, t('rover-menu-compress'), () => tools.compress(manager, targets))}
+		<MenuSeparator />
 		{#if archives}
 			{@render item(PackageOpen, t('rover-menu-extract-here'), () => tools.extract(manager, targets))}
 		{/if}
-		{#if manager.converter}
-			{@render item(ArrowLeftRight, t('rover-menu-convert'), () => tools.convert(manager, targets))}
-		{/if}
-		{#if printable}
-			{@render item(Printer, t('rover-menu-print'), () => tools.printFiles(manager, targets))}
-		{/if}
-		{#if plain || locked || target.locked === 'openVault'}
-			<MenuSeparator />
-		{/if}
+		{@render item(Archive, t('rover-menu-compress'), () => tools.compress(manager, targets))}
 		{#if plain}
 			{@render item(Lock, t('rover-menu-encrypt'), () => encryption.encrypt(targets))}
 		{:else if locked}
@@ -201,24 +179,60 @@
 		{:else if target.locked === 'openVault' && targets.length === 1}
 			{@render item(Lock, t('rover-menu-lock'), () => encryption.lock(manager, target))}
 		{/if}
-		{#if locked && targets.length === 1}
-			{@render item(KeyRound, t('rover-menu-change-lock'), () => encryption.change(manager, target))}
-		{/if}
-		{#if targets.length === 1 && !target.isDir}
-			{@render item(Send, t('rover-menu-share-encrypted'), () => encryption.share(manager, target))}
-		{/if}
-		{#each added as action (action.id)}
-			<MenuItem onclick={() => openAction(action)}>
-				{@render glyph(action.icon)}
-				<span>{action.label}</span>
-			</MenuItem>
-		{/each}
-		{#if target.isDir}
-			{@render item(Terminal, t('rover-menu-open-in-terminal'), () => tools.openTerminal(manager, target.path))}
-			{#if manager.drives.manageable}
-				{@render item(ChartPie, t('rover-menu-explore-space'), () => tools.exploreSpace(manager, target.path))}
+		{#if cloudDrive}
+			{#if kept}
+				{@render item(Cloud, t('rover-free-up-space'), () => cloud.free(manager, targets))}
+			{:else}
+				{@render item(Download, t('rover-menu-keep-on-device'), () => cloud.keep(manager, targets))}
 			{/if}
 		{/if}
+		{#if shareable}
+			<MenuSubmenu>
+				{#snippet label()}
+					{@render heading(Send, t('rover-menu-share'))}
+				{/snippet}
+				{#if !target.isDir}
+					{@render item(Send, t('rover-menu-share-encrypted'), () => encryption.share(manager, target))}
+				{/if}
+				{#if cloudDrive?.shareLinks}
+					{@render item(Link, t('rover-menu-copy-share-link'), () => cloud.copyShareLink(manager, target))}
+				{/if}
+				{#if cloudDrive?.web}
+					{@render item(Globe, t('rover-menu-open-in-browser'), () => cloud.openInBrowser(manager, target))}
+				{/if}
+			</MenuSubmenu>
+		{/if}
+		{#each added as action (action.id)}
+			{@render addedAction(action)}
+		{/each}
+		<MenuSubmenu>
+			{#snippet label()}
+				{@render heading(Ellipsis, t('rover-menu-more'))}
+			{/snippet}
+			{#if inSidebar}
+				{@render item(EyeOff, t('rover-menu-remove-from-sidebar'), () => sidebar.removePath(target.path, manager.userDirs))}
+			{:else}
+				{@render item(PanelLeft, t('rover-menu-add-to-sidebar'), () => sidebar.add([target.path], manager.entries, manager.userDirs))}
+			{/if}
+			{#if targets.every((entry) => entry.isDir)}
+				{@render item(Palette, t('rover-menu-change-icon'), () => dialogs.look(targets))}
+			{/if}
+			{#if manager.converter}
+				{@render item(ArrowLeftRight, t('rover-menu-convert'), () => tools.convert(manager, targets))}
+			{/if}
+			{#if printable}
+				{@render item(Printer, t('rover-menu-print'), () => tools.printFiles(manager, targets))}
+			{/if}
+			{#if locked && targets.length === 1}
+				{@render item(KeyRound, t('rover-menu-change-lock'), () => encryption.change(manager, target))}
+			{/if}
+			{#if target.isDir}
+				{@render item(Terminal, t('rover-menu-open-in-terminal'), () => tools.openTerminal(manager, target.path))}
+				{#if manager.drives.manageable}
+					{@render item(ChartPie, t('rover-menu-explore-space'), () => tools.exploreSpace(manager, target.path))}
+				{/if}
+			{/if}
+		</MenuSubmenu>
 		{@render item(Info, t('rover-menu-properties'), () => tools.showProperties(targets))}
 		<MenuSeparator />
 		{@render item(Trash2, cloudDrive ? t('rover-menu-delete-permanently') : t('rover-menu-move-to-trash'), manager.actions.trashSelected, true)}
@@ -233,16 +247,18 @@
 		{#if manager.drives.manageable}
 			{@render item(ChartPie, t('rover-menu-explore-space'), () => tools.exploreSpace(manager, manager.currentPath))}
 		{/if}
-		{@render item(Info, t('rover-menu-properties'), () => tools.showPathProperties(manager, manager.currentPath))}
 		{#if offersVcs}
-			<MenuSeparator />
-			{@render item(Code, t('rover-menu-view-project-changes'), () => viewChanges(null))}
-			{@render item(Check, t('rover-menu-commit-changes'), () => saveChanges(null))}
-			{@render item(RefreshCw, t('rover-menu-sync-project'), vcs.sync)}
+			<MenuSubmenu>
+				{#snippet label()}
+					{@render heading(GitBranch, t('rover-menu-changes'))}
+				{/snippet}
+				{@render item(Code, t('rover-menu-view-project-changes'), () => viewChanges(null))}
+				{@render item(Check, t('rover-menu-commit-changes'), () => saveChanges(null))}
+				{@render item(RefreshCw, t('rover-menu-sync-project'), vcs.sync)}
+			</MenuSubmenu>
 		{:else if vcs.untrusted}
-			<MenuSeparator />
 			{@render item(GitBranch, t('rover-menu-show-git-status'), () => (vcs.asking = true))}
-
 		{/if}
+		{@render item(Info, t('rover-menu-properties'), () => tools.showPathProperties(manager, manager.currentPath))}
 	{/if}
 </ContextMenu>

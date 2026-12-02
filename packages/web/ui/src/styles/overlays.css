@@ -1,4 +1,76 @@
 @layer components {
+	.menu-panel {
+		position: fixed;
+		inset: auto;
+		display: flex;
+		margin: 0;
+		border: 0;
+		color: inherit;
+		max-height: calc(100vh - 20px);
+		min-width: 196px;
+		max-width: calc(100vw - 20px);
+		flex-direction: column;
+		overflow-y: auto;
+		padding: 4px;
+		border-radius: 18px;
+		background: var(--popover);
+		box-shadow: 0 12px 40px var(--shadow-soft);
+		outline: none;
+		visibility: hidden;
+	}
+
+	.menu-panel.placed {
+		visibility: visible;
+		animation: menu-open var(--motion-standard) var(--ease-decelerate);
+	}
+
+	:root[data-motion='reduced'] .menu-panel.placed {
+		animation-name: fade-in;
+	}
+
+	.menu-item {
+		display: flex;
+		min-height: 38px;
+		width: 100%;
+		flex: none;
+		align-items: center;
+		gap: 10px;
+		border-radius: var(--radius-pill);
+		padding-inline: 10px;
+		text-align: left;
+		font-size: 13px;
+		color: var(--text-soft);
+		transition-property: background-color, color, opacity;
+		transition-duration: var(--motion-tap);
+		transition-timing-function: var(--ease-decelerate);
+	}
+
+	.menu-item:hover:not(:disabled),
+	.menu-item:focus-visible,
+	.menu-item[aria-checked='true'] {
+		color: var(--text);
+	}
+
+	.menu-item:hover:not(:disabled),
+	.menu-item:focus-visible {
+		background: var(--surface-hover);
+		outline: none;
+	}
+
+	.menu-item.danger,
+	.menu-item.danger:hover:not(:disabled) {
+		color: var(--danger);
+	}
+
+	.menu-item:disabled {
+		opacity: 0.35;
+	}
+
+	.menu-item[aria-expanded='true'] {
+		background: var(--surface-hover);
+		color: var(--text);
+	}
+
 	.tooltip {
 		position: fixed;
 		z-index: 120;
@@ -78,5 +150,12 @@
 	from {
 		opacity: 0;
 		scale: 0.97;
+	}
+}
+
+@keyframes menu-open {
+	from {
+		opacity: 0;
+		scale: 0.98;
 	}
 }

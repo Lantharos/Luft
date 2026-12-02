@@ -42,7 +42,7 @@ Easy Anti-Cheat for Linux, and others like it, only let a game run when the comp
 | Kernel lockdown in integrity mode, and kexec off | Set on the signed command line |
 | The BPF security module | Part of Fedora's kernel |
 
-`trustctl anti-cheat` lists each requirement. [Security](/system/security/#games-with-anti-cheat) covers what people see, including removing other keys from shim.
+`trustctl anti-cheat` lists each requirement as trustd sees it, so it works without sudo: only root can read the firmware's measurements and Fedora's shim, whose built-in key doesn't count as one someone added. [Security](/system/security/#games-with-anti-cheat) covers what people see, including removing other keys from shim.
 
 ## Text consoles
 

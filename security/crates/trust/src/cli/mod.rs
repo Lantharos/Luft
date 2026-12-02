@@ -1,5 +1,6 @@
 mod ask;
 mod report;
+mod reported;
 
 use std::path::PathBuf;
 
@@ -10,7 +11,7 @@ use crate::boot::{started, startup};
 use crate::disk;
 use crate::keys::{mok, others};
 use crate::organization;
-use crate::service::{actions, status};
+use crate::service::actions;
 use crate::system::secrets::secret::Secret;
 
 #[derive(Parser)]
@@ -181,9 +182,9 @@ impl Cli {
             Command::SystemDisk { action } => system_disk(action),
             Command::Organization { action } => organization(action),
             Command::AntiCheat => {
-                let status = status::gather();
-                report::anti_cheat(&status.anti_cheat, &status.signing_key.other_keys);
-                if !status.anti_cheat.ready() {
+                let reported = reported::anti_cheat()?;
+                report::anti_cheat(&reported.readiness, &reported.other_keys);
+                if !reported.readiness.ready() {
                     bail!("This computer isn't ready for games with anti-cheat yet.");
                 }
                 Ok(())

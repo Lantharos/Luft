@@ -110,34 +110,52 @@ fn bpf() -> Option<&'static str> {
     .then_some("The BPF security module isn't active")
 }
 
-fn check(id: &'static str, name: &'static str, missing: Option<impl Into<String>>) -> Check {
-    Check {
+const NAMES: [(&str, &str); 8] = [
+    ("signed-system", "Signed system and drivers"),
+    ("tpm", "TPM 2.0"),
+    ("secure-boot", "Secure Boot without other keys"),
+    ("measured-startup", "Measured startup"),
+    ("iommu", "IOMMU without passthrough"),
+    ("lockdown", "Kernel lockdown"),
+    ("kexec", "kexec turned off"),
+    ("bpf-lsm", "BPF security module"),
+];
+
+fn check(id: &str, missing: Option<impl Into<String>>) -> Option<Check> {
+    let (id, name) = NAMES.into_iter().find(|(known, _)| *known == id)?;
+    Some(Check {
         id,
         name,
         missing: missing.map(Into::into),
-    }
+    })
 }
 
 pub fn readiness(startup: &Startup) -> Readiness {
     Readiness {
-        checks: vec![
-            check(
-                "signed-system",
-                "Signed system and drivers",
-                signed_system(startup),
-            ),
-            check("tpm", "TPM 2.0", tpm(startup.tpm)),
-            check(
-                "secure-boot",
-                "Secure Boot without other keys",
-                secure_boot(startup),
-            ),
-            check("measured-startup", "Measured startup", measured(startup)),
-            check("iommu", "IOMMU without passthrough", iommu()),
-            check("lockdown", "Kernel lockdown", lockdown(startup.secure_boot)),
-            check("kexec", "kexec turned off", kexec()),
-            check("bpf-lsm", "BPF security module", bpf()),
-        ],
+        checks: [
+            check("signed-system", signed_system(startup)),
+            check("tpm", tpm(startup.tpm)),
+            check("secure-boot", secure_boot(startup)),
+            check("measured-startup", measured(startup)),
+            check("iommu", iommu()),
+            check("lockdown", lockdown(startup.secure_boot)),
+            check("kexec", kexec()),
+            check("bpf-lsm", bpf()),
+        ]
+        .into_iter()
+        .flatten()
+        .collect(),
         uses_luft_key: startup.luft_key == Enrollment::Enrolled,
+    }
+}
+
+/// The checks as trustd reported them: id, whether it's met, and what's missing.
+pub fn reported(checks: Vec<(String, bool, String)>, uses_luft_key: bool) -> Readiness {
+    Readiness {
+        checks: checks
+            .into_iter()
+            .filter_map(|(id, met, missing)| check(&id, (!met).then_some(missing)))
+            .collect(),
+        uses_luft_key,
     }
 }

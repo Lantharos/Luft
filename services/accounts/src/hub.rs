@@ -6,6 +6,7 @@ use zbus::object_server::SignalEmitter;
 use zbus::{Connection, ObjectPath};
 
 use crate::bus::{Accounts, Files};
+use crate::calendars::Tokens;
 use crate::conditions::Conditions;
 use crate::drives::Drives;
 use crate::lifetime;
@@ -24,6 +25,7 @@ pub struct Hub {
     pub rclone: Rclone,
     pub drives: Drives,
     pub signins: SignIns,
+    pub tokens: Tokens,
     pub notifier: Notifier,
     pub conditions: watch::Receiver<Conditions>,
     pub woke: broadcast::Sender<()>,
@@ -51,6 +53,7 @@ impl Hub {
             rclone: parts.rclone,
             drives: parts.drives,
             signins: SignIns::default(),
+            tokens: Tokens::default(),
             conditions: parts.conditions,
             woke: parts.woke,
             demand: Notify::new(),

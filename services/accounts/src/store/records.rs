@@ -26,9 +26,19 @@ pub struct Record {
     pub conflicts: Vec<Conflict>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sign_in_again: Option<String>,
+    #[serde(default = "files")]
+    pub services: Vec<Service>,
+}
+
+fn files() -> Vec<Service> {
+    vec![Service::Files]
 }
 
 impl Record {
+    pub fn uses(&self, service: Service) -> bool {
+        self.services.contains(&service)
+    }
+
     pub fn account(&self) -> Account {
         Account {
             id: self.id.clone(),
@@ -36,7 +46,7 @@ impl Record {
             name: self.name.clone(),
             user: self.user.clone(),
             server: self.server.clone(),
-            services: vec![Service::Files],
+            services: self.services.clone(),
             standing: match &self.sign_in_again {
                 Some(reason) => Standing::SignInAgain {
                     reason: reason.clone(),
@@ -64,6 +74,11 @@ impl Records {
 
     pub fn all(&self) -> &[Record] {
         &self.all
+    }
+
+    /// The accounts whose files are in `~/Cloud`.
+    pub fn drives(&self) -> impl Iterator<Item = &Record> {
+        self.all.iter().filter(|record| record.uses(Service::Files))
     }
 
     pub fn get(&self, id: &str) -> Option<&Record> {

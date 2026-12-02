@@ -1,0 +1,12 @@
+# luft-calendar
+
+The session service that keeps Luft's calendars: one on this computer, those of online accounts over CalDAV and Microsoft Graph, and `.ics` subscriptions. Apps talk to it through the [luft-calendar crate](../../packages/system/calendar); [Calendars](https://docs.luft.computer/developers/system/calendars/) explains how it fits together.
+
+`luft-calendar` owns `com.lantharos.Calendar1` (see `packages/dbus/introspection/luft-calendar-service`) and starts when Kestrel or Settings first asks for it. It gets account credentials from `luft-accounts` and caches everything in `~/.cache/luft-calendar`.
+
+| File in `data` | Goes to |
+| --- | --- |
+| `com.lantharos.Calendar1.service` | `/usr/share/dbus-1/services/` |
+| `luft-calendar.service` | `/usr/lib/systemd/user/` |
+
+`cargo test` here covers iCalendar parsing, repeats, time zones, edits and meeting links.

@@ -61,6 +61,7 @@ members = [
     "packages/shelter",
     "packages/unpack",
     "packages/system/accounts",
+    "packages/system/calendar",
     "packages/system/cups",
     "packages/system/disks",
     "packages/system/fido",
@@ -90,6 +91,7 @@ members = [
     "security/crates/trust",
     "security/crates/usb",
     "services/accounts",
+    "services/calendar",
     "services/changes",
     "services/cli",
     "services/crashes/collector",
@@ -167,6 +169,7 @@ default-members = [
     "packages/shelter",
     "packages/unpack",
     "packages/system/accounts",
+    "packages/system/calendar",
     "packages/system/cups",
     "packages/system/disks",
     "packages/system/fido",
@@ -196,6 +199,7 @@ default-members = [
     "security/crates/trust",
     "security/crates/usb",
     "services/accounts",
+    "services/calendar",
     "services/changes",
     "services/cli",
     "services/crashes/collector",
@@ -226,6 +230,7 @@ repository = "https://github.com/Lantharos/Luft"
 
 [workspace.dependencies]
 luft-accounts = { path = "packages/system/accounts" }
+luft-calendar = { path = "packages/system/calendar" }
 luft-app = { path = "packages/app" }
 luft-cups = { path = "packages/system/cups" }
 luft-crash-report = { path = "services/crashes/report" }
@@ -289,6 +294,7 @@ cc = "1.9.0"
 chacha20poly1305 = { version = "0.11.0", default-features = false }
 chardetng = "1.0.0"
 chrono = "0.4.45"
+chrono-tz = "0.10.4"
 ciborium = "0.2.2"
 clap = { version = "4.6.7", features = ["derive"] }
 cmake = "0.1.58"
@@ -403,6 +409,7 @@ rtrb = "0.3.4"
 resvg = "0.48.1"
 rfd = "0.17.2"
 roxmltree = "0.21.1"
+rrule = "0.14.0"
 rsa = { version = "0.10.0", default-features = false }
 rusqlite = "0.40.2"
 rust_xlsxwriter = "0.102.0"

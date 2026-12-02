@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use anyhow::{Result, anyhow};
-use luft_accounts::types::{Answer, Credentials, Provider, Step};
+use luft_accounts::types::{Answer, Credentials, Provider, Service, Step};
 use tokio::sync::mpsc;
 use tokio::task::AbortHandle;
 use zeroize::Zeroizing;
@@ -38,6 +38,7 @@ pub struct Flow {
     pub user: Option<String>,
     pub password: Option<Zeroizing<String>>,
     pub account: Option<String>,
+    pub services: Vec<Service>,
     answers: mpsc::UnboundedReceiver<Answer>,
 }
 
@@ -112,9 +113,9 @@ pub struct Typed {
 
 fn uses_browser(provider: Provider, typed: &Typed) -> bool {
     match provider {
-        Provider::Onedrive | Provider::Dropbox => true,
+        Provider::Onedrive | Provider::Dropbox | Provider::Google => true,
         Provider::Nextcloud => typed.password.is_none(),
-        Provider::Icloud | Provider::Webdav => false,
+        Provider::Icloud | Provider::Webdav | Provider::Caldav => false,
     }
 }
 
@@ -148,9 +149,11 @@ pub async fn start(
         },
     );
     hub.demand.notify_one();
+    let services = crate::accounts::services(provider, &typed.credentials.services);
     let flow = Flow {
         hub: hub.clone(),
         session: session.clone(),
+        services,
         provider,
         server: typed.credentials.server,
         user: typed.credentials.user,
@@ -177,7 +180,8 @@ async fn run(flow: Flow) {
 async fn attempt(mut flow: Flow) -> Step {
     let provider = flow.provider;
     let outcome = match provider {
-        Provider::Onedrive | Provider::Dropbox => oauth::run(&mut flow).await,
+        Provider::Onedrive | Provider::Dropbox | Provider::Google => oauth::run(&mut flow).await,
+        Provider::Caldav => password::caldav(&mut flow).await,
         Provider::Nextcloud if flow.password.is_none() => {
             password::nextcloud_login(&mut flow).await
         }

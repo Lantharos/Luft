@@ -1,4 +1,5 @@
 mod accounts;
+mod calendars;
 mod files;
 
 use std::sync::Arc;
@@ -7,6 +8,7 @@ use zbus::Connection;
 use zbus::message::Header;
 
 pub use accounts::Accounts;
+pub use calendars::Calendars;
 pub use files::Files;
 
 use crate::hub::Hub;
@@ -20,6 +22,7 @@ luft_dbus::errors!("com.lantharos.Accounts1.Error" {
 
 pub const SETTINGS: &str = "/usr/lib/sabine/com.lantharos.settings/settings";
 pub const ROVER: &str = "/usr/lib/sabine/com.lantharos.rover/rover";
+pub const CALENDAR: &str = "/usr/libexec/luft-calendar";
 
 impl Error {
     pub fn account_gone() -> Self {
@@ -28,8 +31,8 @@ impl Error {
 }
 
 /// Lets a call go on only when one of `programs`, as Luft installs them,
-/// made it: your online accounts and the files on them are for Settings and
-/// Rover, not for whatever else runs as you.
+/// made it: your online accounts, their files and calendars are for
+/// Settings, Rover and the calendar service, not for whatever else runs as you.
 pub async fn admit(
     connection: &Connection,
     header: &Header<'_>,
@@ -40,14 +43,16 @@ pub async fn admit(
         .map(drop)
         .ok_or_else(|| {
             eprintln!("Refused a caller that isn't one of {programs:?} from the system image");
-            Error::NotAuthorized(
-                "Only Settings and Rover can reach your online accounts.".to_owned(),
-            )
+            Error::NotAuthorized("Only Luft's own apps can reach your online accounts.".to_owned())
         })
 }
 
-pub fn serve(hub: &Arc<Hub>) -> (Accounts, Files) {
-    (Accounts::new(hub.clone()), Files::new(hub.clone()))
+pub fn serve(hub: &Arc<Hub>) -> (Accounts, Files, Calendars) {
+    (
+        Accounts::new(hub.clone()),
+        Files::new(hub.clone()),
+        Calendars::new(hub.clone()),
+    )
 }
 
 pub fn json<T: serde::Serialize>(value: &T) -> String {

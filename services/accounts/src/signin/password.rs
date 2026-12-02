@@ -8,7 +8,7 @@ use zeroize::Zeroizing;
 
 use super::Flow;
 use crate::accounts::{self, NewAccount};
-use crate::providers::nextcloud;
+use crate::providers::{caldav as calendar_server, nextcloud};
 use crate::store::Secret;
 
 const POLL: Duration = Duration::from_secs(2);
@@ -81,6 +81,35 @@ async fn finish(
             server: Some(server),
             options,
             secret,
+            services: flow.services.clone(),
+        },
+        flow.account.clone(),
+    )
+    .await
+}
+
+/// Adds a calendar server's account, after checking it takes the password.
+pub async fn caldav(flow: &mut Flow) -> Result<String> {
+    let user = flow.user.as_deref().unwrap_or_default().trim().to_owned();
+    let password = flow.password.clone().unwrap_or_default();
+    if user.is_empty() || password.is_empty() {
+        bail!("Enter the user name and password");
+    }
+    let server = nextcloud::server_address(flow.server.as_deref().unwrap_or_default())?;
+    {
+        let (server, user, password) = (server.clone(), user.clone(), password.clone());
+        tokio::task::spawn_blocking(move || calendar_server::verify(&server, &user, &password))
+            .await??;
+    }
+    accounts::add(
+        &flow.hub,
+        NewAccount {
+            provider: Provider::Caldav,
+            user,
+            server: Some(server),
+            options: BTreeMap::new(),
+            secret: Secret::Password { password },
+            services: flow.services.clone(),
         },
         flow.account.clone(),
     )

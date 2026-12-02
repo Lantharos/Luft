@@ -2,8 +2,9 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::sync::Arc;
 
-use anyhow::Result;
-use luft_accounts::types::Provider;
+use anyhow::{Result, bail};
+use luft_accounts::types::{Provider, Service};
+use zeroize::Zeroizing;
 
 use crate::bus::Error;
 use crate::drives;
@@ -16,9 +17,27 @@ pub struct NewAccount {
     pub server: Option<String>,
     pub options: BTreeMap<String, String>,
     pub secret: Secret,
+    pub services: Vec<Service>,
+}
+
+/// What an account is for: what people asked for that its provider offers,
+/// or all it offers.
+pub fn services(provider: Provider, asked: &[Service]) -> Vec<Service> {
+    let offered = provider.services();
+    let chosen: Vec<Service> = offered
+        .iter()
+        .copied()
+        .filter(|service| asked.contains(service))
+        .collect();
+    if chosen.is_empty() {
+        offered.to_vec()
+    } else {
+        chosen
+    }
 }
 
 pub async fn add(hub: &Arc<Hub>, account: NewAccount, replacing: Option<String>) -> Result<String> {
+    let signing_in_again = replacing.is_some();
     let existing = replacing.or_else(|| {
         hub.records()
             .all()
@@ -37,13 +56,24 @@ pub async fn add(hub: &Arc<Hub>, account: NewAccount, replacing: Option<String>)
                 record.user = account.user;
                 record.options = account.options;
                 record.sign_in_again = None;
+                if !signing_in_again {
+                    record.services = account.services;
+                }
             })?;
             id
         }
         None => {
             let id = new_id();
             hub.keyring.store(&id, &account.secret).await?;
-            let name = hub.records().unique_name(account.provider.name(), None);
+            let wanted = match (&account.server, account.provider) {
+                (Some(server), Provider::Caldav) => url::Url::parse(server)
+                    .ok()
+                    .and_then(|url| url.host_str().map(str::to_owned)),
+                _ => None,
+            };
+            let name = hub
+                .records()
+                .unique_name(wanted.as_deref().unwrap_or(account.provider.name()), None);
             hub.records().add(Record {
                 id: id.clone(),
                 provider: account.provider,
@@ -55,13 +85,25 @@ pub async fn add(hub: &Arc<Hub>, account: NewAccount, replacing: Option<String>)
                 skipped: Vec::new(),
                 conflicts: Vec::new(),
                 sign_in_again: None,
+                services: account.services,
             })?;
             id
         }
     };
     hub.accounts_changed().await;
+    if hub
+        .records()
+        .get(&id)
+        .is_some_and(|record| record.uses(Service::Files))
+    {
+        bring_files(hub, &id);
+    }
+    Ok(id)
+}
+
+fn bring_files(hub: &Arc<Hub>, account: &str) {
     let attaching = hub.clone();
-    let account = id.clone();
+    let account = account.to_owned();
     tokio::spawn(async move {
         if drives::attach(&attaching, &account).await.is_ok() {
             drives::report(
@@ -72,7 +114,80 @@ pub async fn add(hub: &Arc<Hub>, account: NewAccount, replacing: Option<String>)
             .await;
         }
     });
-    Ok(id)
+}
+
+/// Changes what an account is for. Turning off its files first brings what
+/// is kept on this computer to the cloud; turning on iCloud's calendars needs
+/// an app-specific `password` the first time.
+pub async fn set_services(
+    hub: &Arc<Hub>,
+    id: &str,
+    asked: &[Service],
+    password: Option<Zeroizing<String>>,
+) -> Result<()> {
+    let record = hub
+        .records()
+        .get(id)
+        .cloned()
+        .ok_or_else(Error::account_gone)?;
+    let wanted: Vec<Service> = record
+        .provider
+        .services()
+        .iter()
+        .copied()
+        .filter(|service| asked.contains(service))
+        .collect();
+    if wanted.is_empty() {
+        bail!(Error::Unreadable(
+            "An account has to be used for something.".to_owned()
+        ));
+    }
+    if record.provider == Provider::Icloud && wanted.contains(&Service::Calendars) {
+        keep_calendar_password(hub, id, password).await?;
+    }
+    let files_before = record.uses(Service::Files);
+    let files_after = wanted.contains(&Service::Files);
+    if files_before && !files_after {
+        drives::reach_cloud(hub, &record).await?;
+        drives::detach(hub, &record).await;
+    }
+    hub.records().edit(id, |record| record.services = wanted)?;
+    hub.accounts_changed().await;
+    hub.drives_changed().await;
+    if files_after && !files_before {
+        bring_files(hub, id);
+    }
+    Ok(())
+}
+
+async fn keep_calendar_password(
+    hub: &Hub,
+    id: &str,
+    password: Option<Zeroizing<String>>,
+) -> Result<()> {
+    let Some(Secret::Apple {
+        password: apple,
+        trust_token,
+        cookies,
+        calendar_password,
+    }) = hub.keyring.load(id).await?
+    else {
+        bail!("The saved sign-in is missing. Sign in again.");
+    };
+    let calendar_password = match (password, calendar_password) {
+        (Some(typed), _) => typed,
+        (None, Some(_)) => return Ok(()),
+        (None, None) => bail!(Error::Unreadable(
+            "iCloud calendars need an app-specific password.".to_owned()
+        )),
+    };
+    let secret = Secret::Apple {
+        password: apple,
+        trust_token,
+        cookies,
+        calendar_password: Some(calendar_password),
+    };
+    hub.keyring.store(id, &secret).await
 }
 
 pub async fn rename(hub: &Arc<Hub>, id: &str, wanted: &str) -> Result<()> {
@@ -96,11 +211,13 @@ pub async fn remove(hub: &Arc<Hub>, id: &str, discard_unsynced: bool) -> Result<
         .get(id)
         .cloned()
         .ok_or_else(Error::account_gone)?;
-    let reached = drives::reach_cloud(hub, &record).await;
-    if !discard_unsynced {
-        reached?;
+    if record.uses(Service::Files) {
+        let reached = drives::reach_cloud(hub, &record).await;
+        if !discard_unsynced {
+            reached?;
+        }
+        drives::detach(hub, &record).await;
     }
-    drives::detach(hub, &record).await;
     hub.keyring.delete(id).await?;
     hub.records().remove(id)?;
     for leftover in [hub.paths.kept(id), hub.paths.bisync(id)] {

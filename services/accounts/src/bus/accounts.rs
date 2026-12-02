@@ -3,7 +3,7 @@ use std::io::Read;
 use std::sync::Arc;
 
 use anyhow::Context;
-use luft_accounts::types::{Account, Answer, Credentials, Provider};
+use luft_accounts::types::{Account, Answer, Credentials, Provider, Service};
 use luft_dbus_macros::introspect;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
@@ -150,6 +150,21 @@ impl Accounts {
     ) -> Result<(), Error> {
         admit(connection, &header, &[SETTINGS]).await?;
         Ok(accounts::rename(&self.hub, &account, &name).await?)
+    }
+
+    async fn set_services(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        account: String,
+        services: String,
+        password: OwnedFd,
+    ) -> Result<(), Error> {
+        admit(connection, &header, &[SETTINGS]).await?;
+        let services: Vec<Service> = parse(&services)?;
+        let password = typed_password(password).await?;
+        self.hub.tokens.forget(&account);
+        Ok(accounts::set_services(&self.hub, &account, &services, password).await?)
     }
 
     async fn remove(

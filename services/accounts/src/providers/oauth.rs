@@ -216,7 +216,7 @@ fn redeem(app: &App, code: &str, verifier: &str) -> Result<Tokens> {
     )
 }
 
-fn exchange(app: &App, form: &[(&str, &str)]) -> Result<Tokens> {
+fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse> {
     let mut form = form.to_vec();
     form.push(("client_id", app.client_id));
     form.extend(app.client_secret.map(|secret| ("client_secret", secret)));
@@ -238,10 +238,38 @@ fn exchange(app: &App, form: &[(&str, &str)]) -> Result<Tokens> {
             reason.lines().next().unwrap_or_default()
         );
     }
-    let response: TokenResponse = answer
+    answer
         .body_mut()
         .read_json()
-        .context("The sign-in answer couldn't be read")?;
+        .context("The sign-in answer couldn't be read")
+}
+
+#[derive(Deserialize)]
+struct Saved {
+    refresh_token: Zeroizing<String>,
+}
+
+/// A new access token, for `scope` or what was granted at sign-in, from the
+/// refresh token saved then. It lasts until the returned time.
+pub fn refresh(
+    app: &App,
+    saved: &str,
+    scope: Option<&str>,
+) -> Result<(Zeroizing<String>, OffsetDateTime)> {
+    let saved: Saved = serde_json::from_str(saved).context("The saved sign-in is damaged")?;
+    let mut form = vec![
+        ("grant_type", "refresh_token"),
+        ("refresh_token", saved.refresh_token.as_str()),
+    ];
+    form.extend(scope.map(|scope| ("scope", scope)));
+    let response = post(app, &form)?;
+    let expires = OffsetDateTime::now_utc()
+        + time::Duration::seconds(response.expires_in.unwrap_or(TOKEN_LIFETIME));
+    Ok((response.access_token, expires))
+}
+
+fn exchange(app: &App, form: &[(&str, &str)]) -> Result<Tokens> {
+    let response = post(app, form)?;
     let refresh = response
         .refresh_token
         .as_deref()

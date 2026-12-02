@@ -1,5 +1,6 @@
 mod accounts;
 mod bus;
+mod calendars;
 mod conditions;
 mod drives;
 mod hub;
@@ -48,9 +49,10 @@ async fn serve() -> Result<()> {
         woke: watchers.woke,
         session: session.clone(),
     }));
-    let (accounts, files) = bus::serve(&hub);
+    let (accounts, files, calendars) = bus::serve(&hub);
     session.object_server().at(PATH, accounts).await?;
     session.object_server().at(PATH, files).await?;
+    session.object_server().at(PATH, calendars).await?;
     session.request_name(NAME).await?;
     tokio::spawn(hub.notifier.clone().listen());
     tokio::spawn(drives::follow_changes(hub.clone(), changes));

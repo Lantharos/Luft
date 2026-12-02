@@ -30,7 +30,7 @@ pub async fn share_link(hub: &Hub, path: &Path) -> Result<String> {
             })
             .await?
         }
-        Provider::Icloud | Provider::Webdav => {
+        Provider::Icloud | Provider::Webdav | Provider::Google | Provider::Caldav => {
             bail!("{} doesn't make share links", record.provider.name())
         }
     };
@@ -58,7 +58,7 @@ pub async fn web_address(hub: &Hub, path: &Path) -> Result<String> {
                 .context("This account has no server")?;
             Ok(nextcloud::web_address(server, &relative, folder))
         }
-        Provider::Icloud | Provider::Webdav => {
+        Provider::Icloud | Provider::Webdav | Provider::Google | Provider::Caldav => {
             bail!("{} has no page for this", record.provider.name())
         }
     }

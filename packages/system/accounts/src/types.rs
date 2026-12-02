@@ -9,15 +9,19 @@ pub enum Provider {
     Icloud,
     Nextcloud,
     Webdav,
+    Google,
+    Caldav,
 }
 
 impl Provider {
-    pub const ALL: [Provider; 5] = [
+    pub const ALL: [Provider; 7] = [
         Provider::Onedrive,
         Provider::Dropbox,
         Provider::Icloud,
         Provider::Nextcloud,
         Provider::Webdav,
+        Provider::Google,
+        Provider::Caldav,
     ];
 
     pub fn name(self) -> &'static str {
@@ -27,6 +31,19 @@ impl Provider {
             Provider::Icloud => "iCloud Drive",
             Provider::Nextcloud => "Nextcloud",
             Provider::Webdav => "WebDAV",
+            Provider::Google => "Google",
+            Provider::Caldav => "Calendar",
+        }
+    }
+
+    /// What an account of this kind can be used for.
+    pub fn services(self) -> &'static [Service] {
+        match self {
+            Provider::Onedrive | Provider::Icloud | Provider::Nextcloud => {
+                &[Service::Files, Service::Calendars]
+            }
+            Provider::Dropbox | Provider::Webdav => &[Service::Files],
+            Provider::Google | Provider::Caldav => &[Service::Calendars],
         }
     }
 }
@@ -35,6 +52,7 @@ impl Provider {
 #[serde(rename_all = "camelCase")]
 pub enum Service {
     Files,
+    Calendars,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -62,6 +80,9 @@ pub struct Credentials {
     pub server: Option<String>,
     pub user: Option<String>,
     pub password: Option<String>,
+    /// What the account is for; all its provider offers when empty.
+    #[serde(default)]
+    pub services: Vec<Service>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -161,4 +182,32 @@ pub enum FileState {
     Online,
     Local,
     Syncing,
+}
+
+/// An account whose calendars Luft's calendar service brings to the desktop.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CalendarAccount {
+    pub id: String,
+    pub provider: Provider,
+    pub name: String,
+}
+
+/// How the calendar service reaches an account's calendars. It holds a
+/// password or token, so it only ever travels through a pipe.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum CalendarAccess {
+    Caldav {
+        url: String,
+        user: String,
+        password: String,
+    },
+    CaldavToken {
+        url: String,
+        token: String,
+    },
+    Graph {
+        token: String,
+    },
 }

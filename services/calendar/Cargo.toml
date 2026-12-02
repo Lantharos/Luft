@@ -1,0 +1,37 @@
+[package]
+name = "luft-calendar-service"
+version = "0.1.0"
+description = "Keeps Luft's calendars: on this computer, from online accounts and from subscriptions"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "luft-calendar"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+futures-util.workspace = true
+luft-accounts.workspace = true
+luft-calendar.workspace = true
+luft-dbus.workspace = true
+luft-dbus-macros.workspace = true
+luft-identity.workspace = true
+rand.workspace = true
+roxmltree.workspace = true
+rrule.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { workspace = true, features = ["fs", "macros", "rt-multi-thread", "signal", "sync", "time"] }
+ureq = { workspace = true, features = ["json"] }
+url.workspace = true
+zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
+
+[lints]
+workspace = true

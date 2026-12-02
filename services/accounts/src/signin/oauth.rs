@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use luft_accounts::types::{Provider, Step};
 
 use super::Flow;
@@ -11,8 +11,15 @@ use crate::store::Secret;
 pub async fn run(flow: &mut Flow) -> Result<String> {
     let app = match flow.provider {
         Provider::Dropbox => &apps::DROPBOX,
+        Provider::Google => &apps::GOOGLE,
         _ => &apps::ONEDRIVE,
     };
+    if !app.registered() {
+        bail!(
+            "Signing in to {} isn't set up in this version of Luft.",
+            flow.provider.name()
+        );
+    }
     let pending = oauth::begin(app).await?;
     flow.show(Step::Browser {
         url: pending.url.clone(),
@@ -26,6 +33,10 @@ pub async fn run(flow: &mut Flow) -> Result<String> {
         tokio::task::spawn_blocking(move || -> Result<(String, BTreeMap<String, String>)> {
             match provider {
                 Provider::Dropbox => Ok((dropbox::email(&access)?, BTreeMap::new())),
+                Provider::Google => match tokens.claims.email {
+                    Some(email) => Ok((email, BTreeMap::new())),
+                    None => bail!("Google didn't say which account signed in"),
+                },
                 _ => {
                     let drive = onedrive::drive(&access)?;
                     let user = tokens
@@ -53,6 +64,7 @@ pub async fn run(flow: &mut Flow) -> Result<String> {
             secret: Secret::Token {
                 token: tokens.rclone,
             },
+            services: flow.services.clone(),
         },
         flow.account.clone(),
     )

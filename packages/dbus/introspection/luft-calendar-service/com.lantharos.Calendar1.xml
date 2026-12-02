@@ -1,0 +1,40 @@
+<node>
+  <interface name="com.lantharos.Calendar1">
+    <method name="Calendars">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Events">
+      <arg name="start" type="x" direction="in"/>
+      <arg name="end" type="x" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="CreateEvent">
+      <arg name="calendar" type="s" direction="in"/>
+      <arg name="event" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="UpdateEvent">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="event" type="s" direction="in"/>
+    </method>
+    <method name="DeleteEvent">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="ChangeCalendar">
+      <arg name="calendar" type="s" direction="in"/>
+      <arg name="change" type="s" direction="in"/>
+    </method>
+    <method name="Subscribe">
+      <arg name="url" type="s" direction="in"/>
+      <arg name="title" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="RemoveCalendar">
+      <arg name="calendar" type="s" direction="in"/>
+    </method>
+    <method name="Refresh">
+    </method>
+    <signal name="Changed">
+    </signal>
+  </interface>
+</node>

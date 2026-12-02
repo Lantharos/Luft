@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=com.lantharos.Calendar1
+Exec=/usr/libexec/luft-calendar
+SystemdService=luft-calendar.service

@@ -1,0 +1,8 @@
+part = "services"
+
+[programs]
+"/usr/libexec/" = ["luft-calendar"]
+
+[files]
+"/usr/share/dbus-1/services/" = ["data/com.lantharos.Calendar1.service"]
+"/usr/lib/systemd/user/" = ["data/luft-calendar.service"]

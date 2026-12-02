@@ -55,6 +55,7 @@
 	"security/data/usb/dracut/portguard-early.service": 1.1,
 	"security/data/usb/portguard.service": 1.4,
 	"services/accounts/data/luft-accounts.service": 9.2,
+	"services/calendar/data/luft-calendar.service": 6.2,
 	"services/changes/data/changes.service": 1.2,
 	"services/crashes/data/crashd-poke.service": 0.2,
 	"services/crashes/data/crashd.service": 0.4,

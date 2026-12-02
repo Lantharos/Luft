@@ -20,10 +20,21 @@ const WRONG_TEXTED_CODE: &str = "That code didn't work. Try again to get a new o
 
 pub async fn run(flow: &mut Flow) -> Result<String> {
     let (apple_id, password) = identity(flow).await?;
-    let secret = {
+    let mut secret = {
         let remote = flow.hub.rclone.temporary(format!("signin{}", flow.session));
         converse(flow, &remote.name, &apple_id, &password).await?
     };
+    if let Some(account) = &flow.account
+        && let Some(Secret::Apple {
+            calendar_password: Some(saved),
+            ..
+        }) = flow.hub.keyring.load(account).await?
+        && let Secret::Apple {
+            calendar_password, ..
+        } = &mut secret
+    {
+        *calendar_password = Some(saved);
+    }
     accounts::add(
         &flow.hub,
         NewAccount {
@@ -32,6 +43,7 @@ pub async fn run(flow: &mut Flow) -> Result<String> {
             server: None,
             options: Default::default(),
             secret,
+            services: flow.services.clone(),
         },
         flow.account.clone(),
     )
@@ -130,6 +142,7 @@ async fn converse(
         password: password.clone(),
         trust_token,
         cookies: field("cookies"),
+        calendar_password: None,
     })
 }
 

@@ -3,7 +3,7 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, bail};
-use luft_accounts::types::{DriveState, Provider};
+use luft_accounts::types::{DriveState, Provider, Service};
 use serde_json::{Map, Value, json};
 
 use super::{remote, union, union_name, upkeep};
@@ -17,7 +17,12 @@ const NOT_CONNECTED: i32 = libc::ENOTCONN;
 pub async fn attach(hub: &Hub, account: &str) -> Result<()> {
     let lock = hub.drives.lock(account);
     let _attaching = lock.lock().await;
-    let Some(record) = hub.records().get(account).cloned() else {
+    let Some(record) = hub
+        .records()
+        .get(account)
+        .filter(|record| record.uses(Service::Files))
+        .cloned()
+    else {
         return Ok(());
     };
     hub.drives.update(account, |live| {

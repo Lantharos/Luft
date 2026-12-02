@@ -5,5 +5,9 @@
 	},
 	"dropbox": {
 		"clientId": "8gn446p5e8f3clc"
+	},
+	"google": {
+		"clientId": "",
+		"clientSecret": ""
 	}
 }

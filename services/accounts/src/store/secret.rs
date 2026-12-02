@@ -16,6 +16,8 @@ pub enum Secret {
         password: Zeroizing<String>,
         trust_token: Zeroizing<String>,
         cookies: Zeroizing<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        calendar_password: Option<Zeroizing<String>>,
     },
 }
 
@@ -28,6 +30,7 @@ impl Secret {
                 password,
                 trust_token,
                 cookies,
+                ..
             } => vec![
                 ("password", password),
                 ("trust_token", trust_token),
@@ -88,6 +91,7 @@ mod tests {
             password: Zeroizing::new("secret".into()),
             trust_token: Zeroizing::new("trust".into()),
             cookies: Zeroizing::new("a=1".into()),
+            calendar_password: None,
         };
         let live = json!({"password": "obscured", "trust_token": "trust", "cookies": "a=2"});
         assert!(apple.absorb(live.as_object().unwrap()));

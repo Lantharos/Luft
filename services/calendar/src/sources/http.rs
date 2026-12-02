@@ -1,0 +1,134 @@
+use std::sync::LazyLock;
+use std::time::Duration;
+
+use anyhow::{Context, Result, anyhow, bail};
+use ureq::http::{Method, Request};
+use url::Url;
+
+const ANSWER: Duration = Duration::from_secs(30);
+const MOST_REDIRECTS: usize = 5;
+const LARGEST_ANSWER: u64 = 64 * 1024 * 1024;
+
+/// How to prove who's asking.
+#[derive(Clone)]
+pub enum Auth {
+    None,
+    Basic { user: String, password: String },
+    Bearer { token: String },
+}
+
+impl Auth {
+    fn header(&self) -> Option<String> {
+        use base64::Engine;
+        match self {
+            Auth::None => None,
+            Auth::Basic { user, password } => Some(format!(
+                "Basic {}",
+                base64::engine::general_purpose::STANDARD.encode(format!("{user}:{password}"))
+            )),
+            Auth::Bearer { token } => Some(format!("Bearer {token}")),
+        }
+    }
+}
+
+pub struct Answer {
+    pub status: u16,
+    pub url: Url,
+    pub etag: Option<String>,
+    pub body: String,
+}
+
+impl Answer {
+    pub fn ok(&self) -> bool {
+        (200..300).contains(&self.status)
+    }
+
+    /// Fails with what the server said unless it answered with success.
+    pub fn successful(self, doing: &str) -> Result<Self> {
+        match self.status {
+            200..=299 => Ok(self),
+            401 | 403 => bail!("The server didn't accept the sign-in while {doing}"),
+            404 | 410 => bail!("The server doesn't have that anymore"),
+            412 => bail!("It changed on the server meanwhile"),
+            status => bail!("The server answered {status} while {doing}"),
+        }
+    }
+}
+
+fn agent() -> &'static ureq::Agent {
+    static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
+        ureq::Agent::config_builder()
+            .timeout_global(Some(ANSWER))
+            .http_status_as_error(false)
+            .max_redirects(0)
+            .allow_non_standard_methods(true)
+            .user_agent("Luft")
+            .build()
+            .into()
+    });
+    &AGENT
+}
+
+/// Sends a request, following redirects with the same method and body, as
+/// CalDAV servers expect.
+pub fn send(
+    method: &str,
+    url: &Url,
+    auth: &Auth,
+    headers: &[(&str, &str)],
+    body: Option<&str>,
+) -> Result<Answer> {
+    let method = Method::from_bytes(method.as_bytes())?;
+    let mut url = url.clone();
+    for _ in 0..=MOST_REDIRECTS {
+        let mut request = Request::builder().method(method.clone()).uri(url.as_str());
+        if let Some(header) = auth.header() {
+            request = request.header("Authorization", header);
+        }
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        let sent = match body {
+            Some(body) => agent().run(request.body(body.to_owned())?),
+            None => agent().run(request.body(())?),
+        };
+        let mut answer = sent.map_err(|error| {
+            anyhow!(
+                "{} didn't answer: {error}",
+                url.host_str().unwrap_or("The server")
+            )
+        })?;
+        let status = answer.status().as_u16();
+        let header = |name: &str| {
+            answer
+                .headers()
+                .get(name)
+                .and_then(|value| value.to_str().ok())
+                .map(str::to_owned)
+        };
+        if (300..400).contains(&status) && status != 304 {
+            let location = header("location")
+                .context("The server sent the request elsewhere without saying where")?;
+            let next = url.join(&location)?;
+            if next.scheme() != url.scheme() && next.scheme() != "https" {
+                bail!("The server sent the request to an unprotected address");
+            }
+            url = next;
+            continue;
+        }
+        let etag = header("etag");
+        let body = answer
+            .body_mut()
+            .with_config()
+            .limit(LARGEST_ANSWER)
+            .read_to_string()
+            .unwrap_or_default();
+        return Ok(Answer {
+            status,
+            url,
+            etag,
+            body,
+        });
+    }
+    bail!("The server kept sending the request elsewhere")
+}

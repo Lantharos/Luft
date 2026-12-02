@@ -126,7 +126,7 @@ pub fn offers_links(provider: Provider) -> bool {
 }
 
 pub fn snapshot(hub: &Hub) -> Vec<Drive> {
-    let records = hub.records().all().to_vec();
+    let records: Vec<_> = hub.records().drives().cloned().collect();
     let pause = hub.conditions().pause;
     records
         .into_iter()
@@ -169,8 +169,7 @@ pub fn locate(hub: &Hub, path: &Path) -> Result<Located> {
     let (name, relative) = split(&hub.paths.cloud, path).context("That isn't in a cloud drive")?;
     let record = hub
         .records()
-        .all()
-        .iter()
+        .drives()
         .find(|record| record.name == name)
         .cloned()
         .context("That cloud drive isn't here anymore")?;

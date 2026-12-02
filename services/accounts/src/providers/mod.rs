@@ -1,4 +1,5 @@
 pub mod apps;
+pub mod caldav;
 pub mod dropbox;
 pub mod nextcloud;
 pub mod oauth;
@@ -31,6 +32,7 @@ pub fn backend(provider: Provider) -> &'static str {
         Provider::Dropbox => "dropbox",
         Provider::Icloud => "iclouddrive",
         Provider::Nextcloud | Provider::Webdav => "webdav",
+        Provider::Google | Provider::Caldav => unreachable!("calendar accounts have no drive"),
     }
 }
 

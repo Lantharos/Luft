@@ -1,0 +1,11 @@
+<node>
+  <interface name="com.lantharos.Accounts1.Calendars">
+    <method name="Accounts">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Access">
+      <arg name="account" type="s" direction="in"/>
+      <arg name="sink" type="h" direction="in"/>
+    </method>
+  </interface>
+</node>

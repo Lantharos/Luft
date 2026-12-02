@@ -141,7 +141,7 @@ fn syncs(hub: &Hub) -> bool {
 }
 
 fn unready(hub: &Hub) -> bool {
-    hub.records().all().iter().any(|record| {
+    hub.records().drives().any(|record| {
         record.sign_in_again.is_none()
             && matches!(
                 hub.drives.get(&record.id).state,
@@ -152,8 +152,7 @@ fn unready(hub: &Hub) -> bool {
 
 fn accounts(hub: &Hub) -> Vec<String> {
     hub.records()
-        .all()
-        .iter()
+        .drives()
         .map(|record| record.id.clone())
         .collect()
 }
@@ -199,7 +198,7 @@ fn sync_settled(hub: &Arc<Hub>) {
 }
 
 async fn retry_unready(hub: &Arc<Hub>) {
-    let records = hub.records().all().to_vec();
+    let records: Vec<_> = hub.records().drives().cloned().collect();
     for record in records {
         let live = hub.drives.get(&record.id);
         if record.sign_in_again.is_some()
@@ -219,7 +218,7 @@ async fn retry_unready(hub: &Arc<Hub>) {
 }
 
 async fn recover(hub: &Arc<Hub>) {
-    let records = hub.records().all().to_vec();
+    let records: Vec<_> = hub.records().drives().cloned().collect();
     for record in records {
         let live = hub.drives.get(&record.id);
         let broken = match &live.mounted {

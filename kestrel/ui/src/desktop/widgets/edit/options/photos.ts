@@ -3,7 +3,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import { askFileChooser } from '../../../../extensions/api/v1/desktop/picking.js';
+import { askFileChooser } from '../../../../shared/dbus/fileChooser.js';
 import { t } from '../../../../shared/i18n/index.js';
 import type { OptionField } from '../../core/types.js';
 import { choiceOf, picturesFolder, type PhotoChoice } from '../../kinds/photos/album.js';

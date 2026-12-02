@@ -2,15 +2,12 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import type GObject from 'gi://GObject';
 
+import { askFileChooser } from '../../../../shared/dbus/fileChooser.js';
 import { realPath } from '../core/confined.js';
 import type { ApiContext } from '../core/context.js';
 import { replaceFile } from '../core/files.js';
 import type { ChooseOptions, PickOptions, SaveOptions } from '../types.js';
 
-const PORTAL = 'org.freedesktop.portal.Desktop';
-const PORTAL_PATH = '/org/freedesktop/portal/desktop';
-const CHOOSER = 'org.freedesktop.portal.FileChooser';
-const REQUEST = 'org.freedesktop.portal.Request';
 const PICKED = 'picked';
 const MOST_FOLDER_FILES = 32;
 const LISTED_AT_ONCE = 64;
@@ -27,34 +24,7 @@ const KINDS: Record<Exclude<PickOptions['kind'], 'folder'>, string[]> = {
 Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
 Gio._promisify(Gio.FileEnumerator.prototype, 'next_files_async');
 
-let requests = 0;
-
 const string = (value: string) => GLib.Variant.new_string(value);
-
-export function askFileChooser(method: 'OpenFile' | 'SaveFile', title: string, options: Record<string, GLib.Variant>): Promise<string[]> {
-  const bus = Gio.DBus.session;
-  const token = `kestrel_extension_${++requests}`;
-  const sender = bus.get_unique_name()!.slice(1).replaceAll('.', '_');
-  const request = `${PORTAL_PATH}/request/${sender}/${token}`;
-  return new Promise((resolve, reject) => {
-    const subscription = bus.signal_subscribe(PORTAL, REQUEST, 'Response', request, null, Gio.DBusSignalFlags.NONE,
-      (_connection, _sender, _path, _iface, _signal, parameters) => {
-        bus.signal_unsubscribe(subscription);
-        const [response, results] = parameters.recursiveUnpack() as [number, { uris?: string[] }];
-        resolve(response === 0 ? results.uris ?? [] : []);
-      });
-    const chooserOptions = { handle_token: string(token), modal: GLib.Variant.new_boolean(true), ...options };
-    bus.call(PORTAL, PORTAL_PATH, CHOOSER, method, new GLib.Variant('(ssa{sv})', ['', title, chooserOptions]),
-      null, Gio.DBusCallFlags.NONE, -1, null, (_bus, result) => {
-        try {
-          bus.call_finish(result);
-        } catch (error) {
-          bus.signal_unsubscribe(subscription);
-          reject(error);
-        }
-      });
-  });
-}
 
 function chosen(options: PickOptions): Promise<string[]> {
   return askFileChooser('OpenFile', options.title, {

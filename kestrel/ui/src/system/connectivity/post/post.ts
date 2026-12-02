@@ -3,7 +3,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from '../../../core/main.js';
-import { askFileChooser } from '../../../extensions/api/v1/desktop/picking.js';
+import { askFileChooser } from '../../../shared/dbus/fileChooser.js';
 import type { ExtensionHost } from '../../../extensions/host.js';
 import { t } from '../../../shared/i18n/index.js';
 import * as MessageTray from '../../../surfaces/notifications/tray/messageTray.js';

@@ -1,7 +1,5 @@
 use std::path::PathBuf;
 
-const RECEIVED: &str = "Post";
-
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Visibility {
     NoOne,
@@ -46,8 +44,7 @@ impl Config {
 
     pub fn folder(&self) -> PathBuf {
         self.folder.clone().unwrap_or_else(|| {
-            let downloads = dirs::download_dir().unwrap_or_else(|| dirs::home_dir().expect("people have a home folder").join("Downloads"));
-            downloads.join(RECEIVED)
+            dirs::download_dir().unwrap_or_else(|| dirs::home_dir().expect("people have a home folder").join("Downloads"))
         })
     }
 

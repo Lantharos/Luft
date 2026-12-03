@@ -12,6 +12,7 @@ import { ShapeTool } from '#lib/tools/shapes.js';
 import type { ToolEvent, ToolHandler } from '#lib/tools/tool.js';
 import { CropTool } from '#lib/tools/crop.svelte.js';
 import { CloneTool } from '#lib/tools/retouch/clone.js';
+import type { StampPatch } from '#lib/tools/retouch/patch.svelte.js';
 import { SmudgeTool } from '#lib/tools/retouch/smudge.js';
 import { TextTool } from '#lib/tools/text.svelte.js';
 import type { FilterKind } from '#lib/filters/filters.js';
@@ -33,7 +34,8 @@ export class Editor {
 
 	constructor(
 		readonly doc: ImageDocument,
-		readonly settings: ToolSettings
+		readonly settings: ToolSettings,
+		readonly patch: StampPatch
 	) {
 		settings.fontSize = Math.max(12, Math.min(400, Math.round(Math.min(doc.width, doc.height) / 14)));
 		const show = (overlay: Overlay | null) => (this.overlay = overlay);
@@ -47,6 +49,7 @@ export class Editor {
 			mode: (event: ToolEvent) => modeFor(event, settings.selectMode),
 			busy: (running: boolean) => (this.busy = running)
 		});
+		const cloneHost = { doc, show, brush: () => settings.brush, from: () => settings.cloneFrom, aligned: () => settings.cloneAligned };
 		const paint = new PaintTool(
 			doc,
 			() => ({ brush: settings.brush, eraser: settings.eraser, color: settings.primary, erase: settings.tool === 'eraser' }),
@@ -62,8 +65,8 @@ export class Editor {
 			wand: new WandTool(floodHost(t('easel-history-select'), () => settings.primary)),
 			brush: paint,
 			eraser: paint,
-			clone: new CloneTool({ doc, show, heal: false, label: t('easel-tool-clone'), brush: () => settings.brush }),
-			heal: new CloneTool({ doc, show, heal: true, label: t('easel-tool-heal'), brush: () => settings.brush }),
+			clone: new CloneTool({ ...cloneHost, heal: false, label: t('easel-tool-clone'), patch }),
+			heal: new CloneTool({ ...cloneHost, heal: true, label: t('easel-tool-heal'), patch: null }),
 			smudge: new SmudgeTool(doc, () => settings.brush, t('easel-tool-smudge')),
 			fill: new FillTool(floodHost(t('easel-history-fill'), () => settings.primary)),
 			gradient: new GradientTool({ doc, show, label: t('easel-history-gradient'), colors: () => [settings.primary, settings.secondary], radial: () => settings.gradient === 'radial' }),

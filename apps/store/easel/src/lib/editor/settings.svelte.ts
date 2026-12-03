@@ -6,6 +6,7 @@ export type ToolId = 'move' | 'select' | 'lasso' | 'wand' | 'brush' | 'eraser' |
 const SAVE_DELAY = 500;
 
 export type ShapeKind = 'rectangle' | 'ellipse' | 'line' | 'arrow';
+export type CloneFrom = 'layer' | 'all';
 
 export class ToolSettings {
 	tool = $state<ToolId>('brush');
@@ -13,6 +14,8 @@ export class ToolSettings {
 	secondary = $state('#ffffff');
 	brush = $state<BrushSettings>({ size: 24, hardness: 0.8, opacity: 1, smoothing: 0.3, pressureSize: true });
 	eraser = $state<BrushSettings>({ size: 40, hardness: 0.9, opacity: 1, smoothing: 0.2, pressureSize: true });
+	cloneFrom = $state<CloneFrom>('layer');
+	cloneAligned = $state(true);
 	selectShape = $state<'rectangle' | 'ellipse'>('rectangle');
 	selectMode = $state<SelectMode>('new');
 	feather = $state(0);
@@ -49,6 +52,8 @@ export class ToolSettings {
 			secondary: this.secondary,
 			brush: this.brush,
 			eraser: this.eraser,
+			cloneFrom: this.cloneFrom,
+			cloneAligned: this.cloneAligned,
 			selectShape: this.selectShape,
 			feather: this.feather,
 			tolerance: this.tolerance,

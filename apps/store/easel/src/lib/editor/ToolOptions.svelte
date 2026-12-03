@@ -3,6 +3,7 @@
 	import { t } from '@luft/i18n';
 	import type { Editor } from './editor.svelte';
 	import BrushOptions from './options/BrushOptions.svelte';
+	import CloneOptions from './options/CloneOptions.svelte';
 	import CropOptions from './options/CropOptions.svelte';
 	import FloodOptions from './options/FloodOptions.svelte';
 	import SelectionOptions from './options/SelectionOptions.svelte';
@@ -16,11 +17,10 @@
 
 <div class="flex flex-col gap-3.5" role="region" aria-label={t('easel-tool-options')}>
 	<h2 class="px-1 text-[14px] font-semibold">{toolLabel[tool]()}</h2>
-	{#if tool === 'brush' || tool === 'clone' || tool === 'heal' || tool === 'smudge'}
+	{#if tool === 'clone' || tool === 'heal'}
+		<CloneOptions {editor} heal={tool === 'heal'} />
+	{:else if tool === 'brush' || tool === 'smudge'}
 		<BrushOptions brush={settings.brush} />
-		{#if tool === 'clone' || tool === 'heal'}
-			<p class="px-1 text-[12.5px] text-(--text-muted)">{t('easel-clone-hint')}</p>
-		{/if}
 	{:else if tool === 'eraser'}
 		<BrushOptions brush={settings.eraser} />
 	{:else if tool === 'select' || tool === 'lasso' || tool === 'wand'}

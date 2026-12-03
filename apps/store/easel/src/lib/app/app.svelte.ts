@@ -16,6 +16,7 @@ import { startGpu } from '#lib/gpu/device.js';
 import { kit } from '#lib/gpu/kit.js';
 import { scaling } from '#lib/gpu/matrix.js';
 import { premultiplied } from '#lib/raster/color.js';
+import { StampPatch } from '#lib/tools/retouch/patch.svelte.js';
 import { Whiteboard } from '#lib/whiteboard/whiteboard.svelte.js';
 import { QuickEdit } from '#lib/quick/quick.svelte.js';
 import { exportGrid, formatOf } from '#lib/files/export.js';
@@ -45,6 +46,7 @@ export class App {
 	developing = $state.raw<RawDevelopment | null>(null);
 	choosingPage = $state.raw<{ path: string; pages: number } | null>(null);
 	readonly tools = new ToolSettings();
+	readonly patch = new StampPatch();
 	readonly toasts = new Toasts(TOAST_MS);
 	#leaving: ((choice: 'save' | 'discard' | 'cancel') => void) | null = null;
 
@@ -185,7 +187,7 @@ export class App {
 
 	showImage(doc: ImageDocument, path: string | null, name: string) {
 		this.#closeScreen();
-		const editor = new Editor(doc, this.tools);
+		const editor = new Editor(doc, this.tools, this.patch);
 		this.screen = { kind: 'editor', editor, path, name };
 		editor.viewport.whenSized(() => editor.viewport.fit(doc.width, doc.height));
 	}
@@ -201,7 +203,7 @@ export class App {
 		if (this.screen.kind !== 'quick') return;
 		const { quick, name } = this.screen;
 		quick.bake();
-		const editor = new Editor(quick.doc, this.tools);
+		const editor = new Editor(quick.doc, this.tools, this.patch);
 		this.screen = { kind: 'editor', editor, path: null, name: baseName(name) };
 		editor.viewport.whenSized(() => editor.viewport.fit(quick.doc.width, quick.doc.height));
 	}

@@ -13,7 +13,7 @@ export interface LiveStroke {
 	opacity: number;
 	erase: boolean;
 	mask: boolean;
-	clone: { source: GPUTexture; low: GPUTexture | null; offset: [number, number] } | null;
+	clone: { source: GPUTexture; low: GPUTexture | null; offset: [number, number]; over: boolean } | null;
 }
 
 interface Shared {
@@ -41,7 +41,7 @@ export function blendTile(target: GPUTexture, backdrop: GPUTextureView, layer: G
 	words[13] = adjust ? 1 : 0;
 	words[16] = stroke?.mask ? 1 : 0;
 	const clone = strokeTile ? stroke!.clone : null;
-	words[17] = clone ? (clone.low ? 2 : 1) : 0;
+	words[17] = clone ? (clone.over ? 3 : clone.low ? 2 : 1) : 0;
 	const origin = stroke?.grid.rectOf(index);
 	floats.set([clone?.offset[0] ?? 0, clone?.offset[1] ?? 0, origin?.x ?? 0, origin?.y ?? 0], 20);
 	kit.fill(target, kit.composite, [

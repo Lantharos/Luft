@@ -61,6 +61,9 @@ fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) vec4f {
 		let amount = textureLoad(stroke, at, 0).r * params.stroke_opacity * textureLoad(selection, at, 0).r;
 		if (params.stroke_target == 1u) {
 			cover = select(cover * (1.0 - amount), cover + (1.0 - cover) * amount, params.stroke_mode == 1u);
+		} else if (params.clone_mode == 3u) {
+			let placed = cloned(at) * amount;
+			source = placed + source * (1.0 - placed.a);
 		} else if (params.clone_mode != 0u) {
 			source = cloned(at) * amount + source * (1.0 - amount);
 		} else if (params.stroke_mode == 1u) {

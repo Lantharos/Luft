@@ -1,5 +1,5 @@
 use std::fs::File;
-use std::io::{self, BufReader, BufWriter, Read};
+use std::io::{self, BufRead, BufReader, BufWriter, Read};
 use std::path::Path;
 
 use luft_unpack::{Rules, unpack_tar, unpack_zip};
@@ -13,18 +13,9 @@ const UNBOUNDED: Rules = Rules {
     outward_links: true,
     keep_metadata: true,
 };
-const TAR_SUFFIXES: [(&str, Codec); 11] = [
-    (".tar", Codec::Plain),
-    (".gtar", Codec::Plain),
-    (".tar.gz", Codec::Gzip),
-    (".tgz", Codec::Gzip),
-    (".tar.bz2", Codec::Bzip2),
-    (".tbz2", Codec::Bzip2),
-    (".tb2", Codec::Bzip2),
-    (".tar.xz", Codec::Xz),
-    (".txz", Codec::Xz),
-    (".tar.zst", Codec::Zstd),
-    (".tzst", Codec::Zstd),
+const TAR_SUFFIXES: [&str; 11] = [
+    ".tar", ".gtar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tb2", ".tar.xz", ".txz", ".tar.zst",
+    ".tzst",
 ];
 const STREAM_SUFFIXES: [(&str, Codec); 4] = [
     (".gz", Codec::Gzip),
@@ -47,7 +38,7 @@ pub(super) enum Codec {
 pub(super) enum Format {
     Zip,
     SevenZip,
-    Tar(Codec),
+    Tar,
     Stream(Codec),
 }
 
@@ -64,11 +55,11 @@ pub(super) fn detect(path: &Path) -> Option<(Format, String)> {
     if lowered.ends_with(".7z") {
         return Some((Format::SevenZip, strip(".7z")));
     }
-    if let Some((suffix, codec)) = TAR_SUFFIXES
+    if let Some(suffix) = TAR_SUFFIXES
         .iter()
-        .find(|(suffix, _)| lowered.ends_with(suffix))
+        .find(|suffix| lowered.ends_with(*suffix))
     {
-        return Some((Format::Tar(*codec), strip(suffix)));
+        return Some((Format::Tar, strip(suffix)));
     }
     STREAM_SUFFIXES
         .iter()
@@ -83,7 +74,7 @@ pub(super) fn unpack(
     staging: &Path,
     progress: &Progress,
 ) -> io::Result<()> {
-    let reader =
+    let mut reader =
         BufReader::with_capacity(READ_BUFFER, Counted::new(File::open(archive)?, progress));
     let unpacked = |path: &Path| progress.item(&staging.join(path));
     match format {
@@ -94,13 +85,29 @@ pub(super) fn unpack(
             sevenz_rust2::default_entry_extract_fn,
         )
         .map_err(io::Error::other),
-        Format::Tar(codec) => unpack_tar(decoder(codec, reader)?, staging, UNBOUNDED, unpacked)
-            .map_err(io::Error::from),
-        Format::Stream(codec) => {
+        Format::Tar => {
+            let codec = sniff(reader.fill_buf()?).unwrap_or(Codec::Plain);
+            unpack_tar(decoder(codec, reader)?, staging, UNBOUNDED, unpacked)
+                .map_err(io::Error::from)
+        }
+        Format::Stream(named) => {
+            let codec = sniff(reader.fill_buf()?).unwrap_or(named);
             let mut output = BufWriter::new(File::create_new(staging.join(stem))?);
             io::copy(&mut decoder(codec, reader)?, &mut output).map(drop)
         }
     }
+}
+
+fn sniff(start: &[u8]) -> Option<Codec> {
+    [
+        (&[0x1f, 0x8b][..], Codec::Gzip),
+        (b"BZh", Codec::Bzip2),
+        (&[0xfd, b'7', b'z', b'X', b'Z', 0x00], Codec::Xz),
+        (&[0x28, 0xb5, 0x2f, 0xfd], Codec::Zstd),
+    ]
+    .into_iter()
+    .find(|(magic, _)| start.starts_with(magic))
+    .map(|(_, codec)| codec)
 }
 
 fn decoder<'a>(codec: Codec, reader: impl Read + 'a) -> io::Result<Box<dyn Read + 'a>> {

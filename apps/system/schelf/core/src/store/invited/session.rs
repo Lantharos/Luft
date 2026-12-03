@@ -87,7 +87,7 @@ fn bearer(token: &str) -> String {
 /// What schelf.store answers at `url` to `token`.
 pub fn get<T: DeserializeOwned>(url: &str, token: &str) -> Result<T, String> {
     answer(
-        http::agent()
+        http::agent(url)
             .get(url)
             .header("authorization", bearer(token))
             .call(),
@@ -102,7 +102,7 @@ pub fn whose(token: &str) -> Result<Option<Account>, String> {
 
 /// Ends the session on schelf.store too, when it can be reached.
 pub fn end(token: &str) {
-    let _ = http::agent()
+    let _ = http::agent(AUTH)
         .post(format!("{AUTH}sign-out"))
         .header("authorization", bearer(token))
         .content_type("application/json")

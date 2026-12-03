@@ -4,8 +4,8 @@ use std::path::Path;
 use std::sync::OnceLock;
 use std::time::Duration;
 
+use luft_tls::Agents;
 use ureq::Agent;
-use ureq::tls::{RootCerts, TlsConfig};
 
 use crate::task::{CANCELLED, Task};
 
@@ -21,30 +21,30 @@ pub fn failure(error: ureq::Error) -> String {
     }
 }
 
-pub fn agent() -> &'static Agent {
-    static AGENT: OnceLock<Agent> = OnceLock::new();
-    AGENT.get_or_init(|| {
-        Agent::config_builder()
-            .user_agent(USER_AGENT)
-            .https_only(true)
-            .timeout_connect(Some(Duration::from_secs(15)))
-            .timeout_recv_response(Some(Duration::from_secs(30)))
-            .tls_config(
-                TlsConfig::builder()
-                    .root_certs(RootCerts::PlatformVerifier)
-                    .build(),
-            )
-            .build()
-            .into()
-    })
+pub fn agent(url: &str) -> &'static Agent {
+    static AGENTS: OnceLock<Agents> = OnceLock::new();
+    AGENTS
+        .get_or_init(|| {
+            Agents::new(|tls| {
+                Agent::config_builder()
+                    .user_agent(USER_AGENT)
+                    .https_only(true)
+                    .timeout_connect(Some(Duration::from_secs(15)))
+                    .timeout_recv_response(Some(Duration::from_secs(30)))
+                    .tls_config(tls)
+                    .build()
+                    .into()
+            })
+        })
+        .to(url)
 }
 
 pub fn text(url: &str) -> Result<String, String> {
-    read(agent().get(url).call().map_err(failure)?)
+    read(agent(url).get(url).call().map_err(failure)?)
 }
 
 pub fn bytes(url: &str) -> Result<Vec<u8>, String> {
-    agent()
+    agent(url)
         .get(url)
         .call()
         .map_err(failure)?
@@ -72,7 +72,7 @@ pub fn download(
     task: Task,
 ) -> Result<(), String> {
     save(
-        agent().get(url).call().map_err(failure)?,
+        agent(url).get(url).call().map_err(failure)?,
         destination,
         size,
         task,

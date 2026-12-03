@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::time::Duration;
 
+use luft_tls::Agents;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use ureq::{Agent, SendBody};
@@ -72,14 +73,19 @@ pub enum Body {
     },
 }
 
-fn agent() -> &'static Agent {
-    static AGENT: OnceLock<Agent> = OnceLock::new();
-    AGENT.get_or_init(|| {
-        Agent::config_builder()
-            .http_status_as_error(false)
-            .build()
-            .into()
-    })
+fn agent(url: &str) -> &'static Agent {
+    static AGENTS: OnceLock<Agents> = OnceLock::new();
+    AGENTS
+        .get_or_init(|| {
+            Agents::new(|tls| {
+                Agent::config_builder()
+                    .http_status_as_error(false)
+                    .tls_config(tls)
+                    .build()
+                    .into()
+            })
+        })
+        .to(url)
 }
 
 fn send(
@@ -92,7 +98,7 @@ fn send(
     if let Some(token) = token {
         builder = builder.header("authorization", format!("Bearer {token}"));
     }
-    let agent = agent();
+    let agent = agent(url);
     match body {
         Body::Empty => agent.run(builder.body(()).map_err(ureq::Error::from)?),
         Body::Json(text) => agent.run(

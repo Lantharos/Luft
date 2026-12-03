@@ -3,11 +3,11 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 use luft_i18n::t;
+use luft_tls::Peer;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use specta::Type;
 use ureq::Agent;
-use ureq::tls::{RootCerts, TlsConfig};
 
 use super::archive;
 use crate::L10N;
@@ -80,11 +80,7 @@ pub fn agent() -> &'static Agent {
             .https_only(true)
             .timeout_connect(Some(Duration::from_secs(15)))
             .timeout_recv_response(Some(Duration::from_secs(30)))
-            .tls_config(
-                TlsConfig::builder()
-                    .root_certs(RootCerts::PlatformVerifier)
-                    .build(),
-            )
+            .tls_config(luft_tls::ureq(Peer::Anyone))
             .build()
             .into()
     })

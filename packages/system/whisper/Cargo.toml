@@ -13,6 +13,7 @@ build = "build/main.rs"
 bindgen.workspace = true
 cmake.workspace = true
 flate2 = { workspace = true, features = ["zlib-rs"] }
+luft-tls = { workspace = true, features = ["ureq"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 sha2.workspace = true

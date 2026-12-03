@@ -56,6 +56,7 @@ impl Client {
             .timeout_global(Some(TIMEOUT))
             .max_redirects(0)
             .http_status_as_error(false)
+            .tls_config(luft_tls::ureq(luft_tls::Peer::Anyone))
             .build()
             .into();
         let authorization = authorization(login);

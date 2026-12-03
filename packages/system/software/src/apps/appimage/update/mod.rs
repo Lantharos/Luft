@@ -35,7 +35,7 @@ pub struct Available {
 }
 
 fn header(url: &str) -> Result<HashMap<String, String>, String> {
-    let response = http::agent()
+    let response = http::agent(url)
         .get(url)
         .header("Range", format!("bytes=0-{}", HEADER_BYTES - 1))
         .call()

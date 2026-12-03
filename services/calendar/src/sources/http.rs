@@ -63,6 +63,7 @@ fn agent() -> &'static ureq::Agent {
             .max_redirects(0)
             .allow_non_standard_methods(true)
             .user_agent("Luft")
+            .tls_config(luft_tls::ureq(luft_tls::Peer::Anyone))
             .build()
             .into()
     });

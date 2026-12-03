@@ -77,6 +77,7 @@ async fn locate(Empty {}: Empty) -> Result<Option<Geolocation>, String> {
 fn fetch_location() -> Result<Geolocation, String> {
     let agent = ureq::Agent::config_builder()
         .timeout_global(Some(LOCATION_TIMEOUT))
+        .tls_config(luft_tls::ureq(luft_tls::Peer::Anyone))
         .build()
         .new_agent();
     let body = agent

@@ -142,10 +142,11 @@ impl Downloads {
     }
 }
 
-fn agent() -> ureq::Agent {
+fn agent(mirror: &str) -> ureq::Agent {
     ureq::Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(15)))
         .timeout_recv_response(Some(Duration::from_secs(30)))
+        .tls_config(luft_tls::ureq(luft_tls::Peer::of(mirror)))
         .build()
         .into()
 }
@@ -158,7 +159,7 @@ fn download<E>(
     mut report: impl FnMut(u64),
 ) -> Result<()> {
     fs::create_dir_all(folder).with_context(|| format!("Couldn't make {}", folder.display()))?;
-    let agent = agent();
+    let agent = agent(mirror);
     let mut done = 0;
     let mut last_report = Instant::now();
     let mut verified = Verified::load(folder);

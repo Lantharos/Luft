@@ -20,6 +20,7 @@ pub fn http() -> &'static ureq::Agent {
     static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
         ureq::Agent::config_builder()
             .timeout_global(Some(ANSWER))
+            .tls_config(luft_tls::ureq(luft_tls::Peer::Anyone))
             .build()
             .into()
     });

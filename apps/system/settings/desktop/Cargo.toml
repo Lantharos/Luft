@@ -23,6 +23,7 @@ image = { workspace = true, features = ["jpeg", "webp"] }
 inotify = { workspace = true, features = ["default"] }
 jxl-oxide.workspace = true
 libc.workspace = true
+luft-tls = { workspace = true, features = ["ureq"] }
 uzers.workspace = true
 liblzma.workspace = true
 libpulse-binding.workspace = true

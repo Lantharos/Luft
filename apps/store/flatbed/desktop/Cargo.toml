@@ -20,11 +20,12 @@ jpeg-encoder = { workspace = true, features = ["simd"] }
 libc.workspace = true
 libloading.workspace = true
 luft-app = { workspace = true, features = ["camera", "folders", "settings"] }
+luft-tls.workspace = true
 mdns-sd.workspace = true
 pdf-writer.workspace = true
 rayon.workspace = true
 roxmltree.workspace = true
-rustls = { workspace = true, features = ["ring", "std", "tls12"] }
+rustls.workspace = true
 sabine.workspace = true
 serde.workspace = true
 serde_json.workspace = true

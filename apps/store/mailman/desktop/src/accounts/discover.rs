@@ -48,6 +48,7 @@ fn provider_for(host: &str) -> Option<Provider> {
 fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .timeout_global(Some(TIMEOUT))
+        .tls_config(luft_tls::ureq(luft_tls::Peer::Anyone))
         .build()
         .into()
 }

@@ -21,6 +21,7 @@ futures-util = { workspace = true, features = ["async-await-macro", "std"], opti
 glob.workspace = true
 goblin.workspace = true
 libc.workspace = true
+luft-tls = { workspace = true, features = ["ureq"] }
 memmap2.workspace = true
 liblzma.workspace = true
 luft-dbus = { workspace = true, optional = true }

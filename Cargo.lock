@@ -782,6 +782,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "aws-lc-rs"
+version = "1.19.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "048006790404103c488e6c5616b3e7e702a71292aadda08e8f7698a9e0d2eb53"
+dependencies = [
+ "aws-lc-sys",
+ "untrusted 0.7.1",
+ "zeroize",
+]
+
+[[package]]
+name = "aws-lc-sys"
+version = "0.47.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8bfbe32ac36b3c428696ce315464181bc4029d689fd58e3f2a4e58c252242f52"
+dependencies = [
+ "cc",
+ "cmake",
+ "dunce",
+ "fs_extra",
+ "pkg-config",
+]
+
+[[package]]
 name = "aya"
 version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3200,6 +3224,7 @@ dependencies = [
  "libc",
  "libloading 0.9.0",
  "luft-app",
+ "luft-tls",
  "mdns-sd",
  "pdf-writer",
  "rayon",
@@ -3400,6 +3425,12 @@ dependencies = [
  "rustix",
  "windows-sys 0.59.0",
 ]
+
+[[package]]
+name = "fs_extra"
+version = "1.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
 
 [[package]]
 name = "funty"
@@ -5848,6 +5879,7 @@ dependencies = [
  "luft-dbus-macros",
  "luft-identity",
  "luft-policy",
+ "luft-tls",
  "nix",
  "rcgen",
  "rustls",
@@ -6093,9 +6125,9 @@ checksum = "7a79a3332a6609480d7d0c9eab957bca6b455b91bb84e66d19f5ff66294b85b8"
 
 [[package]]
 name = "lettre"
-version = "0.11.23"
+version = "0.11.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2c646bd5cc763b1087b15493e29a64be6147ba8f19342004fa52048ee596eae"
+checksum = "15000d8223b52e56d577590183331413c0ef732ebdd9c9b6aebce15824aba899"
 dependencies = [
  "base64 0.23.1",
  "email_address",
@@ -6550,6 +6582,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",
+ "luft-tls",
  "rand 0.10.3",
  "serde",
  "serde_json",
@@ -6620,6 +6653,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",
+ "luft-tls",
  "rand 0.10.3",
  "roxmltree 0.21.2",
  "rrule",
@@ -6689,6 +6723,7 @@ dependencies = [
  "luft-dbus-macros",
  "luft-identity",
  "luft-policy",
+ "luft-tls",
  "serde",
  "serde_json",
  "tempfile",
@@ -6891,6 +6926,7 @@ dependencies = [
  "luft-keyring-vault",
  "luft-keyring-wire",
  "luft-shelter",
+ "ml-dsa",
  "p256",
  "rustix",
  "serde",
@@ -7012,6 +7048,7 @@ name = "luft-models"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "luft-tls",
  "serde",
  "serde_json",
  "sha2",
@@ -7045,6 +7082,7 @@ dependencies = [
  "getrandom 0.4.3",
  "luft-i18n",
  "luft-policy",
+ "luft-tls",
  "serde",
  "sha2",
  "tempfile",
@@ -7221,6 +7259,7 @@ dependencies = [
  "liblzma",
  "luft-dbus",
  "luft-identity",
+ "luft-tls",
  "luft-variant",
  "memmap2",
  "rustix",
@@ -7315,6 +7354,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-tls"
+version = "0.1.0"
+dependencies = [
+ "rcgen",
+ "rustls",
+ "ureq",
+]
+
+[[package]]
 name = "luft-trust"
 version = "0.1.0"
 dependencies = [
@@ -7349,6 +7397,7 @@ dependencies = [
  "bindgen 0.73.2",
  "cmake",
  "flate2",
+ "luft-tls",
  "serde",
  "serde_json",
  "sha2",
@@ -7454,6 +7503,7 @@ dependencies = [
  "lol_html",
  "luft-app",
  "luft-i18n",
+ "luft-tls",
  "mail-builder",
  "mail-parser",
  "parking_lot 0.13.0",
@@ -7595,6 +7645,7 @@ dependencies = [
  "libc",
  "luft-i18n",
  "luft-meet",
+ "luft-tls",
  "luft-variant",
  "minisign-verify",
  "raw-window-handle",
@@ -7695,6 +7746,22 @@ dependencies = [
  "log",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "ml-dsa"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6f6d49c3f3f0e10e18ca975ffda66f8da0ec36521c1d911adcbc521bf0743f5c"
+dependencies = [
+ "crypto-common",
+ "ctutils",
+ "hybrid-array",
+ "module-lattice",
+ "pkcs8",
+ "shake",
+ "signature",
+ "zeroize",
 ]
 
 [[package]]
@@ -9881,7 +9948,7 @@ version = "0.14.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8774e05a7d0de114588e6a28fe7e71694b82614ed569d86d8b389dfbc98b8ad8"
 dependencies = [
- "ring",
+ "aws-lc-rs",
  "rustls-pki-types",
  "time",
  "x509-parser",
@@ -10176,7 +10243,7 @@ dependencies = [
  "cfg-if",
  "getrandom 0.2.17",
  "libc",
- "untrusted",
+ "untrusted 0.9.0",
  "windows-sys 0.52.0",
 ]
 
@@ -10478,10 +10545,11 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.46"
+version = "0.23.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+checksum = "4ac0e747c10d93d873fd4c50b26ef47ad92d1bfb48f6922003bb514070f6e88c"
 dependencies = [
+ "aws-lc-rs",
  "log",
  "once_cell",
  "ring",
@@ -10541,13 +10609,14 @@ checksum = "eec689c0bc40ff2458a5977b6619cb718087084a18e02a131c599b62d05e1a5f"
 
 [[package]]
 name = "rustls-webpki"
-version = "0.103.16"
+version = "0.103.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281"
+checksum = "e3a0760a887c14823fca5a1c970b01d47c328c696c0c64829d1df50e8f853fd5"
 dependencies = [
+ "aws-lc-rs",
  "ring",
  "rustls-pki-types",
- "untrusted",
+ "untrusted 0.9.0",
 ]
 
 [[package]]
@@ -10897,6 +10966,7 @@ dependencies = [
  "flate2",
  "glob",
  "libc",
+ "luft-tls",
  "quick-xml 0.42.0",
  "regex",
  "serde",
@@ -11240,6 +11310,7 @@ dependencies = [
  "luft-security-keys",
  "luft-software",
  "luft-speech",
+ "luft-tls",
  "luft-trust",
  "luft-unpack",
  "percent-encoding",
@@ -11274,6 +11345,7 @@ dependencies = [
  "luft-meet",
  "luft-network",
  "luft-security-keys",
+ "luft-tls",
  "luft-trust",
  "luft-variant",
  "roxmltree 0.21.2",
@@ -12888,6 +12960,12 @@ dependencies = [
 
 [[package]]
 name = "untrusted"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a156c684c91ea7d62626509bce3cb4e1d9ed5c4d978f7b4352658f96a4c26b4a"
+
+[[package]]
+name = "untrusted"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
@@ -12911,9 +12989,9 @@ dependencies = [
 
 [[package]]
 name = "ureq"
-version = "3.4.2"
+version = "3.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9a7ac20be9b7726e0bbdbf974c059676d9acb1cd414961f570a4e8231cacd7fc"
+checksum = "3ac5cecf619ca81f66a96482db09687c9f7465af65f4300a8c30cca05bd5a59d"
 dependencies = [
  "base64 0.23.1",
  "cookie_store",
@@ -12932,9 +13010,9 @@ dependencies = [
 
 [[package]]
 name = "ureq-proto"
-version = "0.6.5"
+version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "841583fc36089d7d59419568ae157f43a5a03a2e5a81ba87c77d1596ef46e922"
+checksum = "622dce33c252115466d83f63e9744a18f12b4406aae51a01c15ad8fcf1185eb3"
 dependencies = [
  "base64 0.23.1",
  "http",
@@ -14290,12 +14368,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d43b0f71ce057da06bc0851b23ee24f3f86190b07203dd8f567d0b706a185202"
 dependencies = [
  "asn1-rs",
+ "aws-lc-rs",
  "data-encoding",
  "der-parser",
  "lazy_static",
  "nom 7.1.3",
  "oid-registry",
- "ring",
  "rusticata-macros",
  "thiserror 2.0.21",
  "time",

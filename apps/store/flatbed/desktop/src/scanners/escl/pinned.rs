@@ -130,7 +130,7 @@ pub struct PinnedTls {
 
 impl PinnedTls {
     pub fn new(pin: &Pin) -> Self {
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = luft_tls::provider(luft_tls::Peer::Anyone);
         let config = ClientConfig::builder_with_provider(provider.clone())
             .with_safe_default_protocol_versions()
             .expect("ring supports the default TLS versions")
@@ -169,7 +169,7 @@ impl<In: Transport> Connector<In> for PinnedTls {
         let name = ServerName::try_from(host.trim_matches(['[', ']']).to_owned())
             .map_err(|_| Error::Tls("the scanner's address can't be used for TLS"))?;
         let mut conn = ClientConnection::new(self.config.clone(), name)?;
-        let mut sock = TransportAdapter::new(transport.boxed());
+        let mut sock = TransportAdapter::new(transport.boxed(), details.current_time.clone());
         sock.set_timeout(details.timeout);
         conn.complete_io(&mut sock)?;
         Ok(Some(Either::B(PinnedTransport {

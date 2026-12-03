@@ -20,15 +20,16 @@ luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 luft-identity.workspace = true
 luft-policy = { workspace = true, features = ["follow"] }
+luft-tls.workspace = true
 nix = { workspace = true, features = ["fs", "net"] }
-rcgen = { workspace = true, features = ["crypto", "ring"] }
-rustls = { workspace = true, features = ["ring", "std", "tls12"] }
+rcgen = { workspace = true, features = ["aws_lc_rs"] }
+rustls.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 socket2 = { workspace = true, features = ["all"] }
 tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
-tokio-rustls = { workspace = true, features = ["ring", "tls12"] }
+tokio-rustls.workspace = true
 url.workspace = true
 walkdir.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }

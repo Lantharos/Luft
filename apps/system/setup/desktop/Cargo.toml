@@ -24,6 +24,7 @@ luft-joining.workspace = true
 luft-meet.workspace = true
 luft-network.workspace = true
 luft-security-keys.workspace = true
+luft-tls = { workspace = true, features = ["ureq"] }
 luft-trust.workspace = true
 luft-variant.workspace = true
 roxmltree.workspace = true

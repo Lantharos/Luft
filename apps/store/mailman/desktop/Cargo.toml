@@ -19,16 +19,17 @@ futures-util.workspace = true
 hickory-resolver.workspace = true
 libc.workspace = true
 lol_html.workspace = true
-lettre = { workspace = true, features = ["hostname", "ring", "rustls", "rustls-platform-verifier", "smtp-transport"] }
+lettre = { workspace = true, features = ["aws-lc-rs", "hostname", "rustls", "rustls-platform-verifier", "smtp-transport"] }
 luft-app = { workspace = true, features = ["folders"] }
 luft-i18n.workspace = true
+luft-tls = { workspace = true, features = ["ureq"] }
 mail-builder.workspace = true
 mail-parser.workspace = true
 parking_lot.workspace = true
 rand.workspace = true
 roxmltree.workspace = true
 rusqlite = { workspace = true, features = ["bundled"] }
-rustls = { workspace = true, features = ["logging", "ring", "std", "tls12"] }
+rustls.workspace = true
 rustls-platform-verifier.workspace = true
 sabine.workspace = true
 serde.workspace = true

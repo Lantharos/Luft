@@ -55,7 +55,7 @@ fn window(window: SabineWindow, state: &MailmanState, opens_window: bool) -> Sab
 }
 
 pub fn run_app() -> ! {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    luft_tls::install();
     let opens_window = !std::env::args().any(|argument| argument == BACKGROUND);
     let state = MailmanState::new();
     let started = state.clone();

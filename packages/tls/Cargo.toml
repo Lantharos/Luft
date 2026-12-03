@@ -1,0 +1,20 @@
+[package]
+name = "luft-tls"
+version = "0.1.0"
+description = "Post-quantum TLS settings shared by everything in Luft that connects over TLS"
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+ureq = ["dep:ureq"]
+
+[dependencies]
+rustls.workspace = true
+ureq = { workspace = true, optional = true }
+
+[dev-dependencies]
+rcgen = { workspace = true, features = ["aws_lc_rs"] }
+
+[lints]
+workspace = true

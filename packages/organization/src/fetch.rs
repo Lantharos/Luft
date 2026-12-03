@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use ureq::tls::{RootCerts, TlsConfig};
+use luft_tls::Peer;
 
 use crate::Error;
 
@@ -17,11 +17,7 @@ pub fn fetch(address: &str) -> Result<String, Error> {
     ureq::Agent::config_builder()
         .timeout_global(Some(TIMEOUT))
         .https_only(true)
-        .tls_config(
-            TlsConfig::builder()
-                .root_certs(RootCerts::PlatformVerifier)
-                .build(),
-        )
+        .tls_config(luft_tls::ureq(Peer::of(address)))
         .build()
         .new_agent()
         .get(address)

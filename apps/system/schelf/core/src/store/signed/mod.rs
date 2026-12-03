@@ -128,7 +128,7 @@ enum Answer {
 }
 
 fn get(url: &str, tag: Option<&str>, session: Option<&str>) -> Result<Answer, String> {
-    let mut request = http::agent().get(url);
+    let mut request = http::agent(url).get(url);
     if let Some(tag) = tag {
         request = request.header("if-none-match", tag);
     }

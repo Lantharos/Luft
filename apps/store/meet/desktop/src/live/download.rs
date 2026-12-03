@@ -2,11 +2,11 @@ use std::io::{self, Read};
 use std::time::Duration;
 
 use luft_i18n::t;
+use luft_tls::Peer;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use specta::Type;
 use ureq::Agent;
-use ureq::tls::{RootCerts, TlsConfig};
 
 use super::{newest, signature};
 use crate::L10N;
@@ -144,11 +144,7 @@ pub fn locate(agent: &Agent, channel: Channel) -> io::Result<Located> {
 
 pub fn agent() -> Agent {
     Agent::config_builder()
-        .tls_config(
-            TlsConfig::builder()
-                .root_certs(RootCerts::PlatformVerifier)
-                .build(),
-        )
+        .tls_config(luft_tls::ureq(Peer::Luft))
         .timeout_connect(Some(CONNECT_TIMEOUT))
         .timeout_recv_body(Some(READ_TIMEOUT))
         .http_status_as_error(true)

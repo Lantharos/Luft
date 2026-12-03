@@ -22,7 +22,7 @@ struct Hits {
 /// Extensions are asked for on every platform, since the catalog on this
 /// computer already keeps out the ones that don't run here.
 fn online(query: &str, kind: Kind) -> Result<Vec<String>, String> {
-    let request = http::agent()
+    let request = http::agent(API)
         .get(format!("{API}search"))
         .query("q", query)
         .query("locale", "en")

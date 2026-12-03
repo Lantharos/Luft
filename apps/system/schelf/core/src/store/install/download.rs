@@ -35,7 +35,7 @@ fn sha256(path: &Path) -> Result<String, String> {
 /// Asks for `url`, with your session when it's a file schelf.store keeps for
 /// the people it invited.
 fn ask(url: &str) -> Result<ureq::http::Response<ureq::Body>, String> {
-    let mut request = http::agent().get(url);
+    let mut request = http::agent(url).get(url);
     if let Some(session) = invited::session_for(url)? {
         request = request.header("authorization", format!("Bearer {session}"));
     }

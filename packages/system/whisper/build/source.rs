@@ -4,10 +4,10 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use flate2::read::GzDecoder;
+use luft_tls::Peer;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use ureq::Agent;
-use ureq::tls::{RootCerts, TlsConfig};
 
 #[derive(Deserialize)]
 pub struct Upstream {
@@ -52,18 +52,14 @@ impl Upstream {
     }
 
     fn download(&self, to: &Path) {
+        let url = self.archive();
         let agent: Agent = Agent::config_builder()
             .https_only(true)
             .timeout_connect(Some(Duration::from_secs(30)))
             .timeout_global(Some(Duration::from_secs(600)))
-            .tls_config(
-                TlsConfig::builder()
-                    .root_certs(RootCerts::PlatformVerifier)
-                    .build(),
-            )
+            .tls_config(luft_tls::ureq(Peer::of(&url)))
             .build()
             .into();
-        let url = self.archive();
         let response = agent
             .get(&url)
             .call()

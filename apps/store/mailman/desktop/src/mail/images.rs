@@ -76,6 +76,7 @@ fn agent() -> ureq::Agent {
         ureq::Agent::config_builder()
             .timeout_global(Some(TIMEOUT))
             .user_agent(USER_AGENT)
+            .tls_config(luft_tls::ureq(luft_tls::Peer::Anyone))
             .build(),
         DefaultConnector::default(),
         InternetOnly(DefaultResolver::default()),

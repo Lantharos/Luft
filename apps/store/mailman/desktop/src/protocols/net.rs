@@ -3,9 +3,10 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
+use luft_tls::Peer;
 use rustls::pki_types::ServerName;
 use rustls::{ClientConfig, ClientConnection, StreamOwned};
-use rustls_platform_verifier::ConfigVerifierExt;
+use rustls_platform_verifier::BuilderVerifierExt;
 use serde::{Deserialize, Serialize};
 use socket2::{SockRef, TcpKeepalive};
 use specta::Type;
@@ -39,6 +40,7 @@ pub fn http() -> &'static ureq::Agent {
     AGENT.get_or_init(|| {
         ureq::Agent::config_builder()
             .timeout_global(Some(HTTP_TIMEOUT))
+            .tls_config(luft_tls::ureq(Peer::Anyone))
             .build()
             .into()
     })
@@ -49,8 +51,11 @@ pub fn tls() -> Arc<ClientConfig> {
     CONFIG
         .get_or_init(|| {
             Arc::new(
-                ClientConfig::with_platform_verifier()
-                    .expect("the system's certificate store is readable"),
+                ClientConfig::builder_with_provider(luft_tls::provider(Peer::Anyone))
+                    .with_safe_default_protocol_versions()
+                    .and_then(BuilderVerifierExt::with_platform_verifier)
+                    .expect("the system's certificate store is readable")
+                    .with_no_client_auth(),
             )
         })
         .clone()

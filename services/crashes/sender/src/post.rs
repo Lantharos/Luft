@@ -3,8 +3,8 @@
 use std::sync::OnceLock;
 use std::time::Duration;
 
+use luft_tls::Agents;
 use ureq::Agent;
-use ureq::tls::{RootCerts, TlsConfig};
 
 use crate::config::Inbox;
 
@@ -27,21 +27,21 @@ pub enum Outcome {
     Unreachable(Duration),
 }
 
-fn agent() -> &'static Agent {
-    static AGENT: OnceLock<Agent> = OnceLock::new();
-    AGENT.get_or_init(|| {
-        Agent::config_builder()
-            .user_agent(USER_AGENT)
-            .http_status_as_error(false)
-            .timeout_global(Some(Duration::from_secs(30)))
-            .tls_config(
-                TlsConfig::builder()
-                    .root_certs(RootCerts::PlatformVerifier)
-                    .build(),
-            )
-            .build()
-            .into()
-    })
+fn agent(address: &str) -> &'static Agent {
+    static AGENTS: OnceLock<Agents> = OnceLock::new();
+    AGENTS
+        .get_or_init(|| {
+            Agents::new(|tls| {
+                Agent::config_builder()
+                    .user_agent(USER_AGENT)
+                    .http_status_as_error(false)
+                    .timeout_global(Some(Duration::from_secs(30)))
+                    .tls_config(tls)
+                    .build()
+                    .into()
+            })
+        })
+        .to(address)
 }
 
 fn outcome(status: u16, retry_after: Option<&str>) -> Outcome {
@@ -62,7 +62,7 @@ pub fn send(inbox: &Inbox, body: &[u8]) -> Outcome {
     if body.len() > LARGEST_BODY {
         return Outcome::Refused;
     }
-    match agent()
+    match agent(&inbox.address)
         .post(&inbox.address)
         .header(CLIENT_KEY, &inbox.key)
         .header("content-type", "application/json")

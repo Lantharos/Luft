@@ -67,7 +67,7 @@ fn waiting() -> std::sync::MutexGuard<'static, Option<Waiting>> {
 }
 
 fn post<T: serde::de::DeserializeOwned>(path: &str, body: &serde_json::Value) -> Result<T, String> {
-    let response = http::agent()
+    let response = http::agent(AUTH)
         .post(format!("{AUTH}{path}"))
         .config()
         .http_status_as_error(false)

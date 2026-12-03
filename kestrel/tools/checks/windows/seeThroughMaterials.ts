@@ -6,6 +6,7 @@ import Shell from 'gi://Shell';
 import {Main} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {withApp} from '../apps/lib/apps.js';
+import {setPowerProfile} from '../desktop/lib/playthings.js';
 import {checks} from '../lib/check.js';
 import {call} from '../lib/dbus.js';
 import {gjs, scratch, stop, waitForWindow} from '../lib/processes.js';
@@ -26,7 +27,6 @@ const glass = new Gio.Settings({schema_id: 'com.lantharos.kestrel.glass'});
 const background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
 const interfaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
 const KESTREL_KEYS = ['see-through-apps', 'see-through-opacity'];
-const GLASS_KEYS = ['see-through', 'blurs'];
 const BACKGROUND_KEYS = ['picture-uri', 'picture-uri-dark'];
 const TERMINAL_SETTINGS = GLib.build_filenamev([GLib.get_user_config_dir(), 'terminal', 'settings.json']);
 const BEHIND = 'See-through behind';
@@ -168,19 +168,17 @@ export async function run() {
       terminal.move_resize_frame(true, x, primary.y + 40, width, 460);
       behind.move_frame(true, x - 100, primary.y);
       kestrel.set_double('see-through-opacity', 0.4);
-      glass.set_string('see-through', 'luca');
-      glass.set_string('blurs', 'everything');
       kestrel.set_strv('see-through-apps', [app.get_id()]);
       await eventually(() => terminal.get_compositor_private<Meta.WindowActor>()!.get_children().some(child => child.get_effect('see-through')), 'Terminal turns see-through');
 
       const everything = await lookWithAndWithout(terminal, behind);
-      require(everything.apart > DIFFERENT, `Luca lets the window underneath show through (${Math.round(everything.apart * 100)}% apart)`);
+      require(everything.apart > DIFFERENT, `Luca lets the window underneath show through while other glass blurs only the wallpaper (${Math.round(everything.apart * 100)}% apart)`);
       await captureOverAndAlone(terminal, behind, 'see-through-luca-dark');
 
-      glass.set_string('blurs', 'wallpaper');
-      await eventually(() => backdropStyle(terminal) === Shell.BlurStyle.WALLPAPER, 'Luca that blurs only the wallpaper shows the frosted wallpaper');
+      await setPowerProfile('power-saver');
+      await eventually(() => backdropStyle(terminal) === Shell.BlurStyle.WALLPAPER, 'Luca in the power saver shows the frosted wallpaper');
       const wallpaper = await lookWithAndWithout(terminal, behind);
-      require(wallpaper.apart < SAME, `Luca that blurs only the wallpaper hides the window underneath (${Math.round(wallpaper.apart * 1000) / 10}% apart)`);
+      require(wallpaper.apart < SAME, `Luca in the power saver hides the window underneath (${Math.round(wallpaper.apart * 1000) / 10}% apart)`);
       require(shareApart(wallpaper.over, everything.over) > DIFFERENT, 'blurring only the wallpaper looks different from blurring everything behind');
 
       const darkLook = await captureFrame(inside(terminal));
@@ -207,7 +205,8 @@ export async function run() {
   } finally {
     await scaled?.restore();
     for (const key of KESTREL_KEYS) kestrel.reset(key);
-    for (const key of GLASS_KEYS) glass.reset(key);
+    await setPowerProfile('balanced');
+    glass.reset('see-through');
     for (const [key, value] of savedBackground) background.set_string(key, value);
     interfaceSettings.set_string('color-scheme', scheme);
     GLib.unlink(TERMINAL_SETTINGS);

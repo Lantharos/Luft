@@ -29,7 +29,7 @@
 <Section>
 	{#each kinds as kind (kind.key)}
 		<Row title={kind.title}>
-			<Segmented label={kind.title} options={styles} value={glass.values[kind.key] ?? 'niko'} onchange={(style) => glass.set(kind.key, style)}>
+			<Segmented label={kind.title} options={styles} value={glass.values[kind.key] ?? 'luca'} onchange={(style) => glass.set(kind.key, style)}>
 				{#snippet item(option)}
 					<span class="flex items-center gap-2 pe-1 text-[13px] font-medium">
 						<GlassPreview style={option.value} wallpaper={wallpaper.url} />

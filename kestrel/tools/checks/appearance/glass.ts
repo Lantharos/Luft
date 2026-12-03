@@ -152,21 +152,16 @@ export async function run() {
     const glass = await glassClient('Glass');
     await settled();
 
-    await eventually(() => backdrops().length > 0 && backdrops().every(effect => effect.style === Shell.BlurStyle.NIKO_WALLPAPER),
-      'glass starts as Niko over the wallpaper everywhere');
-    require(redness(await centerOf(glass.window)) < NIKO_REDDISH, 'Niko glass on an app window starts out showing the wallpaper instead of the window behind it');
+    await eventually(() => backdrops().length > 0 && backdrops().every(effect => effect.style === Shell.BlurStyle.WALLPAPER),
+      'glass starts as Luca over the wallpaper everywhere');
+    require(!reddish(await centerOf(glass.window)), 'Luca glass on an app window starts out showing the wallpaper instead of the window behind it');
+    await captureSurfaces('wallpaper');
 
     choose({});
     await eventually(() => backdrops().every(effect => effect.style === Shell.BlurStyle.LUCA), 'every kind of glass turns to Luca');
+    await settled();
     require(reddish(await centerOf(glass.window)), 'Luca glass on an app window blurs the window behind it');
     await captureSurfaces('luca');
-
-    choose({}, 'wallpaper');
-    await eventually(() => backdrops().length > 0 && backdrops().every(effect => effect.style === Shell.BlurStyle.WALLPAPER),
-      'Luca glass that blurs only the wallpaper shows the blurred wallpaper');
-    await settled();
-    require(!reddish(await centerOf(glass.window)), 'Luca glass on an app window that blurs only the wallpaper shows the wallpaper instead of the window behind it');
-    await captureSurfaces('wallpaper');
 
     choose({taskbar: 'maris', surfaces: 'maris', windows: 'maris'});
     await eventually(() => backdrops().every(effect => effect.style === Shell.BlurStyle.MARIS), 'every kind of glass turns to Maris');

@@ -1,0 +1,15 @@
+[package]
+name = "luft-signature"
+version = "0.1.0"
+description = "Luft's signatures: Ed25519 and ML-DSA-65 together, both of which have to hold"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aws-lc-rs.workspace = true
+base64.workspace = true
+
+[lints]
+workspace = true

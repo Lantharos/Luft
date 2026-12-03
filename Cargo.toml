@@ -75,6 +75,7 @@ members = [
     "packages/system/network",
     "packages/system/recovery-key",
     "packages/system/security-keys",
+    "packages/system/signature",
     "packages/system/software",
     "packages/system/speech",
     "packages/system/store-seal",
@@ -183,6 +184,7 @@ default-members = [
     "packages/system/network",
     "packages/system/recovery-key",
     "packages/system/security-keys",
+    "packages/system/signature",
     "packages/system/software",
     "packages/system/speech",
     "packages/system/store-seal",
@@ -258,6 +260,7 @@ luft-sandbox = { path = "apps/system/schelf/sandbox" }
 luft-shelter = { path = "packages/shelter" }
 luft-sign-in-certificates = { path = "security/crates/sign-in/certificates" }
 luft-sign-in-wire = { path = "security/crates/sign-in/wire" }
+luft-signature = { path = "packages/system/signature" }
 luft-software = { path = "packages/system/software", default-features = false }
 luft-handwriting = { path = "packages/system/handwriting" }
 luft-language = { path = "packages/system/language" }
@@ -285,6 +288,7 @@ anyhow = "1.0.104"
 argon2 = { version = "0.6.0", default-features = false, features = ["zeroize"] }
 aya = { version = "0.16.0", default-features = false }
 backhand = { version = "0.25.5", default-features = false }
+aws-lc-rs = { version = "1.19.0", default-features = false, features = ["aws-lc-sys", "alloc"] }
 base64 = "0.23.1"
 bindgen = { version = "0.73.2", default-features = false, features = ["runtime"] }
 bech32 = "0.12.0"
@@ -377,7 +381,6 @@ matroska-demuxer = "0.8.1"
 md-5 = "0.11.0"
 memchr = "2.8.3"
 memmap2 = "0.9.11"
-minisign-verify = "0.3.0"
 ml-dsa = { version = "0.1.2", default-features = false }
 nix = "0.31.3"
 nt-hive = "0.3.0"

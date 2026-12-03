@@ -1,16 +1,10 @@
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
-use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
+use luft_signature::{SecretKey, Signature};
 use sha2::{Digest, Sha256};
 
 use crate::Error;
 
 const MARK: &str = "# luft-signature: ";
 const CONTEXT: &[u8] = b"luft-organization\0";
-
-fn decoded<const N: usize>(text: &str) -> Option<[u8; N]> {
-    STANDARD.decode(text.trim()).ok()?.try_into().ok()
-}
 
 fn message(body: &str) -> Vec<u8> {
     [CONTEXT, body.as_bytes()].concat()
@@ -27,56 +21,54 @@ pub(crate) fn fingerprint(data: &[u8]) -> String {
 }
 
 /// An organization's private key, which signs its enrollment and release files.
-pub struct Key(SigningKey);
+pub struct Key(SecretKey);
 
 impl Key {
     pub fn generate() -> Self {
-        let mut seed = [0; 32];
-        getrandom::fill(&mut seed).expect("the kernel's random generator is always available");
-        Self(SigningKey::from_bytes(&seed))
+        Self(SecretKey::generate())
     }
 
     pub fn read(text: &str) -> Option<Self> {
-        decoded(text).map(|seed| Self(SigningKey::from_bytes(&seed)))
+        SecretKey::read(text).map(Self)
     }
 
     pub fn text(&self) -> String {
-        STANDARD.encode(self.0.to_bytes())
+        self.0.text()
     }
 
     pub fn public(&self) -> PublicKey {
-        PublicKey(self.0.verifying_key())
+        PublicKey(self.0.public())
     }
 
     /// The file for `body`: a line with the signature, then the body as it is.
     pub fn sign(&self, body: &str) -> String {
-        let signature = self.0.sign(&message(body));
-        format!("{MARK}{}\n{body}", STANDARD.encode(signature.to_bytes()))
+        format!("{MARK}{}\n{body}", self.0.sign(&message(body)).text())
     }
 }
 
 /// The public half of an organization's key, which a computer pins when it joins.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct PublicKey(VerifyingKey);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PublicKey(luft_signature::PublicKey);
 
 impl PublicKey {
     pub fn read(text: &str) -> Option<Self> {
-        decoded(text).and_then(|bytes| VerifyingKey::from_bytes(&bytes).ok().map(Self))
+        luft_signature::PublicKey::read(text).map(Self)
     }
 
     pub fn text(&self) -> String {
-        STANDARD.encode(self.0.to_bytes())
+        self.0.text()
     }
 
     /// A short fingerprint to compare keys by eye.
     pub fn id(&self) -> String {
-        fingerprint(&self.0.to_bytes())
+        fingerprint(self.0.as_bytes())
     }
 
     pub(crate) fn verify(&self, signed: &Signed) -> Result<(), Error> {
         self.0
-            .verify_strict(&message(signed.body), &signed.signature)
-            .map_err(|_| Error::Tampered)
+            .verify(&message(signed.body), &signed.signature)
+            .then_some(())
+            .ok_or(Error::Tampered)
     }
 }
 
@@ -91,12 +83,9 @@ impl<'a> Signed<'a> {
         let (first, body) = text.split_once('\n').ok_or(Error::Unsigned)?;
         let signature = first
             .strip_prefix(MARK)
-            .and_then(decoded::<64>)
+            .and_then(Signature::read)
             .ok_or(Error::Unsigned)?;
-        Ok(Self {
-            signature: Signature::from_bytes(&signature),
-            body,
-        })
+        Ok(Self { signature, body })
     }
 }
 
@@ -126,5 +115,20 @@ mod tests {
         let again = Key::read(&key.text()).unwrap();
         assert_eq!(again.public(), key.public());
         assert_eq!(PublicKey::read(&key.public().text()), Some(key.public()));
+    }
+
+    #[test]
+    fn breaking_one_of_the_two_algorithms_signs_nothing() {
+        let seed = [7; 64];
+        let key = Key(SecretKey::from_seed(seed));
+        for half in [0..32, 32..64] {
+            let mut stolen = [0xee; 64];
+            stolen[half.clone()].copy_from_slice(&seed[half]);
+            let file = Key(SecretKey::from_seed(stolen)).sign("[organization]\nname = \"Acme\"\n");
+            assert_eq!(
+                key.public().verify(&Signed::open(&file).unwrap()),
+                Err(Error::Tampered)
+            );
+        }
     }
 }

@@ -36,6 +36,7 @@ impl Channel {
 
 #[derive(Deserialize)]
 struct Pointer {
+    path: String,
     name: String,
     version: String,
     size: u64,
@@ -75,13 +76,16 @@ fn signed_pointer(
     folder: &str,
 ) -> Result<Pointer, Fetch> {
     let place = format!("{folder}/{POINTER}");
-    let pointer = text(agent, &format!("{downloads}/{place}"))?;
-    let signature = match text(agent, &format!("{downloads}/{place}.minisig")) {
-        Err(Fetch::Missing) => Err(unreadable(t!(L10N, "live-pointer-not-signed"))),
-        other => other,
-    }?;
-    signature::verify_pointer(key, &pointer, &signature, &place).map_err(unreadable)?;
-    serde_json::from_str(&pointer).map_err(|_| unreadable(t!(L10N, "live-pointer-unreadable")))
+    let url = format!("{downloads}/{place}");
+    let pointer = text(agent, &url)?;
+    let halves = halves(agent, &url, || t!(L10N, "live-pointer-not-signed"))?;
+    signature::verify_pointer(key, &pointer, &halves).map_err(unreadable)?;
+    let pointer: Pointer = serde_json::from_str(&pointer)
+        .map_err(|_| unreadable(t!(L10N, "live-pointer-unreadable")))?;
+    if pointer.path != place {
+        return Err(unreadable(t!(L10N, "live-pointer-not-signed")));
+    }
+    Ok(pointer)
 }
 
 fn locate_at(
@@ -132,7 +136,7 @@ pub fn locate(agent: &Agent, channel: Channel) -> io::Result<Located> {
         agent,
         DOWNLOADS,
         &Trust {
-            iso_key: signature::PUBLIC_KEY,
+            iso_key: signature::ISO_KEY,
             pointer_key: signature::POINTER_KEY,
             newest_seen: &seen,
         },
@@ -192,14 +196,15 @@ impl Fetch {
     }
 }
 
+fn fetched(error: ureq::Error) -> Fetch {
+    if missing(&error) {
+        Fetch::Missing
+    } else {
+        Fetch::Failed(failed(error))
+    }
+}
+
 fn text(agent: &Agent, url: &str) -> Result<String, Fetch> {
-    let fetched = |error: ureq::Error| {
-        if missing(&error) {
-            Fetch::Missing
-        } else {
-            Fetch::Failed(failed(error))
-        }
-    };
     agent
         .get(url)
         .call()
@@ -209,21 +214,34 @@ fn text(agent: &Agent, url: &str) -> Result<String, Fetch> {
         .map_err(fetched)
 }
 
+/// The two halves of the signature of the file at `url`.
+fn halves(agent: &Agent, url: &str, unsigned: impl Fn() -> String) -> Result<[Vec<u8>; 2], Fetch> {
+    let half = |suffix| {
+        let fetched_half = agent
+            .get(format!("{url}.{suffix}"))
+            .call()
+            .map_err(fetched)
+            .and_then(|mut response| response.body_mut().read_to_vec().map_err(fetched));
+        match fetched_half {
+            Err(Fetch::Missing) => Err(unreadable(unsigned())),
+            other => other,
+        }
+    };
+    let [ed25519, ml_dsa] = signature::HALVES;
+    Ok([half(ed25519)?, half(ml_dsa)?])
+}
+
 fn unreadable(message: String) -> Fetch {
     Fetch::Failed(io::Error::new(io::ErrorKind::InvalidData, message))
 }
 
 fn checksum(agent: &Agent, key: &str, iso: &str) -> Result<[u8; 32], Fetch> {
-    let checksum = text(agent, &format!("{iso}.sha256"))?;
-    let signed = match text(agent, &format!("{iso}.sha256.minisig")) {
-        Err(Fetch::Missing) => Err(unreadable(t!(
-            L10N,
-            "live-not-signed",
-            iso = file_name(iso)
-        ))),
-        other => other,
-    }?;
-    signature::verify(key, &checksum, &signed, file_name(iso)).map_err(unreadable)?;
+    let url = format!("{iso}.sha256");
+    let checksum = text(agent, &url)?;
+    let halves = halves(agent, &url, || {
+        t!(L10N, "live-not-signed", iso = file_name(iso))
+    })?;
+    signature::verify(key, &checksum, &halves, file_name(iso)).map_err(unreadable)?;
     parse_checksum(&checksum).ok_or_else(|| unreadable(t!(L10N, "live-checksum-unreadable")))
 }
 
@@ -328,13 +346,67 @@ mod tests {
     use std::io::{BufRead, BufReader, Write};
     use std::net::TcpListener;
 
-    use super::signature::signed::{
-        CHECKSUM, KEY, NIGHTLY_POINTER_SIGNATURE, POINTER, POINTER_KEY, RELEASE_POINTER_SIGNATURE,
-        SIGNATURE,
-    };
+    use super::signature::signed::{CHECKSUM, Signer};
     use super::*;
 
-    fn published(names: &'static [(&'static str, &'static str)]) -> String {
+    type Files = Vec<(String, Vec<u8>)>;
+
+    struct Keys {
+        iso: Signer,
+        pointer: Signer,
+    }
+
+    impl Keys {
+        fn new() -> Self {
+            Self {
+                iso: Signer::new(),
+                pointer: Signer::new(),
+            }
+        }
+
+        fn signed(signer: &Signer, file: &str, body: &str) -> Files {
+            let [ed25519, ml_dsa] = signer.halves(body);
+            let [ed25519_name, ml_dsa_name] = signature::HALVES;
+            vec![
+                (file.to_owned(), body.as_bytes().to_vec()),
+                (format!("{file}.{ed25519_name}"), ed25519),
+                (format!("{file}.{ml_dsa_name}"), ml_dsa),
+            ]
+        }
+
+        fn pointer(&self, folder: &str, signed_for: &str) -> Files {
+            let pointer = format!(
+                r#"{{"path": "{signed_for}/latest.json", "name": "luft-nightly.iso", "version": "1.1-nightly.21", "size": 4096, "sha256": "{}"}}"#,
+                "ab".repeat(32)
+            );
+            Self::signed(&self.pointer, &format!("{folder}/latest.json"), &pointer)
+        }
+
+        fn checksum(&self, folder: &str) -> Files {
+            Self::signed(
+                &self.iso,
+                &format!("{folder}/luft-nightly.iso.sha256"),
+                CHECKSUM,
+            )
+        }
+
+        fn located(
+            &self,
+            downloads: &str,
+            seen: &newest::Seen,
+            channel: Channel,
+        ) -> io::Result<Located> {
+            let (iso_key, pointer_key) = (self.iso.key(), self.pointer.key());
+            let trust = Trust {
+                iso_key: &iso_key,
+                pointer_key: &pointer_key,
+                newest_seen: seen,
+            };
+            locate_at(&plain_agent(), downloads, &trust, channel).map(|published| published.located)
+        }
+    }
+
+    fn published(files: Files) -> String {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
         std::thread::spawn(move || {
@@ -348,17 +420,22 @@ mod tests {
                     .unwrap_or_default()
                     .to_owned();
                 while reader.read_line(&mut String::new()).unwrap_or(0) > 2 {}
-                let reply = match names.iter().find(|(name, _)| path == format!("/{name}")) {
-                    Some((_, body)) => format!(
-                        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                        body.len()
-                    ),
+                let reply = match files.iter().find(|(name, _)| path == format!("/{name}")) {
+                    Some((_, body)) => [
+                        format!(
+                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                            body.len()
+                        )
+                        .into_bytes(),
+                        body.clone(),
+                    ]
+                    .concat(),
                     None => {
-                        "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-                            .to_owned()
+                        b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                            .to_vec()
                     }
                 };
-                let _ = (&stream).write_all(reply.as_bytes());
+                let _ = (&stream).write_all(&reply);
             }
         });
         format!("http://{address}")
@@ -371,24 +448,14 @@ mod tests {
             .into()
     }
 
-    fn located(downloads: &str, seen: &newest::Seen, channel: Channel) -> io::Result<Located> {
-        let trust = Trust {
-            iso_key: KEY,
-            pointer_key: POINTER_KEY,
-            newest_seen: seen,
-        };
-        locate_at(&plain_agent(), downloads, &trust, channel).map(|published| published.located)
-    }
-
     #[test]
     fn the_newest_iso_is_found_through_its_folders_pointer() {
-        let downloads = published(&[
-            ("nightly/latest.json", POINTER),
-            ("nightly/latest.json.minisig", NIGHTLY_POINTER_SIGNATURE),
-            ("nightly/luft-nightly.iso.sha256", CHECKSUM),
-            ("nightly/luft-nightly.iso.sha256.minisig", SIGNATURE),
-        ]);
-        let located = located(&downloads, &newest::Seen::new(), Channel::Nightly).unwrap();
+        let keys = Keys::new();
+        let downloads =
+            published([keys.pointer("nightly", "nightly"), keys.checksum("nightly")].concat());
+        let located = keys
+            .located(&downloads, &newest::Seen::new(), Channel::Nightly)
+            .unwrap();
         assert_eq!(located.iso, format!("{downloads}/nightly/luft-nightly.iso"));
         assert_eq!(located.size, 4096);
         assert_eq!(located.checksum, [0xab; 32]);
@@ -396,53 +463,84 @@ mod tests {
 
     #[test]
     fn a_pointer_counts_only_when_signed_for_its_folder() {
-        let unsigned = published(&[
-            ("nightly/latest.json", POINTER),
-            ("nightly/luft-nightly.iso.sha256", CHECKSUM),
-            ("nightly/luft-nightly.iso.sha256.minisig", SIGNATURE),
-        ]);
-        assert!(located(&unsigned, &newest::Seen::new(), Channel::Nightly).is_err());
-        let from_releases = published(&[
-            ("nightly/latest.json", POINTER),
-            ("nightly/latest.json.minisig", RELEASE_POINTER_SIGNATURE),
-            ("nightly/luft-nightly.iso.sha256", CHECKSUM),
-            ("nightly/luft-nightly.iso.sha256.minisig", SIGNATURE),
-        ]);
-        assert!(located(&from_releases, &newest::Seen::new(), Channel::Nightly).is_err());
+        let keys = Keys::new();
+        let mut unsigned = keys.pointer("nightly", "nightly");
+        unsigned.truncate(1);
+        let unsigned = published([unsigned, keys.checksum("nightly")].concat());
+        assert!(
+            keys.located(&unsigned, &newest::Seen::new(), Channel::Nightly)
+                .is_err()
+        );
+        let from_releases =
+            published([keys.pointer("nightly", "1"), keys.checksum("nightly")].concat());
+        assert!(
+            keys.located(&from_releases, &newest::Seen::new(), Channel::Nightly)
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn a_pointer_or_checksum_signed_by_another_key_is_refused() {
+        let (keys, forger) = (Keys::new(), Keys::new());
+        let forged_pointer = published(
+            [
+                forger.pointer("nightly", "nightly"),
+                keys.checksum("nightly"),
+            ]
+            .concat(),
+        );
+        assert!(
+            keys.located(&forged_pointer, &newest::Seen::new(), Channel::Nightly)
+                .is_err()
+        );
+        let forged_checksum = published(
+            [
+                keys.pointer("nightly", "nightly"),
+                forger.checksum("nightly"),
+            ]
+            .concat(),
+        );
+        assert!(
+            keys.located(&forged_checksum, &newest::Seen::new(), Channel::Nightly)
+                .is_err()
+        );
     }
 
     #[test]
     fn an_older_build_than_one_seen_before_is_refused() {
-        let downloads = published(&[
-            ("nightly/latest.json", POINTER),
-            ("nightly/latest.json.minisig", NIGHTLY_POINTER_SIGNATURE),
-            ("nightly/luft-nightly.iso.sha256", CHECKSUM),
-            ("nightly/luft-nightly.iso.sha256.minisig", SIGNATURE),
-        ]);
+        let keys = Keys::new();
+        let downloads =
+            published([keys.pointer("nightly", "nightly"), keys.checksum("nightly")].concat());
         let seen = |version: &str| newest::Seen::from([("nightly".to_owned(), version.to_owned())]);
-        assert!(located(&downloads, &seen("1.1-nightly.22"), Channel::Nightly).is_err());
-        assert!(located(&downloads, &seen("1.1-nightly.21"), Channel::Nightly).is_ok());
+        assert!(
+            keys.located(&downloads, &seen("1.1-nightly.22"), Channel::Nightly)
+                .is_err()
+        );
+        assert!(
+            keys.located(&downloads, &seen("1.1-nightly.21"), Channel::Nightly)
+                .is_ok()
+        );
     }
 
     #[test]
     fn an_unsigned_checksum_is_refused() {
-        let downloads = published(&[
-            ("nightly/latest.json", POINTER),
-            ("nightly/latest.json.minisig", NIGHTLY_POINTER_SIGNATURE),
-            ("nightly/luft-nightly.iso.sha256", CHECKSUM),
-        ]);
-        assert!(located(&downloads, &newest::Seen::new(), Channel::Nightly).is_err());
+        let keys = Keys::new();
+        let mut checksum = keys.checksum("nightly");
+        checksum.truncate(2);
+        let downloads = published([keys.pointer("nightly", "nightly"), checksum].concat());
+        assert!(
+            keys.located(&downloads, &newest::Seen::new(), Channel::Nightly)
+                .is_err()
+        );
     }
 
     #[test]
     fn releases_are_found_in_the_major_versions_folder() {
-        let downloads = published(&[
-            ("1/latest.json", POINTER),
-            ("1/latest.json.minisig", RELEASE_POINTER_SIGNATURE),
-            ("1/luft-nightly.iso.sha256", CHECKSUM),
-            ("1/luft-nightly.iso.sha256.minisig", SIGNATURE),
-        ]);
-        let located = located(&downloads, &newest::Seen::new(), Channel::Latest).unwrap();
+        let keys = Keys::new();
+        let downloads = published([keys.pointer("1", "1"), keys.checksum("1")].concat());
+        let located = keys
+            .located(&downloads, &newest::Seen::new(), Channel::Latest)
+            .unwrap();
         assert_eq!(located.iso, format!("{downloads}/1/luft-nightly.iso"));
     }
 

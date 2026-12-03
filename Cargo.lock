@@ -7077,11 +7077,9 @@ dependencies = [
 name = "luft-organization"
 version = "0.1.0"
 dependencies = [
- "base64 0.23.1",
- "ed25519-dalek",
- "getrandom 0.4.3",
  "luft-i18n",
  "luft-policy",
+ "luft-signature",
  "luft-tls",
  "serde",
  "sha2",
@@ -7237,6 +7235,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-signature"
+version = "0.1.0"
+dependencies = [
+ "aws-lc-rs",
+ "base64 0.23.1",
+]
+
+[[package]]
 name = "luft-sleep"
 version = "0.1.0"
 dependencies = [
@@ -7317,9 +7323,8 @@ dependencies = [
 name = "luft-store-seal"
 version = "0.1.0"
 dependencies = [
- "base64 0.23.1",
  "chrono",
- "ed25519-dalek",
+ "luft-signature",
  "serde",
  "serde_json",
  "sha2",
@@ -7645,9 +7650,9 @@ dependencies = [
  "libc",
  "luft-i18n",
  "luft-meet",
+ "luft-signature",
  "luft-tls",
  "luft-variant",
- "minisign-verify",
  "raw-window-handle",
  "rfd",
  "sabine",
@@ -7708,12 +7713,6 @@ name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
-
-[[package]]
-name = "minisign-verify"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "871285dc19d8d0ebe0eef3d0e99a205f2a71363b122632cbbfa4a6c370a960ce"
 
 [[package]]
 name = "miniz_oxide"

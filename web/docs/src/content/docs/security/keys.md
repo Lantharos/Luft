@@ -56,18 +56,14 @@ USB sticks and their descriptions are published on get.luft.computer:
 | --- | --- |
 | `nightly/luft-VERSION.iso` | The three newest nightly sticks, such as `luft-1.1-nightly.21.iso` |
 | `1/luft-VERSION.iso` | Stable releases |
-| `…/latest.json` | The newest stick in that folder: its `name`, `version`, `size` and `sha256` |
+| `…/latest.json` | The newest stick in that folder: its `path`, `name`, `version`, `size` and `sha256` |
 | `…/notes/VERSION.json` | That version's changelog |
 
-Every stick has a `.sha256` next to it, signed with [minisign](https://jedisct1.github.io/minisign/) in a `.sha256.minisig` whose trusted comment is the stick's file name. The key's public half is:
+Every stick has a `.sha256` next to it, signed twice, with Ed25519 in `.sha256.ed25519.sig` and with ML-DSA-65 in `.sha256.ml-dsa-65.sig`. A checksum only counts when both signatures hold, so a forger would have to break both: ML-DSA-65 stands against quantum computers, and Ed25519 against flaws not yet found in a newer algorithm. The public halves are on luft.computer as [`luft-iso-ed25519.pem`](https://luft.computer/keys/luft-iso-ed25519.pem) and [`luft-iso-ml-dsa-65.pem`](https://luft.computer/keys/luft-iso-ml-dsa-65.pem), and [Making a USB stick](/start/usb-stick/#downloading-luft) shows how to check them with OpenSSL 3.5 or newer.
 
-```
-RWRz9rCK/H8Drrze/f851hxNNOH/D42kpyTMpXV7DT7QoUdCZySZwRWA
-```
+Meet Luft has the key built in. It only accepts a checksum file that names the exact file it downloads, so an older or different stick can't be passed off as the one it asked for, and it refuses a download without both signatures. A stick picked with **Use an ISO I already have** is the person's own choice and isn't checked.
 
-Meet Luft has it built in. It only accepts a checksum signed for the exact file it downloads, so an older or different stick can't be passed off as the one it asked for, and it refuses a download without a signature. A stick picked with **Use an ISO I already have** is the person's own choice and isn't checked.
-
-Each `latest.json` is signed with a second key, in `latest.json.minisig`, whose trusted comment names the folder and file, such as `nightly/latest.json`, so a nightly can't be offered as a release. Meet Luft refuses a description without that signature, and remembers the newest version each folder offered, so it also refuses one naming an older build than it has seen.
+Each `latest.json` is signed with a second key the same way, in `latest.json.ed25519.sig` and `latest.json.ml-dsa-65.sig`, and names its own folder and file in `path`, such as `nightly/latest.json`, so a nightly can't be offered as a release. Meet Luft refuses a description without both signatures, and remembers the newest version each folder offered, so it also refuses one naming an older build than it has seen.
 
 A notes file holds the `version`, the `previous` one in its folder, the changelog in `notes` as sections with an `area` (`desktop`, `apps`, `system` or `installing`), a `title` and their `changes`, and for a release the `nightly` it came from. The image carries its changelog in its `com.lantharos.release-notes` label too, for when Settings can't reach get.luft.computer.
 

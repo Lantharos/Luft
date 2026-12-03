@@ -41,8 +41,8 @@ jobs:
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      LUFT_ISO_MINISIGN_KEY: ${{ secrets.LUFT_ISO_MINISIGN_KEY }}
-      LUFT_MEET_UPDATE_KEY: ${{ secrets.LUFT_MEET_UPDATE_KEY }}
+      LUFT_ISO_HYBRID_KEY: ${{ secrets.LUFT_ISO_HYBRID_KEY }}
+      LUFT_MEET_UPDATE_HYBRID_KEY: ${{ secrets.LUFT_MEET_UPDATE_HYBRID_KEY }}
     permissions:
       contents: write
       packages: write
@@ -339,7 +339,7 @@ jobs:
 
       - run: chmod +x publisher/schelf
 
-      - uses: Lantharos/Store/publish@1a33d28970294ac292b34dc8421dff86a1644d84 # v1
+      - uses: Lantharos/Store/publish@80350d33fa0a57ffa0b7d36cda3ccdb619dff370 # v1
         with:
           schelf: publisher/schelf
           files: dist/**
@@ -698,8 +698,8 @@ jobs:
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      LUFT_ISO_MINISIGN_KEY: ${{ secrets.LUFT_ISO_MINISIGN_KEY }}
-      LUFT_MEET_UPDATE_KEY: ${{ secrets.LUFT_MEET_UPDATE_KEY }}
+      LUFT_ISO_HYBRID_KEY: ${{ secrets.LUFT_ISO_HYBRID_KEY }}
+      LUFT_MEET_UPDATE_HYBRID_KEY: ${{ secrets.LUFT_MEET_UPDATE_HYBRID_KEY }}
     permissions:
       contents: read
       packages: read

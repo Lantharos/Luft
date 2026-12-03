@@ -1,7 +1,5 @@
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
 use chrono::{DateTime, Utc};
-use ed25519_dalek::{Signer, SigningKey};
+use luft_signature::SecretKey;
 use serde_json::json;
 
 use super::{Key, Keys, Seal};
@@ -9,26 +7,34 @@ use super::{Key, Keys, Seal};
 const NOW: &str = "2026-11-13T12:00:00Z";
 const CATALOG: &[u8] = br#"{"path":"index/v1/catalog.json","serial":3}"#;
 
-fn signer(seed: u8) -> SigningKey {
-    SigningKey::from_bytes(&[seed; 32])
+fn signer(seed: u8) -> SecretKey {
+    SecretKey::from_seed([seed; 64])
 }
 
-fn public(key: &SigningKey) -> String {
-    STANDARD.encode(key.verifying_key().as_bytes())
+/// Someone who broke one of the two algorithms: they hold that half of `key` and their own
+/// key for the other half.
+fn half_of(key: u8, half: usize) -> SecretKey {
+    let mut seed = [0xee; 64];
+    seed[half * 32..(half + 1) * 32].fill(key);
+    SecretKey::from_seed(seed)
 }
 
-fn id(key: &SigningKey) -> String {
+fn public(key: &SecretKey) -> String {
+    key.public().text()
+}
+
+fn id(key: &SecretKey) -> String {
     Key::read(&public(key)).unwrap().id
 }
 
-fn sealed(by: &SigningKey, bytes: &[u8]) -> Seal {
+fn sealed(by: &SecretKey, bytes: &[u8]) -> Seal {
     Seal {
         key: id(by),
-        sig: STANDARD.encode(by.sign(bytes).to_bytes()),
+        sig: by.sign(bytes).text(),
     }
 }
 
-fn listed(key: &SigningKey, not_before: &str, expires: &str) -> serde_json::Value {
+fn listed(key: &SecretKey, not_before: &str, expires: &str) -> serde_json::Value {
     json!({ "id": id(key), "public_key": public(key), "not_before": not_before, "expires": expires })
 }
 
@@ -37,8 +43,8 @@ fn now() -> DateTime<Utc> {
 }
 
 fn keys_signed_by(
-    root: &SigningKey,
-    signer: &SigningKey,
+    root: &SecretKey,
+    signer: &SecretKey,
     list: &serde_json::Value,
 ) -> Result<Keys, String> {
     let document = serde_json::to_vec(list).unwrap();
@@ -107,4 +113,35 @@ fn keys_that_expired_are_not_valid_yet_were_revoked_or_misnamed_sign_nothing() {
     };
     assert!(keys.verify(CATALOG, &passing_as_current).is_err());
     assert!(keys.verify(CATALOG, &sealed(&current, CATALOG)).is_ok());
+}
+
+#[test]
+fn breaking_one_of_the_two_algorithms_forges_nothing() {
+    let (root, store) = (signer(1), signer(2));
+    let list = json!({ "keys": [listed(&store, "2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z")] });
+    let keys = keys_signed_by(&root, &root, &list).unwrap();
+    let attacker = signer(3);
+    let planted =
+        json!({ "keys": [listed(&attacker, "2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z")] });
+    for half in [0, 1] {
+        let (forged_root, forged_store) = (half_of(1, half), half_of(2, half));
+        let forged_list = Seal {
+            key: id(&root),
+            ..sealed(&forged_root, &serde_json::to_vec(&planted).unwrap())
+        };
+        assert!(
+            Keys::read_under(
+                &public(&root),
+                &serde_json::to_vec(&planted).unwrap(),
+                &forged_list,
+                now()
+            )
+            .is_err()
+        );
+        let forged_catalog = Seal {
+            key: id(&store),
+            ..sealed(&forged_store, CATALOG)
+        };
+        assert!(keys.verify(CATALOG, &forged_catalog).is_err());
+    }
 }

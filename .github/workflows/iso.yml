@@ -22,9 +22,9 @@ on:
         required: true
       R2_SECRET_ACCESS_KEY:
         required: true
-      LUFT_ISO_MINISIGN_KEY:
+      LUFT_ISO_HYBRID_KEY:
         required: true
-      LUFT_MEET_UPDATE_KEY:
+      LUFT_MEET_UPDATE_HYBRID_KEY:
         required: true
 
 concurrency:
@@ -101,35 +101,27 @@ jobs:
 
       - name: Sign the checksum
         if: env.SKIP != '1'
-        working-directory: ${{ env.LUFT_ISO }}
-        env:
-          LUFT_ISO_MINISIGN_KEY: ${{ secrets.LUFT_ISO_MINISIGN_KEY }}
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes minisign
-          key="$RUNNER_TEMP/luft-iso.key"
-          trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$LUFT_ISO_MINISIGN_KEY" > "$key"
-          minisign -S -s "$key" -m "$ISO_NAME.sha256" -t "$ISO_NAME"
+        uses: ./.github/actions/hybrid-sign
+        with:
+          key: ${{ secrets.LUFT_ISO_HYBRID_KEY }}
+          public-key: apps/store/meet/desktop/keys/luft-iso.pub
+          files: ${{ env.LUFT_ISO }}/${{ env.ISO_NAME }}.sha256
 
       - name: Describe the newest stick
         if: env.SKIP != '1'
         working-directory: ${{ env.LUFT_ISO }}
         run: |
-          jq -n --arg name "$ISO_NAME" --arg version "$VERSION" --argjson size "$(stat -c %s "$ISO_NAME")" \
-            --arg sha256 "$(cut -d' ' -f1 "$ISO_NAME.sha256")" '{name: $name, version: $version, size: $size, sha256: $sha256}' > latest.json
+          jq -n --arg path "$FOLDER/latest.json" --arg name "$ISO_NAME" --arg version "$VERSION" --argjson size "$(stat -c %s "$ISO_NAME")" \
+            --arg sha256 "$(cut -d' ' -f1 "$ISO_NAME.sha256")" '{path: $path, name: $name, version: $version, size: $size, sha256: $sha256}' > latest.json
           cat latest.json
 
       - name: Sign the description
         if: env.SKIP != '1'
-        working-directory: ${{ env.LUFT_ISO }}
-        env:
-          LUFT_MEET_UPDATE_KEY: ${{ secrets.LUFT_MEET_UPDATE_KEY }}
-        run: |
-          key="$RUNNER_TEMP/luft-meet-update.key"
-          trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$LUFT_MEET_UPDATE_KEY" > "$key"
-          minisign -S -s "$key" -m latest.json -t "$FOLDER/latest.json"
+        uses: ./.github/actions/hybrid-sign
+        with:
+          key: ${{ secrets.LUFT_MEET_UPDATE_HYBRID_KEY }}
+          public-key: apps/store/meet/desktop/keys/meet-update.pub
+          files: ${{ env.LUFT_ISO }}/latest.json
 
       - name: Upload to R2
         if: env.SKIP != '1'
@@ -144,17 +136,15 @@ jobs:
           endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
           s3() { aws s3 "$@" --endpoint-url "$endpoint" --only-show-errors; }
           aws configure set default.s3.multipart_threshold 4GB
-          for file in "$ISO_NAME" "$ISO_NAME.sha256" "$ISO_NAME.sha256.minisig"; do
+          for file in "$ISO_NAME" "$ISO_NAME".sha256{,.ed25519.sig,.ml-dsa-65.sig}; do
             s3 cp "$file" "s3://$R2_BUCKET/$FOLDER/$file"
           done
-          for file in latest.json latest.json.minisig; do
+          for file in latest.json{,.ed25519.sig,.ml-dsa-65.sig}; do
             s3 cp "$file" "s3://$R2_BUCKET/$FOLDER/$file" --cache-control max-age=300
           done
           if [[ "$FOLDER" == nightly ]]; then
             aws s3 ls "s3://$R2_BUCKET/nightly/" --endpoint-url "$endpoint" | sort -k1,2 | awk '{print $4}' | grep -E '^luft-.*\.iso$' | head -n -"$KEPT_NIGHTLIES" |
               while read -r old; do
-                for file in "$old" "$old.sha256" "$old.sha256.minisig"; do
-                  s3 rm "s3://$R2_BUCKET/nightly/$file"
-                done
+                s3 rm "s3://$R2_BUCKET/nightly/" --recursive --exclude "*" --include "$old*"
               done
           fi

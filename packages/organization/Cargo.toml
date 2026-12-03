@@ -11,11 +11,9 @@ rust-version.workspace = true
 fetch = ["dep:luft-tls", "dep:ureq"]
 
 [dependencies]
-base64.workspace = true
-ed25519-dalek.workspace = true
-getrandom.workspace = true
 luft-i18n.workspace = true
 luft-policy.workspace = true
+luft-signature.workspace = true
 luft-tls = { workspace = true, features = ["ureq"], optional = true }
 serde.workspace = true
 sha2.workspace = true

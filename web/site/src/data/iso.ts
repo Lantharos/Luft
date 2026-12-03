@@ -1,7 +1,9 @@
+import { urls } from '@luft/web';
+
 export const iso = {
 	href: '/download/latest',
 	checksum: '/download/latest.sha256',
-	signature: '/download/latest.sha256.minisig',
+	signature: `${urls.docs}/start/usb-stick/#downloading-luft`,
 	details: '/download/latest.json',
 	nightly: '/download/nightly'
 };

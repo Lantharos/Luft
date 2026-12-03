@@ -272,8 +272,9 @@ mod tests {
         let folder = TempDir::new().unwrap();
         let membership = membership(&folder);
         let key = Key::generate();
+        let same = Enrollment::sign(&key, ADDRESS, 5, POLICY);
         assert_eq!(
-            membership.join(signed(&key, 5, POLICY)),
+            membership.join(Enrollment::read(&same).unwrap()),
             Ok(Updated::Joined)
         );
         let policy = Policy::from_folders(&[&folder.path().join("policy.d")]);
@@ -290,7 +291,6 @@ mod tests {
                 .contains("secret")
         );
 
-        let same = Enrollment::sign(&key, ADDRESS, 5, POLICY);
         assert_eq!(membership.update(&same, COMPUTER), Ok(Updated::Unchanged));
         let older = Enrollment::sign(&key, ADDRESS, 4, "[organization]\nname = \"Acme\"\n");
         assert_eq!(membership.update(&older, COMPUTER), Err(Error::Older));

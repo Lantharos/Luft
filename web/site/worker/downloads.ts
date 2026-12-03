@@ -3,7 +3,7 @@ import { urls } from '@luft/web';
 const RELEASE = '1';
 const NIGHTLY = 'nightly';
 const POINTER_SECONDS = 300;
-const ROUTE = /^\/download\/(latest|nightly)(\.json|\.sha256|\.sha256\.minisig)?$/;
+const ROUTE = /^\/download\/(latest|nightly)(\.json|\.sha256(?:\.ed25519\.sig|\.ml-dsa-65\.sig)?)?$/;
 
 interface Latest {
 	name: string;

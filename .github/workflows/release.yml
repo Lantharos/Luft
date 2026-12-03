@@ -20,9 +20,9 @@ on:
         required: true
       R2_SECRET_ACCESS_KEY:
         required: true
-      LUFT_ISO_MINISIGN_KEY:
+      LUFT_ISO_HYBRID_KEY:
         required: true
-      LUFT_MEET_UPDATE_KEY:
+      LUFT_MEET_UPDATE_HYBRID_KEY:
         required: true
     outputs:
       store-releases:
@@ -156,8 +156,8 @@ jobs:
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      LUFT_ISO_MINISIGN_KEY: ${{ secrets.LUFT_ISO_MINISIGN_KEY }}
-      LUFT_MEET_UPDATE_KEY: ${{ secrets.LUFT_MEET_UPDATE_KEY }}
+      LUFT_ISO_HYBRID_KEY: ${{ secrets.LUFT_ISO_HYBRID_KEY }}
+      LUFT_MEET_UPDATE_HYBRID_KEY: ${{ secrets.LUFT_MEET_UPDATE_HYBRID_KEY }}
     permissions:
       contents: read
       packages: read
@@ -192,7 +192,7 @@ jobs:
           bun .github/scripts/changelog/index.ts markdown <<<"$NOTES" > "$RUNNER_TEMP/CHANGES.md"
           cd "$RUNNER_TEMP"
           iso="luft-$VERSION.iso"
-          for file in "$iso.sha256" "$iso.sha256.minisig"; do
+          for file in "$iso".sha256{,.ed25519.sig,.ml-dsa-65.sig}; do
             curl -sfLO "$DOWNLOADS/$MAJOR/$file"
           done
           key="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$REVISION/os/image/files/usr/share/pki/containers/luft.pub"
@@ -200,7 +200,7 @@ jobs:
 
           ## Downloads
 
-          - [$iso]($DOWNLOADS/$MAJOR/$iso), with its [checksum]($DOWNLOADS/$MAJOR/$iso.sha256) and [signature]($DOWNLOADS/$MAJOR/$iso.sha256.minisig)
+          - [$iso]($DOWNLOADS/$MAJOR/$iso), with its [checksum]($DOWNLOADS/$MAJOR/$iso.sha256), signed with Ed25519 and ML-DSA-65 ([how to check it](https://docs.luft.computer/start/usb-stick/#downloading-luft))
           - [Meet Luft](https://schelf.store/apps/com.lantharos.meet) for Windows and Linux
 
           ## Images
@@ -219,4 +219,4 @@ jobs:
           \`\`\`
           EOF
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Luft $VERSION" \
-            --notes-file body.md CHANGES.md "$iso.sha256" "$iso.sha256.minisig"
+            --notes-file body.md CHANGES.md "$iso".sha256{,.ed25519.sig,.ml-dsa-65.sig}

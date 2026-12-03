@@ -1,11 +1,9 @@
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
 use chrono::{DateTime, Utc};
-use ed25519_dalek::{Signature, VerifyingKey};
+use luft_signature::{PublicKey, Signature};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-const ROOT: &str = "kP/cqtRR3PN+8X1gMdRBXRsfqLq0l5Lsbv54K6FnqJg=";
+const ROOT: &str = include_str!("../store-root.pub");
 const UNTRUSTED: &str = "Schelf couldn't confirm this came from schelf.store.";
 
 /// The `.sig` file next to every signed document.
@@ -23,35 +21,27 @@ impl Seal {
 
 struct Key {
     id: String,
-    key: VerifyingKey,
+    key: PublicKey,
 }
 
 impl Key {
     /// A public key and its id: the first 16 hex digits of its SHA-256.
     fn read(text: &str) -> Result<Self, String> {
-        let bytes: [u8; 32] = STANDARD
-            .decode(text)
-            .ok()
-            .and_then(|bytes| bytes.try_into().ok())
-            .ok_or(UNTRUSTED)?;
-        let id = Sha256::digest(bytes)
+        let key = PublicKey::read(text).ok_or(UNTRUSTED)?;
+        let id = Sha256::digest(key.as_bytes())
             .iter()
             .take(8)
             .map(|byte| format!("{byte:02x}"))
             .collect();
-        let key = VerifyingKey::from_bytes(&bytes).map_err(|_| UNTRUSTED.to_owned())?;
         Ok(Self { id, key })
     }
 }
 
-fn check(key: &VerifyingKey, bytes: &[u8], seal: &Seal) -> Result<(), String> {
-    let signature: [u8; 64] = STANDARD
-        .decode(&seal.sig)
-        .ok()
-        .and_then(|bytes| bytes.try_into().ok())
-        .ok_or(UNTRUSTED)?;
-    key.verify_strict(bytes, &Signature::from_bytes(&signature))
-        .map_err(|_| UNTRUSTED.to_owned())
+fn check(key: &PublicKey, bytes: &[u8], seal: &Seal) -> Result<(), String> {
+    Signature::read(&seal.sig)
+        .filter(|signature| key.verify(bytes, signature))
+        .map(drop)
+        .ok_or_else(|| UNTRUSTED.to_owned())
 }
 
 #[derive(Deserialize)]

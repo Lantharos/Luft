@@ -1,0 +1,24 @@
+name: Hybrid sign
+description: Signs files with Ed25519 and ML-DSA-65, after checking the key against its public half in the repository, into a FILE.ed25519.sig and a FILE.ml-dsa-65.sig that OpenSSL checks.
+
+inputs:
+  key:
+    description: The private key, base64 of the Ed25519 seed and the ML-DSA-65 seed
+    required: true
+  public-key:
+    description: The repository's copy of the public key
+    required: true
+  files:
+    description: The files to sign, separated by spaces
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Sign
+      shell: bash
+      env:
+        KEY: ${{ inputs.key }}
+        PUBLIC_KEY: ${{ github.workspace }}/${{ inputs.public-key }}
+        FILES: ${{ inputs.files }}
+      run: ${{ github.action_path }}/sign.sh

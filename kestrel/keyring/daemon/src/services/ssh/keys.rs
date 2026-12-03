@@ -67,8 +67,19 @@ fn ed25519_seed(bytes: &[u8]) -> Option<Zeroizing<[u8; SEED]>> {
     Some(seed)
 }
 
-pub fn generate_software(comment: String) -> SshKey {
+pub fn generate_ed25519(comment: String) -> SshKey {
+    let mut seed = Zeroizing::new([0; SEED]);
+    getrandom::fill(&mut *seed).expect("the kernel's random generator is always available");
+    let public = ed25519_public(&SigningKey::from_bytes(&seed));
+    software(comment, public, Secret::copy_of(&*seed))
+}
+
+pub fn generate_hybrid(comment: String) -> SshKey {
     let (public, private) = hybrid::generate();
+    software(comment, public, private)
+}
+
+fn software(comment: String, public: Vec<u8>, private: Secret) -> SshKey {
     SshKey {
         comment,
         public,

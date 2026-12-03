@@ -7,6 +7,7 @@ person=checker
 stranger=stranger
 password=remote-login-check
 key=/root/check-key
+hybrid=/root/check-key-hybrid
 rules=/etc/polkit-1/rules.d/90-remote-login-check.rules
 ldconfig_rewrites=/etc/ld.so.cache
 phase_file=/var/lib/remoted-check/phase
@@ -49,10 +50,11 @@ ssh_to() {
   local account="$1"
   shift
   ssh -p "$forwarded" -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=4 \
-    -o IdentitiesOnly=yes -o IdentityFile="$key" "$account@10.0.2.2" "$@" 2> /dev/null
+    -o IdentitiesOnly=yes -o IdentityFile="${identity:-$key}" "$account@10.0.2.2" "$@" 2> /dev/null
 }
 
 with_key() { [[ "$(ssh_to "$1" whoami)" == "$1" ]]; }
+with_hybrid_key() { identity="$hybrid" with_key "$1"; }
 
 with_password() {
   local askpass
@@ -73,7 +75,8 @@ accounts() {
     echo "$account:$password" | chpasswd
   done
   echo "root:$password" | chpasswd
-  ssh-keygen -q -t mldsa44-ed25519 -N '' -C "check@luft" -f "$key"
+  ssh-keygen -q -t ed25519 -N '' -C "check@luft" -f "$key"
+  ssh-keygen -q -t mldsa44-ed25519 -N '' -C "hybrid@luft" -f "$hybrid"
 }
 
 home_network() {
@@ -129,6 +132,10 @@ effective() {
     "kexalgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com"; do
     grep -qix "$line" <<< "$settings" || fail "sshd -T doesn't say $line: $(grep -i "^${line%% *} " <<< "$settings")"
   done
+  for algorithm in ssh-ed25519 ssh-mldsa44-ed25519; do
+    grep -qi "^pubkeyacceptedalgorithms .*\b$algorithm\(,\|$\)" <<< "$settings" \
+      || fail "sshd doesn't take $algorithm keys: $(grep -i '^pubkeyacceptedalgorithms' <<< "$settings")"
+  done
   grep -qi "^persourcepenalties .*authfail:30\.0* .*max:3600" <<< "$settings" || fail "per-source penalties aren't on: $(grep -i '^persourcepenalties' <<< "$settings")"
   say "ok: sshd follows Luft's defaults"
 }
@@ -137,14 +144,16 @@ keys() {
   as_person busctl call "$name" "$path" "$name" AddAuthorizedKey s "not a key" 2> /dev/null && fail "a line that isn't a key was added"
   as_person busctl call "$name" "$path" "$name" AddAuthorizedKey s "$(cat "$key.pub")" > /dev/null || fail "AddAuthorizedKey"
   as_person busctl call "$name" "$path" "$name" AddAuthorizedKey s "$(cat "$key.pub")" 2> /dev/null && fail "the same key was added twice"
+  as_person busctl call "$name" "$path" "$name" AddAuthorizedKey s "$(cat "$hybrid.pub")" > /dev/null || fail "AddAuthorizedKey for the hybrid key"
   local folder="/home/$person/.ssh"
   [[ "$(stat -c '%a %U' "$folder")" == "700 $person" ]] || fail ".ssh is $(stat -c '%a %U' "$folder")"
   [[ "$(stat -c '%a %U' "$folder/authorized_keys")" == "600 $person" ]] || fail "authorized_keys is $(stat -c '%a %U' "$folder/authorized_keys")"
   [[ "$(stat -c %C "$folder")" == *:ssh_home_t:* && "$(stat -c %C "$folder/authorized_keys")" == *:ssh_home_t:* ]] \
     || fail "the keys aren't labelled ssh_home_t: $(stat -c %C "$folder" "$folder/authorized_keys")"
-  as_person busctl call "$name" "$path" "$name" AuthorizedKeys | grep -q '"ssh-mldsa44-ed25519" "check@luft" "SHA256:' \
+  as_person busctl call "$name" "$path" "$name" AuthorizedKeys | grep '"ssh-ed25519" "check@luft" "SHA256:' \
+    | grep -q '"ssh-mldsa44-ed25519" "hybrid@luft" "SHA256:' \
     || fail "AuthorizedKeys doesn't list the key: $(as_person busctl call "$name" "$path" "$name" AuthorizedKeys)"
-  say "ok: a key added over D-Bus lands in the account's own authorized_keys, labelled for sshd"
+  say "ok: keys added over D-Bus land in the account's own authorized_keys, labelled for sshd"
 }
 
 held_back() {
@@ -162,6 +171,7 @@ who_signs_in() {
   chown -R "$stranger:" "/home/$stranger/.ssh"
   restorecon -R /root/.ssh "/home/$stranger/.ssh"
   expect works "signing in with an added key" with_key "$person"
+  expect works "signing in with an ML-DSA-44 + Ed25519 key" with_hybrid_key "$person"
   expect refused "an account nobody let in, even with a key" with_key "$stranger"
   held_back || fail "the right key still works after many refused attempts from the same address"
   journalctl -b -u sshd --no-pager -o cat | grep -q "10.0.2.2/32: activating ipv4 penalty" || fail "sshd didn't say it held back the address"

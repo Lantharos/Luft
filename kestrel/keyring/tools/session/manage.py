@@ -37,7 +37,7 @@ def exercise_management(session, check, login):
         "another program has to confirm again",
     )
 
-    made = session.manager("generate", "Spare")
+    made = session.manager("generate", "Spare", "ed25519")
     before = len(confirmations())
     check(
         session.manager("remove", made) == "org.freedesktop.DBus.Error.AccessDenied"

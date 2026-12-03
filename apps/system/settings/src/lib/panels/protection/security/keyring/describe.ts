@@ -1,7 +1,7 @@
 import { t } from '@luft/i18n';
 import type { AccessEvent, Action, KeyKind, Keyring } from '#lib/bindings.js';
 
-const KINDS: Record<KeyKind, string> = { 'mldsa44-ed25519': 'ML-DSA-44 + Ed25519', ed25519: 'Ed25519', ecdsa: 'ECDSA' };
+export const KINDS: Record<KeyKind, string> = { 'mldsa44-ed25519': 'ML-DSA-44 + Ed25519', ed25519: 'Ed25519', ecdsa: 'ECDSA' };
 
 const ACTIONS: Record<Action, { named: string; unnamed: string }> = {
 	read: { named: 'settings-passwords-history-read', unnamed: 'settings-passwords-history-read-unnamed' },

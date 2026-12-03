@@ -354,7 +354,7 @@ export const commands = {
 	}, options?: CallOptions) => invoke<null>("keyring_ssh_confirm", params, options),
 	keyringSshGenerate: (params: {
 		name: string,
-		chip: boolean,
+		kind: NewKey,
 	}, options?: CallOptions) => invoke<string>("keyring_ssh_generate", params, options),
 	keyringSshLoad: (params: {
 		fingerprint: string,
@@ -1691,6 +1691,8 @@ export type NetworkPolicy = {
 };
 
 export type NetworkType = "home" | "public";
+
+export type NewKey = "ed25519" | "mldsa44-ed25519" | "chip";
 
 export type NewKeyState = "no" | "underway" | "waiting";
 

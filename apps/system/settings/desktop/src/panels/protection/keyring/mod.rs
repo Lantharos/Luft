@@ -29,9 +29,28 @@ struct Forget {
 }
 
 #[derive(Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+enum NewKey {
+    Ed25519,
+    #[serde(rename = "mldsa44-ed25519")]
+    MlDsa44Ed25519,
+    Chip,
+}
+
+impl NewKey {
+    fn kind(&self) -> &'static str {
+        match self {
+            Self::Ed25519 => "ed25519",
+            Self::MlDsa44Ed25519 => "mldsa44-ed25519",
+            Self::Chip => "chip",
+        }
+    }
+}
+
+#[derive(Deserialize, Type)]
 struct Generate {
     name: String,
-    chip: bool,
+    kind: NewKey,
 }
 
 #[derive(Deserialize, Type)]
@@ -109,8 +128,8 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         })
         .command_async(
             "keyring_ssh_generate",
-            |Generate { name, chip }| async move {
-                Ok(bus::call::<_, String>(SSH, "Generate", &(name, chip)).await?)
+            |Generate { name, kind }| async move {
+                Ok(bus::call::<_, String>(SSH, "Generate", &(name, kind.kind())).await?)
             },
         )
         .command_async(

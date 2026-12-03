@@ -501,6 +501,8 @@ settings-passwords-ssh-name-placeholder = For example, work laptop
 settings-passwords-ssh-chip = Keep it in the security chip
 settings-passwords-ssh-chip-description = It can never be copied off this computer, not even by you
 settings-passwords-ssh-chip-unsupported = This computer’s security chip can’t hold SSH keys
+settings-passwords-ssh-type = Kind of key
+settings-passwords-ssh-type-hybrid = Only servers with OpenSSH 10.6 or newer accept it
 settings-passwords-ssh-add = Add key
 
 ## Remote login: signing in to this computer from another device over SSH

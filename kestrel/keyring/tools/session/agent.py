@@ -8,6 +8,7 @@ import subprocess
 import time
 
 POST_QUANTUM = "mlkem768x25519-sha256"
+ED25519 = "ssh-ed25519"
 HYBRID = "ssh-mldsa44-ed25519"
 SIGN_REQUEST = 13
 SIGN_RESPONSE = 14
@@ -61,7 +62,7 @@ def ssh_options(server):
         "IdentitiesOnly": "yes",
         "KexAlgorithms": POST_QUANTUM,
         "HostKeyAlgorithms": HYBRID,
-        "PubkeyAcceptedAlgorithms": HYBRID,
+        "PubkeyAcceptedAlgorithms": f"{HYBRID},{ED25519}",
         "BatchMode": "yes",
         "StrictHostKeyChecking": "no",
         "UserKnownHostsFile": os.path.join(server, "known_hosts"),
@@ -69,8 +70,8 @@ def ssh_options(server):
     return [argument for name, value in options.items() for argument in ("-o", f"{name}={value}")]
 
 
-def signs_in(environment, folder, public_key):
-    server = os.path.join(folder, "server")
+def signs_in(environment, folder, public_key, algorithm):
+    server = os.path.join(folder, f"server-{algorithm}")
     os.makedirs(server)
     host_key = os.path.join(server, "host")
     subprocess.run(["ssh-keygen", "-q", "-t", "mldsa44-ed25519", "-N", "", "-f", host_key], check=True)
@@ -81,7 +82,7 @@ def signs_in(environment, folder, public_key):
         output.write(
             f"Port {port}\nListenAddress 127.0.0.1\nHostKey {host_key}\nPidFile none\n"
             f"UsePAM no\nStrictModes no\nAuthorizedKeysFile {server}/authorized_keys\n"
-            f"KexAlgorithms {POST_QUANTUM}\nHostKeyAlgorithms {HYBRID}\nPubkeyAcceptedAlgorithms {HYBRID}\n"
+            f"KexAlgorithms {POST_QUANTUM}\nHostKeyAlgorithms {HYBRID}\nPubkeyAcceptedAlgorithms {algorithm}\n"
         )
     sshd = subprocess.Popen(["/usr/sbin/sshd", "-D", "-e", "-f", config], stderr=subprocess.PIPE, text=True)
     try:
@@ -205,12 +206,12 @@ def exercise_agent(session, check, login):
     )
 
     asked = len(session.confirmations())
-    made = session.manager("generate", "Laptop")
+    made = session.manager("generate", "Laptop", "ed25519")
     check(made.startswith("SHA256:"), "Settings makes a new key in the keyring")
     line = session.manager("public", made)
     check(
-        line.startswith("ssh-mldsa44-ed25519 ") and line.endswith(" Laptop"),
-        "Settings makes post-quantum keys and shows their public half",
+        line.startswith("ssh-ed25519 ") and line.endswith(" Laptop"),
+        "Settings makes Ed25519 keys and shows their public half",
     )
     check(
         "Laptop" in session.manager("keys").split(",") and len(session.confirmations()) == asked,
@@ -222,12 +223,24 @@ def exercise_agent(session, check, login):
     script(access="allow", remember=True)
     check(signs(environment, folder, generated, "generated"), "a key made by Settings signs")
     check(
-        signs_in(environment, folder, generated),
-        "a key made by Settings signs in to an SSH server that only takes post-quantum keys",
+        signs_in(environment, folder, generated, ED25519),
+        "an Ed25519 key made by Settings signs in over post-quantum key exchange",
     )
     check(
         not requests("access")[-1]["request"].get("remember"),
         "a program of yours is never offered to be remembered for a careful key",
+    )
+    hybrid_line = session.manager("public", session.manager("generate", "Desk", "mldsa44-ed25519"))
+    check(
+        hybrid_line.startswith("ssh-mldsa44-ed25519 ") and hybrid_line.endswith(" Desk"),
+        "Settings makes ML-DSA-44 + Ed25519 keys when asked",
+    )
+    hybrid = os.path.join(folder, "hybrid.pub")
+    with open(hybrid, "w") as output:
+        output.write(hybrid_line + "\n")
+    check(
+        signs_in(environment, folder, hybrid, HYBRID),
+        "an ML-DSA-44 + Ed25519 key made by Settings signs in to a server that only takes those",
     )
 
     subprocess.run(["ssh-add", "-q", "-d", generated], env=environment, check=True, capture_output=True)

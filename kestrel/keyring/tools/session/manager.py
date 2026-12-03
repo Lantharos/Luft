@@ -41,7 +41,7 @@ if action == "history":
 elif action == "history-twice":
     sys.stdout.write(f"{history()}|{history()}")
 elif action == "generate":
-    sys.stdout.write(ssh("Generate", "(sb)", (sys.argv[2], False), "(s)"))
+    sys.stdout.write(ssh("Generate", "(ss)", (sys.argv[2], sys.argv[3]), "(s)"))
 elif action == "public":
     sys.stdout.write(ssh("PublicKey", "(s)", (sys.argv[2],), "(s)"))
 elif action == "keys":

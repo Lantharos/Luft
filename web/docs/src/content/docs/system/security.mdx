@@ -133,8 +133,8 @@ Remote login lets you sign in to this computer from another device with SSH, to 
 
 Turning it on needs an administrator, because anyone with a key you add can then control the computer as you: open your files, run programs and change what you can change. At first only your account can sign in, only from devices on home networks, and only with a key, never a password or as root.
 
-1. On the device you'll connect from, make a key if it has none, with `ssh-keygen -t mldsa44-ed25519`. If its OpenSSH is older than 10.6, use `ssh-keygen -t ed25519`.
-2. In Settings, choose **Add a key** and paste its public key, or choose the `.pub` file, such as `id_mldsa44_ed25519.pub`. Never add the file without `.pub`: that's the private key, and it stays on the other device.
+1. On the device you'll connect from, make a key if it has none, with `ssh-keygen -t ed25519`. With OpenSSH 10.6 or newer on both sides, `ssh-keygen -t mldsa44-ed25519` also works.
+2. In Settings, choose **Add a key** and paste its public key, or choose the `.pub` file, such as `id_ed25519.pub`. Never add the file without `.pub`: that's the private key, and it stays on the other device.
 3. Connect with the command the page shows, such as `ssh anna@annas-laptop.local`, or with one of the addresses it lists.
 
 The connection is protected against quantum computers, so the other device needs OpenSSH 8.5 or newer, or an app that supports `mlkem768x25519-sha256` or `sntrup761x25519-sha512`.

@@ -15,7 +15,9 @@ use luft_keyring_vault::{Action, SshKey};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{UnixListener, UnixStream};
 
-pub use keys::{fingerprint, generate_in_chip, generate_software, kind, openssh_line};
+pub use keys::{
+    fingerprint, generate_ed25519, generate_hybrid, generate_in_chip, kind, openssh_line,
+};
 pub use session::Session;
 
 use crate::daemon::Daemon;

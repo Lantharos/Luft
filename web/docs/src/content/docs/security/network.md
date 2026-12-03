@@ -22,6 +22,8 @@ Connections to Luft's own servers, `luft.computer`, `schelf.store` and `pult.sh`
 
 SSH from the computer only agrees on `mlkem768x25519-sha256` or `sntrup761x25519-sha512`, set in `/etc/ssh/ssh_config.d/05-luft.conf`, which also prefers `ssh-mldsa44-ed25519` host and user keys. A `Host` block in `~/.ssh/config` is read first, so it can name a classic key exchange for one server.
 
+New SSH keys from Settings are Ed25519 unless you choose ML-DSA-44 + Ed25519. GitHub, GitLab and nearly every server take only Ed25519, ECDSA or RSA keys, and "record now, decrypt later" is about key exchange, which is already post-quantum. A signature only has to hold while you sign in, so a quantum computer built later can't use one from today.
+
 WireGuard's handshake is X25519 alone. A preshared key mixes a secret both sides already have into it, which keeps recorded traffic safe from a quantum computer. NetworkManager keeps it with the connection's other secrets, and Settings warns about a WireGuard connection whose peers have none.
 
 ## The firewall
@@ -72,7 +74,7 @@ Luft's defaults, `/etc/ssh/sshd_config.d/05-luft.conf`, come before Fedora's fil
 
 - only post-quantum key exchange, `mlkem768x25519-sha256` and `sntrup761x25519-sha512`, so a client without either can't connect;
 - an `ssh-mldsa44-ed25519` host key, which `sshd-keygen-mldsa44-ed25519.service` makes the first time sshd starts, and the Ed25519 one for clients older than OpenSSH 10.6;
-- `ssh-mldsa44-ed25519` keys taken for sign-in, as well as the ones the crypto policy allows;
+- `ssh-mldsa44-ed25519` keys taken for sign-in, as well as Ed25519, ECDSA and RSA ones;
 - keys only, no passwords, keyboard-interactive or GSSAPI, no RSA keys under 2048 bits, no root;
 - 4 tries and 30 seconds to sign in, new connections turned away once 10 are still signing in;
 - no X11 forwarding, and connections that stop answering are ended after 3 minutes;

@@ -10,7 +10,8 @@ use zbus::{fdo, interface};
 use super::{PATH, confirmed, yours};
 use crate::daemon::Daemon;
 use crate::services::ssh::{
-    fingerprint, generate_in_chip, generate_software, kind, openssh_line, socket_path,
+    fingerprint, generate_ed25519, generate_hybrid, generate_in_chip, kind, openssh_line,
+    socket_path,
 };
 
 pub struct Ssh {
@@ -80,14 +81,19 @@ impl Ssh {
     async fn generate(
         &self,
         name: String,
-        chip: bool,
+        kind: &str,
         #[zbus(header)] header: Header<'_>,
     ) -> fdo::Result<String> {
         yours(&self.daemon, &header).await?;
-        let key = if chip {
-            generate_in_chip(name).await.map_err(fdo::Error::Failed)?
-        } else {
-            generate_software(name)
+        let key = match kind {
+            "ed25519" => generate_ed25519(name),
+            "mldsa44-ed25519" => generate_hybrid(name),
+            "chip" => generate_in_chip(name).await.map_err(fdo::Error::Failed)?,
+            _ => {
+                return Err(fdo::Error::InvalidArgs(format!(
+                    "No such kind of key: {kind}"
+                )));
+            }
         };
         let made = fingerprint(&key.public);
         self.daemon

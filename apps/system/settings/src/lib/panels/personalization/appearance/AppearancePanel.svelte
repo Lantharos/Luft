@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { commands } from '#lib/bindings.js';
 	import ExtensionRows from '#lib/panels/personalization/extensions/ExtensionRows.svelte';
-	import MessageContent from '#lib/panels/protection/privacy/MessageContent.svelte';
+	import MessageContent from './MessageContent.svelte';
 	import { t } from '@luft/i18n';
 	import Image from '@luft/symbols/icons/image';
 	import Layers from '@luft/symbols/icons/layers';

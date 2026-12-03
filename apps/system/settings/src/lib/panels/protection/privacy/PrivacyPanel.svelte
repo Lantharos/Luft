@@ -9,13 +9,11 @@
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import { days, including } from './format';
 	import CrashReports from './CrashReports.svelte';
-	import MessageContent from './MessageContent.svelte';
 	import SharingPage from './sharing/SharingPage.svelte';
 
 	type Screensaver = { 'lock-enabled': boolean; 'lock-delay': number };
 	type Session = { 'idle-delay': number };
 	type Location = { enabled: boolean };
-	type Notifications = { 'show-in-lock-screen': boolean };
 	type Lookups = { 'online-lookups': boolean };
 	type Housekeeping = { 'remove-old-screenshots': boolean };
 	type Privacy = {
@@ -31,7 +29,6 @@
 	const screensaver = useSettings<Screensaver>('org.gnome.desktop.screensaver', ['lock-enabled', 'lock-delay']);
 	const session = useSettings<Session>('org.gnome.desktop.session', ['idle-delay']);
 	const location = useSettings<Location>('org.gnome.system.location', ['enabled']);
-	const notifications = useSettings<Notifications>('org.gnome.desktop.notifications', ['show-in-lock-screen']);
 	const lookups = useSettings<Lookups>(KESTREL_SCHEMA, ['online-lookups']);
 	const housekeeping = useSettings<Housekeeping>('com.lantharos.kestrel.housekeeping', ['remove-old-screenshots']);
 	const privacy = useSettings<Privacy>('org.gnome.desktop.privacy', [
@@ -58,7 +55,6 @@
 
 	let idle = $derived(session.values['idle-delay'] ?? 0);
 	let locking = $derived(screensaver.values['lock-enabled'] ?? true);
-	let lockScreen = $derived(notifications.values['show-in-lock-screen'] ?? true);
 	let locating = $derived(location.values.enabled ?? false);
 	let camera = $derived(!(privacy.values['disable-camera'] ?? false));
 	let remembering = $derived(privacy.values['remember-recent-files'] ?? true);
@@ -98,10 +94,6 @@
 			onchange={(seconds) => screensaver.set('lock-delay', seconds)}
 		/>
 	</Row>
-	<Row title={t('settings-notifications-show-lock-screen')}>
-		<Switch label={t('settings-notifications-show-lock-screen')} checked={lockScreen} onchange={(on) => notifications.set('show-in-lock-screen', on)} />
-	</Row>
-	<MessageContent {lockScreen} />
 </Section>
 
 <Section title={t('settings-privacy-app-access')}>

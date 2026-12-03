@@ -10536,7 +10536,6 @@ dependencies = [
  "aws-lc-rs",
  "log",
  "once_cell",
- "ring",
  "rustls-pki-types",
  "rustls-webpki",
  "subtle",
@@ -10635,8 +10634,8 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sabine"
-version = "0.117.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.117#1ce8419814e25184d6025e89a80e244649d30406"
+version = "0.118.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.118#a0ec4fc9630e80c54cea30d4c083f43f2b6e8a11"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -10706,8 +10705,8 @@ dependencies = [
 
 [[package]]
 name = "sabine-bridge"
-version = "0.117.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.117#1ce8419814e25184d6025e89a80e244649d30406"
+version = "0.118.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.118#a0ec4fc9630e80c54cea30d4c083f43f2b6e8a11"
 dependencies = [
  "serde",
  "serde_json",
@@ -10718,8 +10717,8 @@ dependencies = [
 
 [[package]]
 name = "sabine-dialog"
-version = "0.117.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.117#1ce8419814e25184d6025e89a80e244649d30406"
+version = "0.118.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.118#a0ec4fc9630e80c54cea30d4c083f43f2b6e8a11"
 dependencies = [
  "bytemuck",
  "glyphon",
@@ -10734,8 +10733,8 @@ dependencies = [
 
 [[package]]
 name = "sabine-host"
-version = "0.117.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.117#1ce8419814e25184d6025e89a80e244649d30406"
+version = "0.118.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.118#a0ec4fc9630e80c54cea30d4c083f43f2b6e8a11"
 dependencies = [
  "sabine-bridge",
  "sabine-runtime",
@@ -10746,8 +10745,8 @@ dependencies = [
 
 [[package]]
 name = "sabine-platform"
-version = "0.117.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.117#1ce8419814e25184d6025e89a80e244649d30406"
+version = "0.118.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.118#a0ec4fc9630e80c54cea30d4c083f43f2b6e8a11"
 dependencies = [
  "block2 0.6.2",
  "dispatch2",
@@ -10777,13 +10776,14 @@ dependencies = [
 
 [[package]]
 name = "sabine-runtime"
-version = "0.117.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.117#1ce8419814e25184d6025e89a80e244649d30406"
+version = "0.118.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.118#a0ec4fc9630e80c54cea30d4c083f43f2b6e8a11"
 dependencies = [
  "bzip2",
  "flate2",
  "getrandom 0.4.3",
  "libc",
+ "rustls",
  "serde",
  "serde_json",
  "sha1",
@@ -10798,9 +10798,10 @@ dependencies = [
 
 [[package]]
 name = "sabine-service"
-version = "0.117.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.117#1ce8419814e25184d6025e89a80e244649d30406"
+version = "0.118.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.118#a0ec4fc9630e80c54cea30d4c083f43f2b6e8a11"
 dependencies = [
+ "aws-lc-rs",
  "base64 0.23.1",
  "clap",
  "dirs",
@@ -10820,7 +10821,6 @@ dependencies = [
  "sha2",
  "thiserror 2.0.21",
  "toml 1.1.8+spec-1.1.0",
- "ureq",
  "windows",
 ]
 

@@ -1,11 +1,14 @@
 import base64
 import os
+import shutil
 import signal
 import socket
 import struct
 import subprocess
 import time
 
+POST_QUANTUM = "mlkem768x25519-sha256"
+HYBRID = "ssh-mldsa44-ed25519"
 SIGN_REQUEST = 13
 SIGN_RESPONSE = 14
 
@@ -45,6 +48,58 @@ def signs(environment, folder, public_key, name):
             check=False,
         )
     return verified.returncode == 0
+
+
+def free_port():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def ssh_options(server):
+    options = {
+        "IdentitiesOnly": "yes",
+        "KexAlgorithms": POST_QUANTUM,
+        "HostKeyAlgorithms": HYBRID,
+        "PubkeyAcceptedAlgorithms": HYBRID,
+        "BatchMode": "yes",
+        "StrictHostKeyChecking": "no",
+        "UserKnownHostsFile": os.path.join(server, "known_hosts"),
+    }
+    return [argument for name, value in options.items() for argument in ("-o", f"{name}={value}")]
+
+
+def signs_in(environment, folder, public_key):
+    server = os.path.join(folder, "server")
+    os.makedirs(server)
+    host_key = os.path.join(server, "host")
+    subprocess.run(["ssh-keygen", "-q", "-t", "mldsa44-ed25519", "-N", "", "-f", host_key], check=True)
+    shutil.copy(public_key, os.path.join(server, "authorized_keys"))
+    port = free_port()
+    config = os.path.join(server, "sshd_config")
+    with open(config, "w") as output:
+        output.write(
+            f"Port {port}\nListenAddress 127.0.0.1\nHostKey {host_key}\nPidFile none\n"
+            f"UsePAM no\nStrictModes no\nAuthorizedKeysFile {server}/authorized_keys\n"
+            f"KexAlgorithms {POST_QUANTUM}\nHostKeyAlgorithms {HYBRID}\nPubkeyAcceptedAlgorithms {HYBRID}\n"
+        )
+    sshd = subprocess.Popen(["/usr/sbin/sshd", "-D", "-e", "-f", config], stderr=subprocess.PIPE, text=True)
+    try:
+        for line in sshd.stderr:
+            if "Server listening" in line:
+                break
+        signed_in = subprocess.run(
+            ["ssh", "-F", "none", "-p", str(port), "-i", public_key, *ssh_options(server), "127.0.0.1", "echo signed in"],
+            env=environment,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    finally:
+        sshd.terminate()
+        sshd.wait()
+    return signed_in.stdout.strip() == "signed in"
 
 
 def agent_pid(environment):
@@ -88,14 +143,17 @@ def exercise_agent(session, check, login):
     )
     folder = os.path.join(session.root, "ssh")
     os.makedirs(folder)
-    for kind in ("ed25519", "ecdsa"):
+    for kind in ("ed25519", "ecdsa", "mldsa44-ed25519"):
         key = os.path.join(folder, kind)
         subprocess.run(["ssh-keygen", "-q", "-t", kind, "-N", "", "-C", f"{kind} key", "-f", key], check=True)
         subprocess.run(["ssh-add", "-q", key], env=environment, check=True, capture_output=True)
         os.remove(key)
         check(signs(environment, folder, key + ".pub", kind), f"the agent signs with an added {kind} key")
     listed = subprocess.run(["ssh-add", "-l"], env=environment, capture_output=True, text=True, check=False).stdout
-    check("ed25519 key" in listed and "ecdsa key" in listed, "the agent lists the keys it keeps")
+    check(
+        all(f"{kind} key" in listed for kind in ("ed25519", "ecdsa", "mldsa44-ed25519")),
+        "the agent lists the keys it keeps",
+    )
 
     def public_keys():
         return subprocess.run(
@@ -150,7 +208,10 @@ def exercise_agent(session, check, login):
     made = session.manager("generate", "Laptop")
     check(made.startswith("SHA256:"), "Settings makes a new key in the keyring")
     line = session.manager("public", made)
-    check(line.startswith("ssh-ed25519 ") and line.endswith(" Laptop"), "Settings shows a key's public half")
+    check(
+        line.startswith("ssh-mldsa44-ed25519 ") and line.endswith(" Laptop"),
+        "Settings makes post-quantum keys and shows their public half",
+    )
     check(
         "Laptop" in session.manager("keys").split(",") and len(session.confirmations()) == asked,
         "making and listing keys doesn't ask you to confirm it's you",
@@ -160,6 +221,10 @@ def exercise_agent(session, check, login):
         output.write(line + "\n")
     script(access="allow", remember=True)
     check(signs(environment, folder, generated, "generated"), "a key made by Settings signs")
+    check(
+        signs_in(environment, folder, generated),
+        "a key made by Settings signs in to an SSH server that only takes post-quantum keys",
+    )
     check(
         not requests("access")[-1]["request"].get("remember"),
         "a program of yours is never offered to be remembered for a careful key",

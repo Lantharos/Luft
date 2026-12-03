@@ -13,12 +13,13 @@ cbc.workspace = true
 crypto-bigint.workspace = true
 ed25519-dalek.workspace = true
 futures-util.workspace = true
-getrandom.workspace = true
+getrandom = { workspace = true, features = ["sys_rng"] }
 hkdf.workspace = true
 libc.workspace = true
 luft-dbus-macros.workspace = true
 luft-identity.workspace = true
 luft-shelter.workspace = true
+ml-dsa = { workspace = true, features = ["alloc", "rand_core", "zeroize"] }
 p256 = { workspace = true, features = ["ecdsa", "std"] }
 rustix = { workspace = true, features = ["fs", "mm", "net", "pipe", "process"] }
 serde.workspace = true

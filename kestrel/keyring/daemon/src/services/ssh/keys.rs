@@ -7,6 +7,7 @@ use p256::ecdsa::{Signature, SigningKey as EcdsaKey};
 use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
+use super::hybrid;
 use super::wire::{Reader, Writer};
 use crate::unlocking::link;
 
@@ -20,6 +21,7 @@ pub fn kind(public: &[u8]) -> &'static str {
     match Reader::new(public).string() {
         Some(name) if name == ED25519.as_bytes() => "ed25519",
         Some(name) if name == ECDSA.as_bytes() => "ecdsa",
+        Some(name) if name == hybrid::NAME.as_bytes() => "mldsa44-ed25519",
         _ => "unknown",
     }
 }
@@ -66,13 +68,11 @@ fn ed25519_seed(bytes: &[u8]) -> Option<Zeroizing<[u8; SEED]>> {
 }
 
 pub fn generate_software(comment: String) -> SshKey {
-    let mut seed = Zeroizing::new([0; SEED]);
-    getrandom::fill(&mut *seed).expect("the kernel's random generator is always available");
-    let signing = SigningKey::from_bytes(&seed);
+    let (public, private) = hybrid::generate();
     SshKey {
         comment,
-        public: ed25519_public(&signing),
-        private: SshPrivate::Software(Secret::copy_of(&*seed)),
+        public,
+        private: SshPrivate::Software(private),
         confirm: true,
         added: now(),
     }
@@ -112,6 +112,10 @@ pub fn parse_added(body: &[u8]) -> Option<(SshKey, Reader<'_>)> {
         let seed = ed25519_seed(pair.get(..SEED)?)?;
         let signing = SigningKey::from_bytes(&seed);
         (ed25519_public(&signing), Secret::copy_of(&*seed))
+    } else if name == hybrid::NAME.as_bytes() {
+        reader.string()?;
+        let private = reader.string()?;
+        (hybrid::public(private)?, Secret::copy_of(private))
     } else if name == ECDSA.as_bytes() {
         (reader.string()? == CURVE.as_bytes()).then_some(())?;
         let point = reader.string()?;
@@ -147,6 +151,9 @@ pub async fn sign(key: &SshKey, data: &[u8]) -> Option<Vec<u8>> {
                     .string(&signature.to_bytes())
                     .bytes,
             )
+        }
+        SshPrivate::Software(secret) if kind(&key.public) == "mldsa44-ed25519" => {
+            hybrid::sign(secret.expose(), data)
         }
         SshPrivate::Software(secret) => {
             let signature: Signature = EcdsaKey::from_slice(secret.expose()).ok()?.sign(data);

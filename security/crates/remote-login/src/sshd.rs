@@ -4,10 +4,9 @@ use crate::keys::PublicKey;
 
 const SERVICE: &str = "sshd.service";
 const SYSTEMCTL: &str = "/usr/bin/systemctl";
-const HOST_KEYS: [&str; 3] = [
+const HOST_KEYS: [&str; 2] = [
+    "/etc/ssh/ssh_host_mldsa44_ed25519_key.pub",
     "/etc/ssh/ssh_host_ed25519_key.pub",
-    "/etc/ssh/ssh_host_ecdsa_key.pub",
-    "/etc/ssh/ssh_host_rsa_key.pub",
 ];
 
 async fn systemctl(arguments: &[&str]) -> Result<(), String> {

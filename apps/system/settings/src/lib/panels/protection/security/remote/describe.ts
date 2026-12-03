@@ -2,6 +2,7 @@ import { t } from '@luft/i18n';
 import type { AuthorizedKey, RemoteLogin } from '#lib/bindings.js';
 
 const ALGORITHMS: [string, string][] = [
+	['mldsa44-ed25519', 'ML-DSA-44 + Ed25519'],
 	['ed25519', 'Ed25519'],
 	['ecdsa', 'ECDSA'],
 	['rsa', 'RSA']

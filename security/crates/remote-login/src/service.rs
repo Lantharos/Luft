@@ -305,7 +305,7 @@ impl RemoteLogin {
             Error::InvalidArgs(if key.contains(PRIVATE_KEY) {
                 "This is a private key, which never leaves the device it belongs to. Add the .pub file next to it instead".into()
             } else {
-                "This isn't an SSH public key. One starts with ssh-ed25519, ecdsa-sha2 or ssh-rsa, as in a .pub file".into()
+                "This isn't an SSH public key. One starts with ssh-mldsa44-ed25519, ssh-ed25519, ecdsa-sha2 or ssh-rsa, as in a .pub file".into()
             })
         })?;
         if key.is_short() {

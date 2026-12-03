@@ -73,7 +73,7 @@ accounts() {
     echo "$account:$password" | chpasswd
   done
   echo "root:$password" | chpasswd
-  ssh-keygen -q -t ed25519 -N '' -C "check@luft" -f "$key"
+  ssh-keygen -q -t mldsa44-ed25519 -N '' -C "check@luft" -f "$key"
 }
 
 home_network() {
@@ -114,8 +114,8 @@ RULES
   firewall_ports | grep -q '22 "tcp" "home"' || fail "port 22 isn't open on home networks: $(firewall_ports)"
   local listed fingerprint
   listed="$(property HostKeys)"
-  fingerprint="$(ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub | cut -d' ' -f2)"
-  grep -q "\"ssh-ed25519\" \"$fingerprint\"" <<< "$listed" || fail "HostKeys $listed doesn't name $fingerprint"
+  fingerprint="$(ssh-keygen -lf /etc/ssh/ssh_host_mldsa44_ed25519_key.pub | cut -d' ' -f2)"
+  grep -q "\"ssh-mldsa44-ed25519\" \"$fingerprint\"" <<< "$listed" || fail "HostKeys $listed doesn't name $fingerprint"
   say "ok: an administrator turns it on for themselves, with the host keys to check"
 }
 
@@ -125,7 +125,8 @@ effective() {
   local settings
   settings="$(sshd -T)"
   for line in "permitrootlogin no" "passwordauthentication no" "kbdinteractiveauthentication no" "maxauthtries 4" \
-    "allowusers $person" "x11forwarding no" "logingracetime 30"; do
+    "allowusers $person" "x11forwarding no" "logingracetime 30" \
+    "kexalgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com"; do
     grep -qix "$line" <<< "$settings" || fail "sshd -T doesn't say $line: $(grep -i "^${line%% *} " <<< "$settings")"
   done
   grep -qi "^persourcepenalties .*authfail:30\.0* .*max:3600" <<< "$settings" || fail "per-source penalties aren't on: $(grep -i '^persourcepenalties' <<< "$settings")"
@@ -141,7 +142,7 @@ keys() {
   [[ "$(stat -c '%a %U' "$folder/authorized_keys")" == "600 $person" ]] || fail "authorized_keys is $(stat -c '%a %U' "$folder/authorized_keys")"
   [[ "$(stat -c %C "$folder")" == *:ssh_home_t:* && "$(stat -c %C "$folder/authorized_keys")" == *:ssh_home_t:* ]] \
     || fail "the keys aren't labelled ssh_home_t: $(stat -c %C "$folder" "$folder/authorized_keys")"
-  as_person busctl call "$name" "$path" "$name" AuthorizedKeys | grep -q '"ssh-ed25519" "check@luft" "SHA256:' \
+  as_person busctl call "$name" "$path" "$name" AuthorizedKeys | grep -q '"ssh-mldsa44-ed25519" "check@luft" "SHA256:' \
     || fail "AuthorizedKeys doesn't list the key: $(as_person busctl call "$name" "$path" "$name" AuthorizedKeys)"
   say "ok: a key added over D-Bus lands in the account's own authorized_keys, labelled for sshd"
 }

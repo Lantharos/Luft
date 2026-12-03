@@ -37,6 +37,8 @@ enum Action {
 #[derive(Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
 enum KeyKind {
+    #[serde(rename = "mldsa44-ed25519")]
+    MlDsa44Ed25519,
     Ed25519,
     Ecdsa,
 }

@@ -2,7 +2,8 @@ use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, STANDARD_NO_PAD};
 use sha2::{Digest, Sha256};
 
-const KINDS: [&str; 7] = [
+const KINDS: [&str; 8] = [
+    "ssh-mldsa44-ed25519",
     "ssh-ed25519",
     "sk-ssh-ed25519@openssh.com",
     "ecdsa-sha2-nistp256",

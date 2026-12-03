@@ -32,13 +32,12 @@ export function publishRemoteLogin(publish: Publish, calls: string[], login: Gio
     PublicNetworks: false,
     Accounts: ['mara'],
     HostKeys: [
+      ['ssh-mldsa44-ed25519', 'SHA256:Pq2Lw8Hn5Rt1Yx7Kb4Mv9Cz3Dg6Js0Fa+Ue/Wo2Ti8s'],
       ['ssh-ed25519', 'SHA256:kD3x9mQ7vR2pL8nW4tY6uB1cE5hJ0aZsFgXoVi+Nq0M'],
-      ['ecdsa-sha2-nistp256', 'SHA256:Pq2Lw8Hn5Rt1Yx7Kb4Mv9Cz3Dg6Js0Fa+Ue/Wo2Ti8s'],
-      ['ssh-rsa', 'SHA256:Xe7Ub3Ni9Ko1Lp5Qm2Rs8Tv4Wy6Zc0Ad/Bf+Gh3Jk7l'],
     ],
   };
   const keys: [string, string, string][] = [
-    ['ssh-ed25519', 'mara@phone', 'SHA256:Z8kq2T1vXn4pR6sW9yB3cM5hL0dF7gJaQeUoIiVtYw4'],
+    ['ssh-mldsa44-ed25519', 'mara@phone', 'SHA256:Z8kq2T1vXn4pR6sW9yB3cM5hL0dF7gJaQeUoIiVtYw4'],
     ['sk-ssh-ed25519@openssh.com', 'mara@work-laptop', 'SHA256:Hc5Nm1Qa8Rw3Ls6Tx9Vb2Yd4Fg7Jk0Pz+Ue/Oi5Xr2c'],
   ];
   const remote = publish(REMOTE_LOGIN, {

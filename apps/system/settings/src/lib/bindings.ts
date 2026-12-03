@@ -1486,7 +1486,7 @@ export type Joining = {
 	text: string,
 };
 
-export type KeyKind = "ed25519" | "ecdsa";
+export type KeyKind = "mldsa44-ed25519" | "ed25519" | "ecdsa";
 
 /**
  *  Whether a key counts, must be added again so the organization can check its model, or

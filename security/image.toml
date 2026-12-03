@@ -7,7 +7,7 @@ part = "boot"
 "/usr/lib/systemd/system-generators/" = ["remoted-generator", "trustd-drives-generator"]
 
 [files]
-"/usr/lib/systemd/system/" = ["data/apps/appguard.service", "data/firewall/shield-base.service", "data/firewall/shield.service", "data/remote-login/remoted.service", "data/remote-login/remoted-policy.path", "data/usb/portguard.service", "data/sign-in/luft-sign-in.service", "data/sign-in/luft-sign-in.socket", "data/trust/systemd/*"]
+"/usr/lib/systemd/system/" = ["data/apps/appguard.service", "data/firewall/shield-base.service", "data/firewall/shield.service", "data/remote-login/remoted.service", "data/remote-login/remoted-policy.path", "data/remote-login/sshd-keygen-mldsa44-ed25519.service", "data/usb/portguard.service", "data/sign-in/luft-sign-in.service", "data/sign-in/luft-sign-in.socket", "data/trust/systemd/*"]
 "/usr/share/dbus-1/system-services/" = ["data/remote-login/com.lantharos.RemoteLogin1.service", "data/usb/com.lantharos.UsbProtection1.service", "data/sign-in/com.lantharos.SignIn1.service", "data/trust/com.lantharos.Trust1.service"]
 "/usr/share/dbus-1/system.d/" = ["data/firewall/com.lantharos.Firewall1.conf", "data/remote-login/com.lantharos.RemoteLogin1.conf", "data/usb/com.lantharos.UsbProtection1.conf", "data/sign-in/com.lantharos.SignIn1.conf", "data/trust/com.lantharos.Trust1.conf"]
 "/usr/share/dbus-1/interfaces/" = ["data/firewall/com.lantharos.Firewall1.xml", "data/remote-login/com.lantharos.RemoteLogin1.xml", "data/usb/com.lantharos.UsbProtection1.xml", "data/sign-in/com.lantharos.SignIn1.xml", "data/trust/com.lantharos.Trust1.xml"]
@@ -17,6 +17,7 @@ part = "boot"
 "/usr/lib/tmpfiles.d/trustd.conf" = "data/trust/trustd.tmpfiles"
 "/usr/lib/tmpfiles.d/appguard.conf" = "data/apps/appguard.tmpfiles"
 "/usr/lib/systemd/system/sshd.service.d/remoted.conf" = "data/remote-login/sshd.service.conf"
+"/usr/lib/systemd/system/sshd-keygen.target.d/luft.conf" = "data/remote-login/sshd-keygen.target.conf"
 "/etc/ssh/sshd_config.d/05-luft.conf" = { from = "data/remote-login/05-luft.conf", mode = "600" }
 "/usr/lib/pam.d/polkit-1" = "data/sign-in/pam/polkit-1"
 "/etc/pam.d/sudo" = "data/sign-in/pam/sudo"

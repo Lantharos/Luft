@@ -1,4 +1,5 @@
 mod confirm;
+mod hybrid;
 mod keys;
 mod session;
 mod wire;

@@ -39,6 +39,7 @@
 	"security/data/firewall/shield-base.service": 1.4,
 	"security/data/firewall/shield.service": 1.9,
 	"security/data/remote-login/remoted.service": 1.6,
+	"security/data/remote-login/sshd-keygen-mldsa44-ed25519.service": 1.3,
 	"security/data/sign-in/luft-sign-in.service": 1.2,
 	"security/data/trust/dracut/trustd-encrypt.service": 8.6,
 	"security/data/trust/dracut/trustd-erase.service": 8.6,

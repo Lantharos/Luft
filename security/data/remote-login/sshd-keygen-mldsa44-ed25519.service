@@ -1,0 +1,33 @@
+[Unit]
+Description=OpenSSH ML-DSA-44 and Ed25519 server key generation
+ConditionFileNotEmpty=!/etc/ssh/ssh_host_mldsa44_ed25519_key
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ssh-keygen -q -t mldsa44-ed25519 -C "" -N "" -f /etc/ssh/ssh_host_mldsa44_ed25519_key
+ExecStartPost=/usr/sbin/restorecon /etc/ssh/ssh_host_mldsa44_ed25519_key /etc/ssh/ssh_host_mldsa44_ed25519_key.pub
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/etc/ssh
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProcSubset=pid
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_FOWNER CAP_MAC_ADMIN

@@ -38,8 +38,18 @@ Every request is tied to the app that made it.
 ## SSH keys
 
 - Keys you add with `ssh-add` are kept in the keyring. `ssh-add -c` asks before each use, and a fingerprint can answer.
-- Settings creates new keys. With a TPM, a key can live in the chip, where it can't be copied.
+- Settings creates new keys. They're `ssh-mldsa44-ed25519` keys, which combine ML-DSA, made to withstand quantum computers, with Ed25519, and servers need OpenSSH 10.6 or newer to take them. With a TPM, a key can live in the chip instead, where it can't be copied, as an ECDSA P-256 key.
+- For a server with an older OpenSSH, make an Ed25519 key with `ssh-keygen -t ed25519` and add it with `ssh-add`.
 - **Copy the public key** puts it on the clipboard for a server or Git host.
+
+## Connecting to other computers
+
+`ssh` only agrees on key exchange that quantum computers can't break, `mlkem768x25519-sha256` or `sntrup761x25519-sha512`, so a recorded session can't be decrypted later. Servers with OpenSSH 8.5 or newer have one of them. To reach an older server anyway, name it in `~/.ssh/config`:
+
+```
+Host old.example.com
+    KexAlgorithms mlkem768x25519-sha256,curve25519-sha256
+```
 
 ## GnuPG
 

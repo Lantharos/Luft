@@ -14,6 +14,16 @@ Luft shows itself to other devices only on networks someone called home, and let
 - Luft doesn't answer LLMNR, where anyone on the network could answer a lookup and pose as another computer to catch sign-ins. Names still resolve through mDNS, `name.local`, which Avahi answers.
 - Weather for extensions and Gust's currency rates come from Luft's own site, `luft.computer/api/weather` and `luft.computer/api/rates`, which pass the question on, so the weather service never sees the computer. Weather requests carry only the position rounded to a tenth of a degree, about ten kilometres, and the site shares one answer between everyone in the same square. Rates take no parameters. Turning off **Weather and currency rates** under Privacy stops both.
 
+## Encrypted connections
+
+Luft's programs speak TLS through rustls on aws-lc-rs, set up in one place, the `luft-tls` crate. Every connection offers `X25519MLKEM768` first, which pairs ML-KEM with X25519, so traffic recorded today stays private even if quantum computers break elliptic curves later. Servers that don't support it still get X25519 or a NIST curve.
+
+Connections to Luft's own servers, `luft.computer`, `schelf.store` and `pult.sh` with their subdomains, carry updates' notes, Schelf and crash reports. They offer only TLS 1.3 with `X25519MLKEM768` or `SecP256r1MLKEM768`, and a server that can't agree on one is refused.
+
+SSH from the computer only agrees on `mlkem768x25519-sha256` or `sntrup761x25519-sha512`, set in `/etc/ssh/ssh_config.d/05-luft.conf`, which also prefers `ssh-mldsa44-ed25519` host and user keys. A `Host` block in `~/.ssh/config` is read first, so it can name a classic key exchange for one server.
+
+WireGuard's handshake is X25519 alone. A preshared key mixes a secret both sides already have into it, which keeps recorded traffic safe from a quantum computer. NetworkManager keeps it with the connection's other secrets, and Settings warns about a WireGuard connection whose peers have none.
+
 ## The firewall
 
 Every Wi-Fi and wired network is home or public, kept with its NetworkManager profile as `connection.zone`, so the choice moves with the profile. A network nobody chose for is public until someone does.
@@ -44,7 +54,7 @@ An administrator at the computer allows an app with their answer alone, when the
 
 Post, Kestrel's way of sending files to devices nearby, uses LocalSend's port 53317. The port is part of the firewall's rules, and opens on home networks only while `kestrel-post` says with `SetPostOpen` that someone may find the computer. The firewall takes that only from Post running from the image in its own `kestrel-post.service`, as [Who an app is](/security/identity/#telling-them-apart) describes.
 
-Post itself only looks for devices and announces itself on the interfaces `HomeInterfaces` on `com.lantharos.Firewall1` lists, and leaves a network the moment it turns public. While only your devices may find the computer, it never announces itself and answers only devices whose TLS client certificate is one of yours; while no one may, it serves nothing and finds devices to send to by asking each address on the local `/24`, which reveals nothing about this computer. Pairing in Settings asks a new device for the six-digit PIN Settings shows, three tries per address. [Post](/desktop/post/) covers using it.
+Post itself only looks for devices and announces itself on the interfaces `HomeInterfaces` on `com.lantharos.Firewall1` lists, and leaves a network the moment it turns public. While only your devices may find the computer, it never announces itself and answers only devices whose TLS client certificate is one of yours. Its own certificate is ECDSA P-384, and its connections prefer `X25519MLKEM768`, falling back to X25519 for LocalSend apps that don't offer it; while no one may, it serves nothing and finds devices to send to by asking each address on the local `/24`, which reveals nothing about this computer. Pairing in Settings asks a new device for the six-digit PIN Settings shows, three tries per address. [Post](/desktop/post/) covers using it.
 
 Extensions that listen name their ports in `extension.toml`, and people agree to them at install. Kestrel hands the firewall the ports of the running extensions with `SetExtensionPorts`, which the firewall takes only from Kestrel, opens for `kestrel.service` alone and on home networks only. The first time a person's Kestrel names a port, the person confirms it, and the answer is kept in `/var/lib/shield/extension-ports`.
 
@@ -58,8 +68,11 @@ Remote login is off on a new computer, and off means nothing waits for SSH at al
 
 `remoted` keeps the choices in `/var/lib/remoted/choices`: whether it's on, whether passwords are allowed, and which accounts may sign in. Living in `/var`, they're the same for every version of the system on the computer, so going back to an older one can't turn SSH back on. At every start, and whenever the choices change, `remoted-generator` decides whether sshd runs. When remote login is off, or the choices can't be read, it masks `sshd.service` from `/run/systemd/generator.early`, which comes before `/etc`, so even an old `/etc` that asks for sshd can't start it. It always masks `sshd.socket` and `sshd@.service`.
 
-Luft's defaults, `/etc/ssh/sshd_config.d/05-luft.conf`, come before Fedora's files, and sshd keeps the first value it reads, so they win while the crypto policy still picks the algorithms:
+Luft's defaults, `/etc/ssh/sshd_config.d/05-luft.conf`, come before Fedora's files, and sshd keeps the first value it reads, so they win over the crypto policy:
 
+- only post-quantum key exchange, `mlkem768x25519-sha256` and `sntrup761x25519-sha512`, so a client without either can't connect;
+- an `ssh-mldsa44-ed25519` host key, which `sshd-keygen-mldsa44-ed25519.service` makes the first time sshd starts, and the Ed25519 one for clients older than OpenSSH 10.6;
+- `ssh-mldsa44-ed25519` keys taken for sign-in, as well as the ones the crypto policy allows;
 - keys only, no passwords, keyboard-interactive or GSSAPI, no RSA keys under 2048 bits, no root;
 - 4 tries and 30 seconds to sign in, new connections turned away once 10 are still signing in;
 - no X11 forwarding, and connections that stop answering are ended after 3 minutes;

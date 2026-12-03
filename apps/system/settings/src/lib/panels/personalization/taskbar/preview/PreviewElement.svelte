@@ -96,7 +96,6 @@
 		height: 3px;
 		border-radius: 1.5px;
 		background: var(--dot);
-		box-shadow: var(--dot-halo);
 		transform: translateX(-50%);
 	}
 

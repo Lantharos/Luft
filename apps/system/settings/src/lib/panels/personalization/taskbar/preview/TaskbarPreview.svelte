@@ -159,7 +159,6 @@
 	const px = (value: number) => `${value * SCALE}px`;
 	const dropShadow = (shadow: Shadow | null) => (shadow ? `drop-shadow(${px(shadow.x)} ${px(shadow.y)} ${px(shadow.blur)} ${shadow.color})` : 'none');
 	const textShadow = (shadow: Shadow | null) => (shadow ? `${px(shadow.x)} ${px(shadow.y)} ${px(shadow.blur)} ${shadow.color}` : 'none');
-	const boxShadow = (shadow: Shadow | null) => (shadow ? `${px(shadow.x)} ${px(shadow.y)} ${px(shadow.blur)} ${px(shadow.spread)} ${shadow.color}` : 'none');
 	const backdrop = (glass: GlassShading | null) =>
 		glass ? `blur(14px) saturate(${glass.saturation}) contrast(${1 - glass.lift * 0.8}) brightness(${1 + glass.lift * 0.8 - glass.dim / 10})` : 'none';
 	const gripOf = (island: ShownIsland): Grip => ({ island: shownArrangement.find((stored) => stored.elements.includes(island.elements[0]))?.spot ?? island.spot });
@@ -191,7 +190,6 @@
 	style:--icon-halo={dropShadow(paint?.iconHalo ?? null)}
 	style:--status-icon-halo={dropShadow(paint?.status.icon ?? null)}
 	style:--status-text-halo={textShadow(paint?.status.text ?? null)}
-	style:--dot-halo={boxShadow(paint?.status.dot ?? null)}
 	style:--radius="{8 + (metrics.height - metrics.button) / 2}px"
 	style:--pad="{(metrics.height - metrics.button) / 2}px"
 >

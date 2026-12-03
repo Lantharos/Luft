@@ -13,7 +13,7 @@ type InkPart = 'ink' | 'soft-halo' | Halo;
 const PLACEHOLDER = /\.kestrel-panel-(ink|soft-halo|status-halo|strong-halo|no-halo)(?![\w-])/;
 
 const css = (shadow: St.Shadow | null): Shadow | null => shadow && {
-  x: shadow.xoffset, y: shadow.yoffset, blur: shadow.blur, spread: shadow.spread, color: shadow.color.to_string(),
+  x: shadow.xoffset, y: shadow.yoffset, blur: shadow.blur, color: shadow.color.to_string(),
 };
 
 const templateFile = (scheme: Scheme) => Gio.File.new_for_uri(`resource:///com/lantharos/kestrel/theme/panel-ink-${scheme}.css`);
@@ -62,7 +62,6 @@ export class SchemeTheme {
     return {
       icon: css(this.node(null, status, St.Icon.$gtype).get_shadow('icon-shadow')),
       text: css(this.node(null, status, St.Label.$gtype).get_shadow('text-shadow')),
-      dot: css(this.node('kestrel-running-dot', panel).get_shadow('box-shadow')),
     };
   }
 

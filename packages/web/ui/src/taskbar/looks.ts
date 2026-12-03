@@ -6,7 +6,6 @@ export interface Shadow {
 	x: number;
 	y: number;
 	blur: number;
-	spread: number;
 	color: string;
 }
 
@@ -19,7 +18,6 @@ export interface GlassShading {
 export interface TaskbarHalos {
 	icon: Shadow | null;
 	text: Shadow | null;
-	dot: Shadow | null;
 }
 
 export interface TaskbarLookPaint {

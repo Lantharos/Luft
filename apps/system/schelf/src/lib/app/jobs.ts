@@ -6,6 +6,7 @@ export function removeJob(app: InstalledApp): Job {
 	if (app.source === 'debian') return { kind: 'removeDeb', package: app.package! };
 	if (app.source === 'system') return { kind: 'removeSystemPackages', packages: [app.id] };
 	if (app.source === 'storeTool') return { kind: 'removeStoreTool', name: app.id };
+	if (app.source === 'folder') return { kind: 'removeFolder', id: app.id };
 	return { kind: 'removeAppImage', id: app.id };
 }
 

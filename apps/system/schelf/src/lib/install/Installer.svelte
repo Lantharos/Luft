@@ -92,7 +92,7 @@
 					{#if install.runError}
 						<p class="line warning mt-2.5"><CircleAlert size={16} />{install.runError}</p>
 					{/if}
-					{#if file?.kind !== 'program'}
+					{#if file?.kind !== 'program' && file?.kind !== 'appFolder'}
 						<button type="button" class="quiet mt-3 -ml-2" onclick={details}>{t('install-details')}</button>
 					{/if}
 				{/if}

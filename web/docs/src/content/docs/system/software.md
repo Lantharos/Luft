@@ -13,6 +13,7 @@ asks:
   - { ask: flatseal, to: full-access }
   - { ask: install appimage, to: appimages }
   - { ask: gear lever, to: appimages }
+  - { ask: install app from tar.gz, to: apps-from-archives }
   - { ask: install deb, to: apps-from-deb-files }
   - { ask: ubuntu app, to: apps-from-deb-files }
   - { ask: install command line tool, to: command-line-tools }
@@ -83,6 +84,10 @@ AppImages run in a sandbox, like Flatpak apps:
 - In Settings → Apps you can give one a drive or a folder, or USB or serial devices, or take away its Downloads folder or the internet, from the next time it opens.
 
 An AppImage that closes right after it starts, or looks for a USB or serial device, may need more. Luft then tells you, and **Review access** opens Schelf, where you can give it full access. With full access it runs as it would without Luft, with the same settings and data it had in its sandbox.
+
+## Apps from archives
+
+Some apps, such as VS Code, Discord or the JetBrains IDEs, come as an archive with the app's folder inside. Open the archive in Rover and, when the folder holds an app, Schelf offers to install it. The folder moves to `~/.local/share/luft/programs` and the app joins Gust with its icon. It runs as you, outside any sandbox, like a program you start yourself, and doesn't update by itself: installing a newer folder replaces the old one.
 
 ## Apps from .deb files
 

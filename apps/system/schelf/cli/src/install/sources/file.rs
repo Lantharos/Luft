@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use luft_i18n::t;
+use luft_software::apps::folder;
 use luft_software::system::repositories::Described;
 use schelf_core::files::{self, OpenedFile};
 use schelf_core::library::sources::CheckedSource;
@@ -22,7 +23,8 @@ const EXTENSIONS: [&str; 6] = [
 /// Whether `target` names a file rather than something to look for: a file
 /// that's there, or a path or file name that isn't a tool's address.
 pub fn named(target: &str) -> bool {
-    if Path::new(target).is_file() {
+    let path = Path::new(target);
+    if path.is_file() || folder::is_app(path) {
         return true;
     }
     let lowered = target.to_lowercase();
@@ -74,6 +76,7 @@ fn job(opened: &OpenedFile) -> Result<Job, String> {
             full_access: false,
         },
         OpenedFile::Deb { path, .. } => Job::InstallDeb { path: path.into() },
+        OpenedFile::AppFolder { path, .. } => Job::InstallFolder { path: path.into() },
         OpenedFile::Program { blocked: true, .. } => {
             return Err(t!(L10N, "cli-file-program-blocked"));
         }
@@ -96,13 +99,14 @@ fn title(opened: &OpenedFile) -> &str {
         OpenedFile::Package { package, .. } => package,
         OpenedFile::AppImage { name, .. }
         | OpenedFile::Deb { name, .. }
+        | OpenedFile::AppFolder { name, .. }
         | OpenedFile::Program { name, .. } => name,
     }
 }
 
 pub fn prepare(target: &str) -> Result<Prepared, String> {
     let path: PathBuf = std::path::absolute(target).map_err(|error| error.to_string())?;
-    if !path.is_file() {
+    if !path.exists() {
         return Err(t!(L10N, "cli-file-missing", path = target));
     }
     let shown = path.to_string_lossy().into_owned();

@@ -3,22 +3,20 @@
 	import { t } from '@luft/i18n';
 	import { basename } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
-	import type { CloudConflict, Drive } from '#lib/bindings.js';
+	import type { CloudConflict, Drive, Provider } from '#lib/bindings.js';
 	import type { FileManager } from '#lib/file-manager/manager.svelte.js';
 	import { marks } from '#lib/utils/marks.js';
 
 	let { manager }: { manager: FileManager } = $props();
 
-	const PROVIDER_NAMES = { onedrive: 'OneDrive', dropbox: 'Dropbox', icloud: 'iCloud Drive', nextcloud: 'Nextcloud' };
+	const PROVIDER_NAMES: Partial<Record<Provider, string>> = { onedrive: 'OneDrive', dropbox: 'Dropbox', icloud: 'iCloud Drive', nextcloud: 'Nextcloud' };
 
 	let notes = $derived(manager.view === 'home' ? manager.cloud.conflictsIn(manager.currentPath) : []);
 
 	function note(drive: Drive, conflict: CloudConflict) {
 		const names = marks({ file: basename(conflict.path), copy: basename(conflict.copy) });
-		const text =
-			drive.provider === 'webdav'
-				? t('rover-cloud-conflict-server', names.args)
-				: t('rover-cloud-conflict', { ...names.args, provider: PROVIDER_NAMES[drive.provider] });
+		const provider = PROVIDER_NAMES[drive.provider];
+		const text = provider ? t('rover-cloud-conflict', { ...names.args, provider }) : t('rover-cloud-conflict-server', names.args);
 		return names.split(text);
 	}
 

@@ -4,7 +4,7 @@ use luft_dbus::runtime::block_on;
 use luft_i18n::t;
 use luft_policy::{AppSource, Policy};
 use luft_software::apps::flatpak::{self, FLATHUB, Installation, Step};
-use luft_software::apps::{appimage, debian, places, startup};
+use luft_software::apps::{appimage, debian, folder, places, startup};
 use luft_software::system::repositories::{self, Draft};
 use luft_software::system::system_packages;
 use luft_software::task::Task;
@@ -71,6 +71,12 @@ pub enum Job {
         reference: String,
     },
     RemoveAppImage {
+        id: String,
+    },
+    InstallFolder {
+        path: PathBuf,
+    },
+    RemoveFolder {
         id: String,
     },
     UpdateFlatpaks {
@@ -149,6 +155,7 @@ impl Job {
             | Self::InstallDeb { .. }
             | Self::AddFlatpakRepo { .. }
             | Self::InstallAppImage { .. }
+            | Self::InstallFolder { .. }
             | Self::InstallSystemPackages { .. }
             | Self::InstallSystemPackageFile { .. }
             | Self::InstallStoreTool { .. } => Action::Install,
@@ -156,6 +163,7 @@ impl Job {
             | Self::RemoveStore { .. }
             | Self::RemoveDeb { .. }
             | Self::RemoveAppImage { .. }
+            | Self::RemoveFolder { .. }
             | Self::RemoveSystemPackages { .. }
             | Self::RemoveRepository { .. }
             | Self::RemoveStoreTool { .. } => Action::Remove,
@@ -234,6 +242,7 @@ impl Job {
                 | Self::InstallDeb { .. }
                 | Self::AddFlatpakRepo { .. }
                 | Self::InstallAppImage { .. }
+                | Self::InstallFolder { .. }
                 | Self::InstallStoreTool { .. }
         )
     }
@@ -311,6 +320,8 @@ impl Job {
                 }
             }
             Self::RemoveAppImage { id } => appimage::remove(id),
+            Self::InstallFolder { path } => folder::install(path, task).map(drop),
+            Self::RemoveFolder { id } => folder::remove(id),
             Self::UpdateFlatpaks {
                 installation,
                 references,

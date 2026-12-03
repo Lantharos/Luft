@@ -2,12 +2,12 @@ use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::OnceLock;
 
 use super::bundle::{self, Bundle};
 use super::declaration::Declaration;
 use super::library::{self, AppImage, IconSize};
+use crate::apps::menu::{self, refresh_icons, refresh_menus, remove_icons, slug};
 use crate::apps::{chromium, startup};
 use crate::progress::Stage;
 use crate::task::{CANCELLED, Task};
@@ -42,25 +42,6 @@ const MAIN_KEYS: [&str; 12] = [
 
 fn failed(error: impl std::fmt::Display) -> String {
     error.to_string()
-}
-
-fn slug(name: &str) -> String {
-    let slug: String = name
-        .chars()
-        .map(|character| {
-            if character.is_ascii_alphanumeric() {
-                character.to_ascii_lowercase()
-            } else {
-                '-'
-            }
-        })
-        .collect();
-    let slug = slug
-        .split('-')
-        .filter(|part| !part.is_empty())
-        .collect::<Vec<_>>()
-        .join("-");
-    if slug.is_empty() { "app".into() } else { slug }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -222,12 +203,12 @@ pub fn integrate(id: &str, executable: &Path, bundle: &Bundle) -> Result<(), Str
     claim(id, executable)?;
     remove_icons(id);
     for icon in &bundle.icons {
-        let folder = library::icons().join(icon.size.folder()).join("apps");
+        let folder = menu::icons().join(icon.size.folder()).join("apps");
         fs::create_dir_all(&folder).map_err(failed)?;
         fs::write(folder.join(format!("{id}.{}", icon.extension)), &icon.bytes).map_err(failed)?;
     }
     refresh_icons();
-    let applications = library::applications();
+    let applications = menu::applications();
     fs::create_dir_all(&applications).map_err(failed)?;
     let icon = (!bundle.icons.is_empty()).then_some(id);
     let entry = desktop_entry(id, bundle, executable, icon);
@@ -397,30 +378,6 @@ fn desktop_entry(id: &str, bundle: &Bundle, executable: &Path, icon: Option<&str
     lines.join("\n") + "\n"
 }
 
-fn refresh_icons() {
-    let _ = Command::new("gtk-update-icon-cache")
-        .args(["-q", "-t", "-f"])
-        .arg(library::icons())
-        .status();
-}
-
-fn refresh_menus(applications: &Path) {
-    let _ = Command::new("update-desktop-database")
-        .arg(applications)
-        .status();
-}
-
-fn remove_icons(id: &str) {
-    let Ok(sizes) = fs::read_dir(library::icons()) else {
-        return;
-    };
-    for size in sizes.flatten() {
-        for extension in ["svg", "png"] {
-            let _ = fs::remove_file(size.path().join("apps").join(format!("{id}.{extension}")));
-        }
-    }
-}
-
 pub fn remove(id: &str) -> Result<(), String> {
     let app = library::find(id)?;
     #[cfg(feature = "system")]
@@ -433,7 +390,7 @@ pub fn remove(id: &str) -> Result<(), String> {
     if let Some(icon) = app.icon.filter(|icon| owned_icon(icon, &app.path)) {
         let _ = fs::remove_file(icon);
     }
-    refresh_menus(&library::applications());
+    refresh_menus(&menu::applications());
     Ok(())
 }
 

@@ -1,4 +1,5 @@
 mod bundle;
+mod folder;
 mod gvariant;
 mod program;
 
@@ -116,6 +117,20 @@ pub enum OpenedFile {
         size: u64,
         /// The address it was downloaded from, when the browser kept it.
         origin: Option<String>,
+        /// Whether it opens windows, rather than writing to a terminal.
+        graphical: bool,
+        runs_here: bool,
+        /// Whether the organization only lets the computer's own programs run.
+        blocked: bool,
+    },
+    /// A folder with an app inside, as many are shared in an archive.
+    AppFolder {
+        path: String,
+        name: String,
+        summary: Option<String>,
+        version: Option<String>,
+        icon: Option<String>,
+        size: u64,
         /// Whether it opens windows, rather than writing to a terminal.
         graphical: bool,
         runs_here: bool,
@@ -342,6 +357,9 @@ fn appimage_file(path: &str) -> Result<OpenedFile, String> {
 }
 
 pub fn inspect(path: &str) -> Result<OpenedFile, String> {
+    if Path::new(path).is_dir() {
+        return folder::app_folder(path).ok_or_else(|| t!(L10N, "core-file-not-app"));
+    }
     let lowered = path.to_lowercase();
     if lowered.ends_with(".flatpakref") {
         flatpak_ref(path)

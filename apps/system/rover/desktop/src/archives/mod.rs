@@ -1,3 +1,4 @@
+mod apps;
 mod compress;
 mod extract;
 mod progress;
@@ -15,6 +16,7 @@ use crate::files::text::{first_name, name_of};
 use crate::files::transfer::{available_destination, path_size};
 use crate::history::{History, Step};
 use crate::l10n::L10N;
+pub use apps::offer as offer_app;
 pub use compress::ArchiveFormat;
 use progress::Progress;
 

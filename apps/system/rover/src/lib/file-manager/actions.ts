@@ -20,7 +20,7 @@ export class FileActions {
 
 	extractNextTo = async (path: string) => {
 		const manager = this.#manager;
-		await commands.extractArchives({ paths: [path], destination: parent(path) }).then(manager.selectWhenDone, manager.notify);
+		await commands.extractArchives({ paths: [path], destination: parent(path) }).then(manager.offerAppWhenDone, manager.notify);
 	};
 
 	copy = () => this.#offer('copy');

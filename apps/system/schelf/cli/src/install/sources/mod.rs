@@ -23,15 +23,17 @@ pub enum Origin {
     Store,
     Flathub,
     AppImage,
+    Folder,
     Debian,
     System,
 }
 
 impl Origin {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Store,
         Self::Flathub,
         Self::AppImage,
+        Self::Folder,
         Self::Debian,
         Self::System,
     ];
@@ -41,6 +43,7 @@ impl Origin {
             Self::Store => "store",
             Self::Flathub => "flathub",
             Self::AppImage => "appimage",
+            Self::Folder => "folder",
             Self::Debian => "deb",
             Self::System => "system",
         }
@@ -51,6 +54,7 @@ impl Origin {
             Self::Store => "schelf.store".to_owned(),
             Self::Flathub => "Flathub".to_owned(),
             Self::AppImage => "AppImage".to_owned(),
+            Self::Folder => t!(L10N, "cli-origin-folder"),
             Self::Debian => t!(L10N, "cli-origin-deb"),
             Self::System => t!(L10N, "cli-origin-system"),
         }
@@ -59,6 +63,7 @@ impl Origin {
     pub fn heading(self) -> String {
         match self {
             Self::AppImage => t!(L10N, "cli-heading-appimages"),
+            Self::Folder => t!(L10N, "cli-heading-folders"),
             Self::Debian => t!(L10N, "cli-heading-debs"),
             Self::System => t!(L10N, "cli-heading-system"),
             Self::Store => t!(L10N, "cli-heading-store"),
@@ -71,6 +76,7 @@ impl Origin {
             Source::Sabine | Source::Extension | Source::StoreTool => Self::Store,
             Source::Flatpak => Self::Flathub,
             Source::AppImage => Self::AppImage,
+            Source::Folder => Self::Folder,
             Source::Debian => Self::Debian,
             Source::System => Self::System,
         }

@@ -25,6 +25,7 @@ const versions = new Intl.Collator(undefined, { numeric: true });
 
 function job(opened: OpenedFile): Job | null {
 	if (opened.kind === 'program') return null;
+	if (opened.kind === 'appFolder') return { kind: 'installFolder', path: opened.path };
 	if (opened.kind === 'flatpakRef') return { kind: 'installFlatpakRef', path: opened.path };
 	if (opened.kind === 'flatpakBundle') return { kind: 'installFlatpakBundle', path: opened.path };
 	if (opened.kind === 'deb') return { kind: 'installDeb', path: opened.path };
@@ -58,7 +59,10 @@ function existing(file: OpenedFile, name: string): InstalledApp | null {
 	if (file.kind === 'flatpakRef' || file.kind === 'flatpakBundle') return library.flatpak(file.id);
 	if (file.kind === 'deb') return library.deb(file.package);
 	if (file.kind === 'package') return library.system(file.package);
-	if (file.kind === 'appImage') return library.installed.find((app) => app.source === 'appImage' && app.name === name) ?? null;
+	if (file.kind === 'appImage' || file.kind === 'appFolder') {
+		const source = file.kind === 'appImage' ? 'appImage' : 'folder';
+		return library.installed.find((app) => app.source === source && app.name === name) ?? null;
+	}
 	return null;
 }
 
@@ -120,7 +124,7 @@ export class FileInstall {
 
 	existing = $derived(this.file ? existing(this.file, this.name) : null);
 	desktop = $derived(this.existing?.desktop ?? (this.existing && this.file?.kind === 'package' ? this.file.desktop : null));
-	icon = $derived(this.file?.kind === 'appImage' || this.file?.kind === 'flatpakBundle' || this.file?.kind === 'deb' ? this.file.icon : null);
+	icon = $derived(this.file?.kind === 'appImage' || this.file?.kind === 'appFolder' || this.file?.kind === 'flatpakBundle' || this.file?.kind === 'deb' ? this.file.icon : null);
 	version = $derived(this.file && 'version' in this.file ? this.file.version : null);
 	publisher = $derived.by(() => {
 		const file = this.file;

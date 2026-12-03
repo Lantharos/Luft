@@ -219,6 +219,10 @@ export const commands = {
 	networkDiscover: (options?: CallOptions) => invoke<NetworkPlace[]>("network_discover", {}, options),
 	networkLocations: (options?: CallOptions) => invoke<NetworkLocation[]>("network_locations", {}, options),
 	networkPlugged: (options?: CallOptions) => invoke<PluggedDevice[]>("network_plugged", {}, options),
+	offerApp: (params: {
+		path: string,
+		token?: string | null,
+	}, options?: CallOptions) => invoke<null>("offer_app", params, options),
 	openLink: (params: {
 		uri: string,
 		token?: string | null,
@@ -687,7 +691,7 @@ export type PluggedKey = {
 /**  Whether the computer is used as a laptop or folded into a tablet. */
 export type Posture = "laptop" | "tablet";
 
-export type Provider = "onedrive" | "dropbox" | "icloud" | "nextcloud" | "webdav";
+export type Provider = "onedrive" | "dropbox" | "icloud" | "nextcloud" | "webdav" | "google" | "caldav";
 
 export type Ready = {
 	path: string,

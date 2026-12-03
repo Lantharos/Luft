@@ -27,7 +27,7 @@
 
 	const close = () => void appWindow.close();
 	const permit = allowance(() => install.job);
-	const blocked = $derived(install.file?.kind === 'program' ? install.file.blocked : !permit.allowed);
+	const blocked = $derived(install.file?.kind === 'program' || install.file?.kind === 'appFolder' ? install.file.blocked : !permit.allowed);
 
 	async function open(app: InstalledApp, desktop: string | null) {
 		await opening.open(app, desktop);
@@ -59,7 +59,7 @@
 		}
 		const existing = install.existing;
 		const installed = existing || ((file.kind === 'package' || file.kind === 'deb') && file.installed);
-		if (file.kind === 'deb' && !file.runsHere) return [{ label: t('install-close'), run: close, primary: true }];
+		if ((file.kind === 'deb' || file.kind === 'appFolder') && !file.runsHere) return [{ label: t('install-close'), run: close, primary: true }];
 		if (!installed) {
 			if (blocked) return [{ label: t('install-close'), run: close, primary: true }];
 			if (install.listed) return listedActions();
@@ -67,7 +67,7 @@
 		}
 		const remove: Action[] = existing ? [{ label: t('install-remove'), run: onremove }] : [];
 		if (install.versionChange === 'up') return [...remove, ...openAction(existing, install.desktop, false), { label: t('install-update'), run: () => install.install(), primary: true }];
-		const reinstall: Action[] = file.kind === 'appImage' && install.versionChange !== 'down' ? [{ label: t('install-reinstall'), run: () => install.install() }] : [];
+		const reinstall: Action[] = (file.kind === 'appImage' || file.kind === 'appFolder') && install.versionChange !== 'down' ? [{ label: t('install-reinstall'), run: () => install.install() }] : [];
 		const opens = openAction(existing, install.desktop, true);
 		return [...remove, ...reinstall, ...(opens.length ? opens : [{ label: t('install-close'), run: close, primary: true }])];
 	}

@@ -134,9 +134,11 @@ cli-list-or = { $rest } or { $last }
 
 cli-origin-deb = a .deb file
 cli-origin-system = System package
+cli-origin-folder = a folder
 cli-catalog-system = your software sources
 cli-heading-appimages = AppImages
 cli-heading-debs = Apps from .deb files
+cli-heading-folders = Apps from folders
 cli-heading-system = System packages
 cli-heading-store = { -schelf }
 # One of the choices when a name is in several places; $kind is what it is and $source where it comes from, such as Flathub

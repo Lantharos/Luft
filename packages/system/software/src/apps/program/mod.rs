@@ -41,22 +41,35 @@ fn machine_here() -> u16 {
     }
 }
 
+fn parsed<T>(path: &Path, read: impl FnOnce(&Elf) -> Option<T>) -> Option<T> {
+    let file = File::open(path).ok()?;
+    let mapped = unsafe { memmap2::Mmap::map(&file) }.ok()?;
+    read(&Elf::parse(&mapped).ok()?)
+}
+
+fn opens_windows(elf: &Elf) -> bool {
+    elf.libraries
+        .iter()
+        .any(|library| WINDOWING.iter().any(|prefix| library.starts_with(prefix)))
+}
+
 /// What a program file is, or nothing when it isn't a program that runs on
 /// its own, such as a library.
 pub fn inspect(path: &Path) -> Option<Program> {
-    let file = File::open(path).ok()?;
-    let mapped = unsafe { memmap2::Mmap::map(&file) }.ok()?;
-    let elf = Elf::parse(&mapped).ok()?;
-    if elf.header.e_type != ET_EXEC && elf.interpreter.is_none() {
-        return None;
-    }
-    Some(Program {
-        graphical: elf
-            .libraries
-            .iter()
-            .any(|library| WINDOWING.iter().any(|prefix| library.starts_with(prefix))),
-        runs_here: elf.header.e_machine == machine_here(),
+    parsed(path, |elf| {
+        if elf.header.e_type != ET_EXEC && elf.interpreter.is_none() {
+            return None;
+        }
+        Some(Program {
+            graphical: opens_windows(elf),
+            runs_here: elf.header.e_machine == machine_here(),
+        })
     })
+}
+
+/// Whether a library opens windows, for programs that leave that to one, as Firefox does.
+pub fn library_opens_windows(path: &Path) -> bool {
+    parsed(path, |elf| Some(opens_windows(elf))).unwrap_or(false)
 }
 
 /// The address the browser downloaded the file from, when it kept one.

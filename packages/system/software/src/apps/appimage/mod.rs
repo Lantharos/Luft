@@ -24,5 +24,6 @@ pub use integrate::{
     FILES, Installed, Placement, SANDBOX, URIS, install, install_link, launch_through, placement,
     remove, repair, sandboxed,
 };
+pub(crate) use library::icon_path;
 pub use library::{AppImage, IconSize, find, list};
 pub use update::{Available, Staged, apply as update, check, download as download_update};

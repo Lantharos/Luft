@@ -253,6 +253,8 @@ installed-extensions = Extensions
 installed-kind = Kind of app
 installed-kind-any = Every kind
 installed-kind-store = From schelf.store
+# Apps installed from a folder, such as one an archive held
+installed-kind-folder = From a folder
 installed-sources = Software sources
 installed-empty = No apps here yet.
 installed-empty-packages = Tools and packages you install from Fedora, your software sources and schelf.store show up here.

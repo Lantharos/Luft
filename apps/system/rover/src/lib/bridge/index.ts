@@ -10,6 +10,7 @@ export const manageDrive = async (mountPoint: string) => commands.manageDrive({ 
 export const openInBrowser = async (path: string) =>
 	commands.cloudOpenInBrowser({ path, token: await activationToken() }, { timeoutMs: 60_000 });
 export const addCloudAccount = async () => commands.cloudAddAccount({ token: await activationToken() });
+export const offerApp = async (path: string) => commands.offerApp({ path, token: await activationToken() });
 export const openTerminal = async (path: string) => commands.openTerminal({ path, token: await activationToken() });
 export const exploreSpace = async (path: string) => commands.exploreSpace({ path, token: await activationToken() });
 

@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use luft_app::launch::TOKEN_VARIABLES;
 use luft_app::{Activation, Commands, Empty};
 use luft_i18n::t;
-use luft_software::apps::program;
+use luft_software::apps::{folder, program};
 use sabine::{BridgeEvent, PlatformEvent, SabineProcessHandle, SabineWindow, SingleInstancePolicy};
 
 use crate::commands::files::program::run;
@@ -20,7 +20,7 @@ const PAGE_SCHEME: &str = "schelf:";
 const PAGE: BridgeEvent<()> = BridgeEvent::new("schelf.page");
 
 /// Schelf's windows: the main one, which opens when Schelf is started without
-/// a file, and an install window for each file it's opened with. Schelf runs
+/// a file, and an install window for each file or app folder it's opened with. Schelf runs
 /// until they're all closed and nothing is left in its queue.
 #[derive(Clone)]
 pub struct Windows(Arc<Inner>);
@@ -99,7 +99,7 @@ impl Windows {
     fn activate(&self, activation: &Activation, token: Option<String>) {
         let files: Vec<String> = activation
             .paths()
-            .filter(|path| path.is_file())
+            .filter(|path| path.is_file() || folder::is_app(path))
             .map(|path| path.to_string_lossy().into_owned())
             .collect();
         let page = activation

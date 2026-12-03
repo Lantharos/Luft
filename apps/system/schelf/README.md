@@ -7,6 +7,7 @@ Schelf is where you get apps on Luft. Its catalog is [schelf.store](https://sche
 | schelf.store | Your account: AppImages in `~/.local/share/luft/appimages` in the AppImage sandbox with the access they declare, Sabine apps through Sabine's service, extensions in `/var/lib/luft/extensions/<uid>` when approved to run inside Luft and in `/var/lib/luft/sandboxed-extensions/<uid>` otherwise, installed by the system packages service |
 | Flathub | Your account; Flathub is added on first use |
 | AppImage | Your account, in `~/.local/share/luft/appimages`, with a menu entry, icon and automatic updates, running in a sandbox |
+| App folders from archives | Your account, moved to `~/.local/share/luft/programs/<id>`, with a menu entry and icon, running outside any sandbox; a newer folder replaces the old one |
 | `.deb` files | Your account, in Ubuntu 26.04 kept in `~/.local/share/luft/ubuntu` and started through bubblewrap, with menu entries and icons copied out, unless the app is on Flathub too, which Schelf offers first |
 | Fedora packages, such as command-line tools, and `.rpm` files | Everyone, as system packages merged over Luft's image as a system extension and rebuilt with each update ([how](https://docs.luft.computer/developers/system/system-packages/)), from Fedora and added software sources such as a vendor's RPM repository or a COPR; plain command-line tools without a password |
 
@@ -24,7 +25,7 @@ sabine install --bundle .
 
 The developer view reads schelf.store's publisher API through `publish`. The `store` example of the desktop crate serves a stand-in publisher with someone signed in, on a session bus and home of its own; how to start a debug build against it is at the top of `desktop/examples/store/main.rs`.
 
-Installing makes Schelf the app for `.flatpak`, `.flatpakref`, `.deb`, `.flatpakrepo`, `.rpm` and `.AppImage` files, each opened in a small install window of its own, and for `schelf:` links (`schelf:app/<id>`, `schelf:updates`, `schelf:installed`, `schelf:extensions`, `schelf:search?<query>`).
+Installing makes Schelf the app for `.flatpak`, `.flatpakref`, `.deb`, `.flatpakrepo`, `.rpm` and `.AppImage` files, each opened in a small install window of its own, as is a folder holding an app, which Rover hands over after extracting an archive, and for `schelf:` links (`schelf:app/<id>`, `schelf:updates`, `schelf:installed`, `schelf:extensions`, `schelf:search?<query>`).
 
 ## Command line
 

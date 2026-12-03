@@ -59,6 +59,7 @@ core-file-damaged-flatpak = This Flatpak file is damaged or isn't a Flatpak app.
 core-file-runtime = This Flatpak file holds a runtime, not an app. Apps that need it install it themselves.
 core-file-damaged-package = This package file is damaged or isn't meant for this computer.
 core-file-unknown = { -schelf } can't install this kind of file.
+core-file-not-app = This folder doesn't hold an app.
 # $error is why installing the file failed and $reason why Flathub couldn't be added
 core-bundle-no-flathub = { $error }. Flathub, where its runtime would come from, couldn't be added: { $reason }
 

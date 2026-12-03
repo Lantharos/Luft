@@ -105,6 +105,7 @@ export class FileManager {
 	#noticeTimer: ReturnType<typeof setTimeout> | undefined;
 	#finishedOperations = new Set<string>();
 	#selectingWhenDone = new Set<string>();
+	#offeringApps = new Set<string>();
 	#capture: () => ViewMemory | null = () => null;
 	#recalling: ViewMemory | null = null;
 	#viewer: number;
@@ -137,7 +138,15 @@ export class FileManager {
 		if (finished) void this.#settle([finished]);
 	};
 
+	/** Selects what the extraction made once it's done, and offers to install it when it's an app. */
+	offerAppWhenDone = (id: string) => {
+		this.#offeringApps.add(id);
+		this.selectWhenDone(id);
+	};
+
 	async #settle(settled: Operation[]) {
+		for (const operation of settled.filter((operation) => this.#offeringApps.delete(operation.id) && operation.status === 'Completed'))
+			for (const path of operation.created) void api.offerApp(path).catch(this.notify);
 		await this.refreshListing(this.currentPath);
 		const present = new Set(this.entries.map((entry) => entry.path));
 		const created = settled

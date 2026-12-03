@@ -78,6 +78,7 @@ fn removal_job(app: &InstalledApp) -> Job {
             Some(id) => Job::RemoveStore { id: id.clone() },
             None => Job::RemoveAppImage { id: app.id.clone() },
         },
+        Source::Folder => Job::RemoveFolder { id: app.id.clone() },
         Source::Debian => Job::RemoveDeb {
             package: app.package.clone().unwrap_or_default(),
         },

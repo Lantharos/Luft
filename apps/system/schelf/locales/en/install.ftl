@@ -59,6 +59,7 @@ install-program-unsandboxed = Runs outside a sandbox, so Luft can’t check what
 install-program-from = Downloaded from { $host }
 install-program-no-origin = No record of where it came from
 install-program-terminal = Opens in Terminal
+install-folder-replaces = Installing a newer folder replaces this one
 # $file is the file's name and $size its size, such as 84 MB
 install-file-size = { $file }, { $size }
 

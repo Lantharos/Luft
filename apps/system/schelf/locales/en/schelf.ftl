@@ -90,6 +90,7 @@ operation-more-waiting = { $count ->
 source-store = schelf.store
 source-store-extension = Extension from schelf.store
 source-file = Installed from a file
+source-folder = Installed from a folder
 source-store-tool = Command-line tool from schelf.store
 source-ubuntu = Made for Ubuntu
 source-system = Part of the system
@@ -238,6 +239,7 @@ remove-extension = { $name } will be removed from your desktop.
 # $folder is the folder the app's file is kept in
 remove-appimage = { $name } and its file in { $folder } will be deleted, with everything you allowed it.
 remove-app = { $name } will be removed from this computer. Your files and settings stay.
+remove-folder = { $name } and its folder will be deleted. Your files and settings stay.
 remove-system = { $name } is removed for everyone, settings and data included.
 remove-flatpak = { $name } will be removed from this computer and loses the drives and folders you gave it. Your files and settings stay.
 remove-cancel = Cancel

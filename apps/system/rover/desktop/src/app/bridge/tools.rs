@@ -145,6 +145,9 @@ fn register_changes(window: SabineWindow, state: &RoverState) -> SabineWindow {
                 archives::extract(paths, destination, &state.queue, &state.history)
             },
         )
+        .command("offer_app", |Handoff { path, token }| {
+            archives::offer_app(&path, token.as_deref())
+        })
 }
 
 fn register_discovery(window: SabineWindow, state: &RoverState) -> SabineWindow {

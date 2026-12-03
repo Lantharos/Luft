@@ -8,14 +8,15 @@
 	import InstalledRow from './InstalledRow.svelte';
 
 	type Filter = 'apps' | 'packages' | 'extension';
-	type Format = 'any' | 'store' | 'flatpak' | 'appImage' | 'debian';
+	type Format = 'any' | 'store' | 'flatpak' | 'appImage' | 'folder' | 'debian';
 
-	const APPS: Source[] = ['flatpak', 'appImage', 'debian', 'sabine'];
+	const APPS: Source[] = ['flatpak', 'appImage', 'folder', 'debian', 'sabine'];
 	const kinds: { value: Format; label: string }[] = $derived([
 		{ value: 'any', label: t('installed-kind-any') },
 		{ value: 'store', label: t('installed-kind-store') },
 		{ value: 'flatpak', label: 'Flatpak' },
 		{ value: 'appImage', label: 'AppImage' },
+		{ value: 'folder', label: t('installed-kind-folder') },
 		{ value: 'debian', label: '.deb' }
 	]);
 

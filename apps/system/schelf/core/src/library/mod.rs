@@ -1,6 +1,7 @@
 mod appimages;
 mod debian;
 mod flatpaks;
+mod folders;
 pub mod full_access;
 pub mod sources;
 mod store;
@@ -18,6 +19,7 @@ use crate::host;
 pub enum Source {
     Flatpak,
     AppImage,
+    Folder,
     Debian,
     System,
     Sabine,
@@ -60,6 +62,7 @@ pub fn installed() -> Vec<InstalledApp> {
         let system = scope.spawn(|| when(luft, system::installed));
         let debs = scope.spawn(|| when(luft, debian::installed));
         let mut apps = appimages::installed();
+        apps.extend(folders::installed());
         apps.extend(store::installed());
         apps.extend(store_tools::installed());
         apps.extend(debs.join().unwrap_or_default());

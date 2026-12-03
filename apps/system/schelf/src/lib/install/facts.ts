@@ -67,6 +67,13 @@ function trust(file: OpenedFile, install: FileInstall): Fact[] {
 			file.origin ? { icon: Globe, text: t('install-program-from', { host: host(file.origin) }) } : { icon: CircleHelp, text: t('install-program-no-origin') },
 			...(file.graphical ? [] : [{ icon: SquareTerminal, text: t('install-program-terminal') }])
 		];
+	if (file.kind === 'appFolder')
+		return [
+			file.runsHere ? { icon: ShieldAlert, text: t('install-program-unsandboxed'), warning: true } : { icon: Cpu, text: t('install-wrong-computer'), warning: true },
+			{ icon: User, text: t('install-for-you') },
+			{ icon: RefreshCw, text: t('install-folder-replaces') },
+			...(file.graphical ? [] : [{ icon: SquareTerminal, text: t('install-program-terminal') }])
+		];
 	if (file.kind === 'flatpakRef') return [{ icon: Globe, text: t('install-installs-from', { host: host(file.url) }) }];
 	return [{ icon: Globe, text: t('install-adds-flatpak-source', { host: host(file.url) }) }];
 }

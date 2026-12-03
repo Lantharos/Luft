@@ -647,7 +647,7 @@ export type Invitee = ({ email: string }) & { github?: never } | ({ github: stri
 
 export type Job = { kind: "installFlathub"; id: string } | { kind: "installStore"; id: string; consent: Consent } | { kind: "updateStore"; id: string; consent: Consent } | { kind: "removeStore"; id: string } | { kind: "installFlatpakRef"; path: string } | { kind: "installFlatpakBundle"; path: string } | { kind: "installDeb"; path: string } | { kind: "removeDeb"; package: string } | { kind: "updateDebs" } | { kind: "addFlatpakRepo"; path: string; name: string } | { kind: "installAppImage"; path: string; 
 /**  Whether you let an app that asks to run unsandboxed do so. */
-fullAccess: boolean } | { kind: "removeFlatpak"; installation: Installation; reference: string } | { kind: "removeAppImage"; id: string } | { kind: "updateFlatpaks"; installation: Installation; references: string[] } | { kind: "updateAppImage"; id: string } | { kind: "updateSystemPackages" } | { kind: "installSystemPackages"; packages: string[] } | { kind: "removeSystemPackages"; packages: string[] } | { kind: "installSystemPackageFile"; path: string; package: string; repository?: RepositoryDraft | null } | { kind: "removeRepository"; file: string } | { kind: "installStoreTool"; address: string; channel: string } | { kind: "updateStoreTool"; name: string } | { kind: "removeStoreTool"; name: string };
+fullAccess: boolean } | { kind: "removeFlatpak"; installation: Installation; reference: string } | { kind: "removeAppImage"; id: string } | { kind: "installFolder"; path: string } | { kind: "removeFolder"; id: string } | { kind: "updateFlatpaks"; installation: Installation; references: string[] } | { kind: "updateAppImage"; id: string } | { kind: "updateSystemPackages" } | { kind: "installSystemPackages"; packages: string[] } | { kind: "removeSystemPackages"; packages: string[] } | { kind: "installSystemPackageFile"; path: string; package: string; repository?: RepositoryDraft | null } | { kind: "removeRepository"; file: string } | { kind: "installStoreTool"; address: string; channel: string } | { kind: "updateStoreTool"; name: string } | { kind: "removeStoreTool"; name: string };
 
 export type Kind = "app" | "extension";
 
@@ -783,6 +783,12 @@ permissions: Permissions | null;
 unsandboxed: string | null } | { kind: "program"; path: string; name: string; size: number; 
 /**  The address it was downloaded from, when the browser kept it. */
 origin: string | null; 
+/**  Whether it opens windows, rather than writing to a terminal. */
+graphical: boolean; runsHere: boolean; 
+/**  Whether the organization only lets the computer's own programs run. */
+blocked: boolean } | 
+/**  A folder with an app inside, as many are shared in an archive. */
+{ kind: "appFolder"; path: string; name: string; summary: string | null; version: string | null; icon: string | null; size: number; 
 /**  Whether it opens windows, rather than writing to a terminal. */
 graphical: boolean; runsHere: boolean; 
 /**  Whether the organization only lets the computer's own programs run. */
@@ -1004,7 +1010,7 @@ export type SoftwarePolicy = {
 	"app-sources": AppSource[] | null,
 };
 
-export type Source = "flatpak" | "appImage" | "debian" | "system" | "sabine" | "extension" | "storeTool";
+export type Source = "flatpak" | "appImage" | "folder" | "debian" | "system" | "sabine" | "extension" | "storeTool";
 
 export type SourceKey = {
 	fingerprint: string,

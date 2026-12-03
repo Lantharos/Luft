@@ -27,7 +27,7 @@ fn installing() -> String {
     ]);
     let options = rows(&[
         (
-            "--store, --flathub, --appimage",
+            "--store, --flathub, --appimage, --folder",
             t!(L10N, "cli-help-option-only"),
         ),
         ("--read-only", t!(L10N, "cli-help-option-read-only")),

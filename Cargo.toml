@@ -289,6 +289,7 @@ argon2 = { version = "0.6.0", default-features = false, features = ["zeroize"] }
 aya = { version = "0.16.0", default-features = false }
 backhand = { version = "0.25.5", default-features = false }
 aws-lc-rs = { version = "1.19.0", default-features = false, features = ["aws-lc-sys", "alloc"] }
+aws-lc-sys = { version = "0.47.0", default-features = false }
 base64 = "0.23.1"
 bindgen = { version = "0.73.2", default-features = false, features = ["runtime"] }
 bech32 = "0.12.0"
@@ -381,7 +382,6 @@ matroska-demuxer = "0.8.1"
 md-5 = "0.11.0"
 memchr = "2.8.3"
 memmap2 = "0.9.11"
-ml-dsa = { version = "0.1.2", default-features = false }
 nix = "0.31.3"
 nt-hive = "0.3.0"
 ntfs = "0.4.0"

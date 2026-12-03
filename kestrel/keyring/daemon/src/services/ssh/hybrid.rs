@@ -3,22 +3,20 @@
 //! is the ML-DSA seed followed by the Ed25519 seed.
 
 use ed25519_dalek::{Signer, SigningKey as Ed25519Key};
-use getrandom::SysRng;
 use luft_keyring_vault::Secret;
-use ml_dsa::{ExpandedSigningKey, Keypair, MlDsa44, Seed, SigningKey as MlDsaKey};
 use sha2::{Digest, Sha512};
 use zeroize::Zeroizing;
 
+use super::ml_dsa::{self, SEED};
 use super::wire::Writer;
 
 pub const NAME: &str = "ssh-mldsa44-ed25519";
 const PREFIX: &[u8] = b"CompositeAlgorithmSignatures2025";
 const LABEL: &[u8] = b"COMPSIG-MLDSA44-Ed25519-SHA512";
-const SEED: usize = 32;
 pub const PRIVATE: usize = 2 * SEED;
 
 struct Seeds {
-    ml_dsa: Zeroizing<Seed>,
+    ml_dsa: Zeroizing<[u8; SEED]>,
     ed25519: Zeroizing<[u8; SEED]>,
 }
 
@@ -26,17 +24,14 @@ fn seeds(private: &[u8]) -> Option<Seeds> {
     (private.len() == PRIVATE).then_some(())?;
     let (ml_dsa, ed25519) = private.split_at(SEED);
     Some(Seeds {
-        ml_dsa: Zeroizing::new(Seed::try_from(ml_dsa).ok()?),
+        ml_dsa: Zeroizing::new(ml_dsa.try_into().ok()?),
         ed25519: Zeroizing::new(ed25519.try_into().ok()?),
     })
 }
 
 pub fn public(private: &[u8]) -> Option<Vec<u8>> {
     let seeds = seeds(private)?;
-    let mut both = MlDsaKey::<MlDsa44>::from_seed(&seeds.ml_dsa)
-        .verifying_key()
-        .encode()
-        .to_vec();
+    let mut both = ml_dsa::public(&seeds.ml_dsa);
     both.extend_from_slice(
         Ed25519Key::from_bytes(&seeds.ed25519)
             .verifying_key()
@@ -60,10 +55,7 @@ pub fn generate() -> (Vec<u8>, Secret) {
 pub fn sign(private: &[u8], data: &[u8]) -> Option<Vec<u8>> {
     let seeds = seeds(private)?;
     let message = [PREFIX, LABEL, &[0], &Sha512::digest(data)].concat();
-    let ml_dsa = ExpandedSigningKey::<MlDsa44>::from_seed(&seeds.ml_dsa)
-        .sign_randomized(&message, LABEL, &mut SysRng)
-        .ok()?;
-    let mut both = ml_dsa.encode().to_vec();
+    let mut both = ml_dsa::sign(&seeds.ml_dsa, &message, LABEL)?;
     both.extend_from_slice(
         &Ed25519Key::from_bytes(&seeds.ed25519)
             .sign(&message)
@@ -79,8 +71,6 @@ pub fn sign(private: &[u8], data: &[u8]) -> Option<Vec<u8>> {
 
 #[cfg(test)]
 mod tests {
-    use ml_dsa::{EncodedSignature, EncodedVerifyingKey, Signature, VerifyingKey};
-
     use super::super::wire::Reader;
     use super::*;
 
@@ -95,17 +85,16 @@ mod tests {
         let (ml_dsa_public, ed25519_public) = blob.string().unwrap().split_at(1312);
         let mut answer = Reader::new(&signed);
         assert_eq!(answer.string(), Some(NAME.as_bytes()));
-        let (ml_dsa_signature, ed25519_signature) = answer.string().unwrap().split_at(2420);
+        let (ml_dsa_signature, ed25519_signature) =
+            answer.string().unwrap().split_at(ml_dsa::SIGNATURE);
 
         let message = [PREFIX, LABEL, &[0], &Sha512::digest(data)].concat();
-        let ml_dsa = VerifyingKey::<MlDsa44>::decode(
-            &EncodedVerifyingKey::<MlDsa44>::try_from(ml_dsa_public).unwrap(),
-        );
-        let ml_dsa_signature = Signature::<MlDsa44>::decode(
-            &EncodedSignature::<MlDsa44>::try_from(ml_dsa_signature).unwrap(),
-        )
-        .unwrap();
-        assert!(ml_dsa.verify_with_context(&message, LABEL, &ml_dsa_signature));
+        assert!(ml_dsa::verifies(
+            ml_dsa_public,
+            &message,
+            LABEL,
+            ml_dsa_signature
+        ));
         ed25519_dalek::VerifyingKey::try_from(ed25519_public)
             .unwrap()
             .verify_strict(

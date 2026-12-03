@@ -1,6 +1,7 @@
 mod confirm;
 mod hybrid;
 mod keys;
+mod ml_dsa;
 mod session;
 mod wire;
 

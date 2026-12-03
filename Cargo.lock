@@ -6913,6 +6913,8 @@ name = "luft-keyring"
 version = "0.1.0"
 dependencies = [
  "aes",
+ "aws-lc-rs",
+ "aws-lc-sys",
  "base64 0.23.1",
  "cbc",
  "crypto-bigint",
@@ -6926,7 +6928,6 @@ dependencies = [
  "luft-keyring-vault",
  "luft-keyring-wire",
  "luft-shelter",
- "ml-dsa",
  "p256",
  "rustix",
  "serde",
@@ -7745,22 +7746,6 @@ dependencies = [
  "log",
  "wasi",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "ml-dsa"
-version = "0.1.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6f6d49c3f3f0e10e18ca975ffda66f8da0ec36521c1d911adcbc521bf0743f5c"
-dependencies = [
- "crypto-common",
- "ctutils",
- "hybrid-array",
- "module-lattice",
- "pkcs8",
- "shake",
- "signature",
- "zeroize",
 ]
 
 [[package]]

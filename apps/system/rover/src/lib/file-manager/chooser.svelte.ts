@@ -153,6 +153,7 @@ export class ChooserState {
 			return target ? this.config.files.map((name) => join(target, name)) : [];
 		}
 		const paths = selected.filter(this.accepts).map((entry) => entry.path);
+		if (!paths.length && this.config.directory && manager.view === 'home' && manager.currentPath) return [manager.currentPath];
 		return this.config.multiple ? paths : paths.slice(0, 1);
 	}
 }

@@ -4,7 +4,7 @@
 	import Save from '@luft/symbols/icons/save';
 	import { tick } from 'svelte';
 	import { t } from '@luft/i18n';
-	import { Select, tooltip } from '@luft/ui';
+	import { basename, Select, tooltip } from '@luft/ui';
 	import ReplaceDialog from '#lib/components/dialogs/replace/ReplaceDialog.svelte';
 	import type { ChooserState } from '#lib/file-manager/chooser.svelte.js';
 
@@ -28,6 +28,7 @@
 		if (config.mode === 'save') return t('rover-chooser-save-as');
 		if (config.mode === 'save_files') return t('rover-chooser-files', { count: config.files.length });
 		if (selectedCount > 0) return t('rover-chooser-selected', { count: selectedCount });
+		if (config.directory && chooser.acceptPaths.length) return basename(chooser.acceptPaths[0]) || chooser.acceptPaths[0];
 		return config.directory ? t('rover-chooser-pick-folder') : t('rover-chooser-pick-file');
 	});
 	let acceptLabel = $derived(

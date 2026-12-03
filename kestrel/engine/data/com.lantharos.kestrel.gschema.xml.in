@@ -178,7 +178,7 @@
       <summary>The photo from the lock screen folder shown now</summary>
     </key>
     <key name="lock-screen-widgets" type="as">
-      <default>['weather', 'battery']</default>
+      <default>[]</default>
       <summary>Widgets on the lock screen</summary>
       <description>
         The kinds of widget the lock screen shows in a row, in order. Only

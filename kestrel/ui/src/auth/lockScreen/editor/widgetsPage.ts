@@ -12,7 +12,7 @@ export class WidgetsPage {
   private readonly chosen = row([]);
   private readonly available = row([]);
   private readonly pace = new Pace();
-  private listed = '';
+  private listed: string | null = null;
 
   constructor(private readonly look: LookSource) {
     this.pace.set(true, false);

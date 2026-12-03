@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { events } from '@lantharos/sabine';
 	import type { Snippet } from 'svelte';
 	import type { ToolEvent, ToolHandler } from '#lib/tools/tool.js';
 	import { Navigation } from './navigation';
@@ -50,7 +51,9 @@
 		observer.observe(host);
 		const wheel = (event: WheelEvent) => navigation?.wheel(event);
 		host.addEventListener('wheel', wheel, { passive: false });
+		const stopRotating = events.touchpadRotate((event) => navigation?.touchpadRotate(event));
 		return () => {
+			stopRotating();
 			host?.removeEventListener('wheel', wheel);
 			observer.disconnect();
 			presenter.destroy();

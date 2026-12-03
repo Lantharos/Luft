@@ -1,4 +1,4 @@
-const DEGREE = Math.PI / 180;
+export const DEGREE = Math.PI / 180;
 const QUARTER = Math.PI / 2;
 const SNAP = 6 * DEGREE;
 const STEP = 15 * DEGREE;

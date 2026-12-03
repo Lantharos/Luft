@@ -1,8 +1,10 @@
-import { DEAD_ZONE, normalAngle, snapped } from './turning';
+import type { TouchpadRotateEvent } from '@lantharos/sabine';
+import { DEAD_ZONE, DEGREE, normalAngle, snapped } from './turning';
 import type { Viewport } from './viewport.svelte';
 
 const LINE = 40;
 const ZOOM_SPEED = 0.0025;
+const TOUCHPAD_GESTURE_GAP_MS = 150;
 
 type Point = { x: number; y: number };
 
@@ -20,11 +22,19 @@ interface Pinch {
 	turning: boolean;
 }
 
+interface TouchpadTurn {
+	turned: number;
+	angle: number;
+	turning: boolean;
+	at: number;
+}
+
 export class Navigation {
 	spaceHeld = false;
 	#drag: { id: number; x: number; y: number } | null = null;
 	#touches = new Map<number, Point>();
 	#pinch: Pinch | null = null;
+	#touchpadTurn: TouchpadTurn | null = null;
 
 	constructor(
 		private readonly element: HTMLElement,
@@ -48,6 +58,25 @@ export class Navigation {
 		const dx = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
 		const dy = event.shiftKey && !event.deltaX ? 0 : event.deltaY;
 		this.viewport.panBy(-dx * unit, -dy * unit);
+	};
+
+	touchpadRotate = ({ degrees, x, y }: TouchpadRotateEvent) => {
+		if (!this.options.rotates) return;
+		const rect = this.element.getBoundingClientRect();
+		if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+		const now = performance.now();
+		if (!this.#touchpadTurn || now - this.#touchpadTurn.at > TOUCHPAD_GESTURE_GAP_MS) {
+			this.#touchpadTurn = { turned: 0, angle: this.viewport.angle, turning: false, at: now };
+		}
+		const turn = this.#touchpadTurn;
+		turn.at = now;
+		turn.turned += degrees * DEGREE;
+		if (!turn.turning) {
+			if (Math.abs(turn.turned) < DEAD_ZONE) return;
+			turn.turning = true;
+			turn.turned = 0;
+		}
+		this.viewport.rotateAt(snapped(normalAngle(turn.angle + turn.turned)), x - rect.left, y - rect.top);
 	};
 
 	get panning() {

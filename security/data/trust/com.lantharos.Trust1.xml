@@ -10,6 +10,8 @@
 
     SigningKey: Luft's Secure Boot key, which signs the boot menu, the startup images and drivers.
       State (s: "none", "pending" until the next restart adds it, "enrolled"),
+      NextKey (s: the same for the key Luft is moving to, which EnrollSigningKey asks for once State is
+      "enrolled"; "" when this version ships none),
       Available (b), Reason (s, why it can't be added here),
       Missed (u, restarts that went by without the key being added since it was requested; until three,
       it is requested again with the same code, then State goes back to "none"),

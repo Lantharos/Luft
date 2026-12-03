@@ -74,5 +74,6 @@ DISK="$work/helper.img" DRIVES="$vm/disk.qcow2 $work/source.img:ro" KERNEL="$wor
 rm -rf "$work"
 grep -a 'luft-vm-install:' "$vm/install.log"
 grep -qa 'luft-vm-install: DONE' "$vm/install.log" || { echo "Installing failed, see $vm/install.log" >&2; exit 1; }
+sed -n 's/.*luft-vm-install: keys queued for shim: \([0-9]*\).*/\1/p' "$vm/install.log" > "$vm/queued-keys"
 echo "Luft is installed on $vm/disk.qcow2. Start it with SECURE_BOOT=1 os/vm/qemu.sh and add Luft's key"
 echo "on shim's blue screen with os/vm/control.py enroll."

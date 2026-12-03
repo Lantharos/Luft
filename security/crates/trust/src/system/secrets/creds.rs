@@ -34,8 +34,8 @@ impl Protection {
     fn signed_policy(self) -> Result<(String, &'static str)> {
         match self {
             Self::SignedStartup => {
-                let generation = generations::current().context(
-                    "This system doesn't carry the key its startup image is signed with",
+                let generation = generations::checkable()?.pop_last().context(
+                    "This computer's TPM can't check a key this system's startup image is signed with",
                 )?;
                 Ok((
                     generations::public_key(generation).display().to_string(),

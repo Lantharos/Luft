@@ -18,8 +18,10 @@
 
 	let key = $derived(trust.signingKey);
 	let on = $derived(trust.secureBoot === 'on');
-	let ready = $derived(key.state === 'enrolled');
-	let pending = $derived(key.state === 'pending');
+	let trusted = $derived(key.state === 'enrolled');
+	let asked = $derived(trusted && key.nextKey ? key.nextKey : key.state);
+	let ready = $derived(asked === 'enrolled');
+	let pending = $derived(asked === 'pending');
 
 	let status = $derived.by(() => {
 		if (!on) return { title: t('settings-secure-boot-off'), description: t('settings-secure-boot-off-description') };
@@ -30,7 +32,7 @@
 				description: t(key.missed ? 'settings-secure-boot-missed-description' : 'settings-secure-boot-pending-description')
 			};
 		return {
-			title: t('settings-secure-boot-none-title'),
+			title: t(trusted ? 'settings-secure-boot-next-title' : 'settings-secure-boot-none-title'),
 			description: key.available ? t(key.missed ? 'settings-secure-boot-gave-up-description' : 'settings-secure-boot-none-description') : undefined
 		};
 	});
@@ -63,7 +65,7 @@
 
 <SubPage title={t('settings-security-secure-boot')} {onclose}>
 	<Section>
-		<Row title={status.title} description={status.description} icon={ready ? ShieldCheck : ShieldAlert} below={error ? failure : undefined}>
+		<Row title={status.title} description={status.description} icon={trusted ? ShieldCheck : ShieldAlert} below={error ? failure : undefined}>
 			{#if on && pending}
 				<button type="button" class="button" disabled={busy} onclick={cancel}>{t('settings-protection-cancel')}</button>
 				<button type="button" class="button primary" disabled={busy} onclick={() => attempt(restart)}>{t('settings-security-restart-now')}</button>

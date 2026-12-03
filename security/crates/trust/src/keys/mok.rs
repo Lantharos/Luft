@@ -4,6 +4,7 @@ use anyhow::{Context, Result, bail};
 
 use super::request::Request;
 use crate::boot::startup;
+use crate::disk::unlock::seal;
 use crate::errors::Unsupported;
 use crate::paths;
 use crate::system::firmware::efi::{self, SecureBoot};
@@ -36,24 +37,40 @@ fn all_in(ours: &[Vec<u8>], certificates: &[Vec<u8>]) -> bool {
     !ours.is_empty() && ours.iter().all(|ours| certificates.contains(ours))
 }
 
-pub fn enrollment() -> Enrollment {
-    let ours = super::certificates();
+fn enrollment_of(ours: &[Vec<u8>]) -> Enrollment {
     let mut known = efi::enrolled_certificates();
-    if all_in(&ours, &known) {
+    if all_in(ours, &known) {
         return Enrollment::Enrolled;
     }
     known.extend(efi::requested_certificates());
-    if all_in(&ours, &known) {
+    if all_in(ours, &known) {
         Enrollment::Pending
     } else {
         Enrollment::None
     }
 }
 
+/// Whether shim trusts the keys this image's startup is signed with.
+pub fn enrollment() -> Enrollment {
+    enrollment_of(&super::certificates())
+}
+
+/// Whether shim also trusts the key Luft is moving to, when this image ships one.
+pub fn next_key() -> Option<Enrollment> {
+    super::next_certificate().map(|next| enrollment_of(&[next]))
+}
+
+fn asked() -> Enrollment {
+    let mut ours = super::certificates();
+    ours.extend(super::next_certificate());
+    enrollment_of(&ours)
+}
+
 fn not_enrolled() -> Vec<PathBuf> {
     let enrolled = efi::enrolled_certificates();
     super::certificate_files()
         .into_iter()
+        .chain([PathBuf::from(super::NEXT_CERTIFICATE)])
         .filter(|path| std::fs::read(path).is_ok_and(|ours| !enrolled.contains(&ours)))
         .collect()
 }
@@ -74,7 +91,7 @@ pub fn request() -> Result<String> {
 }
 
 pub fn request_in(state: &Path) -> Result<String> {
-    match enrollment() {
+    match asked() {
         Enrollment::Enrolled => bail!(Unsupported(
             "This computer already trusts Luft's key.".to_owned()
         )),
@@ -143,6 +160,13 @@ fn ask_shim(mut request: Request, state: &Path) -> Result<String> {
     request.save_in(state)?;
     show_on_restart(&request);
     startup::arrange()?;
+    if enrollment() == Enrollment::Enrolled
+        && let Err(error) = seal::link_for_next_key()
+    {
+        eprintln!(
+            "Couldn't let the TPM unlock the disk for a start with Luft's next key: {error:#}"
+        );
+    }
     Ok(code)
 }
 
@@ -161,8 +185,14 @@ pub fn follow_up() -> Result<()> {
     if efi::secure_boot() != SecureBoot::On || !super::shipped() {
         return Ok(());
     }
-    match (enrollment(), Request::load()) {
+    match (asked(), Request::load()) {
         (Enrollment::Enrolled, _) => Request::forget(),
+        (Enrollment::None, request) if enrollment() == Enrollment::Enrolled => {
+            if request.is_some() {
+                Request::forget();
+                show_on_restart(&Request::default());
+            }
+        }
         (Enrollment::Pending, Some(request)) => show_on_restart(&request),
         (Enrollment::Pending, None) => {
             ask_again(Request::default(), Path::new(paths::STATE)).map(drop)?
@@ -177,7 +207,7 @@ pub fn follow_up() -> Result<()> {
 /// Asks shim to also trust `certificate`, the key that signs the startup images of an image
 /// this computer is about to switch to, and returns the code to confirm it with.
 pub fn request_for_next_image(certificate: &Path) -> Result<String> {
-    if enrollment() == Enrollment::Pending {
+    if asked() == Enrollment::Pending {
         revoke()?;
     }
     let code = one_time_code()?;
@@ -190,7 +220,7 @@ pub fn request_for_next_image(certificate: &Path) -> Result<String> {
 }
 
 pub fn cancel() -> Result<()> {
-    if enrollment() == Enrollment::Pending {
+    if asked() == Enrollment::Pending {
         revoke()?;
     }
     Request::declined(AUTOMATIC_ATTEMPTS).save()?;

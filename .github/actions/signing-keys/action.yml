@@ -8,11 +8,20 @@ inputs:
   certificate:
     description: LUFT_SECUREBOOT_CERT
     required: true
+  next-key:
+    description: LUFT_SECUREBOOT_NEXT_KEY, while os/image/keys holds the certificate of a key Luft is moving to
+    required: false
+  next-certificate:
+    description: LUFT_SECUREBOOT_NEXT_CERT
+    required: false
   seal:
     description: Whether the job seals images, which needs a TPM policy key for every generation in os/versions.env
     default: "false"
   pcr-key-2:
     description: LUFT_PCR_KEY_2
+    required: false
+  pcr-key-3:
+    description: LUFT_PCR_KEY_3
     required: false
 
 runs:
@@ -23,8 +32,11 @@ runs:
       env:
         KEY: ${{ inputs.key }}
         CERT: ${{ inputs.certificate }}
+        NEXT_KEY: ${{ inputs.next-key }}
+        NEXT_CERT: ${{ inputs.next-certificate }}
         SEAL: ${{ inputs.seal }}
         PCR_KEY_2: ${{ inputs.pcr-key-2 }}
+        PCR_KEY_3: ${{ inputs.pcr-key-3 }}
       run: |
         [[ -n "$KEY" && -n "$CERT" ]] || { echo "::error::LUFT_SECUREBOOT_KEY or LUFT_SECUREBOOT_CERT isn't set."; exit 1; }
         keys="$RUNNER_TEMP/secure-boot"
@@ -38,6 +50,17 @@ runs:
           echo "LUFT_SECUREBOOT_KEY=$keys/key.pem"
           echo "LUFT_SECUREBOOT_CERT=$keys/cert.pem"
         } >> "$GITHUB_ENV"
+        if [[ -f os/image/keys/luft-secureboot-next.der ]]; then
+          [[ -n "$NEXT_KEY" && -n "$NEXT_CERT" ]] || { echo "::error::LUFT_SECUREBOOT_NEXT_KEY or LUFT_SECUREBOOT_NEXT_CERT isn't set."; exit 1; }
+          printf '%s\n' "$NEXT_KEY" > "$keys/next-key.pem"
+          printf '%s\n' "$NEXT_CERT" > "$keys/next-cert.pem"
+          cmp <(openssl x509 -in "$keys/next-cert.pem" -outform DER) os/image/keys/luft-secureboot-next.der ||
+            { echo "::error::LUFT_SECUREBOOT_NEXT_CERT isn't the certificate in os/image/keys"; exit 1; }
+          {
+            echo "LUFT_SECUREBOOT_NEXT_KEY=$keys/next-key.pem"
+            echo "LUFT_SECUREBOOT_NEXT_CERT=$keys/next-cert.pem"
+          } >> "$GITHUB_ENV"
+        fi
         [[ "$SEAL" == true ]] || exit 0
         source os/versions.env
         for generation in ${PCR_GENERATIONS//,/ }; do

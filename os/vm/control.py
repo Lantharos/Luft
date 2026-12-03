@@ -247,9 +247,13 @@ class Machine:
                 time.sleep(0.4)
             time.sleep(2)
 
-    def enroll(self, code: str, seconds: float):
+    def queued_keys(self) -> int:
+        queued = self.folder / "queued-keys"
+        return int(queued.read_text()) if queued.exists() else 1
+
+    def enroll(self, code: str, seconds: float, keys: int = 1):
         self.wait_for_shim_screen(seconds)
-        self.walk_shim_menu([["spc"], ["down", "ret"], ["down", "ret"], ["down", "ret"]])
+        self.walk_shim_menu([["spc"], ["down", "ret"], ["down"] * keys + ["ret"], ["down", "ret"]])
         self.type(code + "\n", pause=0.08)
         time.sleep(2)
         self.press("ret")
@@ -304,7 +308,7 @@ def command(machine: Machine, arguments: argparse.Namespace):
         case "wait": machine.wait_for_agent(arguments.timeout)
         case "push": machine.push(Path(arguments.source), arguments.destination)
         case "pull": machine.pull(arguments.source, Path(arguments.destination))
-        case "enroll": machine.enroll(arguments.code, arguments.timeout)
+        case "enroll": machine.enroll(arguments.code, arguments.timeout, machine.queued_keys())
         case "grow-disk": machine.qmp("block_resize", {"device": "drive0", "size": arguments.bytes})
         case "quit": machine.qmp("quit")
 

@@ -1,4 +1,5 @@
 use crate::anticheat::Readiness;
+use crate::disk::unlock::generations;
 use crate::keys::mok;
 use crate::service::status;
 use crate::system::secrets::secret::Secret;
@@ -25,8 +26,16 @@ pub fn status() {
     } else {
         println!("TPM                none. {}", status.tpm.reason);
     }
+    for generation in generations::beyond_the_tpm().unwrap_or_default() {
+        println!(
+            "                   It can't check policy key {generation}, so it won't unlock the disk for startup images signed with that key alone."
+        );
+    }
     let key = &status.signing_key;
     println!("Luft key           {}", key.enrollment.name());
+    if let Some(next_key) = key.next_key {
+        println!("Luft's next key    {}", next_key.name());
+    }
     if key.missed > 0 {
         println!(
             "                   not added at the last {}",

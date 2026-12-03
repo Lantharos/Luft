@@ -16,9 +16,12 @@ RUN --mount=type=bind,from=system,target=/target \
     --mount=type=bind,from=kernel,target=/kernel \
     --mount=type=secret,id=secureboot-key \
     --mount=type=secret,id=secureboot-cert \
+    --mount=type=secret,id=secureboot-next-key \
+    --mount=type=secret,id=secureboot-next-cert \
     --mount=type=secret,id=pcr-keys \
     : "signed by ${SIGNED_BY}" && \
-    luft-startup-image /target /kernel /run/secrets/secureboot-key /run/secrets/secureboot-cert /run/secrets/pcr-keys /out
+    luft-startup-image /target /kernel /run/secrets/secureboot-key /run/secrets/secureboot-cert /run/secrets/pcr-keys /out \
+      /run/secrets/secureboot-next-key /run/secrets/secureboot-next-cert
 
 FROM system
 COPY --from=startup /out/ /boot/EFI/Linux/

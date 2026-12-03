@@ -1,6 +1,6 @@
 ---
 title: Disk encryption and the TPM
-description: When the TPM unlocks Luft's encrypted disk, what the recovery key is, and how older startup images are cut off.
+description: When the TPM unlocks Luft's encrypted disk, what the recovery key is, and how older startup images and weaker keys are cut off.
 sidebar:
   order: 2
 ---
@@ -20,7 +20,9 @@ Updates to Luft and ordinary firmware updates keep unlocking without a prompt. O
 
 The TPM only unlocks while Secure Boot is on, and shim's own switch counts: after `mokutil --disable-validation` the firmware still reports Secure Boot as on while shim checks nothing, so trustd reads `MokSBStateRT` and treats that as off. With Secure Boot off, anything can start the computer and measure itself as Luft, so PCR 7 and 11 prove nothing. Settings doesn't offer the TPM then, Install Luft asks for a passphrase, and a disk linked to the TPM asks for its passphrase or recovery key.
 
-When a new forbidden list or new keys reach the firmware while Luft runs, as Settings and fwupd install them, trustd works out from the TPM's event log what PCR 7 the next start will measure and seals the disk key to that as the computer shuts down. It never does this when the forbidden list lost entries, since removing revocations is what an attacker would do. When PCR 7 changes any other way, Sushi asks for the recovery key once and says why, and the TPM unlocks by itself again only after an administrator confirms the change in Settings. A TPM with a PIN can't be sealed again without the PIN, so Settings offers to link it again instead.
+When a new forbidden list or new keys reach the firmware while Luft runs, as Settings and fwupd install them, trustd works out from the TPM's event log what PCR 7 the next start will measure and seals the disk key to that as the computer shuts down. It never does this when the forbidden list lost entries, since removing revocations is what an attacker would do. It does the same before Luft's [next Secure Boot key](/developers/system/boot/#moving-to-a-new-key) is added on the blue screen, and when it replaces SushiBoot with one signed by other keys, with a second set of TPM tokens beside the ones in use, so the disk unlocks whichever way the next start goes.
+
+When PCR 7 changes any other way, Sushi asks for the recovery key once and says why, and the TPM unlocks by itself again only after an administrator confirms the change in Settings. A TPM with a PIN can't be sealed again without the PIN, so Settings offers to link it again instead.
 
 Until shim trusts Luft's key, the computer starts through Fedora's GRUB, which has no signed startup image for PCR 11. The first such start asks for the recovery key, and trustd adds a second token sealed to PCR 4, 7, 8 and 9 as that start measured them: shim, GRUB, the Secure Boot state, every GRUB command with the kernel's command line, and every file GRUB read. A changed configuration, command line, kernel or initramfs then never unlocks. The token is only added when GRUB measured into PCR 8 and 9, never with a PIN, and it's removed once Luft's key is in.
 
@@ -44,12 +46,22 @@ Hibernation is off: the kernel is locked down and the startup image has no resum
 
 The policy key's signature never expires, so an older Luft image that was signed once still unlocks the disk if someone starts it from the EFI system partition. Going back to the version before an update depends on exactly that, so an old image has to keep working for one step back, and only then stop.
 
-systemd-pcrlock could limit PCR 11 to the installed images, but every update would rewrite a policy stored in the TPM, and one that doesn't match what starts asks everyone for their recovery key. A version counter in the TPM isn't something systemd's TPM token can check. So the policy key has generations, and the disk has one TPM token per generation an installed version is signed with:
+systemd-pcrlock could limit PCR 11 to the installed images, but every update would rewrite a policy stored in the TPM, and one that doesn't match what starts asks everyone for their recovery key. A version counter in the TPM isn't something systemd's TPM token can check. So the policy key has generations. For each of the two versions on the computer, the disk has a TPM token for the newest generation that version is signed with:
 
-1. A release that has to cut older images off is signed with the old and a new policy key, and starts through the old key's token.
-2. At its first start, trustd adds a token for the new key and keeps the old one, so going back still unlocks.
-3. Later releases are signed with the new key only. Once neither the running version nor the one it replaced is signed with the old key, trustd removes that token and remembers the key as retired, so an older image started by hand can't link the TPM for it again.
+1. A release that has to cut older images off, or that moves to a stronger key, is signed with the old and a new policy key, and starts through the old key's token.
+2. At its first start, trustd adds a token for the new key and keeps the old one, so going back to the version before, signed with the old key only, still unlocks.
+3. Once the running version and the one it replaced are both signed with the new key, trustd removes the old key's token and remembers that key as retired, so nothing signed with it alone unlocks the disk again, whether or not later releases still carry its signature.
+
+A disk linked to the TPM for the first time gets a token for the newest generation only.
 
 trustd keeps which keyslot belongs to which generation, and which generations the last two versions were signed with, in `/var/lib/trustd/tpm-generations.json`, telling versions apart by the `composefs=` digest on their command line. A disk that skipped the release signed with both keys only has a token for the old one, so it asks for its recovery key or passphrase once, and trustd then links the TPM for the new key. Sushi tells this apart from a change in how the computer starts: when none of the public keys in the disk's TPM tokens is one the startup image's PCR signature was made with, its prompt says that this version of Luft uses a newer key and won't ask again, instead of pointing at the firmware.
 
-Luft's images up to Nightly 26 are signed with the first policy key, Nightly 27 with the first and second, and later images with the second only, so the first stops unlocking a disk two updates after Nightly 27. A new generation needs its public half in `os/image/keys/pcr`, its private half as the `LUFT_PCR_KEY_<generation>` secret passed to the signing keys action, and its number in `PCR_GENERATIONS` in `os/versions.env`.
+Luft's images up to Nightly 26 are signed with the first policy key, Nightly 27 with the first and second, and later images with the second only. Images are now signed with the second and the third, which is RSA 3072 where the second is RSA 2048.
+
+### A TPM that can't check a key
+
+A TPM checks a policy signature itself, so it has to support the key's size, and many TPMs stop at RSA 2048. trustd asks the TPM with `TPM2_TestParms` before it links a generation, and leaves out the ones it can't check. On such a computer the disk keeps going by the second key for as long as images carry its signature, `trustctl status` names the key the TPM can't check, and trustd writes the same to the journal at every start. On a computer whose TPM takes RSA 3072, the second key is retired one update after the first image signed with both, and from then on a forged signature by the weaker key opens nothing.
+
+An image signed only with keys the TPM can't check doesn't unlock the disk there: it asks for the passphrase or recovery key at every start, and Settings says the TPM can't check the key this version is signed with. So the second key's signature stays on Luft's images while computers with such TPMs are in use.
+
+A new generation needs its public half in `os/image/keys/pcr`, its private half as the `LUFT_PCR_KEY_<generation>` secret passed to the signing keys action, and its number in `PCR_GENERATIONS` in `os/versions.env`.

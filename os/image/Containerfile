@@ -20,7 +20,7 @@ COPY --from=parts assets/stage/ /
 COPY --from=parts upstream/stage/ /
 COPY --from=parts apps/ /
 COPY os/image/files/ /
-COPY --from=parts keys/luft-secureboot.der /usr/share/luft/secure-boot/luft.der
+COPY --from=parts keys/secure-boot/ /usr/share/luft/secure-boot/
 COPY --from=parts keys/pcr-keys/ /usr/lib/luft/pcr-keys/
 ARG MAJOR
 ARG BASE

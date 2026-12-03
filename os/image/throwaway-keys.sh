@@ -9,10 +9,15 @@ throwaway_keys() {
   [[ -f "$keys/secureboot.key" ]] || openssl req -quiet -x509 -newkey rsa:2048 -nodes -days 3650 \
     -subj "/CN=Luft throwaway Secure Boot key/" -keyout "$keys/secureboot.key" -out "$keys/secureboot.crt"
   export LUFT_SECUREBOOT_KEY="$keys/secureboot.key" LUFT_SECUREBOOT_CERT="$keys/secureboot.crt"
+  if [[ -f "$(dirname "${BASH_SOURCE[0]}")/keys/luft-secureboot-next.der" ]]; then
+    [[ -f "$keys/secureboot-next.key" ]] || openssl req -quiet -x509 -newkey rsa:4096 -nodes -days 3650 \
+      -subj "/CN=Luft throwaway next Secure Boot key/" -keyout "$keys/secureboot-next.key" -out "$keys/secureboot-next.crt"
+    export LUFT_SECUREBOOT_NEXT_KEY="$keys/secureboot-next.key" LUFT_SECUREBOOT_NEXT_CERT="$keys/secureboot-next.crt"
+  fi
   local generation
   for generation in ${PCR_GENERATIONS//,/ }; do
     [[ -f "$keys/pcr-$generation.key" ]] ||
-      openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$keys/pcr-$generation.key"
+      openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$keys/pcr-$generation.key"
     export "LUFT_PCR_KEY_$generation=$keys/pcr-$generation.key"
   done
 }

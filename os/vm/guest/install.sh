@@ -77,8 +77,7 @@ finish_setup() {
 }
 
 queue_key() {
-  bash /run/luft-source/queue-key.sh "$(partition "$ESP_ID")" "$password"
-  report "Luft's key is queued for shim"
+  report "keys queued for shim: $(bash /run/luft-source/queue-key.sh "$(partition "$ESP_ID")" "$password")"
 }
 
 install_luft

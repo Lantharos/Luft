@@ -185,6 +185,9 @@ pub fn unavailable_reason(tpm: &Tpm) -> Option<String> {
     if generations::retired_here() {
         return Some("This version of Luft is older than the ones the TPM unlocks this disk for. Start the newest version, and the TPM unlocks the disk by itself again.".to_owned());
     }
+    if generations::beyond_the_tpm_here() {
+        return Some("This computer's TPM can't check the key this version of Luft signs its startup with, so it can't tell Luft's startup from anything else. The disk opens with its passphrase or recovery key.".to_owned());
+    }
     None
 }
 

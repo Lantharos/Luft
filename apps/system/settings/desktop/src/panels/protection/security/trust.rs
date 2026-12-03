@@ -24,6 +24,7 @@ enum SigningKeyState {
 #[serde(rename_all = "camelCase")]
 pub struct SigningKey {
     state: SigningKeyState,
+    next_key: Option<SigningKeyState>,
     available: bool,
     missed: u32,
     other_keys: Vec<String>,
@@ -163,6 +164,7 @@ fn tpm(map: &Map) -> Tpm {
 fn signing_key(map: &Map) -> SigningKey {
     SigningKey {
         state: parse(text(map, "State")).unwrap_or_default(),
+        next_key: parse(text(map, "NextKey")),
         available: flag(map, "Available"),
         missed: get(map, "Missed").unwrap_or_default(),
         other_keys: get(map, "OtherKeys").unwrap_or_default(),

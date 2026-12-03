@@ -5,6 +5,7 @@ use anyhow::Result;
 use super::esp::{self, Esp};
 use super::files::{self, SECOND_STAGE, SHIM};
 use super::{entry, fallback, partition};
+use crate::disk::unlock::seal;
 use crate::keys::{self, mok};
 use crate::system::firmware::efi::{self, SecureBoot};
 
@@ -14,6 +15,7 @@ const REMOVABLE: &str = "EFI/BOOT";
 const REMOVABLE_SHIM: &str = "BOOTX64.EFI";
 const CERTIFICATE: &str = "luft.cer";
 const ORGANIZATION_CERTIFICATE: &str = "organization.cer";
+const NEXT_CERTIFICATE: &str = "luft-next.cer";
 const SYSTEMD_BOOT: &str = "EFI/systemd";
 const BOOTCTL_FOLDERS: [&str; 3] = ["loader/keys", "loader/entries", "EFI/Linux"];
 const LOADER: &str = "\\EFI\\luft\\shimx64.efi";
@@ -48,19 +50,27 @@ fn place_fallback(esp: &Esp) -> Result<bool> {
     }
 }
 
+fn place_when_shipped(esp: &Esp, shipped: &str, name: &str) -> Result<bool> {
+    let placed = esp.file(&format!("{FOLDER}/{name}"));
+    if Path::new(shipped).exists() {
+        return files::copy_if_changed(Path::new(shipped), &placed);
+    }
+    let _ = std::fs::remove_file(placed);
+    Ok(false)
+}
+
 pub fn place(esp: &Esp) -> Result<bool> {
     let boot_menu = Path::new(BOOT_MENU);
     let mut changed = files::copy_if_changed(
         Path::new(keys::CERTIFICATE),
         &esp.file(&format!("{FOLDER}/{CERTIFICATE}")),
     )?;
-    let organization = esp.file(&format!("{FOLDER}/{ORGANIZATION_CERTIFICATE}"));
-    if Path::new(keys::ORGANIZATION_CERTIFICATE).exists() {
-        changed |=
-            files::copy_if_changed(Path::new(keys::ORGANIZATION_CERTIFICATE), &organization)?;
-    } else {
-        let _ = std::fs::remove_file(organization);
-    }
+    changed |= place_when_shipped(
+        esp,
+        keys::ORGANIZATION_CERTIFICATE,
+        ORGANIZATION_CERTIFICATE,
+    )?;
+    changed |= place_when_shipped(esp, keys::NEXT_CERTIFICATE, NEXT_CERTIFICATE)?;
     changed |= files::place_shim_after(boot_menu, &esp.file(FOLDER), SHIM)?;
     changed |= files::place_shim_after(boot_menu, &esp.file(REMOVABLE), REMOVABLE_SHIM)?;
     remove_systemd_boot(esp);
@@ -133,6 +143,11 @@ pub fn follow_up() -> Result<()> {
     }
     if place(&esp::find()?)? {
         eprintln!("Brought shim and Luft's boot menu on the EFI system partition up to date");
+        if let Err(error) = seal::link_for_own_startup() {
+            eprintln!(
+                "Couldn't let the TPM unlock the disk for a start through the new boot menu: {error:#}"
+            );
+        }
     }
     Ok(())
 }

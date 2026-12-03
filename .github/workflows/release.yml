@@ -8,6 +8,10 @@ on:
         type: string
         required: true
     secrets:
+      LUFT_IMAGE_KEY_P384:
+        required: true
+      LUFT_IMAGE_KEY_P384_PASSWORD:
+        required: true
       COSIGN_PRIVATE_KEY:
         required: true
       COSIGN_PASSWORD:
@@ -74,6 +78,8 @@ jobs:
         env:
           NIGHTLY: ${{ inputs.nightly }}
           GH_TOKEN: ${{ github.token }}
+          LUFT_IMAGE_KEY_P384: ${{ secrets.LUFT_IMAGE_KEY_P384 }}
+          LUFT_IMAGE_KEY_P384_PASSWORD: ${{ secrets.LUFT_IMAGE_KEY_P384_PASSWORD }}
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -112,8 +118,10 @@ jobs:
           notes="$(bun .github/scripts/changelog/index.ts merge < "$RUNNER_TEMP/nightlies.jsonl")"
           key="$(mktemp -d)"
           trap 'rm -rf "$key"' EXIT
-          printf '%s\n' "$COSIGN_PRIVATE_KEY" > "$key/private"
-          printf '%s' "$COSIGN_PASSWORD" > "$key/password"
+          printf '%s\n' "$LUFT_IMAGE_KEY_P384" > "$key/private"
+          printf '%s' "$LUFT_IMAGE_KEY_P384_PASSWORD" > "$key/password"
+          printf '%s\n' "$COSIGN_PRIVATE_KEY" > "$key/earlier-private"
+          printf '%s' "$COSIGN_PASSWORD" > "$key/earlier-password"
           sudo install -Dm644 -t /usr/share/pki/containers os/image/files/usr/share/pki/containers/luft.pub
           install -Dm644 -t ~/.config/containers/registries.d os/image/files/etc/containers/registries.d/luft.yaml
           for suffix in "" -nvidia; do
@@ -131,6 +139,8 @@ jobs:
             digest="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://$stable")"
             skopeo copy --retry-times 3 --preserve-digests --sign-by-sigstore-private-key "$key/private" \
               --sign-passphrase-file "$key/password" "docker://$IMAGE@$digest" "docker://$IMAGE:$MAJOR$suffix"
+            skopeo copy --retry-times 3 --preserve-digests --sign-by-sigstore-private-key "$key/earlier-private" \
+              --sign-passphrase-file "$key/earlier-password" "docker://$IMAGE@$digest" "docker://$IMAGE:$MAJOR$suffix"
             cosign sign --yes "$IMAGE@$digest"
             echo "${suffix#-}${suffix:+-}digest=$digest" >> "$GITHUB_OUTPUT"
           done

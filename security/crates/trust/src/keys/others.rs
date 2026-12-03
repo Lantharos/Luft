@@ -17,6 +17,7 @@ const NAME_FIELDS: [&str; 3] = ["commonName", "organizationName", "organizationa
 fn shipped() -> Vec<Vec<u8>> {
     let mut shipped = files::shim_certificates();
     shipped.extend(super::certificates());
+    shipped.extend(super::next_certificate());
     shipped
 }
 

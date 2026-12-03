@@ -5,24 +5,32 @@ sidebar:
   order: 1
 ---
 
-Everything that runs on a Luft computer before the desktop, and the system itself, is signed when it's built and never on the computer. Two keys and one signing identity cover it, each kept apart so that losing one doesn't give away what the others protect.
+Everything that runs on a Luft computer before the desktop, and the system itself, is signed when it's built and never on the computer. Three keys and one signing identity cover it, each kept apart so that losing one doesn't give away what the others protect. [Cryptography](/security/cryptography/) lists the algorithm behind each, and which of them hold against a quantum computer.
 
 ## The Secure Boot key
 
 Luft's Secure Boot key signs SushiBoot, every startup image and NVIDIA's kernel modules. Its certificate ships in every image as `/usr/share/luft/secure-boot/luft.der`. Shim trusts it once someone at the computer confirms it on shim's key enrollment screen, [the blue screen](/start/first-start/#the-blue-screen) of the first start. Until then the computer starts through Fedora's GRUB, as [Boot and recovery](/developers/system/boot/) describes.
 
+The key is RSA 2048, and Luft is moving to an RSA 4096 one. While it does, every image also ships the new key's certificate as `/usr/share/luft/secure-boot/luft-next.der`, and SushiBoot and the startup image carry a second signature made with it, after the first. Shim starts a file when any of its signatures is by a key it trusts, so a computer that only trusts the current key starts exactly as before, and measures the same into the TPM. Install Luft asks shim for both keys on the one blue screen. A computer that already trusts the current key is asked for the new one only when someone starts that in Settings or with `trustctl secure-boot enroll`, so a blue screen never appears on its own. NVIDIA's modules can only carry one signature and stay with the current key until it's retired. [Boot and recovery](/developers/system/boot/#moving-to-a-new-key) has the steps.
+
 A startup image holds the kernel, the initramfs and the command line in one signed file. The command line names the exact system it belongs to by its composefs digest, and every file of that system is checked against the digest with fs-verity as it's read. A signed startup image therefore never starts a changed system, and there is nothing to sign again when Luft updates: a new version comes with its own startup image.
 
 ## The TPM policy key
 
-A second key signs the TPM policy of each startup image, which is what lets the TPM unlock the disk for that image and no other. Keeping it apart from the Secure Boot key means a leaked Secure Boot key alone can't make a startup image the TPM would unlock the disk for. The policy key comes in generations, so older images can be cut off without cutting off the version an update would go back to; [Disk encryption and the TPM](/security/encryption/#older-signed-startup-images) explains how. Each image ships the public half of every generation it's signed with in `/usr/lib/luft/pcr-keys`.
+A second key signs the TPM policy of each startup image, which is what lets the TPM unlock the disk for that image and no other. Keeping it apart from the Secure Boot key means a leaked Secure Boot key alone can't make a startup image the TPM would unlock the disk for. The policy key comes in generations, so older images can be cut off, or the key made stronger, without cutting off the version an update would go back to; [Disk encryption and the TPM](/security/encryption/#older-signed-startup-images) explains how. Each image ships the public half of every generation it's signed with in `/usr/lib/luft/pcr-keys`.
+
+The policy key is RSA because systemd checks these signatures in the TPM as RSA with SHA-256 and nothing else. Generation 2 is RSA 2048, which every TPM 2.0 has. Generation 3 is RSA 3072, which only newer TPMs take, so images are signed with both, and each computer's disk goes by the strongest one its TPM can check.
 
 ## System images
 
 Every image pushed to `ghcr.io/lantharos/luft` is signed twice, by digest:
 
-- With Luft's image key, a cosign key pair. The public half ships as `/usr/share/pki/containers/luft.pub`, and `/etc/containers/policy.json` requires a signature by it for every tag of `ghcr.io/lantharos/luft`. bootc reads the policy whenever it fetches the system, so updates, `bootc upgrade` and `bootc switch` refuse an image that isn't signed by it, and Settings says the update isn't signed with the key the computer trusts.
+- With Luft's image key, an ECDSA P-384 key pair in cosign's format. The public half ships as `/usr/share/pki/containers/luft.pub`, and `/etc/containers/policy.json` requires a signature by it for every tag of `ghcr.io/lantharos/luft`. bootc reads the policy whenever it fetches the system, so updates, `bootc upgrade` and `bootc switch` refuse an image that isn't signed by it, and Settings says the update isn't signed with the key the computer trusts.
 - Without a key, through sigstore: cosign gets a short-lived certificate naming the workflow that built the image, `image.yml` for a nightly or `release.yml` for a release, on `main`, and the signature is recorded in sigstore's public transparency log. Computers don't check this one. It makes every image the workflows ever signed visible to anyone, and an image signed with a stolen image key outside those workflows has no entry.
+
+Images are also signed with the P-256 key that came before, which is the only one versions up to that change know. A computer on such a version takes the update for that signature, and from then on asks for the P-384 one. The older signature stops once no computer is left on those versions.
+
+Each entry in the policy's list for `ghcr.io/lantharos/luft` is a signature the image must have, so a second key becomes required by adding a second `sigstoreSigned` entry. That is how an ML-DSA signature will be added next to the P-384 one once podman can check them.
 
 The policy arrives with the image, so a computer accepts its first signed image from a version that had none, and refuses unsigned ones from then on. Install Luft installs from the image on the USB stick, which is checked against the same key before the stick is built.
 

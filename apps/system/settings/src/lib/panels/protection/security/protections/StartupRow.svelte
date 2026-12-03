@@ -42,7 +42,9 @@
 	<p class="pl-[34px] text-[12.5px] text-[var(--danger)]">{error}</p>
 {/snippet}
 
-{#if step === 'on'}
+{#if step === 'on' && key.nextKey && key.nextKey !== 'enrolled'}
+	<Row title={t('settings-security-signed-startup')} description={t('settings-security-signed-startup-next')} icon={Power} onclick={onsecureboot} />
+{:else if step === 'on'}
 	<Row title={t('settings-security-signed-startup')} description={t('settings-security-signed-startup-on')} icon={Power} />
 {:else if step === 'pending' || step === 'enroll'}
 	<Row title={t('settings-security-signed-startup')} {description} icon={Power} onclick={onsecureboot} />

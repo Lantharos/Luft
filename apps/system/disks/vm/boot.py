@@ -38,7 +38,7 @@ def asking(machine: Machine) -> bool:
 def add_key(arguments, qemu: subprocess.Popen):
     machine = Machine(arguments.vm, seconds=30)
     try:
-        machine.enroll(arguments.enroll, 120)
+        machine.enroll(arguments.enroll, 120, machine.queued_keys())
     except MachineError as error:
         machine.qmp("quit")
         qemu.wait()

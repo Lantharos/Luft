@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 use super::{generations, keys, luks};
 use crate::disk::SystemDisk;
 use crate::errors::Unsupported;
+use crate::keys::mok;
 use crate::paths;
 use crate::system::firmware::efi::{self, SecureBoot};
 use crate::system::firmware::{eventlog, tpm};
@@ -19,6 +20,8 @@ const PREDICTED: &str = "tpm-predicted";
 const CHANGED: &str = "tpm-secure-boot-changed";
 const INSTALLED: &str = "tpm-sealed-when-installed";
 const SEALED_THIS_START: &str = "tpm-sealed";
+const AHEAD: &str = "tpm-sealed-ahead";
+const AHEAD_THIS_START: &str = "tpm-sealed-ahead";
 
 fn read(name: &str) -> Option<String> {
     std::fs::read_to_string(paths::state(name))
@@ -94,6 +97,7 @@ fn seal_to(device: &Path, unlock: &Secret, pin: &Secret, secure_boot_pcr: &str) 
     remember_seal(Path::new(paths::STATE), secure_boot_pcr)?;
     forget(CHANGED);
     forget(INSTALLED);
+    forget(AHEAD);
     Ok(())
 }
 
@@ -109,7 +113,7 @@ pub fn enroll_when_installed(device: &Path, unlock: &Secret, state: &Path) -> Re
     let now = tpm::secure_boot_pcr().context("The TPM didn't say how this computer started.")?;
     let installed = eventlog::secure_boot_pcr_with_keys(
         &now,
-        &crate::keys::certificates(),
+        &crate::keys::measured_certificates(true),
         efi::secure_boot() == SecureBoot::On,
     )
     .unwrap_or(now);
@@ -126,7 +130,8 @@ pub fn link_for_next_image(certificate: &[u8], policy_keys: &[(u32, PathBuf)]) -
         return Ok(false);
     };
     let now = tpm::secure_boot_pcr().context("The TPM didn't say how this computer started.")?;
-    let mut certificates = crate::keys::certificates();
+    let mut certificates =
+        crate::keys::measured_certificates(mok::next_key() == Some(mok::Enrollment::Enrolled));
     certificates.push(certificate.to_vec());
     let next = eventlog::secure_boot_pcr_with_keys(&now, &certificates, true)
         .context("The TPM's event log doesn't match how this computer started.")?;
@@ -135,6 +140,69 @@ pub fn link_for_next_image(certificate: &[u8], policy_keys: &[(u32, PathBuf)]) -
     remember_seal(state, &next)?;
     write_in(state, INSTALLED, "")?;
     Ok(true)
+}
+
+/// Gives the disk a second set of TPM keys for a start whose shim measures `certificates`,
+/// beside the ones for a start like this one. Returns whether the disk has them.
+fn seal_ahead(certificates: &[Vec<u8>]) -> Result<bool> {
+    let Some(ahead) = tpm::secure_boot_pcr()
+        .and_then(|now| eventlog::secure_boot_pcr_with_keys(&now, certificates, true))
+    else {
+        return Ok(false);
+    };
+    if [SEALED_TO, AHEAD]
+        .into_iter()
+        .any(|sealed| read(sealed).as_deref() == Some(ahead.as_str()))
+    {
+        return Ok(true);
+    }
+    let Some((device, unlock)) = sealed_disk() else {
+        return Ok(false);
+    };
+    generations::link_ahead(&device, &unlock, &ahead, Path::new(paths::STATE))?;
+    write(AHEAD, &ahead)?;
+    write_in(Path::new(paths::RUNTIME), AHEAD_THIS_START, "")?;
+    Ok(true)
+}
+
+/// Lets the TPM also unlock the disk once shim trusts the key Luft is moving to, which shim
+/// then measures as well. The disk keeps its keys for a start without it, so a blue screen
+/// left alone changes nothing. Returns whether it could.
+pub fn link_for_next_key() -> Result<bool> {
+    seal_ahead(&crate::keys::measured_certificates(true))
+}
+
+/// Lets the TPM also unlock the disk for a start through the boot menu trustd just put on the
+/// EFI system partition, when it isn't signed with the keys this start measured.
+pub fn link_for_own_startup() -> Result<bool> {
+    if settled().is_none() {
+        return Ok(false);
+    }
+    seal_ahead(&crate::keys::measured_certificates(
+        mok::next_key() == Some(mok::Enrollment::Enrolled),
+    ))
+}
+
+fn settle_ahead(now: &str) -> Result<bool> {
+    let Some(ahead) = read(AHEAD) else {
+        return Ok(false);
+    };
+    let taken = ahead == now;
+    let awaited = Path::new(paths::RUNTIME).join(AHEAD_THIS_START).exists()
+        || mok::next_key() == Some(mok::Enrollment::Pending);
+    if !taken && awaited {
+        return Ok(false);
+    }
+    let device = SystemDisk::find()?.device();
+    let state = Path::new(paths::STATE);
+    generations::settle_ahead(&device, state, taken)?;
+    forget(AHEAD);
+    if taken {
+        remember_seal(state, now)?;
+        forget(CHANGED);
+        eprintln!("The TPM unlocks the disk for the keys this computer now starts Luft with");
+    }
+    Ok(taken)
 }
 
 fn tpm_sealed_disk() -> Option<(PathBuf, Secret)> {
@@ -187,6 +255,11 @@ pub fn follow_up() -> Result<()> {
     };
     let predicted = read(PREDICTED);
     forget(PREDICTED);
+    if (read(SEALED_TO).as_deref() == Some(now.as_str()) || read(AHEAD).as_deref() == Some(&now))
+        && settle_ahead(&now)?
+    {
+        return Ok(());
+    }
     if read(SEALED_TO).as_deref() == Some(now.as_str()) {
         forget(CHANGED);
         if keys::tpm_unavailable_reason().is_none() {

@@ -106,7 +106,7 @@ class Check:
             raise MachineError(f"{what} restarted within {SETTLE} seconds")
 
     def enroll_key(self):
-        self.machine.enroll(PASSWORD, 120)
+        self.machine.enroll(PASSWORD, 120, self.machine.queued_keys())
         self.log("added Luft's key on shim's blue screen")
 
     def unlock_disk(self, passphrase: str):

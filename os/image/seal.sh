@@ -15,9 +15,10 @@ command line in one file) that names SYSTEM's exact root file system, signed for
 Secure Boot, with its TPM policy signed too, and checks that it names the
 system bootc installs from SEALED. The kernel comes from
 localhost/luft-kernel:$FEDORA (LUFT_IMAGE_NAME-kernel:$FEDORA), made by os/image/build.sh.
-Signs with the keys named by LUFT_SECUREBOOT_KEY and LUFT_SECUREBOOT_CERT, and
-its TPM policy with the LUFT_PCR_KEY_<generation> of each generation whose
-public half SYSTEM ships in /usr/lib/luft/pcr-keys.
+Signs with the keys named by LUFT_SECUREBOOT_KEY and LUFT_SECUREBOOT_CERT, a
+second time with LUFT_SECUREBOOT_NEXT_KEY and LUFT_SECUREBOOT_NEXT_CERT when
+those are set, and its TPM policy with the LUFT_PCR_KEY_<generation> of each
+generation whose public half SYSTEM ships in /usr/lib/luft/pcr-keys.
 USAGE
 }
 
@@ -35,6 +36,16 @@ trap 'rm -f "$policy_keys"' EXIT
 while read -r _ key; do
   cat "$key"
 done < <(pcr_keys) > "$policy_keys"
+
+signed_by="$(openssl x509 -in "$LUFT_SECUREBOOT_CERT" -noout -fingerprint -sha256)"
+next_signer=()
+if [[ -n "${LUFT_SECUREBOOT_NEXT_KEY:-}" ]]; then
+  signed_by+=" $(openssl x509 -in "$LUFT_SECUREBOOT_NEXT_CERT" -noout -fingerprint -sha256)"
+  next_signer=(
+    --secret "id=secureboot-next-key,src=$LUFT_SECUREBOOT_NEXT_KEY"
+    --secret "id=secureboot-next-cert,src=$LUFT_SECUREBOOT_NEXT_CERT"
+  )
+fi
 
 installed_digest() {
   local work
@@ -58,9 +69,10 @@ version="$(podman image inspect --format '{{index .Labels "org.opencontainers.im
 podman build --quiet --layers --file "$image/startup/Containerfile" \
   --annotation "org.opencontainers.image.version=$version" \
   --build-arg "IMAGE=$system" --build-arg "KERNEL=$kernel" \
-  --build-arg "SIGNED_BY=$(openssl x509 -in "$LUFT_SECUREBOOT_CERT" -noout -fingerprint -sha256)" \
+  --build-arg "SIGNED_BY=$signed_by" \
   --secret "id=secureboot-key,src=$LUFT_SECUREBOOT_KEY" \
   --secret "id=secureboot-cert,src=$LUFT_SECUREBOOT_CERT" \
+  "${next_signer[@]}" \
   --secret "id=pcr-keys,src=$policy_keys" \
   --tag "$sealed" "$image/startup" >/dev/null
 installed="$(installed_digest)"

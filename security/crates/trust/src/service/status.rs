@@ -8,6 +8,7 @@ use crate::system::firmware::tpm::{self, Tpm};
 
 pub struct SigningKey {
     pub enrollment: mok::Enrollment,
+    pub next_key: Option<mok::Enrollment>,
     pub available: bool,
     pub reason: String,
     pub missed: u32,
@@ -48,6 +49,7 @@ pub fn signing_key() -> SigningKey {
     let request = Request::load().unwrap_or_default();
     SigningKey {
         enrollment: mok::enrollment(),
+        next_key: mok::next_key(),
         available: reason.is_none(),
         reason: reason.unwrap_or_default().to_owned(),
         missed: request.missed,

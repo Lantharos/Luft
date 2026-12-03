@@ -2165,6 +2165,7 @@ export type SignInWay = "security-key" | "smart-card" | "fingerprint" | "passwor
 
 export type SigningKey = {
 	state: SigningKeyState,
+	nextKey: SigningKeyState | null,
 	available: boolean,
 	missed: number,
 	otherKeys: string[],

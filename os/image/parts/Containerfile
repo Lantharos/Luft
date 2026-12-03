@@ -53,9 +53,15 @@ ARG SIGNED_BY
 RUN --network=none \
     --mount=type=secret,id=secureboot-key \
     --mount=type=secret,id=secureboot-cert \
+    --mount=type=secret,id=secureboot-next-key \
+    --mount=type=secret,id=secureboot-next-cert \
     : "signed by ${SIGNED_BY}" && \
     sbsign --key /run/secrets/secureboot-key --cert /run/secrets/secureboot-cert \
-      --output /stage/usr/lib/sushi/efi/SushiBoot.efi /stage/usr/lib/sushi/efi/SushiBoot.efi
+      --output /stage/usr/lib/sushi/efi/SushiBoot.efi /stage/usr/lib/sushi/efi/SushiBoot.efi && \
+    if [ -e /run/secrets/secureboot-next-key ]; then \
+      sbsign --key /run/secrets/secureboot-next-key --cert /run/secrets/secureboot-next-cert \
+        --output /stage/usr/lib/sushi/efi/SushiBoot.efi /stage/usr/lib/sushi/efi/SushiBoot.efi; \
+    fi
 
 FROM scratch AS boot
 COPY --from=boot-build /stage /stage

@@ -51,7 +51,7 @@ SushiBoot reads unified kernel images and Boot Loader Specification entries, fin
 
 ## Before Luft's key is trusted
 
-Shim only trusts Luft's key once someone confirms it at the computer, on shim's blue screen, with an eight-digit code. Install Luft queues the key before the first restart and keeps the request in the new system's `/var/lib/trustd`, so every later reminder shows the same code until the key is in. trustd asks shim to wait 60 seconds on the blue screen instead of 10. An [organization's own image](/developers/system/organization-images/) also ships the organization's key, in `/usr/share/luft/secure-boot/organization.der`, which signs its startup images; trustd asks for both in the same request. [The first start](/start/first-start/#the-blue-screen) has the steps people follow.
+Shim only trusts Luft's key once someone confirms it at the computer, on shim's blue screen, with an eight-digit code. Install Luft queues the key, and the [one Luft is moving to](#moving-to-a-new-key) when the image ships one, before the first restart and keeps the request in the new system's `/var/lib/trustd`, so every later reminder shows the same code until the key is in. trustd asks shim to wait 60 seconds on the blue screen instead of 10. An [organization's own image](/developers/system/organization-images/) also ships the organization's key, in `/usr/share/luft/secure-boot/organization.der`, which signs its startup images; trustd asks for both in the same request. [The first start](/start/first-start/#the-blue-screen) has the steps people follow.
 
 Until then there's a second firmware entry, "Luft without its key". It starts the same version through Fedora's signed shim, GRUB and kernel from `EFI/luft-start`, which trustd keeps in step with the newest version, one complete folder per version. Its command line carries `luft.started=without-key`, so trustd, Settings and Sushi know how the computer started.
 
@@ -62,6 +62,16 @@ Until then there's a second firmware entry, "Luft without its key". It starts th
 - Once the key is in, trustd removes `EFI/luft-start`, its entry, and the disk key sealed to it.
 
 The live system, from a stick or Meet Luft, leaves the key and the EFI system partition alone.
+
+## Moving to a new key
+
+Luft's Secure Boot key changes in three steps, so that no version on a computer is ever left without a key shim trusts.
+
+1. Images ship the new key's certificate as `/usr/share/luft/secure-boot/luft-next.der`, and the build signs SushiBoot and the startup image with the current key first and the new one second (`LUFT_SECUREBOOT_NEXT_KEY` and `LUFT_SECUREBOOT_NEXT_CERT`, whose certificate is `os/image/keys/luft-secureboot-next.der`). Shim checks every signature a file carries, starts it when one is by a key it trusts, and measures the certificate of each one it trusts into PCR 7. A computer that only trusts the current key therefore starts as before, and its TPM keeps unlocking the disk.
+2. Each computer adds the new key on the blue screen. New installations ask for both keys at once. On a computer that already trusts the current key, **Settings › Security › Secure Boot** offers the new one, and so does `trustctl secure-boot enroll`. From the start after the blue screen, shim measures both certificates, so trustd first gives the disk a second set of TPM tokens sealed to that measurement and keeps the ones it has. Whichever way the next start goes, the TPM unlocks the disk, and trustd removes the tokens that weren't needed. trustd never queues the key by itself: a blue screen nobody answers runs out after a minute with shim's key manager measured into PCR 7, and that one start asks for the recovery key or passphrase. `trustctl status` shows the new key as `Luft's next key`, and the `SigningKey` property as `NextKey`.
+3. Once every computer has the new key, it becomes the only one: its certificate replaces `luft-secureboot.der`, the `-next` files and secrets go, and NVIDIA's modules, which hold a single signature, are signed with it too. A computer that never added the new key can't start those versions, and stays on its last version signed with both. The old certificate then counts as a key from elsewhere, which Settings offers to remove.
+
+The last step changes what shim measures once more. The first start of such a version still goes through the SushiBoot signed with both keys, and measures both. trustd then replaces SushiBoot with the one signed by the new key alone, and from the start after that the old certificate isn't measured any more. Whenever trustd puts a boot menu on the EFI system partition that the next start will measure differently, it seals the disk key ahead for that start in the same way, so the TPM keeps unlocking the disk through the change. Going back to the version before then asks for the recovery key or passphrase once, since that start measures the two certificates in the other order.
 
 ## Moving to another drive
 

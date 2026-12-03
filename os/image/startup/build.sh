@@ -7,6 +7,8 @@ key="$3"
 certificate="$4"
 pcr_keys="$5"
 out="$6"
+next_key="$7"
+next_certificate="$8"
 shipped="$system/usr/lib/luft/pcr-keys"
 kernel="$(ls "$system/usr/lib/modules")"
 work="$(mktemp -d)"
@@ -87,5 +89,7 @@ startup_image \
   --pcr-banks=sha256 \
   --sign-profile=main \
   --output="$out/luft.efi"
+[[ ! -e "$next_key" ]] ||
+  sbsign --key "$next_key" --cert "$next_certificate" --output "$out/luft.efi" "$out/luft.efi"
 python3 -I /usr/local/lib/luft-check-policy.py "$out/luft.efi" "$shipped"/*.pem
 rm -rf "$work"

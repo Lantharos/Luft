@@ -35,6 +35,8 @@ jobs:
     with:
       nightly: ${{ inputs.promote }}
     secrets:
+      LUFT_IMAGE_KEY_P384: ${{ secrets.LUFT_IMAGE_KEY_P384 }}
+      LUFT_IMAGE_KEY_P384_PASSWORD: ${{ secrets.LUFT_IMAGE_KEY_P384_PASSWORD }}
       COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
       COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -140,6 +142,7 @@ jobs:
         id: parts
         env:
           LUFT_SECUREBOOT_CERT: os/image/keys/luft-secureboot.crt
+          LUFT_SECUREBOOT_NEXT_CERT: os/image/keys/luft-secureboot-next.crt
           LUFT_REBUILD: ${{ inputs.rebuild && '1' || '' }}
         run: |
           os/image/build.sh plan luft-nvidia | tee "$RUNNER_TEMP/parts.tsv"
@@ -364,6 +367,7 @@ jobs:
     env:
       LUFT_BASE: ${{ needs.plan.outputs.base }}
       LUFT_SECUREBOOT_CERT: os/image/keys/luft-secureboot.crt
+      LUFT_SECUREBOOT_NEXT_CERT: os/image/keys/luft-secureboot-next.crt
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -467,6 +471,8 @@ jobs:
         with:
           key: ${{ secrets.LUFT_SECUREBOOT_KEY }}
           certificate: ${{ secrets.LUFT_SECUREBOOT_CERT }}
+          next-key: ${{ secrets.LUFT_SECUREBOOT_NEXT_KEY }}
+          next-certificate: ${{ secrets.LUFT_SECUREBOOT_NEXT_CERT }}
 
       - uses: ./.github/actions/build-part
         with:
@@ -520,8 +526,11 @@ jobs:
         with:
           key: ${{ secrets.LUFT_SECUREBOOT_KEY }}
           certificate: ${{ secrets.LUFT_SECUREBOOT_CERT }}
+          next-key: ${{ secrets.LUFT_SECUREBOOT_NEXT_KEY }}
+          next-certificate: ${{ secrets.LUFT_SECUREBOOT_NEXT_CERT }}
           seal: true
           pcr-key-2: ${{ secrets.LUFT_PCR_KEY_2 }}
+          pcr-key-3: ${{ secrets.LUFT_PCR_KEY_3 }}
 
       - name: Build both images
         run: |
@@ -535,17 +544,23 @@ jobs:
 
       - name: Push and sign
         env:
+          LUFT_IMAGE_KEY_P384: ${{ secrets.LUFT_IMAGE_KEY_P384 }}
+          LUFT_IMAGE_KEY_P384_PASSWORD: ${{ secrets.LUFT_IMAGE_KEY_P384_PASSWORD }}
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
         run: |
           key="$(mktemp -d)"
           trap 'rm -rf "$key"' EXIT
-          printf '%s\n' "$COSIGN_PRIVATE_KEY" > "$key/private"
-          printf '%s' "$COSIGN_PASSWORD" > "$key/password"
+          printf '%s\n' "$LUFT_IMAGE_KEY_P384" > "$key/private"
+          printf '%s' "$LUFT_IMAGE_KEY_P384_PASSWORD" > "$key/password"
+          printf '%s\n' "$COSIGN_PRIVATE_KEY" > "$key/earlier-private"
+          printf '%s' "$COSIGN_PASSWORD" > "$key/earlier-password"
           install -Dm644 -t ~/.config/containers/registries.d os/image/files/etc/containers/registries.d/luft.yaml
           for suffix in "" -nvidia; do
             podman push --sign-by-sigstore-private-key "$key/private" --sign-passphrase-file "$key/password" \
               --digestfile "$key/digest" "localhost/luft:$FEDORA$suffix" "$IMAGE:$VERSION$suffix"
+            skopeo copy --retry-times 3 --preserve-digests --sign-by-sigstore-private-key "$key/earlier-private" \
+              --sign-passphrase-file "$key/earlier-password" "docker://$IMAGE@$(<"$key/digest")" "docker://$IMAGE:$VERSION$suffix"
             cosign sign --yes "$IMAGE@$(<"$key/digest")"
           done
 

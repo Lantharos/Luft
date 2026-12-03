@@ -18,6 +18,7 @@ const KEYS = ['lock-screen-clock', 'lock-screen-date', 'lock-screen-material', '
   'lock-screen-clock-place', 'lock-screen-widgets-place', 'lock-screen-sign-in-place'];
 const SHARES: Record<string, number> = {top: 0, middle: 0.5, bottom: 1, start: 0, center: 0.5, end: 1};
 const DRAG_STEPS = 16;
+const FOLLOW_SLACK = 4;
 
 interface Rect {
   x: number;
@@ -80,6 +81,13 @@ async function pick(tab: string, choice: string, name: string) {
   await capture(name);
 }
 
+function underPointer(part: string, [pointerX, pointerY]: Point) {
+  const handle = existing(part === 'clock' ? 'kestrel-lock-time' : 'kestrel-lock-sign-in', editor()!);
+  const [middleX, middleY] = centerOf(arrangement().spotOf(part));
+  const [x, y] = onStage(middleX + handle.translation_x, middleY + handle.translation_y);
+  return Math.hypot(x - pointerX, y - pointerY) <= FOLLOW_SLACK;
+}
+
 async function move(part: string, place: string, shot: string | null = null) {
   const [x, y] = onStage(...centerOf(arrangement().spotOf(part)));
   const [toX, toY] = placeCenter(part, place);
@@ -89,6 +97,7 @@ async function move(part: string, place: string, shot: string | null = null) {
     moveTo([x + (toX - x) * step / DRAG_STEPS, y + (toY - y) * step / DRAG_STEPS]);
     await pause(20);
   }
+  await eventually(() => underPointer(part, [toX, toY]), `the ${part} stays under the pointer while it's dragged`);
   await eventually(() => (named(`kestrel-lock-guide-${place}`) as St.Widget | null)?.has_style_pseudo_class('checked'), `dragging the ${part} lights the place it would land in`);
   if (shot) await capture(shot);
   releaseButton();

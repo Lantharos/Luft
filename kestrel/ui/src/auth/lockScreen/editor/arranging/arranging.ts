@@ -53,7 +53,7 @@ export class Arranging {
     drag.connect('notify::state', () => {
       if (drag.state !== Clutter.GestureState.RECOGNIZING) return;
       const { width, height } = spot();
-      this.guides.show(this.preview.monument.layout.area, width, height);
+      this.guides.show(this.preview.monument.layout.area, width, height, this.look.look.places[part]);
     });
     drag.connect('pan-update', () => {
       const [x, y] = offset();

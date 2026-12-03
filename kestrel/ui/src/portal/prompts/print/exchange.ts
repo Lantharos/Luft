@@ -20,7 +20,7 @@ export function preferences({ 'color-mode': colorMode, ...wanted }: Wanted): Pre
 }
 
 export function chosen(choices: Choices): Options {
-  const { printer, copies, collate, pages, ranges, orientation, sides, colorMode, paper } = choices;
+  const { printer, copies, collate, pages, ranges, orientation, margins, sides, colorMode, paper } = choices;
   const string = (value: string) => new GLib.Variant('s', value);
   const values: Options = {
     printer: string(printer.name),
@@ -29,6 +29,7 @@ export function chosen(choices: Choices): Options {
     pages: string(pages),
     ranges: string(ranges),
     orientation: string(orientation),
+    margins: string(margins),
     sides: string(sides),
     'color-mode': string(colorMode),
   };

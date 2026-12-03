@@ -87,6 +87,7 @@ pub struct JobOptions {
     print_color_mode: Option<String>,
     media: Option<String>,
     page_ranges: Option<Vec<(i32, i32)>>,
+    page_set: Option<String>,
 }
 
 pub struct Printing {
@@ -114,6 +115,7 @@ impl Printing {
             contents,
             format,
             options.page_ranges.as_deref(),
+            options.page_set.as_deref(),
             options.copies,
         );
         let mut request = self.cups.request(PRINT_JOB, &printer_uri(printer));
@@ -144,6 +146,9 @@ impl Printing {
         }
         if let Some(ranges) = &options.page_ranges {
             request.ranges("page-ranges", ranges);
+        }
+        if let Some(set) = &options.page_set {
+            request.keywords("page-set", &[set]);
         }
         let response = self
             .cups

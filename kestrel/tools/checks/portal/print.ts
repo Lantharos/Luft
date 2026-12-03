@@ -16,6 +16,7 @@ Gio._promisify(Gio.DBusConnection.prototype, 'call_with_unix_fd_list');
 
 const {require, eventually} = checks('print');
 const APP = 'com.lantharos.draft';
+const LABELS = 'Labels';
 const string = (value: string) => new GLib.Variant('s', value);
 const double = (value: number) => new GLib.Variant('d', value);
 
@@ -86,7 +87,7 @@ async function checkOptions(dialog: Clutter.Actor) {
   await eventually(() => global.stage.get_key_focus() === ranges.clutter_text, 'the page range takes the typing');
   type('2-3');
   await eventually(() => accept.reactive, 'a page range can be typed');
-  for (const label of ['Landscape', 'Long edge', 'Black and white']) await choose(dialog, label);
+  for (const label of ['Landscape', 'Narrow', 'Long edge', 'Black and white']) await choose(dialog, label);
   await pickFrom('A4', 'A5', 'the paper list shows what the printer takes', ['Letter', 'A5']);
 }
 
@@ -101,8 +102,8 @@ export async function run() {
   await checkOptions(dialog);
 
   await pickFrom('Office Printer', 'Label Printer', 'the printer list opens');
-  await eventually(() => !field(currentDialog(), 'Two-sided') && !field(currentDialog(), 'Color') && labelled('A5', currentDialog()),
-    'options follow what the chosen printer can do');
+  await eventually(() => shown(labelled('By hand', currentDialog())) && !labelled('Long edge', currentDialog()) && !field(currentDialog(), 'Color')
+    && labelled('A5', currentDialog()), 'options follow what the chosen printer can do');
   await pickFrom('Label Printer', 'Office Printer', 'the printer list opens again');
   await eventually(() => field(currentDialog(), 'Two-sided'), 'the first printer comes back with its options');
   dialog = currentDialog();
@@ -114,7 +115,7 @@ export async function run() {
     && settings['page-ranges'] === '1-2' && settings.duplex === 'vertical' && settings['use-color'] === 'false'
     && settings['output-file-format'] === 'pdf' && !('output-uri' in settings), 'apps get the chosen print settings');
   require(pageSetup.Name === 'iso_a5_148x210mm' && pageSetup.Width === 148 && pageSetup.Height === 210 && pageSetup.Orientation === 'landscape'
-    && pageSetup.MarginTop === 6.35, 'apps get the chosen paper and orientation');
+    && pageSetup.MarginTop === 12.7 && pageSetup.MarginLeft === 12.7, 'apps get the chosen paper, orientation and margins');
 
   const before = await completedJobs();
   const [printed] = await printDocument(documentPath, {token: new GLib.Variant('u', token)});
@@ -133,5 +134,18 @@ export async function run() {
   click(ofType(labelled('Print', dialog), Clutter.Actor));
   require((await direct)[0] === 0, 'apps can print a document directly');
   await eventually(async () => await completedJobs() > counted, 'the direct print job finishes', JOB_TIMEOUT);
+
+  const byHand = printDocument(documentPath, {});
+  await openedDialog('printing by hand asks first');
+  await pickFrom('Office Printer', 'Label Printer', 'the printer list opens for printing by hand');
+  await choose(currentDialog(), 'By hand');
+  const labels = await completedJobs(LABELS);
+  click(ofType(labelled('Print', currentDialog()), Clutter.Actor));
+  dialog = await openedDialog('printing by hand asks to turn the pages over');
+  await eventually(async () => await completedJobs(LABELS) === labels + 1, 'the first side prints before turning the pages', JOB_TIMEOUT);
+  await capture('portal-print-turn-pages');
+  click(ofType(labelled('Print the other side', dialog), Clutter.Actor));
+  require((await byHand)[0] === 0, 'both sides of a document can be printed by hand');
+  await eventually(async () => await completedJobs(LABELS) === labels + 2, 'the second side prints after turning the pages', JOB_TIMEOUT);
   Gio.File.new_for_path(documentPath).delete(null);
 }

@@ -12,6 +12,7 @@ import { addLauncher } from './launcher.js';
 import type { PageChoice } from './print/choices.js';
 import { chosen, preferences, type Wanted } from './print/exchange.js';
 import { choosePrint } from './print/printDialog.js';
+import { turnPages } from './print/turnPages.js';
 import { printer, type Reported } from './print/printers.js';
 import { chooseDevices, type Device } from './usb.js';
 import { confirmWallpaper } from './wallpaper.js';
@@ -49,6 +50,10 @@ const DIALOGS_XML = `<node><interface name="com.lantharos.Kestrel.PortalDialogs"
     <arg type="a{sv}" name="preferences" direction="in"/><arg type="a{sv}" name="options" direction="in"/>
     <arg type="u" name="response" direction="out"/><arg type="a{sv}" name="choices" direction="out"/>
   </method>
+  <method name="TurnPages">
+    <arg type="s" name="handle" direction="in"/><arg type="s" name="printer" direction="in"/>
+    <arg type="u" name="response" direction="out"/>
+  </method>
   <method name="Launch">
     <arg type="s" name="desktop_id" direction="in"/><arg type="as" name="uris" direction="in"/>
   </method>
@@ -64,7 +69,7 @@ type Invocation = Gio.DBusMethodInvocation;
 interface PrintOptions {
   pages: PageChoice[];
   ranges_need_support: boolean;
-  orientation: boolean;
+  layout: boolean;
   accept_label: string;
 }
 
@@ -125,10 +130,14 @@ export class PortalDialogs {
         printers: reported.map(printer),
         preferences: preferences(wanted),
         pageChoices: available => options.pages.filter(pages => pages !== 'ranges' || !options.ranges_need_support || available.pageRanges),
-        orientation: options.orientation,
+        layout: options.layout,
       });
       return new GLib.Variant('(ua{sv})', [response, choices ? chosen(choices) : {}]);
     });
+  }
+
+  TurnPagesAsync([handle, printer]: [string, string], invocation: Invocation): void {
+    this.answer(invocation, async () => new GLib.Variant('(u)', [await turnPages(this.dismissal(handle), printer)]));
   }
 
   LaunchAsync([desktopId, uris]: [string, string[]], invocation: Invocation): void {

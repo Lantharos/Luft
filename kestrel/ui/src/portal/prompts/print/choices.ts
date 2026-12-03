@@ -3,10 +3,12 @@ import type { Printer } from './printers.js';
 
 export type PageChoice = 'all' | 'current' | 'selection' | 'ranges';
 export type Orientation = 'portrait' | 'landscape';
+export type Margins = 'default' | 'none' | 'narrow' | 'wide';
 
 export const ONE_SIDED = 'one-sided';
 export const LONG_EDGE = 'two-sided-long-edge';
 export const SHORT_EDGE = 'two-sided-short-edge';
+export const BY_HAND = 'by-hand';
 export const COLOR = 'color';
 export const MONOCHROME = 'monochrome';
 
@@ -18,6 +20,7 @@ export interface Choices {
   ranges: string;
   paper: Paper | null;
   orientation: Orientation;
+  margins: Margins;
   sides: string;
   colorMode: string;
 }
@@ -30,6 +33,7 @@ export interface Preferences {
   ranges?: string;
   size?: [width: number, height: number];
   orientation?: Orientation;
+  margins?: Margins;
   sides?: string;
   colorMode?: string;
 }
@@ -41,7 +45,8 @@ function preferred(offered: string[], ...wanted: (string | undefined)[]): string
 }
 
 export function sidesOffered(printer: Printer): string[] {
-  return [ONE_SIDED, LONG_EDGE, SHORT_EDGE].filter(sides => printer.sides.includes(sides));
+  const offered = [ONE_SIDED, LONG_EDGE, SHORT_EDGE].filter(sides => printer.sides.includes(sides));
+  return offered.length > 1 ? offered : [ONE_SIDED, BY_HAND];
 }
 
 export function colorModesOffered(printer: Printer): string[] {
@@ -75,6 +80,7 @@ export function forPrinter(printer: Printer, wanted: Preferences, pageChoices: P
     ranges: wanted.ranges ?? '',
     paper: size ?? paper(printer.mediaDefault) ?? available[0] ?? null,
     orientation: wanted.orientation ?? 'portrait',
+    margins: wanted.margins ?? 'default',
     sides: preferred(sidesOffered(printer), wanted.sides, printer.sidesDefault),
     colorMode: preferred(colorModesOffered(printer), wanted.colorMode, printer.colorModeDefault),
   };

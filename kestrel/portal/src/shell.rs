@@ -55,6 +55,8 @@ pub trait Dialogs {
         options: &Options,
     ) -> zbus::Result<(u32, Options)>;
 
+    fn turn_pages(&self, handle: &str, printer: &str) -> zbus::Result<u32>;
+
     fn launch(&self, desktop_id: &str, uris: &[&str]) -> zbus::Result<()>;
 
     fn dismiss(&self, handle: &str) -> zbus::Result<()>;

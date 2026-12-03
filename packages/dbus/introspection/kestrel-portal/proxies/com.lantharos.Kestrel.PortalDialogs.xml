@@ -49,6 +49,11 @@
       <arg type="u" direction="out"/>
       <arg type="a{sv}" direction="out"/>
     </method>
+    <method name="TurnPages">
+      <arg type="s" direction="in"/>
+      <arg type="s" direction="in"/>
+      <arg type="u" direction="out"/>
+    </method>
     <method name="Launch">
       <arg type="s" direction="in"/>
       <arg type="as" direction="in"/>

@@ -27,6 +27,7 @@ struct Job {
     printer: String,
     description: String,
     options: Options,
+    by_hand: bool,
 }
 
 struct Dialog<'a> {
@@ -34,7 +35,7 @@ struct Dialog<'a> {
     preferences: Options,
     pages: Vec<&'static str>,
     ranges_need_support: bool,
-    orientation: bool,
+    layout: bool,
     accept_label: String,
 }
 
@@ -63,7 +64,7 @@ impl Print {
                 "ranges_need_support".into(),
                 owned(dialog.ranges_need_support),
             ),
-            ("orientation".into(), owned(dialog.orientation)),
+            ("layout".into(), owned(dialog.layout)),
             ("accept_label".into(), owned(dialog.accept_label)),
         ]);
         let preferences = dialog.preferences;
@@ -111,7 +112,35 @@ impl Print {
         prepared.remove(&token)
     }
 
-    async fn submit(&self, document: &OwnedFd, job: &Job) -> u32 {
+    async fn submit(&self, handle: &ObjectPath<'_>, document: &OwnedFd, job: &Job) -> u32 {
+        if !job.by_hand {
+            return self.send(document, job, job.options.clone()).await;
+        }
+        let first = self
+            .send(document, job, one_side(&job.options, "odd"))
+            .await;
+        if first != SUCCESS {
+            return first;
+        }
+        let (key, printer) = (handle.as_str(), job.description.as_str());
+        let asked = self
+            .context
+            .shell
+            .answer(|dialogs| async move { dialogs.turn_pages(key, printer).await });
+        match while_open(&self.context, handle, asked).await {
+            Some(SUCCESS) => {}
+            Some(response) => return response,
+            None => return ENDED,
+        }
+        if let Err(error) = rustix::fs::seek(document, rustix::fs::SeekFrom::Start(0)) {
+            eprintln!("Couldn't go back to the start of the document: {error}");
+            return ENDED;
+        }
+        self.send(document, job, one_side(&job.options, "even"))
+            .await
+    }
+
+    async fn send(&self, document: &OwnedFd, job: &Job, options: Options) -> u32 {
         let from = app_name(&self.context.gio, &job.app_id).await;
         let title = match &from {
             Some(app) => t!(L10N, "print-job-name-from-app", appName = app.as_str()),
@@ -122,7 +151,7 @@ impl Print {
             &job.printer,
             Fd::from(document),
             &title,
-            &job.options,
+            &options,
         )
         .await;
         match submitted {
@@ -134,6 +163,12 @@ impl Print {
             }
         }
     }
+}
+
+fn one_side(options: &Options, pages: &'static str) -> Options {
+    let mut side = options.clone();
+    side.insert("page-set".into(), owned(pages));
+    side
 }
 
 fn rand_token() -> u32 {
@@ -219,7 +254,7 @@ impl Print {
             preferences: gtk::preferences(&settings, &page_setup),
             pages,
             ranges_need_support: false,
-            orientation: true,
+            layout: true,
             accept_label: accept_label(&options),
         };
         let (response, chosen) = self.choose(&handle, dialog).await;
@@ -231,6 +266,7 @@ impl Print {
             printer: choices.printer.clone(),
             description,
             options: choices.job(true),
+            by_hand: choices.by_hand(),
         });
         Ok((
             SUCCESS,
@@ -258,14 +294,14 @@ impl Print {
     ) -> fdo::Result<Response> {
         self.context.allow(&header).await?;
         if let Some(job) = self.take(app_id, option(&options, "token").unwrap_or(0)) {
-            return Ok((self.submit(&document, &job).await, Options::new()));
+            return Ok((self.submit(&handle, &document, &job).await, Options::new()));
         }
         let dialog = Dialog {
             app_id,
             preferences: Options::new(),
             pages: vec!["all", "ranges"],
             ranges_need_support: true,
-            orientation: false,
+            layout: false,
             accept_label: String::new(),
         };
         let (response, chosen) = self.choose(&handle, dialog).await;
@@ -277,7 +313,8 @@ impl Print {
             printer: choices.printer.clone(),
             description,
             options: choices.job(false),
+            by_hand: choices.by_hand(),
         };
-        Ok((self.submit(&document, &job).await, Options::new()))
+        Ok((self.submit(&handle, &document, &job).await, Options::new()))
     }
 }

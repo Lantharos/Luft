@@ -8,6 +8,8 @@ asks:
   - { ask: airprint, to: printers-that-show-up-by-themselves }
   - { ask: usb printer, to: printers-that-show-up-by-themselves }
   - { ask: ink level, to: managing-printers }
+  - { ask: print on both sides, to: printing-from-an-app }
+  - { ask: margins, to: printing-from-an-app }
   - { ask: cancel print job, to: while-you-print }
   - { ask: print progress, to: while-you-print }
   - { ask: out of paper, to: while-you-print }
@@ -30,6 +32,12 @@ Most printers need no setting up. Turn the printer on and print from any app: it
 A printer that's both on your network and plugged in by USB is used over the network, where it needs no driver. When it isn't on the network, the USB connection takes over.
 
 Printers are found on home networks only. On a network marked public in Settings → Network → Firewall, such as a café's, the computer doesn't answer or listen for other devices, so printers there don't show up. To print on one anyway, mark the network as home, or add the printer by its address. [Network](/security/network/#post-extensions-and-services) explains how discovery follows the firewall.
+
+## Printing from an app
+
+When an app prints, Luft asks which printer to use, how many copies and which pages, along with the paper, color and two-sided printing the printer offers. Apps that lay out their own pages, such as a word processor, also let you choose the orientation and the margins: **Default** keeps the app's own.
+
+**Two-sided** prints on both sides of each sheet. A printer that can't turn the paper itself offers **By hand**: Luft prints the odd pages, then asks you to put the sheets back in the paper tray with their blank sides to be printed and the first page going in first, and prints the even pages when you choose **Print the other side**.
 
 ## While you print
 

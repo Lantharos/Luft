@@ -7,8 +7,8 @@ import { openDialog, type PortalDialog } from '../../core/dialog.js';
 import { SUCCESS, type Dismissal } from '../../core/request.js';
 import { choose, list, row } from '../../core/rows.js';
 import {
-  COLOR, LONG_EDGE, MONOCHROME, ONE_SIDED, SHORT_EDGE, colorModesOffered, defaultPrinter, forPrinter, ready, sidesOffered,
-  type Choices, type Orientation, type PageChoice, type Preferences,
+  BY_HAND, COLOR, LONG_EDGE, MONOCHROME, ONE_SIDED, SHORT_EDGE, colorModesOffered, defaultPrinter, forPrinter, ready, sidesOffered,
+  type Choices, type Margins, type Orientation, type PageChoice, type Preferences,
 } from './choices.js';
 import { field, pick, segments, stepper, type Segment } from './controls.js';
 import { papers, sizeLabel } from './paper.js';
@@ -20,16 +20,17 @@ interface PrintDialogSpec {
   readonly printers: Printer[];
   readonly preferences: Preferences;
   readonly pageChoices: (printer: Printer) => PageChoice[];
-  readonly orientation: boolean;
+  readonly layout: boolean;
 }
 
-type Adjustable = Pick<Choices, 'copies' | 'pages' | 'ranges' | 'orientation' | 'sides' | 'colorMode'>;
+type Adjustable = Pick<Choices, 'copies' | 'pages' | 'ranges' | 'orientation' | 'margins' | 'sides' | 'colorMode'>;
 
 const ICON = 'printer-symbolic';
 const PICKER_ROWS_BEFORE_SCROLLING = 5;
 const PAGE_LABELS: Record<PageChoice, string> = { all: 'print-pages-all', current: 'print-pages-current', selection: 'print-pages-selection', ranges: 'print-pages-range' };
 const ORIENTATIONS: Record<Orientation, string> = { portrait: 'print-orientation-portrait', landscape: 'print-orientation-landscape' };
-const SIDES: Record<string, string> = { [ONE_SIDED]: 'print-two-sided-off', [LONG_EDGE]: 'print-two-sided-long-edge', [SHORT_EDGE]: 'print-two-sided-short-edge' };
+const MARGINS: Record<Margins, string> = { default: 'print-margins-default', none: 'print-margins-none', narrow: 'print-margins-narrow', wide: 'print-margins-wide' };
+const SIDES: Record<string, string> = { [ONE_SIDED]: 'print-two-sided-off', [LONG_EDGE]: 'print-two-sided-long-edge', [SHORT_EDGE]: 'print-two-sided-short-edge', [BY_HAND]: 'print-two-sided-by-hand' };
 const COLOR_MODES: Record<string, string> = { [COLOR]: 'print-color-mode-color', [MONOCHROME]: 'print-color-mode-monochrome' };
 
 function labelled<T extends string>(values: T[], labels: Record<T, string>): Segment<T>[] {
@@ -109,11 +110,11 @@ class PrintForm {
     this.renderPages(spec.pageChoices(printer));
     const available = papers(printer.media);
     if (choices.paper && available.length > 1) this.body.add_child(field(t('print-paper'), pick(choices.paper.name, () => this.pickPaper())));
-    if (spec.orientation)
+    if (spec.layout) {
       this.body.add_child(field(t('print-orientation'), segments(labelled(['portrait', 'landscape'], ORIENTATIONS), choices.orientation, orientation => this.update({ orientation }))));
-    const sides = sidesOffered(printer);
-    if (sides.length > 1)
-      this.body.add_child(field(t('print-two-sided'), segments(labelled(sides, SIDES), choices.sides, value => this.update({ sides: value }))));
+      this.body.add_child(field(t('print-margins'), segments(labelled(['default', 'none', 'narrow', 'wide'], MARGINS), choices.margins, margins => this.update({ margins }))));
+    }
+    this.body.add_child(field(t('print-two-sided'), segments(labelled(sidesOffered(printer), SIDES), choices.sides, value => this.update({ sides: value }))));
     const colorModes = colorModesOffered(printer);
     if (colorModes.length > 1)
       this.body.add_child(field(t('print-color'), segments(labelled(colorModes, COLOR_MODES), choices.colorMode, colorMode => this.update({ colorMode }))));

@@ -2,6 +2,8 @@ use crate::portals::{Options, option, owned};
 
 pub const COLOR: &str = "color";
 pub const MONOCHROME: &str = "monochrome";
+pub const BY_HAND: &str = "by-hand";
+const MARGINS: [(&str, f64); 3] = [("none", 0.0), ("narrow", 12.7), ("wide", 38.1)];
 
 pub struct Paper {
     pub keyword: String,
@@ -19,6 +21,7 @@ pub struct Choices {
     pub orientation: String,
     pub sides: String,
     pub color_mode: String,
+    pub margins: String,
     pub paper: Option<Paper>,
 }
 
@@ -40,8 +43,20 @@ impl Choices {
             orientation: text("orientation"),
             sides: text("sides"),
             color_mode: text("color-mode"),
+            margins: text("margins"),
             paper,
         })
+    }
+
+    pub fn by_hand(&self) -> bool {
+        self.sides == BY_HAND
+    }
+
+    pub fn margin(&self) -> Option<f64> {
+        MARGINS
+            .into_iter()
+            .find(|(name, _)| *name == self.margins)
+            .map(|(_, millimetres)| millimetres)
     }
 
     pub fn job(&self, ranges_applied: bool) -> Options {
@@ -53,7 +68,7 @@ impl Choices {
             ("sides", &self.sides),
             ("print-color-mode", &self.color_mode),
         ] {
-            if !value.is_empty() {
+            if !value.is_empty() && value != BY_HAND {
                 job.insert(key.into(), owned(value.clone()));
             }
         }

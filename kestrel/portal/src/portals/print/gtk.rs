@@ -6,6 +6,8 @@ const DUPLEX: [(&str, &str); 3] = [
     ("vertical", "two-sided-long-edge"),
     ("horizontal", "two-sided-short-edge"),
 ];
+const ONE_SIDED: &str = "one-sided";
+const MARGIN_SIDES: [&str; 4] = ["MarginTop", "MarginBottom", "MarginLeft", "MarginRight"];
 const PAGE_CHOICES: [&str; 4] = ["all", "current", "selection", "ranges"];
 const REPLACED_SETTINGS: [&str; 2] = ["output-uri", "page-ranges"];
 
@@ -116,7 +118,7 @@ pub fn settings(choices: &Choices, settings: &Options) -> Options {
     }
     if let Some((duplex, _)) = DUPLEX
         .into_iter()
-        .find(|(_, sides)| *sides == choices.sides)
+        .find(|(_, sides)| *sides == choices.sides || choices.by_hand() && *sides == ONE_SIDED)
     {
         set("duplex", duplex.into());
     }
@@ -140,6 +142,11 @@ pub fn page_setup(choices: &Choices, page_setup: &Options) -> Options {
         updated.insert("DisplayName".into(), owned(paper.name.clone()));
         updated.insert("Width".into(), owned(paper.width));
         updated.insert("Height".into(), owned(paper.height));
+    }
+    if let Some(margin) = choices.margin() {
+        for side in MARGIN_SIDES {
+            updated.insert(side.into(), owned(margin));
+        }
     }
     updated
 }

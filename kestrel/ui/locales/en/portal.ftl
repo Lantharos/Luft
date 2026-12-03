@@ -183,6 +183,21 @@ print-two-sided-off = Off
 print-two-sided-long-edge = Long edge
 # Pages flip along the short edge, like a notepad
 print-two-sided-short-edge = Short edge
+# The printer can't print on both sides, so Luft prints one side, then asks to turn the pages over
+print-two-sided-by-hand = By hand
+
+# Field label: the empty space around the printed page
+print-margins = Margins
+# The margins the app chose
+print-margins-default = Default
+print-margins-none = None
+print-margins-narrow = Narrow
+print-margins-wide = Wide
+
+print-turn-pages-title = Turn the pages over
+# $printer is the printer's name
+print-turn-pages-description = When { $printer } has finished, put the pages back in the paper tray so their blank sides get printed, with the first page going in first.
+print-turn-pages-continue = Print the other side
 
 # Field label
 print-color = Color

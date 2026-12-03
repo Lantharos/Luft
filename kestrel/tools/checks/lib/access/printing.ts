@@ -37,8 +37,8 @@ export function writePicture(path: string) {
   surface.writeToPNG(path);
 }
 
-export async function completedJobs() {
-  const lpstat = Gio.Subprocess.new(['lpstat', '-W', 'completed', '-o', PRINTER], Gio.SubprocessFlags.STDOUT_PIPE);
+export async function completedJobs(printer = PRINTER) {
+  const lpstat = Gio.Subprocess.new(['lpstat', '-W', 'completed', '-o', printer], Gio.SubprocessFlags.STDOUT_PIPE);
   const [output] = await lpstat.communicate_utf8_async(null, null);
   return output.split('\n').filter(Boolean).length;
 }

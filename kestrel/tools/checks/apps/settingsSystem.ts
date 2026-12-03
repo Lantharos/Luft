@@ -1,6 +1,7 @@
 import {withApp} from './lib/apps.js';
 import {showDark, withPalette} from './lib/palette.js';
 import {checkLive} from './settings/live.js';
+import {checkWireGuard} from './settings/network/wireguard.js';
 import {checkRecoveryKey} from './settings/security/recoveryKey.js';
 import {checkSignIn} from './settings/security/signIn.js';
 import {checkAccessibility} from './settings/system/accessibility.js';
@@ -22,6 +23,7 @@ export async function run() {
       await checkRecoveryKey(app);
       await checkSignIn(app);
       await checkDictation(app);
+      await checkWireGuard(app);
     });
     await checkReport();
     await checkChannel();

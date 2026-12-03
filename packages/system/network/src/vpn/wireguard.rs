@@ -9,12 +9,13 @@ use x25519_dalek::{X25519_BASEPOINT_BYTES, x25519};
 use zbus::proxy::MethodFlags;
 use zbus::{OwnedObjectPath, OwnedVariant, Proxy, Variant};
 
-use super::super::profile::settings::{Group, Settings, put};
-use super::super::profile::{explain, ip, owner};
+use super::super::profile::settings::{Group, Settings, get, put, read};
+use super::super::profile::{connection, explain, ip, owner, reapply};
 use super::super::{SERVICE, SETTINGS, SETTINGS_PATH};
 
 const TYPE: &str = "wireguard";
 const TO_DISK: u32 = 0x1;
+const NOT_REQUIRED: u32 = 0x4;
 const INTERFACE_LENGTH: usize = 15;
 
 #[derive(Deserialize, Default, Type)]
@@ -37,6 +38,12 @@ pub struct WireGuard {
     mtu: Option<u32>,
     listen_port: Option<u32>,
     peers: Vec<WireGuardPeer>,
+}
+
+#[derive(Deserialize, Type)]
+pub struct PresharedKey {
+    path: String,
+    key: String,
 }
 
 #[derive(Serialize, Type)]
@@ -77,6 +84,14 @@ pub fn public_key(private_key: &str) -> Result<String, String> {
         key(private_key, "private key")?,
         X25519_BASEPOINT_BYTES,
     )))
+}
+
+pub fn lacks_preshared_key(settings: &Settings) -> bool {
+    get::<Vec<Group>>(settings, TYPE, "peers").is_some_and(|peers| {
+        peers.iter().any(|peer| {
+            read::<u32>(Some(peer), "preshared-key-flags").is_none_or(|flags| flags == NOT_REQUIRED)
+        })
+    })
 }
 
 pub fn is_config(text: &str) -> bool {
@@ -292,4 +307,38 @@ pub async fn add(config: WireGuard) -> Result<(), String> {
         .await
         .map_err(|error| explain(&error))?;
     Ok(())
+}
+
+pub async fn set_preshared_key(
+    PresharedKey {
+        path,
+        key: preshared,
+    }: PresharedKey,
+) -> Result<(), String> {
+    key(&preshared, "preshared key")?;
+    let connection = connection(&path).await?;
+    let mut settings: Settings = connection
+        .call("GetSettings", &())
+        .await
+        .map_err(|error| explain(&error))?;
+    let secrets: Settings = connection
+        .call_with_flags("GetSecrets", MethodFlags::ALLOW_INTERACTIVE_AUTH, &(TYPE,))
+        .await
+        .map_err(|error| explain(&error))?
+        .unwrap_or_default();
+    let wireguard = settings.entry(TYPE.to_owned()).or_default();
+    if let Some(private_key) = get::<String>(&secrets, TYPE, "private-key") {
+        put(wireguard, "private-key", private_key);
+    }
+    let mut peers: Vec<Group> = read(Some(wireguard), "peers").unwrap_or_default();
+    for peer in &mut peers {
+        put(peer, "preshared-key", preshared.trim().to_owned());
+        put(peer, "preshared-key-flags", 0_u32);
+    }
+    put(wireguard, "peers", peers);
+    connection
+        .call_with_flags::<_, _, ()>("Update", MethodFlags::ALLOW_INTERACTIVE_AUTH, &(settings,))
+        .await
+        .map_err(|error| explain(&error))?;
+    reapply::reapply(&path).await
 }

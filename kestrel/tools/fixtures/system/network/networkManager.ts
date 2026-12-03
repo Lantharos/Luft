@@ -5,6 +5,7 @@ import type {Publish} from '../bus.js';
 import {CONTROL_XML, NETWORK_MANAGER_XML} from './interfaces.js';
 import {Phone} from './phone.js';
 import {Wifi, type Network, type NetworkManagerHost} from './wifi.js';
+import {WireGuard} from './wireguard.js';
 
 const ROOT = '/org/freedesktop';
 const MANAGER = '/org/freedesktop/NetworkManager';
@@ -141,6 +142,7 @@ export function publishNetworkManager(publish: Publish, calls: string[]) {
   };
   const wifi = new Wifi(host);
   const phone = new Phone(host);
+  const wireguard = new WireGuard(host);
 
   publish(CONTROL_XML, {
     SetConnectivity(state: number) {
@@ -167,6 +169,9 @@ export function publishNetworkManager(publish: Publish, calls: string[]) {
     Forgotten: () => wifi.forgotten,
     AddPhone: () => phone.add(),
     RemovePhone: () => phone.remove(),
+    AddWireGuard: () => wireguard.add(),
+    RemoveWireGuard: () => wireguard.remove(),
+    PresharedKeys: () => wireguard.presharedKeys,
   }, '/com/lantharos/KestrelChecks/NetworkManager');
 
   return (connection: string, zone: string) => {

@@ -394,6 +394,12 @@ settings-network-wireguard-endpoint = Server address
 settings-network-wireguard-allowed-ips = Allowed IPs
     .description = Traffic to these ranges goes through the VPN
 settings-network-wireguard-preshared-key = Preshared key
+    .description = Keeps recorded traffic safe from future quantum computers
+settings-network-wireguard-no-preshared-key = No preshared key
+    .description = Traffic recorded today could be decrypted by future quantum computers
+# Button that opens a dialog to type in a preshared key
+settings-network-wireguard-add-preshared-key = Add key
+settings-network-wireguard-preshared-key-dialog = Ask the server’s owner for the same key they set for you.
 settings-network-wireguard-keepalive = Keepalive
     .description = Helps the connection stay up behind a router
     .placeholder = Optional, in seconds
@@ -407,6 +413,7 @@ settings-network-wireguard-error-server-key = Enter the server’s public key
 settings-network-wireguard-error-endpoint = Enter the server’s address and port
 settings-network-wireguard-error-allowed-ips = Enter at least one range
 settings-network-wireguard-error-keepalive = Enter a number of seconds
+settings-network-wireguard-error-preshared-key = Enter the whole key, 44 characters long
 
 ## Bluetooth panel
 

@@ -138,6 +138,10 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
             vpn::wireguard::public_key(&key)
         })
         .command_async("network_wireguard_add", vpn::wireguard::add)
+        .command_async(
+            "network_wireguard_preshared_key",
+            vpn::wireguard::set_preshared_key,
+        )
         .command_async("network_profile", |Connection { path }| async move {
             profile::load(&path).await
         })

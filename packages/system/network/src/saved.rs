@@ -27,6 +27,7 @@ pub struct Saved {
     pub joined: bool,
     pub network_type: Option<NetworkType>,
     pub managed: bool,
+    pub without_preshared_key: bool,
 }
 
 /// Where Luft's policy puts the connections an organization hands out.
@@ -62,6 +63,7 @@ async fn load(path: String) -> Result<Saved, String> {
     let file: String = proxy.get_property("Filename").await.unwrap_or_default();
     Ok(Saved {
         managed: file.starts_with(MANAGED),
+        without_preshared_key: super::vpn::wireguard::lacks_preshared_key(&settings),
         name: get(&settings, "connection", "id").unwrap_or_default(),
         kind: kind(&settings),
         joined: get::<u64>(&settings, "connection", "timestamp")

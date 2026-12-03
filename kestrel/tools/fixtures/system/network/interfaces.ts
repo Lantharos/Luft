@@ -40,6 +40,8 @@ export const NETWORK_MANAGER_XML = `<node>
 <interface name="org.freedesktop.NetworkManager.Settings.Connection">
   <property name="Unsaved" type="b" access="read"/>
   <method name="GetSettings"><arg type="a{sa{sv}}" direction="out"/></method>
+  <method name="GetSecrets"><arg type="s" direction="in"/><arg type="a{sa{sv}}" direction="out"/></method>
+  <method name="Update"><arg type="a{sa{sv}}" direction="in"/></method>
   <method name="Delete"/>
   <signal name="Updated"/>
   <signal name="Removed"/>
@@ -115,4 +117,7 @@ export const CONTROL_XML = `<node><interface name="com.lantharos.KestrelChecks.N
   <method name="Forgotten"><arg type="as" direction="out"/></method>
   <method name="AddPhone"/>
   <method name="RemovePhone"/>
+  <method name="AddWireGuard"/>
+  <method name="RemoveWireGuard"/>
+  <method name="PresharedKeys"><arg type="as" direction="out"/></method>
 </interface></node>`;

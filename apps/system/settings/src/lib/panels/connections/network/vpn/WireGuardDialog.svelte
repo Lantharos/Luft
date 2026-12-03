@@ -56,6 +56,7 @@
 		if (serverKey.trim().length !== KEY_LENGTH) errors.serverKey = t('settings-network-wireguard-error-server-key');
 		if (!endpoint.trim()) errors.endpoint = t('settings-network-wireguard-error-endpoint');
 		if (list(allowedIps).length === 0) errors.allowedIps = t('settings-network-wireguard-error-allowed-ips');
+		if (presharedKey.trim() && presharedKey.trim().length !== KEY_LENGTH) errors.presharedKey = t('settings-network-wireguard-error-preshared-key');
 		if (keepalive && !/^\d+$/.test(keepalive.trim())) errors.keepalive = t('settings-network-wireguard-error-keepalive');
 		return errors;
 	}
@@ -142,9 +143,14 @@
 		<Row title={t('settings-network-wireguard-allowed-ips')} description={t('settings-network-wireguard-allowed-ips.description')}>
 			<div class="w-[260px]"><TextField label={t('settings-network-wireguard-allowed-ips')} bind:value={allowedIps} error={errors.allowedIps} /></div>
 		</Row>
-		<Row title={t('settings-network-wireguard-preshared-key')}>
+		<Row title={t('settings-network-wireguard-preshared-key')} description={t('settings-network-wireguard-preshared-key.description')}>
 			<div class="w-[260px]">
-				<PasswordField label={t('settings-network-wireguard-preshared-key')} bind:value={presharedKey} placeholder={t('settings-network-optional')} />
+				<PasswordField
+					label={t('settings-network-wireguard-preshared-key')}
+					bind:value={presharedKey}
+					placeholder={t('settings-network-optional')}
+					error={errors.presharedKey}
+				/>
 			</div>
 		</Row>
 		<Row title={t('settings-network-wireguard-keepalive')} description={t('settings-network-wireguard-keepalive.description')}>

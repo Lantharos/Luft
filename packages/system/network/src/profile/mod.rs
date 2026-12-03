@@ -1,6 +1,6 @@
 pub mod enterprise;
 pub mod ip;
-mod reapply;
+pub mod reapply;
 pub mod settings;
 pub mod wireless;
 
@@ -92,7 +92,7 @@ pub fn explain(error: &zbus::Error) -> String {
     dbus::explain(error)
 }
 
-async fn connection(path: &str) -> Result<Proxy<'_>, String> {
+pub async fn connection(path: &str) -> Result<Proxy<'_>, String> {
     Proxy::new(dbus::system().await?, SERVICE, path, CONNECTION)
         .await
         .map_err(failed)

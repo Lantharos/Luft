@@ -100,6 +100,7 @@ pub struct Vpn {
     active: Option<String>,
     state: Link,
     managed: bool,
+    without_preshared_key: bool,
 }
 
 #[derive(Serialize, Type)]
@@ -349,6 +350,7 @@ fn vpns(objects: &Objects, saved: &[Saved]) -> Vec<Vpn> {
                     _ => Link::Disconnected,
                 },
                 managed: saved.managed,
+                without_preshared_key: saved.without_preshared_key,
             }
         })
         .collect();

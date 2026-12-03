@@ -1,10 +1,12 @@
 <script lang="ts">
+	import ShieldAlert from '@luft/symbols/icons/shield-alert';
 	import { t } from '@luft/i18n';
 	import { Row, Section, Spinner } from '@luft/ui';
 	import { percent } from '#lib/format.js';
 	import type { Link, Network } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
 	import { bandLabel, detailRows, linkLabel, securityLabel, signalLabel, speedLabel, type DetailRow } from '../describe';
+	import PresharedKeyDialog from '../vpn/PresharedKeyDialog.svelte';
 	import type { Target } from './profile';
 
 	interface Props {
@@ -15,6 +17,7 @@
 	interface Live {
 		state: Link;
 		rows: DetailRow[];
+		exposed?: { editable: boolean };
 		connect: () => Promise<unknown>;
 		disconnect: () => Promise<unknown>;
 	}
@@ -22,6 +25,7 @@
 	let { target, network }: Props = $props();
 
 	let busy = $state(false);
+	let addingKey = $state(false);
 	let live = $derived(describe(target, network));
 
 	function describe(target: Target, network: Network): Live | null {
@@ -59,6 +63,7 @@
 		return {
 			state: vpn.state,
 			rows: [],
+			exposed: vpn.withoutPresharedKey ? { editable: !vpn.managed } : undefined,
 			connect: () => commands.networkActivate({ connection: vpn.connection }),
 			disconnect: () => commands.networkDeactivate({ active: vpn.active! })
 		};
@@ -85,12 +90,23 @@
 				<button type="button" class="button" disabled={busy} onclick={() => run(current.disconnect)}>{t('settings-network-disconnect')}</button>
 			{/if}
 		</Row>
+		{#if current.exposed}
+			<Row title={t('settings-network-wireguard-no-preshared-key')} description={t('settings-network-wireguard-no-preshared-key.description')} icon={ShieldAlert}>
+				{#if current.exposed.editable}
+					<button type="button" class="button" onclick={() => (addingKey = true)}>{t('settings-network-wireguard-add-preshared-key')}</button>
+				{/if}
+			</Row>
+		{/if}
 		{#each current.rows as [label, value] (label)}
 			<Row title={label}>
 				<span class="value">{value}</span>
 			</Row>
 		{/each}
 	</Section>
+{/if}
+
+{#if addingKey}
+	<PresharedKeyDialog connection={target.path} onclose={() => (addingKey = false)} />
 {/if}
 
 <style>

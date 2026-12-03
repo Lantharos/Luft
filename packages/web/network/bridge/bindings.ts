@@ -84,6 +84,10 @@ export const commands = {
 		peers: WireGuardPeer[],
 	}, options?: CallOptions) => invoke<null>("network_wireguard_add", params, options),
 	networkWireguardKeys: (options?: CallOptions) => invoke<WireGuardKeys>("network_wireguard_keys", {}, options),
+	networkWireguardPresharedKey: (params: {
+		path: string,
+		key: string,
+	}, options?: CallOptions) => invoke<null>("network_wireguard_preshared_key", params, options),
 	networkWireguardPublicKey: (params: {
 		key: string,
 	}, options?: CallOptions) => invoke<string>("network_wireguard_public_key", params, options),
@@ -241,6 +245,7 @@ export type Vpn = {
 	active: string | null,
 	state: Link,
 	managed: boolean,
+	withoutPresharedKey: boolean,
 };
 
 export type Wifi = {

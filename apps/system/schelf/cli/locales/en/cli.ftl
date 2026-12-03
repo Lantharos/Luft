@@ -203,6 +203,9 @@ cli-file-deb-on-flathub = { $name } is on Flathub too, where it's sandboxed and 
 cli-file-appimage-unsandboxed = { $name } asks to run outside its sandbox: { $reason } It installs in its sandbox, and schelf trust gives it full access if you trust it.
 # $error says why the software source can't be used
 cli-file-source-unusable = It brings a software source { -luft } can't use, so it's installed by itself and won't get updates. { $error }
+cli-file-program = { $name } is a program on its own, so there's nothing to install: run it from where it is.
+cli-file-program-elsewhere = { $name } is built for another kind of processor, so it can't run here.
+cli-file-program-blocked = Your organization only lets this computer's own programs run.
 
 ## Command-line tools from schelf.store
 

@@ -51,8 +51,8 @@ pub struct Prepared {
     pub trust: Option<Described>,
 }
 
-fn job(opened: &OpenedFile) -> Job {
-    match opened {
+fn job(opened: &OpenedFile) -> Result<Job, String> {
+    Ok(match opened {
         OpenedFile::FlatpakRef { path, .. } => Job::InstallFlatpakRef { path: path.into() },
         OpenedFile::FlatpakBundle { path, .. } => Job::InstallFlatpakBundle { path: path.into() },
         OpenedFile::FlatpakRepo { path, name, .. } => Job::AddFlatpakRepo {
@@ -74,7 +74,18 @@ fn job(opened: &OpenedFile) -> Job {
             full_access: false,
         },
         OpenedFile::Deb { path, .. } => Job::InstallDeb { path: path.into() },
-    }
+        OpenedFile::Program { blocked: true, .. } => {
+            return Err(t!(L10N, "cli-file-program-blocked"));
+        }
+        OpenedFile::Program {
+            name,
+            runs_here: false,
+            ..
+        } => return Err(t!(L10N, "cli-file-program-elsewhere", name = name.as_str())),
+        OpenedFile::Program { name, .. } => {
+            return Err(t!(L10N, "cli-file-program", name = name.as_str()));
+        }
+    })
 }
 
 fn title(opened: &OpenedFile) -> &str {
@@ -83,7 +94,9 @@ fn title(opened: &OpenedFile) -> &str {
         | OpenedFile::FlatpakBundle { title, .. }
         | OpenedFile::FlatpakRepo { title, .. } => title,
         OpenedFile::Package { package, .. } => package,
-        OpenedFile::AppImage { name, .. } | OpenedFile::Deb { name, .. } => name,
+        OpenedFile::AppImage { name, .. }
+        | OpenedFile::Deb { name, .. }
+        | OpenedFile::Program { name, .. } => name,
     }
 }
 
@@ -97,6 +110,7 @@ pub fn prepare(target: &str) -> Result<Prepared, String> {
         return Err(reason);
     }
     let opened = files::inspect(&shown)?;
+    let job = job(&opened)?;
     let installed = matches!(
         opened,
         OpenedFile::Package {
@@ -175,7 +189,7 @@ pub fn prepare(target: &str) -> Result<Prepared, String> {
             request: Request {
                 key: format!("file:{shown}"),
                 title: title(&opened).to_owned(),
-                job: job(&opened),
+                job,
                 members: Vec::new(),
             },
             verb,

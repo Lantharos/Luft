@@ -1,5 +1,7 @@
 import Gio from 'gi://Gio';
 
+import { PARTS, PLACE_KEYS, type Place, type Places } from './places.js';
+
 export const CLOCK_FACES = ['monument', 'centered', 'stacked', 'serif', 'heavy', 'thin'] as const;
 export const MATERIALS = ['frosted', 'fluted', 'luca', 'maris', 'niko', 'rina', 'clear'] as const;
 export const DATE_POSITIONS = ['above', 'below'] as const;
@@ -16,12 +18,13 @@ export interface LockLook {
   date: DatePosition;
   material: Material;
   picture: string;
+  places: Places;
   shown: string;
   transition: Transition;
   widgets: readonly string[];
 }
 
-type Named = Exclude<keyof LockLook, 'widgets'>;
+type Named = Exclude<keyof LockLook, 'widgets' | 'places'>;
 
 const KEYS: Record<Named, string> = {
   clock: 'lock-screen-clock',
@@ -34,7 +37,7 @@ const KEYS: Record<Named, string> = {
 };
 
 const WIDGETS_KEY = 'lock-screen-widgets';
-const LOOK_KEYS = [...Object.values(KEYS), WIDGETS_KEY];
+const LOOK_KEYS = [...Object.values(KEYS), ...Object.values(PLACE_KEYS), WIDGETS_KEY];
 
 export const slides = ({ material, transition }: LockLook): boolean => transition === 'slide' && material !== 'clear';
 
@@ -46,6 +49,7 @@ function readLook(settings: Gio.Settings): LockLook {
     date: read('date') as DatePosition,
     material: read('material') as Material,
     picture: read('picture'),
+    places: Object.fromEntries(PARTS.map(part => [part, settings.get_string(PLACE_KEYS[part]) as Place])) as Places,
     shown: read('shown'),
     transition: read('transition') as Transition,
     widgets: settings.get_strv(WIDGETS_KEY),
@@ -56,6 +60,8 @@ function writeLook(settings: Gio.Settings, look: LockLook): void {
   settings.delay();
   for (const [field, key] of Object.entries(KEYS) as [Named, string][])
     if (settings.get_string(key) !== look[field]) settings.set_string(key, look[field]);
+  for (const part of PARTS)
+    if (settings.get_string(PLACE_KEYS[part]) !== look.places[part]) settings.set_string(PLACE_KEYS[part], look.places[part]);
   if (settings.get_strv(WIDGETS_KEY).join('\n') !== look.widgets.join('\n')) settings.set_strv(WIDGETS_KEY, [...look.widgets]);
   settings.apply();
 }

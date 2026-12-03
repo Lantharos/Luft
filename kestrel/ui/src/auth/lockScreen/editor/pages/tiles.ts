@@ -1,9 +1,9 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { cornerRadius } from '../../../appearance/glass/kestrelGlass.js';
-import type { Thumbnail, ThumbnailBounds } from '../../../shared/display/thumbnail.js';
-import { pressable } from '../../../shared/motion/motion.js';
+import { cornerRadius } from '../../../../appearance/glass/kestrelGlass.js';
+import type { Thumbnail, ThumbnailBounds } from '../../../../shared/display/thumbnail.js';
+import { pressable } from '../../../../shared/motion/motion.js';
 
 export const TILE_RADIUS = 12;
 

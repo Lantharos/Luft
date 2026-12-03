@@ -58,6 +58,10 @@ export class Blocks {
       });
   }
 
+  get loaded(): boolean {
+    return !!this.manager;
+  }
+
   private proxy(object: Gio.DBusObject, name: string): Gio.DBusProxy | null {
     return object.get_interface(name) as Gio.DBusProxy | null;
   }

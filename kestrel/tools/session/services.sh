@@ -41,6 +41,14 @@ restore_settings() {
     dconf write /com/lantharos/kestrel/taskbar-arrangement \
       "[('$KESTREL_CAPTURE_TASKBAR-center', ['gust', 'dock']), ('$KESTREL_CAPTURE_TASKBAR-end', ['tray', 'status', 'clock'])]"
   fi
+  if [[ "${KESTREL_CAPTURE_VARIANT:-}" == handover ]]; then
+    dconf write /com/lantharos/kestrel/lock-screen-transition "'slide'"
+    dconf write /com/lantharos/kestrel/desktop/icons true
+    dconf write /com/lantharos/kestrel/widgets/placed \
+      "'[{\"id\":\"handover\",\"kind\":\"storage\",\"size\":\"small\",\"display\":\"primary\",\"column\":0,\"row\":0,\"options\":{}}]'"
+    mkdir -p "$HOME/Desktop"
+    printf 'Pack the tent and the stove.\n' > "$HOME/Desktop/Weekend.txt"
+  fi
   if [[ -n "${KESTREL_CAPTURE_WALLPAPER:-}" ]]; then
     local uri
     uri="'$(python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())' "$KESTREL_CAPTURE_WALLPAPER")'"

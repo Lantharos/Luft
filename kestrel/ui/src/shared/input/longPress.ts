@@ -39,10 +39,10 @@ class HoldCue {
 
 const cue = new HoldCue();
 
-export function longPress(actor: Clutter.Actor, pressed: (x: number, y: number) => void, accepts: (target: Clutter.Actor | null) => boolean): void {
+export function longPress(actor: Clutter.Actor, pressed: (x: number, y: number) => void, accepts: (event: Clutter.Event) => boolean): void {
   const gesture = new Clutter.LongPressGesture({ name: 'Kestrel long press' });
   gesture.connect('should-handle-sequence', (_gesture, event: Clutter.Event) => {
-    if (event.type() !== Clutter.EventType.TOUCH_BEGIN || !accepts(global.stage.get_event_actor(event))) return false;
+    if (!accepts(event)) return false;
     gesture.cancel_threshold = St.Settings.get().drag_threshold * scaleFactor();
     cue.begin(...event.get_coords());
     return true;

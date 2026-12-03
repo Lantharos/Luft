@@ -124,6 +124,16 @@
     <value nick="clear" value="6"/>
   </enum>
 
+  <enum id="com.lantharos.kestrel.LockPlace">
+    <value nick="top-start" value="0"/>
+    <value nick="top-center" value="1"/>
+    <value nick="top-end" value="2"/>
+    <value nick="middle-start" value="3"/>
+    <value nick="middle-center" value="4"/>
+    <value nick="bottom-start" value="5"/>
+    <value nick="bottom-center" value="6"/>
+  </enum>
+
   <enum id="com.lantharos.kestrel.LockTransition">
     <value nick="fade" value="0"/>
     <value nick="slide" value="1"/>
@@ -143,6 +153,24 @@
     <key name="lock-screen-clock" enum="com.lantharos.kestrel.LockClock">
       <default>'monument'</default>
       <summary>How the lock screen shows the time</summary>
+    </key>
+    <key name="lock-screen-clock-place" enum="com.lantharos.kestrel.LockPlace">
+      <default>'bottom-start'</default>
+      <summary>Where the lock screen shows its clock and date</summary>
+      <description>
+        One of seven places: the top, middle or bottom of the screen at its
+        start, center or end. The end of the screen below the top belongs
+        to notifications and the lock screen's controls, and the clock,
+        the widgets and the sign-in area each take a place of their own.
+      </description>
+    </key>
+    <key name="lock-screen-widgets-place" enum="com.lantharos.kestrel.LockPlace">
+      <default>'top-start'</default>
+      <summary>Where the lock screen shows its widgets</summary>
+    </key>
+    <key name="lock-screen-sign-in-place" enum="com.lantharos.kestrel.LockPlace">
+      <default>'middle-center'</default>
+      <summary>Where the lock and login screens ask to sign in</summary>
     </key>
     <key name="lock-screen-clock-color" type="s">
       <default>''</default>

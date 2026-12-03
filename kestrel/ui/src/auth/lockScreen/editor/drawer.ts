@@ -5,7 +5,7 @@ import { styleSurface } from '../../../appearance/glass/kestrelGlass.js';
 import { t } from '../../../shared/i18n/index.js';
 import { animateActor, Curve, Duration } from '../../../shared/motion/motion.js';
 import type { LockLook } from '../look/look.js';
-import { Segments } from './tiles.js';
+import { Segments } from './pages/tiles.js';
 
 export const TABS = ['clock', 'glass', 'picture', 'widgets'] as const;
 export type Tab = (typeof TABS)[number];

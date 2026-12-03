@@ -57,6 +57,10 @@ export class StorageSource {
     this.signals = SIGNALS.map(signal => this.monitor.connect(signal, () => this.queue()));
   }
 
+  get loaded(): boolean {
+    return this.blocks.loaded;
+  }
+
   private queue(): void {
     this.later ||= GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
       this.later = 0;

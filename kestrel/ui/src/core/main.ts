@@ -335,6 +335,7 @@ async function initializeDesktop(): Promise<void> {
     showOsd: (icon, label, level, maxLevel) => osdWindowManager.showAll(icon, label, level, maxLevel),
   });
   await screenShield.desktopStarted();
+  if (!screenShield.locked) await KestrelUi.desktopReady();
 }
 
 function notifyUnsafeMode(): void {

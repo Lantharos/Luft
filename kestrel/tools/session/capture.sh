@@ -22,7 +22,8 @@ declare -A variant_groups=(
   [right]="$edge_groups tiling:monitors"
   [small]="taskbar:overflow tablet:taskbar"
   [square]="taskbar:overflow"
-  [portrait]="taskbar:overflow"
+  [portrait]="taskbar:overflow lockScreen:editor"
+  [handover]="lockScreen:handover"
 )
 two_display_groups=(tiling:monitors system:dimming windows:seeThroughMaterials taskbar:arrangement taskbar:overflow desktop:playthings restore:monitors)
 second_display=1280x720
@@ -35,7 +36,7 @@ usage() {
 all_groups() {
   local variant group
   (cd "$tools/checks" && find . -mindepth 2 -maxdepth 2 -name '*.ts' -not -path './lib/*' -not -path './greeter/*' -not -path './setup/*' -not -path './scaling/*' -not -path './kiosk/*') \
-    | sed 's|^\./||; s|\.ts$||; s|/|:|' | sort | if [[ -n "${LUFT_LOCALE:-}" ]]; then cat; else grep -vx system:translations; fi
+    | sed 's|^\./||; s|\.ts$||; s|/|:|' | sort | grep -vx lockScreen:handover | if [[ -n "${LUFT_LOCALE:-}" ]]; then cat; else grep -vx system:translations; fi
   for variant in "${!variant_groups[@]}"; do
     for group in ${variant_groups[$variant]}; do echo "$group+$variant"; done
   done | sort
@@ -124,6 +125,8 @@ start_worker() {
   if [[ " ${taskbar_positions[*]} " == *" $variant "* ]]; then
     position="$variant"
     captures="$KESTREL_CAPTURE_DIR/taskbar-$variant"
+  elif [[ "$variant" == handover ]]; then
+    captures="$KESTREL_CAPTURE_DIR/handover"
   elif [[ -n "$variant" && "$variant" != default ]]; then
     capture_size="${screens[$variant]}"
     captures="$KESTREL_CAPTURE_DIR/$variant"

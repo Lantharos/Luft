@@ -25,7 +25,7 @@ Sizes span cells of 168 pixels with 16 between them: `small` one, `wide` two acr
 
 ## Pace and power
 
-Every place that shows widgets owns a `Pace` per display: whether its widgets are seen, and whether power saver is on. A widget never follows anything on its own. It hands `follow(actor, pace, sources, update)` the sources it reads, such as a minute ticker, the weather, the calendar or UPower, and `follow` subscribes to them only while the pace is active, catching up at once when it becomes active again. Tickers are shared, wake on the minute or second boundary, and fire on clock jumps, so a desk of clocks costs one timer.
+Every place that shows widgets owns a `Pace` per display: whether its widgets are seen, and whether power saver is on. A widget never follows anything on its own. It hands `follow(actor, pace, sources, update)` the sources it reads, such as a minute ticker, the weather, the calendar or UPower, and `follow` subscribes to them only while the pace is active, catching up at once when it becomes active again. `follow` returns the first update settled, and a kind whose update loads something, such as a photo or the free space on the disk, passes that to `firstContent`, so the desktop can wait for it before it first shows. Tickers are shared, wake on the minute or second boundary, and fire on clock jumps, so a desk of clocks costs one timer.
 
 On the desktop a pace is active while the display is on and its wallpaper shows: not behind a full-screen window, not with the desktop covered by windows, and not in all windows or on a board. The picker keeps its own pace active while it's open. Power saver keeps paces active but `pace.saving` hides second hands. An idle desktop with widgets paints no more often than one without them.
 

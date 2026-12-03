@@ -32,6 +32,8 @@ export interface WidgetContext {
   save(options: WidgetOptions): void;
   /** Puts another widget next to this one, where the place allows it. */
   add(kind: string, options: WidgetOptions): void;
+  /** Content the widget loads itself, such as a photo, which the desktop waits for before it first shows. */
+  firstContent(loading: Promise<unknown>): void;
 }
 
 export interface WidgetKind {

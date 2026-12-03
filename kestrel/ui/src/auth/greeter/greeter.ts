@@ -10,6 +10,7 @@ import { AuthPrompt } from '../prompt/authPrompt.js';
 import { connectGreetd } from '../prompt/greetd.js';
 import { LockBackdrop } from '../lockScreen/backdrop.js';
 import { settingsLook } from '../lockScreen/look/look.js';
+import { alignment } from '../lockScreen/look/places.js';
 import { Monument } from '../monument/monument.js';
 import { MonumentWake } from '../monument/wake.js';
 
@@ -220,6 +221,7 @@ export class Greeter {
   }
 
   private repaint(): void {
+    this.prompt.alignTo(alignment(this.look.look.places.signIn));
     this.monument.paint(this.look.look, this.backdrop?.samples ?? []);
   }
 

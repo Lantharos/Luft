@@ -25,6 +25,7 @@ import type { PeekService } from './system/capture/peek/service.js';
 import { NO_DEPTHS, type Anchor, type Depths } from './shared/layout/anchor.js';
 import { TaskbarEditor } from './desktop/panel/editing/editor.js';
 import { DesktopUi } from './core/desktopUi.js';
+import { readyWithin } from './core/startup/readyWithin.js';
 
 export { appIcon, appIcons, sourceApp, windowIcon } from './appearance/icons/appIcons.js';
 export { signInToNetwork } from './system/connectivity/network/signIn.js';
@@ -43,6 +44,8 @@ export { refuseSandboxed } from './shared/dbus/sandbox.js';
 export { followAppPermissions } from './auth/permissions/appPermissions.js';
 export { bindText, formatsLocale, localized, onLocaleChanged, t } from './shared/i18n/index.js';
 export { playNotificationSound, playSound, startSounds } from './system/sound/sounds/sounds.js';
+
+const DESKTOP_READY_LIMIT = 1500;
 
 let currentUi: DesktopUi | null = null;
 let greeter: Greeter | null = null;
@@ -162,6 +165,15 @@ export function desktopWidgets(): Clutter.Actor | null {
 
 export function editWidgets(): void {
   currentUi?.desktopWidgets.edit();
+}
+
+/** Settles once the desktop is ready to be shown at session start, or after a short while if a part of it is slow. */
+export function desktopReady(): Promise<void> {
+  return currentUi ? readyWithin(currentUi.ready, DESKTOP_READY_LIMIT) : Promise.resolve();
+}
+
+export function editLockScreen(): void {
+  currentUi?.editLockScreen();
 }
 
 export function boardBackdrop(workspace: Meta.Workspace, monitor: Monitor): St.Widget | null {

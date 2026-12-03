@@ -2,12 +2,12 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 
-import { isDark } from '../../../shared/display/scheme.js';
-import { createThumbnail, type ThumbnailBounds } from '../../../shared/display/thumbnail.js';
-import { t } from '../../../shared/i18n/index.js';
-import type { LockLook, LookSource } from '../look/look.js';
-import { materialFrost } from '../look/materials.js';
-import { folderUri, isFolder, nextPhoto, recentPhotos } from '../look/picture.js';
+import { isDark } from '../../../../shared/display/scheme.js';
+import { createThumbnail, type ThumbnailBounds } from '../../../../shared/display/thumbnail.js';
+import { t } from '../../../../shared/i18n/index.js';
+import type { LockLook, LookSource } from '../../look/look.js';
+import { materialFrost } from '../../look/materials.js';
+import { folderUri, isFolder, nextPhoto, recentPhotos } from '../../look/picture.js';
 import type { Bakery } from './bakery.js';
 import { choice, namedChoice, Picture, row } from './tiles.js';
 

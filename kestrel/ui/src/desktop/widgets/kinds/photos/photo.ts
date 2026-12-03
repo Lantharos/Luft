@@ -97,7 +97,7 @@ function create(context: WidgetContext, stacked: boolean): Clutter.Actor {
   const holder = new St.Widget({ layout_manager: new Clutter.FixedLayout(), width: context.width, height: context.height });
   const pictures = new Pictures(holder, context, stacked);
   holder.connect('destroy', () => pictures.stop());
-  follow(holder, context.pace, pictures.sources, () => void pictures.advance());
+  context.firstContent(follow(holder, context.pace, pictures.sources, () => pictures.advance()));
   return holder;
 }
 
@@ -108,7 +108,7 @@ export const photo: WidgetKind = {
   name: () => t('widgets-photo'),
   category: () => t('widgets-category-photos'),
   sizes: ['small', 'wide', 'large', 'tall'],
-  lockScreen: true,
+  lockScreen: false,
   ground: 'picture',
   defaults,
   options: photoOptions,
@@ -120,7 +120,7 @@ export const photoStack: WidgetKind = {
   name: () => t('widgets-photo-stack'),
   category: () => t('widgets-category-photos'),
   sizes: ['small', 'large'],
-  lockScreen: true,
+  lockScreen: false,
   ground: 'picture',
   defaults,
   options: photoOptions,

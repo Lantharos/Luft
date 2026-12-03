@@ -70,6 +70,10 @@
 .kestrel-lock-editor-done { font-weight: 600; background-color: fill(0.2); }
 .kestrel-lock-editor-done:hover { background-color: fill(0.28); }
 
+.kestrel-lock-guide { border-radius: 28px; background-color: fill(0.07); transition-duration: $motion-tap; }
+.kestrel-lock-guide:checked { background-color: fill(0.16); box-shadow: inset 0 0 0 2px ink(0.7); }
+.kestrel-lock-sign-in-hint { padding: 0 18px; font-size: 15px; font-weight: 500; color: ink(0.55); }
+
 .kestrel-lock-drawer { padding: 8px; spacing: 6px; color: ink(); }
 .kestrel-lock-page { padding: 12px 8px 8px; spacing: 16px; }
 .kestrel-lock-editor-row { spacing: 8px; }

@@ -15,9 +15,16 @@ const LOCK_ICON = 'system-lock-screen-symbolic';
 
 type Job = () => Promise<void>;
 const waiting: Job[] = [];
+const idle: (() => void)[] = [];
 let running = 0;
 
+/** Settles once every picture asked for so far is decoded. */
+export function decoded(): Promise<void> {
+  return running || waiting.length ? new Promise(resolve => idle.push(resolve)) : Promise.resolve();
+}
+
 function next(): void {
+  if (!running && !waiting.length) for (const resolve of idle.splice(0)) resolve();
   while (running < DECODING_AT_ONCE && waiting.length) {
     const job = waiting.shift()!;
     running++;

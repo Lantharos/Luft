@@ -20,12 +20,15 @@ export interface RenderOptions {
 export interface RenderedWidget {
   readonly actor: Clutter.Actor;
   readonly frame: WidgetFrame;
+  /** Settles once the widget shows what it first loads. */
+  readonly loaded: Promise<void>;
 }
 
 export function renderWidget(kind: WidgetKind, { size, material, options, pace, preview = false, scale, save = () => {}, add = () => {} }: RenderOptions): RenderedWidget {
   const { width, height } = pixelsOf(size, scale);
-  const content = kind.create({ size, width, height, options: { ...kind.defaults, ...options }, pace, preview, save, add });
+  const loading: Promise<unknown>[] = [];
+  const content = kind.create({ size, width, height, options: { ...kind.defaults, ...options }, pace, preview, save, add, firstContent: first => loading.push(first) });
   const frame = new WidgetFrame(kind.ground, size, width, height, content);
   frame.material = material;
-  return { actor: frame.actor, frame };
+  return { actor: frame.actor, frame, loaded: Promise.allSettled(loading).then(() => {}) };
 }

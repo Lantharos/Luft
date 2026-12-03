@@ -78,6 +78,11 @@ export class DesktopWidgets {
     return [...this.spots.values()].map(spot => spot.rect);
   }
 
+  /** Settles once every widget shows what it first loads. */
+  get ready(): Promise<void> {
+    return Promise.all(this.layer.widgets.map(widget => widget.rendered.loaded)).then(() => {});
+  }
+
   watch(changed: () => void): () => void {
     this.listeners.add(changed);
     return () => this.listeners.delete(changed);

@@ -45,21 +45,21 @@ function focusOf(details: Gio.File): GLib.Variant {
   }
 }
 
-type LockStyle = [clock: string, clockColor: string, date: string, material: string];
+type LockStyle = [clock: string, clockColor: string, date: string, material: string, clockPlace: string, signInPlace: string];
 type LoginStyle = [style: string, secondsUntilChange: number, roundedCorners: boolean, lock: LockStyle];
 
-const LOCK_KEYS = ['lock-screen-clock', 'lock-screen-clock-color', 'lock-screen-date', 'lock-screen-material'];
+const LOCK_KEYS = ['lock-screen-clock', 'lock-screen-clock-color', 'lock-screen-date', 'lock-screen-material', 'lock-screen-clock-place', 'lock-screen-sign-in-place'];
 
 function currentStyle(uid: number): Promise<LoginStyle> {
   return new Promise(resolve => Gio.DBus.system.call(
     'com.lantharos.Greeter1', '/com/lantharos/Greeter1', 'com.lantharos.Greeter1', 'CurrentStyle',
-    new GLib.Variant('(u)', [uid]), new GLib.VariantType('(sub(ssss))'), Gio.DBusCallFlags.NONE, STYLE_TIMEOUT, null,
+    new GLib.Variant('(u)', [uid]), new GLib.VariantType('(sub(ssssss))'), Gio.DBusCallFlags.NONE, STYLE_TIMEOUT, null,
     (connection, result) => {
       try {
         resolve(connection!.call_finish(result).deepUnpack<LoginStyle>());
       } catch (error) {
         console.warn(`The login screen style is unknown: ${error}`);
-        resolve(['dark', 0, true, ['monument', '', 'above', 'frosted']]);
+        resolve(['dark', 0, true, ['monument', '', 'above', 'frosted', 'bottom-start', 'middle-center']]);
       }
     }));
 }

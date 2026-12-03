@@ -26,6 +26,14 @@ export async function tap([x, y]: Point) {
   touchscreen().notify_touch_up(now(), 0);
 }
 
+export async function twoFingerTap([x, y]: Point) {
+  touchscreen().notify_touch_down(now(), 0, x - 30, y);
+  touchscreen().notify_touch_down(now(), 1, x + 30, y);
+  await pause(60);
+  touchscreen().notify_touch_up(now(), 0);
+  touchscreen().notify_touch_up(now(), 1);
+}
+
 export function touchDown([x, y]: Point) {
   touchscreen().notify_touch_down(now(), 0, x, y);
 }

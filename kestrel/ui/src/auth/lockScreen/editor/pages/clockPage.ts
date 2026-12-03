@@ -1,11 +1,11 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { t } from '../../../shared/i18n/index.js';
-import type { MonumentClock } from '../../monument/clock.js';
-import { FACES } from '../../monument/faces.js';
-import { CLOCK_COLORS } from '../look/clockColor.js';
-import { CLOCK_FACES, type ClockFace, type DatePosition, type LockLook, type LookSource } from '../look/look.js';
+import { t } from '../../../../shared/i18n/index.js';
+import type { MonumentClock } from '../../../monument/clock.js';
+import { FACES } from '../../../monument/faces.js';
+import { CLOCK_COLORS } from '../../look/clockColor.js';
+import { CLOCK_FACES, type ClockFace, type DatePosition, type LockLook, type LookSource } from '../../look/look.js';
 import { choice, row, Segments } from './tiles.js';
 
 const SAMPLE_SIZE = 26;

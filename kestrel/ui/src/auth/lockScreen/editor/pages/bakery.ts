@@ -1,9 +1,9 @@
 import type Clutter from 'gi://Clutter';
 import type Gio from 'gi://Gio';
 
-import * as Main from '../../../core/main.js';
-import { FrostedWallpaper, type Frost } from '../../../core/stage/background/frost.js';
-import { thumbnailOf, type Thumbnail, type ThumbnailBounds } from '../../../shared/display/thumbnail.js';
+import * as Main from '../../../../core/main.js';
+import { FrostedWallpaper, type Frost } from '../../../../core/stage/background/frost.js';
+import { thumbnailOf, type Thumbnail, type ThumbnailBounds } from '../../../../shared/display/thumbnail.js';
 
 export class Bakery {
   private readonly baking = new Set<FrostedWallpaper>();

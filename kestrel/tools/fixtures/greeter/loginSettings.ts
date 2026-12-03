@@ -40,16 +40,18 @@ require(!Gio.File.new_for_path(`${folder}/wallpaper-dark.jpg`).query_exists(null
 
 const hour = new Date().getUTCHours();
 const uid = new Gio.Credentials().get_unix_user();
-const currentStyle = () => call('CurrentStyle', new GLib.Variant('(u)', [uid]))[0].deepUnpack<[string, number, boolean, [string, string, string, string]]>();
-const [, , roundedBeforeChoosing, [clockBeforeChoosing, , , materialBeforeChoosing]] = currentStyle();
-require(roundedBeforeChoosing && clockBeforeChoosing === 'monument' && materialBeforeChoosing === 'frosted', 'someone who never chose a style gets rounded corners and the standard lock screen on the login screen');
-call('SetStyle', new GLib.Variant('(ss(dd)(dd)b(ssss))', ['light', 'custom', [(hour + 23) % 24, (hour + 1) % 24], [91, 181], false, ['serif', '#a9cdf5', 'below', 'rina']]));
-const [style, secondsUntilChange, rounded, [clock, clockColor, date, material]] = currentStyle();
+const currentStyle = () => call('CurrentStyle', new GLib.Variant('(u)', [uid]))[0].deepUnpack<[string, number, boolean, [string, string, string, string, string, string]]>();
+const [, , roundedBeforeChoosing, [clockBeforeChoosing, , , materialBeforeChoosing, clockPlaceBeforeChoosing]] = currentStyle();
+require(roundedBeforeChoosing && clockBeforeChoosing === 'monument' && materialBeforeChoosing === 'frosted' && clockPlaceBeforeChoosing === 'bottom-start',
+  'someone who never chose a style gets rounded corners and the standard lock screen on the login screen');
+call('SetStyle', new GLib.Variant('(ss(dd)(dd)b(ssssss))', ['light', 'custom', [(hour + 23) % 24, (hour + 1) % 24], [91, 181], false, ['serif', '#a9cdf5', 'below', 'rina', 'top-center', 'bottom-center']]));
+const [style, secondsUntilChange, rounded, [clock, clockColor, date, material, clockPlace, signInPlace]] = currentStyle();
 require(style === 'dark' && secondsUntilChange > 0 && secondsUntilChange <= 3600,
   'the login screen follows the dark style schedule and knows when it changes next');
 require(!rounded, 'the login screen keeps square corners for someone who chose them');
-require(clock === 'serif' && clockColor === '#a9cdf5' && date === 'below' && material === 'rina', 'the login screen shows the lock screen someone made for themselves');
-call('SetStyle', new GLib.Variant('(ss(dd)(dd)b(ssss))', ['dark', 'off', [0, 0], [91, 181], true, ['monument', '', 'above', 'frosted']]));
+require(clock === 'serif' && clockColor === '#a9cdf5' && date === 'below' && material === 'rina' && clockPlace === 'top-center' && signInPlace === 'bottom-center',
+  'the login screen shows the lock screen someone made for themselves');
+call('SetStyle', new GLib.Variant('(ss(dd)(dd)b(ssssss))', ['dark', 'off', [0, 0], [91, 181], true, ['monument', '', 'above', 'frosted', 'bottom-start', 'middle-center']]));
 
 const user = GLib.get_user_name();
 call('SetHiddenUsers', new GLib.Variant('(as)', [[user]]));

@@ -7,11 +7,11 @@ import {dismissImmediately, toggleSurface, Main, QuickMenuToggle, QuickToggle} f
 import {named, shown, styled} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {call} from '../lib/dbus.js';
-import {centerOf, type, type Point} from '../lib/input/input.js';
+import {centerOf, press, type, type Point} from '../lib/input/input.js';
 import {gjs, stop} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {pause, settled} from '../lib/wait.js';
-import {tap, touchDown, touchMove, touchUp} from './lib/touch.js';
+import {tap, touchDown, touchMove, touchUp, twoFingerTap} from './lib/touch.js';
 
 const {require, eventually} = checks('long press');
 const FILE_MANAGER = 'com.lantharos.rover.desktop';
@@ -24,6 +24,7 @@ const panel = () => named('kestrel-panel')!;
 const gust = () => named('kestrel-gust-panel')!;
 const quick = () => named('kestrel-quick-settings')!;
 const cue = () => named('kestrel-hold-cue');
+const editing = () => named('kestrel-widgets-editing');
 const offers = (label: string) => menu().visible && shown(named(label, menu()));
 const tile = (title: string) => styled('kestrel-control', quick())
   .find((control): control is QuickToggle | QuickMenuToggle => (control instanceof QuickToggle || control instanceof QuickMenuToggle) && control.title === title);
@@ -91,7 +92,18 @@ async function checkTaskbar(settings: Gio.Settings) {
 }
 
 async function checkDesktop() {
-  await hold([Main.layoutManager.primaryMonitor!.width / 2, 120], 'the desktop', 'Change wallpaper');
+  const point: Point = [Main.layoutManager.primaryMonitor!.width / 2, 120];
+  touchDown(point);
+  await eventually(() => shown(editing()), 'holding the desktop goes straight to editing widgets', HELD * 2);
+  touchUp();
+  await pause(QUIET);
+  require(!menu().visible, 'holding the desktop opens no menu');
+  await capture('long-press-desktop');
+  press(Clutter.KEY_Escape);
+  await eventually(() => !editing(), 'Escape leaves editing widgets');
+  await settled();
+  await twoFingerTap(point);
+  await eventually(() => offers('Change wallpaper'), 'tapping the desktop with two fingers opens its menu');
   await dismissByTap();
 }
 

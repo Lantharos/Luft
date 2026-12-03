@@ -96,9 +96,9 @@ export class AutoHide {
     this.sync(true);
   }
 
-  arrive(): void {
+  arrive(instantly: boolean): void {
     this.arriving = false;
-    this.sync();
+    this.sync(instantly);
   }
 
   hold(held: boolean): void {

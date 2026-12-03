@@ -13,6 +13,7 @@ import { offerFiles, offeredFiles, offersFiles } from './actions/clipboard.js';
 import { confirmEmptyTrash } from './actions/confirm.js';
 import { dropIn, duplicate, emptyTrash, moveToTrash, naturalTransfer, newFolder, rename, transfer, type Transfer } from './actions/files.js';
 import { backgroundMenu, itemMenu, type MenuActions } from './actions/menus.js';
+import { decoded } from './view/artwork.js';
 import { eject, open, openWith, reportFailure } from './actions/open.js';
 import { arrangeFree, arrangeGrid, areaAt, ONE_CELL, placedRect, settle, type Layout, type Rect, type Spot } from './model/placement.js';
 import { Places, type Display } from './model/places.js';
@@ -31,6 +32,7 @@ export interface DesktopIconsHost {
   readonly menus: ContextMenus;
   readonly desktopLayer: Clutter.Actor;
   desktopMenu(): MenuEntry[];
+  editWidgets(): boolean;
   monitors(): Monitor[];
   primaryIndex(): number;
   workArea(index: number): Rect;
@@ -55,7 +57,7 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
     this.layer = new DesktopLayer(this, icon => this.drag.attach(icon));
     this.drag = new DesktopDrag(this.layer, this);
     this.unstack = stackOverWallpaper(this.layer.actor, host.desktopLayer);
-    host.menus.bind(this.layer.actor, () => this.menu());
+    host.menus.bind(this.layer.actor, () => this.menu(), () => !this.selected.length && host.editWidgets());
     this.workAreas = global.display.connect('workareas-changed', () => this.render());
     this.unwatchWallpaper = wallpaperFloor.watch(() => this.paintInk());
     this.entries = new DesktopEntries(preferences, () => this.render());
@@ -64,6 +66,11 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
 
   get actor(): Clutter.Actor {
     return this.layer.actor;
+  }
+
+  /** Settles once the desktop shows its icons with their pictures. */
+  get ready(): Promise<void> {
+    return this.entries.ready.then(decoded);
   }
 
   get arrangement(): Arrangement {

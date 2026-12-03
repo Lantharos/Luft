@@ -138,6 +138,12 @@ export const AuthPrompt = GObject.registerClass({
     return this.activeUserName;
   }
 
+  /** Lines up the picture, name and field along the side of the screen the prompt sits on. */
+  alignTo(align: Clutter.ActorAlign): void {
+    if (!this.ring) return;
+    for (const part of [this.ring, this.nameLabel, this.method]) part.x_align = align;
+  }
+
   allowGoingBack(allowed: boolean): void {
     this.canGoBack = allowed;
     this.updateBackButton();

@@ -17,6 +17,7 @@ import { Monument } from '../monument/monument.js';
 import { MonumentWake } from '../monument/wake.js';
 import { LockBackdrop } from './backdrop.js';
 import { settingsLook, slides } from './look/look.js';
+import { alignment } from './look/places.js';
 import { GlassSheet } from './sheet.js';
 import { LockWidgets } from './widgets.js';
 import { NotificationsBox } from './notifications.js';
@@ -24,6 +25,7 @@ import { rememberedMethod, rememberMethod, type SignInMethod } from './signInMet
 import type { AuthenticatorMode } from '../prompt/greetd.js';
 import { allowsPassword, fetchWays, pickMethod, usableWays } from '../prompt/ways.js';
 import { getLoginManager } from '../../session/actions/loginManager.js';
+import { longPress } from '../../shared/input/longPress.js';
 
 const IDLE_TIMEOUT = 2 * 60;
 const LIFT_TIME = 560;
@@ -62,6 +64,7 @@ export class UnlockDialog extends St.Widget {
   declare emit: GObject.SignalMethods<this, UnlockDialog.Signals>['emit'];
 
   allowCancel = false;
+  private editRequested = false;
   private readonly userName = GLib.get_user_name();
   private readonly user = AccountsService.UserManager.get_default().get_user(this.userName);
   private readonly authentication = new Authentication(connectAuthenticator, { mode: 'lock-screen' });
@@ -102,6 +105,7 @@ export class UnlockDialog extends St.Widget {
 
     const notificationsBox = new NotificationsBox();
     notificationsBox.connect('wake-up-screen', () => this.emit('wake-up-screen'));
+    const ownInput = [this.controls.actor, notificationsBox, this.promptBox];
 
     this.monument = new Monument({ auth: this.promptBox, side: notificationsBox, controls: this.controls.actor, widgets: this.widgets.actor });
     this.monument.actor.set_pivot_point(0.5, 0.5);
@@ -123,6 +127,11 @@ export class UnlockDialog extends St.Widget {
     });
     this.repaint();
     this.unwatchLook = this.look.watch(() => this.repaint());
+    longPress(this, () => this.askToEdit(), event => {
+      const target = global.stage.get_event_actor(event);
+      const pressed = event.type() === Clutter.EventType.TOUCH_BEGIN || event.get_button() === Clutter.BUTTON_PRIMARY;
+      return pressed && !!target && !ownInput.some(part => part.contains(target));
+    });
 
     this.fingerprint = new PromptFingerprint({
       userName: this.userName,
@@ -148,6 +157,17 @@ export class UnlockDialog extends St.Widget {
     }, this);
 
     this.connect('destroy', () => this.onDestroy());
+  }
+
+  /** Whether unlocking should open the lock screen editor, as someone asked by holding the lock screen. */
+  get editsAfterUnlock(): boolean {
+    return this.editRequested;
+  }
+
+  private askToEdit(): void {
+    this.editRequested = true;
+    this.wake.wake();
+    this.authPrompt!.focus();
   }
 
   private schedulePrewarm(): void {
@@ -225,6 +245,7 @@ export class UnlockDialog extends St.Widget {
       this.emit('unlocked');
     });
     prompt.setUser(this.user);
+    prompt.alignTo(alignment(this.look.look.places.signIn));
     prompt.setWays(usableWays(this.ways, getLoginManager().lidClosed), this.way);
     this.promptBox.add_child(prompt);
     this.authPrompt = prompt;
@@ -247,6 +268,7 @@ export class UnlockDialog extends St.Widget {
   }
 
   private restAuthPrompt(): void {
+    this.editRequested = false;
     if (!this.promptActive) return;
 
     const focus = global.stage.key_focus;
@@ -259,11 +281,13 @@ export class UnlockDialog extends St.Widget {
   }
 
   private repaint(): void {
+    this.authPrompt?.alignTo(alignment(this.look.look.places.signIn));
     this.widgets.show(this.look.look.widgets);
     this.monument.paint(this.look.look, this.backdrop.samples);
   }
 
   private fail(): void {
+    this.editRequested = false;
     this.wake.sleep();
     this.emit('failed');
   }

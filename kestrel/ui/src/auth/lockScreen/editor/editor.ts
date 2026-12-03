@@ -12,14 +12,15 @@ import { t } from '../../../shared/i18n/index.js';
 import { animateActor, Curve, Duration, glide, Spring } from '../../../shared/motion/motion.js';
 import { LookSource, saveLook, settingsLook } from '../look/look.js';
 import { PHOTO_TYPES } from '../look/picture.js';
-import { Bakery } from './bakery.js';
-import { ClockPage } from './clockPage.js';
+import { Bakery } from './pages/bakery.js';
+import { ClockPage } from './pages/clockPage.js';
 import { EditorDrawer, type EditorPage, type Tab } from './drawer.js';
-import { GlassPage } from './glassPage.js';
-import { PicturePage } from './picturePage.js';
-import { WidgetsPage } from './widgetsPage.js';
+import { GlassPage } from './pages/glassPage.js';
+import { PicturePage } from './pages/picturePage.js';
+import { WidgetsPage } from './pages/widgetsPage.js';
 import { LockPreview } from './preview.js';
-import { TILE_RADIUS } from './tiles.js';
+import { Arranging } from './arranging/arranging.js';
+import { TILE_RADIUS } from './pages/tiles.js';
 
 interface ChromeHost {
   addTopChrome(actor: Clutter.Actor): void;
@@ -51,6 +52,7 @@ export class LockEditor {
 
     this.preview = new LockPreview(this.draft, this.monitor);
     this.layer.add_child(this.preview.actor);
+    new Arranging(this.preview, this.draft);
 
     this.drawer = new EditorDrawer(() => this.draft.look, tab => this.page(tab));
     this.layer.add_child(this.drawer.actor);

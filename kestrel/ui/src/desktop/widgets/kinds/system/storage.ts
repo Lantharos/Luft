@@ -21,19 +21,19 @@ export const storage: WidgetKind = {
   lockScreen: false,
   ground: 'tile',
   defaults: {},
-  create: ({ pace }) => {
+  create: ({ pace, firstContent }) => {
     const track = new BarLevel({ style_class: 'kestrel-slider kestrel-widget-bar', x_expand: true });
     const free = label('kestrel-widget-level');
     const total = label('kestrel-widget-caption');
     const body = column('kestrel-widget-body', [track, spacer(), new Fit(free), total]);
-    follow(body, pace, [every(CHECK_EVERY_S)], async () => {
+    firstContent(follow(body, pace, [every(CHECK_EVERY_S)], async () => {
       const info = await Gio.File.new_for_path(GLib.get_home_dir()).query_filesystem_info_async('filesystem::size,filesystem::free', GLib.PRIORITY_LOW, null);
       const size = info.get_attribute_uint64('filesystem::size');
       const left = info.get_attribute_uint64('filesystem::free');
       track.value = size ? 1 - left / size : 0;
       setText(free, GLib.format_size(left));
       setText(total, t('widgets-storage-free-of', { size: GLib.format_size(size) }));
-    });
+    }));
     return body;
   },
 };

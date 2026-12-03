@@ -22,6 +22,9 @@ export class DesktopEntries {
   private readonly storage: StorageSource;
   private trashSource: TrashSource | null = null;
   private later = 0;
+  private shownFirst: (() => void) | null = null;
+  /** Settles once the desktop folder and the drives first reach the desktop. */
+  readonly ready = new Promise<void>(resolve => (this.shownFirst = resolve));
 
   constructor(private readonly preferences: DesktopPreferences, private readonly changed: () => void) {
     this.folder = new DesktopFolder(() => this.queue());
@@ -46,6 +49,10 @@ export class DesktopEntries {
     this.later ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
       this.later = 0;
       this.changed();
+      if (this.folder.loaded && this.storage.loaded) {
+        this.shownFirst?.();
+        this.shownFirst = null;
+      }
       return GLib.SOURCE_REMOVE;
     });
   }

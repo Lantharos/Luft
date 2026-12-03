@@ -8,6 +8,7 @@ import type { Monitor } from '../panel/panel.js';
 import { blurSurface, raiseSurface, SURFACE_GAP } from '../../shared/layout/surface.js';
 import { animateActor, Curve, Duration } from '../../shared/motion/motion.js';
 import { longPress } from '../../shared/input/longPress.js';
+import { twoFingerTap } from '../../shared/input/twoFingerTap.js';
 import { menuContent, type MenuEntry, type MenuGroup } from './menuContent.js';
 import { openSettings, type SettingsLink } from '../../system/settingsPages.js';
 import { showInBarometer } from '../panel/widgets/systemMonitor.js';
@@ -69,9 +70,16 @@ export class ContextMenus {
     });
   }
 
-  bind(actor: Clutter.Actor, entries: () => MenuEntry[]): void {
+  bind(actor: Clutter.Actor, entries: () => MenuEntry[], held?: () => boolean): void {
     this.bound.add(actor);
-    longPress(actor, (x, y) => this.open(actor, entries(), x, y), target => this.enabled() && this.nearestBound(target) === actor);
+    const open = (x: number, y: number) => this.open(actor, entries(), x, y);
+    longPress(actor, (x, y) => {
+      if (!held?.()) open(x, y);
+    },
+      event => event.type() === Clutter.EventType.TOUCH_BEGIN && this.enabled() && this.nearestBound(global.stage.get_event_actor(event)) === actor);
+    if (held) twoFingerTap(actor, (x, y) => {
+      if (this.enabled()) open(x, y);
+    });
     this.bindSecondaryClick(actor, entries);
     actor.connect('key-press-event', (_actor, event) => {
       if (event.get_key_symbol() !== Clutter.KEY_Menu &&

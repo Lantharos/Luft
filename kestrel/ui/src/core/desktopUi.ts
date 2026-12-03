@@ -174,6 +174,7 @@ export class DesktopUi {
       menus: this.menus,
       desktopLayer: context.desktopLayer,
       desktopMenu: () => this.desktopMenu(),
+      editWidgets: () => this.editWidgets(),
       monitors: () => context.layoutManager.monitors,
       primaryIndex: () => context.layoutManager.primaryMonitor?.index ?? 0,
       workArea,
@@ -316,7 +317,7 @@ export class DesktopUi {
       return Clutter.EVENT_PROPAGATE;
     });
     const bindWallpaper = (actor: Clutter.Actor) => {
-      if (actor instanceof Meta.BackgroundActor) this.menus.bind(actor, () => this.desktopMenu());
+      if (actor instanceof Meta.BackgroundActor) this.menus.bind(actor, () => this.desktopMenu(), () => this.editWidgets());
     };
     context.wallpaper.get_children().forEach(bindWallpaper);
     this.watch(context.wallpaper, 'child-added', (_wallpaper, actor: Clutter.Actor) => bindWallpaper(actor));
@@ -373,6 +374,11 @@ export class DesktopUi {
   private watch(object: Signals, signal: string, callback: (...args: any[]) => any): void {
     const id = object.connect(signal, callback);
     this.disconnectors.push(() => object.disconnect(id));
+  }
+
+  private editWidgets(): boolean {
+    this.desktopWidgets.edit();
+    return true;
   }
 
   private desktopMenu(): MenuEntry[] {
@@ -483,6 +489,11 @@ export class DesktopUi {
     if (this.arranging || !screen.shown || screen.touch || !this.canInteract()) return;
     this.dismissImmediately();
     this.arranging = new TaskbarEditor(this.context.layoutManager, this.panels, () => (this.arranging = null));
+  }
+
+  /** Settles once the desktop's icons and widgets show what they first load. */
+  get ready(): Promise<void> {
+    return Promise.all([this.desktopIcons.ready, this.desktopWidgets.ready]).then(() => {});
   }
 
   editLockScreen(): void {

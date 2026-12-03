@@ -16,6 +16,7 @@ interface MonumentOptions {
   controls?: Clutter.Actor;
   widgets?: Clutter.Actor;
   placement?: Clutter.Constraint;
+  signInShown?: boolean;
 }
 
 export class Monument {
@@ -23,10 +24,10 @@ export class Monument {
   readonly clock = new MonumentClock();
   readonly layout: MonumentLayout;
 
-  constructor({ auth = new Clutter.Actor(), side = new Clutter.Actor(), controls = new Clutter.Actor(), widgets = new Clutter.Actor(), placement = new MonitorConstraint({ primary: true }) }: MonumentOptions = {}) {
+  constructor({ auth = new Clutter.Actor(), side = new Clutter.Actor(), controls = new Clutter.Actor(), widgets = new Clutter.Actor(), placement = new MonitorConstraint({ primary: true }), signInShown = false }: MonumentOptions = {}) {
     this.actor = new St.Widget({ name: 'kestrel-monument', constraints: placement });
     const { time, date } = this.clock;
-    this.layout = new MonumentLayout({ time, date, widgets, auth, side, controls, widestTimes: () => this.clock.widestTimes });
+    this.layout = new MonumentLayout({ time, date, widgets, auth, side, controls, widestTimes: () => this.clock.widestTimes, signInShown });
     for (const part of [time, date, widgets, side, auth, controls]) this.actor.add_child(part);
     this.actor.layout_manager = this.layout;
   }
@@ -34,7 +35,7 @@ export class Monument {
   paint(look: LockLook, samples: Rgb[]): void {
     const face = FACES[look.clock];
     this.clock.face = face;
-    this.layout.paint(face, clockColor(look, samples, isDark()), look.date === 'below');
+    this.layout.paint(face, clockColor(look, samples, isDark()), look.date === 'below', look.places);
   }
 
   set keyboardHeight(height: number) {

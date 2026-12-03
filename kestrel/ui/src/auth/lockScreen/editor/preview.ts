@@ -8,12 +8,15 @@ import { LockBackdrop } from '../backdrop.js';
 import { CLOCK_FACES, type LookSource } from '../look/look.js';
 import { LockWidgets } from '../widgets.js';
 import { RoundedClip } from './roundedClip.js';
+import { alignStandIn, signInStandIn } from './arranging/signInStandIn.js';
+import { alignment } from '../look/places.js';
 
 const CORNER_RADIUS = 28;
 
 export class LockPreview {
   readonly actor: St.Widget;
-  private readonly widgets = new LockWidgets();
+  readonly signIn = signInStandIn();
+  private readonly lockWidgets = new LockWidgets();
   private readonly backdrop: LockBackdrop;
   readonly monument: Monument;
   private readonly clip = new RoundedClip({ enabled: false });
@@ -25,11 +28,10 @@ export class LockPreview {
     this.backdrop.actor.set_position(-monitor.x, -monitor.y);
     this.actor.add_child(this.backdrop.actor);
 
-    this.monument = new Monument({ widgets: this.widgets.actor, placement: new Clutter.BindConstraint({ source: this.actor, coordinate: Clutter.BindCoordinate.SIZE }) });
+    this.monument = new Monument({ widgets: this.lockWidgets.actor, auth: this.signIn, signInShown: true, placement: new Clutter.BindConstraint({ source: this.actor, coordinate: Clutter.BindCoordinate.SIZE }) });
     this.actor.add_child(this.monument.actor);
 
     const { time } = this.monument.clock;
-    time.reactive = true;
     const tap = new Clutter.ClickGesture();
     tap.connect('recognize', () => this.cycleFace());
     time.add_action(tap);
@@ -41,13 +43,18 @@ export class LockPreview {
     this.repaint();
   }
 
+  get widgets(): Clutter.Actor {
+    return this.lockWidgets.actor;
+  }
+
   private cycleFace(): void {
     const { look } = this.look;
     this.look.look = { ...look, clock: CLOCK_FACES[(CLOCK_FACES.indexOf(look.clock) + 1) % CLOCK_FACES.length] };
   }
 
   private repaint(): void {
-    this.widgets.show(this.look.look.widgets);
+    alignStandIn(this.signIn, alignment(this.look.look.places.signIn));
+    this.lockWidgets.show(this.look.look.widgets);
     this.monument.paint(this.look.look, this.backdrop.samples);
   }
 

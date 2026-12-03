@@ -17,7 +17,7 @@ interface PanelLayoutManager {
   monitors: Monitor[];
   addChrome(actor: Clutter.Actor, params?: Record<string, boolean>): void;
   removeChrome(actor: Clutter.Actor): void;
-  connect(signal: 'startup-complete', callback: () => void): number;
+  connect(signal: 'startup-complete' | 'startup-uncovering', callback: () => void): number;
   disconnect(id: number): void;
 }
 
@@ -47,9 +47,11 @@ export class PanelSet {
     this.syncAutoHide();
     this.syncEdgeSwipe();
     this.sync();
+    const uncovering = layoutManager.connect('startup-uncovering', () => this.arrive(true));
     const startup = layoutManager.connect('startup-complete', () => {
+      layoutManager.disconnect(uncovering);
       layoutManager.disconnect(startup);
-      this.arrive();
+      this.arrive(false);
     });
   }
 
@@ -143,9 +145,10 @@ export class PanelSet {
     for (const panel of this.all) panel.shutdown();
   }
 
-  private arrive(): void {
+  private arrive(instantly: boolean): void {
+    if (!this.arriving) return;
     this.arriving = false;
-    for (const panel of this.all) panel.autoHide.arrive();
+    for (const panel of this.all) panel.autoHide.arrive(instantly);
   }
 
   private preferenceChanged(key: TaskbarKey): void {

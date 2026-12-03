@@ -5,23 +5,28 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import { fromHex } from '../../appearance/color.js';
+import { shares, type Part, type Places } from '../lockScreen/look/places.js';
+import { anchored, clearOf, largestFitting, type Rect } from './arrangement.js';
 import { FACES, type Face } from './faces.js';
 
-const AWAKE_SCALE = 0.27;
-const TOP_AWAKE_SCALE = 0.5;
+const AWAKE_SCALE = 0.5;
 const DATE_GAP = 22;
-const AWAKE_DATE_GAP = 14;
-const WIDGETS_GAP = 36;
+const PART_GAP = 32;
 const WIDGETS_RISE = 18;
+const SIDE_WIDTH = 340;
 const SIDE_LIFT = 28;
 const CONTROLS_MARGIN = 28;
 const KEYBOARD_CLEARANCE = 24;
+const SIGN_IN_WIDTH = 300;
+const SIGN_IN_HEIGHT = 250;
+const SMALLEST_CLOCK = 40;
 const LARGE_DISPLAY = 1300;
 const MARGIN = 56;
 const LARGE_MARGIN = 88;
-const TOP_MARGIN = 1.6;
 const ASLEEP_DROP = 40;
 const DATE_ALPHA = 0.85;
+
+const DEFAULT_PLACES: Places = { clock: 'bottom-start', widgets: 'top-start', signIn: 'middle-center' };
 
 interface MonumentParts {
   time: St.Label;
@@ -31,18 +36,21 @@ interface MonumentParts {
   side: Clutter.Actor;
   controls: Clutter.Actor;
   widestTimes: () => string[];
+  signInShown: boolean;
 }
 
 interface Placement {
   timeScale: number;
-  timeLift: number;
   dateLift: number;
   drop: number;
 }
 
+const box = ({ x, y, width, height }: Rect) =>
+  new Clutter.ActorBox({ x1: Math.round(x), y1: Math.round(y), x2: Math.round(x + width), y2: Math.round(y + height) });
+
 function place(actor: Clutter.Actor, x: number, y: number): void {
   const [, , width, height] = actor.get_preferred_size();
-  actor.allocate(new Clutter.ActorBox({ x1: Math.round(x), y1: Math.round(y), x2: Math.round(x + width), y2: Math.round(y + height) }));
+  actor.allocate(box({ x, y, width, height }));
 }
 
 export class MonumentLayout extends Clutter.LayoutManager {
@@ -50,7 +58,7 @@ export class MonumentLayout extends Clutter.LayoutManager {
     GObject.registerClass(this);
   }
 
-  private placement: Placement = { timeScale: 1, timeLift: 0, dateLift: 0, drop: 0 };
+  private placement: Placement = { timeScale: 1, dateLift: 0, drop: 0 };
   private progress = 0;
   private keyboard = 0;
   private clockSize = 0;
@@ -59,6 +67,9 @@ export class MonumentLayout extends Clutter.LayoutManager {
   private styling: Face = FACES.monument;
   private color = '';
   private below = false;
+  private places: Places = DEFAULT_PLACES;
+  private spots: Partial<Record<Part, Rect>> = {};
+  private spaceArea: Rect = { x: 0, y: 0, width: 0, height: 0 };
 
   constructor(private readonly parts: MonumentParts) {
     super();
@@ -70,12 +81,23 @@ export class MonumentLayout extends Clutter.LayoutManager {
     this.layout_changed();
   }
 
-  paint(face: Face, color: string, below: boolean): void {
-    if (face === this.styling && color === this.color && below === this.below) return;
+  /** Where each part sits, in the monument's own coordinates. */
+  spotOf(part: Part): Rect | null {
+    return this.spots[part] ?? null;
+  }
+
+  /** The room parts are placed in, inside the screen's margins. */
+  get area(): Rect {
+    return this.spaceArea;
+  }
+
+  paint(face: Face, color: string, below: boolean, places: Places): void {
+    if (face === this.styling && color === this.color && below === this.below && places === this.places) return;
+    if (face !== this.styling || color !== this.color) this.clockSize = 0;
     this.styling = face;
     this.color = color;
     this.below = below;
-    this.clockSize = 0;
+    this.places = places;
     const [red, green, blue] = fromHex(color);
     this.parts.date.style = `color: rgba(${red}, ${green}, ${blue}, ${DATE_ALPHA});`;
     this.layout_changed();
@@ -89,57 +111,35 @@ export class MonumentLayout extends Clutter.LayoutManager {
     return [0, 0];
   }
 
-  vfunc_allocate(_container: Clutter.Actor, box: Clutter.ActorBox): void {
-    const [width, height] = box.get_size();
-    const { time, date, widgets, auth, side, controls } = this.parts;
+  vfunc_allocate(_container: Clutter.Actor, allocation: Clutter.ActorBox): void {
+    const [width, height] = allocation.get_size();
+    const { widgets, auth, side, controls } = this.parts;
     const { scaleFactor } = St.ThemeContext.get_for_stage(global.stage);
     const margin = (height / scaleFactor >= LARGE_DISPLAY ? LARGE_MARGIN : MARGIN) * scaleFactor;
-    const face = this.styling;
-    const corner = face.composition === 'corner';
-    const [, , sideWidth, sideHeight] = side.get_preferred_size();
-    const room = width - 2 * margin - (corner && sideWidth ? sideWidth + margin : 0);
-    this.sizeClock(face, Math.min(Math.round(height / scaleFactor * face.height), this.fittingClock(face, room / scaleFactor)));
-
-    const [, , timeWidth] = time.get_preferred_size();
-    const [, , dateWidth, dateHeight] = date.get_preferred_size();
-    const [, , widgetsWidth, widgetsHeight] = widgets.get_preferred_size();
-    const ink = this.ink();
-    const dateGap = DATE_GAP * scaleFactor;
-    const widgetsGap = widgetsHeight ? WIDGETS_GAP * scaleFactor : 0;
-    const below = this.below;
-    const dateY = (inkTop: number) => below ? inkTop + ink.height + dateGap : inkTop - dateGap - dateHeight;
-
-    let inkTop: number;
-    if (corner) {
-      inkTop = height - margin - ink.height - (below ? dateGap + dateHeight : 0);
-      place(time, margin - ink.x, inkTop - ink.y);
-      place(date, margin, dateY(inkTop));
-      place(widgets, margin, Math.min(inkTop, dateY(inkTop)) - widgetsGap - widgetsHeight);
-    } else {
-      inkTop = margin * TOP_MARGIN + (below ? 0 : dateHeight + dateGap);
-      place(time, (width - timeWidth) / 2, inkTop - ink.y);
-      place(date, (width - dateWidth) / 2, dateY(inkTop));
-      place(widgets, (width - widgetsWidth) / 2, Math.max(inkTop + ink.height, dateY(inkTop) + dateHeight) + widgetsGap);
-    }
-    const timeY = inkTop - ink.y;
-    const [, , , timeHeight] = time.get_preferred_size();
-    time.set_pivot_point(corner ? (timeWidth ? ink.x / timeWidth : 0) : 0.5, timeHeight ? (inkTop - timeY) / timeHeight : 0);
-
-    const timeScale = corner ? AWAKE_SCALE : TOP_AWAKE_SCALE;
-    const awakeInkTop = corner ? margin : inkTop;
-    const awakeDateY = corner || below ? awakeInkTop + ink.height * timeScale + AWAKE_DATE_GAP * scaleFactor : dateY(inkTop);
-    this.placement = {
-      timeScale,
-      timeLift: awakeInkTop - inkTop,
-      dateLift: awakeDateY - dateY(inkTop),
-      drop: ASLEEP_DROP * scaleFactor,
-    };
+    const gap = PART_GAP * scaleFactor;
+    const area = { x: margin, y: margin, width: width - 2 * margin, height: height - 2 * margin };
+    this.spaceArea = area;
+    const sideWidth = SIDE_WIDTH * scaleFactor;
+    const reservedTop = area.y + area.height / 3;
+    const reserved = { x: width - margin - sideWidth, y: reservedTop, width: sideWidth + margin, height: height - reservedTop };
 
     const [, , authWidth, authHeight] = auth.get_preferred_size();
-    const authY = height - Math.max(margin, this.keyboard + KEYBOARD_CLEARANCE * scaleFactor) - authHeight;
-    place(auth, corner ? margin : (width - authWidth) / 2, authY);
+    const signInSize = { width: Math.max(authWidth, SIGN_IN_WIDTH * scaleFactor), height: Math.max(authHeight, SIGN_IN_HEIGHT * scaleFactor) };
+    const signIn = clearOf(anchored(this.places.signIn, signInSize.width, signInSize.height, area), [reserved], area, gap);
+    const [, , widgetsWidth, widgetsHeight] = widgets.get_preferred_size();
+    const widgetsSpot = clearOf(anchored(this.places.widgets, widgetsWidth, widgetsHeight, area), [reserved, signIn], area, gap);
+    const taken = [reserved, signIn, ...widgetsHeight ? [widgetsSpot] : []].map(rect => ({
+      x: rect.x - gap, y: rect.y - gap, width: rect.width + 2 * gap, height: rect.height + 2 * gap,
+    }));
 
-    place(side, width - margin - sideWidth, height - margin - SIDE_LIFT * scaleFactor - sideHeight);
+    this.spots = { signIn, widgets: widgetsSpot, clock: this.placeClock(area, taken, scaleFactor) };
+    place(widgets, widgetsSpot.x, widgetsSpot.y);
+    this.placeSignIn(signIn, authWidth, authHeight, height, scaleFactor);
+
+    const [, , sideNatural, sideHeight] = side.get_preferred_size();
+    const sideBottom = height - margin - SIDE_LIFT * scaleFactor;
+    const shownSide = Math.min(sideHeight, sideBottom - reservedTop);
+    side.allocate(box({ x: width - margin - sideNatural, y: sideBottom - shownSide, width: sideNatural, height: shownSide }));
 
     const [, , controlsWidth, controlsHeight] = controls.get_preferred_size();
     const controlsMargin = CONTROLS_MARGIN * scaleFactor;
@@ -148,31 +148,63 @@ export class MonumentLayout extends Clutter.LayoutManager {
     this.show(this.progress);
   }
 
+  private placeSignIn(spot: Rect, authWidth: number, authHeight: number, height: number, scaleFactor: number): void {
+    const [across, down] = shares(this.places.signIn);
+    const lowest = height - this.keyboard - KEYBOARD_CLEARANCE * scaleFactor - authHeight;
+    const y = spot.y + (spot.height - authHeight) * down;
+    place(this.parts.auth, spot.x + (spot.width - authWidth) * across, this.keyboard ? Math.min(y, lowest) : y);
+  }
+
+  private placeClock(area: Rect, taken: readonly Rect[], scaleFactor: number): Rect {
+    const { time, date } = this.parts;
+    const face = this.styling;
+    const [across, down] = shares(this.places.clock);
+    const [, , dateWidth, dateHeight] = date.get_preferred_size();
+    const dateGap = DATE_GAP * scaleFactor;
+    const groupOf = (inkWidth: number, inkHeight: number) => anchored(this.places.clock,
+      Math.max(inkWidth, dateWidth), inkHeight + dateGap + dateHeight, area);
+
+    const most = Math.round(area.height / scaleFactor * face.height);
+    if (this.shownSize && face === this.shownFace) {
+      const ink = this.ink();
+      const perSize = [ink.width / this.shownSize, ink.height / this.shownSize];
+      const groupAt = (size: number) => groupOf(perSize[0] * size, perSize[1] * size);
+      const fitting = largestFitting(groupAt, area, taken, SMALLEST_CLOCK, most);
+      const steady = Math.abs(fitting - this.shownSize) <= 1 && largestFitting(groupAt, area, taken, SMALLEST_CLOCK, this.shownSize) === this.shownSize;
+      this.sizeClock(face, steady ? this.shownSize : fitting);
+    } else {
+      this.sizeClock(face, most);
+    }
+
+    const ink = this.ink();
+    const group = groupOf(ink.width, ink.height);
+    const [, , timeWidth, timeHeight] = time.get_preferred_size();
+    const below = this.below;
+    const inkTop = below ? group.y : group.y + dateHeight + dateGap;
+    const inkLeft = group.x + (group.width - ink.width) * across;
+    const timeY = inkTop - ink.y;
+    place(time, inkLeft - ink.x, timeY);
+    place(date, group.x + (group.width - dateWidth) * across, below ? inkTop + ink.height + dateGap : group.y);
+    time.set_pivot_point(timeWidth ? (ink.x + ink.width * across) / timeWidth : 0, timeHeight ? (inkTop + ink.height * down - timeY) / timeHeight : 0);
+
+    const shrink = ink.height * (1 - AWAKE_SCALE);
+    this.placement = {
+      timeScale: AWAKE_SCALE,
+      dateLift: below ? -(1 - down) * shrink : down * shrink,
+      drop: ASLEEP_DROP * scaleFactor,
+    };
+    return group;
+  }
+
   private ink(): Pango.Rectangle {
     const layout = this.parts.time.clutter_text.get_layout().copy();
     layout.set_width(-1);
     layout.set_ellipsize(Pango.EllipsizeMode.NONE);
-    layout.set_text(this.parts.widestTimes()[0] ?? '', -1);
-    const [ink] = layout.get_pixel_extents();
-    return ink!;
-  }
-
-  private fittingClock(face: Face, room: number): number {
-    if (!this.shownSize || face !== this.shownFace) return Infinity;
-    const { scaleFactor } = St.ThemeContext.get_for_stage(global.stage);
-    const widest = this.widestTimeWidth() / scaleFactor;
-    const fitting = Math.floor(room * this.shownSize / widest);
-    return widest <= room && fitting - this.shownSize <= 1 ? this.shownSize : fitting;
-  }
-
-  private widestTimeWidth(): number {
-    const layout = this.parts.time.clutter_text.get_layout().copy();
-    layout.set_width(-1);
-    layout.set_ellipsize(Pango.EllipsizeMode.NONE);
-    return Math.max(...this.parts.widestTimes().map(text => {
+    const widest = this.parts.widestTimes().map(text => {
       layout.set_text(text, -1);
-      return layout.get_pixel_size()[0];
-    }));
+      return layout.get_pixel_extents()[0]!;
+    });
+    return widest.reduce((wide, next) => (next.width > wide.width ? next : wide), widest[0] ?? new Pango.Rectangle());
   }
 
   private sizeClock(face: Face, size: number): void {
@@ -190,13 +222,13 @@ export class MonumentLayout extends Clutter.LayoutManager {
 
   show(progress: number): void {
     this.progress = progress;
-    const { time, date, widgets, auth } = this.parts;
-    const { timeScale, timeLift, dateLift, drop } = this.placement;
+    const { time, date, widgets, auth, signInShown } = this.parts;
+    const { timeScale, dateLift, drop } = this.placement;
     const scale = 1 + (timeScale - 1) * progress;
-    time.set({ scale_x: scale, scale_y: scale, translation_y: timeLift * progress });
+    time.set({ scale_x: scale, scale_y: scale });
     date.set({ translation_y: dateLift * progress, opacity: Math.round(255 * (1 - 0.15 * progress)) });
     const shown = Math.min(1, Math.max(0, progress));
     widgets.set({ opacity: Math.round(255 * (1 - shown)), translation_y: -WIDGETS_RISE * shown, visible: shown < 1 });
-    auth.set({ opacity: Math.round(255 * Math.min(1, shown * 1.6)), translation_y: drop * (1 - progress), visible: shown > 0 });
+    if (!signInShown) auth.set({ opacity: Math.round(255 * Math.min(1, shown * 1.6)), translation_y: drop * (1 - progress), visible: shown > 0 });
   }
 }

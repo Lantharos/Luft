@@ -1,12 +1,12 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { isDark } from '../../../shared/display/scheme.js';
-import type { ThumbnailBounds } from '../../../shared/display/thumbnail.js';
-import { t } from '../../../shared/i18n/index.js';
-import { MATERIALS, type LockLook, type LookSource, type Material, type Transition } from '../look/look.js';
-import { materialFrost } from '../look/materials.js';
-import { pictureFile } from '../look/picture.js';
+import { isDark } from '../../../../shared/display/scheme.js';
+import type { ThumbnailBounds } from '../../../../shared/display/thumbnail.js';
+import { t } from '../../../../shared/i18n/index.js';
+import { MATERIALS, type LockLook, type LookSource, type Material, type Transition } from '../../look/look.js';
+import { materialFrost } from '../../look/materials.js';
+import { pictureFile } from '../../look/picture.js';
 import type { Bakery } from './bakery.js';
 import { namedChoice, Picture, row, Segments } from './tiles.js';
 

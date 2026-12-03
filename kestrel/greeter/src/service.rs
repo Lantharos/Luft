@@ -14,7 +14,9 @@ use crate::access::{self, Access, CONFIGURE, DEVELOPER_TOOLS, SET_APPEARANCE};
 use crate::error::Error;
 use crate::idle::Idle;
 use crate::options::Options;
-use crate::store::{self, Config, Focus, LockLook, SignInMethod, Store, Style, StyleChoice};
+use crate::store::{
+    self, Config, Focus, LockLook, LockParts, SignInMethod, Store, Style, StyleChoice,
+};
 use crate::system::greetd::{Greetd, InitialSession};
 use crate::system::sessions::{self, Session};
 use crate::system::{accounts, consoles, users};
@@ -260,7 +262,7 @@ impl Greeter {
         window: (f64, f64),
         coordinates: (f64, f64),
         rounded_corners: bool,
-        lock: (String, String, String, String),
+        lock: LockParts,
     ) -> Result<(), Error> {
         let _active = self.idle.hold();
         self.access
@@ -284,7 +286,7 @@ impl Greeter {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
         uid: u32,
-    ) -> Result<(String, u32, bool, (String, String, String, String)), Error> {
+    ) -> Result<(String, u32, bool, LockParts), Error> {
         let _active = self.idle.hold();
         self.access.authorize_greeter(connection, &header).await?;
         let choice = self.store.user_style(uid);

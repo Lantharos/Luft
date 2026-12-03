@@ -53,6 +53,11 @@ async function shoot(stream: Gio.OutputStream, area: Area | null = null) {
 
 export async function capture(name: string) {
   await settled(CAPTURE_SETTLE);
+  await captureNow(name);
+}
+
+/** Saves the next frame as it is, moving or not. */
+export async function captureNow(name: string) {
   await shoot(Gio.File.new_for_path(pathFor(name)).replace(null, false, Gio.FileCreateFlags.NONE, null));
 }
 

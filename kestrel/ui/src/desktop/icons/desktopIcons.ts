@@ -33,6 +33,10 @@ export class DesktopIcons {
     return this.shown?.actor ?? null;
   }
 
+  get ready(): Promise<void> {
+    return this.shown?.ready ?? Promise.resolve();
+  }
+
   sync(visible: boolean): void {
     this.visible = visible;
     this.shown?.setVisible(visible);

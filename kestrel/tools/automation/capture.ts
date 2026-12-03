@@ -9,6 +9,7 @@ import {stopAll} from '../checks/lib/processes.js';
 import {settled} from '../checks/lib/wait.js';
 import {rememberSessionStart, requireSessionAsAtStart} from './leftovers.js';
 import {endSession, runGroup} from './runner.js';
+import '../checks/lockScreen/lib/handover.js';
 
 const FILE_MANAGER = 'com.lantharos.rover.desktop';
 

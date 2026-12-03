@@ -1,10 +1,10 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { Pace, type WidgetKind } from '../../../desktop/widgets/index.js';
-import { glide } from '../../../shared/motion/motion.js';
-import type { LockLook, LookSource } from '../look/look.js';
-import { lockKinds, lockKindsOf, lockWidget, roomFor } from '../widgets.js';
+import { Pace, type WidgetKind } from '../../../../desktop/widgets/index.js';
+import { glide } from '../../../../shared/motion/motion.js';
+import type { LockLook, LookSource } from '../../look/look.js';
+import { lockKinds, lockKindsOf, lockWidget, roomFor } from '../../widgets.js';
 import { choice, namedChoice, row } from './tiles.js';
 
 export class WidgetsPage {

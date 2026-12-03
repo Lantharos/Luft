@@ -22,9 +22,19 @@ export type { Monitor } from './layout/monitor.js';
 
 const STARTUP_SCALE = 0.94;
 
+function nextPaint(): Promise<void> {
+  return new Promise(resolve => {
+    const id = global.stage.connect('after-paint', () => {
+      global.stage.disconnect(id);
+      resolve();
+    });
+  });
+}
+
 export namespace LayoutManager {
   export interface Signals extends GObject.Object.SignalSignatures {
     'startup-complete': () => void;
+    'startup-uncovering': () => void;
     'first-frame': () => void;
     'monitors-changed': () => void;
     'system-modal-opened': () => void;
@@ -34,6 +44,7 @@ export namespace LayoutManager {
 export const LayoutManager = GObject.registerClass({
   Signals: {
     'startup-complete': {},
+    'startup-uncovering': {},
     'first-frame': {},
     'monitors-changed': {},
     'system-modal-opened': {},
@@ -301,23 +312,24 @@ export const LayoutManager = GObject.registerClass({
 
     systemBackground.show();
     global.stage.show();
-    const firstFrame = new Promise<void>(resolve => {
-      const id = global.stage.connect('after-paint', () => {
-        global.stage.disconnect(id);
-        resolve();
-      });
-    }).then(() => this.emit('first-frame'));
+    const firstFrame = nextPaint().then(() => this.emit('first-frame'));
 
     try {
       await this.prepareStartupAnimation();
       await firstFrame;
       await interfaceReady;
+      if (this.startupSheet) await this.uncover();
       await this.startupAnimation();
     } catch (e) {
       logError(e as Error);
     } finally {
       this.startupAnimationComplete();
     }
+  }
+
+  private uncover(): Promise<void> {
+    this.emit('startup-uncovering');
+    return nextPaint();
   }
 
   private async loadBackground(): Promise<Clutter.Actor> {

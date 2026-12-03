@@ -404,10 +404,11 @@ export class ScreenShield extends Signals.EventEmitter {
 
     this.longLightbox.lightOff();
     this.shortLightbox.lightOff();
-    this.hideLockScreen(animate, () => this.completeDeactivate());
+    const editing = this.dialog?.editsAfterUnlock ?? false;
+    this.hideLockScreen(animate, () => this.completeDeactivate(editing));
   }
 
-  private completeDeactivate(): void {
+  private completeDeactivate(editing: boolean): void {
     if (this.dialog) {
       this.dialog.destroy();
       this.dialog = null;
@@ -430,6 +431,7 @@ export class ScreenShield extends Signals.EventEmitter {
     this.setActive(false);
     this.setLocked(false);
     showNextPhoto(this.kestrel).catch(logError);
+    if (editing) KestrelUi.editLockScreen();
   }
 
   activate(animate: boolean): void {

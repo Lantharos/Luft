@@ -66,7 +66,7 @@ describe('the settings luft and the review of changes offer', () => {
 
 	for (const setting of SETTINGS.filter((setting) => !setting.developer)) {
 		test(`${setting.id} is on its page in Settings, under the name Settings shows`, () => {
-			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page}`);
+			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page!.split('/').pop()}`);
 			expect(messages.has(setting.title!)).toBe(true);
 			expect(shownOn(setting.page!, setting.title!)).toBe(true);
 			for (const option of setting.options ?? []) {

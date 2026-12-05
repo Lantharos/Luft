@@ -6,7 +6,7 @@ import {capture} from '../lib/screenshots.js';
 import {settled} from '../lib/wait.js';
 
 const SURFACES = ['gust', 'quick', 'notifications', 'emoji'] as const;
-const SETTINGS_PAGES = ['bluetooth', 'display', 'sound', 'power', 'input', 'appearance', 'taskbar', 'windows', 'accessibility', 'apps', 'privacy', 'security',
+const SETTINGS_PAGES = ['bluetooth', 'display', 'sound', 'power', 'input', 'appearance', 'appearance/taskbar', 'windows', 'accessibility', 'apps', 'privacy', 'security',
   'accounts', 'language', 'system', 'system/about', 'network'];
 
 export const timeout = 240000;
@@ -21,6 +21,6 @@ export async function run() {
     await settled();
   }
   await withApp('settings', [], async app => {
-    for (const page of SETTINGS_PAGES) (await show(app, page)).save(`translations-settings-${page.replace('/', '-')}`);
+    for (const page of SETTINGS_PAGES) (await show(app, page)).save(`translations-settings-${page.replaceAll('/', '-')}`);
   });
 }

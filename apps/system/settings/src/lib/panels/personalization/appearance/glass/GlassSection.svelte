@@ -3,7 +3,7 @@
 	import { Row, Section, Segmented, Slider, Switch } from '@luft/ui';
 	import { percent } from '#lib/format.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
-	import { currentWallpaper } from '../wallpaper/current.svelte';
+	import { currentWallpaper } from '../../wallpaper/current.svelte';
 	import { GLASS_SCHEMA, type Glass, type GlassKind, type GlassStyle } from './glass.js';
 	import GlassPreview from './GlassPreview.svelte';
 

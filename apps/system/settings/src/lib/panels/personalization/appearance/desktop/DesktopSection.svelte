@@ -1,14 +1,10 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { Row, Section, Segmented, Select, Switch } from '@luft/ui';
-	import type { SettingsGroup } from '#lib/state/gsettings.svelte.js';
-	import { ARRANGEMENTS, SIZES, SORTS, type DesktopSettings } from './desktop';
+	import { useSettings } from '#lib/state/gsettings.svelte.js';
+	import { ARRANGEMENTS, DESKTOP_KEYS, DESKTOP_SCHEMA, SIZES, SORTS, type DesktopSettings } from './desktop';
 
-	interface Props {
-		desktop: SettingsGroup<DesktopSettings>;
-	}
-
-	let { desktop }: Props = $props();
+	const desktop = useSettings<DesktopSettings>(DESKTOP_SCHEMA, DESKTOP_KEYS);
 
 	const SHOWN = [
 		{ key: 'home', title: 'settings-desktop-home' },

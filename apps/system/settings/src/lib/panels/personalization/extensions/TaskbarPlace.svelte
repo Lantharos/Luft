@@ -46,7 +46,7 @@
 	<Row title={t('settings-extensions-place')} />
 {:else if separate}
 	<Row title={t('settings-extensions-place')} description={t('settings-extensions-place-islands')}>
-		<button type="button" class="button" onclick={() => app.open('taskbar')}>{t('settings-extensions-place-edit')}</button>
+		<button type="button" class="button" onclick={() => app.open('appearance/taskbar')}>{t('settings-extensions-place-edit')}</button>
 	</Row>
 {:else}
 	<Row title={t('settings-extensions-place')}>

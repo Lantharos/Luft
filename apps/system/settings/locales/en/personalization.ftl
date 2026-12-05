@@ -157,8 +157,6 @@ settings-appearance-text-size = Text size
 
 # Screen-reader label of the taskbar preview picture
 settings-taskbar-preview = Taskbar preview
-# Gust is the name of what Super opens, keep it as is
-settings-gust-section = Gust
 # How Gust looks: a panel next to the taskbar, or a palette, a search bar in the middle of the screen
 settings-gust-look = Look
 settings-gust-look-panel = Panel

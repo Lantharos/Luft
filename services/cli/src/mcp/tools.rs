@@ -29,7 +29,7 @@ fn nothing() -> Json {
 fn settings_schema() -> Json {
     json!({ "type": "object", "properties": {
         "settings": { "type": "array", "items": { "type": "string" }, "description": "Setting ids from describe_settings. Leave out for every setting." },
-        "page": { "type": "string", "description": "Only the settings on this page of Settings, such as appearance, taskbar, input, power, privacy, language, security or system." }
+        "page": { "type": "string", "description": "Only the settings on this page of Settings, such as appearance, appearance/taskbar, input, power, privacy, language, security or system." }
     } })
 }
 

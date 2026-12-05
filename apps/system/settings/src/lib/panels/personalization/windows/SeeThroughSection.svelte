@@ -7,8 +7,8 @@
 	import { percent } from '#lib/format.js';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import ChooseAppDialog from '#lib/panels/system/apps/ChooseAppDialog.svelte';
-	import { GLASS_SCHEMA, type Glass, type GlassStyle } from '../appearance/glass.js';
-	import GlassPreview from '../appearance/GlassPreview.svelte';
+	import { GLASS_SCHEMA, type Glass, type GlassStyle } from '../appearance/glass/glass.js';
+	import GlassPreview from '../appearance/glass/GlassPreview.svelte';
 	import { currentWallpaper } from '../wallpaper/current.svelte';
 
 	type SeeThrough = {

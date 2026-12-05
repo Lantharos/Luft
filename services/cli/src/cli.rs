@@ -177,7 +177,7 @@ pub enum OrgAction {
 pub enum SettingsAction {
     /// List the settings, with their current values
     List {
-        /// Only the settings on this page of Settings, such as appearance or taskbar
+        /// Only the settings on this page of Settings, such as appearance or appearance/taskbar
         #[arg(long)]
         page: Option<String>,
     },

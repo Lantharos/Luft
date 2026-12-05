@@ -20,7 +20,8 @@
 	import Volume2 from '@luft/symbols/icons/volume-2';
 	import Wifi from '@luft/symbols/icons/wifi';
 	import type { App } from '#lib/bindings.js';
-	import { atSize, type AutoHide, type Look, type Style } from '../options';
+	import type { AutoHide } from '../more/options';
+	import { atSize, type Look, type Style } from '../options';
 	import { Arranging, type Grip, type ShownIsland } from './arranging.svelte';
 	import PreviewElement from './PreviewElement.svelte';
 

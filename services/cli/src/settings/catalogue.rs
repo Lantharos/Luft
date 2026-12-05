@@ -134,12 +134,13 @@ impl Setting {
     /// The name of the page of Settings it is on.
     pub fn page_name(&self) -> Option<&'static str> {
         self.page
-            .as_ref()
+            .as_deref()
+            .and_then(|page| page.rsplit('/').next())
             .map(|page| english(&format!("settings-page-{page}")))
     }
 
     /// Its page and name, as Settings' search shows them, such as
-    /// `Taskbar and Gust · Size`.
+    /// `Taskbar · Size`.
     pub fn full_name(&self) -> String {
         match self.page_name() {
             Some(page) => format!("{page} · {}", self.name()),

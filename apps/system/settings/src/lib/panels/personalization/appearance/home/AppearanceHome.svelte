@@ -11,17 +11,16 @@
 	import Type from '@luft/symbols/icons/type';
 	import { appearance, Row, Section } from '@luft/ui';
 	import RowValue from '#lib/components/RowValue.svelte';
-	import Stage from '#lib/components/Stage.svelte';
 	import { percent } from '#lib/format.js';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import ExtensionRows from '../../extensions/ExtensionRows.svelte';
-	import { currentWallpaper, wallpaperName } from '../../wallpaper/current.svelte';
+	import { wallpaperName } from '../../wallpaper/current.svelte';
 	import { cursors } from '../cursors/cursors.svelte';
 	import { ARRANGEMENTS, DESKTOP_KEYS, DESKTOP_SCHEMA, type DesktopSettings } from '../desktop/desktop';
 	import { fontLibrary } from '../fonts/library.svelte';
 	import { GLASS_SCHEMA, glassSummary, type Glass } from '../glass/glass.js';
 	import { LOOKS, STYLES, type Look, type Style } from '../taskbar/options';
-	import MiniDesktop from './MiniDesktop.svelte';
+	import LivePreview from './LivePreview.svelte';
 
 	type Kestrel = {
 		'app-icon-style': string;
@@ -64,7 +63,6 @@
 	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows', 'widgets']);
 	const desktopIcons = useSettings<DesktopSettings>(DESKTOP_SCHEMA, DESKTOP_KEYS);
 	const wallpaper = wallpaperName();
-	const preview = currentWallpaper();
 
 	let dark = $derived(desktop.values['color-scheme'] === 'prefer-dark');
 	let rounded = $derived(kestrel.values['rounded-window-corners'] ?? true);
@@ -91,9 +89,7 @@
 	void fontLibrary.load();
 </script>
 
-<Stage>
-	<MiniDesktop wallpaper={preview.url} scheme={dark ? 'dark' : 'light'} {rounded} />
-</Stage>
+<LivePreview onopen={(part) => onopen(part === 'window' ? 'colors' : part)} />
 
 <Section>
 	<Row title={t('settings-appearance-wallpaper')} icon={Image} onclick={() => onopen('wallpaper')}>

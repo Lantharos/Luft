@@ -1,17 +1,15 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { appearance, Segmented, Switch } from '@luft/ui';
-	import Stage from '#lib/components/Stage.svelte';
 	import SubPage from '#lib/components/SubPage.svelte';
 	import Strip from '#lib/components/Strip.svelte';
 	import Swatches from '#lib/components/Swatches.svelte';
 	import TimePicker from '#lib/components/TimePicker.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
-	import { currentWallpaper } from '../../wallpaper/current.svelte';
 	import ColorPicker from '#lib/components/color/ColorPicker.svelte';
 	import { HUE_WHEEL } from '#lib/components/color/oklch.js';
 	import CornerGlyph from './CornerGlyph.svelte';
-	import MiniDesktop from '../home/MiniDesktop.svelte';
+	import LivePreview from '../home/LivePreview.svelte';
 
 	let { onclose }: { onclose: () => void } = $props();
 
@@ -39,7 +37,6 @@
 
 	const desktop = useSettings<Interface>('org.gnome.desktop.interface', ['color-scheme', 'clock-format']);
 	const kestrel = useSettings<Kestrel>(KESTREL_SCHEMA, ['accent', 'accent-color', 'dark-schedule', 'dark-schedule-from', 'dark-schedule-to', 'pure-black', 'rounded-window-corners']);
-	const wallpaper = currentWallpaper();
 
 	let dark = $derived(desktop.values['color-scheme'] === 'prefer-dark');
 	let schedule = $derived(kestrel.values['dark-schedule'] ?? 'off');
@@ -86,9 +83,7 @@
 
 <SubPage title={t('settings-page-colors')} {onclose}>
 	<section class="flex flex-col gap-5">
-		<Stage>
-			<MiniDesktop wallpaper={wallpaper.url} scheme={dark ? 'dark' : 'light'} rounded={corners === 'rounded'} />
-		</Stage>
+		<LivePreview />
 		<Strip>
 			<div>
 				<span class="caption">{t('settings-appearance-style')}</span>

@@ -155,6 +155,8 @@ settings-appearance-text-size = Text size
 
 ## Taskbar
 
+# Screen-reader label of the picture of your desktop at the top of Appearance, whose parts open their settings
+settings-appearance-preview = Desktop preview
 # Screen-reader label of the taskbar preview picture
 settings-taskbar-preview = Taskbar preview
 # How Gust looks: a panel next to the taskbar, or a palette, a search bar in the middle of the screen

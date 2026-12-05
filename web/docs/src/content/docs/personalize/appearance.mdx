@@ -4,8 +4,11 @@ description: Light and dark, corners, desktop icons, glass, wallpapers, the acce
 sidebar:
   order: 1
 asks:
-  - change theme
+  - { ask: change theme, to: themes }
   - customize look
+  - { ask: save my look, to: themes }
+  - { ask: share a theme, to: themes }
+  - { ask: luft-theme file, to: themes }
   - { ask: dark mode, to: light-and-dark }
   - { ask: light mode, to: light-and-dark }
   - { ask: dark mode schedule, to: light-and-dark }
@@ -43,6 +46,17 @@ import Shot from '../../../components/Shot.astro';
 Everything here is in Settings, under **Appearance**. The page opens on a preview of your desktop that follows every change; click the wallpaper, a window or the taskbar in it to change that part. Under it, the wallpaper, colors, the taskbar and glass come first, then app icons, text, the cursor, desktop icons and the lock screen.
 
 <Shot name="settings-appearance" alt="The Appearance page in Settings" />
+
+## Themes
+
+Under the preview, **Themes** shows every theme as a small desktop. Click one to apply it; **Undo** in the message that pops up puts your look back. A theme covers the wallpaper, colors, taskbar, Gust's look, glass, app icons, text, the cursor, desktop icons and the lock screen, not how things behave.
+
+Luft comes with four: **Luft**, the look it starts with, **Concrete**, **Landscape** and **Ink**, a dark one. Change anything after applying a theme and the row says so, with **Update theme** for your own themes and **Save as new theme** for any.
+
+- **Save as theme** keeps your current look under a name. Wallpapers from your own folders are copied into the theme, so it still works after you move or delete them.
+- The **⋯** button on a theme duplicates or exports it, and renames or deletes it if it's yours. Built-in themes can't be changed, but a duplicate can.
+- **Export** saves a `.luft-theme` file to share. **Import**, or opening a `.luft-theme` file, adds one.
+- On the Wallpaper page, **Make a theme from this wallpaper**, or right-clicking a wallpaper, makes a theme from your current look with that wallpaper, an accent picked from it, and light or dark to match how bright it is.
 
 ## Light and dark
 

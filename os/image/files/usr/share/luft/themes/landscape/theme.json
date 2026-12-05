@@ -1,0 +1,25 @@
+{
+  "name": "Landscape",
+  "settings": {
+    "org.gnome.desktop.interface": {
+      "color-scheme": "default"
+    },
+    "org.gnome.desktop.background": {
+      "picture-uri": "file:///usr/share/backgrounds/luft/Landscapes/Altitude.jpg",
+      "picture-uri-dark": "file:///usr/share/backgrounds/luft/Landscapes/Altitude.jpg"
+    },
+    "com.lantharos.kestrel": {
+      "wallpaper-shuffle": "/usr/share/backgrounds/luft/Landscapes",
+      "rounded-window-corners": true,
+      "accent": "wallpaper",
+      "taskbar-arrangement": [["bottom-center", ["gust", "dock"]], ["top-end", ["tray", "status", "clock"]]],
+      "taskbar-style": "separate",
+      "taskbar-look": "glass",
+      "taskbar-size": 52
+    },
+    "com.lantharos.kestrel.glass": {
+      "taskbar": "maris",
+      "windows": "maris"
+    }
+  }
+}

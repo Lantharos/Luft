@@ -1,0 +1,26 @@
+{
+  "name": "Ink",
+  "settings": {
+    "org.gnome.desktop.interface": {
+      "color-scheme": "prefer-dark"
+    },
+    "org.gnome.desktop.background": {
+      "picture-uri": "file:///usr/share/backgrounds/luft/Luft/Ink.jpg",
+      "picture-uri-dark": "file:///usr/share/backgrounds/luft/Luft/Ink.jpg"
+    },
+    "com.lantharos.kestrel": {
+      "accent": "custom",
+      "accent-color": "#e0a458",
+      "pure-black": true,
+      "taskbar-arrangement": [["left-start", ["gust", "dock"]], ["left-end", ["tray", "status", "clock"]]],
+      "taskbar-style": "floating",
+      "taskbar-look": "solid",
+      "taskbar-size": 48,
+      "lock-screen-material": "clear"
+    },
+    "com.lantharos.kestrel.glass": {
+      "windows": "rina",
+      "surfaces": "rina"
+    }
+  }
+}

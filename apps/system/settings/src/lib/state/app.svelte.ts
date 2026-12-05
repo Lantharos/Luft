@@ -1,8 +1,9 @@
 import { untrack, type Component, type Snippet } from 'svelte';
-import { appWindow, events as sabineEvents } from '@lantharos/sabine';
+import { appWindow, app as sabineApp, events as sabineEvents } from '@lantharos/sabine';
 import { i18n } from '@luft/i18n';
-import { appearance, keepWindowState } from '@luft/ui';
+import { appearance, fileUrlPath, keepWindowState } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
+import { themes } from '#lib/panels/personalization/appearance/themes/themes.svelte.js';
 import { DEFAULT_PANEL, PANELS, resolveLink, type Panel, type PanelId } from '#lib/panels/registry.js';
 import { hardware } from './hardware.svelte';
 import { policy } from './policy.svelte';
@@ -92,6 +93,8 @@ class AppStore {
 		if (!opened) this.remember();
 		keepWindowState((): Place => ({ panel: this.panel, section: this.#section }));
 		await (opened || this.show(this.panel));
+		sabineEvents.openUrlsAvailable(() => void this.offerThemes());
+		void this.offerThemes();
 		requestIdleCallback(() => PANELS.forEach((panel) => void panel.load()));
 	}
 
@@ -102,6 +105,13 @@ class AppStore {
 		this.query = '';
 		this.section = link.section;
 		return this.show(link.panel);
+	}
+
+	private async offerThemes() {
+		const [path] = (await sabineApp.takeOpenUrls()).flatMap((url) => fileUrlPath(url) ?? []);
+		if (!path) return;
+		themes.offer(path);
+		void this.open('appearance');
 	}
 
 	private reopen(place: Place) {

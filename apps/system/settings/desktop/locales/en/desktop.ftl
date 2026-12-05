@@ -215,6 +215,19 @@ desktop-wallpaper-add-title = Add Wallpapers
 desktop-wallpaper-add-filter = Images and videos
 desktop-wallpaper-video-no-picture = This video has no picture
 
+## Themes
+desktop-themes-unreadable = This file isn't a Luft theme
+desktop-themes-not-yours = Only themes you made can be changed
+desktop-themes-missing = This theme is gone
+# Name of a copied theme
+desktop-themes-copy = { $name } copy
+# Title of the file chooser for exporting a theme
+desktop-themes-export-title = Export Theme
+# Title of the file chooser for importing a theme
+desktop-themes-import-title = Import Theme
+# File type filter in the file chooser
+desktop-themes-filter = Luft themes
+
 ## Keyring
 desktop-keyring-not-running = Your saved passwords and keys aren’t available right now
 desktop-keyring-denied = Only the installed Settings app can change this

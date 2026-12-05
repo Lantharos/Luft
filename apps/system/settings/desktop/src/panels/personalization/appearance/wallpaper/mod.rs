@@ -1,8 +1,8 @@
 mod cache;
 pub mod focus;
-mod library;
+pub mod library;
 mod saliency;
-mod thumbnail;
+pub mod thumbnail;
 
 use std::sync::Once;
 

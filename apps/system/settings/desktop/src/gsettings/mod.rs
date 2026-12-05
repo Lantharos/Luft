@@ -1,4 +1,4 @@
-mod value;
+pub mod value;
 mod watch;
 
 use std::collections::HashMap;

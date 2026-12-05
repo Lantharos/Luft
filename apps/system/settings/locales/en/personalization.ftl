@@ -153,6 +153,39 @@ settings-appearance-tint-slate = Slate
 
 settings-appearance-text-size = Text size
 
+## Themes
+
+# A theme is a saved look: wallpaper, colors, taskbar, glass, icons, text, cursor and lock screen
+settings-themes = Themes
+# Toast after a theme was applied
+settings-themes-applied = { $name } applied
+settings-themes-undo = Undo
+# Shown when settings changed after a theme was applied
+settings-themes-changed = Changed since applying { $name }
+settings-themes-update = Update theme
+settings-themes-save-as = Save as theme
+settings-themes-save-new = Save as new theme
+settings-themes-import = Import
+settings-themes-name = Name
+settings-themes-cancel = Cancel
+settings-themes-save = Save
+# Screen-reader label of the menu button on a theme
+settings-themes-more = More for { $name }
+settings-themes-rename = Rename
+settings-themes-duplicate = Duplicate
+settings-themes-export = Export
+settings-themes-delete = Delete
+settings-themes-delete-title = Delete { $name }?
+settings-themes-delete-description = This can't be undone.
+# Toast after a theme was saved to a file
+settings-themes-exported = { $name } exported
+settings-themes-install-title = Install { $name }?
+settings-themes-install-description = It shows up in your themes, ready to apply.
+settings-themes-install = Install
+settings-themes-from-wallpaper = Make a theme from this wallpaper
+# Toast after a theme was made from a wallpaper
+settings-themes-added = { $name } added to your themes
+
 ## Taskbar
 
 # Screen-reader label of the picture of your desktop at the top of Appearance, whose parts open their settings

@@ -1,6 +1,7 @@
 mod cursors;
 mod fonts;
 mod lock_screen;
+mod themes;
 pub mod wallpaper;
 
 use luft_app::{Commands, Events};
@@ -8,6 +9,7 @@ use sabine::SabineWindow;
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     let window = cursors::register(window, events);
+    let window = themes::register(window, events);
     wallpaper::register(window, events)
         .command("appearance_fonts", fonts::list)
         .command("appearance_font_open", fonts::open)

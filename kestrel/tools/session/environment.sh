@@ -119,6 +119,9 @@ use_fixture_desktop() {
   python3 "$tools/session/appEntries.py" "$root" "$fixture"
   "$root/os/image/stages/default-apps.sh" "$fixture/applications"
   cp "$tools/fixtures/apps/"*.desktop "$fixture/applications/"
+  mkdir -p "$fixture/luft"
+  cp -r "$root/os/image/files/usr/share/luft/themes" "$fixture/luft/"
+  sed -i "s#/usr/share/backgrounds#$root/os/image/files/usr/share/backgrounds#g" "$fixture"/luft/themes/*/theme.json
   update-desktop-database "$fixture/applications"
   export XDG_DATA_DIRS="$fixture:$XDG_DATA_DIRS"
   printf '%s\n' "['com.lantharos.rover.desktop', 'com.lantharos.draft.desktop', 'com.lantharos.mailman.desktop', 'com.lantharos.terminal.desktop', 'com.lantharos.schelf.desktop', 'com.lantharos.settings.desktop']" > "$session/favorites.txt"

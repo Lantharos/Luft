@@ -1,0 +1,24 @@
+{
+  "name": "Concrete",
+  "settings": {
+    "org.gnome.desktop.interface": {
+      "color-scheme": "default"
+    },
+    "org.gnome.desktop.background": {
+      "picture-uri": "file:///usr/share/backgrounds/luft/Concrete/Grid.jpg",
+      "picture-uri-dark": "file:///usr/share/backgrounds/luft/Concrete/Grid.jpg"
+    },
+    "com.lantharos.kestrel": {
+      "wallpaper-shuffle": "/usr/share/backgrounds/luft/Concrete",
+      "rounded-window-corners": false,
+      "accent": "white",
+      "app-icon-style": "monochrome",
+      "taskbar-arrangement": [["bottom-start", ["gust", "dock"]], ["bottom-end", ["tray", "status", "clock"]]],
+      "taskbar-style": "bar",
+      "taskbar-look": "solid",
+      "taskbar-size": 44,
+      "gust-look": "palette",
+      "lock-screen-material": "fluted"
+    }
+  }
+}

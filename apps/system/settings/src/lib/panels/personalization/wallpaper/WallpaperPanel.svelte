@@ -2,9 +2,11 @@
 	import { t } from '@luft/i18n';
 	import FolderOpen from '@luft/symbols/icons/folder-open';
 	import ImagePlus from '@luft/symbols/icons/image-plus';
+	import Palette from '@luft/symbols/icons/palette';
 	import { Row, Section, Select } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import { policy } from '#lib/state/policy.svelte.js';
+	import WallpaperTheme from '../appearance/themes/WallpaperTheme.svelte';
 	import { openFolder } from './api';
 	import type { WallpaperChoice } from './choice.svelte';
 	import GroupRow from './grid/GroupRow.svelte';
@@ -30,6 +32,8 @@
 		{ value: 'wallpaper', label: t('settings-appearance-wallpaper-tile') },
 		{ value: 'spanned', label: t('settings-appearance-wallpaper-span') }
 	]);
+
+	let theming = $state(false);
 
 	const managed = $derived(policy.current?.appearance.wallpaper != null);
 
@@ -71,12 +75,19 @@
 	{#if !managed}
 		<Shuffle />
 	{/if}
+	{#if choice.current}
+		<Row title={t('settings-themes-from-wallpaper')} icon={Palette} onclick={() => (theming = true)} />
+	{/if}
 	<Row title={t('settings-appearance-wallpaper-folder')} description={t('settings-appearance-wallpaper-folder-description')} icon={FolderOpen} onclick={openFolder} />
 	<Row title={t('settings-appearance-wallpaper-fit-title')} description={t('settings-appearance-wallpaper-fit-description')}>
 		<Select label={t('settings-appearance-wallpaper-fit-title')} options={fitOptions} value={choice.fit} onchange={choice.setFit} />
 	</Row>
 	<LiveWallpaperOnBattery />
 </Section>
+
+{#if theming && choice.current}
+	<WallpaperTheme path={choice.current} onclose={() => (theming = false)} />
+{/if}
 
 <style>
 	.empty {

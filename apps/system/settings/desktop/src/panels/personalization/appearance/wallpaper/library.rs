@@ -65,7 +65,7 @@ fn is_hidden(path: &Path) -> bool {
         .is_none_or(|name| name.to_string_lossy().starts_with('.'))
 }
 
-fn is_wallpaper(path: &Path) -> bool {
+pub fn is_wallpaper(path: &Path) -> bool {
     !is_hidden(path)
         && path.is_file()
         && (is_video(path) || IMAGE_EXTENSIONS.contains(&extension(path).as_str()))

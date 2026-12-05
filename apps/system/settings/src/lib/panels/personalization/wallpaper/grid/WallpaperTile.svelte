@@ -12,13 +12,20 @@
 		focus: Focus | undefined;
 		shape: number;
 		onselect: () => void;
+		onmenu: (at: { x: number; y: number }) => void;
 	}
 
-	let { wallpaper, selected, focus, shape, onselect }: Props = $props();
+	let { wallpaper, selected, focus, shape, onselect, onmenu }: Props = $props();
 
 	let tile = $state<HTMLButtonElement>();
 	let source = $state<string | null>(null);
 	let estimated = $state<Focus | null>(null);
+
+	function menu(event: MouseEvent) {
+		event.preventDefault();
+		const box = tile!.getBoundingClientRect();
+		onmenu(event.clientX || event.clientY ? { x: event.clientX, y: event.clientY } : { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+	}
 
 	$effect(() => {
 		const observer = new IntersectionObserver(async ([entry]) => {
@@ -33,7 +40,7 @@
 	});
 </script>
 
-<button bind:this={tile} type="button" class="tile" class:selected style:aspect-ratio={shape} aria-label={wallpaper.live ? t('settings-appearance-wallpaper-video', { name: wallpaper.name }) : wallpaper.name} aria-pressed={selected} onclick={onselect}>
+<button bind:this={tile} type="button" class="tile" class:selected style:aspect-ratio={shape} aria-label={wallpaper.live ? t('settings-appearance-wallpaper-video', { name: wallpaper.name }) : wallpaper.name} aria-pressed={selected} onclick={onselect} oncontextmenu={menu}>
 	{#if source}
 		<img src={source} alt="" decoding="async" style:object-position={objectPosition(focus ?? estimated ?? CENTER)} />
 	{/if}

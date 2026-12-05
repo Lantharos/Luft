@@ -20,6 +20,7 @@
 	import { fontLibrary } from '../fonts/library.svelte';
 	import { GLASS_SCHEMA, glassSummary, type Glass } from '../glass/glass.js';
 	import { LOOKS, STYLES, type Look, type Style } from '../taskbar/options';
+	import ThemesRow from '../themes/ThemesRow.svelte';
 	import LivePreview from './LivePreview.svelte';
 
 	type Kestrel = {
@@ -90,6 +91,8 @@
 </script>
 
 <LivePreview onopen={(part) => onopen(part === 'window' ? 'colors' : part)} />
+
+<ThemesRow />
 
 <Section>
 	<Row title={t('settings-appearance-wallpaper')} icon={Image} onclick={() => onopen('wallpaper')}>

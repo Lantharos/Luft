@@ -102,6 +102,41 @@ export const commands = {
 	appearanceOpenFolder: (params: {
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("appearance_open_folder", params, options),
+	appearanceThemeApply: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<Snapshot>("appearance_theme_apply", params, options),
+	appearanceThemeDelete: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<null>("appearance_theme_delete", params, options),
+	appearanceThemeDuplicate: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<string>("appearance_theme_duplicate", params, options),
+	appearanceThemeExport: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<boolean>("appearance_theme_export", params, options),
+	appearanceThemeFromWallpaper: (params: {
+		path: string,
+		name: string,
+	}, options?: CallOptions) => invoke<string>("appearance_theme_from_wallpaper", params, options),
+	appearanceThemeImport: (options?: CallOptions) => invoke<string | null>("appearance_theme_import", {}, options),
+	appearanceThemeInstall: (params: {
+		path: string,
+	}, options?: CallOptions) => invoke<string>("appearance_theme_install", params, options),
+	appearanceThemeRename: (params: {
+		id: string,
+		name: string,
+	}, options?: CallOptions) => invoke<null>("appearance_theme_rename", params, options),
+	appearanceThemeRestore: (params: {
+		settings: { [key in string]: { [key in string]: Value } },
+		applied: string | null,
+	}, options?: CallOptions) => invoke<null>("appearance_theme_restore", params, options),
+	appearanceThemeSave: (params: {
+		name: string,
+	}, options?: CallOptions) => invoke<string>("appearance_theme_save", params, options),
+	appearanceThemeUpdate: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<null>("appearance_theme_update", params, options),
+	appearanceThemes: (options?: CallOptions) => invoke<Themes>("appearance_themes", {}, options),
 	appearanceThumbnail: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<string>("appearance_thumbnail", params, options),
@@ -745,6 +780,7 @@ export const events = {
 	appearanceLines: (callback: (payload: Lines) => void) => listen<Lines>("appearance.lines", callback),
 	appearanceMotion: (callback: (payload: Motion) => void) => listen<Motion>("appearance.motion", callback),
 	appearancePosture: (callback: (payload: Posture) => void) => listen<Posture>("appearance.posture", callback),
+	appearanceThemes: (callback: (payload: Themes) => void) => listen<Themes>("appearance.themes", callback),
 	appearanceTypography: (callback: (payload: Typography) => void) => listen<Typography>("appearance.typography", callback),
 	appearanceWallpapers: (callback: (payload: Library) => void) => listen<Library>("appearance.wallpapers", callback),
 	appsPermissions: (callback: (payload: AppAccess[]) => void) => listen<AppAccess[]>("apps.permissions", callback),
@@ -2175,6 +2211,11 @@ export type SigningKey = {
 
 export type SigningKeyState = "none" | "pending" | "enrolled";
 
+export type Snapshot = {
+	settings: { [key in string]: { [key in string]: Value } },
+	applied: string | null,
+};
+
 export type SoftwarePolicy = {
 	"system-packages": boolean,
 	"package-sources": boolean,
@@ -2314,6 +2355,22 @@ export type SystemUpdatesPolicy = {
 export type TakenOut = "lock" | "sign-out";
 
 export type Target = "output" | "input" | "app";
+
+export type Theme = {
+	id: string,
+	name: string,
+	user: boolean,
+	settings: { [key in string]: { [key in string]: Value } },
+	wallpaper: string | null,
+	wallpaperAccent: string | null,
+};
+
+export type Themes = {
+	themes: Theme[],
+	applied: string | null,
+	keys: { [key in string]: string[] },
+	shuffled: { [key in string]: string[] },
+};
 
 /**  A time of day as `HH:MM` on the 24-hour clock. */
 export type TimeOfDay = string;

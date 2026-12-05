@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
+	import { Toast } from '@luft/ui';
 	import SubPage from '#lib/components/SubPage.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import WallpaperPage from '../wallpaper/WallpaperPage.svelte';
@@ -16,6 +17,7 @@
 	import GustPage from './taskbar/gust/GustPage.svelte';
 	import MorePage from './taskbar/more/MorePage.svelte';
 	import TaskbarPage from './taskbar/TaskbarPage.svelte';
+	import { themes } from './themes/themes.svelte';
 
 	const WALLPAPER = 'wallpaper';
 	const WALLPAPER_GROUP = 'wallpaper/';
@@ -65,3 +67,5 @@
 {:else}
 	<AppearanceHome onopen={open} />
 {/if}
+
+<Toast toast={themes.toasts.current} ondismiss={themes.toasts.dismiss} onhold={themes.toasts.hold} onrelease={themes.toasts.release} />

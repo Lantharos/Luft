@@ -1,0 +1,60 @@
+---
+title: Themes
+description: How Settings keeps themes on disk, which settings a theme holds, and how applying, saving and sharing one works.
+sidebar:
+  order: 5.6
+---
+
+A theme is a saved look: a set of GSettings values that Settings writes back in one go. [Appearance](/personalize/appearance/#themes) shows how people use them. The code is in `apps/system/settings/desktop/src/panels/personalization/appearance/themes`.
+
+## What a theme holds
+
+`keys.rs` has the one list of settings a theme covers, grouped by schema:
+
+| Schema | Keys |
+| --- | --- |
+| `org.gnome.desktop.interface` | `color-scheme`, the three font keys, `text-scaling-factor`, `cursor-theme` |
+| `org.gnome.desktop.background` | `picture-uri`, `picture-uri-dark`, `picture-options` |
+| `com.lantharos.kestrel` | live wallpapers, wallpaper focus, shuffle folder and interval, dark schedule, accent, pure black, corners, the taskbar's arrangement, style, look and size, Gust's look, app icon style and tint, `theme-apps`, and the lock screen's material and layout |
+| `com.lantharos.kestrel.glass` | every material, `blurs` and `rina-frost` |
+| `com.lantharos.kestrel.desktop` | `icons`, `arrangement`, `sort`, `size` |
+
+Behaviour stays out: auto-hide, which displays and workspaces show windows, badges, pinning new apps, the web search engine, tiling and see-through rules.
+
+## On disk
+
+```
+/usr/share/luft/themes/<id>/theme.json        built in, read only
+~/.local/share/luft/themes/<id>/theme.json    made, duplicated or imported
+~/.local/share/luft/themes/<id>/files/        wallpapers the theme carries
+~/.local/share/luft/themes/.applied           id of the theme last applied
+```
+
+`theme.json` is a name and values by schema and key, in the same JSON shape Settings reads and writes GSettings in:
+
+```json
+{
+  "name": "Concrete",
+  "settings": {
+    "com.lantharos.kestrel": {
+      "wallpaper-shuffle": "/usr/share/backgrounds/luft/Concrete",
+      "rounded-window-corners": false,
+      "accent": "white"
+    }
+  }
+}
+```
+
+A key a theme leaves out goes back to its default when the theme is applied, so the Luft theme is just `"settings": {}`. Saving writes every key.
+
+Wallpapers under a `backgrounds` folder of the system data directories stay as absolute paths, since every Luft computer has them. Any other wallpaper, live wallpaper or shuffle folder is copied into `files/` and stored as a path relative to the theme folder, which Settings turns back into an absolute path or URI when it reads the theme.
+
+## Applying
+
+Applying opens each schema, calls `delay()`, sets every key the theme has and resets the rest, then `apply()`s, so Kestrel sees one change per schema rather than dozens. Before it writes anything, Settings captures the current values and hands them back to the page, which offers them as Undo.
+
+The page watches the same keys and compares them with the applied theme to show when the look has changed since. While a theme shuffles, the wallpaper and its focus are left out of that comparison, and so is the light or dark style while a dark schedule is on.
+
+## Sharing
+
+A `.luft-theme` file is a plain tar of `theme.json` and `files/`. Exporting writes one through the file chooser portal. Importing, or opening one from Rover, unpacks it into a hidden folder next to the themes with the same limits as any other archive Luft unpacks, checks that `theme.json` reads, and moves it into place under an id made from its name. Settings registers `application/vnd.lantharos.luft-theme` for the `.luft-theme` extension.

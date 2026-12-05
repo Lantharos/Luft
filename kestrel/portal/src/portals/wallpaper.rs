@@ -111,6 +111,7 @@ fn use_wallpaper(uri: &str) {
         background.set_string("picture-options", "zoom"),
         kestrel.set_value("wallpaper-focus", &(0.5, 0.5).to_variant()),
         kestrel.set_value("wallpaper-focus-dark", &(0.5, 0.5).to_variant()),
+        kestrel.set_string("wallpaper-shuffle", ""),
     ];
     for error in set.into_iter().filter_map(Result::err) {
         eprintln!("Couldn't change the wallpaper setting: {error}");

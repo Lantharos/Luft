@@ -88,10 +88,10 @@ Some checks need more of the tree built, such as Heft and Settings for the table
 
 ## Store pictures
 
-The pictures in each app's and extension's `store` folder are captures from these groups, taken over Fog, Luft's default wallpaper, so they show its gold accent. `KESTREL_STORE_PICTURES=1` makes the checks wait until effects and pages have filled in before taking them, which ordinary runs skip:
+The pictures in each app's and extension's `store` folder are captures from these groups, taken over the Fog wallpaper, so they show its gold accent. `KESTREL_STORE_PICTURES=1` makes the checks wait until effects and pages have filled in before taking them, which ordinary runs skip:
 
 ```sh
-export KESTREL_STORE_PICTURES=1 KESTREL_CAPTURE_WALLPAPER=os/image/files/usr/share/backgrounds/luft/Fog.jpg
+export KESTREL_STORE_PICTURES=1 KESTREL_CAPTURE_WALLPAPER=os/image/files/usr/share/backgrounds/luft/Landscapes/Fog.jpg
 kestrel/tools/session.sh capture --only apps:convertible,apps:flatbed,apps:settings,desktop:seasons,desktop:nowPlaying
 KESTREL_CAPTURE_SIZE=2880x1800:332x208mm kestrel/tools/session.sh capture --only apps:heft
 ```

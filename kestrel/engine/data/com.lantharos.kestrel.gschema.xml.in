@@ -293,6 +293,28 @@
         wallpaper keeps its position when it is chosen again.
       </description>
     </key>
+    <key name="wallpaper-shuffle" type="s">
+      <default>''</default>
+      <summary>Folder the wallpaper shuffles through</summary>
+      <description>
+        Path of a folder whose pictures and videos take turns as the
+        wallpaper in both light and dark mode, or empty to keep one
+        wallpaper. Folders inside it are left out.
+      </description>
+    </key>
+    <key name="wallpaper-shuffle-every" type="u">
+      <range min="1" max="10080"/>
+      <default>60</default>
+      <summary>Minutes between shuffled wallpapers</summary>
+    </key>
+    <key name="wallpaper-shuffled" type="x">
+      <default>0</default>
+      <summary>When the wallpaper last shuffled</summary>
+      <description>
+        Unix time of the last shuffled wallpaper, so the next one comes on
+        time across restarts. Setting it to 0 shuffles right away.
+      </description>
+    </key>
     <key name="dark-schedule" enum="com.lantharos.kestrel.DarkSchedule">
       <default>'off'</default>
       <summary>When the dark style turns on by itself</summary>

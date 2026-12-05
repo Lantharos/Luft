@@ -70,6 +70,8 @@ When a wallpaper's shape differs from the display's, Fill crops it, and the focu
 
 Without one, Settings estimates the focus from the picture's detail, colour and skin tones. The result lives in `wallpaper-focus` and `wallpaper-focus-dark`, and a spot someone dragged to in `wallpaper-focus-chosen`.
 
+Luft's own wallpapers sit in one folder per group in `/usr/share/backgrounds/luft`, each with its focus file. While `wallpaper-shuffle` names a folder, the desktop picks one of the pictures and videos straight inside it every `wallpaper-shuffle-every` minutes and sets it for both styles. Its focus comes from `wallpaper-focus-chosen`, then the file beside it, then the middle. `wallpaper-shuffled` holds when it last changed, so the next change comes on time after a restart or suspend, and Settings sets it to 0 to change right away.
+
 ## Motion
 
 The motion tokens live in `packages/web/motion/tokens.json`. Kestrel reads them when it's built, and `@luft/ui` turns them into CSS; after changing them, `bun run generate` in `packages/web/motion` updates both. The rules behind them:

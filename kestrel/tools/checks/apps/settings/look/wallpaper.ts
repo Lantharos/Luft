@@ -15,7 +15,7 @@ const DRAG = 60;
 const GROUP = 'Coast';
 const FOG_FOCUS = [0.5, 0.768];
 const FOG_SHAPE = 5899 / 3933;
-const BACKGROUNDS = repository('os', 'image', 'files', 'usr', 'share', 'backgrounds', 'luft');
+const BACKGROUNDS = repository('os', 'image', 'files', 'usr', 'share', 'backgrounds', 'luft', 'Landscapes');
 const FOG = GLib.build_filenamev([BACKGROUNDS, 'Fog.jpg']);
 const USER_DIRS = GLib.build_filenamev([GLib.get_user_config_dir(), 'user-dirs.dirs']);
 
@@ -51,7 +51,7 @@ export async function checkWallpaper(app: LuftApp) {
   const kestrel = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
   const saved = [
     ...['picture-uri', 'picture-uri-dark', 'picture-options'].map((key): Saved => [background, key, background.get_value(key)]),
-    ...['wallpaper-focus', 'wallpaper-focus-dark', 'wallpaper-focus-chosen'].map((key): Saved => [kestrel, key, kestrel.get_value(key)]),
+    ...['wallpaper-focus', 'wallpaper-focus-dark', 'wallpaper-focus-chosen', 'wallpaper-shuffle', 'wallpaper-shuffled'].map((key): Saved => [kestrel, key, kestrel.get_value(key)]),
   ];
   const focus = () => kestrel.get_value('wallpaper-focus-dark').deepUnpack<Focus>();
   const shared = shareWallpapers();
@@ -90,6 +90,13 @@ export async function checkWallpaper(app: LuftApp) {
     (await app.settle(() => true)).save('settings-wallpaper-group');
     app.click(await app.find({role: 'button', name: 'Dunes'}));
     await eventually(() => background.get_string('picture-uri-dark') === dunes, 'picking a wallpaper from a group sets it');
+
+    kestrel.set_string('wallpaper-shuffle', shared.folder.get_path()!);
+    kestrel.set_int64('wallpaper-shuffled', 0);
+    await eventually(() => ['picture-uri', 'picture-uri-dark'].every(key => background.get_string(key) === shared.fog) && focus().every((value, axis) => value === FOG_FOCUS[axis]),
+      'shuffling a folder shows one of its wallpapers in both styles');
+    app.click(await app.find({role: 'button', name: 'Dunes'}));
+    await eventually(() => background.get_string('picture-uri-dark') === dunes && kestrel.get_string('wallpaper-shuffle') === '', 'picking a wallpaper stops the shuffle');
   } finally {
     for (const [settings, key, value] of saved) settings.set_value(key, value);
     remove(shared.folder);

@@ -1553,7 +1553,8 @@ export type Layout = {
 };
 
 export type Library = {
-	system: Wallpaper[],
+	system: WallpaperGroup[],
+	folder: string,
 	wallpapers: Wallpaper[],
 	groups: WallpaperGroup[],
 };
@@ -2428,6 +2429,7 @@ export type Wallpaper = {
 
 export type WallpaperGroup = {
 	name: string,
+	path: string,
 	wallpapers: Wallpaper[],
 };
 

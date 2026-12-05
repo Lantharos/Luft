@@ -60,6 +60,19 @@ settings-appearance-wallpaper-tile = Tile
 settings-appearance-wallpaper-span = Span displays
 settings-appearance-wallpaper-battery = Play videos on battery
 settings-appearance-wallpaper-battery-description = Otherwise video wallpapers pause until you plug in
+settings-appearance-wallpaper-shuffle = Shuffle
+settings-appearance-wallpaper-shuffle-description = Take turns with the wallpapers in a folder
+settings-appearance-wallpaper-shuffle-off = Off
+# Shuffle option: the wallpapers straight inside the Wallpapers folder, not in folders within it
+settings-appearance-wallpaper-yours = Your wallpapers
+# Row title: how long each shuffled wallpaper stays
+settings-appearance-wallpaper-shuffle-every = Change every
+settings-appearance-wallpaper-shuffle-minutes = { $minutes } minutes
+settings-appearance-wallpaper-shuffle-hours = { $hours ->
+    [one] hour
+   *[other] { $hours } hours
+}
+settings-appearance-wallpaper-shuffle-next = Next wallpaper
 
 ## Appearance: lock screen
 

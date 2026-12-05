@@ -9,7 +9,8 @@
 	import type { WallpaperChoice } from './choice.svelte';
 	import GroupRow from './grid/GroupRow.svelte';
 	import WallpaperGrid from './grid/WallpaperGrid.svelte';
-	import LiveWallpaperOnBattery from './LiveWallpaperOnBattery.svelte';
+	import LiveWallpaperOnBattery from './options/LiveWallpaperOnBattery.svelte';
+	import Shuffle from './options/Shuffle.svelte';
 	import { wallpaperLibrary } from './library.svelte';
 	import WallpaperPreview from './WallpaperPreview.svelte';
 
@@ -67,6 +68,9 @@
 {/if}
 
 <Section>
+	{#if !managed}
+		<Shuffle />
+	{/if}
 	<Row title={t('settings-appearance-wallpaper-folder')} description={t('settings-appearance-wallpaper-folder-description')} icon={FolderOpen} onclick={openFolder} />
 	<Row title={t('settings-appearance-wallpaper-fit-title')} description={t('settings-appearance-wallpaper-fit-description')}>
 		<Select label={t('settings-appearance-wallpaper-fit-title')} options={fitOptions} value={choice.fit} onchange={choice.setFit} />

@@ -29,6 +29,6 @@ export const WALLPAPERS: [string, () => Gio.File][] = [
   ['grey', () => pictureFile('grey', solid([128, 128, 128]))],
   ['white', () => pictureFile('white', solid([250, 250, 250]))],
   ['black', () => pictureFile('black', solid([12, 12, 14]))],
-  ['fog', () => Gio.File.new_for_path(repository('os', 'image', 'files', 'usr', 'share', 'backgrounds', 'luft', 'Fog.jpg'))],
+  ['fog', () => Gio.File.new_for_path(repository('os', 'image', 'files', 'usr', 'share', 'backgrounds', 'luft', 'Landscapes', 'Fog.jpg'))],
   ['stripes', () => pictureFile('stripes', stripes)],
 ];

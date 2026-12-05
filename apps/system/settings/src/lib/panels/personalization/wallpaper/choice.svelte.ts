@@ -15,11 +15,12 @@ type Kestrel = {
 	'wallpaper-focus': Focus;
 	'wallpaper-focus-dark': Focus;
 	'wallpaper-focus-chosen': Record<string, Focus>;
+	'wallpaper-shuffle': string;
 };
 
 export function useWallpaperChoice() {
 	const background = useSettings<Background>('org.gnome.desktop.background', ['picture-uri', 'picture-uri-dark', 'picture-options']);
-	const kestrel = useSettings<Kestrel>(KESTREL_SCHEMA, ['live-wallpaper', 'live-wallpaper-dark', 'wallpaper-focus', 'wallpaper-focus-dark', 'wallpaper-focus-chosen']);
+	const kestrel = useSettings<Kestrel>(KESTREL_SCHEMA, ['live-wallpaper', 'live-wallpaper-dark', 'wallpaper-focus', 'wallpaper-focus-dark', 'wallpaper-focus-chosen', 'wallpaper-shuffle']);
 	const desktop = useSettings<{ 'color-scheme': string }>('org.gnome.desktop.interface', ['color-scheme']);
 
 	let dark = $derived(desktop.values['color-scheme'] === 'prefer-dark');
@@ -62,6 +63,7 @@ export function useWallpaperChoice() {
 				await kestrel.set(liveKey, '');
 			}
 			await kestrel.set(focusKey, position);
+			if (kestrel.values['wallpaper-shuffle']) await kestrel.set('wallpaper-shuffle', '');
 		},
 		async reposition(position: Focus) {
 			await kestrel.set(focusKey, position);

@@ -1,19 +1,23 @@
+import { t } from '@luft/i18n';
 import { commands, events } from '#lib/bindings.js';
-import type { Library, Wallpaper } from '#lib/bindings.js';
+import type { Library, Wallpaper, WallpaperGroup as Group } from '#lib/bindings.js';
 
-export interface WallpaperGroup {
+export interface WallpaperGroup extends Group {
 	id: string;
-	name: string;
-	wallpapers: Wallpaper[];
 }
 
-const SYSTEM_GROUP: Omit<WallpaperGroup, 'wallpapers'> = { id: 'system', name: 'Luft' };
+export interface WallpaperFolder {
+	path: string;
+	name: string;
+}
 
 class WallpaperLibrary {
 	#found = $state.raw<Library | null>(null);
 	#listening = false;
 
 	#hasOwn = $derived(!!this.#found && (this.#found.wallpapers.length > 0 || this.#found.groups.length > 0));
+	#own = $derived((this.#found?.groups ?? []).map((group) => ({ id: `folder:${group.name}`, ...group })));
+	#system = $derived((this.#found?.system ?? []).map((group) => ({ id: `system:${group.name}`, ...group })));
 
 	get loaded() {
 		return this.#found !== null;
@@ -21,13 +25,17 @@ class WallpaperLibrary {
 
 	get loose(): Wallpaper[] {
 		if (!this.#found) return [];
-		return this.#hasOwn ? this.#found.wallpapers : this.#found.system;
+		return this.#hasOwn ? this.#found.wallpapers : (this.#system[0]?.wallpapers ?? []);
 	}
 
 	get groups(): WallpaperGroup[] {
+		return this.#hasOwn ? [...this.#own, ...this.#system] : this.#system.slice(1);
+	}
+
+	get folders(): WallpaperFolder[] {
 		if (!this.#found) return [];
-		const own = this.#found.groups.map((group) => ({ id: `folder:${group.name}`, ...group }));
-		return this.#hasOwn && this.#found.system.length ? [...own, { ...SYSTEM_GROUP, wallpapers: this.#found.system }] : own;
+		const loose = this.#found.wallpapers.length ? [{ path: this.#found.folder, name: t('settings-appearance-wallpaper-yours') }] : [];
+		return [...loose, ...this.#own, ...this.#system];
 	}
 
 	get empty() {

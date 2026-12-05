@@ -22,6 +22,7 @@ import { TaskView } from '../desktop/taskView/taskView.js';
 import { wallpaperFloor } from '../desktop/wallpaper/floor.js';
 import { wallpaperPictures, watchWallpaperPictures } from '../desktop/wallpaper/pictures.js';
 import { LiveWallpaper } from '../desktop/wallpaper/liveWallpaper.js';
+import { WallpaperShuffle } from '../desktop/wallpaper/shuffle.js';
 import { Tiling } from '../desktop/tiling/tiling.js';
 import { SnapLayouts } from '../desktop/windows/snapLayouts.js';
 import { Workspaces } from '../desktop/windows/workspaces.js';
@@ -72,6 +73,7 @@ export class DesktopUi {
   readonly board: Board;
   private readonly tiling: Tiling;
   private readonly liveWallpaper: LiveWallpaper;
+  private readonly wallpaperShuffle = new WallpaperShuffle();
   readonly desktopIcons: DesktopIcons;
   readonly desktopWidgets: DesktopWidgets;
   private readonly extensions: Extensions;
@@ -578,6 +580,7 @@ export class DesktopUi {
     this.taskbarService.destroy();
     this.panels.shutdown();
     this.liveWallpaper.destroy();
+    this.wallpaperShuffle.destroy();
     this.desktopIcons.destroy();
     this.desktopWidgets.destroy();
     this.touchscreen.destroy();

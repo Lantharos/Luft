@@ -8,11 +8,11 @@ export interface Wallpaper {
 	image: ImageMetadata;
 }
 
-const images = import.meta.glob<ImageMetadata>('../../../../os/image/files/usr/share/backgrounds/luft/*.jpg', {
+const images = import.meta.glob<ImageMetadata>('../../../../os/image/files/usr/share/backgrounds/luft/*/*.jpg', {
 	eager: true,
 	import: 'default'
 });
-const imageOf = (name: string) => images[`../../../../os/image/files/usr/share/backgrounds/luft/${name}.jpg`];
+const imageOf = (name: string) => Object.entries(images).find(([path]) => path.endsWith(`/${name}.jpg`))![1];
 
 export const wallpapers: Wallpaper[] = credits
 	.split('\n')

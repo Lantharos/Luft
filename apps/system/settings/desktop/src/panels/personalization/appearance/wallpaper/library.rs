@@ -18,6 +18,7 @@ use crate::L10N;
 pub const WALLPAPERS_CHANGED: BridgeEvent<Library> = BridgeEvent::new("appearance.wallpapers");
 const IMAGE_EXTENSIONS: [&str; 6] = ["jpg", "jpeg", "png", "webp", "jxl", "avif"];
 const VIDEO_EXTENSIONS: [&str; 4] = ["mp4", "webm", "mkv", "mov"];
+const FIRST_SYSTEM_GROUP: &str = "Luft";
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -31,13 +32,15 @@ pub struct Wallpaper {
 #[serde(rename_all = "camelCase")]
 pub struct WallpaperGroup {
     name: String,
+    path: String,
     wallpapers: Vec<Wallpaper>,
 }
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Library {
-    system: Vec<Wallpaper>,
+    system: Vec<WallpaperGroup>,
+    folder: String,
     wallpapers: Vec<Wallpaper>,
     groups: Vec<WallpaperGroup>,
 }
@@ -119,23 +122,38 @@ fn wallpapers_in(folder: &Path) -> impl Iterator<Item = Wallpaper> {
 fn group(folder: &Path) -> Option<WallpaperGroup> {
     let name = folder.file_name()?.to_string_lossy().into_owned();
     let wallpapers = sorted(wallpapers_in(folder).collect());
-    (!wallpapers.is_empty()).then_some(WallpaperGroup { name, wallpapers })
+    (!wallpapers.is_empty()).then_some(WallpaperGroup {
+        name,
+        path: folder.to_string_lossy().into_owned(),
+        wallpapers,
+    })
+}
+
+fn groups_in(folder: &Path) -> impl Iterator<Item = WallpaperGroup> {
+    entries(folder)
+        .filter(|path| is_group(path))
+        .filter_map(|path| group(&path))
+}
+
+fn system_groups() -> Vec<WallpaperGroup> {
+    let mut groups: Vec<WallpaperGroup> = Vec::new();
+    for found in system_folders().iter().flat_map(|folder| groups_in(folder)) {
+        if !groups.iter().any(|group| group.name == found.name) {
+            groups.push(found);
+        }
+    }
+    groups
+        .sort_by_cached_key(|group| (group.name != FIRST_SYSTEM_GROUP, group.name.to_lowercase()));
+    groups
 }
 
 pub fn list() -> Result<Library, String> {
     let own = folders::wallpapers();
-    let mut groups: Vec<WallpaperGroup> = entries(&own)
-        .filter(|path| is_group(path))
-        .filter_map(|path| group(&path))
-        .collect();
+    let mut groups: Vec<WallpaperGroup> = groups_in(&own).collect();
     groups.sort_by_cached_key(|group| group.name.to_lowercase());
     Ok(Library {
-        system: sorted(
-            system_folders()
-                .iter()
-                .flat_map(|folder| wallpapers_in(folder))
-                .collect(),
-        ),
+        system: system_groups(),
+        folder: own.to_string_lossy().into_owned(),
         wallpapers: sorted(wallpapers_in(&own).collect()),
         groups,
     })

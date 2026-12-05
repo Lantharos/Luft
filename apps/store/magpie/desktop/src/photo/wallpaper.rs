@@ -65,6 +65,9 @@ pub fn set_wallpaper(source: &Path) -> Result<WallpaperStyle, String> {
     gio::Settings::new("org.gnome.desktop.background")
         .set_string(key, &uri)
         .map_err(failed)?;
+    gio::Settings::new("com.lantharos.kestrel")
+        .set_string("wallpaper-shuffle", "")
+        .map_err(failed)?;
     gio::Settings::sync();
     Ok(if dark {
         WallpaperStyle::Dark

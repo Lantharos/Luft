@@ -19,7 +19,7 @@ const AT = {
   saved: {role: 'button', name: NAME},
   more: {role: 'button', name: `More for ${NAME}`},
   delete: {role: 'menuitem', name: 'Delete'},
-  deleteConfirm: {role: 'button', name: 'Delete', within: {role: 'dialog'}},
+  deleteConfirm: {role: 'button', name: 'Delete'},
 } satisfies Record<string, Query>;
 
 const {eventually} = checks('Luft app');
@@ -30,12 +30,18 @@ export async function checkThemes(app: LuftApp) {
   const kestrel = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
   const rounded = kestrel.get_boolean('rounded-window-corners');
   const accent = kestrel.get_string('accent');
+  const shuffled = kestrel.get_user_value('wallpaper-shuffled');
   await show(app, 'appearance');
 
-  (await click(app, AT.concrete, 'clicking Concrete applies it')).save('settings-theme-applied');
-  await eventually(() => !kestrel.get_boolean('rounded-window-corners') && kestrel.get_string('accent') === 'white' && kestrel.get_string('app-icon-style') === 'monochrome', 'Concrete squares the corners, whitens the accent and greys the icons');
-  await click(app, AT.undo, 'Undo puts the look back');
-  await eventually(() => kestrel.get_boolean('rounded-window-corners') === rounded && kestrel.get_string('accent') === accent, 'Undo restores the corners and accent');
+  try {
+    (await click(app, AT.concrete, 'clicking Concrete applies it')).save('settings-theme-applied');
+    await eventually(() => !kestrel.get_boolean('rounded-window-corners') && kestrel.get_string('accent') === 'white' && kestrel.get_string('app-icon-style') === 'monochrome', 'Concrete squares the corners, whitens the accent and greys the icons');
+    await click(app, AT.undo, 'Undo puts the look back');
+    await eventually(() => kestrel.get_boolean('rounded-window-corners') === rounded && kestrel.get_string('accent') === accent, 'Undo restores the corners and accent');
+  } finally {
+    if (shuffled) kestrel.set_value('wallpaper-shuffled', shuffled);
+    else kestrel.reset('wallpaper-shuffled');
+  }
 
   (await click(app, AT.save, 'Save as theme asks for a name')).save('settings-theme-save');
   app.click(await app.find(AT.name));

@@ -5,10 +5,12 @@
       "color-scheme": "default"
     },
     "org.gnome.desktop.background": {
-      "picture-uri": "file:///usr/share/backgrounds/luft/Concrete/Grid.jpg",
-      "picture-uri-dark": "file:///usr/share/backgrounds/luft/Concrete/Grid.jpg"
+      "picture-uri": "file:///usr/share/backgrounds/luft/Concrete/Plinth.jpg",
+      "picture-uri-dark": "file:///usr/share/backgrounds/luft/Concrete/Plinth.jpg"
     },
     "com.lantharos.kestrel": {
+      "wallpaper-focus": [0.45, 0.6],
+      "wallpaper-focus-dark": [0.45, 0.6],
       "wallpaper-shuffle": "/usr/share/backgrounds/luft/Concrete",
       "rounded-window-corners": false,
       "accent": "white",

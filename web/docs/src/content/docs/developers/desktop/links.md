@@ -20,6 +20,10 @@ Apps and scripts can open Settings and Keys at a specific page with a link, thro
 | `kestrel-settings:sound/custom` | Your own sounds |
 | `kestrel-settings:input/shortcuts` | Keyboard shortcuts |
 | `kestrel-settings:input/dictation` | Dictation |
+| `kestrel-settings:appearance/colors` | Light and dark, accent and corners |
+| `kestrel-settings:appearance/taskbar` | The taskbar |
+| `kestrel-settings:appearance/taskbar/gust` | Gust |
+| `kestrel-settings:appearance/taskbar/more` | More taskbar options |
 | `kestrel-settings:appearance/fonts` | All fonts |
 | `kestrel-settings:appearance/cursors` | Cursor themes |
 | `kestrel-settings:security/encryption` | Device encryption |

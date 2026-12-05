@@ -54,6 +54,7 @@ fn referenced(catalogue: &serde_json::Value) -> BTreeSet<String> {
         ids.extend(
             setting["page"]
                 .as_str()
+                .and_then(|page| page.rsplit('/').next())
                 .map(|page| format!("settings-page-{page}")),
         );
         for option in setting["options"].as_array().into_iter().flatten() {

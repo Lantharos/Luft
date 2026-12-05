@@ -62,6 +62,7 @@ const sound = () => import('./devices/sound/SoundPanel.svelte');
 const privacy = () => import('./protection/privacy/PrivacyPanel.svelte');
 const security = () => import('./protection/security/SecurityPanel.svelte');
 const accounts = () => import('./system/accounts/AccountsPanel.svelte');
+const appearance = () => import('./personalization/appearance/AppearancePanel.svelte');
 const system = () => import('./system/SystemPanel.svelte');
 
 const VIEWS: Record<PageId, View> = {
@@ -86,8 +87,7 @@ const VIEWS: Record<PageId, View> = {
 		needs: { present: (hardware) => hardware.pen, missing: 'settings-pen-missing' }
 	},
 	printers: { icon: Printer, load: () => import('./devices/printers/PrintersPanel.svelte') },
-	appearance: { icon: Palette, load: () => import('./personalization/appearance/AppearancePanel.svelte') },
-	taskbar: { icon: PanelBottom, load: () => import('./personalization/taskbar/TaskbarPanel.svelte') },
+	appearance: { icon: Palette, load: appearance },
 	windows: { icon: AppWindow, load: () => import('./personalization/windows/WindowsPanel.svelte') },
 	extensions: { icon: Puzzle, load: () => import('./personalization/extensions/ExtensionsPanel.svelte') },
 	accessibility: { icon: Accessibility, load: () => import('./personalization/accessibility/AccessibilityPanel.svelte') },
@@ -105,6 +105,10 @@ const VIEWS: Record<PageId, View> = {
 	'sound/custom': { icon: AudioLines, load: sound },
 	'input/shortcuts': { icon: Keyboard, load: input },
 	'input/dictation': { icon: Mic, load: input },
+	'appearance/colors': { icon: Palette, load: appearance },
+	'appearance/taskbar': { icon: PanelBottom, load: appearance },
+	'appearance/taskbar/gust': { icon: LayoutGrid, load: appearance },
+	'appearance/taskbar/more': { icon: PanelBottom, load: appearance },
 	'privacy/sharing': { icon: MonitorUp, load: privacy },
 	'security/encryption': { icon: HardDrive, load: security },
 	'security/keyring': { icon: KeyRound, load: security },

@@ -153,7 +153,7 @@ export class KestrelPanel {
         { label: t('taskbar-show-desktop'), run: () => this.peek.toggleDesktop() },
         ...monitor ? [{ label: t('taskbar-system-monitor'), run: () => monitor.activate() }] : [],
         ...this.screen.touch ? [] : [{ label: t('taskbar-arrange'), run: actions.arrange }],
-        { label: t('taskbar-settings'), run: () => menus.settings('taskbar') },
+        { label: t('taskbar-settings'), run: () => menus.settings('appearance/taskbar') },
       ];
     });
     this.syncWorkspaceWindows();

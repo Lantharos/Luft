@@ -2,15 +2,18 @@
 	import { t } from '@luft/i18n';
 	import { appearance, Segmented, Switch } from '@luft/ui';
 	import Stage from '#lib/components/Stage.svelte';
+	import SubPage from '#lib/components/SubPage.svelte';
 	import Strip from '#lib/components/Strip.svelte';
 	import Swatches from '#lib/components/Swatches.svelte';
 	import TimePicker from '#lib/components/TimePicker.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
-	import { currentWallpaper } from '../wallpaper/current.svelte';
+	import { currentWallpaper } from '../../wallpaper/current.svelte';
 	import ColorPicker from '#lib/components/color/ColorPicker.svelte';
 	import { HUE_WHEEL } from '#lib/components/color/oklch.js';
 	import CornerGlyph from './CornerGlyph.svelte';
-	import MiniDesktop from './MiniDesktop.svelte';
+	import MiniDesktop from '../home/MiniDesktop.svelte';
+
+	let { onclose }: { onclose: () => void } = $props();
 
 	const FALLBACK_ACCENT = '#3584e4';
 	const ACCENT_LIGHTNESS = 0.72;
@@ -81,54 +84,56 @@
 	}
 </script>
 
-<section class="flex flex-col gap-5">
-	<Stage>
-		<MiniDesktop wallpaper={wallpaper.url} scheme={dark ? 'dark' : 'light'} rounded={corners === 'rounded'} />
-	</Stage>
-	<Strip>
-		<div>
-			<span class="caption">{t('settings-appearance-style')}</span>
-			<Segmented label={t('settings-appearance-style')} options={modes} value={mode} onchange={choose} />
-		</div>
-		<div>
-			<span class="caption">{t('settings-appearance-accent')}</span>
-			<span class="flex h-10 items-center">
-				<Swatches label={t('settings-appearance-accent')} options={accents} value={kestrel.values.accent ?? 'wallpaper'} onchange={chooseAccent} />
-			</span>
-		</div>
-		<div>
-			<span class="caption">{t('settings-appearance-corners')}</span>
-			<Segmented label={t('settings-appearance-corners')} options={cornerOptions} value={corners} onchange={(value) => kestrel.set('rounded-window-corners', value === 'rounded')}>
-				{#snippet item(option)}
-					<CornerGlyph rounded={option.value === 'rounded'} />
-				{/snippet}
-			</Segmented>
-		</div>
-		{#if mode === 'dark'}
+<SubPage title={t('settings-page-colors')} {onclose}>
+	<section class="flex flex-col gap-5">
+		<Stage>
+			<MiniDesktop wallpaper={wallpaper.url} scheme={dark ? 'dark' : 'light'} rounded={corners === 'rounded'} />
+		</Stage>
+		<Strip>
 			<div>
-				<span class="caption">{t('settings-appearance-pure-black')}</span>
+				<span class="caption">{t('settings-appearance-style')}</span>
+				<Segmented label={t('settings-appearance-style')} options={modes} value={mode} onchange={choose} />
+			</div>
+			<div>
+				<span class="caption">{t('settings-appearance-accent')}</span>
 				<span class="flex h-10 items-center">
-					<Switch label={t('settings-appearance-pure-black')} checked={kestrel.values['pure-black'] ?? false} onchange={(on) => kestrel.set('pure-black', on)} />
+					<Swatches label={t('settings-appearance-accent')} options={accents} value={kestrel.values.accent ?? 'wallpaper'} onchange={chooseAccent} />
 				</span>
 			</div>
-		{/if}
-	</Strip>
-	{#if mode === 'auto'}
-		<div class="context">
-			<Segmented label={t('settings-appearance-schedule')} options={schedules} value={schedule === 'custom' ? 'custom' : 'sunset'} onchange={(value) => kestrel.set('dark-schedule', value)} />
-			{#if schedule === 'custom'}
-				<span class="time">
-					<span>{t('settings-appearance-dark-from')}</span>
-					<TimePicker label={t('settings-appearance-dark-from')} {twelveHour} value={kestrel.values['dark-schedule-from'] ?? 20} onchange={(hours) => kestrel.set('dark-schedule-from', hours)} />
-				</span>
-				<span class="time">
-					<span>{t('settings-appearance-light-from')}</span>
-					<TimePicker label={t('settings-appearance-light-from')} {twelveHour} value={kestrel.values['dark-schedule-to'] ?? 7} onchange={(hours) => kestrel.set('dark-schedule-to', hours)} />
-				</span>
+			<div>
+				<span class="caption">{t('settings-appearance-corners')}</span>
+				<Segmented label={t('settings-appearance-corners')} options={cornerOptions} value={corners} onchange={(value) => kestrel.set('rounded-window-corners', value === 'rounded')}>
+					{#snippet item(option)}
+						<CornerGlyph rounded={option.value === 'rounded'} />
+					{/snippet}
+				</Segmented>
+			</div>
+			{#if mode === 'dark'}
+				<div>
+					<span class="caption">{t('settings-appearance-pure-black')}</span>
+					<span class="flex h-10 items-center">
+						<Switch label={t('settings-appearance-pure-black')} checked={kestrel.values['pure-black'] ?? false} onchange={(on) => kestrel.set('pure-black', on)} />
+					</span>
+				</div>
 			{/if}
-		</div>
-	{/if}
-</section>
+		</Strip>
+		{#if mode === 'auto'}
+			<div class="context">
+				<Segmented label={t('settings-appearance-schedule')} options={schedules} value={schedule === 'custom' ? 'custom' : 'sunset'} onchange={(value) => kestrel.set('dark-schedule', value)} />
+				{#if schedule === 'custom'}
+					<span class="time">
+						<span>{t('settings-appearance-dark-from')}</span>
+						<TimePicker label={t('settings-appearance-dark-from')} {twelveHour} value={kestrel.values['dark-schedule-from'] ?? 20} onchange={(hours) => kestrel.set('dark-schedule-from', hours)} />
+					</span>
+					<span class="time">
+						<span>{t('settings-appearance-light-from')}</span>
+						<TimePicker label={t('settings-appearance-light-from')} {twelveHour} value={kestrel.values['dark-schedule-to'] ?? 7} onchange={(hours) => kestrel.set('dark-schedule-to', hours)} />
+					</span>
+				{/if}
+			</div>
+		{/if}
+	</section>
+</SubPage>
 
 {#if picking}
 	<ColorPicker

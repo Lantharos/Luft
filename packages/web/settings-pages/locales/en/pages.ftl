@@ -25,8 +25,6 @@ settings-page-printers = Printers
     .keywords = printer, print, printing, test page, ink, toner, paper, airprint, scanner, print queue, cups
 settings-page-appearance = Appearance
     .keywords = wallpaper, background, dark, light, style, accent, app icons, tinted, cursor, pointer, mouse pointer, cursor size, text size, animations, fonts, typefaces, install fonts
-settings-page-taskbar = Taskbar and Gust
-    .keywords = panel, dock, auto-hide, hide automatically, hide taskbar, floating, transparent, pinned apps, alignment, layout, islands, edit taskbar, move taskbar, start button, start menu, gust, gust button, palette, search bar, launcher, web search, search engine, displays, workspace, desktop, virtual desktop
 settings-page-windows = App windows
     .keywords = see-through windows, see-through, transparent windows, translucent, transparency, blur behind windows, arrange windows
 settings-page-extensions = Extensions
@@ -70,6 +68,14 @@ settings-page-add-account = Add an account
     .keywords = sign in, online accounts, icloud, onedrive, dropbox, nextcloud, webdav
 settings-page-about = About
     .keywords = device name, system, hardware, memory, processor, graphics, storage, organization, join, managed, company, school
+settings-page-colors = Colors
+    .keywords = dark mode, light mode, dark style, light style, night, accent color, highlight color, pure black, oled, schedule
+settings-page-taskbar = Taskbar
+    .keywords = panel, dock, auto-hide, hide automatically, hide taskbar, floating, transparent, pinned apps, alignment, layout, islands, edit taskbar, move taskbar, start button, start menu, displays, workspace, desktop, virtual desktop
+# Gust is the name of what Super opens, keep it as is
+settings-page-gust = Gust
+    .keywords = gust button, palette, search bar, launcher, web search, search engine, app menu, pin new apps
+settings-page-more = More taskbar options
 
 ## Search terms for parts of pages
 # These names never show as titles. They and their .keywords help search find the page that holds these settings.

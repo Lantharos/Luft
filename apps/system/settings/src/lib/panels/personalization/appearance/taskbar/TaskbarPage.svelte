@@ -4,7 +4,6 @@
 	import LayoutGrid from '@luft/symbols/icons/layout-grid';
 	import Move from '@luft/symbols/icons/move';
 	import SlidersHorizontal from '@luft/symbols/icons/sliders-horizontal';
-	import { onDestroy } from 'svelte';
 	import { appearance, Row, Section, Segmented, Slider } from '@luft/ui';
 	import {
 		BUILT_IN_ELEMENTS,
@@ -17,21 +16,26 @@
 		type Arrangement,
 		type PresetName
 	} from '@luft/ui/taskbar';
-	import { commands, events } from '#lib/bindings.js';
-	import type { App, Displays } from '#lib/bindings.js';
+	import { commands } from '#lib/bindings.js';
+	import type { App } from '#lib/bindings.js';
 	import Strip from '#lib/components/Strip.svelte';
 	import RowValue from '#lib/components/RowValue.svelte';
 	import SubPage from '#lib/components/SubPage.svelte';
 	import Swatches from '#lib/components/Swatches.svelte';
-	import { app } from '#lib/state/app.svelte.js';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
-	import { extensions } from '../extensions/extensions.svelte';
-	import { currentWallpaper } from '../wallpaper/current.svelte';
-	import MoreOptions from './MoreOptions.svelte';
-	import { LOOKS, SIZE_DETENTS, GUST_LOOKS, STYLES, TASKBAR_KEYS, WEB_SEARCH, type Look, type TaskbarSettings } from './options';
+	import { extensions } from '../../extensions/extensions.svelte';
+	import { currentWallpaper } from '../../wallpaper/current.svelte';
+	import { GUST_LOOKS, WEB_SEARCH } from './gust/options';
+	import { LOOKS, SIZE_DETENTS, STYLES, TASKBAR_KEYS, type Look, type TaskbarSettings } from './options';
 	import Presets from './Presets.svelte';
-	import GustOptions from './GustOptions.svelte';
 	import TaskbarPreview from './preview/TaskbarPreview.svelte';
+
+	interface Props {
+		onopen: (section: 'gust' | 'more') => void;
+		onclose: () => void;
+	}
+
+	let { onopen, onclose }: Props = $props();
 
 	const PREVIEW_APPS = 5;
 	const RUNNING_APPS = 2;
@@ -40,7 +44,6 @@
 	const wallpaper = currentWallpaper();
 
 	let installed = $state<App[]>([]);
-	let displays = $state(1);
 
 	let values = $derived(taskbar.values);
 	let showPinned = $derived(values['taskbar-show-pinned'] ?? true);
@@ -109,28 +112,14 @@
 		[t(GUST_LOOKS.find((option) => option.value === (values['gust-look'] ?? 'panel'))!.label), WEB_SEARCH.find((option) => option.value === (values['search-web-engine'] ?? 'duckduckgo'))!.label].join(', ')
 	);
 
-	const receiveDisplays = (state: Displays) => (displays = state.logical.length);
-	const open = (section: string | null) => (app.section = section);
-
 	$effect(() => {
 		void commands.appsInstalled().then((apps) => (installed = apps));
 	});
 
 	void extensions.load();
-
-	void commands.displayState().then(receiveDisplays);
-	onDestroy(events.displayChanged(receiveDisplays));
 </script>
 
-{#if app.section === 'gust'}
-	<SubPage title={t('settings-gust-section')} onclose={() => open(null)}>
-		<GustOptions settings={taskbar} />
-	</SubPage>
-{:else if app.section === 'more'}
-	<SubPage title={t('settings-taskbar-more')} onclose={() => open(null)}>
-		<MoreOptions settings={taskbar} {displays} />
-	</SubPage>
-{:else}
+<SubPage title={t('settings-page-taskbar')} {onclose}>
 	<section class="flex flex-col gap-5">
 		<TaskbarPreview
 			wallpaper={wallpaper.url}
@@ -186,10 +175,10 @@
 		{#if shown}
 			<Row title={t('settings-taskbar-edit')} description={t('settings-taskbar-edit-description')} icon={Move} onclick={() => commands.taskbarArrange()} />
 		{/if}
-		<Row title={t('settings-gust-section')} icon={LayoutGrid} onclick={() => open('gust')}>
+		<Row title={t('settings-page-gust')} icon={LayoutGrid} onclick={() => onopen('gust')}>
 			<RowValue text={gustSummary} />
 		</Row>
-		<Row title={t('settings-taskbar-more')} icon={SlidersHorizontal} onclick={() => open('more')}>
+		<Row title={t('settings-taskbar-more')} icon={SlidersHorizontal} onclick={() => onopen('more')}>
 			{#if !shown}
 				<RowValue text={t('settings-taskbar-hidden')} />
 			{/if}
@@ -197,4 +186,4 @@
 	</Section>
 
 	<ExtensionRows page="taskbar" />
-{/if}
+</SubPage>

@@ -486,7 +486,7 @@
 			"key": "org.gnome.desktop.a11y.applications screen-magnifier-enabled"
 		},
 		{
-			"id": "privacy.notification-content",
+			"id": "appearance.notification-content",
 			"page": "appearance",
 			"title": "settings-notifications-content-lock-screen",
 			"key": "com.lantharos.kestrel lock-screen-content"

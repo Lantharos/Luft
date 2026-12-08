@@ -10,7 +10,7 @@ use super::super::wallpaper::library::is_wallpaper;
 use super::files::path_of;
 use super::keys::{
     ACCENT, BACKGROUND, COLOR_SCHEME, DARK, INTERFACE, KESTREL, Kind, LIVE, LIVE_DARK, LOOK,
-    PICTURE, PICTURE_DARK, SHUFFLE, SHUFFLED,
+    PICTURE, PICTURE_DARK, SHUFFLE, SHUFFLED, stills_of_live,
 };
 use super::palette;
 use super::settings::{Source, Values};
@@ -67,7 +67,9 @@ pub fn list(source: &Source, folders: &Folders) -> Themes {
 }
 
 fn theme(source: &Source, stored: Stored) -> Option<Theme> {
-    let settings = source.resolve(LOOK, &stored.settings).ok()?;
+    let settings = source
+        .resolve(LOOK, &stored.settings, &stills_of_live(&stored.settings))
+        .ok()?;
     let wallpaper = preview(&settings);
     let wallpaper_accent = wallpaper
         .as_deref()

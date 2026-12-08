@@ -10,6 +10,7 @@ use super::files::{self, failed, shared_folders, stored};
 use super::keys::{
     ACCENT, ACCENT_COLOR, BACKGROUND, COLOR_SCHEME, DARK, DARK_SCHEDULE, FOCUS, FOCUS_DARK,
     INTERFACE, KESTREL, Kind, LIGHT, LIVE, LIVE_DARK, LOOK, PICTURE, PICTURE_DARK, SHUFFLE,
+    stills_of_live,
 };
 use super::palette;
 use super::settings::{Source, Values};
@@ -47,6 +48,11 @@ pub fn keep(
     mut settings: Values,
     shared: &[PathBuf],
 ) -> Result<(), String> {
+    for (schema, key) in stills_of_live(&settings) {
+        if let Some(values) = settings.get_mut(schema) {
+            values.remove(key);
+        }
+    }
     let staging = folders.staging()?;
     files::pack(&mut settings, staging.path(), shared)?;
     let theme = ThemeFile {
@@ -91,13 +97,17 @@ pub fn apply(source: &Source, folders: &Folders, id: &str) -> Result<Snapshot, S
         settings: source.capture(LOOK),
         applied: folders.applied(),
     };
-    source.apply(LOOK, &theme.settings)?;
+    source.apply(LOOK, &theme.settings, &stills_of_live(&theme.settings))?;
     folders.set_applied(Some(id))?;
     Ok(before)
 }
 
 pub fn restore(source: &Source, folders: &Folders, snapshot: &Snapshot) -> Result<(), String> {
-    source.apply(LOOK, &snapshot.settings)?;
+    source.apply(
+        LOOK,
+        &snapshot.settings,
+        &stills_of_live(&snapshot.settings),
+    )?;
     folders.set_applied(snapshot.applied.as_deref())
 }
 
@@ -122,10 +132,8 @@ pub fn from_wallpaper(
             .or_default()
             .insert(key.to_owned(), value);
     };
-    if live.is_empty() {
-        set(BACKGROUND, PICTURE, json!(uri));
-        set(BACKGROUND, PICTURE_DARK, json!(uri));
-    }
+    set(BACKGROUND, PICTURE, json!(uri));
+    set(BACKGROUND, PICTURE_DARK, json!(uri));
     set(KESTREL, LIVE, json!(live));
     set(KESTREL, LIVE_DARK, json!(live));
     set(KESTREL, SHUFFLE, json!(""));

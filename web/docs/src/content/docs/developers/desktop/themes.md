@@ -51,7 +51,7 @@ Wallpapers under a `backgrounds` folder of the system data directories stay as a
 
 ## Applying
 
-Applying first checks every value against its key's type and range, so a broken theme changes nothing. Then it opens each schema, calls `delay()`, sets the keys whose value differs and resets the ones the theme leaves out that have a value of their own, then `apply()`s, so Kestrel only hears about what changed, once per schema. Before it writes anything, Settings captures the current values and hands them back to the page, which offers them as Undo. Importing runs the same check and refuses a theme that fails it.
+Applying first checks every value against its key's type and range, so a broken theme changes nothing. Then it opens each schema, calls `delay()`, sets the keys whose value differs and resets the ones the theme leaves out that have a value of their own, then `apply()`s, so Kestrel only hears about what changed, once per schema. When a theme has a live wallpaper, its `picture-uri` for that style is left alone, both when saving and when applying: Kestrel takes a still from the video and writes it there itself, and a picture written alongside would make it drop the video. Before it writes anything, Settings captures the current values and hands them back to the page, which offers them as Undo. Importing runs the same check and refuses a theme that fails it.
 
 The page watches the same keys and compares them with the applied theme to show when the look has changed since. While a theme shuffles, the wallpaper and its focus are left out of that comparison, and so is the light or dark style while a dark schedule is on.
 

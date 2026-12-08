@@ -6,7 +6,7 @@ use luft_i18n::t;
 use luft_unpack::{Rules, unpack_tar};
 
 use super::files::{FOLDER, failed};
-use super::keys::LOOK;
+use super::keys::{LOOK, stills_of_live};
 use super::settings::Source;
 use super::store::{self, Folders, THEME_FILE};
 use crate::L10N;
@@ -41,7 +41,9 @@ pub fn install(source: &Source, folders: &Folders, archive: &Path) -> Result<Str
     let reader = BufReader::new(File::open(archive).map_err(failed)?);
     unpack_tar(reader, staging.path(), RULES, |_| {}).map_err(unreadable)?;
     let theme = store::read(staging.path()).map_err(unreadable)?;
-    source.resolve(LOOK, &theme.settings).map_err(unreadable)?;
+    source
+        .resolve(LOOK, &theme.settings, &stills_of_live(&theme.settings))
+        .map_err(unreadable)?;
     let id = folders.free_id(&theme.name);
     folders.settle(staging, &id)?;
     Ok(id)

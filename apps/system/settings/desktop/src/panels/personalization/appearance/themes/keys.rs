@@ -1,3 +1,7 @@
+use serde_json::Value;
+
+use super::settings::Values;
+
 pub const INTERFACE: &str = "org.gnome.desktop.interface";
 pub const BACKGROUND: &str = "org.gnome.desktop.background";
 pub const KESTREL: &str = "com.lantharos.kestrel";
@@ -138,3 +142,21 @@ pub const SHUFFLED: &[(&str, &str)] = &[
     (KESTREL, FOCUS),
     (KESTREL, FOCUS_DARK),
 ];
+
+pub type Key = (&'static str, &'static str);
+
+const STILLS: &[(&str, &str)] = &[(LIVE, PICTURE), (LIVE_DARK, PICTURE_DARK)];
+
+pub fn stills_of_live(values: &Values) -> Vec<Key> {
+    let kestrel = values.get(KESTREL);
+    STILLS
+        .iter()
+        .filter(|(live, _)| {
+            kestrel
+                .and_then(|kestrel| kestrel.get(*live))
+                .and_then(Value::as_str)
+                .is_some_and(|uri| !uri.is_empty())
+        })
+        .map(|(_, picture)| (BACKGROUND, *picture))
+        .collect()
+}

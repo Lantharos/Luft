@@ -5,7 +5,7 @@ use gio::prelude::*;
 use luft_i18n::t;
 use serde_json::Value;
 
-use super::keys::Group;
+use super::keys::{Group, Key};
 use crate::L10N;
 use crate::gsettings::value::{from_json, to_json};
 
@@ -54,12 +54,17 @@ impl Source {
             .collect()
     }
 
-    pub fn resolve(&self, groups: &[Group], values: &Values) -> Result<Values, String> {
+    pub fn resolve(
+        &self,
+        groups: &[Group],
+        values: &Values,
+        left: &[Key],
+    ) -> Result<Values, String> {
         groups
             .iter()
             .filter_map(|group| {
                 let schema = self.schemas.lookup(group.schema, true)?;
-                let resolved = targets(group, &schema, values).map(|targets| {
+                let resolved = targets(group, &schema, values, left).map(|targets| {
                     targets
                         .into_iter()
                         .map(|(key, target)| {
@@ -73,12 +78,12 @@ impl Source {
             .collect()
     }
 
-    pub fn apply(&self, groups: &[Group], values: &Values) -> Result<(), String> {
+    pub fn apply(&self, groups: &[Group], values: &Values, left: &[Key]) -> Result<(), String> {
         let planned = groups
             .iter()
             .filter_map(|group| {
                 let (settings, schema) = self.open(group.schema)?;
-                Some(targets(group, &schema, values).map(|targets| (settings, targets)))
+                Some(targets(group, &schema, values, left).map(|targets| (settings, targets)))
             })
             .collect::<Result<Vec<_>, String>>()?;
         for (settings, targets) in planned {
@@ -103,9 +108,11 @@ fn targets<'a>(
     group: &'a Group,
     schema: &gio::SettingsSchema,
     values: &Values,
+    left: &[Key],
 ) -> Result<Targets<'a>, String> {
     let given = values.get(group.schema);
     known(group, schema)
+        .filter(|key| !left.contains(&(group.schema, key)))
         .map(|key| {
             let Some(value) = given.and_then(|given| given.get(key)) else {
                 return Ok((key, None));

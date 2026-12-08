@@ -68,10 +68,14 @@ fn apply_sets_given_keys_and_resets_the_rest() {
     let folder = TempDir::new().unwrap();
     let source = source(folder.path());
     source
-        .apply(GROUPS, &values(json!({ "size": 64, "focus": [0.2, 0.8] })))
+        .apply(
+            GROUPS,
+            &values(json!({ "size": 64, "focus": [0.2, 0.8] })),
+            &[],
+        )
         .unwrap();
     source
-        .apply(GROUPS, &values(json!({ "scheme": "dark" })))
+        .apply(GROUPS, &values(json!({ "scheme": "dark" })), &[])
         .unwrap();
     assert_eq!(
         source.capture(GROUPS),
@@ -88,7 +92,11 @@ fn apply_touches_only_keys_that_change() {
         .with_thread_default(|| {
             let (settings, _) = source.open(SCHEMA).unwrap();
             source
-                .apply(GROUPS, &values(json!({ "scheme": "dark", "size": 48 })))
+                .apply(
+                    GROUPS,
+                    &values(json!({ "scheme": "dark", "size": 48 })),
+                    &[],
+                )
                 .unwrap();
             assert!(settings.user_value("size").is_none());
             while context.iteration(false) {}
@@ -97,7 +105,11 @@ fn apply_touches_only_keys_that_change() {
             let seen = changed.clone();
             settings.connect_changed(None, move |_, key| seen.borrow_mut().push(key.to_owned()));
             source
-                .apply(GROUPS, &values(json!({ "scheme": "dark", "factor": 1.5 })))
+                .apply(
+                    GROUPS,
+                    &values(json!({ "scheme": "dark", "factor": 1.5 })),
+                    &[],
+                )
                 .unwrap();
             while context.iteration(false) {}
             assert_eq!(*changed.borrow(), ["factor"]);
@@ -106,12 +118,26 @@ fn apply_touches_only_keys_that_change() {
 }
 
 #[test]
+fn keys_left_to_the_desktop_are_neither_set_nor_reset() {
+    let folder = TempDir::new().unwrap();
+    let source = source(folder.path());
+    source
+        .apply(GROUPS, &values(json!({ "size": 64 })), &[])
+        .unwrap();
+    let left = [(SCHEMA, "size")];
+    let theme = values(json!({ "scheme": "dark" }));
+    source.apply(GROUPS, &theme, &left).unwrap();
+    assert_eq!(source.capture(GROUPS)[SCHEMA]["size"], 64);
+    assert!(!source.resolve(GROUPS, &theme, &left).unwrap()[SCHEMA].contains_key("size"));
+}
+
+#[test]
 fn a_value_of_the_wrong_type_stops_the_whole_theme() {
     let folder = TempDir::new().unwrap();
     let source = source(folder.path());
     let theme = values(json!({ "scheme": "dark", "size": "large" }));
-    assert!(source.resolve(GROUPS, &theme).is_err());
-    assert!(source.apply(GROUPS, &theme).is_err());
+    assert!(source.resolve(GROUPS, &theme, &[]).is_err());
+    assert!(source.apply(GROUPS, &theme, &[]).is_err());
     assert_eq!(
         source.capture(GROUPS),
         values(json!({ "scheme": "light", "size": 48, "factor": 1.0, "focus": [0.5, 0.5] }))
@@ -123,12 +149,12 @@ fn resolve_fills_defaults_and_matches_what_apply_stores() {
     let folder = TempDir::new().unwrap();
     let source = source(folder.path());
     let theme = values(json!({ "factor": 1, "scheme": "dark" }));
-    let resolved = source.resolve(GROUPS, &theme).unwrap();
+    let resolved = source.resolve(GROUPS, &theme, &[]).unwrap();
     assert_eq!(
         resolved,
         values(json!({ "scheme": "dark", "size": 48, "factor": 1.0, "focus": [0.5, 0.5] }))
     );
-    source.apply(GROUPS, &theme).unwrap();
+    source.apply(GROUPS, &theme, &[]).unwrap();
     assert_eq!(source.capture(GROUPS), resolved);
 }
 

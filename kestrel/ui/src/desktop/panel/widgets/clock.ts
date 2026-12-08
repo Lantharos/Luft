@@ -12,9 +12,13 @@ export class PanelClock {
   private readonly clock: WallClock;
   private readonly forgetLocale = onLocaleChanged(() => this.refresh());
   private narrow = false;
+  private room: Clutter.Actor | null = null;
+  private roomResized = 0;
 
   constructor(private readonly timeOnly = false) {
     this.actor.clutter_text.set_line_alignment(Pango.Alignment.RIGHT);
+    this.actor.connect('style-changed', () => this.restack());
+    this.actor.connect('parent-set', () => this.watchRoom());
     this.clock = new WallClock((now, clock) => this.update(now, clock));
   }
 
@@ -25,8 +29,26 @@ export class PanelClock {
   }
 
   destroy(): void {
+    this.room?.disconnect(this.roomResized);
     this.clock.destroy();
     this.forgetLocale();
+  }
+
+  private watchRoom(): void {
+    this.room?.disconnect(this.roomResized);
+    this.room = this.actor.get_parent();
+    this.roomResized = this.room?.connect('notify::width', () => this.restack()) ?? 0;
+    this.restack();
+  }
+
+  private restack(): void {
+    if (this.narrow) this.refresh();
+  }
+
+  private fits(line: string): boolean {
+    const layout = this.actor.create_pango_layout(line);
+    layout.set_font_description(this.actor.clutter_text.get_font_description());
+    return layout.get_pixel_size()[0] <= (this.room?.width ?? 0);
   }
 
   private refresh(): void {
@@ -37,7 +59,7 @@ export class PanelClock {
     const weekday = clock.settings.get_boolean('clock-show-weekday');
     const time = timeText(now, clock.twelveHour, clock.showSeconds);
     const text = this.timeOnly ? time
-      : this.narrow ? narrowText(now, clock.twelveHour, clock.showSeconds, weekday)
+      : this.narrow ? narrowText(now, clock.twelveHour, clock.showSeconds, weekday, line => this.fits(line))
       : `${dateText(now, weekday)}\n${time}`;
     if (this.actor.text !== text) this.actor.text = text;
   }

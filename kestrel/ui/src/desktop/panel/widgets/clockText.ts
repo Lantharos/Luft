@@ -40,9 +40,10 @@ function narrowTimeLines(now: GLib.DateTime, twelveHour: boolean, seconds: boole
   return [time.map(part => part.value).join(''), ...second ? [`:${second.value}`] : [], ...period ? [period.value] : []];
 }
 
-function stackedDate(now: GLib.DateTime): string[] {
+function narrowDate(now: GLib.DateTime, fits: (line: string) => boolean): string[] {
   const parts = formatter({ day: 'numeric', month: 'short' }).formatToParts(stamp(now));
-  if (!parts.some(part => /\p{L}/u.test(part.value))) return [parts.map(part => part.value).join('')];
+  const whole = parts.map(part => part.value).join('');
+  if (fits(whole) || !parts.some(part => /\p{L}/u.test(part.value))) return [whole];
   const lines: string[] = [];
   for (const part of parts) {
     if (part.type !== 'literal') lines.push(part.value);
@@ -51,7 +52,7 @@ function stackedDate(now: GLib.DateTime): string[] {
   return lines;
 }
 
-export function narrowText(now: GLib.DateTime, twelveHour: boolean, seconds: boolean, weekday: boolean): string {
-  const date = [...weekday ? [formatter({ weekday: 'short' }).format(stamp(now))] : [], ...stackedDate(now)];
+export function narrowText(now: GLib.DateTime, twelveHour: boolean, seconds: boolean, weekday: boolean, fits: (line: string) => boolean): string {
+  const date = [...weekday ? [formatter({ weekday: 'short' }).format(stamp(now))] : [], ...narrowDate(now, fits)];
   return [...narrowTimeLines(now, twelveHour, seconds), ...date].join('\n');
 }

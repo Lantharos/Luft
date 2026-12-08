@@ -22,7 +22,7 @@ fail() {
   nft list ruleset > /dev/console
   ls -laZ /run/remoted > /dev/console 2>&1
   journalctl -b -k --no-pager -o cat -g 'avc: +denied' > /dev/console
-  journalctl -b -u sshd -u remoted -u shield -u remoted-check --no-pager -o short-monotonic | tail -n 80 > /dev/console
+  journalctl -b -u sshd -u 'sshd-keygen*' -u remoted -u shield -u remoted-check --no-pager -o short-monotonic | tail -n 80 > /dev/console
   systemctl poweroff
   exit 1
 }

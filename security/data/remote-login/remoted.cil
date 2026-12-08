@@ -1,1 +1,2 @@
 (filecon "/run/remoted(/.*)?" any (system_u object_r sshd_var_run_t ((s0) (s0))))
+(allow init_t ssh_keygen_t (process2 (nnp_transition)))

@@ -21,6 +21,8 @@ export interface Item {
 
 let catalogue: Promise<Catalogue> | null = null;
 
+const UNITS: Record<NonNullable<Setting['unit']>, string> = { seconds: 'changes-seconds', milliseconds: 'changes-milliseconds', pixels: 'changes-pixels' };
+
 const load = () => (catalogue ??= import('../../../../../packages/web/settings-catalogue/catalogue.js'));
 
 function words(setting: Setting, value: Value | null): string {
@@ -29,7 +31,7 @@ function words(setting: Setting, value: Value | null): string {
   if (option?.label) return t(option.label);
   if (option?.name) return option.name;
   if (typeof value === 'boolean') return t(value ? 'changes-on' : 'changes-off');
-  if (setting.unit) return t(`changes-${setting.unit}`, { count: value as number });
+  if (setting.unit) return t(UNITS[setting.unit], { count: value as number });
   return String(value);
 }
 

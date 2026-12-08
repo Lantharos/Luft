@@ -6,3 +6,10 @@ kestrel/ui/src/desktop/windowManager/windowManager.ts	Window unfullscreen top dr
 kestrel/ui/src/desktop/windowManager/windowManager.ts	Unmatched call to unblockWorkspaceUpdates()
 kestrel/ui/src/desktop/windows/steamGames.ts	Desktop Entry
 kestrel/ui/src/desktop/windows/activationTokens.ts	Only the app in front can bring another window forward
+kestrel/ui/src/desktop/widgets/kinds/time/cities.ts	New York
+kestrel/ui/src/desktop/widgets/kinds/time/cities.ts	Los Angeles
+kestrel/ui/src/desktop/widgets/kinds/time/cities.ts	San Francisco
+kestrel/ui/src/desktop/widgets/kinds/time/cities.ts	Mexico City
+kestrel/ui/src/desktop/widgets/kinds/time/cities.ts	São Paulo
+kestrel/ui/src/desktop/widgets/kinds/time/cities.ts	Buenos Aires
+kestrel/ui/src/desktop/widgets/kinds/time/cities.ts	Hong Kong

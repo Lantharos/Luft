@@ -24,7 +24,17 @@ const ICONS: Record<WeatherCondition, [string, string]> = {
 
 export const weatherIcon = (condition: WeatherCondition, daytime: boolean) => ICONS[condition][daytime ? 0 : 1];
 
-export const conditionText = (condition: WeatherCondition) => t(`widgets-weather-${condition}`);
+const CONDITIONS: Record<WeatherCondition, string> = {
+  clear: 'widgets-weather-clear',
+  clouds: 'widgets-weather-clouds',
+  fog: 'widgets-weather-fog',
+  drizzle: 'widgets-weather-drizzle',
+  rain: 'widgets-weather-rain',
+  snow: 'widgets-weather-snow',
+  storm: 'widgets-weather-storm',
+};
+
+export const conditionText = (condition: WeatherCondition) => t(CONDITIONS[condition]);
 
 const FAHRENHEIT_REGIONS = new Set(['US', 'LR', 'MM', 'BS', 'BZ', 'KY', 'PW']);
 

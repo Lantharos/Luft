@@ -10,7 +10,16 @@ import type { WidgetKind } from '../../core/types.js';
 
 const SYNODIC_DAYS = 29.530588853;
 const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
-const PHASES = ['new', 'waxing-crescent', 'first-quarter', 'waxing-gibbous', 'full', 'waning-gibbous', 'last-quarter', 'waning-crescent'];
+const PHASES = [
+  'widgets-moon-new',
+  'widgets-moon-waxing-crescent',
+  'widgets-moon-first-quarter',
+  'widgets-moon-waxing-gibbous',
+  'widgets-moon-full',
+  'widgets-moon-waning-gibbous',
+  'widgets-moon-last-quarter',
+  'widgets-moon-waning-crescent',
+];
 
 export function moonAge(now: number): number {
   const days = (now - KNOWN_NEW_MOON) / DAY_MS;
@@ -66,7 +75,7 @@ export const moonPhase: WidgetKind = {
     follow(body, pace, [every(3600)], () => {
       age = moonAge(Date.now());
       moon.queue_repaint();
-      setText(phase, t(`widgets-moon-${phaseOf(age)}`));
+      setText(phase, t(phaseOf(age)));
       const half = SYNODIC_DAYS / 2;
       const toFull = Math.round(((half - age) % SYNODIC_DAYS + SYNODIC_DAYS) % SYNODIC_DAYS);
       const toNew = Math.round(SYNODIC_DAYS - age);

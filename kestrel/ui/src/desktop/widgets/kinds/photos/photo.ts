@@ -12,13 +12,18 @@ import { every } from '../../core/ticker.js';
 import type { OptionField, WidgetContext, WidgetKind } from '../../core/types.js';
 import { choiceOf, photosIn, picturesFolder, Shuffle } from './album.js';
 
-const INTERVALS: Record<string, number> = { '5': 300, '30': 1800, '60': 3600, '1440': 86400 };
+const INTERVALS: Record<string, { seconds: number; name: string }> = {
+  '5': { seconds: 300, name: 'widgets-photo-every-5' },
+  '30': { seconds: 1800, name: 'widgets-photo-every-30' },
+  '60': { seconds: 3600, name: 'widgets-photo-every-60' },
+  '1440': { seconds: 86400, name: 'widgets-photo-every-1440' },
+};
 const STACK_TILT = [-6, 3];
 const STACK_INSET = 0.07;
 
 const photoOptions = (): readonly OptionField[] => [
   { type: 'photos', key: 'source', label: t('widgets-photo-source') },
-  { type: 'choice', key: 'every', label: t('widgets-photo-every'), choices: Object.keys(INTERVALS).map(value => ({ value, label: t(`widgets-photo-every-${value}`) })) },
+  { type: 'choice', key: 'every', label: t('widgets-photo-every'), choices: Object.entries(INTERVALS).map(([value, { name }]) => ({ value, label: t(name) })) },
 ];
 
 function emptyState(): Clutter.Actor {
@@ -52,7 +57,7 @@ class Pictures {
 
   private get seconds(): number {
     const { source, every: interval } = choiceOf(this.context.options);
-    return source === 'folder' ? INTERVALS[interval] ?? INTERVALS['30'] : 0;
+    return source === 'folder' ? (INTERVALS[interval] ?? INTERVALS['30']).seconds : 0;
   }
 
   stop(): void {

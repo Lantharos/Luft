@@ -9,6 +9,7 @@ import { Segments } from './pages/tiles.js';
 
 export const TABS = ['clock', 'glass', 'picture', 'widgets'] as const;
 export type Tab = (typeof TABS)[number];
+const TAB_NAMES: Record<Tab, string> = { clock: 'lock-editor-clock', glass: 'lock-editor-glass', picture: 'lock-editor-picture', widgets: 'lock-editor-widgets' };
 
 export interface EditorPage {
   readonly actor: Clutter.Actor;
@@ -25,7 +26,7 @@ export class EditorDrawer {
 
   constructor(private readonly look: () => LockLook, private readonly page: (tab: Tab) => EditorPage) {
     styleSurface(this.actor, 22);
-    this.tabs = new Segments<Tab>(TABS.map(tab => ({ value: tab, label: t(`lock-editor-${tab}`) })), tab => this.toggle(tab));
+    this.tabs = new Segments<Tab>(TABS.map(tab => ({ value: tab, label: t(TAB_NAMES[tab]) })), tab => this.toggle(tab));
     this.actor.add_child(this.host);
     this.actor.add_child(this.tabs.actor);
     this.tabs.sync(null);

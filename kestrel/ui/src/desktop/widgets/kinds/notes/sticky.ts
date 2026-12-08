@@ -6,7 +6,7 @@ import { column, row, spacer } from '../../core/text.js';
 import type { WidgetKind } from '../../core/types.js';
 import { Writing } from './writing.js';
 
-export const PAPERS = ['yellow', 'pink', 'green', 'blue'];
+export const PAPERS: [string, string][] = [['yellow', 'widgets-paper-yellow'], ['pink', 'widgets-paper-pink'], ['green', 'widgets-paper-green'], ['blue', 'widgets-paper-blue']];
 
 export const stickyNote: WidgetKind = {
   id: 'sticky-note',
@@ -16,7 +16,7 @@ export const stickyNote: WidgetKind = {
   lockScreen: false,
   ground: 'paper',
   defaults: { title: '', text: '', paper: 'yellow' },
-  options: () => [{ type: 'choice', key: 'paper', label: t('widgets-sticky-note-paper'), choices: PAPERS.map(value => ({ value, label: t(`widgets-paper-${value}`) })) }],
+  options: () => [{ type: 'choice', key: 'paper', label: t('widgets-sticky-note-paper'), choices: PAPERS.map(([value, name]) => ({ value, label: t(name) })) }],
   create: ({ options, save, preview }) => {
     let kept = { ...options };
     const keep = (change: Record<string, string>) => {

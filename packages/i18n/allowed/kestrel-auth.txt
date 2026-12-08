@@ -7,3 +7,19 @@ kestrel/ui/src/session/actions/endSessionDialog.ts	Unknown dialog type requested
 kestrel/ui/src/session/actions/endSessionDialog.ts	The screen is locked
 kestrel/ui/src/auth/lockScreen/pages.ts	Lock screen swipe tracker
 kestrel/ui/src/auth/greeter/controls/power.ts	The login screen asks what the power button should do
+kestrel/ui/src/auth/greeter/signIn.ts	Password sign-in is back on
+kestrel/ui/src/auth/lockScreen/editor/arranging/arranging.ts	Kestrel lock editor ${part}
+kestrel/ui/src/auth/monument/faces.ts	Open Runde
+kestrel/ui/src/auth/monument/faces.ts	Noto Serif
+kestrel/ui/src/auth/monument/faces.ts	Noto Sans
+kestrel/ui/src/auth/prompt/messages.ts	Plug in your security key
+kestrel/ui/src/auth/prompt/messages.ts	Touch your security key
+kestrel/ui/src/auth/prompt/messages.ts	Insert your smart card
+kestrel/ui/src/auth/prompt/messages.ts	Password sign-in is back on
+kestrel/ui/src/auth/prompt/messages.ts	Password sign-in is turned off
+kestrel/ui/src/auth/prompt/messages.ts	Wrong PIN
+kestrel/ui/src/auth/prompt/messages.ts	The PIN is blocked
+kestrel/ui/src/auth/prompt/messages.ts	This isn\'t set up for this account
+kestrel/ui/src/auth/prompt/messages.ts	That isn\'t this computer\'s recovery key
+kestrel/ui/src/auth/prompt/messages.ts	Security keys and smart cards only work at the computer itself
+kestrel/ui/src/session/kiosk/cornerHold.ts	Kestrel corner hold

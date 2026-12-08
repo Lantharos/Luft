@@ -216,8 +216,6 @@ calendar-previous-month = Previous month
 calendar-next-month = Next month
 # $month is the month and year, such as "March 2026"; $week is the week number of the year
 calendar-month-week = { $month }, week { $week }
-# The calendar kept on this computer
-calendar-personal = Personal
 # Where reminders of calendar events come from, in notifications
 calendar-source = Calendar
 calendar-all-day = All day

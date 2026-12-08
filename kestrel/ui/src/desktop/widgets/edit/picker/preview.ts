@@ -9,6 +9,7 @@ import type { Material, WidgetKind, WidgetSize } from '../../core/types.js';
 
 const SMALLEST_SHRINK = 0.6;
 const TALLEST = 210;
+const SIZE_NAMES: Record<WidgetSize, string> = { small: 'widgets-size-small', wide: 'widgets-size-wide', large: 'widgets-size-large', tall: 'widgets-size-tall' };
 
 export interface PreviewHandlers {
   pressed(item: Preview, event: Clutter.Event): boolean;
@@ -35,6 +36,6 @@ export class Preview {
   }
 
   get sizeName(): string {
-    return t(`widgets-size-${this.size}`);
+    return t(SIZE_NAMES[this.size]);
   }
 }

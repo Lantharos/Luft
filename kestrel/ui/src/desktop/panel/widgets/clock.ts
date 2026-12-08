@@ -47,7 +47,7 @@ export class PanelClock {
 
   private fits(line: string): boolean {
     const layout = this.actor.create_pango_layout(line);
-    layout.set_font_description(this.actor.clutter_text.get_font_description());
+    layout.set_font_description(Pango.FontDescription.from_string(this.actor.clutter_text.font_name));
     return layout.get_pixel_size()[0] <= (this.room?.width ?? 0);
   }
 

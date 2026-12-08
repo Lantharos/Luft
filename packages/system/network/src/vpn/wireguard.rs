@@ -86,12 +86,13 @@ pub fn public_key(private_key: &str) -> Result<String, String> {
     )))
 }
 
+fn peer_lacks_preshared_key(peer: &Group) -> bool {
+    read::<u32>(Some(peer), "preshared-key-flags").is_none_or(|flags| flags == NOT_REQUIRED)
+}
+
 pub fn lacks_preshared_key(settings: &Settings) -> bool {
-    get::<Vec<Group>>(settings, TYPE, "peers").is_some_and(|peers| {
-        peers.iter().any(|peer| {
-            read::<u32>(Some(peer), "preshared-key-flags").is_none_or(|flags| flags == NOT_REQUIRED)
-        })
-    })
+    get::<Vec<Group>>(settings, TYPE, "peers")
+        .is_some_and(|peers| peers.iter().any(peer_lacks_preshared_key))
 }
 
 pub fn is_config(text: &str) -> bool {
@@ -330,10 +331,26 @@ pub async fn set_preshared_key(
     if let Some(private_key) = get::<String>(&secrets, TYPE, "private-key") {
         put(wireguard, "private-key", private_key);
     }
+    let own_keys: HashMap<String, String> = get::<Vec<Group>>(&secrets, TYPE, "peers")
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|peer| {
+            Some((
+                read(Some(peer), "public-key")?,
+                read(Some(peer), "preshared-key")?,
+            ))
+        })
+        .collect();
     let mut peers: Vec<Group> = read(Some(wireguard), "peers").unwrap_or_default();
     for peer in &mut peers {
-        put(peer, "preshared-key", preshared.trim().to_owned());
-        put(peer, "preshared-key-flags", 0_u32);
+        if peer_lacks_preshared_key(peer) {
+            put(peer, "preshared-key", preshared.trim().to_owned());
+            put(peer, "preshared-key-flags", 0_u32);
+        } else if let Some(own) = read::<String>(Some(peer), "public-key")
+            .and_then(|public_key| own_keys.get(&public_key))
+        {
+            put(peer, "preshared-key", own.clone());
+        }
     }
     put(wireguard, "peers", peers);
     connection

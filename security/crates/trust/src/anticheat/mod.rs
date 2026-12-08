@@ -110,41 +110,83 @@ fn bpf() -> Option<&'static str> {
     .then_some("The BPF security module isn't active")
 }
 
-const NAMES: [(&str, &str); 8] = [
-    ("signed-system", "Signed system and drivers"),
-    ("tpm", "TPM 2.0"),
-    ("secure-boot", "Secure Boot without other keys"),
-    ("measured-startup", "Measured startup"),
-    ("iommu", "IOMMU without passthrough"),
-    ("lockdown", "Kernel lockdown"),
-    ("kexec", "kexec turned off"),
-    ("bpf-lsm", "BPF security module"),
-];
+#[derive(Clone, Copy)]
+enum Requirement {
+    SignedSystem,
+    Tpm,
+    SecureBoot,
+    MeasuredStartup,
+    Iommu,
+    Lockdown,
+    Kexec,
+    BpfLsm,
+}
 
-fn check(id: &str, missing: Option<impl Into<String>>) -> Option<Check> {
-    let (id, name) = NAMES.into_iter().find(|(known, _)| *known == id)?;
-    Some(Check {
-        id,
-        name,
-        missing: missing.map(Into::into),
-    })
+impl Requirement {
+    const ALL: [Self; 8] = [
+        Self::SignedSystem,
+        Self::Tpm,
+        Self::SecureBoot,
+        Self::MeasuredStartup,
+        Self::Iommu,
+        Self::Lockdown,
+        Self::Kexec,
+        Self::BpfLsm,
+    ];
+
+    fn id(self) -> &'static str {
+        match self {
+            Self::SignedSystem => "signed-system",
+            Self::Tpm => "tpm",
+            Self::SecureBoot => "secure-boot",
+            Self::MeasuredStartup => "measured-startup",
+            Self::Iommu => "iommu",
+            Self::Lockdown => "lockdown",
+            Self::Kexec => "kexec",
+            Self::BpfLsm => "bpf-lsm",
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::SignedSystem => "Signed system and drivers",
+            Self::Tpm => "TPM 2.0",
+            Self::SecureBoot => "Secure Boot without other keys",
+            Self::MeasuredStartup => "Measured startup",
+            Self::Iommu => "IOMMU without passthrough",
+            Self::Lockdown => "Kernel lockdown",
+            Self::Kexec => "kexec turned off",
+            Self::BpfLsm => "BPF security module",
+        }
+    }
+
+    fn with_id(id: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|requirement| requirement.id() == id)
+    }
+
+    fn check(self, missing: Option<impl Into<String>>) -> Check {
+        Check {
+            id: self.id(),
+            name: self.name(),
+            missing: missing.map(Into::into),
+        }
+    }
 }
 
 pub fn readiness(startup: &Startup) -> Readiness {
     Readiness {
-        checks: [
-            check("signed-system", signed_system(startup)),
-            check("tpm", tpm(startup.tpm)),
-            check("secure-boot", secure_boot(startup)),
-            check("measured-startup", measured(startup)),
-            check("iommu", iommu()),
-            check("lockdown", lockdown(startup.secure_boot)),
-            check("kexec", kexec()),
-            check("bpf-lsm", bpf()),
-        ]
-        .into_iter()
-        .flatten()
-        .collect(),
+        checks: vec![
+            Requirement::SignedSystem.check(signed_system(startup)),
+            Requirement::Tpm.check(tpm(startup.tpm)),
+            Requirement::SecureBoot.check(secure_boot(startup)),
+            Requirement::MeasuredStartup.check(measured(startup)),
+            Requirement::Iommu.check(iommu()),
+            Requirement::Lockdown.check(lockdown(startup.secure_boot)),
+            Requirement::Kexec.check(kexec()),
+            Requirement::BpfLsm.check(bpf()),
+        ],
         uses_luft_key: startup.luft_key == Enrollment::Enrolled,
     }
 }
@@ -154,7 +196,9 @@ pub fn reported(checks: Vec<(String, bool, String)>, uses_luft_key: bool) -> Rea
     Readiness {
         checks: checks
             .into_iter()
-            .filter_map(|(id, met, missing)| check(&id, (!met).then_some(missing)))
+            .filter_map(|(id, met, missing)| {
+                Some(Requirement::with_id(&id)?.check((!met).then_some(missing)))
+            })
             .collect(),
         uses_luft_key,
     }

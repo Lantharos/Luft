@@ -2,10 +2,10 @@
 //! Flatpak's portal itself: `Spawn` starts processes in a sandbox nested in
 //! the app's, which is how Chromium and Electron keep their own sandbox.
 
-mod message;
+pub(crate) mod message;
 mod relay;
 mod spawn;
-mod wire;
+pub(crate) mod wire;
 
 use std::collections::HashMap;
 use std::os::unix::net::UnixListener;
@@ -15,10 +15,15 @@ use std::sync::{Arc, Mutex, OnceLock};
 use zbus::{Fd, Variant as Value};
 
 use message::{Frame, Header, Outgoing};
-use relay::{Client, PORTAL_NAME};
+use relay::Client;
+pub(crate) use relay::PORTAL_NAME;
 pub use spawn::Layout;
+pub(crate) use spawn::{
+    ALLOW_ACCESSIBILITY, ALLOW_BUS, EXPOSE_PIDS, NO_NETWORK, SANDBOX, SHARE_DISPLAY, SHARE_GPU,
+    SHARE_PIDS, SHARE_SOUND, WATCH_BUS,
+};
 
-const PATH: &str = "/org/freedesktop/portal/Flatpak";
+pub(crate) const PATH: &str = "/org/freedesktop/portal/Flatpak";
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 const PEER: &str = "org.freedesktop.DBus.Peer";
 const INTROSPECTABLE: &str = "org.freedesktop.DBus.Introspectable";

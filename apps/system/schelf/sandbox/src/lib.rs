@@ -15,6 +15,7 @@ mod portal;
 mod pulse;
 mod request;
 mod scope;
+mod spawn;
 
 use luft_i18n::{Localizer, localizer};
 use luft_software::apps::appimage::SANDBOX;
@@ -53,6 +54,7 @@ pub fn run(arguments: &[String]) -> Option<i32> {
     match std::path::Path::new(&called).file_name()?.to_str()? {
         scope::SYSTEMD_RUN => return Some(scope::run_here(arguments)),
         open::XDG_OPEN => return Some(open::run(arguments)),
+        spawn::FLATPAK_SPAWN => return Some(spawn::run(arguments)),
         _ => {}
     }
     match arguments.split_first()? {

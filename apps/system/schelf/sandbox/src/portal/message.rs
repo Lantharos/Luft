@@ -1,4 +1,4 @@
-use std::os::fd::OwnedFd;
+use std::os::fd::{AsFd, OwnedFd};
 
 use zbus::Signature;
 use zbus::wire::Endian;
@@ -10,9 +10,9 @@ const PROTOCOL_VERSION: u8 = 1;
 const NO_REPLY_EXPECTED: u8 = 0x1;
 
 pub const METHOD_CALL: u8 = 1;
-const METHOD_RETURN: u8 = 2;
-const ERROR: u8 = 3;
-const SIGNAL: u8 = 4;
+pub const METHOD_RETURN: u8 = 2;
+pub const ERROR: u8 = 3;
+pub const SIGNAL: u8 = 4;
 
 const PATH: u8 = 1;
 const INTERFACE: u8 = 2;
@@ -37,9 +37,11 @@ pub struct Header {
     pub kind: u8,
     pub flags: u8,
     pub serial: u32,
+    pub reply_serial: u32,
     pub interface: String,
     pub member: String,
     pub destination: String,
+    pub error_name: String,
     pub signature: String,
     pub unix_fds: u32,
     body: usize,
@@ -171,12 +173,33 @@ pub fn header(bytes: &[u8]) -> Result<Header, String> {
             (INTERFACE, Value::Text(text)) => header.interface = text,
             (MEMBER, Value::Text(text)) => header.member = text,
             (DESTINATION, Value::Text(text)) => header.destination = text,
+            (REPLY_SERIAL, Value::Number(serial)) => header.reply_serial = serial,
+            (ERROR_NAME, Value::Text(text)) => header.error_name = text,
             (SIGNATURE, Value::Text(text)) => header.signature = text,
             (UNIX_FDS, Value::Number(count)) => header.unix_fds = count,
             _ => {}
         }
     }
     Ok(header)
+}
+
+/// Takes whole messages off the front of `bytes`, with their descriptors.
+pub fn frames(bytes: &mut Vec<u8>, fds: &mut Vec<OwnedFd>) -> Result<Vec<(Header, Frame)>, String> {
+    let mut found = Vec::new();
+    while let Some(length) = length(bytes) {
+        let length = length?;
+        if bytes.len() < length {
+            break;
+        }
+        let header = header(&bytes[..length])?;
+        let count = (header.unix_fds as usize).min(fds.len());
+        let frame = Frame {
+            bytes: bytes.drain(..length).collect(),
+            fds: fds.drain(..count).collect(),
+        };
+        found.push((header, frame));
+    }
+    Ok(found)
 }
 
 impl Header {
@@ -199,8 +222,10 @@ impl Header {
 /// A message the sandbox writes itself, always little-endian.
 pub struct Outgoing<'a> {
     kind: u8,
+    flags: u8,
     fields: Vec<(u8, &'a str, FieldValue<'a>)>,
     body: Vec<u8>,
+    fds: Vec<OwnedFd>,
 }
 
 enum FieldValue<'a> {
@@ -212,23 +237,27 @@ impl<'a> Outgoing<'a> {
     pub fn reply(to: &Header, sender: &'a str) -> Self {
         Self {
             kind: METHOD_RETURN,
+            flags: NO_REPLY_EXPECTED,
             fields: vec![
                 (REPLY_SERIAL, "u", FieldValue::Number(to.serial)),
                 (SENDER, "s", FieldValue::Text(sender)),
             ],
             body: Vec::new(),
+            fds: Vec::new(),
         }
     }
 
     pub fn error(to: &Header, sender: &'a str, name: &'a str, text: &str) -> Self {
         let mut error = Self {
             kind: ERROR,
+            flags: NO_REPLY_EXPECTED,
             fields: vec![
                 (REPLY_SERIAL, "u", FieldValue::Number(to.serial)),
                 (SENDER, "s", FieldValue::Text(sender)),
                 (ERROR_NAME, "s", FieldValue::Text(name)),
             ],
             body: Vec::new(),
+            fds: Vec::new(),
         };
         error.set_body("s", &(text,));
         error
@@ -237,6 +266,7 @@ impl<'a> Outgoing<'a> {
     pub fn signal(sender: &'a str, path: &'a str, interface: &'a str, member: &'a str) -> Self {
         Self {
             kind: SIGNAL,
+            flags: NO_REPLY_EXPECTED,
             fields: vec![
                 (PATH, "o", FieldValue::Text(path)),
                 (INTERFACE, "s", FieldValue::Text(interface)),
@@ -244,6 +274,27 @@ impl<'a> Outgoing<'a> {
                 (SENDER, "s", FieldValue::Text(sender)),
             ],
             body: Vec::new(),
+            fds: Vec::new(),
+        }
+    }
+
+    pub fn method_call(
+        destination: &'a str,
+        path: &'a str,
+        interface: &'a str,
+        member: &'a str,
+    ) -> Self {
+        Self {
+            kind: METHOD_CALL,
+            flags: 0,
+            fields: vec![
+                (PATH, "o", FieldValue::Text(path)),
+                (INTERFACE, "s", FieldValue::Text(interface)),
+                (MEMBER, "s", FieldValue::Text(member)),
+                (DESTINATION, "s", FieldValue::Text(destination)),
+            ],
+            body: Vec::new(),
+            fds: Vec::new(),
         }
     }
 
@@ -257,16 +308,25 @@ impl<'a> Outgoing<'a> {
         let whole = Signature::try_from(format!("({signature})").as_str())
             .expect("the sandbox's own signatures are valid");
         let context = Context::new(Endian::Little, 0);
-        self.body = zbus::wire::to_bytes_for_signature(context, &whole, value)
-            .expect("the sandbox's own replies serialize")
-            .bytes()
-            .to_vec();
+        let data = zbus::wire::to_bytes_for_signature(context, &whole, value)
+            .expect("the sandbox's own messages serialize");
+        self.body = data.bytes().to_vec();
+        self.fds = data
+            .fds()
+            .iter()
+            .map(|fd| fd.as_fd().try_clone_to_owned())
+            .collect::<Result<_, _>>()
+            .expect("the sandbox can copy the descriptors it sends");
         self.fields
             .push((SIGNATURE, "g", FieldValue::Text(signature)));
+        if !self.fds.is_empty() {
+            self.fields
+                .push((UNIX_FDS, "u", FieldValue::Number(self.fds.len() as u32)));
+        }
     }
 
     pub fn bytes(&self, serial: u32) -> Vec<u8> {
-        let mut message = vec![b'l', self.kind, NO_REPLY_EXPECTED, PROTOCOL_VERSION];
+        let mut message = vec![b'l', self.kind, self.flags, PROTOCOL_VERSION];
         message.extend((self.body.len() as u32).to_le_bytes());
         message.extend(serial.to_le_bytes());
         message.extend([0; 4]);
@@ -300,5 +360,10 @@ impl<'a> Outgoing<'a> {
         message.resize(padded(message.len(), 8), 0);
         message.extend(&self.body);
         message
+    }
+
+    /// The descriptors the arguments carry, sent along with the message.
+    pub fn fds(&self) -> &[OwnedFd] {
+        &self.fds
     }
 }

@@ -16,20 +16,20 @@ use super::message::Outgoing;
 use super::relay::{Client, PORTAL_NAME};
 use crate::launch::{BWRAP, INSIDE_LAUNCHER, child_pid, fds, seccomp};
 
-const SANDBOX: u32 = 1 << 2;
-const NO_NETWORK: u32 = 1 << 3;
-const WATCH_BUS: u32 = 1 << 4;
-const EXPOSE_PIDS: u32 = 1 << 5;
+pub(crate) const SANDBOX: u32 = 1 << 2;
+pub(crate) const NO_NETWORK: u32 = 1 << 3;
+pub(crate) const WATCH_BUS: u32 = 1 << 4;
+pub(crate) const EXPOSE_PIDS: u32 = 1 << 5;
 const NOTIFY_START: u32 = 1 << 6;
-const SHARE_PIDS: u32 = 1 << 7;
+pub(crate) const SHARE_PIDS: u32 = 1 << 7;
 const EMPTY_APP: u32 = 1 << 8;
 const FLAGS: u32 = (EMPTY_APP << 1) - 1;
 
-const SHARE_DISPLAY: u32 = 1 << 0;
-const SHARE_SOUND: u32 = 1 << 1;
-const SHARE_GPU: u32 = 1 << 2;
-const ALLOW_BUS: u32 = 1 << 3;
-const ALLOW_ACCESSIBILITY: u32 = 1 << 4;
+pub(crate) const SHARE_DISPLAY: u32 = 1 << 0;
+pub(crate) const SHARE_SOUND: u32 = 1 << 1;
+pub(crate) const SHARE_GPU: u32 = 1 << 2;
+pub(crate) const ALLOW_BUS: u32 = 1 << 3;
+pub(crate) const ALLOW_ACCESSIBILITY: u32 = 1 << 4;
 const SANDBOX_FLAGS: u32 = (ALLOW_ACCESSIBILITY << 1) - 1;
 
 const OUTER_USER_NAMESPACE: &str = "root/run/.userns";

@@ -1,11 +1,10 @@
-use std::os::fd::OwnedFd;
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use super::Portal;
-use super::message::{self, Frame, METHOD_CALL};
+use super::message::{self, Frame, METHOD_CALL, frames};
 use super::wire;
 
 pub const PORTAL_NAME: &str = "org.freedesktop.portal.Flatpak";
@@ -83,28 +82,6 @@ fn relay(id: u64, app: UnixStream, bus: UnixStream, portal: Arc<Portal>) {
         portal.disconnected(client.id);
         let _ = bus_writer.shutdown(std::net::Shutdown::Both);
     });
-}
-
-/// Takes whole messages off the front of `bytes`, with their descriptors.
-fn frames(
-    bytes: &mut Vec<u8>,
-    fds: &mut Vec<OwnedFd>,
-) -> Result<Vec<(message::Header, Frame)>, String> {
-    let mut found = Vec::new();
-    while let Some(length) = message::length(bytes) {
-        let length = length?;
-        if bytes.len() < length {
-            break;
-        }
-        let header = message::header(&bytes[..length])?;
-        let count = (header.unix_fds as usize).min(fds.len());
-        let frame = Frame {
-            bytes: bytes.drain(..length).collect(),
-            fds: fds.drain(..count).collect(),
-        };
-        found.push((header, frame));
-    }
-    Ok(found)
 }
 
 fn authentication_end(bytes: &[u8]) -> Option<usize> {

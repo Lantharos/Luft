@@ -48,10 +48,16 @@ export class WallpaperShuffle {
   private readonly signals: number[];
   private readonly sleepSignal: number;
   private timeout = 0;
+  private folderSince = 0;
 
   constructor() {
-    this.signals = ['wallpaper-shuffle', 'wallpaper-shuffle-every', 'wallpaper-shuffled']
-      .map(key => this.settings.connect(`changed::${key}`, () => this.schedule()));
+    this.signals = [
+      this.settings.connect('changed::wallpaper-shuffle', () => {
+        this.folderSince = now();
+        this.schedule();
+      }),
+      ...['wallpaper-shuffle-every', 'wallpaper-shuffled'].map(key => this.settings.connect(`changed::${key}`, () => this.schedule())),
+    ];
     this.sleepSignal = getLoginManager().connect('prepare-for-sleep', (_manager, aboutToSuspend) => {
       if (!aboutToSuspend) this.schedule();
     });
@@ -66,7 +72,9 @@ export class WallpaperShuffle {
     if (this.timeout) GLib.source_remove(this.timeout);
     this.timeout = 0;
     if (!this.folder) return;
-    const due = this.settings.get_int64('wallpaper-shuffled') + this.settings.get_uint('wallpaper-shuffle-every') * 60;
+    const shuffled = this.settings.get_int64('wallpaper-shuffled');
+    const asked = shuffled === 0 && this.settings.get_user_value('wallpaper-shuffled') !== null;
+    const due = asked ? 0 : Math.max(shuffled, this.folderSince) + this.settings.get_uint('wallpaper-shuffle-every') * 60;
     this.timeout = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, Math.max(0, due - now()), () => {
       this.timeout = 0;
       void this.shuffle(this.folder);

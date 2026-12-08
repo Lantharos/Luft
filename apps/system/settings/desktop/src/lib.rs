@@ -41,6 +41,6 @@ fn build_window(window: SabineWindow, events: &Events, watcher: &Watcher) -> Sab
         single_instance: Some("com.lantharos.settings"),
         backdrop: Backdrop::WINDOW,
     };
-    let window = app::register(glass.apply(window), events, watcher);
+    let window = app::register(glass.apply(window).screen_share(0.7, 0.8), events, watcher);
     panels::register(window, events)
 }

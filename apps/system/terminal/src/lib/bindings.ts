@@ -20,13 +20,13 @@ export const commands = {
 	ptyForeground: (params: {
 		id: number,
 	}, options?: CallOptions) => invoke<string | null>("pty_foreground", params, options),
-	ptyResize: (params: ({
+	ptyResize: (params: {
 		id: number,
-	}) & (TerminalSize), options?: CallOptions) => invoke<null>("pty_resize", params, options),
-	ptySpawn: (params: ({
+	} & TerminalSize, options?: CallOptions) => invoke<null>("pty_resize", params, options),
+	ptySpawn: (params: {
 		directory?: string | null,
 		command?: string[] | null,
-	}) & (TerminalSize), options?: CallOptions) => invoke<number>("pty_spawn", params, options),
+	} & TerminalSize, options?: CallOptions) => invoke<number>("pty_spawn", params, options),
 	ptyWrite: (params: {
 		id: number,
 		data: string,

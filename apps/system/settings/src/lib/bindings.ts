@@ -647,20 +647,20 @@ export const commands = {
 	securityShowKey: (options?: CallOptions) => invoke<string>("security_show_key", {}, options),
 	securityTrust: (options?: CallOptions) => invoke<Trust | null>("security_trust", {}, options),
 	securityUsb: (options?: CallOptions) => invoke<UsbProtection | null>("security_usb", {}, options),
-	settingsRead: (params: ({
+	settingsRead: (params: {
 		keys: string[],
-	}) & (Location), options?: CallOptions) => invoke<{ [key in string]: Value }>("settings_read", params, options),
-	settingsReset: (params: ({
+	} & Location, options?: CallOptions) => invoke<{ [key in string]: Value }>("settings_read", params, options),
+	settingsReset: (params: {
 		key: string,
-	}) & (Location), options?: CallOptions) => invoke<null>("settings_reset", params, options),
+	} & Location, options?: CallOptions) => invoke<null>("settings_reset", params, options),
 	settingsWatch: (params: {
 		schema: string,
 		path?: string | null,
 	}, options?: CallOptions) => invoke<null>("settings_watch", params, options),
-	settingsWrite: (params: ({
+	settingsWrite: (params: {
 		key: string,
 		value: Value,
-	}) & (Location), options?: CallOptions) => invoke<null>("settings_write", params, options),
+	} & Location, options?: CallOptions) => invoke<null>("settings_write", params, options),
 	sharingList: (options?: CallOptions) => invoke<Shared[]>("sharing_list", {}, options),
 	sharingRevoke: (params: {
 		id: string,

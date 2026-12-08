@@ -82,9 +82,9 @@ export const commands = {
 	methodOpen: (params: {
 		id: string,
 	}, options?: CallOptions) => invoke<SavedMethod>("method_open", params, options),
-	methodSave: (params: ({
+	methodSave: (params: {
 		id: string,
-	}) & (Method), options?: CallOptions) => invoke<null>("method_save", params, options),
+	} & Method, options?: CallOptions) => invoke<null>("method_save", params, options),
 	methodTry: (params: {
 		name: string,
 		label: string,

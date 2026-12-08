@@ -4,10 +4,10 @@ import { invoke, listen, type CallOptions } from "@lantharos/sabine";
 
 export const commands = {
 	accounts: (options?: CallOptions) => invoke<Account[]>("accounts", {}, options),
-	act: (params: ({
+	act: (params: {
 		threads?: number[],
 		ids?: number[],
-	}) & (Action), options?: CallOptions) => invoke<Undo>("act", params, options),
+	} & Action, options?: CallOptions) => invoke<Undo>("act", params, options),
 	addAccount: (params: {
 		email: string,
 		name: string,

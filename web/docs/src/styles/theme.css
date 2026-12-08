@@ -60,6 +60,15 @@ body {
 	:root {
 		--sl-content-pad-x: 3rem;
 	}
+
+	.right-sidebar-container {
+		width: var(--sl-sidebar-width);
+	}
+
+	:root[data-has-sidebar][data-has-toc] .main-pane {
+		--sl-content-margin-inline: auto;
+		width: calc(100% - var(--sl-sidebar-width));
+	}
 }
 
 ::selection {

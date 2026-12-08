@@ -1,14 +1,14 @@
 use super::parse;
 
-const PULT: &str = r#"
-id = "com.lantharos.Pult"
-name = "Pult"
+const SAMPLE: &str = r#"
+id = "com.lantharos.Sample"
+name = "Sample"
 version = "1.0.0"
 api = 1
 permissions = ["taskbar", "popups", "notifications", "search"]
 
 [network]
-hosts = ["app.pult.sh"]
+hosts = ["inbox.example.com"]
 
 [[settings]]
 key = "count"
@@ -30,8 +30,8 @@ fn with(extra: &str) -> String {
 
 #[test]
 fn reads_a_manifest_from_the_store() {
-    let manifest = parse(PULT).unwrap();
-    assert_eq!(manifest.id, "com.lantharos.Pult");
+    let manifest = parse(SAMPLE).unwrap();
+    assert_eq!(manifest.id, "com.lantharos.Sample");
     assert_eq!(manifest.minimum.as_deref(), Some("1.0-nightly.27"));
     assert!(manifest.labels.contains(&"count-open".to_owned()));
 }

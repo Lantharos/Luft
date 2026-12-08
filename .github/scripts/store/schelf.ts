@@ -8,6 +8,17 @@ const RETRYABLE: Status[] = ['uploading', 'failed'];
 const SETTLING: Status[] = ['uploading', 'checking'];
 const OUT: Status[] = ['rolling-out', 'live'];
 
+const ATTEMPTS = 4;
+const RETRY_MS = 5000;
+
+async function retrying(send: () => Promise<Response>) {
+  for (let attempt = 1; ; attempt++) {
+    const response = await send();
+    if (response.status < 500 || attempt === ATTEMPTS) return response;
+    await Bun.sleep(RETRY_MS * attempt);
+  }
+}
+
 export const taken = (release: Release) => !RETRYABLE.includes(release.status);
 export const settling = (release: Release) => SETTLING.includes(release.status);
 export const isOut = (release: Release) => OUT.includes(release.status);
@@ -16,7 +27,7 @@ async function identity() {
   const url = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
   const token = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
   if (!url || !token) throw new Error('Run this in a GitHub Actions job with permissions: id-token: write');
-  const response = await fetch(`${url}&audience=schelf.store`, { headers: { authorization: `Bearer ${token}` } });
+  const response = await retrying(() => fetch(`${url}&audience=schelf.store`, { headers: { authorization: `Bearer ${token}` } }));
   if (!response.ok) throw new Error(`GitHub didn't hand out an identity token: ${response.status}`);
   return ((await response.json()) as { value: string }).value;
 }
@@ -34,7 +45,7 @@ async function read<T>(response: Response) {
 }
 
 export async function releases(id: string) {
-  const response = await request(`${id}/releases`);
+  const response = await retrying(() => request(`${id}/releases`));
   if (response.status === 404) return undefined;
   return (await read<{ releases: Release[] }>(response)).releases;
 }
@@ -43,15 +54,9 @@ export async function promote(id: string, version: string, channel: string, note
   return read<Release>(await request(`${id}/promote`, { method: 'POST', body: JSON.stringify({ version, channel, notes }) }));
 }
 
-const INDEX_ATTEMPTS = 4;
-const INDEX_RETRY_MS = 5000;
-
 export async function listed(index: string) {
-  for (let attempt = 1; ; attempt++) {
-    const response = await fetch(`${INDEX}/${index}.json`);
-    if (response.status === 404) return [];
-    if (response.ok) return ((await response.json()) as { releases: IndexRelease[] }).releases;
-    if (response.status < 500 || attempt === INDEX_ATTEMPTS) throw new Error(`schelf.store answered ${response.status} for ${index}`);
-    await Bun.sleep(INDEX_RETRY_MS * attempt);
-  }
+  const response = await retrying(() => fetch(`${INDEX}/${index}.json`));
+  if (response.status === 404) return [];
+  if (!response.ok) throw new Error(`schelf.store answered ${response.status} for ${index}`);
+  return ((await response.json()) as { releases: IndexRelease[] }).releases;
 }

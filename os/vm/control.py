@@ -248,8 +248,7 @@ class Machine:
             time.sleep(2)
 
     def queued_keys(self) -> int:
-        queued = self.folder / "queued-keys"
-        return int(queued.read_text()) if queued.exists() else 1
+        return int((self.folder / "queued-keys").read_text())
 
     def enroll(self, code: str, seconds: float, keys: int = 1):
         self.wait_for_shim_screen(seconds)

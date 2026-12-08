@@ -86,7 +86,8 @@ make_windows
 make_data
 install_alongside
 mark_first_stage
-/usr/libexec/luft-vm-queue-key "${SATA}1" "$KEY_CODE" || fail "Luft's key couldn't be queued for shim"
+queued="$(/usr/libexec/luft-vm-queue-key "${SATA}1" "$KEY_CODE")" || fail "Luft's key couldn't be queued for shim"
 report "PASS Luft's Secure Boot key waits for shim's blue screen"
+report "keys queued for shim: $queued"
 report "layout $(sfdisk -d "$SATA" | grep '^/dev' | tr -s ' ' | xargs)"
 report PREPARED

@@ -43,6 +43,7 @@ truncate -s 100G "$vm/nvme.img"
 truncate -s 80G "$vm/empty.img"
 TPM=2 DRIVES="$drives $vm/source.img:ro" boot_root_drive "$vm/prepare.log" 60
 expect_in_log "$vm/prepare.log" luft-move-check PREPARED
+sed -n 's/.*luft-move-check: keys queued for shim: \([0-9]*\).*/\1/p' "$vm/prepare.log" > "$vm/queued-keys"
 rm -f "$vm/root.img" "$vm/source.img"
 
 starts() {

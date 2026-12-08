@@ -25,7 +25,7 @@ export interface LayerHost {
 
 const keyOf = (placed: Placed, material: Material) => `${placed.kind}|${placed.size}|${material}|${JSON.stringify(placed.options)}`;
 
-/** The widgets on every display, each drawn once and only drawn again when its kind, size, look or options change. */
+/** The widgets on every display, each drawn once and only drawn again when its kind, size or look changes, or its options change from outside it. */
 export class WidgetLayer {
   readonly actor = new St.Widget({ name: 'kestrel-desktop-widgets', layout_manager: new Clutter.FixedLayout() });
   private readonly shown = new Map<string, ShownWidget>();
@@ -68,7 +68,7 @@ export class WidgetLayer {
       const kind = this.catalog.find(widget.kind)!;
       const rendered = renderWidget(kind, {
         size: widget.size, material, options: widget.options, pace: this.host.paceOf(spot.board.monitor),
-        save: options => this.host.save(widget.id, options),
+        save: options => this.keep(widget.id, options, material),
         add: (kind, options) => this.host.add(widget.id, kind, options),
       });
       rendered.actor.reactive = true;
@@ -79,6 +79,12 @@ export class WidgetLayer {
       this.shown.set(widget.id, shown);
       this.host.created(shown);
     }
+  }
+
+  private keep(id: string, options: WidgetOptions, material: Material): void {
+    const shown = this.shown.get(id)!;
+    shown.key = keyOf({ ...shown.placed, options }, material);
+    this.host.save(id, options);
   }
 
   private move(widget: ShownWidget, spot: Spot, animate: boolean): void {

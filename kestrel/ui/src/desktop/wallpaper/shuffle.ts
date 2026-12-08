@@ -35,10 +35,22 @@ async function wallpapersIn(folder: Gio.File, cancellable: Gio.Cancellable): Pro
   return found;
 }
 
+const isFocus = (focus: unknown): focus is Focus =>
+  Array.isArray(focus) && focus.length === 2 && focus.every(axis => typeof axis === 'number' && axis >= 0 && axis <= 1);
+
+function focusIn(text: string): Focus | null {
+  try {
+    const { focus } = JSON.parse(text) as { focus?: unknown };
+    return isFocus(focus) ? focus : null;
+  } catch {
+    return null;
+  }
+}
+
 async function focusBesides(wallpaper: Gio.File): Promise<Focus | null> {
   const name = wallpaper.get_basename()!;
   const text = await readText(wallpaper.get_parent()!.get_child(`${name.slice(0, name.lastIndexOf('.'))}.json`));
-  return text === null ? null : (JSON.parse(text) as { focus: Focus }).focus;
+  return text === null ? null : focusIn(text);
 }
 
 export class WallpaperShuffle {
@@ -86,8 +98,11 @@ export class WallpaperShuffle {
     const current = this.settings.get_string('live-wallpaper') || this.background.get_string('picture-uri');
     const candidates = (await this.listed(folder)).filter(file => file.get_uri() !== current);
     if (this.cancellable.is_cancelled() || folder !== this.folder) return;
-    if (candidates.length) await this.show(candidates[Math.floor(Math.random() * candidates.length)]);
-    this.settings.set_int64('wallpaper-shuffled', now());
+    try {
+      if (candidates.length) await this.show(candidates[Math.floor(Math.random() * candidates.length)]);
+    } finally {
+      this.settings.set_int64('wallpaper-shuffled', now());
+    }
   }
 
   private async listed(folder: string): Promise<Gio.File[]> {

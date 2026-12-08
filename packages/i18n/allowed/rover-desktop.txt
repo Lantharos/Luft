@@ -4,3 +4,9 @@ apps/system/rover/desktop/src/main.rs	Rover file manager bus failed
 apps/system/rover/desktop/src/main.rs	Rover file manager bus installed for this user.
 apps/system/rover/desktop/src/main.rs	Could not install the Rover file manager bus
 apps/system/rover/desktop/src/integration/mod.rs	Could not find the user data folder
+apps/system/rover/desktop/src/encryption/keys.rs	Encrypted files
+apps/system/rover/desktop/src/encryption/lock/tests.rs	Quarterly numbers, not for sharing yet.
+apps/system/rover/desktop/src/encryption/lock/tests.rs	Pay this invoice
+apps/system/rover/desktop/src/encryption/lock/tests.rs	Quarterly numbers, revised.
+apps/system/rover/desktop/src/main.rs	Rover couldn't hold the opened file
+apps/system/rover/desktop/src/main.rs	Rover couldn't hold the unlocked vault

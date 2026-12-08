@@ -209,3 +209,6 @@ rover-vault-damaged = This vault is damaged
 rover-vault-in-the-way = Something else already has this folder's name
 rover-vault-failed = The vault couldn't be opened or locked
 rover-vault-unusual-contents = This folder holds a drive, device or pipe, which can't go into a vault
+
+rover-chooser-confined = Only your Documents folder can be opened here.
+rover-managed = Your organization doesn't let this account browse files.

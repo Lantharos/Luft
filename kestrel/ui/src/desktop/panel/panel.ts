@@ -30,6 +30,7 @@ import { IslandSet, type Island } from './islands/islandSet.js';
 import { IslandShapes, type IslandShape, taskbarShapesChanged } from './islands/shapes.js';
 import { IslandFit } from './islands/islandFit.js';
 import { PanelTablet } from './tablet/panelTablet.js';
+import { alertingApps } from '../windows/alerts/alertingApps.js';
 import { alongOf, moveBar } from '../../../../../packages/web/ui/src/taskbar/arrangement/index';
 
 const SHAPE_KEYS: TaskbarKey[] = ['taskbar-style', 'taskbar-size'];
@@ -79,6 +80,7 @@ export class KestrelPanel {
   private joined = true;
   private readonly externalSignals: [Gio.Settings | Shell.AppSystem | Shell.WindowTracker | Meta.Display, number][] = [];
   private readonly unwatchPreferences: () => void;
+  private readonly unwatchAlerts = alertingApps.watch(() => this.refreshApps());
   private workspaceWindows: WorkspaceWindows | null = null;
   private openedOrder: Shell.App[] = [];
   private readonly refreshAfterMotion = () => this.refreshApps();
@@ -203,6 +205,7 @@ export class KestrelPanel {
     this.morph.stop();
     this.layout.fit.stop();
     this.unwatchPreferences();
+    this.unwatchAlerts();
     this.workspaceWindows?.destroy();
     this.workspaceWindows = null;
     this.elements.shutdown();
@@ -426,7 +429,7 @@ export class KestrelPanel {
     for (const app of this.runningInOpenedOrder()) {
       if (!apps.some(shown => shown.id === app.id) && (!this.scoped || this.windowsOf(app).length)) apps.push(app);
     }
-    for (const app of this.startingHere()) {
+    for (const app of [...this.startingHere(), ...alertingApps.apps]) {
       if (!apps.some(shown => shown.id === app.id)) apps.push(app);
     }
     this.taskbar.update(apps);

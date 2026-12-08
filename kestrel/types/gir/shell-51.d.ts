@@ -175,6 +175,8 @@ export namespace Shell {
 
     function util_get_week_start(locale: string): number;
 
+    function util_get_window_color(actor: Meta.WindowActor, x: number, y: number): [boolean, Cogl.Color];
+
     function util_paint_offscreen(actor: Clutter.Actor): void;
 
     function util_sd_notify(): void;

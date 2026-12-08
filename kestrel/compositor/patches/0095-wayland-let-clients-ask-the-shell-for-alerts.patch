@@ -1,0 +1,1318 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Tue, 8 Dec 2026 17:55:59 +0100
+Subject: [PATCH] wayland: let clients ask the shell for alerts
+
+Apps had to draw their own alerts, so every toolkit's looked different
+and none could dim its window the way the desktop does. kestrel-alert-v1
+lets a client describe an alert, a title, a message, up to six buttons
+with a role each, an optional text field and optional details, and have
+the shell draw it, as a sheet on one of its toplevels or on its own.
+
+The compositor checks the description and hands each shown alert to the
+shell as a MetaAlert through MetaDisplay::alert-requested. The shell
+answers it with meta_alert_choose() or meta_alert_cancel(), which the
+client hears as chosen or cancelled, and MetaAlert::dismissed tells the
+shell the client took it away first. Sandboxed clients see the global
+like any other.
+
+Upstream-Status: luft-only API for the shell's alerts
+---
+ src/core/display-private.h                |   4 +
+ src/core/display.c                        |  25 ++
+ src/core/meta-alert-private.h             |  61 +++
+ src/core/meta-alert.c                     | 439 ++++++++++++++++++++++
+ src/meson.build                           |   5 +
+ src/meta/meson.build                      |   1 +
+ src/meta/meta-alert.h                     |  94 +++++
+ src/wayland/meta-wayland-kestrel-alert.c  | 289 ++++++++++++++
+ src/wayland/meta-wayland-kestrel-alert.h  |  22 ++
+ src/wayland/meta-wayland-versions.h       |   1 +
+ src/wayland/meta-wayland.c                |   2 +
+ src/wayland/protocol/kestrel-alert-v1.xml | 191 ++++++++++
+ 12 files changed, 1134 insertions(+)
+ create mode 100644 src/core/meta-alert-private.h
+ create mode 100644 src/core/meta-alert.c
+ create mode 100644 src/meta/meta-alert.h
+ create mode 100644 src/wayland/meta-wayland-kestrel-alert.c
+ create mode 100644 src/wayland/meta-wayland-kestrel-alert.h
+ create mode 100644 src/wayland/protocol/kestrel-alert-v1.xml
+
+diff --git a/src/core/display-private.h b/src/core/display-private.h
+index e8041ad8ff06ad8dd2c8647bac65e66d56717330..03383c5ece6e5360dfd09a31c03a500cce9e276d 100644
+--- a/src/core/display-private.h
++++ b/src/core/display-private.h
+@@ -36,6 +36,7 @@
+ #include "core/stack-tracker.h"
+ #include "core/startup-notification-private.h"
+ #include "meta/barrier.h"
++#include "meta/meta-alert.h"
+ #include "meta/boxes.h"
+ #include "meta/common.h"
+ #include "meta/meta-selection.h"
+@@ -294,6 +295,9 @@ void meta_display_window_capture_started (MetaDisplay  *display,
+ void meta_display_window_capture_ended (MetaDisplay  *display,
+                                         unsigned int  id);
+ 
++void meta_display_request_alert (MetaDisplay *display,
++                                 MetaAlert   *alert);
++
+ MetaWindow *meta_display_get_window_from_id (MetaDisplay *display,
+                                              uint64_t     window_id);
+ uint64_t    meta_display_generate_window_id (MetaDisplay *display);
+diff --git a/src/core/display.c b/src/core/display.c
+index ac4c60c5cec83da2ef9bf9817ac3b81de57d2798..3a97d2bf4c1881b6f21745d9609cda904f0862d4 100644
+--- a/src/core/display.c
++++ b/src/core/display.c
+@@ -185,6 +185,7 @@ enum
+   PEN_ACTION,
+   WINDOW_CAPTURE_STARTED,
+   WINDOW_CAPTURE_ENDED,
++  ALERT_REQUESTED,
+   LAST_SIGNAL
+ };
+ 
+@@ -531,6 +532,23 @@ meta_display_class_init (MetaDisplayClass *klass)
+                   G_TYPE_NONE, 1,
+                   G_TYPE_UINT);
+ 
++  /**
++   * MetaDisplay::alert-requested:
++   * @display: the #MetaDisplay
++   * @alert: the alert to show
++   *
++   * A Wayland client asked for an alert through kestrel-alert-v1. The
++   * shell shows it and answers it with meta_alert_choose() or
++   * meta_alert_cancel().
++   */
++  display_signals[ALERT_REQUESTED] =
++    g_signal_new ("alert-requested",
++                  G_TYPE_FROM_CLASS (klass),
++                  G_SIGNAL_RUN_LAST,
++                  0, NULL, NULL, NULL,
++                  G_TYPE_NONE, 1,
++                  META_TYPE_ALERT);
++
+   display_signals[IN_FULLSCREEN_CHANGED] =
+     g_signal_new ("in-fullscreen-changed",
+                   G_TYPE_FROM_CLASS (klass),
+@@ -2392,6 +2410,13 @@ meta_display_window_capture_ended (MetaDisplay  *display,
+   g_signal_emit (display, display_signals[WINDOW_CAPTURE_ENDED], 0, id);
+ }
+ 
++void
++meta_display_request_alert (MetaDisplay *display,
++                            MetaAlert   *alert)
++{
++  g_signal_emit (display, display_signals[ALERT_REQUESTED], 0, alert);
++}
++
+ /**
+  * meta_display_stop_window_capture:
+  * @display: a #MetaDisplay
+diff --git a/src/core/meta-alert-private.h b/src/core/meta-alert-private.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..1fef412ca2f952c95f2736fda4ea92c03b056225
+--- /dev/null
++++ b/src/core/meta-alert-private.h
+@@ -0,0 +1,61 @@
++/*
++ * Copyright (C) 2026 Lantharos
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++#pragma once
++
++#include "meta/meta-alert.h"
++
++#define META_ALERT_MAX_BUTTONS 6
++
++typedef void (* MetaAlertAnswerFunc) (MetaAlert    *alert,
++                                      gboolean      chosen,
++                                      unsigned int  index,
++                                      const char   *field,
++                                      gpointer      user_data);
++
++MetaAlert * meta_alert_new (int                  pid,
++                            const char          *app_id,
++                            MetaAlertAnswerFunc  answer,
++                            gpointer             user_data);
++
++void meta_alert_set_title (MetaAlert  *alert,
++                           const char *title);
++
++void meta_alert_set_message (MetaAlert  *alert,
++                             const char *message);
++
++void meta_alert_add_button (MetaAlert     *alert,
++                            const char    *label,
++                            MetaAlertRole  role);
++
++void meta_alert_set_field (MetaAlert  *alert,
++                           const char *text,
++                           const char *placeholder);
++
++void meta_alert_set_details (MetaAlert  *alert,
++                             const char *details);
++
++void meta_alert_set_titlebar_height (MetaAlert *alert,
++                                     int        height);
++
++void meta_alert_set_parent (MetaAlert  *alert,
++                            MetaWindow *parent);
++
++gboolean meta_alert_has_button_role (MetaAlert     *alert,
++                                     MetaAlertRole  role);
++
++void meta_alert_dismiss (MetaAlert *alert);
+diff --git a/src/core/meta-alert.c b/src/core/meta-alert.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c8599254a0fe91727d0217101d4c93186bf1d34
+--- /dev/null
++++ b/src/core/meta-alert.c
+@@ -0,0 +1,439 @@
++/*
++ * Copyright (C) 2026 Lantharos
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++/**
++ * MetaAlert:
++ *
++ * An alert a Wayland client asked the shell to show through
++ * kestrel-alert-v1.
++ *
++ * The shell hears of each one through #MetaDisplay::alert-requested,
++ * shows it, and answers it with meta_alert_choose() or
++ * meta_alert_cancel(). #MetaAlert::dismissed tells it the client took the
++ * alert away first.
++ */
++
++#include "config.h"
++
++#include "core/meta-alert-private.h"
++
++#include "meta/window.h"
++
++typedef struct
++{
++  char *label;
++  MetaAlertRole role;
++} MetaAlertButton;
++
++struct _MetaAlert
++{
++  GObject parent;
++
++  char *title;
++  char *message;
++  GArray *buttons;
++  gboolean has_field;
++  char *field_text;
++  char *field_placeholder;
++  char *details;
++  MetaWindow *parent_window;
++  int titlebar_height;
++  int pid;
++  char *app_id;
++  gboolean settled;
++
++  MetaAlertAnswerFunc answer;
++  gpointer answer_data;
++};
++
++enum
++{
++  DISMISSED,
++
++  N_SIGNALS
++};
++
++static guint signals[N_SIGNALS];
++
++G_DEFINE_FINAL_TYPE (MetaAlert, meta_alert, G_TYPE_OBJECT)
++
++static void
++clear_button (MetaAlertButton *button)
++{
++  g_free (button->label);
++}
++
++static void
++meta_alert_finalize (GObject *object)
++{
++  MetaAlert *alert = META_ALERT (object);
++
++  g_clear_weak_pointer (&alert->parent_window);
++  g_free (alert->title);
++  g_free (alert->message);
++  g_array_unref (alert->buttons);
++  g_free (alert->field_text);
++  g_free (alert->field_placeholder);
++  g_free (alert->details);
++  g_free (alert->app_id);
++
++  G_OBJECT_CLASS (meta_alert_parent_class)->finalize (object);
++}
++
++static void
++meta_alert_class_init (MetaAlertClass *klass)
++{
++  GObjectClass *object_class = G_OBJECT_CLASS (klass);
++
++  object_class->finalize = meta_alert_finalize;
++
++  /**
++   * MetaAlert::dismissed:
++   * @alert: the #MetaAlert
++   *
++   * The client took the alert away before it was answered.
++   */
++  signals[DISMISSED] =
++    g_signal_new ("dismissed",
++                  G_TYPE_FROM_CLASS (klass),
++                  G_SIGNAL_RUN_LAST,
++                  0, NULL, NULL, NULL,
++                  G_TYPE_NONE, 0);
++}
++
++static void
++meta_alert_init (MetaAlert *alert)
++{
++  alert->buttons = g_array_new (FALSE, FALSE, sizeof (MetaAlertButton));
++  g_array_set_clear_func (alert->buttons, (GDestroyNotify) clear_button);
++  alert->title = g_strdup ("");
++  alert->message = g_strdup ("");
++  alert->titlebar_height = -1;
++}
++
++MetaAlert *
++meta_alert_new (int                  pid,
++                const char          *app_id,
++                MetaAlertAnswerFunc  answer,
++                gpointer             user_data)
++{
++  MetaAlert *alert = g_object_new (META_TYPE_ALERT, NULL);
++
++  alert->pid = pid;
++  alert->app_id = g_strdup (app_id);
++  alert->answer = answer;
++  alert->answer_data = user_data;
++
++  return alert;
++}
++
++void
++meta_alert_set_title (MetaAlert  *alert,
++                      const char *title)
++{
++  g_set_str (&alert->title, title);
++}
++
++void
++meta_alert_set_message (MetaAlert  *alert,
++                        const char *message)
++{
++  g_set_str (&alert->message, message);
++}
++
++void
++meta_alert_add_button (MetaAlert     *alert,
++                       const char    *label,
++                       MetaAlertRole  role)
++{
++  MetaAlertButton button = { g_strdup (label), role };
++
++  g_array_append_val (alert->buttons, button);
++}
++
++void
++meta_alert_set_field (MetaAlert  *alert,
++                      const char *text,
++                      const char *placeholder)
++{
++  alert->has_field = TRUE;
++  g_set_str (&alert->field_text, text);
++  g_set_str (&alert->field_placeholder, placeholder);
++}
++
++void
++meta_alert_set_details (MetaAlert  *alert,
++                        const char *details)
++{
++  g_set_str (&alert->details, details);
++}
++
++void
++meta_alert_set_titlebar_height (MetaAlert *alert,
++                                int        height)
++{
++  alert->titlebar_height = height;
++}
++
++void
++meta_alert_set_parent (MetaAlert  *alert,
++                       MetaWindow *parent)
++{
++  g_set_weak_pointer (&alert->parent_window, parent);
++}
++
++gboolean
++meta_alert_has_button_role (MetaAlert     *alert,
++                            MetaAlertRole  role)
++{
++  unsigned int i;
++
++  for (i = 0; i < alert->buttons->len; i++)
++    {
++      if (g_array_index (alert->buttons, MetaAlertButton, i).role == role)
++        return TRUE;
++    }
++
++  return FALSE;
++}
++
++void
++meta_alert_dismiss (MetaAlert *alert)
++{
++  if (alert->settled)
++    return;
++
++  alert->settled = TRUE;
++  alert->answer = NULL;
++  g_signal_emit (alert, signals[DISMISSED], 0);
++}
++
++/**
++ * meta_alert_get_title:
++ * @alert: a #MetaAlert
++ *
++ * Returns: the alert's title, empty if the client gave none
++ */
++const char *
++meta_alert_get_title (MetaAlert *alert)
++{
++  return alert->title;
++}
++
++/**
++ * meta_alert_get_message:
++ * @alert: a #MetaAlert
++ *
++ * Returns: the alert's message, empty if the client gave none
++ */
++const char *
++meta_alert_get_message (MetaAlert *alert)
++{
++  return alert->message;
++}
++
++/**
++ * meta_alert_get_n_buttons:
++ * @alert: a #MetaAlert
++ *
++ * Returns: how many buttons the alert has, from one to six
++ */
++unsigned int
++meta_alert_get_n_buttons (MetaAlert *alert)
++{
++  return alert->buttons->len;
++}
++
++/**
++ * meta_alert_get_button_label:
++ * @alert: a #MetaAlert
++ * @index: a button, counting from 0 in the order the client added them
++ *
++ * Returns: the button's label
++ */
++const char *
++meta_alert_get_button_label (MetaAlert    *alert,
++                             unsigned int  index)
++{
++  g_return_val_if_fail (index < alert->buttons->len, NULL);
++
++  return g_array_index (alert->buttons, MetaAlertButton, index).label;
++}
++
++/**
++ * meta_alert_get_button_role:
++ * @alert: a #MetaAlert
++ * @index: a button, counting from 0 in the order the client added them
++ *
++ * Returns: what the button does
++ */
++MetaAlertRole
++meta_alert_get_button_role (MetaAlert    *alert,
++                            unsigned int  index)
++{
++  g_return_val_if_fail (index < alert->buttons->len, META_ALERT_ROLE_NORMAL);
++
++  return g_array_index (alert->buttons, MetaAlertButton, index).role;
++}
++
++/**
++ * meta_alert_has_field:
++ * @alert: a #MetaAlert
++ *
++ * Returns: whether the alert asks for a line of text
++ */
++gboolean
++meta_alert_has_field (MetaAlert *alert)
++{
++  return alert->has_field;
++}
++
++/**
++ * meta_alert_get_field_text:
++ * @alert: a #MetaAlert
++ *
++ * Returns: (nullable): the text the field starts with, or %NULL without a
++ *   field
++ */
++const char *
++meta_alert_get_field_text (MetaAlert *alert)
++{
++  return alert->field_text;
++}
++
++/**
++ * meta_alert_get_field_placeholder:
++ * @alert: a #MetaAlert
++ *
++ * Returns: (nullable): what the field shows while empty, or %NULL without a
++ *   field
++ */
++const char *
++meta_alert_get_field_placeholder (MetaAlert *alert)
++{
++  return alert->field_placeholder;
++}
++
++/**
++ * meta_alert_get_details:
++ * @alert: a #MetaAlert
++ *
++ * Returns: (nullable): the text behind the Details toggle, or %NULL
++ */
++const char *
++meta_alert_get_details (MetaAlert *alert)
++{
++  return alert->details;
++}
++
++/**
++ * meta_alert_get_parent:
++ * @alert: a #MetaAlert
++ *
++ * Returns: (transfer none) (nullable): the window the alert is a sheet
++ *   on, or %NULL for an alert that stands on its own
++ */
++MetaWindow *
++meta_alert_get_parent (MetaAlert *alert)
++{
++  return alert->parent_window;
++}
++
++/**
++ * meta_alert_get_titlebar_height:
++ * @alert: a #MetaAlert
++ *
++ * Returns: how far the parent's own titlebar reaches down from the top of
++ *   its frame rectangle, in logical pixels, or -1 if the client didn't say
++ */
++int
++meta_alert_get_titlebar_height (MetaAlert *alert)
++{
++  return alert->titlebar_height;
++}
++
++/**
++ * meta_alert_get_pid:
++ * @alert: a #MetaAlert
++ *
++ * Returns: the process ID of the client that asked for the alert
++ */
++int
++meta_alert_get_pid (MetaAlert *alert)
++{
++  return alert->pid;
++}
++
++/**
++ * meta_alert_get_app_id:
++ * @alert: a #MetaAlert
++ *
++ * Returns: (nullable): the app of a sandboxed client, or %NULL outside a
++ *   sandbox
++ */
++const char *
++meta_alert_get_app_id (MetaAlert *alert)
++{
++  return alert->app_id;
++}
++
++static void
++settle (MetaAlert    *alert,
++        gboolean      chosen,
++        unsigned int  index,
++        const char   *field)
++{
++  MetaAlertAnswerFunc answer = alert->answer;
++
++  if (alert->settled)
++    return;
++
++  alert->settled = TRUE;
++  alert->answer = NULL;
++  answer (alert, chosen, index, field, alert->answer_data);
++}
++
++/**
++ * meta_alert_choose:
++ * @alert: a #MetaAlert
++ * @index: the chosen button
++ * @field: (nullable): the field's text, or %NULL without a field
++ *
++ * Answers the alert with a button. Answers after the first one, and after
++ * #MetaAlert::dismissed, are ignored.
++ */
++void
++meta_alert_choose (MetaAlert    *alert,
++                   unsigned int  index,
++                   const char   *field)
++{
++  g_return_if_fail (index < alert->buttons->len);
++
++  settle (alert, TRUE, index, field ? field : "");
++}
++
++/**
++ * meta_alert_cancel:
++ * @alert: a #MetaAlert
++ *
++ * Tells the client the alert went away unanswered.
++ */
++void
++meta_alert_cancel (MetaAlert *alert)
++{
++  settle (alert, FALSE, 0, "");
++}
+diff --git a/src/meson.build b/src/meson.build
+index ec245e36887ea0d63e1f8d0325fe6bf55ad10db2..52f101a820c479c3e24a2306d9d300e52a1b428d 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -333,6 +333,8 @@ mutter_sources = [
+   'core/meta-accel-parse.h',
+   'core/meta-border.c',
+   'core/meta-border.h',
++  'core/meta-alert.c',
++  'core/meta-alert-private.h',
+   'core/meta-clipboard-manager.c',
+   'core/meta-clipboard-manager.h',
+   'core/meta-close-dialog.c',
+@@ -662,6 +664,8 @@ mutter_sources += [
+   'wayland/meta-wayland-xdg-shell.h',
+   'wayland/meta-wayland-toplevel-icon.c',
+   'wayland/meta-wayland-toplevel-icon.h',
++  'wayland/meta-wayland-kestrel-alert.c',
++  'wayland/meta-wayland-kestrel-alert.h',
+   'wayland/meta-wayland-kestrel-glass.c',
+   'wayland/meta-wayland-kestrel-glass.h',
+   'wayland/meta-wayland-kestrel-window.c',
+@@ -1062,6 +1066,7 @@ wayland_protocols = [
+   ['fractional-scale', 'staging', 1, ],
+   ['fifo', 'staging', 1, ],
+   ['gtk-shell', 'private', ],
++  ['kestrel-alert-v1', 'private', ],
+   ['kestrel-glass-v1', 'private', ],
+   ['kestrel-window-v1', 'private', ],
+   ['wlr-layer-shell-unstable-v1', 'private', ],
+diff --git a/src/meta/meson.build b/src/meta/meson.build
+index b0cebbf388b002a781e5c4e895c088a8589d3c44..13ac3d69ab83f1995ab1694faf6566086ce141ae 100644
+--- a/src/meta/meson.build
++++ b/src/meta/meson.build
+@@ -6,6 +6,7 @@ mutter_public_headers = [
+   'display.h',
+   'keybindings.h',
+   'main.h',
++  'meta-alert.h',
+   'meta-backend.h',
+   'meta-base.h',
+   'meta-background.h',
+diff --git a/src/meta/meta-alert.h b/src/meta/meta-alert.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f2bd25bfff69dfd39894186890a2ca4e0386394
+--- /dev/null
++++ b/src/meta/meta-alert.h
+@@ -0,0 +1,94 @@
++/*
++ * Copyright (C) 2026 Lantharos
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++#pragma once
++
++#include <glib-object.h>
++
++#include "meta/common.h"
++#include "meta/types.h"
++
++/**
++ * MetaAlertRole:
++ * @META_ALERT_ROLE_NORMAL: an ordinary button
++ * @META_ALERT_ROLE_DEFAULT: the main answer, chosen with Enter
++ * @META_ALERT_ROLE_CANCEL: the answer that changes nothing, chosen with Escape
++ * @META_ALERT_ROLE_DESTRUCTIVE: an answer that loses data
++ *
++ * What a button of an alert does.
++ */
++typedef enum
++{
++  META_ALERT_ROLE_NORMAL,
++  META_ALERT_ROLE_DEFAULT,
++  META_ALERT_ROLE_CANCEL,
++  META_ALERT_ROLE_DESTRUCTIVE,
++} MetaAlertRole;
++
++#define META_TYPE_ALERT (meta_alert_get_type ())
++
++META_EXPORT
++G_DECLARE_FINAL_TYPE (MetaAlert, meta_alert, META, ALERT, GObject)
++
++META_EXPORT
++const char * meta_alert_get_title (MetaAlert *alert);
++
++META_EXPORT
++const char * meta_alert_get_message (MetaAlert *alert);
++
++META_EXPORT
++unsigned int meta_alert_get_n_buttons (MetaAlert *alert);
++
++META_EXPORT
++const char * meta_alert_get_button_label (MetaAlert    *alert,
++                                          unsigned int  index);
++
++META_EXPORT
++MetaAlertRole meta_alert_get_button_role (MetaAlert    *alert,
++                                          unsigned int  index);
++
++META_EXPORT
++gboolean meta_alert_has_field (MetaAlert *alert);
++
++META_EXPORT
++const char * meta_alert_get_field_text (MetaAlert *alert);
++
++META_EXPORT
++const char * meta_alert_get_field_placeholder (MetaAlert *alert);
++
++META_EXPORT
++const char * meta_alert_get_details (MetaAlert *alert);
++
++META_EXPORT
++MetaWindow * meta_alert_get_parent (MetaAlert *alert);
++
++META_EXPORT
++int meta_alert_get_titlebar_height (MetaAlert *alert);
++
++META_EXPORT
++int meta_alert_get_pid (MetaAlert *alert);
++
++META_EXPORT
++const char * meta_alert_get_app_id (MetaAlert *alert);
++
++META_EXPORT
++void meta_alert_choose (MetaAlert    *alert,
++                        unsigned int  index,
++                        const char   *field);
++
++META_EXPORT
++void meta_alert_cancel (MetaAlert *alert);
+diff --git a/src/wayland/meta-wayland-kestrel-alert.c b/src/wayland/meta-wayland-kestrel-alert.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..09562715323b7d3d3e6d064b45bbee7decc811ab
+--- /dev/null
++++ b/src/wayland/meta-wayland-kestrel-alert.c
+@@ -0,0 +1,289 @@
++/*
++ * Copyright (C) 2026 Lantharos
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include "config.h"
++
++#include "wayland/meta-wayland-kestrel-alert.h"
++
++#include "core/display-private.h"
++#include "core/meta-alert-private.h"
++#include "wayland/meta-wayland-private.h"
++#include "wayland/meta-wayland-sandbox.h"
++#include "wayland/meta-wayland-versions.h"
++#include "wayland/meta-wayland-xdg-shell.h"
++
++#include "kestrel-alert-v1-server-protocol.h"
++
++typedef struct _MetaWaylandKestrelAlert
++{
++  struct wl_resource *resource;
++  MetaAlert *alert;
++  MetaDisplay *display;
++  MetaWaylandXdgSurface *parent;
++  gboolean shown;
++} MetaWaylandKestrelAlert;
++
++static gboolean
++still_open (MetaWaylandKestrelAlert *alert)
++{
++  if (!alert->shown)
++    return TRUE;
++
++  wl_resource_post_error (alert->resource,
++                          KESTREL_ALERT_V1_ERROR_ALREADY_SHOWN,
++                          "kestrel_alert_v1 can't change after show");
++  return FALSE;
++}
++
++static MetaWindow *
++parent_window (MetaWaylandKestrelAlert *alert)
++{
++  MetaWaylandSurface *surface;
++
++  if (!alert->parent)
++    return NULL;
++
++  surface = meta_wayland_surface_role_get_surface (
++    META_WAYLAND_SURFACE_ROLE (alert->parent));
++  return meta_wayland_surface_get_window (surface);
++}
++
++static void
++answer (MetaAlert    *meta_alert,
++        gboolean      chosen,
++        unsigned int  index,
++        const char   *field,
++        gpointer      user_data)
++{
++  MetaWaylandKestrelAlert *alert = user_data;
++
++  if (chosen)
++    kestrel_alert_v1_send_chosen (alert->resource, index, field);
++  else
++    kestrel_alert_v1_send_cancelled (alert->resource);
++}
++
++static void
++alert_destructor (struct wl_resource *resource)
++{
++  MetaWaylandKestrelAlert *alert = wl_resource_get_user_data (resource);
++
++  meta_alert_dismiss (alert->alert);
++  g_object_unref (alert->alert);
++  g_clear_weak_pointer (&alert->parent);
++  g_free (alert);
++}
++
++static void
++alert_destroy (struct wl_client   *client,
++               struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static void
++alert_set_title (struct wl_client   *client,
++                 struct wl_resource *resource,
++                 const char         *title)
++{
++  MetaWaylandKestrelAlert *alert = wl_resource_get_user_data (resource);
++
++  if (still_open (alert))
++    meta_alert_set_title (alert->alert, title);
++}
++
++static void
++alert_set_message (struct wl_client   *client,
++                   struct wl_resource *resource,
++                   const char         *message)
++{
++  MetaWaylandKestrelAlert *alert = wl_resource_get_user_data (resource);
++
++  if (still_open (alert))
++    meta_alert_set_message (alert->alert, message);
++}
++
++static void
++alert_add_button (struct wl_client   *client,
++                  struct wl_resource *resource,
++                  const char         *label,
++                  uint32_t            role)
++{
++  MetaWaylandKestrelAlert *alert = wl_resource_get_user_data (resource);
++
++  if (!still_open (alert))
++    return;
++
++  if (!kestrel_alert_v1_role_is_valid (role, wl_resource_get_version (resource)))
++    {
++      wl_resource_post_error (resource, KESTREL_ALERT_V1_ERROR_INVALID_ROLE,
++                              "%u isn't a kestrel_alert_v1 button role", role);
++      return;
++    }
++
++  if (meta_alert_get_n_buttons (alert->alert) == META_ALERT_MAX_BUTTONS)
++    {
++      wl_resource_post_error (resource, KESTREL_ALERT_V1_ERROR_TOO_MANY_BUTTONS,
++                              "a kestrel_alert_v1 has at most %d buttons",
++                              META_ALERT_MAX_BUTTONS);
++      return;
++    }
++
++  if ((role == KESTREL_ALERT_V1_ROLE_DEFAULT || role == KESTREL_ALERT_V1_ROLE_CANCEL) &&
++      meta_alert_has_button_role (alert->alert, (MetaAlertRole) role))
++    {
++      wl_resource_post_error (resource, KESTREL_ALERT_V1_ERROR_DUPLICATE_ROLE,
++                              "a kestrel_alert_v1 has only one %s button",
++                              role == KESTREL_ALERT_V1_ROLE_DEFAULT ? "default" : "cancel");
++      return;
++    }
++
++  meta_alert_add_button (alert->alert, label, (MetaAlertRole) role);
++}
++
++static void
++alert_set_field (struct wl_client   *client,
++                 struct wl_resource *resource,
++                 const char         *text,
++                 const char         *placeholder)
++{
++  MetaWaylandKestrelAlert *alert = wl_resource_get_user_data (resource);
++
++  if (still_open (alert))
++    meta_alert_set_field (alert->alert, text, placeholder);
++}
++
++static void
++alert_set_details (struct wl_client   *client,
++                   struct wl_resource *resource,
++                   const char         *text)
++{
++  MetaWaylandKestrelAlert *alert = wl_resource_get_user_data (resource);
++
++  if (still_open (alert))
++    meta_alert_set_details (alert->alert, text);
++}
++
++static void
++alert_set_titlebar_height (struct wl_client   *client,
++                           struct wl_resource *resource,
++                           uint32_t            height)
++{
++  MetaWaylandKestrelAlert *alert = wl_resource_get_user_data (resource);
++
++  if (still_open (alert))
++    meta_alert_set_titlebar_height (alert->alert, MIN (height, G_MAXINT));
++}
++
++static void
++alert_show (struct wl_client   *client,
++            struct wl_resource *resource)
++{
++  MetaWaylandKestrelAlert *alert = wl_resource_get_user_data (resource);
++
++  if (!still_open (alert))
++    return;
++
++  if (meta_alert_get_n_buttons (alert->alert) == 0)
++    {
++      wl_resource_post_error (resource, KESTREL_ALERT_V1_ERROR_NO_BUTTONS,
++                              "a kestrel_alert_v1 needs a button");
++      return;
++    }
++
++  alert->shown = TRUE;
++  meta_alert_set_parent (alert->alert, parent_window (alert));
++  g_clear_weak_pointer (&alert->parent);
++  meta_display_request_alert (alert->display, alert->alert);
++}
++
++static const struct kestrel_alert_v1_interface meta_wayland_kestrel_alert_interface = {
++  alert_destroy,
++  alert_set_title,
++  alert_set_message,
++  alert_add_button,
++  alert_set_field,
++  alert_set_details,
++  alert_set_titlebar_height,
++  alert_show,
++};
++
++static void
++alert_manager_destroy (struct wl_client   *client,
++                       struct wl_resource *resource)
++{
++  wl_resource_destroy (resource);
++}
++
++static void
++alert_manager_get_alert (struct wl_client   *client,
++                         struct wl_resource *resource,
++                         uint32_t            id,
++                         struct wl_resource *parent_resource)
++{
++  MetaWaylandCompositor *compositor = wl_resource_get_user_data (resource);
++  MetaWaylandKestrelAlert *alert;
++  pid_t pid;
++
++  wl_client_get_credentials (client, &pid, NULL, NULL);
++
++  alert = g_new0 (MetaWaylandKestrelAlert, 1);
++  alert->display = meta_context_get_display (compositor->context);
++  alert->resource = wl_resource_create (client, &kestrel_alert_v1_interface,
++                                        wl_resource_get_version (resource), id);
++  alert->alert = meta_alert_new (pid,
++                                 meta_wayland_client_is_sandboxed (client) ?
++                                 meta_wayland_client_get_sandboxed_app_id (client) : NULL,
++                                 answer, alert);
++  if (parent_resource)
++    g_set_weak_pointer (&alert->parent, wl_resource_get_user_data (parent_resource));
++
++  wl_resource_set_implementation (alert->resource,
++                                  &meta_wayland_kestrel_alert_interface,
++                                  alert, alert_destructor);
++}
++
++static const struct kestrel_alert_manager_v1_interface
++  meta_wayland_kestrel_alert_manager_interface = {
++  alert_manager_destroy,
++  alert_manager_get_alert,
++};
++
++static void
++bind_kestrel_alert_manager (struct wl_client *client,
++                            void             *data,
++                            uint32_t          version,
++                            uint32_t          id)
++{
++  struct wl_resource *resource;
++
++  resource = wl_resource_create (client, &kestrel_alert_manager_v1_interface,
++                                 version, id);
++  wl_resource_set_implementation (resource,
++                                  &meta_wayland_kestrel_alert_manager_interface,
++                                  data, NULL);
++}
++
++void
++meta_wayland_init_kestrel_alert (MetaWaylandCompositor *compositor)
++{
++  if (!wl_global_create (compositor->wayland_display,
++                         &kestrel_alert_manager_v1_interface,
++                         META_KESTREL_ALERT_V1_VERSION,
++                         compositor, bind_kestrel_alert_manager))
++    g_error ("Failed to register a global kestrel-alert object");
++}
+diff --git a/src/wayland/meta-wayland-kestrel-alert.h b/src/wayland/meta-wayland-kestrel-alert.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..32eecf5296f92672823f01a6d775fede1583c6b7
+--- /dev/null
++++ b/src/wayland/meta-wayland-kestrel-alert.h
+@@ -0,0 +1,22 @@
++/*
++ * Copyright (C) 2026 Lantharos
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++#pragma once
++
++#include "wayland/meta-wayland.h"
++
++void meta_wayland_init_kestrel_alert (MetaWaylandCompositor *compositor);
+diff --git a/src/wayland/meta-wayland-versions.h b/src/wayland/meta-wayland-versions.h
+index 495e6951f898cffe2f44d50def1de5c1fb717abd..bed1f2508a5a458e2c26e5260f114697e7c92d50 100644
+--- a/src/wayland/meta-wayland-versions.h
++++ b/src/wayland/meta-wayland-versions.h
+@@ -78,6 +78,7 @@
+ #define META_EXT_IMAGE_COPY_CAPTURE_V1_VERSION 1
+ #define META_ZWLR_LAYER_SHELL_V1_VERSION 5
+ #define META_KESTREL_GLASS_V1_VERSION 1
++#define META_KESTREL_ALERT_V1_VERSION 1
+ #define META_ZXDG_DECORATION_MANAGER_V1_VERSION 2
+ #define META_EXT_IDLE_NOTIFIER_V1_VERSION 2
+ #define META_EXT_DATA_CONTROL_MANAGER_V1_VERSION 1
+diff --git a/src/wayland/meta-wayland.c b/src/wayland/meta-wayland.c
+index 8b84a6252d73350803b6eb00c6567923e339d962..3aebeaf948fac833dcd9c6f79e2745e9b8071794 100644
+--- a/src/wayland/meta-wayland.c
++++ b/src/wayland/meta-wayland.c
+@@ -72,6 +72,7 @@
+ #include "wayland/meta-wayland-transaction.h"
+ #include "wayland/meta-wayland-xdg-dialog.h"
+ #include "wayland/meta-wayland-toplevel-icon.h"
++#include "wayland/meta-wayland-kestrel-alert.h"
+ #include "wayland/meta-wayland-kestrel-glass.h"
+ #include "wayland/meta-wayland-kestrel-window.h"
+ #include "wayland/meta-wayland-foreign-toplevel-list.h"
+@@ -1050,6 +1051,7 @@ meta_wayland_compositor_new (MetaContext *context)
+   meta_wayland_init_image_copy_capture (compositor);
+   meta_wayland_init_layer_shell (compositor);
+   meta_wayland_init_kestrel_glass (compositor);
++  meta_wayland_init_kestrel_alert (compositor);
+   meta_wayland_init_xdg_decoration (compositor);
+   meta_wayland_init_fixes (compositor);
+ 
+diff --git a/src/wayland/protocol/kestrel-alert-v1.xml b/src/wayland/protocol/kestrel-alert-v1.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..9a6a3e784ce797ac9aac7d4fa520c4c56f05b47c
+--- /dev/null
++++ b/src/wayland/protocol/kestrel-alert-v1.xml
+@@ -0,0 +1,191 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<protocol name="kestrel_alert_v1">
++  <copyright>
++    Copyright © 2026 Lantharos
++
++    Permission is hereby granted, free of charge, to any person obtaining a
++    copy of this software and associated documentation files (the "Software"),
++    to deal in the Software without restriction, including without limitation
++    the rights to use, copy, modify, merge, publish, distribute, sublicense,
++    and/or sell copies of the Software, and to permit persons to whom the
++    Software is furnished to do so, subject to the following conditions:
++
++    The above copyright notice and this permission notice (including the next
++    paragraph) shall be included in all copies or substantial portions of the
++    Software.
++
++    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
++    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
++    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
++    DEALINGS IN THE SOFTWARE.
++  </copyright>
++
++  <interface name="kestrel_alert_manager_v1" version="1">
++    <description summary="alerts the desktop draws for a client">
++      Lets a client ask a question or report a problem through an alert the
++      desktop draws: a title, a message, up to six buttons and, if needed, a
++      text field or a block of details. The desktop places and styles it, and
++      tells the client which button was chosen.
++
++      An alert with a parent toplevel is a sheet on that window: the window
++      is dimmed and takes no input until the alert is answered, while the
++      client's other windows keep working. An alert without a parent stands
++      on its own in the middle of the screen, with its own place in the
++      taskbar.
++
++      Sandboxed clients see this global too.
++    </description>
++
++    <request name="destroy" type="destructor">
++      <description summary="destroy the manager">
++        Destroying the manager leaves alerts it created intact.
++      </description>
++    </request>
++
++    <request name="get_alert">
++      <description summary="create an alert">
++        Creates an alert, empty and hidden until it is shown. With a parent,
++        the alert is a sheet on that toplevel. Only one sheet is up on a
++        window at a time: an alert shown while another is up on the same
++        parent waits until that one is answered or destroyed.
++      </description>
++      <arg name="id" type="new_id" interface="kestrel_alert_v1"/>
++      <arg name="parent" type="object" interface="xdg_toplevel"
++           allow-null="true"/>
++    </request>
++  </interface>
++
++  <interface name="kestrel_alert_v1" version="1">
++    <description summary="one alert">
++      The client describes the alert with the set and add requests, then
++      sends show. Nothing appears before show, and nothing about the alert
++      can change after it: every request but destroy is then an
++      already_shown error.
++
++      Once shown, the alert sends exactly one chosen or cancelled event,
++      after which it is gone from the screen and the client should destroy
++      it.
++    </description>
++
++    <enum name="error">
++      <entry name="already_shown" value="0"
++             summary="the alert was changed after show"/>
++      <entry name="no_buttons" value="1"
++             summary="show was sent without any buttons"/>
++      <entry name="too_many_buttons" value="2"
++             summary="more than six buttons were added"/>
++      <entry name="duplicate_role" value="3"
++             summary="a second default or cancel button was added"/>
++      <entry name="invalid_role" value="4"
++             summary="a button's role isn't one of the roles listed"/>
++    </enum>
++
++    <enum name="role">
++      <description summary="what a button does">
++        The role decides how a button looks and which keys press it. The
++        desktop places the buttons, keeping the order they were added in.
++      </description>
++      <entry name="normal" value="0" summary="an ordinary button"/>
++      <entry name="default" value="1"
++             summary="the main answer, drawn as such and chosen with Enter"/>
++      <entry name="cancel" value="2"
++             summary="the answer that changes nothing, chosen with Escape"/>
++      <entry name="destructive" value="3"
++             summary="an answer that loses data, drawn as a warning"/>
++    </enum>
++
++    <request name="destroy" type="destructor">
++      <description summary="take the alert away">
++        Takes the alert off the screen if it's still up, without sending an
++        event.
++      </description>
++    </request>
++
++    <request name="set_title">
++      <description summary="say what the alert is about">
++        A short sentence or question, shown large at the top.
++      </description>
++      <arg name="title" type="string"/>
++    </request>
++
++    <request name="set_message">
++      <description summary="explain the alert">
++        A sentence or two under the title.
++      </description>
++      <arg name="message" type="string"/>
++    </request>
++
++    <request name="add_button">
++      <description summary="add a button">
++        Adds a button after the ones already added. An alert has at least
++        one button and at most six. At most one button has the default role
++        and at most one the cancel role; a second is a duplicate_role error.
++        A chosen event names a button by its position, counting from 0 in
++        the order they were added.
++      </description>
++      <arg name="label" type="string"/>
++      <arg name="role" type="uint" enum="role"/>
++    </request>
++
++    <request name="set_field">
++      <description summary="ask for a line of text">
++        Adds a single-line text field above the buttons, holding text at the
++        start with all of it selected, and showing placeholder while it's
++        empty. Its text comes back with the chosen event. Enter in the field
++        chooses the default button, if there is one.
++      </description>
++      <arg name="text" type="string"/>
++      <arg name="placeholder" type="string"/>
++    </request>
++
++    <request name="set_details">
++      <description summary="add text people can look into">
++        Adds a Details toggle that shows the text in a scrolling,
++        selectable block of monospace type, for logs and error output. It
++        starts closed.
++      </description>
++      <arg name="text" type="string"/>
++    </request>
++
++    <request name="set_titlebar_height">
++      <description summary="say where the parent's titlebar ends">
++        For a client that draws its parent's titlebar itself: how far, in
++        the parent's surface coordinates, the titlebar reaches down from the
++        top of the window geometry. The sheet comes out from under it, and
++        the titlebar isn't dimmed. Without it, the sheet comes out from under
++        the desktop's own titlebar, or from the top edge of a window that has
++        none. It has no effect on an alert without a parent.
++      </description>
++      <arg name="height" type="uint"/>
++    </request>
++
++    <request name="show">
++      <description summary="show the alert">
++        Shows the alert as described so far. Showing an alert without
++        buttons is a no_buttons error. If the parent toplevel isn't mapped
++        or has been destroyed by the time of show, the alert stands on its
++        own instead.
++      </description>
++    </request>
++
++    <event name="chosen">
++      <description summary="a button was chosen">
++        The person chose the button at index. field holds the text field's
++        text, and is empty when the alert has no field.
++      </description>
++      <arg name="index" type="uint"/>
++      <arg name="field" type="string"/>
++    </event>
++
++    <event name="cancelled">
++      <description summary="the alert went away unanswered">
++        The person pressed Escape, the parent window closed, or the desktop
++        took the alert away. An alert with a cancel button sends chosen with
++        that button for Escape instead.
++      </description>
++    </event>
++  </interface>
++</protocol>

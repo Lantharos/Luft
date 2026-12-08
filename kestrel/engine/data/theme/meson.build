@@ -38,6 +38,7 @@ theme_sources = files([
   'kestrel/_base.scss',
   'kestrel/_desktop.scss',
   'kestrel/_dialogs.scss',
+  'kestrel/_alerts.scss',
   'kestrel/_extensions.scss',
   'kestrel/_gust.scss',
   'kestrel/_kestrel.scss',

@@ -24,6 +24,7 @@ import * as DND from '../../../shared/popups/dnd.js';
 import { launch } from '../../../shared/apps/launch.js';
 import { frameOnPixels, pixelScale, whenPixelScaleChanges, type PixelFrame } from '../../../shared/display/graphics.js';
 import { allowsApp } from '../../../system/confinement.js';
+import { alertingApps } from '../../windows/alerts/alertingApps.js';
 
 const DOT_SIZE = 4;
 const DOT_GAP = 3;
@@ -439,7 +440,7 @@ export class Taskbar {
     this.previews.close();
     if (this.tracker.focus_app === app && windows.length === 1) windows[0].minimize();
     else if (windows.length === 1) this.activateWindow(windows[0]);
-    else {
+    else if (!alertingApps.focus(app)) {
       launchHistory.record(appKey(app.id));
       this.open(app);
     }

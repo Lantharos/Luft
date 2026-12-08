@@ -16,6 +16,8 @@
 #include <glib/gi18n-lib.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <meta/meta-context.h>
+#include <meta/meta-multi-texture.h>
+#include <meta/meta-shaped-texture.h>
 
 #include <locale.h>
 #include <unicode/ucal.h>
@@ -182,6 +184,61 @@ shell_util_paint_offscreen (ClutterActor *actor)
 out:
   if (!was_visible)
     clutter_actor_hide (actor);
+}
+
+/**
+ * shell_util_get_window_color:
+ * @actor: a #MetaWindowActor
+ * @x: horizontal position, in actor coordinates
+ * @y: vertical position, in actor coordinates
+ * @color: (out caller-allocates): the colour the window shows there
+ *
+ * Reads one pixel of the window's own picture, whatever covers it on
+ * screen.
+ *
+ * Returns: whether the window has drawn a picture to read
+ */
+gboolean
+shell_util_get_window_color (MetaWindowActor *actor,
+                             float            x,
+                             float            y,
+                             CoglColor       *color)
+{
+  MetaMultiTexture *picture = meta_shaped_texture_get_texture (meta_window_actor_get_texture (actor));
+  CoglTexture *source;
+  CoglContext *cogl;
+  g_autoptr (CoglTexture) target = NULL;
+  g_autoptr (CoglOffscreen) offscreen = NULL;
+  g_autoptr (CoglPipeline) pipeline = NULL;
+  float width, height, s, t;
+  uint8_t pixel[4];
+
+  if (!picture || meta_multi_texture_get_n_planes (picture) != 1)
+    return FALSE;
+  source = meta_multi_texture_get_plane (picture, 0);
+  clutter_actor_get_size (CLUTTER_ACTOR (actor), &width, &height);
+  if (!source || x < 0 || y < 0 || x >= width || y >= height)
+    return FALSE;
+
+  cogl = cogl_texture_get_context (source);
+  target = cogl_texture_2d_new_with_size (cogl, 1, 1);
+  offscreen = cogl_offscreen_new_with_texture (target);
+  if (!cogl_framebuffer_allocate (COGL_FRAMEBUFFER (offscreen), NULL))
+    return FALSE;
+
+  pipeline = cogl_pipeline_new (cogl);
+  cogl_pipeline_set_layer_texture (pipeline, 0, source);
+  cogl_pipeline_set_layer_filters (pipeline, 0, COGL_PIPELINE_FILTER_NEAREST, COGL_PIPELINE_FILTER_NEAREST);
+  s = (floorf (x) + 0.5f) / width;
+  t = (floorf (y) + 0.5f) / height;
+  cogl_framebuffer_draw_textured_rectangle (COGL_FRAMEBUFFER (offscreen), pipeline,
+                                            -1, 1, 1, -1,
+                                            s, t, s, t);
+  cogl_framebuffer_read_pixels (COGL_FRAMEBUFFER (offscreen), 0, 0, 1, 1,
+                                COGL_PIXEL_FORMAT_RGBA_8888, pixel);
+
+  *color = (CoglColor) { pixel[0], pixel[1], pixel[2], 255 };
+  return TRUE;
 }
 
 /**

@@ -15,6 +15,11 @@ void     shell_util_set_hidden_from_pick       (ClutterActor     *actor,
 
 void     shell_util_paint_offscreen            (ClutterActor     *actor);
 
+gboolean shell_util_get_window_color           (MetaWindowActor  *actor,
+                                                float             x,
+                                                float             y,
+                                                CoglColor        *color);
+
 int      shell_util_get_week_start             (const char *locale);
 
 

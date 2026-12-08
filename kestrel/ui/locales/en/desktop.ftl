@@ -356,3 +356,7 @@ desktop-icons-rename-failed = Couldn't rename { $name }
 desktop-icons-copy-failed = Couldn't copy or move the files
 desktop-icons-trash-failed = Couldn't move the files to the trash
 desktop-icons-new-folder-failed = Couldn't make a new folder
+
+## Alerts apps show over their windows
+
+alert-details = Details

@@ -54,6 +54,18 @@ export namespace Meta {
      */
 
 
+    export namespace AlertRole {
+        export const $gtype: GObject.GType<AlertRole>;
+    }
+
+    enum AlertRole {
+        NORMAL = 0,
+        DEFAULT = 1,
+        CANCEL = 2,
+        DESTRUCTIVE = 3,
+    }
+
+
     export namespace ButtonFunction {
         export const $gtype: GObject.GType<ButtonFunction>;
     }
@@ -1010,6 +1022,77 @@ export namespace Meta {
         HORIZONTAL = 1,
         VERTICAL = 2,
         BOTH = 3,
+    }
+
+
+    namespace Alert {
+        // Signal signatures
+        interface SignalSignatures extends GObject.Object.SignalSignatures {
+            /** @signal */
+            dismissed: () => void;
+        }
+
+        // Constructor properties interface
+        interface ConstructorProps extends GObject.Object.ConstructorProps {}
+    }
+
+    class Alert extends GObject.Object {
+        static $gtype: GObject.GType<Alert>;
+
+        /**
+         * Compile-time signal type information.
+         *
+         * This instance property is generated only for TypeScript type checking.
+         * It is not defined at runtime and should not be accessed in JS code.
+         * @internal
+         */
+        $signals: Alert.SignalSignatures;
+
+        // Constructors
+        constructor(properties?: Partial<Alert.ConstructorProps>, ...args: any[]);
+
+        _init(...args: any[]): void;
+
+        // Signals
+        /** @signal */
+        connect<K extends keyof Alert.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, Alert.SignalSignatures[K]>): number;
+
+        /** @signal */
+        connect_after<K extends keyof Alert.SignalSignatures>(signal: K, callback: GObject.SignalCallback<this, Alert.SignalSignatures[K]>): number;
+
+        /** @signal */
+        emit<K extends keyof Alert.SignalSignatures>(signal: K, ...args: GObject.GjsParameters<Alert.SignalSignatures[K]>): void;
+
+        // Methods
+        cancel(): void;
+
+        choose(index: number, field: string | null): void;
+
+        get_app_id(): string | null;
+
+        get_button_label(index: number): string;
+
+        get_button_role(index: number): AlertRole;
+
+        get_details(): string | null;
+
+        get_field_placeholder(): string | null;
+
+        get_field_text(): string | null;
+
+        get_message(): string;
+
+        get_n_buttons(): number;
+
+        get_parent(): Window | null;
+
+        get_pid(): number;
+
+        get_title(): string;
+
+        get_titlebar_height(): number;
+
+        has_field(): boolean;
     }
 
 
@@ -2215,6 +2298,8 @@ export namespace Meta {
             "accelerator-activated": (object: number, p0: Clutter.InputDevice, p1: number) => void;
             /** @signal */
             "accelerator-deactivated": (object: number, p0: Clutter.InputDevice, p1: number) => void;
+            /** @signal */
+            "alert-requested": (alert: Alert) => void;
             /** @signal */
             bell: (window: Window | null) => boolean | void;
             /** @signal */
@@ -4999,6 +5084,8 @@ export namespace Meta {
         redirect_windows(display: Display): void;
     }
 
+
+    type AlertClass = typeof Alert;
 
     type BackendClass = typeof Backend;
 

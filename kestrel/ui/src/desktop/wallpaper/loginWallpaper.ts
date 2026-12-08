@@ -18,6 +18,7 @@ export class LoginWallpaper {
   private readonly signals: [Gio.Settings, number][];
   private readonly unwatchLook: () => void;
   private timer = 0;
+  private shuffling = '';
 
   constructor() {
     const watch = (settings: Gio.Settings, keys: string[]) =>
@@ -25,7 +26,7 @@ export class LoginWallpaper {
     this.signals = [
       ...watch(this.background, ['picture-uri', 'picture-uri-dark']),
       ...watch(this.interfaceSettings, ['color-scheme']),
-      ...watch(this.kestrel, ['wallpaper-focus', 'wallpaper-focus-dark', 'dark-schedule', 'dark-schedule-from', 'dark-schedule-to', 'rounded-window-corners']),
+      ...watch(this.kestrel, ['wallpaper-shuffle', 'wallpaper-focus', 'wallpaper-focus-dark', 'dark-schedule', 'dark-schedule-from', 'dark-schedule-to', 'rounded-window-corners']),
       ...watch(this.nightLight, ['last-coordinates']),
     ];
     this.unwatchLook = this.look.watch(() => this.schedule());
@@ -44,10 +45,14 @@ export class LoginWallpaper {
   private sync(): void {
     const { look } = this.look;
     const picture = pictureFile(look);
-    sendToLoginScreen('SetAppearance', picture ? [[picture, CENTER], [picture, CENTER]] : [
-      [Gio.File.new_for_uri(this.background.get_string('picture-uri')), this.kestrel.get_value('wallpaper-focus')],
-      [Gio.File.new_for_uri(this.background.get_string('picture-uri-dark')), this.kestrel.get_value('wallpaper-focus-dark')],
-    ], 'login-wallpaper', 'wallpaper');
+    const shuffling = picture ? '' : this.kestrel.get_string('wallpaper-shuffle');
+    if (!shuffling || shuffling !== this.shuffling) {
+      sendToLoginScreen('SetAppearance', picture ? [[picture, CENTER], [picture, CENTER]] : [
+        [Gio.File.new_for_uri(this.background.get_string('picture-uri')), this.kestrel.get_value('wallpaper-focus')],
+        [Gio.File.new_for_uri(this.background.get_string('picture-uri-dark')), this.kestrel.get_value('wallpaper-focus-dark')],
+      ], 'login-wallpaper', 'wallpaper');
+    }
+    this.shuffling = shuffling;
     const style = this.interfaceSettings.get_string('color-scheme') === 'prefer-dark' ? 'dark' : 'light';
     const schedule = this.kestrel.get_string('dark-schedule');
     const window: [number, number] = [this.kestrel.get_double('dark-schedule-from'), this.kestrel.get_double('dark-schedule-to')];

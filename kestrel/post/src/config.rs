@@ -39,12 +39,19 @@ pub struct Config {
 
 impl Config {
     pub fn alias(&self, computer: &str) -> String {
-        self.alias.clone().filter(|alias| !alias.trim().is_empty()).unwrap_or_else(|| computer.to_owned())
+        self.alias
+            .clone()
+            .filter(|alias| !alias.trim().is_empty())
+            .unwrap_or_else(|| computer.to_owned())
     }
 
     pub fn folder(&self) -> PathBuf {
         self.folder.clone().unwrap_or_else(|| {
-            dirs::download_dir().unwrap_or_else(|| dirs::home_dir().expect("people have a home folder").join("Downloads"))
+            dirs::download_dir().unwrap_or_else(|| {
+                dirs::home_dir()
+                    .expect("people have a home folder")
+                    .join("Downloads")
+            })
         })
     }
 
@@ -68,5 +75,9 @@ pub async fn computer_name(system: Option<&zbus::Connection>) -> String {
         }
         hostnamed.get_property::<String>("Hostname").await
     };
-    named.await.ok().filter(|name: &String| !name.is_empty() && name != "localhost").unwrap_or_else(|| "Luft".into())
+    named
+        .await
+        .ok()
+        .filter(|name: &String| !name.is_empty() && name != "localhost")
+        .unwrap_or_else(|| "Luft".into())
 }

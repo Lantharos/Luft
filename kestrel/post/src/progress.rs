@@ -32,7 +32,11 @@ impl Transfer {
         });
     }
 
-    pub async fn report_until_stopped_or_stalled(&self, link: &Link, mut stop: watch::Receiver<bool>) -> bool {
+    pub async fn report_until_stopped_or_stalled(
+        &self,
+        link: &Link,
+        mut stop: watch::Receiver<bool>,
+    ) -> bool {
         let mut ticks = interval(EVERY);
         ticks.set_missed_tick_behavior(MissedTickBehavior::Delay);
         let mut last = (u64::MAX, Instant::now());

@@ -26,11 +26,16 @@ impl Multicast {
         socket.set_multicast_ttl_v4(1)?;
         socket.set_nonblocking(true)?;
         socket.bind(&SocketAddr::from(SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, PORT)).into())?;
-        Ok(Self { socket: UdpSocket::from_std(socket.into())?, joined: Mutex::default(), sending: Default::default() })
+        Ok(Self {
+            socket: UdpSocket::from_std(socket.into())?,
+            joined: Mutex::default(),
+            sending: Default::default(),
+        })
     }
 
     pub fn follow(&self, home: &HashSet<String>) -> bool {
-        let current: HashSet<Ipv4Addr> = interfaces::multicast_addresses(home).into_iter().collect();
+        let current: HashSet<Ipv4Addr> =
+            interfaces::multicast_addresses(home).into_iter().collect();
         let mut joined = self.joined.lock().unwrap();
         joined.retain(|address| {
             let home = current.contains(address);
@@ -60,7 +65,10 @@ impl Multicast {
         let _one_at_a_time = self.sending.lock().await;
         let addresses: Vec<Ipv4Addr> = self.joined.lock().unwrap().iter().copied().collect();
         for address in addresses {
-            if SockRef::from(&self.socket).set_multicast_if_v4(&address).is_ok() {
+            if SockRef::from(&self.socket)
+                .set_multicast_if_v4(&address)
+                .is_ok()
+            {
                 let _ = self.socket.send_to(message, (GROUP, PORT)).await;
             }
         }

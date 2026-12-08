@@ -31,11 +31,21 @@ impl From<io::Error> for Failure {
     }
 }
 
-pub async fn save(folder: &Path, file: &FileDto, body: Incoming, done: &AtomicU64, stop: watch::Receiver<bool>) -> Result<PathBuf, Failure> {
+pub async fn save(
+    folder: &Path,
+    file: &FileDto,
+    body: Incoming,
+    done: &AtomicU64,
+    stop: watch::Receiver<bool>,
+) -> Result<PathBuf, Failure> {
     let wanted = folder.join(path_inside_folder(&file.file_name));
     let parent = wanted.parent().unwrap_or(folder);
     fs::create_dir_all(parent).await?;
-    let partial = parent.join(format!(".{}.{}.part", wanted.file_name().unwrap_or_default().to_string_lossy(), random_id()));
+    let partial = parent.join(format!(
+        ".{}.{}.part",
+        wanted.file_name().unwrap_or_default().to_string_lossy(),
+        random_id()
+    ));
     let written = write(&partial, file, body, done, stop).await;
     let saved = match written {
         Ok(()) => move_without_overwriting(&partial, &wanted),
@@ -47,7 +57,13 @@ pub async fn save(folder: &Path, file: &FileDto, body: Incoming, done: &AtomicU6
     saved
 }
 
-async fn write(partial: &Path, file: &FileDto, mut body: Incoming, done: &AtomicU64, mut stop: watch::Receiver<bool>) -> Result<(), Failure> {
+async fn write(
+    partial: &Path,
+    file: &FileDto,
+    mut body: Incoming,
+    done: &AtomicU64,
+    mut stop: watch::Receiver<bool>,
+) -> Result<(), Failure> {
     let mut output = BufWriter::with_capacity(BUFFER, File::create(partial).await?);
     let mut hash = file.sha256.as_ref().map(|_| Sha256::new());
     let mut written = 0u64;
@@ -57,7 +73,9 @@ async fn write(partial: &Path, file: &FileDto, mut body: Incoming, done: &Atomic
             _ = stop.wait_for(|stopped| *stopped) => return Err(Failure::Stopped),
         };
         let Some(frame) = frame else { break };
-        let Ok(data) = frame.map_err(|_| Failure::Broken)?.into_data() else { continue };
+        let Ok(data) = frame.map_err(|_| Failure::Broken)?.into_data() else {
+            continue;
+        };
         written += data.len() as u64;
         if written > file.size {
             return Err(Failure::Broken);
@@ -72,7 +90,11 @@ async fn write(partial: &Path, file: &FileDto, mut body: Incoming, done: &Atomic
         return Err(Failure::Broken);
     }
     if let (Some(hash), Some(expected)) = (hash, &file.sha256) {
-        let actual: String = hash.finalize().iter().map(|byte| format!("{byte:02x}")).collect();
+        let actual: String = hash
+            .finalize()
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
         if !actual.eq_ignore_ascii_case(expected) {
             return Err(Failure::Checksum);
         }
@@ -82,14 +104,22 @@ async fn write(partial: &Path, file: &FileDto, mut body: Incoming, done: &Atomic
     if let Some(modified) = modified(file) {
         let _ = output.set_times(FileTimes::new().set_modified(modified));
     }
-    tokio::task::spawn_blocking(move || output.sync_all()).await.map_err(|_| Failure::Broken)??;
+    tokio::task::spawn_blocking(move || output.sync_all())
+        .await
+        .map_err(|_| Failure::Broken)??;
     Ok(())
 }
 
 fn move_without_overwriting(partial: &Path, wanted: &Path) -> Result<PathBuf, Failure> {
     for attempt in 1u32.. {
         let target = numbered(wanted, attempt);
-        match renameat2(AT_FDCWD, partial, AT_FDCWD, &target, RenameFlags::RENAME_NOREPLACE) {
+        match renameat2(
+            AT_FDCWD,
+            partial,
+            AT_FDCWD,
+            &target,
+            RenameFlags::RENAME_NOREPLACE,
+        ) {
             Ok(()) => return Ok(target),
             Err(Errno::EEXIST) => continue,
             Err(_) => return Err(Failure::Broken),
@@ -114,12 +144,18 @@ pub fn path_inside_folder(name: &str) -> PathBuf {
     let cleaned: PathBuf = Path::new(&name.replace('\\', "/").replace('\0', ""))
         .components()
         .filter_map(|component| match component {
-            Component::Normal(part) => Some(part.to_string_lossy().trim_start_matches('.').to_owned()),
+            Component::Normal(part) => {
+                Some(part.to_string_lossy().trim_start_matches('.').to_owned())
+            }
             _ => None,
         })
         .filter(|part| !part.is_empty())
         .collect();
-    if cleaned.as_os_str().is_empty() { PathBuf::from("file") } else { cleaned }
+    if cleaned.as_os_str().is_empty() {
+        PathBuf::from("file")
+    } else {
+        cleaned
+    }
 }
 
 fn modified(file: &FileDto) -> Option<SystemTime> {
@@ -133,11 +169,23 @@ mod tests {
 
     #[test]
     fn keeps_received_files_inside_the_folder() {
-        assert_eq!(path_inside_folder("../../.ssh/authorized_keys"), PathBuf::from("ssh/authorized_keys"));
-        assert_eq!(path_inside_folder(".config/autostart/run.desktop"), PathBuf::from("config/autostart/run.desktop"));
+        assert_eq!(
+            path_inside_folder("../../.ssh/authorized_keys"),
+            PathBuf::from("ssh/authorized_keys")
+        );
+        assert_eq!(
+            path_inside_folder(".config/autostart/run.desktop"),
+            PathBuf::from("config/autostart/run.desktop")
+        );
         assert_eq!(path_inside_folder("...hidden"), PathBuf::from("hidden"));
-        assert_eq!(path_inside_folder("/etc/passwd"), PathBuf::from("etc/passwd"));
-        assert_eq!(path_inside_folder("Photos\\2026\\cat.jpg"), PathBuf::from("Photos/2026/cat.jpg"));
+        assert_eq!(
+            path_inside_folder("/etc/passwd"),
+            PathBuf::from("etc/passwd")
+        );
+        assert_eq!(
+            path_inside_folder("Photos\\2026\\cat.jpg"),
+            PathBuf::from("Photos/2026/cat.jpg")
+        );
         assert_eq!(path_inside_folder(".."), PathBuf::from("file"));
     }
 

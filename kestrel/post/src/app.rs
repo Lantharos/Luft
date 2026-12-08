@@ -39,7 +39,12 @@ impl App {
             identity,
             computer_name,
             config: watch::Sender::new(Config::default()),
-            decided: watch::Sender::new(luft_policy::Policy::load().nearby_sharing.visible_to.map(Visibility::from)),
+            decided: watch::Sender::new(
+                luft_policy::Policy::load()
+                    .nearby_sharing
+                    .visible_to
+                    .map(Visibility::from),
+            ),
             home_interfaces: watch::Sender::default(),
             devices: Devices::new(),
             link,
@@ -54,7 +59,10 @@ impl App {
         let alias = config.alias(&self.computer_name);
         let renamed = alias != self.config.borrow().alias(&self.computer_name);
         let visible = self.visibility();
-        self.link.send(Event::Ready { alias, folder: config.folder() });
+        self.link.send(Event::Ready {
+            alias,
+            folder: config.folder(),
+        });
         self.config.send_replace(config);
         if renamed || visible != self.visibility() {
             self.scans.notify_one();
@@ -73,12 +81,19 @@ impl App {
     }
 
     pub fn presence(&self, announce: Option<bool>) -> Presence {
-        Presence { info: self.info(), port: PORT, protocol: Scheme::Https, announce }
+        Presence {
+            info: self.info(),
+            port: PORT,
+            protocol: Scheme::Https,
+            announce,
+        }
     }
 
     /// Who can find this computer: what the policy decides, or else what the person chose.
     pub fn visibility(&self) -> Visibility {
-        self.decided.borrow().unwrap_or(self.config.borrow().visibility)
+        self.decided
+            .borrow()
+            .unwrap_or(self.config.borrow().visibility)
     }
 
     pub fn decide(&self, decided: Option<Visibility>) {
@@ -94,7 +109,10 @@ impl App {
     }
 
     pub fn start_pairing(&self, pin: String) {
-        *self.pairing.lock().unwrap() = Some(Pairing { pin, until: Instant::now() + PAIRING_LASTS });
+        *self.pairing.lock().unwrap() = Some(Pairing {
+            pin,
+            until: Instant::now() + PAIRING_LASTS,
+        });
     }
 
     pub fn stop_pairing(&self) {
@@ -102,7 +120,12 @@ impl App {
     }
 
     pub fn pairing_pin(&self) -> Option<String> {
-        self.pairing.lock().unwrap().as_ref().filter(|pairing| Instant::now() < pairing.until).map(|pairing| pairing.pin.clone())
+        self.pairing
+            .lock()
+            .unwrap()
+            .as_ref()
+            .filter(|pairing| Instant::now() < pairing.until)
+            .map(|pairing| pairing.pin.clone())
     }
 
     pub fn announces_to_everyone(&self) -> bool {
@@ -114,7 +137,9 @@ impl App {
     }
 
     pub fn admits(&self, fingerprint: Option<&str>) -> bool {
-        self.announces_to_everyone() || (self.visibility() == Visibility::YourDevices && fingerprint.is_some_and(|fingerprint| self.trusts(fingerprint)))
+        self.announces_to_everyone()
+            || (self.visibility() == Visibility::YourDevices
+                && fingerprint.is_some_and(|fingerprint| self.trusts(fingerprint)))
     }
 }
 

@@ -13,11 +13,11 @@ use save::Failure;
 use tokio::sync::{oneshot, watch};
 
 use crate::app::{App, random_id};
-use crate::localsend::client::{self, Target};
 use crate::events::{Direction, Event, Offered as OfferedFile, Outcome, Peer, Stage};
-use crate::progress::Transfer;
+use crate::localsend::client::{self, Target};
 use crate::localsend::protocol::{FileDto, PrepareUpload, Prepared, Presence, Scheme};
 use crate::localsend::server::{self, Answer, Caller};
+use crate::progress::Transfer;
 
 const PIN_ATTEMPTS: u32 = 3;
 const TELL_SENDER_WITHIN: Duration = Duration::from_secs(5);
@@ -29,7 +29,11 @@ pub struct Inbox {
 }
 
 enum Session {
-    Offered { id: String, from: IpAddr, decide: oneshot::Sender<Decision> },
+    Offered {
+        id: String,
+        from: IpAddr,
+        decide: oneshot::Sender<Decision>,
+    },
     Active(Arc<Active>),
 }
 
@@ -64,7 +68,12 @@ enum State {
     Failed,
 }
 
-pub async fn prepare(app: &Arc<App>, caller: &Caller, query: &HashMap<String, String>, request: Request<Incoming>) -> Answer {
+pub async fn prepare(
+    app: &Arc<App>,
+    caller: &Caller,
+    query: &HashMap<String, String>,
+    request: Request<Incoming>,
+) -> Answer {
     let Ok(PrepareUpload { info, files }) = server::read::<PrepareUpload>(request).await else {
         return server::status(StatusCode::BAD_REQUEST);
     };
@@ -73,17 +82,26 @@ pub async fn prepare(app: &Arc<App>, caller: &Caller, query: &HashMap<String, St
     }
     let from = sender(caller, &info);
     let known = from.verified && app.trusts(&from.id);
-    let paired = match app.inbox.check_pin(app, caller.address.ip(), known, query.get("pin")) {
+    let paired = match app
+        .inbox
+        .check_pin(app, caller.address.ip(), known, query.get("pin"))
+    {
         Ok(paired) => paired && from.verified,
         Err(refused) => return server::status(refused),
     };
     if paired {
         app.stop_pairing();
-        app.link.send(Event::Paired { device: from.clone() });
+        app.link.send(Event::Paired {
+            device: from.clone(),
+        });
     }
     let trusted = known || paired;
     if let Some(text) = FileDto::message(&files) {
-        app.link.send(Event::Text { from, text: text.to_owned(), trusted });
+        app.link.send(Event::Text {
+            from,
+            text: text.to_owned(),
+            trusted,
+        });
         return server::status(StatusCode::NO_CONTENT);
     }
     let id = random_id();
@@ -93,16 +111,36 @@ pub async fn prepare(app: &Arc<App>, caller: &Caller, query: &HashMap<String, St
         if slot.is_some() {
             return server::status(StatusCode::CONFLICT);
         }
-        *slot = Some(Session::Offered { id: id.clone(), from: caller.address.ip(), decide });
+        *slot = Some(Session::Offered {
+            id: id.clone(),
+            from: caller.address.ip(),
+            decide,
+        });
     }
-    let waiting = WithdrawOnHangUp { app, id: &id, armed: true };
+    let waiting = WithdrawOnHangUp {
+        app,
+        id: &id,
+        armed: true,
+    };
     let size = files.values().map(|file| file.size).sum();
     if trusted {
         app.inbox.decide(&id, Decision::Accept);
     } else {
-        let mut offered: Vec<OfferedFile> = files.values().map(|file| OfferedFile { name: file.file_name.clone(), size: file.size, kind: file.file_type.clone() }).collect();
+        let mut offered: Vec<OfferedFile> = files
+            .values()
+            .map(|file| OfferedFile {
+                name: file.file_name.clone(),
+                size: file.size,
+                kind: file.file_type.clone(),
+            })
+            .collect();
         offered.sort_by(|a, b| a.name.cmp(&b.name));
-        app.link.send(Event::Offer { id: id.clone(), from: from.clone(), files: offered, size });
+        app.link.send(Event::Offer {
+            id: id.clone(),
+            from: from.clone(),
+            files: offered,
+            size,
+        });
     }
     let decision = decision.await.unwrap_or(Decision::Withdrawn);
     waiting.disarm();
@@ -114,21 +152,46 @@ pub async fn prepare(app: &Arc<App>, caller: &Caller, query: &HashMap<String, St
 
 fn sender(caller: &Caller, info: &Presence) -> Peer {
     Peer {
-        id: caller.fingerprint.clone().unwrap_or_else(|| info.info.fingerprint.to_ascii_uppercase()),
+        id: caller
+            .fingerprint
+            .clone()
+            .unwrap_or_else(|| info.info.fingerprint.to_ascii_uppercase()),
         alias: info.info.alias.clone(),
-        kind: info.info.device_type.clone().unwrap_or_else(|| "desktop".into()),
+        kind: info
+            .info
+            .device_type
+            .clone()
+            .unwrap_or_else(|| "desktop".into()),
         model: info.info.device_model.clone().unwrap_or_default(),
         verified: caller.fingerprint.is_some(),
     }
 }
 
-fn accept(app: &Arc<App>, caller: &Caller, info: &Presence, from: Peer, id: String, files: HashMap<String, FileDto>, size: u64) -> Answer {
-    let tokens: HashMap<String, String> = files.keys().map(|file| (file.clone(), random_id())).collect();
+fn accept(
+    app: &Arc<App>,
+    caller: &Caller,
+    info: &Presence,
+    from: Peer,
+    id: String,
+    files: HashMap<String, FileDto>,
+    size: u64,
+) -> Answer {
+    let tokens: HashMap<String, String> = files
+        .keys()
+        .map(|file| (file.clone(), random_id()))
+        .collect();
     let entries = files
         .into_iter()
         .map(|(key, file)| {
             let token = tokens[&key].clone();
-            (key, Entry { file, token, state: State::Waiting })
+            (
+                key,
+                Entry {
+                    file,
+                    token,
+                    state: State::Waiting,
+                },
+            )
         })
         .collect::<HashMap<_, _>>();
     let active = Arc::new(Active {
@@ -141,7 +204,11 @@ fn accept(app: &Arc<App>, caller: &Caller, info: &Presence, from: Peer, id: Stri
             done: Arc::new(AtomicU64::new(0)),
         },
         from: caller.address.ip(),
-        sender: Target { address: SocketAddr::new(caller.address.ip(), info.port), scheme: info.protocol, fingerprint: None },
+        sender: Target {
+            address: SocketAddr::new(caller.address.ip(), info.port),
+            scheme: info.protocol,
+            fingerprint: None,
+        },
         sender_fingerprint: (info.protocol == Scheme::Https).then_some(from.id),
         folder: app.config.borrow().folder(),
         files: Mutex::new(entries),
@@ -152,34 +219,68 @@ fn accept(app: &Arc<App>, caller: &Caller, info: &Presence, from: Peer, id: Stri
     active.transfer.tell(&app.link, Stage::Moving);
     let (watcher, app_for_watcher) = (active.clone(), app.clone());
     tokio::spawn(async move {
-        if !watcher.transfer.report_until_stopped_or_stalled(&app_for_watcher.link, watcher.stop.subscribe()).await {
-            app_for_watcher.inbox.end_once(&app_for_watcher, &watcher, Outcome::Failed);
+        if !watcher
+            .transfer
+            .report_until_stopped_or_stalled(&app_for_watcher.link, watcher.stop.subscribe())
+            .await
+        {
+            app_for_watcher
+                .inbox
+                .end_once(&app_for_watcher, &watcher, Outcome::Failed);
         }
     });
-    server::json(&Prepared { session_id: id, files: tokens })
+    server::json(&Prepared {
+        session_id: id,
+        files: tokens,
+    })
 }
 
-pub async fn upload(app: &Arc<App>, caller: &Caller, query: &HashMap<String, String>, request: Request<Incoming>) -> Answer {
-    let (Some(session), Some(file), Some(token)) = (query.get("sessionId"), query.get("fileId"), query.get("token")) else {
+pub async fn upload(
+    app: &Arc<App>,
+    caller: &Caller,
+    query: &HashMap<String, String>,
+    request: Request<Incoming>,
+) -> Answer {
+    let (Some(session), Some(file), Some(token)) = (
+        query.get("sessionId"),
+        query.get("fileId"),
+        query.get("token"),
+    ) else {
         return server::status(StatusCode::BAD_REQUEST);
     };
-    let Some((active, dto)) = app.inbox.start_file(caller.address.ip(), session, file, token) else {
+    let Some((active, dto)) = app
+        .inbox
+        .start_file(caller.address.ip(), session, file, token)
+    else {
         return server::status(StatusCode::FORBIDDEN);
     };
-    let saved = save::save(&active.folder, &dto, request.into_body(), &active.transfer.done, active.stop.subscribe()).await;
+    let saved = save::save(
+        &active.folder,
+        &dto,
+        request.into_body(),
+        &active.transfer.done,
+        active.stop.subscribe(),
+    )
+    .await;
     let answer = match &saved {
         Ok(_) => StatusCode::OK,
         Err(Failure::Checksum) => StatusCode::UNPROCESSABLE_ENTITY,
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR,
     };
-    let state = if saved.is_ok() { State::Saved } else { State::Failed };
+    let state = if saved.is_ok() {
+        State::Saved
+    } else {
+        State::Failed
+    };
     if let Ok(path) = saved {
         active.saved.lock().unwrap().push(path);
     }
     let finished = {
         let mut files = active.files.lock().unwrap();
         files.get_mut(file).expect("the file was offered").state = state;
-        files.values().all(|entry| matches!(entry.state, State::Saved | State::Failed))
+        files
+            .values()
+            .all(|entry| matches!(entry.state, State::Saved | State::Failed))
             .then(|| files.values().all(|entry| entry.state == State::Saved))
     };
     match finished {
@@ -225,7 +326,13 @@ impl Inbox {
         self.pin_attempts.lock().unwrap().clear();
     }
 
-    fn check_pin(&self, app: &App, from: IpAddr, known: bool, given: Option<&String>) -> Result<bool, StatusCode> {
+    fn check_pin(
+        &self,
+        app: &App,
+        from: IpAddr,
+        known: bool,
+        given: Option<&String>,
+    ) -> Result<bool, StatusCode> {
         let Some(pin) = app.pairing_pin().filter(|_| !known) else {
             return Ok(false);
         };
@@ -252,7 +359,9 @@ impl Inbox {
         if !matches!(&*slot, Some(Session::Offered { id: offered, .. }) if offered == id) {
             return false;
         }
-        let Some(Session::Offered { decide, .. }) = slot.take() else { unreachable!() };
+        let Some(Session::Offered { decide, .. }) = slot.take() else {
+            unreachable!()
+        };
         let _ = decide.send(decision);
         true
     }
@@ -269,13 +378,27 @@ impl Inbox {
         if self.decide(id, Decision::Decline) {
             return;
         }
-        let Some(active) = self.active(id, None) else { return };
+        let Some(active) = self.active(id, None) else {
+            return;
+        };
         self.end_once(app, &active, Outcome::Cancelled);
         let app = app.clone();
         tokio::spawn(async move {
-            let target = Target { fingerprint: active.sender_fingerprint.as_deref(), ..active.sender.clone() };
-            if let Ok(mut connection) = client::connect(&app.identity, &target, TELL_SENDER_WITHIN).await {
-                let _ = connection.send(Method::POST, &format!("cancel?sessionId={}", active.transfer.id), client::empty(), None).await;
+            let target = Target {
+                fingerprint: active.sender_fingerprint.as_deref(),
+                ..active.sender.clone()
+            };
+            if let Ok(mut connection) =
+                client::connect(&app.identity, &target, TELL_SENDER_WITHIN).await
+            {
+                let _ = connection
+                    .send(
+                        Method::POST,
+                        &format!("cancel?sessionId={}", active.transfer.id),
+                        client::empty(),
+                        None,
+                    )
+                    .await;
             }
         });
     }
@@ -286,23 +409,37 @@ impl Inbox {
             withdrawn(app, session);
             return true;
         }
-        let Some(active) = self.active(session, Some(from)) else { return false };
+        let Some(active) = self.active(session, Some(from)) else {
+            return false;
+        };
         self.end_once(app, &active, Outcome::CancelledThere);
         true
     }
 
     fn active(&self, id: &str, from: Option<IpAddr>) -> Option<Arc<Active>> {
         match &*self.slot.lock().unwrap() {
-            Some(Session::Active(active)) if active.transfer.id == id && from.is_none_or(|from| from == active.from) => Some(active.clone()),
+            Some(Session::Active(active))
+                if active.transfer.id == id && from.is_none_or(|from| from == active.from) =>
+            {
+                Some(active.clone())
+            }
             _ => None,
         }
     }
 
-    fn start_file(&self, from: IpAddr, session: &str, file: &str, token: &str) -> Option<(Arc<Active>, FileDto)> {
+    fn start_file(
+        &self,
+        from: IpAddr,
+        session: &str,
+        file: &str,
+        token: &str,
+    ) -> Option<(Arc<Active>, FileDto)> {
         let active = self.active(session, Some(from))?;
         let dto = {
             let mut files = active.files.lock().unwrap();
-            let entry = files.get_mut(file).filter(|entry| entry.token == token && entry.state == State::Waiting)?;
+            let entry = files
+                .get_mut(file)
+                .filter(|entry| entry.token == token && entry.state == State::Waiting)?;
             entry.state = State::Moving;
             entry.file.clone()
         };

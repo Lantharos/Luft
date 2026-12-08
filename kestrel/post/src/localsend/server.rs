@@ -21,8 +21,8 @@ use tokio_rustls::TlsAcceptor;
 
 use crate::app::App;
 use crate::config::{Config, Visibility};
-use crate::localsend::discovery::Device;
 use crate::events::Event;
+use crate::localsend::discovery::Device;
 use crate::localsend::protocol::{API, PORT, Presence};
 use crate::localsend::tls;
 
@@ -89,7 +89,11 @@ async fn closed(app: &App, changes: &mut watch::Receiver<Config>) {
 async fn accept(app: &Arc<App>, acceptor: &TlsAcceptor, listener: TcpListener) {
     let connections = Arc::new(Semaphore::new(CONNECTIONS_AT_ONCE));
     loop {
-        let connection = connections.clone().acquire_owned().await.expect("the semaphore stays open");
+        let connection = connections
+            .clone()
+            .acquire_owned()
+            .await
+            .expect("the semaphore stays open");
         let Ok((tcp, address)) = listener.accept().await else {
             sleep(ACCEPT_AGAIN_AFTER).await;
             continue;
@@ -101,19 +105,36 @@ async fn accept(app: &Arc<App>, acceptor: &TlsAcceptor, listener: TcpListener) {
             let Ok(Ok(stream)) = timeout(HANDSHAKE_WITHIN, acceptor.accept(tcp)).await else {
                 return;
             };
-            let fingerprint = stream.get_ref().1.peer_certificates().and_then(|chain| chain.first()).map(|cert| tls::fingerprint(cert));
-            let caller = Caller { address, fingerprint };
+            let fingerprint = stream
+                .get_ref()
+                .1
+                .peer_certificates()
+                .and_then(|chain| chain.first())
+                .map(|cert| tls::fingerprint(cert));
+            let caller = Caller {
+                address,
+                fingerprint,
+            };
             let service = service_fn(move |request| {
                 let (app, caller) = (app.clone(), caller.clone());
                 async move { Ok::<_, Infallible>(route(&app, &caller, request).await) }
             });
-            let _ = http1::Builder::new().timer(TokioTimer::new()).header_read_timeout(HEADERS_WITHIN).serve_connection(TokioIo::new(stream), service).await;
+            let _ = http1::Builder::new()
+                .timer(TokioTimer::new())
+                .header_read_timeout(HEADERS_WITHIN)
+                .serve_connection(TokioIo::new(stream), service)
+                .await;
         });
     }
 }
 
 async fn route(app: &Arc<App>, caller: &Caller, request: Request<Incoming>) -> Answer {
-    let Some(route) = request.uri().path().strip_prefix(API).and_then(|path| path.strip_prefix('/')) else {
+    let Some(route) = request
+        .uri()
+        .path()
+        .strip_prefix(API)
+        .and_then(|path| path.strip_prefix('/'))
+    else {
         return status(StatusCode::NOT_FOUND);
     };
     let query = query(request.uri().query());
@@ -124,8 +145,12 @@ async fn route(app: &Arc<App>, caller: &Caller, request: Request<Incoming>) -> A
     match (request.method(), route) {
         (&Method::GET | &Method::POST, "info") => json(&app.info()),
         (&Method::POST, "register") => register(app, caller, request).await,
-        (&Method::POST, "prepare-upload") => crate::localsend::receive::prepare(app, caller, &query, request).await,
-        (&Method::POST, "upload") => crate::localsend::receive::upload(app, caller, &query, request).await,
+        (&Method::POST, "prepare-upload") => {
+            crate::localsend::receive::prepare(app, caller, &query, request).await
+        }
+        (&Method::POST, "upload") => {
+            crate::localsend::receive::upload(app, caller, &query, request).await
+        }
         (&Method::POST, "cancel") => cancel(app, caller, &query),
         _ => status(StatusCode::NOT_FOUND),
     }
@@ -136,10 +161,14 @@ async fn register(app: &App, caller: &Caller, request: Request<Incoming>) -> Ans
         return status(StatusCode::BAD_REQUEST);
     };
     let claimed = presence.info.fingerprint.to_ascii_uppercase();
-    let proven = caller.fingerprint.as_ref().is_some_and(|fingerprint| *fingerprint == claimed);
+    let proven = caller
+        .fingerprint
+        .as_ref()
+        .is_some_and(|fingerprint| *fingerprint == claimed);
     if caller.fingerprint.is_none() || proven {
         let address = SocketAddr::new(caller.address.ip(), presence.port);
-        app.devices.heard(Device::new(&presence, claimed, address, proven));
+        app.devices
+            .heard(Device::new(&presence, claimed, address, proven));
     }
     json(&app.info())
 }
@@ -155,7 +184,10 @@ fn cancel(app: &App, caller: &Caller, query: &HashMap<String, String>) -> Answer
 }
 
 pub async fn read<T: DeserializeOwned>(request: Request<Incoming>) -> Result<T, ()> {
-    let body = Limited::new(request.into_body(), REQUEST_LIMIT).collect().await.map_err(drop)?;
+    let body = Limited::new(request.into_body(), REQUEST_LIMIT)
+        .collect()
+        .await
+        .map_err(drop)?;
     serde_json::from_slice(&body.to_bytes()).map_err(drop)
 }
 
@@ -166,11 +198,18 @@ pub fn status(status: StatusCode) -> Answer {
 }
 
 pub fn json(value: &impl Serialize) -> Answer {
-    let mut answer = Response::new(Full::new(Bytes::from(serde_json::to_vec(value).expect("answers serialize"))));
-    answer.headers_mut().insert(CONTENT_TYPE, "application/json".parse().expect("a valid header"));
+    let mut answer = Response::new(Full::new(Bytes::from(
+        serde_json::to_vec(value).expect("answers serialize"),
+    )));
+    answer.headers_mut().insert(
+        CONTENT_TYPE,
+        "application/json".parse().expect("a valid header"),
+    );
     answer
 }
 
 fn query(query: Option<&str>) -> HashMap<String, String> {
-    url::form_urlencoded::parse(query.unwrap_or_default().as_bytes()).into_owned().collect()
+    url::form_urlencoded::parse(query.unwrap_or_default().as_bytes())
+        .into_owned()
+        .collect()
 }

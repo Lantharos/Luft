@@ -19,15 +19,24 @@ const FOLDER: &str = "kestrel/post";
 
 fn main() -> ExitCode {
     luft_dbus::panics::report();
-    let data = dirs::data_dir().expect("people have a data folder").join(FOLDER);
+    let data = dirs::data_dir()
+        .expect("people have a data folder")
+        .join(FOLDER);
     let identity = match Identity::load_or_create(&data) {
         Ok(identity) => identity,
         Err(error) => {
-            eprintln!("kestrel-post: can't keep a certificate in {}: {error}", data.display());
+            eprintln!(
+                "kestrel-post: can't keep a certificate in {}: {error}",
+                data.display()
+            );
             return ExitCode::FAILURE;
         }
     };
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(WORKERS).enable_all().build().expect("a runtime starts");
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(WORKERS)
+        .enable_all()
+        .build()
+        .expect("a runtime starts");
     match runtime.block_on(run(identity)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
@@ -43,7 +52,10 @@ async fn run(identity: Identity) -> zbus::Result<()> {
     let app = App::new(identity, config::computer_name(system.as_ref()).await, link);
     let mut configured = app.config.subscribe();
     let session = zbus::Connection::session().await?;
-    session.object_server().at(service::PATH, Post::new(app.clone())).await?;
+    session
+        .object_server()
+        .at(service::PATH, Post::new(app.clone()))
+        .await?;
     session.request_name(service::NAME).await?;
     tokio::spawn(service::pump(session.object_server().clone(), events));
     if configured.changed().await.is_err() {

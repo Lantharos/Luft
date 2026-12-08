@@ -29,7 +29,14 @@ pub struct Post {
 
 impl Post {
     pub fn new(app: Arc<App>) -> Self {
-        Self { app, alias: String::new(), folder: String::new(), devices: Vec::new(), scanning: false, listening: true }
+        Self {
+            app,
+            alias: String::new(),
+            folder: String::new(),
+            devices: Vec::new(),
+            scanning: false,
+            listening: true,
+        }
     }
 }
 
@@ -72,56 +79,117 @@ impl Post {
         self.listening
     }
 
-    async fn configure(&self, visibility: &str, name: &str, folder: &str, trusted: Vec<String>, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<()> {
+    async fn configure(
+        &self,
+        visibility: &str,
+        name: &str,
+        folder: &str,
+        trusted: Vec<String>,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<()> {
         refuse_sandboxed(bus, &header).await?;
-        let visibility = Visibility::parse(visibility).ok_or_else(|| fdo::Error::InvalidArgs(format!("{visibility} isn't a visibility")))?;
-        let folder = Some(folder).filter(|folder| !folder.is_empty()).map(PathBuf::from);
-        self.app.configure(Config { visibility, alias: Some(name.to_owned()), folder, trusted });
+        let visibility = Visibility::parse(visibility)
+            .ok_or_else(|| fdo::Error::InvalidArgs(format!("{visibility} isn't a visibility")))?;
+        let folder = Some(folder)
+            .filter(|folder| !folder.is_empty())
+            .map(PathBuf::from);
+        self.app.configure(Config {
+            visibility,
+            alias: Some(name.to_owned()),
+            folder,
+            trusted,
+        });
         Ok(())
     }
 
-    async fn scan(&self, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<()> {
+    async fn scan(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<()> {
         refuse_sandboxed(bus, &header).await?;
         self.app.scans.notify_one();
         Ok(())
     }
 
-    async fn send(&self, device: &str, paths: Vec<String>, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<String> {
+    async fn send(
+        &self,
+        device: &str,
+        paths: Vec<String>,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<String> {
         refuse_sandboxed(bus, &header).await?;
-        Ok(self.app.outbox.send(&self.app, device, What::Files(paths.into_iter().map(PathBuf::from).collect())))
+        Ok(self.app.outbox.send(
+            &self.app,
+            device,
+            What::Files(paths.into_iter().map(PathBuf::from).collect()),
+        ))
     }
 
-    async fn send_text(&self, device: &str, text: String, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<String> {
+    async fn send_text(
+        &self,
+        device: &str,
+        text: String,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<String> {
         refuse_sandboxed(bus, &header).await?;
         Ok(self.app.outbox.send(&self.app, device, What::Text(text)))
     }
 
-    async fn accept(&self, id: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<()> {
+    async fn accept(
+        &self,
+        id: &str,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<()> {
         refuse_sandboxed(bus, &header).await?;
         self.app.inbox.accept(id);
         Ok(())
     }
 
-    async fn decline(&self, id: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<()> {
+    async fn decline(
+        &self,
+        id: &str,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<()> {
         refuse_sandboxed(bus, &header).await?;
         self.app.inbox.decline(id);
         Ok(())
     }
 
-    async fn cancel(&self, id: &str, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<()> {
+    async fn cancel(
+        &self,
+        id: &str,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<()> {
         refuse_sandboxed(bus, &header).await?;
         self.app.inbox.cancel(&self.app, id);
         self.app.outbox.cancel(id);
         Ok(())
     }
 
-    async fn answer_pin(&self, id: &str, pin: String, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<()> {
+    async fn answer_pin(
+        &self,
+        id: &str,
+        pin: String,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<()> {
         refuse_sandboxed(bus, &header).await?;
         self.app.outbox.pin(id, pin);
         Ok(())
     }
 
-    async fn start_pairing(&self, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<String> {
+    async fn start_pairing(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<String> {
         refuse_sandboxed(bus, &header).await?;
         if self.app.visibility() == Visibility::NoOne {
             return Err(fdo::Error::Failed("No one can find this computer".into()));
@@ -133,30 +201,61 @@ impl Post {
         Ok(pin)
     }
 
-    async fn stop_pairing(&self, #[zbus(header)] header: Header<'_>, #[zbus(connection)] bus: &Connection) -> fdo::Result<()> {
+    async fn stop_pairing(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
+    ) -> fdo::Result<()> {
         refuse_sandboxed(bus, &header).await?;
         self.app.stop_pairing();
         Ok(())
     }
 
     #[zbus(signal)]
-    async fn offer(emitter: &SignalEmitter<'_>, id: &str, from: &Peer, files: &[Offered], size: u64) -> zbus::Result<()>;
+    async fn offer(
+        emitter: &SignalEmitter<'_>,
+        id: &str,
+        from: &Peer,
+        files: &[Offered],
+        size: u64,
+    ) -> zbus::Result<()>;
 
     #[zbus(signal)]
-    async fn text(emitter: &SignalEmitter<'_>, from: &Peer, text: &str, trusted: bool) -> zbus::Result<()>;
+    async fn text(
+        emitter: &SignalEmitter<'_>,
+        from: &Peer,
+        text: &str,
+        trusted: bool,
+    ) -> zbus::Result<()>;
 
     #[zbus(signal)]
-    async fn transfer(emitter: &SignalEmitter<'_>, id: &str, direction: &str, device: &str, stage: &str, progress: (u64, u64, u32)) -> zbus::Result<()>;
+    async fn transfer(
+        emitter: &SignalEmitter<'_>,
+        id: &str,
+        direction: &str,
+        device: &str,
+        stage: &str,
+        progress: (u64, u64, u32),
+    ) -> zbus::Result<()>;
 
     #[zbus(signal)]
-    async fn finished(emitter: &SignalEmitter<'_>, id: &str, direction: &str, device: &str, outcome: &str, saved: &[String]) -> zbus::Result<()>;
+    async fn finished(
+        emitter: &SignalEmitter<'_>,
+        id: &str,
+        direction: &str,
+        device: &str,
+        outcome: &str,
+        saved: &[String],
+    ) -> zbus::Result<()>;
 
     #[zbus(signal)]
     async fn paired(emitter: &SignalEmitter<'_>, device: &Peer) -> zbus::Result<()>;
 }
 
 pub async fn pump(server: ObjectServer, mut events: mpsc::UnboundedReceiver<Event>) {
-    let Ok(post) = server.interface::<_, Post>(PATH).await else { return };
+    let Ok(post) = server.interface::<_, Post>(PATH).await else {
+        return;
+    };
     while let Some(event) = events.recv().await {
         if let Err(error) = forward(&post, event).await {
             eprintln!("kestrel-post: couldn't tell Kestrel: {error}");
@@ -165,7 +264,10 @@ pub async fn pump(server: ObjectServer, mut events: mpsc::UnboundedReceiver<Even
 }
 
 fn lossy(paths: Vec<PathBuf>) -> Vec<String> {
-    paths.into_iter().map(|path| path.to_string_lossy().into_owned()).collect()
+    paths
+        .into_iter()
+        .map(|path| path.to_string_lossy().into_owned())
+        .collect()
 }
 
 async fn forward(post: &InterfaceRef<Post>, event: Event) -> zbus::Result<()> {
@@ -202,13 +304,52 @@ async fn forward(post: &InterfaceRef<Post>, event: Event) -> zbus::Result<()> {
                 shown.scanning_changed(emitter).await?;
             }
         }
-        Event::Text { from, text, trusted } => Post::text(emitter, &from, &text, trusted).await?,
-        Event::Offer { id, from, files, size } => Post::offer(emitter, &id, &from, &files, size).await?,
-        Event::Transfer { id, direction, device, stage, done, size, files } => {
-            Post::transfer(emitter, &id, direction.name(), &device, stage.name(), (done, size, files as u32)).await?;
+        Event::Text {
+            from,
+            text,
+            trusted,
+        } => Post::text(emitter, &from, &text, trusted).await?,
+        Event::Offer {
+            id,
+            from,
+            files,
+            size,
+        } => Post::offer(emitter, &id, &from, &files, size).await?,
+        Event::Transfer {
+            id,
+            direction,
+            device,
+            stage,
+            done,
+            size,
+            files,
+        } => {
+            Post::transfer(
+                emitter,
+                &id,
+                direction.name(),
+                &device,
+                stage.name(),
+                (done, size, files as u32),
+            )
+            .await?;
         }
-        Event::Finished { id, direction, device, outcome, saved } => {
-            Post::finished(emitter, &id, direction.name(), &device, outcome.name(), &lossy(saved)).await?;
+        Event::Finished {
+            id,
+            direction,
+            device,
+            outcome,
+            saved,
+        } => {
+            Post::finished(
+                emitter,
+                &id,
+                direction.name(),
+                &device,
+                outcome.name(),
+                &lossy(saved),
+            )
+            .await?;
         }
         Event::Paired { device } => Post::paired(emitter, &device).await?,
     }

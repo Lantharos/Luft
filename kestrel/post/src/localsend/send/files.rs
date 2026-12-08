@@ -37,9 +37,17 @@ pub fn collect(paths: &[PathBuf]) -> io::Result<Vec<Outgoing>> {
             if !entry.file_type().is_file() {
                 continue;
             }
-            let name = entry.path().strip_prefix(base).unwrap_or(entry.path()).to_string_lossy().into_owned();
+            let name = entry
+                .path()
+                .strip_prefix(base)
+                .unwrap_or(entry.path())
+                .to_string_lossy()
+                .into_owned();
             let metadata = entry.metadata().map_err(io::Error::other)?;
-            files.push(Outgoing { dto: describe(name, &metadata), source: Source::Path(entry.into_path()) });
+            files.push(Outgoing {
+                dto: describe(name, &metadata),
+                source: Source::Path(entry.into_path()),
+            });
         }
     }
     Ok(files)
@@ -62,7 +70,11 @@ pub fn text(text: String) -> Outgoing {
 }
 
 fn describe(name: String, metadata: &Metadata) -> FileDto {
-    let stamp = |time: io::Result<std::time::SystemTime>| time.ok().and_then(|time| jiff::Timestamp::try_from(time).ok()).map(|time| time.to_string());
+    let stamp = |time: io::Result<std::time::SystemTime>| {
+        time.ok()
+            .and_then(|time| jiff::Timestamp::try_from(time).ok())
+            .map(|time| time.to_string())
+    };
     FileDto {
         id: random_id(),
         file_type: mime_type(&name).into(),
@@ -70,12 +82,18 @@ fn describe(name: String, metadata: &Metadata) -> FileDto {
         size: metadata.len(),
         sha256: None,
         preview: None,
-        metadata: Some(Times { modified: stamp(metadata.modified()), accessed: stamp(metadata.accessed()) }),
+        metadata: Some(Times {
+            modified: stamp(metadata.modified()),
+            accessed: stamp(metadata.accessed()),
+        }),
     }
 }
 
 fn mime_type(name: &str) -> &'static str {
-    let extension = name.rsplit_once('.').map(|(_, extension)| extension.to_ascii_lowercase()).unwrap_or_default();
+    let extension = name
+        .rsplit_once('.')
+        .map(|(_, extension)| extension.to_ascii_lowercase())
+        .unwrap_or_default();
     match extension.as_str() {
         "jpg" | "jpeg" => "image/jpeg",
         "png" => "image/png",
@@ -115,17 +133,23 @@ pub fn body(source: &Source, done: Arc<AtomicU64>) -> Body {
         }
         Source::Path(path) => path.clone(),
     };
-    let chunks = stream::try_unfold((None::<File>, path, done), |(file, path, done)| async move {
-        let mut file = match file {
-            Some(file) => file,
-            None => File::open(&path).await?,
-        };
-        let mut chunk = BytesMut::with_capacity(CHUNK);
-        if file.read_buf(&mut chunk).await? == 0 {
-            return Ok(None);
-        }
-        done.fetch_add(chunk.len() as u64, Ordering::Relaxed);
-        Ok(Some((Frame::data(chunk.freeze()), (Some(file), path, done))))
-    });
+    let chunks = stream::try_unfold(
+        (None::<File>, path, done),
+        |(file, path, done)| async move {
+            let mut file = match file {
+                Some(file) => file,
+                None => File::open(&path).await?,
+            };
+            let mut chunk = BytesMut::with_capacity(CHUNK);
+            if file.read_buf(&mut chunk).await? == 0 {
+                return Ok(None);
+            }
+            done.fetch_add(chunk.len() as u64, Ordering::Relaxed);
+            Ok(Some((
+                Frame::data(chunk.freeze()),
+                (Some(file), path, done),
+            )))
+        },
+    );
     StreamBody::new(chunks).boxed()
 }

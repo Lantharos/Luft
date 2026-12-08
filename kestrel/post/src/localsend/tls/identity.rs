@@ -18,7 +18,10 @@ pub struct Identity {
 
 impl Identity {
     pub fn load_or_create(folder: &Path) -> io::Result<Self> {
-        let (certificate, key) = match (fs::read(folder.join(CERTIFICATE)), fs::read(folder.join(KEY))) {
+        let (certificate, key) = match (
+            fs::read(folder.join(CERTIFICATE)),
+            fs::read(folder.join(KEY)),
+        ) {
             (Ok(certificate), Ok(key)) if is_p384(&key) => (certificate, key),
             _ => create(folder)?,
         };
@@ -35,7 +38,10 @@ impl Identity {
 }
 
 pub fn fingerprint(certificate: &[u8]) -> String {
-    Sha256::digest(certificate).iter().map(|byte| format!("{byte:02X}")).collect()
+    Sha256::digest(certificate)
+        .iter()
+        .map(|byte| format!("{byte:02X}"))
+        .collect()
 }
 
 fn is_p384(key: &[u8]) -> bool {
@@ -57,7 +63,12 @@ fn create(folder: &Path) -> io::Result<(Vec<u8>, Vec<u8>)> {
 }
 
 fn write_private(path: &Path, contents: &[u8]) -> io::Result<()> {
-    let mut file = OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(path)?;
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(path)?;
     file.write_all(contents)?;
     file.sync_all()
 }
@@ -82,7 +93,11 @@ mod tests {
         let old = KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
         let mut params = CertificateParams::new(Vec::<String>::new()).unwrap();
         params.distinguished_name.push(DnType::CommonName, "Post");
-        fs::write(folder.path().join(CERTIFICATE), params.self_signed(&old).unwrap().der()).unwrap();
+        fs::write(
+            folder.path().join(CERTIFICATE),
+            params.self_signed(&old).unwrap().der(),
+        )
+        .unwrap();
         fs::write(folder.path().join(KEY), old.serialize_der()).unwrap();
         let identity = Identity::load_or_create(folder.path()).unwrap();
         assert!(is_p384(identity.key.secret_pkcs8_der()));

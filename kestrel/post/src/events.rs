@@ -81,15 +81,49 @@ impl Outcome {
 
 #[derive(Debug)]
 pub enum Event {
-    Ready { alias: String, folder: PathBuf },
-    Listening { listening: bool },
-    Devices { devices: Vec<Peer> },
-    Scanning { scanning: bool },
-    Text { from: Peer, text: String, trusted: bool },
-    Offer { id: String, from: Peer, files: Vec<Offered>, size: u64 },
-    Transfer { id: String, direction: Direction, device: String, stage: Stage, done: u64, size: u64, files: usize },
-    Finished { id: String, direction: Direction, device: String, outcome: Outcome, saved: Vec<PathBuf> },
-    Paired { device: Peer },
+    Ready {
+        alias: String,
+        folder: PathBuf,
+    },
+    Listening {
+        listening: bool,
+    },
+    Devices {
+        devices: Vec<Peer>,
+    },
+    Scanning {
+        scanning: bool,
+    },
+    Text {
+        from: Peer,
+        text: String,
+        trusted: bool,
+    },
+    Offer {
+        id: String,
+        from: Peer,
+        files: Vec<Offered>,
+        size: u64,
+    },
+    Transfer {
+        id: String,
+        direction: Direction,
+        device: String,
+        stage: Stage,
+        done: u64,
+        size: u64,
+        files: usize,
+    },
+    Finished {
+        id: String,
+        direction: Direction,
+        device: String,
+        outcome: Outcome,
+        saved: Vec<PathBuf>,
+    },
+    Paired {
+        device: Peer,
+    },
 }
 
 #[derive(Clone)]

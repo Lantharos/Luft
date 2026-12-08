@@ -19,7 +19,12 @@ pub struct Device {
 }
 
 impl Device {
-    pub fn new(presence: &Presence, fingerprint: String, address: SocketAddr, verified: bool) -> Self {
+    pub fn new(
+        presence: &Presence,
+        fingerprint: String,
+        address: SocketAddr,
+        verified: bool,
+    ) -> Self {
         let info = &presence.info;
         Self {
             peer: Peer {
@@ -43,7 +48,10 @@ pub struct Devices {
 
 impl Devices {
     pub fn new() -> Self {
-        Self { known: Mutex::default(), list: watch::Sender::new(Vec::new()) }
+        Self {
+            known: Mutex::default(),
+            list: watch::Sender::new(Vec::new()),
+        }
     }
 
     pub fn watch(&self) -> watch::Receiver<Vec<Peer>> {
@@ -70,12 +78,21 @@ impl Devices {
     }
 
     pub fn is_empty_since(&self, since: Instant) -> bool {
-        self.known.lock().unwrap().values().all(|device| device.seen < since)
+        self.known
+            .lock()
+            .unwrap()
+            .values()
+            .all(|device| device.seen < since)
     }
 
     fn publish(&self, known: &HashMap<String, Device>) {
         let mut peers: Vec<Peer> = known.values().map(|device| device.peer.clone()).collect();
-        peers.sort_by(|a, b| a.alias.to_lowercase().cmp(&b.alias.to_lowercase()).then_with(|| a.id.cmp(&b.id)));
+        peers.sort_by(|a, b| {
+            a.alias
+                .to_lowercase()
+                .cmp(&b.alias.to_lowercase())
+                .then_with(|| a.id.cmp(&b.id))
+        });
         self.list.send_if_modified(|shown| {
             let changed = *shown != peers;
             if changed {

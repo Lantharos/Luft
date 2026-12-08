@@ -14,11 +14,11 @@ use hyper::{Method, StatusCode};
 use tokio::sync::{oneshot, watch};
 
 use crate::app::{App, random_id};
+use crate::events::{Direction, Event, Outcome, Stage};
 use crate::localsend::client::{self, Connection, Target};
 use crate::localsend::discovery::Device;
-use crate::events::{Direction, Event, Outcome, Stage};
-use crate::progress::Transfer;
 use crate::localsend::protocol::{PrepareUpload, Prepared, Scheme};
+use crate::progress::Transfer;
 
 const REACH_WITHIN: Duration = Duration::from_secs(5);
 const FILES_AT_ONCE: usize = 3;
@@ -43,17 +43,36 @@ impl Outbox {
     pub fn send(&self, app: &Arc<App>, device: &str, what: What) -> String {
         let id = random_id();
         let Some(device) = app.devices.get(device) else {
-            app.link.send(Event::Finished { id: id.clone(), direction: Direction::Out, device: String::new(), outcome: Outcome::Unreachable, saved: Vec::new() });
+            app.link.send(Event::Finished {
+                id: id.clone(),
+                direction: Direction::Out,
+                device: String::new(),
+                outcome: Outcome::Unreachable,
+                saved: Vec::new(),
+            });
             return id;
         };
-        let sending = Arc::new(Sending { stop: watch::Sender::new(None), pin: Mutex::default(), receiver: Mutex::default() });
-        self.sends.lock().unwrap().insert(id.clone(), sending.clone());
+        let sending = Arc::new(Sending {
+            stop: watch::Sender::new(None),
+            pin: Mutex::default(),
+            receiver: Mutex::default(),
+        });
+        self.sends
+            .lock()
+            .unwrap()
+            .insert(id.clone(), sending.clone());
         let (app, transfer_id) = (app.clone(), id.clone());
         tokio::spawn(async move {
             let alias = device.peer.alias.clone();
             let outcome = run(&app, &transfer_id, &sending, &device, what).await;
             app.outbox.sends.lock().unwrap().remove(&transfer_id);
-            app.link.send(Event::Finished { id: transfer_id, direction: Direction::Out, device: alias, outcome, saved: Vec::new() });
+            app.link.send(Event::Finished {
+                id: transfer_id,
+                direction: Direction::Out,
+                device: alias,
+                outcome,
+                saved: Vec::new(),
+            });
         });
         id
     }
@@ -65,7 +84,12 @@ impl Outbox {
     }
 
     pub fn pin(&self, id: &str, pin: String) {
-        let waiting = self.sends.lock().unwrap().get(id).and_then(|sending| sending.pin.lock().unwrap().take());
+        let waiting = self
+            .sends
+            .lock()
+            .unwrap()
+            .get(id)
+            .and_then(|sending| sending.pin.lock().unwrap().take());
         if let Some(waiting) = waiting {
             let _ = waiting.send(pin);
         }
@@ -73,7 +97,13 @@ impl Outbox {
 
     pub fn cancel_from(&self, from: IpAddr, session: &str) {
         for sending in self.sends.lock().unwrap().values() {
-            if sending.receiver.lock().unwrap().as_ref().is_some_and(|(ip, id)| *ip == from && id == session) {
+            if sending
+                .receiver
+                .lock()
+                .unwrap()
+                .as_ref()
+                .is_some_and(|(ip, id)| *ip == from && id == session)
+            {
                 sending.stop.send_replace(Some(Outcome::CancelledThere));
             }
         }
@@ -82,10 +112,12 @@ impl Outbox {
 
 async fn run(app: &App, id: &str, sending: &Sending, device: &Device, what: What) -> Outcome {
     let files = match what {
-        What::Files(paths) => match tokio::task::spawn_blocking(move || files::collect(&paths)).await {
-            Ok(Ok(files)) if !files.is_empty() => files,
-            _ => return Outcome::Failed,
-        },
+        What::Files(paths) => {
+            match tokio::task::spawn_blocking(move || files::collect(&paths)).await {
+                Ok(Ok(files)) if !files.is_empty() => files,
+                _ => return Outcome::Failed,
+            }
+        }
         What::Text(text) => vec![files::text(text)],
     };
     let transfer = Transfer {
@@ -130,28 +162,58 @@ async fn run(app: &App, id: &str, sending: &Sending, device: &Device, what: What
 }
 
 async fn stopped(stop: &mut watch::Receiver<Option<Outcome>>) -> Outcome {
-    stop.wait_for(Option::is_some).await.ok().and_then(|outcome| *outcome).unwrap_or(Outcome::Cancelled)
+    stop.wait_for(Option::is_some)
+        .await
+        .ok()
+        .and_then(|outcome| *outcome)
+        .unwrap_or(Outcome::Cancelled)
 }
 
-async fn prepare(app: &App, sending: &Sending, transfer: &Transfer, target: &Target<'_>, files: &[Outgoing]) -> Result<Option<Prepared>, Outcome> {
+async fn prepare(
+    app: &App,
+    sending: &Sending,
+    transfer: &Transfer,
+    target: &Target<'_>,
+    files: &[Outgoing],
+) -> Result<Option<Prepared>, Outcome> {
     let offer = PrepareUpload {
         info: app.presence(None),
-        files: files.iter().map(|file| (file.dto.id.clone(), file.dto.clone())).collect(),
+        files: files
+            .iter()
+            .map(|file| (file.dto.id.clone(), file.dto.clone()))
+            .collect(),
     };
     transfer.tell(&app.link, Stage::Waiting);
     let mut pin: Option<String> = None;
     loop {
-        let mut connection = client::connect(&app.identity, target, REACH_WITHIN).await.map_err(|_| Outcome::Unreachable)?;
+        let mut connection = client::connect(&app.identity, target, REACH_WITHIN)
+            .await
+            .map_err(|_| Outcome::Unreachable)?;
         let route = match &pin {
             Some(pin) => format!("prepare-upload?{}", query(&[("pin", pin)])),
             None => "prepare-upload".into(),
         };
-        let response = connection.post_json(&route, &offer).await.map_err(|_| Outcome::Failed)?;
+        let response = connection
+            .post_json(&route, &offer)
+            .await
+            .map_err(|_| Outcome::Failed)?;
         match response.status() {
-            StatusCode::OK => return client::json(response).await.map(Some).map_err(|_| Outcome::Failed),
+            StatusCode::OK => {
+                return client::json(response)
+                    .await
+                    .map(Some)
+                    .map_err(|_| Outcome::Failed);
+            }
             StatusCode::NO_CONTENT => return Ok(None),
             StatusCode::UNAUTHORIZED => {
-                transfer.tell(&app.link, if pin.is_some() { Stage::WrongPin } else { Stage::Pin });
+                transfer.tell(
+                    &app.link,
+                    if pin.is_some() {
+                        Stage::WrongPin
+                    } else {
+                        Stage::Pin
+                    },
+                );
                 let (answer, answered) = oneshot::channel();
                 *sending.pin.lock().unwrap() = Some(answer);
                 pin = Some(answered.await.map_err(|_| Outcome::Cancelled)?);
@@ -164,10 +226,25 @@ async fn prepare(app: &App, sending: &Sending, transfer: &Transfer, target: &Tar
     }
 }
 
-async fn upload_all(app: &App, transfer: &Transfer, target: &Target<'_>, files: &[Outgoing], prepared: &Prepared) -> io::Result<()> {
+async fn upload_all(
+    app: &App,
+    transfer: &Transfer,
+    target: &Target<'_>,
+    files: &[Outgoing],
+    prepared: &Prepared,
+) -> io::Result<()> {
     let uploads: Vec<_> = files
         .iter()
-        .filter_map(|file| Some(upload(app, transfer, target, file, &prepared.session_id, prepared.files.get(&file.dto.id)?)))
+        .filter_map(|file| {
+            Some(upload(
+                app,
+                transfer,
+                target,
+                file,
+                &prepared.session_id,
+                prepared.files.get(&file.dto.id)?,
+            ))
+        })
         .collect();
     stream::iter(uploads)
         .buffer_unordered(FILES_AT_ONCE)
@@ -175,11 +252,27 @@ async fn upload_all(app: &App, transfer: &Transfer, target: &Target<'_>, files: 
         .await
 }
 
-async fn upload(app: &App, transfer: &Transfer, target: &Target<'_>, file: &Outgoing, session: &str, token: &str) -> io::Result<()> {
+async fn upload(
+    app: &App,
+    transfer: &Transfer,
+    target: &Target<'_>,
+    file: &Outgoing,
+    session: &str,
+    token: &str,
+) -> io::Result<()> {
     let mut connection: Connection = client::connect(&app.identity, target, REACH_WITHIN).await?;
-    let route = format!("upload?{}", query(&[("sessionId", session), ("fileId", &file.dto.id), ("token", token)]));
+    let route = format!(
+        "upload?{}",
+        query(&[
+            ("sessionId", session),
+            ("fileId", &file.dto.id),
+            ("token", token)
+        ])
+    );
     let body = files::body(&file.source, transfer.done.clone());
-    let response = connection.send(Method::POST, &route, body, Some(file.dto.size)).await?;
+    let response = connection
+        .send(Method::POST, &route, body, Some(file.dto.size))
+        .await?;
     match response.status() {
         StatusCode::OK => Ok(()),
         status => Err(client::failed(status)),
@@ -188,10 +281,19 @@ async fn upload(app: &App, transfer: &Transfer, target: &Target<'_>, file: &Outg
 
 async fn tell_receiver(app: &App, target: &Target<'_>, session: &str) {
     if let Ok(mut connection) = client::connect(&app.identity, target, REACH_WITHIN).await {
-        let _ = connection.send(Method::POST, &format!("cancel?{}", query(&[("sessionId", session)])), client::empty(), None).await;
+        let _ = connection
+            .send(
+                Method::POST,
+                &format!("cancel?{}", query(&[("sessionId", session)])),
+                client::empty(),
+                None,
+            )
+            .await;
     }
 }
 
 fn query(pairs: &[(&str, &str)]) -> String {
-    url::form_urlencoded::Serializer::new(String::new()).extend_pairs(pairs).finish()
+    url::form_urlencoded::Serializer::new(String::new())
+        .extend_pairs(pairs)
+        .finish()
 }

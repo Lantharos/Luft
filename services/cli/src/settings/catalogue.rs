@@ -124,6 +124,14 @@ pub fn split(key: &str) -> (&str, &str) {
 }
 
 impl Setting {
+    /// Whether the setting is on `page` or one of its subpages.
+    pub fn on_page(&self, page: &str) -> bool {
+        self.page.as_deref().is_some_and(|own| {
+            own.strip_prefix(page)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+        })
+    }
+
     pub fn name(&self) -> &str {
         self.name
             .as_deref()

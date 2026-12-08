@@ -181,9 +181,7 @@ fn named_settings(arguments: &Map<String, Json>) -> Outcome<Vec<&'static catalog
             .collect(),
         None => Ok(catalogue::all()
             .iter()
-            .filter(|setting| {
-                !setting.developer && page.is_none_or(|page| setting.page.as_deref() == Some(page))
-            })
+            .filter(|setting| !setting.developer && page.is_none_or(|page| setting.on_page(page)))
             .collect()),
     }
 }

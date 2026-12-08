@@ -103,7 +103,7 @@ fn listed(developer: bool, page: Option<&str>) -> Outcome<Vec<&'static Setting>>
     let settings: Vec<&Setting> = catalogue::all()
         .iter()
         .filter(|setting| setting.developer == developer)
-        .filter(|setting| page.is_none_or(|page| setting.page.as_deref() == Some(page)))
+        .filter(|setting| page.is_none_or(|page| setting.on_page(page)))
         .collect();
     if settings.is_empty() {
         return Err(Failure::invalid(format!(

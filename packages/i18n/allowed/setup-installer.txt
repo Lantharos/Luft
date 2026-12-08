@@ -53,3 +53,12 @@ apps/system/setup/installer/src/survey/windows/tests.rs	Windows 10 Pro
 apps/system/setup/installer/src/system/files.rs	Couldn't open {}
 apps/system/setup/installer/src/system/files.rs	There's nothing to remove
 apps/system/setup/installer/src/system/system_disk.rs	The system disk's lock couldn't be taken
+apps/system/setup/installer/src/install/newest/images.rs	The manifest of {reference} doesn't match its digest
+apps/system/setup/installer/src/install/newest/layers.rs	Layer {} didn't arrive whole
+apps/system/setup/installer/src/install/newest/layers.rs	Layer {} is missing
+apps/system/setup/installer/src/install/newest/mod.rs	Installing the Luft on the stick: {} is the newest on its channel
+apps/system/setup/installer/src/install/newest/mod.rs	Installing the Luft on the stick: the download of {} stopped after {:.0} MB: {error:#}
+apps/system/setup/installer/src/install/newest/mod.rs	Installing Luft {} instead of the stick's {}: {:.0} MB downloaded, the rest copied from the stick, in {:.0?}
+apps/system/setup/installer/src/install/newest/policy.rs	Couldn't read {SYSTEM}
+apps/system/setup/installer/src/install/newest/policy.rs	Updates don't check the signatures of {reference}
+apps/system/setup/installer/src/install/newest/policy.rs	Updates don't require {reference} to be signed

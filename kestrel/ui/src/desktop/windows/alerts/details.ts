@@ -1,11 +1,12 @@
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import * as KestrelUi from '../../../kestrelUi.js';
 import { animateActor, Curve, Duration } from '../../../shared/motion/motion.js';
 
-/** A Details toggle over a block of monospace text people can scroll through and select, closed at first. */
+/** A Details toggle over a block of wrapped monospace text people can scroll through and select, closed at first. */
 export const AlertDetails = GObject.registerClass(class AlertDetails extends St.BoxLayout {
   private readonly arrow = new St.Icon({ style_class: 'kestrel-alert-details-arrow', icon_name: 'pan-end-symbolic' });
   private readonly scroll: St.ScrollView;
@@ -14,7 +15,13 @@ export const AlertDetails = GObject.registerClass(class AlertDetails extends St.
     super({ style_class: 'kestrel-alert-details', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
 
     const label = new St.Label({ style_class: 'kestrel-alert-details-text', text });
-    label.clutter_text.set({ selectable: true, reactive: true, line_wrap: false });
+    label.clutter_text.set({
+      selectable: true,
+      reactive: true,
+      line_wrap: true,
+      line_wrap_mode: Pango.WrapMode.WORD_CHAR,
+      ellipsize: Pango.EllipsizeMode.NONE,
+    });
     const viewport = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
     viewport.add_child(label);
     this.scroll = new St.ScrollView({

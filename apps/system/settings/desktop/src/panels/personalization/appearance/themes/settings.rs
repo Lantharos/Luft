@@ -35,7 +35,7 @@ impl Source {
         }
     }
 
-    fn open(&self, schema: &str) -> Option<(gio::Settings, gio::SettingsSchema)> {
+    pub(super) fn open(&self, schema: &str) -> Option<(gio::Settings, gio::SettingsSchema)> {
         let found = self.schemas.lookup(schema, true)?;
         let settings = gio::Settings::new_full(&found, self.backend.as_ref(), None);
         Some((settings, found))
@@ -85,10 +85,11 @@ impl Source {
             settings.delay();
             for (key, target) in targets {
                 match target {
-                    Some(value) => settings
+                    Some(value) if settings.value(key) != value => settings
                         .set_value(key, &value)
                         .map_err(|error| format!("{key}: {error}"))?,
-                    None => settings.reset(key),
+                    None if settings.user_value(key).is_some() => settings.reset(key),
+                    _ => {}
                 }
             }
             settings.apply();

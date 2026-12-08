@@ -1,7 +1,10 @@
+use std::cell::RefCell;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+use std::rc::Rc;
 
+use gio::prelude::*;
 use serde_json::json;
 use tempfile::TempDir;
 
@@ -74,6 +77,32 @@ fn apply_sets_given_keys_and_resets_the_rest() {
         source.capture(GROUPS),
         values(json!({ "scheme": "dark", "size": 48, "factor": 1.0, "focus": [0.5, 0.5] }))
     );
+}
+
+#[test]
+fn apply_touches_only_keys_that_change() {
+    let folder = TempDir::new().unwrap();
+    let source = source(folder.path());
+    let context = gio::glib::MainContext::new();
+    context
+        .with_thread_default(|| {
+            let (settings, _) = source.open(SCHEMA).unwrap();
+            source
+                .apply(GROUPS, &values(json!({ "scheme": "dark", "size": 48 })))
+                .unwrap();
+            assert!(settings.user_value("size").is_none());
+            while context.iteration(false) {}
+
+            let changed = Rc::new(RefCell::new(Vec::new()));
+            let seen = changed.clone();
+            settings.connect_changed(None, move |_, key| seen.borrow_mut().push(key.to_owned()));
+            source
+                .apply(GROUPS, &values(json!({ "scheme": "dark", "factor": 1.5 })))
+                .unwrap();
+            while context.iteration(false) {}
+            assert_eq!(*changed.borrow(), ["factor"]);
+        })
+        .unwrap();
 }
 
 #[test]

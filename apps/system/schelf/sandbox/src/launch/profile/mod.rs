@@ -21,6 +21,7 @@ const PIPEWIRE_SOCKET: &str = "pipewire-0";
 const HOME_READ_ONLY: [&str; 2] = [".local/share/fonts", ".local/share/icons"];
 const X11_AUTHORITY: &str = "Xauthority";
 const SOUND_CARDS: &str = "/dev/snd";
+const NVIDIA_DRIVER: &str = "/sys/module/nvidia";
 
 use system::SHARED_MEMORY;
 pub use system::write_accounts;
@@ -123,12 +124,15 @@ impl Profile<'_> {
         Ok(arguments)
     }
 
+    /// The render nodes, and for NVIDIA also its driver's settings, which
+    /// its graphics libraries read before they start.
     fn gpu(&self) -> Arguments {
         let mut arguments = Arguments::default();
         arguments.same("--dev-bind-try", "/dev/dri");
         for device in nvidia_devices() {
             arguments.same("--dev-bind-try", device);
         }
+        arguments.same("--ro-bind-try", NVIDIA_DRIVER);
         arguments
     }
 
@@ -180,7 +184,8 @@ impl Profile<'_> {
             arguments
                 .same("--dev-bind", "/dev")
                 .flag("--tmpfs")
-                .flag(SHARED_MEMORY);
+                .flag(SHARED_MEMORY)
+                .same("--ro-bind-try", NVIDIA_DRIVER);
             if !self.grants.microphone && Path::new(SOUND_CARDS).is_dir() {
                 arguments.flag("--tmpfs").flag(SOUND_CARDS);
             }

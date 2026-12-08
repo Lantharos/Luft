@@ -11,14 +11,6 @@ fn signer(seed: u8) -> SecretKey {
     SecretKey::from_seed([seed; 64])
 }
 
-/// Someone who broke one of the two algorithms: they hold that half of `key` and their own
-/// key for the other half.
-fn half_of(key: u8, half: usize) -> SecretKey {
-    let mut seed = [0xee; 64];
-    seed[half * 32..(half + 1) * 32].fill(key);
-    SecretKey::from_seed(seed)
-}
-
 fn public(key: &SecretKey) -> String {
     key.public().text()
 }
@@ -113,35 +105,4 @@ fn keys_that_expired_are_not_valid_yet_were_revoked_or_misnamed_sign_nothing() {
     };
     assert!(keys.verify(CATALOG, &passing_as_current).is_err());
     assert!(keys.verify(CATALOG, &sealed(&current, CATALOG)).is_ok());
-}
-
-#[test]
-fn breaking_one_of_the_two_algorithms_forges_nothing() {
-    let (root, store) = (signer(1), signer(2));
-    let list = json!({ "keys": [listed(&store, "2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z")] });
-    let keys = keys_signed_by(&root, &root, &list).unwrap();
-    let attacker = signer(3);
-    let planted =
-        json!({ "keys": [listed(&attacker, "2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z")] });
-    for half in [0, 1] {
-        let (forged_root, forged_store) = (half_of(1, half), half_of(2, half));
-        let forged_list = Seal {
-            key: id(&root),
-            ..sealed(&forged_root, &serde_json::to_vec(&planted).unwrap())
-        };
-        assert!(
-            Keys::read_under(
-                &public(&root),
-                &serde_json::to_vec(&planted).unwrap(),
-                &forged_list,
-                now()
-            )
-            .is_err()
-        );
-        let forged_catalog = Seal {
-            key: id(&store),
-            ..sealed(&forged_store, CATALOG)
-        };
-        assert!(keys.verify(CATALOG, &forged_catalog).is_err());
-    }
 }

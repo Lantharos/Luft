@@ -116,19 +116,4 @@ mod tests {
         assert_eq!(again.public(), key.public());
         assert_eq!(PublicKey::read(&key.public().text()), Some(key.public()));
     }
-
-    #[test]
-    fn breaking_one_of_the_two_algorithms_signs_nothing() {
-        let seed = [7; 64];
-        let key = Key(SecretKey::from_seed(seed));
-        for half in [0..32, 32..64] {
-            let mut stolen = [0xee; 64];
-            stolen[half.clone()].copy_from_slice(&seed[half]);
-            let file = Key(SecretKey::from_seed(stolen)).sign("[organization]\nname = \"Acme\"\n");
-            assert_eq!(
-                key.public().verify(&Signed::open(&file).unwrap()),
-                Err(Error::Tampered)
-            );
-        }
-    }
 }

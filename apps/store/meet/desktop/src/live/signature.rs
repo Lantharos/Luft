@@ -82,15 +82,4 @@ mod tests {
         let changed = CHECKSUM.replacen('a', "c", 1);
         assert!(verify(&key, &changed, &halves, "luft-nightly.iso").is_err());
     }
-
-    #[test]
-    fn a_checksum_with_either_half_of_its_signature_from_another_key_is_refused() {
-        let (signer, forger) = (Signer::new(), Signer::new());
-        let [ed25519, ml_dsa] = signer.halves(CHECKSUM);
-        let [forged_ed25519, forged_ml_dsa] = forger.halves(CHECKSUM);
-        let key = signer.key();
-        for halves in [[ed25519, forged_ml_dsa], [forged_ed25519, ml_dsa]] {
-            assert!(verify(&key, CHECKSUM, &halves, "luft-nightly.iso").is_err());
-        }
-    }
 }

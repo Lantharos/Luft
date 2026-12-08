@@ -15,6 +15,7 @@ const {eventually, require} = checks('Luft app');
 const VISUALIZER = 'com.lantharos.Visualizer';
 const NOW_PLAYING = 'com.lantharos.NowPlaying';
 const kestrel = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
+const a11y = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.interface'});
 const SOUNDSCAPES = 'com.lantharos.Soundscapes';
 const STRAYS = 'com.lantharos.Strays';
 const PLAYTHINGS = 'com.lantharos.Playthings';
@@ -73,13 +74,15 @@ async function checkOwnPages(app: LuftApp) {
   } finally {
     await request('Remove', SOUNDSCAPES);
   }
+  a11y.set_string('reduced-motion', 'reduce');
   await installBuilt(STRAYS);
   try {
-    const strays = await show(app, `extensions/${STRAYS.toLowerCase()}`);
+    const strays = await show(app, `extensions/${STRAYS.toLowerCase()}`, 'with reduced motion the creatures on the Strays page hold still');
     strays.save('settings-extension-strays');
     (await scrollToEnd(app, strays)).save('settings-extension-strays-end');
   } finally {
     await request('Remove', STRAYS);
+    a11y.reset('reduced-motion');
   }
   await installBuilt(PLAYTHINGS);
   try {

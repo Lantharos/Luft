@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fileUrl } from '@lantharos/sabine';
+	import { appearance } from '@luft/ui';
 
 	const SIZE = 48;
 
@@ -11,7 +12,7 @@
 	let size = $derived(cell * zoom);
 
 	$effect(() => {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (appearance.motion !== 'full') return;
 		const timer = setInterval(() => step++, 1000 / rate);
 		return () => clearInterval(timer);
 	});

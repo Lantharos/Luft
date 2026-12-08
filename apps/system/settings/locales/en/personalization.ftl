@@ -87,6 +87,10 @@ settings-appearance-lock-maris = Maris
 settings-appearance-lock-niko = Niko
 settings-appearance-lock-rina = Rina
 settings-appearance-lock-clear = Clear
+settings-notifications-show-lock-screen = Show notifications on the lock screen
+settings-notifications-content = Show message content
+settings-notifications-content-description = When off, only the app name is shown
+settings-notifications-content-lock-screen = Show message content on the lock screen
 
 ## Appearance: desktop
 

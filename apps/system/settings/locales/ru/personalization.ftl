@@ -51,6 +51,13 @@ settings-appearance-wallpaper-span = На все экраны
 settings-appearance-wallpaper-battery = Воспроизводить видео от батареи
 settings-appearance-wallpaper-battery-description = Иначе видеообои останавливаются, пока компьютер не подключён к сети
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Показывать уведомления на экране блокировки
+settings-notifications-content = Показывать текст сообщений
+settings-notifications-content-description = Если отключено, показывается только название приложения
+settings-notifications-content-lock-screen = Показывать текст сообщений на экране блокировки
+
 ## Appearance: app icons
 
 settings-appearance-icons = Значки приложений

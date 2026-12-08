@@ -50,6 +50,13 @@ settings-appearance-wallpaper-span = Extindere pe ecrane
 settings-appearance-wallpaper-battery = Redă videoclipurile pe baterie
 settings-appearance-wallpaper-battery-description = Altfel, imaginile de fundal video se opresc până la conectarea la priză
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Afișează notificările pe ecranul de blocare
+settings-notifications-content = Afișează conținutul mesajelor
+settings-notifications-content-description = Când este dezactivat, se afișează doar numele aplicației
+settings-notifications-content-lock-screen = Afișează conținutul mesajelor pe ecranul de blocare
+
 ## Appearance: app icons
 
 settings-appearance-icons = Pictograme aplicații

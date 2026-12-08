@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Étendre sur les écrans
 settings-appearance-wallpaper-battery = Lire les vidéos sur batterie
 settings-appearance-wallpaper-battery-description = Sinon, les fonds d’écran vidéo restent en pause jusqu’au branchement sur secteur
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Afficher les notifications sur l’écran de verrouillage
+settings-notifications-content = Afficher le contenu des messages
+settings-notifications-content-description = Si désactivé, seul le nom de l’application s’affiche
+settings-notifications-content-lock-screen = Afficher le contenu des messages sur l’écran de verrouillage
+
 ## Appearance: app icons
 
 settings-appearance-icons = Icônes des applications

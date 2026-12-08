@@ -5,3 +5,10 @@ apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Brave Sea
 apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Ecosia
 apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Startpage
 apps/system/settings/src/lib/panels/personalization/taskbar/options.ts	Kagi
+apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	DuckDuckGo
+apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	Google
+apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	Bing
+apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	Brave Search
+apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	Ecosia
+apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	Startpage
+apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	Kagi

@@ -51,6 +51,13 @@ settings-appearance-wallpaper-span = Per visus ekranus
 settings-appearance-wallpaper-battery = Leisti vaizdo įrašus naudojant akumuliatorių
 settings-appearance-wallpaper-battery-description = Kitaip vaizdo įrašų fonas pristabdomas, kol prijungsite maitinimą
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Rodyti pranešimus užrakinimo ekrane
+settings-notifications-content = Rodyti pranešimų turinį
+settings-notifications-content-description = Išjungus rodomas tik programos pavadinimas
+settings-notifications-content-lock-screen = Rodyti pranešimų turinį užrakinimo ekrane
+
 ## Appearance: app icons
 
 settings-appearance-icons = Programų piktogramos

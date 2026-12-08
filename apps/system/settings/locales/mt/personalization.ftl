@@ -52,6 +52,13 @@ settings-appearance-wallpaper-span = Fuq l-iskrins kollha
 settings-appearance-wallpaper-battery = Doqq il-vidjows fuq il-batterija
 settings-appearance-wallpaper-battery-description = Inkella l-isfondi tal-vidjo jieqfu sakemm tqabbad mal-elettriku
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Uri n-notifiki fuq l-iskrin imsakkar
+settings-notifications-content = Uri l-kontenut tal-messaġġi
+settings-notifications-content-description = Meta jkun mitfi, jidher biss l-isem tal-app
+settings-notifications-content-lock-screen = Uri l-kontenut tal-messaġġi fuq l-iskrin imsakkar
+
 ## Appearance: app icons
 
 settings-appearance-icons = Ikoni tal-apps

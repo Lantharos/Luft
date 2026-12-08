@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Estendi su tutti gli schermi
 settings-appearance-wallpaper-battery = Riproduci i video a batteria
 settings-appearance-wallpaper-battery-description = Altrimenti gli sfondi video si mettono in pausa finché non colleghi l’alimentazione
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Mostra le notifiche sulla schermata di blocco
+settings-notifications-content = Mostra il contenuto dei messaggi
+settings-notifications-content-description = Se disattivato, viene mostrato solo il nome dell’app
+settings-notifications-content-lock-screen = Mostra il contenuto dei messaggi sulla schermata di blocco
+
 ## Appearance: app icons
 
 settings-appearance-icons = Icone delle app

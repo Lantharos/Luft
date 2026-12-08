@@ -51,6 +51,16 @@
 		monochrome: 'settings-appearance-icons-monochrome'
 	};
 
+	const LOCK_MATERIALS: Record<string, string> = {
+		frosted: 'settings-appearance-lock-frosted',
+		fluted: 'settings-appearance-lock-fluted',
+		luca: 'settings-appearance-lock-luca',
+		maris: 'settings-appearance-lock-maris',
+		niko: 'settings-appearance-lock-niko',
+		rina: 'settings-appearance-lock-rina',
+		clear: 'settings-appearance-lock-clear'
+	};
+
 	const kestrel = useSettings<Kestrel>(KESTREL_SCHEMA, [
 		'app-icon-style',
 		'lock-screen-material',
@@ -123,7 +133,7 @@
 		<RowValue text={desktopSummary} />
 	</Row>
 	<Row title={t('settings-appearance-lock-screen')} icon={Lock} onclick={() => onopen('lock')}>
-		<RowValue text={t(`settings-appearance-lock-${kestrel.values['lock-screen-material'] ?? 'frosted'}`)} />
+		<RowValue text={t(LOCK_MATERIALS[kestrel.values['lock-screen-material'] ?? 'frosted'])} />
 	</Row>
 </Section>
 

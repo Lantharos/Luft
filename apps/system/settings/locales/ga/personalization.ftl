@@ -52,6 +52,13 @@ settings-appearance-wallpaper-span = Thar na scáileáin go léir
 settings-appearance-wallpaper-battery = Seinn físeáin ar cheallra
 settings-appearance-wallpaper-battery-description = Seachas sin, cuirtear cúlbhrait físe ar sos go dtí go bplugálann tú isteach
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Taispeáin fógraí ar an scáileán glasála
+settings-notifications-content = Taispeáin ábhar teachtaireachtaí
+settings-notifications-content-description = Nuair atá sé seo as, ní thaispeántar ach ainm na haipe
+settings-notifications-content-lock-screen = Taispeáin ábhar teachtaireachtaí ar an scáileán glasála
+
 ## Appearance: app icons
 
 settings-appearance-icons = Deilbhíní aipeanna

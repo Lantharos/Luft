@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Laajenna näyttöjen yli
 settings-appearance-wallpaper-battery = Toista videot akkuvirralla
 settings-appearance-wallpaper-battery-description = Muuten videotaustakuvat pysähtyvät, kunnes kytket laturin
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Näytä ilmoitukset lukitusnäytössä
+settings-notifications-content = Näytä viestin sisältö
+settings-notifications-content-description = Kun tämä ei ole käytössä, näytetään vain sovelluksen nimi
+settings-notifications-content-lock-screen = Näytä viestin sisältö lukitusnäytössä
+
 ## Appearance: app icons
 
 settings-appearance-icons = Sovelluskuvakkeet

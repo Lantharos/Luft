@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Yfir alla skjái
 settings-appearance-wallpaper-battery = Spila myndskeið á rafhlöðu
 settings-appearance-wallpaper-battery-description = Annars gera bakgrunnsmyndskeið hlé þar til tölvan er tengd við rafmagn
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Sýna tilkynningar á læsiskjánum
+settings-notifications-content = Sýna efni skilaboða
+settings-notifications-content-description = Þegar slökkt er á þessu sést aðeins heiti forritsins
+settings-notifications-content-lock-screen = Sýna efni skilaboða á læsiskjánum
+
 ## Appearance: app icons
 
 settings-appearance-icons = Forritatákn

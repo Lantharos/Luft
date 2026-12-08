@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Estender pelas telas
 settings-appearance-wallpaper-battery = Reproduzir vídeos na bateria
 settings-appearance-wallpaper-battery-description = Caso contrário, os papéis de parede em vídeo ficam pausados até você conectar o carregador
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Mostrar notificações na tela de bloqueio
+settings-notifications-content = Mostrar conteúdo das mensagens
+settings-notifications-content-description = Quando desativado, só o nome do app aparece
+settings-notifications-content-lock-screen = Mostrar conteúdo das mensagens na tela de bloqueio
+
 ## Appearance: app icons
 
 settings-appearance-icons = Ícones de apps

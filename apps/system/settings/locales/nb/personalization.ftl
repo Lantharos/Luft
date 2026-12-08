@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Over alle skjermer
 settings-appearance-wallpaper-battery = Spill av videoer på batteri
 settings-appearance-wallpaper-battery-description = Ellers settes videobakgrunner på pause til du kobler til strøm
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Vis varsler på låseskjermen
+settings-notifications-content = Vis innholdet i varsler
+settings-notifications-content-description = Når dette er av, vises bare navnet på appen
+settings-notifications-content-lock-screen = Vis innholdet i varsler på låseskjermen
+
 ## Appearance: app icons
 
 settings-appearance-icons = Appikoner

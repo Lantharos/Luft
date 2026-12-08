@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Über alle Bildschirme
 settings-appearance-wallpaper-battery = Videos im Akkubetrieb abspielen
 settings-appearance-wallpaper-battery-description = Sonst pausieren Video-Hintergrundbilder, bis du das Netzteil ansteckst
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Benachrichtigungen auf dem Sperrbildschirm anzeigen
+settings-notifications-content = Nachrichteninhalt anzeigen
+settings-notifications-content-description = Wenn aus, wird nur der Name der App angezeigt
+settings-notifications-content-lock-screen = Nachrichteninhalt auf dem Sperrbildschirm anzeigen
+
 ## Appearance: app icons
 
 settings-appearance-icons = App-Symbole

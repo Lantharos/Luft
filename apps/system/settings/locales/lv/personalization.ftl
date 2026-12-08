@@ -50,6 +50,13 @@ settings-appearance-wallpaper-span = Izvērst pāri displejiem
 settings-appearance-wallpaper-battery = Atskaņot video, darbojoties ar akumulatoru
 settings-appearance-wallpaper-battery-description = Citādi video fona attēli tiek pauzēti, līdz pievienojat barošanu
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Rādīt paziņojumus bloķēšanas ekrānā
+settings-notifications-content = Rādīt ziņojumu saturu
+settings-notifications-content-description = Ja izslēgts, tiek rādīts tikai lietotnes nosaukums
+settings-notifications-content-lock-screen = Rādīt ziņojumu saturu bloķēšanas ekrānā
+
 ## Appearance: app icons
 
 settings-appearance-icons = Lietotņu ikonas

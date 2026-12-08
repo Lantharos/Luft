@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Verdelen over beeldschermen
 settings-appearance-wallpaper-battery = Video’s afspelen op batterij
 settings-appearance-wallpaper-battery-description = Anders pauzeren videoachtergronden tot je de stroom aansluit
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Meldingen tonen op het vergrendelscherm
+settings-notifications-content = Inhoud van berichten tonen
+settings-notifications-content-description = Als dit uit staat, wordt alleen de naam van de app getoond
+settings-notifications-content-lock-screen = Inhoud van berichten tonen op het vergrendelscherm
+
 ## Appearance: app icons
 
 settings-appearance-icons = App-pictogrammen

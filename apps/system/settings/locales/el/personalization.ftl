@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Σε όλες τις οθόνες
 settings-appearance-wallpaper-battery = Αναπαραγωγή βίντεο με μπαταρία
 settings-appearance-wallpaper-battery-description = Διαφορετικά, οι ταπετσαρίες βίντεο σταματούν μέχρι να συνδέσετε τον φορτιστή
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Εμφάνιση ειδοποιήσεων στην οθόνη κλειδώματος
+settings-notifications-content = Εμφάνιση περιεχομένου μηνυμάτων
+settings-notifications-content-description = Όταν είναι ανενεργό, εμφανίζεται μόνο το όνομα της εφαρμογής
+settings-notifications-content-lock-screen = Εμφάνιση περιεχομένου μηνυμάτων στην οθόνη κλειδώματος
+
 ## Appearance: app icons
 
 settings-appearance-icons = Εικονίδια εφαρμογών

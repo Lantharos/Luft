@@ -1,10 +1,19 @@
 import { t } from '@luft/i18n';
 import type { CalendarInfo } from '#lib/bindings.js';
 
-const NAMED = { blue: '#4f7cff', teal: '#12a594', green: '#30a46c', amber: '#f5a524', red: '#e5484d', pink: '#e93d82', purple: '#8e4ec6', brown: '#978365' };
+const NAMED = [
+	{ color: '#4f7cff', name: 'settings-calendars-color-blue' },
+	{ color: '#12a594', name: 'settings-calendars-color-teal' },
+	{ color: '#30a46c', name: 'settings-calendars-color-green' },
+	{ color: '#f5a524', name: 'settings-calendars-color-amber' },
+	{ color: '#e5484d', name: 'settings-calendars-color-red' },
+	{ color: '#e93d82', name: 'settings-calendars-color-pink' },
+	{ color: '#8e4ec6', name: 'settings-calendars-color-purple' },
+	{ color: '#978365', name: 'settings-calendars-color-brown' }
+];
 
 export function colorChoices(current: string) {
-	const named = Object.entries(NAMED).map(([name, color]) => ({ value: color, label: t(`settings-calendars-color-${name}`), color }));
+	const named = NAMED.map(({ color, name }) => ({ value: color, label: t(name), color }));
 	return named.some(({ value }) => value === current) ? named : [...named, { value: current, label: t('settings-calendars-color-own'), color: current }];
 }
 

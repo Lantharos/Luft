@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Kiterjesztés a kijelzőkre
 settings-appearance-wallpaper-battery = Videók lejátszása akkumulátorról
 settings-appearance-wallpaper-battery-description = Különben a videós háttérképek szünetelnek, amíg nem csatlakoztatja a töltőt
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Értesítések megjelenítése a zárolási képernyőn
+settings-notifications-content = Üzenet tartalmának megjelenítése
+settings-notifications-content-description = Kikapcsolva csak az alkalmazás neve látszik
+settings-notifications-content-lock-screen = Üzenet tartalmának megjelenítése a zárolási képernyőn
+
 ## Appearance: app icons
 
 settings-appearance-icons = Alkalmazásikonok

@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Shtrij në të gjitha ekranet
 settings-appearance-wallpaper-battery = Luaj videot me bateri
 settings-appearance-wallpaper-battery-description = Përndryshe sfondet video ndalen derisa ta lidhësh në korrent
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Shfaq njoftimet në ekranin e bllokimit
+settings-notifications-content = Shfaq përmbajtjen e mesazheve
+settings-notifications-content-description = Kur është joaktive, shfaqet vetëm emri i aplikacionit
+settings-notifications-content-lock-screen = Shfaq përmbajtjen e mesazheve në ekranin e bllokimit
+
 ## Appearance: app icons
 
 settings-appearance-icons = Ikonat e aplikacioneve

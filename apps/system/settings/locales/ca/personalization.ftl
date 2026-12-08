@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Estén per les pantalles
 settings-appearance-wallpaper-battery = Reprodueix els vídeos amb bateria
 settings-appearance-wallpaper-battery-description = Si no, els fons de vídeo es posen en pausa fins que endolleu l’ordinador
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Mostra les notificacions a la pantalla de bloqueig
+settings-notifications-content = Mostra el contingut dels missatges
+settings-notifications-content-description = Si està desactivat, només es mostra el nom de l’aplicació
+settings-notifications-content-lock-screen = Mostra el contingut dels missatges a la pantalla de bloqueig
+
 ## Appearance: app icons
 
 settings-appearance-icons = Icones de les aplicacions

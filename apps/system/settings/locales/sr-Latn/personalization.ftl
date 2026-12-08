@@ -50,6 +50,13 @@ settings-appearance-wallpaper-span = Preko svih ekrana
 settings-appearance-wallpaper-battery = Puštaj video-snimke na bateriji
 settings-appearance-wallpaper-battery-description = U suprotnom video-pozadine pauziraju dok ne priključite napajanje
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Prikaži obaveštenja na zaključanom ekranu
+settings-notifications-content = Prikaži sadržaj poruka
+settings-notifications-content-description = Kad je isključeno, prikazuje se samo naziv aplikacije
+settings-notifications-content-lock-screen = Prikaži sadržaj poruka na zaključanom ekranu
+
 ## Appearance: app icons
 
 settings-appearance-icons = Ikone aplikacija

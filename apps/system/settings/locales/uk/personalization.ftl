@@ -51,6 +51,13 @@ settings-appearance-wallpaper-span = На всі дисплеї
 settings-appearance-wallpaper-battery = Відтворювати відео від акумулятора
 settings-appearance-wallpaper-battery-description = Інакше відеошпалери призупиняються, доки не під’єднано живлення
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Показувати сповіщення на екрані блокування
+settings-notifications-content = Показувати вміст повідомлень
+settings-notifications-content-description = Якщо вимкнено, показується лише назва програми
+settings-notifications-content-lock-screen = Показувати вміст повідомлень на екрані блокування
+
 ## Appearance: app icons
 
 settings-appearance-icons = Значки програм

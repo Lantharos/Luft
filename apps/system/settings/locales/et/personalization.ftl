@@ -50,6 +50,13 @@ settings-appearance-wallpaper-span = Üle kuvarite
 settings-appearance-wallpaper-battery = Esita videoid akutoitel
 settings-appearance-wallpaper-battery-description = Muidu peatuvad videotaustapildid, kuni arvuti vooluvõrku ühendatakse
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Kuva teavitused lukustuskuval
+settings-notifications-content = Kuva sõnumi sisu
+settings-notifications-content-description = Kui see on väljas, kuvatakse ainult rakenduse nimi
+settings-notifications-content-lock-screen = Kuva sõnumi sisu lukustuskuval
+
 ## Appearance: app icons
 
 settings-appearance-icons = Rakenduste ikoonid

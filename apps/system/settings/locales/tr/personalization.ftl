@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = Ekranlara yay
 settings-appearance-wallpaper-battery = Pildeyken videoları oynat
 settings-appearance-wallpaper-battery-description = Kapalıyken video duvar kâğıtları, bilgisayar prize takılana kadar duraklatılır
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Bildirimleri kilit ekranında göster
+settings-notifications-content = İleti içeriğini göster
+settings-notifications-content-description = Kapalıyken yalnızca uygulamanın adı gösterilir
+settings-notifications-content-lock-screen = İleti içeriğini kilit ekranında göster
+
 ## Appearance: app icons
 
 settings-appearance-icons = Uygulama simgeleri

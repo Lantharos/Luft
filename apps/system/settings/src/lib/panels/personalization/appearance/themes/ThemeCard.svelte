@@ -18,12 +18,18 @@
 		onaction: (action: ThemeAction) => void;
 	}
 
+	const ACTION_NAMES: Record<Exclude<ThemeAction, 'delete'>, string> = {
+		rename: 'settings-themes-rename',
+		duplicate: 'settings-themes-duplicate',
+		export: 'settings-themes-export'
+	};
+
 	let { theme, selected, changed, shape, onapply, onaction }: Props = $props();
 
 	let path = $derived(theme.wallpaper);
 	let wallpaper = $state<string | null>(null);
 	let scene = $derived(sceneOf((schema, key) => theme.settings[schema]?.[key], wallpaper));
-	let actions = $derived<ThemeAction[]>(theme.user ? ['rename', 'duplicate', 'export'] : ['duplicate', 'export']);
+	let actions = $derived<(keyof typeof ACTION_NAMES)[]>(theme.user ? ['rename', 'duplicate', 'export'] : ['duplicate', 'export']);
 
 	$effect(() => {
 		const wanted = path;
@@ -46,7 +52,7 @@
 						onclick={() => {
 							close();
 							onaction(action);
-						}}>{t(`settings-themes-${action}`)}</MenuItem
+						}}>{t(ACTION_NAMES[action])}</MenuItem
 					>
 				{/each}
 				{#if theme.user}

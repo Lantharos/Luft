@@ -51,6 +51,13 @@ settings-appearance-wallpaper-span = Cez všetky obrazovky
 settings-appearance-wallpaper-battery = Prehrávať videá pri napájaní z batérie
 settings-appearance-wallpaper-battery-description = Inak sa video pozadia pozastavia, kým nepripojíte nabíjačku
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Zobrazovať oznámenia na uzamknutej obrazovke
+settings-notifications-content = Zobrazovať obsah správ
+settings-notifications-content-description = Keď je vypnuté, zobrazí sa len názov aplikácie
+settings-notifications-content-lock-screen = Zobrazovať obsah správ na uzamknutej obrazovke
+
 ## Appearance: app icons
 
 settings-appearance-icons = Ikony aplikácií

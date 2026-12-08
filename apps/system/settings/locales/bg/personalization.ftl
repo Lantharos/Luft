@@ -49,6 +49,13 @@ settings-appearance-wallpaper-span = През всички екрани
 settings-appearance-wallpaper-battery = Видео тапети при работа на батерия
 settings-appearance-wallpaper-battery-description = Иначе видео тапетите спират, докато не включите захранването
 
+## Appearance: lock screen
+
+settings-notifications-show-lock-screen = Показване на известия на заключения екран
+settings-notifications-content = Показване на съдържанието
+settings-notifications-content-description = Когато е изключено, се показва само името на приложението
+settings-notifications-content-lock-screen = Показване на съдържанието на заключения екран
+
 ## Appearance: app icons
 
 settings-appearance-icons = Икони на приложенията

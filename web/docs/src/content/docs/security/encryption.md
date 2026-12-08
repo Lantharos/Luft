@@ -56,7 +56,7 @@ A disk linked to the TPM for the first time gets a token for the newest generati
 
 trustd keeps which keyslot belongs to which generation, and which generations the last two versions were signed with, in `/var/lib/trustd/tpm-generations.json`, telling versions apart by the `composefs=` digest on their command line. A disk that skipped the release signed with both keys only has a token for the old one, so it asks for its recovery key or passphrase once, and trustd then links the TPM for the new key. Sushi tells this apart from a change in how the computer starts: when none of the public keys in the disk's TPM tokens is one the startup image's PCR signature was made with, its prompt says that this version of Luft uses a newer key and won't ask again, instead of pointing at the firmware.
 
-Luft's images up to Nightly 26 are signed with the first policy key, Nightly 27 with the first and second, and later images with the second only. Images are now signed with the second and the third, which is RSA 3072 where the second is RSA 2048.
+Luft's images are signed with the second and the third policy key, the third being RSA 3072 where the second is RSA 2048. Images up to Nightly 26 carry the first key only, Nightly 27 the first and second, and the nightlies between it and the third key the second only.
 
 ### A TPM that can't check a key
 

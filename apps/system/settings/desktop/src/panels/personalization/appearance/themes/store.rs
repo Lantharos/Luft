@@ -2,10 +2,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use gio::glib;
+use luft_app::folders;
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 
-use super::files::{self, failed};
+use super::files::failed;
 use super::settings::Values;
 use crate::L10N;
 
@@ -32,6 +33,7 @@ pub struct Folders {
     pub built_in: Vec<PathBuf>,
     pub user: PathBuf,
     pub state: PathBuf,
+    pub wallpapers: PathBuf,
 }
 
 impl Folders {
@@ -50,6 +52,7 @@ impl Folders {
             built_in,
             state: user.join(APPLIED),
             user,
+            wallpapers: folders::wallpapers(),
         }
     }
 
@@ -154,8 +157,7 @@ fn stored(folder: &Path, user: bool) -> Option<Stored> {
     if id.starts_with('.') {
         return None;
     }
-    let ThemeFile { name, mut settings } = read(folder).ok()?;
-    files::unpack(&mut settings, folder);
+    let ThemeFile { name, settings } = read(folder).ok()?;
     Some(Stored {
         id,
         name,

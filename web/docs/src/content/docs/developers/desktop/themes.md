@@ -26,7 +26,6 @@ Behaviour and accessibility stay out: text size, auto-hide, which displays and w
 ```
 /usr/share/luft/themes/<id>/theme.json        built in, read only
 ~/.local/share/luft/themes/<id>/theme.json    made, duplicated or imported
-~/.local/share/luft/themes/<id>/files/        wallpapers the theme carries
 ~/.local/share/luft/themes/.applied           id of the theme last applied
 ```
 
@@ -47,7 +46,7 @@ Behaviour and accessibility stay out: text size, auto-hide, which displays and w
 
 A key a theme leaves out goes back to its default when the theme is applied, so the Luft theme is just `"settings": {}`. Saving writes every key.
 
-Wallpapers under a `backgrounds` folder of the system data directories stay as absolute paths, since every Luft computer has them. Any other wallpaper, live wallpaper or shuffle folder is copied into `files/` and stored as a path relative to the theme folder, which Settings turns back into an absolute path or URI when it reads the theme.
+Wallpapers, live wallpapers and shuffle folders are stored as the absolute paths or URIs they have, so a saved theme points at the same files the Wallpaper page shows and costs no space.
 
 ## Applying
 
@@ -57,4 +56,6 @@ The page watches the same keys and compares them with the applied theme to show 
 
 ## Sharing
 
-A `.luft-theme` file is a plain tar of `theme.json` and `files/`. Exporting writes one through the file chooser portal. Importing, or opening one from Rover, unpacks it into a hidden folder next to the themes with the same limits as any other archive Luft unpacks, checks that `theme.json` reads, and moves it into place under an id made from its name. Settings registers `application/vnd.lantharos.luft-theme` for the `.luft-theme` extension.
+A `.luft-theme` file is a plain tar of `theme.json` and `files/`. Exporting writes one through the file chooser portal, streaming every wallpaper, live wallpaper and the pictures of the shuffle folder into `files/` and storing them as paths relative to the archive. Wallpapers under a `backgrounds` folder of the system data directories stay absolute, since every Luft computer has them.
+
+Importing, or opening one from Rover, unpacks it into a hidden folder next to the themes with the same limits as any other archive Luft unpacks and checks that `theme.json` reads and fits the schemas. Its `files/` then becomes a folder named after the theme in `~/Pictures/Wallpapers`, where it shows up as a wallpaper group, and the theme points there. The wallpapers belong to the wallpaper library from then on, so deleting the theme keeps them. The theme moves into place under an id made from its name. Settings registers `application/vnd.lantharos.luft-theme` for the `.luft-theme` extension.

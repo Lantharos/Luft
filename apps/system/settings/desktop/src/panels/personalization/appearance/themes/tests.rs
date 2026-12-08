@@ -11,9 +11,9 @@ use tempfile::TempDir;
 use super::archive;
 use super::files::stored;
 use super::keys::{BACKGROUND, Group, KESTREL, Kind, PICTURE, PICTURE_DARK, SHUFFLE};
-use super::ops::keep;
+use super::ops::{self, keep};
 use super::settings::{Source, Values};
-use super::store::{self, Folders};
+use super::store::Folders;
 
 const SCHEMA: &str = "com.lantharos.settings.theme-test";
 const GROUPS: &[Group] = &[Group {
@@ -50,6 +50,7 @@ fn folders(root: &Path) -> Folders {
         built_in: vec![root.join("built-in")],
         user: root.join("user"),
         state: root.join("user/.applied"),
+        wallpapers: root.join("Pictures/Wallpapers"),
     }
 }
 
@@ -158,74 +159,56 @@ fn resolve_fills_defaults_and_matches_what_apply_stores() {
     assert_eq!(source.capture(GROUPS), resolved);
 }
 
-fn wallpaper_values(own: &Path, shared: &Path) -> Values {
-    let own = stored(own, Kind::Uri);
-    let shared = stored(shared, Kind::Uri);
-    serde_json::from_value(json!({
-        BACKGROUND: { PICTURE: own, PICTURE_DARK: shared },
-        KESTREL: { SHUFFLE: "" },
-    }))
-    .unwrap()
+fn uri(path: &Path) -> String {
+    stored(path, Kind::Uri)
 }
 
 #[test]
-fn saved_themes_carry_their_own_wallpapers() {
+fn imported_wallpapers_join_the_wallpapers_and_outlive_the_theme() {
     let root = TempDir::new().unwrap();
+    let schemas = TempDir::new().unwrap();
     let folders = folders(root.path());
-    let shared = root.path().join("backgrounds");
-    fs::create_dir_all(&shared).unwrap();
-    let own = root.path().join("Harbour.jpg");
-    fs::write(&own, b"picture").unwrap();
-    let settings = wallpaper_values(&own, &shared.join("Sand.jpg"));
-
-    keep(
-        &folders,
-        "harbour",
-        "Harbour",
-        settings.clone(),
-        std::slice::from_ref(&shared),
-    )
+    let harbour = root.path().join("Pictures/Harbour");
+    fs::create_dir_all(&harbour).unwrap();
+    fs::write(harbour.join("Quay.jpg"), b"quay").unwrap();
+    fs::write(harbour.join(".hidden"), b"hidden").unwrap();
+    let night = root.path().join("Night.jpg");
+    fs::write(&night, b"night").unwrap();
+    let settings: Values = serde_json::from_value(json!({
+        BACKGROUND: { PICTURE: uri(&harbour.join("Quay.jpg")), PICTURE_DARK: uri(&night) },
+        KESTREL: { SHUFFLE: harbour },
+    }))
     .unwrap();
 
-    let written = store::read(&folders.user.join("harbour")).unwrap();
-    assert_eq!(written.name, "Harbour");
-    assert_eq!(written.settings[BACKGROUND][PICTURE], "files/Harbour.jpg");
-    assert_eq!(
-        written.settings[BACKGROUND][PICTURE_DARK],
-        settings[BACKGROUND][PICTURE_DARK]
-    );
-    let copy = folders.user.join("harbour/files/Harbour.jpg");
-    assert_eq!(fs::read(&copy).unwrap(), b"picture");
-    let found = folders.find("harbour").unwrap();
-    assert_eq!(
-        found.settings[BACKGROUND][PICTURE],
-        stored(&copy, Kind::Uri)
-    );
-}
+    keep(&folders, "harbour", "Harbour", settings.clone()).unwrap();
+    let saved = folders.find("harbour").unwrap();
+    assert_eq!(saved.settings, settings);
+    assert_eq!(fs::read_dir(&saved.folder).unwrap().count(), 1);
 
-#[test]
-fn exported_themes_install_under_a_free_id() {
-    let root = TempDir::new().unwrap();
-    let folders = folders(root.path());
-    let own = root.path().join("Harbour.jpg");
-    fs::write(&own, b"picture").unwrap();
-    let settings = wallpaper_values(&own, &own);
-    keep(&folders, "harbour", "Harbour", settings, &[]).unwrap();
     let exported = root.path().join("Harbour.luft-theme");
-    archive::export(&folders.user.join("harbour"), &exported).unwrap();
-
-    let schemas = TempDir::new().unwrap();
+    archive::export(&saved.name, &saved.settings, &exported, &[]).unwrap();
     let id = archive::install(&source(schemas.path()), &folders, &exported).unwrap();
 
     assert_eq!(id, "harbour-2");
+    let group = folders.wallpapers.join("Harbour");
     let installed = folders.find(&id).unwrap();
-    assert_eq!(installed.name, "Harbour");
-    let copy = folders.user.join("harbour-2/files/Harbour.jpg");
-    assert_eq!(fs::read(&copy).unwrap(), b"picture");
+    assert_eq!(
+        installed.settings[BACKGROUND][PICTURE],
+        uri(&group.join("Quay.jpg"))
+    );
     assert_eq!(
         installed.settings[BACKGROUND][PICTURE_DARK],
-        stored(&copy, Kind::Uri)
+        uri(&group.join("Night.jpg"))
     );
+    assert_eq!(
+        installed.settings[KESTREL][SHUFFLE],
+        group.to_string_lossy().as_ref()
+    );
+    assert!(!group.join(".hidden").exists());
+
+    ops::delete(&folders, &id).unwrap();
+    assert_eq!(fs::read(group.join("Quay.jpg")).unwrap(), b"quay");
+    assert_eq!(fs::read(group.join("Night.jpg")).unwrap(), b"night");
 }
 
 #[test]

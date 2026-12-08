@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
@@ -10,6 +9,8 @@ use super::keys::{FILES, FileKey, Kind};
 use super::settings::Values;
 
 pub const FOLDER: &str = "files";
+
+pub type Packed = Vec<(PathBuf, String)>;
 
 pub fn shared_folders() -> Vec<PathBuf> {
     glib::system_data_dirs()
@@ -37,8 +38,8 @@ fn slot<'a>(values: &'a mut Values, file: &FileKey) -> Option<&'a mut Value> {
     values.get_mut(file.schema)?.get_mut(file.key)
 }
 
-pub fn pack(values: &mut Values, theme: &Path, shared: &[PathBuf]) -> Result<(), String> {
-    let mut copied: HashMap<PathBuf, String> = HashMap::new();
+pub fn pack(values: &mut Values, shared: &[PathBuf]) -> Packed {
+    let mut packed = Packed::new();
     for file in FILES {
         let Some(slot) = slot(values, file) else {
             continue;
@@ -49,67 +50,87 @@ pub fn pack(values: &mut Values, theme: &Path, shared: &[PathBuf]) -> Result<(),
         if !source.exists() || shared.iter().any(|folder| source.starts_with(folder)) {
             continue;
         }
-        let relative = match copied.get(&source) {
-            Some(relative) => relative.clone(),
-            None => {
-                let relative = copy_in(&source, theme)?;
-                copied.insert(source, relative.clone());
-                relative
+        let inside = if source.is_dir() {
+            let before = packed.len();
+            for path in visible_files(&source) {
+                take(&mut packed, path);
             }
+            if packed.len() == before {
+                continue;
+            }
+            FOLDER.to_owned()
+        } else {
+            format!("{FOLDER}/{}", take(&mut packed, source))
         };
-        *slot = Value::String(relative);
+        *slot = Value::String(inside);
     }
-    Ok(())
+    packed
 }
 
-pub fn unpack(values: &mut Values, theme: &Path) {
+pub fn unpack(values: &mut Values, wallpapers: &Path) {
     for file in FILES {
         let Some(slot) = slot(values, file) else {
             continue;
         };
-        if let Some(relative) = slot.as_str().filter(|value| is_relative(value)) {
-            *slot = Value::String(stored(&theme.join(relative), file.kind));
+        if let Some(inside) = slot.as_str().and_then(packed_path) {
+            let path = if inside.as_os_str().is_empty() {
+                wallpapers.to_owned()
+            } else {
+                wallpapers.join(inside)
+            };
+            *slot = Value::String(stored(&path, file.kind));
         }
     }
 }
 
-fn is_relative(value: &str) -> bool {
-    !value.is_empty()
-        && !value.contains("://")
-        && Path::new(value)
-            .components()
-            .all(|component| matches!(component, Component::Normal(_)))
+pub fn free_folder(parent: &Path, name: &str) -> PathBuf {
+    let name = name.replace('/', "-");
+    let name = match name.trim().trim_start_matches('.') {
+        "" => FOLDER,
+        name => name,
+    };
+    (1..)
+        .map(|copy| match copy {
+            1 => parent.join(name),
+            _ => parent.join(format!("{name} ({copy})")),
+        })
+        .find(|candidate| !candidate.exists())
+        .unwrap_or_else(|| parent.join(name))
 }
 
-fn copy_in(source: &Path, theme: &Path) -> Result<String, String> {
-    let folder = theme.join(FOLDER);
-    fs::create_dir_all(&folder).map_err(failed)?;
-    let name = free_name(&folder, source);
-    let target = folder.join(&name);
-    if source.is_dir() {
-        fs::create_dir(&target).map_err(failed)?;
-        for entry in fs::read_dir(source).map_err(failed)?.flatten() {
-            let path = entry.path();
-            let hidden = entry.file_name().to_string_lossy().starts_with('.');
-            if !hidden && path.is_file() {
-                fs::copy(&path, target.join(entry.file_name())).map_err(failed)?;
-            }
-        }
-    } else {
-        fs::copy(source, &target).map_err(failed)?;
+fn packed_path(value: &str) -> Option<PathBuf> {
+    let path = Path::new(value);
+    let inside = path.strip_prefix(FOLDER).ok()?;
+    path.components()
+        .all(|component| matches!(component, Component::Normal(_)))
+        .then(|| inside.to_owned())
+}
+
+fn visible_files(folder: &Path) -> impl Iterator<Item = PathBuf> {
+    fs::read_dir(folder)
+        .into_iter()
+        .flat_map(|entries| entries.flatten())
+        .filter(|entry| !entry.file_name().to_string_lossy().starts_with('.'))
+        .map(|entry| entry.path())
+        .filter(|path| path.is_file())
+}
+
+fn take(packed: &mut Packed, source: PathBuf) -> String {
+    if let Some((_, name)) = packed.iter().find(|(known, _)| *known == source) {
+        return name.clone();
     }
-    Ok(format!("{FOLDER}/{name}"))
+    let name = free_name(packed, &source);
+    packed.push((source, name.clone()));
+    name
 }
 
-fn free_name(folder: &Path, source: &Path) -> String {
+fn free_name(packed: &Packed, source: &Path) -> String {
     let name = source
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| FOLDER.to_owned());
     let (stem, extension) = match name.rsplit_once('.') {
-        Some((stem, extension)) if !stem.is_empty() && source.is_file() => {
-            (stem.to_owned(), format!(".{extension}"))
-        }
+        Some((stem, extension)) if !stem.is_empty() => (stem.to_owned(), format!(".{extension}")),
         _ => (name.clone(), String::new()),
     };
     (1..)
@@ -117,7 +138,7 @@ fn free_name(folder: &Path, source: &Path) -> String {
             1 => name.clone(),
             _ => format!("{stem} ({copy}){extension}"),
         })
-        .find(|candidate| !folder.join(candidate).exists())
+        .find(|candidate| !packed.iter().any(|(_, taken)| taken == candidate))
         .unwrap_or(name)
 }
 

@@ -108,6 +108,11 @@ pub struct FileKey {
 
 pub const FILES: &[FileKey] = &[
     FileKey {
+        schema: KESTREL,
+        key: SHUFFLE,
+        kind: Kind::Path,
+    },
+    FileKey {
         schema: BACKGROUND,
         key: PICTURE,
         kind: Kind::Uri,
@@ -126,11 +131,6 @@ pub const FILES: &[FileKey] = &[
         schema: KESTREL,
         key: LIVE_DARK,
         kind: Kind::Uri,
-    },
-    FileKey {
-        schema: KESTREL,
-        key: SHUFFLE,
-        kind: Kind::Path,
     },
 ];
 

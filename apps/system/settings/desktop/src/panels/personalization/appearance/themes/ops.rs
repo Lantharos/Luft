@@ -1,12 +1,12 @@
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use specta::Type;
 
 use super::super::wallpaper::{focus, library::is_video};
-use super::files::{self, failed, shared_folders, stored};
+use super::files::{failed, stored};
 use super::keys::{
     ACCENT, ACCENT_COLOR, BACKGROUND, COLOR_SCHEME, DARK, DARK_SCHEDULE, FOCUS, FOCUS_DARK,
     INTERFACE, KESTREL, Kind, LIGHT, LIVE, LIVE_DARK, LOOK, PICTURE, PICTURE_DARK, SHUFFLE,
@@ -24,37 +24,24 @@ pub struct Snapshot {
 
 pub fn save(source: &Source, folders: &Folders, name: &str) -> Result<String, String> {
     let id = folders.free_id(name);
-    keep(folders, &id, name, source.capture(LOOK), &shared_folders())?;
+    keep(folders, &id, name, source.capture(LOOK))?;
     folders.set_applied(Some(&id))?;
     Ok(id)
 }
 
 pub fn update(source: &Source, folders: &Folders, id: &str) -> Result<(), String> {
     let theme = folders.user_theme(id)?;
-    keep(
-        folders,
-        id,
-        &theme.name,
-        source.capture(LOOK),
-        &shared_folders(),
-    )?;
+    keep(folders, id, &theme.name, source.capture(LOOK))?;
     folders.set_applied(Some(id))
 }
 
-pub fn keep(
-    folders: &Folders,
-    id: &str,
-    name: &str,
-    mut settings: Values,
-    shared: &[PathBuf],
-) -> Result<(), String> {
+pub fn keep(folders: &Folders, id: &str, name: &str, mut settings: Values) -> Result<(), String> {
     for (schema, key) in stills_of_live(&settings) {
         if let Some(values) = settings.get_mut(schema) {
             values.remove(key);
         }
     }
     let staging = folders.staging()?;
-    files::pack(&mut settings, staging.path(), shared)?;
     let theme = ThemeFile {
         name: name.to_owned(),
         settings,
@@ -73,12 +60,7 @@ pub fn rename(folders: &Folders, id: &str, name: &str) -> Result<(), String> {
 pub fn duplicate(folders: &Folders, id: &str, name: &str) -> Result<String, String> {
     let theme = folders.find(id)?;
     let copy = folders.free_id(name);
-    let staging = folders.staging()?;
-    copy_folder(&theme.folder, staging.path())?;
-    let mut file = store::read(staging.path())?;
-    file.name = name.to_owned();
-    store::write(staging.path(), &file)?;
-    folders.settle(staging, &copy)?;
+    keep(folders, &copy, name, theme.settings)?;
     Ok(copy)
 }
 
@@ -153,19 +135,6 @@ pub fn from_wallpaper(
         None => set(KESTREL, ACCENT, json!("white")),
     }
     let id = folders.free_id(name);
-    keep(folders, &id, name, settings, &shared_folders())?;
+    keep(folders, &id, name, settings)?;
     Ok(id)
-}
-
-fn copy_folder(from: &Path, to: &Path) -> Result<(), String> {
-    for entry in fs::read_dir(from).map_err(failed)?.flatten() {
-        let target = to.join(entry.file_name());
-        if entry.path().is_dir() {
-            fs::create_dir_all(&target).map_err(failed)?;
-            copy_folder(&entry.path(), &target)?;
-        } else {
-            fs::copy(entry.path(), target).map_err(failed)?;
-        }
-    }
-    Ok(())
 }

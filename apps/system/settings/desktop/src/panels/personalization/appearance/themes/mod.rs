@@ -19,7 +19,7 @@ use serde::Deserialize;
 use specta::Type;
 
 use archive::EXTENSION;
-use files::failed;
+use files::{failed, shared_folders};
 use library::Themes;
 use ops::Snapshot;
 use settings::Source;
@@ -102,7 +102,8 @@ async fn export(ThemeId { id }: ThemeId) -> Result<bool, String> {
     let Some(target) = chosen.as_deref().and_then(portal::uri_path) else {
         return Ok(false);
     };
-    blocking(move |_, _| archive::export(&theme.folder, &target)).await?;
+    blocking(move |_, _| archive::export(&theme.name, &theme.settings, &target, &shared_folders()))
+        .await?;
     Ok(true)
 }
 

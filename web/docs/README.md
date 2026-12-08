@@ -4,7 +4,9 @@ The documentation site at [docs.luft.computer](https://docs.luft.computer), buil
 
 | Path | Holds |
 | --- | --- |
-| `src/content/docs` | The pages, one folder per sidebar group |
+| `src/content/docs` | The pages: Use Luft in the top folders, Build for Luft in `build`, Inside Luft in `inside` |
+| `src/reference` | Writes the Wayland protocol and D-Bus reference into `build/reference` before every build, from the compositor's patches and `packages/dbus/introspection` |
+| `src/sidebar.ts` | The three areas and their sidebars |
 | `src/assets/shots` | Screenshots, with a `-light` twin where there is one |
 | `src/asks` | The `asks` frontmatter of user pages, how search indexes it, and its check |
 | `src/components` | The screenshot component, the home page's index and Starlight overrides |

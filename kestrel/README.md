@@ -30,13 +30,13 @@ Kestrel is Luft's desktop and login screen. It runs on its own patched Mutter 51
 
 ## Build and run
 
-[Building Luft](https://docs.luft.computer/developers/building/) sets up the dependencies and builds Kestrel into `kestrel/build`. To try it in a window:
+[Building Luft](https://docs.luft.computer/inside/building/) sets up the dependencies and builds Kestrel into `kestrel/build`. To try it in a window:
 
 ```sh
 kestrel/tools/session.sh nested
 ```
 
-`kestrel/tools/session.sh capture` runs every check headless and saves a screenshot of every surface. The other modes and options are in [Testing](https://docs.luft.computer/developers/testing/).
+`kestrel/tools/session.sh capture` runs every check headless and saves a screenshot of every surface. The other modes and options are in [Testing](https://docs.luft.computer/inside/testing/).
 
 To run your build as the real session on an installed Luft, lay it over the signed image:
 
@@ -46,6 +46,6 @@ os/dev/layer.sh status     # what's laid over, and from which commit
 os/dev/layer.sh reset      # back to the signed image
 ```
 
-Log out and back in after `apply` to run it. It stays across restarts and is taken off when Luft updates. [Building Luft](https://docs.luft.computer/developers/building/#on-an-installed-luft) has the details.
+Log out and back in after `apply` to run it. It stays across restarts and is taken off when Luft updates. [Building Luft](https://docs.luft.computer/inside/building/#on-an-installed-luft) has the details.
 
-Its session services, settings schemas and `peek`, which lets programs see and use windows, are in [Kestrel](https://docs.luft.computer/developers/desktop/kestrel/).
+Its session services, settings schemas and `peek`, which lets programs see and use windows, are in [Kestrel](https://docs.luft.computer/inside/desktop/kestrel/).

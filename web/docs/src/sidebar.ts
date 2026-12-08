@@ -1,6 +1,4 @@
-import type { StarlightUserConfig } from '@astrojs/starlight/types';
-
-type Sidebar = NonNullable<StarlightUserConfig['sidebar']>;
+import type { StarlightSidebarTopicsUserConfig } from 'starlight-sidebar-topics';
 
 const group = (label: string, directory: string, collapsed = false) => ({
 	label,
@@ -8,34 +6,52 @@ const group = (label: string, directory: string, collapsed = false) => ({
 	items: [{ autogenerate: { directory } }]
 });
 
-export const sidebar: Sidebar = [
-	group('Getting started', 'start'),
+export const topics: StarlightSidebarTopicsUserConfig = [
 	{
-		label: 'Using Luft',
+		label: 'Use Luft',
+		link: '/start/what-is-luft/',
 		items: [
-			group('The desktop', 'desktop'),
-			group('Windows and workspaces', 'windows'),
-			group('Make it yours', 'personalize')
+			group('Getting started', 'start'),
+			{
+				label: 'Using Luft',
+				items: [group('The desktop', 'desktop'), group('Windows and workspaces', 'windows'), group('Make it yours', 'personalize')]
+			},
+			group('Apps', 'apps', true),
+			group('Files and accounts', 'files'),
+			group('System', 'system'),
+			group('Organizations', 'organizations')
 		]
 	},
-	group('Apps', 'apps', true),
-	group('Files and accounts', 'files'),
-	group('System', 'system'),
-	group('Organizations', 'organizations'),
 	{
-		label: 'For developers',
-		collapsed: true,
+		label: 'Build for Luft',
+		link: '/build/writing-apps/',
 		items: [
-			'developers/architecture',
-			'developers/building',
-			'developers/testing',
-			'developers/testing-vms',
-			'developers/contributing',
-			'developers/translating',
-			group('Apps and the desktop', 'developers/desktop', true),
-			group('The system', 'developers/system', true),
-			group('Security', 'security', true)
+			{
+				label: 'Apps',
+				items: ['build/writing-apps', 'build/glass', 'build/alerts', 'build/colours-and-motion', 'build/links', 'build/dbus']
+			},
+			group('Sandbox and permissions', 'build/sandbox'),
+			group('Extensions', 'build/extensions'),
+			group('File formats', 'build/file-formats', true),
+			{
+				label: 'Reference',
+				items: [group('Wayland protocols', 'build/reference/protocols', true), group('D-Bus interfaces', 'build/reference/dbus', true)]
+			}
 		]
 	},
-	group('Extensions', 'extensions', true)
+	{
+		label: 'Inside Luft',
+		link: '/inside/differences/',
+		items: [
+			{ label: 'Overview', items: ['inside/differences', 'inside/architecture'] },
+			{
+				label: 'Working on Luft',
+				items: ['inside/building', 'inside/contributing', 'inside/testing', 'inside/testing-vms', 'inside/translating']
+			},
+			group('The desktop', 'inside/desktop', true),
+			group('The system', 'inside/system', true),
+			group('Organizations', 'inside/organizations', true),
+			group('Security', 'inside/security', true)
+		]
+	}
 ];

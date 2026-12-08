@@ -56,13 +56,13 @@ Each folder's README says what it is and how to build it.
 
 ## Building and contributing
 
-[Building Luft](https://docs.luft.computer/developers/building/) sets up a development machine and runs Kestrel in a window, the apps on their own, and the image and USB stick in VMs. [How Luft fits together](https://docs.luft.computer/developers/architecture/) is the place to start reading, and [Contributing](https://docs.luft.computer/developers/contributing/) covers how to send changes. Problems and ideas go in [the issues](https://github.com/Lantharos/Luft/issues).
+[Building Luft](https://docs.luft.computer/inside/building/) sets up a development machine and runs Kestrel in a window, the apps on their own, and the image and USB stick in VMs. [How Luft fits together](https://docs.luft.computer/inside/architecture/) is the place to start reading, and [Contributing](https://docs.luft.computer/inside/contributing/) covers how to send changes. Problems and ideas go in [the issues](https://github.com/Lantharos/Luft/issues).
 
 ## Translating
 
 <a href="https://babblebird.dev/p/lantharos/luft"><picture><source media="(prefers-color-scheme: dark)" srcset="https://babblebird.dev/api/badge/help.svg?theme=dark"><img alt="Help translate on Babblebird" src="https://babblebird.dev/api/badge/help.svg"></picture></a>
 
-Luft is translated on [Babblebird](https://babblebird.dev), in the browser, with no programming needed: sign in, pick Luft and your language, and translate with checks, the glossary and earlier translations at hand. The work comes back here as one pull request, and Serbian in Latin script is made from the Cyrillic automatically. [Translating Luft](https://docs.luft.computer/developers/translating/) covers the rest.
+Luft is translated on [Babblebird](https://babblebird.dev), in the browser, with no programming needed: sign in, pick Luft and your language, and translate with checks, the glossary and earlier translations at hand. The work comes back here as one pull request, and Serbian in Latin script is made from the Cyrillic automatically. [Translating Luft](https://docs.luft.computer/inside/translating/) covers the rest.
 
 ## License and credits
 

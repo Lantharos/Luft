@@ -1,6 +1,6 @@
 # luft-calendar
 
-Calendars and their events for Luft. [`services/calendar`](../../../services/calendar) is `luft-calendar`, the session service that keeps them; this crate holds the shared types and an async client for apps. How the calendar layer fits together is in [Calendars](https://docs.luft.computer/developers/system/calendars/).
+Calendars and their events for Luft. [`services/calendar`](../../../services/calendar) is `luft-calendar`, the session service that keeps them; this crate holds the shared types and an async client for apps. How the calendar layer fits together is in [Calendars](https://docs.luft.computer/inside/system/calendars/).
 
 ```toml
 luft-calendar.workspace = true

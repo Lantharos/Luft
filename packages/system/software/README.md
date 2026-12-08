@@ -10,7 +10,7 @@ Add it to an app's `desktop/Cargo.toml`; the root `Cargo.toml` says where it liv
 luft-software.workspace = true
 ```
 
-How image updates work is in [Updates and releases](https://docs.luft.computer/developers/system/updates/).
+How image updates work is in [Updates and releases](https://docs.luft.computer/inside/system/updates/).
 
 ## Checks
 

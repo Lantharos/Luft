@@ -5,7 +5,8 @@ import starlightLinksValidator from 'starlight-links-validator';
 import { urls } from '@luft/web';
 import { asks } from './src/asks/integration';
 import { starlightScriptHashes } from './src/inline-scripts';
-import { sidebar } from './src/sidebar';
+import starlightSidebarTopics from 'starlight-sidebar-topics';
+import { topics } from './src/sidebar';
 
 export default defineConfig({
 	site: urls.docs,
@@ -27,10 +28,10 @@ export default defineConfig({
 			customCss: ['./src/styles/global.css'],
 			editLink: { baseUrl: `${urls.source}/edit/main/web/docs/` },
 			lastUpdated: true,
-			sidebar,
 			components: {
 				Head: './src/components/starlight/Head.astro',
 				Header: './src/components/starlight/Header.astro',
+				Sidebar: './src/components/starlight/Sidebar.astro',
 				SiteTitle: './src/components/starlight/SiteTitle.astro',
 				ThemeSelect: './src/components/starlight/ThemeSelect.astro',
 				MobileMenuFooter: './src/components/starlight/MobileMenuFooter.astro'
@@ -54,7 +55,7 @@ export default defineConfig({
 				}
 			},
 			pagefind: { ranking: { metaWeights: { title: 10, asks: 10 } } },
-			plugins: [starlightLinksValidator({ errorOnLocalLinks: false })]
+			plugins: [starlightSidebarTopics(topics, { exclude: ['/', '/404'] }), starlightLinksValidator({ errorOnLocalLinks: false })]
 		}),
 		asks()
 	]

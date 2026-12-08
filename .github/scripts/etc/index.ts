@@ -43,7 +43,7 @@ if (problems.length > 0) {
 Luft keeps what its services write in /var/lib/<service>, since every version of the system has its own /etc
 and going back to an earlier one would lose it. Stock tools get their view from /run or a generator. When the
 code only reads the path, or it is configuration an administrator chooses, add it to ${ALLOWED} with the reason.
-See https://docs.luft.computer/developers/architecture/#where-state-lives.`);
+See https://docs.luft.computer/inside/architecture/#where-state-lives.`);
 	process.exit(1);
 }
 console.log(`${seen.size} uses of /etc are all reads or configuration an administrator chooses`);

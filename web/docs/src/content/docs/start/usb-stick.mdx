@@ -32,7 +32,7 @@ Get the ISO from [the download page](https://luft.computer/download#iso). There 
 
 Until the first release, the ISO is the newest nightly build, and a computer installed from it keeps following the nightly builds. Only the newest few nightly ISOs stay available.
 
-Each ISO has a checksum next to it, with `.sha256` added to its name, signed twice: with Ed25519 in `.sha256.ed25519.sig` and with ML-DSA-65 in `.sha256.ml-dsa-65.sig`. Download both signatures and [Luft's two public keys](/security/keys/#downloads), then check the download with OpenSSL 3.5 or newer:
+Each ISO has a checksum next to it, with `.sha256` added to its name, signed twice: with Ed25519 in `.sha256.ed25519.sig` and with ML-DSA-65 in `.sha256.ml-dsa-65.sig`. Download both signatures and [Luft's two public keys](/inside/security/keys/#downloads), then check the download with OpenSSL 3.5 or newer:
 
 ```sh
 openssl pkeyutl -verify -pubin -inkey luft-iso-ed25519.pem -rawin -in luft-1.1-nightly.21.iso.sha256 -sigfile luft-1.1-nightly.21.iso.sha256.ed25519.sig

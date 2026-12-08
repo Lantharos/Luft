@@ -9,7 +9,7 @@ Schelf is where you get apps on Luft. Its catalog is [schelf.store](https://sche
 | AppImage | Your account, in `~/.local/share/luft/appimages`, with a menu entry, icon and automatic updates, running in a sandbox |
 | App folders from archives | Your account, moved to `~/.local/share/luft/programs/<id>`, with a menu entry and icon, running outside any sandbox; a newer folder replaces the old one |
 | `.deb` files | Your account, in Ubuntu 26.04 kept in `~/.local/share/luft/ubuntu` and started through bubblewrap, with menu entries and icons copied out, unless the app is on Flathub too, which Schelf offers first |
-| Fedora packages, such as command-line tools, and `.rpm` files | Everyone, as system packages merged over Luft's image as a system extension and rebuilt with each update ([how](https://docs.luft.computer/developers/system/system-packages/)), from Fedora and added software sources such as a vendor's RPM repository or a COPR; plain command-line tools without a password |
+| Fedora packages, such as command-line tools, and `.rpm` files | Everyone, as system packages merged over Luft's image as a system extension and rebuilt with each update ([how](https://docs.luft.computer/inside/system/system-packages/)), from Fedora and added software sources such as a vendor's RPM repository or a COPR; plain command-line tools without a password |
 
 ## Build and run
 
@@ -38,4 +38,4 @@ cargo build --release --target x86_64-unknown-linux-musl -p schelf-cli
 
 While the app runs, it owns `com.lantharos.Schelf` on the session bus. The `com.lantharos.Schelf1` interface at `/com/lantharos/Schelf` takes an operation as JSON with `Start` (a key, title and job, as Schelf's own pages send them) and stops it with `Cancel`; `Changed` and `Finished` signals report on it. Apps in a Flatpak sandbox can't call it unless they have full access. The command hands its work to the app this way, so both share one queue. Without the app, it runs the work itself. Either way every job holds the account's software lock from `packages/system/software` while it changes anything.
 
-How Schelf reads schelf.store, adds the preinstalled apps and keeps apps updated in the background is in [App permissions](https://docs.luft.computer/security/app-permissions/).
+How Schelf reads schelf.store, adds the preinstalled apps and keeps apps updated in the background is in [App permissions](https://docs.luft.computer/build/sandbox/app-permissions/).

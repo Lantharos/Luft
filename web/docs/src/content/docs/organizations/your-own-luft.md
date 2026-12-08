@@ -195,4 +195,4 @@ A new TPM policy key comes in generations: add `keys/pcr/102.pem` and its privat
 
 A new Secure Boot key has to be confirmed at every computer on the blue screen, as the first one was.
 
-How the signatures and the TPM fit together is in [How organization images work](/developers/system/organization-images/). Questions, or something you need that's missing? Write to [hello@lantharos.com](mailto:hello@lantharos.com).
+How the signatures and the TPM fit together is in [How organization images work](/inside/organizations/images/). Questions, or something you need that's missing? Write to [hello@lantharos.com](mailto:hello@lantharos.com).

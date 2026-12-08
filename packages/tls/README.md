@@ -1,6 +1,6 @@
 # luft-tls
 
-TLS for every Luft program that makes its own connections: rustls on aws-lc-rs, offering `X25519MLKEM768` first. Luft's own servers get only hybrid post-quantum groups. [Encrypted connections](https://docs.luft.computer/security/network/#encrypted-connections) says why.
+TLS for every Luft program that makes its own connections: rustls on aws-lc-rs, offering `X25519MLKEM768` first. Luft's own servers get only hybrid post-quantum groups. [Encrypted connections](https://docs.luft.computer/inside/security/network/#encrypted-connections) says why.
 
 ```toml
 luft-tls = { workspace = true, features = ["ureq"] }

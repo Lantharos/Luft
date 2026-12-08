@@ -234,4 +234,4 @@ Two keys are conveniences rather than locks. AccountsService asks for one permis
 
 `apps.blocked` holds back the app as it's installed: Luft's own apps by their folder, Flatpaks by their app ID wherever they're installed, and other apps by the program their launcher starts, or its folder when it has one of its own. Someone who copies such a program elsewhere can still run that copy unless `apps.downloaded` is off. Even then, a script handed to one of the system's interpreters, such as `sh script.sh` or `python3 script.py`, runs, since the interpreter only reads it, and so does code a program writes into its own memory. Screenshots and recording are refused by the desktop, which is the only thing that can see the screen, but nothing keeps a phone camera away from it.
 
-How each service enforces its keys is in [How policy is enforced](/developers/system/policy/).
+How each service enforces its keys is in [How policy is enforced](/inside/organizations/policy/).

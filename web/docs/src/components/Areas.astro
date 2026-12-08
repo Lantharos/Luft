@@ -1,0 +1,27 @@
+---
+interface Props {
+	class?: string;
+	stacked?: boolean;
+}
+
+const { topics } = Astro.locals.starlightSidebarTopics;
+const { stacked = false } = Astro.props;
+---
+
+<nav aria-label="Sections" class:list={['gap-0.5 bg-well p-1', stacked ? 'flex-col rounded-[1.25rem]' : 'items-center rounded-full', Astro.props.class]}>
+	{
+		topics.map(({ label, link, isCurrent }) => (
+			<a
+				href={link}
+				aria-current={isCurrent ? 'page' : undefined}
+				class:list={[
+					'whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.875rem] font-medium no-underline transition-colors duration-(--motion-tap)',
+					stacked ? 'py-2' : 'text-center',
+					isCurrent ? 'bg-raised! text-ink! shadow-[0_1px_2px_var(--hairline)]' : 'text-ink-muted hover:text-ink'
+				]}
+			>
+				{label}
+			</a>
+		))
+	}
+</nav>

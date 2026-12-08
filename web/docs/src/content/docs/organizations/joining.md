@@ -107,4 +107,4 @@ This makes a new key in `signing.key`, keeps the old one in `previous.key`, and 
 
 Until you delete `previous.key`, `luft org sign` keeps signing with both keys, so computers that were off or away still find their way. Once `luft org` shows the new key on every computer, delete `previous.key`; only then can you rotate again.
 
-How the files and the checks work is in [How policy is enforced](/developers/system/policy/#joining-an-organization).
+How the files and the checks work is in [How policy is enforced](/inside/organizations/policy/#joining-an-organization).

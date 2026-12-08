@@ -84,4 +84,4 @@ Removing a source removes the packages you installed from it, with everything th
 
 Opening an `.rpm` file, such as 1Password's, Chrome's or ChatGPT's, installs it as a system package. When it comes with its vendor's repository, Schelf shows that repository and its key first, adds it, and installs the package from it, so it keeps getting updates. An `.rpm` without a repository is kept and installed again with every update of Luft, but only changes when you install a newer file.
 
-[How system packages work](/developers/system/system-packages/) explains how they're built, checked and removed.
+[How system packages work](/inside/system/system-packages/) explains how they're built, checked and removed.

@@ -60,4 +60,4 @@ Luft has no passkey store of its own: passkeys from a password manager, your pho
 
 ## What it protects against
 
-The keyring is one encrypted file. It protects your secrets when someone has your disk or the computer while it's off, when the startup was changed in a way Secure Boot sees, and from other accounts and from apps you didn't allow. It can't protect you from someone using the computer while you're signed in, or from malware already running as you. [Luft Keyring](/security/keyring/) explains how.
+The keyring is one encrypted file. It protects your secrets when someone has your disk or the computer while it's off, when the startup was changed in a way Secure Boot sees, and from other accounts and from apps you didn't allow. It can't protect you from someone using the computer while you're signed in, or from malware already running as you. [Luft Keyring](/inside/security/keyring/) explains how.

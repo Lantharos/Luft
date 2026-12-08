@@ -1,6 +1,6 @@
 # Rules every language shares
 
-Each language has its own file next to this one, such as `sq.md` or `de.md`, with how Luft addresses people in it, how buttons are phrased, its typography and the words chosen for Luft's features. Its `.tbx` file is the glossary. Fluent variables and plurals are explained on [Translating Luft](https://docs.luft.computer/developers/translating/).
+Each language has its own file next to this one, such as `sq.md` or `de.md`, with how Luft addresses people in it, how buttons are phrased, its typography and the words chosen for Luft's features. Its `.tbx` file is the glossary. Fluent variables and plurals are explained on [Translating Luft](https://docs.luft.computer/inside/translating/).
 
 ## Tone
 

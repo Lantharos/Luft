@@ -81,7 +81,7 @@ Some things stay in Settings, where it can explain them properly: online account
 | `luft extension pack` | Packs it the way Schelf takes it |
 | `luft extension run-in-luft` | Opens it in Settings, where you can run it inside the desktop with Developer tools on |
 
-See [Writing an extension](/extensions/getting-started/) for what goes into one.
+See [Writing an extension](/build/extensions/getting-started/) for what goes into one.
 
 ## Your organization's policy
 

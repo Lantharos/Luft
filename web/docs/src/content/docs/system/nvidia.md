@@ -42,7 +42,7 @@ Flatpak apps, Steam and its games among them, bring their own copy of NVIDIA's d
 
 ## When the graphics driver stops responding
 
-If the graphics card stops responding entirely, Luft restarts the computer cleanly once the kernel confirms the failure, and explains what happened at the next start, with suggestions for that computer. Settings lists the last ten under System, About, **Recent problems**. [Hung graphics](/developers/system/recovery/#hung-graphics) explains how Luft tells a hang from a slow moment.
+If the graphics card stops responding entirely, Luft restarts the computer cleanly once the kernel confirms the failure, and explains what happened at the next start, with suggestions for that computer. Settings lists the last ten under System, About, **Recent problems**. [Hung graphics](/inside/system/recovery/#hung-graphics) explains how Luft tells a hang from a slow moment.
 
 On NVIDIA cards with Resizable BAR off, the driver's 256 MB window into the card's memory can fill up and make it stop responding. Turn on **Above 4G Decoding** and **Resizable BAR** in the firmware settings, or, when the firmware has no such setting, add this line to a file in `/etc/modprobe.d`:
 

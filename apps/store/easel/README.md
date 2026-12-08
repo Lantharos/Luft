@@ -1,6 +1,6 @@
 # Easel
 
-Easel is Luft's image editor and whiteboard: quick edits for a picture opened from Rover, layers, selections and brushes in the editor, and an endless board for sketches and diagrams. Using it is described in [the docs](https://docs.luft.computer/apps/easel/), and its file format and renderer in [Easel's documents and rendering](https://docs.luft.computer/developers/desktop/easel/).
+Easel is Luft's image editor and whiteboard: quick edits for a picture opened from Rover, layers, selections and brushes in the editor, and an endless board for sketches and diagrams. Using it is described in [the docs](https://docs.luft.computer/apps/easel/), and its file format and renderer in [Easel's documents and rendering](https://docs.luft.computer/build/file-formats/easel/).
 
 ## Build and run
 

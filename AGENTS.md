@@ -1,6 +1,6 @@
 # Agent instructions
 
-Luft is a desktop operating system built from this repository as one signed bootc image on Fedora. [How Luft fits together](https://docs.luft.computer/developers/architecture/) is the map, and each folder's README says how to build and test it.
+Luft is a desktop operating system built from this repository as one signed bootc image on Fedora. [How Luft fits together](https://docs.luft.computer/inside/architecture/) is the map, and each folder's README says how to build and test it.
 
 | Path | Holds |
 | --- | --- |
@@ -15,8 +15,8 @@ Luft is a desktop operating system built from this repository as one signed boot
 
 ## Before you finish
 
-- Run what checks the code you touched: `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` for Rust, `bun run check` for TypeScript and Svelte, and the scripts in `.github/scripts` when units, `/etc` paths or D-Bus interfaces change. [Testing](https://docs.luft.computer/developers/testing/) and [Testing apps, services and VMs](https://docs.luft.computer/developers/testing-vms/) cover the rest.
-- Update the page in `web/docs` that describes behaviour you changed. User pages say how to use something, developer pages how it works and why. READMEs stay short and link there.
+- Run what checks the code you touched: `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test` for Rust, `bun run check` for TypeScript and Svelte, and the scripts in `.github/scripts` when units, `/etc` paths or D-Bus interfaces change. [Testing](https://docs.luft.computer/inside/testing/) and [Testing apps, services and VMs](https://docs.luft.computer/inside/testing-vms/) cover the rest.
+- Update the page in `web/docs` that describes behaviour you changed. Use Luft pages say how to use something, Build for Luft pages (`web/docs/.../build`) what apps and extensions can use, and Inside Luft pages (`.../inside`) how it works and why. READMEs stay short and link there.
 
 ## Rules
 

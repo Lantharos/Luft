@@ -1,6 +1,6 @@
 # Building Luft
 
-How Luft becomes an installable system: a [bootc](https://bootc-dev.github.io/bootc/) image built on `quay.io/fedora/fedora-bootc:45`, the USB stick that installs it, and VMs to try both. [How Luft fits together](https://docs.luft.computer/developers/architecture/) explains the design, and [Boot and recovery](https://docs.luft.computer/developers/system/boot/) how a computer starts from it. The published images and sticks are described in [Updates and releases](https://docs.luft.computer/developers/system/updates/).
+How Luft becomes an installable system: a [bootc](https://bootc-dev.github.io/bootc/) image built on `quay.io/fedora/fedora-bootc:45`, the USB stick that installs it, and VMs to try both. [How Luft fits together](https://docs.luft.computer/inside/architecture/) explains the design, and [Boot and recovery](https://docs.luft.computer/inside/system/boot/) how a computer starts from it. The published images and sticks are described in [Updates and releases](https://docs.luft.computer/inside/system/updates/).
 
 ## Build the image
 
@@ -12,9 +12,9 @@ os/image/build.sh luft-nvidia        # localhost/luft:45-nvidia
 os/image/build.sh luft luft-nvidia   # both
 ```
 
-The image is put together from parts (Kestrel, the boot and security services, the apps, NVIDIA's driver and so on), each cached by a hash of its sources, so later builds only remake what changed. Each app, service and Kestrel piece lists its part, what it needs and what it installs in an `image.toml` next to it ([Image components](https://docs.luft.computer/developers/building/#what-goes-into-a-part)). For the Rust in a part, that's the workspace crates it copies in and the locked packages they build on, so a dependency one app adds doesn't remake Kestrel. The web runtime is also remade when a newer CEF build comes out, and the apps the image ships from schelf.store come in a part of their own, with the newest release of each that's out. `LUFT_REBUILD=1` makes them all again. The first build takes about an hour.
+The image is put together from parts (Kestrel, the boot and security services, the apps, NVIDIA's driver and so on), each cached by a hash of its sources, so later builds only remake what changed. Each app, service and Kestrel piece lists its part, what it needs and what it installs in an `image.toml` next to it ([Image components](https://docs.luft.computer/inside/building/#what-goes-into-a-part)). For the Rust in a part, that's the workspace crates it copies in and the locked packages they build on, so a dependency one app adds doesn't remake Kestrel. The web runtime is also remade when a newer CEF build comes out, and the apps the image ships from schelf.store come in a part of their own, with the newest release of each that's out. `LUFT_REBUILD=1` makes them all again. The first build takes about an hour.
 
-Builds sign SushiBoot, the startup image and NVIDIA's driver with the keys in `LUFT_SECUREBOOT_KEY`, `LUFT_SECUREBOOT_CERT` and, for the TPM policy, `LUFT_PCR_KEY_<generation>` (PEM) for each [generation](https://docs.luft.computer/security/encryption/#older-signed-startup-images) in `versions.env`. `LUFT_SECUREBOOT_NEXT_KEY` and `LUFT_SECUREBOOT_NEXT_CERT` add a second signature by the key Luft is [moving to](https://docs.luft.computer/developers/system/boot/#moving-to-a-new-key). Without them they make throwaway keys that every local build and test VM shares. The public halves of the real keys are in `image/keys`.
+Builds sign SushiBoot, the startup image and NVIDIA's driver with the keys in `LUFT_SECUREBOOT_KEY`, `LUFT_SECUREBOOT_CERT` and, for the TPM policy, `LUFT_PCR_KEY_<generation>` (PEM) for each [generation](https://docs.luft.computer/inside/security/encryption/#older-signed-startup-images) in `versions.env`. `LUFT_SECUREBOOT_NEXT_KEY` and `LUFT_SECUREBOOT_NEXT_CERT` add a second signature by the key Luft is [moving to](https://docs.luft.computer/inside/system/boot/#moving-to-a-new-key). Without them they make throwaway keys that every local build and test VM shares. The public halves of the real keys are in `image/keys`.
 
 | Path | Holds |
 | --- | --- |
@@ -39,7 +39,7 @@ It writes `os/iso/state/luft-VERSION.iso` and its `.sha256`, in a few minutes an
 
 ## An organization's own image
 
-`org/org.sh` builds an organization's image on top of Luft's from a copy of `org/template`, signed with the organization's own keys. [Building and rolling out your own Luft](https://docs.luft.computer/organizations/your-own-luft/) walks through it, and [How organization images work](https://docs.luft.computer/developers/system/organization-images/) explains it.
+`org/org.sh` builds an organization's image on top of Luft's from a copy of `org/template`, signed with the organization's own keys. [Building and rolling out your own Luft](https://docs.luft.computer/organizations/your-own-luft/) walks through it, and [How organization images work](https://docs.luft.computer/inside/organizations/images/) explains it.
 
 ## Try it in a VM
 
@@ -64,5 +64,5 @@ ISO=... MEDIA=cd SECURE_BOOT=1 NETWORK=0 os/vm/qemu.sh         # as a DVD, Secur
 DISK=os/vm/state/target.qcow2 os/vm/qemu.sh                    # the installed drive afterwards
 ```
 
-`os/vm/qemu.sh --help` lists its other options, and [Testing](https://docs.luft.computer/developers/testing-vms/#virtual-machines) the checks that run in VMs.
+`os/vm/qemu.sh --help` lists its other options, and [Testing](https://docs.luft.computer/inside/testing-vms/#virtual-machines) the checks that run in VMs.
 

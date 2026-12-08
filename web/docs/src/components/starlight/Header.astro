@@ -3,11 +3,13 @@ import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from './SiteTitle.astro';
 import ThemeSelect from './ThemeSelect.astro';
 import SiteLinks from '../SiteLinks.astro';
+import Areas from '../Areas.astro';
 ---
 
 <div class="header">
-	<div class="title-wrapper sl-flex">
+	<div class="title-wrapper sl-flex items-center gap-6">
 		<SiteTitle />
+		<Areas class="hidden lg:flex" />
 	</div>
 	<div class="sl-flex print:hidden">
 		<Search />

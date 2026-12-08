@@ -9,6 +9,6 @@ Applies the parts of [Luft's policy](https://docs.luft.computer/organizations/po
 - starts `luft-kiosk` for a kiosk or one-app accounts and the kiosk's nightly reset,
 - publishes the whole policy, without secrets, as JSON in `/run/luft/policy/policy.json` for Kestrel.
 
-`locksmith printers`, run by `locksmith-printers.service` once the network is up, adds the policy's printers. How each part is enforced is in [How policy is enforced](https://docs.luft.computer/developers/system/policy/).
+`locksmith printers`, run by `locksmith-printers.service` once the network is up, adds the policy's printers. How each part is enforced is in [How policy is enforced](https://docs.luft.computer/inside/organizations/policy/).
 
 `cargo test` here covers which keys a policy locks, the polkit rules it writes and the Wi-Fi networks it sets up. `vm/run.sh` checks it in a VM with SELinux enforcing.

@@ -14,7 +14,7 @@ Kestrel runs on its own build of Mutter 51: the upstream release plus an ordered
 
 ## Build
 
-Install the build dependencies as [Building Luft](https://docs.luft.computer/developers/building/#what-you-need) says, then from the repository root:
+Install the build dependencies as [Building Luft](https://docs.luft.computer/inside/building/#what-you-need) says, then from the repository root:
 
 ```sh
 kestrel/compositor/build.sh
@@ -28,7 +28,7 @@ kestrel/compositor/build.sh
 
 With `KESTREL_MUTTER_CACHE` set to a folder, builds go there under the series' fingerprint and `kestrel/run/mutter-install` links to them, so several checkouts of the same series share one build.
 
-What the patches add, editing them, moving to a new Mutter release and the diagnostics logs are in [The compositor](https://docs.luft.computer/developers/desktop/compositor/). Where each patch stands upstream is in its `Upstream-Status` trailer.
+What the patches add, editing them, moving to a new Mutter release and the diagnostics logs are in [The compositor](https://docs.luft.computer/inside/desktop/compositor/). Where each patch stands upstream is in its `Upstream-Status` trailer.
 
 ## License
 

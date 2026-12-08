@@ -78,4 +78,4 @@ $luft = (Get-Volume -FileSystemLabel Luft).Path
 Copy-Item -LiteralPath "${luft}Luft logs" -Destination "$env:TEMP\Luft logs" -Recurse
 ```
 
-A zip holds the whole journal, the desktop's own messages, crashes with backtraces, kernel messages, the hardware and its drivers, and the boot splash's state. [Meet Luft](/developers/system/meet-luft/#logs-from-try-luft) lists every file.
+A zip holds the whole journal, the desktop's own messages, crashes with backtraces, kernel messages, the hardware and its drivers, and the boot splash's state. [Meet Luft](/inside/system/meet-luft/#logs-from-try-luft) lists every file.

@@ -120,6 +120,9 @@ jobs:
           trap 'rm -rf "$key"' EXIT
           printf '%s\n' "$LUFT_IMAGE_KEY_P384" > "$key/private"
           printf '%s' "$LUFT_IMAGE_KEY_P384_PASSWORD" > "$key/password"
+          cmp <(COSIGN_PASSWORD="$LUFT_IMAGE_KEY_P384_PASSWORD" cosign public-key --key "$key/private" | openssl pkey -pubin -outform DER) \
+            <(openssl pkey -pubin -in os/image/files/usr/share/pki/containers/luft.pub -outform DER) ||
+            { echo "::error::LUFT_IMAGE_KEY_P384 isn't the key of os/image/files/usr/share/pki/containers/luft.pub"; exit 1; }
           printf '%s\n' "$COSIGN_PRIVATE_KEY" > "$key/earlier-private"
           printf '%s' "$COSIGN_PASSWORD" > "$key/earlier-password"
           sudo install -Dm644 -t /usr/share/pki/containers os/image/files/usr/share/pki/containers/luft.pub

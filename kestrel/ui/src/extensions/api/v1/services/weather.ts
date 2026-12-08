@@ -11,7 +11,6 @@ const LATEST_TIME_S = 4_102_444_800;
 const REFRESH_S = 30 * 60;
 const FRESH_FOR_US = REFRESH_S * GLib.USEC_PER_SEC;
 const MOST_HOURS = 12;
-const DAY_MS = 86_400_000;
 const decoder = new TextDecoder();
 
 const NORTHERN_SEASONS: Season[] = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
@@ -45,8 +44,8 @@ function hourOf(value: unknown): WeatherHour {
 
 function report(text: string, latitude: number): WeatherReport {
   const { time, code, temperature, precipitation, wind, day, sunrise, sunset, nextSunrise, hours } = JSON.parse(text) as Record<string, unknown>;
-  if (!isTime(time) || !isTime(sunrise) || !isTime(sunset) || !isCode(code) || !isTemperature(temperature) ||
-    !within(precipitation, 0, 1000) || !within(wind, 0, 500) || typeof day !== 'boolean')
+  if (!isTime(time) || !isTime(sunrise) || !isTime(sunset) || !isTime(nextSunrise) || !isCode(code) || !isTemperature(temperature) ||
+    !within(precipitation, 0, 1000) || !within(wind, 0, 500) || typeof day !== 'boolean' || !Array.isArray(hours))
     throw new Error('The weather report is out of bounds');
   return {
     condition: condition(code),
@@ -56,10 +55,10 @@ function report(text: string, latitude: number): WeatherReport {
     daytime: day,
     sunrise: sunrise * 1000,
     sunset: sunset * 1000,
-    nextSunrise: isTime(nextSunrise) ? nextSunrise * 1000 : sunrise * 1000 + DAY_MS,
+    nextSunrise: nextSunrise * 1000,
     season: seasonAt(latitude, new Date(time * 1000)),
     time: time * 1000,
-    hours: Array.isArray(hours) ? hours.slice(0, MOST_HOURS).map(hourOf) : [],
+    hours: hours.slice(0, MOST_HOURS).map(hourOf),
   };
 }
 

@@ -20,14 +20,15 @@
 
 	let { theme, selected, changed, shape, onapply, onaction }: Props = $props();
 
+	let path = $derived(theme.wallpaper);
 	let wallpaper = $state<string | null>(null);
 	let scene = $derived(sceneOf((schema, key) => theme.settings[schema]?.[key], wallpaper));
 	let actions = $derived<ThemeAction[]>(theme.user ? ['rename', 'duplicate', 'export'] : ['duplicate', 'export']);
 
 	$effect(() => {
-		const path = theme.wallpaper;
+		const wanted = path;
 		wallpaper = null;
-		if (path) void commands.appearanceThumbnail({ path }).then((preview) => path === theme.wallpaper && (wallpaper = fileUrl(preview)));
+		if (wanted) void commands.appearanceThumbnail({ path: wanted }).then((preview) => wanted === path && (wallpaper = fileUrl(preview)));
 	});
 </script>
 

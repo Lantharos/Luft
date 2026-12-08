@@ -1,6 +1,7 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex};
 
 use serde::Serialize;
 use serde_json::Value;
@@ -74,8 +75,7 @@ fn theme(source: &Source, stored: Stored) -> Option<Theme> {
     let wallpaper_accent = wallpaper
         .as_deref()
         .filter(|_| text(&settings, KESTREL, ACCENT) == "wallpaper")
-        .and_then(|path| palette::of(path).ok())
-        .map(|palette| palette.accent.unwrap_or_else(|| WHITE.to_owned()));
+        .and_then(accent_of);
     Some(Theme {
         id: stored.id,
         name: stored.name,
@@ -84,6 +84,20 @@ fn theme(source: &Source, stored: Stored) -> Option<Theme> {
         wallpaper: wallpaper.map(|path| path.to_string_lossy().into_owned()),
         wallpaper_accent,
     })
+}
+
+fn accent_of(wallpaper: &Path) -> Option<String> {
+    static ACCENTS: LazyLock<Mutex<HashMap<PathBuf, Option<String>>>> =
+        LazyLock::new(Mutex::default);
+    let mut accents = ACCENTS.lock().unwrap();
+    accents
+        .entry(wallpaper.to_owned())
+        .or_insert_with(|| {
+            palette::of(wallpaper)
+                .ok()
+                .map(|palette| palette.accent.unwrap_or_else(|| WHITE.to_owned()))
+        })
+        .clone()
 }
 
 fn text<'a>(settings: &'a Values, schema: &str, key: &str) -> &'a str {

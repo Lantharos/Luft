@@ -120,11 +120,15 @@ export class WallpaperShuffle {
     const chosen = this.settings.get_value('wallpaper-focus-chosen').recursiveUnpack<Record<string, Focus>>()[uri];
     const focus = chosen ?? (await focusBesides(wallpaper)) ?? CENTER;
     const live = VIDEOS.includes(extensionOf(wallpaper.get_basename()!));
+    this.settings.delay();
+    this.background.delay();
     for (const mode of MODES) {
+      this.settings.set_value(mode.focus, new GLib.Variant('(dd)', focus));
       if (live) this.settings.set_string(mode.live, uri);
       else this.background.set_string(mode.picture, uri);
-      this.settings.set_value(mode.focus, new GLib.Variant('(dd)', focus));
     }
+    this.settings.apply();
+    this.background.apply();
   }
 
   destroy(): void {

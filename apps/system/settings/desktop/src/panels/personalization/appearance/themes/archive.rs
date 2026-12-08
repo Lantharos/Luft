@@ -6,6 +6,8 @@ use luft_i18n::t;
 use luft_unpack::{Rules, unpack_tar};
 
 use super::files::{FOLDER, failed};
+use super::keys::LOOK;
+use super::settings::Source;
 use super::store::{self, Folders, THEME_FILE};
 use crate::L10N;
 
@@ -34,11 +36,12 @@ fn unreadable(_: impl std::fmt::Debug) -> String {
     t!(L10N, "desktop-themes-unreadable")
 }
 
-pub fn install(folders: &Folders, archive: &Path) -> Result<String, String> {
+pub fn install(source: &Source, folders: &Folders, archive: &Path) -> Result<String, String> {
     let staging = folders.staging()?;
     let reader = BufReader::new(File::open(archive).map_err(failed)?);
     unpack_tar(reader, staging.path(), RULES, |_| {}).map_err(unreadable)?;
     let theme = store::read(staging.path()).map_err(unreadable)?;
+    source.resolve(LOOK, &theme.settings).map_err(unreadable)?;
     let id = folders.free_id(&theme.name);
     folders.settle(staging, &id)?;
     Ok(id)

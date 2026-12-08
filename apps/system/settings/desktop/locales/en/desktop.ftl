@@ -219,6 +219,8 @@ desktop-wallpaper-video-no-picture = This video has no picture
 desktop-themes-unreadable = This file isn't a Luft theme
 desktop-themes-not-yours = Only themes you made can be changed
 desktop-themes-missing = This theme is gone
+# A theme holds a value that doesn't fit one of its settings; the setting's id, like accent-color
+desktop-themes-invalid = This theme's { $key } setting can't be used
 # Name of a copied theme
 desktop-themes-copy = { $name } copy
 # Title of the file chooser for exporting a theme

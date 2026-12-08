@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use gio::glib::Variant;
 use gio::prelude::*;
 use luft_i18n::t;
 use serde_json::Value;
@@ -9,6 +10,8 @@ use crate::L10N;
 use crate::gsettings::value::{from_json, to_json};
 
 pub type Values = BTreeMap<String, BTreeMap<String, Value>>;
+
+type Targets<'a> = Vec<(&'a str, Option<Variant>)>;
 
 pub struct Source {
     schemas: gio::SettingsSchemaSource,
@@ -51,42 +54,40 @@ impl Source {
             .collect()
     }
 
-    pub fn resolve(&self, groups: &[Group], values: &Values) -> Values {
+    pub fn resolve(&self, groups: &[Group], values: &Values) -> Result<Values, String> {
         groups
             .iter()
             .filter_map(|group| {
                 let schema = self.schemas.lookup(group.schema, true)?;
-                let given = values.get(group.schema);
-                let resolved = known(group, &schema)
-                    .map(|key| {
-                        let setting = schema.key(key);
-                        let value = given
-                            .and_then(|given| given.get(key))
-                            .and_then(|value| from_json(value, &setting.value_type()).ok())
-                            .unwrap_or_else(|| setting.default_value());
-                        (key.to_owned(), to_json(&value))
-                    })
-                    .collect();
-                Some((group.schema.to_owned(), resolved))
+                let resolved = targets(group, &schema, values).map(|targets| {
+                    targets
+                        .into_iter()
+                        .map(|(key, target)| {
+                            let value = target.unwrap_or_else(|| schema.key(key).default_value());
+                            (key.to_owned(), to_json(&value))
+                        })
+                        .collect()
+                });
+                Some(resolved.map(|resolved| (group.schema.to_owned(), resolved)))
             })
             .collect()
     }
 
     pub fn apply(&self, groups: &[Group], values: &Values) -> Result<(), String> {
-        for group in groups {
-            let Some((settings, schema)) = self.open(group.schema) else {
-                continue;
-            };
-            let given = values.get(group.schema);
+        let planned = groups
+            .iter()
+            .filter_map(|group| {
+                let (settings, schema) = self.open(group.schema)?;
+                Some(targets(group, &schema, values).map(|targets| (settings, targets)))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        for (settings, targets) in planned {
             settings.delay();
-            for key in known(group, &schema) {
-                match given.and_then(|given| given.get(key)) {
-                    Some(value) => {
-                        let variant = from_json(value, &schema.key(key).value_type())?;
-                        settings
-                            .set_value(key, &variant)
-                            .map_err(|error| format!("{key}: {error}"))?;
-                    }
+            for (key, target) in targets {
+                match target {
+                    Some(value) => settings
+                        .set_value(key, &value)
+                        .map_err(|error| format!("{key}: {error}"))?,
                     None => settings.reset(key),
                 }
             }
@@ -95,6 +96,27 @@ impl Source {
         gio::Settings::sync();
         Ok(())
     }
+}
+
+fn targets<'a>(
+    group: &'a Group,
+    schema: &gio::SettingsSchema,
+    values: &Values,
+) -> Result<Targets<'a>, String> {
+    let given = values.get(group.schema);
+    known(group, schema)
+        .map(|key| {
+            let Some(value) = given.and_then(|given| given.get(key)) else {
+                return Ok((key, None));
+            };
+            let setting = schema.key(key);
+            from_json(value, &setting.value_type())
+                .ok()
+                .filter(|variant| setting.range_check(variant))
+                .map(|variant| (key, Some(variant)))
+                .ok_or_else(|| t!(L10N, "desktop-themes-invalid", key = key))
+        })
+        .collect()
 }
 
 fn known<'a>(group: &'a Group, schema: &gio::SettingsSchema) -> impl Iterator<Item = &'a str> {

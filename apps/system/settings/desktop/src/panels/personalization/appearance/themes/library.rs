@@ -42,7 +42,7 @@ pub fn list(source: &Source, folders: &Folders) -> Themes {
     let themes = folders
         .all()
         .into_iter()
-        .map(|stored| theme(source, stored))
+        .filter_map(|stored| theme(source, stored))
         .collect();
     let keys = LOOK
         .iter()
@@ -66,22 +66,22 @@ pub fn list(source: &Source, folders: &Folders) -> Themes {
     }
 }
 
-fn theme(source: &Source, stored: Stored) -> Theme {
-    let settings = source.resolve(LOOK, &stored.settings);
+fn theme(source: &Source, stored: Stored) -> Option<Theme> {
+    let settings = source.resolve(LOOK, &stored.settings).ok()?;
     let wallpaper = preview(&settings);
     let wallpaper_accent = wallpaper
         .as_deref()
         .filter(|_| text(&settings, KESTREL, ACCENT) == "wallpaper")
         .and_then(|path| palette::of(path).ok())
         .map(|palette| palette.accent.unwrap_or_else(|| WHITE.to_owned()));
-    Theme {
+    Some(Theme {
         id: stored.id,
         name: stored.name,
         user: stored.user,
         settings,
         wallpaper: wallpaper.map(|path| path.to_string_lossy().into_owned()),
         wallpaper_accent,
-    }
+    })
 }
 
 fn text<'a>(settings: &'a Values, schema: &str, key: &str) -> &'a str {

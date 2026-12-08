@@ -113,8 +113,8 @@ async fn import(events: Events, Empty {}: Empty) -> Result<Option<String>, Strin
     let Some(archive) = chosen.as_deref().and_then(portal::uri_path) else {
         return Ok(None);
     };
-    changing(events, move |_, folders| {
-        archive::install(folders, &archive)
+    changing(events, move |source, folders| {
+        archive::install(source, folders, &archive)
     })
     .await
     .map(Some)
@@ -188,8 +188,8 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
             "appearance_theme_install",
             events,
             |events, ThemeArchive { path }| {
-                changing(events, move |_, folders| {
-                    archive::install(folders, &PathBuf::from(path))
+                changing(events, move |source, folders| {
+                    archive::install(source, folders, &PathBuf::from(path))
                 })
             },
         )

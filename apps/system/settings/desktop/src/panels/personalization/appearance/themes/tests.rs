@@ -77,13 +77,15 @@ fn apply_sets_given_keys_and_resets_the_rest() {
 }
 
 #[test]
-fn apply_rejects_values_of_the_wrong_type() {
+fn a_value_of_the_wrong_type_stops_the_whole_theme() {
     let folder = TempDir::new().unwrap();
     let source = source(folder.path());
-    assert!(
-        source
-            .apply(GROUPS, &values(json!({ "size": "large" })))
-            .is_err()
+    let theme = values(json!({ "scheme": "dark", "size": "large" }));
+    assert!(source.resolve(GROUPS, &theme).is_err());
+    assert!(source.apply(GROUPS, &theme).is_err());
+    assert_eq!(
+        source.capture(GROUPS),
+        values(json!({ "scheme": "light", "size": 48, "factor": 1.0, "focus": [0.5, 0.5] }))
     );
 }
 
@@ -92,7 +94,7 @@ fn resolve_fills_defaults_and_matches_what_apply_stores() {
     let folder = TempDir::new().unwrap();
     let source = source(folder.path());
     let theme = values(json!({ "factor": 1, "scheme": "dark" }));
-    let resolved = source.resolve(GROUPS, &theme);
+    let resolved = source.resolve(GROUPS, &theme).unwrap();
     assert_eq!(
         resolved,
         values(json!({ "scheme": "dark", "size": 48, "factor": 1.0, "focus": [0.5, 0.5] }))
@@ -157,7 +159,8 @@ fn exported_themes_install_under_a_free_id() {
     let exported = root.path().join("Harbour.luft-theme");
     archive::export(&folders.user.join("harbour"), &exported).unwrap();
 
-    let id = archive::install(&folders, &exported).unwrap();
+    let schemas = TempDir::new().unwrap();
+    let id = archive::install(&source(schemas.path()), &folders, &exported).unwrap();
 
     assert_eq!(id, "harbour-2");
     let installed = folders.find(&id).unwrap();

@@ -60,6 +60,8 @@ Choose with the arrow keys and <kbd>Enter</kbd>. None of them change your files.
 
 **Rescue**, under the newest version in the boot menu, starts a minimal system with messages on screen. It asks for the disk's recovery key or passphrase, since the TPM never unlocks the disk in Rescue, then shows the same screen, where **Open a shell** opens a root shell right away.
 
+The prompt shows the keyboard layout it uses. Type the 12 words in any case, with spaces between them; the first four letters of each are enough. Words typed with Y and Z swapped, as happens between German and English keyboards, still work, and a mistyped word is caught before the disk is tried.
+
 ## The disk asks for its recovery key
 
 An encrypted disk normally unlocks by itself with the TPM. It asks for the recovery key when the way the computer starts has changed, such as Secure Boot being turned off, keys being added to or removed from the firmware, or another boot loader starting Luft, and once after an update that moved Luft to a newer key for unlocking. The prompt says why it's asking.

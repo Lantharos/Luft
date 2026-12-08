@@ -34,6 +34,8 @@ Before a shell in the startup image, and before any shell that opened without a 
 
 Every startup image has a Rescue profile, listed under the newest version in the menu. It starts `rescue.target` with messages on screen and the splash off. The TPM never unlocks the disk in Rescue, so it asks for the recovery key or passphrase, then shows the same screen titled Luft is in Rescue, where Open a shell needs nothing more.
 
+Without the splash, `sushictl ask-on-console` answers password requests on the console in place of `systemd-tty-ask-password-agent`, through a drop-in for `systemd-ask-password-console.service`. It names the console's keymap from `/etc/vconsole.conf`, reads recovery keys with any spacing, case and four-letter word starts, and tries a word that isn't on the list again with Y and Z swapped. No word turns into another that way, and the checksum stops a mistyped key before systemd-cryptsetup tries it. Anything that isn't 12 words goes to the disk as typed.
+
 `luft-rescue-seal.service` extends PCR 15 as Rescue starts, before anything can open a shell, so nothing Luft Keyring or another program sealed to this installation opens there, on an unencrypted disk too. If the TPM doesn't take the change, Rescue restarts the computer. A TPM the firmware announces but that never shows up as a device can't unseal anything either, so Rescue starts without this step.
 
 ## Hung graphics

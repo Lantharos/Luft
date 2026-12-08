@@ -1,3 +1,4 @@
+mod console;
 mod failure;
 
 use std::path::PathBuf;
@@ -46,6 +47,8 @@ enum Action {
     Moving { drive: Vec<String> },
     /// Show how far the activity on screen is, in percent
     Progress { percent: u8 },
+    /// Answer password requests on the text console while the splash isn't showing, reading recovery keys however they're spaced
+    AskOnConsole,
 }
 
 #[derive(Subcommand)]
@@ -92,6 +95,7 @@ fn main() -> ExitCode {
         Action::LoadDrivers => return load_drivers(),
         Action::Failure => return failure::run(),
         Action::CheckFiles => return failure::check_files(),
+        Action::AskOnConsole => return console::run(),
         Action::Deactivate => Command::Deactivate,
         Action::Quit => Command::Quit,
         Action::UpdateRoot { root } => Command::UpdateRoot(root),

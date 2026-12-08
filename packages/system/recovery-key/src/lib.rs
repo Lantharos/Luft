@@ -26,11 +26,28 @@ pub fn word(typed: &[u8]) -> Option<&'static str> {
     for (letter, byte) in lower.iter_mut().zip(typed) {
         *letter = byte.to_ascii_lowercase();
     }
-    let found = std::str::from_utf8(&lower[..typed.len()])
-        .ok()
-        .and_then(find);
-    wipe(&mut lower);
+    let lower = &mut lower[..typed.len()];
+    let mut found = known(lower);
+    if found.is_none() {
+        swap_y_and_z(lower);
+        found = known(lower);
+    }
+    wipe(lower);
     found
+}
+
+fn known(lower: &[u8]) -> Option<&'static str> {
+    std::str::from_utf8(lower).ok().and_then(find)
+}
+
+fn swap_y_and_z(lower: &mut [u8]) {
+    for letter in lower {
+        *letter = match *letter {
+            b'y' => b'z',
+            b'z' => b'y',
+            other => other,
+        };
+    }
 }
 
 fn find(typed: &str) -> Option<&'static str> {

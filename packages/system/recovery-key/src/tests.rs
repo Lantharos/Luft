@@ -62,6 +62,16 @@ fn reads_words_by_their_first_letters_in_any_case_and_spacing() {
 }
 
 #[test]
+fn reads_words_typed_with_y_and_z_swapped() {
+    assert_eq!(
+        key("legal winner thank zear wave sausage worth useful legal winner thank zellow")
+            .as_deref(),
+        Some(VECTORS[1].1)
+    );
+    assert_eq!(word(b"yoo"), Some("zoo"));
+}
+
+#[test]
 fn short_words_are_typed_whole() {
     assert_eq!(word(b"zoo"), Some("zoo"));
     assert_eq!(word(b"act"), Some("act"));

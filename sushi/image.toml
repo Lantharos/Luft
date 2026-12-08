@@ -15,6 +15,7 @@ profile = "release-abort"
 "/usr/lib/systemd/system/plymouth-quit-wait.service.d/" = ["data/drop-ins/plymouth-quit-wait.service.d/sushi.conf"]
 "/usr/lib/systemd/system/rescue.service.d/" = ["data/drop-ins/rescue.service.d/sushi.conf"]
 "/usr/lib/systemd/system/systemd-ask-password-console.path.d/" = ["data/drop-ins/systemd-ask-password-console.path.d/sushi.conf"]
+"/usr/lib/systemd/system/systemd-ask-password-console.service.d/" = ["data/drop-ins/systemd-ask-password-console.service.d/sushi.conf"]
 "/usr/lib/dracut/modules.d/90sushi/" = [{ from = "data/dracut/module-setup.sh", mode = "755" }]
 "/usr/lib/dracut/dracut.conf.d/" = ["data/dracut/90-sushi.conf"]
 "/usr/lib/bootc/kargs.d/10-sushi.toml" = "data/kargs.toml"

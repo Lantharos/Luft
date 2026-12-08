@@ -13,6 +13,13 @@ const LONGEST_SECRET: usize = 1024;
 
 pub struct Secret(Vec<u8>);
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tidied {
+    Key,
+    Mistyped,
+    Passphrase,
+}
+
 fn wipe(bytes: &mut [u8]) {
     for byte in bytes {
         unsafe { std::ptr::write_volatile(byte, 0) };
@@ -73,11 +80,16 @@ impl Secret {
         self.wipe_from(0);
     }
 
-    pub fn tidy_recovery_key(&mut self) {
-        if let Reading::Key(mut key) = luft_recovery_key::read(&self.0) {
-            self.clear();
-            self.0.extend_from_slice(&key);
-            wipe(&mut key);
+    pub fn tidy_recovery_key(&mut self) -> Tidied {
+        match luft_recovery_key::read(&self.0) {
+            Reading::Key(mut key) => {
+                self.clear();
+                self.0.extend_from_slice(&key);
+                wipe(&mut key);
+                Tidied::Key
+            }
+            Reading::Mistyped => Tidied::Mistyped,
+            Reading::NotAKey => Tidied::Passphrase,
         }
     }
 

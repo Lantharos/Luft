@@ -18,6 +18,7 @@ install() {
         "$systemdsystemunitdir/sushi.service" \
         "$systemdsystemunitdir/sushi-switch-root.service" \
         "$systemdsystemunitdir/systemd-ask-password-console.path.d/sushi.conf" \
+        "$systemdsystemunitdir/systemd-ask-password-console.service.d/sushi.conf" \
         "$systemdsystemunitdir/emergency.service.d/sushi.conf" \
         "$systemdsystemunitdir/rescue.service.d/sushi.conf"
     inst_simple "$systemdsystemunitdir/emergency.service.d/sushi.conf" \

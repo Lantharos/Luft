@@ -11,8 +11,9 @@
 	let install = $state<FileInstall | null>(null);
 
 	onMount(() => {
-		void startInstall(request).then((path) => {
+		void startInstall(request).then(({ path, runError }) => {
 			install = new FileInstall(path, (dialog) => openDialog(request, dialog));
+			install.runError = runError;
 			void install.load();
 		});
 	});

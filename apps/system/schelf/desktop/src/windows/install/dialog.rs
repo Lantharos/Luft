@@ -81,7 +81,7 @@ impl Windows {
             dialog: content,
         }: Open,
     ) -> Result<oneshot::Receiver<Option<bool>>, String> {
-        let title = file_title(&self.installer(request)?);
+        let title = file_title(&self.installer(request)?.path);
         let dialog = self.next_request();
         let (answer, answered) = oneshot::channel();
         self.open().dialogs.insert(
@@ -128,7 +128,7 @@ async fn state(windows: Windows, Shown { dialog }: Shown) -> Result<DialogState,
     let (request, dialog) = windows.dialog_state(dialog)?;
     Ok(DialogState {
         appearance: Appearance::current().await,
-        path: windows.installer(request)?,
+        path: windows.installer(request)?.path,
         dialog,
     })
 }

@@ -33,10 +33,16 @@ struct Inner {
     open: Mutex<Open>,
 }
 
+#[derive(Clone)]
+struct Installing {
+    path: String,
+    run_error: Option<String>,
+}
+
 #[derive(Default)]
 struct Open {
     main: bool,
-    installs: HashMap<u32, String>,
+    installs: HashMap<u32, Installing>,
     dialogs: HashMap<u32, install::Dialog>,
     page: Option<String>,
 }
@@ -108,10 +114,15 @@ impl Windows {
             .find(|argument| argument.starts_with(PAGE_SCHEME))
             .cloned();
         for file in &files {
-            if program::allowed(Path::new(file)) && run(file, token.as_deref()).is_ok() {
-                continue;
-            }
-            if let Err(error) = self.open_installer(file.clone()) {
+            let run_error = if program::allowed(Path::new(file)) {
+                match run(file, token.as_deref()) {
+                    Ok(()) => continue,
+                    Err(error) => Some(error),
+                }
+            } else {
+                None
+            };
+            if let Err(error) = self.open_installer(file.clone(), run_error) {
                 eprintln!("Schelf can't open a window for {file}: {error}");
             }
         }
@@ -134,10 +145,12 @@ impl Windows {
         self.0.events.emit(PAGE, ());
     }
 
-    fn open_installer(&self, path: String) -> Result<(), String> {
+    fn open_installer(&self, path: String, run_error: Option<String>) -> Result<(), String> {
         let request = self.next_request();
         let title = file_title(&path);
-        self.open().installs.insert(request, path);
+        self.open()
+            .installs
+            .insert(request, Installing { path, run_error });
         let closed = self.clone();
         let window = SabineWindow::for_current_app()
             .map(|window| install::window(window, &title, request))
@@ -152,7 +165,7 @@ impl Windows {
             })
     }
 
-    fn installer(&self, request: u32) -> Result<String, String> {
+    fn installer(&self, request: u32) -> Result<Installing, String> {
         self.open()
             .installs
             .get(&request)

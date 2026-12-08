@@ -24,6 +24,7 @@ struct InstallState {
     #[serde(flatten)]
     appearance: Appearance,
     path: String,
+    run_error: Option<String>,
 }
 
 fn frame(window: SabineWindow, title: &str) -> SabineWindow {
@@ -45,10 +46,11 @@ pub fn window(window: SabineWindow, title: &str, request: u32) -> SabineWindow {
 }
 
 async fn state(windows: Windows, Request { request }: Request) -> Result<InstallState, String> {
-    let path = windows.installer(request)?;
+    let installing = windows.installer(request)?;
     Ok(InstallState {
         appearance: Appearance::current().await,
-        path,
+        path: installing.path,
+        run_error: installing.run_error,
     })
 }
 

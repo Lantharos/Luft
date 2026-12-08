@@ -600,6 +600,7 @@ export type IconPaint = {
 
 export type InstallState = {
 	path: string,
+	runError: string | null,
 } & Appearance;
 
 export type Installation = "user" | "system";

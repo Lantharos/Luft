@@ -18,7 +18,7 @@ export async function startInstall(request: number) {
 	appearance.start(state);
 	await Promise.all([i18n.ready, operations.start(), library.watch()]);
 	document.title = t('install-window-title');
-	return state.path;
+	return state;
 }
 
 export async function startDialog(dialog: number) {

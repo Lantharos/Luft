@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import { isUnitPath } from '../units/units';
 import { touchesDbus } from './dbus';
 import { covers, Graph } from './graph';
+import { withTranslations } from './i18n';
 import { touchesKestrel } from './kestrel';
 import { changedFiles, git, resolveRange } from './range';
 import { buildRust, type Crate, packageArguments, workspaceChanges } from './rust';
@@ -26,7 +27,7 @@ function plan(changes: { base: string; files: string[] } | undefined): { crates:
 	const affected = graph.affected([...changes.files, ...workspaceChanges(crates, changes.files, changes.base)]);
 	return {
 		crates: crates.filter((crate) => affected.has(crate.dir)),
-		web: touchesInstall(changes.files) ? webTargets : webTargets.filter((dir) => affected.has(dir)),
+		web: touchesInstall(changes.files) ? webTargets : withTranslations(webTargets.filter((dir) => affected.has(dir)), changes.files),
 		kestrel: touchesKestrel(changes.files, affected),
 		units: changes.files.some((file) => isUnitPath(file) || covers(UNIT_CHECK, file)),
 		compositor: changes.files.some((file) => COMPOSITOR.some((path) => covers(path, file))),

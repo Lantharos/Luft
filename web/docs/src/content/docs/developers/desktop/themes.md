@@ -13,13 +13,13 @@ A theme is a saved look: a set of GSettings values that Settings writes back in 
 
 | Schema | Keys |
 | --- | --- |
-| `org.gnome.desktop.interface` | `color-scheme`, the three font keys, `text-scaling-factor`, `cursor-theme` |
+| `org.gnome.desktop.interface` | `color-scheme`, the three font keys, `cursor-theme` |
 | `org.gnome.desktop.background` | `picture-uri`, `picture-uri-dark`, `picture-options` |
 | `com.lantharos.kestrel` | live wallpapers, wallpaper focus, shuffle folder and interval, dark schedule, accent, pure black, corners, the taskbar's arrangement, style, look and size, Gust's look, app icon style and tint, `theme-apps`, and the lock screen's material and layout |
 | `com.lantharos.kestrel.glass` | every material, `blurs` and `rina-frost` |
 | `com.lantharos.kestrel.desktop` | `icons`, `arrangement`, `sort`, `size` |
 
-Behaviour stays out: auto-hide, which displays and workspaces show windows, badges, pinning new apps, the web search engine, tiling and see-through rules.
+Behaviour and accessibility stay out: text size, auto-hide, which displays and workspaces show windows, badges, pinning new apps, the web search engine, tiling and see-through rules.
 
 ## On disk
 

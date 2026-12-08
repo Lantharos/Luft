@@ -31,7 +31,6 @@ pub const LOOK: &[Group] = &[
             "font-name",
             "document-font-name",
             "monospace-font-name",
-            "text-scaling-factor",
             "cursor-theme",
         ],
     },

@@ -17,7 +17,7 @@ const EDIT_MODE = {role: 'radio', name: 'Edit'};
 const REDACTED_AREA = {x: 260, y: 260, width: 160, height: 80};
 const BLACK_TOLERANCE = 4;
 const REDACTED_SHARE = 0.9;
-const PICTURE = repository('os', 'image', 'files', 'usr', 'share', 'backgrounds', 'luft', 'Afterglow.jpg');
+const PICTURE = repository('os', 'image', 'files', 'usr', 'share', 'backgrounds', 'luft', 'Luft', 'Brass.jpg');
 
 function placePicture(path: string) {
   GLib.mkdir_with_parents(GLib.path_get_dirname(path), 0o755);

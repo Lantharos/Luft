@@ -3,6 +3,7 @@ mod gtk;
 mod printers;
 
 use std::collections::HashMap;
+use std::os::fd::AsFd;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -116,28 +117,51 @@ impl Print {
         if !job.by_hand {
             return self.send(document, job, job.options.clone()).await;
         }
-        let first = self
-            .send(document, job, one_side(&job.options, "odd"))
-            .await;
-        if first != SUCCESS {
-            return first;
+        let document = match rewindable(document) {
+            Ok(document) => document,
+            Err(error) => {
+                eprintln!("Couldn't keep the document to print both sides: {error}");
+                return ENDED;
+            }
+        };
+        let mut single = job.options.clone();
+        single.insert("copies".into(), owned(1_i32));
+        for _ in 0..option::<i32>(&job.options, "copies").unwrap_or(1) {
+            let printed = self.both_sides(handle, &document, job, &single).await;
+            if printed != SUCCESS {
+                return printed;
+            }
         }
-        let (key, printer) = (handle.as_str(), job.description.as_str());
-        let asked = self
-            .context
-            .shell
-            .answer(|dialogs| async move { dialogs.turn_pages(key, printer).await });
-        match while_open(&self.context, handle, asked).await {
-            Some(SUCCESS) => {}
-            Some(response) => return response,
-            None => return ENDED,
+        SUCCESS
+    }
+
+    async fn both_sides(
+        &self,
+        handle: &ObjectPath<'_>,
+        document: &OwnedFd,
+        job: &Job,
+        options: &Options,
+    ) -> u32 {
+        for (side, pages) in ["odd", "even"].into_iter().enumerate() {
+            if side == 1 {
+                let (key, printer) = (handle.as_str(), job.description.as_str());
+                let asked = self
+                    .context
+                    .shell
+                    .answer(|dialogs| async move { dialogs.turn_pages(key, printer).await });
+                match while_open(&self.context, handle, asked).await {
+                    Some(SUCCESS) => {}
+                    Some(response) => return response,
+                    None => return ENDED,
+                }
+            }
+            rustix::fs::seek(document, rustix::fs::SeekFrom::Start(0)).expect("a memfd seeks");
+            let printed = self.send(document, job, one_side(options, pages)).await;
+            if printed != SUCCESS {
+                return printed;
+            }
         }
-        if let Err(error) = rustix::fs::seek(document, rustix::fs::SeekFrom::Start(0)) {
-            eprintln!("Couldn't go back to the start of the document: {error}");
-            return ENDED;
-        }
-        self.send(document, job, one_side(&job.options, "even"))
-            .await
+        SUCCESS
     }
 
     async fn send(&self, document: &OwnedFd, job: &Job, options: Options) -> u32 {
@@ -163,6 +187,14 @@ impl Print {
             }
         }
     }
+}
+
+fn rewindable(document: &OwnedFd) -> std::io::Result<OwnedFd> {
+    let copy = rustix::fs::memfd_create("print", rustix::fs::MemfdFlags::CLOEXEC)?;
+    let mut kept = std::fs::File::from(copy);
+    let mut source = std::fs::File::from(document.as_fd().try_clone_to_owned()?);
+    std::io::copy(&mut source, &mut kept)?;
+    Ok(std::os::fd::OwnedFd::from(kept).into())
 }
 
 fn one_side(options: &Options, pages: &'static str) -> Options {

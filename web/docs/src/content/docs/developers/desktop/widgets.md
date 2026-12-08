@@ -45,7 +45,7 @@ Desktop icons share the work area and keep clear of the cells widgets cover. `De
 
 ## Editing
 
-Edit mode is a modal grab over the stage with a dim overlay and the grid's dots, and the windows on the workspace fade out until it ends. Dragging a widget or its corner shows an outline where it would go, and only the drop writes `placed`. The picker is a glass sheet at the bottom with live previews of every size; a click adds a widget to the first free cells, a drag past a few pixels carries a clone to the grid.
+Edit mode is a modal grab over the stage with a dim overlay and the grid's dots, and the windows on the workspace fade out until it ends. The widget layer moves into the overlay for that time and stops following window restacks, so a window opening underneath can't pull it back behind the overlay. Dragging a widget or its corner shows an outline where it would go, and only the drop writes `placed`. The picker is a glass sheet at the bottom with live previews of every size; a click adds a widget to the first free cells, a drag past a few pixels carries a clone to the grid.
 
 The options dialog edits a copy of a widget's options and writes them on **Done**. File choosers and anything else that needs the keyboard ask edit mode to step aside, which drops its grab until they close.
 

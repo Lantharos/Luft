@@ -40,7 +40,7 @@ export class DesktopWidgets {
   private readonly layer: WidgetLayer;
   private readonly paces = new Map<number, Pace>();
   private readonly conditions = new PlaybackConditions(() => this.syncPaces(), null);
-  private readonly unstack: () => void;
+  private unstack: () => void;
   private readonly unwatch: (() => void)[];
   private readonly listeners = new Set<() => void>();
   private boards: Board[] = [];
@@ -55,7 +55,7 @@ export class DesktopWidgets {
       add: (beside, kind, options) => this.addBeside(beside, kind, options),
       created: widget => host.menus.bind(widget.rendered.actor, () => this.menu(widget.placed.id)),
     });
-    this.unstack = stackOverWallpaper(this.layer.actor, host.desktopLayer);
+    this.unstack = this.stack();
     this.unwatch = [
       widgetCatalog.watch(() => this.render()),
       wallpaperFloor.watch(() => this.paintInk()),
@@ -63,6 +63,10 @@ export class DesktopWidgets {
     const workAreas = global.display.connect('workareas-changed', () => this.render());
     this.unwatch.push(() => global.display.disconnect(workAreas));
     this.monitorsChanged();
+  }
+
+  private stack(): () => void {
+    return stackOverWallpaper(this.layer.actor, this.host.desktopLayer);
   }
 
   get actor(): Clutter.Actor {
@@ -158,12 +162,14 @@ export class DesktopWidgets {
 
   edit(): void {
     if (this.editing) return;
+    this.unstack();
     this.editing = new EditMode(this.boards, this.layer, this.store, widgetCatalog, {
       addChrome: actor => this.host.addChrome(actor),
       removeChrome: actor => this.host.removeChrome(actor),
       openOptions: id => this.openOptions(id),
       done: () => {
         this.editing = null;
+        this.unstack = this.stack();
         this.sync(this.visible);
       },
     });

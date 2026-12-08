@@ -236,7 +236,7 @@ def apply_patch(path, patch):
         if git("rev-parse", "HEAD", cwd=path, capture=True) == head:
             return "already there"
         return "applies with a 3-way merge"
-    git("am", "--abort", cwd=path)
+    git(*BUILDER, "am", "--abort", cwd=path)
     return "conflicts"
 
 

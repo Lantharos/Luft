@@ -3,6 +3,7 @@ import { basename, join } from 'node:path';
 
 import { parseDrawing, type Shape } from './drawing.js';
 import { MIRRORED } from './mirrored.js';
+import { PADDED } from './padded.js';
 import { layers } from './outline.js';
 
 export const NAME = 'Mochi';
@@ -59,8 +60,8 @@ function component(shapes: Shape[]) {
 	return `<script lang="ts">\n\timport Symbol from '../src/Symbol.svelte';\n\timport type { SymbolProps } from '../src/props.ts';\n\n\tlet props: SymbolProps = $props();\n</script>\n\n<Symbol {...props} ink="${ink}" shade="${shade}" />\n`;
 }
 
-export function icon(shapes: Shape[], mirrored: boolean) {
-	const { ink, shade } = layers(shapes, mirrored);
+export function icon(shapes: Shape[], mirrored: boolean, grows = true) {
+	const { ink, shade } = layers(shapes, mirrored, grows);
 	const shaded = shade ? `<path opacity="${SHADE_OPACITY}" fill-rule="evenodd" d="${shade}"/>` : '';
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="#2e3436">${shaded}<path fill-rule="evenodd" d="${ink}"/></svg>\n`;
 }
@@ -87,7 +88,7 @@ async function outputs() {
 	}
 	const named = [...themed, ...[...await aliases()].map(([alias, target]): [string, Drawing] => [alias, drawingOf(drawn, alias, target)])];
 	for (const [name, { context, shapes }] of named) {
-		files.set(`theme/symbolic/${context}/${name}-symbolic.svg`, icon(shapes, false));
+		files.set(`theme/symbolic/${context}/${name}-symbolic.svg`, icon(shapes, false, !PADDED.has(name)));
 		if (MIRRORED.has(name)) files.set(`theme/symbolic/${context}/${name}-symbolic-rtl.svg`, icon(shapes, true));
 	}
 	for (const [name, target] of await components()) files.set(`icons/${name}.svelte`, component(drawingOf(drawn, name, target).shapes));

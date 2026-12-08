@@ -51,7 +51,8 @@ function painted(shapes: Shape[]) {
 	return result;
 }
 
-function filling(paths: Path[]) {
+function filling(paths: Path[], grows: boolean) {
+	if (!grows) return ck.Matrix.identity();
 	const reach = Math.max(...paths.flatMap(path => {
 		const [left, top, right, bottom] = path.computeTightBounds();
 		return path.isEmpty() ? [] : [CENTRE - left, CENTRE - top, right - CENTRE, bottom - CENTRE];
@@ -66,10 +67,11 @@ function svgPath(path: Path, matrix: number[]) {
 	return roundAll(builder.detachAndDelete().toSVGString());
 }
 
-export function layers(shapes: Shape[], mirrored: boolean) {
+export function layers(shapes: Shape[], mirrored: boolean, grows = true) {
 	const layered = painted(shapes);
 	const { ink } = layered;
 	const shade = op(layered.shade, ink, ck.PathOp.Difference);
-	const matrix = mirrored ? ck.Matrix.multiply(MIRROR, filling([ink, shade])) : filling([ink, shade]);
+	const fitted = filling([ink, shade], grows);
+	const matrix = mirrored ? ck.Matrix.multiply(MIRROR, fitted) : fitted;
 	return { ink: svgPath(ink, matrix), shade: svgPath(shade, matrix) };
 }

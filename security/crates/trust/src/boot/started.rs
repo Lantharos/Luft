@@ -5,7 +5,8 @@ use anyhow::{Context, Result};
 use rustix::fs::inotify;
 use serde_json::Value;
 
-use crate::paths::RUNTIME;
+use super::desktop;
+use crate::paths::{self, RUNTIME};
 use crate::system::firmware::efi;
 use crate::system::host::command::Tool;
 
@@ -39,7 +40,7 @@ pub fn wait_until_confirmed() -> Result<()> {
 
 const SLOTS: [&str; 3] = ["booted", "staged", "rollback"];
 
-fn bootc_status() -> Result<Value> {
+pub fn bootc_status() -> Result<Value> {
     Ok(serde_json::from_str(
         &Tool::new("bootc")
             .args(["status", "--format=json"])
@@ -76,14 +77,24 @@ fn display(version: &str) -> String {
     }
 }
 
-fn notice(version: Option<&str>) -> String {
+#[derive(Clone, Copy)]
+enum Why {
+    DidntStart,
+    DesktopStopped,
+}
+
+fn notice(version: Option<&str>, why: Why) -> String {
     let update = version.map_or_else(
-        || "The update".to_owned(),
-        |version| format!("The update to {version}"),
+        || "update".to_owned(),
+        |version| format!("update to {version}"),
     );
+    let what = match why {
+        Why::DidntStart => format!("The {update} didn't start on this computer"),
+        Why::DesktopStopped => format!("The desktop kept stopping after the {update}"),
+    };
     [
         "title Luft went back to the version you had before",
-        &format!("line {update} didn't start on this computer, so Luft is using the version before it."),
+        &format!("line {what}, so Luft is using the version before it."),
         "line Your files and settings are just as you left them. Settings will offer the next update once it's out.",
         "footer Continuing in {seconds} seconds. Press Enter to continue now.",
         "countdown 20",
@@ -91,8 +102,18 @@ fn notice(version: Option<&str>) -> String {
     .join("\n")
 }
 
+fn reason() -> Option<(Vec<u8>, Why)> {
+    if let Some(image) = efi::luft_variable(WENT_BACK) {
+        return Some((image, Why::DidntStart));
+    }
+    let path = paths::state(desktop::WENT_BACK);
+    let image = std::fs::read(&path).ok()?;
+    let _ = std::fs::remove_file(path);
+    Some((image, Why::DesktopStopped))
+}
+
 pub fn went_back() -> Result<()> {
-    let Some(image) = efi::luft_variable(WENT_BACK) else {
+    let Some((image, why)) = reason() else {
         return Ok(());
     };
     let status = bootc_status()?;
@@ -102,7 +123,7 @@ pub fn went_back() -> Result<()> {
     }
     let path = std::path::Path::new(RUNTIME).join(NOTICE);
     std::fs::create_dir_all(RUNTIME)?;
-    std::fs::write(&path, notice(version.as_deref()))?;
+    std::fs::write(&path, notice(version.as_deref(), why))?;
     let shown = Tool::new("sushictl")
         .args(["notice", "show"])
         .arg(&path)

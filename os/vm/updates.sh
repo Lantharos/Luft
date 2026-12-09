@@ -10,10 +10,10 @@ usage() {
   cat <<USAGE
 Usage: os/vm/updates.sh
 
-Makes two updates for the VM in LUFT_VM (default os/vm/state) to try going
+Makes three updates for the VM in LUFT_VM (default os/vm/state) to try going
 back with: update.img, the system from os/image/build.sh (LUFT_IMAGE_NAME-system:$FEDORA)
-under another version, and broken.img, the same with a login screen that never
-starts. Each is sealed with the keys os/image/build.sh signs with and saved on
+under another version, broken.img, the same with a login screen that never
+starts, and crashing.img, with a desktop that crashes as it starts. Each is sealed with the keys os/image/build.sh signs with and saved on
 a drive labelled after it, for os/vm/check.py rollback.
 USAGE
 }
@@ -48,3 +48,4 @@ CONTAINERFILE
 
 update update 1.99-nightly.1 "echo update > /usr/share/luft/vm-update"
 update broken 1.99-nightly.2 "printf '#!/bin/sh\\nexit 1\\n' > /usr/bin/kestrel-greeter"
+update crashing 1.99-nightly.3 "printf '#!/bin/sh\\nkill -SEGV \$\$\\n' > /usr/libexec/kestrel-crash && chmod 755 /usr/libexec/kestrel-crash && mkdir -p /usr/lib/systemd/user/kestrel.service.d && printf '[Service]\\nExecStart=\\nExecStart=/usr/libexec/kestrel-wrapper /usr/libexec/kestrel-crash\\n' > /usr/lib/systemd/user/kestrel.service.d/crash.conf"

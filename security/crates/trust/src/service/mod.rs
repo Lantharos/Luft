@@ -1,4 +1,5 @@
 pub(crate) mod actions;
+mod desktop;
 mod drives;
 mod error;
 mod interface;

@@ -9,7 +9,8 @@ license.workspace = true
 
 [dependencies]
 rustix = { workspace = true, features = ["process"] }
-tokio = { workspace = true, features = ["macros", "process", "rt", "signal"] }
+tokio = { workspace = true, features = ["macros", "process", "rt", "signal", "time"] }
+zbus = { workspace = true, features = ["tokio"] }
 
 [lints]
 workspace = true

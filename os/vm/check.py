@@ -306,6 +306,39 @@ def rollback(check: Check, arguments: argparse.Namespace):
     check.collect()
 
 
+HELD = "/var/lib/trustd/desktop-held"
+BOOTED_VERITY = "bootc status --format=json | jq -r .status.booted.composefs.verity"
+
+
+def desktop_rollback(check: Check, _: argparse.Namespace):
+    subprocess.run([str(HERE / "updates.sh")], env=os.environ | {"LUFT_VM": str(check.vm)}, check=True)
+    check.start("installed", f"{check.vm / 'crashing'}.img:ro")
+    check.enroll_key()
+    check.wait_for_greeter()
+    check.secure_boot()
+    check.sign_in()
+    good = booted_image(check)
+    verity = check.output(BOOTED_VERITY)
+    check.wait("the desktop counts as holding on this version",
+               lambda: check.succeeds(f"grep -qx {verity} {HELD}"), 600, every=15)
+    switch(check, "crashing")
+    check.wait_for_greeter()
+    previous = check.boot_id()
+    check.wake()
+    check.machine.type(PASSWORD + "\n")
+    check.log(f"typed {USER}'s password on the version whose desktop crashes")
+    check.wait("the computer goes back and starts again", lambda: check.restarted(previous), 600)
+    check.wait_for_greeter()
+    if (booted := booted_image(check)) != good:
+        raise MachineError(f"after the desktop kept crashing the computer started {booted}, not {good}")
+    if not check.succeeds("bootc status --format=json | jq -e '.status.rollbackQueued | not'"):
+        raise MachineError("the version that worked isn't the default again")
+    if check.succeeds("test -e /var/lib/trustd/desktop-went-back"):
+        raise MachineError("Sushi didn't explain going back")
+    check.log("went back after the desktop kept crashing, said so, and made the version before the default")
+    check.collect()
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Check an installed Luft in a VM from os/vm/disk.sh, with Secure Boot on")
@@ -327,6 +360,9 @@ def main():
     going_back = scenarios.add_parser(
         "rollback", help="update, then update to a version that never reaches the login screen, and check that the "
                          "computer goes back after three tries")
+    scenarios.add_parser(
+        "desktop-rollback", help="sign in until the desktop counts as holding, then update to a version whose "
+                                 "desktop crashes, and check that signing in there goes back")
     going_back.add_argument("--broken-seconds", type=float, default=180,
                             help="how long a start of the broken version may take to give up on its login screen")
     arguments = parser.parse_args()
@@ -336,6 +372,7 @@ def main():
     check = Check(vm, out, arguments.minutes)
     try:
         {"session": session, "packages": packages, "encryption": encryption, "rollback": rollback,
+         "desktop-rollback": desktop_rollback,
          "memory": lambda check, _: memory(check, USER)}[arguments.scenario](check, arguments)
     except (MachineError, OSError) as error:
         check.failed(error)

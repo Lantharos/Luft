@@ -5970,6 +5970,7 @@ version = "0.1.0"
 dependencies = [
  "rustix",
  "tokio",
+ "zbus 6.6.0",
 ]
 
 [[package]]

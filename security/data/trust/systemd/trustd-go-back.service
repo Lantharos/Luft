@@ -1,0 +1,17 @@
+[Unit]
+Description=Go back to the version before an update whose desktop keeps stopping
+Documentation=https://docs.luft.computer/inside/system/updates/
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/trustctl startup go-back
+ProtectHome=read-only
+NoNewPrivileges=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native

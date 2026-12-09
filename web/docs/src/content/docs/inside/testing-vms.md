@@ -54,6 +54,7 @@ Disks, startup, installing and system services are tested in QEMU VMs from `os/v
 | `os/vm/check.py packages` | The same, then installs a system package and checks that Accounts still answers Settings and USB protection still takes Kestrel's unlock, both started on the `/usr` from before |
 | `os/vm/check.py memory` | On an encrypted VM started with little memory: swap grows and shrinks, a fullscreen game keeps its memory while background apps are swapped, and a game that keeps growing is warned about and closed instead of them |
 | `os/vm/check.py rollback` | Updates the VM to a new version and checks it's marked good, then to one whose login screen never starts, and checks that after three tries it goes back |
+| `os/vm/check.py desktop-rollback` | Signs in until the desktop counts as holding, then updates to a version whose desktop crashes as it starts, and checks that signing in there goes back to the version before |
 
 `LUFT_VM` picks another folder than `os/vm/state`, so VMs can live side by side. `check.py` keeps its screenshots, the serial console, the journal and `bootc status` in `check` inside it when a step fails or times out.
 
@@ -124,4 +125,4 @@ When a change can reach Kestrel, a job in a Fedora container started with system
 .github/scripts/kestrel/container.sh run kestrel/tools/session.sh capture --only lockScreen
 ```
 
-Before the nightly tag moves, the Image workflow installs each new image, the standard and the NVIDIA one, in a VM with `os/vm/disk.sh` and runs `os/vm/check.py session` on it. The tag only moves when that passes. Beside it, the shield, firewall and remote login checks run on the new standard image as it was built. Their failures mark the run as failed and keep their serial logs, but don't hold the tag back. The other part checks and `check.py rollback` run by hand: the rollback and no-display checks seal images of their own, which needs the system before sealing and the signing keys the nightly keeps to its build.
+Before the nightly tag moves, the Image workflow installs each new image, the standard and the NVIDIA one, in a VM with `os/vm/disk.sh` and runs `os/vm/check.py session` on it. The tag only moves when that passes. Beside it, the shield, firewall and remote login checks run on the new standard image as it was built. Their failures mark the run as failed and keep their serial logs, but don't hold the tag back. The other part checks, `check.py rollback` and `check.py desktop-rollback` run by hand: the rollback and no-display checks seal images of their own, which needs the system before sealing and the signing keys the nightly keeps to its build.

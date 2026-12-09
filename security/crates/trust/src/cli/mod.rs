@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
 
-use crate::boot::{started, startup};
+use crate::boot::{desktop, started, startup};
 use crate::disk;
 use crate::keys::{mok, others};
 use crate::organization;
@@ -102,6 +102,8 @@ enum StartupAction {
     },
     /// Make the version before the default after an update didn't start, and say so
     WentBack,
+    /// Go back to the version before and restart, after the desktop of this one kept stopping
+    GoBack,
     /// Wait until the login screen or the desktop has worked since the computer started
     Wait,
 }
@@ -265,6 +267,7 @@ fn startup(action: StartupAction) -> Result<()> {
     match action {
         StartupAction::Install { esp } => startup::install(esp.as_deref()),
         StartupAction::WentBack => started::went_back(),
+        StartupAction::GoBack => desktop::go_back(),
         StartupAction::Wait => started::wait_until_confirmed(),
     }
 }

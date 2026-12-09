@@ -38,6 +38,12 @@ A new version gets three tries to reach the login screen, with the [boot countin
 
 A startup image that can't be loaded, or gives up before Linux starts, doesn't wait for its three tries: SushiBoot goes to the version before it right away. Before the login screen, Sushi then explains that the update didn't start, and trustd makes the working version the default with `bootc rollback`. Settings doesn't offer that update again; the next release replaces it. Starting another version from the menu, or Rescue, never counts against an update.
 
+## When the desktop keeps crashing after an update
+
+Reaching the login screen doesn't prove the desktop works, so a version is on trial for the desktop until a session of it has lasted three minutes. `kestrel-wrapper`, which starts Kestrel again after a crash, then calls trustd's `DesktopHeld`, and trustd keeps the version's composefs digest from the kernel command line in `/var/lib/trustd/desktop-held`, for the last three versions that held.
+
+When Kestrel crashes three times in a minute, the wrapper ends the session and calls `DesktopFailed`. On a version that never held, and when bootc has a version before it, trustd starts `trustd-go-back.service`, which runs `bootc rollback`, notes the version it left in `/var/lib/trustd/desktop-went-back` and restarts. At the next start Sushi says the desktop kept stopping after the update, the same way it explains an update that didn't start. trustd takes both calls only from `kestrel-wrapper` in a person's `kestrel.service`. A version whose desktop has held once never goes back this way, since crashes after that come from something else, such as an extension.
+
 ## SushiBoot
 
 SushiBoot reads unified kernel images and Boot Loader Specification entries, finds Windows and other systems, and draws its menu under the firmware logo. Its entry IDs and Boot Loader Interface variables match systemd-boot's, so `bootctl status`, `bootctl list` and `bootctl set-oneshot ID` work.

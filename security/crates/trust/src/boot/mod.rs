@@ -1,3 +1,4 @@
+pub mod desktop;
 pub mod entry;
 pub mod esp;
 pub mod fallback;

@@ -1,11 +1,12 @@
 mod crashes;
 mod socket;
+mod trust;
 
 use std::ffi::OsString;
 use std::io;
 use std::os::unix::process::ExitStatusExt;
 use std::process::{ExitCode, ExitStatus};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use rustix::process::{Pid, Signal, kill_process};
 use tokio::process::{Child, Command};
@@ -15,6 +16,7 @@ use crashes::Crashes;
 use socket::WaylandSocket;
 
 const RESTARTED: &str = "KESTREL_RESTARTED";
+const HOLDS_AFTER: Duration = Duration::from_secs(3 * 60);
 
 fn crashed(status: ExitStatus) -> bool {
     status
@@ -62,12 +64,21 @@ async fn run(program: OsString, arguments: Vec<OsString>) -> io::Result<ExitCode
     let mut interrupt = signal(SignalKind::interrupt())?;
     let mut crashes = Crashes::default();
     let mut restarted = false;
+    let mut held = false;
     loop {
         let mut kestrel = start(&program, &arguments, &socket, restarted)?;
-        let status = tokio::select! {
-            status = kestrel.wait() => status?,
-            _ = terminate.recv() => return Ok(stop(kestrel).await),
-            _ = interrupt.recv() => return Ok(stop(kestrel).await),
+        let holding = tokio::time::sleep(HOLDS_AFTER);
+        tokio::pin!(holding);
+        let status = loop {
+            tokio::select! {
+                status = kestrel.wait() => break status?,
+                _ = terminate.recv() => return Ok(stop(kestrel).await),
+                _ = interrupt.recv() => return Ok(stop(kestrel).await),
+                () = &mut holding, if !held => {
+                    held = true;
+                    trust::desktop_held().await;
+                }
+            }
         };
         if !crashed(status) {
             return Ok(exit_code(status));
@@ -76,6 +87,7 @@ async fn run(program: OsString, arguments: Vec<OsString>) -> io::Result<ExitCode
             eprintln!(
                 "Kestrel stopped ({status}) for the third time within a minute, so the session ends"
             );
+            trust::desktop_failed().await;
             return Ok(ExitCode::FAILURE);
         }
         eprintln!(

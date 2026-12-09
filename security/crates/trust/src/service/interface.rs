@@ -10,6 +10,7 @@ use zbus::{Connection, interface};
 
 use super::PATH;
 use super::actions;
+use super::desktop;
 use super::error::Error;
 use super::properties::{self, Dict};
 use super::shown::Shown;
@@ -384,6 +385,24 @@ impl Trust {
             Err(error) => eprintln!("Luft couldn't settle on the drive it moved to: {error:#}"),
         }
         Ok(())
+    }
+
+    async fn desktop_held(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> Result<(), Error> {
+        let _activity = self.idle.hold();
+        desktop::held(connection, &header).await
+    }
+
+    async fn desktop_failed(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> Result<(), Error> {
+        let _activity = self.idle.hold();
+        desktop::failed(connection, &header).await
     }
 
     async fn other_startups(

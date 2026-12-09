@@ -48,6 +48,10 @@
     </method>
     <method name="ConfirmStartup">
     </method>
+    <method name="DesktopHeld">
+    </method>
+    <method name="DesktopFailed">
+    </method>
     <method name="OtherStartups">
       <arg type="a(sssa(qs)as)" direction="out"/>
     </method>

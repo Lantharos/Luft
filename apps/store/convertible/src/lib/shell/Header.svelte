@@ -4,7 +4,7 @@
 	import Plus from '@luft/symbols/icons/plus';
 	import X from '@luft/symbols/icons/x';
 	import { t } from '@luft/i18n';
-	import { IconButton, Segmented, TitleBar } from '@luft/ui';
+	import { IconButton, Segmented, TitleBar, tooltip } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import { queue } from '#lib/state/queue.svelte.js';
 	import { session, type View } from '#lib/state/session.svelte.js';
@@ -50,6 +50,7 @@
 				type="button"
 				class="icon-button queue"
 				aria-label={t('header-queue', { count: busy })}
+				{@attach tooltip(t('header-queue', { count: busy }))}
 				aria-pressed={session.view === 'queue'}
 				style:--done={queue.fraction}
 				class:busy={busy > 0}

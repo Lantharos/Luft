@@ -1,8 +1,8 @@
 home-drop = Drop files here
 home-title = Drop anything here
 home-body = Pictures, videos, music, documents, archives and fonts. Nothing is uploaded.
-home-choose-files = Choose files
-home-choose-folder = Choose a folder
+home-choose-files = Choose files…
+home-choose-folder = Choose a folder…
 
 header-files = { $count ->
     [one] { $count } file
@@ -108,7 +108,8 @@ option-megabytes = MB
 
 preset-menu = Presets
 preset-delete = Delete { $name }
-preset-save = Save as a preset
+preset-save = Save as a preset…
+preset-save-title = Save as a preset
 preset-name = Preset name
 
 output-where = Save to

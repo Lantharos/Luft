@@ -2,7 +2,7 @@
 	import Bookmark from '@luft/symbols/icons/bookmark';
 	import X from '@luft/symbols/icons/x';
 	import { t } from '@luft/i18n';
-	import { Dialog, MenuButton, MenuItem, MenuSeparator, TextField } from '@luft/ui';
+	import { Dialog, MenuButton, MenuItem, MenuSeparator, TextField, tooltip } from '@luft/ui';
 	import type { Family } from '#lib/bindings.js';
 	import { session } from '#lib/state/session.svelte.js';
 
@@ -24,7 +24,7 @@
 	}
 </script>
 
-<MenuButton label={t('preset-menu')} class="icon-button" align="end" minWidth={220}>
+<MenuButton label={t('preset-menu')} class="icon-button" align="end" minWidth={220} {@attach tooltip(t('preset-menu'))}>
 	{#snippet trigger()}
 		<Bookmark size={18} />
 	{/snippet}
@@ -34,7 +34,7 @@
 				<div class="min-w-0 flex-1">
 					<MenuItem onclick={() => { session.applyPreset(preset); close(); }}>{preset.name}</MenuItem>
 				</div>
-				<button type="button" class="icon-button" aria-label={t('preset-delete', { name: preset.name })} onclick={() => session.deletePreset(preset.name)}>
+				<button type="button" class="icon-button" aria-label={t('preset-delete', { name: preset.name })} {@attach tooltip(t('preset-delete', { name: preset.name }))} onclick={() => session.deletePreset(preset.name)}>
 					<X size={15} />
 				</button>
 			</div>
@@ -47,7 +47,7 @@
 </MenuButton>
 
 {#if naming}
-	<Dialog title={t('preset-save')} onclose={() => (naming = false)}>
+	<Dialog title={t('preset-save-title')} onclose={() => (naming = false)}>
 		<TextField label={t('preset-name')} showLabel bind:value={name} />
 		{#snippet actions()}
 			<button type="button" class="button" onclick={() => (naming = false)}>{t('action-cancel')}</button>

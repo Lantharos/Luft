@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Teplota barev
 
 settings-sound-output-device = Výstupní zařízení
 settings-sound-input-device = Vstupní zařízení
-settings-sound-connection = Připojení
 settings-sound-output-connection = Výstupní připojení
 settings-sound-input-connection = Vstupní připojení
 settings-sound-volume = Hlasitost

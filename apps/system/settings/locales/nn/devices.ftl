@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Varme
 
 settings-sound-output-device = Utgangseining
 settings-sound-input-device = Inngangseining
-settings-sound-connection = Tilkopling
 settings-sound-output-connection = Utgangstilkopling
 settings-sound-input-connection = Inngangstilkopling
 settings-sound-volume = Lydstyrke

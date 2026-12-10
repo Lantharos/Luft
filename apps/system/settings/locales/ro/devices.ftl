@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Căldură
 
 settings-sound-output-device = Dispozitiv de ieșire
 settings-sound-input-device = Dispozitiv de intrare
-settings-sound-connection = Conexiune
 settings-sound-output-connection = Conexiune de ieșire
 settings-sound-input-connection = Conexiune de intrare
 settings-sound-volume = Volum

@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Sħana
 
 settings-sound-output-device = Apparat tal-output
 settings-sound-input-device = Apparat tal-input
-settings-sound-connection = Konnessjoni
 settings-sound-output-connection = Konnessjoni tal-output
 settings-sound-input-connection = Konnessjoni tal-input
 settings-sound-volume = Volum

@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Teas
 
 settings-sound-output-device = Gléas aschuir
 settings-sound-input-device = Gléas ionchuir
-settings-sound-connection = Ceangal
 settings-sound-output-connection = Ceangal aschuir
 settings-sound-input-connection = Ceangal ionchuir
 settings-sound-volume = Airde

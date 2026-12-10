@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Temperatura
 
 settings-sound-output-device = Dispositivo de saída
 settings-sound-input-device = Dispositivo de entrada
-settings-sound-connection = Ligação
 settings-sound-output-connection = Ligação de saída
 settings-sound-input-connection = Ligação de entrada
 settings-sound-volume = Volume

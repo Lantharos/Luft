@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Melegség
 
 settings-sound-output-device = Kimeneti eszköz
 settings-sound-input-device = Bemeneti eszköz
-settings-sound-connection = Csatlakozás
 settings-sound-output-connection = Kimeneti csatlakozás
 settings-sound-input-connection = Bemeneti csatlakozás
 settings-sound-volume = Hangerő

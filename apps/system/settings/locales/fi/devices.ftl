@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Lämpimyys
 
 settings-sound-output-device = Ulostulolaite
 settings-sound-input-device = Sisääntulolaite
-settings-sound-connection = Liitäntä
 settings-sound-output-connection = Ulostulon liitäntä
 settings-sound-input-connection = Sisääntulon liitäntä
 settings-sound-volume = Äänenvoimakkuus

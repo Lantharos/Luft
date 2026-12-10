@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Ngrohtësia
 
 settings-sound-output-device = Pajisja e daljes
 settings-sound-input-device = Pajisja e hyrjes
-settings-sound-connection = Lidhja
 settings-sound-output-connection = Lidhja e daljes
 settings-sound-input-connection = Lidhja e hyrjes
 settings-sound-volume = Volumi

@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Ciepło barw
 
 settings-sound-output-device = Urządzenie wyjściowe
 settings-sound-input-device = Urządzenie wejściowe
-settings-sound-connection = Złącze
 settings-sound-output-connection = Złącze wyjściowe
 settings-sound-input-connection = Złącze wejściowe
 settings-sound-volume = Głośność

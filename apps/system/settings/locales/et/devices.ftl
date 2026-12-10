@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Soojus
 
 settings-sound-output-device = Väljundseade
 settings-sound-input-device = Sisendseade
-settings-sound-connection = Ühendus
 settings-sound-output-connection = Väljundi ühendus
 settings-sound-input-connection = Sisendi ühendus
 settings-sound-volume = Helitugevus

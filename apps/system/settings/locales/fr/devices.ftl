@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Chaleur
 
 settings-sound-output-device = Appareil de sortie
 settings-sound-input-device = Appareil d’entrée
-settings-sound-connection = Connexion
 settings-sound-output-connection = Connexion de sortie
 settings-sound-input-connection = Connexion d’entrée
 settings-sound-volume = Volume

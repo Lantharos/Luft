@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Топлина
 
 settings-sound-output-device = Излезен уред
 settings-sound-input-device = Влезен уред
-settings-sound-connection = Приклучок
 settings-sound-output-connection = Излезен приклучок
 settings-sound-input-connection = Влезен приклучок
 settings-sound-volume = Јачина на звук

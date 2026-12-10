@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Calidesa
 
 settings-sound-output-device = Dispositiu de sortida
 settings-sound-input-device = Dispositiu d’entrada
-settings-sound-connection = Connexió
 settings-sound-output-connection = Connexió de sortida
 settings-sound-input-connection = Connexió d’entrada
 settings-sound-volume = Volum

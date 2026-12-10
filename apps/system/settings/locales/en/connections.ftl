@@ -523,3 +523,6 @@ settings-bluetooth-windows-more = { $count ->
         [one] { $count } more
        *[other] { $count } more
     }
+
+settings-network-wifi-off = Wi‑Fi is off
+settings-network-not-connected = Not connected

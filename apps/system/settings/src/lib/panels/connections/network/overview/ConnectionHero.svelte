@@ -31,7 +31,7 @@
 	let name = $derived.by(() => {
 		if (wifi) return wifi.ssid;
 		if (wired) return connections.wiredTitle(wired);
-		return network.wifi && !network.wifi.enabled ? t('settings-home-wifi-off') : t('settings-home-offline');
+		return network.wifi && !network.wifi.enabled ? t('settings-network-wifi-off') : t('settings-network-not-connected');
 	});
 	let status = $derived.by(() => {
 		if (wifi) return `${linkLabel(wifi.state)} · ${securityLabel(wifi.security)}`;

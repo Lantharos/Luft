@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Warmte
 
 settings-sound-output-device = Uitvoerapparaat
 settings-sound-input-device = Invoerapparaat
-settings-sound-connection = Aansluiting
 settings-sound-output-connection = Uitvoeraansluiting
 settings-sound-input-connection = Invoeraansluiting
 settings-sound-volume = Volume

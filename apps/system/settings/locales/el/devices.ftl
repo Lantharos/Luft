@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Θερμότητα
 
 settings-sound-output-device = Συσκευή εξόδου
 settings-sound-input-device = Συσκευή εισόδου
-settings-sound-connection = Σύνδεση
 settings-sound-output-connection = Σύνδεση εξόδου
 settings-sound-input-connection = Σύνδεση εισόδου
 settings-sound-volume = Ένταση

@@ -69,7 +69,6 @@ settings-display-night-light-warmth = Warmth
 settings-sound-output-device = Output device
 settings-sound-input-device = Input device
 # The port a sound device uses, such as speakers or headphones
-settings-sound-connection = Connection
 settings-sound-output-connection = Output connection
 settings-sound-input-connection = Input connection
 # A jack the computer doesn't sense anything plugged into; people can still pick it

@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Теплота
 
 settings-sound-output-device = Пристрій виведення
 settings-sound-input-device = Пристрій введення
-settings-sound-connection = Під’єднання
 settings-sound-output-connection = Під’єднання виведення
 settings-sound-input-connection = Під’єднання введення
 settings-sound-volume = Гучність

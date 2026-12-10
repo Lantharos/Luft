@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Siltums
 
 settings-sound-output-device = Izvades ierīce
 settings-sound-input-device = Ievades ierīce
-settings-sound-connection = Savienojums
 settings-sound-output-connection = Izvades savienojums
 settings-sound-input-connection = Ievades savienojums
 settings-sound-volume = Skaļums

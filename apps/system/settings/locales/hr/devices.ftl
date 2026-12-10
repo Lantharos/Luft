@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Toplina
 
 settings-sound-output-device = Izlazni uređaj
 settings-sound-input-device = Ulazni uređaj
-settings-sound-connection = Priključak
 settings-sound-output-connection = Izlazni priključak
 settings-sound-input-connection = Ulazni priključak
 settings-sound-volume = Glasnoća

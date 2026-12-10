@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Sıcaklık
 
 settings-sound-output-device = Çıkış cihazı
 settings-sound-input-device = Giriş cihazı
-settings-sound-connection = Bağlantı
 settings-sound-output-connection = Çıkış bağlantısı
 settings-sound-input-connection = Giriş bağlantısı
 settings-sound-volume = Ses düzeyi

@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Wärme
 
 settings-sound-output-device = Ausgabegerät
 settings-sound-input-device = Eingabegerät
-settings-sound-connection = Anschluss
 settings-sound-output-connection = Ausgabeanschluss
 settings-sound-input-connection = Eingabeanschluss
 settings-sound-volume = Lautstärke

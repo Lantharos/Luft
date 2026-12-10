@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Теплота
 
 settings-sound-output-device = Устройство вывода
 settings-sound-input-device = Устройство ввода
-settings-sound-connection = Разъём
 settings-sound-output-connection = Разъём вывода
 settings-sound-input-connection = Разъём ввода
 settings-sound-volume = Громкость

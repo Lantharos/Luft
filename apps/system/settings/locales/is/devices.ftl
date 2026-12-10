@@ -54,7 +54,6 @@ settings-display-night-light-warmth = Hlýja
 
 settings-sound-output-device = Úttakstæki
 settings-sound-input-device = Inntakstæki
-settings-sound-connection = Tengi
 settings-sound-output-connection = Úttakstengi
 settings-sound-input-connection = Inntakstengi
 settings-sound-volume = Hljóðstyrkur

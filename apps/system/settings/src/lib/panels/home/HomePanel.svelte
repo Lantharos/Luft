@@ -48,9 +48,12 @@
 </script>
 
 <div class="@container flex flex-col gap-3">
-	<div class="grid grid-cols-2 gap-3 @[640px]:grid-cols-3">
+	<div class="grid grid-flow-dense auto-rows-[148px] grid-cols-2 gap-3 @[640px]:grid-cols-4">
 		{#if shown('network')}
 			<NetworkCard {connections} />
+		{/if}
+		{#if shown('appearance')}
+			<WallpaperCard />
 		{/if}
 		{#if shown('display') && displays?.logical.length}
 			<DisplaysCard {displays} />
@@ -69,9 +72,6 @@
 		{/if}
 		{#if shown('privacy') && security.trust?.disk.device}
 			<SecurityCard {security} />
-		{/if}
-		{#if shown('appearance')}
-			<WallpaperCard />
 		{/if}
 	</div>
 	<QuickToggles {connections} {bluetooth} nightLight={Boolean(displays?.nightLight)} />

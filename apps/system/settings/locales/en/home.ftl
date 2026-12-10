@@ -7,6 +7,8 @@ settings-home-displays = { $count ->
     }
 # Network card, $quality is a word like "Excellent" or "Weak"
 settings-home-signal = { $quality } signal
+# Network card, $down and $up are rates like "2.1 MB/s"
+settings-home-rates = ↓ { $down }  ↑ { $up }
 settings-home-wifi-off = Wi‑Fi is off
 settings-home-offline = Not connected
 # Sound card, $volume is a percentage

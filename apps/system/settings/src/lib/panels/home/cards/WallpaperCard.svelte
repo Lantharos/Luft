@@ -19,4 +19,5 @@
 	title={name.name}
 	detail={dark ? t('settings-home-dark') : t('settings-home-light')}
 	picture={wallpaper.url}
+	size="large"
 />

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
+	import type { Component, Snippet } from 'svelte';
 	import IconTile from '#lib/components/tiles/IconTile.svelte';
 	import type { Tint } from '#lib/panels/registry.js';
 	import { app } from '#lib/state/app.svelte.js';
@@ -12,16 +12,21 @@
 		link: string;
 		level?: number | null;
 		picture?: string | null;
+		size?: 'small' | 'wide' | 'large';
+		children?: Snippet;
 	}
 
-	let { icon, tint, title, detail, link, level = null, picture = null }: Props = $props();
+	let { icon, tint, title, detail, link, level = null, picture = null, size = 'small', children }: Props = $props();
 </script>
 
-<button type="button" class={['card', picture && 'pictured']} onclick={() => app.open(link)}>
+<button type="button" class={['card', size, picture && 'pictured']} onclick={() => app.open(link)}>
 	{#if picture}
 		<img class="picture" src={picture} alt="" />
 	{/if}
 	<span class="top"><IconTile {icon} {tint} size={32} /></span>
+	{#if children}
+		<span class="visual">{@render children()}</span>
+	{/if}
 	{#if level !== null}
 		<span class="level" aria-hidden="true">
 			<i style:width="{Math.min(Math.max(level, 0), 1) * 100}%"></i>
@@ -40,7 +45,8 @@
 		position: relative;
 		display: flex;
 		min-width: 0;
-		height: 148px;
+		height: 100%;
+		min-height: 148px;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 12px;
@@ -84,6 +90,26 @@
 
 	.pictured .detail {
 		color: rgba(255, 255, 255, 0.82);
+	}
+
+	.wide {
+		grid-column: span 2;
+	}
+
+	.large {
+		grid-row: span 2;
+		grid-column: span 2;
+	}
+
+	.visual {
+		display: flex;
+		min-height: 0;
+		flex: 1;
+		align-self: stretch;
+	}
+
+	.visual > :global(svg) {
+		height: 100%;
 	}
 
 	.top {

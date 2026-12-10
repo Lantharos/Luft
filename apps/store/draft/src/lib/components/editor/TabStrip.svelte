@@ -50,7 +50,7 @@
 			>
 				<span class="truncate">{document.name}</span>
 			</button>
-			<button type="button" class={['tab-close', document.dirty && 'is-dirty']} aria-label={t('draft-tab-close', { name: document.name })} onclick={() => void workspace.close(document)}>
+			<button type="button" class={['tab-close', document.dirty && 'is-dirty']} aria-label={t('draft-tab-close', { name: document.name })} onclick={() => void workspace.close(document)} {@attach tooltip(t('draft-tab-close', { name: document.name }))}>
 				<X size={12} class="close-icon" />
 			</button>
 		</div>

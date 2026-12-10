@@ -83,7 +83,7 @@
 	}
 </script>
 
-<article bind:this={container} class="markdown" {@attach links}>
+<article bind:this={container} class="markdown" data-selectable {@attach links}>
 	{#if heldBack && workspace.active}
 		{@const id = workspace.active.id}
 		<RemoteImagesNotice class="remote" onshow={() => showingRemote.add(id)} />
@@ -101,7 +101,6 @@
 		color: var(--text-soft);
 		font-size: 14.5px;
 		line-height: 1.7;
-		user-select: text;
 	}
 
 	.markdown :global(> :first-child) {

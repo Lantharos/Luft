@@ -13,11 +13,11 @@ draft-command-close-other-tabs = Close Other Tabs
 draft-command-next-tab = Next Tab
 draft-command-previous-tab = Previous Tab
 draft-command-go-to-file = Go to File…
-draft-command-show-commands = Show All Commands
+draft-command-show-commands = Show All Commands…
 draft-command-go-to-line = Go to Line…
-draft-command-find = Find
+draft-command-find = Find…
 # Opens the search bar with the field for replacing found text
-draft-command-replace = Replace
+draft-command-replace = Replace…
 draft-command-select-matches = Select All Occurrences
 draft-command-cursor-above = Add Cursor Above
 draft-command-cursor-below = Add Cursor Below
@@ -70,7 +70,7 @@ draft-tab-close = Close { $name }
 ## Sidebar
 
 draft-sidebar-go-to-file = Go to file
-draft-sidebar-open-folder = Open Folder
+draft-sidebar-open-folder = Open Folder…
 draft-sidebar-collapse = Collapse folders
 
 ## Status bar

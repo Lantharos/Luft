@@ -118,6 +118,7 @@
 		aria-label={replacing ? t('draft-search-hide-replace') : t('draft-search-show-replace')}
 		aria-expanded={replacing}
 		onclick={() => (replacing = !replacing)}
+		{@attach tooltip(replacing ? t('draft-search-hide-replace') : t('draft-search-show-replace'))}
 	>
 		<ChevronRight size={16} />
 	</button>
@@ -145,7 +146,7 @@
 			<button type="button" class="icon-button" aria-label={t('draft-search-next')} onclick={() => findNext(view)} {@attach tooltip(t('draft-search-next'))}>
 				<ArrowDown size={16} />
 			</button>
-			<button type="button" class="icon-button" aria-label={t('draft-search-close')} onclick={close}>
+			<button type="button" class="icon-button" aria-label={t('draft-search-close')} onclick={close} {@attach tooltip(t('draft-search-close'))}>
 				<X size={16} />
 			</button>
 		</div>

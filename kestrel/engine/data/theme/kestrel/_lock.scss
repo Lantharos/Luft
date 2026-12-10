@@ -64,8 +64,7 @@
 .kestrel-lock-widgets { spacing: 12px; }
 .kestrel-lock-add-widget {
   border-radius: 18px;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.85);
   font-size: 13px;
   font-weight: 600;
@@ -80,8 +79,6 @@
 .kestrel-lock-editor-done { font-weight: 600; background-color: fill(0.2); }
 .kestrel-lock-editor-done:hover { background-color: fill(0.28); }
 
-.kestrel-lock-guide { border-radius: 24px; border: 1px solid ink(0.3); transition-duration: $motion-tap; }
-.kestrel-lock-guide:checked { background-color: fill(0.14); border-color: ink(0.65); }
 .kestrel-lock-sign-in-hint { padding: 0 18px; font-size: 15px; font-weight: 500; color: ink(0.55); }
 
 .kestrel-lock-drawer { padding: 8px; spacing: 6px; color: ink(); }

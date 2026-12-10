@@ -31,10 +31,10 @@
   background-color: rgba(255, 255, 255, 0.05);
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
 }
-.kestrel-lock-ring { border-radius: 28px; }
 .kestrel-lock-frame {
   border-radius: 28px;
   border: 1.5px solid rgba(255, 255, 255, 0.3);
+  &:hover { border: 2px solid rgba(255, 255, 255, 0.85); background-color: rgba(255, 255, 255, 0.05); }
   &:checked { border: 2px solid -st-accent-color; }
 }
 .kestrel-edit-ring:checked { border-color: -st-accent-color; box-shadow: 0 0 0 4px st-transparentize(-st-accent-color, 0.7); }

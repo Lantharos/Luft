@@ -96,6 +96,12 @@ function underPointer(part: string, [pointerX, pointerY]: Point) {
   return Math.hypot(x - pointerX, y - pointerY) <= FOLLOW_SLACK;
 }
 
+function outlineFollows(part: string) {
+  const handle = existing(part === 'clock' ? 'kestrel-lock-time' : 'kestrel-lock-sign-in', editor()!);
+  const outlined = styled('kestrel-lock-frame', editor()!).filter(frame => frame.has_style_pseudo_class('hover'));
+  return outlined.length === 1 && outlined[0].translation_x === handle.translation_x && outlined[0].translation_y === handle.translation_y;
+}
+
 async function move(part: string, place: string, shot: string | null = null) {
   const [x, y] = onStage(...centerOf(arrangement().spotOf(part)));
   const [toX, toY] = placeCenter(part, place);
@@ -106,10 +112,9 @@ async function move(part: string, place: string, shot: string | null = null) {
     await pause(20);
   }
   await eventually(() => underPointer(part, [toX, toY]), `the ${part} stays under the pointer while it's dragged`);
-  await eventually(() => (named(`kestrel-lock-guide-${place}`) as St.Widget | null)?.has_style_pseudo_class('checked'), `dragging the ${part} lights the place it would land in`);
+  await eventually(() => outlineFollows(part), `the ${part}'s outline moves with it`);
   if (shot) await capture(shot);
   releaseButton();
-  await eventually(() => !styled('kestrel-lock-guide', editor()!).length, 'the guides go once the part is dropped');
   await settled();
 }
 

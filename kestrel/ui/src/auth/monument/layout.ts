@@ -123,14 +123,19 @@ export class MonumentLayout extends Clutter.LayoutManager {
     this.spaceArea = area;
     const sideWidth = SIDE_WIDTH * scaleFactor;
     const reservedTop = area.y + area.height / 3;
-    const reserved = { x: width - margin - sideWidth, y: reservedTop, width: sideWidth + margin, height: height - reservedTop };
+    const [, , sideNatural, sideHeight] = side.get_preferred_size();
+    const sideBottom = height - margin - SIDE_LIFT * scaleFactor;
+    const shownSide = Math.min(sideHeight, sideBottom - reservedTop);
+    const beside = area.width - 2 * (sideWidth + gap) >= SIGN_IN_WIDTH * scaleFactor;
+    const reservedFrom = beside ? reservedTop : sideBottom - shownSide;
+    const reserved = beside || shownSide ? [{ x: width - margin - sideWidth, y: reservedFrom, width: sideWidth + margin, height: height - reservedFrom }] : [];
 
     const [, , authWidth, authHeight] = auth.get_preferred_size();
     const signInSize = { width: Math.max(authWidth, SIGN_IN_WIDTH * scaleFactor), height: Math.max(authHeight, SIGN_IN_HEIGHT * scaleFactor) };
-    const signIn = clearOf(anchored(this.places.signIn, signInSize.width, signInSize.height, area), [reserved], area, gap);
+    const signIn = clearOf(anchored(this.places.signIn, signInSize.width, signInSize.height, area), reserved, area, gap);
     const [, , widgetsWidth, widgetsHeight] = widgets.get_preferred_size();
-    const widgetsSpot = clearOf(anchored(this.places.widgets, widgetsWidth, widgetsHeight, area), [reserved, signIn], area, gap);
-    const taken = [reserved, signIn, ...widgetsHeight ? [widgetsSpot] : []].map(rect => ({
+    const widgetsSpot = clearOf(anchored(this.places.widgets, widgetsWidth, widgetsHeight, area), [...reserved, signIn], area, gap);
+    const taken = [...reserved, signIn, ...widgetsHeight ? [widgetsSpot] : []].map(rect => ({
       x: rect.x - gap, y: rect.y - gap, width: rect.width + 2 * gap, height: rect.height + 2 * gap,
     }));
 
@@ -138,9 +143,6 @@ export class MonumentLayout extends Clutter.LayoutManager {
     place(widgets, widgetsSpot.x, widgetsSpot.y);
     this.placeSignIn(signIn, authWidth, authHeight, height, scaleFactor);
 
-    const [, , sideNatural, sideHeight] = side.get_preferred_size();
-    const sideBottom = height - margin - SIDE_LIFT * scaleFactor;
-    const shownSide = Math.min(sideHeight, sideBottom - reservedTop);
     side.allocate(box({ x: width - margin - sideNatural, y: sideBottom - shownSide, width: sideNatural, height: shownSide }));
 
     const [, , controlsWidth, controlsHeight] = controls.get_preferred_size();
@@ -179,7 +181,7 @@ export class MonumentLayout extends Clutter.LayoutManager {
     }
 
     const ink = this.ink();
-    const group = groupOf(ink.width, ink.height);
+    const group = clearOf(groupOf(ink.width, ink.height), taken, area, 0);
     const [, , timeWidth, timeHeight] = time.get_preferred_size();
     const below = this.below;
     const inkTop = below ? group.y : group.y + dateHeight + dateGap;

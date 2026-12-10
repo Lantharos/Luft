@@ -1,11 +1,11 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { animateActor, Curve, Duration } from '../../../../shared/motion/motion.js';
+import { Duration } from '../../../../shared/motion/motion.js';
 import type { Monument } from '../../../monument/monument.js';
 import type { LookSource } from '../../look/look.js';
 import { moved, PARTS, type Part } from '../../look/places.js';
-import { Guides } from './guides.js';
+import { landing } from './landing.js';
 import { SizeKnob } from './sizeKnob.js';
 
 export interface ArrangedParts {
@@ -15,7 +15,7 @@ export interface ArrangedParts {
   readonly signIn: St.Widget;
 }
 
-const RING_OUTSET = 10;
+const FRAME_OUTSET = 10;
 
 function instantly(actors: Clutter.Actor[], change: (actor: Clutter.Actor) => void): void {
   for (const actor of actors) {
@@ -26,11 +26,9 @@ function instantly(actors: Clutter.Actor[], change: (actor: Clutter.Actor) => vo
   }
 }
 
-/** Moving the clock, the widgets and the sign-in area by dragging them to one of the places guides show. */
+/** Moving the clock, the widgets and the sign-in area by dragging them, each snapping to the nearest of the places it can sit in. */
 export class Arranging {
-  private readonly guides: Guides;
   private readonly moving: Record<Part, St.Widget[]>;
-  private readonly ring = new St.Widget({ style_class: 'kestrel-edit-ring kestrel-lock-ring', opacity: 0, reactive: false });
   private readonly frames = new Map<Part, St.Widget>();
   private readonly knob: SizeKnob;
   private dragged: Part | null = null;
@@ -38,13 +36,13 @@ export class Arranging {
   constructor(private readonly preview: ArrangedParts, private readonly look: LookSource, picked: (part: Part) => void) {
     const { time, date } = preview.monument.clock;
     this.moving = { clock: [time, date], widgets: [preview.widgets], signIn: [preview.signIn] };
-    this.guides = new Guides(preview.actor, preview.monument.actor);
     for (const part of PARTS) {
       const frame = new St.Widget({ style_class: 'kestrel-lock-frame', reactive: false });
+      frame.set_easing_duration(Duration.standard);
+      frame.set_easing_mode(Clutter.AnimationMode.EASE_OUT_CUBIC);
       this.frames.set(part, frame);
       preview.actor.add_child(frame);
     }
-    preview.actor.add_child(this.ring);
     this.knob = new SizeKnob(look, () => this.scale, () => this.preview.monument.layout.spotOf('clock')?.height ?? 1);
     preview.actor.add_child(this.knob.actor);
     for (const part of PARTS) {
@@ -73,7 +71,7 @@ export class Arranging {
 
   private outlined(part: Part): { x: number; y: number; width: number; height: number } {
     const { x, y, width, height } = this.preview.monument.layout.spotOf(part)!;
-    const outset = RING_OUTSET * St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    const outset = FRAME_OUTSET * St.ThemeContext.get_for_stage(global.stage).scale_factor;
     return { x: x - outset, y: y - outset, width: width + 2 * outset, height: height + 2 * outset };
   }
 
@@ -100,19 +98,15 @@ export class Arranging {
       this.dragged = part;
       this.hover(null);
       for (const actor of this.moving[part]) actor.set_cursor_type(Clutter.CursorType.GRABBING);
-      const { width, height } = spot();
-      this.guides.show(this.preview.monument.layout.area, width, height, this.look.look.places[part]);
     });
     drag.connect('pan-update', () => {
       const [x, y] = offset();
-      instantly(this.moving[part], actor => actor.set_translation(x, y, 0));
-      const rect = spot();
-      this.guides.nearest({ ...rect, x: rect.x + x, y: rect.y + y });
+      instantly(this.carried(part), actor => actor.set_translation(x, y, 0));
     });
     drag.connect('end', () => {
       const [x, y] = offset();
       const rect = spot();
-      const place = this.guides.nearest({ ...rect, x: rect.x + x, y: rect.y + y });
+      const place = landing(this.preview.monument.layout.area, { ...rect, x: rect.x + x, y: rect.y + y });
       this.settle(part);
       const { look } = this.look;
       if (place !== look.places[part]) this.look.look = { ...look, places: moved(look.places, part, place) };
@@ -121,19 +115,22 @@ export class Arranging {
     handle.add_action(drag);
   }
 
+  private carried(part: Part): Clutter.Actor[] {
+    return [...this.moving[part], this.frames.get(part)!, ...(part === 'clock' ? [this.knob.actor] : [])];
+  }
+
   private hover(part: Part | null): void {
-    const shown = this.dragged ? null : part;
-    if (shown) {
-      this.ring.set(this.outlined(shown));
-      this.preview.actor.set_child_above_sibling(this.ring, null);
+    const shown = this.dragged ?? part;
+    for (const [framed, frame] of this.frames) {
+      if (framed === shown) frame.add_style_pseudo_class('hover');
+      else frame.remove_style_pseudo_class('hover');
     }
-    animateActor(this.ring, { opacity: shown ? 255 : 0, duration: Duration.quick, curve: Curve.decelerate });
   }
 
   private settle(part: Part): void {
     this.dragged = null;
     for (const actor of this.moving[part]) actor.set_cursor_type(Clutter.CursorType.GRAB);
-    this.guides.hide();
-    for (const actor of this.moving[part]) actor.set_translation(0, 0, 0);
+    for (const actor of this.carried(part)) actor.set_translation(0, 0, 0);
+    this.hover(PARTS.find(shown => this.moving[shown].some(moved => moved.hover)) ?? null);
   }
 }

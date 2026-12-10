@@ -50,7 +50,7 @@ export class LockEditor {
 
     this.preview = new LockPreview(this.draft, this.monitor);
     this.layer.add_child(this.preview.actor);
-    const arranging = new Arranging(this.preview, this.draft, part => this.drawer.show(TAB_OF[part]));
+    const arranging = new Arranging(this.preview, this.draft, part => this.drawer.toggle(TAB_OF[part]));
 
     this.drawer = new EditorDrawer(() => this.draft.look, tab => this.page(tab), () => {
       arranging.select(PARTS.find(part => TAB_OF[part] === this.drawer.open) ?? null);

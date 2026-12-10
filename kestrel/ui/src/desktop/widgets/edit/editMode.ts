@@ -11,6 +11,7 @@ import { newId } from '../desktop/ids.js';
 import type { Board, Rect } from '../desktop/grid.js';
 import type { ShownWidget, WidgetLayer } from '../desktop/layer.js';
 import type { WidgetStore } from '../desktop/store.js';
+import { AddTile } from './addTile.js';
 import { Dragging } from './dragging.js';
 import { WidgetHandles } from './handles.js';
 import { DropOutline, gridDots, SnapGhosts } from './outline.js';
@@ -38,6 +39,7 @@ export class EditMode {
   private readonly handles: WidgetHandles;
   private readonly outline = new DropOutline();
   private readonly ghosts = new SnapGhosts();
+  private readonly add = new AddTile(() => this.togglePicker());
   private readonly dragger: Dragging;
   private readonly catalog: WidgetCatalog;
   private picker: Picker | null = null;
@@ -52,7 +54,7 @@ export class EditMode {
     parent.remove_child(layer.actor);
     const kindOf = (id: string) => catalog.find(layer.widget(id)!.placed.kind)!;
     this.handles = new WidgetHandles(kindOf, id => store.remove(id), (knob, id) => this.dragger.resizeBy(knob, id));
-    for (const child of [layer.actor, this.ghosts.actor, this.handles.actor, this.outline.actor]) this.overlay.add_child(child);
+    for (const child of [this.add.actor, layer.actor, this.ghosts.actor, this.handles.actor, this.outline.actor]) this.overlay.add_child(child);
     this.dragger = new Dragging(this.overlay, layer, this.outline, this.ghosts, {
       toDesk: (x, y) => host.toDesk(x, y),
       boards: () => this.boards,
@@ -76,7 +78,7 @@ export class EditMode {
   }
 
   contains(actor: Clutter.Actor): boolean {
-    return this.handles.actor.contains(actor) || this.layer.actor.contains(actor) || !!this.picker?.actor.contains(actor);
+    return this.handles.actor.contains(actor) || this.layer.actor.contains(actor) || this.add.actor.contains(actor) || !!this.picker?.actor.contains(actor);
   }
 
   togglePicker(): void {
@@ -92,6 +94,7 @@ export class EditMode {
       showDrop: (size, x, y) => this.outline.show(x === null ? null : this.landingUnder(size, x, y!)?.rect ?? null),
     });
     this.host.tools.add_child(this.picker.actor);
+    this.add.open = true;
     this.picker.place(this.host.pickerArea(), this.store.look);
     this.picker.focus();
     this.picker.actor.opacity = 0;
@@ -103,6 +106,7 @@ export class EditMode {
     const picker = this.picker;
     if (!picker) return;
     this.picker = null;
+    this.add.open = false;
     this.outline.show(null);
     animateActor(picker.actor, { opacity: 0, translation_y: RISE * scaleFactor(), duration: Duration.quick, curve: Curve.decelerate, onStopped: () => picker.actor.destroy() });
   }
@@ -113,6 +117,8 @@ export class EditMode {
     this.dots = gridDots(boards);
     this.overlay.insert_child_at_index(this.dots, 0);
     this.handles.layout(widgets);
+    const free = this.firstFree('small');
+    this.add.place(free && free.board.rectOf(free.cell, 'small'));
     this.placePicker();
   }
 
@@ -141,13 +147,17 @@ export class EditMode {
     if (target) this.store.add({ id: newId(), kind, size, display: target.board.display, ...target.cell, options: {} });
   }
 
-  private addFirstFree(kind: string, size: WidgetSize): void {
+  private firstFree(size: WidgetSize) {
     for (const board of this.boards) {
       const cell = board.fits(size) ? board.nearestFree({ column: 0, row: 0 }, size, this.others()) : null;
-      if (!cell) continue;
-      this.store.add({ id: newId(), kind, size, display: board.display, ...cell, options: {} });
-      return;
+      if (cell) return { board, cell };
     }
+    return null;
+  }
+
+  private addFirstFree(kind: string, size: WidgetSize): void {
+    const free = this.firstFree(size);
+    if (free) this.store.add({ id: newId(), kind, size, display: free.board.display, ...free.cell, options: {} });
   }
 
   leave(immediately = false): Promise<void> {
@@ -163,7 +173,7 @@ export class EditMode {
     };
     const quickly = immediately || stillMotion();
     this.closePicker();
-    for (const actor of [this.handles.actor, ...this.dots ? [this.dots] : []])
+    for (const actor of [this.handles.actor, this.add.actor, ...this.dots ? [this.dots] : []])
       animateActor(actor, { opacity: 0, duration: quickly ? 0 : Duration.quick, curve: Curve.gentle });
     if (quickly) finish();
     else GLib.timeout_add(GLib.PRIORITY_DEFAULT, Duration.quick, () => {

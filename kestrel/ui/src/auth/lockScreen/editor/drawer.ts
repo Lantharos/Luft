@@ -6,9 +6,8 @@ import { animateActor, Curve, Duration } from '../../../shared/motion/motion.js'
 import type { LockLook } from '../look/look.js';
 import { Segments } from './pages/tiles.js';
 
-export const TABS = ['clock', 'glass', 'picture', 'widgets'] as const;
-export type Tab = (typeof TABS)[number];
-const TAB_NAMES: Record<Tab, string> = { clock: 'lock-editor-clock', glass: 'lock-editor-glass', picture: 'lock-editor-picture', widgets: 'lock-editor-widgets' };
+export type Tab = 'clock' | 'glass' | 'picture' | 'widgets';
+const TAB_NAMES: Partial<Record<Tab, string>> = { clock: 'lock-editor-clock', glass: 'lock-editor-glass', picture: 'lock-editor-picture' };
 
 export interface EditorPage {
   readonly actor: Clutter.Actor;
@@ -16,7 +15,7 @@ export interface EditorPage {
   destroy(): void;
 }
 
-/** The lock screen's tabs, and the page of the one that's open, for the customising toolbar to show. */
+/** The lock screen's tabs, and the page that's open, for the customising toolbar to show. The widgets page opens from the widgets themselves. */
 export class EditorDrawer {
   readonly page = new St.Bin({ name: 'kestrel-lock-drawer', style_class: 'kestrel-lock-drawer', x_expand: true });
   private readonly tabs: Segments<Tab>;
@@ -24,7 +23,7 @@ export class EditorDrawer {
   private shown: Tab | null = null;
 
   constructor(private readonly look: () => LockLook, private readonly pageOf: (tab: Tab) => EditorPage, private readonly changed: () => void) {
-    this.tabs = new Segments<Tab>(TABS.map(tab => ({ value: tab, label: t(TAB_NAMES[tab]) })), tab => this.toggle(tab));
+    this.tabs = new Segments<Tab>(Object.entries(TAB_NAMES).map(([tab, name]) => ({ value: tab as Tab, label: t(name) })), tab => this.toggle(tab));
     this.tabs.actor.y_align = Clutter.ActorAlign.CENTER;
     this.tabs.sync(null);
   }
@@ -39,10 +38,6 @@ export class EditorDrawer {
 
   get open(): Tab | null {
     return this.shown;
-  }
-
-  show(tab: Tab): void {
-    if (this.shown !== tab) this.toggle(tab);
   }
 
   toggle(tab: Tab): void {

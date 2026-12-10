@@ -80,9 +80,9 @@ async function tapClock() {
   await capture('lock-editor-clock');
 }
 
-async function pick(tab: string, choice: string, name: string) {
+async function pick(tab: string, choice: string, name: string, opener: Clutter.Actor = inEditor(tab)) {
   await settled();
-  click(inEditor(tab));
+  click(opener);
   await eventually(() => showing(choice), `the ${tab.toLowerCase()} choices show their previews`, 15000);
   await settled();
   click(inEditor(choice));
@@ -114,7 +114,7 @@ async function move(part: string, place: string, shot: string | null = null) {
 }
 
 async function arrange() {
-  click(inEditor('Widgets'));
+  click(existing('kestrel-lock-widgets', editor()!));
   await settled();
   await move('clock', 'top-center', 'lock-editor-arranging');
   await move('signIn', 'bottom-start');
@@ -157,7 +157,7 @@ export async function run() {
     await tapClock();
     await pick('Glass', 'Maris', 'lock-editor-glass');
     await pick('Picture', 'Wallpaper', 'lock-editor-picture');
-    await pick('Widgets', 'Moon', 'lock-editor-widgets');
+    await pick('Widgets', 'Moon', 'lock-editor-widgets', existing('kestrel-lock-widgets', editor()!));
     await arrange();
     click(labelled('Done', existing('kestrel-customise'))!);
     await eventually(() => !editor(), 'Done closes the editor');

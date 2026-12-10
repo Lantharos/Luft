@@ -176,6 +176,18 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 .kestrel-widgets-knob-icon { icon-size: 12px; }
+.kestrel-widgets-add {
+  border-radius: 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 600;
+  &:hover { background-color: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.6); }
+  &:checked { border: 2px solid -st-accent-color; }
+}
+.kestrel-widgets-add-content { spacing: 6px; }
+.kestrel-widgets-add-icon { icon-size: 20px; }
 .kestrel-widgets-stretch { border-radius: 24px; border: 2px solid rgba(255, 255, 255, 0.9); background-color: rgba(255, 255, 255, 0.08); }
 .kestrel-widgets-ghost { border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.35); background-color: rgba(255, 255, 255, 0.05); }
 

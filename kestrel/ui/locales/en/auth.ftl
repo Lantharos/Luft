@@ -222,7 +222,7 @@ end-session-console-user = { $userName } (console)
 lock-editor-clock = Clock
 lock-editor-glass = Glass
 lock-editor-picture = Picture
-lock-editor-widgets = Widgets
+lock-editor-add-widgets = Add widgets
 # Clock color chosen from the picture behind it
 lock-editor-color-auto = Auto
 lock-editor-date-above = Date above

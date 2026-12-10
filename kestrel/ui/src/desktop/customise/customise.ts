@@ -158,7 +158,7 @@ export class Customise {
     switch (mode) {
     case 'home': {
       const middle = this.edited === 'lock' ? [this.lockEditor!.drawer.tabsActor]
-        : [tool(t('customise-look'), () => this.mode('look')), tool(t('customise-add-widget'), () => this.editing.togglePicker())];
+        : [tool(t('customise-look'), () => this.mode('look'))];
       return [this.cancelButton, this.switcher.actor, separator(), ...middle, separator(), this.doneButton];
     }
     case 'look': return [back(home), ...this.look.tools];

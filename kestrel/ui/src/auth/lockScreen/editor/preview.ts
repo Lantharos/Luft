@@ -16,7 +16,7 @@ const CORNER_RADIUS = 28;
 export class LockPreview {
   readonly actor: St.Widget;
   readonly signIn = signInStandIn();
-  private readonly lockWidgets = new LockWidgets();
+  private readonly lockWidgets = new LockWidgets(true);
   private readonly backdrop: LockBackdrop;
   readonly monument: Monument;
   private readonly clip = new RoundedClip({ enabled: false });

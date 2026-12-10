@@ -62,6 +62,16 @@
 .kestrel-login-label { font-size: 13px; font-weight: 500; }
 
 .kestrel-lock-widgets { spacing: 12px; }
+.kestrel-lock-add-widget {
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 600;
+}
+.kestrel-lock-add-widget-content { spacing: 6px; }
+.kestrel-lock-add-widget-icon { icon-size: 18px; }
 
 .kestrel-lock-editor { background-color: rgba(0, 0, 0, 0.82); }
 .kestrel-lock-editor-button { padding: 9px 18px; font-size: 14px; font-weight: 500; color: ink(); transition-duration: $motion-tap; }

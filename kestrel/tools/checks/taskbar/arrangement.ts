@@ -2,11 +2,11 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import type Meta from 'gi://Meta';
 import St from 'gi://St';
-import {Main, arrangeTaskbar, taskbarEditor, taskbarElements, toggleSurface} from 'resource:///com/lantharos/kestrel/kestrel.js';
+import {Main, customise, taskbarElements, toggleSurface} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {existing, labelled, named, shown} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
-import {alongEdge, arrange, arrangement, boxOf, type Arrangement} from '../lib/edge.js';
+import {arrange, arrangement, boxOf, type Arrangement} from '../lib/edge.js';
 import {centerOf, click, moveTo, press, pressButton, releaseButton, rest, restingPoint, rightClick} from '../lib/input/input.js';
 import {fixture, spawn, stopAll, waitForWindow} from '../lib/processes.js';
 import {capture, captureFrame} from '../lib/screenshots.js';
@@ -214,14 +214,14 @@ async function checkEditing() {
   settings.set_string('taskbar-style', 'separate');
   settings.reset('taskbar-arrangement');
   const saved = arrangement();
-  arrangeTaskbar();
-  await eventually(() => taskbarEditor() && shown(named('kestrel-arrange-done')), 'Edit taskbar opens with its Done button');
+  customise('desktop', 'taskbar');
+  await eventually(() => shown(named('kestrel-arrange-handle-bottom-center')), 'customising the taskbar shows a handle beside each island');
   await settled();
   await capture('taskbar-edit');
 
   await dragTo(existing('kestrel-arrange-handle-bottom-center'), existing('kestrel-arrange-target-left-center'), 'taskbar-edit-dragging');
   await eventually(() => settledIsland('left-center'), 'dragging an island\'s handle to a spot on the left moves it there');
-  require(sameIslands(arrangement(), saved), 'nothing is saved while editing');
+  require(!sameIslands(arrangement(), saved), 'and keeps it there');
 
   await dragTo(existing('kestrel-taskbar-gust'), existing('kestrel-arrange-target-top-start'));
   await eventually(() => named('kestrel-taskbar-gust', island('top-start') ?? new St.Widget()), 'dragging Gust to an empty spot makes it an island of its own');
@@ -229,31 +229,25 @@ async function checkEditing() {
   await eventually(() => named('kestrel-taskbar-gust', island('left-center') ?? new St.Widget()) && !island('top-start'),
     'dragging it back onto the dock merges them again');
 
+  click(labelled('Default layout', existing('kestrel-customise'))!);
+  await eventually(() => settledIsland('bottom-center') && sameIslands(arrangement(), saved), 'Default layout puts the islands back');
   press(Clutter.KEY_Escape);
-  await eventually(() => !taskbarEditor() && settledIsland('bottom-center'), 'Escape puts the taskbar back as it was');
-  require(sameIslands(arrangement(), saved), 'and saves nothing');
-
-  arrangeTaskbar();
-  await eventually(() => taskbarEditor(), 'Edit taskbar opens again');
-  await settled();
+  await eventually(() => !named('kestrel-arrange-handle-bottom-center'), 'Escape lets go of the taskbar');
+  click(existing('kestrel-taskbar-dock'));
+  await eventually(() => shown(named('kestrel-arrange-handle-bottom-center')), 'and clicking it picks it again');
+  press(Clutter.KEY_Tab);
   press(Clutter.KEY_Up);
-  await eventually(() => settledIsland('top-center'), 'the arrow keys move the picked island to the next spot that way');
+  await eventually(() => settledIsland('top-center'), 'the arrow keys move the focused island to the next spot that way');
   press(Clutter.KEY_Tab);
   press(Clutter.KEY_Left);
-  await eventually(() => named('kestrel-taskbar-gust', island('top-start') ?? new St.Widget()), 'and move a picked element out of its island');
-  press(Clutter.KEY_Return);
-  await eventually(() => !taskbarEditor(), 'Return finishes');
+  await eventually(() => named('kestrel-taskbar-gust', island('top-start') ?? new St.Widget()), 'and move a focused element out of its island');
   await eventually(() => sameIslands(arrangement(), [['top-start', ['gust']], ['top-center', ['dock']], ['bottom-end', SYSTEM]]),
-    'and saves the arrangement');
+    'which is kept as it changes');
   await capture('taskbar-edited');
-
-  arrangeTaskbar();
-  await eventually(() => taskbarEditor(), 'Edit taskbar opens once more');
-  await settled();
-  click(existing('kestrel-arrange-reset'));
-  await eventually(() => settledIsland('bottom-center'), 'Reset to default shows the default arrangement');
-  click(existing('kestrel-arrange-done'));
-  await eventually(() => !taskbarEditor() && sameIslands(arrangement(), alongEdge('bottom')), 'and Done saves it');
+  press(Clutter.KEY_Escape);
+  await eventually(() => !named('kestrel-arrange-handle-top-center'), 'Escape lets go of it again');
+  press(Clutter.KEY_Escape);
+  await eventually(() => !named('kestrel-customise') && settledIsland('bottom-center') && sameIslands(arrangement(), saved), 'and cancelling customising puts it back as it was');
   rest();
 }
 
@@ -269,13 +263,8 @@ async function checkCustomising() {
     await eventually(() => shown(customising()), 'Customise opens');
     await settled();
     click(islands().find(island => !named('kestrel-taskbar-clock', island))!);
-    const arrange = () => labelled('Arrange items', existing('kestrel-customise'));
-    await eventually(() => !!arrange(), `clicking a ${style} taskbar while customising shows its tools`);
-    await settled();
-    click(arrange()!);
-    await eventually(() => taskbarEditor() && shown(named('kestrel-arrange-done')), `its options open arranging a ${style} taskbar`);
-    click(existing('kestrel-arrange-done'));
-    await eventually(() => !taskbarEditor() && shown(customising()), 'Done goes back to customising');
+    await eventually(() => islands().every(shown => named(`kestrel-arrange-handle-${shown.name!.replace('kestrel-island-', '')}`)),
+      `clicking a ${style} taskbar while customising puts a handle beside each of its islands`);
     press(Clutter.KEY_Escape);
     await eventually(() => !named('kestrel-customise-popover'), 'Escape lets go of the taskbar');
     press(Clutter.KEY_Escape);
@@ -317,7 +306,7 @@ export async function run() {
     await checkWorkspaceWindows();
     await checkDisplays();
   } finally {
-    taskbarEditor()?.cancel();
+    if (named('kestrel-customise')) press(Clutter.KEY_Escape);
     restore();
     await stopAll();
   }

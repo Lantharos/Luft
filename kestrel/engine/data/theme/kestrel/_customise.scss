@@ -21,7 +21,6 @@
 .kestrel-customise-icon-button:focus { box-shadow: inset 0 0 0 1px ink(0.35); }
 .kestrel-customise-glyph { padding: 8px; color: ink(0.85); }
 
-.kestrel-customise-strip { max-width: 520px; }
 .kestrel-customise-strip-row { spacing: 2px; }
 
 .kestrel-customise-mini-screen { border-radius: 9px; background-color: fill(0.08); }
@@ -37,33 +36,51 @@
 .kestrel-customise-look-accent { background-color: -st-accent-color; }
 .kestrel-customise-look-accent .kestrel-customise-look-dot { background-color: -st-accent-fg-color; }
 
-.kestrel-customise-corner-frame { width: 46px; height: 46px; }
-.kestrel-customise-corner { width: 22px; height: 22px; margin: 12px 0 0 12px; border-top: 3px solid ink(0.85); border-left: 3px solid ink(0.85); }
-.kestrel-customise-corner-round { border-radius: 16px 0 0 0; }
 .kestrel-customise-icon-size { width: 46px; height: 46px; }
-.kestrel-customise-font { width: 58px; height: 46px; font-size: 21px; font-weight: 500; }
+.kestrel-customise-fonts { min-width: 220px; spacing: 2px; }
+.kestrel-customise-font-row { padding: 8px 14px; border-radius: 12px; font-size: 16px; color: ink(); transition-duration: $motion-tap; }
+.kestrel-customise-font-row:hover { background-color: fill(0.08); }
+.kestrel-customise-font-row:focus { box-shadow: inset 0 0 0 1px ink(0.35); }
+.kestrel-customise-font-row:checked { background-color: fill(0.16); }
+.kestrel-customise-font-more { font-size: 14px; color: ink(0.72); }
+.kestrel-customise-more { border-radius: 12px; font-size: 13px; font-weight: 500; color: ink(0.8); background-color: fill(0.08); transition-duration: $motion-tap; }
+.kestrel-customise-more:hover { background-color: fill(0.14); }
+.kestrel-customise-reset { padding: 8px 14px; border-radius: 999px; }
+
+.kestrel-customise-wallpaper { padding: 2px; border: 2px solid transparent; border-radius: 14px; transition-duration: $motion-tap; }
+.kestrel-customise-wallpaper:hover { border-color: ink(0.3); }
+.kestrel-customise-wallpaper:checked { border-color: ink(0.9); }
+
+.kestrel-customise-sheet { padding: 10px; spacing: 6px; color: ink(); }
+.kestrel-customise-sheet-top { padding: 8px 8px 4px 14px; spacing: 12px; }
+.kestrel-customise-sheet-title { font-size: 17px; font-weight: 600; }
+.kestrel-customise-sheet-list { padding: 4px 8px 8px; spacing: 4px; }
+.kestrel-customise-sheet-heading { padding: 14px 4px 6px; font-size: 14px; font-weight: 600; color: ink(0.8); }
+.kestrel-customise-font-list { spacing: 2px; }
+.kestrel-customise-search { width: 220px; padding: 7px 12px; spacing: 8px; border-radius: 999px; color: ink(); background-color: fill(0.08); caret-color: ink(); selection-background-color: -st-accent-color; selected-color: -st-accent-fg-color; }
+.kestrel-customise-search:focus { background-color: fill(0.12); }
+.kestrel-customise-search StLabel.hint-text { color: ink(0.5); }
 
 .kestrel-customise-window { color: ink(); background-color: pick(rgba(246, 246, 243, 0.86), rgba(20, 20, 19, 0.8)); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.32); }
-.kestrel-customise-window-bar { padding: 8px 10px 8px 18px; spacing: 2px; }
+.kestrel-customise-window-bar { padding: 8px 10px 6px 18px; spacing: 2px; }
 .kestrel-customise-window-title { font-size: 13px; font-weight: 600; }
 .kestrel-customise-window-button { padding: 6px; color: ink(0.55); }
-.kestrel-customise-window-body { padding: 4px 14px 14px; spacing: 14px; }
-.kestrel-customise-window-sidebar { width: 150px; spacing: 2px; }
-.kestrel-customise-window-row { padding: 8px 10px; spacing: 10px; border-radius: 10px; color: ink(0.7); }
-.kestrel-customise-window-row-chosen { color: ink(); background-color: fill(0.08); }
-.kestrel-customise-window-line { height: 6px; border-radius: 999px; background-color: fill(0.18); }
-.kestrel-customise-window-content { spacing: 14px; }
-.kestrel-customise-window-controls { spacing: 12px; }
-.kestrel-customise-window-switch { width: 42px; height: 24px; padding: 0 3px; border-radius: 999px; background-color: -st-accent-color; }
-.kestrel-customise-window-switch-knob { width: 18px; height: 18px; border-radius: 999px; background-color: -st-accent-fg-color; }
-.kestrel-customise-window-action { width: 104px; height: 32px; border-radius: 999px; background-color: -st-accent-color; }
+.kestrel-customise-window-body { padding: 0 6px 6px 10px; spacing: 10px; }
+.kestrel-customise-window-sidebar { width: 168px; spacing: 1px; }
+.kestrel-customise-window-row { padding: 7px 10px; spacing: 10px; border-radius: 9px; font-size: 13px; color: ink(0.78); }
+.kestrel-customise-window-row-chosen { color: ink(); background-color: st-transparentize(-st-accent-color, 0.78); }
+.kestrel-customise-window-content { padding: 14px; background-color: pick(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.22)); }
+.kestrel-customise-window-item { spacing: 6px; }
+.kestrel-customise-window-name { font-size: 12px; color: ink(0.75); }
 
 .kestrel-customise-knob {
   border-radius: 999px;
-  background-color: #ffffff;
-  border: 3px solid -st-accent-color;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  background-color: st-transparentize(-st-accent-color, 0.6);
+  box-shadow: 0 0 0 4px st-transparentize(-st-accent-color, 0.8);
+  transition-duration: $motion-tap;
 }
+.kestrel-customise-knob:hover { background-color: st-transparentize(-st-accent-color, 0.4); }
+.kestrel-customise-knob-dot { width: 12px; height: 12px; border-radius: 999px; background-color: #ffffff; border: 2px solid -st-accent-color; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 
 .kestrel-customise-save-theme { min-width: 320px; spacing: 8px; }
 .kestrel-customise-name { padding: 8px 14px; border-radius: 999px; }
@@ -76,8 +93,7 @@
 
 .kestrel-edit-ring {
   border: 2px solid rgba(255, 255, 255, 0.85);
-  background-color: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
+  &:checked { border: 2.5px solid -st-accent-color; }
 }
 .kestrel-lock-frame {
   border-radius: 28px;
@@ -85,4 +101,3 @@
   &:hover { border: 2px solid rgba(255, 255, 255, 0.85); background-color: rgba(255, 255, 255, 0.05); }
   &:checked { border: 2px solid -st-accent-color; }
 }
-.kestrel-edit-ring:checked { border-color: -st-accent-color; box-shadow: 0 0 0 4px st-transparentize(-st-accent-color, 0.7); }

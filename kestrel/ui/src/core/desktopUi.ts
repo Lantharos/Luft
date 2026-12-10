@@ -48,9 +48,8 @@ import { Surfaces, type Surface } from '../surfaces/surfaces.js';
 import { CopilotActions } from '../system/input/dictation/copilotActions.js';
 import { followUserLanguage } from '../system/input/language/language.js';
 import { EDGE_MARGIN, NO_DEPTHS, type Anchor, type Depths } from '../shared/layout/anchor.js';
-import { TaskbarEditor } from '../desktop/panel/editing/editor.js';
-import { TaskbarService } from '../desktop/panel/editing/service.js';
-import { Customise, type Edited } from '../desktop/customise/customise.js';
+import { TaskbarService } from '../desktop/panel/taskbarService.js';
+import { Customise, type Edited, type Opened } from '../desktop/customise/customise.js';
 import { SystemServices } from '../system/services.js';
 import { PenActions } from '../system/hardware/pens/actions.js';
 import { allowsApp, allowsSettingsPage } from '../system/confinement.js';
@@ -93,9 +92,8 @@ export class DesktopUi {
   private readonly disconnectors: (() => void)[] = [];
   private sessionSyncLater = 0;
   private cancelGustPrewarm = () => {};
-  private arranging: TaskbarEditor | null = null;
   private customising: Customise | null = null;
-  private readonly taskbarService = new TaskbarService(() => this.arrangeTaskbar());
+  private readonly taskbarService = new TaskbarService(() => this.customise('desktop', 'taskbar'));
   private draggedWindow: Meta.Window | null = null;
   private readonly syncSessionAfterMotion = () => this.syncSession();
 
@@ -274,7 +272,6 @@ export class DesktopUi {
       notifications: () => this.surfaces.toggle('notifications', monitor()),
       activateWindow: context.activateWindow,
       stopScreencast: context.stopScreencast,
-      arrange: () => this.arrangeTaskbar(),
     }), this.menus, this.previews, this.overflow, () => {
       place();
       this.syncSession();
@@ -377,19 +374,18 @@ export class DesktopUi {
     this.disconnectors.push(() => object.disconnect(id));
   }
 
-  customise(edited: Edited = 'desktop', wallpaper = false): boolean {
+  customise(edited: Edited = 'desktop', opened: Opened | null = null): boolean {
     if (this.customising || !this.canInteract()) return false;
     this.dismissImmediately();
     this.customising = new Customise({
       uiGroup: this.context.layoutManager.uiGroup,
       panels: this.panels,
       desktopIcons: this.desktopIcons,
-      addChrome: actor => this.context.layoutManager.addChrome(actor),
+      addChrome: actor => this.context.layoutManager.addTopChrome(actor),
       editWidgets: editing => this.desktopWidgets.edit(editing),
-      arrangeTaskbar: then => this.arrangeTaskbar(then),
       createBackground: this.context.createBackground,
     }, edited, () => (this.customising = null));
-    if (wallpaper) this.customising.openWallpapers();
+    if (opened) this.customising.open(opened);
     return true;
   }
 
@@ -406,7 +402,7 @@ export class DesktopUi {
     ].filter(({ page }) => allowsSettingsPage(page));
     return [
       { label: t('desktop-menu-customise'), run: () => this.customise() },
-      { label: t('desktop-menu-wallpaper'), run: () => this.customise('desktop', true) },
+      { label: t('desktop-menu-wallpaper'), run: () => this.customise('desktop', 'wallpaper') },
       'separator',
       ...pages.map(({ label, page }) => ({ label, run: () => this.menus.settings(page) })),
       ...tools.length ? ['separator' as const, ...tools] : [],
@@ -486,25 +482,8 @@ export class DesktopUi {
     return this.panels.anchorFor(surface, monitor);
   }
 
-  get taskbarEditor(): TaskbarEditor | null {
-    return this.arranging;
-  }
-
   get monitors(): Monitor[] {
     return this.context.layoutManager.monitors;
-  }
-
-  arrangeTaskbar(then = () => {}): void {
-    const screen = this.panels.primary.screen;
-    if (this.arranging || !screen.shown || screen.touch || !this.canInteract()) {
-      then();
-      return;
-    }
-    this.dismissImmediately();
-    this.arranging = new TaskbarEditor(this.context.layoutManager, this.panels, () => {
-      this.arranging = null;
-      then();
-    });
   }
 
   /** Settles once the desktop's icons and widgets show what they first load. */
@@ -584,7 +563,6 @@ export class DesktopUi {
     this.cancelGustPrewarm();
     if (this.sessionSyncLater) global.compositor.get_laters().remove(this.sessionSyncLater);
     dropAfterMotion(this.syncSessionAfterMotion);
-    this.arranging?.cancel();
     this.customising?.cancel();
     this.taskbarService.destroy();
     this.panels.shutdown();

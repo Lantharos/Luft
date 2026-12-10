@@ -3,10 +3,9 @@ import St from 'gi://St';
 
 import { t } from '../../../shared/i18n/index.js';
 import type { DesktopIcons } from '../../icons/desktopIcons.js';
-import { deskBox } from '../lift/lift.js';
 import { DESKTOP, settingsOf } from '../look/settings.js';
 import { Choices, column, line, shape, Toggles } from '../pictures.js';
-import type { Editable, Options, Outline } from '../selection/selection.js';
+import { areaOf, type Editable, type Options, type Outline } from '../selection/selection.js';
 
 type Size = 'small' | 'medium' | 'large';
 type Arrangement = 'grid' | 'free';
@@ -42,11 +41,11 @@ export class DesktopIconsEditable implements Editable {
 
   outlines(): Outline[] {
     const shown = this.icons.actor?.get_children().filter(icon => icon.mapped && (icon as St.Widget).has_style_class_name(ICON)) ?? [];
-    return shown.map(icon => ({ area: deskBox(icon), radius: RADIUS }));
+    return shown.map(icon => ({ of: icon, radius: RADIUS }));
   }
 
   hit(x: number, y: number): boolean {
-    return this.outlines().some(({ area }) => x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height);
+    return this.outlines().map(areaOf).some(area => x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height);
   }
 
   options(): Options {

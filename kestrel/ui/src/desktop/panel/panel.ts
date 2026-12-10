@@ -55,7 +55,6 @@ export interface PanelActions {
   notifications(): void;
   activateWindow(window: Meta.Window): void;
   stopScreencast(): void;
-  arrange(): void;
 }
 
 export class KestrelPanel {
@@ -157,7 +156,6 @@ export class KestrelPanel {
         { label: t('taskbar-show-desktop'), run: () => this.peek.toggleDesktop() },
         ...post ? [{ label: t('taskbar-send'), run: () => post.panel.toggle(this.actor) }] : [],
         ...monitor ? [{ label: t('taskbar-system-monitor'), run: () => monitor.activate() }] : [],
-        ...this.screen.touch ? [] : [{ label: t('taskbar-arrange'), run: actions.arrange }],
         { label: t('taskbar-settings'), run: () => menus.settings('appearance/taskbar') },
       ];
     });

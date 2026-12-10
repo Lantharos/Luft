@@ -48,10 +48,10 @@ export class Lift {
   }
 
   /**
-   * Lifts the desktop so `room` pixels stay free under it, and gives the frame it lands in. What's in `sharp` is shrunk
+   * Lifts the desktop so `room` pixels stay free under it. What's in `sharp` is shrunk
    * smoothly, so its text stays crisp.
    */
-  raise(room: number, sharp: Clutter.Actor[]): Area {
+  raise(room: number, sharp: Clutter.Actor[]): void {
     this.unsharpen();
     this.sharpened = sharp;
     for (const actor of sharp) actor.add_effect_with_name(SHARP, new SharpShrink());
@@ -62,7 +62,6 @@ export class Lift {
     this.uiGroup.set_pivot_point(...pivot);
     this.flat.set_pivot_point(...pivot);
     this.ease(this.scale, 255, () => {});
-    return this.frame(this.scale);
   }
 
   lower(done: () => void): void {

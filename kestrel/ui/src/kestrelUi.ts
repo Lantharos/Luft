@@ -23,9 +23,8 @@ import { confirmStartupOnceSettled } from './system/status/health/startup.js';
 import { startPeekHost, type HostContext } from './system/capture/peek/host/host.js';
 import type { PeekService } from './system/capture/peek/service.js';
 import { NO_DEPTHS, type Anchor, type Depths } from './shared/layout/anchor.js';
-import { TaskbarEditor } from './desktop/panel/editing/editor.js';
 import { DesktopUi } from './core/desktopUi.js';
-import type { Edited } from './desktop/customise/customise.js';
+import type { Edited, Opened } from './desktop/customise/customise.js';
 import { readyWithin } from './core/startup/readyWithin.js';
 
 export { appIcon, appIcons, sourceApp, windowIcon } from './appearance/icons/appIcons.js';
@@ -125,10 +124,6 @@ export function taskbarAnchor(surface: 'gust' | 'quick' | 'notifications', monit
   return currentUi?.taskbarAnchor(surface, monitorAt(monitorIndex)) ?? { edge: 'bottom', target: 0, align: 1 };
 }
 
-export function arrangeTaskbar(): void { currentUi?.arrangeTaskbar(); }
-
-export function taskbarEditor(): TaskbarEditor | null { return currentUi?.taskbarEditor ?? null; }
-
 export { taskbarElements } from './desktop/panel/elements/extensionElements.js';
 
 export function taskbarOwnsBottomEdge(): boolean {
@@ -164,8 +159,8 @@ export function desktopWidgets(): Clutter.Actor | null {
   return currentUi?.desktopWidgets.actor ?? null;
 }
 
-export function customise(edited: Edited = 'desktop'): void {
-  currentUi?.customise(edited);
+export function customise(edited: Edited = 'desktop', opened: Opened | null = null): void {
+  currentUi?.customise(edited, opened);
 }
 
 /** Settles once the desktop is ready to be shown at session start, or after a short while if a part of it is slow. */

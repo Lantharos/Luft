@@ -1,6 +1,6 @@
 import Gio from 'gi://Gio';
 
-import { refuseSandboxed } from '../../../shared/dbus/sandbox.js';
+import { refuseSandboxed } from '../../shared/dbus/sandbox.js';
 
 const TASKBAR_XML = `<node><interface name="com.lantharos.Kestrel.Taskbar">
   <method name="Arrange"/>
@@ -9,14 +9,14 @@ const TASKBAR_XML = `<node><interface name="com.lantharos.Kestrel.Taskbar">
 export class TaskbarService {
   private readonly dbus = Gio.DBusExportedObject.wrapJSObject(TASKBAR_XML, this);
 
-  constructor(private readonly arrange: () => void) {
+  constructor(private readonly edit: () => void) {
     this.dbus.export(Gio.DBus.session, '/com/lantharos/Kestrel/Taskbar');
   }
 
   ArrangeAsync(_parameters: [], invocation: Gio.DBusMethodInvocation): void {
     void refuseSandboxed(invocation, 'arrange the taskbar').then(refused => {
       if (refused) return;
-      this.arrange();
+      this.edit();
       invocation.return_value(null);
     });
   }

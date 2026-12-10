@@ -14,7 +14,7 @@ import { Pace } from '../core/pace.js';
 import { scaleFactor } from '../core/sizes.js';
 import type { WidgetOptions } from '../core/types.js';
 import { EditMode } from '../edit/editMode.js';
-import { editOptions, hasOptions } from '../edit/options/dialog.js';
+import { hasOptions, widgetOptions } from '../edit/options/content.js';
 import { arrange, boardsFor, type Spot } from './arrange.js';
 import { newId } from './ids.js';
 import type { Board, Rect } from './grid.js';
@@ -39,6 +39,8 @@ export interface WidgetEditing {
   toDesk(x: number, y: number): [number, number];
   pickerArea(): Rect;
   stepAside(): () => void;
+  /** Shows a widget's options beside wherever it is. */
+  showOptions(content: Clutter.Actor, beside: () => Rect | null): void;
 }
 
 /** The widgets on the desktop: where they are, how they look, when they run, and editing them. */
@@ -81,9 +83,10 @@ export class DesktopWidgets {
     return this.layer.actor;
   }
 
-  /** Where widgets are, for desktop icons to keep clear of. */
+  /** Where widgets are, and the tile for adding one while editing, for desktop icons to keep clear of. */
   get rects(): Rect[] {
-    return [...this.spots.values()].map(spot => spot.rect);
+    const add = this.editing?.addRect;
+    return [...[...this.spots.values()].map(spot => spot.rect), ...add ? [add] : []];
   }
 
   /** Settles once every widget shows what it first loads. */
@@ -130,6 +133,10 @@ export class DesktopWidgets {
     this.layer.show(placed, this.spots);
     this.paintInk();
     this.editing?.layout(this.boards, this.layer.widgets);
+    this.changed();
+  }
+
+  private changed(): void {
     for (const listener of [...this.listeners]) listener();
   }
 
@@ -149,7 +156,10 @@ export class DesktopWidgets {
     const kind = widget && widgetCatalog.find(widget.placed.kind);
     return [
       { label: t('desktop-menu-customise'), run: () => this.host.customise() },
-      ...kind && hasOptions(kind) ? [{ label: t('widgets-menu-options'), run: () => this.openOptions(id) }] : [],
+      ...kind && hasOptions(kind) ? [{ label: t('widgets-menu-options'), run: () => {
+        this.host.customise();
+        this.openOptions(id);
+      } }] : [],
       'separator',
       { label: t('widgets-menu-remove'), run: () => this.store.remove(id) },
       ...kind?.menu ? ['separator' as const, ...kind.menu()] : [],
@@ -159,9 +169,10 @@ export class DesktopWidgets {
   openOptions(id: string): void {
     const widget = this.layer.widget(id);
     const kind = widget && widgetCatalog.find(widget.placed.kind);
-    if (!widget || !kind || !hasOptions(kind)) return;
-    editOptions(kind, { ...kind.defaults, ...widget.placed.options }, widget.placed.material, (options, material) => this.store.update(id, { options, material }),
-      () => this.editingHost?.stepAside() ?? (() => {}));
+    const host = this.editingHost;
+    if (!widget || !kind || !hasOptions(kind) || !host) return;
+    host.showOptions(widgetOptions(kind, { ...kind.defaults, ...widget.placed.options }, widget.placed.material,
+      (options, material) => this.store.update(id, { options, material }), () => host.stepAside()), () => this.spots.get(id)?.rect ?? null);
   }
 
   edit(host: WidgetEditing): EditMode {
@@ -178,9 +189,11 @@ export class DesktopWidgets {
         this.editingHost = null;
         this.unstack = this.stack();
         this.sync(this.visible);
+        this.changed();
       },
     });
     this.sync(this.visible);
+    this.changed();
     return this.editing;
   }
 

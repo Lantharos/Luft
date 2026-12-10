@@ -1,16 +1,15 @@
 import St from 'gi://St';
 
-import { spotNear, spotTargets, type IslandBox, type Spot } from '../../../../../../packages/web/ui/src/taskbar/arrangement/index';
-import { rightToLeft } from '../../../shared/layout/edge.js';
-import { animateActor, Spring } from '../../../shared/motion/motion.js';
-import type { Monitor } from '../panel.js';
-import type { TaskbarLayout } from '../preferences/taskbarPreferences.js';
+import { spotNear, spotTargets, type IslandBox, type Spot } from '../../../../../../../packages/web/ui/src/taskbar/arrangement/index';
+import { rightToLeft } from '../../../../shared/layout/edge.js';
+import type { Monitor } from '../../../panel/panel.js';
+import type { TaskbarLayout } from '../../../panel/preferences/taskbarPreferences.js';
 
 const LENGTH_IN_BUTTONS = 3;
 const REACH = 220;
 
 export class SpotTargets {
-  readonly actor = new St.Widget({ name: 'kestrel-arrange-targets' });
+  readonly actor = new St.Widget({ name: 'kestrel-arrange-targets', opacity: 0 });
   readonly targets: IslandBox[];
   private readonly shapes = new Map<Spot, St.Widget>();
   private lit: Spot | null = null;
@@ -25,7 +24,6 @@ export class SpotTargets {
         x: target.x, y: target.y, width: target.width, height: target.height,
         style: `border-radius: ${Math.min(target.width, target.height) / 2}px;`,
       });
-      shape.set_pivot_point(0.5, 0.5);
       this.actor.add_child(shape);
       this.shapes.set(target.spot, shape);
     }
@@ -42,7 +40,6 @@ export class SpotTargets {
       if (!shape) continue;
       if (lit) shape.add_style_pseudo_class('hover');
       else shape.remove_style_pseudo_class('hover');
-      animateActor(shape, { scale_x: lit ? 1.06 : 1, scale_y: lit ? 1.06 : 1, spring: Spring.snappy });
     }
     this.lit = spot;
   }

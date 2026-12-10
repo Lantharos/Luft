@@ -61,7 +61,6 @@ start_system_bus() {
   start dbus-daemon --session --nofork --print-address=3 3> "$session/system-bus"
   wait_until "the stand-in system bus" test -s "$session/system-bus"
   system_bus="$(head -n1 "$session/system-bus")"
-  [[ "$mode" == nested ]] && return
   export DBUS_SYSTEM_BUS_ADDRESS="$system_bus"
   dbus-update-activation-environment DBUS_SYSTEM_BUS_ADDRESS
 }

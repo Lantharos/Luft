@@ -8,6 +8,7 @@ import type { Rect } from '../desktop/grid.js';
 export class AddTile {
   readonly actor = new St.Button({ name: 'kestrel-widgets-add', style_class: 'kestrel-widgets-add', accessible_name: t('customise-add-widget'), can_focus: true,
     visible: false });
+  rect: Rect | null = null;
 
   constructor(opened: () => void) {
     const content = new St.BoxLayout({ style_class: 'kestrel-widgets-add-content', orientation: Clutter.Orientation.VERTICAL,
@@ -19,6 +20,7 @@ export class AddTile {
   }
 
   place(rect: Rect | null): void {
+    this.rect = rect;
     this.actor.visible = !!rect;
     if (rect) this.actor.set({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
   }

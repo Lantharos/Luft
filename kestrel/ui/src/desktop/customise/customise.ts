@@ -17,21 +17,27 @@ import type { PanelSet } from '../panel/panels.js';
 import type { EditMode } from '../widgets/edit/editMode.js';
 import type { WidgetEditing } from '../widgets/desktop/desktopWidgets.js';
 import { scaleFactor } from '../widgets/core/sizes.js';
-import { DESKTOP, settingsOf, Snapshot, watchLook } from './look/settings.js';
+import { DESKTOP, INTERFACE, settingsOf, Snapshot, watchLook } from './look/settings.js';
 import { readApplied, restoreApplied } from './look/themes.js';
 import { type BackgroundFactory, Lift } from './lift/lift.js';
 import { DesktopIconsEditable } from './objects/desktopIcons.js';
-import { SampleWindow } from './objects/sampleWindow.js';
-import { TaskbarEditable } from './objects/taskbar.js';
-import { TextEditable } from './objects/text.js';
-import { WallpaperEditable } from './objects/wallpaper.js';
-import { Popover } from './selection/popover.js';
+import { TaskbarEditable } from './objects/taskbar/taskbar.js';
+import { familyOf, setFamily, TextEditable } from './objects/text.js';
+import { WallpaperEditable } from './objects/wallpaper/wallpaper.js';
+import { WallpaperButton } from './objects/wallpaper/wallpaperButton.js';
+import { CornerKnob } from './objects/window/cornerKnob.js';
+import { SampleWindow } from './objects/window/sampleWindow.js';
+import { Floating } from './selection/floating.js';
 import { Selection } from './selection/selection.js';
+import { fontLibrary } from './sheets/fontLibrary.js';
+import type { Sheet } from './sheets/sheet.js';
+import { wallpaperLibrary } from './sheets/wallpaperLibrary.js';
 import { ThemeChoices } from './themes.js';
 import { separator, Toolbar, tool, type Area } from './toolbar.js';
 import { setWallpaper } from './wallpapers.js';
 
 export type Edited = 'desktop' | 'lock';
+export type Opened = 'wallpaper' | 'taskbar';
 
 export interface CustomiseHost {
   readonly uiGroup: Clutter.Actor;
@@ -39,7 +45,6 @@ export interface CustomiseHost {
   readonly desktopIcons: DesktopIcons;
   addChrome(actor: Clutter.Actor): void;
   editWidgets(editing: WidgetEditing): EditMode;
-  arrangeTaskbar(then: () => void): void;
   createBackground: BackgroundFactory;
 }
 
@@ -67,16 +72,19 @@ export class Customise {
   private readonly doneButton = tool(t('customise-done'), () => this.finish(), true);
   private readonly monitor = Main.layoutManager.primaryMonitor!;
   private readonly lift: Lift;
-  private frame: Area;
   private readonly window: SampleWindow;
+  private readonly knob: CornerKnob;
   private readonly taskbar: TaskbarEditable;
+  private readonly wallpaper: WallpaperEditable;
+  private readonly wallpaperButton = new WallpaperButton(() => this.toggle(this.wallpaper));
   private readonly selection: Selection;
   private readonly snapshot = new Snapshot();
   private readonly appliedBefore = readApplied();
   private readonly faded = new Set<Meta.WindowActor>();
   private readonly editing: EditMode;
   private readonly unwatch: (() => void)[];
-  private themes: { popover: Popover; choices: ThemeChoices } | null = null;
+  private readonly floating = new Floating(this.controls);
+  private sheet: Sheet | null = null;
   private lockEditor: LockEditor | null = null;
   private edited: Edited = 'desktop';
   private grab: Clutter.Grab | null;
@@ -84,34 +92,48 @@ export class Customise {
 
   constructor(private readonly host: CustomiseHost, edited: Edited, private readonly closed: () => void) {
     this.lift = new Lift(host.uiGroup, this.monitor, host.createBackground);
-    this.frame = this.monitor;
     this.window = new SampleWindow(this.monitor);
-    this.taskbar = new TaskbarEditable(host.panels, this.monitor, () => this.arrange());
+    this.knob = new CornerKnob(this.window);
+    this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer);
     const desktop = settingsOf(DESKTOP);
-    this.selection = new Selection([
-      new TextEditable(() => [host.panels.primary.elements.clockButton, this.window.title]),
-      this.window,
-      this.taskbar,
-      new DesktopIconsEditable(host.desktopIcons),
-      new WallpaperEditable(this.monitor, () => void this.chooseWallpaper(), {
+    this.wallpaper = new WallpaperEditable(this.monitor, {
+      button: this.wallpaperButton.actor,
+      buttonArea: () => this.deskAreaOf(this.wallpaperButton.actor),
+      choosePicture: () => void this.chooseWallpaper(),
+      library: () => this.openSheet(wallpaperLibrary(() => this.closeSheet())),
+      icons: {
         get on() {
           return desktop.get_boolean('icons');
         },
         toggle: () => desktop.set_boolean('icons', !desktop.get_boolean('icons')),
-      }),
+      },
+    });
+    const fonts = () => this.openSheet(fontLibrary(familyOf(settingsOf(INTERFACE).get_string('font-name')), setFamily));
+    this.selection = new Selection([
+      new TextEditable(() => [host.panels.primary.elements.clockButton, this.window.title], fonts),
+      this.knob,
+      this.window,
+      this.taskbar,
+      new DesktopIconsEditable(host.desktopIcons),
+      this.wallpaper,
     ], { controls: this.controls, cursor: this.layer, toScreen: area => this.lift.toScreen(area), room: () => this.room() });
     this.switcher.actor.y_align = Clutter.ActorAlign.CENTER;
     this.layer.set_size(global.stage.width, global.stage.height);
     this.layer.add_child(this.surfaces);
     this.layer.add_child(this.lift.flat);
-    for (const actor of [...this.window.parts, this.taskbar.handle, this.selection.rings.actor]) this.surfaces.add_child(actor);
+    for (const actor of [this.window.actor, this.knob.actor, this.taskbar.handle, this.selection.rings.actor]) this.surfaces.add_child(actor);
     this.lift.flat.add_child(this.controls);
     this.controls.add_child(this.toolbar.actor);
+    this.controls.add_child(this.wallpaperButton.actor);
     host.addChrome(this.layer);
     this.fadeWindows();
     for (const panel of host.panels.all) panel.autoHide.arrange(true);
     this.editing = host.editWidgets({ parent: this.surfaces, tools: this.controls, toDesk: (x, y) => this.lift.toDesk(x, y), pickerArea: () => this.room(),
-      stepAside: () => this.stepAside() });
+      stepAside: () => this.stepAside(),
+      showOptions: (content, beside) => this.floating.open('widget', content, () => {
+        const area = beside();
+        return area && this.lift.toScreen(area);
+      }, () => this.room()) });
     this.surfaces.set_child_at_index(this.window.actor, 0);
     const shield = Main.screenShield.connect('active-changed', () => this.cancel());
     const icons = desktop.connect('changed::icons', () => this.raise());
@@ -122,7 +144,7 @@ export class Customise {
       () => Main.screenShield.disconnect(shield),
     ];
     this.layer.connect('captured-event', (_actor, event: Clutter.Event) => this.capture(event));
-    this.layer.connect('key-press-event', (_actor, event: Clutter.Event) => this.key(event.get_key_symbol()));
+    this.layer.connect('key-press-event', (_actor, event: Clutter.Event) => this.key(event));
     this.toolbar.actor.connect('notify::size', () => this.place());
     this.grab = Main.pushModal(this.layer, { dismissShell: false });
     this.layer.grab_key_focus();
@@ -130,13 +152,6 @@ export class Customise {
     this.raise();
     this.toolbar.actor.opacity = 0;
     animateActor(this.toolbar.actor, { opacity: 255, duration: Duration.moderate, curve: Curve.decelerate });
-  }
-
-  private stackAboveTaskbar(): void {
-    const { uiGroup, panels } = this.host;
-    const children = uiGroup.get_children();
-    const highest = panels.all.map(panel => panel.actor).reduce((high, actor) => children.indexOf(actor) > children.indexOf(high) ? actor : high);
-    uiGroup.set_child_above_sibling(this.layer, highest);
   }
 
   private fadeWindows(): void {
@@ -153,10 +168,10 @@ export class Customise {
   private show(edited: Edited): void {
     this.edited = edited;
     this.switcher.sync(edited);
-    this.stackAboveTaskbar();
     this.editing.closePicker();
     this.selection.select(null);
-    this.closeThemes();
+    this.floating.close();
+    this.closeSheet();
     if (edited === 'lock' && !this.lockEditor)
       this.lockEditor = new LockEditor({ parent: this.surfaces, monitor: this.monitor, stepAside: () => this.stepAside(), pageChanged: () => this.showPage() });
     const lock = this.lockEditor?.layer;
@@ -165,7 +180,8 @@ export class Customise {
       animateActor(lock, { opacity: edited === 'lock' ? 255 : 0, duration: Duration.quick, curve: Curve.decelerate, onStopped: () => (lock.visible = this.edited === 'lock') });
     }
     const onDesktop = edited === 'desktop' ? 255 : 0;
-    for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.selection.rings.actor])
+    this.wallpaperButton.actor.reactive = edited === 'desktop';
+    for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.knob.actor, this.selection.rings.actor, this.wallpaperButton.actor])
       animateActor(actor, { opacity: onDesktop, duration: Duration.quick, curve: Curve.decelerate });
     this.lockEditor?.drawer.close();
     const middle = edited === 'lock' ? this.lockEditor!.drawer.tabsActor : this.themesButton;
@@ -180,37 +196,25 @@ export class Customise {
   }
 
   private toggleThemes(): void {
-    if (this.themes) {
-      this.closeThemes();
+    if (this.floating.kind === 'themes') {
+      this.floating.close();
       return;
     }
     this.selection.select(null);
     const choices = new ThemeChoices();
-    const popover = new Popover(choices.actor);
-    this.controls.add_child(popover.actor);
-    this.themes = { popover, choices };
-    this.placeThemes();
-    popover.open();
-  }
-
-  private closeThemes(): void {
-    this.themes?.popover.close();
-    this.themes = null;
-  }
-
-  private placeThemes(): void {
-    if (!this.themes) return;
-    const [x, y] = this.themesButton.get_transformed_position();
-    const [width, height] = this.themesButton.get_transformed_size();
-    const { x: left, width: wide } = this.monitor;
-    this.themes.popover.place({ x, y, width, height }, { x: left + MARGIN, y: this.monitor.y, width: wide - 2 * MARGIN, height: y - this.monitor.y });
+    const button = this.themesButton;
+    this.floating.open('themes', choices.actor, () => {
+      const [x, y] = button.get_transformed_position();
+      const [width, height] = button.get_transformed_size();
+      return { x, y, width, height };
+    }, () => this.room(), () => choices.sync());
   }
 
   private raise(): void {
     const [, toolbarWidth] = this.toolbar.actor.get_preferred_width(-1);
     const [, toolbarHeight] = this.toolbar.actor.get_preferred_height(toolbarWidth);
     const sharp = [...this.host.uiGroup.get_children().filter(actor => actor !== this.layer && actor.visible), this.surfaces];
-    this.frame = this.lift.raise(toolbarHeight + 2 * GAP * scaleFactor(), sharp);
+    this.lift.raise(toolbarHeight + 2 * GAP * scaleFactor(), sharp);
     this.place();
   }
 
@@ -220,21 +224,57 @@ export class Customise {
     const [, toolbarHeight] = this.toolbar.actor.get_preferred_height(toolbarWidth);
     const bottom = y + height - GAP * scaleFactor();
     this.toolbar.actor.set_position(Math.round(x + (width - toolbarWidth) / 2), Math.round(bottom - toolbarHeight));
+    const [, buttonHeight] = this.wallpaperButton.actor.get_preferred_height(-1);
+    this.wallpaperButton.actor.set_position(Math.round(x + MARGIN * scaleFactor()), Math.round(bottom - (toolbarHeight + buttonHeight) / 2));
     this.selection.place();
-    this.placeThemes();
+    this.sheet?.place(this.room());
+    this.floating.place();
     this.editing.placePicker();
   }
 
   private room(): Area {
-    const { x, y, width } = this.frame;
+    const { x, y, width } = this.monitor;
     const margin = MARGIN * scaleFactor();
     const [, toolbarY] = this.toolbar.actor.get_position();
     return { x: x + margin, y: y + margin, width: width - 2 * margin, height: toolbarY - GAP * scaleFactor() - y - margin };
   }
 
+  private deskAreaOf(actor: Clutter.Actor): Area {
+    const [x, y] = actor.get_transformed_position();
+    const [width, height] = actor.get_transformed_size();
+    const [left, top] = this.lift.toDesk(x, y);
+    const [right, bottom] = this.lift.toDesk(x + width, y + height);
+    return { x: left, y: top, width: right - left, height: bottom - top };
+  }
+
+  private toggle(editable: WallpaperEditable): void {
+    this.floating.close();
+    this.selection.select(this.selection.selected === editable ? null : editable);
+  }
+
+  /** Opens customising with the wallpaper's or the taskbar's options already showing. */
+  open(opened: Opened): void {
+    this.selection.select(opened === 'wallpaper' ? this.wallpaper : this.taskbar);
+  }
+
+  private openSheet(sheet: Sheet): void {
+    this.closeSheet();
+    this.selection.select(null);
+    this.sheet = sheet;
+    this.controls.add_child(sheet.actor);
+    sheet.place(this.room());
+    sheet.open();
+  }
+
+  private closeSheet(): void {
+    this.sheet?.close();
+    this.sheet = null;
+  }
+
   private sync(): void {
+    this.wallpaperButton.sync();
     this.selection.sync();
-    this.themes?.choices.sync();
+    this.floating.sync();
   }
 
   private onControls(source: Clutter.Actor | null): boolean {
@@ -249,11 +289,16 @@ export class Customise {
     const [x, y] = this.lift.toDesk(stageX, stageY);
     if (type === Clutter.EventType.SCROLL)
       return !this.onControls(source) && this.selection.scroll(x, y, event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
+    if (this.sheet) {
+      if (!isPress(type) || (source && this.sheet.actor.contains(source))) return Clutter.EVENT_PROPAGATE;
+      this.closeSheet();
+      return Clutter.EVENT_STOP;
+    }
+    if (isPress(type) && !this.floating.contains(source) && !(source && this.themesButton.contains(source))) this.floating.close();
     const elsewhere = this.onControls(source) || this.editing.claims(source, stageX, stageY);
     if (isPress(type)) {
       if (elsewhere) return Clutter.EVENT_PROPAGATE;
       this.editing.closePicker();
-      this.closeThemes();
       this.selection.pressAt(x, y, source);
       return Clutter.EVENT_STOP;
     }
@@ -273,12 +318,6 @@ export class Customise {
     return Clutter.EVENT_PROPAGATE;
   }
 
-  openWallpapers(): void {
-    const { x, y, width, height } = this.monitor;
-    this.selection.pressAt(x + width / 2, y + height / 3, null);
-    this.selection.release(x + width / 2, y + height / 3);
-  }
-
   private async chooseWallpaper(): Promise<void> {
     const resume = this.stepAside();
     const title = t('customise-wallpaper-file');
@@ -286,10 +325,6 @@ export class Customise {
     if (this.closing) return;
     resume();
     if (uri) setWallpaper(Gio.File.new_for_uri(uri));
-  }
-
-  private arrange(): void {
-    this.host.arrangeTaskbar(this.stepAside());
   }
 
   private stepAside(): () => void {
@@ -307,10 +342,12 @@ export class Customise {
     };
   }
 
-  private key(symbol: number): boolean {
-    if (symbol !== Clutter.KEY_Escape) return Clutter.EVENT_PROPAGATE;
+  private key(event: Clutter.Event): boolean {
+    if (event.get_key_symbol() !== Clutter.KEY_Escape)
+      return this.selection.selected === this.taskbar && !this.sheet ? this.taskbar.key(event) : Clutter.EVENT_PROPAGATE;
     if (this.editing.picking) this.editing.closePicker();
-    else if (this.themes) this.closeThemes();
+    else if (this.sheet) this.closeSheet();
+    else if (this.floating.kind) this.floating.close();
     else if (this.selection.selected) this.selection.select(null);
     else this.cancel();
     return Clutter.EVENT_STOP;
@@ -337,14 +374,15 @@ export class Customise {
     this.closed();
     this.layer.show();
     this.selection.destroy();
-    this.closeThemes();
+    this.floating.close();
+    this.closeSheet();
     this.lockEditor?.close();
     for (const actor of this.faded) animateActor(actor, { opacity: 255, duration: stillMotion() ? 0 : Duration.quick, curve: Curve.gentle });
     for (const panel of this.host.panels.all) {
       panel.autoHide.arrange(false);
       animateActor(panel.actor, { opacity: 255, duration: Duration.quick, curve: Curve.decelerate });
     }
-    for (const actor of [this.controls, ...this.window.parts, this.taskbar.handle, this.selection.rings.actor]) animateActor(actor, { opacity: 0, duration: Duration.quick, curve: Curve.decelerate });
+    for (const actor of [this.controls, this.window.actor, this.knob.actor, this.taskbar.handle, this.selection.rings.actor]) animateActor(actor, { opacity: 0, duration: Duration.quick, curve: Curve.decelerate });
     const lowered = new Promise<void>(resolve => this.lift.lower(resolve));
     void Promise.all([this.editing.leave(), lowered]).then(() => this.layer.destroy());
   }

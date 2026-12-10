@@ -16,7 +16,7 @@ interface Collection {
   folder: Gio.File;
 }
 
-function collections(): Collection[] {
+export function collections(): Collection[] {
   const luft = Gio.File.new_for_path(LUFT_FOLDER);
   const own = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) ?? GLib.get_home_dir(), 'Wallpapers']));
   const found = [...childrenOf(luft)].filter(child => child.query_file_type(Gio.FileQueryInfoFlags.NONE, null) === Gio.FileType.DIRECTORY)

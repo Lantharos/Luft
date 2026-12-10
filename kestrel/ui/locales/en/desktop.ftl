@@ -14,13 +14,6 @@ taskbar-show-desktop = Show desktop
 taskbar-system-monitor = System monitor
 taskbar-send = Send to a device…
 taskbar-settings = Taskbar settings
-# Taskbar right-click menu item that lets people move the taskbar's islands around the screen. "Edit" is a verb.
-taskbar-arrange = Edit taskbar
-# Title shown in the middle of the screen while people move the taskbar's islands around.
-taskbar-arrange-title = Edit taskbar
-taskbar-arrange-hint = Drag an island by its handle, or anything in it to another island or an empty spot
-taskbar-arrange-reset = Reset to default
-taskbar-arrange-done = Done
 # Name of the part of the taskbar that holds pinned and running apps, read out while people move it.
 taskbar-arrange-dock = Apps
 # Menu of the keyboard layout indicator. "Show" is a verb.
@@ -167,9 +160,7 @@ widgets-look-glass = Glass
 widgets-look-plain = Plain
 widgets-search = Search widgets
 widgets-search-nothing = No widgets found
-widgets-cancel = Cancel
 # Button that keeps the changed options of a widget.
-widgets-keep = Done
 widgets-earlier = Earlier
 widgets-later = Later
 
@@ -377,6 +368,19 @@ customise-theme-name = Theme name
 customise-save = Save
 # The title of the sample window that stands in for every app's while customising.
 customise-sample-title = Pictures
+customise-sample-home = Home
+customise-sample-desktop = Desktop
+customise-sample-documents = Documents
+customise-sample-downloads = Downloads
+customise-sample-music = Music
+# Knob on the sample window's corner that switches windows between round and square corners.
+customise-corners = Window corners
+customise-wallpaper = Wallpaper
+customise-wallpapers = Wallpapers
+customise-more = More…
+customise-more-fonts = More fonts…
+customise-fonts = Fonts
+customise-find-font = Find a font
 # The collection of pictures in the person's own Wallpapers folder.
 customise-wallpaper-yours = Yours
 customise-wallpaper-file = Choose a picture
@@ -404,4 +408,5 @@ customise-taskbar-glass = Glass
 customise-taskbar-solid = Solid
 customise-taskbar-transparent = Clear
 customise-taskbar-accent = Accent
-customise-taskbar-arrange = Arrange items
+# Button that puts the taskbar's islands back where they start out.
+customise-taskbar-reset = Default layout

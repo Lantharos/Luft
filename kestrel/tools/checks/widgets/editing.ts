@@ -55,23 +55,30 @@ async function checkPicker() {
   await eventually(() => placedKinds().length === before + 1 && placedKinds().includes('photo'), 'clicking a widget in the picker adds it');
 }
 
+function inPopover(actor: Clutter.Actor): boolean {
+  for (let parent = actor.get_parent(); parent; parent = parent.get_parent()) if (parent.name === 'kestrel-customise-popover') return true;
+  return false;
+}
+
 async function checkOptions() {
   click(named('kestrel-widgets-add')!);
   await eventually(() => !named('kestrel-widgets-picker'), 'Add widget closes the library again');
   await settled();
   click(shownWidgets().find(widget => widget.accessible_name === 'Analog clock')!);
-  const dialog = await waitUntil(() => shownStyled('kestrel-widgets-options'), 'clicking a widget while editing opens its options');
+  const options = await waitUntil(() => shownStyled('kestrel-widgets-options'), 'clicking a widget while editing opens its options beside it');
+  require(inPopover(options), "a widget's options open in a popover");
   await settled();
   await capture('widgets-options');
   press(Clutter.KEY_Escape);
-  await eventually(() => !dialog.mapped, 'Escape closes the options without keeping them');
+  await eventually(() => !options.mapped, 'Escape closes the options');
   const clock = () => shownWidgets().find(widget => widget.accessible_name === 'Analog clock')!;
   click(clock());
   const again = await waitUntil(() => shownStyled('kestrel-widgets-options'), 'the options open again');
   await settled();
   click(labelled('Plain', again)!);
-  press(Clutter.KEY_Return);
-  await eventually(() => clock().has_style_class_name('kestrel-widget-plain') && !again.mapped, 'choosing Plain and keeping it takes the glass off only that widget');
+  await eventually(() => clock().has_style_class_name('kestrel-widget-plain'), 'choosing Plain takes the glass off only that widget straight away');
+  press(Clutter.KEY_Escape);
+  await eventually(() => !again.mapped, 'Escape closes the options again');
   await settled();
   require(shownWidgets().filter(widget => widget.has_style_class_name('kestrel-widget-plain')).length === 1, 'the other widgets keep their glass');
 }

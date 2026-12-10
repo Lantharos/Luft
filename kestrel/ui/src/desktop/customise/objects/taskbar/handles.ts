@@ -1,9 +1,9 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import type { Edge } from '../../../shared/layout/edge.js';
-import { animateActor, Spring } from '../../../shared/motion/motion.js';
-import type { Island } from '../islands/islandSet.js';
+import type { Edge } from '../../../../shared/layout/edge.js';
+import type { Island } from '../../../panel/islands/islandSet.js';
+import { deskBox } from '../../lift/lift.js';
 
 const HANDLE_LENGTH = 36;
 const HANDLE_DEPTH = 18;
@@ -11,12 +11,6 @@ const HANDLE_GAP = 4;
 const RING = 4;
 
 type Box = { x: number; y: number; width: number; height: number };
-
-function boxOf(actor: Clutter.Actor): Box {
-  const [x, y] = actor.get_transformed_position();
-  const [width, height] = actor.get_transformed_size();
-  return { x, y, width, height };
-}
 
 function handleBox({ x, y, width, height }: Box, edge: Edge): Box {
   switch (edge) {
@@ -57,9 +51,13 @@ export class Handles {
     for (const handle of this.handles) this.place(handle);
   }
 
+  get areas(): Box[] {
+    return this.handles.map(({ actor }) => ({ x: actor.x, y: actor.y, width: actor.width, height: actor.height }));
+  }
+
   islandAt(x: number, y: number): Island | null {
     return this.handles.find(({ actor }) => {
-      const box = boxOf(actor);
+      const box = deskBox(actor);
       return x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
     })?.island ?? null;
   }
@@ -71,7 +69,6 @@ export class Handles {
       if (!shown) continue;
       if (lit) shown.actor.add_style_pseudo_class('hover');
       else shown.actor.remove_style_pseudo_class('hover');
-      animateActor(shown.actor, { scale_x: lit ? 1.2 : 1, scale_y: lit ? 1.2 : 1, spring: Spring.snappy });
     }
     this.hovered = handle;
   }
@@ -93,7 +90,7 @@ export class Handles {
   }
 
   private placeRing(): void {
-    const box = boxOf(this.ringed!);
+    const box = deskBox(this.ringed!);
     this.ring.set_position(box.x - RING, box.y - RING);
     this.ring.set_size(box.width + 2 * RING, box.height + 2 * RING);
   }
@@ -101,7 +98,6 @@ export class Handles {
   private create(island: Island): Handle {
     const actor = new St.Widget({ style_class: 'kestrel-arrange-handle', layout_manager: new Clutter.BinLayout() });
     actor.add_child(new St.Widget({ style_class: 'kestrel-arrange-handle-grip', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER }));
-    actor.set_pivot_point(0.5, 0.5);
     this.layer.insert_child_below(actor, this.ring);
     const handle: Handle = { island, actor };
     onMove(island.actor, () => this.place(handle), actor);
@@ -109,7 +105,7 @@ export class Handles {
   }
 
   private place(handle: Handle): void {
-    const box = handleBox(boxOf(handle.island.actor), handle.island.edge);
+    const box = handleBox(deskBox(handle.island.actor), handle.island.edge);
     handle.actor.name = `kestrel-arrange-handle-${handle.island.spot}`;
     handle.actor.set_position(Math.round(box.x), Math.round(box.y));
     handle.actor.set_size(box.width, box.height);

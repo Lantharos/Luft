@@ -2,10 +2,9 @@ import Clutter from 'gi://Clutter';
 import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
 
-import { deskBox } from '../lift/lift.js';
+import { t } from '../../../shared/i18n/index.js';
 import { INTERFACE, settingsOf } from '../look/settings.js';
-import { Choices, column } from '../pictures.js';
-import type { Editable, Options, Outline } from '../selection/selection.js';
+import { areaOf, type Editable, type Options, type Outline } from '../selection/selection.js';
 import type { Area } from '../toolbar.js';
 
 const SUGGESTED = ['Open Runde', 'Red Hat Display', 'Red Hat Text', 'Cantarell', 'Adwaita Sans', 'Noto Sans', 'Carlito', 'C059'];
@@ -14,15 +13,20 @@ const SCALE = { min: 0.8, max: 1.6, step: 0.05 };
 const RADIUS = 8;
 
 const sizeOf = (description: string) => Number(/\s(\d+(?:\.\d+)?)$/.exec(description)?.[1] ?? 11);
-const familyOf = (description: string) => description.includes(',') ? description.split(',')[0].trim() : description.replace(/,?\s\d+(?:\.\d+)?$/, '');
+export const familyOf = (description: string) => description.includes(',') ? description.split(',')[0].trim() : description.replace(/,?\s\d+(?:\.\d+)?$/, '');
 
-function installed(): string[] {
+const within = (area: Area, x: number, y: number) => x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
+
+function installed(current: string): string[] {
   const families = new Set(PangoCairo.FontMap.get_default().list_families().map(family => family.get_name()));
-  return SUGGESTED.filter(family => families.has(family)).slice(0, SHOWN);
+  const suggested = SUGGESTED.filter(family => families.has(family) && family !== current);
+  return [current, ...suggested].slice(0, SHOWN);
 }
 
-function sample(family: string): St.Widget {
-  return new St.Bin({ style_class: 'kestrel-customise-font', child: new St.Label({ text: 'Aa', style: `font-family: "${family}";` }) });
+/** Sets everything in another font, keeping the size it's set at. */
+export function setFamily(family: string): void {
+  const settings = settingsOf(INTERFACE);
+  settings.set_string('font-name', `${family} ${sizeOf(settings.get_string('font-name'))}`);
 }
 
 /** The text everything is set in, picked on the clock or a title: scrolled to make it larger or smaller, and set in another font from its options. */
@@ -30,14 +34,14 @@ export class TextEditable implements Editable {
   readonly cursor = Clutter.CursorType.POINTER;
   private readonly settings = settingsOf(INTERFACE);
 
-  constructor(private readonly samples: () => Clutter.Actor[]) {}
+  constructor(private readonly samples: () => Clutter.Actor[], private readonly library: () => void) {}
 
   outlines(): Outline[] {
-    return this.samples().filter(actor => actor.mapped).map(actor => ({ area: deskBox(actor), radius: RADIUS }));
+    return this.samples().filter(actor => actor.mapped).map(actor => ({ of: actor, radius: RADIUS }));
   }
 
   private under(x: number, y: number): Area | null {
-    return this.outlines().map(({ area }) => area).find(area => x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height) ?? null;
+    return this.outlines().map(areaOf).find(area => within(area, x, y)) ?? null;
   }
 
   hit(x: number, y: number): boolean {
@@ -45,7 +49,7 @@ export class TextEditable implements Editable {
   }
 
   anchor(x: number, y: number): Area {
-    return this.under(x, y) ?? this.outlines()[0].area;
+    return this.under(x, y) ?? areaOf(this.outlines()[0]);
   }
 
   scroll(step: 1 | -1): void {
@@ -54,12 +58,24 @@ export class TextEditable implements Editable {
   }
 
   options(): Options {
-    const fonts = new Choices<string>(installed().map(family => [family, sample(family), family]), family => {
-      const size = sizeOf(this.settings.get_string('font-name'));
-      this.settings.set_string('font-name', `${family} ${size}`);
-    });
-    const sync = () => fonts.sync(familyOf(this.settings.get_string('font-name')));
+    const list = new St.BoxLayout({ style_class: 'kestrel-customise-fonts', orientation: Clutter.Orientation.VERTICAL });
+    const rows = new Map<string, St.Button>();
+    for (const family of installed(familyOf(this.settings.get_string('font-name')))) {
+      const row = new St.Button({ style_class: 'kestrel-customise-font-row', can_focus: true, accessible_name: family, x_expand: true,
+        child: new St.Label({ text: family, style: `font-family: "${family}";`, x_align: Clutter.ActorAlign.START }) });
+      row.connect('clicked', () => setFamily(family));
+      rows.set(family, row);
+      list.add_child(row);
+    }
+    const more = new St.Button({ style_class: 'kestrel-customise-font-row kestrel-customise-font-more', can_focus: true, x_expand: true,
+      child: new St.Label({ text: t('customise-more-fonts'), x_align: Clutter.ActorAlign.START }) });
+    more.connect('clicked', this.library);
+    list.add_child(more);
+    const sync = () => {
+      const current = familyOf(this.settings.get_string('font-name'));
+      for (const [family, row] of rows) row.checked = family === current;
+    };
     sync();
-    return { actor: column(fonts.actor), sync };
+    return { actor: list, sync };
   }
 }

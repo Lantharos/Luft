@@ -13,7 +13,7 @@ Widgets live in Kestrel, in `kestrel/ui/src/desktop/widgets`. Their placements a
 | `kinds` | The built-in widgets, by category |
 | `catalog` | `widgetCatalog`, the built-in kinds and those extensions add |
 | `desktop` | The layer, the grid per display, the store and `DesktopWidgets`, which ties them to the desktop |
-| `edit` | Edit mode: the overlay, dragging and resizing, the picker and the options dialog |
+| `edit` | Edit mode: the overlay, dragging and resizing, the picker and the options |
 
 `index.ts` is everything outside the desktop may use, and nothing in it depends on the desktop.
 
@@ -45,9 +45,9 @@ Desktop icons share the work area and keep clear of the cells widgets cover. `De
 
 ## Editing
 
-Edit mode is a modal grab over the stage with a dim overlay and the grid's dots, and the windows on the workspace fade out until it ends. The widget layer moves into the overlay for that time and stops following window restacks, so a window opening underneath can't pull it back behind the overlay. Dragging a widget or its corner shows an outline where it would go, and only the drop writes `placed`. The picker is a glass sheet at the bottom with live previews of every size; a click adds a widget to the first free cells, a drag past a few pixels carries a clone to the grid.
+Edit mode is a modal grab over the stage with a dim overlay and the grid's dots, and the windows on the workspace fade out until it ends. The widget layer moves into the overlay for that time and stops following window restacks, so a window opening underneath can't pull it back behind the overlay. Dragging a widget or its corner shows an outline where it would go, and only the drop writes `placed`. The picker is a glass sheet at the bottom with one scrolling list of live previews, a heading per category; a click adds a widget to the first free cells, a drag past a few pixels carries a clone to the grid.
 
-The options dialog edits a copy of a widget's options and writes them on **Done**. File choosers and anything else that needs the keyboard ask edit mode to step aside, which drops its grab until they close.
+A widget's options open in Customise's popover beside it and write each change as it's made; Customise's snapshot puts them back on **Cancel**. File choosers and anything else that needs the keyboard ask edit mode to step aside, which drops its grab until they close.
 
 ## Glass
 

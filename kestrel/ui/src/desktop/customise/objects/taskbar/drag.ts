@@ -1,11 +1,13 @@
 import Clutter from 'gi://Clutter';
 import type St from 'gi://St';
 
-import { edgeOf, type Arrangement, type Spot } from '../../../../../../packages/web/ui/src/taskbar/arrangement/index';
-import { isVertical, rightToLeft } from '../../../shared/layout/edge.js';
-import { animateActor, Spring } from '../../../shared/motion/motion.js';
-import type { Island } from '../islands/islandSet.js';
-import type { KestrelPanel } from '../panel.js';
+import { edgeOf, type Arrangement, type Spot } from '../../../../../../../packages/web/ui/src/taskbar/arrangement/index';
+import { isVertical, rightToLeft } from '../../../../shared/layout/edge.js';
+import { animateActor, Spring } from '../../../../shared/motion/motion.js';
+import type { Island } from '../../../panel/islands/islandSet.js';
+import type { KestrelPanel } from '../../../panel/panel.js';
+import { deskBox } from '../../lift/lift.js';
+import type { Area } from '../../toolbar.js';
 import type { SpotTargets } from './targets.js';
 
 const THRESHOLD = 8;
@@ -24,13 +26,7 @@ interface DragHost {
   preview(arrangement: Arrangement): void;
 }
 
-function boxOf(actor: Clutter.Actor) {
-  const [x, y] = actor.get_transformed_position();
-  const [width, height] = actor.get_transformed_size();
-  return { x, y, width, height };
-}
-
-const within = ({ x, y, width, height }: ReturnType<typeof boxOf>, px: number, py: number, around = 0) =>
+const within = ({ x, y, width, height }: Area, px: number, py: number, around = 0) =>
   px >= x - around && px < x + width + around && py >= y - around && py < y + height + around;
 
 export class Dragging {
@@ -46,7 +42,7 @@ export class Dragging {
 
   elementAt(x: number, y: number): Grip | null {
     for (const island of this.host.panel.islandSet.islands) {
-      const index = island.box.get_children().findIndex(child => child.visible && within(boxOf(child), x, y));
+      const index = island.box.get_children().findIndex(child => child.visible && within(deskBox(child), x, y));
       if (index >= 0) return { element: island.elements[index], actor: island.box.get_child_at_index(index)! };
     }
     return null;
@@ -77,8 +73,8 @@ export class Dragging {
     }
     const { actor } = moving.grip;
     const clone = moving.clone!;
-    const [cloneX, cloneY] = clone.get_transformed_position();
-    const [x, y] = actor.get_transformed_position();
+    const { x: cloneX, y: cloneY } = deskBox(clone);
+    const { x, y } = deskBox(actor);
     clone.destroy();
     actor.opacity = 255;
     actor.set_translation(cloneX - x + actor.translation_x, cloneY - y + actor.translation_y, 0);
@@ -95,13 +91,13 @@ export class Dragging {
     const origin = this.host.draft();
     if ('island' in grip) {
       const { actor } = grip.island;
-      const box = boxOf(actor);
+      const box = deskBox(actor);
       actor.get_parent()!.set_child_above_sibling(actor, null);
       const follow = actor.connect('notify::allocation', () => this.follow());
       this.moving = { grip, origin, dx: this.pressed!.x - box.x, dy: this.pressed!.y - box.y, clone: null, follow };
       return;
     }
-    const box = boxOf(grip.actor);
+    const box = deskBox(grip.actor);
     const clone = new Clutter.Clone({ source: grip.actor, x: box.x, y: box.y, width: box.width, height: box.height });
     clone.set_pivot_point(0.5, 0.5);
     this.host.layer.add_child(clone);
@@ -119,7 +115,7 @@ export class Dragging {
       return;
     }
     const { actor } = (moving.grip as { island: Island }).island;
-    const [placedX, placedY] = actor.get_transformed_position();
+    const { x: placedX, y: placedY } = deskBox(actor);
     actor.set_translation(x - moving.dx - (placedX - actor.translation_x), y - moving.dy - (placedY - actor.translation_y), 0);
   }
 
@@ -134,7 +130,7 @@ export class Dragging {
       return spot && from ? this.host.islandTo(moving.origin, from, spot) : moving.origin;
     }
     const { element } = grip;
-    const island = this.host.panel.islandSet.islands.find(shown => within(boxOf(shown.actor), x, y, AROUND_ISLAND));
+    const island = this.host.panel.islandSet.islands.find(shown => within(deskBox(shown.actor), x, y, AROUND_ISLAND));
     if (island) {
       targets.light(null);
       return this.host.elementTo(moving.origin, element, island.spot, this.indexAmong(island, element, x, y));
@@ -149,7 +145,7 @@ export class Dragging {
     const reversed = !vertical && rightToLeft();
     const others = island.box.get_children().filter((_, index) => island.elements[index] !== element);
     return others.filter(child => {
-      const box = boxOf(child);
+      const box = deskBox(child);
       const middle = vertical ? box.y + box.height / 2 : box.x + box.width / 2;
       const pointer = vertical ? y : x;
       return reversed ? middle > pointer : middle < pointer;

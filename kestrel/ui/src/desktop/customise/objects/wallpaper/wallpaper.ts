@@ -3,20 +3,18 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import { choice, Picture } from '../../../auth/lockScreen/editor/pages/tiles.js';
-import type { Monitor } from '../../../core/stage/layout.js';
-import { isDark } from '../../../shared/display/scheme.js';
-import { t } from '../../../shared/i18n/index.js';
-import { scaleFactor } from '../../widgets/core/sizes.js';
-import { BACKGROUND, KESTREL, settingsOf } from '../look/settings.js';
-import { Choices, column, iconButton, line, SCREEN, shape } from '../pictures.js';
-import type { Editable, Gesture, Options, Outline } from '../selection/selection.js';
-import type { Area } from '../toolbar.js';
-import { collectionOf, currentWallpaper, setWallpaper, stillsIn, thumbnailOf } from '../wallpapers.js';
+import { choice, Picture } from '../../../../auth/lockScreen/editor/pages/tiles.js';
+import type { Monitor } from '../../../../core/stage/layout.js';
+import { isDark } from '../../../../shared/display/scheme.js';
+import { t } from '../../../../shared/i18n/index.js';
+import { BACKGROUND, KESTREL, settingsOf } from '../../look/settings.js';
+import { Choices, column, iconButton, line, SCREEN, shape } from '../../pictures.js';
+import type { Editable, Gesture, Options, Outline, Shown } from '../../selection/selection.js';
+import type { Area } from '../../toolbar.js';
+import { collectionOf, currentWallpaper, setWallpaper, stillsIn, thumbnailOf } from '../../wallpapers.js';
 
 const TILE = { width: 96, height: 60, radius: 10, cover: true };
-const INSET = 14;
-const ANCHOR = 8;
+const SHOWN = 5;
 const STEP = 0.002;
 
 type Fit = 'zoom' | 'scaled' | 'centered' | 'wallpaper';
@@ -37,21 +35,27 @@ function fitPicture(drawn: St.Widget[]): St.Widget {
 
 const focusKey = () => isDark() ? 'wallpaper-focus-dark' : 'wallpaper-focus';
 
+export interface WallpaperHost {
+  readonly button: St.Button;
+  buttonArea(): Area;
+  choosePicture(): void;
+  library(): void;
+  readonly icons: { readonly on: boolean; toggle(): void };
+}
+
 /**
- * The wallpaper, which is everything not covered by something else: dragged to show another part of it, scrolled to
- * fill the screen or fit on it, and swapped from its options.
+ * The wallpaper, which is everything not covered by something else: dragged to show another part of it and scrolled
+ * to fill the screen or fit on it. Its options open from the picture of it in the corner.
  */
 export class WallpaperEditable implements Editable {
-  readonly cursor = Clutter.CursorType.POINTER;
+  readonly cursor = Clutter.CursorType.INHERIT;
   private readonly background = settingsOf(BACKGROUND);
   private readonly kestrel = settingsOf(KESTREL);
 
-  constructor(private readonly monitor: Monitor, private readonly choosePicture: () => void, private readonly iconsShown: { on: boolean; toggle(): void }) {}
+  constructor(private readonly monitor: Monitor, private readonly host: WallpaperHost) {}
 
   outlines(): Outline[] {
-    const inset = INSET * scaleFactor();
-    const { x, y, width, height } = this.monitor;
-    return [{ area: { x: x + inset, y: y + inset, width: width - 2 * inset, height: height - 2 * inset }, radius: 22 }];
+    return [];
   }
 
   hit(x: number, y: number): boolean {
@@ -59,10 +63,15 @@ export class WallpaperEditable implements Editable {
     return x >= left && x < left + width && y >= top && y < top + height;
   }
 
-  anchor(x: number, y: number): Area {
-    const size = ANCHOR * scaleFactor();
-    return { x: x - size / 2, y: y - size / 2, width: size, height: size };
+  anchor(): Area {
+    return this.host.buttonArea();
   }
+
+  show(shown: Shown): void {
+    this.host.button.checked = shown === 'selected';
+  }
+
+  click(): void {}
 
   grab(fromX: number, fromY: number): Gesture {
     const [startX, startY] = this.kestrel.get_value(focusKey()).deepUnpack() as [number, number];
@@ -88,12 +97,9 @@ export class WallpaperEditable implements Editable {
   }
 
   options(): Options {
-    const strip = new St.ScrollView({ style_class: 'kestrel-customise-strip', hscrollbar_policy: St.PolicyType.EXTERNAL, vscrollbar_policy: St.PolicyType.NEVER });
     const row = new St.BoxLayout({ style_class: 'kestrel-customise-strip-row' });
-    strip.set_child(row);
     const tiles = new Map<string, St.Button>();
-    const current = Gio.File.new_for_uri(currentWallpaper());
-    for (const file of stillsIn(collectionOf(current))) {
+    for (const file of stillsIn(collectionOf(Gio.File.new_for_uri(currentWallpaper()))).slice(0, SHOWN)) {
       const picture = new Picture(TILE);
       const tile = choice(picture.actor);
       tile.accessible_name = file.get_basename()!.replace(/\.[^.]+$/, '');
@@ -102,16 +108,19 @@ export class WallpaperEditable implements Editable {
       row.add_child(tile);
       void thumbnailOf(file, TILE).then(thumbnail => thumbnail && picture.show(thumbnail));
     }
+    const more = new St.Button({ style_class: 'kestrel-customise-more', can_focus: true, label: t('customise-more'), width: TILE.width, height: TILE.height, y_align: Clutter.ActorAlign.START });
+    more.connect('clicked', () => this.host.library());
+    row.add_child(more);
     const fits = new Choices<Fit>(FITS.map(([fit, drawn, name]) => [fit, fitPicture(drawn()), t(name)]), fit => this.background.set_string('picture-options', fit));
-    const icons = iconButton('user-desktop-symbolic', t('customise-desktop-icons'), () => this.iconsShown.toggle());
+    const icons = iconButton('user-desktop-symbolic', t('customise-desktop-icons'), () => this.host.icons.toggle());
     icons.add_style_class_name('kestrel-customise-toggle');
     const sync = () => {
       const uri = currentWallpaper();
       for (const [shown, tile] of tiles) tile.checked = shown === uri;
       fits.sync(this.background.get_string('picture-options') as Fit);
-      icons.checked = this.iconsShown.on;
+      icons.checked = this.host.icons.on;
     };
     sync();
-    return { actor: column(strip, line(fits.actor, iconButton('document-open-symbolic', t('customise-wallpaper-file'), this.choosePicture), icons)), sync };
+    return { actor: column(row, line(fits.actor, iconButton('document-open-symbolic', t('customise-wallpaper-file'), () => this.host.choosePicture()), icons)), sync };
   }
 }

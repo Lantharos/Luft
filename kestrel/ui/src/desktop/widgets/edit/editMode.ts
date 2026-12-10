@@ -67,6 +67,11 @@ export class EditMode {
     animateActor(this.overlay, { opacity: 255, duration: stillMotion() ? 0 : Duration.moderate, curve: Curve.decelerate });
   }
 
+  /** Where the tile for adding a widget is, for desktop icons to keep clear of. */
+  get addRect(): Rect | null {
+    return this.add.rect;
+  }
+
   get dragging(): boolean {
     return this.dragger.busy;
   }

@@ -30,31 +30,22 @@ const SPACING = 18;
  * Widgets are made bigger on the desktop afterwards.
  */
 export class Picker {
-  readonly actor = new St.BoxLayout({ name: 'kestrel-widgets-picker', style_class: 'kestrel-glass kestrel-widgets-picker', reactive: true });
+  readonly actor = new St.BoxLayout({ name: 'kestrel-widgets-picker', style_class: 'kestrel-glass kestrel-widgets-picker', orientation: Clutter.Orientation.VERTICAL, reactive: true });
   private readonly search: St.Entry;
-  private readonly categories = new St.BoxLayout({ style_class: 'kestrel-widgets-categories', orientation: Clutter.Orientation.VERTICAL });
-  private readonly title = new St.Label({ style_class: 'kestrel-widgets-picker-title' });
-  private readonly shelf = new St.Viewport({ style_class: 'kestrel-widgets-shelf', x_expand: true,
-    layout_manager: new Clutter.FlowLayout({ column_spacing: SPACING * scaleFactor(), row_spacing: SPACING * scaleFactor(), snap_to_grid: false }) });
+  private readonly list = new St.BoxLayout({ style_class: 'kestrel-widgets-shelf', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
   private readonly pace = new Pace();
   private readonly drag: PickerDrag;
-  private category = '';
   private readonly unwatch: () => void;
 
   constructor(private readonly catalog: WidgetCatalog, host: PickerHost) {
     blurSurface(this.actor, CORNERS);
-    this.search = new St.Entry({ style_class: 'kestrel-search kestrel-widgets-search', hint_text: t('widgets-search'), can_focus: true, x_expand: true,
+    this.search = new St.Entry({ style_class: 'kestrel-search kestrel-widgets-search', hint_text: t('widgets-search'), can_focus: true,
       primary_icon: new St.Icon({ icon_name: 'edit-find-symbolic', icon_size: 15 }) });
     blinkCaret(this.search);
     this.search.clutter_text.connect('text-changed', () => this.fill());
-    const side = new St.BoxLayout({ style_class: 'kestrel-widgets-picker-side', orientation: Clutter.Orientation.VERTICAL });
-    side.add_child(this.search);
-    side.add_child(new St.ScrollView({ child: this.categories, hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, y_expand: true }));
-    const main = new St.BoxLayout({ style_class: 'kestrel-widgets-picker-main', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
-    main.add_child(this.title);
-    main.add_child(new St.ScrollView({ child: this.shelf, hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, x_expand: true, y_expand: true }));
-    this.actor.add_child(side);
-    this.actor.add_child(main);
+    this.actor.add_child(this.search);
+    this.actor.add_child(new St.ScrollView({ child: this.list, hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC,
+      overlay_scrollbars: true, x_expand: true, y_expand: true }));
     this.drag = new PickerDrag(this.actor, host);
     this.pace.set(true, false);
     this.unwatch = catalog.watch(() => this.fill());
@@ -94,27 +85,16 @@ export class Picker {
   }
 
   private fill(): void {
-    const names = [...new Set(this.kinds.map(kind => kind.category()))];
-    if (!names.includes(this.category)) this.category = names[0] ?? '';
     const query = this.search.text.trim().toLocaleLowerCase();
-    this.categories.destroy_all_children();
-    for (const name of names) {
-      const button = new St.Button({ style_class: 'kestrel-widgets-category', child: new St.Label({ text: name, x_expand: true, x_align: Clutter.ActorAlign.START }),
-        accessible_name: name, can_focus: true, x_expand: true, checked: !query && name === this.category });
-      button.connect('clicked', () => {
-        this.category = name;
-        this.search.text = '';
-        this.fill();
-      });
-      this.categories.add_child(button);
+    const shown = this.kinds.filter(kind => `${kind.name()} ${kind.category()}`.toLocaleLowerCase().includes(query));
+    this.list.destroy_all_children();
+    for (const category of new Set(shown.map(kind => kind.category()))) {
+      this.list.add_child(new St.Label({ style_class: 'kestrel-widgets-picker-title', text: category }));
+      const shelf = new St.Widget({ style_class: 'kestrel-widgets-shelf-row',
+        layout_manager: new Clutter.FlowLayout({ column_spacing: SPACING * scaleFactor(), row_spacing: SPACING * scaleFactor(), snap_to_grid: false }) });
+      for (const kind of shown.filter(kind => kind.category() === category)) shelf.add_child(new Preview(kind, smallest(kind), this.pace, this.drag).actor);
+      this.list.add_child(shelf);
     }
-    const shown = query
-      ? this.kinds.filter(kind => `${kind.name()} ${kind.category()}`.toLocaleLowerCase().includes(query))
-      : this.kinds.filter(kind => kind.category() === this.category);
-    this.title.text = query ? '' : this.category;
-    this.title.visible = !query;
-    this.shelf.destroy_all_children();
-    for (const kind of shown) this.shelf.add_child(new Preview(kind, smallest(kind), this.pace, this.drag).actor);
-    if (!shown.length) this.shelf.add_child(new St.Label({ style_class: 'kestrel-widgets-picker-empty', text: t('widgets-search-nothing') }));
+    if (!shown.length) this.list.add_child(new St.Label({ style_class: 'kestrel-widgets-picker-empty', text: t('widgets-search-nothing') }));
   }
 }

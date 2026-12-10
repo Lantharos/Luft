@@ -4,9 +4,9 @@ import St from 'gi://St';
 import { scaleFactor } from '../../widgets/core/sizes.js';
 import type { Area } from '../toolbar.js';
 import { Popover } from './popover.js';
-import { Rings, type Outline } from './rings.js';
+import { areaOf, Rings, type Outline } from './rings.js';
 
-export type { Outline } from './rings.js';
+export { areaOf, type Outline } from './rings.js';
 export type Shown = 'hovered' | 'selected' | null;
 
 /** What a press on an editable thing does while the pointer moves, once it's clearly a drag. */
@@ -27,6 +27,8 @@ export interface Editable {
   outlines(): Outline[];
   hit(x: number, y: number, source: Clutter.Actor | null): boolean;
   options(): Options | null;
+  /** What a click does instead of picking it out. */
+  click?(): void;
   anchor?(x: number, y: number): Area;
   grab?(x: number, y: number, source: Clutter.Actor | null): Gesture | null;
   scroll?(step: 1 | -1): void;
@@ -114,7 +116,12 @@ export class Selection {
       this.host.cursor.set_cursor_type(press.editable.cursor);
       this.popover?.show();
     }
-    this.select(press.editable);
+    if (!press.dragging && press.editable.click) {
+      press.editable.click();
+      this.select(null);
+      return;
+    }
+    if (!press.dragging || press.editable === this.picked) this.select(press.editable);
   }
 
   /** Scrolls what's under the pointer a step up or down, gathering smooth scrolling into steps. */
@@ -173,7 +180,7 @@ export class Selection {
   place(): void {
     this.paintRings();
     if (!this.popover || !this.picked) return;
-    const anchor = this.picked.anchor?.(...this.pressPoint) ?? union(this.picked.outlines().map(({ area }) => area));
+    const anchor = this.picked.anchor?.(...this.pressPoint) ?? union(this.picked.outlines().map(areaOf));
     if (anchor) this.popover.place(this.host.toScreen(anchor), this.host.room());
   }
 

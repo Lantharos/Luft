@@ -1,21 +1,24 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { mainEdge, moveBar, type Edge } from '../../../../../../packages/web/ui/src/taskbar/arrangement/index';
-import type { Monitor } from '../../../core/stage/layout.js';
-import { t } from '../../../shared/i18n/index.js';
-import { glide } from '../../../shared/motion/motion.js';
-import type { PanelSet } from '../../panel/panels.js';
-import { taskbarArrangement } from '../../panel/preferences/arrangement.js';
-import { scaleFactor } from '../../widgets/core/sizes.js';
-import { deskBox } from '../lift/lift.js';
-import { KESTREL, settingsOf } from '../look/settings.js';
-import { Choices, column, iconButton, line, miniScreen, SCREEN, shape } from '../pictures.js';
-import { union, type Editable, type Gesture, type Options, type Outline, type Shown } from '../selection/selection.js';
+import { mainEdge, moveBar, type Edge } from '../../../../../../../packages/web/ui/src/taskbar/arrangement/index';
+import type { Monitor } from '../../../../core/stage/layout.js';
+import { t } from '../../../../shared/i18n/index.js';
+import { glide } from '../../../../shared/motion/motion.js';
+import type { PanelSet } from '../../../panel/panels.js';
+import { taskbarArrangement } from '../../../panel/preferences/arrangement.js';
+import { scaleFactor } from '../../../widgets/core/sizes.js';
+import { deskBox } from '../../lift/lift.js';
+import { KESTREL, settingsOf } from '../../look/settings.js';
+import { Choices, column, line, miniScreen, SCREEN, shape } from '../../pictures.js';
+import { areaOf, union, type Editable, type Gesture, type Options, type Outline, type Shown } from '../../selection/selection.js';
+import type { Area } from '../../toolbar.js';
+import { Arranging } from './arranging.js';
 
 const SIZES = { min: 40, max: 56 };
 const PILL = { long: 44, short: 6 };
 const REACH = 8;
+const SLIDE = 8;
 const inward: Record<Edge, [number, number]> = { bottom: [0, -1], top: [0, 1], left: [1, 0], right: [-1, 0] };
 
 type Style = 'bar' | 'floating' | 'separate';
@@ -35,14 +38,22 @@ function lookPicture(look: Look): St.Widget {
   return pill;
 }
 
-/** The taskbar: dragged to another edge, made thicker or thinner by its handle, and shaped in its options. */
+const overlaps = (a: Area, b: Area) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/**
+ * The taskbar: dragged to another edge, made thicker or thinner by its handle, and shaped in its options. Once it's
+ * picked, its islands and what's in them can be carried elsewhere on it.
+ */
 export class TaskbarEditable implements Editable {
   readonly cursor = Clutter.CursorType.GRAB;
   readonly handle = new St.Widget({ name: 'kestrel-customise-handle', reactive: true, visible: false, layout_manager: new Clutter.BinLayout() });
   private readonly pill = new St.Widget({ style_class: 'kestrel-customise-handle', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
   private readonly settings = settingsOf(KESTREL);
+  private readonly arranging: Arranging;
+  private picked = false;
 
-  constructor(private readonly panels: PanelSet, private readonly monitor: Monitor, private readonly arrange: () => void) {
+  constructor(private readonly panels: PanelSet, private readonly monitor: Monitor, layer: St.Widget, announcer: St.Widget) {
+    this.arranging = new Arranging(panels, monitor, layer, announcer);
     this.handle.add_child(this.pill);
     panels.primary.actor.connectObject('notify::allocation', () => this.placeHandle(), this.handle);
   }
@@ -53,18 +64,26 @@ export class TaskbarEditable implements Editable {
 
   outlines(): Outline[] {
     return this.panels.primary.islandSet.islands.filter(island => island.actor.mapped)
-      .map(island => ({ area: deskBox(island.actor), radius: island.actor.get_theme_node().get_border_radius(St.Corner.TOPLEFT) / scaleFactor() }));
+      .map(island => ({ of: island.actor, radius: island.actor.get_theme_node().get_border_radius(St.Corner.TOPLEFT) / scaleFactor() }));
   }
 
   hit(x: number, y: number, source: Clutter.Actor | null): boolean {
-    if (source === this.handle) return true;
-    const box = union(this.outlines().map(({ area }) => area));
+    if (source === this.handle || (this.picked && this.arranging.handles.islandAt(x, y))) return true;
+    const box = union(this.outlines().map(areaOf));
     return !!box && x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
   }
 
   show(shown: Shown): void {
     this.handle.visible = !!shown;
+    if (this.picked !== (shown === 'selected')) {
+      this.picked = shown === 'selected';
+      this.arranging.show(this.picked);
+    }
     this.placeHandle();
+  }
+
+  key(event: Clutter.Event): boolean {
+    return this.arranging.key(event);
   }
 
   private placeHandle(): void {
@@ -84,12 +103,27 @@ export class TaskbarEditable implements Editable {
       left: [box.x + box.width, middle.y - long / 2],
       right: [box.x - short, middle.y - long / 2],
     };
-    const [x, y] = position[this.edge];
+    const [x, y] = this.clearOfIslands(...position[this.edge], vertical);
     this.handle.set_position(Math.round(x), Math.round(y));
   }
 
+  private clearOfIslands(x: number, y: number, vertical: boolean): [number, number] {
+    const [width, height] = this.handle.get_size();
+    const taken = this.arranging.handles.areas;
+    const reach = vertical ? this.monitor.height : this.monitor.width;
+    for (let away = 0; away < reach; away += SLIDE) {
+      for (const along of [away, -away]) {
+        const spot = { x: vertical ? x : x + along, y: vertical ? y + along : y, width, height };
+        if (!taken.some(area => overlaps(area, spot))) return [spot.x, spot.y];
+      }
+    }
+    return [x, y];
+  }
+
   grab(x: number, y: number, source: Clutter.Actor | null): Gesture {
-    return source === this.handle ? this.resizing(x, y) : this.moving(x, y);
+    if (source === this.handle) return this.resizing(x, y);
+    const grip = this.picked ? this.arranging.gripAt(x, y) : null;
+    return grip ? this.arranging.carry(grip, x, y) : this.moving(x, y);
   }
 
   private resizing(fromX: number, fromY: number): Gesture {
@@ -135,16 +169,18 @@ export class TaskbarEditable implements Editable {
       style => this.settings.set_string('taskbar-style', style));
     const looks = new Choices<Look>(LOOKS.map(look => [look, lookPicture(look), t(`customise-taskbar-${look}`)]),
       look => this.settings.set_string('taskbar-look', look));
-    const arrange = iconButton('view-grid-symbolic', t('customise-taskbar-arrange'), this.arrange);
     const sync = () => {
       styles.sync(this.settings.get_string('taskbar-style') as Style);
       looks.sync(this.settings.get_string('taskbar-look') as Look);
     };
     sync();
-    return { actor: column(styles.actor, line(looks.actor, arrange)), sync };
+    const reset = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-reset', can_focus: true, label: t('customise-taskbar-reset'), y_align: Clutter.ActorAlign.CENTER });
+    reset.connect('clicked', () => this.arranging.resetToDefault());
+    return { actor: column(styles.actor, line(looks.actor, reset)), sync };
   }
 
   sync(): void {
+    if (this.picked) this.arranging.show(true);
     this.placeHandle();
   }
 }

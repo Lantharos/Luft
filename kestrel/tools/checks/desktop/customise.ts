@@ -62,6 +62,18 @@ async function wallpaper() {
   const chosen = background.get_string('picture-uri');
   click(others[0]);
   await eventually(() => background.get_string('picture-uri') !== chosen && !named('kestrel-customise-sheet'), 'picking one there sets it and closes the list');
+  require(background.get_string('picture-uri-dark') === background.get_string('picture-uri'), 'for both styles');
+  click(existing('kestrel-customise-wallpaper'));
+  await eventually(() => !!inPopover('More…'), 'the wallpaper shows its choices again');
+  click(inPopover('More…')!);
+  const again = await waitUntil(() => shown(named('kestrel-customise-sheet')) ? named('kestrel-customise-sheet') : null, 'More… opens every wallpaper again');
+  click(labelled('Dark', again)!);
+  const light = background.get_string('picture-uri');
+  await settled();
+  const lightName = Gio.File.new_for_uri(light).get_basename()!.replace(/\.[^.]+$/, '');
+  click(styled('kestrel-lock-choice', again).find(tile => !(tile as St.Button).checked && tile.accessible_name && tile.accessible_name !== lightName)!);
+  await eventually(() => background.get_string('picture-uri-dark') !== light && background.get_string('picture-uri') === light, 'Dark there sets only the dark wallpaper');
+  await waitUntil(() => !named('kestrel-customise-sheet'), 'and closes the list');
   scroll(Clutter.ScrollDirection.DOWN, wallpaperPoint());
   await eventually(() => background.get_string('picture-options') === 'scaled', 'scrolling down on the wallpaper fits it on the screen');
   scroll(Clutter.ScrollDirection.UP, wallpaperPoint());
@@ -177,6 +189,16 @@ async function text() {
   await capture('customise-fonts');
   click(styled('kestrel-customise-font-row', sheet).find(row => row.visible)!);
   await eventually(() => appearance.get_string('font-name').startsWith('Cantarell'), 'picking a font there sets everything in it');
+  for (let erased = 0; erased < 'cantarell'.length; erased++) press(Clutter.KEY_BackSpace);
+  click(labelled('Monospace', sheet)!);
+  await eventually(() => styled('kestrel-customise-font-row', sheet).some(row => row.visible) &&
+    !styled('kestrel-customise-font-row', sheet).some(row => row.visible && row.accessible_name === 'Cantarell'), 'Monospace lists only fonts for code');
+  await settled();
+  await capture('customise-fonts-monospace');
+  const code = styled('kestrel-customise-font-row', sheet).find(row => row.visible && !(row as St.Button).checked)!;
+  click(code);
+  await eventually(() => appearance.get_string('monospace-font-name').startsWith(code.accessible_name) && appearance.get_string('font-name').startsWith('Cantarell'),
+    'picking one there sets only the font for code');
   press(Clutter.KEY_Escape);
   await eventually(() => !named('kestrel-customise-sheet'), 'Escape closes the fonts');
   const scale = appearance.get_double('text-scaling-factor');
@@ -223,6 +245,15 @@ async function pointerSample() {
   await eventually(() => !!inPopover('Plume'), 'clicking it shows the cursor themes');
   await settled();
   await capture('customise-cursor');
+  click(inPopover('More…')!);
+  const sheet = await waitUntil(() => shown(named('kestrel-customise-sheet')) ? named('kestrel-customise-sheet') : null, 'More… shows every cursor theme');
+  require(!!labelled('Get more cursors', sheet), 'with the way to more');
+  await settled();
+  await capture('customise-cursors');
+  click(labelled('Plume', sheet)!);
+  await waitUntil(() => !named('kestrel-customise-sheet'), 'picking a theme there closes the list');
+  click(centerOf(sample));
+  await eventually(() => !!inPopover(`Pointer size ${size}`), 'the pointer shows its sizes again');
   click(inPopover(`Pointer size ${size}`)!);
   await eventually(() => appearance.get_int('cursor-size') === size, 'a size in its options sets the cursor to it');
   await deselect();
@@ -305,7 +336,7 @@ export async function run() {
   const before = {picture: background.get_string('picture-uri'), fit: background.get_string('picture-options'), style: shell.get_string('taskbar-style'),
     size: shell.get_int('taskbar-size'), arrangement: shell.get_value('taskbar-arrangement'), corners: shell.get_boolean('rounded-window-corners'),
     scale: appearance.get_double('text-scaling-factor'), cursor: appearance.get_int('cursor-size'), font: appearance.get_string('font-name'), icons: desktop.get_boolean('icons'), iconSize: desktop.get_string('size'),
-    look: look()};
+    look: look(), code: appearance.get_string('monospace-font-name'), dark: background.get_string('picture-uri-dark')};
   await standIn();
   const app = gjs('clients/windows/window.js');
   await waitForWindow('Kestrel window check');
@@ -330,7 +361,7 @@ export async function run() {
       shell.get_string('taskbar-style') === before.style && shell.get_int('taskbar-size') === before.size &&
       shell.get_value('taskbar-arrangement').equal(before.arrangement) && shell.get_boolean('rounded-window-corners') === before.corners &&
       appearance.get_double('text-scaling-factor') === before.scale && appearance.get_string('font-name') === before.font && desktop.get_boolean('icons') === before.icons && desktop.get_string('size') === before.iconSize &&
-      look() === before.look && appearance.get_int('cursor-size') === before.cursor,
+      look() === before.look && appearance.get_string('monospace-font-name') === before.code && background.get_string('picture-uri-dark') === before.dark && appearance.get_int('cursor-size') === before.cursor,
     'Cancel puts everything back as it was');
     await settled();
     require(workArea().equal(resting), 'and leaves the room windows and widgets get as it was');

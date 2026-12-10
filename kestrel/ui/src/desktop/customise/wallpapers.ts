@@ -63,17 +63,24 @@ export function currentWallpaper(): string {
   return settingsOf(BACKGROUND).get_string(isDark() ? 'picture-uri-dark' : 'picture-uri');
 }
 
-export function setWallpaper(file: Gio.File): void {
+export type Slot = 'both' | 'light' | 'dark';
+
+const SLOT_KEYS: Record<Exclude<Slot, 'both'>, { picture: string; live: string; focus: string }> = {
+  light: { picture: 'picture-uri', live: 'live-wallpaper', focus: 'wallpaper-focus' },
+  dark: { picture: 'picture-uri-dark', live: 'live-wallpaper-dark', focus: 'wallpaper-focus-dark' },
+};
+
+export function setWallpaper(file: Gio.File, slot: Slot = 'both'): void {
   const focus = focusOf(file);
+  const slots = slot === 'both' ? [SLOT_KEYS.light, SLOT_KEYS.dark] : [SLOT_KEYS[slot]];
   batch(KESTREL, kestrel => {
-    for (const key of ['live-wallpaper', 'live-wallpaper-dark', 'wallpaper-shuffle']) kestrel.set_string(key, '');
+    for (const key of [...slots.map(({ live }) => live), 'wallpaper-shuffle']) kestrel.set_string(key, '');
   });
   batch(BACKGROUND, background => {
-    background.set_string('picture-uri', file.get_uri());
-    background.set_string('picture-uri-dark', file.get_uri());
+    for (const { picture } of slots) background.set_string(picture, file.get_uri());
   });
   batch(KESTREL, kestrel => {
-    for (const key of ['wallpaper-focus', 'wallpaper-focus-dark']) {
+    for (const { focus: key } of slots) {
       if (focus) kestrel.set_value(key, new GLib.Variant('(dd)', focus));
       else kestrel.reset(key);
     }

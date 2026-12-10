@@ -434,6 +434,12 @@ customise-save = Save
 customise-corners = Window corners
 customise-wallpaper = Wallpaper
 customise-wallpapers = Wallpapers
+# Sets a wallpaper for both the light and the dark style.
+customise-wallpaper-both = Light and dark
+customise-font-interface = Interface
+customise-font-monospace = Monospace
+customise-cursors = Cursors
+customise-cursor-get = Get more cursors
 customise-more = More…
 customise-more-fonts = More fonts…
 customise-fonts = Fonts

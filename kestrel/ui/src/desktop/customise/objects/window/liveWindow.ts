@@ -66,6 +66,13 @@ export class LiveWindow implements Editable {
     this.place();
   }
 
+  /** Leaves Settings open once customising ends, when it was only standing in. */
+  keepStandIn(): void {
+    if (!this.standingIn || !this.window) return;
+    this.standingIn = false;
+    (this.window.get_compositor_private() as Meta.WindowActor).opacity = 255;
+  }
+
   close(): void {
     this.closed = true;
     if (this.standingIn) this.window?.delete(global.get_current_time());

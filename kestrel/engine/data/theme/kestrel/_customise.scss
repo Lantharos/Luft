@@ -76,6 +76,9 @@
 .kestrel-customise-sheet-list { padding: 4px 8px 8px; spacing: 4px; }
 .kestrel-customise-sheet-heading { padding: 14px 4px 6px; font-size: 14px; font-weight: 600; color: ink(0.8); }
 .kestrel-customise-font-list { spacing: 2px; }
+.kestrel-customise-sheet-tools { spacing: 10px; }
+.kestrel-customise-cursor-tile { width: 96px; height: 64px; border-radius: 12px; background-color: fill(0.06); }
+.kestrel-customise-cursor-more { padding: 0 14px; margin: 0 0 0 4px; }
 .kestrel-customise-search { width: 220px; padding: 7px 12px; spacing: 8px; border-radius: 999px; color: ink(); background-color: fill(0.08); caret-color: ink(); selection-background-color: -st-accent-color; selected-color: -st-accent-fg-color; }
 .kestrel-customise-search:focus { background-color: fill(0.12); }
 .kestrel-customise-search StLabel.hint-text { color: ink(0.5); }

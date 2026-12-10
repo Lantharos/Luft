@@ -9,6 +9,7 @@ import { Segments } from '../../auth/lockScreen/editor/pages/tiles.js';
 import { PHOTO_TYPES } from '../../auth/lockScreen/look/picture.js';
 import * as Main from '../../core/main.js';
 import { askFileChooser } from '../../shared/dbus/fileChooser.js';
+import { openSettings } from '../../system/settingsPages.js';
 import { t } from '../../shared/i18n/index.js';
 import { animateActor, Curve, Duration, stillMotion } from '../../shared/motion/motion.js';
 import type { DesktopIcons } from '../icons/desktopIcons.js';
@@ -17,12 +18,12 @@ import type { PanelSet } from '../panel/panels.js';
 import type { EditMode } from '../widgets/edit/editMode.js';
 import type { WidgetEditing } from '../widgets/desktop/desktopWidgets.js';
 import { scaleFactor } from '../widgets/core/sizes.js';
-import { DESKTOP, INTERFACE, settingsOf, Snapshot, watchLook } from './look/settings.js';
+import { DESKTOP, settingsOf, Snapshot, watchLook } from './look/settings.js';
 import { readApplied, restoreApplied } from './look/themes.js';
 import { type BackgroundFactory, deskBox, Lift } from './lift/lift.js';
 import { DesktopIconsEditable } from './objects/desktopIcons.js';
 import { TaskbarEditable } from './objects/taskbar/taskbar.js';
-import { familyOf, setFamily, TextEditable } from './objects/text.js';
+import { TextEditable } from './objects/text.js';
 import { WallpaperEditable } from './objects/wallpaper/wallpaper.js';
 import { WallpaperButton } from './objects/wallpaper/wallpaperButton.js';
 import { CornerKnob } from './objects/window/cornerKnob.js';
@@ -31,6 +32,7 @@ import { LiveWindow } from './objects/window/liveWindow.js';
 import { ColourChoices, type ColourSource } from './colour/colourChoices.js';
 import { Floating, type FloatingKind } from './selection/floating.js';
 import { Selection, type Options } from './selection/selection.js';
+import { cursorLibrary } from './sheets/cursorLibrary.js';
 import { fontLibrary } from './sheets/fontLibrary.js';
 import type { Sheet } from './sheets/sheet.js';
 import { wallpaperLibrary } from './sheets/wallpaperLibrary.js';
@@ -99,7 +101,7 @@ export class Customise {
     this.lift = new Lift(host.uiGroup, this.monitor, host.createBackground);
     this.window = new LiveWindow(this.monitor);
     this.knob = new CornerKnob(this.window);
-    this.pointer = new CursorSample(this.window);
+    this.pointer = new CursorSample(this.window, () => this.openSheet(cursorLibrary(() => this.closeSheet(), () => this.toSettings())));
     this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer);
     const desktop = settingsOf(DESKTOP);
     this.wallpaper = new WallpaperEditable(this.monitor, {
@@ -114,7 +116,7 @@ export class Customise {
         toggle: () => desktop.set_boolean('icons', !desktop.get_boolean('icons')),
       },
     });
-    const fonts = () => this.openSheet(fontLibrary(familyOf(settingsOf(INTERFACE).get_string('font-name')), setFamily));
+    const fonts = () => this.openSheet(fontLibrary());
     this.selection = new Selection([
       new TextEditable(() => [host.panels.primary.elements.clockButton], fonts, (x, y, source) => this.taskbar.grab(x, y, source)),
       this.knob,
@@ -359,6 +361,12 @@ export class Customise {
     else if (this.selection.selected) this.selection.select(null);
     else this.cancel();
     return Clutter.EVENT_STOP;
+  }
+
+  private toSettings(): void {
+    this.window.keepStandIn();
+    this.finish();
+    openSettings('appearance');
   }
 
   finish(): void {

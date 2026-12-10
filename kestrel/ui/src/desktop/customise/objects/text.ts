@@ -23,10 +23,12 @@ function installed(current: string): string[] {
   return [current, ...suggested].slice(0, SHOWN);
 }
 
-/** Sets everything in another font, keeping the size it's set at. */
-export function setFamily(family: string): void {
+export type FontSlot = 'font-name' | 'monospace-font-name';
+
+/** Sets the interface or monospace font to another family, keeping the size it's set at. */
+export function setFamily(family: string, slot: FontSlot = 'font-name'): void {
   const settings = settingsOf(INTERFACE);
-  settings.set_string('font-name', `${family} ${sizeOf(settings.get_string('font-name'))}`);
+  settings.set_string(slot, `${family} ${sizeOf(settings.get_string(slot))}`);
 }
 
 /** The text everything is set in, picked on the clock: scrolled to make it larger or smaller, and set in another font from its options. Dragging the clock carries it along the taskbar. */

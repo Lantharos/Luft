@@ -8,7 +8,7 @@ import { GridDrag } from './drag.js';
 import { SearchResults } from '../../search/results/searchResults.js';
 import type { SearchItem, SearchView } from '../../search/item.js';
 import { appKey } from '../../../shared/apps/launchHistory.js';
-import { animateActor, Curve, Duration, liftIcon } from '../../../shared/motion/motion.js';
+import { animateActor, Curve, Duration, pressable } from '../../../shared/motion/motion.js';
 import { appIcon } from '../../../appearance/icons/appIcons.js';
 import type { ContextMenus, MenuEntry } from '../../../desktop/menus/contextMenus.js';
 import { t } from '../../../shared/i18n/index.js';
@@ -281,7 +281,7 @@ export class GustGrid {
     button.connect('key-focus-in', () => this.reveal(button));
     const kind = app && appKind(app, label);
     if (kind) this.hint.bind(button, () => kind);
-    liftIcon(button, icon);
+    pressable(button, icon);
     button.connect('clicked', () => {
       if (this.drag.active) return;
       if (folder) { this.folder = id; this.render(true); }

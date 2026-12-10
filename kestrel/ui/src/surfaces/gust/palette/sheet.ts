@@ -12,7 +12,7 @@ import { appKey, launchHistory } from '../../../shared/apps/launchHistory.js';
 import { appName } from '../../../shared/apps/names.js';
 import { t } from '../../../shared/i18n/index.js';
 import { FillLayout } from '../../../shared/layout/fill.js';
-import { liftIcon } from '../../../shared/motion/motion.js';
+import { pressable } from '../../../shared/motion/motion.js';
 import { searchTerms } from '../../search/providers/apps.js';
 import { query, rank, searchable, type Searchable } from '../../search/ranking.js';
 import { CenteredColumnLayout } from '../panel/cells.js';
@@ -167,7 +167,7 @@ export class AppSheet {
       layout_manager: new FillLayout(), accessible_name: name, track_hover: true,
     });
     const cell: Cell = searchable({ app, title: name, actor, icon, categories: categoriesOf(app), loaded: false }, key, name, searchTerms(app));
-    liftIcon(actor, icon);
+    pressable(actor, icon);
     actor.connect('clicked', () => this.launch(cell.app));
     actor.connect('motion-event', () => {
       if (this.highlighted !== cell) this.highlight(cell);

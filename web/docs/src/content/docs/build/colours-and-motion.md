@@ -96,7 +96,7 @@ actor.ease({translation_x: target, spring: Spring.smooth, velocity: releaseSpeed
 - A new `ease()` on a property with a running spring starts from the current position with the current speed, so something closed half-way through opening turns around smoothly.
 - `velocity` is the starting speed in the property's units per second, such as a finger's at release. A spring keeps a property inside its range, so opacity thrown toward 0 rests at 0.
 - The shell adds three springs of its own: `press` (140 ms) for going down under a pointer or finger, `release` (260 ms, bounce 0.3) for springing back, and `arrive` (320 ms, bounce 0.35) for the small overshoot of something that appears, such as a notification banner.
-- `pressable(button, actor)` squeezes `actor` while `button` is held, as deep as the apps' presses in `Feedback` but rounded to whole device pixels, and springs it back on release. `liftIcon()` does the same for app icons, which also lift under the pointer.
+- `pressable(button, actor)` squeezes `actor` while `button` is held, as deep as the apps' presses in `Feedback` but rounded to whole device pixels, and springs it back on release.
 - `moveRows(container, change)` runs `change` and slides every row that moved to its new place, using only translation. `stagger(surface, direction)` brings a surface's content in a beat after the surface itself, part by part, with the timing in `Feedback`.
 - Work that follows a window opening or closing, such as refreshing the taskbar, waits for the motion to end through `afterMotion()`.
 

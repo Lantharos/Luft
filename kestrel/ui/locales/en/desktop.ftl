@@ -269,6 +269,8 @@ widgets-photo-one = One photo
 widgets-photo-photos = Photos
 widgets-photo-choose-folder = Choose a folder
 widgets-photo-choose-photo = Choose a photo
+# Button showing no photo is picked yet; opens a file chooser
+widgets-photo-pick = Choose a photo…
 widgets-photo-every = Next photo
 widgets-photo-every-5 = Every 5 minutes
 widgets-photo-every-30 = Every 30 minutes

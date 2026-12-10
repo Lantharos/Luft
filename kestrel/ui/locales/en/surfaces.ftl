@@ -143,9 +143,9 @@ gust-search-power-off-keywords = shut down, shutdown, turn off computer, power d
 # Session actions, shown as buttons in Gust and as search results; "Lock" is a verb
 quick-settings-lock = Lock
 quick-settings-suspend = Sleep
-quick-settings-log-out = Sign out
-quick-settings-restart = Restart
-quick-settings-power-off = Power off
+quick-settings-log-out = Sign out…
+quick-settings-restart = Restart…
+quick-settings-power-off = Power off…
 quick-settings-screenshot = Screenshot
 quick-settings-settings = Settings
 quick-settings-battery = Battery

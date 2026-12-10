@@ -53,7 +53,7 @@ async function checkPowerMenu() {
   require(besideItsButton(gust, named('Gust', named('kestrel-panel')!)!), 'Gust opens beside its button');
   const footer = gust.get_last_child()!;
   click(footer.get_last_child()!);
-  const sessionActions = () => named('Power off', footer)?.get_parent();
+  const sessionActions = () => named('Power off…', footer)?.get_parent();
   await eventually(() => sessionActions()?.visible, 'the power button shows the session actions');
   await capture('power-menu');
   press(Clutter.KEY_Escape);

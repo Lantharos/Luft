@@ -35,7 +35,7 @@ When Windows or another system is on the computer, Luft's boot menu shows itself
 - Windows and other systems on the computer
 - **Firmware settings**, when the firmware supports it
 
-From a running Luft, holding <kbd>Alt</kbd> in the Restart dialog shows **Boot Options**, which restarts into the menu.
+From a running Luft, holding <kbd>Alt</kbd> in the Restart dialog shows **Restart to startup options**, which restarts into the menu.
 
 ## Something broke after an update
 

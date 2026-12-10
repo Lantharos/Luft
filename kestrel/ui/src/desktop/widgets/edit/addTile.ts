@@ -15,7 +15,6 @@ export class AddTile {
     content.add_child(new St.Icon({ icon_name: 'list-add-symbolic', style_class: 'kestrel-widgets-add-icon', x_align: Clutter.ActorAlign.CENTER }));
     content.add_child(new St.Label({ text: t('customise-add-widget'), x_align: Clutter.ActorAlign.CENTER }));
     this.actor.set_child(content);
-    this.actor.set_cursor_type(Clutter.CursorType.POINTER);
     this.actor.connect('clicked', opened);
   }
 

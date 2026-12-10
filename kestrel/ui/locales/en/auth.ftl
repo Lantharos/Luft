@@ -211,7 +211,7 @@ end-session-busy-apps = Some apps are busy or have unsaved work
 end-session-other-users = Other people are signed in
 end-session-cancel = Cancel
 # Button shown in place of Restart while Alt is held; restarts into the boot menu
-end-session-boot-options = Startup options
+end-session-boot-options = Restart to startup options
 # A user signed in from another computer, for example over SSH. $userName is their name
 end-session-remote-user = { $userName } (remote)
 # A user signed in on a text console. $userName is their name

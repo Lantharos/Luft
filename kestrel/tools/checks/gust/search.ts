@@ -121,7 +121,7 @@ async function checkToggles() {
 
 async function checkSession() {
   search('reboot');
-  await eventually(() => row('action:can-restart') && titleOf(row('action:can-restart')!) === 'Restart', 'reboot finds Restart');
+  await eventually(() => row('action:can-restart') && titleOf(row('action:can-restart')!) === 'Restart…', 'reboot finds Restart');
   search('shut down');
   await eventually(() => row('action:can-power-off'), 'shut down finds Power off');
 
@@ -133,7 +133,7 @@ async function checkSession() {
 
   await openGust();
   search('sign out');
-  await eventually(() => row('action:can-logout') && titleOf(row('action:can-logout')!) === 'Sign out', 'sign out finds Sign out');
+  await eventually(() => row('action:can-logout') && titleOf(row('action:can-logout')!) === 'Sign out…', 'sign out finds Sign out');
   row('action:can-logout')!.emit('clicked', 1);
   try {
     await eventually(() => Main.modalCount > 0, 'logging out from search still asks first');

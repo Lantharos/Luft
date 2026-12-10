@@ -29,7 +29,7 @@ export const photosField: FieldEditor<Extract<OptionField, { type: 'photos' }>> 
   const pick = new St.Button({ style_class: 'kestrel-widgets-option-item', child: content, can_focus: true, x_expand: true });
   const show = () => {
     const path = choice.source === 'folder' ? choice.folder || picturesFolder() : choice.photo;
-    name.text = path ? GLib.path_get_basename(path) : t('widgets-photo-choose-photo');
+    name.text = path ? GLib.path_get_basename(path) : t('widgets-photo-pick');
     pick.accessible_name = name.text;
   };
   const update = (patch: Partial<PhotoChoice>) => {

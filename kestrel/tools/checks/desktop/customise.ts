@@ -6,6 +6,7 @@ import {customise} from 'resource:///com/lantharos/kestrel/kestrel.js';
 import {existing, labelled, named, shown, styled} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {centerOf, click, drag, moveTo, press, scroll, type, type Point} from '../lib/input/input.js';
+import {gjs, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {settled, waitUntil} from '../lib/wait.js';
 
@@ -68,8 +69,12 @@ async function wallpaper() {
 }
 
 async function taskbar() {
+  await eventually(() => shown(named('kestrel-customise-handle')), 'the taskbar has a handle on its inner edge');
+  const size = shell.get_int('taskbar-size');
+  const [x, y] = centerOf(existing('kestrel-customise-handle'));
+  await drag([x, y], [x, y - 40]);
+  await eventually(() => shell.get_int('taskbar-size') > size, 'dragging the handle makes the taskbar thicker');
   moveTo(island());
-  await eventually(() => shown(named('kestrel-customise-handle')), 'pointing at the taskbar shows its handle');
   await settled();
   await capture('customise-taskbar-hover');
   click(island());
@@ -78,10 +83,6 @@ async function taskbar() {
   await eventually(() => shell.get_string('taskbar-style') === 'floating', 'the taskbar can float');
   await settled();
   await capture('customise-taskbar');
-  const size = shell.get_int('taskbar-size');
-  const [x, y] = centerOf(existing('kestrel-customise-handle'));
-  await drag([x, y], [x, y - 40]);
-  await eventually(() => shell.get_int('taskbar-size') > size, 'dragging the handle makes the taskbar thicker');
   const arranged = shell.get_value('taskbar-arrangement');
   await drag(centerOf(styled('kestrel-arrange-handle', customising()!).find(shown)!), [global.stage.width / 2, 40]);
   await eventually(() => !shell.get_value('taskbar-arrangement').equal(arranged), 'dragging an island by its handle moves it to another spot');
@@ -95,22 +96,26 @@ async function taskbar() {
   await capture('customise-taskbar-left');
 }
 
-async function sampleWindow() {
+function overlaps(a: Clutter.Actor, b: Clutter.Actor): boolean {
+  const [[ax, ay], [aw, ah], [bx, by], [bw, bh]] = [a.get_transformed_position(), a.get_transformed_size(), b.get_transformed_position(), b.get_transformed_size()];
+  return ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
+}
+
+async function liveWindow() {
   const window = existing('kestrel-customise-window');
+  require(window.get_children().some(child => child instanceof Clutter.Clone), 'the app in front is drawn live while customising');
+  require(!overlaps(existing('kestrel-widgets-add'), window), 'the tile for adding a widget keeps clear of it');
   click(centerOf(window));
   await settled();
-  require(!popover(), 'clicking the sample window picks nothing');
+  require(!popover(), 'clicking the app picks nothing');
   await capture('customise-window');
-  const knob = () => existing('kestrel-customise-corner-knob');
-  click(knob());
-  await eventually(() => !shell.get_boolean('rounded-window-corners'), 'clicking the corner knob squares every window');
-  click(knob());
-  await eventually(() => shell.get_boolean('rounded-window-corners'), 'and clicking it again rounds them');
-  const [x, y] = centerOf(knob());
-  await drag([x, y], [x - 40, y - 40]);
-  await eventually(() => !shell.get_boolean('rounded-window-corners'), 'pulling the corner out squares them too');
-  await drag(centerOf(knob()), [x + 30, y + 30]);
-  await eventually(() => shell.get_boolean('rounded-window-corners'), 'and pushing it in rounds them again');
+  click(existing('kestrel-customise-corner-knob'));
+  await eventually(() => !!inPopover('Square'), 'clicking the corner knob offers round or square corners');
+  click(inPopover('Square')!);
+  await eventually(() => !shell.get_boolean('rounded-window-corners'), 'Square squares every window');
+  click(inPopover('Round')!);
+  await eventually(() => shell.get_boolean('rounded-window-corners'), 'and Round rounds them again');
+  await deselect();
 }
 
 async function text() {
@@ -149,10 +154,6 @@ async function icons() {
   click(inPopover('Large icons')!);
   await eventually(() => desktop.get_string('size') === 'large', 'icons grow from their options');
   const add = existing('kestrel-widgets-add');
-  const overlaps = (a: Clutter.Actor, b: Clutter.Actor) => {
-    const [[ax, ay], [aw, ah], [bx, by], [bw, bh]] = [a.get_transformed_position(), a.get_transformed_size(), b.get_transformed_position(), b.get_transformed_size()];
-    return ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
-  };
   await eventually(() => !styled('kestrel-desktop-icon').some(icon => icon.mapped && overlaps(icon, add)), 'icons keep clear of the tile for adding a widget');
   await settled();
   await capture('customise-icons');
@@ -183,11 +184,17 @@ export async function run() {
   const before = {picture: background.get_string('picture-uri'), fit: background.get_string('picture-options'), style: shell.get_string('taskbar-style'),
     size: shell.get_int('taskbar-size'), arrangement: shell.get_value('taskbar-arrangement'), corners: shell.get_boolean('rounded-window-corners'),
     scale: appearance.get_double('text-scaling-factor'), font: appearance.get_string('font-name'), icons: desktop.get_boolean('icons'), iconSize: desktop.get_string('size')};
+  const app = gjs('clients/windows/window.js');
+  await waitForWindow('Kestrel window check');
+  await settled();
+  const workArea = () => global.workspace_manager.get_active_workspace().get_work_area_for_monitor(global.display.get_primary_monitor());
+  const resting = workArea();
   try {
     await open();
+    require(workArea().equal(resting), 'lifting the desktop leaves the room windows and widgets get as it was');
     await wallpaper();
     await taskbar();
-    await sampleWindow();
+    await liveWindow();
     await text();
     await icons();
     await themes();
@@ -199,7 +206,10 @@ export async function run() {
       shell.get_value('taskbar-arrangement').equal(before.arrangement) && shell.get_boolean('rounded-window-corners') === before.corners &&
       appearance.get_double('text-scaling-factor') === before.scale && appearance.get_string('font-name') === before.font && desktop.get_boolean('icons') === before.icons && desktop.get_string('size') === before.iconSize,
     'Cancel puts everything back as it was');
+    await settled();
+    require(workArea().equal(resting), 'and leaves the room windows and widgets get as it was');
   } finally {
     if (customising()) press(Clutter.KEY_Escape);
+    await stop(app);
   }
 }

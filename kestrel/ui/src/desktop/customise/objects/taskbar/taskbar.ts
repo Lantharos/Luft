@@ -16,7 +16,7 @@ import type { Area } from '../../toolbar.js';
 import { Arranging } from './arranging.js';
 
 const SIZES = { min: 40, max: 56 };
-const PILL = { long: 44, short: 6 };
+const PILL = { long: 56, short: 10 };
 const REACH = 8;
 const SLIDE = 8;
 const inward: Record<Edge, [number, number]> = { bottom: [0, -1], top: [0, 1], left: [1, 0], right: [-1, 0] };
@@ -46,8 +46,8 @@ const overlaps = (a: Area, b: Area) => a.x < b.x + b.width && b.x < a.x + a.widt
  */
 export class TaskbarEditable implements Editable {
   readonly cursor = Clutter.CursorType.GRAB;
-  readonly handle = new St.Widget({ name: 'kestrel-customise-handle', reactive: true, visible: false, layout_manager: new Clutter.BinLayout() });
-  private readonly pill = new St.Widget({ style_class: 'kestrel-customise-handle', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
+  readonly handle = new St.Widget({ name: 'kestrel-customise-handle', reactive: true, layout_manager: new Clutter.BinLayout() });
+  private readonly pill = new St.Widget({ style_class: 'kestrel-customise-grabber', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
   private readonly settings = settingsOf(KESTREL);
   private readonly arranging: Arranging;
   private picked = false;
@@ -56,6 +56,7 @@ export class TaskbarEditable implements Editable {
     this.arranging = new Arranging(panels, monitor, layer, announcer);
     this.handle.add_child(this.pill);
     panels.primary.actor.connectObject('notify::allocation', () => this.placeHandle(), this.handle);
+    this.placeHandle();
   }
 
   private get edge(): Edge {
@@ -74,7 +75,8 @@ export class TaskbarEditable implements Editable {
   }
 
   show(shown: Shown): void {
-    this.handle.visible = !!shown;
+    if (shown) this.pill.add_style_pseudo_class('hover');
+    else this.pill.remove_style_pseudo_class('hover');
     if (this.picked !== (shown === 'selected')) {
       this.picked = shown === 'selected';
       this.arranging.show(this.picked);
@@ -87,7 +89,6 @@ export class TaskbarEditable implements Editable {
   }
 
   private placeHandle(): void {
-    if (!this.handle.visible) return;
     const box = deskBox(this.panels.primary.actor);
     const vertical = this.edge === 'left' || this.edge === 'right';
     const scale = scaleFactor();

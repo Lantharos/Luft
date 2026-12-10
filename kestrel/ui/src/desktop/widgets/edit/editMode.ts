@@ -23,6 +23,8 @@ export interface EditHost {
   toDesk(x: number, y: number): [number, number];
   openOptions(id: string): void;
   pickerArea(): Rect;
+  /** What else on the desktop new widgets keep clear of while editing. */
+  avoided(): Rect[];
   done(): void;
 }
 
@@ -157,7 +159,7 @@ export class EditMode {
 
   private firstFree(size: WidgetSize) {
     for (const board of this.boards) {
-      const cell = board.fits(size) ? board.nearestFree({ column: 0, row: 0 }, size, this.others()) : null;
+      const cell = board.fits(size) ? board.nearestFree({ column: 0, row: 0 }, size, [...this.others(), ...this.host.avoided()]) : null;
       if (cell) return { board, cell };
     }
     return null;

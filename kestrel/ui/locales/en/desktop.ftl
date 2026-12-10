@@ -367,12 +367,6 @@ customise-save-theme = Save as theme
 customise-theme-name = Theme name
 customise-save = Save
 # The title of the sample window that stands in for every app's while customising.
-customise-sample-title = Pictures
-customise-sample-home = Home
-customise-sample-desktop = Desktop
-customise-sample-documents = Documents
-customise-sample-downloads = Downloads
-customise-sample-music = Music
 # Knob on the sample window's corner that switches windows between round and square corners.
 customise-corners = Window corners
 customise-wallpaper = Wallpaper

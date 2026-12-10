@@ -39,7 +39,7 @@ On plain widgets, the text sits on the wallpaper with a soft shadow. Kestrel rea
 
 ## Placement
 
-`com.lantharos.kestrel.widgets` keeps `placed`, a JSON list of widgets with their id, kind, size, options, the display's connector, the cell they start on and their `material`, `glass` or `plain`. Changing the material only swaps the widget's tile; its content isn't drawn again. A display's grid is centred in its work area. Widgets on a display that's gone show on the main display meanwhile, and a widget whose cells are taken moves to the nearest free ones, without changing what's kept.
+`com.lantharos.kestrel.widgets` keeps `placed`, a JSON list of widgets with their id, kind, size, options, the display's connector, the cell they start on and their `material`, `glass` or `plain`. Changing the material only swaps the widget's tile; its content isn't drawn again. A display's grid starts a small margin in from the corner of its work area where reading starts. Widgets on a display that's gone show on the main display meanwhile, and a widget whose cells are taken moves to the nearest free ones, without changing what's kept.
 
 Desktop icons share the work area and keep clear of the cells widgets cover. `DesktopWidgets.rects` lists them, and the icons place themselves again when it changes.
 

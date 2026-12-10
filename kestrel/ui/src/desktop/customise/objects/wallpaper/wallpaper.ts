@@ -108,7 +108,11 @@ export class WallpaperEditable implements Editable {
       row.add_child(tile);
       void thumbnailOf(file, TILE).then(thumbnail => thumbnail && picture.show(thumbnail));
     }
-    const more = new St.Button({ style_class: 'kestrel-customise-more', can_focus: true, label: t('customise-more'), width: TILE.width, height: TILE.height, y_align: Clutter.ActorAlign.START });
+    const morePicture = new Picture(TILE).actor;
+    morePicture.layout_manager = new Clutter.BinLayout();
+    morePicture.add_child(new St.Label({ style_class: 'kestrel-customise-more-label', text: t('customise-more'), x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER }));
+    const more = choice(morePicture);
+    more.accessible_name = t('customise-more');
     more.connect('clicked', () => this.host.library());
     row.add_child(more);
     const fits = new Choices<Fit>(FITS.map(([fit, drawn, name]) => [fit, fitPicture(drawn()), t(name)]), fit => this.background.set_string('picture-options', fit));

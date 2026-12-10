@@ -45,6 +45,7 @@
 .kestrel-customise-font-more { font-size: 14px; color: ink(0.72); }
 .kestrel-customise-more { border-radius: 12px; font-size: 13px; font-weight: 500; color: ink(0.8); background-color: fill(0.08); transition-duration: $motion-tap; }
 .kestrel-customise-more:hover { background-color: fill(0.14); }
+.kestrel-customise-more-label { font-size: 13px; font-weight: 500; color: ink(0.8); }
 .kestrel-customise-reset { padding: 8px 14px; border-radius: 999px; }
 
 .kestrel-customise-wallpaper { padding: 2px; border: 2px solid transparent; border-radius: 14px; transition-duration: $motion-tap; }
@@ -61,17 +62,10 @@
 .kestrel-customise-search:focus { background-color: fill(0.12); }
 .kestrel-customise-search StLabel.hint-text { color: ink(0.5); }
 
-.kestrel-customise-window { color: ink(); background-color: pick(rgba(246, 246, 243, 0.86), rgba(20, 20, 19, 0.8)); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.32); }
-.kestrel-customise-window-bar { padding: 8px 10px 6px 18px; spacing: 2px; }
-.kestrel-customise-window-title { font-size: 13px; font-weight: 600; }
-.kestrel-customise-window-button { padding: 6px; color: ink(0.55); }
-.kestrel-customise-window-body { padding: 0 6px 6px 10px; spacing: 10px; }
-.kestrel-customise-window-sidebar { width: 168px; spacing: 1px; }
-.kestrel-customise-window-row { padding: 7px 10px; spacing: 10px; border-radius: 9px; font-size: 13px; color: ink(0.78); }
-.kestrel-customise-window-row-chosen { color: ink(); background-color: st-transparentize(-st-accent-color, 0.78); }
-.kestrel-customise-window-content { padding: 14px; background-color: pick(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.22)); }
-.kestrel-customise-window-item { spacing: 6px; }
-.kestrel-customise-window-name { font-size: 12px; color: ink(0.75); }
+
+.kestrel-customise-corner-frame { width: 46px; height: 46px; }
+.kestrel-customise-corner { width: 22px; height: 22px; margin: 12px 0 0 12px; border-top: 3px solid ink(0.85); border-left: 3px solid ink(0.85); }
+.kestrel-customise-corner-round { border-radius: 16px 0 0 0; }
 
 .kestrel-customise-knob {
   border-radius: 999px;
@@ -85,10 +79,12 @@
 .kestrel-customise-save-theme { min-width: 320px; spacing: 8px; }
 .kestrel-customise-name { padding: 8px 14px; border-radius: 999px; }
 
-.kestrel-customise-handle {
+.kestrel-customise-grabber {
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.9);
+  border: 2px solid #ffffff;
+  background-color: -st-accent-color;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  &:hover { background-color: st-lighten(-st-accent-color, 8%); }
 }
 
 .kestrel-edit-ring {

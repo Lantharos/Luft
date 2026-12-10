@@ -67,7 +67,7 @@ export const LayoutManager = GObject.registerClass({
   private primaryMonitorReadyResolver: (() => void) | null = null;
   private currentKeyboardIndex = -1;
   private startingUp = true;
-  private readonly chrome = new ChromeTracker(actor => this.findMonitorForActor(actor));
+  private readonly chrome = new ChromeTracker((x, y, width, height) => this.findMonitorForIndex(this.findIndexForRect(x, y, width, height)));
   private readonly inputPanelGroup: Clutter.Actor;
   readonly desktopLayer: Meta.BackgroundGroup;
   private readonly bgGroup: Meta.BackgroundGroup;

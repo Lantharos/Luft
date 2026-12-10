@@ -1,5 +1,6 @@
 import type Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import Mtk from 'gi://Mtk';
 
@@ -32,11 +33,24 @@ function strutSide(monitor: Monitor, x1: number, y1: number, x2: number, y2: num
   return null;
 }
 
+/** Where an actor sits on the stage when the interface isn't zoomed or lifted, so struts stay put while it is. */
+function restingBox(actor: Clutter.Actor): { x: number; y: number; width: number; height: number } {
+  let top = actor;
+  while (top.get_parent() && top.get_parent() !== global.stage) top = top.get_parent()!;
+  const corner = (x: number, y: number) => {
+    const point = top === actor ? new Graphene.Point3D({ x, y, z: 0 }) : actor.apply_relative_transform_to_point(top, new Graphene.Point3D({ x, y, z: 0 }));
+    return [point.x + top.x, point.y + top.y];
+  };
+  const [x1, y1] = corner(0, 0);
+  const [x2, y2] = corner(actor.width, actor.height);
+  return { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
+}
+
 export class ChromeTracker {
   private readonly trackedActors: TrackedActor[] = [];
   private updateRegionIdle = 0;
 
-  constructor(private readonly findMonitorForActor: (actor: Clutter.Actor) => Monitor | null) {}
+  constructor(private readonly monitorForRect: (x: number, y: number, width: number, height: number) => Monitor | null) {}
 
   track(actor: Clutter.Actor, options: ChromeOptions = {}): void {
     if (this.findActor(actor) !== -1) throw new Error('trying to re-track existing chrome actor');
@@ -85,15 +99,14 @@ export class ChromeTracker {
     for (const actorData of this.trackedActors) {
       if (!actorData.affectsStruts) continue;
 
-      const monitor = this.findMonitorForActor(actorData.actor);
+      const box = restingBox(actorData.actor);
+      const monitor = this.monitorForRect(box.x, box.y, box.width, box.height);
       if (!monitor) continue;
 
-      const [tx, ty] = actorData.actor.get_transformed_position();
-      const [tw, th] = actorData.actor.get_transformed_size();
-      const x = Math.round(tx);
-      const y = Math.round(ty);
-      const w = Math.round(tw);
-      const h = Math.round(th);
+      const x = Math.round(box.x);
+      const y = Math.round(box.y);
+      const w = Math.round(box.width);
+      const h = Math.round(box.height);
 
       const x1 = Math.max(x, 0);
       const x2 = Math.min(x + w, global.screen_width);

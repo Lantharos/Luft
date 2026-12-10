@@ -4,11 +4,11 @@ import type { WidgetSize } from '../core/types.js';
 export interface Rect { x: number; y: number; width: number; height: number; }
 export interface Cell { column: number; row: number; }
 
-const MARGIN = 40;
+const MARGIN = 24;
 
 export const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-/** The cells widgets snap to on one display, centred in the area windows use. */
+/** The cells widgets snap to on one display, from the corner of the area windows use where reading starts. */
 export class Board {
   readonly columns: number;
   readonly rows: number;
@@ -23,8 +23,9 @@ export class Board {
     const margin = MARGIN * scale;
     this.columns = Math.max(1, Math.floor((area.width - 2 * margin + GAP * scale) / this.pitch));
     this.rows = Math.max(1, Math.floor((area.height - 2 * margin + GAP * scale) / this.pitch));
-    this.left = area.x + Math.round((area.width - (this.columns * this.pitch - GAP * scale)) / 2);
-    this.top = area.y + Math.round((area.height - (this.rows * this.pitch - GAP * scale)) / 2);
+    const width = this.columns * this.pitch - GAP * scale;
+    this.left = Math.round(rightToLeft ? area.x + area.width - margin - width : area.x + margin);
+    this.top = Math.round(area.y + margin);
   }
 
   private columnX(column: number, span: Span): number {

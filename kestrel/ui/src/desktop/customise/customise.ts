@@ -19,14 +19,14 @@ import type { WidgetEditing } from '../widgets/desktop/desktopWidgets.js';
 import { scaleFactor } from '../widgets/core/sizes.js';
 import { DESKTOP, INTERFACE, settingsOf, Snapshot, watchLook } from './look/settings.js';
 import { readApplied, restoreApplied } from './look/themes.js';
-import { type BackgroundFactory, Lift } from './lift/lift.js';
+import { type BackgroundFactory, deskBox, Lift } from './lift/lift.js';
 import { DesktopIconsEditable } from './objects/desktopIcons.js';
 import { TaskbarEditable } from './objects/taskbar/taskbar.js';
 import { familyOf, setFamily, TextEditable } from './objects/text.js';
 import { WallpaperEditable } from './objects/wallpaper/wallpaper.js';
 import { WallpaperButton } from './objects/wallpaper/wallpaperButton.js';
 import { CornerKnob } from './objects/window/cornerKnob.js';
-import { SampleWindow } from './objects/window/sampleWindow.js';
+import { LiveWindow } from './objects/window/liveWindow.js';
 import { Floating } from './selection/floating.js';
 import { Selection } from './selection/selection.js';
 import { fontLibrary } from './sheets/fontLibrary.js';
@@ -57,7 +57,7 @@ const isMotion = (type: Clutter.EventType) => type === Clutter.EventType.MOTION 
 const isRelease = (type: Clutter.EventType) => type === Clutter.EventType.BUTTON_RELEASE || type === Clutter.EventType.TOUCH_END || type === Clutter.EventType.TOUCH_CANCEL;
 
 /**
- * Customising the desktop and the lock screen in place: windows step aside, a sample window stands in for them, and
+ * Customising the desktop and the lock screen in place: windows step aside, the app in front stays drawn live, and
  * whatever is picked shows its own few options beside it, while most things change by being dragged.
  */
 export class Customise {
@@ -72,7 +72,7 @@ export class Customise {
   private readonly doneButton = tool(t('customise-done'), () => this.finish(), true);
   private readonly monitor = Main.layoutManager.primaryMonitor!;
   private readonly lift: Lift;
-  private readonly window: SampleWindow;
+  private readonly window: LiveWindow;
   private readonly knob: CornerKnob;
   private readonly taskbar: TaskbarEditable;
   private readonly wallpaper: WallpaperEditable;
@@ -92,7 +92,7 @@ export class Customise {
 
   constructor(private readonly host: CustomiseHost, edited: Edited, private readonly closed: () => void) {
     this.lift = new Lift(host.uiGroup, this.monitor, host.createBackground);
-    this.window = new SampleWindow(this.monitor);
+    this.window = new LiveWindow(this.monitor);
     this.knob = new CornerKnob(this.window);
     this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer);
     const desktop = settingsOf(DESKTOP);
@@ -110,7 +110,7 @@ export class Customise {
     });
     const fonts = () => this.openSheet(fontLibrary(familyOf(settingsOf(INTERFACE).get_string('font-name')), setFamily));
     this.selection = new Selection([
-      new TextEditable(() => [host.panels.primary.elements.clockButton, this.window.title], fonts),
+      new TextEditable(() => [host.panels.primary.elements.clockButton], fonts),
       this.knob,
       this.window,
       this.taskbar,
@@ -129,6 +129,7 @@ export class Customise {
     this.fadeWindows();
     for (const panel of host.panels.all) panel.autoHide.arrange(true);
     this.editing = host.editWidgets({ parent: this.surfaces, tools: this.controls, toDesk: (x, y) => this.lift.toDesk(x, y), pickerArea: () => this.room(),
+      avoided: () => this.window.actor.visible ? [deskBox(this.window.actor)] : [],
       stepAside: () => this.stepAside(),
       showOptions: (content, beside) => this.floating.open('widget', content, () => {
         const area = beside();
@@ -181,7 +182,7 @@ export class Customise {
     }
     const onDesktop = edited === 'desktop' ? 255 : 0;
     this.wallpaperButton.actor.reactive = edited === 'desktop';
-    for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.knob.actor, this.selection.rings.actor, this.wallpaperButton.actor])
+    for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.knob.actor, this.taskbar.handle, this.selection.rings.actor, this.wallpaperButton.actor])
       animateActor(actor, { opacity: onDesktop, duration: Duration.quick, curve: Curve.decelerate });
     this.lockEditor?.drawer.close();
     const middle = edited === 'lock' ? this.lockEditor!.drawer.tabsActor : this.themesButton;

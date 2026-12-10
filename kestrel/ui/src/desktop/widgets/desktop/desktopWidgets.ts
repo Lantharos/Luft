@@ -38,6 +38,7 @@ export interface WidgetEditing {
   readonly tools: Clutter.Actor;
   toDesk(x: number, y: number): [number, number];
   pickerArea(): Rect;
+  avoided(): Rect[];
   stepAside(): () => void;
   /** Shows a widget's options beside wherever it is. */
   showOptions(content: Clutter.Actor, beside: () => Rect | null): void;
@@ -183,6 +184,7 @@ export class DesktopWidgets {
       tools: host.tools,
       toDesk: (x, y) => host.toDesk(x, y),
       pickerArea: () => host.pickerArea(),
+      avoided: () => host.avoided(),
       openOptions: id => this.openOptions(id),
       done: () => {
         this.editing = null;

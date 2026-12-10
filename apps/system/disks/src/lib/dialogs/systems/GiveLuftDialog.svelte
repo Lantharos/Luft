@@ -170,12 +170,12 @@
 			<button type="button" class="button primary" onclick={onclose}>{t('disks-close')}</button>
 		{:else if phase === 'confirm' || phase === 'loading'}
 			<button type="button" class="button" onclick={onclose}>{t('disks-cancel')}</button>
-			<button type="button" class="button primary" disabled={phase === 'loading'} onclick={give}>{t('disks-free-give-luft')}</button>
+			<button type="button" class="button primary" disabled={phase === 'loading'} onclick={give}>{t('disks-give-action')}</button>
 		{:else if phase === 'working'}
 			<button type="button" class="button" disabled>{#if !moved}<Spinner />{/if}{moved ? t('disks-give-working-moving') : t('disks-give-working')}</button>
 		{:else if phase === 'key'}
 			<button type="button" class="button" onclick={onclose}>{t('disks-later')}</button>
-			<button type="button" class="button primary" disabled={!request.key} onclick={unlockAndGrow}>{t('disks-free-give-luft')}</button>
+			<button type="button" class="button primary" disabled={!request.key} onclick={unlockAndGrow}>{t('disks-give-action')}</button>
 		{:else if phase === 'at-start'}
 			<button type="button" class="button" onclick={onclose}>{t('disks-later')}</button>
 			<button type="button" class="button primary" onclick={restart}>{t('disks-restart')}</button>

@@ -15,6 +15,7 @@ export interface Action {
 	run: () => void;
 	danger?: boolean;
 	checked?: boolean;
+	leaves?: boolean;
 }
 
 const moveLuft = (): Action => ({ label: t('disks-action-move-luft'), run: () => dialogs.open({ kind: 'move-luft' }) });
@@ -62,7 +63,7 @@ export function primaryAction(drive: Drive, volume: Volume): Action | null {
 	if (volume.encryption && !volume.encryption.cleartext) return { label: t('disks-action-unlock'), run: () => unlock(volume) };
 	const encryption = disks.encryption(volume);
 	if (encryption && (encryption.state === 'paused' || encryption.state === 'waiting')) return { label: t('disks-action-resume'), run: () => resume(drive, volume) };
-	if (mounted) return { label: t('disks-action-open'), run: () => void openFolder(contents.mountPoints[0]) };
+	if (mounted) return { label: t('disks-action-open'), run: () => void openFolder(contents.mountPoints[0]), leaves: true };
 	if (contents.usage === 'filesystem') return { label: t('disks-action-mount'), run: () => act(volume, () => commands.disksMount({ block: contents.block }, WAIT)) };
 	return null;
 }
@@ -73,7 +74,7 @@ export function volumeMenu(drive: Drive, volume: Volume, remembered: boolean): A
 	const filesystem = contents.usage === 'filesystem';
 	const name = volumeName(volume);
 	const look: Action[] = [];
-	if (mounted && isProtected(volume) && !disks.holdsLuft(volume)) look.push({ label: t('disks-action-open'), run: () => void openFolder(contents.mountPoints[0]) });
+	if (mounted && isProtected(volume) && !disks.holdsLuft(volume)) look.push({ label: t('disks-action-open'), run: () => void openFolder(contents.mountPoints[0]), leaves: true });
 	if (explorable(volume)) look.push({ label: t('disks-explore'), run: () => disks.exploreVolume(volume) });
 	look.push({ label: t('disks-action-details'), run: () => dialogs.open({ kind: 'details', drive, volume }) });
 	if (luftVolume(drive)?.block === volume.block) return [look, [moveLuft()]];

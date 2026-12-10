@@ -75,10 +75,6 @@
 		text-align: left;
 	}
 
-	.main:disabled {
-		cursor: default;
-	}
-
 	.icon {
 		display: grid;
 		flex: none;

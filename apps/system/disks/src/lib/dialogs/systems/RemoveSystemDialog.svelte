@@ -153,7 +153,7 @@
 		{:else if canOpen}
 			<div class="flex items-center gap-3">
 				<p class="min-w-0 flex-1 text-[13px] leading-relaxed text-[var(--text-muted)]">{t('disks-remove-copy-first')}</p>
-				<button type="button" class="button" onclick={openFiles}>{t('disks-remove-open')}</button>
+				<button type="button" class="button" data-leaves onclick={openFiles}>{t('disks-remove-open')}</button>
 			</div>
 		{/if}
 	{:else if phase === 'working' || phase === 'failed'}

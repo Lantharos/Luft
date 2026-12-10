@@ -32,7 +32,7 @@ disks-space-smaller-items = { $count ->
    *[other] { $count } smaller items
 }
 disks-space-show = Show in Rover
-disks-space-trash = Move to trash…
+disks-space-trash = Move to trash
 
 ## What's using space: the parts of Luft's drive
 

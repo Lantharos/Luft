@@ -5,7 +5,7 @@ disks-later = Later
 disks-not-now = Not now
 disks-restart = Restart now
 disks-try-again = Try again
-disks-make-partition = Make a partition
+disks-make-partition = Make a partition…
 disks-keep-on = Keep the computer on until this is done.
 disks-admin-needed = Administrator rights are needed to continue.
 
@@ -68,6 +68,7 @@ disks-remove-give-back = Give to Windows
 ## Giving free space to Luft
 
 disks-give-title = Give Luft { $size }?
+disks-give-action = Give to Luft
 disks-give-loading = Looking at the space next to Luft
 disks-give-refused = Luft can’t take this space
 disks-give-failed = Luft didn’t get the space

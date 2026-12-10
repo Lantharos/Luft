@@ -67,7 +67,7 @@
 			<span class="status">{status}</span>
 		{/if}
 		{#if primary}
-			<button type="button" class="button" disabled={busy} onclick={primary.run}>{primary.label}</button>
+			<button type="button" class="button" data-leaves={primary.leaves || undefined} disabled={busy} onclick={primary.run}>{primary.label}</button>
 		{/if}
 	</div>
 </div>

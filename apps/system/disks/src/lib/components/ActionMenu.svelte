@@ -25,7 +25,7 @@
 					<MenuSeparator />
 				{/if}
 				{#each group as action (action.label)}
-					<MenuItem danger={action.danger} checked={action.checked} onclick={() => (close(), action.run())}>{action.label}</MenuItem>
+					<MenuItem danger={action.danger} checked={action.checked} leaves={action.leaves} onclick={() => (close(), action.run())}>{action.label}</MenuItem>
 				{/each}
 			{/each}
 		{/snippet}

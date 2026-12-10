@@ -116,7 +116,6 @@
 		position: relative;
 		height: 76px;
 		touch-action: none;
-		user-select: none;
 	}
 
 	.segment {

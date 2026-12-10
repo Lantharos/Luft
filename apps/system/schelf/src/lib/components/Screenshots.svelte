@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fade } from '@luft/ui';
+	import { fade, tooltip } from '@luft/ui';
 	import { t } from '@luft/i18n';
 	import ChevronLeft from '@luft/symbols/icons/chevron-left';
 	import ChevronRight from '@luft/symbols/icons/chevron-right';
@@ -51,10 +51,10 @@
 				<figcaption>{shot.caption}</figcaption>
 			{/if}
 		</figure>
-		<button type="button" class="icon-button large close" aria-label={t('screenshots-close')} onclick={() => (open = null)}><X size={18} /></button>
+		<button type="button" class="icon-button large close" aria-label={t('screenshots-close')} {@attach tooltip(t('screenshots-close'))} onclick={() => (open = null)}><X size={18} /></button>
 		{#if shown.length > 1}
-			<button type="button" class="icon-button large previous" aria-label={t('screenshots-previous')} onclick={() => step(-1)}><ChevronLeft size={20} /></button>
-			<button type="button" class="icon-button large next" aria-label={t('screenshots-next')} onclick={() => step(1)}><ChevronRight size={20} /></button>
+			<button type="button" class="icon-button large previous" aria-label={t('screenshots-previous')} {@attach tooltip(t('screenshots-previous'))} onclick={() => step(-1)}><ChevronLeft size={20} /></button>
+			<button type="button" class="icon-button large next" aria-label={t('screenshots-next')} {@attach tooltip(t('screenshots-next'))} onclick={() => step(1)}><ChevronRight size={20} /></button>
 		{/if}
 	</div>
 {/if}

@@ -21,6 +21,7 @@
 		label: string;
 		run: () => void;
 		primary?: boolean;
+		leaves?: boolean;
 	}
 
 	let { install, phase, running, retry, onremove }: Props = $props();
@@ -38,7 +39,7 @@
 	}
 
 	function openAction(app: InstalledApp | null, desktop: string | null, primary: boolean): Action[] {
-		return app && desktop ? [{ label: t('install-open'), run: () => void open(app, desktop), primary }] : [];
+		return app && desktop ? [{ label: t('install-open'), run: () => void open(app, desktop), primary, leaves: true }] : [];
 	}
 
 	function listedActions(): Action[] {
@@ -55,7 +56,7 @@
 		const file = install.file!;
 		if (file.kind === 'program') {
 			if (blocked || !file.runsHere) return [{ label: t('install-close'), run: close, primary: true }];
-			return [{ label: t('install-run'), run: () => void install.run(), primary: true }];
+			return [{ label: t('install-run'), run: () => void install.run(), primary: true, leaves: true }];
 		}
 		const existing = install.existing;
 		const installed = existing || ((file.kind === 'package' || file.kind === 'deb') && file.installed);
@@ -113,7 +114,7 @@
 				<Managed app={install.file?.kind === 'program' || install.job?.kind !== 'installSystemPackageFile'} />
 			{/if}
 			{#each actions as action (action.label)}
-				<button type="button" class={['button', action.primary && 'primary']} onclick={action.run}>{action.label}</button>
+				<button type="button" class={['button', action.primary && 'primary']} data-leaves={action.leaves} onclick={action.run}>{action.label}</button>
 			{/each}
 		</div>
 	{/key}

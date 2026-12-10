@@ -82,7 +82,7 @@
 			<p class="text-[13px] text-[var(--text-muted)]">{t('account-no-invitations')}</p>
 		{/if}
 	{:else if step.step === 'waiting'}
-		<p class="code select-text">{step.approval.code}</p>
+		<p class="code" data-selectable>{step.approval.code}</p>
 	{/if}
 	{#snippet actions()}
 		{#if signedIn}
@@ -91,10 +91,10 @@
 		{:else if step.step === 'waiting'}
 			{@const page = step.approval.page}
 			<button type="button" class="button" onclick={() => account.close()}>{t('account-cancel')}</button>
-			<button type="button" class="button primary" onclick={() => openUrl(page)}>{t('account-open-page')}</button>
+			<button type="button" class="button primary" data-leaves onclick={() => openUrl(page)}>{t('account-open-page')}</button>
 		{:else}
 			<button type="button" class="button" onclick={() => account.close()}>{t('account-cancel')}</button>
-			<button type="button" class="button primary" disabled={step.step === 'starting'} onclick={() => account.begin()}>
+			<button type="button" class="button primary" data-leaves disabled={step.step === 'starting'} onclick={() => account.begin()}>
 				{#if step.step === 'starting'}
 					<Spinner size={14} />
 				{/if}

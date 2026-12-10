@@ -32,11 +32,11 @@
 	.art {
 		display: block;
 		margin-bottom: 10px;
-		transition: transform var(--motion-tap) var(--ease-decelerate);
+		transition: filter var(--motion-tap) var(--ease-decelerate);
 	}
 
 	.tile:hover .art {
-		transform: scale(1.015);
+		filter: brightness(1.06);
 	}
 
 	.name,

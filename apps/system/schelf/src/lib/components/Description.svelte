@@ -34,7 +34,7 @@
 	}
 </script>
 
-<div class="description" role="presentation" onclick={followLink}>{@html safe}</div>
+<div class="description" role="presentation" data-selectable onclick={followLink}>{@html safe}</div>
 
 <style>
 	.description {

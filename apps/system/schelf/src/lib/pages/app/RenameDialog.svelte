@@ -27,6 +27,6 @@
 	<TextField label={t('app-name')} bind:value={name} placeholder={names.own} {error} live disabled={busy} onkeydown={(event) => event.key === 'Enter' && save()} />
 	{#snippet actions()}
 		<button type="button" class="button" onclick={() => onclose(false)}>{t('app-rename-cancel')}</button>
-		<button type="button" class="button primary" disabled={busy} onclick={save}>{t('app-rename')}</button>
+		<button type="button" class="button primary" disabled={busy} onclick={save}>{t('app-rename-confirm')}</button>
 	{/snippet}
 </Dialog>

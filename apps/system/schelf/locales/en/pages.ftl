@@ -83,12 +83,12 @@ app-name = Name
 # $name is the name the app comes with
 app-name-custom = A name you chose, instead of “{ $name }”
 app-name-own = The one the app comes with
-app-rename = Rename
+app-rename = Rename…
 app-icon = Icon
 app-icon-custom = A picture you chose
 app-icon-own = The one the app comes with
 # Verb
-app-icon-change = Change
+app-icon-change = Change…
 app-symbolic-icon = Symbolic icon
 app-symbolic-custom = One you chose, for monochrome icon styles
 app-symbolic-drawn = Drawn from the icon, for monochrome icon styles
@@ -100,6 +100,8 @@ app-rename-title = Rename { $name }
 # $name is the name the app comes with
 app-rename-description = Leave it empty to use “{ $name }” again.
 app-rename-cancel = Cancel
+# Button that saves the new name
+app-rename-confirm = Rename
 
 ## An app's page: notifications
 
@@ -143,7 +145,7 @@ app-full-access-consent-confirm = Give full access
 app-sandbox-change-title = Change what it can use
 app-sandbox-change-description = Microphone, camera, Downloads and X11. More in Settings, under Apps.
 # Verb: opens the dialog to change it
-app-sandbox-change = Change
+app-sandbox-change = Change…
 # $name is the app's name
 app-sandbox-title = What { $name } can use
 app-sandbox-microphone = Microphone
@@ -168,7 +170,7 @@ app-places-drive-unnamed = { $size } drive
 app-places-title = Drives and folders { $name } can use
 app-places-drives = Drives
 app-places-drives-description = It can use everything on these drives, from the next time it opens.
-app-places-give-drive = Give a drive
+app-places-give-drive = Give a drive…
 app-places-unplugged = Not plugged in
 app-places-read-only = Read only
 # $place is a drive's name or a folder's path
@@ -176,7 +178,7 @@ app-places-stop-sharing = Stop sharing { $place }
 app-places-remove = Remove
 app-places-folders = Folders
 app-places-folders-description = It can read and change everything in these folders, from the next time it opens.
-app-places-add-folder = Add folder
+app-places-add-folder = Add folder…
 app-places-give-title = Give { $name } a drive
 app-places-read-only-switch = Only let it read
 app-places-no-drives = No other drives are plugged in

@@ -5,8 +5,10 @@ developer-done = Done
 developer-try-again = Try again
 # Button that opens a list, such as the people on a channel or every check that passed
 developer-show = Show
+# Button that opens the dialog for inviting someone
+developer-invite = Invite…
 # Button that sends an invitation
-developer-invite = Invite
+developer-invite-send = Invite
 developer-invite-someone = Invite someone
 developer-nothing-yet = Nothing yet
 developer-not-proven = Not proven yet
@@ -109,7 +111,7 @@ developer-domain-copy-value = Copy the value
 developer-domain-check-again = Check again
 developer-domain-checked-again = Checked the domain again
 developer-domain-default = Download links are on dl.schelf.store
-developer-domain-use = Use a domain
+developer-domain-use = Use a domain…
 # $domain is the publisher's own domain, such as get.example.com
 developer-domain-stop-using = Stop using { $domain }
 developer-domain-stop = Stop
@@ -376,7 +378,7 @@ developer-release-waiting = Waiting for a reviewer
 developer-release-on = On { $channel }
 # $date is when it was published and $by who approved it
 developer-release-published-approved = Published { $date }, approved by { $by }
-developer-release-offer-other = Offer on another channel
+developer-release-offer-other = Offer on another channel…
 developer-release-built = Built on GitHub Actions
 developer-release-by-hand = Uploaded by hand
 # $commit is the short commit hash it was built from
@@ -424,7 +426,7 @@ developer-fix-licence = Add a LICENSE file with an open licence, or set it in th
 developer-rollout-resume = Resume
 developer-rollout-pause = Pause
 developer-rollout-resumed = Rollout resumed
-developer-rollout-set = Set percentage
+developer-rollout-set = Set percentage…
 developer-rollout-everyone-button = Release to everyone
 developer-rollout-progress = Rollout
 # $version is the version a rollback goes back to

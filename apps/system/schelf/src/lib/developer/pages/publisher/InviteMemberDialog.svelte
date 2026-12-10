@@ -47,6 +47,6 @@
 	/>
 	{#snippet actions()}
 		<button type="button" class="button" onclick={onclose}>{t('developer-cancel')}</button>
-		<button type="button" class="button primary" disabled={!to} onclick={invite}>{t('developer-invite')}</button>
+		<button type="button" class="button primary" disabled={!to} onclick={invite}>{t('developer-invite-send')}</button>
 	{/snippet}
 </Dialog>

@@ -45,14 +45,14 @@
 <Section title={t('developer-overview-project')}>
 	<Row title={t('developer-overview-installs-week')}><span class="tabular-nums">{count(app.installs_7d)}</span></Row>
 	<Row title={t('developer-overview-page')} description={project.links.page} truncate>
-		<button type="button" class="button" onclick={() => openUrl(project.links.page)}>{t('developer-overview-open')}</button>
+		<button type="button" class="button" data-leaves onclick={() => openUrl(project.links.page)}>{t('developer-overview-open')}</button>
 	</Row>
 	<Row title={t('developer-overview-visibility')}>
 		<span>{t(app.visibility === 'listed' ? 'developer-overview-listed' : 'developer-overview-unlisted')}</span>
 	</Row>
 	{#if repository}
 		<Row title={t('developer-overview-source')} description={repository}>
-			<button type="button" class="button" onclick={() => openUrl(`https://github.com/${repository}`)}>{t('developer-overview-visit')}</button>
+			<button type="button" class="button" data-leaves onclick={() => openUrl(`https://github.com/${repository}`)}>{t('developer-overview-visit')}</button>
 		</Row>
 	{/if}
 	{#each project.trusted_publishers as trusted (trusted.id)}

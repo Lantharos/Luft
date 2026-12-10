@@ -23,10 +23,10 @@
 <Dialog {title} {description} onclose={() => account.dismiss()}>
 	{#snippet actions()}
 		{#if first}
-			<button type="button" class="button primary" onclick={() => account.dismiss()}>{t('account-ok')}</button>
+			<button type="button" class="button primary" onclick={() => account.dismiss()}>{t('account-close')}</button>
 		{:else}
 			<button type="button" class="button" onclick={() => account.dismiss()}>{t('account-not-now')}</button>
-			<button type="button" class="button primary" onclick={signIn}>{t('account-sign-in')}</button>
+			<button type="button" class="button primary" onclick={signIn}>{t('account-sign-in-again')}</button>
 		{/if}
 	{/snippet}
 </Dialog>

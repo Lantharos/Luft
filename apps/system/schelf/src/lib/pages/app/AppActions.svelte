@@ -87,7 +87,7 @@
 				<button type="button" class="button large" onclick={updateNow}>{t('app-update')}</button>
 			{/if}
 			{#if installed.desktop && !pulled}
-				<button type="button" class="button primary large" onclick={() => opening.open(installed)}>{t('app-open')}</button>
+				<button type="button" class="button primary large" data-leaves onclick={() => opening.open(installed)}>{t('app-open')}</button>
 			{/if}
 		{:else if listing && !policy.installs(listing.origin)}
 			<Managed app={listing.origin !== 'fedora'} />
@@ -99,7 +99,7 @@
 			<p class="max-w-[320px] text-right text-[13px] text-[var(--text-muted)]">{t('app-needs-review', { needs: sandboxLacks(store.needsReview) })}</p>
 		{:else if store?.download}
 			{@const file = store.download}
-			<button type="button" class="button large" title={file.name} onclick={() => openUrl(file.url)}>{t('app-download')}</button>
+			<button type="button" class="button large" title={file.name} data-leaves onclick={() => openUrl(file.url)}>{t('app-download')}</button>
 		{/if}
 	</div>
 	{#if installed && store?.needsLuft && !active}

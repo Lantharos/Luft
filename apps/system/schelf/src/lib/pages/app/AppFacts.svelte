@@ -37,28 +37,28 @@
 
 <Section title={t('app-details')}>
 	{#if version}
-		<Row title={t('app-version')} description={details?.release?.date ? t('app-released', { date: date(details.release.date) }) : undefined}><span class="select-text">{version}</span></Row>
+		<Row title={t('app-version')} description={details?.release?.date ? t('app-released', { date: date(details.release.date) }) : undefined}><span data-selectable>{version}</span></Row>
 	{/if}
 	{#if size}
 		<Row title={t('app-size')}><span>{size}</span></Row>
 	{/if}
-	<Row title={t('app-source')} description={installed?.path ?? undefined}><span class="select-text">{source}</span></Row>
+	<Row title={t('app-source')} description={installed?.path ?? undefined}><span data-selectable>{source}</span></Row>
 	{#if installed?.commands.length}
-		<Row title={t('app-commands')} description={t('app-commands-description')}><span class="max-w-[320px] truncate select-text">{installed.commands.join(', ')}</span></Row>
+		<Row title={t('app-commands')} description={t('app-commands-description')}><span class="max-w-[320px] truncate" data-selectable>{installed.commands.join(', ')}</span></Row>
 	{/if}
 	{#if installed?.services.length}
-		<Row title={t('app-services')} description={t('app-services-description')}><span class="max-w-[320px] truncate select-text">{installed.services.join(', ')}</span></Row>
+		<Row title={t('app-services')} description={t('app-services-description')}><span class="max-w-[320px] truncate" data-selectable>{installed.services.join(', ')}</span></Row>
 	{/if}
 	{#if details?.developer}
-		<Row title={t('app-developer')} description={details.verified ?? undefined}><span class="text-right">{details.developer}</span></Row>
+		<Row title={t('app-developer')} description={details.verified ?? undefined}><span class="text-right" data-selectable>{details.developer}</span></Row>
 	{/if}
 	{#if details?.license}
-		<Row title={t('app-license')}><span class="max-w-[320px] truncate">{license(details.license)}</span></Row>
+		<Row title={t('app-license')}><span class="max-w-[320px] truncate" data-selectable>{license(details.license)}</span></Row>
 	{/if}
 	{#if details?.homepage}
 		{@const homepage = details.homepage}
 		<Row title={t('app-website')} description={new URL(homepage).host}>
-			<button type="button" class="button" onclick={() => openUrl(homepage)}>{t('app-visit')}</button>
+			<button type="button" class="button" data-leaves onclick={() => openUrl(homepage)}>{t('app-visit')}</button>
 		</Row>
 	{/if}
 </Section>

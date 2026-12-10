@@ -113,7 +113,7 @@
 					</span>
 				{/if}
 				{#if summary}
-					<p class="text-[14px] text-[var(--text-soft)]">{summary}</p>
+					<p class="text-[14px] text-[var(--text-soft)]" data-selectable>{summary}</p>
 				{/if}
 			</div>
 			<AppActions name={title} {listing} {store} {installed} permissions={details?.permissions ?? null} pulled={block?.action === 'block'} />

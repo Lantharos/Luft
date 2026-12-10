@@ -20,7 +20,7 @@
 		<Row title={t('app-provenance-built')} {description}>
 			{#if provenance.run}
 				{@const run = provenance.run}
-				<button type="button" class="button" onclick={() => openUrl(run)}>{t('app-provenance-run')}</button>
+				<button type="button" class="button" data-leaves onclick={() => openUrl(run)}>{t('app-provenance-run')}</button>
 			{/if}
 		</Row>
 	{:else}
@@ -29,7 +29,7 @@
 	{#if provenance.repository}
 		{@const repository = provenance.repository}
 		<Row title={t('app-provenance-source')} description={repository}>
-			<button type="button" class="button" onclick={() => openUrl(`https://github.com/${repository}`)}>{t('app-visit')}</button>
+			<button type="button" class="button" data-leaves onclick={() => openUrl(`https://github.com/${repository}`)}>{t('app-visit')}</button>
 		</Row>
 	{/if}
 </Section>

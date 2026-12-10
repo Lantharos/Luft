@@ -72,7 +72,7 @@
 					>
 						{#if release.run_url}
 							{@const run = release.run_url}
-							<button type="button" class="button" onclick={() => openUrl(run)}>{t('developer-release-see-build')}</button>
+							<button type="button" class="button" data-leaves onclick={() => openUrl(run)}>{t('developer-release-see-build')}</button>
 						{/if}
 					</Row>
 					{#if release.shell?.requestable}
@@ -92,7 +92,7 @@
 
 				{#if release.notes}
 					<Section title={t('developer-release-notes')}>
-						<p class="notes">{release.notes}</p>
+						<p class="notes" data-selectable>{release.notes}</p>
 					</Section>
 				{/if}
 

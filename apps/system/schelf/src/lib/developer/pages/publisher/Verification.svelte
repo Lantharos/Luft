@@ -43,7 +43,7 @@
 						: undefined}
 			>
 				{#if publisher.role === 'owner'}
-					<button type="button" class="button" onclick={() => openUrl(page)}>{t(state.verified ? 'developer-verification-open-browser' : current ? 'developer-verification-continue-browser' : 'developer-verification-start-browser')}</button>
+					<button type="button" class="button" data-leaves onclick={() => openUrl(page)}>{t(state.verified ? 'developer-verification-open-browser' : current ? 'developer-verification-continue-browser' : 'developer-verification-start-browser')}</button>
 				{/if}
 			</Row>
 			{#if current?.reason}

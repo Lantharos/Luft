@@ -32,6 +32,6 @@
 	<TextField bind:this={field} bind:value={email} label={t('developer-people-email')} placeholder={t('developer-people-email-placeholder')} onkeydown={(event) => event.key === 'Enter' && invite()} />
 	{#snippet actions()}
 		<button type="button" class="button" onclick={onclose}>{t('developer-cancel')}</button>
-		<button type="button" class="button primary" disabled={!valid} onclick={invite}>{t('developer-invite')}</button>
+		<button type="button" class="button primary" disabled={!valid} onclick={invite}>{t('developer-invite-send')}</button>
 	{/snippet}
 </Dialog>

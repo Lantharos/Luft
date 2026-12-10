@@ -323,6 +323,8 @@ account-declined = The sign-in was declined in the browser.
 account-expired = The code ran out before it was approved.
 account-no-invitations = You aren't invited to anything yet.
 account-sign-in = Sign in
+# Opens the sign-in dialog again after a sign-in ended
+account-sign-in-again = Sign in…
 account-try-again = Try again
 account-sign-out = Sign out
 account-done = Done
@@ -334,7 +336,7 @@ account-lost-several = You no longer have access to some apps
 # $channel is the name of the version, such as Beta; $name is the app
 account-lost = You no longer have access to the { $channel } version of { $name }
 account-lost-description = What you installed stays and gets the public versions from now on.
-account-ok = OK
+account-close = Close
 account-not-now = Not now
 
 # Shown instead of installing when the person's organization doesn't allow it

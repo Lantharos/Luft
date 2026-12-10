@@ -22,16 +22,16 @@
 
 <Section title={t('file-details')}>
 	{#if install.publisher}
-		<Row title={t('file-made-by')}><span class="max-w-[320px] truncate">{install.publisher}</span></Row>
+		<Row title={t('file-made-by')}><span class="max-w-[320px] truncate" data-selectable>{install.publisher}</span></Row>
 	{/if}
 	{#if file.kind === 'package' || file.kind === 'appImage' || file.kind === 'deb'}
 		{#if file.version}
-			<Row title={t('file-version')}><span>{file.version}</span></Row>
+			<Row title={t('file-version')}><span data-selectable>{file.version}</span></Row>
 		{/if}
 		<Row title={t('file-size')}><span>{bytes(file.size)}</span></Row>
 	{/if}
 	{#if file.kind === 'package'}
-		<Row title={t('file-license')}><span class="max-w-[320px] truncate">{file.license}</span></Row>
+		<Row title={t('file-license')}><span class="max-w-[320px] truncate" data-selectable>{file.license}</span></Row>
 	{/if}
 	{#if file.kind === 'flatpakRef' || file.kind === 'flatpakRepo'}
 		<Row title={t('file-source')} description={file.url}><span>{new URL(file.url).host}</span></Row>
@@ -39,7 +39,7 @@
 	{#if file.kind === 'flatpakBundle'}
 		<Row title={t('file-size')}><span>{bytes(file.size)}</span></Row>
 		{#if file.runtime}
-			<Row title={t('file-needs')} description={t('file-needs-description')}><span class="max-w-[320px] truncate">{file.runtime.split('/')[0]}</span></Row>
+			<Row title={t('file-needs')} description={t('file-needs-description')}><span class="max-w-[320px] truncate" data-selectable>{file.runtime.split('/')[0]}</span></Row>
 		{/if}
 		{#if file.origin}
 			<Row title={t('file-updates-from')} description={file.origin}><span>{new URL(file.origin).host}</span></Row>

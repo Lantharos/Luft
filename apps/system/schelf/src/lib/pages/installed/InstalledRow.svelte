@@ -45,7 +45,7 @@
 				<button type="button" class="button" onclick={updateNow}>{t('installed-update')}</button>
 			{/if}
 			{#if app.desktop}
-				<button type="button" class="button" onclick={() => opening.open(app)}>{t('installed-open')}</button>
+				<button type="button" class="button" data-leaves onclick={() => opening.open(app)}>{t('installed-open')}</button>
 			{/if}
 			<MenuButton label={t('installed-more', { name: app.name })} class="icon-button" align="end">
 				{#snippet trigger()}<Ellipsis size={18} />{/snippet}

@@ -117,10 +117,6 @@
 		color: var(--text-muted);
 	}
 
-	.main:disabled {
-		cursor: default;
-	}
-
 	.failed {
 		color: var(--danger);
 	}

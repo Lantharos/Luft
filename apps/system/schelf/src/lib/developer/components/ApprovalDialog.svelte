@@ -55,7 +55,7 @@
 	{#snippet actions()}
 		{#if pending}
 			<button type="button" class="button" onclick={() => approvals.cancel()}>{t('developer-cancel')}</button>
-			<button type="button" class="button primary" disabled={!approval} onclick={() => approvals.openPage()}>{t('developer-approval-open-again')}</button>
+			<button type="button" class="button primary" data-leaves disabled={!approval} onclick={() => approvals.openPage()}>{t('developer-approval-open-again')}</button>
 		{:else}
 			<button type="button" class="button primary" onclick={() => approvals.close()}>{t('developer-done')}</button>
 		{/if}

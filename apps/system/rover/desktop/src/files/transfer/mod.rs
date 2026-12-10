@@ -137,7 +137,7 @@ pub(crate) fn relocate(
     id: &str,
 ) -> Result<(), String> {
     let mut tracker = Tracker::new(queue, id, Mode::Move, Resolver::default());
-    tracker.prepare(&[(from.to_path_buf(), copy::parent(to).to_path_buf())]);
+    tracker.prepare(&[(from.to_path_buf(), copy::parent(to).to_path_buf())])?;
     copy::copy_to(from, to.to_path_buf(), true, &mut tracker)?;
     tracker.settle()
 }
@@ -168,11 +168,10 @@ fn start(
     let operation_id = id.clone();
     thread::spawn(move || {
         let mut tracker = Tracker::new(&queue, &operation_id, mode, resolver);
-        tracker.prepare(&plan);
-        let result = match mode {
+        let result = tracker.prepare(&plan).and_then(|()| match mode {
             Mode::Copy => copy_all(&plan, &mut tracker),
             Mode::Move => move_all(&plan, &mut tracker),
-        };
+        });
         if mode == Mode::Copy && result.is_err() {
             tracker.roll_back();
         }

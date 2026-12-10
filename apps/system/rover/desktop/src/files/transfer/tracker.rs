@@ -47,7 +47,7 @@ impl<'a> Tracker<'a> {
         }
     }
 
-    pub fn prepare(&mut self, plan: &[(PathBuf, PathBuf)]) {
+    pub fn prepare(&mut self, plan: &[(PathBuf, PathBuf)]) -> Result<(), String> {
         if let Some((_, destination)) = plan.first() {
             let drive = drives::drive_for_path(destination);
             let label = drive
@@ -60,10 +60,21 @@ impl<'a> Tracker<'a> {
                 drive.is_some_and(|drive| drive.is_removable),
             );
         }
-        self.total_bytes = plan.iter().map(|(source, _)| path_size(source)).sum();
-        let total_items = plan.iter().map(|(source, _)| path_items(source)).sum();
+        let mut total_items = 0;
+        for (source, _) in plan {
+            for entry in walkdir::WalkDir::new(source).into_iter().flatten() {
+                self.guard()?;
+                total_items += 1;
+                if let Ok(metadata) = entry.metadata()
+                    && metadata.is_file()
+                {
+                    self.total_bytes += metadata.len();
+                }
+            }
+        }
         self.queue
             .set_totals(self.id, self.total_bytes, total_items);
+        Ok(())
     }
 
     pub fn resolve(&mut self, source: &Path, target: &Path) -> Result<Resolution, String> {

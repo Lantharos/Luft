@@ -22,3 +22,12 @@ apps/system/schelf/sandbox/src/drives/flatpaks.rs	Couldn't open the drives apps 
 apps/system/schelf/sandbox/src/drives/flatpaks.rs	There's no home folder.
 apps/system/schelf/sandbox/src/flatpaks.rs	The app didn't quit.
 apps/system/schelf/sandbox/src/flatpaks.rs	That app isn't installed any more.
+apps/system/schelf/sandbox/src/spawn/bus.rs	Unsupported session bus address {address}
+apps/system/schelf/sandbox/src/spawn/bus.rs	There's no session bus
+apps/system/schelf/sandbox/src/spawn/bus.rs	The session bus refused: {}
+apps/system/schelf/sandbox/src/spawn/bus.rs	The session bus closed
+apps/system/schelf/sandbox/src/spawn/request.rs	Unknown sandbox flag {name}
+apps/system/schelf/sandbox/src/spawn/request.rs	Invalid fd {argument}
+apps/system/schelf/sandbox/src/spawn/request.rs	Unknown option {argument}
+apps/system/schelf/sandbox/src/spawn/request.rs	Invalid environment variable {value}
+apps/system/schelf/sandbox/src/spawn/request.rs	No command given

@@ -23,3 +23,4 @@ kestrel/ui/src/auth/prompt/messages.ts	This isn\'t set up for this account
 kestrel/ui/src/auth/prompt/messages.ts	That isn\'t this computer\'s recovery key
 kestrel/ui/src/auth/prompt/messages.ts	Security keys and smart cards only work at the computer itself
 kestrel/ui/src/session/kiosk/cornerHold.ts	Kestrel corner hold
+kestrel/ui/src/auth/lockScreen/editor/arranging/sizeKnob.ts	Kestrel lock editor clock size

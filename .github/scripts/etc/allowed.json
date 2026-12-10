@@ -212,6 +212,9 @@
 	"sushi/crates/sushi/src/system.rs": {
 		"/etc/os-release": "Reads which system it runs on"
 	},
+	"sushi/crates/sushictl/src/console.rs": {
+		"/etc/vconsole.conf": "Shows the console's keyboard layout beside the recovery key prompt"
+	},
 	"sushi/crates/sushictl/src/failure/mod.rs": {
 		"/etc/initrd-release": "Tells whether it runs in the initramfs"
 	},

@@ -5,16 +5,21 @@ import { t } from '../../shared/i18n/index.js';
 import { KESTREL, settingsOf } from './look/settings.js';
 import { separator, tool } from './toolbar.js';
 
-const STYLES = ['bar', 'separate', 'floating'] as const;
-const LOOKS = ['glass', 'solid', 'transparent', 'accent'] as const;
+const STYLES = { bar: 'customise-taskbar-bar', separate: 'customise-taskbar-separate', floating: 'customise-taskbar-floating' } as const;
+const LOOKS = { glass: 'customise-taskbar-glass', solid: 'customise-taskbar-solid', transparent: 'customise-taskbar-transparent', accent: 'customise-taskbar-accent' } as const;
+
+type Style = keyof typeof STYLES;
+type Look = keyof typeof LOOKS;
+const segmentsOf = <Value extends string>(labels: Record<Value, string>) =>
+  (Object.entries(labels) as [Value, string][]).map(([value, label]) => ({ value, label: t(label) }));
 
 /** How the taskbar is shaped and how it looks, changed live as they're picked. */
 export class TaskbarOptions {
   readonly tools: Clutter.Actor[];
   private readonly settings = settingsOf(KESTREL);
-  private readonly styles = new Segments(STYLES.map(style => ({ value: style, label: t(`customise-taskbar-${style}`) })),
+  private readonly styles = new Segments(segmentsOf(STYLES),
     style => this.settings.set_string('taskbar-style', style));
-  private readonly looks = new Segments(LOOKS.map(look => ({ value: look, label: t(`customise-taskbar-${look}`) })),
+  private readonly looks = new Segments(segmentsOf(LOOKS),
     look => this.settings.set_string('taskbar-look', look));
 
   constructor(arrange: () => void) {
@@ -24,7 +29,7 @@ export class TaskbarOptions {
   }
 
   sync(): void {
-    this.styles.sync(this.settings.get_string('taskbar-style') as (typeof STYLES)[number]);
-    this.looks.sync(this.settings.get_string('taskbar-look') as (typeof LOOKS)[number]);
+    this.styles.sync(this.settings.get_string('taskbar-style') as Style);
+    this.looks.sync(this.settings.get_string('taskbar-look') as Look);
   }
 }

@@ -50,7 +50,7 @@ import { followUserLanguage } from '../system/input/language/language.js';
 import { EDGE_MARGIN, NO_DEPTHS, type Anchor, type Depths } from '../shared/layout/anchor.js';
 import { TaskbarEditor } from '../desktop/panel/editing/editor.js';
 import { TaskbarService } from '../desktop/panel/editing/service.js';
-import { LockEditor } from '../auth/lockScreen/editor/editor.js';
+import { Customise, type Edited } from '../desktop/customise/customise.js';
 import { SystemServices } from '../system/services.js';
 import { PenActions } from '../system/hardware/pens/actions.js';
 import { allowsApp, allowsSettingsPage } from '../system/confinement.js';
@@ -94,13 +94,13 @@ export class DesktopUi {
   private sessionSyncLater = 0;
   private cancelGustPrewarm = () => {};
   private arranging: TaskbarEditor | null = null;
-  private lockEditor: LockEditor | null = null;
+  private customising: Customise | null = null;
   private readonly taskbarService = new TaskbarService(() => this.arrangeTaskbar());
   private draggedWindow: Meta.Window | null = null;
   private readonly syncSessionAfterMotion = () => this.syncSession();
 
   constructor(private readonly context: Context) {
-    this.services = new SystemServices(context, () => this.openGust(), () => this.editLockScreen());
+    this.services = new SystemServices(context, () => this.openGust(), () => this.customise('lock'));
     const close = () => this.surfaces.close();
     const place = () => this.surfaces.place();
     const monitorAt = (x: number, y: number) => this.surfaces.monitorAt(x, y);
@@ -169,14 +169,13 @@ export class DesktopUi {
       monitors: () => context.layoutManager.monitors,
       primaryIndex: () => context.layoutManager.primaryMonitor?.index ?? 0,
       workArea,
-      addChrome: actor => context.layoutManager.addChrome(actor),
-      removeChrome: actor => context.layoutManager.removeChrome(actor),
+      customise: () => this.customise(),
     });
     this.desktopIcons = new DesktopIcons({
       menus: this.menus,
       desktopLayer: context.desktopLayer,
       desktopMenu: () => this.desktopMenu(),
-      editWidgets: () => this.editWidgets(),
+      customise: () => this.customise(),
       monitors: () => context.layoutManager.monitors,
       primaryIndex: () => context.layoutManager.primaryMonitor?.index ?? 0,
       workArea,
@@ -319,7 +318,7 @@ export class DesktopUi {
       return Clutter.EVENT_PROPAGATE;
     });
     const bindWallpaper = (actor: Clutter.Actor) => {
-      if (actor instanceof Meta.BackgroundActor) this.menus.bind(actor, () => this.desktopMenu(), () => this.editWidgets());
+      if (actor instanceof Meta.BackgroundActor) this.menus.bind(actor, () => this.desktopMenu(), () => this.customise());
     };
     context.wallpaper.get_children().forEach(bindWallpaper);
     this.watch(context.wallpaper, 'child-added', (_wallpaper, actor: Clutter.Actor) => bindWallpaper(actor));
@@ -378,13 +377,23 @@ export class DesktopUi {
     this.disconnectors.push(() => object.disconnect(id));
   }
 
-  private editWidgets(): boolean {
-    this.desktopWidgets.edit();
+  customise(edited: Edited = 'desktop', wallpaper = false): boolean {
+    if (this.customising || !this.canInteract()) return false;
+    this.dismissImmediately();
+    const monitor = this.context.layoutManager.primaryMonitor!;
+    this.customising = new Customise({
+      uiGroup: this.context.layoutManager.uiGroup,
+      panels: this.panels,
+      addChrome: actor => this.context.layoutManager.addChrome(actor),
+      depths: () => this.taskbarDepths(monitor),
+      editWidgets: editing => this.desktopWidgets.edit(editing),
+      arrangeTaskbar: then => this.arrangeTaskbar(then),
+    }, edited, () => (this.customising = null));
+    if (wallpaper) this.customising.openWallpapers();
     return true;
   }
 
   private desktopMenu(): MenuEntry[] {
-    const { shown, touch } = this.panels.primary.screen;
     const allowed = (app: Shell.App | null) => app && allowsApp(app.get_id()) ? app : null;
     const terminal = allowed(Shell.AppSystem.get_default().lookup_app(TERMINAL));
     const monitor = allowed(systemMonitor());
@@ -393,16 +402,15 @@ export class DesktopUi {
       ...monitor ? [{ label: t('taskbar-system-monitor'), run: () => monitor.activate() }] : [],
     ];
     const pages = [
-      { label: t('desktop-menu-wallpaper'), page: 'appearance/wallpaper' as const },
       { label: t('desktop-menu-display-settings'), page: 'display' as const },
     ].filter(({ page }) => allowsSettingsPage(page));
     return [
-      { label: t('widgets-menu-edit'), run: () => this.desktopWidgets.edit() },
+      { label: t('desktop-menu-customise'), run: () => this.customise() },
+      { label: t('desktop-menu-wallpaper'), run: () => this.customise('desktop', true) },
       'separator',
       ...pages.map(({ label, page }) => ({ label, run: () => this.menus.settings(page) })),
       ...tools.length ? ['separator' as const, ...tools] : [],
       'separator',
-      ...shown && !touch ? [{ label: t('taskbar-arrange'), run: () => this.arrangeTaskbar() }] : [],
       { label: t('desktop-menu-settings'), run: () => this.menus.settings() },
     ];
   }
@@ -486,22 +494,22 @@ export class DesktopUi {
     return this.context.layoutManager.monitors;
   }
 
-  arrangeTaskbar(): void {
+  arrangeTaskbar(then = () => {}): void {
     const screen = this.panels.primary.screen;
-    if (this.arranging || !screen.shown || screen.touch || !this.canInteract()) return;
+    if (this.arranging || !screen.shown || screen.touch || !this.canInteract()) {
+      then();
+      return;
+    }
     this.dismissImmediately();
-    this.arranging = new TaskbarEditor(this.context.layoutManager, this.panels, () => (this.arranging = null));
+    this.arranging = new TaskbarEditor(this.context.layoutManager, this.panels, () => {
+      this.arranging = null;
+      then();
+    });
   }
 
   /** Settles once the desktop's icons and widgets show what they first load. */
   get ready(): Promise<void> {
     return Promise.all([this.desktopIcons.ready, this.desktopWidgets.ready]).then(() => {});
-  }
-
-  editLockScreen(): void {
-    if (this.lockEditor || !this.canInteract()) return;
-    this.dismissImmediately();
-    this.lockEditor = new LockEditor(this.context.layoutManager, () => (this.lockEditor = null));
   }
 
   private prewarmGust(): void {
@@ -577,6 +585,7 @@ export class DesktopUi {
     if (this.sessionSyncLater) global.compositor.get_laters().remove(this.sessionSyncLater);
     dropAfterMotion(this.syncSessionAfterMotion);
     this.arranging?.cancel();
+    this.customising?.cancel();
     this.taskbarService.destroy();
     this.panels.shutdown();
     this.liveWallpaper.destroy();

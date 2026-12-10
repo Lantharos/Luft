@@ -92,7 +92,7 @@ async function checkWhiteAccent(settings: Gio.Settings) {
   const accent = () => St.ThemeContext.get_for_stage(global.stage).get_accent_color();
   await eventually(() => accent()[0]!.to_string().startsWith('#ffffff'), 'the shell takes the white accent');
   require(contrast(accent()[1]!.to_string().slice(0, 7), '#ffffff') >= 4.5, 'the shell draws dark text on a white accent');
-  const unreadable = ['kestrel-widget-month-day today', 'kestrel-widget-pill', 'kestrel-widgets-done'].filter(styleClass => {
+  const unreadable = ['kestrel-widget-month-day today', 'kestrel-widget-pill'].filter(styleClass => {
     const label = new St.Label({style_class: styleClass, text: '10'});
     Main.layoutManager.uiGroup.add_child(label);
     const ink = label.get_theme_node().get_foreground_color().to_string().slice(0, 7);

@@ -176,14 +176,12 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   border-radius: 0 0 12px 0;
 }
 
-.kestrel-widgets-bar { spacing: 10px; }
 .kestrel-widgets-segmented {
   padding: 3px;
   spacing: 2px;
   border-radius: 999px;
   background-color: fill(0.1);
 }
-.kestrel-widgets-bar .kestrel-widgets-segmented { background-color: rgba(0, 0, 0, 0.35); color: #ffffff; }
 .kestrel-widgets-segment {
   padding: 6px 14px;
   border-radius: 999px;
@@ -192,15 +190,6 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   transition-duration: $motion-tap;
   &:hover { background-color: fill(0.08); }
   &:checked { background-color: paper(0.96); color: ink(); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
-}
-.kestrel-widgets-done {
-  padding: 8px 20px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  color: -st-accent-fg-color;
-  background-color: -st-accent-color;
-  &:hover, &:focus { background-color: st-lighten(-st-accent-color, 6%); }
 }
 
 .kestrel-widgets-picker { padding: 22px; spacing: 22px; border-radius: 30px; }

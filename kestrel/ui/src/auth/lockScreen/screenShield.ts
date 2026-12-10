@@ -431,7 +431,7 @@ export class ScreenShield extends Signals.EventEmitter {
     this.setActive(false);
     this.setLocked(false);
     showNextPhoto(this.kestrel).catch(logError);
-    if (editing) KestrelUi.editLockScreen();
+    if (editing) KestrelUi.customise('lock');
   }
 
   activate(animate: boolean): void {

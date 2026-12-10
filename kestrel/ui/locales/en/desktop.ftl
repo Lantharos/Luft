@@ -156,13 +156,10 @@ title-bar-menu-close = Close
 
 ## Desktop widgets
 
-# Desktop and widget right-click menu item that opens editing widgets.
-widgets-menu-edit = Edit widgets
 widgets-menu-options = Widget options
 widgets-menu-remove = Remove widget
 # Screen-reader label of the button on a widget while editing.
 widgets-remove = Remove { $name }
-widgets-done = Done
 # The two looks of widgets while editing: on glass tiles, or text straight on the wallpaper.
 widgets-look-glass = Glass
 widgets-look-plain = Plain

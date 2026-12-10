@@ -21,7 +21,7 @@ export interface PickerHost {
 const SHEET = { width: 1120, height: 360, side: 32, bottom: 28 };
 const CORNERS = 30;
 
-/** The sheet at the bottom while editing, with every kind of widget by category, live in each of its sizes. */
+/** The sheet of widgets to add while customising the desktop, with every kind of widget by category, live in each of its sizes. */
 export class Picker {
   readonly actor = new St.BoxLayout({ name: 'kestrel-widgets-picker', style_class: 'kestrel-glass kestrel-widgets-picker', reactive: true });
   private readonly search: St.Entry;
@@ -34,7 +34,7 @@ export class Picker {
   private material: Material;
   private readonly unwatch: () => void;
 
-  constructor(private readonly catalog: WidgetCatalog, material: Material, host: PickerHost) {
+  constructor(private readonly catalog: WidgetCatalog, material: Material, look: Clutter.Actor, host: PickerHost) {
     this.material = material;
     blurSurface(this.actor, CORNERS);
     this.search = new St.Entry({ style_class: 'kestrel-search kestrel-widgets-search', hint_text: t('widgets-search'), can_focus: true, x_expand: true,
@@ -44,6 +44,7 @@ export class Picker {
     const side = new St.BoxLayout({ style_class: 'kestrel-widgets-picker-side', orientation: Clutter.Orientation.VERTICAL });
     side.add_child(this.search);
     side.add_child(new St.ScrollView({ child: this.categories, hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, y_expand: true }));
+    side.add_child(look);
     const main = new St.BoxLayout({ style_class: 'kestrel-widgets-picker-main', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
     main.add_child(this.title);
     main.add_child(new St.ScrollView({ child: this.shelf, hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, x_expand: true, y_expand: true }));

@@ -32,7 +32,7 @@ export interface DesktopIconsHost {
   readonly menus: ContextMenus;
   readonly desktopLayer: Clutter.Actor;
   desktopMenu(): MenuEntry[];
-  editWidgets(): boolean;
+  customise(): boolean;
   monitors(): Monitor[];
   primaryIndex(): number;
   workArea(index: number): Rect;
@@ -57,7 +57,7 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
     this.layer = new DesktopLayer(this, icon => this.drag.attach(icon));
     this.drag = new DesktopDrag(this.layer, this);
     this.unstack = stackOverWallpaper(this.layer.actor, host.desktopLayer);
-    host.menus.bind(this.layer.actor, () => this.menu(), () => !this.selected.length && host.editWidgets());
+    host.menus.bind(this.layer.actor, () => this.menu(), () => !this.selected.length && host.customise());
     this.workAreas = global.display.connect('workareas-changed', () => this.render());
     this.unwatchWallpaper = wallpaperFloor.watch(() => this.paintInk());
     this.entries = new DesktopEntries(preferences, () => this.render());

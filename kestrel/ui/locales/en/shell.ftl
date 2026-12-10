@@ -1,10 +1,42 @@
 ## Desktop
 
-# Menu shown when right-clicking the desktop.
+# Menu shown when right-clicking the desktop. Customise opens editing the desktop and lock screen in place.
+desktop-menu-customise = Customise
 desktop-menu-wallpaper = Change wallpaper
 desktop-menu-display-settings = Display settings
 desktop-menu-terminal = Terminal
 desktop-menu-settings = Settings
+
+## Customising
+
+customise-cancel = Cancel
+customise-done = Done
+customise-back = Back
+# Opens the themes, light or dark, the accent colour and the corners.
+customise-look = Look
+customise-desktop = Desktop
+customise-lock-screen = Lock screen
+customise-light = Light
+customise-dark = Dark
+customise-round = Round
+customise-square = Square
+# Swatch that takes the accent colour from the wallpaper.
+customise-accent-wallpaper = From the wallpaper
+customise-add-widget = Add widget
+customise-save-theme = Save as theme
+customise-theme-name = Theme name
+customise-save = Save
+# The collection of pictures in the person's own Wallpapers folder.
+customise-wallpaper-yours = Yours
+customise-wallpaper-file = Choose a picture
+customise-taskbar-bar = Bar
+customise-taskbar-separate = Islands
+customise-taskbar-floating = Floating
+customise-taskbar-glass = Glass
+customise-taskbar-solid = Solid
+customise-taskbar-transparent = Clear
+customise-taskbar-accent = Accent
+customise-taskbar-arrange = Arrange items
 
 ## Battery
 

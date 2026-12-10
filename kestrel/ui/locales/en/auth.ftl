@@ -219,8 +219,6 @@ end-session-console-user = { $userName } (console)
 
 ## Lock screen editor, opened from Settings to change how the lock screen looks
 
-lock-editor-cancel = Cancel
-lock-editor-done = Done
 lock-editor-clock = Clock
 lock-editor-glass = Glass
 lock-editor-picture = Picture

@@ -30,8 +30,13 @@ export interface DesktopWidgetsHost {
   monitors(): Monitor[];
   primaryIndex(): number;
   workArea(index: number): Rect;
-  addChrome(actor: Clutter.Actor): void;
-  removeChrome(actor: Clutter.Actor): void;
+  customise(): void;
+}
+
+export interface WidgetEditing {
+  readonly parent: Clutter.Actor;
+  pickerArea(): Rect;
+  stepAside(): () => void;
 }
 
 /** The widgets on the desktop: where they are, how they look, when they run, and editing them. */
@@ -47,6 +52,7 @@ export class DesktopWidgets {
   private spots = new Map<string, Spot>();
   private visible = true;
   private editing: EditMode | null = null;
+  private editingHost: WidgetEditing | null = null;
 
   constructor(private readonly host: DesktopWidgetsHost) {
     this.layer = new WidgetLayer(widgetCatalog, {
@@ -71,10 +77,6 @@ export class DesktopWidgets {
 
   get actor(): Clutter.Actor {
     return this.layer.actor;
-  }
-
-  get editMode(): EditMode | null {
-    return this.editing;
   }
 
   /** Where widgets are, for desktop icons to keep clear of. */
@@ -144,7 +146,7 @@ export class DesktopWidgets {
     const widget = this.layer.widget(id);
     const kind = widget && widgetCatalog.find(widget.placed.kind);
     return [
-      { label: t('widgets-menu-edit'), run: () => this.edit() },
+      { label: t('desktop-menu-customise'), run: () => this.host.customise() },
       ...kind?.options ? [{ label: t('widgets-menu-options'), run: () => this.openOptions(id) }] : [],
       'separator',
       { label: t('widgets-menu-remove'), run: () => this.store.remove(id) },
@@ -157,23 +159,25 @@ export class DesktopWidgets {
     const kind = widget && widgetCatalog.find(widget.placed.kind);
     if (!widget || !kind?.options) return;
     editOptions(kind, { ...kind.defaults, ...widget.placed.options }, options => this.store.update(id, { options }),
-      () => this.editing?.stepAside() ?? (() => {}));
+      () => this.editingHost?.stepAside() ?? (() => {}));
   }
 
-  edit(): void {
-    if (this.editing) return;
+  edit(host: WidgetEditing): EditMode {
     this.unstack();
+    this.editingHost = host;
     this.editing = new EditMode(this.boards, this.layer, this.store, widgetCatalog, {
-      addChrome: actor => this.host.addChrome(actor),
-      removeChrome: actor => this.host.removeChrome(actor),
+      parent: host.parent,
+      pickerArea: () => host.pickerArea(),
       openOptions: id => this.openOptions(id),
       done: () => {
         this.editing = null;
+        this.editingHost = null;
         this.unstack = this.stack();
         this.sync(this.visible);
       },
     });
     this.sync(this.visible);
+    return this.editing;
   }
 
   private addBeside(beside: string, kind: string, options: WidgetOptions): void {
@@ -188,7 +192,7 @@ export class DesktopWidgets {
   }
 
   destroy(): void {
-    this.editing?.leave(true);
+    void this.editing?.leave(true);
     for (const stop of this.unwatch) stop();
     this.unstack();
     this.conditions.destroy();

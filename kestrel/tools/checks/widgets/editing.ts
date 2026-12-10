@@ -1,5 +1,5 @@
 import Clutter from 'gi://Clutter';
-import {editWidgets} from 'resource:///com/lantharos/kestrel/kestrel.js';
+import {customise} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {labelled, named, shownStyled, styled} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
@@ -13,6 +13,7 @@ const editing = () => named('kestrel-widgets-editing');
 const placedKinds = () => (JSON.parse(settings.get_string('placed')) as {kind: string}[]).map(widget => widget.kind);
 
 async function checkPicker() {
+  click(labelled('Add widget', named('kestrel-customise')!)!);
   const picker = await waitUntil(() => named('kestrel-widgets-picker'), 'editing shows the widget picker');
   require(styled('kestrel-widgets-preview', picker).length > 1, 'the picker shows widgets in their sizes');
   await capture('widgets-editing');
@@ -37,15 +38,15 @@ async function checkOptions() {
 
 export async function run() {
   await withWidgets(DESK, async () => {
-    editWidgets();
+    customise();
     await waitUntil(() => editing()?.opacity === 255, 'editing fades in');
     require(styled('kestrel-widgets-remove', editing()!).length === DESK.length, 'every widget gets a remove button');
     await checkPicker();
     await checkOptions();
     click(styled('kestrel-widgets-remove', editing()!)[0]);
     await eventually(() => placedKinds().length === DESK.length, "a widget's remove button takes it away");
-    click(labelled('Done', editing()!)!);
-    await eventually(() => !editing(), 'Done leaves editing');
+    click(labelled('Done', named('kestrel-customise')!)!);
+    await eventually(() => !editing(), 'Done leaves customising');
     await settled();
   });
 }

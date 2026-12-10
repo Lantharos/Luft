@@ -25,6 +25,7 @@ import type { PeekService } from './system/capture/peek/service.js';
 import { NO_DEPTHS, type Anchor, type Depths } from './shared/layout/anchor.js';
 import { TaskbarEditor } from './desktop/panel/editing/editor.js';
 import { DesktopUi } from './core/desktopUi.js';
+import type { Edited } from './desktop/customise/customise.js';
 import { readyWithin } from './core/startup/readyWithin.js';
 
 export { appIcon, appIcons, sourceApp, windowIcon } from './appearance/icons/appIcons.js';
@@ -163,17 +164,13 @@ export function desktopWidgets(): Clutter.Actor | null {
   return currentUi?.desktopWidgets.actor ?? null;
 }
 
-export function editWidgets(): void {
-  currentUi?.desktopWidgets.edit();
+export function customise(edited: Edited = 'desktop'): void {
+  currentUi?.customise(edited);
 }
 
 /** Settles once the desktop is ready to be shown at session start, or after a short while if a part of it is slow. */
 export function desktopReady(): Promise<void> {
   return currentUi ? readyWithin(currentUi.ready, DESKTOP_READY_LIMIT) : Promise.resolve();
-}
-
-export function editLockScreen(): void {
-  currentUi?.editLockScreen();
 }
 
 export function boardBackdrop(workspace: Meta.Workspace, monitor: Monitor): St.Widget | null {

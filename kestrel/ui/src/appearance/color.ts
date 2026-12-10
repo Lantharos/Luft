@@ -25,7 +25,7 @@ const INK: Rgb = [24, 24, 23];
 
 export const NEUTRAL: Seed = { hue: 0, chroma: 0 };
 
-const NAMED_ACCENTS: [string, Rgb][] = [
+export const NAMED_ACCENTS: [string, Rgb][] = [
   ['blue', [53, 132, 228]], ['teal', [33, 144, 164]], ['green', [58, 148, 74]],
   ['yellow', [200, 136, 0]], ['orange', [237, 91, 0]], ['red', [230, 45, 66]],
   ['pink', [213, 97, 153]], ['purple', [145, 65, 172]],

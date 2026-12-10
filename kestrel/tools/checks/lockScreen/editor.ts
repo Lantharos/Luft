@@ -34,10 +34,10 @@ interface Arrangement {
 
 const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
 const editor = () => named('kestrel-lock-editor');
-const inEditor = (text: string) => labelled(text, existing('kestrel-lock-editor'))!;
+const inEditor = (text: string) => labelled(text, existing('kestrel-customise-toolbar'))!;
 const time = () => existing('kestrel-lock-time', existing('kestrel-lock-editor')) as St.Label;
-const baked = () => !styled('kestrel-lock-picture', existing('kestrel-lock-drawer')).length;
-const showing = (text: string) => shown(labelled(text, existing('kestrel-lock-drawer'))) && baked();
+const drawer = () => named('kestrel-lock-drawer');
+const showing = (text: string) => !!drawer() && shown(labelled(text, drawer()!)) && !styled('kestrel-lock-picture', drawer()!).length;
 const monument = () => existing('kestrel-monument', existing('kestrel-lock-editor'));
 const arrangement = () => monument().layout_manager as unknown as Arrangement;
 const lockMonitor = () => Main.layoutManager.primaryMonitor!;
@@ -152,7 +152,7 @@ export async function run() {
     await pick('Picture', 'Wallpaper', 'lock-editor-picture');
     await pick('Widgets', 'Moon', 'lock-editor-widgets');
     await arrange();
-    click(inEditor('Done'));
+    click(labelled('Done', existing('kestrel-customise'))!);
     await eventually(() => !editor(), 'Done closes the editor');
     require(shell.get_string('lock-screen-clock') === 'centered' && shell.get_string('lock-screen-material') === 'maris', 'Done keeps the edited look');
     require(shell.get_strv('lock-screen-widgets').at(-1) === 'moon-phase', 'a widget added in the editor joins the lock screen');

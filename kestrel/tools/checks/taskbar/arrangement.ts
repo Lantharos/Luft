@@ -4,7 +4,7 @@ import type Meta from 'gi://Meta';
 import St from 'gi://St';
 import {Main, arrangeTaskbar, taskbarEditor, taskbarElements, toggleSurface} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
-import {existing, named, shown} from '../lib/actors.js';
+import {existing, labelled, named, shown} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {alongEdge, arrange, arrangement, boxOf, type Arrangement} from '../lib/edge.js';
 import {centerOf, click, moveTo, press, pressButton, releaseButton, rest, restingPoint, rightClick} from '../lib/input/input.js';
@@ -257,17 +257,29 @@ async function checkEditing() {
   rest();
 }
 
-async function checkDesktopMenu() {
+async function checkCustomising() {
   const menu = existing('kestrel-context-menu');
+  const customising = () => named('kestrel-customise');
   for (const style of ['bar', 'floating', 'separate']) {
     settings.set_string('taskbar-style', style);
     await settled();
     rightClick(restingPoint());
-    await eventually(() => menu.visible && named('Edit taskbar', menu), `right-clicking the desktop offers to edit a ${style} taskbar`);
-    click(existing('Edit taskbar', menu));
-    await eventually(() => taskbarEditor() && shown(named('kestrel-arrange-done')), `the desktop's menu opens the editor for a ${style} taskbar`);
+    await eventually(() => menu.visible && named('Customise', menu), `right-clicking the desktop offers to customise it with a ${style} taskbar`);
+    click(existing('Customise', menu));
+    await eventually(() => shown(customising()), 'Customise opens');
+    await settled();
+    click(islands()[0]!);
+    const arrange = () => labelled('Arrange items', existing('kestrel-customise-toolbar'));
+    await eventually(() => !!arrange(), `clicking a ${style} taskbar while customising shows its tools`);
+    await settled();
+    click(arrange()!);
+    await eventually(() => taskbarEditor() && shown(named('kestrel-arrange-done')), `its options open arranging a ${style} taskbar`);
     click(existing('kestrel-arrange-done'));
-    await eventually(() => !taskbarEditor(), 'Done closes the editor');
+    await eventually(() => !taskbarEditor() && shown(customising()), 'Done goes back to customising');
+    press(Clutter.KEY_Escape);
+    await eventually(() => !arrange(), 'Escape goes back from the taskbar tools');
+    press(Clutter.KEY_Escape);
+    await eventually(() => !customising(), 'and then leaves customising');
   }
   settings.reset('taskbar-style');
   rest();
@@ -298,7 +310,7 @@ export async function run() {
     await checkGustAlone();
     await checkExtensionElement();
     await checkEditing();
-    await checkDesktopMenu();
+    await checkCustomising();
     await checkSecondDisplay();
     settings.reset('taskbar-arrangement');
     settings.reset('taskbar-style');

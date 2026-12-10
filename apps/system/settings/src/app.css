@@ -2,12 +2,13 @@
 @import '@luft/ui/styles.css';
 
 :root {
-	--tint-home: #5b9672;
-	--tint-connections: #4e7fb0;
-	--tint-devices: #b88444;
-	--tint-look: #8e6eae;
-	--tint-protection: #ab665b;
-	--tint-system: #6a7583;
+	--plate: oklch(from var(--accent) min(l, 0.56) min(c, 0.14) h);
+	--tint-home: oklch(from var(--plate) calc(l + 0.06) c h);
+	--tint-connections: oklch(from var(--plate) calc(l - 0.07) c h);
+	--tint-devices: var(--plate);
+	--tint-look: oklch(from var(--plate) calc(l + 0.1) calc(c * 0.8) h);
+	--tint-protection: oklch(from var(--plate) calc(l - 0.14) c h);
+	--tint-system: oklch(from var(--plate) calc(l - 0.2) calc(c * 0.5) h);
 	--card: color-mix(in oklab, var(--ink) 4.5%, transparent);
 	--card-hover: color-mix(in oklab, var(--ink) 7%, transparent);
 }

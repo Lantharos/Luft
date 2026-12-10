@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Component, Snippet } from 'svelte';
+	import type { Component } from 'svelte';
 	import IconTile from '#lib/components/tiles/IconTile.svelte';
 	import type { Tint } from '#lib/panels/registry.js';
 	import { app } from '#lib/state/app.svelte.js';
@@ -10,22 +10,20 @@
 		title: string;
 		detail?: string | null;
 		link: string;
-		corner?: Snippet;
-		middle?: Snippet;
+		level?: number | null;
 	}
 
-	let { icon, tint, title, detail, link, corner, middle }: Props = $props();
+	let { icon, tint, title, detail, link, level = null }: Props = $props();
 </script>
 
 <button type="button" class="card" onclick={() => app.open(link)}>
 	<IconTile {icon} {tint} size={32} />
-	{#if corner}
-		<span class="corner">{@render corner()}</span>
+	{#if level !== null}
+		<span class="level" aria-hidden="true">
+			<i style:width="{Math.min(Math.max(level, 0), 1) * 100}%" style:background="var(--tint-{tint})"></i>
+		</span>
 	{/if}
-	{#if middle}
-		<span class="middle">{@render middle()}</span>
-	{/if}
-	<span class="flex min-w-0 flex-col gap-px">
+	<span class="flex max-w-full min-w-0 flex-col gap-px">
 		<span class="truncate text-[17px] font-semibold tracking-[-0.01em]">{title}</span>
 		{#if detail}
 			<span class="truncate text-[13px] text-[var(--text-muted)]">{detail}</span>
@@ -38,10 +36,10 @@
 		position: relative;
 		display: flex;
 		min-width: 0;
-		height: 196px;
+		height: 148px;
 		flex-direction: column;
 		align-items: flex-start;
-		justify-content: space-between;
+		gap: 12px;
 		overflow: hidden;
 		padding: 16px 18px 17px;
 		border-radius: 22px;
@@ -54,18 +52,22 @@
 		background: var(--card-hover);
 	}
 
-	.corner {
-		position: absolute;
-		top: 18px;
-		right: 18px;
-		display: flex;
+	.card > :global(:first-child) {
+		margin-bottom: auto;
 	}
 
-	.middle {
-		position: absolute;
-		top: 50%;
-		right: 18px;
-		left: 18px;
-		translate: 0 -50%;
+	.level {
+		display: flex;
+		align-self: stretch;
+		height: 8px;
+		flex-shrink: 0;
+		overflow: hidden;
+		border-radius: 999px;
+		background: var(--control-hover);
+	}
+
+	.level i {
+		height: 100%;
+		border-radius: 999px;
 	}
 </style>

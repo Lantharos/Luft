@@ -56,7 +56,7 @@
 	</div>
 {/snippet}
 
-<Hero class="@container min-h-[178px]">
+<Hero class="@container">
 	<div class="flex items-center gap-5 pr-40">
 		<IconTile icon={wired ? EthernetPort : Wifi} tint="connections" size={58} />
 		<div class="flex min-w-0 flex-col gap-0.5">

@@ -14,10 +14,5 @@
 	link="system"
 	title={t('settings-home-free', { free: bytes(storage.free) })}
 	detail={t('settings-home-total', { total: bytes(storage.total) })}
->
-	{#snippet middle()}
-		<span class="flex h-2.5 overflow-hidden rounded-full bg-[var(--control-hover)]" aria-hidden="true">
-			<i class="h-full rounded-full bg-[var(--tint-system)]" style:width="{(1 - storage.free / storage.total) * 100}%"></i>
-		</span>
-	{/snippet}
-</HomeCard>
+	level={1 - storage.free / storage.total}
+/>

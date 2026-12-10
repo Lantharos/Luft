@@ -446,6 +446,9 @@ customise-wallpaper-fit = Fit on the screen
 customise-wallpaper-center = Centre
 customise-wallpaper-tile = Tile
 customise-desktop-icons = Icons on the desktop
+# The pointer drawn on the sample window, picked to change the cursor.
+customise-cursor = Pointer
+customise-cursor-size = Pointer size { $size }
 customise-icons-small = Small icons
 customise-icons-medium = Medium icons
 customise-icons-large = Large icons

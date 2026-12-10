@@ -32,7 +32,7 @@ function arrangementPicture(spots: [number, number][]): St.Widget {
   return screen;
 }
 
-/** The icons on the desktop, picked as one to change how large they are, how they're laid out and which places show. */
+/** The icons on the desktop, scrolled over to make them larger or smaller, and picked as one to change how they're laid out and which places show. */
 export class DesktopIconsEditable implements Editable {
   readonly cursor = Clutter.CursorType.POINTER;
   private readonly settings = settingsOf(DESKTOP);
@@ -46,6 +46,11 @@ export class DesktopIconsEditable implements Editable {
 
   hit(x: number, y: number): boolean {
     return this.outlines().map(areaOf).some(area => x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height);
+  }
+
+  scroll(step: 1 | -1): void {
+    const at = SIZES.findIndex(([size]) => size === this.settings.get_string('size'));
+    this.settings.set_string('size', SIZES[Math.max(0, Math.min(SIZES.length - 1, at + step))][0]);
   }
 
   options(): Options {

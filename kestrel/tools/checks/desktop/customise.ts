@@ -194,12 +194,37 @@ async function icons() {
   await settled();
   click(icon);
   await eventually(() => !!inPopover('Large icons'), 'clicking an icon shows how icons can be laid out');
-  click(inPopover('Large icons')!);
-  await eventually(() => desktop.get_string('size') === 'large', 'icons grow from their options');
+  click(inPopover('Small icons')!);
+  await eventually(() => desktop.get_string('size') === 'small', 'icons shrink from their options');
+  await deselect();
+  scroll(Clutter.ScrollDirection.UP, centerOf(lowest(styled('kestrel-desktop-icon').filter(actor => actor.mapped))));
+  await eventually(() => desktop.get_string('size') === 'medium', 'scrolling up over the icons makes them larger');
+  await settled();
+  scroll(Clutter.ScrollDirection.UP, centerOf(lowest(styled('kestrel-desktop-icon').filter(actor => actor.mapped))));
+  await eventually(() => desktop.get_string('size') === 'large', 'and larger');
+  await settled();
+  click(lowest(styled('kestrel-desktop-icon').filter(actor => actor.mapped)));
+  await eventually(() => !!inPopover('Large icons'), 'and the icons are still there to pick');
   const add = existing('kestrel-widgets-add');
   await eventually(() => !styled('kestrel-desktop-icon').some(icon => icon.mapped && overlaps(icon, add)), 'icons keep clear of the tile for adding a widget');
   await settled();
   await capture('customise-icons');
+  await deselect();
+}
+
+async function pointerSample() {
+  const sample = await waitUntil(() => shown(named('kestrel-customise-cursor')) && named('kestrel-customise-cursor')!.content ? named('kestrel-customise-cursor') : null,
+    'the pointer rests on the app, drawn in the cursor theme');
+  const size = appearance.get_int('cursor-size');
+  scroll(Clutter.ScrollDirection.UP, centerOf(sample));
+  await eventually(() => appearance.get_int('cursor-size') > size, 'scrolling up on it makes the cursor larger');
+  await eventually(() => sample.width > 24, 'and the sample grows with it');
+  click(centerOf(sample));
+  await eventually(() => !!inPopover('Plume'), 'clicking it shows the cursor themes');
+  await settled();
+  await capture('customise-cursor');
+  click(inPopover(`Pointer size ${size}`)!);
+  await eventually(() => appearance.get_int('cursor-size') === size, 'a size in its options sets the cursor to it');
   await deselect();
 }
 
@@ -279,7 +304,7 @@ async function standIn() {
 export async function run() {
   const before = {picture: background.get_string('picture-uri'), fit: background.get_string('picture-options'), style: shell.get_string('taskbar-style'),
     size: shell.get_int('taskbar-size'), arrangement: shell.get_value('taskbar-arrangement'), corners: shell.get_boolean('rounded-window-corners'),
-    scale: appearance.get_double('text-scaling-factor'), font: appearance.get_string('font-name'), icons: desktop.get_boolean('icons'), iconSize: desktop.get_string('size'),
+    scale: appearance.get_double('text-scaling-factor'), cursor: appearance.get_int('cursor-size'), font: appearance.get_string('font-name'), icons: desktop.get_boolean('icons'), iconSize: desktop.get_string('size'),
     look: look()};
   await standIn();
   const app = gjs('clients/windows/window.js');
@@ -295,6 +320,7 @@ export async function run() {
     await liveWindow();
     await text();
     await icons();
+    await pointerSample();
     await colour();
     await themes();
     await lockScreen();
@@ -304,7 +330,7 @@ export async function run() {
       shell.get_string('taskbar-style') === before.style && shell.get_int('taskbar-size') === before.size &&
       shell.get_value('taskbar-arrangement').equal(before.arrangement) && shell.get_boolean('rounded-window-corners') === before.corners &&
       appearance.get_double('text-scaling-factor') === before.scale && appearance.get_string('font-name') === before.font && desktop.get_boolean('icons') === before.icons && desktop.get_string('size') === before.iconSize &&
-      look() === before.look,
+      look() === before.look && appearance.get_int('cursor-size') === before.cursor,
     'Cancel puts everything back as it was');
     await settled();
     require(workArea().equal(resting), 'and leaves the room windows and widgets get as it was');

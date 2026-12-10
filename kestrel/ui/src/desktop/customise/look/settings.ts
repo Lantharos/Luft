@@ -25,7 +25,7 @@ export const LOOK: Record<string, string[]> = {
 
 const EDITED: Record<string, string[]> = {
   ...LOOK,
-  [INTERFACE]: [...LOOK[INTERFACE], 'text-scaling-factor'],
+  [INTERFACE]: [...LOOK[INTERFACE], 'text-scaling-factor', 'cursor-size'],
   [KESTREL]: [...LOOK[KESTREL], 'wallpaper-focus-chosen'],
   [DESKTOP]: [...LOOK[DESKTOP], 'home', 'trash', 'drives', 'network', 'places'],
   [WIDGETS]: ['placed'],

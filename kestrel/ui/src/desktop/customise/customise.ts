@@ -26,6 +26,7 @@ import { familyOf, setFamily, TextEditable } from './objects/text.js';
 import { WallpaperEditable } from './objects/wallpaper/wallpaper.js';
 import { WallpaperButton } from './objects/wallpaper/wallpaperButton.js';
 import { CornerKnob } from './objects/window/cornerKnob.js';
+import { CursorSample } from './objects/window/cursorSample.js';
 import { LiveWindow } from './objects/window/liveWindow.js';
 import { ColourChoices, type ColourSource } from './colour/colourChoices.js';
 import { Floating, type FloatingKind } from './selection/floating.js';
@@ -77,6 +78,7 @@ export class Customise {
   private readonly lift: Lift;
   private readonly window: LiveWindow;
   private readonly knob: CornerKnob;
+  private readonly pointer: CursorSample;
   private readonly taskbar: TaskbarEditable;
   private readonly wallpaper: WallpaperEditable;
   private readonly wallpaperButton = new WallpaperButton(() => this.toggle(this.wallpaper));
@@ -97,6 +99,7 @@ export class Customise {
     this.lift = new Lift(host.uiGroup, this.monitor, host.createBackground);
     this.window = new LiveWindow(this.monitor);
     this.knob = new CornerKnob(this.window);
+    this.pointer = new CursorSample(this.window);
     this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer);
     const desktop = settingsOf(DESKTOP);
     this.wallpaper = new WallpaperEditable(this.monitor, {
@@ -115,6 +118,7 @@ export class Customise {
     this.selection = new Selection([
       new TextEditable(() => [host.panels.primary.elements.clockButton], fonts, (x, y, source) => this.taskbar.grab(x, y, source)),
       this.knob,
+      this.pointer,
       this.window,
       this.taskbar,
       new DesktopIconsEditable(host.desktopIcons),
@@ -124,7 +128,7 @@ export class Customise {
     this.layer.set_size(global.stage.width, global.stage.height);
     this.layer.add_child(this.surfaces);
     this.layer.add_child(this.lift.flat);
-    for (const actor of [this.window.actor, this.knob.actor, this.taskbar.handle, this.selection.rings.actor]) this.surfaces.add_child(actor);
+    for (const actor of [this.window.actor, this.knob.actor, this.pointer.actor, this.taskbar.handle, this.selection.rings.actor]) this.surfaces.add_child(actor);
     this.lift.flat.add_child(this.controls);
     this.controls.add_child(this.toolbar.actor);
     this.controls.add_child(this.wallpaperButton.actor);
@@ -186,7 +190,7 @@ export class Customise {
     }
     const onDesktop = edited === 'desktop' ? 255 : 0;
     this.wallpaperButton.actor.reactive = edited === 'desktop';
-    for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.knob.actor, this.taskbar.handle, this.selection.rings.actor, this.wallpaperButton.actor])
+    for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.knob.actor, this.pointer.actor, this.taskbar.handle, this.selection.rings.actor, this.wallpaperButton.actor])
       animateActor(actor, { opacity: onDesktop, duration: Duration.quick, curve: Curve.decelerate });
     this.lockEditor?.drawer.close();
     const middle = edited === 'lock' ? [this.lockEditor!.drawer.tabsActor] : [this.colourButton, this.themesButton];
@@ -387,7 +391,7 @@ export class Customise {
       panel.autoHide.arrange(false);
       animateActor(panel.actor, { opacity: 255, duration: Duration.quick, curve: Curve.decelerate });
     }
-    for (const actor of [this.controls, this.window.actor, this.knob.actor, this.taskbar.handle, this.selection.rings.actor]) animateActor(actor, { opacity: 0, duration: Duration.quick, curve: Curve.decelerate });
+    for (const actor of [this.controls, this.window.actor, this.knob.actor, this.pointer.actor, this.taskbar.handle, this.selection.rings.actor]) animateActor(actor, { opacity: 0, duration: Duration.quick, curve: Curve.decelerate });
     const lowered = new Promise<void>(resolve => this.lift.lower(resolve));
     void Promise.all([this.editing.leave(), lowered]).then(() => this.layer.destroy());
   }

@@ -7,6 +7,7 @@ export const KESTREL = 'com.lantharos.kestrel';
 export const GLASS = 'com.lantharos.kestrel.glass';
 export const DESKTOP = 'com.lantharos.kestrel.desktop';
 const WIDGETS = 'com.lantharos.kestrel.widgets';
+export const NOTIFICATIONS = 'org.gnome.desktop.notifications';
 
 export type Values = Record<string, Record<string, unknown>>;
 
@@ -27,10 +28,11 @@ const EDITED: Record<string, string[]> = {
   ...LOOK,
   [INTERFACE]: [...LOOK[INTERFACE], 'text-scaling-factor', 'cursor-size'],
   [KESTREL]: [...LOOK[KESTREL], 'wallpaper-focus-chosen', 'gust-pin-new-apps', 'taskbar-gust-button', 'taskbar-shown', 'taskbar-auto-hide', 'taskbar-show-pinned',
-    'taskbar-windows-per-workspace', 'taskbar-badges', 'taskbar-displays', 'taskbar-windows-per-display'],
+    'taskbar-windows-per-workspace', 'taskbar-badges', 'taskbar-displays', 'taskbar-windows-per-display', 'live-wallpaper-on-battery', 'lock-screen-content'],
   [DESKTOP]: [...LOOK[DESKTOP], 'home', 'trash', 'drives', 'network', 'places'],
   [GLASS]: [...LOOK[GLASS], 'wallpaper-on-power-saver'],
   [WIDGETS]: ['placed'],
+  [NOTIFICATIONS]: ['show-in-lock-screen'],
 };
 const STILLS: [string, string][] = [['live-wallpaper', 'picture-uri'], ['live-wallpaper-dark', 'picture-uri-dark']];
 

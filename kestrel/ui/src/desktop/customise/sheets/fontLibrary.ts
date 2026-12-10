@@ -68,7 +68,7 @@ export function fontLibrary(): Sheet {
   const header = new St.BoxLayout({ style_class: 'kestrel-customise-sheet-tools' });
   header.add_child(slots.actor);
   header.add_child(search);
-  const sheet = new Sheet(t('customise-fonts'), header, list);
+  const sheet = new Sheet(t('customise-fonts'), list, { header });
   sheet.actor.connect('notify::mapped', () => sheet.actor.mapped && search.grab_key_focus());
   return sheet;
 }

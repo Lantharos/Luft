@@ -34,6 +34,7 @@ import { CornerKnob } from './objects/window/cornerKnob.js';
 import { CursorSample } from './objects/window/cursorSample.js';
 import { LiveWindow } from './objects/window/liveWindow.js';
 import { ColourChoices, type ColourSource } from './colour/colourChoices.js';
+import { LockNotifications } from './lock/lockNotifications.js';
 import { Floating, type FloatingKind } from './selection/floating.js';
 import { Selection, type Options } from './selection/selection.js';
 import { cursorLibrary } from './sheets/cursorLibrary.js';
@@ -80,6 +81,7 @@ export class Customise {
   private readonly cancelButton = tool(t('customise-cancel'), () => this.cancel());
   private readonly colourButton = tool(t('customise-colour'), () => this.toggleFloating('colour', this.colourButton, () => new ColourChoices(this.host.colours)));
   private readonly themesButton = tool(t('customise-themes'), () => this.toggleFloating('themes', this.themesButton, () => new ThemeChoices()));
+  private readonly notificationsButton = tool(t('customise-notifications'), () => this.toggleFloating('notifications', this.notificationsButton, () => new LockNotifications()));
   private readonly doneButton = tool(t('customise-done'), () => this.finish(), true);
   private readonly monitor = Main.layoutManager.primaryMonitor!;
   private readonly lift: Lift;
@@ -211,7 +213,7 @@ export class Customise {
     }
     for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.knob.actor, this.pointer.actor, this.taskbar.handle, this.selection.rings.actor, this.wallpaperButton.actor])
       animateActor(actor, { opacity: onDesktop, duration: Duration.quick, curve: Curve.decelerate });
-    const middle = edited === 'lock' ? [] : [this.colourButton, this.themesButton, separator()];
+    const middle = edited === 'lock' ? [this.notificationsButton, separator()] : [this.colourButton, this.themesButton, separator()];
     this.toolbar.show([this.cancelButton, this.switcher.actor, separator(), ...middle, this.doneButton]);
     this.place();
   }
@@ -323,7 +325,7 @@ export class Customise {
     const type = event.type();
     const source = global.stage.get_event_actor(event);
     if (this.edited === 'lock') {
-      if (isPress(type) && !this.floating.contains(source) && !this.lockEditor!.claims(source)) this.floating.close();
+      if (isPress(type) && !this.floating.contains(source) && !this.lockEditor!.claims(source) && !(source && this.notificationsButton.contains(source))) this.floating.close();
       return Clutter.EVENT_PROPAGATE;
     }
     const [stageX, stageY] = event.get_coords();

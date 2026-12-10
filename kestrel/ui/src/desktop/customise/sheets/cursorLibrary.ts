@@ -31,5 +31,5 @@ export function cursorLibrary(chosen: () => void, getMore: () => void): Sheet {
   list.add_child(grid);
   const more = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-reset', label: t('customise-cursor-get'), can_focus: true, y_align: Clutter.ActorAlign.CENTER });
   more.connect('clicked', getMore);
-  return new Sheet(t('customise-cursors'), more, list);
+  return new Sheet(t('customise-cursors'), list, { header: more });
 }

@@ -8,6 +8,7 @@ import { BACKGROUND, batch, KESTREL, settingsOf } from './look/settings.js';
 
 const LUFT_FOLDER = '/usr/share/backgrounds/luft';
 const STILLS = /\.(jpe?g|png|webp|avif|jxl|heic)$/i;
+const VIDEOS = /\.(mp4|webm|mkv|mov)$/i;
 const decoder = new TextDecoder();
 const baked = new Map<string, Promise<Thumbnail | null>>();
 
@@ -31,13 +32,22 @@ function* childrenOf(folder: Gio.File): Generator<Gio.File> {
   for (let info = children.next_file(null); info; info = children.next_file(null)) yield folder.get_child(info.get_name());
 }
 
-export const stillsIn = (folder: Gio.File) => [...childrenOf(folder)].filter(file => STILLS.test(file.get_basename()!)).sort((a, b) => a.get_basename()!.localeCompare(b.get_basename()!));
+const byName = (a: Gio.File, b: Gio.File) => a.get_basename()!.localeCompare(b.get_basename()!);
+export const isVideo = (file: Gio.File) => VIDEOS.test(file.get_basename()!);
+export const stillsIn = (folder: Gio.File) => [...childrenOf(folder)].filter(file => STILLS.test(file.get_basename()!)).sort(byName);
+export const wallpapersIn = (folder: Gio.File) => [...childrenOf(folder)].filter(file => STILLS.test(file.get_basename()!) || isVideo(file)).sort(byName);
+
+function posterOf(video: Gio.File): Gio.File | null {
+  const path = video.query_info('thumbnail::path', Gio.FileQueryInfoFlags.NONE, null).get_attribute_byte_string('thumbnail::path');
+  return path ? Gio.File.new_for_path(path) : null;
+}
 
 export function thumbnailOf(file: Gio.File, bounds: ThumbnailBounds): Promise<Thumbnail | null> {
   const key = `${bounds.width}x${bounds.height}@${bounds.radius} ${file.get_uri()}`;
   let thumbnail = baked.get(key);
   if (!thumbnail) {
-    thumbnail = createThumbnail(file, bounds);
+    const picture = isVideo(file) ? posterOf(file) : file;
+    thumbnail = picture ? createThumbnail(picture, bounds) : Promise.resolve(null);
     baked.set(key, thumbnail);
   }
   return thumbnail;
@@ -63,6 +73,13 @@ export function currentWallpaper(): string {
   return settingsOf(BACKGROUND).get_string(isDark() ? 'picture-uri-dark' : 'picture-uri');
 }
 
+/** The wallpaper on screen now, the video when it's a live one. */
+export function shownWallpaper(slot: Slot = 'both'): string {
+  const dark = slot === 'both' ? isDark() : slot === 'dark';
+  const { picture, live } = SLOT_KEYS[dark ? 'dark' : 'light'];
+  return settingsOf(KESTREL).get_string(live) || settingsOf(BACKGROUND).get_string(picture);
+}
+
 export type Slot = 'both' | 'light' | 'dark';
 
 const SLOT_KEYS: Record<Exclude<Slot, 'both'>, { picture: string; live: string; focus: string }> = {
@@ -73,12 +90,16 @@ const SLOT_KEYS: Record<Exclude<Slot, 'both'>, { picture: string; live: string; 
 export function setWallpaper(file: Gio.File, slot: Slot = 'both'): void {
   const focus = focusOf(file);
   const slots = slot === 'both' ? [SLOT_KEYS.light, SLOT_KEYS.dark] : [SLOT_KEYS[slot]];
+  const live = isVideo(file) ? file.get_uri() : '';
   batch(KESTREL, kestrel => {
-    for (const key of [...slots.map(({ live }) => live), 'wallpaper-shuffle']) kestrel.set_string(key, '');
+    kestrel.set_string('wallpaper-shuffle', '');
+    for (const { live: key } of slots) kestrel.set_string(key, live);
   });
-  batch(BACKGROUND, background => {
-    for (const { picture } of slots) background.set_string(picture, file.get_uri());
-  });
+  if (!live) {
+    batch(BACKGROUND, background => {
+      for (const { picture } of slots) background.set_string(picture, file.get_uri());
+    });
+  }
   batch(KESTREL, kestrel => {
     for (const { focus: key } of slots) {
       if (focus) kestrel.set_value(key, new GLib.Variant('(dd)', focus));

@@ -40,5 +40,5 @@ export function taskbarSheet(): Sheet {
     perDisplay.actor.visible = visible && displays && settings.get_string('taskbar-displays') === 'all';
   };
   sync();
-  return new Sheet(t('customise-taskbar'), null, list, sync);
+  return new Sheet(t('customise-taskbar'), list, { sync, fitted: true });
 }

@@ -32,6 +32,7 @@
 
 .kestrel-customise-popover { padding: 8px; color: ink(); }
 .kestrel-customise-options { spacing: 6px; }
+.kestrel-customise-rows { min-width: 300px; }
 .kestrel-customise-line { spacing: 10px; }
 .kestrel-customise-choices { spacing: 2px; }
 .kestrel-customise-toggle:checked { border-color: transparent; background-color: fill(0.16); }
@@ -41,6 +42,7 @@
 .kestrel-customise-glyph { padding: 8px; color: ink(0.85); }
 
 .kestrel-customise-strip-row { spacing: 2px; }
+.kestrel-customise-icon-sample { padding: 12px 10px; spacing: 5px; border-radius: 9px; background-color: fill(0.06); }
 
 .kestrel-customise-mini-screen { border-radius: 9px; background-color: fill(0.08); }
 .kestrel-customise-mini-bar { background-color: rgba(255, 255, 255, 0.62); }

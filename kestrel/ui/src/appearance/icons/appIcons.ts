@@ -111,6 +111,16 @@ class AppIcons {
     showGlass(icon, glass);
   }
 
+  /** An app's icon drawn in a style, whichever style is chosen, to show what the style looks like. */
+  sample(app: IconApp, style: IconStyle, size: number): St.Icon {
+    const icon = new St.Icon({ icon_size: size, fallback_icon_name: 'application-x-executable' });
+    const paint = style === 'default' ? null : this.paints?.[style] ?? null;
+    const glass = style === 'clear' ? paint : null;
+    icon.gicon = glass ? layeredIcon(app, this.square) : this.gicon(app, paint);
+    showGlass(icon, glass);
+    return icon;
+  }
+
   fit(icon: St.Icon, fill: number): void {
     if (this.taskbarFills.get(icon) === fill) return;
     this.taskbarFills.set(icon, fill);

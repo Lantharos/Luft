@@ -11,7 +11,8 @@ import { BACKGROUND, KESTREL, settingsOf } from '../../look/settings.js';
 import { Choices, column, iconButton, line, SCREEN, shape } from '../../pictures.js';
 import type { Editable, Gesture, Options, Outline, Shown } from '../../selection/selection.js';
 import type { Area } from '../../toolbar.js';
-import { collectionOf, currentWallpaper, setWallpaper, stillsIn, thumbnailOf } from '../../wallpapers.js';
+import { collectionOf, setWallpaper, shownWallpaper, thumbnailOf, wallpapersIn } from '../../wallpapers.js';
+import { ShuffleChoices } from './shuffle.js';
 
 const TILE = { width: 96, height: 60, radius: 10, cover: true };
 const SHOWN = 5;
@@ -87,7 +88,7 @@ export class WallpaperEditable implements Editable {
       },
       end: () => {
         const chosen = this.kestrel.get_value('wallpaper-focus-chosen').deepUnpack() as Record<string, [number, number]>;
-        this.kestrel.set_value('wallpaper-focus-chosen', new GLib.Variant('a{s(dd)}', { ...chosen, [currentWallpaper()]: focus }));
+        this.kestrel.set_value('wallpaper-focus-chosen', new GLib.Variant('a{s(dd)}', { ...chosen, [shownWallpaper()]: focus }));
       },
     };
   }
@@ -99,7 +100,7 @@ export class WallpaperEditable implements Editable {
   options(): Options {
     const row = new St.BoxLayout({ style_class: 'kestrel-customise-strip-row' });
     const tiles = new Map<string, St.Button>();
-    for (const file of stillsIn(collectionOf(Gio.File.new_for_uri(currentWallpaper()))).slice(0, SHOWN)) {
+    for (const file of wallpapersIn(collectionOf(Gio.File.new_for_uri(shownWallpaper()))).slice(0, SHOWN)) {
       const picture = new Picture(TILE);
       const tile = choice(picture.actor);
       tile.accessible_name = file.get_basename()!.replace(/\.[^.]+$/, '');
@@ -118,13 +119,16 @@ export class WallpaperEditable implements Editable {
     const fits = new Choices<Fit>(FITS.map(([fit, drawn, name]) => [fit, fitPicture(drawn()), t(name)]), fit => this.background.set_string('picture-options', fit));
     const icons = iconButton('user-desktop-symbolic', t('customise-desktop-icons'), () => this.host.icons.toggle());
     icons.add_style_class_name('kestrel-customise-toggle');
+    const shuffle = new ShuffleChoices();
     const sync = () => {
-      const uri = currentWallpaper();
+      const uri = shownWallpaper();
       for (const [shown, tile] of tiles) tile.checked = shown === uri;
       fits.sync(this.background.get_string('picture-options') as Fit);
       icons.checked = this.host.icons.on;
+      shuffle.sync();
     };
     sync();
-    return { actor: column(row, line(fits.actor, iconButton('document-open-symbolic', t('customise-wallpaper-file'), () => this.host.choosePicture()), icons)), sync };
+    const file = iconButton('document-open-symbolic', t('customise-wallpaper-file'), () => this.host.choosePicture());
+    return { actor: column(row, line(fits.actor, file, icons, shuffle.toggle), shuffle.rows), sync };
   }
 }

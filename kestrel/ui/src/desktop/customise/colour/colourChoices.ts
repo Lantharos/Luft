@@ -7,6 +7,7 @@ import { KESTREL, settingsOf } from '../look/settings.js';
 import { SwitchRow } from '../rows.js';
 import type { Options } from '../selection/selection.js';
 import { AccentChoices } from './accents.js';
+import { AppIconChoices } from './appIconChoices.js';
 import { HourStepper } from './hourStepper.js';
 import { styleOf, StyleTile, type StyleColors } from './styles.js';
 
@@ -19,7 +20,7 @@ export interface ColourSource {
   watch(changed: () => void): () => void;
 }
 
-/** Light, dark or switching between them on a schedule, and the accent everything is drawn with. */
+/** Light, dark or switching between them on a schedule, the accent everything is drawn with, and how app icons take it on. */
 export class ColourChoices implements Options {
   readonly actor = new St.BoxLayout({ style_class: 'kestrel-customise-colour', orientation: Clutter.Orientation.VERTICAL });
   private readonly settings = settingsOf(KESTREL);
@@ -33,6 +34,7 @@ export class ColourChoices implements Options {
   private readonly lightFrom = new HourStepper(t('customise-light-from'), hours => this.settings.set_double('dark-schedule-to', hours));
   private readonly pureBlack = new SwitchRow(t('customise-pure-black-night'), () => this.settings.get_boolean('pure-black'), on => this.settings.set_boolean('pure-black', on));
   private readonly accents: AccentChoices;
+  private readonly icons = new AppIconChoices();
 
   constructor(private readonly source: ColourSource) {
     const styles = new St.BoxLayout({ style_class: 'kestrel-customise-choices' });
@@ -40,7 +42,7 @@ export class ColourChoices implements Options {
     this.schedules.actor.x_align = Clutter.ActorAlign.START;
     for (const part of [this.schedules.actor, this.darkFrom.actor, this.lightFrom.actor, this.pureBlack.actor]) this.schedule.add_child(part);
     this.accents = new AccentChoices(() => source.wallpaperColors(), () => source.accent());
-    for (const part of [styles, this.schedule, this.accents.actor]) this.actor.add_child(part);
+    for (const part of [styles, this.schedule, this.accents.actor, this.icons.actor]) this.actor.add_child(part);
     this.sync();
   }
 
@@ -57,5 +59,6 @@ export class ColourChoices implements Options {
     this.lightFrom.sync(this.settings.get_double('dark-schedule-to'));
     this.pureBlack.sync();
     this.accents.sync();
+    this.icons.sync(this.source.accent());
   }
 }

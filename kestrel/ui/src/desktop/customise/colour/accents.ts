@@ -35,14 +35,14 @@ class HueWheel extends St.DrawingArea {
   }
 }
 
-function swatch(child: Clutter.Actor, name: string, chosen: () => void): St.Button {
+export function swatch(child: Clutter.Actor, name: string, chosen: () => void): St.Button {
   const button = new St.Button({ style_class: 'kestrel-customise-swatch', child, can_focus: true, accessible_name: name, y_align: Clutter.ActorAlign.CENTER });
   pressable(button);
   button.connect('clicked', chosen);
   return button;
 }
 
-const fill = (color: string) => new St.Widget({ style_class: 'kestrel-customise-swatch-fill', style: `background-color: ${color};` });
+export const fill = (color: string) => new St.Widget({ style_class: 'kestrel-customise-swatch-fill', style: `background-color: ${color};` });
 
 /** The accent: one of the wallpaper's colours, white, or any hue picked along a strip. */
 export class AccentChoices {

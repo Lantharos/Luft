@@ -26,5 +26,5 @@ export function glassSheet(bakery: Bakery): Sheet {
     powerSaver.sync();
   };
   sync();
-  return new Sheet(t('customise-glass'), null, list, sync);
+  return new Sheet(t('customise-glass'), list, { sync, fitted: true });
 }

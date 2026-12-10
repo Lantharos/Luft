@@ -42,7 +42,7 @@ export async function run() {
     const idle = await paintsWhileIdle();
     require(idle <= bare + 1, `widgets paint nothing while the desktop is idle (${idle} frames with them, ${bare} without)`);
     place(DESK.map((widget, index) => ({...widget, material: index % 2 ? 'plain' : 'glass'})));
-    await eventually(() => shownWidgets().filter(widget => widget.has_style_class_name('kestrel-widget-plain')).length === DESK.filter((widget, index) => index % 2).length,
+    await eventually(() => shownWidgets().filter(widget => widget.has_style_class_name('kestrel-widget-plain')).length === DESK.filter((_, index) => index % 2).length,
       'each widget keeps its own material');
     await settled();
     await capture('widgets-desktop-plain');

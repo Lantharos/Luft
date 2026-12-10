@@ -37,7 +37,7 @@ Each group has to leave the session as it found it: a group that leaves the scre
 
 A headless session takes nothing from the computer's settings or home folder. Each starts from the settings of a fresh Luft install, in US English with the US keyboard layout and in UTC, signed in as Mara Lindqvist on Mara's Laptop, and a check that needs another setting sets it itself. Kestrel, the apps and every service in it share a private system bus, where stand-ins from `kestrel/tools/fixtures` serve accounts, networks, Bluetooth, logind, the updater and the other system services, so nothing reaches the computer's own login screen, startup check or hardware. File pickers go through the real portal frontend to a stand-in, and the document portal is the real one, mounted in the session's runtime folder, so sandboxed apps get files the way they do on Luft. With `LUFT_SAMPLE_SYSTEM` set, screenshots show sample hardware and drives instead of the host's.
 
-The nested session is different: it copies the host's wallpaper, settings, keyboard layout and favourite apps, and talks to the computer's real system bus.
+The nested session is different: it copies the host's wallpaper, settings, keyboard layout and favourite apps, talks to the computer's real system bus, and plays and draws through its real PipeWire.
 
 Headless sessions run the Luft apps built in this tree, which have to be built first with `bun run desktop:build` in each app's folder; a check stops with the command to run when an app's build is older than its sources. They run Kestrel through `kestrel-wrapper`, as the real session does, so a crash restarts it and the checks see it reconnect.
 

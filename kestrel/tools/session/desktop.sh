@@ -37,7 +37,11 @@ export HOME="$home"
 
 runtime="${XDG_RUNTIME_DIR:-/tmp}/kestrel-$(session_hash "$session" 12)"
 drives="${TMPDIR:-/tmp}/kestrel-drives-$(session_hash "$session" 12)"
-export PIPEWIRE_RUNTIME_DIR="$runtime-pipewire" PULSE_RUNTIME_PATH="$runtime-pulse"
+if [[ "$mode" == nested ]]; then
+  export PIPEWIRE_RUNTIME_DIR="$XDG_RUNTIME_DIR" PULSE_RUNTIME_PATH="$XDG_RUNTIME_DIR/pulse"
+else
+  export PIPEWIRE_RUNTIME_DIR="$runtime-pipewire" PULSE_RUNTIME_PATH="$runtime-pulse"
+fi
 export CUPS_SERVER="$runtime-cups.sock" KESTREL_AUTHENTICATE_SOCK="$runtime-authenticate.sock" KESTREL_READY_SOCK="$runtime-ready.sock"
 export PULSE_SERVER="unix:$PULSE_RUNTIME_PATH/native"
 [[ "$mode" == nested ]] || use_fixture_desktop "$drives"

@@ -17,7 +17,9 @@ const PLACES: [&str; 7] = [
     "bottom-center",
 ];
 
-pub type LockParts = (String, String, String, String, String, String);
+pub type LockParts = (String, String, String, String, String, String, f64);
+
+const CLOCK_SIZES: std::ops::RangeInclusive<f64> = 0.3..=1.0;
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -28,6 +30,12 @@ pub struct LockLook {
     material: String,
     clock_place: String,
     sign_in_place: String,
+    #[serde(default = "standard_size")]
+    clock_size: f64,
+}
+
+fn standard_size() -> f64 {
+    0.6
 }
 
 fn one_of(kind: &str, name: String, names: &[&str]) -> Result<String, Error> {
@@ -53,8 +61,11 @@ fn color(color: String) -> Result<String, Error> {
 
 impl LockLook {
     pub fn new(
-        (clock, clock_color, date, material, clock_place, sign_in_place): LockParts,
+        (clock, clock_color, date, material, clock_place, sign_in_place, clock_size): LockParts,
     ) -> Result<Self, Error> {
+        if !CLOCK_SIZES.contains(&clock_size) {
+            return Err(Error::invalid("The clock size must be between 0.3 and 1"));
+        }
         Ok(Self {
             clock: one_of("clock", clock, &CLOCKS)?,
             clock_color: color(clock_color)?,
@@ -62,6 +73,7 @@ impl LockLook {
             material: one_of("lock screen glass", material, &MATERIALS)?,
             clock_place: one_of("place", clock_place, &PLACES)?,
             sign_in_place: one_of("place", sign_in_place, &PLACES)?,
+            clock_size,
         })
     }
 
@@ -73,6 +85,7 @@ impl LockLook {
             self.material.clone(),
             self.clock_place.clone(),
             self.sign_in_place.clone(),
+            self.clock_size,
         )
     }
 }
@@ -84,8 +97,9 @@ impl Default for LockLook {
             clock_color: String::new(),
             date: DATES[0].into(),
             material: MATERIALS[0].into(),
-            clock_place: "bottom-start".into(),
-            sign_in_place: "middle-center".into(),
+            clock_place: "top-center".into(),
+            sign_in_place: "bottom-center".into(),
+            clock_size: standard_size(),
         }
     }
 }

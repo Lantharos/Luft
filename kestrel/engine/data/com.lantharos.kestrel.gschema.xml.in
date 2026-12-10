@@ -155,7 +155,7 @@
       <summary>How the lock screen shows the time</summary>
     </key>
     <key name="lock-screen-clock-place" enum="com.lantharos.kestrel.LockPlace">
-      <default>'bottom-start'</default>
+      <default>'top-center'</default>
       <summary>Where the lock screen shows its clock and date</summary>
       <description>
         One of seven places: the top, middle or bottom of the screen at its
@@ -165,11 +165,11 @@
       </description>
     </key>
     <key name="lock-screen-widgets-place" enum="com.lantharos.kestrel.LockPlace">
-      <default>'top-start'</default>
+      <default>'middle-center'</default>
       <summary>Where the lock screen shows its widgets</summary>
     </key>
     <key name="lock-screen-sign-in-place" enum="com.lantharos.kestrel.LockPlace">
-      <default>'middle-center'</default>
+      <default>'bottom-center'</default>
       <summary>Where the lock and login screens ask to sign in</summary>
     </key>
     <key name="lock-screen-clock-color" type="s">
@@ -178,6 +178,14 @@
       <description>
         A color such as #f3e9d2, or empty to take a color from the lock
         screen's picture.
+      </description>
+    </key>
+    <key name="lock-screen-clock-size" type="d">
+      <range min="0.3" max="1"/>
+      <default>0.6</default>
+      <summary>Size of the lock screen clock</summary>
+      <description>
+        How large the clock is next to the largest it could be where it sits.
       </description>
     </key>
     <key name="lock-screen-date" enum="com.lantharos.kestrel.LockDate">

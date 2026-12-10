@@ -17,7 +17,7 @@ export const LOOK: Record<string, string[]> = {
   [KESTREL]: ['live-wallpaper', 'live-wallpaper-dark', 'wallpaper-focus', 'wallpaper-focus-dark', 'wallpaper-shuffle', 'wallpaper-shuffle-every',
     'dark-schedule', 'dark-schedule-from', 'dark-schedule-to', 'accent', 'accent-color', 'pure-black', 'rounded-window-corners',
     'taskbar-arrangement', 'taskbar-style', 'taskbar-look', 'taskbar-size', 'gust-look', 'app-icon-style', 'app-icon-tint', 'theme-apps',
-    'lock-screen-material', 'lock-screen-clock', 'lock-screen-clock-place', 'lock-screen-clock-color', 'lock-screen-date',
+    'lock-screen-material', 'lock-screen-clock', 'lock-screen-clock-place', 'lock-screen-clock-color', 'lock-screen-clock-size', 'lock-screen-date',
     'lock-screen-widgets-place', 'lock-screen-sign-in-place', 'lock-screen-transition'],
   [GLASS]: ['taskbar', 'surfaces', 'windows', 'see-through', 'widgets', 'blurs', 'rina-frost'],
   [DESKTOP]: ['icons', 'arrangement', 'sort', 'size'],

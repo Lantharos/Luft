@@ -194,7 +194,8 @@ export class Customise {
   private raise(): void {
     const [, toolbarWidth] = this.toolbar.actor.get_preferred_width(-1);
     const [, toolbarHeight] = this.toolbar.actor.get_preferred_height(toolbarWidth);
-    this.frame = this.lift.raise(toolbarHeight + 2 * GAP * scaleFactor());
+    const sharp = [...this.host.uiGroup.get_children().filter(actor => actor !== this.layer && actor.visible), this.surfaces];
+    this.frame = this.lift.raise(toolbarHeight + 2 * GAP * scaleFactor(), sharp);
     this.place();
   }
 
@@ -211,9 +212,9 @@ export class Customise {
 
   private pickerArea(): Area {
     const { x, y, width } = this.frame;
-    const top = y + MARGIN * scaleFactor();
+    const margin = MARGIN * scaleFactor();
     const [, toolbarY] = this.toolbar.actor.get_position();
-    return { x, y: top, width, height: toolbarY - GAP * scaleFactor() - top };
+    return { x: x + margin, y: y + margin, width: width - 2 * margin, height: toolbarY - GAP * scaleFactor() - y - margin };
   }
 
   private sync(): void {

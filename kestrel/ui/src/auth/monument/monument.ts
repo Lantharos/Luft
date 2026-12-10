@@ -35,7 +35,7 @@ export class Monument {
   paint(look: LockLook, samples: Rgb[]): void {
     const face = FACES[look.clock];
     this.clock.face = face;
-    this.layout.paint(face, clockColor(look, samples, isDark()), look.date === 'below', look.places);
+    this.layout.paint(face, clockColor(look, samples, isDark()), look.date === 'below', look.places, look.clockSize);
   }
 
   set keyboardHeight(height: number) {

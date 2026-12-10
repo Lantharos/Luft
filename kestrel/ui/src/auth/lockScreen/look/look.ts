@@ -15,6 +15,7 @@ export type Transition = (typeof TRANSITIONS)[number];
 export interface LockLook {
   clock: ClockFace;
   clockColor: string;
+  clockSize: number;
   date: DatePosition;
   material: Material;
   picture: string;
@@ -24,7 +25,7 @@ export interface LockLook {
   widgets: readonly string[];
 }
 
-type Named = Exclude<keyof LockLook, 'widgets' | 'places'>;
+type Named = Exclude<keyof LockLook, 'widgets' | 'places' | 'clockSize'>;
 
 const KEYS: Record<Named, string> = {
   clock: 'lock-screen-clock',
@@ -37,7 +38,8 @@ const KEYS: Record<Named, string> = {
 };
 
 const WIDGETS_KEY = 'lock-screen-widgets';
-const LOOK_KEYS = [...Object.values(KEYS), ...Object.values(PLACE_KEYS), WIDGETS_KEY];
+const SIZE_KEY = 'lock-screen-clock-size';
+const LOOK_KEYS = [...Object.values(KEYS), ...Object.values(PLACE_KEYS), WIDGETS_KEY, SIZE_KEY];
 
 export const slides = ({ material, transition }: LockLook): boolean => transition === 'slide' && material !== 'clear';
 
@@ -46,6 +48,7 @@ function readLook(settings: Gio.Settings): LockLook {
   return {
     clock: read('clock') as ClockFace,
     clockColor: read('clockColor'),
+    clockSize: settings.get_double(SIZE_KEY),
     date: read('date') as DatePosition,
     material: read('material') as Material,
     picture: read('picture'),
@@ -62,6 +65,7 @@ function writeLook(settings: Gio.Settings, look: LockLook): void {
     if (settings.get_string(key) !== look[field]) settings.set_string(key, look[field]);
   for (const part of PARTS)
     if (settings.get_string(PLACE_KEYS[part]) !== look.places[part]) settings.set_string(PLACE_KEYS[part], look.places[part]);
+  if (settings.get_double(SIZE_KEY) !== look.clockSize) settings.set_double(SIZE_KEY, look.clockSize);
   if (settings.get_strv(WIDGETS_KEY).join('\n') !== look.widgets.join('\n')) settings.set_strv(WIDGETS_KEY, [...look.widgets]);
   settings.apply();
 }

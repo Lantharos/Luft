@@ -95,7 +95,7 @@ export class EditMode {
     });
     this.host.tools.add_child(this.picker.actor);
     this.add.open = true;
-    this.picker.place(this.host.pickerArea(), this.store.look);
+    this.placePicker();
     this.picker.focus();
     this.picker.actor.opacity = 0;
     this.picker.actor.translation_y = RISE * scaleFactor();
@@ -123,7 +123,9 @@ export class EditMode {
   }
 
   placePicker(): void {
-    this.picker?.place(this.host.pickerArea(), this.store.look);
+    const [x, y] = this.add.actor.get_transformed_position();
+    const [width, height] = this.add.actor.get_transformed_size();
+    this.picker?.place(this.host.pickerArea(), { x, y, width, height }, this.store.look);
   }
 
   private others(): Rect[] {

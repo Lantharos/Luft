@@ -26,7 +26,7 @@ const LARGE_MARGIN = 88;
 const ASLEEP_DROP = 40;
 const DATE_ALPHA = 0.85;
 
-const DEFAULT_PLACES: Places = { clock: 'bottom-start', widgets: 'top-start', signIn: 'middle-center' };
+const DEFAULT_PLACES: Places = { clock: 'top-center', widgets: 'middle-center', signIn: 'bottom-center' };
 
 interface MonumentParts {
   time: St.Label;
@@ -67,6 +67,7 @@ export class MonumentLayout extends Clutter.LayoutManager {
   private styling: Face = FACES.monument;
   private color = '';
   private below = false;
+  private size = 1;
   private places: Places = DEFAULT_PLACES;
   private spots: Partial<Record<Part, Rect>> = {};
   private spaceArea: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -91,13 +92,14 @@ export class MonumentLayout extends Clutter.LayoutManager {
     return this.spaceArea;
   }
 
-  paint(face: Face, color: string, below: boolean, places: Places): void {
-    if (face === this.styling && color === this.color && below === this.below && places === this.places) return;
+  paint(face: Face, color: string, below: boolean, places: Places, size: number): void {
+    if (face === this.styling && color === this.color && below === this.below && places === this.places && size === this.size) return;
     if (face !== this.styling || color !== this.color) this.clockSize = 0;
     this.styling = face;
     this.color = color;
     this.below = below;
     this.places = places;
+    this.size = size;
     const [red, green, blue] = fromHex(color);
     this.parts.date.style = `color: rgba(${red}, ${green}, ${blue}, ${DATE_ALPHA});`;
     this.layout_changed();
@@ -164,7 +166,7 @@ export class MonumentLayout extends Clutter.LayoutManager {
     const groupOf = (inkWidth: number, inkHeight: number) => anchored(this.places.clock,
       Math.max(inkWidth, dateWidth), inkHeight + dateGap + dateHeight, area);
 
-    const most = Math.round(area.height / scaleFactor * face.height);
+    const most = Math.max(SMALLEST_CLOCK, Math.round(area.height / scaleFactor * face.height * this.size));
     if (this.shownSize && face === this.shownFace) {
       const ink = this.ink();
       const perSize = [ink.width / this.shownSize, ink.height / this.shownSize];

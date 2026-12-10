@@ -56,6 +56,8 @@ async function checkPicker() {
 }
 
 async function checkOptions() {
+  click(named('kestrel-widgets-add')!);
+  await eventually(() => !named('kestrel-widgets-picker'), 'Add widget closes the library again');
   await settled();
   click(shownWidgets().find(widget => widget.accessible_name === 'Analog clock')!);
   const dialog = await waitUntil(() => shownStyled('kestrel-widgets-options'), 'clicking a widget while editing opens its options');

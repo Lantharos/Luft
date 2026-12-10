@@ -45,21 +45,22 @@ function focusOf(details: Gio.File): GLib.Variant {
   }
 }
 
-type LockStyle = [clock: string, clockColor: string, date: string, material: string, clockPlace: string, signInPlace: string];
+type LockStyle = [clock: string, clockColor: string, date: string, material: string, clockPlace: string, signInPlace: string, clockSize: number];
 type LoginStyle = [style: string, secondsUntilChange: number, roundedCorners: boolean, lock: LockStyle];
 
 const LOCK_KEYS = ['lock-screen-clock', 'lock-screen-clock-color', 'lock-screen-date', 'lock-screen-material', 'lock-screen-clock-place', 'lock-screen-sign-in-place'];
+const SIZE_KEY = 'lock-screen-clock-size';
 
 function currentStyle(uid: number): Promise<LoginStyle> {
   return new Promise(resolve => Gio.DBus.system.call(
     'com.lantharos.Greeter1', '/com/lantharos/Greeter1', 'com.lantharos.Greeter1', 'CurrentStyle',
-    new GLib.Variant('(u)', [uid]), new GLib.VariantType('(sub(ssssss))'), Gio.DBusCallFlags.NONE, STYLE_TIMEOUT, null,
+    new GLib.Variant('(u)', [uid]), new GLib.VariantType('(sub(ssssssd))'), Gio.DBusCallFlags.NONE, STYLE_TIMEOUT, null,
     (connection, result) => {
       try {
         resolve(connection!.call_finish(result).deepUnpack<LoginStyle>());
       } catch (error) {
         console.warn(`The login screen style is unknown: ${error}`);
-        resolve(['dark', 0, true, ['monument', '', 'above', 'frosted', 'bottom-start', 'middle-center']]);
+        resolve(['dark', 0, true, ['monument', '', 'above', 'frosted', 'top-center', 'bottom-center', 0.6]]);
       }
     }));
 }
@@ -95,7 +96,7 @@ export class LoginAppearance {
       dark: luftDefault(this.background, 'picture-uri-dark'),
     });
     if (!style) {
-      for (const key of ['rounded-window-corners', ...LOCK_KEYS]) this.kestrel.reset(key);
+      for (const key of ['rounded-window-corners', ...LOCK_KEYS, SIZE_KEY]) this.kestrel.reset(key);
       return;
     }
     const [name, secondsUntilChange, roundedCorners, lock] = style;
@@ -128,8 +129,9 @@ export class LoginAppearance {
     if (this.kestrel.get_boolean('rounded-window-corners') !== roundedCorners) this.kestrel.set_boolean('rounded-window-corners', roundedCorners);
     this.kestrel.delay();
     LOCK_KEYS.forEach((key, index) => {
-      if (this.kestrel.get_string(key) !== lock[index]) this.kestrel.set_string(key, lock[index]);
+      if (this.kestrel.get_string(key) !== lock[index]) this.kestrel.set_string(key, lock[index] as string);
     });
+    if (this.kestrel.get_double(SIZE_KEY) !== lock[6]) this.kestrel.set_double(SIZE_KEY, lock[6]);
     this.kestrel.apply();
   }
 

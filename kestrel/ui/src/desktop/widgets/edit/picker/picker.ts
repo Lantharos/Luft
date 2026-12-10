@@ -19,7 +19,7 @@ export interface PickerHost {
   showDrop(size: WidgetSize, x: number | null, y?: number): void;
 }
 
-const SHEET = { width: 1120, height: 360, side: 32, bottom: 28 };
+const SHEET = { width: 760, height: 440, gap: 14 };
 const CORNERS = 30;
 const smallest = (kind: WidgetKind): WidgetSize =>
   kind.sizes.reduce((least, size) => pixelsOf(size).width * pixelsOf(size).height < pixelsOf(least).width * pixelsOf(least).height ? size : least);
@@ -72,12 +72,24 @@ export class Picker {
     this.search.grab_key_focus();
   }
 
-  place(area: Rect, material: Material): void {
+  /** Opens beside `anchor` on whichever side has room, within `area`. */
+  place(area: Rect, anchor: Rect, material: Material): void {
     const scale = scaleFactor();
-    const width = Math.min(SHEET.width * scale, area.width - 2 * SHEET.side * scale);
-    const height = Math.min(SHEET.height * scale, area.height / 2);
+    const gap = SHEET.gap * scale;
+    const width = Math.min(SHEET.width * scale, area.width);
+    const height = Math.min(SHEET.height * scale, area.height);
+    const within = (value: number, low: number, high: number) => Math.max(low, Math.min(value, high));
+    const top = within(anchor.y, area.y, area.y + area.height - height);
+    const left = within(anchor.x, area.x, area.x + area.width - width);
+    const sides: [number, number, boolean][] = [
+      [anchor.x + anchor.width + gap, top, anchor.x + anchor.width + gap + width <= area.x + area.width],
+      [anchor.x - gap - width, top, anchor.x - gap - width >= area.x],
+      [left, anchor.y + anchor.height + gap, anchor.y + anchor.height + gap + height <= area.y + area.height],
+      [left, anchor.y - gap - height, anchor.y - gap - height >= area.y],
+    ];
+    const [x, y] = sides.find(([, , fits]) => fits) ?? [left, top];
     this.actor.set_size(width, height);
-    this.actor.set_position(Math.round(area.x + (area.width - width) / 2), Math.round(area.y + area.height - height - SHEET.bottom * scale));
+    this.actor.set_position(Math.round(x), Math.round(y));
     if (material === this.material) return;
     this.material = material;
     this.fill();

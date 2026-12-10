@@ -3,6 +3,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from '../../../core/main.js';
+import { SharpShrink } from '../../../shared/display/sharpShrink.js';
 import { animateActor, Spring, stillMotion } from '../../../shared/motion/motion.js';
 import type { Monitor } from '../../panel/panel.js';
 import { scaleFactor } from '../../widgets/core/sizes.js';
@@ -16,6 +17,7 @@ const CORNERS = 28;
 const BLUR = 48;
 const DIM = 0.7;
 const EDGE = 2;
+const SHARP = 'kestrel-lift-sharp';
 
 /**
  * Lifts the whole desktop into a rounded frame while it's being customised, over a blurred copy of its wallpaper, and
@@ -26,6 +28,7 @@ export class Lift {
   private readonly mat = new St.Widget({ opacity: 0 });
   private readonly hole = new HoleMask();
   private scale = 1;
+  private sharpened: Clutter.Actor[] = [];
 
   constructor(private readonly uiGroup: Clutter.Actor, private readonly monitor: Monitor, createBackground: BackgroundFactory) {
     const { width, height } = global.stage;
@@ -44,8 +47,14 @@ export class Lift {
     });
   }
 
-  /** Lifts the desktop so `room` pixels stay free under it, and gives the frame it lands in. */
-  raise(room: number): Area {
+  /**
+   * Lifts the desktop so `room` pixels stay free under it, and gives the frame it lands in. What's in `sharp` is shrunk
+   * smoothly, so its text stays crisp.
+   */
+  raise(room: number, sharp: Clutter.Actor[]): Area {
+    this.unsharpen();
+    this.sharpened = sharp;
+    for (const actor of sharp) actor.add_effect_with_name(SHARP, new SharpShrink());
     const { x, y, width, height } = this.monitor;
     const top = TOP * scaleFactor();
     this.scale = 1 - (top + room) / height;
@@ -57,7 +66,15 @@ export class Lift {
   }
 
   lower(done: () => void): void {
-    this.ease(1, 0, done);
+    this.ease(1, 0, () => {
+      if (this.uiGroup.scale_x === 1) this.unsharpen();
+      done();
+    });
+  }
+
+  private unsharpen(): void {
+    for (const actor of this.sharpened) actor.remove_effect_by_name(SHARP);
+    this.sharpened = [];
   }
 
   /** Where a point on the screen lands on the lifted desktop. */

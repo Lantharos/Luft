@@ -6,6 +6,7 @@ import type { Monument } from '../../../monument/monument.js';
 import type { LookSource } from '../../look/look.js';
 import { moved, PARTS, type Part } from '../../look/places.js';
 import { Guides } from './guides.js';
+import { SizeKnob } from './sizeKnob.js';
 
 export interface ArrangedParts {
   readonly actor: St.Widget;
@@ -31,6 +32,7 @@ export class Arranging {
   private readonly moving: Record<Part, St.Widget[]>;
   private readonly ring = new St.Widget({ style_class: 'kestrel-edit-ring kestrel-lock-ring', opacity: 0, reactive: false });
   private readonly frames = new Map<Part, St.Widget>();
+  private readonly knob: SizeKnob;
   private dragged: Part | null = null;
 
   constructor(private readonly preview: ArrangedParts, private readonly look: LookSource, picked: (part: Part) => void) {
@@ -43,6 +45,8 @@ export class Arranging {
       preview.actor.add_child(frame);
     }
     preview.actor.add_child(this.ring);
+    this.knob = new SizeKnob(look, () => this.scale, () => this.preview.monument.layout.spotOf('clock')?.height ?? 1);
+    preview.actor.add_child(this.knob.actor);
     for (const part of PARTS) {
       const click = new Clutter.ClickGesture();
       click.connect('recognize', () => picked(part));
@@ -73,16 +77,22 @@ export class Arranging {
     return { x: x - outset, y: y - outset, width: width + 2 * outset, height: height + 2 * outset };
   }
 
+  private get scale(): number {
+    return this.preview.actor.get_transformed_size()[0] / this.preview.actor.width;
+  }
+
   private frame(part: Part): void {
-    if (this.preview.monument.layout.spotOf(part)) this.frames.get(part)!.set(this.outlined(part));
+    if (!this.preview.monument.layout.spotOf(part)) return;
+    const outline = this.outlined(part);
+    this.frames.get(part)!.set(outline);
+    if (part === 'clock') this.knob.place(outline);
   }
 
   private draggable(part: Part, handle: Clutter.Actor): void {
     const drag = new Clutter.PanGesture({ name: `Kestrel lock editor ${part}` });
     const offset = () => {
       const delta = drag.get_accumulated_delta_abs();
-      const scale = this.preview.actor.get_transformed_size()[0] / this.preview.actor.width;
-      return [delta.get_x() / scale, delta.get_y() / scale];
+      return [delta.get_x() / this.scale, delta.get_y() / this.scale];
     };
     const spot = () => this.preview.monument.layout.spotOf(part)!;
     drag.connect('notify::state', () => {

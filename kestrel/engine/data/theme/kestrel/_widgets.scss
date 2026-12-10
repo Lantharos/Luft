@@ -207,8 +207,8 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   &:checked { background-color: paper(0.96); color: ink(); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
 }
 
-.kestrel-widgets-picker { padding: 22px; spacing: 22px; border-radius: 30px; }
-.kestrel-widgets-picker-side { width: 220px; spacing: 14px; }
+.kestrel-widgets-picker { padding: 18px; spacing: 18px; border-radius: 30px; }
+.kestrel-widgets-picker-side { width: 170px; spacing: 12px; }
 .kestrel-widgets-search { padding: 9px 12px; border-radius: 999px; }
 .kestrel-widgets-categories { spacing: 2px; }
 .kestrel-widgets-category {

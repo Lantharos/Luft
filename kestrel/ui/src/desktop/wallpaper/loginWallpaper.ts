@@ -58,8 +58,8 @@ export class LoginWallpaper {
     const window: [number, number] = [this.kestrel.get_double('dark-schedule-from'), this.kestrel.get_double('dark-schedule-to')];
     const place = schedule === 'sunset' ? this.nightLight.get_value('last-coordinates').deepUnpack<[number, number]>() : UNKNOWN_PLACE;
     const roundedCorners = this.kestrel.get_boolean('rounded-window-corners');
-    const lock: [string, string, string, string, string, string] = [look.clock, look.clockColor, look.date, look.material, look.places.clock, look.places.signIn];
-    tellLoginScreen('SetStyle', new GLib.Variant('(ss(dd)(dd)b(ssssss))', [style, schedule, window, place, roundedCorners, lock]), 'login-style', 'style');
+    const lock: [string, string, string, string, string, string, number] = [look.clock, look.clockColor, look.date, look.material, look.places.clock, look.places.signIn, look.clockSize];
+    tellLoginScreen('SetStyle', new GLib.Variant('(ss(dd)(dd)b(ssssssd))', [style, schedule, window, place, roundedCorners, lock]), 'login-style', 'style');
   }
 
   destroy(): void {

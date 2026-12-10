@@ -70,6 +70,7 @@ pub const LOOK: &[Group] = &[
             "lock-screen-clock",
             "lock-screen-clock-place",
             "lock-screen-clock-color",
+            "lock-screen-clock-size",
             "lock-screen-date",
             "lock-screen-widgets-place",
             "lock-screen-sign-in-place",

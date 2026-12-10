@@ -89,12 +89,13 @@ class Pictures {
       this.back.destroy_all_children();
       this.back.add_child(new Clutter.Actor({ content: old.content, x_expand: true, y_expand: true }));
     }
-    const picture = thumbnail ? new Clutter.Actor({ content: thumbnail.content, x_expand: true, y_expand: true, opacity: 0 })
+    const picture = thumbnail ? new Clutter.Actor({ content: thumbnail.content, x_expand: true, y_expand: true })
       : target === this.front ? emptyState() : new Clutter.Actor();
-    target.add_child(picture);
+    for (const leaving of target.get_children()) if (leaving !== old) leaving.destroy();
+    target.insert_child_below(picture, null);
     target.remove_style_class_name('empty');
     if (!thumbnail) target.add_style_class_name('empty');
-    animateActor(picture, { opacity: 255, duration: stillMotion() || !old ? 0 : Duration.slow, onComplete: () => old?.destroy() });
+    if (old) animateActor(old, { opacity: 0, duration: stillMotion() ? 0 : Duration.slow, onComplete: () => old.destroy() });
   }
 }
 

@@ -111,6 +111,10 @@ async function checkToolbarFollowsSelection() {
     const low = await selectArea([width * 0.2, height * 0.7], [width * 0.4, height - 10]);
     require(Math.abs(low.centre - width * 0.3) <= 2 && Math.abs(low.bottom - (height * 0.7 - TOOLBAR_GAP)) <= 2,
       'the toolbar moves above an area that reaches the bottom of the screen');
+    const fullHeight = middle.bottom - middle.top;
+    const near = await selectArea([width * 0.3, height * 0.4], [width * 0.5, height - TOOLBAR_GAP - fullHeight - 20]);
+    require(near.bottom <= height * 0.4 && Math.abs(near.bottom - near.top - fullHeight) <= 1,
+      'the toolbar moves above an area it would only fit under by squeezing');
   } finally {
     await closeScreenshotTool();
     rest();

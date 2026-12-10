@@ -47,10 +47,39 @@ pub fn quietly(arguments: &[&str]) -> Result<(), String> {
 /// Runs apt-get in the Ubuntu at `tree`, then points the files it shares with this computer back at
 /// this computer's, since packages such as tzdata replace them.
 pub fn run(tree: &Path, arguments: &[&str], working: Stage, task: Task) -> Result<(), String> {
+    if interrupted(tree) {
+        follow_through(finish_interrupted(tree), working, task)?;
+    }
     let status = format!("APT::Status-Fd={STATUS_FD}");
     let ran = follow_through(apt_get(tree, &["-o", &status], arguments), working, task);
     setup::share_host_files(tree)?;
     ran
+}
+
+fn interrupted(tree: &Path) -> bool {
+    std::fs::read_dir(tree.join("var/lib/dpkg/updates"))
+        .is_ok_and(|mut pending| pending.next().is_some())
+}
+
+fn finish_interrupted(tree: &Path) -> Command {
+    let status = STATUS_FD.to_string();
+    let mut command = super::as_root(
+        tree,
+        &[
+            "env",
+            "DEBIAN_FRONTEND=noninteractive",
+            "dpkg",
+            "--configure",
+            "-a",
+            "--status-fd",
+            &status,
+        ],
+    );
+    command
+        .env("LC_ALL", "C.UTF-8")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null());
+    command
 }
 
 /// Runs apt-get with its messages and status lines both written to one pipe.

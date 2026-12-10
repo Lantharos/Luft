@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { duration, Popover, Segmented, Switch } from '@luft/ui';
+	import { duration, Popover, Segmented, Switch, tooltip } from '@luft/ui';
 	import SlidersHorizontal from '@luft/symbols/icons/sliders-horizontal';
 	import { settings, type TemperatureUnit } from '#lib/state/settings.svelte.js';
 
@@ -32,7 +32,7 @@
 	</div>
 {/snippet}
 
-<button bind:this={button} type="button" class="icon-button" aria-label={t('barometer-preferences')} aria-expanded={open} data-no-drag onclick={() => (open = !open)}>
+<button bind:this={button} type="button" class="icon-button" aria-label={t('barometer-preferences')} {@attach tooltip(t('barometer-preferences'))} aria-expanded={open} data-no-drag onclick={() => (open = !open)}>
 	<SlidersHorizontal size={17} />
 </button>
 

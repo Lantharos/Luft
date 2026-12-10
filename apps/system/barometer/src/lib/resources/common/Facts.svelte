@@ -22,7 +22,7 @@
 			{#each shown as fact (fact.label)}
 				<div class="fact">
 					<dt>{fact.label}</dt>
-					<dd class:font-mono={fact.mono} class:mono={fact.mono}>
+					<dd class:font-mono={fact.mono} class:mono={fact.mono} data-selectable>
 						{#each [fact.value].flat() as line (line)}
 							<span class="block truncate">{line}</span>
 						{/each}
@@ -63,7 +63,6 @@
 		text-align: right;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		user-select: text;
 	}
 
 	.mono {

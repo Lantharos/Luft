@@ -75,7 +75,7 @@
 		<AppIcon icon={owner?.icon ?? null} id={desktopId(owner?.key)} size={40} />
 		<div class="flex min-w-0 flex-col">
 			<span class="truncate text-[14px] font-medium">{owner?.name ?? name}</span>
-			<span class="text-[12.5px] text-[var(--text-muted)] tabular-nums select-text">{t('barometer-details-process', { pid: String(pid) })}</span>
+			<span class="text-[12.5px] text-[var(--text-muted)] tabular-nums" data-selectable>{t('barometer-details-process', { pid: String(pid) })}</span>
 		</div>
 	</div>
 
@@ -97,7 +97,7 @@
 			{#each rows(details) as row (row.label)}
 				<div class="row" class:wrap={row.wrap}>
 					<dt>{row.label}</dt>
-					<dd class:font-mono={row.mono} class:mono={row.mono}>{row.value}</dd>
+					<dd class:font-mono={row.mono} class:mono={row.mono} data-selectable>{row.value}</dd>
 				</div>
 			{/each}
 		</dl>
@@ -135,7 +135,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		user-select: text;
 	}
 
 	.wrap dd {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { AppIcon, Spinner, VirtualScroller, type VirtualHandle } from '@luft/ui';
+	import { AppIcon, Spinner, tooltip, VirtualScroller, type VirtualHandle } from '@luft/ui';
 	import ChevronRight from '@luft/symbols/icons/chevron-right';
 	import type { Snippet } from 'svelte';
 	import type { Sort } from '#lib/state/settings.svelte.js';
@@ -117,6 +117,7 @@
 		class="disclosure"
 		class:open={node.expanded}
 		aria-label={label}
+		{@attach tooltip(label)}
 		onpointerdown={(event) => event.stopPropagation()}
 		onclick={() => ontoggle(node)}
 	>

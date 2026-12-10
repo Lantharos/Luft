@@ -37,7 +37,7 @@
 	}
 </script>
 
-<Dialog title={t('setup-protect-save-usb')} description={saved ? t('setup-protect-usb-saved', { drive: saved }) : t('setup-protect-usb-plug')} {onclose}>
+<Dialog title={t('setup-protect-usb-title')} description={saved ? t('setup-protect-usb-saved', { drive: saved }) : t('setup-protect-usb-plug')} {onclose}>
 	{#if drives.length}
 		<div class="row-group">
 			{#each drives as drive (drive.block)}

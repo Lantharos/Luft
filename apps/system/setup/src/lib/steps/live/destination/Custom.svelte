@@ -22,7 +22,7 @@
 
 <div class="flex flex-col gap-5">
 	<div class="flex flex-wrap items-center gap-2">
-		<button type="button" class="button large" onclick={open}>{t('setup-custom-open-disks')}</button>
+		<button type="button" class="button large" data-leaves onclick={open}>{t('setup-custom-open-disks')}</button>
 		<button type="button" class="plain-button large" disabled={install.surveying} onclick={() => install.look()}>
 			{#if install.surveying}<Spinner />{/if}{t(install.surveying ? 'setup-custom-looking' : 'setup-custom-look-again')}
 		</button>

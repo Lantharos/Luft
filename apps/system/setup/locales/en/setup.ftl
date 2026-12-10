@@ -68,7 +68,7 @@ setup-owner-someone-else-description = Install Luft now. Its owner sets it up wh
 ## Joining an organization
 
 # Button under the choice of who the computer is for
-setup-organization-join = Join an organization
+setup-organization-join = Join an organization…
 setup-organization-code-title = Join an organization
 setup-organization-code-description = Type the code your organization gave you.
 setup-organization-code = Code
@@ -160,9 +160,10 @@ setup-protect-repeat = Type it again
 setup-protect-mismatch = They don’t match
 # Read out by screen readers; $key is the recovery key
 setup-protect-key-label = Recovery key { $key }
-setup-protect-save-usb = Save to a USB drive
-setup-protect-print = Print
-setup-protect-write = Write it down
+setup-protect-save-usb = Save to a USB drive…
+setup-protect-print = Print…
+setup-protect-write = Write it down…
+setup-protect-usb-title = Save to a USB drive
 setup-protect-usb-plug = Plug in a USB drive to save the key on. Nothing else on it changes.
 # Button, verb: saves the recovery key on this USB drive
 setup-protect-usb-save = Save

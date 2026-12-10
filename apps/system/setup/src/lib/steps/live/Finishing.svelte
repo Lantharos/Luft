@@ -55,7 +55,7 @@
 	</StepFrame>
 	{#if showingDetails}
 		<Dialog title={t('setup-finishing-details-title')} wide onclose={() => (showingDetails = false)}>
-			<p class="text-[13px] leading-relaxed break-words whitespace-pre-wrap text-[var(--text-soft)] select-text">{status?.error}</p>
+			<p class="text-[13px] leading-relaxed break-words whitespace-pre-wrap text-[var(--text-soft)]" data-selectable>{status?.error}</p>
 			{#snippet actions()}
 				<button type="button" class="button" onclick={() => (showingDetails = false)}>{t('setup-close')}</button>
 			{/snippet}

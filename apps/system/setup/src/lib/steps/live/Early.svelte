@@ -13,7 +13,7 @@
 		{#if release?.nightly}
 			<p>{t(release.stableReleased ? 'setup-early-nightly-stable' : 'setup-early-nightly')}</p>
 		{/if}
-		<p class="mt-2 text-[13.5px] text-[var(--text-muted)] select-text">{t('setup-early-report')}</p>
+		<p class="mt-2 text-[13.5px] text-[var(--text-muted)]" data-selectable>{t('setup-early-report')}</p>
 	</div>
 	{#snippet actions()}
 		<button type="button" class="button primary large px-6" onclick={() => flow.next()}>{t('setup-continue')}</button>

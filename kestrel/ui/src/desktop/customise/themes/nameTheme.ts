@@ -1,19 +1,20 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { choice } from '../../auth/lockScreen/editor/pages/tiles.js';
-import { blinkCaret } from '../../shared/input/caret.js';
-import { t } from '../../shared/i18n/index.js';
-import { saveTheme } from './look/themes.js';
+import { choice } from '../../../auth/lockScreen/editor/pages/tiles.js';
+import { blinkCaret } from '../../../shared/input/caret.js';
+import { t } from '../../../shared/i18n/index.js';
 
-/** Naming how everything looks now, to keep it as a theme. */
-export class SaveTheme {
+/** Naming a theme, to keep how everything looks now or to rename one. */
+export class NameTheme {
   readonly actor = new St.BoxLayout({ style_class: 'kestrel-customise-save-theme' });
   private readonly name = new St.Entry({ style_class: 'kestrel-search kestrel-customise-name', hint_text: t('customise-theme-name'), can_focus: true, x_expand: true });
-  private readonly save = choice(new St.Label({ text: t('customise-save') }), 'kestrel-lock-segment kestrel-lock-action');
+  private readonly save: St.Button;
 
-  constructor(private readonly saved: () => void) {
+  constructor(initial: string, action: string, private readonly named: (name: string) => void) {
+    this.save = choice(new St.Label({ text: action }), 'kestrel-lock-segment kestrel-lock-action');
     blinkCaret(this.name);
+    this.name.text = initial;
     this.save.y_align = Clutter.ActorAlign.CENTER;
     this.name.clutter_text.connect('activate', () => this.keep());
     this.name.clutter_text.connect('text-changed', () => this.sync());
@@ -25,6 +26,7 @@ export class SaveTheme {
 
   focus(): void {
     this.name.grab_key_focus();
+    this.name.clutter_text.set_selection(0, -1);
   }
 
   private get chosen(): string {
@@ -37,8 +39,6 @@ export class SaveTheme {
   }
 
   private keep(): void {
-    if (!this.chosen) return;
-    saveTheme(this.chosen);
-    this.saved();
+    if (this.chosen) this.named(this.chosen);
   }
 }

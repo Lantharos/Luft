@@ -20,7 +20,7 @@ import type { EditMode } from '../widgets/edit/editMode.js';
 import type { WidgetEditing } from '../widgets/desktop/desktopWidgets.js';
 import { scaleFactor } from '../widgets/core/sizes.js';
 import { DESKTOP, settingsOf, Snapshot, watchLook } from './look/settings.js';
-import { readApplied, restoreApplied } from './look/themes.js';
+import { readApplied, restoreApplied } from './themes/store.js';
 import { type BackgroundFactory, deskBox, Lift } from './lift/lift.js';
 import { GlassChoices, type GlassHost } from './glass/glassChoices.js';
 import { glassSheet } from './glass/glassSheet.js';
@@ -42,7 +42,7 @@ import { fontLibrary } from './sheets/fontLibrary.js';
 import { taskbarSheet } from './sheets/taskbarSheet.js';
 import type { Sheet } from './sheets/sheet.js';
 import { wallpaperLibrary } from './sheets/wallpaperLibrary.js';
-import { ThemeChoices } from './themes.js';
+import { ThemeChoices } from './themes/themeChoices.js';
 import { separator, Toolbar, tool, type Area } from './toolbar.js';
 import { setWallpaper } from './wallpapers.js';
 
@@ -80,7 +80,7 @@ export class Customise {
     edited => this.show(edited));
   private readonly cancelButton = tool(t('customise-cancel'), () => this.cancel());
   private readonly colourButton = tool(t('customise-colour'), () => this.toggleFloating('colour', this.colourButton, () => new ColourChoices(this.host.colours)));
-  private readonly themesButton = tool(t('customise-themes'), () => this.toggleFloating('themes', this.themesButton, () => new ThemeChoices()));
+  private readonly themesButton = tool(t('customise-themes'), () => this.toggleFloating('themes', this.themesButton, () => new ThemeChoices((method, title, options) => this.askFile(method, title, options))));
   private readonly notificationsButton = tool(t('customise-notifications'), () => this.toggleFloating('notifications', this.notificationsButton, () => new LockNotifications()));
   private readonly doneButton = tool(t('customise-done'), () => this.finish(), true);
   private readonly monitor = Main.layoutManager.primaryMonitor!;
@@ -361,12 +361,17 @@ export class Customise {
     return Clutter.EVENT_PROPAGATE;
   }
 
-  private async chooseWallpaper(): Promise<void> {
+  private async askFile(method: 'OpenFile' | 'SaveFile', title: string, options: Record<string, GLib.Variant>): Promise<string | null> {
     const resume = this.stepAside();
-    const title = t('customise-wallpaper-file');
-    const [uri] = await askFileChooser('OpenFile', title, { filters: new GLib.Variant('a(sa(us))', [[title, PHOTO_TYPES.map((type): [number, string] => [1, type])]]) });
-    if (this.closing) return;
+    const [uri] = await askFileChooser(method, title, options);
+    if (this.closing) return null;
     resume();
+    return uri ?? null;
+  }
+
+  private async chooseWallpaper(): Promise<void> {
+    const title = t('customise-wallpaper-file');
+    const uri = await this.askFile('OpenFile', title, { filters: new GLib.Variant('a(sa(us))', [[title, PHOTO_TYPES.map((type): [number, string] => [1, type])]]) });
     if (uri) setWallpaper(Gio.File.new_for_uri(uri));
   }
 

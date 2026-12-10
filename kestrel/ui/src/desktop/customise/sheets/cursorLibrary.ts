@@ -19,7 +19,6 @@ export function cursorLibrary(chosen: () => void, getMore: () => void): Sheet {
   const grid = new St.Widget({ layout_manager: layout });
   cursorThemes().forEach((theme, index) => {
     const tile = namedChoice(cursorPicture(arrowOf(theme, PICTURE), PICTURE, 'kestrel-customise-cursor-tile'), theme.name);
-    tile.accessible_name = theme.name;
     tile.checked = theme.id === settings.get_string('cursor-theme');
     tile.connect('clicked', () => {
       settings.set_string('cursor-theme', theme.id);

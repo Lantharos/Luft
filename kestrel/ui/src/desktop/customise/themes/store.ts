@@ -1,7 +1,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import { apply, BACKGROUND, capture, matches, settingsOf, type Values } from './settings.js';
+import { apply, BACKGROUND, capture, matches, settingsOf, type Values } from '../look/settings.js';
 
 export interface Theme {
   id: string;
@@ -10,13 +10,13 @@ export interface Theme {
   settings: Values;
 }
 
-const THEME_FILE = 'theme.json';
+export const THEME_FILE = 'theme.json';
 const APPLIED = '.applied';
 const FIRST = 'luft';
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
 
-const userFolder = () => GLib.build_filenamev([GLib.get_user_data_dir(), 'luft', 'themes']);
+export const userFolder = () => GLib.build_filenamev([GLib.get_user_data_dir(), 'luft', 'themes']);
 const systemFolders = () => [...new Set(GLib.get_system_data_dirs().map(data => GLib.build_filenamev([data, 'luft', 'themes'])))];
 
 function read(folder: string, id: string, user: boolean): Theme | null {
@@ -89,7 +89,7 @@ export function applyTheme(theme: Theme): void {
   markApplied(theme.id);
 }
 
-function freeId(name: string, themes: Theme[]): string {
+export function freeId(name: string, themes: Theme[] = allThemes()): string {
   const slug = GLib.str_to_ascii(name, null).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join('-') || 'theme';
   const taken = new Set(themes.map(theme => theme.id));
   let id = slug;
@@ -97,13 +97,48 @@ function freeId(name: string, themes: Theme[]): string {
   return id;
 }
 
-/** Keeps how everything looks now as a theme of its own, the way Settings saves one. */
-export function saveTheme(name: string): Theme {
-  const theme: Theme = { id: freeId(name, allThemes()), name, user: true, settings: capture() };
-  const folder = GLib.build_filenamev([userFolder(), theme.id]);
+export function writeTheme(folder: string, name: string, settings: Values): void {
   GLib.mkdir_with_parents(folder, 0o755);
   Gio.File.new_for_path(GLib.build_filenamev([folder, THEME_FILE]))
-    .replace_contents(encoder.encode(JSON.stringify({ name, settings: theme.settings }, null, 2)), null, false, Gio.FileCreateFlags.NONE, null);
+    .replace_contents(encoder.encode(JSON.stringify({ name, settings }, null, 2)), null, false, Gio.FileCreateFlags.NONE, null);
+}
+
+const folderOf = (theme: Theme) => GLib.build_filenamev([userFolder(), theme.id]);
+
+/** Keeps how everything looks now as a theme of its own, the way Settings saves one. */
+export function saveTheme(name: string): Theme {
+  const theme: Theme = { id: freeId(name), name, user: true, settings: capture() };
+  writeTheme(folderOf(theme), name, theme.settings);
   markApplied(theme.id);
   return theme;
+}
+
+/** Keeps how everything looks now in a theme of one's own, in place of what it held. */
+export function updateTheme(theme: Theme): void {
+  writeTheme(folderOf(theme), theme.name, capture());
+  markApplied(theme.id);
+}
+
+export function renameTheme(theme: Theme, name: string): void {
+  writeTheme(folderOf(theme), name, theme.settings);
+}
+
+export function duplicateTheme(theme: Theme, name: string): Theme {
+  const copy: Theme = { id: freeId(name), name, user: true, settings: theme.settings };
+  writeTheme(folderOf(copy), name, copy.settings);
+  return copy;
+}
+
+export function deleteTheme(theme: Theme): void {
+  const folder = Gio.File.new_for_path(folderOf(theme));
+  folder.get_child(THEME_FILE).delete(null);
+  folder.delete(null);
+  if (readApplied() === theme.id) markApplied(null);
+}
+
+/** The theme last put on or kept, and whether anything has changed since. */
+export function wornTheme(themes: Theme[]): { theme: Theme; changed: boolean } | null {
+  const id = readApplied();
+  const theme = themes.find(candidate => candidate.id === id) ?? appliedTheme(themes);
+  return theme ? { theme, changed: !matches(theme.settings) } : null;
 }

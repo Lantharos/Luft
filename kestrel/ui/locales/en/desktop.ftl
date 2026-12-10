@@ -529,3 +529,15 @@ customise-wallpaper-battery = Play videos on battery
 customise-notifications = Notifications
 customise-lock-notifications = Show notifications
 customise-lock-notification-content = Show what they say
+customise-theme-import = Import a theme
+customise-theme-files = Luft themes
+customise-theme-update = Update
+customise-theme-rename = Rename
+customise-theme-duplicate = Duplicate
+customise-theme-export = Export
+customise-theme-delete = Delete
+customise-theme-delete-sure = Delete for good
+# Name for a copy of a theme.
+customise-theme-copy = { $name } copy
+customise-theme-unreadable = This file isn't a theme Luft can read
+customise-theme-not-exported = The theme couldn't be saved there

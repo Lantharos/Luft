@@ -22,7 +22,9 @@ export function namedChoice(visual: Clutter.Actor, name: string): St.Button {
   const box = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'kestrel-lock-named' });
   box.add_child(visual);
   box.add_child(new St.Label({ text: name, style_class: 'kestrel-lock-name', x_align: Clutter.ActorAlign.CENTER }));
-  return choice(box);
+  const button = choice(box);
+  button.accessible_name = name;
+  return button;
 }
 
 export function row(children: Clutter.Actor[]): St.BoxLayout {

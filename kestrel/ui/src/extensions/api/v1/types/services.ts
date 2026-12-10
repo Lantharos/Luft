@@ -234,6 +234,17 @@ export interface WeatherReport {
   time: number;
   /** The coming hours, one each, starting with the hour the report was made in. */
   hours: readonly WeatherHour[];
+  /** The week ahead, one each, starting with today. */
+  days: readonly WeatherDay[];
+}
+
+export interface WeatherDay {
+  /** The day's start, in milliseconds since 1970. */
+  time: number;
+  condition: WeatherCondition;
+  /** The day's highest and lowest temperature, in degrees Celsius. */
+  high: number;
+  low: number;
 }
 
 export interface WeatherHour {

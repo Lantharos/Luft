@@ -412,7 +412,7 @@ const print = ext.fileActions.add({
 | --- | --- |
 | `key` | Names it among the extension's widgets, lowercase with dashes. Placed widgets are kept by this, so keep it across versions |
 | `name` | Its name in the picker and for screen readers |
-| `sizes` | Which of `small` (one cell), `wide` (two across), `large` (two by two) and `tall` (two down) it comes in, in the picker's order |
+| `sizes` | Which of `small` (one cell), `wide` (two across), `tall` (two down), `large` (two by two), `extra-wide` (four across) and `extra-large` (four across, two down) it comes in, in the picker's order |
 | `content(layout)` | The view for a size. `layout` has `size`, and `width` and `height` in pixels for pictures and rings to fill |
 | `onShownChanged(shown)` | Its widgets started showing, or the last one stopped: none are placed or in the picker, the desktop is covered or behind something full screen, or the display is off. Follow what they show only while it's on |
 | `menu` | Entries for its right-click menu on the desktop, after Kestrel's own |
@@ -453,7 +453,7 @@ reminders.onChanged(() => own.update({ events: dated() }));
 | --- | --- |
 | `location.current()` | Resolves to `{ latitude, longitude, accuracy }` to about a city, or `null` while location services are off |
 | `location.onChanged(changed)` | The computer moved to another city, checked about every ten minutes while someone listens |
-| `weather.current()` | Resolves to `{ condition, temperature, precipitation, wind, daytime, sunrise, sunset, nextSunrise, season, time, hours }` for where the computer is, or `null` |
+| `weather.current()` | Resolves to `{ condition, temperature, precipitation, wind, daytime, sunrise, sunset, nextSunrise, season, time, hours, days }` for where the computer is, or `null` |
 | `weather.onChanged(changed)` | A new report about every half hour |
 | `media.player` | What the media keys would control, or `null` |
 | `media.players` | Every player there is |
@@ -462,7 +462,7 @@ reminders.onChanged(() => own.update({ events: dated() }));
 
 A player has `id`, `app`, `appName`, `title`, `artist`, `album`, `artwork` (a file views can show, or `null` until it's fetched), `playing`, `length` in seconds, `canGoNext`, `canGoPrevious`, `canSeek`, `position()` resolving to seconds, `seek(seconds)`, `playPause()`, `next()`, `previous()` and `raise()`.
 
-`condition` is `clear`, `clouds`, `fog`, `drizzle`, `rain`, `snow` or `storm`, in degrees Celsius, millimetres and kilometres an hour. `sunrise` and `sunset` are today's there and `nextSunrise` tomorrow's, in milliseconds since 1970, `hours` the coming hours from the one the report was made in, each with `time`, `condition`, `temperature` and `daytime`, and `season` is `spring`, `summer`, `autumn` or `winter` by the date and the side of the equator. Weather is asked of Luft's own site, luft.computer, which passes the question on to Open-Meteo. All that's sent is the position rounded to a tenth of a degree, about ten kilometres: no account, no identifier and no cookies, and the site keeps no record of who asked.
+`condition` is `clear`, `clouds`, `fog`, `drizzle`, `rain`, `snow` or `storm`, in degrees Celsius, millimetres and kilometres an hour. `sunrise` and `sunset` are today's there and `nextSunrise` tomorrow's, in milliseconds since 1970, `hours` the coming hours from the one the report was made in, each with `time`, `condition`, `temperature` and `daytime`, `days` the week from today, each with `time`, `condition`, `high` and `low`, and `season` is `spring`, `summer`, `autumn` or `winter` by the date and the side of the equator. Weather is asked of Luft's own site, luft.computer, which passes the question on to Open-Meteo. All that's sent is the position rounded to a tenth of a degree, about ten kilometres: no account, no identifier and no cookies, and the site keeps no record of who asked.
 
 ## Icons
 

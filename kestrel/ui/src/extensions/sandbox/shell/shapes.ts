@@ -69,7 +69,7 @@ export const elementOptions = shape({
   menu: optional(actionItems),
 });
 
-const widgetSizes = list(literal('small', 'wide', 'large', 'tall'), 4);
+const widgetSizes = list(literal('small', 'wide', 'tall', 'large', 'extra-wide', 'extra-large'), 6);
 
 export const widgetChanges = { name: label, content: fn(view), onShownChanged: fn(), menu: actionItems };
 export const widgetOptions = shape({ key, name: label, sizes: widgetSizes, content: fn(view), onShownChanged: optional(fn()), menu: optional(actionItems) });

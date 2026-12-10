@@ -8,10 +8,11 @@ import {waitUntil} from '../../lib/wait.js';
 
 export const settings = new Gio.Settings({schema_id: 'com.lantharos.kestrel.widgets'});
 const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 
 export interface Placing {
   kind: string;
-  size: 'small' | 'wide' | 'large' | 'tall';
+  size: 'small' | 'wide' | 'tall' | 'large' | 'extra-wide' | 'extra-large';
   column: number;
   row: number;
   material?: 'glass' | 'plain';
@@ -39,6 +40,17 @@ export function sampleWeather() {
     condition: 'clouds' as const, temperature: 3, precipitation: 0, wind: 9, daytime: true,
     sunrise: hour - 6 * HOUR, sunset: hour + 3 * HOUR, nextSunrise: hour + 18 * HOUR, season: 'winter' as const, time: now,
     hours: conditions.map((condition, index) => ({time: hour + index * HOUR, condition, temperature: 3 - Math.round(index / 3), daytime: index < 3})),
+    days: (['clouds', 'rain', 'snow', 'clear', 'clouds', 'storm', 'clear'] as const).map((condition, index) =>
+      ({time: hour - hour % DAY + index * DAY, condition, high: 5 - index % 3, low: -2 - index % 4})),
+  };
+}
+
+export function sampleTraffic() {
+  const wave = (index: number, scale: number) => Math.round(scale * (1.2 + Math.sin(index / 3)) * (1 + (index % 5) / 4));
+  return {
+    down: Array.from({length: 40}, (_, index) => wave(index, 480_000)),
+    up: Array.from({length: 40}, (_, index) => wave(index + 7, 60_000)),
+    today: 3_400_000_000,
   };
 }
 

@@ -1,0 +1,200 @@
+$papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
+
+.kestrel-widget-body { padding: 18px 20px; spacing: 4px; }
+.kestrel-widget-header, .kestrel-widget-footer { spacing: 8px; }
+.kestrel-widget-title { font-size: 15px; font-weight: 600; }
+.kestrel-widget-caption { font-size: 13px; font-weight: 500; }
+.kestrel-widget .kestrel-extension-text-number { font-size: 34px; letter-spacing: -1px; }
+.kestrel-widget-big { font-size: 40px; font-weight: 600; letter-spacing: -1px; }
+.kestrel-widget-huge { font-size: 52px; font-weight: 600; letter-spacing: -2px; }
+.kestrel-widget-level { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+.kestrel-widget-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: -st-accent-fg-color;
+  background-color: -st-accent-color;
+  &:hover { background-color: st-lighten(-st-accent-color, 6%); }
+}
+.kestrel-widget-round-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background-color: fill(0.1);
+  &:hover { background-color: fill(0.16); }
+}
+
+.kestrel-widget-clock { spacing: 0; }
+.kestrel-widget-clock-face { spacing: 6px; }
+.kestrel-widget-clock-time { font-weight: 600; }
+.kestrel-widget-clock-period { font-weight: 600; padding-bottom: 6px; }
+.kestrel-widget-clock-period-small { font-size: 15px; padding-bottom: 4px; }
+.kestrel-widget-clock-period-wide { font-size: 20px; }
+.kestrel-widget-clock-period-large { font-size: 28px; padding-bottom: 14px; }
+.kestrel-widget-clock-small { font-size: 44px; letter-spacing: -1.5px; }
+.kestrel-widget-clock-wide { font-size: 64px; letter-spacing: -2.5px; }
+.kestrel-widget-clock-large { font-size: 96px; letter-spacing: -4px; }
+.kestrel-widget-clock-extra-wide { font-size: 72px; letter-spacing: -3px; }
+.kestrel-widget-clock-period-extra-wide { font-size: 22px; padding-bottom: 8px; }
+.kestrel-widget-clock-date { font-size: 17px; font-weight: 500; }
+.kestrel-widget-clock-across { spacing: 22px; }
+.kestrel-widget-clock-cities { spacing: 12px; padding-bottom: 4px; }
+.kestrel-widget-clock-city { spacing: 0; }
+.kestrel-widget-clock-city-time { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+.kestrel-widget-clock-across .kestrel-widget-clock-city-time { font-size: 30px; }
+.kestrel-widget-clock-beside { spacing: 16px; }
+.kestrel-widget-clock-page { spacing: 0; }
+
+.kestrel-widget-hand { border-radius: 999px; }
+.kestrel-widget-hand-second, .kestrel-widget-hand-pin { background-color: -st-accent-color; }
+.kestrel-widget-hand-pin { border-radius: 999px; }
+
+.kestrel-widget-zones { spacing: 10px; }
+.kestrel-widget-zone { spacing: 10px; }
+.kestrel-widget-zone-city { font-size: 14px; font-weight: 600; }
+.kestrel-widget-zone-offset { font-size: 12px; }
+.kestrel-widget-zone-time { font-size: 20px; font-weight: 600; }
+.kestrel-widget-zone-time-small, .kestrel-widget-zone-time-tall { font-size: 26px; letter-spacing: -0.5px; }
+.kestrel-widget-zone-time-large { font-size: 24px; letter-spacing: -0.5px; }
+.kestrel-widget-zone-time-extra-wide { font-size: 34px; letter-spacing: -1px; }
+.kestrel-widget-zone-stack { spacing: 0; }
+.kestrel-widget-zones-tall { spacing: 8px; }
+.kestrel-widget-zones-large { spacing: 12px; }
+.kestrel-widget-zones-across { spacing: 16px; }
+.kestrel-widget-zone-column { spacing: 2px; }
+.kestrel-widget-zone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  &.day { background-color: #f2b84b; }
+  &.night { background-color: #7c8fd6; }
+}
+
+.kestrel-widget-arc { -kestrel-ring-color: #f2b84b; }
+.kestrel-widget-sun-times { spacing: 12px; font-size: 13px; font-weight: 600; }
+.kestrel-widget-sun-wait { font-size: 13px; }
+
+.kestrel-widget-weather-icon { icon-size: 34px; }
+.kestrel-widget-weather-across { spacing: 20px; }
+.kestrel-widget-weather-now { spacing: 0; }
+.kestrel-widget-weather-large { spacing: 10px; }
+.kestrel-widget-days { spacing: 4px; }
+.kestrel-widget-day { spacing: 10px; }
+.kestrel-widget-day-name { min-width: 46px; font-size: 14px; font-weight: 600; }
+.kestrel-widget-day-icon { icon-size: 18px; }
+.kestrel-widget-day-low, .kestrel-widget-day-high { min-width: 32px; font-size: 14px; font-weight: 600; text-align: right; }
+.kestrel-widget-days-narrow .kestrel-widget-day { spacing: 6px; }
+.kestrel-widget-days-narrow .kestrel-widget-day-name { min-width: 0; }
+.kestrel-widget-days-narrow .kestrel-widget-day-low, .kestrel-widget-days-narrow .kestrel-widget-day-high { min-width: 0; }
+.kestrel-widget-day-track { height: 6px; border-radius: 999px; }
+.kestrel-widget-day-bar { height: 6px; border-radius: 999px; background-color: #f2b84b; }
+.kestrel-widget-hours { spacing: 4px; }
+.kestrel-widget-hour { spacing: 6px; }
+.kestrel-widget-hour-at { font-size: 12px; }
+.kestrel-widget-hour-icon { icon-size: 22px; }
+.kestrel-widget-hour-temperature { font-size: 15px; font-weight: 600; }
+.kestrel-widget-moon { -kestrel-ring-color: #ecebe4; }
+.kestrel-widget-moon-beside { spacing: 18px; }
+.kestrel-widget-moon-texts { spacing: 2px; }
+
+.kestrel-widget-month { spacing-rows: 2px; spacing-columns: 2px; }
+.kestrel-widget-month-head { font-size: 11px; font-weight: 600; text-align: center; }
+.kestrel-widget-small .kestrel-widget-month-body { padding: 14px 16px; }
+.kestrel-widget-month-day {
+  min-width: 20px;
+  padding: 2px 0 3px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  &.today { font-weight: 700; color: -st-accent-fg-color; background-color: -st-accent-color; }
+}
+.kestrel-widget-month-extra-large .kestrel-widget-month-day { min-width: 30px; padding: 5px 0 7px; font-size: 14px; }
+.kestrel-widget-month-wide .kestrel-widget-month-day { min-width: 26px; padding: 4px 0 6px; font-size: 13px; }
+.kestrel-widget-month-body { spacing: 12px; }
+.kestrel-widget-month-sheet { spacing: 4px; }
+.kestrel-widget-month-beside { spacing: 24px; }
+.kestrel-widget-month-agenda { spacing: 8px; }
+.kestrel-widget-month-dot {
+  width: 3px;
+  height: 3px;
+  margin-bottom: 1px;
+  border-radius: 999px;
+  background-color: -st-accent-color;
+  &.today { background-color: -st-accent-fg-color; }
+}
+
+.kestrel-widget-events { spacing: 10px; }
+.kestrel-widget-event { spacing: 10px; }
+.kestrel-widget-event-bar { width: 4px; border-radius: 999px; }
+.kestrel-widget-event-texts { spacing: 1px; }
+.kestrel-widget-event-title { font-size: 14px; font-weight: 600; }
+.kestrel-widget-agenda { spacing: 10px; }
+.kestrel-widget-agenda-day { font-size: 12px; font-weight: 600; padding-top: 2px; }
+
+.kestrel-widget-countdown-figure { spacing: 0; }
+.kestrel-widget-countdown-parts { spacing: 12px; padding-top: 10px; }
+.kestrel-widget-countdown-part { spacing: 0; }
+
+.kestrel-widget-picture { border-radius: 24px; }
+.kestrel-widget-photo {
+  background-color: fill(0.12);
+  &.stacked { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+}
+.kestrel-widget-photo-empty { spacing: 8px; color: ink(0.7); }
+.kestrel-widget-photo-icon { icon-size: 28px; }
+
+.kestrel-widget-ring { -kestrel-ring-color: $success; }
+.kestrel-widget-battery-ring.low { -kestrel-ring-color: $warning; }
+.kestrel-widget-batteries { spacing: 14px; }
+.kestrel-widget-battery-slot { spacing: 6px; }
+.kestrel-widget-battery-icon { icon-size: 18px; }
+.kestrel-widget-battery-list { spacing: 10px; }
+.kestrel-widget-battery-row { spacing: 12px; }
+.kestrel-widget-bar { height: 8px; }
+
+.kestrel-widget-storage { spacing: 24px; }
+.kestrel-widget-storage-room { spacing: 10px; }
+.kestrel-widget-storage-head { spacing: 8px; }
+$shares: (0: #7c8fd6, 1: #f2b84b, 2: #6cc4a1, 3: #e88aa8, 4: #b99cf0, 5: #5fb3e6, 6: #9a9aa2);
+.kestrel-widget-shares {
+  height: 8px;
+  @each $index, $tint in $shares { -kestrel-share-#{$index}: $tint; }
+}
+@each $index, $tint in $shares {
+  .kestrel-widget-share-dot.share-#{$index} { background-color: $tint; }
+}
+.kestrel-widget-share-dot { width: 8px; height: 8px; border-radius: 999px; }
+.kestrel-widget-shares-legend { spacing: 16px; }
+.kestrel-widget-shares-list { spacing: 6px; }
+.kestrel-widget-share { spacing: 8px; }
+.kestrel-widget-share-name { font-size: 14px; font-weight: 600; }
+.kestrel-widget-share-size { font-size: 14px; font-weight: 500; }
+.kestrel-widget-drives { spacing: 14px; min-width: 220px; }
+.kestrel-widget-drive { spacing: 6px; }
+.kestrel-widget-drive-icon { icon-size: 16px; }
+
+.kestrel-widget-graph { -kestrel-ring-color: -st-accent-color; }
+.kestrel-widget-network-icon { icon-size: 30px; }
+.kestrel-widget-network-icon-inline { icon-size: 18px; }
+.kestrel-widget-network-rates { spacing: 12px; }
+.kestrel-widget-network-rate { spacing: 4px; }
+.kestrel-widget-network-arrow { icon-size: 14px; }
+.kestrel-widget-network-figure { font-size: 15px; font-weight: 600; }
+.kestrel-widget-network-details { spacing: 4px; padding-top: 4px; }
+.kestrel-widget-network-detail { spacing: 12px; }
+.kestrel-widget-network-value { font-size: 13px; font-weight: 600; }
+
+.kestrel-widget-paper {
+  border-radius: 24px;
+  color: #2a2620;
+  text-shadow: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+@each $name, $tint in $papers {
+  .kestrel-widget-paper.paper-#{$name} { background-color: $tint; }
+}
+.kestrel-widget-note-title { font-size: 16px; font-weight: 700; }
+.kestrel-widget-note-text { font-size: 14px; }
+.kestrel-widget-quick-text { font-size: 14px; }

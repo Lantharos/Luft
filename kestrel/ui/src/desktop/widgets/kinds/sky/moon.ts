@@ -4,7 +4,7 @@ import St from 'gi://St';
 import { t } from '../../../../shared/i18n/index.js';
 import { DAY_MS } from '../../core/format.js';
 import { follow } from '../../core/live.js';
-import { column, label, setText, spacer } from '../../core/text.js';
+import { column, label, row, setText, spacer } from '../../core/text.js';
 import { every } from '../../core/ticker.js';
 import type { WidgetKind } from '../../core/types.js';
 
@@ -60,26 +60,37 @@ export const moonPhase: WidgetKind = {
   id: 'moon-phase',
   name: () => t('widgets-moon-phase'),
   category: () => t('widgets-category-weather'),
-  sizes: ['small'],
+  sizes: ['small', 'wide'],
   lockScreen: true,
   ground: 'tile',
   defaults: {},
-  create: ({ pace, width }) => {
+  create: ({ size, pace, width, height }) => {
+    const wide = size === 'wide';
     let age = moonAge(Date.now());
-    const size = Math.round(width * 0.36);
-    const moon = new St.DrawingArea({ style_class: 'kestrel-widget-moon', width: size, height: size, x_align: Clutter.ActorAlign.START });
+    const diameter = Math.round(wide ? height * 0.62 : width * 0.36);
+    const moon = new St.DrawingArea({ style_class: 'kestrel-widget-moon', width: diameter, height: diameter, x_align: Clutter.ActorAlign.START,
+      y_align: wide ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL });
     paint(moon, () => age);
     const phase = label('kestrel-widget-title');
-    const next = label('kestrel-widget-caption');
-    const body = column('kestrel-widget-body', [moon, spacer(), phase, next]);
+    const lit = label('kestrel-widget-caption', { visible: wide });
+    const full = label('kestrel-widget-caption');
+    const fresh = label('kestrel-widget-caption', { visible: wide });
+    const body = wide
+      ? row('kestrel-widget-body kestrel-widget-moon-beside', [moon, column('kestrel-widget-moon-texts', [phase, lit, spacer(), full, fresh], { x_expand: true })])
+      : column('kestrel-widget-body', [moon, spacer(), phase, full]);
     follow(body, pace, [every(3600)], () => {
       age = moonAge(Date.now());
       moon.queue_repaint();
       setText(phase, t(phaseOf(age)));
-      const half = SYNODIC_DAYS / 2;
-      const toFull = Math.round(((half - age) % SYNODIC_DAYS + SYNODIC_DAYS) % SYNODIC_DAYS);
+      const toFull = Math.round(((SYNODIC_DAYS / 2 - age) % SYNODIC_DAYS + SYNODIC_DAYS) % SYNODIC_DAYS);
       const toNew = Math.round(SYNODIC_DAYS - age);
-      setText(next, toFull <= toNew ? t('widgets-moon-full-in', { days: toFull }) : t('widgets-moon-new-in', { days: toNew }));
+      setText(lit, t('widgets-moon-lit', { percent: Math.round((1 - Math.cos(age / SYNODIC_DAYS * 2 * Math.PI)) / 2 * 100) }));
+      if (wide) {
+        setText(full, t('widgets-moon-full-in', { days: toFull }));
+        setText(fresh, t('widgets-moon-new-in', { days: toNew }));
+        return;
+      }
+      setText(full, toFull <= toNew ? t('widgets-moon-full-in', { days: toFull }) : t('widgets-moon-new-in', { days: toNew }));
     });
     return body;
   },

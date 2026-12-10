@@ -2,6 +2,7 @@ import type Clutter from 'gi://Clutter';
 
 import type { WidgetContext, WidgetKind } from '../../../../../desktop/widgets/core/types.js';
 import { widgetCatalog } from '../../../../../desktop/widgets/catalog/catalog.js';
+import { SPANS } from '../../../../../desktop/widgets/core/sizes.js';
 import type { ApiContext } from '../../core/context.js';
 import type { DesktopWidget, DesktopWidgetOptions, WidgetLayout, Widgets } from '../../types.js';
 import type { ControlHost } from '../popups/controls.js';
@@ -9,7 +10,7 @@ import { RenderedView } from '../popups/render.js';
 import { menuEntries } from '../taskbar/taskbar.js';
 
 const KEY = /^[a-z][a-z0-9-]*$/;
-const SIZES = new Set(['small', 'wide', 'large', 'tall']);
+const SIZES = new Set(Object.keys(SPANS));
 const STILL: ControlHost['act'] = () => {};
 
 interface Drawn {
@@ -24,7 +25,7 @@ export function widgetsApi(context: ApiContext): Widgets {
 function addWidget(context: ApiContext, options: DesktopWidgetOptions): DesktopWidget {
   const { scope, manifest, path, dataPath } = context;
   if (!KEY.test(options.key)) throw new Error(`${options.key} isn't a lowercase key with dashes`);
-  if (!options.sizes.length || !options.sizes.every(size => SIZES.has(size))) throw new Error(`${options.key} needs sizes from small, wide, large and tall`);
+  if (!options.sizes.length || !options.sizes.every(size => SIZES.has(size))) throw new Error(`${options.key} needs sizes from ${[...SIZES].join(', ')}`);
   let state = { ...options };
   const drawn = new Set<Drawn>();
   let showing = 0;

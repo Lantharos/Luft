@@ -20,7 +20,7 @@ export function stretchedSize(kind: WidgetKind, width: number, height: number): 
   const pitch = (UNIT + GAP) * scaleFactor();
   const columns = Math.max(1, Math.round((width + GAP * scaleFactor()) / pitch));
   const rows = Math.max(1, Math.round((height + GAP * scaleFactor()) / pitch));
-  const exact = sizeOfSpan(Math.min(columns, 2), Math.min(rows, 2));
+  const exact = sizeOfSpan(columns, rows);
   if (exact && kind.sizes.includes(exact)) return exact;
   return [...kind.sizes].sort((a, b) =>
     Math.hypot(SPANS[a].columns - columns, SPANS[a].rows - rows) - Math.hypot(SPANS[b].columns - columns, SPANS[b].rows - rows))[0];

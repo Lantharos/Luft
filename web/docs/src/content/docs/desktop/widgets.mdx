@@ -14,6 +14,7 @@ asks:
   - { ask: transparent widgets, to: glass-or-plain }
   - { ask: world clock, to: the-widgets }
   - { ask: photo frame, to: the-widgets }
+  - { ask: network speed widget, to: the-widgets }
 ---
 
 Widgets sit on the desktop with your icons and slide with the wallpaper when you switch workspaces. Each display has its own, on a grid that keeps them tidy and clear of your icons.
@@ -26,13 +27,13 @@ The library lists widgets in one scrolling list, grouped by what they're for, an
 
 ## Moving, resizing and removing
 
-While editing, drag a widget to move it; an outline shows where it will land. Drag the round handle on its lower corner to make it **small**, **wide**, **large** or **tall**. An outline stretches with the pointer, and fainter outlines show each size it can take there. Widgets that come in one size have no handle. The button on its upper corner removes it.
+While editing, drag a widget to move it; an outline shows where it will land. Drag the round handle on its lower corner to make it bigger or smaller: one cell, two across, two down, two by two, or four across for the widgets that have room to show more. An outline stretches with the pointer, and fainter outlines show each size it can take there. Widgets that come in one size have no handle. The button on its upper corner removes it.
 
 Right-click a widget any time for **Customise**, its **Widget options** and **Remove widget**.
 
 ## Options
 
-Click a widget while editing, or choose **Widget options**, and its options open beside it to change what it shows: the cities of the world clocks, the calendars of the calendar widgets, what a countdown counts to, where photos come from and how often they change, a note's paper, or the second hand of the analog clock. Changes show as you make them; **Done** keeps them and **Cancel** undoes them.
+Click a widget while editing, or choose **Widget options**, and its options open beside it to change what it shows: the cities of the world clocks and of a large clock, the calendars of the calendar widgets, what a countdown counts to, where photos come from and how often they change, a note's paper, or the second hand of the analog clock. Changes show as you make them; **Done** keeps them and **Cancel** undoes them.
 
 ## Glass or plain
 
@@ -42,17 +43,19 @@ Each widget sits on a **glass** tile or is **plain**, with its text straight on 
 
 | Widget | Shows |
 | --- | --- |
-| Clock, Analog clock | The time and date |
-| World clocks | Up to four cities, such as Prishtina, Berlin and Zagreb, with how far ahead or behind they are and whether it's day there |
-| Sun | Today's sunrise and sunset, where the sun is now and how long until it's dark or light |
-| Month | This month, with dots on days that have events |
-| Up next | Your next events, with a **Join** button shortly before an online meeting |
-| Countdown | Days or hours until an event or a date you pick |
-| Weather, Hourly forecast | The weather where you are, now and over the next hours |
-| Moon | The moon's phase, and how long until it's full or new |
+| Clock | The time and date, and when it's large, the time in up to three other cities |
+| Analog clock | The time, with the date beside it when it's wide |
+| World clocks | Up to six cities, such as Prishtina, Berlin and Zagreb, with how far ahead or behind they are and whether it's day there |
+| Sun | Today's sunrise and sunset, where the sun is now and how long until it's dark or light, and how long the day is |
+| Month | This month, with dots on days that have events, and your next events when there's room. Wide, it shows this week |
+| Up next | Your next events, with a **Join** button shortly before an online meeting, by day when it's tall or large |
+| Countdown | Days or hours until an event or a date you pick, and when it's large, the weeks, days and hours left |
+| Weather | The weather where you are, the coming hours when it's wide, and the days ahead when it's tall or large |
+| Moon | The moon's phase, how much of it is lit, and how long until it's full or new |
 | Photo, Photo stack | A photo, or a folder of them that changes every few minutes, hour or day |
 | Batteries | The computer's battery and those of connected devices, such as earbuds, mice and keyboards |
-| Storage | How much room is left on your disk |
+| Storage | How much room is left on your disk, what takes it when there's room, such as apps, documents and pictures, and other drives when it's four across |
+| Network | The connection you're on and how fast things come down and go up, a graph of the last minute or so, and when it's large, the signal, speed, address and what you used today |
 | Sticky note, Quick note | Notes you type straight into. The **+** on a quick note pins it as a sticky note |
 
 Calendar widgets show the same calendars as [the notification center](/desktop/notifications/#the-calendar). Weather and the sun need location services on.
@@ -61,4 +64,4 @@ Calendar widgets show the same calendars as [the notification center](/desktop/n
 
 ## Power
 
-Widgets only update while you can see them. Behind a full-screen window, under windows that cover the desktop, or with the display off, they stop, and they pick up again when they show. With the power saver on, the analog clock hides its second hand.
+Widgets only update while you can see them. Behind a full-screen window, under windows that cover the desktop, or with the display off, they stop, and they pick up again when they show. With the power saver on, the analog clock hides its second hand and the network widget checks its speeds less often.

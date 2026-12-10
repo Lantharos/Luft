@@ -11,6 +11,7 @@ import { latestWeather, weatherNews } from '../sky/feed.js';
 
 const HORIZON = 0.8;
 const ARC_SHARE = 0.42;
+const LARGE_ARC_SHARE = 0.5;
 
 interface Sky { sunrise: number; sunset: number; nextSunrise: number; now: number; }
 
@@ -64,32 +65,39 @@ export const sunArc: WidgetKind = {
   id: 'sun-arc',
   name: () => t('widgets-sun-arc'),
   category: () => t('widgets-category-time'),
-  sizes: ['wide'],
+  sizes: ['small', 'wide', 'large'],
   lockScreen: true,
   ground: 'tile',
   defaults: {},
-  create: ({ pace, height }) => {
+  create: ({ size, pace, height }) => {
     let sky: Sky | null = null;
-    const arc = new St.DrawingArea({ style_class: 'kestrel-widget-arc', x_expand: true, height: Math.round(height * ARC_SHARE) });
+    const small = size === 'small';
+    const arc = new St.DrawingArea({ style_class: 'kestrel-widget-arc', x_expand: true, height: Math.round(height * (size === 'large' ? LARGE_ARC_SHARE : ARC_SHARE)) });
     paint(arc, () => sky);
     const rise = label('kestrel-widget-caption');
-    const middle = label('kestrel-widget-sun-wait', { x_align: Clutter.ActorAlign.CENTER });
+    const middle = label(size === 'large' ? 'kestrel-widget-title' : 'kestrel-widget-sun-wait', { x_align: small ? Clutter.ActorAlign.START : Clutter.ActorAlign.CENTER });
     const set = label('kestrel-widget-caption');
-    const body = column('kestrel-widget-body', [arc, middle, spacer(), row('kestrel-widget-sun-times', [rise, spacer(), set])]);
+    const daylight = label('kestrel-widget-caption', { x_align: Clutter.ActorAlign.CENTER, visible: size === 'large' });
+    const times = small ? column('kestrel-widget-sun-times', [rise, set]) : row('kestrel-widget-sun-times', [rise, spacer(), set]);
+    const body = column('kestrel-widget-body', [arc, middle, spacer(), daylight, times]);
     follow(body, pace, [everyMinute, weatherNews], () => {
       const report = latestWeather();
       const now = Date.now();
       sky = report && { sunrise: report.sunrise, sunset: report.sunset, nextSunrise: report.nextSunrise, now };
       arc.queue_repaint();
       if (!report) {
-        for (const text of [rise, set]) setText(text, '');
+        for (const text of [rise, set, daylight]) setText(text, '');
         setText(middle, t('widgets-sun-arc-unknown'));
         return;
       }
       const tomorrow = now > report.sunset;
+      const dark = now < report.sunrise || tomorrow;
       setText(rise, t('widgets-sunrise', { time: timeOf(new Date(tomorrow ? report.nextSunrise : report.sunrise)) }));
       setText(set, t('widgets-sunset', { time: timeOf(new Date(report.sunset)) }));
-      setText(middle, now < report.sunrise || tomorrow
+      rise.visible = !small || dark;
+      set.visible = !small || !dark;
+      setText(daylight, t('widgets-sun-arc-daylight', { length: lengthOf(report.sunset - report.sunrise) }));
+      setText(middle, dark
         ? t('widgets-sun-arc-light-in', { length: lengthOf((tomorrow ? report.nextSunrise : report.sunrise) - now) })
         : t('widgets-sun-arc-dark-in', { length: lengthOf(report.sunset - now) }));
     });

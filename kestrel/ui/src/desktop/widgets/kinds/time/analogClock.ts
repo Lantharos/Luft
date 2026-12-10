@@ -2,7 +2,10 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import { t } from '../../../../shared/i18n/index.js';
+import { formatter } from '../../core/format.js';
 import { follow } from '../../core/live.js';
+import type { Pace } from '../../core/pace.js';
+import { column, label, row, setText } from '../../core/text.js';
 import { everyMinute, everySecond } from '../../core/ticker.js';
 import type { WidgetKind } from '../../core/types.js';
 
@@ -37,41 +40,60 @@ function hand(style: string, length: number, width: number, tail = 0): St.Widget
   return made;
 }
 
+function dialOf(dial: number, seconds: boolean, pace: Pace): St.Widget {
+  const unit = dial / 128;
+  const box = new St.Widget({ style_class: 'kestrel-widget-dial', layout_manager: new Clutter.FixedLayout(), width: dial, height: dial,
+    x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
+  const ticks = new St.DrawingArea({ style_class: 'kestrel-widget-ticks', width: dial, height: dial });
+  face(ticks);
+  const hours = hand('kestrel-widget-hand-hour', 28 * unit, 5 * unit);
+  const minutes = hand('kestrel-widget-hand-minute', 42 * unit, 3.5 * unit);
+  const second = seconds ? hand('kestrel-widget-hand-second', 44 * unit, 1.6 * unit, 8 * unit) : null;
+  const pin = new St.Widget({ style_class: 'kestrel-widget-hand-pin', width: 8 * unit, height: 8 * unit });
+  for (const child of [ticks, hours, minutes, ...second ? [second] : [], pin]) box.add_child(child);
+  const centre = dial / 2;
+  for (const child of [hours, minutes, ...second ? [second] : []])
+    child.set_position(Math.round(centre - child.width / 2), Math.round(centre - child.pivot_point.y * child.height));
+  pin.set_position(centre - pin.width / 2, centre - pin.height / 2);
+  follow(box, pace, [second ? everySecond : everyMinute], () => {
+    const now = new Date();
+    const minute = now.getMinutes() + now.getSeconds() / 60;
+    hours.rotation_angle_z = ((now.getHours() % 12) + minute / 60) * 30;
+    minutes.rotation_angle_z = Math.floor(minute) * 6;
+    if (second) {
+      second.visible = !pace.saving;
+      second.rotation_angle_z = now.getSeconds() * 6;
+    }
+  });
+  return box;
+}
+
+function datePage(pace: Pace): Clutter.Actor {
+  const weekday = label('kestrel-widget-title');
+  const day = label('kestrel-widget-big');
+  const month = label('kestrel-widget-caption');
+  const page = column('kestrel-widget-clock-page', [weekday, day, month], { x_expand: true, y_align: Clutter.ActorAlign.CENTER });
+  follow(page, pace, [everyMinute], () => {
+    const now = new Date();
+    setText(weekday, formatter({ weekday: 'long' }).format(now));
+    setText(day, `${now.getDate()}`);
+    setText(month, formatter({ month: 'long', year: 'numeric' }).format(now));
+  });
+  return page;
+}
+
 export const analogClock: WidgetKind = {
   id: 'analog-clock',
   name: () => t('widgets-analog-clock'),
   category: () => t('widgets-category-time'),
-  sizes: ['small', 'large'],
+  sizes: ['small', 'wide', 'large'],
   lockScreen: true,
   ground: 'tile',
   defaults: { seconds: true },
   options: () => [{ type: 'switch', key: 'seconds', label: t('widgets-analog-clock-seconds') }],
-  create: ({ width, height, options, pace }) => {
-    const dial = Math.min(width, height) * 0.76;
-    const unit = dial / 128;
-    const box = new St.Widget({ style_class: 'kestrel-widget-dial', layout_manager: new Clutter.FixedLayout(), width: dial, height: dial,
-      x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
-    const ticks = new St.DrawingArea({ style_class: 'kestrel-widget-ticks', width: dial, height: dial });
-    face(ticks);
-    const hours = hand('kestrel-widget-hand-hour', 28 * unit, 5 * unit);
-    const minutes = hand('kestrel-widget-hand-minute', 42 * unit, 3.5 * unit);
-    const seconds = options.seconds ? hand('kestrel-widget-hand-second', 44 * unit, 1.6 * unit, 8 * unit) : null;
-    const pin = new St.Widget({ style_class: 'kestrel-widget-hand-pin', width: 8 * unit, height: 8 * unit });
-    for (const child of [ticks, hours, minutes, ...seconds ? [seconds] : [], pin]) box.add_child(child);
-    const centre = dial / 2;
-    for (const child of [hours, minutes, ...seconds ? [seconds] : []])
-      child.set_position(Math.round(centre - child.width / 2), Math.round(centre - child.pivot_point.y * child.height));
-    pin.set_position(centre - pin.width / 2, centre - pin.height / 2);
-    follow(box, pace, [seconds ? everySecond : everyMinute], () => {
-      const now = new Date();
-      const minute = now.getMinutes() + now.getSeconds() / 60;
-      hours.rotation_angle_z = ((now.getHours() % 12) + minute / 60) * 30;
-      minutes.rotation_angle_z = Math.floor(minute) * 6;
-      if (seconds) {
-        seconds.visible = !pace.saving;
-        seconds.rotation_angle_z = now.getSeconds() * 6;
-      }
-    });
-    return box;
+  create: ({ size, width, height, options, pace }) => {
+    const dial = dialOf(Math.min(width, height) * 0.76, !!options.seconds, pace);
+    if (size !== 'wide') return dial;
+    return row('kestrel-widget-body kestrel-widget-clock-beside', [dial, datePage(pace)]);
   },
 };

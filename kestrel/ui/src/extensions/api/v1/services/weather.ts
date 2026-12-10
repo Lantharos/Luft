@@ -3,7 +3,7 @@ import GLib from 'gi://GLib';
 import { askLuft, lookupsAllowed } from '../../../../shared/network/luftSite.js';
 import type { ApiContext } from '../core/context.js';
 import { whereabouts } from './location.js';
-import type { Season, Weather, WeatherCondition, WeatherHour, WeatherReport } from '../types.js';
+import type { Season, Weather, WeatherCondition, WeatherDay, WeatherHour, WeatherReport } from '../types.js';
 
 const WEATHER = '/api/weather';
 const MAX_BYTES = 8192;
@@ -11,6 +11,7 @@ const LATEST_TIME_S = 4_102_444_800;
 const REFRESH_S = 30 * 60;
 const FRESH_FOR_US = REFRESH_S * GLib.USEC_PER_SEC;
 const MOST_HOURS = 12;
+const MOST_DAYS = 7;
 const decoder = new TextDecoder();
 
 const NORTHERN_SEASONS: Season[] = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
@@ -42,8 +43,14 @@ function hourOf(value: unknown): WeatherHour {
   return { time: time * 1000, condition: condition(code), temperature, daytime: day };
 }
 
+function dayOf(value: unknown): WeatherDay {
+  const { time, code, high, low } = value as Record<string, unknown>;
+  if (!isTime(time) || !isCode(code) || !isTemperature(high) || !isTemperature(low)) throw new Error('The weather report is out of bounds');
+  return { time: time * 1000, condition: condition(code), high, low };
+}
+
 function report(text: string, latitude: number): WeatherReport {
-  const { time, code, temperature, precipitation, wind, day, sunrise, sunset, nextSunrise, hours } = JSON.parse(text) as Record<string, unknown>;
+  const { time, code, temperature, precipitation, wind, day, sunrise, sunset, nextSunrise, hours, days } = JSON.parse(text) as Record<string, unknown>;
   if (!isTime(time) || !isTime(sunrise) || !isTime(sunset) || !isTime(nextSunrise) || !isCode(code) || !isTemperature(temperature) ||
     !within(precipitation, 0, 1000) || !within(wind, 0, 500) || typeof day !== 'boolean' || !Array.isArray(hours))
     throw new Error('The weather report is out of bounds');
@@ -59,6 +66,7 @@ function report(text: string, latitude: number): WeatherReport {
     season: seasonAt(latitude, new Date(time * 1000)),
     time: time * 1000,
     hours: hours.slice(0, MOST_HOURS).map(hourOf),
+    days: Array.isArray(days) ? days.slice(0, MOST_DAYS).map(dayOf) : [],
   };
 }
 

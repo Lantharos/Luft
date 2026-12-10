@@ -1,8 +1,8 @@
 import type { Disposable } from '../types.js';
 import type { ActionItem, View } from './surfaces.js';
 
-/** How much of the desktop's grid a widget takes: one cell, two across, two by two, or two down. */
-export type WidgetSize = 'small' | 'wide' | 'large' | 'tall';
+/** How much of the desktop's grid a widget takes: one cell, two across, two down, two by two, four across, or four across and two down. */
+export type WidgetSize = 'small' | 'wide' | 'tall' | 'large' | 'extra-wide' | 'extra-large';
 
 export interface Widgets {
   /**

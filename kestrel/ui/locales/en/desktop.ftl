@@ -173,6 +173,7 @@ widgets-category-notes = Notes
 
 widgets-today = Today
 widgets-tomorrow = Tomorrow
+widgets-yesterday = Yesterday
 widgets-now = Now
 widgets-minutes = { $minutes ->
     [one] { $minutes } minute
@@ -186,12 +187,18 @@ widgets-hours = { $hours ->
 widgets-hours-minutes = { $hours } h { $minutes } min
 
 widgets-digital-clock = Clock
+# The cities a large clock shows next to the local time.
+widgets-digital-clock-cities = Other cities
 widgets-analog-clock = Analog clock
 widgets-analog-clock-seconds = Second hand
 widgets-world-clocks = World clocks
 widgets-world-clocks-cities = Cities
 # Shown instead of the hours a city is ahead or behind when it keeps the same time.
 widgets-world-clocks-same = Local
+widgets-world-clocks-ahead = { $hours } h ahead
+widgets-world-clocks-behind = { $hours } h behind
+# A city that's on another day, such as "Tomorrow, 9 h ahead".
+widgets-world-clocks-day = { $day }, { $shift }
 widgets-cities-search = Add a city
 widgets-sun-arc = Sun
 widgets-sunrise = Sunrise { $time }
@@ -199,11 +206,16 @@ widgets-sunset = Sunset { $time }
 widgets-sun-arc-dark-in = Dark in { $length }
 widgets-sun-arc-light-in = Light in { $length }
 widgets-sun-arc-unknown = Waiting for your location
+# Such as "9 h 12 min of daylight".
+widgets-sun-arc-daylight = { $length } of daylight
 
 widgets-month-calendar = Month
 widgets-up-next = Up next
 widgets-up-next-join = Join
 widgets-up-next-nothing = Nothing else today
+widgets-all-day = All day
+# An event's time and where it is, such as "10:00 – 11:00, Room 2".
+widgets-event-where = { $time }, { $place }
 widgets-calendars = Calendars
 widgets-calendars-none = No calendars yet
 widgets-countdown = Countdown
@@ -218,10 +230,23 @@ widgets-countdown-days = { $days ->
    *[other] days
 }
 widgets-countdown-today = Now
+widgets-countdown-part-weeks = { $count ->
+    [one] week
+   *[other] weeks
+}
+widgets-countdown-part-days = { $count ->
+    [one] day
+   *[other] days
+}
+widgets-countdown-part-hours = { $count ->
+    [one] hour
+   *[other] hours
+}
 
 widgets-weather = Weather
-widgets-hourly-forecast = Hourly forecast
 widgets-weather-unknown = No weather yet
+# Today's highest and lowest temperature.
+widgets-weather-high-low = High { $high }, low { $low }
 # Such as "Rain from 15".
 widgets-weather-from = { $condition } from { $time }
 widgets-weather-clear = Clear
@@ -250,6 +275,8 @@ widgets-moon-new-in = { $days ->
     [one] New tomorrow
    *[other] New in { $days } days
 }
+# How much of the moon is lit, such as "87% lit".
+widgets-moon-lit = { $percent }% lit
 
 widgets-photo = Photo
 widgets-photo-stack = Photo stack
@@ -280,6 +307,25 @@ widgets-battery-none = No batteries
 widgets-storage = Storage
 # Such as "of 512 GB".
 widgets-storage-free-of = free of { $size }
+# Such as "120 GB free", under another drive.
+widgets-storage-free = { $size } free
+widgets-storage-apps = Apps
+widgets-storage-documents = Documents
+widgets-storage-pictures = Pictures
+widgets-storage-music = Music
+widgets-storage-videos = Videos
+widgets-storage-downloads = Downloads
+widgets-storage-other = System and other
+widgets-network = Network
+widgets-network-offline = Offline
+# How fast data comes down or goes up, such as "1.2 MB/s".
+widgets-network-rate = { $size }/s
+widgets-network-megabits = { $speed } Mb/s
+widgets-network-gigabits = { $speed } Gb/s
+widgets-network-signal = Signal
+widgets-network-speed = Speed
+widgets-network-address = Address
+widgets-network-today = Used today
 
 widgets-sticky-note = Sticky note
 widgets-sticky-note-paper = Paper

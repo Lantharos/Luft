@@ -7,8 +7,10 @@ export interface Span { columns: number; rows: number; }
 export const SPANS: Record<WidgetSize, Span> = {
   small: { columns: 1, rows: 1 },
   wide: { columns: 2, rows: 1 },
-  large: { columns: 2, rows: 2 },
   tall: { columns: 1, rows: 2 },
+  large: { columns: 2, rows: 2 },
+  'extra-wide': { columns: 4, rows: 1 },
+  'extra-large': { columns: 4, rows: 2 },
 };
 export const SIZES = Object.keys(SPANS) as WidgetSize[];
 

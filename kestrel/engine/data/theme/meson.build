@@ -51,6 +51,7 @@ theme_sources = files([
   'kestrel/_surfaces.scss',
   'kestrel/_titlebars.scss',
   'kestrel/_tokens.scss',
+  'kestrel/_widget-kinds.scss',
   'kestrel/_widgets.scss',
   'kestrel/_customise.scss',
 ])

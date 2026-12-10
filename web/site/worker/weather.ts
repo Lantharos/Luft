@@ -1,8 +1,9 @@
 import { refused, shared } from './shared';
 
 const FORECAST =
-	'https://api.open-meteo.com/v1/forecast?timeformat=unixtime&timezone=auto&forecast_days=2' +
-	'&current=temperature_2m,precipitation,weather_code,wind_speed_10m,is_day&daily=sunrise,sunset' +
+	'https://api.open-meteo.com/v1/forecast?timeformat=unixtime&timezone=auto&forecast_days=7' +
+	'&current=temperature_2m,precipitation,weather_code,wind_speed_10m,is_day' +
+	'&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min' +
 	'&hourly=temperature_2m,weather_code,is_day';
 const HOURS = 12;
 const TENTHS = /^-?\d{1,3}\.\d$/;
@@ -10,7 +11,7 @@ const SHARED_SECONDS = 15 * 60;
 
 interface Forecast {
 	current: { time: number; temperature_2m: number; precipitation: number; weather_code: number; wind_speed_10m: number; is_day: number };
-	daily: { sunrise: number[]; sunset: number[] };
+	daily: { time: number[]; sunrise: number[]; sunset: number[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[] };
 	hourly: { time: number[]; temperature_2m: number[]; weather_code: number[]; is_day: number[] };
 }
 
@@ -21,6 +22,15 @@ function coming({ time, temperature_2m, weather_code, is_day }: Forecast['hourly
 		code: weather_code[first + index],
 		temperature: temperature_2m[first + index],
 		day: is_day[first + index] === 1
+	}));
+}
+
+function week({ time, weather_code, temperature_2m_max, temperature_2m_min }: Forecast['daily']) {
+	return time.map((start, index) => ({
+		time: start,
+		code: weather_code[index],
+		high: temperature_2m_max[index],
+		low: temperature_2m_min[index]
 	}));
 }
 
@@ -46,7 +56,9 @@ async function report(latitude: string, longitude: string) {
 	if (!Object.values(numbers).every(Number.isFinite)) return null;
 	const hours = coming(hourly, current.time);
 	if (!hours.every(({ time, code, temperature }) => [time, code, temperature].every(Number.isFinite))) return null;
-	return { ...numbers, day: current.is_day === 1, hours };
+	const days = week(daily);
+	if (!days.every(({ time, code, high, low }) => [time, code, high, low].every(Number.isFinite))) return null;
+	return { ...numbers, day: current.is_day === 1, hours, days };
 }
 
 export function weather(url: URL, context: ExecutionContext) {

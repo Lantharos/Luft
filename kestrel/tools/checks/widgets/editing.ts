@@ -20,7 +20,10 @@ const bottomRight = (actor: Clutter.Actor): Point => {
 
 async function checkResize() {
   const before = settings.get_string('placed');
-  const knob = styled('kestrel-widgets-knob', editing()!).reduce((top, next) => next.get_transformed_position()[1] < top.get_transformed_position()[1] ? next : top);
+  const knobs = styled('kestrel-widgets-knob', editing()!);
+  const top = Math.min(...knobs.map(knob => knob.get_transformed_position()[1]));
+  const knob = knobs.filter(candidate => candidate.get_transformed_position()[1] < top + candidate.height)
+    .reduce((right, next) => next.get_transformed_position()[0] > right.get_transformed_position()[0] ? next : right);
   const [x, y] = bottomRight(knob);
   const start: Point = [x - knob.width / 2, y - knob.height / 2];
   moveTo(start);

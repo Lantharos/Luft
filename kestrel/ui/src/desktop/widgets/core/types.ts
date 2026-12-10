@@ -4,7 +4,7 @@ import type { MenuEntry } from '../../menus/contextMenus.js';
 
 import type { Pace } from './pace.js';
 
-export type WidgetSize = 'small' | 'wide' | 'large' | 'tall';
+export type WidgetSize = 'small' | 'wide' | 'tall' | 'large' | 'extra-wide' | 'extra-large';
 export type Material = 'glass' | 'plain';
 export type WidgetOptions = Readonly<Record<string, unknown>>;
 

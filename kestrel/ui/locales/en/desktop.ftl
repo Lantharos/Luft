@@ -400,6 +400,17 @@ alert-details = Details
 customise-cancel = Cancel
 customise-done = Done
 customise-themes = Themes
+customise-colour = Colour
+customise-pure-black = Pure black
+# Style that switches between light and dark on a schedule.
+customise-auto = Auto
+customise-schedule-sunset = Sunset to sunrise
+customise-schedule-custom = Set hours
+customise-dark-from = Dark from
+customise-light-from = Light from
+customise-earlier = Earlier
+customise-later = Later
+customise-pure-black-night = Pure black at night
 customise-desktop = Desktop
 customise-lock-screen = Lock screen
 customise-light = Light
@@ -408,6 +419,12 @@ customise-round = Round
 customise-square = Square
 # Swatch that takes the accent colour from the wallpaper.
 customise-accent-wallpaper = From the wallpaper
+# Swatch with another of the wallpaper's colours, besides the one it gives by itself.
+customise-accent-wallpaper-other = Another colour from the wallpaper
+customise-accent-white = White
+customise-accent-custom = Custom colour
+# Slider that picks the custom accent colour's hue.
+customise-hue = Hue
 customise-add-widget = Add widget
 customise-save-theme = Save as theme
 customise-theme-name = Theme name

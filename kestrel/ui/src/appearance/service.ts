@@ -6,10 +6,10 @@ import { setSolidSurfaces } from './glass/kestrelGlass.js';
 import { castScale } from './glass/cast.js';
 import { GlassStyles, nikoGlass } from './glass/styles.js';
 
-import { accentColor, fromHex, namedAccent, NEUTRAL, seedFromColor, seedFromSamples, toHex, type Rgb, type Seed } from './color.js';
+import { accentColor, fromHex, namedAccent, NEUTRAL, seedFromColor, toHex, wallpaperSeeds, type Rgb, type Seed } from './color.js';
 import { appearanceCss, appearanceJson, type Appearance } from './exports.js';
 import { userFile, writeText } from './files.js';
-import { buildPalette, type Palette } from './palette.js';
+import { buildPalette, type Colors, type Palette } from './palette.js';
 import { isDark, watchScheme } from '../shared/display/scheme.js';
 import { appIcons } from './icons/appIcons.js';
 import { GlyphFiles } from './icons/glyphFiles.js';
@@ -42,6 +42,7 @@ const PROPERTIES: [string, string][] = [
   ['LightTerminalColors', 'a{ss}'], ['DarkTerminalColors', 'a{ss}'], ['AppIcons', 'a{ss}'], ['Taskbar', 's'],
 ];
 const PERSIST_DELAY = 400;
+const WALLPAPER_COLORS = 4;
 const CUSTOM_COLOR = /^#[0-9a-f]{6}$/i;
 const PLATED_STYLES = ['tinted', 'clear', 'monochrome'] as const;
 const PLATE_PARTS = ['plate', 'ink', 'shade', 'rim'] as const;
@@ -68,6 +69,7 @@ export class AppearanceService {
   private readonly glass = new GlassStyles();
   private readonly glassSettings = new Gio.Settings({ schema_id: 'com.lantharos.kestrel.glass' });
   private wallpaperSeed: Seed | null = null;
+  private wallpaperSeeds: Seed[] = [];
   private wallpaperCast = 1;
   private appearance: Appearance | null = null;
   private taskbar = '{}';
@@ -98,6 +100,15 @@ export class AppearanceService {
 
   get AccentColor(): string { return this.appearance?.accentColor ?? ''; }
   get WallpaperAccentColor(): string { return this.wallpaperSeed ? toHex(accentColor(this.wallpaperSeed)) : ''; }
+  get wallpaperColors(): string[] { return this.wallpaperSeeds.map(seed => toHex(accentColor(seed))); }
+  /** The colours of each style as they'd look with today's accent, to draw small previews of them. */
+  styleColors(): { light: Colors; dark: Colors; black: Colors } | null {
+    const seed = this.seed;
+    if (!seed) return null;
+    const [{ light, dark }, black] = [buildPalette(seed, false), buildPalette(seed, true).dark];
+    return { light: light.colors, dark: dark.colors, black: black.colors };
+  }
+
   get PureBlack(): boolean { return this.settings.get_boolean('pure-black'); }
   get LightColors(): Record<string, string> { return this.palette?.light.colors ?? {}; }
   get DarkColors(): Record<string, string> { return this.palette?.dark.colors ?? {}; }
@@ -124,7 +135,8 @@ export class AppearanceService {
 
   apply(samples: Rgb[]): void {
     this.wallpaperCast = castScale(samples);
-    this.wallpaperSeed = seedFromSamples(samples);
+    this.wallpaperSeeds = wallpaperSeeds(samples, WALLPAPER_COLORS);
+    this.wallpaperSeed = this.wallpaperSeeds[0] ?? NEUTRAL;
     this.update();
   }
 
@@ -192,7 +204,7 @@ export class AppearanceService {
     appIcons.setAccent(seed, isDark(), taskbarScheme(style, this.PureBlack && isDark(), wallpaperFloor) === 'dark');
     this.stylesheet.apply(seed, this.appearance.palette);
     this.paintTaskbar();
-    const published = JSON.stringify([this.appearance, this.WallpaperAccentColor, this.taskbar]);
+    const published = JSON.stringify([this.appearance, this.wallpaperColors, this.taskbar]);
     if (published === this.published) return;
     this.published = published;
     if (this.appearance.accentColor !== previousAccent) {

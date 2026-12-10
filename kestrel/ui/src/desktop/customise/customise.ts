@@ -27,8 +27,9 @@ import { WallpaperEditable } from './objects/wallpaper/wallpaper.js';
 import { WallpaperButton } from './objects/wallpaper/wallpaperButton.js';
 import { CornerKnob } from './objects/window/cornerKnob.js';
 import { LiveWindow } from './objects/window/liveWindow.js';
-import { Floating } from './selection/floating.js';
-import { Selection } from './selection/selection.js';
+import { ColourChoices, type ColourSource } from './colour/colourChoices.js';
+import { Floating, type FloatingKind } from './selection/floating.js';
+import { Selection, type Options } from './selection/selection.js';
 import { fontLibrary } from './sheets/fontLibrary.js';
 import type { Sheet } from './sheets/sheet.js';
 import { wallpaperLibrary } from './sheets/wallpaperLibrary.js';
@@ -46,6 +47,7 @@ export interface CustomiseHost {
   addChrome(actor: Clutter.Actor): void;
   editWidgets(editing: WidgetEditing): EditMode;
   createBackground: BackgroundFactory;
+  readonly colours: ColourSource;
 }
 
 const HIDDEN_WINDOWS = [Meta.WindowType.NORMAL, Meta.WindowType.DIALOG, Meta.WindowType.MODAL_DIALOG, Meta.WindowType.UTILITY];
@@ -68,7 +70,8 @@ export class Customise {
   private readonly switcher = new Segments<Edited>([{ value: 'desktop', label: t('customise-desktop') }, { value: 'lock', label: t('customise-lock-screen') }],
     edited => this.show(edited));
   private readonly cancelButton = tool(t('customise-cancel'), () => this.cancel());
-  private readonly themesButton = tool(t('customise-themes'), () => this.toggleThemes());
+  private readonly colourButton = tool(t('customise-colour'), () => this.toggleFloating('colour', this.colourButton, () => new ColourChoices(this.host.colours)));
+  private readonly themesButton = tool(t('customise-themes'), () => this.toggleFloating('themes', this.themesButton, () => new ThemeChoices()));
   private readonly doneButton = tool(t('customise-done'), () => this.finish(), true);
   private readonly monitor = Main.layoutManager.primaryMonitor!;
   private readonly lift: Lift;
@@ -141,6 +144,7 @@ export class Customise {
     this.unwatch = [
       () => desktop.disconnect(icons),
       watchLook(() => this.sync()),
+      host.colours.watch(() => this.floating.sync()),
       watchTaskbarShapes(() => this.place()),
       () => Main.screenShield.disconnect(shield),
     ];
@@ -185,8 +189,8 @@ export class Customise {
     for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.knob.actor, this.taskbar.handle, this.selection.rings.actor, this.wallpaperButton.actor])
       animateActor(actor, { opacity: onDesktop, duration: Duration.quick, curve: Curve.decelerate });
     this.lockEditor?.drawer.close();
-    const middle = edited === 'lock' ? this.lockEditor!.drawer.tabsActor : this.themesButton;
-    this.toolbar.show([this.cancelButton, this.switcher.actor, separator(), middle, separator(), this.doneButton]);
+    const middle = edited === 'lock' ? [this.lockEditor!.drawer.tabsActor] : [this.colourButton, this.themesButton];
+    this.toolbar.show([this.cancelButton, this.switcher.actor, separator(), ...middle, separator(), this.doneButton]);
     this.toolbar.showAbove(null);
     this.place();
   }
@@ -196,19 +200,18 @@ export class Customise {
     this.toolbar.showAbove(drawer.showing ? drawer.page : null);
   }
 
-  private toggleThemes(): void {
-    if (this.floating.kind === 'themes') {
+  private toggleFloating(kind: FloatingKind, button: St.Button, choices: () => Options): void {
+    if (this.floating.kind === kind) {
       this.floating.close();
       return;
     }
     this.selection.select(null);
-    const choices = new ThemeChoices();
-    const button = this.themesButton;
-    this.floating.open('themes', choices.actor, () => {
+    const shown = choices();
+    this.floating.open(kind, shown.actor, () => {
       const [x, y] = button.get_transformed_position();
       const [width, height] = button.get_transformed_size();
       return { x, y, width, height };
-    }, () => this.room(), () => choices.sync());
+    }, () => this.room(), () => shown.sync());
   }
 
   private raise(): void {
@@ -295,7 +298,7 @@ export class Customise {
       this.closeSheet();
       return Clutter.EVENT_STOP;
     }
-    if (isPress(type) && !this.floating.contains(source) && !(source && this.themesButton.contains(source))) this.floating.close();
+    if (isPress(type) && !this.floating.contains(source) && ![this.colourButton, this.themesButton].some(button => source && button.contains(source))) this.floating.close();
     const elsewhere = this.onControls(source) || this.editing.claims(source, stageX, stageY);
     if (isPress(type)) {
       if (elsewhere) return Clutter.EVENT_PROPAGATE;

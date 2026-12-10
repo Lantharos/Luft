@@ -9,6 +9,24 @@
 .kestrel-customise-primary { font-weight: 600; color: -st-accent-fg-color; background-color: -st-accent-color; }
 .kestrel-customise-primary:hover { background-color: st-lighten(-st-accent-color, 6%); }
 
+.kestrel-customise-colour { spacing: 14px; }
+.kestrel-customise-colour-group { spacing: 8px; }
+.kestrel-customise-mini-window { border-radius: 5px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.kestrel-customise-mini-title { border-radius: 2px; }
+.kestrel-customise-mini-button { border-radius: 3px; }
+.kestrel-customise-swatches { spacing: 4px; padding: 0 2px; }
+.kestrel-customise-swatch { padding: 3px; border: 2px solid transparent; border-radius: 999px; transition-duration: $motion-tap; }
+.kestrel-customise-swatch:hover { background-color: fill(0.08); }
+.kestrel-customise-swatch:focus { box-shadow: inset 0 0 0 1px ink(0.35); }
+.kestrel-customise-swatch:checked { border-color: ink(0.9); }
+.kestrel-customise-swatch-fill { width: 26px; height: 26px; border-radius: 999px; box-shadow: inset 0 0 0 1px ink(0.12); }
+.kestrel-customise-hue { height: 22px; margin: 2px 4px; }
+.kestrel-customise-hour { padding: 0 4px 0 12px; spacing: 2px; font-size: 14px; }
+.kestrel-customise-hour-time { min-width: 76px; text-align: center; font-weight: 500; font-feature-settings: "tnum"; }
+.kestrel-customise-switch-row { padding: 9px 12px; border-radius: 12px; font-size: 14px; color: ink(); transition-duration: $motion-tap; }
+.kestrel-customise-switch-row:hover { background-color: fill(0.08); }
+.kestrel-customise-switch-row:focus { box-shadow: inset 0 0 0 1px ink(0.35); }
+
 .kestrel-customise-save { border-radius: 9px; color: ink(0.7); background-color: fill(0.07); }
 
 .kestrel-customise-popover { padding: 8px; color: ink(); }

@@ -17,6 +17,7 @@ const HUE_WINDOW = 18;
 const MIN_LIGHTNESS = 0.25;
 const MIN_CHROMA = 0.035;
 const MIN_VIVID_SHARE = 0.05;
+const MIN_PEAK_SHARE = 0.12;
 const IGNORED_TOP = 0.4;
 const ACCENT_CHROMA_FLOOR = 0.07;
 const ACCENT_CHROMA_CEILING = 0.2;
@@ -137,13 +138,22 @@ interface Sample {
   weight: number;
 }
 
-function dominantHue(samples: Sample[]): number {
+function hueScores(samples: Sample[]): Float64Array {
   const scores = new Float64Array(HUE_BINS);
   for (const { color: [, chroma, hue], weight } of samples) scores[Math.floor(hue / 360 * HUE_BINS) % HUE_BINS] += chroma * chroma * weight;
-  const smoothed = scores.map((score, bin) =>
-    score + 0.5 * (scores[(bin + HUE_BINS - 1) % HUE_BINS] + scores[(bin + 1) % HUE_BINS]));
-  const best = smoothed.indexOf(Math.max(...smoothed));
-  return (best + 0.5) * 360 / HUE_BINS;
+  return scores.map((score, bin) => score + 0.5 * (scores[(bin + HUE_BINS - 1) % HUE_BINS] + scores[(bin + 1) % HUE_BINS]));
+}
+
+function peakHues(samples: Sample[], count: number): number[] {
+  const scores = hueScores(samples);
+  const best = Math.max(...scores);
+  const peaks: number[] = [];
+  for (const bin of [...scores.keys()].sort((a, b) => scores[b] - scores[a])) {
+    if (peaks.length === count || scores[bin] < best * MIN_PEAK_SHARE) break;
+    const hue = (bin + 0.5) * 360 / HUE_BINS;
+    if (peaks.every(peak => hueDistance(peak, hue) > 2 * HUE_WINDOW)) peaks.push(hue);
+  }
+  return peaks;
 }
 
 function weightTowardTaskbarRows(row: number, rows: number): number {
@@ -159,13 +169,29 @@ export function seedFromSamples(samples: Rgb[]): Seed {
   return seedOf(samples.map((rgb, index): Sample => ({ color: toOklch(rgb), weight: weightTowardTaskbarRows(Math.floor(index / columns), rows) })));
 }
 
-export const seedFromPicture = (samples: Rgb[]): Seed => seedOf(samples.map((rgb): Sample => ({ color: toOklch(rgb), weight: 1 })));
+export const seedFromPicture = (samples: Rgb[]): Seed => seedOf(evenly(samples));
 
-function seedOf(samples: Sample[]): Seed {
+const evenly = (samples: Rgb[]) => samples.map((rgb): Sample => ({ color: toOklch(rgb), weight: 1 }));
+
+/** The accent the wallpaper gives, then its other distinct colours, as many as there are up to `count`. */
+export function wallpaperSeeds(samples: Rgb[], count: number): Seed[] {
+  const main = seedFromSamples(samples);
+  const seeds = isNeutral(main) ? [] : [main];
+  for (const seed of seedsOf(evenly(samples), count))
+    if (seeds.length < count && seeds.every(({ hue }) => hueDistance(hue, seed.hue) > 2 * HUE_WINDOW)) seeds.push(seed);
+  return seeds;
+}
+
+const seedOf = (samples: Sample[]): Seed => seedsOf(samples, 1)[0] ?? NEUTRAL;
+
+function seedsOf(samples: Sample[], count: number): Seed[] {
   const colors = samples.filter(({ color: [lightness], weight }) => weight > 0 && lightness >= MIN_LIGHTNESS);
   const vivid = colors.filter(({ color: [, chroma] }) => chroma >= MIN_CHROMA);
-  if (!vivid.length || totalWeight(vivid) <= totalWeight(colors) * MIN_VIVID_SHARE) return NEUTRAL;
-  const center = dominantHue(vivid);
+  if (!vivid.length || totalWeight(vivid) <= totalWeight(colors) * MIN_VIVID_SHARE) return [];
+  return peakHues(vivid, count).map(center => seedAround(vivid, center));
+}
+
+function seedAround(vivid: Sample[], center: number): Seed {
   let sumA = 0, sumB = 0, sumChroma = 0, sumWeight = 0;
   for (const { color, weight: rowShare } of vivid) {
     if (hueDistance(color[2], center) > HUE_WINDOW) continue;

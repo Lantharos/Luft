@@ -384,6 +384,12 @@ export class DesktopUi {
       addChrome: actor => this.context.layoutManager.addTopChrome(actor),
       editWidgets: editing => this.desktopWidgets.edit(editing),
       createBackground: this.context.createBackground,
+      colours: {
+        styleColors: () => this.services.appearance.styleColors(),
+        wallpaperColors: () => this.services.appearance.wallpaperColors,
+        accent: () => this.services.appearance.AccentColor || '#ffffff',
+        watch: changed => this.services.appearance.watchPalette(changed),
+      },
     }, edited, () => (this.customising = null));
     if (opened) this.customising.open(opened);
     return true;

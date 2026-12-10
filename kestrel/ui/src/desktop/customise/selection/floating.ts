@@ -3,7 +3,7 @@ import type Clutter from 'gi://Clutter';
 import type { Area } from '../toolbar.js';
 import { Popover } from './popover.js';
 
-export type FloatingKind = 'themes' | 'widget';
+export type FloatingKind = 'colour' | 'themes' | 'widget';
 
 interface Shown {
   kind: FloatingKind;
@@ -43,6 +43,7 @@ export class Floating {
 
   sync(): void {
     this.shown?.sync?.();
+    this.place();
   }
 
   close(): void {

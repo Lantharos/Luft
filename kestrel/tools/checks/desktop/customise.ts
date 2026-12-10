@@ -7,7 +7,7 @@ import {customise} from 'resource:///com/lantharos/kestrel/kestrel.js';
 import {existing, labelled, named, shown, styled} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {centerOf, click, drag, moveTo, press, pressButton, releaseButton, scroll, type, type Point} from '../lib/input/input.js';
-import {gjs, stop, waitForWindow} from '../lib/processes.js';
+import {gjs, repository, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {nextFrame, settled, waitUntil} from '../lib/wait.js';
 
@@ -24,6 +24,7 @@ const tiles = () => styled('kestrel-lock-choice', popover()!).filter(tile => til
 const island = () => existing('kestrel-panel').get_children().find(child => child.name?.startsWith('kestrel-island-') && child.visible && !named('kestrel-taskbar-clock', child))!;
 const checkedRing = () => styled('kestrel-edit-ring', customising()!).some(ring => ring.has_style_pseudo_class('checked'));
 const places = () => (shell.get_value('taskbar-arrangement').recursiveUnpack() as [string, string[]][]).map(([place]) => place);
+const look = () => ['color-scheme', 'dark-schedule', 'accent', 'accent-color'].map(key => (key === 'color-scheme' ? appearance : shell).get_string(key)).join();
 const wallpaperPoint = (): Point => [global.stage.width * 0.78, global.stage.height * 0.62];
 
 async function open() {
@@ -202,6 +203,44 @@ async function icons() {
   await deselect();
 }
 
+async function colour() {
+  const harvest = Gio.File.new_for_path(repository('os', 'image', 'files', 'usr', 'share', 'backgrounds', 'luft', 'Landscapes', 'Harvest.jpg')).get_uri();
+  for (const key of ['picture-uri', 'picture-uri-dark']) background.set_string(key, harvest);
+  click(labelled('Colour', customising()!)!);
+  await eventually(() => !!inPopover('Pure black'), 'Colour shows the styles over the toolbar');
+  await eventually(() => !!inPopover('From the wallpaper'), "the wallpaper's colours are there to pick");
+  click(inPopover('Light')!);
+  await eventually(() => appearance.get_string('color-scheme') === 'default' && shell.get_string('dark-schedule') === 'off', 'the light style goes on');
+  await settled();
+  await capture('customise-colour-light');
+  click(inPopover('Dark')!);
+  await eventually(() => appearance.get_string('color-scheme') === 'prefer-dark' && !shell.get_boolean('pure-black'), 'the dark style goes on');
+  await settled();
+  await capture('customise-colour-dark');
+  click(inPopover('Auto')!);
+  await eventually(() => shell.get_string('dark-schedule') === 'sunset' && shown(inPopover('Sunset to sunrise')), 'Auto switches at sunset and shows its schedule');
+  click(inPopover('Set hours')!);
+  await eventually(() => shell.get_string('dark-schedule') === 'custom' && shown(inPopover('Dark from')), 'set hours show when dark starts and ends');
+  const from = shell.get_double('dark-schedule-from');
+  click(labelled('Later', inPopover('Dark from')!.get_parent()!)!);
+  await eventually(() => shell.get_double('dark-schedule-from') === (from + 0.5) % 24, 'dark starts half an hour later');
+  await settled();
+  await capture('customise-colour-auto');
+  click(inPopover('Dark')!);
+  await eventually(() => shell.get_string('dark-schedule') === 'off' && !shown(inPopover('Dark from')), 'choosing a style turns the schedule off');
+  click(inPopover('Custom colour')!);
+  const hue = () => existing('kestrel-customise-hue', popover()!);
+  await eventually(() => shell.get_string('accent') === 'custom' && shown(hue()), 'a custom colour shows its hues');
+  const [x, y] = hue().get_transformed_position();
+  const before = shell.get_string('accent-color');
+  await drag([x + 12, y + hue().height / 2], [x + hue().width * 0.6, y + hue().height / 2]);
+  await eventually(() => shell.get_string('accent-color') !== before, 'dragging along the hues changes the accent');
+  await settled();
+  await capture('customise-colour-custom');
+  press(Clutter.KEY_Escape);
+  await eventually(() => !popover(), 'Escape closes the colours');
+}
+
 async function themes() {
   click(labelled('Themes', customising()!)!);
   await eventually(() => !!inPopover('Concrete'), 'Themes shows the themes over the toolbar');
@@ -240,7 +279,8 @@ async function standIn() {
 export async function run() {
   const before = {picture: background.get_string('picture-uri'), fit: background.get_string('picture-options'), style: shell.get_string('taskbar-style'),
     size: shell.get_int('taskbar-size'), arrangement: shell.get_value('taskbar-arrangement'), corners: shell.get_boolean('rounded-window-corners'),
-    scale: appearance.get_double('text-scaling-factor'), font: appearance.get_string('font-name'), icons: desktop.get_boolean('icons'), iconSize: desktop.get_string('size')};
+    scale: appearance.get_double('text-scaling-factor'), font: appearance.get_string('font-name'), icons: desktop.get_boolean('icons'), iconSize: desktop.get_string('size'),
+    look: look()};
   await standIn();
   const app = gjs('clients/windows/window.js');
   await waitForWindow('Kestrel window check');
@@ -255,6 +295,7 @@ export async function run() {
     await liveWindow();
     await text();
     await icons();
+    await colour();
     await themes();
     await lockScreen();
     click(labelled('Cancel', customising()!)!);
@@ -262,7 +303,8 @@ export async function run() {
     require(background.get_string('picture-uri') === before.picture && background.get_string('picture-options') === before.fit &&
       shell.get_string('taskbar-style') === before.style && shell.get_int('taskbar-size') === before.size &&
       shell.get_value('taskbar-arrangement').equal(before.arrangement) && shell.get_boolean('rounded-window-corners') === before.corners &&
-      appearance.get_double('text-scaling-factor') === before.scale && appearance.get_string('font-name') === before.font && desktop.get_boolean('icons') === before.icons && desktop.get_string('size') === before.iconSize,
+      appearance.get_double('text-scaling-factor') === before.scale && appearance.get_string('font-name') === before.font && desktop.get_boolean('icons') === before.icons && desktop.get_string('size') === before.iconSize &&
+      look() === before.look,
     'Cancel puts everything back as it was');
     await settled();
     require(workArea().equal(resting), 'and leaves the room windows and widgets get as it was');

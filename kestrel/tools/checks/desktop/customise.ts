@@ -1,14 +1,15 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 import {customise} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {existing, labelled, named, shown, styled} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
-import {centerOf, click, drag, moveTo, press, scroll, type, type Point} from '../lib/input/input.js';
+import {centerOf, click, drag, moveTo, press, pressButton, releaseButton, scroll, type, type Point} from '../lib/input/input.js';
 import {gjs, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
-import {settled, waitUntil} from '../lib/wait.js';
+import {nextFrame, settled, waitUntil} from '../lib/wait.js';
 
 const {require, eventually} = checks('customising');
 
@@ -22,6 +23,7 @@ const inPopover = (name: string) => popover() ? labelled(name, popover()!) : nul
 const tiles = () => styled('kestrel-lock-choice', popover()!).filter(tile => tile.accessible_name);
 const island = () => existing('kestrel-panel').get_children().find(child => child.name?.startsWith('kestrel-island-') && child.visible && !named('kestrel-taskbar-clock', child))!;
 const checkedRing = () => styled('kestrel-edit-ring', customising()!).some(ring => ring.has_style_pseudo_class('checked'));
+const places = () => (shell.get_value('taskbar-arrangement').recursiveUnpack() as [string, string[]][]).map(([place]) => place);
 const wallpaperPoint = (): Point => [global.stage.width * 0.78, global.stage.height * 0.62];
 
 async function open() {
@@ -68,12 +70,34 @@ async function wallpaper() {
   await eventually(() => (shell.get_value('wallpaper-focus-dark').deepUnpack() as [number, number])[0] < 0.5, 'dragging the wallpaper shows another part of it');
 }
 
-async function taskbar() {
-  await eventually(() => shown(named('kestrel-customise-handle')), 'the taskbar has a handle on its inner edge');
-  const size = shell.get_int('taskbar-size');
+async function resizes(style: string) {
+  shell.set_string('taskbar-style', style);
+  await settled();
+  await eventually(() => shown(named('kestrel-customise-handle')), `the ${style} taskbar has a handle on its inner edge`);
+  shell.set_int('taskbar-size', 44);
+  await settled();
   const [x, y] = centerOf(existing('kestrel-customise-handle'));
+  require(y > global.stage.height / 2, `the ${style} taskbar's handle sits beside it`);
   await drag([x, y], [x, y - 40]);
-  await eventually(() => shell.get_int('taskbar-size') > size, 'dragging the handle makes the taskbar thicker');
+  await eventually(() => shell.get_int('taskbar-size') > 44, `dragging the handle makes the ${style} taskbar thicker`);
+}
+
+function barBackground(): Point {
+  const panel = existing('kestrel-panel');
+  const [left, top] = panel.get_transformed_position();
+  const [width, height] = panel.get_transformed_size();
+  const islands = panel.get_children().filter(child => child.name?.startsWith('kestrel-island-') && child.visible);
+  const covered = (x: number) => islands.some(child => {
+    const [ix] = child.get_transformed_position();
+    return x >= ix - 8 && x < ix + child.get_transformed_size()[0] + 8;
+  });
+  let x = left + 12;
+  while (covered(x) && x < left + width) x += 8;
+  return [x, top + height / 2];
+}
+
+async function taskbar() {
+  for (const style of ['separate', 'floating', 'bar']) await resizes(style);
   moveTo(island());
   await settled();
   await capture('customise-taskbar-hover');
@@ -89,9 +113,27 @@ async function taskbar() {
   await settled();
   await capture('customise-taskbar-island');
   await deselect();
-  await drag(centerOf(island()), [12, global.stage.height / 2]);
-  await eventually(() => (shell.get_value('taskbar-arrangement').recursiveUnpack() as [string, string[]][]).some(([place]) => place.startsWith('left')),
-    'dragging the taskbar to an edge moves it there');
+  const before = shell.get_value('taskbar-arrangement');
+  const items = (island() as St.Bin).get_child()!;
+  await drag(centerOf(items.get_first_child()!), centerOf(items.get_last_child()!));
+  await eventually(() => !shell.get_value('taskbar-arrangement').equal(before), 'dragging something on the taskbar rearranges it');
+  require(!places().some(place => place.startsWith('left')), 'and leaves the taskbar where it is');
+  const background = barBackground();
+  moveTo(background);
+  pressButton();
+  for (let step = 1; step <= 8; step++) {
+    moveTo([background[0] + (global.stage.width / 2 - background[0]) * step / 16, background[1] + (global.stage.height / 2 - background[1]) * step / 16]);
+    await nextFrame();
+  }
+  await settled();
+  const travelling = customising()!.get_children().flatMap(child => child.get_children())
+    .find(child => child instanceof Clutter.Clone && child.source === existing('kestrel-panel'));
+  require(!!travelling && travelling.translation_y !== 0, 'the whole taskbar follows its background while dragged');
+  await capture('customise-taskbar-moving');
+  moveTo([12, global.stage.height / 2]);
+  await nextFrame();
+  releaseButton();
+  await eventually(() => places().some(place => place.startsWith('left')), 'dragging the taskbar by its background to an edge moves it there');
   await settled();
   await capture('customise-taskbar-left');
 }
@@ -180,10 +222,23 @@ async function lockScreen() {
   await eventually(() => named('kestrel-lock-editor')!.opacity === 0, 'and back to the desktop');
 }
 
+async function standIn() {
+  const settings = Shell.AppSystem.get_default().lookup_app('com.lantharos.settings.desktop')!;
+  customise();
+  await eventually(() => shown(customising()), 'Customise opens with no app open');
+  await eventually(() => shown(named('kestrel-customise-window')) && settings.get_windows().length > 0, 'Settings stands in for an app', 20000);
+  require(settings.get_windows()[0].get_compositor_private<Clutter.Actor>().opacity === 0, 'out of sight');
+  await settled();
+  await capture('customise-stand-in');
+  click(labelled('Cancel', customising()!)!);
+  await eventually(() => !customising() && !settings.get_windows().length, 'and closes once customising ends', 10000);
+}
+
 export async function run() {
   const before = {picture: background.get_string('picture-uri'), fit: background.get_string('picture-options'), style: shell.get_string('taskbar-style'),
     size: shell.get_int('taskbar-size'), arrangement: shell.get_value('taskbar-arrangement'), corners: shell.get_boolean('rounded-window-corners'),
     scale: appearance.get_double('text-scaling-factor'), font: appearance.get_string('font-name'), icons: desktop.get_boolean('icons'), iconSize: desktop.get_string('size')};
+  await standIn();
   const app = gjs('clients/windows/window.js');
   await waitForWindow('Kestrel window check');
   await settled();

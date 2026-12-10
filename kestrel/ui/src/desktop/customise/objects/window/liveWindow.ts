@@ -1,13 +1,17 @@
 import Clutter from 'gi://Clutter';
 import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
 
 import type { Monitor } from '../../../../core/stage/layout.js';
+import * as Main from '../../../../core/main.js';
+import { openSettings } from '../../../../system/settingsPages.js';
 import { deskBox } from '../../lift/lift.js';
 import { KESTREL, settingsOf } from '../../look/settings.js';
 import type { Editable, Outline } from '../../selection/selection.js';
 
 export const RADIUS = 15;
 const ROOM = { width: 0.42, height: 0.5 };
+const STAND_IN = 'com.lantharos.settings.desktop';
 
 export const rounded = () => settingsOf(KESTREL).get_boolean('rounded-window-corners');
 
@@ -18,23 +22,53 @@ function frontWindow(): Meta.Window | null {
 
 /**
  * The app in front, drawn live while its window steps aside, so every change shows on a real app. Its corner knob
- * says how round windows are. When no app is open there is nothing to show.
+ * says how round windows are. When no app is open, Settings opens out of sight to stand in, and closes again after.
  */
 export class LiveWindow implements Editable {
   readonly cursor = Clutter.CursorType.INHERIT;
-  readonly actor = new Clutter.Actor({ name: 'kestrel-customise-window', reactive: true });
-  readonly window = frontWindow();
-  private readonly clone: Clutter.Clone | null = null;
+  readonly actor = new Clutter.Actor({ name: 'kestrel-customise-window', reactive: true, visible: false });
+  private readonly clone = new Clutter.Clone();
+  private window: Meta.Window | null = null;
+  private standingIn = false;
+  private closed = false;
 
   constructor(private readonly monitor: Monitor) {
-    const source = this.window?.get_compositor_private() as Meta.WindowActor | null;
-    this.actor.visible = !!source;
-    if (!source) return;
-    this.clone = new Clutter.Clone({ source });
     this.actor.add_child(this.clone);
+    const front = frontWindow();
+    if (front) this.follow(front);
+    else this.standIn();
+  }
+
+  private standIn(): void {
+    const app = Shell.AppSystem.get_default().lookup_app(STAND_IN);
+    if (app?.state !== Shell.AppState.STOPPED) return;
+    this.standingIn = true;
+    const watching = app.connect('windows-changed', () => {
+      const [window] = app.get_windows();
+      if (!window) return;
+      app.disconnect(watching);
+      const source = window.get_compositor_private() as Meta.WindowActor;
+      Main.wm.skipNextEffect(source);
+      source.opacity = 0;
+      if (this.closed) window.delete(global.get_current_time());
+      else this.follow(window);
+    });
+    openSettings('appearance');
+  }
+
+  private follow(window: Meta.Window): void {
+    const source = window.get_compositor_private() as Meta.WindowActor;
+    this.window = window;
+    this.clone.source = source;
+    this.actor.visible = true;
     source.connectObject('notify::size', () => this.place(), this.actor);
-    this.window!.connectObject('unmanaged', () => (this.actor.visible = false), this.actor);
+    window.connectObject('unmanaged', () => (this.actor.visible = false), this.actor);
     this.place();
+  }
+
+  close(): void {
+    this.closed = true;
+    if (this.standingIn) this.window?.delete(global.get_current_time());
   }
 
   private place(): void {
@@ -45,8 +79,8 @@ export class LiveWindow implements Editable {
     const scale = Math.min(1, width * ROOM.width / frame.width, height * ROOM.height / frame.height);
     this.actor.set_position(Math.round(x + width * 0.2), Math.round(y + height * 0.12));
     this.actor.set_size(Math.round(frame.width * scale), Math.round(frame.height * scale));
-    this.clone!.set_position(Math.round((buffer.x - frame.x) * scale), Math.round((buffer.y - frame.y) * scale));
-    this.clone!.set_size(Math.round(buffer.width * scale), Math.round(buffer.height * scale));
+    this.clone.set_position(Math.round((buffer.x - frame.x) * scale), Math.round((buffer.y - frame.y) * scale));
+    this.clone.set_size(Math.round(buffer.width * scale), Math.round(buffer.height * scale));
   }
 
   outlines(): Outline[] {

@@ -110,7 +110,7 @@ export class Customise {
     });
     const fonts = () => this.openSheet(fontLibrary(familyOf(settingsOf(INTERFACE).get_string('font-name')), setFamily));
     this.selection = new Selection([
-      new TextEditable(() => [host.panels.primary.elements.clockButton], fonts),
+      new TextEditable(() => [host.panels.primary.elements.clockButton], fonts, (x, y, source) => this.taskbar.grab(x, y, source)),
       this.knob,
       this.window,
       this.taskbar,
@@ -378,6 +378,7 @@ export class Customise {
     this.floating.close();
     this.closeSheet();
     this.lockEditor?.close();
+    this.window.close();
     for (const actor of this.faded) animateActor(actor, { opacity: 255, duration: stillMotion() ? 0 : Duration.quick, curve: Curve.gentle });
     for (const panel of this.host.panels.all) {
       panel.autoHide.arrange(false);

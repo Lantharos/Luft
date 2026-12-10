@@ -8,18 +8,17 @@ import type { KestrelPanel } from '../../../panel/panel.js';
 import type { PanelSet } from '../../../panel/panels.js';
 import { taskbarArrangement } from '../../../panel/preferences/arrangement.js';
 import type { Gesture } from '../../selection/selection.js';
-import { Dragging, type Grip } from './drag.js';
+import { Dragging, elementAt, type Grip } from './drag.js';
 import { Handles } from './handles.js';
 import { ArrangeKeys } from './keys.js';
-import { SpotTargets } from './targets.js';
+import { SpotTargets, spotsOn } from './targets.js';
 
 /**
- * Moving what's on the picked taskbar: an island by the handle beside it to another spot, and anything in an island
- * to another island or a spot of its own. The spots light up while something's carried.
+ * Moving what's on the taskbar: anything in an island to another island or a spot of its own, and, once the taskbar
+ * is picked, an island by the handle beside it to another spot. The spots light up while something's carried.
  */
 export class Arranging {
   readonly handles: Handles;
-  private targets: SpotTargets | null = null;
   private readonly keys: ArrangeKeys;
   private unwatch: (() => void) | null = null;
 
@@ -32,7 +31,7 @@ export class Arranging {
       },
       handles: this.handles,
       get spots() {
-        return arranging.targets!.targets;
+        return spotsOn(monitor, arranging.panel.screen);
       },
       get joined() {
         return arranging.joined;
@@ -55,18 +54,18 @@ export class Arranging {
     return this.joined ? moveBar(taskbarArrangement.current, this.panel.screen.edge) : taskbarArrangement.current;
   }
 
+  private get shown(): boolean {
+    return this.unwatch !== null;
+  }
+
   show(on: boolean): void {
     this.unwatch?.();
     this.unwatch = null;
-    this.targets?.actor.destroy();
-    this.targets = null;
     if (!on) {
       this.keys.clear();
       this.handles.destroy();
       return;
     }
-    this.targets = new SpotTargets(this.monitor, this.panel.screen);
-    this.layer.insert_child_at_index(this.targets.actor, 0);
     this.unwatch = taskbarArrangement.watch(() => {
       this.handles.sync(this.panel.islandSet.islands);
       this.keys.refocus();
@@ -81,13 +80,13 @@ export class Arranging {
 
   gripAt(x: number, y: number): Grip | null {
     const island = this.handles.islandAt(x, y);
-    return island ? { island } : this.dragging().elementAt(x, y);
+    return island ? { island } : elementAt(this.panel, x, y);
   }
 
-  private dragging(): Dragging {
+  private dragging(targets: SpotTargets): Dragging {
     return new Dragging({
       panel: this.panel,
-      targets: this.targets!,
+      targets,
       layer: this.layer,
       draft: () => this.draft(),
       islandTo: (arrangement, from, spot) => islandTo(arrangement, from, spot, this.joined),
@@ -97,21 +96,26 @@ export class Arranging {
   }
 
   carry(grip: Grip, fromX: number, fromY: number): Gesture {
-    const dragging = this.dragging();
-    const targets = this.targets!.actor;
-    dragging.press(grip, fromX, fromY);
-    let lit = false;
+    let carried: { spots: SpotTargets; dragging: Dragging } | null = null;
+    const lift = () => {
+      const spots = new SpotTargets(this.monitor, this.panel.screen);
+      this.layer.insert_child_at_index(spots.actor, 0);
+      animateActor(spots.actor, { opacity: 255, duration: Duration.quick, curve: Curve.decelerate });
+      const dragging = this.dragging(spots);
+      dragging.press(grip, fromX, fromY);
+      return { spots, dragging };
+    };
     return {
       follow: (x, y) => {
-        if (!lit) animateActor(targets, { opacity: 255, duration: Duration.quick, curve: Curve.decelerate });
-        lit = true;
-        dragging.motion(x, y);
+        carried ??= lift();
+        carried.dragging.motion(x, y);
       },
       end: () => {
+        const { spots, dragging } = carried!;
         dragging.release();
-        animateActor(targets, { opacity: 0, duration: Duration.quick, curve: Curve.decelerate });
+        animateActor(spots.actor, { opacity: 0, duration: Duration.quick, curve: Curve.decelerate, onComplete: () => spots.actor.destroy() });
         taskbarArrangement.save(taskbarArrangement.current);
-        this.keys.focusGrip(grip);
+        if (this.shown) this.keys.focusGrip(grip);
       },
     };
   }

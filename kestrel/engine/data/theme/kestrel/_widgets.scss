@@ -197,7 +197,7 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   background-color: fill(0.1);
 }
 .kestrel-widgets-segment {
-  padding: 6px 14px;
+  padding: 7px 16px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
@@ -221,8 +221,8 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
 }
 .kestrel-widgets-preview-name { font-size: 12px; font-weight: 500; color: ink(0.65); }
 
-.kestrel-widgets-options-box { spacing: 10px; min-width: 360px; }
-.kestrel-widgets-options-title { font-size: 19px; font-weight: 600; padding-bottom: 6px; }
+.kestrel-widgets-options-box { padding: 10px 12px 12px; spacing: 8px; min-width: 360px; }
+.kestrel-widgets-options-title { font-size: 17px; font-weight: 600; padding-bottom: 4px; }
 .kestrel-widgets-option-label { font-size: 13px; font-weight: 600; color: ink(0.7); padding-top: 6px; }
 .kestrel-widgets-option-quiet { font-size: 12px; color: ink(0.6); }
 .kestrel-widgets-option-list { spacing: 4px; }

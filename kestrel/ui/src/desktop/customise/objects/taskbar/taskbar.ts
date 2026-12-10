@@ -5,6 +5,7 @@ import { mainEdge, moveBar, type Edge } from '../../../../../../../packages/web/
 import type { Monitor } from '../../../../core/stage/layout.js';
 import { t } from '../../../../shared/i18n/index.js';
 import { glide } from '../../../../shared/motion/motion.js';
+import { watchTaskbarShapes } from '../../../panel/islands/shapes.js';
 import type { PanelSet } from '../../../panel/panels.js';
 import { taskbarArrangement } from '../../../panel/preferences/arrangement.js';
 import { scaleFactor } from '../../../widgets/core/sizes.js';
@@ -41,8 +42,8 @@ function lookPicture(look: Look): St.Widget {
 const overlaps = (a: Area, b: Area) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /**
- * The taskbar: dragged to another edge, made thicker or thinner by its handle, and shaped in its options. Once it's
- * picked, its islands and what's in them can be carried elsewhere on it.
+ * The taskbar: dragged to another edge by its background, made thicker or thinner by its handle, and shaped in its
+ * options. What's on it is carried elsewhere on it, and once it's picked, its islands too.
  */
 export class TaskbarEditable implements Editable {
   readonly cursor = Clutter.CursorType.GRAB;
@@ -55,7 +56,8 @@ export class TaskbarEditable implements Editable {
   constructor(private readonly panels: PanelSet, private readonly monitor: Monitor, layer: St.Widget, announcer: St.Widget) {
     this.arranging = new Arranging(panels, monitor, layer, announcer);
     this.handle.add_child(this.pill);
-    panels.primary.actor.connectObject('notify::allocation', () => this.placeHandle(), this.handle);
+    const unwatch = watchTaskbarShapes(() => this.placeHandle());
+    this.handle.connect('destroy', unwatch);
     this.placeHandle();
   }
 
@@ -70,7 +72,7 @@ export class TaskbarEditable implements Editable {
 
   hit(x: number, y: number, source: Clutter.Actor | null): boolean {
     if (source === this.handle || (this.picked && this.arranging.handles.islandAt(x, y))) return true;
-    const box = union(this.outlines().map(areaOf));
+    const box = this.panels.primary.screen.joined ? deskBox(this.panels.primary.actor) : union(this.outlines().map(areaOf));
     return !!box && x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
   }
 
@@ -88,8 +90,17 @@ export class TaskbarEditable implements Editable {
     return this.arranging.key(event);
   }
 
+  private bar(): Area {
+    if (this.panels.primary.screen.joined) return deskBox(this.panels.primary.actor);
+    const vertical = this.edge === 'left' || this.edge === 'right';
+    const middle = vertical ? this.monitor.y + this.monitor.height / 2 : this.monitor.x + this.monitor.width / 2;
+    const off = (box: Area) => Math.abs((vertical ? box.y + box.height / 2 : box.x + box.width / 2) - middle);
+    const along = this.panels.primary.islandSet.islands.filter(island => island.edge === this.edge).map(island => deskBox(island.actor));
+    return along.reduce((nearest, box) => off(box) < off(nearest) ? box : nearest);
+  }
+
   private placeHandle(): void {
-    const box = deskBox(this.panels.primary.actor);
+    const box = this.bar();
     const vertical = this.edge === 'left' || this.edge === 'right';
     const scale = scaleFactor();
     const [pillLong, pillShort] = [PILL.long * scale, PILL.short * scale];
@@ -123,7 +134,7 @@ export class TaskbarEditable implements Editable {
 
   grab(x: number, y: number, source: Clutter.Actor | null): Gesture {
     if (source === this.handle) return this.resizing(x, y);
-    const grip = this.picked ? this.arranging.gripAt(x, y) : null;
+    const grip = this.arranging.gripAt(x, y);
     return grip ? this.arranging.carry(grip, x, y) : this.moving(x, y);
   }
 
@@ -142,19 +153,27 @@ export class TaskbarEditable implements Editable {
 
   private moving(fromX: number, fromY: number): Gesture {
     const panel = this.panels.primary.actor;
+    const box = deskBox(panel);
+    let travelling: Clutter.Clone | null = null;
     return {
       follow: (x, y) => {
-        this.handle.opacity = 0;
-        panel.set_translation(x - fromX, y - fromY, 0);
+        if (!travelling) {
+          travelling = new Clutter.Clone({ source: panel, x: box.x, y: box.y, width: box.width, height: box.height });
+          this.handle.get_parent()!.add_child(travelling);
+          this.handle.opacity = 0;
+          panel.opacity = 0;
+        }
+        travelling.set_translation(x - fromX, y - fromY, 0);
       },
       end: (x, y) => {
         this.handle.opacity = 255;
         const edge = this.nearestEdge(x, y);
-        if (edge === this.edge) glide(panel, { translation_x: 0, translation_y: 0 });
-        else {
-          panel.set_translation(0, 0, 0);
-          taskbarArrangement.save(moveBar(taskbarArrangement.current, edge));
-        }
+        if (edge === this.edge) {
+          panel.set_translation(travelling!.translation_x, travelling!.translation_y, 0);
+          glide(panel, { translation_x: 0, translation_y: 0 });
+        } else taskbarArrangement.save(moveBar(taskbarArrangement.current, edge));
+        travelling!.destroy();
+        panel.opacity = 255;
       },
     };
   }

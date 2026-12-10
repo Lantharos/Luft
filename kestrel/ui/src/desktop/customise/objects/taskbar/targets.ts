@@ -8,6 +8,12 @@ import type { TaskbarLayout } from '../../../panel/preferences/taskbarPreference
 const LENGTH_IN_BUTTONS = 3;
 const REACH = 220;
 
+export function spotsOn(monitor: Monitor, screen: TaskbarLayout): IslandBox[] {
+  const { thickness, margin } = screen.metrics;
+  const frame = { width: monitor.width, height: monitor.height, thickness, margin, rightToLeft: rightToLeft() };
+  return spotTargets(frame, thickness * LENGTH_IN_BUTTONS).map(target => ({ ...target, x: target.x + monitor.x, y: target.y + monitor.y }));
+}
+
 export class SpotTargets {
   readonly actor = new St.Widget({ name: 'kestrel-arrange-targets', opacity: 0 });
   readonly targets: IslandBox[];
@@ -15,9 +21,7 @@ export class SpotTargets {
   private lit: Spot | null = null;
 
   constructor(monitor: Monitor, screen: TaskbarLayout) {
-    const { thickness, margin } = screen.metrics;
-    const frame = { width: monitor.width, height: monitor.height, thickness, margin, rightToLeft: rightToLeft() };
-    this.targets = spotTargets(frame, thickness * LENGTH_IN_BUTTONS).map(target => ({ ...target, x: target.x + monitor.x, y: target.y + monitor.y }));
+    this.targets = spotsOn(monitor, screen);
     for (const target of this.targets) {
       const shape = new St.Widget({
         name: `kestrel-arrange-target-${target.spot}`, style_class: 'kestrel-arrange-target',

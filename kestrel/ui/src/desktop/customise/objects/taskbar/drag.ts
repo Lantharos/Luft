@@ -29,6 +29,14 @@ interface DragHost {
 const within = ({ x, y, width, height }: Area, px: number, py: number, around = 0) =>
   px >= x - around && px < x + width + around && py >= y - around && py < y + height + around;
 
+export function elementAt(panel: KestrelPanel, x: number, y: number): Grip | null {
+  for (const island of panel.islandSet.islands) {
+    const index = island.box.get_children().findIndex(child => child.visible && within(deskBox(child), x, y));
+    if (index >= 0) return { element: island.elements[index], actor: island.box.get_child_at_index(index)! };
+  }
+  return null;
+}
+
 export class Dragging {
   private pressed: { grip: Grip; x: number; y: number } | null = null;
   private moving: { grip: Grip; origin: Arrangement; dx: number; dy: number; clone: Clutter.Clone | null; follow: number } | null = null;
@@ -38,14 +46,6 @@ export class Dragging {
 
   get active(): boolean {
     return this.moving !== null;
-  }
-
-  elementAt(x: number, y: number): Grip | null {
-    for (const island of this.host.panel.islandSet.islands) {
-      const index = island.box.get_children().findIndex(child => child.visible && within(deskBox(child), x, y));
-      if (index >= 0) return { element: island.elements[index], actor: island.box.get_child_at_index(index)! };
-    }
-    return null;
   }
 
   press(grip: Grip, x: number, y: number): void {

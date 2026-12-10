@@ -4,7 +4,7 @@ import St from 'gi://St';
 
 import { t } from '../../../shared/i18n/index.js';
 import { INTERFACE, settingsOf } from '../look/settings.js';
-import { areaOf, type Editable, type Options, type Outline } from '../selection/selection.js';
+import { areaOf, type Editable, type Gesture, type Options, type Outline } from '../selection/selection.js';
 import type { Area } from '../toolbar.js';
 
 const SUGGESTED = ['Open Runde', 'Red Hat Display', 'Red Hat Text', 'Cantarell', 'Adwaita Sans', 'Noto Sans', 'Carlito', 'C059'];
@@ -29,12 +29,13 @@ export function setFamily(family: string): void {
   settings.set_string('font-name', `${family} ${sizeOf(settings.get_string('font-name'))}`);
 }
 
-/** The text everything is set in, picked on the clock or a title: scrolled to make it larger or smaller, and set in another font from its options. */
+/** The text everything is set in, picked on the clock: scrolled to make it larger or smaller, and set in another font from its options. Dragging the clock carries it along the taskbar. */
 export class TextEditable implements Editable {
   readonly cursor = Clutter.CursorType.POINTER;
   private readonly settings = settingsOf(INTERFACE);
 
-  constructor(private readonly samples: () => Clutter.Actor[], private readonly library: () => void) {}
+  constructor(private readonly samples: () => Clutter.Actor[], private readonly library: () => void,
+    readonly grab: (x: number, y: number, source: Clutter.Actor | null) => Gesture) {}
 
   outlines(): Outline[] {
     return this.samples().filter(actor => actor.mapped).map(actor => ({ of: actor, radius: RADIUS }));

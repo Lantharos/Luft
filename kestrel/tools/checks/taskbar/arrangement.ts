@@ -195,12 +195,14 @@ async function checkExtensionElement() {
   require(arrangement().some(([, elements]) => elements.includes('media/now-playing')), 'its place is kept for when it comes back');
 }
 
-async function dragTo(from: Clutter.Actor, to: Clutter.Actor, capturing: string | null = null) {
+async function dragTo(from: Clutter.Actor, to: () => Clutter.Actor, capturing: string | null = null) {
   const [fromX, fromY] = centerOf(from);
-  const [toX, toY] = centerOf(to);
   moveTo([fromX, fromY]);
   pressButton();
   await nextFrame();
+  moveTo([fromX + 12, fromY - 12]);
+  await nextFrame();
+  const [toX, toY] = centerOf(to());
   for (let step = 1; step <= DRAG_STEPS; step++) {
     moveTo([fromX + (toX - fromX) * step / DRAG_STEPS, fromY + (toY - fromY) * step / DRAG_STEPS]);
     await nextFrame();
@@ -219,13 +221,13 @@ async function checkEditing() {
   await settled();
   await capture('taskbar-edit');
 
-  await dragTo(existing('kestrel-arrange-handle-bottom-center'), existing('kestrel-arrange-target-left-center'), 'taskbar-edit-dragging');
+  await dragTo(existing('kestrel-arrange-handle-bottom-center'), () => existing('kestrel-arrange-target-left-center'), 'taskbar-edit-dragging');
   await eventually(() => settledIsland('left-center'), 'dragging an island\'s handle to a spot on the left moves it there');
   require(!sameIslands(arrangement(), saved), 'and keeps it there');
 
-  await dragTo(existing('kestrel-taskbar-gust'), existing('kestrel-arrange-target-top-start'));
+  await dragTo(existing('kestrel-taskbar-gust'), () => existing('kestrel-arrange-target-top-start'));
   await eventually(() => named('kestrel-taskbar-gust', island('top-start') ?? new St.Widget()), 'dragging Gust to an empty spot makes it an island of its own');
-  await dragTo(existing('kestrel-taskbar-gust'), existing('kestrel-taskbar-dock'));
+  await dragTo(existing('kestrel-taskbar-gust'), () => existing('kestrel-taskbar-dock'));
   await eventually(() => named('kestrel-taskbar-gust', island('left-center') ?? new St.Widget()) && !island('top-start'),
     'dragging it back onto the dock merges them again');
 

@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Çaktivizuar nga një çelës fizik
 settings-network-wifi-connected = Lidhur me { $network }
 settings-network-airplane = Regjimi i aeroplanit
-    .description = Çaktivizon çdo lidhje pa tel
 settings-network-airplane-hardware = Aktivizuar nga një çelës fizik
 settings-network-known = Rrjetet e njohura
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Rrjetet Wi‑Fi
 settings-network-wifi-saved = I ruajtur
 settings-network-wifi-enterprise = Hyr me një llogari pune ose shkolle
 settings-network-wifi-connect-failed = Nuk u lidh dot me këtë rrjet

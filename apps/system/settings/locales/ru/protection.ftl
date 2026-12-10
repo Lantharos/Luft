@@ -12,7 +12,6 @@ settings-protection-set-up = Настроить
 
 settings-privacy-screen-lock = Блокировка экрана
 settings-privacy-screen-off = Отключение экрана
-settings-privacy-screen-off-hint = Настраивается в разделе «{ $page }»
 settings-privacy-screen-off-after = { $duration } бездействия
 settings-privacy-screen-off-never = Никогда
 settings-privacy-lock-when-off = Блокировать экран при его отключении
@@ -139,7 +138,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

@@ -5,14 +5,12 @@ settings-search = Search settings
 # Shown in the sidebar when a search finds no settings
 settings-search-empty = Nothing matches that.
 
-## Sidebar groups
+## Page titles
 
-# Headings above the groups of pages in the Settings sidebar
-settings-group-connections = Connections
-settings-group-devices = Devices
-settings-group-look = Look and feel
-settings-group-protection = Protection
-settings-group-system = System
+settings-page-home = Home
+# Keyboards, mice, touchpads, pens and printers
+settings-page-devices = Devices
+settings-page-privacy-security = Privacy and security
 
 ## Panel titles that depend on the hardware
 
@@ -22,7 +20,6 @@ settings-power-title = Power
 ## Missing hardware
 
 settings-bluetooth-missing = This computer has no Bluetooth adapter
-settings-pen-missing = No pen or drawing tablet is connected
 
 ## Shared pieces
 
@@ -36,6 +33,8 @@ settings-more-show = { $count ->
     }
 # Button that closes a list or a group of settings opened from a row
 settings-more-done = Done
+# Button at the bottom of a page that opens its less used settings
+settings-more = More
 # Screen-reader label of a time picker button. $label names the setting, like "From"; $time is the chosen time.
 settings-time-picker = { $label }, { $time }
 # Screen-reader label of the list of hours in a time picker

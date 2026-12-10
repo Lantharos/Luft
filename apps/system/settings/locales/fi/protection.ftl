@@ -12,7 +12,6 @@ settings-protection-set-up = Määritä
 
 settings-privacy-screen-lock = Näytön lukitus
 settings-privacy-screen-off = Näyttö sammuu
-settings-privacy-screen-off-hint = Asetetaan kohdassa { $page }
 settings-privacy-screen-off-after = Kun { $duration } on kulunut
 settings-privacy-screen-off-never = Ei koskaan
 settings-privacy-lock-when-off = Lukitse näyttö, kun se sammuu
@@ -129,7 +128,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

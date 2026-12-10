@@ -5,7 +5,7 @@
 	import { ago, AppIcon, ConfirmDialog, ItemRow, Section } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Shared, SharedKind } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 
 	let { onclose }: { onclose: () => void } = $props();
 

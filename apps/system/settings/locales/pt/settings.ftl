@@ -3,14 +3,6 @@
 settings-search = Pesquisar definições
 settings-search-empty = Nada corresponde à pesquisa.
 
-## Sidebar groups
-
-settings-group-connections = Ligações
-settings-group-devices = Dispositivos
-settings-group-look = Aspeto e estilo
-settings-group-protection = Proteção
-settings-group-system = Sistema
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Energia

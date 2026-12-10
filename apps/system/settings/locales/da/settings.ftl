@@ -3,14 +3,6 @@
 settings-search = Søg i indstillinger
 settings-search-empty = Ingen resultater.
 
-## Sidebar groups
-
-settings-group-connections = Forbindelser
-settings-group-devices = Enheder
-settings-group-look = Udseende og fornemmelse
-settings-group-protection = Beskyttelse
-settings-group-system = System
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Strøm

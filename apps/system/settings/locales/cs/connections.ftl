@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Vypnuto hardwarovým vypínačem
 settings-network-wifi-connected = Připojeno k síti { $network }
 settings-network-airplane = Režim v letadle
-    .description = Vypne všechna bezdrátová připojení
 settings-network-airplane-hardware = Zapnuto hardwarovým vypínačem
 settings-network-known = Známé sítě
 settings-network-known-count = { $count ->
@@ -83,7 +82,6 @@ settings-network-proxy = Proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Sítě Wi‑Fi
 settings-network-wifi-saved = Uloženo
 settings-network-wifi-enterprise = Přihlášení pracovním nebo školním účtem
 settings-network-wifi-connect-failed = K této síti se nepodařilo připojit

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { SearchField } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import CustomShortcuts from './custom/CustomShortcuts.svelte';
 	import ShortcutsSection from './ShortcutsSection.svelte';
 	import type { Binding, ShortcutStore } from './store.svelte';

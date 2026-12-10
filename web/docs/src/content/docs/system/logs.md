@@ -28,7 +28,7 @@ When one of Luft's own programs closes unexpectedly, such as an app that comes w
 
 A report says which program closed and how, where in its code it was, which version of Luft you have and who made your graphics card. It never holds your files, what was on the screen, your name, your computer's name or anything else that says who you are. **What's in it** shows the exact report before you decide, and **Do the same next time without asking** remembers your answer.
 
-You're asked about the same problem once per version of Luft. To change your answer, open Settings, then **Privacy**, and choose under **Crash reports** whether to be asked each time, to send without asking or never to send. **Reset** there gives your computer a new random number, so later reports can't be linked to earlier ones. Reports wait while you're offline or on a metered connection.
+You're asked about the same problem once per version of Luft. To change your answer, open Settings, then **Privacy and security** and **More**, and choose under **Crash reports** whether to be asked each time, to send without asking or never to send. **Reset** there gives your computer a new random number, so later reports can't be linked to earlier ones. Reports wait while you're offline or on a metered connection.
 
 ## Collecting logs
 

@@ -2,9 +2,9 @@
 	import { t } from '@luft/i18n';
 	import { appearance } from '@luft/ui';
 	import type { ExtensionSetting } from '#lib/bindings.js';
-	import ColorPicker from '#lib/components/color/ColorPicker.svelte';
-	import { HUE_WHEEL } from '#lib/components/color/oklch.js';
-	import Swatches from '#lib/components/Swatches.svelte';
+	import ColorPicker from '#lib/components/pickers/color/ColorPicker.svelte';
+	import { HUE_WHEEL } from '#lib/components/pickers/color/oklch.js';
+	import Swatches from '#lib/components/pickers/Swatches.svelte';
 
 	const CHROMA = { min: 0, max: 0.25 };
 	const CUSTOM = 'custom';

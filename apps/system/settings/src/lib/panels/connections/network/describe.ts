@@ -53,6 +53,8 @@ function channelOf(frequency: number) {
 
 export const bandLabel = (frequency: number) => t('settings-network-band', channelOf(frequency));
 
+export const radioBand = (frequency: number) => t('settings-network-radio-band', { band: channelOf(frequency).band });
+
 export function detailRows(details: Details): DetailRow[] {
 	const rows: DetailRow[] = [];
 	if (details.ipv4.length) rows.push([t('settings-network-detail-ipv4'), details.ipv4.join('\n')]);
@@ -61,4 +63,17 @@ export function detailRows(details: Details): DetailRow[] {
 	if (details.dns.length) rows.push([t('settings-network-detail-dns'), details.dns.join('\n')]);
 	if (details.mac) rows.push([t('settings-network-detail-mac'), details.mac]);
 	return rows;
+}
+
+const RATE_UNITS: [least: number, unit: string, divisor: number][] = [
+	[1e9, 'gigabit-per-second', 1e9],
+	[1e6, 'megabit-per-second', 1e6],
+	[0, 'kilobit-per-second', 1e3]
+];
+
+export function rateLabel(bytesPerSecond: number) {
+	const bits = bytesPerSecond * 8;
+	const [, unit, divisor] = RATE_UNITS.find(([least]) => bits >= least)!;
+	const digits = bits >= 1e6 && bits < 1e8 ? 1 : 0;
+	return new Intl.NumberFormat(i18n.formats, { style: 'unit', unit, maximumFractionDigits: digits }).format(bits / divisor);
 }

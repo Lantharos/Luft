@@ -3,7 +3,6 @@
 settings-display-mirror = Oglindire ecrane
 settings-display-mirror-description = Afișează aceeași imagine pe toate ecranele
 settings-display-mirrored = Ecrane oglindite
-settings-display-display = Ecran
 settings-display-apply-failed = Aceste setări nu au funcționat. Încercați o altă configurație.
 settings-display-reset = Resetează
 settings-display-apply = Aplică
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Căldură
 
 ## Sound
 
-settings-sound-output = Ieșire
-settings-sound-input = Intrare
-settings-sound-device = Dispozitiv
 settings-sound-output-device = Dispozitiv de ieșire
 settings-sound-input-device = Dispozitiv de intrare
 settings-sound-connection = Conexiune
@@ -79,7 +75,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Redă { $app } pe
 settings-sound-profiles = Profiluri de dispozitiv
-settings-sound-profiles-row-description = Alegeți cum este folosit fiecare dispozitiv audio
 settings-sound-profiles-description = Cum este folosit fiecare dispozitiv audio, de exemplu stereo sau surround
 settings-sound-profile-label = Mod de utilizare pentru { $device }
 settings-sound-profile-off = Dezactivat
@@ -191,7 +186,6 @@ settings-power-device-other = Dispozitiv
 ## Power mode
 
 settings-power-mode = Mod de alimentare
-settings-power-mode-row = Mod
 settings-power-profile-saver = Economisire energie
     .description = Mai lent și consumă mai puțină energie
 settings-power-profile-balanced = Echilibrat
@@ -216,15 +210,11 @@ settings-power-backlight-high = Ridicată
 
 ## Screen and sleep
 
-settings-power-screen = Ecran
 settings-power-screen-off = Oprește ecranul după
-settings-power-screen-off-description = Când nu ați folosit computerul de ceva vreme
 settings-power-dim = Estompare la inactivitate
 settings-power-dim-description = Reduce luminozitatea cu puțin timp înainte de oprirea ecranului
-settings-power-sleep = Repaus
 settings-power-suspend-plugged-in = Repaus când este conectat la priză
 settings-power-suspend-inactive = Repaus la inactivitate
-settings-power-suspend-description = Trece computerul în repaus după un timp de neutilizare
 settings-power-suspend-battery = Repaus pe baterie
 settings-power-button = Butonul de pornire
 settings-power-button-suspend = Repaus
@@ -274,7 +264,6 @@ settings-keyboard-lock-notices = Afișează Caps Lock și Num Lock
 settings-keyboard-lock-notices-description = Apare scurt pe ecran când oricare dintre ele se activează sau se dezactivează
 settings-keyboard-dictation-on = Activată
 settings-keyboard-dictation-off = Dezactivată
-settings-keyboard-shortcuts-description = Vedeți și schimbați comenzile rapide sau adăugați altele noi
 
 ## Copilot key
 

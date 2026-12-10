@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { t } from '@luft/i18n';
 	import { Row, Section, Segmented, Spinner, TextField } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { words } from '../connection/validate';
 	import { proxyLabel, type Mode, type Protocol, type Proxy } from './proxy.svelte';
 

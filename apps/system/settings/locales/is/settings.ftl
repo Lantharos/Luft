@@ -3,14 +3,6 @@
 settings-search = Leita í stillingum
 settings-search-empty = Ekkert fannst.
 
-## Sidebar groups
-
-settings-group-connections = Tengingar
-settings-group-devices = Tæki
-settings-group-look = Útlit og viðmót
-settings-group-protection = Vernd
-settings-group-system = Kerfi
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Orka

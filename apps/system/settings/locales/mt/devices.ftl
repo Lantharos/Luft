@@ -3,7 +3,6 @@
 settings-display-mirror = Idduplika l-iskrins
 settings-display-mirror-description = Juri l-istess stampa fuq kull skrin
 settings-display-mirrored = Skrins duplikati
-settings-display-display = Skrin
 settings-display-apply-failed = Dawn is-settings ma ħadmux. Ipprova tqassim ieħor.
 settings-display-reset = Irrisettja
 settings-display-apply = Applika
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Sħana
 
 ## Sound
 
-settings-sound-output = Output
-settings-sound-input = Input
-settings-sound-device = Apparat
 settings-sound-output-device = Apparat tal-output
 settings-sound-input-device = Apparat tal-input
 settings-sound-connection = Konnessjoni
@@ -81,7 +77,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Doqq { $app } fuq
 settings-sound-profiles = Profili tal-apparati
-settings-sound-profiles-row-description = Agħżel kif jintuża kull apparat tal-ħoss
 settings-sound-profiles-description = Kif jintuża kull apparat tal-ħoss, bħal stereo jew surround
 settings-sound-profile-label = Kif jintuża { $device }
 settings-sound-profile-off = Mitfi
@@ -203,7 +198,6 @@ settings-power-device-other = Apparat
 ## Power mode
 
 settings-power-mode = Modalità tal-enerġija
-settings-power-mode-row = Modalità
 settings-power-profile-saver = Iffrankar tal-enerġija
     .description = Aktar bil-mod, u juża inqas enerġija
 settings-power-profile-balanced = Bilanċjat
@@ -228,15 +222,11 @@ settings-power-backlight-high = Għoli
 
 ## Screen and sleep
 
-settings-power-screen = Skrin
 settings-power-screen-off = Itfi l-iskrin wara
-settings-power-screen-off-description = Meta ma tkunx użajt il-kompjuter għal ftit żmien
 settings-power-dim = Naqqas id-dawl meta ma jintużax
 settings-power-dim-description = Inaqqas il-luminożità ftit qabel ma jintefa l-iskrin
-settings-power-sleep = Sospensjoni
 settings-power-suspend-plugged-in = Sospensjoni meta mqabbad mal-elettriku
 settings-power-suspend-inactive = Sospensjoni meta ma jintużax
-settings-power-suspend-description = Ipoġġi l-kompjuter f’modalità ta’ sospensjoni wara ftit żmien mingħajr użu
 settings-power-suspend-battery = Sospensjoni fuq il-batterija
 settings-power-button = Buttuna tal-enerġija
 settings-power-button-suspend = Sospensjoni
@@ -286,7 +276,6 @@ settings-keyboard-lock-notices = Uri Caps Lock u Num Lock
 settings-keyboard-lock-notices-description = Juri fuq l-iskrin għal ftit meta xi wieħed minnhom jinxtegħel jew jintefa
 settings-keyboard-dictation-on = Mixgħula
 settings-keyboard-dictation-off = Mitfija
-settings-keyboard-shortcuts-description = Ara u ibdel ix-shortcuts, jew żid tiegħek
 
 ## Copilot key
 

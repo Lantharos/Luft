@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Desactivat per un interruptor físic
 settings-network-wifi-connected = Connectat a { $network }
 settings-network-airplane = Mode d’avió
-    .description = Desactiva totes les connexions sense fil
 settings-network-airplane-hardware = Activat per un interruptor físic
 settings-network-known = Xarxes conegudes
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Servidor intermediari
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Xarxes Wi‑Fi
 settings-network-wifi-saved = Desada
 settings-network-wifi-enterprise = Inicieu la sessió amb un compte de la feina o de l’escola
 settings-network-wifi-connect-failed = No s’ha pogut connectar a aquesta xarxa

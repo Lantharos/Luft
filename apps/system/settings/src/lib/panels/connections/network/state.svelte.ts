@@ -38,6 +38,9 @@ export class NetworkState {
 		return connected ? t('settings-network-wifi-connected', { network: connected.ssid }) : undefined;
 	}
 
+	wifiConnection = $derived(this.network?.wifi?.enabled ? this.network.wifi.networks.find((candidate) => candidate.state === 'connected') : undefined);
+	wiredConnection = $derived(this.network?.wired.find((wired) => wired.state === 'connected'));
+
 	cables = $derived(this.network?.wired.filter((wired) => !wired.phone) ?? []);
 	phones = $derived(this.network?.wired.filter((wired) => wired.phone) ?? []);
 

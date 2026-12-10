@@ -1,0 +1,101 @@
+<script lang="ts" generics="T extends string | number">
+	import type { Snippet } from 'svelte';
+
+	interface Option {
+		value: T;
+		label: string;
+	}
+
+	interface Props {
+		title: string;
+		options: Option[];
+		value: T;
+		disabled?: boolean;
+		large?: boolean;
+		onchange: (value: T) => void;
+		visual: Snippet<[option: Option, selected: boolean]>;
+	}
+
+	let { title, options, value, disabled = false, large = false, onchange, visual }: Props = $props();
+</script>
+
+<section class="flex flex-col gap-2.5">
+	<h2 class="truncate px-2 text-[15px] font-semibold">{title}</h2>
+	<div class="tiles" role="radiogroup" aria-label={title} style:--count={options.length}>
+		{#each options as option (option.value)}
+			{@const selected = option.value === value}
+			<button type="button" role="radio" class="option" class:large class:selected aria-checked={selected} {disabled} onclick={() => onchange(option.value)}>
+				<span class="visual">{@render visual(option, selected)}</span>
+				<span class="label">{option.label}</span>
+			</button>
+		{/each}
+	</div>
+</section>
+
+<style>
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.option {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+		align-items: center;
+		gap: 9px;
+		padding: 14px 8px 11px;
+		border-radius: 15px;
+		background: var(--card);
+		color: var(--text-soft);
+		transition:
+			background-color var(--motion-tap) var(--ease-decelerate),
+			box-shadow var(--motion-tap) var(--ease-decelerate),
+			color var(--motion-tap) var(--ease-decelerate);
+	}
+
+	.option:hover:not(:disabled) {
+		background: var(--card-hover);
+	}
+
+	.option:disabled {
+		opacity: 0.45;
+	}
+
+	.option.selected {
+		box-shadow: inset 0 0 0 2px var(--accent);
+		background: color-mix(in oklab, var(--accent) 9%, transparent);
+		color: var(--text);
+	}
+
+	.visual {
+		display: grid;
+		height: 46px;
+		place-items: center;
+		color: var(--text-muted);
+		transition: color var(--motion-tap) var(--ease-decelerate);
+	}
+
+	.large {
+		padding: 8px 8px 11px;
+	}
+
+	.large .visual {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.selected .visual {
+		color: var(--accent);
+	}
+
+	.label {
+		max-width: 100%;
+		overflow: hidden;
+		font-size: 13px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+</style>

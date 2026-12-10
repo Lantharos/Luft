@@ -1,9 +1,12 @@
 ---
 title: Accounts and cloud drives
-description: Sign in to iCloud Drive, OneDrive, Dropbox, Nextcloud or WebDAV and use their files like any other folder.
+description: Sign in to Google Drive, iCloud Drive, OneDrive, Dropbox, Nextcloud or WebDAV and use their files like any other folder.
 sidebar:
   order: 1
 asks:
+  - google drive
+  - { ask: google docs, to: google-drive }
+  - { ask: shared with me, to: google-drive }
   - onedrive
   - dropbox
   - icloud
@@ -21,10 +24,11 @@ asks:
   - { ask: icloud app specific password, to: icloud-drive }
 ---
 
-Sign in to a cloud service once in Settings, under **Accounts**, and its files appear as a folder in `~/Cloud`, next to your other drives in [Rover](/apps/rover/). Every app and every file dialog sees it like any other folder.
+Sign in to a cloud service once in Settings, under **Accounts**, or with **+** next to Cloud in Rover's sidebar, and its files appear as a folder in `~/Cloud`, next to your other drives in [Rover](/apps/rover/). Every app and every file dialog sees it like any other folder.
 
 | Service | How you sign in |
 | --- | --- |
+| Google Drive | In your browser |
 | iCloud Drive | Your Apple Account email and password, then the code Apple shows on your iPhone, iPad or Mac, or texts to your phone |
 | OneDrive | In your browser, with a personal, work or school Microsoft account |
 | Dropbox | In your browser |
@@ -35,7 +39,7 @@ An account can also bring its calendars; choose what it's used for when adding i
 
 Nextcloud and WebDAV servers need an address that starts with `https://`, so your password is protected on the way.
 
-Passwords and sign-in tokens are kept in [Luft Keyring](/files/keyring/) and never written to a file. Removing an account removes its keyring entry and the copies on this computer; the files stay in the cloud. Anything changed here is sent up first, and while that can't be done, for example without a connection, the account stays until you choose to remove it anyway.
+Passwords and sign-in tokens are kept in [Luft Keyring](/files/keyring/) and never written to a file. Your computer talks to the service directly; nothing passes through Lantharos. Removing an account removes its keyring entry and the copies on this computer; the files stay in the cloud. Anything changed here is sent up first, and while that can't be done, for example without a connection, the account stays until you choose to remove it anyway.
 
 ## Files on demand
 
@@ -65,10 +69,21 @@ Syncing in the background pauses on a metered connection, such as a phone's hots
 
 ## Sharing
 
-Right-click a file or folder in a OneDrive, Dropbox or Nextcloud drive and open **Share**:
+Right-click a file or folder in a Google Drive, OneDrive, Dropbox or Nextcloud drive and open **Share**:
 
 - **Copy share link** makes a link anyone with it can open.
 - **Open in browser** shows it on the service's website.
+
+## Google Drive
+
+The drive has three folders: **My Drive**, **Shared with me** and, when you're in any, **Shared drives**. Changes made on the web or another device show up within half a minute.
+
+Google Docs, Sheets and Slides aren't files, so they open on Google's website when you double-click them. Right-click one to:
+
+- **Download as** Word, Excel, PowerPoint, OpenDocument, PDF or CSV, into your Downloads folder.
+- **Copy link**, **Rename** or **Move to Drive's trash**.
+
+Other apps' file dialogs leave them out, and they can't be copied or moved; download one first.
 
 ## iCloud Drive
 

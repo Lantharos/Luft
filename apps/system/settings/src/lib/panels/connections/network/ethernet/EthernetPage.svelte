@@ -3,7 +3,7 @@
 	import Smartphone from '@luft/symbols/icons/smartphone';
 	import { t } from '@luft/i18n';
 	import { Row, Section, Switch } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import type { Wired } from '@luft/network';
 	import type { Target } from '../connection/profile';
 	import { detailRows } from '../describe';

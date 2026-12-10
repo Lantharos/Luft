@@ -3,7 +3,6 @@
 settings-display-mirror = Duplicar pantallas
 settings-display-mirror-description = Muestra la misma imagen en todas las pantallas
 settings-display-mirrored = Pantallas duplicadas
-settings-display-display = Pantalla
 settings-display-apply-failed = Esta configuración no ha funcionado. Prueba con otra.
 settings-display-reset = Restablecer
 settings-display-apply = Aplicar
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Calidez
 
 ## Sound
 
-settings-sound-output = Salida
-settings-sound-input = Entrada
-settings-sound-device = Dispositivo
 settings-sound-output-device = Dispositivo de salida
 settings-sound-input-device = Dispositivo de entrada
 settings-sound-connection = Conexión
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Reproducir { $app } en
 settings-sound-profiles = Perfiles de dispositivo
-settings-sound-profiles-row-description = Elige cómo se usa cada dispositivo de sonido
 settings-sound-profiles-description = Cómo se usa cada dispositivo de sonido, por ejemplo en estéreo o envolvente
 settings-sound-profile-label = Cómo se usa { $device }
 settings-sound-profile-off = Desactivado
@@ -185,7 +180,6 @@ settings-power-device-other = Dispositivo
 ## Power mode
 
 settings-power-mode = Modo de energía
-settings-power-mode-row = Modo
 settings-power-profile-saver = Ahorro de energía
     .description = Más lento, y consume menos
 settings-power-profile-balanced = Equilibrado
@@ -210,15 +204,11 @@ settings-power-backlight-high = Alta
 
 ## Screen and sleep
 
-settings-power-screen = Pantalla
 settings-power-screen-off = Apagar la pantalla tras
-settings-power-screen-off-description = Cuando no has usado el ordenador durante un rato
 settings-power-dim = Atenuar si está inactivo
 settings-power-dim-description = Baja el brillo poco antes de que se apague la pantalla
-settings-power-sleep = Suspensión
 settings-power-suspend-plugged-in = Suspender si está enchufado
 settings-power-suspend-inactive = Suspender si está inactivo
-settings-power-suspend-description = Suspende el ordenador tras un rato sin usarlo
 settings-power-suspend-battery = Suspender con batería
 settings-power-button = Botón de encendido
 settings-power-button-suspend = Suspender
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Mostrar Bloq Mayús y Bloq Num
 settings-keyboard-lock-notices-description = Lo indica brevemente en pantalla al activar o desactivar cualquiera de los dos
 settings-keyboard-dictation-on = Activado
 settings-keyboard-dictation-off = Desactivado
-settings-keyboard-shortcuts-description = Consulta y cambia los atajos, o añade los tuyos
 
 ## Copilot key
 

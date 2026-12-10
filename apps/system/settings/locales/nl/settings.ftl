@@ -3,14 +3,6 @@
 settings-search = Instellingen zoeken
 settings-search-empty = Niets gevonden.
 
-## Sidebar groups
-
-settings-group-connections = Verbindingen
-settings-group-devices = Apparaten
-settings-group-look = Uiterlijk & gevoel
-settings-group-protection = Bescherming
-settings-group-system = Systeem
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Energie

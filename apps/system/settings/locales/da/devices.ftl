@@ -3,7 +3,6 @@
 settings-display-mirror = Spejl skærme
 settings-display-mirror-description = Viser det samme billede på alle skærme
 settings-display-mirrored = Spejlede skærme
-settings-display-display = Skærm
 settings-display-apply-failed = Disse indstillinger virkede ikke. Prøv en anden opsætning.
 settings-display-reset = Nulstil
 settings-display-apply = Anvend
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Varme
 
 ## Sound
 
-settings-sound-output = Output
-settings-sound-input = Input
-settings-sound-device = Enhed
 settings-sound-output-device = Outputenhed
 settings-sound-input-device = Inputenhed
 settings-sound-connection = Tilslutning
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Afspil { $app } på
 settings-sound-profiles = Enhedsprofiler
-settings-sound-profiles-row-description = Vælg, hvordan hver lydenhed bruges
 settings-sound-profiles-description = Hvordan hver lydenhed bruges, f.eks. stereo eller surround
 settings-sound-profile-label = Sådan bruges { $device }
 settings-sound-profile-off = Fra
@@ -185,7 +180,6 @@ settings-power-device-other = Enhed
 ## Power mode
 
 settings-power-mode = Strømtilstand
-settings-power-mode-row = Tilstand
 settings-power-profile-saver = Strømbesparelse
     .description = Langsommere og bruger mindre strøm
 settings-power-profile-balanced = Balanceret
@@ -210,15 +204,11 @@ settings-power-backlight-high = Høj
 
 ## Screen and sleep
 
-settings-power-screen = Skærm
 settings-power-screen-off = Sluk skærmen efter
-settings-power-screen-off-description = Når du ikke har brugt computeren i et stykke tid
 settings-power-dim = Dæmp, når inaktiv
 settings-power-dim-description = Sænker lysstyrken kort før skærmen slukkes
-settings-power-sleep = Slumre
 settings-power-suspend-plugged-in = Slumre, når den er tilsluttet strøm
 settings-power-suspend-inactive = Slumre, når den er inaktiv
-settings-power-suspend-description = Sætter computeren i slumretilstand efter et stykke tid uden brug
 settings-power-suspend-battery = Slumre på batteri
 settings-power-button = Tænd/sluk-knap
 settings-power-button-suspend = Slumre
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Vis Caps Lock og Num Lock
 settings-keyboard-lock-notices-description = Vises kort på skærmen, når en af dem slås til eller fra
 settings-keyboard-dictation-on = Til
 settings-keyboard-dictation-off = Fra
-settings-keyboard-shortcuts-description = Se og skift genveje, eller tilføj dine egne
 
 ## Copilot key
 

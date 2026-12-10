@@ -3,14 +3,6 @@
 settings-search = Keresés a beállításokban
 settings-search-empty = Nincs találat.
 
-## Sidebar groups
-
-settings-group-connections = Kapcsolatok
-settings-group-devices = Eszközök
-settings-group-look = Megjelenés és élmény
-settings-group-protection = Védelem
-settings-group-system = Rendszer
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Tápellátás

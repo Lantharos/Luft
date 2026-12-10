@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Mitfi minn swiċċ tal-hardware
 settings-network-wifi-connected = Ikkonnettjat ma’ { $network }
 settings-network-airplane = Modalità tal-ajruplan
-    .description = Titfi l-konnessjonijiet mingħajr fili kollha
 settings-network-airplane-hardware = Mixgħula minn swiċċ tal-hardware
 settings-network-known = Netwerks magħrufa
 settings-network-known-count = { $count ->
@@ -84,7 +83,6 @@ settings-network-proxy = Proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Netwerks Wi‑Fi
 settings-network-wifi-saved = Issejvjat
 settings-network-wifi-enterprise = Idħol b’kont tax-xogħol jew tal-iskola
 settings-network-wifi-connect-failed = Il-konnessjoni ma’ dan in-netwerk ma rnexxietx

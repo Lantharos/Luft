@@ -3,7 +3,6 @@
 settings-display-mirror = Kijelzők tükrözése
 settings-display-mirror-description = Minden kijelzőn ugyanaz a kép látható
 settings-display-mirrored = Tükrözött kijelzők
-settings-display-display = Kijelző
 settings-display-apply-failed = Ezek a beállítások nem működtek. Próbáljon ki egy másik elrendezést.
 settings-display-reset = Visszaállítás
 settings-display-apply = Alkalmazás
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Melegség
 
 ## Sound
 
-settings-sound-output = Kimenet
-settings-sound-input = Bemenet
-settings-sound-device = Eszköz
 settings-sound-output-device = Kimeneti eszköz
 settings-sound-input-device = Bemeneti eszköz
 settings-sound-connection = Csatlakozás
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = { $app } hangkimenete
 settings-sound-profiles = Eszközprofilok
-settings-sound-profiles-row-description = Az egyes hangeszközök használati módjának kiválasztása
 settings-sound-profiles-description = Az egyes hangeszközök használati módja, például sztereó vagy térhatású
 settings-sound-profile-label = { $device } használati módja
 settings-sound-profile-off = Ki
@@ -185,7 +180,6 @@ settings-power-device-other = Eszköz
 ## Power mode
 
 settings-power-mode = Energiamód
-settings-power-mode-row = Mód
 settings-power-profile-saver = Energiatakarékos
     .description = Lassabb, és kevesebb energiát fogyaszt
 settings-power-profile-balanced = Kiegyensúlyozott
@@ -210,15 +204,11 @@ settings-power-backlight-high = Magas
 
 ## Screen and sleep
 
-settings-power-screen = Képernyő
 settings-power-screen-off = Képernyő kikapcsolása ennyi idő után
-settings-power-screen-off-description = Ha egy ideig nem használja a számítógépet
 settings-power-dim = Elsötétítés tétlenség esetén
 settings-power-dim-description = Csökkenti a fényerőt röviddel a képernyő kikapcsolása előtt
-settings-power-sleep = Alvó állapot
 settings-power-suspend-plugged-in = Alvó állapot hálózati táplálásnál
 settings-power-suspend-inactive = Alvó állapot tétlenség esetén
-settings-power-suspend-description = Alvó állapotba helyezi a számítógépet, ha egy ideig nem használja
 settings-power-suspend-battery = Alvó állapot akkumulátorról
 settings-power-button = Főkapcsoló
 settings-power-button-suspend = Alvó állapot
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Caps Lock és Num Lock jelzése
 settings-keyboard-lock-notices-description = Rövid ideig megjelenik a képernyőn, amikor valamelyik be- vagy kikapcsol
 settings-keyboard-dictation-on = Be
 settings-keyboard-dictation-off = Ki
-settings-keyboard-shortcuts-description = Billentyűparancsok megtekintése és módosítása, vagy sajátok hozzáadása
 
 ## Copilot key
 

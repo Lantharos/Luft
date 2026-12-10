@@ -3,7 +3,6 @@
 settings-display-mirror = Дублювати дисплеї
 settings-display-mirror-description = Показує однакове зображення на всіх дисплеях
 settings-display-mirrored = Дубльовані дисплеї
-settings-display-display = Дисплей
 settings-display-apply-failed = Ці параметри не спрацювали. Спробуйте інше налаштування.
 settings-display-reset = Скинути
 settings-display-apply = Застосувати
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Теплота
 
 ## Sound
 
-settings-sound-output = Вихід
-settings-sound-input = Вхід
-settings-sound-device = Пристрій
 settings-sound-output-device = Пристрій виведення
 settings-sound-input-device = Пристрій введення
 settings-sound-connection = Під’єднання
@@ -80,7 +76,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Пристрій для програми { $app }
 settings-sound-profiles = Профілі пристроїв
-settings-sound-profiles-row-description = Виберіть, як використовувати кожен звуковий пристрій
 settings-sound-profiles-description = Як використовується кожен звуковий пристрій, наприклад стерео чи об’ємний звук
 settings-sound-profile-label = Профіль пристрою { $device }
 settings-sound-profile-off = Вимкнено
@@ -197,7 +192,6 @@ settings-power-device-other = Пристрій
 ## Power mode
 
 settings-power-mode = Режим живлення
-settings-power-mode-row = Режим
 settings-power-profile-saver = Енергозбереження
     .description = Повільніше, але з меншим споживанням енергії
 settings-power-profile-balanced = Збалансований
@@ -222,15 +216,11 @@ settings-power-backlight-high = Яскраве
 
 ## Screen and sleep
 
-settings-power-screen = Екран
 settings-power-screen-off = Вимикати екран через
-settings-power-screen-off-description = Якщо комп’ютером якийсь час не користуються
 settings-power-dim = Затемнювати під час бездіяльності
 settings-power-dim-description = Зменшує яскравість незадовго до вимкнення екрана
-settings-power-sleep = Сплячий режим
 settings-power-suspend-plugged-in = Сплячий режим від мережі
 settings-power-suspend-inactive = Сплячий режим під час бездіяльності
-settings-power-suspend-description = Переводить комп’ютер у сплячий режим, якщо ним якийсь час не користуються
 settings-power-suspend-battery = Сплячий режим від акумулятора
 settings-power-button = Кнопка живлення
 settings-power-button-suspend = Сплячий режим
@@ -280,7 +270,6 @@ settings-keyboard-lock-notices = Показувати Caps Lock і Num Lock
 settings-keyboard-lock-notices-description = Ненадовго показує на екрані, коли будь-яку з них увімкнено чи вимкнено
 settings-keyboard-dictation-on = Увімкнено
 settings-keyboard-dictation-off = Вимкнено
-settings-keyboard-shortcuts-description = Переглядайте й змінюйте сполучення клавіш або додавайте власні
 
 ## Copilot key
 

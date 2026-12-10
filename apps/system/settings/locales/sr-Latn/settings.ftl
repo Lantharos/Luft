@@ -3,14 +3,6 @@
 settings-search = Pretraži podešavanja
 settings-search-empty = Ništa se ne poklapa.
 
-## Sidebar groups
-
-settings-group-connections = Veze
-settings-group-devices = Uređaji
-settings-group-look = Izgled i osećaj
-settings-group-protection = Zaštita
-settings-group-system = Sistem
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Napajanje

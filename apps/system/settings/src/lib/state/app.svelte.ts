@@ -4,7 +4,7 @@ import { i18n } from '@luft/i18n';
 import { appearance, fileUrlPath, keepWindowState } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import { themes } from '#lib/panels/personalization/appearance/themes/themes.svelte.js';
-import { DEFAULT_PANEL, PANELS, resolveLink, type Panel, type PanelId } from '#lib/panels/registry.js';
+import { firstShown, PANELS, resolveLink, type Panel, type PanelId } from '#lib/panels/registry.js';
 import { hardware } from './hardware.svelte';
 import { policy } from './policy.svelte';
 import { updates } from './updates.svelte';
@@ -28,7 +28,7 @@ interface Place {
 const samePlace = (a: Place | undefined, b: Place) => a?.panel === b.panel && a.section === b.section;
 
 class AppStore {
-	panel = $state<PanelId>(DEFAULT_PANEL);
+	panel = $state<PanelId>('home');
 	view = $state.raw<PanelView | null>(null);
 	query = $state('');
 	#section = $state<string | null>(null);
@@ -68,6 +68,10 @@ class AppStore {
 		else if (this.#index > 0) this.visit(this.#index - 1);
 	}
 
+	leavePages() {
+		for (const page of this.#pages.toReversed()) this.leave(page);
+	}
+
 	private leave(page: OpenPage) {
 		this.#leaving = true;
 		try {
@@ -90,7 +94,10 @@ class AppStore {
 			if (page) this.open(page);
 		});
 		const opened = state.page ? this.open(state.page) : restored && this.reopen(restored);
-		if (!opened) this.remember();
+		if (!opened) {
+			this.panel = firstShown(hardware.present!);
+			this.remember();
+		}
 		keepWindowState((): Place => ({ panel: this.panel, section: this.#section }));
 		await (opened || this.show(this.panel));
 		sabineEvents.openUrlsAvailable(() => void this.offerThemes());

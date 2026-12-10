@@ -3,14 +3,6 @@
 settings-search = Търсене в настройките
 settings-search-empty = Няма съвпадения.
 
-## Sidebar groups
-
-settings-group-connections = Връзки
-settings-group-devices = Устройства
-settings-group-look = Облик и усещане
-settings-group-protection = Защита
-settings-group-system = Система
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Захранване

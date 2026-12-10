@@ -12,7 +12,7 @@
 
 	let view = $derived(app.view);
 	let present = $derived(hardware.present);
-	let title = $derived(app.page?.title ?? (view && present ? titleOf(view.panel, present) : ''));
+	let panelTitle = $derived(view && present ? titleOf(view.panel, present) : '');
 
 	function navigateWithKeys(event: KeyboardEvent) {
 		if (!event.altKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
@@ -29,14 +29,23 @@
 
 <svelte:window onkeydown={navigateWithKeys} onmouseup={navigateWithMouse} />
 
-<TitleBar {title} actions={app.page?.actions}>
+<TitleBar actions={app.page?.actions}>
 	{#snippet leading()}
 		<IconButton icon={ChevronLeft} label={t('settings-navigate-back')} large disabled={!app.canGoBack} onclick={() => app.back()} />
 		<IconButton icon={ChevronRight} label={t('settings-navigate-forward')} large disabled={!app.canGoForward} onclick={() => app.forward()} />
 	{/snippet}
+	<h1 class="ml-2 flex min-w-0 flex-1 items-baseline gap-2 text-[24px] font-semibold tracking-[-0.015em]">
+		{#if app.page}
+			<button type="button" class="up flex-none" onclick={() => app.leavePages()}>{panelTitle}</button>
+			<ChevronRight size={14} class="flex-none self-center text-[var(--text-muted)]" />
+			<span class="truncate">{app.page.title}</span>
+		{:else}
+			<span class="truncate">{panelTitle}</span>
+		{/if}
+	</h1>
 </TitleBar>
 {#if view && present}
-	<PageStage page={view.panel} order={PANELS.indexOf(view.panel)} class="mx-auto w-full max-w-[760px] gap-7 px-8 pt-2 pb-10">
+	<PageStage page={view.panel} order={PANELS.indexOf(view.panel)} class="mx-auto w-full max-w-[780px] gap-7 px-8 pt-1.5 pb-10">
 		{#if isShown(view.panel, present)}
 			<view.component />
 		{:else if view.panel.needs}
@@ -44,3 +53,15 @@
 		{/if}
 	</PageStage>
 {/if}
+
+<style>
+	.up {
+		font-weight: 500;
+		color: var(--text-muted);
+		transition: color var(--motion-tap) var(--ease-decelerate);
+	}
+
+	.up:hover {
+		color: var(--text);
+	}
+</style>

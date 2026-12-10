@@ -18,10 +18,14 @@ pub(super) fn about(
         processor: Some("AMD Ryzen 7 7700 8-Core Processor × 16".to_owned()),
         graphics: vec!["NVIDIA GeForce RTX 4060".to_owned()],
         memory: Some(32 * GIB),
-        storage: Some(Storage {
-            total: 931 * GIB,
-            free: 612 * GIB,
-            manageable: true,
-        }),
+        storage: Some(storage()),
+    }
+}
+
+pub(super) fn storage() -> Storage {
+    Storage {
+        total: 931 * GIB,
+        free: 612 * GIB,
+        manageable: true,
     }
 }

@@ -25,7 +25,7 @@ type Done = Box<dyn FnOnce(&Pulse)>;
 pub struct Pulse {
     context: Rc<RefCell<Context>>,
     state: Rc<RefCell<State>>,
-    meter: Rc<RefCell<Option<Meter>>>,
+    meters: Rc<RefCell<[Option<Meter>; 2]>>,
     metering: Rc<Cell<bool>>,
     events: Events,
 }
@@ -44,7 +44,7 @@ impl Pulse {
         Self {
             context,
             state: Rc::default(),
-            meter: Rc::default(),
+            meters: Rc::default(),
             metering: Rc::default(),
             events,
         }
@@ -264,13 +264,20 @@ impl Pulse {
     }
 
     fn sync_meter(&self) {
-        let source = self.state.borrow().default_input.clone();
-        let mut meter = self.meter.borrow_mut();
-        if !self.metering.get() || source.is_empty() {
-            *meter = None;
-        } else if meter.as_ref().is_none_or(|meter| meter.source() != source) {
-            *meter = None;
-            *meter = Meter::start(source, self.events.clone());
+        let state = self.state.borrow();
+        let devices = [
+            (Direction::Output, state.default_output.clone()),
+            (Direction::Input, state.default_input.clone()),
+        ];
+        drop(state);
+        let mut meters = self.meters.borrow_mut();
+        for ((direction, device), meter) in devices.into_iter().zip(meters.iter_mut()) {
+            if !self.metering.get() || device.is_empty() {
+                *meter = None;
+            } else if meter.as_ref().is_none_or(|meter| meter.device() != device) {
+                *meter = None;
+                *meter = Meter::start(direction, device, self.events.clone());
+            }
         }
     }
 

@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Desligado por um interruptor físico
 settings-network-wifi-connected = Ligado a { $network }
 settings-network-airplane = Modo de avião
-    .description = Desliga todas as ligações sem fios
 settings-network-airplane-hardware = Ativado por um interruptor físico
 settings-network-known = Redes conhecidas
 settings-network-known-count = { $count ->
@@ -82,7 +81,6 @@ settings-network-proxy = Proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Redes Wi‑Fi
 settings-network-wifi-saved = Guardada
 settings-network-wifi-enterprise = Iniciar sessão com uma conta de trabalho ou escolar
 settings-network-wifi-connect-failed = Não foi possível ligar a esta rede

@@ -4,7 +4,7 @@
 	import { ago, ConfirmDialog, errorText, IconButton, ProgressBar, Row, Section, Segmented, Select } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { Printer, PrintJob } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import { percent } from '#lib/format.js';
 	import { colorOptions, connection, needsAttention, papers, sideOptions, status, swatch } from './describe';

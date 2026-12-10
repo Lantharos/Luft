@@ -1,16 +1,19 @@
 <script lang="ts">
 	import BluetoothIcon from '@luft/symbols/icons/bluetooth';
 	import Eye from '@luft/symbols/icons/eye';
-	import Info from '@luft/symbols/icons/info';
 	import { onMount } from 'svelte';
 	import { t } from '@luft/i18n';
-	import { ActionRow, Dialog, errorText, IconButton, Row, Section, Select, Spinner, Switch } from '@luft/ui';
+	import { ActionRow, Dialog, errorText, Row, Section, Select, Spinner, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import type { Adapter, Bluetooth, BluetoothDevice, PairingRequest } from '#lib/bindings.js';
 	import MoreRow, { COLLAPSED } from '#lib/components/MoreRow.svelte';
+	import Hero from '#lib/components/tiles/Hero.svelte';
+	import TintedIcon from '#lib/components/tiles/TintedIcon.svelte';
+	import MoreButton from '#lib/components/tiles/MoreButton.svelte';
 	import { percent } from '#lib/format.js';
 	import DeviceDialog from './DeviceDialog.svelte';
+	import DeviceTile from './DeviceTile.svelte';
 	import RequestDialog from './RequestDialog.svelte';
 	import WindowsDevices from './WindowsDevices.svelte';
 	import { pair } from './api';
@@ -154,55 +157,36 @@
 	</Section>
 {:else if bluetooth}
 	{#if adapter}
-		<Section>
-			<Row
-				title={t('settings-page-bluetooth')}
-				icon={BluetoothIcon}
-				description={problems.adapter ?? (bluetooth.hardwareBlocked ? t('settings-bluetooth-hardware-off') : undefined)}
-			>
-				<Switch label={t('settings-page-bluetooth')} checked={adapter.powered} disabled={bluetooth.hardwareBlocked} onchange={power} />
-			</Row>
-			{#if adapter.powered}
-				<Row
-					title={t('settings-bluetooth-visible')}
-					icon={Eye}
-					description={problems.visibility ??
-						(adapter.discoverable ? t('settings-bluetooth-visible-as', { name: adapter.name }) : t('settings-bluetooth-visible.description'))}
-					truncate
-				>
-					<Select
-						label={t('settings-bluetooth-visible-duration')}
-						options={visibilityOptions(adapter)}
-						value={adapter.discoverableTimeout}
-						onchange={(timeout) => changeVisibility(adapter.discoverable, timeout)}
-					/>
-					<Switch label={t('settings-bluetooth-visible')} checked={adapter.discoverable} onchange={(on) => changeVisibility(on, adapter.discoverableTimeout)} />
-				</Row>
-			{/if}
-		</Section>
+		<Hero class="flex items-center gap-5">
+			<TintedIcon icon={BluetoothIcon} tint="connections" size={40} />
+			<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+				<span class="truncate text-[22px] font-semibold tracking-[-0.015em]">{t('settings-page-bluetooth')}</span>
+				{#if problems.adapter || bluetooth.hardwareBlocked || adapter.discoverable}
+					<span class="truncate text-[14px] text-[var(--text-muted)]">
+						{problems.adapter ?? (bluetooth.hardwareBlocked ? t('settings-bluetooth-hardware-off') : t('settings-bluetooth-visible-as', { name: adapter.name }))}
+					</span>
+				{/if}
+			</div>
+			<Switch label={t('settings-page-bluetooth')} checked={adapter.powered} disabled={bluetooth.hardwareBlocked} onchange={power} />
+		</Hero>
 
 		{#if bluetooth.paired.length}
-			<Section title={t('settings-bluetooth-paired')}>
-				{#each bluetooth.paired as device (device.path)}
-					<ActionRow
-						title={device.name}
-						description={status(device)}
-						alert={Boolean(problems[device.path])}
-						icon={KIND_ICONS[device.kind]}
-						disabled={!adapter.powered}
-						onclick={() => toggle(device)}
-					>
-						{#snippet trailing()}
-							{#if busy[device.path]}
-								<Spinner size={16} />
-							{/if}
-						{/snippet}
-						{#snippet actions()}
-							<IconButton icon={Info} label={t('settings-bluetooth-details')} onclick={() => (inspecting = device.path)} />
-						{/snippet}
-					</ActionRow>
-				{/each}
-			</Section>
+			<section class="flex flex-col gap-2.5">
+				<h2 class="truncate px-2 text-[15px] font-semibold">{t('settings-bluetooth-paired')}</h2>
+				<div class="grid grid-cols-2 gap-2">
+					{#each bluetooth.paired as device (device.path)}
+						<DeviceTile
+							{device}
+							status={status(device)}
+							alert={Boolean(problems[device.path])}
+							busy={Boolean(busy[device.path])}
+							disabled={!adapter.powered}
+							ontoggle={() => toggle(device)}
+							oninspect={() => (inspecting = device.path)}
+						/>
+					{/each}
+				</div>
+			</section>
 		{/if}
 
 		{#if adapter.powered}
@@ -225,6 +209,26 @@
 					</MoreRow>
 				{/if}
 			</Section>
+
+			<MoreButton title={t('settings-bluetooth-more')}>
+				<Section>
+					<Row
+						title={t('settings-bluetooth-visible')}
+						icon={Eye}
+						description={problems.visibility ??
+							(adapter.discoverable ? t('settings-bluetooth-visible-as', { name: adapter.name }) : t('settings-bluetooth-visible.description'))}
+						truncate
+					>
+						<Select
+							label={t('settings-bluetooth-visible-duration')}
+							options={visibilityOptions(adapter)}
+							value={adapter.discoverableTimeout}
+							onchange={(timeout) => changeVisibility(adapter.discoverable, timeout)}
+						/>
+						<Switch label={t('settings-bluetooth-visible')} checked={adapter.discoverable} onchange={(on) => changeVisibility(on, adapter.discoverableTimeout)} />
+					</Row>
+				</Section>
+			</MoreButton>
 		{/if}
 	{:else if bluetooth.hardwareBlocked}
 		<Section>

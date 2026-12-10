@@ -3,7 +3,7 @@
 	import { errorText, SearchField, VirtualScroller } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { FontFamily } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { openFont } from './api';
 	import FontRow from './FontRow.svelte';
 	import { fontLibrary } from './library.svelte';

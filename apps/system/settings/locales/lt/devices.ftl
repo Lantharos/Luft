@@ -3,7 +3,6 @@
 settings-display-mirror = Dubliuoti ekranus
 settings-display-mirror-description = Visuose ekranuose rodomas tas pats vaizdas
 settings-display-mirrored = Dubliuojami ekranai
-settings-display-display = Ekranas
 settings-display-apply-failed = Šie nustatymai netiko. Pabandykite kitą sąranką.
 settings-display-reset = Atkurti
 settings-display-apply = Taikyti
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Šiltumas
 
 ## Sound
 
-settings-sound-output = Išvestis
-settings-sound-input = Įvestis
-settings-sound-device = Įrenginys
 settings-sound-output-device = Išvesties įrenginys
 settings-sound-input-device = Įvesties įrenginys
 settings-sound-connection = Jungtis
@@ -80,7 +76,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Kur leisti programos { $app } garsą
 settings-sound-profiles = Įrenginių profiliai
-settings-sound-profiles-row-description = Pasirinkite, kaip naudojamas kiekvienas garso įrenginys
 settings-sound-profiles-description = Kaip naudojamas kiekvienas garso įrenginys, pvz., stereo ar erdvinis garsas
 settings-sound-profile-label = Kaip naudojamas įrenginys { $device }
 settings-sound-profile-off = Išjungtas
@@ -197,7 +192,6 @@ settings-power-device-other = Įrenginys
 ## Power mode
 
 settings-power-mode = Maitinimo režimas
-settings-power-mode-row = Režimas
 settings-power-profile-saver = Energijos taupymas
     .description = Lėčiau, bet naudojama mažiau energijos
 settings-power-profile-balanced = Subalansuotas
@@ -222,15 +216,11 @@ settings-power-backlight-high = Stiprus
 
 ## Screen and sleep
 
-settings-power-screen = Ekranas
 settings-power-screen-off = Laikas iki ekrano išjungimo
-settings-power-screen-off-description = Kai kompiuteris kurį laiką nenaudojamas
 settings-power-dim = Pritemdyti, kai neaktyvus
 settings-power-dim-description = Sumažina šviesumą prieš pat išjungiant ekraną
-settings-power-sleep = Miego režimas
 settings-power-suspend-plugged-in = Miego režimas, kai prijungtas prie maitinimo
 settings-power-suspend-inactive = Miego režimas, kai neaktyvus
-settings-power-suspend-description = Kompiuteris pereina į miego režimą, kai kurį laiką nenaudojamas
 settings-power-suspend-battery = Miego režimas, kai maitinama iš akumuliatoriaus
 settings-power-button = Maitinimo mygtukas
 settings-power-button-suspend = Miego režimas
@@ -280,7 +270,6 @@ settings-keyboard-lock-notices = Rodyti Caps Lock ir Num Lock
 settings-keyboard-lock-notices-description = Trumpam parodo ekrane, kai kuris nors iš jų įjungiamas ar išjungiamas
 settings-keyboard-dictation-on = Įjungta
 settings-keyboard-dictation-off = Išjungta
-settings-keyboard-shortcuts-description = Peržiūrėkite ir keiskite sparčiuosius klavišus arba pridėkite savo
 
 ## Copilot key
 

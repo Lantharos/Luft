@@ -12,7 +12,6 @@ settings-protection-set-up = Konfiguro
 
 settings-privacy-screen-lock = Bllokimi i ekranit
 settings-privacy-screen-off = Ekrani fiket
-settings-privacy-screen-off-hint = Caktohet te { $page }
 settings-privacy-screen-off-after = Pas { $duration }
 settings-privacy-screen-off-never = Asnjëherë
 settings-privacy-lock-when-off = Blloko ekranin kur fiket
@@ -129,7 +128,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

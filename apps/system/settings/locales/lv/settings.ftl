@@ -3,14 +3,6 @@
 settings-search = Meklēt iestatījumos
 settings-search-empty = Nekas netika atrasts.
 
-## Sidebar groups
-
-settings-group-connections = Savienojumi
-settings-group-devices = Ierīces
-settings-group-look = Izskats un sajūta
-settings-group-protection = Aizsardzība
-settings-group-system = Sistēma
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Barošana

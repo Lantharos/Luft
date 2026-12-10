@@ -3,14 +3,6 @@
 settings-search = Hae asetuksista
 settings-search-empty = Ei tuloksia.
 
-## Sidebar groups
-
-settings-group-connections = Yhteydet
-settings-group-devices = Laitteet
-settings-group-look = Ulkoasu ja tuntuma
-settings-group-protection = Suojaus
-settings-group-system = Järjestelmä
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Virta

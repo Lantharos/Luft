@@ -5,7 +5,7 @@
 	import { errorText, Row, SearchField, Section, Segmented } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { Order, StorePage } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import StoreItem from './StoreItem.svelte';
 

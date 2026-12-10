@@ -3,7 +3,6 @@
 settings-display-mirror = Espelhar telas
 settings-display-mirror-description = Mostra a mesma imagem em todas as telas
 settings-display-mirrored = Telas espelhadas
-settings-display-display = Tela
 settings-display-apply-failed = Estas configurações não funcionaram. Tente outra combinação.
 settings-display-reset = Redefinir
 settings-display-apply = Aplicar
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Intensidade
 
 ## Sound
 
-settings-sound-output = Saída
-settings-sound-input = Entrada
-settings-sound-device = Dispositivo
 settings-sound-output-device = Dispositivo de saída
 settings-sound-input-device = Dispositivo de entrada
 settings-sound-connection = Conexão
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Saída de { $app }
 settings-sound-profiles = Perfis de dispositivo
-settings-sound-profiles-row-description = Escolha como cada dispositivo de som é usado
 settings-sound-profiles-description = Como cada dispositivo de som é usado, como estéreo ou surround
 settings-sound-profile-label = Uso de { $device }
 settings-sound-profile-off = Desativado
@@ -185,7 +180,6 @@ settings-power-device-other = Dispositivo
 ## Power mode
 
 settings-power-mode = Modo de energia
-settings-power-mode-row = Modo
 settings-power-profile-saver = Economia de energia
     .description = Mais lento e gasta menos energia
 settings-power-profile-balanced = Equilibrado
@@ -210,15 +204,11 @@ settings-power-backlight-high = Alta
 
 ## Screen and sleep
 
-settings-power-screen = Tela
 settings-power-screen-off = Desligar a tela após
-settings-power-screen-off-description = Quando o computador fica sem uso por um tempo
 settings-power-dim = Escurecer quando inativo
 settings-power-dim-description = Reduz o brilho pouco antes de a tela desligar
-settings-power-sleep = Suspensão
 settings-power-suspend-plugged-in = Suspender quando conectado
 settings-power-suspend-inactive = Suspender quando inativo
-settings-power-suspend-description = Suspende o computador depois de um tempo sem uso
 settings-power-suspend-battery = Suspender ao usar bateria
 settings-power-button = Botão liga/desliga
 settings-power-button-suspend = Suspender
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Mostrar Caps Lock e Num Lock
 settings-keyboard-lock-notices-description = Mostra um aviso rápido na tela quando um deles é ativado ou desativado
 settings-keyboard-dictation-on = Ativado
 settings-keyboard-dictation-off = Desativado
-settings-keyboard-shortcuts-description = Veja e altere atalhos ou adicione os seus
 
 ## Copilot key
 

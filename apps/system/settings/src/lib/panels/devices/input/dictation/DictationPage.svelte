@@ -4,7 +4,7 @@
 	import { Row, Section, Select, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Model, Overview } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { hardware } from '#lib/state/hardware.svelte.js';
 	import { canonical, labels } from '../shortcuts/keys/accelerator';

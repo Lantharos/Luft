@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Вимкнено апаратним перемикачем
 settings-network-wifi-connected = Під’єднано до мережі { $network }
 settings-network-airplane = Режим польоту
-    .description = Вимикає всі бездротові з’єднання
 settings-network-airplane-hardware = Увімкнено апаратним перемикачем
 settings-network-known = Відомі мережі
 settings-network-known-count = { $count ->
@@ -83,7 +82,6 @@ settings-network-proxy = Проксі
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Мережі Wi‑Fi
 settings-network-wifi-saved = Збережено
 settings-network-wifi-enterprise = Вхід за допомогою робочого або навчального облікового запису
 settings-network-wifi-connect-failed = Не вдалося під’єднатися до цієї мережі

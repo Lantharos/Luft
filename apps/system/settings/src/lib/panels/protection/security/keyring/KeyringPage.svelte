@@ -2,7 +2,7 @@
 	import { t } from '@luft/i18n';
 	import { Row, Section } from '@luft/ui';
 	import type { Access } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import AccessPage from './access/AccessPage.svelte';
 	import { keyringAccess } from './api';
 	import SshSection from './ssh/SshSection.svelte';

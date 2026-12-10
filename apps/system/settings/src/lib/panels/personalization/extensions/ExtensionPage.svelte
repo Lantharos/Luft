@@ -2,7 +2,7 @@
 	import { i18n, t } from '@luft/i18n';
 	import { ConfirmDialog, Row, Section, Switch } from '@luft/ui';
 	import type { Extension } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import { extensions, shown, subpageOf } from './extensions.svelte';
 	import PageView from './PageView.svelte';

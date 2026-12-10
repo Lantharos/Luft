@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Izslēgts ar aparatūras slēdzi
 settings-network-wifi-connected = Savienots ar { $network }
 settings-network-airplane = Lidojuma režīms
-    .description = Izslēdz visus bezvadu savienojumus
 settings-network-airplane-hardware = Ieslēgts ar aparatūras slēdzi
 settings-network-known = Zināmie tīkli
 settings-network-known-count = { $count ->
@@ -82,7 +81,6 @@ settings-network-proxy = Starpniekserveris
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Wi‑Fi tīkli
 settings-network-wifi-saved = Saglabāts
 settings-network-wifi-enterprise = Pierakstīties ar darba vai mācību iestādes kontu
 settings-network-wifi-connect-failed = Neizdevās savienot ar šo tīklu

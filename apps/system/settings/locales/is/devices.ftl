@@ -3,7 +3,6 @@
 settings-display-mirror = Spegla skjái
 settings-display-mirror-description = Sýnir sömu mynd á öllum skjáum
 settings-display-mirrored = Speglaðir skjáir
-settings-display-display = Skjár
 settings-display-apply-failed = Þessar stillingar virkuðu ekki. Prófaðu aðra uppsetningu.
 settings-display-reset = Endurstilla
 settings-display-apply = Nota
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Hlýja
 
 ## Sound
 
-settings-sound-output = Úttak
-settings-sound-input = Inntak
-settings-sound-device = Tæki
 settings-sound-output-device = Úttakstæki
 settings-sound-input-device = Inntakstæki
 settings-sound-connection = Tengi
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Úttak fyrir { $app }
 settings-sound-profiles = Tækjasnið
-settings-sound-profiles-row-description = Veldu hvernig hvert hljóðtæki er notað
 settings-sound-profiles-description = Hvernig hvert hljóðtæki er notað, eins og víðóma eða umhverfishljóð
 settings-sound-profile-label = Snið fyrir { $device }
 settings-sound-profile-off = Slökkt
@@ -185,7 +180,6 @@ settings-power-device-other = Tæki
 ## Power mode
 
 settings-power-mode = Orkustilling
-settings-power-mode-row = Stilling
 settings-power-profile-saver = Orkusparnaður
     .description = Hægari og notar minni orku
 settings-power-profile-balanced = Jafnvægi
@@ -210,15 +204,11 @@ settings-power-backlight-high = Mikil
 
 ## Screen and sleep
 
-settings-power-screen = Skjár
 settings-power-screen-off = Slökkva á skjánum eftir
-settings-power-screen-off-description = Þegar tölvan hefur ekki verið notuð um stund
 settings-power-dim = Deyfa þegar tölvan er óvirk
 settings-power-dim-description = Lækkar birtuna skömmu áður en slokknar á skjánum
-settings-power-sleep = Svefn
 settings-power-suspend-plugged-in = Svefn þegar tölvan er í sambandi
 settings-power-suspend-inactive = Svefn þegar tölvan er óvirk
-settings-power-suspend-description = Setur tölvuna í svefn þegar hún hefur ekki verið notuð um stund
 settings-power-suspend-battery = Svefn á rafhlöðu
 settings-power-button = Aflrofi
 settings-power-button-suspend = Svefn
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Sýna Caps Lock og Num Lock
 settings-keyboard-lock-notices-description = Birtist stuttlega á skjánum þegar kveikt eða slökkt er á öðrum hvorum
 settings-keyboard-dictation-on = Kveikt
 settings-keyboard-dictation-off = Slökkt
-settings-keyboard-shortcuts-description = Skoðaðu og breyttu flýtilyklum eða bættu við þínum eigin
 
 ## Copilot key
 

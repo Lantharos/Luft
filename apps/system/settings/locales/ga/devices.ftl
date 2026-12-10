@@ -3,7 +3,6 @@
 settings-display-mirror = Scáthánaigh na scáileáin
 settings-display-mirror-description = Taispeántar an pictiúr céanna ar gach scáileán
 settings-display-mirrored = Scáileáin scáthánaithe
-settings-display-display = Scáileán
 settings-display-apply-failed = Níor oibrigh na socruithe seo. Bain triail as socrú eile.
 settings-display-reset = Athshocraigh
 settings-display-apply = Cuir i bhfeidhm
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Teas
 
 ## Sound
 
-settings-sound-output = Aschur
-settings-sound-input = Ionchur
-settings-sound-device = Gléas
 settings-sound-output-device = Gléas aschuir
 settings-sound-input-device = Gléas ionchuir
 settings-sound-connection = Ceangal
@@ -81,7 +77,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Aschur { $app }
 settings-sound-profiles = Próifílí gléis
-settings-sound-profiles-row-description = Roghnaigh conas a úsáidtear gach gléas fuaime
 settings-sound-profiles-description = Conas a úsáidtear gach gléas fuaime, mar shampla steiréafónach nó timpeallach
 settings-sound-profile-label = Conas a úsáidtear { $device }
 settings-sound-profile-off = As
@@ -203,7 +198,6 @@ settings-power-device-other = Gléas
 ## Power mode
 
 settings-power-mode = Mód cumhachta
-settings-power-mode-row = Mód
 settings-power-profile-saver = Coigilteoir cumhachta
     .description = Níos moille, agus úsáideann sé níos lú cumhachta
 settings-power-profile-balanced = Cothromaithe
@@ -228,15 +222,11 @@ settings-power-backlight-high = Ard
 
 ## Screen and sleep
 
-settings-power-screen = Scáileán
 settings-power-screen-off = Cas as an scáileán tar éis
-settings-power-screen-off-description = Nuair nár úsáid tú an ríomhaire le tamall
 settings-power-dim = Laghdaigh an ghile nuair atá sé díomhaoin
 settings-power-dim-description = Íslítear an ghile go gairid sula gcastar as an scáileán
-settings-power-sleep = Codladh
 settings-power-suspend-plugged-in = Codladh agus é plugáilte isteach
 settings-power-suspend-inactive = Codladh nuair atá sé díomhaoin
-settings-power-suspend-description = Cuirtear an ríomhaire a chodladh tar éis tamaill gan úsáid
 settings-power-suspend-battery = Codladh ar cheallra
 settings-power-button = Cnaipe cumhachta
 settings-power-button-suspend = Codladh
@@ -286,7 +276,6 @@ settings-keyboard-lock-notices = Taispeáin Caps Lock agus Num Lock
 settings-keyboard-lock-notices-description = Taispeántar ar an scáileán ar feadh nóiméid é nuair a chastar ceachtar acu air nó as
 settings-keyboard-dictation-on = Ar siúl
 settings-keyboard-dictation-off = As
-settings-keyboard-shortcuts-description = Féach ar aicearraí agus athraigh iad, nó cuir do chuid féin leis
 
 ## Copilot key
 

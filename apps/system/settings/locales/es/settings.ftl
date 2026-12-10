@@ -3,14 +3,6 @@
 settings-search = Buscar en Configuración
 settings-search-empty = No hay resultados.
 
-## Sidebar groups
-
-settings-group-connections = Conexiones
-settings-group-devices = Dispositivos
-settings-group-look = Aspecto
-settings-group-protection = Protección
-settings-group-system = Sistema
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Energía

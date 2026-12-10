@@ -42,7 +42,7 @@ asks:
 
 import Shot from '../../../components/Shot.astro';
 
-Settings, under Security, shows how protected the computer is and what's missing, in one place.
+Settings, under Privacy and security, shows how protected the computer is and what's missing, in one place.
 
 <Shot name="settings-security" alt="The Security page in Settings" />
 
@@ -57,13 +57,13 @@ Everything that starts a Luft computer is signed, from the firmware to the last 
 
 So nothing between pressing the power button and your desktop can be changed without Secure Boot noticing. Your computer trusts Luft's key once you confirm it on [the blue screen](/start/first-start/#the-blue-screen).
 
-When Luft moves to a stronger key, **Settings › Security** says there's a new Secure Boot key to add. Open it when you have a minute at the computer: it shows a code, restarts, and you confirm the key on the same blue screen. Until you do, everything keeps working as before.
+When Luft moves to a stronger key, **Settings › Privacy and security** says there's a new Secure Boot key to add. Open it when you have a minute at the computer: it shows a code, restarts, and you confirm the key on the same blue screen. Until you do, everything keeps working as before.
 
 Secure Boot stays optional. With it off, Luft still starts, and nothing is locked down against you as the computer's owner: drivers you build yourself load, but games with anti-cheat aren't available.
 
 ## Device encryption
 
-Install Luft asks whether to encrypt Luft right after you choose where it goes, and shows its recovery key: 12 words. Save it to a USB drive, print it, or write it down; when you write it down, Luft asks for three of the words to check you have them. Keep it somewhere other than this computer. If you skipped it, Settings, under Security, **Device encryption**, can encrypt Luft later with **Turn on**. Your files stay where they are: Luft makes room, starts encrypting when you restart, and then encrypts in the background while you use the computer. Keep it plugged in until it's done. Encryption can't be turned off again.
+Install Luft asks whether to encrypt Luft right after you choose where it goes, and shows its recovery key: 12 words. Save it to a USB drive, print it, or write it down; when you write it down, Luft asks for three of the words to check you have them. Keep it somewhere other than this computer. If you skipped it, Settings, under Privacy and security, **Device encryption**, can encrypt Luft later with **Turn on**. Your files stay where they are: Luft makes room, starts encrypting when you restart, and then encrypts in the background while you use the computer. Keep it plugged in until it's done. Encryption can't be turned off again.
 
 With a TPM, the disk unlocks by itself when the computer started the way it should. Install Luft links it before the first start; if the computer measures its startup differently than expected, the first start asks once for the recovery key you just saved, and unlocks by itself from then on. An optional PIN of 6 to 20 digits adds something only you know. Without a TPM, a passphrase is asked at every start.
 
@@ -104,11 +104,11 @@ You can't lock yourself out this way. If you remove the last key, card or finger
 
 ## Signing in automatically
 
-Settings, under Accounts → Login screen, can sign one person in at startup without a password. It's off unless you turn it on. When nothing asks for a password while the computer starts, because the disk isn't encrypted or the TPM unlocks it without a PIN, Settings asks you to confirm first: anyone who can switch the computer on then reaches that person's desktop and files without typing anything. Luft Keyring stays locked until the password is typed, and the lock screen still asks for it after the computer sleeps or locks, as long as **Lock the screen when it turns off** is on under Privacy. Restarting the computer gets past the lock screen, though. An organization can keep automatic sign-in off on its computers.
+Settings, under Accounts → Login screen, can sign one person in at startup without a password. It's off unless you turn it on. When nothing asks for a password while the computer starts, because the disk isn't encrypted or the TPM unlocks it without a PIN, Settings asks you to confirm first: anyone who can switch the computer on then reaches that person's desktop and files without typing anything. Luft Keyring stays locked until the password is typed, and the lock screen still asks for it after the computer sleeps or locks, as long as **Lock the screen when it turns off** is on under Privacy and security. Restarting the computer gets past the lock screen, though. An organization can keep automatic sign-in off on its computers.
 
 ## USB protection
 
-Settings, under Security, **USB devices** chooses how new USB devices are treated:
+Settings, under Privacy and security, **USB devices** chooses how new USB devices are treated:
 
 - **Hold back while locked**, the default. While the screen is locked, and at the login screen, new devices wait until you unlock. Plain keyboards, mice and hubs connect right away, so you can always type your password, but a gadget that also poses as a network adapter or a drive only gets its keyboard part. When you unlock, everything that waited connects and a notification names it. After a restart, devices you've used here before connect at the login screen as usual, while one nobody used here waits for the first sign-in, so restarting the computer doesn't get a new device past the lock.
 - **No USB drives** also keeps out drives, card readers, cameras and phones sharing their files, even while unlocked. Everything else connects, so a gadget that only pretends to be a keyboard still gets in.
@@ -131,7 +131,7 @@ Programs you start in Terminal, such as a web server you're working on, are aske
 
 ## Remote login
 
-Remote login lets you sign in to this computer from another device with SSH, to use its terminal and files from your laptop or phone. It's off until you turn it on in Settings, under Security → Remote login, and while it's off, nothing on the computer listens for SSH at all. An organization can keep it off, or allow only keys, and a change to that stops the SSH server or takes passwords away at once.
+Remote login lets you sign in to this computer from another device with SSH, to use its terminal and files from your laptop or phone. It's off until you turn it on in Settings, under Privacy and security → Remote login, and while it's off, nothing on the computer listens for SSH at all. An organization can keep it off, or allow only keys, and a change to that stops the SSH server or takes passwords away at once.
 
 Turning it on needs an administrator, because anyone with a key you add can then control the computer as you: open your files, run programs and change what you can change. At first only your account can sign in, only from devices on home networks, and only with a key, never a password or as root.
 

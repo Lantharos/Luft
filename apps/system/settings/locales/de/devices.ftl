@@ -3,7 +3,6 @@
 settings-display-mirror = Bildschirme spiegeln
 settings-display-mirror-description = Zeigt auf jedem Bildschirm dasselbe Bild
 settings-display-mirrored = Gespiegelte Bildschirme
-settings-display-display = Bildschirm
 settings-display-apply-failed = Diese Einstellungen haben nicht funktioniert. Versuch eine andere Anordnung.
 settings-display-reset = Zurücksetzen
 settings-display-apply = Übernehmen
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Wärme
 
 ## Sound
 
-settings-sound-output = Ausgabe
-settings-sound-input = Eingabe
-settings-sound-device = Gerät
 settings-sound-output-device = Ausgabegerät
 settings-sound-input-device = Eingabegerät
 settings-sound-connection = Anschluss
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = { $app } wiedergeben über
 settings-sound-profiles = Geräteprofile
-settings-sound-profiles-row-description = Wähl, wie jedes Audiogerät verwendet wird
 settings-sound-profiles-description = Wie jedes Audiogerät verwendet wird, etwa Stereo oder Surround
 settings-sound-profile-label = Verwendung von { $device }
 settings-sound-profile-off = Aus
@@ -185,7 +180,6 @@ settings-power-device-other = Gerät
 ## Power mode
 
 settings-power-mode = Energiemodus
-settings-power-mode-row = Modus
 settings-power-profile-saver = Energie sparen
     .description = Langsamer, verbraucht weniger Energie
 settings-power-profile-balanced = Ausgewogen
@@ -210,15 +204,11 @@ settings-power-backlight-high = Hoch
 
 ## Screen and sleep
 
-settings-power-screen = Bildschirm
 settings-power-screen-off = Bildschirm ausschalten nach
-settings-power-screen-off-description = Wenn du den Computer eine Weile nicht benutzt hast
 settings-power-dim = Bei Inaktivität abdunkeln
 settings-power-dim-description = Verringert die Helligkeit kurz bevor sich der Bildschirm ausschaltet
-settings-power-sleep = Standby
 settings-power-suspend-plugged-in = Standby im Netzbetrieb
 settings-power-suspend-inactive = Standby bei Inaktivität
-settings-power-suspend-description = Versetzt den Computer nach einer Weile ohne Nutzung in den Standbymodus
 settings-power-suspend-battery = Standby im Akkubetrieb
 settings-power-button = Ein-/Aus-Taste
 settings-power-button-suspend = Standby
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Feststell- und Num-Taste anzeigen
 settings-keyboard-lock-notices-description = Wird kurz eingeblendet, wenn eine davon ein- oder ausgeschaltet wird
 settings-keyboard-dictation-on = Ein
 settings-keyboard-dictation-off = Aus
-settings-keyboard-shortcuts-description = Tastenkürzel ansehen und ändern oder eigene hinzufügen
 
 ## Copilot key
 

@@ -3,14 +3,6 @@
 settings-search = Ayarlarda ara
 settings-search-empty = Eşleşen bir şey yok.
 
-## Sidebar groups
-
-settings-group-connections = Bağlantılar
-settings-group-devices = Cihazlar
-settings-group-look = Görünüm ve his
-settings-group-protection = Koruma
-settings-group-system = Sistem
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Güç

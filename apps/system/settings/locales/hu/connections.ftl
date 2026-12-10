@@ -63,7 +63,6 @@ settings-network-wifi = Wi-Fi
 settings-network-wifi-hardware-off = Hardveres kapcsoló kikapcsolta
 settings-network-wifi-connected = Csatlakozva: { $network }
 settings-network-airplane = Repülőgép mód
-    .description = Minden vezeték nélküli kapcsolatot kikapcsol
 settings-network-airplane-hardware = Hardveres kapcsoló bekapcsolta
 settings-network-known = Ismert hálózatok
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Proxy
 
 ## Network: Wi-Fi networks
 
-settings-network-wifi-networks = Wi-Fi-hálózatok
 settings-network-wifi-saved = Mentve
 settings-network-wifi-enterprise = Bejelentkezés munkahelyi vagy iskolai fiókkal
 settings-network-wifi-connect-failed = Nem sikerült csatlakozni ehhez a hálózathoz

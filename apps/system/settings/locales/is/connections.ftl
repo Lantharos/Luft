@@ -63,7 +63,6 @@ settings-network-wifi = Wi-Fi
 settings-network-wifi-hardware-off = Slökkt með vélbúnaðarrofa
 settings-network-wifi-connected = Tengt við { $network }
 settings-network-airplane = Flugstilling
-    .description = Slekkur á öllum þráðlausum tengingum
 settings-network-airplane-hardware = Kveikt með vélbúnaðarrofa
 settings-network-known = Þekkt net
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Milliþjónn
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Wi-Fi-net
 settings-network-wifi-saved = Vistað
 settings-network-wifi-enterprise = Skráðu þig inn með aðgangi frá vinnustað eða skóla
 settings-network-wifi-connect-failed = Ekki tókst að tengjast þessu neti

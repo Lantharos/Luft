@@ -259,6 +259,13 @@ async fn rename(ComputerRename { name }: ComputerRename) -> Result<(), String> {
 pub fn register(window: SabineWindow, _events: &Events) -> SabineWindow {
     window
         .command_async("about", about)
+        .command("about_storage", |Empty {}| {
+            Ok::<_, String>(if luft_app::sample_system() {
+                Some(sample::storage())
+            } else {
+                storage()
+            })
+        })
         .command_async("about_rename", rename)
         .command("about_open_disks", |Token { token }| {
             launch_disks("file:///", token.as_deref())

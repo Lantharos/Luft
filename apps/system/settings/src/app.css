@@ -1,2 +1,18 @@
 @import 'tailwindcss';
 @import '@luft/ui/styles.css';
+
+:root {
+	--tint-home: #5b9672;
+	--tint-connections: #4e7fb0;
+	--tint-devices: #b88444;
+	--tint-look: #8e6eae;
+	--tint-protection: #ab665b;
+	--tint-system: #6a7583;
+	--card: color-mix(in oklab, var(--ink) 4.5%, transparent);
+	--card-hover: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+
+:root[data-scheme='light'] {
+	--card: var(--group);
+	--card-hover: color-mix(in oklab, var(--ink) 6%, var(--group));
+}

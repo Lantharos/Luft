@@ -1,4 +1,5 @@
 mod battery;
+mod history;
 mod keyboard;
 mod limit;
 mod profiles;
@@ -104,6 +105,10 @@ async fn state(events: Events, Empty {}: Empty) -> Result<PowerState, String> {
     read().await
 }
 
+async fn charge_history(Empty {}: Empty) -> Result<Vec<f64>, String> {
+    history::charge(dbus::system().await?).await
+}
+
 async fn set_profile(PowerProfile { profile }: PowerProfile) -> Result<(), String> {
     profiles::set(dbus::system().await?, &profile).await
 }
@@ -120,6 +125,7 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     window
         .bridge_event(&POWER_CHANGED)
         .with_async("power_state", events, state)
+        .command_async("power_charge_history", charge_history)
         .command_async("power_set_profile", set_profile)
         .command_async("power_set_charge_limit", set_charge_limit)
         .command_async("power_set_keyboard", set_keyboard)

@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { t } from '@luft/i18n';
 	import { errorText, Row, Section, Spinner } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { waitForPerson, type Network, type Profile } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
 	import AdvancedSection from './AdvancedSection.svelte';

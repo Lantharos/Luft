@@ -4,7 +4,7 @@
 	import { t } from '@luft/i18n';
 	import { errorText, Row, Section, Spinner } from '@luft/ui';
 	import type { Trust } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { cancelSigningKey, enrollSigningKey, restart } from '../api';
 	import { withoutKeySentence } from './describe';
 	import ShimSteps from './ShimSteps.svelte';

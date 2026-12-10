@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Отключено аппаратным переключателем
 settings-network-wifi-connected = Подключено к сети { $network }
 settings-network-airplane = Режим полёта
-    .description = Отключает все беспроводные подключения
 settings-network-airplane-hardware = Включён аппаратным переключателем
 settings-network-known = Известные сети
 settings-network-known-count = { $count ->
@@ -83,7 +82,6 @@ settings-network-proxy = Прокси
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Сети Wi‑Fi
 settings-network-wifi-saved = Сохранена
 settings-network-wifi-enterprise = Вход с рабочей или учебной учётной записью
 settings-network-wifi-connect-failed = Не удалось подключиться к этой сети

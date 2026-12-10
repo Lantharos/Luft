@@ -57,6 +57,8 @@ settings-network-signal-weak = Weak
 settings-network-signal = { $quality } ({ $strength })
 # $band is the radio band in gigahertz (2.4, 5 or 6), $channel the Wi‑Fi channel number
 settings-network-band = { $band } GHz · Channel { $channel }
+# Only the radio band, like "5 GHz"
+settings-network-radio-band = { $band } GHz
 
 ## Network: details rows of a connection
 
@@ -73,12 +75,16 @@ settings-network-detail-mac = Hardware address
 
 ## Network panel
 
+# Button on the current connection that opens its details and settings
+settings-network-details = Details
+# Current download and upload speed of the connection
+settings-network-down = Down
+settings-network-up = Up
 settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Turned off by a hardware switch
 # $network is the name of the Wi‑Fi network
 settings-network-wifi-connected = Connected to { $network }
 settings-network-airplane = Airplane mode
-    .description = Turns off every wireless connection
 settings-network-airplane-hardware = Turned on by a hardware switch
 settings-network-known = Known networks
 settings-network-known-count = { $count ->
@@ -101,7 +107,10 @@ settings-network-proxy = Proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Wi‑Fi networks
+# Heading above the Wi‑Fi networks nearby, apart from the one this computer is connected to
+settings-network-wifi-others = Other networks
+# Title of the dialog with the less used network settings
+settings-network-more = More network settings
 # A network this computer has joined before
 settings-network-wifi-saved = Saved
 settings-network-wifi-enterprise = Sign in with a work or school account
@@ -355,7 +364,6 @@ settings-post-folder-default = Downloads
 settings-post-folder-change = Change
 settings-post-folder-downloads = Use Downloads
 settings-post-devices = Your devices
-settings-post-devices-none = None yet
 # $device is a device's name
 settings-post-remove = Remove { $device }
 settings-post-add = Add a device
@@ -468,6 +476,8 @@ settings-bluetooth-battery = Battery
 settings-bluetooth-address = Address
 settings-bluetooth-autoconnect = Connect automatically
     .description = Whenever it’s nearby
+# Title of the dialog with the less used Bluetooth settings
+settings-bluetooth-more = More Bluetooth settings
 settings-bluetooth-kind-headphones = Headphones
 settings-bluetooth-kind-speaker = Speaker
 settings-bluetooth-kind-mouse = Mouse

@@ -20,6 +20,7 @@ export const commands = {
 	aboutReportProblem: (params: {
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("about_report_problem", params, options),
+	aboutStorage: (options?: CallOptions) => invoke<Storage | null>("about_storage", {}, options),
 	accessibilityScreenReader: (options?: CallOptions) => invoke<boolean>("accessibility_screen_reader", {}, options),
 	accounts: (options?: CallOptions) => invoke<OnlineAccounts>("accounts", {}, options),
 	accountsAnswer: (params: {
@@ -227,6 +228,9 @@ export const commands = {
 	bluetoothDisconnect: (params: {
 		device: string,
 	}, options?: CallOptions) => invoke<null>("bluetooth_disconnect", params, options),
+	bluetoothFollow: (params: {
+		followed: boolean,
+	}, options?: CallOptions) => invoke<Bluetooth>("bluetooth_follow", params, options),
 	bluetoothForget: (params: {
 		device: string,
 	}, options?: CallOptions) => invoke<null>("bluetooth_forget", params, options),
@@ -486,6 +490,9 @@ export const commands = {
 	networkSetWifi: (params: {
 		enabled: boolean,
 	}, options?: CallOptions) => invoke<null>("network_set_wifi", params, options),
+	networkTraffic: (params: {
+		device: string,
+	}, options?: CallOptions) => invoke<Traffic>("network_traffic", params, options),
 	networkVpnImport: (options?: CallOptions) => invoke<boolean>("network_vpn_import", {}, options),
 	networkWireguardAdd: (params: {
 		name: string,
@@ -524,6 +531,7 @@ export const commands = {
 	postStartPairing: (options?: CallOptions) => invoke<string>("post_start_pairing", {}, options),
 	postState: (options?: CallOptions) => invoke<PostState>("post_state", {}, options),
 	postStopPairing: (options?: CallOptions) => invoke<null>("post_stop_pairing", {}, options),
+	powerChargeHistory: (options?: CallOptions) => invoke<number[]>("power_charge_history", {}, options),
 	powerSetChargeLimit: (params: {
 		enabled: boolean,
 	}, options?: CallOptions) => invoke<null>("power_set_charge_limit", params, options),
@@ -813,7 +821,7 @@ export const events = {
 	settingsChanged: (callback: (payload: SettingChange) => void) => listen<SettingChange>("settings.changed", callback),
 	sharingChanged: (callback: (payload: Shared[]) => void) => listen<Shared[]>("sharing.changed", callback),
 	soundChanged: (callback: (payload: SoundSnapshot) => void) => listen<SoundSnapshot>("sound.changed", callback),
-	soundLevel: (callback: (payload: number) => void) => listen<number>("sound.level", callback),
+	soundLevel: (callback: (payload: Level) => void) => listen<Level>("sound.level", callback),
 	updatesActivity: (callback: (payload: Activity) => void) => listen<Activity>("updates.activity", callback),
 	updatesOverview: (callback: (payload: UpdatesOverview) => void) => listen<UpdatesOverview>("updates.overview", callback),
 };
@@ -1586,6 +1594,11 @@ export type Layout = {
 	id: string,
 	name: string,
 	custom: boolean,
+};
+
+export type Level = {
+	direction: Direction,
+	peak: number,
 };
 
 export type Library = {
@@ -2377,6 +2390,11 @@ export type TimeOfDay = string;
 
 export type Tpm = {
 	usable: boolean,
+};
+
+export type Traffic = {
+	received: number,
+	sent: number,
 };
 
 /**  How many bytes of a download arrived, out of how many. */

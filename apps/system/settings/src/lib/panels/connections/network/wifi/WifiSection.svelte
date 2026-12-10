@@ -28,7 +28,8 @@
 	let attempt: string | null = null;
 	let problems = $state<Record<string, string>>({});
 
-	let shown = $derived(wifi.networks.slice(0, COLLAPSED));
+	let others = $derived(wifi.networks.filter((network) => network.state !== 'connected'));
+	let shown = $derived(others.slice(0, COLLAPSED));
 
 	function describe(network: WifiNetwork) {
 		if (problems[network.ssid]) return problems[network.ssid];
@@ -118,7 +119,7 @@
 	</ActionRow>
 {/snippet}
 
-<Section title={t('settings-network-wifi-networks')}>
+<Section title={t('settings-network-wifi-others')}>
 	{#each shown as network (network.ssid)}
 		{@render row(network)}
 	{:else}
@@ -126,16 +127,15 @@
 			<Spinner />
 		</Row>
 	{/each}
-	{#if wifi.networks.length > COLLAPSED}
-		<MoreRow hidden={wifi.networks.length - COLLAPSED} title={t('settings-network-wifi-networks')}>
+	{#if others.length > COLLAPSED}
+		<MoreRow hidden={others.length - COLLAPSED} title={t('settings-network-wifi-others')}>
 			{#snippet children(close)}
-				{#each wifi.networks as network (network.ssid)}
+				{#each others as network (network.ssid)}
 					{@render row(network, close)}
 				{/each}
 			{/snippet}
 		</MoreRow>
 	{/if}
-	<Row title={t('settings-network-hidden')} onclick={() => (joining = {})} />
 </Section>
 
 {#if joining}

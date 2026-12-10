@@ -3,7 +3,6 @@
 settings-display-mirror = Zrkadliť obrazovky
 settings-display-mirror-description = Na každej obrazovke sa zobrazuje rovnaký obraz
 settings-display-mirrored = Zrkadlené obrazovky
-settings-display-display = Obrazovka
 settings-display-apply-failed = Tieto nastavenia nefungovali. Skúste iné usporiadanie.
 settings-display-reset = Obnoviť
 settings-display-apply = Použiť
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Teplota farieb
 
 ## Sound
 
-settings-sound-output = Výstup
-settings-sound-input = Vstup
-settings-sound-device = Zariadenie
 settings-sound-output-device = Výstupné zariadenie
 settings-sound-input-device = Vstupné zariadenie
 settings-sound-connection = Pripojenie
@@ -80,7 +76,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Výstup zvuku aplikácie { $app }
 settings-sound-profiles = Profily zariadení
-settings-sound-profiles-row-description = Vyberte, ako sa má používať každé zvukové zariadenie
 settings-sound-profiles-description = Ako sa používa každé zvukové zariadenie, napríklad stereo alebo priestorový zvuk
 settings-sound-profile-label = Použitie zariadenia { $device }
 settings-sound-profile-off = Vypnuté
@@ -197,7 +192,6 @@ settings-power-device-other = Zariadenie
 ## Power mode
 
 settings-power-mode = Režim napájania
-settings-power-mode-row = Režim
 settings-power-profile-saver = Šetrenie energie
     .description = Pomalší, spotrebuje menej energie
 settings-power-profile-balanced = Vyvážený
@@ -222,15 +216,11 @@ settings-power-backlight-high = Silné
 
 ## Screen and sleep
 
-settings-power-screen = Obrazovka
 settings-power-screen-off = Vypnutie obrazovky
-settings-power-screen-off-description = Keď počítač chvíľu nepoužívate
 settings-power-dim = Stmaviť pri nečinnosti
 settings-power-dim-description = Krátko pred vypnutím obrazovky zníži jas
-settings-power-sleep = Spánok
 settings-power-suspend-plugged-in = Uspať pri pripojení k napájaniu
 settings-power-suspend-inactive = Uspať pri nečinnosti
-settings-power-suspend-description = Uspí počítač, keď sa chvíľu nepoužíva
 settings-power-suspend-battery = Uspať pri napájaní z batérie
 settings-power-button = Tlačidlo napájania
 settings-power-button-suspend = Uspať
@@ -280,7 +270,6 @@ settings-keyboard-lock-notices = Zobrazovať Caps Lock a Num Lock
 settings-keyboard-lock-notices-description = Keď sa niektorý zapne alebo vypne, krátko sa to zobrazí na obrazovke
 settings-keyboard-dictation-on = Zapnuté
 settings-keyboard-dictation-off = Vypnuté
-settings-keyboard-shortcuts-description = Zobrazte a zmeňte skratky alebo pridajte vlastné
 
 ## Copilot key
 

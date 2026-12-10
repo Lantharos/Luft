@@ -63,7 +63,6 @@ settings-network-wifi = Wi-Fi
 settings-network-wifi-hardware-off = Kytketty pois laitekytkimellä
 settings-network-wifi-connected = Yhdistetty verkkoon { $network }
 settings-network-airplane = Lentokonetila
-    .description = Katkaisee kaikki langattomat yhteydet
 settings-network-airplane-hardware = Otettu käyttöön laitekytkimellä
 settings-network-known = Tunnetut verkot
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Välityspalvelin
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Wi-Fi-verkot
 settings-network-wifi-saved = Tallennettu
 settings-network-wifi-enterprise = Kirjaudu työpaikan tai koulun tilillä
 settings-network-wifi-connect-failed = Tähän verkkoon ei voitu yhdistää

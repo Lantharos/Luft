@@ -12,7 +12,6 @@ settings-protection-set-up = Nustatyti
 
 settings-privacy-screen-lock = Ekrano užrakinimas
 settings-privacy-screen-off = Ekrano išjungimas
-settings-privacy-screen-off-hint = Nustatoma skyriuje „{ $page }“
 settings-privacy-screen-off-after = Po: { $duration }
 settings-privacy-screen-off-never = Niekada
 settings-privacy-lock-when-off = Užrakinti ekraną, kai jis išsijungia
@@ -139,7 +138,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

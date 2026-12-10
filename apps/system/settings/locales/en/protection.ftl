@@ -27,8 +27,6 @@ settings-protection-set-up = Set up
 
 settings-privacy-screen-lock = Screen lock
 settings-privacy-screen-off = Screen turns off
-# $page is the name of the Settings page with the power options
-settings-privacy-screen-off-hint = Set in { $page }
 # $duration is a length of time, such as "5 minutes"
 settings-privacy-screen-off-after = After { $duration }
 settings-privacy-screen-off-never = Never
@@ -560,7 +558,6 @@ settings-remote-login-disconnect-description = Their connection ends right away,
 ## Screen and input sharing
 
 settings-sharing = Screen and input sharing
-settings-sharing-description = Apps that may see your screen or use your mouse and keyboard
 settings-sharing-apps = Apps with access
 settings-sharing-empty = No app has access. Apps ask the first time they need to.
 settings-sharing-can-screen = Can see your screen
@@ -612,3 +609,8 @@ settings-security-secure-boot-off-description = Your drive is encrypted, but Sec
 ## Unlocking by itself while Secure Boot is off
 
 settings-encryption-chip-needs-secure-boot = Turn on Secure Boot in your computer’s firmware settings to let this computer unlock by itself
+
+## Privacy and security page
+
+# Title of the dialog with the less used privacy settings
+settings-privacy-more = More privacy settings

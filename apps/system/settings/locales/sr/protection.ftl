@@ -12,7 +12,6 @@ settings-protection-set-up = Подеси
 
 settings-privacy-screen-lock = Закључавање екрана
 settings-privacy-screen-off = Екран се искључује
-settings-privacy-screen-off-hint = Подешава се у одељку { $page }
 settings-privacy-screen-off-after = { $duration } неактивности
 settings-privacy-screen-off-never = Никад
 settings-privacy-lock-when-off = Закључај екран кад се искључи
@@ -130,7 +129,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

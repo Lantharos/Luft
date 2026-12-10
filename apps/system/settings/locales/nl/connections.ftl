@@ -63,7 +63,6 @@ settings-network-wifi = Wifi
 settings-network-wifi-hardware-off = Uitgeschakeld met een hardwareschakelaar
 settings-network-wifi-connected = Verbonden met { $network }
 settings-network-airplane = Vliegtuigmodus
-    .description = Schakelt alle draadloze verbindingen uit
 settings-network-airplane-hardware = Ingeschakeld met een hardwareschakelaar
 settings-network-known = Bekende netwerken
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Wifi-netwerken
 settings-network-wifi-saved = Opgeslagen
 settings-network-wifi-enterprise = Aanmelden met een account van werk of school
 settings-network-wifi-connect-failed = Kan geen verbinding maken met dit netwerk

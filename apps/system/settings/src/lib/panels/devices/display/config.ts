@@ -197,3 +197,11 @@ export function toLogical(draft: Draft): Logical[] {
 		monitors: [place(output)]
 	}));
 }
+
+export const variableRefreshOffered = (state: Displays, draft: Draft, output: Output) =>
+	!draft.mirrored && output.enabled && hasVariant(monitorOf(state, output.connector), modeOf(state, output));
+
+export const touchTaskbarOffered = (state: Displays, draft: Draft, output: Output) =>
+	!draft.mirrored &&
+	!monitorOf(state, output.connector).builtin &&
+	state.logical.some((logical) => logical.directInput && logical.monitors.includes(output.connector));

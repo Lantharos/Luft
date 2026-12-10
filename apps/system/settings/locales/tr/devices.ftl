@@ -3,7 +3,6 @@
 settings-display-mirror = Ekranları yansıt
 settings-display-mirror-description = Her ekranda aynı görüntüyü gösterir
 settings-display-mirrored = Yansıtılan ekranlar
-settings-display-display = Ekran
 settings-display-apply-failed = Bu ayarlar işe yaramadı. Farklı bir düzen deneyin.
 settings-display-reset = Sıfırla
 settings-display-apply = Uygula
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Sıcaklık
 
 ## Sound
 
-settings-sound-output = Çıkış
-settings-sound-input = Giriş
-settings-sound-device = Cihaz
 settings-sound-output-device = Çıkış cihazı
 settings-sound-input-device = Giriş cihazı
 settings-sound-connection = Bağlantı
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = { $app } uygulamasının çıkışı
 settings-sound-profiles = Cihaz profilleri
-settings-sound-profiles-row-description = Her ses cihazının nasıl kullanılacağını seçin
 settings-sound-profiles-description = Her ses cihazının nasıl kullanılacağı, örneğin stereo ya da çevresel ses
 settings-sound-profile-label = { $device } kullanım biçimi
 settings-sound-profile-off = Kapalı
@@ -185,7 +180,6 @@ settings-power-device-other = Cihaz
 ## Power mode
 
 settings-power-mode = Güç modu
-settings-power-mode-row = Mod
 settings-power-profile-saver = Güç tasarrufu
     .description = Daha yavaş, daha az güç harcar
 settings-power-profile-balanced = Dengeli
@@ -210,15 +204,11 @@ settings-power-backlight-high = Yüksek
 
 ## Screen and sleep
 
-settings-power-screen = Ekran
 settings-power-screen-off = Ekranın kapanma süresi
-settings-power-screen-off-description = Bilgisayarı bir süre kullanmadığınızda
 settings-power-dim = Kullanılmadığında karart
 settings-power-dim-description = Ekran kapanmadan kısa süre önce parlaklığı düşürür
-settings-power-sleep = Uyku
 settings-power-suspend-plugged-in = Prize takılıyken uyku
 settings-power-suspend-inactive = Kullanılmadığında uyku
-settings-power-suspend-description = Bir süre kullanılmayan bilgisayarı uyku moduna alır
 settings-power-suspend-battery = Pil gücündeyken uyku
 settings-power-button = Güç düğmesi
 settings-power-button-suspend = Uyku
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Caps Lock ve Num Lock durumunu göster
 settings-keyboard-lock-notices-description = Biri açılıp kapandığında ekranda kısa süre gösterir
 settings-keyboard-dictation-on = Açık
 settings-keyboard-dictation-off = Kapalı
-settings-keyboard-shortcuts-description = Kısayolları görün ve değiştirin ya da kendi kısayollarınızı ekleyin
 
 ## Copilot key
 

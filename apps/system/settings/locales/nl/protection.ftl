@@ -12,7 +12,6 @@ settings-protection-set-up = Instellen
 
 settings-privacy-screen-lock = Schermvergrendeling
 settings-privacy-screen-off = Scherm gaat uit
-settings-privacy-screen-off-hint = In te stellen bij { $page }
 settings-privacy-screen-off-after = Na { $duration }
 settings-privacy-screen-off-never = Nooit
 settings-privacy-lock-when-off = Scherm vergrendelen als het uitgaat
@@ -129,7 +128,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

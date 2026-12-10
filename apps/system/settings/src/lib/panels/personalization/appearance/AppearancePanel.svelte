@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { Toast } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import WallpaperPage from '../wallpaper/WallpaperPage.svelte';
 	import ColorsPage from './colors/ColorsPage.svelte';

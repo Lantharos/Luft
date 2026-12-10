@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Wyłączono przełącznikiem sprzętowym
 settings-network-wifi-connected = Połączono z siecią { $network }
 settings-network-airplane = Tryb samolotowy
-    .description = Wyłącza wszystkie połączenia bezprzewodowe
 settings-network-airplane-hardware = Włączono przełącznikiem sprzętowym
 settings-network-known = Znane sieci
 settings-network-known-count = { $count ->
@@ -83,7 +82,6 @@ settings-network-proxy = Serwer proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Sieci Wi‑Fi
 settings-network-wifi-saved = Zapisana
 settings-network-wifi-enterprise = Zaloguj się kontem służbowym lub szkolnym
 settings-network-wifi-connect-failed = Nie udało się połączyć z tą siecią

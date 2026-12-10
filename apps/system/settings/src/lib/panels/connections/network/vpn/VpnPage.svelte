@@ -5,7 +5,7 @@
 	import Shield from '@luft/symbols/icons/shield';
 	import { t } from '@luft/i18n';
 	import { errorText, IconButton, Row, Section, Spinner, Switch } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { waitForPerson, type Vpn } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
 	import type { Target } from '../connection/profile';

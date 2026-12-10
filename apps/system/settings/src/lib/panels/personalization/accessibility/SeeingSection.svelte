@@ -1,6 +1,10 @@
 <script lang="ts">
+	import MoveHorizontal from '@luft/symbols/icons/move-horizontal';
+	import Pause from '@luft/symbols/icons/pause';
+	import Sparkles from '@luft/symbols/icons/sparkles';
+	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { t } from '@luft/i18n';
-	import { Row, Section, Segmented, Select, Slider, Switch } from '@luft/ui';
+	import { Row, Section, Select, Slider, Switch } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { cursorSizes } from '../appearance/cursors/sizes';
@@ -30,6 +34,8 @@
 
 	type Motion = 'full' | 'reduced' | 'off';
 
+	const MOTION_ICONS = { full: Sparkles, reduced: MoveHorizontal, off: Pause };
+
 	let readerInstalled = $state(false);
 	let motion = $derived<Motion>(
 		!(desktop.values['enable-animations'] ?? true) ? 'off' : a11y.values['reduced-motion'] === 'reduce' ? 'reduced' : 'full'
@@ -52,6 +58,13 @@
 
 	void commands.accessibilityScreenReader().then((installed) => (readerInstalled = installed));
 </script>
+
+<OptionTiles title={t('settings-accessibility-motion')} options={motions} value={motion} onchange={chooseMotion}>
+	{#snippet visual(option)}
+		{@const Icon = MOTION_ICONS[option.value]}
+		<Icon size={26} />
+	{/snippet}
+</OptionTiles>
 
 <Section title={t('settings-accessibility-seeing')}>
 	{#if readerInstalled}
@@ -91,9 +104,6 @@
 	</Row>
 	<Row title={t('settings-accessibility-high-contrast')}>
 		<Switch label={t('settings-accessibility-high-contrast')} checked={a11y.values['high-contrast'] ?? false} onchange={(on) => a11y.set('high-contrast', on)} />
-	</Row>
-	<Row title={t('settings-accessibility-motion')} description={t('settings-accessibility-motion-description')}>
-		<Segmented label={t('settings-accessibility-motion')} options={motions} value={motion} onchange={chooseMotion} />
 	</Row>
 	<Row title={t('settings-accessibility-cursor-size')}>
 		<Select label={t('settings-accessibility-cursor-size')} options={sizes} value={desktop.values['cursor-size'] ?? 24} onchange={(size) => desktop.set('cursor-size', size)} />

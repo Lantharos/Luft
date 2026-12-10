@@ -3,14 +3,6 @@
 settings-search = Ieškoti nustatymų
 settings-search-empty = Nieko nerasta.
 
-## Sidebar groups
-
-settings-group-connections = Ryšiai
-settings-group-devices = Įrenginiai
-settings-group-look = Išvaizda ir pojūtis
-settings-group-protection = Apsauga
-settings-group-system = Sistema
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Maitinimas

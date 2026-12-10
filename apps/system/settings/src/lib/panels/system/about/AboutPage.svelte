@@ -5,7 +5,7 @@
 	import { commands } from '#lib/bindings.js';
 	import type { About, OtherSystem } from '#lib/bindings.js';
 	import HeroCard from '#lib/components/HeroCard.svelte';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { binaryBytes } from '#lib/format.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { builtOn, versionLabel } from '../version';

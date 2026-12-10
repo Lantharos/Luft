@@ -3,7 +3,6 @@
 settings-display-mirror = Peilaa näytöt
 settings-display-mirror-description = Näyttää saman kuvan kaikissa näytöissä
 settings-display-mirrored = Peilatut näytöt
-settings-display-display = Näyttö
 settings-display-apply-failed = Nämä asetukset eivät toimineet. Kokeile toisenlaisia asetuksia.
 settings-display-reset = Palauta
 settings-display-apply = Käytä
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Lämpimyys
 
 ## Sound
 
-settings-sound-output = Ulostulo
-settings-sound-input = Sisääntulo
-settings-sound-device = Laite
 settings-sound-output-device = Ulostulolaite
 settings-sound-input-device = Sisääntulolaite
 settings-sound-connection = Liitäntä
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = { $app } -sovelluksen ulostulo
 settings-sound-profiles = Laiteprofiilit
-settings-sound-profiles-row-description = Valitse, miten kutakin äänilaitetta käytetään
 settings-sound-profiles-description = Kunkin äänilaitteen käyttötapa, kuten stereo tai tilaääni
 settings-sound-profile-label = { $device } -laitteen käyttötapa
 settings-sound-profile-off = Pois
@@ -185,7 +180,6 @@ settings-power-device-other = Laite
 ## Power mode
 
 settings-power-mode = Virtatila
-settings-power-mode-row = Tila
 settings-power-profile-saver = Virransäästö
     .description = Hitaampi, kuluttaa vähemmän virtaa
 settings-power-profile-balanced = Tasapainotettu
@@ -210,15 +204,11 @@ settings-power-backlight-high = Korkea
 
 ## Screen and sleep
 
-settings-power-screen = Näyttö
 settings-power-screen-off = Näytön sammutus
-settings-power-screen-off-description = Kun tietokonetta ei ole käytetty hetkeen
 settings-power-dim = Himmennä käyttämättömänä
 settings-power-dim-description = Vähentää kirkkautta hetkeä ennen kuin näyttö sammuu
-settings-power-sleep = Lepotila
 settings-power-suspend-plugged-in = Lepotila verkkovirralla
 settings-power-suspend-inactive = Lepotila käyttämättömänä
-settings-power-suspend-description = Siirtää tietokoneen lepotilaan, kun sitä ei ole käytetty hetkeen
 settings-power-suspend-battery = Lepotila akkuvirralla
 settings-power-button = Virtapainike
 settings-power-button-suspend = Lepotila
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Näytä Caps Lock ja Num Lock
 settings-keyboard-lock-notices-description = Näyttää hetken ilmoituksen, kun jompikumpi kytkeytyy päälle tai pois
 settings-keyboard-dictation-on = Päällä
 settings-keyboard-dictation-off = Pois
-settings-keyboard-shortcuts-description = Katso ja muuta pikanäppäimiä tai lisää omia
 
 ## Copilot key
 

@@ -12,7 +12,6 @@ settings-protection-set-up = Configurează
 
 settings-privacy-screen-lock = Blocarea ecranului
 settings-privacy-screen-off = Oprirea ecranului
-settings-privacy-screen-off-hint = Se setează în { $page }
 settings-privacy-screen-off-after = După { $duration }
 settings-privacy-screen-off-never = Niciodată
 settings-privacy-lock-when-off = Blochează ecranul când se oprește
@@ -134,7 +133,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

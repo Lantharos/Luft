@@ -12,7 +12,6 @@ settings-protection-set-up = Configurar
 
 settings-privacy-screen-lock = Bloqueio do ecrã
 settings-privacy-screen-off = O ecrã desliga-se
-settings-privacy-screen-off-hint = Definido em { $page }
 settings-privacy-screen-off-after = Após { $duration }
 settings-privacy-screen-off-never = Nunca
 settings-privacy-lock-when-off = Bloquear o ecrã quando se desliga
@@ -129,7 +128,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

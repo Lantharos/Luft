@@ -3,14 +3,6 @@
 settings-search = Kërko te cilësimet
 settings-search-empty = Asgjë nuk përputhet me këtë.
 
-## Sidebar groups
-
-settings-group-connections = Lidhjet
-settings-group-devices = Pajisjet
-settings-group-look = Pamja dhe ndjesia
-settings-group-protection = Mbrojtja
-settings-group-system = Sistemi
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Energjia

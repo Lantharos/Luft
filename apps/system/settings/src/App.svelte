@@ -2,8 +2,8 @@
 	import { onMount } from 'svelte';
 	import { appWindow } from '@lantharos/sabine';
 	import { appearance, GlassShell } from '@luft/ui';
-	import PanelStage from '#lib/components/PanelStage.svelte';
-	import Sidebar from '#lib/components/Sidebar.svelte';
+	import PanelStage from '#lib/components/shell/PanelStage.svelte';
+	import Sidebar from '#lib/components/shell/Sidebar.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 
 	onMount(() => {

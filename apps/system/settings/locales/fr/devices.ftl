@@ -3,7 +3,6 @@
 settings-display-mirror = Dupliquer les écrans
 settings-display-mirror-description = Affiche la même image sur tous les écrans
 settings-display-mirrored = Écrans dupliqués
-settings-display-display = Écran
 settings-display-apply-failed = Ces paramètres n’ont pas fonctionné. Essayez une autre configuration.
 settings-display-reset = Réinitialiser
 settings-display-apply = Appliquer
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Chaleur
 
 ## Sound
 
-settings-sound-output = Sortie
-settings-sound-input = Entrée
-settings-sound-device = Appareil
 settings-sound-output-device = Appareil de sortie
 settings-sound-input-device = Appareil d’entrée
 settings-sound-connection = Connexion
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Sortie audio pour { $app }
 settings-sound-profiles = Profils des appareils
-settings-sound-profiles-row-description = Choisir l’utilisation de chaque appareil audio
 settings-sound-profiles-description = Utilisation de chaque appareil audio, par exemple en stéréo ou en son surround
 settings-sound-profile-label = Profil pour { $device }
 settings-sound-profile-off = Désactivé
@@ -185,7 +180,6 @@ settings-power-device-other = Appareil
 ## Power mode
 
 settings-power-mode = Mode d’alimentation
-settings-power-mode-row = Mode
 settings-power-profile-saver = Économie d’énergie
     .description = Plus lent, consomme moins d’énergie
 settings-power-profile-balanced = Équilibré
@@ -210,15 +204,11 @@ settings-power-backlight-high = Élevé
 
 ## Screen and sleep
 
-settings-power-screen = Écran
 settings-power-screen-off = Éteindre l’écran après
-settings-power-screen-off-description = Quand vous n’avez pas utilisé l’ordinateur depuis un moment
 settings-power-dim = Assombrir en cas d’inactivité
 settings-power-dim-description = Réduit la luminosité peu avant l’extinction de l’écran
-settings-power-sleep = Veille
 settings-power-suspend-plugged-in = Mettre en veille sur secteur
 settings-power-suspend-inactive = Mettre en veille en cas d’inactivité
-settings-power-suspend-description = Met l’ordinateur en veille après un moment sans utilisation
 settings-power-suspend-battery = Mettre en veille sur batterie
 settings-power-button = Bouton d’alimentation
 settings-power-button-suspend = Mettre en veille
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Afficher Verr. Maj et Verr. Num
 settings-keyboard-lock-notices-description = S’affiche brièvement à l’écran quand l’une de ces touches est activée ou désactivée
 settings-keyboard-dictation-on = Activée
 settings-keyboard-dictation-off = Désactivée
-settings-keyboard-shortcuts-description = Consultez et modifiez les raccourcis, ou ajoutez les vôtres
 
 ## Copilot key
 

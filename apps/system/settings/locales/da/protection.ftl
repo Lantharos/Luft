@@ -12,7 +12,6 @@ settings-protection-set-up = Konfigurer
 
 settings-privacy-screen-lock = Skærmlås
 settings-privacy-screen-off = Skærmen slukkes
-settings-privacy-screen-off-hint = Indstilles under { $page }
 settings-privacy-screen-off-after = Efter { $duration }
 settings-privacy-screen-off-never = Aldrig
 settings-privacy-lock-when-off = Lås skærmen, når den slukkes
@@ -129,7 +128,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

@@ -17,6 +17,7 @@ pub const CHANGED: BridgeEvent<Bluetooth> = BridgeEvent::new("bluetooth.changed"
 const OBJECT_MANAGER: &str = "org.freedesktop.DBus.ObjectManager";
 
 static OPEN: AtomicBool = AtomicBool::new(false);
+static FOLLOWED: AtomicBool = AtomicBool::new(false);
 static STARTED: OnceLock<()> = OnceLock::new();
 
 pub fn open(events: &Events) {
@@ -26,6 +27,11 @@ pub fn open(events: &Events) {
 
 pub fn close() {
     OPEN.store(false, Ordering::Relaxed);
+}
+
+pub fn follow(events: &Events, followed: bool) {
+    FOLLOWED.store(followed, Ordering::Relaxed);
+    STARTED.get_or_init(|| start(events.clone()));
 }
 
 async fn bluez() -> Result<impl Stream<Item = ()>, String> {
@@ -55,11 +61,12 @@ fn start(events: Events) {
             rfkill::changes()
         ));
         while objects::settle(&mut changes).await {
-            if !OPEN.load(Ordering::Relaxed) {
+            let open = OPEN.load(Ordering::Relaxed);
+            if !open && !FOLLOWED.load(Ordering::Relaxed) {
                 continue;
             }
             if let Ok(bluetooth) = super::bluetooth().await {
-                if let Some(adapter) = &bluetooth.adapter {
+                if open && let Some(adapter) = &bluetooth.adapter {
                     actions::browse(adapter).await;
                 }
                 events.emit(CHANGED, bluetooth);

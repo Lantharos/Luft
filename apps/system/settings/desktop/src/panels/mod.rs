@@ -16,6 +16,7 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     let window = connections::network::register(window, events);
     let window = connections::bluetooth::register(window, events);
     let window = connections::post::register(window);
+    let window = connections::traffic::register(window);
     let window = devices::display::register(window, events);
     let window = devices::sound::register(window, events);
     let window = devices::power::register(window, events);

@@ -47,7 +47,7 @@ When the owner continues from **Protect your files**, setup calls the installer'
 - trustd runs it at the lowest CPU and I/O priority. It doesn't wait for mains power: the sooner the old key is gone, the better.
 - LUKS2 keeps a checksummed journal of the area it's rewriting, so a power cut loses nothing. The next start opens the disk in both keys, finishes the interrupted area and trustd carries on, with the key the startup image opened the disk with, which it leaves in root's kernel keyring for trustd's units.
 
-`Disk` on `com.lantharos.Trust1` says `NewKey` is `underway` with `NewKeyProgress`, or `waiting` when it carries on after a restart, and Settings shows it under Security. The unlock settings there wait until it's done.
+`Disk` on `com.lantharos.Trust1` says `NewKey` is `underway` with `NewKeyProgress`, or `waiting` when it carries on after a restart, and Settings shows it under Privacy and security. The unlock settings there wait until it's done.
 
 ## Erasing
 

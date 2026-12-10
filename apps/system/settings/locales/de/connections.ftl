@@ -63,7 +63,6 @@ settings-network-wifi = WLAN
 settings-network-wifi-hardware-off = Mit einem Hardwareschalter ausgeschaltet
 settings-network-wifi-connected = Verbunden mit { $network }
 settings-network-airplane = Flugzeugmodus
-    .description = Schaltet alle drahtlosen Verbindungen aus
 settings-network-airplane-hardware = Mit einem Hardwareschalter eingeschaltet
 settings-network-known = Bekannte Netzwerke
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = WLAN-Netzwerke
 settings-network-wifi-saved = Gespeichert
 settings-network-wifi-enterprise = Mit Arbeits- oder Schulkonto anmelden
 settings-network-wifi-connect-failed = Verbindung mit diesem Netzwerk fehlgeschlagen

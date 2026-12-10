@@ -3,7 +3,6 @@
 settings-display-mirror = Beeldschermen dupliceren
 settings-display-mirror-description = Toont hetzelfde beeld op elk beeldscherm
 settings-display-mirrored = Gedupliceerde beeldschermen
-settings-display-display = Beeldscherm
 settings-display-apply-failed = Deze instellingen werkten niet. Probeer een andere opstelling.
 settings-display-reset = Herstellen
 settings-display-apply = Toepassen
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Warmte
 
 ## Sound
 
-settings-sound-output = Uitvoer
-settings-sound-input = Invoer
-settings-sound-device = Apparaat
 settings-sound-output-device = Uitvoerapparaat
 settings-sound-input-device = Invoerapparaat
 settings-sound-connection = Aansluiting
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = { $app } afspelen via
 settings-sound-profiles = Apparaatprofielen
-settings-sound-profiles-row-description = Kies hoe elk geluidsapparaat wordt gebruikt
 settings-sound-profiles-description = Hoe elk geluidsapparaat wordt gebruikt, zoals stereo of surround
 settings-sound-profile-label = Gebruik van { $device }
 settings-sound-profile-off = Uit
@@ -185,7 +180,6 @@ settings-power-device-other = Apparaat
 ## Power mode
 
 settings-power-mode = Energiemodus
-settings-power-mode-row = Modus
 settings-power-profile-saver = Energiebesparing
     .description = Langzamer, en verbruikt minder energie
 settings-power-profile-balanced = Gebalanceerd
@@ -210,15 +204,11 @@ settings-power-backlight-high = Hoog
 
 ## Screen and sleep
 
-settings-power-screen = Scherm
 settings-power-screen-off = Scherm uitschakelen na
-settings-power-screen-off-description = Wanneer je de computer een tijdje niet hebt gebruikt
 settings-power-dim = Dimmen bij inactiviteit
 settings-power-dim-description = Verlaagt de helderheid kort voordat het scherm uitgaat
-settings-power-sleep = Slaapstand
 settings-power-suspend-plugged-in = Slaapstand wanneer aangesloten
 settings-power-suspend-inactive = Slaapstand bij inactiviteit
-settings-power-suspend-description = Zet de computer in de slaapstand als hij een tijdje niet wordt gebruikt
 settings-power-suspend-battery = Slaapstand op batterij
 settings-power-button = Aan/uit-knop
 settings-power-button-suspend = Slaapstand
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Caps Lock en Num Lock tonen
 settings-keyboard-lock-notices-description = Toont kort op het scherm wanneer een van beide aan- of uitgaat
 settings-keyboard-dictation-on = Aan
 settings-keyboard-dictation-off = Uit
-settings-keyboard-shortcuts-description = Sneltoetsen bekijken en wijzigen, of je eigen toevoegen
 
 ## Copilot key
 

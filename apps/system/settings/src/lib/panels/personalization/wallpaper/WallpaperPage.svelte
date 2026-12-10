@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { Section } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { useWallpaperChoice } from './choice.svelte';
 	import WallpaperGrid from './grid/WallpaperGrid.svelte';
 	import { wallpaperLibrary } from './library.svelte';

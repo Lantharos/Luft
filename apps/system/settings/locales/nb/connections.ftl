@@ -63,7 +63,6 @@ settings-network-wifi = Wi-Fi
 settings-network-wifi-hardware-off = Slått av med en maskinvarebryter
 settings-network-wifi-connected = Koblet til { $network }
 settings-network-airplane = Flymodus
-    .description = Slår av alle trådløse tilkoblinger
 settings-network-airplane-hardware = Slått på med en maskinvarebryter
 settings-network-known = Kjente nettverk
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Wi-Fi-nettverk
 settings-network-wifi-saved = Lagret
 settings-network-wifi-enterprise = Logg inn med en jobb- eller skolekonto
 settings-network-wifi-connect-failed = Kunne ikke koble til dette nettverket

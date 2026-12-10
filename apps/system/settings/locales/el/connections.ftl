@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Απενεργοποιήθηκε από διακόπτη υλικού
 settings-network-wifi-connected = Συνδεδεμένο στο { $network }
 settings-network-airplane = Λειτουργία πτήσης
-    .description = Απενεργοποιεί όλες τις ασύρματες συνδέσεις
 settings-network-airplane-hardware = Ενεργοποιήθηκε από διακόπτη υλικού
 settings-network-known = Γνωστά δίκτυα
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Διακομιστής μεσολάβησης
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Δίκτυα Wi‑Fi
 settings-network-wifi-saved = Αποθηκευμένο
 settings-network-wifi-enterprise = Σύνδεση με λογαριασμό εργασίας ή σχολείου
 settings-network-wifi-connect-failed = Δεν ήταν δυνατή η σύνδεση σε αυτό το δίκτυο

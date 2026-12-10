@@ -6,7 +6,7 @@
 	import { ConfirmDialog, errorText, Row, Section, Switch } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { RemoteLogin } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import AccountsSection from './AccountsSection.svelte';
 	import ConnectSection from './ConnectSection.svelte';

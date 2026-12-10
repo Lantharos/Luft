@@ -3,14 +3,6 @@
 settings-search = Αναζήτηση ρυθμίσεων
 settings-search-empty = Δεν βρέθηκε τίποτα.
 
-## Sidebar groups
-
-settings-group-connections = Συνδέσεις
-settings-group-devices = Συσκευές
-settings-group-look = Εμφάνιση και αίσθηση
-settings-group-protection = Προστασία
-settings-group-system = Σύστημα
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Ενέργεια

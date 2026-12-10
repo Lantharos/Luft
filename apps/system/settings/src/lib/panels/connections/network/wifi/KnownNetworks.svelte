@@ -2,7 +2,7 @@
 	import Settings from '@luft/symbols/icons/settings';
 	import { t } from '@luft/i18n';
 	import { errorText, IconButton, Row, Section, Segmented, Spinner } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { waitForPerson, type Known, type Network, type NetworkType } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
 	import type { Target } from '../connection/profile';

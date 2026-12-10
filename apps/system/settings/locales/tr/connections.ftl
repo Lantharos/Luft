@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Donanım anahtarıyla kapatıldı
 settings-network-wifi-connected = Bağlı: { $network }
 settings-network-airplane = Uçak modu
-    .description = Tüm kablosuz bağlantıları kapatır
 settings-network-airplane-hardware = Donanım anahtarıyla açıldı
 settings-network-known = Bilinen ağlar
 settings-network-known-count = { $count ->
@@ -81,7 +80,6 @@ settings-network-proxy = Ara sunucu
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Wi‑Fi ağları
 settings-network-wifi-saved = Kayıtlı
 settings-network-wifi-enterprise = İş ya da okul hesabıyla oturum açın
 settings-network-wifi-connect-failed = Bu ağa bağlanılamadı

@@ -12,7 +12,6 @@ settings-protection-set-up = Kur
 
 settings-privacy-screen-lock = Ekran kilidi
 settings-privacy-screen-off = Ekranın kapanması
-settings-privacy-screen-off-hint = { $page } bölümünden ayarlanır
 settings-privacy-screen-off-after = { $duration } sonra
 settings-privacy-screen-off-never = Hiçbir zaman
 settings-privacy-lock-when-off = Ekran kapanınca kilitle
@@ -129,7 +128,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

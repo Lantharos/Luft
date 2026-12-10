@@ -11,7 +11,8 @@ const TITLE = /title=\{t\('([a-z0-9-]+)'/g;
 const TAG = /<([A-Z][A-Za-z]*)\b/g;
 const TITLED = new Set(['Row', 'ActionRow', 'Section', 'SubPage', 'DelayRow']);
 
-const FOLDERS: [string, PageId][] = [
+const FOLDERS: [string, PageId | null][] = [
+	['home', null],
 	['connections/network/wifi', 'network/wifi'],
 	['connections/network/ethernet', 'network/ethernet'],
 	['connections/network/vpn', 'network/vpn'],
@@ -29,6 +30,7 @@ const FOLDERS: [string, PageId][] = [
 	['devices/input', 'input'],
 	['devices/pen', 'pen'],
 	['devices/printers', 'printers'],
+	['devices', 'input'],
 	['personalization/appearance/colors', 'appearance/colors'],
 	['personalization/appearance/taskbar/gust', 'appearance/taskbar/gust'],
 	['personalization/appearance/taskbar/more', 'appearance/taskbar/more'],
@@ -44,6 +46,7 @@ const FOLDERS: [string, PageId][] = [
 	['protection/security/keyring', 'security/keyring'],
 	['protection/security/remote', 'security/remote-login'],
 	['protection/security', 'security'],
+	['protection', 'privacy'],
 	['system/apps', 'apps'],
 	['system/accounts/login', 'accounts/login'],
 	['system/accounts/online', 'accounts/add'],
@@ -61,7 +64,7 @@ function sources(folder: string): string[] {
 	});
 }
 
-function pageOf(file: string): PageId {
+function pageOf(file: string): PageId | null {
 	const path = relative(PANELS, file);
 	const found = FOLDERS.find(([folder]) => path.startsWith(`${folder}/`));
 	if (!found) throw new Error(`${path} belongs to no Settings page, so search can't find its settings. Add its folder to rows.ts.`);
@@ -77,6 +80,7 @@ function rows() {
 	const seen = new Set<string>();
 	return sources(PANELS).flatMap((file) => {
 		const page = pageOf(file);
+		if (!page) return [];
 		return titles(readFileSync(file, 'utf8'))
 			.filter((title) => !seen.has(`${page} ${title}`) && seen.add(`${page} ${title}`))
 			.map((title) => ({ page, title }));

@@ -3,7 +3,6 @@
 settings-display-mirror = Spegl skjermar
 settings-display-mirror-description = Viser same bilete på alle skjermar
 settings-display-mirrored = Spegla skjermar
-settings-display-display = Skjerm
 settings-display-apply-failed = Desse innstillingane fungerte ikkje. Prøv eit anna oppsett.
 settings-display-reset = Tilbakestill
 settings-display-apply = Bruk
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Varme
 
 ## Sound
 
-settings-sound-output = Utgang
-settings-sound-input = Inngang
-settings-sound-device = Eining
 settings-sound-output-device = Utgangseining
 settings-sound-input-device = Inngangseining
 settings-sound-connection = Tilkopling
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Spel av { $app } på
 settings-sound-profiles = Einingsprofilar
-settings-sound-profiles-row-description = Vel korleis kvar lydeining blir brukt
 settings-sound-profiles-description = Korleis kvar lydeining blir brukt, til dømes stereo eller surround
 settings-sound-profile-label = Korleis { $device } blir brukt
 settings-sound-profile-off = Av
@@ -185,7 +180,6 @@ settings-power-device-other = Eining
 ## Power mode
 
 settings-power-mode = Straummodus
-settings-power-mode-row = Modus
 settings-power-profile-saver = Straumsparing
     .description = Tregare, og brukar mindre straum
 settings-power-profile-balanced = Balansert
@@ -210,15 +204,11 @@ settings-power-backlight-high = Høgt
 
 ## Screen and sleep
 
-settings-power-screen = Skjerm
 settings-power-screen-off = Slå av skjermen etter
-settings-power-screen-off-description = Når du ikkje har brukt datamaskinen på ei stund
 settings-power-dim = Demp ved inaktivitet
 settings-power-dim-description = Senkar lysstyrken litt før skjermen blir slått av
-settings-power-sleep = Kvilemodus
 settings-power-suspend-plugged-in = Kvilemodus når kopla til straum
 settings-power-suspend-inactive = Kvilemodus ved inaktivitet
-settings-power-suspend-description = Set datamaskinen i kvilemodus etter ei stund utan bruk
 settings-power-suspend-battery = Kvilemodus på batteri
 settings-power-button = Av/på-knapp
 settings-power-button-suspend = Kvilemodus
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Vis Caps Lock og Num Lock
 settings-keyboard-lock-notices-description = Blir vist kort på skjermen når ein av dei blir slått på eller av
 settings-keyboard-dictation-on = På
 settings-keyboard-dictation-off = Av
-settings-keyboard-shortcuts-description = Sjå og endre snarvegar, eller legg til dine eigne
 
 ## Copilot key
 

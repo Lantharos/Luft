@@ -3,7 +3,6 @@
 settings-display-mirror = Pasqyro ekranet
 settings-display-mirror-description = Shfaq të njëjtën pamje në çdo ekran
 settings-display-mirrored = Ekranet e pasqyruara
-settings-display-display = Ekrani
 settings-display-apply-failed = Këto cilësime nuk funksionuan. Provo një konfigurim tjetër.
 settings-display-reset = Rivendos
 settings-display-apply = Zbato
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Ngrohtësia
 
 ## Sound
 
-settings-sound-output = Dalja
-settings-sound-input = Hyrja
-settings-sound-device = Pajisja
 settings-sound-output-device = Pajisja e daljes
 settings-sound-input-device = Pajisja e hyrjes
 settings-sound-connection = Lidhja
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Dalja për { $app }
 settings-sound-profiles = Profilet e pajisjeve
-settings-sound-profiles-row-description = Zgjidh si përdoret secila pajisje zëri
 settings-sound-profiles-description = Si përdoret secila pajisje zëri, p.sh. stereo ose surround
 settings-sound-profile-label = Si përdoret { $device }
 settings-sound-profile-off = Joaktive
@@ -185,7 +180,6 @@ settings-power-device-other = Pajisja
 ## Power mode
 
 settings-power-mode = Regjimi i energjisë
-settings-power-mode-row = Regjimi
 settings-power-profile-saver = Kursim energjie
     .description = Më i ngadaltë dhe harxhon më pak energji
 settings-power-profile-balanced = I balancuar
@@ -210,15 +204,11 @@ settings-power-backlight-high = I lartë
 
 ## Screen and sleep
 
-settings-power-screen = Ekrani
 settings-power-screen-off = Fik ekranin pas
-settings-power-screen-off-description = Kur nuk e ke përdorur kompjuterin për një kohë
 settings-power-dim = Errëso kur është joaktiv
 settings-power-dim-description = Ul ndriçimin pak para se të fiket ekrani
-settings-power-sleep = Gjumi
 settings-power-suspend-plugged-in = Vëre në gjumë kur është në prizë
 settings-power-suspend-inactive = Vëre në gjumë kur është joaktiv
-settings-power-suspend-description = E vë kompjuterin në gjumë pas pak kohe pa përdorim
 settings-power-suspend-battery = Vëre në gjumë kur është me bateri
 settings-power-button = Butoni i energjisë
 settings-power-button-suspend = Gjumë
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Shfaq Caps Lock dhe Num Lock
 settings-keyboard-lock-notices-description = Shfaqet shkurtimisht në ekran kur njëri prej tyre aktivizohet ose çaktivizohet
 settings-keyboard-dictation-on = Aktiv
 settings-keyboard-dictation-off = Joaktiv
-settings-keyboard-shortcuts-description = Shiko dhe ndrysho shkurtoret ose shto tuat
 
 ## Copilot key
 

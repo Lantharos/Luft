@@ -20,8 +20,8 @@
 	import type { App } from '#lib/bindings.js';
 	import Strip from '#lib/components/Strip.svelte';
 	import RowValue from '#lib/components/RowValue.svelte';
-	import SubPage from '#lib/components/SubPage.svelte';
-	import Swatches from '#lib/components/Swatches.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
+	import Swatches from '#lib/components/pickers/Swatches.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import { extensions } from '../../extensions/extensions.svelte';
 	import { currentWallpaper } from '../../wallpaper/current.svelte';

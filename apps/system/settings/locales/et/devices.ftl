@@ -3,7 +3,6 @@
 settings-display-mirror = Kuvarite peegeldamine
 settings-display-mirror-description = Kuvab igal kuvaril sama pilti
 settings-display-mirrored = Peegeldatud kuvarid
-settings-display-display = Kuvar
 settings-display-apply-failed = Need seadistused ei toiminud. Proovi teistsugust seadistust.
 settings-display-reset = Lähtesta
 settings-display-apply = Rakenda
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Soojus
 
 ## Sound
 
-settings-sound-output = Väljund
-settings-sound-input = Sisend
-settings-sound-device = Seade
 settings-sound-output-device = Väljundseade
 settings-sound-input-device = Sisendseade
 settings-sound-connection = Ühendus
@@ -79,7 +75,6 @@ settings-sound-apps-playing =
     }
 settings-sound-app-output = Rakenduse { $app } heliväljund
 settings-sound-profiles = Seadmeprofiilid
-settings-sound-profiles-row-description = Vali, kuidas iga heliseadet kasutatakse
 settings-sound-profiles-description = Kuidas iga heliseadet kasutatakse, näiteks stereo või ruumiline heli
 settings-sound-profile-label = Seadme { $device } kasutusviis
 settings-sound-profile-off = Väljas
@@ -190,7 +185,6 @@ settings-power-device-other = Seade
 ## Power mode
 
 settings-power-mode = Toiterežiim
-settings-power-mode-row = Režiim
 settings-power-profile-saver = Energiasääst
     .description = Aeglasem ja tarbib vähem energiat
 settings-power-profile-balanced = Tasakaalustatud
@@ -215,15 +209,11 @@ settings-power-backlight-high = Kõrge
 
 ## Screen and sleep
 
-settings-power-screen = Ekraan
 settings-power-screen-off = Lülita ekraan välja pärast
-settings-power-screen-off-description = Kui sa pole arvutit mõnda aega kasutanud
 settings-power-dim = Tumenda jõudeolekus
 settings-power-dim-description = Vähendab heledust veidi enne ekraani väljalülitamist
-settings-power-sleep = Unerežiim
 settings-power-suspend-plugged-in = Unerežiim vooluvõrgus
 settings-power-suspend-inactive = Unerežiim jõudeolekus
-settings-power-suspend-description = Viib arvuti mõne aja pärast unerežiimi, kui seda ei kasutata
 settings-power-suspend-battery = Unerežiim akutoitel
 settings-power-button = Toitenupp
 settings-power-button-suspend = Unerežiim
@@ -273,7 +263,6 @@ settings-keyboard-lock-notices = Kuva Caps Lock ja Num Lock
 settings-keyboard-lock-notices-description = Kuvab ekraanil hetkeks teate, kui kumbki sisse või välja lülitub
 settings-keyboard-dictation-on = Sees
 settings-keyboard-dictation-off = Väljas
-settings-keyboard-shortcuts-description = Vaata ja muuda kiirklahve või lisa oma
 
 ## Copilot key
 

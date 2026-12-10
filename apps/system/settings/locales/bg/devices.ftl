@@ -3,7 +3,6 @@
 settings-display-mirror = Дублиране на екраните
 settings-display-mirror-description = Показва една и съща картина на всички екрани
 settings-display-mirrored = Дублирани екрани
-settings-display-display = Екран
 settings-display-apply-failed = Тези настройки не проработиха. Опитайте с друга подредба.
 settings-display-reset = Върни
 settings-display-apply = Приложи
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Топлина
 
 ## Sound
 
-settings-sound-output = Изход
-settings-sound-input = Вход
-settings-sound-device = Устройство
 settings-sound-output-device = Изходно устройство
 settings-sound-input-device = Входно устройство
 settings-sound-connection = Връзка
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Изход за { $app }
 settings-sound-profiles = Профили на устройствата
-settings-sound-profiles-row-description = Изберете как се използва всяко звуково устройство
 settings-sound-profiles-description = Как се използва всяко звуково устройство, например стерео или съраунд
 settings-sound-profile-label = Как се използва { $device }
 settings-sound-profile-off = Изключено
@@ -185,7 +180,6 @@ settings-power-device-other = Устройство
 ## Power mode
 
 settings-power-mode = Режим на захранване
-settings-power-mode-row = Режим
 settings-power-profile-saver = Пестене на енергия
     .description = По-бавно, с по-малка консумация
 settings-power-profile-balanced = Балансиран
@@ -210,15 +204,11 @@ settings-power-backlight-high = Силна
 
 ## Screen and sleep
 
-settings-power-screen = Екран
 settings-power-screen-off = Изключване на екрана след
-settings-power-screen-off-description = Когато не сте използвали компютъра известно време
 settings-power-dim = Затъмняване при неактивност
 settings-power-dim-description = Намалява яркостта малко преди екранът да се изключи
-settings-power-sleep = Заспиване
 settings-power-suspend-plugged-in = Заспиване при включено захранване
 settings-power-suspend-inactive = Заспиване при неактивност
-settings-power-suspend-description = Приспива компютъра, след като известно време не се използва
 settings-power-suspend-battery = Заспиване при работа на батерия
 settings-power-button = Бутон за захранване
 settings-power-button-suspend = Заспиване
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Показване на Caps Lock и Num Lock
 settings-keyboard-lock-notices-description = За кратко се показва на екрана, когато някой от двата се включи или изключи
 settings-keyboard-dictation-on = Включена
 settings-keyboard-dictation-off = Изключена
-settings-keyboard-shortcuts-description = Преглед и промяна на клавишните комбинации или добавяне на собствени
 
 ## Copilot key
 

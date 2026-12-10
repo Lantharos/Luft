@@ -8,12 +8,12 @@ mod service;
 
 use luft_app::{Commands, Empty, Events};
 use sabine::SabineWindow;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use service::Command;
 use specta::Type;
 
-#[derive(Deserialize, Clone, Copy, Type)]
+#[derive(Deserialize, Serialize, Clone, Copy, Type)]
 #[serde(rename_all = "lowercase")]
 pub enum Direction {
     Output,

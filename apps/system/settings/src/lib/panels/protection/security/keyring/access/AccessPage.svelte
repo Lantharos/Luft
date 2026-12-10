@@ -2,7 +2,7 @@
 	import { t } from '@luft/i18n';
 	import { Row, Section } from '@luft/ui';
 	import type { Access } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import HistorySection from './HistorySection.svelte';
 	import StoresSection from './StoresSection.svelte';

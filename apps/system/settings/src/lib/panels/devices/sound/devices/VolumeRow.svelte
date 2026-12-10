@@ -12,13 +12,11 @@
 		icon: Component;
 		mutedIcon: Component;
 		onvolume: (volume: number) => void;
-		onsettle?: () => void;
 		onmute: (muted: boolean) => void;
 		controls?: Snippet;
-		children?: Snippet;
 	}
 
-	let { title, volume, muted, max, icon: Icon, mutedIcon: MutedIcon, onvolume, onsettle, onmute, controls, children }: Props = $props();
+	let { title, volume, muted, max, icon: Icon, mutedIcon: MutedIcon, onvolume, onmute, controls }: Props = $props();
 </script>
 
 <Row {title}>
@@ -39,12 +37,8 @@
 			format={percent}
 			disabled={muted}
 			oninput={onvolume}
-			onchange={(next) => {
-				onvolume(next);
-				onsettle?.();
-			}}
+			onchange={onvolume}
 		/>
-		{@render children?.()}
 	{/snippet}
 </Row>
 

@@ -3,7 +3,6 @@
 settings-display-mirror = Duplica les pantalles
 settings-display-mirror-description = Mostra la mateixa imatge a totes les pantalles
 settings-display-mirrored = Pantalles duplicades
-settings-display-display = Pantalla
 settings-display-apply-failed = Aquesta configuració no ha funcionat. Proveu-ne una altra.
 settings-display-reset = Restableix
 settings-display-apply = Aplica
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Calidesa
 
 ## Sound
 
-settings-sound-output = Sortida
-settings-sound-input = Entrada
-settings-sound-device = Dispositiu
 settings-sound-output-device = Dispositiu de sortida
 settings-sound-input-device = Dispositiu d’entrada
 settings-sound-connection = Connexió
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Sortida de { $app }
 settings-sound-profiles = Perfils dels dispositius
-settings-sound-profiles-row-description = Trieu com es fa servir cada dispositiu de so
 settings-sound-profiles-description = Com es fa servir cada dispositiu de so, per exemple en estèreo o en so envolvent
 settings-sound-profile-label = Ús de { $device }
 settings-sound-profile-off = Desactivat
@@ -185,7 +180,6 @@ settings-power-device-other = Dispositiu
 ## Power mode
 
 settings-power-mode = Mode d’energia
-settings-power-mode-row = Mode
 settings-power-profile-saver = Estalvi d’energia
     .description = Més lent, i consumeix menys energia
 settings-power-profile-balanced = Equilibrat
@@ -210,15 +204,11 @@ settings-power-backlight-high = Alta
 
 ## Screen and sleep
 
-settings-power-screen = Pantalla
 settings-power-screen-off = Apaga la pantalla després de
-settings-power-screen-off-description = Quan fa una estona que no feu servir l’ordinador
 settings-power-dim = Atenua la pantalla en inactivitat
 settings-power-dim-description = Abaixa la brillantor poc abans que s’apagui la pantalla
-settings-power-sleep = Suspensió
 settings-power-suspend-plugged-in = Suspèn quan està endollat
 settings-power-suspend-inactive = Suspèn quan està inactiu
-settings-power-suspend-description = Suspèn l’ordinador després d’una estona sense fer-lo servir
 settings-power-suspend-battery = Suspèn amb bateria
 settings-power-button = Botó d’engegada
 settings-power-button-suspend = Suspèn
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Mostra Bloq Maj i Bloq Núm
 settings-keyboard-lock-notices-description = Ho indica breument a la pantalla quan s’activen o es desactiven
 settings-keyboard-dictation-on = Activat
 settings-keyboard-dictation-off = Desactivat
-settings-keyboard-shortcuts-description = Consulteu i canvieu les dreceres, o afegiu-ne de pròpies
 
 ## Copilot key
 

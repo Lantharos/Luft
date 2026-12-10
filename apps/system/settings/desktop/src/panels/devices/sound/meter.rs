@@ -7,40 +7,49 @@ use pipewire as pw;
 use pw::properties::properties;
 use pw::spa;
 use sabine::BridgeEvent;
+use serde::Serialize;
 use spa::param::audio::{AudioFormat, AudioInfoRaw};
 use spa::pod::Pod;
 use spa::pod::serialize::PodSerializer;
+use specta::Type;
 
+use super::Direction;
 use crate::L10N;
 
-pub const SOUND_LEVEL: BridgeEvent<f32> = BridgeEvent::new("sound.level");
+pub const SOUND_LEVEL: BridgeEvent<Level> = BridgeEvent::new("sound.level");
 const UPDATES_PER_SECOND: u32 = 25;
 
+#[derive(Serialize, Type, Clone, Copy)]
+pub struct Level {
+    direction: Direction,
+    peak: f32,
+}
+
 pub struct Meter {
-    source: String,
+    device: String,
     quit: pw::channel::Sender<()>,
     thread: Option<JoinHandle<()>>,
 }
 
 impl Meter {
-    pub fn start(source: String, events: Events) -> Option<Self> {
+    pub fn start(direction: Direction, device: String, events: Events) -> Option<Self> {
         let (quit, quit_receiver) = pw::channel::channel();
-        let target = source.clone();
+        let target = device.clone();
         let thread = std::thread::Builder::new()
             .name("sound-meter".into())
             .spawn(move || {
-                measure(&target, events, quit_receiver);
+                measure(direction, &target, events, quit_receiver);
             })
             .ok()?;
         Some(Self {
-            source,
+            device,
             quit,
             thread: Some(thread),
         })
     }
 
-    pub fn source(&self) -> &str {
-        &self.source
+    pub fn device(&self) -> &str {
+        &self.device
     }
 }
 
@@ -77,19 +86,29 @@ fn peak(stream: &pw::stream::Stream) -> Option<f32> {
     samples.last().map(|sample| f32::from_le_bytes(*sample))
 }
 
-fn measure(source: &str, events: Events, quit: pw::channel::Receiver<()>) -> Option<()> {
+fn measure(
+    direction: Direction,
+    device: &str,
+    events: Events,
+    quit: pw::channel::Receiver<()>,
+) -> Option<()> {
     pw::init();
     let mainloop = pw::main_loop::MainLoopRc::new(None).ok()?;
     let context = pw::context::ContextRc::new(&mainloop, None).ok()?;
     let core = context.connect_rc(None).ok()?;
     let name = t!(L10N, "desktop-sound-meter-stream");
+    let capture_sink = match direction {
+        Direction::Output => "true",
+        Direction::Input => "false",
+    };
     let props = properties! {
         *pw::keys::MEDIA_TYPE => "Audio",
         *pw::keys::MEDIA_CATEGORY => "Capture",
         *pw::keys::APP_NAME => t!(L10N, "desktop-app-name"),
         *pw::keys::APP_ID => "com.lantharos.settings",
         *pw::keys::APP_ICON_NAME => "preferences-system",
-        "target.object" => source,
+        "target.object" => device,
+        *pw::keys::STREAM_CAPTURE_SINK => capture_sink,
         *pw::keys::NODE_DONT_RECONNECT => "true",
         *pw::keys::NODE_LATENCY => format!("1/{UPDATES_PER_SECOND}"),
         "resample.peaks" => "true",
@@ -97,9 +116,10 @@ fn measure(source: &str, events: Events, quit: pw::channel::Receiver<()>) -> Opt
     let stream = pw::stream::StreamBox::new(&core, &name, props).ok()?;
     let _listener = stream
         .add_local_listener_with_user_data(events)
-        .process(|stream, events| {
+        .process(move |stream, events| {
             if let Some(level) = peak(stream) {
-                events.emit(SOUND_LEVEL, level.abs().clamp(0.0, 1.0));
+                let peak = level.abs().clamp(0.0, 1.0);
+                events.emit(SOUND_LEVEL, Level { direction, peak });
             }
         })
         .register()

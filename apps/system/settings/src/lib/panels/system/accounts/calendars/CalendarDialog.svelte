@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { t } from '@luft/i18n';
 	import { Dialog, Spinner, Switch, TextField } from '@luft/ui';
-	import Swatches from '#lib/components/Swatches.svelte';
+	import Swatches from '#lib/components/pickers/Swatches.svelte';
 	import { commands } from '#lib/bindings.js';
 	import type { CalendarChange, CalendarInfo } from '#lib/bindings.js';
 	import { colorChoices, sourceOf, titleOf } from './calendars';

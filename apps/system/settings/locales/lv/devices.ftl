@@ -3,7 +3,6 @@
 settings-display-mirror = Dublēt displejus
 settings-display-mirror-description = Visos displejos rāda vienu un to pašu attēlu
 settings-display-mirrored = Dublēti displeji
-settings-display-display = Displejs
 settings-display-apply-failed = Šie iestatījumi nedarbojās. Izmēģiniet citu konfigurāciju.
 settings-display-reset = Atiestatīt
 settings-display-apply = Lietot
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Siltums
 
 ## Sound
 
-settings-sound-output = Izvade
-settings-sound-input = Ievade
-settings-sound-device = Ierīce
 settings-sound-output-device = Izvades ierīce
 settings-sound-input-device = Ievades ierīce
 settings-sound-connection = Savienojums
@@ -79,7 +75,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Lietotnes { $app } izvade
 settings-sound-profiles = Ierīču profili
-settings-sound-profiles-row-description = Izvēlieties, kā tiek izmantota katra skaņas ierīce
 settings-sound-profiles-description = Kā tiek izmantota katra skaņas ierīce, piemēram, stereo vai telpiskā skaņa
 settings-sound-profile-label = Ierīces { $device } lietojums
 settings-sound-profile-off = Izslēgta
@@ -191,7 +186,6 @@ settings-power-device-other = Ierīce
 ## Power mode
 
 settings-power-mode = Enerģijas režīms
-settings-power-mode-row = Režīms
 settings-power-profile-saver = Enerģijas taupīšana
     .description = Lēnāk, mazāks enerģijas patēriņš
 settings-power-profile-balanced = Līdzsvarots
@@ -216,15 +210,11 @@ settings-power-backlight-high = Spēcīgs
 
 ## Screen and sleep
 
-settings-power-screen = Ekrāns
 settings-power-screen-off = Izslēgt ekrānu pēc
-settings-power-screen-off-description = Kad datoru kādu laiku neizmantojat
 settings-power-dim = Aptumšot neaktivitātes laikā
 settings-power-dim-description = Samazina spilgtumu neilgi pirms ekrāna izslēgšanās
-settings-power-sleep = Miega režīms
 settings-power-suspend-plugged-in = Miega režīms, kad pievienots barošanai
 settings-power-suspend-inactive = Miega režīms neaktivitātes laikā
-settings-power-suspend-description = Pārslēdz datoru miega režīmā, ja tas kādu laiku netiek izmantots
 settings-power-suspend-battery = Miega režīms, darbojoties ar akumulatoru
 settings-power-button = Barošanas poga
 settings-power-button-suspend = Miega režīms
@@ -274,7 +264,6 @@ settings-keyboard-lock-notices = Rādīt Caps Lock un Num Lock
 settings-keyboard-lock-notices-description = Uz brīdi parāda ekrānā, kad kāds no tiem tiek ieslēgts vai izslēgts
 settings-keyboard-dictation-on = Ieslēgta
 settings-keyboard-dictation-off = Izslēgta
-settings-keyboard-shortcuts-description = Skatiet un mainiet īsinājumtaustiņus vai pievienojiet savus
 
 ## Copilot key
 

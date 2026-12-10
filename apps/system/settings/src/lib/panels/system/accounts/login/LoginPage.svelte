@@ -4,7 +4,7 @@
 	import { Avatar, ConfirmDialog, ItemRow, Row, Section, Select, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { LoginScreen, User } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import { displayName } from '../users/api';
 	import { chooseWallpaper, clearWallpaper, setAutomaticLogin, setDefaultSession, setHiddenUsers, setShowUsers, startsWithoutPassword } from './api';

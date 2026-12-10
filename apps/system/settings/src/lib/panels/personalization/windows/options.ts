@@ -12,10 +12,10 @@ export type TilingSettings = {
 
 export const TILING_KEYS: (keyof TilingSettings)[] = ['window-tiling', 'tiling-layout', 'tiling-gaps', 'tiling-new-windows'];
 
-export const MODES: { value: TilingMode; label: string; description: string }[] = [
-	{ value: 'off', label: 'settings-tiling-mode-off', description: 'settings-tiling-mode-off-description' },
-	{ value: 'tiling', label: 'settings-tiling-mode-tiling', description: 'settings-tiling-mode-tiling-description' },
-	{ value: 'scrolling', label: 'settings-tiling-mode-scrolling', description: 'settings-tiling-mode-scrolling-description' }
+export const MODES: { value: TilingMode; label: string }[] = [
+	{ value: 'off', label: 'settings-tiling-mode-off' },
+	{ value: 'tiling', label: 'settings-tiling-mode-tiling' },
+	{ value: 'scrolling', label: 'settings-tiling-mode-scrolling' }
 ];
 
 export const LAYOUTS: { value: TilingLayout; label: string }[] = [

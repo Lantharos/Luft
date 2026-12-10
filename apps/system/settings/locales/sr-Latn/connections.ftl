@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Isključeno hardverskim prekidačem
 settings-network-wifi-connected = Povezano na { $network }
 settings-network-airplane = Režim rada u avionu
-    .description = Isključuje sve bežične veze
 settings-network-airplane-hardware = Uključeno hardverskim prekidačem
 settings-network-known = Poznate mreže
 settings-network-known-count = { $count ->
@@ -82,7 +81,6 @@ settings-network-proxy = Proksi
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Wi‑Fi mreže
 settings-network-wifi-saved = Sačuvana
 settings-network-wifi-enterprise = Prijavite se poslovnim ili školskim nalogom
 settings-network-wifi-connect-failed = Povezivanje na ovu mrežu nije uspelo

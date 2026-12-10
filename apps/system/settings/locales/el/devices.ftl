@@ -3,7 +3,6 @@
 settings-display-mirror = Κατοπτρισμός οθονών
 settings-display-mirror-description = Εμφανίζει την ίδια εικόνα σε όλες τις οθόνες
 settings-display-mirrored = Κατοπτρισμένες οθόνες
-settings-display-display = Οθόνη
 settings-display-apply-failed = Αυτές οι ρυθμίσεις δεν λειτούργησαν. Δοκιμάστε μια διαφορετική διάταξη.
 settings-display-reset = Επαναφορά
 settings-display-apply = Εφαρμογή
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Θερμότητα
 
 ## Sound
 
-settings-sound-output = Έξοδος
-settings-sound-input = Είσοδος
-settings-sound-device = Συσκευή
 settings-sound-output-device = Συσκευή εξόδου
 settings-sound-input-device = Συσκευή εισόδου
 settings-sound-connection = Σύνδεση
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Έξοδος για { $app }
 settings-sound-profiles = Προφίλ συσκευών
-settings-sound-profiles-row-description = Επιλέξτε πώς χρησιμοποιείται κάθε συσκευή ήχου
 settings-sound-profiles-description = Πώς χρησιμοποιείται κάθε συσκευή ήχου, π.χ. στερεοφωνικά ή surround
 settings-sound-profile-label = Τρόπος χρήσης: { $device }
 settings-sound-profile-off = Ανενεργή
@@ -185,7 +180,6 @@ settings-power-device-other = Συσκευή
 ## Power mode
 
 settings-power-mode = Λειτουργία ενέργειας
-settings-power-mode-row = Λειτουργία
 settings-power-profile-saver = Εξοικονόμηση ενέργειας
     .description = Πιο αργή, με μικρότερη κατανάλωση ενέργειας
 settings-power-profile-balanced = Ισορροπημένη
@@ -210,15 +204,11 @@ settings-power-backlight-high = Υψηλός
 
 ## Screen and sleep
 
-settings-power-screen = Οθόνη
 settings-power-screen-off = Απενεργοποίηση οθόνης μετά από
-settings-power-screen-off-description = Όταν δεν έχετε χρησιμοποιήσει τον υπολογιστή για λίγο
 settings-power-dim = Χαμήλωμα όταν δεν χρησιμοποιείται
 settings-power-dim-description = Μειώνει τη φωτεινότητα λίγο πριν σβήσει η οθόνη
-settings-power-sleep = Αναστολή λειτουργίας
 settings-power-suspend-plugged-in = Αναστολή λειτουργίας όταν είναι στην πρίζα
 settings-power-suspend-inactive = Αναστολή λειτουργίας όταν δεν χρησιμοποιείται
-settings-power-suspend-description = Θέτει τον υπολογιστή σε αναστολή λειτουργίας όταν δεν χρησιμοποιείται για λίγο
 settings-power-suspend-battery = Αναστολή λειτουργίας με μπαταρία
 settings-power-button = Κουμπί λειτουργίας
 settings-power-button-suspend = Αναστολή λειτουργίας
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Εμφάνιση Caps Lock και Num Lock
 settings-keyboard-lock-notices-description = Εμφανίζεται για λίγο στην οθόνη όταν κάποιο από τα δύο ενεργοποιείται ή απενεργοποιείται
 settings-keyboard-dictation-on = Ενεργή
 settings-keyboard-dictation-off = Ανενεργή
-settings-keyboard-shortcuts-description = Δείτε και αλλάξτε συντομεύσεις ή προσθέστε δικές σας
 
 ## Copilot key
 

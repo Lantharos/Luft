@@ -3,7 +3,6 @@
 settings-display-mirror = Duplikuj ekrany
 settings-display-mirror-description = Pokazuje ten sam obraz na każdym ekranie
 settings-display-mirrored = Zduplikowane ekrany
-settings-display-display = Ekran
 settings-display-apply-failed = Te ustawienia nie zadziałały. Spróbuj innej konfiguracji.
 settings-display-reset = Resetuj
 settings-display-apply = Zastosuj
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Ciepło barw
 
 ## Sound
 
-settings-sound-output = Wyjście
-settings-sound-input = Wejście
-settings-sound-device = Urządzenie
 settings-sound-output-device = Urządzenie wyjściowe
 settings-sound-input-device = Urządzenie wejściowe
 settings-sound-connection = Złącze
@@ -80,7 +76,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Wyjście dźwięku aplikacji { $app }
 settings-sound-profiles = Profile urządzeń
-settings-sound-profiles-row-description = Wybierz sposób używania każdego urządzenia dźwiękowego
 settings-sound-profiles-description = Sposób używania każdego urządzenia dźwiękowego, na przykład stereo lub dźwięk przestrzenny
 settings-sound-profile-label = Profil urządzenia { $device }
 settings-sound-profile-off = Wyłączone
@@ -197,7 +192,6 @@ settings-power-device-other = Urządzenie
 ## Power mode
 
 settings-power-mode = Tryb zasilania
-settings-power-mode-row = Tryb
 settings-power-profile-saver = Oszczędzanie energii
     .description = Wolniej, ale z mniejszym zużyciem energii
 settings-power-profile-balanced = Zrównoważony
@@ -222,15 +216,11 @@ settings-power-backlight-high = Wysokie
 
 ## Screen and sleep
 
-settings-power-screen = Ekran
 settings-power-screen-off = Wyłączanie ekranu po czasie
-settings-power-screen-off-description = Gdy komputer nie jest przez chwilę używany
 settings-power-dim = Przyciemniaj przy bezczynności
 settings-power-dim-description = Zmniejsza jasność na krótko przed wyłączeniem ekranu
-settings-power-sleep = Uśpienie
 settings-power-suspend-plugged-in = Usypiaj przy zasilaniu z sieci
 settings-power-suspend-inactive = Usypiaj przy bezczynności
-settings-power-suspend-description = Usypia komputer, gdy przez jakiś czas nie jest używany
 settings-power-suspend-battery = Usypiaj przy zasilaniu z baterii
 settings-power-button = Przycisk zasilania
 settings-power-button-suspend = Uśpij
@@ -280,7 +270,6 @@ settings-keyboard-lock-notices = Pokazuj Caps Lock i Num Lock
 settings-keyboard-lock-notices-description = Krótko pokazuje na ekranie włączenie lub wyłączenie każdego z nich
 settings-keyboard-dictation-on = Włączone
 settings-keyboard-dictation-off = Wyłączone
-settings-keyboard-shortcuts-description = Przeglądaj i zmieniaj skróty lub dodawaj własne
 
 ## Copilot key
 

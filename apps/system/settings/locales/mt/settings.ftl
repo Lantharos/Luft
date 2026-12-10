@@ -3,14 +3,6 @@
 settings-search = Fittex fis-Settings
 settings-search-empty = Ma nstab xejn.
 
-## Sidebar groups
-
-settings-group-connections = Konnessjonijiet
-settings-group-devices = Apparati
-settings-group-look = Dehra u ħass
-settings-group-protection = Protezzjoni
-settings-group-system = Sistema
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Enerġija

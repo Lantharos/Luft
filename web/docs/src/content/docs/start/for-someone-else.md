@@ -35,7 +35,7 @@ The first start welcomes the owner, and says which organization the computer bel
 4. **Protect your files** shows the recovery key to keep somewhere other than this computer. Without a TPM and Secure Boot, they also choose a passphrase the computer asks for at every start.
 5. A fingerprint or a security key, when the computer has a fingerprint reader or a key is plugged in.
 
-From then on the temporary key no longer opens the drive. Whoever installed Luft could have copied what the drive was encrypted with, so Luft also encrypts the whole drive again with a new key nobody else has had. That happens in the background while the computer is used, survives restarts and power cuts, and Settings shows how far it is under **Security › Encryption**.
+From then on the temporary key no longer opens the drive. Whoever installed Luft could have copied what the drive was encrypted with, so Luft also encrypts the whole drive again with a new key nobody else has had. That happens in the background while the computer is used, survives restarts and power cuts, and Settings shows how far it is under **Privacy and security › Device encryption**.
 
 ## The same install on many computers
 

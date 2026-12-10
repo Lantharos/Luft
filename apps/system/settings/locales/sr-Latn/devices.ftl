@@ -3,7 +3,6 @@
 settings-display-mirror = Preslikaj ekrane
 settings-display-mirror-description = Prikazuje istu sliku na svim ekranima
 settings-display-mirrored = Preslikani ekrani
-settings-display-display = Ekran
 settings-display-apply-failed = Ova podešavanja ne rade. Probajte drugačiji raspored.
 settings-display-reset = Vrati
 settings-display-apply = Primeni
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Toplina
 
 ## Sound
 
-settings-sound-output = Izlaz
-settings-sound-input = Ulaz
-settings-sound-device = Uređaj
 settings-sound-output-device = Izlazni uređaj
 settings-sound-input-device = Ulazni uređaj
 settings-sound-connection = Priključak
@@ -79,7 +75,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Izlaz zvuka za { $app }
 settings-sound-profiles = Profili uređaja
-settings-sound-profiles-row-description = Izaberite kako se koristi svaki zvučni uređaj
 settings-sound-profiles-description = Kako se koristi svaki zvučni uređaj, na primer stereo ili suraund
 settings-sound-profile-label = Kako se koristi { $device }
 settings-sound-profile-off = Isključeno
@@ -191,7 +186,6 @@ settings-power-device-other = Uređaj
 ## Power mode
 
 settings-power-mode = Režim napajanja
-settings-power-mode-row = Režim
 settings-power-profile-saver = Ušteda energije
     .description = Sporije, uz manju potrošnju
 settings-power-profile-balanced = Uravnoteženo
@@ -216,15 +210,11 @@ settings-power-backlight-high = Jako
 
 ## Screen and sleep
 
-settings-power-screen = Ekran
 settings-power-screen-off = Isključi ekran posle
-settings-power-screen-off-description = Kada neko vreme ne koristite računar
 settings-power-dim = Zatamni pri neaktivnosti
 settings-power-dim-description = Smanjuje osvetljenost malo pre nego što se ekran isključi
-settings-power-sleep = Spavanje
 settings-power-suspend-plugged-in = Stanje spavanja kada je priključen
 settings-power-suspend-inactive = Stanje spavanja pri neaktivnosti
-settings-power-suspend-description = Prebacuje računar u stanje spavanja kad se neko vreme ne koristi
 settings-power-suspend-battery = Stanje spavanja na bateriji
 settings-power-button = Dugme za napajanje
 settings-power-button-suspend = Spavanje
@@ -274,7 +264,6 @@ settings-keyboard-lock-notices = Prikaži Caps Lock i Num Lock
 settings-keyboard-lock-notices-description = Nakratko prikazuje na ekranu kada se neki od njih uključi ili isključi
 settings-keyboard-dictation-on = Uključeno
 settings-keyboard-dictation-off = Isključeno
-settings-keyboard-shortcuts-description = Pregledajte i menjajte prečice ili dodajte svoje
 
 ## Copilot key
 

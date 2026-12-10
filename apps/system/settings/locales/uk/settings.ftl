@@ -3,14 +3,6 @@
 settings-search = Пошук у параметрах
 settings-search-empty = Нічого не знайдено.
 
-## Sidebar groups
-
-settings-group-connections = Підключення
-settings-group-devices = Пристрої
-settings-group-look = Вигляд і поведінка
-settings-group-protection = Захист
-settings-group-system = Система
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Живлення

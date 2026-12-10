@@ -3,7 +3,6 @@
 settings-display-mirror = Spegla skärmar
 settings-display-mirror-description = Visar samma bild på alla skärmar
 settings-display-mirrored = Speglade skärmar
-settings-display-display = Skärm
 settings-display-apply-failed = De här inställningarna fungerade inte. Prova en annan konfiguration.
 settings-display-reset = Återställ
 settings-display-apply = Verkställ
@@ -53,9 +52,6 @@ settings-display-night-light-warmth = Värme
 
 ## Sound
 
-settings-sound-output = Utgång
-settings-sound-input = Ingång
-settings-sound-device = Enhet
 settings-sound-output-device = Utgångsenhet
 settings-sound-input-device = Ingångsenhet
 settings-sound-connection = Anslutning
@@ -78,7 +74,6 @@ settings-sound-apps-playing = { $count ->
 }
 settings-sound-app-output = Spela upp { $app } på
 settings-sound-profiles = Enhetsprofiler
-settings-sound-profiles-row-description = Välj hur varje ljudenhet används
 settings-sound-profiles-description = Hur varje ljudenhet används, till exempel stereo eller surround
 settings-sound-profile-label = Hur { $device } används
 settings-sound-profile-off = Av
@@ -185,7 +180,6 @@ settings-power-device-other = Enhet
 ## Power mode
 
 settings-power-mode = Energiläge
-settings-power-mode-row = Läge
 settings-power-profile-saver = Energisparläge
     .description = Långsammare och förbrukar mindre energi
 settings-power-profile-balanced = Balanserat
@@ -210,15 +204,11 @@ settings-power-backlight-high = Hög
 
 ## Screen and sleep
 
-settings-power-screen = Skärm
 settings-power-screen-off = Stäng av skärmen efter
-settings-power-screen-off-description = När du inte har använt datorn på en stund
 settings-power-dim = Dämpa vid inaktivitet
 settings-power-dim-description = Sänker ljusstyrkan strax innan skärmen stängs av
-settings-power-sleep = Viloläge
 settings-power-suspend-plugged-in = Viloläge med laddare ansluten
 settings-power-suspend-inactive = Viloläge vid inaktivitet
-settings-power-suspend-description = Försätter datorn i viloläge när den inte har använts på en stund
 settings-power-suspend-battery = Viloläge på batteri
 settings-power-button = Strömknapp
 settings-power-button-suspend = Viloläge
@@ -268,7 +258,6 @@ settings-keyboard-lock-notices = Visa Caps Lock och Num Lock
 settings-keyboard-lock-notices-description = Visas en kort stund på skärmen när någon av dem slås på eller av
 settings-keyboard-dictation-on = På
 settings-keyboard-dictation-off = Av
-settings-keyboard-shortcuts-description = Visa och ändra kortkommandon eller lägg till egna
 
 ## Copilot key
 

@@ -3,14 +3,6 @@
 settings-search = Otsi sätetest
 settings-search-empty = Midagi ei leitud.
 
-## Sidebar groups
-
-settings-group-connections = Ühendused
-settings-group-devices = Seadmed
-settings-group-look = Välimus ja tunnetus
-settings-group-protection = Kaitse
-settings-group-system = Süsteem
-
 ## Panel titles that depend on the hardware
 
 settings-power-title = Toide
@@ -33,4 +25,3 @@ settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Tund
 settings-time-picker-minute = Minut
 settings-color-lightness = Heledus
-settings-pen-missing = Ühtegi graafikalauda ega selle pliiatsit pole ühendatud

@@ -352,9 +352,6 @@ settings-tiling-mode = Arrange windows
 settings-tiling-mode-off = Off
 settings-tiling-mode-tiling = Tiling
 settings-tiling-mode-scrolling = Scrolling
-settings-tiling-mode-off-description = Windows float where you put them and snap to edges and corners
-settings-tiling-mode-tiling-description = New windows share the screen with the others, so nothing overlaps
-settings-tiling-mode-scrolling-description = Each window opens as a column on a strip that scrolls sideways
 settings-tiling-layout = Layout
 settings-tiling-layout-dwindle = Spiral
 settings-tiling-layout-master = Main and stack
@@ -367,7 +364,6 @@ settings-tiling-new-windows = New windows open
 settings-tiling-new-beside = Next to the focused window
 settings-tiling-new-at-end = At the end
 settings-tiling-shortcuts = Tiling shortcuts
-settings-tiling-shortcuts-description = Focus, move and resize tiled windows from the keyboard
 settings-board = Board
 settings-board-description = Press Super twice or swipe up with four fingers to lay out a workspace's windows side by side
 settings-see-through = See-through windows
@@ -391,7 +387,6 @@ settings-accessibility-zoom-factor = { NUMBER($factor, maximumFractionDigits: 2)
 settings-accessibility-large-text = Large text
 settings-accessibility-high-contrast = High contrast
 settings-accessibility-motion = Motion
-settings-accessibility-motion-description = Reduced fades instead of sliding and zooming. Off makes windows and menus appear instantly
 settings-accessibility-motion-full = Full
 settings-accessibility-motion-reduced = Reduced
 settings-accessibility-motion-off = Off
@@ -531,3 +526,8 @@ settings-extensions-place-start = At the start of the taskbar
 settings-extensions-place-end = At the end of the taskbar
 # Shown when the element sits somewhere else, where it was put while editing the taskbar.
 settings-extensions-place-elsewhere = Elsewhere
+
+## Windows page
+
+# Title of the dialog with the less used window settings
+settings-windows-more = More window settings

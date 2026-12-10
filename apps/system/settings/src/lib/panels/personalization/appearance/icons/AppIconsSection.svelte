@@ -3,7 +3,7 @@
 	import { AppIcon, appearance, Row, Section, type AppIconStyle } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { App } from '#lib/bindings.js';
-	import Swatches from '#lib/components/Swatches.svelte';
+	import Swatches from '#lib/components/pickers/Swatches.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 
 	type Kestrel = {

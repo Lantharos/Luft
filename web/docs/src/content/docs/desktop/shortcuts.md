@@ -19,7 +19,7 @@ asks:
   - { ask: media keys, to: media-and-hardware-keys }
 ---
 
-<kbd>Super</kbd> is the key with the Windows logo on most keyboards. Settings, under Input, **Keyboard shortcuts**, changes any of these and adds your own.
+<kbd>Super</kbd> is the key with the Windows logo on most keyboards. Settings, under Devices, **Keyboard shortcuts**, changes any of these and adds your own.
 
 ## The desktop
 

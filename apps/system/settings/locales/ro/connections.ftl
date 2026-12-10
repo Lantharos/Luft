@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Dezactivat de un comutator hardware
 settings-network-wifi-connected = Conectat la { $network }
 settings-network-airplane = Mod avion
-    .description = Dezactivează toate conexiunile fără fir
 settings-network-airplane-hardware = Activat de un comutator hardware
 settings-network-known = Rețele cunoscute
 settings-network-known-count = { $count ->
@@ -82,7 +81,6 @@ settings-network-proxy = Proxy
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Rețele Wi‑Fi
 settings-network-wifi-saved = Salvată
 settings-network-wifi-enterprise = Conectați-vă cu un cont de la serviciu sau de la școală
 settings-network-wifi-connect-failed = Conectarea la această rețea nu a reușit

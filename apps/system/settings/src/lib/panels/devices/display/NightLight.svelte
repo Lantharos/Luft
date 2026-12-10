@@ -3,7 +3,7 @@
 	import { Row, Section, Segmented, Slider, Switch } from '@luft/ui';
 	import { percent } from '#lib/format.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
-	import TimePicker from '#lib/components/TimePicker.svelte';
+	import TimePicker from '#lib/components/pickers/TimePicker.svelte';
 
 	type Color = {
 		enabled: boolean;

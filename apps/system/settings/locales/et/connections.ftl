@@ -1,6 +1,5 @@
 ### Network, Bluetooth and Accounts panels
 
-
 ## Network: shared words
 
 settings-network-save = Salvesta
@@ -64,7 +63,6 @@ settings-network-wifi = Wi-Fi
 settings-network-wifi-hardware-off = Välja lülitatud riistvaralülitiga
 settings-network-wifi-connected = Ühendatud: { $network }
 settings-network-airplane = Lennukirežiim
-    .description = Lülitab välja kõik traadita ühendused
 settings-network-airplane-hardware = Sisse lülitatud riistvaralülitiga
 settings-network-known = Tuntud võrgud
 settings-network-known-count =
@@ -83,7 +81,6 @@ settings-network-proxy = Puhverserver
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Wi-Fi-võrgud
 settings-network-wifi-saved = Salvestatud
 settings-network-wifi-enterprise = Logi sisse töö- või koolikontoga
 settings-network-wifi-connect-failed = Selle võrguga ei õnnestunud ühenduda

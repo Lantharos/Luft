@@ -12,7 +12,6 @@ settings-protection-set-up = Beállítás
 
 settings-privacy-screen-lock = Képernyőzár
 settings-privacy-screen-off = Képernyő kikapcsolása
-settings-privacy-screen-off-hint = Beállítás: { $page }
 settings-privacy-screen-off-after = { $duration } után
 settings-privacy-screen-off-never = Soha
 settings-privacy-lock-when-off = Képernyő zárolása kikapcsoláskor
@@ -129,7 +128,6 @@ settings-security-hardware-fix-unknown = { $count ->
 }
 
 ## Security: USB protection
-
 
 ## Device encryption
 

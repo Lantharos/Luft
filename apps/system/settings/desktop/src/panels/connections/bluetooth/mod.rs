@@ -31,6 +31,11 @@ struct Powered {
 }
 
 #[derive(Deserialize, Type)]
+struct Follow {
+    followed: bool,
+}
+
+#[derive(Deserialize, Type)]
 struct BluetoothTarget {
     device: String,
 }
@@ -98,6 +103,11 @@ async fn open(events: Events, Empty {}: Empty) -> Result<Bluetooth, String> {
     Ok(bluetooth)
 }
 
+async fn follow(events: Events, Follow { followed }: Follow) -> Result<Bluetooth, String> {
+    watch::follow(&events, followed);
+    bluetooth().await
+}
+
 async fn close(events: Events, Empty {}: Empty) -> Result<(), String> {
     watch::close();
     agent::unregister(&events).await;
@@ -114,6 +124,7 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .bridge_event(&watch::CHANGED)
         .with_async("bluetooth_open", events, open)
         .with_async("bluetooth_close", events, close)
+        .with_async("bluetooth_follow", events, follow)
         .command_async("bluetooth_set_powered", |Powered { enabled }| async move {
             actions::set_powered(&adapter().await?, enabled).await
         })

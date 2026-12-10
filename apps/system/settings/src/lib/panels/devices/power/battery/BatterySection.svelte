@@ -1,39 +1,16 @@
 <script lang="ts">
 	import { i18n, t } from '@luft/i18n';
-	import { ProgressBar, Row, Section, Switch, watts } from '@luft/ui';
+	import { Row, Section, Switch } from '@luft/ui';
 	import type { Battery } from '#lib/bindings.js';
 	import { percent } from '#lib/format.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import ChargeLimit from './ChargeLimit.svelte';
-	import { duration, wattHours } from './format';
-
-	const LOW_LEVEL = 10;
+	import { wattHours } from '../format';
 
 	let { battery }: { battery: Battery } = $props();
 
 	const desktop = useSettings<{ 'show-battery-percentage': boolean }>('org.gnome.desktop.interface', ['show-battery-percentage']);
 
-	let power = $derived(battery.rate === null ? null : watts(battery.rate));
-	let status = $derived.by(() => {
-		switch (battery.charge) {
-			case 'charging': {
-				if (battery.untilFull <= 0) return power ? t('settings-power-charging-at', { power }) : t('settings-power-charging');
-				const time = duration(battery.untilFull);
-				return power ? t('settings-power-charging-at-until-full', { power, time }) : t('settings-power-charging-until-full', { time });
-			}
-			case 'discharging': {
-				if (battery.untilEmpty <= 0) return power ? t('settings-power-on-battery-using', { power }) : t('settings-power-on-battery');
-				const time = duration(battery.untilEmpty);
-				return power ? t('settings-power-time-left-using', { power, time }) : t('settings-power-time-left', { time });
-			}
-			case 'full':
-				return t('settings-power-full');
-			case 'empty':
-				return t('settings-power-empty');
-			case 'not-charging':
-				return t('settings-power-not-charging');
-		}
-	});
 	let health = $derived(battery.capacity ? battery.capacity.full / battery.capacity.design : null);
 	let wear = $derived(
 		[
@@ -52,11 +29,6 @@
 </script>
 
 <Section title={t('settings-power-battery')}>
-	<Row title={percent(battery.level / 100)} description={status}>
-		{#snippet below()}
-			<ProgressBar fraction={battery.level / 100} class={[battery.charge === 'discharging' && battery.level <= LOW_LEVEL && '[--progress-color:var(--danger)]']} />
-		{/snippet}
-	</Row>
 	{#if wear}
 		<Row title={t('settings-power-health')} description={wear}>
 			{#if health !== null}

@@ -4,7 +4,7 @@
 	import { Row, Section, Select, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Displays } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import { TASKBAR_KEYS, type TaskbarSettings } from '../options';
 	import { AUTO_HIDE } from './options';

@@ -29,7 +29,7 @@ In Settings, under **Accounts**, choose **Add account**:
 | Service | Gives |
 | --- | --- |
 | iCloud | Files, calendars or both |
-| Google | Calendars, signed in through your browser |
+| Google | Files, calendars or both, signed in through your browser |
 | OneDrive | Files, calendars or both, with a Microsoft account; its calendars are your Outlook calendars |
 | Nextcloud | Files, calendars or both |
 | CalDAV | Calendars from any server that speaks CalDAV, such as Fastmail or your own, with its address, user name and password |

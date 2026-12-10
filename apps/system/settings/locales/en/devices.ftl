@@ -4,8 +4,6 @@ settings-display-mirror = Mirror displays
 settings-display-mirror-description = Shows the same picture on every display
 # Section title when every display shows the same picture
 settings-display-mirrored = Mirrored displays
-# Row and picker for choosing which display the settings below apply to
-settings-display-display = Display
 settings-display-apply-failed = These settings didn't work. Try a different setup.
 # Button: undo the changes that haven't been applied yet
 settings-display-reset = Reset
@@ -35,6 +33,8 @@ settings-display-orientation-landscape = Landscape
 settings-display-orientation-portrait-right = Portrait right
 settings-display-orientation-portrait-left = Portrait left
 settings-display-orientation-landscape-flipped = Landscape, flipped
+# Title of the dialog with the less used display settings
+settings-display-more = More display settings
 
 ## Display brightness
 
@@ -66,9 +66,6 @@ settings-display-night-light-warmth = Warmth
 
 ## Sound
 
-settings-sound-output = Output
-settings-sound-input = Input
-settings-sound-device = Device
 settings-sound-output-device = Output device
 settings-sound-input-device = Input device
 # The port a sound device uses, such as speakers or headphones
@@ -100,7 +97,6 @@ settings-sound-apps-playing = { $count ->
 # Picker label. $app is the app's name.
 settings-sound-app-output = Play { $app } on
 settings-sound-profiles = Device profiles
-settings-sound-profiles-row-description = Choose how each sound device is used
 settings-sound-profiles-description = How each sound device is used, such as stereo or surround
 # Picker label. $device is the sound card's name.
 settings-sound-profile-label = How { $device } is used
@@ -111,6 +107,8 @@ settings-sound-profile-off = Off
 
 settings-sound-system = System sounds
 settings-sound-system-description = Sounds for notifications, devices and other events
+settings-sound-system-on = On
+settings-sound-system-off = Off
 settings-sound-system-volume = System sounds volume
 # .preview is the label of a button that plays the sound
 settings-sound-kind-notifications = Notifications
@@ -273,7 +271,8 @@ settings-power-device-other = Device
 ## Power mode
 
 settings-power-mode = Power mode
-settings-power-mode-row = Mode
+# Title of the dialog with the less used power settings
+settings-power-more = More power settings
 settings-power-profile-saver = Power saver
     .description = Slower, and uses less power
 settings-power-profile-balanced = Balanced
@@ -298,16 +297,12 @@ settings-power-backlight-high = High
 
 ## Screen and sleep
 
-settings-power-screen = Screen
 settings-power-screen-off = Turn off the screen after
-settings-power-screen-off-description = When you haven't used the computer for a while
 settings-power-dim = Dim when inactive
 settings-power-dim-description = Lowers the brightness shortly before the screen turns off
-settings-power-sleep = Sleep
 settings-power-suspend-plugged-in = Sleep when plugged in
 # Shown on computers without a battery
 settings-power-suspend-inactive = Sleep when inactive
-settings-power-suspend-description = After a while without use
 settings-power-suspend-battery = Sleep on battery
 settings-power-button = Power button
 # What pressing the power button does
@@ -365,7 +360,6 @@ settings-keyboard-lock-notices-description = Briefly shows on screen when either
 # Whether dictation is turned on
 settings-keyboard-dictation-on = On
 settings-keyboard-dictation-off = Off
-settings-keyboard-shortcuts-description = See and change shortcuts, or add your own
 
 ## Copilot key
 
@@ -618,12 +612,8 @@ settings-pen-tablet-choose-description = Choose the display this tablet draws on
 
 ## Printers
 
-settings-printers-none = No printers yet
-settings-printers-none-description = Printers on your network or plugged in by USB show up here by themselves
 settings-printers-add = Add a printer
-settings-printers-add-description = Choose one that didn't show up by itself, or type its address
 settings-printers-available = On this network
-settings-printers-available-description = This network isn’t marked as home, so printers on it are only added when you choose to
 settings-printers-default = Default
 # $count is the number of documents waiting to print
 settings-printers-waiting = { $count ->
@@ -701,3 +691,13 @@ settings-printers-driver-search = Search other drivers
 settings-printers-no-drivers = No driver for this printer is installed. Drivers can be added as system packages.
 settings-printers-back = Back
 settings-printers-cancel = Cancel
+
+## Devices page
+
+# Title of the dialog with the less used keyboard settings
+settings-devices-more = More keyboard settings
+
+## Sound page
+
+# Title of the dialog with the less used sound settings
+settings-sound-more = More sound settings

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { appearance, Segmented, Switch } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import Strip from '#lib/components/Strip.svelte';
-	import Swatches from '#lib/components/Swatches.svelte';
-	import TimePicker from '#lib/components/TimePicker.svelte';
+	import Swatches from '#lib/components/pickers/Swatches.svelte';
+	import TimePicker from '#lib/components/pickers/TimePicker.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
-	import ColorPicker from '#lib/components/color/ColorPicker.svelte';
-	import { HUE_WHEEL } from '#lib/components/color/oklch.js';
+	import ColorPicker from '#lib/components/pickers/color/ColorPicker.svelte';
+	import { HUE_WHEEL } from '#lib/components/pickers/color/oklch.js';
 	import CornerGlyph from './CornerGlyph.svelte';
 	import LivePreview from '../home/LivePreview.svelte';
 

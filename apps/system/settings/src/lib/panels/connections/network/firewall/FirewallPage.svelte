@@ -4,7 +4,7 @@
 	import X from '@luft/symbols/icons/x';
 	import { i18n, t } from '@luft/i18n';
 	import { errorText, IconButton, Row, Section, Segmented, Spinner } from '@luft/ui';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import {
 		waitForPerson,
 		type Firewall,

@@ -1,14 +1,31 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { onDestroy } from 'svelte';
-	import { Row, Section, Select, Switch } from '@luft/ui';
+	import { Section } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Displays } from '#lib/bindings.js';
+	import Hero from '#lib/components/tiles/Hero.svelte';
+	import MoreButton from '#lib/components/tiles/MoreButton.svelte';
 	import Arrangement from './Arrangement.svelte';
 	import BrightnessSection from './BrightnessSection.svelte';
-	import { commonResolutions, draftFrom, footprint, mirror, modeOf, monitorOf, toLogical, unmirror, type Draft } from './config';
+	import {
+		commonResolutions,
+		draftFrom,
+		footprint,
+		mirror,
+		modeOf,
+		monitorOf,
+		toLogical,
+		touchTaskbarOffered,
+		unmirror,
+		variableRefreshOffered,
+		type Draft
+	} from './config';
 	import NightLight from './NightLight.svelte';
-	import OutputSettings from './OutputSettings.svelte';
+	import DisplayMore from './output/DisplayMore.svelte';
+	import OrientationTiles from './output/OrientationTiles.svelte';
+	import OutputRows from './output/OutputRows.svelte';
+	import ScaleTiles from './output/ScaleTiles.svelte';
 
 	let displays = $state<Displays | null>(null);
 	let draft = $state<Draft | null>(null);
@@ -29,7 +46,10 @@
 			: []
 	);
 	let active = $derived(displays?.monitors.filter((monitor) => displays!.logical.some((logical) => logical.monitors.includes(monitor.connector))) ?? []);
-	let choices = $derived(displays?.monitors.map((monitor) => ({ value: monitor.connector, label: monitor.name })) ?? []);
+	let orientable = $derived(displays !== null && output !== undefined && output.enabled && !(monitorOf(displays, output.connector).builtin && displays.orientationManaged));
+	let more = $derived(
+		displays !== null && draft !== null && output !== undefined && (mirrorable || variableRefreshOffered(displays, draft, output) || touchTaskbarOffered(displays, draft, output))
+	);
 
 	function receive(next: Displays) {
 		displays = next;
@@ -79,29 +99,25 @@
 </script>
 
 {#if displays && draft && output}
-	{#if several}
-		<Section>
-			{#if !draft.mirrored}
-				<div class="px-4 pt-4 pb-2">
-					<Arrangement {items} selected={output.connector} onselect={(connector) => (selected = connector)} onmove={move} />
-				</div>
-			{/if}
-			{#if mirrorable}
-				<Row title={t('settings-display-mirror')} description={t('settings-display-mirror-description')}>
-					<Switch label={t('settings-display-mirror')} checked={draft.mirrored} onchange={setMirrored} />
-				</Row>
-			{/if}
-		</Section>
+	<Hero class="p-2!">
+		{#if draft.mirrored}
+			<p class="grid h-[240px] place-items-center text-[15px] text-[var(--text-muted)]">{t('settings-display-mirrored')}</p>
+		{:else}
+			<Arrangement {items} selected={output.connector} onselect={(connector) => (selected = connector)} onmove={move} />
+		{/if}
+	</Hero>
+
+	<Section title={draft.mirrored ? t('settings-display-mirrored') : monitorOf(displays, output.connector).name}>
+		<OutputRows {displays} {draft} {output} />
+	</Section>
+
+	{#if output.enabled}
+		<ScaleTiles {displays} {draft} {output} />
 	{/if}
 
-	<Section title={draft.mirrored ? t('settings-display-mirrored') : several ? undefined : monitorOf(displays, output.connector).name}>
-		{#if several && !draft.mirrored}
-			<Row title={t('settings-display-display')}>
-				<Select label={t('settings-display-display')} options={choices} value={output.connector} onchange={(connector) => (selected = connector)} />
-			</Row>
-		{/if}
-		<OutputSettings {displays} bind:draft {output} />
-	</Section>
+	{#if orientable}
+		<OrientationTiles {displays} {draft} {output} />
+	{/if}
 
 	{#if changed}
 		<div class="apply-bar">
@@ -117,6 +133,12 @@
 
 	{#if displays.nightLight}
 		<NightLight />
+	{/if}
+
+	{#if more}
+		<MoreButton title={t('settings-display-more')}>
+			<DisplayMore {displays} {draft} {output} {mirrorable} onmirror={setMirrored} />
+		</MoreButton>
 	{/if}
 {/if}
 

@@ -63,7 +63,6 @@ settings-network-wifi = Wi‑Fi
 settings-network-wifi-hardware-off = Casta as le lasc crua-earraí
 settings-network-wifi-connected = Ceangailte leis an líonra { $network }
 settings-network-airplane = Mód eitleáin
-    .description = Casann sé as gach ceangal gan sreang
 settings-network-airplane-hardware = Casta air le lasc crua-earraí
 settings-network-known = Líonraí aitheanta
 settings-network-known-count = { $count ->
@@ -84,7 +83,6 @@ settings-network-proxy = Seachfhreastalaí
 
 ## Network: Wi‑Fi networks
 
-settings-network-wifi-networks = Líonraí Wi‑Fi
 settings-network-wifi-saved = Sábháilte
 settings-network-wifi-enterprise = Sínigh isteach le cuntas oibre nó scoile
 settings-network-wifi-connect-failed = Níorbh fhéidir ceangal leis an líonra seo

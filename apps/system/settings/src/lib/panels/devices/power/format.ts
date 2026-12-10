@@ -1,4 +1,6 @@
 import { t } from '@luft/i18n';
+import { watts } from '@luft/ui';
+import type { Battery } from '#lib/bindings.js';
 
 export function duration(seconds: number) {
 	const minutes = Math.round(seconds / 60);
@@ -15,3 +17,25 @@ export function durationOptions(seconds: number[], current: number) {
 }
 
 export const wattHours = (value: number) => t('settings-power-watt-hours', { value });
+
+export function batteryStatus(battery: Battery, withRate: boolean) {
+	const power = withRate && battery.rate !== null ? watts(battery.rate) : null;
+	switch (battery.charge) {
+		case 'charging': {
+			if (battery.untilFull <= 0) return power ? t('settings-power-charging-at', { power }) : t('settings-power-charging');
+			const time = duration(battery.untilFull);
+			return power ? t('settings-power-charging-at-until-full', { power, time }) : t('settings-power-charging-until-full', { time });
+		}
+		case 'discharging': {
+			if (battery.untilEmpty <= 0) return power ? t('settings-power-on-battery-using', { power }) : t('settings-power-on-battery');
+			const time = duration(battery.untilEmpty);
+			return power ? t('settings-power-time-left-using', { power, time }) : t('settings-power-time-left', { time });
+		}
+		case 'full':
+			return t('settings-power-full');
+		case 'empty':
+			return t('settings-power-empty');
+		case 'not-charging':
+			return t('settings-power-not-charging');
+	}
+}

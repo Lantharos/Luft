@@ -3,7 +3,7 @@
 	import Paintbrush from '@luft/symbols/icons/paintbrush';
 	import { Row, Section, Switch } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
-	import SubPage from '#lib/components/SubPage.svelte';
+	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import MessageContent from './MessageContent.svelte';
 

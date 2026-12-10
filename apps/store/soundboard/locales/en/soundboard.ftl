@@ -3,7 +3,8 @@
 boards-title = Boards
 board-new = New board
 board-default-name = New board
-board-rename = Rename
+board-rename = Rename…
+board-rename-title = Rename board
 board-export = Export board…
 board-import = Import a board…
 board-remove = Delete board
@@ -20,7 +21,7 @@ board-imported = Board imported
 ## The bar above the tiles
 
 sounds-search = Search sounds
-sounds-add = Add sounds
+sounds-add = Add sounds…
 sounds-stop-all = Stop all
 sounds-arrange = Arrange
 sounds-arrange-done = Done

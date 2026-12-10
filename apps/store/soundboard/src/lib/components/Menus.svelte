@@ -61,7 +61,7 @@
 {/if}
 
 {#if app.renaming}
-	<Dialog title={t('board-rename')} onclose={() => (app.renaming = null)}>
+	<Dialog title={t('board-rename-title')} onclose={() => (app.renaming = null)}>
 		<TextField bind:value={name} label={t('board-name')} onkeydown={(event) => event.key === 'Enter' && rename()} />
 		{#snippet actions()}
 			<button type="button" class="button" onclick={() => (app.renaming = null)}>{t('editor-cancel')}</button>

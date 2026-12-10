@@ -27,5 +27,20 @@ Luft is a desktop operating system built from this repository as one signed boot
 - Test boot, disk and install changes in the VMs in `os/vm`, never on the host with loop devices or mounts.
 - Point `KESTREL_SESSION_DIR` and `KESTREL_CAPTURE_DIR` at scratch folders for headless test sessions, never remove `session.sh`'s blocking service files, and never type a real password into a prompt.
 - Everything is named `com.lantharos.*`, and the product is called Luft.
+- Performance never regresses: no polling where a signal exists, no redrawing more than changed, nothing running while it can't be seen.
+- Files stay around 500 lines and folders around 10 files, grouped by what they're for.
+- No tests that only restate the code or guard against a removed feature coming back.
+- Use the latest versions of libraries.
+
+## Interface
+
+- Apps and Kestrel follow [Desktop conventions](https://docs.luft.computer/build/conventions/) strictly: the cursor, ellipses, selection, keyboard, menus, dialogs and feedback.
+- Icons are Mochi, from `kestrel/symbols` (`@luft/symbols` in apps). Draw a missing one there rather than using another set.
+- Text uses the system font through `@luft/ui`; apps load no fonts of their own.
+- Controls are Luft's own, never the browser's: no native selects, checkboxes, file inputs or date pickers.
+- Follow the existing colours and surfaces in `@luft/ui` and Kestrel's theme. No gradients, badges, eyebrows (small text above a heading), uppercase letter-spaced text, or borders and cards around everything.
+- Keep text short: nothing wraps past two lines without reason, and copy never mentions how something is built or that it changed.
+- Something that reveals more opens a dialog instead of expanding in place. Hover changes colour slightly and never lifts or grows anything.
+- Show work in progress where it happens, like a spinning button, not as extra status text elsewhere.
 
 Maintainers keep private working notes outside the repository; an agent whose environment gives it access to them should read them first.

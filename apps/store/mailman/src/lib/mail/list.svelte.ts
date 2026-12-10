@@ -25,7 +25,7 @@ class ThreadList {
 	rows = $state.raw<ThreadRow[]>([]);
 	total = $state(0);
 	selected = $state<number | null>(null);
-	loading = $state(false);
+	loaded = $state(false);
 	summaries = $state.raw<Summary[]>([]);
 	chosen = new SvelteSet<number>();
 	private anchor: number | null = null;
@@ -48,6 +48,7 @@ class ThreadList {
 		this.query = '';
 		this.selected = null;
 		this.rows = [];
+		this.loaded = false;
 		await this.load();
 	}
 
@@ -61,7 +62,6 @@ class ThreadList {
 	load = async () => {
 		if (this.view === 'screener' && !mail.settings.screener) this.view = 'inbox';
 		const generation = ++this.generation;
-		this.loading = true;
 		const limit = Math.min(MAX_RELOAD, Math.max(PAGE, this.rows.length));
 		const [page, summaries] = await Promise.all([commands.threads({ view: this.view, query: this.query || null, after: null, limit }), this.loadSummaries()]);
 		if (generation !== this.generation) return;
@@ -72,7 +72,7 @@ class ThreadList {
 		this.total = page.total ?? 0;
 		this.exhausted = page.rows.length < limit;
 		this.summaries = summaries;
-		this.loading = false;
+		this.loaded = true;
 	};
 
 	async more() {

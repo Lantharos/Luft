@@ -6,5 +6,5 @@
 </script>
 
 <button type="button" class="icon-button" aria-label={t('mailman-check-mail')} aria-busy={mail.checking} onclick={mail.checkNow} {@attach tooltip(t('mailman-check-mail-tooltip'))}>
-	<RefreshCw size={16} />
+	<RefreshCw size={16} class={mail.checking ? 'animate-spin' : undefined} />
 </button>

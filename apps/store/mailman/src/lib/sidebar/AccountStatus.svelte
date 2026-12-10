@@ -24,10 +24,6 @@
 	<button type="button" class="icon-button large mx-auto mb-3 text-[var(--danger)]" aria-label={signIn ? t('mailman-status-sign-in-again', { failure }) : t('mailman-status-try-again-label', { failure })} onclick={signIn ?? mail.checkNow} {@attach tooltip(t('mailman-status-failure', { failure, reason }))}>
 		<CloudOff size={17} />
 	</button>
-{:else if mail.checking && rail}
-	<span class="mx-auto mb-3 grid h-10 w-10 place-items-center text-[var(--sidebar-text-muted)]" {@attach tooltip(t('mailman-status-checking'))}>
-		<RefreshCw size={15} class="animate-spin" />
-	</span>
 {:else if failed}
 	<div class="status failed">
 		<div class="flex items-center gap-2.5">
@@ -43,11 +39,6 @@
 		</div>
 		<p class="truncate pl-[25px]">{account?.email}</p>
 		<p class="line-clamp-2 pl-[25px]" {@attach tooltip(reason)}>{reason}</p>
-	</div>
-{:else if mail.checking}
-	<div class="status">
-		<RefreshCw size={14} class="flex-none animate-spin" />
-		<span class="min-w-0 flex-1 truncate">{t('mailman-status-checking')}</span>
 	</div>
 {/if}
 

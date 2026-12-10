@@ -69,7 +69,6 @@ mailman-status-cant-sync-account = An account can't sync
 mailman-status-failure = { $failure }: { $reason }
 mailman-status-sign-in-again = { $failure }, sign in again
 mailman-status-try-again-label = { $failure }, try again
-mailman-status-checking = Checking for mail
 mailman-status-signed-out = Signed out
 mailman-status-failed = Can't sync
 mailman-status-sign-in = Sign in

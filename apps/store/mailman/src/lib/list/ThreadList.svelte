@@ -55,7 +55,7 @@
 				{/if}
 			{/snippet}
 		</VirtualScroller>
-	{:else if !list.loading}
+	{:else if list.loaded}
 		<EmptyList />
 	{/if}
 </section>

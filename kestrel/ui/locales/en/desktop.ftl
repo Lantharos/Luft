@@ -12,7 +12,7 @@ taskbar-more-apps = More apps
 taskbar-show-desktop = Show desktop
 # Taskbar right-click menu item that opens the system monitor app.
 taskbar-system-monitor = System monitor
-taskbar-send = Send to a device
+taskbar-send = Send to a device…
 taskbar-settings = Taskbar settings
 # Taskbar right-click menu item that lets people move the taskbar's islands around the screen. "Edit" is a verb.
 taskbar-arrange = Edit taskbar
@@ -360,9 +360,7 @@ alert-details = Details
 
 customise-cancel = Cancel
 customise-done = Done
-customise-back = Back
-# Opens the themes, light or dark, the accent colour and the corners.
-customise-look = Look
+customise-themes = Themes
 customise-desktop = Desktop
 customise-lock-screen = Lock screen
 customise-light = Light
@@ -375,11 +373,28 @@ customise-add-widget = Add widget
 customise-save-theme = Save as theme
 customise-theme-name = Theme name
 customise-save = Save
+# The title of the sample window that stands in for every app's while customising.
+customise-sample-title = Pictures
 # The collection of pictures in the person's own Wallpapers folder.
 customise-wallpaper-yours = Yours
-customise-wallpaper-hint = Change wallpaper
-customise-taskbar-hint = Drag to move
 customise-wallpaper-file = Choose a picture
+customise-wallpaper-fill = Fill the screen
+customise-wallpaper-fit = Fit on the screen
+customise-wallpaper-center = Centre
+customise-wallpaper-tile = Tile
+customise-desktop-icons = Icons on the desktop
+customise-icons-small = Small icons
+customise-icons-medium = Medium icons
+customise-icons-large = Large icons
+customise-icons-grid = Keep in a grid
+customise-icons-free = Leave where they're dropped
+customise-icons-by-name = Sort by name
+customise-icons-by-kind = Sort by kind
+customise-icons-by-modified = Sort by date modified
+customise-icons-home = Home folder
+customise-icons-trash = Trash
+customise-icons-drives = Drives
+customise-icons-network = Network locations
 customise-taskbar-bar = Bar
 customise-taskbar-separate = Islands
 customise-taskbar-floating = Floating

@@ -28,7 +28,7 @@ export const topics: StarlightSidebarTopicsUserConfig = [
 		items: [
 			{
 				label: 'Apps',
-				items: ['build/writing-apps', 'build/glass', 'build/alerts', 'build/colours-and-motion', 'build/links', 'build/dbus']
+				items: ['build/writing-apps', 'build/conventions', 'build/glass', 'build/alerts', 'build/colours-and-motion', 'build/links', 'build/dbus']
 			},
 			group('Sandbox and permissions', 'build/sandbox'),
 			group('Extensions', 'build/extensions'),

@@ -49,7 +49,7 @@ async function checkPanel() {
   pressKey(Clutter.KEY_Escape);
   await settled();
   rightClick(bareSpot());
-  click(await eventually(() => labelled('Send to a device'), 'the taskbar’s menu offers to send to a device'));
+  click(await eventually(() => labelled('Send to a device…'), 'the taskbar’s menu offers to send to a device'));
   const shown = await eventually(() => popupShowing(NEARBY), 'Post’s panel lists the computer nearby');
   await settled();
   const [px, py] = shown.get_transformed_position();

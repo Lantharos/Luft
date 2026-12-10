@@ -12,6 +12,7 @@ import { takeDroppedFiles } from './taskbar/fileDrop.js';
 import type { ContextMenus } from '../menus/contextMenus.js';
 import { createGustButton, floorAlong, type GustButton } from './gustButton/gustButton.js';
 import { DesktopPeek } from './widgets/desktopPeek.js';
+import { currentPost } from '../../system/connectivity/post/post.js';
 import { systemMonitor } from './widgets/systemMonitor.js';
 import { taskbarPreferences, type TaskbarKey, type TaskbarLayout } from './preferences/taskbarPreferences.js';
 import { taskbarArrangement } from './preferences/arrangement.js';
@@ -151,8 +152,10 @@ export class KestrelPanel {
     this.unwatchPreferences = taskbarPreferences.watch(key => this.preferenceChanged(key));
     menus.bind(this.actor, () => {
       const monitor = systemMonitor();
+      const post = currentPost();
       return [
         { label: t('taskbar-show-desktop'), run: () => this.peek.toggleDesktop() },
+        ...post ? [{ label: t('taskbar-send'), run: () => post.panel.toggle(this.actor) }] : [],
         ...monitor ? [{ label: t('taskbar-system-monitor'), run: () => monitor.activate() }] : [],
         ...this.screen.touch ? [] : [{ label: t('taskbar-arrange'), run: actions.arrange }],
         { label: t('taskbar-settings'), run: () => menus.settings('appearance/taskbar') },

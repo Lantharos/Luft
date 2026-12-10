@@ -9,8 +9,6 @@ import { PanelClock } from '../widgets/clock.js';
 import { BatteryIndicator } from '../../../shared/battery/indicator.js';
 import { PrivacyIndicator } from '../../../system/capture/privacy/indicator.js';
 import { InputSourceIndicator } from '../../../system/input/inputSources/indicator.js';
-import { PostIndicator } from '../../../system/connectivity/post/indicator.js';
-import { currentPost } from '../../../system/connectivity/post/post.js';
 import { PrintIndicator } from '../../../system/printing/indicator.js';
 import { currentPrinting } from '../../../system/printing/printing.js';
 import { localized, t } from '../../../shared/i18n/index.js';
@@ -39,7 +37,6 @@ export class TaskbarElements implements PanelElements {
   readonly clock = new PanelClock();
   readonly clockButton: St.Button;
   readonly quickButton: St.Button | null = null;
-  readonly post: PostIndicator | null = null;
   readonly printing: PrintIndicator | null = null;
   readonly tray: Tray | null = null;
   readonly privacy: PrivacyIndicator | null = null;
@@ -86,17 +83,11 @@ export class TaskbarElements implements PanelElements {
       quickButton.connect('clicked', actions.quickSettings);
       pressable(quickButton, this.statusIcons);
       const statusGroup = this.statusGroup = new St.BoxLayout({ name: 'kestrel-taskbar-status-group', style_class: 'kestrel-status-group' });
-      const post = currentPost();
       const printing = currentPrinting();
       const follow = () => {
-        if (this.post?.actor.visible || this.printing?.actor.visible) quickButton.add_style_class_name('kestrel-after-extra');
+        if (this.printing?.actor.visible) quickButton.add_style_class_name('kestrel-after-extra');
         else quickButton.remove_style_class_name('kestrel-after-extra');
       };
-      if (post) {
-        this.post = new PostIndicator(post, menus);
-        statusGroup.add_child(this.post.actor);
-        quickButton.connect('destroy', post.client.onChanged(follow));
-      }
       if (printing) {
         this.printing = new PrintIndicator(printing, menus);
         statusGroup.add_child(this.printing.actor);
@@ -170,7 +161,6 @@ export class TaskbarElements implements PanelElements {
       case 'status':
         this.statusIcons.orientation = orientation;
         this.statusGroup!.orientation = orientation;
-        this.post?.orient(orientation);
         return;
       case 'clock': return this.clock.setNarrow(isVertical(edge));
       default: this.extensions.get(id)?.relayout(this.layout(edge));

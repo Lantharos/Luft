@@ -2,11 +2,11 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import {descendants, named, shownStyled} from '../lib/actors.js';
+import {descendants, labelled, named, shownStyled} from '../lib/actors.js';
 import {middle} from '../lib/apps/probe.js';
 import {checks} from '../lib/check.js';
 import {call} from '../lib/dbus.js';
-import {centerOf, click, moveTo, pressButton, press as pressKey, releaseButton, type Point} from '../lib/input/input.js';
+import {centerOf, click, moveTo, pressButton, press as pressKey, releaseButton, rightClick, type Point} from '../lib/input/input.js';
 import {scratch} from '../lib/processes.js';
 import {captureArea} from '../lib/screenshots.js';
 import {pause, settled} from '../lib/wait.js';
@@ -14,7 +14,6 @@ import {withApp} from '../apps/lib/apps.js';
 import {seenCalls} from '../system/lib/systemCalls.js';
 import {Nearby} from './post/nearby.js';
 import {checkRover} from './post/places.js';
-import {checkTray, indicator} from './post/taskbar.js';
 import {checkOffers, checkPairing, checkPin, checkText, clearNotifications, closeWindows, inbox, NEARBY, nearbyId, popupShowing, settings, thisId} from './post/transfers.js';
 
 const {require, eventually} = checks('Post');
@@ -39,20 +38,18 @@ async function checkPrivateNetwork() {
 
 async function checkVisibility() {
   await eventually(() => seenCalls().includes('SetPostOpen true'), 'Post opens its port on home networks');
-  require(!!indicator()?.visible, 'Post sits in the taskbar while your devices may find this computer');
   settings.set_string('visibility', 'no-one');
   await eventually(() => lastPortCall() === 'SetPostOpen false', 'choosing No one closes it');
-  await eventually(() => !indicator()?.visible, 'and takes Post out of the taskbar');
   settings.set_string('visibility', 'your-devices');
   await eventually(() => lastPortCall() === 'SetPostOpen true', 'choosing Your devices opens it again');
-  await eventually(() => indicator()?.visible, 'and brings Post back');
 }
 
 async function checkPanel() {
   await nearbyId();
   pressKey(Clutter.KEY_Escape);
   await settled();
-  click(indicator()!);
+  rightClick(bareSpot());
+  click(await eventually(() => labelled('Send to a device'), 'the taskbar’s menu offers to send to a device'));
   const shown = await eventually(() => popupShowing(NEARBY), 'Post’s panel lists the computer nearby');
   await settled();
   const [px, py] = shown.get_transformed_position();
@@ -89,12 +86,6 @@ async function checkDrops() {
   await withApp('rover', [folder], async app => {
     await settled();
     const ticket = app.at(middle(await app.find({text: 'Ticket.pdf'})));
-    await dragOver(ticket, centerOf(indicator()!), async () => {
-      require((indicator() as St.Widget).has_style_pseudo_class('dropping'), 'Post lights up under files dragged over it');
-    });
-    await eventually(sheet, 'dropping files on Post opens the Send sheet');
-    pressKey(Clutter.KEY_Escape);
-    await eventually(() => !sheet(), 'Escape closes it');
     const bare = bareSpot();
     await dragOver(ticket, bare, async () => {
       require((panel() as St.Widget).has_style_pseudo_class('dropping'), 'the taskbar lights up under files dragged over a bare part of it');
@@ -118,7 +109,6 @@ export async function run() {
   try {
     await checkPrivateNetwork();
     await checkVisibility();
-    await checkTray();
     await checkPanel();
     await checkPairing(nearby);
     const here = await thisId(nearby);

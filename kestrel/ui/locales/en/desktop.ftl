@@ -12,6 +12,7 @@ taskbar-more-apps = More apps
 taskbar-show-desktop = Show desktop
 # Taskbar right-click menu item that opens the system monitor app.
 taskbar-system-monitor = System monitor
+taskbar-send = Send to a device
 taskbar-settings = Taskbar settings
 # Taskbar right-click menu item that lets people move the taskbar's islands around the screen. "Edit" is a verb.
 taskbar-arrange = Edit taskbar

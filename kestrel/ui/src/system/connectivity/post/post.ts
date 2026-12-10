@@ -14,6 +14,7 @@ import { Incoming } from './incoming.js';
 import { Messages } from './messages.js';
 import { NetworkType } from './network.js';
 import { Outgoing } from './outgoing.js';
+import { PostPanel } from './panel.js';
 import { openUri } from '../../../shared/apps/launch.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -24,11 +25,15 @@ interface Notice {
   actions?: { label: string; onActivate(): void }[];
 }
 
+const EVERYONE_FOR_SECONDS = 10 * 60;
+
 const PICTURES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
 
 export class Post {
   readonly client: PostClient;
   readonly network: NetworkType;
+  readonly panel: PostPanel;
+  private everyoneEnds = 0;
   private source: MessageTray.Source | null = null;
   private readonly stops: (() => void)[] = [];
 
@@ -47,6 +52,21 @@ export class Post {
     });
     this.network = new NetworkType(() => this.client.changed());
     this.stops.push(addFileAction(this));
+    this.panel = new PostPanel(this);
+    const visibilityChanged = this.client.settings.connect('changed::visibility', () => this.limitEveryone());
+    this.stops.push(() => this.client.settings.disconnect(visibilityChanged));
+    this.limitEveryone();
+  }
+
+  private limitEveryone(): void {
+    if (this.everyoneEnds) GLib.source_remove(this.everyoneEnds);
+    this.everyoneEnds = 0;
+    if (this.client.visibility !== 'everyone') return;
+    this.everyoneEnds = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, EVERYONE_FOR_SECONDS, () => {
+      this.everyoneEnds = 0;
+      this.client.visibility = 'your-devices';
+      return GLib.SOURCE_REMOVE;
+    });
   }
 
   notify({ title, body, actions = [] }: Notice): void {
@@ -89,6 +109,8 @@ export class Post {
 
   destroy(): void {
     for (const stop of this.stops.splice(0)) stop();
+    if (this.everyoneEnds) GLib.source_remove(this.everyoneEnds);
+    this.panel.destroy();
     this.network.destroy();
     this.client.destroy();
     this.source?.destroy();

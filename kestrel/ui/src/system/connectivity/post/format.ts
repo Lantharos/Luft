@@ -20,10 +20,6 @@ export function size(bytes: number): string {
   }).format(value);
 }
 
-export function percent(fraction: number): string {
-  return new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 0 }).format(fraction);
-}
-
 export function deviceIcon(peer: Pick<Peer, 'kind'>): string {
   return KINDS[peer.kind] ?? KINDS.desktop!;
 }

@@ -62,6 +62,8 @@ interface Listeners {
   finished(finished: Finished, last: Transfer | undefined): void;
 }
 
+const LOOK_AGAIN_SECONDS = 3;
+
 type PeerTuple = [string, string, string, string, boolean];
 
 const peer = ([id, alias, kind, model, verified]: PeerTuple): Peer => ({ id, alias, kind, model, verified });
@@ -74,6 +76,8 @@ export class PostClient {
   private readonly cancellable = new Gio.Cancellable();
   private proxy: Gio.DBusProxy | null = null;
   private readonly settingsChanged: number;
+  private seekers = 0;
+  private rescan = 0;
 
   constructor(private readonly listeners: Listeners) {
     this.settingsChanged = this.settings.connect('changed', () => {
@@ -87,7 +91,10 @@ export class PostClient {
         if (!(error instanceof GLib.Error && error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))) console.warn(`Can't reach Post: ${error}`);
         return;
       }
-      this.proxy.connect('g-properties-changed', () => this.changed());
+      this.proxy.connect('g-properties-changed', () => {
+        this.lookAgainLater();
+        this.changed();
+      });
       this.proxy.connect('g-signal', (_proxy, _sender, signal: string, parameters: GLib.Variant) => this.hear(signal, parameters));
       this.proxy.connect('notify::g-name-owner', () => {
         if (this.proxy?.g_name_owner) this.configure();
@@ -98,6 +105,7 @@ export class PostClient {
   }
 
   destroy(): void {
+    if (this.rescan) GLib.source_remove(this.rescan);
     this.cancellable.cancel();
     this.settings.disconnect(this.settingsChanged);
     this.changes.clear();
@@ -155,6 +163,25 @@ export class PostClient {
 
   scan(): void {
     this.call('Scan', null);
+  }
+
+  /** Keeps looking for devices nearby until the returned function runs, each look starting a moment after the last one ends. */
+  keepLooking(): () => void {
+    if (!this.seekers++) this.scan();
+    return () => {
+      if (--this.seekers || !this.rescan) return;
+      GLib.source_remove(this.rescan);
+      this.rescan = 0;
+    };
+  }
+
+  private lookAgainLater(): void {
+    if (!this.seekers || this.scanning || this.rescan) return;
+    this.rescan = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, LOOK_AGAIN_SECONDS, () => {
+      this.rescan = 0;
+      if (this.seekers) this.scan();
+      return GLib.SOURCE_REMOVE;
+    });
   }
 
   send(device: string, paths: string[]): void {

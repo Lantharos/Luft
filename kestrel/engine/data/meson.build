@@ -30,7 +30,7 @@ foreach resource : data_resources
 endforeach
 
 fs.copyfile('characters.json', install: true, install_dir: pkgdatadir)
-foreach icon : ['computer', 'look-again', 'phone', 'send', 'server', 'terminal', 'web']
+foreach icon : ['computer', 'phone', 'send', 'server', 'terminal', 'web']
   fs.copyfile('post' / icon + '.svg', 'post-' + icon + '.svg', install: true, install_dir: pkgdatadir)
 endforeach
 

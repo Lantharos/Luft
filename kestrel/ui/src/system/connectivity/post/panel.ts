@@ -13,6 +13,7 @@ export class PostPanel {
   private popup: Popup | null = null;
   private chosen: string | null = null;
   private draft = '';
+  private stopLooking = () => {};
   private readonly stopWatching: () => void;
 
   constructor(private readonly post: Post) {
@@ -30,10 +31,13 @@ export class PostPanel {
     }
     this.chosen = null;
     this.draft = '';
-    this.post.client.scan();
+    this.stopLooking = this.post.client.keepLooking();
     this.popup = openPopup(this.post.desktop, {
       anchor, kind: 'panel', title: t('post'), width: WIDTH, content: this.view(),
-      onClosed: () => (this.popup = null),
+      onClosed: () => {
+        this.popup = null;
+        this.stopLooking();
+      },
     });
   }
 
@@ -86,9 +90,9 @@ export class PostPanel {
   }
 
   private nearby(): View[] {
-    const { devices, scanning } = this.post.client;
+    const { devices } = this.post.client;
     const notes = this.notes();
-    if (!devices.length) return [scanning ? this.looking() : this.nobody(), ...notes];
+    if (!devices.length) return [this.looking(), ...notes];
     return [{ type: 'column', spacing: 2, children: devices.map(peer => this.peer(peer)) }, ...notes];
   }
 
@@ -111,16 +115,11 @@ export class PostPanel {
   }
 
   private looking(): View {
-    return { type: 'row', spacing: 8, children: [{ type: 'spinner' }, { type: 'text', text: t('post-looking') }] };
-  }
-
-  private nobody(): View {
     return {
       type: 'column', spacing: 8,
       children: [
-        { type: 'text', text: t('post-nobody') },
+        { type: 'row', spacing: 8, children: [{ type: 'spinner' }, { type: 'text', text: t('post-looking') }] },
         { type: 'text', text: t('post-nobody-hint'), style: 'caption', maxWidth: WIDTH - 40 },
-        { type: 'row', children: [{ type: 'button', label: t('post-look-again'), onActivate: () => this.post.client.scan() }] },
       ],
     };
   }

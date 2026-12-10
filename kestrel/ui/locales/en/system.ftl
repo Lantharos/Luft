@@ -188,7 +188,6 @@ post-devices-nearby = Devices nearby
 post-looking = Looking for devices
 post-nobody = No devices nearby
 post-nobody-hint = Open LocalSend on a device on the same network.
-post-look-again = Look again
 post-public-network = On a public network, devices nearby can’t find this computer.
 post-port-taken = Another app is using LocalSend’s port, so devices can’t send here.
 post-back = Back

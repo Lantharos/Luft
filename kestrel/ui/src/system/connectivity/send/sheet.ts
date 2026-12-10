@@ -16,7 +16,6 @@ import { receivingApps } from './targets.js';
 import { launchContext } from '../../../shared/apps/launch.js';
 
 const ICON = 'document-send-symbolic';
-const LOOK_AGAIN_ICON = 'view-refresh-symbolic';
 const DISABLED_OPACITY = 140;
 
 interface Sheet {
@@ -63,11 +62,7 @@ function devices(sheet: Sheet, post: Post): St.Widget {
     });
     return button;
   });
-  if (!rows.length) rows.push(still(row({ title: t(client.scanning ? 'post-looking' : 'post-nobody') })));
-  const again = row({ icon: LOOK_AGAIN_ICON, title: t('post-look-again') });
-  again.name = 'post:look-again';
-  again.connect('clicked', () => client.scan());
-  rows.push(client.scanning ? still(again) : again);
+  if (!rows.length) rows.push(still(row({ title: t('post-looking') })));
   const notes = [
     ...client.devices.length ? [] : [note(t('post-nobody-hint'))],
     ...client.open && post.network.public ? [note(t('post-public-network'))] : [],
@@ -85,7 +80,7 @@ function appRow(sheet: Sheet, app: Gio.AppInfo): St.Button {
   return button;
 }
 
-const nearby = ({ client, network }: Post) => JSON.stringify([client.devices, client.scanning, client.open, network.public]);
+const nearby = ({ client, network }: Post) => JSON.stringify([client.devices, client.open, network.public]);
 
 function fill(sheet: Sheet, post: Post | null): void {
   const focused = global.stage.key_focus;
@@ -113,6 +108,7 @@ export const sendSheetOpen = (): boolean => showing;
 export async function openSendSheet(files: Received[], from: Shell.App | null): Promise<void> {
   const post = currentPost();
   let unwatch = () => {};
+  const stopLooking = post?.client.keepLooking() ?? (() => {});
   showing = true;
   try {
     await openDialog(null, { ...heading(files), icon: ICON, styleClass: 'kestrel-send-sheet' }, dialog => {
@@ -129,11 +125,11 @@ export async function openSendSheet(files: Received[], from: Shell.App | null): 
         });
       }
       fill(sheet, post);
-      post?.client.scan();
       dialog.buttons([{ label: t('portal-cancel'), action: dialog.cancel }]);
     });
   } finally {
     showing = false;
     unwatch();
+    stopLooking();
   }
 }

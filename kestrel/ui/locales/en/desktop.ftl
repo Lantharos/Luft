@@ -13,7 +13,7 @@ taskbar-show-desktop = Show desktop
 # Taskbar right-click menu item that opens the system monitor app.
 taskbar-system-monitor = System monitor
 taskbar-send = Send to a device…
-taskbar-settings = Taskbar settings
+taskbar-settings = Customise taskbar
 # Name of the part of the taskbar that holds pinned and running apps, read out while people move it.
 taskbar-arrange-dock = Apps
 # Menu of the keyboard layout indicator. "Show" is a verb.
@@ -491,6 +491,8 @@ customise-gust-panel = Pinned apps beside the taskbar
 customise-gust-palette = Every app in the middle
 customise-gust-pin-new = Pin new apps
 customise-gust-button = Gust button
+customise-gust = Gust
+customise-gust-web = Search the web with
 # Names of Luft's kinds of glass.
 customise-glass = Glass
 customise-glass-luca = Luca
@@ -541,3 +543,4 @@ customise-theme-delete-sure = Delete for good
 customise-theme-copy = { $name } copy
 customise-theme-unreadable = This file isn't a theme Luft can read
 customise-theme-not-exported = The theme couldn't be saved there
+customise-fonts-manage = Manage fonts

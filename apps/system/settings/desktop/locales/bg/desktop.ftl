@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Този файл е повреден или �
 desktop-cursors-not-an-archive = Този файл не е архив, който приложението Настройки може да отвори
 desktop-cursors-no-linux-theme = Този файл не съдържа тема на курсора за Linux
 desktop-cursors-theme-unnamed = Тази тема няма име
-desktop-cursors-not-removable = Тази тема не може да бъде премахната
 desktop-cursors-no-free-name = В папката с икони няма свободно име за „{ $name }“
-desktop-cursors-nothing-to-preview = Тази тема няма курсори за показване
 
 ## Fonts
 desktop-fonts-magpie-missing = Приложението Magpie не е инсталирано
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Този файл не може да бъде отворен
-desktop-wallpaper-add-title = Добавяне на тапети
-desktop-wallpaper-add-filter = Изображения и видеоклипове
 desktop-wallpaper-video-no-picture = Този видеоклип няма изображение
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Екранът за вход не предос�
 desktop-picture-choose-title = Избор на снимка
 desktop-picture-filter = Изображения
 desktop-picture-unopenable = Тази снимка не може да бъде отворена
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Извлечете максимума от графиката NVIDIA

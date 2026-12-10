@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Ten plik jest uszkodzony lub nie jest archiwum
 desktop-cursors-not-an-archive = Ten plik nie jest archiwum, które Ustawienia mogą otworzyć
 desktop-cursors-no-linux-theme = Ten plik nie zawiera motywu kursora dla systemu Linux
 desktop-cursors-theme-unnamed = Ten motyw nie ma nazwy
-desktop-cursors-not-removable = Tego motywu nie można usunąć
 desktop-cursors-no-free-name = W folderze ikon nie ma wolnej nazwy dla „{ $name }”
-desktop-cursors-nothing-to-preview = Ten motyw nie ma kursorów do pokazania
 
 ## Fonts
 desktop-fonts-magpie-missing = Aplikacja Magpie nie jest zainstalowana
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Nie można otworzyć tego pliku
-desktop-wallpaper-add-title = Dodaj tapety
-desktop-wallpaper-add-filter = Obrazy i filmy
 desktop-wallpaper-video-no-picture = Ten film nie ma obrazu
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Ekran logowania nie zgłosił właściwości { 
 desktop-picture-choose-title = Wybierz obraz
 desktop-picture-filter = Obrazy
 desktop-picture-unopenable = Nie można otworzyć tego obrazu
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Wykorzystaj pełnię możliwości karty graficznej NVIDIA

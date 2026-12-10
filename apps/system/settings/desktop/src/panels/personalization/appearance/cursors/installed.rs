@@ -93,14 +93,6 @@ impl UserThemes {
         dir.parent() == Some(self.icons.as_path()) && valid(&name) && only_cursors(dir)
     }
 
-    pub fn remove(&self, name: &str) -> Result<(), String> {
-        let dir = self.icons.join(name);
-        if !self.removable(&dir) {
-            return Err(t!(L10N, "desktop-cursors-not-removable"));
-        }
-        fs::remove_dir_all(&dir).map_err(|error| error.to_string())
-    }
-
     pub fn adopt(&self, theme: &Path, wanted: &str) -> Result<String, String> {
         let name = self.free_name(wanted)?;
         let target = self.icons.join(&name);

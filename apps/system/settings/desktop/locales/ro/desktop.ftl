@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Această descărcare este deteriorată sau nu 
 desktop-cursors-not-an-archive = Această descărcare nu este o arhivă pe care aplicația Setări o poate deschide
 desktop-cursors-no-linux-theme = Această descărcare nu conține o temă de cursor pentru Linux
 desktop-cursors-theme-unnamed = Această temă nu are nume
-desktop-cursors-not-removable = Această temă nu poate fi eliminată
 desktop-cursors-no-free-name = Nu există un nume liber pentru „{ $name }” în folderul de pictograme
-desktop-cursors-nothing-to-preview = Această temă nu are cursoare de afișat
 
 ## Fonts
 desktop-fonts-magpie-missing = Aplicația Magpie nu este instalată
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Acest fișier nu poate fi deschis
-desktop-wallpaper-add-title = Adaugă imagini de fundal
-desktop-wallpaper-add-filter = Imagini și videoclipuri
 desktop-wallpaper-video-no-picture = Acest videoclip nu are imagine
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Ecranul de conectare nu a raportat { $property 
 desktop-picture-choose-title = Alegeți o imagine
 desktop-picture-filter = Imagini
 desktop-picture-unopenable = Această imagine nu poate fi deschisă
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Profitați la maximum de placa video NVIDIA

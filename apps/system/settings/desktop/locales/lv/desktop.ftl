@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Šī lejupielāde ir bojāta vai nav arhīvs, 
 desktop-cursors-not-an-archive = Šī lejupielāde nav arhīvs, ko Iestatījumi var atvērt
 desktop-cursors-no-linux-theme = Šajā lejupielādē nav kursoru motīva sistēmai Linux
 desktop-cursors-theme-unnamed = Šim motīvam nav nosaukuma
-desktop-cursors-not-removable = Šo motīvu nevar noņemt
 desktop-cursors-no-free-name = Ikonu mapē nav brīva nosaukuma motīvam „{ $name }“
-desktop-cursors-nothing-to-preview = Šim motīvam nav kursoru, ko parādīt
 
 ## Fonts
 desktop-fonts-magpie-missing = Lietotne Magpie nav instalēta
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Šo failu nevar atvērt
-desktop-wallpaper-add-title = Pievienot fona attēlus
-desktop-wallpaper-add-filter = Attēli un video
 desktop-wallpaper-video-no-picture = Šim video nav attēla
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Pierakstīšanās ekrāns nenorādīja { $prope
 desktop-picture-choose-title = Izvēlēties attēlu
 desktop-picture-filter = Attēli
 desktop-picture-unopenable = Šo attēlu nevar atvērt
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Izmantojiet visas NVIDIA grafikas iespējas

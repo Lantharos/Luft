@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Toto stiahnutie je poškodené alebo nie je ar
 desktop-cursors-not-an-archive = Toto stiahnutie nie je archívom, ktorý Nastavenia vedia otvoriť
 desktop-cursors-no-linux-theme = Toto stiahnutie neobsahuje motív kurzora pre Linux
 desktop-cursors-theme-unnamed = Tento motív nemá názov
-desktop-cursors-not-removable = Tento motív sa nedá odstrániť
 desktop-cursors-no-free-name = V priečinku ikon nie je voľný názov pre „{ $name }“
-desktop-cursors-nothing-to-preview = Tento motív nemá žiadne kurzory na zobrazenie
 
 ## Fonts
 desktop-fonts-magpie-missing = Aplikácia Magpie nie je nainštalovaná
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Tento súbor sa nedá otvoriť
-desktop-wallpaper-add-title = Pridať pozadia
-desktop-wallpaper-add-filter = Obrázky a videá
 desktop-wallpaper-video-no-picture = Toto video nemá obraz
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Prihlasovacia obrazovka neposkytla { $property 
 desktop-picture-choose-title = Vybrať obrázok
 desktop-picture-filter = Obrázky
 desktop-picture-unopenable = Tento obrázok sa nedá otvoriť
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Vyťažte z grafiky NVIDIA maximum

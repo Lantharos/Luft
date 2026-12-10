@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Stil
-settings-appearance-style-light = Açık
-settings-appearance-style-dark = Koyu
-settings-appearance-style-auto = Otomatik
-settings-appearance-schedule = Otomatik olarak koyu moda geç
-settings-appearance-schedule-sunset = Gün batımından gün doğumuna
-settings-appearance-schedule-custom = Özel
-settings-appearance-dark-from = Koyu moda geçiş
-settings-appearance-light-from = Açık moda geçiş
-settings-appearance-corners = Köşeler
-settings-appearance-corners-rounded = Yuvarlak
-settings-appearance-corners-square = Köşeli
-settings-appearance-text = Metin ve yazı tipleri
-settings-appearance-pure-black = Saf siyah
-settings-appearance-accent = Vurgu rengi
-settings-appearance-accent-wallpaper = Duvar kâğıdı
-settings-appearance-accent-white = Beyaz
-settings-appearance-accent-custom = Özel
-settings-appearance-theme-apps = Diğer uygulamaları duvar kâğıdına uydur
-settings-appearance-theme-apps-description = Diğer uygulamalar ve terminaller aynı renkleri alır
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Duvar kâğıdı
-settings-appearance-wallpaper-light-description = Açık modda gösterilir
-settings-appearance-wallpaper-dark-description = Koyu modda gösterilir
-settings-appearance-wallpaper-position = Duvar kâğıdının konumu. Başka bir bölümünü göstermek için sürükleyin ya da ok tuşlarını kullanın
-settings-appearance-wallpaper-drag = Yeniden konumlandırmak için sürükleyin
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Geçerli duvar kâğıdı
-settings-appearance-wallpaper-empty = Resimler klasörünüzdeki Wallpapers klasöründe bulunan resimler ve videolar burada görünür.
-settings-appearance-wallpaper-add = Duvar kâğıdı ekle
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } duvar kâğıdı
-   *[other] { $count } duvar kâğıdı
-}
-settings-appearance-wallpaper-folder = Wallpapers klasörü
-settings-appearance-wallpaper-folder-description = Resimler › Wallpapers
-settings-appearance-wallpaper-fit-title = Sığdırma
-settings-appearance-wallpaper-fit-description = Ekranın biçimine uymayan duvar kâğıtları için
-settings-appearance-wallpaper-fill = Doldur
-settings-appearance-wallpaper-fit = Sığdır
-settings-appearance-wallpaper-center = Ortala
-settings-appearance-wallpaper-stretch = Uzat
-settings-appearance-wallpaper-tile = Döşe
-settings-appearance-wallpaper-span = Ekranlara yay
-settings-appearance-wallpaper-battery = Pildeyken videoları oynat
-settings-appearance-wallpaper-battery-description = Kapalıyken video duvar kâğıtları, bilgisayar prize takılana kadar duraklatılır
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Bildirimleri kilit ekranında göster
-settings-notifications-content = İleti içeriğini göster
-settings-notifications-content-description = Kapalıyken yalnızca uygulamanın adı gösterilir
-settings-notifications-content-lock-screen = İleti içeriğini kilit ekranında göster
-
-## Appearance: app icons
-
-settings-appearance-icons = Uygulama simgeleri
-settings-appearance-icons-original = Özgün
-settings-appearance-icons-tinted = Renklendirilmiş
-settings-appearance-icons-clear = Şeffaf
-settings-appearance-tint = Renk tonu
-settings-appearance-tint-description = İlk renk vurgu renginizi izler
-settings-appearance-tint-blue = Mavi
-settings-appearance-tint-teal = Camgöbeği
-settings-appearance-tint-green = Yeşil
-settings-appearance-tint-yellow = Sarı
-settings-appearance-tint-orange = Turuncu
-settings-appearance-tint-red = Kırmızı
-settings-appearance-tint-pink = Pembe
-settings-appearance-tint-purple = Mor
-settings-appearance-tint-slate = Arduvaz
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Metin boyutu
-
-## Taskbar
-
-settings-taskbar-preview = Görev çubuğu önizlemesi
-settings-gust-web = Web arama motoru
-settings-taskbar-shown = Görev çubuğunu göster
-settings-taskbar-hidden = Gizli
-settings-taskbar-look = Görünüş
-settings-taskbar-look-glass = Cam
-settings-taskbar-look-solid = Düz
-settings-taskbar-look-transparent = Saydam
-settings-taskbar-look-accent = Vurgu
-settings-taskbar-shape = Biçim
-settings-taskbar-shape-bar = Kenardan kenara
-settings-taskbar-shape-floating = Kayan
-settings-taskbar-shape-separate = Ayrık
-settings-taskbar-size = Boyut
-settings-taskbar-auto-hide = Otomatik olarak gizle
-settings-taskbar-hide-never = Hiçbir zaman
-settings-taskbar-hide-always = Her zaman
-settings-taskbar-hide-windows = Bir pencere değdiğinde
-settings-taskbar-more = Diğer seçenekler
-settings-taskbar-show-pinned = Sabitlenmiş uygulamaları göster
-settings-taskbar-per-workspace = Yalnızca geçerli çalışma alanındaki pencereleri listele
-settings-taskbar-every-display = Her ekranda göster
-settings-taskbar-per-display = Yalnızca aynı ekrandaki pencereleri listele
-
 ## Fonts
 
-settings-fonts = Yazı tipleri
-settings-fonts-interface = Arayüz
-settings-fonts-interface-description = Masaüstündeki ve uygulamalardaki menüler, düğmeler ve metinler
-settings-fonts-interface-label = Arayüz yazı tipi
-settings-fonts-monospace = Eş aralıklı
-settings-fonts-monospace-description = Terminaller, kod ve sütunlar halinde hizalanan her şey
-settings-fonts-monospace-label = Eş aralıklı yazı tipi
 settings-fonts-all = Tüm yazı tipleri
-settings-fonts-all-description = Bu bilgisayardaki yazı tiplerini önizleyin, birini kullanın ya da eklediklerinizi kaldırın
 settings-fonts-search = Yazı tiplerinde ara
 settings-fonts-no-match = Bu adda bir yazı tipi yok
-settings-fonts-default = Varsayılan
 settings-fonts-sample = Pijamalı hasta yağız şoföre çabucak güvendi
 settings-fonts-open = Aç: { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Kaldır
 
 ## Cursors
 
-settings-cursors = İmleç
-settings-cursors-size = Boyut
-settings-cursors-size-label = İmleç boyutu
 settings-cursors-size-default = Varsayılan
 settings-cursors-size-medium = Orta
 settings-cursors-size-large = Büyük
 settings-cursors-size-larger = Daha büyük
 settings-cursors-size-largest = En büyük
-settings-cursors-get-more = Daha fazla imleç edin
-settings-cursors-get-more-description = GNOME-Look’ta paylaşılan temalara göz atın
-settings-cursors-folder = İmleçler klasörü
-settings-cursors-folder-description = Ev › .local › share › icons klasörüne koyduğunuz temalar burada görünür
-settings-cursors-remove-title = { $theme } kaldırılsın mı?
-settings-cursors-remove-description = Tema, simgeler klasörünüzden silinir.
-settings-cursors-cancel = İptal
-settings-cursors-remove = Kaldır
-settings-cursors-remove-theme = Kaldır: { $theme }
 settings-cursors-store = İmleç edin
 settings-cursors-search = İmleçlerde ara
 settings-cursors-order = Sıralama
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Ekran
 ## Extensions
 
 settings-extensions-custom-color = Özel
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Stil
+settings-appearance-style-light = Açık
+settings-appearance-style-dark = Koyu
+settings-appearance-style-auto = Otomatik
+settings-appearance-schedule = Otomatik olarak koyu moda geç
+settings-appearance-schedule-sunset = Gün batımından gün doğumuna
+settings-appearance-schedule-custom = Özel
+settings-appearance-corners = Köşeler
+settings-appearance-corners-rounded = Yuvarlak
+settings-appearance-corners-square = Köşeli
+settings-appearance-pure-black = Saf siyah
+settings-appearance-accent = Vurgu rengi
+settings-appearance-accent-wallpaper = Duvar kâğıdı
+settings-appearance-accent-white = Beyaz
+settings-appearance-accent-custom = Özel
+settings-notifications-content-lock-screen = İleti içeriğini kilit ekranında göster
+settings-gust-web = Web arama motoru
+settings-taskbar-shown = Görev çubuğunu göster
+settings-taskbar-look = Görünüş
+settings-taskbar-look-glass = Cam
+settings-taskbar-look-solid = Düz
+settings-taskbar-look-transparent = Saydam
+settings-taskbar-look-accent = Vurgu
+settings-taskbar-shape = Biçim
+settings-taskbar-shape-bar = Kenardan kenara
+settings-taskbar-shape-floating = Kayan
+settings-taskbar-shape-separate = Ayrık
+settings-taskbar-size = Boyut
+settings-taskbar-auto-hide = Otomatik olarak gizle
+settings-taskbar-hide-never = Hiçbir zaman
+settings-taskbar-hide-always = Her zaman
+settings-taskbar-hide-windows = Bir pencere değdiğinde
+settings-taskbar-show-pinned = Sabitlenmiş uygulamaları göster
+settings-taskbar-per-workspace = Yalnızca geçerli çalışma alanındaki pencereleri listele
+settings-taskbar-every-display = Her ekranda göster
+settings-taskbar-per-display = Yalnızca aynı ekrandaki pencereleri listele

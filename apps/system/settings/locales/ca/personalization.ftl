@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Estil
-settings-appearance-style-light = Clar
-settings-appearance-style-dark = Fosc
-settings-appearance-style-auto = Automàtic
-settings-appearance-schedule = Canvia a fosc automàticament
-settings-appearance-schedule-sunset = De la posta a la sortida del sol
-settings-appearance-schedule-custom = Personalitzat
-settings-appearance-dark-from = Fosc a partir de
-settings-appearance-light-from = Clar a partir de
-settings-appearance-corners = Cantonades
-settings-appearance-corners-rounded = Arrodonides
-settings-appearance-corners-square = Quadrades
-settings-appearance-text = Text i tipus de lletra
-settings-appearance-pure-black = Negre pur
-settings-appearance-accent = Color d’èmfasi
-settings-appearance-accent-wallpaper = Fons de pantalla
-settings-appearance-accent-white = Blanc
-settings-appearance-accent-custom = Personalitzat
-settings-appearance-theme-apps = Adapta les altres aplicacions al fons de pantalla
-settings-appearance-theme-apps-description = Les altres aplicacions i els terminals prenen els mateixos colors
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Fons de pantalla
-settings-appearance-wallpaper-light-description = Es mostra mentre el mode clar és actiu
-settings-appearance-wallpaper-dark-description = Es mostra mentre el mode fosc és actiu
-settings-appearance-wallpaper-position = Posició del fons de pantalla. Arrossegueu-lo o feu servir les tecles de fletxa per mostrar-ne una altra part
-settings-appearance-wallpaper-drag = Arrossegueu per recol·locar-lo
-settings-appearance-wallpaper-video = { $name }, vídeo
-settings-appearance-wallpaper-current = Fons de pantalla actual
-settings-appearance-wallpaper-empty = Aquí apareixen les imatges i els vídeos de la carpeta Wallpapers, dins d’Imatges.
-settings-appearance-wallpaper-add = Afegeix fons de pantalla
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } fons de pantalla
-   *[other] { $count } fons de pantalla
-}
-settings-appearance-wallpaper-folder = Carpeta Wallpapers
-settings-appearance-wallpaper-folder-description = Imatges › Wallpapers
-settings-appearance-wallpaper-fit-title = Encaix
-settings-appearance-wallpaper-fit-description = Per als fons que no tenen la mateixa forma que la pantalla
-settings-appearance-wallpaper-fill = Omple
-settings-appearance-wallpaper-fit = Encaixa
-settings-appearance-wallpaper-center = Centra
-settings-appearance-wallpaper-stretch = Estira
-settings-appearance-wallpaper-tile = Mosaic
-settings-appearance-wallpaper-span = Estén per les pantalles
-settings-appearance-wallpaper-battery = Reprodueix els vídeos amb bateria
-settings-appearance-wallpaper-battery-description = Si no, els fons de vídeo es posen en pausa fins que endolleu l’ordinador
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Mostra les notificacions a la pantalla de bloqueig
-settings-notifications-content = Mostra el contingut dels missatges
-settings-notifications-content-description = Si està desactivat, només es mostra el nom de l’aplicació
-settings-notifications-content-lock-screen = Mostra el contingut dels missatges a la pantalla de bloqueig
-
-## Appearance: app icons
-
-settings-appearance-icons = Icones de les aplicacions
-settings-appearance-icons-original = Originals
-settings-appearance-icons-tinted = Tenyides
-settings-appearance-icons-clear = Transparents
-settings-appearance-tint = Tint
-settings-appearance-tint-description = El primer color segueix el color d’èmfasi
-settings-appearance-tint-blue = Blau
-settings-appearance-tint-teal = Verd blavós
-settings-appearance-tint-green = Verd
-settings-appearance-tint-yellow = Groc
-settings-appearance-tint-orange = Taronja
-settings-appearance-tint-red = Vermell
-settings-appearance-tint-pink = Rosa
-settings-appearance-tint-purple = Lila
-settings-appearance-tint-slate = Pissarra
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Mida del text
-
-## Taskbar
-
-settings-taskbar-preview = Previsualització de la barra de tasques
-settings-gust-web = Cerca al web amb
-settings-taskbar-shown = Mostra la barra de tasques
-settings-taskbar-hidden = Amagada
-settings-taskbar-look = Aspecte
-settings-taskbar-look-glass = Vidre
-settings-taskbar-look-solid = Opac
-settings-taskbar-look-transparent = Transparent
-settings-taskbar-look-accent = Èmfasi
-settings-taskbar-shape = Forma
-settings-taskbar-shape-bar = D’un costat a l’altre
-settings-taskbar-shape-floating = Flotant
-settings-taskbar-shape-separate = Separada
-settings-taskbar-size = Mida
-settings-taskbar-auto-hide = Amaga automàticament
-settings-taskbar-hide-never = Mai
-settings-taskbar-hide-always = Sempre
-settings-taskbar-hide-windows = Quan una finestra la toca
-settings-taskbar-more = Més opcions
-settings-taskbar-show-pinned = Mostra les aplicacions fixades
-settings-taskbar-per-workspace = Mostra només les finestres de l’espai de treball actual
-settings-taskbar-every-display = Mostra-la a totes les pantalles
-settings-taskbar-per-display = Mostra només les finestres de la mateixa pantalla
-
 ## Fonts
 
-settings-fonts = Tipus de lletra
-settings-fonts-interface = Interfície
-settings-fonts-interface-description = Menús, botons i text a l’escriptori i a les aplicacions
-settings-fonts-interface-label = Tipus de lletra de la interfície
-settings-fonts-monospace = Monoespaiat
-settings-fonts-monospace-description = Terminals, codi i tot el que s’alinea en columnes
-settings-fonts-monospace-label = Tipus de lletra monoespaiat
 settings-fonts-all = Tots els tipus de lletra
-settings-fonts-all-description = Previsualitzeu els tipus de lletra d’aquest ordinador, feu-ne servir un o suprimiu els que hàgiu afegit
 settings-fonts-search = Cerca tipus de lletra
 settings-fonts-no-match = Cap tipus de lletra no es diu així
-settings-fonts-default = Predeterminat
 settings-fonts-sample = Jove xef, porti whisky amb quinze glaçons d’hidrogen, coi!
 settings-fonts-open = Obre { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Suprimeix
 
 ## Cursors
 
-settings-cursors = Cursor
-settings-cursors-size = Mida
-settings-cursors-size-label = Mida del cursor
 settings-cursors-size-default = Predeterminada
 settings-cursors-size-medium = Mitjana
 settings-cursors-size-large = Gran
 settings-cursors-size-larger = Més gran
 settings-cursors-size-largest = La més gran
-settings-cursors-get-more = Aconsegueix més cursors
-settings-cursors-get-more-description = Exploreu els temes compartits a GNOME-Look
-settings-cursors-folder = Carpeta de cursors
-settings-cursors-folder-description = Aquí apareixen els temes que poseu a Carpeta personal › .local › share › icons
-settings-cursors-remove-title = Voleu suprimir { $theme }?
-settings-cursors-remove-description = El tema s’esborra de la carpeta d’icones.
-settings-cursors-cancel = Cancel·la
-settings-cursors-remove = Suprimeix
-settings-cursors-remove-theme = Suprimeix { $theme }
 settings-cursors-store = Aconsegueix cursors
 settings-cursors-search = Cerca cursors
 settings-cursors-order = Ordre
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Pantalla
 ## Extensions
 
 settings-extensions-custom-color = Personalitzat
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Estil
+settings-appearance-style-light = Clar
+settings-appearance-style-dark = Fosc
+settings-appearance-style-auto = Automàtic
+settings-appearance-schedule = Canvia a fosc automàticament
+settings-appearance-schedule-sunset = De la posta a la sortida del sol
+settings-appearance-schedule-custom = Personalitzat
+settings-appearance-corners = Cantonades
+settings-appearance-corners-rounded = Arrodonides
+settings-appearance-corners-square = Quadrades
+settings-appearance-pure-black = Negre pur
+settings-appearance-accent = Color d’èmfasi
+settings-appearance-accent-wallpaper = Fons de pantalla
+settings-appearance-accent-white = Blanc
+settings-appearance-accent-custom = Personalitzat
+settings-notifications-content-lock-screen = Mostra el contingut dels missatges a la pantalla de bloqueig
+settings-gust-web = Cerca al web amb
+settings-taskbar-shown = Mostra la barra de tasques
+settings-taskbar-look = Aspecte
+settings-taskbar-look-glass = Vidre
+settings-taskbar-look-solid = Opac
+settings-taskbar-look-transparent = Transparent
+settings-taskbar-look-accent = Èmfasi
+settings-taskbar-shape = Forma
+settings-taskbar-shape-bar = D’un costat a l’altre
+settings-taskbar-shape-floating = Flotant
+settings-taskbar-shape-separate = Separada
+settings-taskbar-size = Mida
+settings-taskbar-auto-hide = Amaga automàticament
+settings-taskbar-hide-never = Mai
+settings-taskbar-hide-always = Sempre
+settings-taskbar-hide-windows = Quan una finestra la toca
+settings-taskbar-show-pinned = Mostra les aplicacions fixades
+settings-taskbar-per-workspace = Mostra només les finestres de l’espai de treball actual
+settings-taskbar-every-display = Mostra-la a totes les pantalles
+settings-taskbar-per-display = Mostra només les finestres de la mateixa pantalla

@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Stílus
-settings-appearance-style-light = Világos
-settings-appearance-style-dark = Sötét
-settings-appearance-style-auto = Automatikus
-settings-appearance-schedule = Automatikus váltás sötétre
-settings-appearance-schedule-sunset = Napnyugtától napkeltéig
-settings-appearance-schedule-custom = Egyéni
-settings-appearance-dark-from = Sötét mód kezdete
-settings-appearance-light-from = Világos mód kezdete
-settings-appearance-corners = Sarkok
-settings-appearance-corners-rounded = Lekerekített
-settings-appearance-corners-square = Szögletes
-settings-appearance-text = Szöveg és betűtípusok
-settings-appearance-pure-black = Tiszta fekete
-settings-appearance-accent = Kiemelőszín
-settings-appearance-accent-wallpaper = Háttérkép
-settings-appearance-accent-white = Fehér
-settings-appearance-accent-custom = Egyéni
-settings-appearance-theme-apps = Más alkalmazások igazítása a háttérképhez
-settings-appearance-theme-apps-description = Más alkalmazások és terminálok is ugyanazokat a színeket veszik fel
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Háttérkép
-settings-appearance-wallpaper-light-description = Világos módban jelenik meg
-settings-appearance-wallpaper-dark-description = Sötét módban jelenik meg
-settings-appearance-wallpaper-position = A háttérkép helyzete. Húzza el, vagy használja a nyílbillentyűket a kép másik részének megjelenítéséhez
-settings-appearance-wallpaper-drag = Húzza el az áthelyezéshez
-settings-appearance-wallpaper-video = { $name }, videó
-settings-appearance-wallpaper-current = Jelenlegi háttérkép
-settings-appearance-wallpaper-empty = A Képek mappán belüli Wallpapers mappában lévő képek és videók itt jelennek meg.
-settings-appearance-wallpaper-add = Háttérképek hozzáadása
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } háttérkép
-   *[other] { $count } háttérkép
-}
-settings-appearance-wallpaper-folder = Wallpapers mappa
-settings-appearance-wallpaper-folder-description = Képek › Wallpapers
-settings-appearance-wallpaper-fit-title = Igazítás
-settings-appearance-wallpaper-fit-description = Olyan háttérképekhez, amelyek alakja eltér a kijelzőétől
-settings-appearance-wallpaper-fill = Kitöltés
-settings-appearance-wallpaper-fit = Méretre igazítás
-settings-appearance-wallpaper-center = Középre
-settings-appearance-wallpaper-stretch = Nyújtás
-settings-appearance-wallpaper-tile = Mozaik
-settings-appearance-wallpaper-span = Kiterjesztés a kijelzőkre
-settings-appearance-wallpaper-battery = Videók lejátszása akkumulátorról
-settings-appearance-wallpaper-battery-description = Különben a videós háttérképek szünetelnek, amíg nem csatlakoztatja a töltőt
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Értesítések megjelenítése a zárolási képernyőn
-settings-notifications-content = Üzenet tartalmának megjelenítése
-settings-notifications-content-description = Kikapcsolva csak az alkalmazás neve látszik
-settings-notifications-content-lock-screen = Üzenet tartalmának megjelenítése a zárolási képernyőn
-
-## Appearance: app icons
-
-settings-appearance-icons = Alkalmazásikonok
-settings-appearance-icons-original = Eredeti
-settings-appearance-icons-tinted = Színezett
-settings-appearance-icons-clear = Áttetsző
-settings-appearance-tint = Színezés
-settings-appearance-tint-description = Az első szín a kiemelőszínt követi
-settings-appearance-tint-blue = Kék
-settings-appearance-tint-teal = Kékeszöld
-settings-appearance-tint-green = Zöld
-settings-appearance-tint-yellow = Sárga
-settings-appearance-tint-orange = Narancs
-settings-appearance-tint-red = Piros
-settings-appearance-tint-pink = Rózsaszín
-settings-appearance-tint-purple = Lila
-settings-appearance-tint-slate = Palaszürke
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Szövegméret
-
-## Taskbar
-
-settings-taskbar-preview = A tálca előnézete
-settings-gust-web = Webes keresőmotor
-settings-taskbar-shown = Tálca megjelenítése
-settings-taskbar-hidden = Elrejtve
-settings-taskbar-look = Kinézet
-settings-taskbar-look-glass = Üveg
-settings-taskbar-look-solid = Tömör
-settings-taskbar-look-transparent = Átlátszó
-settings-taskbar-look-accent = Kiemelőszín
-settings-taskbar-shape = Forma
-settings-taskbar-shape-bar = Széltől szélig
-settings-taskbar-shape-floating = Lebegő
-settings-taskbar-shape-separate = Különálló
-settings-taskbar-size = Méret
-settings-taskbar-auto-hide = Automatikus elrejtés
-settings-taskbar-hide-never = Soha
-settings-taskbar-hide-always = Mindig
-settings-taskbar-hide-windows = Ha egy ablak hozzáér
-settings-taskbar-more = További beállítások
-settings-taskbar-show-pinned = Rögzített alkalmazások megjelenítése
-settings-taskbar-per-workspace = Csak a jelenlegi munkaterület ablakainak listázása
-settings-taskbar-every-display = Megjelenítés minden kijelzőn
-settings-taskbar-per-display = Csak az azonos kijelzőn lévő ablakok listázása
-
 ## Fonts
 
-settings-fonts = Betűtípusok
-settings-fonts-interface = Felület
-settings-fonts-interface-description = Menük, gombok és szövegek az asztalon és az alkalmazásokban
-settings-fonts-interface-label = Felület betűtípusa
-settings-fonts-monospace = Rögzített szélességű
-settings-fonts-monospace-description = Terminálok, kód és minden, ami oszlopokba rendeződik
-settings-fonts-monospace-label = Rögzített szélességű betűtípus
 settings-fonts-all = Összes betűtípus
-settings-fonts-all-description = A számítógépen lévő betűtípusok előnézete, használata vagy a hozzáadottak eltávolítása
 settings-fonts-search = Betűtípusok keresése
 settings-fonts-no-match = Nincs ilyen nevű betűtípus
-settings-fonts-default = Alapértelmezett
 settings-fonts-sample = Árvíztűrő tükörfúrógép
 settings-fonts-open = Megnyitás: { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Eltávolítás
 
 ## Cursors
 
-settings-cursors = Kurzor
-settings-cursors-size = Méret
-settings-cursors-size-label = Kurzorméret
 settings-cursors-size-default = Alapértelmezett
 settings-cursors-size-medium = Közepes
 settings-cursors-size-large = Nagy
 settings-cursors-size-larger = Nagyobb
 settings-cursors-size-largest = Legnagyobb
-settings-cursors-get-more = További kurzorok beszerzése
-settings-cursors-get-more-description = A GNOME-Look oldalon megosztott témák böngészése
-settings-cursors-folder = Kurzorok mappa
-settings-cursors-folder-description = A Saját mappa › .local › share › icons helyre tett témák itt jelennek meg
-settings-cursors-remove-title = Eltávolítja ezt a témát: { $theme }?
-settings-cursors-remove-description = A téma törlődik az icons mappából.
-settings-cursors-cancel = Mégse
-settings-cursors-remove = Eltávolítás
-settings-cursors-remove-theme = Eltávolítás: { $theme }
 settings-cursors-store = Kurzorok beszerzése
 settings-cursors-search = Kurzorok keresése
 settings-cursors-order = Sorrend
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Képernyő
 ## Extensions
 
 settings-extensions-custom-color = Egyéni
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Stílus
+settings-appearance-style-light = Világos
+settings-appearance-style-dark = Sötét
+settings-appearance-style-auto = Automatikus
+settings-appearance-schedule = Automatikus váltás sötétre
+settings-appearance-schedule-sunset = Napnyugtától napkeltéig
+settings-appearance-schedule-custom = Egyéni
+settings-appearance-corners = Sarkok
+settings-appearance-corners-rounded = Lekerekített
+settings-appearance-corners-square = Szögletes
+settings-appearance-pure-black = Tiszta fekete
+settings-appearance-accent = Kiemelőszín
+settings-appearance-accent-wallpaper = Háttérkép
+settings-appearance-accent-white = Fehér
+settings-appearance-accent-custom = Egyéni
+settings-notifications-content-lock-screen = Üzenet tartalmának megjelenítése a zárolási képernyőn
+settings-gust-web = Webes keresőmotor
+settings-taskbar-shown = Tálca megjelenítése
+settings-taskbar-look = Kinézet
+settings-taskbar-look-glass = Üveg
+settings-taskbar-look-solid = Tömör
+settings-taskbar-look-transparent = Átlátszó
+settings-taskbar-look-accent = Kiemelőszín
+settings-taskbar-shape = Forma
+settings-taskbar-shape-bar = Széltől szélig
+settings-taskbar-shape-floating = Lebegő
+settings-taskbar-shape-separate = Különálló
+settings-taskbar-size = Méret
+settings-taskbar-auto-hide = Automatikus elrejtés
+settings-taskbar-hide-never = Soha
+settings-taskbar-hide-always = Mindig
+settings-taskbar-hide-windows = Ha egy ablak hozzáér
+settings-taskbar-show-pinned = Rögzített alkalmazások megjelenítése
+settings-taskbar-per-workspace = Csak a jelenlegi munkaterület ablakainak listázása
+settings-taskbar-every-display = Megjelenítés minden kijelzőn
+settings-taskbar-per-display = Csak az azonos kijelzőn lévő ablakok listázása

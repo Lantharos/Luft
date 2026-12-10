@@ -172,17 +172,12 @@ desktop-cursors-archive-damaged = Ovo preuzimanje je oštećeno ili nije arhiva 
 desktop-cursors-not-an-archive = Ovo preuzimanje nije arhiva koju Postavke mogu otvoriti
 desktop-cursors-no-linux-theme = Ovo preuzimanje ne sadrži temu kursora za Linux
 desktop-cursors-theme-unnamed = Ova tema nema naziv
-desktop-cursors-not-removable = Ova tema se ne može ukloniti
 desktop-cursors-no-free-name = U folderu s ikonama nema slobodnog naziva za „{ $name }“
-desktop-cursors-nothing-to-preview = Ova tema nema kursora za prikaz
 
 ## Fonts
 desktop-fonts-magpie-missing = Aplikacija Magpie nije instalirana
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Ovaj fajl se ne može otvoriti
-desktop-wallpaper-add-title = Dodaj pozadine
-desktop-wallpaper-add-filter = Slike i videozapisi
 desktop-wallpaper-video-no-picture = Ovaj videozapis nema sliku
 
 ## Keyring
@@ -213,8 +208,6 @@ desktop-login-missing-property = Ekran za prijavu nije prijavio { $property }
 desktop-picture-choose-title = Odaberite sliku
 desktop-picture-filter = Slike
 desktop-picture-unopenable = Ova slika se ne može otvoriti
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Izvucite najviše iz NVIDIA grafike

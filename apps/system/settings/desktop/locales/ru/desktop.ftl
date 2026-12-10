@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Эта загрузка повреждена �
 desktop-cursors-not-an-archive = Эта загрузка не является архивом, который могут открыть Настройки
 desktop-cursors-no-linux-theme = В этой загрузке нет темы курсора для Linux
 desktop-cursors-theme-unnamed = У этой темы нет названия
-desktop-cursors-not-removable = Эту тему нельзя удалить
 desktop-cursors-no-free-name = В папке значков нет свободного имени для «{ $name }»
-desktop-cursors-nothing-to-preview = В этой теме нет курсоров для показа
 
 ## Fonts
 desktop-fonts-magpie-missing = Приложение Magpie не установлено
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Не удаётся открыть этот файл
-desktop-wallpaper-add-title = Добавить обои
-desktop-wallpaper-add-filter = Изображения и видео
 desktop-wallpaper-video-no-picture = В этом видео нет изображения
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Экран входа не сообщил { $pr
 desktop-picture-choose-title = Выберите изображение
 desktop-picture-filter = Изображения
 desktop-picture-unopenable = Не удаётся открыть это изображение
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Раскройте возможности видеокарты NVIDIA

@@ -190,14 +190,12 @@ mod tests {
         assert!(!icons.join("hicolor-2/cursors/not_a_cursor").exists());
         assert!(!icons.join("hicolor-2/install.sh").exists());
         assert!(!icons.join("Mixed").exists());
-        assert!(user.remove("hicolor").is_err());
-        assert!(app_icon.is_file());
-        user.remove("hicolor-2").unwrap();
-        assert!(!icons.join("hicolor-2").exists());
+        assert!(!user.removable(&icons.join("hicolor")));
+        assert!(user.removable(&icons.join("hicolor-2")));
     }
 
     #[test]
-    fn only_folders_holding_nothing_but_cursors_can_be_removed() {
+    fn only_folders_holding_nothing_but_cursors_can_be_replaced() {
         let scratch = tempfile::tempdir().unwrap();
         let icons = scratch.path().join("icons");
         write(
@@ -216,11 +214,9 @@ mod tests {
         );
         let user = UserThemes::at(icons.clone(), Vec::new());
 
-        assert!(user.remove("Papirus").is_err());
-        assert!(user.remove("Listed").is_err());
-        assert!(user.remove("../icons").is_err());
-        assert!(mixed_icon.is_file() && listed_icon.is_file());
-        user.remove("WhiteSur-cursors").unwrap();
-        assert!(!icons.join("WhiteSur-cursors").exists());
+        assert!(!user.removable(&icons.join("Papirus")));
+        assert!(!user.removable(&icons.join("Listed")));
+        assert!(!user.removable(&icons.join("../icons")));
+        assert!(user.removable(&icons.join("WhiteSur-cursors")));
     }
 }

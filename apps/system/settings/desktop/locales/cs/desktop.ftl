@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Stažený soubor je poškozený nebo to není 
 desktop-cursors-not-an-archive = Stažený soubor není archiv, který Nastavení umí otevřít
 desktop-cursors-no-linux-theme = Stažený soubor neobsahuje motiv kurzoru pro Linux
 desktop-cursors-theme-unnamed = Tento motiv nemá název
-desktop-cursors-not-removable = Tento motiv nelze odebrat
 desktop-cursors-no-free-name = Ve složce ikon není volný název pro „{ $name }“
-desktop-cursors-nothing-to-preview = Tento motiv neobsahuje žádné kurzory k zobrazení
 
 ## Fonts
 desktop-fonts-magpie-missing = Aplikace Magpie není nainstalovaná
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Tento soubor nelze otevřít
-desktop-wallpaper-add-title = Přidat tapety
-desktop-wallpaper-add-filter = Obrázky a videa
 desktop-wallpaper-video-no-picture = Toto video nemá obraz
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Přihlašovací obrazovka neposkytla { $propert
 desktop-picture-choose-title = Vybrat obrázek
 desktop-picture-filter = Obrázky
 desktop-picture-unopenable = Tento obrázek nelze otevřít
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Vytěžte ze své grafiky NVIDIA maximum

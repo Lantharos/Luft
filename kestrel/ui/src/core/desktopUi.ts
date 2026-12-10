@@ -48,8 +48,7 @@ import { Surfaces, type Surface } from '../surfaces/surfaces.js';
 import { CopilotActions } from '../system/input/dictation/copilotActions.js';
 import { followUserLanguage } from '../system/input/language/language.js';
 import { EDGE_MARGIN, NO_DEPTHS, type Anchor, type Depths } from '../shared/layout/anchor.js';
-import { TaskbarService } from '../desktop/panel/taskbarService.js';
-import { Customise, type Edited, type Opened } from '../desktop/customise/customise.js';
+import { Customise, OPENED, type Edited, type Opened } from '../desktop/customise/customise.js';
 import { SystemServices } from '../system/services.js';
 import { PenActions } from '../system/hardware/pens/actions.js';
 import { allowsApp, allowsSettingsPage } from '../system/confinement.js';
@@ -93,12 +92,16 @@ export class DesktopUi {
   private sessionSyncLater = 0;
   private cancelGustPrewarm = () => {};
   private customising: Customise | null = null;
-  private readonly taskbarService = new TaskbarService(() => this.customise('desktop', 'taskbar'));
   private draggedWindow: Meta.Window | null = null;
   private readonly syncSessionAfterMotion = () => this.syncSession();
 
   constructor(private readonly context: Context) {
-    this.services = new SystemServices(context, () => this.openGust(), () => this.customise('lock'));
+    this.services = new SystemServices(context, () => this.openGust(), {
+      open: part => this.customiseFor(part),
+      importTheme: file => {
+        if (this.customiseFor('themes')) this.customising!.importTheme(file);
+      },
+    });
     const close = () => this.surfaces.close();
     const place = () => this.surfaces.place();
     const monitorAt = (x: number, y: number) => this.surfaces.monitorAt(x, y);
@@ -374,6 +377,13 @@ export class DesktopUi {
     this.disconnectors.push(() => object.disconnect(id));
   }
 
+  private customiseFor(part: string): boolean {
+    const opened = part === 'lock' ? 'lock' : OPENED.find(known => known === part);
+    if (!this.customising && !this.customise(opened === 'lock' ? 'lock' : 'desktop')) return false;
+    if (opened) this.customising!.open(opened);
+    return true;
+  }
+
   customise(edited: Edited = 'desktop', opened: Opened | null = null): boolean {
     if (this.customising || !this.canInteract()) return false;
     this.dismissImmediately();
@@ -570,7 +580,6 @@ export class DesktopUi {
     if (this.sessionSyncLater) global.compositor.get_laters().remove(this.sessionSyncLater);
     dropAfterMotion(this.syncSessionAfterMotion);
     this.customising?.cancel();
-    this.taskbarService.destroy();
     this.panels.shutdown();
     this.liveWallpaper.destroy();
     this.wallpaperShuffle.destroy();

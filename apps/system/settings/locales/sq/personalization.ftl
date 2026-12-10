@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Stili
-settings-appearance-style-light = I çelët
-settings-appearance-style-dark = I errët
-settings-appearance-style-auto = Automatik
-settings-appearance-schedule = Kalo automatikisht te stili i errët
-settings-appearance-schedule-sunset = Nga perëndimi në lindje të diellit
-settings-appearance-schedule-custom = I personalizuar
-settings-appearance-dark-from = I errët nga
-settings-appearance-light-from = I çelët nga
-settings-appearance-corners = Qoshet
-settings-appearance-corners-rounded = Të rrumbullakëta
-settings-appearance-corners-square = Katrore
-settings-appearance-text = Teksti dhe shkronjat
-settings-appearance-pure-black = E zezë e plotë
-settings-appearance-accent = Ngjyra e theksimit
-settings-appearance-accent-wallpaper = Sfondi
-settings-appearance-accent-white = E bardhë
-settings-appearance-accent-custom = E personalizuar
-settings-appearance-theme-apps = Përshtat aplikacionet e tjera me sfondin
-settings-appearance-theme-apps-description = Aplikacionet e tjera dhe terminalet marrin të njëjtat ngjyra
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Sfondi
-settings-appearance-wallpaper-light-description = Shfaqet kur është aktiv stili i çelët
-settings-appearance-wallpaper-dark-description = Shfaqet kur është aktiv stili i errët
-settings-appearance-wallpaper-position = Pozicioni i sfondit. Tërhiqe ose përdor tastet e shigjetave për të shfaqur një pjesë tjetër
-settings-appearance-wallpaper-drag = Tërhiqe për ta zhvendosur
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Sfondi aktual
-settings-appearance-wallpaper-empty = Figurat dhe videot në dosjen Wallpapers brenda Figura shfaqen këtu.
-settings-appearance-wallpaper-add = Shto sfonde
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } sfond
-   *[other] { $count } sfonde
-}
-settings-appearance-wallpaper-folder = Dosja e sfondeve
-settings-appearance-wallpaper-folder-description = Figura › Wallpapers
-settings-appearance-wallpaper-fit-title = Përshtatja
-settings-appearance-wallpaper-fit-description = Për sfonde që nuk kanë formën e ekranit
-settings-appearance-wallpaper-fill = Mbush
-settings-appearance-wallpaper-fit = Përshtat
-settings-appearance-wallpaper-center = Në qendër
-settings-appearance-wallpaper-stretch = Shtrij
-settings-appearance-wallpaper-tile = Pllaka
-settings-appearance-wallpaper-span = Shtrij në të gjitha ekranet
-settings-appearance-wallpaper-battery = Luaj videot me bateri
-settings-appearance-wallpaper-battery-description = Përndryshe sfondet video ndalen derisa ta lidhësh në korrent
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Shfaq njoftimet në ekranin e bllokimit
-settings-notifications-content = Shfaq përmbajtjen e mesazheve
-settings-notifications-content-description = Kur është joaktive, shfaqet vetëm emri i aplikacionit
-settings-notifications-content-lock-screen = Shfaq përmbajtjen e mesazheve në ekranin e bllokimit
-
-## Appearance: app icons
-
-settings-appearance-icons = Ikonat e aplikacioneve
-settings-appearance-icons-original = Origjinale
-settings-appearance-icons-tinted = Të ngjyrosura
-settings-appearance-icons-clear = Të tejdukshme
-settings-appearance-tint = Ngjyrimi
-settings-appearance-tint-description = Ngjyra e parë ndjek ngjyrën tënde të theksimit
-settings-appearance-tint-blue = Blu
-settings-appearance-tint-teal = Gurkali
-settings-appearance-tint-green = E gjelbër
-settings-appearance-tint-yellow = E verdhë
-settings-appearance-tint-orange = Portokalli
-settings-appearance-tint-red = E kuqe
-settings-appearance-tint-pink = Rozë
-settings-appearance-tint-purple = Vjollcë
-settings-appearance-tint-slate = Gri plumbi
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Madhësia e tekstit
-
-## Taskbar
-
-settings-taskbar-preview = Pamje paraprake e shiritit të detyrave
-settings-gust-web = Kërko në ueb me
-settings-taskbar-shown = Shfaq shiritin e detyrave
-settings-taskbar-hidden = E fshehur
-settings-taskbar-look = Pamja
-settings-taskbar-look-glass = Xham
-settings-taskbar-look-solid = I plotë
-settings-taskbar-look-transparent = I tejdukshëm
-settings-taskbar-look-accent = Theksim
-settings-taskbar-shape = Forma
-settings-taskbar-shape-bar = Nga skaji në skaj
-settings-taskbar-shape-floating = Pezull
-settings-taskbar-shape-separate = E ndarë
-settings-taskbar-size = Madhësia
-settings-taskbar-auto-hide = Fshihe automatikisht
-settings-taskbar-hide-never = Asnjëherë
-settings-taskbar-hide-always = Gjithmonë
-settings-taskbar-hide-windows = Kur e prek një dritare
-settings-taskbar-more = Më shumë opsione
-settings-taskbar-show-pinned = Shfaq aplikacionet e fiksuara
-settings-taskbar-per-workspace = Listo vetëm dritaret e hapësirës aktuale të punës
-settings-taskbar-every-display = Shfaq në çdo ekran
-settings-taskbar-per-display = Listo vetëm dritaret e të njëjtit ekran
-
 ## Fonts
 
-settings-fonts = Fontet
-settings-fonts-interface = Ndërfaqja
-settings-fonts-interface-description = Menytë, butonat dhe teksti në desktop dhe në aplikacione
-settings-fonts-interface-label = Fonti i ndërfaqes
-settings-fonts-monospace = Monohapësinor
-settings-fonts-monospace-description = Terminalet, kodi dhe gjithçka që rreshtohet në kolona
-settings-fonts-monospace-label = Fonti monohapësinor
 settings-fonts-all = Të gjitha fontet
-settings-fonts-all-description = Shih fontet në këtë kompjuter, përdor njërin ose hiq ato që ke shtuar
 settings-fonts-search = Kërko fonte
 settings-fonts-no-match = Asnjë font nuk quhet kështu
-settings-fonts-default = Parazgjedhje
 settings-fonts-sample = Zogu i bardhë fluturoi mbi qytetin e qetë dhe gjeti çatinë e vjetër
 settings-fonts-open = Hap { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Hiq
 
 ## Cursors
 
-settings-cursors = Kursori
-settings-cursors-size = Madhësia
-settings-cursors-size-label = Madhësia e kursorit
 settings-cursors-size-default = Parazgjedhje
 settings-cursors-size-medium = Mesatar
 settings-cursors-size-large = I madh
 settings-cursors-size-larger = Më i madh
 settings-cursors-size-largest = Më i madhi
-settings-cursors-get-more = Merr më shumë kursorë
-settings-cursors-get-more-description = Shfleto temat e ndara në GNOME-Look
-settings-cursors-folder = Dosja e kursorëve
-settings-cursors-folder-description = Temat që vendos te Kreu › .local › share › icons shfaqen këtu
-settings-cursors-remove-title = Të hiqet { $theme }?
-settings-cursors-remove-description = Tema fshihet nga dosja jote e ikonave.
-settings-cursors-cancel = Anulo
-settings-cursors-remove = Hiq
-settings-cursors-remove-theme = Hiq { $theme }
 settings-cursors-store = Merr kursorë
 settings-cursors-search = Kërko kursorë
 settings-cursors-order = Renditja
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Ekrani
 ## Extensions
 
 settings-extensions-custom-color = E personalizuar
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Stili
+settings-appearance-style-light = I çelët
+settings-appearance-style-dark = I errët
+settings-appearance-style-auto = Automatik
+settings-appearance-schedule = Kalo automatikisht te stili i errët
+settings-appearance-schedule-sunset = Nga perëndimi në lindje të diellit
+settings-appearance-schedule-custom = I personalizuar
+settings-appearance-corners = Qoshet
+settings-appearance-corners-rounded = Të rrumbullakëta
+settings-appearance-corners-square = Katrore
+settings-appearance-pure-black = E zezë e plotë
+settings-appearance-accent = Ngjyra e theksimit
+settings-appearance-accent-wallpaper = Sfondi
+settings-appearance-accent-white = E bardhë
+settings-appearance-accent-custom = E personalizuar
+settings-notifications-content-lock-screen = Shfaq përmbajtjen e mesazheve në ekranin e bllokimit
+settings-gust-web = Kërko në ueb me
+settings-taskbar-shown = Shfaq shiritin e detyrave
+settings-taskbar-look = Pamja
+settings-taskbar-look-glass = Xham
+settings-taskbar-look-solid = I plotë
+settings-taskbar-look-transparent = I tejdukshëm
+settings-taskbar-look-accent = Theksim
+settings-taskbar-shape = Forma
+settings-taskbar-shape-bar = Nga skaji në skaj
+settings-taskbar-shape-floating = Pezull
+settings-taskbar-shape-separate = E ndarë
+settings-taskbar-size = Madhësia
+settings-taskbar-auto-hide = Fshihe automatikisht
+settings-taskbar-hide-never = Asnjëherë
+settings-taskbar-hide-always = Gjithmonë
+settings-taskbar-hide-windows = Kur e prek një dritare
+settings-taskbar-show-pinned = Shfaq aplikacionet e fiksuara
+settings-taskbar-per-workspace = Listo vetëm dritaret e hapësirës aktuale të punës
+settings-taskbar-every-display = Shfaq në çdo ekran
+settings-taskbar-per-display = Listo vetëm dritaret e të njëjtit ekran

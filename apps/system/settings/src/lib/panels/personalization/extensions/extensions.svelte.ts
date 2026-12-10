@@ -133,16 +133,28 @@ export const subpageOf = (sections: PageSection[], key: string): Subpage | null 
 const holds = (items: PageItem[], key: string): boolean =>
 	items.some((item) => (item.type === 'setting' && item.key === key) || (item.type === 'group' && holds(item.items, key)));
 
+const holdsAnywhere = (sections: PageSection[], key: string): boolean =>
+	sections.some((section) => holds(section.items, key) || section.items.some((item) => item.type === 'page' && holdsAnywhere(item.sections, key)));
+
+const CUSTOMISE_PAGES = ['appearance', 'taskbar'];
+
+const forCustomise = (setting: ExtensionSetting) => setting.page !== null && CUSTOMISE_PAGES.includes(setting.page);
+
+/** Settings an extension also puts on Customise's parts that its own described page leaves out, so they still show there. */
+export function leftForCustomise(extension: Extension, sections: PageSection[]): ExtensionSetting[] {
+	return extension.settings.filter((setting) => forCustomise(setting) && !setting.hidden && shown(extension, setting) && !holdsAnywhere(sections, setting.key));
+}
+
 /** Where a declared setting shows: on the extension's page, on one of its subpages, or nowhere when its page leaves it out. */
-function placeOf(id: string, key: string): string | null {
+function placeOf(id: string, setting: ExtensionSetting): string | null {
 	const sections = extensions.pages[id];
 	const link = `extensions/${id.toLowerCase()}`;
-	if (!sections?.length) return link;
-	if (sections.some((section) => holds(section.items, key))) return link;
-	const page = sections
+	if (!sections?.length || sections.some((section) => holds(section.items, setting.key))) return link;
+	const subpage = sections
 		.flatMap((section) => section.items)
-		.find((item): item is Subpage => item.type === 'page' && item.sections.some((section) => holds(section.items, key)));
-	return page ? `${link}/${page.key}` : null;
+		.find((item): item is Subpage => item.type === 'page' && item.sections.some((section) => holds(section.items, setting.key)));
+	if (subpage) return `${link}/${subpage.key}`;
+	return forCustomise(setting) ? link : null;
 }
 
 export interface FoundOption {
@@ -156,7 +168,7 @@ export function searchOptions(query: string): FoundOption[] {
 	return (extensions.list ?? []).flatMap((extension) => {
 		if (extension.state !== 'running') return [];
 		return extension.settings.flatMap((setting) => {
-			const link = !setting.hidden && shown(extension, setting) && setting.label.toLocaleLowerCase().includes(needle) ? placeOf(extension.id, setting.key) : null;
+			const link = !setting.hidden && shown(extension, setting) && setting.label.toLocaleLowerCase().includes(needle) ? placeOf(extension.id, setting) : null;
 			return link ? [{ title: setting.label, where: extension.name, link }] : [];
 		});
 	});

@@ -10,17 +10,28 @@ use serde::Deserialize;
 use specta::Type;
 
 use super::cache::{cached_path, failed, store};
-use super::library::{extension, is_video};
 use crate::L10N;
 
 const THUMBNAIL_WIDTH: u32 = 480;
 const DECODABLE_IMAGES: [&str; 5] = ["jpg", "jpeg", "png", "webp", "jxl"];
+const VIDEO_EXTENSIONS: [&str; 4] = ["mp4", "webm", "mkv", "mov"];
 const PREROLL_TIMEOUT_SECONDS: u64 = 10;
 const DECODED_FRAME_SINK: &str = "capsfilter caps=video/x-raw ! fakesink";
 
 #[derive(Deserialize, Type)]
 pub struct Image {
-    pub path: String,
+    path: String,
+}
+
+fn extension(path: &Path) -> String {
+    path.extension()
+        .and_then(|extension| extension.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase()
+}
+
+fn is_video(path: &Path) -> bool {
+    VIDEO_EXTENSIONS.contains(&extension(path).as_str())
 }
 
 fn decode_image(source: &Path) -> Result<DynamicImage, String> {

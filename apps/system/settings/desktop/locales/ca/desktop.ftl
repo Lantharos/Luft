@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Aquesta baixada està malmesa o no és un arxi
 desktop-cursors-not-an-archive = Aquesta baixada no és un arxiu comprimit que la Configuració pugui obrir
 desktop-cursors-no-linux-theme = Aquesta baixada no inclou cap tema de cursor per a Linux
 desktop-cursors-theme-unnamed = Aquest tema no té nom
-desktop-cursors-not-removable = Aquest tema no es pot suprimir
 desktop-cursors-no-free-name = No hi ha cap nom lliure per a «{ $name }» a la carpeta d’icones
-desktop-cursors-nothing-to-preview = Aquest tema no té cursors per mostrar
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie no està instal·lat
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Aquest fitxer no es pot obrir
-desktop-wallpaper-add-title = Afegiu fons de pantalla
-desktop-wallpaper-add-filter = Imatges i vídeos
 desktop-wallpaper-video-no-picture = Aquest vídeo no té imatge
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = La pantalla d’inici de sessió no ha indicat 
 desktop-picture-choose-title = Trieu una imatge
 desktop-picture-filter = Imatges
 desktop-picture-unopenable = Aquesta imatge no es pot obrir
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Traieu el màxim profit de la targeta gràfica NVIDIA

@@ -1,126 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Stíl
-settings-appearance-style-light = Geal
-settings-appearance-style-dark = Dorcha
-settings-appearance-style-auto = Uathoibríoch
-settings-appearance-schedule = Athraigh go dorcha go huathoibríoch
-settings-appearance-schedule-sunset = Ó luí go héirí na gréine
-settings-appearance-schedule-custom = Saincheaptha
-settings-appearance-dark-from = Dorcha ó
-settings-appearance-light-from = Geal ó
-settings-appearance-corners = Coirnéil
-settings-appearance-corners-rounded = Cruinn
-settings-appearance-corners-square = Cearnógach
-settings-appearance-text = Téacs agus clónna
-settings-appearance-pure-black = Dubh glan
-settings-appearance-accent = Dath béime
-settings-appearance-accent-wallpaper = Cúlbhrat
-settings-appearance-accent-white = Bán
-settings-appearance-accent-custom = Saincheaptha
-settings-appearance-theme-apps = Dathanna an chúlbhrait in aipeanna eile
-settings-appearance-theme-apps-description = Glacann aipeanna agus teirminéil eile leis na dathanna céanna
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Cúlbhrat
-settings-appearance-wallpaper-light-description = Taispeántar é nuair atá an stíl gheal ar siúl
-settings-appearance-wallpaper-dark-description = Taispeántar é nuair atá an stíl dhorcha ar siúl
-settings-appearance-wallpaper-position = Suíomh an chúlbhrait. Tarraing nó úsáid na saigheadeochracha chun cuid eile de a thaispeáint
-settings-appearance-wallpaper-drag = Tarraing chun é a athshuíomh
-settings-appearance-wallpaper-video = { $name }, físeán
-settings-appearance-wallpaper-current = An cúlbhrat reatha
-settings-appearance-wallpaper-empty = Taispeántar anseo na híomhánna agus na físeáin atá san fhillteán Pictiúir › Wallpapers.
-settings-appearance-wallpaper-add = Cuir cúlbhrait leis
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } cúlbhrat
-    [two] { $count } chúlbhrat
-    [few] { $count } chúlbhrat
-    [many] { $count } gcúlbhrat
-   *[other] { $count } cúlbhrat
-}
-settings-appearance-wallpaper-folder = Fillteán Wallpapers
-settings-appearance-wallpaper-folder-description = Pictiúir › Wallpapers
-settings-appearance-wallpaper-fit-title = Oiriúint
-settings-appearance-wallpaper-fit-description = Do chúlbhrait nach bhfuil ar aon chruth leis an scáileán
-settings-appearance-wallpaper-fill = Líon
-settings-appearance-wallpaper-fit = Oiriúnaigh
-settings-appearance-wallpaper-center = Lár
-settings-appearance-wallpaper-stretch = Sín
-settings-appearance-wallpaper-tile = Tíl
-settings-appearance-wallpaper-span = Thar na scáileáin go léir
-settings-appearance-wallpaper-battery = Seinn físeáin ar cheallra
-settings-appearance-wallpaper-battery-description = Seachas sin, cuirtear cúlbhrait físe ar sos go dtí go bplugálann tú isteach
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Taispeáin fógraí ar an scáileán glasála
-settings-notifications-content = Taispeáin ábhar teachtaireachtaí
-settings-notifications-content-description = Nuair atá sé seo as, ní thaispeántar ach ainm na haipe
-settings-notifications-content-lock-screen = Taispeáin ábhar teachtaireachtaí ar an scáileán glasála
-
-## Appearance: app icons
-
-settings-appearance-icons = Deilbhíní aipeanna
-settings-appearance-icons-original = Bunaidh
-settings-appearance-icons-tinted = Daite
-settings-appearance-icons-clear = Trédhearcach
-settings-appearance-tint = Dath
-settings-appearance-tint-description = Leanann an chéad dath do dhath béime
-settings-appearance-tint-blue = Gorm
-settings-appearance-tint-teal = Glasghorm
-settings-appearance-tint-green = Uaine
-settings-appearance-tint-yellow = Buí
-settings-appearance-tint-orange = Oráiste
-settings-appearance-tint-red = Dearg
-settings-appearance-tint-pink = Bándearg
-settings-appearance-tint-purple = Corcra
-settings-appearance-tint-slate = Slinn
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Méid an téacs
-
-## Taskbar
-
-settings-taskbar-preview = Réamhamharc ar an tascbharra
-settings-gust-web = Cuardaigh an gréasán le
-settings-taskbar-shown = Taispeáin an tascbharra
-settings-taskbar-hidden = I bhfolach
-settings-taskbar-look = Dreach
-settings-taskbar-look-glass = Gloine
-settings-taskbar-look-solid = Soladach
-settings-taskbar-look-transparent = Trédhearcach
-settings-taskbar-look-accent = Dath béime
-settings-taskbar-shape = Cruth
-settings-taskbar-shape-bar = Ó imeall go himeall
-settings-taskbar-shape-floating = Ar snámh
-settings-taskbar-shape-separate = Scartha
-settings-taskbar-size = Méid
-settings-taskbar-auto-hide = Folaigh go huathoibríoch
-settings-taskbar-hide-never = Riamh
-settings-taskbar-hide-always = I gcónaí
-settings-taskbar-hide-windows = Nuair a theagmhaíonn fuinneog leis
-settings-taskbar-more = Tuilleadh roghanna
-settings-taskbar-show-pinned = Taispeáin aipeanna pionnáilte
-settings-taskbar-per-workspace = Ná liostaigh ach fuinneoga ar an spás oibre reatha
-settings-taskbar-every-display = Taispeáin ar gach scáileán
-settings-taskbar-per-display = Ná liostaigh ach fuinneoga ar an scáileán céanna
-
 ## Fonts
 
-settings-fonts = Clónna
-settings-fonts-interface = Comhéadan
-settings-fonts-interface-description = Roghchláir, cnaipí agus téacs ar fud na deisce agus na n-aipeanna
-settings-fonts-interface-label = Cló an chomhéadain
-settings-fonts-monospace = Aonspásáilte
-settings-fonts-monospace-description = Teirminéil, cód agus aon rud a ailíníonn i gcolúin
-settings-fonts-monospace-label = Cló aonspásáilte
 settings-fonts-all = Gach cló
-settings-fonts-all-description = Féach ar na clónna ar an ríomhaire seo, úsáid ceann acu nó bain na cinn a chuir tú leis
 settings-fonts-search = Cuardaigh clónna
 settings-fonts-no-match = Níl aon chló leis an ainm sin
-settings-fonts-default = Réamhshocrú
 settings-fonts-sample = D’fhuascail Íosa, Úrmhac na hÓighe Beannaithe, pór Éava agus Ádhaimh
 settings-fonts-open = Oscail { $family }
 settings-fonts-styles = { $count ->
@@ -138,23 +20,11 @@ settings-fonts-remove = Bain
 
 ## Cursors
 
-settings-cursors = Cúrsóir
-settings-cursors-size = Méid
-settings-cursors-size-label = Méid an chúrsóra
 settings-cursors-size-default = Réamhshocrú
 settings-cursors-size-medium = Meánach
 settings-cursors-size-large = Mór
 settings-cursors-size-larger = Níos mó
 settings-cursors-size-largest = Is mó
-settings-cursors-get-more = Faigh tuilleadh cúrsóirí
-settings-cursors-get-more-description = Brabhsáil téamaí a roinneadh ar GNOME-Look
-settings-cursors-folder = Fillteán na gcúrsóirí
-settings-cursors-folder-description = Taispeántar anseo téamaí a chuireann tú san fhillteán Baile › .local › share › icons
-settings-cursors-remove-title = Bain { $theme }?
-settings-cursors-remove-description = Scriosfar an téama as d’fhillteán deilbhíní.
-settings-cursors-cancel = Cealaigh
-settings-cursors-remove = Bain
-settings-cursors-remove-theme = Bain { $theme }
 settings-cursors-store = Faigh cúrsóirí
 settings-cursors-search = Cuardaigh cúrsóirí
 settings-cursors-order = Ord
@@ -259,3 +129,42 @@ settings-accessibility-flash-screen = Scáileán
 ## Extensions
 
 settings-extensions-custom-color = Saincheaptha
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Stíl
+settings-appearance-style-light = Geal
+settings-appearance-style-dark = Dorcha
+settings-appearance-style-auto = Uathoibríoch
+settings-appearance-schedule = Athraigh go dorcha go huathoibríoch
+settings-appearance-schedule-sunset = Ó luí go héirí na gréine
+settings-appearance-schedule-custom = Saincheaptha
+settings-appearance-corners = Coirnéil
+settings-appearance-corners-rounded = Cruinn
+settings-appearance-corners-square = Cearnógach
+settings-appearance-pure-black = Dubh glan
+settings-appearance-accent = Dath béime
+settings-appearance-accent-wallpaper = Cúlbhrat
+settings-appearance-accent-white = Bán
+settings-appearance-accent-custom = Saincheaptha
+settings-notifications-content-lock-screen = Taispeáin ábhar teachtaireachtaí ar an scáileán glasála
+settings-gust-web = Cuardaigh an gréasán le
+settings-taskbar-shown = Taispeáin an tascbharra
+settings-taskbar-look = Dreach
+settings-taskbar-look-glass = Gloine
+settings-taskbar-look-solid = Soladach
+settings-taskbar-look-transparent = Trédhearcach
+settings-taskbar-look-accent = Dath béime
+settings-taskbar-shape = Cruth
+settings-taskbar-shape-bar = Ó imeall go himeall
+settings-taskbar-shape-floating = Ar snámh
+settings-taskbar-shape-separate = Scartha
+settings-taskbar-size = Méid
+settings-taskbar-auto-hide = Folaigh go huathoibríoch
+settings-taskbar-hide-never = Riamh
+settings-taskbar-hide-always = I gcónaí
+settings-taskbar-hide-windows = Nuair a theagmhaíonn fuinneog leis
+settings-taskbar-show-pinned = Taispeáin aipeanna pionnáilte
+settings-taskbar-per-workspace = Ná liostaigh ach fuinneoga ar an spás oibre reatha
+settings-taskbar-every-display = Taispeáin ar gach scáileán
+settings-taskbar-per-display = Ná liostaigh ach fuinneoga ar an scáileán céanna

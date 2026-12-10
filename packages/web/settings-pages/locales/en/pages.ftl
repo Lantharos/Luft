@@ -72,16 +72,19 @@ settings-page-colors = Colors
     .keywords = dark mode, light mode, dark style, light style, night, accent color, highlight color, pure black, oled, schedule
 settings-page-taskbar = Taskbar
     .keywords = panel, dock, auto-hide, hide automatically, hide taskbar, floating, transparent, pinned apps, alignment, layout, islands, edit taskbar, move taskbar, start button, start menu, displays, workspace, desktop, virtual desktop
-# Gust is the name of what Super opens, keep it as is
-settings-page-gust = Gust
-    .keywords = gust button, palette, search bar, launcher, web search, search engine, app menu, pin new apps
-settings-page-more = More taskbar options
+settings-page-wallpaper = Wallpaper
+    .keywords = background, picture, photo, video wallpaper, live wallpaper, rain, desktop background
+settings-page-themes = Themes
+    .keywords = theme, look, save theme, import theme, export theme, share theme, theme from wallpaper
+settings-page-lock = Lock screen
+    .keywords = edit lock screen, lock screen clock, lock screen message
 
 ## Search terms for parts of pages
 # These names never show as titles. They and their .keywords help search find the page that holds these settings.
 
-settings-page-wallpaper = Wallpaper
-    .keywords = background, picture, photo, video wallpaper, live wallpaper, rain, desktop background
+# Gust is the name of what Super opens, keep it as is
+settings-page-gust = Gust
+    .keywords = gust button, palette, search bar, launcher, web search, search engine, app menu, pin new apps
 settings-page-keyboard = Keyboard
     .keywords = input sources, layout, shortcuts, repeat, language, dictation
     .copilot-key = copilot key

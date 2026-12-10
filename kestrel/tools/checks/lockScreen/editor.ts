@@ -1,5 +1,6 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Graphene from 'gi://Graphene';
 import type St from 'gi://St';
 import {Main} from 'resource:///com/lantharos/kestrel/kestrel.js';
@@ -60,7 +61,7 @@ function placeCenter(part: string, place: string): Point {
 }
 
 async function open() {
-  await call('com.lantharos.Kestrel', '/com/lantharos/Kestrel/Appearance', 'com.lantharos.Kestrel.Appearance', 'EditLockScreen');
+  await call('com.lantharos.Kestrel', '/com/lantharos/Kestrel/Appearance', 'com.lantharos.Kestrel.Appearance', 'Customise', new GLib.Variant('(s)', ['lock']));
   await eventually(() => shown(editor()) && editor()!.opacity === 255, 'Settings opens the lock screen editor');
   await settled();
 }

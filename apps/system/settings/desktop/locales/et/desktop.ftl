@@ -174,9 +174,7 @@ desktop-cursors-archive-damaged = See allalaaditud fail on vigane või pole arhi
 desktop-cursors-not-an-archive = See allalaaditud fail pole arhiiv, mida Seadistused avada saaks
 desktop-cursors-no-linux-theme = See allalaadimine ei sisalda Linuxi kursoriteemat
 desktop-cursors-theme-unnamed = Sellel teemal pole nime
-desktop-cursors-not-removable = Seda teemat ei saa eemaldada
 desktop-cursors-no-free-name = Ikoonide kaustas pole vaba nime teema „{ $name }“ jaoks
-desktop-cursors-nothing-to-preview = Selles teemas pole kursoreid, mida kuvada
 
 ## Fonts
 
@@ -184,9 +182,6 @@ desktop-fonts-magpie-missing = Rakendus Magpie pole installitud
 
 ## Wallpaper
 
-desktop-wallpaper-unopenable = Seda faili ei saa avada
-desktop-wallpaper-add-title = Taustapiltide lisamine
-desktop-wallpaper-add-filter = Pildid ja videod
 desktop-wallpaper-video-no-picture = Selles videos pole pilti
 
 ## Keyring
@@ -224,9 +219,6 @@ desktop-login-missing-property = Sisselogimiskuva jättis teatamata atribuudi { 
 desktop-picture-choose-title = Pildi valimine
 desktop-picture-filter = Pildid
 desktop-picture-unopenable = Seda pilti ei saa avada
-
-## Users
-
 
 ## Updates
 

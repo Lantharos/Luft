@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Ta prenos je poškodovan ali ni arhiv, ki ga N
 desktop-cursors-not-an-archive = Ta prenos ni arhiv, ki ga Nastavitve lahko odprejo
 desktop-cursors-no-linux-theme = Ta prenos ne vsebuje teme kazalca za Linux
 desktop-cursors-theme-unnamed = Ta tema nima imena
-desktop-cursors-not-removable = Te teme ni mogoče odstraniti
 desktop-cursors-no-free-name = V mapi z ikonami ni prostega imena za „{ $name }“
-desktop-cursors-nothing-to-preview = Ta tema nima kazalcev za prikaz
 
 ## Fonts
 desktop-fonts-magpie-missing = Aplikacija Magpie ni nameščena
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Te datoteke ni mogoče odpreti
-desktop-wallpaper-add-title = Dodajanje ozadij
-desktop-wallpaper-add-filter = Slike in videoposnetki
 desktop-wallpaper-video-no-picture = Ta videoposnetek nima slike
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Zaslon za prijavo ni sporočil lastnosti { $pro
 desktop-picture-choose-title = Izbira slike
 desktop-picture-filter = Slike
 desktop-picture-unopenable = Te slike ni mogoče odpreti
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Izkoristite vse zmožnosti grafike NVIDIA

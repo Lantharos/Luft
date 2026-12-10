@@ -54,3 +54,28 @@ export function moreButton(pressed: () => void): St.Button {
   button.connect('clicked', pressed);
   return button;
 }
+
+/** One of several named choices, listed down a sheet with the chosen one ticked. */
+export class PickList<T extends string> {
+  readonly actor = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, x_expand: true });
+  private readonly ticks = new Map<T, St.Icon>();
+
+  constructor(options: Segment<T>[], private readonly read: () => T, write: (value: T) => void) {
+    for (const { value, label } of options) {
+      const tick = new St.Icon({ icon_name: 'object-select-symbolic', icon_size: 16, y_align: Clutter.ActorAlign.CENTER });
+      const row = new St.BoxLayout({ x_expand: true });
+      row.add_child(new St.Label({ text: label, x_expand: true, y_align: Clutter.ActorAlign.CENTER }));
+      row.add_child(tick);
+      const button = new St.Button({ style_class: 'kestrel-customise-switch-row', child: row, can_focus: true, x_expand: true, accessible_name: label });
+      button.connect('clicked', () => write(value));
+      this.ticks.set(value, tick);
+      this.actor.add_child(button);
+    }
+    this.sync();
+  }
+
+  sync(): void {
+    const chosen = this.read();
+    for (const [value, tick] of this.ticks) tick.opacity = value === chosen ? 255 : 0;
+  }
+}

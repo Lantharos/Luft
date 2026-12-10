@@ -8,18 +8,16 @@ import St from 'gi://St';
 import {styled} from '../../../lib/actors.js';
 import type {LuftApp} from '../../../lib/apps/luftApp.js';
 import {checks} from '../../../lib/check.js';
-import {press, type} from '../../../lib/input/input.js';
 import {gjs, stop, waitForWindow, type Process} from '../../../lib/processes.js';
 import {captureFrame, output, type Area, type Frame} from '../../../lib/screenshots.js';
 import {settled, waitUntil} from '../../../lib/wait.js';
-import {changes, withApp} from '../../lib/apps.js';
+import {withApp} from '../../lib/apps.js';
 import {show} from '../navigation.js';
 
 const {require, eventually} = checks('Luft app');
 const DEFAULTS: Record<string, string> = {'font-name': 'Open Runde', 'monospace-font-name': 'Maple Mono NF'};
 const CHOSEN: Record<string, string> = {'font-name': 'Noto Serif', 'monospace-font-name': 'Noto Sans Mono'};
 const SIZE = 11;
-const PICKERS: Record<string, string> = {'font-name': 'Interface font', 'monospace-font-name': 'Monospace font'};
 const LARGER_TEXT = 1.25;
 const TERMINAL_TEXT = 'fn main() -> Result<(), Error> { 0x1F != 0o17 }  The quick brown fox 0123456789';
 const ZOOM = 4;
@@ -98,24 +96,13 @@ class Surfaces {
   }
 }
 
-async function pick(app: LuftApp, key: string, family: string, shot: string | null = null) {
-  await raise(app.window);
-  await changes(app, 'the font picker opens', async () => app.click(await app.find({role: 'button', name: PICKERS[key]})));
-  if (shot) (await app.frame()).save(shot);
-  await changes(app, `the font picker finds ${family}`, () => type(family.toLowerCase()));
-  press(Clutter.KEY_Return);
-}
-
-async function checkChoosing(app: LuftApp, surfaces: Surfaces, clock: St.Label) {
+async function checkChoosing(surfaces: Surfaces, clock: St.Label) {
   const shellFamily = () => Pango.FontDescription.from_string(clock.clutter_text.font_name).get_family();
   const titled = (match: string, font: string) => () => global.display.list_all_windows().find(textWindow(match))?.get_title().endsWith(`: ${font}`);
   require(shellFamily() === DEFAULTS['font-name'], `the shell draws its text in ${DEFAULTS['font-name']} by default`);
   const defaults = await surfaces.shoot('default');
 
-  await pick(app, 'font-name', CHOSEN['font-name'], 'fonts/settings-font-picker');
-  await eventually(() => settings.get_string('font-name') === chosen('font-name'), 'the interface font picker in Settings finds a font by name and uses it', TIMEOUT);
-  await pick(app, 'monospace-font-name', CHOSEN['monospace-font-name']);
-  await eventually(() => settings.get_string('monospace-font-name') === chosen('monospace-font-name'), 'and the monospace one', TIMEOUT);
+  for (const key of Object.keys(CHOSEN)) settings.set_string(key, chosen(key));
   await eventually(() => shellFamily() === CHOSEN['font-name'], 'the shell follows a new interface font', TIMEOUT);
   await eventually(titled('4.0', chosen('font-name')), 'a GTK 4 app follows a new interface font', TIMEOUT);
   await eventually(titled('3.0', chosen('font-name')), 'an X11 app under Xwayland follows a new interface font', TIMEOUT);
@@ -125,9 +112,8 @@ async function checkChoosing(app: LuftApp, surfaces: Surfaces, clock: St.Label) 
   }
   await surfaces.shoot('changed');
 
-  for (const [key, family] of Object.entries(DEFAULTS)) await pick(app, key, family);
-  await eventually(() => Object.keys(DEFAULTS).every(key => settings.get_user_value(key) === null), 'choosing Luft’s own fonts in Settings resets both choices', TIMEOUT);
-  await eventually(() => shellFamily() === DEFAULTS['font-name'], `which brings back ${DEFAULTS['font-name']} in the shell`, TIMEOUT);
+  for (const key of Object.keys(CHOSEN)) settings.reset(key);
+  await eventually(() => shellFamily() === DEFAULTS['font-name'], `resetting the fonts brings back ${DEFAULTS['font-name']} in the shell`, TIMEOUT);
   await eventually(titled('4.0', `${DEFAULTS['font-name']} ${SIZE}`), 'and in GTK 4 apps', TIMEOUT);
   await eventually(titled('3.0', `${DEFAULTS['font-name']} ${SIZE}`), 'and in X11 apps', TIMEOUT);
   for (const name of ['settings', 'terminal'] as const) {
@@ -155,13 +141,13 @@ export async function checkFonts(app: LuftApp) {
   let windows: Process[] = [];
   startTerminalOpaque();
   try {
-    await show(app, 'appearance/text');
+    await show(app, 'windows');
     windows = [gjs('clients/windows/textWindow.js', ['4.0']), gjs('clients/windows/textWindow.js', ['3.0'], {env: {GDK_BACKEND: 'x11'}})];
     await withApp('terminal', ['-e', 'sh', '-c', `printf '%s\\n' '${TERMINAL_TEXT}'; sleep 600`], async terminal => {
       const [gtk4, xwayland] = await Promise.all(['4.0', '3.0'].map(version => waitForWindow(textWindow(version), `the GTK ${version} text window opens`)));
       const clock = require(styled('kestrel-clock').find(actor => actor instanceof St.Label), 'the taskbar shows its clock');
       const surfaces = new Surfaces(app, terminal, gtk4, xwayland, clock);
-      await checkTextSize(surfaces, clock, await checkChoosing(app, surfaces, clock));
+      await checkTextSize(surfaces, clock, await checkChoosing(surfaces, clock));
     });
   } finally {
     for (const key of [...Object.keys(CHOSEN), 'text-scaling-factor']) settings.reset(key);

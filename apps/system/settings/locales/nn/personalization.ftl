@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Modus
-settings-appearance-style-light = Lys
-settings-appearance-style-dark = Mørk
-settings-appearance-style-auto = Automatisk
-settings-appearance-schedule = Byt til mørk modus automatisk
-settings-appearance-schedule-sunset = Solnedgang til soloppgang
-settings-appearance-schedule-custom = Eigendefinert
-settings-appearance-dark-from = Mørk frå
-settings-appearance-light-from = Lys frå
-settings-appearance-corners = Hjørne
-settings-appearance-corners-rounded = Avrunda
-settings-appearance-corners-square = Firkanta
-settings-appearance-text = Tekst og skrifttypar
-settings-appearance-pure-black = Heilt svart
-settings-appearance-accent = Aksentfarge
-settings-appearance-accent-wallpaper = Bakgrunnsbilete
-settings-appearance-accent-white = Kvit
-settings-appearance-accent-custom = Eigendefinert
-settings-appearance-theme-apps = Tilpass andre appar til bakgrunnsbiletet
-settings-appearance-theme-apps-description = Andre appar og terminalar får dei same fargane
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Bakgrunnsbilete
-settings-appearance-wallpaper-light-description = Blir vist medan lys modus er på
-settings-appearance-wallpaper-dark-description = Blir vist medan mørk modus er på
-settings-appearance-wallpaper-position = Plassering av bakgrunnsbiletet. Dra eller bruk piltastane for å vise ein annan del
-settings-appearance-wallpaper-drag = Dra for å flytte
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Gjeldande bakgrunnsbilete
-settings-appearance-wallpaper-empty = Bilete og videoar i mappa Wallpapers i Bilete blir viste her.
-settings-appearance-wallpaper-add = Legg til bakgrunnsbilete
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } bakgrunnsbilete
-   *[other] { $count } bakgrunnsbilete
-}
-settings-appearance-wallpaper-folder = Mappa Wallpapers
-settings-appearance-wallpaper-folder-description = Bilete › Wallpapers
-settings-appearance-wallpaper-fit-title = Tilpassing
-settings-appearance-wallpaper-fit-description = For bakgrunnsbilete som ikkje har same form som skjermen
-settings-appearance-wallpaper-fill = Fyll
-settings-appearance-wallpaper-fit = Tilpass
-settings-appearance-wallpaper-center = Midtstill
-settings-appearance-wallpaper-stretch = Strekk
-settings-appearance-wallpaper-tile = Fliselegg
-settings-appearance-wallpaper-span = Over alle skjermar
-settings-appearance-wallpaper-battery = Spel av videoar på batteri
-settings-appearance-wallpaper-battery-description = Elles står videobakgrunnar på pause til du koplar til straum
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Vis varslingar på låseskjermen
-settings-notifications-content = Vis innhaldet i meldingar
-settings-notifications-content-description = Når dette er av, blir berre namnet på appen vist
-settings-notifications-content-lock-screen = Vis innhaldet i meldingar på låseskjermen
-
-## Appearance: app icons
-
-settings-appearance-icons = Appikon
-settings-appearance-icons-original = Original
-settings-appearance-icons-tinted = Farga
-settings-appearance-icons-clear = Klar
-settings-appearance-tint = Farge
-settings-appearance-tint-description = Den første fargen følgjer aksentfargen din
-settings-appearance-tint-blue = Blå
-settings-appearance-tint-teal = Blågrøn
-settings-appearance-tint-green = Grøn
-settings-appearance-tint-yellow = Gul
-settings-appearance-tint-orange = Oransje
-settings-appearance-tint-red = Raud
-settings-appearance-tint-pink = Rosa
-settings-appearance-tint-purple = Lilla
-settings-appearance-tint-slate = Skifergrå
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Tekststorleik
-
-## Taskbar
-
-settings-taskbar-preview = Førehandsvising av oppgåvelinja
-settings-gust-web = Søk på nettet med
-settings-taskbar-shown = Vis oppgåvelinja
-settings-taskbar-hidden = Gøymd
-settings-taskbar-look = Utsjånad
-settings-taskbar-look-glass = Glas
-settings-taskbar-look-solid = Heildekkande
-settings-taskbar-look-transparent = Gjennomsiktig
-settings-taskbar-look-accent = Aksentfarge
-settings-taskbar-shape = Form
-settings-taskbar-shape-bar = Kant til kant
-settings-taskbar-shape-floating = Flytande
-settings-taskbar-shape-separate = Delt
-settings-taskbar-size = Storleik
-settings-taskbar-auto-hide = Gøym automatisk
-settings-taskbar-hide-never = Aldri
-settings-taskbar-hide-always = Alltid
-settings-taskbar-hide-windows = Når eit vindauge kjem borti ho
-settings-taskbar-more = Fleire val
-settings-taskbar-show-pinned = Vis festa appar
-settings-taskbar-per-workspace = Vis berre vindauge på gjeldande arbeidsområde
-settings-taskbar-every-display = Vis på alle skjermar
-settings-taskbar-per-display = Vis berre vindauge på same skjerm
-
 ## Fonts
 
-settings-fonts = Skrifttypar
-settings-fonts-interface = Grensesnitt
-settings-fonts-interface-description = Menyar, knappar og tekst på skrivebordet og i appar
-settings-fonts-interface-label = Skrifttype for grensesnittet
-settings-fonts-monospace = Fast breidd
-settings-fonts-monospace-description = Terminalar, kode og alt som står i kolonnar
-settings-fonts-monospace-label = Skrifttype med fast breidd
 settings-fonts-all = Alle skrifttypar
-settings-fonts-all-description = Førehandsvis skrifttypane på denne datamaskinen, bruk ein eller fjern dei du har lagt til
 settings-fonts-search = Søk i skrifttypar
 settings-fonts-no-match = Ingen skrifttype heiter det
-settings-fonts-default = Standard
 settings-fonts-sample = Vår sære Zulu frå badeøya spelte jo whist og quickstep i min taxi
 settings-fonts-open = Opne { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Fjern
 
 ## Cursors
 
-settings-cursors = Peikar
-settings-cursors-size = Storleik
-settings-cursors-size-label = Peikarstorleik
 settings-cursors-size-default = Standard
 settings-cursors-size-medium = Middels
 settings-cursors-size-large = Stor
 settings-cursors-size-larger = Større
 settings-cursors-size-largest = Størst
-settings-cursors-get-more = Hent fleire peikarar
-settings-cursors-get-more-description = Bla gjennom tema som er delte på GNOME-Look
-settings-cursors-folder = Peikarmappe
-settings-cursors-folder-description = Tema du legg i Heimemappe › .local › share › icons, blir viste her
-settings-cursors-remove-title = Fjerne { $theme }?
-settings-cursors-remove-description = Temaet blir sletta frå ikonmappa di.
-settings-cursors-cancel = Avbryt
-settings-cursors-remove = Fjern
-settings-cursors-remove-theme = Fjern { $theme }
 settings-cursors-store = Hent peikarar
 settings-cursors-search = Søk i peikarar
 settings-cursors-order = Rekkjefølgje
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Skjerm
 ## Extensions
 
 settings-extensions-custom-color = Eigendefinert
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Modus
+settings-appearance-style-light = Lys
+settings-appearance-style-dark = Mørk
+settings-appearance-style-auto = Automatisk
+settings-appearance-schedule = Byt til mørk modus automatisk
+settings-appearance-schedule-sunset = Solnedgang til soloppgang
+settings-appearance-schedule-custom = Eigendefinert
+settings-appearance-corners = Hjørne
+settings-appearance-corners-rounded = Avrunda
+settings-appearance-corners-square = Firkanta
+settings-appearance-pure-black = Heilt svart
+settings-appearance-accent = Aksentfarge
+settings-appearance-accent-wallpaper = Bakgrunnsbilete
+settings-appearance-accent-white = Kvit
+settings-appearance-accent-custom = Eigendefinert
+settings-notifications-content-lock-screen = Vis innhaldet i meldingar på låseskjermen
+settings-gust-web = Søk på nettet med
+settings-taskbar-shown = Vis oppgåvelinja
+settings-taskbar-look = Utsjånad
+settings-taskbar-look-glass = Glas
+settings-taskbar-look-solid = Heildekkande
+settings-taskbar-look-transparent = Gjennomsiktig
+settings-taskbar-look-accent = Aksentfarge
+settings-taskbar-shape = Form
+settings-taskbar-shape-bar = Kant til kant
+settings-taskbar-shape-floating = Flytande
+settings-taskbar-shape-separate = Delt
+settings-taskbar-size = Storleik
+settings-taskbar-auto-hide = Gøym automatisk
+settings-taskbar-hide-never = Aldri
+settings-taskbar-hide-always = Alltid
+settings-taskbar-hide-windows = Når eit vindauge kjem borti ho
+settings-taskbar-show-pinned = Vis festa appar
+settings-taskbar-per-workspace = Vis berre vindauge på gjeldande arbeidsområde
+settings-taskbar-every-display = Vis på alle skjermar
+settings-taskbar-per-display = Vis berre vindauge på same skjerm

@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Tá an íoslódáil seo damáistithe, nó ní 
 desktop-cursors-not-an-archive = Ní cartlann í an íoslódáil seo is féidir leis na Socruithe a oscailt
 desktop-cursors-no-linux-theme = Níl téama cúrsóra do Linux san íoslódáil seo
 desktop-cursors-theme-unnamed = Níl ainm ar an téama seo
-desktop-cursors-not-removable = Ní féidir an téama seo a bhaint
 desktop-cursors-no-free-name = Níl ainm saor do “{ $name }” san fhillteán deilbhíní
-desktop-cursors-nothing-to-preview = Níl aon chúrsóirí le taispeáint sa téama seo
 
 ## Fonts
 desktop-fonts-magpie-missing = Níl Magpie suiteáilte
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Ní féidir an comhad seo a oscailt
-desktop-wallpaper-add-title = Cuir cúlbhrait leis
-desktop-wallpaper-add-filter = Íomhánna agus físeáin
 desktop-wallpaper-video-no-picture = Níl pictiúr san fhíseán seo
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = D’fhág an scáileán sínithe isteach { $pro
 desktop-picture-choose-title = Roghnaigh pictiúr
 desktop-picture-filter = Íomhánna
 desktop-picture-unopenable = Ní féidir an pictiúr seo a oscailt
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Bain an leas is fearr as do chárta grafaice NVIDIA

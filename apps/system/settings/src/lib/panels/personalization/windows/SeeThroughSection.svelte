@@ -7,9 +7,9 @@
 	import { percent } from '#lib/format.js';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import ChooseAppDialog from '#lib/panels/system/apps/ChooseAppDialog.svelte';
-	import { GLASS_SCHEMA, type Glass, type GlassStyle } from '../appearance/glass/glass.js';
-	import GlassPreview from '../appearance/glass/GlassPreview.svelte';
-	import { currentWallpaper } from '../wallpaper/current.svelte';
+	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
+	import { GLASS_SCHEMA, type GlassStyle } from './glass/glass.js';
+	import GlassPreview from './glass/GlassPreview.svelte';
 
 	type SeeThrough = {
 		'see-through-apps': string[];
@@ -18,7 +18,7 @@
 	};
 
 	const look = useSettings<SeeThrough>(KESTREL_SCHEMA, ['see-through-apps', 'see-through-opacity', 'see-through-keep-text']);
-	const glass = useSettings<Pick<Glass, 'see-through'>>(GLASS_SCHEMA, ['see-through']);
+	const glass = useSettings<{ 'see-through': GlassStyle }>(GLASS_SCHEMA, ['see-through']);
 	const wallpaper = currentWallpaper();
 
 	let installed = $state<App[]>([]);

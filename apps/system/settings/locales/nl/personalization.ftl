@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Stijl
-settings-appearance-style-light = Licht
-settings-appearance-style-dark = Donker
-settings-appearance-style-auto = Automatisch
-settings-appearance-schedule = Automatisch naar donker wisselen
-settings-appearance-schedule-sunset = Zonsondergang tot zonsopgang
-settings-appearance-schedule-custom = Aangepast
-settings-appearance-dark-from = Donker vanaf
-settings-appearance-light-from = Licht vanaf
-settings-appearance-corners = Hoeken
-settings-appearance-corners-rounded = Afgerond
-settings-appearance-corners-square = Vierkant
-settings-appearance-text = Tekst en lettertypen
-settings-appearance-pure-black = Puur zwart
-settings-appearance-accent = Accentkleur
-settings-appearance-accent-wallpaper = Achtergrond
-settings-appearance-accent-white = Wit
-settings-appearance-accent-custom = Eigen kleur
-settings-appearance-theme-apps = Andere apps aanpassen aan de achtergrond
-settings-appearance-theme-apps-description = Andere apps en terminals krijgen dezelfde kleuren
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Achtergrond
-settings-appearance-wallpaper-light-description = Getoond als de lichte stijl aan staat
-settings-appearance-wallpaper-dark-description = Getoond als de donkere stijl aan staat
-settings-appearance-wallpaper-position = Positie van de achtergrond. Sleep of gebruik de pijltoetsen om een ander deel te tonen
-settings-appearance-wallpaper-drag = Slepen om te verplaatsen
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Huidige achtergrond
-settings-appearance-wallpaper-empty = Afbeeldingen en video’s in de map Wallpapers in je map Afbeeldingen verschijnen hier.
-settings-appearance-wallpaper-add = Achtergronden toevoegen
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } achtergrond
-   *[other] { $count } achtergronden
-}
-settings-appearance-wallpaper-folder = Map Wallpapers
-settings-appearance-wallpaper-folder-description = Afbeeldingen › Wallpapers
-settings-appearance-wallpaper-fit-title = Passend maken
-settings-appearance-wallpaper-fit-description = Voor achtergronden die niet de vorm van het beeldscherm hebben
-settings-appearance-wallpaper-fill = Opvullen
-settings-appearance-wallpaper-fit = Aanpassen
-settings-appearance-wallpaper-center = Centreren
-settings-appearance-wallpaper-stretch = Uitrekken
-settings-appearance-wallpaper-tile = Tegels
-settings-appearance-wallpaper-span = Verdelen over beeldschermen
-settings-appearance-wallpaper-battery = Video’s afspelen op batterij
-settings-appearance-wallpaper-battery-description = Anders pauzeren videoachtergronden tot je de stroom aansluit
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Meldingen tonen op het vergrendelscherm
-settings-notifications-content = Inhoud van berichten tonen
-settings-notifications-content-description = Als dit uit staat, wordt alleen de naam van de app getoond
-settings-notifications-content-lock-screen = Inhoud van berichten tonen op het vergrendelscherm
-
-## Appearance: app icons
-
-settings-appearance-icons = App-pictogrammen
-settings-appearance-icons-original = Origineel
-settings-appearance-icons-tinted = Getint
-settings-appearance-icons-clear = Doorzichtig
-settings-appearance-tint = Tint
-settings-appearance-tint-description = De eerste kleur volgt je accentkleur
-settings-appearance-tint-blue = Blauw
-settings-appearance-tint-teal = Blauwgroen
-settings-appearance-tint-green = Groen
-settings-appearance-tint-yellow = Geel
-settings-appearance-tint-orange = Oranje
-settings-appearance-tint-red = Rood
-settings-appearance-tint-pink = Roze
-settings-appearance-tint-purple = Paars
-settings-appearance-tint-slate = Leisteen
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Tekstgrootte
-
-## Taskbar
-
-settings-taskbar-preview = Voorbeeld van de taakbalk
-settings-gust-web = Op het web zoeken met
-settings-taskbar-shown = Taakbalk tonen
-settings-taskbar-hidden = Verborgen
-settings-taskbar-look = Uitstraling
-settings-taskbar-look-glass = Glas
-settings-taskbar-look-solid = Effen
-settings-taskbar-look-transparent = Transparant
-settings-taskbar-look-accent = Accent
-settings-taskbar-shape = Vorm
-settings-taskbar-shape-bar = Van rand tot rand
-settings-taskbar-shape-floating = Zwevend
-settings-taskbar-shape-separate = Gescheiden
-settings-taskbar-size = Grootte
-settings-taskbar-auto-hide = Automatisch verbergen
-settings-taskbar-hide-never = Nooit
-settings-taskbar-hide-always = Altijd
-settings-taskbar-hide-windows = Als een venster hem raakt
-settings-taskbar-more = Meer opties
-settings-taskbar-show-pinned = Vastgemaakte apps tonen
-settings-taskbar-per-workspace = Alleen vensters op het huidige werkblad tonen
-settings-taskbar-every-display = Op elk beeldscherm tonen
-settings-taskbar-per-display = Alleen vensters op hetzelfde beeldscherm tonen
-
 ## Fonts
 
-settings-fonts = Lettertypen
-settings-fonts-interface = Interface
-settings-fonts-interface-description = Menu’s, knoppen en tekst op het bureaublad en in apps
-settings-fonts-interface-label = Interfacelettertype
-settings-fonts-monospace = Vaste breedte
-settings-fonts-monospace-description = Terminals, code en alles wat in kolommen wordt uitgelijnd
-settings-fonts-monospace-label = Lettertype met vaste breedte
 settings-fonts-all = Alle lettertypen
-settings-fonts-all-description = Bekijk de lettertypen op deze computer, gebruik er een of verwijder lettertypen die je hebt toegevoegd
 settings-fonts-search = Lettertypen zoeken
 settings-fonts-no-match = Geen lettertype met die naam
-settings-fonts-default = Standaard
 settings-fonts-sample = Pa’s wijze lynx bezag vroom het fikse aquaduct
 settings-fonts-open = { $family } openen
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Verwijderen
 
 ## Cursors
 
-settings-cursors = Cursor
-settings-cursors-size = Grootte
-settings-cursors-size-label = Cursorgrootte
 settings-cursors-size-default = Standaard
 settings-cursors-size-medium = Middel
 settings-cursors-size-large = Groot
 settings-cursors-size-larger = Groter
 settings-cursors-size-largest = Grootst
-settings-cursors-get-more = Meer cursors downloaden
-settings-cursors-get-more-description = Blader door thema’s die op GNOME-Look worden gedeeld
-settings-cursors-folder = Map Cursors
-settings-cursors-folder-description = Thema’s die je in Persoonlijke map › .local › share › icons zet, verschijnen hier
-settings-cursors-remove-title = { $theme } verwijderen?
-settings-cursors-remove-description = Het thema wordt uit je map met pictogrammen verwijderd.
-settings-cursors-cancel = Annuleren
-settings-cursors-remove = Verwijderen
-settings-cursors-remove-theme = { $theme } verwijderen
 settings-cursors-store = Cursors downloaden
 settings-cursors-search = Cursors zoeken
 settings-cursors-order = Volgorde
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Scherm
 ## Extensions
 
 settings-extensions-custom-color = Eigen kleur
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Stijl
+settings-appearance-style-light = Licht
+settings-appearance-style-dark = Donker
+settings-appearance-style-auto = Automatisch
+settings-appearance-schedule = Automatisch naar donker wisselen
+settings-appearance-schedule-sunset = Zonsondergang tot zonsopgang
+settings-appearance-schedule-custom = Aangepast
+settings-appearance-corners = Hoeken
+settings-appearance-corners-rounded = Afgerond
+settings-appearance-corners-square = Vierkant
+settings-appearance-pure-black = Puur zwart
+settings-appearance-accent = Accentkleur
+settings-appearance-accent-wallpaper = Achtergrond
+settings-appearance-accent-white = Wit
+settings-appearance-accent-custom = Eigen kleur
+settings-notifications-content-lock-screen = Inhoud van berichten tonen op het vergrendelscherm
+settings-gust-web = Op het web zoeken met
+settings-taskbar-shown = Taakbalk tonen
+settings-taskbar-look = Uitstraling
+settings-taskbar-look-glass = Glas
+settings-taskbar-look-solid = Effen
+settings-taskbar-look-transparent = Transparant
+settings-taskbar-look-accent = Accent
+settings-taskbar-shape = Vorm
+settings-taskbar-shape-bar = Van rand tot rand
+settings-taskbar-shape-floating = Zwevend
+settings-taskbar-shape-separate = Gescheiden
+settings-taskbar-size = Grootte
+settings-taskbar-auto-hide = Automatisch verbergen
+settings-taskbar-hide-never = Nooit
+settings-taskbar-hide-always = Altijd
+settings-taskbar-hide-windows = Als een venster hem raakt
+settings-taskbar-show-pinned = Vastgemaakte apps tonen
+settings-taskbar-per-workspace = Alleen vensters op het huidige werkblad tonen
+settings-taskbar-every-display = Op elk beeldscherm tonen
+settings-taskbar-per-display = Alleen vensters op hetzelfde beeldscherm tonen

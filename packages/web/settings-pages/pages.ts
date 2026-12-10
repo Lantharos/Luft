@@ -28,10 +28,11 @@ export type SubpageId =
 	| 'sound/custom'
 	| 'input/shortcuts'
 	| 'input/dictation'
+	| 'appearance/wallpaper'
 	| 'appearance/colors'
 	| 'appearance/taskbar'
-	| 'appearance/taskbar/gust'
-	| 'appearance/taskbar/more'
+	| 'appearance/themes'
+	| 'appearance/lock'
 	| 'privacy/sharing'
 	| 'security/encryption'
 	| 'security/keyring'
@@ -84,7 +85,7 @@ export const PANEL_PAGES: Page<PanelId>[][] = [
 	],
 	[
 		page('appearance', 'settings-page-appearance', 'preferences-desktop-appearance-symbolic', {
-			keywords: ['settings-page-appearance', 'settings-page-wallpaper', 'settings-page-fonts', 'settings-page-cursors']
+			keywords: ['settings-page-appearance', 'settings-page-fonts', 'settings-page-cursors']
 		}),
 		page('windows', 'settings-page-windows', 'focus-windows-symbolic', { keywords: ['settings-page-windows', 'settings-page-tiling'] }),
 		page('extensions', 'settings-page-extensions', 'application-x-addon-symbolic'),
@@ -108,10 +109,11 @@ export const SUBPAGES: Page<SubpageId>[] = [
 	page('sound/custom', 'settings-page-custom-sounds', 'audio-x-generic-symbolic'),
 	page('input/shortcuts', 'settings-page-shortcuts', 'preferences-desktop-keyboard-shortcuts-symbolic', { keywords: [] }),
 	page('input/dictation', 'settings-page-dictation', 'audio-input-microphone-symbolic', { copilotKey: 'settings-page-dictation' }),
+	page('appearance/wallpaper', 'settings-page-wallpaper', 'preferences-desktop-wallpaper-symbolic'),
 	page('appearance/colors', 'settings-page-colors', 'preferences-color-symbolic', { keywords: ['settings-page-colors', 'settings-page-corners'] }),
-	page('appearance/taskbar', 'settings-page-taskbar', 'user-desktop-symbolic'),
-	page('appearance/taskbar/gust', 'settings-page-gust', 'view-app-grid-symbolic'),
-	page('appearance/taskbar/more', 'settings-page-more', 'user-desktop-symbolic', { keywords: [] }),
+	page('appearance/taskbar', 'settings-page-taskbar', 'user-desktop-symbolic', { keywords: ['settings-page-taskbar', 'settings-page-gust'] }),
+	page('appearance/themes', 'settings-page-themes', 'preferences-desktop-appearance-symbolic'),
+	page('appearance/lock', 'settings-page-lock', 'system-lock-screen-symbolic'),
 	page('privacy/sharing', 'settings-page-sharing', 'video-display-symbolic'),
 	page('security/encryption', 'settings-page-encryption', 'drive-harddisk-symbolic', { keywords: [] }),
 	page('security/keyring', 'settings-page-keyring', 'dialog-password-symbolic', { keywords: [] }),

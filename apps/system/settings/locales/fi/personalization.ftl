@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Tyyli
-settings-appearance-style-light = Vaalea
-settings-appearance-style-dark = Tumma
-settings-appearance-style-auto = Automaattinen
-settings-appearance-schedule = Vaihda tummaan automaattisesti
-settings-appearance-schedule-sunset = Auringonlaskusta auringonnousuun
-settings-appearance-schedule-custom = Mukautettu
-settings-appearance-dark-from = Tumma alkaen
-settings-appearance-light-from = Vaalea alkaen
-settings-appearance-corners = Kulmat
-settings-appearance-corners-rounded = Pyöristetyt
-settings-appearance-corners-square = Suorat
-settings-appearance-text = Teksti ja fontit
-settings-appearance-pure-black = Täysi musta
-settings-appearance-accent = Korostusväri
-settings-appearance-accent-wallpaper = Taustakuva
-settings-appearance-accent-white = Valkoinen
-settings-appearance-accent-custom = Oma
-settings-appearance-theme-apps = Sovita muut sovellukset taustakuvaan
-settings-appearance-theme-apps-description = Muut sovellukset ja päätteet saavat samat värit
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Taustakuva
-settings-appearance-wallpaper-light-description = Näytetään, kun vaalea tila on käytössä
-settings-appearance-wallpaper-dark-description = Näytetään, kun tumma tila on käytössä
-settings-appearance-wallpaper-position = Taustakuvan kohdistus. Näytä eri osa vetämällä tai nuolinäppäimillä
-settings-appearance-wallpaper-drag = Siirrä vetämällä
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Nykyinen taustakuva
-settings-appearance-wallpaper-empty = Kuvat-kansion Wallpapers-kansiossa olevat kuvat ja videot näkyvät tässä.
-settings-appearance-wallpaper-add = Lisää taustakuvia
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } taustakuva
-   *[other] { $count } taustakuvaa
-}
-settings-appearance-wallpaper-folder = Wallpapers-kansio
-settings-appearance-wallpaper-folder-description = Kuvat › Wallpapers
-settings-appearance-wallpaper-fit-title = Sovitus
-settings-appearance-wallpaper-fit-description = Taustakuville, joiden muoto ei vastaa näyttöä
-settings-appearance-wallpaper-fill = Täytä
-settings-appearance-wallpaper-fit = Sovita
-settings-appearance-wallpaper-center = Keskitä
-settings-appearance-wallpaper-stretch = Venytä
-settings-appearance-wallpaper-tile = Vierekkäin
-settings-appearance-wallpaper-span = Laajenna näyttöjen yli
-settings-appearance-wallpaper-battery = Toista videot akkuvirralla
-settings-appearance-wallpaper-battery-description = Muuten videotaustakuvat pysähtyvät, kunnes kytket laturin
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Näytä ilmoitukset lukitusnäytössä
-settings-notifications-content = Näytä viestin sisältö
-settings-notifications-content-description = Kun tämä ei ole käytössä, näytetään vain sovelluksen nimi
-settings-notifications-content-lock-screen = Näytä viestin sisältö lukitusnäytössä
-
-## Appearance: app icons
-
-settings-appearance-icons = Sovelluskuvakkeet
-settings-appearance-icons-original = Alkuperäinen
-settings-appearance-icons-tinted = Sävytetty
-settings-appearance-icons-clear = Läpikuultava
-settings-appearance-tint = Sävy
-settings-appearance-tint-description = Ensimmäinen väri seuraa korostusväriä
-settings-appearance-tint-blue = Sininen
-settings-appearance-tint-teal = Sinivihreä
-settings-appearance-tint-green = Vihreä
-settings-appearance-tint-yellow = Keltainen
-settings-appearance-tint-orange = Oranssi
-settings-appearance-tint-red = Punainen
-settings-appearance-tint-pink = Pinkki
-settings-appearance-tint-purple = Violetti
-settings-appearance-tint-slate = Siniharmaa
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Tekstin koko
-
-## Taskbar
-
-settings-taskbar-preview = Tehtäväpalkin esikatselu
-settings-gust-web = Hae verkosta hakukoneella
-settings-taskbar-shown = Näytä tehtäväpalkki
-settings-taskbar-hidden = Piilotettu
-settings-taskbar-look = Ulkonäkö
-settings-taskbar-look-glass = Lasi
-settings-taskbar-look-solid = Peittävä
-settings-taskbar-look-transparent = Läpinäkyvä
-settings-taskbar-look-accent = Korostusväri
-settings-taskbar-shape = Muoto
-settings-taskbar-shape-bar = Reunasta reunaan
-settings-taskbar-shape-floating = Kelluva
-settings-taskbar-shape-separate = Erillinen
-settings-taskbar-size = Koko
-settings-taskbar-auto-hide = Piilota automaattisesti
-settings-taskbar-hide-never = Ei koskaan
-settings-taskbar-hide-always = Aina
-settings-taskbar-hide-windows = Kun ikkuna osuu siihen
-settings-taskbar-more = Lisää asetuksia
-settings-taskbar-show-pinned = Näytä kiinnitetyt sovellukset
-settings-taskbar-per-workspace = Näytä vain nykyisen työtilan ikkunat
-settings-taskbar-every-display = Näytä kaikissa näytöissä
-settings-taskbar-per-display = Näytä vain saman näytön ikkunat
-
 ## Fonts
 
-settings-fonts = Fontit
-settings-fonts-interface = Käyttöliittymä
-settings-fonts-interface-description = Valikot, painikkeet ja teksti työpöydällä ja sovelluksissa
-settings-fonts-interface-label = Käyttöliittymän fontti
-settings-fonts-monospace = Tasalevyinen
-settings-fonts-monospace-description = Päätteet, koodi ja kaikki, minkä pitää asettua sarakkeisiin
-settings-fonts-monospace-label = Tasalevyinen fontti
 settings-fonts-all = Kaikki fontit
-settings-fonts-all-description = Esikatsele tietokoneen fontteja, ota niitä käyttöön tai poista lisäämiäsi
 settings-fonts-search = Hae fontteja
 settings-fonts-no-match = Tämännimistä fonttia ei ole
-settings-fonts-default = Oletus
 settings-fonts-sample = Viekas kettu punaturkki laiskan koiran takaa kurkki
 settings-fonts-open = Avaa { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Poista
 
 ## Cursors
 
-settings-cursors = Osoitin
-settings-cursors-size = Koko
-settings-cursors-size-label = Osoittimen koko
 settings-cursors-size-default = Oletus
 settings-cursors-size-medium = Keskikokoinen
 settings-cursors-size-large = Suuri
 settings-cursors-size-larger = Suurempi
 settings-cursors-size-largest = Suurin
-settings-cursors-get-more = Hae lisää osoittimia
-settings-cursors-get-more-description = Selaa GNOME-Look-sivustolla jaettuja teemoja
-settings-cursors-folder = Osoitinkansio
-settings-cursors-folder-description = Kansioon Koti › .local › share › icons lisäämäsi teemat näkyvät tässä
-settings-cursors-remove-title = Poistetaanko teema { $theme }?
-settings-cursors-remove-description = Teema poistetaan kuvakekansiostasi.
-settings-cursors-cancel = Peruuta
-settings-cursors-remove = Poista
-settings-cursors-remove-theme = Poista { $theme }
 settings-cursors-store = Hae osoittimia
 settings-cursors-search = Hae osoittimista
 settings-cursors-order = Järjestys
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Näyttö
 ## Extensions
 
 settings-extensions-custom-color = Oma
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Tyyli
+settings-appearance-style-light = Vaalea
+settings-appearance-style-dark = Tumma
+settings-appearance-style-auto = Automaattinen
+settings-appearance-schedule = Vaihda tummaan automaattisesti
+settings-appearance-schedule-sunset = Auringonlaskusta auringonnousuun
+settings-appearance-schedule-custom = Mukautettu
+settings-appearance-corners = Kulmat
+settings-appearance-corners-rounded = Pyöristetyt
+settings-appearance-corners-square = Suorat
+settings-appearance-pure-black = Täysi musta
+settings-appearance-accent = Korostusväri
+settings-appearance-accent-wallpaper = Taustakuva
+settings-appearance-accent-white = Valkoinen
+settings-appearance-accent-custom = Oma
+settings-notifications-content-lock-screen = Näytä viestin sisältö lukitusnäytössä
+settings-gust-web = Hae verkosta hakukoneella
+settings-taskbar-shown = Näytä tehtäväpalkki
+settings-taskbar-look = Ulkonäkö
+settings-taskbar-look-glass = Lasi
+settings-taskbar-look-solid = Peittävä
+settings-taskbar-look-transparent = Läpinäkyvä
+settings-taskbar-look-accent = Korostusväri
+settings-taskbar-shape = Muoto
+settings-taskbar-shape-bar = Reunasta reunaan
+settings-taskbar-shape-floating = Kelluva
+settings-taskbar-shape-separate = Erillinen
+settings-taskbar-size = Koko
+settings-taskbar-auto-hide = Piilota automaattisesti
+settings-taskbar-hide-never = Ei koskaan
+settings-taskbar-hide-always = Aina
+settings-taskbar-hide-windows = Kun ikkuna osuu siihen
+settings-taskbar-show-pinned = Näytä kiinnitetyt sovellukset
+settings-taskbar-per-workspace = Näytä vain nykyisen työtilan ikkunat
+settings-taskbar-every-display = Näytä kaikissa näytöissä
+settings-taskbar-per-display = Näytä vain saman näytön ikkunat

@@ -57,7 +57,7 @@ export class CornerKnob implements Editable {
   }
 
   options(): Options {
-    const corners = new Choices<Corners>((['round', 'square'] as const).map(corners => [corners, cornerPicture(corners), t(`customise-${corners}`)]),
+    const corners = new Choices<Corners>(([['round', 'customise-round'], ['square', 'customise-square']] as const).map(([corners, name]) => [corners, cornerPicture(corners), t(name)]),
       corners => settingsOf(KESTREL).set_boolean('rounded-window-corners', corners === 'round'));
     const sync = () => corners.sync(rounded() ? 'round' : 'square');
     sync();

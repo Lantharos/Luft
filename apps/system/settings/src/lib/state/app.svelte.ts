@@ -3,7 +3,6 @@ import { appWindow, app as sabineApp, events as sabineEvents } from '@lantharos/
 import { i18n } from '@luft/i18n';
 import { appearance, fileUrlPath, keepWindowState } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
-import { themes } from '#lib/panels/personalization/appearance/themes/themes.svelte.js';
 import { firstShown, PANELS, resolveLink, type Panel, type PanelId } from '#lib/panels/registry.js';
 import { hardware } from './hardware.svelte';
 import { policy } from './policy.svelte';
@@ -100,28 +99,29 @@ class AppStore {
 		}
 		keepWindowState((): Place => ({ panel: this.panel, section: this.#section }));
 		await (opened || this.show(this.panel));
-		sabineEvents.openUrlsAvailable(() => void this.offerThemes());
-		void this.offerThemes();
+		sabineEvents.openUrlsAvailable(() => void this.importThemes());
+		void this.importThemes();
 		requestIdleCallback(() => PANELS.forEach((panel) => void panel.load()));
 	}
 
 	open(target: string) {
 		const link = resolveLink(target);
 		if (!link) return;
+		const { outside } = PANELS.find((panel) => panel.id === link.panel)!;
+		if (outside && !outside.except.includes(link.section ?? '')) return outside.open(link.section);
 		this.panel = link.panel;
 		this.query = '';
 		this.section = link.section;
 		return this.show(link.panel);
 	}
 
-	private async offerThemes() {
-		const [path] = (await sabineApp.takeOpenUrls()).flatMap((url) => fileUrlPath(url) ?? []);
-		if (!path) return;
-		themes.offer(path);
-		void this.open('appearance');
+	private async importThemes() {
+		for (const uri of (await sabineApp.takeOpenUrls()).filter((url) => fileUrlPath(url))) await commands.appearanceImportTheme({ uri });
 	}
 
 	private reopen(place: Place) {
+		const { outside } = PANELS.find((panel) => panel.id === place.panel) ?? {};
+		if (outside && !outside.except.includes(place.section ?? '')) return;
 		return this.open([place.panel, place.section].filter(Boolean).join('/'));
 	}
 

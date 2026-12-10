@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Denne nedlastinga er skadd eller er ikkje eit 
 desktop-cursors-not-an-archive = Denne nedlastinga er ikkje eit arkiv Innstillingar kan opne
 desktop-cursors-no-linux-theme = Denne nedlastinga har ikkje noko peikartema for Linux
 desktop-cursors-theme-unnamed = Dette temaet har ikkje noko namn
-desktop-cursors-not-removable = Dette temaet kan ikkje fjernast
 desktop-cursors-no-free-name = Det finst ikkje noko ledig namn for «{ $name }» i ikonmappa
-desktop-cursors-nothing-to-preview = Dette temaet har ingen peikarar å vise
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie er ikkje installert
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Denne fila kan ikkje opnast
-desktop-wallpaper-add-title = Legg til bakgrunnsbilete
-desktop-wallpaper-add-filter = Bilete og videoar
 desktop-wallpaper-video-no-picture = Denne videoen har ikkje noko bilete
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Innloggingsskjermen utelét { $property }
 desktop-picture-choose-title = Vel eit bilete
 desktop-picture-filter = Bilete
 desktop-picture-unopenable = Dette biletet kan ikkje opnast
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Få mest mogleg ut av NVIDIA-grafikkortet

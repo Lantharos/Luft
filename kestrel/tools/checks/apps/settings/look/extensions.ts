@@ -129,7 +129,7 @@ async function checkSandboxedPage(app: LuftApp) {
 }
 
 async function checkListSwitch(app: LuftApp) {
-  const titles = app.area({x: 300, y: 50, width: 580});
+  const titles = app.area({x: 300, y: 50, width: 500});
   const list = await app.frame(titles);
   app.click(await app.find({role: 'switch', name: 'Turn on Seasons'}));
   await eventually(async () => (await listed(SEASONS))?.enabled === false, 'the switch in the list turns Seasons off');

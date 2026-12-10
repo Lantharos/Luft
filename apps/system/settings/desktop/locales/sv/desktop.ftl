@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Hämtningen är skadad eller är inget arkiv s
 desktop-cursors-not-an-archive = Hämtningen är inget arkiv som Inställningar kan öppna
 desktop-cursors-no-linux-theme = Hämtningen innehåller inget pekartema för Linux
 desktop-cursors-theme-unnamed = Temat har inget namn
-desktop-cursors-not-removable = Det går inte att ta bort temat
 desktop-cursors-no-free-name = Det finns inget ledigt namn för ”{ $name }” i ikonmappen
-desktop-cursors-nothing-to-preview = Temat har inga pekare att visa
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie är inte installerad
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Det går inte att öppna filen
-desktop-wallpaper-add-title = Lägg till bakgrundsbilder
-desktop-wallpaper-add-filter = Bilder och videor
 desktop-wallpaper-video-no-picture = Videon har ingen bild
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Inloggningsskärmen utelämnade { $property }
 desktop-picture-choose-title = Välj en bild
 desktop-picture-filter = Bilder
 desktop-picture-unopenable = Det går inte att öppna bilden
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Få ut mesta möjliga av ditt NVIDIA-grafikkort

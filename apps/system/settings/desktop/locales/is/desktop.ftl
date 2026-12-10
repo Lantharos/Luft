@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Þetta niðurhal er skemmt eða ekki safnskrá
 desktop-cursors-not-an-archive = Þetta niðurhal er ekki safnskrá sem Stillingar geta opnað
 desktop-cursors-no-linux-theme = Þetta niðurhal inniheldur ekkert bendlaþema fyrir Linux
 desktop-cursors-theme-unnamed = Þetta þema hefur ekkert heiti
-desktop-cursors-not-removable = Ekki er hægt að fjarlægja þetta þema
 desktop-cursors-no-free-name = Ekkert laust heiti fannst fyrir „{ $name }“ í táknamöppunni
-desktop-cursors-nothing-to-preview = Þetta þema hefur enga bendla til að sýna
 
 ## Fonts
 desktop-fonts-magpie-missing = Forritið Magpie er ekki uppsett
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Ekki er hægt að opna þessa skrá
-desktop-wallpaper-add-title = Bæta við bakgrunnsmyndum
-desktop-wallpaper-add-filter = Myndir og myndskeið
 desktop-wallpaper-video-no-picture = Þetta myndskeið hefur enga mynd
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Innskráningarskjárinn gaf ekki upp { $propert
 desktop-picture-choose-title = Veldu mynd
 desktop-picture-filter = Myndir
 desktop-picture-unopenable = Ekki er hægt að opna þessa mynd
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Fáðu sem mest út úr NVIDIA-skjákortinu

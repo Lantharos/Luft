@@ -1,124 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Стил
-settings-appearance-style-light = Светли
-settings-appearance-style-dark = Тамни
-settings-appearance-style-auto = Аутоматски
-settings-appearance-schedule = Аутоматски пређи на тамни
-settings-appearance-schedule-sunset = Од заласка до изласка сунца
-settings-appearance-schedule-custom = Прилагођено
-settings-appearance-dark-from = Тамни од
-settings-appearance-light-from = Светли од
-settings-appearance-corners = Углови
-settings-appearance-corners-rounded = Заобљени
-settings-appearance-corners-square = Четвртасти
-settings-appearance-text = Текст и фонтови
-settings-appearance-pure-black = Потпуно црна
-settings-appearance-accent = Боја за истицање
-settings-appearance-accent-wallpaper = Позадина
-settings-appearance-accent-white = Бела
-settings-appearance-accent-custom = Прилагођена
-settings-appearance-theme-apps = Усклади друге апликације с позадином
-settings-appearance-theme-apps-description = Друге апликације и терминали добијају исте боје
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Позадина
-settings-appearance-wallpaper-light-description = Приказује се док је укључен светли стил
-settings-appearance-wallpaper-dark-description = Приказује се док је укључен тамни стил
-settings-appearance-wallpaper-position = Положај позадине. Превуците или користите тастере са стрелицама да бисте приказали други део
-settings-appearance-wallpaper-drag = Превуците да бисте померили
-settings-appearance-wallpaper-video = { $name }, видео
-settings-appearance-wallpaper-current = Тренутна позадина
-settings-appearance-wallpaper-empty = Слике и видео-снимци из фасцикле Позадине у вашим Сликама приказују се овде.
-settings-appearance-wallpaper-add = Додај позадине
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } позадина
-    [few] { $count } позадине
-   *[other] { $count } позадина
-}
-settings-appearance-wallpaper-folder = Фасцикла Позадине
-settings-appearance-wallpaper-folder-description = Слике › Позадине
-settings-appearance-wallpaper-fit-title = Уклапање
-settings-appearance-wallpaper-fit-description = За позадине које се не поклапају с обликом екрана
-settings-appearance-wallpaper-fill = Попуни
-settings-appearance-wallpaper-fit = Уклопи
-settings-appearance-wallpaper-center = Центрирај
-settings-appearance-wallpaper-stretch = Развуци
-settings-appearance-wallpaper-tile = Поплочај
-settings-appearance-wallpaper-span = Преко свих екрана
-settings-appearance-wallpaper-battery = Пуштај видео-снимке на батерији
-settings-appearance-wallpaper-battery-description = У супротном видео-позадине паузирају док не прикључите напајање
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Прикажи обавештења на закључаном екрану
-settings-notifications-content = Прикажи садржај порука
-settings-notifications-content-description = Кад је искључено, приказује се само назив апликације
-settings-notifications-content-lock-screen = Прикажи садржај порука на закључаном екрану
-
-## Appearance: app icons
-
-settings-appearance-icons = Иконе апликација
-settings-appearance-icons-original = Оригиналне
-settings-appearance-icons-tinted = Обојене
-settings-appearance-icons-clear = Прозирне
-settings-appearance-tint = Нијанса
-settings-appearance-tint-description = Прва боја прати вашу боју за истицање
-settings-appearance-tint-blue = Плава
-settings-appearance-tint-teal = Тиркизна
-settings-appearance-tint-green = Зелена
-settings-appearance-tint-yellow = Жута
-settings-appearance-tint-orange = Наранџаста
-settings-appearance-tint-red = Црвена
-settings-appearance-tint-pink = Ружичаста
-settings-appearance-tint-purple = Љубичаста
-settings-appearance-tint-slate = Сивоплава
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Величина текста
-
-## Taskbar
-
-settings-taskbar-preview = Преглед траке задатака
-settings-gust-web = Претражи веб помоћу
-settings-taskbar-shown = Прикажи траку задатака
-settings-taskbar-hidden = Скривена
-settings-taskbar-look = Изглед
-settings-taskbar-look-glass = Стакло
-settings-taskbar-look-solid = Пуна
-settings-taskbar-look-transparent = Провидна
-settings-taskbar-look-accent = Боја за истицање
-settings-taskbar-shape = Облик
-settings-taskbar-shape-bar = Од ивице до ивице
-settings-taskbar-shape-floating = Плутајућа
-settings-taskbar-shape-separate = Одвојено
-settings-taskbar-size = Величина
-settings-taskbar-auto-hide = Аутоматски сакриј
-settings-taskbar-hide-never = Никад
-settings-taskbar-hide-always = Увек
-settings-taskbar-hide-windows = Кад је прозор додирне
-settings-taskbar-more = Још опција
-settings-taskbar-show-pinned = Прикажи закачене апликације
-settings-taskbar-per-workspace = Прикажи само прозоре са тренутног радног простора
-settings-taskbar-every-display = Прикажи на сваком екрану
-settings-taskbar-per-display = Прикажи само прозоре са истог екрана
-
 ## Fonts
 
-settings-fonts = Фонтови
-settings-fonts-interface = Интерфејс
-settings-fonts-interface-description = Менији, дугмад и текст на радној површини и у апликацијама
-settings-fonts-interface-label = Фонт интерфејса
-settings-fonts-monospace = Фиксна ширина
-settings-fonts-monospace-description = Терминали, код и све што се ређа у колоне
-settings-fonts-monospace-label = Фонт фиксне ширине
 settings-fonts-all = Сви фонтови
-settings-fonts-all-description = Прегледајте фонтове на овом рачунару, користите неки или уклоните оне које сте додали
 settings-fonts-search = Претражи фонтове
 settings-fonts-no-match = Ниједан фонт се тако не зове
-settings-fonts-default = Подразумевани
 settings-fonts-sample = Љубазни фењерџија чађавог лица хоће да ми покаже штос
 settings-fonts-open = Отвори { $family }
 settings-fonts-styles = { $count ->
@@ -134,23 +18,11 @@ settings-fonts-remove = Уклони
 
 ## Cursors
 
-settings-cursors = Показивач
-settings-cursors-size = Величина
-settings-cursors-size-label = Величина показивача
 settings-cursors-size-default = Подразумевана
 settings-cursors-size-medium = Средња
 settings-cursors-size-large = Велика
 settings-cursors-size-larger = Већа
 settings-cursors-size-largest = Највећа
-settings-cursors-get-more = Набави још показивача
-settings-cursors-get-more-description = Прегледајте теме подељене на сајту GNOME-Look
-settings-cursors-folder = Фасцикла показивача
-settings-cursors-folder-description = Теме које ставите у Лична фасцикла › .local › share › icons приказују се овде
-settings-cursors-remove-title = Уклонити { $theme }?
-settings-cursors-remove-description = Тема се брише из ваше фасцикле икона.
-settings-cursors-cancel = Откажи
-settings-cursors-remove = Уклони
-settings-cursors-remove-theme = Уклони { $theme }
 settings-cursors-store = Набави показиваче
 settings-cursors-search = Претражи показиваче
 settings-cursors-order = Редослед
@@ -251,3 +123,42 @@ settings-accessibility-flash-screen = Екран
 ## Extensions
 
 settings-extensions-custom-color = Прилагођена
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Стил
+settings-appearance-style-light = Светли
+settings-appearance-style-dark = Тамни
+settings-appearance-style-auto = Аутоматски
+settings-appearance-schedule = Аутоматски пређи на тамни
+settings-appearance-schedule-sunset = Од заласка до изласка сунца
+settings-appearance-schedule-custom = Прилагођено
+settings-appearance-corners = Углови
+settings-appearance-corners-rounded = Заобљени
+settings-appearance-corners-square = Четвртасти
+settings-appearance-pure-black = Потпуно црна
+settings-appearance-accent = Боја за истицање
+settings-appearance-accent-wallpaper = Позадина
+settings-appearance-accent-white = Бела
+settings-appearance-accent-custom = Прилагођена
+settings-notifications-content-lock-screen = Прикажи садржај порука на закључаном екрану
+settings-gust-web = Претражи веб помоћу
+settings-taskbar-shown = Прикажи траку задатака
+settings-taskbar-look = Изглед
+settings-taskbar-look-glass = Стакло
+settings-taskbar-look-solid = Пуна
+settings-taskbar-look-transparent = Провидна
+settings-taskbar-look-accent = Боја за истицање
+settings-taskbar-shape = Облик
+settings-taskbar-shape-bar = Од ивице до ивице
+settings-taskbar-shape-floating = Плутајућа
+settings-taskbar-shape-separate = Одвојено
+settings-taskbar-size = Величина
+settings-taskbar-auto-hide = Аутоматски сакриј
+settings-taskbar-hide-never = Никад
+settings-taskbar-hide-always = Увек
+settings-taskbar-hide-windows = Кад је прозор додирне
+settings-taskbar-show-pinned = Прикажи закачене апликације
+settings-taskbar-per-workspace = Прикажи само прозоре са тренутног радног простора
+settings-taskbar-every-display = Прикажи на сваком екрану
+settings-taskbar-per-display = Прикажи само прозоре са истог екрана

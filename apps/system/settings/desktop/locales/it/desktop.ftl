@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Questo download è danneggiato o non è un arc
 desktop-cursors-not-an-archive = Questo download non è un archivio che Impostazioni può aprire
 desktop-cursors-no-linux-theme = Questo download non include un tema del cursore per Linux
 desktop-cursors-theme-unnamed = Questo tema non ha un nome
-desktop-cursors-not-removable = Questo tema non può essere rimosso
 desktop-cursors-no-free-name = Nella cartella delle icone non c’è un nome libero per “{ $name }”
-desktop-cursors-nothing-to-preview = Questo tema non ha cursori da mostrare
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie non è installato
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Impossibile aprire questo file
-desktop-wallpaper-add-title = Aggiungi sfondi
-desktop-wallpaper-add-filter = Immagini e video
 desktop-wallpaper-video-no-picture = Questo video non ha immagini
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = La schermata di accesso non ha indicato { $prop
 desktop-picture-choose-title = Scegli un’immagine
 desktop-picture-filter = Immagini
 desktop-picture-unopenable = Impossibile aprire questa immagine
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Sfrutta al massimo la tua scheda video NVIDIA

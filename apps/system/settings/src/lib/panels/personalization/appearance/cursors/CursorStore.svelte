@@ -7,6 +7,7 @@
 	import type { Order, StorePage } from '#lib/bindings.js';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
+	import { cursors } from './cursors.svelte';
 	import StoreItem from './StoreItem.svelte';
 
 	interface Props {
@@ -67,6 +68,8 @@
 	$effect(() => {
 		void load(query, order, page);
 	});
+
+	void cursors.load();
 </script>
 
 <SubPage bind:this={subPage} title={t('settings-cursors-store')} {onclose}>

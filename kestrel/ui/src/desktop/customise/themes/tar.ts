@@ -81,7 +81,7 @@ async function readExactly(stream: Gio.InputStream, length: number): Promise<Uin
   const data = new Uint8Array(length);
   for (let read = 0; read < length;) {
     const bytes = (await stream.read_bytes_async(Math.min(CHUNK, length - read), GLib.PRIORITY_LOW, null)).toArray();
-    if (!bytes.length) throw new Unreadable('The archive ends early');
+    if (!bytes.length) throw new Unreadable();
     data.set(bytes, read);
     read += bytes.length;
   }
@@ -106,7 +106,7 @@ const text = (block: Uint8Array, offset: number, length: number) => {
 
 function sizeOf(block: Uint8Array): number {
   const size = Number.parseInt(text(block, 124, 12).trim() || '0', 8);
-  if (!Number.isSafeInteger(size) || size < 0) throw new Unreadable('An entry has no readable size');
+  if (!Number.isSafeInteger(size) || size < 0) throw new Unreadable();
   return size;
 }
 
@@ -119,12 +119,12 @@ export async function readTar(archive: Gio.File, place: (name: string) => Gio.Fi
   let longName: string | null = null;
   let total = 0;
   for (let entries = 0; ; entries++) {
-    if (entries > MAX_ENTRIES) throw new Unreadable('The archive holds too much');
+    if (entries > MAX_ENTRIES) throw new Unreadable();
     const block = await readExactly(stream, BLOCK);
     if (block.every(byte => byte === 0)) break;
     const size = sizeOf(block);
     total += size;
-    if (total > MAX_BYTES) throw new Unreadable('The archive is too large');
+    if (total > MAX_BYTES) throw new Unreadable();
     const type = String.fromCharCode(block[156]);
     const prefix = text(block, 257, 6).startsWith('ustar\0') ? text(block, 345, 155) : '';
     const name = longName ?? (prefix ? `${prefix}/${text(block, 0, NAME)}` : text(block, 0, NAME));
@@ -133,10 +133,10 @@ export async function readTar(archive: Gio.File, place: (name: string) => Gio.Fi
       longName = text(await readExactly(stream, size), 0, size);
     } else if (type === '0' || type === '\0') {
       const target = place(name);
-      if (!target) throw new Unreadable(`The archive holds ${name}`);
+      if (!target) throw new Unreadable();
       await copyOut(stream, size, target);
     } else if (type !== '5' || size) {
-      throw new Unreadable(`The archive holds ${name}, which isn't a file`);
+      throw new Unreadable();
     }
     await readExactly(stream, padding(size).length);
   }

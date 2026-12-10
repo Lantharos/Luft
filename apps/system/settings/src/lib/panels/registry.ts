@@ -20,6 +20,7 @@ import { t } from '@luft/i18n';
 import { PAGES, type Page, type PageId } from '@luft/settings-pages';
 import type { Hardware } from '#lib/bindings.js';
 import { policy } from '#lib/state/policy.svelte.js';
+import { customiseSection, SETTINGS_SECTIONS } from './personalization/appearance/customise';
 
 export type Tint = 'home' | 'connections' | 'devices' | 'look' | 'protection' | 'system';
 
@@ -41,6 +42,11 @@ export type PanelId =
 	| 'language'
 	| 'system';
 
+interface Outside {
+	open: (section: string | null) => void;
+	except: string[];
+}
+
 interface Needs {
 	present: (hardware: Hardware) => boolean;
 	missing: string;
@@ -52,6 +58,7 @@ export interface Panel {
 	tint: Tint;
 	icon: Component;
 	load: () => Promise<{ default: Component }>;
+	outside?: Outside;
 	pages: Page[];
 	titleFor?: (hardware: Hardware) => string;
 	iconFor?: (hardware: Hardware) => Component;
@@ -103,7 +110,11 @@ const DEFINITIONS: [Tint, Partial<Record<PanelId, Definition>>][] = [
 	[
 		'look',
 		{
-			appearance: { icon: Palette, load: () => import('./personalization/appearance/AppearancePanel.svelte') },
+			appearance: {
+				icon: Palette,
+				load: () => import('./personalization/appearance/AppearancePanel.svelte'),
+				outside: { open: (section) => void customiseSection(section), except: SETTINGS_SECTIONS }
+			},
 			windows: { icon: AppWindow, load: () => import('./personalization/windows/WindowsPanel.svelte') },
 			extensions: { icon: Puzzle, load: () => import('./personalization/extensions/ExtensionsPanel.svelte') },
 			accessibility: { icon: Accessibility, load: () => import('./personalization/accessibility/AccessibilityPanel.svelte') }

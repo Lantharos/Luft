@@ -1,7 +1,5 @@
 import Gio from 'gi://Gio';
 
-import {withApp} from '../apps/lib/apps.js';
-import {show} from '../apps/settings/navigation.js';
 import {checks} from '../lib/check.js';
 import {call} from '../lib/dbus.js';
 import {rest} from '../lib/input/input.js';
@@ -35,11 +33,7 @@ export async function run() {
     await eventually(() => !volumeNamed(PLUGGED_IN), 'ejecting from the desktop takes the drive away');
     await eventually(() => !iconNamed(PLUGGED_IN), 'and its icon leaves the desktop');
 
-    await withApp('settings', [], async app => {
-      (await show(app, 'appearance/desktop', 'Settings opens the desktop page')).save('settings-appearance-desktop');
-      app.click(await app.find({role: 'switch', name: 'Drives'}));
-      await eventually(() => !settings.get_boolean('drives'), 'Settings turns drives off');
-    });
+    settings.set_boolean('drives', false);
     await eventually(() => !iconNamed(PRESENT), 'drives can be left off the desktop');
   });
 }

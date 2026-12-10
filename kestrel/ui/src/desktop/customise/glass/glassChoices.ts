@@ -17,6 +17,7 @@ export type GlassKey = 'taskbar' | 'surfaces' | 'windows' | 'see-through' | 'wid
 type Style = 'luca' | 'maris' | 'niko' | 'rina';
 
 const STYLES: Style[] = ['luca', 'maris', 'niko', 'rina'];
+const NAMES: Record<Style, string> = { luca: 'customise-glass-luca', maris: 'customise-glass-maris', niko: 'customise-glass-niko', rina: 'customise-glass-rina' };
 const TILE = { ...SCREEN, cover: true };
 
 interface Tile {
@@ -38,7 +39,7 @@ export class GlassChoices implements Options {
     const row = new St.BoxLayout({ style_class: 'kestrel-customise-choices' });
     for (const style of STYLES) {
       const picture = new Picture(TILE);
-      const button = namedChoice(picture.actor, t(`customise-glass-${style}`));
+      const button = namedChoice(picture.actor, t(NAMES[style]));
       button.connect('clicked', () => this.settings.set_string(key, style));
       this.tiles.set(style, { button, picture, cancel: () => {} });
       row.add_child(button);

@@ -39,6 +39,7 @@ import { Floating, type FloatingKind } from './selection/floating.js';
 import { Selection, type Options } from './selection/selection.js';
 import { cursorLibrary } from './sheets/cursorLibrary.js';
 import { fontLibrary } from './sheets/fontLibrary.js';
+import { gustSheet } from './sheets/gustSheet.js';
 import { taskbarSheet } from './sheets/taskbarSheet.js';
 import type { Sheet } from './sheets/sheet.js';
 import { wallpaperLibrary } from './sheets/wallpaperLibrary.js';
@@ -47,7 +48,8 @@ import { separator, Toolbar, tool, type Area } from './toolbar.js';
 import { setWallpaper } from './wallpapers.js';
 
 export type Edited = 'desktop' | 'lock';
-export type Opened = 'wallpaper' | 'taskbar';
+export const OPENED = ['wallpaper', 'taskbar', 'colour', 'themes'] as const;
+export type Opened = typeof OPENED[number];
 
 export interface CustomiseHost {
   readonly uiGroup: Clutter.Actor;
@@ -79,8 +81,8 @@ export class Customise {
   private readonly switcher = new Segments<Edited>([{ value: 'desktop', label: t('customise-desktop') }, { value: 'lock', label: t('customise-lock-screen') }],
     edited => this.show(edited));
   private readonly cancelButton = tool(t('customise-cancel'), () => this.cancel());
-  private readonly colourButton = tool(t('customise-colour'), () => this.toggleFloating('colour', this.colourButton, () => new ColourChoices(this.host.colours)));
-  private readonly themesButton = tool(t('customise-themes'), () => this.toggleFloating('themes', this.themesButton, () => new ThemeChoices((method, title, options) => this.askFile(method, title, options))));
+  private readonly colourButton = tool(t('customise-colour'), () => this.toggleColour());
+  private readonly themesButton = tool(t('customise-themes'), () => this.toggleThemes());
   private readonly notificationsButton = tool(t('customise-notifications'), () => this.toggleFloating('notifications', this.notificationsButton, () => new LockNotifications()));
   private readonly doneButton = tool(t('customise-done'), () => this.finish(), true);
   private readonly monitor = Main.layoutManager.primaryMonitor!;
@@ -104,6 +106,7 @@ export class Customise {
     more: () => this.openSheet(glassSheet(this.bakery)),
   };
   private sheet: Sheet | null = null;
+  private themeChoices: ThemeChoices | null = null;
   private lockEditor: LockEditor | null = null;
   private edited: Edited = 'desktop';
   private grab: Clutter.Grab | null;
@@ -113,7 +116,7 @@ export class Customise {
     this.lift = new Lift(host.uiGroup, this.monitor, host.createBackground);
     this.window = new LiveWindow(this.monitor, this.glass);
     this.knob = new CornerKnob(this.window);
-    this.pointer = new CursorSample(this.window, () => this.openSheet(cursorLibrary(() => this.closeSheet(), () => this.toSettings())));
+    this.pointer = new CursorSample(this.window, () => this.openSheet(cursorLibrary(() => this.closeSheet(), () => this.toSettings('appearance/cursors'))));
     this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer, this.glass, () => this.openSheet(taskbarSheet()));
     const desktop = settingsOf(DESKTOP);
     this.wallpaper = new WallpaperEditable(this.monitor, {
@@ -128,11 +131,11 @@ export class Customise {
         toggle: () => desktop.set_boolean('icons', !desktop.get_boolean('icons')),
       },
     });
-    const fonts = () => this.openSheet(fontLibrary());
+    const fonts = () => this.openSheet(fontLibrary(() => this.toSettings('appearance/fonts')));
     const carry = (x: number, y: number, source: Clutter.Actor | null) => this.taskbar.grab(x, y, source);
     this.selection = new Selection([
       new TextEditable(() => [host.panels.primary.elements.clockButton], fonts, carry),
-      new GustEditable(() => host.panels.primary.gustButton.button, () => this.taskbar.selected, this.glass, carry),
+      new GustEditable(() => host.panels.primary.gustButton.button, () => this.taskbar.selected, this.glass, () => this.openSheet(gustSheet()), carry),
       this.knob,
       this.pointer,
       this.window,
@@ -232,6 +235,14 @@ export class Customise {
     this.place();
   }
 
+  private toggleColour(): void {
+    this.toggleFloating('colour', this.colourButton, () => new ColourChoices(this.host.colours));
+  }
+
+  private toggleThemes(): void {
+    this.toggleFloating('themes', this.themesButton, () => (this.themeChoices = new ThemeChoices((method, title, options) => this.askFile(method, title, options))));
+  }
+
   private toggleFloating(kind: FloatingKind, button: St.Button, choices: () => Options): void {
     if (this.floating.kind === kind) {
       this.floating.close();
@@ -290,9 +301,22 @@ export class Customise {
     this.selection.select(this.selection.selected === editable ? null : editable);
   }
 
-  /** Opens customising with the wallpaper's or the taskbar's options already showing. */
-  open(opened: Opened): void {
-    this.selection.select(opened === 'wallpaper' ? this.wallpaper : this.taskbar);
+  /** Shows the lock screen, or the options of the wallpaper, the taskbar, the colours or the themes, as if they were picked. */
+  open(opened: Opened | 'lock'): void {
+    if (opened === 'lock') {
+      this.show('lock');
+      return;
+    }
+    if (this.edited !== 'desktop') this.show('desktop');
+    if (opened === 'wallpaper' || opened === 'taskbar') this.selection.select(opened === 'wallpaper' ? this.wallpaper : this.taskbar);
+    else if (this.floating.kind === opened) return;
+    else if (opened === 'colour') this.toggleColour();
+    else this.toggleThemes();
+  }
+
+  importTheme(file: Gio.File): void {
+    this.open('themes');
+    void this.themeChoices!.importFile(file);
   }
 
   private openSheet(sheet: Sheet): void {
@@ -401,10 +425,10 @@ export class Customise {
     return Clutter.EVENT_STOP;
   }
 
-  private toSettings(): void {
+  private toSettings(page: 'appearance/cursors' | 'appearance/fonts'): void {
     this.window.keepStandIn();
     this.finish();
-    openSettings('appearance');
+    openSettings(page);
   }
 
   finish(): void {

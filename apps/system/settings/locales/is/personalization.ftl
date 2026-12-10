@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Stíll
-settings-appearance-style-light = Ljóst
-settings-appearance-style-dark = Dökkt
-settings-appearance-style-auto = Sjálfvirkt
-settings-appearance-schedule = Skipta sjálfkrafa yfir í dökkt
-settings-appearance-schedule-sunset = Frá sólsetri til sólarupprásar
-settings-appearance-schedule-custom = Sérsniðið
-settings-appearance-dark-from = Dökkt frá
-settings-appearance-light-from = Ljóst frá
-settings-appearance-corners = Horn
-settings-appearance-corners-rounded = Ávöl
-settings-appearance-corners-square = Ferköntuð
-settings-appearance-text = Texti og letur
-settings-appearance-pure-black = Alsvart
-settings-appearance-accent = Áherslulitur
-settings-appearance-accent-wallpaper = Bakgrunnsmynd
-settings-appearance-accent-white = Hvítur
-settings-appearance-accent-custom = Sérsniðinn
-settings-appearance-theme-apps = Laga önnur forrit að bakgrunnsmyndinni
-settings-appearance-theme-apps-description = Önnur forrit og skipanagluggar fá sömu liti
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Bakgrunnsmynd
-settings-appearance-wallpaper-light-description = Sýnd þegar ljóst útlit er virkt
-settings-appearance-wallpaper-dark-description = Sýnd þegar dökkt útlit er virkt
-settings-appearance-wallpaper-position = Staðsetning bakgrunnsmyndar. Dragðu eða notaðu örvalyklana til að sýna annan hluta
-settings-appearance-wallpaper-drag = Dragðu til að færa
-settings-appearance-wallpaper-video = { $name }, myndskeið
-settings-appearance-wallpaper-current = Núverandi bakgrunnsmynd
-settings-appearance-wallpaper-empty = Myndir og myndskeið í möppunni Wallpapers undir Myndum birtast hér.
-settings-appearance-wallpaper-add = Bæta við bakgrunnsmyndum
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } bakgrunnsmynd
-   *[other] { $count } bakgrunnsmyndir
-}
-settings-appearance-wallpaper-folder = Mappan Wallpapers
-settings-appearance-wallpaper-folder-description = Myndir › Wallpapers
-settings-appearance-wallpaper-fit-title = Aðlögun
-settings-appearance-wallpaper-fit-description = Fyrir bakgrunnsmyndir sem passa ekki við lögun skjásins
-settings-appearance-wallpaper-fill = Fylla
-settings-appearance-wallpaper-fit = Passa
-settings-appearance-wallpaper-center = Miðja
-settings-appearance-wallpaper-stretch = Teygja
-settings-appearance-wallpaper-tile = Flísaleggja
-settings-appearance-wallpaper-span = Yfir alla skjái
-settings-appearance-wallpaper-battery = Spila myndskeið á rafhlöðu
-settings-appearance-wallpaper-battery-description = Annars gera bakgrunnsmyndskeið hlé þar til tölvan er tengd við rafmagn
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Sýna tilkynningar á læsiskjánum
-settings-notifications-content = Sýna efni skilaboða
-settings-notifications-content-description = Þegar slökkt er á þessu sést aðeins heiti forritsins
-settings-notifications-content-lock-screen = Sýna efni skilaboða á læsiskjánum
-
-## Appearance: app icons
-
-settings-appearance-icons = Forritatákn
-settings-appearance-icons-original = Upprunaleg
-settings-appearance-icons-tinted = Lituð
-settings-appearance-icons-clear = Glær
-settings-appearance-tint = Litur
-settings-appearance-tint-description = Fyrsti liturinn fylgir áherslulitnum þínum
-settings-appearance-tint-blue = Blár
-settings-appearance-tint-teal = Blágrænn
-settings-appearance-tint-green = Grænn
-settings-appearance-tint-yellow = Gulur
-settings-appearance-tint-orange = Appelsínugulur
-settings-appearance-tint-red = Rauður
-settings-appearance-tint-pink = Bleikur
-settings-appearance-tint-purple = Fjólublár
-settings-appearance-tint-slate = Grár
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Textastærð
-
-## Taskbar
-
-settings-taskbar-preview = Forskoðun verkstiku
-settings-gust-web = Leita á vefnum með
-settings-taskbar-shown = Sýna verkstiku
-settings-taskbar-hidden = Falin
-settings-taskbar-look = Ásýnd
-settings-taskbar-look-glass = Gler
-settings-taskbar-look-solid = Heill litur
-settings-taskbar-look-transparent = Gegnsætt
-settings-taskbar-look-accent = Áherslulitur
-settings-taskbar-shape = Lögun
-settings-taskbar-shape-bar = Út í jaðra
-settings-taskbar-shape-floating = Fljótandi
-settings-taskbar-shape-separate = Aðskilin
-settings-taskbar-size = Stærð
-settings-taskbar-auto-hide = Fela sjálfkrafa
-settings-taskbar-hide-never = Aldrei
-settings-taskbar-hide-always = Alltaf
-settings-taskbar-hide-windows = Þegar gluggi snertir hana
-settings-taskbar-more = Fleiri valkostir
-settings-taskbar-show-pinned = Sýna fest forrit
-settings-taskbar-per-workspace = Sýna aðeins glugga á núverandi vinnusvæði
-settings-taskbar-every-display = Sýna á öllum skjám
-settings-taskbar-per-display = Sýna aðeins glugga á sama skjá
-
 ## Fonts
 
-settings-fonts = Letur
-settings-fonts-interface = Viðmót
-settings-fonts-interface-description = Valmyndir, hnappar og texti á skjáborðinu og í forritum
-settings-fonts-interface-label = Letur viðmóts
-settings-fonts-monospace = Jafnbreitt
-settings-fonts-monospace-description = Skipanagluggar, kóði og allt sem raðast í dálka
-settings-fonts-monospace-label = Jafnbreitt letur
 settings-fonts-all = Öll letur
-settings-fonts-all-description = Forskoðaðu letrin á þessari tölvu, notaðu eitt þeirra eða fjarlægðu letur sem þú bættir við
 settings-fonts-search = Leita að letri
 settings-fonts-no-match = Ekkert letur heitir þetta
-settings-fonts-default = Sjálfgefið
 settings-fonts-sample = Kæmi ný öxi hér, ykist þjófum nú bæði víl og ádrepa
 settings-fonts-open = Opna { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Fjarlægja
 
 ## Cursors
 
-settings-cursors = Bendill
-settings-cursors-size = Stærð
-settings-cursors-size-label = Stærð bendils
 settings-cursors-size-default = Sjálfgefin
 settings-cursors-size-medium = Miðlungs
 settings-cursors-size-large = Stór
 settings-cursors-size-larger = Stærri
 settings-cursors-size-largest = Stærst
-settings-cursors-get-more = Sækja fleiri bendla
-settings-cursors-get-more-description = Skoðaðu þemu sem deilt er á GNOME-Look
-settings-cursors-folder = Mappa fyrir bendla
-settings-cursors-folder-description = Þemu sem þú setur í Heimamappa › .local › share › icons birtast hér
-settings-cursors-remove-title = Fjarlægja { $theme }?
-settings-cursors-remove-description = Þemanu verður eytt úr táknmöppunni þinni.
-settings-cursors-cancel = Hætta við
-settings-cursors-remove = Fjarlægja
-settings-cursors-remove-theme = Fjarlægja { $theme }
 settings-cursors-store = Sækja bendla
 settings-cursors-search = Leita að bendlum
 settings-cursors-order = Röðun
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Skjár
 ## Extensions
 
 settings-extensions-custom-color = Sérsniðinn
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Stíll
+settings-appearance-style-light = Ljóst
+settings-appearance-style-dark = Dökkt
+settings-appearance-style-auto = Sjálfvirkt
+settings-appearance-schedule = Skipta sjálfkrafa yfir í dökkt
+settings-appearance-schedule-sunset = Frá sólsetri til sólarupprásar
+settings-appearance-schedule-custom = Sérsniðið
+settings-appearance-corners = Horn
+settings-appearance-corners-rounded = Ávöl
+settings-appearance-corners-square = Ferköntuð
+settings-appearance-pure-black = Alsvart
+settings-appearance-accent = Áherslulitur
+settings-appearance-accent-wallpaper = Bakgrunnsmynd
+settings-appearance-accent-white = Hvítur
+settings-appearance-accent-custom = Sérsniðinn
+settings-notifications-content-lock-screen = Sýna efni skilaboða á læsiskjánum
+settings-gust-web = Leita á vefnum með
+settings-taskbar-shown = Sýna verkstiku
+settings-taskbar-look = Ásýnd
+settings-taskbar-look-glass = Gler
+settings-taskbar-look-solid = Heill litur
+settings-taskbar-look-transparent = Gegnsætt
+settings-taskbar-look-accent = Áherslulitur
+settings-taskbar-shape = Lögun
+settings-taskbar-shape-bar = Út í jaðra
+settings-taskbar-shape-floating = Fljótandi
+settings-taskbar-shape-separate = Aðskilin
+settings-taskbar-size = Stærð
+settings-taskbar-auto-hide = Fela sjálfkrafa
+settings-taskbar-hide-never = Aldrei
+settings-taskbar-hide-always = Alltaf
+settings-taskbar-hide-windows = Þegar gluggi snertir hana
+settings-taskbar-show-pinned = Sýna fest forrit
+settings-taskbar-per-workspace = Sýna aðeins glugga á núverandi vinnusvæði
+settings-taskbar-every-display = Sýna á öllum skjám
+settings-taskbar-per-display = Sýna aðeins glugga á sama skjá

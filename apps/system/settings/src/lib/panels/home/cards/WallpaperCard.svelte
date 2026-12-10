@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Image from '@luft/symbols/icons/image';
 	import { t } from '@luft/i18n';
-	import { currentWallpaper, wallpaperName } from '#lib/panels/personalization/wallpaper/current.svelte.js';
+	import { currentWallpaper, wallpaperName } from '#lib/state/wallpaper.svelte.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import HomeCard from '../HomeCard.svelte';
 
@@ -15,7 +15,7 @@
 <HomeCard
 	icon={Image}
 	tint="look"
-	link="appearance"
+	link="appearance/wallpaper"
 	title={name.name}
 	detail={dark ? t('settings-home-dark') : t('settings-home-light')}
 	picture={wallpaper.url}

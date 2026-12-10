@@ -1,125 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Slog
-settings-appearance-style-light = Svetlo
-settings-appearance-style-dark = Temno
-settings-appearance-style-auto = Samodejno
-settings-appearance-schedule = Samodejno preklopi na temno
-settings-appearance-schedule-sunset = Od sončnega zahoda do vzhoda
-settings-appearance-schedule-custom = Po meri
-settings-appearance-dark-from = Temno od
-settings-appearance-light-from = Svetlo od
-settings-appearance-corners = Vogali
-settings-appearance-corners-rounded = Zaobljeni
-settings-appearance-corners-square = Pravokotni
-settings-appearance-text = Besedilo in pisave
-settings-appearance-pure-black = Čisto črna
-settings-appearance-accent = Barva poudarka
-settings-appearance-accent-wallpaper = Ozadje
-settings-appearance-accent-white = Bela
-settings-appearance-accent-custom = Po meri
-settings-appearance-theme-apps = Prilagodi druge aplikacije ozadju
-settings-appearance-theme-apps-description = Druge aplikacije in terminali prevzamejo enake barve
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Ozadje
-settings-appearance-wallpaper-light-description = Prikazano, ko je vklopljen svetli način
-settings-appearance-wallpaper-dark-description = Prikazano, ko je vklopljen temni način
-settings-appearance-wallpaper-position = Položaj ozadja. Povlecite ali uporabite smerne tipke, da prikažete drug del
-settings-appearance-wallpaper-drag = Povlecite za premik
-settings-appearance-wallpaper-video = { $name }, videoposnetek
-settings-appearance-wallpaper-current = Trenutno ozadje
-settings-appearance-wallpaper-empty = Tu se prikažejo slike in videoposnetki iz mape Wallpapers v mapi Slike.
-settings-appearance-wallpaper-add = Dodaj ozadja
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } ozadje
-    [two] { $count } ozadji
-    [few] { $count } ozadja
-   *[other] { $count } ozadij
-}
-settings-appearance-wallpaper-folder = Mapa Wallpapers
-settings-appearance-wallpaper-folder-description = Slike › Wallpapers
-settings-appearance-wallpaper-fit-title = Prileganje
-settings-appearance-wallpaper-fit-description = Za ozadja, katerih oblika se ne ujema z zaslonom
-settings-appearance-wallpaper-fill = Zapolni
-settings-appearance-wallpaper-fit = Prilagodi
-settings-appearance-wallpaper-center = Na sredino
-settings-appearance-wallpaper-stretch = Raztegni
-settings-appearance-wallpaper-tile = Razpostavi
-settings-appearance-wallpaper-span = Čez vse zaslone
-settings-appearance-wallpaper-battery = Predvajaj videoposnetke med delovanjem na baterijo
-settings-appearance-wallpaper-battery-description = Sicer se video ozadja ustavijo, dokler ne priključite napajanja
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Pokaži obvestila na zaklenjenem zaslonu
-settings-notifications-content = Pokaži vsebino sporočil
-settings-notifications-content-description = Ko je izklopljeno, je prikazano samo ime aplikacije
-settings-notifications-content-lock-screen = Pokaži vsebino sporočil na zaklenjenem zaslonu
-
-## Appearance: app icons
-
-settings-appearance-icons = Ikone aplikacij
-settings-appearance-icons-original = Izvirne
-settings-appearance-icons-tinted = Obarvane
-settings-appearance-icons-clear = Prosojne
-settings-appearance-tint = Odtenek
-settings-appearance-tint-description = Prva barva sledi vaši barvi poudarka
-settings-appearance-tint-blue = Modra
-settings-appearance-tint-teal = Modrozelena
-settings-appearance-tint-green = Zelena
-settings-appearance-tint-yellow = Rumena
-settings-appearance-tint-orange = Oranžna
-settings-appearance-tint-red = Rdeča
-settings-appearance-tint-pink = Rožnata
-settings-appearance-tint-purple = Vijolična
-settings-appearance-tint-slate = Skrilasta
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Velikost besedila
-
-## Taskbar
-
-settings-taskbar-preview = Predogled opravilne vrstice
-settings-gust-web = Spletni iskalnik
-settings-taskbar-shown = Pokaži opravilno vrstico
-settings-taskbar-hidden = Skrita
-settings-taskbar-look = Videz
-settings-taskbar-look-glass = Steklo
-settings-taskbar-look-solid = Polna
-settings-taskbar-look-transparent = Prosojna
-settings-taskbar-look-accent = Poudarek
-settings-taskbar-shape = Oblika
-settings-taskbar-shape-bar = Od roba do roba
-settings-taskbar-shape-floating = Plavajoča
-settings-taskbar-shape-separate = Ločeno
-settings-taskbar-size = Velikost
-settings-taskbar-auto-hide = Samodejno skrij
-settings-taskbar-hide-never = Nikoli
-settings-taskbar-hide-always = Vedno
-settings-taskbar-hide-windows = Ko se je dotakne okno
-settings-taskbar-more = Več možnosti
-settings-taskbar-show-pinned = Pokaži pripete aplikacije
-settings-taskbar-per-workspace = Pokaži samo okna na trenutni delovni površini
-settings-taskbar-every-display = Pokaži na vseh zaslonih
-settings-taskbar-per-display = Pokaži samo okna na istem zaslonu
-
 ## Fonts
 
-settings-fonts = Pisave
-settings-fonts-interface = Vmesnik
-settings-fonts-interface-description = Meniji, gumbi in besedilo na namizju in v aplikacijah
-settings-fonts-interface-label = Pisava vmesnika
-settings-fonts-monospace = Enakomerna širina
-settings-fonts-monospace-description = Terminali, koda in vse, kar se poravna v stolpce
-settings-fonts-monospace-label = Pisava z enakomerno širino
 settings-fonts-all = Vse pisave
-settings-fonts-all-description = Oglejte si pisave v tem računalniku, uporabite eno ali odstranite tiste, ki ste jih dodali
 settings-fonts-search = Iskanje pisav
 settings-fonts-no-match = Nobena pisava se ne imenuje tako
-settings-fonts-default = Privzeto
 settings-fonts-sample = Šerif bo za vajo spet kuhal domače žgance
 settings-fonts-open = Odpri { $family }
 settings-fonts-styles = { $count ->
@@ -136,23 +19,11 @@ settings-fonts-remove = Odstrani
 
 ## Cursors
 
-settings-cursors = Kazalec
-settings-cursors-size = Velikost
-settings-cursors-size-label = Velikost kazalca
 settings-cursors-size-default = Privzeta
 settings-cursors-size-medium = Srednja
 settings-cursors-size-large = Velika
 settings-cursors-size-larger = Večja
 settings-cursors-size-largest = Največja
-settings-cursors-get-more = Pridobi več kazalcev
-settings-cursors-get-more-description = Brskajte po temah, ki jih uporabniki delijo na GNOME-Look
-settings-cursors-folder = Mapa s kazalci
-settings-cursors-folder-description = Tu se prikažejo teme, ki jih shranite v Domača mapa › .local › share › icons
-settings-cursors-remove-title = Želite odstraniti { $theme }?
-settings-cursors-remove-description = Tema bo izbrisana iz vaše mape z ikonami.
-settings-cursors-cancel = Prekliči
-settings-cursors-remove = Odstrani
-settings-cursors-remove-theme = Odstrani { $theme }
 settings-cursors-store = Pridobi kazalce
 settings-cursors-search = Iskanje kazalcev
 settings-cursors-order = Razvrsti
@@ -255,3 +126,42 @@ settings-accessibility-flash-screen = Zaslon
 ## Extensions
 
 settings-extensions-custom-color = Po meri
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Slog
+settings-appearance-style-light = Svetlo
+settings-appearance-style-dark = Temno
+settings-appearance-style-auto = Samodejno
+settings-appearance-schedule = Samodejno preklopi na temno
+settings-appearance-schedule-sunset = Od sončnega zahoda do vzhoda
+settings-appearance-schedule-custom = Po meri
+settings-appearance-corners = Vogali
+settings-appearance-corners-rounded = Zaobljeni
+settings-appearance-corners-square = Pravokotni
+settings-appearance-pure-black = Čisto črna
+settings-appearance-accent = Barva poudarka
+settings-appearance-accent-wallpaper = Ozadje
+settings-appearance-accent-white = Bela
+settings-appearance-accent-custom = Po meri
+settings-notifications-content-lock-screen = Pokaži vsebino sporočil na zaklenjenem zaslonu
+settings-gust-web = Spletni iskalnik
+settings-taskbar-shown = Pokaži opravilno vrstico
+settings-taskbar-look = Videz
+settings-taskbar-look-glass = Steklo
+settings-taskbar-look-solid = Polna
+settings-taskbar-look-transparent = Prosojna
+settings-taskbar-look-accent = Poudarek
+settings-taskbar-shape = Oblika
+settings-taskbar-shape-bar = Od roba do roba
+settings-taskbar-shape-floating = Plavajoča
+settings-taskbar-shape-separate = Ločeno
+settings-taskbar-size = Velikost
+settings-taskbar-auto-hide = Samodejno skrij
+settings-taskbar-hide-never = Nikoli
+settings-taskbar-hide-always = Vedno
+settings-taskbar-hide-windows = Ko se je dotakne okno
+settings-taskbar-show-pinned = Pokaži pripete aplikacije
+settings-taskbar-per-workspace = Pokaži samo okna na trenutni delovni površini
+settings-taskbar-every-display = Pokaži na vseh zaslonih
+settings-taskbar-per-display = Pokaži samo okna na istem zaslonu

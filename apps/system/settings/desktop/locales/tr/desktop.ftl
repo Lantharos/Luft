@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Bu indirme bozuk ya da Ayarlar’ın açabilec
 desktop-cursors-not-an-archive = Bu indirme, Ayarlar’ın açabileceği bir arşiv değil
 desktop-cursors-no-linux-theme = Bu indirmede Linux için bir imleç teması yok
 desktop-cursors-theme-unnamed = Bu temanın adı yok
-desktop-cursors-not-removable = Bu tema kaldırılamaz
 desktop-cursors-no-free-name = Simgeler klasöründe “{ $name }” için boş bir ad yok
-desktop-cursors-nothing-to-preview = Bu temada gösterilecek imleç yok
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie uygulaması yüklü değil
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Bu dosya açılamıyor
-desktop-wallpaper-add-title = Duvar kâğıdı ekle
-desktop-wallpaper-add-filter = Resimler ve videolar
 desktop-wallpaper-video-no-picture = Bu videoda görüntü yok
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Oturum açma ekranı bir özelliği bildirmedi:
 desktop-picture-choose-title = Resim seç
 desktop-picture-filter = Resimler
 desktop-picture-unopenable = Bu resim açılamıyor
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = NVIDIA ekran kartınızdan en iyi şekilde yararlanın

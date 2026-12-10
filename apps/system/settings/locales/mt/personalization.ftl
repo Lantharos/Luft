@@ -1,126 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Stil
-settings-appearance-style-light = Ċar
-settings-appearance-style-dark = Skur
-settings-appearance-style-auto = Awtomatiku
-settings-appearance-schedule = Aqleb għal skur awtomatikament
-settings-appearance-schedule-sunset = Minn nżul ix-xemx sa tlugħ ix-xemx
-settings-appearance-schedule-custom = Personalizzat
-settings-appearance-dark-from = Skur minn
-settings-appearance-light-from = Ċar minn
-settings-appearance-corners = Kantunieri
-settings-appearance-corners-rounded = Fit-tond
-settings-appearance-corners-square = Kwadri
-settings-appearance-text = Test u fonts
-settings-appearance-pure-black = Iswed għal kollox
-settings-appearance-accent = Kulur ta’ aċċent
-settings-appearance-accent-wallpaper = Sfond
-settings-appearance-accent-white = Abjad
-settings-appearance-accent-custom = Personalizzat
-settings-appearance-theme-apps = Qabbel apps oħra mal-isfond
-settings-appearance-theme-apps-description = Apps u terminals oħra jieħdu l-istess kuluri
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Sfond
-settings-appearance-wallpaper-light-description = Jidher meta l-modalità ċara tkun mixgħula
-settings-appearance-wallpaper-dark-description = Jidher meta l-modalità skura tkun mixgħula
-settings-appearance-wallpaper-position = Pożizzjoni tal-isfond. Kaxkar jew uża l-vleġeġ biex turi parti oħra
-settings-appearance-wallpaper-drag = Kaxkar biex tibdel il-pożizzjoni
-settings-appearance-wallpaper-video = { $name }, vidjo
-settings-appearance-wallpaper-current = Sfond attwali
-settings-appearance-wallpaper-empty = L-istampi u l-vidjows fil-fowlder Wallpapers fi Stampi jidhru hawn.
-settings-appearance-wallpaper-add = Żid sfondi
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } sfond
-    [two] { $count } sfondi
-    [few] { $count } sfondi
-    [many] { $count } sfond
-   *[other] { $count } sfond
-}
-settings-appearance-wallpaper-folder = Fowlder tas-sfondi
-settings-appearance-wallpaper-folder-description = Stampi › Wallpapers
-settings-appearance-wallpaper-fit-title = Daqs
-settings-appearance-wallpaper-fit-description = Għal sfondi li m’għandhomx l-istess forma tal-iskrin
-settings-appearance-wallpaper-fill = Imla
-settings-appearance-wallpaper-fit = Daħħal kollu
-settings-appearance-wallpaper-center = Fin-nofs
-settings-appearance-wallpaper-stretch = Iġbed
-settings-appearance-wallpaper-tile = Madum
-settings-appearance-wallpaper-span = Fuq l-iskrins kollha
-settings-appearance-wallpaper-battery = Doqq il-vidjows fuq il-batterija
-settings-appearance-wallpaper-battery-description = Inkella l-isfondi tal-vidjo jieqfu sakemm tqabbad mal-elettriku
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Uri n-notifiki fuq l-iskrin imsakkar
-settings-notifications-content = Uri l-kontenut tal-messaġġi
-settings-notifications-content-description = Meta jkun mitfi, jidher biss l-isem tal-app
-settings-notifications-content-lock-screen = Uri l-kontenut tal-messaġġi fuq l-iskrin imsakkar
-
-## Appearance: app icons
-
-settings-appearance-icons = Ikoni tal-apps
-settings-appearance-icons-original = Oriġinali
-settings-appearance-icons-tinted = Ikkulurit
-settings-appearance-icons-clear = Trasparenti
-settings-appearance-tint = Lewn
-settings-appearance-tint-description = L-ewwel kulur isegwi l-kulur ta’ aċċent
-settings-appearance-tint-blue = Blu
-settings-appearance-tint-teal = Ċelesti skur
-settings-appearance-tint-green = Aħdar
-settings-appearance-tint-yellow = Isfar
-settings-appearance-tint-orange = Oranġjo
-settings-appearance-tint-red = Aħmar
-settings-appearance-tint-pink = Roża
-settings-appearance-tint-purple = Vjola
-settings-appearance-tint-slate = Griż blu
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Daqs tat-test
-
-## Taskbar
-
-settings-taskbar-preview = Dehra tat-taskbar
-settings-gust-web = Fittex fuq il-web permezz ta’
-settings-taskbar-shown = Uri t-taskbar
-settings-taskbar-hidden = Moħbija
-settings-taskbar-look = Stil
-settings-taskbar-look-glass = Ħġieġ
-settings-taskbar-look-solid = Solidu
-settings-taskbar-look-transparent = Trasparenti
-settings-taskbar-look-accent = Aċċent
-settings-taskbar-shape = Forma
-settings-taskbar-shape-bar = Minn tarf għal tarf
-settings-taskbar-shape-floating = Fil-wiċċ
-settings-taskbar-shape-separate = Separata
-settings-taskbar-size = Daqs
-settings-taskbar-auto-hide = Aħbi awtomatikament
-settings-taskbar-hide-never = Qatt
-settings-taskbar-hide-always = Dejjem
-settings-taskbar-hide-windows = Meta tieqa tmissu
-settings-taskbar-more = Aktar għażliet
-settings-taskbar-show-pinned = Uri l-apps imwaħħla
-settings-taskbar-per-workspace = Elenka biss it-twieqi fl-ispazju tax-xogħol attwali
-settings-taskbar-every-display = Uri fuq kull skrin
-settings-taskbar-per-display = Elenka biss it-twieqi fuq l-istess skrin
-
 ## Fonts
 
-settings-fonts = Fonts
-settings-fonts-interface = Interfaċċa
-settings-fonts-interface-description = Menus, buttuni u test fid-desktop u fl-apps
-settings-fonts-interface-label = Font tal-interfaċċa
-settings-fonts-monospace = Monospace
-settings-fonts-monospace-description = Terminals, kodiċi u kull ma jinġabar f’kolonni
-settings-fonts-monospace-label = Font monospace
 settings-fonts-all = Il-fonts kollha
-settings-fonts-all-description = Ara l-fonts f’dan il-kompjuter, uża wieħed jew neħħi dawk li żidt
 settings-fonts-search = Fittex fonts
 settings-fonts-no-match = L-ebda font ma jismu hekk
-settings-fonts-default = Default
 settings-fonts-sample = Ġużeppi ħareġ jiġri wara ċ-ċerv żgħir fil-bosk
 settings-fonts-open = Iftaħ { $family }
 settings-fonts-styles = { $count ->
@@ -138,23 +20,11 @@ settings-fonts-remove = Neħħi
 
 ## Cursors
 
-settings-cursors = Kerser
-settings-cursors-size = Daqs
-settings-cursors-size-label = Daqs tal-kerser
 settings-cursors-size-default = Default
 settings-cursors-size-medium = Medju
 settings-cursors-size-large = Kbir
 settings-cursors-size-larger = Akbar
 settings-cursors-size-largest = L-akbar
-settings-cursors-get-more = Ikseb aktar kersers
-settings-cursors-get-more-description = Ara t-temi maqsuma fuq GNOME-Look
-settings-cursors-folder = Fowlder tal-kersers
-settings-cursors-folder-description = It-temi li tpoġġi f’Home › .local › share › icons jidhru hawn
-settings-cursors-remove-title = Tneħħi { $theme }?
-settings-cursors-remove-description = It-tema titħassar mill-fowlder tal-ikoni.
-settings-cursors-cancel = Ikkanċella
-settings-cursors-remove = Neħħi
-settings-cursors-remove-theme = Neħħi { $theme }
 settings-cursors-store = Ikseb kersers
 settings-cursors-search = Fittex kersers
 settings-cursors-order = Ordni
@@ -259,3 +129,42 @@ settings-accessibility-flash-screen = Skrin
 ## Extensions
 
 settings-extensions-custom-color = Personalizzat
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Stil
+settings-appearance-style-light = Ċar
+settings-appearance-style-dark = Skur
+settings-appearance-style-auto = Awtomatiku
+settings-appearance-schedule = Aqleb għal skur awtomatikament
+settings-appearance-schedule-sunset = Minn nżul ix-xemx sa tlugħ ix-xemx
+settings-appearance-schedule-custom = Personalizzat
+settings-appearance-corners = Kantunieri
+settings-appearance-corners-rounded = Fit-tond
+settings-appearance-corners-square = Kwadri
+settings-appearance-pure-black = Iswed għal kollox
+settings-appearance-accent = Kulur ta’ aċċent
+settings-appearance-accent-wallpaper = Sfond
+settings-appearance-accent-white = Abjad
+settings-appearance-accent-custom = Personalizzat
+settings-notifications-content-lock-screen = Uri l-kontenut tal-messaġġi fuq l-iskrin imsakkar
+settings-gust-web = Fittex fuq il-web permezz ta’
+settings-taskbar-shown = Uri t-taskbar
+settings-taskbar-look = Stil
+settings-taskbar-look-glass = Ħġieġ
+settings-taskbar-look-solid = Solidu
+settings-taskbar-look-transparent = Trasparenti
+settings-taskbar-look-accent = Aċċent
+settings-taskbar-shape = Forma
+settings-taskbar-shape-bar = Minn tarf għal tarf
+settings-taskbar-shape-floating = Fil-wiċċ
+settings-taskbar-shape-separate = Separata
+settings-taskbar-size = Daqs
+settings-taskbar-auto-hide = Aħbi awtomatikament
+settings-taskbar-hide-never = Qatt
+settings-taskbar-hide-always = Dejjem
+settings-taskbar-hide-windows = Meta tieqa tmissu
+settings-taskbar-show-pinned = Uri l-apps imwaħħla
+settings-taskbar-per-workspace = Elenka biss it-twieqi fl-ispazju tax-xogħol attwali
+settings-taskbar-every-display = Uri fuq kull skrin
+settings-taskbar-per-display = Elenka biss it-twieqi fuq l-istess skrin

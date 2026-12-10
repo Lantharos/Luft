@@ -6,7 +6,7 @@
 	import SeeThroughSection from './SeeThroughSection.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
-	import { currentWallpaper } from '../wallpaper/current.svelte';
+	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
 	import { GAPS, LAYOUTS, MODES, NEW_WINDOWS, TILING_KEYS, type TilingSettings } from './options';
 	import TilingPreview from './TilingPreview.svelte';
 

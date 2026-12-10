@@ -10,7 +10,7 @@ import {cancel, closeSheet, deselect, eventually, inPopover, inSheet, open, open
 const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
 const glass = new Gio.Settings({schema_id: 'com.lantharos.kestrel.glass'});
 const glassKeys = ['taskbar', 'surfaces', 'windows', 'see-through', 'blurs'];
-const remembered = () => [...glassKeys.map(key => glass.get_string(key)), shell.get_string('gust-look'), shell.get_boolean('taskbar-badges'), shell.get_boolean('gust-pin-new-apps')].join();
+const remembered = () => [...glassKeys.map(key => glass.get_string(key)), shell.get_string('gust-look'), shell.get_boolean('taskbar-badges'), shell.get_boolean('gust-pin-new-apps'), shell.get_string('search-web-engine')].join();
 
 async function windowGlass() {
   click(centerOf(existing('kestrel-customise-window')));
@@ -64,6 +64,10 @@ async function gust() {
   const pinNew = shell.get_boolean('gust-pin-new-apps');
   click(labelled('Pin new apps', popover()!)!);
   await eventually(() => shell.get_boolean('gust-pin-new-apps') !== pinNew, 'new apps can be left unpinned');
+  await openMore("Gust's More… opens a sheet", 'customise-gust-more');
+  click(inSheet('Kagi')!);
+  await eventually(() => shell.get_string('search-web-engine') === 'kagi', 'which chooses where Gust searches the web');
+  await closeSheet();
   await deselect();
 }
 

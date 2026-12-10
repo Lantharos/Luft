@@ -1,125 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Стиль
-settings-appearance-style-light = Светлый
-settings-appearance-style-dark = Тёмный
-settings-appearance-style-auto = Авто
-settings-appearance-schedule = Включать тёмный режим автоматически
-settings-appearance-schedule-sunset = От заката до рассвета
-settings-appearance-schedule-custom = По расписанию
-settings-appearance-dark-from = Тёмный с
-settings-appearance-light-from = Светлый с
-settings-appearance-corners = Углы
-settings-appearance-corners-rounded = Скруглённые
-settings-appearance-corners-square = Прямые
-settings-appearance-text = Текст и шрифты
-settings-appearance-pure-black = Чистый чёрный
-settings-appearance-accent = Цвет акцента
-settings-appearance-accent-wallpaper = Из обоев
-settings-appearance-accent-white = Белый
-settings-appearance-accent-custom = Свой
-settings-appearance-theme-apps = Подстраивать другие приложения под обои
-settings-appearance-theme-apps-description = Другие приложения и терминалы получают те же цвета
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Обои
-settings-appearance-wallpaper-light-description = Показываются в светлом режиме
-settings-appearance-wallpaper-dark-description = Показываются в тёмном режиме
-settings-appearance-wallpaper-position = Положение обоев. Перетащите или используйте клавиши со стрелками, чтобы показать другую часть
-settings-appearance-wallpaper-drag = Перетащите, чтобы сдвинуть
-settings-appearance-wallpaper-video = { $name }, видео
-settings-appearance-wallpaper-current = Текущие обои
-settings-appearance-wallpaper-empty = Здесь появляются изображения и видео из папки «Wallpapers» в папке «Изображения».
-settings-appearance-wallpaper-add = Добавить обои
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } фон
-    [few] { $count } фона
-    [many] { $count } фонов
-   *[other] { $count } фона
-}
-settings-appearance-wallpaper-folder = Папка «Wallpapers»
-settings-appearance-wallpaper-folder-description = Изображения › Wallpapers
-settings-appearance-wallpaper-fit-title = Расположение
-settings-appearance-wallpaper-fit-description = Для обоев, пропорции которых не совпадают с экраном
-settings-appearance-wallpaper-fill = Заполнение
-settings-appearance-wallpaper-fit = По размеру
-settings-appearance-wallpaper-center = По центру
-settings-appearance-wallpaper-stretch = Растянуть
-settings-appearance-wallpaper-tile = Замостить
-settings-appearance-wallpaper-span = На все экраны
-settings-appearance-wallpaper-battery = Воспроизводить видео от батареи
-settings-appearance-wallpaper-battery-description = Иначе видеообои останавливаются, пока компьютер не подключён к сети
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Показывать уведомления на экране блокировки
-settings-notifications-content = Показывать текст сообщений
-settings-notifications-content-description = Если отключено, показывается только название приложения
-settings-notifications-content-lock-screen = Показывать текст сообщений на экране блокировки
-
-## Appearance: app icons
-
-settings-appearance-icons = Значки приложений
-settings-appearance-icons-original = Исходные
-settings-appearance-icons-tinted = Тонированные
-settings-appearance-icons-clear = Прозрачные
-settings-appearance-tint = Оттенок
-settings-appearance-tint-description = Первый цвет совпадает с цветом акцента
-settings-appearance-tint-blue = Синий
-settings-appearance-tint-teal = Бирюзовый
-settings-appearance-tint-green = Зелёный
-settings-appearance-tint-yellow = Жёлтый
-settings-appearance-tint-orange = Оранжевый
-settings-appearance-tint-red = Красный
-settings-appearance-tint-pink = Розовый
-settings-appearance-tint-purple = Фиолетовый
-settings-appearance-tint-slate = Сланцевый
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Размер текста
-
-## Taskbar
-
-settings-taskbar-preview = Предпросмотр панели задач
-settings-gust-web = Искать в интернете с помощью
-settings-taskbar-shown = Показывать панель задач
-settings-taskbar-hidden = Скрыта
-settings-taskbar-look = Вид
-settings-taskbar-look-glass = Стекло
-settings-taskbar-look-solid = Сплошной
-settings-taskbar-look-transparent = Прозрачный
-settings-taskbar-look-accent = Акцент
-settings-taskbar-shape = Форма
-settings-taskbar-shape-bar = От края до края
-settings-taskbar-shape-floating = Плавающая
-settings-taskbar-shape-separate = Раздельная
-settings-taskbar-size = Размер
-settings-taskbar-auto-hide = Скрывать автоматически
-settings-taskbar-hide-never = Никогда
-settings-taskbar-hide-always = Всегда
-settings-taskbar-hide-windows = Когда её касается окно
-settings-taskbar-more = Другие параметры
-settings-taskbar-show-pinned = Показывать закреплённые приложения
-settings-taskbar-per-workspace = Только окна текущей рабочей области
-settings-taskbar-every-display = Показывать на всех экранах
-settings-taskbar-per-display = Только окна того же экрана
-
 ## Fonts
 
-settings-fonts = Шрифты
-settings-fonts-interface = Интерфейс
-settings-fonts-interface-description = Меню, кнопки и текст на рабочем столе и в приложениях
-settings-fonts-interface-label = Шрифт интерфейса
-settings-fonts-monospace = Моноширинный
-settings-fonts-monospace-description = Терминалы, код и всё, что выравнивается по столбцам
-settings-fonts-monospace-label = Моноширинный шрифт
 settings-fonts-all = Все шрифты
-settings-fonts-all-description = Просматривайте шрифты на этом компьютере, выбирайте их или удаляйте добавленные
 settings-fonts-search = Поиск шрифтов
 settings-fonts-no-match = Шрифтов с таким названием нет
-settings-fonts-default = По умолчанию
 settings-fonts-sample = Съешь же ещё этих мягких французских булок, да выпей чаю
 settings-fonts-open = Открыть { $family }
 settings-fonts-styles = { $count ->
@@ -136,23 +19,11 @@ settings-fonts-remove = Удалить
 
 ## Cursors
 
-settings-cursors = Курсор
-settings-cursors-size = Размер
-settings-cursors-size-label = Размер курсора
 settings-cursors-size-default = По умолчанию
 settings-cursors-size-medium = Средний
 settings-cursors-size-large = Большой
 settings-cursors-size-larger = Крупнее
 settings-cursors-size-largest = Самый крупный
-settings-cursors-get-more = Другие курсоры
-settings-cursors-get-more-description = Темы, которыми делятся на GNOME-Look
-settings-cursors-folder = Папка курсоров
-settings-cursors-folder-description = Здесь появляются темы, сохранённые по пути: Домашняя папка › .local › share › icons
-settings-cursors-remove-title = Удалить { $theme }?
-settings-cursors-remove-description = Тема будет удалена из вашей папки значков.
-settings-cursors-cancel = Отмена
-settings-cursors-remove = Удалить
-settings-cursors-remove-theme = Удалить { $theme }
 settings-cursors-store = Скачать курсоры
 settings-cursors-search = Поиск курсоров
 settings-cursors-order = Сортировка
@@ -255,3 +126,42 @@ settings-accessibility-flash-screen = Экран
 ## Extensions
 
 settings-extensions-custom-color = Свой
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Стиль
+settings-appearance-style-light = Светлый
+settings-appearance-style-dark = Тёмный
+settings-appearance-style-auto = Авто
+settings-appearance-schedule = Включать тёмный режим автоматически
+settings-appearance-schedule-sunset = От заката до рассвета
+settings-appearance-schedule-custom = По расписанию
+settings-appearance-corners = Углы
+settings-appearance-corners-rounded = Скруглённые
+settings-appearance-corners-square = Прямые
+settings-appearance-pure-black = Чистый чёрный
+settings-appearance-accent = Цвет акцента
+settings-appearance-accent-wallpaper = Из обоев
+settings-appearance-accent-white = Белый
+settings-appearance-accent-custom = Свой
+settings-notifications-content-lock-screen = Показывать текст сообщений на экране блокировки
+settings-gust-web = Искать в интернете с помощью
+settings-taskbar-shown = Показывать панель задач
+settings-taskbar-look = Вид
+settings-taskbar-look-glass = Стекло
+settings-taskbar-look-solid = Сплошной
+settings-taskbar-look-transparent = Прозрачный
+settings-taskbar-look-accent = Акцент
+settings-taskbar-shape = Форма
+settings-taskbar-shape-bar = От края до края
+settings-taskbar-shape-floating = Плавающая
+settings-taskbar-shape-separate = Раздельная
+settings-taskbar-size = Размер
+settings-taskbar-auto-hide = Скрывать автоматически
+settings-taskbar-hide-never = Никогда
+settings-taskbar-hide-always = Всегда
+settings-taskbar-hide-windows = Когда её касается окно
+settings-taskbar-show-pinned = Показывать закреплённые приложения
+settings-taskbar-per-workspace = Только окна текущей рабочей области
+settings-taskbar-every-display = Показывать на всех экранах
+settings-taskbar-per-display = Только окна того же экрана

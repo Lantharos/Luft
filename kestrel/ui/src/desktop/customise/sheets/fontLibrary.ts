@@ -17,7 +17,7 @@ interface Row {
 }
 
 /** Each installed font named in its own face, found by typing part of its name, for the interface or for code. */
-export function fontLibrary(): Sheet {
+export function fontLibrary(manage: () => void): Sheet {
   const settings = settingsOf(INTERFACE);
   const families = PangoCairo.FontMap.get_default().list_families().sort((a, b) => a.get_name().localeCompare(b.get_name()));
   const list = new St.BoxLayout({ style_class: 'kestrel-customise-sheet-list kestrel-customise-font-list', orientation: Clutter.Orientation.VERTICAL });
@@ -68,6 +68,9 @@ export function fontLibrary(): Sheet {
   const header = new St.BoxLayout({ style_class: 'kestrel-customise-sheet-tools' });
   header.add_child(slots.actor);
   header.add_child(search);
+  const manager = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-reset', label: t('customise-fonts-manage'), can_focus: true, y_align: Clutter.ActorAlign.CENTER });
+  manager.connect('clicked', manage);
+  header.add_child(manager);
   const sheet = new Sheet(t('customise-fonts'), list, { header });
   sheet.actor.connect('notify::mapped', () => sheet.actor.mapped && search.grab_key_focus());
   return sheet;

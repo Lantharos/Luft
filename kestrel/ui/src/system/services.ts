@@ -2,7 +2,7 @@
 import Mtk from 'gi://Mtk';
 
 import type { Context } from '../context.js';
-import { AppearanceService } from '../appearance/service.js';
+import { AppearanceService, type CustomiseRequests } from '../appearance/service.js';
 import { FontRefresh } from '../appearance/fonts.js';
 import { SystemPrompts } from '../auth/keyring/prompts.js';
 import { LoginWallpaper } from '../desktop/wallpaper/loginWallpaper.js';
@@ -81,11 +81,11 @@ export class SystemServices {
   private readonly sharing = new SharingService();
   private readonly windowCapture = new WindowCaptureService();
 
-  constructor(context: Context, openGust: () => void, editLockScreen: () => void) {
+  constructor(context: Context, openGust: () => void, customise: CustomiseRequests) {
     this.titleBars = new TitleBars((window, x, y) =>
       context.showWindowMenu(window, new Mtk.Rectangle({ x: Math.round(x), y: Math.round(y), width: 0, height: 0 })));
     this.portal = PortalBackend.forSession(context);
-    this.appearance = new AppearanceService(color => this.portal.setAccent(color), editLockScreen);
+    this.appearance = new AppearanceService(color => this.portal.setAccent(color), customise);
     this.keyring = new SystemPrompts();
     this.mediaKeys = new MediaKeys(context, openGust);
     this.peek = new PeekService(context, context.activateWindow, new DesktopPolicy());

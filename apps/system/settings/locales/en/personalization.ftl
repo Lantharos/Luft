@@ -1,278 +1,15 @@
-## Appearance: style
+## Glass materials
 
-settings-appearance-style = Style
-# Row title for choosing between the light and dark style
-settings-appearance-style-light = Light
-settings-appearance-style-dark = Dark
-settings-appearance-style-auto = Auto
-settings-appearance-schedule = Switch to dark automatically
-# Choice for the dark style schedule: never switch automatically
-settings-appearance-schedule-sunset = Sunset to sunrise
-settings-appearance-schedule-custom = Custom
-# Followed by a time picker
-settings-appearance-dark-from = Dark from
-# Followed by a time picker
-settings-appearance-light-from = Light from
-settings-appearance-corners = Corners
-settings-appearance-corners-rounded = Rounded
-settings-appearance-corners-square = Square
-settings-appearance-text = Text and fonts
-settings-appearance-pure-black = Pure black
-settings-appearance-accent = Accent color
-# Accent color taken from the wallpaper
-settings-appearance-accent-wallpaper = Wallpaper
-settings-appearance-accent-white = White
-settings-appearance-accent-custom = Custom
-settings-appearance-theme-apps = Match other apps to the wallpaper
-settings-appearance-theme-apps-description = Other apps and terminals take on the same colors
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Wallpaper
-settings-appearance-wallpaper-light-description = Shown while the light style is on
-settings-appearance-wallpaper-dark-description = Shown while the dark style is on
-# Screen-reader label of the wallpaper preview when it can be moved
-settings-appearance-wallpaper-position = Wallpaper position. Drag or use the arrow keys to show another part
-settings-appearance-wallpaper-drag = Drag to reposition
-# Screen-reader label of a video wallpaper; $name is the file name
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Current wallpaper
-settings-appearance-wallpaper-empty = Images and videos in the Wallpapers folder in your Pictures show up here.
-settings-appearance-wallpaper-add = Add wallpapers
-# How many wallpapers a folder of wallpapers holds
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } wallpaper
-   *[other] { $count } wallpapers
-}
-settings-appearance-wallpaper-folder = Wallpapers folder
-# Where the folder is; use the names your language gives the Pictures folder
-settings-appearance-wallpaper-folder-description = Pictures › Wallpapers
-# Row title: how a wallpaper fits the display
-settings-appearance-wallpaper-fit-title = Fit
-settings-appearance-wallpaper-fit-description = For wallpapers that don’t match the display’s shape
-settings-appearance-wallpaper-fill = Fill
-# Fit option: show the whole picture
-settings-appearance-wallpaper-fit = Fit
-settings-appearance-wallpaper-center = Center
-settings-appearance-wallpaper-stretch = Stretch
-# Fit option: repeat the picture like tiles
-settings-appearance-wallpaper-tile = Tile
-settings-appearance-wallpaper-span = Span displays
-settings-appearance-wallpaper-battery = Play videos on battery
-settings-appearance-wallpaper-battery-description = Otherwise video wallpapers pause until you plug in
-settings-appearance-wallpaper-shuffle = Shuffle
-settings-appearance-wallpaper-shuffle-description = Take turns with the wallpapers in a folder
-settings-appearance-wallpaper-shuffle-off = Off
-# Shuffle option: the wallpapers straight inside the Wallpapers folder, not in folders within it
-settings-appearance-wallpaper-yours = Your wallpapers
-# Row title: how long each shuffled wallpaper stays
-settings-appearance-wallpaper-shuffle-every = Change every
-settings-appearance-wallpaper-shuffle-minutes = { $minutes } minutes
-settings-appearance-wallpaper-shuffle-hours = { $hours ->
-    [one] hour
-   *[other] { $hours } hours
-}
-settings-appearance-wallpaper-shuffle-next = Next wallpaper
-
-## Appearance: lock screen
-
-settings-appearance-lock-screen = Lock screen
-settings-appearance-lock-edit = Edit lock screen
-settings-appearance-lock-edit-description = Clock, glass and picture
-# The glass the lock screen shows its picture through. Luca, Maris, Niko and Rina are names of glass styles; keep them as they are.
-settings-appearance-lock-frosted = Frosted glass
-settings-appearance-lock-fluted = Fluted glass
-settings-appearance-lock-luca = Luca
-settings-appearance-lock-maris = Maris
-settings-appearance-lock-niko = Niko
-settings-appearance-lock-rina = Rina
-settings-appearance-lock-clear = Clear
-settings-notifications-show-lock-screen = Show notifications on the lock screen
-settings-notifications-content = Show message content
-settings-notifications-content-description = When off, only the app name is shown
-settings-notifications-content-lock-screen = Show message content on the lock screen
-
-## Appearance: desktop
-
-settings-appearance-desktop = Desktop
-# Shown next to Desktop on the Appearance page while the desktop has no icons.
-settings-desktop-no-icons = No icons
-settings-desktop-icons = Icons on the desktop
-settings-desktop-icons-description = Files in your Desktop folder, drives and places
-settings-desktop-shown = Also show
-settings-desktop-home = Home folder
-settings-desktop-trash = Trash
-settings-desktop-drives = Drives
-settings-desktop-network = Network locations
-settings-desktop-arrangement = Arrange
-settings-desktop-arrangement-grid = In a grid
-settings-desktop-arrangement-free = Freely
-settings-desktop-arrangement-grid-description = Icons line up in columns, in the order you choose
-settings-desktop-arrangement-free-description = Icons stay where you drag them, on each display
-settings-desktop-sort = Sort by
-settings-desktop-sort-name = Name
-settings-desktop-sort-kind = Kind
-settings-desktop-sort-modified = Date modified
-settings-desktop-size = Icon size
-settings-desktop-size-small = Small
-settings-desktop-size-medium = Medium
-settings-desktop-size-large = Large
-
-## Appearance: glass
-
-settings-appearance-glass = Glass
 settings-appearance-glass-luca = Luca
 settings-appearance-glass-maris = Maris
 settings-appearance-glass-niko = Niko
 settings-appearance-glass-rina = Rina
-settings-appearance-glass-mixed = Mixed
-settings-appearance-glass-taskbar = Taskbar
-settings-appearance-glass-surfaces = Gust, panels and menus
-settings-appearance-glass-windows = App windows
-settings-appearance-glass-widgets = Desktop widgets
-settings-appearance-glass-blurs = Glass blurs only the wallpaper
-settings-appearance-glass-power-saver = Wallpaper only in power saver
-settings-appearance-glass-frost = Frost
-
-## Appearance: app icons
-
-settings-appearance-icons = App icons
-settings-appearance-icons-original = Original
-settings-appearance-icons-tinted = Tinted
-settings-appearance-icons-clear = Clear
-settings-appearance-icons-monochrome = Monochrome
-settings-appearance-tint = Tint
-settings-appearance-tint-description = The first color follows your accent color
-settings-appearance-tint-blue = Blue
-settings-appearance-tint-teal = Teal
-settings-appearance-tint-green = Green
-settings-appearance-tint-yellow = Yellow
-settings-appearance-tint-orange = Orange
-settings-appearance-tint-red = Red
-settings-appearance-tint-pink = Pink
-settings-appearance-tint-purple = Purple
-settings-appearance-tint-slate = Slate
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Text size
-
-## Themes
-
-# A theme is a saved look: wallpaper, colors, taskbar, glass, icons, text, cursor and lock screen
-settings-themes = Themes
-# Toast after a theme was applied
-settings-themes-applied = { $name } applied
-settings-themes-undo = Undo
-# Shown when settings changed after a theme was applied
-settings-themes-changed = Changed since applying { $name }
-settings-themes-update = Update theme
-settings-themes-save-as = Save as theme
-settings-themes-save-new = Save as new theme
-settings-themes-import = Import
-settings-themes-name = Name
-settings-themes-cancel = Cancel
-settings-themes-save = Save
-# Screen-reader label of the menu button on a theme
-settings-themes-more = More for { $name }
-settings-themes-rename = Rename
-settings-themes-duplicate = Duplicate
-settings-themes-export = Export
-settings-themes-delete = Delete
-settings-themes-delete-title = Delete { $name }?
-settings-themes-delete-description = This can't be undone.
-# Toast after a theme was saved to a file
-settings-themes-exported = { $name } exported
-settings-themes-install-title = Install { $name }?
-settings-themes-install-description = It shows up in your themes, ready to apply.
-settings-themes-install = Install
-settings-themes-from-wallpaper = Make a theme from this wallpaper
-# Toast after a theme was made from a wallpaper
-settings-themes-added = { $name } added to your themes
-
-## Taskbar
-
-# Screen-reader label of the picture of your desktop at the top of Appearance, whose parts open their settings
-settings-appearance-preview = Desktop preview
-# Screen-reader label of the taskbar preview picture
-settings-taskbar-preview = Taskbar preview
-# How Gust looks: a panel next to the taskbar, or a palette, a search bar in the middle of the screen
-settings-gust-look = Look
-settings-gust-look-panel = Panel
-settings-gust-look-palette = Palette
-settings-gust-look-pinned-description = Your pinned apps and folders next to the taskbar
-settings-gust-look-grid-description = Every app in the middle of the screen, sorted into categories
-settings-gust-pin-new-apps = Pin new apps
-settings-gust-pin-new-apps-description = Apps you install show up with your pinned apps
-settings-gust-button = Show the Gust button
-settings-gust-button-description = Super opens Gust either way
-# Followed by a list of search engines
-settings-gust-web = Search the web with
-settings-taskbar-shown = Show the taskbar
-settings-taskbar-hidden = Hidden
-settings-taskbar-hidden-description = The clock and status icons stay in a corner, and Super opens Gust
-# How the taskbar background looks
-settings-taskbar-look = Look
-# Caption above one-click arrangements of the taskbar's parts.
-settings-taskbar-presets = Layouts
-# Gust and the apps at the left of a bar along the bottom, status and clock at the right.
-settings-taskbar-preset-classic = Classic
-settings-taskbar-preset-centered = Centered dock
-# Apps in a dock at the bottom, the status icons and clock at the top right, as on a Mac.
-settings-taskbar-preset-mac = macOS-like
-settings-taskbar-preset-side = Side dock
-# Opens a mode on the desktop for moving the taskbar's parts around the screen.
-settings-taskbar-edit = Edit on the desktop
-settings-taskbar-edit-description = Drag the taskbar's islands and their parts to any edge of the screen
-# Screen-reader label of a group of taskbar parts in the preview. $parts lists them, such as "Gust, Apps".
-settings-taskbar-island = Island with { $parts }
-settings-taskbar-island-move = Drag to move this island
-settings-taskbar-element-gust = Gust
-# The part of the taskbar with pinned and running apps.
-settings-taskbar-element-dock = Apps
-# The part of the taskbar with icons of apps running in the background.
-settings-taskbar-element-tray = Tray
-settings-taskbar-element-status = Network, sound and battery
-settings-taskbar-element-clock = Clock and notifications
-settings-taskbar-look-glass = Glass
-settings-taskbar-look-solid = Solid
-settings-taskbar-look-transparent = Transparent
-settings-taskbar-look-accent = Accent
-settings-taskbar-shape = Shape
-settings-taskbar-shape-bar = Edge to edge
-settings-taskbar-shape-floating = Floating
-settings-taskbar-shape-separate = Separate
-settings-taskbar-size = Size
-# { $size } is the thickness of the taskbar in pixels
-settings-taskbar-size-pixels = { $size } px
-settings-taskbar-auto-hide = Hide automatically
-settings-taskbar-hide-never = Never
-settings-taskbar-hide-always = Always
-settings-taskbar-hide-windows = When a window touches it
-settings-taskbar-more = More options
-settings-taskbar-show-pinned = Show pinned apps
-settings-taskbar-per-workspace = Only list windows on the current workspace
-settings-taskbar-badges = Show badges on app icons
-settings-taskbar-every-display = Show on every display
-settings-taskbar-per-display = Only list windows on the same display
 
 ## Fonts
 
-settings-fonts = Fonts
-# The font used for the interface
-settings-fonts-interface = Interface
-settings-fonts-interface-description = Menus, buttons and text across the desktop and apps
-settings-fonts-interface-label = Interface font
-settings-fonts-monospace = Monospace
-settings-fonts-monospace-description = Terminals, code and anything that lines up in columns
-settings-fonts-monospace-label = Monospace font
 settings-fonts-all = All fonts
-settings-fonts-all-description = Preview the fonts on this computer, use one or remove ones you added
-# Back button to the Appearance page
 settings-fonts-search = Search fonts
 settings-fonts-no-match = No font is called that
-# Shown next to the font the system uses by default
-settings-fonts-default = Default
 # A sentence that shows off each font. Pick a short pangram (a sentence that uses every letter) in your language.
 settings-fonts-sample = The quick brown fox jumps over the lazy dog
 # Tooltip; $family is a font name
@@ -292,30 +29,12 @@ settings-fonts-remove = Remove
 
 ## Cursors
 
-settings-cursors = Cursor
-# Title of the window that lists every installed cursor theme
-settings-cursors-all = All cursors
-settings-cursors-size = Size
-settings-cursors-size-label = Cursor size
 settings-cursors-size-default = Default
 settings-cursors-size-medium = Medium
 settings-cursors-size-large = Large
 settings-cursors-size-larger = Larger
 settings-cursors-size-largest = Largest
-settings-cursors-get-more = Get more cursors
-settings-cursors-get-more-description = Browse themes shared on GNOME-Look
-settings-cursors-folder = Cursors folder
-settings-cursors-folder-description = Themes you put in Home › .local › share › icons show up here
-# Dialog title; $theme is a cursor theme name
-settings-cursors-remove-title = Remove { $theme }?
-settings-cursors-remove-description = The theme is deleted from your icons folder.
-settings-cursors-cancel = Cancel
-# Button and tooltip, verb
-settings-cursors-remove = Remove
-# Screen-reader label; $theme is a cursor theme name
-settings-cursors-remove-theme = Remove { $theme }
 settings-cursors-store = Get cursors
-# Back button to the Appearance page
 settings-cursors-search = Search cursors
 # Label of the sort order choice
 settings-cursors-order = Order
@@ -531,3 +250,76 @@ settings-extensions-place-elsewhere = Elsewhere
 
 # Title of the dialog with the less used window settings
 settings-windows-more = More window settings
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Style
+# Row title for choosing between the light and dark style
+settings-appearance-style-light = Light
+settings-appearance-style-dark = Dark
+settings-appearance-style-auto = Auto
+settings-appearance-schedule = Switch to dark automatically
+# Choice for the dark style schedule: never switch automatically
+settings-appearance-schedule-sunset = Sunset to sunrise
+settings-appearance-schedule-custom = Custom
+settings-appearance-corners = Corners
+settings-appearance-corners-rounded = Rounded
+settings-appearance-corners-square = Square
+settings-appearance-pure-black = Pure black
+settings-appearance-accent = Accent color
+# Accent color taken from the wallpaper
+settings-appearance-accent-wallpaper = Wallpaper
+settings-appearance-accent-white = White
+settings-appearance-accent-custom = Custom
+settings-notifications-content-lock-screen = Show message content on the lock screen
+settings-desktop-icons = Icons on the desktop
+settings-desktop-home = Home folder
+settings-desktop-trash = Trash
+settings-desktop-drives = Drives
+settings-desktop-network = Network locations
+settings-desktop-arrangement = Arrange
+settings-desktop-arrangement-grid = In a grid
+settings-desktop-arrangement-free = Freely
+settings-desktop-sort = Sort by
+settings-desktop-sort-name = Name
+settings-desktop-sort-kind = Kind
+settings-desktop-sort-modified = Date modified
+settings-desktop-size = Icon size
+settings-desktop-size-small = Small
+settings-desktop-size-medium = Medium
+settings-desktop-size-large = Large
+settings-appearance-glass-taskbar = Taskbar
+settings-appearance-glass-surfaces = Gust, panels and menus
+settings-appearance-glass-windows = App windows
+settings-appearance-glass-blurs = Glass blurs only the wallpaper
+settings-appearance-glass-power-saver = Wallpaper only in power saver
+settings-appearance-glass-frost = Frost
+# How Gust looks: a panel next to the taskbar, or a palette, a search bar in the middle of the screen
+settings-gust-look = Look
+settings-gust-look-panel = Panel
+settings-gust-look-palette = Palette
+settings-gust-pin-new-apps = Pin new apps
+settings-gust-button = Show the Gust button
+# Followed by a list of search engines
+settings-gust-web = Search the web with
+settings-taskbar-shown = Show the taskbar
+# How the taskbar background looks
+settings-taskbar-look = Look
+settings-taskbar-look-glass = Glass
+settings-taskbar-look-solid = Solid
+settings-taskbar-look-transparent = Transparent
+settings-taskbar-look-accent = Accent
+settings-taskbar-shape = Shape
+settings-taskbar-shape-bar = Edge to edge
+settings-taskbar-shape-floating = Floating
+settings-taskbar-shape-separate = Separate
+settings-taskbar-size = Size
+settings-taskbar-auto-hide = Hide automatically
+settings-taskbar-hide-never = Never
+settings-taskbar-hide-always = Always
+settings-taskbar-hide-windows = When a window touches it
+settings-taskbar-show-pinned = Show pinned apps
+settings-taskbar-per-workspace = Only list windows on the current workspace
+settings-taskbar-badges = Show badges on app icons
+settings-taskbar-every-display = Show on every display
+settings-taskbar-per-display = Only list windows on the same display

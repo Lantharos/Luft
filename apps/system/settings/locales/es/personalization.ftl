@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Estilo
-settings-appearance-style-light = Claro
-settings-appearance-style-dark = Oscuro
-settings-appearance-style-auto = Automático
-settings-appearance-schedule = Cambiar a oscuro automáticamente
-settings-appearance-schedule-sunset = Del atardecer al amanecer
-settings-appearance-schedule-custom = Personalizado
-settings-appearance-dark-from = Oscuro desde
-settings-appearance-light-from = Claro desde
-settings-appearance-corners = Esquinas
-settings-appearance-corners-rounded = Redondeadas
-settings-appearance-corners-square = Cuadradas
-settings-appearance-text = Texto y tipos de letra
-settings-appearance-pure-black = Negro puro
-settings-appearance-accent = Color de énfasis
-settings-appearance-accent-wallpaper = Fondo de pantalla
-settings-appearance-accent-white = Blanco
-settings-appearance-accent-custom = Personalizado
-settings-appearance-theme-apps = Adaptar otras aplicaciones al fondo
-settings-appearance-theme-apps-description = Otras aplicaciones y terminales adoptan los mismos colores
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Fondo de pantalla
-settings-appearance-wallpaper-light-description = Se muestra con el estilo claro
-settings-appearance-wallpaper-dark-description = Se muestra con el estilo oscuro
-settings-appearance-wallpaper-position = Posición del fondo de pantalla. Arrastra o usa las teclas de flecha para mostrar otra parte
-settings-appearance-wallpaper-drag = Arrastra para recolocar
-settings-appearance-wallpaper-video = { $name }, vídeo
-settings-appearance-wallpaper-current = Fondo de pantalla actual
-settings-appearance-wallpaper-empty = Aquí aparecen las imágenes y los vídeos de la carpeta Wallpapers dentro de Imágenes.
-settings-appearance-wallpaper-add = Añadir fondos de pantalla
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } fondo de pantalla
-   *[other] { $count } fondos de pantalla
-}
-settings-appearance-wallpaper-folder = Carpeta Wallpapers
-settings-appearance-wallpaper-folder-description = Imágenes › Wallpapers
-settings-appearance-wallpaper-fit-title = Ajuste
-settings-appearance-wallpaper-fit-description = Para fondos que no tienen la forma de la pantalla
-settings-appearance-wallpaper-fill = Rellenar
-settings-appearance-wallpaper-fit = Ajustar
-settings-appearance-wallpaper-center = Centrar
-settings-appearance-wallpaper-stretch = Expandir
-settings-appearance-wallpaper-tile = Mosaico
-settings-appearance-wallpaper-span = Extender por las pantallas
-settings-appearance-wallpaper-battery = Reproducir vídeos con batería
-settings-appearance-wallpaper-battery-description = Si no, los fondos de vídeo se pausan hasta que conectes el cargador
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Mostrar notificaciones en la pantalla de bloqueo
-settings-notifications-content = Mostrar el contenido de los mensajes
-settings-notifications-content-description = Si está desactivado, solo se muestra el nombre de la aplicación
-settings-notifications-content-lock-screen = Mostrar el contenido de los mensajes en la pantalla de bloqueo
-
-## Appearance: app icons
-
-settings-appearance-icons = Iconos de aplicaciones
-settings-appearance-icons-original = Originales
-settings-appearance-icons-tinted = Tintados
-settings-appearance-icons-clear = Transparentes
-settings-appearance-tint = Tinte
-settings-appearance-tint-description = El primer color sigue tu color de énfasis
-settings-appearance-tint-blue = Azul
-settings-appearance-tint-teal = Verde azulado
-settings-appearance-tint-green = Verde
-settings-appearance-tint-yellow = Amarillo
-settings-appearance-tint-orange = Naranja
-settings-appearance-tint-red = Rojo
-settings-appearance-tint-pink = Rosa
-settings-appearance-tint-purple = Morado
-settings-appearance-tint-slate = Pizarra
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Tamaño del texto
-
-## Taskbar
-
-settings-taskbar-preview = Vista previa de la barra de tareas
-settings-gust-web = Buscar en la web con
-settings-taskbar-shown = Mostrar la barra de tareas
-settings-taskbar-hidden = Oculta
-settings-taskbar-look = Aspecto
-settings-taskbar-look-glass = Cristal
-settings-taskbar-look-solid = Sólido
-settings-taskbar-look-transparent = Transparente
-settings-taskbar-look-accent = Énfasis
-settings-taskbar-shape = Forma
-settings-taskbar-shape-bar = De borde a borde
-settings-taskbar-shape-floating = Flotante
-settings-taskbar-shape-separate = Separada
-settings-taskbar-size = Tamaño
-settings-taskbar-auto-hide = Ocultar automáticamente
-settings-taskbar-hide-never = Nunca
-settings-taskbar-hide-always = Siempre
-settings-taskbar-hide-windows = Cuando una ventana la toque
-settings-taskbar-more = Más opciones
-settings-taskbar-show-pinned = Mostrar aplicaciones ancladas
-settings-taskbar-per-workspace = Mostrar solo las ventanas del área de trabajo actual
-settings-taskbar-every-display = Mostrar en todas las pantallas
-settings-taskbar-per-display = Mostrar solo las ventanas de la misma pantalla
-
 ## Fonts
 
-settings-fonts = Fuentes
-settings-fonts-interface = Interfaz
-settings-fonts-interface-description = Menús, botones y texto en el escritorio y las aplicaciones
-settings-fonts-interface-label = Fuente de la interfaz
-settings-fonts-monospace = Monoespaciada
-settings-fonts-monospace-description = Terminales, código y todo lo que se alinea en columnas
-settings-fonts-monospace-label = Fuente monoespaciada
 settings-fonts-all = Todas las fuentes
-settings-fonts-all-description = Previsualiza las fuentes de este ordenador, usa una o quita las que hayas añadido
 settings-fonts-search = Buscar fuentes
 settings-fonts-no-match = Ninguna fuente se llama así
-settings-fonts-default = Predeterminada
 settings-fonts-sample = El veloz murciélago hindú comía feliz cardillo y kiwi
 settings-fonts-open = Abrir { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Quitar
 
 ## Cursors
 
-settings-cursors = Cursor
-settings-cursors-size = Tamaño
-settings-cursors-size-label = Tamaño del cursor
 settings-cursors-size-default = Predeterminado
 settings-cursors-size-medium = Mediano
 settings-cursors-size-large = Grande
 settings-cursors-size-larger = Más grande
 settings-cursors-size-largest = Enorme
-settings-cursors-get-more = Conseguir más cursores
-settings-cursors-get-more-description = Explora temas compartidos en GNOME-Look
-settings-cursors-folder = Carpeta de cursores
-settings-cursors-folder-description = Aquí aparecen los temas que pongas en Carpeta personal › .local › share › icons
-settings-cursors-remove-title = ¿Quitar { $theme }?
-settings-cursors-remove-description = El tema se eliminará de tu carpeta de iconos.
-settings-cursors-cancel = Cancelar
-settings-cursors-remove = Quitar
-settings-cursors-remove-theme = Quitar { $theme }
 settings-cursors-store = Conseguir cursores
 settings-cursors-search = Buscar cursores
 settings-cursors-order = Orden
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Pantalla
 ## Extensions
 
 settings-extensions-custom-color = Personalizado
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Estilo
+settings-appearance-style-light = Claro
+settings-appearance-style-dark = Oscuro
+settings-appearance-style-auto = Automático
+settings-appearance-schedule = Cambiar a oscuro automáticamente
+settings-appearance-schedule-sunset = Del atardecer al amanecer
+settings-appearance-schedule-custom = Personalizado
+settings-appearance-corners = Esquinas
+settings-appearance-corners-rounded = Redondeadas
+settings-appearance-corners-square = Cuadradas
+settings-appearance-pure-black = Negro puro
+settings-appearance-accent = Color de énfasis
+settings-appearance-accent-wallpaper = Fondo de pantalla
+settings-appearance-accent-white = Blanco
+settings-appearance-accent-custom = Personalizado
+settings-notifications-content-lock-screen = Mostrar el contenido de los mensajes en la pantalla de bloqueo
+settings-gust-web = Buscar en la web con
+settings-taskbar-shown = Mostrar la barra de tareas
+settings-taskbar-look = Aspecto
+settings-taskbar-look-glass = Cristal
+settings-taskbar-look-solid = Sólido
+settings-taskbar-look-transparent = Transparente
+settings-taskbar-look-accent = Énfasis
+settings-taskbar-shape = Forma
+settings-taskbar-shape-bar = De borde a borde
+settings-taskbar-shape-floating = Flotante
+settings-taskbar-shape-separate = Separada
+settings-taskbar-size = Tamaño
+settings-taskbar-auto-hide = Ocultar automáticamente
+settings-taskbar-hide-never = Nunca
+settings-taskbar-hide-always = Siempre
+settings-taskbar-hide-windows = Cuando una ventana la toque
+settings-taskbar-show-pinned = Mostrar aplicaciones ancladas
+settings-taskbar-per-workspace = Mostrar solo las ventanas del área de trabajo actual
+settings-taskbar-every-display = Mostrar en todas las pantallas
+settings-taskbar-per-display = Mostrar solo las ventanas de la misma pantalla

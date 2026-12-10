@@ -33,7 +33,8 @@ const APPEARANCE_INTERFACE = `<node>
     <property name="DarkTerminalColors" type="a{ss}" access="read"/>
     <property name="AppIcons" type="a{ss}" access="read"/>
     <property name="Taskbar" type="s" access="read"/>
-    <method name="EditLockScreen"/>
+    <method name="Customise"><arg type="s" name="part" direction="in"/></method>
+    <method name="ImportTheme"><arg type="s" name="uri" direction="in"/></method>
   </interface>
 </node>`;
 
@@ -46,6 +47,14 @@ const WALLPAPER_COLORS = 4;
 const CUSTOM_COLOR = /^#[0-9a-f]{6}$/i;
 const PLATED_STYLES = ['tinted', 'clear', 'monochrome'] as const;
 const PLATE_PARTS = ['plate', 'ink', 'shade', 'rim'] as const;
+
+/** Opening Customise for whoever asks over the bus, such as Settings. */
+export interface CustomiseRequests {
+  open(part: string): void;
+  importTheme(file: Gio.File): void;
+}
+
+const NO_REQUESTS: CustomiseRequests = { open: () => {}, importTheme: () => {} };
 
 export class AppearanceService {
   private readonly stylesheet = new AccentStylesheet('accent', (seed, palette, variant) =>
@@ -80,7 +89,7 @@ export class AppearanceService {
   private readonly accentListeners = new Set<() => void>();
   private readonly paletteListeners = new Set<() => void>();
 
-  constructor(private readonly changed: (color: Rgb) => void, private readonly editLockScreen: () => void = () => {}) {
+  constructor(private readonly changed: (color: Rgb) => void, private readonly requests: CustomiseRequests = NO_REQUESTS) {
     this.dbus.export(Gio.DBus.session, '/com/lantharos/Kestrel/Appearance');
     this.nameId = Gio.bus_own_name_on_connection(Gio.DBus.session, 'com.lantharos.Kestrel', Gio.BusNameOwnerFlags.NONE, null, null);
     this.signalIds = [
@@ -125,10 +134,18 @@ export class AppearanceService {
 
   get Taskbar(): string { return this.taskbar; }
 
-  EditLockScreenAsync(_parameters: [], invocation: Gio.DBusMethodInvocation): void {
-    void refuseSandboxed(invocation, 'edit the lock screen').then(refused => {
+  CustomiseAsync([part]: [string], invocation: Gio.DBusMethodInvocation): void {
+    void refuseSandboxed(invocation, 'customise the desktop').then(refused => {
       if (refused) return;
-      this.editLockScreen();
+      this.requests.open(part);
+      invocation.return_value(null);
+    });
+  }
+
+  ImportThemeAsync([uri]: [string], invocation: Gio.DBusMethodInvocation): void {
+    void refuseSandboxed(invocation, 'import a theme').then(refused => {
+      if (refused) return;
+      this.requests.importTheme(Gio.File.new_for_uri(uri));
       invocation.return_value(null);
     });
   }

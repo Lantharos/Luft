@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Stil
-settings-appearance-style-light = Lys
-settings-appearance-style-dark = Mørk
-settings-appearance-style-auto = Automatisk
-settings-appearance-schedule = Bytt til mørk modus automatisk
-settings-appearance-schedule-sunset = Solnedgang til soloppgang
-settings-appearance-schedule-custom = Egendefinert
-settings-appearance-dark-from = Mørk fra
-settings-appearance-light-from = Lys fra
-settings-appearance-corners = Hjørner
-settings-appearance-corners-rounded = Avrundede
-settings-appearance-corners-square = Firkantede
-settings-appearance-text = Tekst og skrifttyper
-settings-appearance-pure-black = Helt svart
-settings-appearance-accent = Aksentfarge
-settings-appearance-accent-wallpaper = Bakgrunnsbilde
-settings-appearance-accent-white = Hvit
-settings-appearance-accent-custom = Egendefinert
-settings-appearance-theme-apps = Tilpass andre apper til bakgrunnsbildet
-settings-appearance-theme-apps-description = Andre apper og terminaler får de samme fargene
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Bakgrunnsbilde
-settings-appearance-wallpaper-light-description = Vises når lys modus er på
-settings-appearance-wallpaper-dark-description = Vises når mørk modus er på
-settings-appearance-wallpaper-position = Plassering av bakgrunnsbildet. Dra eller bruk piltastene for å vise en annen del
-settings-appearance-wallpaper-drag = Dra for å flytte
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Nåværende bakgrunnsbilde
-settings-appearance-wallpaper-empty = Bilder og videoer i mappen Wallpapers i Bilder vises her.
-settings-appearance-wallpaper-add = Legg til bakgrunnsbilder
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } bakgrunnsbilde
-   *[other] { $count } bakgrunnsbilder
-}
-settings-appearance-wallpaper-folder = Mappen Wallpapers
-settings-appearance-wallpaper-folder-description = Bilder › Wallpapers
-settings-appearance-wallpaper-fit-title = Tilpasning
-settings-appearance-wallpaper-fit-description = For bakgrunnsbilder som ikke har samme form som skjermen
-settings-appearance-wallpaper-fill = Fyll
-settings-appearance-wallpaper-fit = Tilpass
-settings-appearance-wallpaper-center = Midtstill
-settings-appearance-wallpaper-stretch = Strekk
-settings-appearance-wallpaper-tile = Fliselegg
-settings-appearance-wallpaper-span = Over alle skjermer
-settings-appearance-wallpaper-battery = Spill av videoer på batteri
-settings-appearance-wallpaper-battery-description = Ellers settes videobakgrunner på pause til du kobler til strøm
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Vis varsler på låseskjermen
-settings-notifications-content = Vis innholdet i varsler
-settings-notifications-content-description = Når dette er av, vises bare navnet på appen
-settings-notifications-content-lock-screen = Vis innholdet i varsler på låseskjermen
-
-## Appearance: app icons
-
-settings-appearance-icons = Appikoner
-settings-appearance-icons-original = Original
-settings-appearance-icons-tinted = Fargetonet
-settings-appearance-icons-clear = Klar
-settings-appearance-tint = Fargetone
-settings-appearance-tint-description = Den første fargen følger aksentfargen din
-settings-appearance-tint-blue = Blå
-settings-appearance-tint-teal = Blågrønn
-settings-appearance-tint-green = Grønn
-settings-appearance-tint-yellow = Gul
-settings-appearance-tint-orange = Oransje
-settings-appearance-tint-red = Rød
-settings-appearance-tint-pink = Rosa
-settings-appearance-tint-purple = Lilla
-settings-appearance-tint-slate = Skifergrå
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Tekststørrelse
-
-## Taskbar
-
-settings-taskbar-preview = Forhåndsvisning av oppgavelinjen
-settings-gust-web = Søk på nettet med
-settings-taskbar-shown = Vis oppgavelinjen
-settings-taskbar-hidden = Skjult
-settings-taskbar-look = Utseende
-settings-taskbar-look-glass = Glass
-settings-taskbar-look-solid = Heldekkende
-settings-taskbar-look-transparent = Gjennomsiktig
-settings-taskbar-look-accent = Aksent
-settings-taskbar-shape = Form
-settings-taskbar-shape-bar = Kant til kant
-settings-taskbar-shape-floating = Flytende
-settings-taskbar-shape-separate = Delt
-settings-taskbar-size = Størrelse
-settings-taskbar-auto-hide = Skjul automatisk
-settings-taskbar-hide-never = Aldri
-settings-taskbar-hide-always = Alltid
-settings-taskbar-hide-windows = Når et vindu berører den
-settings-taskbar-more = Flere alternativer
-settings-taskbar-show-pinned = Vis festede apper
-settings-taskbar-per-workspace = Vis bare vinduer i gjeldende arbeidsområde
-settings-taskbar-every-display = Vis på alle skjermer
-settings-taskbar-per-display = Vis bare vinduer på samme skjerm
-
 ## Fonts
 
-settings-fonts = Skrifter
-settings-fonts-interface = Grensesnitt
-settings-fonts-interface-description = Menyer, knapper og tekst på skrivebordet og i apper
-settings-fonts-interface-label = Grensesnittskrift
-settings-fonts-monospace = Fast bredde
-settings-fonts-monospace-description = Terminaler, kode og alt som står i kolonner
-settings-fonts-monospace-label = Skrift med fast bredde
 settings-fonts-all = Alle skrifter
-settings-fonts-all-description = Forhåndsvis skriftene på denne datamaskinen, bruk en av dem eller fjern de du har lagt til
 settings-fonts-search = Søk i skrifter
 settings-fonts-no-match = Ingen skrift heter det
-settings-fonts-default = Standard
 settings-fonts-sample = Vår sære Zulu fra badeøya spilte jo whist og quickstep i min taxi
 settings-fonts-open = Åpne { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Fjern
 
 ## Cursors
 
-settings-cursors = Markør
-settings-cursors-size = Størrelse
-settings-cursors-size-label = Markørstørrelse
 settings-cursors-size-default = Standard
 settings-cursors-size-medium = Middels
 settings-cursors-size-large = Stor
 settings-cursors-size-larger = Større
 settings-cursors-size-largest = Størst
-settings-cursors-get-more = Hent flere markører
-settings-cursors-get-more-description = Bla gjennom temaer som deles på GNOME-Look
-settings-cursors-folder = Markørmappe
-settings-cursors-folder-description = Temaer du legger i Hjem › .local › share › icons, vises her
-settings-cursors-remove-title = Vil du fjerne { $theme }?
-settings-cursors-remove-description = Temaet slettes fra ikonmappen din.
-settings-cursors-cancel = Avbryt
-settings-cursors-remove = Fjern
-settings-cursors-remove-theme = Fjern { $theme }
 settings-cursors-store = Hent markører
 settings-cursors-search = Søk i markører
 settings-cursors-order = Rekkefølge
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Skjerm
 ## Extensions
 
 settings-extensions-custom-color = Egendefinert
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Stil
+settings-appearance-style-light = Lys
+settings-appearance-style-dark = Mørk
+settings-appearance-style-auto = Automatisk
+settings-appearance-schedule = Bytt til mørk modus automatisk
+settings-appearance-schedule-sunset = Solnedgang til soloppgang
+settings-appearance-schedule-custom = Egendefinert
+settings-appearance-corners = Hjørner
+settings-appearance-corners-rounded = Avrundede
+settings-appearance-corners-square = Firkantede
+settings-appearance-pure-black = Helt svart
+settings-appearance-accent = Aksentfarge
+settings-appearance-accent-wallpaper = Bakgrunnsbilde
+settings-appearance-accent-white = Hvit
+settings-appearance-accent-custom = Egendefinert
+settings-notifications-content-lock-screen = Vis innholdet i varsler på låseskjermen
+settings-gust-web = Søk på nettet med
+settings-taskbar-shown = Vis oppgavelinjen
+settings-taskbar-look = Utseende
+settings-taskbar-look-glass = Glass
+settings-taskbar-look-solid = Heldekkende
+settings-taskbar-look-transparent = Gjennomsiktig
+settings-taskbar-look-accent = Aksent
+settings-taskbar-shape = Form
+settings-taskbar-shape-bar = Kant til kant
+settings-taskbar-shape-floating = Flytende
+settings-taskbar-shape-separate = Delt
+settings-taskbar-size = Størrelse
+settings-taskbar-auto-hide = Skjul automatisk
+settings-taskbar-hide-never = Aldri
+settings-taskbar-hide-always = Alltid
+settings-taskbar-hide-windows = Når et vindu berører den
+settings-taskbar-show-pinned = Vis festede apper
+settings-taskbar-per-workspace = Vis bare vinduer i gjeldende arbeidsområde
+settings-taskbar-every-display = Vis på alle skjermer
+settings-taskbar-per-display = Vis bare vinduer på samme skjerm

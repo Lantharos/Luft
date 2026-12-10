@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Esta descarga está dañada o no es un archivo
 desktop-cursors-not-an-archive = Esta descarga no es un archivo comprimido que Configuración pueda abrir
 desktop-cursors-no-linux-theme = Esta descarga no incluye un tema de cursor para Linux
 desktop-cursors-theme-unnamed = Este tema no tiene nombre
-desktop-cursors-not-removable = Este tema no se puede quitar
 desktop-cursors-no-free-name = No hay ningún nombre libre para «{ $name }» en la carpeta de iconos
-desktop-cursors-nothing-to-preview = Este tema no tiene cursores que mostrar
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie no está instalado
 
 ## Wallpaper
-desktop-wallpaper-unopenable = No se puede abrir este archivo
-desktop-wallpaper-add-title = Añadir fondos de pantalla
-desktop-wallpaper-add-filter = Imágenes y vídeos
 desktop-wallpaper-video-no-picture = Este vídeo no tiene imagen
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = La pantalla de inicio de sesión no ha indicado
 desktop-picture-choose-title = Elegir una imagen
 desktop-picture-filter = Imágenes
 desktop-picture-unopenable = No se puede abrir esta imagen
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Saca el máximo partido a tu gráfica NVIDIA

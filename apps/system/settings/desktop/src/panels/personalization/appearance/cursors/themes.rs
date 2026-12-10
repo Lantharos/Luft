@@ -6,8 +6,6 @@ use gio::glib;
 use serde::Serialize;
 use specta::Type;
 
-use super::installed::UserThemes;
-
 const DEFAULT_SEARCH_PATH: [&str; 4] = [
     "~/.local/share/icons",
     "~/.icons",
@@ -21,7 +19,6 @@ pub struct CursorTheme {
     name: String,
     title: String,
     path: String,
-    removable: bool,
 }
 
 fn expand(entry: &str) -> Option<PathBuf> {
@@ -55,7 +52,6 @@ fn title(dir: &Path, name: &str) -> String {
 }
 
 pub fn list() -> Vec<CursorTheme> {
-    let user = UserThemes::new().ok();
     let mut seen = HashSet::new();
     let mut themes = Vec::new();
     for root in search_path() {
@@ -75,7 +71,6 @@ pub fn list() -> Vec<CursorTheme> {
             themes.push(CursorTheme {
                 title: title(&dir, &name),
                 path: dir.to_string_lossy().into_owned(),
-                removable: user.as_ref().is_some_and(|user| user.removable(&dir)),
                 name,
             });
         }

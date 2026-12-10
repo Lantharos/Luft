@@ -1,123 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Στυλ
-settings-appearance-style-light = Φωτεινό
-settings-appearance-style-dark = Σκοτεινό
-settings-appearance-style-auto = Αυτόματα
-settings-appearance-schedule = Αυτόματη μετάβαση σε σκοτεινή λειτουργία
-settings-appearance-schedule-sunset = Από τη δύση ως την ανατολή
-settings-appearance-schedule-custom = Προσαρμογή
-settings-appearance-dark-from = Σκοτεινό από
-settings-appearance-light-from = Φωτεινό από
-settings-appearance-corners = Γωνίες
-settings-appearance-corners-rounded = Στρογγυλεμένες
-settings-appearance-corners-square = Τετράγωνες
-settings-appearance-text = Κείμενο και γραμματοσειρές
-settings-appearance-pure-black = Απόλυτο μαύρο
-settings-appearance-accent = Χρώμα έμφασης
-settings-appearance-accent-wallpaper = Ταπετσαρία
-settings-appearance-accent-white = Λευκό
-settings-appearance-accent-custom = Προσαρμοσμένο
-settings-appearance-theme-apps = Χρώματα ταπετσαρίας και σε άλλες εφαρμογές
-settings-appearance-theme-apps-description = Οι άλλες εφαρμογές και τα τερματικά παίρνουν τα ίδια χρώματα
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Ταπετσαρία
-settings-appearance-wallpaper-light-description = Εμφανίζεται όταν είναι ενεργή η φωτεινή λειτουργία
-settings-appearance-wallpaper-dark-description = Εμφανίζεται όταν είναι ενεργή η σκοτεινή λειτουργία
-settings-appearance-wallpaper-position = Θέση ταπετσαρίας. Σύρετε ή χρησιμοποιήστε τα βέλη για να εμφανιστεί άλλο σημείο
-settings-appearance-wallpaper-drag = Σύρετε για αλλαγή θέσης
-settings-appearance-wallpaper-video = { $name }, βίντεο
-settings-appearance-wallpaper-current = Τρέχουσα ταπετσαρία
-settings-appearance-wallpaper-empty = Οι εικόνες και τα βίντεο του φακέλου Wallpapers στις Εικόνες σας εμφανίζονται εδώ.
-settings-appearance-wallpaper-add = Προσθήκη ταπετσαριών
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } ταπετσαρία
-   *[other] { $count } ταπετσαρίες
-}
-settings-appearance-wallpaper-folder = Φάκελος ταπετσαριών
-settings-appearance-wallpaper-folder-description = Εικόνες › Wallpapers
-settings-appearance-wallpaper-fit-title = Προσαρμογή
-settings-appearance-wallpaper-fit-description = Για ταπετσαρίες που δεν ταιριάζουν στο σχήμα της οθόνης
-settings-appearance-wallpaper-fill = Γέμισμα
-settings-appearance-wallpaper-fit = Προσαρμογή
-settings-appearance-wallpaper-center = Κέντρο
-settings-appearance-wallpaper-stretch = Τέντωμα
-settings-appearance-wallpaper-tile = Παράθεση
-settings-appearance-wallpaper-span = Σε όλες τις οθόνες
-settings-appearance-wallpaper-battery = Αναπαραγωγή βίντεο με μπαταρία
-settings-appearance-wallpaper-battery-description = Διαφορετικά, οι ταπετσαρίες βίντεο σταματούν μέχρι να συνδέσετε τον φορτιστή
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Εμφάνιση ειδοποιήσεων στην οθόνη κλειδώματος
-settings-notifications-content = Εμφάνιση περιεχομένου μηνυμάτων
-settings-notifications-content-description = Όταν είναι ανενεργό, εμφανίζεται μόνο το όνομα της εφαρμογής
-settings-notifications-content-lock-screen = Εμφάνιση περιεχομένου μηνυμάτων στην οθόνη κλειδώματος
-
-## Appearance: app icons
-
-settings-appearance-icons = Εικονίδια εφαρμογών
-settings-appearance-icons-original = Αρχικά
-settings-appearance-icons-tinted = Χρωματισμένα
-settings-appearance-icons-clear = Διάφανα
-settings-appearance-tint = Απόχρωση
-settings-appearance-tint-description = Το πρώτο χρώμα ακολουθεί το χρώμα έμφασης
-settings-appearance-tint-blue = Μπλε
-settings-appearance-tint-teal = Γαλαζοπράσινο
-settings-appearance-tint-green = Πράσινο
-settings-appearance-tint-yellow = Κίτρινο
-settings-appearance-tint-orange = Πορτοκαλί
-settings-appearance-tint-red = Κόκκινο
-settings-appearance-tint-pink = Ροζ
-settings-appearance-tint-purple = Μωβ
-settings-appearance-tint-slate = Γκρι
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Μέγεθος κειμένου
-
-## Taskbar
-
-settings-taskbar-preview = Προεπισκόπηση γραμμής εργασιών
-settings-gust-web = Αναζήτηση στο διαδίκτυο με
-settings-taskbar-shown = Εμφάνιση γραμμής εργασιών
-settings-taskbar-hidden = Κρυφή
-settings-taskbar-look = Όψη
-settings-taskbar-look-glass = Γυαλί
-settings-taskbar-look-solid = Συμπαγής
-settings-taskbar-look-transparent = Διαφανής
-settings-taskbar-look-accent = Χρώμα έμφασης
-settings-taskbar-shape = Σχήμα
-settings-taskbar-shape-bar = Από άκρη σε άκρη
-settings-taskbar-shape-floating = Αιωρούμενη
-settings-taskbar-shape-separate = Χωριστά
-settings-taskbar-size = Μέγεθος
-settings-taskbar-auto-hide = Αυτόματη απόκρυψη
-settings-taskbar-hide-never = Ποτέ
-settings-taskbar-hide-always = Πάντα
-settings-taskbar-hide-windows = Όταν την ακουμπά κάποιο παράθυρο
-settings-taskbar-more = Περισσότερες επιλογές
-settings-taskbar-show-pinned = Εμφάνιση καρφιτσωμένων εφαρμογών
-settings-taskbar-per-workspace = Μόνο παράθυρα του τρέχοντος χώρου εργασίας
-settings-taskbar-every-display = Εμφάνιση σε κάθε οθόνη
-settings-taskbar-per-display = Μόνο παράθυρα της ίδιας οθόνης
-
 ## Fonts
 
-settings-fonts = Γραμματοσειρές
-settings-fonts-interface = Περιβάλλον
-settings-fonts-interface-description = Μενού, κουμπιά και κείμενο στην επιφάνεια εργασίας και στις εφαρμογές
-settings-fonts-interface-label = Γραμματοσειρά περιβάλλοντος
-settings-fonts-monospace = Σταθερό πλάτος
-settings-fonts-monospace-description = Τερματικά, κώδικας και ό,τι στοιχίζεται σε στήλες
-settings-fonts-monospace-label = Γραμματοσειρά σταθερού πλάτους
 settings-fonts-all = Όλες οι γραμματοσειρές
-settings-fonts-all-description = Προεπισκόπηση των γραμματοσειρών του υπολογιστή, χρήση μίας ή αφαίρεση όσων προσθέσατε
 settings-fonts-search = Αναζήτηση γραμματοσειρών
 settings-fonts-no-match = Δεν υπάρχει γραμματοσειρά με αυτό το όνομα
-settings-fonts-default = Προεπιλογή
 settings-fonts-sample = Ξεσκεπάζω την ψυχοφθόρα βδελυγμία
 settings-fonts-open = Άνοιγμα: { $family }
 settings-fonts-styles = { $count ->
@@ -132,23 +17,11 @@ settings-fonts-remove = Αφαίρεση
 
 ## Cursors
 
-settings-cursors = Δρομέας
-settings-cursors-size = Μέγεθος
-settings-cursors-size-label = Μέγεθος δρομέα
 settings-cursors-size-default = Προεπιλογή
 settings-cursors-size-medium = Μεσαίο
 settings-cursors-size-large = Μεγάλο
 settings-cursors-size-larger = Μεγαλύτερο
 settings-cursors-size-largest = Πολύ μεγάλο
-settings-cursors-get-more = Περισσότεροι δρομείς
-settings-cursors-get-more-description = Περιήγηση σε θέματα από το GNOME-Look
-settings-cursors-folder = Φάκελος δρομέων
-settings-cursors-folder-description = Τα θέματα που βάζετε στον Προσωπικό φάκελο › .local › share › icons εμφανίζονται εδώ
-settings-cursors-remove-title = Αφαίρεση του θέματος { $theme };
-settings-cursors-remove-description = Το θέμα διαγράφεται από τον φάκελο εικονιδίων σας.
-settings-cursors-cancel = Ακύρωση
-settings-cursors-remove = Αφαίρεση
-settings-cursors-remove-theme = Αφαίρεση του θέματος { $theme }
 settings-cursors-store = Λήψη δρομέων
 settings-cursors-search = Αναζήτηση δρομέων
 settings-cursors-order = Ταξινόμηση
@@ -247,3 +120,42 @@ settings-accessibility-flash-screen = Οθόνη
 ## Extensions
 
 settings-extensions-custom-color = Προσαρμοσμένο
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Στυλ
+settings-appearance-style-light = Φωτεινό
+settings-appearance-style-dark = Σκοτεινό
+settings-appearance-style-auto = Αυτόματα
+settings-appearance-schedule = Αυτόματη μετάβαση σε σκοτεινή λειτουργία
+settings-appearance-schedule-sunset = Από τη δύση ως την ανατολή
+settings-appearance-schedule-custom = Προσαρμογή
+settings-appearance-corners = Γωνίες
+settings-appearance-corners-rounded = Στρογγυλεμένες
+settings-appearance-corners-square = Τετράγωνες
+settings-appearance-pure-black = Απόλυτο μαύρο
+settings-appearance-accent = Χρώμα έμφασης
+settings-appearance-accent-wallpaper = Ταπετσαρία
+settings-appearance-accent-white = Λευκό
+settings-appearance-accent-custom = Προσαρμοσμένο
+settings-notifications-content-lock-screen = Εμφάνιση περιεχομένου μηνυμάτων στην οθόνη κλειδώματος
+settings-gust-web = Αναζήτηση στο διαδίκτυο με
+settings-taskbar-shown = Εμφάνιση γραμμής εργασιών
+settings-taskbar-look = Όψη
+settings-taskbar-look-glass = Γυαλί
+settings-taskbar-look-solid = Συμπαγής
+settings-taskbar-look-transparent = Διαφανής
+settings-taskbar-look-accent = Χρώμα έμφασης
+settings-taskbar-shape = Σχήμα
+settings-taskbar-shape-bar = Από άκρη σε άκρη
+settings-taskbar-shape-floating = Αιωρούμενη
+settings-taskbar-shape-separate = Χωριστά
+settings-taskbar-size = Μέγεθος
+settings-taskbar-auto-hide = Αυτόματη απόκρυψη
+settings-taskbar-hide-never = Ποτέ
+settings-taskbar-hide-always = Πάντα
+settings-taskbar-hide-windows = Όταν την ακουμπά κάποιο παράθυρο
+settings-taskbar-show-pinned = Εμφάνιση καρφιτσωμένων εφαρμογών
+settings-taskbar-per-workspace = Μόνο παράθυρα του τρέχοντος χώρου εργασίας
+settings-taskbar-every-display = Εμφάνιση σε κάθε οθόνη
+settings-taskbar-per-display = Μόνο παράθυρα της ίδιας οθόνης

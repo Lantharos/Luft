@@ -9,7 +9,8 @@ Apps and scripts can open Settings and Keys at a specific page with a link, thro
 
 | Link | Opens |
 | --- | --- |
-| `kestrel-settings:<page>` | A page: `network`, `bluetooth`, `display`, `sound`, `power`, `input`, `appearance`, `desktop`, `notifications`, `extensions`, `accessibility`, `apps`, `privacy`, `security`, `accounts`, `language`, `system` |
+| `kestrel-settings:<page>` | A page: `network`, `bluetooth`, `display`, `sound`, `power`, `input`, `desktop`, `notifications`, `extensions`, `accessibility`, `apps`, `privacy`, `security`, `accounts`, `language`, `system` |
+| `kestrel-settings:appearance` | Customise, on the desktop |
 | `kestrel-settings:network/wifi` | Wi-Fi |
 | `kestrel-settings:network/ethernet` | Ethernet |
 | `kestrel-settings:network/vpn` | VPN |
@@ -18,10 +19,11 @@ Apps and scripts can open Settings and Keys at a specific page with a link, thro
 | `kestrel-settings:sound/custom` | Your own sounds |
 | `kestrel-settings:input/shortcuts` | Keyboard shortcuts |
 | `kestrel-settings:input/dictation` | Dictation |
-| `kestrel-settings:appearance/colors` | Light and dark, accent and corners |
-| `kestrel-settings:appearance/taskbar` | The taskbar |
-| `kestrel-settings:appearance/taskbar/gust` | Gust |
-| `kestrel-settings:appearance/taskbar/more` | More taskbar options |
+| `kestrel-settings:appearance/wallpaper` | Customise at the wallpaper |
+| `kestrel-settings:appearance/colors` | Customise at light and dark, accent and corners |
+| `kestrel-settings:appearance/taskbar` | Customise at the taskbar |
+| `kestrel-settings:appearance/themes` | Customise at themes |
+| `kestrel-settings:appearance/lock` | Customise at the lock screen |
 | `kestrel-settings:appearance/fonts` | All fonts |
 | `kestrel-settings:appearance/cursors` | Cursor themes |
 | `kestrel-settings:security/encryption` | Device encryption |

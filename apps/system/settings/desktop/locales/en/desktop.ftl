@@ -198,37 +198,15 @@ desktop-cursors-archive-damaged = This download is damaged or isn't an archive S
 desktop-cursors-not-an-archive = This download isn't an archive Settings can open
 desktop-cursors-no-linux-theme = This download doesn't include a cursor theme for Linux
 desktop-cursors-theme-unnamed = This theme has no name
-desktop-cursors-not-removable = This theme can't be removed
 # $name is the folder name the theme would get
 desktop-cursors-no-free-name = There's no free name for “{ $name }” in the icons folder
-desktop-cursors-nothing-to-preview = This theme has no cursors to show
 
 ## Fonts
 # Magpie is the name of the font viewer app
 desktop-fonts-magpie-missing = Magpie isn't installed
 
 ## Wallpaper
-desktop-wallpaper-unopenable = This file can't be opened
-# Title of the file chooser for adding wallpapers
-desktop-wallpaper-add-title = Add Wallpapers
-# File type filter in the file chooser
-desktop-wallpaper-add-filter = Images and videos
 desktop-wallpaper-video-no-picture = This video has no picture
-
-## Themes
-desktop-themes-unreadable = This file isn't a Luft theme
-desktop-themes-not-yours = Only themes you made can be changed
-desktop-themes-missing = This theme is gone
-# A theme holds a value that doesn't fit one of its settings; the setting's id, like accent-color
-desktop-themes-invalid = This theme's { $key } setting can't be used
-# Name of a copied theme
-desktop-themes-copy = { $name } copy
-# Title of the file chooser for exporting a theme
-desktop-themes-export-title = Export Theme
-# Title of the file chooser for importing a theme
-desktop-themes-import-title = Import Theme
-# File type filter in the file chooser
-desktop-themes-filter = Luft themes
 
 ## Keyring
 desktop-keyring-not-running = Your saved passwords and keys aren’t available right now
@@ -285,8 +263,6 @@ desktop-picture-choose-title = Choose a Picture
 # File type filter in the file chooser
 desktop-picture-filter = Images
 desktop-picture-unopenable = This picture can't be opened
-
-## Users
 
 ## Updates
 # Notification shown once when an NVIDIA graphics card could use NVIDIA's driver

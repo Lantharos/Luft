@@ -11,9 +11,13 @@ import { SwitchRow } from '../rows.js';
 import { fill, swatch } from './accents.js';
 
 const STYLES: IconStyle[] = ['default', 'tinted', 'clear', 'monochrome'];
+const STYLE_NAMES: Record<IconStyle, string> = {
+  default: 'customise-icons-default', tinted: 'customise-icons-tinted', clear: 'customise-icons-clear', monochrome: 'customise-icons-monochrome',
+};
 const TINTS: [string, string][] = [
-  ['#3584e4', 'blue'], ['#2190a4', 'teal'], ['#3a944a', 'green'], ['#c88800', 'yellow'], ['#ed5b00', 'orange'],
-  ['#e62d42', 'red'], ['#d56199', 'pink'], ['#9141ac', 'purple'], ['#6f8396', 'slate'],
+  ['#3584e4', 'customise-tint-blue'], ['#2190a4', 'customise-tint-teal'], ['#3a944a', 'customise-tint-green'], ['#c88800', 'customise-tint-yellow'],
+  ['#ed5b00', 'customise-tint-orange'], ['#e62d42', 'customise-tint-red'], ['#d56199', 'customise-tint-pink'], ['#9141ac', 'customise-tint-purple'],
+  ['#6f8396', 'customise-tint-slate'],
 ];
 const SAMPLES = 3;
 const SAMPLE_SIZE = 18;
@@ -38,12 +42,12 @@ export class AppIconChoices {
     const row = new St.BoxLayout({ style_class: 'kestrel-customise-choices' });
     for (const style of STYLES) {
       const icons = new St.BoxLayout({ style_class: 'kestrel-customise-icon-sample' });
-      const button = namedChoice(icons, t(`customise-icons-${style}`));
+      const button = namedChoice(icons, t(STYLE_NAMES[style]));
       button.connect('clicked', () => this.settings.set_string('app-icon-style', style));
       this.styles.set(style, [button, icons]);
       row.add_child(button);
     }
-    const tints: [string, Clutter.Actor, string][] = [['', this.accentTint, t('customise-accent')], ...TINTS.map(([color, name]): [string, Clutter.Actor, string] => [color, fill(color), t(`customise-tint-${name}`)])];
+    const tints: [string, Clutter.Actor, string][] = [['', this.accentTint, t('customise-accent')], ...TINTS.map(([color, name]): [string, Clutter.Actor, string] => [color, fill(color), t(name)])];
     for (const [value, visual, name] of tints) {
       const button = swatch(visual, name, () => this.settings.set_string('app-icon-tint', value));
       this.tintButtons.set(value, button);

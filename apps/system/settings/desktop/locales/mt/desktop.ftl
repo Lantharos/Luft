@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Dan id-download huwa bil-ħsara jew mhuwiex ar
 desktop-cursors-not-an-archive = Dan id-download mhuwiex arkivju li s-Settings jistgħu jiftħu
 desktop-cursors-no-linux-theme = Dan id-download ma fihx tema tal-kerser għal Linux
 desktop-cursors-theme-unnamed = Din it-tema m’għandhiex isem
-desktop-cursors-not-removable = Din it-tema ma tistax titneħħa
 desktop-cursors-no-free-name = M’hemmx isem liberu għal “{ $name }” fil-fowlder tal-ikoni
-desktop-cursors-nothing-to-preview = Din it-tema m’għandhiex kersers x’turi
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie mhux installat
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Dan il-fajl ma jistax jinfetaħ
-desktop-wallpaper-add-title = Żid sfondi
-desktop-wallpaper-add-filter = Stampi u vidjows
 desktop-wallpaper-video-no-picture = Dan il-vidjo m’għandux stampa
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = L-iskrin tad-dħul ħalla barra { $property }
 desktop-picture-choose-title = Agħżel stampa
 desktop-picture-filter = Stampi
 desktop-picture-unopenable = Din l-istampa ma tistax tinfetaħ
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Ikseb l-aħjar mill-grafika NVIDIA

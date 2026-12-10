@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Ez a letöltés sérült, vagy nem olyan arch�
 desktop-cursors-not-an-archive = Ez a letöltés nem olyan archívum, amelyet a Beállítások meg tud nyitni
 desktop-cursors-no-linux-theme = Ez a letöltés nem tartalmaz Linuxos kurzortémát
 desktop-cursors-theme-unnamed = Ennek a témának nincs neve
-desktop-cursors-not-removable = Ez a téma nem távolítható el
 desktop-cursors-no-free-name = Nincs szabad név ehhez az icons mappában: „{ $name }”
-desktop-cursors-nothing-to-preview = Ebben a témában nincsenek megjeleníthető kurzorok
 
 ## Fonts
 desktop-fonts-magpie-missing = A Magpie alkalmazás nincs telepítve
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Ez a fájl nem nyitható meg
-desktop-wallpaper-add-title = Háttérképek hozzáadása
-desktop-wallpaper-add-filter = Képek és videók
 desktop-wallpaper-video-no-picture = Ennek a videónak nincs képe
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = A bejelentkezési képernyő nem adta meg ezt: 
 desktop-picture-choose-title = Kép kiválasztása
 desktop-picture-filter = Képek
 desktop-picture-unopenable = Ez a kép nem nyitható meg
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Hozza ki a legtöbbet NVIDIA-videokártyájából

@@ -11,7 +11,7 @@ export const NOTIFICATIONS = 'org.gnome.desktop.notifications';
 
 export type Values = Record<string, Record<string, unknown>>;
 
-/** The settings a theme holds, the same ones Settings saves into a theme. */
+/** The settings a theme holds. */
 export const LOOK: Record<string, string[]> = {
   [INTERFACE]: ['color-scheme', 'font-name', 'document-font-name', 'monospace-font-name', 'cursor-theme'],
   [BACKGROUND]: ['picture-uri', 'picture-uri-dark', 'picture-options'],
@@ -27,7 +27,7 @@ export const LOOK: Record<string, string[]> = {
 const EDITED: Record<string, string[]> = {
   ...LOOK,
   [INTERFACE]: [...LOOK[INTERFACE], 'text-scaling-factor', 'cursor-size'],
-  [KESTREL]: [...LOOK[KESTREL], 'wallpaper-focus-chosen', 'gust-pin-new-apps', 'taskbar-gust-button', 'taskbar-shown', 'taskbar-auto-hide', 'taskbar-show-pinned',
+  [KESTREL]: [...LOOK[KESTREL], 'wallpaper-focus-chosen', 'gust-pin-new-apps', 'search-web-engine', 'taskbar-gust-button', 'taskbar-shown', 'taskbar-auto-hide', 'taskbar-show-pinned',
     'taskbar-windows-per-workspace', 'taskbar-badges', 'taskbar-displays', 'taskbar-windows-per-display', 'live-wallpaper-on-battery', 'lock-screen-content'],
   [DESKTOP]: [...LOOK[DESKTOP], 'home', 'trash', 'drives', 'network', 'places'],
   [GLASS]: [...LOOK[GLASS], 'wallpaper-on-power-saver'],

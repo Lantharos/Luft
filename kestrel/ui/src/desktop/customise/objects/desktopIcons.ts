@@ -17,6 +17,11 @@ const ARRANGEMENTS: [Arrangement, [number, number][]][] = [
   ['grid', [[6, 6], [6, 20], [6, 34], [20, 6], [20, 20]]],
   ['free', [[8, 8], [30, 14], [14, 30], [46, 28], [52, 8]]],
 ];
+const NAMES: Record<Size | Arrangement | Place, string> = {
+  small: 'customise-icons-small', medium: 'customise-icons-medium', large: 'customise-icons-large', grid: 'customise-icons-grid', free: 'customise-icons-free',
+  home: 'customise-icons-home', trash: 'customise-icons-trash', drives: 'customise-icons-drives', network: 'customise-icons-network',
+};
+const SORT_NAMES: Record<Sort, string> = { name: 'customise-icons-by-name', kind: 'customise-icons-by-kind', modified: 'customise-icons-by-modified' };
 const SORTS: [Sort, string][] = [['name', 'view-sort-ascending-symbolic'], ['kind', 'view-app-grid-symbolic'], ['modified', 'document-open-recent-symbolic']];
 const PLACES: [Place, string][] = [['home', 'user-home'], ['trash', 'user-trash'], ['drives', 'drive-harddisk'], ['network', 'folder-remote']];
 const RADIUS = 14;
@@ -54,12 +59,12 @@ export class DesktopIconsEditable implements Editable {
   }
 
   options(): Options {
-    const sizes = new Choices<Size>(SIZES.map(([size, pixels]) => [size, sizePicture(pixels), t(`customise-icons-${size}`)]), size => this.settings.set_string('size', size));
-    const arrangements = new Choices<Arrangement>(ARRANGEMENTS.map(([arrangement, spots]) => [arrangement, arrangementPicture(spots), t(`customise-icons-${arrangement}`)]),
+    const sizes = new Choices<Size>(SIZES.map(([size, pixels]) => [size, sizePicture(pixels), t(NAMES[size])]), size => this.settings.set_string('size', size));
+    const arrangements = new Choices<Arrangement>(ARRANGEMENTS.map(([arrangement, spots]) => [arrangement, arrangementPicture(spots), t(NAMES[arrangement])]),
       arrangement => this.settings.set_string('arrangement', arrangement));
-    const sorts = new Choices<Sort>(SORTS.map(([sort, icon]) => [sort, new St.Icon({ style_class: 'kestrel-customise-glyph', icon_name: icon, icon_size: 16 }), t(`customise-icons-by-${sort}`)]),
+    const sorts = new Choices<Sort>(SORTS.map(([sort, icon]) => [sort, new St.Icon({ style_class: 'kestrel-customise-glyph', icon_name: icon, icon_size: 16 }), t(SORT_NAMES[sort])]),
       sort => this.settings.set_string('sort', sort));
-    const places = new Toggles<Place>(PLACES.map(([place, icon]) => [place, new St.Icon({ icon_name: icon, icon_size: 28 }), t(`customise-icons-${place}`)]),
+    const places = new Toggles<Place>(PLACES.map(([place, icon]) => [place, new St.Icon({ icon_name: icon, icon_size: 28 }), t(NAMES[place])]),
       place => this.settings.set_boolean(place, !this.settings.get_boolean(place)));
     const sync = () => {
       sizes.sync(this.settings.get_string('size') as Size);

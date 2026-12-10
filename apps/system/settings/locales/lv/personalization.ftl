@@ -1,124 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Režīms
-settings-appearance-style-light = Gaišs
-settings-appearance-style-dark = Tumšs
-settings-appearance-style-auto = Automātiski
-settings-appearance-schedule = Automātiski pārslēgt uz tumšo režīmu
-settings-appearance-schedule-sunset = No saulrieta līdz saullēktam
-settings-appearance-schedule-custom = Pielāgots
-settings-appearance-dark-from = Tumšs no
-settings-appearance-light-from = Gaišs no
-settings-appearance-corners = Stūri
-settings-appearance-corners-rounded = Noapaļoti
-settings-appearance-corners-square = Taisnstūra
-settings-appearance-text = Teksts un fonti
-settings-appearance-pure-black = Tīri melns
-settings-appearance-accent = Akcenta krāsa
-settings-appearance-accent-wallpaper = Fona attēls
-settings-appearance-accent-white = Balta
-settings-appearance-accent-custom = Pielāgota
-settings-appearance-theme-apps = Saskaņot citas lietotnes ar fona attēlu
-settings-appearance-theme-apps-description = Citas lietotnes un termināļi iegūst tās pašas krāsas
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Fona attēls
-settings-appearance-wallpaper-light-description = Tiek rādīts, kad ieslēgts gaišais režīms
-settings-appearance-wallpaper-dark-description = Tiek rādīts, kad ieslēgts tumšais režīms
-settings-appearance-wallpaper-position = Fona attēla novietojums. Velciet vai izmantojiet bulttaustiņus, lai parādītu citu daļu
-settings-appearance-wallpaper-drag = Velciet, lai pārvietotu
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Pašreizējais fona attēls
-settings-appearance-wallpaper-empty = Šeit parādās attēli un video no mapes Wallpapers, kas atrodas jūsu mapē Attēli.
-settings-appearance-wallpaper-add = Pievienot fona attēlus
-settings-appearance-wallpaper-count = { $count ->
-    [zero] { $count } fona attēlu
-    [one] { $count } fona attēls
-   *[other] { $count } fona attēli
-}
-settings-appearance-wallpaper-folder = Mape Wallpapers
-settings-appearance-wallpaper-folder-description = Attēli › Wallpapers
-settings-appearance-wallpaper-fit-title = Ietilpināšana
-settings-appearance-wallpaper-fit-description = Fona attēliem, kuru forma neatbilst displejam
-settings-appearance-wallpaper-fill = Aizpildīt
-settings-appearance-wallpaper-fit = Ietilpināt
-settings-appearance-wallpaper-center = Centrēt
-settings-appearance-wallpaper-stretch = Izstiept
-settings-appearance-wallpaper-tile = Izklāt
-settings-appearance-wallpaper-span = Izvērst pāri displejiem
-settings-appearance-wallpaper-battery = Atskaņot video, darbojoties ar akumulatoru
-settings-appearance-wallpaper-battery-description = Citādi video fona attēli tiek pauzēti, līdz pievienojat barošanu
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Rādīt paziņojumus bloķēšanas ekrānā
-settings-notifications-content = Rādīt ziņojumu saturu
-settings-notifications-content-description = Ja izslēgts, tiek rādīts tikai lietotnes nosaukums
-settings-notifications-content-lock-screen = Rādīt ziņojumu saturu bloķēšanas ekrānā
-
-## Appearance: app icons
-
-settings-appearance-icons = Lietotņu ikonas
-settings-appearance-icons-original = Oriģinālas
-settings-appearance-icons-tinted = Tonētas
-settings-appearance-icons-clear = Caurspīdīgas
-settings-appearance-tint = Tonējums
-settings-appearance-tint-description = Pirmā krāsa seko jūsu akcenta krāsai
-settings-appearance-tint-blue = Zila
-settings-appearance-tint-teal = Zilganzaļa
-settings-appearance-tint-green = Zaļa
-settings-appearance-tint-yellow = Dzeltena
-settings-appearance-tint-orange = Oranža
-settings-appearance-tint-red = Sarkana
-settings-appearance-tint-pink = Rozā
-settings-appearance-tint-purple = Violeta
-settings-appearance-tint-slate = Šīferpelēka
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Teksta lielums
-
-## Taskbar
-
-settings-taskbar-preview = Uzdevumjoslas priekšskatījums
-settings-gust-web = Tīmekļa meklētājs
-settings-taskbar-shown = Rādīt uzdevumjoslu
-settings-taskbar-hidden = Paslēpta
-settings-taskbar-look = Fons
-settings-taskbar-look-glass = Stikls
-settings-taskbar-look-solid = Vienkrāsains
-settings-taskbar-look-transparent = Caurspīdīgs
-settings-taskbar-look-accent = Akcenta krāsa
-settings-taskbar-shape = Forma
-settings-taskbar-shape-bar = No malas līdz malai
-settings-taskbar-shape-floating = Peldoša
-settings-taskbar-shape-separate = Atdalīta
-settings-taskbar-size = Lielums
-settings-taskbar-auto-hide = Paslēpt automātiski
-settings-taskbar-hide-never = Nekad
-settings-taskbar-hide-always = Vienmēr
-settings-taskbar-hide-windows = Kad logs to skar
-settings-taskbar-more = Citas opcijas
-settings-taskbar-show-pinned = Rādīt piespraustās lietotnes
-settings-taskbar-per-workspace = Rādīt tikai pašreizējās darbvietas logus
-settings-taskbar-every-display = Rādīt visos displejos
-settings-taskbar-per-display = Rādīt tikai tā paša displeja logus
-
 ## Fonts
 
-settings-fonts = Fonti
-settings-fonts-interface = Saskarne
-settings-fonts-interface-description = Izvēlnes, pogas un teksts darbvirsmā un lietotnēs
-settings-fonts-interface-label = Saskarnes fonts
-settings-fonts-monospace = Vienplatuma
-settings-fonts-monospace-description = Termināļi, kods un viss, kam jāsakrīt kolonnās
-settings-fonts-monospace-label = Vienplatuma fonts
 settings-fonts-all = Visi fonti
-settings-fonts-all-description = Priekšskatiet šī datora fontus, izmantojiet kādu no tiem vai noņemiet pievienotos
 settings-fonts-search = Meklēt fontus
 settings-fonts-no-match = Nav fonta ar tādu nosaukumu
-settings-fonts-default = Noklusējuma
 settings-fonts-sample = Glāžšķūņa rūķīši dzērumā čiepj Baha koncertflīģeļu vākus
 settings-fonts-open = Atvērt fontu { $family }
 settings-fonts-styles = { $count ->
@@ -134,23 +18,11 @@ settings-fonts-remove = Noņemt
 
 ## Cursors
 
-settings-cursors = Kursors
-settings-cursors-size = Lielums
-settings-cursors-size-label = Kursora lielums
 settings-cursors-size-default = Noklusējuma
 settings-cursors-size-medium = Vidējs
 settings-cursors-size-large = Liels
 settings-cursors-size-larger = Lielāks
 settings-cursors-size-largest = Vislielākais
-settings-cursors-get-more = Iegūt vairāk kursoru
-settings-cursors-get-more-description = Pārlūkojiet GNOME-Look kopīgotos motīvus
-settings-cursors-folder = Kursoru mape
-settings-cursors-folder-description = Šeit parādās motīvi, ko ievietojat mapē Mājas › .local › share › icons
-settings-cursors-remove-title = Noņemt motīvu { $theme }?
-settings-cursors-remove-description = Motīvs tiks izdzēsts no jūsu ikonu mapes.
-settings-cursors-cancel = Atcelt
-settings-cursors-remove = Noņemt
-settings-cursors-remove-theme = Noņemt motīvu { $theme }
 settings-cursors-store = Iegūt kursorus
 settings-cursors-search = Meklēt kursorus
 settings-cursors-order = Secība
@@ -251,3 +123,42 @@ settings-accessibility-flash-screen = Ekrāns
 ## Extensions
 
 settings-extensions-custom-color = Pielāgota
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Režīms
+settings-appearance-style-light = Gaišs
+settings-appearance-style-dark = Tumšs
+settings-appearance-style-auto = Automātiski
+settings-appearance-schedule = Automātiski pārslēgt uz tumšo režīmu
+settings-appearance-schedule-sunset = No saulrieta līdz saullēktam
+settings-appearance-schedule-custom = Pielāgots
+settings-appearance-corners = Stūri
+settings-appearance-corners-rounded = Noapaļoti
+settings-appearance-corners-square = Taisnstūra
+settings-appearance-pure-black = Tīri melns
+settings-appearance-accent = Akcenta krāsa
+settings-appearance-accent-wallpaper = Fona attēls
+settings-appearance-accent-white = Balta
+settings-appearance-accent-custom = Pielāgota
+settings-notifications-content-lock-screen = Rādīt ziņojumu saturu bloķēšanas ekrānā
+settings-gust-web = Tīmekļa meklētājs
+settings-taskbar-shown = Rādīt uzdevumjoslu
+settings-taskbar-look = Fons
+settings-taskbar-look-glass = Stikls
+settings-taskbar-look-solid = Vienkrāsains
+settings-taskbar-look-transparent = Caurspīdīgs
+settings-taskbar-look-accent = Akcenta krāsa
+settings-taskbar-shape = Forma
+settings-taskbar-shape-bar = No malas līdz malai
+settings-taskbar-shape-floating = Peldoša
+settings-taskbar-shape-separate = Atdalīta
+settings-taskbar-size = Lielums
+settings-taskbar-auto-hide = Paslēpt automātiski
+settings-taskbar-hide-never = Nekad
+settings-taskbar-hide-always = Vienmēr
+settings-taskbar-hide-windows = Kad logs to skar
+settings-taskbar-show-pinned = Rādīt piespraustās lietotnes
+settings-taskbar-per-workspace = Rādīt tikai pašreizējās darbvietas logus
+settings-taskbar-every-display = Rādīt visos displejos
+settings-taskbar-per-display = Rādīt tikai tā paša displeja logus

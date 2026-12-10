@@ -1,125 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Стиль
-settings-appearance-style-light = Світлий
-settings-appearance-style-dark = Темний
-settings-appearance-style-auto = Автоматично
-settings-appearance-schedule = Автоматично перемикати на темний
-settings-appearance-schedule-sunset = Від заходу до світанку
-settings-appearance-schedule-custom = Власний розклад
-settings-appearance-dark-from = Темний з
-settings-appearance-light-from = Світлий з
-settings-appearance-corners = Кути
-settings-appearance-corners-rounded = Заокруглені
-settings-appearance-corners-square = Прямі
-settings-appearance-text = Текст і шрифти
-settings-appearance-pure-black = Чистий чорний
-settings-appearance-accent = Колір акценту
-settings-appearance-accent-wallpaper = Шпалери
-settings-appearance-accent-white = Білий
-settings-appearance-accent-custom = Власний
-settings-appearance-theme-apps = Підлаштовувати інші програми під шпалери
-settings-appearance-theme-apps-description = Інші програми й термінали отримують ті самі кольори
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Шпалери
-settings-appearance-wallpaper-light-description = Показуються, коли ввімкнено світлий стиль
-settings-appearance-wallpaper-dark-description = Показуються, коли ввімкнено темний стиль
-settings-appearance-wallpaper-position = Положення шпалер. Перетягніть або скористайтеся клавішами зі стрілками, щоб показати іншу частину
-settings-appearance-wallpaper-drag = Перетягніть, щоб змістити
-settings-appearance-wallpaper-video = { $name }, відео
-settings-appearance-wallpaper-current = Поточні шпалери
-settings-appearance-wallpaper-empty = Тут з’являться зображення й відео з папки Wallpapers у папці «Зображення».
-settings-appearance-wallpaper-add = Додати шпалери
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } шпалера
-    [few] { $count } шпалери
-    [many] { $count } шпалер
-   *[other] { $count } шпалери
-}
-settings-appearance-wallpaper-folder = Папка шпалер
-settings-appearance-wallpaper-folder-description = Зображення › Wallpapers
-settings-appearance-wallpaper-fit-title = Розміщення
-settings-appearance-wallpaper-fit-description = Для шпалер, пропорції яких не збігаються з дисплеєм
-settings-appearance-wallpaper-fill = Заповнення
-settings-appearance-wallpaper-fit = За розміром
-settings-appearance-wallpaper-center = По центру
-settings-appearance-wallpaper-stretch = Розтягування
-settings-appearance-wallpaper-tile = Плитка
-settings-appearance-wallpaper-span = На всі дисплеї
-settings-appearance-wallpaper-battery = Відтворювати відео від акумулятора
-settings-appearance-wallpaper-battery-description = Інакше відеошпалери призупиняються, доки не під’єднано живлення
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Показувати сповіщення на екрані блокування
-settings-notifications-content = Показувати вміст повідомлень
-settings-notifications-content-description = Якщо вимкнено, показується лише назва програми
-settings-notifications-content-lock-screen = Показувати вміст повідомлень на екрані блокування
-
-## Appearance: app icons
-
-settings-appearance-icons = Значки програм
-settings-appearance-icons-original = Оригінальні
-settings-appearance-icons-tinted = Тоновані
-settings-appearance-icons-clear = Прозорі
-settings-appearance-tint = Відтінок
-settings-appearance-tint-description = Перший колір відповідає кольору акценту
-settings-appearance-tint-blue = Синій
-settings-appearance-tint-teal = Бірюзовий
-settings-appearance-tint-green = Зелений
-settings-appearance-tint-yellow = Жовтий
-settings-appearance-tint-orange = Помаранчевий
-settings-appearance-tint-red = Червоний
-settings-appearance-tint-pink = Рожевий
-settings-appearance-tint-purple = Фіолетовий
-settings-appearance-tint-slate = Сланцевий
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Розмір тексту
-
-## Taskbar
-
-settings-taskbar-preview = Попередній перегляд панелі завдань
-settings-gust-web = Шукати в інтернеті за допомогою
-settings-taskbar-shown = Показувати панель завдань
-settings-taskbar-hidden = Прихована
-settings-taskbar-look = Оформлення
-settings-taskbar-look-glass = Скло
-settings-taskbar-look-solid = Суцільна
-settings-taskbar-look-transparent = Прозора
-settings-taskbar-look-accent = Колір акценту
-settings-taskbar-shape = Форма
-settings-taskbar-shape-bar = Від краю до краю
-settings-taskbar-shape-floating = Плаваюча
-settings-taskbar-shape-separate = Окрема
-settings-taskbar-size = Розмір
-settings-taskbar-auto-hide = Автоматично приховувати
-settings-taskbar-hide-never = Ніколи
-settings-taskbar-hide-always = Завжди
-settings-taskbar-hide-windows = Коли її торкається вікно
-settings-taskbar-more = Інші параметри
-settings-taskbar-show-pinned = Показувати закріплені програми
-settings-taskbar-per-workspace = Показувати лише вікна поточного робочого простору
-settings-taskbar-every-display = Показувати на всіх дисплеях
-settings-taskbar-per-display = Показувати лише вікна з того самого дисплея
-
 ## Fonts
 
-settings-fonts = Шрифти
-settings-fonts-interface = Інтерфейс
-settings-fonts-interface-description = Меню, кнопки й текст на робочому столі та в програмах
-settings-fonts-interface-label = Шрифт інтерфейсу
-settings-fonts-monospace = Моноширинний
-settings-fonts-monospace-description = Термінали, код і все, що вирівнюється в стовпці
-settings-fonts-monospace-label = Моноширинний шрифт
 settings-fonts-all = Усі шрифти
-settings-fonts-all-description = Переглядайте шрифти цього комп’ютера, вибирайте потрібний або вилучайте додані вами
 settings-fonts-search = Пошук шрифтів
 settings-fonts-no-match = Немає шрифту з такою назвою
-settings-fonts-default = За замовчуванням
 settings-fonts-sample = Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!
 settings-fonts-open = Відкрити { $family }
 settings-fonts-styles = { $count ->
@@ -136,23 +19,11 @@ settings-fonts-remove = Вилучити
 
 ## Cursors
 
-settings-cursors = Курсор
-settings-cursors-size = Розмір
-settings-cursors-size-label = Розмір курсора
 settings-cursors-size-default = За замовчуванням
 settings-cursors-size-medium = Середній
 settings-cursors-size-large = Великий
 settings-cursors-size-larger = Більший
 settings-cursors-size-largest = Найбільший
-settings-cursors-get-more = Знайти інші курсори
-settings-cursors-get-more-description = Переглядайте теми, якими діляться на GNOME-Look
-settings-cursors-folder = Папка курсорів
-settings-cursors-folder-description = Тут з’являються теми з папки Домівка › .local › share › icons
-settings-cursors-remove-title = Вилучити тему { $theme }?
-settings-cursors-remove-description = Тему буде видалено з вашої папки значків.
-settings-cursors-cancel = Скасувати
-settings-cursors-remove = Вилучити
-settings-cursors-remove-theme = Вилучити тему { $theme }
 settings-cursors-store = Отримати курсори
 settings-cursors-search = Пошук курсорів
 settings-cursors-order = Порядок
@@ -255,3 +126,42 @@ settings-accessibility-flash-screen = Екран
 ## Extensions
 
 settings-extensions-custom-color = Власний
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Стиль
+settings-appearance-style-light = Світлий
+settings-appearance-style-dark = Темний
+settings-appearance-style-auto = Автоматично
+settings-appearance-schedule = Автоматично перемикати на темний
+settings-appearance-schedule-sunset = Від заходу до світанку
+settings-appearance-schedule-custom = Власний розклад
+settings-appearance-corners = Кути
+settings-appearance-corners-rounded = Заокруглені
+settings-appearance-corners-square = Прямі
+settings-appearance-pure-black = Чистий чорний
+settings-appearance-accent = Колір акценту
+settings-appearance-accent-wallpaper = Шпалери
+settings-appearance-accent-white = Білий
+settings-appearance-accent-custom = Власний
+settings-notifications-content-lock-screen = Показувати вміст повідомлень на екрані блокування
+settings-gust-web = Шукати в інтернеті за допомогою
+settings-taskbar-shown = Показувати панель завдань
+settings-taskbar-look = Оформлення
+settings-taskbar-look-glass = Скло
+settings-taskbar-look-solid = Суцільна
+settings-taskbar-look-transparent = Прозора
+settings-taskbar-look-accent = Колір акценту
+settings-taskbar-shape = Форма
+settings-taskbar-shape-bar = Від краю до краю
+settings-taskbar-shape-floating = Плаваюча
+settings-taskbar-shape-separate = Окрема
+settings-taskbar-size = Розмір
+settings-taskbar-auto-hide = Автоматично приховувати
+settings-taskbar-hide-never = Ніколи
+settings-taskbar-hide-always = Завжди
+settings-taskbar-hide-windows = Коли її торкається вікно
+settings-taskbar-show-pinned = Показувати закріплені програми
+settings-taskbar-per-workspace = Показувати лише вікна поточного робочого простору
+settings-taskbar-every-display = Показувати на всіх дисплеях
+settings-taskbar-per-display = Показувати лише вікна з того самого дисплея

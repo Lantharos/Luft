@@ -56,7 +56,7 @@ export class LiveWindow implements Editable {
       if (this.closed) window.delete(global.get_current_time());
       else this.follow(window);
     });
-    openSettings('appearance');
+    openSettings();
   }
 
   private follow(window: Meta.Window): void {

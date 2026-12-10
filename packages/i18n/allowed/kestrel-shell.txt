@@ -9,3 +9,4 @@ kestrel/ui/src/shared/popups/menu/menuBase.ts	Invalid argument to PopupMenuBase.
 kestrel/ui/src/core/shellDBus.ts	The screen is locked and only unlocks after signing in
 kestrel/ui/src/shared/widgets/userWidget.ts	Empty User
 kestrel/ui/src/core/main.ts	Kestrel started at ${startDate}
+kestrel/ui/src/shared/display/xcursor.ts	Icon Theme

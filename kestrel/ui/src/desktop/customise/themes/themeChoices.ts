@@ -79,9 +79,12 @@ export class ThemeChoices implements Options {
 
   private async import(): Promise<void> {
     const uri = await this.ask('OpenFile', t('customise-theme-import'), filters());
-    if (!uri) return;
+    if (uri) await this.importFile(Gio.File.new_for_uri(uri));
+  }
+
+  async importFile(file: Gio.File): Promise<void> {
     try {
-      applyTheme(await installTheme(Gio.File.new_for_uri(uri)));
+      applyTheme(await installTheme(file));
       this.list();
     } catch (error) {
       if (!(error instanceof Unreadable || error instanceof GLib.Error || error instanceof SyntaxError)) throw error;

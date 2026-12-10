@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Αυτή η λήψη είναι κατεστρ
 desktop-cursors-not-an-archive = Αυτή η λήψη δεν είναι αρχείο συμπίεσης που μπορούν να ανοίξουν οι Ρυθμίσεις
 desktop-cursors-no-linux-theme = Αυτή η λήψη δεν περιέχει θέμα δρομέα για Linux
 desktop-cursors-theme-unnamed = Αυτό το θέμα δεν έχει όνομα
-desktop-cursors-not-removable = Αυτό το θέμα δεν μπορεί να αφαιρεθεί
 desktop-cursors-no-free-name = Δεν υπάρχει διαθέσιμο όνομα για το «{ $name }» στον φάκελο εικονιδίων
-desktop-cursors-nothing-to-preview = Αυτό το θέμα δεν έχει δρομείς για εμφάνιση
 
 ## Fonts
 desktop-fonts-magpie-missing = Το Magpie δεν είναι εγκατεστημένο
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Δεν είναι δυνατό το άνοιγμα αυτού του αρχείου
-desktop-wallpaper-add-title = Προσθήκη ταπετσαριών
-desktop-wallpaper-add-filter = Εικόνες και βίντεο
 desktop-wallpaper-video-no-picture = Αυτό το βίντεο δεν έχει εικόνα
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Η οθόνη σύνδεσης δεν ανέφ�
 desktop-picture-choose-title = Επιλογή εικόνας
 desktop-picture-filter = Εικόνες
 desktop-picture-unopenable = Δεν είναι δυνατό το άνοιγμα αυτής της εικόνας
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Αξιοποιήστε πλήρως την κάρτα γραφικών NVIDIA

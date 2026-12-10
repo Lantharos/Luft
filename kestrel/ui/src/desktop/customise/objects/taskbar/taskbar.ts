@@ -33,7 +33,9 @@ const STYLES: [Style, () => St.Widget[], string][] = [
   ['floating', () => [shape('kestrel-customise-mini-bar kestrel-customise-mini-round', 8, H - 10, W - 16, 6)], 'customise-taskbar-floating'],
   ['separate', () => [shape('kestrel-customise-mini-bar kestrel-customise-mini-round', 6, H - 10, 22, 6), shape('kestrel-customise-mini-bar kestrel-customise-mini-round', W - 22, H - 10, 16, 6)], 'customise-taskbar-separate'],
 ];
-const LOOKS: Look[] = ['glass', 'solid', 'transparent', 'accent'];
+const LOOKS: Record<Look, string> = {
+  glass: 'customise-taskbar-glass', solid: 'customise-taskbar-solid', transparent: 'customise-taskbar-transparent', accent: 'customise-taskbar-accent',
+};
 
 function lookPicture(look: Look): St.Widget {
   const pill = new St.BoxLayout({ style_class: `kestrel-customise-look kestrel-customise-look-${look}`, y_align: Clutter.ActorAlign.CENTER });
@@ -194,7 +196,7 @@ export class TaskbarEditable implements Editable {
   options(): Options {
     const styles = new Choices<Style>(STYLES.map(([style, drawn, name]) => [style, miniScreen(...drawn()), t(name)]),
       style => this.settings.set_string('taskbar-style', style));
-    const looks = new Choices<Look>(LOOKS.map(look => [look, lookPicture(look), t(`customise-taskbar-${look}`)]),
+    const looks = new Choices<Look>((Object.entries(LOOKS) as [Look, string][]).map(([look, name]) => [look, lookPicture(look), t(name)]),
       look => this.settings.set_string('taskbar-look', look));
     const glass = this.glass.choices('taskbar');
     const sync = () => {

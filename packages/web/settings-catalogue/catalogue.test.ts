@@ -9,6 +9,7 @@ const ROOT = join(import.meta.dir, '../../..');
 const SETTINGS_APP = join(ROOT, 'apps/system/settings');
 const PANELS = join(SETTINGS_APP, 'src/lib/panels');
 const KESTREL_SCHEMAS = join(ROOT, 'kestrel/engine/data');
+const CUSTOMISE = join(ROOT, 'kestrel/ui/src/desktop/customise');
 const FOLDER = /\['([a-z/-]+)', '([a-z/-]+)'\]/g;
 
 function files(folder: string, pattern: RegExp): string[] {
@@ -49,6 +50,12 @@ const kestrelKeys = new Set(
 	})
 );
 
+const customise = files(CUSTOMISE, /\.ts$/)
+	.map((file) => readFileSync(file, 'utf8'))
+	.join('\n');
+
+const opensCustomise = (page: string) => page.split('/')[0] === 'appearance';
+
 const pageIds = new Set(PAGES.map((page) => page.id));
 const pageTitles = new Set(PAGES.map((page) => page.title));
 const keysOf = (setting: Setting) => [setting.key, ...(setting.options ?? []).flatMap((option) => [...Object.keys(option.when ?? {}), ...Object.keys(option.set ?? {})])].filter((key): key is string => !!key);
@@ -64,7 +71,15 @@ describe('the settings luft and the review of changes offer', () => {
 		for (const id of ids) expect(id).toMatch(/^[a-z]+(\.[a-z0-9-]+)+$/);
 	});
 
-	for (const setting of SETTINGS.filter((setting) => !setting.developer)) {
+	for (const setting of SETTINGS.filter((setting) => !setting.developer && opensCustomise(setting.page!))) {
+		test(`${setting.id} is in Customise, which its page opens, under a name Settings keeps`, () => {
+			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page!.split('/').pop()}`);
+			for (const id of [setting.title, ...(setting.options ?? []).flatMap((option) => [option.label, option.note])].filter((id): id is string => !!id)) expect(messages.has(id)).toBe(true);
+			for (const key of keysOf(setting)) expect(customise.includes(`'${splitKey(key).key}'`)).toBe(true);
+		});
+	}
+
+	for (const setting of SETTINGS.filter((setting) => !setting.developer && !opensCustomise(setting.page!))) {
 		test(`${setting.id} is on its page in Settings, under the name Settings shows`, () => {
 			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page!.split('/').pop()}`);
 			expect(messages.has(setting.title!)).toBe(true);

@@ -2,11 +2,11 @@ import type {LuftApp} from '../../lib/apps/luftApp.js';
 import {useScheme, type Scheme} from '../lib/palette.js';
 import {show} from './navigation.js';
 
-const PAGES = ['bluetooth', 'post', 'network', 'network/ethernet', 'network/vpn', 'network/firewall', 'network/proxy', 'display', 'sound', 'power', 'input', 'input/shortcuts',
-  'input/dictation', 'appearance', 'appearance/icons', 'appearance/text', 'appearance/fonts', 'appearance/cursor', 'appearance/glass', 'appearance/wallpaper', 'appearance/colors', 'appearance/taskbar', 'appearance/taskbar/gust', 'appearance/taskbar/more', 'windows', 'accessibility', 'apps', 'privacy', 'security',
+const PAGES = ['bluetooth', 'network', 'network/ethernet', 'network/vpn', 'network/firewall', 'network/proxy', 'display', 'sound', 'power', 'input', 'input/shortcuts',
+  'input/dictation', 'appearance/fonts', 'appearance/cursors', 'windows', 'accessibility', 'apps', 'security',
   'security/encryption', 'security/keyring', 'security/remote-login', 'accounts', 'accounts/login', 'language', 'system', 'system/about'];
 
-const DOCUMENTED_PAGES = ['appearance', 'security', 'sound', 'appearance/taskbar', 'windows'];
+const DOCUMENTED_PAGES = ['security', 'sound', 'windows'];
 
 async function visit(app: LuftApp, scheme: Scheme, pages: string[]) {
   useScheme(scheme);

@@ -172,17 +172,12 @@ desktop-cursors-archive-damaged = Ky shkarkim është i dëmtuar ose nuk është
 desktop-cursors-not-an-archive = Ky shkarkim nuk është arkiv që Cilësimet mund ta hapin
 desktop-cursors-no-linux-theme = Ky shkarkim nuk përfshin temë kursori për Linux
 desktop-cursors-theme-unnamed = Kjo temë nuk ka emër
-desktop-cursors-not-removable = Kjo temë nuk mund të hiqet
 desktop-cursors-no-free-name = Nuk ka emër të lirë për “{ $name }” në dosjen e ikonave
-desktop-cursors-nothing-to-preview = Kjo temë nuk ka kursorë për të shfaqur
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie nuk është i instaluar
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Ky skedar nuk mund të hapet
-desktop-wallpaper-add-title = Shto sfonde
-desktop-wallpaper-add-filter = Figura dhe video
 desktop-wallpaper-video-no-picture = Kjo video nuk ka figurë
 
 ## Keyring
@@ -213,8 +208,6 @@ desktop-login-missing-property = Ekrani i hyrjes nuk raportoi { $property }
 desktop-picture-choose-title = Zgjidh një figurë
 desktop-picture-filter = Figura
 desktop-picture-unopenable = Kjo figurë nuk mund të hapet
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Përfito sa më shumë nga grafika jote NVIDIA

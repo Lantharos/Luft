@@ -46,9 +46,8 @@ export async function run() {
     await eventually(() => inPopover('Delete for good'), 'deleting asks again');
     click(inPopover('Delete for good')!);
     await eventually(() => !named('Harbour light'), 'and then deletes it');
-    await answer(exported);
-    click(inPopover('Import a theme')!);
-    await eventually(() => named('Harbour light'), 'an exported theme can be imported again');
+    await call('com.lantharos.Kestrel', '/com/lantharos/Kestrel/Appearance', 'com.lantharos.Kestrel.Appearance', 'ImportTheme', new GLib.Variant('(s)', [exported.get_uri()]));
+    await eventually(() => named('Harbour light'), 'an exported theme opened from Files is imported again');
     await settled();
     await capture('customise-themes-imported');
     require(themesFolder.get_child('harbour-light').query_exists(null), 'into the themes of one’s own');

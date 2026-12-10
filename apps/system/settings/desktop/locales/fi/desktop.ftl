@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Tämä lataus on vioittunut tai se ei ole arki
 desktop-cursors-not-an-archive = Tämä lataus ei ole arkisto, jonka Asetukset voi avata
 desktop-cursors-no-linux-theme = Tämä lataus ei sisällä Linuxin osoitinteemaa
 desktop-cursors-theme-unnamed = Tällä teemalla ei ole nimeä
-desktop-cursors-not-removable = Tätä teemaa ei voi poistaa
 desktop-cursors-no-free-name = Kuvakekansiossa ei ole vapaata nimeä teemalle ”{ $name }”
-desktop-cursors-nothing-to-preview = Tässä teemassa ei ole näytettäviä osoittimia
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie-sovellusta ei ole asennettu
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Tätä tiedostoa ei voi avata
-desktop-wallpaper-add-title = Lisää taustakuvia
-desktop-wallpaper-add-filter = Kuvat ja videot
 desktop-wallpaper-video-no-picture = Tässä videossa ei ole kuvaa
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Kirjautumisnäytöltä puuttui tieto: { $proper
 desktop-picture-choose-title = Valitse kuva
 desktop-picture-filter = Kuvat
 desktop-picture-unopenable = Tätä kuvaa ei voi avata
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Ota kaikki irti NVIDIA-näytönohjaimestasi

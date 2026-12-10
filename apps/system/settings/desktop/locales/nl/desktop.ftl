@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Deze download is beschadigd of is geen archief
 desktop-cursors-not-an-archive = Deze download is geen archief dat Instellingen kan openen
 desktop-cursors-no-linux-theme = Deze download bevat geen cursorthema voor Linux
 desktop-cursors-theme-unnamed = Dit thema heeft geen naam
-desktop-cursors-not-removable = Dit thema kan niet worden verwijderd
 desktop-cursors-no-free-name = Er is geen vrije naam voor “{ $name }” in de map met pictogrammen
-desktop-cursors-nothing-to-preview = Dit thema heeft geen cursors om te tonen
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie is niet geïnstalleerd
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Dit bestand kan niet worden geopend
-desktop-wallpaper-add-title = Achtergronden toevoegen
-desktop-wallpaper-add-filter = Afbeeldingen en video’s
 desktop-wallpaper-video-no-picture = Deze video heeft geen beeld
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Het aanmeldscherm heeft { $property } niet door
 desktop-picture-choose-title = Afbeelding kiezen
 desktop-picture-filter = Afbeeldingen
 desktop-picture-unopenable = Deze afbeelding kan niet worden geopend
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Haal het meeste uit je grafische kaart van NVIDIA

@@ -1,125 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Styl
-settings-appearance-style-light = Světlý
-settings-appearance-style-dark = Tmavý
-settings-appearance-style-auto = Automaticky
-settings-appearance-schedule = Automaticky přepínat na tmavý
-settings-appearance-schedule-sunset = Od západu do východu slunce
-settings-appearance-schedule-custom = Vlastní
-settings-appearance-dark-from = Tmavý od
-settings-appearance-light-from = Světlý od
-settings-appearance-corners = Rohy
-settings-appearance-corners-rounded = Zaoblené
-settings-appearance-corners-square = Hranaté
-settings-appearance-text = Text a písma
-settings-appearance-pure-black = Čistě černá
-settings-appearance-accent = Barva zvýraznění
-settings-appearance-accent-wallpaper = Tapeta
-settings-appearance-accent-white = Bílá
-settings-appearance-accent-custom = Vlastní
-settings-appearance-theme-apps = Přizpůsobit ostatní aplikace tapetě
-settings-appearance-theme-apps-description = Ostatní aplikace a terminály převezmou stejné barvy
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Tapeta
-settings-appearance-wallpaper-light-description = Zobrazí se, když je zapnutý světlý styl
-settings-appearance-wallpaper-dark-description = Zobrazí se, když je zapnutý tmavý styl
-settings-appearance-wallpaper-position = Pozice tapety. Přetažením nebo šipkami zobrazíte jinou část
-settings-appearance-wallpaper-drag = Přetažením změníte pozici
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Aktuální tapeta
-settings-appearance-wallpaper-empty = Zde se zobrazí obrázky a videa ze složky Wallpapers ve složce Obrázky.
-settings-appearance-wallpaper-add = Přidat tapety
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } tapeta
-    [few] { $count } tapety
-    [many] { $count } tapety
-   *[other] { $count } tapet
-}
-settings-appearance-wallpaper-folder = Složka Wallpapers
-settings-appearance-wallpaper-folder-description = Obrázky › Wallpapers
-settings-appearance-wallpaper-fit-title = Přizpůsobení
-settings-appearance-wallpaper-fit-description = Pro tapety, které neodpovídají tvaru displeje
-settings-appearance-wallpaper-fill = Vyplnit
-settings-appearance-wallpaper-fit = Přizpůsobit
-settings-appearance-wallpaper-center = Na střed
-settings-appearance-wallpaper-stretch = Roztáhnout
-settings-appearance-wallpaper-tile = Dlaždice
-settings-appearance-wallpaper-span = Přes všechny displeje
-settings-appearance-wallpaper-battery = Přehrávat videa na baterii
-settings-appearance-wallpaper-battery-description = Jinak se tapety s videem pozastaví, dokud nepřipojíte napájení
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Zobrazovat oznámení na zamykací obrazovce
-settings-notifications-content = Zobrazovat obsah zpráv
-settings-notifications-content-description = Když je vypnuto, zobrazí se jen název aplikace
-settings-notifications-content-lock-screen = Zobrazovat obsah zpráv na zamykací obrazovce
-
-## Appearance: app icons
-
-settings-appearance-icons = Ikony aplikací
-settings-appearance-icons-original = Původní
-settings-appearance-icons-tinted = Tónované
-settings-appearance-icons-clear = Průhledné
-settings-appearance-tint = Odstín
-settings-appearance-tint-description = První barva se řídí vaší barvou zvýraznění
-settings-appearance-tint-blue = Modrá
-settings-appearance-tint-teal = Modrozelená
-settings-appearance-tint-green = Zelená
-settings-appearance-tint-yellow = Žlutá
-settings-appearance-tint-orange = Oranžová
-settings-appearance-tint-red = Červená
-settings-appearance-tint-pink = Růžová
-settings-appearance-tint-purple = Fialová
-settings-appearance-tint-slate = Břidlicová
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Velikost textu
-
-## Taskbar
-
-settings-taskbar-preview = Náhled hlavního panelu
-settings-gust-web = Webový vyhledávač
-settings-taskbar-shown = Zobrazovat hlavní panel
-settings-taskbar-hidden = Skrytý
-settings-taskbar-look = Vzhled
-settings-taskbar-look-glass = Sklo
-settings-taskbar-look-solid = Plný
-settings-taskbar-look-transparent = Průhledný
-settings-taskbar-look-accent = Barva zvýraznění
-settings-taskbar-shape = Tvar
-settings-taskbar-shape-bar = Od okraje k okraji
-settings-taskbar-shape-floating = Plovoucí
-settings-taskbar-shape-separate = Oddělený
-settings-taskbar-size = Velikost
-settings-taskbar-auto-hide = Automaticky skrývat
-settings-taskbar-hide-never = Nikdy
-settings-taskbar-hide-always = Vždy
-settings-taskbar-hide-windows = Když se ho dotkne okno
-settings-taskbar-more = Další možnosti
-settings-taskbar-show-pinned = Zobrazovat připnuté aplikace
-settings-taskbar-per-workspace = Zobrazovat jen okna z aktuálního pracovního prostoru
-settings-taskbar-every-display = Zobrazovat na všech displejích
-settings-taskbar-per-display = Zobrazovat jen okna ze stejného displeje
-
 ## Fonts
 
-settings-fonts = Písma
-settings-fonts-interface = Rozhraní
-settings-fonts-interface-description = Nabídky, tlačítka a text na ploše i v aplikacích
-settings-fonts-interface-label = Písmo rozhraní
-settings-fonts-monospace = Neproporcionální
-settings-fonts-monospace-description = Terminály, kód a vše, co se zarovnává do sloupců
-settings-fonts-monospace-label = Neproporcionální písmo
 settings-fonts-all = Všechna písma
-settings-fonts-all-description = Náhled písem v tomto počítači, jejich použití nebo odebrání přidaných
 settings-fonts-search = Hledat písma
 settings-fonts-no-match = Žádné písmo se tak nejmenuje
-settings-fonts-default = Výchozí
 settings-fonts-sample = Příliš žluťoučký kůň úpěl ďábelské ódy
 settings-fonts-open = Otevřít { $family }
 settings-fonts-styles = { $count ->
@@ -136,23 +19,11 @@ settings-fonts-remove = Odebrat
 
 ## Cursors
 
-settings-cursors = Kurzor
-settings-cursors-size = Velikost
-settings-cursors-size-label = Velikost kurzoru
 settings-cursors-size-default = Výchozí
 settings-cursors-size-medium = Střední
 settings-cursors-size-large = Velký
 settings-cursors-size-larger = Větší
 settings-cursors-size-largest = Největší
-settings-cursors-get-more = Získat další kurzory
-settings-cursors-get-more-description = Procházet motivy sdílené na GNOME-Look
-settings-cursors-folder = Složka kurzorů
-settings-cursors-folder-description = Zde se zobrazí motivy, které vložíte do složky .local › share › icons ve vaší domovské složce
-settings-cursors-remove-title = Odebrat { $theme }?
-settings-cursors-remove-description = Motiv se odstraní ze složky ikon.
-settings-cursors-cancel = Zrušit
-settings-cursors-remove = Odebrat
-settings-cursors-remove-theme = Odebrat { $theme }
 settings-cursors-store = Získat kurzory
 settings-cursors-search = Hledat kurzory
 settings-cursors-order = Řazení
@@ -255,3 +126,42 @@ settings-accessibility-flash-screen = Obrazovka
 ## Extensions
 
 settings-extensions-custom-color = Vlastní
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Styl
+settings-appearance-style-light = Světlý
+settings-appearance-style-dark = Tmavý
+settings-appearance-style-auto = Automaticky
+settings-appearance-schedule = Automaticky přepínat na tmavý
+settings-appearance-schedule-sunset = Od západu do východu slunce
+settings-appearance-schedule-custom = Vlastní
+settings-appearance-corners = Rohy
+settings-appearance-corners-rounded = Zaoblené
+settings-appearance-corners-square = Hranaté
+settings-appearance-pure-black = Čistě černá
+settings-appearance-accent = Barva zvýraznění
+settings-appearance-accent-wallpaper = Tapeta
+settings-appearance-accent-white = Bílá
+settings-appearance-accent-custom = Vlastní
+settings-notifications-content-lock-screen = Zobrazovat obsah zpráv na zamykací obrazovce
+settings-gust-web = Webový vyhledávač
+settings-taskbar-shown = Zobrazovat hlavní panel
+settings-taskbar-look = Vzhled
+settings-taskbar-look-glass = Sklo
+settings-taskbar-look-solid = Plný
+settings-taskbar-look-transparent = Průhledný
+settings-taskbar-look-accent = Barva zvýraznění
+settings-taskbar-shape = Tvar
+settings-taskbar-shape-bar = Od okraje k okraji
+settings-taskbar-shape-floating = Plovoucí
+settings-taskbar-shape-separate = Oddělený
+settings-taskbar-size = Velikost
+settings-taskbar-auto-hide = Automaticky skrývat
+settings-taskbar-hide-never = Nikdy
+settings-taskbar-hide-always = Vždy
+settings-taskbar-hide-windows = Když se ho dotkne okno
+settings-taskbar-show-pinned = Zobrazovat připnuté aplikace
+settings-taskbar-per-workspace = Zobrazovat jen okna z aktuálního pracovního prostoru
+settings-taskbar-every-display = Zobrazovat na všech displejích
+settings-taskbar-per-display = Zobrazovat jen okna ze stejného displeje

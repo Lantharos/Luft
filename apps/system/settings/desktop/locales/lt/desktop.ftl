@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Šis atsisiuntimas sugadintas arba nėra archy
 desktop-cursors-not-an-archive = Šis atsisiuntimas nėra archyvas, kurį Nustatymai gali atidaryti
 desktop-cursors-no-linux-theme = Šiame atsisiuntime nėra žymiklių temos, skirtos Linux
 desktop-cursors-theme-unnamed = Ši tema neturi pavadinimo
-desktop-cursors-not-removable = Šios temos pašalinti negalima
 desktop-cursors-no-free-name = Piktogramų aplanke nėra laisvo pavadinimo temai „{ $name }“
-desktop-cursors-nothing-to-preview = Šioje temoje nėra žymiklių, kuriuos būtų galima parodyti
 
 ## Fonts
 desktop-fonts-magpie-missing = Programa Magpie neįdiegta
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Šio failo atidaryti negalima
-desktop-wallpaper-add-title = Pridėti fono paveikslėlių
-desktop-wallpaper-add-filter = Paveikslėliai ir vaizdo įrašai
 desktop-wallpaper-video-no-picture = Šiame vaizdo įraše nėra vaizdo
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = Prisijungimo ekranas nepateikė { $property }
 desktop-picture-choose-title = Pasirinkti paveikslėlį
 desktop-picture-filter = Paveikslėliai
 desktop-picture-unopenable = Šio paveikslėlio atidaryti negalima
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Išnaudokite visas NVIDIA vaizdo plokštės galimybes

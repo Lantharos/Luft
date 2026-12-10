@@ -83,14 +83,14 @@ function placed(name: string, staging: Gio.File): Gio.File | null {
 
 function readable(staging: Gio.File): { name: string; settings: Values } {
   const { name, settings } = JSON.parse(decoder.decode(staging.get_child(THEME_FILE).load_contents(null)[1])) as { name?: unknown; settings?: unknown };
-  if (typeof name !== 'string' || !name.trim() || name.length > NAME_LENGTH || typeof settings !== 'object' || !settings) throw new Unreadable('The theme has no name or settings');
+  if (typeof name !== 'string' || !name.trim() || name.length > NAME_LENGTH || typeof settings !== 'object' || !settings) throw new Unreadable();
   for (const [schema, values] of Object.entries(settings as Values)) {
     if (!(schema in LOOK)) continue;
     const keys = settingsOf(schema).settings_schema;
     for (const [key, value] of Object.entries(values)) {
       if (!LOOK[schema].includes(key) || !keys.has_key(key)) continue;
       const type = keys.get_key(key).get_value_type().dup_string();
-      if (!keys.get_key(key).range_check(new GLib.Variant(type, value))) throw new Unreadable(`The theme's ${key} is out of range`);
+      if (!keys.get_key(key).range_check(new GLib.Variant(type, value))) throw new Unreadable();
     }
   }
   return { name: name.trim(), settings: settings as Values };

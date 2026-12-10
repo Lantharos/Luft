@@ -1,125 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Režimas
-settings-appearance-style-light = Šviesus
-settings-appearance-style-dark = Tamsus
-settings-appearance-style-auto = Automatiškai
-settings-appearance-schedule = Automatiškai įjungti tamsųjį režimą
-settings-appearance-schedule-sunset = Nuo saulėlydžio iki saulėtekio
-settings-appearance-schedule-custom = Pasirinktinis
-settings-appearance-dark-from = Tamsus nuo
-settings-appearance-light-from = Šviesus nuo
-settings-appearance-corners = Kampai
-settings-appearance-corners-rounded = Suapvalinti
-settings-appearance-corners-square = Kampuoti
-settings-appearance-text = Tekstas ir šriftai
-settings-appearance-pure-black = Gryna juoda
-settings-appearance-accent = Akcento spalva
-settings-appearance-accent-wallpaper = Fono paveikslėlis
-settings-appearance-accent-white = Balta
-settings-appearance-accent-custom = Pasirinkta
-settings-appearance-theme-apps = Derinti kitas programas prie fono paveikslėlio
-settings-appearance-theme-apps-description = Kitos programos ir terminalai įgauna tas pačias spalvas
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Fono paveikslėlis
-settings-appearance-wallpaper-light-description = Rodomas, kai įjungtas šviesusis režimas
-settings-appearance-wallpaper-dark-description = Rodomas, kai įjungtas tamsusis režimas
-settings-appearance-wallpaper-position = Fono paveikslėlio padėtis. Vilkite arba naudokite rodyklių klavišus, kad parodytumėte kitą dalį
-settings-appearance-wallpaper-drag = Vilkite, kad perkeltumėte
-settings-appearance-wallpaper-video = { $name }, vaizdo įrašas
-settings-appearance-wallpaper-current = Dabartinis fono paveikslėlis
-settings-appearance-wallpaper-empty = Čia rodomi paveikslėliai ir vaizdo įrašai iš aplanko Wallpapers, esančio aplanke Paveikslėliai.
-settings-appearance-wallpaper-add = Pridėti fono paveikslėlių
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } fono paveikslėlis
-    [few] { $count } fono paveikslėliai
-    [many] { $count } fono paveikslėlio
-   *[other] { $count } fono paveikslėlių
-}
-settings-appearance-wallpaper-folder = Aplankas Wallpapers
-settings-appearance-wallpaper-folder-description = Paveikslėliai › Wallpapers
-settings-appearance-wallpaper-fit-title = Talpinimas
-settings-appearance-wallpaper-fit-description = Fono paveikslėliams, kurių forma nesutampa su ekrano
-settings-appearance-wallpaper-fill = Užpildyti
-settings-appearance-wallpaper-fit = Sutalpinti
-settings-appearance-wallpaper-center = Centruoti
-settings-appearance-wallpaper-stretch = Ištempti
-settings-appearance-wallpaper-tile = Iškloti
-settings-appearance-wallpaper-span = Per visus ekranus
-settings-appearance-wallpaper-battery = Leisti vaizdo įrašus naudojant akumuliatorių
-settings-appearance-wallpaper-battery-description = Kitaip vaizdo įrašų fonas pristabdomas, kol prijungsite maitinimą
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Rodyti pranešimus užrakinimo ekrane
-settings-notifications-content = Rodyti pranešimų turinį
-settings-notifications-content-description = Išjungus rodomas tik programos pavadinimas
-settings-notifications-content-lock-screen = Rodyti pranešimų turinį užrakinimo ekrane
-
-## Appearance: app icons
-
-settings-appearance-icons = Programų piktogramos
-settings-appearance-icons-original = Originalios
-settings-appearance-icons-tinted = Atspalvintos
-settings-appearance-icons-clear = Skaidrios
-settings-appearance-tint = Atspalvis
-settings-appearance-tint-description = Pirmoji spalva atitinka jūsų akcento spalvą
-settings-appearance-tint-blue = Mėlyna
-settings-appearance-tint-teal = Žalsvai mėlyna
-settings-appearance-tint-green = Žalia
-settings-appearance-tint-yellow = Geltona
-settings-appearance-tint-orange = Oranžinė
-settings-appearance-tint-red = Raudona
-settings-appearance-tint-pink = Rožinė
-settings-appearance-tint-purple = Violetinė
-settings-appearance-tint-slate = Pilkšva
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Teksto dydis
-
-## Taskbar
-
-settings-taskbar-preview = Užduočių juostos peržiūra
-settings-gust-web = Žiniatinklio paieškos sistema
-settings-taskbar-shown = Rodyti užduočių juostą
-settings-taskbar-hidden = Paslėpta
-settings-taskbar-look = Išvaizda
-settings-taskbar-look-glass = Stiklas
-settings-taskbar-look-solid = Vientisa
-settings-taskbar-look-transparent = Skaidri
-settings-taskbar-look-accent = Akcentas
-settings-taskbar-shape = Forma
-settings-taskbar-shape-bar = Per visą plotį
-settings-taskbar-shape-floating = Plaukiojanti
-settings-taskbar-shape-separate = Atskira
-settings-taskbar-size = Dydis
-settings-taskbar-auto-hide = Slėpti automatiškai
-settings-taskbar-hide-never = Niekada
-settings-taskbar-hide-always = Visada
-settings-taskbar-hide-windows = Kai ją paliečia langas
-settings-taskbar-more = Daugiau parinkčių
-settings-taskbar-show-pinned = Rodyti prisegtas programas
-settings-taskbar-per-workspace = Rodyti tik dabartinės darbo srities langus
-settings-taskbar-every-display = Rodyti visuose ekranuose
-settings-taskbar-per-display = Rodyti tik to paties ekrano langus
-
 ## Fonts
 
-settings-fonts = Šriftai
-settings-fonts-interface = Sąsaja
-settings-fonts-interface-description = Meniu, mygtukai ir tekstas darbalaukyje bei programose
-settings-fonts-interface-label = Sąsajos šriftas
-settings-fonts-monospace = Lygiaplotis
-settings-fonts-monospace-description = Terminalai, kodas ir viskas, kas lygiuojama stulpeliais
-settings-fonts-monospace-label = Lygiaplotis šriftas
 settings-fonts-all = Visi šriftai
-settings-fonts-all-description = Peržiūrėkite šiame kompiuteryje esančius šriftus, naudokite vieną iš jų arba pašalinkite pridėtus
 settings-fonts-search = Ieškoti šriftų
 settings-fonts-no-match = Tokio šrifto nėra
-settings-fonts-default = Numatytasis
 settings-fonts-sample = Įlinkdama fechtuotojo špaga sublykčiojusi pragręžė apvalų arbūzą
 settings-fonts-open = Atidaryti šriftą { $family }
 settings-fonts-styles = { $count ->
@@ -136,23 +19,11 @@ settings-fonts-remove = Pašalinti
 
 ## Cursors
 
-settings-cursors = Žymiklis
-settings-cursors-size = Dydis
-settings-cursors-size-label = Žymiklio dydis
 settings-cursors-size-default = Numatytasis
 settings-cursors-size-medium = Vidutinis
 settings-cursors-size-large = Didelis
 settings-cursors-size-larger = Didesnis
 settings-cursors-size-largest = Didžiausias
-settings-cursors-get-more = Gauti daugiau žymiklių
-settings-cursors-get-more-description = Naršykite GNOME-Look bendrinamas temas
-settings-cursors-folder = Žymiklių aplankas
-settings-cursors-folder-description = Čia rodomos temos, kurias įdedate į Namai › .local › share › icons
-settings-cursors-remove-title = Pašalinti temą { $theme }?
-settings-cursors-remove-description = Tema bus ištrinta iš jūsų piktogramų aplanko.
-settings-cursors-cancel = Atšaukti
-settings-cursors-remove = Pašalinti
-settings-cursors-remove-theme = Pašalinti temą { $theme }
 settings-cursors-store = Gauti žymiklių
 settings-cursors-search = Ieškoti žymiklių
 settings-cursors-order = Rikiavimas
@@ -255,3 +126,42 @@ settings-accessibility-flash-screen = Ekranas
 ## Extensions
 
 settings-extensions-custom-color = Pasirinkta
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Režimas
+settings-appearance-style-light = Šviesus
+settings-appearance-style-dark = Tamsus
+settings-appearance-style-auto = Automatiškai
+settings-appearance-schedule = Automatiškai įjungti tamsųjį režimą
+settings-appearance-schedule-sunset = Nuo saulėlydžio iki saulėtekio
+settings-appearance-schedule-custom = Pasirinktinis
+settings-appearance-corners = Kampai
+settings-appearance-corners-rounded = Suapvalinti
+settings-appearance-corners-square = Kampuoti
+settings-appearance-pure-black = Gryna juoda
+settings-appearance-accent = Akcento spalva
+settings-appearance-accent-wallpaper = Fono paveikslėlis
+settings-appearance-accent-white = Balta
+settings-appearance-accent-custom = Pasirinkta
+settings-notifications-content-lock-screen = Rodyti pranešimų turinį užrakinimo ekrane
+settings-gust-web = Žiniatinklio paieškos sistema
+settings-taskbar-shown = Rodyti užduočių juostą
+settings-taskbar-look = Išvaizda
+settings-taskbar-look-glass = Stiklas
+settings-taskbar-look-solid = Vientisa
+settings-taskbar-look-transparent = Skaidri
+settings-taskbar-look-accent = Akcentas
+settings-taskbar-shape = Forma
+settings-taskbar-shape-bar = Per visą plotį
+settings-taskbar-shape-floating = Plaukiojanti
+settings-taskbar-shape-separate = Atskira
+settings-taskbar-size = Dydis
+settings-taskbar-auto-hide = Slėpti automatiškai
+settings-taskbar-hide-never = Niekada
+settings-taskbar-hide-always = Visada
+settings-taskbar-hide-windows = Kai ją paliečia langas
+settings-taskbar-show-pinned = Rodyti prisegtas programas
+settings-taskbar-per-workspace = Rodyti tik dabartinės darbo srities langus
+settings-taskbar-every-display = Rodyti visuose ekranuose
+settings-taskbar-per-display = Rodyti tik to paties ekrano langus

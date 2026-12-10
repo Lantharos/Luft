@@ -6,7 +6,7 @@ import { scaleFactor } from '../../widgets/core/sizes.js';
 import type { GlassHost } from '../glass/glassChoices.js';
 import { KESTREL, settingsOf } from '../look/settings.js';
 import { Choices, column, miniScreen, SCREEN, shape } from '../pictures.js';
-import { SwitchRow } from '../rows.js';
+import { moreButton, SwitchRow } from '../rows.js';
 import { areaOf, type Editable, type Gesture, type Options, type Outline } from '../selection/selection.js';
 
 type Look = 'panel' | 'palette';
@@ -22,13 +22,13 @@ const LOOKS: [Look, () => St.Widget[], string][] = [
 const within = (area: { x: number; y: number; width: number; height: number }, x: number, y: number) =>
   x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
 
-/** Gust, picked on its button: how it opens, its glass, and whether new apps join the pinned ones. Dragging the button carries it along the taskbar. */
+/** Gust, picked on its button: how it opens, its glass, whether new apps join the pinned ones, and where it searches the web. Dragging the button carries it along the taskbar. */
 export class GustEditable implements Editable {
   readonly cursor = Clutter.CursorType.POINTER;
   private readonly settings = settingsOf(KESTREL);
 
   constructor(private readonly button: () => St.Widget, private readonly taskbarPicked: () => boolean, private readonly glass: GlassHost,
-    readonly grab: (x: number, y: number, source: Clutter.Actor | null) => Gesture) {}
+    private readonly more: () => void, readonly grab: (x: number, y: number, source: Clutter.Actor | null) => Gesture) {}
 
   outlines(): Outline[] {
     const button = this.button();
@@ -51,6 +51,8 @@ export class GustEditable implements Editable {
       shown.sync();
     };
     sync();
-    return { actor: column(looks.actor, glass.actor, pinNew.actor, shown.actor), sync };
+    const more = moreButton(this.more);
+    more.x_align = Clutter.ActorAlign.END;
+    return { actor: column(looks.actor, glass.actor, pinNew.actor, shown.actor, more), sync };
   }
 }

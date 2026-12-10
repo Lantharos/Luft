@@ -1,124 +1,8 @@
-## Appearance: style
-
-settings-appearance-style = Stil
-settings-appearance-style-light = Luminos
-settings-appearance-style-dark = Întunecat
-settings-appearance-style-auto = Automat
-settings-appearance-schedule = Comută automat la întunecat
-settings-appearance-schedule-sunset = De la apus la răsărit
-settings-appearance-schedule-custom = Personalizat
-settings-appearance-dark-from = Întunecat de la
-settings-appearance-light-from = Luminos de la
-settings-appearance-corners = Colțuri
-settings-appearance-corners-rounded = Rotunjite
-settings-appearance-corners-square = Drepte
-settings-appearance-text = Text și fonturi
-settings-appearance-pure-black = Negru pur
-settings-appearance-accent = Culoare de accent
-settings-appearance-accent-wallpaper = Imagine de fundal
-settings-appearance-accent-white = Alb
-settings-appearance-accent-custom = Personalizată
-settings-appearance-theme-apps = Potrivește alte aplicații cu imaginea de fundal
-settings-appearance-theme-apps-description = Celelalte aplicații și terminalele preiau aceleași culori
-
-## Appearance: wallpaper
-
-settings-appearance-wallpaper = Imagine de fundal
-settings-appearance-wallpaper-light-description = Afișată cât timp stilul luminos este activ
-settings-appearance-wallpaper-dark-description = Afișată cât timp stilul întunecat este activ
-settings-appearance-wallpaper-position = Poziția imaginii de fundal. Trageți sau folosiți tastele săgeți pentru a afișa altă parte
-settings-appearance-wallpaper-drag = Trageți pentru a repoziționa
-settings-appearance-wallpaper-video = { $name }, video
-settings-appearance-wallpaper-current = Imaginea de fundal actuală
-settings-appearance-wallpaper-empty = Imaginile și videoclipurile din folderul Wallpapers din Imagini apar aici.
-settings-appearance-wallpaper-add = Adaugă imagini de fundal
-settings-appearance-wallpaper-count = { $count ->
-    [one] { $count } imagine de fundal
-    [few] { $count } imagini de fundal
-   *[other] { $count } de imagini de fundal
-}
-settings-appearance-wallpaper-folder = Folderul Wallpapers
-settings-appearance-wallpaper-folder-description = Imagini › Wallpapers
-settings-appearance-wallpaper-fit-title = Încadrare
-settings-appearance-wallpaper-fit-description = Pentru imaginile de fundal care nu au forma ecranului
-settings-appearance-wallpaper-fill = Umplere
-settings-appearance-wallpaper-fit = Potrivire
-settings-appearance-wallpaper-center = Centru
-settings-appearance-wallpaper-stretch = Întindere
-settings-appearance-wallpaper-tile = Dală
-settings-appearance-wallpaper-span = Extindere pe ecrane
-settings-appearance-wallpaper-battery = Redă videoclipurile pe baterie
-settings-appearance-wallpaper-battery-description = Altfel, imaginile de fundal video se opresc până la conectarea la priză
-
-## Appearance: lock screen
-
-settings-notifications-show-lock-screen = Afișează notificările pe ecranul de blocare
-settings-notifications-content = Afișează conținutul mesajelor
-settings-notifications-content-description = Când este dezactivat, se afișează doar numele aplicației
-settings-notifications-content-lock-screen = Afișează conținutul mesajelor pe ecranul de blocare
-
-## Appearance: app icons
-
-settings-appearance-icons = Pictograme aplicații
-settings-appearance-icons-original = Originale
-settings-appearance-icons-tinted = Nuanțate
-settings-appearance-icons-clear = Transparente
-settings-appearance-tint = Nuanță
-settings-appearance-tint-description = Prima culoare urmează culoarea de accent
-settings-appearance-tint-blue = Albastru
-settings-appearance-tint-teal = Turcoaz
-settings-appearance-tint-green = Verde
-settings-appearance-tint-yellow = Galben
-settings-appearance-tint-orange = Portocaliu
-settings-appearance-tint-red = Roșu
-settings-appearance-tint-pink = Roz
-settings-appearance-tint-purple = Mov
-settings-appearance-tint-slate = Ardezie
-
-## Appearance: text and motion
-
-settings-appearance-text-size = Mărime text
-
-## Taskbar
-
-settings-taskbar-preview = Previzualizarea barei de activități
-settings-gust-web = Caută pe web cu
-settings-taskbar-shown = Afișează bara de activități
-settings-taskbar-hidden = Ascunsă
-settings-taskbar-look = Stil
-settings-taskbar-look-glass = Sticlă
-settings-taskbar-look-solid = Opac
-settings-taskbar-look-transparent = Transparent
-settings-taskbar-look-accent = Accent
-settings-taskbar-shape = Formă
-settings-taskbar-shape-bar = De la margine la margine
-settings-taskbar-shape-floating = Plutitoare
-settings-taskbar-shape-separate = Separată
-settings-taskbar-size = Mărime
-settings-taskbar-auto-hide = Ascunde automat
-settings-taskbar-hide-never = Niciodată
-settings-taskbar-hide-always = Întotdeauna
-settings-taskbar-hide-windows = Când o atinge o fereastră
-settings-taskbar-more = Mai multe opțiuni
-settings-taskbar-show-pinned = Afișează aplicațiile fixate
-settings-taskbar-per-workspace = Listează doar ferestrele din spațiul de lucru curent
-settings-taskbar-every-display = Afișează pe toate ecranele
-settings-taskbar-per-display = Listează doar ferestrele de pe același ecran
-
 ## Fonts
 
-settings-fonts = Fonturi
-settings-fonts-interface = Interfață
-settings-fonts-interface-description = Meniuri, butoane și text pe desktop și în aplicații
-settings-fonts-interface-label = Fontul interfeței
-settings-fonts-monospace = Monospațiat
-settings-fonts-monospace-description = Terminale, cod și tot ce se aliniază în coloane
-settings-fonts-monospace-label = Font monospațiat
 settings-fonts-all = Toate fonturile
-settings-fonts-all-description = Previzualizați fonturile de pe acest computer, folosiți unul sau eliminați-le pe cele adăugate
 settings-fonts-search = Caută fonturi
 settings-fonts-no-match = Niciun font nu are acest nume
-settings-fonts-default = Implicit
 settings-fonts-sample = Muzicologă în bej vând whisky și tequila, preț fix.
 settings-fonts-open = Deschide { $family }
 settings-fonts-styles = { $count ->
@@ -134,23 +18,11 @@ settings-fonts-remove = Elimină
 
 ## Cursors
 
-settings-cursors = Cursor
-settings-cursors-size = Mărime
-settings-cursors-size-label = Mărimea cursorului
 settings-cursors-size-default = Implicită
 settings-cursors-size-medium = Medie
 settings-cursors-size-large = Mare
 settings-cursors-size-larger = Mai mare
 settings-cursors-size-largest = Cea mai mare
-settings-cursors-get-more = Obține mai multe cursoare
-settings-cursors-get-more-description = Răsfoiți temele partajate pe GNOME-Look
-settings-cursors-folder = Folderul de cursoare
-settings-cursors-folder-description = Temele puse în Folder personal › .local › share › icons apar aici
-settings-cursors-remove-title = Eliminați tema { $theme }?
-settings-cursors-remove-description = Tema va fi ștearsă din folderul de pictograme.
-settings-cursors-cancel = Anulează
-settings-cursors-remove = Elimină
-settings-cursors-remove-theme = Elimină { $theme }
 settings-cursors-store = Obține cursoare
 settings-cursors-search = Caută cursoare
 settings-cursors-order = Ordine
@@ -251,3 +123,42 @@ settings-accessibility-flash-screen = Ecranul
 ## Extensions
 
 settings-extensions-custom-color = Personalizată
+
+## Names luft and the review of changes give settings Customise shows
+
+settings-appearance-style = Stil
+settings-appearance-style-light = Luminos
+settings-appearance-style-dark = Întunecat
+settings-appearance-style-auto = Automat
+settings-appearance-schedule = Comută automat la întunecat
+settings-appearance-schedule-sunset = De la apus la răsărit
+settings-appearance-schedule-custom = Personalizat
+settings-appearance-corners = Colțuri
+settings-appearance-corners-rounded = Rotunjite
+settings-appearance-corners-square = Drepte
+settings-appearance-pure-black = Negru pur
+settings-appearance-accent = Culoare de accent
+settings-appearance-accent-wallpaper = Imagine de fundal
+settings-appearance-accent-white = Alb
+settings-appearance-accent-custom = Personalizată
+settings-notifications-content-lock-screen = Afișează conținutul mesajelor pe ecranul de blocare
+settings-gust-web = Caută pe web cu
+settings-taskbar-shown = Afișează bara de activități
+settings-taskbar-look = Stil
+settings-taskbar-look-glass = Sticlă
+settings-taskbar-look-solid = Opac
+settings-taskbar-look-transparent = Transparent
+settings-taskbar-look-accent = Accent
+settings-taskbar-shape = Formă
+settings-taskbar-shape-bar = De la margine la margine
+settings-taskbar-shape-floating = Plutitoare
+settings-taskbar-shape-separate = Separată
+settings-taskbar-size = Mărime
+settings-taskbar-auto-hide = Ascunde automat
+settings-taskbar-hide-never = Niciodată
+settings-taskbar-hide-always = Întotdeauna
+settings-taskbar-hide-windows = Când o atinge o fereastră
+settings-taskbar-show-pinned = Afișează aplicațiile fixate
+settings-taskbar-per-workspace = Listează doar ferestrele din spațiul de lucru curent
+settings-taskbar-every-display = Afișează pe toate ecranele
+settings-taskbar-per-display = Listează doar ferestrele de pe același ecran

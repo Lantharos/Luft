@@ -192,13 +192,13 @@
 		},
 		{
 			"id": "taskbar.shown",
-			"page": "appearance/taskbar/more",
+			"page": "appearance/taskbar",
 			"title": "settings-taskbar-shown",
 			"key": "com.lantharos.kestrel taskbar-shown"
 		},
 		{
 			"id": "taskbar.auto-hide",
-			"page": "appearance/taskbar/more",
+			"page": "appearance/taskbar",
 			"title": "settings-taskbar-auto-hide",
 			"key": "com.lantharos.kestrel taskbar-auto-hide",
 			"options": [
@@ -239,25 +239,25 @@
 		},
 		{
 			"id": "taskbar.show-pinned",
-			"page": "appearance/taskbar/more",
+			"page": "appearance/taskbar",
 			"title": "settings-taskbar-show-pinned",
 			"key": "com.lantharos.kestrel taskbar-show-pinned"
 		},
 		{
 			"id": "taskbar.per-workspace",
-			"page": "appearance/taskbar/more",
+			"page": "appearance/taskbar",
 			"title": "settings-taskbar-per-workspace",
 			"key": "com.lantharos.kestrel taskbar-windows-per-workspace"
 		},
 		{
 			"id": "taskbar.badges",
-			"page": "appearance/taskbar/more",
+			"page": "appearance/taskbar",
 			"title": "settings-taskbar-badges",
 			"key": "com.lantharos.kestrel taskbar-badges"
 		},
 		{
 			"id": "taskbar.every-display",
-			"page": "appearance/taskbar/more",
+			"page": "appearance/taskbar",
 			"title": "settings-taskbar-every-display",
 			"type": "switch",
 			"options": [
@@ -275,13 +275,13 @@
 		},
 		{
 			"id": "taskbar.per-display",
-			"page": "appearance/taskbar/more",
+			"page": "appearance/taskbar",
 			"title": "settings-taskbar-per-display",
 			"key": "com.lantharos.kestrel taskbar-windows-per-display"
 		},
 		{
 			"id": "gust.look",
-			"page": "appearance/taskbar/gust",
+			"page": "appearance/taskbar",
 			"title": "settings-gust-look",
 			"key": "com.lantharos.kestrel gust-look",
 			"options": [
@@ -291,19 +291,19 @@
 		},
 		{
 			"id": "gust.pin-new-apps",
-			"page": "appearance/taskbar/gust",
+			"page": "appearance/taskbar",
 			"title": "settings-gust-pin-new-apps",
 			"key": "com.lantharos.kestrel gust-pin-new-apps"
 		},
 		{
 			"id": "gust.button",
-			"page": "appearance/taskbar/gust",
+			"page": "appearance/taskbar",
 			"title": "settings-gust-button",
 			"key": "com.lantharos.kestrel taskbar-gust-button"
 		},
 		{
 			"id": "gust.web-search",
-			"page": "appearance/taskbar/gust",
+			"page": "appearance/taskbar",
 			"title": "settings-gust-web",
 			"key": "com.lantharos.kestrel search-web-engine",
 			"options": [
@@ -487,7 +487,7 @@
 		},
 		{
 			"id": "appearance.notification-content",
-			"page": "appearance",
+			"page": "appearance/lock",
 			"title": "settings-notifications-content-lock-screen",
 			"key": "com.lantharos.kestrel lock-screen-content"
 		},

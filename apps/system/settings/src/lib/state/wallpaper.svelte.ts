@@ -1,7 +1,8 @@
 import { fileUrl } from '@lantharos/sabine';
 import { commands } from '#lib/bindings.js';
 import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
-import { uriToPath } from './api';
+
+const uriToPath = (uri: string) => (uri.startsWith('file://') ? decodeURIComponent(uri.slice('file://'.length)) : uri);
 
 type Background = { 'picture-uri': string; 'picture-uri-dark': string };
 type Wallpapers = { 'live-wallpaper': string; 'live-wallpaper-dark': string };

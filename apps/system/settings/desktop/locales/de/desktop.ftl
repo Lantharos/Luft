@@ -172,17 +172,12 @@ desktop-cursors-archive-damaged = Dieser Download ist beschädigt oder kein Arch
 desktop-cursors-not-an-archive = Dieser Download ist kein Archiv, das die Einstellungen öffnen können
 desktop-cursors-no-linux-theme = Dieser Download enthält kein Mauszeiger-Design für Linux
 desktop-cursors-theme-unnamed = Dieses Design hat keinen Namen
-desktop-cursors-not-removable = Dieses Design kann nicht entfernt werden
 desktop-cursors-no-free-name = Im Symbolordner gibt es keinen freien Namen für „{ $name }“
-desktop-cursors-nothing-to-preview = Dieses Design hat keine Mauszeiger zum Anzeigen
 
 ## Fonts
 desktop-fonts-magpie-missing = Magpie ist nicht installiert
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Diese Datei kann nicht geöffnet werden
-desktop-wallpaper-add-title = Hintergrundbilder hinzufügen
-desktop-wallpaper-add-filter = Bilder und Videos
 desktop-wallpaper-video-no-picture = Dieses Video hat kein Bild
 
 ## Keyring
@@ -213,8 +208,6 @@ desktop-login-missing-property = Der Anmeldebildschirm hat { $property } nicht g
 desktop-picture-choose-title = Bild auswählen
 desktop-picture-filter = Bilder
 desktop-picture-unopenable = Dieses Bild kann nicht geöffnet werden
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Hol das Beste aus deiner NVIDIA-Grafik heraus

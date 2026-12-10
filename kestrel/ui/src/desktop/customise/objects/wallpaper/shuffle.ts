@@ -10,14 +10,16 @@ import { collectionOf, isVideo, shownWallpaper } from '../../wallpapers.js';
 
 type Every = '5' | '15' | '60' | '180' | '1440';
 
-const EVERY: Every[] = ['5', '15', '60', '180', '1440'];
+const EVERY: Record<Every, string> = {
+  5: 'customise-wallpaper-every-5', 15: 'customise-wallpaper-every-15', 60: 'customise-wallpaper-every-60', 180: 'customise-wallpaper-every-180', 1440: 'customise-wallpaper-every-1440',
+};
 
 /** Taking turns with the wallpapers of the current one's collection, and whether a live wallpaper plays on battery. */
 export class ShuffleChoices {
   readonly toggle = iconButton('media-playlist-shuffle-symbolic', t('customise-wallpaper-shuffle'), () => this.flip());
   readonly rows: St.BoxLayout;
   private readonly settings = settingsOf(KESTREL);
-  private readonly every = new SegmentsRow<Every>(t('customise-wallpaper-every'), EVERY.map(minutes => ({ value: minutes, label: t(`customise-wallpaper-every-${minutes}`) })),
+  private readonly every = new SegmentsRow<Every>(t('customise-wallpaper-every'), (Object.entries(EVERY) as [Every, string][]).map(([minutes, name]) => ({ value: minutes, label: t(name) })),
     () => String(this.settings.get_uint('wallpaper-shuffle-every')) as Every, minutes => this.settings.set_uint('wallpaper-shuffle-every', Number(minutes)));
   private readonly next = iconButton('media-skip-forward-symbolic', t('customise-wallpaper-next'), () => this.settings.set_int64('wallpaper-shuffled', 0));
   private readonly onBattery = new SwitchRow(t('customise-wallpaper-battery'), () => this.settings.get_boolean('live-wallpaper-on-battery'),

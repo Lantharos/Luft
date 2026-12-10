@@ -165,17 +165,12 @@ desktop-cursors-archive-damaged = Esta transferência está danificada ou não �
 desktop-cursors-not-an-archive = Esta transferência não é um arquivo que as Definições consigam abrir
 desktop-cursors-no-linux-theme = Esta transferência não inclui um tema de cursores para Linux
 desktop-cursors-theme-unnamed = Este tema não tem nome
-desktop-cursors-not-removable = Não é possível remover este tema
 desktop-cursors-no-free-name = Não há nenhum nome livre para «{ $name }» na pasta de ícones
-desktop-cursors-nothing-to-preview = Este tema não tem cursores para mostrar
 
 ## Fonts
 desktop-fonts-magpie-missing = O Magpie não está instalado
 
 ## Wallpaper
-desktop-wallpaper-unopenable = Não é possível abrir este ficheiro
-desktop-wallpaper-add-title = Adicionar imagens de fundo
-desktop-wallpaper-add-filter = Imagens e vídeos
 desktop-wallpaper-video-no-picture = Este vídeo não tem imagem
 
 ## Keyring
@@ -206,8 +201,6 @@ desktop-login-missing-property = O ecrã de início de sessão não indicou { $p
 desktop-picture-choose-title = Escolher uma imagem
 desktop-picture-filter = Imagens
 desktop-picture-unopenable = Não é possível abrir esta imagem
-
-## Users
 
 ## Updates
 desktop-updates-nvidia-summary = Tire o máximo partido da sua placa gráfica NVIDIA

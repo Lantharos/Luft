@@ -29,7 +29,7 @@
 	}
 </script>
 
-<Dialog title={t('easel-resize')} {onclose}>
+<Dialog title={t('easel-resize-title')} {onclose}>
 	<div class="flex flex-col gap-4">
 		<div class="flex items-center gap-2">
 			<label class="flex flex-1 flex-col gap-1.5 text-[12.5px] text-(--text-muted)">

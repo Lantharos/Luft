@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Ellipsis from '@luft/symbols/icons/ellipsis';
 	import { t } from '@luft/i18n';
-	import { MenuButton, MenuItem, MenuSeparator } from '@luft/ui';
+	import { MenuButton, MenuItem, MenuSeparator, tooltip } from '@luft/ui';
 	import type { ImageDocument } from '#lib/document/image.svelte.js';
 	import { canMerge, deleteLayer, duplicateLayer, groupLayer, mergeDown, ungroup } from '#lib/document/layer-actions.js';
 	import type { Layer } from '#lib/document/layers.svelte.js';
@@ -21,7 +21,7 @@
 	const app = useApp();
 </script>
 
-<MenuButton label={t('easel-layer-more')} class="icon-button" align="end">
+<MenuButton label={t('easel-layer-more')} class="icon-button" align="end" {@attach tooltip(t('easel-layer-more'))}>
 	{#snippet trigger()}<Ellipsis size={17} />{/snippet}
 	{#snippet children(close)}
 		{#if layer.kind === 'adjustment'}

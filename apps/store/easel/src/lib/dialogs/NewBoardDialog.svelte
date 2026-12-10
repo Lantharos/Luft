@@ -25,7 +25,7 @@
 	}
 </script>
 
-<Dialog title={t('easel-new-board')} wide {onclose}>
+<Dialog title={t('easel-new-board-title')} wide {onclose}>
 	<div class="grid grid-cols-2 gap-3 p-1">
 		{#each TEMPLATES as template (template)}
 			<button type="button" class="template" onclick={() => oncreate(template)}>

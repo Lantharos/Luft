@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Plus from '@luft/symbols/icons/plus';
 	import { t } from '@luft/i18n';
-	import { MenuButton, MenuItem, MenuSeparator, Select } from '@luft/ui';
+	import { MenuButton, MenuItem, MenuSeparator, Select, tooltip } from '@luft/ui';
 	import { ADJUSTMENT_TYPES } from '#lib/adjust/adjustments.js';
 	import { adjustmentName } from '#lib/adjust/fields.js';
 	import { blendLabel } from '#lib/app/labels.js';
@@ -64,7 +64,7 @@
 <section class="flex min-h-0 flex-1 flex-col gap-1" aria-label={t('easel-layers')}>
 	<div class="flex items-center gap-1 px-1 pb-1.5">
 		<h2 class="flex-1 text-[14px] font-semibold">{t('easel-layers')}</h2>
-		<MenuButton label={t('easel-layer-add')} class="icon-button" align="end">
+		<MenuButton label={t('easel-layer-add')} class="icon-button" align="end" {@attach tooltip(t('easel-layer-add'))}>
 			{#snippet trigger()}<Plus size={17} />{/snippet}
 			{#snippet children(close)}
 				<MenuItem onclick={() => (close(), addLayer(doc))}>{t('easel-layer-new')}</MenuItem>
@@ -74,7 +74,7 @@
 						onclick={() => {
 							close();
 							onadjust(addAdjustment(doc, type, adjustmentName[type]()).id);
-						}}>{adjustmentName[type]()}</MenuItem
+						}}>{t('easel-command-more', { command: adjustmentName[type]() })}</MenuItem
 					>
 				{/each}
 			{/snippet}

@@ -55,7 +55,7 @@
 			<button type="button" class="icon-button" aria-label={t('easel-undo')} disabled={!board.history.canUndo} onclick={() => board.undo()} {@attach tooltip(hint(t('easel-undo'), 'Z', 'ctrl'))}><Undo size={18} /></button>
 			<button type="button" class="icon-button" aria-label={t('easel-redo')} disabled={!board.history.canRedo} onclick={() => board.redo()} {@attach tooltip(hint(t('easel-redo'), 'Z', 'ctrl', 'shift'))}><Redo size={18} /></button>
 			<button type="button" class="chip" onclick={() => app.fitBoard()} {@attach tooltip(hint(t('easel-zoom-fit'), '0', 'ctrl'))}>{t('easel-zoom-fit')}</button>
-			<button type="button" class="button ml-1.5" onclick={() => (app.dialog = 'export')} {@attach tooltip(hint(t('easel-export'), 'E', 'ctrl'))}>{t('easel-export')}</button>
+			<button type="button" class="button ml-1.5" onclick={() => (app.dialog = 'export')} {@attach tooltip(hint(t('easel-export-title'), 'E', 'ctrl'))}>{t('easel-export')}</button>
 			<div class="ml-2.5"><WindowControls onclose={() => app.close()} /></div>
 		</header>
 		<div class="absolute inset-0 flex">

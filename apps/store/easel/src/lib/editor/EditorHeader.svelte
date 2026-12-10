@@ -37,7 +37,7 @@
 	<button type="button" class="icon-button" aria-label={t('easel-undo')} disabled={!doc.history.canUndo} onclick={() => editor.undo()} {@attach tooltip(t('easel-undo'))}><Undo size={18} /></button>
 	<button type="button" class="icon-button" aria-label={t('easel-redo')} disabled={!doc.history.canRedo} onclick={() => editor.redo()} {@attach tooltip(t('easel-redo'))}><Redo size={18} /></button>
 	<ZoomMenu viewport={editor.viewport} width={doc.width} height={doc.height} />
-	<MenuButton label={t('easel-more')} class="icon-button" align="end">
+	<MenuButton label={t('easel-more')} class="icon-button" align="end" {@attach tooltip(t('easel-more'))}>
 		{#snippet trigger()}<Ellipsis size={18} />{/snippet}
 		{#snippet children(close)}
 			<MenuItem onclick={() => (close(), app.save())}>{t('easel-save')}</MenuItem>
@@ -52,7 +52,7 @@
 			<MenuItem checked={editor.settings.snapping} onclick={() => (close(), (editor.settings.snapping = !editor.settings.snapping))}>{t('easel-snapping')}</MenuItem>
 			<MenuSeparator />
 			{#each FILTERS as filter (filter)}
-				<MenuItem disabled={!doc.active.paintable} onclick={() => (close(), editor.finishTool(), (editor.panel = { kind: 'filter', filter }))}>{filterName[filter]()}</MenuItem>
+				<MenuItem disabled={!doc.active.paintable} onclick={() => (close(), editor.finishTool(), (editor.panel = { kind: 'filter', filter }))}>{t('easel-command-more', { command: filterName[filter]() })}</MenuItem>
 			{/each}
 			<MenuSeparator />
 			<MenuItem onclick={() => (close(), (app.dialog = 'new-image'))}>{t('easel-new-image')}</MenuItem>

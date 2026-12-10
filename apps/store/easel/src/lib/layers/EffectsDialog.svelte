@@ -44,7 +44,7 @@
 	</div>
 {/snippet}
 
-<Dialog title={t('easel-effects')} onclose={() => finish(false)}>
+<Dialog title={t('easel-effects-title')} onclose={() => finish(false)}>
 	<div class="flex flex-col gap-5 px-2.5 py-3">
 		<div class="flex items-center justify-between text-[14px] font-semibold">
 			<span>{t('easel-effect-shadow')}</span>

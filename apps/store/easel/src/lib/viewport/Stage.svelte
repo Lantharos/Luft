@@ -175,7 +175,7 @@
 
 <div
 	bind:this={host}
-	class="stage relative min-h-0 min-w-0 flex-1 touch-none overflow-hidden select-none"
+	class="stage relative min-h-0 min-w-0 flex-1 touch-none overflow-hidden"
 	style:cursor={panning ? 'grabbing' : spaceHeld ? 'grab' : cursor}
 	role="application"
 	onpointerdown={down}

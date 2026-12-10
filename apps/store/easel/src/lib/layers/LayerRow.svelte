@@ -8,6 +8,7 @@
 	import Sliders from '@luft/symbols/icons/sliders-horizontal';
 	import Type from '@luft/symbols/icons/type';
 	import { t } from '@luft/i18n';
+	import { tooltip } from '@luft/ui';
 	import type { ImageDocument } from '#lib/document/image.svelte.js';
 	import type { Layer } from '#lib/document/layers.svelte.js';
 	import LayerThumb from './LayerThumb.svelte';
@@ -48,6 +49,7 @@
 			type="button"
 			class="fold"
 			aria-label={layer.collapsed ? t('easel-group-open') : t('easel-group-close')}
+			{@attach tooltip(layer.collapsed ? t('easel-group-open') : t('easel-group-close'))}
 			onpointerdown={(event) => event.stopPropagation()}
 			onclick={(event) => {
 				event.stopPropagation();
@@ -62,12 +64,12 @@
 	{:else if layer.kind === 'text'}
 		<span class="icon"><Type size={16} /></span>
 	{:else}
-		<button type="button" class={['thumb', active && !doc.maskEditing && layer.mask && 'is-target']} aria-label={t('easel-layer-pixels')} onclick={(event) => (event.stopPropagation(), choose(false))}>
+		<button type="button" class={['thumb', active && !doc.maskEditing && layer.mask && 'is-target']} aria-label={t('easel-layer-pixels')} {@attach tooltip(t('easel-layer-pixels'))} onclick={(event) => (event.stopPropagation(), choose(false))}>
 			<LayerThumb {layer} width={doc.width} height={doc.height} />
 		</button>
 	{/if}
 	{#if layer.mask}
-		<button type="button" class={['thumb', active && doc.maskEditing && 'is-target', !layer.maskEnabled && 'is-off']} aria-label={t('easel-layer-mask')} onclick={(event) => (event.stopPropagation(), choose(true))}>
+		<button type="button" class={['thumb', active && doc.maskEditing && 'is-target', !layer.maskEnabled && 'is-off']} aria-label={t('easel-layer-mask')} {@attach tooltip(t('easel-layer-mask'))} onclick={(event) => (event.stopPropagation(), choose(true))}>
 			<LayerThumb {layer} width={doc.width} height={doc.height} mask />
 		</button>
 	{/if}
@@ -94,6 +96,7 @@
 		type="button"
 		class={['eye', !layer.visible && 'is-shown']}
 		aria-label={layer.visible ? t('easel-layer-hide') : t('easel-layer-show')}
+		{@attach tooltip(layer.visible ? t('easel-layer-hide') : t('easel-layer-show'))}
 		onpointerdown={(event) => event.stopPropagation()}
 		onclick={(event) => {
 			event.stopPropagation();

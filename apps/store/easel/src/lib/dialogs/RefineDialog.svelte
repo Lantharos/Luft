@@ -19,11 +19,11 @@
 	let tolerance = $state(0.15);
 </script>
 
-<Dialog title={kind === 'refine' ? t('easel-refine') : t('easel-color-range')} {onclose}>
+<Dialog title={kind === 'refine' ? t('easel-refine-title') : t('easel-color-range-title')} {onclose}>
 	<div class="flex flex-col gap-4 px-2.5 py-3">
 		{#if kind === 'refine'}
 			<Segmented
-				label={t('easel-refine')}
+				label={t('easel-refine-title')}
 				value={how}
 				options={[
 					{ value: 'grow', label: t('easel-refine-grow') },

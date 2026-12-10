@@ -30,7 +30,7 @@
 	}
 </script>
 
-<Dialog title={t('easel-new-image')} {onclose}>
+<Dialog title={t('easel-new-image-title')} {onclose}>
 	<div class="flex flex-col gap-4">
 		<div class="flex flex-wrap gap-1.5">
 			{#each PRESETS as entry (entry.value)}

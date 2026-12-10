@@ -34,7 +34,7 @@
 				>
 					<span class="truncate">{tab.title}</span>
 				</button>
-				<button type="button" class="tab-close" aria-label={t('terminal-tab-close')} onclick={() => workspace.closeTab(tab)} onauxclick={(event) => middleClose(event, tab)}>
+				<button type="button" class="tab-close" aria-label={t('terminal-tab-close')} {@attach tooltip(t('terminal-tab-close'))} onclick={() => workspace.closeTab(tab)} onauxclick={(event) => middleClose(event, tab)}>
 					<X size={12} />
 				</button>
 			</div>

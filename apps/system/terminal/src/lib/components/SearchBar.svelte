@@ -89,7 +89,7 @@
 	<button type="button" class="search-toggle" class:is-on={regex} aria-pressed={regex} aria-label={t('terminal-search-regex')} {@attach tooltip(t('terminal-search-regex'))} onclick={() => (regex = !regex)}>
 		<Regex size={15} />
 	</button>
-	<button type="button" class="search-toggle" aria-label={t('terminal-search-previous')} onclick={() => step(-1)}><ChevronUp size={16} /></button>
-	<button type="button" class="search-toggle" aria-label={t('terminal-search-next')} onclick={() => step(1)}><ChevronDown size={16} /></button>
-	<button type="button" class="search-toggle" aria-label={t('terminal-search-close')} onclick={close}><X size={15} /></button>
+	<button type="button" class="search-toggle" aria-label={t('terminal-search-previous')} {@attach tooltip(t('terminal-search-previous'))} onclick={() => step(-1)}><ChevronUp size={16} /></button>
+	<button type="button" class="search-toggle" aria-label={t('terminal-search-next')} {@attach tooltip(t('terminal-search-next'))} onclick={() => step(1)}><ChevronDown size={16} /></button>
+	<button type="button" class="search-toggle" aria-label={t('terminal-search-close')} {@attach tooltip(t('terminal-search-close'))} onclick={close}><X size={15} /></button>
 </div>

@@ -4,7 +4,7 @@ import {icons} from '../icons/lib/desktop.js';
 import {checks} from '../lib/check.js';
 import {capture} from '../lib/screenshots.js';
 import {settled} from '../lib/wait.js';
-import {DESK, layer, settings, shownWidgets, withWidgets} from './lib/widgets.js';
+import {DESK, layer, place, shownWidgets, withWidgets} from './lib/widgets.js';
 
 const {require, eventually} = checks('widgets on the desktop');
 const IDLE_MS = 3000;
@@ -41,9 +41,9 @@ export async function run() {
     await capture('widgets-desktop');
     const idle = await paintsWhileIdle();
     require(idle <= bare + 1, `widgets paint nothing while the desktop is idle (${idle} frames with them, ${bare} without)`);
-    settings.set_string('look', 'plain');
-    await eventually(() => shownWidgets().every(widget => widget.has_style_class_name('kestrel-widget-plain') || !widget.has_style_class_name('kestrel-widget-tile')),
-      'the plain look takes the glass away');
+    place(DESK.map((widget, index) => ({...widget, material: index % 2 ? 'plain' : 'glass'})));
+    await eventually(() => shownWidgets().filter(widget => widget.has_style_class_name('kestrel-widget-plain')).length === DESK.filter((widget, index) => index % 2).length,
+      'each widget keeps its own material');
     await settled();
     await capture('widgets-desktop-plain');
   });

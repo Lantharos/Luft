@@ -1,19 +1,9 @@
 <schemalist>
-  <enum id="com.lantharos.kestrel.WidgetLook">
-    <value nick="glass" value="0"/>
-    <value nick="plain" value="1"/>
-  </enum>
-
   <schema id="com.lantharos.kestrel.widgets" path="/com/lantharos/kestrel/widgets/">
     <key name="placed" type="s">
       <default>'[]'</default>
       <summary>The widgets on the desktop</summary>
-      <description>A JSON list of widgets, each with its kind, size, display, grid column and row, and its options.</description>
-    </key>
-    <key name="look" enum="com.lantharos.kestrel.WidgetLook">
-      <default>'glass'</default>
-      <summary>How desktop widgets look</summary>
-      <description>“glass” draws each widget on a glass tile, “plain” puts its text straight on the wallpaper.</description>
+      <description>A JSON list of widgets, each with its kind, size, display, grid column and row, material (“glass” on a glass tile or “plain” straight on the wallpaper) and its options.</description>
     </key>
   </schema>
 </schemalist>

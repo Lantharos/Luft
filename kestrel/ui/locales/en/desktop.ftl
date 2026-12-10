@@ -161,6 +161,7 @@ widgets-menu-remove = Remove widget
 # Screen-reader label of the button on a widget while editing.
 widgets-remove = Remove { $name }
 # The two looks of widgets while editing: on glass tiles, or text straight on the wallpaper.
+widgets-look = Look
 widgets-look-glass = Glass
 widgets-look-plain = Plain
 widgets-search = Search widgets

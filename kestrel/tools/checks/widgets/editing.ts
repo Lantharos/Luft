@@ -65,6 +65,15 @@ async function checkOptions() {
   await capture('widgets-options');
   press(Clutter.KEY_Escape);
   await eventually(() => !dialog.mapped, 'Escape closes the options without keeping them');
+  const clock = () => shownWidgets().find(widget => widget.accessible_name === 'Analog clock')!;
+  click(clock());
+  const again = await waitUntil(() => shownStyled('kestrel-widgets-options'), 'the options open again');
+  await settled();
+  click(labelled('Plain', again)!);
+  press(Clutter.KEY_Return);
+  await eventually(() => clock().has_style_class_name('kestrel-widget-plain') && !again.mapped, 'choosing Plain and keeping it takes the glass off only that widget');
+  await settled();
+  require(shownWidgets().filter(widget => widget.has_style_class_name('kestrel-widget-plain')).length === 1, 'the other widgets keep their glass');
 }
 
 export async function run() {

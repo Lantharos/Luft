@@ -10,36 +10,26 @@ export interface Placed {
   readonly display: string;
   readonly column: number;
   readonly row: number;
+  readonly material: Material;
   readonly options: WidgetOptions;
 }
 
-/** The widgets on the desktop and how they look, kept in GSettings. */
+/** The widgets on the desktop, kept in GSettings. */
 export class WidgetStore {
   private readonly settings = new Gio.Settings({ schema_id: 'com.lantharos.kestrel.widgets' });
-  private readonly signals: number[];
+  private readonly signal: number;
   private cached: Placed[] | null = null;
 
   constructor(changed: () => void) {
-    this.signals = [
-      this.settings.connect('changed::placed', () => {
-        this.cached = null;
-        changed();
-      }),
-      this.settings.connect('changed::look', changed),
-    ];
+    this.signal = this.settings.connect('changed::placed', () => {
+      this.cached = null;
+      changed();
+    });
   }
 
   get placed(): readonly Placed[] {
     this.cached ??= JSON.parse(this.settings.get_string('placed')) as Placed[];
     return this.cached;
-  }
-
-  get look(): Material {
-    return this.settings.get_string('look') as Material;
-  }
-
-  set look(material: Material) {
-    this.settings.set_string('look', material);
   }
 
   write(placed: readonly Placed[]): void {
@@ -60,6 +50,6 @@ export class WidgetStore {
   }
 
   destroy(): void {
-    for (const id of this.signals) this.settings.disconnect(id);
+    this.settings.disconnect(this.signal);
   }
 }

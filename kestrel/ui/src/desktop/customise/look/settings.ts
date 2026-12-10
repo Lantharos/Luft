@@ -23,7 +23,7 @@ export const LOOK: Record<string, string[]> = {
   [DESKTOP]: ['icons', 'arrangement', 'sort', 'size'],
 };
 
-const EDITED: Record<string, string[]> = { ...LOOK, [WIDGETS]: ['placed', 'look'] };
+const EDITED: Record<string, string[]> = { ...LOOK, [WIDGETS]: ['placed'] };
 const STILLS: [string, string][] = [['live-wallpaper', 'picture-uri'], ['live-wallpaper-dark', 'picture-uri-dark']];
 
 const opened = new Map<string, Gio.Settings>();

@@ -2,11 +2,10 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import { t } from '../../../shared/i18n/index.js';
 import { animateActor, Curve, Duration, Spring, stillMotion } from '../../../shared/motion/motion.js';
 import type { WidgetCatalog } from '../catalog/catalog.js';
 import { pixelsOf, scaleFactor } from '../core/sizes.js';
-import type { Material, WidgetSize } from '../core/types.js';
+import type { WidgetSize } from '../core/types.js';
 import { newId } from '../desktop/ids.js';
 import type { Board, Rect } from '../desktop/grid.js';
 import type { ShownWidget, WidgetLayer } from '../desktop/layer.js';
@@ -17,7 +16,6 @@ import { WidgetHandles } from './handles.js';
 import { DropOutline, gridDots, SnapGhosts } from './outline.js';
 import { Picker } from './picker/picker.js';
 import { landing } from './placing.js';
-import { segmented } from './segmented.js';
 
 export interface EditHost {
   readonly parent: Clutter.Actor;
@@ -86,9 +84,7 @@ export class EditMode {
       this.closePicker();
       return;
     }
-    const look = segmented<Material>([{ value: 'glass', label: t('widgets-look-glass') }, { value: 'plain', label: t('widgets-look-plain') }], this.store.look,
-      material => (this.store.look = material));
-    this.picker = new Picker(this.catalog, this.store.look, look, {
+    this.picker = new Picker(this.catalog, {
       add: (kind, size) => this.addFirstFree(kind, size),
       dropAt: (kind, size, x, y) => this.addAt(kind, size, x, y),
       showDrop: (size, x, y) => this.outline.show(x === null ? null : this.landingUnder(size, x, y!)?.rect ?? null),
@@ -125,7 +121,7 @@ export class EditMode {
   placePicker(): void {
     const [x, y] = this.add.actor.get_transformed_position();
     const [width, height] = this.add.actor.get_transformed_size();
-    this.picker?.place(this.host.pickerArea(), { x, y, width, height }, this.store.look);
+    this.picker?.place(this.host.pickerArea(), { x, y, width, height });
   }
 
   private others(): Rect[] {
@@ -146,7 +142,7 @@ export class EditMode {
   private addAt(kind: string, size: WidgetSize, x: number, y: number): void {
     const target = this.landingUnder(size, x, y);
     this.outline.show(null);
-    if (target) this.store.add({ id: newId(), kind, size, display: target.board.display, ...target.cell, options: {} });
+    if (target) this.store.add({ id: newId(), kind, size, display: target.board.display, ...target.cell, material: 'glass', options: {} });
   }
 
   private firstFree(size: WidgetSize) {
@@ -159,7 +155,7 @@ export class EditMode {
 
   private addFirstFree(kind: string, size: WidgetSize): void {
     const free = this.firstFree(size);
-    if (free) this.store.add({ id: newId(), kind, size, display: free.board.display, ...free.cell, options: {} });
+    if (free) this.store.add({ id: newId(), kind, size, display: free.board.display, ...free.cell, material: 'glass', options: {} });
   }
 
   leave(immediately = false): Promise<void> {

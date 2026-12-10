@@ -14,6 +14,7 @@ export interface Placing {
   size: 'small' | 'wide' | 'large' | 'tall';
   column: number;
   row: number;
+  material?: 'glass' | 'plain';
   options?: Record<string, unknown>;
 }
 
@@ -42,11 +43,11 @@ export function sampleWeather() {
 }
 
 export function place(widgets: readonly Placing[]) {
-  settings.set_string('placed', JSON.stringify(widgets.map((widget, index) => ({id: `check-${index}`, display: 'primary', options: {}, ...widget}))));
+  settings.set_string('placed', JSON.stringify(widgets.map((widget, index) => ({id: `check-${index}`, display: 'primary', material: 'glass', options: {}, ...widget}))));
 }
 
 export async function withWidgets(widgets: readonly Placing[], body: () => Promise<void>) {
-  const restore = remember(settings, ['placed', 'look']);
+  const restore = remember(settings, ['placed']);
   weatherSource().pin(sampleWeather());
   place(widgets);
   try {

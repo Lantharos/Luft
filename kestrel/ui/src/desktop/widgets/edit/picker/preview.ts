@@ -5,7 +5,7 @@ import { SharpShrink } from '../../../../shared/display/sharpShrink.js';
 import type { Pace } from '../../core/pace.js';
 import { renderWidget } from '../../core/render.js';
 import { pixelsOf, scaleFactor } from '../../core/sizes.js';
-import type { Material, WidgetKind, WidgetSize } from '../../core/types.js';
+import type { WidgetKind, WidgetSize } from '../../core/types.js';
 
 const SMALLEST_SHRINK = 0.6;
 const TALLEST = 210;
@@ -19,10 +19,10 @@ export class Preview {
   readonly actor: St.BoxLayout;
   readonly picture: St.Widget;
 
-  constructor(readonly kind: WidgetKind, readonly size: WidgetSize, material: Material, pace: Pace, handlers: PreviewHandlers) {
+  constructor(readonly kind: WidgetKind, readonly size: WidgetSize, pace: Pace, handlers: PreviewHandlers) {
     const { width, height } = pixelsOf(size);
     const shrink = Math.max(SMALLEST_SHRINK, Math.min(0.72, TALLEST * scaleFactor() / height));
-    const rendered = renderWidget(kind, { size, material, options: {}, pace, preview: true });
+    const rendered = renderWidget(kind, { size, material: 'glass', options: {}, pace, preview: true });
     rendered.actor.set_scale(shrink, shrink);
     rendered.actor.add_effect(new SharpShrink());
     this.picture = new St.Widget({ style_class: 'kestrel-widgets-preview', width: Math.round(width * shrink), height: Math.round(height * shrink), reactive: true,

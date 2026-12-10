@@ -14,7 +14,7 @@ import { Pace } from '../core/pace.js';
 import { scaleFactor } from '../core/sizes.js';
 import type { WidgetOptions } from '../core/types.js';
 import { EditMode } from '../edit/editMode.js';
-import { editOptions } from '../edit/options/dialog.js';
+import { editOptions, hasOptions } from '../edit/options/dialog.js';
 import { arrange, boardsFor, type Spot } from './arrange.js';
 import { newId } from './ids.js';
 import type { Board, Rect } from './grid.js';
@@ -127,7 +127,7 @@ export class DesktopWidgets {
     this.boards = boardsFor(this.host.monitors(), this.host.primaryIndex(), index => this.host.workArea(index), scaleFactor(), rightToLeft());
     const placed = this.store.placed.filter(widget => widgetCatalog.find(widget.kind));
     this.spots = arrange(placed, this.boards);
-    this.layer.show(placed, this.spots, this.store.look);
+    this.layer.show(placed, this.spots);
     this.paintInk();
     this.editing?.layout(this.boards, this.layer.widgets);
     for (const listener of [...this.listeners]) listener();
@@ -149,7 +149,7 @@ export class DesktopWidgets {
     const kind = widget && widgetCatalog.find(widget.placed.kind);
     return [
       { label: t('desktop-menu-customise'), run: () => this.host.customise() },
-      ...kind?.options ? [{ label: t('widgets-menu-options'), run: () => this.openOptions(id) }] : [],
+      ...kind && hasOptions(kind) ? [{ label: t('widgets-menu-options'), run: () => this.openOptions(id) }] : [],
       'separator',
       { label: t('widgets-menu-remove'), run: () => this.store.remove(id) },
       ...kind?.menu ? ['separator' as const, ...kind.menu()] : [],
@@ -159,8 +159,8 @@ export class DesktopWidgets {
   openOptions(id: string): void {
     const widget = this.layer.widget(id);
     const kind = widget && widgetCatalog.find(widget.placed.kind);
-    if (!widget || !kind?.options) return;
-    editOptions(kind, { ...kind.defaults, ...widget.placed.options }, options => this.store.update(id, { options }),
+    if (!widget || !kind || !hasOptions(kind)) return;
+    editOptions(kind, { ...kind.defaults, ...widget.placed.options }, widget.placed.material, (options, material) => this.store.update(id, { options, material }),
       () => this.editingHost?.stepAside() ?? (() => {}));
   }
 
@@ -192,7 +192,7 @@ export class DesktopWidgets {
     const taken = [...this.spots.values()].map(spot => spot.rect);
     const cell = from.spot.board.nearestFree(from.spot.cell, size, taken);
     if (!cell) return;
-    this.store.add({ id: newId(), kind, size, display: from.spot.board.display, ...cell, options });
+    this.store.add({ id: newId(), kind, size, display: from.spot.board.display, ...cell, material: from.placed.material, options });
   }
 
   destroy(): void {

@@ -7,7 +7,7 @@ import { t } from '../../../../shared/i18n/index.js';
 import type { WidgetCatalog } from '../../catalog/catalog.js';
 import { Pace } from '../../core/pace.js';
 import { pixelsOf, scaleFactor } from '../../core/sizes.js';
-import type { Material, WidgetKind, WidgetSize } from '../../core/types.js';
+import type { WidgetKind, WidgetSize } from '../../core/types.js';
 import type { Rect } from '../../desktop/grid.js';
 import { PickerDrag } from './drag.js';
 import { Preview } from './preview.js';
@@ -39,11 +39,9 @@ export class Picker {
   private readonly pace = new Pace();
   private readonly drag: PickerDrag;
   private category = '';
-  private material: Material;
   private readonly unwatch: () => void;
 
-  constructor(private readonly catalog: WidgetCatalog, material: Material, look: Clutter.Actor, host: PickerHost) {
-    this.material = material;
+  constructor(private readonly catalog: WidgetCatalog, host: PickerHost) {
     blurSurface(this.actor, CORNERS);
     this.search = new St.Entry({ style_class: 'kestrel-search kestrel-widgets-search', hint_text: t('widgets-search'), can_focus: true, x_expand: true,
       primary_icon: new St.Icon({ icon_name: 'edit-find-symbolic', icon_size: 15 }) });
@@ -52,7 +50,6 @@ export class Picker {
     const side = new St.BoxLayout({ style_class: 'kestrel-widgets-picker-side', orientation: Clutter.Orientation.VERTICAL });
     side.add_child(this.search);
     side.add_child(new St.ScrollView({ child: this.categories, hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, y_expand: true }));
-    side.add_child(look);
     const main = new St.BoxLayout({ style_class: 'kestrel-widgets-picker-main', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
     main.add_child(this.title);
     main.add_child(new St.ScrollView({ child: this.shelf, hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, x_expand: true, y_expand: true }));
@@ -73,7 +70,7 @@ export class Picker {
   }
 
   /** Opens beside `anchor` on whichever side has room, within `area`. */
-  place(area: Rect, anchor: Rect, material: Material): void {
+  place(area: Rect, anchor: Rect): void {
     const scale = scaleFactor();
     const gap = SHEET.gap * scale;
     const width = Math.min(SHEET.width * scale, area.width);
@@ -90,9 +87,6 @@ export class Picker {
     const [x, y] = sides.find(([, , fits]) => fits) ?? [left, top];
     this.actor.set_size(width, height);
     this.actor.set_position(Math.round(x), Math.round(y));
-    if (material === this.material) return;
-    this.material = material;
-    this.fill();
   }
 
   private get kinds(): WidgetKind[] {
@@ -120,7 +114,7 @@ export class Picker {
     this.title.text = query ? '' : this.category;
     this.title.visible = !query;
     this.shelf.destroy_all_children();
-    for (const kind of shown) this.shelf.add_child(new Preview(kind, smallest(kind), this.material, this.pace, this.drag).actor);
+    for (const kind of shown) this.shelf.add_child(new Preview(kind, smallest(kind), this.pace, this.drag).actor);
     if (!shown.length) this.shelf.add_child(new St.Label({ style_class: 'kestrel-widgets-picker-empty', text: t('widgets-search-nothing') }));
   }
 }

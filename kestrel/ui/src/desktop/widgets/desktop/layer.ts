@@ -5,7 +5,7 @@ import { glide, stillMotion } from '../../../shared/motion/motion.js';
 import type { WidgetCatalog } from '../catalog/catalog.js';
 import type { Pace } from '../core/pace.js';
 import { renderWidget, type RenderedWidget } from '../core/render.js';
-import type { Material, WidgetOptions } from '../core/types.js';
+import type { WidgetOptions } from '../core/types.js';
 import type { Spot } from './arrange.js';
 import type { Placed } from './store.js';
 
@@ -23,9 +23,9 @@ export interface LayerHost {
   created(widget: ShownWidget): void;
 }
 
-const keyOf = (placed: Placed, material: Material) => `${placed.kind}|${placed.size}|${material}|${JSON.stringify(placed.options)}`;
+const keyOf = (placed: Placed) => `${placed.kind}|${placed.size}|${JSON.stringify(placed.options)}`;
 
-/** The widgets on every display, each drawn once and only drawn again when its kind, size or look changes, or its options change from outside it. */
+/** The widgets on every display, each drawn once and only drawn again when its kind or size changes, or its options change from outside it. */
 export class WidgetLayer {
   readonly actor = new St.Widget({ name: 'kestrel-desktop-widgets', layout_manager: new Clutter.FixedLayout() });
   private readonly shown = new Map<string, ShownWidget>();
@@ -46,7 +46,7 @@ export class WidgetLayer {
     return null;
   }
 
-  show(placed: readonly Placed[], spots: ReadonlyMap<string, Spot>, material: Material): void {
+  show(placed: readonly Placed[], spots: ReadonlyMap<string, Spot>): void {
     const wanted = new Set(placed.filter(widget => spots.has(widget.id)).map(widget => widget.id));
     for (const [id, widget] of this.shown) {
       if (wanted.has(id)) continue;
@@ -57,18 +57,19 @@ export class WidgetLayer {
     for (const widget of placed) {
       if (!wanted.has(widget.id)) continue;
       const spot = spots.get(widget.id)!;
-      const key = keyOf(widget, material);
+      const key = keyOf(widget);
       const existing = this.shown.get(widget.id);
       if (existing?.key === key && existing.spot.board.monitor === spot.board.monitor) {
         this.move(existing, spot, animate);
+        existing.rendered.frame.material = widget.material;
         existing.placed = widget;
         continue;
       }
       existing?.rendered.actor.destroy();
       const kind = this.catalog.find(widget.kind)!;
       const rendered = renderWidget(kind, {
-        size: widget.size, material, options: widget.options, pace: this.host.paceOf(spot.board.monitor), onWallpaper: true,
-        save: options => this.keep(widget.id, options, material),
+        size: widget.size, material: widget.material, options: widget.options, pace: this.host.paceOf(spot.board.monitor), onWallpaper: true,
+        save: options => this.keep(widget.id, options),
         add: (kind, options) => this.host.add(widget.id, kind, options),
       });
       rendered.actor.reactive = true;
@@ -81,9 +82,9 @@ export class WidgetLayer {
     }
   }
 
-  private keep(id: string, options: WidgetOptions, material: Material): void {
+  private keep(id: string, options: WidgetOptions): void {
     const shown = this.shown.get(id)!;
-    shown.key = keyOf({ ...shown.placed, options }, material);
+    shown.key = keyOf({ ...shown.placed, options });
     this.host.save(id, options);
   }
 

@@ -19,7 +19,7 @@ Widgets live in Kestrel, in `kestrel/ui/src/desktop/widgets`. Their placements a
 
 ## Kinds
 
-A `WidgetKind` has an `id`, a name and category, the `sizes` it comes in, `defaults` for its options, optional `options` fields for the options dialog and `menu` entries, its `ground` (a `tile` that follows glass or plain, an edge-to-edge `picture`, or `paper`), and `create(context)`, which returns an actor. The context brings the size in pixels, the options, the `Pace`, whether it's a `preview`, `save(options)` for what the widget changes itself, such as a note's text, and `add(kind, options)` to place another next to it.
+A `WidgetKind` has an `id`, a name and category, the `sizes` it comes in, `defaults` for its options, optional `options` fields for the options dialog, which also offers glass or plain for widgets on a tile, and `menu` entries, its `ground` (a `tile` that follows glass or plain, an edge-to-edge `picture`, or `paper`), and `create(context)`, which returns an actor. The context brings the size in pixels, the options, the `Pace`, whether it's a `preview`, `save(options)` for what the widget changes itself, such as a note's text, and `add(kind, options)` to place another next to it.
 
 Sizes span cells of 168 pixels with 16 between them: `small` one, `wide` two across, `large` two by two, `tall` two down. `pixelsOf` turns a size into pixels at a scale, and `sizeOfSpan` back. Clocks, temperatures and other figures sit in a `Fit`, which lays them out at their natural size and shrinks them to the width they get, so they're never cut off; `widgets:sizes` renders every kind at every size and fails on any text cut short.
 
@@ -39,7 +39,7 @@ On plain widgets, the text sits on the wallpaper with a soft shadow. Kestrel rea
 
 ## Placement
 
-`com.lantharos.kestrel.widgets` keeps `placed`, a JSON list of widgets with their id, kind, size, options, the display's connector and the cell they start on, and `look`, `glass` or `plain`. A display's grid is centred in its work area. Widgets on a display that's gone show on the main display meanwhile, and a widget whose cells are taken moves to the nearest free ones, without changing what's kept.
+`com.lantharos.kestrel.widgets` keeps `placed`, a JSON list of widgets with their id, kind, size, options, the display's connector, the cell they start on and their `material`, `glass` or `plain`. Changing the material only swaps the widget's tile; its content isn't drawn again. A display's grid is centred in its work area. Widgets on a display that's gone show on the main display meanwhile, and a widget whose cells are taken moves to the nearest free ones, without changing what's kept.
 
 Desktop icons share the work area and keep clear of the cells widgets cover. `DesktopWidgets.rects` lists them, and the icons place themselves again when it changes.
 

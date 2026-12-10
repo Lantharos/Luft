@@ -17,7 +17,7 @@ meet-restart-title = Restart now?
 # Button that puts off restarting
 meet-not-yet = Not yet
 # Button that picks a Luft ISO file instead of downloading Luft
-meet-iso-use = Use an ISO I already have
+meet-iso-use = Use an ISO I already have…
 # Shown on the same button once an ISO file is picked
 meet-iso-using = Using your Luft ISO
 # Title bar text while Meet Luft downloads nightly builds instead of releases

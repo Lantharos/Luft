@@ -41,7 +41,7 @@
 	<div class="flex min-w-0 flex-col gap-1">
 		<span class="text-[var(--danger)]">{said}</span>
 		{#if why}
-			<span class="leading-relaxed text-[var(--text-soft)]">{why}</span>
+			<span class="leading-relaxed text-[var(--text-soft)]" data-selectable>{why}</span>
 		{/if}
 	</div>
 	<button type="button" class="plain-button shrink-0" onclick={() => failure.retry()}>{t('meet-try-again')}</button>

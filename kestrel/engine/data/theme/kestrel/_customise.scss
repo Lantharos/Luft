@@ -6,16 +6,64 @@
 .kestrel-customise-tool { padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: ink(); transition-duration: $motion-tap; }
 .kestrel-customise-tool:hover { background-color: fill(0.1); }
 .kestrel-customise-tool:focus { box-shadow: inset 0 0 0 1px ink(0.4); }
-.kestrel-customise-back { padding: 8px 10px; }
 .kestrel-customise-primary { font-weight: 600; color: -st-accent-fg-color; background-color: -st-accent-color; }
 .kestrel-customise-primary:hover { background-color: st-lighten(-st-accent-color, 6%); }
 
-.kestrel-customise-group { spacing: 4px; }
-.kestrel-customise-accents { spacing: 0; }
 .kestrel-customise-save { border-radius: 9px; color: ink(0.7); background-color: fill(0.07); }
 
-.kestrel-customise-strip { max-width: 900px; }
-.kestrel-customise-strip-row { spacing: 4px; }
+.kestrel-customise-popover { padding: 8px; color: ink(); }
+.kestrel-customise-options { spacing: 6px; }
+.kestrel-customise-line { spacing: 10px; }
+.kestrel-customise-choices { spacing: 2px; }
+.kestrel-customise-toggle:checked { border-color: transparent; background-color: fill(0.16); }
+.kestrel-customise-icon-button { width: 36px; height: 36px; border-radius: 999px; color: ink(0.8); transition-duration: $motion-tap; }
+.kestrel-customise-icon-button:hover { background-color: fill(0.1); color: ink(); }
+.kestrel-customise-icon-button:focus { box-shadow: inset 0 0 0 1px ink(0.35); }
+.kestrel-customise-glyph { padding: 8px; color: ink(0.85); }
+
+.kestrel-customise-strip { max-width: 520px; }
+.kestrel-customise-strip-row { spacing: 2px; }
+
+.kestrel-customise-mini-screen { border-radius: 9px; background-color: fill(0.08); }
+.kestrel-customise-mini-bar { background-color: rgba(255, 255, 255, 0.62); }
+.kestrel-customise-mini-round { border-radius: 3px; }
+.kestrel-customise-mini-picture { border-radius: 3px; background-color: fill(0.32); }
+.kestrel-customise-mini-icon { border-radius: 3px; background-color: fill(0.38); }
+
+.kestrel-customise-look { width: 58px; height: 22px; margin: 12px 4px; padding: 0 10px; spacing: 7px; border-radius: 999px; }
+.kestrel-customise-look-dot { width: 7px; height: 7px; margin: 7px 0; border-radius: 999px; background-color: ink(0.85); }
+.kestrel-customise-look-glass { background-color: fill(0.16); box-shadow: inset 0 0 0 1px ink(0.18); }
+.kestrel-customise-look-solid { background-color: paper(); }
+.kestrel-customise-look-accent { background-color: -st-accent-color; }
+.kestrel-customise-look-accent .kestrel-customise-look-dot { background-color: -st-accent-fg-color; }
+
+.kestrel-customise-corner-frame { width: 46px; height: 46px; }
+.kestrel-customise-corner { width: 22px; height: 22px; margin: 12px 0 0 12px; border-top: 3px solid ink(0.85); border-left: 3px solid ink(0.85); }
+.kestrel-customise-corner-round { border-radius: 16px 0 0 0; }
+.kestrel-customise-icon-size { width: 46px; height: 46px; }
+.kestrel-customise-font { width: 58px; height: 46px; font-size: 21px; font-weight: 500; }
+
+.kestrel-customise-window { color: ink(); background-color: pick(rgba(246, 246, 243, 0.86), rgba(20, 20, 19, 0.8)); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.32); }
+.kestrel-customise-window-bar { padding: 8px 10px 8px 18px; spacing: 2px; }
+.kestrel-customise-window-title { font-size: 13px; font-weight: 600; }
+.kestrel-customise-window-button { padding: 6px; color: ink(0.55); }
+.kestrel-customise-window-body { padding: 4px 14px 14px; spacing: 14px; }
+.kestrel-customise-window-sidebar { width: 150px; spacing: 2px; }
+.kestrel-customise-window-row { padding: 8px 10px; spacing: 10px; border-radius: 10px; color: ink(0.7); }
+.kestrel-customise-window-row-chosen { color: ink(); background-color: fill(0.08); }
+.kestrel-customise-window-line { height: 6px; border-radius: 999px; background-color: fill(0.18); }
+.kestrel-customise-window-content { spacing: 14px; }
+.kestrel-customise-window-controls { spacing: 12px; }
+.kestrel-customise-window-switch { width: 42px; height: 24px; padding: 0 3px; border-radius: 999px; background-color: -st-accent-color; }
+.kestrel-customise-window-switch-knob { width: 18px; height: 18px; border-radius: 999px; background-color: -st-accent-fg-color; }
+.kestrel-customise-window-action { width: 104px; height: 32px; border-radius: 999px; background-color: -st-accent-color; }
+
+.kestrel-customise-knob {
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 3px solid -st-accent-color;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
 
 .kestrel-customise-save-theme { min-width: 320px; spacing: 8px; }
 .kestrel-customise-name { padding: 8px 14px; border-radius: 999px; }
@@ -38,6 +86,3 @@
   &:checked { border: 2px solid -st-accent-color; }
 }
 .kestrel-edit-ring:checked { border-color: -st-accent-color; box-shadow: 0 0 0 4px st-transparentize(-st-accent-color, 0.7); }
-
-.kestrel-customise-hint { padding: 6px 12px 6px 10px; spacing: 6px; border-radius: 999px; font-size: 13px; font-weight: 500; color: ink(); }
-.kestrel-customise-hint-icon { icon-size: 14px; }

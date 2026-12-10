@@ -64,7 +64,7 @@ export class Dragging {
     return !!this.press;
   }
 
-  private cornerAt(x: number, y: number): string | null {
+  cornerAt(x: number, y: number): string | null {
     for (const [corner, id] of this.corners) {
       if (!corner.mapped) continue;
       const [left, top] = corner.get_transformed_position();

@@ -268,8 +268,8 @@ async function checkCustomising() {
     click(existing('Customise', menu));
     await eventually(() => shown(customising()), 'Customise opens');
     await settled();
-    click(islands()[0]!);
-    const arrange = () => labelled('Arrange items', existing('kestrel-customise-toolbar'));
+    click(islands().find(island => !named('kestrel-taskbar-clock', island))!);
+    const arrange = () => labelled('Arrange items', existing('kestrel-customise'));
     await eventually(() => !!arrange(), `clicking a ${style} taskbar while customising shows its tools`);
     await settled();
     click(arrange()!);
@@ -277,7 +277,7 @@ async function checkCustomising() {
     click(existing('kestrel-arrange-done'));
     await eventually(() => !taskbarEditor() && shown(customising()), 'Done goes back to customising');
     press(Clutter.KEY_Escape);
-    await eventually(() => !arrange(), 'Escape goes back from the taskbar tools');
+    await eventually(() => !named('kestrel-customise-popover'), 'Escape lets go of the taskbar');
     press(Clutter.KEY_Escape);
     await eventually(() => !customising(), 'and then leaves customising');
   }

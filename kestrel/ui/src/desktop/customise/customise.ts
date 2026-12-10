@@ -11,28 +11,32 @@ import * as Main from '../../core/main.js';
 import { askFileChooser } from '../../shared/dbus/fileChooser.js';
 import { t } from '../../shared/i18n/index.js';
 import { animateActor, Curve, Duration, stillMotion } from '../../shared/motion/motion.js';
+import type { DesktopIcons } from '../icons/desktopIcons.js';
 import { watchTaskbarShapes } from '../panel/islands/shapes.js';
 import type { PanelSet } from '../panel/panels.js';
 import type { EditMode } from '../widgets/edit/editMode.js';
 import type { WidgetEditing } from '../widgets/desktop/desktopWidgets.js';
 import { scaleFactor } from '../widgets/core/sizes.js';
-import { Snapshot, watchLook } from './look/settings.js';
+import { DESKTOP, settingsOf, Snapshot, watchLook } from './look/settings.js';
 import { readApplied, restoreApplied } from './look/themes.js';
-import { Hints } from './hints.js';
 import { type BackgroundFactory, Lift } from './lift/lift.js';
-import { LookTools } from './lookTools.js';
-import { SaveTheme } from './saveTheme.js';
-import { TaskbarGrip } from './taskbarGrip.js';
-import { TaskbarOptions } from './taskbarOptions.js';
-import { back, separator, Toolbar, tool, type Area } from './toolbar.js';
-import { setWallpaper, WallpaperChoices } from './wallpapers.js';
+import { DesktopIconsEditable } from './objects/desktopIcons.js';
+import { SampleWindow } from './objects/sampleWindow.js';
+import { TaskbarEditable } from './objects/taskbar.js';
+import { TextEditable } from './objects/text.js';
+import { WallpaperEditable } from './objects/wallpaper.js';
+import { Popover } from './selection/popover.js';
+import { Selection } from './selection/selection.js';
+import { ThemeChoices } from './themes.js';
+import { separator, Toolbar, tool, type Area } from './toolbar.js';
+import { setWallpaper } from './wallpapers.js';
 
 export type Edited = 'desktop' | 'lock';
-type Mode = 'home' | 'look' | 'save' | 'wallpaper' | 'taskbar';
 
 export interface CustomiseHost {
   readonly uiGroup: Clutter.Actor;
   readonly panels: PanelSet;
+  readonly desktopIcons: DesktopIcons;
   addChrome(actor: Clutter.Actor): void;
   editWidgets(editing: WidgetEditing): EditMode;
   arrangeTaskbar(then: () => void): void;
@@ -48,8 +52,8 @@ const isMotion = (type: Clutter.EventType) => type === Clutter.EventType.MOTION 
 const isRelease = (type: Clutter.EventType) => type === Clutter.EventType.BUTTON_RELEASE || type === Clutter.EventType.TOUCH_END || type === Clutter.EventType.TOUCH_CANCEL;
 
 /**
- * Customising the desktop and the lock screen in place: windows step aside, everything there is clicked to change, and
- * one floating toolbar shows the tools for what was picked.
+ * Customising the desktop and the lock screen in place: windows step aside, a sample window stands in for them, and
+ * whatever is picked shows its own few options beside it, while most things change by being dragged.
  */
 export class Customise {
   private readonly layer = new St.Widget({ name: 'kestrel-customise', reactive: true, can_focus: true, layout_manager: new Clutter.FixedLayout() });
@@ -59,60 +63,71 @@ export class Customise {
   private readonly switcher = new Segments<Edited>([{ value: 'desktop', label: t('customise-desktop') }, { value: 'lock', label: t('customise-lock-screen') }],
     edited => this.show(edited));
   private readonly cancelButton = tool(t('customise-cancel'), () => this.cancel());
+  private readonly themesButton = tool(t('customise-themes'), () => this.toggleThemes());
   private readonly doneButton = tool(t('customise-done'), () => this.finish(), true);
-  private readonly look = new LookTools(() => this.mode('save'));
   private readonly monitor = Main.layoutManager.primaryMonitor!;
   private readonly lift: Lift;
   private frame: Area;
-  private readonly grip: TaskbarGrip;
-  private readonly hints: Hints;
+  private readonly window: SampleWindow;
+  private readonly taskbar: TaskbarEditable;
+  private readonly selection: Selection;
   private readonly snapshot = new Snapshot();
   private readonly appliedBefore = readApplied();
   private readonly faded = new Set<Meta.WindowActor>();
   private readonly editing: EditMode;
   private readonly unwatch: (() => void)[];
+  private themes: { popover: Popover; choices: ThemeChoices } | null = null;
   private lockEditor: LockEditor | null = null;
-  private taskbarOptions: TaskbarOptions | null = null;
-  private wallpapers: WallpaperChoices | null = null;
-  private naming: SaveTheme | null = null;
   private edited: Edited = 'desktop';
-  private shown: Mode = 'home';
   private grab: Clutter.Grab | null;
   private closing = false;
 
   constructor(private readonly host: CustomiseHost, edited: Edited, private readonly closed: () => void) {
-    this.grip = new TaskbarGrip(host.panels, this.monitor);
-    this.hints = new Hints(host.panels);
     this.lift = new Lift(host.uiGroup, this.monitor, host.createBackground);
     this.frame = this.monitor;
+    this.window = new SampleWindow(this.monitor);
+    this.taskbar = new TaskbarEditable(host.panels, this.monitor, () => this.arrange());
+    const desktop = settingsOf(DESKTOP);
+    this.selection = new Selection([
+      new TextEditable(() => [host.panels.primary.elements.clockButton, this.window.title]),
+      this.window,
+      this.taskbar,
+      new DesktopIconsEditable(host.desktopIcons),
+      new WallpaperEditable(this.monitor, () => void this.chooseWallpaper(), {
+        get on() {
+          return desktop.get_boolean('icons');
+        },
+        toggle: () => desktop.set_boolean('icons', !desktop.get_boolean('icons')),
+      }),
+    ], { controls: this.controls, cursor: this.layer, toScreen: area => this.lift.toScreen(area), room: () => this.room() });
     this.switcher.actor.y_align = Clutter.ActorAlign.CENTER;
     this.layer.set_size(global.stage.width, global.stage.height);
     this.layer.add_child(this.surfaces);
     this.layer.add_child(this.lift.flat);
-    this.surfaces.add_child(this.grip.handle);
+    for (const actor of [...this.window.parts, this.taskbar.handle, this.selection.rings.actor]) this.surfaces.add_child(actor);
     this.lift.flat.add_child(this.controls);
     this.controls.add_child(this.toolbar.actor);
     host.addChrome(this.layer);
-    host.uiGroup.add_child(this.hints.actor);
     this.fadeWindows();
     for (const panel of host.panels.all) panel.autoHide.arrange(true);
-    this.editing = host.editWidgets({ parent: this.surfaces, tools: this.controls, toDesk: (x, y) => this.lift.toDesk(x, y), pickerArea: () => this.pickerArea(),
+    this.editing = host.editWidgets({ parent: this.surfaces, tools: this.controls, toDesk: (x, y) => this.lift.toDesk(x, y), pickerArea: () => this.room(),
       stepAside: () => this.stepAside() });
+    this.surfaces.set_child_at_index(this.window.actor, 0);
     const shield = Main.screenShield.connect('active-changed', () => this.cancel());
+    const icons = desktop.connect('changed::icons', () => this.raise());
     this.unwatch = [
+      () => desktop.disconnect(icons),
       watchLook(() => this.sync()),
       watchTaskbarShapes(() => this.place()),
       () => Main.screenShield.disconnect(shield),
     ];
     this.layer.connect('captured-event', (_actor, event: Clutter.Event) => this.capture(event));
-    this.layer.connect('event', (_actor, event: Clutter.Event) => this.pressed(event));
     this.layer.connect('key-press-event', (_actor, event: Clutter.Event) => this.key(event.get_key_symbol()));
     this.toolbar.actor.connect('notify::size', () => this.place());
     this.grab = Main.pushModal(this.layer, { dismissShell: false });
     this.layer.grab_key_focus();
     this.show(edited);
     this.raise();
-    this.hints.greet();
     this.toolbar.actor.opacity = 0;
     animateActor(this.toolbar.actor, { opacity: 255, duration: Duration.moderate, curve: Curve.decelerate });
   }
@@ -120,10 +135,8 @@ export class Customise {
   private stackAboveTaskbar(): void {
     const { uiGroup, panels } = this.host;
     const children = uiGroup.get_children();
-    const panelActors = panels.all.map(panel => panel.actor);
-    const highest = panelActors.reduce((high, actor) => children.indexOf(actor) > children.indexOf(high) ? actor : high);
-    uiGroup.set_child_above_sibling(this.hints.actor, highest);
-    uiGroup.set_child_above_sibling(this.layer, this.hints.actor);
+    const highest = panels.all.map(panel => panel.actor).reduce((high, actor) => children.indexOf(actor) > children.indexOf(high) ? actor : high);
+    uiGroup.set_child_above_sibling(this.layer, highest);
   }
 
   private fadeWindows(): void {
@@ -142,6 +155,8 @@ export class Customise {
     this.switcher.sync(edited);
     this.stackAboveTaskbar();
     this.editing.closePicker();
+    this.selection.select(null);
+    this.closeThemes();
     if (edited === 'lock' && !this.lockEditor)
       this.lockEditor = new LockEditor({ parent: this.surfaces, monitor: this.monitor, stepAside: () => this.stepAside(), pageChanged: () => this.showPage() });
     const lock = this.lockEditor?.layer;
@@ -149,46 +164,46 @@ export class Customise {
       lock.show();
       animateActor(lock, { opacity: edited === 'lock' ? 255 : 0, duration: Duration.quick, curve: Curve.decelerate, onStopped: () => (lock.visible = this.edited === 'lock') });
     }
-    for (const panel of this.host.panels.all) animateActor(panel.actor, { opacity: edited === 'lock' ? 0 : 255, duration: Duration.quick, curve: Curve.decelerate });
-    this.mode('home');
-  }
-
-  private tools(mode: Mode): Clutter.Actor[] {
-    const home = () => this.mode('home');
-    switch (mode) {
-    case 'home': {
-      const middle = this.edited === 'lock' ? [this.lockEditor!.drawer.tabsActor]
-        : [tool(t('customise-look'), () => this.mode('look'))];
-      return [this.cancelButton, this.switcher.actor, separator(), ...middle, separator(), this.doneButton];
-    }
-    case 'look': return [back(home), ...this.look.tools];
-    case 'save': return [back(() => this.mode('look')), this.naming!.actor];
-    case 'wallpaper': return [back(home), ...this.wallpapers!.tools];
-    case 'taskbar': return [back(home), ...this.taskbarOptions!.tools];
-    }
-  }
-
-  private mode(mode: Mode): void {
-    this.shown = mode;
+    const onDesktop = edited === 'desktop' ? 255 : 0;
+    for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.selection.rings.actor])
+      animateActor(actor, { opacity: onDesktop, duration: Duration.quick, curve: Curve.decelerate });
     this.lockEditor?.drawer.close();
-    this.taskbarOptions = mode === 'taskbar' ? new TaskbarOptions(() => this.arrange()) : null;
-    this.wallpapers = mode === 'wallpaper' ? new WallpaperChoices(() => void this.chooseWallpaper()) : null;
-    this.naming = mode === 'save' ? new SaveTheme(() => {
-      this.look.refreshThemes();
-      this.mode('look');
-    }) : null;
-    this.grip.show(this.edited === 'desktop' && (mode === 'home' || mode === 'taskbar'));
-    this.hints.actor.visible = this.edited === 'desktop';
-    this.hints.select(mode === 'taskbar');
-    this.toolbar.show(this.tools(mode));
-    this.toolbar.showAbove(this.wallpapers?.strip ?? null);
-    this.naming?.focus();
+    const middle = edited === 'lock' ? this.lockEditor!.drawer.tabsActor : this.themesButton;
+    this.toolbar.show([this.cancelButton, this.switcher.actor, separator(), middle, separator(), this.doneButton]);
+    this.toolbar.showAbove(null);
     this.place();
   }
 
   private showPage(): void {
     const { drawer } = this.lockEditor!;
     this.toolbar.showAbove(drawer.showing ? drawer.page : null);
+  }
+
+  private toggleThemes(): void {
+    if (this.themes) {
+      this.closeThemes();
+      return;
+    }
+    this.selection.select(null);
+    const choices = new ThemeChoices();
+    const popover = new Popover(choices.actor);
+    this.controls.add_child(popover.actor);
+    this.themes = { popover, choices };
+    this.placeThemes();
+    popover.open();
+  }
+
+  private closeThemes(): void {
+    this.themes?.popover.close();
+    this.themes = null;
+  }
+
+  private placeThemes(): void {
+    if (!this.themes) return;
+    const [x, y] = this.themesButton.get_transformed_position();
+    const [width, height] = this.themesButton.get_transformed_size();
+    const { x: left, width: wide } = this.monitor;
+    this.themes.popover.place({ x, y, width, height }, { x: left + MARGIN, y: this.monitor.y, width: wide - 2 * MARGIN, height: y - this.monitor.y });
   }
 
   private raise(): void {
@@ -205,12 +220,12 @@ export class Customise {
     const [, toolbarHeight] = this.toolbar.actor.get_preferred_height(toolbarWidth);
     const bottom = y + height - GAP * scaleFactor();
     this.toolbar.actor.set_position(Math.round(x + (width - toolbarWidth) / 2), Math.round(bottom - toolbarHeight));
-    this.grip.place();
-    this.hints.place();
+    this.selection.place();
+    this.placeThemes();
     this.editing.placePicker();
   }
 
-  private pickerArea(): Area {
+  private room(): Area {
     const { x, y, width } = this.frame;
     const margin = MARGIN * scaleFactor();
     const [, toolbarY] = this.toolbar.actor.get_position();
@@ -218,59 +233,50 @@ export class Customise {
   }
 
   private sync(): void {
-    this.look.sync();
-    this.taskbarOptions?.sync();
-    this.wallpapers?.sync();
+    this.selection.sync();
+    this.themes?.choices.sync();
   }
 
-  private onTools(source: Clutter.Actor | null): boolean {
-    return !!source && source !== this.controls && source !== this.grip.handle && this.controls.contains(source);
+  private onControls(source: Clutter.Actor | null): boolean {
+    return !!source && source !== this.controls && this.controls.contains(source);
   }
 
   private capture(event: Clutter.Event): boolean {
-    const type = event.type();
     if (this.edited !== 'desktop') return Clutter.EVENT_PROPAGATE;
-    const [x, y] = this.lift.toDesk(...event.get_coords());
+    const type = event.type();
+    const source = global.stage.get_event_actor(event);
+    const [stageX, stageY] = event.get_coords();
+    const [x, y] = this.lift.toDesk(stageX, stageY);
+    if (type === Clutter.EventType.SCROLL)
+      return !this.onControls(source) && this.selection.scroll(x, y, event) ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
+    const elsewhere = this.onControls(source) || this.editing.claims(source, stageX, stageY);
     if (isPress(type)) {
-      const source = global.stage.get_event_actor(event);
-      const onHandle = source === this.grip.handle;
-      if (!onHandle && (this.onTools(source) || !this.grip.contains(x, y))) return Clutter.EVENT_PROPAGATE;
+      if (elsewhere) return Clutter.EVENT_PROPAGATE;
       this.editing.closePicker();
-      this.grip.begin(x, y, onHandle);
+      this.closeThemes();
+      this.selection.pressAt(x, y, source);
       return Clutter.EVENT_STOP;
     }
-    if (!this.grip.pressing) {
-      if (isMotion(type)) this.hover(global.stage.get_event_actor(event), x, y);
+    if (isMotion(type)) {
+      if (this.selection.pressing) {
+        this.selection.motion(x, y, source);
+        return Clutter.EVENT_STOP;
+      }
+      if (elsewhere || this.editing.dragging) this.selection.leave();
+      else this.selection.motion(x, y, source);
       return Clutter.EVENT_PROPAGATE;
     }
-    if (isMotion(type)) this.grip.follow(x, y);
-    else if (isRelease(type)) {
-      if (!this.grip.end(x, y)) this.mode('taskbar');
-      this.place();
+    if (isRelease(type) && this.selection.pressing) {
+      this.selection.release(x, y);
+      return Clutter.EVENT_STOP;
     }
-    this.layer.set_cursor_type(this.grip.pressing && !this.grip.resizing ? Clutter.CursorType.GRABBING : Clutter.CursorType.INHERIT);
-    return Clutter.EVENT_STOP;
-  }
-
-  private hover(source: Clutter.Actor | null, x: number, y: number): void {
-    const overTaskbar = !this.onTools(source) && this.grip.contains(x, y);
-    const overWallpaper = !overTaskbar && this.shown === 'home' && !this.editing.picking && !this.editing.dragging && !this.onTools(source) && !(source && this.editing.contains(source));
-    this.hints.hover(overTaskbar ? 'taskbar' : overWallpaper ? 'wallpaper' : null, x, y);
-    this.layer.set_cursor_type(overTaskbar ? Clutter.CursorType.GRAB : overWallpaper ? Clutter.CursorType.POINTER : Clutter.CursorType.INHERIT);
-  }
-
-  private pressed(event: Clutter.Event): boolean {
-    if (!isPress(event.type()) || this.edited !== 'desktop') return Clutter.EVENT_PROPAGATE;
-    const source = global.stage.get_event_actor(event);
-    if (this.onTools(source) || (source && this.editing.contains(source))) return Clutter.EVENT_PROPAGATE;
-    const picking = this.editing.picking;
-    this.editing.closePicker();
-    this.mode(picking || this.shown !== 'home' ? 'home' : 'wallpaper');
-    return Clutter.EVENT_STOP;
+    return Clutter.EVENT_PROPAGATE;
   }
 
   openWallpapers(): void {
-    this.mode('wallpaper');
+    const { x, y, width, height } = this.monitor;
+    this.selection.pressAt(x + width / 2, y + height / 3, null);
+    this.selection.release(x + width / 2, y + height / 3);
   }
 
   private async chooseWallpaper(): Promise<void> {
@@ -290,13 +296,11 @@ export class Customise {
     if (this.grab) Main.popModal(this.grab);
     this.grab = null;
     this.layer.hide();
-    this.hints.actor.hide();
     this.lift.lower(() => {});
     return () => {
       if (this.closing) return;
       this.layer.show();
       this.raise();
-      this.hints.actor.visible = this.edited === 'desktop';
       this.grab = Main.pushModal(this.layer, { dismissShell: false });
       this.layer.grab_key_focus();
       this.place();
@@ -306,8 +310,8 @@ export class Customise {
   private key(symbol: number): boolean {
     if (symbol !== Clutter.KEY_Escape) return Clutter.EVENT_PROPAGATE;
     if (this.editing.picking) this.editing.closePicker();
-    else if (this.shown === 'save') this.mode('look');
-    else if (this.shown !== 'home') this.mode('home');
+    else if (this.themes) this.closeThemes();
+    else if (this.selection.selected) this.selection.select(null);
     else this.cancel();
     return Clutter.EVENT_STOP;
   }
@@ -327,19 +331,20 @@ export class Customise {
 
   private close(): void {
     this.closing = true;
-    this.hints.actor.destroy();
     for (const stop of this.unwatch) stop();
     if (this.grab) Main.popModal(this.grab);
     this.grab = null;
     this.closed();
     this.layer.show();
+    this.selection.destroy();
+    this.closeThemes();
     this.lockEditor?.close();
     for (const actor of this.faded) animateActor(actor, { opacity: 255, duration: stillMotion() ? 0 : Duration.quick, curve: Curve.gentle });
     for (const panel of this.host.panels.all) {
       panel.autoHide.arrange(false);
       animateActor(panel.actor, { opacity: 255, duration: Duration.quick, curve: Curve.decelerate });
     }
-    animateActor(this.controls, { opacity: 0, duration: Duration.quick, curve: Curve.decelerate });
+    for (const actor of [this.controls, ...this.window.parts, this.taskbar.handle, this.selection.rings.actor]) animateActor(actor, { opacity: 0, duration: Duration.quick, curve: Curve.decelerate });
     const lowered = new Promise<void>(resolve => this.lift.lower(resolve));
     void Promise.all([this.editing.leave(), lowered]).then(() => this.layer.destroy());
   }

@@ -1,0 +1,203 @@
+import Clutter from 'gi://Clutter';
+import St from 'gi://St';
+
+import { scaleFactor } from '../../widgets/core/sizes.js';
+import type { Area } from '../toolbar.js';
+import { Popover } from './popover.js';
+import { Rings, type Outline } from './rings.js';
+
+export type { Outline } from './rings.js';
+export type Shown = 'hovered' | 'selected' | null;
+
+/** What a press on an editable thing does while the pointer moves, once it's clearly a drag. */
+export interface Gesture {
+  follow(x: number, y: number): void;
+  end(x: number, y: number): void;
+}
+
+/** The options a selected thing shows beside itself, for what can't be done to it directly. */
+export interface Options {
+  readonly actor: Clutter.Actor;
+  sync(): void;
+}
+
+/** Something on the lifted desktop that can be picked out and changed. Points are on the desktop, before lifting. */
+export interface Editable {
+  readonly cursor: Clutter.CursorType;
+  outlines(): Outline[];
+  hit(x: number, y: number, source: Clutter.Actor | null): boolean;
+  options(): Options | null;
+  anchor?(x: number, y: number): Area;
+  grab?(x: number, y: number, source: Clutter.Actor | null): Gesture | null;
+  scroll?(step: 1 | -1): void;
+  show?(shown: Shown): void;
+  sync?(): void;
+}
+
+export interface SelectionHost {
+  readonly controls: Clutter.Actor;
+  readonly cursor: Clutter.Actor;
+  toScreen(area: Area): Area;
+  room(): Area;
+}
+
+interface Press {
+  editable: Editable;
+  gesture: Gesture | null;
+  x: number;
+  y: number;
+  dragging: boolean;
+}
+
+/**
+ * Which thing on the lifted desktop is under the pointer and which is picked: a ring shows each, and the picked one
+ * keeps its options beside it until something else is picked.
+ */
+export class Selection {
+  readonly rings = new Rings();
+  private hovered: Editable | null = null;
+  private picked: Editable | null = null;
+  private press: Press | null = null;
+  private popover: Popover | null = null;
+  private options: Options | null = null;
+  private pressPoint: [number, number] = [0, 0];
+  private scrolled = 0;
+
+  constructor(private readonly editables: readonly Editable[], private readonly host: SelectionHost) {}
+
+  get selected(): Editable | null {
+    return this.picked;
+  }
+
+  get pressing(): boolean {
+    return !!this.press;
+  }
+
+  private at(x: number, y: number, source: Clutter.Actor | null): Editable | null {
+    return this.editables.find(editable => editable.hit(x, y, source)) ?? null;
+  }
+
+  pressAt(x: number, y: number, source: Clutter.Actor | null): boolean {
+    const editable = this.at(x, y, source);
+    if (!editable) {
+      this.select(null);
+      return false;
+    }
+    this.press = { editable, gesture: editable.grab?.(x, y, source) ?? null, x, y, dragging: false };
+    return true;
+  }
+
+  motion(x: number, y: number, source: Clutter.Actor | null): void {
+    const press = this.press;
+    if (!press) {
+      this.hover(this.at(x, y, source));
+      return;
+    }
+    if (!press.gesture) return;
+    if (!press.dragging && Math.hypot(x - press.x, y - press.y) < St.Settings.get().drag_threshold * scaleFactor()) return;
+    if (!press.dragging) {
+      press.dragging = true;
+      this.popover?.hide();
+      this.rings.show([]);
+      this.host.cursor.set_cursor_type(Clutter.CursorType.GRABBING);
+    }
+    press.gesture.follow(x, y);
+  }
+
+  release(x: number, y: number): void {
+    const press = this.press;
+    this.press = null;
+    if (!press) return;
+    this.pressPoint = [x, y];
+    if (press.dragging) {
+      press.gesture!.end(x, y);
+      this.host.cursor.set_cursor_type(press.editable.cursor);
+      this.popover?.show();
+    }
+    this.select(press.editable);
+  }
+
+  /** Scrolls what's under the pointer a step up or down, gathering smooth scrolling into steps. */
+  scroll(x: number, y: number, event: Clutter.Event): boolean {
+    const editable = this.at(x, y, null);
+    if (!editable?.scroll) return false;
+    if (event.get_flags() & Clutter.EventFlags.FLAG_POINTER_EMULATED) return true;
+    const direction = event.get_scroll_direction();
+    if (direction === Clutter.ScrollDirection.UP || direction === Clutter.ScrollDirection.DOWN) {
+      editable.scroll(direction === Clutter.ScrollDirection.UP ? 1 : -1);
+      return true;
+    }
+    this.scrolled -= event.get_scroll_delta()[1];
+    while (Math.abs(this.scrolled) >= 1) {
+      const step = Math.sign(this.scrolled) as 1 | -1;
+      this.scrolled -= step;
+      editable.scroll(step);
+    }
+    return true;
+  }
+
+  leave(): void {
+    this.hover(null);
+  }
+
+  private hover(editable: Editable | null): void {
+    if (editable === this.hovered) return;
+    if (this.hovered !== this.picked) this.hovered?.show?.(null);
+    this.hovered = editable;
+    if (editable && editable !== this.picked) editable.show?.('hovered');
+    this.host.cursor.set_cursor_type(editable?.cursor ?? Clutter.CursorType.INHERIT);
+    this.paintRings();
+  }
+
+  select(editable: Editable | null): void {
+    if (editable === this.picked) {
+      this.place();
+      return;
+    }
+    const before = this.picked;
+    this.picked = editable;
+    before?.show?.(before === this.hovered ? 'hovered' : null);
+    editable?.show?.('selected');
+    this.popover?.close();
+    this.popover = null;
+    this.options = editable?.options() ?? null;
+    if (this.options) {
+      this.popover = new Popover(this.options.actor);
+      this.host.controls.add_child(this.popover.actor);
+    }
+    this.place();
+    this.popover?.open();
+  }
+
+  /** Puts the rings and the open options where things are now, after something moved or changed size. */
+  place(): void {
+    this.paintRings();
+    if (!this.popover || !this.picked) return;
+    const anchor = this.picked.anchor?.(...this.pressPoint) ?? union(this.picked.outlines().map(({ area }) => area));
+    if (anchor) this.popover.place(this.host.toScreen(anchor), this.host.room());
+  }
+
+  private paintRings(): void {
+    if (this.press?.dragging) return;
+    const hovered = this.hovered && this.hovered !== this.picked ? this.hovered.outlines() : [];
+    this.rings.show(this.picked?.outlines() ?? [], hovered);
+  }
+
+  sync(): void {
+    for (const editable of this.editables) editable.sync?.();
+    this.options?.sync();
+    this.place();
+  }
+
+  destroy(): void {
+    this.popover?.close();
+    this.popover = null;
+  }
+}
+
+export function union(areas: readonly Area[]): Area | null {
+  if (!areas.length) return null;
+  const x = Math.min(...areas.map(area => area.x));
+  const y = Math.min(...areas.map(area => area.y));
+  return { x, y, width: Math.max(...areas.map(area => area.x + area.width)) - x, height: Math.max(...areas.map(area => area.y + area.height)) - y };
+}

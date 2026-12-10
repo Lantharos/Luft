@@ -383,6 +383,7 @@ export class DesktopUi {
     this.customising = new Customise({
       uiGroup: this.context.layoutManager.uiGroup,
       panels: this.panels,
+      desktopIcons: this.desktopIcons,
       addChrome: actor => this.context.layoutManager.addChrome(actor),
       editWidgets: editing => this.desktopWidgets.edit(editing),
       arrangeTaskbar: then => this.arrangeTaskbar(then),

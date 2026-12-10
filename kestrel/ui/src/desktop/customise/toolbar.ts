@@ -2,7 +2,6 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import { styleSurface } from '../../appearance/glass/kestrelGlass.js';
-import { t } from '../../shared/i18n/index.js';
 import { animateActor, Curve, Duration } from '../../shared/motion/motion.js';
 
 export interface Area {
@@ -12,7 +11,7 @@ export interface Area {
   height: number;
 }
 
-/** The one floating toolbar while customising, showing the tools for whatever is picked. */
+/** The floating toolbar while customising: leaving, switching between the desktop and the lock screen, and themes. */
 export class Toolbar {
   readonly actor = new St.BoxLayout({ name: 'kestrel-customise-toolbar', style_class: 'kestrel-customise-toolbar', orientation: Clutter.Orientation.VERTICAL, reactive: true });
   private readonly above = new St.Bin({ style_class: 'kestrel-customise-above', x_align: Clutter.ActorAlign.CENTER, visible: false });
@@ -47,13 +46,6 @@ export function separator(): St.Widget {
 
 export function tool(label: string, pressed: () => void, primary = false): St.Button {
   const button = new St.Button({ style_class: `kestrel-customise-tool${primary ? ' kestrel-customise-primary' : ''}`, label, can_focus: true, y_align: Clutter.ActorAlign.CENTER });
-  button.connect('clicked', pressed);
-  return button;
-}
-
-export function back(pressed: () => void): St.Button {
-  const button = new St.Button({ style_class: 'kestrel-customise-tool kestrel-customise-back', can_focus: true, accessible_name: t('customise-back'),
-    child: new St.Icon({ icon_name: 'go-previous-symbolic', icon_size: 16 }), y_align: Clutter.ActorAlign.CENTER });
   button.connect('clicked', pressed);
   return button;
 }

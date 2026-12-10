@@ -75,7 +75,12 @@ export class EditMode {
     return !!this.picker;
   }
 
-  contains(actor: Clutter.Actor): boolean {
+  claims(actor: Clutter.Actor | null, x: number, y: number): boolean {
+    if (this.dragger.cornerAt(x, y)) return true;
+    return !!actor && this.contains(actor);
+  }
+
+  private contains(actor: Clutter.Actor): boolean {
     return this.handles.actor.contains(actor) || this.layer.actor.contains(actor) || this.add.actor.contains(actor) || !!this.picker?.actor.contains(actor);
   }
 

@@ -5,7 +5,7 @@ export const INTERFACE = 'org.gnome.desktop.interface';
 export const BACKGROUND = 'org.gnome.desktop.background';
 export const KESTREL = 'com.lantharos.kestrel';
 const GLASS = 'com.lantharos.kestrel.glass';
-const DESKTOP = 'com.lantharos.kestrel.desktop';
+export const DESKTOP = 'com.lantharos.kestrel.desktop';
 const WIDGETS = 'com.lantharos.kestrel.widgets';
 
 export type Values = Record<string, Record<string, unknown>>;
@@ -23,7 +23,13 @@ export const LOOK: Record<string, string[]> = {
   [DESKTOP]: ['icons', 'arrangement', 'sort', 'size'],
 };
 
-const EDITED: Record<string, string[]> = { ...LOOK, [WIDGETS]: ['placed'] };
+const EDITED: Record<string, string[]> = {
+  ...LOOK,
+  [INTERFACE]: [...LOOK[INTERFACE], 'text-scaling-factor'],
+  [KESTREL]: [...LOOK[KESTREL], 'wallpaper-focus-chosen'],
+  [DESKTOP]: [...LOOK[DESKTOP], 'home', 'trash', 'drives', 'network', 'places'],
+  [WIDGETS]: ['placed'],
+};
 const STILLS: [string, string][] = [['live-wallpaper', 'picture-uri'], ['live-wallpaper-dark', 'picture-uri-dark']];
 
 const opened = new Map<string, Gio.Settings>();

@@ -83,17 +83,25 @@ export class Lift {
     return [deskX, deskY];
   }
 
+  /** Where an area of the desktop shows on the screen once it's lifted. */
+  toScreen(area: Area): Area {
+    return this.scaled(area, this.scale);
+  }
+
   private ease(scale: number, opacity: number, done: () => void): void {
     const motion = stillMotion() ? { duration: 0 } : { spring: Spring.smooth };
     animateActor(this.uiGroup, { scale_x: scale, scale_y: scale, ...motion, onStopped: done });
     animateActor(this.mat, { opacity, ...motion });
   }
 
-  private frame(scale: number): Area {
+  private scaled({ x, y, width, height }: Area, scale: number): Area {
     const [pivotX, pivotY] = this.uiGroup.get_pivot_point();
     const [originX, originY] = [pivotX * global.stage.width, pivotY * global.stage.height];
-    const { x, y, width, height } = this.monitor;
     return { x: originX + (x - originX) * scale, y: originY + (y - originY) * scale, width: width * scale, height: height * scale };
+  }
+
+  private frame(scale: number): Area {
+    return this.scaled(this.monitor, scale);
   }
 
   private follow(): void {

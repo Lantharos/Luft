@@ -1,0 +1,150 @@
+import Clutter from 'gi://Clutter';
+import St from 'gi://St';
+
+import { mainEdge, moveBar, type Edge } from '../../../../../../packages/web/ui/src/taskbar/arrangement/index';
+import type { Monitor } from '../../../core/stage/layout.js';
+import { t } from '../../../shared/i18n/index.js';
+import { glide } from '../../../shared/motion/motion.js';
+import type { PanelSet } from '../../panel/panels.js';
+import { taskbarArrangement } from '../../panel/preferences/arrangement.js';
+import { scaleFactor } from '../../widgets/core/sizes.js';
+import { deskBox } from '../lift/lift.js';
+import { KESTREL, settingsOf } from '../look/settings.js';
+import { Choices, column, iconButton, line, miniScreen, SCREEN, shape } from '../pictures.js';
+import { union, type Editable, type Gesture, type Options, type Outline, type Shown } from '../selection/selection.js';
+
+const SIZES = { min: 40, max: 56 };
+const PILL = { long: 44, short: 6 };
+const REACH = 8;
+const inward: Record<Edge, [number, number]> = { bottom: [0, -1], top: [0, 1], left: [1, 0], right: [-1, 0] };
+
+type Style = 'bar' | 'floating' | 'separate';
+type Look = 'glass' | 'solid' | 'transparent' | 'accent';
+
+const { width: W, height: H } = SCREEN;
+const STYLES: [Style, () => St.Widget[], string][] = [
+  ['bar', () => [shape('kestrel-customise-mini-bar', 0, H - 7, W, 7)], 'customise-taskbar-bar'],
+  ['floating', () => [shape('kestrel-customise-mini-bar kestrel-customise-mini-round', 8, H - 10, W - 16, 6)], 'customise-taskbar-floating'],
+  ['separate', () => [shape('kestrel-customise-mini-bar kestrel-customise-mini-round', 6, H - 10, 22, 6), shape('kestrel-customise-mini-bar kestrel-customise-mini-round', W - 22, H - 10, 16, 6)], 'customise-taskbar-separate'],
+];
+const LOOKS: Look[] = ['glass', 'solid', 'transparent', 'accent'];
+
+function lookPicture(look: Look): St.Widget {
+  const pill = new St.BoxLayout({ style_class: `kestrel-customise-look kestrel-customise-look-${look}`, y_align: Clutter.ActorAlign.CENTER });
+  for (let dot = 0; dot < 3; dot++) pill.add_child(new St.Widget({ style_class: 'kestrel-customise-look-dot' }));
+  return pill;
+}
+
+/** The taskbar: dragged to another edge, made thicker or thinner by its handle, and shaped in its options. */
+export class TaskbarEditable implements Editable {
+  readonly cursor = Clutter.CursorType.GRAB;
+  readonly handle = new St.Widget({ name: 'kestrel-customise-handle', reactive: true, visible: false, layout_manager: new Clutter.BinLayout() });
+  private readonly pill = new St.Widget({ style_class: 'kestrel-customise-handle', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
+  private readonly settings = settingsOf(KESTREL);
+
+  constructor(private readonly panels: PanelSet, private readonly monitor: Monitor, private readonly arrange: () => void) {
+    this.handle.add_child(this.pill);
+    panels.primary.actor.connectObject('notify::allocation', () => this.placeHandle(), this.handle);
+  }
+
+  private get edge(): Edge {
+    return mainEdge(taskbarArrangement.current);
+  }
+
+  outlines(): Outline[] {
+    return this.panels.primary.islandSet.islands.filter(island => island.actor.mapped)
+      .map(island => ({ area: deskBox(island.actor), radius: island.actor.get_theme_node().get_border_radius(St.Corner.TOPLEFT) / scaleFactor() }));
+  }
+
+  hit(x: number, y: number, source: Clutter.Actor | null): boolean {
+    if (source === this.handle) return true;
+    const box = union(this.outlines().map(({ area }) => area));
+    return !!box && x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
+  }
+
+  show(shown: Shown): void {
+    this.handle.visible = !!shown;
+    this.placeHandle();
+  }
+
+  private placeHandle(): void {
+    if (!this.handle.visible) return;
+    const box = deskBox(this.panels.primary.actor);
+    const vertical = this.edge === 'left' || this.edge === 'right';
+    const scale = scaleFactor();
+    const [pillLong, pillShort] = [PILL.long * scale, PILL.short * scale];
+    const [long, short] = [pillLong + 2 * REACH * scale, pillShort + 2 * REACH * scale];
+    this.pill.set_size(vertical ? pillShort : pillLong, vertical ? pillLong : pillShort);
+    this.handle.set_size(vertical ? short : long, vertical ? long : short);
+    this.handle.set_cursor_type(vertical ? Clutter.CursorType.EW_RESIZE : Clutter.CursorType.NS_RESIZE);
+    const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const position: Record<Edge, [number, number]> = {
+      bottom: [middle.x - long / 2, box.y - short],
+      top: [middle.x - long / 2, box.y + box.height],
+      left: [box.x + box.width, middle.y - long / 2],
+      right: [box.x - short, middle.y - long / 2],
+    };
+    const [x, y] = position[this.edge];
+    this.handle.set_position(Math.round(x), Math.round(y));
+  }
+
+  grab(x: number, y: number, source: Clutter.Actor | null): Gesture {
+    return source === this.handle ? this.resizing(x, y) : this.moving(x, y);
+  }
+
+  private resizing(fromX: number, fromY: number): Gesture {
+    const size = this.settings.get_int('taskbar-size');
+    const [ix, iy] = inward[this.edge];
+    return {
+      follow: (x, y) => {
+        const wanted = Math.round(size + ((x - fromX) * ix + (y - fromY) * iy) / scaleFactor());
+        const clamped = Math.max(SIZES.min, Math.min(SIZES.max, wanted));
+        if (clamped !== this.settings.get_int('taskbar-size')) this.settings.set_int('taskbar-size', clamped);
+      },
+      end: () => {},
+    };
+  }
+
+  private moving(fromX: number, fromY: number): Gesture {
+    const panel = this.panels.primary.actor;
+    return {
+      follow: (x, y) => {
+        this.handle.opacity = 0;
+        panel.set_translation(x - fromX, y - fromY, 0);
+      },
+      end: (x, y) => {
+        this.handle.opacity = 255;
+        const edge = this.nearestEdge(x, y);
+        if (edge === this.edge) glide(panel, { translation_x: 0, translation_y: 0 });
+        else {
+          panel.set_translation(0, 0, 0);
+          taskbarArrangement.save(moveBar(taskbarArrangement.current, edge));
+        }
+      },
+    };
+  }
+
+  private nearestEdge(x: number, y: number): Edge {
+    const { x: left, y: top, width, height } = this.monitor;
+    const distances: [Edge, number][] = [['left', (x - left) / width], ['right', (left + width - x) / width], ['top', (y - top) / height], ['bottom', (top + height - y) / height]];
+    return distances.reduce((nearest, next) => next[1] < nearest[1] ? next : nearest)[0];
+  }
+
+  options(): Options {
+    const styles = new Choices<Style>(STYLES.map(([style, drawn, name]) => [style, miniScreen(...drawn()), t(name)]),
+      style => this.settings.set_string('taskbar-style', style));
+    const looks = new Choices<Look>(LOOKS.map(look => [look, lookPicture(look), t(`customise-taskbar-${look}`)]),
+      look => this.settings.set_string('taskbar-look', look));
+    const arrange = iconButton('view-grid-symbolic', t('customise-taskbar-arrange'), this.arrange);
+    const sync = () => {
+      styles.sync(this.settings.get_string('taskbar-style') as Style);
+      looks.sync(this.settings.get_string('taskbar-look') as Look);
+    };
+    sync();
+    return { actor: column(styles.actor, line(looks.actor, arrange)), sync };
+  }
+
+  sync(): void {
+    this.placeHandle();
+  }
+}

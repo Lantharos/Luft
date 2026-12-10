@@ -3,14 +3,16 @@ export interface Span { columns: number; rows: number; }
 export interface Cell { width: number; height: number; }
 export interface DesktopItem { readonly id: string; readonly span: Span; }
 export interface Spot { area: number; x: number; y: number; }
+/** Where the cells start on a display, from its top left corner, and how many there are. */
+export interface Frame { x: number; y: number; columns: number; rows: number; }
 
 export const ONE_CELL: Span = { columns: 1, rows: 1 };
 const SETTLE_REACH = 3;
 
 export interface Layout {
   readonly areas: readonly Rect[];
+  readonly frames: readonly Frame[];
   readonly cell: Cell;
-  readonly margin: number;
   readonly rightToLeft: boolean;
   /** What else is on the desktop, such as widgets, for icons to keep clear of. */
   readonly blocked: readonly Rect[];
@@ -29,16 +31,24 @@ class Grid {
   readonly rows: number;
   private readonly taken: boolean[];
 
-  constructor(private readonly layout: Layout, private readonly area: Rect) {
-    this.columns = Math.max(1, Math.floor((area.width - 2 * layout.margin) / layout.cell.width));
-    this.rows = Math.max(1, Math.floor((area.height - 2 * layout.margin) / layout.cell.height));
+  constructor(private readonly layout: Layout, private readonly frame: Frame) {
+    this.columns = frame.columns;
+    this.rows = frame.rows;
     this.taken = new Array(this.columns * this.rows).fill(false);
   }
 
   origin(column: number, row: number, span: Span): { x: number; y: number } {
-    const { cell, margin, rightToLeft } = this.layout;
-    const x = rightToLeft ? this.area.width - margin - (column + span.columns) * cell.width : margin + column * cell.width;
-    return { x, y: margin + row * cell.height };
+    const { cell, rightToLeft } = this.layout;
+    const shown = rightToLeft ? this.columns - column - span.columns : column;
+    return { x: this.frame.x + shown * cell.width, y: this.frame.y + row * cell.height };
+  }
+
+  cellAt(x: number, y: number, span: Span): { column: number; row: number } {
+    const { cell, rightToLeft } = this.layout;
+    const along = Math.round((x - this.frame.x) / cell.width);
+    const column = rightToLeft ? this.columns - along - span.columns : along;
+    const clamp = (value: number, most: number) => Math.max(0, Math.min(value, most));
+    return { column: clamp(column, this.columns - span.columns), row: clamp(Math.round((y - this.frame.y) / cell.height), this.rows - span.rows) };
   }
 
   private fits(column: number, row: number, span: Span): boolean {
@@ -58,21 +68,40 @@ class Grid {
   claim(span: Span, free: (rect: Rect) => boolean = () => true): { x: number; y: number } | null {
     for (let column = 0; column < this.columns; column++) {
       for (let row = 0; row < this.rows; row++) {
-        if (!this.fits(column, row, span)) continue;
-        const origin = this.origin(column, row, span);
-        if (!free({ ...origin, ...sizeOf(this.layout, span) })) continue;
-        this.take(column, row, span);
-        return origin;
+        const origin = this.claimAt(column, row, span, free);
+        if (origin) return origin;
       }
     }
     return null;
   }
+
+  /** Claims the free cell nearest to `wanted`. */
+  claimNear(wanted: { column: number; row: number }, span: Span, free: (rect: Rect) => boolean): { x: number; y: number } | null {
+    const cells: [number, number, number][] = [];
+    for (let column = 0; column < this.columns; column++)
+      for (let row = 0; row < this.rows; row++) cells.push([Math.hypot(column - wanted.column, row - wanted.row), column, row]);
+    cells.sort((a, b) => a[0] - b[0]);
+    for (const [, column, row] of cells) {
+      const origin = this.claimAt(column, row, span, free);
+      if (origin) return origin;
+    }
+    return null;
+  }
+
+  private claimAt(column: number, row: number, span: Span, free: (rect: Rect) => boolean): { x: number; y: number } | null {
+    if (!this.fits(column, row, span)) return null;
+    const origin = this.origin(column, row, span);
+    if (!free({ ...origin, ...sizeOf(this.layout, span) })) return null;
+    this.take(column, row, span);
+    return origin;
+  }
 }
 
 function lastResort(layout: Layout, span: Span): Spot {
-  const area = layout.areas[0];
+  const frame = layout.frames[0];
   const { width, height } = sizeOf(layout, span);
-  return { area: 0, x: layout.rightToLeft ? layout.margin : area.width - layout.margin - width, y: area.height - layout.margin - height };
+  const right = frame.x + frame.columns * layout.cell.width - width;
+  return { area: 0, x: layout.rightToLeft ? frame.x : right, y: frame.y + frame.rows * layout.cell.height - height };
 }
 
 function clearOf(layout: Layout, area: number, others: readonly Rect[]): (rect: Rect) => boolean {
@@ -80,11 +109,20 @@ function clearOf(layout: Layout, area: number, others: readonly Rect[]): (rect: 
   return rect => !others.some(other => overlaps({ ...rect, x: rect.x + bounds.x, y: rect.y + bounds.y }, other));
 }
 
-export function arrangeGrid(layout: Layout, items: readonly DesktopItem[]): Map<string, Spot> {
-  const grids = layout.areas.map(area => new Grid(layout, area));
+/** Items snap to cells: a saved place goes to the free cell nearest it, and the rest fill the first free cells in order. */
+export function arrangeGrid(layout: Layout, items: readonly DesktopItem[], saved: ReadonlyMap<string, Spot>): Map<string, Spot> {
+  const grids = layout.frames.map(frame => new Grid(layout, frame));
   const spots = new Map<string, Spot>();
+  for (const item of items) {
+    const spot = saved.get(item.id);
+    if (!spot || spot.area >= grids.length) continue;
+    const grid = grids[spot.area];
+    const origin = grid.claimNear(grid.cellAt(spot.x, spot.y, item.span), item.span, clearOf(layout, spot.area, layout.blocked));
+    if (origin) spots.set(item.id, { area: spot.area, ...origin });
+  }
   let area = 0;
   for (const item of items) {
+    if (spots.has(item.id)) continue;
     let origin = null;
     while (area < grids.length && !(origin = grids[area].claim(item.span, clearOf(layout, area, layout.blocked)))) area++;
     spots.set(item.id, origin ? { area, ...origin } : lastResort(layout, item.span));
@@ -117,7 +155,7 @@ export function arrangeFree(layout: Layout, items: readonly DesktopItem[], saved
     spots.set(item.id, fitted);
     taken.push(placedRect(layout, fitted, item.span));
   }
-  const grids = layout.areas.map(area => new Grid(layout, area));
+  const grids = layout.frames.map(frame => new Grid(layout, frame));
   for (const item of items) {
     if (spots.has(item.id)) continue;
     let spot: Spot | null = null;

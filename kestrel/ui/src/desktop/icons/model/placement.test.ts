@@ -5,8 +5,8 @@ import { Places } from './places.js';
 
 const layout: Layout = {
   areas: [{ x: 0, y: 0, width: 220, height: 220 }, { x: 220, y: 0, width: 120, height: 120 }],
+  frames: [{ x: 10, y: 10, columns: 2, rows: 2 }, { x: 10, y: 10, columns: 1, rows: 1 }],
   cell: { width: 100, height: 100 },
-  margin: 10,
   rightToLeft: false,
   blocked: [],
 };
@@ -14,7 +14,7 @@ const icons = (count: number) => Array.from({ length: count }, (_, index) => ({ 
 
 describe('the grid', () => {
   test('fills each display column by column, then the next display', () => {
-    const spots = arrangeGrid(layout, icons(5));
+    const spots = arrangeGrid(layout, icons(5), new Map());
     expect([...spots.values()]).toEqual([
       { area: 0, x: 10, y: 10 }, { area: 0, x: 10, y: 110 }, { area: 0, x: 110, y: 10 }, { area: 0, x: 110, y: 110 },
       { area: 1, x: 10, y: 10 },
@@ -22,25 +22,31 @@ describe('the grid', () => {
   });
 
   test('starts from the right edge in right-to-left languages', () => {
-    expect(arrangeGrid({ ...layout, rightToLeft: true }, icons(1)).get('0')).toEqual({ area: 0, x: 110, y: 10 });
+    expect(arrangeGrid({ ...layout, rightToLeft: true }, icons(1), new Map()).get('0')).toEqual({ area: 0, x: 110, y: 10 });
   });
 
   test('keeps every cell a larger item covers to itself', () => {
-    const spots = arrangeGrid(layout, [{ id: 'wide', span: { columns: 2, rows: 1 } }, ...icons(2)]);
+    const spots = arrangeGrid(layout, [{ id: 'wide', span: { columns: 2, rows: 1 } }, ...icons(2)], new Map());
     expect(spots.get('wide')).toEqual({ area: 0, x: 10, y: 10 });
     expect(spots.get('0')).toEqual({ area: 0, x: 10, y: 110 });
     expect(spots.get('1')).toEqual({ area: 0, x: 110, y: 110 });
   });
 
   test('leaves the cells under widgets free', () => {
-    const spots = arrangeGrid({ ...layout, blocked: [{ x: 0, y: 0, width: 110, height: 220 }] }, icons(2));
+    const spots = arrangeGrid({ ...layout, blocked: [{ x: 0, y: 0, width: 110, height: 220 }] }, icons(2), new Map());
     expect([...spots.values()]).toEqual([{ area: 0, x: 110, y: 10 }, { area: 0, x: 110, y: 110 }]);
+  });
+
+  test('snaps a dropped item to the nearest free cell', () => {
+    const spots = arrangeGrid(layout, icons(2), new Map([['0', { area: 0, x: 95, y: 120 }], ['1', { area: 0, x: 100, y: 100 }]]));
+    expect(spots.get('0')).toEqual({ area: 0, x: 110, y: 110 });
+    expect(spots.get('1')).not.toEqual(spots.get('0'));
   });
 });
 
 describe('free placement', () => {
   test('keeps dragged items where they were and fills the gaps around them', () => {
-    const roomy = { ...layout, areas: [{ x: 0, y: 0, width: 420, height: 420 }] };
+    const roomy = { ...layout, areas: [{ x: 0, y: 0, width: 420, height: 420 }], frames: [{ x: 10, y: 10, columns: 4, rows: 4 }] };
     const spots = arrangeFree(roomy, icons(3), new Map([['1', { area: 0, x: 15, y: 15 }]]));
     expect(spots.get('1')).toEqual({ area: 0, x: 15, y: 15 });
     const rects = [...spots.values()].map(spot => placedRect(roomy, spot, ONE_CELL));

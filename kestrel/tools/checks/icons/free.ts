@@ -96,11 +96,16 @@ async function checkBackToGrid() {
   const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
   await choose([area.x + area.width - 40, area.y + area.height - 40], 'Arrange icons', 'In a grid');
   await eventually(() => settings.get_string('arrangement') === 'grid', 'the desktop menu puts icons back in a grid');
-  await eventually(() => icons().every(icon => icon.translation_x === 0 && icon.x - area.x < area.width / 2), 'the icons line up in columns again');
+  await settled();
+  const snapped = new Map(icons().map(icon => [icon.accessible_name, [icon.x, icon.y]]));
+  const [home] = icons().filter(icon => icon.accessible_name === 'Home');
+  const pitch = home.height + 8;
+  const onCell = (value: number, start: number) => Math.abs((value - start) / pitch - Math.round((value - start) / pitch)) < 0.01;
+  require(icons().every(icon => onCell(icon.x, home.x) && onCell(icon.y, home.y)), 'the icons snap to the grid where they were');
   await choose([area.x + area.width - 40, area.y + area.height - 40], 'Arrange icons', 'Where you put them');
   await eventually(() => settings.get_string('arrangement') === 'free', 'and back to free placement');
   await settled();
-  require(icons().every(icon => icon.x - area.x < area.width / 2), 'switching to free placement keeps icons where the grid had them');
+  require(icons().every(icon => snapped.get(icon.accessible_name)?.join() === [icon.x, icon.y].join()), 'switching to free placement keeps icons where the grid had them');
 }
 
 export async function run() {

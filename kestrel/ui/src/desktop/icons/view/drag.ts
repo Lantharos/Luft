@@ -14,7 +14,6 @@ const CARRIED_OPACITY = 230;
 
 export interface DropHost {
   receives(entry: Entry): boolean;
-  repositions(): boolean;
   dropOnto(entry: Entry, files: Gio.File[], copy: boolean): void;
   moved(ids: string[], dx: number, dy: number): void;
   droppedFiles(files: Gio.File[], target: Entry | null, x: number, y: number): void;
@@ -66,7 +65,7 @@ export class DesktopDrag {
     const lifted = this.layer.selected;
     const paths = lifted.flatMap(each => each.entry.file?.get_path() ?? []);
     if (!paths.length) {
-      if (this.host.repositions()) this.slide(icon, lifted, [x, y]);
+      this.slide(icon, lifted, [x, y]);
       return;
     }
     const dnd = global.backend.get_dnd();
@@ -166,7 +165,7 @@ export class DesktopDrag {
     }
     const own = carrying.lifted.flatMap(each => each.entry.editable && each.entry.file ? [each.entry.file] : []);
     if (receiver) this.host.dropOnto(receiver.entry, own, carrying.copy);
-    else if (this.host.repositions()) this.setDown([...carrying.ids], x - carrying.start[0], y - carrying.start[1]);
+    else this.setDown([...carrying.ids], x - carrying.start[0], y - carrying.start[1]);
   }
 
   private setDown(ids: string[], dx: number, dy: number): void {

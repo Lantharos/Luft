@@ -15,6 +15,8 @@ import { dropIn, duplicate, emptyTrash, moveToTrash, naturalTransfer, newFolder,
 import { backgroundMenu, itemMenu, type MenuActions } from './actions/menus.js';
 import { decoded } from './view/artwork.js';
 import { eject, open, openWith, reportFailure } from './actions/open.js';
+import { scaleFactor } from '../widgets/core/sizes.js';
+import { boardsFor } from '../widgets/desktop/arrange.js';
 import { arrangeFree, arrangeGrid, areaAt, ONE_CELL, placedRect, settle, type Layout, type Rect, type Spot } from './model/placement.js';
 import { Places, type Display } from './model/places.js';
 import type { Arrangement, DesktopPreferences, PreferenceKey, Sort } from './preferences.js';
@@ -24,7 +26,6 @@ import { TRASH } from './sources/places.js';
 import { DesktopDrag, type DropHost } from './view/drag.js';
 import { DesktopLayer, type LayerHost } from './view/layer.js';
 
-const MARGIN = 12;
 const DARK_INK: Rgb = [27, 27, 31];
 const LIGHT_INK: Rgb = [255, 255, 255];
 
@@ -96,6 +97,7 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
   }
 
   preferenceChanged(key: PreferenceKey): void {
+    if (key === 'sort') this.places.forget();
     if (key === 'home' || key === 'trash' || key === 'drives' || key === 'network' || key === 'sort') this.entries.sync();
     else this.render();
   }
@@ -116,8 +118,12 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
   }
 
   private layout(): Layout {
-    const areas = this.monitors().map(monitor => this.host.workArea(monitor.index));
-    return { areas, cell: this.preferences.metrics.cell, margin: MARGIN, rightToLeft: rightToLeft(), blocked: this.host.blocked() };
+    const boards = boardsFor(this.host.monitors(), this.host.primaryIndex(), index => this.host.workArea(index), scaleFactor(), rightToLeft());
+    const side = boards[0].iconCell;
+    return {
+      areas: boards.map(board => board.area), frames: boards.map(board => board.iconFrame()),
+      cell: { width: side, height: side }, rightToLeft: rightToLeft(), blocked: this.host.blocked(),
+    };
   }
 
   render(): void {
@@ -125,17 +131,12 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
     const list = this.entries.list();
     this.byId = new Map(list.map(entry => [entry.id, entry]));
     const layout = this.layout();
-    let spots: Map<string, Spot>;
-    if (this.preferences.arrangement === 'grid') {
-      spots = arrangeGrid(layout, list);
-    } else {
-      const displays = this.displays();
-      const saved = this.places.saved(displays);
-      spots = arrangeFree(layout, list, saved);
-      const fresh = list.filter(entry => !saved.has(entry.id));
-      if (fresh.length) this.places.remember(displays, new Map(fresh.map(entry => [entry.id, spots.get(entry.id)!])), new Set(this.byId.keys()));
-    }
-    this.layer.show(list, spots, layout, this.preferences.metrics);
+    const displays = this.displays();
+    const saved = this.places.saved(displays);
+    const spots = this.preferences.arrangement === 'grid' ? arrangeGrid(layout, list, saved) : arrangeFree(layout, list, saved);
+    const fresh = list.filter(entry => !saved.has(entry.id));
+    if (fresh.length) this.places.remember(displays, new Map(fresh.map(entry => [entry.id, spots.get(entry.id)!])), new Set(this.byId.keys()));
+    this.layer.show(list, spots, layout, this.preferences.iconSize * scaleFactor());
     this.paintInk();
     const renaming = this.renameWhenShown && this.byId.get(this.renameWhenShown);
     if (renaming) {
@@ -176,18 +177,32 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
   }
 
   private placeAt(ids: readonly string[], x: number, y: number): void {
-    if (this.preferences.arrangement !== 'free') return;
     const layout = this.layer.currentLayout;
-    const taken = [...layout.blocked, ...this.layer.ids.filter(id => !ids.includes(id)).map(id => this.layer.rectOf(id))];
     const area = areaAt(layout, x, y);
     const bounds = layout.areas[area];
-    const moved = new Map<string, Spot>();
-    for (const id of ids) {
-      const spot = settle(layout, { area, x: x - bounds.x - layout.cell.width / 2, y: y - bounds.y - layout.cell.height / 3 }, ONE_CELL, taken);
-      moved.set(id, spot);
-      taken.push(placedRect(layout, spot, ONE_CELL));
+    const wanted: Spot = { area, x: x - bounds.x - layout.cell.width / 2, y: y - bounds.y - layout.cell.height / 3 };
+    this.land(new Map(ids.map(id => [id, wanted])), new Set([...this.byId.keys(), ...ids]));
+  }
+
+  /** Puts each item as close to where it is wanted as the arrangement allows, and remembers it there. */
+  private land(wanted: ReadonlyMap<string, Spot>, present: ReadonlySet<string>): void {
+    const layout = this.layer.currentLayout;
+    const spanOf = (id: string) => this.byId.get(id)?.span ?? ONE_CELL;
+    const staying = this.layer.ids.filter(id => !wanted.has(id));
+    if (this.preferences.arrangement === 'grid') {
+      const saved = new Map([...staying.map(id => [id, this.layer.spotOf(id)] as const), ...wanted]);
+      const items = [...staying, ...wanted.keys()].map(id => ({ id, span: spanOf(id) }));
+      this.places.remember(this.displays(), arrangeGrid(layout, items, saved), present);
+      return;
     }
-    this.places.remember(this.displays(), moved, new Set([...this.byId.keys(), ...ids]));
+    const taken = [...layout.blocked, ...staying.map(id => this.layer.rectOf(id))];
+    const moved = new Map<string, Spot>();
+    for (const [id, spot] of wanted) {
+      const fitted = settle(layout, spot, spanOf(id), taken);
+      moved.set(id, fitted);
+      taken.push(placedRect(layout, fitted, spanOf(id)));
+    }
+    this.places.remember(this.displays(), moved, present);
   }
 
   pressed(): void {
@@ -291,10 +306,6 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
     return entry.folder;
   }
 
-  repositions(): boolean {
-    return this.preferences.arrangement === 'free';
-  }
-
   dropOnto(entry: Entry, files: Gio.File[], copy: boolean): void {
     const failed = reportFailure(t('desktop-icons-copy-failed'));
     if (entry.id === TRASH) {
@@ -307,19 +318,15 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
 
   moved(ids: string[], dx: number, dy: number): void {
     const layout = this.layer.currentLayout;
-    const taken = [...layout.blocked, ...this.layer.ids.filter(id => !ids.includes(id)).map(id => this.layer.rectOf(id))];
-    const moved = new Map<string, Spot>();
+    const wanted = new Map<string, Spot>();
     for (const id of ids) {
       const rect = this.layer.rectOf(id);
       const [x, y] = [rect.x + dx, rect.y + dy];
       const area = areaAt(layout, x + rect.width / 2, y + rect.height / 2);
       const bounds = layout.areas[area];
-      const span = this.byId.get(id)!.span;
-      const spot = settle(layout, { area, x: x - bounds.x, y: y - bounds.y }, span, taken);
-      moved.set(id, spot);
-      taken.push(placedRect(layout, spot, span));
+      wanted.set(id, { area, x: x - bounds.x, y: y - bounds.y });
     }
-    this.places.remember(this.displays(), moved, new Set(this.byId.keys()));
+    this.land(wanted, new Set(this.byId.keys()));
     this.render();
   }
 

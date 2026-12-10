@@ -54,6 +54,10 @@ export class Places {
     this.store.set_string('places', JSON.stringify(stored));
   }
 
+  forget(): void {
+    this.store.set_string('places', '{}');
+  }
+
   rename(from: string, to: string): void {
     const stored = this.read();
     let changed = false;

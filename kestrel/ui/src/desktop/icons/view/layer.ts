@@ -3,7 +3,6 @@ import St from 'gi://St';
 
 import { glide, stillMotion } from '../../../shared/motion/motion.js';
 import { placedRect, type Layout, type Rect, type Spot } from '../model/placement.js';
-import type { Metrics } from '../preferences.js';
 import type { Entry } from '../sources/entry.js';
 import { DesktopIcon } from './icon.js';
 import { Selection } from './selection.js';
@@ -62,7 +61,8 @@ export class DesktopLayer {
     return this.selection.all.flatMap(id => this.icons.get(id) ?? []);
   }
 
-  show(entries: readonly Entry[], spots: Map<string, Spot>, layout: Layout, metrics: Metrics): void {
+  show(entries: readonly Entry[], spots: Map<string, Spot>, layout: Layout, iconSize: number): void {
+    const metrics = { icon: iconSize, cell: layout.cell };
     const present = new Set(entries.map(entry => entry.id));
     for (const [id, icon] of this.icons) {
       if (present.has(id)) continue;

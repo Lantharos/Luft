@@ -54,6 +54,16 @@ export class Board {
     return { column: Math.max(0, Math.min(column, this.columns - span.columns)), row: Math.max(0, Math.min(row, this.rows - span.rows)) };
   }
 
+  /** Desktop icons share this grid at half its pitch, so two of them fill a widget's cell each way. */
+  get iconCell(): number {
+    return this.pitch / 2;
+  }
+
+  /** Where the icon cells start, from the top left corner of the work area, and how many there are. */
+  iconFrame(): { x: number; y: number; columns: number; rows: number } {
+    return { x: this.left - this.area.x, y: this.top - this.area.y, columns: 2 * this.columns, rows: 2 * this.rows };
+  }
+
   fits(size: WidgetSize): boolean {
     const span = SPANS[size];
     return span.columns <= this.columns && span.rows <= this.rows;

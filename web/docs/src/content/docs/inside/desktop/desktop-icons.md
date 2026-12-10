@@ -26,9 +26,9 @@ Each icon is a fixed-size actor placed with `set_position`, so nothing is laid o
 
 ## Placement
 
-Everything on the desktop is an item with a span of columns and rows, one by one for an icon. Each display's work area is a grid of cells sized for the icon size.
+Everything on the desktop is an item with a span of columns and rows, one by one for an icon. Each display's work area is a grid of cells half the pitch of the [widget](/inside/desktop/widgets/) grid, starting where it starts, so four icon cells fill a small widget's cell with its gap. The icon size only changes the picture inside a cell.
 
-- **Grid** fills cells column by column on the main display first, from the right in right-to-left languages, and moves on to the next display when one is full. An item bigger than one cell takes every cell it covers.
+- **Grid** snaps each item's saved place to the nearest free cell. Items with no place yet fill cells column by column on the main display first, from the right in right-to-left languages, and move on to the next display when one is full. An item bigger than one cell takes every cell it covers. A drop keeps every other item in its cell and gives the dropped ones the free cells nearest where they were let go. Choosing a sort forgets every place, so everything fills in that order.
 - **Free** puts each item where it was left, as pixels from the top corner of its display's work area. Items with no place yet take the first cell nothing covers, and are remembered there so they don't move when other files come and go. A drop that would cover another item moves to the nearest spot along the edges of what's in the way.
 
 Places are kept in `places` as JSON, from a display's connector and resolution to its items. A display at a resolution it has no places for borrows them from the same connector at another resolution, scaled. Switching from the grid to free placement first remembers where the grid had everything.
@@ -43,7 +43,7 @@ The Desktop folder is watched with one file monitor. Changes are collected and h
 
 A drag starts as a real Wayland drag from the shell, through `meta_dnd_start_shell_drag()` in Kestrel's Mutter. It offers the selected files as `text/uri-list`, `x-special/gnome-copied-files` and through the document portal, the same way copying them does, so Rover, other Wayland apps and X11 apps take them as they would from another app, copying or moving as they choose. Kestrel draws the dragged icons itself and follows the drag's position, and `shell-drag-end` says how it ended.
 
-Over Kestrel's own actors the drag arrives like any file drag from an app: the desktop takes it on folders, drives, the home folder and the trash, or as a new place when icons are free, and apps on the taskbar open the files. Files dropped within one filesystem move, and between filesystems they are copied; holding Ctrl copies. Folders from an app's drag get a symbolic link in the Desktop folder instead. Icons with no local path, such as the trash, can't be handed to apps, so when icons are free they move with a pointer grab inside the shell instead of a Wayland drag. Either way, dropped icons are set down where they were let go before they take their new place, so they never slide back from where they started.
+Over Kestrel's own actors the drag arrives like any file drag from an app: the desktop takes it on folders, drives, the home folder and the trash, or as a new place, and apps on the taskbar open the files. Files dropped within one filesystem move, and between filesystems they are copied; holding Ctrl copies. Folders from an app's drag get a symbolic link in the Desktop folder instead. Icons with no local path, such as the trash, can't be handed to apps, so they move with a pointer grab inside the shell instead of a Wayland drag. Either way, dropped icons are set down where they were let go before they take their new place, so they never slide back from where they started.
 
 ## How icons look
 

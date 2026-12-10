@@ -8,7 +8,7 @@ import {click, hold, moveTo, press, pressButton, release, releaseButton, rest, r
 import {waitForWindow, windows} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {pause, settled} from '../lib/wait.js';
-import {choose, fillDesktop, iconNamed, icons, iconShown, layer, names, onDesktop, picture, selected, settings, withDesktop} from './lib/desktop.js';
+import {choose, dragTo, fillDesktop, iconNamed, icons, iconShown, layer, names, onDesktop, picture, selected, settings, withDesktop} from './lib/desktop.js';
 
 const {require, eventually} = checks('desktop icons grid');
 const LONG = 'Tickets and bookings for the summer holidays.pdf';
@@ -20,7 +20,7 @@ function checkGrid() {
   require(shown.indexOf('Projects') < shown.indexOf('Budget.csv') && shown.indexOf('Photos') < shown.indexOf('Budget.csv'), 'folders come before files');
   const [first, second] = icons().sort((a, b) => a.x - b.x || a.y - b.y);
   const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
-  require(first.x - area.x < 24 && first.y - area.y < 24, 'the grid starts in the top corner of the work area');
+  require(first.x - area.x < 140 && first.y - area.y < 140, 'the grid starts in the top corner of the work area');
   require(second.x === first.x && second.y > first.y, 'the grid fills columns from the top');
 }
 
@@ -35,6 +35,20 @@ async function checkSorting() {
   }, 'sorting by date puts the newest file first');
   settings.set_string('sort', 'name');
   await eventually(() => names().filter(name => name.includes('.')).join() === `Budget.csv,Itinerary.txt,Latest.txt,Packing.md,Sunset.png,${LONG}`, 'sorting by name puts the files back in order');
+}
+
+async function checkMovingTheTrash() {
+  const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+  const home = iconNamed('Home')!;
+  const [toX, toY] = [Math.round(area.x + area.width * 0.55), Math.round(area.y + area.height * 0.5)];
+  await dragTo(await iconShown('Trash'), [toX, toY]);
+  await eventually(() => {
+    const trash = iconNamed('Trash');
+    if (!trash || trash.translation_x !== 0) return false;
+    const pitch = home.height + 8;
+    const onCell = (value: number, start: number) => Math.abs((value - start) / pitch - Math.round((value - start) / pitch)) < 0.01;
+    return Math.abs(trash.x + trash.width / 2 - toX) < pitch && Math.abs(trash.y + trash.height / 2 - toY) < pitch && onCell(trash.x, home.x) && onCell(trash.y, home.y);
+  }, 'the trash can be dragged to another cell of the grid');
 }
 
 async function checkSelecting() {
@@ -118,6 +132,7 @@ export async function run() {
     await iconShown('Trash');
     checkGrid();
     await checkSorting();
+    await checkMovingTheTrash();
     rest();
     await settled();
     await capture('desktop-icons-grid');

@@ -3,11 +3,15 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import type { Metrics } from '../preferences.js';
+import type { Cell } from '../model/placement.js';
 import type { Entry } from '../sources/entry.js';
 import { artwork } from './artwork.js';
 
 const INSET = 4;
+
+export interface Metrics { icon: number; cell: Cell; }
+
+const same = (a: Metrics, b: Metrics) => a.icon === b.icon && a.cell.width === b.cell.width && a.cell.height === b.cell.height;
 
 export class DesktopIcon {
   readonly actor = new St.BoxLayout({
@@ -36,7 +40,7 @@ export class DesktopIcon {
   }
 
   update(entry: Entry, metrics: Metrics): void {
-    const changed = entry.signature !== this.current.signature || metrics !== this.metrics;
+    const changed = entry.signature !== this.current.signature || !same(metrics, this.metrics);
     this.current = entry;
     if (!changed) return;
     this.metrics = metrics;

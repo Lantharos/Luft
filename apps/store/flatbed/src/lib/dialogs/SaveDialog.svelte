@@ -101,7 +101,7 @@
 	{#snippet actions()}
 		{#if saved}
 			<button type="button" class="button mr-auto" onclick={() => void send()}>{t('saved-send')}</button>
-			<button type="button" class="button" onclick={() => void reveal()}>{t('saved-show')}</button>
+			<button type="button" class="button" data-leaves onclick={() => void reveal()}>{t('saved-show')}</button>
 			<button type="button" class="button primary" onclick={onclose}>{t('dialog-done')}</button>
 		{:else}
 			<button type="button" class="button" disabled={busy} onclick={onclose}>{t('dialog-cancel')}</button>

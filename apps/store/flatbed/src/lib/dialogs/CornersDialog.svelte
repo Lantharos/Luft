@@ -120,7 +120,6 @@
 		border-radius: 14px;
 		background: var(--control);
 		touch-action: none;
-		user-select: none;
 	}
 
 	img {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { MenuButton, MenuItem, Segmented, TitleBar } from '@luft/ui';
+	import { MenuButton, MenuItem, Segmented, TitleBar, tooltip } from '@luft/ui';
 	import Ellipsis from '@luft/symbols/icons/ellipsis';
 	import type { Mode } from '#lib/bindings.js';
 	import { flatbed } from '#lib/app/flatbed.svelte.js';
@@ -19,7 +19,7 @@
 	{#snippet actions()}
 		<Segmented label={t('mode-label')} options={modes} value={flatbed.document.mode} onchange={(mode) => flatbed.setMode(mode)} />
 		<button type="button" class="button primary" disabled={!count || flatbed.scanning} onclick={onsave}>{t('save-open')}</button>
-		<MenuButton label={t('more')} align="end" class="icon-button">
+		<MenuButton label={t('more')} align="end" class="icon-button" {@attach tooltip(t('more'))}>
 			{#snippet trigger()}<Ellipsis size={18} />{/snippet}
 			{#snippet children(close)}
 				<MenuItem

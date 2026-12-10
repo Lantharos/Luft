@@ -42,7 +42,7 @@ feed-feeder = Feeder
 # The feeder scans both sides of each sheet.
 feed-both-sides = Both sides
 scan-start = Scan
-camera-start = Take a photo
+camera-start = Take a photo…
 import-open = Open pictures…
 import-title = Open pictures of pages
 import-filter = Pictures

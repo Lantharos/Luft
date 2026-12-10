@@ -3,6 +3,7 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { t } from '@luft/i18n';
 	import Dialog from '../dialogs/Dialog.svelte';
+	import { tooltip } from '../menus/tooltip';
 	import { toast as presence } from '../motion/transitions';
 	import Spinner from './Spinner.svelte';
 	import { swipeAway } from './swipe';
@@ -62,7 +63,7 @@
 				<button class="toast-action" type="button" onclick={() => act(item, action.run)}>{action.label}</button>
 			{/if}
 			{#if dismissible || item.lasting}
-				<button type="button" class="icon-button" aria-label={t('ui-toast-dismiss')} onclick={() => dismiss(item)}>
+				<button type="button" class="icon-button" aria-label={t('ui-toast-dismiss')} {@attach tooltip(t('ui-toast-dismiss'))} onclick={() => dismiss(item)}>
 					<X size={15} />
 				</button>
 			{/if}
@@ -73,7 +74,7 @@
 {#if reading}
 	{@const detail = reading}
 	<Dialog title={detail.title} onclose={() => (reading = null)}>
-		<p class="font-mono text-[12.5px] leading-relaxed text-[var(--text-soft)] select-text [overflow-wrap:anywhere]">{detail.text}</p>
+		<p class="font-mono text-[12.5px] leading-relaxed text-[var(--text-soft)] [overflow-wrap:anywhere]" data-selectable>{detail.text}</p>
 		{#snippet actions()}
 			<button type="button" class="button primary" onclick={() => (reading = null)}>{t('ui-dialog-close')}</button>
 		{/snippet}

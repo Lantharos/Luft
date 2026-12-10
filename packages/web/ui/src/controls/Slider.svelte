@@ -147,7 +147,6 @@
 		min-width: 120px;
 		border-radius: var(--radius-pill);
 		touch-action: none;
-		user-select: none;
 		--rail: 6px;
 		--travel: calc(var(--thumb) / 2 + var(--fraction) * (100% - var(--thumb)));
 	}
@@ -221,7 +220,6 @@
 		transition: scale var(--motion-quick) var(--ease-decelerate);
 	}
 
-	.slider:not(.disabled):hover .thumb,
 	.dragging .thumb {
 		scale: 1.1;
 	}

@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends string | number">
 	import type { Snippet } from 'svelte';
+	import { tooltip } from '../menus/tooltip';
 
 	interface Option {
 		value: T;
@@ -26,6 +27,7 @@
 			role="radio"
 			aria-checked={option.value === value}
 			aria-label={item ? option.label : undefined}
+			{@attach tooltip(item ? option.label : '')}
 			class:active={option.value === value}
 			onclick={() => onchange(option.value)}
 		>

@@ -107,7 +107,6 @@
 		width: 100%;
 		min-width: 80px;
 		touch-action: none;
-		user-select: none;
 	}
 
 	.seek.disabled {

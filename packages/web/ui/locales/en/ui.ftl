@@ -61,9 +61,9 @@ ui-split-windows-size = { $size }, { $used } used
 
 # $key is the recovery key itself, read out by screen readers
 ui-recovery-key-label = Recovery key { $key }
-ui-recovery-key-save = Save to a file
+ui-recovery-key-save = Save to a file…
 # Button, verb
-ui-recovery-key-print = Print
+ui-recovery-key-print = Print…
 # Button, verb
 ui-recovery-key-copy = Copy
 # Shown after the key was saved to a file
@@ -78,7 +78,7 @@ ui-recovery-key-save-failed = The key couldn’t be saved
 ui-recovery-key-print-failed = The key couldn’t be printed
 ui-recovery-key-copy-failed = The key couldn’t be copied
 # Button, verb: opens a dialog for writing the recovery key down on paper
-ui-recovery-key-write = Write it down
+ui-recovery-key-write = Write it down…
 ui-recovery-key-write-title = Write down your recovery key
 ui-recovery-key-write-description = Write the 12 words in order, and keep the paper safe, away from this computer.
 # Button: the 12 words are on paper, go on to check three of them

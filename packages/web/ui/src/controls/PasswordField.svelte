@@ -2,6 +2,7 @@
 	import Eye from '@luft/symbols/icons/eye';
 	import EyeOff from '@luft/symbols/icons/eye-off';
 	import { t } from '@luft/i18n';
+	import { tooltip } from '../menus/tooltip';
 	import TextField from './TextField.svelte';
 
 	interface Props {
@@ -34,7 +35,7 @@
 
 <TextField bind:this={field} bind:value {label} {showLabel} {placeholder} {error} {autocomplete} {disabled} {live} {onkeydown} type={revealed ? 'text' : 'password'}>
 	{#snippet trailing()}
-		<button type="button" class="reveal" aria-label={t(revealed ? 'ui-password-hide' : 'ui-password-show')} {disabled} onclick={toggle}>
+		<button type="button" class="reveal" aria-label={t(revealed ? 'ui-password-hide' : 'ui-password-show')} {@attach tooltip(t(revealed ? 'ui-password-hide' : 'ui-password-show'))} {disabled} onclick={toggle}>
 			{#if revealed}
 				<EyeOff size={16} />
 			{:else}

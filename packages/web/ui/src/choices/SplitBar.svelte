@@ -93,7 +93,6 @@
 		height: 64px;
 		gap: 6px;
 		touch-action: none;
-		user-select: none;
 		outline-offset: 4px;
 	}
 
@@ -145,7 +144,6 @@
 		transition: transform var(--motion-tap) var(--ease-decelerate);
 	}
 
-	.track:hover .handle,
 	.dragging .handle {
 		transform: translate(-1px, -50%) scaleY(1.2);
 	}

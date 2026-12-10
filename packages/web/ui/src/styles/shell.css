@@ -172,10 +172,6 @@
 			calc(100% - var(--scroll-fade-size)) 100%;
 	}
 
-	.glass-shell {
-		user-select: none;
-	}
-
 	.title-bar {
 		display: flex;
 		height: 68px;

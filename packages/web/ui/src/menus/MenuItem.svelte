@@ -5,11 +5,12 @@
 		danger?: boolean;
 		disabled?: boolean;
 		checked?: boolean;
+		leaves?: boolean;
 		onclick: () => void;
 		children: Snippet;
 	}
 
-	let { danger = false, disabled = false, checked, onclick, children }: Props = $props();
+	let { danger = false, disabled = false, checked, leaves = false, onclick, children }: Props = $props();
 </script>
 
 <button
@@ -18,6 +19,7 @@
 	aria-checked={checked}
 	class="menu-item"
 	class:danger
+	data-leaves={leaves || undefined}
 	{disabled}
 	{onclick}
 >

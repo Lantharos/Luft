@@ -127,8 +127,8 @@ export class WallpaperShuffle {
       if (live) this.settings.set_string(mode.live, uri);
       else this.background.set_string(mode.picture, uri);
     }
-    this.settings.apply();
     this.background.apply();
+    this.settings.apply();
   }
 
   destroy(): void {

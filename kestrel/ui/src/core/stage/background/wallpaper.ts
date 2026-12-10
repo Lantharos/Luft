@@ -9,7 +9,8 @@ import type { Rgb } from '../../../appearance/color.js';
 import * as KestrelUi from '../../../kestrelUi.js';
 import type { LayoutManager } from '../layout.js';
 import { getBackgroundCache } from './cache.js';
-import { COLOR_SCHEME_KEY, INTERFACE_SCHEMA, KESTREL_SCHEMA } from './schemas.js';
+import { stillUri } from '../../../desktop/wallpaper/still.js';
+import { COLOR_SCHEME_KEY, INTERFACE_SCHEMA, KESTREL_SCHEMA, PICTURE_OF_FOCUS } from './schemas.js';
 import { displaySignature, storeKey } from './sizing.js';
 import { getBackgroundTextureCache, graphicsRecovery } from './textureCache.js';
 
@@ -75,6 +76,7 @@ export const Background = GObject.registerClass({
 
     if (focusKey) {
       this.kestrelSettings.connectObject(`changed::${focusKey}`, () => {
+        if (!this.showsChosenPicture(focusKey)) return;
         this.readFocus(focusKey);
         this.emit('focus-changed');
       }, this);
@@ -163,6 +165,14 @@ export const Background = GObject.registerClass({
       if (!(err as GLib.Error).matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)) logError(err as Error, 'Failed to load background');
       this.setLoaded();
     }
+  }
+
+  private showsChosenPicture(focusKey: string): boolean {
+    if (!this.file || !this.settings) return true;
+    const keys = PICTURE_OF_FOCUS[focusKey];
+    const live = this.kestrelSettings.get_string(keys.live);
+    const chosen = live ? stillUri(live) : this.settings.get_string(keys.picture);
+    return this.file.equal(Gio.File.new_for_commandline_arg(chosen));
   }
 
   private readFocus(focusKey: string): void {

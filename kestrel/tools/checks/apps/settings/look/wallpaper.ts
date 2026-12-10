@@ -13,7 +13,7 @@ import {show} from '../navigation.js';
 const {eventually} = checks('Luft app');
 const DRAG = 60;
 const GROUP = 'Coast';
-const FOG_FOCUS = [0.5, 0.768];
+const FOG_FOCUS = [0.51, 0.68];
 const FOG_SHAPE = 5899 / 3933;
 const BACKGROUNDS = repository('os', 'image', 'files', 'usr', 'share', 'backgrounds', 'luft', 'Landscapes');
 const FOG = GLib.build_filenamev([BACKGROUNDS, 'Fog.jpg']);

@@ -5,8 +5,8 @@ keys-sidebar-methods = Input methods
 keys-new-layout = New layout
 keys-new-method = New input method
 keys-welcome = Type the way you want
-keys-welcome-layout = Make a layout
-keys-welcome-method = Make an input method
+keys-welcome-layout = Make a layout…
+keys-welcome-method = Make an input method…
 
 ## Shared by both editors
 
@@ -21,7 +21,7 @@ keys-short-name = Short name
 keys-language = Language
 keys-cancel = Cancel
 keys-create = Create
-keys-import-file = Import a file
+keys-import-file = Import a file…
 keys-remove = Remove
 keys-search = Search
 keys-no-matches = No matches
@@ -55,10 +55,10 @@ keys-new-method-placeholder = My input method
 
 keys-layout-tab-keys = Keys
 keys-layout-tab-dead = Dead keys
-keys-layout-export-symbols = Export layout file
-keys-layout-export-keymap = Export as a complete keymap
-keys-layout-export-compose = Export dead keys as a Compose file
-keys-layout-export-klc = Export for Windows
+keys-layout-export-symbols = Export layout file…
+keys-layout-export-keymap = Export as a complete keymap…
+keys-layout-export-compose = Export dead keys as a Compose file…
+keys-layout-export-klc = Export for Windows…
 # A keyboard shape; the variable is ANSI, ISO or JIS.
 keys-shape = { $shape } keyboard
 keys-keyboard = Keyboard
@@ -268,7 +268,7 @@ keys-settings-starts-from = Starts from
 keys-method-tab-rules = Replacements
 keys-method-tab-words = Words
 keys-method-tab-sequences = Sequences
-keys-method-export = Export input method
+keys-method-export = Export input method…
 keys-method-rules-add = Add replacement
 keys-method-rules-empty = No replacements yet
 keys-method-words-add = Add word
@@ -292,7 +292,7 @@ keys-try-candidates-page = { $first }–{ $last } of { $total }
 ## Viewing a layout
 
 keys-view-edit = Edit
-keys-view-copy = Make a copy to edit
+keys-view-copy = Make a copy to edit…
 
 ## Typing to try
 

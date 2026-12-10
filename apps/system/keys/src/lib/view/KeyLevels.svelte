@@ -32,7 +32,7 @@
 	{#each shownLevels as index (index)}
 		{@const symbol = typed[index]}
 		<div class="slot" class:current={level === index} role="img" aria-label={t('keys-level-described', { level: levelNames()[index], name: names[index] })} {@attach tooltip(names[index])}>
-			<span class="glyph" class:dead={symbol.kind === 'dead'} class:named={symbol.kind === 'function'}>{shown(symbol)}</span>
+			<span class="glyph" class:dead={symbol.kind === 'dead'} class:named={symbol.kind === 'function'} data-selectable>{shown(symbol)}</span>
 			<span class="level">{levelShortNames()[index]}</span>
 		</div>
 	{/each}

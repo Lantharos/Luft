@@ -7,8 +7,9 @@ import * as Main from '../../../../core/main.js';
 import { openSettings } from '../../../../system/settingsPages.js';
 import type { GlassHost } from '../../glass/glassChoices.js';
 import { deskBox } from '../../lift/lift.js';
+import type { Area } from '../../toolbar.js';
 import { KESTREL, settingsOf } from '../../look/settings.js';
-import { column, line } from '../../pictures.js';
+import { column, footer } from '../../pictures.js';
 import { moreButton } from '../../rows.js';
 import type { Editable, Options, Outline } from '../../selection/selection.js';
 
@@ -97,6 +98,10 @@ export class LiveWindow implements Editable {
     return [];
   }
 
+  anchor(): Area {
+    return deskBox(this.actor);
+  }
+
   hit(x: number, y: number): boolean {
     if (!this.actor.visible) return false;
     const { x: left, y: top, width, height } = deskBox(this.actor);
@@ -105,6 +110,6 @@ export class LiveWindow implements Editable {
 
   options(): Options {
     const glass = this.glass.choices('windows');
-    return { actor: column(glass.actor, line(moreButton(() => this.glass.more()))), sync: () => glass.sync() };
+    return { actor: column(glass.actor, footer(moreButton(() => this.glass.more()))), sync: () => glass.sync() };
   }
 }

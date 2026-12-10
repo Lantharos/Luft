@@ -8,7 +8,6 @@
 .kestrel-customise-primary { font-weight: 600; color: -st-accent-fg-color; background-color: -st-accent-color; }
 .kestrel-customise-primary:hover { background-color: st-lighten(-st-accent-color, 6%); }
 
-.kestrel-customise-colour { spacing: 14px; }
 .kestrel-customise-colour-group { spacing: 8px; }
 .kestrel-customise-mini-window { border-radius: 5px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
 .kestrel-customise-mini-title { border-radius: 2px; }
@@ -31,18 +30,23 @@
 .kestrel-customise-save { border-radius: 9px; color: ink(0.7); background-color: fill(0.07); }
 .kestrel-customise-problem { padding: 8px 6px; font-size: 13px; color: ink(0.75); }
 
-.kestrel-customise-popover { padding: 8px; color: ink(); }
-.kestrel-customise-options { spacing: 6px; }
+.kestrel-customise-popover { padding: 16px; color: ink(); }
+.kestrel-customise-options { spacing: 14px; }
+.kestrel-customise-popover .kestrel-lock-named { width: 80px; }
+.kestrel-customise-popover .kestrel-lock-choice:checked,
+.kestrel-customise-sheet .kestrel-lock-choice:checked,
+.kestrel-customise-popover .kestrel-customise-swatch:checked { border-color: -st-accent-color; }
+.kestrel-customise-footer { spacing: 8px; }
+.kestrel-customise-grid { spacing: 8px; }
 .kestrel-customise-rows { min-width: 300px; }
 .kestrel-customise-line { spacing: 10px; }
-.kestrel-customise-choices { spacing: 2px; }
-.kestrel-customise-toggle:checked { border-color: transparent; background-color: fill(0.16); }
+.kestrel-customise-choices { spacing: 8px; }
+.kestrel-customise-popover .kestrel-customise-toggle:checked { border-color: transparent; background-color: fill(0.16); }
 .kestrel-customise-icon-button { width: 36px; height: 36px; border-radius: 999px; color: ink(0.8); transition-duration: $motion-tap; }
 .kestrel-customise-icon-button:hover { background-color: fill(0.1); color: ink(); }
 .kestrel-customise-icon-button:focus { box-shadow: inset 0 0 0 1px ink(0.35); }
 .kestrel-customise-glyph { padding: 8px; color: ink(0.85); }
 
-.kestrel-customise-strip-row { spacing: 2px; }
 .kestrel-customise-icon-sample { padding: 12px 10px; spacing: 5px; border-radius: 9px; background-color: fill(0.06); }
 
 .kestrel-customise-mini-screen { border-radius: 9px; background-color: fill(0.08); }
@@ -52,12 +56,10 @@
 .kestrel-customise-mini-picture { border-radius: 3px; background-color: fill(0.32); }
 .kestrel-customise-mini-icon { border-radius: 3px; background-color: fill(0.38); }
 
-.kestrel-customise-look { width: 58px; height: 22px; margin: 12px 4px; padding: 0 10px; spacing: 7px; border-radius: 999px; }
-.kestrel-customise-look-dot { width: 7px; height: 7px; margin: 7px 0; border-radius: 999px; background-color: ink(0.85); }
-.kestrel-customise-look-glass { background-color: fill(0.16); box-shadow: inset 0 0 0 1px ink(0.18); }
-.kestrel-customise-look-solid { background-color: paper(); }
-.kestrel-customise-look-accent { background-color: -st-accent-color; }
-.kestrel-customise-look-accent .kestrel-customise-look-dot { background-color: -st-accent-fg-color; }
+.kestrel-customise-mini-look-glass { border-radius: 3px; background-color: rgba(255, 255, 255, 0.3); box-shadow: inset 0 1px rgba(255, 255, 255, 0.45); }
+.kestrel-customise-mini-look-solid { border-radius: 3px; background-color: #1d1c1b; }
+.kestrel-customise-mini-look-accent { border-radius: 3px; background-color: -st-accent-color; }
+.kestrel-customise-mini-look-icon { border-radius: 2px; background-color: rgba(255, 255, 255, 0.9); }
 
 .kestrel-customise-icon-size { width: 46px; height: 46px; }
 .kestrel-customise-fonts { min-width: 220px; spacing: 2px; }
@@ -83,7 +85,6 @@
 .kestrel-customise-font-list { spacing: 2px; }
 .kestrel-customise-sheet-tools { spacing: 10px; }
 .kestrel-customise-cursor-tile { width: 96px; height: 64px; border-radius: 12px; background-color: fill(0.06); }
-.kestrel-customise-cursor-more { padding: 0 14px; margin: 0 0 0 4px; }
 .kestrel-customise-search { width: 220px; padding: 7px 12px; spacing: 8px; border-radius: 999px; color: ink(); background-color: fill(0.08); caret-color: ink(); selection-background-color: -st-accent-color; selected-color: -st-accent-fg-color; }
 .kestrel-customise-search:focus { background-color: fill(0.12); }
 .kestrel-customise-search StLabel.hint-text { color: ink(0.5); }

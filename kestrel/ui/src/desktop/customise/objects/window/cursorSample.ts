@@ -5,7 +5,8 @@ import { t } from '../../../../shared/i18n/index.js';
 import { arrowOf, cursorThemes, type CursorImage, type CursorTheme } from '../../../../shared/display/xcursor.js';
 import { deskBox } from '../../lift/lift.js';
 import { INTERFACE, settingsOf } from '../../look/settings.js';
-import { Choices, column, line } from '../../pictures.js';
+import { Choices, column, footer } from '../../pictures.js';
+import { moreButton } from '../../rows.js';
 import type { Editable, Options, Outline } from '../../selection/selection.js';
 import type { LiveWindow } from './liveWindow.js';
 
@@ -77,9 +78,7 @@ export class CursorSample implements Editable {
       sizes.sync(String(this.settings.get_int('cursor-size')));
     };
     sync();
-    const more = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-cursor-more', label: t('customise-more'), can_focus: true });
-    more.connect('clicked', this.library);
-    return { actor: column(line(choices.actor, more), sizes.actor), sync };
+    return { actor: column(choices.actor, sizes.actor, footer(moreButton(this.library))), sync };
   }
 
   sync(): void {

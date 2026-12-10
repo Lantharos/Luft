@@ -8,7 +8,7 @@ import {centerOf, click, drag, moveTo, press, pressButton, releaseButton, scroll
 import {gjs, repository, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {nextFrame, settled, waitUntil} from '../lib/wait.js';
-import {cancel, customising, deselect, eventually, inPopover, open, popover, require, tiles} from './lib/editor.js';
+import {cancel, closeSheet, customising, deselect, eventually, inPopover, inSheet, open, openMore, popover, require, tiles} from './lib/editor.js';
 
 const background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
 const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
@@ -254,16 +254,21 @@ async function colour() {
   await settled();
   await capture('customise-colour-dark');
   click(inPopover('Auto')!);
-  await eventually(() => shell.get_string('dark-schedule') === 'sunset' && shown(inPopover('Sunset to sunrise')), 'Auto switches at sunset and shows its schedule');
-  click(inPopover('Set hours')!);
-  await eventually(() => shell.get_string('dark-schedule') === 'custom' && shown(inPopover('Dark from')), 'set hours show when dark starts and ends');
+  await eventually(() => shell.get_string('dark-schedule') === 'sunset', 'Auto switches at sunset');
+  await openMore("Colour's More… shows Auto's schedule", 'customise-colour-more');
+  require(shown(inSheet('Sunset to sunrise')), 'Auto switches at sunset and shows its schedule');
+  click(inSheet('Set hours')!);
+  await eventually(() => shell.get_string('dark-schedule') === 'custom' && shown(inSheet('Dark from')), 'set hours show when dark starts and ends');
   const from = shell.get_double('dark-schedule-from');
-  click(labelled('Later', inPopover('Dark from')!.get_parent()!)!);
+  click(labelled('Later', inSheet('Dark from')!.get_parent()!)!);
   await eventually(() => shell.get_double('dark-schedule-from') === (from + 0.5) % 24, 'dark starts half an hour later');
   await settled();
   await capture('customise-colour-auto');
+  await closeSheet();
+  click(labelled('Colour', customising()!)!);
+  await eventually(() => !!inPopover('Dark'), 'Colour opens again');
   click(inPopover('Dark')!);
-  await eventually(() => shell.get_string('dark-schedule') === 'off' && !shown(inPopover('Dark from')), 'choosing a style turns the schedule off');
+  await eventually(() => shell.get_string('dark-schedule') === 'off', 'choosing a style turns the schedule off');
   click(inPopover('Custom colour')!);
   const hue = () => existing('kestrel-customise-hue', popover()!);
   await eventually(() => shell.get_string('accent') === 'custom' && shown(hue()), 'a custom colour shows its hues');

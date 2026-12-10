@@ -39,6 +39,7 @@ export class Sheet {
   place(room: Area): void {
     const width = Math.min(room.width, WIDTH * scaleFactor());
     const tallest = room.height * HEIGHT;
+    if (this.fitted) this.actor.height = -1;
     const height = Math.round(this.fitted ? Math.min(this.actor.get_preferred_height(width)[1], tallest) : tallest);
     this.actor.set_size(Math.round(width), height);
     this.actor.set_position(Math.round(room.x + (room.width - width) / 2), Math.round(room.y + (room.height - height) / 2));

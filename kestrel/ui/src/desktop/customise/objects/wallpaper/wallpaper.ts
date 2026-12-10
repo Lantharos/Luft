@@ -8,26 +8,25 @@ import type { Monitor } from '../../../../core/stage/layout.js';
 import { isDark } from '../../../../shared/display/scheme.js';
 import { t } from '../../../../shared/i18n/index.js';
 import { BACKGROUND, KESTREL, settingsOf } from '../../look/settings.js';
-import { Choices, column, iconButton, line, SCREEN, shape } from '../../pictures.js';
+import { Choices, column, footer, iconButton, SCREEN, shape, SMALL } from '../../pictures.js';
 import type { Editable, Gesture, Options, Outline, Shown } from '../../selection/selection.js';
 import type { Area } from '../../toolbar.js';
 import { collectionOf, setWallpaper, shownWallpaper, thumbnailOf, wallpapersIn } from '../../wallpapers.js';
-import { ShuffleChoices } from './shuffle.js';
+import { shuffleToggle } from './shuffle.js';
 
-const TILE = { width: 96, height: 60, radius: 10, cover: true };
-const SHOWN = 5;
+const SHOWN = 3;
 const STEP = 0.002;
 
 type Fit = 'zoom' | 'scaled' | 'centered' | 'stretched' | 'wallpaper' | 'spanned';
 
-const { width: W, height: H } = SCREEN;
+const { width: W, height: H } = SMALL;
 const FITS: [Fit, () => St.Widget[], string][] = [
   ['zoom', () => [shape('kestrel-customise-mini-picture', 0, 0, W, H)], 'customise-wallpaper-fill'],
-  ['scaled', () => [shape('kestrel-customise-mini-picture', 12, 0, W - 24, H)], 'customise-wallpaper-fit'],
-  ['centered', () => [shape('kestrel-customise-mini-picture', 22, 12, W - 44, H - 24)], 'customise-wallpaper-center'],
-  ['stretched', () => [shape('kestrel-customise-mini-picture', 0, 0, W, H), shape('kestrel-customise-mini-icon kestrel-customise-mini-oval', 8, H / 2 - 6, W - 16, 12)], 'customise-wallpaper-stretch'],
-  ['wallpaper', () => [0, 1].flatMap(row => [0, 1, 2].map(col => shape('kestrel-customise-mini-picture', 2 + col * 23, 2 + row * 22, 22, 20))), 'customise-wallpaper-tile'],
-  ['spanned', () => [shape('kestrel-customise-mini-picture', 0, 8, W / 2 - 2, H - 16), shape('kestrel-customise-mini-picture', W / 2 + 2, 8, W / 2 - 2, H - 16)], 'customise-wallpaper-span'],
+  ['scaled', () => [shape('kestrel-customise-mini-picture', 8, 0, W - 16, H)], 'customise-wallpaper-fit'],
+  ['centered', () => [shape('kestrel-customise-mini-picture', 14, 8, W - 28, H - 16)], 'customise-wallpaper-center'],
+  ['stretched', () => [shape('kestrel-customise-mini-picture', 0, 0, W, H), shape('kestrel-customise-mini-icon kestrel-customise-mini-oval', 6, H / 2 - 4, W - 12, 8)], 'customise-wallpaper-stretch'],
+  ['wallpaper', () => [0, 1].flatMap(row => [0, 1, 2].map(col => shape('kestrel-customise-mini-picture', 1 + col * 16, 1 + row * 15, 14, 13))), 'customise-wallpaper-tile'],
+  ['spanned', () => [shape('kestrel-customise-mini-picture', 0, 5, W / 2 - 1, H - 10), shape('kestrel-customise-mini-picture', W / 2 + 1, 5, W / 2 - 1, H - 10)], 'customise-wallpaper-span'],
 ];
 
 function fitPicture(drawn: St.Widget[]): St.Widget {
@@ -100,18 +99,20 @@ export class WallpaperEditable implements Editable {
   }
 
   options(): Options {
-    const row = new St.BoxLayout({ style_class: 'kestrel-customise-strip-row' });
+    const row = new St.BoxLayout({ style_class: 'kestrel-customise-choices' });
     const tiles = new Map<string, St.Button>();
-    for (const file of wallpapersIn(collectionOf(Gio.File.new_for_uri(shownWallpaper()))).slice(0, SHOWN)) {
-      const picture = new Picture(TILE);
+    const shown = Gio.File.new_for_uri(shownWallpaper());
+    const others = wallpapersIn(collectionOf(shown)).filter(file => !file.equal(shown));
+    for (const file of [shown, ...others].slice(0, SHOWN)) {
+      const picture = new Picture(SCREEN);
       const tile = choice(picture.actor);
       tile.accessible_name = file.get_basename()!.replace(/\.[^.]+$/, '');
       tile.connect('clicked', () => setWallpaper(file));
       tiles.set(file.get_uri(), tile);
       row.add_child(tile);
-      void thumbnailOf(file, TILE).then(thumbnail => thumbnail && picture.show(thumbnail));
+      void thumbnailOf(file, SCREEN).then(thumbnail => thumbnail && picture.show(thumbnail));
     }
-    const morePicture = new Picture(TILE).actor;
+    const morePicture = new Picture(SCREEN).actor;
     morePicture.layout_manager = new Clutter.BinLayout();
     morePicture.add_child(new St.Label({ style_class: 'kestrel-customise-more-label', text: t('customise-more'), x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER }));
     const more = choice(morePicture);
@@ -121,7 +122,7 @@ export class WallpaperEditable implements Editable {
     const fits = new Choices<Fit>(FITS.map(([fit, drawn, name]) => [fit, fitPicture(drawn()), t(name)]), fit => this.background.set_string('picture-options', fit));
     const icons = iconButton('user-desktop-symbolic', t('customise-desktop-icons'), () => this.host.icons.toggle());
     icons.add_style_class_name('kestrel-customise-toggle');
-    const shuffle = new ShuffleChoices();
+    const shuffle = shuffleToggle();
     const sync = () => {
       const uri = shownWallpaper();
       for (const [shown, tile] of tiles) tile.checked = shown === uri;
@@ -131,6 +132,6 @@ export class WallpaperEditable implements Editable {
     };
     sync();
     const file = iconButton('document-open-symbolic', t('customise-wallpaper-file'), () => this.host.choosePicture());
-    return { actor: column(row, line(fits.actor, file, icons, shuffle.toggle), shuffle.rows), sync };
+    return { actor: column(row, fits.actor, footer(file, icons, shuffle.actor)), sync };
   }
 }

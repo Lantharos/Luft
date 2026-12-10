@@ -6,19 +6,20 @@ import { namedChoice, Picture } from '../../../auth/lockScreen/editor/pages/tile
 import type { Colors } from '../../../appearance/palette.js';
 import { t } from '../../../shared/i18n/index.js';
 import { BACKGROUND, INTERFACE, KESTREL, settingsOf } from '../look/settings.js';
+import { SCREEN } from '../pictures.js';
 import { thumbnailOf } from '../wallpapers.js';
 
 export type Style = 'light' | 'dark' | 'black' | 'auto';
 export type StyleColors = Record<Exclude<Style, 'auto'>, Colors>;
 
-const TILE = { width: 96, height: 60, radius: 10, cover: true };
-const WINDOW = { width: 50, height: 34 };
+const TILE = SCREEN;
+const WINDOW = { width: 42, height: 28 };
 const NAMES: Record<Style, string> = { light: 'customise-light', dark: 'customise-dark', black: 'customise-pure-black', auto: 'customise-auto' };
 const WINDOWS: Record<Style, [Exclude<Style, 'auto'>, number, number][]> = {
-  light: [['light', 23, 13]],
-  dark: [['dark', 23, 13]],
-  black: [['black', 23, 13]],
-  auto: [['light', 12, 8], ['dark', 34, 18]],
+  light: [['light', 19, 11]],
+  dark: [['dark', 19, 11]],
+  black: [['black', 19, 11]],
+  auto: [['light', 10, 6], ['dark', 28, 16]],
 };
 
 export function styleOf(): Style {
@@ -41,9 +42,9 @@ export function chooseStyle(style: Style): void {
 
 class MiniWindow {
   readonly actor = new St.Widget({ style_class: 'kestrel-customise-mini-window', width: WINDOW.width, height: WINDOW.height });
-  private readonly title = new St.Widget({ style_class: 'kestrel-customise-mini-title', x: 6, y: 7, width: 22, height: 3 });
-  private readonly line = new St.Widget({ style_class: 'kestrel-customise-mini-title', x: 6, y: 13, width: 32, height: 3 });
-  private readonly button = new St.Widget({ style_class: 'kestrel-customise-mini-button', x: 6, y: 23, width: 16, height: 6 });
+  private readonly title = new St.Widget({ style_class: 'kestrel-customise-mini-title', x: 5, y: 6, width: 18, height: 3 });
+  private readonly line = new St.Widget({ style_class: 'kestrel-customise-mini-title', x: 5, y: 11, width: 26, height: 3 });
+  private readonly button = new St.Widget({ style_class: 'kestrel-customise-mini-button', x: 5, y: 19, width: 13, height: 5 });
 
   constructor(x: number, y: number) {
     this.actor.set_position(x, y);

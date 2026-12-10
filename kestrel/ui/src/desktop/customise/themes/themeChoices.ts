@@ -1,11 +1,12 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import { namedChoice, Picture } from '../../../auth/lockScreen/editor/pages/tiles.js';
 import { isDark } from '../../../shared/display/scheme.js';
 import { t } from '../../../shared/i18n/index.js';
-import { column, line } from '../pictures.js';
+import { column, footer, iconButton, SCREEN } from '../pictures.js';
 import { textButton } from '../rows.js';
 import type { Options } from '../selection/selection.js';
 import { thumbnailOf } from '../wallpapers.js';
@@ -14,7 +15,10 @@ import { Unreadable } from './tar.js';
 import { NameTheme } from './nameTheme.js';
 import { allThemes, applyTheme, deleteTheme, duplicateTheme, pictureOf, renameTheme, saveTheme, updateTheme, wornTheme, type Theme } from './store.js';
 
-const TILE = { width: 96, height: 60, radius: 10, cover: true };
+const TILE = SCREEN;
+const COLUMNS = 4;
+const ROWS_SHOWN = 2;
+const ROW = 30;
 
 /** Asks for a file out of the way of the editor, or nothing once customising has ended meanwhile. */
 export type AskFile = (method: 'OpenFile' | 'SaveFile', title: string, options: Record<string, GLib.Variant>) => Promise<string | null>;
@@ -24,9 +28,10 @@ const filters = () => ({ filters: new GLib.Variant('a(sa(us))', [[t('customise-t
 /** Every theme to put on at once, keeping how everything looks now as a theme, and looking after the theme that's on. */
 export class ThemeChoices implements Options {
   readonly actor = new St.Bin({ style_class: 'kestrel-customise-themes' });
-  private readonly row = new St.BoxLayout({ style_class: 'kestrel-customise-choices' });
-  private readonly actions = line();
-  private readonly body = column(this.row, this.actions);
+  private readonly grid = new St.BoxLayout({ style_class: 'kestrel-customise-grid', orientation: Clutter.Orientation.VERTICAL });
+  private readonly scroll = new St.ScrollView({ style_class: 'kestrel-customise-grid-scroll', child: this.grid, hscrollbar_policy: St.PolicyType.NEVER, overlay_scrollbars: true });
+  private readonly actions = footer();
+  private readonly body = column(this.scroll, this.actions);
   private readonly tiles = new Map<string, St.Button>();
   private listed: Theme[] = [];
   private shownActions = '';
@@ -39,8 +44,9 @@ export class ThemeChoices implements Options {
   private list(): void {
     this.actor.set_child(this.body);
     this.listed = allThemes();
-    this.row.destroy_all_children();
+    this.grid.destroy_all_children();
     this.tiles.clear();
+    const tiles: St.Button[] = [];
     for (const theme of this.listed) {
       const picture = new Picture(TILE);
       const uri = pictureOf(theme, isDark());
@@ -48,10 +54,17 @@ export class ThemeChoices implements Options {
       const tile = namedChoice(picture.actor, theme.name);
       tile.connect('clicked', () => applyTheme(theme));
       this.tiles.set(theme.id, tile);
-      this.row.add_child(tile);
+      tiles.push(tile);
     }
-    this.row.add_child(this.extra('list-add-symbolic', t('customise-save-theme'), () => this.name('', t('customise-save'), name => saveTheme(name))));
-    this.row.add_child(this.extra('document-open-symbolic', t('customise-theme-import'), () => void this.import()));
+    tiles.push(this.extra('list-add-symbolic', t('customise-save'), () => this.name('', t('customise-save'), name => saveTheme(name))));
+    tiles.push(this.extra('document-open-symbolic', t('customise-import'), () => void this.import()));
+    for (let start = 0; start < tiles.length; start += COLUMNS) {
+      const row = new St.BoxLayout({ style_class: 'kestrel-customise-choices' });
+      for (const tile of tiles.slice(start, start + COLUMNS)) row.add_child(tile);
+      this.grid.add_child(row);
+    }
+    this.scroll.vscrollbar_policy = tiles.length > COLUMNS * ROWS_SHOWN ? St.PolicyType.AUTOMATIC : St.PolicyType.NEVER;
+    this.scroll.style = tiles.length > COLUMNS * ROWS_SHOWN ? `max-height: ${ROWS_SHOWN * (TILE.height + ROW)}px;` : '';
     this.shownActions = '';
     this.sync();
   }
@@ -109,15 +122,18 @@ export class ThemeChoices implements Options {
     if (key === this.shownActions) return;
     this.shownActions = key;
     this.actions.destroy_all_children();
+    const remove = this.deleting
+      ? textButton(t('customise-theme-delete-sure'), () => this.delete(theme))
+      : iconButton('user-trash-symbolic', t('customise-theme-delete'), () => this.delete(theme));
     const buttons = [
       ...theme.user && changed ? [textButton(t('customise-theme-update'), () => updateTheme(theme))] : [],
-      ...theme.user ? [textButton(t('customise-theme-rename'), () => this.name(theme.name, t('customise-theme-rename'), name => renameTheme(theme, name)))] : [],
-      textButton(t('customise-theme-duplicate'), () => {
+      ...theme.user ? [iconButton('document-edit-symbolic', t('customise-theme-rename'), () => this.name(theme.name, t('customise-theme-rename'), name => renameTheme(theme, name)))] : [],
+      iconButton('edit-copy-symbolic', t('customise-theme-duplicate'), () => {
         duplicateTheme(theme, t('customise-theme-copy', { name: theme.name }));
         this.list();
       }),
-      textButton(t('customise-theme-export'), () => void this.export(theme)),
-      ...theme.user ? [textButton(t(this.deleting ? 'customise-theme-delete-sure' : 'customise-theme-delete'), () => this.delete(theme))] : [],
+      iconButton('document-send-symbolic', t('customise-theme-export'), () => void this.export(theme)),
+      ...theme.user ? [remove] : [],
     ];
     for (const button of buttons) this.actions.add_child(button);
   }

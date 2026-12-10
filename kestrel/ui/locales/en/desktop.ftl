@@ -155,7 +155,6 @@ widgets-menu-remove = Remove widget
 # Screen-reader label of the button on a widget while editing.
 widgets-remove = Remove { $name }
 # The two looks of widgets while editing: on glass tiles, or text straight on the wallpaper.
-widgets-look = Look
 widgets-look-glass = Glass
 widgets-look-plain = Plain
 widgets-search = Search widgets
@@ -404,6 +403,7 @@ customise-colour = Colour
 customise-pure-black = Pure black
 # Style that switches between light and dark on a schedule.
 customise-auto = Auto
+customise-app-icons = App icons
 customise-schedule-sunset = Sunset to sunrise
 customise-schedule-custom = Set hours
 customise-dark-from = Dark from
@@ -426,7 +426,6 @@ customise-accent-custom = Custom colour
 # Slider that picks the custom accent colour's hue.
 customise-hue = Hue
 customise-add-widget = Add widget
-customise-save-theme = Save as theme
 customise-theme-name = Theme name
 customise-save = Save
 # The title of the sample window that stands in for every app's while customising.
@@ -508,6 +507,7 @@ customise-glass-maris = Maris
 customise-glass-niko = Niko
 customise-glass-rina = Rina
 customise-glass-frost = Frost
+customise-glass-widgets = Widgets
 customise-glass-see-through = See-through windows
 customise-glass-blurs = Blur
 customise-glass-wallpaper-only = Blur only the wallpaper
@@ -540,6 +540,7 @@ customise-notifications = Notifications
 customise-lock-notifications = Show notifications
 customise-lock-notification-content = Show what they say
 customise-theme-import = Import a theme
+customise-import = Import
 customise-theme-files = Luft themes
 customise-theme-update = Update
 customise-theme-rename = Rename

@@ -11,8 +11,7 @@ import { taskbarArrangement } from '../../../panel/preferences/arrangement.js';
 import { scaleFactor } from '../../../widgets/core/sizes.js';
 import { deskBox } from '../../lift/lift.js';
 import { KESTREL, settingsOf } from '../../look/settings.js';
-import type { GlassHost } from '../../glass/glassChoices.js';
-import { Choices, column, line, miniScreen, SCREEN, shape } from '../../pictures.js';
+import { Choices, column, footer, miniScreen, SCREEN, shape } from '../../pictures.js';
 import { moreButton, textButton } from '../../rows.js';
 import { areaOf, union, type Editable, type Gesture, type Options, type Outline, type Shown } from '../../selection/selection.js';
 import type { Area } from '../../toolbar.js';
@@ -37,10 +36,13 @@ const LOOKS: Record<Look, string> = {
   glass: 'customise-taskbar-glass', solid: 'customise-taskbar-solid', transparent: 'customise-taskbar-transparent', accent: 'customise-taskbar-accent',
 };
 
+const BAR = { x: 10, height: 9, icon: 5 };
+
 function lookPicture(look: Look): St.Widget {
-  const pill = new St.BoxLayout({ style_class: `kestrel-customise-look kestrel-customise-look-${look}`, y_align: Clutter.ActorAlign.CENTER });
-  for (let dot = 0; dot < 3; dot++) pill.add_child(new St.Widget({ style_class: 'kestrel-customise-look-dot' }));
-  return pill;
+  const top = H - BAR.height - 4;
+  const bar = look === 'transparent' ? [] : [shape(`kestrel-customise-mini-look-${look}`, BAR.x, top, W - BAR.x * 2, BAR.height)];
+  const icons = [0, 1, 2].map(index => shape('kestrel-customise-mini-look-icon', W / 2 - 12 + index * 9, top + (BAR.height - BAR.icon) / 2, BAR.icon, BAR.icon));
+  return miniScreen(...bar, ...icons);
 }
 
 const overlaps = (a: Area, b: Area) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -58,7 +60,7 @@ export class TaskbarEditable implements Editable {
   private picked = false;
 
   constructor(private readonly panels: PanelSet, private readonly monitor: Monitor, layer: St.Widget, announcer: St.Widget,
-    private readonly glass: GlassHost, private readonly more: () => void) {
+    private readonly more: () => void) {
     this.arranging = new Arranging(panels, monitor, layer, announcer);
     this.handle.add_child(this.pill);
     const unwatch = watchTaskbarShapes(() => this.placeHandle());
@@ -72,6 +74,11 @@ export class TaskbarEditable implements Editable {
 
   private get edge(): Edge {
     return mainEdge(taskbarArrangement.current);
+  }
+
+  anchor(x: number, y: number): Area {
+    const islands = this.outlines().map(areaOf);
+    return islands.find(island => x >= island.x && x < island.x + island.width && y >= island.y && y < island.y + island.height) ?? union(islands)!;
   }
 
   outlines(): Outline[] {
@@ -198,16 +205,13 @@ export class TaskbarEditable implements Editable {
       style => this.settings.set_string('taskbar-style', style));
     const looks = new Choices<Look>((Object.entries(LOOKS) as [Look, string][]).map(([look, name]) => [look, lookPicture(look), t(name)]),
       look => this.settings.set_string('taskbar-look', look));
-    const glass = this.glass.choices('taskbar');
     const sync = () => {
       styles.sync(this.settings.get_string('taskbar-style') as Style);
       looks.sync(this.settings.get_string('taskbar-look') as Look);
-      glass.actor.visible = this.settings.get_string('taskbar-look') === 'glass';
-      glass.sync();
     };
     sync();
     const reset = textButton(t('customise-taskbar-reset'), () => this.arranging.resetToDefault());
-    return { actor: column(styles.actor, looks.actor, glass.actor, line(reset, moreButton(this.more))), sync };
+    return { actor: column(styles.actor, looks.actor, footer(reset, moreButton(this.more))), sync };
   }
 
   sync(): void {

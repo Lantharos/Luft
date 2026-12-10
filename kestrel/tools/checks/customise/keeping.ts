@@ -38,6 +38,7 @@ async function fits() {
 async function wallpaperTheme() {
   click(inPopover('More…')!);
   await waitUntil(sheet, 'More… opens every wallpaper');
+  await settled();
   click(inSheet('Theme from this wallpaper')!);
   const name = await waitUntil(() => firstStyled('kestrel-customise-name', sheet()!), 'making a theme from the wallpaper asks for its name');
   (name as St.Entry).text = 'Dune';

@@ -35,6 +35,7 @@ import { CornerKnob } from './objects/window/cornerKnob.js';
 import { CursorSample } from './objects/window/cursorSample.js';
 import { LiveWindow } from './objects/window/liveWindow.js';
 import { ColourChoices, type ColourSource } from './colour/colourChoices.js';
+import { colourSheet } from './colour/colourSheet.js';
 import { LockNotifications } from './lock/lockNotifications.js';
 import { Floating, type FloatingKind } from './selection/floating.js';
 import { Selection, type Options } from './selection/selection.js';
@@ -121,7 +122,7 @@ export class Customise {
       getMore: () => this.toSettings('appearance/cursors'),
       showFolder: () => this.showCursorFolder(),
     })));
-    this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer, this.glass, () => this.openSheet(taskbarSheet()));
+    this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer, () => this.openSheet(taskbarSheet(this.glass)));
     const desktop = settingsOf(DESKTOP);
     this.wallpaper = new WallpaperEditable(this.monitor, {
       button: this.wallpaperButton.actor,
@@ -144,7 +145,7 @@ export class Customise {
       this.pointer,
       this.window,
       this.taskbar,
-      new DesktopIconsEditable(host.desktopIcons),
+      new DesktopIconsEditable(host.desktopIcons, sheet => this.openSheet(sheet)),
       this.wallpaper,
     ], { controls: this.controls, cursor: this.layer, toScreen: area => this.lift.toScreen(area), room: () => this.room() });
     this.switcher.actor.y_align = Clutter.ActorAlign.CENTER;
@@ -161,7 +162,7 @@ export class Customise {
     this.editing = host.editWidgets({ parent: this.surfaces, tools: this.controls, toDesk: (x, y) => this.lift.toDesk(x, y), pickerArea: () => this.room(),
       avoided: () => this.window.actor.visible ? [deskBox(this.window.actor)] : [],
       stepAside: () => this.stepAside(),
-      glassChoices: () => this.glass.choices('widgets').actor,
+      glassMore: () => this.glass.more(),
       showOptions: (content, beside) => this.floating.open('widget', content, () => {
         const area = beside();
         return area && this.lift.toScreen(area);
@@ -240,7 +241,7 @@ export class Customise {
   }
 
   private toggleColour(): void {
-    this.toggleFloating('colour', this.colourButton, () => new ColourChoices(this.host.colours));
+    this.toggleFloating('colour', this.colourButton, () => new ColourChoices(this.host.colours, () => this.openSheet(colourSheet(() => this.host.colours.accent()))));
   }
 
   private toggleThemes(): void {
@@ -326,6 +327,7 @@ export class Customise {
   private openSheet(sheet: Sheet): void {
     this.closeSheet();
     this.selection.select(null);
+    this.floating.close();
     this.sheet = sheet;
     this.controls.add_child(sheet.actor);
     sheet.place(this.room());

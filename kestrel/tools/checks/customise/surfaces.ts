@@ -1,6 +1,7 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 
-import {existing, labelled} from '../lib/actors.js';
+import {existing} from '../lib/actors.js';
 import {centerOf, click} from '../lib/input/input.js';
 import {gjs, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
@@ -10,11 +11,23 @@ import {cancel, closeSheet, deselect, eventually, inPopover, inSheet, open, open
 const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
 const glass = new Gio.Settings({schema_id: 'com.lantharos.kestrel.glass'});
 const glassKeys = ['taskbar', 'surfaces', 'windows', 'see-through', 'blurs'];
-const remembered = () => [...glassKeys.map(key => glass.get_string(key)), shell.get_string('gust-look'), shell.get_boolean('taskbar-badges'), shell.get_boolean('gust-pin-new-apps'), shell.get_string('search-web-engine')].join();
+const remembered = () => [...glassKeys.map(key => glass.get_string(key)), shell.get_string('gust-look'), shell.get_string('taskbar-look'), shell.get_boolean('taskbar-badges'), shell.get_boolean('gust-pin-new-apps'), shell.get_string('search-web-engine')].join();
+
+function beside(target: Clutter.Actor): boolean {
+  const [x, y] = target.get_transformed_position();
+  const [width, height] = target.get_transformed_size();
+  const [left, top] = popover()!.get_transformed_position();
+  const [across, down] = popover()!.get_transformed_size();
+  const reach = 24;
+  return left < x + width + reach && left + across > x - reach && top < y + height + reach && top + down > y - reach;
+}
 
 async function windowGlass() {
-  click(centerOf(existing('kestrel-customise-window')));
+  const window = existing('kestrel-customise-window');
+  click(centerOf(window));
   await eventually(() => inPopover('Rina'), 'picking the app offers the glass windows are made of');
+  await settled();
+  require(beside(window), "the window's popover opens beside the window");
   click(inPopover('Maris')!);
   await eventually(() => glass.get_string('windows') === 'maris', 'Maris makes windows of Maris glass');
   require(!inPopover('Frost')?.mapped, 'frost is only offered for Rina');
@@ -35,12 +48,16 @@ async function taskbarMore() {
   const panel = existing('kestrel-panel');
   const [x, y] = panel.get_transformed_position();
   click([x + 4, y + panel.get_transformed_size()[1] / 2]);
-  await eventually(() => inPopover('Glass') && inPopover('Niko')?.mapped, "the taskbar's glass shows while it's made of glass");
-  click(inPopover('Niko')!);
-  await eventually(() => glass.get_string('taskbar') === 'niko', 'the taskbar takes the glass picked');
-  click(inPopover('Solid')!);
-  await eventually(() => !inPopover('Niko')?.mapped, 'and its glass goes away once it is solid');
+  await eventually(() => inPopover('Solid'), 'picking the taskbar offers where it sits and how it looks');
+  await settled();
+  require(beside(panel), "the taskbar's popover opens beside the taskbar");
+  await capture('customise-taskbar');
+  click(inPopover('Glass')!);
+  await eventually(() => shell.get_string('taskbar-look') === 'glass', 'the taskbar can be made of glass');
+  await settled();
   await openMore("More… opens the taskbar's rarer options", 'customise-taskbar-more');
+  click(inSheet('Niko')!);
+  await eventually(() => glass.get_string('taskbar') === 'niko', 'the taskbar takes the glass picked');
   const badges = shell.get_boolean('taskbar-badges');
   click(inSheet('Badges on app icons')!);
   await eventually(() => shell.get_boolean('taskbar-badges') !== badges, 'badges can be turned off');
@@ -61,10 +78,10 @@ async function gust() {
   await eventually(() => glass.get_string('surfaces') === 'luca', "and Gust's glass changes with it");
   await settled();
   await capture('customise-gust');
-  const pinNew = shell.get_boolean('gust-pin-new-apps');
-  click(labelled('Pin new apps', popover()!)!);
-  await eventually(() => shell.get_boolean('gust-pin-new-apps') !== pinNew, 'new apps can be left unpinned');
   await openMore("Gust's More… opens a sheet", 'customise-gust-more');
+  const pinNew = shell.get_boolean('gust-pin-new-apps');
+  click(inSheet('Pin new apps')!);
+  await eventually(() => shell.get_boolean('gust-pin-new-apps') !== pinNew, 'new apps can be left unpinned');
   click(inSheet('Kagi')!);
   await eventually(() => shell.get_string('search-web-engine') === 'kagi', 'which chooses where Gust searches the web');
   await closeSheet();

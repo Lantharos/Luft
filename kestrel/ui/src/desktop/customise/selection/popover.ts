@@ -6,14 +6,14 @@ import { animateActor, Curve, Duration, Spring, stillMotion } from '../../../sha
 import { scaleFactor } from '../../widgets/core/sizes.js';
 import type { Area } from '../toolbar.js';
 
-const GAP = 14;
+const GAP = 12;
 const SHIFT = 10;
 
 type Side = 'below' | 'above' | 'right' | 'left';
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
-/** The small glass beside a picked thing holding its options, kept inside the lifted desktop and clear of what it's for. */
+/** The small glass beside a picked thing holding its options, on whichever side keeps it most centred on it, inside the lifted desktop and clear of what it's for. */
 export class Popover {
   readonly actor = new St.Bin({ name: 'kestrel-customise-popover', style_class: 'kestrel-customise-popover', reactive: true, opacity: 0 });
   private side: Side = 'below';
@@ -38,10 +38,15 @@ export class Popover {
     const fits = ([x, y]: [number, number], side: Side) => side === 'below' || side === 'above'
       ? y >= room.y && y + height <= room.y + room.height
       : x >= room.x && x + width <= room.x + room.width;
-    const sides = Object.keys(spots) as Side[];
-    this.side = sides.find(side => fits(spots[side], side)) ?? 'below';
-    const [x, y] = this.side === 'below' && !fits(spots.below, 'below') ? [middle.x, anchor.y + gap] : spots[this.side];
-    this.actor.set_position(Math.round(clamp(x, room.x, room.x + room.width - width)), Math.round(clamp(y, room.y, room.y + room.height - height)));
+    const inside = ([x, y]: [number, number]): [number, number] => [clamp(x, room.x, room.x + room.width - width), clamp(y, room.y, room.y + room.height - height)];
+    const offCentre = (spot: [number, number]) => {
+      const [x, y] = inside(spot);
+      return Math.abs(x - spot[0]) + Math.abs(y - spot[1]);
+    };
+    const sides = (Object.keys(spots) as Side[]).filter(side => fits(spots[side], side));
+    this.side = sides.reduce<Side | null>((best, side) => best && offCentre(spots[best]) <= offCentre(spots[side]) ? best : side, null) ?? 'below';
+    const [x, y] = inside(sides.length ? spots[this.side] : [middle.x, anchor.y + gap]);
+    this.actor.set_position(Math.round(x), Math.round(y));
   }
 
   private get away(): [number, number] {

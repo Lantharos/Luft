@@ -4,6 +4,7 @@ import St from 'gi://St';
 
 import { choice, Picture, Segments } from '../../../auth/lockScreen/editor/pages/tiles.js';
 import { t } from '../../../shared/i18n/index.js';
+import { ShuffleRows } from '../objects/wallpaper/shuffle.js';
 import { textButton } from '../rows.js';
 import { NameTheme } from '../themes/nameTheme.js';
 import { applyTheme, themeFromWallpaper, type WallpaperLook } from '../themes/store.js';
@@ -17,7 +18,7 @@ const SLOTS: [Slot, string][] = [['both', 'customise-wallpaper-both'], ['light',
 
 const nameOf = (uri: string) => Gio.File.new_for_uri(uri).get_basename()!.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
 
-/** Every wallpaper there is, collection by collection, set for both styles or only the light or the dark one, and a theme made from today's. */
+/** Every wallpaper there is, collection by collection, set for both styles or only the light or the dark one, shuffling them, and a theme made from today's. */
 export function wallpaperLibrary(chosen: () => void, wallpaperLook: () => WallpaperLook): Sheet {
   let slot: Slot = 'both';
   const tiles = new Map<string, St.Button>();
@@ -33,6 +34,8 @@ export function wallpaperLibrary(chosen: () => void, wallpaperLook: () => Wallpa
   slots.actor.y_align = Clutter.ActorAlign.CENTER;
   slots.sync(slot);
   const list = new St.BoxLayout({ style_class: 'kestrel-customise-sheet-list', orientation: Clutter.Orientation.VERTICAL });
+  const shuffle = new ShuffleRows();
+  list.add_child(shuffle.actor);
   for (const { name, folder } of collections()) {
     const wallpapers = wallpapersIn(folder);
     if (!wallpapers.length) continue;
@@ -66,5 +69,5 @@ export function wallpaperLibrary(chosen: () => void, wallpaperLook: () => Wallpa
   };
   header.add_child(slots.actor);
   header.add_child(textButton(t('customise-wallpaper-theme'), naming));
-  return new Sheet(t('customise-wallpapers'), list, { header });
+  return new Sheet(t('customise-wallpapers'), list, { header, sync: () => shuffle.sync() });
 }

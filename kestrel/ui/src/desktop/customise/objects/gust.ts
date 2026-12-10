@@ -5,8 +5,8 @@ import { t } from '../../../shared/i18n/index.js';
 import { scaleFactor } from '../../widgets/core/sizes.js';
 import type { GlassHost } from '../glass/glassChoices.js';
 import { KESTREL, settingsOf } from '../look/settings.js';
-import { Choices, column, miniScreen, SCREEN, shape } from '../pictures.js';
-import { moreButton, SwitchRow } from '../rows.js';
+import { Choices, column, footer, miniScreen, SCREEN, shape } from '../pictures.js';
+import { moreButton } from '../rows.js';
 import { areaOf, type Editable, type Gesture, type Options, type Outline } from '../selection/selection.js';
 
 type Look = 'panel' | 'palette';
@@ -22,7 +22,7 @@ const LOOKS: [Look, () => St.Widget[], string][] = [
 const within = (area: { x: number; y: number; width: number; height: number }, x: number, y: number) =>
   x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
 
-/** Gust, picked on its button: how it opens, its glass, whether new apps join the pinned ones, and where it searches the web. Dragging the button carries it along the taskbar. */
+/** Gust, picked on its button: how it opens and its glass, with whether new apps join the pinned ones and where it searches the web behind More…. Dragging the button carries it along the taskbar. */
 export class GustEditable implements Editable {
   readonly cursor = Clutter.CursorType.POINTER;
   private readonly settings = settingsOf(KESTREL);
@@ -42,17 +42,11 @@ export class GustEditable implements Editable {
   options(): Options {
     const looks = new Choices<Look>(LOOKS.map(([look, drawn, name]) => [look, miniScreen(...drawn()), t(name)]), look => this.settings.set_string('gust-look', look));
     const glass = this.glass.choices('surfaces');
-    const pinNew = new SwitchRow(t('customise-gust-pin-new'), () => this.settings.get_boolean('gust-pin-new-apps'), on => this.settings.set_boolean('gust-pin-new-apps', on));
-    const shown = new SwitchRow(t('customise-gust-button'), () => this.settings.get_boolean('taskbar-gust-button'), on => this.settings.set_boolean('taskbar-gust-button', on));
     const sync = () => {
       looks.sync(this.settings.get_string('gust-look') as Look);
       glass.sync();
-      pinNew.sync();
-      shown.sync();
     };
     sync();
-    const more = moreButton(this.more);
-    more.x_align = Clutter.ActorAlign.END;
-    return { actor: column(looks.actor, glass.actor, pinNew.actor, shown.actor, more), sync };
+    return { actor: column(looks.actor, glass.actor, footer(moreButton(this.more))), sync };
   }
 }

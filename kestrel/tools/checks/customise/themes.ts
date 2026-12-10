@@ -28,8 +28,8 @@ export async function run() {
   await open();
   try {
     click(labelled('Themes', existing('kestrel-customise-toolbar'))!);
-    await eventually(() => inPopover('Save as theme'), 'Themes offers to keep how everything looks');
-    click(inPopover('Save as theme')!);
+    await eventually(() => inPopover('Save'), 'Themes offers to keep how everything looks');
+    click(inPopover('Save')!);
     await name('Harbour');
     await eventually(() => named('Harbour') && inPopover('Rename'), 'a kept theme joins the themes, with what can be done to it');
     await settled();

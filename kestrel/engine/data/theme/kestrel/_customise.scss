@@ -25,6 +25,8 @@
 .kestrel-customise-switch-row { padding: 9px 12px; border-radius: 12px; font-size: 14px; color: ink(); transition-duration: $motion-tap; }
 .kestrel-customise-switch-row:hover { background-color: fill(0.08); }
 .kestrel-customise-switch-row:focus { box-shadow: inset 0 0 0 1px ink(0.35); }
+.kestrel-customise-slider-row { padding: 4px 12px; spacing: 12px; font-size: 14px; }
+.kestrel-customise-segments-row { padding: 6px 4px 6px 12px; spacing: 12px; font-size: 14px; }
 
 .kestrel-customise-save { border-radius: 9px; color: ink(0.7); background-color: fill(0.07); }
 

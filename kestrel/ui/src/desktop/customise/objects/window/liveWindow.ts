@@ -5,9 +5,12 @@ import Shell from 'gi://Shell';
 import type { Monitor } from '../../../../core/stage/layout.js';
 import * as Main from '../../../../core/main.js';
 import { openSettings } from '../../../../system/settingsPages.js';
+import type { GlassHost } from '../../glass/glassChoices.js';
 import { deskBox } from '../../lift/lift.js';
 import { KESTREL, settingsOf } from '../../look/settings.js';
-import type { Editable, Outline } from '../../selection/selection.js';
+import { column, line } from '../../pictures.js';
+import { moreButton } from '../../rows.js';
+import type { Editable, Options, Outline } from '../../selection/selection.js';
 
 export const RADIUS = 15;
 const ROOM = { width: 0.42, height: 0.5 };
@@ -22,7 +25,7 @@ function frontWindow(): Meta.Window | null {
 
 /**
  * The app in front, drawn live while its window steps aside, so every change shows on a real app. Its corner knob
- * says how round windows are. When no app is open, Settings opens out of sight to stand in, and closes again after.
+ * says how round windows are, and picking it chooses the glass windows are made of. When no app is open, Settings opens out of sight to stand in, and closes again after.
  */
 export class LiveWindow implements Editable {
   readonly cursor = Clutter.CursorType.INHERIT;
@@ -32,7 +35,7 @@ export class LiveWindow implements Editable {
   private standingIn = false;
   private closed = false;
 
-  constructor(private readonly monitor: Monitor) {
+  constructor(private readonly monitor: Monitor, private readonly glass: GlassHost) {
     this.actor.add_child(this.clone);
     const front = frontWindow();
     if (front) this.follow(front);
@@ -100,9 +103,8 @@ export class LiveWindow implements Editable {
     return x >= left && x < left + width && y >= top && y < top + height;
   }
 
-  click(): void {}
-
-  options(): null {
-    return null;
+  options(): Options {
+    const glass = this.glass.choices('windows');
+    return { actor: column(glass.actor, line(moreButton(() => this.glass.more()))), sync: () => glass.sync() };
   }
 }

@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import {customise} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {labelled, named, shownStyled, styled} from '../lib/actors.js';
@@ -70,8 +71,13 @@ async function checkOptions() {
   click(shownWidgets().find(widget => widget.accessible_name === 'Analog clock')!);
   const options = await waitUntil(() => shownStyled('kestrel-widgets-options'), 'clicking a widget while editing opens its options beside it');
   require(inPopover(options), "a widget's options open in a popover");
+  const glass = new Gio.Settings({schema_id: 'com.lantharos.kestrel.glass'});
+  click(labelled('Niko', options)!);
+  await eventually(() => glass.get_string('widgets') === 'niko', 'a widget on glass offers the glass widgets are made of');
   await settled();
   await capture('widgets-options');
+  click(labelled('Luca', options)!);
+  await eventually(() => glass.get_string('widgets') === 'luca', 'and Luca puts it back');
   press(Clutter.KEY_Escape);
   await eventually(() => !options.mapped, 'Escape closes the options');
   const clock = () => shownWidgets().find(widget => widget.accessible_name === 'Analog clock')!;

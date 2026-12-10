@@ -2,43 +2,22 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
-import {customise} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {existing, labelled, named, shown, styled} from '../lib/actors.js';
-import {checks} from '../lib/check.js';
 import {centerOf, click, drag, moveTo, press, pressButton, releaseButton, scroll, type, type Point} from '../lib/input/input.js';
 import {gjs, repository, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {nextFrame, settled, waitUntil} from '../lib/wait.js';
-
-const {require, eventually} = checks('customising');
+import {cancel, customising, deselect, eventually, inPopover, open, popover, require, tiles} from './lib/editor.js';
 
 const background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
 const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
 const desktop = new Gio.Settings({schema_id: 'com.lantharos.kestrel.desktop'});
 const appearance = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
-const customising = () => named('kestrel-customise');
-const popover = () => named('kestrel-customise-popover');
-const inPopover = (name: string) => popover() ? labelled(name, popover()!) : null;
-const tiles = () => styled('kestrel-lock-choice', popover()!).filter(tile => tile.accessible_name);
 const island = () => existing('kestrel-panel').get_children().find(child => child.name?.startsWith('kestrel-island-') && child.visible && !named('kestrel-taskbar-clock', child))!;
-const checkedRing = () => styled('kestrel-edit-ring', customising()!).some(ring => ring.has_style_pseudo_class('checked'));
 const places = () => (shell.get_value('taskbar-arrangement').recursiveUnpack() as [string, string[]][]).map(([place]) => place);
 const look = () => ['color-scheme', 'dark-schedule', 'accent', 'accent-color'].map(key => (key === 'color-scheme' ? appearance : shell).get_string(key)).join();
 const wallpaperPoint = (): Point => [global.stage.width * 0.78, global.stage.height * 0.62];
-
-async function open() {
-  customise();
-  await eventually(() => shown(customising()), 'Customise opens');
-  await settled();
-  require(!popover(), 'nothing is picked when customising starts');
-  await capture('customise');
-}
-
-async function deselect() {
-  press(Clutter.KEY_Escape);
-  await eventually(() => !popover() && !checkedRing(), 'Escape lets go of what was picked');
-}
 
 async function wallpaper() {
   moveTo(wallpaperPoint());
@@ -161,9 +140,10 @@ async function liveWindow() {
   require(window.get_children().some(child => child instanceof Clutter.Clone), 'the app in front is drawn live while customising');
   require(!overlaps(existing('kestrel-widgets-add'), window), 'the tile for adding a widget keeps clear of it');
   click(centerOf(window));
+  await eventually(() => inPopover('Maris'), 'clicking the app offers the glass windows are made of');
   await settled();
-  require(!popover(), 'clicking the app picks nothing');
   await capture('customise-window');
+  await deselect();
   click(existing('kestrel-customise-corner-knob'));
   await eventually(() => !!inPopover('Square'), 'clicking the corner knob offers round or square corners');
   click(inPopover('Square')!);
@@ -322,8 +302,7 @@ async function lockScreen() {
 
 async function standIn() {
   const settings = Shell.AppSystem.get_default().lookup_app('com.lantharos.settings.desktop')!;
-  customise();
-  await eventually(() => shown(customising()), 'Customise opens with no app open');
+  await open();
   await eventually(() => shown(named('kestrel-customise-window')) && settings.get_windows().length > 0, 'Settings stands in for an app', 20000);
   require(settings.get_windows()[0].get_compositor_private<Clutter.Actor>().opacity === 0, 'out of sight');
   await settled();
@@ -345,6 +324,7 @@ export async function run() {
   const resting = workArea();
   try {
     await open();
+    await capture('customise');
     require(workArea().equal(resting), 'lifting the desktop leaves the room windows and widgets get as it was');
     await wallpaper();
     await taskbar();
@@ -355,8 +335,7 @@ export async function run() {
     await colour();
     await themes();
     await lockScreen();
-    click(labelled('Cancel', customising()!)!);
-    await waitUntil(() => !customising(), 'Cancel leaves customising');
+    await cancel();
     require(background.get_string('picture-uri') === before.picture && background.get_string('picture-options') === before.fit &&
       shell.get_string('taskbar-style') === before.style && shell.get_int('taskbar-size') === before.size &&
       shell.get_value('taskbar-arrangement').equal(before.arrangement) && shell.get_boolean('rounded-window-corners') === before.corners &&

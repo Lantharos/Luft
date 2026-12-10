@@ -11,7 +11,9 @@ import { taskbarArrangement } from '../../../panel/preferences/arrangement.js';
 import { scaleFactor } from '../../../widgets/core/sizes.js';
 import { deskBox } from '../../lift/lift.js';
 import { KESTREL, settingsOf } from '../../look/settings.js';
+import type { GlassHost } from '../../glass/glassChoices.js';
 import { Choices, column, line, miniScreen, SCREEN, shape } from '../../pictures.js';
+import { moreButton } from '../../rows.js';
 import { areaOf, union, type Editable, type Gesture, type Options, type Outline, type Shown } from '../../selection/selection.js';
 import type { Area } from '../../toolbar.js';
 import { Arranging } from './arranging.js';
@@ -53,12 +55,17 @@ export class TaskbarEditable implements Editable {
   private readonly arranging: Arranging;
   private picked = false;
 
-  constructor(private readonly panels: PanelSet, private readonly monitor: Monitor, layer: St.Widget, announcer: St.Widget) {
+  constructor(private readonly panels: PanelSet, private readonly monitor: Monitor, layer: St.Widget, announcer: St.Widget,
+    private readonly glass: GlassHost, private readonly more: () => void) {
     this.arranging = new Arranging(panels, monitor, layer, announcer);
     this.handle.add_child(this.pill);
     const unwatch = watchTaskbarShapes(() => this.placeHandle());
     this.handle.connect('destroy', unwatch);
     this.placeHandle();
+  }
+
+  get selected(): boolean {
+    return this.picked;
   }
 
   private get edge(): Edge {
@@ -189,14 +196,17 @@ export class TaskbarEditable implements Editable {
       style => this.settings.set_string('taskbar-style', style));
     const looks = new Choices<Look>(LOOKS.map(look => [look, lookPicture(look), t(`customise-taskbar-${look}`)]),
       look => this.settings.set_string('taskbar-look', look));
+    const glass = this.glass.choices('taskbar');
     const sync = () => {
       styles.sync(this.settings.get_string('taskbar-style') as Style);
       looks.sync(this.settings.get_string('taskbar-look') as Look);
+      glass.actor.visible = this.settings.get_string('taskbar-look') === 'glass';
+      glass.sync();
     };
     sync();
     const reset = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-reset', can_focus: true, label: t('customise-taskbar-reset'), y_align: Clutter.ActorAlign.CENTER });
     reset.connect('clicked', () => this.arranging.resetToDefault());
-    return { actor: column(styles.actor, line(looks.actor, reset)), sync };
+    return { actor: column(styles.actor, looks.actor, glass.actor, line(reset, moreButton(this.more))), sync };
   }
 
   sync(): void {

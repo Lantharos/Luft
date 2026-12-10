@@ -70,7 +70,7 @@ export class KestrelPanel {
   readonly layout = new PanelLayout();
   arranged = () => {};
   private readonly surface: TaskbarSurface;
-  private readonly gustButton: GustButton;
+  readonly gustButton: GustButton;
   private readonly morph: PanelTablet;
   private readonly appSystem = Shell.AppSystem.get_default();
   private readonly tracker = Shell.WindowTracker.get_default();

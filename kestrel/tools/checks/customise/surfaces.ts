@@ -1,0 +1,84 @@
+import Gio from 'gi://Gio';
+
+import {existing, labelled} from '../lib/actors.js';
+import {centerOf, click} from '../lib/input/input.js';
+import {gjs, stop, waitForWindow} from '../lib/processes.js';
+import {capture} from '../lib/screenshots.js';
+import {settled} from '../lib/wait.js';
+import {cancel, closeSheet, deselect, eventually, inPopover, inSheet, open, openMore, popover, require} from './lib/editor.js';
+
+const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
+const glass = new Gio.Settings({schema_id: 'com.lantharos.kestrel.glass'});
+const glassKeys = ['taskbar', 'surfaces', 'windows', 'see-through', 'blurs'];
+const remembered = () => [...glassKeys.map(key => glass.get_string(key)), shell.get_string('gust-look'), shell.get_boolean('taskbar-badges'), shell.get_boolean('gust-pin-new-apps')].join();
+
+async function windowGlass() {
+  click(centerOf(existing('kestrel-customise-window')));
+  await eventually(() => inPopover('Rina'), 'picking the app offers the glass windows are made of');
+  click(inPopover('Maris')!);
+  await eventually(() => glass.get_string('windows') === 'maris', 'Maris makes windows of Maris glass');
+  require(!inPopover('Frost')?.mapped, 'frost is only offered for Rina');
+  click(inPopover('Rina')!);
+  await eventually(() => glass.get_string('windows') === 'rina' && inPopover('Frost')?.mapped, 'Rina offers how frosted it is');
+  await settled();
+  await capture('customise-glass-window');
+  await openMore('More… opens the rarer glass choices', 'customise-glass-more');
+  const before = glass.get_string('blurs');
+  click(inSheet('Blur only the wallpaper')!);
+  await eventually(() => glass.get_string('blurs') !== before, 'glass can blur everything behind it or only the wallpaper');
+  await closeSheet();
+}
+
+async function taskbarMore() {
+  click(existing('kestrel-taskbar-clock'));
+  await deselect();
+  const panel = existing('kestrel-panel');
+  const [x, y] = panel.get_transformed_position();
+  click([x + 4, y + panel.get_transformed_size()[1] / 2]);
+  await eventually(() => inPopover('Glass') && inPopover('Niko')?.mapped, "the taskbar's glass shows while it's made of glass");
+  click(inPopover('Niko')!);
+  await eventually(() => glass.get_string('taskbar') === 'niko', 'the taskbar takes the glass picked');
+  click(inPopover('Solid')!);
+  await eventually(() => !inPopover('Niko')?.mapped, 'and its glass goes away once it is solid');
+  await openMore("More… opens the taskbar's rarer options", 'customise-taskbar-more');
+  const badges = shell.get_boolean('taskbar-badges');
+  click(inSheet('Badges on app icons')!);
+  await eventually(() => shell.get_boolean('taskbar-badges') !== badges, 'badges can be turned off');
+  click(inSheet('Always')!);
+  await eventually(() => shell.get_string('taskbar-auto-hide') === 'always', 'the taskbar can hide itself');
+  click(inSheet('Never')!);
+  await eventually(() => shell.get_string('taskbar-auto-hide') === 'never', 'or stay');
+  await closeSheet();
+}
+
+async function gust() {
+  const button = existing('kestrel-taskbar-gust');
+  click(centerOf(button));
+  await eventually(() => inPopover('Every app in the middle'), "picking Gust's button offers how Gust looks");
+  click(inPopover('Every app in the middle')!);
+  await eventually(() => shell.get_string('gust-look') === 'palette', 'Gust can open in the middle');
+  click(inPopover('Luca')!);
+  await eventually(() => glass.get_string('surfaces') === 'luca', "and Gust's glass changes with it");
+  await settled();
+  await capture('customise-gust');
+  const pinNew = shell.get_boolean('gust-pin-new-apps');
+  click(labelled('Pin new apps', popover()!)!);
+  await eventually(() => shell.get_boolean('gust-pin-new-apps') !== pinNew, 'new apps can be left unpinned');
+  await deselect();
+}
+
+export async function run() {
+  const before = remembered();
+  const app = gjs('clients/windows/window.js');
+  await waitForWindow('Kestrel window check');
+  try {
+    await open();
+    await windowGlass();
+    await taskbarMore();
+    await gust();
+    await cancel();
+    require(remembered() === before, 'Cancel puts the glass, Gust and the taskbar back as they were');
+  } finally {
+    await stop(app);
+  }
+}

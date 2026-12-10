@@ -5,6 +5,7 @@ import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import { LockEditor } from '../../auth/lockScreen/editor/editor.js';
+import { Bakery } from '../../auth/lockScreen/editor/pages/bakery.js';
 import { Segments } from '../../auth/lockScreen/editor/pages/tiles.js';
 import { PHOTO_TYPES } from '../../auth/lockScreen/look/picture.js';
 import * as Main from '../../core/main.js';
@@ -21,7 +22,10 @@ import { scaleFactor } from '../widgets/core/sizes.js';
 import { DESKTOP, settingsOf, Snapshot, watchLook } from './look/settings.js';
 import { readApplied, restoreApplied } from './look/themes.js';
 import { type BackgroundFactory, deskBox, Lift } from './lift/lift.js';
+import { GlassChoices, type GlassHost } from './glass/glassChoices.js';
+import { glassSheet } from './glass/glassSheet.js';
 import { DesktopIconsEditable } from './objects/desktopIcons.js';
+import { GustEditable } from './objects/gust.js';
 import { TaskbarEditable } from './objects/taskbar/taskbar.js';
 import { TextEditable } from './objects/text.js';
 import { WallpaperEditable } from './objects/wallpaper/wallpaper.js';
@@ -34,6 +38,7 @@ import { Floating, type FloatingKind } from './selection/floating.js';
 import { Selection, type Options } from './selection/selection.js';
 import { cursorLibrary } from './sheets/cursorLibrary.js';
 import { fontLibrary } from './sheets/fontLibrary.js';
+import { taskbarSheet } from './sheets/taskbarSheet.js';
 import type { Sheet } from './sheets/sheet.js';
 import { wallpaperLibrary } from './sheets/wallpaperLibrary.js';
 import { ThemeChoices } from './themes.js';
@@ -91,6 +96,11 @@ export class Customise {
   private readonly editing: EditMode;
   private readonly unwatch: (() => void)[];
   private readonly floating = new Floating(this.controls);
+  private readonly bakery = new Bakery(this.surfaces);
+  private readonly glass: GlassHost = {
+    choices: key => new GlassChoices(key, this.bakery),
+    more: () => this.openSheet(glassSheet(this.bakery)),
+  };
   private sheet: Sheet | null = null;
   private lockEditor: LockEditor | null = null;
   private edited: Edited = 'desktop';
@@ -99,10 +109,10 @@ export class Customise {
 
   constructor(private readonly host: CustomiseHost, edited: Edited, private readonly closed: () => void) {
     this.lift = new Lift(host.uiGroup, this.monitor, host.createBackground);
-    this.window = new LiveWindow(this.monitor);
+    this.window = new LiveWindow(this.monitor, this.glass);
     this.knob = new CornerKnob(this.window);
     this.pointer = new CursorSample(this.window, () => this.openSheet(cursorLibrary(() => this.closeSheet(), () => this.toSettings())));
-    this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer);
+    this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer, this.glass, () => this.openSheet(taskbarSheet()));
     const desktop = settingsOf(DESKTOP);
     this.wallpaper = new WallpaperEditable(this.monitor, {
       button: this.wallpaperButton.actor,
@@ -117,8 +127,10 @@ export class Customise {
       },
     });
     const fonts = () => this.openSheet(fontLibrary());
+    const carry = (x: number, y: number, source: Clutter.Actor | null) => this.taskbar.grab(x, y, source);
     this.selection = new Selection([
-      new TextEditable(() => [host.panels.primary.elements.clockButton], fonts, (x, y, source) => this.taskbar.grab(x, y, source)),
+      new TextEditable(() => [host.panels.primary.elements.clockButton], fonts, carry),
+      new GustEditable(() => host.panels.primary.gustButton.button, () => this.taskbar.selected, this.glass, carry),
       this.knob,
       this.pointer,
       this.window,
@@ -140,6 +152,7 @@ export class Customise {
     this.editing = host.editWidgets({ parent: this.surfaces, tools: this.controls, toDesk: (x, y) => this.lift.toDesk(x, y), pickerArea: () => this.room(),
       avoided: () => this.window.actor.visible ? [deskBox(this.window.actor)] : [],
       stepAside: () => this.stepAside(),
+      glassChoices: () => this.glass.choices('widgets').actor,
       showOptions: (content, beside) => this.floating.open('widget', content, () => {
         const area = beside();
         return area && this.lift.toScreen(area);
@@ -298,6 +311,8 @@ export class Customise {
     this.wallpaperButton.sync();
     this.selection.sync();
     this.floating.sync();
+    this.sheet?.sync();
+    this.sheet?.place(this.room());
   }
 
   private onControls(source: Clutter.Actor | null): boolean {
@@ -409,6 +424,7 @@ export class Customise {
     this.floating.close();
     this.closeSheet();
     this.lockEditor?.close();
+    this.bakery.destroy();
     this.window.close();
     for (const actor of this.faded) animateActor(actor, { opacity: 255, duration: stillMotion() ? 0 : Duration.quick, curve: Curve.gentle });
     for (const panel of this.host.panels.all) {

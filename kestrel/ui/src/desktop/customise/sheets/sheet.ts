@@ -15,7 +15,7 @@ export class Sheet {
   readonly actor = new St.BoxLayout({ name: 'kestrel-customise-sheet', style_class: 'kestrel-customise-sheet', orientation: Clutter.Orientation.VERTICAL, reactive: true, opacity: 0 });
   readonly scroll = new St.ScrollView({ style_class: 'kestrel-customise-sheet-scroll', hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC, overlay_scrollbars: true, y_expand: true });
 
-  constructor(title: string, header: Clutter.Actor | null, content: St.BoxLayout) {
+  constructor(title: string, header: Clutter.Actor | null, content: St.BoxLayout, readonly sync: () => void = () => {}) {
     styleSurface(this.actor, 26);
     const top = new St.BoxLayout({ style_class: 'kestrel-customise-sheet-top' });
     top.add_child(new St.Label({ style_class: 'kestrel-customise-sheet-title', text: title, x_expand: true, y_align: Clutter.ActorAlign.CENTER }));
@@ -27,7 +27,8 @@ export class Sheet {
 
   place(room: Area): void {
     const width = Math.min(room.width, WIDTH * scaleFactor());
-    const height = Math.round(room.height * HEIGHT);
+    const [, natural] = this.actor.get_preferred_height(width);
+    const height = Math.round(Math.min(natural, room.height * HEIGHT));
     this.actor.set_size(Math.round(width), height);
     this.actor.set_position(Math.round(room.x + (room.width - width) / 2), Math.round(room.y + (room.height - height) / 2));
   }

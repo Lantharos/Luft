@@ -29,7 +29,7 @@ export const hasOptions = (kind: WidgetKind): boolean => kind.ground === 'tile' 
 
 /** A widget's options, each change kept as it's made. */
 export function widgetOptions(kind: WidgetKind, options: WidgetOptions, material: Material, saved: (options: WidgetOptions, material: Material) => void,
-  stepAside: StepAside): St.Widget {
+  stepAside: StepAside, glassChoices: () => Clutter.Actor): St.Widget {
   let draft = { ...options };
   let look = material;
   const host: FieldHost = {
@@ -45,11 +45,15 @@ export function widgetOptions(kind: WidgetKind, options: WidgetOptions, material
   const box = new St.BoxLayout({ style_class: 'kestrel-widgets-options-box', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
   box.add_child(new St.Label({ style_class: 'kestrel-widgets-options-title', text: kind.name() }));
   if (kind.ground === 'tile') {
+    const glass = glassChoices();
     box.add_child(new St.Label({ style_class: 'kestrel-widgets-option-label', text: t('widgets-look') }));
     box.add_child(segmented<Material>([{ value: 'glass', label: t('widgets-look-glass') }, { value: 'plain', label: t('widgets-look-plain') }], look, picked => {
       look = picked;
+      glass.visible = look === 'glass';
       saved(draft, look);
     }));
+    glass.visible = look === 'glass';
+    box.add_child(glass);
   }
   for (const field of kind.options?.() ?? []) {
     const editor = EDITORS[field.type] as FieldEditor;

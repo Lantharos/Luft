@@ -42,6 +42,8 @@ export interface WidgetEditing {
   stepAside(): () => void;
   /** Shows a widget's options beside wherever it is. */
   showOptions(content: Clutter.Actor, beside: () => Rect | null): void;
+  /** The glass every widget on glass is made of, to choose beside the rest of a widget's look. */
+  glassChoices(): Clutter.Actor;
 }
 
 /** The widgets on the desktop: where they are, how they look, when they run, and editing them. */
@@ -173,7 +175,7 @@ export class DesktopWidgets {
     const host = this.editingHost;
     if (!widget || !kind || !hasOptions(kind) || !host) return;
     host.showOptions(widgetOptions(kind, { ...kind.defaults, ...widget.placed.options }, widget.placed.material,
-      (options, material) => this.store.update(id, { options, material }), () => host.stepAside()), () => this.spots.get(id)?.rect ?? null);
+      (options, material) => this.store.update(id, { options, material }), () => host.stepAside(), () => host.glassChoices()), () => this.spots.get(id)?.rect ?? null);
   }
 
   edit(host: WidgetEditing): EditMode {

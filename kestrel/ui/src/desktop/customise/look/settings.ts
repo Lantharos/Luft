@@ -4,7 +4,7 @@ import GLib from 'gi://GLib';
 export const INTERFACE = 'org.gnome.desktop.interface';
 export const BACKGROUND = 'org.gnome.desktop.background';
 export const KESTREL = 'com.lantharos.kestrel';
-const GLASS = 'com.lantharos.kestrel.glass';
+export const GLASS = 'com.lantharos.kestrel.glass';
 export const DESKTOP = 'com.lantharos.kestrel.desktop';
 const WIDGETS = 'com.lantharos.kestrel.widgets';
 
@@ -26,8 +26,10 @@ export const LOOK: Record<string, string[]> = {
 const EDITED: Record<string, string[]> = {
   ...LOOK,
   [INTERFACE]: [...LOOK[INTERFACE], 'text-scaling-factor', 'cursor-size'],
-  [KESTREL]: [...LOOK[KESTREL], 'wallpaper-focus-chosen'],
+  [KESTREL]: [...LOOK[KESTREL], 'wallpaper-focus-chosen', 'gust-pin-new-apps', 'taskbar-gust-button', 'taskbar-shown', 'taskbar-auto-hide', 'taskbar-show-pinned',
+    'taskbar-windows-per-workspace', 'taskbar-badges', 'taskbar-displays', 'taskbar-windows-per-display'],
   [DESKTOP]: [...LOOK[DESKTOP], 'home', 'trash', 'drives', 'network', 'places'],
+  [GLASS]: [...LOOK[GLASS], 'wallpaper-on-power-saver'],
   [WIDGETS]: ['placed'],
 };
 const STILLS: [string, string][] = [['live-wallpaper', 'picture-uri'], ['live-wallpaper-dark', 'picture-uri-dark']];

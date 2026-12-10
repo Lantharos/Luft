@@ -40,6 +40,10 @@ export class TaskbarGrip {
     return !!this.press;
   }
 
+  get resizing(): boolean {
+    return !!this.press?.resizing;
+  }
+
   private get edge(): Edge {
     return mainEdge(taskbarArrangement.current);
   }
@@ -82,6 +86,7 @@ export class TaskbarGrip {
     const [long, short] = [pillLong + 2 * REACH * scale, pillShort + 2 * REACH * scale];
     this.pill.set_size(vertical ? pillShort : pillLong, vertical ? pillLong : pillShort);
     this.handle.set_size(vertical ? short : long, vertical ? long : short);
+    this.handle.set_cursor_type(vertical ? Clutter.CursorType.EW_RESIZE : Clutter.CursorType.NS_RESIZE);
     const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     const position: Record<Edge, [number, number]> = {
       bottom: [middle.x - long / 2, box.y - short],

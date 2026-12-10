@@ -43,7 +43,7 @@ export class LockPreview {
     this.repaint();
   }
 
-  get widgets(): Clutter.Actor {
+  get widgets(): St.Widget {
     return this.lockWidgets.actor;
   }
 

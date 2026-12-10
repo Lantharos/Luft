@@ -38,6 +38,16 @@ export class DropOutline {
   }
 }
 
+/** Faint outlines of every size a widget can be resized to, while its knob is dragged. */
+export class SnapGhosts {
+  readonly actor = new St.Widget({ reactive: false });
+
+  show(rects: readonly Rect[]): void {
+    this.actor.destroy_all_children();
+    for (const { x, y, width, height } of rects) this.actor.add_child(new St.Widget({ style_class: 'kestrel-widgets-ghost', x, y, width, height }));
+  }
+}
+
 /** Dots where the grid's cells meet, so people see where widgets snap. */
 export function gridDots(boards: readonly Board[]): St.DrawingArea {
   const dots = new St.DrawingArea({ style_class: 'kestrel-widgets-dots', reactive: false, width: global.stage.width, height: global.stage.height });

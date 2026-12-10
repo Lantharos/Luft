@@ -19,6 +19,7 @@ import type { WidgetEditing } from '../widgets/desktop/desktopWidgets.js';
 import { scaleFactor } from '../widgets/core/sizes.js';
 import { Snapshot, watchLook } from './look/settings.js';
 import { readApplied, restoreApplied } from './look/themes.js';
+import { Hints } from './hints.js';
 import { LookTools } from './lookTools.js';
 import { SaveTheme } from './saveTheme.js';
 import { TaskbarGrip } from './taskbarGrip.js';
@@ -63,6 +64,7 @@ export class Customise {
   private readonly look = new LookTools(() => this.mode('save'));
   private readonly monitor = Main.layoutManager.primaryMonitor!;
   private readonly grip: TaskbarGrip;
+  private readonly hints: Hints;
   private readonly snapshot = new Snapshot();
   private readonly appliedBefore = readApplied();
   private readonly faded = new Set<Meta.WindowActor>();
@@ -79,6 +81,7 @@ export class Customise {
 
   constructor(private readonly host: CustomiseHost, edited: Edited, private readonly closed: () => void) {
     this.grip = new TaskbarGrip(host.panels, this.monitor);
+    this.hints = new Hints(host.panels);
     this.switcher.actor.y_align = Clutter.ActorAlign.CENTER;
     this.layer.set_size(global.stage.width, global.stage.height);
     this.layer.add_child(this.surfaces);
@@ -86,6 +89,7 @@ export class Customise {
     this.controls.add_child(this.grip.handle);
     this.controls.add_child(this.toolbar.actor);
     host.addChrome(this.layer);
+    host.uiGroup.add_child(this.hints.actor);
     this.fadeWindows();
     for (const panel of host.panels.all) panel.autoHide.arrange(true);
     this.editing = host.editWidgets({ parent: this.surfaces, pickerArea: () => this.pickerArea(), stepAside: () => this.stepAside() });
@@ -102,6 +106,7 @@ export class Customise {
     this.grab = Main.pushModal(this.layer, { dismissShell: false });
     this.layer.grab_key_focus();
     this.show(edited);
+    this.hints.greet();
     this.toolbar.actor.opacity = 0;
     animateActor(this.toolbar.actor, { opacity: 255, duration: Duration.moderate, curve: Curve.decelerate });
   }
@@ -110,13 +115,11 @@ export class Customise {
     const { uiGroup, panels } = this.host;
     const children = uiGroup.get_children();
     const panelActors = panels.all.map(panel => panel.actor);
-    if (edited === 'lock') {
-      const highest = panelActors.reduce((high, actor) => children.indexOf(actor) > children.indexOf(high) ? actor : high);
-      uiGroup.set_child_above_sibling(this.layer, highest);
-    } else {
-      const lowest = panelActors.reduce((low, actor) => children.indexOf(actor) < children.indexOf(low) ? actor : low);
-      uiGroup.set_child_below_sibling(this.layer, lowest);
-    }
+    const highest = panelActors.reduce((high, actor) => children.indexOf(actor) > children.indexOf(high) ? actor : high);
+    const lowest = panelActors.reduce((low, actor) => children.indexOf(actor) < children.indexOf(low) ? actor : low);
+    if (edited === 'lock') uiGroup.set_child_above_sibling(this.layer, highest);
+    else uiGroup.set_child_below_sibling(this.layer, lowest);
+    uiGroup.set_child_above_sibling(this.hints.actor, highest);
   }
 
   private fadeWindows(): void {
@@ -170,7 +173,9 @@ export class Customise {
       this.look.refreshThemes();
       this.mode('look');
     }) : null;
-    this.grip.show(mode === 'taskbar');
+    this.grip.show(this.edited === 'desktop' && (mode === 'home' || mode === 'taskbar'));
+    this.hints.actor.visible = this.edited === 'desktop';
+    this.hints.select(mode === 'taskbar');
     this.toolbar.show(this.tools(mode));
     this.toolbar.showAbove(this.wallpapers?.strip ?? null);
     this.naming?.focus();
@@ -192,6 +197,7 @@ export class Customise {
     const bottom = y + height - depths.bottom - Math.max(margin, this.grip.reach);
     this.toolbar.actor.set_position(Math.round(x + depths.left + (room - toolbarWidth) / 2), Math.round(bottom - toolbarHeight));
     this.grip.place();
+    this.hints.place();
     this.editing.placePicker();
   }
 
@@ -214,8 +220,8 @@ export class Customise {
   }
 
   private capture(event: Clutter.Event): boolean {
-    if (this.edited !== 'desktop') return Clutter.EVENT_PROPAGATE;
     const type = event.type();
+    if (this.edited !== 'desktop') return Clutter.EVENT_PROPAGATE;
     const [x, y] = event.get_coords();
     if (isPress(type)) {
       const source = global.stage.get_event_actor(event);
@@ -225,10 +231,24 @@ export class Customise {
       this.grip.begin(x, y, onHandle);
       return Clutter.EVENT_STOP;
     }
-    if (!this.grip.pressing) return Clutter.EVENT_PROPAGATE;
+    if (!this.grip.pressing) {
+      if (isMotion(type)) this.hover(global.stage.get_event_actor(event), x, y);
+      return Clutter.EVENT_PROPAGATE;
+    }
     if (isMotion(type)) this.grip.follow(x, y);
-    else if (isRelease(type) && !this.grip.end(x, y)) this.mode('taskbar');
+    else if (isRelease(type)) {
+      if (!this.grip.end(x, y)) this.mode('taskbar');
+      this.place();
+    }
+    this.layer.set_cursor_type(this.grip.pressing && !this.grip.resizing ? Clutter.CursorType.GRABBING : Clutter.CursorType.INHERIT);
     return Clutter.EVENT_STOP;
+  }
+
+  private hover(source: Clutter.Actor | null, x: number, y: number): void {
+    const overTaskbar = !this.onTools(source) && this.grip.contains(x, y);
+    const overWallpaper = !overTaskbar && this.shown === 'home' && !this.editing.picking && !this.editing.dragging && !this.onTools(source) && !(source && this.editing.contains(source));
+    this.hints.hover(overTaskbar ? 'taskbar' : overWallpaper ? 'wallpaper' : null, x, y);
+    this.layer.set_cursor_type(overTaskbar ? Clutter.CursorType.GRAB : overWallpaper ? Clutter.CursorType.POINTER : Clutter.CursorType.INHERIT);
   }
 
   private pressed(event: Clutter.Event): boolean {
@@ -262,9 +282,11 @@ export class Customise {
     if (this.grab) Main.popModal(this.grab);
     this.grab = null;
     this.layer.hide();
+    this.hints.actor.hide();
     return () => {
       if (this.closing) return;
       this.layer.show();
+      this.hints.actor.visible = this.edited === 'desktop';
       this.grab = Main.pushModal(this.layer, { dismissShell: false });
       this.layer.grab_key_focus();
       this.place();
@@ -295,6 +317,7 @@ export class Customise {
 
   private close(): void {
     this.closing = true;
+    this.hints.actor.destroy();
     for (const stop of this.unwatch) stop();
     if (this.grab) Main.popModal(this.grab);
     this.grab = null;

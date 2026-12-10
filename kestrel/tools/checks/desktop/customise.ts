@@ -25,6 +25,9 @@ async function open() {
   await eventually(() => shown(customising()), 'Customise opens');
   await settled();
   await capture('customise');
+  moveTo([global.stage.width * 0.3, global.stage.height * 0.3]);
+  await eventually(() => existing('kestrel-customise-hint').opacity === 255, 'pointing at the wallpaper says it can be changed');
+  await capture('customise-hint');
 }
 
 async function pickWallpaper() {
@@ -41,7 +44,11 @@ async function pickWallpaper() {
 }
 
 async function selectTaskbar() {
-  click(existing('kestrel-panel').get_children().find(child => child.name?.startsWith('kestrel-island-') && child.visible)!);
+  const island = existing('kestrel-panel').get_children().find(child => child.name?.startsWith('kestrel-island-') && child.visible)!;
+  moveTo(island);
+  await settled();
+  await capture('customise-taskbar-hover');
+  click(island);
   await eventually(() => !!inToolbar('Islands') && shown(named('kestrel-customise-handle')), 'clicking the taskbar shows its tools and the handle to resize it');
   click(inToolbar('Floating'));
   await eventually(() => shell.get_string('taskbar-style') === 'floating', 'the taskbar can float');
@@ -98,6 +105,9 @@ async function lockScreen() {
   await eventually(() => shown(named('kestrel-lock-editor')) && named('kestrel-lock-editor')!.opacity === 255, 'the switch shows the lock screen');
   await settled();
   await capture('customise-lock-screen');
+  moveTo(existing('kestrel-lock-time', named('kestrel-lock-editor')!));
+  await settled();
+  await capture('customise-lock-hover');
   click(inToolbar('Clock'));
   await eventually(() => shown(named('kestrel-lock-drawer')), 'a lock screen tab opens its page over the preview');
   await settled();

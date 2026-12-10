@@ -168,13 +168,16 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   StIcon { icon-size: 14px; }
   &:hover { background-color: paper(); }
 }
-.kestrel-widgets-corner {
-  width: 18px;
-  height: 18px;
-  border-right: 3px solid rgba(255, 255, 255, 0.9);
-  border-bottom: 3px solid rgba(255, 255, 255, 0.9);
-  border-radius: 0 0 12px 0;
+.kestrel-widgets-knob {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: rgba(0, 0, 0, 0.75);
+  background-color: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
+.kestrel-widgets-knob-icon { icon-size: 12px; }
+.kestrel-widgets-ghost { border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.35); background-color: rgba(255, 255, 255, 0.05); }
 
 .kestrel-widgets-segmented {
   padding: 3px;

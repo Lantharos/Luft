@@ -3,14 +3,43 @@ import {customise} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {labelled, named, shownStyled, styled} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
-import {click, press, type} from '../lib/input/input.js';
+import {click, moveTo, press, pressButton, releaseButton, type, type Point} from '../lib/input/input.js';
 import {capture} from '../lib/screenshots.js';
-import {settled, waitUntil} from '../lib/wait.js';
+import {pause, settled, waitUntil} from '../lib/wait.js';
 import {DESK, settings, shownWidgets, withWidgets} from './lib/widgets.js';
 
 const {require, eventually} = checks('editing widgets');
 const editing = () => named('kestrel-widgets-editing');
 const placedKinds = () => (JSON.parse(settings.get_string('placed')) as {kind: string}[]).map(widget => widget.kind);
+
+const bottomRight = (actor: Clutter.Actor): Point => {
+  const [x, y] = actor.get_transformed_position();
+  const [width, height] = actor.get_transformed_size();
+  return [x + width, y + height];
+};
+
+async function checkResize() {
+  const before = settings.get_string('placed');
+  const knob = styled('kestrel-widgets-knob', editing()!).reduce((top, next) => next.get_transformed_position()[1] < top.get_transformed_position()[1] ? next : top);
+  const [x, y] = bottomRight(knob);
+  const start: Point = [x - knob.width / 2, y - knob.height / 2];
+  moveTo(start);
+  pressButton();
+  moveTo([start[0] + 30, start[1] + 30]);
+  const ghosts = await waitUntil(() => styled('kestrel-widgets-ghost', editing()!).length > 1 ? styled('kestrel-widgets-ghost', editing()!) : null,
+    "dragging a widget's knob shows every size it snaps to");
+  const distance = (ghost: Clutter.Actor) => Math.hypot(bottomRight(ghost)[0] - start[0], bottomRight(ghost)[1] - start[1]);
+  const [toX, toY] = bottomRight(ghosts.reduce((far, ghost) => distance(ghost) > distance(far) ? ghost : far));
+  for (let step = 1; step <= 10; step++) {
+    moveTo([start[0] + (toX - 20 - start[0]) * step / 10, start[1] + (toY - 20 - start[1]) * step / 10]);
+    await pause(20);
+  }
+  await settled();
+  await capture('widgets-resizing');
+  releaseButton();
+  await eventually(() => settings.get_string('placed') !== before, 'letting go of the knob snaps the widget to that size');
+  await settled();
+}
 
 async function checkPicker() {
   click(labelled('Add widget', named('kestrel-customise')!)!);
@@ -41,6 +70,11 @@ export async function run() {
     customise();
     await waitUntil(() => editing()?.opacity === 255, 'editing fades in');
     require(styled('kestrel-widgets-remove', editing()!).length === DESK.length, 'every widget gets a remove button');
+    const [widgetX, widgetY] = bottomRight(shownWidgets()[0]);
+    moveTo([widgetX - 40, widgetY - 40]);
+    await settled();
+    await capture('widgets-hover');
+    await checkResize();
     await checkPicker();
     await checkOptions();
     click(styled('kestrel-widgets-remove', editing()!)[0]);

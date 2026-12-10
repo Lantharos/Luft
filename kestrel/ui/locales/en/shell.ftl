@@ -28,6 +28,8 @@ customise-theme-name = Theme name
 customise-save = Save
 # The collection of pictures in the person's own Wallpapers folder.
 customise-wallpaper-yours = Yours
+customise-wallpaper-hint = Change wallpaper
+customise-taskbar-hint = Drag to move
 customise-wallpaper-file = Choose a picture
 customise-taskbar-bar = Bar
 customise-taskbar-separate = Islands

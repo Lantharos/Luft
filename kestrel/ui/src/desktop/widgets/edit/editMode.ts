@@ -11,7 +11,8 @@ import type { Board, Rect } from '../desktop/grid.js';
 import type { ShownWidget, WidgetLayer } from '../desktop/layer.js';
 import type { WidgetStore } from '../desktop/store.js';
 import { Dragging } from './dragging.js';
-import { DropOutline, gridDots } from './outline.js';
+import { WidgetHandles } from './handles.js';
+import { DropOutline, gridDots, SnapGhosts } from './outline.js';
 import { Picker } from './picker/picker.js';
 import { landing } from './placing.js';
 import { segmented } from './segmented.js';
@@ -23,7 +24,6 @@ export interface EditHost {
   done(): void;
 }
 
-const BUTTON_INSET = 14;
 const RISE = 24;
 
 /**
@@ -33,9 +33,10 @@ const RISE = 24;
 export class EditMode {
   readonly overlay = new St.Widget({ name: 'kestrel-widgets-editing', layout_manager: new Clutter.FixedLayout(), reactive: true, opacity: 0 });
   private readonly shade = new St.Widget({ style_class: 'kestrel-widgets-shade' });
-  private readonly handles = new St.Widget({ layout_manager: new Clutter.FixedLayout() });
+  private readonly handles: WidgetHandles;
   private readonly outline = new DropOutline();
-  private readonly dragging: Dragging;
+  private readonly ghosts = new SnapGhosts();
+  private readonly dragger: Dragging;
   private readonly catalog: WidgetCatalog;
   private picker: Picker | null = null;
   private dots: St.DrawingArea | null = null;
@@ -48,16 +49,24 @@ export class EditMode {
     this.overlay.set_size(global.stage.width, global.stage.height);
     this.shade.set_size(global.stage.width, global.stage.height);
     parent.remove_child(layer.actor);
-    for (const child of [this.shade, layer.actor, this.handles, this.outline.actor]) this.overlay.add_child(child);
-    this.dragging = new Dragging(this.overlay, layer, this.outline, {
+    const kindOf = (id: string) => catalog.find(layer.widget(id)!.placed.kind)!;
+    this.handles = new WidgetHandles(kindOf, id => store.remove(id), (knob, id) => this.dragger.resizeBy(knob, id));
+    for (const child of [this.shade, layer.actor, this.ghosts.actor, this.handles.actor, this.outline.actor]) this.overlay.add_child(child);
+    this.dragger = new Dragging(this.overlay, layer, this.outline, this.ghosts, {
       boards: () => this.boards,
       moved: (id, target) => store.update(id, { display: target.board.display, column: target.cell.column, row: target.cell.row, size: target.size }),
       clicked: id => host.openOptions(id),
-      kindOf: id => catalog.find(layer.widget(id)!.placed.kind)!,
+      kindOf,
+      hovered: id => this.handles.hover(id),
     });
     host.parent.insert_child_at_index(this.overlay, 0);
     this.layout(boards, layer.widgets);
+    this.handles.greet();
     animateActor(this.overlay, { opacity: 255, duration: stillMotion() ? 0 : Duration.moderate, curve: Curve.decelerate });
+  }
+
+  get dragging(): boolean {
+    return this.dragger.busy;
   }
 
   get picking(): boolean {
@@ -65,7 +74,7 @@ export class EditMode {
   }
 
   contains(actor: Clutter.Actor): boolean {
-    return this.handles.contains(actor) || this.layer.actor.contains(actor) || !!this.picker?.actor.contains(actor);
+    return this.handles.actor.contains(actor) || this.layer.actor.contains(actor) || !!this.picker?.actor.contains(actor);
   }
 
   togglePicker(): void {
@@ -101,20 +110,7 @@ export class EditMode {
     this.dots?.destroy();
     this.dots = gridDots(boards);
     this.overlay.insert_child_above(this.dots, this.shade);
-    this.handles.destroy_all_children();
-    const scale = scaleFactor();
-    for (const widget of widgets) {
-      const { rect } = widget.spot;
-      const remove = new St.Button({ style_class: 'kestrel-widgets-remove', child: new St.Icon({ icon_name: 'list-remove-symbolic' }),
-        accessible_name: t('widgets-remove', { name: this.dragging.kindName(widget.placed.id) }), can_focus: true });
-      remove.connect('clicked', () => this.store.remove(widget.placed.id));
-      remove.set_position(rect.x - BUTTON_INSET * scale, rect.y - BUTTON_INSET * scale);
-      const corner = new St.Widget({ style_class: 'kestrel-widgets-corner', reactive: true });
-      this.handles.add_child(remove);
-      this.handles.add_child(corner);
-      corner.connect('notify::allocation', () => corner.set_position(rect.x + rect.width - corner.width - 8 * scale, rect.y + rect.height - corner.height - 8 * scale));
-      this.dragging.resizeBy(corner, widget.placed.id);
-    }
+    this.handles.layout(widgets);
     this.placePicker();
   }
 
@@ -147,7 +143,7 @@ export class EditMode {
   }
 
   leave(immediately = false): Promise<void> {
-    this.dragging.cancel();
+    this.dragger.cancel();
     const { promise, resolve } = Promise.withResolvers<void>();
     const finish = () => {
       this.overlay.remove_child(this.layer.actor);
@@ -159,7 +155,7 @@ export class EditMode {
     };
     if (immediately || stillMotion()) finish();
     else animateActor(this.shade, { opacity: 0, duration: Duration.quick, curve: Curve.gentle, onComplete: finish });
-    for (const actor of [this.handles, ...this.picker ? [this.picker.actor] : [], ...this.dots ? [this.dots] : []])
+    for (const actor of [this.handles.actor, ...this.picker ? [this.picker.actor] : [], ...this.dots ? [this.dots] : []])
       animateActor(actor, { opacity: 0, duration: immediately || stillMotion() ? 0 : Duration.quick, curve: Curve.gentle });
     return promise;
   }

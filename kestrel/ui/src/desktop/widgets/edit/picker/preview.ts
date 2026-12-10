@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import { SharpShrink } from '../../../../shared/display/sharpShrink.js';
 import { t } from '../../../../shared/i18n/index.js';
 import type { Pace } from '../../core/pace.js';
 import { renderWidget } from '../../core/render.js';
@@ -25,6 +26,7 @@ export class Preview {
     const shrink = Math.max(SMALLEST_SHRINK, Math.min(0.72, TALLEST * scaleFactor() / height));
     const rendered = renderWidget(kind, { size, material, options: {}, pace, preview: true });
     rendered.actor.set_scale(shrink, shrink);
+    rendered.actor.add_effect(new SharpShrink());
     this.picture = new St.Widget({ style_class: 'kestrel-widgets-preview', width: Math.round(width * shrink), height: Math.round(height * shrink), reactive: true,
       track_hover: true, can_focus: true, accessible_name: `${kind.name()}, ${this.sizeName}`, accessible_role: 2 });
     this.picture.add_child(rendered.actor);

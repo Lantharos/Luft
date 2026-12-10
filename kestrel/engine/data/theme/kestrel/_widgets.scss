@@ -42,7 +42,7 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: #ffffff;
+  color: -st-accent-fg-color;
   background-color: -st-accent-color;
   &:hover { background-color: st-lighten(-st-accent-color, 6%); }
 }
@@ -107,7 +107,7 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   font-size: 11px;
   font-weight: 500;
   text-align: center;
-  &.today { font-weight: 700; color: #ffffff; background-color: -st-accent-color; }
+  &.today { font-weight: 700; color: -st-accent-fg-color; background-color: -st-accent-color; }
 }
 .kestrel-widget-month-large .kestrel-widget-month-day { min-width: 30px; padding: 5px 0 7px; font-size: 14px; }
 .kestrel-widget-month-dot {
@@ -116,7 +116,7 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   margin-bottom: 1px;
   border-radius: 999px;
   background-color: -st-accent-color;
-  &.today { background-color: #ffffff; }
+  &.today { background-color: -st-accent-fg-color; }
 }
 
 .kestrel-widget-events { spacing: 10px; }
@@ -198,7 +198,7 @@ $papers: (yellow: #f6e27a, pink: #f5b8c8, green: #bfe3b0, blue: #b8d8f2);
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
-  color: #ffffff;
+  color: -st-accent-fg-color;
   background-color: -st-accent-color;
   &:hover, &:focus { background-color: st-lighten(-st-accent-color, 6%); }
 }

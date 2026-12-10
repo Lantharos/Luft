@@ -2,7 +2,7 @@ import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
-import {getStyleVariant} from 'resource:///com/lantharos/kestrel/kestrel.js';
+import {Main, getStyleVariant} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {checks} from '../lib/check.js';
 import {property} from '../lib/dbus.js';
@@ -92,6 +92,14 @@ async function checkWhiteAccent(settings: Gio.Settings) {
   const accent = () => St.ThemeContext.get_for_stage(global.stage).get_accent_color();
   await eventually(() => accent()[0]!.to_string().startsWith('#ffffff'), 'the shell takes the white accent');
   require(contrast(accent()[1]!.to_string().slice(0, 7), '#ffffff') >= 4.5, 'the shell draws dark text on a white accent');
+  const unreadable = ['kestrel-widget-month-day today', 'kestrel-widget-pill', 'kestrel-widgets-done'].filter(styleClass => {
+    const label = new St.Label({style_class: styleClass, text: '10'});
+    Main.layoutManager.uiGroup.add_child(label);
+    const ink = label.get_theme_node().get_foreground_color().to_string().slice(0, 7);
+    label.destroy();
+    return contrast(ink, '#ffffff') < 4.5;
+  });
+  require(!unreadable.length, `widgets draw dark text on a white accent${unreadable.length ? `, but not ${unreadable.join(', ')}` : ''}`);
   settings.reset('accent');
 }
 

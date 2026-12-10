@@ -2,6 +2,7 @@ import St from 'gi://St';
 
 import type { Board, Rect } from '../desktop/grid.js';
 import { CORNERS, scaleFactor } from '../core/sizes.js';
+import { roundedRect } from '../../../shared/display/rounded.js';
 
 /** The dashed outline of where a dragged widget will land. */
 export class DropOutline {
@@ -19,12 +20,7 @@ export class DropOutline {
       cr.setSourceRGBA(red / 255, green / 255, blue / 255, 0.5);
       cr.setLineWidth(line);
       cr.setDash([7 * scale, 6 * scale], 0);
-      cr.newSubPath();
-      cr.arc(x + w - radius, y + radius, radius, -Math.PI / 2, 0);
-      cr.arc(x + w - radius, y + h - radius, radius, 0, Math.PI / 2);
-      cr.arc(x + radius, y + h - radius, radius, Math.PI / 2, Math.PI);
-      cr.arc(x + radius, y + radius, radius, Math.PI, 1.5 * Math.PI);
-      cr.closePath();
+      roundedRect(cr, x, y, w, h, radius);
       cr.stroke();
       cr.$dispose();
     });

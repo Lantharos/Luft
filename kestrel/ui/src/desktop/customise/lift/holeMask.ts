@@ -2,12 +2,14 @@ import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 
-const DECLARATIONS = 'uniform vec2 mask_size; uniform vec2 hole_origin; uniform vec2 hole_size; uniform float hole_radius;';
+import { ROUNDED_GLSL } from '../../../shared/display/rounded.js';
+
+const DECLARATIONS = `${ROUNDED_GLSL}
+uniform vec2 mask_size; uniform vec2 hole_origin; uniform vec2 hole_size; uniform float hole_radius;`;
 
 const CODE = `
   vec2 position = cogl_tex_coord_in[0].xy * mask_size;
-  vec2 corner = max(abs(position - hole_origin - hole_size * 0.5) - (hole_size * 0.5 - hole_radius), 0.0);
-  cogl_color_out *= 1.0 - clamp(hole_radius + 0.5 - length(corner), 0.0, 1.0);
+  cogl_color_out *= clamp(0.5 + clutter_rounded_box(position - hole_origin - hole_size * 0.5, hole_size * 0.5, hole_radius).x, 0.0, 1.0);
 `;
 
 /** Cuts a rounded hole out of the actor it's on, so whatever is under the hole shows through. */

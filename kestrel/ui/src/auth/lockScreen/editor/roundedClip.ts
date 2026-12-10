@@ -2,12 +2,14 @@ import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 
-const DECLARATIONS = 'uniform vec2 clip_size; uniform float clip_radius;';
+import { ROUNDED_GLSL } from '../../../shared/display/rounded.js';
+
+const DECLARATIONS = `${ROUNDED_GLSL}
+uniform vec2 clip_size; uniform float clip_radius;`;
 
 const CODE = `
   vec2 position = cogl_tex_coord_in[0].xy * clip_size;
-  vec2 corner = max(abs(position - clip_size * 0.5) - (clip_size * 0.5 - clip_radius), 0.0);
-  cogl_color_out *= clamp(clip_radius + 0.5 - length(corner), 0.0, 1.0);
+  cogl_color_out *= clamp(0.5 - clutter_rounded_box(position - clip_size * 0.5, clip_size * 0.5, clip_radius).x, 0.0, 1.0);
 `;
 
 export class RoundedClip extends Clutter.ShaderEffect {

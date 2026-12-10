@@ -6,6 +6,7 @@ import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
 import { Curve, Duration } from '../../shared/motion/motion.js';
+import { cornerShape, roundedSquareLength, traceCorner } from '../../shared/display/rounded.js';
 
 const RADIUS = 44;
 const SIZE = 94;
@@ -25,16 +26,16 @@ export function setColor(cr: Cairo.Context, color: Cogl.Color, alpha: number): v
 
 function traceRing(cr: Cairo.Context, avatarRadius: number): number {
   const corner = avatarRadius > 0 ? avatarRadius + RADIUS - AVATAR_RADIUS : 0;
-  const straight = RADIUS - corner;
-  const [near, far] = [SIZE / 2 - straight, SIZE / 2 + straight];
+  const [near, far] = [SIZE / 2 - RADIUS, SIZE / 2 + RADIUS];
+  const shape = cornerShape(corner, 2 * RADIUS, 2 * RADIUS);
   cr.newPath();
-  cr.moveTo(SIZE / 2, SIZE / 2 - RADIUS);
-  cr.arc(far, near, corner, -Math.PI / 2, 0);
-  cr.arc(far, far, corner, 0, Math.PI / 2);
-  cr.arc(near, far, corner, Math.PI / 2, Math.PI);
-  cr.arc(near, near, corner, Math.PI, 3 * Math.PI / 2);
+  cr.moveTo(SIZE / 2, near);
+  traceCorner(cr, 'topRight', far, near, shape);
+  traceCorner(cr, 'bottomRight', far, far, shape);
+  traceCorner(cr, 'bottomLeft', near, far, shape);
+  traceCorner(cr, 'topLeft', near, near, shape);
   cr.closePath();
-  return 8 * straight + 2 * Math.PI * corner;
+  return roundedSquareLength(2 * RADIUS, corner);
 }
 
 function ringArea(styleClass: string, paint: Paint): St.DrawingArea {

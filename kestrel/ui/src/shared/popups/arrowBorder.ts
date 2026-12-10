@@ -1,6 +1,7 @@
 import St from 'gi://St';
 
 import { setSourceColor } from '../display/cairo.js';
+import { cornerShape, traceCorner } from '../display/rounded.js';
 
 export function drawArrowBorder(area: St.DrawingArea, themeNode: St.ThemeNode, side: St.Side, origin: number): void {
   const borderWidth = themeNode.get_length('-arrow-border-width');
@@ -23,6 +24,8 @@ export function drawArrowBorder(area: St.DrawingArea, themeNode: St.ThemeNode, s
 
   const [x1, y1] = [halfBorder, halfBorder];
   const [x2, y2] = [boxWidth - halfBorder, boxHeight - halfBorder];
+  const corner = cornerShape(borderRadius, x2 - x1, y2 - y1);
+  const reach = corner.reach;
 
   let skipTopLeft = false;
   let skipTopRight = false;
@@ -50,16 +53,16 @@ export function drawArrowBorder(area: St.DrawingArea, themeNode: St.ThemeNode, s
     }
   }
 
-  cr.moveTo(x1 + borderRadius, y1);
+  cr.moveTo(x1 + reach, y1);
   if (side === St.Side.TOP && rise) {
     if (skipTopLeft) {
-      cr.moveTo(x1, y2 - borderRadius);
+      cr.moveTo(x1, y2 - reach);
       cr.lineTo(x1, y1 - rise);
       cr.lineTo(x1 + halfBase, y1);
     } else if (skipTopRight) {
       cr.lineTo(x2 - halfBase, y1);
       cr.lineTo(x2, y1 - rise);
-      cr.lineTo(x2, y1 + borderRadius);
+      cr.lineTo(x2, y1 + reach);
     } else {
       cr.lineTo(origin - halfBase, y1);
       cr.lineTo(origin, y1 - rise);
@@ -68,8 +71,7 @@ export function drawArrowBorder(area: St.DrawingArea, themeNode: St.ThemeNode, s
   }
 
   if (!skipTopRight) {
-    cr.lineTo(x2 - borderRadius, y1);
-    cr.arc(x2 - borderRadius, y1 + borderRadius, borderRadius, 3 * Math.PI / 2, Math.PI * 2);
+    traceCorner(cr, 'topRight', x2, y1, corner);
   }
 
   if (side === St.Side.RIGHT && rise) {
@@ -79,7 +81,7 @@ export function drawArrowBorder(area: St.DrawingArea, themeNode: St.ThemeNode, s
     } else if (skipBottomRight) {
       cr.lineTo(x2, y2 - halfBase);
       cr.lineTo(x2 + rise, y2);
-      cr.lineTo(x2 - borderRadius, y2);
+      cr.lineTo(x2 - reach, y2);
     } else {
       cr.lineTo(x2, origin - halfBase);
       cr.lineTo(x2 + rise, origin);
@@ -88,15 +90,14 @@ export function drawArrowBorder(area: St.DrawingArea, themeNode: St.ThemeNode, s
   }
 
   if (!skipBottomRight) {
-    cr.lineTo(x2, y2 - borderRadius);
-    cr.arc(x2 - borderRadius, y2 - borderRadius, borderRadius, 0, Math.PI / 2);
+    traceCorner(cr, 'bottomRight', x2, y2, corner);
   }
 
   if (side === St.Side.BOTTOM && rise) {
     if (skipBottomLeft) {
       cr.lineTo(x1 + halfBase, y2);
       cr.lineTo(x1, y2 + rise);
-      cr.lineTo(x1, y2 - borderRadius);
+      cr.lineTo(x1, y2 - reach);
     } else if (skipBottomRight) {
       cr.lineTo(x2, y2 + rise);
       cr.lineTo(x2 - halfBase, y2);
@@ -108,15 +109,14 @@ export function drawArrowBorder(area: St.DrawingArea, themeNode: St.ThemeNode, s
   }
 
   if (!skipBottomLeft) {
-    cr.lineTo(x1 + borderRadius, y2);
-    cr.arc(x1 + borderRadius, y2 - borderRadius, borderRadius, Math.PI / 2, Math.PI);
+    traceCorner(cr, 'bottomLeft', x1, y2, corner);
   }
 
   if (side === St.Side.LEFT && rise) {
     if (skipTopLeft) {
       cr.lineTo(x1, y1 + halfBase);
       cr.lineTo(x1 - rise, y1);
-      cr.lineTo(x1 + borderRadius, y1);
+      cr.lineTo(x1 + reach, y1);
     } else if (skipBottomLeft) {
       cr.lineTo(x1 - rise, y2);
       cr.lineTo(x1 - rise, y2 - halfBase);
@@ -128,8 +128,7 @@ export function drawArrowBorder(area: St.DrawingArea, themeNode: St.ThemeNode, s
   }
 
   if (!skipTopLeft) {
-    cr.lineTo(x1, y1 + borderRadius);
-    cr.arc(x1 + borderRadius, y1 + borderRadius, borderRadius, Math.PI, 3 * Math.PI / 2);
+    traceCorner(cr, 'topLeft', x1, y1, corner);
   }
 
   const [hasColor, bgColor] = themeNode.lookup_color('-arrow-background-color', false);

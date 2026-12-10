@@ -12,16 +12,6 @@ const EDGE = 0.16;
 export const tintOf = (color: Cogl.Color): Rgb => [color.red / 255, color.green / 255, color.blue / 255];
 export const mix = (a: Rgb, b: Rgb, share: number): Rgb => a.map((value, channel) => value + (b[channel] - value) * share) as Rgb;
 
-export function roundedRect(cr: Cairo.Context, x: number, y: number, width: number, height: number, radius: number): void {
-  const r = Math.min(radius, width / 2, height / 2);
-  cr.newSubPath();
-  cr.arc(x + width - r, y + r, r, -Math.PI / 2, 0);
-  cr.arc(x + width - r, y + height - r, r, 0, Math.PI / 2);
-  cr.arc(x + r, y + height - r, r, Math.PI / 2, Math.PI);
-  cr.arc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
-  cr.closePath();
-}
-
 export function surface(cr: Cairo.Context, color: Rgb, edge = EDGE): void {
   cr.setSourceRGB(...color);
   cr.fillPreserve();

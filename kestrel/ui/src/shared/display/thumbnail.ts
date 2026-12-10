@@ -5,16 +5,17 @@ import GLib from 'gi://GLib';
 import Gly from 'gi://Gly';
 import St from 'gi://St';
 import { cornerRadius } from '../../appearance/glass/kestrelGlass.js';
+import { ROUNDED_GLSL } from './rounded.js';
 
 Gio._promisify(Gly.Loader.prototype, 'load_async');
 Gio._promisify(Gly.Image.prototype, 'next_frame_async');
 
 const PIXEL_LIMIT = 40_000_000;
 
-const ROUNDED_CORNERS = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, 'uniform vec2 thumbnail_size; uniform float corner_radius; uniform vec4 crop;', `
+const ROUNDED_CORNERS = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, `${ROUNDED_GLSL}
+uniform vec2 thumbnail_size; uniform float corner_radius; uniform vec4 crop;`, `
   vec2 position = (cogl_tex_coord_in[0].xy - crop.xy) / crop.zw * thumbnail_size;
-  vec2 corner = max(abs(position - thumbnail_size * 0.5) - (thumbnail_size * 0.5 - corner_radius), 0.0);
-  cogl_color_out *= clamp(corner_radius + 0.5 - length(corner), 0.0, 1.0);
+  cogl_color_out *= clamp(0.5 - clutter_rounded_box(position - thumbnail_size * 0.5, thumbnail_size * 0.5, corner_radius).x, 0.0, 1.0);
 `);
 
 export interface ThumbnailBounds {

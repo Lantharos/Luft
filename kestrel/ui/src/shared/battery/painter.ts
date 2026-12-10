@@ -5,6 +5,7 @@ import PangoCairo from 'gi://PangoCairo';
 import type St from 'gi://St';
 
 import { levelLayout, type BatteryGeometry, type Rect } from './geometry.js';
+import { cornerShape, roundedRect, traceCorner } from '../display/rounded.js';
 
 const OUTLINE_ALPHA = 0.55;
 const TRACK_ALPHA = 0.3;
@@ -47,22 +48,16 @@ function setColor(cr: Cairo.Context, color: Cogl.Color, alpha = 1): void {
   cr.setSourceRGBA(color.red / 255, color.green / 255, color.blue / 255, color.alpha / 255 * alpha);
 }
 
-function roundedRect(cr: Cairo.Context, { x, y, width, height }: Rect, radius: number): void {
-  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
-  cr.newSubPath();
-  cr.arc(x + width - r, y + r, r, -Math.PI / 2, 0);
-  cr.arc(x + width - r, y + height - r, r, 0, Math.PI / 2);
-  cr.arc(x + r, y + height - r, r, Math.PI / 2, Math.PI);
-  cr.arc(x + r, y + r, r, Math.PI, 3 * Math.PI / 2);
-  cr.closePath();
+function roundedBox(cr: Cairo.Context, { x, y, width, height }: Rect, radius: number): void {
+  roundedRect(cr, x, y, width, height, radius);
 }
 
 function nubPath(cr: Cairo.Context, { x, y, width, height }: Rect): void {
-  const r = Math.min(width, height / 2);
+  const shape = cornerShape(Math.min(width, height / 2), 2 * width, height);
   cr.newSubPath();
   cr.moveTo(x, y);
-  cr.arc(x + width - r, y + r, r, -Math.PI / 2, 0);
-  cr.arc(x + width - r, y + height - r, r, 0, Math.PI / 2);
+  traceCorner(cr, 'topRight', x + width, y, shape);
+  traceCorner(cr, 'bottomRight', x + width, y + height, shape);
   cr.lineTo(x, y + height);
   cr.closePath();
 }
@@ -77,7 +72,7 @@ function boltPath(cr: Cairo.Context, { x, y, width, height }: Rect): void {
 }
 
 function silhouette(cr: Cairo.Context, paint: Paint, body: Rect, nub: Rect, bolt: Rect): void {
-  roundedRect(cr, body, paint.geometry.radius);
+  roundedBox(cr, body, paint.geometry.radius);
   nubPath(cr, nub);
   if (paint.glyph === 'outside') boltPath(cr, bolt);
 }
@@ -108,14 +103,14 @@ function paintOutlined(cr: Cairo.Context, paint: Paint, pixels: Pixels, body: Re
   const line = pixels.line;
   setColor(cr, paint.ink, OUTLINE_ALPHA);
   cr.setLineWidth(line);
-  roundedRect(cr, { x: body.x + line / 2, y: body.y + line / 2, width: body.width - line, height: body.height - line }, paint.geometry.radius - line / 2);
+  roundedBox(cr, { x: body.x + line / 2, y: body.y + line / 2, width: body.width - line, height: body.height - line }, paint.geometry.radius - line / 2);
   cr.stroke();
 
   const inset = line * 2;
   const inner = { x: body.x + inset, y: body.y + inset, width: body.width - inset * 2, height: body.height - inset * 2 };
   const innerRadius = Math.max(paint.geometry.radius - inset, line);
   cr.save();
-  roundedRect(cr, inner, innerRadius);
+  roundedBox(cr, inner, innerRadius);
   cr.clip();
   setColor(cr, paint.fill);
   cr.rectangle(inner.x, inner.y, levelWidth(pixels, inner, paint.level), inner.height);
@@ -126,7 +121,7 @@ function paintOutlined(cr: Cairo.Context, paint: Paint, pixels: Pixels, body: Re
   boltPath(cr, bolt);
   const path = cr.copyPath();
   cr.save();
-  roundedRect(cr, inner, innerRadius);
+  roundedBox(cr, inner, innerRadius);
   cr.clip();
   cr.setOperator(Cairo.Operator.CLEAR);
   cr.setLineWidth(line * 2);
@@ -157,10 +152,10 @@ function paintNumbered(cr: Cairo.Context, paint: Paint, pixels: Pixels, body: Re
   const end = body.x + levelWidth(pixels, body, paint.level);
   const radius = paint.geometry.radius;
   setColor(cr, paint.ink, TRACK_ALPHA);
-  roundedRect(cr, body, radius);
+  roundedBox(cr, body, radius);
   cr.fill();
   cr.save();
-  roundedRect(cr, body, radius);
+  roundedBox(cr, body, radius);
   cr.clip();
   setColor(cr, paint.fill);
   cr.rectangle(body.x, body.y, end - body.x, body.height);

@@ -3,7 +3,8 @@ import type Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import type { DesktopObject } from '../sources/entry.js';
-import { drawingArea, FOLDED, line, mix, PAPER, roundedRect, SHADE, surface, type Rgb } from './paper.js';
+import { roundedRect } from '../../../shared/display/rounded.js';
+import { drawingArea, FOLDED, line, mix, PAPER, SHADE, surface, type Rgb } from './paper.js';
 
 type Draw = (cr: Cairo.Context, s: number, tint: Rgb) => void;
 

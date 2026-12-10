@@ -45,7 +45,7 @@
 	</h1>
 </TitleBar>
 {#if view && present}
-	<PageStage page={view.panel} order={PANELS.indexOf(view.panel)} class="mx-auto w-full max-w-[780px] gap-7 px-8 pt-1.5 pb-10">
+	<PageStage page={view.panel} order={PANELS.indexOf(view.panel)} class="w-full max-w-[780px] gap-7 px-8 pt-1.5 pb-10">
 		{#if isShown(view.panel, present)}
 			<view.component />
 		{:else if view.panel.needs}

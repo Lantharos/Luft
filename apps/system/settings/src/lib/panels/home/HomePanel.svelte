@@ -10,10 +10,14 @@
 	import NetworkCard from './cards/NetworkCard.svelte';
 	import SoundCard from './cards/SoundCard.svelte';
 	import StorageCard from './cards/StorageCard.svelte';
+	import SecurityCard from './cards/SecurityCard.svelte';
 	import UpdatesCard from './cards/UpdatesCard.svelte';
+	import WallpaperCard from './cards/WallpaperCard.svelte';
+	import { SecurityState } from '#lib/panels/protection/security/state.svelte.js';
 	import QuickToggles from './QuickToggles.svelte';
 
 	const connections = new NetworkState();
+	const security = new SecurityState();
 
 	let displays = $state<Displays | null>(null);
 	let sound = $state<SoundSnapshot | null>(null);
@@ -24,7 +28,11 @@
 	let output = $derived(sound?.outputs.find((device) => device.name === sound?.defaultOutput));
 	let shown = (id: string) => !hiddenByPolicy(id);
 
-	onMount(() => connections.start());
+	onMount(() => {
+		connections.start();
+		void security.start();
+	});
+	onDestroy(() => security.stop());
 	onDestroy(events.displayChanged((next) => (displays = next)));
 	onDestroy(events.soundChanged((next) => (sound = next)));
 	onDestroy(events.powerChanged((next) => (power = next)));
@@ -58,6 +66,12 @@
 		{/if}
 		{#if shown('power') && power?.battery}
 			<BatteryCard battery={power.battery} />
+		{/if}
+		{#if shown('privacy') && security.trust?.disk.device}
+			<SecurityCard {security} />
+		{/if}
+		{#if shown('appearance')}
+			<WallpaperCard />
 		{/if}
 	</div>
 	<QuickToggles {connections} {bluetooth} nightLight={Boolean(displays?.nightLight)} />

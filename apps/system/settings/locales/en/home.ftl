@@ -19,5 +19,13 @@ settings-home-total = of { $total }
 settings-home-up-to-date = Up to date
 settings-home-update-ready = Update ready
 settings-home-never-checked = Never checked
+# Privacy and security card
+settings-home-protected = Protected
+settings-home-could-be-safer = Could be safer
+settings-home-encrypted = Drive encrypted
+settings-home-not-encrypted = Drive not encrypted
+# Wallpaper card, under the wallpaper's name
+settings-home-dark = Dark appearance
+settings-home-light = Light appearance
 # Toggles under the cards
 settings-home-do-not-disturb = Do not disturb

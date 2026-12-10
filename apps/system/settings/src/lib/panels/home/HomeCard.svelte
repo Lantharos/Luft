@@ -11,13 +11,17 @@
 		detail?: string | null;
 		link: string;
 		level?: number | null;
+		picture?: string | null;
 	}
 
-	let { icon, tint, title, detail, link, level = null }: Props = $props();
+	let { icon, tint, title, detail, link, level = null, picture = null }: Props = $props();
 </script>
 
-<button type="button" class="card" onclick={() => app.open(link)}>
-	<IconTile {icon} {tint} size={32} />
+<button type="button" class={['card', picture && 'pictured']} onclick={() => app.open(link)}>
+	{#if picture}
+		<img class="picture" src={picture} alt="" />
+	{/if}
+	<span class="top"><IconTile {icon} {tint} size={32} /></span>
 	{#if level !== null}
 		<span class="level" aria-hidden="true">
 			<i style:width="{Math.min(Math.max(level, 0), 1) * 100}%"></i>
@@ -26,7 +30,7 @@
 	<span class="flex max-w-full min-w-0 flex-col gap-px">
 		<span class="truncate text-[17px] font-semibold tracking-[-0.01em]">{title}</span>
 		{#if detail}
-			<span class="truncate text-[13px] text-[var(--text-muted)]">{detail}</span>
+			<span class="detail truncate text-[13px]">{detail}</span>
 		{/if}
 	</span>
 </button>
@@ -52,7 +56,38 @@
 		background: var(--card-hover);
 	}
 
-	.card > :global(:first-child) {
+	.card > :global(*) {
+		position: relative;
+	}
+
+	.card > .picture {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: filter var(--motion-tap) var(--ease-decelerate);
+	}
+
+	.card.pictured:hover > .picture {
+		filter: brightness(1.08);
+	}
+
+	.detail {
+		color: var(--text-muted);
+	}
+
+	.pictured {
+		color: #fff;
+		text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+	}
+
+	.pictured .detail {
+		color: rgba(255, 255, 255, 0.82);
+	}
+
+	.top {
+		display: flex;
 		margin-bottom: auto;
 	}
 

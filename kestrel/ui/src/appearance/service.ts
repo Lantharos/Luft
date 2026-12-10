@@ -6,7 +6,7 @@ import { setSolidSurfaces } from './glass/kestrelGlass.js';
 import { castScale } from './glass/cast.js';
 import { GlassStyles, nikoGlass } from './glass/styles.js';
 
-import { accentColor, fromHex, namedAccent, NEUTRAL, seedFromColor, toHex, wallpaperSeeds, type Rgb, type Seed } from './color.js';
+import { accentColor, fromHex, isNeutral, lightnessOf, namedAccent, NEUTRAL, seedFromColor, toHex, wallpaperSeeds, type Rgb, type Seed } from './color.js';
 import { appearanceCss, appearanceJson, type Appearance } from './exports.js';
 import { userFile, writeText } from './files.js';
 import { buildPalette, type Colors, type Palette } from './palette.js';
@@ -44,6 +44,7 @@ const PROPERTIES: [string, string][] = [
 ];
 const PERSIST_DELAY = 400;
 const WALLPAPER_COLORS = 4;
+const BRIGHT_WALLPAPER = 0.62;
 const CUSTOM_COLOR = /^#[0-9a-f]{6}$/i;
 const PLATED_STYLES = ['tinted', 'clear', 'monochrome'] as const;
 const PLATE_PARTS = ['plate', 'ink', 'shade', 'rim'] as const;
@@ -79,6 +80,7 @@ export class AppearanceService {
   private readonly glassSettings = new Gio.Settings({ schema_id: 'com.lantharos.kestrel.glass' });
   private wallpaperSeed: Seed | null = null;
   private wallpaperSeeds: Seed[] = [];
+  private bright = false;
   private wallpaperCast = 1;
   private appearance: Appearance | null = null;
   private taskbar = '{}';
@@ -109,6 +111,10 @@ export class AppearanceService {
 
   get AccentColor(): string { return this.appearance?.accentColor ?? ''; }
   get WallpaperAccentColor(): string { return this.wallpaperSeed ? toHex(accentColor(this.wallpaperSeed)) : ''; }
+  /** Whether today's wallpaper calls for light or dark, and its accent, if it has a colour to give. */
+  get wallpaperLook(): { bright: boolean; accent: string | null } {
+    return { bright: this.bright, accent: this.wallpaperSeed && !isNeutral(this.wallpaperSeed) ? toHex(accentColor(this.wallpaperSeed)) : null };
+  }
   get wallpaperColors(): string[] { return this.wallpaperSeeds.map(seed => toHex(accentColor(seed))); }
   /** The colours of each style as they'd look with today's accent, to draw small previews of them. */
   styleColors(): { light: Colors; dark: Colors; black: Colors } | null {
@@ -154,6 +160,7 @@ export class AppearanceService {
     this.wallpaperCast = castScale(samples);
     this.wallpaperSeeds = wallpaperSeeds(samples, WALLPAPER_COLORS);
     this.wallpaperSeed = this.wallpaperSeeds[0] ?? NEUTRAL;
+    this.bright = samples.length > 0 && samples.reduce((sum, sample) => sum + lightnessOf(sample), 0) / samples.length > BRIGHT_WALLPAPER;
     this.update();
   }
 

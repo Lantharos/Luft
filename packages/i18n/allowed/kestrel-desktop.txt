@@ -18,3 +18,4 @@ kestrel/ui/src/desktop/customise/objects/text.ts	Red Hat Display
 kestrel/ui/src/desktop/customise/objects/text.ts	Red Hat Text
 kestrel/ui/src/desktop/customise/objects/text.ts	Adwaita Sans
 kestrel/ui/src/desktop/customise/objects/text.ts	Noto Sans
+kestrel/ui/src/desktop/customise/cursors/removal.ts	Icon Theme

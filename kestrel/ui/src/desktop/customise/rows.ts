@@ -48,12 +48,14 @@ export function heading(text: string): St.Label {
   return new St.Label({ style_class: 'kestrel-customise-sheet-heading', text });
 }
 
-/** The way to the rarer options, opened on a sheet of their own. */
-export function moreButton(pressed: () => void): St.Button {
-  const button = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-reset', label: t('customise-more'), can_focus: true, y_align: Clutter.ActorAlign.CENTER });
+export function textButton(label: string, pressed: () => void): St.Button {
+  const button = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-reset', label, can_focus: true, y_align: Clutter.ActorAlign.CENTER });
   button.connect('clicked', pressed);
   return button;
 }
+
+/** The way to the rarer options, opened on a sheet of their own. */
+export const moreButton = (pressed: () => void): St.Button => textButton(t('customise-more'), pressed);
 
 /** One of several named choices, listed down a sheet with the chosen one ticked. */
 export class PickList<T extends string> {

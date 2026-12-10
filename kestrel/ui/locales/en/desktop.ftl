@@ -440,6 +440,11 @@ customise-font-interface = Interface
 customise-font-monospace = Monospace
 customise-cursors = Cursors
 customise-cursor-get = Get more cursors
+customise-cursor-folder = Open folder
+# $theme is the cursor theme's name
+customise-cursor-remove = Remove { $theme }
+# $theme is the cursor theme's name
+customise-cursor-remove-sure = Remove { $theme } for good
 customise-more = More…
 customise-more-fonts = More fonts…
 customise-fonts = Fonts
@@ -451,6 +456,9 @@ customise-wallpaper-fill = Fill the screen
 customise-wallpaper-fit = Fit on the screen
 customise-wallpaper-center = Centre
 customise-wallpaper-tile = Tile
+customise-wallpaper-stretch = Stretch
+customise-wallpaper-span = Span across displays
+customise-wallpaper-theme = Theme from this wallpaper
 customise-desktop-icons = Icons on the desktop
 # The pointer drawn on the sample window, picked to change the cursor.
 customise-cursor = Pointer

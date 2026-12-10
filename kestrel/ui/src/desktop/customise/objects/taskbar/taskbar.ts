@@ -13,7 +13,7 @@ import { deskBox } from '../../lift/lift.js';
 import { KESTREL, settingsOf } from '../../look/settings.js';
 import type { GlassHost } from '../../glass/glassChoices.js';
 import { Choices, column, line, miniScreen, SCREEN, shape } from '../../pictures.js';
-import { moreButton } from '../../rows.js';
+import { moreButton, textButton } from '../../rows.js';
 import { areaOf, union, type Editable, type Gesture, type Options, type Outline, type Shown } from '../../selection/selection.js';
 import type { Area } from '../../toolbar.js';
 import { Arranging } from './arranging.js';
@@ -206,8 +206,7 @@ export class TaskbarEditable implements Editable {
       glass.sync();
     };
     sync();
-    const reset = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-reset', can_focus: true, label: t('customise-taskbar-reset'), y_align: Clutter.ActorAlign.CENTER });
-    reset.connect('clicked', () => this.arranging.resetToDefault());
+    const reset = textButton(t('customise-taskbar-reset'), () => this.arranging.resetToDefault());
     return { actor: column(styles.actor, looks.actor, glass.actor, line(reset, moreButton(this.more))), sync };
   }
 

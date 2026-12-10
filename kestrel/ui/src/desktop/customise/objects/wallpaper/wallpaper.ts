@@ -18,14 +18,16 @@ const TILE = { width: 96, height: 60, radius: 10, cover: true };
 const SHOWN = 5;
 const STEP = 0.002;
 
-type Fit = 'zoom' | 'scaled' | 'centered' | 'wallpaper';
+type Fit = 'zoom' | 'scaled' | 'centered' | 'stretched' | 'wallpaper' | 'spanned';
 
 const { width: W, height: H } = SCREEN;
 const FITS: [Fit, () => St.Widget[], string][] = [
   ['zoom', () => [shape('kestrel-customise-mini-picture', 0, 0, W, H)], 'customise-wallpaper-fill'],
   ['scaled', () => [shape('kestrel-customise-mini-picture', 12, 0, W - 24, H)], 'customise-wallpaper-fit'],
   ['centered', () => [shape('kestrel-customise-mini-picture', 22, 12, W - 44, H - 24)], 'customise-wallpaper-center'],
+  ['stretched', () => [shape('kestrel-customise-mini-picture', 0, 0, W, H), shape('kestrel-customise-mini-icon kestrel-customise-mini-oval', 8, H / 2 - 6, W - 16, 12)], 'customise-wallpaper-stretch'],
   ['wallpaper', () => [0, 1].flatMap(row => [0, 1, 2].map(col => shape('kestrel-customise-mini-picture', 2 + col * 23, 2 + row * 22, 22, 20))), 'customise-wallpaper-tile'],
+  ['spanned', () => [shape('kestrel-customise-mini-picture', 0, 8, W / 2 - 2, H - 16), shape('kestrel-customise-mini-picture', W / 2 + 2, 8, W / 2 - 2, H - 16)], 'customise-wallpaper-span'],
 ];
 
 function fitPicture(drawn: St.Widget[]): St.Widget {

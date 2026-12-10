@@ -10,12 +10,14 @@ import { AccentChoices } from './accents.js';
 import { AppIconChoices } from './appIconChoices.js';
 import { HourStepper } from './hourStepper.js';
 import { styleOf, StyleTile, type StyleColors } from './styles.js';
+import type { WallpaperLook } from '../themes/store.js';
 
 type Schedule = 'sunset' | 'custom';
 
 export interface ColourSource {
   styleColors(): StyleColors | null;
   wallpaperColors(): string[];
+  wallpaperLook(): WallpaperLook;
   accent(): string;
   watch(changed: () => void): () => void;
 }

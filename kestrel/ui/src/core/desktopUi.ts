@@ -397,6 +397,7 @@ export class DesktopUi {
       colours: {
         styleColors: () => this.services.appearance.styleColors(),
         wallpaperColors: () => this.services.appearance.wallpaperColors,
+        wallpaperLook: () => this.services.appearance.wallpaperLook,
         accent: () => this.services.appearance.AccentColor || '#ffffff',
         watch: changed => this.services.appearance.watchPalette(changed),
       },

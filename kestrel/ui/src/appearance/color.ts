@@ -71,6 +71,7 @@ const toOklch = (color: Rgb): Oklch => {
 };
 
 export const chromaOf = (color: Rgb) => toOklch(color)[1];
+export const lightnessOf = (color: Rgb) => toOklab(color)[0];
 
 const oklabFromOklch = ([lightness, chroma, hue]: Oklch): Oklab => {
   const radians = hue * Math.PI / 180;

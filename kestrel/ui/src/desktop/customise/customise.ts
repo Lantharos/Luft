@@ -11,6 +11,7 @@ import { PHOTO_TYPES } from '../../auth/lockScreen/look/picture.js';
 import * as Main from '../../core/main.js';
 import { askFileChooser } from '../../shared/dbus/fileChooser.js';
 import { openSettings } from '../../system/settingsPages.js';
+import { openUri } from '../../shared/apps/launch.js';
 import { t } from '../../shared/i18n/index.js';
 import { animateActor, Curve, Duration, stillMotion } from '../../shared/motion/motion.js';
 import type { DesktopIcons } from '../icons/desktopIcons.js';
@@ -37,7 +38,7 @@ import { ColourChoices, type ColourSource } from './colour/colourChoices.js';
 import { LockNotifications } from './lock/lockNotifications.js';
 import { Floating, type FloatingKind } from './selection/floating.js';
 import { Selection, type Options } from './selection/selection.js';
-import { cursorLibrary } from './sheets/cursorLibrary.js';
+import { cursorLibrary } from './cursors/cursorLibrary.js';
 import { fontLibrary } from './sheets/fontLibrary.js';
 import { gustSheet } from './sheets/gustSheet.js';
 import { taskbarSheet } from './sheets/taskbarSheet.js';
@@ -116,14 +117,17 @@ export class Customise {
     this.lift = new Lift(host.uiGroup, this.monitor, host.createBackground);
     this.window = new LiveWindow(this.monitor, this.glass);
     this.knob = new CornerKnob(this.window);
-    this.pointer = new CursorSample(this.window, () => this.openSheet(cursorLibrary(() => this.closeSheet(), () => this.toSettings('appearance/cursors'))));
+    this.pointer = new CursorSample(this.window, () => this.openSheet(cursorLibrary(() => this.closeSheet(), {
+      getMore: () => this.toSettings('appearance/cursors'),
+      showFolder: () => this.showCursorFolder(),
+    })));
     this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer, this.glass, () => this.openSheet(taskbarSheet()));
     const desktop = settingsOf(DESKTOP);
     this.wallpaper = new WallpaperEditable(this.monitor, {
       button: this.wallpaperButton.actor,
       buttonArea: () => this.deskAreaOf(this.wallpaperButton.actor),
       choosePicture: () => void this.chooseWallpaper(),
-      library: () => this.openSheet(wallpaperLibrary(() => this.closeSheet())),
+      library: () => this.openSheet(wallpaperLibrary(() => this.closeSheet(), () => host.colours.wallpaperLook())),
       icons: {
         get on() {
           return desktop.get_boolean('icons');
@@ -423,6 +427,14 @@ export class Customise {
     else if (this.selection.selected) this.selection.select(null);
     else this.cancel();
     return Clutter.EVENT_STOP;
+  }
+
+  private showCursorFolder(): void {
+    const folder = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_data_dir(), 'icons']));
+    GLib.mkdir_with_parents(folder.get_path()!, 0o755);
+    this.window.keepStandIn();
+    this.finish();
+    openUri(folder.get_uri());
   }
 
   private toSettings(page: 'appearance/cursors' | 'appearance/fonts'): void {

@@ -1,4 +1,3 @@
-import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -7,6 +6,7 @@ import { namedChoice, Picture } from '../../../auth/lockScreen/editor/pages/tile
 import { isDark } from '../../../shared/display/scheme.js';
 import { t } from '../../../shared/i18n/index.js';
 import { column, line } from '../pictures.js';
+import { textButton } from '../rows.js';
 import type { Options } from '../selection/selection.js';
 import { thumbnailOf } from '../wallpapers.js';
 import { EXTENSION, exportTheme, installTheme } from './archive.js';
@@ -18,12 +18,6 @@ const TILE = { width: 96, height: 60, radius: 10, cover: true };
 
 /** Asks for a file out of the way of the editor, or nothing once customising has ended meanwhile. */
 export type AskFile = (method: 'OpenFile' | 'SaveFile', title: string, options: Record<string, GLib.Variant>) => Promise<string | null>;
-
-function action(label: string, pressed: () => void): St.Button {
-  const button = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-reset', label, can_focus: true, y_align: Clutter.ActorAlign.CENTER });
-  button.connect('clicked', pressed);
-  return button;
-}
 
 const filters = () => ({ filters: new GLib.Variant('a(sa(us))', [[t('customise-theme-files'), [[0, `*.${EXTENSION}`]]]]) });
 
@@ -116,14 +110,14 @@ export class ThemeChoices implements Options {
     this.shownActions = key;
     this.actions.destroy_all_children();
     const buttons = [
-      ...theme.user && changed ? [action(t('customise-theme-update'), () => updateTheme(theme))] : [],
-      ...theme.user ? [action(t('customise-theme-rename'), () => this.name(theme.name, t('customise-theme-rename'), name => renameTheme(theme, name)))] : [],
-      action(t('customise-theme-duplicate'), () => {
+      ...theme.user && changed ? [textButton(t('customise-theme-update'), () => updateTheme(theme))] : [],
+      ...theme.user ? [textButton(t('customise-theme-rename'), () => this.name(theme.name, t('customise-theme-rename'), name => renameTheme(theme, name)))] : [],
+      textButton(t('customise-theme-duplicate'), () => {
         duplicateTheme(theme, t('customise-theme-copy', { name: theme.name }));
         this.list();
       }),
-      action(t('customise-theme-export'), () => void this.export(theme)),
-      ...theme.user ? [action(t(this.deleting ? 'customise-theme-delete-sure' : 'customise-theme-delete'), () => this.delete(theme))] : [],
+      textButton(t('customise-theme-export'), () => void this.export(theme)),
+      ...theme.user ? [textButton(t(this.deleting ? 'customise-theme-delete-sure' : 'customise-theme-delete'), () => this.delete(theme))] : [],
     ];
     for (const button of buttons) this.actions.add_child(button);
   }

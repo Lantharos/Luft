@@ -7,6 +7,7 @@ import { Segments } from '../../../auth/lockScreen/editor/pages/tiles.js';
 import { t } from '../../../shared/i18n/index.js';
 import { INTERFACE, settingsOf } from '../look/settings.js';
 import { familyOf, setFamily, type FontSlot } from '../objects/text.js';
+import { textButton } from '../rows.js';
 import { Sheet } from './sheet.js';
 
 const BATCH = 24;
@@ -68,9 +69,7 @@ export function fontLibrary(manage: () => void): Sheet {
   const header = new St.BoxLayout({ style_class: 'kestrel-customise-sheet-tools' });
   header.add_child(slots.actor);
   header.add_child(search);
-  const manager = new St.Button({ style_class: 'kestrel-customise-more kestrel-customise-reset', label: t('customise-fonts-manage'), can_focus: true, y_align: Clutter.ActorAlign.CENTER });
-  manager.connect('clicked', manage);
-  header.add_child(manager);
+  header.add_child(textButton(t('customise-fonts-manage'), manage));
   const sheet = new Sheet(t('customise-fonts'), list, { header });
   sheet.actor.connect('notify::mapped', () => sheet.actor.mapped && search.grab_key_focus());
   return sheet;

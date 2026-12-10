@@ -1,7 +1,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import { apply, BACKGROUND, capture, matches, settingsOf, type Values } from '../look/settings.js';
+import { isDark } from '../../../shared/display/scheme.js';
+import { apply, BACKGROUND, capture, INTERFACE, KESTREL, matches, settingsOf, type Values } from '../look/settings.js';
 
 export interface Theme {
   id: string;
@@ -110,6 +111,42 @@ export function saveTheme(name: string): Theme {
   const theme: Theme = { id: freeId(name), name, user: true, settings: capture() };
   writeTheme(folderOf(theme), name, theme.settings);
   markApplied(theme.id);
+  return theme;
+}
+
+/** What a wallpaper suggests for the rest of the look: light or dark, and the accent, if it has a colour to give. */
+export interface WallpaperLook {
+  bright: boolean;
+  accent: string | null;
+}
+
+/** Keeps a theme built around today's wallpaper, on both styles, with the style and accent it suggests. */
+export function themeFromWallpaper(name: string, { bright, accent }: WallpaperLook): Theme {
+  const settings = capture();
+  const set = (schema: string, key: string, value: unknown) => ((settings[schema] ??= {})[key] = value);
+  const dark = isDark();
+  const kestrel = settingsOf(KESTREL);
+  const picture = settingsOf(BACKGROUND).get_string(dark ? 'picture-uri-dark' : 'picture-uri');
+  const live = kestrel.get_string(dark ? 'live-wallpaper-dark' : 'live-wallpaper');
+  const focus = kestrel.get_value(dark ? 'wallpaper-focus-dark' : 'wallpaper-focus').recursiveUnpack();
+  if (live) {
+    delete settings[BACKGROUND]?.['picture-uri'];
+    delete settings[BACKGROUND]?.['picture-uri-dark'];
+  } else {
+    set(BACKGROUND, 'picture-uri', picture);
+    set(BACKGROUND, 'picture-uri-dark', picture);
+  }
+  set(KESTREL, 'live-wallpaper', live);
+  set(KESTREL, 'live-wallpaper-dark', live);
+  set(KESTREL, 'wallpaper-focus', focus);
+  set(KESTREL, 'wallpaper-focus-dark', focus);
+  set(KESTREL, 'wallpaper-shuffle', '');
+  set(INTERFACE, 'color-scheme', bright ? 'default' : 'prefer-dark');
+  set(KESTREL, 'dark-schedule', 'off');
+  set(KESTREL, 'accent', accent ? 'custom' : 'white');
+  if (accent) set(KESTREL, 'accent-color', accent);
+  const theme: Theme = { id: freeId(name), name, user: true, settings };
+  writeTheme(folderOf(theme), name, settings);
   return theme;
 }
 

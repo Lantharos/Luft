@@ -48,6 +48,7 @@
 .kestrel-customise-mini-screen { border-radius: 9px; background-color: fill(0.08); }
 .kestrel-customise-mini-bar { background-color: rgba(255, 255, 255, 0.62); }
 .kestrel-customise-mini-round { border-radius: 3px; }
+.kestrel-customise-mini-oval { border-radius: 6px; }
 .kestrel-customise-mini-picture { border-radius: 3px; background-color: fill(0.32); }
 .kestrel-customise-mini-icon { border-radius: 3px; background-color: fill(0.38); }
 
@@ -122,3 +123,5 @@
   &:hover { border: 2px solid rgba(255, 255, 255, 0.85); background-color: rgba(255, 255, 255, 0.05); }
   &:checked { border: 2px solid -st-accent-color; }
 }
+.kestrel-customise-tile-remove { margin: 2px; padding: 4px; border-radius: 99px; color: ink(); background-color: fill(0.22); transition-duration: $motion-tap; }
+.kestrel-customise-tile-remove:hover { background-color: fill(0.3); }

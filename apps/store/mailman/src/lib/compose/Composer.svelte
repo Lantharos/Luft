@@ -106,7 +106,7 @@
 	<div bind:this={sheet} class="sheet">
 		<header class="flex h-12 flex-none items-center gap-1 pr-2 pl-5">
 			<p class="min-w-0 flex-1 truncate text-[14px] font-semibold">{title}</p>
-			<button type="button" class="icon-button small" aria-label={composer.expanded ? t('mailman-compose-shrink') : t('mailman-compose-enlarge')} onclick={() => (composer.expanded = !composer.expanded)}>
+			<button type="button" class="icon-button small" aria-label={composer.expanded ? t('mailman-compose-shrink') : t('mailman-compose-enlarge')} onclick={() => (composer.expanded = !composer.expanded)} {@attach tooltip(composer.expanded ? t('mailman-compose-shrink') : t('mailman-compose-enlarge'))}>
 				{#if composer.expanded}<Minimize size={15} />{:else}<Maximize size={15} />{/if}
 			</button>
 			<button type="button" class="icon-button small" aria-label={t('mailman-compose-close')} onclick={close} {@attach tooltip(t('mailman-compose-close-tooltip'))}>
@@ -150,7 +150,7 @@
 						<Paperclip size={14} class="flex-none text-[var(--text-muted)]" />
 						<span class="truncate">{attachment.name}</span>
 						{#if attachment.size}<span class="flex-none text-[12px] text-[var(--text-muted)]">{bytes(attachment.size)}</span>{/if}
-						<button type="button" aria-label={t('mailman-compose-remove', { name: attachment.name })} onclick={() => (composition.attachments = composition.attachments.filter((candidate) => candidate !== attachment))}><X size={13} /></button>
+						<button type="button" aria-label={t('mailman-compose-remove', { name: attachment.name })} onclick={() => (composition.attachments = composition.attachments.filter((candidate) => candidate !== attachment))} {@attach tooltip(t('mailman-compose-remove', { name: attachment.name }))}><X size={13} /></button>
 					</span>
 				{/each}
 			</div>
@@ -158,7 +158,7 @@
 		<footer class="flex h-[58px] flex-none items-center gap-1 px-3">
 			<div class="send">
 				<button type="button" class="button primary main" disabled={composer.sending} onclick={() => send()} {@attach tooltip(t('mailman-compose-send-tooltip'))}>{t('mailman-compose-send')}</button>
-				<MenuButton label={t('mailman-compose-send-later')} class="button primary chevron" align="start">
+				<MenuButton label={t('mailman-compose-send-later')} class="button primary chevron" align="start" {@attach tooltip(t('mailman-compose-send-later'))}>
 					{#snippet trigger()}<ChevronDown size={13} />{/snippet}
 					{#snippet children(closeMenu)}
 						{#each SEND_LATER as moment (moment.id)}
@@ -170,7 +170,7 @@
 					{/snippet}
 				</MenuButton>
 			</div>
-			<MenuButton label={t('mailman-compose-remind')} class={['icon-button', reminder && 'on']} align="start">
+			<MenuButton label={t('mailman-compose-remind')} class={['icon-button', reminder && 'on']} align="start" {@attach tooltip(t('mailman-compose-remind'))}>
 				{#snippet trigger()}<Bell size={17} />{/snippet}
 				{#snippet children(closeMenu)}
 					<p class="px-2.5 pt-1 pb-1.5 text-[12px] text-[var(--text-muted)]">{t('mailman-compose-remind-hint')}</p>

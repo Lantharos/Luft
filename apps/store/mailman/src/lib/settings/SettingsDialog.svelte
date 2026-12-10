@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { ActionRow, Dialog, Row, Section, Segmented, Switch } from '@luft/ui';
+	import { ActionRow, Dialog, Row, Section, Segmented, Switch, tooltip } from '@luft/ui';
 	import Plus from '@luft/symbols/icons/plus';
 	import Trash from '@luft/symbols/icons/trash-2';
 	import { commands } from '#lib/bindings.js';
@@ -68,7 +68,7 @@
 			<Section title={t('mailman-settings-templates')}>
 				{#each templates as template (template.id)}
 					<Row title={template.name}>
-						<button type="button" class="icon-button" aria-label={t('mailman-settings-delete-template', { name: template.name })} onclick={() => void removeTemplate(template.id)}><Trash size={16} /></button>
+						<button type="button" class="icon-button" aria-label={t('mailman-settings-delete-template', { name: template.name })} onclick={() => void removeTemplate(template.id)} {@attach tooltip(t('mailman-settings-delete-template', { name: template.name }))}><Trash size={16} /></button>
 					</Row>
 				{/each}
 			</Section>

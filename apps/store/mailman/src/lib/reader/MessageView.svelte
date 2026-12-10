@@ -57,9 +57,9 @@
 			<div class="min-w-0 flex-1">
 				<div class="flex items-baseline gap-2">
 					<span class="truncate text-[14px] font-semibold">{name}</span>
-					<span class="min-w-0 truncate text-[12.5px] text-[var(--text-muted)]">{message.sender}</span>
+					<span class="min-w-0 truncate text-[12.5px] text-[var(--text-muted)]" data-selectable>{message.sender}</span>
 				</div>
-				<p class="truncate text-[12.5px] text-[var(--text-muted)]">
+				<p class="truncate text-[12.5px] text-[var(--text-muted)]" data-selectable>
 					{recipients.length ? t('mailman-reader-to', { recipients: names(recipients.map(label)) }) : t('mailman-reader-undisclosed')}
 				</p>
 			</div>

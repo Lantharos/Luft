@@ -36,7 +36,7 @@
 		{#each shown as attachment (attachment.index)}
 			{@const Icon = icon(attachment.mime)}
 			<div class="attachment">
-				<button type="button" class="open" onclick={() => void api.openAttachment(source, attachment.index).catch(toasts.fail)}>
+				<button type="button" class="open" data-leaves onclick={() => void api.openAttachment(source, attachment.index).catch(toasts.fail)}>
 					<Icon size={17} class="flex-none text-[var(--text-muted)]" />
 					<span class="min-w-0 truncate">{attachment.name}</span>
 					<span class="flex-none text-[12px] text-[var(--text-muted)]">{bytes(attachment.size)}</span>

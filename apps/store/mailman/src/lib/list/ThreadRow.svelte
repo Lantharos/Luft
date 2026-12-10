@@ -94,7 +94,6 @@
 		align-items: center;
 		border-radius: 16px;
 		padding: 0 14px 0 12px;
-		cursor: default;
 		transition: background-color var(--motion-tap) var(--ease-decelerate);
 	}
 

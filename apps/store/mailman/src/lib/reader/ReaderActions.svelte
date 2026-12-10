@@ -52,7 +52,7 @@
 	<button type="button" class="icon-button" aria-label={t('mailman-actions-mark-unread')} onclick={() => void actions.setRead(threads, false)} {@attach tooltip(t('mailman-actions-mark-unread-tooltip'))}>
 		<Mail size={18} />
 	</button>
-	<MenuButton label={t('mailman-menu-more')} class="icon-button" align="end">
+	<MenuButton label={t('mailman-menu-more')} class="icon-button" align="end" {@attach tooltip(t('mailman-menu-more'))}>
 		{#snippet trigger()}<Ellipsis size={18} />{/snippet}
 		{#snippet children(close)}
 			{#each folders as folder (folder.id)}

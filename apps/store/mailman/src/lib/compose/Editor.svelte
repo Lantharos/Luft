@@ -164,7 +164,6 @@
 		font-size: 14px;
 		line-height: 1.6;
 		outline: none;
-		user-select: text;
 		overflow-wrap: anywhere;
 	}
 

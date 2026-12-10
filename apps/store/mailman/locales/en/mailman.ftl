@@ -78,7 +78,7 @@ mailman-status-try-again = Try again
 
 mailman-welcome-title = Your mail, without the noise
 mailman-welcome-body = Add an account to bring in your mail. New senders wait in the Screener, newsletters and receipts get bundled, and everything is a keystroke away.
-mailman-welcome-add = Add an account
+mailman-welcome-add = Add an account…
 
 ## Conversation list
 
@@ -209,7 +209,7 @@ mailman-unsubscribed = Unsubscribed from { $sender }
 
 mailman-reader-saved = Saved
 mailman-reader-open = Open
-mailman-reader-save = Save
+mailman-reader-save = Save…
 # The recipients of a message, such as "to me, Anna"
 mailman-reader-to = to { $recipients }
 # Stands for your own address among the recipients
@@ -304,7 +304,7 @@ mailman-command-go = Go to { $folder }
 mailman-command-move = Move to { $folder }
 mailman-command-sync = Check for new mail
 mailman-command-settings = Settings
-mailman-command-add-account = Add an account
+mailman-command-add-account = Add an account…
 mailman-command-screener-off = Turn off the Screener
 mailman-command-screener-on = Turn on the Screener
 mailman-command-bundles-off = Show bundled mail in the inbox

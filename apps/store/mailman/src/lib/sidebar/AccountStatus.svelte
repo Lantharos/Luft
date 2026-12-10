@@ -32,7 +32,7 @@
 			{#if signIn}
 				<button type="button" class="button flex-none" onclick={signIn}>{t('mailman-status-sign-in')}</button>
 			{:else}
-				<button type="button" class="icon-button retry" aria-label={t('mailman-status-try-again')} onclick={mail.checkNow}>
+				<button type="button" class="icon-button retry" aria-label={t('mailman-status-try-again')} onclick={mail.checkNow} {@attach tooltip(t('mailman-status-try-again'))}>
 					<RefreshCw size={14} />
 				</button>
 			{/if}

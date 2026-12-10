@@ -3,7 +3,7 @@
 mailman-settings-title = Settings
 mailman-settings-done = Done
 mailman-settings-accounts = Accounts
-mailman-settings-add-account = Add an account
+mailman-settings-add-account = Add an account…
 mailman-settings-add-account-description = Gmail, Outlook, Fastmail, iCloud or any IMAP or JMAP server
 mailman-settings-inbox = Inbox
 mailman-settings-screener = Screener
@@ -39,7 +39,7 @@ mailman-account-removed = { $email } was removed from Mailman
 
 mailman-identities = Addresses you send from
 mailman-identities-default = Used by default
-mailman-identities-add = Add an address
+mailman-identities-add = Add an address…
 mailman-identity-name = Name
 mailman-identity-address = Address
 mailman-identity-reply-to = Replies go to

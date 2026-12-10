@@ -88,7 +88,7 @@
 		{#each addresses as address (address.address)}
 			<span class="chip" {@attach tooltip(address.address)}>
 				{address.name || address.address}
-				<button type="button" aria-label={t('mailman-compose-remove', { name: address.address })} onclick={() => (addresses = addresses.filter((candidate) => candidate !== address))}><X size={12} /></button>
+				<button type="button" aria-label={t('mailman-compose-remove', { name: address.address })} onclick={() => (addresses = addresses.filter((candidate) => candidate !== address))} {@attach tooltip(t('mailman-compose-remove', { name: address.address }))}><X size={12} /></button>
 			</span>
 		{/each}
 		<input {@attach focusOnStart} bind:value={text} aria-label={label} spellcheck="false" autocomplete="off" onkeydown={keydown} onblur={commit} onpaste={paste} />

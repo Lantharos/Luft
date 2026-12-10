@@ -36,7 +36,7 @@
 <div class="reader">
 	<div class="mx-auto flex max-w-[880px] flex-col gap-2 px-6 pt-2 pb-12">
 		<div class="flex flex-col gap-1 px-1 pb-3">
-			<h1 class="text-[22px] leading-tight font-semibold">{reader.subject || '(no subject)'}</h1>
+			<h1 class="text-[22px] leading-tight font-semibold" data-selectable>{reader.subject || '(no subject)'}</h1>
 			<div class="flex items-center gap-3 text-[13px] text-[var(--text-muted)]">
 				<span>{latest && CATEGORIES.includes(latest.category) ? t('mailman-reader-messages-category', { count: messages.length, category: latest.category }) : t('mailman-reader-messages', { count: messages.length })}</span>
 				{#if unsubscribable && reader.thread !== null}

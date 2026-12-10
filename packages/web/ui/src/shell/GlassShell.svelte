@@ -4,6 +4,7 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { appearance } from '../appearance.svelte';
 	import TextMenu from '../menus/TextMenu.svelte';
+	import { dropStraySelection } from '../text/selection';
 	import { sheetRegions } from './sheetRegions';
 
 	interface Props {
@@ -22,6 +23,8 @@
 		return appWindow.onStateChanged(follow);
 	});
 </script>
+
+<svelte:document onpointerdowncapture={dropStraySelection} />
 
 <div
 	class={['glass-shell', className]}

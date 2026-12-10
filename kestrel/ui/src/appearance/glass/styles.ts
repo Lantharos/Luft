@@ -8,6 +8,7 @@ import { fromHex, type Rgb } from '../color.js';
 import { setLuminosity, type Channels } from './blend.js';
 import { WallpaperFrost, type FrostKind } from '../../core/stage/background/wallpaperFrost.js';
 import { PlaybackConditions } from '../../desktop/wallpaper/conditions.js';
+import { wallpaperPictures, watchWallpaperPictures } from '../../desktop/wallpaper/pictures.js';
 import { repaintWallpaperGlass, setGlassStyle, setRinaFrost, type GlassKind } from './kestrelGlass.js';
 
 const KINDS: GlassKind[] = ['taskbar', 'surfaces', 'windows', 'see-through', 'widgets'];
@@ -77,6 +78,7 @@ export class GlassStyles {
   private readonly changed = this.settings.connect('changed', () => this.sync());
   private readonly conditions = new PlaybackConditions(() => this.sync(), null);
   private readonly glassChanged = global.compositor.connect('glass-changed', () => this.sync());
+  private readonly unwatchPictures = watchWallpaperPictures(() => this.sync());
   private readonly blurred = new FrostPieces('blurred', Meta.WallpaperFrost.BLURRED, () => this.published());
   private readonly wide = new FrostPieces('wide', Meta.WallpaperFrost.WIDE, () => this.published());
   private readonly clear = new FrostPieces('clear', Meta.WallpaperFrost.CLEAR, () => this.published());
@@ -122,12 +124,13 @@ export class GlassStyles {
   private sync(): void {
     const wallpaperOnly = this.wallpaperOnly();
     const rina = this.anyChosen(Meta.GlassStyle.RINA) || global.compositor.get_rina_requested();
-    this.blurred.want(true);
-    this.clear.want((wallpaperOnly && rina) || this.chosen('widgets') === Meta.GlassStyle.RINA);
+    const stillWallpaper = !wallpaperPictures().length;
+    this.blurred.want(wallpaperOnly || stillWallpaper);
+    this.clear.want((wallpaperOnly && rina) || (stillWallpaper && this.chosen('widgets') === Meta.GlassStyle.RINA));
     this.wide.want(this.anyChosen(Meta.GlassStyle.MARIS) || global.compositor.get_maris_requested());
     setRinaFrost(this.settings.get_double('rina-frost'));
     for (const kind of KINDS) setGlassStyle(kind, this.shellStyle(kind, this.blursWallpaperOnly(kind, wallpaperOnly)));
-    setGlassStyle('desktop-widgets', this.shellStyle('widgets', true));
+    setGlassStyle('desktop-widgets', this.shellStyle('widgets', wallpaperOnly || stillWallpaper));
     global.compositor.set_glass(this.chosen('windows'), this.chosen('surfaces'), wallpaperOnly);
   }
 
@@ -146,6 +149,7 @@ export class GlassStyles {
   destroy(): void {
     this.settings.disconnect(this.changed);
     global.compositor.disconnect(this.glassChanged);
+    this.unwatchPictures();
     this.conditions.destroy();
     this.blurred.destroy();
     this.wide.destroy();

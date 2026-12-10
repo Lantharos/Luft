@@ -51,7 +51,7 @@ The options dialog edits a copy of a widget's options and writes them on **Done*
 
 ## Glass
 
-Glass tiles blur through `blurSurface` and follow the material picked for widgets under Appearance, in `com.lantharos.kestrel.glass`. Tiles on the desktop always show the frosted wallpaper rather than blurring what is behind them, since only the wallpaper belongs there: windows moving past, a workspace sliding or a screenshot can't show through them, and each costs one textured quad. Tiles on the lock screen and in the library blur what is behind them.
+Glass tiles blur through `blurSurface` and follow the material picked for widgets under Appearance, in `com.lantharos.kestrel.glass`. Tiles on the desktop show the frosted wallpaper rather than blurring what is behind them, since only the wallpaper belongs there: windows moving past, a workspace sliding or a screenshot can't show through them, and each costs one textured quad. While a live wallpaper plays, they blur what is behind them instead, so they move with it. An extension's wallpaper layer over a still wallpaper stacks above the widgets, so it doesn't count. Tiles on the lock screen and in the library blur what is behind them, which on the lock screen is only its still backdrop.
 
 ## The lock screen
 

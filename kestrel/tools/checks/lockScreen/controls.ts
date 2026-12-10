@@ -40,7 +40,7 @@ async function checkAccessibility() {
 
 async function frostBrightness() {
   const {pixbuf} = await captureFrame();
-  const offset = Math.floor(pixbuf.get_height() / 8) * pixbuf.get_rowstride() + Math.floor(pixbuf.get_width() / 2) * pixbuf.get_n_channels();
+  const offset = Math.floor(pixbuf.get_height() / 8) * pixbuf.get_rowstride() + Math.floor(pixbuf.get_width() * 7 / 8) * pixbuf.get_n_channels();
   const pixels = pixbuf.get_pixels();
   return pixels[offset] + pixels[offset + 1] + pixels[offset + 2];
 }

@@ -183,11 +183,12 @@ export class MonumentLayout extends Clutter.LayoutManager {
     const [, , timeWidth, timeHeight] = time.get_preferred_size();
     const below = this.below;
     const inkTop = below ? group.y : group.y + dateHeight + dateGap;
-    const inkLeft = group.x + (group.width - ink.width) * across;
+    const [shown] = time.clutter_text.get_layout().get_pixel_extents();
+    const timeX = group.x + (group.width - shown!.width) * across - shown!.x;
     const timeY = inkTop - ink.y;
-    place(time, inkLeft - ink.x, timeY);
+    place(time, timeX, timeY);
     place(date, group.x + (group.width - dateWidth) * across, below ? inkTop + ink.height + dateGap : group.y);
-    time.set_pivot_point(timeWidth ? (ink.x + ink.width * across) / timeWidth : 0, timeHeight ? (inkTop + ink.height * down - timeY) / timeHeight : 0);
+    time.set_pivot_point(timeWidth ? (shown!.x + shown!.width * across) / timeWidth : 0, timeHeight ? (inkTop + ink.height * down - timeY) / timeHeight : 0);
 
     const shrink = ink.height * (1 - AWAKE_SCALE);
     this.placement = {

@@ -110,7 +110,7 @@
 	{@const entry = node.kind === 'entry' && node.entry?.group === 'background' && isDesktopApp(node.entry.key) ? node.entry : null}
 	{#if entry}
 		<span class="ml-auto flex flex-none gap-1.5" role="presentation" onpointerdown={(event) => event.stopPropagation()} ondblclick={(event) => event.stopPropagation()}>
-			<button type="button" class="button row-action" onclick={() => tasks.open(entry.key)}>{t('barometer-open')}</button>
+			<button type="button" class="button row-action" data-leaves onclick={() => tasks.open(entry.key)}>{t('barometer-open')}</button>
 			<button type="button" class="button row-action" disabled={tasks.stopping.has(entry.key)} onclick={() => tasks.stop(entry.key)}>{t('barometer-stop')}</button>
 		</span>
 	{/if}

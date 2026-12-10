@@ -216,6 +216,9 @@ async function themes() {
 async function lockScreen() {
   click(labelled('Lock screen', customising()!)!);
   await eventually(() => shown(named('kestrel-lock-editor')) && named('kestrel-lock-editor')!.opacity === 255, 'the switch shows the lock screen');
+  moveTo(existing('kestrel-lock-time', named('kestrel-lock-editor')!));
+  await settled();
+  moveTo(wallpaperPoint());
   await settled();
   await capture('customise-lock-screen');
   click(labelled('Desktop', existing('kestrel-customise-toolbar'))!);

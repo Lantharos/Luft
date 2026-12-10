@@ -10,8 +10,7 @@
 
 	type Removing = { kind: 'key' | 'card'; entry: SignInEnrolled };
 
-	const STANDING: Record<KeyStanding, string> = {
-		counts: 'settings-users-keys-lock',
+	const STANDING: Record<Exclude<KeyStanding, 'counts'>, string> = {
 		'add-again': 'settings-users-keys-standing-add-again',
 		refused: 'settings-users-keys-standing-refused'
 	};
@@ -61,10 +60,19 @@
 	{#if methods.securityKeys.length || methods.smartCards.length}
 		<Section title={t('settings-users-keys')}>
 			{#each methods.securityKeys as key (key.id)}
-				<Row title={key.name || t('settings-users-keys-key')} description={t(STANDING[key.standing])} icon={SecurityKey}>
-					{#if key.standing === 'counts'}
+				{#snippet lockSwitch()}
+					<div class="flex items-center justify-between gap-4 pl-[34px]">
+						<span class="text-[13px] text-[var(--text-soft)]">{t('settings-users-keys-lock')}</span>
 						<Switch checked={key.lockOnRemoval} label={t('settings-users-keys-lock')} onchange={(lock) => void setLock(key.id, lock)} />
-					{:else if key.standing === 'add-again'}
+					</div>
+				{/snippet}
+				<Row
+					title={key.name || t('settings-users-keys-key')}
+					description={key.standing === 'counts' ? undefined : t(STANDING[key.standing])}
+					icon={SecurityKey}
+					below={key.standing === 'counts' ? lockSwitch : undefined}
+				>
+					{#if key.standing === 'add-again'}
 						<button type="button" class="button" onclick={() => (adding = 'key')}>{t('settings-users-keys-add-again')}</button>
 					{/if}
 					<IconButton icon={Trash} label={t('settings-users-keys-remove-key')} onclick={() => (removing = { kind: 'key', entry: key })} />

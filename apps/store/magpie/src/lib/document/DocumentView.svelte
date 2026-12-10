@@ -61,7 +61,7 @@
 	{:else}
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 		<div bind:this={container} class="pages" onclick={followLink} {@attach wheelZoom}>
-			<div bind:this={pages} class="pdfViewer"></div>
+			<div bind:this={pages} class="pdfViewer" data-selectable></div>
 		</div>
 	{/if}
 </div>

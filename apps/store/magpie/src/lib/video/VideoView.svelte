@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { NativeVideo } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
-	import { canPlayNatively, decodeFailed, NativeVideoSurface } from '@luft/ui';
+	import { canPlayNatively, decodeFailed, NativeVideoSurface, tooltip } from '@luft/ui';
 	import Play from '@luft/symbols/icons/play';
 	import { onDestroy } from 'svelte';
 	import { commands } from '#lib/bindings.js';
@@ -255,7 +255,7 @@
 			></video>
 		{/if}
 		{#if paused}
-			<button type="button" class="big-play" aria-label={t('magpie-video-play')} onclick={() => media?.play()}>
+			<button type="button" class="big-play" aria-label={t('magpie-video-play')} onclick={() => media?.play()} {@attach tooltip(t('magpie-video-play'))}>
 				<Play size={30} fill="currentColor" />
 			</button>
 		{/if}

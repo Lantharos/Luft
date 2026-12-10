@@ -15,7 +15,7 @@
 			<Artwork art={player.track.art} size={26} radius={6} />
 			<span class="max-w-[160px] truncate text-[12px] font-medium">{trackTitle(player.track)}</span>
 		</button>
-		<button type="button" class="icon-button" aria-label={player.paused ? t('magpie-music-play') : t('magpie-music-pause')} onclick={() => player.toggle()}>
+		<button type="button" class="icon-button" aria-label={player.paused ? t('magpie-music-play') : t('magpie-music-pause')} onclick={() => player.toggle()} {@attach tooltip(player.paused ? t('magpie-music-play') : t('magpie-music-pause'))}>
 			{#if player.paused}<Play size={14} fill="currentColor" />{:else}<Pause size={14} fill="currentColor" />{/if}
 		</button>
 	</div>

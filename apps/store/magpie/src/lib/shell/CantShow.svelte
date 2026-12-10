@@ -15,7 +15,7 @@
 		{/if}
 		<div class="mt-4 flex flex-wrap justify-center gap-2">
 			<OpenWithMenu path={item.path} />
-			<button type="button" class="button" onclick={() => showInFolder(item.path)}>{t('magpie-show-in-folder')}</button>
+			<button type="button" class="button" data-leaves onclick={() => showInFolder(item.path)}>{t('magpie-show-in-folder')}</button>
 		</div>
 	</div>
 </div>

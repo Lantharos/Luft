@@ -14,7 +14,7 @@
 			<p class="text-[13px] leading-relaxed text-[var(--text-muted)]">{t('magpie-unopenable-body')}</p>
 			<div class="mt-5 flex flex-wrap justify-center gap-2">
 				<OpenWithMenu path={library.unopenable} />
-				<button type="button" class="button" onclick={() => showInFolder(library.unopenable!)}>{t('magpie-show-in-folder')}</button>
+				<button type="button" class="button" data-leaves onclick={() => showInFolder(library.unopenable!)}>{t('magpie-show-in-folder')}</button>
 			</div>
 		{:else}
 			<h2 class="text-[20px] font-semibold">{t('magpie-welcome-title')}</h2>

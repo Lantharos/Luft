@@ -103,7 +103,7 @@
 					<button type="button" class="icon-button large" aria-label={t('magpie-music-previous')} onclick={() => player.previous()} {@attach tooltip(t('magpie-music-previous'))}>
 						<SkipBack size={20} fill="currentColor" />
 					</button>
-					<button type="button" class="play" aria-label={player.paused ? t('magpie-music-play') : t('magpie-music-pause')} onclick={() => player.toggle()}>
+					<button type="button" class="play" aria-label={player.paused ? t('magpie-music-play') : t('magpie-music-pause')} onclick={() => player.toggle()} {@attach tooltip(player.paused ? t('magpie-music-play') : t('magpie-music-pause'))}>
 						{#if player.paused}<Play size={24} fill="currentColor" />{:else}<Pause size={24} fill="currentColor" />{/if}
 					</button>
 					<button type="button" class="icon-button large" aria-label={t('magpie-music-next')} disabled={!player.hasNext} onclick={() => player.next()} {@attach tooltip(t('magpie-music-next'))}>

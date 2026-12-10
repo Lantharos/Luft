@@ -55,11 +55,16 @@
 		border-radius: 10px;
 		background: var(--sidebar-control);
 		transition:
+			filter var(--motion-tap) var(--ease-decelerate),
 			transform var(--motion-tap) var(--ease-decelerate),
 			box-shadow var(--motion-tap) var(--ease-decelerate);
 	}
 
 	.tile:hover {
+		filter: brightness(1.08);
+	}
+
+	.tile:active {
 		transform: scale(0.97);
 	}
 

@@ -60,16 +60,16 @@
 		{#each rows as [label, value] (label)}
 			<div>
 				<dt class="text-[12px] text-[var(--text-muted)]">{label}</dt>
-				<dd class="text-[13px] break-words text-[var(--text)]">{value}</dd>
+				<dd class="text-[13px] break-words text-[var(--text)]" data-selectable>{value}</dd>
 			</div>
 		{/each}
 		{#if details?.location}
 			<div>
 				<dt class="text-[12px] text-[var(--text-muted)]">{t('magpie-details-location')}</dt>
-				<dd class="text-[13px] text-[var(--text)]">
+				<dd class="text-[13px] text-[var(--text)]" data-selectable>
 					{formatLocation(details.location)}
 				</dd>
-				<button type="button" class="plain-button -ml-3 mt-1" onclick={showOnMap}>{t('magpie-details-map')}</button>
+				<button type="button" class="plain-button -ml-3 mt-1" data-leaves onclick={showOnMap}>{t('magpie-details-map')}</button>
 			</div>
 		{/if}
 	</dl>

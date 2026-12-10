@@ -80,10 +80,16 @@
 		border-radius: 14px;
 		background: var(--surface-hover);
 		color: var(--text-muted);
-		transition: transform var(--motion-tap) var(--ease-decelerate);
+		transition:
+			filter var(--motion-tap) var(--ease-decelerate),
+			transform var(--motion-tap) var(--ease-decelerate);
 	}
 
 	.entry:hover .cover {
+		filter: brightness(1.08);
+	}
+
+	.entry:active .cover {
 		transform: scale(0.975);
 	}
 

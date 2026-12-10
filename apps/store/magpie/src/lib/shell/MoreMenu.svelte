@@ -25,6 +25,7 @@
 				}}>{t('magpie-send')}</MenuItem
 			>
 			<MenuItem
+				leaves
 				onclick={() => {
 					close();
 					void showInFolder(library.current!.path);

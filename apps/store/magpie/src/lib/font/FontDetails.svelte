@@ -32,12 +32,12 @@
 	<dl class="mx-auto grid max-w-[760px] grid-cols-[minmax(110px,160px)_1fr] gap-x-8 gap-y-4 px-8 pt-4 pb-12">
 		{#each rows as [label, value] (label)}
 			<dt class="text-[13px] text-[var(--text-muted)]">{label}</dt>
-			<dd class="text-[13px] leading-relaxed break-words whitespace-pre-line text-[var(--text)]">{value}</dd>
+			<dd class="text-[13px] leading-relaxed break-words whitespace-pre-line text-[var(--text)]" data-selectable>{value}</dd>
 		{/each}
 		{#if face?.licenseUrl}
 			{@const url = face.licenseUrl}
 			<dt></dt>
-			<dd><button type="button" class="plain-button -ml-3" onclick={() => openUri(url)}>{t('magpie-font-read-license')}</button></dd>
+			<dd><button type="button" class="plain-button -ml-3" data-leaves onclick={() => openUri(url)}>{t('magpie-font-read-license')}</button></dd>
 		{/if}
 	</dl>
 </div>

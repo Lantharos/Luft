@@ -1,7 +1,7 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { pixelsOf, scaleFactor } from '../../core/sizes.js';
+import { scaleFactor } from '../../core/sizes.js';
 import type { PickerHost } from './picker.js';
 import type { Preview, PreviewHandlers } from './preview.js';
 
@@ -46,11 +46,6 @@ export class PickerDrag implements PreviewHandlers {
     return Clutter.EVENT_PROPAGATE;
   }
 
-  private corner(held: Held, x: number, y: number): [number, number] {
-    const { width, height } = pixelsOf(held.item.size);
-    return [x - width / 2, y - height / 2];
-  }
-
   private outsideSheet(x: number, y: number): boolean {
     const [left, top] = this.sheet.get_transformed_position();
     return x < left || x > left + this.sheet.width || y < top || y > top + this.sheet.height;
@@ -63,8 +58,7 @@ export class PickerDrag implements PreviewHandlers {
       this.sheet.get_parent()!.add_child(held.ghost);
     }
     held.ghost.set_position(x - held.ghost.width / 2, y - held.ghost.height / 2);
-    const [left, top] = this.corner(held, x, y);
-    if (this.outsideSheet(x, y)) this.host.showDrop(held.item.size, left, top);
+    if (this.outsideSheet(x, y)) this.host.showDrop(held.item.size, x, y);
     else this.host.showDrop(held.item.size, null);
   }
 
@@ -75,6 +69,6 @@ export class PickerDrag implements PreviewHandlers {
     this.host.showDrop(held.item.size, null);
     if (cancelled) return;
     if (!held.ghost) this.host.add(held.item.kind.id, held.item.size);
-    else if (this.outsideSheet(x, y)) this.host.dropAt(held.item.kind.id, held.item.size, ...this.corner(held, x, y));
+    else if (this.outsideSheet(x, y)) this.host.dropAt(held.item.kind.id, held.item.size, x, y);
   }
 }

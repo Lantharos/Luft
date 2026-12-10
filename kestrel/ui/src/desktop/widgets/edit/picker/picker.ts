@@ -6,7 +6,7 @@ import { blinkCaret } from '../../../../shared/input/caret.js';
 import { t } from '../../../../shared/i18n/index.js';
 import type { WidgetCatalog } from '../../catalog/catalog.js';
 import { Pace } from '../../core/pace.js';
-import { scaleFactor } from '../../core/sizes.js';
+import { pixelsOf, scaleFactor } from '../../core/sizes.js';
 import type { Material, WidgetKind, WidgetSize } from '../../core/types.js';
 import type { Rect } from '../../desktop/grid.js';
 import { PickerDrag } from './drag.js';
@@ -14,20 +14,28 @@ import { Preview } from './preview.js';
 
 export interface PickerHost {
   add(kind: string, size: WidgetSize): void;
+  /** Drops a widget centred on where the pointer let go. */
   dropAt(kind: string, size: WidgetSize, x: number, y: number): void;
   showDrop(size: WidgetSize, x: number | null, y?: number): void;
 }
 
 const SHEET = { width: 1120, height: 360, side: 32, bottom: 28 };
 const CORNERS = 30;
+const smallest = (kind: WidgetKind): WidgetSize =>
+  kind.sizes.reduce((least, size) => pixelsOf(size).width * pixelsOf(size).height < pixelsOf(least).width * pixelsOf(least).height ? size : least);
+const SPACING = 18;
 
-/** The sheet of widgets to add while customising the desktop, with every kind of widget by category, live in each of its sizes. */
+/**
+ * The library of widgets to add while customising the desktop: every kind once, live at its smallest size, by category.
+ * Widgets are made bigger on the desktop afterwards.
+ */
 export class Picker {
   readonly actor = new St.BoxLayout({ name: 'kestrel-widgets-picker', style_class: 'kestrel-glass kestrel-widgets-picker', reactive: true });
   private readonly search: St.Entry;
   private readonly categories = new St.BoxLayout({ style_class: 'kestrel-widgets-categories', orientation: Clutter.Orientation.VERTICAL });
   private readonly title = new St.Label({ style_class: 'kestrel-widgets-picker-title' });
-  private readonly shelf = new St.BoxLayout({ style_class: 'kestrel-widgets-shelf', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
+  private readonly shelf = new St.Viewport({ style_class: 'kestrel-widgets-shelf', x_expand: true,
+    layout_manager: new Clutter.FlowLayout({ column_spacing: SPACING * scaleFactor(), row_spacing: SPACING * scaleFactor(), snap_to_grid: false }) });
   private readonly pace = new Pace();
   private readonly drag: PickerDrag;
   private category = '';
@@ -100,16 +108,7 @@ export class Picker {
     this.title.text = query ? '' : this.category;
     this.title.visible = !query;
     this.shelf.destroy_all_children();
-    for (const kind of shown) this.shelf.add_child(this.section(kind, shown.length > 1));
+    for (const kind of shown) this.shelf.add_child(new Preview(kind, smallest(kind), this.material, this.pace, this.drag).actor);
     if (!shown.length) this.shelf.add_child(new St.Label({ style_class: 'kestrel-widgets-picker-empty', text: t('widgets-search-nothing') }));
-  }
-
-  private section(kind: WidgetKind, named: boolean): Clutter.Actor {
-    const box = new St.BoxLayout({ style_class: 'kestrel-widgets-section', orientation: Clutter.Orientation.VERTICAL });
-    if (named) box.add_child(new St.Label({ style_class: 'kestrel-widgets-section-name', text: kind.name() }));
-    const row = new St.BoxLayout({ style_class: 'kestrel-widgets-previews' });
-    for (const size of kind.sizes) row.add_child(new Preview(kind, size, this.material, this.pace, this.drag).actor);
-    box.add_child(row);
-    return box;
   }
 }

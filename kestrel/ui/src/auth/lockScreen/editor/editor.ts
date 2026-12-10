@@ -10,6 +10,7 @@ import { t } from '../../../shared/i18n/index.js';
 import { animateActor, Curve, Duration } from '../../../shared/motion/motion.js';
 import { LookSource, saveLook, settingsLook } from '../look/look.js';
 import { PHOTO_TYPES } from '../look/picture.js';
+import { PARTS, type Part } from '../look/places.js';
 import { Bakery } from './pages/bakery.js';
 import { ClockPage } from './pages/clockPage.js';
 import { EditorDrawer, type EditorPage, type Tab } from './drawer.js';
@@ -28,6 +29,7 @@ export interface LockEditorHost {
 }
 
 const TILE_WIDTH = 104;
+const TAB_OF: Record<Part, Tab> = { clock: 'clock', widgets: 'widgets', signIn: 'glass' };
 
 /** The lock screen while customising: a live preview filling the screen to arrange, and tabs for its clock, glass, picture and widgets. */
 export class LockEditor {
@@ -48,9 +50,12 @@ export class LockEditor {
 
     this.preview = new LockPreview(this.draft, this.monitor);
     this.layer.add_child(this.preview.actor);
-    new Arranging(this.preview, this.draft);
+    const arranging = new Arranging(this.preview, this.draft, part => this.drawer.show(TAB_OF[part]));
 
-    this.drawer = new EditorDrawer(() => this.draft.look, tab => this.page(tab), () => host.pageChanged());
+    this.drawer = new EditorDrawer(() => this.draft.look, tab => this.page(tab), () => {
+      arranging.select(PARTS.find(part => TAB_OF[part] === this.drawer.open) ?? null);
+      host.pageChanged();
+    });
 
     this.unwatch = this.draft.watch(look => this.drawer.sync(look));
     animateActor(this.layer, { opacity: 255, duration: Duration.quick, curve: Curve.decelerate });

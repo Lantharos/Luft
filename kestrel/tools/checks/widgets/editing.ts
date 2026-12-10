@@ -44,10 +44,10 @@ async function checkResize() {
 async function checkPicker() {
   click(labelled('Add widget', named('kestrel-customise')!)!);
   const picker = await waitUntil(() => named('kestrel-widgets-picker'), 'editing shows the widget picker');
-  require(styled('kestrel-widgets-preview', picker).length > 1, 'the picker shows widgets in their sizes');
+  require(styled('kestrel-widgets-preview', picker).length > 1, 'the library shows widgets');
   await capture('widgets-editing');
   type('photo');
-  await eventually(() => styled('kestrel-widgets-section', picker).length === 2, 'searching narrows the picker to matching widgets');
+  await eventually(() => styled('kestrel-widgets-preview', picker).length === 2, 'searching narrows the picker to matching widgets');
   await settled();
   await capture('widgets-picker-search');
   const before = placedKinds().length;

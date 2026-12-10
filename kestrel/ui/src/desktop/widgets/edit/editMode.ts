@@ -1,10 +1,11 @@
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import { t } from '../../../shared/i18n/index.js';
 import { animateActor, Curve, Duration, Spring, stillMotion } from '../../../shared/motion/motion.js';
 import type { WidgetCatalog } from '../catalog/catalog.js';
-import { scaleFactor } from '../core/sizes.js';
+import { pixelsOf, scaleFactor } from '../core/sizes.js';
 import type { Material, WidgetSize } from '../core/types.js';
 import { newId } from '../desktop/ids.js';
 import type { Board, Rect } from '../desktop/grid.js';
@@ -19,6 +20,8 @@ import { segmented } from './segmented.js';
 
 export interface EditHost {
   readonly parent: Clutter.Actor;
+  readonly tools: Clutter.Actor;
+  toDesk(x: number, y: number): [number, number];
   openOptions(id: string): void;
   pickerArea(): Rect;
   done(): void;
@@ -32,7 +35,6 @@ const RISE = 24;
  */
 export class EditMode {
   readonly overlay = new St.Widget({ name: 'kestrel-widgets-editing', layout_manager: new Clutter.FixedLayout(), reactive: true, opacity: 0 });
-  private readonly shade = new St.Widget({ style_class: 'kestrel-widgets-shade' });
   private readonly handles: WidgetHandles;
   private readonly outline = new DropOutline();
   private readonly ghosts = new SnapGhosts();
@@ -47,12 +49,12 @@ export class EditMode {
     const parent = layer.actor.get_parent()!;
     this.home = { parent, below: layer.actor.get_previous_sibling() };
     this.overlay.set_size(global.stage.width, global.stage.height);
-    this.shade.set_size(global.stage.width, global.stage.height);
     parent.remove_child(layer.actor);
     const kindOf = (id: string) => catalog.find(layer.widget(id)!.placed.kind)!;
     this.handles = new WidgetHandles(kindOf, id => store.remove(id), (knob, id) => this.dragger.resizeBy(knob, id));
-    for (const child of [this.shade, layer.actor, this.ghosts.actor, this.handles.actor, this.outline.actor]) this.overlay.add_child(child);
+    for (const child of [layer.actor, this.ghosts.actor, this.handles.actor, this.outline.actor]) this.overlay.add_child(child);
     this.dragger = new Dragging(this.overlay, layer, this.outline, this.ghosts, {
+      toDesk: (x, y) => host.toDesk(x, y),
       boards: () => this.boards,
       moved: (id, target) => store.update(id, { display: target.board.display, column: target.cell.column, row: target.cell.row, size: target.size }),
       clicked: id => host.openOptions(id),
@@ -87,9 +89,9 @@ export class EditMode {
     this.picker = new Picker(this.catalog, this.store.look, look, {
       add: (kind, size) => this.addFirstFree(kind, size),
       dropAt: (kind, size, x, y) => this.addAt(kind, size, x, y),
-      showDrop: (size, x, y) => this.outline.show(x === null ? null : this.landingAt(size, x, y!)?.rect ?? null),
+      showDrop: (size, x, y) => this.outline.show(x === null ? null : this.landingUnder(size, x, y!)?.rect ?? null),
     });
-    this.overlay.add_child(this.picker.actor);
+    this.host.tools.add_child(this.picker.actor);
     this.picker.place(this.host.pickerArea(), this.store.look);
     this.picker.focus();
     this.picker.actor.opacity = 0;
@@ -109,7 +111,7 @@ export class EditMode {
     this.boards = boards;
     this.dots?.destroy();
     this.dots = gridDots(boards);
-    this.overlay.insert_child_above(this.dots, this.shade);
+    this.overlay.insert_child_at_index(this.dots, 0);
     this.handles.layout(widgets);
     this.placePicker();
   }
@@ -122,13 +124,19 @@ export class EditMode {
     return this.layer.widgets.map(widget => widget.spot.rect);
   }
 
+  private landingUnder(size: WidgetSize, pointerX: number, pointerY: number) {
+    const [x, y] = this.host.toDesk(pointerX, pointerY);
+    const { width, height } = pixelsOf(size);
+    return this.landingAt(size, x - width / 2, y - height / 2);
+  }
+
   private landingAt(size: WidgetSize, x: number, y: number) {
     const board = this.boards.find(candidate => candidate.contains(x, y));
     return board ? landing(board, x, y, size, this.others()) : null;
   }
 
   private addAt(kind: string, size: WidgetSize, x: number, y: number): void {
-    const target = this.landingAt(size, x, y);
+    const target = this.landingUnder(size, x, y);
     this.outline.show(null);
     if (target) this.store.add({ id: newId(), kind, size, display: target.board.display, ...target.cell, options: {} });
   }
@@ -153,10 +161,15 @@ export class EditMode {
       this.host.done();
       resolve();
     };
-    if (immediately || stillMotion()) finish();
-    else animateActor(this.shade, { opacity: 0, duration: Duration.quick, curve: Curve.gentle, onComplete: finish });
-    for (const actor of [this.handles.actor, ...this.picker ? [this.picker.actor] : [], ...this.dots ? [this.dots] : []])
-      animateActor(actor, { opacity: 0, duration: immediately || stillMotion() ? 0 : Duration.quick, curve: Curve.gentle });
+    const quickly = immediately || stillMotion();
+    this.closePicker();
+    for (const actor of [this.handles.actor, ...this.dots ? [this.dots] : []])
+      animateActor(actor, { opacity: 0, duration: quickly ? 0 : Duration.quick, curve: Curve.gentle });
+    if (quickly) finish();
+    else GLib.timeout_add(GLib.PRIORITY_DEFAULT, Duration.quick, () => {
+      finish();
+      return GLib.SOURCE_REMOVE;
+    });
     return promise;
   }
 }

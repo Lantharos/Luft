@@ -41,10 +41,18 @@ export class DropOutline {
 /** Faint outlines of every size a widget can be resized to, while its knob is dragged. */
 export class SnapGhosts {
   readonly actor = new St.Widget({ reactive: false });
+  private readonly stretched = new St.Widget({ style_class: 'kestrel-widgets-stretch', visible: false });
 
   show(rects: readonly Rect[]): void {
-    this.actor.destroy_all_children();
-    for (const { x, y, width, height } of rects) this.actor.add_child(new St.Widget({ style_class: 'kestrel-widgets-ghost', x, y, width, height }));
+    for (const child of this.actor.get_children()) if (child !== this.stretched) child.destroy();
+    for (const { x, y, width, height } of rects) this.actor.insert_child_below(new St.Widget({ style_class: 'kestrel-widgets-ghost', x, y, width, height }), null);
+    if (!rects.length) this.stretched.hide();
+  }
+
+  /** Follows the pointer while a widget is being resized, between the smallest and largest size it can take. */
+  stretch({ x, y, width, height }: Rect): void {
+    if (!this.stretched.get_parent()) this.actor.add_child(this.stretched);
+    this.stretched.set({ x, y, width, height, visible: true });
   }
 }
 

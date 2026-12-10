@@ -5,7 +5,7 @@ import St from 'gi://St';
 import type { Monitor } from '../../../core/stage/layout.js';
 import { Monument } from '../../monument/monument.js';
 import { LockBackdrop } from '../backdrop.js';
-import { CLOCK_FACES, type LookSource } from '../look/look.js';
+import type { LookSource } from '../look/look.js';
 import { LockWidgets } from '../widgets.js';
 import { RoundedClip } from './roundedClip.js';
 import { alignStandIn, signInStandIn } from './arranging/signInStandIn.js';
@@ -31,11 +31,6 @@ export class LockPreview {
     this.monument = new Monument({ widgets: this.lockWidgets.actor, auth: this.signIn, signInShown: true, placement: new Clutter.BindConstraint({ source: this.actor, coordinate: Clutter.BindCoordinate.SIZE }) });
     this.actor.add_child(this.monument.actor);
 
-    const { time } = this.monument.clock;
-    const tap = new Clutter.ClickGesture();
-    tap.connect('recognize', () => this.cycleFace());
-    time.add_action(tap);
-
     this.actor.add_effect(this.clip);
     this.actor.connect('notify::scale-x', () => this.shape());
     this.unwatch = look.watch(() => this.repaint());
@@ -45,11 +40,6 @@ export class LockPreview {
 
   get widgets(): St.Widget {
     return this.lockWidgets.actor;
-  }
-
-  private cycleFace(): void {
-    const { look } = this.look;
-    this.look.look = { ...look, clock: CLOCK_FACES[(CLOCK_FACES.indexOf(look.clock) + 1) % CLOCK_FACES.length] };
   }
 
   private repaint(): void {

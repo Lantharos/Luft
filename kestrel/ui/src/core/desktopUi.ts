@@ -380,14 +380,13 @@ export class DesktopUi {
   customise(edited: Edited = 'desktop', wallpaper = false): boolean {
     if (this.customising || !this.canInteract()) return false;
     this.dismissImmediately();
-    const monitor = this.context.layoutManager.primaryMonitor!;
     this.customising = new Customise({
       uiGroup: this.context.layoutManager.uiGroup,
       panels: this.panels,
       addChrome: actor => this.context.layoutManager.addChrome(actor),
-      depths: () => this.taskbarDepths(monitor),
       editWidgets: editing => this.desktopWidgets.edit(editing),
       arrangeTaskbar: then => this.arrangeTaskbar(then),
+      createBackground: this.context.createBackground,
     }, edited, () => (this.customising = null));
     if (wallpaper) this.customising.openWallpapers();
     return true;

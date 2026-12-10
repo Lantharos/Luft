@@ -6,6 +6,7 @@ import { t } from '../../shared/i18n/index.js';
 import { animateActor, Curve, Duration } from '../../shared/motion/motion.js';
 import type { PanelSet } from '../panel/panels.js';
 import { scaleFactor } from '../widgets/core/sizes.js';
+import { deskBox } from './lift/lift.js';
 
 const RING_OUTSET = 5;
 const HINT_OFFSET = { x: 14, y: 18 };
@@ -40,8 +41,7 @@ export class Hints {
     const outset = RING_OUTSET * scaleFactor();
     for (const island of this.panels.primary.islandSet.islands) {
       if (!island.actor.mapped) continue;
-      const [x, y] = island.actor.get_transformed_position();
-      const [width, height] = island.actor.get_transformed_size();
+      const { x, y, width, height } = deskBox(island.actor);
       const radius = island.actor.get_theme_node().get_border_radius(St.Corner.TOPLEFT) / scaleFactor() + RING_OUTSET;
       const ring = new St.Widget({ style_class: 'kestrel-edit-ring', x: x - outset, y: y - outset, width: width + 2 * outset, height: height + 2 * outset, style: `border-radius: ${radius}px;` });
       if (this.selected) ring.add_style_pseudo_class('checked');

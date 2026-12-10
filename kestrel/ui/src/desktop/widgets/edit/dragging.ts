@@ -2,7 +2,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import { animateActor, Curve, Duration, glide } from '../../../shared/motion/motion.js';
-import { scaleFactor } from '../core/sizes.js';
+import { pixelsOf, scaleFactor } from '../core/sizes.js';
 import type { WidgetKind } from '../core/types.js';
 import type { Board, Rect } from '../desktop/grid.js';
 import type { WidgetLayer } from '../desktop/layer.js';
@@ -15,6 +15,7 @@ interface DraggingHost {
   clicked(id: string): void;
   kindOf(id: string): WidgetKind;
   hovered(id: string | null): void;
+  toDesk(x: number, y: number): [number, number];
 }
 
 interface Press {
@@ -80,8 +81,8 @@ export class Dragging {
   }
 
   private begin(event: Clutter.Event): boolean {
-    const [x, y] = event.get_coords();
-    const corner = this.cornerAt(x, y);
+    const corner = this.cornerAt(...event.get_coords());
+    const [x, y] = this.host.toDesk(...event.get_coords());
     const id = corner ?? this.layer.idOf(global.stage.get_event_actor(event));
     if (!id) return Clutter.EVENT_PROPAGATE;
     this.press = { id, resizing: !!corner, x, y, started: false, target: null };
@@ -90,7 +91,7 @@ export class Dragging {
 
   private follow(event: Clutter.Event): boolean {
     const press = this.press!;
-    const [x, y] = event.get_coords();
+    const [x, y] = this.host.toDesk(...event.get_coords());
     const [dx, dy] = [x - press.x, y - press.y];
     const threshold = St.Settings.get().drag_threshold * scaleFactor();
     if (!press.started && Math.hypot(dx, dy) < threshold) return Clutter.EVENT_STOP;
@@ -101,8 +102,12 @@ export class Dragging {
     press.started = true;
     const actor = widget.rendered.actor;
     if (press.resizing) {
-      const size = stretchedSize(this.host.kindOf(press.id), rect.width + dx, rect.height + dy);
+      const kind = this.host.kindOf(press.id);
+      const size = stretchedSize(kind, rect.width + dx, rect.height + dy);
       press.target = landing(board, rect.x, rect.y, size, others);
+      const spans = kind.sizes.map(shown => pixelsOf(shown));
+      const within = (length: number, lengths: number[]) => Math.min(Math.max(length, Math.min(...lengths)), Math.max(...lengths));
+      this.ghosts.stretch({ x: rect.x, y: rect.y, width: within(rect.width + dx, spans.map(span => span.width)), height: within(rect.height + dy, spans.map(span => span.height)) });
     } else {
       actor.remove_transition('translation-x');
       actor.remove_transition('translation-y');

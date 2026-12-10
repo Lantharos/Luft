@@ -32,6 +32,11 @@
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
 }
 .kestrel-lock-ring { border-radius: 28px; }
+.kestrel-lock-frame {
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  &:checked { border: 2px solid -st-accent-color; }
+}
 .kestrel-edit-ring:checked { border-color: -st-accent-color; box-shadow: 0 0 0 4px st-transparentize(-st-accent-color, 0.7); }
 
 .kestrel-customise-hint { padding: 6px 12px 6px 10px; spacing: 6px; border-radius: 999px; font-size: 13px; font-weight: 500; color: ink(); }

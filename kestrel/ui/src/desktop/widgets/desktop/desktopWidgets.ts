@@ -35,6 +35,8 @@ export interface DesktopWidgetsHost {
 
 export interface WidgetEditing {
   readonly parent: Clutter.Actor;
+  readonly tools: Clutter.Actor;
+  toDesk(x: number, y: number): [number, number];
   pickerArea(): Rect;
   stepAside(): () => void;
 }
@@ -167,6 +169,8 @@ export class DesktopWidgets {
     this.editingHost = host;
     this.editing = new EditMode(this.boards, this.layer, this.store, widgetCatalog, {
       parent: host.parent,
+      tools: host.tools,
+      toDesk: (x, y) => host.toDesk(x, y),
       pickerArea: () => host.pickerArea(),
       openOptions: id => this.openOptions(id),
       done: () => {

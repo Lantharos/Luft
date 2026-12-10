@@ -10,7 +10,6 @@ import { PHOTO_TYPES } from '../../auth/lockScreen/look/picture.js';
 import * as Main from '../../core/main.js';
 import { askFileChooser } from '../../shared/dbus/fileChooser.js';
 import { t } from '../../shared/i18n/index.js';
-import type { Depths } from '../../shared/layout/anchor.js';
 import { animateActor, Curve, Duration, stillMotion } from '../../shared/motion/motion.js';
 import { watchTaskbarShapes } from '../panel/islands/shapes.js';
 import type { PanelSet } from '../panel/panels.js';
@@ -20,6 +19,7 @@ import { scaleFactor } from '../widgets/core/sizes.js';
 import { Snapshot, watchLook } from './look/settings.js';
 import { readApplied, restoreApplied } from './look/themes.js';
 import { Hints } from './hints.js';
+import { type BackgroundFactory, Lift } from './lift/lift.js';
 import { LookTools } from './lookTools.js';
 import { SaveTheme } from './saveTheme.js';
 import { TaskbarGrip } from './taskbarGrip.js';
@@ -34,13 +34,12 @@ export interface CustomiseHost {
   readonly uiGroup: Clutter.Actor;
   readonly panels: PanelSet;
   addChrome(actor: Clutter.Actor): void;
-  depths(): Depths;
   editWidgets(editing: WidgetEditing): EditMode;
   arrangeTaskbar(then: () => void): void;
+  createBackground: BackgroundFactory;
 }
 
 const HIDDEN_WINDOWS = [Meta.WindowType.NORMAL, Meta.WindowType.DIALOG, Meta.WindowType.MODAL_DIALOG, Meta.WindowType.UTILITY];
-const NO_DEPTHS: Depths = { top: 0, bottom: 0, left: 0, right: 0 };
 const MARGIN = 20;
 const GAP = 16;
 
@@ -63,6 +62,8 @@ export class Customise {
   private readonly doneButton = tool(t('customise-done'), () => this.finish(), true);
   private readonly look = new LookTools(() => this.mode('save'));
   private readonly monitor = Main.layoutManager.primaryMonitor!;
+  private readonly lift: Lift;
+  private frame: Area;
   private readonly grip: TaskbarGrip;
   private readonly hints: Hints;
   private readonly snapshot = new Snapshot();
@@ -82,17 +83,21 @@ export class Customise {
   constructor(private readonly host: CustomiseHost, edited: Edited, private readonly closed: () => void) {
     this.grip = new TaskbarGrip(host.panels, this.monitor);
     this.hints = new Hints(host.panels);
+    this.lift = new Lift(host.uiGroup, this.monitor, host.createBackground);
+    this.frame = this.monitor;
     this.switcher.actor.y_align = Clutter.ActorAlign.CENTER;
     this.layer.set_size(global.stage.width, global.stage.height);
     this.layer.add_child(this.surfaces);
-    this.layer.add_child(this.controls);
-    this.controls.add_child(this.grip.handle);
+    this.layer.add_child(this.lift.flat);
+    this.surfaces.add_child(this.grip.handle);
+    this.lift.flat.add_child(this.controls);
     this.controls.add_child(this.toolbar.actor);
     host.addChrome(this.layer);
     host.uiGroup.add_child(this.hints.actor);
     this.fadeWindows();
     for (const panel of host.panels.all) panel.autoHide.arrange(true);
-    this.editing = host.editWidgets({ parent: this.surfaces, pickerArea: () => this.pickerArea(), stepAside: () => this.stepAside() });
+    this.editing = host.editWidgets({ parent: this.surfaces, tools: this.controls, toDesk: (x, y) => this.lift.toDesk(x, y), pickerArea: () => this.pickerArea(),
+      stepAside: () => this.stepAside() });
     const shield = Main.screenShield.connect('active-changed', () => this.cancel());
     this.unwatch = [
       watchLook(() => this.sync()),
@@ -106,20 +111,19 @@ export class Customise {
     this.grab = Main.pushModal(this.layer, { dismissShell: false });
     this.layer.grab_key_focus();
     this.show(edited);
+    this.raise();
     this.hints.greet();
     this.toolbar.actor.opacity = 0;
     animateActor(this.toolbar.actor, { opacity: 255, duration: Duration.moderate, curve: Curve.decelerate });
   }
 
-  private stackWithTaskbar(edited: Edited): void {
+  private stackAboveTaskbar(): void {
     const { uiGroup, panels } = this.host;
     const children = uiGroup.get_children();
     const panelActors = panels.all.map(panel => panel.actor);
     const highest = panelActors.reduce((high, actor) => children.indexOf(actor) > children.indexOf(high) ? actor : high);
-    const lowest = panelActors.reduce((low, actor) => children.indexOf(actor) < children.indexOf(low) ? actor : low);
-    if (edited === 'lock') uiGroup.set_child_above_sibling(this.layer, highest);
-    else uiGroup.set_child_below_sibling(this.layer, lowest);
     uiGroup.set_child_above_sibling(this.hints.actor, highest);
+    uiGroup.set_child_above_sibling(this.layer, this.hints.actor);
   }
 
   private fadeWindows(): void {
@@ -136,7 +140,7 @@ export class Customise {
   private show(edited: Edited): void {
     this.edited = edited;
     this.switcher.sync(edited);
-    this.stackWithTaskbar(edited);
+    this.stackAboveTaskbar();
     this.editing.closePicker();
     if (edited === 'lock' && !this.lockEditor)
       this.lockEditor = new LockEditor({ parent: this.surfaces, monitor: this.monitor, stepAside: () => this.stepAside(), pageChanged: () => this.showPage() });
@@ -187,26 +191,29 @@ export class Customise {
     this.toolbar.showAbove(drawer.showing ? drawer.page : null);
   }
 
-  private place(): void {
-    const { x, y, width, height } = this.monitor;
-    const depths = this.edited === 'lock' ? NO_DEPTHS : this.host.depths();
-    const margin = MARGIN * scaleFactor();
+  private raise(): void {
     const [, toolbarWidth] = this.toolbar.actor.get_preferred_width(-1);
     const [, toolbarHeight] = this.toolbar.actor.get_preferred_height(toolbarWidth);
-    const room = width - depths.left - depths.right;
-    const bottom = y + height - depths.bottom - Math.max(margin, this.grip.reach);
-    this.toolbar.actor.set_position(Math.round(x + depths.left + (room - toolbarWidth) / 2), Math.round(bottom - toolbarHeight));
+    this.frame = this.lift.raise(toolbarHeight + 2 * GAP * scaleFactor());
+    this.place();
+  }
+
+  private place(): void {
+    const { x, y, width, height } = this.monitor;
+    const [, toolbarWidth] = this.toolbar.actor.get_preferred_width(-1);
+    const [, toolbarHeight] = this.toolbar.actor.get_preferred_height(toolbarWidth);
+    const bottom = y + height - GAP * scaleFactor();
+    this.toolbar.actor.set_position(Math.round(x + (width - toolbarWidth) / 2), Math.round(bottom - toolbarHeight));
     this.grip.place();
     this.hints.place();
     this.editing.placePicker();
   }
 
   private pickerArea(): Area {
-    const { x, y, width } = this.monitor;
-    const depths = this.host.depths();
-    const top = y + depths.top + MARGIN * scaleFactor();
+    const { x, y, width } = this.frame;
+    const top = y + MARGIN * scaleFactor();
     const [, toolbarY] = this.toolbar.actor.get_position();
-    return { x: x + depths.left, y: top, width: width - depths.left - depths.right, height: toolbarY - GAP * scaleFactor() - top };
+    return { x, y: top, width, height: toolbarY - GAP * scaleFactor() - top };
   }
 
   private sync(): void {
@@ -222,7 +229,7 @@ export class Customise {
   private capture(event: Clutter.Event): boolean {
     const type = event.type();
     if (this.edited !== 'desktop') return Clutter.EVENT_PROPAGATE;
-    const [x, y] = event.get_coords();
+    const [x, y] = this.lift.toDesk(...event.get_coords());
     if (isPress(type)) {
       const source = global.stage.get_event_actor(event);
       const onHandle = source === this.grip.handle;
@@ -283,9 +290,11 @@ export class Customise {
     this.grab = null;
     this.layer.hide();
     this.hints.actor.hide();
+    this.lift.lower(() => {});
     return () => {
       if (this.closing) return;
       this.layer.show();
+      this.raise();
       this.hints.actor.visible = this.edited === 'desktop';
       this.grab = Main.pushModal(this.layer, { dismissShell: false });
       this.layer.grab_key_focus();
@@ -330,6 +339,7 @@ export class Customise {
       animateActor(panel.actor, { opacity: 255, duration: Duration.quick, curve: Curve.decelerate });
     }
     animateActor(this.controls, { opacity: 0, duration: Duration.quick, curve: Curve.decelerate });
-    void this.editing.leave().then(() => this.layer.destroy());
+    const lowered = new Promise<void>(resolve => this.lift.lower(resolve));
+    void Promise.all([this.editing.leave(), lowered]).then(() => this.layer.destroy());
   }
 }

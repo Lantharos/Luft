@@ -7,6 +7,7 @@ import { glide } from '../../shared/motion/motion.js';
 import type { PanelSet } from '../panel/panels.js';
 import { taskbarArrangement } from '../panel/preferences/arrangement.js';
 import { scaleFactor } from '../widgets/core/sizes.js';
+import { deskBox } from './lift/lift.js';
 import { KESTREL, settingsOf } from './look/settings.js';
 import type { Area } from './toolbar.js';
 
@@ -49,11 +50,7 @@ export class TaskbarGrip {
   }
 
   bounds(): Area | null {
-    const boxes = this.panels.primary.islandSet.islands.filter(island => island.actor.mapped).map(island => {
-      const [x, y] = island.actor.get_transformed_position();
-      const [width, height] = island.actor.get_transformed_size();
-      return { x, y, width, height };
-    });
+    const boxes = this.panels.primary.islandSet.islands.filter(island => island.actor.mapped).map(island => deskBox(island.actor));
     if (!boxes.length) return null;
     const x = Math.min(...boxes.map(box => box.x));
     const y = Math.min(...boxes.map(box => box.y));
@@ -65,11 +62,6 @@ export class TaskbarGrip {
     return !!box && x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height;
   }
 
-  /** How far the handle reaches up from a taskbar on the bottom edge, for whatever floats above it. */
-  get reach(): number {
-    return this.handle.visible && this.edge === 'bottom' ? this.handle.height : 0;
-  }
-
   show(shown: boolean): void {
     this.handle.visible = shown;
     this.place();
@@ -77,9 +69,7 @@ export class TaskbarGrip {
 
   place(): void {
     if (!this.handle.visible) return;
-    const [boxX, boxY] = this.panels.primary.actor.get_transformed_position();
-    const [boxWidth, boxHeight] = this.panels.primary.actor.get_transformed_size();
-    const box = { x: boxX, y: boxY, width: boxWidth, height: boxHeight };
+    const box = deskBox(this.panels.primary.actor);
     const vertical = this.edge === 'left' || this.edge === 'right';
     const scale = scaleFactor();
     const [pillLong, pillShort] = [PILL.long * scale, PILL.short * scale];

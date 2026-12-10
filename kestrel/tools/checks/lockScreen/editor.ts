@@ -66,14 +66,22 @@ async function open() {
 }
 
 async function tapClock() {
-  const before = time().style;
   click(time());
-  await eventually(() => time().style !== before, 'tapping the clock shows the next clock style');
-  require(shell.get_string('lock-screen-clock') === 'monument', 'the lock screen keeps its clock until the edit is done');
+  await eventually(() => showing('Date below'), 'clicking the clock opens its styles', 15000);
+  await eventually(() => styled('kestrel-lock-frame', editor()!).some(frame => frame.has_style_pseudo_class('checked')), 'the clicked part stays outlined');
+  await settled();
   await capture('lock-editor');
+  const before = time().style;
+  click(styled('kestrel-lock-face', drawer()!)[1]);
+  await eventually(() => time().style !== before, 'picking another face changes the clock');
+  require(shell.get_string('lock-screen-clock') === 'monument', 'the lock screen keeps its clock until the edit is done');
+  await settled();
+  click(inEditor('Date below'));
+  await capture('lock-editor-clock');
 }
 
 async function pick(tab: string, choice: string, name: string) {
+  await settled();
   click(inEditor(tab));
   await eventually(() => showing(choice), `the ${tab.toLowerCase()} choices show their previews`, 15000);
   await settled();
@@ -147,7 +155,6 @@ export async function run() {
   try {
     await open();
     await tapClock();
-    await pick('Clock', 'Date below', 'lock-editor-clock');
     await pick('Glass', 'Maris', 'lock-editor-glass');
     await pick('Picture', 'Wallpaper', 'lock-editor-picture');
     await pick('Widgets', 'Moon', 'lock-editor-widgets');

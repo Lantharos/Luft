@@ -37,6 +37,14 @@ export class EditorDrawer {
     return this.tabs.actor;
   }
 
+  get open(): Tab | null {
+    return this.shown;
+  }
+
+  show(tab: Tab): void {
+    if (this.shown !== tab) this.toggle(tab);
+  }
+
   toggle(tab: Tab): void {
     this.shown = this.shown === tab ? null : tab;
     this.tabs.sync(this.shown);

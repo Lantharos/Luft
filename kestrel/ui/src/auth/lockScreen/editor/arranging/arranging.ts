@@ -30,14 +30,23 @@ export class Arranging {
   private readonly guides: Guides;
   private readonly moving: Record<Part, St.Widget[]>;
   private readonly ring = new St.Widget({ style_class: 'kestrel-edit-ring kestrel-lock-ring', opacity: 0, reactive: false });
+  private readonly frames = new Map<Part, St.Widget>();
   private dragged: Part | null = null;
 
-  constructor(private readonly preview: ArrangedParts, private readonly look: LookSource) {
+  constructor(private readonly preview: ArrangedParts, private readonly look: LookSource, picked: (part: Part) => void) {
     const { time, date } = preview.monument.clock;
     this.moving = { clock: [time, date], widgets: [preview.widgets], signIn: [preview.signIn] };
     this.guides = new Guides(preview.actor, preview.monument.actor);
+    for (const part of PARTS) {
+      const frame = new St.Widget({ style_class: 'kestrel-lock-frame', reactive: false });
+      this.frames.set(part, frame);
+      preview.actor.add_child(frame);
+    }
     preview.actor.add_child(this.ring);
     for (const part of PARTS) {
+      const click = new Clutter.ClickGesture();
+      click.connect('recognize', () => picked(part));
+      this.moving[part][0].add_action(click);
       for (const actor of this.moving[part]) {
         actor.reactive = true;
         actor.track_hover = true;
@@ -45,16 +54,34 @@ export class Arranging {
         actor.connect('notify::hover', () => this.hover(PARTS.find(shown => this.moving[shown].some(moved => moved.hover)) ?? null));
         actor.set_easing_duration(Duration.standard);
         actor.set_easing_mode(Clutter.AnimationMode.EASE_OUT_CUBIC);
+        actor.connect('notify::allocation', () => this.frame(part));
         this.draggable(part, actor);
       }
     }
+  }
+
+  select(part: Part | null): void {
+    for (const [shown, frame] of this.frames) {
+      if (shown === part) frame.add_style_pseudo_class('checked');
+      else frame.remove_style_pseudo_class('checked');
+    }
+  }
+
+  private outlined(part: Part): { x: number; y: number; width: number; height: number } {
+    const { x, y, width, height } = this.preview.monument.layout.spotOf(part)!;
+    const outset = RING_OUTSET * St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    return { x: x - outset, y: y - outset, width: width + 2 * outset, height: height + 2 * outset };
+  }
+
+  private frame(part: Part): void {
+    if (this.preview.monument.layout.spotOf(part)) this.frames.get(part)!.set(this.outlined(part));
   }
 
   private draggable(part: Part, handle: Clutter.Actor): void {
     const drag = new Clutter.PanGesture({ name: `Kestrel lock editor ${part}` });
     const offset = () => {
       const delta = drag.get_accumulated_delta_abs();
-      const scale = this.preview.actor.scale_x;
+      const scale = this.preview.actor.get_transformed_size()[0] / this.preview.actor.width;
       return [delta.get_x() / scale, delta.get_y() / scale];
     };
     const spot = () => this.preview.monument.layout.spotOf(part)!;
@@ -87,10 +114,7 @@ export class Arranging {
   private hover(part: Part | null): void {
     const shown = this.dragged ? null : part;
     if (shown) {
-      const { x, y, width, height } = this.preview.monument.layout.spotOf(shown)!;
-      const outset = RING_OUTSET * St.ThemeContext.get_for_stage(global.stage).scale_factor;
-      this.ring.set_position(x - outset, y - outset);
-      this.ring.set_size(width + 2 * outset, height + 2 * outset);
+      this.ring.set(this.outlined(shown));
       this.preview.actor.set_child_above_sibling(this.ring, null);
     }
     animateActor(this.ring, { opacity: shown ? 255 : 0, duration: Duration.quick, curve: Curve.decelerate });

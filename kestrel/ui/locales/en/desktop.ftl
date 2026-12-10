@@ -165,10 +165,6 @@ widgets-look-glass = Glass
 widgets-look-plain = Plain
 widgets-search = Search widgets
 widgets-search-nothing = No widgets found
-widgets-size-small = Small
-widgets-size-wide = Wide
-widgets-size-large = Large
-widgets-size-tall = Tall
 widgets-cancel = Cancel
 # Button that keeps the changed options of a widget.
 widgets-keep = Done

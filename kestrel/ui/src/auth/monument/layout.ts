@@ -183,12 +183,12 @@ export class MonumentLayout extends Clutter.LayoutManager {
     const [, , timeWidth, timeHeight] = time.get_preferred_size();
     const below = this.below;
     const inkTop = below ? group.y : group.y + dateHeight + dateGap;
-    const [shown] = time.clutter_text.get_layout().get_pixel_extents();
-    const timeX = group.x + (group.width - shown!.width) * across - shown!.x;
+    const shown = this.shownInk();
+    const timeX = group.x + (group.width - shown.width) * across - shown.x;
     const timeY = inkTop - ink.y;
     place(time, timeX, timeY);
     place(date, group.x + (group.width - dateWidth) * across, below ? inkTop + ink.height + dateGap : group.y);
-    time.set_pivot_point(timeWidth ? (shown!.x + shown!.width * across) / timeWidth : 0, timeHeight ? (inkTop + ink.height * down - timeY) / timeHeight : 0);
+    time.set_pivot_point(timeWidth ? (shown.x + shown.width * across) / timeWidth : 0, timeHeight ? (inkTop + ink.height * down - timeY) / timeHeight : 0);
 
     const shrink = ink.height * (1 - AWAKE_SCALE);
     this.placement = {
@@ -199,15 +199,24 @@ export class MonumentLayout extends Clutter.LayoutManager {
     return group;
   }
 
+  private shownInk(): Pango.Rectangle {
+    return this.unbounded().get_pixel_extents()[0]!;
+  }
+
   private ink(): Pango.Rectangle {
-    const layout = this.parts.time.clutter_text.get_layout().copy();
-    layout.set_width(-1);
-    layout.set_ellipsize(Pango.EllipsizeMode.NONE);
+    const layout = this.unbounded();
     const widest = this.parts.widestTimes().map(text => {
       layout.set_text(text, -1);
       return layout.get_pixel_extents()[0]!;
     });
     return widest.reduce((wide, next) => (next.width > wide.width ? next : wide), widest[0] ?? new Pango.Rectangle());
+  }
+
+  private unbounded(): Pango.Layout {
+    const layout = this.parts.time.clutter_text.get_layout().copy();
+    layout.set_width(-1);
+    layout.set_ellipsize(Pango.EllipsizeMode.NONE);
+    return layout;
   }
 
   private sizeClock(face: Face, size: number): void {

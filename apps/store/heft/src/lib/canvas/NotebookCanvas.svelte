@@ -258,7 +258,6 @@
 	.canvas {
 		touch-action: none;
 		background: var(--app-bg);
-		user-select: none;
 	}
 
 	.content {

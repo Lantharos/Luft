@@ -127,7 +127,7 @@
 		<RulerIcon size={19} />
 	</button>
 	<span class="divider"></span>
-	<MenuButton label={t('toolbar-picture')} class="icon-button" align={side ? 'start' : 'end'} side={opens}>
+	<MenuButton label={t('toolbar-picture')} class="icon-button" align={side ? 'start' : 'end'} side={opens} {@attach tooltip(t('toolbar-picture'))}>
 		{#snippet trigger()}
 			<ImagePlus size={19} />
 		{/snippet}

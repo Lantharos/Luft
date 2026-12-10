@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Check from '@luft/symbols/icons/check';
 	import { t } from '@luft/i18n';
-	import { Popover, Segmented, Slider, type Side } from '@luft/ui';
+	import { Popover, Segmented, Slider, tooltip, type Side } from '@luft/ui';
 	import { css, readableOn } from '#lib/ink/color.js';
 	import { colorName } from './colors';
 	import { SWATCHES, tools, type Preset } from './tools.svelte';
@@ -49,6 +49,7 @@
 					role="radio"
 					aria-checked={preset.color === color}
 					aria-label={colorName(color)}
+					{@attach tooltip(colorName(color))}
 					style:--swatch={css(color)}
 					style:color={readableOn(color)}
 					onclick={() => tools.update({ color })}

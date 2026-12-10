@@ -38,7 +38,7 @@
 </script>
 
 {#if transcript.notes.heading}
-	<header class="flex flex-col gap-1 px-2">
+	<header class="flex flex-col gap-1 px-2" data-selectable>
 		<h2 class="text-[17px] font-semibold">{transcript.notes.heading.title}</h2>
 		<p class="text-[13px] leading-relaxed text-(--text-soft)">{transcript.notes.heading.summary}</p>
 	</header>

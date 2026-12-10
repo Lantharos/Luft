@@ -162,6 +162,6 @@
 		border-radius: var(--radius-pill);
 		background: var(--control);
 		color: var(--text-soft);
-		cursor: alias;
+		cursor: grab;
 	}
 </style>

@@ -80,7 +80,7 @@ tabs-close = Close { $name }
 ## Home
 
 home-recent = Recently written
-home-new-subject = New subject
+home-new-subject = New subject…
 home-archive = Archive
 home-trash = Trash
 home-pages = { $count ->
@@ -88,14 +88,14 @@ home-pages = { $count ->
    *[other] { $count } pages
 }
 subject-options = More for { $name }
-subject-edit = Rename or recolor
+subject-edit = Rename or recolor…
 subject-archive = Archive
 subject-unarchive = Bring back from the archive
 subject-trash = Move to the trash
 subject-trash-title = Move { $name } to the trash?
 subject-trash-body = Its notebooks go with it. You can bring it back from the trash for 30 days.
 subject-new-page = New page
-subject-new-notebook = New notebook
+subject-new-notebook = New notebook…
 subject-new-title = New subject
 subject-new-body = Each subject starts with one notebook.
 subject-edit-title = Subject
@@ -118,9 +118,9 @@ trash-delete = Delete now
 notebook-menu = Notebook options
 notebook-open = Open
 notebook-trash = Move to the trash
-notebook-rename = Rename
+notebook-rename = Rename…
 notebook-rename-title = Rename notebook
-notebook-paper = Paper
+notebook-paper = Paper…
 notebook-typed-start = Carry typing on to the next page
 notebook-typed-stop = Stop carrying typing on to the next page
 notebook-deleted-pages = Deleted pages
@@ -185,14 +185,14 @@ palette-subject = Subject, start a new page
 palette-new-page = New page in this subject
 # Keys shown next to the command.
 palette-new-page-keys = Ctrl N
-palette-export-pdf = Save as PDF
-palette-export-png = Save this page as a picture
+palette-export-pdf = Save as PDF…
+palette-export-png = Save this page as a picture…
 # Where a search hit is; the variables are the subject, the notebook and the page number.
 palette-hit = { $subject } · { $notebook } · page { $page }
 
 ## Exporting
 
-notebook-export = Save as PDF or picture
+notebook-export = Save as PDF or picture…
 export-title = Save a copy
 export-format = Format
 export-pdf = PDF
@@ -244,15 +244,15 @@ selection-convert = Turn into text
 
 ## Books
 
-subject-add-book = Add a textbook
+subject-add-book = Add a textbook…
 book-choose-title = Add a textbook
 book-choose-filter = PDF documents
-notebook-insert-pdf = Add pages from a PDF
+notebook-insert-pdf = Add pages from a PDF…
 toolbar-text = Pick text
 text-actions = Picked text
 text-highlight = Highlight
 text-copy = Copy
-notebook-split = Open another notebook beside this one
+notebook-split = Open another notebook beside this one…
 notebook-unsplit = Close the one beside
 beside-title = Open beside
 beside-body = Both stay open side by side, and come back together next time.
@@ -287,8 +287,8 @@ rail-page-options = More for page { $number }
 rail-add-before = Add a page before
 rail-add-after = Add a page after
 rail-duplicate = Duplicate
-rail-section = Start a section here
-rail-paper = Paper
+rail-section = Start a section here…
+rail-paper = Paper…
 rail-delete = Delete page
 section-new-title = New section
 section-rename-title = Section
@@ -325,7 +325,7 @@ settings-convert-after = Pause before it turns
 settings-convert-seconds = { $value } s
 settings-languages = Languages you use in class
 settings-languages-body = For accents you draw and for telling speakers' languages apart in recordings. A subject can have its own.
-settings-languages-choose = Choose
+settings-languages-choose = Choose…
 settings-keep-corrections = Keep my corrections
 settings-keep-corrections-body = Kept on this computer to help reading improve later.
 convert-download-title = Turn writing into text
@@ -347,8 +347,8 @@ page-next = Next page
 
 ## Pictures
 
-picture-choose = Choose pictures
-picture-photo = Take a photo
+picture-choose = Choose pictures…
+picture-photo = Take a photo…
 picture-crop = Crop
 crop-title = Crop
 crop-reset = Show all of it

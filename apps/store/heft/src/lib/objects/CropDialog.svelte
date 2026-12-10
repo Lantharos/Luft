@@ -84,7 +84,6 @@
 		max-width: 100%;
 		overflow: hidden;
 		touch-action: none;
-		user-select: none;
 	}
 
 	.area img {

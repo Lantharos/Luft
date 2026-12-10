@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
+	import { tooltip } from '@luft/ui';
 	import { dock, type DockSide } from './dock.svelte';
 	import Toolbar, { type ToolbarActions } from './Toolbar.svelte';
 
@@ -95,6 +96,7 @@
 		type="button"
 		class="grip"
 		aria-label={t('toolbar-move')}
+		{@attach tooltip(t('toolbar-move'))}
 		onpointerdown={grab}
 		onpointermove={drag}
 		onpointerup={drop}

@@ -46,7 +46,7 @@
 				<h3 class="text-[14px] font-semibold">{t('settings-buttons')}</h3>
 				<p class="text-[12.5px] text-(--text-soft)">{t('settings-buttons-body')}</p>
 			</div>
-			<button type="button" class="button flex-none" onclick={() => void commands.openPenSettings()}>{t('settings-buttons-open')}</button>
+			<button type="button" class="button flex-none" data-leaves onclick={() => void commands.openPenSettings()}>{t('settings-buttons-open')}</button>
 		</section>
 		<section class="flex flex-col gap-4">
 			{@render toggle(t('settings-prediction'), t('settings-prediction-body'), settings.values.prediction, (value) => settings.set('prediction', value))}

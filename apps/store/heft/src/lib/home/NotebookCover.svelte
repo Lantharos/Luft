@@ -66,11 +66,11 @@
 		box-shadow:
 			0 1px 0 color-mix(in oklab, white 18%, transparent) inset,
 			0 10px 24px var(--shadow-faint);
-		transition: transform var(--motion-quick) var(--ease-decelerate);
+		transition: filter var(--motion-tap) var(--ease-decelerate);
 	}
 
 	.cover:hover .book {
-		transform: translateY(-3px);
+		filter: brightness(1.08);
 	}
 
 	.spine {

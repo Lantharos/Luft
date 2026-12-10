@@ -3,7 +3,7 @@
 	import PenLine from '@luft/symbols/icons/pen-line';
 	import Plus from '@luft/symbols/icons/plus';
 	import { t } from '@luft/i18n';
-	import { ConfirmDialog, IconButton, MenuButton, MenuItem, MenuSeparator } from '@luft/ui';
+	import { ConfirmDialog, IconButton, MenuButton, MenuItem, MenuSeparator, tooltip } from '@luft/ui';
 	import { session } from '#lib/app/session.svelte.js';
 	import { draggable, dropTarget } from '#lib/drag/drag.svelte.js';
 	import { library, type SubjectEntry } from '#lib/library/library.svelte.js';
@@ -30,7 +30,7 @@
 			<span class="size-3 flex-none rounded-full" style:background={subject.meta.color}></span>
 			<span class="truncate">{subject.meta.name}</span>
 		</h2>
-		<MenuButton label={t('subject-options', { name: subject.meta.name })} class="icon-button">
+		<MenuButton label={t('subject-options', { name: subject.meta.name })} class="icon-button" {@attach tooltip(t('subject-options', { name: subject.meta.name }))}>
 			{#snippet trigger()}<Ellipsis size={17} />{/snippet}
 			{#snippet children(close)}
 				<MenuItem onclick={() => (close(), void choosePdfs().then((paths) => importBooks(subject, paths)))}>{t('subject-add-book')}</MenuItem>

@@ -28,7 +28,7 @@
 				<span class="size-2 flex-none rounded-full" style:background={color(tab.meta.subject)}></span>
 				<span class="truncate">{tab.meta.name}</span>
 			</button>
-			<button type="button" class="close" aria-label={t('tabs-close', { name: tab.meta.name })} onclick={() => session.close(tab)}>
+			<button type="button" class="close" aria-label={t('tabs-close', { name: tab.meta.name })} onclick={() => session.close(tab)} {@attach tooltip(t('tabs-close', { name: tab.meta.name }))}>
 				<X size={13} />
 			</button>
 		</div>

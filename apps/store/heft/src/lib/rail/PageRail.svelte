@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Ellipsis from '@luft/symbols/icons/ellipsis';
 	import { t } from '@luft/i18n';
-	import { ContextMenu, date, MenuItem, MenuSeparator, Segmented } from '@luft/ui';
+	import { ContextMenu, date, MenuItem, MenuSeparator, Segmented, tooltip } from '@luft/ui';
 	import { draggable, dropTarget } from '#lib/drag/drag.svelte.js';
 	import type { OpenNotebook } from '#lib/library/notebook.svelte.js';
 	import type { PageEntry, Section } from '#lib/library/model.js';
@@ -88,7 +88,7 @@
 						<span class="truncate">{lessonDate(page)}</span>
 					</span>
 				</button>
-				<button type="button" class="more" aria-label={t('rail-page-options', { number: index + 1 })} onclick={(event) => open(event, index)}>
+				<button type="button" class="more" aria-label={t('rail-page-options', { number: index + 1 })} onclick={(event) => open(event, index)} {@attach tooltip(t('rail-page-options', { number: index + 1 }))}>
 					<Ellipsis size={15} />
 				</button>
 			</li>

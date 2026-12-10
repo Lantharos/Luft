@@ -161,7 +161,7 @@
 			onpointerdown={(event) => event.stopPropagation()}
 		>
 			{#each SWATCHES.slice(0, 6) as color (color)}
-				<button type="button" class="swatch" aria-label={colorName(color)} style:background={css(color)} style:color={readableOn(color)} onclick={() => selection.recolor(color)}></button>
+				<button type="button" class="swatch" aria-label={colorName(color)} style:background={css(color)} style:color={readableOn(color)} onclick={() => selection.recolor(color)} {@attach tooltip(colorName(color))}></button>
 			{/each}
 			<span class="mx-1 h-5 w-px bg-(--hairline)"></span>
 			<button type="button" class="icon-button" aria-label={t('selection-copy')} {@attach tooltip(t('selection-copy'))} onclick={() => selection.copy()}><Copy size={16} /></button>

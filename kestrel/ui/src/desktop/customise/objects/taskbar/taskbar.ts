@@ -13,7 +13,7 @@ import { deskBox } from '../../lift/lift.js';
 import { KESTREL, settingsOf } from '../../look/settings.js';
 import { Choices, column, footer, miniScreen, SCREEN, shape } from '../../pictures.js';
 import { moreButton, textButton } from '../../rows.js';
-import { areaOf, union, type Editable, type Gesture, type Options, type Outline, type Shown } from '../../selection/selection.js';
+import { areaOf, union, type Beside, type Editable, type Gesture, type Options, type Outline, type Shown } from '../../selection/selection.js';
 import type { Area } from '../../toolbar.js';
 import { Arranging } from './arranging.js';
 
@@ -74,6 +74,13 @@ export class TaskbarEditable implements Editable {
 
   private get edge(): Edge {
     return mainEdge(taskbarArrangement.current);
+  }
+
+  beside(area: Area): Beside | null {
+    if (this.edge !== 'left' && this.edge !== 'right') return null;
+    const bar = deskBox(this.panels.primary.actor);
+    if (area.x + area.width <= bar.x || area.x >= bar.x + bar.width) return null;
+    return { anchor: { ...area, x: bar.x, width: bar.width }, side: this.edge === 'left' ? 'right' : 'left' };
   }
 
   anchor(x: number, y: number): Area {

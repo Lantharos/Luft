@@ -9,7 +9,7 @@ import type { Area } from '../toolbar.js';
 const GAP = 12;
 const SHIFT = 10;
 
-type Side = 'below' | 'above' | 'right' | 'left';
+export type Side = 'below' | 'above' | 'right' | 'left';
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
@@ -24,7 +24,7 @@ export class Popover {
     this.actor.set_pivot_point(0.5, 0.5);
   }
 
-  place(anchor: Area, room: Area): void {
+  place(anchor: Area, room: Area, side?: Side): void {
     const [, width] = this.actor.get_preferred_width(-1);
     const [, height] = this.actor.get_preferred_height(width);
     const gap = GAP * scaleFactor();
@@ -43,7 +43,7 @@ export class Popover {
       const [x, y] = inside(spot);
       return Math.abs(x - spot[0]) + Math.abs(y - spot[1]);
     };
-    const sides = (Object.keys(spots) as Side[]).filter(side => fits(spots[side], side));
+    const sides = side ? [side] : (Object.keys(spots) as Side[]).filter(side => fits(spots[side], side));
     this.side = sides.reduce<Side | null>((best, side) => best && offCentre(spots[best]) <= offCentre(spots[side]) ? best : side, null) ?? 'below';
     const [x, y] = inside(sides.length ? spots[this.side] : [middle.x, anchor.y + gap]);
     this.actor.set_position(Math.round(x), Math.round(y));

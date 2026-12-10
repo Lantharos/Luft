@@ -158,6 +158,9 @@ async function text() {
   click(clock);
   await eventually(() => !!inPopover('Open Runde') && !!inPopover('More fonts…'), 'clicking the clock shows fonts by name to set everything in');
   await settled();
+  const panel = existing('kestrel-panel');
+  require(popover()!.get_transformed_position()[0] >= panel.get_transformed_position()[0] + panel.get_transformed_size()[0],
+    "with the taskbar on the left, the clock's popover opens beside it rather than over it");
   await capture('customise-text');
   click(inPopover('More fonts…')!);
   const sheet = await waitUntil(() => shown(named('kestrel-customise-sheet')) ? named('kestrel-customise-sheet') : null, 'More fonts… opens every font');

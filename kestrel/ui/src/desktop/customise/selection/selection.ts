@@ -3,7 +3,7 @@ import St from 'gi://St';
 
 import { scaleFactor } from '../../widgets/core/sizes.js';
 import type { Area } from '../toolbar.js';
-import { Popover } from './popover.js';
+import { Popover, type Side } from './popover.js';
 import { areaOf, Rings, type Outline } from './rings.js';
 
 export { areaOf, type Outline } from './rings.js';
@@ -41,6 +41,13 @@ export interface SelectionHost {
   readonly cursor: Clutter.Actor;
   toScreen(area: Area): Area;
   room(): Area;
+  beside(area: Area): Beside | null;
+}
+
+/** Where options for something on a side taskbar go instead: across the whole bar, on the side away from the screen's edge. */
+export interface Beside {
+  anchor: Area;
+  side: Side;
 }
 
 interface Press {
@@ -181,7 +188,9 @@ export class Selection {
     this.paintRings();
     if (!this.popover || !this.picked) return;
     const anchor = this.picked.anchor?.(...this.pressPoint) ?? union(this.picked.outlines().map(areaOf));
-    if (anchor) this.popover.place(this.host.toScreen(anchor), this.host.room());
+    if (!anchor) return;
+    const beside = this.host.beside(anchor);
+    this.popover.place(this.host.toScreen(beside?.anchor ?? anchor), this.host.room(), beside?.side);
   }
 
   private paintRings(): void {

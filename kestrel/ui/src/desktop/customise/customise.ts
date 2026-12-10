@@ -147,7 +147,8 @@ export class Customise {
       this.taskbar,
       new DesktopIconsEditable(host.desktopIcons, sheet => this.openSheet(sheet)),
       this.wallpaper,
-    ], { controls: this.controls, cursor: this.layer, toScreen: area => this.lift.toScreen(area), room: () => this.room() });
+    ], { controls: this.controls, cursor: this.layer, toScreen: area => this.lift.toScreen(area), room: () => this.room(),
+      beside: area => this.taskbar.beside(area) });
     this.switcher.actor.y_align = Clutter.ActorAlign.CENTER;
     this.layer.set_size(global.stage.width, global.stage.height);
     this.layer.add_child(this.surfaces);

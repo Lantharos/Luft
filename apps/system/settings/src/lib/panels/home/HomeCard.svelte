@@ -20,7 +20,7 @@
 	<IconTile {icon} {tint} size={32} />
 	{#if level !== null}
 		<span class="level" aria-hidden="true">
-			<i style:width="{Math.min(Math.max(level, 0), 1) * 100}%" style:background="var(--tint-{tint})"></i>
+			<i style:width="{Math.min(Math.max(level, 0), 1) * 100}%"></i>
 		</span>
 	{/if}
 	<span class="flex max-w-full min-w-0 flex-col gap-px">
@@ -68,6 +68,7 @@
 
 	.level i {
 		height: 100%;
+		background: var(--accent);
 		border-radius: 999px;
 	}
 </style>

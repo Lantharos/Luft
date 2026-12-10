@@ -3,7 +3,7 @@ import type Clutter from 'gi://Clutter';
 import type { Area } from '../toolbar.js';
 import { Popover } from './popover.js';
 
-export type FloatingKind = 'colour' | 'themes' | 'widget';
+export type FloatingKind = 'colour' | 'themes' | 'widget' | 'lock';
 
 interface Shown {
   kind: FloatingKind;
@@ -11,6 +11,7 @@ interface Shown {
   anchor: () => Area | null;
   room: () => Area;
   sync?: () => void;
+  closed?: () => void;
 }
 
 /** The one popover open beside something that isn't picked out, such as the themes or a widget's options. */
@@ -23,11 +24,11 @@ export class Floating {
     return this.shown?.kind ?? null;
   }
 
-  open(kind: FloatingKind, content: Clutter.Actor, anchor: () => Area | null, room: () => Area, sync?: () => void): void {
+  open(kind: FloatingKind, content: Clutter.Actor, anchor: () => Area | null, room: () => Area, sync?: () => void, closed?: () => void): void {
     this.close();
     const popover = new Popover(content);
     this.parent.add_child(popover.actor);
-    this.shown = { kind, popover, anchor, room, sync };
+    this.shown = { kind, popover, anchor, room, sync, closed };
     this.place();
     popover.open();
   }
@@ -47,7 +48,9 @@ export class Floating {
   }
 
   close(): void {
-    this.shown?.popover.close();
+    const shown = this.shown;
     this.shown = null;
+    shown?.popover.close();
+    shown?.closed?.();
   }
 }

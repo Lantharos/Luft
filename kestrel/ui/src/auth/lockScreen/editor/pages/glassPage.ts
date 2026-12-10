@@ -48,6 +48,9 @@ export class GlassPage {
       { value: 'slide', label: t('lock-editor-slide') },
     ], transition => (this.look.look = { ...this.look.look, transition }));
     this.actor.add_child(this.transition.actor);
+    this.actor.connect('destroy', () => {
+      for (const tile of this.tiles.values()) tile.cancel();
+    });
   }
 
   private choose(material: Material): void {
@@ -68,10 +71,5 @@ export class GlassPage {
     if (bakedFrom(look) !== this.baked) this.bake(look);
     for (const [material, { button }] of this.tiles) button.checked = material === look.material;
     this.transition.sync(look.transition, value => value === 'fade' || look.material !== 'clear');
-  }
-
-  destroy(): void {
-    for (const tile of this.tiles.values()) tile.cancel();
-    this.actor.destroy();
   }
 }

@@ -57,8 +57,4 @@ export class ClockPage {
     for (const [color, button] of this.colors) button.checked = color === clockColor;
     this.date.sync(date);
   }
-
-  destroy(): void {
-    this.actor.destroy();
-  }
 }

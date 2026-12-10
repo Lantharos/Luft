@@ -62,6 +62,10 @@ export class Arranging {
     }
   }
 
+  frameOf(part: Part): St.Widget {
+    return this.frames.get(part)!;
+  }
+
   select(part: Part | null): void {
     for (const [shown, frame] of this.frames) {
       if (shown === part) frame.add_style_pseudo_class('checked');

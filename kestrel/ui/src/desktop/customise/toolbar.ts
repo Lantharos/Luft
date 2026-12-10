@@ -14,12 +14,10 @@ export interface Area {
 /** The floating toolbar while customising: leaving, switching between the desktop and the lock screen, and themes. */
 export class Toolbar {
   readonly actor = new St.BoxLayout({ name: 'kestrel-customise-toolbar', style_class: 'kestrel-customise-toolbar', orientation: Clutter.Orientation.VERTICAL, reactive: true });
-  private readonly above = new St.Bin({ style_class: 'kestrel-customise-above', x_align: Clutter.ActorAlign.CENTER, visible: false });
   private readonly row = new St.BoxLayout({ style_class: 'kestrel-customise-row', x_align: Clutter.ActorAlign.CENTER });
 
   constructor() {
     styleSurface(this.actor, 26);
-    this.actor.add_child(this.above);
     this.actor.add_child(this.row);
   }
 
@@ -31,12 +29,6 @@ export class Toolbar {
     }
     this.row.opacity = 0;
     animateActor(this.row, { opacity: 255, duration: Duration.quick, curve: Curve.decelerate });
-  }
-
-  showAbove(content: Clutter.Actor | null): void {
-    content?.get_parent()?.remove_child(content);
-    this.above.set_child(content);
-    this.above.visible = !!content;
   }
 }
 

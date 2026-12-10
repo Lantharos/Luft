@@ -44,6 +44,10 @@ export class PicturePage {
       button.connect('clicked', () => void this.choose(kind === 'folder'));
       return button;
     })));
+    this.actor.connect('destroy', () => {
+      this.cancellable.cancel();
+      this.cancelWallpaper();
+    });
   }
 
   private async choose(folder: boolean): Promise<void> {
@@ -91,11 +95,5 @@ export class PicturePage {
     if (!this.listed || (look.picture && !this.choices.has(look.picture))) this.listing ??= this.list(look);
     this.wallpaper.checked = !look.picture;
     for (const [picture, button] of this.choices) button.checked = picture === look.picture;
-  }
-
-  destroy(): void {
-    this.cancellable.cancel();
-    this.cancelWallpaper();
-    this.actor.destroy();
   }
 }

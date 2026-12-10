@@ -18,6 +18,7 @@ export class WidgetsPage {
     this.pace.set(true, false);
     this.actor.add_child(this.chosen);
     this.actor.add_child(this.available);
+    this.actor.connect('destroy', () => this.pace.set(false, false));
   }
 
   private change(widgets: readonly string[]): void {
@@ -69,10 +70,5 @@ export class WidgetsPage {
     this.listed = listed;
     this.choose(lockKindsOf(look.widgets));
     this.offer(look);
-  }
-
-  destroy(): void {
-    this.pace.set(false, false);
-    this.actor.destroy();
   }
 }

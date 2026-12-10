@@ -34,10 +34,10 @@ interface Arrangement {
 
 const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
 const editor = () => named('kestrel-lock-editor');
-const inEditor = (text: string) => labelled(text, existing('kestrel-customise-toolbar'))!;
+const popover = () => named('kestrel-customise-popover');
+const inPopover = (text: string) => labelled(text, popover()!)!;
 const time = () => existing('kestrel-lock-time', existing('kestrel-lock-editor')) as St.Label;
-const drawer = () => named('kestrel-lock-drawer');
-const showing = (text: string) => !!drawer() && shown(labelled(text, drawer()!)) && !styled('kestrel-lock-picture', drawer()!).length;
+const showing = (text: string) => !!popover() && shown(labelled(text, popover()!)) && !styled('kestrel-lock-picture', popover()!).length;
 const monument = () => existing('kestrel-monument', existing('kestrel-lock-editor'));
 const arrangement = () => monument().layout_manager as unknown as Arrangement;
 const lockMonitor = () => Main.layoutManager.primaryMonitor!;
@@ -72,21 +72,37 @@ async function tapClock() {
   await settled();
   await capture('lock-editor');
   const before = time().style;
-  click(styled('kestrel-lock-face', drawer()!)[1]);
+  click(styled('kestrel-lock-face', popover()!)[1]);
   await eventually(() => time().style !== before, 'picking another face changes the clock');
   require(shell.get_string('lock-screen-clock') === 'monument', 'the lock screen keeps its clock until the edit is done');
   await settled();
-  click(inEditor('Date below'));
+  click(inPopover('Date below'));
   await capture('lock-editor-clock');
 }
 
-async function pick(tab: string, choice: string, name: string, opener: Clutter.Actor = inEditor(tab)) {
+async function pick(part: string, choice: string, name: string, opener: Clutter.Actor) {
   await settled();
   click(opener);
-  await eventually(() => showing(choice), `the ${tab.toLowerCase()} choices show their previews`, 15000);
+  await eventually(() => showing(choice), `picking the ${part} shows its choices beside it`, 15000);
   await settled();
-  click(inEditor(choice));
+  click(inPopover(choice));
   await capture(name);
+}
+
+function emptyPoint(): Point {
+  const {x, y, width, height} = lockMonitor();
+  return [x + width * 0.9, y + height * 0.4];
+}
+
+async function letGo() {
+  click(emptyPoint());
+  await eventually(() => !popover() && !styled('kestrel-lock-frame', editor()!).some(frame => frame.has_style_pseudo_class('checked')),
+    'clicking the picture lets go of what was picked');
+  moveTo(time());
+  await settled();
+  moveTo(emptyPoint());
+  await settled();
+  await capture('lock-editor-nothing-picked');
 }
 
 function underPointer(part: string, [pointerX, pointerY]: Point) {
@@ -119,8 +135,6 @@ async function move(part: string, place: string, shot: string | null = null) {
 }
 
 async function arrange() {
-  click(existing('kestrel-lock-widgets', editor()!));
-  await settled();
   await move('clock', 'bottom-start', 'lock-editor-arranging');
   await move('signIn', 'middle-center');
   await shrinkClock();
@@ -166,8 +180,11 @@ async function checkLockScreen() {
 async function cancel() {
   await open();
   click(time());
+  await eventually(() => !!popover(), 'clicking the clock picks it');
   press(Clutter.KEY_Escape);
-  await eventually(() => !editor(), 'Escape closes the editor');
+  await eventually(() => !popover() && !!editor(), 'Escape first lets go of the clock');
+  press(Clutter.KEY_Escape);
+  await eventually(() => !editor(), 'and then closes the editor');
   require(shell.get_string('lock-screen-clock') === 'centered', 'closing without Done keeps the lock screen as it was');
 }
 
@@ -175,9 +192,10 @@ export async function run() {
   try {
     await open();
     await tapClock();
-    await pick('Glass', 'Maris', 'lock-editor-glass');
-    await pick('Picture', 'Wallpaper', 'lock-editor-picture');
-    await pick('Widgets', 'Moon', 'lock-editor-widgets', existing('kestrel-lock-widgets', editor()!));
+    await pick('sign-in area', 'Maris', 'lock-editor-glass', existing('kestrel-lock-sign-in', editor()!));
+    await pick('picture', 'Wallpaper', 'lock-editor-picture', existing('kestrel-lock-picture-button'));
+    await pick('widgets', 'Moon', 'lock-editor-widgets', existing('kestrel-lock-widgets', editor()!));
+    await letGo();
     await arrange();
     click(labelled('Done', existing('kestrel-customise'))!);
     await eventually(() => !editor(), 'Done closes the editor');

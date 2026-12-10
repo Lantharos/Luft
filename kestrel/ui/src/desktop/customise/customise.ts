@@ -184,7 +184,7 @@ export class Customise {
     this.floating.close();
     this.closeSheet();
     if (edited === 'lock' && !this.lockEditor)
-      this.lockEditor = new LockEditor({ parent: this.surfaces, monitor: this.monitor, stepAside: () => this.stepAside(), pageChanged: () => this.showPage() });
+      this.openLockEditor();
     const lock = this.lockEditor?.layer;
     if (lock) {
       lock.show();
@@ -192,18 +192,29 @@ export class Customise {
     }
     const onDesktop = edited === 'desktop' ? 255 : 0;
     this.wallpaperButton.actor.reactive = edited === 'desktop';
+    if (this.lockEditor) {
+      this.lockEditor.pictureButton.reactive = edited === 'lock';
+      animateActor(this.lockEditor.pictureButton, { opacity: 255 - onDesktop, duration: Duration.quick, curve: Curve.decelerate });
+    }
     for (const actor of [...this.host.panels.all.map(panel => panel.actor), this.window.actor, this.knob.actor, this.pointer.actor, this.taskbar.handle, this.selection.rings.actor, this.wallpaperButton.actor])
       animateActor(actor, { opacity: onDesktop, duration: Duration.quick, curve: Curve.decelerate });
-    this.lockEditor?.drawer.close();
-    const middle = edited === 'lock' ? [this.lockEditor!.drawer.tabsActor] : [this.colourButton, this.themesButton];
-    this.toolbar.show([this.cancelButton, this.switcher.actor, separator(), ...middle, separator(), this.doneButton]);
-    this.toolbar.showAbove(null);
+    const middle = edited === 'lock' ? [] : [this.colourButton, this.themesButton, separator()];
+    this.toolbar.show([this.cancelButton, this.switcher.actor, separator(), ...middle, this.doneButton]);
     this.place();
   }
 
-  private showPage(): void {
-    const { drawer } = this.lockEditor!;
-    this.toolbar.showAbove(drawer.showing ? drawer.page : null);
+  private openLockEditor(): void {
+    this.lockEditor = new LockEditor({
+      parent: this.surfaces,
+      monitor: this.monitor,
+      stepAside: () => this.stepAside(),
+      showOptions: (content, anchor, sync, closed) => this.floating.open('lock', content, anchor, () => this.room(), sync, closed),
+      closeOptions: () => this.floating.close(),
+      optionsChanged: () => this.floating.sync(),
+    });
+    this.controls.add_child(this.lockEditor.pictureButton);
+    this.lockEditor.pictureButton.opacity = 0;
+    this.place();
   }
 
   private toggleFloating(kind: FloatingKind, button: St.Button, choices: () => Options): void {
@@ -235,7 +246,9 @@ export class Customise {
     const bottom = y + height - GAP * scaleFactor();
     this.toolbar.actor.set_position(Math.round(x + (width - toolbarWidth) / 2), Math.round(bottom - toolbarHeight));
     const [, buttonHeight] = this.wallpaperButton.actor.get_preferred_height(-1);
-    this.wallpaperButton.actor.set_position(Math.round(x + MARGIN * scaleFactor()), Math.round(bottom - (toolbarHeight + buttonHeight) / 2));
+    const corner = [Math.round(x + MARGIN * scaleFactor()), Math.round(bottom - (toolbarHeight + buttonHeight) / 2)] as const;
+    this.wallpaperButton.actor.set_position(...corner);
+    this.lockEditor?.pictureButton.set_position(...corner);
     this.selection.place();
     this.sheet?.place(this.room());
     this.floating.place();
@@ -292,9 +305,12 @@ export class Customise {
   }
 
   private capture(event: Clutter.Event): boolean {
-    if (this.edited !== 'desktop') return Clutter.EVENT_PROPAGATE;
     const type = event.type();
     const source = global.stage.get_event_actor(event);
+    if (this.edited === 'lock') {
+      if (isPress(type) && !this.floating.contains(source) && !this.lockEditor!.claims(source)) this.floating.close();
+      return Clutter.EVENT_PROPAGATE;
+    }
     const [stageX, stageY] = event.get_coords();
     const [x, y] = this.lift.toDesk(stageX, stageY);
     if (type === Clutter.EventType.SCROLL)

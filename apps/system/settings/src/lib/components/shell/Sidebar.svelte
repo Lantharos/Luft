@@ -3,7 +3,7 @@
 	import { t } from '@luft/i18n';
 	import { SearchField, selectionPill } from '@luft/ui';
 	import type { Hardware } from '#lib/bindings.js';
-	import TintedIcon from '#lib/components/tiles/TintedIcon.svelte';
+	import IconTile from '#lib/components/tiles/IconTile.svelte';
 	import { iconOf, PANELS, shownGroups, titleOf, type Panel } from '#lib/panels/registry.js';
 	import { search } from '#lib/panels/search.js';
 	import { app } from '#lib/state/app.svelte.js';
@@ -46,8 +46,8 @@
 
 {#snippet item(panel: Panel, title: string, detail: string | null, link: string, present: Hardware)}
 	{@const current = !detail && app.panel === link}
-	<button type="button" class={['nav-item', detail && 'tall']} aria-current={current ? 'page' : undefined} onclick={() => app.open(link)}>
-		<TintedIcon icon={iconOf(panel, present)} tint={current ? null : panel.tint} size={18} />
+	<button type="button" class="item" class:current aria-current={current ? 'page' : undefined} onclick={() => app.open(link)}>
+		<IconTile icon={iconOf(panel, present)} tint={panel.tint} />
 		{#if detail}
 			<span class="flex min-w-0 flex-col">
 				<span class="truncate text-[13.5px] leading-tight">{title}</span>
@@ -90,3 +90,33 @@
 	</nav>
 </aside>
 
+<style>
+	.item {
+		display: flex;
+		min-height: 36px;
+		width: 100%;
+		flex: none;
+		align-items: center;
+		gap: 11px;
+		padding: 5px 8px;
+		border-radius: 11px;
+		text-align: left;
+		font-size: 14px;
+		color: var(--sidebar-text);
+		transition:
+			background-color var(--motion-tap) var(--ease-decelerate),
+			color var(--motion-tap) var(--ease-decelerate);
+	}
+
+	.item:hover {
+		background: var(--sidebar-control);
+		color: var(--text);
+	}
+
+	.item.current,
+	.item.current:hover {
+		background: transparent;
+		color: var(--sidebar-active-text);
+		font-weight: 500;
+	}
+</style>

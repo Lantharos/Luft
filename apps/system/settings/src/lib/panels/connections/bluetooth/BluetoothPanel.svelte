@@ -9,7 +9,7 @@
 	import type { Adapter, Bluetooth, BluetoothDevice, PairingRequest } from '#lib/bindings.js';
 	import MoreRow, { COLLAPSED } from '#lib/components/MoreRow.svelte';
 	import Hero from '#lib/components/tiles/Hero.svelte';
-	import TintedIcon from '#lib/components/tiles/TintedIcon.svelte';
+	import IconTile from '#lib/components/tiles/IconTile.svelte';
 	import MoreButton from '#lib/components/tiles/MoreButton.svelte';
 	import { percent } from '#lib/format.js';
 	import DeviceDialog from './DeviceDialog.svelte';
@@ -158,7 +158,7 @@
 {:else if bluetooth}
 	{#if adapter}
 		<Hero class="flex items-center gap-5">
-			<TintedIcon icon={BluetoothIcon} tint="connections" size={40} />
+			<IconTile icon={BluetoothIcon} tint="connections" size={58} />
 			<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 				<span class="truncate text-[22px] font-semibold tracking-[-0.015em]">{t('settings-page-bluetooth')}</span>
 				{#if problems.adapter || bluetooth.hardwareBlocked || adapter.discoverable}

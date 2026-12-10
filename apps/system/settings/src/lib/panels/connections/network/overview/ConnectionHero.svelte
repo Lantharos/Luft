@@ -6,7 +6,7 @@
 	import type { Network } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
 	import Hero from '#lib/components/tiles/Hero.svelte';
-	import TintedIcon from '#lib/components/tiles/TintedIcon.svelte';
+	import IconTile from '#lib/components/tiles/IconTile.svelte';
 	import type { Target } from '../connection/profile';
 	import { linkLabel, radioBand, rateLabel, securityLabel, signalLabel, speedLabel } from '../describe';
 	import type { NetworkState } from '../state.svelte';
@@ -58,7 +58,7 @@
 
 <Hero class="@container min-h-[178px]">
 	<div class="flex items-center gap-5 pr-40">
-		<TintedIcon icon={wired ? EthernetPort : Wifi} tint="connections" size={40} />
+		<IconTile icon={wired ? EthernetPort : Wifi} tint="connections" size={58} />
 		<div class="flex min-w-0 flex-col gap-0.5">
 			<span class="truncate text-[22px] font-semibold tracking-[-0.015em]">{name}</span>
 			{#if status}

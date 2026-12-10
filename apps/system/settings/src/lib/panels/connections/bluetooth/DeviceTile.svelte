@@ -3,7 +3,7 @@
 	import { t } from '@luft/i18n';
 	import { IconButton, Spinner } from '@luft/ui';
 	import type { BluetoothDevice } from '#lib/bindings.js';
-	import TintedIcon from '#lib/components/tiles/TintedIcon.svelte';
+	import IconTile from '#lib/components/tiles/IconTile.svelte';
 	import { KIND_ICONS } from './kinds';
 
 	interface Props {
@@ -21,7 +21,7 @@
 
 <div class="tile" class:connected={device.connected}>
 	<button type="button" class="main" {disabled} onclick={ontoggle}>
-		<TintedIcon icon={KIND_ICONS[device.kind]} tint={device.connected ? 'connections' : null} size={24} />
+		<IconTile icon={KIND_ICONS[device.kind]} tint={device.connected ? 'connections' : 'system'} size={36} />
 		<span class="flex min-w-0 flex-col">
 			<span class="truncate text-[14px] font-medium">{device.name}</span>
 			{#if status}

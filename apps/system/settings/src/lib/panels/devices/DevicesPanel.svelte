@@ -74,7 +74,7 @@
 		<TouchpadSection />
 	{/if}
 	{#if printers}
-		<PrintersSection known={printers} onopen={(name) => (printer = name)} />
+		<PrintersSection known={printers} focused={app.section === 'printers'} onopen={(name) => (printer = name)} />
 	{/if}
 	<ExtensionRows page="input" />
 	<MoreButton title={t('settings-devices-more')}>

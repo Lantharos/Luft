@@ -4,7 +4,7 @@
 	import { t } from '@luft/i18n';
 	import { MenuButton, MenuItem, Slider } from '@luft/ui';
 	import { commands, type DeviceView, type Direction } from '#lib/bindings.js';
-	import TintedIcon from '#lib/components/tiles/TintedIcon.svelte';
+	import IconTile from '#lib/components/tiles/IconTile.svelte';
 	import { percent } from '#lib/format.js';
 
 	interface Props {
@@ -36,7 +36,7 @@
 
 <div class="card">
 	<div class="flex min-w-0 items-center gap-3.5">
-		<TintedIcon {icon} tint="devices" size={30} />
+		<IconTile {icon} tint="devices" size={44} />
 		<div class="flex min-w-0 flex-col">
 			{#if devices.length > 1}
 				<MenuButton label={direction === 'output' ? t('settings-sound-output-device') : t('settings-sound-input-device')} class="picker" trigger={name}>

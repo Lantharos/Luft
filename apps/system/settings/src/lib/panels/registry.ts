@@ -62,7 +62,7 @@ const page = (id: PageId) => PAGES.find((candidate) => candidate.id === id)!;
 
 const HOSTED: Partial<Record<PageId, string>> = {
 	post: 'network',
-	printers: 'input',
+	printers: 'input/printers',
 	pen: 'input/pen',
 	security: 'privacy'
 };

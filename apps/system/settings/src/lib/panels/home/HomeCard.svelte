@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Component, Snippet } from 'svelte';
-	import TintedIcon from '#lib/components/tiles/TintedIcon.svelte';
+	import IconTile from '#lib/components/tiles/IconTile.svelte';
 	import type { Tint } from '#lib/panels/registry.js';
 	import { app } from '#lib/state/app.svelte.js';
 
@@ -18,7 +18,7 @@
 </script>
 
 <button type="button" class="card" onclick={() => app.open(link)}>
-	<TintedIcon {icon} {tint} size={24} />
+	<IconTile {icon} {tint} size={32} />
 	{#if corner}
 		<span class="corner">{@render corner()}</span>
 	{/if}

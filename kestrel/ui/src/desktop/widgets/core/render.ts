@@ -11,6 +11,7 @@ export interface RenderOptions {
   options: WidgetOptions;
   pace: Pace;
   preview?: boolean;
+  onWallpaper?: boolean;
   scale?: number;
   save?(options: WidgetOptions): void;
   add?(kind: string, options: WidgetOptions): void;
@@ -24,11 +25,11 @@ export interface RenderedWidget {
   readonly loaded: Promise<void>;
 }
 
-export function renderWidget(kind: WidgetKind, { size, material, options, pace, preview = false, scale, save = () => {}, add = () => {} }: RenderOptions): RenderedWidget {
+export function renderWidget(kind: WidgetKind, { size, material, options, pace, preview = false, onWallpaper = false, scale, save = () => {}, add = () => {} }: RenderOptions): RenderedWidget {
   const { width, height } = pixelsOf(size, scale);
   const loading: Promise<unknown>[] = [];
   const content = kind.create({ size, width, height, options: { ...kind.defaults, ...options }, pace, preview, save, add, firstContent: first => loading.push(first) });
-  const frame = new WidgetFrame(kind.ground, size, width, height, content);
+  const frame = new WidgetFrame(kind.ground, size, width, height, content, onWallpaper ? 'desktop-widgets' : 'widgets');
   frame.material = material;
   return { actor: frame.actor, frame, loaded: Promise.allSettled(loading).then(() => {}) };
 }

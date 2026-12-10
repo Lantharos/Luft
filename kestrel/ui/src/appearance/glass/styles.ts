@@ -121,11 +121,13 @@ export class GlassStyles {
 
   private sync(): void {
     const wallpaperOnly = this.wallpaperOnly();
-    this.blurred.want(wallpaperOnly);
-    this.clear.want(wallpaperOnly && (this.anyChosen(Meta.GlassStyle.RINA) || global.compositor.get_rina_requested()));
+    const rina = this.anyChosen(Meta.GlassStyle.RINA) || global.compositor.get_rina_requested();
+    this.blurred.want(true);
+    this.clear.want((wallpaperOnly && rina) || this.chosen('widgets') === Meta.GlassStyle.RINA);
     this.wide.want(this.anyChosen(Meta.GlassStyle.MARIS) || global.compositor.get_maris_requested());
     setRinaFrost(this.settings.get_double('rina-frost'));
     for (const kind of KINDS) setGlassStyle(kind, this.shellStyle(kind, this.blursWallpaperOnly(kind, wallpaperOnly)));
+    setGlassStyle('desktop-widgets', this.shellStyle('widgets', true));
     global.compositor.set_glass(this.chosen('windows'), this.chosen('surfaces'), wallpaperOnly);
   }
 

@@ -18,7 +18,7 @@ interface Backdrop {
   corners: number;
 }
 
-export type GlassKind = 'taskbar' | 'surfaces' | 'windows' | 'see-through' | 'widgets';
+export type GlassKind = 'taskbar' | 'surfaces' | 'windows' | 'see-through' | 'widgets' | 'desktop-widgets';
 
 const LUCA_RADIUS = 30;
 const NIKO_RADIUS = 60;
@@ -32,6 +32,7 @@ const styles: Record<GlassKind, Shell.BlurStyle> = {
   windows: Shell.BlurStyle.LUCA,
   'see-through': Shell.BlurStyle.LUCA,
   widgets: Shell.BlurStyle.LUCA,
+  'desktop-widgets': Shell.BlurStyle.LUCA,
 };
 let solid = false;
 let square = false;

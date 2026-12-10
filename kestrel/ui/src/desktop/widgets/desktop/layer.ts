@@ -67,7 +67,7 @@ export class WidgetLayer {
       existing?.rendered.actor.destroy();
       const kind = this.catalog.find(widget.kind)!;
       const rendered = renderWidget(kind, {
-        size: widget.size, material, options: widget.options, pace: this.host.paceOf(spot.board.monitor),
+        size: widget.size, material, options: widget.options, pace: this.host.paceOf(spot.board.monitor), onWallpaper: true,
         save: options => this.keep(widget.id, options, material),
         add: (kind, options) => this.host.add(widget.id, kind, options),
       });

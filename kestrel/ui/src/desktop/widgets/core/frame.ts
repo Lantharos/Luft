@@ -1,7 +1,7 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { blurSurface } from '../../../appearance/glass/kestrelGlass.js';
+import { blurSurface, type GlassKind } from '../../../appearance/glass/kestrelGlass.js';
 import { toggleStyleClass } from '../../../shared/widgets/styleClass.js';
 import { CORNERS } from './sizes.js';
 import type { Ground, Material, WidgetSize } from './types.js';
@@ -14,7 +14,8 @@ export class WidgetFrame {
   readonly actor: St.Widget;
   private backdrop: St.Widget | null = null;
 
-  constructor(private readonly ground: Ground, size: WidgetSize, width: number, height: number, readonly content: Clutter.Actor) {
+  constructor(private readonly ground: Ground, size: WidgetSize, width: number, height: number, readonly content: Clutter.Actor,
+    private readonly glassKind: GlassKind) {
     this.actor = new St.Widget({
       style_class: `kestrel-widget kestrel-widget-${ground} kestrel-widget-${size}`,
       layout_manager: new Clutter.BinLayout(),
@@ -34,7 +35,7 @@ export class WidgetFrame {
       return;
     }
     this.backdrop = new St.Widget({ style_class: 'kestrel-glass kestrel-widget-glass', x_expand: true, y_expand: true });
-    blurSurface(this.backdrop, CORNERS, 'widgets');
+    blurSurface(this.backdrop, CORNERS, this.glassKind);
     this.actor.insert_child_below(this.backdrop, null);
   }
 

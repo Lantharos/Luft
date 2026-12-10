@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 
+import { cornerRadius } from '../../../../appearance/glass/kestrelGlass.js';
 import { createThumbnail } from '../../../../shared/display/thumbnail.js';
 import { t } from '../../../../shared/i18n/index.js';
 import { animateActor, Duration, stillMotion } from '../../../../shared/motion/motion.js';
@@ -20,6 +21,7 @@ const INTERVALS: Record<string, { seconds: number; name: string }> = {
 };
 const STACK_TILT = [-6, 3];
 const STACK_INSET = 0.07;
+const STACK_CORNERS = 18;
 
 const photoOptions = (): readonly OptionField[] => [
   { type: 'photos', key: 'source', label: t('widgets-photo-source') },
@@ -32,9 +34,11 @@ function emptyState(): Clutter.Actor {
     { x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
 }
 
+const cornersOf = (stacked: boolean) => cornerRadius(stacked ? STACK_CORNERS : CORNERS);
+
 function card(width: number, height: number, inset: number, tilt: number, stacked: boolean): St.Widget {
   const made = new St.Widget({ style_class: `kestrel-widget-photo${stacked ? ' stacked' : ''}`, width: width - 2 * inset, height: height - 2 * inset,
-    x: inset, y: inset, layout_manager: new Clutter.BinLayout() });
+    x: inset, y: inset, layout_manager: new Clutter.BinLayout(), style: `border-radius: ${cornersOf(stacked)}px;` });
   made.set_pivot_point(0.5, 0.5);
   made.rotation_angle_z = tilt;
   return made;
@@ -44,11 +48,13 @@ class Pictures {
   private readonly front: St.Widget;
   private readonly back: St.Widget | null;
   private readonly shuffle = new Shuffle([]);
+  private readonly corners: number;
   private changedAt = 0;
   private loading = 0;
 
   constructor(holder: St.Widget, private readonly context: WidgetContext, stacked: boolean) {
     const { width, height } = context;
+    this.corners = cornersOf(stacked);
     const inset = stacked ? Math.round(Math.min(width, height) * STACK_INSET) : 0;
     this.back = stacked ? card(width, height, inset, STACK_TILT[0], true) : null;
     this.front = card(width, height, inset, stacked ? STACK_TILT[1] : 0, stacked);
@@ -81,7 +87,7 @@ class Pictures {
 
   private async put(target: St.Widget, path: string | null, loading: number): Promise<void> {
     const scale = scaleFactor();
-    const thumbnail = path && await createThumbnail(Gio.File.new_for_path(path), { width: target.width / scale, height: target.height / scale, radius: CORNERS, cover: true });
+    const thumbnail = path && await createThumbnail(Gio.File.new_for_path(path), { width: target.width / scale, height: target.height / scale, radius: this.corners, cover: true });
     if (loading !== this.loading) return;
     this.changedAt = Date.now();
     const old = target.get_first_child() as (Clutter.Actor & { content: Clutter.Content | null }) | null;

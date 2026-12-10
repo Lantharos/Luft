@@ -64,21 +64,13 @@ float sky_radius(vec4 corners, vec2 offset) {
   return offset.x < 0.0 ? (offset.y < 0.0 ? corners.x : corners.w) : (offset.y < 0.0 ? corners.y : corners.z);
 }
 
-float sky_distance(vec2 p, vec4 shape, vec4 corners) {
-  vec2 half_size = shape.zw * 0.5;
-  vec2 offset = p - shape.xy - half_size;
-  float radius = sky_radius(corners, offset);
-  vec2 d = abs(offset) - half_size + radius;
-  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - radius;
-}
-
 float sky_covered(vec2 p) {
   float covered = 0.0;
   for (int i = 0; i < SKY_SHAPES; i++) {
     if (float(i) >= sky_count) break;
     vec4 shape = sky_shapes[i];
     if (p.x < shape.x - 1.0 || p.x > shape.x + shape.z + 1.0 || p.y < shape.y - 1.0 || p.y > shape.y + shape.w + 1.0) continue;
-    covered = max(covered, 1.0 - smoothstep(-0.5, 0.5, sky_distance(p, shape, sky_corners[i])));
+    covered = max(covered, 1.0 - smoothstep(-0.5, 0.5, outline_distance(p, shape, sky_corners[i])));
   }
   return covered;
 }
@@ -100,17 +92,20 @@ float sky_contact(vec2 p, vec4 shape, vec4 corners) {
   vec2 entry = vec2(p.x + (top - p.y) * sky_wind, top);
   vec2 half_size = shape.zw * 0.5;
   vec2 offset = entry - shape.xy - half_size;
-  float radius = sky_radius(corners, offset);
+  float reach = outline_corner_reach(shape, sky_radius(corners, offset));
   vec2 quadrant = sign(offset);
-  vec2 centre = shape.xy + half_size + quadrant * (half_size - radius);
-  if (radius <= 0.0 || any(lessThan((entry - centre) * quadrant, vec2(0.0)))) return top;
+  vec2 bend = shape.xy + half_size + quadrant * (half_size - reach);
+  if (reach <= 0.0 || any(lessThan((entry - bend) * quadrant, vec2(0.0)))) return top;
   vec2 direction = vec2(sky_wind, 1.0);
-  vec2 from = entry - centre;
-  float a = dot(direction, direction);
-  float b = dot(direction, from);
-  float reach = b * b - a * (dot(from, from) - radius * radius);
-  if (reach < 0.0) return SKY_NEVER;
-  return entry.y + max((-b - sqrt(reach)) / a, 0.0);
+  float near = 0.0;
+  float far = reach;
+  if (outline_distance(entry + direction * far, shape, corners) > 0.0) return SKY_NEVER;
+  for (int i = 0; i < 10; i++) {
+    float middle = (near + far) * 0.5;
+    if (outline_distance(entry + direction * middle, shape, corners) > 0.0) near = middle;
+    else far = middle;
+  }
+  return entry.y + far;
 }
 
 float sky_sheltered(vec2 p) {
@@ -125,11 +120,7 @@ float sky_top(vec4 shape, vec4 corners, float x) {
   if (x < shape.x || x > shape.x + shape.z) return SKY_NEVER;
   float left = x - shape.x;
   float right = shape.x + shape.z - x;
-  float radius = left < right ? corners.x : corners.y;
-  float edge = min(left, right);
-  if (edge >= radius) return shape.y;
-  float across = radius - edge;
-  return shape.y + radius - sqrt(radius * radius - across * across);
+  return shape.y + outline_corner_inset(shape, left < right ? corners.x : corners.y, min(left, right));
 }
 
 float sky_surface(float x) {

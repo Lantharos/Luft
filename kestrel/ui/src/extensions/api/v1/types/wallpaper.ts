@@ -235,7 +235,11 @@ export interface LayerOptions {
   /**
    * GLSL statements run for every pixel. They can read `vec2 layer_position`, the pixel's place in pixels from the
    * display's top left corner, and `vec2 layer_size`, the display's size, and they set `vec4 layer_color` to the
-   * pixel's colour with premultiplied alpha. It starts out transparent.
+   * pixel's colour with premultiplied alpha. It starts out transparent. For the outlines in {@link LayerDisplay.windows}
+   * and {@link LayerDisplay.taskbarOutlines}, passed as `vec4` rectangles and radii, `outline_distance(point, rect,
+   * radii)` is the distance to the edge in pixels, negative inside, `outline_corner_reach(rect, radius)` how far along
+   * each side a corner bends, and `outline_corner_inset(rect, radius, depth)` how far in from one side the corner's edge
+   * is at `depth` in from the other.
    */
   shader: string;
   /** Runs before every frame the layer draws, to set its uniforms. */

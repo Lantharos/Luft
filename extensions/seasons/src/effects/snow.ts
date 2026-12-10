@@ -26,8 +26,10 @@ vec2 snow_flakes(vec2 p, float cell, float speed, float size, float seed) {
 }
 
 float snow_cap(vec2 p, vec4 r, vec4 corners, float depth) {
-  if (depth <= 0.05 || p.x < r.x || p.x > r.x + r.z || p.y < r.y - depth - 2.0 || p.y > r.y + max(corners.x, corners.y)) return 0.0;
-  float flat_edge = min(p.x - r.x - corners.x * 0.6, r.x + r.z - corners.y * 0.6 - p.x);
+  float left = outline_corner_reach(r, corners.x);
+  float right = outline_corner_reach(r, corners.y);
+  if (depth <= 0.05 || p.x < r.x || p.x > r.x + r.z || p.y < r.y - depth - 2.0 || p.y > r.y + max(left, right)) return 0.0;
+  float flat_edge = min(p.x - r.x - left * 0.6, r.x + r.z - right * 0.6 - p.x);
   float drifts = 0.72 + 0.28 * sin(p.x * 0.043 + r.x) * sin(p.x * 0.117 + r.y * 0.3);
   float height = depth * drifts * smoothstep(-4.0, 14.0, flat_edge);
   return 1.0 - smoothstep(height - 0.7, height + 0.5, sky_top(r, corners, p.x) - p.y);

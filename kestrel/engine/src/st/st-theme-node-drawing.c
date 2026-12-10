@@ -51,6 +51,7 @@ typedef struct {
   CoglColor      border_color_1;
   CoglColor      border_color_2;
   guint          radius;
+  float          exponent;
   guint          border_width_1;
   guint          border_width_2;
   float          resource_scale;
@@ -61,20 +62,82 @@ typedef enum {
   ST_PAINT_BORDERS_MODE_SILHOUETTE
 } StPaintBordersMode;
 
+typedef struct {
+  guint reach[4];
+  float exponent[4];
+} StCornerShapes;
+
+#define CORNER_STEPS 32
+
 static void
-elliptical_arc (cairo_t *cr,
-                double   x_center,
-                double   y_center,
-                double   x_radius,
-                double   y_radius,
-                double   angle1,
-                double   angle2)
+corner_path (cairo_t  *cr,
+             double    x,
+             double    y,
+             double    x_reach,
+             double    y_reach,
+             float     exponent,
+             StCorner  corner)
 {
-  cairo_save (cr);
-  cairo_translate (cr, x_center, y_center);
-  cairo_scale (cr, x_radius, y_radius);
-  cairo_arc (cr, 0, 0, 1.0, angle1, angle2);
-  cairo_restore (cr);
+  gboolean right = corner == ST_CORNER_TOPRIGHT || corner == ST_CORNER_BOTTOMRIGHT;
+  gboolean bottom = corner == ST_CORNER_BOTTOMRIGHT || corner == ST_CORNER_BOTTOMLEFT;
+  gboolean backwards = corner == ST_CORNER_TOPRIGHT || corner == ST_CORNER_BOTTOMLEFT;
+  int i;
+
+  if (x_reach <= 0 || y_reach <= 0)
+    {
+      cairo_line_to (cr, x, y);
+      return;
+    }
+
+  for (i = 0; i <= CORNER_STEPS; i++)
+    {
+      int step = backwards ? CORNER_STEPS - i : i;
+      float u, v;
+
+      clutter_rounded_corner_point (1.f, exponent, G_PI_2 * step / CORNER_STEPS, &u, &v);
+      cairo_line_to (cr,
+                     right ? x - x_reach * u : x + x_reach * u,
+                     bottom ? y - y_reach * v : y + y_reach * v);
+    }
+}
+
+static void
+rounded_box_path (cairo_t      *cr,
+                  double        x1,
+                  double        y1,
+                  double        x2,
+                  double        y2,
+                  const double  x_reach[4],
+                  const double  y_reach[4],
+                  const float   exponent[4])
+{
+  cairo_new_sub_path (cr);
+  corner_path (cr, x1, y1, x_reach[ST_CORNER_TOPLEFT], y_reach[ST_CORNER_TOPLEFT],
+               exponent[ST_CORNER_TOPLEFT], ST_CORNER_TOPLEFT);
+  corner_path (cr, x2, y1, x_reach[ST_CORNER_TOPRIGHT], y_reach[ST_CORNER_TOPRIGHT],
+               exponent[ST_CORNER_TOPRIGHT], ST_CORNER_TOPRIGHT);
+  corner_path (cr, x2, y2, x_reach[ST_CORNER_BOTTOMRIGHT], y_reach[ST_CORNER_BOTTOMRIGHT],
+               exponent[ST_CORNER_BOTTOMRIGHT], ST_CORNER_BOTTOMRIGHT);
+  corner_path (cr, x1, y2, x_reach[ST_CORNER_BOTTOMLEFT], y_reach[ST_CORNER_BOTTOMLEFT],
+               exponent[ST_CORNER_BOTTOMLEFT], ST_CORNER_BOTTOMLEFT);
+  cairo_close_path (cr);
+}
+
+static void
+even_box_path (cairo_t *cr,
+               double   x1,
+               double   y1,
+               double   x2,
+               double   y2,
+               double   x_reach,
+               double   y_reach,
+               float    exponent)
+{
+  double x_reaches[4] = { x_reach, x_reach, x_reach, x_reach };
+  double y_reaches[4] = { y_reach, y_reach, y_reach, y_reach };
+  float exponents[4] = { exponent, exponent, exponent, exponent };
+
+  rounded_box_path (cr, x1, y1, x2, y2, x_reaches, y_reaches, exponents);
 }
 
 static CoglTexture *
@@ -109,7 +172,8 @@ create_corner_pipeline (StCornerSpec *corner)
 
   if (max_border_width <= corner->radius)
     {
-      double x_radius, y_radius;
+      double inset_x = 0.5 * corner->border_width_2 / corner->radius;
+      double inset_y = 0.5 * corner->border_width_1 / corner->radius;
 
       if (max_border_width != 0)
         {
@@ -119,7 +183,7 @@ create_corner_pipeline (StCornerSpec *corner)
                                  corner->border_color_1.blue / 255.,
                                  corner->border_color_1.alpha / 255.);
 
-          cairo_arc (cr, 0.5, 0.5, 0.5, 0, 2 * M_PI);
+          even_box_path (cr, 0, 0, 1, 1, 0.5, 0.5, corner->exponent);
           cairo_fill (cr);
         }
 
@@ -129,40 +193,13 @@ create_corner_pipeline (StCornerSpec *corner)
                              corner->color.blue / 255.,
                              corner->color.alpha / 255.);
 
-      x_radius = 0.5 * (1.0 - (double) corner->border_width_2 / corner->radius);
-      y_radius = 0.5 * (1.0 - (double) corner->border_width_1 / corner->radius);
-
-      /* TOPRIGHT */
-      elliptical_arc (cr,
-                      0.5, 0.5,
-                      x_radius, y_radius,
-                      3 * M_PI / 2, 2 * M_PI);
-
-      /* BOTTOMRIGHT */
-      elliptical_arc (cr,
-                      0.5, 0.5,
-                      x_radius, y_radius,
-                      0, M_PI / 2);
-
-      /* TOPLEFT */
-      elliptical_arc (cr,
-                      0.5, 0.5,
-                      x_radius, y_radius,
-                      M_PI, 3 * M_PI / 2);
-
-      /* BOTTOMLEFT */
-      elliptical_arc (cr,
-                      0.5, 0.5,
-                      x_radius, y_radius,
-                      M_PI / 2, M_PI);
-
+      even_box_path (cr, inset_x, inset_y, 1.0 - inset_x, 1.0 - inset_y,
+                     0.5 - inset_x, 0.5 - inset_y, corner->exponent);
       cairo_fill (cr);
     }
   else
     {
-      double radius;
-
-      radius = (gdouble)corner->radius / max_border_width;
+      double reach = (double) corner->radius / max_border_width;
 
       cairo_set_source_rgba (cr,
                              corner->border_color_1.red / 255.,
@@ -170,13 +207,7 @@ create_corner_pipeline (StCornerSpec *corner)
                              corner->border_color_1.blue / 255.,
                              corner->border_color_1.alpha / 255.);
 
-      cairo_arc (cr, radius, radius, radius, M_PI, 3 * M_PI / 2);
-      cairo_line_to (cr, 1.0 - radius, 0.0);
-      cairo_arc (cr, 1.0 - radius, radius, radius, 3 * M_PI / 2, 2 * M_PI);
-      cairo_line_to (cr, 1.0, 1.0 - radius);
-      cairo_arc (cr, 1.0 - radius, 1.0 - radius, radius, 0, M_PI / 2);
-      cairo_line_to (cr, radius, 1.0);
-      cairo_arc (cr, radius, 1.0 - radius, radius, M_PI / 2, M_PI);
+      even_box_path (cr, 0, 0, 1, 1, reach, reach, corner->exponent);
       cairo_fill (cr);
     }
   cairo_destroy (cr);
@@ -203,11 +234,12 @@ create_corner_pipeline (StCornerSpec *corner)
 static char *
 corner_to_string (StCornerSpec *corner)
 {
-  return g_strdup_printf ("st-theme-node-corner:%02x%02x%02x%02x,%02x%02x%02x%02x,%02x%02x%02x%02x,%u,%u,%u,%.4f",
+  return g_strdup_printf ("st-theme-node-corner:%02x%02x%02x%02x,%02x%02x%02x%02x,%02x%02x%02x%02x,%u,%.4f,%u,%u,%.4f",
                           corner->color.red, corner->color.blue, corner->color.green, corner->color.alpha,
                           corner->border_color_1.red, corner->border_color_1.green, corner->border_color_1.blue, corner->border_color_1.alpha,
                           corner->border_color_2.red, corner->border_color_2.green, corner->border_color_2.blue, corner->border_color_2.alpha,
                           corner->radius,
+                          corner->exponent,
                           corner->border_width_1,
                           corner->border_width_2,
                           corner->resource_scale);
@@ -325,6 +357,71 @@ st_theme_node_reduce_border_radius (StThemeNode  *node,
   corners[ST_CORNER_BOTTOMRIGHT] = node->border_radius[ST_CORNER_BOTTOMRIGHT] * scale;
 }
 
+static float
+side_share (float side,
+            guint radius,
+            guint neighbour)
+{
+  return side * radius / (radius + neighbour);
+}
+
+static void
+st_theme_node_get_corner_shapes (StThemeNode    *node,
+                                 float           width,
+                                 float           height,
+                                 StCornerShapes *shapes)
+{
+  static const StCorner across[4] = {
+    ST_CORNER_TOPRIGHT, ST_CORNER_TOPLEFT, ST_CORNER_BOTTOMLEFT, ST_CORNER_BOTTOMRIGHT,
+  };
+  static const StCorner along[4] = {
+    ST_CORNER_BOTTOMLEFT, ST_CORNER_BOTTOMRIGHT, ST_CORNER_TOPRIGHT, ST_CORNER_TOPLEFT,
+  };
+  guint radius[4];
+  int corner;
+
+  st_theme_node_reduce_border_radius (node, width, height, radius);
+
+  for (corner = 0; corner < 4; corner++)
+    {
+      float reach;
+
+      shapes->reach[corner] = 0;
+      shapes->exponent[corner] = 2.f;
+      if (radius[corner] == 0)
+        continue;
+
+      clutter_rounded_corner_shape (radius[corner],
+                                    MIN (side_share (width, radius[corner], radius[across[corner]]),
+                                         side_share (height, radius[corner], radius[along[corner]])),
+                                    &reach, &shapes->exponent[corner]);
+      shapes->reach[corner] = (guint) floorf (reach);
+      clutter_rounded_corner_shape (radius[corner], shapes->reach[corner],
+                                    &reach, &shapes->exponent[corner]);
+    }
+}
+
+static guint
+reach_bound (StThemeNode *node,
+             StCorner     corner,
+             StCorner     other)
+{
+  return ceilf (MAX (node->border_radius[corner], node->border_radius[other]) *
+                (float) CLUTTER_ROUNDED_CORNER_REACH);
+}
+
+static guint
+top_band (const StCornerShapes *shapes)
+{
+  return MAX (shapes->reach[ST_CORNER_TOPLEFT], shapes->reach[ST_CORNER_TOPRIGHT]);
+}
+
+static guint
+bottom_band (const StCornerShapes *shapes)
+{
+  return MAX (shapes->reach[ST_CORNER_BOTTOMLEFT], shapes->reach[ST_CORNER_BOTTOMRIGHT]);
+}
+
 static void
 st_theme_node_get_corner_border_widths (StThemeNode *node,
                                         StCorner     corner_id,
@@ -376,16 +473,17 @@ st_theme_node_lookup_corner (StThemeNode    *node,
   char *key;
   StTextureCache *cache;
   StCornerSpec corner;
-  guint radius[4];
+  StCornerShapes shapes;
 
   cache = st_texture_cache_get_default ();
 
-  st_theme_node_reduce_border_radius (node, width, height, radius);
+  st_theme_node_get_corner_shapes (node, width, height, &shapes);
 
-  if (radius[corner_id] == 0)
+  if (shapes.reach[corner_id] == 0)
     return NULL;
 
-  corner.radius = radius[corner_id];
+  corner.radius = shapes.reach[corner_id];
+  corner.exponent = shapes.exponent[corner_id];
   corner.color = node->background_color;
   corner.resource_scale = resource_scale;
   corner.cogl_context = cogl_context;
@@ -911,12 +1009,12 @@ path_extents (cairo_path_t *path,
 }
 
 static void
-paint_inset_box_shadow_to_cairo_context (StThemeNode     *node,
-                                         StShadow        *shadow_spec,
-                                         float            resource_scale,
-                                         const guint      outer_radius[4],
-                                         cairo_t         *cr,
-                                         cairo_path_t    *shadow_outline)
+paint_inset_box_shadow_to_cairo_context (StThemeNode          *node,
+                                         StShadow             *shadow_spec,
+                                         float                 resource_scale,
+                                         const StCornerShapes *shapes,
+                                         cairo_t              *cr,
+                                         cairo_path_t         *shadow_outline)
 {
   cairo_surface_t *shadow_surface;
   cairo_pattern_t *shadow_pattern;
@@ -974,69 +1072,16 @@ paint_inset_box_shadow_to_cairo_context (StThemeNode     *node,
 
       cairo_new_path (temp_cr);
 
-      int inner_radius;
+      double inner_reach[4];
+      int corner;
 
-      inner_radius = MAX (0, outer_radius[ST_CORNER_TOPLEFT] - shadow_spec->spread);
+      for (corner = 0; corner < 4; corner++)
+        inner_reach[corner] = MAX (0, (int) shapes->reach[corner] - shadow_spec->spread);
 
-      cairo_line_to (temp_cr,
-                     shrunk_extents_x1,
-                     shrunk_extents_y1 + inner_radius);
-
-      if (inner_radius > 0)
-        {
-          cairo_arc (temp_cr,
-                     shrunk_extents_x1 + inner_radius,
-                     shrunk_extents_y1 + inner_radius,
-                     inner_radius,
-                     M_PI, 3 * M_PI / 2);
-        }
-
-      inner_radius = MAX (0, outer_radius[ST_CORNER_TOPRIGHT] - shadow_spec->spread);
-
-      cairo_line_to (temp_cr,
-                     shrunk_extents_x2 - inner_radius,
-                     shrunk_extents_y1);
-
-      if (inner_radius > 0)
-        {
-          cairo_arc (temp_cr,
-                     shrunk_extents_x2 - inner_radius,
-                     shrunk_extents_y1 + inner_radius,
-                     inner_radius,
-                     3 * M_PI / 2, 0);
-        }
-
-      inner_radius = MAX (0, outer_radius[ST_CORNER_BOTTOMRIGHT] - shadow_spec->spread);
-
-      cairo_line_to (temp_cr,
-                     shrunk_extents_x2,
-                     shrunk_extents_y2 - inner_radius);
-
-      if (inner_radius > 0)
-        {
-          cairo_arc (temp_cr,
-                     shrunk_extents_x2 - inner_radius,
-                     shrunk_extents_y2 - inner_radius,
-                     inner_radius,
-                     0, M_PI / 2);
-        }
-
-      inner_radius = MAX (0, outer_radius[ST_CORNER_BOTTOMLEFT] - shadow_spec->spread);
-
-      cairo_line_to (temp_cr,
-                     shrunk_extents_x1 + inner_radius,
-                     shrunk_extents_y2);
-
-      if (inner_radius > 0)
-        {
-          cairo_arc (temp_cr,
-                     shrunk_extents_x1 + inner_radius,
-                     shrunk_extents_y2 - inner_radius,
-                     inner_radius,
-                     M_PI / 2, M_PI);
-        }
-
-      cairo_close_path (temp_cr);
+      rounded_box_path (temp_cr,
+                        shrunk_extents_x1, shrunk_extents_y1,
+                        shrunk_extents_x2, shrunk_extents_y2,
+                        inner_reach, inner_reach, shapes->exponent);
 
       cairo_fill (temp_cr);
       cairo_destroy (temp_cr);
@@ -1077,7 +1122,8 @@ st_theme_node_prerender_background (StThemeNode *node,
   GError *error = NULL;
   StBorderImage *border_image;
   CoglTexture *texture;
-  guint radius[4];
+  StCornerShapes shapes;
+  double reach[4];
   int i;
   cairo_t *cr;
   cairo_surface_t *surface;
@@ -1097,6 +1143,7 @@ st_theme_node_prerender_background (StThemeNode *node,
   ClutterActorBox actor_box;
   ClutterActorBox paint_box;
   cairo_path_t *interior_path = NULL;
+  double inner_x[4], inner_y[4];
   float width, height;
   int texture_width;
   int texture_height;
@@ -1148,10 +1195,13 @@ st_theme_node_prerender_background (StThemeNode *node,
   /* TODO - support non-uniform border colors */
   get_arbitrary_border_color (node, &border_color);
 
-  st_theme_node_reduce_border_radius (node, width, height, radius);
+  st_theme_node_get_corner_shapes (node, width, height, &shapes);
 
   for (i = 0; i < 4; i++)
-    border_width[i] = st_theme_node_get_border_width (node, i);
+    {
+      border_width[i] = st_theme_node_get_border_width (node, i);
+      reach[i] = shapes.reach[i];
+    }
 
   /* Note we don't support translucent background images on top
    * of gradients. It's strictly either/or.
@@ -1209,32 +1259,8 @@ st_theme_node_prerender_background (StThemeNode *node,
   has_visible_outline = st_theme_node_has_visible_outline (node);
 
   /* Create a path for the background's outline first */
-  if (radius[ST_CORNER_TOPLEFT] > 0)
-    cairo_arc (cr,
-               actor_box.x1 + radius[ST_CORNER_TOPLEFT],
-               actor_box.y1 + radius[ST_CORNER_TOPLEFT],
-               radius[ST_CORNER_TOPLEFT], M_PI, 3 * M_PI / 2);
-  else
-    cairo_move_to (cr, actor_box.x1, actor_box.y1);
-  cairo_line_to (cr, actor_box.x2 - radius[ST_CORNER_TOPRIGHT], actor_box.x1);
-  if (radius[ST_CORNER_TOPRIGHT] > 0)
-    cairo_arc (cr,
-               actor_box.x2 - radius[ST_CORNER_TOPRIGHT],
-               actor_box.x1 + radius[ST_CORNER_TOPRIGHT],
-               radius[ST_CORNER_TOPRIGHT], 3 * M_PI / 2, 2 * M_PI);
-  cairo_line_to (cr, actor_box.x2, actor_box.y2 - radius[ST_CORNER_BOTTOMRIGHT]);
-  if (radius[ST_CORNER_BOTTOMRIGHT] > 0)
-    cairo_arc (cr,
-               actor_box.x2 - radius[ST_CORNER_BOTTOMRIGHT],
-               actor_box.y2 - radius[ST_CORNER_BOTTOMRIGHT],
-               radius[ST_CORNER_BOTTOMRIGHT], 0, M_PI / 2);
-  cairo_line_to (cr, actor_box.x1 + radius[ST_CORNER_BOTTOMLEFT], actor_box.y2);
-  if (radius[ST_CORNER_BOTTOMLEFT] > 0)
-    cairo_arc (cr,
-               actor_box.x1 + radius[ST_CORNER_BOTTOMLEFT],
-               actor_box.y2 - radius[ST_CORNER_BOTTOMLEFT],
-               radius[ST_CORNER_BOTTOMLEFT], M_PI / 2, M_PI);
-  cairo_close_path (cr);
+  rounded_box_path (cr, actor_box.x1, actor_box.y1, actor_box.x2, actor_box.y2,
+                    reach, reach, shapes.exponent);
 
   outline_path = cairo_copy_path (cr);
 
@@ -1261,71 +1287,21 @@ st_theme_node_prerender_background (StThemeNode *node,
        */
       interior_dirty = TRUE;
 
-      if (radius[ST_CORNER_TOPLEFT] > MAX(border_width[ST_SIDE_TOP],
-                                          border_width[ST_SIDE_LEFT]))
-        elliptical_arc (cr,
-                        actor_box.x1 + radius[ST_CORNER_TOPLEFT],
-                        actor_box.y1 + radius[ST_CORNER_TOPLEFT],
-                        radius[ST_CORNER_TOPLEFT] - border_width[ST_SIDE_LEFT],
-                        radius[ST_CORNER_TOPLEFT] - border_width[ST_SIDE_TOP],
-                        M_PI, 3 * M_PI / 2);
-      else
-        cairo_move_to (cr,
-                       actor_box.x1 + border_width[ST_SIDE_LEFT],
-                       actor_box.y1 + border_width[ST_SIDE_TOP]);
+      for (i = 0; i < 4; i++)
+        {
+          guint y_border, x_border;
 
-      cairo_line_to (cr,
-                     actor_box.x2 - MAX(radius[ST_CORNER_TOPRIGHT], border_width[ST_SIDE_RIGHT]),
-                     actor_box.y1 + border_width[ST_SIDE_TOP]);
+          st_theme_node_get_corner_border_widths (node, i, &y_border, &x_border);
+          inner_x[i] = reach[i] > MAX (x_border, y_border) ? reach[i] - x_border : 0;
+          inner_y[i] = reach[i] > MAX (x_border, y_border) ? reach[i] - y_border : 0;
+        }
 
-      if (radius[ST_CORNER_TOPRIGHT] > MAX(border_width[ST_SIDE_TOP],
-                                           border_width[ST_SIDE_RIGHT]))
-        elliptical_arc (cr,
-                        actor_box.x2 - radius[ST_CORNER_TOPRIGHT],
-                        actor_box.y1 + radius[ST_CORNER_TOPRIGHT],
-                        radius[ST_CORNER_TOPRIGHT] - border_width[ST_SIDE_RIGHT],
-                        radius[ST_CORNER_TOPRIGHT] - border_width[ST_SIDE_TOP],
-                        3 * M_PI / 2, 2 * M_PI);
-      else
-        cairo_line_to (cr,
-                       actor_box.x2 - border_width[ST_SIDE_RIGHT],
-                       actor_box.y1 + border_width[ST_SIDE_TOP]);
-
-      cairo_line_to (cr,
-                     actor_box.x2 - border_width[ST_SIDE_RIGHT],
-                     actor_box.y2 - MAX(radius[ST_CORNER_BOTTOMRIGHT], border_width[ST_SIDE_BOTTOM]));
-
-      if (radius[ST_CORNER_BOTTOMRIGHT] > MAX(border_width[ST_SIDE_BOTTOM],
-                                              border_width[ST_SIDE_RIGHT]))
-        elliptical_arc (cr,
-                        actor_box.x2 - radius[ST_CORNER_BOTTOMRIGHT],
-                        actor_box.y2 - radius[ST_CORNER_BOTTOMRIGHT],
-                        radius[ST_CORNER_BOTTOMRIGHT] - border_width[ST_SIDE_RIGHT],
-                        radius[ST_CORNER_BOTTOMRIGHT] - border_width[ST_SIDE_BOTTOM],
-                        0, M_PI / 2);
-      else
-        cairo_line_to (cr,
-                       actor_box.x2 - border_width[ST_SIDE_RIGHT],
-                       actor_box.y2 - border_width[ST_SIDE_BOTTOM]);
-
-      cairo_line_to (cr,
-                     MAX(radius[ST_CORNER_BOTTOMLEFT], border_width[ST_SIDE_LEFT]),
-                     actor_box.y2 - border_width[ST_SIDE_BOTTOM]);
-
-      if (radius[ST_CORNER_BOTTOMLEFT] > MAX(border_width[ST_SIDE_BOTTOM],
-                                             border_width[ST_SIDE_LEFT]))
-        elliptical_arc (cr,
-                        actor_box.x1 + radius[ST_CORNER_BOTTOMLEFT],
-                        actor_box.y2 - radius[ST_CORNER_BOTTOMLEFT],
-                        radius[ST_CORNER_BOTTOMLEFT] - border_width[ST_SIDE_LEFT],
-                        radius[ST_CORNER_BOTTOMLEFT] - border_width[ST_SIDE_BOTTOM],
-                        M_PI / 2, M_PI);
-      else
-        cairo_line_to (cr,
-                       actor_box.x1 + border_width[ST_SIDE_LEFT],
-                       actor_box.y2 - border_width[ST_SIDE_BOTTOM]);
-
-      cairo_close_path (cr);
+      rounded_box_path (cr,
+                        actor_box.x1 + border_width[ST_SIDE_LEFT],
+                        actor_box.y1 + border_width[ST_SIDE_TOP],
+                        actor_box.x2 - border_width[ST_SIDE_RIGHT],
+                        actor_box.y2 - border_width[ST_SIDE_BOTTOM],
+                        inner_x, inner_y, shapes.exponent);
 
       interior_path = cairo_copy_path (cr);
 
@@ -1389,7 +1365,7 @@ st_theme_node_prerender_background (StThemeNode *node,
       paint_inset_box_shadow_to_cairo_context (node,
                                                box_shadow_spec,
                                                resource_scale,
-                                               radius,
+                                               &shapes,
                                                cr,
                                                interior_path ? interior_path
                                                              : outline_path);
@@ -1457,26 +1433,15 @@ st_theme_node_maybe_prerender_background (StThemeNodePaintState *state,
   else
     has_border_radius = FALSE;
 
-  /* The cogl code pads each corner to the maximum border radius,
-   * which results in overlapping corner areas if the radius
-   * exceeds the actor's halfsize, causing rendering errors.
-   * Fall back to cairo in these cases. */
   has_large_corners = FALSE;
 
-  if (has_border_radius) {
-    guint border_radius[4];
-    int corner;
+  if (has_border_radius)
+    {
+      StCornerShapes shapes;
 
-    st_theme_node_reduce_border_radius (node, width, height, border_radius);
-
-    for (corner = 0; corner < 4; corner ++) {
-      if (border_radius[corner] * 2 > height ||
-          border_radius[corner] * 2 > width) {
-        has_large_corners = TRUE;
-        break;
-      }
+      st_theme_node_get_corner_shapes (node, width, height, &shapes);
+      has_large_corners = top_band (&shapes) + bottom_band (&shapes) > height;
     }
-  }
 
   for (corner_id = 0; corner_id < 4; corner_id++)
     g_clear_object (&state->corner_pipeline[corner_id]);
@@ -1797,8 +1762,8 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
   StThemeNode *node = state->node;
   float width, height;
   guint border_width[4];
-  guint border_radius[4];
-  guint max_border_radius = 0;
+  StCornerShapes shapes;
+  guint top, bottom;
   guint max_width_radius[4];
   int corner_id, side_id;
   CoglColor border_color;
@@ -1815,7 +1780,9 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
   for (side_id = 0; side_id < 4; side_id++)
     border_width[side_id] = st_theme_node_get_border_width(node, side_id);
 
-  st_theme_node_reduce_border_radius (node, width, height, border_radius);
+  st_theme_node_get_corner_shapes (node, width, height, &shapes);
+  top = top_band (&shapes);
+  bottom = bottom_band (&shapes);
 
   for (corner_id = 0; corner_id < 4; corner_id++)
     {
@@ -1824,10 +1791,8 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
       st_theme_node_get_corner_border_widths (node, corner_id,
                                               &border_width_1, &border_width_2);
 
-      if (border_radius[corner_id] > max_border_radius)
-        max_border_radius = border_radius[corner_id];
       max_width_radius[corner_id] = MAX(MAX(border_width_1, border_width_2),
-                                        border_radius[corner_id]);
+                                        shapes.reach[corner_id]);
     }
 
   /* borders */
@@ -1855,8 +1820,8 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
                                    alpha / 255.0f);
 
           /* NORTH */
-          skip_corner_1 = border_radius[ST_CORNER_TOPLEFT] > 0;
-          skip_corner_2 = border_radius[ST_CORNER_TOPRIGHT] > 0;
+          skip_corner_1 = shapes.reach[ST_CORNER_TOPLEFT] > 0;
+          skip_corner_2 = shapes.reach[ST_CORNER_TOPRIGHT] > 0;
 
           rects[0] = skip_corner_1 ? max_width_radius[ST_CORNER_TOPLEFT] : 0;
           rects[1] = 0;
@@ -1864,8 +1829,8 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
           rects[3] = border_width[ST_SIDE_TOP];
 
           /* EAST */
-          skip_corner_1 = border_radius[ST_CORNER_TOPRIGHT] > 0;
-          skip_corner_2 = border_radius[ST_CORNER_BOTTOMRIGHT] > 0;
+          skip_corner_1 = shapes.reach[ST_CORNER_TOPRIGHT] > 0;
+          skip_corner_2 = shapes.reach[ST_CORNER_BOTTOMRIGHT] > 0;
 
           rects[4] = width - border_width[ST_SIDE_RIGHT];
           rects[5] = skip_corner_1 ? max_width_radius[ST_CORNER_TOPRIGHT]
@@ -1875,8 +1840,8 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
                              : height - border_width[ST_SIDE_BOTTOM];
 
           /* SOUTH */
-          skip_corner_1 = border_radius[ST_CORNER_BOTTOMLEFT] > 0;
-          skip_corner_2 = border_radius[ST_CORNER_BOTTOMRIGHT] > 0;
+          skip_corner_1 = shapes.reach[ST_CORNER_BOTTOMLEFT] > 0;
+          skip_corner_2 = shapes.reach[ST_CORNER_BOTTOMRIGHT] > 0;
 
           rects[8] = skip_corner_1 ? max_width_radius[ST_CORNER_BOTTOMLEFT] : 0;
           rects[9] = height - border_width[ST_SIDE_BOTTOM];
@@ -1885,8 +1850,8 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
           rects[11] = height;
 
           /* WEST */
-          skip_corner_1 = border_radius[ST_CORNER_TOPLEFT] > 0;
-          skip_corner_2 = border_radius[ST_CORNER_BOTTOMLEFT] > 0;
+          skip_corner_1 = shapes.reach[ST_CORNER_TOPLEFT] > 0;
+          skip_corner_2 = shapes.reach[ST_CORNER_BOTTOMLEFT] > 0;
 
           rects[12] = 0;
           rects[13] = skip_corner_1 ? max_width_radius[ST_CORNER_TOPLEFT]
@@ -1911,7 +1876,7 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
                            paint_opacity / 255.0, paint_opacity / 255.0,
                            paint_opacity / 255.0, paint_opacity / 255.0);
   /* corners */
-  if (max_border_radius > 0 && paint_opacity > 0 && !corners_are_transparent)
+  if ((top > 0 || bottom > 0) && paint_opacity > 0 && !corners_are_transparent)
     {
       for (corner_id = 0; corner_id < 4; corner_id++)
         {
@@ -2000,126 +1965,47 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
                                           "StThemeNode (CSS background color)");
       clutter_paint_node_add_child (root, background_color_node);
 
-      /* We add padding to each corner, so that all corners end up as if they
-       * had a border-radius of max_border_radius, which allows us to treat
-       * corners as uniform further on.
-       */
       for (corner_id = 0; corner_id < 4; corner_id++)
         {
-          float verts[8];
-          int n_rects;
+          gboolean upper = corner_id == ST_CORNER_TOPLEFT || corner_id == ST_CORNER_TOPRIGHT;
+          gboolean left = corner_id == ST_CORNER_TOPLEFT || corner_id == ST_CORNER_BOTTOMLEFT;
+          guint band = upper ? top : bottom;
+          guint size = max_width_radius[corner_id];
 
-          /* corner texture does not need padding */
-          if (max_border_radius == border_radius[corner_id])
+          if (shapes.reach[corner_id] == 0 || size >= band)
             continue;
 
-          n_rects = border_radius[corner_id] == 0 ? 1 : 2;
-
-          switch (corner_id)
-            {
-              case ST_CORNER_TOPLEFT:
-                verts[0] = border_width[ST_SIDE_LEFT];
-                verts[1] = MAX(border_radius[corner_id],
-                               border_width[ST_SIDE_TOP]);
-                verts[2] = max_border_radius;
-                verts[3] = max_border_radius;
-                if (n_rects == 2)
-                  {
-                    verts[4] = MAX(border_radius[corner_id],
-                                   border_width[ST_SIDE_LEFT]);
-                    verts[5] = border_width[ST_SIDE_TOP];
-                    verts[6] = max_border_radius;
-                    verts[7] = MAX(border_radius[corner_id],
-                                   border_width[ST_SIDE_TOP]);
-                  }
-                break;
-              case ST_CORNER_TOPRIGHT:
-                verts[0] = width - max_border_radius;
-                verts[1] = MAX(border_radius[corner_id],
-                               border_width[ST_SIDE_TOP]);
-                verts[2] = width - border_width[ST_SIDE_RIGHT];
-                verts[3] = max_border_radius;
-                if (n_rects == 2)
-                  {
-                    verts[4] = width - max_border_radius;
-                    verts[5] = border_width[ST_SIDE_TOP];
-                    verts[6] = width - MAX(border_radius[corner_id],
-                                           border_width[ST_SIDE_RIGHT]);
-                    verts[7] = MAX(border_radius[corner_id],
-                                   border_width[ST_SIDE_TOP]);
-                  }
-                break;
-              case ST_CORNER_BOTTOMRIGHT:
-                verts[0] = width - max_border_radius;
-                verts[1] = height - max_border_radius;
-                verts[2] = width - border_width[ST_SIDE_RIGHT];
-                verts[3] = height - MAX(border_radius[corner_id],
-                                        border_width[ST_SIDE_BOTTOM]);
-                if (n_rects == 2)
-                  {
-                    verts[4] = width - max_border_radius;
-                    verts[5] = height - MAX(border_radius[corner_id],
-                                            border_width[ST_SIDE_BOTTOM]);
-                    verts[6] = width - MAX(border_radius[corner_id],
-                                           border_width[ST_SIDE_RIGHT]);
-                    verts[7] = height - border_width[ST_SIDE_BOTTOM];
-                  }
-                break;
-              case ST_CORNER_BOTTOMLEFT:
-                verts[0] = border_width[ST_SIDE_LEFT];
-                verts[1] = height - max_border_radius;
-                verts[2] = max_border_radius;
-                verts[3] = height - MAX(border_radius[corner_id],
-                                        border_width[ST_SIDE_BOTTOM]);
-                if (n_rects == 2)
-                  {
-                    verts[4] = MAX(border_radius[corner_id],
-                                   border_width[ST_SIDE_LEFT]);
-                    verts[5] = height - MAX(border_radius[corner_id],
-                                            border_width[ST_SIDE_BOTTOM]);
-                    verts[6] = max_border_radius;
-                    verts[7] = height - border_width[ST_SIDE_BOTTOM];
-                  }
-                break;
-              default:
-                g_assert_not_reached();
-                break;
-            }
-
-          clutter_paint_node_add_rectangles (background_color_node,
-                                             verts,
-                                             n_rects);
-        }
-
-      /* Once we've drawn the borders and corners, if the corners are bigger
-       * then the border width, the remaining area is shaped like
-       *
-       *  ########
-       * ##########
-       * ##########
-       *  ########
-       *
-       * We draw it in at most 3 pieces - first the top and bottom if
-       * necessary, then the main rectangle
-       */
-      if (max_border_radius > border_width[ST_SIDE_TOP])
-        {
           clutter_paint_node_add_rectangle (background_color_node,
                                             &(ClutterActorBox) {
-                                              MAX (max_border_radius, border_width[ST_SIDE_LEFT]),
-                                              border_width[ST_SIDE_TOP],
-                                              width - MAX (max_border_radius, border_width[ST_SIDE_RIGHT]),
-                                              max_border_radius,
+                                              left ? border_width[ST_SIDE_LEFT] : width - size,
+                                              upper ? size : height - band,
+                                              left ? size : width - border_width[ST_SIDE_RIGHT],
+                                              upper ? band : height - size,
                                             });
         }
 
-      if (max_border_radius > border_width[ST_SIDE_BOTTOM])
+      if (top > border_width[ST_SIDE_TOP])
         {
           clutter_paint_node_add_rectangle (background_color_node,
                                             &(ClutterActorBox) {
-                                              MAX (max_border_radius, border_width[ST_SIDE_LEFT]),
-                                              height - max_border_radius,
-                                              width - MAX (max_border_radius, border_width[ST_SIDE_RIGHT]),
+                                              shapes.reach[ST_CORNER_TOPLEFT] > 0 ?
+                                                max_width_radius[ST_CORNER_TOPLEFT] : border_width[ST_SIDE_LEFT],
+                                              border_width[ST_SIDE_TOP],
+                                              width - (shapes.reach[ST_CORNER_TOPRIGHT] > 0 ?
+                                                max_width_radius[ST_CORNER_TOPRIGHT] : border_width[ST_SIDE_RIGHT]),
+                                              top,
+                                            });
+        }
+
+      if (bottom > border_width[ST_SIDE_BOTTOM])
+        {
+          clutter_paint_node_add_rectangle (background_color_node,
+                                            &(ClutterActorBox) {
+                                              shapes.reach[ST_CORNER_BOTTOMLEFT] > 0 ?
+                                                max_width_radius[ST_CORNER_BOTTOMLEFT] : border_width[ST_SIDE_LEFT],
+                                              height - bottom,
+                                              width - (shapes.reach[ST_CORNER_BOTTOMRIGHT] > 0 ?
+                                                max_width_radius[ST_CORNER_BOTTOMRIGHT] : border_width[ST_SIDE_RIGHT]),
                                               height - border_width[ST_SIDE_BOTTOM],
                                             });
         }
@@ -2127,9 +2013,9 @@ st_theme_node_paint_borders (StThemeNodePaintState *state,
       clutter_paint_node_add_rectangle (background_color_node,
                                         &(ClutterActorBox) {
                                           border_width[ST_SIDE_LEFT],
-                                          MAX (border_width[ST_SIDE_TOP], max_border_radius),
+                                          MAX (border_width[ST_SIDE_TOP], top),
                                           width - border_width[ST_SIDE_RIGHT],
-                                          height - MAX (border_width[ST_SIDE_BOTTOM], max_border_radius)
+                                          height - MAX (border_width[ST_SIDE_BOTTOM], bottom)
                                         });
     }
 }
@@ -2142,7 +2028,6 @@ st_theme_node_paint_sliced_shadow (StThemeNodePaintState *state,
 {
   g_autoptr (ClutterPaintNode) pipeline_node = NULL;
   StThemeNode *node = state->node;
-  guint border_radius[4];
   CoglColor color;
   StShadow *box_shadow_spec;
   gfloat xoffset, yoffset;
@@ -2158,8 +2043,6 @@ st_theme_node_paint_sliced_shadow (StThemeNodePaintState *state,
 
   if (paint_opacity == 0)
     return;
-
-  st_theme_node_reduce_border_radius (node, box->x2 - box->x1, box->y2 - box->y1, border_radius);
 
   box_shadow_spec = st_theme_node_get_box_shadow (node);
 
@@ -2195,17 +2078,13 @@ st_theme_node_paint_sliced_shadow (StThemeNodePaintState *state,
 
   /* Compute input regions parameters */
   s_top = shadow_blur_radius + box_shadow_spec->blur +
-    MAX (node->border_radius[ST_CORNER_TOPLEFT],
-         node->border_radius[ST_CORNER_TOPRIGHT]);
+    reach_bound (node, ST_CORNER_TOPLEFT, ST_CORNER_TOPRIGHT);
   s_bottom = shadow_blur_radius + box_shadow_spec->blur +
-    MAX (node->border_radius[ST_CORNER_BOTTOMLEFT],
-         node->border_radius[ST_CORNER_BOTTOMRIGHT]);
+    reach_bound (node, ST_CORNER_BOTTOMLEFT, ST_CORNER_BOTTOMRIGHT);
   s_left = shadow_blur_radius + box_shadow_spec->blur +
-    MAX (node->border_radius[ST_CORNER_TOPLEFT],
-         node->border_radius[ST_CORNER_BOTTOMLEFT]);
+    reach_bound (node, ST_CORNER_TOPLEFT, ST_CORNER_BOTTOMLEFT);
   s_right = shadow_blur_radius + box_shadow_spec->blur +
-    MAX (node->border_radius[ST_CORNER_TOPRIGHT],
-         node->border_radius[ST_CORNER_BOTTOMRIGHT]);
+    reach_bound (node, ST_CORNER_TOPRIGHT, ST_CORNER_BOTTOMRIGHT);
 
   /* Compute output regions parameters */
   xoffset = box->x1 + box_shadow_spec->xoffset - shadow_blur_radius - box_shadow_spec->spread;
@@ -2574,14 +2453,10 @@ st_theme_node_compute_maximum_borders (StThemeNodePaintState *state)
   StThemeNode * node = state->node;
 
   /* Compute maximum borders sizes */
-  max_borders[ST_SIDE_TOP] = MAX (node->border_radius[ST_CORNER_TOPLEFT],
-                                  node->border_radius[ST_CORNER_TOPRIGHT]);
-  max_borders[ST_SIDE_BOTTOM] = MAX (node->border_radius[ST_CORNER_BOTTOMLEFT],
-                                     node->border_radius[ST_CORNER_BOTTOMRIGHT]);
-  max_borders[ST_SIDE_LEFT] = MAX (node->border_radius[ST_CORNER_TOPLEFT],
-                                   node->border_radius[ST_CORNER_BOTTOMLEFT]);
-  max_borders[ST_SIDE_RIGHT] = MAX (node->border_radius[ST_CORNER_TOPRIGHT],
-                                    node->border_radius[ST_CORNER_BOTTOMRIGHT]);
+  max_borders[ST_SIDE_TOP] = reach_bound (node, ST_CORNER_TOPLEFT, ST_CORNER_TOPRIGHT);
+  max_borders[ST_SIDE_BOTTOM] = reach_bound (node, ST_CORNER_BOTTOMLEFT, ST_CORNER_BOTTOMRIGHT);
+  max_borders[ST_SIDE_LEFT] = reach_bound (node, ST_CORNER_TOPLEFT, ST_CORNER_BOTTOMLEFT);
+  max_borders[ST_SIDE_RIGHT] = reach_bound (node, ST_CORNER_TOPRIGHT, ST_CORNER_BOTTOMRIGHT);
 
   center_radius = (node->box_shadow->blur > 0) ? (2 * node->box_shadow->blur + 1) : 1;
 

@@ -18,7 +18,7 @@ vec3 leaves_bump(vec2 centre, float reach, float size) {
     vec4 r = sky_shapes[i];
     vec4 corners = sky_corners[i];
     float into = rightward ? centre.x - (r.x - size) : r.x + r.z + size - centre.x;
-    float top = r.y + (rightward ? corners.x : corners.y);
+    float top = r.y + outline_corner_reach(r, rightward ? corners.x : corners.y);
     float bottom = r.y + r.w;
     if (into <= 0.0 || into > reach || centre.y < top || centre.y > bottom + reach) continue;
     centre.x += rightward ? -into : into;

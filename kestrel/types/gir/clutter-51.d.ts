@@ -5737,6 +5737,10 @@ export namespace Clutter {
 
     const PRIORITY_REDRAW: number;
 
+    const ROUNDED_CORNER_CUT: number;
+
+    const ROUNDED_CORNER_REACH: number;
+
     const VIRTUAL_INPUT_DEVICE_MAX_TOUCH_SLOTS: number;
 
     function actor_box_alloc(): ActorBox;
@@ -5792,6 +5796,14 @@ export namespace Clutter {
     function pipeline_capability_quark(): GLib.Quark;
 
     function remove_debug_flags(debug_flags: DebugFlag, draw_flags: DrawDebugFlag, pick_flags: PickDebugFlag): void;
+
+    function rounded_corner_glsl(): string;
+
+    function rounded_corner_inset(reach: number, exponent: number, depth: number): number;
+
+    function rounded_corner_point(reach: number, exponent: number, angle: number): [number, number];
+
+    function rounded_corner_shape(radius: number, limit: number): [number, number];
 
     function threads_add_repaint_func(flags: RepaintFlags, func: GLib.SourceFunc): number;
 

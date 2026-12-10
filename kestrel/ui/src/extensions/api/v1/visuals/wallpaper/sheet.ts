@@ -5,8 +5,25 @@ import GObject from 'gi://GObject';
 import type { Monitor } from '../../../../../desktop/panel/panel.js';
 import type { Rect } from '../../types.js';
 
+const OUTLINES = `${Clutter.rounded_corner_glsl()}
+float outline_distance(vec2 point, vec4 rect, vec4 radii) {
+  vec2 half_size = rect.zw * 0.5;
+  vec2 offset = point - rect.xy - half_size;
+  float radius = offset.y < 0.0 ? (offset.x < 0.0 ? radii.x : radii.y) : (offset.x < 0.0 ? radii.w : radii.z);
+  return clutter_rounded_box(offset, half_size, radius).x;
+}
+
+float outline_corner_reach(vec4 rect, float radius) {
+  return clutter_rounded_corner_reach(radius, rect.zw * 0.5);
+}
+
+float outline_corner_inset(vec4 rect, float radius, float depth) {
+  return clutter_rounded_corner_inset(radius, rect.zw * 0.5, depth);
+}
+`;
+
 export function layerSnippet(declarations: string, shader: string): Cogl.Snippet {
-  const snippet = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, `uniform vec2 layer_size;\nuniform vec4 layer_area;\n${declarations}\n`, null);
+  const snippet = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, `uniform vec2 layer_size;\nuniform vec4 layer_area;\n${OUTLINES}${declarations}\n`, null);
   snippet.set_replace(`vec2 layer_position = layer_area.xy + cogl_tex_coord_in[0].xy * layer_area.zw;
 vec4 layer_color = vec4(0.0);
 {

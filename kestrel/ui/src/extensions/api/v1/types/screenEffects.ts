@@ -72,7 +72,7 @@ export type WindowShaderOptions = WindowEffectOptions;
  * no offscreen texture. The shader gets `vec2 outline_position` in pixels from the frame's top left corner and sets
  * `vec4 outline_color`, premultiplied, so a colour with alpha 0 adds light. `outline_distance(position)` is the distance
  * to the window's edge in pixels, following its rounded corners, negative inside; `outline_inside(position)` is how much of
- * a pixel is inside; `outline_app_color` is the app's own colour, as `window_app_color` of {@link WindowShaderOptions};
+ * a pixel is inside; `outline_corner_reach(radius)` is how far along each side a corner bends; `outline_app_color` is the app's own colour, as `window_app_color` of {@link WindowShaderOptions};
  * `outline_size`, `outline_scale` and `outline_time` say the rest.
  */
 export interface WindowOverlayOptions extends WindowEffectOptions {

@@ -98,7 +98,7 @@ float rain_drips(vec2 p) {
     vec4 corners = sky_corners[i];
     for (int side = 0; side < 2; side++) {
       float x = side == 0 ? r.x - 0.5 : r.x + r.z + 0.5;
-      float edge = r.y + (side == 0 ? corners.x : corners.y);
+      float edge = r.y + outline_corner_reach(r, side == 0 ? corners.x : corners.y);
       if (abs(p.x - x) > 4.0 || p.y < edge - 2.0) continue;
       float seed = sky_hash(vec2(float(i) * 3.0 + float(side), 5.7));
       float period = 1.4 + 2.2 * seed;
@@ -137,8 +137,8 @@ float rain_side_splashes(vec2 p) {
     vec4 corners = sky_corners[i];
     float x = rightward ? r.x : r.x + r.z;
     float reach = (p.x - x) * outward;
-    float top = r.y + (rightward ? corners.x : corners.y);
-    float bottom = r.y + r.w - (rightward ? corners.w : corners.z);
+    float top = r.y + outline_corner_reach(r, rightward ? corners.x : corners.y);
+    float bottom = r.y + r.w - outline_corner_reach(r, rightward ? corners.w : corners.z);
     if (reach < -1.0 || reach > 24.0 || p.y < top - 24.0 || p.y > bottom + 70.0) continue;
     float base = floor(p.y / cell);
     for (int k = -1; k <= 5; k++) {

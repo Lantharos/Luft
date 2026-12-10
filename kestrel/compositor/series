@@ -93,3 +93,4 @@
 0093-keybindings-let-accelerator-grabs-stay-active-while-.patch
 0094-wayland-let-the-shell-drag-files-to-clients.patch
 0095-wayland-let-clients-ask-the-shell-for-alerts.patch
+0096-compositor-round-windows-and-glass-as-squircles.patch

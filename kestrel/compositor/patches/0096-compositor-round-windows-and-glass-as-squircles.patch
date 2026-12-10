@@ -1,0 +1,474 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Thu, 10 Dec 2026 15:24:22 +0100
+Subject: [PATCH] compositor: round windows and glass as squircles
+
+Shape rounded corners as superellipses instead of circular arcs, so the
+curve leaves each side gradually. A corner keeps the radius it is given
+as a circle would have it and bends over a longer stretch of each side,
+cutting the same depth off at the diagonal, so clients that round their
+own corners with that radius stay hidden under the clip. Where a corner
+has no room to reach that far it turns rounder, down to a circle where
+two corners meet.
+
+clutter-rounded-corner.h holds the shape in C and GLSL for everything
+that follows it: the window clip, its shadow fill, opaque and input
+regions, the outline, app glass and Rina's bevel, which shell glass
+shares.
+
+Upstream-Status: luft-only Kestrel's window shape
+---
+ clutter/clutter/clutter-blur-rina.c       | 20 ++---
+ clutter/clutter/clutter-rounded-corner.c  | 80 ++++++++++++++++++++
+ clutter/clutter/clutter-rounded-corner.h  | 90 +++++++++++++++++++++++
+ clutter/clutter/clutter.h                 |  1 +
+ clutter/clutter/meson.build               |  2 +
+ src/compositor/meta-background-geometry.c | 10 ++-
+ src/compositor/meta-window-corners.c      | 56 +++++++++-----
+ 7 files changed, 229 insertions(+), 30 deletions(-)
+ create mode 100644 clutter/clutter/clutter-rounded-corner.c
+ create mode 100644 clutter/clutter/clutter-rounded-corner.h
+
+diff --git a/clutter/clutter/clutter-blur-rina.c b/clutter/clutter/clutter-blur-rina.c
+index 75107732d7a8466d1dfed26433a02384c51ce1cc..2a66bc1c5bf38fa064ec0e6137a8b3bdde9cf708 100644
+--- a/clutter/clutter/clutter-blur-rina.c
++++ b/clutter/clutter/clutter-blur-rina.c
+@@ -38,6 +38,7 @@
+ #include "config.h"
+ 
+ #include "clutter/clutter-blur-rina.h"
++#include "clutter/clutter-rounded-corner.h"
+ 
+ #define BEVEL_MAX 36.0
+ #define INNER_BEVEL_MAX 24.0
+@@ -102,9 +103,7 @@ static const char *rina_declarations =
+ "  return texture2D(cogl_sampler" G_STRINGIFY (CLUTTER_BLUR_RINA_SHARP_LAYER) ",\n"
+ "                   clamp(uv, rina_sharp_bounds.xy, rina_sharp_bounds.zw));\n"
+ "}\n"
+-"float rina_box (vec2 q, float radius) {\n"
+-"  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;\n"
+-"}\n"
++CLUTTER_ROUNDED_CORNER_GLSL
+ "float rina_corner (vec2 p) {\n"
+ "  return p.y < 0.0 ? (p.x < 0.0 ? rina_radii.x : rina_radii.y) :\n"
+ "                     (p.x < 0.0 ? rina_radii.w : rina_radii.z);\n"
+@@ -118,12 +117,13 @@ static const char *rina_declarations =
+ "  vec2 ray = delta / reach;\n"
+ "  vec2 side_hits = (half_size - core) / max(ray, vec2(0.0001));\n"
+ "  float hit = min(side_hits.x, side_hits.y);\n"
+-"  vec2 arc_center = half_size - vec2(radius);\n"
++"  vec2 corner_start = half_size - clutter_rounded_corner_reach(radius, half_size);\n"
+ "  vec2 point = core + ray * hit;\n"
+-"  if (point.x > arc_center.x && point.y > arc_center.y) {\n"
+-"    vec2 from_arc = core - arc_center;\n"
+-"    float b = dot(from_arc, ray);\n"
+-"    hit = -b + sqrt(max(b * b - dot(from_arc, from_arc) + radius * radius, 0.0));\n"
++"  if (point.x > corner_start.x && point.y > corner_start.y) {\n"
++"    for (int i = 0; i < 4; i++) {\n"
++"      vec3 edge = clutter_rounded_box(core + ray * hit, half_size, radius);\n"
++"      hit -= edge.x / max(dot(edge.yz, ray), 0.25);\n"
++"    }\n"
+ "  }\n"
+ "  return vec3(max(hit - reach, 0.0), sign(p) * ray);\n"
+ "}\n"
+@@ -135,7 +135,7 @@ static const char *rina_declarations =
+ "  float r = min(rina_corner(p), narrow * 0.5);\n"
+ "  float bevel = min(narrow * 0.5 / RINA_DEPTH, RINA_BEVEL_MAX);\n"
+ "  rina_lens = rina_bevel(p, half_size, r, bevel * RINA_DEPTH);\n"
+-"  return vec4(max(-rina_box(abs(p) - half_size + vec2(r), r), 0.0), bevel, 0.0, 0.0);\n"
++"  return vec4(max(-clutter_rounded_box(p, half_size, r).x, 0.0), bevel, 0.0, 0.0);\n"
+ "}\n"
+ "void rina_find_inner () {\n"
+ "  rina_inner = vec4(1.0, 0.0, 0.0, 0.0);\n"
+@@ -153,7 +153,7 @@ static const char *rina_declarations =
+ "      continue;\n"
+ "    float narrow = min(box.z, box.w);\n"
+ "    float r = min(rina_lens_shape[i].x, narrow);\n"
+-"    float d = rina_box(abs(p) - box.zw + vec2(r), r);\n"
++"    float d = clutter_rounded_box(p, box.zw, r).x;\n"
+ "    float covered = clamp(0.5 - d * rina, 0.0, 1.0);\n"
+ "    if (covered <= 0.0)\n"
+ "      continue;\n"
+diff --git a/clutter/clutter/clutter-rounded-corner.c b/clutter/clutter/clutter-rounded-corner.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..6df68a566af15c43453c3d8170d5c1a288e06516
+--- /dev/null
++++ b/clutter/clutter/clutter-rounded-corner.c
+@@ -0,0 +1,80 @@
++/*
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "config.h"
++
++#include <math.h>
++
++#include "clutter/clutter-rounded-corner.h"
++
++/**
++ * clutter_rounded_corner_glsl:
++ *
++ * Returns: GLSL declaring `clutter_rounded_corner_reach()` and
++ *   `clutter_rounded_box()`, as described for %CLUTTER_ROUNDED_CORNER_GLSL
++ */
++const char *
++clutter_rounded_corner_glsl (void)
++{
++  return CLUTTER_ROUNDED_CORNER_GLSL;
++}
++
++/**
++ * clutter_rounded_corner_shape:
++ * @radius: the corner's radius, as a circle's
++ * @limit: the most the corner may reach along each side, half the shorter
++ *   side of the box it rounds
++ * @reach: (out): how far along each side the corner bends
++ * @exponent: (out): the superellipse's exponent, 2 for a circle
++ */
++void
++clutter_rounded_corner_shape (float  radius,
++                              float  limit,
++                              float *reach,
++                              float *exponent)
++{
++  float circle = MIN (radius, limit);
++
++  *reach = MIN (radius * (float) CLUTTER_ROUNDED_CORNER_REACH, limit);
++  *exponent = *reach > 0.f ?
++    logf (0.5f) / logf (1.f - (float) CLUTTER_ROUNDED_CORNER_CUT * circle / *reach) : 2.f;
++}
++
++/**
++ * clutter_rounded_corner_inset:
++ * @reach: how far along each side the corner bends
++ * @exponent: the superellipse's exponent
++ * @depth: how far in from one side, from 0 to @reach
++ *
++ * Returns: how far in from the other side the corner's edge is at @depth
++ */
++float
++clutter_rounded_corner_inset (float reach,
++                              float exponent,
++                              float depth)
++{
++  float along = CLAMP ((reach - depth) / reach, 0.f, 1.f);
++
++  return reach * (1.f - powf (1.f - powf (along, exponent), 1.f / exponent));
++}
++
++/**
++ * clutter_rounded_corner_point:
++ * @reach: how far along each side the corner bends
++ * @exponent: the superellipse's exponent
++ * @angle: from 0, where the corner leaves the side it shares an x with, to
++ *   π/2, where it meets the side it shares a y with
++ * @x: (out): how far in from the first side the point is
++ * @y: (out): how far in from the second side the point is
++ */
++void
++clutter_rounded_corner_point (float  reach,
++                              float  exponent,
++                              float  angle,
++                              float *x,
++                              float *y)
++{
++  *x = reach * (1.f - powf (fabsf (cosf (angle)), 2.f / exponent));
++  *y = reach * (1.f - powf (fabsf (sinf (angle)), 2.f / exponent));
++}
+diff --git a/clutter/clutter/clutter-rounded-corner.h b/clutter/clutter/clutter-rounded-corner.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cf1621f047da457f7e58c53b05bb0b8c9abb09c
+--- /dev/null
++++ b/clutter/clutter/clutter-rounded-corner.h
+@@ -0,0 +1,90 @@
++/*
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#pragma once
++
++#if !defined(__CLUTTER_H_INSIDE__) && !defined(CLUTTER_COMPILATION)
++#error "Only <clutter/clutter.h> can be included directly."
++#endif
++
++#include <glib.h>
++
++#include "clutter/clutter-macros.h"
++
++G_BEGIN_DECLS
++
++#define CLUTTER_ROUNDED_CORNER_REACH 1.8666667
++#define CLUTTER_ROUNDED_CORNER_CUT 0.29289322
++
++/**
++ * CLUTTER_ROUNDED_CORNER_GLSL: (skip)
++ *
++ * GLSL for rounded corners shaped like [func@Clutter.rounded_corner_shape],
++ * also returned by [func@Clutter.rounded_corner_glsl].
++ *
++ * `clutter_rounded_corner_reach (radius, half_size)` is how far along each
++ * side a corner bends, `clutter_rounded_corner_exponent (radius, half_size)`
++ * its superellipse's exponent and `clutter_rounded_corner_inset (radius,
++ * half_size, depth)` how far in from one side its edge is at @depth in from
++ * the other. `clutter_rounded_box (p, half_size, radius)` takes a point
++ * relative to the middle of a box and returns its distance from the box's
++ * edge, negative inside, followed by the edge's outward direction.
++ */
++#define CLUTTER_ROUNDED_CORNER_GLSL \
++  "\n#ifndef CLUTTER_ROUNDED_CORNER\n" \
++  "#define CLUTTER_ROUNDED_CORNER\n" \
++  "float clutter_rounded_corner_reach (float radius, vec2 half_size) {\n" \
++  "  return min(radius * " G_STRINGIFY (CLUTTER_ROUNDED_CORNER_REACH) ", min(half_size.x, half_size.y));\n" \
++  "}\n" \
++  "float clutter_rounded_corner_exponent (float radius, vec2 half_size) {\n" \
++  "  float circle = min(radius, min(half_size.x, half_size.y));\n" \
++  "  float reach = clutter_rounded_corner_reach(radius, half_size);\n" \
++  "  return log(0.5) / log(1.0 - " G_STRINGIFY (CLUTTER_ROUNDED_CORNER_CUT) " * circle / reach);\n" \
++  "}\n" \
++  "float clutter_rounded_corner_inset (float radius, vec2 half_size, float depth) {\n" \
++  "  float reach = clutter_rounded_corner_reach(radius, half_size);\n" \
++  "  if (reach <= 0.0)\n" \
++  "    return 0.0;\n" \
++  "  float n = clutter_rounded_corner_exponent(radius, half_size);\n" \
++  "  float along = clamp((reach - depth) / reach, 0.0, 1.0);\n" \
++  "  return reach * (1.0 - pow(1.0 - pow(along, n), 1.0 / n));\n" \
++  "}\n" \
++  "vec3 clutter_rounded_box (vec2 p, vec2 half_size, float radius) {\n" \
++  "  vec2 side = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);\n" \
++  "  float reach = clutter_rounded_corner_reach(radius, half_size);\n" \
++  "  vec2 q = abs(p) - half_size + reach;\n" \
++  "  if (reach <= 0.0 || q.x <= 0.0 || q.y <= 0.0) {\n" \
++  "    vec2 edge = q - reach;\n" \
++  "    return edge.x > edge.y ? vec3(edge.x, side.x, 0.0) : vec3(edge.y, 0.0, side.y);\n" \
++  "  }\n" \
++  "  float n = clutter_rounded_corner_exponent(radius, half_size);\n" \
++  "  vec2 o = q / reach;\n" \
++  "  float l = pow(pow(o.x, n) + pow(o.y, n), 1.0 / n);\n" \
++  "  vec2 slope = pow(o / l, vec2(n - 1.0));\n" \
++  "  return vec3((l - 1.0) * reach / length(slope), side * normalize(slope));\n" \
++  "}\n" \
++  "#endif\n"
++
++CLUTTER_EXPORT
++const char * clutter_rounded_corner_glsl (void);
++
++CLUTTER_EXPORT
++void clutter_rounded_corner_shape (float  radius,
++                                   float  limit,
++                                   float *reach,
++                                   float *exponent);
++
++CLUTTER_EXPORT
++float clutter_rounded_corner_inset (float reach,
++                                    float exponent,
++                                    float depth);
++
++CLUTTER_EXPORT
++void clutter_rounded_corner_point (float  reach,
++                                   float  exponent,
++                                   float  angle,
++                                   float *x,
++                                   float *y);
++
++G_END_DECLS
+diff --git a/clutter/clutter/clutter.h b/clutter/clutter/clutter.h
+index c764e38aeefb50454e581a115e1e1a5277001408..33bb552d9d1faf1c3a5f0c15645acde815472b3c 100644
+--- a/clutter/clutter/clutter.h
++++ b/clutter/clutter/clutter.h
+@@ -42,6 +42,7 @@
+ #include "clutter/clutter-bin-layout.h"
+ #include "clutter/clutter-blur-effect.h"
+ #include "clutter/clutter-blur-rina.h"
++#include "clutter/clutter-rounded-corner.h"
+ #include "clutter/clutter-box-layout.h"
+ #include "clutter/clutter-brightness-contrast-effect.h"
+ #include "clutter/clutter-click-gesture.h"
+diff --git a/clutter/clutter/meson.build b/clutter/clutter/meson.build
+index 587d2d324594fd36eb7fa596de88729f287990f9..97b12e6104783d86d3ae7a0ae39af016e3fa7456 100644
+--- a/clutter/clutter/meson.build
++++ b/clutter/clutter/meson.build
+@@ -15,6 +15,7 @@ clutter_headers = [
+   'clutter-bin-layout.h',
+   'clutter-blur-effect.h',
+   'clutter-blur-rina.h',
++  'clutter-rounded-corner.h',
+   'clutter-box-layout.h',
+   'clutter-brightness-contrast-effect.h',
+   'clutter-click-gesture.h',
+@@ -107,6 +108,7 @@ clutter_sources = [
+   'clutter-blur.c',
+   'clutter-blur-effect.c',
+   'clutter-blur-rina.c',
++  'clutter-rounded-corner.c',
+   'clutter-box-layout.c',
+   'clutter-brightness-contrast-effect.c',
+   'clutter-click-gesture.c',
+diff --git a/src/compositor/meta-background-geometry.c b/src/compositor/meta-background-geometry.c
+index d8caf0171ac6eb339c2547447e2869d8bed1df74..7a220d14da2610c1a3e7f43c4fcde71b77239862 100644
+--- a/src/compositor/meta-background-geometry.c
++++ b/src/compositor/meta-background-geometry.c
+@@ -205,20 +205,24 @@ meta_background_fill_rounded_corners (const MetaBackgroundPaint *paint,
+     META_WINDOW_CORNER_BOTTOM_LEFT,
+     META_WINDOW_CORNER_BOTTOM_RIGHT,
+   };
+-  float scale_x, scale_y;
++  float scale_x, scale_y, reach, exponent;
+   int x1, y1, x2, y2, width, height;
+ 
+   if (corners.radius <= 0)
+     return;
+ 
++  clutter_rounded_corner_shape (corners.radius,
++                                MIN (corners.bounds.size.width, corners.bounds.size.height) / 2.0f,
++                                &reach, &exponent);
++
+   scale_x = paint->content_width / (box->x2 - box->x1);
+   scale_y = paint->content_height / (box->y2 - box->y1);
+   x1 = (int) floorf ((corners.bounds.origin.x - box->x1) * scale_x);
+   y1 = (int) floorf ((corners.bounds.origin.y - box->y1) * scale_y);
+   x2 = (int) ceilf ((corners.bounds.origin.x + corners.bounds.size.width - box->x1) * scale_x);
+   y2 = (int) ceilf ((corners.bounds.origin.y + corners.bounds.size.height - box->y1) * scale_y);
+-  width = (int) ceilf (corners.radius * scale_x);
+-  height = (int) ceilf (corners.radius * scale_y);
++  width = (int) ceilf (reach * scale_x);
++  height = (int) ceilf (reach * scale_y);
+ 
+   for (int i = 0; i < 4; i++)
+     {
+diff --git a/src/compositor/meta-window-corners.c b/src/compositor/meta-window-corners.c
+index 913c5bd8668ec5399f21dc0134989aa587954274..b607ced12c7269207e579bccc520ace00f3c6beb 100644
+--- a/src/compositor/meta-window-corners.c
++++ b/src/compositor/meta-window-corners.c
+@@ -340,6 +340,7 @@ meta_window_corners_for_actor (ClutterActor *actor)
+ }
+ 
+ #define CORNER_DECLARATIONS \
++  CLUTTER_ROUNDED_CORNER_GLSL \
+   "varying vec2 kestrel_position;\n" \
+   "uniform vec4 kestrel_bounds;\n" \
+   "float kestrel_pixel_size ()\n" \
+@@ -358,9 +359,11 @@ meta_window_corners_for_actor (ClutterActor *actor)
+   "  (offset.x < 0.0 ? kestrel_radii.x : kestrel_radii.y) :\n" \
+   "  (offset.x < 0.0 ? kestrel_radii.w : kestrel_radii.z);\n" \
+   "vec2 p = abs(offset);\n" \
+-  "vec2 q = p - half_size + radius;\n" \
++  "float reach = clutter_rounded_corner_reach (radius, half_size);\n" \
++  "vec2 q = p - half_size + reach;\n" \
+   "if (radius > 0.0 && all(greaterThan(q, vec2(0.0))) && all(lessThan(p, half_size))) {\n" \
+-  "  float distance = length(q) - radius;\n" \
++  "  vec3 edge = clutter_rounded_box (offset, half_size, radius);\n" \
++  "  float distance = edge.x;\n" \
+   "  float coverage = clamp(0.5 - distance / pixel, 0.0, 1.0);\n"
+ 
+ static CoglSnippet *
+@@ -430,10 +433,10 @@ get_shadow_snippet (void)
+         CORNER_COVERAGE
+         "  vec2 side = sign(kestrel_position - center);\n"
+         "  float outside = max(distance, 0.0) + 0.5;\n"
+-        "  vec2 straight = half_size - radius;\n"
++        "  vec2 straight = half_size - reach;\n"
+         "  float edge_x = kestrel_shadow_alpha (center + side * vec2(half_size.x + outside, straight.y));\n"
+         "  float edge_y = kestrel_shadow_alpha (center + side * vec2(straight.x, half_size.y + outside));\n"
+-        "  float around = mix(edge_x, edge_y, q.y * q.y / dot(q, q));\n"
++        "  float around = mix(edge_x, edge_y, edge.z * edge.z);\n"
+         "  vec2 gap = half_size - p;\n"
+         "  float border_x = kestrel_shadow_alpha (center + side * vec2(half_size.x + 0.5, p.y));\n"
+         "  float border_y = kestrel_shadow_alpha (center + side * vec2(p.x, half_size.y + 0.5));\n"
+@@ -483,6 +486,17 @@ meta_window_corners_apply (const MetaWindowCorners *corners,
+   cogl_pipeline_set_uniform_float (pipeline, location, 4, 1, bounds);
+ }
+ 
++static void
++corner_shape (const MetaWindowCorners *corners,
++              float                   *reach,
++              float                   *exponent)
++{
++  clutter_rounded_corner_shape (corners->radius,
++                                MIN (corners->bounds.size.width,
++                                     corners->bounds.size.height) / 2.0f,
++                                reach, exponent);
++}
++
+ static void
+ subtract_corners (const MetaWindowCorners *corners,
+                   MtkRegion               *region,
+@@ -526,8 +540,13 @@ void
+ meta_window_corners_subtract_opaque (const MetaWindowCorners *corners,
+                                      MtkRegion               *region)
+ {
+-  if (corners->radius > 0)
+-    subtract_corners (corners, region, 0, corners->radius, corners->radius);
++  float reach, exponent;
++
++  if (corners->radius <= 0)
++    return;
++
++  corner_shape (corners, &reach, &exponent);
++  subtract_corners (corners, region, 0, reach, reach);
+ }
+ 
+ /* Leave only the pixels that lie wholly inside the rounded corners, so
+@@ -536,12 +555,12 @@ void
+ meta_window_corners_clip_inside (const MetaWindowCorners *corners,
+                                  MtkRegion               *region)
+ {
+-  float radius = corners->radius;
++  float reach, exponent;
+ 
+-  for (int y = 0; y < ceilf (radius); y++)
++  corner_shape (corners, &reach, &exponent);
++  for (int y = 0; y < ceilf (reach); y++)
+     {
+-      float distance = radius - y;
+-      float width = ceilf (radius - sqrtf (MAX (radius * radius - distance * distance, 0)));
++      float width = ceilf (clutter_rounded_corner_inset (reach, exponent, y));
+ 
+       if (width > 0)
+         subtract_corners (corners, region, y, y + 1, width);
+@@ -552,12 +571,12 @@ void
+ meta_window_corners_clip_input (const MetaWindowCorners *corners,
+                                 MtkRegion               *region)
+ {
+-  float radius = corners->radius;
++  float reach, exponent;
+ 
+-  for (int y = 0; y < floorf (radius); y++)
++  corner_shape (corners, &reach, &exponent);
++  for (int y = 0; y < floorf (reach); y++)
+     {
+-      float distance = radius - (y + 0.5f);
+-      float width = floorf (radius - sqrtf (radius * radius - distance * distance));
++      float width = floorf (clutter_rounded_corner_inset (reach, exponent, y + 0.5f));
+ 
+       if (width > 0)
+         subtract_corners (corners, region, y, y + 1, width);
+@@ -591,8 +610,8 @@ get_outline_pipeline (CoglContext *context)
+         "uniform float kestrel_radius;\n",
+         "float pixel = kestrel_pixel_size ();\n"
+         "vec2 half_size = kestrel_bounds.zw * 0.5;\n"
+-        "vec2 q = abs(kestrel_position - kestrel_bounds.xy - half_size) - half_size + kestrel_radius;\n"
+-        "float distance = (length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - kestrel_radius) / pixel;\n"
++        "vec2 offset = kestrel_position - kestrel_bounds.xy - half_size;\n"
++        "float distance = clutter_rounded_box (offset, half_size, kestrel_radius).x / pixel;\n"
+         "float width = max(floor(1.0 / pixel + 0.01), 1.0);\n"
+         "float outside = clamp(0.5 + distance, 0.0, 1.0);\n"
+         "float inside = clamp(0.5 + distance + width, 0.0, 1.0);\n"
+@@ -634,7 +653,7 @@ meta_window_corners_paint_outline (CoglFramebuffer       *framebuffer,
+   float x2 = x1 + bounds->size.width, y2 = y1 + bounds->size.height;
+   float radius = MIN (meta_window_corners_get_radius (),
+                       MIN (bounds->size.width, bounds->size.height) / 2.0f);
+-  float band = MAX (ceilf (radius), OUTLINE_MIN_BAND) + 1.0f;
++  float reach, exponent, band;
+   float rect[4] = { x1, y1, bounds->size.width, bounds->size.height };
+   float alpha = OUTLINE_ALPHA * opacity / 255.0f;
+   CoglColor color;
+@@ -642,6 +661,9 @@ meta_window_corners_paint_outline (CoglFramebuffer       *framebuffer,
+   if (opacity == 0)
+     return;
+ 
++  clutter_rounded_corner_shape (radius, MIN (bounds->size.width, bounds->size.height) / 2.0f,
++                                &reach, &exponent);
++  band = MAX (ceilf (reach), OUTLINE_MIN_BAND) + 1.0f;
+   pipeline = cogl_pipeline_copy (get_outline_pipeline (context));
+   cogl_color_init_from_4f (&color, OUTLINE_GRAY * alpha, OUTLINE_GRAY * alpha,
+                            OUTLINE_GRAY * alpha, alpha);

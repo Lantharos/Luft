@@ -1,6 +1,7 @@
+import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 
-const OUTLINE = `
+const OUTLINE = `${Clutter.rounded_corner_glsl()}
 uniform vec2 outline_size;
 uniform vec4 outline_radii;
 uniform float outline_scale;
@@ -12,8 +13,11 @@ float outline_distance(vec2 point) {
   vec2 middle = outline_size * 0.5;
   vec2 from_middle = point - middle;
   float radius = from_middle.y < 0.0 ? (from_middle.x < 0.0 ? outline_radii.x : outline_radii.y) : (from_middle.x < 0.0 ? outline_radii.w : outline_radii.z);
-  vec2 corner = abs(from_middle) - middle + radius;
-  return length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - radius;
+  return clutter_rounded_box(from_middle, middle, radius).x;
+}
+
+float outline_corner_reach(float radius) {
+  return clutter_rounded_corner_reach(radius, outline_size * 0.5);
 }
 
 float outline_inside(vec2 point) {

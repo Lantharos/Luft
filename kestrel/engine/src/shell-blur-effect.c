@@ -77,7 +77,8 @@ static const gchar *position_glsl =
 static const gchar *surface_glsl_declarations =
 "varying vec2 surface_position;                                            \n"
 "uniform vec2 surface_size;                                                \n"
-"uniform float corner_radius;                                              \n";
+"uniform float corner_radius;                                              \n"
+CLUTTER_ROUNDED_CORNER_GLSL;
 
 static const gchar *brightness_glsl_declarations =
 "uniform float brightness;                                                 \n"
@@ -148,10 +149,7 @@ static const gchar *brightness_glsl =
 "                             (1.0 - surface_cancel.a),                    \n"
 "                             0.0, cogl_color_out.a);                      \n"
 "  vec2 half_size = surface_size * 0.5;                                    \n"
-"  float r = min(corner_radius, min(half_size.x, half_size.y));              \n"
-"  vec2 p = abs(surface_position - half_size);                              \n"
-"  vec2 q = p - half_size + vec2(r);                                        \n"
-"  float d = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;       \n"
+"  float d = clutter_rounded_box(surface_position - half_size, half_size, corner_radius).x; \n"
 "  if (corner_radius > 0.0)                                                \n"
 "    cogl_color_out *= 1.0 - smoothstep(-0.5, 0.5, d * max(rina, 1.0));    \n";
 

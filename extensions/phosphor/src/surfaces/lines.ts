@@ -8,7 +8,8 @@ const DECLARATIONS = `uniform vec3 lines_color;
 
 float top_rule(vec2 point) {
   float along_edge = 1.0 - smoothstep(0.0, 1.5, abs(outline_distance(point) + 1.0));
-  return along_edge * (1.0 - smoothstep(outline_radii.x * 0.4, outline_radii.x + 1.0, point.y));
+  float reach = outline_corner_reach(outline_radii.x);
+  return along_edge * (1.0 - smoothstep(reach * 0.4, reach + 1.0, point.y));
 }`;
 
 const LOOKS: Record<string, string> = {

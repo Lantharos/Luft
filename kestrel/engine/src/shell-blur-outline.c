@@ -34,6 +34,7 @@ cogl_context_of (ClutterActor *actor)
 #define LINE_ALPHA 0.3f
 
 static const char *outline_glsl_declarations =
+  CLUTTER_ROUNDED_CORNER_GLSL
   "varying vec2 outline_position;\n"
   "uniform vec4 outline_bounds;\n"
   "uniform float outline_radius;\n"
@@ -44,8 +45,7 @@ static const char *outline_glsl_declarations =
 
 static const char *outline_glsl =
   "vec2 half_size = outline_bounds.zw * 0.5;\n"
-  "vec2 q = abs(outline_position - outline_bounds.xy - half_size) - half_size + outline_radius;\n"
-  "float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - outline_radius;\n"
+  "float d = clutter_rounded_box(outline_position - outline_bounds.xy - half_size, half_size, outline_radius).x;\n"
   "float aa = max(fwidth(d), 0.001);\n"
   "float outside = smoothstep(-aa * 0.5, aa * 0.5, d);\n"
   "float inside = smoothstep(-aa * 0.5, aa * 0.5, d + 1.0);\n"
@@ -223,7 +223,7 @@ shell_blur_add_outline (ClutterActor           *actor,
 {
   static const float line[4] = { LINE_GREY * LINE_ALPHA, LINE_GREY * LINE_ALPHA, LINE_GREY * LINE_ALPHA, LINE_ALPHA };
   float shade[4] = { outline->lift, outline->lift, outline->lift, outline->dim };
-  float reach, opacity;
+  float reach, exponent, beyond, opacity;
   Shape shape;
 
   clutter_actor_get_size (actor, &shape.width, &shape.height);
@@ -235,15 +235,16 @@ shell_blur_add_outline (ClutterActor           *actor,
     return;
 
   shape.radius = MIN (MAX (corner_radius, 0), MIN (shape.width, shape.height) / 2.0f);
-  shape.band = MIN (MAX (ceilf (shape.radius) + 1.0f, 2.0f), shape.height / 2.0f);
+  clutter_rounded_corner_shape (shape.radius, MIN (shape.width, shape.height) / 2.0f, &reach, &exponent);
+  shape.band = MIN (MAX (ceilf (reach) + 1.0f, 2.0f), shape.height / 2.0f);
   shape.axis = shape.sides & (SIDE_TOP | SIDE_BOTTOM) ? 0.f : 1.f;
   /* Push the shape past the sides that get no line, so its edge never
    * shows there */
-  reach = 2.0f * (shape.radius + 2.0f);
-  shape.bounds[0] = shape.sides & SIDE_LEFT ? 0 : -reach;
-  shape.bounds[1] = shape.sides & SIDE_TOP ? 0 : -reach;
-  shape.bounds[2] = shape.width - shape.bounds[0] + (shape.sides & SIDE_RIGHT ? 0 : reach);
-  shape.bounds[3] = shape.height - shape.bounds[1] + (shape.sides & SIDE_BOTTOM ? 0 : reach);
+  beyond = 2.0f * (reach + 2.0f);
+  shape.bounds[0] = shape.sides & SIDE_LEFT ? 0 : -beyond;
+  shape.bounds[1] = shape.sides & SIDE_TOP ? 0 : -beyond;
+  shape.bounds[2] = shape.width - shape.bounds[0] + (shape.sides & SIDE_RIGHT ? 0 : beyond);
+  shape.bounds[3] = shape.height - shape.bounds[1] + (shape.sides & SIDE_BOTTOM ? 0 : beyond);
   opacity = paint_opacity / 255.0f;
 
   if (outline->shaded)

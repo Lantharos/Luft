@@ -1,13 +1,14 @@
+use luft_dbus::runtime::block_on;
 use luft_i18n::t;
 use luft_software::system::catalog::Repositories;
-use luft_software::system::repositories;
+use luft_software::system::{repositories, system_packages};
 use schelf_core::catalog::packages;
 use schelf_core::operations::{Job, Request};
 
 use crate::install::Exit;
 use crate::install::arguments::Arguments;
 use crate::install::perform::{Plan, Verb, carry_out};
-use crate::install::sources::{Origin, fedora, installed};
+use crate::install::sources::fedora;
 use crate::install::terminal::Ink;
 use crate::l10n::L10N;
 
@@ -65,10 +66,9 @@ fn package_of(name: &str) -> Result<String, String> {
 /// one change.
 pub fn install(arguments: &Arguments) -> Exit {
     let ink = Ink::stdout();
-    let present: Vec<String> = installed::all(Some(Origin::System))
-        .into_iter()
-        .map(|app| app.id)
-        .collect();
+    let present = block_on(system_packages::list())
+        .inspect_err(|error| eprintln!("Listing the system packages: {error}"))
+        .unwrap_or_default();
     let packages = match arguments
         .words
         .iter()
@@ -93,9 +93,20 @@ pub fn install(arguments: &Arguments) -> Exit {
     }
     let (already, wanted): (Vec<String>, Vec<String>) = packages
         .into_iter()
-        .partition(|name| present.contains(name));
+        .partition(|name| present.requested.contains(name));
     for name in &already {
-        println!("{}", t!(L10N, "cli-system-already", name = ink.bold(name)));
+        match present.left_out.get(name) {
+            Some(reason) => println!(
+                "{}",
+                t!(
+                    L10N,
+                    "cli-system-left-out",
+                    name = ink.bold(name),
+                    reason = reason
+                )
+            ),
+            None => println!("{}", t!(L10N, "cli-system-already", name = ink.bold(name))),
+        }
     }
     if wanted.is_empty() {
         return Exit::Done;

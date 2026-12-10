@@ -411,6 +411,8 @@ cli-update-debs = { $count ->
 # $command is what was asked for and $package the package that brings it
 cli-system-comes-from = { $command } comes from { $package }.
 cli-system-already = { $name } is already a system package.
+# $reason is a full sentence saying why the package couldn't be installed
+cli-system-left-out = { $name } is on your list but isn't installed yet. { $reason }
 # Where system packages are installed from
 cli-system-from-fedora = Fedora into the system
 cli-system-from-fedora-and-sources = Fedora and your software sources into the system

@@ -27,6 +27,7 @@ restore_settings() {
       dconf reset -f "/org/gnome/desktop/$section/"
       dconf load "/org/gnome/desktop/$section/" < "$session/$section.ini"
     done
+    dconf write /org/gnome/desktop/session/idle-delay 'uint32 0'
   elif [[ -z "${KESTREL_CAPTURE_RESUMED:-}" ]]; then
     dconf reset -f /
   fi

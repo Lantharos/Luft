@@ -4,20 +4,17 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import { gustFills } from './fills.js';
-import { GUST_CORNERS, GUST_PARTS, GUST_SCALE, gustPartSvg, SWOOSH_PIVOT, type GustFills, type GustPart } from './mark.js';
+import { followPointer } from './motion.js';
+import { GUST_PARTS, GUST_SCALE, gustPartSvg, SWOOSH_PIVOT, type GustFills, type GustPart } from './mark.js';
 import { taskbarBackdrops } from '../backdrop.js';
 import { appIcons } from '../../../appearance/icons/appIcons.js';
-import { glide, pressable, Spring } from '../../../shared/motion/motion.js';
+import { pressable } from '../../../shared/motion/motion.js';
 import { wallpaperFloor, type Backdrop } from '../../wallpaper/floor.js';
 import type { TaskbarLayout } from '../preferences/taskbarPreferences.js';
 import { clampUnit } from '../../../shared/math.js';
 import { localized, t } from '../../../shared/i18n/index.js';
 
 const WHITE = '#ffffffff';
-const SWOOSH_TILT = -14;
-const SPREAD = 0.06;
-const GATHER = -0.07;
-const STAGGER = 30;
 
 const svgIcon = (part: GustPart, fills: GustFills) =>
   Gio.BytesIcon.new(new GLib.Bytes(new TextEncoder().encode(gustPartSvg(part, fills))));
@@ -60,18 +57,7 @@ function animatedPebble(button: St.Button, surface: () => St.Widget, backdropOf:
     pebble.add_child(icon);
     return [part, icon];
   })) as Record<GustPart, St.Icon>;
-  const move = () => {
-    const reach = button.pressed ? GATHER : button.hover ? SPREAD : 0;
-    const spring = button.pressed ? Spring.press : button.hover ? Spring.snappy : Spring.release;
-    GUST_PARTS.forEach((part, index) => {
-      const [x, y] = GUST_CORNERS[part];
-      const offset = reach * pebble.width;
-      glide(icons[part], { translation_x: x * offset, translation_y: y * offset, delay: button.pressed ? 0 : index * STAGGER }, spring);
-    });
-    glide(icons.swoosh, { rotation_angle_z: button.hover && !button.pressed ? SWOOSH_TILT : 0 }, spring);
-  };
-  button.connect('notify::hover', move);
-  button.connect('notify::pressed', move);
+  followPointer(button, pebble, icons);
   const current = buttonFills(button, surface, backdropOf);
   let painted: GustFills | null = null;
   const paint = () => {

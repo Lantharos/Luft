@@ -21,18 +21,23 @@ function followed(target: Target): Target {
 }
 
 function breakdown() {
-  const parts = (['weeks', 'days', 'hours'] as const).map(unit => {
+  const units = [
+    ['weeks', 'widgets-countdown-part-weeks'],
+    ['days', 'widgets-countdown-part-days'],
+    ['hours', 'widgets-countdown-part-hours'],
+  ] as const;
+  const parts = units.map(([unit, caption]) => {
     const count = label('kestrel-widget-level');
     const name = label('kestrel-widget-caption');
-    return { unit, count, name, actor: column('kestrel-widget-countdown-part', [count, name], { x_expand: true }) };
+    return { unit, caption, count, name, actor: column('kestrel-widget-countdown-part', [count, name], { x_expand: true }) };
   });
   const actor = row('kestrel-widget-countdown-parts', parts.map(part => part.actor));
   const show = (left: number) => {
     const hours = Math.floor(left / 3_600_000);
     const counts = { weeks: Math.floor(hours / (24 * 7)), days: Math.floor(hours / 24) % 7, hours: hours % 24 };
-    for (const { unit, count, name } of parts) {
+    for (const { unit, caption, count, name } of parts) {
       setText(count, counts[unit].toLocaleString());
-      setText(name, t(`widgets-countdown-part-${unit}`, { count: counts[unit] }));
+      setText(name, t(caption, { count: counts[unit] }));
     }
     actor.visible = hours >= 24;
   };

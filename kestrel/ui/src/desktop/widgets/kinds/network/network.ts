@@ -23,9 +23,15 @@ function speedOf(megabits: number): string {
 }
 
 function details() {
-  const rows = (['signal', 'speed', 'address', 'today'] as const).map(key => {
+  const captions = [
+    ['signal', 'widgets-network-signal'],
+    ['speed', 'widgets-network-speed'],
+    ['address', 'widgets-network-address'],
+    ['today', 'widgets-network-today'],
+  ] as const;
+  const rows = captions.map(([key, caption]) => {
     const value = label('kestrel-widget-network-value');
-    const actor = row('kestrel-widget-network-detail', [label('kestrel-widget-caption', { text: t(`widgets-network-${key}`), x_expand: true }), value]);
+    const actor = row('kestrel-widget-network-detail', [label('kestrel-widget-caption', { text: t(caption), x_expand: true }), value]);
     return { key, value, actor };
   });
   const show = (connection: Connection | null, today: number | null) => {

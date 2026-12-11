@@ -1,0 +1,8 @@
+[Unit]
+Description=A command from the computer running this virtual machine
+
+[Service]
+ExecStart=/usr/libexec/luft-guest serve
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal

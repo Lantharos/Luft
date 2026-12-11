@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=com.lantharos.Machines1
+Exec=/usr/libexec/luft-machines
+SystemdService=luft-machines.service

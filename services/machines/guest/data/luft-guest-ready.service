@@ -1,0 +1,34 @@
+[Unit]
+Description=Tell the computer running this virtual machine that it has started
+ConditionVirtualization=vm
+After=graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/luft-guest ready
+DevicePolicy=closed
+DeviceAllow=char-virtio-portsdev rw
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=graphical.target

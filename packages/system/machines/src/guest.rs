@@ -1,0 +1,90 @@
+//! What the machines service and the guest agent say to each other over
+//! vsock: one line of JSON asking for something, then frames each way.
+//! A frame is its kind, the length of what it carries as a little-endian
+//! u32, and that many bytes.
+
+use std::io::{self, Read, Write};
+
+use serde::{Deserialize, Serialize};
+
+use crate::types::Command;
+
+pub const PORT: u32 = 7100;
+pub const READY_PORT: &str = "com.lantharos.machines.ready";
+pub const TOKEN: &str = "opt/com.lantharos.machines/token";
+pub const LONGEST_FRAME: u32 = 1 << 20;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Request {
+    Ping,
+    Run { command: Command },
+    Read { path: String },
+    Write { path: String, mode: u32 },
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Asking {
+    pub token: String,
+    pub request: Request,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Frame {
+    Stdout = 1,
+    Stderr = 2,
+    Data = 3,
+    End = 4,
+    Error = 5,
+}
+
+impl Frame {
+    pub fn from_byte(byte: u8) -> Option<Self> {
+        [
+            Self::Stdout,
+            Self::Stderr,
+            Self::Data,
+            Self::End,
+            Self::Error,
+        ]
+        .into_iter()
+        .find(|frame| *frame as u8 == byte)
+    }
+}
+
+pub fn header(frame: Frame, length: usize) -> [u8; 5] {
+    let length = u32::try_from(length).expect("frames are shorter than 4 GB");
+    let mut header = [frame as u8, 0, 0, 0, 0];
+    header[1..].copy_from_slice(&length.to_le_bytes());
+    header
+}
+
+pub fn parse_header(header: [u8; 5]) -> io::Result<(Frame, u32)> {
+    let frame = Frame::from_byte(header[0])
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "unknown frame"))?;
+    let length = u32::from_le_bytes(header[1..].try_into().expect("four bytes"));
+    if length > LONGEST_FRAME {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "frame too long"));
+    }
+    Ok((frame, length))
+}
+
+pub fn write_frame(writer: &mut impl Write, frame: Frame, data: &[u8]) -> io::Result<()> {
+    writer.write_all(&header(frame, data.len()))?;
+    writer.write_all(data)?;
+    writer.flush()
+}
+
+pub fn read_frame(reader: &mut impl Read) -> io::Result<(Frame, Vec<u8>)> {
+    let mut header = [0; 5];
+    reader.read_exact(&mut header)?;
+    let (frame, length) = parse_header(header)?;
+    let mut data = vec![0; length as usize];
+    reader.read_exact(&mut data)?;
+    Ok((frame, data))
+}
+
+pub fn exit_code(data: &[u8]) -> Option<i32> {
+    Some(i32::from_le_bytes(data.try_into().ok()?))
+}

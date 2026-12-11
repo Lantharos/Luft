@@ -1,0 +1,312 @@
+//! A running QEMU: started in its own scope, talked to over QMP, and
+//! followed through the events it sends, so nothing here asks twice.
+
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use anyhow::{Context, Result, anyhow, bail};
+use rand::RngExt;
+use serde_json::{Value, json};
+use tokio::sync::{mpsc, watch};
+use zbus::Connection;
+
+use super::args::{self, Launch};
+use super::process;
+use super::qmp::{Event, Qmp};
+use super::screen::{self, Screen};
+use crate::config::write_atomically;
+
+const READY: &str = "ready";
+const MULTIFD_CHANNELS: u32 = 4;
+
+/// How a machine's memory is saved: all of it, laid out at fixed places so
+/// several threads write and read it at once, or only what isn't the
+/// template's file it was mapped from.
+#[derive(Clone, Copy)]
+pub enum Saving {
+    Everything,
+    AllButTemplate,
+}
+
+pub struct Run {
+    pub qmp: Qmp,
+    pub dir: PathBuf,
+    pub cid: u32,
+    pub token: String,
+    pub ready: watch::Sender<bool>,
+    pub paused: watch::Sender<bool>,
+    pub alive: watch::Sender<bool>,
+    pub settled: watch::Sender<bool>,
+    migration: watch::Sender<String>,
+}
+
+fn token() -> String {
+    let bytes: [u8; 32] = rand::rng().random();
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+fn cid() -> u32 {
+    rand::rng().random_range(1000..0x7fff_ffff)
+}
+
+fn qmp_socket(dir: &Path) -> PathBuf {
+    dir.join("qmp.sock")
+}
+
+impl Run {
+    /// Starts QEMU for `launch` (its `cid` is picked here) and, before it,
+    /// the swtpm a Windows machine needs, then moves both into the
+    /// machine's scope.
+    pub async fn launch(
+        bus: &Connection,
+        id: &str,
+        mut launch: Launch<'_>,
+    ) -> Result<std::sync::Arc<Self>> {
+        let dir = launch.run.to_path_buf();
+        let token = token();
+        write_atomically(&dir.join("token"), token.as_bytes())?;
+        let mut pids = vec![dir.join("qemu.pid")];
+        if let Some(state) = launch.tpm {
+            std::fs::create_dir_all(state)?;
+            let mut swtpm = args::swtpm(state, &dir);
+            swtpm.extend([
+                "--pid".to_owned(),
+                format!("file={}", dir.join("tpm.pid").display()),
+            ]);
+            process::daemonize(&swtpm).await?;
+            pids.push(dir.join("tpm.pid"));
+        }
+        let mut attempts = 0;
+        loop {
+            launch.cid = cid();
+            match process::daemonize(&args::qemu(&launch)).await {
+                Ok(()) => break,
+                Err(error) if attempts < 3 && error.to_string().contains("guest cid") => {
+                    attempts += 1
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        write_atomically(&dir.join("cid"), launch.cid.to_string().as_bytes())?;
+        let pids: Vec<&Path> = pids.iter().map(PathBuf::as_path).collect();
+        process::scope(bus, id, &pids).await?;
+        Self::connect(dir, launch.cid, token, false).await
+    }
+
+    /// Takes up a machine that kept running while the service was away.
+    pub async fn attach(dir: &Path) -> Result<std::sync::Arc<Self>> {
+        let read = |name: &str| {
+            std::fs::read_to_string(dir.join(name)).with_context(|| format!("reading {name}"))
+        };
+        let cid = read("cid")?.trim().parse()?;
+        let token = read("token")?.trim().to_owned();
+        let run = Self::connect(dir.to_path_buf(), cid, token, dir.join(READY).exists()).await?;
+        let status = run.qmp.call("query-status", json!({})).await?;
+        run.paused
+            .send_replace(status["running"] != Value::Bool(true));
+        Ok(run)
+    }
+
+    async fn connect(
+        dir: PathBuf,
+        cid: u32,
+        token: String,
+        ready: bool,
+    ) -> Result<std::sync::Arc<Self>> {
+        let (events, received) = mpsc::unbounded_channel();
+        let qmp = Qmp::connect(&qmp_socket(&dir), events).await?;
+        let run = std::sync::Arc::new(Self {
+            qmp,
+            dir,
+            cid,
+            token,
+            ready: watch::Sender::new(ready),
+            paused: watch::Sender::new(false),
+            alive: watch::Sender::new(true),
+            settled: watch::Sender::new(false),
+            migration: watch::Sender::new(String::new()),
+        });
+        tokio::spawn(follow(run.clone(), received));
+        Ok(run)
+    }
+
+    /// Waits until the machine ended and the service tidied up after it.
+    pub async fn wait_exit(&self, limit: Duration) -> bool {
+        let mut settled = self.settled.subscribe();
+        tokio::time::timeout(limit, settled.wait_for(|settled| *settled))
+            .await
+            .is_ok()
+    }
+
+    pub async fn wait_ready(&self) -> Result<()> {
+        let mut ready = self.ready.subscribe();
+        let mut alive = self.alive.subscribe();
+        tokio::select! {
+            found = ready.wait_for(|ready| *ready) => found.map(drop).map_err(|_| anyhow!("The machine stopped")),
+            _ = alive.wait_for(|alive| !alive) => Err(crate::error::not_now("The machine stopped before it was ready")),
+        }
+    }
+
+    pub async fn quit(&self) -> Result<()> {
+        match self.qmp.call("quit", json!({})).await {
+            Ok(_) => {}
+            Err(_) if !*self.alive.borrow() => {}
+            Err(error) => return Err(error),
+        }
+        self.wait_exit(Duration::from_secs(10)).await;
+        Ok(())
+    }
+
+    async fn migrate(&self, capabilities: &[(&str, bool)], channels: bool) -> Result<()> {
+        let capabilities: Vec<Value> = capabilities
+            .iter()
+            .map(|(name, on)| json!({ "capability": name, "state": on }))
+            .collect();
+        self.qmp
+            .call(
+                "migrate-set-capabilities",
+                json!({ "capabilities": capabilities }),
+            )
+            .await?;
+        if channels {
+            self.qmp
+                .call(
+                    "migrate-set-parameters",
+                    json!({ "multifd-channels": MULTIFD_CHANNELS }),
+                )
+                .await?;
+        }
+        Ok(())
+    }
+
+    fn capabilities(saving: Saving) -> (&'static [(&'static str, bool)], bool) {
+        match saving {
+            Saving::Everything => (
+                &[
+                    ("events", true),
+                    ("mapped-ram", true),
+                    ("multifd", true),
+                    ("x-ignore-shared", false),
+                ],
+                true,
+            ),
+            Saving::AllButTemplate => (
+                &[
+                    ("events", true),
+                    ("mapped-ram", false),
+                    ("multifd", false),
+                    ("x-ignore-shared", true),
+                ],
+                false,
+            ),
+        }
+    }
+
+    async fn migration_done(&self) -> Result<()> {
+        let mut status = self.migration.subscribe();
+        let finished = status
+            .wait_for(|status| matches!(status.as_str(), "completed" | "failed" | "cancelled"))
+            .await
+            .map_err(|_| anyhow!("The machine stopped while its memory was saved"))?
+            .clone();
+        if finished != "completed" {
+            let info = self
+                .qmp
+                .call("query-migrate", json!({}))
+                .await
+                .unwrap_or_default();
+            bail!(
+                "Saving the machine's memory {finished}: {}",
+                info["error-desc"].as_str().unwrap_or("QEMU gave no reason")
+            );
+        }
+        Ok(())
+    }
+
+    /// Saves the machine's memory and device state to `file`. The machine
+    /// should be paused first, so nothing is written twice.
+    pub async fn save(&self, file: &Path, saving: Saving) -> Result<()> {
+        let (capabilities, channels) = Self::capabilities(saving);
+        self.migrate(capabilities, channels).await?;
+        self.migration.send_replace(String::new());
+        self.qmp
+            .call(
+                "migrate",
+                json!({ "uri": format!("file:{}", file.display()) }),
+            )
+            .await?;
+        self.migration_done().await
+    }
+
+    /// Loads what `save` wrote into a QEMU started with `-incoming defer`,
+    /// leaving it paused.
+    pub async fn load(&self, file: &Path, saving: Saving) -> Result<()> {
+        let (capabilities, channels) = Self::capabilities(saving);
+        self.migrate(capabilities, channels).await?;
+        self.migration.send_replace(String::new());
+        self.qmp
+            .call(
+                "migrate-incoming",
+                json!({ "uri": format!("file:{}", file.display()) }),
+            )
+            .await?;
+        self.migration_done().await
+    }
+
+    pub async fn cont(&self) -> Result<()> {
+        self.qmp.call("cont", json!({})).await.map(drop)
+    }
+
+    pub async fn stop(&self) -> Result<()> {
+        self.qmp.call("stop", json!({})).await.map(drop)
+    }
+
+    /// The screen as it is now.
+    pub async fn screen(&self) -> Result<Screen> {
+        let file = self.dir.join("screen.ppm");
+        self.qmp
+            .call("screendump", json!({ "filename": file, "format": "ppm" }))
+            .await?;
+        tokio::task::spawn_blocking(move || screen::read(&file)).await?
+    }
+
+    /// The screen as a PNG, written by QEMU.
+    pub async fn screenshot(&self) -> Result<Vec<u8>> {
+        let file = self.dir.join("screen.png");
+        self.qmp
+            .call("screendump", json!({ "filename": file, "format": "png" }))
+            .await?;
+        Ok(tokio::fs::read(&file).await?)
+    }
+
+    pub async fn input(&self, events: Vec<Value>) -> Result<()> {
+        self.qmp
+            .call("input-send-event", json!({ "events": events }))
+            .await
+            .map(drop)
+    }
+}
+
+async fn follow(run: std::sync::Arc<Run>, mut events: mpsc::UnboundedReceiver<Event>) {
+    while let Some(Event { name, data }) = events.recv().await {
+        match name.as_str() {
+            "STOP" => {
+                run.paused.send_replace(true);
+            }
+            "RESUME" => {
+                run.paused.send_replace(false);
+            }
+            "MIGRATION" => {
+                if let Some(status) = data["status"].as_str() {
+                    run.migration.send_replace(status.to_owned());
+                }
+            }
+            "VSERPORT_CHANGE" if data["id"] == "ready" && data["open"] == true => {
+                let _ = std::fs::write(run.dir.join(READY), b"");
+                run.ready.send_replace(true);
+            }
+            _ => {}
+        }
+    }
+    run.alive.send_replace(false);
+}

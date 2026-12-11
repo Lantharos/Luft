@@ -1,0 +1,144 @@
+<node>
+  <interface name="com.lantharos.Machines1">
+    <method name="Machines">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Machine">
+      <arg name="id" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Create">
+      <arg name="machine" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Change">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="change" type="s" direction="in"/>
+    </method>
+    <method name="Start">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Stop">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="force" type="b" direction="in"/>
+    </method>
+    <method name="Restart">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Pause">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Resume">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Sleep">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Delete">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Fork">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="name" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="TakeOver">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Snapshot">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="name" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Restore">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="snapshot" type="s" direction="in"/>
+    </method>
+    <method name="DeleteSnapshot">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="snapshot" type="s" direction="in"/>
+    </method>
+    <method name="SnapshotPicture">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="snapshot" type="s" direction="in"/>
+      <arg type="ay" direction="out"/>
+    </method>
+    <method name="OpenDisplay">
+      <arg name="id" type="s" direction="in"/>
+      <arg type="h" direction="out"/>
+    </method>
+    <method name="Watch">
+    </method>
+    <method name="Unwatch">
+    </method>
+    <method name="Thumbnail">
+      <arg name="id" type="s" direction="in"/>
+      <arg type="ay" direction="out"/>
+    </method>
+    <method name="Screenshot">
+      <arg name="id" type="s" direction="in"/>
+      <arg type="ay" direction="out"/>
+    </method>
+    <method name="Type">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="text" type="s" direction="in"/>
+    </method>
+    <method name="Press">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="keys" type="as" direction="in"/>
+    </method>
+    <method name="Click">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="x" type="u" direction="in"/>
+      <arg name="y" type="u" direction="in"/>
+      <arg name="button" type="s" direction="in"/>
+    </method>
+    <method name="Move">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="x" type="u" direction="in"/>
+      <arg name="y" type="u" direction="in"/>
+    </method>
+    <method name="Run">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="command" type="s" direction="in"/>
+      <arg name="stdin" type="h" direction="in"/>
+      <arg name="stdout" type="h" direction="in"/>
+      <arg name="stderr" type="h" direction="in"/>
+      <arg type="i" direction="out"/>
+    </method>
+    <method name="CopyIn">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="source" type="h" direction="in"/>
+      <arg name="path" type="s" direction="in"/>
+      <arg name="mode" type="u" direction="in"/>
+    </method>
+    <method name="CopyOut">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="path" type="s" direction="in"/>
+      <arg name="target" type="h" direction="in"/>
+    </method>
+    <method name="WaitReady">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="SetActivity">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="activity" type="s" direction="in"/>
+    </method>
+    <method name="Grant">
+      <arg name="caller" type="s" direction="in"/>
+      <arg name="id" type="s" direction="in"/>
+      <arg name="action" type="s" direction="in"/>
+      <arg name="detail" type="s" direction="in"/>
+    </method>
+    <signal name="Changed">
+      <arg name="id" type="s"/>
+      <arg name="machine" type="s"/>
+    </signal>
+    <signal name="Removed">
+      <arg name="id" type="s"/>
+    </signal>
+    <signal name="ThumbnailChanged">
+      <arg name="id" type="s"/>
+    </signal>
+  </interface>
+</node>

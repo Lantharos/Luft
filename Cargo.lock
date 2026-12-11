@@ -6924,6 +6924,52 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-machines"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "luft-dbus",
+ "serde",
+ "serde_json",
+ "specta",
+ "zbus 6.6.0",
+]
+
+[[package]]
+name = "luft-machines-guest"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "luft-machines",
+ "serde_json",
+]
+
+[[package]]
+name = "luft-machines-service"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "fast_image_resize",
+ "futures-util",
+ "goblin",
+ "image",
+ "libc",
+ "luft-dbus",
+ "luft-dbus-macros",
+ "luft-identity",
+ "luft-machines",
+ "rand 0.10.3",
+ "rustix",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-vsock",
+ "toml 1.2.3+spec-1.1.0",
+ "zbus 6.6.0",
+]
+
+[[package]]
 name = "luft-meet"
 version = "0.1.0"
 dependencies = [
@@ -12265,6 +12311,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "tokio-vsock"
+version = "0.7.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "676ade3d183052ca2703288b48f63a2e82633a24836ca279eb6724ab2a97b05d"
+dependencies = [
+ "bytes",
+ "futures",
+ "libc",
+ "tokio",
+ "vsock",
+]
+
+[[package]]
 name = "toml"
 version = "0.5.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12971,6 +13030,16 @@ version = "0.1.0"
 dependencies = [
  "log",
  "uefi",
+]
+
+[[package]]
+name = "vsock"
+version = "0.5.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9b7d4dba01e366e2ffbdf0700b1876f747c548db72dced534de41c54945c0148"
+dependencies = [
+ "libc",
+ "nix",
 ]
 
 [[package]]

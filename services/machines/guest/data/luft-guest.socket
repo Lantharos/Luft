@@ -1,0 +1,10 @@
+[Unit]
+Description=Commands from the computer running this virtual machine
+ConditionVirtualization=vm
+
+[Socket]
+ListenStream=vsock::7100
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

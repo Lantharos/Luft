@@ -1,0 +1,23 @@
+[package]
+name = "luft-machines"
+version = "0.1.0"
+description = "Virtual machines: the types Luft's machines service, Terrarium, luft and the guest agent share, and a client for the service"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["client"]
+client = ["dep:futures-util", "dep:luft-dbus", "dep:serde_json", "dep:zbus"]
+
+[dependencies]
+futures-util = { workspace = true, optional = true }
+luft-dbus = { workspace = true, optional = true }
+serde.workspace = true
+serde_json = { workspace = true, optional = true }
+specta.workspace = true
+zbus = { workspace = true, features = ["proxy", "tokio"], optional = true }
+
+[lints]
+workspace = true

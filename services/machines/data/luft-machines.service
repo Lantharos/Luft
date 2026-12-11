@@ -1,0 +1,13 @@
+[Unit]
+Description=Virtual machines
+
+[Service]
+Type=dbus
+BusName=com.lantharos.Machines1
+ExecStart=/usr/libexec/luft-launch /usr/libexec/luft-machines
+Restart=on-failure
+TimeoutStopSec=60
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077

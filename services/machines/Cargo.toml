@@ -1,0 +1,48 @@
+[package]
+name = "luft-machines-service"
+version = "0.1.0"
+description = "Runs Luft's virtual machines in QEMU: Luft images, Windows and disc images, ready in seconds"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "luft-machines"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+fast_image_resize = { workspace = true, features = ["image"] }
+futures-util.workspace = true
+goblin = { workspace = true, features = ["pe32", "pe64"] }
+image.workspace = true
+libc.workspace = true
+luft-dbus = { workspace = true, features = ["service"] }
+luft-dbus-macros.workspace = true
+luft-identity.workspace = true
+luft-machines = { workspace = true, default-features = false }
+rand.workspace = true
+rustix = { workspace = true, features = ["fs", "net", "process"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = [
+  "fs",
+  "io-util",
+  "macros",
+  "net",
+  "process",
+  "rt-multi-thread",
+  "signal",
+  "sync",
+  "time",
+] }
+tokio-vsock.workspace = true
+toml.workspace = true
+zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

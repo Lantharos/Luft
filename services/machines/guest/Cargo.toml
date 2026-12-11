@@ -1,0 +1,20 @@
+[package]
+name = "luft-machines-guest"
+version = "0.1.0"
+description = "The guest agent inside Luft's virtual machines: runs commands and moves files for the computer running the machine"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "luft-guest"
+path = "src/main.rs"
+
+[dependencies]
+libc.workspace = true
+luft-machines = { workspace = true, default-features = false }
+serde_json.workspace = true
+
+[lints]
+workspace = true

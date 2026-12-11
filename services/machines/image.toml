@@ -1,0 +1,16 @@
+part = "services"
+
+[programs]
+"/usr/libexec/" = ["luft-machines", "luft-guest"]
+
+[files]
+"/usr/share/dbus-1/services/" = ["data/com.lantharos.Machines1.service"]
+"/usr/lib/systemd/user/" = ["data/luft-machines.service"]
+"/usr/lib/systemd/system/" = [
+    "guest/data/luft-guest.socket",
+    "guest/data/luft-guest@.service",
+    "guest/data/luft-guest-ready.service",
+]
+
+[enable]
+system = ["luft-guest.socket", "luft-guest-ready.service"]

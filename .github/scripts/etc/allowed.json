@@ -162,6 +162,10 @@
 	"services/locksmith/src/network.rs": {
 		"/etc/pki/ca-trust/source/anchors": "Puts the policy's certificate authorities where every program's trust store is built from, again at every start, so each version of the system has them"
 	},
+	"services/machines/src/luft/install.rs": {
+		"/etc/systemd/system/luft-machine-install.service": "Writes the install unit into the helper machine's own disk, never this computer's",
+		"/etc/systemd/system/multi-user.target.wants/luft-machine-install.service": "Enables the install unit on the helper machine's own disk, never this computer's"
+	},
 	"services/organization/data/luft-organization-image.service": {
 		"/etc/luft/policy.d": "Writes the policy of the organization the computer joined, which counts like a local administrator's"
 	},

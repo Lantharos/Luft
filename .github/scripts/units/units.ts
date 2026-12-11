@@ -29,6 +29,8 @@ const SCOPES: [string, Scope][] = [
 	['services/accounts/data/*', 'user'],
 	['services/handwriting/data/*', 'user'],
 	['services/language/data/*', 'user'],
+	['services/machines/guest/data/*', 'system'],
+	['services/machines/data/*', 'user'],
 	['services/speech/data/*', 'user'],
 	['services/crashes/data/luft-crash-reports.service', 'user'],
 	['services/windows/data/neighbor-notice.service', 'user'],

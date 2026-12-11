@@ -5,7 +5,8 @@ import St from 'gi://St';
 import { t } from '../../shared/i18n/index.js';
 
 type MenuIcon = Gio.Icon | St.ImageContent | null;
-interface MenuAction { label: string; detail?: string; enabled?: boolean; checked?: boolean; icon?: MenuIcon; run(): void; }
+export interface MenuPoint { x: number; y: number; }
+interface MenuAction { label: string; detail?: string; enabled?: boolean; checked?: boolean; icon?: MenuIcon; run(from: MenuPoint): void; }
 export interface MenuGroup { label: string; enabled?: boolean; icon?: MenuIcon; children: MenuEntry[] | (() => Promise<MenuEntry[]>); }
 export type MenuEntry = MenuAction | MenuGroup | 'separator';
 

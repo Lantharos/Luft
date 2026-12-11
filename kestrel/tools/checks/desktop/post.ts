@@ -21,6 +21,9 @@ const DBUS = 'org.freedesktop.DBus';
 const DRAG_STEPS = 24;
 const DRAG_STEP_MS = 30;
 const HOVER_MS = 400;
+const POPUP_MARGIN = 12;
+const CAPTURE_MARGIN = 48;
+const BESIDE_REACH = 120;
 
 const sheet = () => shownStyled('kestrel-send-sheet');
 const lastPortCall = () => seenCalls().filter(call => call.startsWith('SetPostOpen')).at(-1);
@@ -48,12 +51,19 @@ async function checkPanel() {
   await nearbyId();
   pressKey(Clutter.KEY_Escape);
   await settled();
-  rightClick(bareSpot());
+  const dock = await eventually(() => appButton(''), 'the taskbar shows an app');
+  const [clickX, clickY] = bareSpotBeside(dock);
+  rightClick([clickX, clickY]);
   click(await eventually(() => labelled('Send to a device…'), 'the taskbar’s menu offers to send to a device'));
   const shown = await eventually(() => popupShowing(NEARBY), 'Post’s panel lists the computer nearby');
   await settled();
   const [px, py] = shown.get_transformed_position();
-  await captureArea('post-panel', {x: Math.round(px), y: Math.round(py), width: Math.round(shown.width), height: Math.round(shown.height)});
+  const left = Math.max(0, Math.round(Math.min(px, clickX) - CAPTURE_MARGIN));
+  const right = Math.min(global.stage.width, Math.round(Math.max(px + shown.width, clickX) + CAPTURE_MARGIN));
+  await captureArea('post-panel', {x: left, y: Math.round(py), width: right - left, height: Math.round(Math.min(global.stage.height, clickY + CAPTURE_MARGIN) - py)});
+  const fitsAround = Math.abs(px + shown.width / 2 - clickX) <= 1 || px <= POPUP_MARGIN + 1;
+  require(px <= clickX && clickX <= px + shown.width && fitsAround && py + shown.height < clickY,
+    'Post’s panel opens above the part of the taskbar it was asked from');
   pressKey(Clutter.KEY_Escape);
   await eventually(() => !popupShowing(NEARBY), 'Escape closes it');
 }
@@ -65,6 +75,15 @@ function bareSpot(): Point {
   for (let spot = Math.round(x) + 4; spot < x + bar.width; spot += 4)
     if (global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, spot, middle) === bar) return [spot, middle];
   throw new Error('The taskbar has no bare spot');
+}
+
+function bareSpotBeside(button: Clutter.Actor): Point {
+  const bar = panel();
+  const [x, y] = button.get_transformed_position();
+  const middle = Math.round(y + button.height / 2);
+  for (let spot = Math.round(x) - 1; spot > x - BESIDE_REACH; spot--)
+    if (global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, spot, middle) === bar) return [spot, middle];
+  throw new Error('The taskbar has no bare spot beside its first app');
 }
 
 async function dragOver(from: Point, to: Point, hovering: () => Promise<void>) {

@@ -9,7 +9,7 @@ import type { WindowPreviews } from './windowPreviews.js';
 import type { OverflowPopup } from './taskbar/overflow/overflowPopup.js';
 import { Taskbar } from './taskbar/taskbar.js';
 import { takeDroppedFiles } from './taskbar/fileDrop.js';
-import type { ContextMenus } from '../menus/contextMenus.js';
+import type { ContextMenus, MenuPoint } from '../menus/contextMenus.js';
 import { createGustButton, floorAlong, type GustButton } from './gustButton/gustButton.js';
 import { DesktopPeek } from './widgets/desktopPeek.js';
 import { currentPost } from '../../system/connectivity/post/post.js';
@@ -154,7 +154,7 @@ export class KestrelPanel {
       const post = currentPost();
       return [
         { label: t('taskbar-show-desktop'), run: () => this.peek.toggleDesktop() },
-        ...post ? [{ label: t('taskbar-send'), run: () => post.panel.toggle(this.actor) }] : [],
+        ...post ? [{ label: t('taskbar-send'), run: (from: MenuPoint) => post.panel.toggle(from) }] : [],
         ...monitor ? [{ label: t('taskbar-system-monitor'), run: () => monitor.activate() }] : [],
         { label: t('taskbar-settings'), run: () => menus.settings('appearance/taskbar') },
       ];

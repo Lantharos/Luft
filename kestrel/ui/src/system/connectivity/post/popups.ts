@@ -1,13 +1,11 @@
-import type Clutter from 'gi://Clutter';
-
 import { PopupFrame } from '../../../extensions/api/v1/ui/popups/frame.js';
 import { atPosition, besideTaskbar, type Placement } from '../../../extensions/api/v1/ui/popups/placement.js';
 import { heldBack } from '../../../extensions/api/v1/ui/notifications/notifications.js';
-import type { View } from '../../../extensions/api/v1/types.js';
+import type { Point, View } from '../../../extensions/api/v1/types.js';
 import type { ExtensionHost } from '../../../extensions/host.js';
 import { playSound } from '../../sound/sounds/sounds.js';
 
-export type { View };
+export type { Point, View };
 
 export interface Popup {
   readonly open: boolean;
@@ -16,7 +14,7 @@ export interface Popup {
 }
 
 export interface PopupOptions {
-  anchor: 'top-right' | 'center' | Clutter.Actor;
+  anchor: 'top-right' | 'center' | Point;
   kind: 'panel' | 'window';
   title: string;
   width: number;
@@ -31,9 +29,7 @@ function placement(host: ExtensionHost, anchor: PopupOptions['anchor']): Placeme
   const [pointerX, pointerY] = global.get_pointer();
   const pointerMonitor = host.monitorAt(pointerX, pointerY) ?? host.monitors()[host.primaryIndex()];
   if (typeof anchor === 'string') return atPosition(host, pointerMonitor, anchor);
-  const [x, y] = anchor.get_transformed_position();
-  const [width, height] = anchor.get_transformed_size();
-  return besideTaskbar(host, host.monitorAt(x + width / 2, y + height / 2) ?? pointerMonitor, { x, y, width, height });
+  return besideTaskbar(host, host.monitorAt(anchor.x, anchor.y) ?? pointerMonitor, { ...anchor, width: 0, height: 0 });
 }
 
 export function openPopup(host: ExtensionHost, options: PopupOptions): Popup {

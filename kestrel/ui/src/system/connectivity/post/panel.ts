@@ -1,11 +1,9 @@
-import type Clutter from 'gi://Clutter';
-
 import { t } from '../../../shared/i18n/index.js';
 import { openSettings } from '../../settingsPages.js';
-import type { Peer, Transfer, Visibility } from './client.js';
+import type { Peer, Transfer } from './client.js';
 import { deviceIcon, size } from './format.js';
 import type { Post } from './post.js';
-import { openPopup, type Popup, type View } from './popups.js';
+import { openPopup, type Point, type Popup, type View } from './popups.js';
 
 const WIDTH = 360;
 
@@ -24,7 +22,7 @@ export class PostPanel {
     return !!this.popup?.open;
   }
 
-  toggle(anchor: Clutter.Actor): void {
+  toggle(from: Point): void {
     if (this.popup?.open) {
       this.popup.dispose();
       return;
@@ -33,7 +31,7 @@ export class PostPanel {
     this.draft = '';
     this.stopLooking = this.post.client.keepLooking();
     this.popup = openPopup(this.post.desktop, {
-      anchor, kind: 'panel', title: t('post'), width: WIDTH, content: this.view(),
+      anchor: from, kind: 'panel', title: t('post'), width: WIDTH, content: this.view(),
       onClosed: () => {
         this.popup = null;
         this.stopLooking();
@@ -59,8 +57,8 @@ export class PostPanel {
     const device = this.chosen && this.post.client.devices.find(peer => peer.id === this.chosen);
     const body = this.chosen ? this.device(device || null) : this.nearby();
     return {
-      type: 'column', spacing: 12,
-      children: [...transfers, ...transfers.length ? [{ type: 'separator' } as const] : [], ...body, { type: 'separator' }, ...this.visibility()],
+      type: 'column', spacing: 16,
+      children: [...transfers, ...transfers.length ? [{ type: 'separator' } as const] : [], ...body, this.settings()],
     };
   }
 
@@ -73,7 +71,7 @@ export class PostPanel {
       ? t('post-progress', { done: size(transfer.done), size: size(transfer.size) })
       : transfer.stage === 'waiting' ? t('post-waiting-for', { device: transfer.device }) : t('post-asks-for-pin', { device: transfer.device });
     return {
-      type: 'column', spacing: 6,
+      type: 'column', spacing: 8,
       children: [
         {
           type: 'row', spacing: 8,
@@ -101,7 +99,7 @@ export class PostPanel {
     return [
       ...network.public ? [t('post-public-network')] : [],
       ...client.listening ? [] : [t('post-port-taken')],
-    ].map(text => ({ type: 'text', text, style: 'caption', maxWidth: WIDTH - 40 }) as const);
+    ].map(text => ({ type: 'text', text, style: 'caption' }) as const);
   }
 
   private peer(peer: Peer): View {
@@ -115,13 +113,7 @@ export class PostPanel {
   }
 
   private looking(): View {
-    return {
-      type: 'column', spacing: 8,
-      children: [
-        { type: 'row', spacing: 8, children: [{ type: 'spinner' }, { type: 'text', text: t('post-looking') }] },
-        { type: 'text', text: t('post-nobody-hint'), style: 'caption', maxWidth: WIDTH - 40 },
-      ],
-    };
+    return { type: 'row', spacing: 8, children: [{ type: 'spinner' }, { type: 'text', text: t('post-looking') }] };
   }
 
   private device(peer: Peer | null): View[] {
@@ -174,30 +166,15 @@ export class PostPanel {
     this.refresh();
   }
 
-  private visibility(): View[] {
-    const { client } = this.post;
-    const shown = client.visibility;
-    const choices: [Visibility, string][] = [
-      ['no-one', t('post-visibility-no-one')], ['your-devices', t('post-visibility-your-devices')], ['everyone', t('post-visibility-everyone')],
-    ];
-    return [
-      { type: 'text', text: t('post-who-finds', { name: client.alias }), style: 'caption', maxWidth: WIDTH - 40 },
-      {
-        type: 'column', spacing: 2,
-        children: choices.map(([visibility, title]) => ({
-          type: 'item', title, checked: visibility === shown,
-          onActivate: () => (client.visibility = visibility),
-        }) as const),
-      },
-      {
-        type: 'row', children: [{ type: 'spacer' }, {
-          type: 'button', label: t('post-settings'), style: 'flat',
-          onActivate: () => {
-            this.close();
-            openSettings('post');
-          },
-        }],
-      },
-    ];
+  private settings(): View {
+    return {
+      type: 'row', children: [{ type: 'spacer' }, {
+        type: 'button', label: t('post-settings'), style: 'flat',
+        onActivate: () => {
+          this.close();
+          openSettings('post');
+        },
+      }],
+    };
   }
 }

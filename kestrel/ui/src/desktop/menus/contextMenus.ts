@@ -9,14 +9,14 @@ import { blurSurface, raiseSurface, SURFACE_GAP } from '../../shared/layout/surf
 import { animateActor, Curve, Duration } from '../../shared/motion/motion.js';
 import { longPress } from '../../shared/input/longPress.js';
 import { twoFingerTap } from '../../shared/input/twoFingerTap.js';
-import { menuContent, type MenuEntry, type MenuGroup } from './menuContent.js';
+import { menuContent, type MenuEntry, type MenuGroup, type MenuPoint } from './menuContent.js';
 import { openSettings, type SettingsLink } from '../../system/settingsPages.js';
 import { showInBarometer } from '../panel/widgets/systemMonitor.js';
 import { taskbarPreferences } from '../panel/preferences/taskbarPreferences.js';
 import { toward, type Edge } from '../../shared/layout/edge.js';
 import { t } from '../../shared/i18n/index.js';
 
-export type { MenuEntry } from './menuContent.js';
+export type { MenuEntry, MenuPoint } from './menuContent.js';
 
 interface AppMenu {
   windows?: Meta.Window[];
@@ -43,6 +43,7 @@ export class ContextMenus {
   private previousFocus: Clutter.Actor | null = null;
   private clearSelection: (() => void) | null = null;
   private anchor: { x: number; y: number; edge: Edge; monitor: Monitor } | null = null;
+  private invokedAt: MenuPoint = { x: 0, y: 0 };
   private readonly bound = new WeakSet<Clutter.Actor>();
 
   constructor(private readonly monitor: (x: number, y: number) => Monitor | null, private readonly dismissShell: () => void, private readonly enabled: () => boolean, private readonly beforeOpen: () => void, private readonly activateWindow: (window: Meta.Window) => void,
@@ -187,6 +188,7 @@ export class ContextMenus {
     this.sourceDestroy = source.connect('destroy', () => { this.source = null; this.sourceDestroy = 0; this.close(); });
     this.clearSelection?.();
     this.clearSelection = null;
+    this.invokedAt = { x, y };
     const edge = this.taskbarEdgeOf(source);
     this.anchor = edge ? { ...this.outside(source, edge, x, y), edge, monitor } : { x, y, edge: 'bottom', monitor };
     this.previousFocus = global.stage.get_key_focus();
@@ -212,7 +214,7 @@ export class ContextMenus {
   private present(entries: MenuEntry[], parents: MenuEntry[][], direction = 0): void {
     const { x, y, edge, monitor } = this.anchor!;
     const content = menuContent(entries, {
-      activate: action => { this.close(); action.run(); },
+      activate: action => { this.close(); action.run(this.invokedAt); },
       open: group => void this.openGroup(group, [...parents, entries]),
       back: parents.length ? () => this.present(parents.at(-1)!, parents.slice(0, -1), -1) : null,
       hover: button => {

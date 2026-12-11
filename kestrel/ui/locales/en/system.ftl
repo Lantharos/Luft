@@ -200,11 +200,6 @@ post-message-placeholder = Text or a link
 post-send-text = Send text
 # Title of the file chooser; $device is where the files go
 post-choose-for = Send to { $device }
-# $name is what other devices call this computer, such as “Mara's Laptop”
-post-who-finds = Who can find { $name }
-post-visibility-no-one = No one
-post-visibility-your-devices = Your devices
-post-visibility-everyone = Everyone
 post-settings = Post settings
 # $count is how many files, $device the device's name
 post-sending = { $count ->

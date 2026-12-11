@@ -128,10 +128,6 @@ export class PostClient {
     return this.visibility !== 'no-one';
   }
 
-  get alias(): string {
-    return this.property<string>('Alias') ?? '';
-  }
-
   get folder(): string {
     return this.property<string>('Folder') ?? '';
   }

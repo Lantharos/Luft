@@ -57,8 +57,11 @@ export class PostPanel {
     const device = this.chosen && this.post.client.devices.find(peer => peer.id === this.chosen);
     const body = this.chosen ? this.device(device || null) : this.nearby();
     return {
-      type: 'column', spacing: 16,
-      children: [...transfers, ...transfers.length ? [{ type: 'separator' } as const] : [], ...body, this.settings()],
+      type: 'column', spacing: 8,
+      children: [
+        { type: 'column', spacing: 16, children: [...transfers, ...transfers.length ? [{ type: 'separator' } as const] : [], ...body] },
+        this.settings(),
+      ],
     };
   }
 

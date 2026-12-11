@@ -330,8 +330,7 @@ second() {
 }
 
 [[ "$(getenforce)" == Enforcing ]] || fail "SELinux isn't enforcing"
-eventually "the network card shows up" sh -c "nmcli -t -f DEVICE,TYPE device | grep -q ':ethernet$'"
-device="$(nmcli -t -f DEVICE,TYPE device | sed -n 's/:ethernet$//p' | head -n1)"
-eventually "$device connects" sh -c "nmcli -g GENERAL.STATE device show $device | grep -q '^100'"
+eventually "the wired network connects" sh -c "nmcli -t -f TYPE,STATE device | grep -q '^ethernet:connected$'"
+device="$(nmcli -t -f DEVICE,TYPE,STATE device | sed -n 's/:ethernet:connected$//p' | head -n1)"
 if [[ -d "$state" ]]; then second; else first; fi
 systemctl poweroff

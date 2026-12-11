@@ -4,8 +4,7 @@ use futures_util::StreamExt;
 use sabine::BridgeEvent;
 use serde::de::{IntoDeserializer, value};
 use serde::{Deserialize, Serialize};
-use specta::datatype::DataType;
-use specta::{Type, Types};
+use specta::Type;
 use zbus::Proxy;
 use zbus::fdo::PropertiesProxy;
 
@@ -27,19 +26,6 @@ pub struct Palette {
     colors: SchemeColors,
     terminal: SchemeColors,
     app_icons: AppIcons,
-    taskbar: TaskbarLooks,
-}
-
-#[derive(Serialize)]
-#[serde(transparent)]
-pub struct TaskbarLooks(serde_json::Value);
-
-impl Type for TaskbarLooks {
-    fn definition(_: &mut Types) -> DataType {
-        DataType::Reference(specta_typescript::define(
-            "import(\"@luft/ui\").TaskbarLooks",
-        ))
-    }
 }
 
 #[derive(Deserialize, Serialize, Type)]
@@ -120,9 +106,6 @@ pub async fn palette() -> Option<Palette> {
         colors: SchemeColors::read(&proxy, "Colors").await?,
         terminal: SchemeColors::read(&proxy, "TerminalColors").await?,
         app_icons: AppIcons::from_map(proxy.get_property("AppIcons").await.ok()?)?,
-        taskbar: TaskbarLooks(
-            serde_json::from_str(&proxy.get_property::<String>("Taskbar").await.ok()?).ok()?,
-        ),
     })
 }
 

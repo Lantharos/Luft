@@ -3,8 +3,8 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import { GUST_PARTS, GUST_SCALE, gustPartSvg, type GustFill, type GustFills, type GustPart } from '../../../../../../packages/web/ui/src/taskbar/gust';
 import { gustFills } from './fills.js';
+import { GUST_PARTS, GUST_SCALE, gustPartSvg, SWOOSH_PIVOT, type GustFills, type GustPart } from './mark.js';
 import { taskbarBackdrops } from '../backdrop.js';
 import { appIcons } from '../../../appearance/icons/appIcons.js';
 import { animateActor, pressable, Spring } from '../../../shared/motion/motion.js';
@@ -14,10 +14,10 @@ import { clampUnit } from '../../../shared/math.js';
 import { localized, t } from '../../../shared/i18n/index.js';
 
 const WHITE = '#ffffffff';
-const WAVE_TILT = -14;
+const SWOOSH_TILT = -14;
 
-const svgIcon = (part: GustPart, fill: GustFill) =>
-  Gio.BytesIcon.new(new GLib.Bytes(new TextEncoder().encode(gustPartSvg(part, fill))));
+const svgIcon = (part: GustPart, fills: GustFills) =>
+  Gio.BytesIcon.new(new GLib.Bytes(new TextEncoder().encode(gustPartSvg(part, fills))));
 
 export interface GustButton {
   button: St.Button;
@@ -52,19 +52,19 @@ function buttonFills(button: St.Button, surface: () => St.Widget, backdropOf: Ba
 function animatedPebble(button: St.Button, surface: () => St.Widget, backdropOf: BackdropOf): [St.Widget, (size: number) => void] {
   const pebble = new St.Widget({ layout_manager: new Clutter.BinLayout() });
   const icons = Object.fromEntries(GUST_PARTS.map(part => {
-    const icon = new St.Icon({ style: part === 'wave' ? null : 'icon-shadow: none;' });
-    icon.set_pivot_point(0.5, 0.5);
+    const icon = new St.Icon();
+    if (part === 'swoosh') icon.set_pivot_point(...SWOOSH_PIVOT);
     pebble.add_child(icon);
     return [part, icon];
   })) as Record<GustPart, St.Icon>;
-  const tilt = () => animateActor(icons.wave, { rotation_angle_z: button.hover && !button.pressed ? WAVE_TILT : 0, spring: Spring.snappy });
+  const tilt = () => animateActor(icons.swoosh, { rotation_angle_z: button.hover && !button.pressed ? SWOOSH_TILT : 0, spring: Spring.snappy });
   button.connect('notify::hover', tilt);
   button.connect('notify::pressed', tilt);
   const current = buttonFills(button, surface, backdropOf);
   let painted: GustFills | null = null;
   const paint = () => {
     const fills = painted = current();
-    for (const part of GUST_PARTS) icons[part].gicon = svgIcon(part, fills[part]);
+    for (const part of GUST_PARTS) icons[part].gicon = svgIcon(part, fills);
   };
   const repaint = () => {
     if (current() !== painted) paint();

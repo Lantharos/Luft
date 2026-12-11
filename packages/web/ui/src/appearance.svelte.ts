@@ -5,7 +5,6 @@ import { events, type AppIcons, type Appearance, type Corners, type Lines, type 
 import { pressFeedback } from './motion/feedback';
 import { calmed, followReducedMotion } from './motion/preference';
 import { answerProbes } from './probe';
-import type { TaskbarLooks } from './taskbar/looks';
 
 export type { AppIconStyle, Appearance, Palette, Posture, SchemeColors } from './bindings/appearance';
 
@@ -29,7 +28,6 @@ class AppearanceState {
 	colors = $state<SchemeColors>({ light: {}, dark: {} });
 	terminal = $state<SchemeColors>({ light: {}, dark: {} });
 	appIcons = $state<AppIcons | null>(null);
-	taskbar = $state<TaskbarLooks | null>(null);
 	typography = $state<Typography>({ interface: null, monospace: null, textScale: 1 });
 	motion = $state<Motion>('full');
 	corners = $state<Corners>('rounded');
@@ -106,7 +104,6 @@ class AppearanceState {
 		this.colors = palette.colors;
 		this.terminal = palette.terminal;
 		this.appIcons = palette.appIcons;
-		this.taskbar = palette.taskbar;
 		const root = document.documentElement;
 		root.toggleAttribute('data-black', palette.pureBlack);
 		for (const scheme of SCHEMES) {

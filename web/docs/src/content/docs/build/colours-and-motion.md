@@ -46,7 +46,6 @@ Luft's apps get the palette through [their startup state](/build/writing-apps/#s
 | `PureBlack` | `b` | Whether the dark style uses pure black |
 | `LightColors`, `DarkColors`, `LightTerminalColors`, `DarkTerminalColors` | `a{ss}` | Roles and terminal colours for each style |
 | `AppIcons` | `a{ss}` | The app icon style, the glyph folder, and the plate, ink, shade and rim colours (`#rrggbbaa`) of tinted, clear and monochrome icons, as `tinted-ink` and so on. With the original style every app shows its own icon |
-| `Taskbar` | `s` | JSON describing each taskbar look on the current wallpaper and style |
 
 The same data is written to files shortly after each change:
 

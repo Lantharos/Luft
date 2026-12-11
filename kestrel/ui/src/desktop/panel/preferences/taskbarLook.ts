@@ -3,7 +3,7 @@ import type St from 'gi://St';
 import { blurBackdrop } from '../../../appearance/glass/kestrelGlass.js';
 
 import { isDark, watchScheme } from '../../../shared/display/scheme.js';
-import type { TaskbarLook } from '../../../../../../packages/web/ui/src/taskbar/looks';
+import type { TaskbarLook } from '../ink/looks.js';
 import { isVertical, rightToLeft } from '../../../shared/layout/edge.js';
 import type { Island } from '../islands/islandSet.js';
 import { TaskbarEdge } from './taskbarEdge.js';

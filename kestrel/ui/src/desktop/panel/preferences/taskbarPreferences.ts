@@ -1,6 +1,6 @@
 import Gio from 'gi://Gio';
 
-import type { TaskbarLook } from '../../../../../../packages/web/ui/src/taskbar/looks';
+import type { TaskbarLook } from '../ink/looks.js';
 import { mainEdge } from '../../../../../../packages/web/ui/src/taskbar/arrangement/index';
 import { isVertical, type Edge } from '../../../shared/layout/edge.js';
 import { taskbarArrangement } from './arrangement.js';

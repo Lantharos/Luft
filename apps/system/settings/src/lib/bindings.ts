@@ -1788,7 +1788,6 @@ export type Palette = {
 	colors: SchemeColors,
 	terminal: SchemeColors,
 	appIcons: AppIcons,
-	taskbar: import("@luft/ui").TaskbarLooks,
 };
 
 export type PasswordOutcome = "changed" | "wrongPassword" | { tooWeak: Weakness };

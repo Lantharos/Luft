@@ -1,7 +1,7 @@
 import Gio from 'gi://Gio';
 import type St from 'gi://St';
 
-import type { GlassShading } from '../../../../../packages/web/ui/src/taskbar/looks';
+import type { GlassShading } from './ink/looks.js';
 import type { Rgb } from '../../appearance/color.js';
 import type { Backdrop } from '../wallpaper/floor.js';
 import { blendLuma, setLuminosity, type Channels } from '../../appearance/glass/blend.js';

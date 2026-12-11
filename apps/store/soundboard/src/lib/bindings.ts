@@ -194,7 +194,6 @@ export type Palette = {
 	colors: SchemeColors,
 	terminal: SchemeColors,
 	appIcons: AppIcons,
-	taskbar: import("@luft/ui").TaskbarLooks,
 };
 
 /**  Whether the computer is used as a laptop or folded into a tablet. */

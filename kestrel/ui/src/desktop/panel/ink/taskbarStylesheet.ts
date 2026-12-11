@@ -4,7 +4,7 @@ import { rgba } from '../../../appearance/stylesheet.js';
 import { wallpaperFloor } from '../../wallpaper/floor.js';
 import type { NikoGlass } from '../../../appearance/glass/styles.js';
 import { backdropsBehind, type PanelSurface } from '../backdrop.js';
-import type { TaskbarLook } from '../../../../../../packages/web/ui/src/taskbar/looks';
+import type { TaskbarLook } from './looks.js';
 import { schemeThemes, type Halo, type Scheme, type SchemeTheme } from './schemeThemes.js';
 import { taskbarScheme } from './taskbarScheme.js';
 

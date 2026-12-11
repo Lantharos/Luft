@@ -162,7 +162,6 @@ export type Palette = {
 	colors: SchemeColors,
 	terminal: SchemeColors,
 	appIcons: AppIcons,
-	taskbar: import("@luft/ui").TaskbarLooks,
 };
 
 export type PaperSize = "automatic" | "a4" | "letter";

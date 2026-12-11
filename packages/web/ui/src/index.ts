@@ -77,10 +77,6 @@ export { pageMotion, type PageMotion } from './navigation/motion';
 export { default as PageStack } from './navigation/PageStack.svelte';
 export { default as PageStage } from './navigation/PageStage.svelte';
 
-export { GUST_BOX, GUST_ON_DARK, GUST_ON_LIGHT, GUST_PARTS, GUST_PATHS, GUST_SCALE, type GustFill, type GustFills, type GustPart } from './taskbar/gust';
-export { default as GustIcon } from './taskbar/GustIcon.svelte';
-export type { GlassShading, Shadow, TaskbarHalos, TaskbarLook, TaskbarLookPaint, TaskbarLooks } from './taskbar/looks';
-
 export { default as EmptyState, type EmptyAction, type EmptyStateProps } from './notices/EmptyState.svelte';
 export { default as Spinner } from './notices/Spinner.svelte';
 export { default as Toast } from './notices/Toast.svelte';

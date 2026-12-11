@@ -96,6 +96,7 @@ For startup, `qemu.sh` also takes:
 | `TPM=0` / `TPM=1.2` | No TPM, or an old one, instead of a TPM 2.0 kept next to the disk |
 | `XRES=3440 YRES=1440` | The monitor's resolution, 1920×1080 without it |
 | `GPU=vga` | QEMU's standard VGA instead of virtio |
+| `GPU=venus` | The host's graphics card for Vulkan in the VM, through virtio-gpu Venus |
 | `FRAMEBUFFER=1024x768` | Hands SushiBoot a smaller framebuffer, as some firmware does |
 | `EDID=1` | Describes the monitor to SushiBoot |
 

@@ -28,6 +28,7 @@ QEMU OPTIONS are passed on, such as more drives.
   BIOS=1            SeaBIOS instead of UEFI, whose sleep QEMU can wake from
   TPM=0             no TPM; TPM=1.2 for an old one (default 2, kept in LUFT_VM)
   GPU=vga           QEMU's standard VGA instead of virtio
+  GPU=venus         the host's graphics card for Vulkan in the VM, through virtio-gpu Venus
   XRES=3440 YRES=1440  the monitor's resolution (default 1920x1080)
   FRAMEBUFFER=1024x768 hand the boot loader a smaller framebuffer, as some
                     firmware does (Secure Boot off)
@@ -172,6 +173,11 @@ devices() {
     iommu=()
   fi
   [[ "${GPU:-}" == vga || "$windows" == 1 ]] && gpu=(-device "VGA,xres=$xres,yres=$yres,edid=on,vgamem_mb=64")
+  shared_memory=()
+  if [[ "${GPU:-}" == venus ]]; then
+    gpu=(-device "virtio-vga-gl,blob=on,hostmem=4G,venus=on,xres=$xres,yres=$yres")
+    shared_memory=(-object "memory-backend-memfd,id=ram,size=${MEMORY:-8192}M,share=on" -machine memory-backend=ram)
+  fi
   network=(-nic "user,model=$nic")
   [[ "${NETWORK:-1}" == 0 ]] && network=(-nic none)
   extras=()
@@ -182,7 +188,9 @@ devices() {
   [[ -z "${KERNEL:-}" ]] || extras+=(-kernel "$KERNEL" -initrd "$INITRD" -append "$APPEND")
   serial=(-chardev "socket,id=serial,path=$sockets/serial.sock,server=on,wait=off,logfile=${SERIAL:-$vm/serial.log},logappend=off"
     -serial chardev:serial)
-  if [[ "${HEADLESS:-0}" == 1 ]]; then
+  if [[ "${HEADLESS:-0}" == 1 && "${GPU:-}" == venus ]]; then
+    display=(-display egl-headless)
+  elif [[ "${HEADLESS:-0}" == 1 ]]; then
     display=(-display none)
   else
     display=(-display "${DISPLAY_BACKEND:-gtk},show-cursor=on")
@@ -214,7 +222,7 @@ start_tpm
 timeout=()
 [[ -z "${TIMEOUT:-}" ]] || timeout=(timeout "$TIMEOUT")
 "${timeout[@]}" qemu-system-x86_64 -machine "$machine" -cpu "$cpu" -smp "${CPUS:-4}" -m "${MEMORY:-8192}" "${secure[@]}" \
-  "${iommu[@]}" \
+  "${iommu[@]}" "${shared_memory[@]}" \
   "${pflash[@]}" -device qemu-xhci,id=usb \
   "${loader[@]}" "${drives[@]}" "${media[@]}" "${tpm[@]}" "${gpu[@]}" "${input[@]}" "${network[@]}" "${extras[@]}" "${serial[@]}" \
   -qmp "unix:$sockets/qmp.sock,server=on,wait=off" \

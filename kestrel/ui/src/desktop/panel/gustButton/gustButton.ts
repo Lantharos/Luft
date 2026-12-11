@@ -15,7 +15,7 @@ import { localized, t } from '../../../shared/i18n/index.js';
 
 const WHITE = '#ffffffff';
 const SWOOSH_TILT = -14;
-const SPREAD = 0.1;
+const SPREAD = 0.06;
 const GATHER = -0.07;
 const STAGGER = 30;
 

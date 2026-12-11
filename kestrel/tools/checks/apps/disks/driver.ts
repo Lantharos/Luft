@@ -22,19 +22,19 @@ export const more = (name: string) => button(`More for ${name}`);
 export const AT = {
   unmount: item('Unmount'), mount: button('Mount'), saveImage: item('Save as disk image…'), done: button('Done'),
   format: item('Format…'), safelyRemove: button('Safely remove'), lock: item('Lock'), unlock: button('Unlock'), newPartition: button('New partition'),
-  turnOn: item('Turn on encryption…'), encryption: item('Encryption…'), editPartitions: item('Edit partitions…'), moveLuft: item('Move Luft to another drive…'),
+  turnOn: item('Turn on encryption…'), encryption: item('Encryption'), editPartitions: item('Edit partitions…'), moveLuft: item('Move Luft to another drive…'),
   seagate: button(SEAGATE), samsung: button('Samsung SSD 990 PRO 1TB 1.1 TB'), lab: button('Kingston A400 8.6 GB'), micron: button('Micron 7450 PRO 1.1 TB'),
   wdc: button('Western Digital WDC WD20EZRZ 2.1 TB'), crucial: button('Crucial CT500P3SSD8 537 GB'),
   health: button('Failing'), firstDrive: {role: 'radio', name: SEAGATE}, next: CONTINUE, write: button('Erase and write'),
-  checked: CONTINUE, writeDown: button('Write it down'), keySaved: CONTINUE, unlocking: CONTINUE, encrypt: button('Encrypt'),
+  checked: CONTINUE, writeDown: button('Write it down…'), keySaved: CONTINUE, unlocking: CONTINUE, encrypt: button('Encrypt'),
   efi: button('EFI system FAT32 · 629 MB'), boot: button('/boot ext4 · 1.1 GB'), fedora: button('fedora Btrfs · 1.1 TB'), projects: button('Projects ext4 · 2.1 GB'),
   systemVolume: button('Luft Btrfs · 1.1 TB'),
   barProjects: button('Projects, 2.1 GB'), barScratch: button('Scratch, 1.1 GB'), barRaw: button('Partition 6, 268 MB'), barFree: button('Free space, 5.3 GB'),
   delete: button('Delete'), undo: button('Undo'), exact: button('Exact…'), settings: button('Partition settings'), apply: button('Apply'), confirmApply: button('Apply'),
-  removeSystem: button('Remove'), confirmRemoveSystem: button('Remove Windows'), systemDone: button('Done'),
+  removeSystem: button('Remove…'), confirmRemoveSystem: button('Remove Windows'), systemDone: button('Done'),
   moveToSeagate: {role: 'radio', name: `${SEAGATE} 644 GB free`}, moveOn: CONTINUE, placeErase: {text: 'Erase Seagate ST1000DM010'}, placeOn: CONTINUE,
   eraseName: {role: 'textbox', name: 'Name of the drive'}, eraseBack: button('Back'), placeFree: {text: 'Use the free space'}, sizeOn: CONTINUE,
-  moveIt: button('Move Luft'), callOff: button('Call off'), trash: item('Move to trash…'),
+  moveIt: button('Move Luft'), callOff: button('Call off'), trash: item('Move to trash'),
 } satisfies Record<string, Query>;
 
 export type Control = keyof typeof AT;

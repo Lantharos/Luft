@@ -23,6 +23,12 @@ export interface Palette {
   dark: Colors;
   light: Colors;
 }
+type Surface = Parameters<LuftApp['area']>[0];
+interface PaletteOptions {
+  accent?: boolean;
+  tolerance?: number;
+  surface?: Surface;
+}
 
 const styles = {
   interface: new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}),
@@ -86,9 +92,9 @@ export async function withPalette(check: (palette: Palette) => Promise<unknown>)
 const covering = (tolerance: number) => (colors: string[]) => (frame: Frame) => frame.share(colors, tolerance) >= SURFACE_SHARE;
 const surfaces = (colors: Colors) => SURFACES.map(role => colors[role]);
 
-async function showScheme(app: LuftApp, palette: Palette, scheme: Scheme, tolerance = OPAQUE) {
+async function showScheme(app: LuftApp, palette: Palette, scheme: Scheme, tolerance = OPAQUE, surface?: Surface) {
   useScheme(scheme);
-  return app.settle(covering(tolerance)(surfaces(palette[scheme])));
+  return app.settle(covering(tolerance)(surfaces(palette[scheme])), surface && app.area(surface));
 }
 
 export const showDark = (app: LuftApp, palette: Palette) => showScheme(app, palette, 'dark');
@@ -98,22 +104,25 @@ export async function saveBothStyles(app: LuftApp, palette: Palette, name: strin
   (await showScheme(app, palette, 'dark')).save(`${name}-dark`);
 }
 
-export async function checkPalette(app: LuftApp, palette: Palette, {accent = false, tolerance = OPAQUE}: {accent?: boolean; tolerance?: number} = {}) {
+export async function checkPalette(app: LuftApp, palette: Palette, {accent = false, tolerance = OPAQUE, surface}: PaletteOptions = {}) {
   const covers = covering(tolerance);
   const accented = (color: string) => (frame: Frame) => frame.count([color], ACCENT_TOLERANCE) >= ACCENT_SAMPLES;
+  const area = surface && app.area(surface);
 
-  const dark = await app.settle(covers(surfaces(palette.dark)));
+  const darkSurface = await app.settle(covers(surfaces(palette.dark)), area);
+  const dark = await app.frame();
   dark.save(`${app.name}-dark`);
-  require(covers(surfaces(palette.dark))(dark), `${app.name} opens on the dark palette surface`);
+  require(covers(surfaces(palette.dark))(darkSurface), `${app.name} opens on the dark palette surface`);
   if (accent) require(accented(palette.dark.primary)(dark), `${app.name} draws the dark accent`);
 
   styles.kestrel.set_boolean('pure-black', true);
-  require(covers([PURE_BLACK])(await app.settle(covers([PURE_BLACK]))), `${app.name} turns pure black with the desktop`);
+  require(covers([PURE_BLACK])(await app.settle(covers([PURE_BLACK]), area)), `${app.name} turns pure black with the desktop`);
   styles.kestrel.set_boolean('pure-black', false);
 
-  const light = await showScheme(app, palette, 'light', tolerance);
+  const lightSurface = await showScheme(app, palette, 'light', tolerance, surface);
+  const light = await app.frame();
   light.save(`${app.name}-light`);
-  require(covers(surfaces(palette.light))(light), `${app.name} follows the desktop into the light style`);
+  require(covers(surfaces(palette.light))(lightSurface), `${app.name} follows the desktop into the light style`);
   if (accent) require(accented(palette.light.primary)(light), `${app.name} draws the light accent`);
   return dark;
 }

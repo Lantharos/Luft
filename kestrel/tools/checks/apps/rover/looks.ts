@@ -24,6 +24,7 @@ async function keys(app: LuftApp, label: string, ...presses: number[][]) {
 }
 
 async function chooseLook(app: LuftApp) {
+  await changes(app, 'More opens the submenu with Change icon', async () => app.click(await app.find({role: 'menuitem', name: 'More'})));
   await changes(app, 'Change icon opens the folder icon dialog', async () => app.click(await app.find({role: 'menuitem', name: 'Change icon…'})));
   (await app.settle(() => true)).save('rover-folder-icon-dialog-dark');
   const tab = [Clutter.KEY_Tab];

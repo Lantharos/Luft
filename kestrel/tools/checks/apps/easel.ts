@@ -96,7 +96,7 @@ async function checkMasksAndAdjustments(source: string, saved: string) {
     await layerAction(app, 'Invert mask');
     require(near(await centerOf(app, 'hidden.png'), BASE), 'an inverted mask hides the layer');
     app.click(await app.find(button('Add a layer')));
-    app.click(await app.find({role: 'menuitem', name: 'Black and white'}));
+    app.click(await app.find({role: 'menuitem', name: 'Black and white…'}));
     app.click(await app.find(button('Done')));
     const mono = await centerOf(app, 'mono.png');
     require(near(mono, [gray, gray, gray]), `a black and white adjustment layer turns what's under it gray (${mono})`);
@@ -132,7 +132,7 @@ async function checkTurning(source: string) {
 
 async function checkBoard(saved: string) {
   await withApp('easel', [], async app => {
-    app.click(await app.find({text: 'New board'}));
+    app.click(await app.find({text: 'New board…'}));
     app.click(await app.find(button('Kanban')));
     press(Clutter.KEY_Control_L, Clutter.KEY_a);
     const lane = await exported(app, 'lane.png');

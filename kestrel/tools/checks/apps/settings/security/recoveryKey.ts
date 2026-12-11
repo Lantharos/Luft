@@ -10,7 +10,7 @@ import {show} from '../navigation.js';
 const AT = {
   show: {role: 'button', name: 'Show'},
   replace: {role: 'button', name: 'Replace'},
-  writeDown: {role: 'button', name: 'Write it down'},
+  writeDown: {role: 'button', name: 'Write it down…'},
   done: {role: 'button', name: 'Done'},
 } satisfies Record<string, Query>;
 

@@ -8,7 +8,7 @@ import {show} from './settings/navigation.js';
 
 const {eventually} = checks('Luft app');
 const ABSURD_ESTIMATE = 1041 * 3600 + 46 * 60;
-const SECTION = {x: 280, y: 0, width: 1000, height: 520};
+const SECTION = {x: 280, y: 0, width: 1000, height: 600};
 
 const PLUGGED: BatteryValues = {IsPresent: true, OnBattery: false, EnergyRate: 0.02, TimeToFull: 0, TimeToEmpty: ABSURD_ESTIMATE};
 const STATES: [string, BatteryValues][] = [

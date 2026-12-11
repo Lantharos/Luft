@@ -5,7 +5,6 @@ import type {Query} from '../lib/apps/probe.js';
 import {checks} from '../lib/check.js';
 import {rest} from '../lib/input/input.js';
 import {spawn, windows, windowShown} from '../lib/processes.js';
-import type {Frame} from '../lib/screenshots.js';
 import {changes, openApp, withApp} from './lib/apps.js';
 import {checkPalette, withPalette} from './lib/palette.js';
 
@@ -13,6 +12,8 @@ const {require, eventually} = checks('Luft app');
 const MAILMAN = 'com.lantharos.mailman';
 const CONTENT = {x: 280, y: 0, width: 840};
 const MAILMAN_ROW = {role: 'row', has: {text: 'Mailman'}};
+const BACKGROUND = {role: 'row', has: {text: 'Background'}};
+const UNRESPONSIVE = {text: 'Not responding', within: MAILMAN_ROW};
 const ROWS = {x: 290, y: 116, width: 250, height: 150};
 const REOPEN_TIMEOUT = 15000;
 const SHOW_TIMEOUT = 10000;
@@ -33,13 +34,16 @@ function sortByName() {
   GLib.file_set_contents(GLib.build_filenamev([folder, 'settings.json']), JSON.stringify(BY_NAME));
 }
 
-function rows(barometer: LuftApp) {
-  return barometer.frame(barometer.area(ROWS));
+async function inBackground(barometer: LuftApp) {
+  const [heading] = await barometer.all(BACKGROUND);
+  const [mailman] = await barometer.all(MAILMAN_ROW);
+  return Boolean(heading && mailman && mailman.y > heading.y);
 }
 
-function shows(barometer: LuftApp, expected: Frame, label: string) {
-  return eventually(async () => (await rows(barometer)).looksLike(expected), label, SHOW_TIMEOUT);
-}
+const shows = (barometer: LuftApp, background: boolean, label: string) =>
+  eventually(async () => (await inBackground(barometer)) === background, label, SHOW_TIMEOUT);
+
+const marked = async (barometer: LuftApp) => (await barometer.all(UNRESPONSIVE)).length > 0;
 
 async function press(barometer: LuftApp, control: Query) {
   barometer.click(await barometer.find(control));
@@ -65,19 +69,18 @@ async function checkNotResponding(barometer: LuftApp) {
   const pid = window.get_pid();
   const ping = () => window.check_alive(global.display.get_current_time_roundtrip());
   barometer.window.activate(global.get_current_time());
-  const answering = await barometer.settle(() => true, barometer.area(ROWS));
   await signal(pid, 'STOP');
   try {
     ping();
     await eventually(() => !window.is_alive, 'Kestrel finds that Mailman stopped answering', ANSWER_TIMEOUT);
-    await eventually(async () => !(await rows(barometer)).looksLike(answering), 'Barometer marks Mailman as not responding', SHOW_TIMEOUT);
+    await eventually(() => marked(barometer), 'Barometer marks Mailman as not responding', SHOW_TIMEOUT);
     await save(barometer, 'barometer-not-responding');
   } finally {
     await signal(pid, 'CONT');
   }
   ping();
   await eventually(() => window.is_alive, 'Mailman answers Kestrel again', ANSWER_TIMEOUT);
-  await shows(barometer, answering, 'Barometer drops the mark once Mailman answers again');
+  await eventually(async () => !(await marked(barometer)), 'Barometer drops the mark once Mailman answers again', SHOW_TIMEOUT);
 }
 
 async function checkBackgroundApps() {
@@ -92,18 +95,17 @@ async function checkBackgroundApps() {
       await barometer.find(MAILMAN_ROW);
       await checkViews(barometer);
       await checkNotResponding(barometer);
-      const open = await rows(barometer);
-      const background = await changes(barometer, 'Barometer moves Mailman under Background once its window closes',
-        () => mailman.window.delete(global.get_current_time()), ROWS);
+      mailman.window.delete(global.get_current_time());
+      await shows(barometer, true, 'Barometer moves Mailman under Background once its window closes');
       require(!mailmanWindow(), 'closing Mailman closes its window');
       await save(barometer, 'barometer-background');
       console.log(`Kestrel Luft app check: Mailman uses ${(Number(read(`${scope}/memory.current`)) / MIB).toFixed(1)} MB in the background`);
       await press(barometer, {role: 'button', name: 'Open'});
       const reopened = await eventually(mailmanWindow, "Open brings Mailman's window back", REOPEN_TIMEOUT);
       barometer.window.activate(global.get_current_time());
-      await shows(barometer, open, 'Barometer lists Mailman among the apps again');
+      await shows(barometer, false, 'Barometer lists Mailman among the apps again');
       reopened.delete(global.get_current_time());
-      await shows(barometer, background, 'closing Mailman again puts it back under Background');
+      await shows(barometer, true, 'closing Mailman again puts it back under Background');
 
       const stopping = GLib.get_monotonic_time();
       await press(barometer, {role: 'button', name: 'Stop'});
@@ -111,7 +113,7 @@ async function checkBackgroundApps() {
       const seconds = (GLib.get_monotonic_time() - stopping) / 1e6;
       require(seconds * 1000 < FORCE_AFTER, `Mailman quits ${seconds.toFixed(1)} s after Stop, before Barometer would force it`);
       await eventually(() => !GLib.file_test(scope, GLib.FileTest.EXISTS), "Mailman's scope and its memory are gone");
-      await eventually(async () => !(await rows(barometer)).looksLike(background), 'Barometer no longer lists Mailman', SHOW_TIMEOUT);
+      await eventually(async () => (await barometer.all(MAILMAN_ROW)).length === 0, 'Barometer no longer lists Mailman', SHOW_TIMEOUT);
     } finally {
       await barometer.close();
     }

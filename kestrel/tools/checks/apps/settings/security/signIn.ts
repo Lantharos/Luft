@@ -1,7 +1,7 @@
 import type {LuftApp} from '../../../lib/apps/luftApp.js';
 import type {Query} from '../../../lib/apps/probe.js';
 import {type} from '../../../lib/input/input.js';
-import {show, scrollDown} from '../navigation.js';
+import {show, scrollTo} from '../navigation.js';
 
 const ADD_KEY = {role: 'button', name: 'Add a security key'};
 const ADD_CARD = {role: 'button', name: 'Add a smart card'};
@@ -11,8 +11,8 @@ const PASSWORD = {role: 'switch', name: 'Sign in with your password'};
 const TURN_OFF = {role: 'button', name: 'Turn off'};
 
 async function click(app: LuftApp, control: Query, label: string) {
+  const before = await scrollTo(app, await app.frame(), control);
   const target = await app.find(control);
-  const before = await app.frame();
   app.click(target);
   return app.changes(before, label);
 }
@@ -24,7 +24,7 @@ async function typed(app: LuftApp, text: string, label: string) {
 }
 
 export async function checkSignIn(app: LuftApp) {
-  (await scrollDown(app, await show(app, 'accounts'))).save('settings-users-keys-dark');
+  (await scrollTo(app, await show(app, 'accounts'), ADD_KEY)).save('settings-users-keys-dark');
   (await click(app, ADD_KEY, 'adding a security key opens a dialog that asks for its PIN')).save('settings-users-add-key-dark');
   await typed(app, '2468', 'the PIN is typed');
   (await click(app, ADD, 'adding asks for a touch, then says it’s done')).save('settings-users-key-added-dark');

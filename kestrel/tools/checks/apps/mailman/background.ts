@@ -10,7 +10,7 @@ import {openApp} from '../lib/apps.js';
 
 const {require, eventually} = checks('Luft app');
 const ID = 'com.lantharos.mailman';
-const IDLE_MEMORY_MB = 24;
+const IDLE_MEMORY_MB = 8;
 const SETTLE = 3000;
 const QUIT_TIMEOUT = 5000;
 const QUIT_RETRY = 500;
@@ -27,7 +27,7 @@ export async function checkBackground() {
     await pause(SETTLE);
     require(app.running, 'Mailman keeps running after its window closes');
     require(!listed(), 'a closed Mailman is not shown among the open apps');
-    const memory = app.residentMb;
+    const memory = app.ownedMb;
     require(memory < IDLE_MEMORY_MB, `Mailman uses ${memory.toFixed(1)} MB while its window is closed`);
 
     await new LuftApp('mailman').finished(QUIT_TIMEOUT);

@@ -16,7 +16,9 @@ const NOTE = 'Ferry at 7, bring the tickets\n';
 const EDITED = 'Ferry at 8, the tickets are in the blue bag\n';
 const PHOTO = 'not really a photo\n';
 const VIEWER = 'rover-encryption-viewer.desktop';
-const SAVE_KEY = 'Save to a file';
+const SAVE_KEY = 'Save to a file…';
+const CHANGE_LOCK: [string, string] = ['More', 'Change password or key…'];
+const SHARE_ENCRYPTED: [string, string] = ['Share', 'Share encrypted…'];
 const SETTLED = 30000;
 
 type Open = (app: LuftApp, path: string) => Promise<void>;
@@ -87,8 +89,9 @@ async function encrypt(app: LuftApp, name: string, folder: string, shot: string,
   app.click(await app.find({role: 'button', name: 'Done'}));
 }
 
-async function showDialog(app: LuftApp, name: string, item: string, shot: string, then: () => Promise<void> = async () => {}) {
+async function showDialog(app: LuftApp, name: string, [submenu, item]: [string, string], shot: string, then: () => Promise<void> = async () => {}) {
   await changes(app, `right-clicking ${name} opens its menu`, async () => app.click(await app.find({text: name}), Clutter.BUTTON_SECONDARY));
+  await changes(app, `${submenu} opens its submenu`, async () => app.click(await app.find({role: 'menuitem', name: submenu})));
   await changes(app, `${item} opens a dialog`, async () => app.click(await app.find({role: 'menuitem', name: item})));
   await then();
   (await app.settle(() => true)).save(shot);
@@ -96,11 +99,11 @@ async function showDialog(app: LuftApp, name: string, item: string, shot: string
 }
 
 async function showDialogs(app: LuftApp) {
-  await showDialog(app, 'Ferry.txt', 'Change password or key…', 'rover-change-lock-dark');
-  await showDialog(app, 'Ferry.txt', 'Share encrypted…', 'rover-share-encrypted-dark', async () => {
+  await showDialog(app, 'Ferry.txt', CHANGE_LOCK, 'rover-change-lock-dark');
+  await showDialog(app, 'Ferry.txt', SHARE_ENCRYPTED, 'rover-share-encrypted-dark', async () => {
     await changes(app, 'sharing can lock the copy to someone’s key', async () => app.click(await app.find({role: 'radio', name: 'Their key'})));
   });
-  await showDialog(app, 'Ferry.txt', 'Change password or key…', 'rover-add-key-dark', async () => {
+  await showDialog(app, 'Ferry.txt', CHANGE_LOCK, 'rover-add-key-dark', async () => {
     await changes(app, 'adding a security key asks for one', async () => app.click(await app.find({role: 'button', name: 'Add security key'})));
   });
   await changes(app, 'Escape closes the other dialog too', () => press(Clutter.KEY_Escape));

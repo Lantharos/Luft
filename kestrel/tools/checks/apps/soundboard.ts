@@ -88,7 +88,7 @@ const listening = (act: () => void | Promise<void>) => recorded(eventually, from
 
 async function addSound(app: LuftApp, path: string) {
   await call('org.freedesktop.impl.portal.desktop.rover', '/org/freedesktop/portal/desktop', 'com.lantharos.KestrelChecks.FileChooser', 'Answer', new GLib.Variant('(s)', [Gio.File.new_for_path(path).get_uri()]));
-  app.click(await app.find({role: 'button', name: 'Add sounds'}));
+  app.click(await app.find({role: 'button', name: 'Add sounds…'}));
   await eventually(() => exists(GLib.build_filenamev([dataFolder(), 'library.json'])) && soundId() !== null, 'a chosen file joins the board', 15000);
 }
 
@@ -156,7 +156,7 @@ async function checkMenus(app: LuftApp) {
   await closes(app, tileMenu, noTileMenu, 'Escape closes the editor, and no menu is left behind', pressEscape);
 
   await opens(app, boardMenu, noBoardMenu, 'a board\'s menu opens for renaming', openBoard);
-  const rename = await app.find({role: 'menuitem', name: 'Rename'});
+  const rename = await app.find({role: 'menuitem', name: 'Rename…'});
   await opens(app, popover, noPopover, 'choosing Rename opens its dialog', () => app.click(rename));
   await capture('soundboard-rename');
   await closes(app, boardMenu, noBoardMenu, 'Escape closes the rename dialog', pressEscape);

@@ -191,9 +191,17 @@ export class LuftApp {
     return Number(this._process.get_identifier());
   }
 
-  get residentMb() {
+  private statusKb(field: string) {
     const [, status] = GLib.file_get_contents(`/proc/${this.pid}/status`);
-    return Number(/VmRSS:\s+(\d+)/.exec(new TextDecoder().decode(status))![1]) / 1024;
+    return Number(new RegExp(`${field}:\\s+(\\d+)`).exec(new TextDecoder().decode(status))![1]);
+  }
+
+  get residentMb() {
+    return this.statusKb('VmRSS') / 1024;
+  }
+
+  get ownedMb() {
+    return (this.statusKb('RssAnon') + this.statusKb('RssShmem')) / 1024;
   }
 
   async open() {

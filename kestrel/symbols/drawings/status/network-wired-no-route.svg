@@ -1,15 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
 	<g class="ink">
-		<rect x="1" y="1.5" width="8" height="6" rx="1.8"/>
-	</g>
-	<g class="shade">
-		<path d="M4.5 7.5v1.8a2.4 2.4 0 0 0 2.4 2.4H11.6" fill="none" stroke-width="2.2"/>
-	</g>
-	<g class="ink">
-		<circle cx="11.6" cy="11.7" r="3.3"/>
-	</g>
-	<g class="cut">
-		<path d="M11.6 10.00v1.9" fill="none" stroke-width="1.35"/>
-		<circle cx="11.6" cy="13.55" r="0.74"/>
+		<path d="M4.6 3.4 1.4 8l3.2 4.6M11.4 3.4 14.6 8l-3.2 4.6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+		<path d="M8 4.4v4.2" fill="none" stroke-width="1.7" stroke-linecap="round"/>
+		<circle cx="8" cy="11.3" r="1"/>
 	</g>
 </svg>

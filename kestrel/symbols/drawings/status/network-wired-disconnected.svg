@@ -1,12 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
 	<g class="shade">
-		<rect x="1" y="1.5" width="8" height="6" rx="1.8"/>
-		<path d="M4.5 7.5v1.8a2.4 2.4 0 0 0 2.4 2.4H11.6" fill="none" stroke-width="2.2"/>
+		<path d="M4.6 3.4 1.4 8l3.2 4.6M11.4 3.4 14.6 8l-3.2 4.6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 	</g>
 	<g class="ink">
-		<circle cx="11.6" cy="11.7" r="3.3"/>
-	</g>
-	<g class="cut">
-		<path d="M10.45 10.55 12.75 12.85M12.75 10.55 10.45 12.85" fill="none" stroke-width="1.25"/>
+		<path d="M6.5 6.5 9.5 9.5M9.5 6.5 6.5 9.5" fill="none" stroke-width="1.6" stroke-linecap="round"/>
 	</g>
 </svg>

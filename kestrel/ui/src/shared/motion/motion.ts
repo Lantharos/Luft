@@ -48,3 +48,15 @@ export function squeeze(actor: Clutter.Actor, pressed: boolean, moves: EasePrope
 export function pressable(button: St.Button, actor: Clutter.Actor = button): void {
   button.connect('notify::pressed', () => squeeze(actor, button.pressed));
 }
+
+const LIFT = 4;
+
+export function liftIcon(button: St.Button, icon: Clutter.Actor, away: () => [number, number] = () => [0, -1]): void {
+  const update = () => {
+    const lift = button.hover && !button.pressed ? LIFT : 0;
+    const [x, y] = away();
+    squeeze(icon, button.pressed, { translation_x: x * lift, translation_y: y * lift });
+  };
+  button.connect('notify::hover', update);
+  button.connect('notify::pressed', update);
+}

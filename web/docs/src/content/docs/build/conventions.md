@@ -44,6 +44,6 @@ Luft's apps are written with web tools but behave like desktop apps. `@luft/ui` 
 
 ## Feedback
 
-- Hover changes colour or brightness slightly. Nothing lifts, grows or casts a new shadow under the pointer.
+- Hover changes colour or brightness slightly. Nothing lifts, grows or casts a new shadow under the pointer, except app icons on the taskbar, which lift a little away from the screen edge.
 - Pressing gives feedback at once.
 - Work shorter than a second shows no spinner. Longer work shows progress where it happens, not in a page-wide overlay.

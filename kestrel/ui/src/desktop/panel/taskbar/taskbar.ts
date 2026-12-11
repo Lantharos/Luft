@@ -13,7 +13,7 @@ import { taskbarPreferences, type TaskbarMetrics } from '../preferences/taskbarP
 import { direction, isVertical, outward, toward, type Edge } from '../../../shared/layout/edge.js';
 import { whenMoved } from '../../../shared/layout/moved.js';
 import { appIcons, taskbarAppIcon } from '../../../appearance/icons/appIcons.js';
-import { animateActor, Curve, Duration, pressable, Spring, stillMotion } from '../../../shared/motion/motion.js';
+import { animateActor, Curve, Duration, liftIcon, Spring, stillMotion } from '../../../shared/motion/motion.js';
 import { moveRows } from '../../../shared/motion/rows.js';
 import { transitionVelocity } from '../../windowManager/effects/velocity.js';
 import { TaskbarDrop } from './taskbarDrop.js';
@@ -424,7 +424,10 @@ export class Taskbar {
     button.connect('notify::allocation', () => this.syncIconGeometry(item));
     button.connect('style-changed', () => (plate.style = `border-radius: ${button.get_theme_node().get_border_radius(St.Corner.TOPLEFT) / St.ThemeContext.get_for_stage(global.stage).scale_factor}px;`));
     button.connect('destroy', () => item.app.disconnect(item.windowsChanged));
-    pressable(button, icon);
+    liftIcon(button, icon, () => {
+      const [x, y] = direction(this.edge);
+      return [-x, -y];
+    });
     this.previews.bind(button, () => item.app, () => this.windowsOf(item.app));
     this.menus.bind(button, () => this.menus.appEntries(item.app, { windows: this.windowsOf(item.app), open: () => this.open(item.app) }));
     button.connect('clicked', () => this.activate(item.app, button));

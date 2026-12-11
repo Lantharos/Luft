@@ -40,7 +40,7 @@ Luft is a desktop operating system built from this repository as one signed boot
 - Controls are Luft's own, never the browser's: no native selects, checkboxes, file inputs or date pickers.
 - Follow the existing colours and surfaces in `@luft/ui` and Kestrel's theme. No gradients, badges, eyebrows (small text above a heading), uppercase letter-spaced text, or borders and cards around everything.
 - Keep text short: nothing wraps past two lines without reason, and copy never mentions how something is built or that it changed.
-- Something that reveals more opens a dialog instead of expanding in place. Hover changes colour slightly and never lifts or grows anything.
+- Something that reveals more opens a dialog instead of expanding in place. Hover changes colour slightly and never lifts or grows anything; only taskbar app icons lift.
 - Show work in progress where it happens, like a spinning button, not as extra status text elsewhere.
 
 Maintainers keep private working notes outside the repository; an agent whose environment gives it access to them should read them first.

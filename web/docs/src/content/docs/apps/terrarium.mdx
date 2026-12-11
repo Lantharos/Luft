@@ -1,0 +1,59 @@
+---
+title: Terrarium
+description: Run Luft, Windows and other systems in virtual machines, and watch the ones agents use.
+sidebar:
+  order: 9
+asks:
+  - virtual machine
+  - vm
+  - virtualbox
+  - boxes
+  - { ask: run windows, to: making-a-machine }
+  - { ask: try nightly, to: making-a-machine }
+  - { ask: iso file, to: making-a-machine }
+  - { ask: release mouse, to: using-a-machine }
+  - { ask: snapshot, to: snapshots-and-copies }
+  - { ask: agent vm, to: machines-from-agents }
+---
+
+import Shot from '../../../components/Shot.astro';
+
+Terrarium runs other systems in virtual machines: Luft itself, Windows 11, or anything that starts from a disc image. Each machine shows live in the window, and the sidebar shows every machine with a small picture of its screen.
+
+<Shot name="terrarium" alt="Terrarium showing a Luft machine" />
+
+## Making a machine
+
+Choose **New machine**, or press <kbd>Ctrl</kbd>+<kbd>N</kbd>, and pick what to run:
+
+- **Luft** starts from the nightly or stable image, or from an image you built on this computer. The first machine from an image takes a few minutes to install; later ones start in seconds.
+- **Windows 11** downloads and installs itself, with no questions to answer.
+- **From a disc image** starts from any `.iso` file, as a computer would from a USB stick.
+
+Memory and processors can go as high as this computer allows while leaving it enough to keep working. **Start fresh every time** throws away what changed in the machine whenever it shuts down.
+
+<Shot name="terrarium-new" alt="The New machine dialog" />
+
+## Using a machine
+
+Click the screen to type and point into the machine. While it has the keyboard, shortcuts such as switching windows go to the machine too. Press <kbd>Ctrl</kbd> and <kbd>Alt</kbd> together and let go to get them back. The machine's screen follows the window's size.
+
+The buttons above the screen pause and resume the machine, take a snapshot and open it in its own window. The menu next to them starts, sleeps, restarts and shuts it down, and renames, copies, changes or deletes it. A machine that sleeps keeps everything that was running and wakes in about a second.
+
+## Snapshots and copies
+
+A snapshot keeps the machine as it is, with what's running. The latest ones show under the screen; click one to go back to it or delete it. **Copy as a new machine** makes a second machine that starts where this one is, without copying its drive.
+
+## Machines from agents
+
+Agents, such as one testing a Luft image it just built, can make machines of their own. They show under **From agents** with the agent's name and what it's doing right now. **Take over** makes the machine yours, so the agent needs your approval for anything more it does in it.
+
+## Keyboard shortcuts
+
+| Shortcut | Does |
+| --- | --- |
+| <kbd>Ctrl</kbd>+<kbd>N</kbd> | New machine |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move between machines in the sidebar |
+| <kbd>F2</kbd> | Rename the machine |
+| <kbd>Delete</kbd> | Delete the machine |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd> | Give the keyboard and pointer back from the machine |

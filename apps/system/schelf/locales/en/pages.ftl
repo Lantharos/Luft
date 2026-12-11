@@ -382,3 +382,4 @@ updates-with-restart = Ready for the restart
 updates-sabine-waiting = Sabine { $version } is waiting
 # $apps lists the apps holding it back, such as Draft, Flatbed and Mailman
 updates-sabine-waiting-for = Update or remove { $apps } to get it
+app-places-choose-folder = Choose a folder

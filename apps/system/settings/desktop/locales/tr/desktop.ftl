@@ -212,4 +212,3 @@ desktop-updates-already-installing = Şu anda zaten bir şey yükleniyor.
 desktop-updates-firmware-unnamed = Cihaz üretici yazılımı
 desktop-updates-firmware-current = Bu cihaz zaten güncel.
 desktop-updates-firmware-no-download = Bu güncelleme indirilemiyor.
-desktop-apps-folder-title = Uygulama için bir klasör seçin

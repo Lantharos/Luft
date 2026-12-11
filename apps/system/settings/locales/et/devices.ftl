@@ -480,3 +480,4 @@ settings-sound-name-space-key = Tühikuklahv
 settings-sound-choose-label = Vali fail heli jaoks: { $sound }
 settings-sound-play = Esita heli: { $sound }
 settings-sound-reset = Kasuta selle heliteate jaoks Lufti vaikimisi valikut: { $sound }
+settings-sound-set-choose-title = Vali helide kaust

@@ -252,3 +252,4 @@ magpie-font-file-value = { $name }, { $size }
 magpie-font-copyright = Copyright
 magpie-font-license = License
 magpie-font-read-license = Read the license
+magpie-dialog-open-folder = Open Folder

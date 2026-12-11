@@ -220,7 +220,6 @@ desktop-security-recovery-file-name = Recovery key.txt
 desktop-security-usb-unavailable = USB protection isn't available on this computer
 # Title of the file chooser for adding a key that may sign in over SSH
 desktop-remote-login-choose-title = Choose a Public Key
-desktop-post-choose-folder = Save Received Files In
 # File type filter in that file chooser
 desktop-remote-login-filter = SSH public keys
 desktop-remote-login-unreadable = This file can't be read as an SSH public key
@@ -246,7 +245,6 @@ desktop-login-missing-property = The login screen left out { $property }
 # Title of the file picker
 desktop-sound-choose-title = Choose a Sound
 # Title of the folder picker
-desktop-sound-set-choose-title = Choose a Folder of Sounds
 # Name of the file type filter in the file picker
 desktop-sound-filter = Audio files
 desktop-sound-unopenable = This file can't be opened
@@ -279,7 +277,6 @@ desktop-updates-firmware-current = This device is already up to date.
 desktop-updates-firmware-no-download = This update can't be downloaded.
 
 # Title of the folder chooser that opens a folder to a sandboxed app
-desktop-apps-folder-title = Choose a folder for the app
 
 ## Erasing the computer
 

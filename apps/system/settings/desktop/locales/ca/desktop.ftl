@@ -212,4 +212,3 @@ desktop-updates-already-installing = Ja s’està instal·lant alguna cosa.
 desktop-updates-firmware-unnamed = Microprogramari del dispositiu
 desktop-updates-firmware-current = Aquest dispositiu ja està actualitzat.
 desktop-updates-firmware-no-download = Aquesta actualització no es pot baixar.
-desktop-apps-folder-title = Tria una carpeta per a l'aplicació

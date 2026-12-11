@@ -389,3 +389,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Ji veikia smėlio dėžėje. Visa prieiga panaikina smėlio dėžę.
 settings-apps-full-access-give = Suteikti visą prieigą
+settings-apps-folder-title = Pasirinkite aplanką programai

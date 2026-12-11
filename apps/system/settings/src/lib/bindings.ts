@@ -121,7 +121,8 @@ export const commands = {
 	}, options?: CallOptions) => invoke<PluggedDrive[]>("apps_drives_plugged", params, options),
 	appsFolderAdd: (params: {
 		app: string,
-	}, options?: CallOptions) => invoke<boolean>("apps_folder_add", params, options),
+		folder: string,
+	}, options?: CallOptions) => invoke<null>("apps_folder_add", params, options),
 	appsFolderRemove: (params: {
 		app: string,
 		folder: string,
@@ -479,7 +480,6 @@ export const commands = {
 	penDevices: (options?: CallOptions) => invoke<PenDevice[]>("pen_devices", {}, options),
 	penNotesInstalled: (options?: CallOptions) => invoke<boolean>("pen_notes_installed", {}, options),
 	policy: (options?: CallOptions) => invoke<Policy>("policy", {}, options),
-	postChooseFolder: (options?: CallOptions) => invoke<string | null>("post_choose_folder", {}, options),
 	postGetLocalsend: (options?: CallOptions) => invoke<null>("post_get_localsend", {}, options),
 	postStartPairing: (options?: CallOptions) => invoke<string>("post_start_pairing", {}, options),
 	postState: (options?: CallOptions) => invoke<PostState>("post_state", {}, options),
@@ -647,13 +647,14 @@ export const commands = {
 	soundCustomChoose: (params: {
 		name: string,
 	}, options?: CallOptions) => invoke<null>("sound_custom_choose", params, options),
-	soundCustomChooseSet: (params: {
-		names: string[],
-	}, options?: CallOptions) => invoke<SoundSet | null>("sound_custom_choose_set", params, options),
 	soundCustomReset: (params: {
 		name: string,
 	}, options?: CallOptions) => invoke<null>("sound_custom_reset", params, options),
 	soundCustomResetAll: (options?: CallOptions) => invoke<null>("sound_custom_reset_all", {}, options),
+	soundCustomUseSet: (params: {
+		folder: string,
+		names: string[],
+	}, options?: CallOptions) => invoke<SoundSet>("sound_custom_use_set", params, options),
 	soundMeter: (params: {
 		enabled: boolean,
 	}, options?: CallOptions) => invoke<null>("sound_meter", params, options),

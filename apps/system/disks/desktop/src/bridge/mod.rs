@@ -375,9 +375,6 @@ fn register_drives(window: SabineWindow, state: &State) -> SabineWindow {
             "disks_image_folder",
             |Empty {}| Ok(images::default_folder()),
         )
-        .with_async("disks_image_choose_folder", state, |state, Empty {}| async move {
-            state.imaging.choose_folder().await
-        })
         .with_async(
             "disks_image_create",
             state,

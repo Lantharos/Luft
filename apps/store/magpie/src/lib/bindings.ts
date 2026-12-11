@@ -8,7 +8,6 @@ export const commands = {
 		paths: string[],
 	}, options?: CallOptions) => invoke<Tags[]>("audio_tags", params, options),
 	chooseFile: (options?: CallOptions) => invoke<string | null>("choose_file", {}, options),
-	chooseFolder: (options?: CallOptions) => invoke<string | null>("choose_folder", {}, options),
 	decodeImage: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<Pixels>("decode_image", params, options),

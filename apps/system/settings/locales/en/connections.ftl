@@ -526,3 +526,4 @@ settings-bluetooth-windows-more = { $count ->
 
 settings-network-wifi-off = Wi‑Fi is off
 settings-network-not-connected = Not connected
+settings-post-choose-folder = Save Received Files In

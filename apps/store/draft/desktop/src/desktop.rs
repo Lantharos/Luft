@@ -50,18 +50,6 @@ pub async fn choose_files(Open { folder }: Open) -> Result<Vec<String>, String> 
     .map(paths)
 }
 
-pub async fn choose_folder(Open { folder }: Open) -> Result<Option<String>, String> {
-    FileChooser {
-        title: &t!(L10N, "draft-dialog-open-folder"),
-        directory: true,
-        current_folder: folder.as_deref(),
-        ..FileChooser::default()
-    }
-    .open()
-    .await
-    .map(|uris| paths(uris).into_iter().next())
-}
-
 pub async fn choose_save(Save { name, folder }: Save) -> Result<Option<String>, String> {
     FileChooser {
         title: &t!(L10N, "draft-dialog-save-as"),

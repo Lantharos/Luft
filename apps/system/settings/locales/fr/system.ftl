@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Elle fonctionne dans un bac à sable. L'accès complet retire le bac à sable.
 settings-apps-full-access-give = Donner l'accès complet
+settings-apps-folder-title = Choisissez un dossier pour l'app

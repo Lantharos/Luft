@@ -383,3 +383,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Tā darbojas smilškastē. Pilna piekļuve noņem smilškasti.
 settings-apps-full-access-give = Piešķirt pilnu piekļuvi
+settings-apps-folder-title = Izvēlieties mapi lietotnei

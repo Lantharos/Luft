@@ -389,3 +389,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Работает в песочнице. Полный доступ убирает песочницу.
 settings-apps-full-access-give = Дать полный доступ
+settings-apps-folder-title = Выберите папку для приложения

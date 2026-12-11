@@ -47,6 +47,7 @@ pub struct Save {
     pub name: String,
     pub title: String,
     pub filter: String,
+    pub folder: Option<PathBuf>,
 }
 
 #[derive(Serialize, Type)]
@@ -62,25 +63,12 @@ pub async fn save(request: Save) -> Result<Option<Saved>, String> {
         return Ok(None);
     }
     let one_file = request.format == Format::Pdf || pages.len() == 1;
-    let file_name = format!("{}.{}", request.name, request.format.extension());
-    let documents = dirs::document_dir();
-    let chooser = FileChooser {
-        title: &request.title,
-        filters: vec![Filter {
-            name: &request.filter,
-            patterns: vec![format!("*.{}", request.format.extension())],
-        }],
-        directory: !one_file,
-        current_name: one_file.then_some(file_name.as_str()),
-        current_folder: documents.as_deref(),
-        ..FileChooser::default()
-    };
-    let chosen = if one_file {
-        chooser.save().await?
+    let target = if one_file {
+        choose_file(&request).await?
     } else {
-        chooser.open().await?.into_iter().next()
+        request.folder.clone()
     };
-    let Some(target) = chosen.and_then(|uri| uri_path(&uri)) else {
+    let Some(target) = target else {
         return Ok(None);
     };
     let paper = settings::current().paper;
@@ -91,6 +79,24 @@ pub async fn save(request: Save) -> Result<Option<Saved>, String> {
     .await
     .map_err(|error| error.to_string())?
     .map(Some)
+}
+
+async fn choose_file(request: &Save) -> Result<Option<PathBuf>, String> {
+    let file_name = format!("{}.{}", request.name, request.format.extension());
+    let documents = dirs::document_dir();
+    let chosen = FileChooser {
+        title: &request.title,
+        filters: vec![Filter {
+            name: &request.filter,
+            patterns: vec![format!("*.{}", request.format.extension())],
+        }],
+        current_name: Some(&file_name),
+        current_folder: documents.as_deref(),
+        ..FileChooser::default()
+    }
+    .save()
+    .await?;
+    Ok(chosen.and_then(|uri| uri_path(&uri)))
 }
 
 fn progress(done: usize, total: usize) {

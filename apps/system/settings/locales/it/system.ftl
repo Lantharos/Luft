@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Funziona in una sandbox. L'accesso completo la rimuove.
 settings-apps-full-access-give = Dai accesso completo
+settings-apps-folder-title = Scegli una cartella per l'app

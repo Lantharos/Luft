@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Работи в пясъчник. Пълният достъп премахва пясъчника.
 settings-apps-full-access-give = Даване на пълен достъп
+settings-apps-folder-title = Изберете папка за приложението

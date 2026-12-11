@@ -1,8 +1,6 @@
 use luft_app::identity::permissions::{
     self, BUS, CAMERA, DEVICES, DOWNLOADS, FULL_ACCESS, MICROPHONE, NETWORK, NO, X11, YES,
 };
-use luft_app::portal::FileChooser;
-use luft_app::portal::uri_path;
 use serde::Deserialize;
 use specta::Type;
 use zbus::Connection;
@@ -74,21 +72,6 @@ async fn change(
     edit(&mut values);
     let values: Vec<&str> = values.iter().map(String::as_str).collect();
     permissions::set_values(connection, permission, app, &values).await
-}
-
-/// A folder you pick in the file chooser, or none when you close it.
-pub async fn choose_folder(title: &str) -> Result<Option<String>, String> {
-    let chooser = FileChooser {
-        title,
-        directory: true,
-        ..FileChooser::default()
-    };
-    Ok(chooser
-        .open()
-        .await?
-        .first()
-        .and_then(|uri| uri_path(uri))
-        .map(|folder| folder.display().to_string()))
 }
 
 pub async fn set_switch(

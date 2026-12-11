@@ -212,4 +212,3 @@ desktop-updates-already-installing = Веќе се инсталира нешто
 desktop-updates-firmware-unnamed = Фирмвер на уредот
 desktop-updates-firmware-current = Овој уред е веќе ажуриран.
 desktop-updates-firmware-no-download = Ова ажурирање не може да се преземе.
-desktop-apps-folder-title = Изберете папка за апликацијата

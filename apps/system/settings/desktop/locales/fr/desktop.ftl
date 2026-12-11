@@ -212,4 +212,3 @@ desktop-updates-already-installing = Une installation est déjà en cours.
 desktop-updates-firmware-unnamed = Micrologiciel de l’appareil
 desktop-updates-firmware-current = Cet appareil est déjà à jour.
 desktop-updates-firmware-no-download = Impossible de télécharger cette mise à jour.
-desktop-apps-folder-title = Choisissez un dossier pour l'app

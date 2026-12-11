@@ -383,3 +383,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Radi u sandboxu. Potpuni pristup uklanja sandbox.
 settings-apps-full-access-give = Daj potpuni pristup
+settings-apps-folder-title = Odaberite mapu za aplikaciju

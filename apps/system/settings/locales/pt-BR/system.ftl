@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Ele roda em um ambiente isolado. O acesso total tira o isolamento.
 settings-apps-full-access-give = Dar acesso total
+settings-apps-folder-title = Escolha uma pasta para o app

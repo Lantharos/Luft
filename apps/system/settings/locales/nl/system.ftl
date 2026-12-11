@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = De app draait in een sandbox. Volledige toegang haalt de sandbox weg.
 settings-apps-full-access-give = Volledige toegang geven
+settings-apps-folder-title = Kies een map voor de app

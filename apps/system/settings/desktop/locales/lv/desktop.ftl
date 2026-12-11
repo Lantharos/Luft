@@ -212,4 +212,3 @@ desktop-updates-already-installing = Kaut kas jau tiek instalēts.
 desktop-updates-firmware-unnamed = Ierīces aparātprogrammatūra
 desktop-updates-firmware-current = Šī ierīce jau ir atjaunināta.
 desktop-updates-firmware-no-download = Šo atjauninājumu nevar lejupielādēt.
-desktop-apps-folder-title = Izvēlieties mapi lietotnei

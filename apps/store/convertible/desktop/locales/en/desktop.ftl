@@ -17,5 +17,4 @@ preview-superseded = The preview was replaced by a newer one.
 failure-no-cache = There's no cache folder.
 failure-no-answer = The media system didn't answer.
 dialog-open = Open
-dialog-choose-folder = Choose a Folder
 failure-pdf-letter = The PDF font has no "{ $letter }". Convert this text to HTML instead.

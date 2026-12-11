@@ -1,7 +1,6 @@
 ## File dialogs
 
 magpie-dialog-open = Open
-magpie-dialog-open-folder = Open Folder
 # The kinds of files offered in the Open dialog
 magpie-dialog-filter = Photos, videos, music, documents and fonts
 

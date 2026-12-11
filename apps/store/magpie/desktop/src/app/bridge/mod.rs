@@ -3,7 +3,7 @@ mod params;
 use std::path::Path as FilePath;
 
 use gio::prelude::*;
-use luft_app::portal::{self, FileChooser, Filter};
+use luft_app::portal::{self, Filter};
 use luft_app::{Activation, Commands, Empty, file_manager, share};
 use luft_i18n::t;
 use sabine::SabineWindow;
@@ -38,15 +38,6 @@ fn register_app(window: SabineWindow, state: &MagpieState) -> SabineWindow {
                 patterns: kinds::patterns(),
             };
             let chosen = portal::open_file(&t!(L10N, "magpie-dialog-open"), filter).await?;
-            Ok(chosen.and_then(|uri| gio::File::for_uri(&uri).path()))
-        })
-        .command_async("choose_folder", |Empty {}| async {
-            let chooser = FileChooser {
-                title: &t!(L10N, "magpie-dialog-open-folder"),
-                directory: true,
-                ..FileChooser::default()
-            };
-            let chosen = chooser.open().await?.into_iter().next();
             Ok(chosen.and_then(|uri| gio::File::for_uri(&uri).path()))
         })
         .command("places", |Empty {}| Ok(folder::places()))

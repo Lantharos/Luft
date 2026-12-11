@@ -212,4 +212,3 @@ desktop-updates-already-installing = Se instalează deja altceva.
 desktop-updates-firmware-unnamed = Firmware-ul dispozitivului
 desktop-updates-firmware-current = Acest dispozitiv este deja actualizat.
 desktop-updates-firmware-no-download = Această actualizare nu poate fi descărcată.
-desktop-apps-folder-title = Alege un dosar pentru aplicație

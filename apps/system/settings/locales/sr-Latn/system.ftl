@@ -383,3 +383,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Radi u sendboksu. Pun pristup uklanja sendboks.
 settings-apps-full-access-give = Daj pun pristup
+settings-apps-folder-title = Izaberite fasciklu za aplikaciju

@@ -1,3 +1,5 @@
+import { files } from '@lantharos/sabine';
+import { t } from '@luft/i18n';
 import { errorText } from '@luft/ui';
 import { commands, events } from '#lib/bindings.js';
 import type { AppAccess, GivenDrive, PluggedDrive, SandboxDevice, SandboxSwitch, Switchable } from '#lib/bindings.js';
@@ -37,7 +39,11 @@ export class Permissions {
 
 	forgetPasswords = (app: AppAccess) => this.run(() => commands.appsPasswordsForget({ app: app.id }));
 
-	addFolder = (app: AppAccess) => this.run(() => commands.appsFolderAdd({ app: app.id }));
+	addFolder = (app: AppAccess) =>
+		this.run(async () => {
+			const folder = await files.chooseFolder({ title: t('settings-apps-folder-title') });
+			if (folder) await commands.appsFolderAdd({ app: app.id, folder });
+		});
 
 	removeFolder = (app: AppAccess, folder: string) => this.run(() => commands.appsFolderRemove({ app: app.id, folder }));
 

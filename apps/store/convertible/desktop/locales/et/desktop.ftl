@@ -7,4 +7,3 @@ failure-no-preview = Sellist tüüpi faili jaoks pole eelvaadet.
 preview-superseded = See eelvaade on asendatud uuemaga.
 failure-no-cache = Puhverdatud andmete kausta pole.
 dialog-open = Ava
-dialog-choose-folder = Vali kaust

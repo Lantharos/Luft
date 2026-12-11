@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Se toimii hiekkalaatikossa. Täysi käyttöoikeus poistaa hiekkalaatikon.
 settings-apps-full-access-give = Anna täysi käyttöoikeus
+settings-apps-folder-title = Valitse kansio sovellukselle

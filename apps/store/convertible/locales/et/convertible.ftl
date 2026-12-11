@@ -86,3 +86,4 @@ option-target-unit = Ühik
 option-target-none = Piirangut pole
 option-target-size = Paki kindla suurusega failiks
 edit-pause = Peata
+dialog-choose-folder = Vali kaust

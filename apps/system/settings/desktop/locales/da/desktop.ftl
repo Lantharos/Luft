@@ -212,4 +212,3 @@ desktop-updates-already-installing = Der installeres allerede noget.
 desktop-updates-firmware-unnamed = Enhedsfirmware
 desktop-updates-firmware-current = Denne enhed er allerede opdateret.
 desktop-updates-firmware-no-download = Denne opdatering kan ikke hentes.
-desktop-apps-folder-title = Vælg en mappe til appen

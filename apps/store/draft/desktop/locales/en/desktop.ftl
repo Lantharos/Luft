@@ -1,7 +1,6 @@
 ## File dialogs
 
 draft-dialog-open = Open
-draft-dialog-open-folder = Open Folder
 draft-dialog-save-as = Save As
 
 ## Problems saving and starting

@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Den kjører i en sandkasse. Full tilgang fjerner sandkassen.
 settings-apps-full-access-give = Gi full tilgang
+settings-apps-folder-title = Velg en mappe for appen

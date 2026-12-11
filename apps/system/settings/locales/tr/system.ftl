@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Korumalı alanda çalışıyor. Tam erişim korumalı alanı kaldırır.
 settings-apps-full-access-give = Tam erişim ver
+settings-apps-folder-title = Uygulama için bir klasör seçin

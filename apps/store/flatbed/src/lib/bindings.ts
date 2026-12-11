@@ -42,6 +42,7 @@ export const commands = {
 		name: string,
 		title: string,
 		filter: string,
+		folder?: string | null,
 	}, options?: CallOptions) => invoke<Saved | null>("save", params, options),
 	scanCancel: (options?: CallOptions) => invoke<null>("scan_cancel", {}, options),
 	scanStart: (params: {

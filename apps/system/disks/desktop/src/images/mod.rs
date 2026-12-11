@@ -9,7 +9,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use luft_app::Events;
-use luft_app::portal::{self, FileChooser, Filter};
+use luft_app::portal::{self, Filter};
 use parking_lot::Mutex;
 use serde::Serialize;
 use zbus::OwnedObjectPath;
@@ -98,21 +98,6 @@ impl Imaging {
                 size,
             },
         )
-    }
-
-    pub async fn choose_folder(&self) -> Result<Option<String>, String> {
-        let title = t!(L10N, "disks-image-choose-folder");
-        let chosen = FileChooser {
-            title: &title,
-            directory: true,
-            ..FileChooser::default()
-        }
-        .open()
-        .await?;
-        Ok(chosen
-            .first()
-            .and_then(|uri| portal::uri_path(uri))
-            .map(|path| path.to_string_lossy().into_owned()))
     }
 
     pub async fn choose(&self) -> Result<Option<ChosenImage>, String> {

@@ -213,3 +213,4 @@ unsupported-fonts-body = Web fonts convert freely, but this would redraw every g
 close-title = Stop the jobs still running?
 close-body = Nothing they were writing is kept.
 close-action = Stop and close
+dialog-choose-folder = Choose a Folder

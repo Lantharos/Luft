@@ -395,3 +395,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Taħdem f'sandbox. L-aċċess sħiħ ineħħi s-sandbox.
 settings-apps-full-access-give = Agħti aċċess sħiħ
+settings-apps-folder-title = Agħżel folder għall-app

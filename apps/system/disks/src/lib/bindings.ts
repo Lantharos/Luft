@@ -50,7 +50,6 @@ export const commands = {
 	}, options?: CallOptions) => invoke<Outcome<number>>("disks_grow_system", params, options),
 	disksImageCancel: (options?: CallOptions) => invoke<null>("disks_image_cancel", {}, options),
 	disksImageChoose: (options?: CallOptions) => invoke<ChosenImage | null>("disks_image_choose", {}, options),
-	disksImageChooseFolder: (options?: CallOptions) => invoke<string | null>("disks_image_choose_folder", {}, options),
 	disksImageCreate: (params: {
 		block: string,
 		path: string,

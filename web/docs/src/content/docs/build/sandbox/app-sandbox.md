@@ -33,7 +33,7 @@ The desktop portal and the sandbox's launcher hand such files over through the d
 
 A drag or a copy from Rover, Luft's other apps or Kestrel also offers the document portal's file transfer, as it does for a Flatpak. GTK 3 and 4, Qt 6.12 and later, and Chromium 151 and later look for it in a sandbox. Only when the app asks does the source register the files with the portal and hand the app a key, which works once and is traded for the files. Files you can change arrive writable. Toolkits that don't look for it get only paths, which they can't open.
 
-Luft's own Sabine apps run outside a sandbox but hold themselves to their declaration, so the portals hand them real paths. Each path the app can't open itself is brought within reach through the document portal: `luft_app::portal::FileChooser` does this for file dialogs, Sabine for drops and for what `app.takeOpenUrls` returns, and `luft_app::Activation::paths_within_reach` for apps that read their command line. A folder always goes through the portal, since nothing shows whether the app may change it.
+Luft's own Sabine apps run outside a sandbox but hold themselves to their declaration, so the portals hand them real paths. Each path the app can't open itself is brought within reach through the document portal: `luft_app::portal::FileChooser` does this for file dialogs, Sabine for folders picked with `files.chooseFolder()`, for drops and for what `app.takeOpenUrls` returns, and `luft_app::Activation::paths_within_reach` for apps that read their command line. A folder always goes through the portal, since nothing shows whether the app may change it.
 
 ## Connections
 

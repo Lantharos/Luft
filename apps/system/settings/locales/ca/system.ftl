@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Funciona en un entorn aïllat. L'accés complet elimina l'entorn aïllat.
 settings-apps-full-access-give = Dona accés complet
+settings-apps-folder-title = Tria una carpeta per a l'aplicació

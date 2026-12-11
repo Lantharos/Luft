@@ -389,3 +389,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Běží v sandboxu. Plný přístup sandbox odstraní.
 settings-apps-full-access-give = Udělit plný přístup
+settings-apps-folder-title = Vyberte složku pro aplikaci

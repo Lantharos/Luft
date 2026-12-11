@@ -170,15 +170,6 @@ fn register_files(window: SabineWindow, context: &AppContext) -> SabineWindow {
             })
             .await
         })
-        .command_async("choose_folder", |Empty {}| async {
-            let title = t!(L10N, "dialog-choose-folder");
-            chosen_paths(FileChooser {
-                title: &title,
-                directory: true,
-                ..FileChooser::default()
-            })
-            .await
-        })
         .command_async("show_in_folder", |Handoff { path, token }| async move {
             file_manager::show_in_folder(Path::new(&path), token.as_deref()).await
         })

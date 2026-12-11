@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use gio::glib;
 use gio::prelude::*;
 use luft_app::Empty;
-use luft_app::portal::{self, FileChooser, Filter};
+use luft_app::portal::{self, Filter};
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -27,7 +27,8 @@ pub struct Sound {
 }
 
 #[derive(Deserialize, Type)]
-pub struct Sounds {
+pub struct SoundFolder {
+    folder: PathBuf,
     names: Vec<String>,
 }
 
@@ -148,17 +149,8 @@ fn named_files(folder: &Path, names: &[String]) -> Vec<(String, PathBuf)> {
     found.into_iter().collect()
 }
 
-pub async fn choose_set(Sounds { names }: Sounds) -> Result<Option<SoundSet>, String> {
-    let title = t!(L10N, "desktop-sound-set-choose-title");
-    let chooser = FileChooser {
-        title: &title,
-        directory: true,
-        ..FileChooser::default()
-    };
-    let Some(uri) = chooser.open().await?.into_iter().next() else {
-        return Ok(None);
-    };
-    let found = named_files(&local_path(&uri)?, &names);
+pub async fn use_set(SoundFolder { folder, names }: SoundFolder) -> Result<SoundSet, String> {
+    let found = named_files(&folder, &names);
     if found.is_empty() {
         return Err(t!(L10N, "desktop-sound-set-empty"));
     }
@@ -180,10 +172,10 @@ pub async fn choose_set(Sounds { names }: Sounds) -> Result<Option<SoundSet>, St
     }
     remember(|custom| *custom = copies)?;
     skipped.sort();
-    Ok(Some(SoundSet {
+    Ok(SoundSet {
         used: usable_files.len() as u32,
         skipped,
-    }))
+    })
 }
 
 pub fn reset(Sound { name }: Sound) -> Result<(), String> {

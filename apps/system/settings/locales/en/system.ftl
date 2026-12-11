@@ -619,3 +619,4 @@ settings-erase-explanation = Every account, file and app on this computer is rem
 settings-erase-cancel = Cancel
 # Button, verb: erases the computer after asking for an administrator's password
 settings-erase-confirm = Erase
+settings-apps-folder-title = Choose a folder for the app

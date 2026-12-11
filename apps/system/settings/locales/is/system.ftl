@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Það keyrir í sandkassa. Fullur aðgangur tekur sandkassann burt.
 settings-apps-full-access-give = Veita fullan aðgang
+settings-apps-folder-title = Veldu möppu fyrir forritið

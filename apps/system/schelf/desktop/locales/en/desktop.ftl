@@ -9,7 +9,6 @@ desktop-window-closed = This window has already closed.
 
 ## Choosing a file or folder for an app
 
-desktop-choose-folder = Choose a folder
 desktop-choose-icon = Choose an icon
 desktop-choose-symbolic-icon = Choose a symbolic icon
 # Kinds of file to choose from

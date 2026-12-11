@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { files } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
 	import { untrack } from 'svelte';
 	import { Dialog, TextField } from '@luft/ui';
@@ -24,7 +25,7 @@
 	});
 
 	async function change() {
-		const chosen = await commands.disksImageChooseFolder().catch((caught) => (disks.fail(caught), null));
+		const chosen = await files.chooseFolder({ title: t('disks-image-choose-folder'), from: folder || undefined }).catch((caught) => (disks.fail(caught), null));
 		if (chosen) folder = chosen;
 	}
 

@@ -14,9 +14,6 @@ export const commands = {
 	chooseFiles: (params: {
 		folder?: string | null,
 	}, options?: CallOptions) => invoke<string[]>("choose_files", params, options),
-	chooseFolder: (params: {
-		folder?: string | null,
-	}, options?: CallOptions) => invoke<string | null>("choose_folder", params, options),
 	chooseSave: (params: {
 		name: string,
 		folder?: string | null,

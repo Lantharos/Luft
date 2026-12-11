@@ -474,3 +474,4 @@ disks-luft-move = { $stage ->
    *[moving] Luft is moving
 }
 disks-luft-move-meanwhile = You can keep using the computer meanwhile.
+disks-image-choose-folder = Choose a folder

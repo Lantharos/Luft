@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { files } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
 	import { selectionPill } from '@luft/ui';
 	import FileText from '@luft/symbols/icons/file-text';
@@ -6,7 +7,6 @@
 	import FolderOpen from '@luft/symbols/icons/folder-open';
 	import Image from '@luft/symbols/icons/image';
 	import Music from '@luft/symbols/icons/music';
-	import { commands } from '#lib/bindings.js';
 	import type { Place } from '#lib/bindings.js';
 	import { library } from '#lib/library/library.svelte.js';
 	import { placeName } from '#lib/library/places.js';
@@ -14,7 +14,7 @@
 	const ICONS: Record<Place, typeof Image> = { pictures: Image, videos: Film, music: Music, documents: FileText };
 
 	async function openFolder() {
-		const folder = await commands.chooseFolder({ timeoutMs: 24 * 60 * 60 * 1000 }).catch(() => null);
+		const folder = await files.chooseFolder({ title: t('magpie-dialog-open-folder'), from: library.folder ?? undefined }).catch(() => null);
 		if (folder) await library.browse(folder);
 	}
 </script>

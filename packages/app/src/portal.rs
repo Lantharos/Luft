@@ -54,7 +54,6 @@ pub struct FileChooser<'a> {
     pub title: &'a str,
     pub filters: Vec<Filter<'a>>,
     pub multiple: bool,
-    pub directory: bool,
     pub current_name: Option<&'a str>,
     pub current_folder: Option<&'a Path>,
 }
@@ -73,7 +72,6 @@ impl FileChooser<'_> {
         let mut options = HashMap::new();
         options.insert("handle_token", Variant::from(token.to_owned()));
         options.insert("multiple", Variant::from(self.multiple));
-        options.insert("directory", Variant::from(self.directory));
         if !self.filters.is_empty() {
             let filters: Vec<(&str, Vec<(u32, String)>)> = self
                 .filters

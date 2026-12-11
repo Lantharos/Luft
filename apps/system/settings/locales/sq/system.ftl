@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Punon në një kuti izolimi. Qasja e plotë e heq kutinë e izolimit.
 settings-apps-full-access-give = Jep qasje të plotë
+settings-apps-folder-title = Zgjidhni një dosje për aplikacionin

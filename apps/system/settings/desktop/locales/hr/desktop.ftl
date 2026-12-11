@@ -219,4 +219,3 @@ desktop-updates-already-installing = Nešto se već instalira.
 desktop-updates-firmware-unnamed = Firmver uređaja
 desktop-updates-firmware-current = Ovaj je uređaj već ažuran.
 desktop-updates-firmware-no-download = Ovo ažuriranje nije moguće preuzeti.
-desktop-apps-folder-title = Odaberite mapu za aplikaciju

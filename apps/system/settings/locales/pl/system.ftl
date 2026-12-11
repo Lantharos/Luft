@@ -389,3 +389,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Działa w piaskownicy. Pełny dostęp usuwa piaskownicę.
 settings-apps-full-access-give = Daj pełny dostęp
+settings-apps-folder-title = Wybierz folder dla aplikacji

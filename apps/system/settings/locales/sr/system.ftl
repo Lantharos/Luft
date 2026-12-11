@@ -383,3 +383,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Ради у сендбоксу. Пун приступ уклања сендбокс.
 settings-apps-full-access-give = Дај пун приступ
+settings-apps-folder-title = Изаберите фасциклу за апликацију

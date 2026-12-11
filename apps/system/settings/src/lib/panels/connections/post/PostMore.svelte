@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { files } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
 	import { basename, Row, Section, Switch } from '@luft/ui';
-	import { commands } from '#lib/bindings.js';
 	import NameDialog from './NameDialog.svelte';
 	import type { Post } from './post.svelte';
 
@@ -12,7 +12,7 @@
 	let values = $derived(post.settings.values);
 
 	async function chooseFolder() {
-		const folder = await commands.postChooseFolder();
+		const folder = await files.chooseFolder({ title: t('settings-post-choose-folder'), from: post.info?.folder });
 		if (folder) await post.settings.set('folder', folder);
 	}
 </script>

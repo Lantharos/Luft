@@ -212,4 +212,3 @@ desktop-updates-already-installing = Ήδη γίνεται εγκατάστασ�
 desktop-updates-firmware-unnamed = Υλικολογισμικό συσκευής
 desktop-updates-firmware-current = Αυτή η συσκευή είναι ήδη ενημερωμένη.
 desktop-updates-firmware-no-download = Δεν είναι δυνατή η λήψη αυτής της ενημέρωσης.
-desktop-apps-folder-title = Επιλέξτε φάκελο για την εφαρμογή

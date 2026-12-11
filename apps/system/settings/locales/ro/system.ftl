@@ -383,3 +383,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Rulează într-un sandbox. Accesul complet elimină sandboxul.
 settings-apps-full-access-give = Acordă acces complet
+settings-apps-folder-title = Alege un dosar pentru aplicație

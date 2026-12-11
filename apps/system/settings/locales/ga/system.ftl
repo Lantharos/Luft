@@ -395,3 +395,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Ritheann sé i mbosca gainimh. Baineann lánrochtain an bosca gainimh.
 settings-apps-full-access-give = Tabhair lánrochtain
+settings-apps-folder-title = Roghnaigh fillteán don aip

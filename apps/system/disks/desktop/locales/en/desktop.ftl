@@ -67,7 +67,6 @@ disks-recovery-explanation =
 
 disks-image-exists = A file with that name is already there
 # Title of the dialog for picking where to save a disk image
-disks-image-choose-folder = Choose a folder
 # The kind of files the file dialog shows
 disks-image-filter = Disk images
 # Title of the dialog for picking a disk image to write

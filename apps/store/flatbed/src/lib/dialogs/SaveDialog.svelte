@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { files } from '@lantharos/sabine';
 	import { i18n, t } from '@luft/i18n';
 	import { activationToken, Dialog, errorText, ProgressBar, Row, Segmented, Select, Switch, TextField } from '@luft/ui';
 	import { commands, type Format, type PaperSize, type Saved } from '#lib/bindings.js';
@@ -30,6 +31,8 @@
 
 	async function save() {
 		problem = '';
+		const folder = several ? await files.chooseFolder({ title: t('save-folder-title') }) : null;
+		if (several && !folder) return;
 		flatbed.saving = 0;
 		try {
 			saved = await commands.save(
@@ -37,8 +40,9 @@
 					format,
 					searchable: canRead && searchable,
 					name: name.trim() || t('save-fallback-name'),
-					title: several ? t('save-folder-title') : t('save-title'),
-					filter: t(FILTERS[format])
+					title: t('save-title'),
+					filter: t(FILTERS[format]),
+					folder
 				},
 				{ timeoutMs: 24 * 60 * 60 * 1000 }
 			);

@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Εκτελείται σε περιβάλλον απομόνωσης. Η πλήρης πρόσβαση το καταργεί.
 settings-apps-full-access-give = Παροχή πλήρους πρόσβασης
+settings-apps-folder-title = Επιλέξτε φάκελο για την εφαρμογή

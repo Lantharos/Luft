@@ -20,7 +20,6 @@ pub fn register(window: SabineWindow, state: &DraftState) -> SabineWindow {
         .command("file_stat", files::stat)
         .command("file_encoding", encoding::detect)
         .command_async("choose_files", desktop::choose_files)
-        .command_async("choose_folder", desktop::choose_folder)
         .command_async("choose_save", desktop::choose_save)
         .command_async("show_in_folder", desktop::show_in_folder)
         .command_async("open_link", desktop::open_link)

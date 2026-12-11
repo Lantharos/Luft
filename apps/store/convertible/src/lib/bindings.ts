@@ -6,7 +6,6 @@ export const commands = {
 	appState: (options?: CallOptions) => invoke<AppState>("app_state", {}, options),
 	capabilities: (options?: CallOptions) => invoke<Capabilities>("capabilities", {}, options),
 	chooseFiles: (options?: CallOptions) => invoke<string[]>("choose_files", {}, options),
-	chooseFolder: (options?: CallOptions) => invoke<string[]>("choose_folder", {}, options),
 	describeFiles: (params: {
 		paths: string[],
 	}, options?: CallOptions) => invoke<FileEntry[]>("describe_files", params, options),

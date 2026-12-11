@@ -215,3 +215,4 @@ draft-encoding-korean = Korean ({ $code })
 # $path is where the file is
 draft-error-read = Couldn't read { $path }
 draft-error-not-text = This file doesn’t contain text
+draft-dialog-open-folder = Open Folder

@@ -1,15 +1,9 @@
-use std::path::PathBuf;
-
 use luft_app::dbus::{self, failed};
-use luft_app::portal::{self, FileChooser};
 use luft_app::{Commands, Empty};
-use luft_i18n::t;
 use sabine::SabineWindow;
 use serde::Serialize;
 use specta::Type;
 use zbus::Proxy;
-
-use crate::L10N;
 
 const NAME: &str = "com.lantharos.Kestrel.Post";
 const LOCALSEND: &str = "https://localsend.org";
@@ -35,25 +29,9 @@ async fn state(Empty {}: Empty) -> Result<PostState, String> {
     })
 }
 
-async fn choose_folder(Empty {}: Empty) -> Result<Option<String>, String> {
-    let title = t!(L10N, "desktop-post-choose-folder");
-    let chosen = FileChooser {
-        title: &title,
-        directory: true,
-        ..FileChooser::default()
-    }
-    .open()
-    .await?;
-    Ok(chosen
-        .first()
-        .and_then(|uri| portal::uri_path(uri))
-        .map(|path: PathBuf| path.to_string_lossy().into_owned()))
-}
-
 pub fn register(window: SabineWindow) -> SabineWindow {
     window
         .command_async("post_state", state)
-        .command_async("post_choose_folder", choose_folder)
         .command_async("post_start_pairing", |Empty {}| async move {
             post()
                 .await?

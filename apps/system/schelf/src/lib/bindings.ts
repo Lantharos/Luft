@@ -127,7 +127,8 @@ export const commands = {
 	}, options?: CallOptions) => invoke<InstallState>("install_state", params, options),
 	libraryAddFolder: (params: {
 		id: string,
-	}, options?: CallOptions) => invoke<boolean | null>("library_add_folder", params, options),
+		folder: string,
+	}, options?: CallOptions) => invoke<boolean>("library_add_folder", params, options),
 	libraryChooseIcon: (params: {
 		desktop: string,
 	}, options?: CallOptions) => invoke<boolean>("library_choose_icon", params, options),

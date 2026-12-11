@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { files } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
 	import { bytes, Dialog, errorText, Row } from '@luft/ui';
 	import { commands, type GivenDrive, type InstalledApp, type Places, type PluggedDrive } from '#lib/bindings.js';
@@ -25,6 +26,11 @@
 	}
 
 	$effect(read);
+
+	async function addFolder() {
+		const folder = await files.chooseFolder({ title: t('app-places-choose-folder') });
+		return folder ? commands.libraryAddFolder({ id: app.id, folder }, SLOW) : null;
+	}
 
 	async function change(work: () => Promise<boolean | null | void>) {
 		busy = true;
@@ -74,7 +80,7 @@
 				</Row>
 			{/each}
 			<Row title={t('app-places-folders')} description={t('app-places-folders-description')}>
-				<button type="button" class="button" disabled={busy} onclick={() => change(() => commands.libraryAddFolder({ id: app.id }, SLOW))}>
+				<button type="button" class="button" disabled={busy} onclick={() => change(addFolder)}>
 					{t('app-places-add-folder')}
 				</button>
 			</Row>

@@ -377,3 +377,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Homokozóban fut. A teljes hozzáférés megszünteti a homokozót.
 settings-apps-full-access-give = Teljes hozzáférés megadása
+settings-apps-folder-title = Válassz mappát az alkalmazásnak

@@ -47,7 +47,7 @@ window
 
 `with` also passes a shared context such as `Events` or the app's state. `command_async` and `with_async` take async functions, awaited on Sabine's runtime, and anything that waits on D-Bus belongs there. `spawn` runs background work on the same runtime, and `block_on` waits on it from a thread of the app's own.
 
-Sandboxed apps only see the files they're given. `Activation::paths_within_reach` and the file chooser in `luft_app::portal` hand back paths the app can open, through the document portal, for the files it was opened with or the person picked.
+Sandboxed apps only see the files they're given. `Activation::paths_within_reach` and the file chooser in `luft_app::portal` hand back paths the app can open, through the document portal, for the files it was opened with or the person picked. Pages ask for a folder with Sabine's `files.chooseFolder()`, which does the same.
 
 
 ### Glass

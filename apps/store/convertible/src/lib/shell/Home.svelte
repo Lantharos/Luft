@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { files } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
 	import { commands } from '#lib/bindings.js';
 	import { session } from '#lib/state/session.svelte.js';
@@ -14,7 +15,8 @@
 	}
 
 	async function chooseFolder() {
-		await session.open(await commands.chooseFolder());
+		const folder = await files.chooseFolder({ title: t('dialog-choose-folder') });
+		if (folder) await session.open([folder]);
 	}
 </script>
 

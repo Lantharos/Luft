@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { files } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
 	import Play from '@luft/symbols/icons/play';
 	import RotateCcw from '@luft/symbols/icons/rotate-ccw';
@@ -34,8 +35,9 @@
 
 	const chooseSet = () =>
 		pick(SET, async () => {
-			const set = await commands.soundCustomChooseSet({ names });
-			if (!set) return;
+			const folder = await files.chooseFolder({ title: t('settings-sound-set-choose-title') });
+			if (!folder) return;
+			const set = await commands.soundCustomUseSet({ folder, names });
 			outcome = t('settings-sound-set-used', { count: set.used });
 			if (set.skipped.length) outcome += ` ${t('settings-sound-set-skipped', { files: set.skipped.join(', ') })}`;
 		});

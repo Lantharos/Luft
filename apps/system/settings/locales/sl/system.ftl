@@ -389,3 +389,4 @@ settings-apps-services-count = { $count ->
 }
 settings-apps-full-access-off = Deluje v peskovniku. Polni dostop odstrani peskovnik.
 settings-apps-full-access-give = Dovoli polni dostop
+settings-apps-folder-title = Izberite mapo za aplikacijo

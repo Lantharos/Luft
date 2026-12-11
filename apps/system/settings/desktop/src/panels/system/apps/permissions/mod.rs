@@ -13,14 +13,12 @@ use luft_app::identity::permissions::{
     YES,
 };
 use luft_app::{Commands, Empty, Events};
-use luft_i18n::t;
 use luft_software::apps::places::{self, Access, DriveTarget, GivenDrive, PluggedDrive};
 use luft_software::apps::{appimage, flatpak};
 use sabine::SabineWindow;
 use serde::{Deserialize, Serialize};
 use zbus::Connection;
 
-use crate::L10N;
 use grants::{SWITCHES, Switchable};
 use passwords::Remembered;
 use sandbox::{SandboxDevice, SandboxSwitch};
@@ -237,12 +235,8 @@ async fn forget_passwords(AppTarget { app }: AppTarget) -> Result<(), String> {
         .map_err(explain)
 }
 
-async fn add_folder(AppTarget { app }: AppTarget) -> Result<bool, String> {
-    let Some(folder) = sandbox::choose_folder(&t!(L10N, "desktop-apps-folder-title")).await? else {
-        return Ok(false);
-    };
-    places::give_folder(dbus::session().await?, &app, &folder, Access::ReadWrite).await?;
-    Ok(true)
+async fn add_folder(Folder { app, folder }: Folder) -> Result<(), String> {
+    places::give_folder(dbus::session().await?, &app, &folder, Access::ReadWrite).await
 }
 
 async fn remove_folder(Folder { app, folder }: Folder) -> Result<(), String> {

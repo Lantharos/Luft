@@ -370,3 +370,4 @@ settings-network-firewall-apps-none = Ükski rakendus pole veel luba küsinud
 settings-network-firewall-access-home = Koduvõrgud
 settings-network-firewall-access-anywhere = Kõik võrgud
 settings-network-firewall-access-blocked = Pole lubatud
+settings-post-choose-folder = Salvesta vastuvõetud failid kausta

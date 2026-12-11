@@ -1,5 +1,5 @@
-import { appWindow, events as sabineEvents } from '@lantharos/sabine';
-import { i18n } from '@luft/i18n';
+import { appWindow, files, events as sabineEvents } from '@lantharos/sabine';
+import { i18n, t } from '@luft/i18n';
 import { appearance, PaletteState } from '@luft/ui';
 import { tick } from 'svelte';
 import { commands, events } from '#lib/bindings.js';
@@ -107,7 +107,7 @@ export class App {
 	}
 
 	async openFolder() {
-		const folder = await commands.chooseFolder({ folder: this.workspace.tree.root ?? this.workspace.home }, CHOOSER).catch(() => null);
+		const folder = await files.chooseFolder({ title: t('draft-dialog-open-folder'), from: this.workspace.tree.root ?? this.workspace.home }).catch(() => null);
 		if (folder) await this.workspace.showFolder(folder);
 	}
 

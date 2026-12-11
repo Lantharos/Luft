@@ -700,3 +700,4 @@ settings-devices-more = More keyboard settings
 
 # Title of the dialog with the less used sound settings
 settings-sound-more = More sound settings
+settings-sound-set-choose-title = Choose a Folder of Sounds

@@ -212,4 +212,3 @@ desktop-updates-already-installing = Já está a ser instalada outra coisa.
 desktop-updates-firmware-unnamed = Firmware do dispositivo
 desktop-updates-firmware-current = Este dispositivo já está atualizado.
 desktop-updates-firmware-no-download = Não é possível transferir esta atualização.
-desktop-apps-folder-title = Escolha uma pasta para a app

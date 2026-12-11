@@ -1,11 +1,7 @@
 use luft_app::dbus;
-use luft_app::portal::{FileChooser, uri_path};
-use luft_i18n::t;
 use luft_software::apps::places::{self, Access, DriveTarget, GivenDrive, PluggedDrive};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-
-use crate::l10n::L10N;
 
 #[derive(Deserialize, Type)]
 pub struct App {
@@ -64,25 +60,10 @@ pub async fn take_drive(target: DriveTarget) -> Result<(), String> {
     places::take_chosen(dbus::session().await?, target).await
 }
 
-/// Gives the app a folder you pick, and says whether it's open.
-pub async fn add_folder(App { id }: App) -> Result<Option<bool>, String> {
-    let title = t!(L10N, "desktop-choose-folder");
-    let chooser = FileChooser {
-        title: &title,
-        directory: true,
-        ..FileChooser::default()
-    };
-    let Some(folder) = chooser.open().await?.first().and_then(|uri| uri_path(uri)) else {
-        return Ok(None);
-    };
-    places::give_folder(
-        dbus::session().await?,
-        &id,
-        &folder.to_string_lossy(),
-        Access::ReadWrite,
-    )
-    .await?;
-    luft_sandbox::running(&id).map(Some)
+/// Gives the app a folder, and says whether it's open.
+pub async fn add_folder(Folder { id, folder }: Folder) -> Result<bool, String> {
+    places::give_folder(dbus::session().await?, &id, &folder, Access::ReadWrite).await?;
+    luft_sandbox::running(&id)
 }
 
 pub async fn remove_folder(Folder { id, folder }: Folder) -> Result<(), String> {

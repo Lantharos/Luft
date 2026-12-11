@@ -5,6 +5,7 @@ mod developer;
 mod extension;
 mod failure;
 mod logs;
+mod machines;
 mod mcp;
 mod org;
 mod output;
@@ -39,6 +40,7 @@ fn run(cli: Cli) -> Outcome {
         Command::Logs(arguments) => logs::run(arguments, output),
         Command::Report { output: path } => report::run(path, output),
         Command::Extension { action } => extension::run(action, output),
+        Command::Machines { action } => machines::run(action, output),
         Command::Mcp => mcp::serve(),
         Command::Completions { shell } => {
             clap_complete::generate(shell, &mut Cli::command(), "luft", &mut std::io::stdout());

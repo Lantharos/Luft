@@ -10,6 +10,7 @@ asks:
   - { ask: luft report, to: logs-and-bug-reports, shared: true }
   - { ask: mcp server, to: ai-agents }
   - { ask: ai agent, to: ai-agents }
+  - { ask: virtual machine from terminal, to: virtual-machines }
 ---
 
 `luft` is Luft's command line. It reads and changes the settings Settings and Customise have, by the names Settings gives them, looks after updates, shows logs, gathers a bug report and helps you build extensions. Run it in [Terminal](/apps/terminal/) or any terminal; `luft --help` and `luft <command> --help` explain every part.
@@ -83,6 +84,29 @@ Some things stay in Settings, where it can explain them properly: online account
 
 See [Writing an extension](/build/extensions/getting-started/) for what goes into one.
 
+## Virtual machines
+
+`luft machines` makes and drives the same virtual machines Terrarium shows.
+
+```sh
+luft machines create --image localhost/luft:45 --start
+luft machines exec "Luft Build" -- systemctl --failed
+luft machines screenshot "Luft Build" -o screen.png
+luft machines sleep "Luft Build"
+```
+
+| Command | Does |
+| --- | --- |
+| `luft machines list` | Shows every machine, who it belongs to and what it's running |
+| `luft machines create` | Makes a machine: Luft from `nightly`, `stable` or a local image, `--kind windows` or `--kind disc` with `--disc` |
+| `luft machines start`, `stop`, `sleep`, `pause`, `resume`, `restart` | Run a machine; a sleeping one wakes where it was |
+| `luft machines snapshot`, `restore`, `fork`, `delete` | Keep, go back to, copy and delete machines |
+| `luft machines exec`, `cp` | Run commands in a Luft machine and copy files in and out, as `MACHINE:/path` |
+| `luft machines screenshot`, `type`, `key`, `click`, `move` | See and use its screen, keyboard and pointer |
+| `luft machines wait-ready` | Waits until the machine's desktop is up |
+
+Machines made from a terminal belong to the program that ran luft, and Terrarium shows them under that name. Doing anything but starting or snapshotting one of your own machines asks you on the screen first.
+
 ## Your organization's policy
 
 On a computer an organization looks after, `luft policy` shows every setting its [policy](/organizations/policy/) decides and the file that decides it, and `luft policy check 10-updates.toml` checks a policy file before you add it, naming every key Luft doesn't know and every value of the wrong kind. `luft org` says which organization the computer belongs to, `luft org join` and `luft org leave` join and leave one, and the rest of `luft org`, signing files and changing keys among them, is for [running your own](/organizations/joining/).
@@ -113,5 +137,7 @@ Every command takes `--json` and prints its answer as JSON. The exit code says h
 ```
 
 Then ask it for what you want, such as "make the taskbar hide when a window touches it and move me to the stable channel". The agent reads what Luft has, sends every change in one request, and anything that needs your approval shows up on your screen as one window listing all of it. The agent can't approve it, skip it or change what it lists, and a declined review stays declined. It can read your settings, Luft's version and its logs, and put back what it changed with `luft undo`, which also asks you again for anything that needed your approval.
+
+Agents can also make virtual machines, such as one running the Luft image they just built, and work in them: run commands, see the screen and type. Their machines show in Terrarium under their name, where you can watch them and take one over. Anything they do to your own machines waits for your approval.
 
 With Developer tools on, programs you run can see the screen and use the mouse and keyboard, the review included, so leave it off while an agent works for you unless you're watching.

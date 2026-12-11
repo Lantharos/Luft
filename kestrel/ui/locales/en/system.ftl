@@ -887,3 +887,18 @@ changes-milliseconds = { $count } ms
 changes-pixels = { $count } px
 changes-decline = Don’t change
 changes-approve = Change
+
+## Asking whether a program, often an AI agent, may do something to one of your virtual machines
+## { $requester } is the app or program that asked; { $machine } is the name of the virtual machine
+
+machines-review-stop = Let { $requester } stop { $machine }?
+machines-review-delete = Let { $requester } delete { $machine }?
+machines-review-run = Let { $requester } work inside { $machine }?
+machines-review-drive = Let { $requester } use { $machine }’s screen?
+machines-review-restore = Let { $requester } put { $machine } back to a snapshot?
+machines-review-change = Let { $requester } change { $machine }?
+# Stands in for { $requester } when it isn't known who asked
+machines-review-program = a program
+machines-review-once = This allows it once.
+machines-review-decline = Don’t allow
+machines-review-approve = Allow

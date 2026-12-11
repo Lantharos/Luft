@@ -7,5 +7,11 @@
       <arg type="s" direction="out"/>
       <arg type="s" direction="out"/>
     </method>
+    <method name="ReviewMachine">
+      <arg type="s" direction="in"/>
+      <arg type="s" direction="in"/>
+      <arg type="s" direction="in"/>
+      <arg type="b" direction="out"/>
+    </method>
   </interface>
 </node>

@@ -5,8 +5,8 @@
 
 mod direct;
 pub mod history;
-mod requester;
-mod review;
+pub mod requester;
+pub mod review;
 mod undo;
 
 pub use undo::{history, undo, undo_last};

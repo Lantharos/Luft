@@ -61,4 +61,6 @@ What needs the warnings and steps of Settings stays there: online accounts, remo
 
 Every set luft makes is kept in `~/.local/state/luft/history.json`, the newest hundred, with how to put each setting back. `luft undo` puts back the newest set, and a set with system settings goes through a new review. `luft mcp` serves the same commands over the Model Context Protocol; its `propose_changes` tool takes the whole set as one object, since the person reviews it as one.
 
+Virtual machines use the same review for one thing at a time. When an agent asks to stop, delete, change, restore, run a command in or see one of your machines, luft calls `ReviewMachine` on Kestrel's review with the machine, the action and the command or path. Kestrel names the machine itself and, on **Allow**, tells the machines service to take that one call from that luft; [Virtual machines](/inside/system/machines/#agents) has the rest.
+
 With Developer tools on, programs you run can use the mouse and keyboard, which reaches the review as it reaches every other prompt.

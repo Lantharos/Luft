@@ -6565,6 +6565,7 @@ dependencies = [
 name = "luft-cli"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "clap",
  "clap_complete",
  "dirs",
@@ -6573,6 +6574,7 @@ dependencies = [
  "luft-crash-report",
  "luft-dbus",
  "luft-dbus-macros",
+ "luft-machines",
  "luft-organization",
  "luft-policy",
  "luft-sign-in-certificates",

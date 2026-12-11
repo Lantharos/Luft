@@ -1,0 +1,58 @@
+use luft_machines::client::{self, Refused};
+use luft_machines::types::Action;
+
+use crate::changes::review;
+use crate::failure::{Exit, Failure, Outcome};
+
+pub fn failure(refused: Refused) -> Failure {
+    let exit = match refused.kind.as_deref() {
+        Some("Gone" | "Invalid") => Exit::Invalid,
+        Some("NotNow" | "Unsupported") => Exit::Unavailable,
+        Some("NeedsReview") => Exit::Declined,
+        None if refused.message.contains("ServiceUnknown") => Exit::Unavailable,
+        _ => Exit::Failed,
+    };
+    Failure::new(exit, refused.message)
+}
+
+/// The id of a machine named by its id or its name.
+pub async fn resolve(machine: &str) -> Outcome<String> {
+    let machines = client::machines().await.map_err(failure)?;
+    if let Some(found) = machines.iter().find(|found| found.id == machine) {
+        return Ok(found.id.clone());
+    }
+    let named: Vec<_> = machines
+        .iter()
+        .filter(|found| found.name.eq_ignore_ascii_case(machine))
+        .collect();
+    match named.as_slice() {
+        [found] => Ok(found.id.clone()),
+        [] => Err(Failure::invalid(format!(
+            "There's no machine called {machine}."
+        ))),
+        _ => Err(Failure::invalid(format!(
+            "More than one machine is called {machine}; use its id from luft machines list."
+        ))),
+    }
+}
+
+/// Makes a call, and when it touches one of your machines, asks you on the
+/// screen first and makes it again once you approve.
+pub async fn reviewed<T, F, Fut>(id: &str, action: Action, detail: &str, call: F) -> Outcome<T>
+where
+    F: Fn() -> Fut,
+    Fut: Future<Output = Result<T, Refused>>,
+{
+    match call().await {
+        Err(refused) if refused.needs_review() => {
+            if !review::ask_machine(id, action.name(), detail).await? {
+                return Err(Failure::new(
+                    Exit::Declined,
+                    "The person at the screen declined.",
+                ));
+            }
+            call().await.map_err(failure)
+        }
+        answered => answered.map_err(failure),
+    }
+}

@@ -12,6 +12,7 @@ name = "luft"
 path = "src/main.rs"
 
 [dependencies]
+base64.workspace = true
 clap.workspace = true
 clap_complete.workspace = true
 dirs.workspace = true
@@ -20,6 +21,7 @@ glib.workspace = true
 luft-crash-report.workspace = true
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
+luft-machines.workspace = true
 luft-organization = { workspace = true, features = ["fetch"] }
 luft-policy.workspace = true
 luft-sign-in-certificates.workspace = true
@@ -29,7 +31,7 @@ serde.workspace = true
 serde_json.workspace = true
 tar.workspace = true
 tempfile.workspace = true
-tokio = { workspace = true, features = ["io-std", "macros", "rt"] }
+tokio = { workspace = true, features = ["io-std", "macros", "rt", "time"] }
 toml.workspace = true
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 zstd.workspace = true

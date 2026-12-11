@@ -165,7 +165,7 @@ pub const TOOLS: [Tool; 14] = [
     },
 ];
 
-fn text<'a>(arguments: &'a Map<String, Json>, key: &str) -> Outcome<&'a str> {
+pub fn text<'a>(arguments: &'a Map<String, Json>, key: &str) -> Outcome<&'a str> {
     arguments
         .get(key)
         .and_then(Json::as_str)
@@ -186,7 +186,7 @@ fn named_settings(arguments: &Map<String, Json>) -> Outcome<Vec<&'static catalog
     }
 }
 
-fn to_json<T: serde::Serialize>(value: &T) -> Outcome<Json> {
+pub fn to_json<T: serde::Serialize>(value: &T) -> Outcome<Json> {
     serde_json::to_value(value).map_err(|error| Failure::failed(error.to_string()))
 }
 

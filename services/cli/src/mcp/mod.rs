@@ -1,6 +1,7 @@
 //! luft for AI agents, over the Model Context Protocol on standard input and
 //! output: `luft mcp` is what an agent is pointed at.
 
+mod machines;
 mod tools;
 
 use std::sync::Arc;
@@ -15,11 +16,14 @@ use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt};
 use serde_json::Value as Json;
 
 use crate::failure::{Failure, Outcome};
+use crate::machines::agent;
 
 const INSTRUCTIONS: &str = "luft changes Luft's settings for the person you work for and reads how the system is. \
 Read describe_settings first, then make every change they asked for in one propose_changes call. \
 System settings wait for the person to approve the whole set on their screen: nothing you send can skip that, \
-so describe in your reply what you proposed, and respect a declined review.";
+so describe in your reply what you proposed, and respect a declined review. \
+It also runs virtual machines: the ones you make with create_machine are yours to drive, \
+and anything you do to the person's own machines waits for them to approve it.";
 
 struct Luft;
 
@@ -37,9 +41,12 @@ fn listed(tool: &tools::Tool) -> Tool {
     listed
 }
 
-fn answer(result: Outcome<Json>) -> CallToolResult {
+fn answer(result: Outcome<machines::Reply>) -> CallToolResult {
     match result {
-        Ok(value) => {
+        Ok(machines::Reply::Png(png)) => {
+            CallToolResult::success(vec![ContentBlock::image(png, "image/png")])
+        }
+        Ok(machines::Reply::Json(value)) => {
             let mut done = CallToolResult::success(vec![ContentBlock::text(
                 serde_json::to_string_pretty(&value).unwrap_or_default(),
             )]);
@@ -66,16 +73,32 @@ impl ServerHandler for Luft {
         _context: RequestContext<RoleServer>,
     ) -> Result<ListToolsResult, ErrorData> {
         Ok(ListToolsResult::with_all_items(
-            tools::TOOLS.iter().map(listed).collect(),
+            tools::TOOLS
+                .iter()
+                .chain(&machines::TOOLS)
+                .map(listed)
+                .collect(),
         ))
     }
 
     async fn call_tool(
         &self,
         request: CallToolRequestParams,
-        _context: RequestContext<RoleServer>,
+        context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
-        Ok(answer(tools::call(&request.name, request.arguments.unwrap_or_default()).await).into())
+        let arguments = request.arguments.unwrap_or_default();
+        let agent = context
+            .peer
+            .peer_info()
+            .map(|info| agent::known(&info.client_info.name))
+            .or_else(agent::name);
+        let result = match machines::call(&request.name, arguments.clone(), agent).await {
+            Some(result) => result,
+            None => tools::call(&request.name, arguments)
+                .await
+                .map(machines::Reply::Json),
+        };
+        Ok(answer(result).into())
     }
 }
 

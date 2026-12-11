@@ -87,6 +87,11 @@ pub enum Command {
         #[command(subcommand)]
         action: ExtensionAction,
     },
+    /// Make, run and drive virtual machines
+    Machines {
+        #[command(subcommand)]
+        action: MachinesAction,
+    },
     /// Offer luft to AI agents over the Model Context Protocol, on standard input and output
     Mcp,
     /// Print the completions for a shell
@@ -250,5 +255,161 @@ pub enum ExtensionAction {
     RunInLuft {
         #[arg(default_value = ".")]
         directory: PathBuf,
+    },
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+pub enum MachineKind {
+    Luft,
+    Windows,
+    Disc,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+pub enum MouseButton {
+    Left,
+    Middle,
+    Right,
+}
+
+#[derive(Subcommand)]
+pub enum MachinesAction {
+    /// List the machines, yours and those agents made
+    List,
+    /// Make a machine; a Luft one from an image starts in seconds once its image was used before
+    Create {
+        #[arg(long)]
+        name: Option<String>,
+        #[arg(long, value_enum, default_value = "luft")]
+        kind: MachineKind,
+        /// For Luft: nightly, stable or an image such as localhost/luft:45
+        #[arg(long)]
+        image: Option<String>,
+        /// For Windows and disc machines: the .iso to start from
+        #[arg(long)]
+        disc: Option<PathBuf>,
+        /// Memory in MB
+        #[arg(long)]
+        memory: Option<u32>,
+        #[arg(long)]
+        cpus: Option<u32>,
+        /// Drive size in GB, for Windows and disc machines
+        #[arg(long)]
+        disk: Option<u32>,
+        /// Use the computer's graphics card; such machines can't sleep or start from a template
+        #[arg(long)]
+        accelerated: bool,
+        /// Throw away what changed each time it stops
+        #[arg(long)]
+        fresh: bool,
+        /// Start it once it's ready, and wait until its guest agent answers
+        #[arg(long)]
+        start: bool,
+        /// The name of the agent the machine is made for; the program running luft when left out
+        #[arg(long)]
+        agent: Option<String>,
+    },
+    /// Start a machine, waking it if it sleeps
+    Start {
+        machine: String,
+        /// Wait until its guest agent answers
+        #[arg(long)]
+        wait_ready: bool,
+    },
+    /// Shut a machine down, or switch it off at once with --force
+    Stop {
+        machine: String,
+        #[arg(long)]
+        force: bool,
+    },
+    Restart {
+        machine: String,
+    },
+    Pause {
+        machine: String,
+    },
+    Resume {
+        machine: String,
+    },
+    /// Keep what's running on the disk and stop; starting wakes it where it was
+    Sleep {
+        machine: String,
+    },
+    /// Keep the machine as it is now, with what's running when it runs
+    Snapshot {
+        machine: String,
+        name: Option<String>,
+    },
+    /// Put a machine back to a snapshot, by its id or name
+    Restore {
+        machine: String,
+        snapshot: String,
+    },
+    /// Copy a machine into a new one
+    Fork {
+        machine: String,
+        name: Option<String>,
+    },
+    Delete {
+        machine: String,
+    },
+    /// Run a command in a machine through its guest agent, with its exit code as luft's
+    Exec {
+        machine: String,
+        /// The account to run as; the system administrator when left out
+        #[arg(long)]
+        user: Option<String>,
+        #[arg(long)]
+        cwd: Option<String>,
+        /// NAME=VALUE for the command's environment
+        #[arg(long = "env", value_name = "NAME=VALUE")]
+        env: Vec<String>,
+        #[arg(required = true, last = true)]
+        command: Vec<String>,
+    },
+    /// Copy a file into or out of a machine: MACHINE:PATH on one side
+    Cp {
+        from: String,
+        to: String,
+    },
+    /// Save a picture of a machine's screen as a PNG
+    Screenshot {
+        machine: String,
+        #[arg(long, short)]
+        output: PathBuf,
+    },
+    /// Type text on a machine's keyboard
+    Type {
+        machine: String,
+        text: String,
+    },
+    /// Press keys together, such as: luft machines key m ctrl alt t
+    Key {
+        machine: String,
+        #[arg(required = true)]
+        keys: Vec<String>,
+    },
+    /// Click at a point of a machine's screen, in pixels from its top left
+    Click {
+        machine: String,
+        x: u32,
+        y: u32,
+        #[arg(long, value_enum, default_value = "left")]
+        button: MouseButton,
+    },
+    /// Move the pointer to a point of a machine's screen
+    Move {
+        machine: String,
+        x: u32,
+        y: u32,
+    },
+    /// Wait until a machine's guest agent answers
+    WaitReady {
+        machine: String,
+    },
+    /// Say what you're doing in a machine, as its owner sees it in Terrarium
+    Activity {
+        machine: String,
+        text: String,
     },
 }

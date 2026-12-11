@@ -31,6 +31,8 @@ trait Review {
         &self,
         changes: &[(&str, Variant<'_>)],
     ) -> zbus::Result<(bool, Vec<Record>, String, String)>;
+
+    fn review_machine(&self, machine: &str, action: &str, detail: &str) -> zbus::Result<bool>;
 }
 
 pub struct Answer {
@@ -104,4 +106,15 @@ pub async fn ask(changes: &[(Change, Json)]) -> Outcome<Answer> {
         requester,
         error: (!error.is_empty()).then_some(error),
     })
+}
+
+/// Asks the person at the screen whether luft may do `action` to one of
+/// their machines. Kestrel names the machine itself and, once they approve,
+/// lets the machines service take this one call from luft.
+pub async fn ask_machine(machine: &str, action: &str, detail: &str) -> Outcome<bool> {
+    let kestrel = ReviewProxy::new(bus::session().await?).await?;
+    kestrel
+        .review_machine(machine, action, detail)
+        .await
+        .map_err(refused)
 }

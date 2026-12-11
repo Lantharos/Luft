@@ -83,6 +83,21 @@ async function presses(clip: Clip) {
   const window = await waitForWindow(w => w.get_title()?.startsWith('Press'), 'a window opens for the taskbar');
   await settled();
   await clip('press-taskbar-icon', () => pressAndLeave(taskButton(window), iconOf(taskButton(window))), {notes: 'Held a taskbar icon, then slid off it', area: around(taskButton(window))});
+  const gust = named('Gust', named('kestrel-panel')!)!;
+  const gustCorner = (): [number, number] => {
+    const [x, y] = gust.get_transformed_position();
+    return [x + 3, y + 3];
+  };
+  await clip('gust-button-hover', () => moveTo(gustCorner()), {notes: 'The pointer comes over the Gust button', area: around(gust)});
+  await clip('gust-button-press', () => pressButton(), {notes: 'The Gust button is held', area: around(gust)});
+  await clip('gust-button-release', () => releaseButton(), {notes: 'The Gust button is let go and Gust opens', area: around(gust)});
+  await reset();
+  await clip('gust-button-leave', async () => {
+    moveTo(gustCorner());
+    await pause(400);
+    rest();
+  }, {notes: 'The pointer passes over the Gust button and leaves', area: around(gust)});
+  await reset();
   toggleSurface('quick');
   await settled();
   const tile = firstStyled('kestrel-control', existing('kestrel-quick-settings'))!;

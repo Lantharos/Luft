@@ -322,6 +322,20 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
             let id = resolve(&machine).await?;
             client::wait_ready(&id).await.map_err(failure)
         })?,
+        MachinesAction::Apps { machine } => block_on(async {
+            let id = resolve(&machine).await?;
+            let apps = reviewed(&id, Action::Drive, "", || client::apps(&id)).await?;
+            output.show(&apps, || {
+                apps.iter()
+                    .map(|app| format!("{}\t{}", app.name, app.id))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            })
+        })?,
+        MachinesAction::Launch { machine, app } => block_on(async {
+            let id = resolve(&machine).await?;
+            reviewed(&id, Action::Run, &app, || client::launch(&id, &app)).await
+        })?,
         MachinesAction::Activity { machine, text } => simple(&machine, Action::Drive, |id| {
             let text = text.clone();
             async move { client::set_activity(&id, &text).await }

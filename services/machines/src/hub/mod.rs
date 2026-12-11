@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-use luft_machines::types::{Disk, Machine, Preparing, State};
+use luft_machines::types::{Disk, Kind, Machine, Preparing, State};
 use tokio::sync::{Notify, watch};
 use zbus::Connection;
 use zbus::object_server::SignalEmitter;
@@ -95,6 +95,7 @@ impl Hub {
             let Ok(config) = Config::load(&folder) else {
                 continue;
             };
+            let kind = config.kind;
             let state = if !folder.join(DISK).exists() {
                 State::Preparing
             } else if folder.join(SLEEP).exists() {
@@ -108,7 +109,11 @@ impl Hub {
                 .insert(id.clone(), Entry::new(config, state));
             files::remove_file(&folder.join(SLEEP_PARTIAL))?;
             if state == State::Preparing {
-                tokio::spawn(crate::luft::prepare(self.clone(), id));
+                if kind == Kind::Windows {
+                    tokio::spawn(crate::windows::prepare(self.clone(), id));
+                } else {
+                    tokio::spawn(crate::luft::prepare(self.clone(), id));
+                }
                 continue;
             }
             let run = self.paths.run(&id);
@@ -223,6 +228,7 @@ impl Hub {
                 preparing: entry.preparing.clone(),
                 problem: entry.problem.clone(),
                 account: config.account.clone(),
+                seamless: config.seamless,
                 created: config.created,
             }
         })

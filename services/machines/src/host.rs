@@ -1,5 +1,5 @@
-//! What this computer offers machines: the UEFI firmware QEMU describes, and
-//! a graphics card to draw with.
+//! What this computer offers machines: the UEFI firmware QEMU describes, a
+//! graphics card to draw with, and what its processor does for Windows.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -10,6 +10,13 @@ use serde::Deserialize;
 const DESCRIPTORS: &str = "/usr/share/qemu/firmware";
 const DRM: &str = "/sys/class/drm";
 const SOFTWARE_DRIVERS: [&str; 3] = ["vgem", "virtio_gpu", "vkms"];
+const KVM_CREATE_VM: libc::c_ulong = 0xae01;
+const KVM_CREATE_VCPU: libc::c_ulong = 0xae41;
+const KVM_GET_TSC_KHZ: libc::c_ulong = 0xaea3;
+const APIC_VIRTUALIZATION: [&str; 2] = [
+    "/sys/module/kvm_amd/parameters/avic",
+    "/sys/module/kvm_intel/parameters/enable_apicv",
+];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Flash {
@@ -31,6 +38,11 @@ pub struct Host {
     pub render_node: Option<PathBuf>,
     /// Whether that card is a real one Venus can pass through.
     pub venus: bool,
+    /// How fast the processor's time stamp counter runs, which a machine
+    /// needs to be told to keep it invariant across sleep and wake.
+    pub tsc_khz: Option<u32>,
+    /// Whether KVM virtualizes the interrupt controller in hardware.
+    pub apic_virtualization: bool,
 }
 
 #[derive(Deserialize)]
@@ -141,6 +153,61 @@ fn render_nodes() -> Vec<(PathBuf, Option<String>)> {
     nodes
 }
 
+/// The time stamp counter's rate KVM gives a new processor, asked from a
+/// throwaway virtual machine.
+fn tsc_khz() -> Option<u32> {
+    let kvm = fs::File::open("/dev/kvm").ok()?;
+    // SAFETY: KVM ioctls on fds this function owns, each closed on return.
+    unsafe {
+        let machine = libc::ioctl(std::os::fd::AsRawFd::as_raw_fd(&kvm), KVM_CREATE_VM, 0);
+        if machine < 0 {
+            return None;
+        }
+        let machine = <std::os::fd::OwnedFd as std::os::fd::FromRawFd>::from_raw_fd(machine);
+        let processor = libc::ioctl(
+            std::os::fd::AsRawFd::as_raw_fd(&machine),
+            KVM_CREATE_VCPU,
+            0,
+        );
+        if processor < 0 {
+            return None;
+        }
+        let processor = <std::os::fd::OwnedFd as std::os::fd::FromRawFd>::from_raw_fd(processor);
+        let khz = libc::ioctl(std::os::fd::AsRawFd::as_raw_fd(&processor), KVM_GET_TSC_KHZ);
+        u32::try_from(khz).ok().filter(|khz| *khz > 0)
+    }
+}
+
+fn apic_virtualization() -> bool {
+    APIC_VIRTUALIZATION
+        .iter()
+        .any(|path| fs::read_to_string(path).is_ok_and(|value| matches!(value.trim(), "Y" | "1")))
+}
+
+/// The full name of the person this service runs for, from their account.
+pub fn real_name() -> Option<String> {
+    let mut entry: libc::passwd = unsafe { std::mem::zeroed() };
+    let mut found: *mut libc::passwd = std::ptr::null_mut();
+    let mut buffer = vec![0 as libc::c_char; 4096];
+    // SAFETY: getpwuid_r writes the record into entry and its strings into
+    // buffer, both of which outlive the reads below.
+    unsafe {
+        libc::getpwuid_r(
+            libc::getuid(),
+            &mut entry,
+            buffer.as_mut_ptr(),
+            buffer.len(),
+            &mut found,
+        );
+        if found.is_null() || entry.pw_gecos.is_null() {
+            return None;
+        }
+        let gecos = std::ffi::CStr::from_ptr(entry.pw_gecos).to_string_lossy();
+        let name = gecos.split(',').next().unwrap_or_default().trim();
+        (!name.is_empty()).then(|| name.to_owned())
+    }
+}
+
 impl Host {
     pub fn discover() -> Result<Self> {
         let insecure = firmware(descriptors(Path::new(DESCRIPTORS))?, false)
@@ -161,6 +228,8 @@ impl Host {
             secure_firmware: secure,
             render_node: hardware.or(nodes.first()).map(|(node, _)| node.clone()),
             venus: hardware.is_some(),
+            tsc_khz: tsc_khz(),
+            apic_virtualization: apic_virtualization(),
         })
     }
 }

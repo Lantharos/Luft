@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use anyhow::{Context, Result, anyhow, bail};
 use luft_machines::guest::{Asking, Frame, PORT, Request, exit_code, header, parse_header};
-use luft_machines::types::Command;
+use luft_machines::types::{App, Command, Kind};
 use tokio::fs::File;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadHalf, WriteHalf};
 use tokio_vsock::{VsockAddr, VsockStream};
@@ -82,8 +82,19 @@ pub async fn run(
         let _ = stream(stdin, &mut writer).await;
         writer
     });
-    let answer = loop {
-        match receive(&mut reader).await? {
+    let answer = output(&mut reader, &mut stdout, &mut stderr).await;
+    feeding.abort();
+    answer
+}
+
+/// Writes a command's output as it comes and returns its exit code.
+async fn output(
+    reader: &mut Reader,
+    stdout: &mut (impl AsyncWrite + Unpin),
+    stderr: &mut (impl AsyncWrite + Unpin),
+) -> Result<i32> {
+    loop {
+        match receive(reader).await? {
             (Frame::Stdout, data) => {
                 stdout.write_all(&data).await?;
                 stdout.flush().await?;
@@ -93,22 +104,25 @@ pub async fn run(
                 stderr.flush().await?;
             }
             (Frame::End, data) => {
-                break exit_code(&data).context("The guest agent sent no exit code");
+                return exit_code(&data).context("The guest agent sent no exit code");
             }
-            (Frame::Error, data) => break Err(refused(&data)),
+            (Frame::Error, data) => return Err(refused(&data)),
             (Frame::Data, _) => bail!("The guest agent sent something unexpected"),
         }
-    };
-    feeding.abort();
-    answer
+    }
 }
 
 /// Sets the machine's clock to this computer's after it woke or started
 /// from a template, where it would otherwise still be at the moment it was saved.
-pub async fn catch_up_clock(machine: Arc<Run>) {
+pub async fn catch_up_clock(machine: Arc<Run>, kind: Kind) {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default();
+    if kind == Kind::Windows {
+        let unix_ms = i64::try_from(now.as_millis()).unwrap_or(i64::MAX);
+        let _ = done(&machine, Request::Clock { unix_ms }).await;
+        return;
+    }
     let command = Command {
         argv: vec![
             "date".to_owned(),
@@ -152,4 +166,52 @@ pub async fn copy_out(machine: &Run, path: String, mut target: File) -> Result<(
             (_, data) => return Err(refused(&data)),
         }
     }
+}
+
+async fn done(machine: &Run, request: Request) -> Result<()> {
+    let (mut reader, _writer) = ask(machine, request).await?;
+    match receive(&mut reader).await? {
+        (Frame::End, _) => Ok(()),
+        (_, data) => Err(refused(&data)),
+    }
+}
+
+/// The apps installed in a Windows machine, with their icons.
+pub async fn apps(machine: &Run) -> Result<Vec<App>> {
+    let (mut reader, _writer) = ask(machine, Request::Apps).await?;
+    let mut lines = Vec::new();
+    loop {
+        match receive(&mut reader).await? {
+            (Frame::Data, data) => lines.extend(data),
+            (Frame::End, _) => break,
+            (_, data) => return Err(refused(&data)),
+        }
+    }
+    lines
+        .split(|byte| *byte == b'\n')
+        .filter(|line| !line.is_empty())
+        .map(|line| {
+            serde_json::from_slice(line).context("The guest agent sent an app it couldn't describe")
+        })
+        .collect()
+}
+
+pub async fn launch(machine: &Run, app: String) -> Result<()> {
+    done(machine, Request::Launch { app }).await
+}
+
+/// Writes what happens to a Windows machine's windows to `target`, one
+/// event per line, starting with the windows already open, until either
+/// side hangs up.
+pub async fn windows(machine: &Run, mut target: File) -> Result<()> {
+    let (mut reader, writer) = ask(machine, Request::Windows).await?;
+    tokio::spawn(async move {
+        let _writer = writer;
+        while let Ok((Frame::Data, data)) = receive(&mut reader).await {
+            if target.write_all(&data).await.is_err() || target.flush().await.is_err() {
+                break;
+            }
+        }
+    });
+    Ok(())
 }

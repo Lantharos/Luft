@@ -8,6 +8,7 @@ mod hub;
 mod luft;
 mod paths;
 mod qemu;
+mod windows;
 
 use std::sync::Arc;
 use std::time::Duration;

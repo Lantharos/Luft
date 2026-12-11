@@ -8,6 +8,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
+use luft_machines::guest::SMBIOS_TOKEN;
+use luft_machines::types::Kind;
 use rand::RngExt;
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, watch};
@@ -45,7 +47,7 @@ pub struct Run {
     migration: watch::Sender<String>,
 }
 
-fn token() -> String {
+pub fn token() -> String {
     let bytes: [u8; 32] = rand::rng().random();
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
@@ -61,15 +63,21 @@ fn qmp_socket(dir: &Path) -> PathBuf {
 impl Run {
     /// Starts QEMU for `launch` (its `cid` is picked here) and, before it,
     /// the swtpm a Windows machine needs, then moves both into the
-    /// machine's scope.
+    /// machine's scope. The guest agent checks requests by `token`.
     pub async fn launch(
         bus: &Connection,
         id: &str,
         mut launch: Launch<'_>,
+        token: String,
     ) -> Result<std::sync::Arc<Self>> {
         let dir = launch.run.to_path_buf();
-        let token = token();
         write_atomically(&dir.join("token"), token.as_bytes())?;
+        if launch.config.kind == Kind::Windows {
+            write_atomically(
+                &dir.join("oem"),
+                format!("{SMBIOS_TOKEN}{token}").as_bytes(),
+            )?;
+        }
         let mut pids = vec![dir.join("qemu.pid")];
         if let Some(state) = launch.tpm {
             std::fs::create_dir_all(state)?;

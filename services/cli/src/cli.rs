@@ -285,7 +285,8 @@ pub enum MachinesAction {
         /// For Luft: nightly, stable or an image such as localhost/luft:45
         #[arg(long)]
         image: Option<String>,
-        /// For Windows and disc machines: the .iso to start from
+        /// The .iso a disc machine starts from, or a Windows disc to install
+        /// instead of downloading one
         #[arg(long)]
         disc: Option<PathBuf>,
         /// Memory in MB
@@ -406,6 +407,15 @@ pub enum MachinesAction {
     /// Wait until a machine's guest agent answers
     WaitReady {
         machine: String,
+    },
+    /// List the apps installed in a Windows machine
+    Apps {
+        machine: String,
+    },
+    /// Open an app in a Windows machine
+    Launch {
+        machine: String,
+        app: String,
     },
     /// Say what you're doing in a machine, as its owner sees it in Terrarium
     Activity {

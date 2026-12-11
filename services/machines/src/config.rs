@@ -35,6 +35,15 @@ pub struct Config {
     pub account: Option<Account>,
     #[serde(default)]
     pub snapshots: Vec<Snapshot>,
+    /// Windows: whether it's still installing itself from its discs.
+    #[serde(default)]
+    pub installing: bool,
+    /// Windows: what the guest agent checks the service by, which stays the
+    /// same for the machine's life because Windows reads it only as it starts.
+    #[serde(default)]
+    pub token: Option<String>,
+    #[serde(default)]
+    pub seamless: bool,
 }
 
 impl Config {
@@ -115,6 +124,9 @@ mod tests {
                 created: 1_797_000_100,
                 memory: true,
             }],
+            installing: false,
+            token: None,
+            seamless: false,
         };
         config.save(folder.path()).unwrap();
         assert_eq!(Config::load(folder.path()).unwrap(), config);

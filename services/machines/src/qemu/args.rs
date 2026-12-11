@@ -14,8 +14,12 @@ use crate::host::{Firmware, Host};
 pub const SCREEN_WIDTH: u32 = 1920;
 pub const SCREEN_HEIGHT: u32 = 1080;
 const VENUS_MEMORY: &str = "4G";
-const WINDOWS_CPU: &str = "host,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_time,hv_vpindex,hv_synic,\
-hv_stimer,hv_frequencies,hv_reset,hv_tlbflush,hv_ipi,hv_runtime";
+/// Hyper-V's enlightenments: Windows asks the hypervisor instead of
+/// spinning, polling timers or flushing every processor itself.
+const ENLIGHTENMENTS: &str = "hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-vpindex=on,\
+hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-frequencies=on,hv-reset=on,\
+hv-tlbflush=on,hv-ipi=on,hv-time=on,hv-xmm-input=on";
+pub const GUEST_AGENT_PORT: &str = "org.qemu.guest_agent.0";
 
 /// Where a machine's memory comes from.
 pub enum Memory<'a> {
@@ -48,35 +52,29 @@ pub struct Launch<'a> {
     pub memory: Memory<'a>,
     pub incoming: bool,
     pub cid: u32,
+    /// The disc Windows installs its drivers and answers from, while it installs.
+    pub medium: Option<&'a Path>,
 }
 
-struct Profile {
-    cpu: &'static str,
-    disk: &'static str,
-    nic: &'static str,
-    input: [&'static str; 2],
-    audio: [&'static str; 2],
-}
-
-/// Windows has no virtio drivers until virtio-win is installed, so it gets
-/// devices it knows; everything else gets virtio.
-fn profile(kind: Kind) -> Profile {
-    match kind {
-        Kind::Windows => Profile {
-            cpu: WINDOWS_CPU,
-            disk: "nvme,serial=disk",
-            nic: "e1000e",
-            input: ["usb-tablet,bus=usb.0", "usb-kbd,bus=usb.0"],
-            audio: ["ich9-intel-hda", "hda-duplex,audiodev=audio"],
-        },
-        Kind::Luft | Kind::Disc => Profile {
-            cpu: "host,migratable=on",
-            disk: "virtio-blk-pci,iothread=io,num-queues=4",
-            nic: "virtio-net-pci",
-            input: ["virtio-keyboard-pci", "virtio-tablet-pci"],
-            audio: ["ich9-intel-hda", "hda-duplex,audiodev=audio"],
-        },
+/// The host's processor. Windows also gets Hyper-V's enlightenments, an
+/// invariant time stamp counter at the host's rate, so sleeping and waking
+/// keep it, and hardware interrupt virtualization where KVM has it.
+fn cpu(kind: Kind, host: &Host) -> String {
+    let mut cpu = "host,migratable=on".to_owned();
+    if kind == Kind::Windows {
+        cpu.push(',');
+        cpu.push_str(ENLIGHTENMENTS);
+        if let Some(khz) = host.tsc_khz {
+            cpu.push_str(&format!(
+                ",invtsc=on,tsc-frequency={}",
+                u64::from(khz) * 1000
+            ));
+        }
+        if host.apic_virtualization {
+            cpu.push_str(",hv-avic=on");
+        }
     }
+    cpu
 }
 
 fn path(path: &Path) -> String {
@@ -128,12 +126,11 @@ fn memory(launch: &Launch, args: &mut Vec<String>) {
 
 fn display(launch: &Launch, args: &mut Vec<String>) {
     let size = format!("xres={SCREEN_WIDTH},yres={SCREEN_HEIGHT}");
-    let gpu = match (launch.config.kind, launch.config.graphics) {
-        (Kind::Windows, _) => format!("VGA,vgamem_mb=64,edid=on,{size}"),
-        (_, Graphics::Accelerated) => {
+    let gpu = match launch.config.graphics {
+        Graphics::Accelerated => {
             format!("virtio-vga-gl,blob=on,hostmem={VENUS_MEMORY},venus=on,edid=on,{size}")
         }
-        (_, Graphics::Standard) => format!("virtio-vga,edid=on,{size}"),
+        Graphics::Standard => format!("virtio-vga,edid=on,{size}"),
     };
     let backend = match &launch.host.render_node {
         Some(node) => format!("dbus,p2p=yes,gl=on,rendernode={}", path(node)),
@@ -171,15 +168,76 @@ pub fn swtpm(state: &Path, run: &Path) -> Vec<String> {
     ]
 }
 
+/// How the machine proves to its guest agent that the service is asking:
+/// through the firmware configuration on Luft, which Linux reads each time,
+/// and among SMBIOS strings on Windows, which reads them once as it starts.
+fn token(launch: &Launch, args: &mut Vec<String>) {
+    let run = launch.run;
+    if launch.config.kind == Kind::Windows {
+        args.extend([
+            "-smbios".to_owned(),
+            format!("type=11,path={}", path(&run.join("oem"))),
+        ]);
+    } else {
+        args.extend([
+            "-fw_cfg".to_owned(),
+            format!("name={TOKEN},file={}", path(&run.join("token"))),
+        ]);
+    }
+}
+
+/// Windows' discs while it installs: its own, which it starts from, and
+/// the one with its answers and drivers.
+fn discs(launch: &Launch, args: &mut Vec<String>) {
+    if let Some(disc) = &launch.config.disc {
+        args.extend([
+            "-blockdev".to_owned(),
+            blockdev("disc", Path::new(disc), "raw", Keep::Throwaway, true),
+            "-device".to_owned(),
+            "ide-cd,drive=disc,bus=ide.0,bootindex=1".to_owned(),
+        ]);
+    }
+    if let Some(medium) = launch.medium {
+        args.extend([
+            "-blockdev".to_owned(),
+            blockdev("medium", medium, "raw", Keep::Throwaway, true),
+            "-device".to_owned(),
+            "ide-cd,drive=medium,bus=ide.1".to_owned(),
+        ]);
+    }
+}
+
+fn guest_agent(launch: &Launch, args: &mut Vec<String>) {
+    if launch.config.kind != Kind::Windows {
+        return;
+    }
+    args.extend([
+        "-chardev".to_owned(),
+        format!(
+            "socket,id=qga,path={},server=on,wait=off",
+            path(&launch.run.join("qga.sock"))
+        ),
+        "-device".to_owned(),
+        format!("virtserialport,chardev=qga,name={GUEST_AGENT_PORT}"),
+    ]);
+}
+
+/// Windows licenses count sockets, so its processors are cores of one.
+fn topology(config: &Config) -> String {
+    match config.kind {
+        Kind::Windows => format!("cpus={0},sockets=1,cores={0},threads=1", config.cpus),
+        Kind::Luft | Kind::Disc => config.cpus.to_string(),
+    }
+}
+
 pub fn qemu(launch: &Launch) -> Vec<String> {
     let config = launch.config;
-    let profile = profile(config.kind);
     let windows = config.kind == Kind::Windows;
     let firmware = firmware(launch);
     let run = launch.run;
     let mut machine = "q35,accel=kvm,memory-backend=ram,vmport=off".to_owned();
     if windows {
-        machine.push_str(",smm=on");
+        machine.push_str(",smm=on,hpet=off");
     }
     let mut args: Vec<String> = [
         "qemu-system-x86_64",
@@ -202,9 +260,9 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         "-machine".to_owned(),
         machine,
         "-cpu".to_owned(),
-        profile.cpu.to_owned(),
+        cpu(config.kind, launch.host),
         "-smp".to_owned(),
-        config.cpus.to_string(),
+        topology(config),
         "-m".to_owned(),
         format!("{}M", config.memory_mb),
     ]);
@@ -215,6 +273,10 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
             "driver=cfi.pflash01,property=secure,value=on".to_owned(),
             "-global".to_owned(),
             "kvm-pit.lost_tick_policy=discard".to_owned(),
+            "-global".to_owned(),
+            "ICH9-LPC.disable_s3=1".to_owned(),
+            "-global".to_owned(),
+            "ICH9-LPC.disable_s4=1".to_owned(),
             "-rtc".to_owned(),
             "base=localtime,driftfix=slew".to_owned(),
         ]);
@@ -235,34 +297,27 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         "-blockdev".to_owned(),
         blockdev("disk", launch.disk, "qcow2", launch.keep, false),
         "-device".to_owned(),
-        format!("{},drive=disk,bootindex=0", profile.disk),
+        "virtio-blk-pci,iothread=io,num-queues=4,drive=disk,bootindex=0".to_owned(),
     ]);
-    if let Some(disc) = &config.disc {
-        args.extend([
-            "-blockdev".to_owned(),
-            blockdev("disc", Path::new(disc), "raw", Keep::Throwaway, true),
-            "-device".to_owned(),
-            "ide-cd,drive=disc,bus=ide.0,bootindex=1".to_owned(),
-        ]);
-    }
+    discs(launch, &mut args);
     display(launch, &mut args);
     args.extend([
         "-device".to_owned(),
         "qemu-xhci,id=usb".to_owned(),
         "-device".to_owned(),
-        profile.input[0].to_owned(),
+        "virtio-keyboard-pci".to_owned(),
         "-device".to_owned(),
-        profile.input[1].to_owned(),
+        "virtio-tablet-pci".to_owned(),
         "-netdev".to_owned(),
         "user,id=net".to_owned(),
         "-device".to_owned(),
-        format!("{},netdev=net", profile.nic),
+        "virtio-net-pci,netdev=net".to_owned(),
         "-audiodev".to_owned(),
         "pipewire,id=audio".to_owned(),
         "-device".to_owned(),
-        profile.audio[0].to_owned(),
+        "ich9-intel-hda".to_owned(),
         "-device".to_owned(),
-        profile.audio[1].to_owned(),
+        "hda-duplex,audiodev=audio".to_owned(),
         "-device".to_owned(),
         "virtio-balloon-pci,free-page-reporting=on".to_owned(),
         "-device".to_owned(),
@@ -275,9 +330,9 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         "null,id=ready".to_owned(),
         "-device".to_owned(),
         format!("virtserialport,id=ready,chardev=ready,name={READY_PORT}"),
-        "-fw_cfg".to_owned(),
-        format!("name={TOKEN},file={}", path(&run.join("token"))),
     ]);
+    guest_agent(launch, &mut args);
+    token(launch, &mut args);
     tpm(launch, &mut args);
     if launch.incoming {
         args.extend(["-S".to_owned(), "-incoming".to_owned(), "defer".to_owned()]);

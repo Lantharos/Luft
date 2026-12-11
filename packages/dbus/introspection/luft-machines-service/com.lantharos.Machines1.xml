@@ -120,6 +120,18 @@
     <method name="WaitReady">
       <arg name="id" type="s" direction="in"/>
     </method>
+    <method name="Apps">
+      <arg name="id" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Launch">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="app" type="s" direction="in"/>
+    </method>
+    <method name="WatchWindows">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="target" type="h" direction="in"/>
+    </method>
     <method name="SetActivity">
       <arg name="id" type="s" direction="in"/>
       <arg name="activity" type="s" direction="in"/>

@@ -1,7 +1,8 @@
-//! What the machines service and the guest agent say to each other over
+//! What the machines service and the guest agents say to each other over
 //! vsock: one line of JSON asking for something, then frames each way.
 //! A frame is its kind, the length of what it carries as a little-endian
-//! u32, and that many bytes.
+//! u32, and that many bytes. Answers that are JSON, such as a Windows
+//! machine's apps, come as data frames holding one JSON value per line.
 
 use std::io::{self, Read, Write};
 
@@ -12,15 +13,74 @@ use crate::types::Command;
 pub const PORT: u32 = 7100;
 pub const READY_PORT: &str = "com.lantharos.machines.ready";
 pub const TOKEN: &str = "opt/com.lantharos.machines/token";
+/// How a Windows machine's token starts among its SMBIOS OEM strings.
+pub const SMBIOS_TOKEN: &str = "com.lantharos.machines.token:";
 pub const LONGEST_FRAME: u32 = 1 << 20;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Request {
     Ping,
-    Run { command: Command },
-    Read { path: String },
-    Write { path: String, mode: u32 },
+    Run {
+        command: Command,
+    },
+    Read {
+        path: String,
+    },
+    Write {
+        path: String,
+        mode: u32,
+    },
+    /// Windows: sets the clock, after the machine woke.
+    Clock {
+        unix_ms: i64,
+    },
+    /// Windows: the apps the Start menu lists, as one `App` per line.
+    Apps,
+    /// Windows: opens an app the way its Start menu entry does.
+    Launch {
+        app: String,
+    },
+    /// Windows: the windows on the desktop, then every change to them, as
+    /// one `WindowEvent` per line until the caller hangs up.
+    Windows,
+}
+
+/// A window on a Windows machine's desktop, in screen pixels.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Window {
+    pub id: u64,
+    /// The app the window belongs to, as `App::id` names it, when known.
+    pub app: Option<String>,
+    pub title: String,
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum WindowEvent {
+    /// A window appeared, or was there when the caller asked.
+    Shown {
+        window: Window,
+    },
+    /// Its title, place or size changed.
+    Changed {
+        window: Window,
+    },
+    Hidden {
+        id: u64,
+    },
+    Focused {
+        id: u64,
+    },
+    /// Every shown window, topmost first.
+    Stacking {
+        ids: Vec<u64>,
+    },
 }
 
 #[derive(Debug, Serialize, Deserialize)]

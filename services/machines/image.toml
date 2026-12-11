@@ -12,6 +12,7 @@ part = "services"
     "guest/data/luft-guest-ready.service",
 ]
 "/usr/share/selinux/packages/luft/" = ["guest/data/luft-guest.cil"]
+"/usr/lib/tmpfiles.d/luft-machines.conf" = "data/luft-machines.tmpfiles"
 
 [enable]
 system = ["luft-guest.socket", "luft-guest-ready.service"]

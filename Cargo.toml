@@ -107,6 +107,7 @@ members = [
     "services/locksmith",
     "services/machines",
     "services/machines/guest",
+    "services/machines/windows",
     "services/organization",
     "services/packages",
     "services/printers",
@@ -219,6 +220,7 @@ default-members = [
     "services/locksmith",
     "services/machines",
     "services/machines/guest",
+    "services/machines/windows",
     "services/organization",
     "services/packages",
     "services/printers",
@@ -343,6 +345,9 @@ gstreamer = "0.25.4"
 gstreamer-app = "0.25.2"
 gstreamer-pbutils = "0.25.4"
 gstreamer-video = "0.25.4"
+hadris-fs = "3.0.0-rc.4"
+hadris-iso = "3.0.0-rc.4"
+hadris-storage = "3.0.0-rc.4"
 half = "2.7.1"
 hayro = "0.9.0"
 hayro-syntax = "0.9.0"

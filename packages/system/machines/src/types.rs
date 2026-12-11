@@ -116,6 +116,9 @@ pub struct Machine {
     pub problem: Option<String>,
     pub account: Option<Account>,
     pub created: i64,
+    /// For Windows: whether its apps open as windows on your desktop instead
+    /// of inside the machine's screen.
+    pub seamless: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, Type)]
@@ -125,7 +128,8 @@ pub struct NewMachine {
     pub kind: Option<Kind>,
     /// For Luft: nightly, stable, or an image such as localhost/luft:45.
     pub image: Option<String>,
-    /// For a disc image: the .iso to start from.
+    /// For a disc image: the .iso to start from. For Windows: an installation
+    /// disc to use instead of downloading one from Microsoft.
     pub disc: Option<String>,
     pub memory_mb: Option<u32>,
     pub cpus: Option<u32>,
@@ -146,6 +150,7 @@ pub struct Change {
     pub fresh: Option<bool>,
     /// A new disc to start from, or an empty string to take it out.
     pub disc: Option<String>,
+    pub seamless: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -162,6 +167,16 @@ impl Command {
     pub fn line(&self) -> String {
         self.argv.join(" ")
     }
+}
+
+/// An app inside a Windows machine, as its Start menu lists it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct App {
+    pub id: String,
+    pub name: String,
+    /// The app's icon as a base64 PNG.
+    pub icon: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]

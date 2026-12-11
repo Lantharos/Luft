@@ -108,3 +108,12 @@ pub(super) fn xkb(klid: &str) -> Option<Keyboard> {
         variant: variant.into(),
     })
 }
+
+/// The Windows keyboard layout ID for an xkb layout, as unattended setups
+/// and the registry write it.
+pub fn klid(keyboard: &Keyboard) -> Option<u32> {
+    LAYOUTS
+        .iter()
+        .find(|(_, layout, variant)| *layout == keyboard.layout && *variant == keyboard.variant)
+        .map(|(id, ..)| *id)
+}

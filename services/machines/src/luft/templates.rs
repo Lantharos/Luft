@@ -123,7 +123,9 @@ async fn capture(
             memory: Memory::Capture(&ram),
             incoming: false,
             cid: 0,
+            medium: None,
         },
+        crate::qemu::run::token(),
     )
     .await?;
     let captured = async {
@@ -175,6 +177,9 @@ pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32, cpus: u32) -> Result
         pristine: false,
         account: None,
         snapshots: Vec::new(),
+        installing: false,
+        token: None,
+        seamless: false,
     };
     let made = async {
         qemu::overlay(&work.join("disk.qcow2"), &install::disk(hub, &base.key)).await?;

@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use luft_machines::types::{Change, Graphics, Kind, NewMachine, Origin, State};
+use luft_machines::types::{Change, Graphics, Kind, NewMachine, Origin, Preparing, State, Step};
 
 use super::{DISK, Entry, Hub, SLEEP, SLEEP_READY, THROWAWAY};
 use crate::config::{Config, new_id, now};
@@ -13,8 +13,9 @@ use crate::error::{invalid, not_now, unsupported};
 use crate::files;
 use crate::luft::{self, templates};
 use crate::qemu::args::{self, Keep, Launch, Memory};
-use crate::qemu::run::{Run, Saving};
+use crate::qemu::run::{self, Run, Saving};
 use crate::qemu::{self, process};
+use crate::windows;
 
 const DEFAULT_MEMORY_MB: u32 = 8192;
 const DEFAULT_CPUS: u32 = 4;
@@ -30,13 +31,21 @@ fn checked(new: &NewMachine) -> Result<(Kind, u32, u32)> {
         ));
     }
     let kind = new.kind.unwrap_or(Kind::Luft);
-    if kind != Kind::Luft
+    if kind == Kind::Disc
         && new
             .disc
             .as_deref()
             .is_none_or(|disc| !Path::new(disc).is_file())
     {
         return Err(invalid("Choose a disc image to start the machine from."));
+    }
+    if kind == Kind::Windows
+        && new
+            .disc
+            .as_deref()
+            .is_some_and(|disc| !Path::new(disc).is_file())
+    {
+        return Err(invalid("That Windows disc image isn't there."));
     }
     Ok((kind, memory, cpus))
 }
@@ -66,8 +75,9 @@ fn default_name(hub: &Hub, kind: Kind, image: Option<&str>) -> String {
         .expect("some name is free")
 }
 
-/// Makes a machine. Windows and disc machines are ready at once; a Luft
-/// machine is prepared in the background, from its image to a warm template.
+/// Makes a machine. Disc machines are ready at once; a Luft machine is
+/// prepared in the background, from its image to a warm template, and a
+/// Windows machine downloads what it needs and installs itself.
 pub async fn create(hub: &Arc<Hub>, new: NewMachine, origin: Origin) -> Result<String> {
     let (kind, memory_mb, cpus) = checked(&new)?;
     let id = new_id();
@@ -99,14 +109,21 @@ pub async fn create(hub: &Arc<Hub>, new: NewMachine, origin: Origin) -> Result<S
         base: None,
         template: None,
         pristine: false,
-        account: None,
+        account: (kind == Kind::Windows).then(windows::account),
         snapshots: Vec::new(),
+        installing: kind == Kind::Windows,
+        token: (kind == Kind::Windows).then(run::token),
+        seamless: false,
     };
     config.save(&folder)?;
-    if kind == Kind::Luft {
+    if kind != Kind::Disc {
         hub.insert(id.clone(), Entry::new(config, State::Preparing));
         hub.changed(&id).await;
-        tokio::spawn(luft::prepare(hub.clone(), id.clone()));
+        if kind == Kind::Luft {
+            tokio::spawn(luft::prepare(hub.clone(), id.clone()));
+        } else {
+            tokio::spawn(windows::prepare(hub.clone(), id.clone()));
+        }
         return Ok(id);
     }
     let made = async {
@@ -219,6 +236,8 @@ async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run>> {
         _ => None,
     };
     let tpm = (config.kind == Kind::Windows).then(|| folder.join("tpm"));
+    let medium = folder.join(windows::MEDIUM);
+    let installing = config.installing && matches!(plan, Plan::Cold);
     let run = Run::launch(
         &hub.bus,
         id,
@@ -240,9 +259,14 @@ async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run>> {
                 .map_or(Memory::Shared, Memory::Template),
             incoming: !matches!(plan, Plan::Cold),
             cid: 0,
+            medium: installing.then_some(medium.as_path()),
         },
+        config.token.clone().unwrap_or_else(run::token),
     )
     .await?;
+    if installing {
+        tokio::spawn(windows::press_to_start(run.clone()));
+    }
     let loaded = match &plan {
         Plan::Cold => Ok(()),
         Plan::Wake(sleep) => run.load(sleep, Saving::Everything).await,
@@ -274,7 +298,7 @@ async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run>> {
         }
     }
     if !matches!(plan, Plan::Cold) && *run.ready.borrow() {
-        tokio::spawn(crate::guest::catch_up_clock(run.clone()));
+        tokio::spawn(crate::guest::catch_up_clock(run.clone(), config.kind));
     }
     Ok(run)
 }
@@ -288,6 +312,12 @@ fn mark_ready(run: &Run) {
 pub async fn adopt(hub: &Arc<Hub>, id: &str, run: Arc<Run>) {
     let paused = *run.paused.borrow();
     hub.update(id, |entry| {
+        if entry.config.installing {
+            entry.preparing = Some(Preparing {
+                step: Step::Installing,
+                fraction: None,
+            });
+        }
         entry.run = Some(run.clone());
         entry.state = if paused {
             State::Paused
@@ -315,7 +345,10 @@ pub async fn adopt(hub: &Arc<Hub>, id: &str, run: Arc<Run>) {
                     .await;
                 }
                 Ok(()) = ready.changed() => {
-                    ready.borrow_and_update();
+                    let ready = *ready.borrow_and_update();
+                    if ready && hub.config(&id).is_ok_and(|config| config.installing) {
+                        windows::installed(&hub, &id).await;
+                    }
                     hub.changed(&id).await;
                 }
             }
@@ -337,6 +370,7 @@ async fn exited(hub: &Hub, id: &str) {
     hub.update(id, |entry| {
         entry.run = None;
         entry.activity = None;
+        entry.preparing = None;
         entry.state = if asleep { State::Asleep } else { State::Off };
     })
     .await;
@@ -413,6 +447,9 @@ pub async fn change(hub: &Arc<Hub>, id: &str, change: Change) -> Result<()> {
             .graphics
             .is_some_and(|graphics| graphics != config.graphics)
         || change.disc.is_some();
+    if change.seamless.is_some() && config.kind != Kind::Windows {
+        return Err(unsupported("Only Windows apps open on your desktop."));
+    }
     if hardware && state != State::Off {
         return Err(not_now(
             "Shut the machine down before changing its hardware.",
@@ -450,6 +487,9 @@ pub async fn change(hub: &Arc<Hub>, id: &str, change: Change) -> Result<()> {
         }
         if let Some(disc) = change.disc {
             config.disc = (!disc.is_empty()).then_some(disc);
+        }
+        if let Some(seamless) = change.seamless {
+            config.seamless = seamless;
         }
     })
     .context("The change couldn't be kept")?;

@@ -7,7 +7,7 @@ use serde::de::DeserializeOwned;
 use zbus::proxy::{Builder, CacheProperties};
 use zbus::{DynamicType, Fd, OwnedFd as BusFd, Proxy, Type};
 
-use crate::types::{Action, Button, Change, Command, Machine, NewMachine};
+use crate::types::{Action, App, Button, Change, Command, Machine, NewMachine};
 
 pub const NAME: &str = "com.lantharos.Machines1";
 pub const PATH: &str = "/com/lantharos/Machines1";
@@ -241,6 +241,20 @@ pub async fn copy_out(id: &str, path: &str, target: impl AsFd) -> Answer {
 /// Returns once the machine's guest agent answers.
 pub async fn wait_ready(id: &str) -> Answer {
     call("WaitReady", &(id,)).await
+}
+
+/// The apps installed in a Windows machine.
+pub async fn apps(id: &str) -> Answer<Vec<App>> {
+    call_json("Apps", &(id,)).await
+}
+
+pub async fn launch(id: &str, app: &str) -> Answer {
+    call("Launch", &(id, app)).await
+}
+
+/// Writes a Windows machine's window events to `target` as JSON lines.
+pub async fn watch_windows(id: &str, target: impl AsFd) -> Answer {
+    call("WatchWindows", &(id, Fd::from(&target))).await
 }
 
 pub async fn set_activity(id: &str, activity: &str) -> Answer {

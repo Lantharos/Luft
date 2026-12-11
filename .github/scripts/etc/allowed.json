@@ -133,6 +133,9 @@
 	"services/calendar/src/ics/time.rs": {
 		"/etc/localtime": "Reads the time zone to write new events in"
 	},
+	"services/machines/src/windows/regional.rs": {
+		"/etc/localtime": "Reads the time zone a new Windows machine is set to"
+	},
 	"services/crashes/report/src/names.rs": {
 		"/etc/passwd": "Reads the names of the people with an account, to take them out of crash reports",
 		"/etc/machine-info": "Reads the computer's name, to take it out of crash reports"

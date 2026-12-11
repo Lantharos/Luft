@@ -15,7 +15,7 @@ use crate::hub::{DISK, Hub};
 use crate::qemu;
 use crate::qemu::args::vars_file;
 
-fn step(hub: &Arc<Hub>, id: &str, step: Step, fraction: Option<f64>) {
+pub(crate) fn step(hub: &Arc<Hub>, id: &str, step: Step, fraction: Option<f64>) {
     if hub
         .with(id, |entry| {
             entry.preparing = Some(Preparing { step, fraction })

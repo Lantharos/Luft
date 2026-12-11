@@ -98,10 +98,11 @@ luft machines sleep "Luft Build"
 | Command | Does |
 | --- | --- |
 | `luft machines list` | Shows every machine, who it belongs to and what it's running |
-| `luft machines create` | Makes a machine: Luft from `nightly`, `stable` or a local image, `--kind windows` or `--kind disc` with `--disc` |
+| `luft machines create` | Makes a machine: Luft from `nightly`, `stable` or a local image, `--kind windows`, which downloads and installs Windows 11 by itself, or `--kind disc` with `--disc` |
 | `luft machines start`, `stop`, `sleep`, `pause`, `resume`, `restart` | Run a machine; a sleeping one wakes where it was |
 | `luft machines snapshot`, `restore`, `fork`, `delete` | Keep, go back to, copy and delete machines |
-| `luft machines exec`, `cp` | Run commands in a Luft machine and copy files in and out, as `MACHINE:/path` |
+| `luft machines exec`, `cp` | Run commands in a Luft or Windows machine and copy files in and out, as `MACHINE:/path` |
+| `luft machines apps`, `launch` | List the apps in a Windows machine and open one |
 | `luft machines screenshot`, `type`, `key`, `click`, `move` | See and use its screen, keyboard and pointer |
 | `luft machines wait-ready` | Waits until the machine's desktop is up |
 

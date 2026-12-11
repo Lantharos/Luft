@@ -9,23 +9,35 @@ use anyhow::{Context, Result};
 pub struct Paths {
     data: PathBuf,
     runtime: PathBuf,
+    cache: PathBuf,
 }
 
 impl Paths {
     pub fn from_environment() -> Result<Self> {
         let home = std::env::var_os("HOME").context("HOME isn't set")?;
-        let data = std::env::var_os("XDG_DATA_HOME")
-            .filter(|path| !path.is_empty())
-            .map_or_else(|| Path::new(&home).join(".local/share"), PathBuf::from);
+        let base = |variable: &str, fallback: &str| {
+            std::env::var_os(variable)
+                .filter(|path| !path.is_empty())
+                .map_or_else(|| Path::new(&home).join(fallback), PathBuf::from)
+        };
         let runtime = std::env::var_os("XDG_RUNTIME_DIR").context("XDG_RUNTIME_DIR isn't set")?;
         Ok(Self::new(
-            data.join("luft-machines"),
+            base("XDG_DATA_HOME", ".local/share").join("luft-machines"),
             Path::new(&runtime).join("luft-machines"),
+            base("XDG_CACHE_HOME", ".cache").join("luft-machines"),
         ))
     }
 
-    pub fn new(data: PathBuf, runtime: PathBuf) -> Self {
-        Self { data, runtime }
+    pub fn new(data: PathBuf, runtime: PathBuf, cache: PathBuf) -> Self {
+        Self {
+            data,
+            runtime,
+            cache,
+        }
+    }
+
+    pub fn cache(&self) -> &Path {
+        &self.cache
     }
 
     pub fn machines(&self) -> PathBuf {

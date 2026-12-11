@@ -48,7 +48,7 @@ const groups = [
 const outputs = {
 	rust: JSON.stringify(groups),
 	uefi: packageArguments(runs.crates.filter((crate) => crate.targetsUefi)),
-	'meet-windows': String(runs.crates.some((crate) => crate.targetsWindows)),
+	windows: packageArguments(runs.crates.filter((crate) => crate.targetsWindows)),
 	web: JSON.stringify(runs.web),
 	kestrel: String(runs.kestrel),
 	units: String(runs.units),

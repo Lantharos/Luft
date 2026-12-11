@@ -6,6 +6,7 @@ ARG BUN_SHA256
 COPY os/image/packages/build.txt /tmp/build.txt
 RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     dnf install -y --setopt=keepcache=True dnf5-plugins rust cargo rust-std-static-x86_64-unknown-uefi \
+      rust-std-static-x86_64-pc-windows-gnu mingw64-gcc mingw64-winpthreads-static \
       $(cat /tmp/build.txt) && \
     dnf builddep -y --setopt=keepcache=True mutter
 RUN mkdir -p /var/roothome && \

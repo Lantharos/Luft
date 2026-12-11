@@ -16,16 +16,22 @@ anyhow.workspace = true
 fast_image_resize = { workspace = true, features = ["image"] }
 futures-util.workspace = true
 goblin = { workspace = true, features = ["pe32", "pe64"] }
+hadris-fs.workspace = true
+hadris-iso.workspace = true
+hadris-storage.workspace = true
 image.workspace = true
 libc.workspace = true
 luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true
 luft-identity.workspace = true
 luft-machines = { workspace = true, default-features = false }
+luft-meet.workspace = true
+luft-tls = { workspace = true, features = ["ureq"] }
 rand.workspace = true
 rustix = { workspace = true, features = ["fs", "net", "process"] }
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 tokio = { workspace = true, features = [
   "fs",
   "io-util",
@@ -39,9 +45,11 @@ tokio = { workspace = true, features = [
 ] }
 tokio-vsock.workspace = true
 toml.workspace = true
+ureq.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 
 [dev-dependencies]
+roxmltree.workspace = true
 tempfile.workspace = true
 
 [lints]

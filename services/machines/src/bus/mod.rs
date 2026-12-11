@@ -446,6 +446,46 @@ impl Machines {
         Ok(self.running(&id)?.wait_ready().await?)
     }
 
+    /// The apps installed in a Windows machine as a JSON list.
+    async fn apps(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        id: String,
+    ) -> Result<String, Error> {
+        let _held = self.idle.hold();
+        self.allowed(connection, &header, &id, Action::Drive, "")
+            .await?;
+        Ok(json(&guest::apps(&*self.running(&id)?).await?))
+    }
+
+    async fn launch(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        id: String,
+        app: String,
+    ) -> Result<(), Error> {
+        let _held = self.idle.hold();
+        self.allowed(connection, &header, &id, Action::Run, &app)
+            .await?;
+        Ok(guest::launch(&*self.running(&id)?, app).await?)
+    }
+
+    /// Streams a Windows machine's window events into `target`.
+    async fn watch_windows(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        id: String,
+        target: BusFd,
+    ) -> Result<(), Error> {
+        let _held = self.idle.hold();
+        self.allowed(connection, &header, &id, Action::Drive, "")
+            .await?;
+        Ok(guest::windows(&*self.running(&id)?, file(target)).await?)
+    }
+
     async fn set_activity(
         &self,
         #[zbus(connection)] connection: &Connection,

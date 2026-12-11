@@ -3,6 +3,8 @@ mod keyboards;
 mod tests;
 pub mod windows;
 
+pub use keyboards::klid;
+
 use icu_locale_core::LanguageIdentifier;
 use icu_locale_core::subtags::script;
 use icu_time::zone::TimeZone;

@@ -1,0 +1,7 @@
+part = "services"
+
+[cargo]
+target = "x86_64-pc-windows-gnu"
+
+[programs]
+"/usr/share/luft-machines/windows/" = { from = "luft-guest-windows.exe", mode = "644" }

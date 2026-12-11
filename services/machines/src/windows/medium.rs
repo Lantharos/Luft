@@ -1,0 +1,120 @@
+//! The install disc a Windows machine starts with beside Windows' own: the
+//! answer file, the virtio drivers where Windows Setup loads them from, and
+//! what first-logon setup installs.
+
+use std::path::Path;
+
+use anyhow::{Context, Result};
+use hadris_fs::sync::{Volume, read_tree};
+use hadris_fs::{Content, FileType, MountOptions, NoClock, Node, Tree, TreeEntry};
+use hadris_iso::sync::IsoFs;
+use hadris_iso::{IsoId, IsoOptions};
+use hadris_storage::host::FileDevice;
+
+const SETUP: &str = include_str!("data/setup.cmd");
+const DRIVERS: &str = "$WinPEDriver$";
+/// The virtio-win drivers Windows Setup loads, by their folder on its disc.
+const LOADED: &[&str] = &[
+    "viostor",
+    "vioscsi",
+    "NetKVM",
+    "vioinput",
+    "viogpudo",
+    "Balloon",
+    "vioserial",
+    "viorng",
+    "viosock",
+    "fwcfg",
+];
+/// Debug symbols, which Windows doesn't need and which would double the disc.
+const SYMBOLS: &str = ".pdb";
+const PACKAGES: &[(&str, &str)] = &[
+    ("virtio-win-gt-x64.msi", "luft/virtio-win-gt-x64.msi"),
+    ("guest-agent/qemu-ga-x86_64.msi", "luft/qemu-ga-x86_64.msi"),
+];
+
+pub struct Medium<'a> {
+    pub answers: String,
+    pub virtio: &'a Path,
+    pub guest: &'a Path,
+}
+
+fn graft(tree: &mut Tree, at: &str, from: TreeEntry<'_>) -> Result<()> {
+    tree.insert(at, Node::dir())?;
+    for (name, child) in from.children() {
+        let path = format!("{at}/{}", String::from_utf8_lossy(name.as_bytes()));
+        if child.node().file_type() == FileType::Dir {
+            graft(tree, &path, child)?;
+        } else if !path.ends_with(SYMBOLS) {
+            tree.insert(&path, child.node().clone())?;
+        }
+    }
+    Ok(())
+}
+
+fn build_blocking(target: &Path, medium: &Medium) -> Result<()> {
+    let virtio = Volume::new(
+        IsoFs::mount(FileDevice::open(medium.virtio)?, MountOptions::new())
+            .context("The virtio-win disc couldn't be read")?,
+    );
+    let drivers = read_tree(&virtio, "/")?;
+    let mut tree = Tree::new();
+    tree.insert(
+        "autounattend.xml",
+        Node::file(Content::bytes(medium.answers.clone())),
+    )?;
+    tree.insert(DRIVERS, Node::dir())?;
+    for driver in LOADED {
+        let found = drivers
+            .entry(format!("{driver}/w11/amd64"))
+            .with_context(|| format!("The virtio-win disc has no {driver} for Windows 11"))?;
+        graft(&mut tree, &format!("{DRIVERS}/{driver}"), found)?;
+    }
+    tree.insert("luft", Node::dir())?;
+    tree.insert(
+        "luft/setup.cmd",
+        Node::file(Content::bytes(SETUP.replace('\n', "\r\n"))),
+    )?;
+    tree.insert(
+        "luft/luft-guest-windows.exe",
+        Node::file(hadris_fs::host::file(medium.guest)?),
+    )?;
+    for (from, to) in PACKAGES {
+        let found = drivers
+            .get(from)
+            .with_context(|| format!("The virtio-win disc has no {from}"))?;
+        tree.insert(to, found.clone())?;
+    }
+    let options = IsoOptions::default()
+        .with_id(IsoId::Volume, "LUFT_SETUP")
+        .with_joliet()
+        .with_time(NoClock::TIME);
+    let partial = target.with_extension("partial");
+    let file = std::fs::File::options()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(&partial)?;
+    hadris_iso::sync::write(FileDevice::new(file)?, &tree, &options)?;
+    std::fs::rename(&partial, target)?;
+    Ok(())
+}
+
+pub async fn build(target: &Path, medium: Medium<'_>) -> Result<()> {
+    let target = target.to_path_buf();
+    let virtio = medium.virtio.to_path_buf();
+    let guest = medium.guest.to_path_buf();
+    let answers = medium.answers;
+    tokio::task::spawn_blocking(move || {
+        build_blocking(
+            &target,
+            &Medium {
+                answers,
+                virtio: &virtio,
+                guest: &guest,
+            },
+        )
+    })
+    .await?
+}

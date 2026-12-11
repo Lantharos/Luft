@@ -49,7 +49,7 @@ pub fn vars(hub: &Hub, key: &str) -> PathBuf {
     vars_file(&hub.paths.bases().join(key), &hub.host)
 }
 
-fn password() -> String {
+pub fn password() -> String {
     const LETTERS: &[u8] = b"abcdefghijkmnpqrstuvwxyz23456789";
     let mut random = rand::rng();
     (0..12)

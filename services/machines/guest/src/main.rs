@@ -273,6 +273,12 @@ fn serve() -> io::Result<()> {
         Request::Run { command } => run(&command, reader, &writer),
         Request::Read { path } => read_file(&path, &writer),
         Request::Write { path, mode } => write_file(&path, mode, reader, &writer),
+        Request::Clock { .. } | Request::Apps | Request::Launch { .. } | Request::Windows => {
+            failed(
+                &writer,
+                &io::Error::other("Only Windows machines answer that"),
+            )
+        }
     }
 }
 

@@ -135,7 +135,7 @@ impl StoreDetails {
     /// would update to.
     pub fn new(listing: Listing, installed: Option<&Installed>) -> Self {
         let (platforms, draw) = (listing.platforms(), device::draw());
-        let following = listing.following(platforms);
+        let following = listing.following();
         let inside_luft = installed.is_some_and(Installed::inside_luft);
         let installable = listing.followed(&following, platforms, draw, inside_luft, Luft::Running);
         let download = match installable {

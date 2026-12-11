@@ -300,7 +300,7 @@ pub fn install(id: &str, yes: bool) -> Result<(String, Job, bool), Exit> {
         release, format, ..
     }) = listing.release(inside_luft)
     else {
-        let following = listing.following(listing.platforms());
+        let following = listing.following();
         if following.chosen && following.channel != channel::STABLE {
             eprintln!(
                 "{}",

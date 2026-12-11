@@ -131,19 +131,12 @@ impl Listing {
     }
 
     /// The channel this device follows, going where an ended channel points.
-    /// Until the destination has something for this device, the ended
-    /// channel's releases are still the ones to offer.
-    pub fn following(&self, platforms: &[&str]) -> Following {
-        self.resolved(channel::following(&self.id), platforms)
+    pub fn following(&self) -> Following {
+        self.resolved(channel::following(&self.id))
     }
 
-    fn resolved(&self, following: Following, platforms: &[&str]) -> Following {
-        let destination = self.ended_channels.get(&following.channel);
-        match destination.filter(|destination| {
-            self.releases.iter().any(|release| {
-                release.channel == **destination && self.available(release, platforms)
-            })
-        }) {
+    fn resolved(&self, following: Following) -> Following {
+        match self.ended_channels.get(&following.channel) {
             Some(destination) => following.moved_to(destination),
             None => following,
         }
@@ -208,7 +201,7 @@ impl Listing {
     /// Luft is older and so gets an older release or none.
     pub fn needs_luft(&self) -> Option<String> {
         let platforms = self.platforms();
-        self.held_back(&self.following(platforms), platforms, device::draw())
+        self.held_back(&self.following(), platforms, device::draw())
     }
 
     fn held_back(&self, following: &Following, platforms: &[&str], draw: f64) -> Option<String> {
@@ -226,7 +219,7 @@ impl Listing {
     /// leaves out, when schelf.store hasn't approved it to run inside Luft.
     pub fn needs_review(&self) -> Vec<String> {
         let platforms = self.platforms();
-        self.waiting(&self.following(platforms), platforms, device::draw())
+        self.waiting(&self.following(), platforms, device::draw())
     }
 
     fn waiting(&self, following: &Following, platforms: &[&str], draw: f64) -> Vec<String> {
@@ -256,7 +249,7 @@ impl Listing {
     fn release_for(&self, luft: Luft, inside_luft: bool) -> Option<Offer<'_>> {
         let platforms = self.platforms();
         self.followed(
-            &self.following(platforms),
+            &self.following(),
             platforms,
             device::draw(),
             inside_luft,
@@ -267,7 +260,7 @@ impl Listing {
     /// Whether this is one of Luft's own that `luft` names the release of, so
     /// it moves to that release together with that version of Luft.
     pub fn goes_with(&self, luft: Luft) -> bool {
-        self.following(self.platforms()).goes_with_system() && luft.release_of(&self.id).is_some()
+        self.following().goes_with_system() && luft.release_of(&self.id).is_some()
     }
 
     /// Whether schelf.store took back its approval for `version` to run
@@ -329,16 +322,12 @@ impl Listing {
     }
 
     /// The channels this app ships on for this device, that its page offers,
-    /// out of the public ones and the `invited` ones. An ended channel isn't
-    /// one of them.
+    /// out of the public ones and the `invited` ones.
     fn channels(&self, platforms: &[&str], invited: &[String]) -> Vec<String> {
         channel::offered(
             self.releases
                 .iter()
-                .filter(|release| {
-                    self.available(release, platforms)
-                        && !self.ended_channels.contains_key(&release.channel)
-                })
+                .filter(|release| self.available(release, platforms))
                 .map(|release| release.channel.as_str()),
             invited,
         )

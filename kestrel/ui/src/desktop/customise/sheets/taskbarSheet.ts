@@ -23,6 +23,7 @@ export function taskbarSheet(glassHost: GlassHost): Sheet {
   const listed = [
     toggle('customise-taskbar-pinned', 'taskbar-show-pinned'),
     toggle('customise-taskbar-badges', 'taskbar-badges'),
+    toggle('customise-taskbar-flash', 'taskbar-flash'),
     toggle('customise-taskbar-per-workspace', 'taskbar-windows-per-workspace'),
     toggle('customise-gust-button', 'taskbar-gust-button'),
   ];

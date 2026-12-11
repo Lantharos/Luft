@@ -40,7 +40,7 @@ function glyph(app: Shell.App, apps: OverflowApps): { content: St.Widget; icon: 
   const icon = new St.Bin({ child: apps.icon(app), width: inner, height: inner, x: inset, y: inset });
   content.add_child(icon);
   const indicators = new AppIndicators(content, outer, 'bottom');
-  indicators.update(launcherEntries.get(app.id), apps.attention(app), taskbarPreferences.badges);
+  indicators.update(launcherEntries.get(app.id), apps.attention(app), taskbarPreferences.badges, taskbarPreferences.flash);
   if (!indicators.showsProgress) dots(content, Math.min(4, apps.windowsOf(app).filter(window => !window.skip_taskbar).length), outer);
   return { content, icon };
 }

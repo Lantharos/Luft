@@ -28,7 +28,7 @@ const EDITED: Record<string, string[]> = {
   ...LOOK,
   [INTERFACE]: [...LOOK[INTERFACE], 'text-scaling-factor', 'cursor-size'],
   [KESTREL]: [...LOOK[KESTREL], 'wallpaper-focus-chosen', 'gust-pin-new-apps', 'search-web-engine', 'taskbar-gust-button', 'taskbar-shown', 'taskbar-auto-hide', 'taskbar-show-pinned',
-    'taskbar-windows-per-workspace', 'taskbar-badges', 'taskbar-displays', 'taskbar-windows-per-display', 'live-wallpaper-on-battery', 'lock-screen-content'],
+    'taskbar-windows-per-workspace', 'taskbar-badges', 'taskbar-flash', 'taskbar-displays', 'taskbar-windows-per-display', 'live-wallpaper-on-battery', 'lock-screen-content'],
   [DESKTOP]: [...LOOK[DESKTOP], 'home', 'trash', 'drives', 'network', 'places'],
   [GLASS]: [...LOOK[GLASS], 'wallpaper-on-power-saver'],
   [WIDGETS]: ['placed'],

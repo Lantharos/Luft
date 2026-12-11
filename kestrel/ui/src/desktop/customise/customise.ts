@@ -152,9 +152,8 @@ export class Customise {
       beside: area => this.taskbar.beside(area) });
     this.switcher.actor.y_align = Clutter.ActorAlign.CENTER;
     this.layer.set_size(global.stage.width, global.stage.height);
-    this.layer.add_child(this.surfaces);
-    this.layer.add_child(this.lift.flat);
-    for (const actor of [this.window.actor, this.knob.actor, this.pointer.actor, this.taskbar.handle, this.selection.rings.actor]) this.surfaces.add_child(actor);
+    for (const actor of [this.surfaces, this.lift.backdrop, this.selection.rings.actor, this.lift.flat]) this.layer.add_child(actor);
+    for (const actor of [this.window.actor, this.knob.actor, this.pointer.actor, this.taskbar.handle]) this.surfaces.add_child(actor);
     this.lift.flat.add_child(this.controls);
     this.controls.add_child(this.toolbar.actor);
     this.controls.add_child(this.wallpaperButton.actor);

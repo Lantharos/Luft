@@ -52,7 +52,7 @@ export class AppIndicators {
     return this.progress.visible;
   }
 
-  update(entry: LauncherEntry, attention: boolean, badges: boolean): void {
+  update(entry: LauncherEntry, attention: boolean, badges: boolean, flash: boolean): void {
     this.badge.visible = badges && entry.countVisible && entry.count > 0;
     if (this.badge.visible) this.count.text = entry.count > 99 ? '99+' : `${entry.count}`;
     this.placeBadge();
@@ -61,7 +61,12 @@ export class AppIndicators {
       this.fraction = clampUnit(entry.progress);
       this.fillProgress(Duration.moderate);
     }
-    this.setAttention(attention || entry.urgent);
+    this.setAttention(attention || entry.urgent, flash);
+  }
+
+  private settle(): void {
+    this.attention.remove_all_transitions();
+    this.attention.opacity = SETTLED_OPACITY;
   }
 
   private fillProgress(duration: number): void {
@@ -69,8 +74,11 @@ export class AppIndicators {
     animateActor(this.fill, { [this.vertical ? 'height' : 'width']: length, duration, curve: Curve.gentle });
   }
 
-  private setAttention(attention: boolean): void {
-    if (attention === this.attending) return;
+  private setAttention(attention: boolean, flash: boolean): void {
+    if (attention === this.attending) {
+      if (attention && !flash) this.settle();
+      return;
+    }
     this.attending = attention;
     this.attention.remove_all_transitions();
     if (!attention) {
@@ -78,6 +86,10 @@ export class AppIndicators {
       return;
     }
     this.attention.show();
+    if (!flash) {
+      this.settle();
+      return;
+    }
     this.attention.opacity = 0;
     animateActor(this.attention, {
       opacity: 255, duration: Duration.slow, curve: Curve.pulse, autoReverse: true, repeatCount: FLASHES * 2 - 1,

@@ -693,6 +693,15 @@
         show it as a badge on their taskbar icon.
       </description>
     </key>
+    <key name="taskbar-flash" type="b">
+      <default>true</default>
+      <summary>Flash app icons on the taskbar that want attention</summary>
+      <description>
+        When enabled, an app's taskbar icon flashes a few times when it wants
+        attention before staying highlighted. When disabled, it is highlighted
+        without flashing.
+      </description>
+    </key>
     <key name="taskbar-windows-per-workspace" type="b">
       <default>false</default>
       <summary>Show only the current workspace's windows on the taskbar</summary>

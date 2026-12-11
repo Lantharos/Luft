@@ -4,7 +4,7 @@ import type Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import type { MenuEntry } from '../../../menus/contextMenus.js';
-import type { TaskbarMetrics } from '../../preferences/taskbarPreferences.js';
+import { taskbarPreferences, type TaskbarMetrics } from '../../preferences/taskbarPreferences.js';
 import type { AppsRoom } from '../../islands/islandFit.js';
 import { isVertical, type Edge } from '../../../../shared/layout/edge.js';
 import { frameOnPixels, pixelScale, type PixelFrame } from '../../../../shared/display/graphics.js';
@@ -134,7 +134,7 @@ export class AppOverflow implements AppsRoom {
         onComplete: () => { if (!this.hidden.length) this.slot.hide(); },
       });
     }
-    this.indicators.update(NO_ENTRY, this.hidden.some(app => this.host.attention(app)), false);
+    this.indicators.update(NO_ENTRY, this.hidden.some(app => this.host.attention(app)), false, taskbarPreferences.flash);
     this.syncIconGeometry();
     this.popup.update(this.button, this.list);
   }

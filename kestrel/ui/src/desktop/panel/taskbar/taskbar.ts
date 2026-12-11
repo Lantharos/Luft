@@ -87,7 +87,7 @@ export class Taskbar {
         else this.overflow.recheck(this.apps);
       }),
       appIcons.watch(() => this.relayout()),
-      taskbarPreferences.watch(key => { if (key === 'taskbar-badges') refresh(); }),
+      taskbarPreferences.watch(key => { if (key === 'taskbar-badges' || key === 'taskbar-flash') refresh(); }),
     );
     whenPixelScaleChanges(this.actor, () => this.relayout());
     this.disconnectors.push(whenMoved(this.actor, () => {
@@ -206,7 +206,7 @@ export class Taskbar {
   }
 
   private updateIndicator(item: AppItem): void {
-    item.indicators.update(launcherEntries.get(item.app.id), this.attention(item.app), taskbarPreferences.badges);
+    item.indicators.update(launcherEntries.get(item.app.id), this.attention(item.app), taskbarPreferences.badges, taskbarPreferences.flash);
     this.updateDots(item);
   }
 

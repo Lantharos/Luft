@@ -21,9 +21,11 @@ const SHARP = 'kestrel-lift-sharp';
 
 /**
  * Lifts the whole desktop into a rounded frame while it's being customised, over a blurred copy of its wallpaper, and
- * keeps what's on `flat` at its real size so the tools stay sharp.
+ * keeps what's on `flat` at its real size so the tools stay sharp. `backdrop` covers everything around the frame, so
+ * what goes between it and `flat` draws over the frame's edge.
  */
 export class Lift {
+  readonly backdrop = new St.Widget({ layout_manager: new Clutter.FixedLayout() });
   readonly flat = new St.Widget({ layout_manager: new Clutter.FixedLayout() });
   private readonly mat = new St.Widget({ opacity: 0 });
   private readonly hole = new HoleMask();
@@ -32,6 +34,7 @@ export class Lift {
 
   constructor(private readonly uiGroup: Clutter.Actor, private readonly monitor: Monitor, createBackground: BackgroundFactory) {
     const { width, height } = global.stage;
+    this.backdrop.set_size(width, height);
     this.flat.set_size(width, height);
     this.mat.set_size(width, height);
     const wallpaper = new Clutter.Actor({ x: monitor.x, y: monitor.y, width: monitor.width, height: monitor.height });
@@ -39,9 +42,9 @@ export class Lift {
     wallpaper.add_effect(new Shell.BlurEffect({ mode: Shell.BlurMode.ACTOR, radius: BLUR, brightness: DIM }));
     this.mat.add_child(wallpaper);
     this.mat.add_effect(this.hole);
-    this.flat.add_child(this.mat);
+    this.backdrop.add_child(this.mat);
     const watching = uiGroup.connect('notify::scale-x', () => this.follow());
-    this.flat.connect('destroy', () => {
+    this.backdrop.connect('destroy', () => {
       uiGroup.disconnect(watching);
       background.destroy();
     });
@@ -60,6 +63,7 @@ export class Lift {
     this.scale = 1 - (top + room) / height;
     const pivot = [(x + width / 2) / global.stage.width, (y + top / (1 - this.scale)) / global.stage.height] as const;
     this.uiGroup.set_pivot_point(...pivot);
+    this.backdrop.set_pivot_point(...pivot);
     this.flat.set_pivot_point(...pivot);
     this.ease(this.scale, 255, () => {});
   }
@@ -105,6 +109,7 @@ export class Lift {
 
   private follow(): void {
     const scale = this.uiGroup.scale_x;
+    this.backdrop.set_scale(1 / scale, 1 / scale);
     this.flat.set_scale(1 / scale, 1 / scale);
     const lifted = this.scale < 1 ? Math.min(1, Math.max(0, (1 - scale) / (1 - this.scale))) : 0;
     const { x, y, width, height } = this.frame(scale);

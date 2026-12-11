@@ -6,8 +6,8 @@ import St from 'gi://St';
 import {existing, labelled, named, shown, styled} from '../lib/actors.js';
 import {centerOf, click, drag, moveTo, press, pressButton, releaseButton, scroll, type, type Point} from '../lib/input/input.js';
 import {gjs, repository, stop, waitForWindow} from '../lib/processes.js';
-import {capture} from '../lib/screenshots.js';
-import {nextFrame, settled, waitUntil} from '../lib/wait.js';
+import {capture, captureNow} from '../lib/screenshots.js';
+import {pause, settled, waitUntil} from '../lib/wait.js';
 import {beside, cancel, closeSheet, customising, deselect, eventually, inPopover, inSheet, open, openMore, popover, require, tiles} from './lib/editor.js';
 
 const background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
@@ -74,6 +74,24 @@ async function resizes(style: string) {
   await eventually(() => shell.get_int('taskbar-size') > 44, `dragging the handle makes the ${style} taskbar thicker`);
 }
 
+function clonesOf(source: (actor: Clutter.Actor) => boolean): Clutter.Clone[] {
+  return customising()!.get_children().flatMap(child => child.get_children())
+    .filter((child): child is Clutter.Clone => child instanceof Clutter.Clone && !!child.source && source(child.source));
+}
+
+/** Moves the pointer from `from` to `to` in steps, pressing it at `from` unless it's already held, and saves a few frames on the way. */
+async function carry(from: Point, to: Point, {frames = '', held = false} = {}) {
+  moveTo(from);
+  if (!held) pressButton();
+  await pause(16);
+  for (let step = 1; step <= 12; step++) {
+    moveTo([from[0] + (to[0] - from[0]) * step / 12, from[1] + (to[1] - from[1]) * step / 12]);
+    await pause(16);
+    if (frames && step % 4 === 0) await captureNow(`${frames}-${step / 4}`);
+  }
+  await settled();
+}
+
 function barBackground(): Point {
   const panel = existing('kestrel-panel');
   const [left, top] = panel.get_transformed_position();
@@ -100,8 +118,13 @@ async function taskbar() {
   await settled();
   await capture('customise-taskbar');
   const arranged = shell.get_value('taskbar-arrangement');
-  await drag(centerOf(styled('kestrel-arrange-handle', customising()!).find(shown)!), [global.stage.width / 2, 40]);
-  await eventually(() => !shell.get_value('taskbar-arrangement').equal(arranged), 'dragging an island by its handle moves it to another spot');
+    await carry(centerOf(styled('kestrel-arrange-handle', customising()!).find(shown)!), [global.stage.width / 2, 40]);
+  const islands = () => existing('kestrel-panel').get_children().filter(child => child.name?.startsWith('kestrel-island-') && child.visible);
+  await eventually(() => islands().some(island => island.opacity < 255 && island.get_transformed_position()[1] < 60),
+    'a carried island shows where it would land, at the top, while a copy follows the pointer');
+  require(clonesOf(actor => islands().includes(actor)).length === 1, 'with one copy under the pointer');
+  releaseButton();
+  await eventually(() => !shell.get_value('taskbar-arrangement').equal(arranged), 'dropping an island by its handle moves it to that spot');
   await settled();
   await capture('customise-taskbar-island');
   await deselect();
@@ -110,22 +133,16 @@ async function taskbar() {
   await drag(centerOf(items.get_first_child()!), centerOf(items.get_last_child()!));
   await eventually(() => !shell.get_value('taskbar-arrangement').equal(before), 'dragging something on the taskbar rearranges it');
   require(!places().some(place => place.startsWith('left')), 'and leaves the taskbar where it is');
-  const background = barBackground();
-  moveTo(background);
-  pressButton();
-  for (let step = 1; step <= 8; step++) {
-    moveTo([background[0] + (global.stage.width / 2 - background[0]) * step / 16, background[1] + (global.stage.height / 2 - background[1]) * step / 16]);
-    await nextFrame();
-  }
-  await settled();
-  const travelling = customising()!.get_children().flatMap(child => child.get_children())
-    .find(child => child instanceof Clutter.Clone && child.source === existing('kestrel-panel'));
-  require(!!travelling && travelling.translation_y !== 0, 'the whole taskbar follows its background while dragged');
-  await capture('customise-taskbar-moving');
-  moveTo([12, global.stage.height / 2]);
-  await nextFrame();
+  const panel = existing('kestrel-panel');
+  const middle: Point = [global.stage.width / 2, global.stage.height * 0.7];
+  await carry(barBackground(), middle, {frames: 'customise-taskbar-moving'});
+  const travelling = clonesOf(actor => actor === panel)[0];
+  require(!!travelling && travelling.get_transformed_position()[1] < panel.get_transformed_position()[1], 'a copy of the taskbar follows its background while dragged');
+  await carry(middle, [12, global.stage.height / 2], {frames: 'customise-taskbar-moving-left', held: true});
+  await eventually(() => islands().every(island => island.get_transformed_position()[0] < global.stage.width / 8), 'the taskbar shows where it would land, on the left, before it is dropped');
+  require(!places().some(place => place.startsWith('left')), 'without keeping it there yet');
   releaseButton();
-  await eventually(() => places().some(place => place.startsWith('left')), 'dragging the taskbar by its background to an edge moves it there');
+  await eventually(() => places().some(place => place.startsWith('left')), 'dropping the taskbar there moves it to that edge');
   await settled();
   await capture('customise-taskbar-left');
 }

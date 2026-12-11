@@ -55,6 +55,12 @@ export class Handles {
     return this.handles.map(({ actor }) => ({ x: actor.x, y: actor.y, width: actor.width, height: actor.height }));
   }
 
+  /** Where an island's handle is on the desktop, so what opens beside the island can keep it clear. */
+  handleOf(island: Island): Box | null {
+    const actor = this.handles.find(shown => shown.island === island)?.actor;
+    return actor ? { x: actor.x, y: actor.y, width: actor.width, height: actor.height } : null;
+  }
+
   islandAt(x: number, y: number): Island | null {
     return this.handles.find(({ actor }) => {
       const box = deskBox(actor);

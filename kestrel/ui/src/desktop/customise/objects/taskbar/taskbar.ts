@@ -1,10 +1,9 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import { mainEdge, moveBar, type Edge } from '../../../../../../../packages/web/ui/src/taskbar/arrangement/index';
+import { mainEdge, type Edge } from '../../../../../../../packages/web/ui/src/taskbar/arrangement/index';
 import type { Monitor } from '../../../../core/stage/layout.js';
 import { t } from '../../../../shared/i18n/index.js';
-import { glide } from '../../../../shared/motion/motion.js';
 import { watchTaskbarShapes } from '../../../panel/islands/shapes.js';
 import type { Island } from '../../../panel/islands/islandSet.js';
 import type { PanelSet } from '../../../panel/panels.js';
@@ -18,6 +17,7 @@ import { areaOf, union, type At, type Beside, type Editable, type Gesture, type 
 import type { Area } from '../../toolbar.js';
 import { AppIconChoices } from './appIconChoices.js';
 import { Arranging } from './arranging.js';
+import { carryBar } from './barCarry.js';
 
 const SIZES = { min: 40, max: 56 };
 const PILL = { long: 56, short: 10 };
@@ -97,7 +97,9 @@ export class TaskbarEditable implements Editable {
   }
 
   anchor(at: At): Area {
-    return deskBox(this.island(at).actor);
+    const island = this.island(at);
+    const handle = this.arranging.handles.handleOf(island);
+    return handle ? union([deskBox(island.actor), handle])! : deskBox(island.actor);
   }
 
   part(at: At): string {
@@ -195,36 +197,13 @@ export class TaskbarEditable implements Editable {
   }
 
   private moving(fromX: number, fromY: number): Gesture {
-    const panel = this.panels.primary.actor;
-    const box = deskBox(panel);
-    let travelling: Clutter.Clone | null = null;
-    return {
-      follow: (x, y) => {
-        if (!travelling) {
-          travelling = new Clutter.Clone({ source: panel, x: box.x, y: box.y, width: box.width, height: box.height });
-          this.handle.get_parent()!.add_child(travelling);
-          this.handle.opacity = 0;
-          panel.opacity = 0;
-        }
-        travelling.set_translation(x - fromX, y - fromY, 0);
-      },
-      end: (x, y) => {
-        this.handle.opacity = 255;
-        const edge = this.nearestEdge(x, y);
-        if (edge === this.edge) {
-          panel.set_translation(travelling!.translation_x, travelling!.translation_y, 0);
-          glide(panel, { translation_x: 0, translation_y: 0 });
-        } else taskbarArrangement.save(moveBar(taskbarArrangement.current, edge));
-        travelling!.destroy();
-        panel.opacity = 255;
-      },
-    };
+    return carryBar(this.panels.primary.actor, this.handle, (x, y) => this.edgeDistances(x, y), fromX, fromY);
   }
 
-  private nearestEdge(x: number, y: number): Edge {
+  /** How far a point is from each edge of the screen, as a share of the screen's width or height. */
+  private edgeDistances(x: number, y: number): [Edge, number][] {
     const { x: left, y: top, width, height } = this.monitor;
-    const distances: [Edge, number][] = [['left', (x - left) / width], ['right', (left + width - x) / width], ['top', (y - top) / height], ['bottom', (top + height - y) / height]];
-    return distances.reduce((nearest, next) => next[1] < nearest[1] ? next : nearest)[0];
+    return [['left', (x - left) / width], ['right', (left + width - x) / width], ['top', (y - top) / height], ['bottom', (top + height - y) / height]];
   }
 
   options(at: At): Options {

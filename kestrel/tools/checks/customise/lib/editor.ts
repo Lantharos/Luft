@@ -35,7 +35,7 @@ export function beside(target: Clutter.Actor): boolean {
   const [width, height] = target.get_transformed_size();
   const [left, top] = popover()!.get_transformed_position();
   const [across, down] = popover()!.get_transformed_size();
-  const reach = 24;
+  const reach = 40;
   return left < x + width + reach && left + across > x - reach && top < y + height + reach && top + down > y - reach;
 }
 
@@ -51,8 +51,7 @@ export function drawnSharp(actor: Clutter.Actor): boolean {
 export async function openMore(label: string, shot: string) {
   click(inPopover('More…')!);
   await waitUntil(sheet, label);
-  await settled();
-  require(drawnSharp(sheet()!), `${label}, drawn at full size on whole pixels`);
+  await eventually(() => drawnSharp(sheet()!), `${label}, drawn at full size on whole pixels`);
   await capture(shot);
 }
 

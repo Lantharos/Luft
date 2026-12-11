@@ -490,6 +490,7 @@ customise-taskbar-hide-windows = Near windows
 customise-taskbar-hide-always = Always
 customise-taskbar-pinned = Show pinned apps
 customise-taskbar-badges = Badges on app icons
+customise-taskbar-flash = Flash app icons
 customise-taskbar-per-workspace = Only windows on this workspace
 customise-taskbar-every-display = Show on every display
 customise-taskbar-per-display = Only windows on the same display

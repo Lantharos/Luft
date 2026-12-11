@@ -13,6 +13,7 @@ import type { SpotTargets } from './targets.js';
 const THRESHOLD = 8;
 const AROUND_ISLAND = 12;
 const GHOST_OPACITY = 90;
+const LIFTED = 1.08;
 
 export type Grip = { island: Island } | { element: string; actor: Clutter.Actor };
 
@@ -29,6 +30,8 @@ interface DragHost {
 const within = ({ x, y, width, height }: Area, px: number, py: number, around = 0) =>
   px >= x - around && px < x + width + around && py >= y - around && py < y + height + around;
 
+const carriedActor = (grip: Grip): Clutter.Actor => 'island' in grip ? grip.island.actor : grip.actor;
+
 export function elementAt(panel: KestrelPanel, x: number, y: number): Grip | null {
   for (const island of panel.islandSet.islands) {
     const index = island.box.get_children().findIndex(child => child.visible && within(deskBox(child), x, y));
@@ -39,7 +42,7 @@ export function elementAt(panel: KestrelPanel, x: number, y: number): Grip | nul
 
 export class Dragging {
   private pressed: { grip: Grip; x: number; y: number } | null = null;
-  private moving: { grip: Grip; origin: Arrangement; dx: number; dy: number; clone: Clutter.Clone | null; follow: number } | null = null;
+  private moving: { grip: Grip; origin: Arrangement; dx: number; dy: number; clone: Clutter.Clone } | null = null;
   private pointer: [number, number] = [0, 0];
 
   constructor(private readonly host: DragHost) {}
@@ -66,13 +69,8 @@ export class Dragging {
     if (!moving) return;
     this.moving = null;
     this.host.targets.light(null);
-    if ('island' in moving.grip) {
-      moving.grip.island.actor.disconnect(moving.follow);
-      this.host.panel.layout.ease();
-      return;
-    }
-    const { actor } = moving.grip;
-    const clone = moving.clone!;
+    const { clone } = moving;
+    const actor = carriedActor(moving.grip);
     const { x: cloneX, y: cloneY } = deskBox(clone);
     const { x, y } = deskBox(actor);
     clone.destroy();
@@ -89,34 +87,21 @@ export class Dragging {
 
   private begin(grip: Grip): void {
     const origin = this.host.draft();
-    if ('island' in grip) {
-      const { actor } = grip.island;
-      const box = deskBox(actor);
-      actor.get_parent()!.set_child_above_sibling(actor, null);
-      const follow = actor.connect('notify::allocation', () => this.follow());
-      this.moving = { grip, origin, dx: this.pressed!.x - box.x, dy: this.pressed!.y - box.y, clone: null, follow };
-      return;
-    }
-    const box = deskBox(grip.actor);
-    const clone = new Clutter.Clone({ source: grip.actor, x: box.x, y: box.y, width: box.width, height: box.height });
+    const actor = carriedActor(grip);
+    const box = deskBox(actor);
+    const clone = new Clutter.Clone({ source: actor, x: box.x, y: box.y, width: box.width, height: box.height });
     clone.set_pivot_point(0.5, 0.5);
     this.host.layer.add_child(clone);
-    animateActor(clone, { scale_x: 1.08, scale_y: 1.08, spring: Spring.snappy });
-    grip.actor.opacity = GHOST_OPACITY;
-    this.moving = { grip, origin, dx: this.pressed!.x - box.x, dy: this.pressed!.y - box.y, clone, follow: 0 };
+    animateActor(clone, { scale_x: LIFTED, scale_y: LIFTED, spring: Spring.snappy });
+    actor.opacity = GHOST_OPACITY;
+    this.moving = { grip, origin, dx: this.pressed!.x - box.x, dy: this.pressed!.y - box.y, clone };
   }
 
   private follow(): void {
     const moving = this.moving;
     if (!moving) return;
     const [x, y] = this.pointer;
-    if (moving.clone) {
-      moving.clone.set_position(x - moving.dx, y - moving.dy);
-      return;
-    }
-    const { actor } = (moving.grip as { island: Island }).island;
-    const { x: placedX, y: placedY } = deskBox(actor);
-    actor.set_translation(x - moving.dx - (placedX - actor.translation_x), y - moving.dy - (placedY - actor.translation_y), 0);
+    moving.clone.set_position(x - moving.dx, y - moving.dy);
   }
 
   private aimed(x: number, y: number): Arrangement {

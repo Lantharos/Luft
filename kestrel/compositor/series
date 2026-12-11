@@ -95,4 +95,4 @@
 0095-wayland-let-clients-ask-the-shell-for-alerts.patch
 0096-compositor-round-windows-and-glass-as-squircles.patch
 0097-clutter-let-offscreen-effects-redraw-only-the-redraw.patch
-0098-wayland-stop-offering-dma-buf-modifiers-that-only-im.patch
+0098-wayland-only-offer-dma-buf-formats-and-modifiers-tha.patch

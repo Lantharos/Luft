@@ -1,0 +1,199 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Fri, 11 Dec 2026 23:23:21 +0100
+Subject: [PATCH] wayland: only offer dma-buf formats and modifiers that import
+
+Every dma-buf plane is imported as an EGLImage and bound to
+GL_TEXTURE_2D, in the plane's own format for the formats sampled through
+a multi-plane texture, such as R8 and GR88 for NV12. The format table
+still offered modifiers EGL reports as external only, which may not be
+bound to GL_TEXTURE_2D, and multi-plane formats whose plane formats EGL
+can't import at all, so clients that picked one had every buffer they
+created fail.
+
+NVIDIA's driver reports DRM_FORMAT_MOD_LINEAR as external only for its
+RGB formats, so clients that allocate linear XRGB8888 or ARGB8888
+buffers can't show anything. It doesn't import GR88 at all, so neither
+can video players that hand NV12 frames to the compositor.
+
+Offer a multi-plane format only when EGL imports each of its plane
+formats, and a modifier only when every format Mutter binds for it can
+use that modifier without it being external only. Clients then convert
+to a format the compositor takes themselves. Multi-plane formats stay
+advertised on Mesa, which reports NV12 itself as external only but
+imports its R8 and GR88 planes with the same modifiers.
+
+Upstream-Status: forwardable
+---
+ src/wayland/meta-wayland-dma-buf.c | 135 ++++++++++++++++++++++++++++-
+ 1 file changed, 133 insertions(+), 2 deletions(-)
+
+diff --git a/src/wayland/meta-wayland-dma-buf.c b/src/wayland/meta-wayland-dma-buf.c
+index 44f6750589737719ce6a063fc529654b53fe3687..8a051b975040336d6ac6cf9d32d7e47395a84af1 100644
+--- a/src/wayland/meta-wayland-dma-buf.c
++++ b/src/wayland/meta-wayland-dma-buf.c
+@@ -1712,6 +1712,127 @@ dma_buf_bind (struct wl_client *client,
+     }
+ }
+ 
++static uint32_t
++get_plane_drm_format (const MetaMultiTextureFormatInfo *mt_format_info,
++                      int                               plane)
++{
++  CoglPixelFormat subformat = mt_format_info->subformats[plane];
++
++  return meta_format_info_from_cogl_format (subformat)->drm_format;
++}
++
++static GArray *
++query_texture_2d_modifiers (CoglRendererEGL *renderer_egl,
++                            uint32_t         drm_format)
++{
++  GArray *texture_2d_modifiers;
++  EGLint num_modifiers;
++  g_autofree EGLuint64KHR *modifiers = NULL;
++  g_autofree EGLBoolean *external_only = NULL;
++  int i;
++
++  texture_2d_modifiers = g_array_new (FALSE, FALSE, sizeof (uint64_t));
++
++  if (!cogl_renderer_egl_query_dma_buf_modifiers (renderer_egl, drm_format, 0,
++                                                  NULL, NULL, &num_modifiers,
++                                                  NULL))
++    return texture_2d_modifiers;
++
++  modifiers = g_new0 (EGLuint64KHR, num_modifiers);
++  external_only = g_new0 (EGLBoolean, num_modifiers);
++  if (!cogl_renderer_egl_query_dma_buf_modifiers (renderer_egl, drm_format,
++                                                  num_modifiers, modifiers,
++                                                  external_only, &num_modifiers,
++                                                  NULL))
++    return texture_2d_modifiers;
++
++  for (i = 0; i < num_modifiers; i++)
++    {
++      if (!external_only[i])
++        g_array_append_val (texture_2d_modifiers, modifiers[i]);
++    }
++
++  return texture_2d_modifiers;
++}
++
++static GArray *
++query_importable_modifiers (CoglRendererEGL      *renderer_egl,
++                            const MetaFormatInfo *format_info)
++{
++  const MetaMultiTextureFormatInfo *mt_format_info;
++  GArray *importable_modifiers;
++  int plane, i;
++
++  if (format_info->multi_texture_format == META_MULTI_TEXTURE_FORMAT_SIMPLE)
++    return query_texture_2d_modifiers (renderer_egl, format_info->drm_format);
++
++  mt_format_info =
++    meta_multi_texture_format_get_info (format_info->multi_texture_format);
++  importable_modifiers =
++    query_texture_2d_modifiers (renderer_egl,
++                                get_plane_drm_format (mt_format_info, 0));
++
++  for (plane = 1; plane < mt_format_info->n_planes; plane++)
++    {
++      g_autoptr (GArray) plane_modifiers = NULL;
++
++      plane_modifiers =
++        query_texture_2d_modifiers (renderer_egl,
++                                    get_plane_drm_format (mt_format_info,
++                                                          plane));
++
++      for (i = importable_modifiers->len; i > 0; i--)
++        {
++          uint64_t modifier =
++            g_array_index (importable_modifiers, uint64_t, i - 1);
++
++          if (!has_modifier (plane_modifiers, modifier))
++            g_array_remove_index_fast (importable_modifiers, i - 1);
++        }
++    }
++
++  return importable_modifiers;
++}
++
++static gboolean
++has_drm_format (const EGLint *drm_formats,
++                EGLint        num_formats,
++                uint32_t      drm_format)
++{
++  int i;
++
++  for (i = 0; i < num_formats; i++)
++    {
++      if ((uint32_t) drm_formats[i] == drm_format)
++        return TRUE;
++    }
++
++  return FALSE;
++}
++
++static gboolean
++can_import_every_plane (const MetaFormatInfo *format_info,
++                        const EGLint         *driver_formats,
++                        EGLint                num_formats)
++{
++  const MetaMultiTextureFormatInfo *mt_format_info;
++  int plane;
++
++  if (format_info->multi_texture_format == META_MULTI_TEXTURE_FORMAT_SIMPLE)
++    return TRUE;
++
++  mt_format_info =
++    meta_multi_texture_format_get_info (format_info->multi_texture_format);
++  for (plane = 0; plane < mt_format_info->n_planes; plane++)
++    {
++      if (!has_drm_format (driver_formats, num_formats,
++                           get_plane_drm_format (mt_format_info, plane)))
++        return FALSE;
++    }
++
++  return TRUE;
++}
++
+ static void
+ add_format (MetaWaylandDmaBufManager *dma_buf_manager,
+             CoglRendererEGL          *renderer_egl,
+@@ -1721,6 +1842,7 @@ add_format (MetaWaylandDmaBufManager *dma_buf_manager,
+   MetaBackend *backend = meta_context_get_backend (context);
+   EGLint num_modifiers;
+   g_autofree EGLuint64KHR *modifiers = NULL;
++  g_autoptr (GArray) importable_modifiers = NULL;
+   g_autoptr (GError) error = NULL;
+   int i;
+   MetaWaylandDmaBufFormat format;
+@@ -1749,8 +1871,15 @@ add_format (MetaWaylandDmaBufManager *dma_buf_manager,
+       goto add_fallback;
+     }
+ 
++  importable_modifiers =
++    query_importable_modifiers (renderer_egl,
++                                meta_format_info_from_drm_format (drm_format));
++
+   for (i = 0; i < num_modifiers; i++)
+     {
++      if (!has_modifier (importable_modifiers, modifiers[i]))
++        continue;
++
+       format = (MetaWaylandDmaBufFormat) {
+         .drm_format = drm_format,
+         .drm_modifier = modifiers[i],
+@@ -1844,8 +1973,10 @@ init_formats (MetaWaylandDmaBufManager  *dma_buf_manager,
+   for (i = 0; i < num_formats; i++)
+     {
+       format_info = meta_format_info_from_drm_format (driver_formats[i]);
+-      if (format_info && format_info->multi_texture_format !=
+-          META_MULTI_TEXTURE_FORMAT_INVALID)
++      if (format_info &&
++          format_info->multi_texture_format !=
++          META_MULTI_TEXTURE_FORMAT_INVALID &&
++          can_import_every_plane (format_info, driver_formats, num_formats))
+         add_format (dma_buf_manager, renderer_egl, driver_formats[i]);
+     }
+ 

@@ -1,6 +1,6 @@
 use sabine::{
-    BackdropPreference, BackdropRole, SabineColor, SabineLifecyclePolicy, SabineWindow,
-    SingleInstancePolicy, WindowInsets, WindowRegion,
+    BackdropPreference, BackdropRole, SabineColor, SabineLifecyclePolicy, SabineProcessHandle,
+    SabineWindow, SingleInstancePolicy, WindowInsets, WindowRegion,
 };
 use serde::Serialize;
 use specta::Type;
@@ -124,6 +124,16 @@ pub fn run(
     build: impl FnOnce(SabineWindow) -> SabineWindow,
     started: impl FnOnce(Events),
 ) -> ! {
+    run_with_process(events, build, |events, _| started(events))
+}
+
+/// Like [`run`], for apps that also reach their process, such as to claim
+/// the native surfaces their pages place.
+pub fn run_with_process(
+    events: &Events,
+    build: impl FnOnce(SabineWindow) -> SabineWindow,
+    started: impl FnOnce(Events, SabineProcessHandle),
+) -> ! {
     luft_dbus::panics::report();
     let events = events.clone();
     let probe = Probe::from_environment();
@@ -143,7 +153,7 @@ pub fn run(
             }
             crate::spawn(palette::watch_palette(events.clone()));
             crate::spawn(desktop::watch(events.clone()));
-            started(events);
+            started(events, process.handle());
         },
     )
 }

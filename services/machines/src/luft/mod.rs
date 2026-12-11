@@ -50,11 +50,33 @@ async fn prepared(hub: &Arc<Hub>, id: &str) -> Result<()> {
     };
     files::clone(&vars, &vars_file(&folder, &hub.host))?;
     qemu::overlay(&folder.join(DISK), &backing).await?;
+    let image = base.image.clone();
+    let key = base.key.clone();
     hub.save(id, |config| {
+        config.base = Some(base.key);
         config.pristine = template.is_some();
         config.template = template;
         config.account = Some(base.account);
-    })
+    })?;
+    forget_older(hub, &image, &key)
+}
+
+/// Removes what earlier versions of an image were installed and warmed
+/// into, once no machine grows from them anymore.
+fn forget_older(hub: &Hub, image: &str, current: &str) -> Result<()> {
+    let used: Vec<String> = hub
+        .ids()
+        .iter()
+        .filter_map(|id| hub.config(id).ok()?.base)
+        .collect();
+    for older in install::installed(hub)? {
+        if older.image != image || older.key == current || used.contains(&older.key) {
+            continue;
+        }
+        templates::forget(hub, &older.key)?;
+        files::remove(&hub.paths.bases().join(&older.key))?;
+    }
+    Ok(())
 }
 
 /// Gets a Luft machine ready to start, and says how far along it is.

@@ -1,5 +1,7 @@
 //! Talking to the guest agent inside a machine over vsock.
 
+use std::sync::Arc;
+
 use anyhow::{Context, Result, anyhow, bail};
 use luft_machines::guest::{Asking, Frame, PORT, Request, exit_code, header, parse_header};
 use luft_machines::types::Command;
@@ -99,6 +101,24 @@ pub async fn run(
     };
     feeding.abort();
     answer
+}
+
+/// Sets the machine's clock to this computer's after it woke or started
+/// from a template, where it would otherwise still be at the moment it was saved.
+pub async fn catch_up_clock(machine: Arc<Run>) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
+    let command = Command {
+        argv: vec![
+            "date".to_owned(),
+            "--utc".to_owned(),
+            "--set".to_owned(),
+            format!("@{}.{:09}", now.as_secs(), now.subsec_nanos()),
+        ],
+        ..Command::default()
+    };
+    let _ = quietly(&machine, command).await;
 }
 
 /// Runs a command whose output nobody needs, for its exit code.

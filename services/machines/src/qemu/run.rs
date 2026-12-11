@@ -1,7 +1,10 @@
 //! A running QEMU: started in its own scope, talked to over QMP, and
 //! followed through the events it sends, so nothing here asks twice.
 
+use std::os::fd::{AsFd, OwnedFd};
+use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -17,6 +20,7 @@ use super::screen::{self, Screen};
 use crate::config::write_atomically;
 
 const READY: &str = "ready";
+const UNLIMITED: i64 = i64::MAX;
 const MULTIFD_CHANNELS: u32 = 4;
 
 /// How a machine's memory is saved: all of it, laid out at fixed places so
@@ -37,6 +41,7 @@ pub struct Run {
     pub paused: watch::Sender<bool>,
     pub alive: watch::Sender<bool>,
     pub settled: watch::Sender<bool>,
+    displays: AtomicU64,
     migration: watch::Sender<String>,
 }
 
@@ -124,6 +129,7 @@ impl Run {
             paused: watch::Sender::new(false),
             alive: watch::Sender::new(true),
             settled: watch::Sender::new(false),
+            displays: AtomicU64::new(0),
             migration: watch::Sender::new(String::new()),
         });
         tokio::spawn(follow(run.clone(), received));
@@ -168,14 +174,11 @@ impl Run {
                 json!({ "capabilities": capabilities }),
             )
             .await?;
+        let mut parameters = json!({ "max-bandwidth": UNLIMITED });
         if channels {
-            self.qmp
-                .call(
-                    "migrate-set-parameters",
-                    json!({ "multifd-channels": MULTIFD_CHANNELS }),
-                )
-                .await?;
+            parameters["multifd-channels"] = json!(MULTIFD_CHANNELS);
         }
+        self.qmp.call("migrate-set-parameters", parameters).await?;
         Ok(())
     }
 
@@ -251,6 +254,20 @@ impl Run {
             )
             .await?;
         self.migration_done().await
+    }
+
+    /// A peer D-Bus connection to the machine's `org.qemu.Display1`.
+    pub async fn open_display(&self) -> Result<OwnedFd> {
+        let (ours, theirs) = UnixStream::pair()?;
+        let name = format!("display-{}", self.displays.fetch_add(1, Ordering::Relaxed));
+        self.qmp.give_fd(&name, ours.as_fd()).await?;
+        self.qmp
+            .call(
+                "add_client",
+                json!({ "protocol": "@dbus-display", "fdname": name }),
+            )
+            .await?;
+        Ok(OwnedFd::from(theirs))
     }
 
     pub async fn cont(&self) -> Result<()> {

@@ -30,6 +30,17 @@ pub struct Base {
     pub account: Account,
 }
 
+/// Every image installed so far.
+pub fn installed(hub: &Hub) -> Result<Vec<Base>> {
+    let Ok(folders) = std::fs::read_dir(hub.paths.bases()) else {
+        return Ok(Vec::new());
+    };
+    Ok(folders
+        .filter_map(|folder| std::fs::read_to_string(folder.ok()?.path().join("base.toml")).ok())
+        .filter_map(|text| toml::from_str(&text).ok())
+        .collect())
+}
+
 pub fn disk(hub: &Hub, key: &str) -> PathBuf {
     hub.paths.bases().join(key).join("disk.qcow2")
 }
@@ -238,7 +249,7 @@ async fn install(hub: &Hub, work: &Path, target: &Path, vars: &Path) -> Result<(
     arguments.extend(drive(&work.join("helper.img"), "raw", false));
     arguments.extend(drive(target, "qcow2", false));
     arguments.extend(drive(&work.join("source.img"), "raw", true));
-    let mut child = tokio::process::Command::new("qemu-system-x86_64")
+    let child = tokio::process::Command::new("qemu-system-x86_64")
         .args(&arguments)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
@@ -246,11 +257,12 @@ async fn install(hub: &Hub, work: &Path, target: &Path, vars: &Path) -> Result<(
         .kill_on_drop(true)
         .spawn()
         .context("QEMU isn't installed")?;
-    let finished = tokio::time::timeout(INSTALL_WITHIN, child.wait())
+    let finished = tokio::time::timeout(INSTALL_WITHIN, child.wait_with_output())
         .await
         .context("Installing Luft took longer than half an hour")??;
-    let log = std::fs::read_to_string(&serial).unwrap_or_default();
-    if !finished.success() || !log.contains("luft-machine-install: DONE") {
+    let log = std::fs::read_to_string(&serial).unwrap_or_default()
+        + &String::from_utf8_lossy(&finished.stderr);
+    if !finished.status.success() || !log.contains("luft-machine-install: DONE") {
         let reason = log
             .lines()
             .rev()
@@ -258,10 +270,20 @@ async fn install(hub: &Hub, work: &Path, target: &Path, vars: &Path) -> Result<(
                 line.split_once("luft-machine-install: FAIL ")
                     .map(|(_, why)| why.trim().to_owned())
             })
-            .unwrap_or_else(|| "the installer didn't finish".to_owned());
+            .unwrap_or_else(|| last_words(&log));
         bail!("Installing Luft failed: {reason}");
     }
     Ok(())
+}
+
+/// What the helper machine printed last, for when it stopped without saying why.
+fn last_words(log: &str) -> String {
+    let lines: Vec<&str> = log
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect();
+    lines[lines.len().saturating_sub(4)..].join(" / ")
 }
 
 /// The image installed on a drive machines grow from, installed now unless

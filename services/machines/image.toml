@@ -11,6 +11,7 @@ part = "services"
     "guest/data/luft-guest@.service",
     "guest/data/luft-guest-ready.service",
 ]
+"/usr/share/selinux/packages/luft/" = ["guest/data/luft-guest.cil"]
 
 [enable]
 system = ["luft-guest.socket", "luft-guest-ready.service"]

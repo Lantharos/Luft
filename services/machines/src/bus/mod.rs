@@ -1,90 +1,22 @@
 mod caller;
+mod machines;
 
-use std::os::fd::{AsFd, OwnedFd};
-use std::os::unix::net::UnixStream;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+pub use machines::Machines;
+use machines::{file, json, parse};
 
-use luft_dbus::idle::Idle;
 use luft_dbus_macros::introspect;
 use luft_machines::types::{Action, Button, Change, Command, NewMachine, Origin};
-use serde_json::json;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, OwnedFd as BusFd, interface};
 
-use crate::error::{Error, invalid, not_now};
+use crate::error::{Error, invalid};
 use crate::guest;
-use crate::hub::{Hub, lifecycle, saving, thumbnails};
+use crate::hub::{lifecycle, saving, thumbnails};
 use crate::qemu::input;
-use crate::qemu::run::Run;
 
 pub const NAME: &str = "com.lantharos.Machines1";
 pub const PATH: &str = "/com/lantharos/Machines1";
-
-fn json<T: serde::Serialize>(value: &T) -> String {
-    serde_json::to_string(value).expect("bus answers always serialize")
-}
-
-fn parse<T: for<'de> serde::Deserialize<'de>>(text: &str) -> Result<T, Error> {
-    serde_json::from_str(text)
-        .map_err(|_| Error::Invalid("That request couldn't be read.".to_owned()))
-}
-
-fn file(fd: BusFd) -> tokio::fs::File {
-    tokio::fs::File::from_std(std::fs::File::from(OwnedFd::from(fd)))
-}
-
-pub struct Machines {
-    hub: Arc<Hub>,
-    idle: Arc<Idle>,
-    displays: AtomicU64,
-}
-
-impl Machines {
-    pub fn new(hub: Arc<Hub>, idle: Arc<Idle>) -> Self {
-        Self {
-            hub,
-            idle,
-            displays: AtomicU64::new(0),
-        }
-    }
-
-    async fn allowed(
-        &self,
-        connection: &Connection,
-        header: &Header<'_>,
-        id: &str,
-        action: Action,
-        detail: &str,
-    ) -> Result<caller::Caller, Error> {
-        let caller = caller::of(connection, header).await?;
-        caller.allow(&self.hub, id, action, detail)?;
-        Ok(caller)
-    }
-
-    fn running(&self, id: &str) -> Result<Arc<Run>, Error> {
-        Ok(self
-            .hub
-            .run(id)?
-            .ok_or_else(|| not_now("The machine isn't running."))?)
-    }
-
-    async fn activity<T>(&self, id: &str, doing: String, work: impl Future<Output = T>) -> T {
-        self.hub
-            .update(id, |entry| entry.activity = Some(doing.clone()))
-            .await;
-        let done = work.await;
-        self.hub
-            .update(id, |entry| {
-                if entry.activity.as_ref() == Some(&doing) {
-                    entry.activity = None;
-                }
-            })
-            .await;
-        done
-    }
-}
 
 #[introspect]
 #[interface(name = "com.lantharos.Machines1")]
@@ -320,17 +252,7 @@ impl Machines {
         let _held = self.idle.hold();
         self.allowed(connection, &header, &id, Action::Drive, "")
             .await?;
-        let run = self.running(&id)?;
-        let (ours, theirs) = UnixStream::pair().map_err(anyhow::Error::from)?;
-        let name = format!("display-{}", self.displays.fetch_add(1, Ordering::Relaxed));
-        run.qmp.give_fd(&name, ours.as_fd()).await?;
-        run.qmp
-            .call(
-                "add_client",
-                json!({ "protocol": "@dbus-display", "fdname": name }),
-            )
-            .await?;
-        Ok(BusFd::from(OwnedFd::from(theirs)))
+        Ok(BusFd::from(self.running(&id)?.open_display().await?))
     }
 
     async fn watch(

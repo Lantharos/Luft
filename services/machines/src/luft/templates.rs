@@ -34,6 +34,23 @@ fn folder(hub: &Hub, key: &str) -> PathBuf {
     hub.paths.templates().join(key)
 }
 
+/// Removes every template warmed from an installed image.
+pub fn forget(hub: &Hub, base: &str) -> Result<()> {
+    let Ok(folders) = std::fs::read_dir(hub.paths.templates()) else {
+        return Ok(());
+    };
+    for folder in folders {
+        let folder = folder?.path();
+        if folder
+            .file_name()
+            .is_some_and(|name| name.to_string_lossy().starts_with(&format!("{base}-")))
+        {
+            files::remove(&folder)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn ram(hub: &Hub, key: &str) -> PathBuf {
     folder(hub, key).join("ram")
 }
@@ -153,6 +170,7 @@ pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32, cpus: u32) -> Result
         fresh: false,
         origin: Origin::You,
         created: now(),
+        base: None,
         template: None,
         pristine: false,
         account: None,

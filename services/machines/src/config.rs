@@ -25,6 +25,8 @@ pub struct Config {
     pub fresh: bool,
     pub origin: Origin,
     pub created: i64,
+    /// The installed image the machine's drive grew from.
+    pub base: Option<String>,
     /// The warm template the machine's drive grew from.
     pub template: Option<String>,
     /// Whether the machine still is exactly its template, so starting it
@@ -103,7 +105,8 @@ mod tests {
                 name: "Claude Code".to_owned(),
             },
             created: 1_797_000_000,
-            template: Some("abc".to_owned()),
+            base: Some("ab".to_owned()),
+            template: Some("ab-8192m-4c".to_owned()),
             pristine: true,
             account: None,
             snapshots: vec![Snapshot {

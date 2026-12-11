@@ -96,6 +96,7 @@ pub async fn create(hub: &Arc<Hub>, new: NewMachine, origin: Origin) -> Result<S
         fresh: new.fresh,
         origin,
         created: now(),
+        base: None,
         template: None,
         pristine: false,
         account: None,
@@ -271,6 +272,9 @@ async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run>> {
                 hub.save(id, |config| config.pristine = false)?;
             }
         }
+    }
+    if !matches!(plan, Plan::Cold) && *run.ready.borrow() {
+        tokio::spawn(crate::guest::catch_up_clock(run.clone()));
     }
     Ok(run)
 }

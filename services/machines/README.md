@@ -10,6 +10,7 @@ The session service that runs virtual machines: Luft from any image, Windows and
 | --- | --- |
 | `data/com.lantharos.Machines1.service` | `/usr/share/dbus-1/services/` |
 | `data/luft-machines.service` | `/usr/lib/systemd/user/` |
-| `guest/data/*` | `/usr/lib/systemd/system/` |
+| `guest/data/*.socket`, `*.service` | `/usr/lib/systemd/system/` |
+| `guest/data/luft-guest.cil` | `/usr/share/selinux/packages/luft/` |
 
 `cargo test` here covers firmware choice, keyboard and pointer input, screen pictures, approvals and machine settings.

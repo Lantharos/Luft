@@ -53,6 +53,8 @@
 	{"name": "convertible-desktop", "bundle": "convertible-desktop", "mask": "apps/store/convertible/desktop/locales/*/desktop.ftl", "sources": ["apps/store/convertible/desktop/src"]},
 	{"name": "barometer", "bundle": "barometer", "mask": "apps/system/barometer/locales/*/barometer.ftl", "sources": ["apps/system/barometer/src"]},
 	{"name": "barometer-desktop", "bundle": "barometer-desktop", "mask": "apps/system/barometer/desktop/locales/*/desktop.ftl", "sources": ["apps/system/barometer/desktop/src"]},
+	{"name": "terrarium", "bundle": "terrarium", "mask": "apps/system/terrarium/locales/*/terrarium.ftl", "sources": ["apps/system/terrarium/src"]},
+	{"name": "terrarium-desktop", "bundle": "terrarium-desktop", "mask": "apps/system/terrarium/desktop/locales/*/desktop.ftl", "sources": ["apps/system/terrarium/desktop/src"]},
 	{"name": "keys", "bundle": "keys", "mask": "apps/system/keys/locales/*/keys.ftl", "sources": ["apps/system/keys/src"]},
 	{"name": "keys-desktop", "bundle": "keys-desktop", "mask": "apps/system/keys/desktop/locales/*/desktop.ftl", "sources": ["apps/system/keys/desktop/src"]},
 	{"name": "draft", "bundle": "draft", "mask": "apps/store/draft/locales/*/draft.ftl", "sources": ["apps/store/draft/src"]},

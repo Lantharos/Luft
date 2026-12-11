@@ -1,0 +1,21 @@
+[app]
+id = "com.lantharos.terrarium"
+name = "Terrarium"
+generic_name = "Virtual Machines"
+categories = ["System", "Emulator"]
+keywords = ["virtual machine", "vm", "virtualization", "qemu", "kvm", "windows", "boxes", "virtualbox", "vmware", "snapshot", "emulator", "test"]
+version = "0.1.0"
+icon = "public/favicon.svg"
+cargo_manifest = "desktop/Cargo.toml"
+
+[install]
+command = "cargo run --manifest-path desktop/Cargo.toml --"
+
+[web]
+root = "."
+dist = "dist"
+entry = "dist/index.html"
+build = "bun run build"
+
+[bindings]
+path = "src/lib/bindings.ts"

@@ -1,0 +1,30 @@
+[package]
+name = "terrarium"
+version = "0.1.0"
+description = "Virtual machines for Luft"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "terrarium_lib"
+
+[dependencies]
+base64.workspace = true
+futures-util.workspace = true
+luft-app.workspace = true
+luft-i18n.workspace = true
+luft-machines.workspace = true
+memmap2.workspace = true
+png.workspace = true
+rustix = { workspace = true, features = ["fs"] }
+sabine.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+specta.workspace = true
+tokio = { workspace = true, features = ["macros", "net", "process", "rt", "sync", "time"] }
+zbus = { workspace = true, features = ["p2p", "proxy", "service", "tokio"] }
+
+[lints]
+workspace = true

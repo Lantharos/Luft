@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+@import '@luft/ui/styles.css';
+
+:root {
+	--screen-edge: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-scheme='light'] {
+	--screen-edge: rgba(0, 0, 0, 0.08);
+}

@@ -76,6 +76,10 @@ name = "Barometer"
 files = ["apps/system/barometer/**/locales/{lang}/*.ftl"]
 
 [[areas]]
+name = "Terrarium"
+files = ["apps/system/terrarium/**/locales/{lang}/*.ftl"]
+
+[[areas]]
 name = "Keys"
 files = ["apps/system/keys/**/locales/{lang}/*.ftl"]
 

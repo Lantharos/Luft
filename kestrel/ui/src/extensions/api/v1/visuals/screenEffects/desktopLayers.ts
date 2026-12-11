@@ -22,6 +22,7 @@ interface Layer {
   effect: Shell.DesktopFilterEffect;
   filters: Map<Clutter.StageView, Clutter.ViewFilter>;
   underWindows: boolean;
+  destroyId: number;
 }
 
 export class DesktopLayerFilter extends Effect implements DesktopFilterApi {
@@ -62,11 +63,12 @@ export class DesktopLayerFilter extends Effect implements DesktopFilterApi {
     effect.set_reach(this.filterOptions.reach ?? 0);
     effect.set_captured(!!this.filterOptions.captured);
     actor.add_effect(effect);
-    this.layers.set(actor, { effect, filters: new Map(), underWindows });
-    actor.connect('destroy', () => this.layers.delete(actor));
+    const destroyId = actor.connect('destroy', () => this.layers.delete(actor));
+    this.layers.set(actor, { effect, filters: new Map(), underWindows, destroyId });
   }
 
-  private removeLayer(actor: Clutter.Actor, { effect }: Layer): void {
+  private removeLayer(actor: Clutter.Actor, { effect, destroyId }: Layer): void {
+    actor.disconnect(destroyId);
     actor.remove_effect(effect);
     this.layers.delete(actor);
   }

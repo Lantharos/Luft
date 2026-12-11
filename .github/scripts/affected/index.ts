@@ -38,9 +38,12 @@ function plan(changes: { base: string; files: string[] } | undefined): { crates:
 
 const runs = plan(changedFiles(resolveRange(process.argv.slice(2))));
 const linux = runs.crates.filter((crate) => !crate.targetsUefi);
+const nonApps = linux.filter((crate) => !crate.buildsOnSabine);
 const groups = [
 	{ name: 'apps', packages: packageArguments(linux.filter((crate) => crate.buildsOnSabine)) },
-	{ name: 'system', packages: packageArguments(linux.filter((crate) => !crate.buildsOnSabine)) },
+	{ name: 'kestrel', packages: packageArguments(nonApps.filter((crate) => crate.dir.startsWith('kestrel/') || crate.dir.startsWith('sushi/'))) },
+	{ name: 'services', packages: packageArguments(nonApps.filter((crate) => crate.dir.startsWith('services/'))) },
+	{ name: 'system', packages: packageArguments(nonApps.filter((crate) => !crate.dir.startsWith('kestrel/') && !crate.dir.startsWith('sushi/') && !crate.dir.startsWith('services/'))) },
 ].filter((group) => group.packages);
 const outputs = {
 	rust: JSON.stringify(groups),

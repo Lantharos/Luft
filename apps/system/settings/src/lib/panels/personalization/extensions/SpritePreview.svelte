@@ -13,8 +13,21 @@
 
 	$effect(() => {
 		if (appearance.motion !== 'full') return;
-		const timer = setInterval(() => step++, 1000 / rate);
-		return () => clearInterval(timer);
+		let timer: ReturnType<typeof setInterval> | undefined;
+		const start = () => {
+			if (!timer && !document.hidden) timer = setInterval(() => step++, 1000 / rate);
+		};
+		const stop = () => {
+			clearInterval(timer);
+			timer = undefined;
+		};
+		const onVisibility = () => (document.hidden ? stop() : start());
+		start();
+		document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			stop();
+			document.removeEventListener('visibilitychange', onVisibility);
+		};
 	});
 </script>
 

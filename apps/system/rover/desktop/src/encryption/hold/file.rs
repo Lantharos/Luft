@@ -6,6 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
+use futures_util::StreamExt;
 use luft_app::watch::{FolderWatcher, Report, Watch, WatchMask};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::mpsc;
@@ -93,22 +94,47 @@ pub async fn hold(claimed: Claimed) -> Result<(), String> {
     let mut hanging_up = signal(SignalKind::hangup()).map_err(files::failed)?;
     let locked = session::screen_locked(&connection);
     tokio::pin!(locked);
+    let mut windows = session::watch_windows(&connection).await;
     let mut looking = tokio::time::interval(LOOK_EVERY);
     let started = Instant::now();
     let mut last_used: Option<Instant> = None;
     let mut document = None;
+    let mut shown_in_window = false;
 
     loop {
+        let should_poll = windows.is_none() || !shown_in_window;
         tokio::select! {
             () = &mut locked => break,
             _ = ending.recv() => break,
             _ = hanging_up.recv() => break,
             Some(()) = changes.recv() => held.store(&mut stored),
-            _ = looking.tick() => {
+            event = async {
+                match windows.as_mut() {
+                    Some(stream) => stream.next().await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                if event.is_none() {
+                    windows = None;
+                }
                 if document.is_none() {
                     document = session::portal_document(&connection, &held.plain).await;
                 }
-                if held.in_use(&connection, document.as_ref().map(|(_, shown)| shown)).await {
+                let was_shown = shown_in_window;
+                shown_in_window = held.shown_in_window(&connection).await;
+                if shown_in_window || was_shown {
+                    last_used = Some(Instant::now());
+                }
+                if !shown_in_window {
+                    looking.reset_after(LOOK_EVERY);
+                }
+            }
+            _ = looking.tick(), if should_poll => {
+                if document.is_none() {
+                    document = session::portal_document(&connection, &held.plain).await;
+                }
+                shown_in_window = held.shown_in_window(&connection).await;
+                if shown_in_window || held.open_somewhere(document.as_ref().map(|(_, shown)| shown)).await {
                     last_used = Some(Instant::now());
                 } else if last_used.map_or(started.elapsed() > NEVER_SHOWN_AFTER, |used| used.elapsed() > UNUSED_FOR) {
                     break;
@@ -154,17 +180,17 @@ impl Held {
         }
     }
 
-    async fn in_use(&self, connection: &Connection, shown: Option<&PathBuf>) -> bool {
+    async fn shown_in_window(&self, connection: &Connection) -> bool {
         let Some(name) = self.plain.file_name().map(|name| name.to_string_lossy()) else {
             return false;
         };
-        if session::window_titles(connection)
+        session::window_titles(connection)
             .await
             .iter()
             .any(|title| title.contains(name.as_ref()))
-        {
-            return true;
-        }
+    }
+
+    async fn open_somewhere(&self, shown: Option<&PathBuf>) -> bool {
         let paths: Vec<PathBuf> = [Some(&self.plain), shown]
             .into_iter()
             .flatten()

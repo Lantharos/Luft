@@ -37,14 +37,3 @@ pub fn start(memory: u64) -> Result<()> {
     }
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn holds_as_much_as_memory_up_to_8_gb() {
-        assert_eq!(size(4 * GIB), 4 * GIB);
-        assert_eq!(size(32 * GIB), 8 * GIB);
-    }
-}

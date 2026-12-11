@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import { mentionsCurrency, parseRates, useRates } from './currencies.js';
 import { evaluate } from './expression.js';
@@ -19,7 +19,13 @@ describe('numbers follow the region', () => {
 });
 
 describe('currencies', () => {
-  useRates({ usd: 1.25, gbp: 0.85, all: 100, rsd: 117 }, 'de-DE');
+  beforeAll(() => {
+    useRates({ usd: 1.25, gbp: 0.85, all: 100, rsd: 117 }, 'de-DE');
+  });
+
+  afterAll(() => {
+    useRates({}, 'en-US');
+  });
 
   test.each([
     ['100 usd in eur', 'EUR', 80],

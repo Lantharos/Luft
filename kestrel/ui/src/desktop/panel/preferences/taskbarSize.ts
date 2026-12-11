@@ -3,6 +3,10 @@ import GLib from 'gi://GLib';
 
 import { reloadStylesheet } from '../../../appearance/kestrelTheme.js';
 
+Gio._promisify(Gio.File.prototype, 'replace_contents_async');
+
+const encoder = new TextEncoder();
+
 export const SMALLEST = 40;
 export const LARGEST = 56;
 const DETENTS = [SMALLEST, 48, LARGEST];
@@ -64,13 +68,19 @@ ${vertical} .kestrel-clock { font-size: ${verticalClock}px; }
 export function followTaskbarSize(kestrel: Gio.Settings): () => void {
   const directory = GLib.build_filenamev([GLib.get_user_runtime_dir(), 'kestrel', GLib.getenv('WAYLAND_DISPLAY')!]);
   const stylesheet = Gio.File.new_for_path(GLib.build_filenamev([directory, 'taskbar-size.css']));
-  const follow = () => {
+  let generation = 0;
+  let disposed = false;
+  const follow = async () => {
+    const version = ++generation;
     GLib.mkdir_with_parents(directory, 0o700);
     const css = taskbarSizeStylesheet(taskbarSize(kestrel.get_int('taskbar-size')));
-    stylesheet.replace_contents(new TextEncoder().encode(css), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
-    reloadStylesheet(stylesheet);
+    await stylesheet.replace_contents_async(encoder.encode(css), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+    if (!disposed && version === generation) reloadStylesheet(stylesheet);
   };
-  const id = kestrel.connect('changed::taskbar-size', follow);
-  follow();
-  return () => kestrel.disconnect(id);
+  const id = kestrel.connect('changed::taskbar-size', () => { void follow(); });
+  void follow();
+  return () => {
+    disposed = true;
+    kestrel.disconnect(id);
+  };
 }

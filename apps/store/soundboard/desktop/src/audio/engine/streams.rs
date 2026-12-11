@@ -338,7 +338,9 @@ pub fn capture<'c>(
             };
             // SAFETY: every bit pattern is a valid f32, and the buffer is at least f32 aligned.
             let (_, samples, _) = unsafe { bytes[..size.min(bytes.len())].align_to::<f32>() };
-            let mut writer = writer.lock();
+            let Some(mut writer) = writer.try_lock() else {
+                return;
+            };
             let mut peak = 0f32;
             let free = writer.slots().min(samples.len());
             if let Ok(mut chunk) = writer.write_chunk_uninit(free) {

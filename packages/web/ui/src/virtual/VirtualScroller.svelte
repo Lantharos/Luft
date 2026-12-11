@@ -60,10 +60,15 @@
 	let ghostId = 0;
 
 	$effect(() => {
+		if (!animateOrder) {
+			rendered = new Map();
+			renderedItems = [];
+			return;
+		}
 		const next = new Map<string, Rendered>();
 		visible.forEach((item, offset) => next.set(key(item), { item, position: geometry.position(start + offset) }));
 		untrack(() => {
-			if (animateOrder && items !== renderedItems && motionAllowed()) {
+			if (items !== renderedItems && motionAllowed()) {
 				const previous = { rendered, items: renderedItems, geometry: new GridGeometry(layout, width, renderedItems.length) };
 				queueMicrotask(() => reorder(next, previous));
 			}

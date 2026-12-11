@@ -46,6 +46,7 @@
 			draw(canvas, lines, { ...frame, max: target });
 		}
 		if (animated && advanced) slide(canvas, step);
+		return () => cancelAnimationFrame(tween);
 	});
 
 	function scale(frame: Frame, from: number, to: number) {

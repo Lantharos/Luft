@@ -10,7 +10,7 @@ const SETTINGS_APP = join(ROOT, 'apps/system/settings');
 const PANELS = join(SETTINGS_APP, 'src/lib/panels');
 const KESTREL_SCHEMAS = join(ROOT, 'kestrel/engine/data');
 const CUSTOMISE = join(ROOT, 'kestrel/ui/src/desktop/customise');
-const FOLDER = /\['([a-z/-]+)', '([a-z/-]+)'\]/g;
+const FOLDER = /\[['"]([a-z/-]+)['"],\s*['"]([a-z/-]+)['"]\]/g;
 
 function files(folder: string, pattern: RegExp): string[] {
 	return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
@@ -60,8 +60,12 @@ const pageIds = new Set(PAGES.map((page) => page.id));
 const pageTitles = new Set(PAGES.map((page) => page.title));
 const keysOf = (setting: Setting) => [setting.key, ...(setting.options ?? []).flatMap((option) => [...Object.keys(option.when ?? {}), ...Object.keys(option.set ?? {})])].filter((key): key is string => !!key);
 
+function hasQuoted(text: string | undefined, value: string) {
+	return text !== undefined && (text.includes(`'${value}'`) || text.includes(`"${value}"`));
+}
+
 function shownOn(page: string, id: string) {
-	return sources.get(page)?.includes(`'${id}'`) ?? false;
+	return hasQuoted(sources.get(page), id);
 }
 
 describe('the settings luft and the review of changes offer', () => {
@@ -75,7 +79,7 @@ describe('the settings luft and the review of changes offer', () => {
 		test(`${setting.id} is in Customise, which its page opens, under a name Settings keeps`, () => {
 			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page!.split('/').pop()}`);
 			for (const id of [setting.title, ...(setting.options ?? []).flatMap((option) => [option.label, option.note])].filter((id): id is string => !!id)) expect(messages.has(id)).toBe(true);
-			for (const key of keysOf(setting)) expect(customise.includes(`'${splitKey(key).key}'`)).toBe(true);
+			for (const key of keysOf(setting)) expect(hasQuoted(customise, splitKey(key).key)).toBe(true);
 		});
 	}
 

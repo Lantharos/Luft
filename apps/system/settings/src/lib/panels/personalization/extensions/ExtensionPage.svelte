@@ -22,6 +22,7 @@
 	$effect(() => {
 		if (extension.page) return extensions.showPage(extension.id);
 	});
+	const listFormat = $derived(new Intl.ListFormat(i18n.formats, { type: 'conjunction' }));
 </script>
 
 <SubPage title={extension.name} {onclose}>
@@ -66,13 +67,13 @@
 					<Row title={PERMISSIONS[permission] ? t(PERMISSIONS[permission]) : permission} />
 				{/each}
 				{#if extension.network.length}
-					<Row title={t('settings-extensions-permission-network', { hosts: new Intl.ListFormat(i18n.formats, { type: 'conjunction' }).format(extension.network) })} />
+					<Row title={t('settings-extensions-permission-network', { hosts: listFormat.format(extension.network) })} />
 				{/if}
 				{#if extension.listen.length}
 					<Row
 						title={t('settings-extensions-permission-listen', {
 							count: extension.listen.length,
-							ports: new Intl.ListFormat(i18n.formats, { type: 'conjunction' }).format(extension.listen.map(String))
+							ports: listFormat.format(extension.listen.map(String))
 						})}
 					/>
 				{/if}

@@ -3,11 +3,11 @@ import GLib from 'gi://GLib';
 
 import type {LuftApp} from '../../lib/apps/luftApp.js';
 import {checks} from '../../lib/check.js';
-import {outcome, repository} from '../../lib/processes.js';
+import {helper, outcome, repository} from '../../lib/processes.js';
 import {exists, read, removeTree, write} from '../lib/files.js';
 
 const {require, eventually} = checks('Luft app');
-const THUMBNAILER = repository('target/release', 'luft-thumbnailer');
+const THUMBNAILER = helper('luft-thumbnailer');
 const ENTRIES = ['luft-videos', 'luft-music'];
 const SIZES = ['normal', 'large', 'x-large', 'xx-large'];
 const COVER: [number, number, number] = [196, 120, 48];

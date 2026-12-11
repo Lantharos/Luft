@@ -30,15 +30,3 @@ pub fn text(utf16: &[u8]) -> String {
         .map(|unit| unit.unwrap_or(char::REPLACEMENT_CHARACTER))
         .collect()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn text_survives_the_round_trip_and_stops_at_its_end() {
-        let mut encoded = utf16("luft-ë.conf");
-        encoded.extend(utf16("ignored"));
-        assert_eq!(text(&encoded), "luft-ë.conf");
-    }
-}

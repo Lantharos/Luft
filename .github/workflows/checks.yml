@@ -16,6 +16,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
@@ -74,7 +75,7 @@ jobs:
         run: cargo clippy --locked --all-targets $PACKAGES -- -D warnings
 
       - if: matrix.check == 'test'
-        run: cargo test --locked --no-fail-fast $PACKAGES
+        run: cargo test --locked --no-fail-fast --lib --bins --tests $PACKAGES
 
       - if: matrix.check == 'test' && matrix.group.name == 'apps'
         run: .github/scripts/bindings/check.sh $PACKAGES
@@ -124,18 +125,11 @@ jobs:
       - run: cargo clippy --locked -p meet --all-targets --target x86_64-pc-windows-gnu -- -D warnings
 
   web:
-    name: TypeScript ${{ matrix.target }}
+    name: TypeScript
     needs: changes
     if: needs.changes.outputs.web != '[]'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        target: ${{ fromJSON(needs.changes.outputs.web) }}
-    defaults:
-      run:
-        working-directory: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -148,9 +142,10 @@ jobs:
           restore-keys: bun-
 
       - run: bun install --frozen-lockfile
-        working-directory: .
 
-      - run: bun run check
+      - env:
+          TARGETS: ${{ needs.changes.outputs.web }}
+        run: bun .github/scripts/web/check.ts "$TARGETS"
 
   kestrel:
     name: Kestrel
@@ -161,9 +156,11 @@ jobs:
     env:
       LUFT_CI_KESTREL: ghcr.io/lantharos/luft-ci-kestrel:latest
       CCACHE_DIR: ${{ github.workspace }}/kestrel/run/ccache
+      RUSTC_WRAPPER: sccache
+      SCCACHE_DIR: ${{ github.workspace }}/kestrel/run/sccache
       KESTREL_SESSION_DIR: ${{ github.workspace }}/kestrel/run/smoke
       KESTREL_CAPTURE_DIR: ${{ github.workspace }}/kestrel/run/smoke/screenshots
-      SMOKE_GROUPS: system:session,gust:search,lockScreen:lock,lockScreen:unlock,panel:surfaces,panel:motion,desktop:motion,system:watchdog,extensions:confined,extensions:hostile,extensions:origins,windows:state,network:appAccess,keyring:prompter,portal:shortcuts,input:backgroundClipboard
+      SMOKE_GROUPS: system:watchdog,extensions:confined,system:session,gust:search,lockScreen:lock,lockScreen:unlock,panel:surfaces,panel:motion,desktop:motion,extensions:hostile,extensions:origins,windows:state,network:appAccess,keyring:prompter,portal:shortcuts,input:backgroundClipboard
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -192,11 +189,13 @@ jobs:
           path: |
             kestrel/run/home/.cargo/registry
             kestrel/run/home/.bun/install/cache
+            kestrel/run/sccache
             target
           key: kestrel-cargo-${{ steps.container.outputs.digest }}-${{ hashFiles('Cargo.lock', 'bun.lock') }}
           restore-keys: kestrel-cargo-${{ steps.container.outputs.digest }}-
 
       - name: Patch series
+        if: steps.mutter.outputs.cache-hit != 'true'
         run: |
           python3 kestrel/compositor/patches.py prepare
           python3 kestrel/compositor/patches.py check
@@ -207,13 +206,13 @@ jobs:
 
       - name: Engine
         run: |
-          .github/scripts/kestrel/container.sh run bun install --frozen-lockfile
+          .github/scripts/kestrel/container.sh run bun install --frozen-lockfile --filter @luft/kestrel-ui --filter @luft/kestrel-types --filter @luft/kestrel-tools --filter @luft/extensions
           .github/scripts/kestrel/container.sh run meson setup kestrel/build kestrel/engine \
             "-Dpkg_config_path=$PWD/kestrel/run/mutter-install/lib/pkgconfig" "--prefix=$PWD/kestrel/install"
           .github/scripts/kestrel/container.sh run meson compile -C kestrel/build
 
       - name: Headless session
-        run: .github/scripts/kestrel/container.sh run kestrel/tools/session.sh capture --only "$SMOKE_GROUPS"
+        run: .github/scripts/kestrel/container.sh run kestrel/tools/session.sh capture --only "$SMOKE_GROUPS" --jobs 2
 
       - if: failure()
         run: tar -czf kestrel-session.tar.gz --ignore-failed-read -C kestrel/run/smoke capture/logs capture/workers capture/summary.txt screenshots
@@ -260,9 +259,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - run: python3 kestrel/compositor/patches.py identity
-
-      - run: python3 kestrel/compositor/patches.py shake
+      - run: python3 kestrel/compositor/patches.py test
 
   dbus:
     name: D-Bus interfaces
@@ -291,10 +288,9 @@ jobs:
 
       - run: bun .github/scripts/dbus/index.ts
 
-  permissions:
-    name: Extension permissions the store knows
+  static:
+    name: Static checks
     needs: changes
-    if: needs.changes.outputs.permissions == 'true'
     runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
@@ -302,33 +298,19 @@ jobs:
 
       - uses: ./.github/actions/bun
 
-      - run: bun .github/scripts/store/permissions.ts
+      - if: needs.changes.outputs.permissions == 'true'
+        name: Extension permissions the store knows
+        run: bun .github/scripts/store/permissions.ts
 
-  etc:
-    name: State outside /etc
-    runs-on: ubuntu-slim
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: State outside /etc
+        run: bun .github/scripts/etc/index.ts
 
-      - uses: ./.github/actions/bun
-
-      - run: bun .github/scripts/etc/index.ts
-
-  image-sources:
-    name: Image part sources
-    runs-on: ubuntu-slim
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: ./.github/actions/bun
-
-      - run: bun os/image/parts/components/check.ts
+      - name: Image part sources
+        run: bun os/image/parts/components/check.ts
 
   checks:
     name: Checks
-    needs: [changes, rust, uefi, meet-windows, web, kestrel, units, compositor-identity, dbus, permissions, etc, image-sources]
+    needs: [changes, rust, uefi, meet-windows, web, kestrel, units, compositor-identity, dbus, static]
     if: always()
     runs-on: ubuntu-slim
     steps:

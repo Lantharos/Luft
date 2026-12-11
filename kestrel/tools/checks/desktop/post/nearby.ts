@@ -2,7 +2,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {call, subscribe} from '../../lib/dbus.js';
-import {repository, spawn, stop, type Process} from '../../lib/processes.js';
+import {helper, repository, spawn, stop, type Process} from '../../lib/processes.js';
 import {waitUntil} from '../../lib/wait.js';
 
 const POST = 'com.lantharos.Kestrel.Post';
@@ -47,7 +47,7 @@ export class Nearby {
     const address = `unix:path=${home}/bus`;
     const bus = spawn(['dbus-daemon', '--session', '--nofork', `--address=${address}`]);
     await waitUntil(() => GLib.file_test(`${home}/bus`, GLib.FileTest.EXISTS), 'the nearby computer\'s bus starts', STARTS_WITHIN);
-    const post = inNetwork('nearby', [repository('target', 'release', 'kestrel-post')], {
+    const post = inNetwork('nearby', [helper('kestrel-post')], {
       DBUS_SESSION_BUS_ADDRESS: address, DBUS_SYSTEM_BUS_ADDRESS: `unix:path=${home}/no-system-bus`, XDG_DATA_HOME: `${home}/data`,
     });
     const connection = Gio.DBusConnection.new_for_address_sync(address,

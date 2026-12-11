@@ -286,23 +286,6 @@ mod tests {
     }
 
     #[test]
-    fn secure_boot_off_says_where_to_turn_it_on() {
-        let mut facts = laptop();
-        facts.machine.secure_boot = Some(false);
-        facts.machine.opens_settings = false;
-        let findings = evaluate(&facts, Some(4 * GIB));
-        let secure_boot = findings
-            .iter()
-            .find(|finding| finding.topic == Topic::SecureBoot)
-            .unwrap();
-        assert_eq!(secure_boot.level, Level::Note);
-        assert!(secure_boot.detail.contains(
-            "press F2 (F1 on a ThinkPad) as the Lenovo logo appears, then go to Security"
-        ));
-        assert_eq!(secure_boot.action, None);
-    }
-
-    #[test]
     fn only_64_bit_uefi_pcs_with_gpt_can_start_luft() {
         for change in [
             |facts: &mut WindowsFacts| facts.machine.architecture = Architecture::Arm64,

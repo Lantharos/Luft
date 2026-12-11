@@ -15,7 +15,7 @@
 		"./vite": "./vite.ts"
 	},
 	"scripts": {
-		"check": "svelte-check --tsconfig ./tsconfig.json && bun tools/lint.ts",
+		"check": "svelte-check --tsgo --tsconfig ./tsconfig.json && bun tools/lint.ts",
 		"transliterate": "bun tools/transliterate.ts"
 	},
 	"dependencies": {

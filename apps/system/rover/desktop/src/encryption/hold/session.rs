@@ -41,6 +41,15 @@ pub async fn screen_locked(connection: &Connection) {
     }
 }
 
+/// Subscribes to `com.lantharos.Kestrel.OpenWindows.Changed` when Kestrel is
+/// reachable.
+pub async fn watch_windows(connection: &Connection) -> Option<zbus::proxy::SignalStream<'static>> {
+    let proxy = Proxy::new(connection, KESTREL, OPEN_WINDOWS_PATH, OPEN_WINDOWS)
+        .await
+        .ok()?;
+    proxy.receive_signal("Changed").await.ok()
+}
+
 /// The titles of every open window.
 pub async fn window_titles(connection: &Connection) -> Vec<String> {
     connection
@@ -114,8 +123,13 @@ pub fn open_anywhere(paths: &[PathBuf]) -> bool {
         .flatten()
         .filter(|process| {
             process
-                .metadata()
-                .is_ok_and(|metadata| metadata.uid() == me)
+                .file_name()
+                .as_bytes()
+                .first()
+                .is_some_and(u8::is_ascii_digit)
+                && process
+                    .metadata()
+                    .is_ok_and(|metadata| metadata.uid() == me)
         })
         .any(|process| {
             fs::read_dir(process.path().join("fd")).is_ok_and(|descriptors| {

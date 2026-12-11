@@ -1,10 +1,8 @@
-mod common;
-
 use std::fs;
 use std::io::Write;
 use std::path::Path;
 
-use common::{job, run};
+use crate::common::{job, run};
 use tempfile::tempdir;
 
 fn tree(root: &Path) -> Vec<(String, Vec<u8>)> {
@@ -108,7 +106,7 @@ fn locked_archives_say_so() {
     let work = tempdir().unwrap();
     for name in ["locked.zip", "locked.7z"] {
         let failure = run(&job(
-            &[&common::fixture(name)],
+            &[&crate::common::fixture(name)],
             work.path(),
             "unpacked",
             "folder",

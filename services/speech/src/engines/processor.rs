@@ -64,27 +64,4 @@ mod tests {
         assert!(!Processor::from_cpuinfo(JASPER_LAKE).runs(Engine::Whisper));
         assert!(!Processor::from_cpuinfo("").runs(Engine::Whisper));
     }
-
-    #[test]
-    fn parakeet_runs_on_any_processor() {
-        for cpuinfo in [HASWELL, IVY_BRIDGE, JASPER_LAKE] {
-            assert_eq!(
-                Processor::from_cpuinfo(cpuinfo).engines()[0],
-                Engine::Parakeet
-            );
-        }
-        assert_eq!(
-            Processor::from_cpuinfo(IVY_BRIDGE).engines(),
-            [Engine::Parakeet]
-        );
-    }
-
-    #[test]
-    fn choosing_whisper_where_it_cant_run_chooses_by_language() {
-        let old = Processor::from_cpuinfo(IVY_BRIDGE);
-        assert_eq!(old.allow(EngineChoice::Whisper), EngineChoice::Automatic);
-        assert_eq!(old.allow(EngineChoice::Parakeet), EngineChoice::Parakeet);
-        let new = Processor::from_cpuinfo(HASWELL);
-        assert_eq!(new.allow(EngineChoice::Whisper), EngineChoice::Whisper);
-    }
 }

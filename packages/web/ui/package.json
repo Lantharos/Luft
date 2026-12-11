@@ -3,6 +3,7 @@
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
+	"sideEffects": ["**/*.css"],
 	"exports": {
 		".": {
 			"types": "./src/index.ts",
@@ -22,7 +23,7 @@
 		"./tsconfig.base.json": "./tsconfig.base.json"
 	},
 	"scripts": {
-		"check": "bun ../motion/generate.ts --check && svelte-check --tsgo --tsconfig ./tsconfig.json"
+		"check": "bun ../motion/generate.ts --check && svelte-check --tsgo --tsconfig ./tsconfig.json && bun test"
 	},
 	"dependencies": {
 		"@codemirror/lang-html": "^6.4.12",
@@ -42,6 +43,7 @@
 		"vite": "^8.3.2"
 	},
 	"devDependencies": {
+		"@types/bun": "^1.4.3",
 		"@types/markdown-it": "^14.2.0",
 		"@types/node": "^26.6.4",
 		"@typescript/native": "npm:typescript@^7.0.2",

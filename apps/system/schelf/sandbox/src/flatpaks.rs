@@ -5,7 +5,6 @@
 use std::os::fd::{AsRawFd, OwnedFd};
 use std::path::PathBuf;
 use std::process::Command;
-use std::thread::sleep;
 use std::time::{Duration, Instant};
 
 use luft_software::apps::flatpak;
@@ -16,7 +15,6 @@ use crate::launch::{child_pid, runtime_dir};
 const INSTANCES: &str = ".flatpak";
 pub const OWN_SANDBOXES: &str = "schelf-";
 const QUIT_WAIT: Duration = Duration::from_secs(20);
-const QUIT_POLL: Duration = Duration::from_millis(100);
 
 /// One running Flatpak sandbox: the app and its first process.
 pub struct Instance {
@@ -81,15 +79,6 @@ fn started_by(pid: u32) -> Vec<libc::pid_t> {
         .collect()
 }
 
-fn ended(process: &OwnedFd) -> bool {
-    let mut polled = libc::pollfd {
-        fd: process.as_raw_fd(),
-        events: libc::POLLIN,
-        revents: 0,
-    };
-    unsafe { libc::poll(&mut polled, 1, 0) == 1 }
-}
-
 /// Asks the app to quit, as closing it would, and waits until its sandbox
 /// has ended. Returns whether it was running.
 pub fn quit(id: &str) -> Result<bool, String> {
@@ -103,12 +92,32 @@ pub fn quit(id: &str) -> Result<bool, String> {
             unsafe { libc::kill(app, libc::SIGTERM) };
         }
     }
-    let started = Instant::now();
-    while !processes.iter().all(ended) {
-        if started.elapsed() > QUIT_WAIT {
+    let mut waiting: Vec<libc::pollfd> = processes
+        .iter()
+        .map(|process| libc::pollfd {
+            fd: process.as_raw_fd(),
+            events: libc::POLLIN,
+            revents: 0,
+        })
+        .collect();
+    let deadline = Instant::now() + QUIT_WAIT;
+    while !waiting.is_empty() {
+        let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+            return Err("The app didn't quit.".into());
+        };
+        let timeout = remaining.as_millis().min(libc::c_int::MAX as u128) as libc::c_int;
+        let ready =
+            unsafe { libc::poll(waiting.as_mut_ptr(), waiting.len() as libc::nfds_t, timeout) };
+        if ready == 0 {
             return Err("The app didn't quit.".into());
         }
-        sleep(QUIT_POLL);
+        if ready < 0 {
+            if std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted {
+                continue;
+            }
+            return Err("The app didn't quit.".into());
+        }
+        waiting.retain(|entry| entry.revents == 0);
     }
     Ok(!instances.is_empty())
 }

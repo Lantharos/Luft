@@ -162,12 +162,21 @@ export const MprisPlayer = GObject.registerClass({
       this.mprisProxy.RaiseAsync().catch(logError);
   }
 
-  private close(): void {
+  private seekedId = 0;
+  private closed = false;
+
+  close(): void {
+    this.closed = true;
+    if (this.seekedId) {
+      this.playerProxy.disconnectSignal(this.seekedId);
+      this.seekedId = 0;
+    }
     this.mprisProxy.disconnectObject(this);
     this.playerProxy.disconnectObject(this);
   }
 
   private onMprisProxyReady(): void {
+    if (this.closed) return;
     const proxy = this.mprisProxy;
     proxy.connectObject('notify::g-name-owner', () => {
       if (!proxy.g_name_owner)
@@ -178,8 +187,9 @@ export const MprisPlayer = GObject.registerClass({
   }
 
   private onPlayerProxyReady(): void {
+    if (this.closed) return;
     this.playerProxy.connectObject('g-properties-changed', () => this.updateState(), this);
-    this.playerProxy.connectSignal('Seeked', () => this.emit('seeked'));
+    this.seekedId = this.playerProxy.connectSignal('Seeked', () => this.emit('seeked'));
     this.updateState();
   }
 
@@ -296,6 +306,7 @@ export const MprisSource = GObject.registerClass({
     if (player) {
       this.playerMap.delete(name);
       player.disconnectObject(this);
+      player.close();
       if (player.canPlay)
         this.emit('player-removed', player);
     }

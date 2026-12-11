@@ -106,11 +106,11 @@ rm -f "$KESTREL_AUTHENTICATE_SOCK" "$KESTREL_READY_SOCK"
 start_system_bus
 export KESTREL_POST_NETWORK="$session/post-network"
 start "$tools/session/postNetwork.sh" start "$KESTREL_POST_NETWORK"
-start "$root/target/release/kestrel-session-manager"
+start "$kestrel_bin/kestrel-session-manager"
 system_services="$built_fixtures/system/systemBus.js"
 [[ "$mode" == setup ]] && system_services="$built_fixtures/setup/systemBus.js"
 DBUS_SYSTEM_BUS_ADDRESS="$system_bus" start gjs -m "$system_services"
-DBUS_SYSTEM_BUS_ADDRESS="$system_bus" start "$fixtures/session/printServer.sh" "$session/cups" "$CUPS_SERVER"
+[[ -n "${KESTREL_SKIP_CUPS:-}" ]] || DBUS_SYSTEM_BUS_ADDRESS="$system_bus" start "$fixtures/session/printServer.sh" "$session/cups" "$CUPS_SERVER"
 DBUS_SYSTEM_BUS_ADDRESS="$system_bus" start gjs -m "$built_fixtures/auth/authenticator.js" "$KESTREL_AUTHENTICATE_SOCK"
 [[ "$mode" == nested ]] || start pipewire -c "$fixtures/session/pipewire.conf"
 gdbus wait --session --timeout 10 org.gnome.SessionManager
@@ -118,14 +118,14 @@ gdbus wait --address "$system_bus" --timeout 10 com.lantharos.KestrelChecks
 wait_until "the authenticator stand-in" test -S "$KESTREL_AUTHENTICATE_SOCK"
 wait_until "the sound server" test -S "$PULSE_RUNTIME_PATH/native"
 [[ "$mode" == nested ]] || start "$fixtures/session/soundDefaults.sh"
-wait_until "the print server" printer_ready
+[[ -n "${KESTREL_SKIP_CUPS:-}" ]] || wait_until "the print server" printer_ready
 stand_in_power_button
 stand_in_cgroups
-DBUS_SYSTEM_BUS_ADDRESS="$system_bus" GIO_USE_VFS=local start "$root/target/release/kestrel-settings" \
+DBUS_SYSTEM_BUS_ADDRESS="$system_bus" GIO_USE_VFS=local start "$kestrel_bin/kestrel-settings" \
   --modules a11y,housekeeping,keyboard,memory,network-type,night-light,power,printers,remote-login,sound,timezone,watchdog,xsettings
 gdbus wait --session --timeout 10 com.lantharos.Settings
-DBUS_SYSTEM_BUS_ADDRESS="$system_bus" start "$root/target/release/kestrel-search"
+DBUS_SYSTEM_BUS_ADDRESS="$system_bus" start "$kestrel_bin/kestrel-search"
 gdbus wait --session --timeout 10 com.lantharos.Search
 XDG_RUNTIME_DIR="$KESTREL_APP_RUNTIME_DIR" start python3 "$fixtures/session/portalFrontend.py" "$KESTREL_READY_SOCK" /usr/libexec/xdg-desktop-portal
 wait_until "the readiness socket" test -S "$KESTREL_READY_SOCK"
-NOTIFY_SOCKET="$KESTREL_READY_SOCK" "$root/target/release/kestrel-wrapper" meson devenv -C "$build" "$build/src/kestrel" "$@"
+NOTIFY_SOCKET="$KESTREL_READY_SOCK" "$kestrel_bin/kestrel-wrapper" meson devenv -C "$build" "$build/src/kestrel" "$@"

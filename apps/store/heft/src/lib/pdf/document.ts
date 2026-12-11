@@ -18,19 +18,24 @@ function pdfLibrary(): Promise<Library> {
 export function pdfDocument(path: string): Promise<PDFDocumentProxy> {
 	let pending = documents.get(path);
 	if (!pending) {
-		pending = pdfLibrary().then(
-			(module) =>
-				module.getDocument({
-					url: fileUrl(path),
-					disableAutoFetch: true,
-					rangeChunkSize: 256 * 1024,
-					cMapUrl: '/pdfjs/cmaps/',
-					cMapPacked: true,
-					standardFontDataUrl: '/pdfjs/standard_fonts/',
-					wasmUrl: '/pdfjs/wasm/',
-					iccUrl: '/pdfjs/iccs/'
-				}).promise
-		);
+		pending = pdfLibrary()
+			.then(
+				(module) =>
+					module.getDocument({
+						url: fileUrl(path),
+						disableAutoFetch: true,
+						rangeChunkSize: 256 * 1024,
+						cMapUrl: '/pdfjs/cmaps/',
+						cMapPacked: true,
+						standardFontDataUrl: '/pdfjs/standard_fonts/',
+						wasmUrl: '/pdfjs/wasm/',
+						iccUrl: '/pdfjs/iccs/'
+					}).promise
+			)
+			.catch((error) => {
+				documents.delete(path);
+				throw error;
+			});
 		documents.set(path, pending);
 	}
 	return pending;

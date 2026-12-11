@@ -1,3 +1,8 @@
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use futures_util::StreamExt;
+use tokio::sync::Notify;
 use zbus::{Connection, OwnedVariant, Proxy};
 
 use crate::service::Service;
@@ -62,6 +67,32 @@ pub async fn battery_low(connection: &Connection) -> bool {
         .await
         .unwrap_or(100.0);
     present && state == DISCHARGING && charge < LOWEST_CHARGE
+}
+
+/// Follows UPower's `OnBattery` property, updating `flag` and waking
+/// `plugged_in` whenever power returns.
+pub async fn watch_on_battery(
+    connection: &Connection,
+    flag: Arc<AtomicBool>,
+    plugged_in: Arc<Notify>,
+) {
+    let Ok(proxy) = Proxy::new(connection, UPOWER.name, UPOWER.path, UPOWER.interface).await else {
+        return;
+    };
+    let mut changes = proxy.receive_property_changed::<bool>("OnBattery").await;
+    let current = on_battery(connection).await;
+    flag.store(current, Ordering::Relaxed);
+    if !current {
+        plugged_in.notify_waiters();
+    }
+    while let Some(change) = changes.next().await {
+        if let Ok(value) = change.get().await {
+            flag.store(value, Ordering::Relaxed);
+            if !value {
+                plugged_in.notify_waiters();
+            }
+        }
+    }
 }
 
 /// Whether heavy background work should wait for the charger.

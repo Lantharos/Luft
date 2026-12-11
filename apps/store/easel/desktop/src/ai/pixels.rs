@@ -1,4 +1,4 @@
-use fast_image_resize::images::Image;
+use fast_image_resize::images::{Image, ImageRef};
 use fast_image_resize::{FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer};
 
 use crate::files::failed;
@@ -12,17 +12,40 @@ pub fn resize(
     if from == to {
         return Ok(pixels.to_vec());
     }
+    resize_with(pixels, from, to, channels, &mut Resizer::new())
+}
+
+pub fn resize_owned(
+    pixels: Vec<u8>,
+    from: (u32, u32),
+    to: (u32, u32),
+    channels: u8,
+    resizer: &mut Resizer,
+) -> Result<Vec<u8>, String> {
+    if from == to {
+        return Ok(pixels);
+    }
+    resize_with(&pixels, from, to, channels, resizer)
+}
+
+fn resize_with(
+    pixels: &[u8],
+    from: (u32, u32),
+    to: (u32, u32),
+    channels: u8,
+    resizer: &mut Resizer,
+) -> Result<Vec<u8>, String> {
     let kind = if channels == 1 {
         PixelType::U8
     } else {
         PixelType::U8x4
     };
-    let source = Image::from_vec_u8(from.0, from.1, pixels.to_vec(), kind).map_err(failed)?;
+    let source = ImageRef::new(from.0, from.1, pixels, kind).map_err(failed)?;
     let mut target = Image::new(to.0, to.1, kind);
     let options = ResizeOptions::new()
         .resize_alg(ResizeAlg::Convolution(FilterType::Lanczos3))
         .use_alpha(false);
-    Resizer::new()
+    resizer
         .resize(&source, &mut target, &options)
         .map_err(failed)?;
     Ok(target.into_vec())

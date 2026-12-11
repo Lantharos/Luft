@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 	import { t } from '@luft/i18n';
 	import { Dialog, errorText, KeyTouch, PasswordField, Segmented, Select, Spinner } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
@@ -48,13 +48,29 @@
 		field?.focus();
 	});
 
-	async function look() {
-		if (way === 'key' && !busy) key = await commands.encryptionKey().catch(() => null);
-	}
-
-	const looking = setInterval(() => void look(), LOOK_EVERY);
-	void look();
-	onDestroy(() => clearInterval(looking));
+	$effect(() => {
+		if (way !== 'key' || busy) return;
+		let stopped = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const look = async () => {
+			if (stopped || document.hidden) return;
+			const found = await commands.encryptionKey().catch(() => null);
+			if (stopped) return;
+			key = found;
+			if (!document.hidden) timer = setTimeout(() => void look(), LOOK_EVERY);
+		};
+		const onVisibility = () => {
+			clearTimeout(timer);
+			if (!document.hidden) void look();
+		};
+		void look();
+		document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			stopped = true;
+			clearTimeout(timer);
+			document.removeEventListener('visibilitychange', onVisibility);
+		};
+	});
 
 	function unlocking(): Unlocking {
 		if (way === 'password') return { kind: 'password', password };

@@ -18,8 +18,7 @@ const SHORTEST_SPEECH: usize = frames(160);
 const SPEECH_STARTS: f32 = 0.5;
 const SPEECH_GOES_ON: f32 = 0.35;
 
-pub struct Segmenter {
-    voice: Voice,
+struct Pauses {
     audio: Vec<f32>,
     loudness: Vec<f32>,
     speech: Vec<bool>,
@@ -31,10 +30,9 @@ pub struct Segmenter {
     closed: VecDeque<Vec<f32>>,
 }
 
-impl Segmenter {
-    pub fn new(voice: Voice) -> Self {
+impl Pauses {
+    fn new() -> Self {
         Self {
-            voice,
             audio: Vec::new(),
             loudness: Vec::new(),
             speech: Vec::new(),
@@ -47,13 +45,17 @@ impl Segmenter {
         }
     }
 
-    pub fn push(&mut self, samples: &[f32]) -> Result<()> {
+    fn push_with(
+        &mut self,
+        samples: &[f32],
+        mut hear: impl FnMut(&[f32]) -> Result<f32>,
+    ) -> Result<()> {
         self.audio.extend_from_slice(samples);
         while (self.loudness.len() + 1) * FRAME <= self.audio.len() {
             let start = self.loudness.len() * FRAME;
             let frame = &self.audio[start..start + FRAME];
             let loudness = frame.iter().map(|sample| sample * sample).sum::<f32>() / FRAME as f32;
-            let likely = self.voice.hear(frame)?;
+            let likely = hear(frame)?;
             self.listen(likely, loudness);
         }
         Ok(())
@@ -105,26 +107,65 @@ impl Segmenter {
             .count();
     }
 
-    pub fn spoken(&self) -> bool {
+    fn spoken(&self) -> bool {
         self.spoken
     }
 
-    pub fn quiet_for(&self) -> Duration {
+    fn quiet_for(&self) -> Duration {
         Duration::from_secs_f64((self.since_speech * FRAME) as f64 / RATE as f64)
     }
 
-    pub fn take_closed(&mut self) -> Option<Vec<f32>> {
+    fn take_closed(&mut self) -> Option<Vec<f32>> {
         self.closed.pop_front()
     }
 
-    pub fn open(&self) -> Option<&[f32]> {
+    fn open(&self) -> Option<&[f32]> {
         let first = self.speech.iter().position(|speech| *speech)?;
         Some(&self.audio[first.saturating_sub(KEPT_AROUND_SPEECH) * FRAME..])
     }
 
-    pub fn finish(mut self) -> Vec<Vec<f32>> {
+    fn finish(mut self) -> Vec<Vec<f32>> {
         self.closed.extend(trim(&self.audio, &self.speech));
         self.closed.into()
+    }
+}
+
+pub struct Segmenter {
+    voice: Voice,
+    pauses: Pauses,
+}
+
+impl Segmenter {
+    pub fn new(voice: Voice) -> Self {
+        Self {
+            voice,
+            pauses: Pauses::new(),
+        }
+    }
+
+    pub fn push(&mut self, samples: &[f32]) -> Result<()> {
+        let voice = &mut self.voice;
+        self.pauses.push_with(samples, |frame| voice.hear(frame))
+    }
+
+    pub fn spoken(&self) -> bool {
+        self.pauses.spoken()
+    }
+
+    pub fn quiet_for(&self) -> Duration {
+        self.pauses.quiet_for()
+    }
+
+    pub fn take_closed(&mut self) -> Option<Vec<f32>> {
+        self.pauses.take_closed()
+    }
+
+    pub fn open(&self) -> Option<&[f32]> {
+        self.pauses.open()
+    }
+
+    pub fn finish(self) -> Vec<Vec<f32>> {
+        self.pauses.finish()
     }
 }
 

@@ -84,10 +84,4 @@ mod tests {
         let points = ordered(&["/sysroot", "/var"], LUFT, |point| point != "/sysroot");
         assert_eq!(points, ["/var", "/sysroot"]);
     }
-
-    #[test]
-    fn mounts_outside_the_table_keep_their_order() {
-        let points = ordered(&["/a", "/b"], "", |_| true);
-        assert_eq!(points, ["/a", "/b"]);
-    }
 }

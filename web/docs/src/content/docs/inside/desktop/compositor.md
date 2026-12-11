@@ -94,7 +94,7 @@ kestrel/compositor/build.sh
 
 Keep each patch focused, with ordinary commits, fixups and rebases. `prepare` refuses to replace a checkout with uncommitted or unexported work, and keeps the previous head at `refs/kestrel/previous`; `status` shows the state of the checkout.
 
-`patches.py identity` builds the series' process identification against `packages/identity/sandbox-cases.ini`, the cases Luft's own services are tested against too, so Mutter and the services judge every process alike. After a patch changes API the shell uses, regenerate [Kestrel's types](/inside/building/#kestrel).
+`patches.py identity` builds the series' process identification against `packages/identity/sandbox-cases.ini`, the cases Luft's own services are tested against too, so Mutter and the services judge every process alike. `patches.py test` runs both `identity` and `shake` on one checkout. After a patch changes API the shell uses, regenerate [Kestrel's types](/inside/building/#kestrel).
 
 ## Moving to a new Mutter
 

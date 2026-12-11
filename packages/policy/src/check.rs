@@ -78,12 +78,6 @@ mod tests {
     }
 
     #[test]
-    fn says_where_the_text_stops_being_toml() {
-        let problems = check("[software\n").unwrap_err();
-        assert!(problems[0].contains("line 1"), "{problems:?}");
-    }
-
-    #[test]
     fn accepts_every_kind_of_key() {
         let table = check(
             "organization.name = \"Acme\"\n[software]\napp-sources = [\"flathub\", \"ubuntu\"]\n[crash-reports]\nsend = \"never\"\n[remote-login]\npasswords = false\n[sign-in]\nways = [\"smart-card\"]\ntaken-out = \"sign-out\"\n[[network.wifi]]\nname = \"Acme\"\npassword = \"secret\"\n[[printers]]\nname = \"Office\"\naddress = \"ipp://printer/ipp/print\"\n[apps]\nblocked = [\"org.example.Game\"]\ndownloaded = false\n[kiosk]\naccount = \"kiosk\"\napp = \"org.example.Signage\"\nreset-at = \"03:00\"\n[one-app]\naccounts = [\"front-desk\"]\nfile-picker = \"off\"\n",

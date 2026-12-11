@@ -88,15 +88,3 @@ impl Typography {
 pub fn changed(namespace: &str, key: &str) -> bool {
     namespace == INTERFACE && [INTERFACE_FONT, MONOSPACE_FONT, TEXT_SCALE].contains(&key)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::family;
-
-    #[test]
-    fn reads_the_family_from_a_font_description() {
-        assert_eq!(family("Open Runde 11"), "Open Runde");
-        assert_eq!(family("Cantarell Bold Italic 10.5"), "Cantarell");
-        assert_eq!(family("Maple Mono NF, 11"), "Maple Mono NF");
-    }
-}

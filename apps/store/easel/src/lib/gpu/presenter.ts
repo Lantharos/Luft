@@ -49,8 +49,13 @@ export class Presenter {
 	readonly context: GPUCanvasContext;
 	#pipelines: Pipelines;
 	#frame = 0;
+	#ants = 0;
+	#destroyed = false;
 	#scene: () => Scene | null;
 	#time = performance.now();
+	#onVisibility = () => {
+		if (!document.hidden && !this.#destroyed && this.#scene()?.selection) this.invalidate();
+	};
 
 	constructor(
 		readonly canvas: HTMLCanvasElement,
@@ -61,16 +66,21 @@ export class Presenter {
 		shared ??= { present: pipeline(PRESENT), checker: pipeline(CHECKER), ants: pipeline(ANTS), mask: pipeline(PRESENT_MASK), quick: pipeline(QUICK_MASK) };
 		this.#pipelines = shared;
 		this.#scene = scene;
+		document.addEventListener('visibilitychange', this.#onVisibility);
 	}
 
 	invalidate = () => {
+		if (this.#destroyed) return;
 		this.#frame ||= requestAnimationFrame(() => {
 			this.#frame = 0;
-			this.draw();
+			if (!this.#destroyed) this.draw();
 		});
 	};
 
 	draw() {
+		if (this.#destroyed) return;
+		clearTimeout(this.#ants);
+		this.#ants = 0;
 		const scene = this.#scene();
 		const { width, height } = this.canvas;
 		const encoder = kit.begin();
@@ -80,7 +90,9 @@ export class Presenter {
 		if (scene) this.#drawScene(pass, scene, width, height);
 		pass.end();
 		kit.flush();
-		if (scene?.selection) setTimeout(this.invalidate, ANTS_FRAME);
+		if (scene?.selection && !scene.quickMask && !document.hidden) {
+			this.#ants = window.setTimeout(this.invalidate, ANTS_FRAME);
+		}
 	}
 
 	#drawScene(pass: GPURenderPassEncoder, scene: Scene, width: number, height: number) {
@@ -157,7 +169,12 @@ export class Presenter {
 	}
 
 	destroy() {
+		this.#destroyed = true;
+		document.removeEventListener('visibilitychange', this.#onVisibility);
 		cancelAnimationFrame(this.#frame);
+		this.#frame = 0;
+		clearTimeout(this.#ants);
+		this.#ants = 0;
 		this.context.unconfigure();
 	}
 }

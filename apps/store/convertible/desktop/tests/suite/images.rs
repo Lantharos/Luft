@@ -1,8 +1,6 @@
-mod common;
-
 use std::fs;
 
-use common::{difference, installed, job, run, scene, write_scene};
+use crate::common::{difference, installed, job, run, scene, write_scene};
 use convertible_lib::engine::capabilities;
 use convertible_lib::engine::formats;
 use convertible_lib::engine::image::decode;
@@ -134,12 +132,12 @@ fn colour_edits_match_the_preview_formula() {
 #[test]
 fn compresses_to_the_requested_size() {
     let folder = tempdir().unwrap();
-    let source = write_scene(folder.path(), 800, 600);
+    let source = write_scene(folder.path(), 256, 192);
     for (id, extension) in [("jpeg", "jpg"), ("webp", "webp"), ("png", "png")] {
         let mut compress = job(&[&source], folder.path(), &format!("small.{extension}"), id);
-        compress.options.target_bytes = Some(12_000);
+        compress.options.target_bytes = Some(2_500);
         let output = run(&compress).unwrap();
-        assert!(fs::metadata(&output).unwrap().len() <= 12_000, "{id}");
+        assert!(fs::metadata(&output).unwrap().len() <= 2_500, "{id}");
     }
 }
 

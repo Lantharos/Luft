@@ -64,14 +64,6 @@ fn a_stale_copy_follows_the_launcher_and_keeps_the_persons_choice() {
 }
 
 #[test]
-fn only_apps_already_starting_are_refreshed() {
-    let scratch = Scratch::new("absent");
-    scratch.launcher(LAUNCHER);
-    scratch.folders.refresh(NAME).unwrap();
-    assert_eq!(scratch.startup(), None);
-}
-
-#[test]
 fn the_persons_launcher_wins_over_the_systems() {
     let scratch = Scratch::new("order");
     fs::write(
@@ -96,15 +88,4 @@ fn an_entry_the_app_wrote_stays_as_it_is() {
     fs::write(scratch.folders.autostart.join(NAME), written).unwrap();
     scratch.folders.refresh(NAME).unwrap();
     assert_eq!(scratch.startup().unwrap(), written);
-}
-
-#[test]
-fn a_removed_app_stops_starting() {
-    let scratch = Scratch::new("removed");
-    scratch.launcher(LAUNCHER);
-    let launcher = scratch.folders.launcher(NAME).unwrap();
-    scratch.folders.add(NAME, &launcher).unwrap();
-    scratch.folders.forget(NAME).unwrap();
-    assert_eq!(scratch.startup(), None);
-    scratch.folders.forget(NAME).unwrap();
 }

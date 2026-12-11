@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 import { settingsRows } from './rows';
 
 export default defineConfig({
-	plugins: [luftFonts(), luftLocales({ dirs: ['locales', '../../../packages/web/settings-pages/locales', '../../../packages/web/organization/locales'] }), sabineTarget(), settingsRows(), tailwindcss(), svelte()],
+	plugins: [luftFonts({ bundle: false }), luftLocales({ dirs: ['locales', '../../../packages/web/settings-pages/locales', '../../../packages/web/organization/locales'] }), sabineTarget(), settingsRows(), tailwindcss(), svelte()],
 	clearScreen: false,
 	server: {
 		port: 5174,

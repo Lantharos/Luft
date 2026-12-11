@@ -37,12 +37,15 @@ export class PrivacyMonitor {
     const recording = this.mixer.connect('notify::recording', changed);
     const dictating = this.mixer.connect('notify::dictating', dictationChanged);
     const controller = global.backend.get_remote_access_controller();
+    const handleSignals = new Map<Meta.RemoteAccessHandle, number>();
     const handles = controller?.connect('new-handle', (_controller, handle: Meta.RemoteAccessHandle) => {
       this.handles.add(handle);
-      handle.connect('stopped', () => {
+      const stoppedId = handle.connect('stopped', () => {
+        handleSignals.delete(handle);
         this.handles.delete(handle);
         changed();
       });
+      handleSignals.set(handle, stoppedId);
       changed();
     });
     this.disconnectors.push(
@@ -54,6 +57,10 @@ export class PrivacyMonitor {
       () => this.mixer.disconnect(recording),
       () => this.mixer.disconnect(dictating),
       () => { if (handles) controller!.disconnect(handles); },
+      () => {
+        for (const [handle, id] of handleSignals) handle.disconnect(id);
+        handleSignals.clear();
+      },
     );
     const location = this.geoclue.connect('notify::in-use', changed);
     this.disconnectors.push(() => this.geoclue.disconnect(location));

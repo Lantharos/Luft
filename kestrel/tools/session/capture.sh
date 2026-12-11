@@ -278,7 +278,7 @@ stop_sessions() {
 }
 
 only=""
-jobs=$(($(nproc) / 4))
+jobs=$(($(nproc) / 2))
 list=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -300,7 +300,16 @@ if $list; then
 fi
 
 require_build
-build_helpers
+selected_groups="$(select_groups)"
+if [[ -n "$only" ]]; then
+  build_helpers "$selected_groups"
+  padded=$'\n'"$selected_groups"$'\n'
+  if [[ "$padded" != *$'\n'portal:print* && "$padded" != *$'\n'apps:magpie* && "$padded" != *$'\n'apps:rover* && "$padded" != *$'\n'apps:settings* ]]; then
+    export KESTREL_SKIP_CUPS=1
+  fi
+else
+  build_helpers
+fi
 fit_jobs_to_inotify
 fit_jobs_to_memory
 started=$EPOCHREALTIME

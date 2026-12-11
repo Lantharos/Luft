@@ -1,11 +1,10 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex as SyncMutex};
-use std::time::Duration;
 
 use luft_dbus::idle::Idle;
 use luft_dbus_macros::introspect;
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, Notify};
 use zbus::OwnedFd;
 use zbus::message::Header;
 use zbus::object_server::InterfaceRef;
@@ -25,13 +24,12 @@ const CHECK: &str = "com.lantharos.trust.check";
 const MANAGE: &str = "com.lantharos.trust.manage-drive-encryption";
 const RECOVERY_KEY: &str = "com.lantharos.trust.show-recovery-key";
 const UNLOCK: &str = "com.lantharos.trust.unlock-drive";
-const BATTERY_CHECK: Duration = Duration::from_secs(20);
-pub(super) const BATTERY_RETRY: Duration = Duration::from_secs(60);
 
 type Dict = HashMap<String, OwnedVariant>;
 
 struct Worker {
     stop: Arc<AtomicBool>,
+    wake: Arc<Notify>,
     progress: Option<Progress>,
 }
 
@@ -39,20 +37,22 @@ struct Worker {
 struct Workers(Arc<SyncMutex<HashMap<String, Worker>>>);
 
 impl Workers {
-    fn claim(&self, uuid: &str) -> Option<Arc<AtomicBool>> {
+    fn claim(&self, uuid: &str) -> Option<(Arc<AtomicBool>, Arc<Notify>)> {
         let mut workers = self.0.lock().expect("workers lock");
         if workers.contains_key(uuid) {
             return None;
         }
         let stop = Arc::new(AtomicBool::new(false));
+        let wake = Arc::new(Notify::new());
         workers.insert(
             uuid.to_owned(),
             Worker {
                 stop: stop.clone(),
+                wake: wake.clone(),
                 progress: None,
             },
         );
-        Some(stop)
+        Some((stop, wake))
     }
 
     fn report(&self, uuid: &str, progress: Progress) {
@@ -68,6 +68,7 @@ impl Workers {
     fn stop(&self, uuid: &str) {
         if let Some(worker) = self.0.lock().expect("workers lock").get(uuid) {
             worker.stop.store(true, Ordering::Relaxed);
+            worker.wake.notify_waiters();
         }
     }
 
@@ -197,13 +198,29 @@ async fn announce(drives: &InterfaceRef<Drives>) {
         .await;
 }
 
-pub(super) async fn follow_battery(connection: Connection, on_battery: Arc<AtomicBool>) {
+pub(super) async fn follow_battery(
+    connection: Connection,
+    on_battery: Arc<AtomicBool>,
+    plugged_in: Arc<Notify>,
+) {
+    luft_dbus::power::watch_on_battery(&connection, on_battery, plugged_in).await;
+}
+
+pub(super) async fn wait_for_power(
+    on_battery: &AtomicBool,
+    plugged_in: &Notify,
+    stop: Option<&AtomicBool>,
+) {
     loop {
-        on_battery.store(
-            luft_dbus::power::on_battery(&connection).await,
-            Ordering::Relaxed,
-        );
-        tokio::time::sleep(BATTERY_CHECK).await;
+        let notified = plugged_in.notified();
+        tokio::pin!(notified);
+        notified.as_mut().enable();
+        if !on_battery.load(Ordering::Relaxed)
+            || stop.is_some_and(|flag| flag.load(Ordering::Relaxed))
+        {
+            return;
+        }
+        notified.await;
     }
 }
 
@@ -214,7 +231,7 @@ fn start_worker(drives: InterfaceRef<Drives>, record: Record) {
             (inner.idle.clone(), inner.workers.clone())
         };
         let uuid = record.uuid.clone();
-        let Some(stop) = workers.claim(&uuid) else {
+        let Some((stop, wake)) = workers.claim(&uuid) else {
             return;
         };
         let _activity = idle.hold();
@@ -222,6 +239,7 @@ fn start_worker(drives: InterfaceRef<Drives>, record: Record) {
         let battery = tokio::spawn(follow_battery(
             drives.signal_emitter().connection().clone(),
             on_battery.clone(),
+            wake.clone(),
         ));
         let (sender, mut receiver) = tokio::sync::watch::channel(Progress::default());
         let forward = {
@@ -248,8 +266,10 @@ fn start_worker(drives: InterfaceRef<Drives>, record: Record) {
                 Ok(Ok((false, record)))
                     if !stop.load(Ordering::Relaxed) && on_battery.load(Ordering::Relaxed) =>
                 {
-                    tokio::time::sleep(BATTERY_RETRY).await;
-                    next = Some(record);
+                    wait_for_power(&on_battery, &wake, Some(&stop)).await;
+                    if !stop.load(Ordering::Relaxed) {
+                        next = Some(record);
+                    }
                 }
                 Ok(Err(error)) => {
                     eprintln!("Changing the encryption of drive {uuid} paused: {error:#}")

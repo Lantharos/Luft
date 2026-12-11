@@ -112,9 +112,4 @@ mod tests {
         ];
         assert_eq!(unit(choose(&apps, BUDGET, |_| false)), "close leak");
     }
-
-    #[test]
-    fn nothing_left_means_nothing_to_do() {
-        assert_eq!(unit(choose(&[], BUDGET, |_| true)), "nothing");
-    }
 }

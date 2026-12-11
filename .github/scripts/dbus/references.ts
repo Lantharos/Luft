@@ -40,47 +40,55 @@ const packageName = async (rpm: string) => (await $`rpm -qp --qf %{NAME} ${rpm}`
 async function shipped(work: string, into: string) {
 	const rpms = join(work, 'shipped');
 	await $`dnf download -q --releasever=${FEDORA} --arch=x86_64 --arch=noarch --destdir ${rpms} ${SHIPPED}`;
-	for (const rpm of readdirSync(rpms).map((file) => join(rpms, file))) {
-		const name = await packageName(rpm);
-		const unpacked = join(work, name);
-		mkdirSync(unpacked, { recursive: true });
-		await $`rpm2cpio ${rpm} | cpio -idm --quiet -D ${unpacked} ${INTERFACES}`;
-		const interfaces = join(unpacked, 'usr/share/dbus-1/interfaces');
-		mkdirSync(join(into, name), { recursive: true });
-		for (const file of readdirSync(interfaces)) renameSync(join(interfaces, file), join(into, name, file));
-	}
+	await Promise.all(
+		readdirSync(rpms).map(async (file) => {
+			const rpm = join(rpms, file);
+			const name = await packageName(rpm);
+			const unpacked = join(work, name);
+			mkdirSync(unpacked, { recursive: true });
+			await $`rpm2cpio ${rpm} | cpio -idm --quiet -D ${unpacked} ${INTERFACES}`;
+			const interfaces = join(unpacked, 'usr/share/dbus-1/interfaces');
+			mkdirSync(join(into, name), { recursive: true });
+			for (const entry of readdirSync(interfaces)) renameSync(join(interfaces, entry), join(into, name, entry));
+		}),
+	);
 }
 
 async function inSources(work: string, into: string) {
 	const rpms = join(work, 'sources');
 	await $`dnf download -q --releasever=${FEDORA} --source --enablerepo=fedora-source --enablerepo=updates-source --destdir ${rpms} ${Object.keys(IN_SOURCES)}`;
-	for (const rpm of readdirSync(rpms).map((file) => join(rpms, file))) {
-		const name = await packageName(rpm);
-		const unpacked = join(work, name);
-		mkdirSync(unpacked, { recursive: true });
-		await $`rpm2cpio ${rpm} | cpio -idm --quiet -D ${unpacked}`;
-		const tarball = readdirSync(unpacked)
-			.filter((file) => /\.tar\.\w+$/.test(file))
-			.map((file) => join(unpacked, file))
-			.sort((a, b) => statSync(b).size - statSync(a).size)[0];
-		await $`tar -xf ${tarball} -C ${unpacked} --wildcards ${IN_SOURCES[name].map((file) => `*/${file}`)}`;
-		mkdirSync(join(into, name), { recursive: true });
-		for (const file of IN_SOURCES[name]) {
-			const [found] = await Array.fromAsync(new Bun.Glob(`*/${file}`).scan(unpacked));
-			const interfaceName = basename(file).replace(/\.xml(\.in)?$/, '');
-			writeFileSync(join(into, name, `${interfaceName}.xml`), readFileSync(join(unpacked, found), 'utf8').replaceAll('@dbus_iface@', interfaceName));
-		}
-	}
+	await Promise.all(
+		readdirSync(rpms).map(async (file) => {
+			const rpm = join(rpms, file);
+			const name = await packageName(rpm);
+			const unpacked = join(work, name);
+			mkdirSync(unpacked, { recursive: true });
+			await $`rpm2cpio ${rpm} | cpio -idm --quiet -D ${unpacked}`;
+			const tarball = readdirSync(unpacked)
+				.filter((entry) => /\.tar\.\w+$/.test(entry))
+				.map((entry) => join(unpacked, entry))
+				.sort((a, b) => statSync(b).size - statSync(a).size)[0];
+			await $`tar -xf ${tarball} -C ${unpacked} --wildcards ${IN_SOURCES[name].map((entry) => `*/${entry}`)}`;
+			mkdirSync(join(into, name), { recursive: true });
+			for (const entry of IN_SOURCES[name]) {
+				const [found] = await Array.fromAsync(new Bun.Glob(`*/${entry}`).scan(unpacked));
+				const interfaceName = basename(entry).replace(/\.xml(\.in)?$/, '');
+				writeFileSync(join(into, name, `${interfaceName}.xml`), readFileSync(join(unpacked, found), 'utf8').replaceAll('@dbus_iface@', interfaceName));
+			}
+		}),
+	);
 }
 
 async function mutter(into: string) {
 	const { revision } = JSON.parse(readFileSync(MUTTER_LOCK, 'utf8'));
 	mkdirSync(join(into, 'mutter'), { recursive: true });
-	for (const name of MUTTER) {
-		const response = await fetch(`https://raw.githubusercontent.com/GNOME/mutter/${revision}/data/dbus-interfaces/${name}.xml`);
-		if (!response.ok) throw new Error(`Mutter ${revision} has no ${name}.xml (${response.status})`);
-		writeFileSync(join(into, 'mutter', `${name}.xml`), await response.text());
-	}
+	await Promise.all(
+		MUTTER.map(async (name) => {
+			const response = await fetch(`https://raw.githubusercontent.com/GNOME/mutter/${revision}/data/dbus-interfaces/${name}.xml`);
+			if (!response.ok) throw new Error(`Mutter ${revision} has no ${name}.xml (${response.status})`);
+			writeFileSync(join(into, 'mutter', `${name}.xml`), await response.text());
+		}),
+	);
 }
 
 export async function fetchReferences(folder: string) {
@@ -88,9 +96,7 @@ export async function fetchReferences(folder: string) {
 	rmSync(folder, { recursive: true, force: true });
 	const work = join(folder, '.work');
 	mkdirSync(work, { recursive: true });
-	await shipped(work, folder);
-	await inSources(work, folder);
-	await mutter(folder);
+	await Promise.all([shipped(work, folder), inSources(work, folder), mutter(folder)]);
 	rmSync(work, { recursive: true, force: true });
 	writeFileSync(join(folder, STAMP), plan());
 }

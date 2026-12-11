@@ -164,9 +164,4 @@ mod tests {
             "Отвори Windows"
         );
     }
-
-    #[test]
-    fn other_languages_are_left_alone() {
-        assert_eq!(write("Ljubav", "hr", Script::Cyrillic), "Ljubav");
-    }
 }

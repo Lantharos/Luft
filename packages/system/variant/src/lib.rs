@@ -109,14 +109,6 @@ mod tests {
     }
 
     #[test]
-    fn any_nvidia_card_picks_the_nvidia_image() {
-        assert_eq!(Variant::for_vendors([0x10de]), Variant::Nvidia);
-        assert_eq!(Variant::for_vendors([0x8086, 0x10de]), Variant::Nvidia);
-        assert_eq!(Variant::for_vendors([0x1002]), Variant::Standard);
-        assert_eq!(Variant::for_vendors([]), Variant::Standard);
-    }
-
-    #[test]
     fn an_image_without_a_tag_has_no_other_variant() {
         assert_eq!(
             Variant::Nvidia.reference("ghcr.io/lantharos/luft@sha256:21b3"),

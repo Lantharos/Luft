@@ -2,10 +2,11 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use fast_image_resize::Resizer;
 use ort::session::Session;
 
 use super::infer::{UNIT_DEVIATION, UNIT_MEAN, cores, first_output, session, tensor};
-use super::pixels::{interleaved, planar, resize};
+use super::pixels::{interleaved, planar, resize_owned};
 use crate::files::failed;
 
 const TILE: usize = 256;
@@ -52,7 +53,12 @@ fn patches(width: usize, height: usize) -> Vec<Patch> {
     patches
 }
 
-fn enlarge(session: &mut Session, picture: &Picture, patch: &Patch) -> Result<Vec<u8>, String> {
+fn enlarge(
+    session: &mut Session,
+    resizer: &mut Resizer,
+    picture: &Picture,
+    patch: &Patch,
+) -> Result<Vec<u8>, String> {
     let factor = picture.factor;
     let mut tile = Vec::with_capacity(patch.width * patch.height * 4);
     for y in patch.top..patch.top + patch.height {
@@ -75,11 +81,12 @@ fn enlarge(session: &mut Session, picture: &Picture, patch: &Patch) -> Result<Ve
         })
         .collect();
     let (out_width, out_height) = (patch.width * factor, patch.height * factor);
-    let painted = resize(
-        &interleaved(&values, model_width, model_height, 255.0, &alpha),
+    let painted = resize_owned(
+        interleaved(&values, model_width, model_height, 255.0, &alpha),
         (model_width as u32, model_height as u32),
         (out_width as u32, out_height as u32),
         4,
+        resizer,
     )?;
     let span = (patch.keep_right - patch.keep_left) * factor * 4;
     let mut kept = Vec::with_capacity(span * (patch.keep_bottom - patch.keep_top) * factor);
@@ -126,12 +133,13 @@ pub fn upscale(
             .map(|_| {
                 scope.spawn(|| -> Result<(), String> {
                     let mut session = session(model, threads)?;
+                    let mut resizer = Resizer::new();
                     loop {
                         let index = next.fetch_add(1, Ordering::Relaxed);
                         let Some(patch) = patches.get(index) else {
                             return Ok(());
                         };
-                        let kept = enlarge(&mut session, &picture, patch)?;
+                        let kept = enlarge(&mut session, &mut resizer, &picture, patch)?;
                         place(&mut out.lock().map_err(failed)?, &picture, patch, &kept);
                         let finished = done.fetch_add(1, Ordering::Relaxed) + 1;
                         progress(finished as f64 / patches.len() as f64);

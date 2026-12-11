@@ -1,5 +1,4 @@
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import type { ElementActor, ElementLayout } from '../../../../../desktop/panel/elements/extensionElements.js';
@@ -43,7 +42,7 @@ export class ElementWidget implements ElementActor {
   private readonly grown: RenderedView;
   private growing = false;
   private shown = false;
-  private waiting = 0;
+  private needsStageSync = false;
 
   constructor(private readonly state: () => ElementState, controls: ControlHost, private readonly handlers: ElementHandlers, private layout: ElementLayout) {
     this.compact = new RenderedView(controls);
@@ -51,6 +50,18 @@ export class ElementWidget implements ElementActor {
     for (const view of [this.compact, this.grown]) this.actor.add_child(view.actor);
     this.grown.actor.visible = false;
     this.actor.connect('notify::hover', () => this.sync(true));
+    this.actor.connect('notify::mapped', () => {
+      if (this.needsStageSync && this.actor.get_stage()) {
+        this.needsStageSync = false;
+        this.sync(false);
+      }
+    });
+    this.actor.connect('parent-set', () => {
+      if (this.needsStageSync && this.actor.get_stage()) {
+        this.needsStageSync = false;
+        this.sync(false);
+      }
+    });
     this.actor.connect('button-release-event', (_actor, event) => this.released(event));
     (this.actor as St.Widget & { _delegate?: DragDelegate })._delegate = {
       fileDrop: {
@@ -81,8 +92,10 @@ export class ElementWidget implements ElementActor {
     const state = this.state();
     const content = this.handlers.run(() => state.content(this.layout));
     if (content) this.compact.show(content);
-    const expanded = state.expanded && this.handlers.run(() => state.expanded!(this.layout));
-    if (expanded) this.grown.show(expanded);
+    if (this.growing && state.expanded) {
+      const expanded = this.handlers.run(() => state.expanded!(this.layout));
+      if (expanded) this.grown.show(expanded);
+    }
     this.sync(animate);
   }
 
@@ -94,13 +107,18 @@ export class ElementWidget implements ElementActor {
 
   private sync(animate: boolean): void {
     if (!this.actor.get_stage()) {
-      this.syncOnceOnStage();
+      this.needsStageSync = true;
       return;
     }
+    this.needsStageSync = false;
     const state = this.state();
     const growing = this.actor.hover && !!state.expanded && state.shown;
     if (growing !== this.growing) {
       this.growing = growing;
+      if (growing && state.expanded) {
+        const expanded = this.handlers.run(() => state.expanded!(this.layout));
+        if (expanded) this.grown.show(expanded);
+      }
       this.handlers.expanded(growing);
       if (animate) this.actor.set_size(this.actor.width, this.actor.height);
       const [into, from] = growing ? [this.grown, this.compact] : [this.compact, this.grown];
@@ -135,16 +153,7 @@ export class ElementWidget implements ElementActor {
     else this.actor.set_size(-1, across);
   }
 
-  private syncOnceOnStage(): void {
-    this.waiting ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-      this.waiting = 0;
-      this.sync(false);
-      return GLib.SOURCE_REMOVE;
-    });
-  }
-
   destroy(): void {
-    if (this.waiting) GLib.source_remove(this.waiting);
     this.actor.destroy();
   }
 }

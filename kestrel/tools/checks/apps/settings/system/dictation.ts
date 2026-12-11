@@ -4,13 +4,13 @@ import GLib from 'gi://GLib';
 import type {LuftApp} from '../../../lib/apps/luftApp.js';
 import {checks} from '../../../lib/check.js';
 import {freePorts, listening} from '../../../lib/apps/ports.js';
-import {fixture, repository, scratch, spawn, stop} from '../../../lib/processes.js';
+import {fixture, helper, repository, scratch, spawn, stop} from '../../../lib/processes.js';
 import type {Frame} from '../../../lib/screenshots.js';
 import {show} from '../navigation.js';
 
 const {require, eventually} = checks('dictation settings');
 const SPEECH = 'com.lantharos.Speech1';
-const SERVICE = repository('target', 'release', 'luft-speech');
+const SERVICE = helper('luft-speech');
 const PARAKEET = 'parakeet-tdt-0.6b-v3';
 const WHISPER = 'whisper-large-v3-turbo-q5_0';
 

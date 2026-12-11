@@ -25,6 +25,8 @@ usage() {
 Usage: os/image/build.sh [luft] [luft-nvidia] [PODMAN BUILD OPTIONS...]
        os/image/build.sh plan [luft | luft-nvidia]
        os/image/build.sh part NAME... [PODMAN BUILD OPTIONS...]
+       os/image/build.sh builder [PODMAN BUILD OPTIONS...]
+       os/image/build.sh sabine [PODMAN BUILD OPTIONS...]
        os/image/build.sh stage NAME FOLDER
        os/image/build.sh base
        os/image/build.sh cef
@@ -437,9 +439,12 @@ gather_parts() {
     refs+=("$ref")
   done
   pull_parts "${refs[@]}"
+  local -a pids=()
   for i in "${!names[@]}"; do
-    extract_part "${names[$i]}" "${refs[$i]}"
+    extract_part "${names[$i]}" "${refs[$i]}" &
+    pids+=($!)
   done
+  for i in "${pids[@]}"; do wait "$i"; done
   [[ ! -d "$parts/apps" ]] || { chmod -R u+w "$parts/apps"; rm -rf "$parts/apps"; }
   mkdir -p "$parts/apps"
   for name in "${names[@]}"; do
@@ -525,14 +530,24 @@ stage_part() {
 }
 
 plan() {
-  local name ref presence signing names
+  local name ref presence signing names work i
   require_keys LUFT_SECUREBOOT_CERT
   mapfile -t names < <(part_names "${1:-luft-nvidia}")
-  while read -r name ref; do
-    if [[ -z "${LUFT_REBUILD:-}" ]] && part_exists "$ref"; then presence=present; else presence=missing; fi
-    if is_signed "$name"; then signing=signed; else signing=unsigned; fi
-    printf '%s\t%s\t%s\t%s\n' "$name" "$ref" "$presence" "$signing"
-  done < <(part_refs "${names[@]}")
+  work="$(mktemp -d "${TMPDIR:-/tmp}/luft-plan.XXXXXX")"
+  local -a pids=() lines=()
+  mapfile -t lines < <(part_refs "${names[@]}")
+  for i in "${!lines[@]}"; do
+    read -r name ref <<<"${lines[$i]}"
+    (
+      if [[ -z "${LUFT_REBUILD:-}" ]] && part_exists "$ref"; then presence=present; else presence=missing; fi
+      if is_signed "$name"; then signing=signed; else signing=unsigned; fi
+      printf '%s\t%s\t%s\t%s\n' "$name" "$ref" "$presence" "$signing" >"$work/$i"
+    ) &
+    pids+=($!)
+  done
+  for i in "${pids[@]}"; do wait "$i"; done
+  for i in "${!lines[@]}"; do cat "$work/$i"; done
+  rm -rf "$work"
 }
 
 [[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
@@ -543,6 +558,21 @@ case "${1:-luft}" in
   cef) resolve_cef ;;
   store) resolve_store ;;
   plan) base="$(resolve_base)"; cef="$(resolve_cef)"; store="$(resolve_store)"; fido_metadata="$(resolve_fido_metadata)"; snapshot_tree; plan "${@:2}" ;;
+  builder)
+    shift
+    podman_options=("$@")
+    base="$(resolve_base)"
+    cache_dirs
+    podman build "${retries[@]}" --layers --file "$image/parts/Containerfile" --target builder --build-arg "BASE=$base" \
+      "${bun_arguments[@]}" "${podman_options[@]}" "$luft"
+    ;;
+  sabine)
+    shift
+    podman_options=("$@")
+    base="$(resolve_base)"
+    snapshot_tree
+    prepare_sabine
+    ;;
   part)
     (($# >= 2)) || { usage >&2; exit 2; }
     shift

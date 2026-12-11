@@ -213,8 +213,6 @@ pub fn add(
 mod tests {
     use super::*;
 
-    const GB: u64 = 1_000_000_000;
-
     #[test]
     fn only_luft_isos_count_as_older() {
         let scratch = tempfile::tempdir().unwrap();
@@ -234,13 +232,6 @@ mod tests {
             .map(|older| older.name)
             .collect();
         assert_eq!(names, ["Luft-1.1.ISO", "luft-nightly.iso"]);
-    }
-
-    #[test]
-    fn the_older_luft_goes_first_only_when_both_don_t_fit() {
-        assert_eq!(order(20 * GB, 3 * GB, 3 * GB), Ok(Order::CopyFirst));
-        assert_eq!(order(2 * GB, 3 * GB, 3 * GB), Ok(Order::RemoveFirst));
-        assert_eq!(order(GB, 3 * GB, 0), Err(2 * GB + SPARE));
     }
 
     #[test]

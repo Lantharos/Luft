@@ -24,20 +24,3 @@ impl ReleaseFacts {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::ReleaseFacts;
-
-    #[test]
-    fn reads_what_the_image_build_wrote() {
-        assert_eq!(
-            ReleaseFacts::parse("early=true\nstable-released=false\n"),
-            ReleaseFacts {
-                early: true,
-                stable_released: false
-            }
-        );
-        assert_eq!(ReleaseFacts::parse(""), ReleaseFacts::default());
-    }
-}

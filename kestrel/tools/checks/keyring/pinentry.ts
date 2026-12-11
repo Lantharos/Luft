@@ -7,12 +7,12 @@ import {ScratchKeyring} from '../../fixtures/services/secretService.js';
 import {descendants, firstStyled, labelled, textOf} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {click, press, type} from '../lib/input/input.js';
-import {repository, scratch, spawn} from '../lib/processes.js';
+import {helper, scratch, spawn} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {focusedEntry, keyringDialog, openedDialog} from './lib/client.js';
 
 const {require, eventually} = checks('pinentry');
-const PINENTRY = repository('target/release/luft-pinentry');
+const PINENTRY = helper('luft-pinentry');
 const PASSPHRASE = 'correct horse 7';
 const USER_ID = 'Kestrel Check <check@lantharos.com>';
 const BAD_PASSPHRASE_TIMEOUT = 5000;

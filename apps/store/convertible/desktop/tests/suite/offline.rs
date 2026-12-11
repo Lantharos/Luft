@@ -15,7 +15,7 @@ fn workers_cannot_reach_the_network() {
     }
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let status = Command::new(std::env::current_exe().unwrap())
-        .arg("workers_cannot_reach_the_network")
+        .args(["--exact", "offline::workers_cannot_reach_the_network"])
         .env(ADDRESS, listener.local_addr().unwrap().to_string())
         .status()
         .unwrap();

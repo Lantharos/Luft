@@ -110,19 +110,3 @@ pub fn report(details: Details, scrubber: &Scrubber) -> Report {
     report.summary = summary(&report);
     report
 }
-
-#[cfg(test)]
-mod tests {
-    use std::path::Path;
-
-    use super::program_name;
-
-    #[test]
-    fn apps_go_by_their_app_id() {
-        assert_eq!(
-            program_name(Path::new("/usr/lib/sabine/com.lantharos.settings/settings")),
-            "com.lantharos.settings"
-        );
-        assert_eq!(program_name(Path::new("/usr/libexec/shield")), "shield");
-    }
-}

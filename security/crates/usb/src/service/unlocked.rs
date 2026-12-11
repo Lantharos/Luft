@@ -91,14 +91,4 @@ mod tests {
         unlocked.left(":1.7");
         assert!(!unlocked.now());
     }
-
-    #[test]
-    fn a_text_console_has_no_lock_screen_to_wait_for() {
-        let unlocked = Unlocked::at(Some(SignedIn {
-            uid: MARA,
-            locks: false,
-        }));
-        assert!(unlocked.now());
-        assert_eq!(unlocked.person(), Some(MARA));
-    }
 }

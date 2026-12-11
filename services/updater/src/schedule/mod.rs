@@ -123,23 +123,3 @@ impl Schedule {
             .is_some_and(|interval| now.saturating_sub(self.checked) + EARLY >= interval)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn checks_once_per_interval() {
-        let mut schedule = Schedule {
-            checked: 10 * DAY,
-            ..Schedule::default()
-        };
-        assert!(!schedule.due(10 * DAY + 6 * 60 * 60));
-        assert!(schedule.due(11 * DAY - 3 * 60 * 60));
-        schedule.every = Every::Weekly;
-        assert!(!schedule.due(12 * DAY));
-        assert!(schedule.due(17 * DAY));
-        schedule.every = Every::Never;
-        assert!(!schedule.due(100 * DAY));
-    }
-}

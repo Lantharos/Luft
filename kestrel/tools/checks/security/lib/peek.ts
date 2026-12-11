@@ -3,9 +3,9 @@ import GdkPixbuf from 'gi://GdkPixbuf';
 
 import {answerable} from '../../lib/actors.js';
 import {inAppScope} from '../../lib/access/sandbox.js';
-import {builtFixture, outcome, repository} from '../../lib/processes.js';
+import {builtFixture, helper, outcome} from '../../lib/processes.js';
 
-const PEEK = repository('target', 'release', 'peek');
+const PEEK = helper('peek');
 
 export interface PeekWindow {
   id: number;

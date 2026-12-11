@@ -5,15 +5,15 @@ import St from 'gi://St';
 import {STAND_IN_ENVIRONMENT, STAND_IN_KEY} from '../../../fixtures/services/pultInbox.js';
 import {answerable, descendants, shownStyled, styled, textOf} from '../../lib/actors.js';
 import {call, property} from '../../lib/dbus.js';
-import {outcome, repository, scratch, spawn} from '../../lib/processes.js';
+import {helper, outcome, scratch, spawn} from '../../lib/processes.js';
 import {pause} from '../../lib/wait.js';
 
 const REPORTS = 'com.lantharos.CrashReports1';
 const REPORTS_PATH = '/com/lantharos/CrashReports1';
 const COREDUMP = 'fc2e22bc6ee647b6b90729ab34a250b1';
 const COLLECTOR_NAME = 'com.lantharos.CrashCollector1';
-const COLLECTOR = repository('target', 'release', 'crashd');
-export const FIXTURE = repository('target', 'release', 'luft-crash-fixture');
+const COLLECTOR = helper('crashd');
+export const FIXTURE = helper('luft-crash-fixture');
 export const DIALOG = 'kestrel-crash-report-dialog';
 export const CONTENTS = 'kestrel-crash-report-contents';
 

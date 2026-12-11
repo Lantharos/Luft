@@ -1,6 +1,7 @@
 use std::fmt::Write as _;
 use std::fs::File;
 use std::io::{self, Read, Seek, Write};
+use std::path::PathBuf;
 
 use gio::prelude::*;
 use luft_dbus_macros::introspect;
@@ -34,9 +35,15 @@ impl Wallpaper {
         app_id: &str,
         picture: &[u8],
     ) -> io::Result<u32> {
-        let mut image = File::from(memfd_create("wallpaper", MemfdFlags::CLOEXEC)?);
-        image.write_all(picture)?;
-        image.rewind()?;
+        let bytes = picture.to_vec();
+        let image = tokio::task::spawn_blocking(move || -> io::Result<File> {
+            let mut image = File::from(memfd_create("wallpaper", MemfdFlags::CLOEXEC)?);
+            image.write_all(&bytes)?;
+            image.rewind()?;
+            Ok(image)
+        })
+        .await
+        .map_err(io::Error::other)??;
         let asked = self.context.shell.answer(|dialogs| async move {
             dialogs
                 .confirm_wallpaper(handle.as_str(), app_id, Fd::from(&image))
@@ -49,25 +56,38 @@ impl Wallpaper {
 
     async fn apply(&self, picture: &[u8]) -> io::Result<()> {
         let folder = glib::user_data_dir().join("backgrounds");
-        std::fs::create_dir_all(&folder)?;
-        let name = stored_name(picture);
-        let stored = folder.join(&name);
-        std::fs::write(&stored, picture)?;
+        let bytes = picture.to_vec();
+        let folder_for_write = folder.clone();
+        let (name, stored) =
+            tokio::task::spawn_blocking(move || -> io::Result<(String, PathBuf)> {
+                std::fs::create_dir_all(&folder_for_write)?;
+                let name = stored_name(&bytes);
+                let stored = folder_for_write.join(&name);
+                std::fs::write(&stored, &bytes)?;
+                Ok((name, stored))
+            })
+            .await
+            .map_err(io::Error::other)??;
         let uri = glib::filename_to_uri(&stored, None)
             .map_err(io::Error::other)?
             .to_string();
         self.context.gio.run(move || use_wallpaper(&uri)).await;
-        for entry in std::fs::read_dir(&folder)?.flatten() {
-            let earlier = entry.file_name();
-            if earlier != *name
-                && earlier
-                    .as_encoded_bytes()
-                    .starts_with(STORED_PREFIX.as_bytes())
-                && let Err(error) = std::fs::remove_file(entry.path())
-            {
-                eprintln!("Couldn't remove the earlier wallpaper: {error}");
+        tokio::task::spawn_blocking(move || -> io::Result<()> {
+            for entry in std::fs::read_dir(&folder)?.flatten() {
+                let earlier = entry.file_name();
+                if earlier != *name
+                    && earlier
+                        .as_encoded_bytes()
+                        .starts_with(STORED_PREFIX.as_bytes())
+                    && let Err(error) = std::fs::remove_file(entry.path())
+                {
+                    eprintln!("Couldn't remove the earlier wallpaper: {error}");
+                }
             }
-        }
+            Ok(())
+        })
+        .await
+        .map_err(io::Error::other)??;
         Ok(())
     }
 }

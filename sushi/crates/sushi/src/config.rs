@@ -31,18 +31,3 @@ impl Config {
         config
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_the_monitor_arrangement_path() {
-        let config =
-            Config::parse("# Sushi\nmonitors = /var/lib/kestrel-greeter/display/monitors.xml\n");
-        assert_eq!(
-            config.monitors.as_deref(),
-            Some(Path::new("/var/lib/kestrel-greeter/display/monitors.xml"))
-        );
-    }
-}

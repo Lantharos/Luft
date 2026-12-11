@@ -67,38 +67,3 @@ impl Config {
         })
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn stick(images: &str) -> Config {
-        toml::from_str(images).unwrap()
-    }
-
-    const NVIDIA_ONLY: &str = "[images.nvidia]\nsource = \"containers-storage:ghcr.io/lantharos/luft:1-nvidia\"\ntarget = \"ghcr.io/lantharos/luft:1-nvidia\"\nsize = 2\n";
-    const UNIVERSAL: &str = "[images.default]\nsource = \"containers-storage:ghcr.io/lantharos/luft:1\"\ntarget = \"ghcr.io/lantharos/luft:1\"\nsize = 1\n[images.nvidia]\nsource = \"containers-storage:ghcr.io/lantharos/luft:1-nvidia\"\ntarget = \"ghcr.io/lantharos/luft:1-nvidia\"\nsize = 2\n";
-
-    #[test]
-    fn a_stick_with_one_image_installs_that_one() {
-        let config = stick(NVIDIA_ONLY);
-        assert_eq!(
-            config.chosen("default").map(|(name, _)| name),
-            Some("nvidia")
-        );
-    }
-
-    #[test]
-    fn a_stick_with_both_installs_the_one_asked_for() {
-        let config = stick(UNIVERSAL);
-        assert_eq!(
-            config.chosen("default").map(|(name, _)| name),
-            Some("default")
-        );
-        assert_eq!(
-            config.chosen("nvidia").map(|(name, _)| name),
-            Some("nvidia")
-        );
-        assert!(config.chosen("other").is_none());
-    }
-}

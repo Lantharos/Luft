@@ -317,5 +317,6 @@ mod tests {
             view.children.as_slice(),
             [tree::SpaceItem::Other { count: 40, .. }]
         ));
+        explorer.stop();
     }
 }

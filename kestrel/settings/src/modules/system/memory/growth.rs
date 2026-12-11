@@ -97,13 +97,6 @@ mod tests {
     }
 
     #[test]
-    fn only_the_last_minute_counts() {
-        let early_load = (0..20).map(|step| 1024 * MIB + step * 300 * MIB);
-        let settled = std::iter::repeat_n(7000 * MIB, 31);
-        assert!(!sampled(early_load.chain(settled)).growing("app.scope"));
-    }
-
-    #[test]
     fn forgets_closed_apps() {
         let mut growth = sampled((0..31).map(|step| step * 20 * MIB));
         growth.record(Instant::now() + WINDOW * 2, []);

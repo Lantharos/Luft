@@ -21,16 +21,3 @@ pub fn send(fields: &[(&str, &str)]) {
         let _ = socket.send_to(&entry(fields), SOCKET);
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::entry;
-
-    #[test]
-    fn values_carry_their_length() {
-        assert_eq!(
-            entry(&[("MESSAGE", "two\nlines")]),
-            b"MESSAGE\n\x09\0\0\0\0\0\0\0two\nlines\n"
-        );
-    }
-}

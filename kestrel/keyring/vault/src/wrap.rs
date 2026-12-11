@@ -5,9 +5,18 @@ use zeroize::Zeroizing;
 use crate::key::{CHIP_KEY_SIZE, KEY_SIZE, MasterKey};
 use crate::{Error, cipher};
 
+#[cfg(not(test))]
 const MEMORY_KIB: u32 = 64 * 1024;
+#[cfg(not(test))]
 const PASSES: u32 = 3;
+#[cfg(not(test))]
 const LANES: u32 = 4;
+#[cfg(test)]
+const MEMORY_KIB: u32 = 256;
+#[cfg(test)]
+const PASSES: u32 = 1;
+#[cfg(test)]
+const LANES: u32 = 1;
 const PASSWORD_CONTEXT: &[u8] = b"luft-keyring password wrap";
 const CHIP_CONTEXT: &[u8] = b"luft-keyring chip wrap";
 const TOKEN_CONTEXT: &[u8] = b"luft-keyring sign-in key wrap";

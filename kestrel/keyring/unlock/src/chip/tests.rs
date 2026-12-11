@@ -18,6 +18,7 @@ const STARTING: Duration = Duration::from_secs(10);
 struct Swtpm {
     process: Child,
     port: u16,
+    _command: TcpListener,
     _control: TcpListener,
     _state: tempfile::TempDir,
 }
@@ -34,29 +35,37 @@ impl Swtpm {
                 assert!(Instant::now() < deadline, "swtpm didn't start");
                 std::thread::sleep(Duration::from_millis(5));
             }
+            assert!(Instant::now() < deadline, "swtpm exited before starting");
+            std::thread::sleep(Duration::from_millis(10));
         }
     }
 
     fn spawn() -> Self {
         let state = tempfile::tempdir().unwrap();
-        let (port, control) = command_port_below_a_control_port();
-        let fd = control.as_raw_fd();
+        let (port, command, control) = command_and_control_ports();
+        let command_fd = command.as_raw_fd();
+        let control_fd = control.as_raw_fd();
         let mut swtpm = Command::new("swtpm");
         swtpm
             .args(["socket", "--tpm2", "--flags", "not-need-init,startup-clear"])
-            .args(["--server", &format!("type=tcp,port={port}")])
-            .args(["--ctrl", &format!("type=tcp,fd={fd}")])
+            .args(["--fd", &command_fd.to_string()])
+            .args(["--ctrl", &format!("type=tcp,fd={control_fd}")])
             .args(["--tpmstate", &format!("dir={}", state.path().display())]);
         // SAFETY: fcntl is safe to call between fork and exec.
         unsafe {
-            swtpm.pre_exec(move || match libc::fcntl(fd, libc::F_SETFD, 0) {
-                -1 => Err(std::io::Error::last_os_error()),
-                _ => Ok(()),
+            swtpm.pre_exec(move || {
+                for fd in [command_fd, control_fd] {
+                    if libc::fcntl(fd, libc::F_SETFD, 0) == -1 {
+                        return Err(std::io::Error::last_os_error());
+                    }
+                }
+                Ok(())
             });
         }
         Self {
             process: swtpm.spawn().expect("swtpm is installed"),
             port,
+            _command: command,
             _control: control,
             _state: state,
         }
@@ -78,15 +87,15 @@ impl Drop for Swtpm {
     }
 }
 
-fn command_port_below_a_control_port() -> (u16, TcpListener) {
+fn command_and_control_ports() -> (u16, TcpListener, TcpListener) {
     loop {
-        let port = TcpListener::bind("127.0.0.1:0")
-            .unwrap()
-            .local_addr()
-            .unwrap()
-            .port();
-        if let Ok(control) = TcpListener::bind(("127.0.0.1", port + 1)) {
-            return (port, control);
+        let command = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = command.local_addr().unwrap().port();
+        let Some(control_port) = port.checked_add(1) else {
+            continue;
+        };
+        if let Ok(control) = TcpListener::bind(("127.0.0.1", control_port)) {
+            return (port, command, control);
         }
     }
 }

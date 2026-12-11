@@ -7,7 +7,7 @@ import {checks} from '../../lib/check.js';
 import {call} from '../../lib/dbus.js';
 import {prepareHome} from '../../lib/apps/home.js';
 import {freePorts, listening} from '../../lib/apps/ports.js';
-import {builtFixture, outcome, repository, scratch, spawn} from '../../lib/processes.js';
+import {builtFixture, helper, outcome, scratch, spawn} from '../../lib/processes.js';
 import {waitUntil} from '../../lib/wait.js';
 import {removeTree, write} from '../lib/files.js';
 
@@ -17,7 +17,7 @@ const UNIT = 'luft-accounts.service';
 const PATH = '/com/lantharos/Accounts1';
 const ACCOUNTS = 'com.lantharos.Accounts1';
 const FILES = 'com.lantharos.Accounts1.Files';
-const SERVICE = repository('target/release/luft-accounts');
+const SERVICE = helper('luft-accounts');
 const USER = 'ada';
 const PASSWORD = 'correct-horse';
 const SIGN_IN_TIMEOUT = 30000;

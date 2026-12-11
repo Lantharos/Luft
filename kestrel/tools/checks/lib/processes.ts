@@ -19,6 +19,7 @@ export interface SpawnOptions {
 export type WindowMatch = string | ((window: Meta.Window) => boolean);
 
 export const repository = (...parts: string[]) => GLib.build_filenamev([KESTREL_TOOLS.root, ...parts]);
+export const helper = (name: string) => GLib.build_filenamev([GLib.getenv('KESTREL_BIN_DIR') ?? repository('target', 'release'), name]);
 export const fixture = (...parts: string[]) => repository('kestrel', 'tools', 'fixtures', ...parts);
 export const builtFixture = (...parts: string[]) => GLib.build_filenamev([KESTREL_TOOLS.built, 'fixtures', ...parts]);
 export const builtExtension = (id: string) => GLib.build_filenamev([KESTREL_TOOLS.extensions, id]);

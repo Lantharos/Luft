@@ -17,3 +17,6 @@ pub use key::{CHIP_KEY_SIZE, MasterKey};
 pub use wrap::{ChipWrap, PasswordWrap, TokenWrap};
 
 pub use luft_keyring_wire::Secret;
+
+#[cfg(test)]
+mod tests;

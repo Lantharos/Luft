@@ -1,8 +1,5 @@
-#![allow(dead_code)]
-
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 
 use convertible_lib::engine::capabilities::Capabilities;
 use convertible_lib::engine::error::Result;
@@ -38,13 +35,11 @@ pub fn job(inputs: &[&Path], folder: &Path, name: &str, format: &str) -> Job {
 }
 
 pub fn run(job: &Job) -> Result<PathBuf> {
-    let last = Mutex::new(0.0f32);
     let report = |fraction: f32| {
         assert!(
             (0.0..=1.0).contains(&fraction),
             "progress stays between 0 and 1, got {fraction}"
         );
-        *last.lock().unwrap() = fraction;
     };
     engine::run(job, &Progress::new(&report))
 }

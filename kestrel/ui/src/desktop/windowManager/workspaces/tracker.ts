@@ -14,6 +14,7 @@ export class WorkspaceTracker {
   private readonly lastRemoved = new WeakMap<Meta.Workspace, Meta.Window>();
   private checkWorkspacesId = 0;
   private paused = false;
+  private pending = false;
 
   constructor() {
     Shell.WindowTracker.get_default().connect('startup-sequence-changed', () => this.queueCheckWorkspaces());
@@ -37,6 +38,10 @@ export class WorkspaceTracker {
 
   unblockUpdates(): void {
     this.paused = false;
+    if (this.pending) {
+      this.pending = false;
+      this.queueCheckWorkspaces();
+    }
   }
 
   private inGracePeriod(workspace: Meta.Workspace): boolean {
@@ -45,7 +50,11 @@ export class WorkspaceTracker {
   }
 
   private checkWorkspaces(): boolean {
-    if (this.paused) return GLib.SOURCE_CONTINUE;
+    if (this.paused) {
+      this.pending = true;
+      this.checkWorkspacesId = 0;
+      return GLib.SOURCE_REMOVE;
+    }
 
     const workspaceManager = global.workspace_manager;
     const emptyWorkspaces = this.workspaces.map(workspace => !this.inGracePeriod(workspace));

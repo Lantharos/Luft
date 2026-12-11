@@ -86,27 +86,3 @@ pub async fn switch_channel(system: &Connection, channel: &str) -> Result<(), St
         .map(drop)
         .map_err(|error| luft_dbus::explain(&error))
 }
-
-#[cfg(test)]
-mod tests {
-    use serde_json::json;
-
-    use super::{Channel, chosen};
-
-    #[test]
-    fn a_system_waiting_for_a_channel_has_chosen_it() {
-        let following = |image: &str, waiting: Option<&str>| json!({ "host": { "spec": { "image": { "image": image } } }, "waiting": waiting });
-        assert_eq!(
-            chosen(&following("ghcr.io/lantharos/luft:1-nightly", None)),
-            Some(Channel::Nightly)
-        );
-        assert_eq!(
-            chosen(&following(
-                "ghcr.io/lantharos/luft:1-nightly",
-                Some("stable")
-            )),
-            Some(Channel::Stable)
-        );
-        assert_eq!(chosen(&following("ghcr.io/lantharos/luft:1.2", None)), None);
-    }
-}

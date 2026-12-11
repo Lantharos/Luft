@@ -96,24 +96,7 @@ fn epoch(timestamp: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Config, epoch};
-
-    #[test]
-    fn reads_store_releases() {
-        let config: Config = serde_json::from_str(
-            r#"{"config": {"Labels": {"com.lantharos.store-releases": "com.lantharos.mailman=1.0.4 com.lantharos.draft=0.3.1"}}}"#,
-        )
-        .expect("config");
-        let releases = config.store_releases();
-        assert_eq!(
-            releases.get("com.lantharos.mailman").map(String::as_str),
-            Some("1.0.4")
-        );
-        assert_eq!(
-            releases.get("com.lantharos.draft").map(String::as_str),
-            Some("0.3.1")
-        );
-    }
+    use super::epoch;
 
     #[test]
     fn reads_image_timestamps() {

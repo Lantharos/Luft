@@ -31,14 +31,30 @@
 
 	$effect(() => field?.focus());
 
-	async function look() {
+	$effect(() => {
 		if (busy) return;
-		key = await commands.encryptionKey().catch(() => null);
-	}
+		let stopped = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const look = async () => {
+			if (stopped || document.hidden) return;
+			const found = await commands.encryptionKey().catch(() => null);
+			if (stopped) return;
+			key = found;
+			if (!document.hidden) timer = setTimeout(() => void look(), LOOK_EVERY);
+		};
+		const onVisibility = () => {
+			clearTimeout(timer);
+			if (!document.hidden) void look();
+		};
+		void look();
+		document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			stopped = true;
+			clearTimeout(timer);
+			document.removeEventListener('visibilitychange', onVisibility);
+		};
+	});
 
-	const looking = setInterval(() => void look(), LOOK_EVERY);
-	void look();
-	onDestroy(() => clearInterval(looking));
 	onDestroy(events.roverEncryptionTouch((step) => (touch = step)));
 
 	async function add() {

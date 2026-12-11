@@ -1,8 +1,6 @@
-mod common;
-
 use std::fs;
 
-use common::{job, only_entries, run, write_scene};
+use crate::common::{job, only_entries, run, write_scene};
 use convertible_lib::engine::job::Conflict;
 use tempfile::tempdir;
 

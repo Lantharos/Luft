@@ -1,8 +1,6 @@
-mod common;
-
 use std::fs;
 
-use common::{fixture, job, run};
+use crate::common::{fixture, job, run};
 use convertible_lib::engine::job::{Mark, Rect};
 use convertible_lib::engine::media::frame;
 use image::{Rgba, RgbaImage};

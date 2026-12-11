@@ -6,7 +6,7 @@ const FLOOR_DECIBELS = -60;
 export const loudness = (peak: number) => (peak > 0 ? Math.max(0, 1 - (20 * Math.log10(peak)) / FLOOR_DECIBELS) : 0);
 
 export class Meters {
-	output = $state<number[]>(Array(HISTORY).fill(0));
+	output = $state.raw<number[]>(Array(HISTORY).fill(0));
 	input = $state(0);
 
 	start() {

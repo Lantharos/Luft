@@ -3,6 +3,7 @@ use std::io::Read;
 use std::os::fd::OwnedFd;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use futures_util::StreamExt;
 use zbus::Connection;
 use zbus::{Fd, OwnedVariant, Variant};
 use zeroize::Zeroizing;
@@ -11,8 +12,7 @@ const NAME: &str = "com.lantharos.Kestrel";
 const PATH: &str = "/com/lantharos/Kestrel/KeyringPrompter";
 const INTERFACE: &str = "com.lantharos.Kestrel.KeyringPrompter";
 
-const PATIENCE_STEP: std::time::Duration = std::time::Duration::from_millis(250);
-const PATIENCE_STEPS: u32 = 240;
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(60);
 const CHOSEN: u32 = 0;
 const REFUSED: u32 = 1;
 const LONGEST_PASSWORD: usize = 4096;
@@ -93,11 +93,28 @@ impl Prompter {
             return false;
         };
         let name = zbus::names::BusName::from_static_str(NAME).expect("a valid bus name");
-        for _ in 0..PATIENCE_STEPS {
-            if bus.name_has_owner(name.clone()).await.unwrap_or(false) {
-                return true;
+        let Ok(mut owners) = bus.receive_name_owner_changed_with_args(&[(0, NAME)]).await else {
+            return bus.name_has_owner(name).await.unwrap_or(false);
+        };
+        if bus.name_has_owner(name).await.unwrap_or(false) {
+            return true;
+        }
+        let appeared = async {
+            while let Some(signal) = owners.next().await {
+                if signal
+                    .args()
+                    .is_ok_and(|args| args.new_owner.as_ref().is_some())
+                {
+                    return true;
+                }
             }
-            tokio::time::sleep(PATIENCE_STEP).await;
+            false
+        };
+        if tokio::time::timeout(PATIENCE, appeared)
+            .await
+            .unwrap_or(false)
+        {
+            return true;
         }
         eprintln!("Kestrel isn't there to ask");
         false

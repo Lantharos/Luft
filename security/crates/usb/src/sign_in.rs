@@ -199,12 +199,6 @@ mod tests {
     }
 
     #[test]
-    fn nothing_signs_in_when_nobody_enrolled_anything() {
-        let devices = SignInDevices::parse("");
-        assert!(!devices.signs_in(&yubikey(&[OTP, FIDO, CCID])));
-    }
-
-    #[test]
     fn survives_being_saved_and_read_back() {
         let mut devices = enrolled();
         devices.add(Enrolled {

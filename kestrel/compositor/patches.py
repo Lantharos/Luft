@@ -182,8 +182,8 @@ def check():
             raise RuntimeError("Replayed series differs from the prepared checkout")
 
 
-def run_harness(name, harness, source, *args):
-    with applied_series(f"kestrel-{name}-") as path, tempfile.TemporaryDirectory(dir=RUN) as build:
+def run_harness_in(path, name, harness, source, *args):
+    with tempfile.TemporaryDirectory(dir=RUN) as build:
         (Path(build) / "config.h").touch()
         binary = Path(build) / name
         glib = subprocess.run(["pkg-config", "--cflags", "--libs", "glib-2.0"], check=True,
@@ -194,12 +194,23 @@ def run_harness(name, harness, source, *args):
         subprocess.run([str(binary), *args], check=True)
 
 
+def run_harness(name, harness, source, *args):
+    with applied_series(f"kestrel-{name}-") as path:
+        run_harness_in(path, name, harness, source, *args)
+
+
 def identity():
     run_harness("identity", IDENTITY_HARNESS, "src/core/meta-process-identity.c", str(IDENTITY_CASES))
 
 
 def shake():
     run_harness("shake", SHAKE_HARNESS, "src/backends/meta-pointer-shake.c")
+
+
+def test_all():
+    with applied_series("kestrel-test-") as path:
+        run_harness_in(path, "identity", IDENTITY_HARNESS, "src/core/meta-process-identity.c", str(IDENTITY_CASES))
+        run_harness_in(path, "shake", SHAKE_HARNESS, "src/backends/meta-pointer-shake.c")
 
 
 def report():
@@ -276,6 +287,7 @@ def main():
     commands.add_parser("check")
     commands.add_parser("identity")
     commands.add_parser("shake")
+    commands.add_parser("test")
     commands.add_parser("status")
     commands.add_parser("list")
     trier = commands.add_parser("trial")
@@ -295,6 +307,8 @@ def main():
         identity()
     elif args.command == "shake":
         shake()
+    elif args.command == "test":
+        test_all()
     elif args.command == "list":
         report()
     elif args.command == "trial":

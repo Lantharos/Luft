@@ -1,8 +1,6 @@
-mod common;
-
 use std::fs;
 
-use common::{job, run};
+use crate::common::{job, run};
 use convertible_lib::engine::font;
 use skrifa::{FontRef, raw::TableProvider};
 use tempfile::tempdir;

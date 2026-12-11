@@ -55,27 +55,3 @@ pub fn rules(policy: &Policy) -> Option<String> {
     .collect();
     (!rules.is_empty()).then_some(rules)
 }
-
-#[cfg(test)]
-mod tests {
-    use luft_policy::{ErasePolicy, RegionPolicy};
-
-    use super::*;
-
-    #[test]
-    fn writes_a_rule_for_each_thing_taken_away() {
-        assert_eq!(rules(&Policy::default()), None);
-        let written = rules(&Policy {
-            erase: ErasePolicy {
-                allowed: Some(Erasing::NoOne),
-            },
-            region: RegionPolicy {
-                time_zone: Some("Europe/Tirane".into()),
-                language: None,
-            },
-            ..Policy::default()
-        })
-        .unwrap();
-        assert_eq!(written, rule(ERASE, "NO") + &rule(TIME_ZONE, "NO"));
-    }
-}

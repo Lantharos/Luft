@@ -1,8 +1,6 @@
-mod common;
-
 use std::fs;
 
-use common::{fixture, installed, job, run};
+use crate::common::{fixture, installed, job, run};
 use convertible_lib::engine::capabilities;
 use convertible_lib::engine::job::{Audio, Range};
 use convertible_lib::engine::media::{frame, probe};

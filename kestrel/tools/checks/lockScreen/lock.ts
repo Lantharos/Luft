@@ -4,7 +4,6 @@ import {Main, MessageTray} from 'resource:///com/lantharos/kestrel/kestrel.js';
 import {showsText, shownStyled, styled, textOf} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {capture} from '../lib/screenshots.js';
-import {settled} from '../lib/wait.js';
 import {lock, showPrompt, unlock, wake} from './lib/shield.js';
 
 const {require, eventually} = checks('lock screen');
@@ -21,7 +20,6 @@ async function checkBanner() {
   notification.addAction('Reply', () => {});
   source.addNotification(notification);
   await eventually(() => shownStyled('notification-banner'), 'a new notification shows a banner');
-  await settled();
   await capture('notification-banner');
   source.destroy();
   await eventually(() => !shownStyled('notification-banner'), 'the banner goes with its app');
@@ -46,7 +44,6 @@ async function checkLockScreen() {
     const frosted = backdrop().get_children();
     shell.set_string('lock-screen-material', 'fluted');
     await eventually(() => frosted.every(actor => !actor.get_parent()), 'the lock screen swaps its frosted wallpaper for fluted glass');
-    await settled();
     await capture('lock-screen-fluted');
     await showPrompt();
     await capture('unlock-prompt');

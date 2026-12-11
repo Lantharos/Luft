@@ -29,16 +29,6 @@ const lookupParameters = ({ table, id }: Permission) => new GLib.Variant('(ss)',
 const appsOf = (reply: GLib.Variant) => reply.get_child_value(0).deepUnpack<Apps>();
 const missing = (error: unknown) => error instanceof GLib.Error && Gio.DBusError.get_remote_error(error) === NOT_FOUND;
 
-export function lookupSync(permission: Permission): Apps {
-  try {
-    return appsOf(Gio.DBus.session.call_sync(STORE, STORE_PATH, STORE, 'Lookup', lookupParameters(permission), LOOKUP_REPLY,
-      Gio.DBusCallFlags.NONE, -1, null));
-  } catch (error) {
-    if (missing(error)) return {};
-    throw error;
-  }
-}
-
 export async function lookup(connection: Gio.DBusConnection, permission: Permission): Promise<Apps> {
   try {
     return appsOf(await connection.call(STORE, STORE_PATH, STORE, 'Lookup', lookupParameters(permission), LOOKUP_REPLY,

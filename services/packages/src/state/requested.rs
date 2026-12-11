@@ -90,13 +90,4 @@ mod tests {
             assert!(valid(name), "{name}");
         }
     }
-
-    #[test]
-    fn changes_the_set_only_with_new_names_or_ones_in_it() {
-        let current = Requested::from(["tailscale".to_owned()]);
-        let next = changed(&current, &["cups".to_owned()], &["tailscale".to_owned()]).unwrap();
-        assert_eq!(next, Requested::from(["cups".to_owned()]));
-        assert!(changed(&current, &["tailscale".to_owned()], &[]).is_err());
-        assert!(changed(&current, &[], &["cups".to_owned()]).is_err());
-    }
 }

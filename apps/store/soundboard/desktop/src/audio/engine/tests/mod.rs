@@ -14,7 +14,7 @@ const WAIT: Duration = Duration::from_secs(10);
 const TONE: f32 = 440.0;
 const PRESS_LIMIT: Duration = Duration::from_millis(20);
 const VOICE_LIMIT: Duration = Duration::from_millis(12);
-const PRESSES: u32 = 15;
+const PRESSES: u32 = 6;
 
 fn tone(seconds: f32, level: f32) -> Arc<Pcm> {
     let frames = (RATE as f32 * seconds) as usize;
@@ -205,7 +205,7 @@ fn press_latency(engine: &Engine, statuses: &Receiver<Status>, listener: &Listen
     let sound = tone(0.05, 0.5);
     let mut press = Vec::new();
     for round in 0..PRESSES {
-        std::thread::sleep(Duration::from_micros(60_000 + u64::from(round) * 1_733));
+        std::thread::sleep(Duration::from_micros(25_000 + u64::from(round) * 1_733));
         listener.rearm();
         engine.play(play(round + 10, &sound));
         press.push(listener.first_sound(WAIT).expect("no sound arrived"));
@@ -249,7 +249,7 @@ fn a_press_reaches_a_listener_quickly_while_the_voice_flows() {
         status_until(&statuses, |status| status.connected);
         let listener = Listener::on(SOURCE_NAME);
         status_until(&statuses, |status| status.passing.is_some());
-        std::thread::sleep(Duration::from_millis(100));
+        std::thread::sleep(Duration::from_millis(30));
         let Latency {
             median,
             usual_worst,

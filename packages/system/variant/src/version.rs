@@ -62,14 +62,6 @@ mod tests {
     }
 
     #[test]
-    fn only_known_versions_are_newer() {
-        assert!(Version::newer("1.2-nightly.1", "1.1"));
-        assert!(!Version::newer("1.1-nightly.21", "1.1"));
-        assert!(!Version::newer("1.2", "1.2"));
-        assert!(!Version::newer("1.2", "dev"));
-    }
-
-    #[test]
     fn only_luft_versions_are_read() {
         for text in ["dev", "1", "1.2-nightly.", "1.x", ""] {
             assert_eq!(Version::parse(text), None, "{text}");

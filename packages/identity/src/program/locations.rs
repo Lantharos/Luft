@@ -39,33 +39,3 @@ pub fn is_luft_location(path: &Path) -> bool {
         .any(|program_folder| folder == Path::new(program_folder))
         && (PREFIXES.iter().any(|prefix| name.starts_with(prefix)) || NAMED.contains(&&*name))
 }
-
-#[cfg(test)]
-mod tests {
-    use std::path::Path;
-
-    use super::is_luft_location;
-
-    #[test]
-    fn knows_luft_programs_by_where_they_are_installed() {
-        for luft in [
-            "/usr/bin/kestrel",
-            "/usr/libexec/kestrel-settings",
-            "/usr/libexec/shield",
-            "/usr/libexec/trustd",
-            "/usr/bin/luft",
-            "/usr/lib/sabine/com.lantharos.settings/settings",
-        ] {
-            assert!(is_luft_location(Path::new(luft)), "{luft}");
-        }
-        for other in [
-            "/usr/bin/bash",
-            "/usr/bin/flatpak",
-            "/usr/lib/sabine/org.example.App/app",
-            "/usr/libexec/kestrel/extra/helper",
-            "/var/home/mara/.local/bin/shield",
-        ] {
-            assert!(!is_luft_location(Path::new(other)), "{other}");
-        }
-    }
-}

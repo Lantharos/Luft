@@ -4,8 +4,8 @@ const SAMPLES = 40;
 const INTERVAL = 1000;
 
 export class Traffic {
-	down = $state<number[]>([]);
-	up = $state<number[]>([]);
+	down = $state.raw<number[]>([]);
+	up = $state.raw<number[]>([]);
 	#last: { received: number; sent: number; at: number } | null = null;
 
 	follow(device: string) {

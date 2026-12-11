@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   completeArrangement, DEFAULT_ARRANGEMENT, fitAlong, joinedGroups, layIslands, mainEdge, moveBar, moveElement, moveIsland,
   parseArrangement, presetArrangement, spotTargets, stepElement, stepIsland, storeArrangement, type Arrangement, type IslandFrame, type Spot,
-} from '../../../../../../packages/web/ui/src/taskbar/arrangement/index';
+} from './index.js';
 
 const FRAME: IslandFrame = { width: 1440, height: 900, thickness: 48, margin: 8, rightToLeft: false };
 const boxAt = (boxes: ReturnType<typeof layIslands>, spot: Spot) => boxes.find(box => box.spot === spot)!;

@@ -28,12 +28,11 @@ function scopeStyles(css: string) {
 }
 
 export async function openDocument(path: string, version: number): Promise<PDFDocumentLoadingTask> {
-	const [{ library }, data] = await Promise.all([
-		pdfModules(),
-		fetch(fileSource(path, version)).then((response) => response.arrayBuffer())
-	]);
+	const { library } = await pdfModules();
 	return library.getDocument({
-		data: new Uint8Array(data),
+		url: fileSource(path, version),
+		disableAutoFetch: true,
+		rangeChunkSize: 256 * 1024,
 		cMapUrl: '/pdfjs/cmaps/',
 		cMapPacked: true,
 		standardFontDataUrl: '/pdfjs/standard_fonts/',

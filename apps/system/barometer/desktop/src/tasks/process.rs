@@ -20,26 +20,41 @@ pub struct Stat {
 
 impl Stat {
     pub fn parse(bytes: &[u8]) -> Option<Self> {
+        Self::parse_fields(bytes, true)
+    }
+
+    fn parse_update(bytes: &[u8]) -> Option<Self> {
+        Self::parse_fields(bytes, false)
+    }
+
+    fn parse_fields(bytes: &[u8], with_name: bool) -> Option<Self> {
         let open = bytes.iter().position(|byte| *byte == b'(')?;
         let close = bytes.iter().rposition(|byte| *byte == b')')?;
-        let name = String::from_utf8_lossy(bytes.get(open + 1..close)?).into_owned();
-        let rest = std::str::from_utf8(bytes.get(close + 2..)?).ok()?;
-        let fields: Vec<&str> = rest.split_ascii_whitespace().collect();
-        let number = |index: usize| {
-            fields
-                .get(index)
-                .and_then(|value| value.parse::<u64>().ok())
+        let name = if with_name {
+            String::from_utf8_lossy(bytes.get(open + 1..close)?).into_owned()
+        } else {
+            String::new()
         };
+        let rest = std::str::from_utf8(bytes.get(close + 2..)?).ok()?;
+        let mut fields = rest.split_ascii_whitespace();
+        let state = *fields.next()?.as_bytes().first()?;
+        let ppid = fields.next()?.parse::<u64>().ok()? as u32;
+        let flags = fields.nth(4)?.parse::<u64>().ok()?;
+        let user = fields.nth(4)?.parse::<u64>().ok()?;
+        let system = fields.next()?.parse::<u64>().ok()?;
+        let nice = fields.nth(3)?.parse().ok()?;
+        let threads = fields.next()?.parse::<u64>().ok()? as u32;
+        let start = fields.nth(1)?.parse::<u64>().ok()?;
         Some(Self {
             name,
-            state: *fields.first()?.as_bytes().first()?,
-            ppid: number(1)? as u32,
-            flags: number(6)?,
-            user: number(11)?,
-            system: number(12)?,
-            nice: fields.get(16)?.parse().ok()?,
-            threads: number(17)? as u32,
-            start: number(19)?,
+            state,
+            ppid,
+            flags,
+            user,
+            system,
+            nice,
+            threads,
+            start,
         })
     }
 
@@ -125,7 +140,7 @@ impl Process {
     }
 
     pub fn update(&mut self, elapsed: f64, ticks: f64, page: u64, io: bool) -> bool {
-        let Some(stat) = self.stat.read().ok().and_then(Stat::parse) else {
+        let Some(stat) = self.stat.read().ok().and_then(Stat::parse_update) else {
             return false;
         };
         if stat.start != self.start {

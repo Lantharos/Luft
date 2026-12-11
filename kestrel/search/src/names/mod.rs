@@ -59,7 +59,13 @@ impl Names {
                     folder: is_folder,
                     modified: node.modified,
                 });
-                names.lower.extend(node.name.to_lowercase().bytes());
+                if node.name.is_ascii() {
+                    names
+                        .lower
+                        .extend(node.name.bytes().map(|byte| byte.to_ascii_lowercase()));
+                } else {
+                    names.lower.extend(node.name.to_lowercase().bytes());
+                }
                 names.lower.push(0);
                 names.names.push_str(&node.name);
                 if is_folder {

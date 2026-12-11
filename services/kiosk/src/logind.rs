@@ -1,12 +1,12 @@
 use std::time::Duration;
 
 use anyhow::Result;
+use futures_util::StreamExt;
 use luft_dbus_macros::introspect;
 use zbus::{Connection, OwnedObjectPath, proxy};
 
 const SIGKILL: i32 = 9;
 const ENDING: Duration = Duration::from_secs(10);
-const LOOK_EVERY: Duration = Duration::from_millis(100);
 
 #[introspect]
 #[proxy(
@@ -34,14 +34,19 @@ async fn signed_in(manager: &ManagerProxy<'_>, uid: u32) -> Result<bool> {
 }
 
 async fn gone_within(manager: &ManagerProxy<'_>, uid: u32, time: Duration) -> Result<bool> {
-    let deadline = tokio::time::Instant::now() + time;
-    while signed_in(manager, uid).await? {
-        if tokio::time::Instant::now() >= deadline {
-            return Ok(false);
-        }
-        tokio::time::sleep(LOOK_EVERY).await;
+    let mut removed = manager.receive_user_removed().await?;
+    if !signed_in(manager, uid).await? {
+        return Ok(true);
     }
-    Ok(true)
+    let waiting = async {
+        while let Some(signal) = removed.next().await {
+            if signal.args().is_ok_and(|args| args.uid == uid) {
+                return true;
+            }
+        }
+        false
+    };
+    Ok(tokio::time::timeout(time, waiting).await.unwrap_or(false))
 }
 
 /// Ends every session of `uid` and waits until none of its programs is left, killing those

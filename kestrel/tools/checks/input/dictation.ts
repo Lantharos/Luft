@@ -10,7 +10,7 @@ import {descendants, existing, firstStyled, named, ofType, shown, textOf} from '
 import {intoRecorder} from '../lib/audio/routing.js';
 import {checks} from '../lib/check.js';
 import {centerOf, drag, fingerScroll, keyboard, liftFingers, moveTo, rest} from '../lib/input/input.js';
-import {gjs, repository, scratch, spawn, stop, waitForWindow} from '../lib/processes.js';
+import {gjs, helper, scratch, spawn, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {pause, settled} from '../lib/wait.js';
 
@@ -33,7 +33,7 @@ interface Holding {
 const {require, eventually} = checks('dictation');
 const SPEECH = 'com.lantharos.Speech1';
 const MICROPHONE = {'node.name': 'microphone'};
-const SERVICE = repository('target', 'release', 'luft-speech');
+const SERVICE = helper('luft-speech');
 const RECORDING = GLib.getenv('KESTREL_DICTATION');
 const KEY_ESC = 1;
 const KEY_TAB = 15;

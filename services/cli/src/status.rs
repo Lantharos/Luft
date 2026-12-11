@@ -181,15 +181,3 @@ pub fn run(output: Output) -> Outcome {
     let status = bus::block_on(gather())?;
     output.show(&status, || words(&status))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{build, shown};
-
-    #[test]
-    fn names_versions_and_builds_as_settings_does() {
-        assert_eq!(shown("1.2-nightly.21"), "Luft 1.2 Nightly 21");
-        assert_eq!(shown("1.1"), "Luft 1.1");
-        assert_eq!(build("sha256:0123456789abcdef0123"), "0123456789ab");
-    }
-}

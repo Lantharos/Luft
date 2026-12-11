@@ -103,12 +103,18 @@ export class BluetoothClient extends GObject.Object {
     return POWER_STATES.get(this.adapterValue<string>('PowerState')!) ?? (this.active ? 'on' : 'off');
   }
 
+  private stateTimer: ReturnType<typeof setTimeout> | null = null;
+
   toggleActive(): void {
     const { active } = this;
 
     this.predictedState = active ? 'turning-off' : 'turning-on';
     this.notify('adapter-state');
-    setTimeout(() => this.adapterStateChanged(), STATE_CHANGE_FAILED_TIMEOUT_MS);
+    if (this.stateTimer) clearTimeout(this.stateTimer);
+    this.stateTimer = setTimeout(() => {
+      this.stateTimer = null;
+      this.adapterStateChanged();
+    }, STATE_CHANGE_FAILED_TIMEOUT_MS);
 
     this.rfkill.BluetoothAirplaneMode = active;
     if (!active && this.adapter)

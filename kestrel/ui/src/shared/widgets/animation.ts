@@ -28,7 +28,17 @@ class SquareSpinner extends St.DrawingArea {
   constructor() {
     super({ x_expand: true, y_expand: true });
     this.lap.connect('new-frame', () => this.queue_repaint());
+    this.connect('destroy', () => this.lap.stop());
+  }
+
+  vfunc_map(): void {
+    super.vfunc_map();
     this.lap.start();
+  }
+
+  vfunc_unmap(): void {
+    this.lap.stop();
+    super.vfunc_unmap();
   }
 
   vfunc_repaint(): void {

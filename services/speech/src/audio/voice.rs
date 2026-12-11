@@ -35,4 +35,10 @@ impl Voice {
         self.state = outputs["stateN"].try_extract_tensor::<f32>()?.1.to_vec();
         Ok(outputs["output"].try_extract_tensor::<f32>()?.1[0])
     }
+
+    #[cfg(test)]
+    pub fn reset(&mut self) {
+        self.state.fill(0.0);
+        self.input.fill(0.0);
+    }
 }

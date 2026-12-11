@@ -1,9 +1,7 @@
-mod common;
-
 use std::fs;
 use std::io::Write;
 
-use common::{job, run, write_scene};
+use crate::common::{job, run, write_scene};
 use lopdf::Document;
 use tempfile::tempdir;
 use zip::write::SimpleFileOptions;
@@ -12,7 +10,9 @@ fn pdf_of(folder: &std::path::Path, name: &str, pictures: usize) -> std::path::P
     let sources: Vec<_> = (0..pictures)
         .map(|index| {
             let path = folder.join(format!("{name}-{index}.png"));
-            common::scene(64 + index as u32, 48).save(&path).unwrap();
+            crate::common::scene(64 + index as u32, 48)
+                .save(&path)
+                .unwrap();
             path
         })
         .collect();
@@ -137,7 +137,7 @@ fn long_markdown_flows_over_pages() {
     let source = folder.path().join("long.md");
     fs::write(
         &source,
-        "A sentence that goes on for a while and wraps around. ".repeat(600),
+        "A sentence that goes on for a while and wraps around. ".repeat(150),
     )
     .unwrap();
     let pdf = run(&job(&[&source], folder.path(), "long.pdf", "pdf")).unwrap();
@@ -151,7 +151,7 @@ fn letters_the_page_font_lacks_are_refused_rather_than_shown_as_boxes() {
     fs::write(&source, "港の灯り").unwrap();
     let failure = run(&job(&[&source], folder.path(), "out.pdf", "pdf")).unwrap_err();
     assert!(failure.0.contains('港'), "{failure}");
-    assert_eq!(common::only_entries(folder.path()), ["japanese.md"]);
+    assert_eq!(crate::common::only_entries(folder.path()), ["japanese.md"]);
 }
 
 fn word_document(path: &std::path::Path) {

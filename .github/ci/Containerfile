@@ -2,7 +2,8 @@ ARG FEDORA
 FROM quay.io/fedora/fedora:${FEDORA}
 
 RUN dnf install --assumeyes --setopt=install_weak_deps=False \
-      git rustup gcc gcc-c++ clang-devel cmake pkgconf-pkg-config zstd \
+      git rustup gcc gcc-c++ clang-devel cmake ninja-build ccache mold pkgconf-pkg-config zstd \
+      systemd python3 cpio tar gzip bzip2 xz unzip \
       glib2-devel gstreamer1-devel gstreamer1-plugins-base-devel gstreamer1-plugins-good gstreamer1-plugins-bad-free pipewire-devel pulseaudio-libs-devel \
       pipewire pipewire-utils pipewire-pulseaudio wireplumber \
       glycin-loaders bubblewrap dbus-daemon \

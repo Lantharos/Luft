@@ -4,7 +4,7 @@ import {QuickMenuToggle, QuickSlider, toggleSurface} from 'resource:///com/lanth
 import {descendants, named, shown} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {click, press} from '../lib/input/input.js';
-import {capture} from '../lib/screenshots.js';
+import {capture, captureNow} from '../lib/screenshots.js';
 import {settled} from '../lib/wait.js';
 import {besideItsButton, taskbarEdge} from '../lib/edge.js';
 
@@ -21,7 +21,7 @@ async function checkSwitching() {
   await eventually(() => shown(quick) && !notifications.visible, 'Quick Settings replaces the notification center');
   await settled();
   require(besideItsButton(quick, named('Quick settings', named('kestrel-panel')!)!), 'Quick Settings opens beside its button');
-  await capture('quick-settings');
+  await captureNow('quick-settings');
   return quick;
 }
 
@@ -44,7 +44,7 @@ async function checkPowerMenu() {
   await eventually(() => shown(named('kestrel-notifications')), 'the notification center opens from Quick Settings');
   await settled();
   require(besideItsButton(named('kestrel-notifications')!, named('Notifications and date', named('kestrel-panel')!)!), 'the notification center opens beside the clock');
-  await capture('notification-center');
+  await captureNow('notification-center');
 
   toggleSurface('gust');
   const gust = named('kestrel-gust-panel')!;

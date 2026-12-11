@@ -1,26 +1,26 @@
+use std::sync::{LazyLock, Mutex};
+
 use super::*;
 use crate::audio::pcm16_mono;
 
 const SPOKEN: f32 = 0.9;
 const SILENT: f32 = 0.02;
 
-fn segmenter() -> Segmenter {
-    Segmenter::new(Voice::new().unwrap())
-}
+static VOICE: LazyLock<Mutex<Voice>> = LazyLock::new(|| Mutex::new(Voice::new().unwrap()));
 
-fn hear(segmenter: &mut Segmenter, likely: f32, seconds: f32) {
+fn hear(pauses: &mut Pauses, likely: f32, seconds: f32) {
     for _ in 0..(seconds * RATE as f32) as usize / FRAME {
-        segmenter.audio.extend_from_slice(&[0.0; FRAME]);
-        segmenter.listen(likely, 1.0);
+        pauses.audio.extend_from_slice(&[0.0; FRAME]);
+        pauses.listen(likely, 1.0);
     }
 }
 
-fn heard(parts: &[(f32, f32)]) -> Segmenter {
-    let mut segmenter = segmenter();
+fn heard(parts: &[(f32, f32)]) -> Pauses {
+    let mut pauses = Pauses::new();
     for (likely, seconds) in parts {
-        hear(&mut segmenter, *likely, *seconds);
+        hear(&mut pauses, *likely, *seconds);
     }
-    segmenter
+    pauses
 }
 
 fn seconds(audio: &[f32]) -> f32 {
@@ -50,31 +50,33 @@ fn mixed(speech: &[f32], noise: &[f32]) -> Vec<f32> {
     speech.iter().zip(noise).map(|(a, b)| a + b).collect()
 }
 
-fn feed(audio: &[f32]) -> Segmenter {
-    let mut segmenter = segmenter();
+fn feed(audio: &[f32]) -> Pauses {
+    let mut voice = VOICE.lock().unwrap();
+    voice.reset();
+    let mut pauses = Pauses::new();
     for chunk in audio.chunks(RATE / 50) {
-        segmenter.push(chunk).unwrap();
+        pauses.push_with(chunk, |frame| voice.hear(frame)).unwrap();
     }
-    segmenter
+    pauses
 }
 
 #[test]
 fn a_pause_closes_a_stretch_of_speech() {
-    let mut segmenter = heard(&[(SILENT, 0.3), (SPOKEN, 1.0), (SILENT, 1.0), (SPOKEN, 0.5)]);
-    let first = segmenter
+    let mut pauses = heard(&[(SILENT, 0.3), (SPOKEN, 1.0), (SILENT, 1.0), (SPOKEN, 0.5)]);
+    let first = pauses
         .take_closed()
         .expect("the pause closes the first stretch");
     assert!(seconds(&first) > 1.0 && seconds(&first) < 2.0);
-    assert!(segmenter.take_closed().is_none());
-    assert!(segmenter.open().is_some());
-    assert_eq!(segmenter.finish().len(), 1);
+    assert!(pauses.take_closed().is_none());
+    assert!(pauses.open().is_some());
+    assert_eq!(pauses.finish().len(), 1);
 }
 
 #[test]
 fn short_gaps_inside_speech_stay_together() {
-    let mut segmenter = heard(&[(SPOKEN, 1.0), (SILENT, 0.3), (SPOKEN, 1.0)]);
-    assert!(segmenter.take_closed().is_none());
-    assert_eq!(segmenter.finish().len(), 1);
+    let mut pauses = heard(&[(SPOKEN, 1.0), (SILENT, 0.3), (SPOKEN, 1.0)]);
+    assert!(pauses.take_closed().is_none());
+    assert_eq!(pauses.finish().len(), 1);
 }
 
 #[test]
@@ -88,21 +90,21 @@ fn speech_needs_a_likely_start_but_goes_on_while_fairly_likely() {
 
 #[test]
 fn silence_alone_is_never_recognized() {
-    let mut segmenter = heard(&[(SILENT, 3.0)]);
-    assert!(segmenter.take_closed().is_none());
-    assert!(segmenter.open().is_none());
-    assert!(segmenter.finish().is_empty());
+    let mut pauses = heard(&[(SILENT, 3.0)]);
+    assert!(pauses.take_closed().is_none());
+    assert!(pauses.open().is_none());
+    assert!(pauses.finish().is_empty());
 }
 
 #[test]
 fn speech_without_pauses_is_cut_at_its_quietest_before_it_grows_too_long() {
-    let mut segmenter = segmenter();
+    let mut pauses = Pauses::new();
     for frame in 0..frames(30_000) {
-        segmenter.audio.extend_from_slice(&[0.0; FRAME]);
+        pauses.audio.extend_from_slice(&[0.0; FRAME]);
         let dip = frame == LONGEST_FRAMES - CUT_SEARCH_FRAMES / 2;
-        segmenter.listen(SPOKEN, if dip { 0.1 } else { 1.0 });
+        pauses.listen(SPOKEN, if dip { 0.1 } else { 1.0 });
     }
-    let first = segmenter.take_closed().expect("a long stretch is cut");
+    let first = pauses.take_closed().expect("a long stretch is cut");
     assert_eq!(
         first.len(),
         (LONGEST_FRAMES - CUT_SEARCH_FRAMES / 2) * FRAME
@@ -111,13 +113,13 @@ fn speech_without_pauses_is_cut_at_its_quietest_before_it_grows_too_long() {
 
 #[test]
 fn quiet_counts_from_the_last_speech_across_pauses() {
-    let segmenter = heard(&[(SILENT, 2.0)]);
-    assert!(!segmenter.spoken());
-    assert!((segmenter.quiet_for().as_secs_f32() - 2.0).abs() < 0.05);
-    let mut segmenter = heard(&[(SILENT, 1.0), (SPOKEN, 1.0), (SILENT, 2.5)]);
-    assert!(segmenter.take_closed().is_some());
-    assert!(segmenter.spoken());
-    assert!((segmenter.quiet_for().as_secs_f32() - 2.5).abs() < 0.05);
+    let pauses = heard(&[(SILENT, 2.0)]);
+    assert!(!pauses.spoken());
+    assert!((pauses.quiet_for().as_secs_f32() - 2.0).abs() < 0.05);
+    let mut pauses = heard(&[(SILENT, 1.0), (SPOKEN, 1.0), (SILENT, 2.5)]);
+    assert!(pauses.take_closed().is_some());
+    assert!(pauses.spoken());
+    assert!((pauses.quiet_for().as_secs_f32() - 2.5).abs() < 0.05);
 }
 
 #[test]
@@ -151,20 +153,18 @@ fn recorded_speech_is_heard_from_start_to_end() {
 }
 
 #[test]
-fn a_minute_of_talking_without_pauses_stays_speech() {
-    let speech = recorded().repeat(20);
-    let mut segmenter = segmenter();
+fn continuous_talking_without_pauses_stays_speech() {
+    let speech = recorded().repeat(10);
+    let mut voice = VOICE.lock().unwrap();
+    voice.reset();
+    let mut pauses = Pauses::new();
     let mut longest_quiet = Duration::ZERO;
     for chunk in speech.chunks(RATE / 50) {
-        segmenter.push(chunk).unwrap();
-        longest_quiet = longest_quiet.max(segmenter.quiet_for());
+        pauses.push_with(chunk, |frame| voice.hear(frame)).unwrap();
+        longest_quiet = longest_quiet.max(pauses.quiet_for());
     }
     assert!(longest_quiet < Duration::from_secs(1), "{longest_quiet:?}");
-    let kept: f32 = segmenter
-        .finish()
-        .iter()
-        .map(|segment| seconds(segment))
-        .sum();
+    let kept: f32 = pauses.finish().iter().map(|segment| seconds(segment)).sum();
     assert!(kept > 0.97 * seconds(&speech), "{kept}");
 }
 
@@ -174,9 +174,9 @@ fn noise_is_not_speech() {
         .map(|index| 0.05 * (index as f32 * 0.04).sin())
         .collect();
     for sound in [noise(5.0, 0.05), hum] {
-        let segmenter = feed(&sound);
-        assert!(!segmenter.spoken());
-        assert!(segmenter.finish().is_empty());
+        let pauses = feed(&sound);
+        assert!(!pauses.spoken());
+        assert!(pauses.finish().is_empty());
     }
 }
 

@@ -220,10 +220,15 @@ pub async fn remove(hub: &Arc<Hub>, id: &str, discard_unsynced: bool) -> Result<
     }
     hub.keyring.delete(id).await?;
     hub.records().remove(id)?;
-    for leftover in [hub.paths.kept(id), hub.paths.bisync(id)] {
-        let _ = fs::remove_dir_all(leftover);
-    }
-    let _ = fs::remove_file(hub.paths.filters(id));
+    let leftovers = [hub.paths.kept(id), hub.paths.bisync(id)];
+    let filters = hub.paths.filters(id);
+    let _ = tokio::task::spawn_blocking(move || {
+        for leftover in leftovers {
+            let _ = fs::remove_dir_all(leftover);
+        }
+        let _ = fs::remove_file(filters);
+    })
+    .await;
     hub.accounts_changed().await;
     hub.drives_changed().await;
     Ok(())

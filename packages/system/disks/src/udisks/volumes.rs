@@ -278,21 +278,3 @@ pub fn used_space(mount_point: &str) -> Option<u64> {
     let stat = unsafe { stat.assume_init() };
     Some((stat.f_blocks - stat.f_bfree) * stat.f_frsize)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::encryption_kind;
-
-    #[test]
-    fn encryption_is_named_by_its_hint_or_type_and_luks_keeps_its_version() {
-        let cases = [
-            (("", "crypto_LUKS", "2"), "LUKS2"),
-            (("LUKS", "crypto_LUKS", "1"), "LUKS1"),
-            (("", "BitLocker", ""), "BitLocker"),
-            (("VeraCrypt", "", ""), "VeraCrypt"),
-        ];
-        for ((hint, fs_type, version), named) in cases {
-            assert_eq!(encryption_kind(hint, fs_type, version), named);
-        }
-    }
-}

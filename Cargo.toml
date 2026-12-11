@@ -480,20 +480,65 @@ unsafe_op_in_unsafe_fn = "deny"
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
-lto = true
-codegen-units = 1
+lto = "thin"
+codegen-units = 16
 strip = true
 
 [profile.release-abort]
 inherits = "release"
+lto = true
+codegen-units = 1
 panic = "abort"
+
+[profile.session]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 16
+strip = false
 
 [profile.dev.package.argon2]
 opt-level = 3
 
 [profile.dev.package.blake2]
 opt-level = 3
+
+[profile.dev.package.flate2]
+opt-level = 2
+
+[profile.dev.package.image]
+opt-level = 2
+
+[profile.dev.package.png]
+opt-level = 2
+
+[profile.dev.package.jpeg-encoder]
+opt-level = 2
+
+[profile.dev.package.fast_image_resize]
+opt-level = 2
+
+[profile.dev.package.resvg]
+opt-level = 2
+
+[profile.dev.package.tiny-skia]
+opt-level = 2
+
+[profile.dev.package.hayro]
+opt-level = 2
+
+[profile.dev.package.sevenz-rust2]
+opt-level = 2
+
+[profile.dev.package.lzma-rust2]
+opt-level = 2
 
 [profile.dev.package.salsa20]
 opt-level = 3

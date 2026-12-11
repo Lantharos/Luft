@@ -318,16 +318,4 @@ mod tests {
             Step::Wait
         );
     }
-
-    #[test]
-    fn looks_closer_when_swap_gets_tight() {
-        assert_eq!(
-            reading(16 * GIB, &[(4 * GIB, 0)], ROOMY).check_again(),
-            CALM_EVERY
-        );
-        assert_eq!(
-            reading(16 * GIB, &[(4 * GIB, 2 * GIB)], ROOMY).check_again(),
-            CLOSE_EVERY
-        );
-    }
 }

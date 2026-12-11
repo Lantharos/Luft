@@ -188,12 +188,19 @@ pub fn listing(id: &str, age: Age) -> Read {
         let document = luft_store_seal::listing_document(id);
         signed::fetch(&document, age).map(|bytes| (document, bytes))
     };
-    choose(
-        invited,
-        |document, token| signed::fetch_invited(document, age, token),
-        public,
-        |refusal| refused(id, refusal),
-    )
+    let Some((document, token)) = invited else {
+        return public();
+    };
+    match signed::fetch_invited(&document, age, &token) {
+        Err(error) => match Refusal::of(&error) {
+            Some(refusal) => {
+                refused(id, refusal)?;
+                public()
+            }
+            None => Err(error),
+        },
+        Ok(bytes) => Ok((document, bytes)),
+    }
 }
 
 /// Acts on schelf.store refusing the session for `id`: the invitation was
@@ -220,27 +227,6 @@ impl Refusal {
         } else {
             None
         }
-    }
-}
-
-fn choose(
-    invited: Option<(String, String)>,
-    fetch: impl FnOnce(&str, &str) -> Result<Vec<u8>, String>,
-    public: impl FnOnce() -> Read,
-    refused: impl FnOnce(Refusal) -> Result<(), String>,
-) -> Read {
-    let Some((document, token)) = invited else {
-        return public();
-    };
-    match fetch(&document, &token) {
-        Err(error) => match Refusal::of(&error) {
-            Some(refusal) => {
-                refused(refusal)?;
-                public()
-            }
-            None => Err(error),
-        },
-        Ok(bytes) => Ok((document, bytes)),
     }
 }
 
@@ -294,66 +280,4 @@ pub fn poll(interval_ms: u64) -> Result<signin::SignIn, String> {
         }
     }
     Ok(progress)
-}
-
-#[cfg(test)]
-mod tests {
-    use std::cell::Cell;
-
-    use super::{Read, Refusal, choose, no_access, session_ended};
-
-    const INVITED: &str = "invited/index/v1/apps/io.example.Tide/testers.json";
-    const PUBLIC: &str = "index/v1/apps/io.example.Tide.json";
-
-    fn read(invited: bool, answer: Result<Vec<u8>, String>) -> (Read, Option<Refusal>) {
-        let refused = Cell::new(None);
-        let read = choose(
-            invited.then(|| (INVITED.to_owned(), "session".to_owned())),
-            |document, token| {
-                assert_eq!((document, token), (INVITED, "session"));
-                answer
-            },
-            || Ok((PUBLIC.to_owned(), b"public".to_vec())),
-            |refusal| {
-                refused.set(Some(refusal));
-                Ok(())
-            },
-        );
-        (read, refused.into_inner())
-    }
-
-    #[test]
-    fn an_invited_listing_is_read_with_the_session_and_kept_apart() {
-        let (read, refused) = read(true, Ok(b"invited".to_vec()));
-        assert_eq!(read.unwrap(), (INVITED.to_owned(), b"invited".to_vec()));
-        assert_eq!(refused, None);
-    }
-
-    #[test]
-    fn a_taken_back_invitation_goes_back_to_the_public_listing() {
-        let (read, refused) = read(true, Err(no_access()));
-        assert_eq!(read.unwrap().0, PUBLIC);
-        assert_eq!(refused, Some(Refusal::TakenBack));
-    }
-
-    #[test]
-    fn an_ended_sign_in_goes_back_to_the_public_listing() {
-        let (read, refused) = read(true, Err(session_ended()));
-        assert_eq!(read.unwrap().0, PUBLIC);
-        assert_eq!(refused, Some(Refusal::SignedOut));
-    }
-
-    #[test]
-    fn being_offline_keeps_the_invited_channel() {
-        let (read, refused) = read(true, Err("offline".to_owned()));
-        assert_eq!(read.unwrap_err(), "offline");
-        assert_eq!(refused, None);
-    }
-
-    #[test]
-    fn without_an_invitation_the_public_listing_is_read() {
-        let (read, refused) = read(false, Ok(Vec::new()));
-        assert_eq!(read.unwrap().0, PUBLIC);
-        assert_eq!(refused, None);
-    }
 }

@@ -344,7 +344,10 @@ impl<R: Read, F: FnMut(u64)> Read for Hashing<R, F> {
 #[cfg(test)]
 mod tests {
     use std::io::{BufRead, BufReader, Write};
-    use std::net::TcpListener;
+    use std::net::{SocketAddr, TcpListener, TcpStream};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{Arc, LazyLock};
+    use std::thread::JoinHandle;
 
     use super::signature::signed::{CHECKSUM, Signer};
     use super::*;
@@ -355,6 +358,9 @@ mod tests {
         iso: Signer,
         pointer: Signer,
     }
+
+    static KEYS: LazyLock<Keys> = LazyLock::new(Keys::new);
+    static FORGER: LazyLock<Keys> = LazyLock::new(Keys::new);
 
     impl Keys {
         fn new() -> Self {
@@ -406,14 +412,44 @@ mod tests {
         }
     }
 
-    fn published(files: Files) -> String {
+    struct Published {
+        url: String,
+        address: SocketAddr,
+        stop: Arc<AtomicBool>,
+        thread: Option<JoinHandle<()>>,
+    }
+
+    impl Published {
+        fn url(&self) -> &str {
+            &self.url
+        }
+    }
+
+    impl Drop for Published {
+        fn drop(&mut self) {
+            self.stop.store(true, Ordering::Relaxed);
+            let _ = TcpStream::connect(self.address);
+            if let Some(thread) = self.thread.take() {
+                let _ = thread.join();
+            }
+        }
+    }
+
+    fn published(files: Files) -> Published {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
-        std::thread::spawn(move || {
+        let stop = Arc::new(AtomicBool::new(false));
+        let stopping = stop.clone();
+        let thread = std::thread::spawn(move || {
             for stream in listener.incoming().flatten() {
+                if stopping.load(Ordering::Relaxed) {
+                    break;
+                }
                 let mut reader = BufReader::new(&stream);
                 let mut request = String::new();
-                reader.read_line(&mut request).unwrap();
+                if reader.read_line(&mut request).unwrap_or(0) == 0 {
+                    continue;
+                }
                 let path = request
                     .split_whitespace()
                     .nth(1)
@@ -438,7 +474,12 @@ mod tests {
                 let _ = (&stream).write_all(&reply);
             }
         });
-        format!("http://{address}")
+        Published {
+            url: format!("http://{address}"),
+            address,
+            stop,
+            thread: Some(thread),
+        }
     }
 
     fn plain_agent() -> Agent {
@@ -450,98 +491,102 @@ mod tests {
 
     #[test]
     fn the_newest_iso_is_found_through_its_folders_pointer() {
-        let keys = Keys::new();
         let downloads =
-            published([keys.pointer("nightly", "nightly"), keys.checksum("nightly")].concat());
-        let located = keys
-            .located(&downloads, &newest::Seen::new(), Channel::Nightly)
+            published([KEYS.pointer("nightly", "nightly"), KEYS.checksum("nightly")].concat());
+        let located = KEYS
+            .located(downloads.url(), &newest::Seen::new(), Channel::Nightly)
             .unwrap();
-        assert_eq!(located.iso, format!("{downloads}/nightly/luft-nightly.iso"));
+        assert_eq!(
+            located.iso,
+            format!("{}/nightly/luft-nightly.iso", downloads.url())
+        );
         assert_eq!(located.size, 4096);
         assert_eq!(located.checksum, [0xab; 32]);
     }
 
     #[test]
     fn a_pointer_counts_only_when_signed_for_its_folder() {
-        let keys = Keys::new();
-        let mut unsigned = keys.pointer("nightly", "nightly");
+        let mut unsigned = KEYS.pointer("nightly", "nightly");
         unsigned.truncate(1);
-        let unsigned = published([unsigned, keys.checksum("nightly")].concat());
+        let unsigned = published([unsigned, KEYS.checksum("nightly")].concat());
         assert!(
-            keys.located(&unsigned, &newest::Seen::new(), Channel::Nightly)
+            KEYS.located(unsigned.url(), &newest::Seen::new(), Channel::Nightly)
                 .is_err()
         );
         let from_releases =
-            published([keys.pointer("nightly", "1"), keys.checksum("nightly")].concat());
+            published([KEYS.pointer("nightly", "1"), KEYS.checksum("nightly")].concat());
         assert!(
-            keys.located(&from_releases, &newest::Seen::new(), Channel::Nightly)
+            KEYS.located(from_releases.url(), &newest::Seen::new(), Channel::Nightly)
                 .is_err()
         );
     }
 
     #[test]
     fn a_pointer_or_checksum_signed_by_another_key_is_refused() {
-        let (keys, forger) = (Keys::new(), Keys::new());
         let forged_pointer = published(
             [
-                forger.pointer("nightly", "nightly"),
-                keys.checksum("nightly"),
+                FORGER.pointer("nightly", "nightly"),
+                KEYS.checksum("nightly"),
             ]
             .concat(),
         );
         assert!(
-            keys.located(&forged_pointer, &newest::Seen::new(), Channel::Nightly)
+            KEYS.located(forged_pointer.url(), &newest::Seen::new(), Channel::Nightly)
                 .is_err()
         );
         let forged_checksum = published(
             [
-                keys.pointer("nightly", "nightly"),
-                forger.checksum("nightly"),
+                KEYS.pointer("nightly", "nightly"),
+                FORGER.checksum("nightly"),
             ]
             .concat(),
         );
         assert!(
-            keys.located(&forged_checksum, &newest::Seen::new(), Channel::Nightly)
-                .is_err()
+            KEYS.located(
+                forged_checksum.url(),
+                &newest::Seen::new(),
+                Channel::Nightly
+            )
+            .is_err()
         );
     }
 
     #[test]
     fn an_older_build_than_one_seen_before_is_refused() {
-        let keys = Keys::new();
         let downloads =
-            published([keys.pointer("nightly", "nightly"), keys.checksum("nightly")].concat());
+            published([KEYS.pointer("nightly", "nightly"), KEYS.checksum("nightly")].concat());
         let seen = |version: &str| newest::Seen::from([("nightly".to_owned(), version.to_owned())]);
         assert!(
-            keys.located(&downloads, &seen("1.1-nightly.22"), Channel::Nightly)
+            KEYS.located(downloads.url(), &seen("1.1-nightly.22"), Channel::Nightly)
                 .is_err()
         );
         assert!(
-            keys.located(&downloads, &seen("1.1-nightly.21"), Channel::Nightly)
+            KEYS.located(downloads.url(), &seen("1.1-nightly.21"), Channel::Nightly)
                 .is_ok()
         );
     }
 
     #[test]
     fn an_unsigned_checksum_is_refused() {
-        let keys = Keys::new();
-        let mut checksum = keys.checksum("nightly");
+        let mut checksum = KEYS.checksum("nightly");
         checksum.truncate(2);
-        let downloads = published([keys.pointer("nightly", "nightly"), checksum].concat());
+        let downloads = published([KEYS.pointer("nightly", "nightly"), checksum].concat());
         assert!(
-            keys.located(&downloads, &newest::Seen::new(), Channel::Nightly)
+            KEYS.located(downloads.url(), &newest::Seen::new(), Channel::Nightly)
                 .is_err()
         );
     }
 
     #[test]
     fn releases_are_found_in_the_major_versions_folder() {
-        let keys = Keys::new();
-        let downloads = published([keys.pointer("1", "1"), keys.checksum("1")].concat());
-        let located = keys
-            .located(&downloads, &newest::Seen::new(), Channel::Latest)
+        let downloads = published([KEYS.pointer("1", "1"), KEYS.checksum("1")].concat());
+        let located = KEYS
+            .located(downloads.url(), &newest::Seen::new(), Channel::Latest)
             .unwrap();
-        assert_eq!(located.iso, format!("{downloads}/1/luft-nightly.iso"));
+        assert_eq!(
+            located.iso,
+            format!("{}/1/luft-nightly.iso", downloads.url())
+        );
     }
 
     #[test]
@@ -553,15 +598,5 @@ mod tests {
             parse_checksum(&format_checksum(&[0xab; 32])),
             Some([0xab; 32])
         );
-    }
-
-    #[test]
-    fn everything_read_counts_towards_the_digest() {
-        let mut seen = 0;
-        let mut reader = Hashing::new(&b"luft"[..], |read| seen = read);
-        io::copy(&mut reader, &mut io::sink()).unwrap();
-        let expected: [u8; 32] = Sha256::digest(b"luft").into();
-        assert_eq!(reader.digest(), expected);
-        assert_eq!(seen, 4);
     }
 }

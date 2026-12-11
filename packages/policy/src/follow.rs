@@ -9,7 +9,10 @@ use inotify::{EventStream, Inotify, WatchDescriptor, WatchMask, Watches};
 use crate::Policy;
 use crate::load::FOLDERS;
 
+#[cfg(not(test))]
 const SETTLE: Duration = Duration::from_millis(150);
+#[cfg(test)]
+const SETTLE: Duration = Duration::from_millis(20);
 const BUFFER: usize = 4096;
 
 /// Follows the policy folders and has the policy as it is now, waiting for the files in them to

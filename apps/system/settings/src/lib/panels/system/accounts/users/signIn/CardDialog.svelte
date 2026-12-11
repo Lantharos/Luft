@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import IdCard from '@luft/symbols/icons/id-card';
-	import { onDestroy } from 'svelte';
 	import { Dialog, PasswordField, SIGN_IN_WAIT, signInAttempt, Spinner } from '@luft/ui';
 	import { commands, type FoundSmartCard } from '#lib/bindings.js';
 
@@ -24,15 +23,32 @@
 
 	let ready = $derived(!busy && !!card && pin.length > 0);
 
-	async function look() {
+	$effect(() => {
 		if (card || done) return;
-		const found = await commands.signInFindCard().catch(() => null);
-		if (found?.found) card = found;
-	}
-
-	const looking = setInterval(() => void look(), LOOK_EVERY);
-	void look();
-	onDestroy(() => clearInterval(looking));
+		let stopped = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const look = async () => {
+			if (stopped || document.hidden) return;
+			const found = await commands.signInFindCard().catch(() => null);
+			if (stopped) return;
+			if (found?.found) {
+				card = found;
+				return;
+			}
+			if (!document.hidden) timer = setTimeout(() => void look(), LOOK_EVERY);
+		};
+		const onVisibility = () => {
+			clearTimeout(timer);
+			if (!document.hidden) void look();
+		};
+		void look();
+		document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			stopped = true;
+			clearTimeout(timer);
+			document.removeEventListener('visibilitychange', onVisibility);
+		};
+	});
 
 	async function add() {
 		if (!ready) return;

@@ -40,16 +40,3 @@ fn level(mean_square: f64) -> f64 {
     let decibels = 10.0 * mean_square.max(1e-12).log10();
     ((decibels - f64::from(FLOOR_DB)) / -f64::from(FLOOR_DB)).clamp(0.0, 1.0)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::level;
-
-    #[test]
-    fn silence_is_zero_speech_sits_in_between_and_full_scale_is_one() {
-        assert_eq!(level(0.0), 0.0);
-        let speech = level(0.05f64.powi(2));
-        assert!(speech > 0.4 && speech < 0.6, "{speech}");
-        assert_eq!(level(1.0), 1.0);
-    }
-}

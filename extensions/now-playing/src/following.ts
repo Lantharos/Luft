@@ -62,8 +62,19 @@ export class Following {
     return Math.min(player.length || Infinity, this.known.position + moved);
   }
 
+  private updateTicker(): void {
+    const shouldTick = this.watchers > 0 && !!this.player?.playing;
+    if (shouldTick && !this.ticking) {
+      this.ticking = this.extension.timers.interval(TICK_MS, () => this.changed());
+    } else if (!shouldTick && this.ticking) {
+      this.ticking.dispose();
+      this.ticking = null;
+    }
+  }
+
   /** Asks the player where it is now, after a jump or a new track. */
   sync(): void {
+    this.updateTicker();
     const player = this.player;
     if (!player) return;
     void player.position().then(position => {
@@ -74,14 +85,11 @@ export class Following {
 
   /** Counts the position along while something shows it, and stops when nothing does. */
   watch(): () => void {
-    if (!this.watchers++) {
-      this.sync();
-      this.ticking = this.extension.timers.interval(TICK_MS, () => this.changed());
-    }
+    if (!this.watchers++) this.sync();
+    else this.updateTicker();
     return () => {
       if (--this.watchers) return;
-      this.ticking?.dispose();
-      this.ticking = null;
+      this.updateTicker();
     };
   }
 }

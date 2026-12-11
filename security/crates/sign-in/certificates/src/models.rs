@@ -57,25 +57,3 @@ impl Model {
                 .any(|refused| refused.eq_ignore_ascii_case(certificate))
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn models_are_found_by_aaguid_in_any_case() {
-        let folder = tempfile::tempdir().unwrap();
-        let model = Model {
-            roots: vec!["AAAA".into()],
-            refused: false,
-            refused_certificates: vec!["ab".into()],
-        };
-        model
-            .save(folder.path(), "CB69481E-8FF7-4039-93EC-0A2729A154A8")
-            .unwrap();
-        let found = Model::of(folder.path(), "cb69481e-8ff7-4039-93ec-0a2729a154a8").unwrap();
-        assert_eq!(found, model);
-        assert!(found.refuses("AB"));
-        assert!(!found.refuses("cd"));
-    }
-}

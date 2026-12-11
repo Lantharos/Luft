@@ -1,6 +1,10 @@
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+Gio._promisify(Gio.File.prototype, 'load_contents_async');
+
 const DATABASE = 'mobile-broadband-provider-info/serviceproviders.xml';
+const decoder = new TextDecoder();
 
 const ENTITIES: Record<string, string> = { amp: '&', apos: "'", quot: '"', lt: '<', gt: '>' };
 
@@ -9,17 +13,21 @@ interface ProviderDatabase {
   sids: Map<number, string>;
 }
 
-let database: ProviderDatabase | null = null;
+let database: Promise<ProviderDatabase> | null = null;
 
 function unescape(text: string): string {
   return text.replace(/&(amp|apos|quot|lt|gt);/g, (_match, name: string) => ENTITIES[name]);
 }
 
-function readDatabase(): string {
+async function readDatabase(): Promise<string> {
   for (const dir of GLib.get_system_data_dirs()) {
     const path = GLib.build_filenamev([dir, DATABASE]);
-    if (GLib.file_test(path, GLib.FileTest.EXISTS))
-      return new TextDecoder().decode(GLib.file_get_contents(path)[1]);
+    try {
+      const [contents] = await Gio.File.new_for_path(path).load_contents_async(null);
+      return decoder.decode(contents);
+    } catch {
+      continue;
+    }
   }
   return '';
 }
@@ -34,11 +42,11 @@ function providerName(provider: string, languages: string[]): string | null {
   return names.get(language) ?? names.values().next().value ?? null;
 }
 
-function loadDatabase(): ProviderDatabase {
+async function loadDatabase(): Promise<ProviderDatabase> {
   const networks = new Map<string, string>();
   const sids = new Map<number, string>();
   const languages = GLib.get_language_names().map(locale => locale.split(/[_.@]/)[0]);
-  const contents = readDatabase().replace(/<!--[\s\S]*?-->/g, '');
+  const contents = (await readDatabase()).replace(/<!--[\s\S]*?-->/g, '');
 
   for (const [provider] of contents.matchAll(/<provider\b[\s\S]*?<\/provider>/g)) {
     const name = providerName(provider, languages);
@@ -55,13 +63,13 @@ function loadDatabase(): ProviderDatabase {
   return { networks, sids };
 }
 
-function getDatabase(): ProviderDatabase {
+function getDatabase(): Promise<ProviderDatabase> {
   database ??= loadDatabase();
   return database;
 }
 
-export function lookup3gppMccMnc(mccMnc: string): string | null {
-  const { networks } = getDatabase();
+export async function lookup3gppMccMnc(mccMnc: string): Promise<string | null> {
+  const { networks } = await getDatabase();
   const mcc = mccMnc.slice(0, 3);
   const mnc = mccMnc.slice(3);
   return networks.get(mccMnc) ??
@@ -69,6 +77,6 @@ export function lookup3gppMccMnc(mccMnc: string): string | null {
     null;
 }
 
-export function lookupCdmaSid(sid: number): string | null {
-  return getDatabase().sids.get(sid) ?? null;
+export async function lookupCdmaSid(sid: number): Promise<string | null> {
+  return (await getDatabase()).sids.get(sid) ?? null;
 }

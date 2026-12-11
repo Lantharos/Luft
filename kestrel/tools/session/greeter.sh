@@ -50,7 +50,7 @@ DBUS_SYSTEM_BUS_ADDRESS="$(head -n1 "$run/system-bus")"
 export DBUS_SYSTEM_BUS_ADDRESS
 
 start gjs -m "$fixtures/systemServices.js" "$run/images" "$events"
-start "$root/target/release/kestrel-greeter-service" --unprivileged --state-dir "$run/state"
+start "$kestrel_bin/kestrel-greeter-service" --unprivileged --state-dir "$run/state"
 start gjs -m "$fixtures/greetd.js" "$socket" "$events"
 wait_until "the accounts service" gdbus introspect --system --dest org.freedesktop.Accounts --object-path /org/freedesktop/Accounts
 wait_until "the greeter service" gdbus introspect --system --dest com.lantharos.Greeter1 --object-path /com/lantharos/Greeter1

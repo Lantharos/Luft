@@ -64,7 +64,7 @@ impl Drop for Activity<'_> {
 #[cfg(feature = "service")]
 const EXIT_WHEN_IDLE_FOR: Duration = Duration::from_secs(30);
 #[cfg(feature = "service")]
-const CHECK_EVERY: Duration = Duration::from_secs(5);
+const CHECK_EVERY: Duration = Duration::from_secs(15);
 
 /// Serves one object of a system service started on demand, and gives its
 /// name back once no call has run for half a minute.

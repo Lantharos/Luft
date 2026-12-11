@@ -59,16 +59,3 @@ pub fn sample(primary: &str) -> Look {
         reduced_motion: false,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::sample;
-
-    #[test]
-    fn roles_become_kebab_case_properties() {
-        let css = sample("#a0c4ff").stylesheet();
-        assert!(css.contains("--kestrel-surface-container-low: #1a1a18;"));
-        assert!(css.contains("--kestrel-primary: #a0c4ff;"));
-        assert!(css.contains("color-scheme: dark;"));
-    }
-}

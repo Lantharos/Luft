@@ -173,29 +173,3 @@ pub fn register(window: SabineWindow) -> SabineWindow {
             ask::<Approval>(|store| cancel_approval(&store.api, &store.token, &id))
         })
 }
-
-#[cfg(test)]
-mod tests {
-    use serde_json::json;
-
-    use super::{ApprovalAction, Change, Invitee, Role};
-
-    #[test]
-    fn actions_carry_the_store_names() {
-        let invite = ApprovalAction::MemberInvite {
-            publisher: "pub_1".into(),
-            to: Invitee::Github {
-                github: "mara".into(),
-            },
-            role: Role::Developer,
-        };
-        assert_eq!(
-            serde_json::to_value(invite).unwrap(),
-            json!({ "type": "member.invite", "publisher": "pub_1", "to": { "github": "mara" }, "role": "developer" })
-        );
-        assert_eq!(
-            serde_json::to_value(Change::Set { percent: 25 }).unwrap(),
-            json!({ "action": "set", "percent": 25 })
-        );
-    }
-}

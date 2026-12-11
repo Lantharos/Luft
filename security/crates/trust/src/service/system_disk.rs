@@ -6,7 +6,7 @@ use zbus::Connection;
 use zbus::object_server::InterfaceRef;
 
 use super::PATH;
-use super::drives::{BATTERY_RETRY, follow_battery};
+use super::drives::{follow_battery, wait_for_power};
 use super::interface::Trust;
 use crate::disk;
 use crate::disk::layout::{self, Changing, Stage};
@@ -121,9 +121,11 @@ pub fn start(trust: InterfaceRef<Trust>) {
         }
         let _activity = idle.hold();
         let on_battery = Arc::new(AtomicBool::default());
+        let plugged_in = Arc::new(tokio::sync::Notify::new());
         let battery = tokio::spawn(follow_battery(
             trust.signal_emitter().connection().clone(),
             on_battery.clone(),
+            plugged_in.clone(),
         ));
         let (sender, mut receiver) = tokio::sync::watch::channel(Progress::default());
         let forward = {
@@ -145,7 +147,7 @@ pub fn start(trust: InterfaceRef<Trust>) {
             .await;
             match finished {
                 Ok(Ok(false)) if on_battery.load(std::sync::atomic::Ordering::Relaxed) => {
-                    tokio::time::sleep(BATTERY_RETRY).await;
+                    wait_for_power(&on_battery, &plugged_in, None).await;
                 }
                 Ok(Err(error)) => {
                     eprintln!("Changing the keys of Luft's partition paused: {error:#}");

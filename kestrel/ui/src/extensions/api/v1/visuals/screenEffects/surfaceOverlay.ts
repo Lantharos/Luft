@@ -25,7 +25,7 @@ const SurfaceShading = GObject.registerClass(class ExtensionSurfaceShading exten
 
   uniform(name: string, components: number, values: readonly number[]): void {
     this.pipeline.set_uniform_float(this.pipeline.get_uniform_location(name), components, values.length / components, [...values]);
-    this.queue_repaint();
+    if (this.get_actor()?.mapped) this.queue_repaint();
   }
 
   vfunc_paint_node(root: Clutter.PaintNode, _context: Clutter.PaintContext, _flags: Clutter.EffectPaintFlags): void {
@@ -48,7 +48,7 @@ export class SurfaceOverlay extends Effect {
   readonly cost = 0;
   private readonly snippet: Cogl.Snippet;
   private readonly uniforms = new Uniforms();
-  private readonly shadings = new Map<Clutter.Actor, Shading>();
+  private readonly shadings = new Map<Clutter.Actor, { shading: Shading; destroyId: number }>();
   private unwatch: (() => void) | null = null;
 
   constructor(stage: EffectsStage, context: ApiContext, private readonly overlayOptions: SurfaceOverlayOptions) {
@@ -68,8 +68,9 @@ export class SurfaceOverlay extends Effect {
 
   sync(): void {
     const wanted = this.allowed ? this.anchors() : [];
-    for (const [actor, shading] of [...this.shadings]) {
+    for (const [actor, { shading, destroyId }] of [...this.shadings]) {
       if (wanted.some(anchor => anchor.actor === actor)) continue;
+      actor.disconnect(destroyId);
       actor.remove_effect(shading);
       this.shadings.delete(actor);
     }
@@ -78,8 +79,8 @@ export class SurfaceOverlay extends Effect {
       const shading = new SurfaceShading();
       shading.shade(this.snippet, this.uniforms, radius);
       actor.add_effect(shading);
-      this.shadings.set(actor, shading);
-      actor.connect('destroy', () => this.shadings.delete(actor));
+      const destroyId = actor.connect('destroy', () => this.shadings.delete(actor));
+      this.shadings.set(actor, { shading, destroyId });
     }
     if (this.allowed && !this.unwatch) this.unwatch = this.context.host.watchSurfaceAnchors(() => this.sync());
     this.keepTime(this.attached);
@@ -92,13 +93,16 @@ export class SurfaceOverlay extends Effect {
 
   set(name: string, ...values: number[]): void {
     this.uniforms.set(name, values.length, values);
-    for (const shading of this.shadings.values()) shading.uniform(name, values.length, values);
+    for (const { shading } of this.shadings.values()) shading.uniform(name, values.length, values);
   }
 
   protected detach(): void {
     this.unwatch?.();
     this.unwatch = null;
-    for (const [actor, shading] of this.shadings) actor.remove_effect(shading);
+    for (const [actor, { shading, destroyId }] of this.shadings) {
+      actor.disconnect(destroyId);
+      actor.remove_effect(shading);
+    }
     this.shadings.clear();
   }
 }

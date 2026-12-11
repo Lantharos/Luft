@@ -29,7 +29,7 @@ const whenLoaded = (reload: () => void) => (_proxy: unknown, error: unknown) => 
   else reload();
 };
 
-function findProviderForMccMnc(operatorName: string | null, operatorCode: string | null): string | null {
+async function findProviderForMccMnc(operatorName: string | null, operatorCode: string | null): Promise<string | null> {
   if (operatorName) {
     if (operatorName.length > 6 || operatorName.length < 5) return operatorName;
     if (isNaN(parseInt(operatorName))) return operatorName;
@@ -40,7 +40,7 @@ function findProviderForMccMnc(operatorName: string | null, operatorCode: string
   return null;
 }
 
-function findProviderForSid(sid: number | null): string | null {
+async function findProviderForSid(sid: number | null): Promise<string | null> {
   return sid ? lookupCdmaSid(sid) : null;
 }
 
@@ -54,6 +54,8 @@ export const BroadbandModem = GObject.registerClass({
   private signalQualityValue = 0;
   private operatorName3gpp: string | null = null;
   private operatorNameCdma: string | null = null;
+  private generation3gpp = 0;
+  private generationCdma = 0;
   private readonly proxy: ModemRemote & Gio.DBusProxy;
   private readonly proxy3gpp: Modem3gppRemote & Gio.DBusProxy;
   private readonly proxyCdma: ModemCdmaRemote & Gio.DBusProxy;
@@ -105,13 +107,21 @@ export const BroadbandModem = GObject.registerClass({
   }
 
   private reload3gppOperatorName(): void {
-    this.operatorName3gpp = findProviderForMccMnc(this.proxy3gpp.OperatorName, this.proxy3gpp.OperatorCode);
-    this.reloadOperatorName();
+    const version = ++this.generation3gpp;
+    void findProviderForMccMnc(this.proxy3gpp.OperatorName, this.proxy3gpp.OperatorCode).then(name => {
+      if (version !== this.generation3gpp) return;
+      this.operatorName3gpp = name;
+      this.reloadOperatorName();
+    });
   }
 
   private reloadCdmaOperatorName(): void {
-    this.operatorNameCdma = findProviderForSid(this.proxyCdma.Sid);
-    this.reloadOperatorName();
+    const version = ++this.generationCdma;
+    void findProviderForSid(this.proxyCdma.Sid).then(name => {
+      if (version !== this.generationCdma) return;
+      this.operatorNameCdma = name;
+      this.reloadOperatorName();
+    });
   }
 });
 export type BroadbandModem = InstanceType<typeof BroadbandModem>;

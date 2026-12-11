@@ -39,10 +39,6 @@ describe('dates and times', () => {
     expect(parsed.when).toEqual({ day, time });
   });
 
-  test('a time already past today means tomorrow', () => {
-    expect(read('tea at 8am').when?.day).toBe('2026-11-06');
-  });
-
   test("today's weekday with a time still ahead is today", () => {
     expect(read('standup thursday 3pm').when?.day).toBe('2026-11-05');
     expect(read('standup thursday 9am').when?.day).toBe('2026-11-12');

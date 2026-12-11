@@ -2,11 +2,18 @@ import { commands, events, type CatalogApp, type InstalledApp, type Updates } fr
 import { SLOW } from '#lib/bridge/index.js';
 
 class Library {
-	installed = $state<InstalledApp[]>([]);
+	installed = $state.raw<InstalledApp[]>([]);
 	loaded = $state(false);
-	updates = $state<Updates | null>(null);
+	updates = $state.raw<Updates | null>(null);
 	checking = $state(false);
 	error = $state<string | null>(null);
+
+	#byKey = $derived(new Map(this.installed.map((app) => [app.key, app])));
+	#byListing = $derived(new Map(this.installed.filter((app) => app.listing).map((app) => [app.listing!, app])));
+	#byFlatpak = $derived(new Map(this.installed.filter((app) => app.source === 'flatpak').map((app) => [app.id, app])));
+	#byDebian = $derived(new Map(this.installed.filter((app) => app.source === 'debian' && app.package).map((app) => [app.package!, app])));
+	#bySystem = $derived(new Map(this.installed.filter((app) => app.source === 'system').map((app) => [app.id, app])));
+	#updatesByKey = $derived(new Map((this.updates?.apps ?? []).map((update) => [update.key, update])));
 
 	async start() {
 		await this.watch();
@@ -44,29 +51,29 @@ class Library {
 	}
 
 	byKey(key: string) {
-		return this.installed.find((app) => app.key === key) ?? null;
+		return this.#byKey.get(key) ?? null;
 	}
 
 	flatpak(id: string) {
-		return this.installed.find((app) => app.source === 'flatpak' && app.id === id) ?? null;
+		return this.#byFlatpak.get(id) ?? null;
 	}
 
 	deb(name: string) {
-		return this.installed.find((app) => app.source === 'debian' && app.package === name) ?? null;
+		return this.#byDebian.get(name) ?? null;
 	}
 
 	system(name: string) {
-		return this.installed.find((app) => app.source === 'system' && app.id === name) ?? null;
+		return this.#bySystem.get(name) ?? null;
 	}
 
 	forListing(listing: Pick<CatalogApp, 'origin' | 'id' | 'package'>) {
-		if (listing.origin === 'schelf') return this.installed.find((app) => app.listing === listing.id) ?? null;
+		if (listing.origin === 'schelf') return this.#byListing.get(listing.id) ?? null;
 		if (listing.origin === 'flathub') return this.flatpak(listing.id);
 		return this.system(listing.package ?? listing.id);
 	}
 
 	update(key: string) {
-		return this.updates?.apps.find((update) => update.key === key) ?? null;
+		return this.#updatesByKey.get(key) ?? null;
 	}
 
 	get updateCount() {

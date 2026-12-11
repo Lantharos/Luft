@@ -10,13 +10,13 @@ import {answerable, descendants, labelled, shownStyled, textOf} from '../lib/act
 import {appBinary} from '../lib/apps/luftApp.js';
 import {checks} from '../lib/check.js';
 import {click} from '../lib/input/input.js';
-import {repository, scratch, spawn} from '../lib/processes.js';
+import {helper, scratch, spawn} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {pause, settled, waitUntil} from '../lib/wait.js';
 import {takeCalls} from './lib/systemCalls.js';
 
 const {require, eventually} = checks('changes');
-const LUFT = repository('target', 'release', 'luft');
+const LUFT = helper('luft');
 const DIALOG = 'kestrel-changes-dialog';
 const DECLINE = 'Don’t change';
 const APPROVE = 'Change';

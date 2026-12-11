@@ -23,7 +23,7 @@
 	let { regional }: { regional: Snippet } = $props();
 
 	let clock = $state<Clock | null>(null);
-	let zones = $state<Zone[]>([]);
+	let zones = $state.raw<Zone[]>([]);
 	let now = $state(Date.now());
 	let editing = $state<'zone' | 'time' | null>(null);
 
@@ -44,13 +44,22 @@
 	let offset = $derived(offsetLabel(offsetMinutes(zone, minute)));
 
 	$effect(() => {
-		let timer: ReturnType<typeof setTimeout>;
+		const step = seconds ? 1000 : 60_000;
+		let timer: ReturnType<typeof setTimeout> | undefined;
 		const tick = () => {
 			now = Date.now();
-			timer = setTimeout(tick, 1000 - (now % 1000));
+			if (!document.hidden) timer = setTimeout(tick, step - (now % step));
+		};
+		const onVisibility = () => {
+			clearTimeout(timer);
+			if (!document.hidden) tick();
 		};
 		tick();
-		return () => clearTimeout(timer);
+		document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			clearTimeout(timer);
+			document.removeEventListener('visibilitychange', onVisibility);
+		};
 	});
 
 	$effect(() => {

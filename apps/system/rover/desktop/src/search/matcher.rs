@@ -126,10 +126,19 @@ impl Matcher {
 
     fn search_contents(&self, path: &Path) -> Option<String> {
         let pattern = self.contents.as_ref()?;
-        let mut data = Vec::new();
-        File::open(path).ok()?.read_to_end(&mut data).ok()?;
-        if memchr(0, &data[..data.len().min(BINARY_PROBE_BYTES)]).is_some() {
+        let mut file = File::open(path).ok()?;
+        let mut data = Vec::with_capacity(BINARY_PROBE_BYTES);
+        (&mut file)
+            .take(BINARY_PROBE_BYTES as u64)
+            .read_to_end(&mut data)
+            .ok()?;
+        if memchr(0, &data).is_some() {
             return None;
+        }
+        if data.len() == BINARY_PROBE_BYTES {
+            file.take(MAX_CONTENT_BYTES - BINARY_PROBE_BYTES as u64)
+                .read_to_end(&mut data)
+                .ok()?;
         }
         let found = pattern.find(&data)?;
         let start = data[..found.start()]

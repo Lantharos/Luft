@@ -1,8 +1,11 @@
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import type { Source } from '../../core/live.js';
 import { primaryConnection } from './connection.js';
 import { usedToday } from './today.js';
+
+Gio._promisify(Gio.File.prototype, 'load_contents_async');
 
 const SAMPLES = 40;
 const decoder = new TextDecoder();
@@ -15,9 +18,9 @@ export interface Traffic {
   today: number | null;
 }
 
-function counter(iface: string, name: string): number | null {
+async function counter(iface: string, name: string): Promise<number | null> {
   try {
-    const [, contents] = GLib.file_get_contents(`/sys/class/net/${iface}/statistics/${name}`);
+    const [contents] = await Gio.File.new_for_path(`/sys/class/net/${iface}/statistics/${name}`).load_contents_async(null);
     return Number(decoder.decode(contents));
   } catch (error) {
     if (!(error instanceof GLib.Error)) throw error;
@@ -63,9 +66,12 @@ class Sampler {
 
   private async sample(): Promise<void> {
     const iface = primaryConnection()?.iface;
-    const received = iface ? counter(iface, 'rx_bytes') : null;
-    const sent = iface ? counter(iface, 'tx_bytes') : null;
-    if (!iface || received === null || sent === null) {
+    if (!iface) {
+      this.last = null;
+      return;
+    }
+    const [received, sent] = await Promise.all([counter(iface, 'rx_bytes'), counter(iface, 'tx_bytes')]);
+    if (received === null || sent === null) {
       this.last = null;
       return;
     }

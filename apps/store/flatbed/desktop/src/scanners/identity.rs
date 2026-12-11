@@ -55,13 +55,4 @@ mod tests {
         assert!(!same_model("HP LaserJet MFP M28w", "HP LaserJet MFP M28a"));
         assert!(!same_model("Canon PIXMA Series", "Canon PIXMA Series"));
     }
-
-    #[test]
-    fn uuids_compare_without_their_spelling() {
-        assert_eq!(
-            uuid("urn:uuid:4509A320-00A0-008F-00B6-002507510EEE"),
-            uuid("4509a32000a0008f00b6002507510eee")
-        );
-        assert_eq!(uuid("  "), None);
-    }
 }

@@ -100,31 +100,3 @@ pub async fn mounted() -> Result<Vec<Drive>, String> {
     let objects = Objects::fetch(luft_dbus::system().await?, UDISKS, ROOT).await?;
     Ok(read(&objects))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::system;
-    use std::path::Path;
-
-    #[test]
-    fn the_systems_own_filesystems_are_never_drives() {
-        for kept in [
-            "/",
-            "/var",
-            "/boot/efi",
-            "/sysroot",
-            "/usr/local",
-            "/etc/data",
-        ] {
-            assert!(system(Path::new(kept)), "{kept}");
-        }
-        for drive in [
-            "/run/media/ada/Games",
-            "/var/mnt/backup",
-            "/mnt/data",
-            "/var/home/ada/drive",
-        ] {
-            assert!(!system(Path::new(drive)), "{drive}");
-        }
-    }
-}

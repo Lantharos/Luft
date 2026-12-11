@@ -2,7 +2,7 @@ use std::ffi::{OsStr, OsString};
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use pipewire as pw;
@@ -81,8 +81,71 @@ fn environment(folder: &Path) -> [(&'static str, OsString); 8] {
     ]
 }
 
-/// Runs the calling test against a sound server of its own, in a process
-/// that starts with that server's environment.
+struct Shared {
+    folder: PathBuf,
+    stop: Option<std::sync::mpsc::Sender<()>>,
+    keeper: Option<std::thread::JoinHandle<()>>,
+}
+
+impl Shared {
+    fn start() -> Self {
+        let (ready_tx, ready_rx) = std::sync::mpsc::channel();
+        let (stop_tx, stop_rx) = std::sync::mpsc::channel();
+        let keeper = std::thread::spawn(move || {
+            let daemons = Daemons::start();
+            let _ = ready_tx.send(daemons.folder.path().to_owned());
+            let _ = stop_rx.recv();
+            drop(daemons);
+        });
+        let folder = ready_rx.recv().expect("sound server started");
+        Self {
+            folder,
+            stop: Some(stop_tx),
+            keeper: Some(keeper),
+        }
+    }
+
+    fn run(&self, test: &str) {
+        let mut command = Command::new(std::env::current_exe().unwrap());
+        command
+            .envs(environment(&self.folder))
+            .env_remove("DBUS_SESSION_BUS_ADDRESS")
+            .args(["--exact", test, "--nocapture"]);
+        let output = command.output().unwrap();
+        let printed = String::from_utf8_lossy(&output.stdout);
+        print!("{printed}");
+        eprint!("{}", String::from_utf8_lossy(&output.stderr));
+        assert!(
+            output.status.success() && printed.contains("1 passed"),
+            "{test} failed on its own sound server"
+        );
+    }
+}
+
+impl Drop for Shared {
+    fn drop(&mut self) {
+        drop(self.stop.take());
+        if let Some(keeper) = self.keeper.take() {
+            let _ = keeper.join();
+        }
+    }
+}
+
+static SHARED: LazyLock<Mutex<Option<Shared>>> = LazyLock::new(|| {
+    extern "C" fn stop() {
+        if let Ok(mut shared) = SHARED.lock() {
+            shared.take();
+        }
+    }
+    // SAFETY: `stop` only locks a mutex and stops the keeper thread on exit.
+    unsafe {
+        libc::atexit(stop);
+    }
+    Mutex::new(Some(Shared::start()))
+});
+
+/// Runs the calling test against the shared test sound server, in a child
+/// process that starts with that server's environment.
 pub fn on_own_server(body: impl FnOnce(&Server)) {
     match std::env::var_os(FOLDER) {
         Some(folder) => {
@@ -91,7 +154,13 @@ pub fn on_own_server(body: impl FnOnce(&Server)) {
                 folder: folder.into(),
             });
         }
-        None => Daemons::start().run(std::thread::current().name().unwrap()),
+        None => {
+            let guard = SHARED.lock().unwrap_or_else(|poison| poison.into_inner());
+            guard
+                .as_ref()
+                .expect("sound server running")
+                .run(std::thread::current().name().unwrap());
+        }
     }
 }
 
@@ -168,21 +237,6 @@ impl Daemons {
             command.arg("-c").arg(self.folder.path().join(conf));
         }
         self.running.push(spawn_tied(command.stdout(Stdio::null())));
-    }
-
-    fn run(&self, test: &str) {
-        let output = self
-            .command(std::env::current_exe().unwrap())
-            .args(["--exact", test, "--nocapture"])
-            .output()
-            .unwrap();
-        let printed = String::from_utf8_lossy(&output.stdout);
-        print!("{printed}");
-        eprint!("{}", String::from_utf8_lossy(&output.stderr));
-        assert!(
-            output.status.success() && printed.contains("1 passed"),
-            "{test} failed on its own sound server"
-        );
     }
 }
 
@@ -401,7 +455,7 @@ impl Heard {
 }
 
 pub struct Listener {
-    heard: Arc<Mutex<Heard>>,
+    heard: Arc<(Mutex<Heard>, Condvar)>,
     quit: pw::channel::Sender<()>,
     thread: Option<std::thread::JoinHandle<()>>,
 }
@@ -409,10 +463,13 @@ pub struct Listener {
 impl Listener {
     pub fn on(source: &str) -> Self {
         let (quit, receiver) = pw::channel::channel();
-        let heard = Arc::new(Mutex::new(Heard {
-            armed_at: Some(0),
-            ..Heard::default()
-        }));
+        let heard = Arc::new((
+            Mutex::new(Heard {
+                armed_at: Some(0),
+                ..Heard::default()
+            }),
+            Condvar::new(),
+        ));
         let writer = heard.clone();
         let target = source.to_owned();
         let thread = std::thread::spawn(move || {
@@ -428,7 +485,7 @@ impl Listener {
             let stream = pw::stream::StreamBox::new(&core, "listener", props).unwrap();
             let _listener = stream
                 .add_local_listener_with_user_data(writer)
-                .process(|stream, heard| {
+                .process(|stream, shared| {
                     let cycle = stream.time().map_or(Duration::ZERO, |time| {
                         Duration::from_nanos(time.now().unsigned_abs())
                     });
@@ -439,8 +496,12 @@ impl Listener {
                     let size = data.chunk().size() as usize;
                     let bytes = data.data().unwrap();
                     let (_, samples, _) = unsafe { bytes[..size].align_to::<f32>() };
-                    let mut heard = heard.lock().unwrap();
+                    let mut heard = shared.0.lock().unwrap();
+                    let had_first = heard.first.is_some();
                     heard.note_first_sound(samples);
+                    if !had_first && heard.first.is_some() {
+                        shared.1.notify_all();
+                    }
                     heard.note_clicks(samples, cycle);
                     heard.samples.extend_from_slice(samples);
                 })
@@ -459,7 +520,7 @@ impl Listener {
     }
 
     pub fn rearm(&self) {
-        let mut heard = self.heard.lock().unwrap();
+        let mut heard = self.heard.0.lock().unwrap();
         heard.armed_at = Some(heard.frames());
         heard.first = None;
     }
@@ -467,21 +528,29 @@ impl Listener {
     /// How much sound went by between arming and the first loud sample.
     pub fn first_sound(&self, within: Duration) -> Option<Duration> {
         let deadline = Instant::now() + within;
-        while Instant::now() < deadline {
-            if let Some(first) = self.heard.lock().unwrap().first {
+        let mut heard = self.heard.0.lock().unwrap();
+        loop {
+            if let Some(first) = heard.first {
                 return Some(audio_time(first as u64));
             }
-            std::thread::sleep(Duration::from_micros(200));
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return None;
+            }
+            let (guard, timeout) = self.heard.1.wait_timeout(heard, remaining).unwrap();
+            heard = guard;
+            if timeout.timed_out() && heard.first.is_none() {
+                return None;
+            }
         }
-        None
     }
 
     pub fn samples(&self) -> Vec<f32> {
-        self.heard.lock().unwrap().samples.clone()
+        self.heard.0.lock().unwrap().samples.clone()
     }
 
     pub fn peak(&self) -> f32 {
-        let heard = self.heard.lock().unwrap();
+        let heard = self.heard.0.lock().unwrap();
         let recent = heard.samples.len().saturating_sub(RATE as usize / 4);
         heard.samples[recent..]
             .iter()
@@ -491,8 +560,8 @@ impl Listener {
     /// How much later, by the sound server's clock, each click the direct
     /// listener heard reached the other one.
     pub fn delays(direct: &Self, through: &Self) -> Vec<Duration> {
-        let first = direct.heard.lock().unwrap().clicks.clone();
-        let second = through.heard.lock().unwrap().clicks.clone();
+        let first = direct.heard.0.lock().unwrap().clicks.clone();
+        let second = through.heard.0.lock().unwrap().clicks.clone();
         first
             .iter()
             .skip(1)

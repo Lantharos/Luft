@@ -4,7 +4,10 @@ use zeroize::Zeroizing;
 
 pub type Seed = Zeroizing<[u8; 32]>;
 
+#[cfg(not(test))]
 pub const PASSWORD_WORK: u8 = 18;
+#[cfg(test)]
+pub const PASSWORD_WORK: u8 = 10;
 pub const MOST_PASSWORD_WORK: u8 = 20;
 pub const SALT_BYTES: usize = 16;
 

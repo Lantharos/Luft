@@ -26,7 +26,7 @@ sabine.workspace = true
 serde_json.workspace = true
 specta.workspace = true
 serde.workspace = true
-tokio = { workspace = true, features = ["default", "macros", "process", "rt", "signal", "sync", "time"] }
+tokio = { workspace = true, features = ["default", "macros", "net", "process", "rt", "signal", "sync", "time"] }
 walkdir.workspace = true
 dirs.workspace = true
 chrono.workspace = true

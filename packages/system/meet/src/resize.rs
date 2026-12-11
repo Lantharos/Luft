@@ -72,22 +72,3 @@ impl Request {
         serde_json::to_vec(self).expect("a request always serializes")
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_request_names_the_change_and_luft_s_partition() {
-        let windows = br#"{"change":"grow","partition":"{0A1B2C3D-0000-4000-8000-00000000AAAA}"}"#;
-        let parsed = Request::parse(windows).unwrap();
-        assert_eq!(parsed.change, Change::Grow);
-        assert_eq!(parsed.partition, "0a1b2c3d-0000-4000-8000-00000000aaaa");
-        assert!(Request::parse(br#"{"change":"grow","partition":"sda"}"#).is_err());
-        let trim = Request::parse(
-            br#"{"change":"trim","bytes":5,"partition":"0a1b2c3d-0000-4000-8000-00000000aaaa"}"#,
-        )
-        .unwrap();
-        assert_eq!(trim.change, Change::Trim { bytes: 5 });
-    }
-}

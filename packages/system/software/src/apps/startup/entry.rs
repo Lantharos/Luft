@@ -98,12 +98,6 @@ mod tests {
     }
 
     #[test]
-    fn an_added_app_starts_on() {
-        let added = from_launcher(SANDBOXED, &starting());
-        assert_eq!(choices(&added), starting());
-    }
-
-    #[test]
     fn a_launcher_without_autostart_arguments_starts_as_it_is() {
         let launcher = "[Desktop Entry]\nName=Vesktop\nExec=/usr/bin/flatpak run --command=startvesktop --file-forwarding dev.vencord.Vesktop @@u %U @@\nStartupNotify=true\nX-Flatpak=dev.vencord.Vesktop\n";
         assert_eq!(

@@ -13,8 +13,10 @@ const file = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_state_dir
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-function bootTime(): number {
-  const [, contents] = GLib.file_get_contents('/proc/stat');
+const STAT = Gio.File.new_for_path('/proc/stat');
+
+async function bootTime(): Promise<number> {
+  const [contents] = await STAT.load_contents_async(null);
   return Number(/^btime (\d+)$/m.exec(decoder.decode(contents))?.[1] ?? 0) * 1000;
 }
 
@@ -36,7 +38,7 @@ function keep(next: Mark): void {
 /** How many bytes went through `iface` today, from its counters since the computer started. */
 export async function usedToday(iface: string, received: number, sent: number): Promise<number> {
   const day = startOfDay(new Date()).getTime();
-  boot ||= bootTime();
+  boot ||= await bootTime();
   const fits = (candidate: Mark | null): candidate is Mark => !!candidate && candidate.day === day && candidate.boot === boot && candidate.iface === iface &&
     candidate.received <= received && candidate.sent <= sent;
   if (!fits(mark)) {

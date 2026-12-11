@@ -2658,7 +2658,6 @@ dependencies = [
  "serde",
  "serde_json",
  "specta",
- "zbus 6.6.0",
 ]
 
 [[package]]
@@ -2755,7 +2754,6 @@ dependencies = [
  "serde",
  "serde_json",
  "specta",
- "tokio",
  "usvg 0.47.0",
  "webp",
  "zip",
@@ -7083,7 +7081,6 @@ dependencies = [
  "anyhow",
  "base64 0.23.1",
  "cryptoki",
- "futures-util",
  "getrandom 0.4.4",
  "hkdf",
  "libc",
@@ -11537,7 +11534,6 @@ dependencies = [
  "specta",
  "tempfile",
  "tokio",
- "zbus 6.6.0",
  "zip",
 ]
 

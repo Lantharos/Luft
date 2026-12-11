@@ -5,13 +5,15 @@ import Shell from 'gi://Shell';
 const LAUNCHER_VARIABLES = ['SteamGameId=', 'LUTRIS_GAME_UUID=', 'HEROIC_APP_NAME='];
 const GAME_CLASS = /^(steam_app_.*|gamescope)$/i;
 const START_TIME_FIELD = 19;
+const MAX_CACHED_PROCESSES = 64;
+const decoder = new TextDecoder();
 
 const launchedProcesses = new Map<number, { started: string; game: boolean }>();
 
 function startTime(pid: number): string | null {
   try {
     const [, contents] = GLib.file_get_contents(`/proc/${pid}/stat`);
-    const stat = new TextDecoder().decode(contents);
+    const stat = decoder.decode(contents);
     return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[START_TIME_FIELD];
   } catch {
     return null;
@@ -21,7 +23,7 @@ function startTime(pid: number): string | null {
 function readLauncherVariables(pid: number): boolean {
   try {
     const [, contents] = GLib.file_get_contents(`/proc/${pid}/environ`);
-    return new TextDecoder().decode(contents).split('\0')
+    return decoder.decode(contents).split('\0')
       .some(variable => LAUNCHER_VARIABLES.some(prefix => variable.startsWith(prefix)));
   } catch {
     return false;
@@ -39,7 +41,7 @@ function launchedByGameLauncher(pid: number): boolean {
   if (started === null) return false;
   const known = launchedProcesses.get(pid);
   if (known?.started === started) return known.game;
-  forgetExitedProcesses();
+  if (launchedProcesses.size >= MAX_CACHED_PROCESSES) forgetExitedProcesses();
   const game = readLauncherVariables(pid);
   launchedProcesses.set(pid, { started, game });
   return game;

@@ -33,16 +33,34 @@
 	let mismatch = $derived(choosing && confirmation.length >= pin.length && confirmation !== pin ? t('ui-security-key-pin-mismatch') : '');
 	let ready = $derived(!busy && !!key && (key.checksFingerprints && !key.hasPin ? true : pin.length >= SHORTEST_PIN && (!choosing || confirmation === pin)));
 
-	async function look() {
+	$effect(() => {
 		if (key || done) return;
-		const found = await commands.securityKeyFind().catch(() => null);
-		if (found?.found) key = found;
-	}
+		let stopped = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const look = async () => {
+			if (stopped || document.hidden) return;
+			const found = await commands.securityKeyFind().catch(() => null);
+			if (stopped) return;
+			if (found?.found) {
+				key = found;
+				return;
+			}
+			if (!document.hidden) timer = setTimeout(() => void look(), LOOK_EVERY);
+		};
+		const onVisibility = () => {
+			clearTimeout(timer);
+			if (!document.hidden) void look();
+		};
+		void look();
+		document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			stopped = true;
+			clearTimeout(timer);
+			document.removeEventListener('visibilitychange', onVisibility);
+		};
+	});
 
-	const looking = setInterval(() => void look(), LOOK_EVERY);
-	void look();
 	onDestroy(events.securityKeyTouch((step) => (touch = step)));
-	onDestroy(() => clearInterval(looking));
 
 	async function add() {
 		if (!ready) return;

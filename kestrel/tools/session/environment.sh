@@ -10,6 +10,9 @@ build="${KESTREL_BUILD:-$root/kestrel/build}"
 compositor_prefix="${KESTREL_COMPOSITOR:-$root/kestrel/run/mutter-install}"
 compositor="$compositor_prefix/lib"
 compositor_data="$compositor_prefix/share"
+kestrel_profile="${KESTREL_CARGO_PROFILE:-session}"
+kestrel_bin="${KESTREL_BIN_DIR:-$root/target/$kestrel_profile}"
+export KESTREL_BIN_DIR="$kestrel_bin"
 export KESTREL_CAPTURE_DIR="${KESTREL_CAPTURE_DIR:-$root/kestrel/run/screenshots}"
 
 session_hash() {
@@ -54,21 +57,53 @@ claim_new_build() {
 }
 
 build_extensions() {
-  local source id
+  local scope="${1:-all}" source id pids=()
   for source in "$root"/extensions/*/build.sh; do
     id="$(sed -n 's/^id = "\(.*\)"$/\1/p' "${source%/*}/extension.toml")"
-    "$source" "$built_extensions/$id"
+    if [[ "$scope" == minimal && "$id" != com.lantharos.Seasons && " ${KESTREL_EXTENSIONS:-} " != *" $id "* ]]; then
+      continue
+    fi
+    "$source" "$built_extensions/$id" &
+    pids+=($!)
   done
+  for id in "${pids[@]}"; do wait "$id"; done
 }
 
 build_helpers() {
+  local groups="${1:-}" ext_scope=all
+  local -a packages=(
+    -p kestrel-session-manager -p kestrel-settings -p kestrel-search -p kestrel-portal
+    -p kestrel-post -p kestrel-wrapper -p luft-calendar-service -p crashd -p luft-crash-reports
+  )
+  local -a extra=()
+  if [[ -z "$groups" ]]; then
+    packages+=(
+      -p luft-pinentry -p kestrel-openconnect -p kestrel-greeter-service -p peek
+      -p luft-accounts-service -p luft-speech-service -p luft-crash-fixture -p luft-cli -p luft-thumbnailer
+    )
+    extra+=(--features luft-speech-service/recorded-audio)
+  else
+    ext_scope=minimal
+    local padded=$'\n'"$groups"$'\n'
+    [[ "$padded" == *$'\n'keyring:pinentry* ]] && packages+=(-p luft-pinentry)
+    [[ "$padded" == *$'\n'network:vpn* ]] && packages+=(-p kestrel-openconnect)
+    [[ "$padded" == *$'\n'greeter$'\n'* ]] && packages+=(-p kestrel-greeter-service)
+    [[ "$padded" == *$'\n'security:peek* ]] && packages+=(-p peek)
+    [[ "$padded" == *$'\n'apps:cloud* ]] && packages+=(-p luft-accounts-service)
+    if [[ "$padded" == *$'\n'input:dictation* || "$padded" == *$'\n'apps:settings* ]]; then
+      packages+=(-p luft-speech-service)
+      extra+=(--features luft-speech-service/recorded-audio)
+    fi
+    [[ "$padded" == *$'\n'system:crashReports* || "$padded" == *$'\n'apps:settings* ]] && packages+=(-p luft-crash-fixture)
+    [[ "$padded" == *$'\n'system:changes* || "$padded" == *$'\n'apps:settings* ]] && packages+=(-p luft-cli)
+    [[ "$padded" == *$'\n'apps:rover* ]] && packages+=(-p luft-thumbnailer)
+    [[ "$padded" == *$'\n'extensions:tailor* || "$padded" == *$'\n'apps:settings* ]] && ext_scope=all
+  fi
   glib-compile-schemas "$build/data"
   claim_new_build
   bun "$tools/build.ts" "$KESTREL_BUILT"
-  build_extensions
-  (cd "$root" && cargo build --release --quiet -p kestrel-session-manager -p kestrel-settings -p kestrel-search -p kestrel-portal -p kestrel-post -p luft-pinentry \
-    -p kestrel-openconnect -p kestrel-greeter-service -p kestrel-wrapper -p peek -p luft-accounts-service -p luft-calendar-service -p luft-speech-service --features luft-speech-service/recorded-audio \
-    -p crashd -p luft-crash-reports -p luft-crash-fixture -p luft-cli -p luft-thumbnailer)
+  build_extensions "$ext_scope"
+  (cd "$root" && cargo build --locked --profile "$kestrel_profile" --quiet "${packages[@]}" "${extra[@]}")
 }
 
 dbus_service() {
@@ -86,13 +121,13 @@ write_dbus_services() {
   done
   dbus_service org.freedesktop.Notifications "$(command -v gjs)" -m "$build/ui/com.lantharos.Kestrel.Notifications"
   dbus_service com.lantharos.Kestrel.HotplugSniffer "$build/src/hotplug-sniffer/kestrel-hotplug-sniffer"
-  dbus_service com.lantharos.Kestrel.Portal "$root/target/release/kestrel-portal"
-  dbus_service com.lantharos.Calendar1 "$root/target/release/luft-calendar"
-  dbus_service com.lantharos.Kestrel.Post "$tools/session/postNetwork.sh" run "$session/post-network" this "$root/target/release/kestrel-post"
+  dbus_service com.lantharos.Kestrel.Portal "$kestrel_bin/kestrel-portal"
+  dbus_service com.lantharos.Calendar1 "$kestrel_bin/luft-calendar"
+  dbus_service com.lantharos.Kestrel.Post "$tools/session/postNetwork.sh" run "$session/post-network" this "$kestrel_bin/kestrel-post"
   dbus_service org.freedesktop.impl.portal.desktop.rover "$(command -v gjs)" -m "$built_tools/fixtures/session/fileChooser.js"
   export LUFT_CRASH_COLLECTOR_POKE="$KESTREL_APP_RUNTIME_DIR/crash-collector.poke"
-  dbus_service com.lantharos.CrashCollector1 /bin/sh -c "'DBUS_SYSTEM_BUS_ADDRESS=\$DBUS_SESSION_BUS_ADDRESS STATE_DIRECTORY=$session/crash-collector exec $root/target/release/crashd'"
-  dbus_service com.lantharos.CrashReports1 /usr/bin/env "LUFT_CRASH_REPORTS_CONFIG=$session/crash-reports.toml" "$root/target/release/luft-crash-reports"
+  dbus_service com.lantharos.CrashCollector1 /bin/sh -c "'DBUS_SYSTEM_BUS_ADDRESS=\$DBUS_SESSION_BUS_ADDRESS STATE_DIRECTORY=$session/crash-collector exec $kestrel_bin/crashd'"
+  dbus_service com.lantharos.CrashReports1 /usr/bin/env "LUFT_CRASH_REPORTS_CONFIG=$session/crash-reports.toml" "$kestrel_bin/luft-crash-reports"
   for name in com.lantharos.Keyring1 org.freedesktop.secrets org.freedesktop.portal.IBus org.freedesktop.portal.Desktop \
     org.gtk.vfs.AfcVolumeMonitor org.gtk.vfs.GPhoto2VolumeMonitor org.gtk.vfs.MTPVolumeMonitor; do
     dbus_service "$name" /usr/bin/false

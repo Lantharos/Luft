@@ -87,11 +87,15 @@ export class NMWirelessToggle extends NMDeviceToggle<NM.DeviceWifi, NMWirelessDe
     if (!this.client!.wireless_enabled) return;
 
     this.scanningSpinner.play();
-    await Promise.all([...this.items.keys()].map(scanDevice));
-    this.scanningSpinner.stop();
+    try {
+      await Promise.all([...this.items.keys()].map(scanDevice));
+    } finally {
+      this.scanningSpinner.stop();
+    }
   }
 
   private startScanning(): void {
+    this.stopScanning();
     this.scanTimeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, WIFI_SCAN_FREQUENCY, () => {
       this.scanDevices().catch(logError);
       return GLib.SOURCE_CONTINUE;
@@ -102,6 +106,11 @@ export class NMWirelessToggle extends NMDeviceToggle<NM.DeviceWifi, NMWirelessDe
   private stopScanning(): void {
     if (this.scanTimeoutId) GLib.source_remove(this.scanTimeoutId);
     this.scanTimeoutId = 0;
+  }
+
+  vfunc_destroy(): void {
+    this.stopScanning();
+    super.vfunc_destroy();
   }
 
   createDeviceMenuItem(device: NM.DeviceWifi): NMWirelessDeviceItem {

@@ -5,12 +5,17 @@ import type { AudioLevels, AudioListener, AudioReading } from '../../types.js';
 
 const MAX_BANDS = 64;
 
+type Desktop = ApiContext['host']['desktop'];
+
 class Listening {
   private readonly mixer = Shell.Mixer.get_default();
   private readonly monitor = Shell.AudioMonitor.get_default();
   private readonly playingListeners = new Set<() => void>();
   private listeners = 0;
   private playingSignal = 0;
+  private unwatchDesktop: (() => void) | null = null;
+
+  constructor(private readonly desktop: Desktop) {}
 
   get playing(): boolean {
     return this.mixer.playing;
@@ -34,6 +39,10 @@ class Listening {
     };
   }
 
+  private syncMonitor(): void {
+    this.monitor.set_listening(this.listeners > 0 && this.mixer.playing && this.desktop.active && !this.desktop.locked);
+  }
+
   private follow(): void {
     const watching = this.listeners > 0 || this.playingListeners.size > 0;
     if (watching && !this.playingSignal) this.playingSignal = this.mixer.connect('notify::playing', () => this.changed());
@@ -41,11 +50,17 @@ class Listening {
       this.mixer.disconnect(this.playingSignal);
       this.playingSignal = 0;
     }
-    this.monitor.set_listening(this.listeners > 0 && this.mixer.playing);
+    if (this.listeners > 0 && !this.unwatchDesktop) {
+      this.unwatchDesktop = this.desktop.watch(() => this.syncMonitor());
+    } else if (this.listeners === 0 && this.unwatchDesktop) {
+      this.unwatchDesktop();
+      this.unwatchDesktop = null;
+    }
+    this.syncMonitor();
   }
 
   private changed(): void {
-    this.monitor.set_listening(this.listeners > 0 && this.mixer.playing);
+    this.syncMonitor();
     for (const listener of [...this.playingListeners]) listener();
   }
 
@@ -58,8 +73,8 @@ class Listening {
 
 let listening: Listening | null = null;
 
-export function audioLevelsApi({ scope }: ApiContext): AudioLevels {
-  const shared = listening ??= new Listening();
+export function audioLevelsApi({ scope, host }: ApiContext): AudioLevels {
+  const shared = listening ??= new Listening(host.desktop);
   return {
     get playing() {
       return shared.playing;

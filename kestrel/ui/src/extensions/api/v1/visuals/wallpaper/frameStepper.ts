@@ -12,13 +12,21 @@ export class FrameStepper {
   private readonly steps = new Set<Step>();
   private timeline: Clutter.Timeline | null = null;
   private last = 0;
+  private paused = false;
 
   constructor(private readonly scope: Scope) {}
 
   add(step: Step): Disposable {
     this.steps.add(step);
-    if (!this.timeline) this.start();
+    if (!this.timeline && !this.paused) this.start();
     return { dispose: () => this.remove(step) };
+  }
+
+  setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (paused) this.stop();
+    else if (this.steps.size) this.start();
   }
 
   private remove(step: Step): void {

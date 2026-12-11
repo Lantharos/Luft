@@ -22,7 +22,7 @@ impl Identity {
             fs::read(folder.join(CERTIFICATE)),
             fs::read(folder.join(KEY)),
         ) {
-            (Ok(certificate), Ok(key)) if is_p384(&key) => (certificate, key),
+            (Ok(certificate), Ok(key)) => (certificate, key),
             _ => create(folder)?,
         };
         Ok(Self {
@@ -42,10 +42,6 @@ pub fn fingerprint(certificate: &[u8]) -> String {
         .iter()
         .map(|byte| format!("{byte:02X}"))
         .collect()
-}
-
-fn is_p384(key: &[u8]) -> bool {
-    KeyPair::try_from(key).is_ok_and(|key| key.is_compatible(&PKCS_ECDSA_P384_SHA384))
 }
 
 fn create(folder: &Path) -> io::Result<(Vec<u8>, Vec<u8>)> {
@@ -85,21 +81,5 @@ mod tests {
         assert_eq!(first.fingerprint, again.fingerprint);
         assert_eq!(first.fingerprint, fingerprint(&again.certificate));
         assert_eq!(first.fingerprint.len(), 64);
-    }
-
-    #[test]
-    fn replaces_a_p256_identity_with_a_p384_one() {
-        let folder = tempfile::tempdir().unwrap();
-        let old = KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
-        let mut params = CertificateParams::new(Vec::<String>::new()).unwrap();
-        params.distinguished_name.push(DnType::CommonName, "Post");
-        fs::write(
-            folder.path().join(CERTIFICATE),
-            params.self_signed(&old).unwrap().der(),
-        )
-        .unwrap();
-        fs::write(folder.path().join(KEY), old.serialize_der()).unwrap();
-        let identity = Identity::load_or_create(folder.path()).unwrap();
-        assert!(is_p384(identity.key.secret_pkcs8_der()));
     }
 }

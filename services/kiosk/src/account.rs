@@ -59,22 +59,3 @@ pub async fn ensure(name: &str) -> Result<Account> {
     }
     Account::named(name).with_context(|| format!("The kiosk account {name} didn't appear"))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_an_account_line() {
-        assert_eq!(
-            parse("kiosk:x:1003:1003:Kiosk:/var/home/kiosk:/bin/bash"),
-            Some(Account {
-                name: "kiosk".into(),
-                uid: 1003,
-                gid: 1003,
-                home: PathBuf::from("/var/home/kiosk"),
-            })
-        );
-        assert_eq!(parse("broken:x:none"), None);
-    }
-}

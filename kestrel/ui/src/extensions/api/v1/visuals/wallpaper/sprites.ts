@@ -185,15 +185,19 @@ export class DesktopSprites {
   private readonly stepper: FrameStepper;
   private readonly groups = new Map<number, Clutter.Actor>();
   private readonly unwatchMonitors: () => void;
+  private lifted = false;
 
   constructor(private readonly stage: LayerStage, private readonly scope: Scope, private readonly name: string, private readonly pathOf: (file: string) => string) {
-    this.unwatch = stage.host.desktop.watch(() => this.sync());
     this.stepper = new FrameStepper(scope);
+    this.unwatch = stage.host.desktop.watch(() => this.sync());
     this.unwatchMonitors = stage.host.watchMonitors(() => this.fitGroups());
+    this.sync();
   }
 
   private sync(): void {
-    for (const sprite of this.sprites) sprite.show(this.stage.host.desktop.wallpaperShown);
+    const shown = this.stage.host.desktop.wallpaperShown;
+    for (const sprite of this.sprites) sprite.show(shown);
+    this.stepper.setPaused(!this.lifted && !shown);
   }
 
   loadSheet(options: SpriteSheetOptions): SpriteSheet {
@@ -244,7 +248,9 @@ export class DesktopSprites {
   }
 
   lift(lifted: boolean): void {
+    this.lifted = lifted;
     for (const group of this.groups.values()) this.stage.place(group, lifted ? 'above-windows' : 'below-windows');
+    this.stepper.setPaused(!this.lifted && !this.stage.host.desktop.wallpaperShown);
   }
 
   onFrame(step: (seconds: number) => boolean): Disposable {

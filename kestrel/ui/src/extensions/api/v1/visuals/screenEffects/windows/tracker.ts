@@ -129,7 +129,7 @@ class TrackedWindow {
 
 export class WindowTracker {
   readonly effects = new Set<WindowEffect>();
-  private readonly tracked = new Map<Meta.Window, TrackedWindow>();
+  private readonly tracked = new Map<Meta.Window, { tracked: TrackedWindow; disconnect: () => void }>();
   private disconnectors: (() => void)[] = [];
 
   constructor(private readonly stage: EffectsStage) {}
@@ -145,7 +145,7 @@ export class WindowTracker {
   }
 
   remove(effect: WindowEffect): void {
-    for (const window of this.tracked.values()) window.drop(effect);
+    for (const { tracked } of this.tracked.values()) tracked.drop(effect);
     this.effects.delete(effect);
     if (!this.effects.size) this.stop();
   }
@@ -161,29 +161,45 @@ export class WindowTracker {
 
   private stop(): void {
     for (const disconnect of this.disconnectors.splice(0)) disconnect();
-    for (const window of this.tracked.values()) window.destroy();
+    for (const { tracked, disconnect } of [...this.tracked.values()]) {
+      disconnect();
+      tracked.destroy();
+    }
     this.tracked.clear();
   }
 
   private track(window: Meta.Window): void {
     if (this.tracked.has(window)) return;
     const tracked = new TrackedWindow(window, this);
-    this.tracked.set(window, tracked);
+    let actorDestroyId = 0;
+    let closingActor: Meta.WindowActor | null = null;
+    const disconnect = () => {
+      if (unmanaged) {
+        window.disconnect(unmanaged);
+        unmanaged = 0;
+      }
+      if (actorDestroyId && closingActor) {
+        closingActor.disconnect(actorDestroyId);
+        actorDestroyId = 0;
+        closingActor = null;
+      }
+    };
     const gone = () => {
-      window.disconnect(unmanaged);
+      disconnect();
       tracked.destroy();
       this.tracked.delete(window);
     };
-    const unmanaged = window.connect('unmanaged', () => {
-      const actor = window.get_compositor_private<Meta.WindowActor>();
+    let unmanaged = window.connect('unmanaged', () => {
+      closingActor = window.get_compositor_private<Meta.WindowActor>();
       tracked.close();
-      if (actor) actor.connect('destroy', gone);
+      if (closingActor) actorDestroyId = closingActor.connect('destroy', gone);
       else gone();
     });
+    this.tracked.set(window, { tracked, disconnect });
     tracked.sync();
   }
 
   sync(): void {
-    for (const window of this.tracked.values()) window.sync();
+    for (const { tracked } of this.tracked.values()) tracked.sync();
   }
 }

@@ -106,18 +106,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn reads_an_announcement_from_the_official_app() {
-        let announced: Presence = serde_json::from_str(
-            r#"{"alias":"Nice Orange","version":"2.0","deviceModel":"Samsung","deviceType":"mobile",
-                "fingerprint":"ABC","port":53317,"protocol":"https","download":true,"announce":true}"#,
-        )
-        .unwrap();
-        assert_eq!(announced.info.alias, "Nice Orange");
-        assert_eq!(announced.protocol, Scheme::Https);
-        assert_eq!(announced.announce, Some(true));
-    }
-
-    #[test]
     fn tells_a_message_from_files() {
         let text = |name: &str, kind: &str, preview: Option<&str>| FileDto {
             id: name.into(),

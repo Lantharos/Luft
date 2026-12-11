@@ -8,26 +8,13 @@ import {named} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {hold} from '../lib/frameClock.js';
 import {beyond, boxOf, farSide, nearSide, slideProperty, taskbarEdge, towardEdge} from '../lib/edge.js';
-import {pause, settled, waitUntil} from '../lib/wait.js';
+import {settled, waitUntil} from '../lib/wait.js';
 
 const {require} = checks('motion');
 type Surface = Parameters<typeof toggleSurface>[0];
 
 const SURFACES: [Surface, string][] = [['gust', 'kestrel-gust-panel'], ['quick', 'kestrel-quick-settings'], ['notifications', 'kestrel-notifications']];
 const a11y = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.interface'});
-
-function sample(actor: Clutter.Actor, frames: number, record: (actor: Clutter.Actor) => void) {
-  return new Promise<void>(resolve => {
-    let left = frames;
-    const id = global.stage.connect_after('after-paint', () => {
-      record(actor);
-      if (--left > 0) return;
-      global.stage.disconnect(id);
-      resolve();
-    });
-    global.stage.queue_redraw();
-  });
-}
 
 const resting = (actor: Clutter.Actor) => ['translation-x', 'translation-y', 'opacity'].every(property => actor.get_transition(property) === null);
 
@@ -51,8 +38,10 @@ async function checkInterruptedSurface(surface: Surface, name: string) {
   toggleSurface(surface);
   await waitUntil(() => resting(actor), `${surface} opens`, 2000);
   toggleSurface(surface);
-  await pause(60);
+  const midClose = hold([actor.get_transition(slideProperty())!]);
+  midClose.step(4);
   toggleSurface(surface);
+  midClose.release();
   await waitUntil(() => resting(actor), `${surface} settles after reopening mid-close`, 2000);
   require(actor.visible && actor.translation_x === 0 && actor.translation_y === 0 && actor.opacity === 255,
     `${surface} ends fully open when reopened 60 ms into closing`);
@@ -67,10 +56,12 @@ async function checkReducedSurface(surface: Surface, name: string) {
   const offsets: number[] = [];
   const opacities: number[] = [];
   toggleSurface(surface);
-  await sample(actor, 8, () => {
+  const fading = hold([actor.get_transition('opacity')!]);
+  fading.step(4, () => {
     offsets.push(towardEdge(actor));
     opacities.push(actor.opacity);
   });
+  fading.release();
   require(offsets.every(offset => offset === 0) && opacities.some(opacity => opacity > 0 && opacity < 255),
     `with reduced motion ${surface} fades in without sliding`);
   toggleSurface(surface);
@@ -87,11 +78,13 @@ async function checkClippedAtTaskbar() {
   await waitUntil(() => resting(actor), 'Gust opens', 2000);
   toggleSurface('gust');
   const frames: {reach: number; clip: number}[] = [];
-  await sample(actor, 6, () => {
+  const closing = hold([actor.get_transition(slideProperty())!]);
+  closing.step(6, () => {
     const parent = actor.get_parent()!;
     const [x, y, width, height] = parent.get_clip();
     frames.push({reach: farSide(boxOf(actor)), clip: parent.has_clip ? farSide({x, y, width, height}) : Infinity});
   });
+  closing.release();
   require(frames.some(frame => beyond(frame.reach, boundary)) && frames.every(frame => Math.abs(frame.clip - boundary) < 1),
     'a closing surface is cut off at the edge of the taskbar');
   await waitUntil(() => !actor.visible, 'Gust closes', 2000);

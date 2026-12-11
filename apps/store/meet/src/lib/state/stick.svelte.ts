@@ -78,10 +78,17 @@ class StickState {
 
 	watch() {
 		void this.look();
+		const onVisibility = () => {
+			if (!document.hidden && !this.problem) void this.look();
+		};
 		const timer = setInterval(() => {
-			if (!this.problem) void this.look();
+			if (!document.hidden && !this.problem) void this.look();
 		}, LOOK_EVERY);
-		return () => clearInterval(timer);
+		document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			clearInterval(timer);
+			document.removeEventListener('visibilitychange', onVisibility);
+		};
 	}
 
 	room(stick: Stick, needed: number): Promise<Room | null> {

@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use luft_keyring_vault::{
+use crate::{
     Action, AuditLog, ChipWrap, Collection, Contents, Error, Header, Item, MasterKey, PasswordWrap,
     Record, Secret, Stored, TokenWrap,
 };
@@ -83,7 +83,7 @@ fn a_changed_header_no_longer_opens() {
     let path = folder.path().join("vault");
     let key = MasterKey::generate().unwrap();
     let header = Header {
-        password: Some(PasswordWrap::create(&key, b"pw").unwrap()),
+        chip: Some(ChipWrap::create(&key, &[7; 32]).unwrap()),
         ..Header::default()
     };
     Stored::save(&path, &header, &key, &sample()).unwrap();

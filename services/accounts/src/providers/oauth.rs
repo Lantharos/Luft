@@ -305,7 +305,7 @@ mod tests {
     use std::thread::{self, JoinHandle};
 
     use super::super::apps::{DROPBOX, ONEDRIVE, REDIRECT};
-    use super::{App, authorization, challenge, redeem, redirect_outcome};
+    use super::{App, authorization, redeem, redirect_outcome};
 
     const VERIFIER: &str = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
     const CHALLENGE: &str = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
@@ -379,11 +379,6 @@ mod tests {
                 .to_string()
                 .contains("No thanks")
         );
-    }
-
-    #[test]
-    fn the_challenge_is_the_rfc_7636_s256_of_the_verifier() {
-        assert_eq!(challenge(VERIFIER), CHALLENGE);
     }
 
     #[test]

@@ -206,7 +206,7 @@ jobs:
 
       - name: Engine
         run: |
-          .github/scripts/kestrel/container.sh run bun install --frozen-lockfile --filter @luft/kestrel-ui --filter @luft/kestrel-types --filter @luft/kestrel-tools --filter @luft/extensions --filter @luft/i18n
+          .github/scripts/kestrel/container.sh run bun install --frozen-lockfile --filter @luft/kestrel-ui --filter @luft/kestrel-types --filter @luft/kestrel-tools --filter @luft/extensions --filter @luft/i18n --filter @luft/pult
           .github/scripts/kestrel/container.sh run meson setup kestrel/build kestrel/engine \
             "-Dpkg_config_path=$PWD/kestrel/run/mutter-install/lib/pkgconfig" "--prefix=$PWD/kestrel/install"
           .github/scripts/kestrel/container.sh run meson compile -C kestrel/build

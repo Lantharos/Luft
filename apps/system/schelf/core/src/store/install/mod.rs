@@ -203,11 +203,15 @@ fn place(
         },
     )?;
     match previous {
-        Some(previous) if previous.format != format || previous.local != local => {
+        Some(previous) if previous.format != format || left_behind(&previous, &local) => {
             remove_installed(&previous)
         }
         _ => Ok(()),
     }
+}
+
+fn left_behind(previous: &Installed, local: &str) -> bool {
+    previous.local != local && appimage::find(&previous.local).is_ok()
 }
 
 /// Why this computer can't install anything of `listing`.

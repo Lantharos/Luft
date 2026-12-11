@@ -110,8 +110,8 @@ export class TaskbarEditable implements Editable {
     return this.panels.primary.islandSet.islands.filter(island => island.actor.mapped);
   }
 
-  outlines(): Outline[] {
-    return this.shownIslands()
+  outlines(at?: At): Outline[] {
+    return (at ? [this.island(at)] : this.shownIslands())
       .map(island => ({ of: island.actor, radius: island.actor.get_theme_node().get_border_radius(St.Corner.TOPLEFT) / scaleFactor() }));
   }
 

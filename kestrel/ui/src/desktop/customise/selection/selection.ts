@@ -26,7 +26,8 @@ export interface Options {
 /** Something on the lifted desktop that can be picked out and changed. Points are on the desktop, before lifting. */
 export interface Editable {
   readonly cursor: Clutter.CursorType;
-  outlines(): Outline[];
+  /** Its outlines, or with a point, only those of the part there. */
+  outlines(at?: At): Outline[];
   hit(x: number, y: number, source: Clutter.Actor | null): boolean;
   options(at: At): Options | null;
   /** Which part of it a click picks, when its parts have options of their own. */
@@ -69,6 +70,7 @@ interface Press {
 export class Selection {
   readonly rings = new Rings();
   private hovered: Editable | null = null;
+  private hoveredOutlines: Outline[] = [];
   private picked: Editable | null = null;
   private press: Press | null = null;
   private popover: Popover | null = null;
@@ -104,7 +106,7 @@ export class Selection {
   motion(x: number, y: number, source: Clutter.Actor | null): void {
     const press = this.press;
     if (!press) {
-      this.hover(this.at(x, y, source));
+      this.hover(this.at(x, y, source), [x, y]);
       return;
     }
     if (!press.gesture) return;
@@ -158,12 +160,16 @@ export class Selection {
     this.hover(null);
   }
 
-  private hover(editable: Editable | null): void {
-    if (editable === this.hovered) return;
-    if (this.hovered !== this.picked) this.hovered?.show?.(null);
-    this.hovered = editable;
-    if (editable && editable !== this.picked) editable.show?.('hovered');
-    this.host.cursor.set_cursor_type(editable?.cursor ?? Clutter.CursorType.INHERIT);
+  private hover(editable: Editable | null, at: At = null): void {
+    const outlines = editable?.outlines(at) ?? [];
+    if (editable === this.hovered && sameOutlines(outlines, this.hoveredOutlines)) return;
+    this.hoveredOutlines = outlines;
+    if (editable !== this.hovered) {
+      if (this.hovered !== this.picked) this.hovered?.show?.(null);
+      this.hovered = editable;
+      if (editable && editable !== this.picked) editable.show?.('hovered');
+      this.host.cursor.set_cursor_type(editable?.cursor ?? Clutter.CursorType.INHERIT);
+    }
     this.paintRings();
   }
 
@@ -204,8 +210,9 @@ export class Selection {
 
   private paintRings(): void {
     if (this.press?.dragging) return;
-    const hovered = this.hovered && this.hovered !== this.picked ? this.hovered.outlines() : [];
-    this.rings.show(this.picked?.outlines() ?? [], hovered);
+    const picked = this.picked?.outlines(this.pickedAt) ?? [];
+    const hovered = this.hoveredOutlines.filter(outline => !picked.some(shown => sameShape(shown.of, outline.of)));
+    this.rings.show(picked, hovered);
   }
 
   sync(): void {
@@ -225,4 +232,13 @@ export function union(areas: readonly Area[]): Area | null {
   const x = Math.min(...areas.map(area => area.x));
   const y = Math.min(...areas.map(area => area.y));
   return { x, y, width: Math.max(...areas.map(area => area.x + area.width)) - x, height: Math.max(...areas.map(area => area.y + area.height)) - y };
+}
+
+function sameOutlines(one: readonly Outline[], other: readonly Outline[]): boolean {
+  return one.length === other.length && one.every((outline, index) => sameShape(outline.of, other[index].of));
+}
+
+function sameShape(one: Outline['of'], other: Outline['of']): boolean {
+  if (one instanceof Clutter.Actor || other instanceof Clutter.Actor) return one === other;
+  return one.x === other.x && one.y === other.y && one.width === other.width && one.height === other.height;
 }

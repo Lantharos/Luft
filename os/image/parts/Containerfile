@@ -70,15 +70,18 @@ COPY --from=boot-build /out/ /
 FROM builder AS upstream-build
 ARG BOOTC
 ARG PORTAL
+ARG VIRGL
 ARG ZYPAK=693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
 COPY os/image/patches/bootc /src/os/image/patches/bootc
 COPY os/image/patches/xdg-desktop-portal /src/os/image/patches/xdg-desktop-portal
+COPY os/image/patches/virglrenderer /src/os/image/patches/virglrenderer
 COPY os/image/stages/koji.sh /src/os/image/stages/koji.sh
 COPY os/image/parts/stages/rebuild.sh os/image/parts/stages/zypak.sh /src/os/image/parts/stages/
 RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
     /src/os/image/parts/stages/rebuild.sh bootc "${BOOTC}" /out/rpms && \
     /src/os/image/parts/stages/rebuild.sh xdg-desktop-portal "${PORTAL}" /out/rpms && \
+    /src/os/image/parts/stages/rebuild.sh virglrenderer "${VIRGL}" /out/rpms && \
     /src/os/image/parts/stages/zypak.sh "${ZYPAK}" /stage
 
 FROM scratch AS upstream

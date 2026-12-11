@@ -1,0 +1,39 @@
+From 9e3b6aede6c8efe85e0e964b506362763cfef96c Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Fri, 11 Dec 2026 20:01:23 +0100
+Subject: [PATCH] vkr: create queue sync fences without sync_fd export
+
+The fences behind ring fences are only waited on by the queue sync
+thread and never exported, but they were created exportable as sync_fd.
+On the NVIDIA driver, waiting on an exportable fence takes at least
+10ms no matter how quickly the GPU signals it, so every ring fence was
+retired 10ms late and guests waiting on them were capped near 100 fps.
+
+With plain fences, a 1080p clear and readback waited on from a guest
+drops from 10.3ms to 0.5ms on an RTX 3060 (driver 620.73.04), close to
+the 0.4ms it takes on the host.
+---
+ src/venus/vkr_queue.c | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/src/venus/vkr_queue.c b/src/venus/vkr_queue.c
+index d75a2294..e6b815e1 100644
+--- a/src/venus/vkr_queue.c
++++ b/src/venus/vkr_queue.c
+@@ -28,13 +28,8 @@ vkr_device_alloc_queue_sync(struct vkr_device *dev,
+       if (!sync)
+          return NULL;
+ 
+-      const VkExportFenceCreateInfo export_info = {
+-         .sType = VK_STRUCTURE_TYPE_EXPORT_FENCE_CREATE_INFO,
+-         .handleTypes = VK_EXTERNAL_FENCE_HANDLE_TYPE_SYNC_FD_BIT,
+-      };
+       const struct VkFenceCreateInfo create_info = {
+          .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+-         .pNext = dev->physical_device->KHR_external_fence_fd ? &export_info : NULL,
+       };
+       VkResult result =
+          vk->CreateFence(dev->base.handle.device, &create_info, NULL, &sync->fence);
+-- 
+2.56.1
+

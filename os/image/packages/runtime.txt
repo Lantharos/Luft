@@ -20,6 +20,7 @@ dbus-daemon
 dconf
 ddcutil
 desktop-file-utils
+edk2-ovmf
 efibootmgr
 egl-utils
 erofs-utils
@@ -103,6 +104,14 @@ polkit
 power-profiles-daemon
 ptouch-driver
 pulseaudio-utils
+qemu-audio-pipewire
+qemu-device-display-virtio-gpu-gl
+qemu-device-display-virtio-gpu-pci-gl
+qemu-device-display-virtio-vga-gl
+qemu-img
+qemu-system-x86-core
+qemu-ui-dbus
+qemu-ui-opengl
 rclone
 sane-backends
 sane-backends-drivers-scanners
@@ -125,6 +134,7 @@ udisks2
 upower
 usbmuxd
 usbutils
+virtiofsd
 vulkan-tools
 wireplumber
 xdg-desktop-portal

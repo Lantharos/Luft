@@ -32,6 +32,10 @@ leave_out_unused_data() {
     /usr/share/icons/Adwaita/cursors
 }
 
+leave_out_qemu_launcher() {
+  rm /usr/share/applications/qemu.desktop
+}
+
 leave_out_arm_firmware() {
   local firmware=/usr/lib/firmware
   rm -rf "$firmware"/{amlogic,amphion,arm,cnm,dpaa2,meson,powervr} "$firmware"/s5p-mfc* \
@@ -40,4 +44,5 @@ leave_out_arm_firmware() {
 
 leave_out_documentation
 leave_out_unused_data
+leave_out_qemu_launcher
 leave_out_arm_firmware

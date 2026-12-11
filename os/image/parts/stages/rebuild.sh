@@ -16,8 +16,9 @@ curl -fsSL --retry 5 --output "$top/$package-$version.src.rpm" \
 require_fedora_signature "$top/$package-$version.src.rpm"
 rpm --define "_topdir $top" -i "$top/$package"-*.src.rpm
 cp "$patches"/*.patch "$top/SOURCES/"
-sed -i -e 's/^Release:\(\s*\)%{\?autorelease}\?$/Release:\1%{autorelease -e luft}/' "$spec"
-grep -q '^Release:.*-e luft' "$spec"
+sed -i -e 's/^Release:\(\s*\)%{\?autorelease}\?$/Release:\1%{autorelease -e luft}/' \
+  -e 's/^Release:\(\s*\)\([0-9.]*%{?dist}\)$/Release:\1\2.luft/' "$spec"
+grep -q '^Release:.*\(-e \|\.\)luft' "$spec"
 for patch in "$patches"/*.patch; do
   sed -i "/^Source0\?:/a Patch: ${patch##*/}" "$spec"
 done

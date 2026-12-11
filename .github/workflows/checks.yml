@@ -75,7 +75,7 @@ jobs:
         run: cargo clippy --locked --all-targets $PACKAGES -- -D warnings
 
       - if: matrix.check == 'test'
-        run: cargo test --locked --no-fail-fast --lib --bins --tests $PACKAGES
+        run: cargo test --locked --no-fail-fast --tests $PACKAGES
 
       - if: matrix.check == 'test' && matrix.group.name == 'apps'
         run: .github/scripts/bindings/check.sh $PACKAGES
@@ -206,7 +206,7 @@ jobs:
 
       - name: Engine
         run: |
-          .github/scripts/kestrel/container.sh run bun install --frozen-lockfile --filter @luft/kestrel-ui --filter @luft/kestrel-types --filter @luft/kestrel-tools --filter @luft/extensions
+          .github/scripts/kestrel/container.sh run bun install --frozen-lockfile --filter @luft/kestrel-ui --filter @luft/kestrel-types --filter @luft/kestrel-tools --filter @luft/extensions --filter @luft/i18n
           .github/scripts/kestrel/container.sh run meson setup kestrel/build kestrel/engine \
             "-Dpkg_config_path=$PWD/kestrel/run/mutter-install/lib/pkgconfig" "--prefix=$PWD/kestrel/install"
           .github/scripts/kestrel/container.sh run meson compile -C kestrel/build

@@ -523,6 +523,7 @@
         "markdown-it": "^15.0.2",
       },
       "devDependencies": {
+        "@types/bun": "^1.4.3",
         "@types/markdown-it": "^14.2.0",
         "@types/node": "^26.6.4",
         "@typescript/native": "npm:typescript@^7.0.2",

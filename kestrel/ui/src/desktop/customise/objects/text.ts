@@ -4,7 +4,7 @@ import St from 'gi://St';
 
 import { t } from '../../../shared/i18n/index.js';
 import { INTERFACE, settingsOf } from '../look/settings.js';
-import { areaOf, type Editable, type Gesture, type Options, type Outline } from '../selection/selection.js';
+import { areaOf, type At, type Editable, type Gesture, type Options, type Outline } from '../selection/selection.js';
 import type { Area } from '../toolbar.js';
 
 const SUGGESTED = ['Open Runde', 'Red Hat Display', 'Red Hat Text', 'Cantarell', 'Adwaita Sans', 'Noto Sans', 'Carlito', 'C059'];
@@ -51,8 +51,8 @@ export class TextEditable implements Editable {
     return !!this.under(x, y);
   }
 
-  anchor(x: number, y: number): Area {
-    return this.under(x, y) ?? areaOf(this.outlines()[0]);
+  anchor(at: At): Area {
+    return (at && this.under(...at)) ?? areaOf(this.outlines()[0]);
   }
 
   scroll(step: 1 | -1): void {

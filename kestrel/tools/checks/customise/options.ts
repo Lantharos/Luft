@@ -4,7 +4,7 @@ import {existing, labelled} from '../lib/actors.js';
 import {click} from '../lib/input/input.js';
 import {capture} from '../lib/screenshots.js';
 import {settled} from '../lib/wait.js';
-import {cancel, closeSheet, customising, eventually, inPopover, inSheet, open, openMore, require} from './lib/editor.js';
+import {cancel, closeSheet, customising, deselect, eventually, inPopover, inSheet, open, openMore, require} from './lib/editor.js';
 
 const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
 const notifications = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
@@ -12,21 +12,22 @@ const remembered = () => [shell.get_string('app-icon-style'), shell.get_string('
   shell.get_uint('wallpaper-shuffle-every'), notifications.get_boolean('show-in-lock-screen'), shell.get_boolean('lock-screen-content')].join();
 
 async function appIcons() {
-  click(labelled('Colour', existing('kestrel-customise-toolbar'))!);
-  await eventually(() => inPopover('More…'), 'Colour keeps how app icons are drawn behind More…');
-  await openMore("Colour's More… opens how app icons are drawn", 'customise-colour-more');
-  require(!inSheet('Teal')?.mapped, 'tints only show for tinted icons');
-  click(inSheet('Tinted icons')!);
-  await eventually(() => shell.get_string('app-icon-style') === 'tinted' && inSheet('Teal')?.mapped, 'tinted icons offer their colour');
-  click(inSheet('Teal')!);
+  const dock = existing('kestrel-taskbar-dock');
+  const [x, y] = dock.get_transformed_position();
+  click([x + 2, y + dock.get_transformed_size()[1] / 2]);
+  await eventually(() => inPopover('Tinted icons'), 'picking the island with the apps offers how app icons are drawn');
+  require(!inPopover('Teal')?.mapped, 'tints only show for tinted icons');
+  click(inPopover('Tinted icons')!);
+  await eventually(() => shell.get_string('app-icon-style') === 'tinted' && inPopover('Teal')?.mapped, 'tinted icons offer their colour');
+  click(inPopover('Teal')!);
   await eventually(() => shell.get_string('app-icon-tint') === '#2190a4', 'and take the colour picked');
   await settled();
   const matching = shell.get_boolean('theme-apps');
-  click(inSheet('Match other apps')!);
+  click(inPopover('Match other apps')!);
   await eventually(() => shell.get_boolean('theme-apps') !== matching, 'other apps can match');
   await settled();
   await capture('customise-app-icons');
-  await closeSheet();
+  await deselect();
 }
 
 async function shuffle() {

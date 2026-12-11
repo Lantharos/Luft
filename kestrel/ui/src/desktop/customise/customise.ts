@@ -122,7 +122,8 @@ export class Customise {
       getMore: () => this.toSettings('appearance/cursors'),
       showFolder: () => this.showCursorFolder(),
     })));
-    this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer, () => this.openSheet(taskbarSheet(this.glass)));
+    this.taskbar = new TaskbarEditable(host.panels, this.monitor, this.surfaces, this.layer, () => host.colours.accent(),
+      () => this.openSheet(taskbarSheet(this.glass)));
     const desktop = settingsOf(DESKTOP);
     this.wallpaper = new WallpaperEditable(this.monitor, {
       button: this.wallpaperButton.actor,
@@ -242,7 +243,7 @@ export class Customise {
   }
 
   private toggleColour(): void {
-    this.toggleFloating('colour', this.colourButton, () => new ColourChoices(this.host.colours, () => this.openSheet(colourSheet(() => this.host.colours.accent()))));
+    this.toggleFloating('colour', this.colourButton, () => new ColourChoices(this.host.colours, () => this.openSheet(colourSheet())));
   }
 
   private toggleThemes(): void {

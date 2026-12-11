@@ -6,7 +6,7 @@ import { FrostedWallpaper, type Frost, type FrostMonitor } from './frost.js';
 
 export type FrostKind = 'blurred' | 'wide' | 'clear';
 
-const FROSTS: Record<FrostKind, Frost> = {
+export const FROSTS: Record<FrostKind, Frost> = {
   blurred: { name: 'frosted', radius: 30, downscale: 4, brightness: 1, saturation: 1, wash: null, fluted: false },
   wide: { name: 'wide', radius: 300, downscale: 32, brightness: 1, saturation: 1, wash: null, fluted: false },
   clear: { name: 'clear', radius: 0, downscale: 2, brightness: 1, saturation: 1, wash: null, fluted: false },
@@ -43,7 +43,7 @@ export class WallpaperFrost {
   private readonly theme = St.ThemeContext.get_for_stage(global.stage);
   private readonly signals: [{ disconnect(id: number): void }, number][];
 
-  constructor(private readonly kind: FrostKind, private readonly changed: () => void) {
+  constructor(private frost: Frost, private readonly changed: () => void) {
     this.signals = [
       [this.theme, this.theme.connect('notify::scale-factor', () => this.rebuild())],
       [Main.layoutManager, Main.layoutManager.connect('monitors-changed', () => this.rebuild())],
@@ -55,9 +55,16 @@ export class WallpaperFrost {
     return this.monitors.flatMap(({ monitor, texture }) => texture ? [{ monitor, texture }] : []);
   }
 
+  /** Blurs the wallpaper again with another frost, keeping the current pieces until the new ones are ready. */
+  refrost(frost: Frost): void {
+    if (frost.radius === this.frost.radius) return;
+    this.frost = frost;
+    this.rebuild();
+  }
+
   private rebuild(): void {
     for (const monitor of this.incoming) monitor.destroy();
-    const frost = FROSTS[this.kind];
+    const frost = this.frost;
     const incoming = Main.layoutManager.monitors.map((monitor: FrostMonitor, index: number) =>
       new MonitorFrost(monitor, index, frost, changed => this.monitors.includes(changed) && this.changed()));
     this.incoming = incoming;

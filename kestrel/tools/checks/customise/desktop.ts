@@ -8,7 +8,7 @@ import {centerOf, click, drag, moveTo, press, pressButton, releaseButton, scroll
 import {gjs, repository, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {nextFrame, settled, waitUntil} from '../lib/wait.js';
-import {cancel, closeSheet, customising, deselect, eventually, inPopover, inSheet, open, openMore, popover, require, tiles} from './lib/editor.js';
+import {beside, cancel, closeSheet, customising, deselect, eventually, inPopover, inSheet, open, openMore, popover, require, tiles} from './lib/editor.js';
 
 const background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
 const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
@@ -224,9 +224,15 @@ async function pointerSample() {
   scroll(Clutter.ScrollDirection.UP, centerOf(sample));
   await eventually(() => appearance.get_int('cursor-size') > size, 'scrolling up on it makes the cursor larger');
   await eventually(() => sample.width > 24, 'and the sample grows with it');
+  const window = existing('kestrel-customise-window');
+  const [left, top] = window.get_transformed_position();
+  const [width, height] = window.get_transformed_size();
+  const [x, y] = centerOf(sample);
+  require(x > left && x < left + width && y > top && y < top + height, 'the pointer rests on the live app');
   click(centerOf(sample));
   await eventually(() => !!inPopover('Plume'), 'clicking it shows the cursor themes');
   await settled();
+  require(beside(sample), "the pointer's popover opens beside it");
   await capture('customise-cursor');
   click(inPopover('More…')!);
   const sheet = await waitUntil(() => shown(named('kestrel-customise-sheet')) ? named('kestrel-customise-sheet') : null, 'More… shows every cursor theme');

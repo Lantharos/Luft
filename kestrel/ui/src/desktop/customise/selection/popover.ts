@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import { styleSurface } from '../../../appearance/glass/kestrelGlass.js';
+import { onPixels } from '../../../shared/display/graphics.js';
 import { animateActor, Curve, Duration, Spring, stillMotion } from '../../../shared/motion/motion.js';
 import { scaleFactor } from '../../widgets/core/sizes.js';
 import type { Area } from '../toolbar.js';
@@ -46,7 +47,7 @@ export class Popover {
     const sides = side ? [side] : (Object.keys(spots) as Side[]).filter(side => fits(spots[side], side));
     this.side = sides.reduce<Side | null>((best, side) => best && offCentre(spots[best]) <= offCentre(spots[side]) ? best : side, null) ?? 'below';
     const [x, y] = inside(sides.length ? spots[this.side] : [middle.x, anchor.y + gap]);
-    this.actor.set_position(Math.round(x), Math.round(y));
+    this.actor.set_position(onPixels(this.actor, x), onPixels(this.actor, y));
   }
 
   private get away(): [number, number] {

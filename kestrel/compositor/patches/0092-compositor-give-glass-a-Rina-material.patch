@@ -11,13 +11,13 @@ one source.
 
 App glass bends through the outline of its glass region, rounded where
 it meets the window's rounded corners and flat along edges against the
-screen edge. It copies what is behind it, blurred only when frosted,
-and keeps the finished glass at full size until something behind it
+screen edge. It copies what is behind it, blurred as far as it is
+frosted, and keeps the finished glass at full size until something behind it
 changes, so every frame reads one texel per pixel. Around a sheet the
 window culls nothing within the bevel's reach of its glass, since the
 bevel bends in what lies under the sheet's edge. Rina that blurs only
-the wallpaper reads a third frosted wallpaper, the wallpaper unblurred
-at half size, through the bevel.
+the wallpaper reads a third frosted wallpaper, the wallpaper at half
+size blurred as far as the glass is frosted, through the bevel.
 
 Apps hear Rina as its own material, draw their own tint over it like
 over Luca and can ask for it. The shell hears when an app asks for it
@@ -38,20 +38,20 @@ Upstream-Status: luft-only Kestrel's Rina material
  src/compositor/meta-background-effect.c       | 202 +++++----
  src/compositor/meta-background-geometry.c     |  78 ++++
  src/compositor/meta-background-rina.c         | 225 ++++++++++
- src/compositor/meta-background-wallpaper.c    |  60 ++-
+ src/compositor/meta-background-wallpaper.c    |  50 ++-
  src/compositor/meta-glass.h                   |   3 +
  src/meson.build                               |   1 +
  src/meta/compositor.h                         |  15 +
  src/wayland/meta-wayland-kestrel-glass.c      |  14 +-
  src/wayland/protocol/kestrel-glass-v1.xml     |  20 +-
- 19 files changed, 1105 insertions(+), 139 deletions(-)
+ 19 files changed, 1095 insertions(+), 139 deletions(-)
  create mode 100644 clutter/clutter/clutter-blur-rina.c
  create mode 100644 clutter/clutter/clutter-blur-rina.h
  create mode 100644 src/compositor/meta-background-rina.c
 
 diff --git a/clutter/clutter/clutter-blur-rina.c b/clutter/clutter/clutter-blur-rina.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..75107732d7a8466d1dfed26433a02384c51ce1cc
+index 0000000000000000000000000000000000000000..375111fe7dbfab7cfd1741fd257c646a12c50e04
 --- /dev/null
 +++ b/clutter/clutter/clutter-blur-rina.c
 @@ -0,0 +1,386 @@
@@ -236,7 +236,7 @@ index 0000000000000000000000000000000000000000..75107732d7a8466d1dfed26433a02384
 +"  vec2 fringe = rina_fringe(rina_lens, rina_edge.y) + rina_fringe(rina_inner.xyz, rina_inner_bevel) * rina_inner.w;\n"
 +"  if (dot(fringe, fringe) * rina * rina >= RINA_SPLIT * RINA_SPLIT)\n"
 +"    color.rb = mix(color.rb, vec2(rina_sharp(at - fringe).r, rina_sharp(at + fringe).b), RINA_FRINGE_SHARE);\n"
-+"  return rina_frost > 0.0 ? mix(color, rina_sample(at), rina_frost) : color;\n"
++"  return rina_frost > 0.0 ? rina_sample(at) : color;\n"
 +"}\n"
 +"vec3 rina_glint (vec3 color, float line_at, float bevel_at, float bevel, vec2 normal, float shine) {\n"
 +"  float facing = pow(max(max(dot(normal, RINA_LIGHT), 0.0), RINA_ECHO * max(dot(normal, -RINA_LIGHT), 0.0)), RINA_FOCUS);\n"
@@ -443,7 +443,7 @@ index 0000000000000000000000000000000000000000..75107732d7a8466d1dfed26433a02384
 +}
 diff --git a/clutter/clutter/clutter-blur-rina.h b/clutter/clutter/clutter-blur-rina.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..899a6e094fc8518eb9d90b2eed2d39af27926760
+index 0000000000000000000000000000000000000000..2e58c4b9d8dab4d82ddb660f43db74109075c067
 --- /dev/null
 +++ b/clutter/clutter/clutter-blur-rina.h
 @@ -0,0 +1,81 @@
@@ -487,7 +487,7 @@ index 0000000000000000000000000000000000000000..899a6e094fc8518eb9d90b2eed2d39af
 + * @radii: its corner radii, top left, top right, bottom right and bottom left
 + * @open: which edges, left, top, right and bottom, face open space rather
 + *   than the screen edge, 1 or 0
-+ * @frost: how much of the blur in layer 0 covers the clear picture
++ * @frost: how frosted the glass is; above 0 it shows the blur in layer 0 instead of the clear picture
 + * @frosted: where the blur lies in layer 0
 + * @sharp: where the clear picture lies in %CLUTTER_BLUR_RINA_SHARP_LAYER
 + */
@@ -616,7 +616,7 @@ index 21314351463ef393b523caca13cb618b082584ac..c172e6fee5d3ffd68a272789b7bc690b
 +
 +float meta_compositor_get_rina_frost (MetaCompositor *compositor);
 diff --git a/src/compositor/compositor.c b/src/compositor/compositor.c
-index 04f81917f65277021c4c771440691ec9ad531402..4d7b5500d4709d3887fe67d48a94fe59766b6e01 100644
+index 04f81917f65277021c4c771440691ec9ad531402..b67fa7f0e8a94af44de21675c40ab022ae9b6c00 100644
 --- a/src/compositor/compositor.c
 +++ b/src/compositor/compositor.c
 @@ -151,7 +151,7 @@ typedef struct _MetaCompositorPrivate
@@ -653,8 +653,8 @@ index 04f81917f65277021c4c771440691ec9ad531402..4d7b5500d4709d3887fe67d48a94fe59
 +/**
 + * meta_compositor_set_rina_frost:
 + * @compositor: a #MetaCompositor
-+ * @frost: how much Luca's blur covers the clear picture of Rina glass, from
-+ *   0 to 1
++ * @frost: how frosted Rina glass is, from 0, clear, to 1, blurred as much
++ *   as Luca
 + */
 +void
 +meta_compositor_set_rina_frost (MetaCompositor *compositor,
@@ -875,7 +875,7 @@ index 724ab4c7fafadf112f992bd6f1ea538c7adb2fc4..078ecd4ae22bac2096c4135f65ab9b64
  
    return reach;
 diff --git a/src/compositor/meta-background-effect.c b/src/compositor/meta-background-effect.c
-index 0ab5f3ddb72bf977f5269b58d5ce5f8be09cc64e..936f1080190fe7e80a7dde0b0574184880b8e0a6 100644
+index 0ab5f3ddb72bf977f5269b58d5ce5f8be09cc64e..708a716b33b7f7b4ba3b6245bbf069742344f028 100644
 --- a/src/compositor/meta-background-effect.c
 +++ b/src/compositor/meta-background-effect.c
 @@ -126,28 +126,48 @@ apply_source_corners (const MetaBackgroundPaint *paint,
@@ -903,7 +903,7 @@ index 0ab5f3ddb72bf977f5269b58d5ce5f8be09cc64e..936f1080190fe7e80a7dde0b05741848
 -                                                      paint->radius,
 -                                                      1.f, 0.f,
 -                                                      paint->opacity);
-+                                                      rina && paint->rina.frost <= 0.f ? 0.f : paint->radius,
++                                                      rina ? paint->radius * paint->rina.frost : paint->radius,
 +                                                      1.f, 0.f, opacity);
 +  if (!blur_node)
 +    return NULL;
@@ -1249,7 +1249,7 @@ index 992c9db6d5c1b1fbcd528ca695338cbd4e4f2959..d8caf0171ac6eb339c2547447e2869d8
 +}
 diff --git a/src/compositor/meta-background-rina.c b/src/compositor/meta-background-rina.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..8b344129cee5dc5d9f195df962b05bf0e9e84969
+index 0000000000000000000000000000000000000000..cdfcd4eb758b464cfecaa4f5a552a62934f31d9e
 --- /dev/null
 +++ b/src/compositor/meta-background-rina.c
 @@ -0,0 +1,225 @@
@@ -1450,7 +1450,7 @@ index 0000000000000000000000000000000000000000..8b344129cee5dc5d9f195df962b05bf0
 +  float reach = clutter_blur_rina_get_reach (extents.width, extents.height);
 +
 +  if (meta_compositor_get_rina_frost (blur->compositor) > 0.f)
-+    reach += clutter_blur_node_get_reach (blur_radius * scale) / scale;
++    reach += clutter_blur_node_get_reach (blur_radius * meta_compositor_get_rina_frost (blur->compositor) * scale) / scale;
 +
 +  return (int) ceilf (reach) + 1;
 +}
@@ -1479,10 +1479,10 @@ index 0000000000000000000000000000000000000000..8b344129cee5dc5d9f195df962b05bf0
 +  return meta_background_area_in_source (paint, grown);
 +}
 diff --git a/src/compositor/meta-background-wallpaper.c b/src/compositor/meta-background-wallpaper.c
-index f5de599f915959a28bffa23193e4f0f6f81b8bda..06b0111e348eac86f9e3f0937e6962f5ec12b929 100644
+index f5de599f915959a28bffa23193e4f0f6f81b8bda..68dc5f2888944b47155fffd5cf997fddd6f80399 100644
 --- a/src/compositor/meta-background-wallpaper.c
 +++ b/src/compositor/meta-background-wallpaper.c
-@@ -82,12 +82,42 @@ meta_background_add_glass_effect (const MetaBackgroundPaint *paint,
+@@ -82,12 +82,32 @@ meta_background_add_glass_effect (const MetaBackgroundPaint *paint,
      }
  }
  
@@ -1490,26 +1490,17 @@ index f5de599f915959a28bffa23193e4f0f6f81b8bda..06b0111e348eac86f9e3f0937e6962f5
 +add_rina_piece (MetaBackgroundPaint     *paint,
 +                CoglPipeline            *pipeline,
 +                CoglTexture             *clear,
-+                unsigned int             index,
 +                const graphene_matrix_t *to_framebuffer,
 +                const MtkRectangle      *area)
 +{
 +  static const ClutterBlurRinaSource whole = { { 1.f, 1.f }, { 0.f, 0.f, 1.f, 1.f } };
-+  CoglTexture *blurred = NULL;
-+  MtkRectangle blurred_area;
 +  graphene_point_t zero, one;
-+
-+  if (paint->rina.frost > 0.f)
-+    blurred = meta_compositor_get_frosted_wallpaper (paint->compositor, META_WALLPAPER_FROST_BLURRED,
-+                                                     index, &blurred_area);
-+  if (blurred)
-+    cogl_pipeline_set_layer_texture (pipeline, 0, blurred);
 +
 +  graphene_matrix_transform_point (to_framebuffer, &GRAPHENE_POINT_INIT (area->x, area->y), &zero);
 +  graphene_matrix_transform_point (to_framebuffer,
 +                                   &GRAPHENE_POINT_INIT (area->x + area->width, area->y + area->height),
 +                                   &one);
-+  meta_background_add_rina (paint, pipeline, clear, &whole, blurred ? &whole : NULL, &zero, &one);
++  meta_background_add_rina (paint, pipeline, clear, &whole, NULL, &zero, &one);
 +}
 +
  static CoglPipeline *
@@ -1518,7 +1509,6 @@ index f5de599f915959a28bffa23193e4f0f6f81b8bda..06b0111e348eac86f9e3f0937e6962f5
 -                       const graphene_rect_t *piece)
 +create_piece_pipeline (MetaBackgroundPaint     *paint,
 +                       CoglTexture             *texture,
-+                       unsigned int             index,
 +                       const graphene_matrix_t *to_framebuffer,
 +                       const MtkRectangle      *area,
 +                       const graphene_rect_t   *piece)
@@ -1528,12 +1518,12 @@ index f5de599f915959a28bffa23193e4f0f6f81b8bda..06b0111e348eac86f9e3f0937e6962f5
    float alpha = paint->opacity / 255.f;
    CoglColor color;
  
-@@ -97,8 +127,12 @@ create_piece_pipeline (MetaBackgroundPaint   *paint,
+@@ -97,8 +117,12 @@ create_piece_pipeline (MetaBackgroundPaint   *paint,
                                     COGL_PIPELINE_FILTER_LINEAR);
    cogl_pipeline_set_layer_wrap_mode (pipeline, 0,
                                       COGL_PIPELINE_WRAP_MODE_CLAMP_TO_EDGE);
 +  if (rina)
-+    add_rina_piece (paint, pipeline, texture, index, to_framebuffer, area);
++    add_rina_piece (paint, pipeline, texture, to_framebuffer, area);
    meta_background_add_glass_effect (paint, pipeline);
    meta_background_apply_corners (paint, pipeline, piece);
 +  if (rina)
@@ -1541,7 +1531,7 @@ index f5de599f915959a28bffa23193e4f0f6f81b8bda..06b0111e348eac86f9e3f0937e6962f5
    cogl_color_init_from_4f (&color, alpha, alpha, alpha, alpha);
    cogl_pipeline_set_color (pipeline, &color);
    return pipeline;
-@@ -135,8 +169,21 @@ add_piece_rectangle (ClutterPaintNode        *node,
+@@ -135,8 +159,21 @@ add_piece_rectangle (ClutterPaintNode        *node,
  static MetaWallpaperFrost
  frost_of (MetaGlassMaterial material)
  {
@@ -1565,7 +1555,7 @@ index f5de599f915959a28bffa23193e4f0f6f81b8bda..06b0111e348eac86f9e3f0937e6962f5
  }
  
  gboolean
-@@ -147,6 +194,7 @@ meta_background_shows_wallpaper (MetaCompositor    *compositor,
+@@ -147,6 +184,7 @@ meta_background_shows_wallpaper (MetaCompositor    *compositor,
  
    return material != META_GLASS_MATERIAL_LIVE &&
      material != META_GLASS_MATERIAL_NIKO &&
@@ -1573,12 +1563,12 @@ index f5de599f915959a28bffa23193e4f0f6f81b8bda..06b0111e348eac86f9e3f0937e6962f5
      meta_compositor_get_frosted_wallpaper (compositor, frost_of (material), 0, &area);
  }
  
-@@ -171,7 +219,7 @@ meta_background_paint_wallpaper (MetaBackgroundPaint *paint,
+@@ -171,7 +209,7 @@ meta_background_paint_wallpaper (MetaBackgroundPaint *paint,
        int j;
  
        graphene_matrix_transform_bounds (&to_framebuffer, &piece, &piece);
 -      pipeline = create_piece_pipeline (paint, texture, &piece);
-+      pipeline = create_piece_pipeline (paint, texture, i, &to_framebuffer, &area, &piece);
++      pipeline = create_piece_pipeline (paint, texture, &to_framebuffer, &area, &piece);
        node = clutter_pipeline_node_new (pipeline);
        clutter_paint_node_set_static_name (node, "MetaBackgroundBlur (wallpaper)");
  
@@ -1614,7 +1604,7 @@ index eee5ab8531b16694e68ea1d26da346e0de81ec9e..62ee4305f7c0d1636909845f9c514988
    'compositor/meta-glass.h',
    'compositor/meta-background.c',
 diff --git a/src/meta/compositor.h b/src/meta/compositor.h
-index 1e29fb506a3153e0133e11da211818011bdbacca..c8ff52ce8693dce6b97c1fb9251b44201139495d 100644
+index 1e29fb506a3153e0133e11da211818011bdbacca..c2519be57d79737d2e328dd445670cfc0d11f514 100644
 --- a/src/meta/compositor.h
 +++ b/src/meta/compositor.h
 @@ -126,12 +126,17 @@ void meta_compositor_get_background_blur_params (MetaCompositor *compositor,
@@ -1639,8 +1629,8 @@ index 1e29fb506a3153e0133e11da211818011bdbacca..c8ff52ce8693dce6b97c1fb9251b4420
   * @META_WALLPAPER_FROST_BLURRED: the wallpaper blurred like Luca glass
   * @META_WALLPAPER_FROST_WIDE: the wallpaper blurred so wide that only its
   *   colours are left, for Maris
-+ * @META_WALLPAPER_FROST_CLEAR: the wallpaper unblurred at half size, for
-+ *   Rina
++ * @META_WALLPAPER_FROST_CLEAR: the wallpaper at half size, blurred as much
++ *   as Rina glass is frosted
   */
  typedef enum
  {

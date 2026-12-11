@@ -561,7 +561,7 @@ set_rina (ShellBlurEffect             *self,
     .scale = self->scale,
     .size = { size[0], size[1] },
     .radii = { self->corner_radius, self->corner_radius, self->corner_radius, self->corner_radius },
-    .frost = self->frost,
+    .frost = self->style == SHELL_BLUR_STYLE_RINA ? self->frost : 0.f,
     .frosted = *frosted,
     .sharp = *sharp,
   };
@@ -700,9 +700,17 @@ show_result_area (ShellBlurEffect *self)
 }
 
 static float
+blur_radius (ShellBlurEffect *self)
+{
+  return is_rina (self->style) ? self->radius * self->frost : self->radius;
+}
+
+static float
 blur_reach (ShellBlurEffect *self)
 {
-  return is_rina (self->style) ? 1.f : ceilf (1.5f * self->radius);
+  float reach = ceilf (1.5f * blur_radius (self));
+
+  return is_rina (self->style) ? MAX (reach, 1.f) : reach;
 }
 
 static void
@@ -909,7 +917,7 @@ create_blur_nodes (ShellBlurEffect  *self,
   clutter_paint_node_add_child (node, brightness_node);
   add_shown_rectangle (self, brightness_node);
 
-  blur_node = clutter_blur_node_new (self->tex_width, self->tex_height, self->radius);
+  blur_node = clutter_blur_node_new (self->tex_width, self->tex_height, blur_radius (self));
   clutter_paint_node_set_static_name (blur_node, "ShellBlurEffect (blur)");
   clutter_paint_node_add_child (brightness_node, blur_node);
   clutter_paint_node_add_rectangle (blur_node,
@@ -1111,12 +1119,13 @@ wallpaper_frost (ShellBlurStyle style)
     {
     case SHELL_BLUR_STYLE_MARIS:
       return META_WALLPAPER_FROST_WIDE;
+    case SHELL_BLUR_STYLE_RINA_WALLPAPER:
+      return META_WALLPAPER_FROST_CLEAR;
     case SHELL_BLUR_STYLE_LUCA:
     case SHELL_BLUR_STYLE_WALLPAPER:
     case SHELL_BLUR_STYLE_NIKO:
     case SHELL_BLUR_STYLE_NIKO_WALLPAPER:
     case SHELL_BLUR_STYLE_RINA:
-    case SHELL_BLUR_STYLE_RINA_WALLPAPER:
       break;
     }
 
@@ -1382,8 +1391,7 @@ set_frost (ShellBlurEffect *self,
   if (self->frost == frost)
     return;
 
-  if ((self->frost > 0.f) != (frost > 0.f))
-    self->cache_flags &= ~BLUR_APPLIED;
+  self->cache_flags &= ~BLUR_APPLIED;
   self->frost = frost;
   if (self->actor)
     clutter_effect_queue_repaint (CLUTTER_EFFECT (self));

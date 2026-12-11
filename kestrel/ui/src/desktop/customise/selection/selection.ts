@@ -8,6 +8,8 @@ import { areaOf, Rings, type Outline } from './rings.js';
 
 export { areaOf, type Outline } from './rings.js';
 export type Shown = 'hovered' | 'selected' | null;
+/** Where it was clicked to pick it, or null when it was picked some other way, such as from Settings. */
+export type At = [number, number] | null;
 
 /** What a press on an editable thing does while the pointer moves, once it's clearly a drag. */
 export interface Gesture {
@@ -26,10 +28,12 @@ export interface Editable {
   readonly cursor: Clutter.CursorType;
   outlines(): Outline[];
   hit(x: number, y: number, source: Clutter.Actor | null): boolean;
-  options(): Options | null;
+  options(at: At): Options | null;
+  /** Which part of it a click picks, when its parts have options of their own. */
+  part?(at: At): string;
   /** What a click does instead of picking it out. */
   click?(): void;
-  anchor?(x: number, y: number): Area;
+  anchor?(at: At): Area;
   grab?(x: number, y: number, source: Clutter.Actor | null): Gesture | null;
   scroll?(step: 1 | -1): void;
   show?(shown: Shown): void;
@@ -69,7 +73,8 @@ export class Selection {
   private press: Press | null = null;
   private popover: Popover | null = null;
   private options: Options | null = null;
-  private pressPoint: [number, number] = [0, 0];
+  private pickedAt: At = null;
+  private part = '';
   private scrolled = 0;
 
   constructor(private readonly editables: readonly Editable[], private readonly host: SelectionHost) {}
@@ -117,7 +122,6 @@ export class Selection {
     const press = this.press;
     this.press = null;
     if (!press) return;
-    this.pressPoint = [x, y];
     if (press.dragging) {
       press.gesture!.end(x, y);
       this.host.cursor.set_cursor_type(press.editable.cursor);
@@ -128,7 +132,7 @@ export class Selection {
       this.select(null);
       return;
     }
-    if (!press.dragging || press.editable === this.picked) this.select(press.editable);
+    if (!press.dragging || press.editable === this.picked) this.select(press.editable, [x, y]);
   }
 
   /** Scrolls what's under the pointer a step up or down, gathering smooth scrolling into steps. */
@@ -163,18 +167,23 @@ export class Selection {
     this.paintRings();
   }
 
-  select(editable: Editable | null): void {
-    if (editable === this.picked) {
+  select(editable: Editable | null, at: At = null): void {
+    const part = editable?.part?.(at) ?? '';
+    this.pickedAt = at;
+    if (editable === this.picked && part === this.part) {
       this.place();
       return;
     }
     const before = this.picked;
     this.picked = editable;
-    before?.show?.(before === this.hovered ? 'hovered' : null);
-    editable?.show?.('selected');
+    this.part = part;
+    if (before !== editable) {
+      before?.show?.(before === this.hovered ? 'hovered' : null);
+      editable?.show?.('selected');
+    }
     this.popover?.close();
     this.popover = null;
-    this.options = editable?.options() ?? null;
+    this.options = editable?.options(at) ?? null;
     if (this.options) {
       this.popover = new Popover(this.options.actor);
       this.host.controls.add_child(this.popover.actor);
@@ -187,7 +196,7 @@ export class Selection {
   place(): void {
     this.paintRings();
     if (!this.popover || !this.picked) return;
-    const anchor = this.picked.anchor?.(...this.pressPoint) ?? union(this.picked.outlines().map(areaOf));
+    const anchor = this.picked.anchor?.(this.pickedAt) ?? union(this.picked.outlines().map(areaOf));
     if (!anchor) return;
     const beside = this.host.beside(anchor);
     this.popover.place(this.host.toScreen(beside?.anchor ?? anchor), this.host.room(), beside?.side);

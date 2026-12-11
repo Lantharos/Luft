@@ -403,7 +403,6 @@ customise-colour = Colour
 customise-pure-black = Pure black
 # Style that switches between light and dark on a schedule.
 customise-auto = Auto
-customise-app-icons = App icons
 customise-schedule-sunset = Sunset to sunrise
 customise-schedule-custom = Set hours
 customise-dark-from = Dark from

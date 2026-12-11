@@ -2,13 +2,13 @@ import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import { appIcons } from '../../../appearance/icons/appIcons.js';
-import type { IconStyle } from '../../../appearance/icons/paint.js';
-import { namedChoice } from '../../../auth/lockScreen/editor/pages/tiles.js';
-import { t } from '../../../shared/i18n/index.js';
-import { KESTREL, settingsOf } from '../look/settings.js';
-import { SwitchRow } from '../rows.js';
-import { fill, swatch } from './accents.js';
+import { appIcons } from '../../../../appearance/icons/appIcons.js';
+import type { IconStyle } from '../../../../appearance/icons/paint.js';
+import { choice } from '../../../../auth/lockScreen/editor/pages/tiles.js';
+import { t } from '../../../../shared/i18n/index.js';
+import { fill, swatch } from '../../colour/accents.js';
+import { KESTREL, settingsOf } from '../../look/settings.js';
+import { SwitchRow } from '../../rows.js';
 
 const STYLES: IconStyle[] = ['default', 'tinted', 'clear', 'monochrome'];
 const STYLE_NAMES: Record<IconStyle, string> = {
@@ -30,7 +30,7 @@ function sampleApps(): Shell.App[] {
 
 /** How app icons are drawn, the colour tinted icons take, and whether other apps take on Luft's colours too. */
 export class AppIconChoices {
-  readonly actor = new St.BoxLayout({ style_class: 'kestrel-customise-colour-group', orientation: Clutter.Orientation.VERTICAL });
+  readonly actor = new St.BoxLayout({ style_class: 'kestrel-customise-options', orientation: Clutter.Orientation.VERTICAL });
   private readonly settings = settingsOf(KESTREL);
   private readonly styles = new Map<IconStyle, [St.Button, St.BoxLayout]>();
   private readonly tints = new St.BoxLayout({ style_class: 'kestrel-customise-swatches' });
@@ -38,11 +38,12 @@ export class AppIconChoices {
   private readonly accentTint = new St.Bin();
   private readonly matchApps = new SwitchRow(t('customise-match-apps'), () => this.settings.get_boolean('theme-apps'), on => this.settings.set_boolean('theme-apps', on));
 
-  constructor() {
+  constructor(private readonly accent: () => string) {
     const row = new St.BoxLayout({ style_class: 'kestrel-customise-choices' });
     for (const style of STYLES) {
       const icons = new St.BoxLayout({ style_class: 'kestrel-customise-icon-sample' });
-      const button = namedChoice(icons, t(STYLE_NAMES[style]));
+      const button = choice(icons);
+      button.accessible_name = t(STYLE_NAMES[style]);
       button.connect('clicked', () => this.settings.set_string('app-icon-style', style));
       this.styles.set(style, [button, icons]);
       row.add_child(button);
@@ -67,13 +68,13 @@ export class AppIconChoices {
     }
   }
 
-  sync(accent: string): void {
+  sync(): void {
     const style = this.settings.get_string('app-icon-style');
     for (const [shown, [button]] of this.styles) button.checked = shown === style;
     this.tints.visible = style === 'tinted';
     const tint = this.settings.get_string('app-icon-tint');
     for (const [value, button] of this.tintButtons) button.checked = value === tint;
-    this.accentTint.set_child(fill(accent));
+    this.accentTint.set_child(fill(this.accent()));
     this.matchApps.sync();
   }
 }

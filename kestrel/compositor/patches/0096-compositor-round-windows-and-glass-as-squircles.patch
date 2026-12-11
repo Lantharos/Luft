@@ -30,7 +30,7 @@ Upstream-Status: luft-only Kestrel's window shape
  create mode 100644 clutter/clutter/clutter-rounded-corner.h
 
 diff --git a/clutter/clutter/clutter-blur-rina.c b/clutter/clutter/clutter-blur-rina.c
-index 75107732d7a8466d1dfed26433a02384c51ce1cc..2a66bc1c5bf38fa064ec0e6137a8b3bdde9cf708 100644
+index 375111fe7dbfab7cfd1741fd257c646a12c50e04..5d074c9a983d3f1ebca46b0f22b3a8e451246d11 100644
 --- a/clutter/clutter/clutter-blur-rina.c
 +++ b/clutter/clutter/clutter-blur-rina.c
 @@ -38,6 +38,7 @@

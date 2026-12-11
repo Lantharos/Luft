@@ -6,6 +6,7 @@ import type { Monitor } from '../../../../core/stage/layout.js';
 import { t } from '../../../../shared/i18n/index.js';
 import { glide } from '../../../../shared/motion/motion.js';
 import { watchTaskbarShapes } from '../../../panel/islands/shapes.js';
+import type { Island } from '../../../panel/islands/islandSet.js';
 import type { PanelSet } from '../../../panel/panels.js';
 import { taskbarArrangement } from '../../../panel/preferences/arrangement.js';
 import { scaleFactor } from '../../../widgets/core/sizes.js';
@@ -13,8 +14,9 @@ import { deskBox } from '../../lift/lift.js';
 import { KESTREL, settingsOf } from '../../look/settings.js';
 import { Choices, column, footer, miniScreen, SCREEN, shape } from '../../pictures.js';
 import { moreButton, textButton } from '../../rows.js';
-import { areaOf, union, type Beside, type Editable, type Gesture, type Options, type Outline, type Shown } from '../../selection/selection.js';
+import { areaOf, union, type At, type Beside, type Editable, type Gesture, type Options, type Outline, type Shown } from '../../selection/selection.js';
 import type { Area } from '../../toolbar.js';
+import { AppIconChoices } from './appIconChoices.js';
 import { Arranging } from './arranging.js';
 
 const SIZES = { min: 40, max: 56 };
@@ -60,7 +62,7 @@ export class TaskbarEditable implements Editable {
   private picked = false;
 
   constructor(private readonly panels: PanelSet, private readonly monitor: Monitor, layer: St.Widget, announcer: St.Widget,
-    private readonly more: () => void) {
+    private readonly accent: () => string, private readonly more: () => void) {
     this.arranging = new Arranging(panels, monitor, layer, announcer);
     this.handle.add_child(this.pill);
     const unwatch = watchTaskbarShapes(() => this.placeHandle());
@@ -83,13 +85,31 @@ export class TaskbarEditable implements Editable {
     return { anchor: { ...area, x: bar.x, width: bar.width }, side: this.edge === 'left' ? 'right' : 'left' };
   }
 
-  anchor(x: number, y: number): Area {
-    const islands = this.outlines().map(areaOf);
-    return islands.find(island => x >= island.x && x < island.x + island.width && y >= island.y && y < island.y + island.height) ?? union(islands)!;
+  private island(at: At): Island {
+    const islands = this.shownIslands();
+    if (!at) return islands.find(island => island.elements.includes('dock')) ?? islands[0];
+    const [x, y] = at;
+    const away = ({ actor }: Island) => {
+      const box = deskBox(actor);
+      return Math.hypot(Math.max(box.x - x, 0, x - box.x - box.width), Math.max(box.y - y, 0, y - box.y - box.height));
+    };
+    return islands.reduce((nearest, island) => away(island) < away(nearest) ? island : nearest);
+  }
+
+  anchor(at: At): Area {
+    return deskBox(this.island(at).actor);
+  }
+
+  part(at: At): string {
+    return this.island(at).elements.includes('dock') ? 'apps' : '';
+  }
+
+  private shownIslands(): Island[] {
+    return this.panels.primary.islandSet.islands.filter(island => island.actor.mapped);
   }
 
   outlines(): Outline[] {
-    return this.panels.primary.islandSet.islands.filter(island => island.actor.mapped)
+    return this.shownIslands()
       .map(island => ({ of: island.actor, radius: island.actor.get_theme_node().get_border_radius(St.Corner.TOPLEFT) / scaleFactor() }));
   }
 
@@ -207,18 +227,21 @@ export class TaskbarEditable implements Editable {
     return distances.reduce((nearest, next) => next[1] < nearest[1] ? next : nearest)[0];
   }
 
-  options(): Options {
+  options(at: At): Options {
     const styles = new Choices<Style>(STYLES.map(([style, drawn, name]) => [style, miniScreen(...drawn()), t(name)]),
       style => this.settings.set_string('taskbar-style', style));
     const looks = new Choices<Look>((Object.entries(LOOKS) as [Look, string][]).map(([look, name]) => [look, lookPicture(look), t(name)]),
       look => this.settings.set_string('taskbar-look', look));
+    const icons = this.part(at) === 'apps' ? new AppIconChoices(this.accent) : null;
     const sync = () => {
       styles.sync(this.settings.get_string('taskbar-style') as Style);
       looks.sync(this.settings.get_string('taskbar-look') as Look);
+      icons?.sync();
     };
     sync();
     const reset = textButton(t('customise-taskbar-reset'), () => this.arranging.resetToDefault());
-    return { actor: column(styles.actor, looks.actor, footer(reset, moreButton(this.more))), sync };
+    const rows = [styles.actor, looks.actor, ...icons ? [icons.actor] : [], footer(reset, moreButton(this.more))];
+    return { actor: column(...rows), sync };
   }
 
   sync(): void {

@@ -45,19 +45,26 @@ export class LiveWindow implements Editable {
 
   private standIn(): void {
     const app = Shell.AppSystem.get_default().lookup_app(STAND_IN);
-    if (app?.state !== Shell.AppState.STOPPED) return;
-    this.standingIn = true;
+    if (!app) return;
+    const [running] = app.get_windows();
+    if (running) {
+      this.follow(running);
+      return;
+    }
+    this.standingIn = app.state === Shell.AppState.STOPPED;
     const watching = app.connect('windows-changed', () => {
       const [window] = app.get_windows();
       if (!window) return;
       app.disconnect(watching);
-      const source = window.get_compositor_private() as Meta.WindowActor;
-      Main.wm.skipNextEffect(source);
-      source.opacity = 0;
-      if (this.closed) window.delete(global.get_current_time());
-      else this.follow(window);
+      if (this.standingIn) {
+        const source = window.get_compositor_private() as Meta.WindowActor;
+        Main.wm.skipNextEffect(source);
+        source.opacity = 0;
+      }
+      if (this.closed && this.standingIn) window.delete(global.get_current_time());
+      else if (!this.closed) this.follow(window);
     });
-    openSettings();
+    if (this.standingIn) openSettings();
   }
 
   private follow(window: Meta.Window): void {

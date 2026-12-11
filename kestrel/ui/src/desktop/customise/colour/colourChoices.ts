@@ -16,17 +16,19 @@ export interface ColourSource {
   watch(changed: () => void): () => void;
 }
 
-/** Light, dark or switching between them on a schedule, and the accent everything is drawn with, with the rest behind More…. */
+/** Light, dark or switching between them on a schedule, with the schedule behind More…, and the accent everything is drawn with. */
 export class ColourChoices implements Options {
   readonly actor = new St.BoxLayout({ style_class: 'kestrel-customise-options', orientation: Clutter.Orientation.VERTICAL });
   private readonly tiles = (['light', 'dark', 'black', 'auto'] as const).map(style => new StyleTile(style));
   private readonly accents: AccentChoices;
+  private readonly schedule: St.BoxLayout;
 
   constructor(private readonly source: ColourSource, more: () => void) {
     const styles = new St.BoxLayout({ style_class: 'kestrel-customise-choices' });
     for (const tile of this.tiles) styles.add_child(tile.button);
     this.accents = new AccentChoices(() => source.wallpaperColors(), () => source.accent());
-    for (const part of [styles, this.accents.actor, footer(moreButton(more))]) this.actor.add_child(part);
+    this.schedule = footer(moreButton(more));
+    for (const part of [styles, this.accents.actor, this.schedule]) this.actor.add_child(part);
     this.sync();
   }
 
@@ -36,5 +38,6 @@ export class ColourChoices implements Options {
     const colors = this.source.styleColors();
     if (colors) for (const tile of this.tiles) tile.paint(colors);
     this.accents.sync();
+    this.schedule.visible = style === 'auto';
   }
 }

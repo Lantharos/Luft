@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import { t } from '../../../../shared/i18n/index.js';
@@ -34,7 +35,7 @@ export class CursorSample implements Editable {
   private shownSize = 0;
 
   constructor(private readonly window: LiveWindow, private readonly library: () => void) {
-    window.actor.bind_property('visible', this.actor, 'visible', 0);
+    window.actor.bind_property('visible', this.actor, 'visible', GObject.BindingFlags.SYNC_CREATE);
     window.actor.connectObject('notify::allocation', () => this.place(), this.actor);
     this.sync();
   }

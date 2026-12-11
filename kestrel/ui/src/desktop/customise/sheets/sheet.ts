@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import { styleSurface } from '../../../appearance/glass/kestrelGlass.js';
+import { onPixels } from '../../../shared/display/graphics.js';
 import { animateActor, Curve, Duration, Spring, stillMotion } from '../../../shared/motion/motion.js';
 import { scaleFactor } from '../../widgets/core/sizes.js';
 import type { Area } from '../toolbar.js';
@@ -42,7 +43,7 @@ export class Sheet {
     if (this.fitted) this.actor.height = -1;
     const height = Math.round(this.fitted ? Math.min(this.actor.get_preferred_height(width)[1], tallest) : tallest);
     this.actor.set_size(Math.round(width), height);
-    this.actor.set_position(Math.round(room.x + (room.width - width) / 2), Math.round(room.y + (room.height - height) / 2));
+    this.actor.set_position(onPixels(this.actor, room.x + (room.width - width) / 2), onPixels(this.actor, room.y + (room.height - height) / 2));
   }
 
   open(): void {

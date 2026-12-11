@@ -6,22 +6,44 @@ import {centerOf, click} from '../lib/input/input.js';
 import {gjs, stop, waitForWindow} from '../lib/processes.js';
 import {capture} from '../lib/screenshots.js';
 import {settled} from '../lib/wait.js';
-import {cancel, closeSheet, deselect, eventually, inPopover, inSheet, open, openMore, popover, require} from './lib/editor.js';
+import {beside, cancel, closeSheet, deselect, drawnSharp, eventually, inPopover, inSheet, open, openMore, popover, require} from './lib/editor.js';
 
 const shell = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
 const glass = new Gio.Settings({schema_id: 'com.lantharos.kestrel.glass'});
 const glassKeys = ['taskbar', 'surfaces', 'windows', 'see-through', 'blurs'];
 const remembered = () => [...glassKeys.map(key => glass.get_string(key)), shell.get_string('gust-look'), shell.get_string('taskbar-look'), shell.get_boolean('taskbar-badges'), shell.get_boolean('gust-pin-new-apps'), shell.get_string('search-web-engine')].join();
 
-function beside(target: Clutter.Actor): boolean {
-  const [x, y] = target.get_transformed_position();
-  const [width, height] = target.get_transformed_size();
-  const [left, top] = popover()!.get_transformed_position();
-  const [across, down] = popover()!.get_transformed_size();
-  const reach = 24;
-  return left < x + width + reach && left + across > x - reach && top < y + height + reach && top + down > y - reach;
+
+const EDGE = 24;
+
+function centredOn(target: Clutter.Actor): boolean {
+  const [x] = target.get_transformed_position();
+  const [width] = target.get_transformed_size();
+  const [left] = popover()!.get_transformed_position();
+  const [across] = popover()!.get_transformed_size();
+  const atEdge = left <= EDGE || left + across >= global.stage.width - EDGE;
+  return atEdge || Math.abs(left + across / 2 - (x + width / 2)) <= 2;
 }
 
+async function eachIsland() {
+  click(inPopover('Bar')!);
+  await eventually(() => shell.get_string('taskbar-style') === 'bar', 'the taskbar can be one bar');
+  await settled();
+  const islands = existing('kestrel-panel').get_children().filter(child => child.name?.startsWith('kestrel-island-') && child.visible);
+  require(islands.length > 1, 'the taskbar has several islands to pick');
+  for (const island of islands) {
+    const [x, y] = island.get_transformed_position();
+    click([x + 3, y + island.get_transformed_size()[1] / 2]);
+    await eventually(() => inPopover('Solid') && centredOn(island), `the taskbar's popover opens centred on ${island.name}, the island clicked`);
+    await eventually(() => drawnSharp(popover()!), 'popovers draw at full size on whole pixels');
+  }
+  const [first] = islands;
+  const [x, y] = first.get_transformed_position();
+  const [width, height] = first.get_transformed_size();
+  click([x + width + 12, y + height / 2]);
+  await settled();
+  require(centredOn(first), "clicking the bar beside an island opens the popover centred on that island");
+}
 async function windowGlass() {
   const window = existing('kestrel-customise-window');
   click(centerOf(window));
@@ -51,6 +73,7 @@ async function taskbarMore() {
   await eventually(() => inPopover('Solid'), 'picking the taskbar offers where it sits and how it looks');
   await settled();
   require(beside(panel), "the taskbar's popover opens beside the taskbar");
+  await eachIsland();
   await capture('customise-taskbar');
   click(inPopover('Glass')!);
   await eventually(() => shell.get_string('taskbar-look') === 'glass', 'the taskbar can be made of glass');

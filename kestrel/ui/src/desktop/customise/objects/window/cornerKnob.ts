@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import { t } from '../../../../shared/i18n/index.js';
@@ -26,7 +27,7 @@ export class CornerKnob implements Editable {
     this.actor.add_child(new St.Widget({ style_class: 'kestrel-customise-knob-dot', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER }));
     this.actor.accessible_name = t('customise-corners');
     this.actor.visible = window.actor.visible;
-    window.actor.bind_property('visible', this.actor, 'visible', 0);
+    window.actor.bind_property('visible', this.actor, 'visible', GObject.BindingFlags.SYNC_CREATE);
     window.actor.connectObject('notify::allocation', () => this.place(), this.actor);
     this.place();
   }

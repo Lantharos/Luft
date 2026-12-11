@@ -13,6 +13,12 @@ export function pixelScale(actor: Clutter.Actor): number {
   return actor.get_real_resource_scale();
 }
 
+/** Rounds a stage position to the screen's own pixels, so what's drawn there stays sharp at fractional scales too. */
+export function onPixels(actor: Clutter.Actor, value: number): number {
+  const scale = pixelScale(actor);
+  return Math.round(value * scale) / scale;
+}
+
 export function iconPixels(size: number, scale: number): number {
   return Math.ceil(Math.fround(size * scale));
 }

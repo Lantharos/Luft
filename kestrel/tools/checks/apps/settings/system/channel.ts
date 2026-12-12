@@ -29,7 +29,7 @@ async function onUpdates(followed: string, stable: Published, use: (app: LuftApp
   await useChannel(followed, stable);
   const noGraphics = scratch('channel-pci');
   GLib.mkdir_with_parents(noGraphics, 0o700);
-  await withApp('settings', ['kestrel-settings:system'], async app => {
+  await withApp('settings', ['kestrel-settings:system/update-settings'], async app => {
     app.window.maximize();
     await eventually(() => app.window.is_maximized(), 'settings maximizes');
     await app.settle(() => true);

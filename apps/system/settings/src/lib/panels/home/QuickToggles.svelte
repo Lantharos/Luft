@@ -7,7 +7,7 @@
 	import { commands, type Bluetooth as BluetoothState } from '#lib/bindings.js';
 	import type { NetworkState } from '#lib/panels/connections/network/state.svelte.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
-	import QuickToggle from './QuickToggle.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 
 	interface Props {
 		connections: NetworkState;
@@ -26,24 +26,24 @@
 
 <div class="flex flex-wrap gap-3 *:flex-[1_1_180px]">
 	{#if wifi}
-		<QuickToggle icon={Wifi} label={t('settings-network-wifi')} on={wifi.enabled} disabled={!wifi.hardwareEnabled} onchange={(enabled) => commands.networkSetWifi({ enabled })} />
+		<ToggleTile icon={Wifi} title={t('settings-network-wifi')} checked={wifi.enabled} disabled={!wifi.hardwareEnabled} onchange={(enabled) => commands.networkSetWifi({ enabled })} />
 	{/if}
 	{#if adapter}
-		<QuickToggle
+		<ToggleTile
 			icon={Bluetooth}
-			label={t('settings-page-bluetooth')}
-			on={adapter.powered}
+			title={t('settings-page-bluetooth')}
+			checked={adapter.powered}
 			disabled={adapter.blocked}
 			onchange={(enabled) => commands.bluetoothSetPowered({ enabled })}
 		/>
 	{/if}
 	{#if nightLight}
-		<QuickToggle icon={Sun} label={t('settings-display-night-light')} on={night.values.enabled ?? false} onchange={(on) => night.set('enabled', on)} />
+		<ToggleTile icon={Sun} title={t('settings-display-night-light')} checked={night.values.enabled ?? false} onchange={(on) => night.set('enabled', on)} />
 	{/if}
-	<QuickToggle
+	<ToggleTile
 		icon={BellOff}
-		label={t('settings-home-do-not-disturb')}
-		on={!(notifications.values['show-banners'] ?? true)}
+		title={t('settings-home-do-not-disturb')}
+		checked={!(notifications.values['show-banners'] ?? true)}
 		onchange={(on) => notifications.set('show-banners', !on)}
 	/>
 </div>

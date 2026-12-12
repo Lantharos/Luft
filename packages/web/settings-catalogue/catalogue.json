@@ -541,7 +541,7 @@
 		},
 		{
 			"id": "updates.channel",
-			"page": "system",
+			"page": "system/update-settings",
 			"title": "settings-updates-channel",
 			"system": "update-channel",
 			"type": "choice",
@@ -552,7 +552,7 @@
 		},
 		{
 			"id": "updates.look",
-			"page": "system",
+			"page": "system/update-settings",
 			"title": "settings-updates-look",
 			"system": "update-schedule",
 			"type": "choice",
@@ -564,8 +564,8 @@
 		},
 		{
 			"id": "updates.download",
-			"page": "system",
-			"title": "settings-updates-background-label",
+			"page": "system/update-settings",
+			"title": "settings-updates-background",
 			"system": "download-updates",
 			"type": "switch"
 		},

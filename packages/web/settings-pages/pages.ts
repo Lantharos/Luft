@@ -39,7 +39,7 @@ export type SubpageId =
 	| 'security/remote-login'
 	| 'accounts/login'
 	| 'accounts/add'
-	| 'system/about';
+	| 'system/update-settings';
 
 export type PageId = PanelId | SubpageId;
 
@@ -96,7 +96,7 @@ export const PANEL_PAGES: Page<PanelId>[][] = [
 		page('apps', 'settings-page-apps', 'view-app-grid-symbolic'),
 		page('accounts', 'settings-page-accounts', 'system-users-symbolic', { keywords: ['settings-page-users', 'settings-page-accounts'] }),
 		page('language', 'settings-page-language', 'preferences-desktop-locale-symbolic', { keywords: ['settings-page-region', 'settings-page-datetime'] }),
-		page('system', 'settings-page-system', 'software-update-available-symbolic', { keywords: ['settings-page-updates'] })
+		page('system', 'settings-page-system', 'software-update-available-symbolic', { keywords: ['settings-page-updates', 'settings-page-about'] })
 	]
 ];
 
@@ -120,7 +120,7 @@ export const SUBPAGES: Page<SubpageId>[] = [
 	page('security/remote-login', 'settings-page-remote-login', 'utilities-terminal-symbolic'),
 	page('accounts/login', 'settings-page-login', 'system-lock-screen-symbolic'),
 	page('accounts/add', 'settings-page-add-account', 'list-add-symbolic'),
-	page('system/about', 'settings-page-about', 'help-about-symbolic')
+	page('system/update-settings', 'settings-page-update-settings', 'software-update-available-symbolic')
 ];
 
 export const PAGES: Page[] = [...PANEL_PAGES.flat(), ...SUBPAGES];

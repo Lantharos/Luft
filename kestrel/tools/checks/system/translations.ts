@@ -7,7 +7,7 @@ import {settled} from '../lib/wait.js';
 
 const SURFACES = ['gust', 'quick', 'notifications', 'emoji'] as const;
 const SETTINGS_PAGES = ['bluetooth', 'display', 'sound', 'power', 'input', 'windows', 'accessibility', 'apps', 'privacy', 'security',
-  'accounts', 'language', 'system', 'system/about', 'network'];
+  'accounts', 'language', 'system', 'system/update-settings', 'network'];
 
 export const timeout = 240000;
 

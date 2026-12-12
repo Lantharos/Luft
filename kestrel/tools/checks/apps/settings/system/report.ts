@@ -23,6 +23,7 @@ export async function checkReport() {
   try {
     await withApp('settings', ['kestrel-settings:system'], async app => {
       await app.settle(() => true);
+      app.click(await app.find({role: 'button', name: 'More'}));
       (await app.frame()).save('settings-system-report');
       app.click(await app.find({role: 'button', name: 'Report a problem'}));
       const opened = await eventually(() => readRecord(record), 'Report a problem opens the issue tracker in the default browser');

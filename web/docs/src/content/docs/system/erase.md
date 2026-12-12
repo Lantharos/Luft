@@ -13,7 +13,7 @@ asks:
 
 ## Erasing
 
-In Settings, open **System** and choose **Erase** next to **Erase everything**. Luft asks whether you're sure and for an administrator's password, then restarts, erases and restarts once more. A computer that asks for a passphrase when it starts asks for it one last time. It takes about a minute, longer on a drive that wasn't encrypted. Keep the computer plugged in.
+In Settings, open **System**, choose **More**, then **Erase** next to **Erase everything**. Luft asks whether you're sure and for an administrator's password, then restarts, erases and restarts once more. A computer that asks for a passphrase when it starts asks for it one last time. It takes about a minute, longer on a drive that wasn't encrypted. Keep the computer plugged in.
 
 Afterwards the computer [welcomes its next owner](/start/for-someone-else/#when-its-owner-starts-it) as if Luft had just been installed for them.
 

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { app } from '#lib/state/app.svelte.js';
-	import AboutPage from './about/AboutPage.svelte';
-	import UpdatesOverview from './updates/UpdatesOverview.svelte';
+	import SystemOverview from './overview/SystemOverview.svelte';
+	import UpdatesPage from './updates/UpdatesPage.svelte';
 </script>
 
-{#if app.section === 'about'}
-	<AboutPage onclose={() => (app.section = null)} />
+{#if app.section === 'update-settings'}
+	<UpdatesPage onclose={() => (app.section = null)} />
 {:else}
-	<UpdatesOverview onabout={() => (app.section = 'about')} />
+	<SystemOverview onupdates={() => (app.section = 'update-settings')} />
 {/if}

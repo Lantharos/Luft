@@ -1,9 +1,14 @@
 <script lang="ts">
+	import GitBranch from '@luft/symbols/icons/git-branch';
+	import Lock from '@luft/symbols/icons/lock';
 	import { t } from '@luft/i18n';
-	import { ConfirmDialog, Row } from '@luft/ui';
+	import { ConfirmDialog } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { Activity, Channel, ChannelChoice, StableRelease } from '#lib/bindings.js';
+	import BigValue from '#lib/components/cards/BigValue.svelte';
+	import Card from '#lib/components/cards/Card.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
+	import { CHANNELS, OTHER } from '../settings.svelte';
 	import Progress from './Progress.svelte';
 
 	interface Props {
@@ -14,8 +19,6 @@
 
 	let { choice, activity, attempt }: Props = $props();
 
-	const OTHER: Record<Channel, Channel> = { stable: 'nightly', nightly: 'stable' };
-	const TITLES: Record<Channel, string> = { stable: 'settings-updates-channel-stable', nightly: 'settings-updates-channel-nightly' };
 	const DESCRIPTIONS: Record<Channel, string> = {
 		stable: 'settings-updates-channel-stable-description',
 		nightly: 'settings-updates-channel-nightly-description'
@@ -51,17 +54,22 @@
 	void commands.updatesStableRelease().then((answer) => (stable = answer));
 </script>
 
-{#snippet progress()}
-	<Progress {activity} />
-{/snippet}
-
-<Row title={t(TITLES[current])} {description} {locked} below={moving ? progress : undefined}>
+<Card title={t('settings-updates-channel')} icon={GitBranch} span={3}>
+	<BigValue value={t(CHANNELS[current])} />
+	<span class="text-[13px] leading-snug text-[var(--text-muted)]">{description}</span>
 	{#if moving}
-		<button type="button" class="button" onclick={() => attempt(commands.updatesCancel)}>{t('settings-updates-stop')}</button>
-	{:else if !nowhereToSwitch && !locked}
-		<button type="button" class="button" disabled={activity.running !== null || unavailable} onclick={() => (confirming = true)}>{t('settings-updates-switch')}</button>
+		<Progress {activity} />
 	{/if}
-</Row>
+	<div class="mt-auto flex pt-1">
+		{#if locked}
+			<span class="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]"><Lock size={12} />{t('ui-row-managed')}</span>
+		{:else if moving}
+			<button type="button" class="button" onclick={() => attempt(commands.updatesCancel)}>{t('settings-updates-stop')}</button>
+		{:else if !nowhereToSwitch}
+			<button type="button" class="button" disabled={activity.running !== null || unavailable} onclick={() => (confirming = true)}>{t('settings-updates-switch')}</button>
+		{/if}
+	</div>
+</Card>
 
 {#if confirming}
 	{@const channel = target}

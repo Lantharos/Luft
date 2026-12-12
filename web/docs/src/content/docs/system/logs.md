@@ -49,7 +49,7 @@ Right after something goes wrong, `luft report` saves most of this in one file, 
 
 ## Recent problems
 
-Settings, under System, **About**, lists the last ten times the graphics driver stopped responding, with what happened and what can help. On NVIDIA graphics, NVIDIA's own `nvidia-bug-report.sh` collects a full report.
+Settings, under System, **Recent problems**, lists the last ten times the graphics driver stopped responding, with what happened and what can help. On NVIDIA graphics, NVIDIA's own `nvidia-bug-report.sh` collects a full report.
 
 ## No sound from the jacks
 

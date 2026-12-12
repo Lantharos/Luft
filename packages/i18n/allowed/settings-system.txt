@@ -1,5 +1,5 @@
-apps/system/settings/src/lib/panels/system/about/AboutPage.svelte	Kestrel
+apps/system/settings/src/lib/panels/system/overview/SystemMore.svelte	Kestrel
 apps/system/settings/src/lib/panels/system/accounts/online/SignInDialog.svelte	you@icloud.com
-apps/system/settings/src/lib/panels/system/about/JoinDialog.svelte	acme.example/k7q4m2
+apps/system/settings/src/lib/panels/system/organization/JoinDialog.svelte	acme.example/k7q4m2
 apps/system/settings/src/lib/panels/system/accounts/calendars/SubscribeDialog.svelte	webcal://example.com/calendar.ics
 apps/system/settings/src/lib/panels/devices/display/output/ScaleTiles.svelte	Aa

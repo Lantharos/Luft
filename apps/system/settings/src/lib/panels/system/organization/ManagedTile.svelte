@@ -2,7 +2,8 @@
 	import Building from '@luft/symbols/icons/building-2';
 	import { managed } from '@luft/organization';
 	import { t } from '@luft/i18n';
-	import { Dialog, Row, Section, Spinner } from '@luft/ui';
+	import { Dialog, Spinner } from '@luft/ui';
+	import NavTile from '#lib/components/tiles/NavTile.svelte';
 	import { commands, type Member } from '#lib/bindings.js';
 	import { policy } from '#lib/state/policy.svelte.js';
 
@@ -36,9 +37,7 @@
 </script>
 
 {#if name || decided.length}
-	<Section>
-		<Row title={name ? t('settings-about-managed', { organization: name }) : t('settings-about-managed-unnamed')} icon={Building} onclick={() => (showing = true)} />
-	</Section>
+	<NavTile title={name ? t('settings-about-managed', { organization: name }) : t('settings-about-managed-unnamed')} icon={Building} tint="system" onclick={() => (showing = true)} />
 {/if}
 
 {#if showing}

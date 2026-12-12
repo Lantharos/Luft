@@ -15,7 +15,7 @@ asks:
   - { ask: push wifi networks, to: keys }
 ---
 
-An organization can decide some settings for everyone on its computers: how soon the screen locks, how updates arrive, what the firewall lets through, where software comes from, how people sign in, which apps they get or can't run, who can sign in from elsewhere and more. Luft applies the decided values and refuses every attempt to change them, from Settings, the `luft` command or a script alike. Settings shows such a setting as it is, can't change it, and says the organization manages it. **System › About** says who manages the computer and lists, in plain words, everything the organization decided.
+An organization can decide some settings for everyone on its computers: how soon the screen locks, how updates arrive, what the firewall lets through, where software comes from, how people sign in, which apps they get or can't run, who can sign in from elsewhere and more. Luft applies the decided values and refuses every attempt to change them, from Settings, the `luft` command or a script alike. Settings shows such a setting as it is, can't change it, and says the organization manages it. **System** says who manages the computer and lists, in plain words, everything the organization decided.
 
 ## Policy files
 

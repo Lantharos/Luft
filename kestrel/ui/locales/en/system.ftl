@@ -24,7 +24,7 @@ health-gpu-reset-body = { $day ->
     [today] Your computer restarted itself today at { $time }. Settings shows what can keep it from happening again.
    *[other] Your computer restarted itself on { $date } at { $time }. Settings shows what can keep it from happening again.
 }
-# Notification button that opens the About page in Settings
+# Notification button that opens the System page in Settings, which lists recent problems
 health-gpu-reset-details = Details
 health-luft-moved-title = Luft has moved
 health-luft-moved-body = It now has all the space it was given.

@@ -4,7 +4,7 @@ import {show} from './navigation.js';
 
 const PAGES = ['bluetooth', 'network', 'network/ethernet', 'network/vpn', 'network/firewall', 'network/proxy', 'display', 'sound', 'power', 'input', 'input/shortcuts',
   'input/dictation', 'appearance/fonts', 'appearance/cursors', 'windows', 'accessibility', 'apps', 'security',
-  'security/encryption', 'security/keyring', 'security/remote-login', 'accounts', 'accounts/login', 'language', 'system', 'system/about'];
+  'security/encryption', 'security/keyring', 'security/remote-login', 'accounts', 'accounts/login', 'language', 'system', 'system/update-settings'];
 
 const DOCUMENTED_PAGES = ['security', 'sound', 'windows'];
 

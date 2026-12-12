@@ -9,7 +9,7 @@ const MODULE = 'virtual:settings-rows';
 const RESOLVED = `\0${MODULE}`;
 const TITLE = /title=\{t\('([a-z0-9-]+)'/g;
 const TAG = /<([A-Z][A-Za-z]*)\b/g;
-const TITLED = new Set(['Row', 'ActionRow', 'Section', 'SubPage', 'DelayRow']);
+const TITLED = new Set(['Row', 'ActionRow', 'Section', 'SubPage', 'DelayRow', 'Card', 'ToggleTile', 'Group', 'StateHero', 'AddTile']);
 
 const FOLDERS: [string, PageId | null][] = [
 	['home', null],
@@ -47,7 +47,7 @@ const FOLDERS: [string, PageId | null][] = [
 	['system/accounts/online', 'accounts/add'],
 	['system/accounts', 'accounts'],
 	['system/language', 'language'],
-	['system/about', 'system/about'],
+	['system/updates', 'system/update-settings'],
 	['system', 'system']
 ];
 

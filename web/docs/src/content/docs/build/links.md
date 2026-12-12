@@ -30,7 +30,7 @@ Apps and scripts can open Settings and Keys at a specific page with a link, thro
 | `kestrel-settings:security/keyring` | Passwords and keys |
 | `kestrel-settings:accounts/login` | The login screen |
 | `kestrel-settings:accounts/add` | Adding an account |
-| `kestrel-settings:system/about` | About this computer |
+| `kestrel-settings:system/update-settings` | Update settings |
 | `kestrel-settings:extensions/<id>` | One extension, such as `extensions/com.lantharos.Seasons` |
 | `kestrel-settings:extensions/<id>/<page>` | One of an extension's own pages, such as `extensions/com.lantharos.Phosphor/windows` |
 

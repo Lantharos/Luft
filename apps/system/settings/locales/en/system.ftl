@@ -195,17 +195,13 @@ settings-updates-apps-count = { $count ->
     [one] { $count } app has an update in Schelf
    *[other] { $count } apps have updates in Schelf
 }
-settings-updates-automatic = Automatic updates
 settings-updates-look = Look for updates
-settings-updates-look-description = Even when Settings is closed
 settings-updates-schedule-daily = Every day
 settings-updates-schedule-weekly = Every week
 settings-updates-schedule-never = Only when I check
 settings-updates-background = Download in the background
-settings-updates-background-label = Download updates in the background
 settings-updates-background-description = Updates are ready to install the next time you restart
 settings-updates-firmware = Firmware
-settings-updates-firmware-description = Updates for the software built into your hardware
 settings-updates-firmware-restart = Finishes when you restart
 settings-updates-firmware-installing = Installing
 # Button, verb
@@ -215,13 +211,8 @@ settings-updates-firmware-failed = The firmware couldn’t be updated
 settings-updates-download = Download
 # $when is a relative time, like 3 days ago
 settings-updates-released = Released { $when }
-settings-updates-changes = Changes to { $areas }
-settings-updates-improvements = Fixes and improvements across the system
 # $size is a download size, like 1.2 GB
 settings-updates-download-size = { $size } to download
-settings-updates-replaces = Replaces version { $version }, which is waiting to install
-settings-updates-replaces-new = Replaces a new version, which is waiting to install
-settings-updates-returning-description = The version you had before. Your files and settings stay as they are.
 # Button; $version is the installed version
 settings-updates-stay = Stay on { $version }
 settings-updates-stay-unversioned = Stay on this version
@@ -230,7 +221,6 @@ settings-updates-restart-to-install = Restart to install
 settings-updates-see-new = See what’s new
 # Button
 settings-updates-go-back-title = Go back to the previous version
-settings-updates-previous = Version { $version }. Your files and settings stay as they are.
 settings-updates-previous-unversioned = Your files and settings stay as they are.
 # Button
 settings-updates-go-back = Go back
@@ -271,6 +261,13 @@ settings-updates-done = Done
 ## About
 
 settings-about-report = Report a problem
+# Title of the dialog with this computer's less used settings
+settings-system-more = More for this computer
+# Part of the Update settings tile, beside the schedule and release channel
+settings-system-firmware-count = { $count ->
+        [one] { $count } firmware update
+       *[other] { $count } firmware updates
+    }
 settings-about-report-description = Opens Luft’s issue tracker with your version filled in.
 
 settings-about-device-name = Device name
@@ -279,15 +276,13 @@ settings-about-rename = Rename
 settings-about-rename-title = Rename this device
 settings-about-rename-description = Other devices nearby see this name.
 settings-about-cancel = Cancel
-settings-about-hardware = Hardware
 settings-about-processor = Processor
 settings-about-graphics = Graphics
-# Shown when there are several graphics adapters
-settings-about-graphics-numbered = Graphics { $number }
 settings-about-memory = Memory
 settings-about-storage = Storage
 # $free and $total are sizes, like 120 GB
-settings-about-storage-free = { $free } free of { $total }
+# After the free space of the drive, like "612 GB free of 1 TB"
+settings-system-storage-of = free of { $total }
 settings-about-manage-drives = Manage drives
 settings-about-mount-internal = Mount internal drives when you sign in
 # $size is a size, like 120 GB

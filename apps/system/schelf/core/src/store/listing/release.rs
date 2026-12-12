@@ -1,11 +1,12 @@
+use sabine_service::{SabineVersion, SystemCompatibility};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use super::access::{Declared, ExtensionAccess};
 use super::luft;
-use crate::store::device;
 use crate::store::install::download::Published;
 use crate::store::install::extensions;
+use crate::store::{device, sabine};
 
 /// How Luft installs a store app, and so how it updates and removes it.
 #[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Eq, Debug, Type)]
@@ -94,6 +95,7 @@ pub struct Provenance {
 
 #[derive(Deserialize, Clone)]
 struct Requires {
+    sabine: Option<String>,
     extension_api: Option<u32>,
     luft: Option<String>,
 }
@@ -144,6 +146,16 @@ impl Release {
             .extension_api
             .is_none_or(|api| extensions::api_versions().contains(&api))
             && self.needs_luft().is_none()
+    }
+
+    /// Whether a Sabine like `system` runs the release, by the Sabine its
+    /// bundles were built for.
+    pub fn runs_on(&self, system: SystemCompatibility) -> bool {
+        self.requires
+            .sabine
+            .as_deref()
+            .and_then(SabineVersion::parse)
+            .is_none_or(|app| sabine::runs(system, app))
     }
 
     /// The oldest version of Luft the release runs on.

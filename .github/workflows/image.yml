@@ -176,7 +176,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: Lantharos/Sabine/.github/workflows/release-app.yml@db037bf7e9430028b1acf408dab0964a037d314f
+    uses: Lantharos/Sabine/.github/workflows/release-app.yml@102706b0236df7aa8e76167ef5a46d51d170769f
     with:
       sabine_version: ${{ needs.plan.outputs.sabine }}
       app: ${{ matrix.app.folder }}

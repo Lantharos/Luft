@@ -19,6 +19,8 @@ struct Updates {
     /// next restart starts.
     ahead: Vec<String>,
     sabine: Option<SabineHold>,
+    /// Apps this Sabine won't run that have no update yet that it would.
+    stranded: Vec<String>,
 }
 
 #[derive(Serialize, Type)]
@@ -66,6 +68,15 @@ async fn check(Empty {}: Empty) -> Result<Updates, String> {
         .into_iter()
         .map(|update| update.name)
         .collect();
+    let updating: Vec<String> = apps
+        .iter()
+        .filter_map(|update| Some(update.store.as_ref()?.id.clone()))
+        .collect();
+    let stranded = tokio::task::spawn_blocking(move || {
+        store::updates::stranded(updating.iter().map(String::as_str))
+    })
+    .await
+    .map_err(|error| error.to_string())?;
     Ok(Updates {
         apps: named(apps),
         checked: SystemTime::now()
@@ -74,6 +85,7 @@ async fn check(Empty {}: Empty) -> Result<Updates, String> {
         failed,
         ahead,
         sabine: sabine_hold(),
+        stranded,
     })
 }
 

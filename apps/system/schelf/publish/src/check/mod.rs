@@ -23,8 +23,6 @@ use crate::schema::{
 use crate::setup::workflow::{PUBLISH_ACTION, SCHELF_WORKFLOW};
 use issues::{Issue, Level, errors_from};
 
-static PINNED_SABINE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"release-app\.yml@v?([\d.]+)").unwrap());
 static LUFT_VERSION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(\d+)\.(\d+)(?:-nightly\.(\d+))?$").unwrap());
 
@@ -226,7 +224,7 @@ fn workflow_for(place: &ConfigPlace) -> Result<(String, Option<String>)> {
     Ok((file, None))
 }
 
-fn workflow_issues(place: &ConfigPlace, manifest: &SchelfToml) -> Result<Vec<Issue>> {
+fn workflow_issues(place: &ConfigPlace) -> Result<Vec<Issue>> {
     let in_monorepo = place.folder != place.root;
     let (file, text) = if in_monorepo {
         workflow_for(place)?
@@ -250,31 +248,17 @@ fn workflow_issues(place: &ConfigPlace, manifest: &SchelfToml) -> Result<Vec<Iss
                 .hinted("Run schelf init to write it."),
         ]);
     };
-    let mut issues = Vec::new();
     let action = PUBLISH_ACTION.split('@').next().unwrap_or(PUBLISH_ACTION);
-    if !workflow.contains(action) {
-        issues.push(Issue::new(
+    Ok(if workflow.contains(action) {
+        Vec::new()
+    } else {
+        vec![Issue::new(
             Level::Error,
             &file,
             None,
             format!("doesn't use {PUBLISH_ACTION}"),
-        ));
-    }
-    let pinned = PINNED_SABINE
-        .captures(&workflow)
-        .map(|found| found[1].to_owned());
-    if let (Some(pinned), Some(required)) = (pinned, &manifest.sabine)
-        && manifest.format == "sabine"
-        && pinned != required.strip_prefix('v').unwrap_or(required)
-    {
-        issues.push(Issue::new(
-            Level::Warning,
-            &file,
-            None,
-            format!("builds with Sabine {pinned}, schelf.toml requires {required}"),
-        ));
-    }
-    Ok(issues)
+        )]
+    })
 }
 
 /// Checks schelf.toml, the permission declaration, the listing and the
@@ -346,7 +330,7 @@ pub fn validate(project: &Project, place: &ConfigPlace) -> Result<Validation> {
         });
     };
     issues.extend(identity_issues(project, &manifest));
-    issues.extend(workflow_issues(place, &manifest)?);
+    issues.extend(workflow_issues(place)?);
     let listing = read_listing_files(&project.root, &manifest, &mut issues)?;
     if manifest.listing.is_none() && manifest.format != "files" {
         issues.push(

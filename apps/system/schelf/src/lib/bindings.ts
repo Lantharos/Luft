@@ -1157,6 +1157,8 @@ export type Updates = {
 	 */
 	ahead: string[],
 	sabine: SabineHold | null,
+	/**  Apps this Sabine won't run that have no update yet that it would. */
+	stranded: string[],
 };
 
 export type UsbPolicy = {

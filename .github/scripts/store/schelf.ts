@@ -1,6 +1,6 @@
 export type Status = 'uploading' | 'checking' | 'failed' | 'in-review' | 'changes-requested' | 'rejected' | 'rolling-out' | 'live' | 'withdrawn' | 'pulled';
 export type Release = { release: string; version: string; channel: string; status: Status; commit: string | null; created: string };
-type IndexRelease = { version: string; channel: string };
+type IndexRelease = { version: string; channel: string; requires?: { sabine?: string } };
 
 const API = 'https://schelf.store/api/v1/publish/apps';
 const INDEX = 'https://dl.schelf.store/index/v1';

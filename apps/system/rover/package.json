@@ -2,7 +2,7 @@
 	"name": "rover",
 	"version": "0.1.0",
 	"dependencies": {
-		"@lantharos/sabine": "github:Lantharos/Sabine#v0.124"
+		"@lantharos/sabine": "github:Lantharos/Sabine#v0.125"
 	},
 	"devDependencies": {
 		"@luft/i18n": "workspace:*",

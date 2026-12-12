@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use luft_dbus::runtime::block_on;
 use luft_software::apps::flatpak;
 use luft_software::http::MISSING;
@@ -10,6 +12,7 @@ use super::listing::luft::Luft;
 use super::listing::{self, ExtensionAccess, Format, Listing, Offer};
 use super::record::{self, Installed};
 use super::revocations::{self, Severity};
+use super::sabine;
 use super::signed::Age;
 
 /// A newer release of a store app than the one installed.
@@ -178,4 +181,19 @@ pub fn ahead() -> Result<Vec<StoreUpdate>, String> {
         return Ok(Vec::new());
     }
     find_for(Luft::Staged)
+}
+
+/// The names of the apps installed through Sabine that the Sabine on this
+/// computer won't run, out of those not `updating` to a release it runs.
+pub fn stranded<'a>(updating: impl IntoIterator<Item = &'a str>) -> Vec<String> {
+    let updating: HashSet<&str> = updating.into_iter().collect();
+    record::all()
+        .into_iter()
+        .filter(|(id, installed)| {
+            installed.format == Format::Sabine
+                && !updating.contains(id.as_str())
+                && sabine::refuses(&installed.local)
+        })
+        .map(|(_, installed)| installed.name)
+        .collect()
 }

@@ -46,13 +46,10 @@ pub fn schelf_toml_for(input: &SetupInput) -> String {
         .permissions
         .clone()
         .or_else(|| (input.kind == "extension").then(|| "extension.toml".to_owned()));
-    let requires = fields(vec![
-        (
-            "sabine",
-            sabine_version_of(input).map(|version| version.trim_start_matches('v').into()),
-        ),
-        ("extension_api", input.extension_api.map(Toml::Number)),
-    ]);
+    let requires = fields(vec![(
+        "extension_api",
+        input.extension_api.map(Toml::Number),
+    )]);
     let name = match &input.project {
         Some(project) => ("project", Some(project.as_str().into())),
         None => ("id", Some(input.id.as_str().into())),

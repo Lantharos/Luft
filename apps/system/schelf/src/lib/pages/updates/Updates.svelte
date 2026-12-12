@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { i18n, t } from '@luft/i18n';
+	import Hourglass from '@luft/symbols/icons/hourglass';
 	import Layers from '@luft/symbols/icons/layers';
 	import RotateCw from '@luft/symbols/icons/rotate-cw';
 	import { ago, bytes, Row, Section, Spinner } from '@luft/ui';
@@ -17,6 +18,7 @@
 	const failed = $derived(library.updates?.failed ?? []);
 	const sabine = $derived(library.updates?.sabine ?? null);
 	const ahead = $derived(library.updates?.ahead ?? []);
+	const stranded = $derived(library.updates?.stranded ?? []);
 	const list = (names: string[]) => new Intl.ListFormat(i18n.formats, { type: 'conjunction' }).format(names);
 	const size = $derived(updates.reduce((sum, update) => sum + update.size, 0));
 
@@ -96,6 +98,12 @@
 		{#if ahead.length}
 			<Section>
 				<Row icon={RotateCw} title={t('updates-with-restart')} description={list(ahead)} />
+			</Section>
+		{/if}
+
+		{#if stranded.length}
+			<Section>
+				<Row icon={Hourglass} title={t('updates-sabine-stranded')} description={t('updates-sabine-stranded-for', { apps: list(stranded) })} />
 			</Section>
 		{/if}
 

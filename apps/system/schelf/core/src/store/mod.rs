@@ -5,6 +5,7 @@ pub mod invited;
 pub mod listing;
 pub mod record;
 pub mod revocations;
+pub mod sabine;
 pub mod search;
 pub mod signed;
 pub mod updates;

@@ -1,13 +1,18 @@
+use sabine_service::SystemCompatibility;
 use serde_json::{Value, json};
 
 use super::channel::{self, Following, STABLE};
-use super::luft::Luft;
 use super::{Format, Listing};
 
 const LINUX: &[&str] = &["linux-x86_64"];
 const EVERYONE: f64 = 0.99;
 const SEASONS: &str = "com.lantharos.seasons";
 const TIDE: &str = "io.example.Tide";
+const SABINE: SystemCompatibility = SystemCompatibility {
+    major: 0,
+    build: 122,
+    minimum_app_build: 121,
+};
 
 fn file(platform: &str, format: &str, kind: &str, name: &str) -> Value {
     json!({
@@ -44,6 +49,11 @@ fn release(version: &str, channel: &str, rollout: u8, artifacts: &[Value]) -> Va
         },
         "artifacts": artifacts
     })
+}
+
+fn built_for(mut release: Value, sabine: &str) -> Value {
+    release["requires"] = json!({ "sabine": sabine });
+    release
 }
 
 fn document(format: &str, releases: &[Value]) -> Value {
@@ -113,7 +123,7 @@ fn channels_of_tide() -> Listing {
 
 fn newest_version<'a>(listing: &'a Listing, channel: &str) -> Option<&'a str> {
     listing
-        .newest(channel, LINUX, EVERYONE, false, None)
+        .newest(channel, LINUX, EVERYONE, false, None, SABINE)
         .map(|offer| offer.release.version.as_str())
 }
 
@@ -123,7 +133,7 @@ fn on(id: &str, chosen: Option<&str>, system: Option<&'static str>) -> Following
 
 fn followed_version<'a>(listing: &'a Listing, following: &Following) -> Option<&'a str> {
     listing
-        .followed(following, LINUX, EVERYONE, false, Luft::Running)
+        .followed(following, LINUX, EVERYONE, false, None, SABINE)
         .map(|offer| offer.release.version.as_str())
 }
 
@@ -143,7 +153,7 @@ fn each_channel_offers_only_its_own_releases() {
 fn an_app_paired_with_the_system_takes_nothing_newer_than_its_pair() {
     let tide = channels_of_tide();
     let paired = |ceiling| {
-        tide.newest("nightly", LINUX, EVERYONE, false, Some(ceiling))
+        tide.newest("nightly", LINUX, EVERYONE, false, Some(ceiling), SABINE)
             .map(|offer| offer.release.version.as_str())
     };
     assert_eq!(
@@ -152,10 +162,54 @@ fn an_app_paired_with_the_system_takes_nothing_newer_than_its_pair() {
     );
     assert_eq!(paired("1.3.9"), None);
     assert_eq!(
-        tide.newest(STABLE, LINUX, EVERYONE, false, Some("1.1.5"))
+        tide.newest(STABLE, LINUX, EVERYONE, false, Some("1.1.5"), SABINE)
             .map(|offer| offer.release.version.as_str()),
         Some("1.1.0")
     );
+}
+
+#[test]
+fn a_sabine_release_is_offered_only_when_this_sabine_runs_it() {
+    let tide = listing(
+        "sabine",
+        &[
+            built_for(release("1.3.0", STABLE, 100, &[archive()]), "0.119"),
+            built_for(release("1.2.0", STABLE, 100, &[archive()]), "0.125"),
+            built_for(release("1.1.0", STABLE, 100, &[archive()]), "0.121"),
+        ],
+    );
+    let newest = |system| {
+        tide.newest(STABLE, LINUX, EVERYONE, false, None, system)
+            .map(|offer| offer.release.version.as_str())
+    };
+    assert_eq!(newest(SABINE), Some("1.2.0"));
+    assert_eq!(
+        newest(SystemCompatibility {
+            major: 0,
+            build: 130,
+            minimum_app_build: 126,
+        }),
+        None
+    );
+}
+
+#[test]
+fn an_app_paired_with_the_system_moves_past_its_pair_when_the_pair_cannot_run() {
+    let tide = listing(
+        "sabine",
+        &[
+            built_for(release("0.1.9", "nightly", 100, &[archive()]), "0.121"),
+            built_for(release("0.1.8", "nightly", 100, &[archive()]), "0.119"),
+            built_for(release("0.1.7", "nightly", 100, &[archive()]), "0.121"),
+        ],
+    );
+    let nightly = on(SEASONS, None, Some("nightly"));
+    let followed = |ceiling| {
+        tide.followed(&nightly, LINUX, EVERYONE, false, Some(ceiling), SABINE)
+            .map(|offer| offer.release.version.as_str())
+    };
+    assert_eq!(followed("0.1.8"), Some("0.1.7"));
+    assert_eq!(followed("0.1.6"), Some("0.1.9"));
 }
 
 #[test]
@@ -169,7 +223,7 @@ fn a_rollout_that_has_not_reached_the_device_is_skipped() {
     );
     assert_eq!(newest_version(&tide, STABLE), Some("1.2.0"));
     let early = tide
-        .newest(STABLE, LINUX, 0.1, false, None)
+        .newest(STABLE, LINUX, 0.1, false, None, SABINE)
         .map(|offer| offer.release.version.as_str());
     assert_eq!(early, Some("1.3.0"));
 }
@@ -217,7 +271,9 @@ fn a_sabine_app_installs_from_its_archive_not_its_other_packages() {
             ],
         )],
     );
-    let offer = tide.newest(STABLE, LINUX, EVERYONE, false, None).unwrap();
+    let offer = tide
+        .newest(STABLE, LINUX, EVERYONE, false, None, SABINE)
+        .unwrap();
     assert_eq!(offer.format, Format::Sabine);
     assert_eq!(offer.artifact.name(), "tide.tar.zst");
 }
@@ -237,7 +293,9 @@ fn an_appimage_among_files_installs_like_a_store_appimage() {
             ],
         )],
     );
-    let offer = tide.newest(STABLE, LINUX, EVERYONE, false, None).unwrap();
+    let offer = tide
+        .newest(STABLE, LINUX, EVERYONE, false, None, SABINE)
+        .unwrap();
     assert_eq!(offer.format, Format::Appimage);
 }
 
@@ -256,7 +314,10 @@ fn linux_files_luft_cannot_install_are_offered_to_download() {
             ],
         )],
     );
-    assert!(tide.newest(STABLE, LINUX, EVERYONE, false, None).is_none());
+    assert!(
+        tide.newest(STABLE, LINUX, EVERYONE, false, None, SABINE)
+            .is_none()
+    );
     let (_, artifact) = tide
         .download(&on(TIDE, None, None), LINUX, EVERYONE)
         .unwrap();
@@ -285,7 +346,10 @@ fn files_for_other_systems_are_not_offered_at_all() {
             ],
         )],
     );
-    assert!(tide.newest(STABLE, LINUX, EVERYONE, false, None).is_none());
+    assert!(
+        tide.newest(STABLE, LINUX, EVERYONE, false, None, SABINE)
+            .is_none()
+    );
     assert!(
         tide.download(&on(TIDE, None, None), LINUX, EVERYONE)
             .is_none()
@@ -306,7 +370,9 @@ fn a_move_to_a_new_framework_installs_the_new_packaging() {
             release("1.9.0", STABLE, 100, &[archive()]),
         ],
     );
-    let offer = tide.newest(STABLE, LINUX, EVERYONE, false, None).unwrap();
+    let offer = tide
+        .newest(STABLE, LINUX, EVERYONE, false, None, SABINE)
+        .unwrap();
     assert_eq!(offer.release.version, "2.0.0");
     assert_eq!(offer.format, Format::Appimage);
 }

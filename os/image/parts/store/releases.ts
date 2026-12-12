@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { runsOn, sabineOf } from './sabine';
 
 type Artifact = { platform: string; kind: string; url: string; size: number; sha256: string };
-type Release = { version: string; published: string; artifacts: Artifact[] };
+type Release = { version: string; published: string; requires?: { sabine?: string }; artifacts: Artifact[] };
 type Listing = { id: string; releases: Release[] } & Record<string, unknown>;
 type Preinstall = { id: string; replaces?: string };
 
@@ -21,12 +22,14 @@ async function listing(id: string): Promise<Listing | undefined> {
 const artifact = (release: Release) =>
   release.artifacts.find((artifact) => artifact.platform === PLATFORM && artifact.kind === 'archive');
 
-const newest = (listing?: Listing) =>
-  listing?.releases.filter((release) => artifact(release)).sort((a, b) => b.published.localeCompare(a.published))[0];
+const newest = (runs: (release: Release) => boolean, listing?: Listing) =>
+  listing?.releases.filter((release) => artifact(release) && runs(release)).sort((a, b) => b.published.localeCompare(a.published))[0];
 
-async function resolve() {
+async function resolve(sabineTag: string) {
+  const sabine = await sabineOf(sabineTag);
+  const runs = (release: Release) => runsOn(sabine, release);
   const { preinstall } = Bun.TOML.parse(await Bun.file(join(import.meta.dir, 'apps.toml')).text()) as { preinstall: Preinstall[] };
-  const chosen = await Promise.all(preinstall.map(async (app) => ({ app, release: newest(await listing(app.id)) })));
+  const chosen = await Promise.all(preinstall.map(async (app) => ({ app, release: newest(runs, await listing(app.id)) })));
   const found = chosen.flatMap(({ app, release }) => (release ? [[app.id, release.version, app.replaces].filter(Boolean).join('=')] : []));
   console.log(found.join(' '));
 }
@@ -50,6 +53,6 @@ async function stage(destdir: string, versions: string) {
 }
 
 const [command, ...args] = process.argv.slice(2);
-if (command === 'resolve') await resolve();
+if (command === 'resolve' && args.length === 1) await resolve(args[0]);
 else if (command === 'stage' && args.length === 2) await stage(args[0], args[1]);
-else throw new Error('Usage: releases.ts resolve | stage DESTDIR ID=VERSION,...');
+else throw new Error('Usage: releases.ts resolve SABINE_TAG | stage DESTDIR ID=VERSION,...');

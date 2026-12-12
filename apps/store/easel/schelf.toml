@@ -6,9 +6,6 @@ listing = "store/"
 licence = "GPL-3.0-or-later"
 repository = "Lantharos/Luft"
 
-[requires]
-sabine = "0.114"
-
 [channels.stable]
 keep = 3
 

@@ -13,8 +13,6 @@ use super::versions::{CHANNEL, CHANNEL_MESSAGE};
 use super::{ConfigIssue, SCHELF_TOML, parse_toml};
 use crate::error::Error;
 
-static SABINE_VERSION: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^v?\d+\.\d+(\.0)?$").unwrap());
 static REPOSITORY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$").unwrap());
 static PROJECT_PATH: LazyLock<Regex> = LazyLock::new(|| {
@@ -73,7 +71,6 @@ pub struct SchelfToml {
     pub distribution: String,
     pub licence: Option<String>,
     pub repository: Option<String>,
-    pub sabine: Option<String>,
     pub extension_api: Option<i64>,
     pub follow_rollout: bool,
     pub channels: BTreeMap<String, ChannelSettings>,
@@ -275,28 +272,16 @@ fn privacy(checker: &mut Checker, path: &[String], value: &Value) -> Option<Priv
     })
 }
 
-type Requires = (Option<String>, Option<i64>);
-
-fn requires(checker: &mut Checker, value: &Value) -> Option<Requires> {
+fn requires(checker: &mut Checker, value: &Value) -> Option<Option<i64>> {
     let path = vec!["requires".to_owned()];
     let table = checker.table(&path, Some(value))?;
     let since = checker.issues.len();
-    let sabine = optional(table, "sabine", |value| {
-        checker.text(
-            &at(&path, "sabine"),
-            Some(value),
-            &[Text::Pattern(
-                &SABINE_VERSION,
-                "A Sabine version looks like 0.68",
-            )],
-        )
-    });
     let api = optional(table, "extension_api", |value| {
         checker.whole(&at(&path, "extension_api"), Some(value), None, None)
     });
-    checker.strict(&path, table, &["sabine", "extension_api"]);
+    checker.strict(&path, table, &["extension_api"]);
     checker.clean(since).then_some(())?;
-    Some((sabine?, api?))
+    api
 }
 
 fn links(checker: &mut Checker, value: &Value) -> Option<bool> {
@@ -409,7 +394,6 @@ fn fields(checker: &mut Checker, table: &Table) -> Option<SchelfToml> {
             part,
         )
     });
-    let (sabine, extension_api) = required?.unwrap_or_default();
     Some(SchelfToml {
         id: id?,
         project: project?,
@@ -421,8 +405,7 @@ fn fields(checker: &mut Checker, table: &Table) -> Option<SchelfToml> {
         distribution: distribution?.unwrap_or_else(|| "open".into()),
         licence: licence?,
         repository: repository?,
-        sabine,
-        extension_api,
+        extension_api: required?.flatten(),
         follow_rollout: follow?.unwrap_or(false),
         channels: channels?.unwrap_or_default(),
         platforms: platforms?,

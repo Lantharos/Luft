@@ -148,21 +148,12 @@ fn ids_that_disagree_are_an_error() {
 }
 
 #[test]
-fn a_sabine_app_that_doesnt_update_from_schelf_and_a_stale_workflow_are_called_out() {
+fn a_sabine_app_that_doesnt_update_from_schelf_is_called_out() {
     let folder = notes();
     write(folder.path(), "Sabine.toml", SABINE_TOML);
-    let stale = SetupInput {
-        sabine_version: Some("v0.67".into()),
-        ..setup()
-    };
-    write(folder.path(), SCHELF_WORKFLOW, workflow_for(&stale));
-    let found = messages(folder.path());
-    assert!(found.contains(
+    assert!(messages(folder.path()).contains(
         &"warning: Sabine.toml updates.provider: isn't schelf, so copies on Windows and macOS won't get updates".to_owned()
     ));
-    assert!(found.contains(&format!(
-        "warning: {SCHELF_WORKFLOW}: builds with Sabine 0.67, schelf.toml requires 0.68"
-    )));
 }
 
 #[test]

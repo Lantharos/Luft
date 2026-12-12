@@ -11,11 +11,12 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use luft_i18n::t;
+use sabine_service::SystemCompatibility;
 use serde::Deserialize;
 
 use super::catalog::{Kind, Publisher};
 use super::signed::Age;
-use super::{device, invited};
+use super::{device, invited, sabine};
 use crate::l10n::L10N;
 use channel::Following;
 use luft::Luft;
@@ -152,9 +153,9 @@ impl Listing {
     }
 
     /// The highest version on `channel` that a device on `platforms`, at
-    /// `draw` in every rollout, installs, out of the releases approved to run
-    /// inside Luft when `inside_luft`. Other channels' releases never count,
-    /// however new they are.
+    /// `draw` in every rollout and with a Sabine like `system`, installs, out
+    /// of the releases approved to run inside Luft when `inside_luft`. Other
+    /// channels' releases never count, however new they are.
     fn newest(
         &self,
         channel: &str,
@@ -162,6 +163,7 @@ impl Listing {
         draw: f64,
         inside_luft: bool,
         ceiling: Option<&str>,
+        system: SystemCompatibility,
     ) -> Option<Offer<'_>> {
         self.releases
             .iter()
@@ -172,29 +174,42 @@ impl Listing {
             })
             .filter_map(|release| Offer::of(release, platforms))
             .filter(|offer| offer.release.supported() && self.runnable(offer.release))
+            .filter(|offer| offer.format != Format::Sabine || offer.release.runs_on(system))
             .max_by(|left, right| version::compare(&left.release.version, &right.release.version))
     }
 
+    /// The newest release of one of Luft's own that goes with the system it
+    /// takes: the one `luft` came out with.
+    fn ceiling(&self, following: &Following, luft: Luft) -> Option<&'static str> {
+        following
+            .goes_with_system()
+            .then(|| luft.release_of(&self.id))
+            .flatten()
+    }
+
     /// The highest version out of the channels `following` takes releases
-    /// from. One of Luft's own that goes with the system takes none newer than
-    /// the one `luft` came out with.
+    /// from, none newer than `ceiling` unless none of those runs here.
     fn followed(
         &self,
         following: &Following,
         platforms: &[&str],
         draw: f64,
         inside_luft: bool,
-        luft: Luft,
+        ceiling: Option<&str>,
+        system: SystemCompatibility,
     ) -> Option<Offer<'_>> {
-        let ceiling = following
-            .goes_with_system()
-            .then(|| luft.release_of(&self.id))
-            .flatten();
-        following
-            .sources()
-            .into_iter()
-            .filter_map(|channel| self.newest(channel, platforms, draw, inside_luft, ceiling))
-            .max_by(|left, right| version::compare(&left.release.version, &right.release.version))
+        let highest = |ceiling| {
+            following
+                .sources()
+                .into_iter()
+                .filter_map(|channel| {
+                    self.newest(channel, platforms, draw, inside_luft, ceiling, system)
+                })
+                .max_by(|left, right| {
+                    version::compare(&left.release.version, &right.release.version)
+                })
+        };
+        highest(ceiling).or_else(|| ceiling.and_then(|_| highest(None)))
     }
 
     /// The version of Luft the newest release you follow needs, when this
@@ -247,13 +262,14 @@ impl Listing {
     }
 
     fn release_for(&self, luft: Luft, inside_luft: bool) -> Option<Offer<'_>> {
-        let platforms = self.platforms();
+        let following = self.following();
         self.followed(
-            &self.following(),
-            platforms,
+            &following,
+            self.platforms(),
             device::draw(),
             inside_luft,
-            luft,
+            self.ceiling(&following, luft),
+            sabine::installed(),
         )
     }
 

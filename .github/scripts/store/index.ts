@@ -1,3 +1,4 @@
+import { runsOn, sabineOf } from '../../../os/image/parts/store/sabine';
 import { type Item, platformRunner, sabineTag, storeItems } from './items';
 import { isOut, listed, promote, type Release, releases, settling, taken } from './schelf';
 import { changesBetween, head, sourceKey } from './sources';
@@ -62,14 +63,16 @@ async function settle(published: Published[]) {
   for (const item of published) {
     const release = await settled(item, deadline);
     if (release && isOut(release)) console.error(`${item.id} ${item.version} is out on ${NIGHTLY}`);
-    else console.log(`::warning::${item.id} ${item.version} is ${release?.status ?? 'missing'}, so the image keeps its newest release that's out`);
+    else console.log(`::warning::${item.id} ${item.version} is ${release?.status ?? 'missing'}, so the image keeps its newest release that's out and runs on its Sabine`);
   }
 }
 
 async function catalog() {
+  const sabine = await sabineOf(sabineTag());
   const versions = await Promise.all(
     storeItems().map(async (item) => {
-      const version = newest((await listed(item.index)).map((release) => release.version));
+      const runnable = (await listed(item.index)).filter((release) => runsOn(sabine, release));
+      const version = newest(runnable.map((release) => release.version));
       return version && `${item.id}=${version}`;
     }),
   );

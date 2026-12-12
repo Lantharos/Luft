@@ -17,7 +17,7 @@
       "name": "convertible",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -43,7 +43,7 @@
         "@codemirror/search": "^6.7.2",
         "@codemirror/state": "^6.7.6",
         "@codemirror/view": "^6.43.13",
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -63,7 +63,7 @@
       "name": "easel",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -85,7 +85,7 @@
       "name": "flatbed",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -105,7 +105,7 @@
       "name": "heft",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
         "pdfjs-dist": "^6.4.299",
       },
       "devDependencies": {
@@ -126,7 +126,7 @@
       "name": "magpie",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
         "pdfjs-dist": "^6.4.299",
       },
       "devDependencies": {
@@ -147,7 +147,7 @@
       "name": "mailman",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -167,7 +167,7 @@
       "name": "meet",
       "version": "0.1.2",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -187,7 +187,7 @@
       "name": "soundboard",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -207,7 +207,7 @@
       "name": "barometer",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -227,7 +227,7 @@
       "name": "disks",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -247,7 +247,7 @@
       "name": "keys",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -267,7 +267,7 @@
       "name": "rover",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -287,7 +287,7 @@
       "name": "schelf",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -307,7 +307,7 @@
       "name": "settings",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -330,7 +330,7 @@
       "name": "setup",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -352,7 +352,7 @@
       "name": "signin",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -372,7 +372,7 @@
       "name": "terminal",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
         "@xterm/addon-clipboard": "^0.2.0",
         "@xterm/addon-fit": "^0.11.0",
         "@xterm/addon-search": "^0.16.0",
@@ -399,7 +399,7 @@
       "name": "terrarium",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -496,7 +496,7 @@
       "name": "@luft/network",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "typescript": "~6.0.3",
@@ -506,7 +506,7 @@
       "name": "@luft/organization",
       "version": "0.1.0",
       "dependencies": {
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
       },
       "devDependencies": {
         "@luft/i18n": "workspace:*",
@@ -535,7 +535,7 @@
         "@codemirror/lang-markdown": "^6.5.2",
         "@codemirror/language": "^6.12.4",
         "@codemirror/language-data": "^6.5.2",
-        "@lantharos/sabine": "github:Lantharos/Sabine#v0.124",
+        "@lantharos/sabine": "github:Lantharos/Sabine#v0.125",
         "@lezer/highlight": "^1.2.5",
         "@luft/i18n": "workspace:*",
         "@luft/motion": "workspace:*",
@@ -966,7 +966,7 @@
 
     "@lantharos/pult": ["@lantharos/pult@0.15.0", "", { "dependencies": { "@standard-schema/spec": "1.1.0", "jiti": "2.7.0" }, "bin": { "pult": "cli.mjs" } }, "sha512-Z6O7S7J4WYgZbck+PqG4yeSJi42ZmSmOBqB6lecCWrk60vyLnpF2QLuMe+9tlxoiZbxirwoTnc7VudHh9w+/WA=="],
 
-    "@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#5a73cf0", {}, "Lantharos-Sabine-5a73cf0", "sha512-VfGwBOLYQjVOtNsPU4jvLCiE4wryLTjkREhuPtgXZlqkLAeOt/lMt5KqpK8mgEIDiK1jTTTwV4zJuMOsVxc9zg=="],
+    "@lantharos/sabine": ["@lantharos/sabine@github:Lantharos/Sabine#87235a7", {}, "Lantharos-Sabine-87235a7", "sha512-visNvCUK+4urs1wnWo8TQYwX+toBavk/qPQquOyQ4LJc2T7L45T6Qa6QeM+W7CPxN9OL4Nau26jzrIFiv98/Ow=="],
 
     "@lezer/common": ["@lezer/common@1.5.6", "", {}, "sha512-NZxu3q49ck+YYbEJPuIPIyFP37XneBvzPIarBHEXBLBVfkZqQieZ/Y2boYnGNYtmjpOZLnAKs/lwqtmDpi365w=="],
 

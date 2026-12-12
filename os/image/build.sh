@@ -126,7 +126,7 @@ resolve_store() {
     return
   fi
   podman run "${retries[@]}" --quiet --rm --security-opt label=disable --volume "$image/parts/store:/store:ro" \
-    "$BUN_IMAGE" /store/releases.ts resolve
+    "$BUN_IMAGE" /store/releases.ts resolve "$(sabine_tag)"
 }
 
 store_entries() {

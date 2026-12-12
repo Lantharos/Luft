@@ -24,6 +24,8 @@ luft-software = { workspace = true, features = ["system"] }
 luft-store-seal.workspace = true
 memmap2.workspace = true
 quick-xml.workspace = true
+sabine-runtime.workspace = true
+sabine-service.workspace = true
 schelf-publish.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }

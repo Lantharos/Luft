@@ -9,7 +9,7 @@ use super::{
 };
 use crate::store::catalog::{self, CatalogApp, Kind};
 use crate::store::record::Installed;
-use crate::store::{device, invited};
+use crate::store::{device, invited, sabine};
 
 /// A file to download for an app this computer can't install itself.
 #[derive(Serialize, Type)]
@@ -137,7 +137,14 @@ impl StoreDetails {
         let (platforms, draw) = (listing.platforms(), device::draw());
         let following = listing.following();
         let inside_luft = installed.is_some_and(Installed::inside_luft);
-        let installable = listing.followed(&following, platforms, draw, inside_luft, Luft::Running);
+        let installable = listing.followed(
+            &following,
+            platforms,
+            draw,
+            inside_luft,
+            listing.ceiling(&following, Luft::Running),
+            sabine::installed(),
+        );
         let download = match installable {
             Some(_) => None,
             None => listing.download(&following, platforms, draw),

@@ -24,6 +24,7 @@ function handleBox({ x, y, width, height }: Box, edge: Edge): Box {
 interface Handle {
   island: Island;
   actor: St.Widget;
+  grip: St.Widget;
 }
 
 const MOVES = ['notify::allocation', 'notify::translation-x', 'notify::translation-y'];
@@ -47,7 +48,7 @@ export class Handles {
       kept.delete(island);
       return handle;
     });
-    for (const handle of kept.values()) handle.actor.destroy();
+    for (const handle of kept.values()) this.drop(handle);
     for (const handle of this.handles) this.place(handle);
   }
 
@@ -91,8 +92,13 @@ export class Handles {
 
   destroy(): void {
     this.focus(null, 0);
-    for (const handle of this.handles) handle.actor.destroy();
+    for (const handle of this.handles) this.drop(handle);
     this.handles = [];
+  }
+
+  private drop(handle: Handle): void {
+    handle.island.actor.disconnectObject(handle.actor);
+    handle.actor.destroy();
   }
 
   private placeRing(): void {
@@ -103,9 +109,10 @@ export class Handles {
 
   private create(island: Island): Handle {
     const actor = new St.Widget({ style_class: 'kestrel-arrange-handle', layout_manager: new Clutter.BinLayout() });
-    actor.add_child(new St.Widget({ style_class: 'kestrel-arrange-handle-grip', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER }));
+    const grip = new St.Widget({ style_class: 'kestrel-arrange-handle-grip', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER });
+    actor.add_child(grip);
     this.layer.insert_child_below(actor, this.ring);
-    const handle: Handle = { island, actor };
+    const handle: Handle = { island, actor, grip };
     onMove(island.actor, () => this.place(handle), actor);
     return handle;
   }
@@ -115,7 +122,7 @@ export class Handles {
     handle.actor.name = `kestrel-arrange-handle-${handle.island.spot}`;
     handle.actor.set_position(Math.round(box.x), Math.round(box.y));
     handle.actor.set_size(box.width, box.height);
-    (handle.actor.get_first_child() as St.Widget).style = handle.island.edge === 'left' || handle.island.edge === 'right'
+    handle.grip.style = handle.island.edge === 'left' || handle.island.edge === 'right'
       ? 'width: 5px; height: 26px;' : 'width: 26px; height: 5px;';
   }
 }

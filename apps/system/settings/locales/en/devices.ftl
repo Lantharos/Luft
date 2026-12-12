@@ -620,7 +620,6 @@ settings-printers-waiting = { $count ->
    *[other] { $count } documents waiting
 }
 
-settings-printers-status = Status
 settings-printers-status-ready = Ready
 settings-printers-status-printing = Printing
 settings-printers-status-paused = Paused
@@ -634,8 +633,6 @@ settings-printers-status-no-toner = Out of toner
 settings-printers-status-low-toner = Low on toner
 settings-printers-status-cover-open = A cover is open
 settings-printers-status-cant-print = Can't print what it's sent
-settings-printers-model = Model
-settings-printers-location = Location
 settings-printers-by-usb = Connected by USB
 settings-printers-on-network = On your network
 settings-printers-found-nearby = Found on your network, set up by itself
@@ -651,7 +648,6 @@ settings-printers-job-waiting = Waiting
 settings-printers-job-held = Held
 settings-printers-job-cancel = Cancel printing
 
-settings-printers-options = Printing defaults
 settings-printers-paper = Paper size
 settings-printers-sides = Two-sided
 settings-printers-sides-off = Off
@@ -661,13 +657,10 @@ settings-printers-color = Color
 settings-printers-color-color = Color
 settings-printers-color-gray = Black and white
 
-settings-printers-make-default = Make default
 settings-printers-make-default-description = Apps pick this printer first
 settings-printers-test-page = Print a test page
-settings-printers-test-page-description = Checks that the printer is working
 settings-printers-test-page-sent = The test page is on its way
 settings-printers-remove = Remove printer
-settings-printers-remove-description = It shows up again by itself if it's on your network
 # $name is the printer's name
 settings-printers-remove-confirm = Remove { $name }?
 settings-printers-remove-confirm-description = Documents waiting for it are canceled. You can add it again later.

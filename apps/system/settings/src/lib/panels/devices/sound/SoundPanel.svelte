@@ -5,12 +5,16 @@
 	import MicOff from '@luft/symbols/icons/mic-off';
 	import SlidersHorizontal from '@luft/symbols/icons/sliders-horizontal';
 	import Speaker from '@luft/symbols/icons/speaker';
+	import Volume2 from '@luft/symbols/icons/volume-2';
 	import VolumeX from '@luft/symbols/icons/volume-x';
 	import { t } from '@luft/i18n';
 	import { onDestroy } from 'svelte';
-	import { Row, Section, Select, Slider, Switch } from '@luft/ui';
+	import { Row, Section, Select, Slider } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { DeviceView, Direction, Port, SoundSnapshot } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import MoreButton from '#lib/components/tiles/MoreButton.svelte';
 	import NavGrid from '#lib/components/tiles/NavGrid.svelte';
@@ -129,27 +133,36 @@
 	</NavGrid>
 
 	{#if output}
-		<Section>
+		<Dash>
 			{#if output.balance !== null}
-				<Row title={t('settings-sound-balance')}>
-					<span>{side(output.balance)}</span>
-					{#snippet below()}
-						<Slider
-							label={t('settings-sound-balance')}
-							min={-1}
-							max={1}
-							value={output!.balance!}
-							format={side}
-							oninput={(balance) => commands.soundSetBalance({ index: output!.index, balance })}
-							onchange={(balance) => commands.soundSetBalance({ index: output!.index, balance })}
-						/>
-					{/snippet}
-				</Row>
+				<Card title={t('settings-sound-balance')} span={4}>
+					{#snippet action()}<span class="text-[var(--text-soft)]">{side(output!.balance!)}</span>{/snippet}
+					<div class="flex items-center gap-3 text-[var(--text-muted)]">
+						<Speaker size={16} class="-scale-x-100" />
+						<div class="min-w-0 flex-1">
+							<Slider
+								label={t('settings-sound-balance')}
+								min={-1}
+								max={1}
+								value={output.balance}
+								format={side}
+								oninput={(balance) => commands.soundSetBalance({ index: output!.index, balance })}
+								onchange={(balance) => commands.soundSetBalance({ index: output!.index, balance })}
+							/>
+						</div>
+						<Speaker size={16} />
+					</div>
+				</Card>
 			{/if}
-			<Row title={t('settings-sound-louder')} description={t('settings-sound-louder-description')}>
-				<Switch label={t('settings-sound-louder')} checked={max > 1} onchange={(on) => loudness.set('allow-volume-above-100-percent', on)} />
-			</Row>
-		</Section>
+			<ToggleTile
+				title={t('settings-sound-louder')}
+				description={t('settings-sound-louder-description')}
+				icon={Volume2}
+				checked={max > 1}
+				span={2}
+				onchange={(on) => loudness.set('allow-volume-above-100-percent', on)}
+			/>
+		</Dash>
 	{/if}
 
 	<ExtensionRows page="sound" />

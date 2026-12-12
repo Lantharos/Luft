@@ -1,10 +1,11 @@
 <script lang="ts">
-	import Plus from '@luft/symbols/icons/plus';
-	import PrinterIcon from '@luft/symbols/icons/printer';
 	import { t } from '@luft/i18n';
-	import { ActionRow, Row, Section } from '@luft/ui';
 	import { commands, type PrintersState } from '#lib/bindings.js';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import HeadButton from '#lib/components/cards/HeadButton.svelte';
 	import AddDialog from './AddDialog.svelte';
+	import PrinterTile from './PrinterTile.svelte';
 	import { jobsFor, needsAttention, summary } from './describe';
 
 	interface Props {
@@ -37,23 +38,30 @@
 </script>
 
 <div bind:this={section} class="scroll-mt-4">
-	<Section title={t('settings-page-printers')}>
-		{#each printers as printer (printer.name)}
-			<ActionRow
-				title={printer.description}
-				description={[printer.default ? t('settings-printers-default') : '', summary(printer), waiting(printer.name)].filter(Boolean).join(' · ')}
-				alert={needsAttention(printer)}
-				icon={PrinterIcon}
-				onclick={() => onopen(printer.name)}
-			/>
-		{/each}
-		{#each known.available as printer (printer.name)}
-			<Row title={printer.description || printer.name} description={printer.location || t('settings-printers-available')} icon={PrinterIcon}>
-				<button type="button" class="button" onclick={() => commands.printersAddAvailable({ name: printer.name })}>{t('settings-printers-add-button')}</button>
-			</Row>
-		{/each}
-		<Row title={t('settings-printers-add')} icon={Plus} onclick={() => (adding = true)} />
-	</Section>
+	<Group title={t('settings-page-printers')}>
+		{#snippet action()}
+			<HeadButton label={t('settings-printers-add')} onclick={() => (adding = true)} />
+		{/snippet}
+		{#if printers.length || known.available.length}
+			<Dash>
+				{#each printers as printer (printer.name)}
+					<PrinterTile
+						name={printer.description}
+						detail={[printer.default ? t('settings-printers-default') : '', summary(printer), waiting(printer.name)].filter(Boolean).join(' · ')}
+						alert={needsAttention(printer)}
+						onclick={() => onopen(printer.name)}
+					/>
+				{/each}
+				{#each known.available as printer (printer.name)}
+					<PrinterTile name={printer.description || printer.name} detail={printer.location || t('settings-printers-available')}>
+						{#snippet action()}
+							<button type="button" class="button" onclick={() => commands.printersAddAvailable({ name: printer.name })}>{t('settings-printers-add-button')}</button>
+						{/snippet}
+					</PrinterTile>
+				{/each}
+			</Dash>
+		{/if}
+	</Group>
 </div>
 
 {#if adding}

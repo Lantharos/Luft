@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Beder om din genoprettelsesnøgle ved
 
 settings-encryption-drives = Andre drev
 settings-encryption-drives-hint = Krypter andre drev og USB-stik i Diske
-settings-encryption-drives-open = Åbn Diske
 settings-encryption-drive-encrypting = Krypterer et drev, { $percent } færdig
 settings-encryption-drive-encrypting-paused = Krypterer et drev, sat på pause ved { $percent }
 settings-encryption-drive-decrypting = Dekrypterer et drev, { $percent } færdig
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Oplåsning af din disk
 settings-encryption-starts-differently = Computeren starter anderledes nu
 settings-encryption-starts-differently-description = Dens indstillinger for Secure Boot er ændret, så disken bad om sin genoprettelsesnøgle. Hvis det var dig, der ændrede dem, skal du bekræfte det, så den igen låses op af sig selv
 settings-encryption-confirm = Bekræft

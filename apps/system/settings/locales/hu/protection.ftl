@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Indításkor a helyreállítási kulc
 
 settings-encryption-drives = Más meghajtók
 settings-encryption-drives-hint = Más meghajtók és pendrive-ok titkosítása a Lemezek alkalmazásban
-settings-encryption-drives-open = Lemezek megnyitása
 settings-encryption-drive-encrypting = Meghajtó titkosítása, { $percent } kész
 settings-encryption-drive-encrypting-paused = Meghajtó titkosítása szüneteltetve, { $percent } kész
 settings-encryption-drive-decrypting = Meghajtó visszafejtése, { $percent } kész
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = A lemez feloldása
 settings-encryption-starts-differently = A számítógép most másképp indul
 settings-encryption-starts-differently-description = A Secure Boot beállításai megváltoztak, ezért a lemez a helyreállítási kulcsot kérte. Ha a módosítást saját maga végezte, erősítse meg, hogy a lemez ismét magától oldódjon fel
 settings-encryption-confirm = Megerősítés

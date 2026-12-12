@@ -186,7 +186,6 @@ settings-encryption-unlocks-recovery-key = Iarrann sé d’eochair athshlánaith
 
 settings-encryption-drives = Tiomántáin eile
 settings-encryption-drives-hint = Criptigh tiomántáin eile agus cipíní USB san aip Dioscaí
-settings-encryption-drives-open = Oscail Dioscaí
 settings-encryption-drive-encrypting = Tiomántán á chriptiú, { $percent } déanta
 settings-encryption-drive-encrypting-paused = Tiomántán á chriptiú, ar sos ag { $percent }
 settings-encryption-drive-decrypting = Tiomántán á dhíchriptiú, { $percent } déanta
@@ -201,7 +200,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Díghlasáil do dhiosca
 settings-encryption-starts-differently = Tosaíonn an ríomhaire seo ar bhealach eile anois
 settings-encryption-starts-differently-description = D’athraigh a shocruithe Secure Boot, mar sin d’iarr an diosca a eochair athshlánaithe. Má rinne tú féin an t-athrú, deimhnigh é ionas go ndíghlasálfar an diosca leis féin arís
 settings-encryption-confirm = Deimhnigh

@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Chiede la chiave di ripristino all’
 
 settings-encryption-drives = Altre unità
 settings-encryption-drives-hint = Crittografa altre unità e chiavette USB in Dischi
-settings-encryption-drives-open = Apri Dischi
 settings-encryption-drive-encrypting = Crittografia di un’unità, { $percent } completato
 settings-encryption-drive-encrypting-paused = Crittografia di un’unità, in pausa al { $percent }
 settings-encryption-drive-decrypting = Decrittografia di un’unità, { $percent } completato
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Sblocco del disco
 settings-encryption-starts-differently = Questo computer ora si avvia in modo diverso
 settings-encryption-starts-differently-description = Le impostazioni di Secure Boot sono cambiate, quindi il disco ha chiesto la chiave di ripristino. Se la modifica è tua, confermala perché si sblocchi di nuovo da solo
 settings-encryption-confirm = Conferma

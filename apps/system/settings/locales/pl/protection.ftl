@@ -181,7 +181,6 @@ settings-encryption-unlocks-recovery-key = Prosi o klucz odzyskiwania przy uruch
 
 settings-encryption-drives = Inne dyski
 settings-encryption-drives-hint = Szyfruj inne dyski i pamięci USB w aplikacji Dyski
-settings-encryption-drives-open = Otwórz Dyski
 settings-encryption-drive-encrypting = Szyfrowanie dysku, ukończono { $percent }
 settings-encryption-drive-encrypting-paused = Szyfrowanie dysku wstrzymane przy { $percent }
 settings-encryption-drive-decrypting = Odszyfrowywanie dysku, ukończono { $percent }
@@ -195,7 +194,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Odblokowywanie dysku
 settings-encryption-starts-differently = Ten komputer uruchamia się teraz inaczej
 settings-encryption-starts-differently-description = Zmieniły się jego ustawienia Secure Boot, więc dysk poprosił o klucz odzyskiwania. Jeśli zmiana była zamierzona, potwierdź ją, aby dysk znów odblokowywał się samodzielnie
 settings-encryption-confirm = Potwierdź

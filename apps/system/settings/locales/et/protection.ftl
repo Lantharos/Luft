@@ -176,7 +176,6 @@ settings-encryption-unlocks-recovery-key = Küsib käivitamisel taastevõtit
 
 settings-encryption-drives = Muud kettad
 settings-encryption-drives-hint = Krüpti muid kettaid ja USB-mälupulki rakenduses Kettad
-settings-encryption-drives-open = Ava Kettad
 settings-encryption-drive-encrypting = Ketta krüptimine, valmis { $percent }
 settings-encryption-drive-encrypting-paused = Ketta krüptimine, peatatud: { $percent }
 settings-encryption-drive-decrypting = Ketta dekrüptimine, valmis { $percent }
@@ -189,7 +188,6 @@ settings-encryption-drives-auto-unlock =
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Ketta avamine
 settings-encryption-starts-differently = See arvuti käivitub nüüd teisiti
 settings-encryption-starts-differently-description = Selle Secure Booti seadistused muutusid, mistõttu küsis ketas taastevõtit. Kui tegid muudatuse ise, kinnita see, et ketas avaneks taas iseenesest
 settings-encryption-confirm = Kinnita

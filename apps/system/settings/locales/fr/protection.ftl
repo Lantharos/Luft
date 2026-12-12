@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Demande votre clé de récupération 
 
 settings-encryption-drives = Autres lecteurs
 settings-encryption-drives-hint = Chiffrez d’autres lecteurs et clés USB dans Disques
-settings-encryption-drives-open = Ouvrir Disques
 settings-encryption-drive-encrypting = Chiffrement d’un lecteur, terminé à { $percent }
 settings-encryption-drive-encrypting-paused = Chiffrement d’un lecteur, en pause à { $percent }
 settings-encryption-drive-decrypting = Déchiffrement d’un lecteur, terminé à { $percent }
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Déverrouillage de votre disque
 settings-encryption-starts-differently = Cet ordinateur démarre différemment
 settings-encryption-starts-differently-description = Ses paramètres Secure Boot ont changé, le disque a donc demandé sa clé de récupération. Si vous êtes à l’origine du changement, confirmez-le pour qu’il se déverrouille de nouveau tout seul
 settings-encryption-confirm = Confirmer

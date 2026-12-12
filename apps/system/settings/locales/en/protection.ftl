@@ -305,7 +305,6 @@ settings-encryption-unlocks-recovery-key = Asks for your recovery key at startup
 
 settings-encryption-drives = Other drives
 settings-encryption-drives-hint = Encrypt other drives and USB sticks in Disks
-settings-encryption-drives-open = Open Disks
 # $percent is already formatted, such as "40%"
 settings-encryption-drive-encrypting = Encrypting a drive, { $percent } done
 settings-encryption-drive-encrypting-paused = Encrypting a drive, paused at { $percent }
@@ -318,7 +317,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the drive
 
-settings-encryption-unlocking = Unlocking your drive
 settings-encryption-starts-differently = This computer starts differently now
 settings-encryption-starts-differently-description = Its Secure Boot settings changed, so the drive asked for its recovery key. If you made the change, confirm it to unlock by itself again
 # Button, verb
@@ -385,7 +383,6 @@ settings-recovery-description = Gets you in if the drive can’t unlock by itsel
 settings-recovery-show = Show
 # Button, verb
 settings-recovery-replace = Replace
-settings-recovery-older-title = Your recovery key is an older kind
 settings-recovery-older-description = Replace it with one of 12 words, which is easier to type
 settings-recovery-replace-title = Replace your recovery key?
 settings-recovery-replace-description = Your current key stops working, and you’ll get a new one to save.
@@ -510,20 +507,19 @@ settings-remote-login-on-home = On for devices on home networks
 settings-remote-login-on-everywhere = On for devices on every network
 settings-remote-login-turn-on-title = Turn on remote login?
 settings-remote-login-turn-on-description = Anyone with a key you add can then control this computer from another device, as you. At first only your account can sign in, and only with a key.
-settings-remote-login-connect = Connect
-    .description = From a terminal on a device on the same network:
-# { $text } is a command such as ssh anna@laptop.local
-settings-remote-login-copy = Copy { $text }
 settings-remote-login-addresses = Addresses
+# Card with the address other devices on the network reach this computer at
+settings-remote-login-reachable = Reachable at
 settings-remote-login-host-keys = This computer’s keys
-settings-remote-login-host-keys-description = Check them the first time a device connects
 settings-remote-login-host-keys-explained = The first time a device connects, SSH shows a fingerprint. It should be one of these. If it isn’t, something is pretending to be this computer, so don’t go on.
 settings-remote-login-keys = Keys that can sign in
-    .description = Add the public key, the .pub file, of every device you’ll connect from. Each signs in as { $account }.
 settings-remote-login-key-unnamed = Key without a name
+# Screen-reader label of the menu button on a key card. $name is the key's name.
+settings-remote-login-key-more = More for { $name }
+# Menu item that puts the key's fingerprint on the clipboard
+settings-remote-login-key-copy-fingerprint = Copy fingerprint
 # { $kind } is the kind of key, such as Ed25519
 settings-remote-login-kind-security-key = { $kind } on a security key
-settings-remote-login-key-remove = Remove { $name }
 settings-remote-login-key-remove-title = Remove “{ $name }”?
 settings-remote-login-key-remove-description = The device with this key can’t sign in anymore. Anyone signed in with it stays connected until they disconnect.
 settings-remote-login-key-add = Add a key
@@ -532,17 +528,13 @@ settings-remote-login-key-add-description = Paste the public key of the device t
 settings-remote-login-key = Public key
 settings-remote-login-key-choose = Choose a file…
 settings-remote-login-key-add-button = Add key
-settings-remote-login-accounts = Accounts
-    .description = Each one signs in with its own keys, added while signed in to it.
 settings-remote-login-account-label = Let { $account } sign in over SSH
 settings-remote-login-safety = Who can connect
 settings-remote-login-passwords = Allow passwords
-settings-remote-login-passwords-description = Keys are much harder to guess or steal than passwords
 settings-remote-login-passwords-title = Allow signing in with a password?
 settings-remote-login-passwords-warning = Anyone who knows or guesses the password of an account above can then sign in from another device. Only allow this for a device that can’t use a key.
 settings-remote-login-passwords-allow = Allow passwords
 settings-remote-login-public = Also on public networks
-settings-remote-login-public-description = Otherwise only devices on home networks can connect
 settings-remote-login-public-title = Allow connections on public networks?
 settings-remote-login-public-warning = Devices on public networks, like in a café, hotel or airport, can then see that this computer takes SSH connections and try to sign in. Only the keys you added get in.
 settings-remote-login-public-allow = Allow
@@ -588,7 +580,6 @@ settings-developer-tools-warning = Programs you run can then see your screen and
 
 ## Checking the recovery key
 
-settings-recovery-check-row = Check that your recovery key works
 # Button, verb
 settings-recovery-check = Check
 settings-recovery-check-title = Check your recovery key

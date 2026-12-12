@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Ζητά το κλειδί αποκα
 
 settings-encryption-drives = Άλλες μονάδες δίσκου
 settings-encryption-drives-hint = Κρυπτογραφήστε άλλες μονάδες δίσκου και στικ USB στους Δίσκους
-settings-encryption-drives-open = Άνοιγμα Δίσκων
 settings-encryption-drive-encrypting = Κρυπτογράφηση μονάδας δίσκου, ολοκληρώθηκε { $percent }
 settings-encryption-drive-encrypting-paused = Κρυπτογράφηση μονάδας δίσκου, σε παύση στο { $percent }
 settings-encryption-drive-decrypting = Αποκρυπτογράφηση μονάδας δίσκου, ολοκληρώθηκε { $percent }
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Ξεκλείδωμα του δίσκου σας
 settings-encryption-starts-differently = Ο υπολογιστής ξεκινά πλέον διαφορετικά
 settings-encryption-starts-differently-description = Οι ρυθμίσεις Secure Boot άλλαξαν, γι’ αυτό ο δίσκος ζήτησε το κλειδί αποκατάστασης. Αν κάνατε εσείς την αλλαγή, επιβεβαιώστε την για να ξεκλειδώνει ξανά μόνος του
 settings-encryption-confirm = Επιβεβαίωση

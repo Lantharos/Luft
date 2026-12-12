@@ -181,7 +181,6 @@ settings-encryption-unlocks-recovery-key = Ob zagonu zahteva obnovitveni ključ
 
 settings-encryption-drives = Drugi diski
 settings-encryption-drives-hint = Druge diske in ključke USB šifrirajte v aplikaciji Diski
-settings-encryption-drives-open = Odpri Diske
 settings-encryption-drive-encrypting = Šifriranje diska, { $percent } končano
 settings-encryption-drive-encrypting-paused = Šifriranje diska, ustavljeno pri { $percent }
 settings-encryption-drive-decrypting = Dešifriranje diska, { $percent } končano
@@ -195,7 +194,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Odklepanje diska
 settings-encryption-starts-differently = Ta računalnik se zdaj zažene drugače
 settings-encryption-starts-differently-description = Nastavitve Secure Boot so se spremenile, zato je disk zahteval obnovitveni ključ. Če ste spremembo naredili vi, jo potrdite, da se bo disk znova odklepal samodejno
 settings-encryption-confirm = Potrdi

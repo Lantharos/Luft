@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Demana la clau de recuperació en arr
 
 settings-encryption-drives = Altres unitats
 settings-encryption-drives-hint = Xifreu altres unitats i memòries USB a Discs
-settings-encryption-drives-open = Obre Discs
 settings-encryption-drive-encrypting = S’està xifrant una unitat, { $percent } completat
 settings-encryption-drive-encrypting-paused = S’està xifrant una unitat, en pausa al { $percent }
 settings-encryption-drive-decrypting = S’està desxifrant una unitat, { $percent } completat
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Desbloqueig del disc
 settings-encryption-starts-differently = Ara aquest ordinador s’inicia d’una altra manera
 settings-encryption-starts-differently-description = La configuració de Secure Boot ha canviat i el disc ha demanat la clau de recuperació. Si heu fet el canvi vosaltres, confirmeu-lo perquè es torni a desbloquejar sol
 settings-encryption-confirm = Confirma

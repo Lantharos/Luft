@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Frågar efter din återställningsnyc
 
 settings-encryption-drives = Andra diskar
 settings-encryption-drives-hint = Kryptera andra diskar och USB-minnen i Diskar
-settings-encryption-drives-open = Öppna Diskar
 settings-encryption-drive-encrypting = En disk krypteras, { $percent } klart
 settings-encryption-drive-encrypting-paused = En disk krypteras, pausad vid { $percent }
 settings-encryption-drive-decrypting = En disk dekrypteras, { $percent } klart
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Upplåsning av disken
 settings-encryption-starts-differently = Datorn startar på ett annat sätt nu
 settings-encryption-starts-differently-description = Inställningarna för Secure Boot har ändrats, så disken frågade efter sin återställningsnyckel. Om det var du som ändrade dem bekräftar du det, så låses disken upp av sig själv igen
 settings-encryption-confirm = Bekräfta

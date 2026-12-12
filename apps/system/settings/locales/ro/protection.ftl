@@ -176,7 +176,6 @@ settings-encryption-unlocks-recovery-key = Cere cheia de recuperare la pornire
 
 settings-encryption-drives = Alte unități
 settings-encryption-drives-hint = Criptați alte unități și stickuri USB în aplicația Discuri
-settings-encryption-drives-open = Deschide Discuri
 settings-encryption-drive-encrypting = Se criptează o unitate, finalizat: { $percent }
 settings-encryption-drive-encrypting-paused = Criptarea unei unități este întreruptă la { $percent }
 settings-encryption-drive-decrypting = Se decriptează o unitate, finalizat: { $percent }
@@ -189,7 +188,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Deblocarea discului
 settings-encryption-starts-differently = Acest computer pornește acum altfel
 settings-encryption-starts-differently-description = Setările Secure Boot s-au schimbat, așa că discul a cerut cheia de recuperare. Dacă schimbarea vă aparține, confirmați-o pentru ca discul să se deblocheze din nou singur
 settings-encryption-confirm = Confirmă

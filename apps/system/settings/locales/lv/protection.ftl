@@ -176,7 +176,6 @@ settings-encryption-unlocks-recovery-key = Startējot prasa jūsu atkopšanas at
 
 settings-encryption-drives = Citi diski
 settings-encryption-drives-hint = Šifrējiet citus diskus un USB zibatmiņas lietotnē Diski
-settings-encryption-drives-open = Atvērt lietotni Diski
 settings-encryption-drive-encrypting = Notiek diska šifrēšana, { $percent } pabeigti
 settings-encryption-drive-encrypting-paused = Diska šifrēšana pauzēta pie { $percent }
 settings-encryption-drive-decrypting = Notiek diska atšifrēšana, { $percent } pabeigti
@@ -189,7 +188,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Diska atbloķēšana
 settings-encryption-starts-differently = Šis dators tagad startē citādi
 settings-encryption-starts-differently-description = Tā Secure Boot iestatījumi mainījās, tāpēc disks pieprasīja atkopšanas atslēgu. Ja izmaiņas veicāt jūs, apstipriniet tās, lai disks atkal atbloķētos pats
 settings-encryption-confirm = Apstiprināt

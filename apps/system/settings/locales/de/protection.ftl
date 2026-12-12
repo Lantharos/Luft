@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Fragt beim Start nach deinem Wiederhe
 
 settings-encryption-drives = Andere Laufwerke
 settings-encryption-drives-hint = Andere Laufwerke und USB-Sticks in Datenträger verschlüsseln
-settings-encryption-drives-open = Datenträger öffnen
 settings-encryption-drive-encrypting = Ein Laufwerk wird verschlüsselt, { $percent } erledigt
 settings-encryption-drive-encrypting-paused = Ein Laufwerk wird verschlüsselt, bei { $percent } angehalten
 settings-encryption-drive-decrypting = Ein Laufwerk wird entschlüsselt, { $percent } erledigt
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Entsperren des Datenträgers
 settings-encryption-starts-differently = Dieser Computer startet jetzt anders
 settings-encryption-starts-differently-description = Seine Secure-Boot-Einstellungen haben sich geändert, deshalb hat der Datenträger nach dem Wiederherstellungsschlüssel gefragt. Wenn du das geändert hast, bestätige es, damit er sich wieder von selbst entsperrt
 settings-encryption-confirm = Bestätigen

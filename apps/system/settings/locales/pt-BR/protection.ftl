@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Pede a chave de recuperação na inic
 
 settings-encryption-drives = Outras unidades
 settings-encryption-drives-hint = Criptografe outras unidades e pen drives em Discos
-settings-encryption-drives-open = Abrir Discos
 settings-encryption-drive-encrypting = Criptografando uma unidade, { $percent } concluído
 settings-encryption-drive-encrypting-paused = Criptografando uma unidade, pausado em { $percent }
 settings-encryption-drive-decrypting = Descriptografando uma unidade, { $percent } concluído
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Desbloqueio do disco
 settings-encryption-starts-differently = Este computador agora inicia de outro jeito
 settings-encryption-starts-differently-description = As configurações de Secure Boot mudaram, então o disco pediu a chave de recuperação. Se foi você que fez a mudança, confirme para que ele volte a se desbloquear sozinho
 settings-encryption-confirm = Confirmar

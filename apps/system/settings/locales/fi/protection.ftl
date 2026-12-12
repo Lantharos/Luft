@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Kysyy palautusavainta käynnistyksess
 
 settings-encryption-drives = Muut asemat
 settings-encryption-drives-hint = Salaa muita asemia ja USB-tikkuja Levyt-sovelluksessa
-settings-encryption-drives-open = Avaa Levyt
 settings-encryption-drive-encrypting = Asemaa salataan, { $percent } valmiina
 settings-encryption-drive-encrypting-paused = Aseman salaus keskeytetty, { $percent } valmiina
 settings-encryption-drive-decrypting = Aseman salausta puretaan, { $percent } valmiina
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Levyn lukituksen avaus
 settings-encryption-starts-differently = Tietokone käynnistyy nyt eri tavalla
 settings-encryption-starts-differently-description = Sen Secure Boot -asetukset muuttuivat, joten levy kysyi palautusavainta. Jos teit muutoksen itse, vahvista se, niin lukitus avautuu taas itsestään
 settings-encryption-confirm = Vahvista

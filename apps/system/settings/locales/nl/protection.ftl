@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Vraagt bij het opstarten om je herste
 
 settings-encryption-drives = Andere schijven
 settings-encryption-drives-hint = Versleutel andere schijven en usb-sticks in Schijven
-settings-encryption-drives-open = Schijven openen
 settings-encryption-drive-encrypting = Schijf wordt versleuteld, { $percent } klaar
 settings-encryption-drive-encrypting-paused = Schijf wordt versleuteld, gepauzeerd bij { $percent }
 settings-encryption-drive-decrypting = Schijf wordt ontsleuteld, { $percent } klaar
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Je schijf ontgrendelen
 settings-encryption-starts-differently = Deze computer start nu anders op
 settings-encryption-starts-differently-description = De Secure Boot-instellingen zijn gewijzigd, dus vroeg de schijf om de herstelsleutel. Als jij dit hebt gewijzigd, bevestig het dan, zodat de schijf weer vanzelf ontgrendelt
 settings-encryption-confirm = Bevestigen

@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Spør etter gjenopprettingsnøkkelen 
 
 settings-encryption-drives = Andre stasjonar
 settings-encryption-drives-hint = Krypter andre stasjonar og minnepinnar i Diskar
-settings-encryption-drives-open = Opne Diskar
 settings-encryption-drive-encrypting = Krypterer ein stasjon, { $percent } ferdig
 settings-encryption-drive-encrypting-paused = Krypterer ein stasjon, sett på pause ved { $percent }
 settings-encryption-drive-decrypting = Dekrypterer ein stasjon, { $percent } ferdig
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Opplåsing av disken
 settings-encryption-starts-differently = Denne datamaskinen startar annleis no
 settings-encryption-starts-differently-description = Secure Boot-innstillingane er endra, så disken spurde etter gjenopprettingsnøkkelen. Dersom du gjorde endringa, stadfest ho, så blir disken låst opp av seg sjølv igjen
 settings-encryption-confirm = Stadfest

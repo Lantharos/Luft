@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Başlangıçta kurtarma anahtarınız
 
 settings-encryption-drives = Diğer sürücüler
 settings-encryption-drives-hint = Diğer sürücüleri ve USB bellekleri Diskler’de şifreleyin
-settings-encryption-drives-open = Diskler’i aç
 settings-encryption-drive-encrypting = Bir sürücü şifreleniyor, { $percent } tamamlandı
 settings-encryption-drive-encrypting-paused = Bir sürücü şifreleniyor, { $percent } noktasında duraklatıldı
 settings-encryption-drive-decrypting = Bir sürücünün şifresi çözülüyor, { $percent } tamamlandı
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Diskinizin kilidini açma
 settings-encryption-starts-differently = Bu bilgisayar artık farklı başlıyor
 settings-encryption-starts-differently-description = Secure Boot ayarları değiştiği için disk kurtarma anahtarını istedi. Değişikliği siz yaptıysanız diskin yeniden kendiliğinden açılması için onaylayın
 settings-encryption-confirm = Onayla

@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Biður um endurheimtarlykilinn þinn 
 
 settings-encryption-drives = Önnur drif
 settings-encryption-drives-hint = Dulritaðu önnur drif og USB-lykla í Diskum
-settings-encryption-drives-open = Opna Diska
 settings-encryption-drive-encrypting = Dulritar drif, { $percent } lokið
 settings-encryption-drive-encrypting-paused = Dulritar drif, hlé við { $percent }
 settings-encryption-drive-decrypting = Afdulritar drif, { $percent } lokið
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Opnun disksins
 settings-encryption-starts-differently = Þessi tölva ræsist öðruvísi núna
 settings-encryption-starts-differently-description = Secure Boot-stillingar hennar breyttust, svo diskurinn bað um endurheimtarlykilinn. Ef þú gerðir breytinguna skaltu staðfesta hana svo diskurinn opnist aftur sjálfkrafa
 settings-encryption-confirm = Staðfesta

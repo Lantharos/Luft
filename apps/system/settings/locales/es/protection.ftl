@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Pide tu clave de recuperación al arr
 
 settings-encryption-drives = Otras unidades
 settings-encryption-drives-hint = Cifra otras unidades y memorias USB en Discos
-settings-encryption-drives-open = Abrir Discos
 settings-encryption-drive-encrypting = Cifrando una unidad, { $percent } completado
 settings-encryption-drive-encrypting-paused = Cifrando una unidad, en pausa al { $percent }
 settings-encryption-drive-decrypting = Descifrando una unidad, { $percent } completado
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Desbloqueo del disco
 settings-encryption-starts-differently = Este ordenador ahora arranca de otra forma
 settings-encryption-starts-differently-description = Su configuración de Secure Boot ha cambiado, así que el disco ha pedido su clave de recuperación. Si has hecho tú el cambio, confírmalo para que vuelva a desbloquearse solo
 settings-encryption-confirm = Confirmar

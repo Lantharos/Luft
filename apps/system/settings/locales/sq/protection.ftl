@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Kërkon çelësin tënd të rikuperim
 
 settings-encryption-drives = Disqet e tjerë
 settings-encryption-drives-hint = Enkripto disqe të tjerë dhe memorie USB te Disqet
-settings-encryption-drives-open = Hap Disqet
 settings-encryption-drive-encrypting = Po enkriptohet një disk, { $percent } kryer
 settings-encryption-drive-encrypting-paused = Po enkriptohet një disk, ndalur në { $percent }
 settings-encryption-drive-decrypting = Po dekriptohet një disk, { $percent } kryer
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Zhbllokimi i diskut
 settings-encryption-starts-differently = Ky kompjuter tani niset ndryshe
 settings-encryption-starts-differently-description = Cilësimet e tij të Secure Boot ndryshuan, ndaj disku kërkoi çelësin e rikuperimit. Nëse e bëre ti ndryshimin, konfirmoje që të zhbllokohet sërish vetë
 settings-encryption-confirm = Konfirmo

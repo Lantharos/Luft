@@ -186,7 +186,6 @@ settings-encryption-unlocks-recovery-key = Titlob iċ-ċavetta tal-irkupru meta 
 
 settings-encryption-drives = Drajvs oħra
 settings-encryption-drives-hint = Iċċifra drajvs oħra u drajvs USB f’Diski
-settings-encryption-drives-open = Iftaħ Diski
 settings-encryption-drive-encrypting = Qed jiġi ċċifrat drajv, { $percent } lest
 settings-encryption-drive-encrypting-paused = Iċċifrar ta’ drajv, waqaf f’{ $percent }
 settings-encryption-drive-decrypting = Qed jiġi deċifrat drajv, { $percent } lest
@@ -201,7 +200,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Żblokk tad-diska
 settings-encryption-starts-differently = Dan il-kompjuter issa jistartja b’mod differenti
 settings-encryption-starts-differently-description = Is-settings tas-Secure Boot inbidlu, għalhekk id-diska talbet iċ-ċavetta tal-irkupru. Jekk int għamilt il-bidla, ikkonfermaha biex terġa’ tiżblokka waħedha
 settings-encryption-confirm = Ikkonferma

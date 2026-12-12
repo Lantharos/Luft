@@ -181,7 +181,6 @@ settings-encryption-unlocks-recovery-key = Při spuštění žádá obnovovací 
 
 settings-encryption-drives = Další jednotky
 settings-encryption-drives-hint = Další jednotky a flash disky zašifrujete v aplikaci Disky
-settings-encryption-drives-open = Otevřít Disky
 settings-encryption-drive-encrypting = Šifrování jednotky, hotovo { $percent }
 settings-encryption-drive-encrypting-paused = Šifrování jednotky, pozastaveno na { $percent }
 settings-encryption-drive-decrypting = Dešifrování jednotky, hotovo { $percent }
@@ -195,7 +194,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Odemykání disku
 settings-encryption-starts-differently = Tento počítač se teď spouští jinak
 settings-encryption-starts-differently-description = Změnilo se jeho nastavení Secure Boot, a proto si disk vyžádal obnovovací klíč. Pokud jste změnu provedli vy, potvrďte ji a disk se bude znovu odemykat sám
 settings-encryption-confirm = Potvrdit

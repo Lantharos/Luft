@@ -171,7 +171,6 @@ settings-encryption-unlocks-recovery-key = Иска ключа за възста
 
 settings-encryption-drives = Други дискове
 settings-encryption-drives-hint = Шифровайте други дискове и USB флашки в Дискове
-settings-encryption-drives-open = Отвори Дискове
 settings-encryption-drive-encrypting = Шифроване на диск, готово: { $percent }
 settings-encryption-drive-encrypting-paused = Шифроване на диск, на пауза при { $percent }
 settings-encryption-drive-decrypting = Дешифроване на диск, готово: { $percent }
@@ -183,7 +182,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Отключване на диска
 settings-encryption-starts-differently = Компютърът вече стартира по различен начин
 settings-encryption-starts-differently-description = Настройките на Secure Boot са променени, затова дискът поиска ключа за възстановяване. Ако вие сте направили промяната, потвърдете я, за да се отключва отново сам
 settings-encryption-confirm = Потвърди

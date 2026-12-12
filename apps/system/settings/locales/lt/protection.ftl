@@ -181,7 +181,6 @@ settings-encryption-unlocks-recovery-key = Paleidžiant prašoma jūsų atkūrim
 
 settings-encryption-drives = Kiti diskai
 settings-encryption-drives-hint = Kitus diskus ir USB atmintukus šifruokite programoje Diskai
-settings-encryption-drives-open = Atidaryti Diskus
 settings-encryption-drive-encrypting = Šifruojamas diskas, atlikta { $percent }
 settings-encryption-drive-encrypting-paused = Disko šifravimas pristabdytas ties { $percent }
 settings-encryption-drive-decrypting = Iššifruojamas diskas, atlikta { $percent }
@@ -195,7 +194,6 @@ settings-encryption-drives-auto-unlock = { $count ->
 
 ## Device encryption: unlocking the disk
 
-settings-encryption-unlocking = Disko atrakinimas
 settings-encryption-starts-differently = Šis kompiuteris dabar paleidžiamas kitaip
 settings-encryption-starts-differently-description = Pasikeitė jo Secure Boot nustatymai, todėl diskas paprašė atkūrimo rakto. Jei pakeitimą atlikote jūs, patvirtinkite jį, kad diskas vėl būtų atrakinamas savaime
 settings-encryption-confirm = Patvirtinti

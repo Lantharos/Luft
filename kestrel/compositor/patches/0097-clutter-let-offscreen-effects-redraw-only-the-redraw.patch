@@ -9,21 +9,23 @@ such as window groups, then left everything outside the clip empty. The
 cached framebuffer showed that emptiness on every later frame the actor
 wasn't dirty in.
 
-Map the redraw clip into the framebuffer and clear and draw only there,
-keeping the rest of what it holds, so a partial redraw costs only its
-area and leaves nothing behind. A new framebuffer still draws whole, and
-when it was drawn under a partial clip, the actor is redrawn whole once
-to fill it.
+Map the view's redraw clip into the framebuffer, at the same resource
+scale the framebuffer is drawn at, and clear and draw only there, keeping
+the rest of what it holds, so a partial redraw costs only its area and
+leaves nothing behind. A new framebuffer still draws whole, and when it
+was drawn under a partial clip, the actor is redrawn whole once to fill
+it. Paints that aren't for a view, and actors that also show on other
+views, draw whole, since the clip says nothing about what changed there.
 
 Upstream-Status: forwardable
 ---
- clutter/clutter/clutter-offscreen-effect.c   | 84 ++++++++++++++++++++
- clutter/clutter/clutter-paint-node-private.h |  3 +
- clutter/clutter/clutter-paint-nodes.c        | 57 ++++++++++++-
- 3 files changed, 140 insertions(+), 4 deletions(-)
+ clutter/clutter/clutter-offscreen-effect.c   | 105 +++++++++++++++++++
+ clutter/clutter/clutter-paint-node-private.h |   3 +
+ clutter/clutter/clutter-paint-nodes.c        |  57 +++++++++-
+ 3 files changed, 161 insertions(+), 4 deletions(-)
 
 diff --git a/clutter/clutter/clutter-offscreen-effect.c b/clutter/clutter/clutter-offscreen-effect.c
-index 60675fce9ea7659056874456f1eb9a98af730342..1e802e217f5a87df112c4755440788554e52df79 100644
+index 60675fce9ea7659056874456f1eb9a98af730342..247210efa2e3524298f15cd2699ef43e09bf74c7 100644
 --- a/clutter/clutter/clutter-offscreen-effect.c
 +++ b/clutter/clutter/clutter-offscreen-effect.c
 @@ -102,6 +102,7 @@
@@ -53,12 +55,28 @@ index 60675fce9ea7659056874456f1eb9a98af730342..1e802e217f5a87df112c475544078855
  
    offscreen = cogl_offscreen_new_with_texture (priv->texture);
    if (!cogl_framebuffer_allocate (COGL_FRAMEBUFFER (offscreen), &error))
-@@ -514,6 +520,63 @@ add_actor_node (ClutterOffscreenEffect *offscreen_effect,
+@@ -514,6 +520,84 @@ add_actor_node (ClutterOffscreenEffect *offscreen_effect,
    clutter_paint_node_unref (actor_node);
  }
  
-+/* The part of the framebuffer under the stage's redraw clip, in framebuffer
-+ * pixels, or NULL when that covers all of the actor that can be seen.
++static MtkRegion *
++fbo_region (const MtkRectangle      *stage_rect,
++            const graphene_matrix_t *stage_to_fbo,
++            const MtkRectangle      *fbo_area)
++{
++  g_autoptr (MtkRegion) stage_region = mtk_region_create_rectangle (stage_rect);
++  MtkRegion *region;
++
++  region = mtk_region_apply_matrix_transform_expand (stage_region, stage_to_fbo);
++  mtk_region_intersect_rectangle (region, fbo_area);
++  return region;
++}
++
++/* The part of the framebuffer under the view's redraw clip, in framebuffer
++ * pixels, or NULL when the whole framebuffer has to be drawn: when that
++ * covers all of the actor the view shows, when the paint isn't for a view,
++ * or when the actor also shows on other views, whose changes this clip
++ * doesn't hold.
 + */
 +static MtkRegion *
 +redrawn_area (ClutterOffscreenEffect *self,
@@ -67,16 +85,18 @@ index 60675fce9ea7659056874456f1eb9a98af730342..1e802e217f5a87df112c475544078855
 +  ClutterOffscreenEffectPrivate *priv =
 +    clutter_offscreen_effect_get_instance_private (self);
 +  const MtkRegion *redraw_clip;
++  ClutterStageView *view;
 +  graphene_matrix_t actor_to_stage, stage_to_actor, actor_to_fbo, stage_to_fbo;
 +  MtkRectangle fbo_area = { 0, 0, priv->target_width, priv->target_height };
-+  MtkRectangle stage_area;
++  MtkRectangle stage_area, view_area;
 +  g_autoptr (MtkRegion) redrawn = NULL;
-+  g_autoptr (MtkRegion) stage_region = NULL;
++  g_autoptr (MtkRegion) shown = NULL;
 +  g_autoptr (MtkRegion) kept = NULL;
 +  float scale;
 +
 +  redraw_clip = clutter_paint_context_get_redraw_clip (paint_context);
-+  if (!redraw_clip || clutter_actor_is_in_clone_paint (priv->actor))
++  view = clutter_paint_context_get_stage_view (paint_context);
++  if (!redraw_clip || !view || clutter_actor_is_in_clone_paint (priv->actor))
 +    return NULL;
 +
 +  clutter_actor_get_relative_transformation_matrix (priv->actor, priv->stage,
@@ -84,7 +104,7 @@ index 60675fce9ea7659056874456f1eb9a98af730342..1e802e217f5a87df112c475544078855
 +  if (!graphene_matrix_inverse (&actor_to_stage, &stage_to_actor))
 +    return NULL;
 +
-+  scale = ceilf (clutter_actor_get_real_resource_scale (priv->actor));
++  scale = clutter_actor_get_real_resource_scale (priv->actor);
 +  graphene_matrix_init_translate (&actor_to_fbo,
 +                                  &GRAPHENE_POINT3D_INIT (-priv->fbo_offset_x,
 +                                                          -priv->fbo_offset_y,
@@ -103,10 +123,13 @@ index 60675fce9ea7659056874456f1eb9a98af730342..1e802e217f5a87df112c475544078855
 +    (int) ceilf (clutter_actor_get_width (priv->stage)),
 +    (int) ceilf (clutter_actor_get_height (priv->stage)),
 +  };
-+  stage_region = mtk_region_create_rectangle (&stage_area);
-+  kept = mtk_region_apply_matrix_transform_expand (stage_region,
-+                                                          &stage_to_fbo);
-+  mtk_region_intersect_rectangle (kept, &fbo_area);
++  clutter_stage_view_get_layout (view, &view_area);
++  shown = fbo_region (&stage_area, &stage_to_fbo, &fbo_area);
++  kept = fbo_region (&view_area, &stage_to_fbo, &fbo_area);
++  mtk_region_subtract (shown, kept);
++  if (!mtk_region_is_empty (shown))
++    return NULL;
++
 +  mtk_region_subtract (kept, redrawn);
 +  if (mtk_region_is_empty (kept))
 +    return NULL;
@@ -117,7 +140,7 @@ index 60675fce9ea7659056874456f1eb9a98af730342..1e802e217f5a87df112c475544078855
  static void
  clutter_offscreen_effect_paint_node (ClutterEffect           *effect,
                                       ClutterPaintNode        *node,
-@@ -525,11 +588,32 @@ clutter_offscreen_effect_paint_node (ClutterEffect           *effect,
+@@ -525,11 +609,32 @@ clutter_offscreen_effect_paint_node (ClutterEffect           *effect,
      clutter_offscreen_effect_get_instance_private (offscreen_effect);
    ClutterPaintNode *layer_node;
    CoglFramebuffer *fb;

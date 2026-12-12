@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luft <build@luft.computer>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] migration: skip holes in shared memory files
+
+Saving a VM whose RAM is a sparse memfd read every page, which filled
+every hole and grew the source to the full RAM size while it saved.
+Clear holes from the dirty bitmap the way discarded ranges are.
+---
+--- a/migration/ram.c
++++ b/migration/ram.c
+@@ -916,6 +916,49 @@
+ }
+ 
+ /*
++ * Exclude all pages from migration that fall into a hole of the file backing
++ * a shared RAMBlock, such as a memfd the guest never touched. Holes read as
++ * zero and a destination starts out zeroed, while reading them here would
++ * fill them and grow the source to the RAMBlock's full size.
++ *
++ * Returns the number of cleared bits in the RAMBlock dirty bitmap.
++ */
++static uint64_t ramblock_dirty_bitmap_clear_holes(RAMBlock *rb)
++{
++    uint64_t cleared_bits = 0;
++    off_t start, end, hole, data;
++
++    if (!rb->bmap || rb->fd < 0 || !qemu_ram_is_shared(rb)) {
++        return 0;
++    }
++    start = rb->fd_offset;
++    end = start + qemu_ram_get_used_length(rb);
++    hole = start;
++    while (hole >= 0 && hole < end) {
++        unsigned long first, last;
++
++        data = lseek(rb->fd, hole, SEEK_DATA);
++        if (data < 0 && errno != ENXIO) {
++            break;
++        }
++        data = data < 0 ? end : MIN(data, end);
++        first = DIV_ROUND_UP(hole - start, TARGET_PAGE_SIZE);
++        last = (data - start) >> TARGET_PAGE_BITS;
++        if (last > first) {
++            if (!migration_in_postcopy() && !migrate_background_snapshot()) {
++                migration_clear_memory_region_dirty_bitmap_range(rb, first,
++                                                                 last - first);
++            }
++            cleared_bits += bitmap_count_one_with_offset(rb->bmap, first,
++                                                         last - first);
++            bitmap_clear(rb->bmap, first, last - first);
++        }
++        hole = data < end ? lseek(rb->fd, data, SEEK_HOLE) : end;
++    }
++    return cleared_bits;
++}
++
++/*
+  * Check if a host-page aligned page falls into a discarded range as managed by
+  * a RamDiscardManager responsible for the mapped memory region of the RAMBlock.
+  *
+@@ -2860,6 +2903,7 @@
+ 
+     RAMBLOCK_FOREACH_NOT_IGNORED(rb) {
+             pages = ramblock_dirty_bitmap_clear_discarded_pages(rb);
++            pages += ramblock_dirty_bitmap_clear_holes(rb);
+             rs->migration_dirty_pages -= pages;
+     }
+ }
+-- 
+2.47.0

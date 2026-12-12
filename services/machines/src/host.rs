@@ -6,12 +6,15 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use luft_machines::graphics;
+use luft_machines::types::Memory;
 use serde::Deserialize;
 
 const DESCRIPTORS: &str = "/usr/share/qemu/firmware";
 const KVM_CREATE_VM: libc::c_ulong = 0xae01;
 const KVM_CREATE_VCPU: libc::c_ulong = 0xae41;
 const KVM_GET_TSC_KHZ: libc::c_ulong = 0xaea3;
+const MEMINFO: &str = "/proc/meminfo";
+const HUGE_PAGE_KB: u64 = 2048;
 const APIC_VIRTUALIZATION: [&str; 2] = [
     "/sys/module/kvm_amd/parameters/avic",
     "/sys/module/kvm_intel/parameters/enable_apicv",
@@ -45,6 +48,15 @@ pub struct Host {
     pub tsc_khz: Option<u32>,
     /// Whether KVM virtualizes the interrupt controller in hardware.
     pub apic_virtualization: bool,
+    /// The memory a machine sees unless it's limited, in MB: most of the
+    /// computer's, which it only takes as it uses it.
+    pub memory_mb: u32,
+    /// The computer's threads, which Linux machines see as processors.
+    pub processors: u32,
+    /// The computer's physical cores, which Windows machines see as
+    /// processors: Windows spins on locks held by processors the computer
+    /// may not be running, and one per core leaves the computer room.
+    pub cores: u32,
 }
 
 #[derive(Deserialize)]
@@ -172,6 +184,36 @@ fn apic_virtualization() -> bool {
         .any(|path| fs::read_to_string(path).is_ok_and(|value| matches!(value.trim(), "Y" | "1")))
 }
 
+fn cores() -> Option<u32> {
+    let siblings: std::collections::HashSet<String> = fs::read_dir("/sys/devices/system/cpu")
+        .ok()?
+        .filter_map(|entry| {
+            fs::read_to_string(entry.ok()?.path().join("topology/core_cpus_list")).ok()
+        })
+        .collect();
+    u32::try_from(siblings.len())
+        .ok()
+        .filter(|&cores| cores > 0)
+}
+
+fn meminfo(field: &str) -> Option<u64> {
+    fs::read_to_string(MEMINFO).ok()?.lines().find_map(|line| {
+        line.strip_prefix(field)?
+            .strip_prefix(':')?
+            .trim()
+            .trim_end_matches("kB")
+            .trim()
+            .parse()
+            .ok()
+    })
+}
+
+/// Whether the kernel has enough free 2 MB huge pages set aside for `mb`.
+pub fn huge_pages_for(mb: u32) -> bool {
+    meminfo("Hugepagesize") == Some(HUGE_PAGE_KB)
+        && meminfo("HugePages_Free").is_some_and(|free| free * HUGE_PAGE_KB >= u64::from(mb) * 1024)
+}
+
 /// The full name of the person this service runs for, from their account.
 pub fn real_name() -> Option<String> {
     let mut entry: libc::passwd = unsafe { std::mem::zeroed() };
@@ -209,6 +251,9 @@ impl Host {
             .find(|unenforced| unenforced.code == secure.code)
             .context("QEMU names no settings for its Secure Boot firmware without keys")?;
         let card = graphics::render_nodes().into_iter().next();
+        let processors = std::thread::available_parallelism().map_or(1, |threads| {
+            u32::try_from(threads.get()).unwrap_or(u32::MAX)
+        });
         Ok(Self {
             firmware: Firmware {
                 code: insecure.code,
@@ -220,6 +265,9 @@ impl Host {
             render_node: card.map(|card| card.path),
             tsc_khz: tsc_khz(),
             apic_virtualization: apic_virtualization(),
+            memory_mb: Memory::shared_mb(meminfo("MemTotal").unwrap_or(0) / 1024),
+            processors,
+            cores: cores().unwrap_or(processors),
         })
     }
 }

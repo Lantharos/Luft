@@ -29,7 +29,7 @@ env -u CARGO_TARGET_DIR CARGO_PROFILE_RELEASE_LTO=off GIT_AUTHOR_NAME=Luft GIT_A
   --define "rustflags_codegen_units 16" --define "rustflags_debuginfo 0" --define "debug_package %{nil}" --without check -bb "$spec"
 mkdir -p "$out"
 if [[ "$every" == every ]]; then
-  find "$top/RPMS" -name '*.rpm' -not -name '*-debug*' -exec cp {} "$out/" +
+  find "$top/RPMS" -name '*.rpm' -not -name '*-debug*' -exec cp -t "$out" {} +
   createrepo_c --quiet "$out"
 else
   cp "$top/RPMS"/*/"$package"-[0-9]*.rpm "$out/"

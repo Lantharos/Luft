@@ -6,7 +6,6 @@
 	import Windows from '@luft/symbols/icons/windows';
 	import { commands, type Kind } from '#lib/bindings.js';
 	import { machines } from '#lib/state/machines.svelte.js';
-	import Hardware from './Hardware.svelte';
 	import KindTile from './KindTile.svelte';
 	import SettingRow from './SettingRow.svelte';
 
@@ -18,14 +17,10 @@
 
 	type Version = 'nightly' | 'stable' | 'local';
 
-	const GIB = 1024;
-
 	let kind = $state<Kind>('luft');
 	let version = $state<Version>('nightly');
 	let image = $state(machines.host.images[0] ?? '');
 	let disc = $state<string | null>(null);
-	let memoryMb = $state(Math.min(8 * GIB, Math.floor(machines.host.memoryMb / GIB) * GIB));
-	let cpus = $state(Math.min(4, machines.host.cpus));
 	let fresh = $state(false);
 	let accelerated = $state(false);
 	let warning = $state(false);
@@ -52,8 +47,6 @@
 				kind,
 				image: kind === 'luft' ? (version === 'local' ? image : version) : null,
 				disc: kind === 'disc' ? disc : null,
-				memoryMb,
-				cpus,
 				graphics: kind === 'windows' && accelerated ? 'accelerated' : 'standard',
 				fresh
 			});
@@ -93,7 +86,9 @@
 				</button>
 			</SettingRow>
 		{/if}
-		<Hardware bind:memoryMb bind:cpus bind:fresh />
+		<SettingRow label={t('terrarium-fresh')}>
+			<Switch label={t('terrarium-fresh')} checked={fresh} onchange={(checked) => (fresh = checked)} />
+		</SettingRow>
 	</div>
 	{#if error}
 		<p class="mt-2 text-[13px] text-[var(--danger)]" data-selectable>{error}</p>

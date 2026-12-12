@@ -9,14 +9,15 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use luft_machines::guest::SMBIOS_TOKEN;
-use luft_machines::types::Kind;
+use luft_machines::types::{Kind, Memory};
 use rand::RngExt;
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, watch};
 use zbus::Connection;
 
 use super::args::{self, Launch};
-use super::process;
+use super::balloon::Report;
+use super::process::{self, Share};
 use super::qmp::{Event, Qmp};
 use super::screen::{self, Screen};
 use crate::config::write_atomically;
@@ -43,6 +44,8 @@ pub struct Run {
     pub paused: watch::Sender<bool>,
     pub alive: watch::Sender<bool>,
     pub settled: watch::Sender<bool>,
+    /// What Windows last said of its memory, through Hyper-V's dynamic memory.
+    pub memory: watch::Sender<Option<Report>>,
     displays: AtomicU64,
     migration: watch::Sender<String>,
 }
@@ -78,7 +81,7 @@ impl Run {
                 format!("{SMBIOS_TOKEN}{token}").as_bytes(),
             )?;
         }
-        let mut pids = vec![dir.join("qemu.pid")];
+        let mut started = Vec::new();
         if let Some(state) = launch.tpm {
             std::fs::create_dir_all(state)?;
             let mut swtpm = args::swtpm(state, &dir);
@@ -87,12 +90,16 @@ impl Run {
                 format!("file={}", dir.join("tpm.pid").display()),
             ]);
             process::daemonize(&swtpm).await?;
-            pids.push(dir.join("tpm.pid"));
+            started.push(dir.join("tpm.pid"));
         }
+        let share = Share {
+            processors: launch.config.limits.processors,
+            resident: matches!(launch.config.limits.memory, Memory::Reserved { .. }),
+        };
         let mut attempts = 0;
         loop {
             launch.cid = cid();
-            match process::daemonize(&args::qemu(&launch)).await {
+            match process::daemonize_in_scope(id, &share, &args::qemu(&launch)).await {
                 Ok(()) => break,
                 Err(error) if attempts < 3 && error.to_string().contains("guest cid") => {
                     attempts += 1
@@ -101,8 +108,10 @@ impl Run {
             }
         }
         write_atomically(&dir.join("cid"), launch.cid.to_string().as_bytes())?;
-        let pids: Vec<&Path> = pids.iter().map(PathBuf::as_path).collect();
-        process::scope(bus, id, &pids).await?;
+        let started: Vec<&Path> = started.iter().map(PathBuf::as_path).collect();
+        if !started.is_empty() {
+            process::join(bus, id, &started).await?;
+        }
         Self::connect(dir, launch.cid, token, false).await
     }
 
@@ -137,6 +146,7 @@ impl Run {
             paused: watch::Sender::new(false),
             alive: watch::Sender::new(true),
             settled: watch::Sender::new(false),
+            memory: watch::Sender::new(None),
             displays: AtomicU64::new(0),
             migration: watch::Sender::new(String::new()),
         });
@@ -215,11 +225,13 @@ impl Run {
 
     async fn migration_done(&self) -> Result<()> {
         let mut status = self.migration.subscribe();
-        let finished = status
-            .wait_for(|status| matches!(status.as_str(), "completed" | "failed" | "cancelled"))
-            .await
-            .map_err(|_| anyhow!("The machine stopped while its memory was saved"))?
-            .clone();
+        let mut alive = self.alive.subscribe();
+        let finished = tokio::select! {
+            finished = status.wait_for(|status| matches!(status.as_str(), "completed" | "failed" | "cancelled")) => {
+                finished.map_err(|_| anyhow!("The machine stopped while its memory was saved"))?.clone()
+            }
+            _ = alive.wait_for(|alive| !alive) => bail!("QEMU quit while it saved or loaded the machine's memory"),
+        };
         if finished != "completed" {
             let info = self
                 .qmp
@@ -324,6 +336,16 @@ async fn follow(run: std::sync::Arc<Run>, mut events: mpsc::UnboundedReceiver<Ev
             "MIGRATION" => {
                 if let Some(status) = data["status"].as_str() {
                     run.migration.send_replace(status.to_owned());
+                }
+            }
+            "HV_BALLOON_STATUS_REPORT" => {
+                if let (Some(committed), Some(available)) =
+                    (data["committed"].as_u64(), data["available"].as_u64())
+                {
+                    run.memory.send_replace(Some(Report {
+                        committed,
+                        available,
+                    }));
                 }
             }
             "VSERPORT_CHANGE" if data["id"] == "ready" && data["open"] == true => {

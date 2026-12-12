@@ -107,7 +107,7 @@ The first build downloads Fedora packages, Mutter's source and the web runtime, 
 | --- | --- |
 | `kestrel`, `boot`, `services` | Luft's own programs, as in the table above |
 | `assets` | Luft's cursors, the Twemoji font, and what the FIDO Alliance says about each model of security key |
-| `upstream` | bootc, xdg-desktop-portal and virglrenderer rebuilt from Fedora's sources with the patches in `os/image/patches`, and Zypak |
+| `upstream` | bootc, xdg-desktop-portal, virglrenderer and QEMU rebuilt from Fedora's sources with the patches in `os/image/patches`, and Zypak |
 | `runtime` | Sabine and the web runtime the apps share |
 | `helium` | The Helium browser |
 | `store` | The schelf.store releases the image comes with |

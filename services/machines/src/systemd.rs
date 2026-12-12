@@ -11,13 +11,19 @@ use zbus::{OwnedObjectPath, Variant as Value, proxy};
     default_path = "/org/freedesktop/systemd1"
 )]
 pub trait Manager {
-    fn start_transient_unit(
+    fn attach_processes_to_unit(
         &self,
         name: &str,
-        mode: &str,
+        subcgroup: &str,
+        pids: &[u32],
+    ) -> zbus::Result<()>;
+
+    fn set_unit_properties(
+        &self,
+        name: &str,
+        runtime: bool,
         properties: &[(&str, Value<'_>)],
-        aux: &[(&str, &[(&str, Value<'_>)])],
-    ) -> zbus::Result<OwnedObjectPath>;
+    ) -> zbus::Result<()>;
 
     fn kill_unit(&self, name: &str, whom: &str, signal: i32) -> zbus::Result<()>;
 

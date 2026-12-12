@@ -8,7 +8,7 @@ pub mod templates;
 use std::sync::Arc;
 
 use anyhow::Result;
-use luft_machines::types::{Graphics, Preparing, State, Step};
+use luft_machines::types::{Graphics, Memory, Preparing, State, Step};
 
 use crate::files;
 use crate::hub::{DISK, Hub};
@@ -37,9 +37,11 @@ async fn prepared(hub: &Arc<Hub>, id: &str) -> Result<()> {
         step(hub, id, Step::Installing, Some(fraction));
     })
     .await?;
-    let template = if config.graphics == Graphics::Standard {
+    let template = if config.graphics == Graphics::Standard
+        && !matches!(config.limits.memory, Memory::Reserved { .. })
+    {
         step(hub, id, Step::Warming, None);
-        templates::ensure(hub, &base, config.memory_mb, config.cpus).await?
+        templates::ensure(hub, &base, config.memory_mb(&hub.host)).await?
     } else {
         None
     };

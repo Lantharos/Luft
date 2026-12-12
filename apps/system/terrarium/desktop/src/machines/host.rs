@@ -2,29 +2,28 @@
 
 use luft_app::portal::{self, Filter};
 use luft_i18n::t;
+use luft_machines::types::Memory;
 use serde::Serialize;
 use specta::Type;
 
 use crate::l10n::L10N;
 
-const GIB: u64 = 1 << 30;
-const KEPT_FOR_THE_HOST: u64 = 4 * GIB;
 const LOCAL_IMAGES: &str = "localhost/luft";
 const DISC_PATTERNS: &[&str] = &["*.iso", "*.img"];
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Host {
-    /// The most memory a machine can get, leaving this computer enough.
+    /// The memory a machine sees unless it's limited, the most a limit can be.
     pub memory_mb: u32,
-    pub cpus: u32,
+    pub processors: u32,
     /// Luft images built on this computer, newest first.
     pub images: Vec<String>,
     /// Whether machines can get this computer's graphics card.
     pub graphics: bool,
 }
 
-fn memory() -> u64 {
+fn memory_mb() -> u64 {
     std::fs::read_to_string("/proc/meminfo")
         .ok()
         .and_then(|info| {
@@ -39,7 +38,7 @@ fn memory() -> u64 {
                         .ok()
                 })
         })
-        .map_or(0, |kib| kib * 1024)
+        .map_or(0, |kib| kib / 1024)
 }
 
 async fn images() -> Vec<String> {
@@ -68,10 +67,9 @@ async fn images() -> Vec<String> {
 }
 
 pub async fn host() -> Host {
-    let memory = memory().saturating_sub(KEPT_FOR_THE_HOST).max(2 * GIB);
     Host {
-        memory_mb: (memory / (1 << 20)) as u32,
-        cpus: std::thread::available_parallelism().map_or(1, |cpus| cpus.get() as u32),
+        memory_mb: Memory::shared_mb(memory_mb()),
+        processors: std::thread::available_parallelism().map_or(1, |threads| threads.get() as u32),
         images: images().await,
         graphics: luft_machines::graphics::accelerated(),
     }

@@ -7,7 +7,7 @@ use std::os::fd::AsFd;
 
 use base64::Engine;
 use luft_machines::client;
-use luft_machines::types::{Action, Button, Command, Graphics, Kind, NewMachine};
+use luft_machines::types::{Action, Button, Command, Graphics, Kind, Limits, Memory, NewMachine};
 use serde_json::{Map, Value as Json, json};
 
 use super::tools::{Tool, text, to_json};
@@ -55,8 +55,9 @@ fn create_schema() -> Json {
         "kind": { "type": "string", "enum": ["luft", "windows", "disc"], "default": "luft" },
         "image": { "type": "string", "description": "For Luft: nightly, stable or a local image such as localhost/luft:45, which is what os/image/build.sh makes. Machines of an image used before start in seconds." },
         "disc": { "type": "string", "description": "For Windows and disc machines: the path of the .iso to start from." },
-        "memoryMb": { "type": "integer", "minimum": 1024 },
-        "cpus": { "type": "integer", "minimum": 1 },
+        "memoryLimitMb": { "type": "integer", "minimum": 1024, "description": "The most memory the machine takes. Left out, it shares the computer's memory like an app, taking only what it uses." },
+        "reserveMemory": { "type": "boolean", "description": "Set memoryLimitMb aside for the machine alone before it starts, never swapped out." },
+        "processorLimit": { "type": "integer", "minimum": 1, "description": "The most processor time the machine gets, in processors. It sees all of the computer's either way." },
         "diskGb": { "type": "integer", "minimum": 8 },
         "accelerated": { "type": "boolean", "description": "Use the computer's graphics card. Such machines can't sleep, keep what's running in snapshots or start from a template." },
         "fresh": { "type": "boolean", "description": "Throw away what changed each time the machine stops." },
@@ -230,6 +231,22 @@ fn optional(arguments: &Map<String, Json>, key: &str) -> Option<String> {
     arguments.get(key).and_then(Json::as_str).map(str::to_owned)
 }
 
+fn limits(arguments: &Map<String, Json>) -> Outcome<Limits> {
+    let memory = match (
+        number(arguments, "memoryLimitMb"),
+        flag(arguments, "reserveMemory").unwrap_or(false),
+    ) {
+        (None, true) => return Err(Failure::invalid("reserveMemory needs memoryLimitMb.")),
+        (None, false) => Memory::Shared,
+        (Some(mb), false) => Memory::Capped { mb },
+        (Some(mb), true) => Memory::Reserved { mb },
+    };
+    Ok(Limits {
+        memory,
+        processors: number(arguments, "processorLimit"),
+    })
+}
+
 async fn create(arguments: &Map<String, Json>, agent: Option<String>) -> Outcome<Json> {
     let kind = match arguments
         .get("kind")
@@ -250,8 +267,7 @@ async fn create(arguments: &Map<String, Json>, agent: Option<String>) -> Outcome
         kind: Some(kind),
         image: optional(arguments, "image"),
         disc: optional(arguments, "disc"),
-        memory_mb: number(arguments, "memoryMb"),
-        cpus: number(arguments, "cpus"),
+        limits: limits(arguments)?,
         disk_gb: number(arguments, "diskGb"),
         graphics: flag(arguments, "accelerated")
             .filter(|on| *on)

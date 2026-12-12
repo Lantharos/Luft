@@ -1,5 +1,6 @@
-//! Small pictures of running machines' screens, kept fresh only while an app
-//! watches and only for machines that run, a few times a minute.
+//! Small pictures of running machines' screens and what the machines take
+//! from the computer, kept fresh only while an app watches and only for
+//! machines that run, a few times a minute.
 
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{HashMap, HashSet};
@@ -14,6 +15,7 @@ use zbus::fdo::DBusProxy;
 use zbus::names::BusName;
 
 use super::{Hub, THUMBNAIL};
+use crate::memory::usage;
 use crate::qemu::screen::{self, THUMBNAIL_WIDTH};
 
 const EVERY: Duration = Duration::from_secs(3);
@@ -122,7 +124,7 @@ async fn refresh(hub: &Hub, id: &str) {
     hub.thumbnail_changed(id).await;
 }
 
-/// Keeps pictures fresh while someone watches, and sleeps otherwise.
+/// Keeps pictures and usage fresh while someone watches, and sleeps otherwise.
 pub async fn run(hub: Arc<Hub>) {
     loop {
         while !hub.thumbnails.watching() {
@@ -131,6 +133,7 @@ pub async fn run(hub: Arc<Hub>) {
         for id in hub.ids() {
             if hub.state(&id).is_ok_and(|state| state == State::Running) {
                 refresh(&hub, &id).await;
+                usage::refresh(&hub, &id).await;
             }
         }
         tokio::time::sleep(EVERY).await;

@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Defineix l’hora automàticament
-settings-datetime-automatic-description = Manté el rellotge exacte a través d’internet
-settings-datetime-date-and-time = Data i hora
 settings-datetime-automatic-zone = Defineix la zona horària automàticament
-settings-datetime-automatic-zone-description = Segueix la vostra ubicació quan viatgeu
 settings-datetime-automatic-zone-location-off = Activeu els serveis d’ubicació a Privadesa per fer-ho servir
 settings-datetime-zone = Zona horària
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = La setmana comença el
 settings-datetime-week-start-automatic = Automàtic
 settings-datetime-week-start-monday = Dilluns
 settings-datetime-week-start-sunday = Diumenge
-settings-datetime-week-start-regional = { $day }, segons la regió
 settings-datetime-set-title = Definiu la data i l’hora
 settings-datetime-previous-month = Mes anterior
 settings-datetime-next-month = Mes següent
@@ -215,7 +211,6 @@ settings-region-language-description = Kestrel i les aplicacions de Luft la fan 
 settings-region-language-next-sign-in = Les aplicacions que ja són obertes canvien quan es reinicien, i la pantalla d’inici de sessió quan tanqueu la sessió
 settings-region-formats-language = Els mateixos que la llengua
 settings-region-formats = Formats
-settings-region-formats-description = Dates, hores, números i mesures
 settings-region-formats-next-sign-in = { $sample }, a partir del pròxim inici de sessió
 
 ## Accounts panel

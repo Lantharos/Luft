@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Määra kellaaeg automaatselt
-settings-datetime-automatic-description = Hoiab kella interneti abil täpsena
-settings-datetime-date-and-time = Kuupäev ja kellaaeg
 settings-datetime-automatic-zone = Määra ajavöönd automaatselt
-settings-datetime-automatic-zone-description = Järgib reisimisel sinu asukohta
 settings-datetime-automatic-zone-location-off = Selle kasutamiseks lülita lehel Privaatsus sisse asukohateenused
 settings-datetime-zone = Ajavöönd
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Nädala esimene päev
 settings-datetime-week-start-automatic = Automaatne
 settings-datetime-week-start-monday = Esmaspäev
 settings-datetime-week-start-sunday = Pühapäev
-settings-datetime-week-start-regional = Piirkonna järgi: { $day }
 settings-datetime-set-title = Kuupäeva ja kellaaja määramine
 settings-datetime-previous-month = Eelmine kuu
 settings-datetime-next-month = Järgmine kuu
@@ -217,7 +213,6 @@ settings-region-language-description = Kestrel ja Lufti rakendused kasutavad sed
 settings-region-language-next-sign-in = Juba avatud rakendused vahetavad keelt pärast taaskäivitamist, sisselogimiskuva pärast väljalogimist
 settings-region-formats-language = Sama mis keel
 settings-region-formats = Vormingud
-settings-region-formats-description = Kuupäevad, kellaajad, arvud ja mõõtühikud
 settings-region-formats-next-sign-in = { $sample }, alates järgmisest sisselogimisest
 
 ## Accounts panel

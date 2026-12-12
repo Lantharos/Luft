@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Cakto orën automatikisht
-settings-datetime-automatic-description = E mban orën të saktë përmes internetit
-settings-datetime-date-and-time = Data dhe ora
 settings-datetime-automatic-zone = Cakto zonën kohore automatikisht
-settings-datetime-automatic-zone-description = Ndjek vendndodhjen tënde kur udhëton
 settings-datetime-automatic-zone-location-off = Aktivizo shërbimet e vendndodhjes te Privatësia për ta përdorur
 settings-datetime-zone = Zona kohore
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Java fillon
 settings-datetime-week-start-automatic = Automatikisht
 settings-datetime-week-start-monday = E hënë
 settings-datetime-week-start-sunday = E diel
-settings-datetime-week-start-regional = { $day }, sipas rajonit tënd
 settings-datetime-set-title = Cakto datën dhe orën
 settings-datetime-previous-month = Muaji i kaluar
 settings-datetime-next-month = Muaji tjetër
@@ -215,7 +211,6 @@ settings-region-language-description = Kestrel dhe aplikacionet e Luft e përdor
 settings-region-language-next-sign-in = Aplikacionet që janë tashmë të hapura ndryshojnë pasi rinisen, ekrani i hyrjes pasi del
 settings-region-formats-language = Njësoj si gjuha
 settings-region-formats = Formatet
-settings-region-formats-description = Datat, orët, numrat dhe matjet
 settings-region-formats-next-sign-in = { $sample }, nga hyrja e ardhshme
 
 ## Accounts panel

@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Samodejno nastavi čas
-settings-datetime-automatic-description = Ura ostane točna prek interneta
-settings-datetime-date-and-time = Datum in ura
 settings-datetime-automatic-zone = Samodejno nastavi časovni pas
-settings-datetime-automatic-zone-description = Med potovanjem sledi vaši lokaciji
 settings-datetime-automatic-zone-location-off = Za to vklopite lokacijske storitve na strani Zasebnost
 settings-datetime-zone = Časovni pas
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Prvi dan v tednu
 settings-datetime-week-start-automatic = Samodejno
 settings-datetime-week-start-monday = Ponedeljek
 settings-datetime-week-start-sunday = Nedelja
-settings-datetime-week-start-regional = { $day }, glede na regijo
 settings-datetime-set-title = Nastavite datum in uro
 settings-datetime-previous-month = Prejšnji mesec
 settings-datetime-next-month = Naslednji mesec
@@ -219,7 +215,6 @@ settings-region-language-description = Kestrel in aplikacije sistema Luft ga za�
 settings-region-language-next-sign-in = Že odprte aplikacije preklopijo po vnovičnem zagonu, zaslon za prijavo pa po odjavi
 settings-region-formats-language = Enako kot jezik
 settings-region-formats = Oblike zapisa
-settings-region-formats-description = Datumi, ure, števila in merske enote
 settings-region-formats-next-sign-in = { $sample }, od naslednje prijave
 
 ## Accounts panel

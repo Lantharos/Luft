@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Setează ora automat
-settings-datetime-automatic-description = Menține ceasul exact cu ajutorul internetului
-settings-datetime-date-and-time = Dată și oră
 settings-datetime-automatic-zone = Setează fusul orar automat
-settings-datetime-automatic-zone-description = Se schimbă după locația curentă când călătoriți
 settings-datetime-automatic-zone-location-off = Activați serviciile de localizare din Confidențialitate pentru a folosi această opțiune
 settings-datetime-zone = Fus orar
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Săptămâna începe
 settings-datetime-week-start-automatic = Automat
 settings-datetime-week-start-monday = Luni
 settings-datetime-week-start-sunday = Duminică
-settings-datetime-week-start-regional = { $day }, după regiune
 settings-datetime-set-title = Setați data și ora
 settings-datetime-previous-month = Luna anterioară
 settings-datetime-next-month = Luna următoare
@@ -217,7 +213,6 @@ settings-region-language-description = Kestrel și aplicațiile sistemului Luft 
 settings-region-language-next-sign-in = Aplicațiile deja deschise se schimbă după ce repornesc, iar ecranul de conectare după ce vă deconectați
 settings-region-formats-language = La fel ca limba
 settings-region-formats = Formate
-settings-region-formats-description = Date calendaristice, ore, numere și unități de măsură
 settings-region-formats-next-sign-in = { $sample }, de la următoarea conectare
 
 ## Accounts panel

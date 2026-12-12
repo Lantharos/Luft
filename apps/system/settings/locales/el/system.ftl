@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Αυτόματη ρύθμιση ώρας
-settings-datetime-automatic-description = Διατηρεί το ρολόι ακριβές μέσω του διαδικτύου
-settings-datetime-date-and-time = Ημερομηνία και ώρα
 settings-datetime-automatic-zone = Αυτόματη ρύθμιση ζώνης ώρας
-settings-datetime-automatic-zone-description = Ακολουθεί την τοποθεσία σας όταν ταξιδεύετε
 settings-datetime-automatic-zone-location-off = Για να το χρησιμοποιήσετε, ενεργοποιήστε τις υπηρεσίες τοποθεσίας στη σελίδα «Απόρρητο»
 settings-datetime-zone = Ζώνη ώρας
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Πρώτη ημέρα της εβδομάδας
 settings-datetime-week-start-automatic = Αυτόματα
 settings-datetime-week-start-monday = Δευτέρα
 settings-datetime-week-start-sunday = Κυριακή
-settings-datetime-week-start-regional = { $day }, σύμφωνα με την περιοχή σας
 settings-datetime-set-title = Ρύθμιση ημερομηνίας και ώρας
 settings-datetime-previous-month = Προηγούμενος μήνας
 settings-datetime-next-month = Επόμενος μήνας
@@ -215,7 +211,6 @@ settings-region-language-description = Το Kestrel και οι εφαρμογέ
 settings-region-language-next-sign-in = Οι εφαρμογές που είναι ήδη ανοιχτές αλλάζουν μετά από επανεκκίνησή τους, η οθόνη σύνδεσης μετά την αποσύνδεσή σας
 settings-region-formats-language = Ίδιες με τη γλώσσα
 settings-region-formats = Μορφές
-settings-region-formats-description = Ημερομηνίες, ώρες, αριθμοί και μονάδες μέτρησης
 settings-region-formats-next-sign-in = { $sample }, από την επόμενη σύνδεση
 
 ## Accounts panel

@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Issettja l-ħin awtomatikament
-settings-datetime-automatic-description = Iżomm l-arloġġ preċiż permezz tal-internet
-settings-datetime-date-and-time = Data u ħin
 settings-datetime-automatic-zone = Issettja ż-żona tal-ħin awtomatikament
-settings-datetime-automatic-zone-description = Issegwi l-post fejn tinsab meta tivvjaġġa
 settings-datetime-automatic-zone-location-off = Ixgħel is-servizzi tal-post fi Privatezza biex tuża dan
 settings-datetime-zone = Żona tal-ħin
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Il-ġimgħa tibda
 settings-datetime-week-start-automatic = Awtomatiku
 settings-datetime-week-start-monday = It-Tnejn
 settings-datetime-week-start-sunday = Il-Ħadd
-settings-datetime-week-start-regional = { $day }, skont ir-reġjun
 settings-datetime-set-title = Issettja d-data u l-ħin
 settings-datetime-previous-month = Ix-xahar ta’ qabel
 settings-datetime-next-month = Ix-xahar li jmiss
@@ -221,7 +217,6 @@ settings-region-language-description = Kestrel u l-apps ta’ Luft jużawha minn
 settings-region-language-next-sign-in = L-apps li huma diġà miftuħa jaqilbu wara li jirristartjaw, l-iskrin tad-dħul wara li toħroġ
 settings-region-formats-language = L-istess bħal-lingwa
 settings-region-formats = Formati
-settings-region-formats-description = Dati, ħinijiet, numri u kejl
 settings-region-formats-next-sign-in = { $sample }, mid-dħul li jmiss
 
 ## Accounts panel

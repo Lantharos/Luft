@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Tijd automatisch instellen
-settings-datetime-automatic-description = Houdt de klok gelijk via internet
-settings-datetime-date-and-time = Datum en tijd
 settings-datetime-automatic-zone = Tijdzone automatisch instellen
-settings-datetime-automatic-zone-description = Volgt je locatie als je op reis bent
 settings-datetime-automatic-zone-location-off = Schakel locatievoorzieningen in bij Privacy om dit te gebruiken
 settings-datetime-zone = Tijdzone
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Week begint op
 settings-datetime-week-start-automatic = Automatisch
 settings-datetime-week-start-monday = Maandag
 settings-datetime-week-start-sunday = Zondag
-settings-datetime-week-start-regional = { $day }, volgens je regio
 settings-datetime-set-title = Datum en tijd instellen
 settings-datetime-previous-month = Vorige maand
 settings-datetime-next-month = Volgende maand
@@ -215,7 +211,6 @@ settings-region-language-description = Kestrel en de apps van Luft gebruiken hem
 settings-region-language-next-sign-in = Apps die al open zijn, wisselen nadat ze opnieuw zijn gestart, het aanmeldscherm nadat je je hebt afgemeld
 settings-region-formats-language = Zelfde als de taal
 settings-region-formats = Notaties
-settings-region-formats-description = Datums, tijden, getallen en maten
 settings-region-formats-next-sign-in = { $sample }, vanaf de volgende aanmelding
 
 ## Accounts panel

@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Socraigh an t-am go huathoibríoch
-settings-datetime-automatic-description = Coinníonn sé an clog cruinn tríd an idirlíon
-settings-datetime-date-and-time = Dáta agus am
 settings-datetime-automatic-zone = Socraigh an crios ama go huathoibríoch
-settings-datetime-automatic-zone-description = Leanann sé do shuíomh nuair a bhíonn tú ag taisteal
 settings-datetime-automatic-zone-location-off = Cas air seirbhísí suímh ar an leathanach Príobháideachas chun é seo a úsáid
 settings-datetime-zone = Crios ama
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Tosaíonn an tseachtain ar
 settings-datetime-week-start-automatic = Uathoibríoch
 settings-datetime-week-start-monday = Dé Luain
 settings-datetime-week-start-sunday = Dé Domhnaigh
-settings-datetime-week-start-regional = { $day }, de réir do réigiúin
 settings-datetime-set-title = Socraigh an dáta agus an t-am
 settings-datetime-previous-month = An mhí roimhe seo
 settings-datetime-next-month = An chéad mhí eile
@@ -221,7 +217,6 @@ settings-region-language-description = Úsáideann Kestrel agus aipeanna Luft í
 settings-region-language-next-sign-in = Athraíonn aipeanna atá oscailte cheana nuair a atosaíonn siad, agus an scáileán sínithe isteach tar éis duit síniú amach
 settings-region-formats-language = Mar an gcéanna leis an teanga
 settings-region-formats = Formáidí
-settings-region-formats-description = Dátaí, amanna, uimhreacha agus tomhais
 settings-region-formats-next-sign-in = { $sample }, ón gcéad síniú isteach eile
 
 ## Accounts panel

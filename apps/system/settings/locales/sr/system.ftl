@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Аутоматски подеси време
-settings-datetime-automatic-description = Одржава тачност сата помоћу интернета
-settings-datetime-date-and-time = Датум и време
 settings-datetime-automatic-zone = Аутоматски подеси временску зону
-settings-datetime-automatic-zone-description = Прати вашу локацију када путујете
 settings-datetime-automatic-zone-location-off = Да бисте ово користили, укључите услуге локације у одељку Приватност
 settings-datetime-zone = Временска зона
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Први дан недеље
 settings-datetime-week-start-automatic = Аутоматски
 settings-datetime-week-start-monday = Понедељак
 settings-datetime-week-start-sunday = Недеља
-settings-datetime-week-start-regional = { $day }, према вашем региону
 settings-datetime-set-title = Подесите датум и време
 settings-datetime-previous-month = Претходни месец
 settings-datetime-next-month = Следећи месец
@@ -217,7 +213,6 @@ settings-region-language-description = Kestrel и апликације сист�
 settings-region-language-next-sign-in = Већ отворене апликације прелазе на њега након поновног покретања, а екран за пријаву након одјаве
 settings-region-formats-language = Исто као језик
 settings-region-formats = Формати
-settings-region-formats-description = Датуми, време, бројеви и мерне јединице
 settings-region-formats-next-sign-in = { $sample }, од следеће пријаве
 
 ## Accounts panel

@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Idő automatikus beállítása
-settings-datetime-automatic-description = Az interneten keresztül pontosan tartja az órát
-settings-datetime-date-and-time = Dátum és idő
 settings-datetime-automatic-zone = Időzóna automatikus beállítása
-settings-datetime-automatic-zone-description = Utazáskor követi a tartózkodási helyét
 settings-datetime-automatic-zone-location-off = A használatához kapcsolja be a helymeghatározást az Adatvédelem oldalon
 settings-datetime-zone = Időzóna
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = A hét első napja
 settings-datetime-week-start-automatic = Automatikus
 settings-datetime-week-start-monday = Hétfő
 settings-datetime-week-start-sunday = Vasárnap
-settings-datetime-week-start-regional = { $day }, a régió alapján
 settings-datetime-set-title = Dátum és idő beállítása
 settings-datetime-previous-month = Előző hónap
 settings-datetime-next-month = Következő hónap
@@ -215,7 +211,6 @@ settings-region-language-description = A Kestrel és a Luft alkalmazásai azonna
 settings-region-language-next-sign-in = A már megnyitott alkalmazások újraindításuk után váltanak, a bejelentkezési képernyő kijelentkezés után
 settings-region-formats-language = Ugyanaz, mint a nyelv
 settings-region-formats = Formátumok
-settings-region-formats-description = Dátumok, időpontok, számok és mértékegységek
 settings-region-formats-next-sign-in = { $sample }, a következő bejelentkezéstől
 
 ## Accounts panel

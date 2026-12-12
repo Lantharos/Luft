@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Автоматично встановлювати час
-settings-datetime-automatic-description = Підтримує точність годинника через інтернет
-settings-datetime-date-and-time = Дата й час
 settings-datetime-automatic-zone = Автоматично встановлювати часовий пояс
-settings-datetime-automatic-zone-description = Змінюється за вашим розташуванням під час подорожей
 settings-datetime-automatic-zone-location-off = Щоб скористатися цим, увімкніть служби розташування на сторінці «Конфіденційність»
 settings-datetime-zone = Часовий пояс
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Перший день тижня
 settings-datetime-week-start-automatic = Автоматично
 settings-datetime-week-start-monday = Понеділок
 settings-datetime-week-start-sunday = Неділя
-settings-datetime-week-start-regional = { $day }, як у вашому регіоні
 settings-datetime-set-title = Встановити дату й час
 settings-datetime-previous-month = Попередній місяць
 settings-datetime-next-month = Наступний місяць
@@ -219,7 +215,6 @@ settings-region-language-description = Kestrel і програми систем�
 settings-region-language-next-sign-in = Уже відкриті програми перейдуть на неї після перезапуску, а екран входу — після виходу із системи
 settings-region-formats-language = Як мова
 settings-region-formats = Формати
-settings-region-formats-description = Дати, час, числа й одиниці вимірювання
 settings-region-formats-next-sign-in = { $sample }, з наступного входу
 
 ## Accounts panel

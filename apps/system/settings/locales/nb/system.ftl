@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Still klokken automatisk
-settings-datetime-automatic-description = Holder klokken nøyaktig ved hjelp av internett
-settings-datetime-date-and-time = Dato og klokkeslett
 settings-datetime-automatic-zone = Angi tidssone automatisk
-settings-datetime-automatic-zone-description = Følger posisjonen din når du reiser
 settings-datetime-automatic-zone-location-off = Slå på posisjonstjenester i Personvern for å bruke dette
 settings-datetime-zone = Tidssone
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Uken begynner på
 settings-datetime-week-start-automatic = Automatisk
 settings-datetime-week-start-monday = Mandag
 settings-datetime-week-start-sunday = Søndag
-settings-datetime-week-start-regional = { $day }, fra området ditt
 settings-datetime-set-title = Angi dato og klokkeslett
 settings-datetime-previous-month = Forrige måned
 settings-datetime-next-month = Neste måned
@@ -215,7 +211,6 @@ settings-region-language-description = Kestrel og Lufts apper bruker det med en 
 settings-region-language-next-sign-in = Apper som allerede er åpne, bytter når de startes på nytt, påloggingsskjermen når du logger ut
 settings-region-formats-language = Samme som språket
 settings-region-formats = Formater
-settings-region-formats-description = Datoer, klokkeslett, tall og måleenheter
 settings-region-formats-next-sign-in = { $sample }, fra neste pålogging
 
 ## Accounts panel

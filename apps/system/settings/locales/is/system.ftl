@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Stilla tímann sjálfkrafa
-settings-datetime-automatic-description = Heldur klukkunni réttri í gegnum internetið
-settings-datetime-date-and-time = Dagsetning og tími
 settings-datetime-automatic-zone = Stilla tímabelti sjálfkrafa
-settings-datetime-automatic-zone-description = Fylgir staðsetningu þinni þegar þú ferðast
 settings-datetime-automatic-zone-location-off = Kveiktu á staðsetningarþjónustu í Persónuvernd til að nota þetta
 settings-datetime-zone = Tímabelti
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Fyrsti dagur vikunnar
 settings-datetime-week-start-automatic = Sjálfvirkt
 settings-datetime-week-start-monday = Mánudagur
 settings-datetime-week-start-sunday = Sunnudagur
-settings-datetime-week-start-regional = { $day }, samkvæmt svæðinu þínu
 settings-datetime-set-title = Stilla dagsetningu og tíma
 settings-datetime-previous-month = Fyrri mánuður
 settings-datetime-next-month = Næsti mánuður
@@ -215,7 +211,6 @@ settings-region-language-description = Kestrel og forrit Luft nota það strax
 settings-region-language-next-sign-in = Forrit sem eru þegar opin skipta eftir að þau eru endurræst, innskráningarskjárinn eftir að þú skráir þig út
 settings-region-formats-language = Sama og tungumálið
 settings-region-formats = Snið
-settings-region-formats-description = Dagsetningar, tímar, tölur og mælieiningar
 settings-region-formats-next-sign-in = { $sample }, frá næstu innskráningu
 
 ## Accounts panel

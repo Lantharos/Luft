@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Aseta aika automaattisesti
-settings-datetime-automatic-description = Pitää kellon ajassa internetin avulla
-settings-datetime-date-and-time = Päivämäärä ja aika
 settings-datetime-automatic-zone = Aseta aikavyöhyke automaattisesti
-settings-datetime-automatic-zone-description = Seuraa sijaintiasi, kun matkustat
 settings-datetime-automatic-zone-location-off = Ota sijaintipalvelut käyttöön Tietosuoja-sivulla, jotta voit käyttää tätä
 settings-datetime-zone = Aikavyöhyke
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Viikon ensimmäinen päivä
 settings-datetime-week-start-automatic = Automaattinen
 settings-datetime-week-start-monday = Maanantai
 settings-datetime-week-start-sunday = Sunnuntai
-settings-datetime-week-start-regional = { $day }, alueesi mukaan
 settings-datetime-set-title = Aseta päivämäärä ja aika
 settings-datetime-previous-month = Edellinen kuukausi
 settings-datetime-next-month = Seuraava kuukausi
@@ -215,7 +211,6 @@ settings-region-language-description = Kestrel ja Luftin sovellukset ottavat sen
 settings-region-language-next-sign-in = Jo avoinna olevat sovellukset vaihtavat kieltä uudelleenkäynnistyksen jälkeen, kirjautumisnäyttö uloskirjautumisen jälkeen
 settings-region-formats-language = Sama kuin kieli
 settings-region-formats = Muodot
-settings-region-formats-description = Päivämäärät, ajat, luvut ja mittayksiköt
 settings-region-formats-next-sign-in = { $sample }, seuraavasta kirjautumisesta alkaen
 
 ## Accounts panel

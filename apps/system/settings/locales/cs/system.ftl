@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Nastavovat čas automaticky
-settings-datetime-automatic-description = Udržuje hodiny přesné pomocí internetu
-settings-datetime-date-and-time = Datum a čas
 settings-datetime-automatic-zone = Nastavovat časové pásmo automaticky
-settings-datetime-automatic-zone-description = Při cestování se řídí vaší polohou
 settings-datetime-automatic-zone-location-off = Chcete-li to použít, zapněte služby určování polohy na stránce Soukromí
 settings-datetime-zone = Časové pásmo
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = První den týdne
 settings-datetime-week-start-automatic = Automaticky
 settings-datetime-week-start-monday = Pondělí
 settings-datetime-week-start-sunday = Neděle
-settings-datetime-week-start-regional = { $day }, podle vaší oblasti
 settings-datetime-set-title = Nastavit datum a čas
 settings-datetime-previous-month = Předchozí měsíc
 settings-datetime-next-month = Další měsíc
@@ -219,7 +215,6 @@ settings-region-language-description = Kestrel a aplikace Luftu ho použijí hne
 settings-region-language-next-sign-in = Už otevřené aplikace se přepnou po restartu, přihlašovací obrazovka po odhlášení
 settings-region-formats-language = Stejné jako jazyk
 settings-region-formats = Formáty
-settings-region-formats-description = Data, časy, čísla a měrné jednotky
 settings-region-formats-next-sign-in = { $sample }, od příštího přihlášení
 
 ## Accounts panel

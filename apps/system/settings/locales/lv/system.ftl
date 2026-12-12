@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Iestatīt laiku automātiski
-settings-datetime-automatic-description = Uztur precīzu pulksteni, izmantojot internetu
-settings-datetime-date-and-time = Datums un laiks
 settings-datetime-automatic-zone = Iestatīt laika joslu automātiski
-settings-datetime-automatic-zone-description = Seko jūsu atrašanās vietai, kad ceļojat
 settings-datetime-automatic-zone-location-off = Lai to izmantotu, sadaļā Privātums ieslēdziet atrašanās vietas pakalpojumus
 settings-datetime-zone = Laika josla
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Nedēļas pirmā diena
 settings-datetime-week-start-automatic = Automātiski
 settings-datetime-week-start-monday = Pirmdiena
 settings-datetime-week-start-sunday = Svētdiena
-settings-datetime-week-start-regional = { $day }, pēc jūsu reģiona
 settings-datetime-set-title = Iestatīt datumu un laiku
 settings-datetime-previous-month = Iepriekšējais mēnesis
 settings-datetime-next-month = Nākamais mēnesis
@@ -217,7 +213,6 @@ settings-region-language-description = Kestrel un Luft lietotnes to izmanto uzre
 settings-region-language-next-sign-in = Jau atvērtās lietotnes pārslēdzas pēc restartēšanas, pierakstīšanās ekrāns – pēc izrakstīšanās
 settings-region-formats-language = Tāda pati kā valoda
 settings-region-formats = Formāti
-settings-region-formats-description = Datumi, laiki, skaitļi un mērvienības
 settings-region-formats-next-sign-in = { $sample }, no nākamās pierakstīšanās
 
 ## Accounts panel

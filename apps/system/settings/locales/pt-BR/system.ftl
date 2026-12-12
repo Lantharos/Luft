@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Definir a hora automaticamente
-settings-datetime-automatic-description = Mantém o relógio certo usando a internet
-settings-datetime-date-and-time = Data e hora
 settings-datetime-automatic-zone = Definir o fuso horário automaticamente
-settings-datetime-automatic-zone-description = Segue sua localização quando você viaja
 settings-datetime-automatic-zone-location-off = Ative os serviços de localização em Privacidade para usar isto
 settings-datetime-zone = Fuso horário
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Início da semana
 settings-datetime-week-start-automatic = Automático
 settings-datetime-week-start-monday = Segunda-feira
 settings-datetime-week-start-sunday = Domingo
-settings-datetime-week-start-regional = { $day }, conforme a região
 settings-datetime-set-title = Definir data e hora
 settings-datetime-previous-month = Mês anterior
 settings-datetime-next-month = Próximo mês
@@ -215,7 +211,6 @@ settings-region-language-description = O Kestrel e os apps do Luft passam a usá
 settings-region-language-next-sign-in = Apps já abertos mudam depois de reiniciar; a tela de login, depois que você sair
 settings-region-formats-language = Igual ao idioma
 settings-region-formats = Formatos
-settings-region-formats-description = Datas, horas, números e medidas
 settings-region-formats-next-sign-in = { $sample }, a partir do próximo login
 
 ## Accounts panel

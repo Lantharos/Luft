@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Устанавливать время автоматически
-settings-datetime-automatic-description = Часы сверяются с точным временем через интернет
-settings-datetime-date-and-time = Дата и время
 settings-datetime-automatic-zone = Устанавливать часовой пояс автоматически
-settings-datetime-automatic-zone-description = Меняется вместе с вашим местоположением в поездках
 settings-datetime-automatic-zone-location-off = Для этого включите службы геолокации в разделе «Конфиденциальность»
 settings-datetime-zone = Часовой пояс
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Первый день недели
 settings-datetime-week-start-automatic = Автоматически
 settings-datetime-week-start-monday = Понедельник
 settings-datetime-week-start-sunday = Воскресенье
-settings-datetime-week-start-regional = { $day }, по вашему региону
 settings-datetime-set-title = Установить дату и время
 settings-datetime-previous-month = Предыдущий месяц
 settings-datetime-next-month = Следующий месяц
@@ -219,7 +215,6 @@ settings-region-language-description = Kestrel и приложения Luft ср
 settings-region-language-next-sign-in = Уже открытые приложения переключатся после перезапуска, а экран входа — после выхода из системы
 settings-region-formats-language = Как у языка
 settings-region-formats = Форматы
-settings-region-formats-description = Даты, время, числа и единицы измерения
 settings-region-formats-next-sign-in = { $sample }, со следующего входа
 
 ## Accounts panel

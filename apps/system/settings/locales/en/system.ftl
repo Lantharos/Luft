@@ -1,10 +1,8 @@
 ## Date and time
 
 settings-datetime-automatic = Set the time automatically
-settings-datetime-automatic-description = Keeps the clock accurate using the internet
-settings-datetime-date-and-time = Date and time
 settings-datetime-automatic-zone = Set the time zone automatically
-settings-datetime-automatic-zone-description = Follows your location when you travel
+settings-datetime-follow-location = Follow my location
 settings-datetime-automatic-zone-location-off = Turn on location services in Privacy to use this
 settings-datetime-zone = Time zone
 # $place is a country, $offset is like UTC+2
@@ -19,8 +17,6 @@ settings-datetime-week-start = Week starts on
 settings-datetime-week-start-automatic = Automatic
 settings-datetime-week-start-monday = Monday
 settings-datetime-week-start-sunday = Sunday
-# $day is a weekday name, like Monday
-settings-datetime-week-start-regional = { $day }, from your region
 settings-datetime-set-title = Set date and time
 settings-datetime-previous-month = Previous month
 settings-datetime-next-month = Next month
@@ -347,7 +343,9 @@ settings-region-language-next-sign-in = Apps that are already open switch after 
 # Choice in the Formats list that follows the chosen language
 settings-region-formats-language = Same as the language
 settings-region-formats = Formats
-settings-region-formats-description = Dates, times, numbers and measurements
+settings-region-language-search = Search languages
+settings-region-formats-search = Search regions
+settings-region-no-match = Nothing matches
 settings-region-formats-next-sign-in = { $sample }, from the next sign-in
 
 ## Accounts panel

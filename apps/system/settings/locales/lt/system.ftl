@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Nustatyti laiką automatiškai
-settings-datetime-automatic-description = Laikrodis tikslinamas per internetą
-settings-datetime-date-and-time = Data ir laikas
 settings-datetime-automatic-zone = Nustatyti laiko juostą automatiškai
-settings-datetime-automatic-zone-description = Keičiasi pagal jūsų vietą keliaujant
 settings-datetime-automatic-zone-location-off = Kad tai veiktų, įjunkite vietos nustatymo paslaugas skiltyje Privatumas
 settings-datetime-zone = Laiko juosta
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Savaitė prasideda
 settings-datetime-week-start-automatic = Automatiškai
 settings-datetime-week-start-monday = Pirmadienį
 settings-datetime-week-start-sunday = Sekmadienį
-settings-datetime-week-start-regional = Pagal jūsų regioną: { $day }
 settings-datetime-set-title = Nustatyti datą ir laiką
 settings-datetime-previous-month = Ankstesnis mėnuo
 settings-datetime-next-month = Kitas mėnuo
@@ -219,7 +215,6 @@ settings-region-language-description = Kestrel ir Luft programos ją naudoja iš
 settings-region-language-next-sign-in = Jau atidarytos programos persijungs jas paleidus iš naujo, prisijungimo ekranas – jums atsijungus
 settings-region-formats-language = Kaip kalba
 settings-region-formats = Formatai
-settings-region-formats-description = Datos, laikas, skaičiai ir matavimo vienetai
 settings-region-formats-next-sign-in = { $sample }, nuo kito prisijungimo
 
 ## Accounts panel

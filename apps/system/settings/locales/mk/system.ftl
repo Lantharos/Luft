@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Автоматски постави го времето
-settings-datetime-automatic-description = Го одржува часовникот точен преку интернет
-settings-datetime-date-and-time = Датум и време
 settings-datetime-automatic-zone = Автоматски постави ја временската зона
-settings-datetime-automatic-zone-description = Ја следи вашата локација кога патувате
 settings-datetime-automatic-zone-location-off = За да го користите ова, вклучете ги услугите за локација во Приватност
 settings-datetime-zone = Временска зона
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Седмицата почнува во
 settings-datetime-week-start-automatic = Автоматски
 settings-datetime-week-start-monday = Понеделник
 settings-datetime-week-start-sunday = Недела
-settings-datetime-week-start-regional = { $day }, според вашиот регион
 settings-datetime-set-title = Поставување датум и време
 settings-datetime-previous-month = Претходен месец
 settings-datetime-next-month = Следен месец
@@ -215,7 +211,6 @@ settings-region-language-description = Kestrel и апликациите на Lu
 settings-region-language-next-sign-in = Апликациите што се веќе отворени се менуваат откако ќе се рестартираат, а екранот за најава откако ќе се одјавите
 settings-region-formats-language = Како јазикот
 settings-region-formats = Формати
-settings-region-formats-description = Датуми, време, броеви и мерки
 settings-region-formats-next-sign-in = { $sample }, од следната најава
 
 ## Accounts panel

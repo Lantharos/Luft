@@ -1,10 +1,7 @@
 ## Date and time
 
 settings-datetime-automatic = Saati otomatik olarak ayarla
-settings-datetime-automatic-description = Saati internet üzerinden doğru tutar
-settings-datetime-date-and-time = Tarih ve saat
 settings-datetime-automatic-zone = Saat dilimini otomatik olarak ayarla
-settings-datetime-automatic-zone-description = Seyahat ederken konumunuzu izler
 settings-datetime-automatic-zone-location-off = Bunu kullanmak için Gizlilik sayfasında konum hizmetlerini açın
 settings-datetime-zone = Saat dilimi
 settings-datetime-zone-description = { $place } · { $offset }
@@ -18,7 +15,6 @@ settings-datetime-week-start = Haftanın ilk günü
 settings-datetime-week-start-automatic = Otomatik
 settings-datetime-week-start-monday = Pazartesi
 settings-datetime-week-start-sunday = Pazar
-settings-datetime-week-start-regional = { $day }, bölgenize göre
 settings-datetime-set-title = Tarih ve saati ayarla
 settings-datetime-previous-month = Önceki ay
 settings-datetime-next-month = Sonraki ay
@@ -215,7 +211,6 @@ settings-region-language-description = Kestrel ve Luft’un uygulamaları bunu h
 settings-region-language-next-sign-in = Açık uygulamalar yeniden başlatıldıktan sonra, oturum açma ekranı ise oturumu kapattıktan sonra değişir
 settings-region-formats-language = Dille aynı
 settings-region-formats = Biçimler
-settings-region-formats-description = Tarihler, saatler, sayılar ve ölçüler
 settings-region-formats-next-sign-in = { $sample }, bir sonraki oturum açmadan itibaren
 
 ## Accounts panel

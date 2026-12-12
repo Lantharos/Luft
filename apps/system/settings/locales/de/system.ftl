@@ -291,7 +291,6 @@ settings-accounts-approve = Dein Apple Account verwendet den erweiterten Datensc
 ## Apps
 
 settings-apps-defaults = Standard-Apps
-settings-apps-defaults-description = Werden verwendet, wenn du Links, Dateien und Ordner öffnest
 settings-apps-browser = Webbrowser
 settings-apps-email = E-Mail
 settings-apps-calendar = Kalender
@@ -303,7 +302,6 @@ settings-apps-files = Dateien
 settings-apps-archives = Archive
 settings-apps-choose = Auswählen
 settings-apps-startup = Autostart
-settings-apps-startup-description = Diese Apps öffnen sich, wenn du dich anmeldest
 settings-apps-startup-app = { $app } bei der Anmeldung öffnen
 settings-apps-startup-remove = { $app } aus dem Autostart entfernen
 settings-apps-startup-add = App hinzufügen
@@ -323,7 +321,6 @@ settings-apps-passwords = Gespeicherte Passwörter
 settings-apps-passwords-forget = Vergessen
 settings-apps-passwords-forget-app = { $app } erneut fragen lassen
 settings-apps-permissions-allowed = { $allowed } von { $total } zugelassen
-settings-apps-permissions-description = Apps in einer Sandbox bekommen ihre eigenen Dateien und nur das, was du hier erlaubst.
 settings-apps-sandbox-only = Nichts außerhalb ihrer Sandbox
 settings-apps-folders = Ordner
 settings-apps-folders-hint = Ab dem nächsten Start kann die App alles in diesen Ordnern lesen und ändern.

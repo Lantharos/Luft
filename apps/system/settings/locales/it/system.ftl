@@ -291,7 +291,6 @@ settings-accounts-approve = Il tuo account Apple usa la Protezione avanzata dei 
 ## Apps
 
 settings-apps-defaults = App predefinite
-settings-apps-defaults-description = Usate quando apri link, file e cartelle
 settings-apps-browser = Browser web
 settings-apps-email = Email
 settings-apps-calendar = Calendario
@@ -303,7 +302,6 @@ settings-apps-files = File
 settings-apps-archives = Archivi
 settings-apps-choose = Scegli
 settings-apps-startup = Avvio
-settings-apps-startup-description = Queste app si aprono quando accedi
 settings-apps-startup-app = Apri { $app } all’accesso
 settings-apps-startup-remove = Rimuovi { $app } dall’avvio
 settings-apps-startup-add = Aggiungi app
@@ -323,7 +321,6 @@ settings-apps-passwords = Password salvate
 settings-apps-passwords-forget = Dimentica
 settings-apps-passwords-forget-app = Fai chiedere di nuovo a { $app }
 settings-apps-permissions-allowed = { $allowed } su { $total } consentite
-settings-apps-permissions-description = Le app in una sandbox hanno i propri file e solo ciò che consenti qui.
 settings-apps-sandbox-only = Niente oltre la sua sandbox
 settings-apps-folders = Cartelle
 settings-apps-folders-hint = Dalla prossima apertura potrà leggere e modificare tutto il contenuto di queste cartelle.

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { t } from '@luft/i18n';
-	import { Section } from '@luft/ui';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
 	import PermissionApp from './PermissionApp.svelte';
 	import { Permissions } from './permissions.svelte';
 
@@ -11,11 +12,13 @@
 </script>
 
 {#if permissions.apps.length}
-	<Section title={t('settings-apps-permissions')} description={t('settings-apps-permissions-description')}>
-		{#each permissions.apps as app (app.id)}
-			<PermissionApp {app} {permissions} />
-		{/each}
-	</Section>
+	<Group title={t('settings-apps-permissions')}>
+		<Dash>
+			{#each permissions.apps as app (app.id)}
+				<PermissionApp {app} {permissions} />
+			{/each}
+		</Dash>
+	</Group>
 
 	{#if permissions.error}
 		<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{permissions.error}</p>

@@ -291,7 +291,6 @@ settings-accounts-approve = Je Apple Account gebruikt Geavanceerde gegevensbesch
 ## Apps
 
 settings-apps-defaults = Standaard-apps
-settings-apps-defaults-description = Gebruikt als je links, bestanden en mappen opent
 settings-apps-browser = Webbrowser
 settings-apps-email = E-mail
 settings-apps-calendar = Agenda
@@ -303,7 +302,6 @@ settings-apps-files = Bestanden
 settings-apps-archives = Archieven
 settings-apps-choose = Kiezen
 settings-apps-startup = Opstarten
-settings-apps-startup-description = Deze apps openen als je je aanmeldt
 settings-apps-startup-app = { $app } openen als je je aanmeldt
 settings-apps-startup-remove = { $app } uit opstarten verwijderen
 settings-apps-startup-add = App toevoegen
@@ -323,7 +321,6 @@ settings-apps-passwords = Opgeslagen wachtwoorden
 settings-apps-passwords-forget = Vergeten
 settings-apps-passwords-forget-app = { $app } opnieuw laten vragen
 settings-apps-permissions-allowed = { $allowed } van { $total } toegestaan
-settings-apps-permissions-description = Apps in een sandbox krijgen hun eigen bestanden en alleen wat je hier toestaat.
 settings-apps-sandbox-only = Niets buiten de sandbox
 settings-apps-folders = Mappen
 settings-apps-folders-hint = Vanaf de volgende keer dat de app opent, kan ze alles in deze mappen lezen en wijzigen.

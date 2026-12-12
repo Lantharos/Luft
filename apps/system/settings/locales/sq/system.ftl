@@ -291,7 +291,6 @@ settings-accounts-approve = Llogaria jote Apple përdor Mbrojtjen e avancuar të
 ## Apps
 
 settings-apps-defaults = Aplikacionet e parazgjedhura
-settings-apps-defaults-description = Përdoren kur hap lidhje, skedarë dhe dosje
 settings-apps-browser = Shfletuesi i uebit
 settings-apps-email = Posta elektronike
 settings-apps-calendar = Kalendari
@@ -303,7 +302,6 @@ settings-apps-files = Skedarët
 settings-apps-archives = Arkiva
 settings-apps-choose = Zgjidh
 settings-apps-startup = Nisja
-settings-apps-startup-description = Këto aplikacione hapen kur hyn
 settings-apps-startup-app = Hap { $app } kur hyn
 settings-apps-startup-remove = Hiq { $app } nga nisja
 settings-apps-startup-add = Shto aplikacion
@@ -323,7 +321,6 @@ settings-apps-passwords = Fjalëkalimet e ruajtura
 settings-apps-passwords-forget = Harro
 settings-apps-passwords-forget-app = Lëre { $app } të pyesë sërish
 settings-apps-permissions-allowed = { $allowed } nga { $total } të lejuara
-settings-apps-permissions-description = Aplikacionet në një kuti izolimi marrin skedarët e tyre dhe vetëm atë që lejoni këtu.
 settings-apps-sandbox-only = Asgjë jashtë kutisë së izolimit
 settings-apps-folders = Dosje
 settings-apps-folders-hint = Nga hapja e ardhshme mund të lexojë dhe ndryshojë gjithçka në këto dosje.

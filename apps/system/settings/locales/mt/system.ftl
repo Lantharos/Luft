@@ -303,7 +303,6 @@ settings-accounts-approve = L-Apple Account juża Advanced Data Protection. Appr
 ## Apps
 
 settings-apps-defaults = Apps default
-settings-apps-defaults-description = Jintużaw meta tiftaħ links, fajls u fowlders
 settings-apps-browser = Web browser
 settings-apps-email = Email
 settings-apps-calendar = Kalendarju
@@ -315,7 +314,6 @@ settings-apps-files = Fajls
 settings-apps-archives = Arkivji
 settings-apps-choose = Agħżel
 settings-apps-startup = Startjar
-settings-apps-startup-description = Dawn l-apps jinfetħu meta tidħol
 settings-apps-startup-app = Iftaħ { $app } meta tidħol
 settings-apps-startup-remove = Neħħi { $app } mill-bidu
 settings-apps-startup-add = Żid app
@@ -335,7 +333,6 @@ settings-apps-passwords = Passwords issejvjati
 settings-apps-passwords-forget = Insa
 settings-apps-passwords-forget-app = Ħalli lil { $app } terġa’ tistaqsi
 settings-apps-permissions-allowed = { $allowed } minn { $total } permessi
-settings-apps-permissions-description = L-apps f'sandbox ikollhom il-fajls tagħhom u biss dak li tippermetti hawn.
 settings-apps-sandbox-only = Xejn lil hinn mis-sandbox tagħha
 settings-apps-folders = Folders
 settings-apps-folders-hint = Mill-ftuħ li jmiss tista' taqra u tibdel kollox f'dawn il-folders.

@@ -491,7 +491,6 @@ settings-calendars-unsubscribe = Unsubscribe
 ## Apps
 
 settings-apps-defaults = Default apps
-settings-apps-defaults-description = Used when you open links, files, and folders
 settings-apps-browser = Web browser
 settings-apps-email = Email
 settings-apps-calendar = Calendar
@@ -504,7 +503,6 @@ settings-apps-archives = Archives
 # Placeholder of the app list when no default app is chosen
 settings-apps-choose = Choose
 settings-apps-startup = Startup
-settings-apps-startup-description = These apps open when you sign in
 # Screen-reader label of a switch; $app is an app name
 settings-apps-startup-app = Open { $app } when you sign in
 settings-apps-startup-remove = Remove { $app } from startup
@@ -532,7 +530,6 @@ settings-apps-passwords-forget = Forget
 settings-apps-passwords-forget-app = Let { $app } ask again
 # $allowed and $total are numbers of apps, or of saved passwords
 settings-apps-permissions-allowed = { $allowed } of { $total } allowed
-settings-apps-permissions-description = Apps in a sandbox get their own files and only what you allow here.
 settings-apps-sandbox-only = Nothing beyond its sandbox
 settings-apps-folders = Folders
 settings-apps-folders-hint = It can read and change everything in these folders, from the next time it opens.

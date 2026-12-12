@@ -299,7 +299,6 @@ settings-accounts-approve = Twoje konto Apple używa zaawansowanej ochrony danyc
 ## Apps
 
 settings-apps-defaults = Aplikacje domyślne
-settings-apps-defaults-description = Używane do otwierania linków, plików i folderów
 settings-apps-browser = Przeglądarka internetowa
 settings-apps-email = Poczta e-mail
 settings-apps-calendar = Kalendarz
@@ -311,7 +310,6 @@ settings-apps-files = Pliki
 settings-apps-archives = Archiwa
 settings-apps-choose = Wybierz
 settings-apps-startup = Autostart
-settings-apps-startup-description = Te aplikacje otwierają się po zalogowaniu
 settings-apps-startup-app = Otwieraj aplikację { $app } po zalogowaniu
 settings-apps-startup-remove = Usuń { $app } z autostartu
 settings-apps-startup-add = Dodaj aplikację
@@ -331,7 +329,6 @@ settings-apps-passwords = Zapisane hasła
 settings-apps-passwords-forget = Zapomnij
 settings-apps-passwords-forget-app = Pozwól aplikacji { $app } zapytać ponownie
 settings-apps-permissions-allowed = Dozwolone: { $allowed } z { $total }
-settings-apps-permissions-description = Aplikacje w piaskownicy dostają własne pliki i tylko to, na co tu zezwolisz.
 settings-apps-sandbox-only = Nic poza piaskownicą
 settings-apps-folders = Foldery
 settings-apps-folders-hint = Od następnego uruchomienia może czytać i zmieniać wszystko w tych folderach.

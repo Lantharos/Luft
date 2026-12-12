@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { i18n, t } from '@luft/i18n';
-	import { AppIcon, Dialog, ItemRow, Row, Switch } from '@luft/ui';
+	import { AppIcon, Dialog, Row, Switch } from '@luft/ui';
 	import type { AppAccess, SandboxDevice, Switchable } from '#lib/bindings.js';
 	import PlacesRows from './PlacesRows.svelte';
 	import type { Permissions } from './permissions.svelte';
@@ -35,11 +35,13 @@
 	);
 </script>
 
-<ItemRow title={app.name} description={summary} onclick={() => (expanded = true)}>
-	{#snippet leading()}
-		<AppIcon icon={app.icon} id={app.id} size={28} />
-	{/snippet}
-</ItemRow>
+<button type="button" class="permission" style:--span={3} onclick={() => (expanded = true)}>
+	<AppIcon icon={app.icon} id={app.id} size={34} />
+	<span class="flex min-w-0 flex-1 flex-col">
+		<span class="truncate text-[14px] text-[var(--text)]">{app.name}</span>
+		<span class="line-clamp-2 text-[12.5px] text-[var(--text-muted)]">{summary}</span>
+	</span>
+</button>
 
 {#if expanded}
 	<Dialog title={app.name} wide onclose={() => (expanded = false)}>
@@ -132,3 +134,22 @@
 		{/snippet}
 	</Dialog>
 {/if}
+
+<style>
+	.permission {
+		display: flex;
+		min-width: 0;
+		min-height: 68px;
+		align-items: center;
+		gap: 12px;
+		padding: 12px 16px 12px 14px;
+		border-radius: 18px;
+		background: var(--card);
+		text-align: left;
+		transition: background-color var(--motion-tap) var(--ease-decelerate);
+	}
+
+	.permission:hover {
+		background: var(--card-hover);
+	}
+</style>

@@ -299,7 +299,6 @@ settings-accounts-approve = В вашем Аккаунте Apple включен�
 ## Apps
 
 settings-apps-defaults = Приложения по умолчанию
-settings-apps-defaults-description = Открывают ссылки, файлы и папки
 settings-apps-browser = Браузер
 settings-apps-email = Электронная почта
 settings-apps-calendar = Календарь
@@ -311,7 +310,6 @@ settings-apps-files = Файлы
 settings-apps-archives = Архивы
 settings-apps-choose = Выберите
 settings-apps-startup = Автозапуск
-settings-apps-startup-description = Эти приложения открываются при входе в систему
 settings-apps-startup-app = Открывать приложение { $app } при входе
 settings-apps-startup-remove = Убрать { $app } из автозапуска
 settings-apps-startup-add = Добавить приложение
@@ -331,7 +329,6 @@ settings-apps-passwords = Сохранённые пароли
 settings-apps-passwords-forget = Сбросить
 settings-apps-passwords-forget-app = Пусть { $app } спросит снова
 settings-apps-permissions-allowed = Разрешено: { $allowed } из { $total }
-settings-apps-permissions-description = Приложения в песочнице получают свои файлы и только то, что вы разрешите здесь.
 settings-apps-sandbox-only = Ничего за пределами песочницы
 settings-apps-folders = Папки
 settings-apps-folders-hint = Со следующего запуска оно сможет читать и изменять всё в этих папках.

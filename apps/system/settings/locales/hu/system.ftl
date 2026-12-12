@@ -291,7 +291,6 @@ settings-accounts-approve = Apple-fiókjában be van kapcsolva a Speciális adat
 ## Apps
 
 settings-apps-defaults = Alapértelmezett alkalmazások
-settings-apps-defaults-description = Hivatkozások, fájlok és mappák megnyitásakor használatosak
 settings-apps-browser = Webböngésző
 settings-apps-email = E-mail
 settings-apps-calendar = Naptár
@@ -303,7 +302,6 @@ settings-apps-files = Fájlok
 settings-apps-archives = Tömörített fájlok
 settings-apps-choose = Válasszon
 settings-apps-startup = Indítás
-settings-apps-startup-description = Ezek az alkalmazások bejelentkezéskor megnyílnak
 settings-apps-startup-app = Megnyitás bejelentkezéskor: { $app }
 settings-apps-startup-remove = { $app } eltávolítása az indításból
 settings-apps-startup-add = Alkalmazás hozzáadása
@@ -323,7 +321,6 @@ settings-apps-passwords = Mentett jelszavak
 settings-apps-passwords-forget = Elfelejtés
 settings-apps-passwords-forget-app = { $app } újra kérdezhessen
 settings-apps-permissions-allowed = { $allowed }/{ $total } engedélyezve
-settings-apps-permissions-description = A homokozóban futó alkalmazások saját fájlokat kapnak, és csak azt, amit itt engedélyezel.
 settings-apps-sandbox-only = Semmi a homokozóján kívül
 settings-apps-folders = Mappák
 settings-apps-folders-hint = A következő indítástól mindent olvashat és módosíthat ezekben a mappákban.

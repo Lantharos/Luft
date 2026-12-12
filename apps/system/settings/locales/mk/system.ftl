@@ -291,7 +291,6 @@ settings-accounts-approve = Вашата Apple-сметка користи На�
 ## Apps
 
 settings-apps-defaults = Стандардни апликации
-settings-apps-defaults-description = Се користат кога отворате врски, датотеки и папки
 settings-apps-browser = Веб-прелистувач
 settings-apps-email = Е-пошта
 settings-apps-calendar = Календар
@@ -303,7 +302,6 @@ settings-apps-files = Датотеки
 settings-apps-archives = Архиви
 settings-apps-choose = Изберете
 settings-apps-startup = Стартување
-settings-apps-startup-description = Овие апликации се отвораат кога ќе се најавите
 settings-apps-startup-app = Отвори { $app } при најава
 settings-apps-startup-remove = Отстрани ја { $app } од стартувањето
 settings-apps-startup-add = Додај апликација
@@ -323,7 +321,6 @@ settings-apps-passwords = Зачувани лозинки
 settings-apps-passwords-forget = Заборави
 settings-apps-passwords-forget-app = Нека { $app } повторно праша
 settings-apps-permissions-allowed = Дозволени { $allowed } од { $total }
-settings-apps-permissions-description = Апликациите во песочник добиваат свои датотеки и само она што ќе го дозволите тука.
 settings-apps-sandbox-only = Ништо надвор од песочникот
 settings-apps-folders = Папки
 settings-apps-folders-hint = Од следното отворање може да чита и менува сè во овие папки.

@@ -291,7 +291,6 @@ settings-accounts-approve = Apple-aðgangurinn þinn notar Advanced Data Protect
 ## Apps
 
 settings-apps-defaults = Sjálfgefin forrit
-settings-apps-defaults-description = Notuð þegar þú opnar tengla, skrár og möppur
 settings-apps-browser = Vafri
 settings-apps-email = Tölvupóstur
 settings-apps-calendar = Dagatal
@@ -303,7 +302,6 @@ settings-apps-files = Skrár
 settings-apps-archives = Þjappaðar skrár
 settings-apps-choose = Veldu
 settings-apps-startup = Ræsing
-settings-apps-startup-description = Þessi forrit opnast þegar þú skráir þig inn
 settings-apps-startup-app = Opna { $app } við innskráningu
 settings-apps-startup-remove = Fjarlægja { $app } úr ræsingu
 settings-apps-startup-add = Bæta við forriti
@@ -323,7 +321,6 @@ settings-apps-passwords = Vistuð lykilorð
 settings-apps-passwords-forget = Gleyma
 settings-apps-passwords-forget-app = Láta { $app } spyrja aftur
 settings-apps-permissions-allowed = { $allowed } af { $total } leyfð
-settings-apps-permissions-description = Forrit í sandkassa fá eigin skrár og aðeins það sem þú leyfir hér.
 settings-apps-sandbox-only = Ekkert utan sandkassans
 settings-apps-folders = Möppur
 settings-apps-folders-hint = Það getur lesið og breytt öllu í þessum möppum frá næstu ræsingu.

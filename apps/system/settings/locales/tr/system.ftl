@@ -291,7 +291,6 @@ settings-accounts-approve = Apple Hesabınız İleri Düzey Veri Koruması’nı
 ## Apps
 
 settings-apps-defaults = Varsayılan uygulamalar
-settings-apps-defaults-description = Bağlantıları, dosyaları ve klasörleri açtığınızda kullanılır
 settings-apps-browser = Web tarayıcısı
 settings-apps-email = E-posta
 settings-apps-calendar = Takvim
@@ -303,7 +302,6 @@ settings-apps-files = Dosyalar
 settings-apps-archives = Arşivler
 settings-apps-choose = Seçin
 settings-apps-startup = Başlangıç
-settings-apps-startup-description = Bu uygulamalar oturum açtığınızda açılır
 settings-apps-startup-app = Oturum açınca { $app } uygulamasını aç
 settings-apps-startup-remove = { $app } uygulamasını başlangıçtan kaldır
 settings-apps-startup-add = Uygulama ekle
@@ -323,7 +321,6 @@ settings-apps-passwords = Kayıtlı parolalar
 settings-apps-passwords-forget = Unut
 settings-apps-passwords-forget-app = { $app } yeniden sorsun
 settings-apps-permissions-allowed = { $allowed }/{ $total } izinli
-settings-apps-permissions-description = Korumalı alandaki uygulamalar kendi dosyalarını ve yalnızca burada izin verdiklerinizi alır.
 settings-apps-sandbox-only = Korumalı alanı dışında hiçbir şey
 settings-apps-folders = Klasörler
 settings-apps-folders-hint = Bir sonraki açılışından itibaren bu klasörlerdeki her şeyi okuyup değiştirebilir.

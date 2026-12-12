@@ -291,7 +291,6 @@ settings-accounts-approve = Акаунтът ви в Apple използва Ра
 ## Apps
 
 settings-apps-defaults = Приложения по подразбиране
-settings-apps-defaults-description = Използват се, когато отваряте връзки, файлове и папки
 settings-apps-browser = Уеб браузър
 settings-apps-email = Имейл
 settings-apps-calendar = Календар
@@ -303,7 +302,6 @@ settings-apps-files = Файлове
 settings-apps-archives = Архиви
 settings-apps-choose = Изберете
 settings-apps-startup = Стартиране
-settings-apps-startup-description = Тези приложения се отварят, когато влезете
 settings-apps-startup-app = Отваряне на { $app } при вход
 settings-apps-startup-remove = Премахване на { $app } от стартирането
 settings-apps-startup-add = Добави приложение
@@ -323,7 +321,6 @@ settings-apps-passwords = Запазени пароли
 settings-apps-passwords-forget = Забрави
 settings-apps-passwords-forget-app = Нека { $app } попита отново
 settings-apps-permissions-allowed = Разрешени: { $allowed } от { $total }
-settings-apps-permissions-description = Приложенията в пясъчник получават собствените си файлове и само това, което разрешите тук.
 settings-apps-sandbox-only = Нищо извън пясъчника
 settings-apps-folders = Папки
 settings-apps-folders-hint = Може да чете и променя всичко в тези папки от следващото си отваряне.

@@ -291,7 +291,6 @@ settings-accounts-approve = Sua Conta Apple usa a Proteção Avançada de Dados.
 ## Apps
 
 settings-apps-defaults = Apps padrão
-settings-apps-defaults-description = Usados ao abrir links, arquivos e pastas
 settings-apps-browser = Navegador
 settings-apps-email = E-mail
 settings-apps-calendar = Calendário
@@ -303,7 +302,6 @@ settings-apps-files = Arquivos
 settings-apps-archives = Arquivos compactados
 settings-apps-choose = Escolher
 settings-apps-startup = Inicialização
-settings-apps-startup-description = Estes apps abrem quando você entra
 settings-apps-startup-app = Abrir { $app } quando você entrar
 settings-apps-startup-remove = Remover { $app } da inicialização
 settings-apps-startup-add = Adicionar app
@@ -323,7 +321,6 @@ settings-apps-passwords = Senhas salvas
 settings-apps-passwords-forget = Esquecer
 settings-apps-passwords-forget-app = Fazer o { $app } perguntar de novo
 settings-apps-permissions-allowed = { $allowed } de { $total } permitidos
-settings-apps-permissions-description = Apps em um ambiente isolado recebem seus próprios arquivos e só o que você permitir aqui.
 settings-apps-sandbox-only = Nada além do ambiente isolado
 settings-apps-folders = Pastas
 settings-apps-folders-hint = A partir da próxima vez que abrir, ele pode ler e alterar tudo nestas pastas.

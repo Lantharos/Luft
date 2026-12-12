@@ -291,7 +291,6 @@ settings-accounts-approve = Apple-kontoen din brukar avansert datavern. Godkjenn
 ## Apps
 
 settings-apps-defaults = Standardappar
-settings-apps-defaults-description = Blir brukte når du opnar lenkjer, filer og mapper
 settings-apps-browser = Nettlesar
 settings-apps-email = E-post
 settings-apps-calendar = Kalender
@@ -303,7 +302,6 @@ settings-apps-files = Filer
 settings-apps-archives = Arkiv
 settings-apps-choose = Vel
 settings-apps-startup = Oppstart
-settings-apps-startup-description = Desse appane blir opna når du loggar inn
 settings-apps-startup-app = Opne { $app } når du loggar inn
 settings-apps-startup-remove = Fjern { $app } frå oppstart
 settings-apps-startup-add = Legg til app
@@ -323,7 +321,6 @@ settings-apps-passwords = Lagra passord
 settings-apps-passwords-forget = Gløym
 settings-apps-passwords-forget-app = La { $app } spørje på nytt
 settings-apps-permissions-allowed = { $allowed } av { $total } har løyve
-settings-apps-permissions-description = Appar i ei sandkasse får eigne filer og berre det du tillèt her.
 settings-apps-sandbox-only = Ingenting utanfor sandkassa
 settings-apps-folders = Mapper
 settings-apps-folders-hint = Frå neste gong han opnar, kan han lese og endre alt i desse mappene.

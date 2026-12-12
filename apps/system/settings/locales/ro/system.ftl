@@ -295,7 +295,6 @@ settings-accounts-approve = Contul Apple folosește Protecția avansată a datel
 ## Apps
 
 settings-apps-defaults = Aplicații implicite
-settings-apps-defaults-description = Folosite când deschideți linkuri, fișiere și foldere
 settings-apps-browser = Browser web
 settings-apps-email = E-mail
 settings-apps-calendar = Calendar
@@ -307,7 +306,6 @@ settings-apps-files = Fișiere
 settings-apps-archives = Arhive
 settings-apps-choose = Alege
 settings-apps-startup = Pornire
-settings-apps-startup-description = Aceste aplicații se deschid când vă conectați
 settings-apps-startup-app = Deschide { $app } la conectare
 settings-apps-startup-remove = Elimină { $app } de la pornire
 settings-apps-startup-add = Adaugă o aplicație
@@ -327,7 +325,6 @@ settings-apps-passwords = Parole salvate
 settings-apps-passwords-forget = Uită
 settings-apps-passwords-forget-app = Lasă { $app } să întrebe din nou
 settings-apps-permissions-allowed = Permise: { $allowed } din { $total }
-settings-apps-permissions-description = Aplicațiile dintr-un sandbox primesc propriile fișiere și doar ce permiți aici.
 settings-apps-sandbox-only = Nimic în afara sandboxului
 settings-apps-folders = Dosare
 settings-apps-folders-hint = De la următoarea deschidere poate citi și modifica tot din aceste dosare.

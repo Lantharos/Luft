@@ -10,9 +10,13 @@
 	import Image from '@luft/symbols/icons/image';
 	import Mail from '@luft/symbols/icons/mail';
 	import Music from '@luft/symbols/icons/music';
-	import { AppIcon, Row, Section, Select } from '@luft/ui';
+	import { AppIcon } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { AppCategory, Handler } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import ChooseAppDialog from './ChooseAppDialog.svelte';
 
 	const CATEGORIES: Record<AppCategory, { title: string; icon: Component }> = {
 		browser: { title: 'settings-apps-browser', icon: Globe },
@@ -27,6 +31,7 @@
 	};
 
 	let handlers = $state<Handler[]>([]);
+	let choosing = $state<Handler | null>(null);
 
 	let choosable = $derived(handlers.filter((handler) => handler.apps.length));
 
@@ -46,21 +51,32 @@
 	void load();
 </script>
 
-<Section title={t('settings-apps-defaults')} description={t('settings-apps-defaults-description')}>
-	{#each choosable as handler (handler.category)}
-		{@const category = CATEGORIES[handler.category]}
-		{@const current = handler.apps.find((app) => app.id === handler.current)}
-		<Row title={t(category.title)} icon={category.icon}>
-			{#if current}
-				<AppIcon icon={current.icon} id={current.id} size={24} />
-			{/if}
-			<Select
-				label={t(category.title)}
-				placeholder={t('settings-apps-choose')}
-				options={handler.apps.map((app) => ({ value: app.id, label: app.name }))}
-				value={handler.current ?? ''}
-				onchange={(app) => choose(handler, app)}
-			/>
-		</Row>
-	{/each}
-</Section>
+<Group title={t('settings-apps-defaults')}>
+	<Dash>
+		{#each choosable as handler (handler.category)}
+			{@const category = CATEGORIES[handler.category]}
+			{@const current = handler.apps.find((app) => app.id === handler.current)}
+			<Card title={t(category.title)} icon={category.icon} span={2} onclick={() => (choosing = handler)}>
+				<div class="flex min-w-0 items-center gap-2.5">
+					{#if current}
+						<AppIcon icon={current.icon} id={current.id} size={30} />
+						<span class="truncate text-[14.5px] font-medium">{current.name}</span>
+					{:else}
+						<span class="truncate text-[14.5px] text-[var(--text-muted)]">{t('settings-apps-choose')}</span>
+					{/if}
+				</div>
+			</Card>
+		{/each}
+	</Dash>
+</Group>
+
+{#if choosing}
+	{@const handler = choosing}
+	<ChooseAppDialog
+		title={t(CATEGORIES[handler.category].title)}
+		offered={handler.apps}
+		current={handler.current}
+		onchoose={(app) => ((choosing = null), void choose(handler, app))}
+		onclose={() => (choosing = null)}
+	/>
+{/if}

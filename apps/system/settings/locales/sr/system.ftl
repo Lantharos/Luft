@@ -295,7 +295,6 @@ settings-accounts-approve = Ваш Apple налог користи напред�
 ## Apps
 
 settings-apps-defaults = Подразумеване апликације
-settings-apps-defaults-description = Користе се када отварате везе, датотеке и фасцикле
 settings-apps-browser = Веб прегледач
 settings-apps-email = Е-пошта
 settings-apps-calendar = Календар
@@ -307,7 +306,6 @@ settings-apps-files = Датотеке
 settings-apps-archives = Архиве
 settings-apps-choose = Изабери
 settings-apps-startup = Покретање
-settings-apps-startup-description = Ове апликације се отварају када се пријавите
 settings-apps-startup-app = Отвори апликацију { $app } при пријави
 settings-apps-startup-remove = Уклони { $app } из покретања
 settings-apps-startup-add = Додај апликацију
@@ -327,7 +325,6 @@ settings-apps-passwords = Сачуване лозинке
 settings-apps-passwords-forget = Заборави
 settings-apps-passwords-forget-app = Нека { $app } поново пита
 settings-apps-permissions-allowed = Дозвољено { $allowed } од { $total }
-settings-apps-permissions-description = Апликације у сендбоксу добијају своје датотеке и само оно што овде дозволите.
 settings-apps-sandbox-only = Ништа ван сендбокса
 settings-apps-folders = Фасцикле
 settings-apps-folders-hint = Од следећег отварања може да чита и мења све у овим фасциклама.

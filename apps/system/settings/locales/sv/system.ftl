@@ -291,7 +291,6 @@ settings-accounts-approve = Ditt Apple-konto använder Avancerat dataskydd. Godk
 ## Apps
 
 settings-apps-defaults = Standardappar
-settings-apps-defaults-description = Används när du öppnar länkar, filer och mappar
 settings-apps-browser = Webbläsare
 settings-apps-email = E-post
 settings-apps-calendar = Kalender
@@ -303,7 +302,6 @@ settings-apps-files = Filer
 settings-apps-archives = Arkiv
 settings-apps-choose = Välj
 settings-apps-startup = Autostart
-settings-apps-startup-description = De här apparna öppnas när du loggar in
 settings-apps-startup-app = Öppna { $app } när du loggar in
 settings-apps-startup-remove = Ta bort { $app } från autostart
 settings-apps-startup-add = Lägg till app
@@ -323,7 +321,6 @@ settings-apps-passwords = Sparade lösenord
 settings-apps-passwords-forget = Glöm
 settings-apps-passwords-forget-app = Låt { $app } fråga igen
 settings-apps-permissions-allowed = { $allowed } av { $total } tillåtna
-settings-apps-permissions-description = Appar i en sandlåda får egna filer och bara det du tillåter här.
 settings-apps-sandbox-only = Inget utanför sandlådan
 settings-apps-folders = Mappar
 settings-apps-folders-hint = Från nästa gång den öppnas kan den läsa och ändra allt i de här mapparna.

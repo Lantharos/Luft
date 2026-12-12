@@ -299,7 +299,6 @@ settings-accounts-approve = Ваш обліковий запис Apple вико�
 ## Apps
 
 settings-apps-defaults = Програми за замовчуванням
-settings-apps-defaults-description = Використовуються, коли ви відкриваєте посилання, файли й папки
 settings-apps-browser = Браузер
 settings-apps-email = Електронна пошта
 settings-apps-calendar = Календар
@@ -311,7 +310,6 @@ settings-apps-files = Файли
 settings-apps-archives = Архіви
 settings-apps-choose = Вибрати
 settings-apps-startup = Автозапуск
-settings-apps-startup-description = Ці програми відкриваються, коли ви входите в систему
 settings-apps-startup-app = Відкривати { $app } під час входу
 settings-apps-startup-remove = Прибрати { $app } з автозапуску
 settings-apps-startup-add = Додати програму
@@ -331,7 +329,6 @@ settings-apps-passwords = Збережені паролі
 settings-apps-passwords-forget = Скинути
 settings-apps-passwords-forget-app = Нехай { $app } запитає знову
 settings-apps-permissions-allowed = Дозволено: { $allowed } з { $total }
-settings-apps-permissions-description = Застосунки в пісочниці отримують власні файли й лише те, що ви дозволите тут.
 settings-apps-sandbox-only = Нічого поза пісочницею
 settings-apps-folders = Теки
 settings-apps-folders-hint = З наступного запуску він зможе читати й змінювати все в цих теках.

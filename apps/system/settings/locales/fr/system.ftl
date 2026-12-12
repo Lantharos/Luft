@@ -291,7 +291,6 @@ settings-accounts-approve = Votre compte Apple utilise la protection avancée de
 ## Apps
 
 settings-apps-defaults = Applications par défaut
-settings-apps-defaults-description = Utilisées pour ouvrir les liens, les fichiers et les dossiers
 settings-apps-browser = Navigateur web
 settings-apps-email = E-mail
 settings-apps-calendar = Calendrier
@@ -303,7 +302,6 @@ settings-apps-files = Fichiers
 settings-apps-archives = Archives
 settings-apps-choose = Choisir
 settings-apps-startup = Démarrage
-settings-apps-startup-description = Ces applications s’ouvrent quand vous vous connectez
 settings-apps-startup-app = Ouvrir { $app } à la connexion
 settings-apps-startup-remove = Retirer { $app } du démarrage
 settings-apps-startup-add = Ajouter une application
@@ -323,7 +321,6 @@ settings-apps-passwords = Mots de passe enregistrés
 settings-apps-passwords-forget = Oublier
 settings-apps-passwords-forget-app = Laisser { $app } redemander
 settings-apps-permissions-allowed = { $allowed } sur { $total } autorisées
-settings-apps-permissions-description = Les apps dans un bac à sable ont leurs propres fichiers et seulement ce que vous autorisez ici.
 settings-apps-sandbox-only = Rien en dehors de son bac à sable
 settings-apps-folders = Dossiers
 settings-apps-folders-hint = Elle peut lire et modifier tout le contenu de ces dossiers à partir de sa prochaine ouverture.

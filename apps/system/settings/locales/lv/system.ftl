@@ -295,7 +295,6 @@ settings-accounts-approve = Jūsu Apple kontam ir ieslēgta papildu datu aizsard
 ## Apps
 
 settings-apps-defaults = Noklusējuma lietotnes
-settings-apps-defaults-description = Tiek izmantotas, atverot saites, failus un mapes
 settings-apps-browser = Tīmekļa pārlūks
 settings-apps-email = E-pasts
 settings-apps-calendar = Kalendārs
@@ -307,7 +306,6 @@ settings-apps-files = Faili
 settings-apps-archives = Arhīvi
 settings-apps-choose = Izvēlēties
 settings-apps-startup = Palaišana
-settings-apps-startup-description = Šīs lietotnes tiek atvērtas, kad pierakstāties
 settings-apps-startup-app = Atvērt lietotni { $app }, kad pierakstāties
 settings-apps-startup-remove = Noņemt { $app } no palaišanas
 settings-apps-startup-add = Pievienot lietotni
@@ -327,7 +325,6 @@ settings-apps-passwords = Saglabātās paroles
 settings-apps-passwords-forget = Aizmirst
 settings-apps-passwords-forget-app = Ļaut lietotnei { $app } jautāt vēlreiz
 settings-apps-permissions-allowed = Atļauts: { $allowed } no { $total }
-settings-apps-permissions-description = Lietotnes smilškastē saņem savus failus un tikai to, ko šeit atļaujat.
 settings-apps-sandbox-only = Nekā ārpus smilškastes
 settings-apps-folders = Mapes
 settings-apps-folders-hint = No nākamās atvēršanas tā varēs lasīt un mainīt visu šajās mapēs.

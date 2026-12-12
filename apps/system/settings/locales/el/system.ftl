@@ -291,7 +291,6 @@ settings-accounts-approve = Ο λογαριασμός Apple σας χρησιμ�
 ## Apps
 
 settings-apps-defaults = Προεπιλεγμένες εφαρμογές
-settings-apps-defaults-description = Χρησιμοποιούνται όταν ανοίγετε συνδέσμους, αρχεία και φακέλους
 settings-apps-browser = Πρόγραμμα περιήγησης
 settings-apps-email = Email
 settings-apps-calendar = Ημερολόγιο
@@ -303,7 +302,6 @@ settings-apps-files = Αρχεία
 settings-apps-archives = Συμπιεσμένα αρχεία
 settings-apps-choose = Επιλογή
 settings-apps-startup = Εκκίνηση
-settings-apps-startup-description = Αυτές οι εφαρμογές ανοίγουν όταν συνδέεστε
 settings-apps-startup-app = Άνοιγμα της εφαρμογής { $app } κατά τη σύνδεση
 settings-apps-startup-remove = Αφαίρεση του { $app } από την εκκίνηση
 settings-apps-startup-add = Προσθήκη εφαρμογής
@@ -323,7 +321,6 @@ settings-apps-passwords = Αποθηκευμένοι κωδικοί πρόσβα
 settings-apps-passwords-forget = Επαναφορά
 settings-apps-passwords-forget-app = Να ρωτήσει ξανά το { $app }
 settings-apps-permissions-allowed = Επιτρέπονται { $allowed } από { $total }
-settings-apps-permissions-description = Οι εφαρμογές σε περιβάλλον απομόνωσης έχουν τα δικά τους αρχεία και μόνο ό,τι επιτρέπετε εδώ.
 settings-apps-sandbox-only = Τίποτα έξω από το περιβάλλον απομόνωσης
 settings-apps-folders = Φάκελοι
 settings-apps-folders-hint = Από το επόμενο άνοιγμα μπορεί να διαβάζει και να αλλάζει τα πάντα σε αυτούς τους φακέλους.

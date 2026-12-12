@@ -291,7 +291,6 @@ settings-accounts-approve = Din Apple-konto bruger Avanceret databeskyttelse. Go
 ## Apps
 
 settings-apps-defaults = Standardapps
-settings-apps-defaults-description = Bruges, når du åbner links, filer og mapper
 settings-apps-browser = Webbrowser
 settings-apps-email = E-mail
 settings-apps-calendar = Kalender
@@ -303,7 +302,6 @@ settings-apps-files = Filer
 settings-apps-archives = Arkiver
 settings-apps-choose = Vælg
 settings-apps-startup = Opstart
-settings-apps-startup-description = Disse apps åbnes, når du logger ind
 settings-apps-startup-app = Åbn { $app }, når du logger ind
 settings-apps-startup-remove = Fjern { $app } fra opstart
 settings-apps-startup-add = Tilføj app
@@ -323,7 +321,6 @@ settings-apps-passwords = Gemte adgangskoder
 settings-apps-passwords-forget = Glem
 settings-apps-passwords-forget-app = Lad { $app } spørge igen
 settings-apps-permissions-allowed = { $allowed } af { $total } tilladt
-settings-apps-permissions-description = Apps i en sandkasse får deres egne filer og kun det, du tillader her.
 settings-apps-sandbox-only = Intet uden for sandkassen
 settings-apps-folders = Mapper
 settings-apps-folders-hint = Den kan læse og ændre alt i disse mapper, fra næste gang den åbner.

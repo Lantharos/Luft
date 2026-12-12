@@ -303,7 +303,6 @@ settings-accounts-approve = Úsáideann do chuntas Apple Advanced Data Protectio
 ## Apps
 
 settings-apps-defaults = Aipeanna réamhshocraithe
-settings-apps-defaults-description = Úsáidtear iad nuair a osclaíonn tú naisc, comhaid agus fillteáin
 settings-apps-browser = Brabhsálaí gréasáin
 settings-apps-email = Ríomhphost
 settings-apps-calendar = Féilire
@@ -315,7 +314,6 @@ settings-apps-files = Comhaid
 settings-apps-archives = Cartlanna
 settings-apps-choose = Roghnaigh
 settings-apps-startup = Tosú
-settings-apps-startup-description = Osclaítear na haipeanna seo nuair a shíníonn tú isteach
 settings-apps-startup-app = Oscail { $app } nuair a shíníonn tú isteach
 settings-apps-startup-remove = Bain { $app } den tosú
 settings-apps-startup-add = Cuir aip leis
@@ -335,7 +333,6 @@ settings-apps-passwords = Pasfhocail shábháilte
 settings-apps-passwords-forget = Déan dearmad
 settings-apps-passwords-forget-app = Lig do { $app } fiafraí arís
 settings-apps-permissions-allowed = { $allowed } as { $total } ceadaithe
-settings-apps-permissions-description = Faigheann aipeanna i mbosca gainimh a gcuid comhad féin agus a gceadaíonn tú anseo amháin.
 settings-apps-sandbox-only = Faic lasmuigh dá bhosca gainimh
 settings-apps-folders = Fillteáin
 settings-apps-folders-hint = Is féidir leis gach rud sna fillteáin seo a léamh agus a athrú, ón chéad uair eile a osclaítear é.

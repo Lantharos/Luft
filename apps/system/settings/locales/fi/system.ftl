@@ -291,7 +291,6 @@ settings-accounts-approve = Apple-tilisi käyttää edistynyttä tietosuojaa. Hy
 ## Apps
 
 settings-apps-defaults = Oletussovellukset
-settings-apps-defaults-description = Käytetään, kun avaat linkkejä, tiedostoja ja kansioita
 settings-apps-browser = Verkkoselain
 settings-apps-email = Sähköposti
 settings-apps-calendar = Kalenteri
@@ -303,7 +302,6 @@ settings-apps-files = Tiedostot
 settings-apps-archives = Pakatut tiedostot
 settings-apps-choose = Valitse
 settings-apps-startup = Käynnistys
-settings-apps-startup-description = Nämä sovellukset avautuvat, kun kirjaudut sisään
 settings-apps-startup-app = Avaa { $app } kirjautuessa
 settings-apps-startup-remove = Poista { $app } käynnistyksestä
 settings-apps-startup-add = Lisää sovellus
@@ -323,7 +321,6 @@ settings-apps-passwords = Tallennetut salasanat
 settings-apps-passwords-forget = Unohda
 settings-apps-passwords-forget-app = Anna sovelluksen { $app } kysyä uudelleen
 settings-apps-permissions-allowed = { $allowed }/{ $total } sallittu
-settings-apps-permissions-description = Hiekkalaatikossa olevat sovellukset saavat omat tiedostonsa ja vain sen, mitä sallit tässä.
 settings-apps-sandbox-only = Ei mitään hiekkalaatikon ulkopuolelta
 settings-apps-folders = Kansiot
 settings-apps-folders-hint = Se voi lukea ja muuttaa kaikkea näissä kansioissa seuraavasta avauskerrasta alkaen.

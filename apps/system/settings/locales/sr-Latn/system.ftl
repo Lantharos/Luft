@@ -295,7 +295,6 @@ settings-accounts-approve = Vaš Apple nalog koristi naprednu zaštitu podataka.
 ## Apps
 
 settings-apps-defaults = Podrazumevane aplikacije
-settings-apps-defaults-description = Koriste se kada otvarate veze, datoteke i fascikle
 settings-apps-browser = Veb pregledač
 settings-apps-email = E-pošta
 settings-apps-calendar = Kalendar
@@ -307,7 +306,6 @@ settings-apps-files = Datoteke
 settings-apps-archives = Arhive
 settings-apps-choose = Izaberi
 settings-apps-startup = Pokretanje
-settings-apps-startup-description = Ove aplikacije se otvaraju kada se prijavite
 settings-apps-startup-app = Otvori aplikaciju { $app } pri prijavi
 settings-apps-startup-remove = Ukloni { $app } iz pokretanja
 settings-apps-startup-add = Dodaj aplikaciju
@@ -327,7 +325,6 @@ settings-apps-passwords = Sačuvane lozinke
 settings-apps-passwords-forget = Zaboravi
 settings-apps-passwords-forget-app = Neka { $app } ponovo pita
 settings-apps-permissions-allowed = Dozvoljeno { $allowed } od { $total }
-settings-apps-permissions-description = Aplikacije u sendboksu dobijaju svoje datoteke i samo ono što ovde dozvolite.
 settings-apps-sandbox-only = Ništa van sendboksa
 settings-apps-folders = Fascikle
 settings-apps-folders-hint = Od sledećeg otvaranja može da čita i menja sve u ovim fasciklama.

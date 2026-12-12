@@ -295,7 +295,6 @@ settings-accounts-approve = Sinu Apple’i konto kasutab täpsemat andmekaitset.
 ## Apps
 
 settings-apps-defaults = Vaikerakendused
-settings-apps-defaults-description = Kasutatakse linkide, failide ja kaustade avamisel
 settings-apps-browser = Veebibrauser
 settings-apps-email = E-post
 settings-apps-calendar = Kalender
@@ -307,7 +306,6 @@ settings-apps-files = Failid
 settings-apps-archives = Arhiivid
 settings-apps-choose = Vali
 settings-apps-startup = Käivitus
-settings-apps-startup-description = Need rakendused avatakse sisselogimisel
 settings-apps-startup-app = Ava { $app } sisselogimisel
 settings-apps-startup-remove = Eemalda { $app } käivitusest
 settings-apps-startup-add = Lisa rakendus
@@ -327,7 +325,6 @@ settings-apps-passwords = Salvestatud salasõnad
 settings-apps-passwords-forget = Unusta
 settings-apps-passwords-forget-app = Lase rakendusel { $app } uuesti küsida
 settings-apps-permissions-allowed = Lubatud { $allowed }/{ $total }
-settings-apps-permissions-description = Liivakastis olevad rakendused saavad oma failid ja ainult selle, mida siin lubad.
 settings-apps-sandbox-only = Mitte midagi väljaspool liivakasti
 settings-apps-folders = Kaustad
 settings-apps-folders-hint = Alates järgmisest avamisest saab see kõike nendes kaustades lugeda ja muuta.

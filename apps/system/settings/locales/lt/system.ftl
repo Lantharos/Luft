@@ -299,7 +299,6 @@ settings-accounts-approve = Jūsų Apple paskyrai įjungta išplėstinė duomen�
 ## Apps
 
 settings-apps-defaults = Numatytosios programos
-settings-apps-defaults-description = Naudojamos atidarant nuorodas, failus ir aplankus
 settings-apps-browser = Žiniatinklio naršyklė
 settings-apps-email = El. paštas
 settings-apps-calendar = Kalendorius
@@ -311,7 +310,6 @@ settings-apps-files = Failai
 settings-apps-archives = Archyvai
 settings-apps-choose = Pasirinkite
 settings-apps-startup = Paleidimas
-settings-apps-startup-description = Šios programos atsidaro jums prisijungus
 settings-apps-startup-app = Atidaryti programą { $app } prisijungus
 settings-apps-startup-remove = Pašalinti { $app } iš paleisties
 settings-apps-startup-add = Pridėti programą
@@ -331,7 +329,6 @@ settings-apps-passwords = Įrašyti slaptažodžiai
 settings-apps-passwords-forget = Pamiršti
 settings-apps-passwords-forget-app = Leisti programai { $app } paklausti vėl
 settings-apps-permissions-allowed = Leidžiama { $allowed } iš { $total }
-settings-apps-permissions-description = Smėlio dėžėje veikiančios programos gauna savo failus ir tik tai, ką čia leidžiate.
 settings-apps-sandbox-only = Nieko už smėlio dėžės ribų
 settings-apps-folders = Aplankai
 settings-apps-folders-hint = Nuo kito atidarymo ji galės skaityti ir keisti viską šiuose aplankuose.

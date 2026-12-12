@@ -291,7 +291,6 @@ settings-accounts-approve = El vostre compte d’Apple fa servir la protecció d
 ## Apps
 
 settings-apps-defaults = Aplicacions predeterminades
-settings-apps-defaults-description = S’utilitzen quan obriu enllaços, fitxers i carpetes
 settings-apps-browser = Navegador web
 settings-apps-email = Correu electrònic
 settings-apps-calendar = Calendari
@@ -303,7 +302,6 @@ settings-apps-files = Fitxers
 settings-apps-archives = Arxius comprimits
 settings-apps-choose = Trieu
 settings-apps-startup = Arrencada
-settings-apps-startup-description = Aquestes aplicacions s’obren quan inicieu la sessió
 settings-apps-startup-app = Obre { $app } en iniciar la sessió
 settings-apps-startup-remove = Treu { $app } de l’inici
 settings-apps-startup-add = Afegeix una aplicació
@@ -323,7 +321,6 @@ settings-apps-passwords = Contrasenyes desades
 settings-apps-passwords-forget = Oblida
 settings-apps-passwords-forget-app = Fes que { $app } torni a preguntar
 settings-apps-permissions-allowed = { $allowed } de { $total } amb permís
-settings-apps-permissions-description = Les aplicacions en un entorn aïllat tenen els seus propis fitxers i només el que permetis aquí.
 settings-apps-sandbox-only = Res fora del seu entorn aïllat
 settings-apps-folders = Carpetes
 settings-apps-folders-hint = Pot llegir i canviar tot el que hi ha en aquestes carpetes a partir de la pròxima vegada que s'obri.

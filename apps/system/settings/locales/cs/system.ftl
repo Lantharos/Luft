@@ -299,7 +299,6 @@ settings-accounts-approve = Váš účet Apple používá rozšířenou ochranu 
 ## Apps
 
 settings-apps-defaults = Výchozí aplikace
-settings-apps-defaults-description = Používají se při otevírání odkazů, souborů a složek
 settings-apps-browser = Webový prohlížeč
 settings-apps-email = E-mail
 settings-apps-calendar = Kalendář
@@ -311,7 +310,6 @@ settings-apps-files = Soubory
 settings-apps-archives = Archivy
 settings-apps-choose = Vyberte
 settings-apps-startup = Po spuštění
-settings-apps-startup-description = Tyto aplikace se otevřou po přihlášení
 settings-apps-startup-app = Otevřít aplikaci { $app } po přihlášení
 settings-apps-startup-remove = Odebrat { $app } ze spouštění
 settings-apps-startup-add = Přidat aplikaci
@@ -331,7 +329,6 @@ settings-apps-passwords = Uložená hesla
 settings-apps-passwords-forget = Zapomenout
 settings-apps-passwords-forget-app = Nechat aplikaci { $app } zeptat se znovu
 settings-apps-permissions-allowed = Povoleno: { $allowed } z { $total }
-settings-apps-permissions-description = Aplikace v sandboxu dostávají vlastní soubory a jen to, co zde povolíte.
 settings-apps-sandbox-only = Nic mimo svůj sandbox
 settings-apps-folders = Složky
 settings-apps-folders-hint = Od příštího otevření může číst a měnit vše v těchto složkách.

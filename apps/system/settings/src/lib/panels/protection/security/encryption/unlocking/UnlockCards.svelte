@@ -1,7 +1,13 @@
 <script lang="ts">
+	import KeyRound from '@luft/symbols/icons/key-round';
+	import Microchip from '@luft/symbols/icons/microchip';
+	import RectangleEllipsis from '@luft/symbols/icons/rectangle-ellipsis';
+	import ShieldAlert from '@luft/symbols/icons/shield-alert';
 	import { t } from '@luft/i18n';
-	import { ConfirmDialog, errorText, RecoveryKeyDialog, Row, Section, Switch } from '@luft/ui';
+	import { ConfirmDialog, errorText, RecoveryKeyDialog } from '@luft/ui';
 	import type { Trust } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import { withoutKeySentence } from '../../secureboot/describe';
 	import { acceptSecureBootChange, printRecoveryKey, removeTpmUnlock, replaceRecoveryKey, saveRecoveryKey, setUpTpmUnlock, showRecoveryKey } from '../../api';
@@ -20,6 +26,38 @@
 	let disk = $derived(trust.disk);
 	let tpmUnlocks = $derived(disk.unlock.includes('tpm'));
 	let pinSet = $derived(disk.unlock.includes('pin'));
+
+	let chipDetail = $derived.by(() => {
+		if (tpmUnlocks) return t('settings-encryption-chip-unlock-on');
+		if (trust.secureBoot !== 'on') return t('settings-encryption-chip-needs-secure-boot');
+		return t('settings-encryption-chip-unlock-off');
+	});
+
+	let alert = $derived.by(() => {
+		if (!tpmUnlocks) return null;
+		if (trust.startup.withoutKey)
+			return {
+				title: t('settings-security-secure-boot-unfinished'),
+				description: withoutKeySentence(disk),
+				action: t('settings-protection-set-up'),
+				run: () => (app.section = 'secure-boot')
+			};
+		if (disk.secureBootChanged)
+			return {
+				title: t('settings-encryption-starts-differently'),
+				description: t('settings-encryption-starts-differently-description'),
+				action: t('settings-encryption-confirm'),
+				run: () => attempt(acceptSecureBootChange)
+			};
+		if (disk.tpmRefused)
+			return {
+				title: t('settings-encryption-asked-recovery-key'),
+				description: t('settings-encryption-relink-description'),
+				action: t('settings-encryption-relink'),
+				run: relink
+			};
+		return null;
+	});
 
 	async function attempt(action: () => Promise<unknown>) {
 		busy = true;
@@ -52,61 +90,56 @@
 	}
 </script>
 
-<Section title={t('settings-encryption-unlocking')}>
-	{#if trust.startup.withoutKey && tpmUnlocks}
-		<Row title={t('settings-security-secure-boot-unfinished')} description={withoutKeySentence(disk)}>
-			<button type="button" class="button" onclick={() => (app.section = 'secure-boot')}>{t('settings-protection-set-up')}</button>
-		</Row>
-	{:else if disk.secureBootChanged && tpmUnlocks}
-		<Row title={t('settings-encryption-starts-differently')} description={t('settings-encryption-starts-differently-description')}>
-			<button type="button" class="button" disabled={busy} onclick={() => attempt(acceptSecureBootChange)}>{t('settings-encryption-confirm')}</button>
-		</Row>
-	{:else if disk.tpmRefused && tpmUnlocks}
-		<Row title={t('settings-encryption-asked-recovery-key')} description={t('settings-encryption-relink-description')}>
-			<button type="button" class="button" disabled={busy} onclick={relink}>{t('settings-encryption-relink')}</button>
-		</Row>
-	{/if}
+{#if alert}
+	<Card title={alert.title} icon={ShieldAlert} span={6} alert>
+		<div class="flex items-center gap-4">
+			<span class="flex-1 text-[13.5px] text-[var(--text-soft)]">{alert.description}</span>
+			<button type="button" class="button" disabled={busy} onclick={alert.run}>{alert.action}</button>
+		</div>
+	</Card>
+{/if}
 
-	{#if tpmUnlocks}
-		<Row title={t('settings-encryption-chip-unlock')} description={t('settings-encryption-chip-unlock-on')}>
-			<Switch label={t('settings-encryption-chip-unlock')} checked disabled={busy} onchange={() => (open = { kind: 'removeTpm' })} />
-		</Row>
+{#if tpmUnlocks || trust.tpm.usable}
+	<ToggleTile
+		title={t('settings-encryption-chip-unlock')}
+		description={chipDetail}
+		icon={Microchip}
+		span={3}
+		checked={tpmUnlocks}
+		disabled={busy || (!tpmUnlocks && trust.secureBoot !== 'on')}
+		onchange={(on) => (open = on ? { kind: 'tpm', mode: 'setup' } : { kind: 'removeTpm' })}
+	/>
+{/if}
+
+{#if tpmUnlocks}
+	<Card title={pinSet ? t('settings-encryption-pin') : t('settings-encryption-add-pin-row')} icon={RectangleEllipsis} span={3}>
 		{#if pinSet}
-			<Row title={t('settings-encryption-pin')}>
+			<div class="mt-auto flex gap-2">
 				<button type="button" class="button" onclick={() => (open = { kind: 'tpm', mode: 'change' })}>{t('settings-encryption-change')}</button>
 				<button type="button" class="button" onclick={() => (open = { kind: 'removePin' })}>{t('settings-protection-remove')}</button>
-			</Row>
+			</div>
 		{:else}
-			<Row title={t('settings-encryption-add-pin-row')} description={t('settings-encryption-add-pin-row-description')}>
+			<span class="text-[13.5px] text-[var(--text-soft)]">{t('settings-encryption-add-pin-row-description')}</span>
+			<div class="mt-auto flex">
 				<button type="button" class="button" onclick={() => (open = { kind: 'tpm', mode: 'add' })}>{t('settings-encryption-add-pin')}</button>
-			</Row>
+			</div>
 		{/if}
-	{:else if trust.tpm.usable && trust.secureBoot !== 'on'}
-		<Row title={t('settings-encryption-chip-unlock')} description={t('settings-encryption-chip-needs-secure-boot')} />
-	{:else if trust.tpm.usable}
-		<Row title={t('settings-encryption-chip-unlock')} description={t('settings-encryption-chip-unlock-off')}>
-			<button type="button" class="button" onclick={() => (open = { kind: 'tpm', mode: 'setup' })}>{t('settings-protection-set-up')}</button>
-		</Row>
-	{/if}
+	</Card>
+{/if}
 
-	{#if disk.olderRecoveryKey}
-		<Row title={t('settings-recovery-older-title')} description={t('settings-recovery-older-description')}>
-			<button type="button" class="button" disabled={busy} onclick={() => (open = { kind: 'replaceKey' })}>{t('settings-recovery-replace')}</button>
-		</Row>
-	{/if}
-	<Row title={t('settings-recovery-title')} description={t('settings-recovery-description')}>
+<Card title={t('settings-recovery-title')} icon={KeyRound} span={4} alert={disk.olderRecoveryKey}>
+	<span class="text-[13.5px] text-[var(--text-soft)]">{disk.olderRecoveryKey ? t('settings-recovery-older-description') : t('settings-recovery-description')}</span>
+	<div class="mt-auto flex flex-wrap gap-2">
 		{#if disk.recoveryKeyStored}
 			<button type="button" class="button" disabled={busy} onclick={showKey}>{t('settings-recovery-show')}</button>
 		{/if}
 		<button type="button" class="button" disabled={busy} onclick={() => (open = { kind: 'replaceKey' })}>{t('settings-recovery-replace')}</button>
-	</Row>
-	<Row title={t('settings-recovery-check-row')}>
 		<button type="button" class="button" disabled={busy} onclick={() => (open = { kind: 'checkKey' })}>{t('settings-recovery-check')}</button>
-	</Row>
-</Section>
+	</div>
+</Card>
 
 {#if error}
-	<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{error}</p>
+	<p class="px-2 text-[13px] text-[var(--danger)]" style:--span={6}>{error}</p>
 {/if}
 
 {#if open?.kind === 'tpm'}

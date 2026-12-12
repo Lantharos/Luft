@@ -1,8 +1,8 @@
 <script lang="ts">
 	import HardDrive from '@luft/symbols/icons/hard-drive';
 	import { t } from '@luft/i18n';
-	import { Row } from '@luft/ui';
 	import type { Drives } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
 	import { openDisks } from '#lib/panels/system/overview/api.js';
 	import { percent } from './describe';
 
@@ -22,6 +22,6 @@
 	});
 </script>
 
-<Row title={t('settings-encryption-drives')} {description} icon={HardDrive}>
-	<button type="button" class="button" onclick={openDisks}>{t('settings-encryption-drives-open')}</button>
-</Row>
+<Card title={t('settings-encryption-drives')} icon={HardDrive} span={2} onclick={openDisks}>
+	<span class="text-[13.5px] text-[var(--text-soft)]">{description}</span>
+</Card>

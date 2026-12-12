@@ -4,8 +4,8 @@
 	import { MenuButton, MenuItem } from '@luft/ui';
 	import type { AuthorizedKey } from '#lib/bindings.js';
 	import { copy } from '#lib/components/values/clipboard.svelte.js';
+	import FingerprintDots from '../FingerprintDots.svelte';
 	import { keyKind, keyName } from './describe';
-	import FingerprintDots from './FingerprintDots.svelte';
 
 	let { key, onremove }: { key: AuthorizedKey; onremove: () => void } = $props();
 </script>

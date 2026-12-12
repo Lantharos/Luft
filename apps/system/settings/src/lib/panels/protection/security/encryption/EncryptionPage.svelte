@@ -1,26 +1,29 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { Section } from '@luft/ui';
 	import type { Trust } from '#lib/bindings.js';
+	import Dash from '#lib/components/cards/Dash.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
-	import DrivesRow from './DrivesRow.svelte';
-	import EncryptionRow from './EncryptionRow.svelte';
-	import UnlockSection from './unlocking/UnlockSection.svelte';
+	import DrivesCard from './DrivesCard.svelte';
+	import EncryptionHero from './EncryptionHero.svelte';
+	import UnlockCards from './unlocking/UnlockCards.svelte';
 
 	let { trust, onclose }: { trust: Trust; onclose: () => void } = $props();
 
 	let disk = $derived(trust.disk);
+	let unlockable = $derived(disk.encrypted && disk.newKey === 'no');
 </script>
 
 <SubPage title={t('settings-encryption')} {onclose}>
-	<Section>
-		<EncryptionRow {disk} withoutKey={trust.startup.withoutKey} />
-		{#if trust.drives.available}
-			<DrivesRow drives={trust.drives} />
-		{/if}
-	</Section>
+	<EncryptionHero {disk} withoutKey={trust.startup.withoutKey} />
 
-	{#if disk.encrypted && disk.newKey === 'no'}
-		<UnlockSection {trust} />
+	{#if unlockable || trust.drives.available}
+		<Dash>
+			{#if unlockable}
+				<UnlockCards {trust} />
+			{/if}
+			{#if trust.drives.available}
+				<DrivesCard drives={trust.drives} />
+			{/if}
+		</Dash>
 	{/if}
 </SubPage>

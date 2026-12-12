@@ -92,6 +92,7 @@ pub struct Dmabuf {
     pub height: u32,
     pub fourcc: u32,
     pub modifier: u64,
+    pub y_inverted: bool,
 }
 
 /// What QEMU tells the listener, in the order it told it.
@@ -294,7 +295,7 @@ impl Dmabufs {
         backing_width: u32,
         backing_height: u32,
         modifier: u64,
-        _y0_top: bool,
+        y0_top: bool,
     ) {
         let planes = dmabuf
             .into_iter()
@@ -308,6 +309,7 @@ impl Dmabufs {
             height: backing_height,
             fourcc,
             modifier,
+            y_inverted: y0_top,
         }));
     }
 }

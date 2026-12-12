@@ -65,6 +65,7 @@ fn import(surface: &NativeSurface, dmabuf: &Dmabuf) -> std::io::Result<SurfaceBu
         height: dmabuf.height,
         format: opaque(dmabuf.fourcc),
         modifier: dmabuf.modifier,
+        y_inverted: dmabuf.y_inverted,
         planes: &planes,
     })
 }

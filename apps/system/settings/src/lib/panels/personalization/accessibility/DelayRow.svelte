@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { i18n } from '@luft/i18n';
 	import { Row, Slider } from '@luft/ui';
+	import { seconds as format } from './duration';
 
 	interface Props {
 		title: string;
@@ -11,10 +11,6 @@
 	}
 
 	let { title, seconds, min, max, onchange }: Props = $props();
-
-	let duration = $derived(new Intl.NumberFormat(i18n.formats, { style: 'unit', unit: 'second', unitDisplay: 'narrow', minimumFractionDigits: 1, maximumFractionDigits: 1 }));
-
-	const format = (value: number) => duration.format(value);
 </script>
 
 <Row {title}>

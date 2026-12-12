@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { Dialog, Row, Section, Switch } from '@luft/ui';
+	import Keyboard from '@luft/symbols/icons/keyboard';
+	import TextSelect from '@luft/symbols/icons/text-select';
+	import { Dialog, Row, Switch } from '@luft/ui';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import DelayRow from './DelayRow.svelte';
 
@@ -27,22 +33,24 @@
 	let bounce = $derived(keyboard.values['bouncekeys-enable'] ?? false);
 	let assists = $derived([keyboard.values['stickykeys-enable'], slow, bounce].filter(Boolean).length);
 
-	const seconds = (milliseconds: number | undefined) => (milliseconds ?? 300) / 1000;
+	const seconds = (stored: number | undefined) => (stored ?? 300) / 1000;
 	const milliseconds = (seconds: number) => Math.round(seconds * 1000);
 </script>
 
-<Section title={t('settings-accessibility-typing')}>
-	<Row title={t('settings-accessibility-osk')}>
-		<Switch
-			label={t('settings-accessibility-osk')}
+<Group title={t('settings-accessibility-typing')}>
+	<Dash>
+		<ToggleTile
+			title={t('settings-accessibility-osk')}
+			icon={Keyboard}
+			span={3}
 			checked={applications.values['screen-keyboard-enabled'] ?? false}
 			onchange={(on) => applications.set('screen-keyboard-enabled', on)}
 		/>
-	</Row>
-	<Row title={t('settings-accessibility-typing-assist')} onclick={() => (assisting = true)}>
-		{t('settings-accessibility-typing-assist-count', { count: assists })}
-	</Row>
-</Section>
+		<Card title={t('settings-accessibility-typing-assist')} icon={TextSelect} span={3} onclick={() => (assisting = true)}>
+			<span class="truncate text-[14px]">{t('settings-accessibility-typing-assist-count', { count: assists })}</span>
+		</Card>
+	</Dash>
+</Group>
 
 {#if assisting}
 	<Dialog title={t('settings-accessibility-typing-assist')} wide onclose={() => (assisting = false)}>

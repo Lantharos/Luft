@@ -4,10 +4,20 @@
 	import Sparkles from '@luft/symbols/icons/sparkles';
 	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { t } from '@luft/i18n';
-	import { Row, Section, Select, Slider, Switch } from '@luft/ui';
+	import AudioLines from '@luft/symbols/icons/audio-lines';
+	import Eye from '@luft/symbols/icons/eye';
+	import MousePointer from '@luft/symbols/icons/mouse-pointer-2';
+	import Search from '@luft/symbols/icons/search';
+	import Type from '@luft/symbols/icons/type';
+	import { Select } from '@luft/ui';
+	import ControlTile from '#lib/components/cards/ControlTile.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { commands } from '#lib/bindings.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { cursorSizes } from '../appearance/cursors/sizes';
+	import SliderCard from './SliderCard.svelte';
 
 	type Applications = {
 		'screen-reader-enabled': boolean;
@@ -66,46 +76,46 @@
 	{/snippet}
 </OptionTiles>
 
-<Section title={t('settings-accessibility-seeing')}>
-	{#if readerInstalled}
-		<Row title={t('settings-accessibility-screen-reader')}>
-			<Switch
-				label={t('settings-accessibility-screen-reader')}
+<Group title={t('settings-accessibility-seeing')}>
+	<Dash>
+		{#if readerInstalled}
+			<ToggleTile
+				title={t('settings-accessibility-screen-reader')}
+				icon={AudioLines}
+				span={2}
 				checked={applications.values['screen-reader-enabled'] ?? false}
 				onchange={(on) => applications.set('screen-reader-enabled', on)}
 			/>
-		</Row>
-	{/if}
-	<Row title={t('settings-accessibility-zoom')}>
-		<Switch label={t('settings-accessibility-zoom')} checked={zoomed} onchange={(on) => applications.set('screen-magnifier-enabled', on)} />
-	</Row>
-	{#if zoomed}
-		<Row title={t('settings-accessibility-zoom-level')}>
-			<span class="w-12 text-right tabular-nums">{times(magnifier.values['mag-factor'] ?? 2)}</span>
-			{#snippet below()}
-				<Slider
-					label={t('settings-accessibility-zoom-level')}
-					min={1.25}
-					max={8}
-					step={0.25}
-					value={magnifier.values['mag-factor'] ?? 2}
-					format={times}
-					onchange={(factor) => magnifier.set('mag-factor', factor)}
-				/>
-			{/snippet}
-		</Row>
-	{/if}
-	<Row title={t('settings-accessibility-large-text')}>
-		<Switch
-			label={t('settings-accessibility-large-text')}
+		{/if}
+		<ToggleTile title={t('settings-accessibility-zoom')} icon={Search} span={2} checked={zoomed} onchange={(on) => applications.set('screen-magnifier-enabled', on)} />
+		<ToggleTile
+			title={t('settings-accessibility-large-text')}
+			icon={Type}
+			span={2}
 			checked={(desktop.values['text-scaling-factor'] ?? 1) > 1}
 			onchange={(on) => (on ? desktop.set('text-scaling-factor', LARGE_TEXT) : desktop.reset('text-scaling-factor'))}
 		/>
-	</Row>
-	<Row title={t('settings-accessibility-high-contrast')}>
-		<Switch label={t('settings-accessibility-high-contrast')} checked={a11y.values['high-contrast'] ?? false} onchange={(on) => a11y.set('high-contrast', on)} />
-	</Row>
-	<Row title={t('settings-accessibility-cursor-size')}>
-		<Select label={t('settings-accessibility-cursor-size')} options={sizes} value={desktop.values['cursor-size'] ?? 24} onchange={(size) => desktop.set('cursor-size', size)} />
-	</Row>
-</Section>
+		{#if zoomed}
+			<SliderCard
+				title={t('settings-accessibility-zoom-level')}
+				span={6}
+				min={1.25}
+				max={8}
+				step={0.25}
+				value={magnifier.values['mag-factor'] ?? 2}
+				format={times}
+				onchange={(factor) => magnifier.set('mag-factor', factor)}
+			/>
+		{/if}
+		<ToggleTile
+			title={t('settings-accessibility-high-contrast')}
+			icon={Eye}
+			span={3}
+			checked={a11y.values['high-contrast'] ?? false}
+			onchange={(on) => a11y.set('high-contrast', on)}
+		/>
+		<ControlTile title={t('settings-accessibility-cursor-size')} icon={MousePointer}>
+			<Select label={t('settings-accessibility-cursor-size')} options={sizes} value={desktop.values['cursor-size'] ?? 24} onchange={(size) => desktop.set('cursor-size', size)} />
+		</ControlTile>
+	</Dash>
+</Group>

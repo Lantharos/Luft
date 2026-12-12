@@ -1,6 +1,13 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { Row, Section, Segmented, Select, Switch } from '@luft/ui';
+	import Columns from '@luft/symbols/icons/columns-3';
+	import Keyboard from '@luft/symbols/icons/keyboard';
+	import LayoutGrid from '@luft/symbols/icons/layout-grid';
+	import { Row, Section, Segmented, Select } from '@luft/ui';
+	import Card from '#lib/components/cards/Card.svelte';
+	import ControlTile from '#lib/components/cards/ControlTile.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import MoreButton from '#lib/components/tiles/MoreButton.svelte';
 	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import SeeThroughSection from './SeeThroughSection.svelte';
@@ -45,17 +52,22 @@
 	</div>
 {/if}
 
-<Section>
+<Dash>
 	{#if mode !== 'off'}
-		<Row title={t('settings-tiling-gaps')}>
+		<ControlTile title={t('settings-tiling-gaps')} icon={Columns}>
 			<Segmented label={t('settings-tiling-gaps')} options={gapOptions} value={gaps} onchange={(value) => tiling.set('tiling-gaps', value)} />
-		</Row>
-		<Row title={t('settings-tiling-shortcuts')} onclick={() => app.open('input/shortcuts')} />
+		</ControlTile>
+		<Card title={t('settings-tiling-shortcuts')} icon={Keyboard} onclick={() => app.open('input/shortcuts')}></Card>
 	{/if}
-	<Row title={t('settings-board')} description={t('settings-board-description')}>
-		<Switch label={t('settings-board')} checked={board.values.board ?? true} onchange={(on) => board.set('board', on)} />
-	</Row>
-</Section>
+	<ToggleTile
+		title={t('settings-board')}
+		description={t('settings-board-description')}
+		icon={LayoutGrid}
+		span={6}
+		checked={board.values.board ?? true}
+		onchange={(on) => board.set('board', on)}
+	/>
+</Dash>
 
 <MoreButton title={t('settings-windows-more')}>
 	{#if mode !== 'off'}

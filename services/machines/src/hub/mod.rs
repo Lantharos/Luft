@@ -30,7 +30,6 @@ pub const SLEEP_READY: &str = "sleep.ready";
 pub const SLEEP_PARTIAL: &str = "sleep.partial";
 pub const THROWAWAY: &str = "run.qcow2";
 /// The copy of its template's memory a machine runs on while it starts from one.
-pub const TEMPLATE_MEMORY: &str = "template.ram";
 pub const DISK: &str = "disk.qcow2";
 pub const THUMBNAIL: &str = "thumbnail.png";
 

@@ -26,15 +26,23 @@ pub const BALLOON: &str = "/machine/peripheral/balloon";
 /// once windows draw into them.
 pub const SHARED_MEMORY: &str = "seamless.shm";
 const SHARED_MEMORY_SIZE: &str = "512M";
+/// What Windows starts with; hv-balloon adds the rest as it needs it, so
+/// Windows never zeroes memory it wasn't given.
+const WINDOWS_START_MB: u32 = 4096;
+/// Windows Setup gets what Windows 11 asks a computer to have, and more.
+const WINDOWS_INSTALL_MB: u32 = 8192;
+/// hv-balloon places the memory it adds at a 32 GiB boundary, so the guest's
+/// address space needs that much room beyond it.
+const HOT_ADD_ALIGNMENT_MB: u32 = 32 * 1024;
 
 /// Where a machine's memory comes from.
 pub enum Memory<'a> {
     /// Fresh memory QEMU can share with the processes that serve its devices.
     Shared,
-    /// A copy of a template's memory sharing its blocks, mapped privately:
-    /// the machine starts with what the template had running, keeps only
-    /// what it changes, and gives back what it frees by punching it out of
-    /// its copy.
+    /// A template's memory, mapped privately: the machine starts with what
+    /// the template had running, shares every page it doesn't change with
+    /// the machines started from it, and gives back what it frees by
+    /// dropping its own copies.
     Template(&'a Path),
     /// A file the memory lives in while a template is made.
     Capture(&'a Path),
@@ -122,8 +130,25 @@ fn reserved(launch: &Launch) -> bool {
     matches!(launch.config.limits.memory, Limit::Reserved { .. })
 }
 
+/// How much of a machine's memory it starts with, and how much hv-balloon
+/// can add later.
+fn split(launch: &Launch) -> (u32, u32) {
+    let total = launch.config.memory_mb(launch.host);
+    if launch.config.kind != Kind::Windows || reserved(launch) {
+        return (total, 0);
+    }
+    let start = if launch.config.installing {
+        WINDOWS_INSTALL_MB
+    } else {
+        WINDOWS_START_MB
+    }
+    .min(total);
+    (start, total - start)
+}
+
 fn memory(launch: &Launch, args: &mut Vec<String>) {
-    let size = format!("{}M", launch.config.memory_mb(launch.host));
+    let (start, more) = split(launch);
+    let size = format!("{start}M");
     let backend = match launch.memory {
         Memory::Shared if reserved(launch) && launch.huge_pages => format!(
             "memory-backend-memfd,id=ram,size={size},share=on,prealloc=on,hugetlb=on,hugetlbsize=2M"
@@ -133,7 +158,7 @@ fn memory(launch: &Launch, args: &mut Vec<String>) {
         }
         Memory::Shared => format!("memory-backend-memfd,id=ram,size={size},share=on"),
         Memory::Template(ram) => format!(
-            "memory-backend-file,id=ram,size={size},mem-path={},share=off",
+            "memory-backend-file,id=ram,size={size},mem-path={},share=off,readonly=on",
             path(ram)
         ),
         Memory::Capture(ram) => format!(
@@ -141,7 +166,43 @@ fn memory(launch: &Launch, args: &mut Vec<String>) {
             path(ram)
         ),
     };
-    args.extend(["-object".to_owned(), backend]);
+    let mut sizes = size;
+    if more > 0 {
+        sizes.push_str(&format!(",maxmem={}M", start + more + HOT_ADD_ALIGNMENT_MB));
+    }
+    args.extend(["-m".to_owned(), sizes, "-object".to_owned(), backend]);
+    if more > 0 {
+        args.extend([
+            "-object".to_owned(),
+            format!("memory-backend-memfd,id=more,size={more}M,share=on"),
+        ]);
+    }
+}
+
+/// How memory goes back and forth: Windows through Hyper-V's dynamic
+/// memory, which its own driver serves, other guests through a virtio
+/// balloon their free pages are reported to. Reserved memory stays put.
+fn balloon(launch: &Launch, args: &mut Vec<String>) {
+    if reserved(launch) {
+        return;
+    }
+    if launch.config.kind == Kind::Windows {
+        let mut device = "hv-balloon,id=balloon,status-report=on".to_owned();
+        if split(launch).1 > 0 {
+            device.push_str(",memdev=more");
+        }
+        args.extend([
+            "-device".to_owned(),
+            "vmbus-bridge".to_owned(),
+            "-device".to_owned(),
+            device,
+        ]);
+    } else {
+        args.extend([
+            "-device".to_owned(),
+            "virtio-balloon-pci,id=balloon,free-page-reporting=on,deflate-on-oom=on".to_owned(),
+        ]);
+    }
 }
 
 fn display(launch: &Launch, args: &mut Vec<String>) {
@@ -266,14 +327,6 @@ fn topology(host: &Host) -> String {
     format!("cpus={0},sockets=1,cores={0},threads=1", host.processors)
 }
 
-/// Reserved memory stays where it is, so the guest's free pages aren't
-/// handed back; deflating when the guest runs out keeps it safe from a
-/// balloon held too tight.
-fn balloon(launch: &Launch) -> String {
-    let reporting = if reserved(launch) { "off" } else { "on" };
-    format!("virtio-balloon-pci,id=balloon,free-page-reporting={reporting},deflate-on-oom=on")
-}
-
 pub fn qemu(launch: &Launch) -> Vec<String> {
     let config = launch.config;
     let windows = config.kind == Kind::Windows;
@@ -307,8 +360,6 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         cpu(config.kind, launch.host),
         "-smp".to_owned(),
         topology(launch.host),
-        "-m".to_owned(),
-        format!("{}M", config.memory_mb(launch.host)),
     ]);
     memory(launch, &mut args);
     if windows {
@@ -363,8 +414,6 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         "-device".to_owned(),
         "hda-duplex,audiodev=audio".to_owned(),
         "-device".to_owned(),
-        balloon(launch),
-        "-device".to_owned(),
         "virtio-rng-pci".to_owned(),
         "-device".to_owned(),
         format!("vhost-vsock-pci,guest-cid={}", launch.cid),
@@ -375,6 +424,7 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         "-device".to_owned(),
         format!("virtserialport,id=ready,chardev=ready,name={READY_PORT}"),
     ]);
+    balloon(launch, &mut args);
     guest_agent(launch, &mut args);
     shared_memory(launch, &mut args);
     token(launch, &mut args);

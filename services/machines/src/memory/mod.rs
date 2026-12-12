@@ -1,8 +1,7 @@
 //! Machines share the computer's memory the way apps do: each sees most of
 //! it, takes pages only as it touches them and gives back what it frees.
 //! Linux guests report freed pages to the balloon themselves; Windows says
-//! what it needs through its guest agent and its balloon is kept there, the
-//! way Hyper-V's dynamic memory does it. When the computer runs short, both
+//! what it needs through Hyper-V's dynamic memory and gets just that. When the computer runs short, both
 //! are held to what they use.
 
 mod linux;
@@ -47,12 +46,7 @@ pub fn follow(hub: &Arc<Hub>, id: &str, run: &Arc<Run>) {
     let pressure = hub.pressure.subscribe();
     match config.kind {
         Kind::Windows => {
-            tokio::spawn(windows::follow(
-                run.clone(),
-                pressure,
-                total,
-                config.installing,
-            ));
+            tokio::spawn(windows::follow(run.clone(), pressure, total));
         }
         Kind::Luft => {
             tokio::spawn(linux::follow(run.clone(), pressure, total));

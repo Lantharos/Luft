@@ -9,7 +9,7 @@ use luft_machines::types::{
     Change, Graphics, Kind, Limits, Memory, NewMachine, Origin, Preparing, State, Step,
 };
 
-use super::{DISK, Entry, Hub, SLEEP, SLEEP_READY, TEMPLATE_MEMORY, THROWAWAY};
+use super::{DISK, Entry, Hub, SLEEP, SLEEP_READY, THROWAWAY};
 use crate::config::{Config, new_id, now};
 use crate::error::{invalid, not_now, unsupported};
 use crate::files;
@@ -249,11 +249,10 @@ async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run>> {
     } else {
         folder.join(DISK)
     };
-    let template_memory = folder.join(TEMPLATE_MEMORY);
-    files::remove_file(&template_memory)?;
-    if let Plan::Template(key) = &plan {
-        files::clone(&templates::ram(hub, key), &template_memory)?;
-    }
+    let template_ram = match &plan {
+        Plan::Template(key) => Some(templates::ram(hub, key)),
+        _ => None,
+    };
     let tpm = (config.kind == Kind::Windows).then(|| folder.join("tpm"));
     let medium = folder.join(windows::MEDIUM);
     let installing = config.installing && matches!(plan, Plan::Cold);
@@ -273,11 +272,9 @@ async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run>> {
             },
             vars: &args::vars_file(&folder, &hub.host),
             tpm: tpm.as_deref(),
-            memory: if matches!(plan, Plan::Template(_)) {
-                Backing::Template(&template_memory)
-            } else {
-                Backing::Shared
-            },
+            memory: template_ram
+                .as_deref()
+                .map_or(Backing::Shared, Backing::Template),
             incoming: !matches!(plan, Plan::Cold),
             cid: 0,
             medium: installing.then_some(medium.as_path()),
@@ -393,7 +390,6 @@ async fn exited(hub: &Arc<Hub>, id: &str) {
     if fresh && !asleep {
         let _ = files::remove_file(&folder.join(THROWAWAY));
     }
-    let _ = files::remove_file(&folder.join(TEMPLATE_MEMORY));
     let _ = files::remove(&hub.paths.run(id));
     let _ = process::gone(&hub.bus, id).await;
     hub.update(id, |entry| {

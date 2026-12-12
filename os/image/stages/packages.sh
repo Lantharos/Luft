@@ -6,7 +6,9 @@ needed="$1"
 source "$image/stages/rpmfusion.sh"
 
 mapfile -t runtime < <(cat "$image/packages/runtime.txt" "$image/packages/fonts.txt" "$needed" | sort -u)
-dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs "${runtime[@]}"
+dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs \
+  --repofrompath=luft-qemu,/run/luft/qemu --setopt=luft-qemu.priority=1 --setopt=luft-qemu.gpgcheck=0 \
+  "${runtime[@]}"
 
 use_rpmfusion
 mapfile -t codecs <"$image/packages/codecs.txt"

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luft <build@luft.computer>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] physmem: discard private mappings of read-only files
+
+Discarding RAM backed by a read-only file failed, so a VM whose memory
+is a private mapping of a snapshot several VMs share could never give
+pages back through the balloon or free page reporting. Dropping the
+private copies is all a discard can do for such memory, and it is
+enough: the pages read back as the file's contents.
+
+---
+ system/physmem.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/system/physmem.c b/system/physmem.c
+--- a/system/physmem.c
++++ b/system/physmem.c
+@@ -4120,7 +4120,13 @@
+          *    shared anonymous memory requires madvise REMOVE
+          */
+         need_madvise = (rb->page_size == qemu_real_host_page_size());
+-        need_fallocate = rb->fd != -1;
++        /*
++         * Private mappings of a file nobody may write, such as a snapshot
++         * many VMs start from, discard by dropping their private copies:
++         * the pages read back as the file's contents again.
++         */
++        need_fallocate = rb->fd != -1 &&
++            !((rb->flags & RAM_READONLY_FD) && !qemu_ram_is_shared(rb));
+         if (need_fallocate) {
+             /* For a file, this causes the area of the file to be zero'd
+              * if read, and for hugetlbfs also causes it to be unmapped
+--
+2.0

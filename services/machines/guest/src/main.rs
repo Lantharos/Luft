@@ -277,8 +277,7 @@ fn serve() -> io::Result<()> {
         | Request::Apps
         | Request::Launch { .. }
         | Request::Windows
-        | Request::Seamless
-        | Request::Memory => failed(
+        | Request::Seamless => failed(
             &writer,
             &io::Error::other("Only Windows machines answer that"),
         ),

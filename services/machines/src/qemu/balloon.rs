@@ -1,5 +1,6 @@
-//! A machine's virtio balloon: memory its guest hands back by letting the
-//! balloon driver hold it, which QEMU then returns to the computer.
+//! A machine's balloon: memory its guest hands back by letting the balloon
+//! driver hold it, which QEMU then returns to the computer. For Windows it's
+//! Hyper-V's dynamic memory, which also adds memory beyond what it started with.
 
 use anyhow::{Context, Result};
 use serde_json::json;
@@ -7,12 +8,21 @@ use serde_json::json;
 use super::args::BALLOON;
 use super::run::Run;
 
-/// What the guest's balloon driver says about its memory, in bytes.
+/// What Windows says of its memory, in bytes: what programs and Windows
+/// have committed to, and what it could hand out at once.
+#[derive(Clone, Copy, Debug)]
+pub struct Report {
+    pub committed: u64,
+    pub available: u64,
+}
+
+/// What the guest's virtio balloon driver says about its memory, in bytes.
 pub struct Stats {
     pub available: u64,
 }
 
-/// Asks the guest to keep `bytes` of its memory and hand the rest back.
+/// Asks the guest to have `bytes` of memory: handing the rest back, or for
+/// Windows being given more.
 pub async fn hold_to(run: &Run, bytes: u64) -> Result<()> {
     run.qmp
         .call("balloon", json!({ "value": bytes }))

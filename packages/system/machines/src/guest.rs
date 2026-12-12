@@ -47,23 +47,6 @@ pub enum Request {
     /// Windows: seamless windows, with `seamless::FromHost` lines going in
     /// and `seamless::FromGuest` lines coming out until the caller hangs up.
     Seamless,
-    /// Windows: what Windows needs of its memory, as one `MemoryNeed` per
-    /// line whenever it changes, until the caller hangs up.
-    Memory,
-}
-
-/// How much memory Windows uses and could still use, in bytes, leaving out
-/// what the balloon holds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MemoryNeed {
-    /// What programs and Windows have committed to, which Windows has to be
-    /// able to keep in memory or its page file.
-    pub committed: u64,
-    /// Free and standby memory Windows can hand out at once.
-    pub available: u64,
-    /// Whether Windows says its memory runs low.
-    pub low: bool,
 }
 
 /// A window on a Windows machine's desktop, in screen pixels.

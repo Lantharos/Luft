@@ -16,6 +16,7 @@ use tokio::sync::{mpsc, watch};
 use zbus::Connection;
 
 use super::args::{self, Launch};
+use super::balloon::Report;
 use super::process::{self, Share};
 use super::qmp::{Event, Qmp};
 use super::screen::{self, Screen};
@@ -43,6 +44,8 @@ pub struct Run {
     pub paused: watch::Sender<bool>,
     pub alive: watch::Sender<bool>,
     pub settled: watch::Sender<bool>,
+    /// What Windows last said of its memory, through Hyper-V's dynamic memory.
+    pub memory: watch::Sender<Option<Report>>,
     displays: AtomicU64,
     migration: watch::Sender<String>,
 }
@@ -143,6 +146,7 @@ impl Run {
             paused: watch::Sender::new(false),
             alive: watch::Sender::new(true),
             settled: watch::Sender::new(false),
+            memory: watch::Sender::new(None),
             displays: AtomicU64::new(0),
             migration: watch::Sender::new(String::new()),
         });
@@ -221,11 +225,13 @@ impl Run {
 
     async fn migration_done(&self) -> Result<()> {
         let mut status = self.migration.subscribe();
-        let finished = status
-            .wait_for(|status| matches!(status.as_str(), "completed" | "failed" | "cancelled"))
-            .await
-            .map_err(|_| anyhow!("The machine stopped while its memory was saved"))?
-            .clone();
+        let mut alive = self.alive.subscribe();
+        let finished = tokio::select! {
+            finished = status.wait_for(|status| matches!(status.as_str(), "completed" | "failed" | "cancelled")) => {
+                finished.map_err(|_| anyhow!("The machine stopped while its memory was saved"))?.clone()
+            }
+            _ = alive.wait_for(|alive| !alive) => bail!("QEMU quit while it saved or loaded the machine's memory"),
+        };
         if finished != "completed" {
             let info = self
                 .qmp
@@ -330,6 +336,16 @@ async fn follow(run: std::sync::Arc<Run>, mut events: mpsc::UnboundedReceiver<Ev
             "MIGRATION" => {
                 if let Some(status) = data["status"].as_str() {
                     run.migration.send_replace(status.to_owned());
+                }
+            }
+            "HV_BALLOON_STATUS_REPORT" => {
+                if let (Some(committed), Some(available)) =
+                    (data["committed"].as_u64(), data["available"].as_u64())
+                {
+                    run.memory.send_replace(Some(Report {
+                        committed,
+                        available,
+                    }));
                 }
             }
             "VSERPORT_CHANGE" if data["id"] == "ready" && data["open"] == true => {

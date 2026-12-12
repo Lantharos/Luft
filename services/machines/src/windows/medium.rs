@@ -1,6 +1,6 @@
 //! The install disc a Windows machine starts with beside Windows' own: the
-//! answer file, the virtio drivers where Windows Setup loads them from, and
-//! what first-logon setup installs.
+//! answer file, the virtio and IVSHMEM drivers where Windows Setup loads
+//! them from, and what first-logon setup installs.
 
 use std::path::Path;
 
@@ -10,6 +10,8 @@ use hadris_fs::{Content, FileType, MountOptions, NoClock, Node, Tree, TreeEntry}
 use hadris_iso::sync::IsoFs;
 use hadris_iso::{IsoId, IsoOptions};
 use hadris_storage::host::FileDevice;
+
+use super::ivshmem;
 
 const SETUP: &str = include_str!("data/setup.cmd");
 const DRIVERS: &str = "$WinPEDriver$";
@@ -36,6 +38,7 @@ const PACKAGES: &[(&str, &str)] = &[
 pub struct Medium<'a> {
     pub answers: String,
     pub virtio: &'a Path,
+    pub ivshmem: &'a Path,
     pub guest: &'a Path,
 }
 
@@ -69,6 +72,13 @@ fn build_blocking(target: &Path, medium: &Medium) -> Result<()> {
             .entry(format!("{driver}/w11/amd64"))
             .with_context(|| format!("The virtio-win disc has no {driver} for Windows 11"))?;
         graft(&mut tree, &format!("{DRIVERS}/{driver}"), found)?;
+    }
+    tree.insert(format!("{DRIVERS}/ivshmem"), Node::dir())?;
+    for (name, bytes) in ivshmem::files(medium.ivshmem)? {
+        tree.insert(
+            format!("{DRIVERS}/ivshmem/{name}"),
+            Node::file(Content::bytes(bytes)),
+        )?;
     }
     tree.insert("luft", Node::dir())?;
     tree.insert(
@@ -104,6 +114,7 @@ fn build_blocking(target: &Path, medium: &Medium) -> Result<()> {
 pub async fn build(target: &Path, medium: Medium<'_>) -> Result<()> {
     let target = target.to_path_buf();
     let virtio = medium.virtio.to_path_buf();
+    let ivshmem = medium.ivshmem.to_path_buf();
     let guest = medium.guest.to_path_buf();
     let answers = medium.answers;
     tokio::task::spawn_blocking(move || {
@@ -112,6 +123,7 @@ pub async fn build(target: &Path, medium: Medium<'_>) -> Result<()> {
             &Medium {
                 answers,
                 virtio: &virtio,
+                ivshmem: &ivshmem,
                 guest: &guest,
             },
         )

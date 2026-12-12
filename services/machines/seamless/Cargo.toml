@@ -1,0 +1,26 @@
+[package]
+name = "luft-machines-seamless"
+version = "0.1.0"
+description = "Shows the windows of a Windows machine as windows of the desktop"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "luft-seamless"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+luft-machines.workspace = true
+rustix = { workspace = true, features = ["fs", "pipe"] }
+serde_json.workspace = true
+smithay-client-toolkit.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+wayland-client.workspace = true
+wayland-protocols = { workspace = true, features = ["client", "staging"] }
+
+[lints]
+workspace = true

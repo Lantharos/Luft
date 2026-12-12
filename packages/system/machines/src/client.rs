@@ -252,6 +252,13 @@ pub async fn launch(id: &str, app: &str) -> Answer {
     call("Launch", &(id, app)).await
 }
 
+/// A Windows machine's seamless windows: the stream that describes them and
+/// takes input back, and the memory their pictures are drawn in.
+pub async fn open_seamless(id: &str) -> Answer<(OwnedFd, OwnedFd)> {
+    let (stream, memory): (BusFd, BusFd) = call("OpenSeamless", &(id,)).await?;
+    Ok((stream.into(), memory.into()))
+}
+
 /// Writes a Windows machine's window events to `target` as JSON lines.
 pub async fn watch_windows(id: &str, target: impl AsFd) -> Answer {
     call("WatchWindows", &(id, Fd::from(&target))).await

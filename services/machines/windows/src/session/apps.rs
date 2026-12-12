@@ -1,17 +1,18 @@
 //! The apps the Start menu lists, from the shell's Apps folder, which has
 //! installed programs and Store apps alike.
 
+use std::collections::HashMap;
 use std::io;
 
 use luft_machines::types::App;
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::UI::Shell::{
     BHID_EnumItems, FOLDERID_AppsFolder, IEnumShellItems, IShellItem, KF_FLAG_DEFAULT,
-    SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, SHGetKnownFolderItem, SIGDN, SIGDN_NORMALDISPLAY,
-    SIGDN_PARENTRELATIVEPARSING, ShellExecuteExW,
+    SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, SHGetKnownFolderItem, SHGetKnownFolderPath, SIGDN,
+    SIGDN_NORMALDISPLAY, SIGDN_PARENTRELATIVEPARSING, ShellExecuteExW,
 };
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-use windows::core::HSTRING;
+use windows::core::{GUID, HSTRING};
 
 use super::{com, icon, say};
 
@@ -25,8 +26,9 @@ fn name(item: &IShellItem, kind: SIGDN) -> io::Result<String> {
     }
 }
 
-pub fn list() -> io::Result<()> {
-    com()?;
+/// Calls `each` for every app the Start menu lists, on a thread COM is
+/// initialized on.
+fn each_app(mut each: impl FnMut(IShellItem) -> io::Result<()>) -> io::Result<()> {
     // SAFETY: COM is initialized on this thread for all the calls below.
     let items: IEnumShellItems = unsafe {
         let folder: IShellItem = SHGetKnownFolderItem(&FOLDERID_AppsFolder, KF_FLAG_DEFAULT, None)?;
@@ -40,13 +42,54 @@ pub fn list() -> io::Result<()> {
         let Some(item) = item[0].take().filter(|_| fetched == 1) else {
             return Ok(());
         };
-        let app = App {
+        each(item)?;
+    }
+}
+
+pub fn list() -> io::Result<()> {
+    com()?;
+    each_app(|item| {
+        say(&App {
             id: name(&item, SIGDN_PARENTRELATIVEPARSING)?,
             name: name(&item, SIGDN_NORMALDISPLAY)?,
             icon: icon::png(&item).unwrap_or_default(),
+        })
+    })
+}
+
+/// A program's path from an app id like `{known folder}\\notepad.exe`.
+fn program(id: &str) -> Option<String> {
+    let (folder, rest) = id.strip_prefix('{')?.split_once("}\\")?;
+    let folder = GUID::try_from(folder).ok()?;
+    // SAFETY: the shell allocates the path, which is freed after copying.
+    let base = unsafe {
+        let path = SHGetKnownFolderPath(&folder, KF_FLAG_DEFAULT, None).ok()?;
+        let text = path.to_string().ok();
+        CoTaskMemFree(Some(path.0.cast()));
+        text?
+    };
+    Some(format!("{base}\\{rest}"))
+}
+
+/// File Explorer's entry, which names no program.
+const EXPLORER: &str = "Microsoft.Windows.Explorer";
+
+/// The apps that are plain programs, by their program's lowercase path,
+/// for telling which app a window that names none belongs to.
+pub fn programs() -> io::Result<HashMap<String, String>> {
+    let mut programs = HashMap::new();
+    each_app(|item| {
+        let id = name(&item, SIGDN_PARENTRELATIVEPARSING)?;
+        let path = match id.as_str() {
+            EXPLORER => program(r"{F38BF404-1D43-42F2-9305-67DE0B28FC23}\explorer.exe"),
+            _ => program(&id).or_else(|| id.ends_with(".exe").then(|| id.clone())),
         };
-        say(&app)?;
-    }
+        if let Some(path) = path {
+            programs.insert(path.to_lowercase(), id);
+        }
+        Ok(())
+    })?;
+    Ok(programs)
 }
 
 pub fn launch(app: &str) -> io::Result<()> {

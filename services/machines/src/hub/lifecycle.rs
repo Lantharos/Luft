@@ -15,6 +15,7 @@ use crate::luft::{self, templates};
 use crate::qemu::args::{self, Keep, Launch, Memory};
 use crate::qemu::run::{self, Run, Saving};
 use crate::qemu::{self, process};
+use crate::seamless;
 use crate::windows;
 
 const DEFAULT_MEMORY_MB: u32 = 8192;
@@ -329,6 +330,7 @@ pub async fn adopt(hub: &Arc<Hub>, id: &str, run: Arc<Run>) {
     let hub = hub.clone();
     let id = id.to_owned();
     tokio::spawn(async move {
+        seamless::sync(&hub, &id).await;
         let mut alive = run.alive.subscribe();
         let mut paused = run.paused.subscribe();
         let mut ready = run.ready.subscribe();
@@ -350,6 +352,7 @@ pub async fn adopt(hub: &Arc<Hub>, id: &str, run: Arc<Run>) {
                         windows::installed(&hub, &id).await;
                     }
                     hub.changed(&id).await;
+                    seamless::sync(&hub, &id).await;
                 }
             }
         }
@@ -358,7 +361,7 @@ pub async fn adopt(hub: &Arc<Hub>, id: &str, run: Arc<Run>) {
     });
 }
 
-async fn exited(hub: &Hub, id: &str) {
+async fn exited(hub: &Arc<Hub>, id: &str) {
     let folder = hub.paths.machine(id);
     let asleep = folder.join(SLEEP).exists();
     let fresh = hub.config(id).is_ok_and(|config| config.fresh);
@@ -374,6 +377,7 @@ async fn exited(hub: &Hub, id: &str) {
         entry.state = if asleep { State::Asleep } else { State::Off };
     })
     .await;
+    seamless::sync(hub, id).await;
 }
 
 fn running(hub: &Hub, id: &str) -> Result<Arc<Run>> {
@@ -428,6 +432,7 @@ pub async fn delete(hub: &Arc<Hub>, id: &str) -> Result<()> {
     let lock = hub.lock(id)?;
     let _held = lock.lock().await;
     files::remove(&hub.paths.machine(id))?;
+    seamless::forget(hub, id);
     hub.remove(id);
     hub.thumbnails.forget(id);
     hub.removed(id).await;
@@ -494,6 +499,9 @@ pub async fn change(hub: &Arc<Hub>, id: &str, change: Change) -> Result<()> {
     })
     .context("The change couldn't be kept")?;
     hub.changed(id).await;
+    if change.seamless.is_some() {
+        seamless::sync(hub, id).await;
+    }
     Ok(())
 }
 

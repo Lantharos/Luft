@@ -272,6 +272,12 @@ pub enum MouseButton {
     Right,
 }
 
+#[derive(Clone, Copy, ValueEnum)]
+pub enum Switch {
+    On,
+    Off,
+}
+
 #[derive(Subcommand)]
 pub enum MachinesAction {
     /// List the machines, yours and those agents made
@@ -416,6 +422,11 @@ pub enum MachinesAction {
     Launch {
         machine: String,
         app: String,
+    },
+    /// Show a Windows machine's apps as windows of the desktop, listed in Gust
+    Seamless {
+        machine: String,
+        switch: Switch,
     },
     /// Say what you're doing in a machine, as its owner sees it in Terrarium
     Activity {

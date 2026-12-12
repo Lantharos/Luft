@@ -1,5 +1,6 @@
 //! Talking to the guest agent inside a machine over vsock.
 
+use std::os::fd::{FromRawFd, IntoRawFd, OwnedFd};
 use std::sync::Arc;
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -16,23 +17,26 @@ const CHUNK: usize = 64 * 1024;
 type Reader = ReadHalf<VsockStream>;
 type Writer = WriteHalf<VsockStream>;
 
-async fn ask(run: &Run, request: Request) -> Result<(Reader, Writer)> {
+async fn connect(run: &Run, request: Request) -> Result<VsockStream> {
     if !*run.ready.borrow() {
         return Err(crate::error::not_now(
             "The machine's guest agent isn't answering yet. Wait until it's ready.",
         ));
     }
-    let stream = VsockStream::connect(VsockAddr::new(run.cid, PORT))
+    let mut stream = VsockStream::connect(VsockAddr::new(run.cid, PORT))
         .await
         .context("The machine's guest agent didn't answer")?;
-    let (reader, mut writer) = tokio::io::split(stream);
     let mut line = serde_json::to_string(&Asking {
         token: run.token.clone(),
         request,
     })?;
     line.push('\n');
-    writer.write_all(line.as_bytes()).await?;
-    Ok((reader, writer))
+    stream.write_all(line.as_bytes()).await?;
+    Ok(stream)
+}
+
+async fn ask(run: &Run, request: Request) -> Result<(Reader, Writer)> {
+    Ok(tokio::io::split(connect(run, request).await?))
 }
 
 async fn send(writer: &mut (impl AsyncWrite + Unpin), frame: Frame, data: &[u8]) -> Result<()> {
@@ -214,4 +218,12 @@ pub async fn windows(machine: &Run, mut target: File) -> Result<()> {
         }
     });
     Ok(())
+}
+
+/// A connection to the agent's seamless windows in the session of whoever
+/// is signed in to a Windows machine, for the helper that shows them.
+pub async fn seamless(machine: &Run) -> Result<OwnedFd> {
+    let stream = connect(machine, Request::Seamless).await?;
+    // SAFETY: the stream gives up its descriptor, which nothing else owns.
+    Ok(unsafe { OwnedFd::from_raw_fd(stream.into_raw_fd()) })
 }

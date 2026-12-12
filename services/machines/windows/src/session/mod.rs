@@ -4,6 +4,8 @@
 
 pub mod apps;
 mod icon;
+pub mod seamless;
+mod window;
 pub mod windows;
 
 use std::io::{self, Write};

@@ -10,12 +10,12 @@ use std::os::fd::AsFd;
 use std::path::Path;
 
 use luft_machines::client;
-use luft_machines::types::{Button, Command, Kind, Machine, NewMachine, Origin, State};
+use luft_machines::types::{Button, Change, Command, Kind, Machine, NewMachine, Origin, State};
 
 pub use calls::{failure, resolve, reviewed};
 
 use crate::bus::block_on;
-use crate::cli::{MachineKind, MachinesAction, MouseButton};
+use crate::cli::{MachineKind, MachinesAction, MouseButton, Switch};
 use crate::failure::{Failure, Outcome};
 use crate::output::{Output, bytes, table};
 
@@ -336,6 +336,16 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
             let id = resolve(&machine).await?;
             reviewed(&id, Action::Run, &app, || client::launch(&id, &app)).await
         })?,
+        MachinesAction::Seamless { machine, switch } => {
+            let change = Change {
+                seamless: Some(matches!(switch, Switch::On)),
+                ..Change::default()
+            };
+            simple(&machine, Action::Change, |id| {
+                let change = change.clone();
+                async move { client::change(&id, &change).await }
+            })
+        }
         MachinesAction::Activity { machine, text } => simple(&machine, Action::Drive, |id| {
             let text = text.clone();
             async move { client::set_activity(&id, &text).await }

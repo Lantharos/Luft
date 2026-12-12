@@ -1,0 +1,14 @@
+[Unit]
+Description=Windows apps of machine %i as windows of the desktop
+PartOf=graphical-session.target
+After=graphical-session.target
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=/usr/libexec/luft-launch /usr/libexec/luft-seamless %i
+Restart=on-failure
+RestartSec=3
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077

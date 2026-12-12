@@ -36,6 +36,14 @@ impl Paths {
         }
     }
 
+    /// `$XDG_DATA_HOME`, where the app launcher looks for apps.
+    pub fn data_home(&self) -> PathBuf {
+        self.data
+            .parent()
+            .expect("machines live in a folder of the data home")
+            .to_path_buf()
+    }
+
     pub fn cache(&self) -> &Path {
         &self.cache
     }

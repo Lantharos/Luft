@@ -44,6 +44,9 @@ pub enum Request {
     /// Windows: the windows on the desktop, then every change to them, as
     /// one `WindowEvent` per line until the caller hangs up.
     Windows,
+    /// Windows: seamless windows, with `seamless::FromHost` lines going in
+    /// and `seamless::FromGuest` lines coming out until the caller hangs up.
+    Seamless,
 }
 
 /// A window on a Windows machine's desktop, in screen pixels.

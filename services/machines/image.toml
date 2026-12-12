@@ -1,11 +1,14 @@
 part = "services"
 
 [programs]
-"/usr/libexec/" = ["luft-machines", "luft-guest"]
+"/usr/libexec/" = ["luft-machines", "luft-guest", "luft-seamless"]
 
 [files]
 "/usr/share/dbus-1/services/" = ["data/com.lantharos.Machines1.service"]
-"/usr/lib/systemd/user/" = ["data/luft-machines.service"]
+"/usr/lib/systemd/user/" = [
+    "data/luft-machines.service",
+    "data/luft-seamless@.service",
+]
 "/usr/lib/systemd/system/" = [
     "guest/data/luft-guest.socket",
     "guest/data/luft-guest@.service",

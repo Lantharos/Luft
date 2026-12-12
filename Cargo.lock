@@ -7049,10 +7049,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-machines-seamless"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.23.1",
+ "luft-machines",
+ "rustix",
+ "serde_json",
+ "smithay-client-toolkit",
+ "tokio",
+ "wayland-client",
+ "wayland-protocols",
+]
+
+[[package]]
 name = "luft-machines-service"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "base64 0.23.1",
  "fast_image_resize",
  "futures-util",
  "goblin",
@@ -7079,6 +7095,7 @@ dependencies = [
  "toml 1.2.3+spec-1.1.0",
  "ureq",
  "zbus 6.6.0",
+ "zip",
 ]
 
 [[package]]

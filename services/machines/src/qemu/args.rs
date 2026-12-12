@@ -20,6 +20,11 @@ const ENLIGHTENMENTS: &str = "hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-v
 hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-frequencies=on,hv-reset=on,\
 hv-tlbflush=on,hv-ipi=on,hv-time=on,hv-xmm-input=on";
 pub const GUEST_AGENT_PORT: &str = "org.qemu.guest_agent.0";
+/// The memory Windows machines share with this computer for seamless
+/// windows, a file in the machine's runtime folder. Pages only take space
+/// once windows draw into them.
+pub const SHARED_MEMORY: &str = "seamless.shm";
+const SHARED_MEMORY_SIZE: &str = "512M";
 
 /// Where a machine's memory comes from.
 pub enum Memory<'a> {
@@ -207,6 +212,23 @@ fn discs(launch: &Launch, args: &mut Vec<String>) {
     }
 }
 
+/// Every Windows machine has it, seamless or not, so it wakes from sleep
+/// with the same devices whichever way the setting was when it slept.
+fn shared_memory(launch: &Launch, args: &mut Vec<String>) {
+    if launch.config.kind != Kind::Windows {
+        return;
+    }
+    args.extend([
+        "-object".to_owned(),
+        format!(
+            "memory-backend-file,id=seamless,size={SHARED_MEMORY_SIZE},mem-path={},share=on",
+            path(&launch.run.join(SHARED_MEMORY))
+        ),
+        "-device".to_owned(),
+        "ivshmem-plain,memdev=seamless".to_owned(),
+    ]);
+}
+
 fn guest_agent(launch: &Launch, args: &mut Vec<String>) {
     if launch.config.kind != Kind::Windows {
         return;
@@ -332,6 +354,7 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         format!("virtserialport,id=ready,chardev=ready,name={READY_PORT}"),
     ]);
     guest_agent(launch, &mut args);
+    shared_memory(launch, &mut args);
     token(launch, &mut args);
     tpm(launch, &mut args);
     if launch.incoming {

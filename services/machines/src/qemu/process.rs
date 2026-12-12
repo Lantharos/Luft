@@ -6,33 +6,9 @@ use std::process::Stdio;
 
 use anyhow::{Context, Result, bail};
 use futures_util::StreamExt;
-use luft_dbus_macros::introspect;
-use zbus::{Connection, OwnedObjectPath, Variant as Value, proxy};
+use zbus::{Connection, Variant as Value};
 
-#[introspect]
-#[proxy(
-    interface = "org.freedesktop.systemd1.Manager",
-    default_service = "org.freedesktop.systemd1",
-    default_path = "/org/freedesktop/systemd1"
-)]
-trait Manager {
-    fn start_transient_unit(
-        &self,
-        name: &str,
-        mode: &str,
-        properties: &[(&str, Value<'_>)],
-        aux: &[(&str, &[(&str, Value<'_>)])],
-    ) -> zbus::Result<OwnedObjectPath>;
-
-    fn kill_unit(&self, name: &str, whom: &str, signal: i32) -> zbus::Result<()>;
-
-    fn get_unit(&self, name: &str) -> zbus::Result<OwnedObjectPath>;
-
-    fn subscribe(&self) -> zbus::Result<()>;
-
-    #[zbus(signal)]
-    fn unit_removed(&self, name: &str, unit: OwnedObjectPath) -> zbus::Result<()>;
-}
+use crate::systemd::ManagerProxy;
 
 const UNIT_GONE_WITHIN: std::time::Duration = std::time::Duration::from_secs(10);
 

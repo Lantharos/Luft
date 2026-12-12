@@ -1,19 +1,20 @@
+//! `com.lantharos.Machines1`. zbus wants each interface in one block, so
+//! its methods hand the work to the modules beside this one.
+
+mod agent;
 mod caller;
 mod machines;
+mod managing;
+mod screen;
 
 pub use machines::Machines;
-use machines::{file, json, parse};
 
 use luft_dbus_macros::introspect;
-use luft_machines::types::{Action, Button, Change, Command, NewMachine, Origin};
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, OwnedFd as BusFd, interface};
 
-use crate::error::{Error, invalid};
-use crate::guest;
-use crate::hub::{lifecycle, saving, thumbnails};
-use crate::qemu::input;
+use crate::error::Error;
 
 pub const NAME: &str = "com.lantharos.Machines1";
 pub const PATH: &str = "/com/lantharos/Machines1";
@@ -26,15 +27,7 @@ impl Machines {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<String, Error> {
-        let _held = self.idle.hold();
-        caller::of(connection, &header).await?;
-        let machines: Vec<_> = self
-            .hub
-            .ids()
-            .iter()
-            .filter_map(|id| self.hub.view(id).ok())
-            .collect();
-        Ok(json(&machines))
+        managing::machines(self, connection, &header).await
     }
 
     async fn machine(
@@ -43,9 +36,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<String, Error> {
-        let _held = self.idle.hold();
-        caller::of(connection, &header).await?;
-        Ok(json(&self.hub.view(&id)?))
+        managing::machine(self, connection, &header, id).await
     }
 
     async fn create(
@@ -54,11 +45,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         machine: String,
     ) -> Result<String, Error> {
-        let _held = self.idle.hold();
-        let caller = caller::of(connection, &header).await?;
-        let mut new: NewMachine = parse(&machine)?;
-        let origin = caller.origin(new.agent.take());
-        Ok(lifecycle::create(&self.hub, new, origin).await?)
+        managing::create(self, connection, &header, machine).await
     }
 
     async fn change(
@@ -68,10 +55,7 @@ impl Machines {
         id: String,
         change: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Change, "")
-            .await?;
-        Ok(lifecycle::change(&self.hub, &id, parse::<Change>(&change)?).await?)
+        managing::change(self, connection, &header, id, change).await
     }
 
     async fn start(
@@ -80,9 +64,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        caller::of(connection, &header).await?;
-        Ok(lifecycle::start(&self.hub, &id).await?)
+        managing::start(self, connection, &header, id).await
     }
 
     async fn stop(
@@ -92,10 +74,7 @@ impl Machines {
         id: String,
         force: bool,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Stop, "")
-            .await?;
-        Ok(lifecycle::stop(&self.hub, &id, force).await?)
+        managing::stop(self, connection, &header, id, force).await
     }
 
     async fn restart(
@@ -104,10 +83,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Stop, "")
-            .await?;
-        Ok(lifecycle::restart(&self.hub, &id).await?)
+        managing::restart(self, connection, &header, id).await
     }
 
     async fn pause(
@@ -116,10 +92,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Stop, "")
-            .await?;
-        Ok(lifecycle::pause(&self.hub, &id).await?)
+        managing::pause(self, connection, &header, id).await
     }
 
     async fn resume(
@@ -128,9 +101,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        caller::of(connection, &header).await?;
-        Ok(lifecycle::resume(&self.hub, &id).await?)
+        managing::resume(self, connection, &header, id).await
     }
 
     async fn sleep(
@@ -139,10 +110,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Stop, "")
-            .await?;
-        Ok(saving::sleep(&self.hub, &id).await?)
+        managing::sleep(self, connection, &header, id).await
     }
 
     async fn delete(
@@ -151,10 +119,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Delete, "")
-            .await?;
-        Ok(lifecycle::delete(&self.hub, &id).await?)
+        managing::delete(self, connection, &header, id).await
     }
 
     async fn fork(
@@ -164,16 +129,7 @@ impl Machines {
         id: String,
         name: String,
     ) -> Result<String, Error> {
-        let _held = self.idle.hold();
-        let caller = self
-            .allowed(connection, &header, &id, Action::Run, "")
-            .await?;
-        let origin = match (caller.is_trusted(), self.hub.config(&id)?.origin) {
-            (true, _) => Origin::You,
-            (false, agent @ Origin::Agent { .. }) => agent,
-            (false, Origin::You) => caller.origin(None),
-        };
-        Ok(saving::fork(&self.hub, &id, &name, origin).await?)
+        managing::fork(self, connection, &header, id, name).await
     }
 
     async fn take_over(
@@ -182,13 +138,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        if !caller::of(connection, &header).await?.is_trusted() {
-            return Err(Error::NotAuthorized(
-                "Only Terrarium can take a machine over.".to_owned(),
-            ));
-        }
-        Ok(lifecycle::take_over(&self.hub, &id).await?)
+        managing::take_over(self, connection, &header, id).await
     }
 
     async fn snapshot(
@@ -198,9 +148,7 @@ impl Machines {
         id: String,
         name: String,
     ) -> Result<String, Error> {
-        let _held = self.idle.hold();
-        caller::of(connection, &header).await?;
-        Ok(saving::snapshot(&self.hub, &id, &name).await?)
+        managing::snapshot(self, connection, &header, id, name).await
     }
 
     async fn restore(
@@ -210,10 +158,7 @@ impl Machines {
         id: String,
         snapshot: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Restore, "")
-            .await?;
-        Ok(saving::restore(&self.hub, &id, &snapshot).await?)
+        managing::restore(self, connection, &header, id, snapshot).await
     }
 
     async fn delete_snapshot(
@@ -223,10 +168,7 @@ impl Machines {
         id: String,
         snapshot: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Delete, "")
-            .await?;
-        Ok(saving::delete_snapshot(&self.hub, &id, &snapshot).await?)
+        managing::delete_snapshot(self, connection, &header, id, snapshot).await
     }
 
     async fn snapshot_picture(
@@ -236,10 +178,7 @@ impl Machines {
         id: String,
         snapshot: String,
     ) -> Result<Vec<u8>, Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        Ok(saving::snapshot_picture(&self.hub, &id, &snapshot)?)
+        managing::snapshot_picture(self, connection, &header, id, snapshot).await
     }
 
     /// A peer connection to the machine's `org.qemu.Display1`.
@@ -249,10 +188,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<BusFd, Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        Ok(BusFd::from(self.running(&id)?.open_display().await?))
+        screen::open_display(self, connection, &header, id).await
     }
 
     async fn watch(
@@ -260,16 +196,11 @@ impl Machines {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        caller::of(connection, &header).await?;
-        let sender = header.sender().map(ToString::to_string).unwrap_or_default();
-        Ok(thumbnails::watch(&self.hub, sender).await?)
+        screen::watch(self, connection, &header).await
     }
 
     async fn unwatch(&self, #[zbus(header)] header: Header<'_>) {
-        let sender = header.sender().map(ToString::to_string).unwrap_or_default();
-        self.hub.thumbnails.unwatch(&sender);
-        self.hub.quiet.notify_waiters();
+        screen::unwatch(self, &header).await
     }
 
     async fn thumbnail(
@@ -278,10 +209,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<Vec<u8>, Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        Ok(self.hub.thumbnails.get(&self.hub, &id).unwrap_or_default())
+        screen::thumbnail(self, connection, &header, id).await
     }
 
     async fn screenshot(
@@ -290,10 +218,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<Vec<u8>, Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        Ok(self.running(&id)?.screenshot().await?)
+        screen::screenshot(self, connection, &header, id).await
     }
 
     #[zbus(name = "Type")]
@@ -304,14 +229,7 @@ impl Machines {
         id: String,
         text: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        let run = self.running(&id)?;
-        for batch in input::typing(&text) {
-            run.input(batch).await?;
-        }
-        Ok(())
+        screen::type_text(self, connection, &header, id, text).await
     }
 
     async fn press(
@@ -321,20 +239,7 @@ impl Machines {
         id: String,
         keys: Vec<String>,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        let codes = keys
-            .iter()
-            .map(|key| {
-                input::named(key).ok_or_else(|| invalid(format!("There's no key called {key}.")))
-            })
-            .collect::<anyhow::Result<Vec<String>>>()?;
-        let run = self.running(&id)?;
-        let (down, up) = input::chord(&codes);
-        run.input(down).await?;
-        run.input(up).await?;
-        Ok(())
+        screen::press(self, connection, &header, id, keys).await
     }
 
     async fn click(
@@ -346,22 +251,7 @@ impl Machines {
         y: u32,
         button: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        let button: Button = parse(&format!("\"{button}\""))?;
-        let name = match button {
-            Button::Left => "left",
-            Button::Middle => "middle",
-            Button::Right => "right",
-        };
-        let run = self.running(&id)?;
-        let screen = run.screen().await?;
-        let mut events = input::pointer(x, y, screen.width, screen.height);
-        events.push(input::button(name, true));
-        run.input(events).await?;
-        run.input(vec![input::button(name, false)]).await?;
-        Ok(())
+        screen::click(self, connection, &header, id, x, y, button).await
     }
 
     #[zbus(name = "Move")]
@@ -373,14 +263,7 @@ impl Machines {
         x: u32,
         y: u32,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        let run = self.running(&id)?;
-        let screen = run.screen().await?;
-        Ok(run
-            .input(input::pointer(x, y, screen.width, screen.height))
-            .await?)
+        screen::move_pointer(self, connection, &header, id, x, y).await
     }
 
     /// Runs a command through the guest agent and returns its exit code.
@@ -395,14 +278,10 @@ impl Machines {
         stdout: BusFd,
         stderr: BusFd,
     ) -> Result<i32, Error> {
-        let _held = self.idle.hold();
-        let command: Command = parse(&command)?;
-        self.allowed(connection, &header, &id, Action::Run, &command.line())
-            .await?;
-        let run = self.running(&id)?;
-        let line = command.line();
-        let work = guest::run(&run, command, file(stdin), file(stdout), file(stderr));
-        Ok(self.activity(&id, line, work).await?)
+        agent::run(
+            self, connection, &header, id, command, stdin, stdout, stderr,
+        )
+        .await
     }
 
     async fn copy_in(
@@ -414,11 +293,7 @@ impl Machines {
         path: String,
         mode: u32,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Run, &path)
-            .await?;
-        let run = self.running(&id)?;
-        Ok(guest::copy_in(&run, file(source), path, mode).await?)
+        agent::copy_in(self, connection, &header, id, source, path, mode).await
     }
 
     async fn copy_out(
@@ -429,11 +304,7 @@ impl Machines {
         path: String,
         target: BusFd,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Run, &path)
-            .await?;
-        let run = self.running(&id)?;
-        Ok(guest::copy_out(&run, path, file(target)).await?)
+        agent::copy_out(self, connection, &header, id, path, target).await
     }
 
     async fn wait_ready(
@@ -442,8 +313,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<(), Error> {
-        caller::of(connection, &header).await?;
-        Ok(self.running(&id)?.wait_ready().await?)
+        agent::wait_ready(self, connection, &header, id).await
     }
 
     /// The apps installed in a Windows machine as a JSON list.
@@ -453,10 +323,7 @@ impl Machines {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<String, Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        Ok(json(&guest::apps(&*self.running(&id)?).await?))
+        agent::apps(self, connection, &header, id).await
     }
 
     async fn launch(
@@ -466,10 +333,7 @@ impl Machines {
         id: String,
         app: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Run, &app)
-            .await?;
-        Ok(guest::launch(&*self.running(&id)?, app).await?)
+        agent::launch(self, connection, &header, id, app).await
     }
 
     /// Streams a Windows machine's window events into `target`.
@@ -480,10 +344,16 @@ impl Machines {
         id: String,
         target: BusFd,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        Ok(guest::windows(&*self.running(&id)?, file(target)).await?)
+        agent::watch_windows(self, connection, &header, id, target).await
+    }
+
+    async fn open_seamless(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        id: String,
+    ) -> Result<(BusFd, BusFd), Error> {
+        agent::open_seamless(self, connection, &header, id).await
     }
 
     async fn set_activity(
@@ -493,14 +363,7 @@ impl Machines {
         id: String,
         activity: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        self.allowed(connection, &header, &id, Action::Drive, "")
-            .await?;
-        let activity = Some(activity.trim().to_owned()).filter(|activity| !activity.is_empty());
-        self.hub
-            .update(&id, |entry| entry.activity = activity)
-            .await;
-        Ok(())
+        agent::set_activity(self, connection, &header, id, activity).await
     }
 
     /// Lets `caller` do `action` to a machine once. Only the desktop is
@@ -514,17 +377,7 @@ impl Machines {
         action: String,
         detail: String,
     ) -> Result<(), Error> {
-        let _held = self.idle.hold();
-        if !caller::is_desktop(connection, &header).await {
-            return Err(Error::NotAuthorized(
-                "Only the desktop can approve what an agent does.".to_owned(),
-            ));
-        }
-        let action =
-            Action::from_name(&action).ok_or_else(|| invalid("There's no such action."))?;
-        self.hub.config(&id)?;
-        self.hub.grants.allow(&caller, &id, action, &detail);
-        Ok(())
+        managing::grant(self, connection, &header, caller, id, action, detail).await
     }
 
     #[zbus(signal)]

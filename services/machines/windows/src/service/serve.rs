@@ -251,5 +251,6 @@ pub fn connection(stream: TcpStream) -> io::Result<()> {
         Request::Apps => in_session(&["apps"], reader, &writer),
         Request::Launch { app } => in_session(&["launch", &app], reader, &writer),
         Request::Windows => in_session(&["windows"], reader, &writer),
+        Request::Seamless => in_session(&["seamless"], reader, &writer),
     }
 }

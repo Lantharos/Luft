@@ -132,6 +132,11 @@
       <arg name="id" type="s" direction="in"/>
       <arg name="target" type="h" direction="in"/>
     </method>
+    <method name="OpenSeamless">
+      <arg name="id" type="s" direction="in"/>
+      <arg type="h" direction="out"/>
+      <arg type="h" direction="out"/>
+    </method>
     <method name="SetActivity">
       <arg name="id" type="s" direction="in"/>
       <arg name="activity" type="s" direction="in"/>

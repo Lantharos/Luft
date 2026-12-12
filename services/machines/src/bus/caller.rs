@@ -1,4 +1,5 @@
-//! Who may do what: Terrarium and the desktop do anything; anyone else is
+//! Who may do what: Terrarium, the desktop and the helper that shows
+//! Windows apps as windows of the desktop do anything; anyone else is
 //! treated as an agent, which drives its own machines freely and needs the
 //! person at the screen to approve what it does to theirs.
 
@@ -12,6 +13,7 @@ use crate::hub::Hub;
 
 const KESTREL: &str = "/usr/bin/kestrel";
 const TERRARIUM: &str = "/usr/lib/sabine/com.lantharos.terrarium/terrarium";
+const SEAMLESS: &str = "/usr/libexec/luft-seamless";
 
 pub enum Caller {
     Trusted,
@@ -24,7 +26,7 @@ pub async fn of(connection: &Connection, header: &Header<'_>) -> Result<Caller, 
             "Apps in a sandbox can't reach virtual machines.".to_owned(),
         ));
     }
-    if caller::luft_program(connection, header, &[KESTREL, TERRARIUM])
+    if caller::luft_program(connection, header, &[KESTREL, TERRARIUM, SEAMLESS])
         .await
         .is_some()
     {

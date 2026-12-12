@@ -108,6 +108,7 @@ members = [
     "services/locksmith",
     "services/machines",
     "services/machines/guest",
+    "services/machines/seamless",
     "services/machines/windows",
     "services/organization",
     "services/packages",
@@ -222,6 +223,7 @@ default-members = [
     "services/locksmith",
     "services/machines",
     "services/machines/guest",
+    "services/machines/seamless",
     "services/machines/windows",
     "services/organization",
     "services/packages",
@@ -449,6 +451,7 @@ sha1 = "0.11.0"
 sha2 = "0.11.1"
 signal-hook = "0.4.5"
 skrifa = "0.48.0"
+smithay-client-toolkit = { version = "0.21.1", default-features = false, features = ["calloop"] }
 socket2 = "0.6.5"
 specta = { version = "=2.0.0-rc.29", features = ["derive", "serde_json1"] }
 specta-typescript = "0.0.16"

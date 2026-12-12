@@ -8,6 +8,8 @@ mod hub;
 mod luft;
 mod paths;
 mod qemu;
+mod seamless;
+mod systemd;
 mod windows;
 
 use std::sync::Arc;

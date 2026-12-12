@@ -4,6 +4,7 @@
 //! ask, and the machine starts and installs until its guest agent answers.
 
 pub mod download;
+mod ivshmem;
 mod medium;
 mod microsoft;
 mod regional;
@@ -105,13 +106,14 @@ async fn prepared(hub: &Arc<Hub>, id: &str) -> Result<()> {
     let progress = {
         let hub = hub.clone();
         let id = id.to_owned();
-        Progress::new(2, move |fraction| {
+        Progress::new(3, move |fraction| {
             step(&hub, &id, Step::Downloading, Some(fraction))
         })
     };
-    let (windows, virtio) = tokio::try_join!(
+    let (windows, virtio, ivshmem) = tokio::try_join!(
         windows_disc(&cache, config.disc.clone(), &regional, progress.clone()),
-        virtio::fetch(&cache, progress, 1),
+        virtio::fetch(&cache, progress.clone(), 1),
+        ivshmem::fetch(&cache, progress, 2),
     )?;
     step(hub, id, Step::Installing, None);
     let folder = hub.paths.machine(id);
@@ -127,6 +129,7 @@ async fn prepared(hub: &Arc<Hub>, id: &str) -> Result<()> {
         Medium {
             answers,
             virtio: &virtio,
+            ivshmem: &ivshmem,
             guest: &guest,
         },
     )

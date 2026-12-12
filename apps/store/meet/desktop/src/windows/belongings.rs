@@ -94,7 +94,7 @@ fn account() -> ChosenAccount {
         .unwrap_or_default();
     let mut size = buffer.len() as u32;
     let full_name =
-        unsafe { GetUserNameExW(NameDisplay, Some(PWSTR(buffer.as_mut_ptr())), &mut size) }
+        (unsafe { GetUserNameExW(NameDisplay, Some(PWSTR(buffer.as_mut_ptr())), &mut size) } != 0)
             .then(|| String::from_utf16_lossy(&buffer[..size as usize]))
             .filter(|name| !name.is_empty())
             .unwrap_or_else(|| user_name.clone());

@@ -475,7 +475,7 @@ walkdir = "2.5.0"
 wayland-client = "0.31.15"
 wayland-protocols = { version = "0.32.13", default-features = false }
 webp = { version = "0.3.1", default-features = false }
-windows = "0.62.2"
+windows = "0.101.0"
 wmi = { version = "0.18.4", default-features = false }
 write-fonts = "0.54.1"
 wuff = "0.2.9"

@@ -1,0 +1,9 @@
+part = "services"
+
+[programs]
+"/usr/libexec/" = ["luft-portal"]
+
+[files]
+"/usr/share/dbus-1/services/" = ["data/org.freedesktop.impl.portal.desktop.luft.service"]
+"/usr/lib/systemd/user/" = ["data/luft-portal.service"]
+"/usr/share/xdg-desktop-portal/portals/" = ["data/luft.portal"]

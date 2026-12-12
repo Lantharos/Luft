@@ -7209,6 +7209,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-portal"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "gio",
+]
+
+[[package]]
 name = "luft-recovery-key"
 version = "0.1.0"
 dependencies = [

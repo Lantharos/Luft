@@ -81,6 +81,7 @@
 	"services/packages/data/luft-system-packages-rebuild.service": 0.9,
 	"services/packages/data/luft-system-packages-settle.service": 4.2,
 	"services/packages/data/packager.service": 4.3,
+	"services/portal/data/luft-portal.service": 5.8,
 	"services/printers/data/printers-setup.service": 0.9,
 	"services/printers/data/printers.service": 0.9,
 	"services/sleep/data/luft-sleep-power-off.service": 0.9,

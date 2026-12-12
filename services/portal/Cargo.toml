@@ -1,0 +1,15 @@
+[package]
+name = "luft-portal"
+version = "0.1.0"
+description = "Tells apps the person's appearance and desktop settings through the Settings portal"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+gio.workspace = true
+
+[lints]
+workspace = true

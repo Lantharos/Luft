@@ -20,7 +20,7 @@
 <button type="button" class="toggle" class:on={checked} role="switch" aria-checked={checked} aria-label={title} disabled={disabled || locked} style:--span={span} onclick={() => onchange(!checked)}>
 	<span class="glyph"><Icon size={16} /></span>
 	<span class="flex min-w-0 flex-1 flex-col">
-		<span class="truncate">{title}</span>
+		<span class="line-clamp-2 leading-snug">{title}</span>
 		{#if locked}
 			<span class="detail flex items-center gap-1"><Lock size={11} />{t('ui-row-managed')}</span>
 		{:else if description}

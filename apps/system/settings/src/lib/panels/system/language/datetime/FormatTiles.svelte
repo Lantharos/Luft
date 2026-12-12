@@ -37,13 +37,18 @@
 	</OptionTiles>
 	<OptionTiles title={t('settings-datetime-week-start')} options={starts} value={weekStart.choice} onchange={weekStart.choose}>
 		{#snippet visual(option)}
-			<span class="flex gap-[3px] text-[11px] font-medium">
+			<span class="flex gap-px text-[10.5px] font-medium">
 				{#each week(option.value) as day, index (index)}
-					<span class={['grid size-[15px] place-items-center rounded-full', index === 0 && 'bg-current']}>
-						<span class={index === 0 ? 'text-[var(--card)]' : ''}>{day}</span>
-					</span>
+					<span class={['grid size-[15px] place-items-center rounded-full', index === 0 && 'first']}>{day}</span>
 				{/each}
 			</span>
 		{/snippet}
 	</OptionTiles>
 </div>
+
+<style>
+	.first {
+		background: color-mix(in oklab, currentColor 24%, transparent);
+		color: var(--text);
+	}
+</style>

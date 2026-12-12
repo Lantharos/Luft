@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Toetsaanslagen
 
 ## Power and battery
 
-settings-power-battery = Batterij
 settings-power-charging = Opladen
 settings-power-charging-at = Opladen met { $power }
 settings-power-charging-until-full = Opladen, vol over { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Batterijniveau voor energiebesparing
 
 ## Keyboard backlight
 
-settings-power-keyboard = Toetsenbord
 settings-power-backlight = Toetsenbordverlichting
 settings-power-backlight-off = Uit
 settings-power-backlight-low = Laag
@@ -366,12 +364,9 @@ settings-dictation-hold = Houd { $keys } ingedrukt om te dicteren
 settings-dictation-needs-shortcut = Uit totdat er een sneltoets is ingesteld
 settings-dictation-copilot-key = de Copilot-toets
 settings-dictation-shortcut = Sneltoets
-settings-dictation-shortcut-description = Houd hem ingedrukt om te praten, of druk erop om te luisteren tot je er opnieuw op drukt of stopt met praten
 settings-dictation-shortcut-own = Eigen sneltoets
 settings-dictation-shortcut-another = Andere sneltoets…
 settings-dictation-shortcut-off = Uit
-settings-dictation-keys = Toetsen
-settings-dictation-change = Wijzigen
 settings-dictation-language = Taal
 settings-dictation-language-automatic = Automatisch
 settings-dictation-language-automatic-current = Automatisch ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Automatisch
 settings-dictation-engine-description = { $engine } herkent { $language }
 settings-dictation-engine-graphics-card = { $engine } herkent { $language } op de grafische kaart
 settings-dictation-models = Spraakmodellen
-settings-dictation-models-description = Modellen worden één keer gedownload en op deze computer bewaard.
 settings-dictation-credits = Bronvermelding
 settings-dictation-credit = { $credit }. Licentie: { $licence }.
 settings-dictation-learn-more = Meer informatie

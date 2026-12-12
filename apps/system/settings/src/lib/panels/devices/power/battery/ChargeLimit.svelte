@@ -1,6 +1,9 @@
 <script lang="ts">
+	import BatteryCharging from '@luft/symbols/icons/battery-charging';
+	import Heart from '@luft/symbols/icons/heart';
 	import { t } from '@luft/i18n';
-	import { Row, Switch } from '@luft/ui';
+	import Card from '#lib/components/cards/Card.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { commands } from '#lib/bindings.js';
 	import type { ChargeLimit } from '#lib/bindings.js';
 	import { percent } from '#lib/format.js';
@@ -40,9 +43,9 @@
 </script>
 
 {#if limit.adjustable}
-	<Row title={t('settings-power-limit')} {description}>
-		<Switch label={t('settings-power-limit')} checked={enabled} onchange={toggle} />
-	</Row>
+	<ToggleTile title={t('settings-power-limit')} {description} icon={Heart} checked={enabled} onchange={toggle} />
 {:else if limit.applied !== null}
-	<Row title={t('settings-power-limit-applied', { level: percent(limit.applied / 100) })} description={t('settings-power-limit-applied-description')} />
+	<Card title={t('settings-power-limit-applied', { level: percent(limit.applied / 100) })} icon={BatteryCharging}>
+		<span class="text-[13px] text-[var(--text-muted)]">{t('settings-power-limit-applied-description')}</span>
+	</Card>
 {/if}

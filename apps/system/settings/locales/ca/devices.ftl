@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Tecleig
 
 ## Power and battery
 
-settings-power-battery = Bateria
 settings-power-charging = Carregant
 settings-power-charging-at = Carregant a { $power }
 settings-power-charging-until-full = Carregant, plena d’aquí a { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Nivell de bateria per a l’estalvi d’energia
 
 ## Keyboard backlight
 
-settings-power-keyboard = Teclat
 settings-power-backlight = Retroil·luminació del teclat
 settings-power-backlight-off = Desactivada
 settings-power-backlight-low = Baixa
@@ -366,12 +364,9 @@ settings-dictation-hold = Manteniu premut { $keys } per dictar
 settings-dictation-needs-shortcut = Desactivat fins que tingui una drecera
 settings-dictation-copilot-key = la tecla Copilot
 settings-dictation-shortcut = Drecera
-settings-dictation-shortcut-description = Manteniu-la premuda per parlar, o premeu-la perquè escolti fins que la torneu a prémer o deixeu de parlar
 settings-dictation-shortcut-own = Una drecera pròpia
 settings-dictation-shortcut-another = Una altra drecera…
 settings-dictation-shortcut-off = Desactivat
-settings-dictation-keys = Tecles
-settings-dictation-change = Canvia
 settings-dictation-language = Llengua
 settings-dictation-language-automatic = Automàtica
 settings-dictation-language-automatic-current = Automàtica ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Automàtic
 settings-dictation-engine-description = { $engine } reconeix aquesta llengua: { $language }
 settings-dictation-engine-graphics-card = { $engine } reconeix aquesta llengua amb la targeta gràfica: { $language }
 settings-dictation-models = Models de veu
-settings-dictation-models-description = Els models es baixen una sola vegada i es conserven en aquest ordinador.
 settings-dictation-credits = Crèdits
 settings-dictation-credit = { $credit }. Llicència: { $licence }.
 settings-dictation-learn-more = Més informació

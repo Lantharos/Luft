@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Billentyűhangok
 
 ## Power and battery
 
-settings-power-battery = Akkumulátor
 settings-power-charging = Töltés
 settings-power-charging-at = Töltés { $power } teljesítménnyel
 settings-power-charging-until-full = Töltés, a teljes feltöltésig hátralévő idő: { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Akkumulátorszint az energiatakarékos módhoz
 
 ## Keyboard backlight
 
-settings-power-keyboard = Billentyűzet
 settings-power-backlight = Billentyűzet-háttérvilágítás
 settings-power-backlight-off = Ki
 settings-power-backlight-low = Alacsony
@@ -366,12 +364,9 @@ settings-dictation-hold = Diktáláshoz tartsa lenyomva: { $keys }
 settings-dictation-needs-shortcut = Ki, amíg nincs billentyűparancsa
 settings-dictation-copilot-key = Copilot billentyű
 settings-dictation-shortcut = Billentyűparancs
-settings-dictation-shortcut-description = Tartsa lenyomva beszéd közben, vagy nyomja meg egyszer, és a diktálás addig tart, amíg újra meg nem nyomja, vagy abba nem hagyja a beszédet
 settings-dictation-shortcut-own = Saját billentyűparancs
 settings-dictation-shortcut-another = Másik billentyűparancs…
 settings-dictation-shortcut-off = Ki
-settings-dictation-keys = Billentyűk
-settings-dictation-change = Módosítás
 settings-dictation-language = Nyelv
 settings-dictation-language-automatic = Automatikus
 settings-dictation-language-automatic-current = Automatikus ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Automatikus
 settings-dictation-engine-description = Felismerő: { $engine }, nyelv: { $language }
 settings-dictation-engine-graphics-card = Felismerő: { $engine }, nyelv: { $language }, a videokártyán
 settings-dictation-models = Beszédmodellek
-settings-dictation-models-description = A modellek egyszer töltődnek le, és ezen a számítógépen maradnak.
 settings-dictation-credits = Köszönetnyilvánítás
 settings-dictation-credit = { $credit }. Licenc: { $licence }.
 settings-dictation-learn-more = További információ

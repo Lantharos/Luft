@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Ήχοι πληκτρολόγησης
 
 ## Power and battery
 
-settings-power-battery = Μπαταρία
 settings-power-charging = Φόρτιση
 settings-power-charging-at = Φόρτιση με { $power }
 settings-power-charging-until-full = Φόρτιση, πλήρης σε { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Επίπεδο μπαταρίας για εξοικ
 
 ## Keyboard backlight
 
-settings-power-keyboard = Πληκτρολόγιο
 settings-power-backlight = Φωτισμός πληκτρολογίου
 settings-power-backlight-off = Ανενεργός
 settings-power-backlight-low = Χαμηλός
@@ -366,12 +364,9 @@ settings-dictation-hold = Κρατήστε πατημένο { $keys } για υ�
 settings-dictation-needs-shortcut = Ανενεργή μέχρι να οριστεί συντόμευση
 settings-dictation-copilot-key = το πλήκτρο Copilot
 settings-dictation-shortcut = Συντόμευση
-settings-dictation-shortcut-description = Κρατήστε την πατημένη για να μιλήσετε ή πατήστε την μία φορά και η ακρόαση συνεχίζεται μέχρι να την πατήσετε ξανά ή να σταματήσετε να μιλάτε
 settings-dictation-shortcut-own = Δική μου συντόμευση
 settings-dictation-shortcut-another = Άλλη συντόμευση…
 settings-dictation-shortcut-off = Ανενεργή
-settings-dictation-keys = Πλήκτρα
-settings-dictation-change = Αλλαγή
 settings-dictation-language = Γλώσσα
 settings-dictation-language-automatic = Αυτόματα
 settings-dictation-language-automatic-current = Αυτόματα ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Αυτόματα
 settings-dictation-engine-description = { $language }: αναγνώριση με { $engine }
 settings-dictation-engine-graphics-card = { $language }: αναγνώριση με { $engine } στην κάρτα γραφικών
 settings-dictation-models = Μοντέλα ομιλίας
-settings-dictation-models-description = Τα μοντέλα λαμβάνονται μία φορά και διατηρούνται σε αυτόν τον υπολογιστή.
 settings-dictation-credits = Ευχαριστίες
 settings-dictation-credit = { $credit }. Άδεια χρήσης: { $licence }.
 settings-dictation-learn-more = Μάθετε περισσότερα

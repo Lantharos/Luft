@@ -107,7 +107,6 @@ settings-sound-kind-keyboard = Zvuk tipki
 
 ## Power and battery
 
-settings-power-battery = Baterija
 settings-power-charging = Punjenje
 settings-power-charging-at = Punjenje snagom { $power }
 settings-power-charging-until-full = Punjenje, još { $time } do pune baterije
@@ -200,7 +199,6 @@ settings-power-saver-level = Nivo baterije za uštedu energije
 
 ## Keyboard backlight
 
-settings-power-keyboard = Tastatura
 settings-power-backlight = Pozadinsko osvjetljenje tastature
 settings-power-backlight-off = Isključeno
 settings-power-backlight-low = Slabo
@@ -372,12 +370,9 @@ settings-dictation-hold = Držite { $keys } za diktiranje
 settings-dictation-needs-shortcut = Isključeno dok nema prečicu
 settings-dictation-copilot-key = tipku Copilot
 settings-dictation-shortcut = Prečica
-settings-dictation-shortcut-description = Držite je dok govorite ili je pritisnite da sluša dok je ponovo ne pritisnete ili ne prestanete govoriti
 settings-dictation-shortcut-own = Moja prečica
 settings-dictation-shortcut-another = Druga prečica…
 settings-dictation-shortcut-off = Isključeno
-settings-dictation-keys = Tipke
-settings-dictation-change = Promijeni
 settings-dictation-language = Jezik
 settings-dictation-language-automatic = Automatski
 settings-dictation-language-automatic-current = Automatski ({ $language })
@@ -388,7 +383,6 @@ settings-dictation-engine-automatic = Automatski
 settings-dictation-engine-description = { $engine } prepoznaje jezik { $language }
 settings-dictation-engine-graphics-card = { $engine } prepoznaje jezik { $language } na grafičkoj kartici
 settings-dictation-models = Modeli govora
-settings-dictation-models-description = Modeli se preuzimaju jednom i čuvaju na ovom računaru.
 settings-dictation-credits = Zasluge
 settings-dictation-credit = { $credit }. Licenca: { $licence }.
 settings-dictation-learn-more = Saznajte više

@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Prekjet e tastierës
 
 ## Power and battery
 
-settings-power-battery = Bateria
 settings-power-charging = Po karikohet
 settings-power-charging-at = Po karikohet me { $power }
 settings-power-charging-until-full = Po karikohet, mbushet për { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Niveli i baterisë për kursimin e energjisë
 
 ## Keyboard backlight
 
-settings-power-keyboard = Tastiera
 settings-power-backlight = Ndriçimi i tastierës
 settings-power-backlight-off = Joaktiv
 settings-power-backlight-low = I ulët
@@ -366,12 +364,9 @@ settings-dictation-hold = Mbaj { $keys } për të diktuar
 settings-dictation-needs-shortcut = Joaktiv derisa të ketë një shkurtore
 settings-dictation-copilot-key = tastin Copilot
 settings-dictation-shortcut = Shkurtorja
-settings-dictation-shortcut-description = Mbaje për të folur, ose shtype për të dëgjuar derisa ta shtypësh sërish ose të ndalosh së foluri
 settings-dictation-shortcut-own = Shkurtorja ime
 settings-dictation-shortcut-another = Një shkurtore tjetër…
 settings-dictation-shortcut-off = Joaktiv
-settings-dictation-keys = Tastet
-settings-dictation-change = Ndrysho
 settings-dictation-language = Gjuha
 settings-dictation-language-automatic = Automatike
 settings-dictation-language-automatic-current = Automatike ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Automatik
 settings-dictation-engine-description = { $engine } njeh gjuhën { $language }
 settings-dictation-engine-graphics-card = { $engine } njeh gjuhën { $language } në kartën grafike
 settings-dictation-models = Modelet e të folurit
-settings-dictation-models-description = Modelet shkarkohen një herë dhe mbahen në këtë kompjuter.
 settings-dictation-credits = Meritat
 settings-dictation-credit = { $credit }. Licencuar sipas { $licence }.
 settings-dictation-learn-more = Mëso më shumë

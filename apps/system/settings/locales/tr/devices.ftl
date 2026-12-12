@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Tuş sesleri
 
 ## Power and battery
 
-settings-power-battery = Pil
 settings-power-charging = Şarj oluyor
 settings-power-charging-at = { $power } ile şarj oluyor
 settings-power-charging-until-full = Şarj oluyor, { $time } içinde dolacak
@@ -194,7 +193,6 @@ settings-power-saver-level = Güç tasarrufu için pil düzeyi
 
 ## Keyboard backlight
 
-settings-power-keyboard = Klavye
 settings-power-backlight = Klavye aydınlatması
 settings-power-backlight-off = Kapalı
 settings-power-backlight-low = Düşük
@@ -366,12 +364,9 @@ settings-dictation-hold = Dikte için basılı tutun: { $keys }
 settings-dictation-needs-shortcut = Bir kısayol atanana kadar kapalı
 settings-dictation-copilot-key = Copilot tuşu
 settings-dictation-shortcut = Kısayol
-settings-dictation-shortcut-description = Konuşmak için basılı tutun ya da basın; yeniden basana ya da konuşmayı bırakana kadar dinler
 settings-dictation-shortcut-own = Kendi kısayolum
 settings-dictation-shortcut-another = Başka bir kısayol…
 settings-dictation-shortcut-off = Kapalı
-settings-dictation-keys = Tuşlar
-settings-dictation-change = Değiştir
 settings-dictation-language = Dil
 settings-dictation-language-automatic = Otomatik
 settings-dictation-language-automatic-current = Otomatik ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Otomatik
 settings-dictation-engine-description = { $language } için { $engine } kullanılır
 settings-dictation-engine-graphics-card = { $language } için ekran kartında { $engine } kullanılır
 settings-dictation-models = Konuşma modelleri
-settings-dictation-models-description = Modeller bir kez indirilir ve bu bilgisayarda saklanır.
 settings-dictation-credits = Emeği geçenler
 settings-dictation-credit = { $credit }. Lisans: { $licence }.
 settings-dictation-learn-more = Daha fazla bilgi

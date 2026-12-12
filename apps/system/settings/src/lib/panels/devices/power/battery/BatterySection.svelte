@@ -1,7 +1,12 @@
 <script lang="ts">
+	import BatteryMedium from '@luft/symbols/icons/battery-medium';
 	import { i18n, t } from '@luft/i18n';
-	import { Row, Section, Switch } from '@luft/ui';
 	import type { Battery } from '#lib/bindings.js';
+	import BigValue from '#lib/components/cards/BigValue.svelte';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Meter from '#lib/components/cards/Meter.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { percent } from '#lib/format.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import ChargeLimit from './ChargeLimit.svelte';
@@ -11,7 +16,7 @@
 
 	const desktop = useSettings<{ 'show-battery-percentage': boolean }>('org.gnome.desktop.interface', ['show-battery-percentage']);
 
-	let health = $derived(battery.capacity ? battery.capacity.full / battery.capacity.design : null);
+	let health = $derived(battery.capacity ? Math.min(battery.capacity.full / battery.capacity.design, 1) : null);
 	let wear = $derived(
 		[
 			battery.capacity && t('settings-power-capacity', { full: wattHours(battery.capacity.full), design: wattHours(battery.capacity.design) }),
@@ -28,22 +33,26 @@
 	}
 </script>
 
-<Section title={t('settings-power-battery')}>
+<Dash>
 	{#if wear}
-		<Row title={t('settings-power-health')} description={wear}>
-			{#if health !== null}
-				<span class="tabular-nums">{percent(Math.min(health, 1))}</span>
-			{/if}
-		</Row>
+		<Card title={t('settings-power-health')} span={6}>
+			<div class="flex items-end gap-5">
+				{#if health !== null}
+					<BigValue value={percent(health)} />
+				{/if}
+				<span class="min-w-0 flex-1 truncate pb-1 text-[13px] text-[var(--text-muted)]">{wear}</span>
+			</div>
+			{#if health !== null}<Meter level={health} />{/if}
+		</Card>
 	{/if}
-	<Row title={t('settings-power-show-percentage')} description={t('settings-power-show-percentage-description')}>
-		<Switch
-			label={t('settings-power-show-percentage')}
-			checked={desktop.values['show-battery-percentage'] ?? false}
-			onchange={(on) => desktop.set('show-battery-percentage', on)}
-		/>
-	</Row>
+	<ToggleTile
+		title={t('settings-power-show-percentage')}
+		description={t('settings-power-show-percentage-description')}
+		icon={BatteryMedium}
+		checked={desktop.values['show-battery-percentage'] ?? false}
+		onchange={(on) => desktop.set('show-battery-percentage', on)}
+	/>
 	{#if battery.limit}
 		<ChargeLimit limit={battery.limit} />
 	{/if}
-</Section>
+</Dash>

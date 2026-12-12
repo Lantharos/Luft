@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Tangentljud
 
 ## Power and battery
 
-settings-power-battery = Batteri
 settings-power-charging = Laddas
 settings-power-charging-at = Laddas med { $power }
 settings-power-charging-until-full = Laddas, fulladdat om { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Batterinivå för energisparläge
 
 ## Keyboard backlight
 
-settings-power-keyboard = Tangentbord
 settings-power-backlight = Tangentbordsbelysning
 settings-power-backlight-off = Av
 settings-power-backlight-low = Låg
@@ -366,12 +364,9 @@ settings-dictation-hold = Håll ned { $keys } för att diktera
 settings-dictation-needs-shortcut = Av tills ett kortkommando har valts
 settings-dictation-copilot-key = Copilot-tangenten
 settings-dictation-shortcut = Kortkommando
-settings-dictation-shortcut-description = Håll ned det och prata, eller tryck på det för att lyssna tills du trycker igen eller slutar prata
 settings-dictation-shortcut-own = Eget kortkommando
 settings-dictation-shortcut-another = Ett annat kortkommando …
 settings-dictation-shortcut-off = Av
-settings-dictation-keys = Tangenter
-settings-dictation-change = Ändra
 settings-dictation-language = Språk
 settings-dictation-language-automatic = Automatiskt
 settings-dictation-language-automatic-current = Automatiskt ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Automatiskt
 settings-dictation-engine-description = { $engine } känner igen { $language }
 settings-dictation-engine-graphics-card = { $engine } känner igen { $language } på grafikkortet
 settings-dictation-models = Talmodeller
-settings-dictation-models-description = Modellerna hämtas en gång och sparas på den här datorn.
 settings-dictation-credits = Erkännanden
 settings-dictation-credit = { $credit }. Licensierad under { $licence }.
 settings-dictation-learn-more = Läs mer

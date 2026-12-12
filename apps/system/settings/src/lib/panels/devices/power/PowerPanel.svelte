@@ -8,30 +8,20 @@
 	import type { PowerState } from '#lib/bindings.js';
 	import { percent } from '#lib/format.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
-	import { policy } from '#lib/state/policy.svelte.js';
 	import MoreButton from '#lib/components/tiles/MoreButton.svelte';
 	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import BatteryHero from './battery/BatteryHero.svelte';
 	import BatterySection from './battery/BatterySection.svelte';
 	import DevicesSection from './DevicesSection.svelte';
-	import { durationOptions } from './format';
 	import KeyboardSection from './KeyboardSection.svelte';
+	import SleepCards from './SleepCards.svelte';
 
 	type Power = {
 		'idle-dim': boolean;
-		'sleep-inactive-ac-type': string;
-		'sleep-inactive-ac-timeout': number;
-		'sleep-inactive-battery-type': string;
-		'sleep-inactive-battery-timeout': number;
 		'power-button-action': string;
 		'power-saver-profile-on-low-battery': boolean;
 		'power-saver-battery-level': number;
 	};
-	type Source = 'ac' | 'battery';
-
-	const MINUTE = 60;
-	const SCREEN_DELAYS = [1, 2, 3, 5, 10, 15].map((minutes) => minutes * MINUTE);
-	const SUSPEND_DELAYS = [15, 20, 30, 45, 60, 90, 120].map((minutes) => minutes * MINUTE);
 	const PROFILES = [
 		{ value: 'power-saver', label: 'settings-power-profile-saver', icon: Leaf },
 		{ value: 'balanced', label: 'settings-power-profile-balanced', icon: Gauge },
@@ -41,13 +31,8 @@
 	const LAP = 'lap-detected';
 	const HOT = 'high-operating-temperature';
 
-	const session = useSettings<{ 'idle-delay': number }>('org.gnome.desktop.session', ['idle-delay']);
 	const power = useSettings<Power>('com.lantharos.kestrel.power', [
 		'idle-dim',
-		'sleep-inactive-ac-type',
-		'sleep-inactive-ac-timeout',
-		'sleep-inactive-battery-type',
-		'sleep-inactive-battery-timeout',
 		'power-button-action',
 		'power-saver-profile-on-low-battery',
 		'power-saver-battery-level'
@@ -92,20 +77,6 @@
 			state.profiles.active = previous;
 		}
 	}
-
-	const suspendKeys = (source: Source) => [`sleep-inactive-${source}-type`, `sleep-inactive-${source}-timeout`] as const;
-
-	function suspendDelay(source: Source) {
-		const [type, timeout] = suspendKeys(source);
-		return power.values[type] === 'nothing' ? 0 : (power.values[timeout] ?? 0);
-	}
-
-	async function setSuspendDelay(source: Source, seconds: number) {
-		const [type, timeout] = suspendKeys(source);
-		if (seconds === 0) return power.set(type, 'nothing');
-		await power.set(timeout, seconds);
-		await power.set(type, 'suspend');
-	}
 </script>
 
 {#if state?.battery}
@@ -132,34 +103,7 @@
 	<DevicesSection devices={state.devices} />
 {/if}
 
-<Section>
-	<Row title={t('settings-power-screen-off')} locked={policy.current?.['screen-lock']['screen-off'] != null}>
-		<Select
-			label={t('settings-power-screen-off')}
-			options={durationOptions(SCREEN_DELAYS, session.values['idle-delay'] ?? 0)}
-			value={session.values['idle-delay'] ?? 0}
-			onchange={(seconds) => session.set('idle-delay', seconds)}
-		/>
-	</Row>
-	<Row title={state?.battery ? t('settings-power-suspend-plugged-in') : t('settings-power-suspend-inactive')}>
-		<Select
-			label={state?.battery ? t('settings-power-suspend-plugged-in') : t('settings-power-suspend-inactive')}
-			options={durationOptions(SUSPEND_DELAYS, suspendDelay('ac'))}
-			value={suspendDelay('ac')}
-			onchange={(seconds) => setSuspendDelay('ac', seconds)}
-		/>
-	</Row>
-	{#if state?.battery}
-		<Row title={t('settings-power-suspend-battery')}>
-			<Select
-				label={t('settings-power-suspend-battery')}
-				options={durationOptions(SUSPEND_DELAYS, suspendDelay('battery'))}
-				value={suspendDelay('battery')}
-				onchange={(seconds) => setSuspendDelay('battery', seconds)}
-			/>
-		</Row>
-	{/if}
-</Section>
+<SleepCards battery={Boolean(state?.battery)} />
 
 {#if state?.keyboard}
 	<KeyboardSection keyboard={state.keyboard} />

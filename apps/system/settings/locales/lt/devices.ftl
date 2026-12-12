@@ -108,7 +108,6 @@ settings-sound-kind-keyboard = Klavišų paspaudimai
 
 ## Power and battery
 
-settings-power-battery = Akumuliatorius
 settings-power-charging = Įkraunama
 settings-power-charging-at = Įkraunama, galia { $power }
 settings-power-charging-until-full = Įkraunama, iki visiško įkrovimo liko { $time }
@@ -206,7 +205,6 @@ settings-power-saver-level = Akumuliatoriaus lygis energijos taupymui
 
 ## Keyboard backlight
 
-settings-power-keyboard = Klaviatūra
 settings-power-backlight = Klaviatūros apšvietimas
 settings-power-backlight-off = Išjungtas
 settings-power-backlight-low = Silpnas
@@ -378,12 +376,9 @@ settings-dictation-hold = Diktuokite laikydami { $keys }
 settings-dictation-needs-shortcut = Išjungta, kol nepriskirtas spartusis klavišas
 settings-dictation-copilot-key = Copilot klavišą
 settings-dictation-shortcut = Spartusis klavišas
-settings-dictation-shortcut-description = Laikykite jį ir kalbėkite arba paspauskite, ir bus klausoma, kol paspausite dar kartą ar nustosite kalbėti
 settings-dictation-shortcut-own = Mano spartusis klavišas
 settings-dictation-shortcut-another = Kitas spartusis klavišas…
 settings-dictation-shortcut-off = Išjungta
-settings-dictation-keys = Klavišai
-settings-dictation-change = Keisti
 settings-dictation-language = Kalba
 settings-dictation-language-automatic = Automatiškai
 settings-dictation-language-automatic-current = Automatiškai ({ $language })
@@ -394,7 +389,6 @@ settings-dictation-engine-automatic = Automatiškai
 settings-dictation-engine-description = { $engine } atpažįsta šią kalbą: { $language }
 settings-dictation-engine-graphics-card = { $engine } vaizdo plokšte atpažįsta šią kalbą: { $language }
 settings-dictation-models = Kalbos modeliai
-settings-dictation-models-description = Modeliai atsisiunčiami vieną kartą ir laikomi šiame kompiuteryje.
 settings-dictation-credits = Autoriai
 settings-dictation-credit = { $credit }. Licencija: { $licence }.
 settings-dictation-learn-more = Sužinoti daugiau

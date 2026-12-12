@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Звук на клавишите
 
 ## Power and battery
 
-settings-power-battery = Батерия
 settings-power-charging = Зарежда се
 settings-power-charging-at = Зарежда се с { $power }
 settings-power-charging-until-full = Зарежда се, пълна след { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Ниво на батерията за пестен�
 
 ## Keyboard backlight
 
-settings-power-keyboard = Клавиатура
 settings-power-backlight = Подсветка на клавиатурата
 settings-power-backlight-off = Изключена
 settings-power-backlight-low = Слаба
@@ -366,12 +364,9 @@ settings-dictation-hold = Задръжте { $keys } за диктовка
 settings-dictation-needs-shortcut = Изключена, докато няма клавишна комбинация
 settings-dictation-copilot-key = клавиша Copilot
 settings-dictation-shortcut = Клавишна комбинация
-settings-dictation-shortcut-description = Задръжте я, докато говорите, или я натиснете, за да слуша, докато не я натиснете отново или не спрете да говорите
 settings-dictation-shortcut-own = Моя комбинация
 settings-dictation-shortcut-another = Друга комбинация…
 settings-dictation-shortcut-off = Изключено
-settings-dictation-keys = Клавиши
-settings-dictation-change = Промени
 settings-dictation-language = Език
 settings-dictation-language-automatic = Автоматично
 settings-dictation-language-automatic-current = Автоматично ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Автоматично
 settings-dictation-engine-description = { $engine } разпознава { $language }
 settings-dictation-engine-graphics-card = { $engine } разпознава { $language } с видеокартата
 settings-dictation-models = Речеви модели
-settings-dictation-models-description = Моделите се изтеглят веднъж и се пазят на този компютър.
 settings-dictation-credits = Автори
 settings-dictation-credit = { $credit }. Лиценз: { $licence }.
 settings-dictation-learn-more = Научете повече

@@ -108,7 +108,6 @@ settings-sound-kind-keyboard = Нажатия клавиш
 
 ## Power and battery
 
-settings-power-battery = Батарея
 settings-power-charging = Заряжается
 settings-power-charging-at = Заряжается, { $power }
 settings-power-charging-until-full = Заряжается, до полной зарядки { $time }
@@ -206,7 +205,6 @@ settings-power-saver-level = Уровень заряда для энергосб
 
 ## Keyboard backlight
 
-settings-power-keyboard = Клавиатура
 settings-power-backlight = Подсветка клавиатуры
 settings-power-backlight-off = Отключена
 settings-power-backlight-low = Слабая
@@ -378,12 +376,9 @@ settings-dictation-hold = Удерживайте { $keys } для диктовк
 settings-dictation-needs-shortcut = Отключена, пока не задано сочетание клавиш
 settings-dictation-copilot-key = клавишу Copilot
 settings-dictation-shortcut = Сочетание клавиш
-settings-dictation-shortcut-description = Удерживайте его и говорите или нажмите, чтобы слушать, пока не нажмёте снова или не замолчите
 settings-dictation-shortcut-own = Своё сочетание
 settings-dictation-shortcut-another = Другое сочетание…
 settings-dictation-shortcut-off = Отключено
-settings-dictation-keys = Клавиши
-settings-dictation-change = Изменить
 settings-dictation-language = Язык
 settings-dictation-language-automatic = Автоматически
 settings-dictation-language-automatic-current = Автоматически ({ $language })
@@ -394,7 +389,6 @@ settings-dictation-engine-automatic = Автоматически
 settings-dictation-engine-description = { $engine } распознаёт язык «{ $language }»
 settings-dictation-engine-graphics-card = { $engine } распознаёт язык «{ $language }» на видеокарте
 settings-dictation-models = Речевые модели
-settings-dictation-models-description = Модели скачиваются один раз и хранятся на этом компьютере.
 settings-dictation-credits = Авторы
 settings-dictation-credit = { $credit }. Лицензия: { $licence }.
 settings-dictation-learn-more = Подробнее

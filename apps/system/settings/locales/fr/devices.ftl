@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Frappes au clavier
 
 ## Power and battery
 
-settings-power-battery = Batterie
 settings-power-charging = En charge
 settings-power-charging-at = En charge à { $power }
 settings-power-charging-until-full = En charge, pleine dans { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Niveau de batterie pour l’économie d’énergie
 
 ## Keyboard backlight
 
-settings-power-keyboard = Clavier
 settings-power-backlight = Rétroéclairage du clavier
 settings-power-backlight-off = Désactivé
 settings-power-backlight-low = Faible
@@ -366,12 +364,9 @@ settings-dictation-hold = Maintenez { $keys } pour dicter
 settings-dictation-needs-shortcut = Désactivée tant qu’aucun raccourci n’est défini
 settings-dictation-copilot-key = la touche Copilot
 settings-dictation-shortcut = Raccourci
-settings-dictation-shortcut-description = Maintenez-le pour parler, ou appuyez dessus pour que l’écoute continue jusqu’au prochain appui ou jusqu’à ce que vous cessiez de parler
 settings-dictation-shortcut-own = Mon propre raccourci
 settings-dictation-shortcut-another = Autre raccourci…
 settings-dictation-shortcut-off = Désactivé
-settings-dictation-keys = Touches
-settings-dictation-change = Changer
 settings-dictation-language = Langue
 settings-dictation-language-automatic = Automatique
 settings-dictation-language-automatic-current = Automatique ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Automatique
 settings-dictation-engine-description = Reconnaissance par { $engine } : { $language }
 settings-dictation-engine-graphics-card = Reconnaissance par { $engine } sur la carte graphique : { $language }
 settings-dictation-models = Modèles vocaux
-settings-dictation-models-description = Les modèles sont téléchargés une seule fois et conservés sur cet ordinateur.
 settings-dictation-credits = Crédits
 settings-dictation-credit = { $credit }. Sous licence { $licence }.
 settings-dictation-learn-more = En savoir plus

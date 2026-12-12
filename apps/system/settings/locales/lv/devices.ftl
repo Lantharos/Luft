@@ -107,7 +107,6 @@ settings-sound-kind-keyboard = Taustiņu skaņas
 
 ## Power and battery
 
-settings-power-battery = Akumulators
 settings-power-charging = Notiek uzlāde
 settings-power-charging-at = Notiek uzlāde, { $power }
 settings-power-charging-until-full = Notiek uzlāde, līdz pilnai uzlādei: { $time }
@@ -200,7 +199,6 @@ settings-power-saver-level = Akumulatora līmenis enerģijas taupīšanai
 
 ## Keyboard backlight
 
-settings-power-keyboard = Tastatūra
 settings-power-backlight = Tastatūras apgaismojums
 settings-power-backlight-off = Izslēgts
 settings-power-backlight-low = Vājš
@@ -372,12 +370,9 @@ settings-dictation-hold = Lai diktētu, turiet nospiestu { $keys }
 settings-dictation-needs-shortcut = Izslēgta, līdz tiks iestatīts īsinājumtaustiņš
 settings-dictation-copilot-key = Copilot taustiņu
 settings-dictation-shortcut = Īsinājumtaustiņš
-settings-dictation-shortcut-description = Turiet nospiestu, lai runātu, vai nospiediet, lai tiktu klausīts, līdz nospiedīsit vēlreiz vai beigsit runāt
 settings-dictation-shortcut-own = Mans īsinājumtaustiņš
 settings-dictation-shortcut-another = Cits īsinājumtaustiņš…
 settings-dictation-shortcut-off = Izslēgts
-settings-dictation-keys = Taustiņi
-settings-dictation-change = Mainīt
 settings-dictation-language = Valoda
 settings-dictation-language-automatic = Automātiski
 settings-dictation-language-automatic-current = Automātiski ({ $language })
@@ -388,7 +383,6 @@ settings-dictation-engine-automatic = Automātiski
 settings-dictation-engine-description = { $engine } atpazīst šo valodu: { $language }
 settings-dictation-engine-graphics-card = { $engine } atpazīst šo valodu, izmantojot videokarti: { $language }
 settings-dictation-models = Runas modeļi
-settings-dictation-models-description = Modeļi tiek lejupielādēti vienreiz un glabāti šajā datorā.
 settings-dictation-credits = Autori
 settings-dictation-credit = { $credit }. Licence: { $licence }.
 settings-dictation-learn-more = Uzzināt vairāk

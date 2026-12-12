@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Tastetryk
 
 ## Power and battery
 
-settings-power-battery = Batteri
 settings-power-charging = Oplader
 settings-power-charging-at = Oplader med { $power }
 settings-power-charging-until-full = Oplader, fuldt opladet om { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Batteriniveau for strømbesparelse
 
 ## Keyboard backlight
 
-settings-power-keyboard = Tastatur
 settings-power-backlight = Tastaturbelysning
 settings-power-backlight-off = Fra
 settings-power-backlight-low = Lav
@@ -366,12 +364,9 @@ settings-dictation-hold = Hold { $keys } nede for at diktere
 settings-dictation-needs-shortcut = Fra, indtil der er valgt en genvej
 settings-dictation-copilot-key = Copilot-tasten
 settings-dictation-shortcut = Genvej
-settings-dictation-shortcut-description = Hold den nede for at tale, eller tryk på den for at lytte, indtil du trykker igen eller holder op med at tale
 settings-dictation-shortcut-own = Min egen genvej
 settings-dictation-shortcut-another = En anden genvej…
 settings-dictation-shortcut-off = Fra
-settings-dictation-keys = Taster
-settings-dictation-change = Skift
 settings-dictation-language = Sprog
 settings-dictation-language-automatic = Automatisk
 settings-dictation-language-automatic-current = Automatisk ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Automatisk
 settings-dictation-engine-description = { $engine } genkender { $language }
 settings-dictation-engine-graphics-card = { $engine } genkender { $language } på grafikkortet
 settings-dictation-models = Talemodeller
-settings-dictation-models-description = Modellerne hentes én gang og gemmes på denne computer.
 settings-dictation-credits = Tak til
 settings-dictation-credit = { $credit }. Licenseret under { $licence }.
 settings-dictation-learn-more = Få mere at vide

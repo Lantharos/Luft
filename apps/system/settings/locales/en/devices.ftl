@@ -182,7 +182,6 @@ settings-sound-name-space-key = Space bar
 
 ## Power and battery
 
-settings-power-battery = Battery
 settings-power-charging = Charging
 # $power is already formatted, such as "45 W"
 settings-power-charging-at = Charging at { $power }
@@ -287,7 +286,6 @@ settings-power-saver-level = Battery level for power saver
 
 ## Keyboard backlight
 
-settings-power-keyboard = Keyboard
 settings-power-backlight = Keyboard backlight
 settings-power-backlight-off = Off
 settings-power-backlight-low = Low
@@ -489,13 +487,9 @@ settings-dictation-needs-shortcut = Off until it has a shortcut
 # Used inside "Hold { $keys } to dictate"
 settings-dictation-copilot-key = the Copilot key
 settings-dictation-shortcut = Shortcut
-settings-dictation-shortcut-description = Hold it to talk, or press it to listen until you press it again or stop talking
 settings-dictation-shortcut-own = My own shortcut
 settings-dictation-shortcut-another = Another shortcut…
 settings-dictation-shortcut-off = Off
-settings-dictation-keys = Keys
-# Button: record a different shortcut
-settings-dictation-change = Change
 settings-dictation-language = Language
 settings-dictation-language-automatic = Automatic
 # $language is the language picked automatically, such as "English"
@@ -510,7 +504,6 @@ settings-dictation-engine-description = { $engine } recognizes { $language }
 # $engine is a speech recognizer's name (Whisper). $language is a language name.
 settings-dictation-engine-graphics-card = { $engine } recognizes { $language } on the graphics card
 settings-dictation-models = Speech models
-settings-dictation-models-description = Models are downloaded once and kept on this computer.
 settings-dictation-credits = Credits
 # $credit names who made the model. $licence is a licence name, such as "Apache 2.0".
 settings-dictation-credit = { $credit }. Licensed under { $licence }.

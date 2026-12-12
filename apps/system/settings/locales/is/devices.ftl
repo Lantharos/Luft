@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Lyklaborðshljóð
 
 ## Power and battery
 
-settings-power-battery = Rafhlaða
 settings-power-charging = Í hleðslu
 settings-power-charging-at = Í hleðslu, { $power }
 settings-power-charging-until-full = Í hleðslu, fullhlaðin eftir { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Hleðsla rafhlöðu fyrir orkusparnað
 
 ## Keyboard backlight
 
-settings-power-keyboard = Lyklaborð
 settings-power-backlight = Baklýsing lyklaborðs
 settings-power-backlight-off = Slökkt
 settings-power-backlight-low = Lítil
@@ -366,12 +364,9 @@ settings-dictation-hold = Haltu { $keys } inni til að tala inn texta
 settings-dictation-needs-shortcut = Slökkt þar til flýtilykill er valinn
 settings-dictation-copilot-key = Copilot-lyklinum
 settings-dictation-shortcut = Flýtilykill
-settings-dictation-shortcut-description = Haltu honum inni til að tala, eða ýttu á hann til að hlusta þar til þú ýtir aftur eða hættir að tala
 settings-dictation-shortcut-own = Eigin flýtilykill
 settings-dictation-shortcut-another = Annar flýtilykill…
 settings-dictation-shortcut-off = Slökkt
-settings-dictation-keys = Lyklar
-settings-dictation-change = Breyta
 settings-dictation-language = Tungumál
 settings-dictation-language-automatic = Sjálfvirkt
 settings-dictation-language-automatic-current = Sjálfvirkt ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Sjálfvirkt
 settings-dictation-engine-description = Talgreining með { $engine } – { $language }
 settings-dictation-engine-graphics-card = Talgreining með { $engine } á skjákortinu – { $language }
 settings-dictation-models = Talmálslíkön
-settings-dictation-models-description = Líkön eru sótt einu sinni og geymd á þessari tölvu.
 settings-dictation-credits = Höfundar
 settings-dictation-credit = { $credit }. Leyfi: { $licence }.
 settings-dictation-learn-more = Nánar

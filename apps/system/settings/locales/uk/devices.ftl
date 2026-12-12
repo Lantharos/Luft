@@ -108,7 +108,6 @@ settings-sound-kind-keyboard = Натискання клавіш
 
 ## Power and battery
 
-settings-power-battery = Акумулятор
 settings-power-charging = Заряджання
 settings-power-charging-at = Заряджання, { $power }
 settings-power-charging-until-full = Заряджання, до повного заряду: { $time }
@@ -206,7 +205,6 @@ settings-power-saver-level = Рівень заряду для енергозбе
 
 ## Keyboard backlight
 
-settings-power-keyboard = Клавіатура
 settings-power-backlight = Підсвічування клавіатури
 settings-power-backlight-off = Вимкнено
 settings-power-backlight-low = Слабке
@@ -378,12 +376,9 @@ settings-dictation-hold = Утримуйте { $keys }, щоб диктуват�
 settings-dictation-needs-shortcut = Вимкнено, доки не задано сполучення клавіш
 settings-dictation-copilot-key = клавішу Copilot
 settings-dictation-shortcut = Сполучення клавіш
-settings-dictation-shortcut-description = Утримуйте його, щоб говорити, або натисніть, щоб система слухала, доки ви не натиснете його знову чи не замовкнете
 settings-dictation-shortcut-own = Власне сполучення
 settings-dictation-shortcut-another = Інше сполучення…
 settings-dictation-shortcut-off = Вимкнено
-settings-dictation-keys = Клавіші
-settings-dictation-change = Змінити
 settings-dictation-language = Мова
 settings-dictation-language-automatic = Автоматично
 settings-dictation-language-automatic-current = Автоматично ({ $language })
@@ -394,7 +389,6 @@ settings-dictation-engine-automatic = Автоматично
 settings-dictation-engine-description = { $engine } розпізнає мову «{ $language }»
 settings-dictation-engine-graphics-card = { $engine } розпізнає мову «{ $language }» на відеокарті
 settings-dictation-models = Мовні моделі
-settings-dictation-models-description = Моделі завантажуються один раз і зберігаються на цьому комп’ютері.
 settings-dictation-credits = Подяки
 settings-dictation-credit = { $credit }. Ліцензія: { $licence }.
 settings-dictation-learn-more = Докладніше

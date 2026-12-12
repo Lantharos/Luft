@@ -109,7 +109,6 @@ settings-sound-kind-keyboard = Ħoss tat-tastiera
 
 ## Power and battery
 
-settings-power-battery = Batterija
 settings-power-charging = Qed tiċċarġja
 settings-power-charging-at = Qed tiċċarġja b’{ $power }
 settings-power-charging-until-full = Qed tiċċarġja, tkun mimlija wara { $time }
@@ -212,7 +211,6 @@ settings-power-saver-level = Livell tal-batterija għall-iffrankar tal-enerġija
 
 ## Keyboard backlight
 
-settings-power-keyboard = Tastiera
 settings-power-backlight = Dawl tat-tastiera
 settings-power-backlight-off = Mitfi
 settings-power-backlight-low = Baxx
@@ -384,12 +382,9 @@ settings-dictation-hold = Żomm { $keys } biex tiddetta
 settings-dictation-needs-shortcut = Mitfija sakemm ikollha shortcut
 settings-dictation-copilot-key = it-tast Copilot
 settings-dictation-shortcut = Shortcut
-settings-dictation-shortcut-description = Żommu biex titkellem, jew agħfsu biex jibqa’ jisma’ sakemm terġa’ tagħfsu jew tieqaf titkellem
 settings-dictation-shortcut-own = Shortcut tiegħi
 settings-dictation-shortcut-another = Shortcut ieħor…
 settings-dictation-shortcut-off = Mitfija
-settings-dictation-keys = Tasti
-settings-dictation-change = Ibdel
 settings-dictation-language = Lingwa
 settings-dictation-language-automatic = Awtomatika
 settings-dictation-language-automatic-current = Awtomatika ({ $language })
@@ -400,7 +395,6 @@ settings-dictation-engine-automatic = Awtomatiku
 settings-dictation-engine-description = { $engine } jagħraf { $language }
 settings-dictation-engine-graphics-card = { $engine } jagħraf { $language } fuq il-karta grafika
 settings-dictation-models = Mudelli tad-diskors
-settings-dictation-models-description = Il-mudelli jitniżżlu darba u jinżammu f’dan il-kompjuter.
 settings-dictation-credits = Krediti
 settings-dictation-credit = { $credit }. Liċenzjat taħt { $licence }.
 settings-dictation-learn-more = Aktar informazzjoni

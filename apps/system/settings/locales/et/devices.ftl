@@ -107,7 +107,6 @@ settings-sound-kind-keyboard = Klahvivajutused
 
 ## Power and battery
 
-settings-power-battery = Aku
 settings-power-charging = Laadimine
 settings-power-charging-at = Laadimine, { $power }
 settings-power-charging-until-full = Laadimine, täislaadimiseni { $time }
@@ -199,7 +198,6 @@ settings-power-saver-level = Energiasäästu akutase
 
 ## Keyboard backlight
 
-settings-power-keyboard = Klaviatuur
 settings-power-backlight = Klaviatuuri taustvalgustus
 settings-power-backlight-off = Väljas
 settings-power-backlight-low = Madal
@@ -371,12 +369,9 @@ settings-dictation-hold = Dikteerimiseks hoia all { $keys }
 settings-dictation-needs-shortcut = Väljas, kuni sellele on määratud kiirklahv
 settings-dictation-copilot-key = Copiloti klahv
 settings-dictation-shortcut = Kiirklahv
-settings-dictation-shortcut-description = Hoia seda rääkimise ajal all või vajuta, et kuulamine kestaks, kuni vajutad uuesti või lõpetad rääkimise
 settings-dictation-shortcut-own = Minu oma kiirklahv
 settings-dictation-shortcut-another = Muu kiirklahv…
 settings-dictation-shortcut-off = Väljas
-settings-dictation-keys = Klahvid
-settings-dictation-change = Muuda
 settings-dictation-language = Keel
 settings-dictation-language-automatic = Automaatne
 settings-dictation-language-automatic-current = Automaatne ({ $language })
@@ -387,7 +382,6 @@ settings-dictation-engine-automatic = Automaatne
 settings-dictation-engine-description = { $engine }, keel: { $language }
 settings-dictation-engine-graphics-card = { $engine } graafikakaardil, keel: { $language }
 settings-dictation-models = Kõnemudelid
-settings-dictation-models-description = Mudelid laaditakse alla üks kord ja hoitakse selles arvutis.
 settings-dictation-credits = Tänuavaldused
 settings-dictation-credit = { $credit }. Litsents: { $licence }.
 settings-dictation-learn-more = Lisateave

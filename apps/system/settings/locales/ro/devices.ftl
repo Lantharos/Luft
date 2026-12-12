@@ -107,7 +107,6 @@ settings-sound-kind-keyboard = Atingeri de taste
 
 ## Power and battery
 
-settings-power-battery = Baterie
 settings-power-charging = Se încarcă
 settings-power-charging-at = Se încarcă la { $power }
 settings-power-charging-until-full = Se încarcă, plină în { $time }
@@ -200,7 +199,6 @@ settings-power-saver-level = Nivelul bateriei pentru economisirea energiei
 
 ## Keyboard backlight
 
-settings-power-keyboard = Tastatură
 settings-power-backlight = Iluminarea tastaturii
 settings-power-backlight-off = Dezactivată
 settings-power-backlight-low = Redusă
@@ -372,12 +370,9 @@ settings-dictation-hold = Țineți apăsat { $keys } pentru dictare
 settings-dictation-needs-shortcut = Dezactivată până când are o comandă rapidă
 settings-dictation-copilot-key = tasta Copilot
 settings-dictation-shortcut = Comandă rapidă
-settings-dictation-shortcut-description = Țineți-o apăsată ca să vorbiți sau apăsați-o ca să ascultați până când o apăsați din nou sau nu mai vorbiți
 settings-dictation-shortcut-own = Comandă rapidă proprie
 settings-dictation-shortcut-another = Altă comandă rapidă…
 settings-dictation-shortcut-off = Dezactivată
-settings-dictation-keys = Taste
-settings-dictation-change = Schimbă
 settings-dictation-language = Limbă
 settings-dictation-language-automatic = Automat
 settings-dictation-language-automatic-current = Automat ({ $language })
@@ -388,7 +383,6 @@ settings-dictation-engine-automatic = Automat
 settings-dictation-engine-description = { $engine } recunoaște limba { $language }
 settings-dictation-engine-graphics-card = { $engine } recunoaște limba { $language } pe placa video
 settings-dictation-models = Modele de vorbire
-settings-dictation-models-description = Modelele se descarcă o singură dată și rămân pe acest computer.
 settings-dictation-credits = Mulțumiri
 settings-dictation-credit = { $credit }. Licență: { $licence }.
 settings-dictation-learn-more = Aflați mai multe

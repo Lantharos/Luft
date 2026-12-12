@@ -1,20 +1,24 @@
 <script lang="ts">
+	import Mic from '@luft/symbols/icons/mic';
 	import { i18n, t } from '@luft/i18n';
 	import { onDestroy } from 'svelte';
 	import { Row, Section, Select, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Model, Overview } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import StateHero from '#lib/components/cards/StateHero.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { hardware } from '#lib/state/hardware.svelte.js';
-	import { canonical, labels } from '../shortcuts/keys/accelerator';
-	import Keys from '../shortcuts/keys/Keys.svelte';
+	import { labels } from '../shortcuts/keys/accelerator';
 	import type { Binding, ShortcutStore } from '../shortcuts/store.svelte';
-	import ModelRow from './ModelRow.svelte';
+	import ModelCard from './ModelCard.svelte';
+	import ShortcutTiles from './ShortcutTiles.svelte';
 	import { openHomepage, type EngineChoice } from './api';
 
 	type Dictation = { enabled: boolean; language: string; engine: EngineChoice };
-	type ShortcutChoice = 'chord' | 'custom' | 'off';
 
 	interface Props {
 		store: ShortcutStore;
@@ -23,8 +27,6 @@
 	}
 
 	let { store, onrecord, onclose }: Props = $props();
-
-	const SUPER_ALT = '<Super><Alt>';
 
 	const ENGINE_NAMES = { parakeet: 'Parakeet', whisper: 'Whisper' };
 
@@ -38,21 +40,13 @@
 	let enabled = $derived(settings.values.enabled ?? false);
 	let binding = $derived(store.find('com.lantharos.kestrel.keybindings', 'dictate'));
 	let accelerators = $derived(binding?.accelerators ?? []);
-	let shortcut = $derived<ShortcutChoice>(
-		!accelerators.length ? 'off' : accelerators.length === 1 && canonical(accelerators[0]) === canonical(SUPER_ALT) ? 'chord' : 'custom'
-	);
-	let shortcutOptions = $derived<{ value: ShortcutChoice; label: string }[]>([
-		{ value: 'chord', label: labels(SUPER_ALT).join(' + ') },
-		{ value: 'custom', label: shortcut === 'custom' ? t('settings-dictation-shortcut-own') : t('settings-dictation-shortcut-another') },
-		{ value: 'off', label: t('settings-dictation-shortcut-off') }
-	]);
 	let engines = $derived<{ value: EngineChoice; label: string }[]>([
 		{ value: 'automatic', label: t('settings-dictation-engine-automatic') },
 		{ value: 'parakeet', label: ENGINE_NAMES.parakeet },
 		{ value: 'whisper', label: ENGINE_NAMES.whisper }
 	]);
 	let ways = $derived([
-		...(shortcut === 'off' ? [] : accelerators.map((accelerator) => labels(accelerator).join('+'))),
+		...accelerators.map((accelerator) => labels(accelerator).join('+')),
 		...(hardware.present?.copilotKey && (copilotKey.values.hold ?? true) ? [t('settings-dictation-copilot-key')] : [])
 	]);
 	let holdWith = $derived(new Intl.ListFormat(i18n.formats, { type: 'disjunction' }).format(ways));
@@ -91,13 +85,6 @@
 		}
 	}
 
-	async function pickShortcut(choice: ShortcutChoice) {
-		if (!binding) return;
-		if (choice === 'custom') onrecord(binding);
-		else await store.assign(binding, choice === 'chord' ? [SUPER_ALT] : []);
-	}
-
-
 	const stop = events.dictationChanged((next) => (info = next));
 	onDestroy(stop);
 
@@ -111,62 +98,46 @@
 </script>
 
 <SubPage title={t('settings-dictation-title')} {onclose}>
-	<Section>
-		<Row
-			title={t('settings-dictation-title')}
-			description={unavailable
-				? t('settings-dictation-not-installed')
-				: holdWith
-					? t('settings-dictation-hold', { keys: holdWith })
-					: t('settings-dictation-needs-shortcut')}
-			disabled={unavailable}
-		>
+	<StateHero
+		title={unavailable ? t('settings-dictation-not-installed') : holdWith ? t('settings-dictation-hold', { keys: holdWith }) : t('settings-dictation-needs-shortcut')}
+		icon={Mic}
+		tint="devices"
+	>
+		{#snippet trailing()}
 			<Switch label={t('settings-dictation-title')} checked={enabled} disabled={unavailable} onchange={(on) => settings.set('enabled', on)} />
-		</Row>
+		{/snippet}
 		{#if missing && !unavailable}
-			<ModelRow model={missing} />
+			<ModelCard model={missing} flat />
 		{/if}
-	</Section>
+	</StateHero>
 
-	<Section>
-		<Row title={t('settings-dictation-shortcut')} description={t('settings-dictation-shortcut-description')}>
-			<Select label={t('settings-dictation-shortcut')} options={shortcutOptions} value={shortcut} disabled={!binding} onchange={pickShortcut} />
-		</Row>
-		{#if shortcut === 'custom' && binding}
-			{@const own = binding}
-			<Row title={t('settings-dictation-keys')}>
-				<span class="flex items-center gap-3">
-					<Keys {accelerators} />
-					<button type="button" class="button" onclick={() => onrecord(own)}>{t('settings-dictation-change')}</button>
-				</span>
-			</Row>
-		{/if}
-	</Section>
+	<ShortcutTiles {store} {binding} {onrecord} />
 
 	{#if info}
 		{@const current = info}
-		<Section title={t('settings-dictation-language')}>
-			<Row
-				title={t('settings-dictation-language')}
-				description={available
-					? t('settings-dictation-language-description')
-					: t('settings-dictation-language-unavailable', { language: spoken?.name ?? '' })}
-			>
+		<Dash>
+			<Card title={t('settings-dictation-language')}>
 				<Select label={t('settings-dictation-language')} options={languages} value={settings.values.language ?? ''} onchange={(code) => settings.set('language', code)} />
-			</Row>
+				<span class="text-[12.5px]" class:text-[var(--danger)]={!available} class:text-[var(--text-muted)]={available}>
+					{available ? t('settings-dictation-language-description') : t('settings-dictation-language-unavailable', { language: spoken?.name ?? '' })}
+				</span>
+			</Card>
 			{#if usable.length > 1}
-				<Row title={t('settings-dictation-engine')} description={describeEngine()}>
+				<Card title={t('settings-dictation-engine')}>
 					<Select label={t('settings-dictation-engine')} options={engines} value={settings.values.engine ?? 'automatic'} onchange={(engine) => settings.set('engine', engine)} />
-				</Row>
+					<span class="text-[12.5px] text-[var(--text-muted)]">{describeEngine()}</span>
+				</Card>
 			{/if}
-		</Section>
+		</Dash>
 
 		{#if downloaded.length}
-			<Section title={t('settings-dictation-models')} description={t('settings-dictation-models-description')}>
-				{#each downloaded as model (model.id)}
-					<ModelRow {model} removable />
-				{/each}
-			</Section>
+			<Group title={t('settings-dictation-models')}>
+				<Dash>
+					{#each downloaded as model (model.id)}
+						<ModelCard {model} removable />
+					{/each}
+				</Dash>
+			</Group>
 		{/if}
 
 		<Section title={t('settings-dictation-credits')}>

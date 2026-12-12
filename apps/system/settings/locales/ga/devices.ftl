@@ -109,7 +109,6 @@ settings-sound-kind-keyboard = Tapanna méarchláir
 
 ## Power and battery
 
-settings-power-battery = Ceallra
 settings-power-charging = Á luchtú
 settings-power-charging-at = Á luchtú ag { $power }
 settings-power-charging-until-full = Á luchtú, lán i gceann { $time }
@@ -212,7 +211,6 @@ settings-power-saver-level = Leibhéal ceallra don choigilteoir cumhachta
 
 ## Keyboard backlight
 
-settings-power-keyboard = Méarchlár
 settings-power-backlight = Cúlsolas méarchláir
 settings-power-backlight-off = As
 settings-power-backlight-low = Íseal
@@ -384,12 +382,9 @@ settings-dictation-hold = Coinnigh { $keys } síos chun deachtú
 settings-dictation-needs-shortcut = As go dtí go mbíonn aicearra aige
 settings-dictation-copilot-key = an eochair Copilot
 settings-dictation-shortcut = Aicearra
-settings-dictation-shortcut-description = Coinnigh síos é chun labhairt, nó brúigh é chun éisteacht go dtí go mbrúnn tú arís é nó go stopann tú ag caint
 settings-dictation-shortcut-own = M’aicearra féin
 settings-dictation-shortcut-another = Aicearra eile…
 settings-dictation-shortcut-off = As
-settings-dictation-keys = Eochracha
-settings-dictation-change = Athraigh
 settings-dictation-language = Teanga
 settings-dictation-language-automatic = Uathoibríoch
 settings-dictation-language-automatic-current = Uathoibríoch ({ $language })
@@ -400,7 +395,6 @@ settings-dictation-engine-automatic = Uathoibríoch
 settings-dictation-engine-description = Aithníonn { $engine } { $language }
 settings-dictation-engine-graphics-card = Aithníonn { $engine } { $language } ar an gcárta grafaice
 settings-dictation-models = Samhlacha urlabhra
-settings-dictation-models-description = Íoslódáiltear samhlacha uair amháin agus coinnítear ar an ríomhaire seo iad.
 settings-dictation-credits = Admhálacha
 settings-dictation-credit = { $credit }. Ceadúnaithe faoi { $licence }.
 settings-dictation-learn-more = Tuilleadh eolais

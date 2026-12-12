@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Näppäinäänet
 
 ## Power and battery
 
-settings-power-battery = Akku
 settings-power-charging = Latautuu
 settings-power-charging-at = Latautuu, { $power }
 settings-power-charging-until-full = Latautuu, aikaa täyteen { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Virransäästön akun varaustaso
 
 ## Keyboard backlight
 
-settings-power-keyboard = Näppäimistö
 settings-power-backlight = Näppäimistön taustavalo
 settings-power-backlight-off = Pois
 settings-power-backlight-low = Matala
@@ -366,12 +364,9 @@ settings-dictation-hold = Sanele pitämällä { $keys } painettuna
 settings-dictation-needs-shortcut = Pois, kunnes sille on asetettu pikanäppäin
 settings-dictation-copilot-key = Copilot-näppäin
 settings-dictation-shortcut = Pikanäppäin
-settings-dictation-shortcut-description = Pidä painettuna ja puhu, tai paina kerran, niin kuuntelu jatkuu, kunnes painat uudelleen tai lopetat puhumisen
 settings-dictation-shortcut-own = Oma pikanäppäin
 settings-dictation-shortcut-another = Muu pikanäppäin…
 settings-dictation-shortcut-off = Pois
-settings-dictation-keys = Näppäimet
-settings-dictation-change = Vaihda
 settings-dictation-language = Kieli
 settings-dictation-language-automatic = Automaattinen
 settings-dictation-language-automatic-current = Automaattinen ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Automaattinen
 settings-dictation-engine-description = { $engine } tunnistaa kieltä: { $language }
 settings-dictation-engine-graphics-card = { $engine } tunnistaa näytönohjaimella kieltä: { $language }
 settings-dictation-models = Puhemallit
-settings-dictation-models-description = Mallit ladataan kerran ja säilytetään tässä tietokoneessa.
 settings-dictation-credits = Tekijät
 settings-dictation-credit = { $credit }. Lisenssi: { $licence }.
 settings-dictation-learn-more = Lue lisää

@@ -108,7 +108,6 @@ settings-sound-kind-keyboard = Ťuknutia klávesnice
 
 ## Power and battery
 
-settings-power-battery = Batéria
 settings-power-charging = Nabíja sa
 settings-power-charging-at = Nabíja sa výkonom { $power }
 settings-power-charging-until-full = Nabíja sa, do úplného nabitia zostáva { $time }
@@ -206,7 +205,6 @@ settings-power-saver-level = Úroveň batérie pre šetrenie energie
 
 ## Keyboard backlight
 
-settings-power-keyboard = Klávesnica
 settings-power-backlight = Podsvietenie klávesnice
 settings-power-backlight-off = Vypnuté
 settings-power-backlight-low = Slabé
@@ -378,12 +376,9 @@ settings-dictation-hold = Na diktovanie podržte { $keys }
 settings-dictation-needs-shortcut = Vypnuté, kým nemá skratku
 settings-dictation-copilot-key = kláves Copilot
 settings-dictation-shortcut = Skratka
-settings-dictation-shortcut-description = Podržte ju a hovorte, alebo ju stlačte a diktovanie bude počúvať, kým ju nestlačíte znova alebo neprestanete hovoriť
 settings-dictation-shortcut-own = Vlastná skratka
 settings-dictation-shortcut-another = Iná skratka…
 settings-dictation-shortcut-off = Vypnuté
-settings-dictation-keys = Klávesy
-settings-dictation-change = Zmeniť
 settings-dictation-language = Jazyk
 settings-dictation-language-automatic = Automaticky
 settings-dictation-language-automatic-current = Automaticky ({ $language })
@@ -394,7 +389,6 @@ settings-dictation-engine-automatic = Automaticky
 settings-dictation-engine-description = { $engine } rozpoznáva jazyk { $language }
 settings-dictation-engine-graphics-card = { $engine } rozpoznáva jazyk { $language } na grafickej karte
 settings-dictation-models = Rečové modely
-settings-dictation-models-description = Modely sa stiahnu raz a zostanú v tomto počítači.
 settings-dictation-credits = Autori
 settings-dictation-credit = { $credit }. Licencia: { $licence }.
 settings-dictation-learn-more = Ďalšie informácie

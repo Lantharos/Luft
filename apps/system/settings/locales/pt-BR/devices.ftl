@@ -106,7 +106,6 @@ settings-sound-kind-keyboard = Sons do teclado
 
 ## Power and battery
 
-settings-power-battery = Bateria
 settings-power-charging = Carregando
 settings-power-charging-at = Carregando a { $power }
 settings-power-charging-until-full = Carregando, carga completa em { $time }
@@ -194,7 +193,6 @@ settings-power-saver-level = Nível da bateria para a economia de energia
 
 ## Keyboard backlight
 
-settings-power-keyboard = Teclado
 settings-power-backlight = Luz do teclado
 settings-power-backlight-off = Desativada
 settings-power-backlight-low = Baixa
@@ -366,12 +364,9 @@ settings-dictation-hold = Segure { $keys } para ditar
 settings-dictation-needs-shortcut = Desativado até ter um atalho
 settings-dictation-copilot-key = a tecla Copilot
 settings-dictation-shortcut = Atalho
-settings-dictation-shortcut-description = Segure para falar ou pressione para ouvir até pressionar de novo ou parar de falar
 settings-dictation-shortcut-own = Meu próprio atalho
 settings-dictation-shortcut-another = Outro atalho…
 settings-dictation-shortcut-off = Desativado
-settings-dictation-keys = Teclas
-settings-dictation-change = Alterar
 settings-dictation-language = Idioma
 settings-dictation-language-automatic = Automático
 settings-dictation-language-automatic-current = Automático ({ $language })
@@ -382,7 +377,6 @@ settings-dictation-engine-automatic = Automático
 settings-dictation-engine-description = { $engine } reconhece { $language }
 settings-dictation-engine-graphics-card = { $engine } reconhece { $language } na placa de vídeo
 settings-dictation-models = Modelos de fala
-settings-dictation-models-description = Os modelos são baixados uma vez e ficam neste computador.
 settings-dictation-credits = Créditos
 settings-dictation-credit = { $credit }. Licenciado sob { $licence }.
 settings-dictation-learn-more = Saiba mais

@@ -431,13 +431,14 @@ settings-passwords-apps-allowed-hint = Set in Apps
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = App sign-ins
-settings-passwords-stores-description = Only the app that saved a sign-in can read it.
 settings-passwords-stores-count = { $count ->
     [one] { $count } saved sign-in
    *[other] { $count } saved sign-ins
 }
 # Button, verb
 settings-passwords-forget = Forget
+# Screen-reader label of the menu button on an app's tile. $app is the app's name.
+settings-passwords-forget-for = More for { $app }
 settings-passwords-forget-title = Forget what { $app } saved?
 settings-passwords-forget-description = { $app } loses the sign-ins it kept here, so you may need to sign in to it again.
 
@@ -465,7 +466,6 @@ settings-passwords-history-clear-confirm = Your saved passwords and keys stay as
 # SSH is a protocol name and stays untranslated.
 
 settings-passwords-ssh = SSH keys
-settings-passwords-ssh-description = Keys for signing in to servers
 settings-passwords-ssh-unnamed = Unnamed key
 settings-passwords-ssh-in-chip = Kept in the security chip
 # A key that is saved but not offered to programs until it is loaded again
@@ -474,16 +474,13 @@ settings-passwords-ssh-put-away = Put away
 settings-passwords-ssh-load = Load
 # $when is a relative time, such as "3 days ago"
 settings-passwords-ssh-added = Added { $when }
-# Screen reader labels. $name is the name of the key
-settings-passwords-ssh-copy = Copy the public key of { $name }
-settings-passwords-ssh-remove = Remove { $name }
 settings-passwords-ssh-confirm = Ask before each use
+# Screen-reader label of the menu button on an SSH key's card. $name is the key's name.
+settings-passwords-ssh-more = More for { $name }
+# Menu item that puts the key's public key on the clipboard
+settings-passwords-ssh-copy-public = Copy public key
 settings-passwords-ssh-confirm-label = Ask before each use of { $name }
 settings-passwords-ssh-add-row = Add a key
-settings-passwords-ssh-use = Use these keys with SSH
-settings-passwords-ssh-use-description = Copy the line that points SSH at them
-# Screen reader label. $line is a shell command line, such as "SSH_AUTH_SOCK=/run/user/1000/ssh"
-settings-passwords-ssh-copy-line = Copy { $line }
 settings-passwords-ssh-remove-title = Remove “{ $name }”?
 settings-passwords-ssh-remove-chip = It only exists in this computer’s security chip, so it’s gone for good. Servers that only accept this key won’t let you in with it anymore.
 settings-passwords-ssh-remove-description = Servers that only accept this key won’t let you in with it anymore. This can’t be undone.

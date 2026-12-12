@@ -2,10 +2,14 @@
 	import ShieldAlert from '@luft/symbols/icons/shield-alert';
 	import ShieldCheck from '@luft/symbols/icons/shield-check';
 	import { t } from '@luft/i18n';
-	import { errorText, Row, Section, Spinner } from '@luft/ui';
+	import { errorText, Spinner } from '@luft/ui';
 	import type { Trust } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import StateHero from '#lib/components/cards/StateHero.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { cancelSigningKey, enrollSigningKey, restart } from '../api';
+	import CodeCard from './CodeCard.svelte';
 	import { withoutKeySentence } from './describe';
 	import ShimSteps from './ShimSteps.svelte';
 
@@ -59,13 +63,9 @@
 	});
 </script>
 
-{#snippet failure()}
-	<p class="pl-[34px] text-[12.5px] text-[var(--danger)]">{error}</p>
-{/snippet}
-
 <SubPage title={t('settings-security-secure-boot')} {onclose}>
-	<Section>
-		<Row title={status.title} description={status.description} icon={trusted ? ShieldCheck : ShieldAlert} below={error ? failure : undefined}>
+	<StateHero title={status.title} detail={status.description} icon={trusted ? ShieldCheck : ShieldAlert} tint="protection">
+		{#snippet trailing()}
 			{#if on && pending}
 				<button type="button" class="button" disabled={busy} onclick={cancel}>{t('settings-protection-cancel')}</button>
 				<button type="button" class="button primary" disabled={busy} onclick={() => attempt(restart)}>{t('settings-security-restart-now')}</button>
@@ -74,26 +74,24 @@
 					{#if fetching}<Spinner />{/if}{t(key.missed ? 'settings-security-try-again' : 'settings-protection-set-up')}
 				</button>
 			{/if}
-		</Row>
+		{/snippet}
 		{#if on && !ready && trust.startup.withoutKey}
-			<p class="px-4 pb-4 text-[12.5px] leading-relaxed text-[var(--text-muted)]">{withoutKeySentence(trust.disk)}</p>
+			<p class="text-[13px] text-[var(--text-muted)]">{withoutKeySentence(trust.disk)}</p>
 		{/if}
-	</Section>
+	</StateHero>
+
+	{#if error}
+		<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{error}</p>
+	{/if}
 
 	{#if on && (pending || code)}
-		<Section title={t('settings-secure-boot-steps')} description={t('settings-secure-boot-steps-description')}>
-			<div class="flex flex-col gap-4 p-4">
-				{#if code}
-					<ShimSteps {code} />
-				{:else}
-					<div class="flex items-center justify-between gap-4">
-						<p class="text-[13px] text-[var(--text-soft)]">{t('settings-secure-boot-code-hidden')}</p>
-						<button type="button" class="button" disabled={busy} onclick={showCode}>{#if fetching}<Spinner />{/if}{t('settings-secure-boot-show-code')}</button>
-					</div>
-					<ShimSteps />
-				{/if}
-				<p class="text-[12.5px] leading-relaxed text-[var(--text-muted)]">{t('settings-secure-boot-missed-note')}</p>
-			</div>
-		</Section>
+		<Dash>
+			<CodeCard {code} {busy} {fetching} onshow={showCode} />
+			<Card title={t('settings-secure-boot-steps')} span={4}>
+				<span class="text-[13px] text-[var(--text-muted)]">{t('settings-secure-boot-steps-description')}</span>
+				<ShimSteps />
+			</Card>
+		</Dash>
+		<p class="-mt-4 px-2 text-[12.5px] text-[var(--text-muted)]">{t('settings-secure-boot-missed-note')}</p>
 	{/if}
 </SubPage>

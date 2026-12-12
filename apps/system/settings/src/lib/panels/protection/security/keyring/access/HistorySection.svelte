@@ -1,7 +1,10 @@
 <script lang="ts">
+	import Trash from '@luft/symbols/icons/trash';
 	import { t } from '@luft/i18n';
-	import { ago, ConfirmDialog, Row, Section } from '@luft/ui';
+	import { ago, ConfirmDialog, Section } from '@luft/ui';
 	import type { AccessEvent } from '#lib/bindings.js';
+	import Group from '#lib/components/cards/Group.svelte';
+	import HeadButton from '#lib/components/cards/HeadButton.svelte';
 	import MoreRow, { COLLAPSED } from '#lib/components/MoreRow.svelte';
 	import { clearHistory } from '../api';
 	import { happened } from '../describe';
@@ -24,23 +27,25 @@
 	</div>
 {/snippet}
 
-<Section title={t('settings-passwords-history')}>
-	{#each history.slice(0, COLLAPSED) as event, index (index)}
-		{@render line(event)}
-	{/each}
-	{#if history.length > COLLAPSED}
-		<MoreRow hidden={history.length - COLLAPSED} title={t('settings-passwords-history')}>
-			{#snippet children()}
-				{#each history as event, index (index)}
-					{@render line(event)}
-				{/each}
-			{/snippet}
-		</MoreRow>
-	{/if}
-	<Row title={t('settings-passwords-history-clear')}>
-		<button type="button" class="button" onclick={() => (clearing = true)}>{t('settings-passwords-history-clear-button')}</button>
-	</Row>
-</Section>
+<Group title={t('settings-passwords-history')}>
+	{#snippet action()}
+		<HeadButton label={t('settings-passwords-history-clear-button')} icon={Trash} onclick={() => (clearing = true)} />
+	{/snippet}
+	<Section>
+		{#each history.slice(0, COLLAPSED) as event, index (index)}
+			{@render line(event)}
+		{/each}
+		{#if history.length > COLLAPSED}
+			<MoreRow hidden={history.length - COLLAPSED} title={t('settings-passwords-history')}>
+				{#snippet children()}
+					{#each history as event, index (index)}
+						{@render line(event)}
+					{/each}
+				{/snippet}
+			</MoreRow>
+		{/if}
+	</Section>
+</Group>
 
 {#if clearing}
 	<ConfirmDialog

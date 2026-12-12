@@ -302,7 +302,6 @@ settings-passwords-apps-allowed-hint = Ustawiane na stronie Aplikacje
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Dane logowania aplikacji
-settings-passwords-stores-description = Dane logowania, które niektóre aplikacje tu przechowują i które może odczytać tylko ta aplikacja.
 settings-passwords-stores-count = { $count ->
     [one] Zapisane dane logowania: { $count }
     [few] Zapisane dane logowania: { $count }
@@ -334,18 +333,12 @@ settings-passwords-history-clear-confirm = Lista aplikacji, które używały pę
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Klucze SSH
-settings-passwords-ssh-description = Klucze do logowania na serwerach, bezpiecznie przechowywane w pęku kluczy.
 settings-passwords-ssh-unnamed = Klucz bez nazwy
 settings-passwords-ssh-in-chip = Przechowywany w procesorze zabezpieczeń
 settings-passwords-ssh-added = Dodano { $when }
-settings-passwords-ssh-copy = Kopiuj publiczną część klucza { $name }
-settings-passwords-ssh-remove = Usuń { $name }
 settings-passwords-ssh-confirm = Pytaj przed każdym użyciem
 settings-passwords-ssh-confirm-label = Pytaj przed każdym użyciem klucza { $name }
 settings-passwords-ssh-add-row = Dodaj klucz
-settings-passwords-ssh-use = Używaj tych kluczy z SSH
-settings-passwords-ssh-use-description = Skopiuj wiersz, który wskazuje je dla SSH
-settings-passwords-ssh-copy-line = Kopiuj { $line }
 settings-passwords-ssh-remove-title = Usunąć „{ $name }”?
 settings-passwords-ssh-remove-chip = Ten klucz istnieje tylko w procesorze zabezpieczeń tego komputera, więc zniknie na zawsze. Serwery, które akceptują tylko ten klucz, nie pozwolą ci się już za jego pomocą zalogować.
 settings-passwords-ssh-remove-description = Serwery, które akceptują tylko ten klucz, nie pozwolą ci się już za jego pomocą zalogować. Tej operacji nie można cofnąć.

@@ -302,7 +302,6 @@ settings-passwords-apps-allowed-hint = Nustatoma skiltyje Programos
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Programų prisijungimai
-settings-passwords-stores-description = Prisijungimai, kuriuos kai kurios programos laiko čia ir kuriuos gali perskaityti tik ta programa.
 settings-passwords-stores-count = { $count ->
     [one] { $count } įrašytas prisijungimas
     [few] { $count } įrašyti prisijungimai
@@ -334,18 +333,12 @@ settings-passwords-history-clear-confirm = Sąrašas, kurios programos ir kada n
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH raktai
-settings-passwords-ssh-description = Raktai prisijungti prie serverių, saugiai laikomi jūsų raktinėje.
 settings-passwords-ssh-unnamed = Raktas be pavadinimo
 settings-passwords-ssh-in-chip = Laikomas saugos luste
 settings-passwords-ssh-added = Pridėtas { $when }
-settings-passwords-ssh-copy = Kopijuoti rakto { $name } viešąjį raktą
-settings-passwords-ssh-remove = Pašalinti raktą { $name }
 settings-passwords-ssh-confirm = Klausti prieš kiekvieną naudojimą
 settings-passwords-ssh-confirm-label = Klausti prieš kiekvieną rakto { $name } naudojimą
 settings-passwords-ssh-add-row = Pridėti raktą
-settings-passwords-ssh-use = Naudoti šiuos raktus su SSH
-settings-passwords-ssh-use-description = Nukopijuokite eilutę, kuri nukreipia SSH į juos
-settings-passwords-ssh-copy-line = Kopijuoti { $line }
 settings-passwords-ssh-remove-title = Pašalinti „{ $name }“?
 settings-passwords-ssh-remove-chip = Jis yra tik šio kompiuterio saugos luste, todėl bus prarastas visam laikui. Serveriai, priimantys tik šį raktą, su juo jūsų nebeįleis.
 settings-passwords-ssh-remove-description = Serveriai, priimantys tik šį raktą, su juo jūsų nebeįleis. Šio veiksmo anuliuoti negalima.

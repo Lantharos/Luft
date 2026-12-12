@@ -293,7 +293,6 @@ settings-passwords-apps-allowed-hint = Määratakse lehel Rakendused
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Rakenduste sisselogimisandmed
-settings-passwords-stores-description = Sisselogimisandmed, mida mõni rakendus siin hoiab ja mida saab lugeda ainult see rakendus.
 settings-passwords-stores-count =
     { $count ->
         [one] { $count } salvestatud sisselogimine
@@ -324,18 +323,12 @@ settings-passwords-history-clear-confirm = Loend sellest, millised rakendused ja
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-võtmed
-settings-passwords-ssh-description = Võtmed serveritesse sisselogimiseks, turvaliselt hoitud sinu võtmerõngas.
 settings-passwords-ssh-unnamed = Nimeta võti
 settings-passwords-ssh-in-chip = Hoitakse turvakiibis
 settings-passwords-ssh-added = Lisatud { $when }
-settings-passwords-ssh-copy = Kopeeri { $name } võtme avalik võti
-settings-passwords-ssh-remove = Eemalda { $name }
 settings-passwords-ssh-confirm = Küsi enne iga kasutust
 settings-passwords-ssh-confirm-label = Küsi enne { $name } iga võtme kasutust
 settings-passwords-ssh-add-row = Lisa võti
-settings-passwords-ssh-use = Kasuta neid võtmeid SSH-ga
-settings-passwords-ssh-use-description = Kopeeri rida, mis suunab SSH nende juurde
-settings-passwords-ssh-copy-line = Kopeeri { $line }
 settings-passwords-ssh-remove-title = Kas eemaldame „{ $name }“?
 settings-passwords-ssh-remove-chip = See on olemas ainult selle arvuti turvakiibis, seega kaob see jäädavalt. Serverid, mis aktsepteerivad ainult seda võtit, ei lase sind sellega enam sisse.
 settings-passwords-ssh-remove-description = Serverid, mis aktsepteerivad ainult seda võtit, ei lase sind sellega enam sisse. Seda tegevust ei saa tagasi pöörata.

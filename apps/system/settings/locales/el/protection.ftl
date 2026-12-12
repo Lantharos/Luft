@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Ορίζεται στη σελίδα «Ε
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Συνδέσεις εφαρμογών
-settings-passwords-stores-description = Συνδέσεις που κρατούν εδώ ορισμένες εφαρμογές και που μόνο η ίδια η εφαρμογή μπορεί να διαβάσει.
 settings-passwords-stores-count = { $count ->
     [one] { $count } αποθηκευμένη σύνδεση
    *[other] { $count } αποθηκευμένες συνδέσεις
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Η λίστα με τις εφαρμ�
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Κλειδιά SSH
-settings-passwords-ssh-description = Κλειδιά για σύνδεση σε διακομιστές, φυλαγμένα με ασφάλεια στην κλειδοθήκη σας.
 settings-passwords-ssh-unnamed = Κλειδί χωρίς όνομα
 settings-passwords-ssh-in-chip = Φυλάσσεται στο τσιπ ασφαλείας
 settings-passwords-ssh-added = Προστέθηκε { $when }
-settings-passwords-ssh-copy = Αντιγραφή του δημόσιου κλειδιού «{ $name }»
-settings-passwords-ssh-remove = Αφαίρεση του κλειδιού «{ $name }»
 settings-passwords-ssh-confirm = Ερώτηση πριν από κάθε χρήση
 settings-passwords-ssh-confirm-label = Ερώτηση πριν από κάθε χρήση του κλειδιού «{ $name }»
 settings-passwords-ssh-add-row = Προσθήκη κλειδιού
-settings-passwords-ssh-use = Χρήση αυτών των κλειδιών με το SSH
-settings-passwords-ssh-use-description = Αντιγράψτε τη γραμμή που κατευθύνει το SSH σε αυτά
-settings-passwords-ssh-copy-line = Αντιγραφή: { $line }
 settings-passwords-ssh-remove-title = Αφαίρεση του κλειδιού «{ $name }»;
 settings-passwords-ssh-remove-chip = Υπάρχει μόνο στο τσιπ ασφαλείας αυτού του υπολογιστή, οπότε χάνεται οριστικά. Οι διακομιστές που δέχονται μόνο αυτό το κλειδί δεν θα σας αφήνουν πια να συνδεθείτε με αυτό.
 settings-passwords-ssh-remove-description = Οι διακομιστές που δέχονται μόνο αυτό το κλειδί δεν θα σας αφήνουν πια να συνδεθείτε με αυτό. Αυτή η ενέργεια δεν αναιρείται.

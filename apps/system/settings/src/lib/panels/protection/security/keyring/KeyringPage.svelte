@@ -1,13 +1,16 @@
 <script lang="ts">
+	import KeyRound from '@luft/symbols/icons/key-round';
 	import { t } from '@luft/i18n';
-	import { Row, Section } from '@luft/ui';
 	import type { Access } from '#lib/bindings.js';
+	import StateHero from '#lib/components/cards/StateHero.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import AccessPage from './access/AccessPage.svelte';
 	import { keyringAccess } from './api';
-	import SshSection from './ssh/SshSection.svelte';
+	import KeyringHero from './KeyringHero.svelte';
+	import { Runner } from './runner.svelte';
+	import SshKeys from './ssh/SshKeys.svelte';
 	import type { KeyringState } from './state.svelte';
-	import StatusSection from './StatusSection.svelte';
+	import UnlockTiles from './UnlockTiles.svelte';
 
 	interface Props {
 		keyring: KeyringState;
@@ -16,6 +19,8 @@
 	}
 
 	let { keyring, fingerprintReader, onclose }: Props = $props();
+
+	const runner = new Runner(() => keyring.load());
 
 	let access = $state<Access | null>(null);
 	let unlocked = $derived(!!keyring.current && !keyring.current.locked);
@@ -42,14 +47,16 @@
 {:else}
 	<SubPage title={t('settings-passwords-title')} {onclose}>
 		{#if keyring.current === null}
-			<Section>
-				<Row title={t('settings-passwords-not-running')} />
-			</Section>
+			<StateHero title={t('settings-passwords-title')} detail={t('settings-passwords-not-running')} icon={KeyRound} tint="protection" />
 		{:else if keyring.current}
-			<StatusSection keyring={keyring.current} {fingerprintReader} refresh={keyring.load} onaccess={loadAccess} />
+			<KeyringHero keyring={keyring.current} {runner} />
+			{#if runner.error}
+				<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{runner.error}</p>
+			{/if}
+			<UnlockTiles keyring={keyring.current} {fingerprintReader} {runner} onaccess={loadAccess} />
 
 			{#if keyring.current.ssh}
-				<SshSection ssh={keyring.current.ssh} refresh={keyring.load} />
+				<SshKeys ssh={keyring.current.ssh} refresh={keyring.load} />
 			{/if}
 		{/if}
 	</SubPage>

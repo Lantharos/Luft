@@ -289,7 +289,6 @@ settings-passwords-apps-allowed-hint = Podešava se u odeljku Aplikacije
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Prijave aplikacija
-settings-passwords-stores-description = Prijave koje neke aplikacije čuvaju ovde, gde samo ta aplikacija može da ih pročita.
 settings-passwords-stores-count = { $count ->
     [one] { $count } sačuvana prijava
     [few] { $count } sačuvane prijave
@@ -320,18 +319,12 @@ settings-passwords-history-clear-confirm = Lista aplikacija koje su koristile pr
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH ključevi
-settings-passwords-ssh-description = Ključevi za prijavu na servere, bezbedno sačuvani u privesku ključeva.
 settings-passwords-ssh-unnamed = Ključ bez naziva
 settings-passwords-ssh-in-chip = Čuva se u bezbednosnom čipu
 settings-passwords-ssh-added = Dodat { $when }
-settings-passwords-ssh-copy = Kopiraj javni ključ za { $name }
-settings-passwords-ssh-remove = Ukloni { $name }
 settings-passwords-ssh-confirm = Pitaj pre svake upotrebe
 settings-passwords-ssh-confirm-label = Pitaj pre svake upotrebe ključa { $name }
 settings-passwords-ssh-add-row = Dodaj ključ
-settings-passwords-ssh-use = Koristi ove ključeve sa SSH-om
-settings-passwords-ssh-use-description = Kopirajte red koji usmerava SSH na njih
-settings-passwords-ssh-copy-line = Kopiraj { $line }
 settings-passwords-ssh-remove-title = Ukloniti „{ $name }“?
 settings-passwords-ssh-remove-chip = Postoji samo u bezbednosnom čipu ovog računara, pa nestaje zauvek. Serveri koji prihvataju samo ovaj ključ više vas neće pustiti s njim.
 settings-passwords-ssh-remove-description = Serveri koji prihvataju samo ovaj ključ više vas neće pustiti s njim. Ovo ne može da se opozove.

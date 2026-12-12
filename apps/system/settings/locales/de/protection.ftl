@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Unter „Apps“ einstellen
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Anmeldedaten von Apps
-settings-passwords-stores-description = Anmeldedaten, die manche Apps hier ablegen und die nur die jeweilige App lesen kann.
 settings-passwords-stores-count = { $count ->
     [one] { $count } gespeicherte Anmeldung
    *[other] { $count } gespeicherte Anmeldungen
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Die Liste, welche Apps deinen Schlüs
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-Schlüssel
-settings-passwords-ssh-description = Schlüssel zum Anmelden an Servern, sicher in deinem Schlüsselbund aufbewahrt.
 settings-passwords-ssh-unnamed = Unbenannter Schlüssel
 settings-passwords-ssh-in-chip = Im Sicherheitschip aufbewahrt
 settings-passwords-ssh-added = Hinzugefügt { $when }
-settings-passwords-ssh-copy = Öffentlichen Schlüssel von { $name } kopieren
-settings-passwords-ssh-remove = { $name } entfernen
 settings-passwords-ssh-confirm = Vor jeder Verwendung fragen
 settings-passwords-ssh-confirm-label = Vor jeder Verwendung von { $name } fragen
 settings-passwords-ssh-add-row = Schlüssel hinzufügen
-settings-passwords-ssh-use = Diese Schlüssel mit SSH verwenden
-settings-passwords-ssh-use-description = Die Zeile kopieren, die SSH auf sie verweist
-settings-passwords-ssh-copy-line = { $line } kopieren
 settings-passwords-ssh-remove-title = „{ $name }“ entfernen?
 settings-passwords-ssh-remove-chip = Er existiert nur im Sicherheitschip dieses Computers und ist damit endgültig weg. Server, die nur diesen Schlüssel akzeptieren, lassen dich damit nicht mehr hinein.
 settings-passwords-ssh-remove-description = Server, die nur diesen Schlüssel akzeptieren, lassen dich damit nicht mehr hinein. Das kann nicht rückgängig gemacht werden.

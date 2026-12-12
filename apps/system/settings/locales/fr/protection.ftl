@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = À régler dans Applications
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Identifiants des applications
-settings-passwords-stores-description = Identifiants que certaines applications conservent ici et que seule l’application concernée peut lire.
 settings-passwords-stores-count = { $count ->
     [one] { $count } identifiant enregistré
    *[other] { $count } identifiants enregistrés
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = La liste des applications ayant utili
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Clés SSH
-settings-passwords-ssh-description = Clés pour se connecter à des serveurs, conservées en sécurité dans votre trousseau.
 settings-passwords-ssh-unnamed = Clé sans nom
 settings-passwords-ssh-in-chip = Conservée dans la puce de sécurité
 settings-passwords-ssh-added = Ajoutée { $when }
-settings-passwords-ssh-copy = Copier la clé publique de { $name }
-settings-passwords-ssh-remove = Supprimer { $name }
 settings-passwords-ssh-confirm = Demander avant chaque utilisation
 settings-passwords-ssh-confirm-label = Demander avant chaque utilisation de { $name }
 settings-passwords-ssh-add-row = Ajouter une clé
-settings-passwords-ssh-use = Utiliser ces clés avec SSH
-settings-passwords-ssh-use-description = Copiez la ligne qui indique à SSH où les trouver
-settings-passwords-ssh-copy-line = Copier { $line }
 settings-passwords-ssh-remove-title = Supprimer « { $name } » ?
 settings-passwords-ssh-remove-chip = Elle n’existe que dans la puce de sécurité de cet ordinateur et sera donc perdue définitivement. Les serveurs qui n’acceptent que cette clé ne vous laisseront plus vous connecter avec.
 settings-passwords-ssh-remove-description = Les serveurs qui n’acceptent que cette clé ne vous laisseront plus vous connecter avec. Cette action est irréversible.

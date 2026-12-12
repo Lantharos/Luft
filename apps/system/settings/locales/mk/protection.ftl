@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Се поставува во Аплика
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Најави од апликации
-settings-passwords-stores-description = Најави што некои апликации ги чуваат тука, каде што само таа апликација може да ги прочита.
 settings-passwords-stores-count = { $count ->
     [one] { $count } зачувана најава
    *[other] { $count } зачувани најави
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Листата со тоа кои а�
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-клучеви
-settings-passwords-ssh-description = Клучеви за најавување на сервери, безбедно чувани во привезокот за клучеви.
 settings-passwords-ssh-unnamed = Клуч без име
 settings-passwords-ssh-in-chip = Се чува во безбедносниот чип
 settings-passwords-ssh-added = Додаден { $when }
-settings-passwords-ssh-copy = Копирај го јавниот клуч на { $name }
-settings-passwords-ssh-remove = Отстрани { $name }
 settings-passwords-ssh-confirm = Прашувај пред секое користење
 settings-passwords-ssh-confirm-label = Прашувај пред секое користење на { $name }
 settings-passwords-ssh-add-row = Додај клуч
-settings-passwords-ssh-use = Користи ги овие клучеви со SSH
-settings-passwords-ssh-use-description = Копирајте ја линијата што го упатува SSH кон нив
-settings-passwords-ssh-copy-line = Копирај { $line }
 settings-passwords-ssh-remove-title = Да се отстрани „{ $name }“?
 settings-passwords-ssh-remove-chip = Постои само во безбедносниот чип на овој компјутер, па ќе исчезне засекогаш. Серверите што го прифаќаат само овој клуч повеќе нема да ве пуштат со него.
 settings-passwords-ssh-remove-description = Серверите што го прифаќаат само овој клуч повеќе нема да ве пуштат со него. Ова не може да се врати.

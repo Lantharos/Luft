@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Blir stilt inn under Appar
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Innloggingar i appar
-settings-passwords-stores-description = Innloggingar som nokre appar lagrar her, der berre den appen kan lese dei.
 settings-passwords-stores-count = { $count ->
     [one] { $count } lagra innlogging
    *[other] { $count } lagra innloggingar
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Lista over kva appar som har brukt n�
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-nøklar
-settings-passwords-ssh-description = Nøklar for å logge inn på tenarar, trygt lagra i nøkkelringen.
 settings-passwords-ssh-unnamed = Nøkkel utan namn
 settings-passwords-ssh-in-chip = Lagra i tryggleiksbrikka
 settings-passwords-ssh-added = Lagd til { $when }
-settings-passwords-ssh-copy = Kopier den offentlege nøkkelen til { $name }
-settings-passwords-ssh-remove = Fjern { $name }
 settings-passwords-ssh-confirm = Spør før kvar bruk
 settings-passwords-ssh-confirm-label = Spør før kvar bruk av { $name }
 settings-passwords-ssh-add-row = Legg til ein nøkkel
-settings-passwords-ssh-use = Bruk desse nøklane med SSH
-settings-passwords-ssh-use-description = Kopier lina som får SSH til å bruke dei
-settings-passwords-ssh-copy-line = Kopier { $line }
 settings-passwords-ssh-remove-title = Fjerne «{ $name }»?
 settings-passwords-ssh-remove-chip = Han finst berre i tryggleiksbrikka på denne datamaskinen, så han blir borte for godt. Tenarar som berre godtek denne nøkkelen, slepp deg ikkje inn med han lenger.
 settings-passwords-ssh-remove-description = Tenarar som berre godtek denne nøkkelen, slepp deg ikkje inn med han lenger. Dette kan ikkje angrast.

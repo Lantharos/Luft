@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Es defineix a Aplicacions
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Inicis de sessió d’aplicacions
-settings-passwords-stores-description = Inicis de sessió que algunes aplicacions guarden aquí, on només les pot llegir l’aplicació mateixa.
 settings-passwords-stores-count = { $count ->
     [one] { $count } inici de sessió desat
    *[other] { $count } inicis de sessió desats
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = S’esborra la llista de quines aplic
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Claus SSH
-settings-passwords-ssh-description = Claus per iniciar la sessió en servidors, guardades de manera segura al clauer.
 settings-passwords-ssh-unnamed = Clau sense nom
 settings-passwords-ssh-in-chip = Guardada al xip de seguretat
 settings-passwords-ssh-added = Afegida { $when }
-settings-passwords-ssh-copy = Copia la clau pública de { $name }
-settings-passwords-ssh-remove = Suprimeix { $name }
 settings-passwords-ssh-confirm = Pregunta abans de cada ús
 settings-passwords-ssh-confirm-label = Pregunta abans de cada ús de { $name }
 settings-passwords-ssh-add-row = Afegeix una clau
-settings-passwords-ssh-use = Fes servir aquestes claus amb SSH
-settings-passwords-ssh-use-description = Copieu la línia que indica a SSH on són
-settings-passwords-ssh-copy-line = Copia { $line }
 settings-passwords-ssh-remove-title = Voleu suprimir «{ $name }»?
 settings-passwords-ssh-remove-chip = Només existeix al xip de seguretat d’aquest ordinador, així que es perdrà per sempre. Els servidors que només accepten aquesta clau ja no us deixaran entrar amb ella.
 settings-passwords-ssh-remove-description = Els servidors que només accepten aquesta clau ja no us deixaran entrar amb ella. Això no es pot desfer.

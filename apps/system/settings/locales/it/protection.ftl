@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Si imposta in App
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Credenziali delle app
-settings-passwords-stores-description = Credenziali che alcune app conservano qui, dove solo quell’app può leggerle.
 settings-passwords-stores-count = { $count ->
     [one] { $count } credenziale salvata
    *[other] { $count } credenziali salvate
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = L’elenco delle app che hanno usato 
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Chiavi SSH
-settings-passwords-ssh-description = Chiavi per accedere ai server, conservate al sicuro nel Portachiavi.
 settings-passwords-ssh-unnamed = Chiave senza nome
 settings-passwords-ssh-in-chip = Conservata nel chip di sicurezza
 settings-passwords-ssh-added = Aggiunta { $when }
-settings-passwords-ssh-copy = Copia la chiave pubblica di { $name }
-settings-passwords-ssh-remove = Rimuovi { $name }
 settings-passwords-ssh-confirm = Chiedi prima di ogni uso
 settings-passwords-ssh-confirm-label = Chiedi prima di ogni uso di { $name }
 settings-passwords-ssh-add-row = Aggiungi una chiave
-settings-passwords-ssh-use = Usa queste chiavi con SSH
-settings-passwords-ssh-use-description = Copia la riga che indica a SSH dove trovarle
-settings-passwords-ssh-copy-line = Copia { $line }
 settings-passwords-ssh-remove-title = Rimuovere “{ $name }”?
 settings-passwords-ssh-remove-chip = Esiste solo nel chip di sicurezza di questo computer, quindi sparisce per sempre. I server che accettano solo questa chiave non ti faranno più entrare con essa.
 settings-passwords-ssh-remove-description = I server che accettano solo questa chiave non ti faranno più entrare con essa. L’operazione non si può annullare.

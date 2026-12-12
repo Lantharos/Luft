@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Задава се в Приложения
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Данни за вход в приложения
-settings-passwords-stores-description = Данни за вход, които някои приложения пазят тук и само съответното приложение може да чете.
 settings-passwords-stores-count = { $count ->
     [one] { $count } запазен вход
    *[other] { $count } запазени входа
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Списъкът с това кои �
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH ключове
-settings-passwords-ssh-description = Ключове за вход в сървъри, пазени на сигурно място в ключодържателя.
 settings-passwords-ssh-unnamed = Ключ без име
 settings-passwords-ssh-in-chip = Пази се в чипа за сигурност
 settings-passwords-ssh-added = Добавен { $when }
-settings-passwords-ssh-copy = Копирай публичния ключ на { $name }
-settings-passwords-ssh-remove = Премахни { $name }
 settings-passwords-ssh-confirm = Питане преди всяко използване
 settings-passwords-ssh-confirm-label = Питане преди всяко използване на { $name }
 settings-passwords-ssh-add-row = Добавяне на ключ
-settings-passwords-ssh-use = Използване на тези ключове с SSH
-settings-passwords-ssh-use-description = Копирайте реда, който насочва SSH към тях
-settings-passwords-ssh-copy-line = Копирай { $line }
 settings-passwords-ssh-remove-title = Да се премахне ли „{ $name }“?
 settings-passwords-ssh-remove-chip = Той съществува само в чипа за сигурност на този компютър, така че ще изчезне завинаги. Сървърите, които приемат само този ключ, вече няма да ви пускат с него.
 settings-passwords-ssh-remove-description = Сървърите, които приемат само този ключ, вече няма да ви пускат с него. Това не може да бъде отменено.

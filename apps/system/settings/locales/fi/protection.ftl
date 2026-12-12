@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Määritetään sivulla Sovellukset
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Sovellusten kirjautumistiedot
-settings-passwords-stores-description = Joidenkin sovellusten tänne tallentamat kirjautumistiedot, joita vain kyseinen sovellus voi lukea.
 settings-passwords-stores-count = { $count ->
     [one] { $count } tallennettu kirjautuminen
    *[other] { $count } tallennettua kirjautumista
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Luettelo siitä, mitkä sovellukset k
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-avaimet
-settings-passwords-ssh-description = Avaimet palvelimille kirjautumiseen, turvassa avainnipussasi.
 settings-passwords-ssh-unnamed = Nimetön avain
 settings-passwords-ssh-in-chip = Tallessa suojaussirussa
 settings-passwords-ssh-added = Lisätty { $when }
-settings-passwords-ssh-copy = Kopioi julkinen avain: { $name }
-settings-passwords-ssh-remove = Poista { $name }
 settings-passwords-ssh-confirm = Kysy ennen jokaista käyttöä
 settings-passwords-ssh-confirm-label = Kysy ennen jokaista käyttöä: { $name }
 settings-passwords-ssh-add-row = Lisää avain
-settings-passwords-ssh-use = Käytä näitä avaimia SSH:ssa
-settings-passwords-ssh-use-description = Kopioi rivi, joka ohjaa SSH:n niihin
-settings-passwords-ssh-copy-line = Kopioi { $line }
 settings-passwords-ssh-remove-title = Poistetaanko ”{ $name }”?
 settings-passwords-ssh-remove-chip = Avain on olemassa vain tämän tietokoneen suojaussirussa, joten se katoaa pysyvästi. Palvelimet, jotka hyväksyvät vain tämän avaimen, eivät enää päästä sinua sisään sillä.
 settings-passwords-ssh-remove-description = Palvelimet, jotka hyväksyvät vain tämän avaimen, eivät enää päästä sinua sisään sillä. Tätä ei voi kumota.

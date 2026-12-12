@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Az Alkalmazások oldalon állítható be
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Alkalmazások bejelentkezései
-settings-passwords-stores-description = Egyes alkalmazások itt tárolják a bejelentkezéseiket, ahol csak az adott alkalmazás olvashatja őket.
 settings-passwords-stores-count = { $count ->
     [one] { $count } mentett bejelentkezés
    *[other] { $count } mentett bejelentkezés
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Törlődik a lista arról, hogy mely 
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-kulcsok
-settings-passwords-ssh-description = Kulcsok a kiszolgálókra való bejelentkezéshez, biztonságban a kulcstartóban.
 settings-passwords-ssh-unnamed = Névtelen kulcs
 settings-passwords-ssh-in-chip = A biztonsági chipben tárolva
 settings-passwords-ssh-added = Hozzáadva: { $when }
-settings-passwords-ssh-copy = Nyilvános kulcs másolása: { $name }
-settings-passwords-ssh-remove = Eltávolítás: { $name }
 settings-passwords-ssh-confirm = Rákérdezés minden használat előtt
 settings-passwords-ssh-confirm-label = Rákérdezés minden használat előtt: { $name }
 settings-passwords-ssh-add-row = Kulcs hozzáadása
-settings-passwords-ssh-use = Kulcsok használata SSH-val
-settings-passwords-ssh-use-description = Az SSH-t ezekhez irányító sor másolása
-settings-passwords-ssh-copy-line = Másolás: { $line }
 settings-passwords-ssh-remove-title = Eltávolítja ezt: „{ $name }”?
 settings-passwords-ssh-remove-chip = Csak ennek a számítógépnek a biztonsági chipjében létezik, így végleg elvész. Azok a kiszolgálók, amelyek csak ezt a kulcsot fogadják el, többé nem engedik be vele.
 settings-passwords-ssh-remove-description = Azok a kiszolgálók, amelyek csak ezt a kulcsot fogadják el, többé nem engedik be vele. Ez nem vonható vissza.

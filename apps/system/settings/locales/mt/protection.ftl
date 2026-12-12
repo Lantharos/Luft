@@ -311,7 +311,6 @@ settings-passwords-apps-allowed-hint = Issettjat f’Apps
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Dħul tal-apps
-settings-passwords-stores-description = Dettalji tad-dħul li xi apps iżommu hawn, fejn dik l-app biss tista’ taqrahom.
 settings-passwords-stores-count = { $count ->
     [one] { $count } dħul issejvjat
     [two] { $count } dħul issejvjat
@@ -344,18 +343,12 @@ settings-passwords-history-clear-confirm = Il-lista ta’ liema apps użaw iċ-�
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Ċwievet SSH
-settings-passwords-ssh-description = Ċwievet biex tidħol f’servers, miżmuma siguri fiċ-ċurkett taċ-ċwievet.
 settings-passwords-ssh-unnamed = Ċavetta bla isem
 settings-passwords-ssh-in-chip = Miżmuma fiċ-ċippa tas-sigurtà
 settings-passwords-ssh-added = Miżjuda { $when }
-settings-passwords-ssh-copy = Ikkopja ċ-ċavetta pubblika ta’ { $name }
-settings-passwords-ssh-remove = Neħħi { $name }
 settings-passwords-ssh-confirm = Staqsi qabel kull użu
 settings-passwords-ssh-confirm-label = Staqsi qabel kull użu ta’ { $name }
 settings-passwords-ssh-add-row = Żid ċavetta
-settings-passwords-ssh-use = Uża dawn iċ-ċwievet ma’ SSH
-settings-passwords-ssh-use-description = Ikkopja l-linja li tindika lil SSH fejn jinsabu
-settings-passwords-ssh-copy-line = Ikkopja { $line }
 settings-passwords-ssh-remove-title = Tneħħi “{ $name }”?
 settings-passwords-ssh-remove-chip = Teżisti biss fiċ-ċippa tas-sigurtà ta’ dan il-kompjuter, għalhekk se tintilef għal dejjem. Servers li jaċċettaw biss din iċ-ċavetta ma jibqgħux idaħħluk biha.
 settings-passwords-ssh-remove-description = Servers li jaċċettaw biss din iċ-ċavetta ma jibqgħux idaħħluk biha. Dan ma jistax jitreġġa’ lura.

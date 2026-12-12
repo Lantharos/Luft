@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Se ajusta en Aplicaciones
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Inicios de sesión de aplicaciones
-settings-passwords-stores-description = Inicios de sesión que algunas aplicaciones guardan aquí y que solo esa aplicación puede leer.
 settings-passwords-stores-count = { $count ->
     [one] { $count } inicio de sesión guardado
    *[other] { $count } inicios de sesión guardados
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Se borrará la lista de qué aplicaci
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Claves SSH
-settings-passwords-ssh-description = Claves para iniciar sesión en servidores, guardadas de forma segura en tu llavero.
 settings-passwords-ssh-unnamed = Clave sin nombre
 settings-passwords-ssh-in-chip = Guardada en el chip de seguridad
 settings-passwords-ssh-added = Añadida { $when }
-settings-passwords-ssh-copy = Copiar la clave pública de { $name }
-settings-passwords-ssh-remove = Quitar { $name }
 settings-passwords-ssh-confirm = Preguntar antes de cada uso
 settings-passwords-ssh-confirm-label = Preguntar antes de cada uso de { $name }
 settings-passwords-ssh-add-row = Añadir una clave
-settings-passwords-ssh-use = Usar estas claves con SSH
-settings-passwords-ssh-use-description = Copia la línea que indica a SSH dónde están
-settings-passwords-ssh-copy-line = Copiar { $line }
 settings-passwords-ssh-remove-title = ¿Quitar «{ $name }»?
 settings-passwords-ssh-remove-chip = Solo existe en el chip de seguridad de este ordenador, así que se perderá para siempre. Los servidores que solo aceptan esta clave dejarán de permitirte entrar con ella.
 settings-passwords-ssh-remove-description = Los servidores que solo aceptan esta clave dejarán de permitirte entrar con ella. No se puede deshacer.

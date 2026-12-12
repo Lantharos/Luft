@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Ställs in i Appar
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Inloggningar i appar
-settings-passwords-stores-description = Inloggningar som vissa appar sparar här, där bara den appen kan läsa dem.
 settings-passwords-stores-count = { $count ->
     [one] { $count } sparad inloggning
    *[other] { $count } sparade inloggningar
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Listan över vilka appar som har anv�
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-nycklar
-settings-passwords-ssh-description = Nycklar för att logga in på servrar, förvarade säkert i nyckelringen.
 settings-passwords-ssh-unnamed = Namnlös nyckel
 settings-passwords-ssh-in-chip = Förvaras i säkerhetschippet
 settings-passwords-ssh-added = Tillagd { $when }
-settings-passwords-ssh-copy = Kopiera den offentliga nyckeln för { $name }
-settings-passwords-ssh-remove = Ta bort { $name }
 settings-passwords-ssh-confirm = Fråga före varje användning
 settings-passwords-ssh-confirm-label = Fråga före varje användning av { $name }
 settings-passwords-ssh-add-row = Lägg till en nyckel
-settings-passwords-ssh-use = Använd de här nycklarna med SSH
-settings-passwords-ssh-use-description = Kopiera raden som får SSH att använda dem
-settings-passwords-ssh-copy-line = Kopiera { $line }
 settings-passwords-ssh-remove-title = Vill du ta bort ”{ $name }”?
 settings-passwords-ssh-remove-chip = Den finns bara i den här datorns säkerhetschip, så den försvinner för gott. Servrar som bara godtar den här nyckeln släpper inte längre in dig med den.
 settings-passwords-ssh-remove-description = Servrar som bara godtar den här nyckeln släpper inte längre in dig med den. Det går inte att ångra.

@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = In te stellen bij Apps
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Aanmeldgegevens van apps
-settings-passwords-stores-description = Aanmeldgegevens die sommige apps hier bewaren, waar alleen die app ze kan lezen.
 settings-passwords-stores-count = { $count ->
     [one] { $count } bewaarde aanmelding
    *[other] { $count } bewaarde aanmeldingen
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = De lijst met welke apps je sleutelbos
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-sleutels
-settings-passwords-ssh-description = Sleutels om je aan te melden bij servers, veilig bewaard in je sleutelbos.
 settings-passwords-ssh-unnamed = Naamloze sleutel
 settings-passwords-ssh-in-chip = Bewaard in de beveiligingschip
 settings-passwords-ssh-added = Toegevoegd: { $when }
-settings-passwords-ssh-copy = Openbare sleutel van { $name } kopiëren
-settings-passwords-ssh-remove = { $name } verwijderen
 settings-passwords-ssh-confirm = Vóór elk gebruik vragen
 settings-passwords-ssh-confirm-label = Vóór elk gebruik van { $name } vragen
 settings-passwords-ssh-add-row = Sleutel toevoegen
-settings-passwords-ssh-use = Deze sleutels gebruiken met SSH
-settings-passwords-ssh-use-description = Kopieer de regel die SSH naar deze sleutels laat verwijzen
-settings-passwords-ssh-copy-line = { $line } kopiëren
 settings-passwords-ssh-remove-title = “{ $name }” verwijderen?
 settings-passwords-ssh-remove-chip = Deze sleutel bestaat alleen in de beveiligingschip van deze computer en is dus voorgoed weg. Servers die alleen deze sleutel accepteren, laten je er niet meer mee binnen.
 settings-passwords-ssh-remove-description = Servers die alleen deze sleutel accepteren, laten je er niet meer mee binnen. Dit kan niet ongedaan worden gemaakt.

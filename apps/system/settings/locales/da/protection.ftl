@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Indstilles i Apps
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Applogins
-settings-passwords-stores-description = Logins, som nogle apps gemmer her, hvor kun den pågældende app kan læse dem.
 settings-passwords-stores-count = { $count ->
     [one] { $count } gemt login
    *[other] { $count } gemte logins
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Listen over, hvilke apps der har brug
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-nøgler
-settings-passwords-ssh-description = Nøgler til at logge ind på servere, opbevaret sikkert i din nøglering.
 settings-passwords-ssh-unnamed = Unavngivet nøgle
 settings-passwords-ssh-in-chip = Opbevares i sikkerhedschippen
 settings-passwords-ssh-added = Tilføjet { $when }
-settings-passwords-ssh-copy = Kopier den offentlige nøgle for { $name }
-settings-passwords-ssh-remove = Fjern { $name }
 settings-passwords-ssh-confirm = Spørg før hver brug
 settings-passwords-ssh-confirm-label = Spørg før hver brug af { $name }
 settings-passwords-ssh-add-row = Tilføj en nøgle
-settings-passwords-ssh-use = Brug disse nøgler med SSH
-settings-passwords-ssh-use-description = Kopier linjen, der peger SSH hen på dem
-settings-passwords-ssh-copy-line = Kopier { $line }
 settings-passwords-ssh-remove-title = Vil du fjerne »{ $name }«?
 settings-passwords-ssh-remove-chip = Den findes kun i denne computers sikkerhedschip, så den forsvinder for altid. Servere, der kun accepterer denne nøgle, lukker dig ikke længere ind med den.
 settings-passwords-ssh-remove-description = Servere, der kun accepterer denne nøgle, lukker dig ikke længere ind med den. Det kan ikke fortrydes.

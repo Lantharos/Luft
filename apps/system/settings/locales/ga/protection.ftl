@@ -311,7 +311,6 @@ settings-passwords-apps-allowed-hint = Socraigh é ar an leathanach Aipeanna
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Sínithe isteach aipeanna
-settings-passwords-stores-description = Sínithe isteach a choinníonn roinnt aipeanna anseo, áit nach féidir ach leis an aip sin iad a léamh.
 settings-passwords-stores-count = { $count ->
     [one] Sínithe isteach sábháilte: { $count }
     [two] Sínithe isteach sábháilte: { $count }
@@ -344,18 +343,12 @@ settings-passwords-history-clear-confirm = Scriosfar an liosta de na haipeanna a
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Eochracha SSH
-settings-passwords-ssh-description = Eochracha chun síniú isteach ar fhreastalaithe, coinnithe slán i d’fháinne eochrach.
 settings-passwords-ssh-unnamed = Eochair gan ainm
 settings-passwords-ssh-in-chip = Coinnithe sa tslis slándála
 settings-passwords-ssh-added = Curtha leis { $when }
-settings-passwords-ssh-copy = Cóipeáil an eochair phoiblí atá ag { $name }
-settings-passwords-ssh-remove = Bain { $name }
 settings-passwords-ssh-confirm = Fiafraigh roimh gach úsáid
 settings-passwords-ssh-confirm-label = Fiafraigh roimh gach úsáid: { $name }
 settings-passwords-ssh-add-row = Cuir eochair leis
-settings-passwords-ssh-use = Úsáid na heochracha seo le SSH
-settings-passwords-ssh-use-description = Cóipeáil an líne a dhíríonn SSH orthu
-settings-passwords-ssh-copy-line = Cóipeáil { $line }
 settings-passwords-ssh-remove-title = Bain “{ $name }”?
 settings-passwords-ssh-remove-chip = Níl sí ann ach sa tslis slándála atá sa ríomhaire seo, mar sin beidh sí imithe go deo. Ní ligfidh freastalaithe nach nglacann ach leis an eochair seo isteach thú léi a thuilleadh.
 settings-passwords-ssh-remove-description = Ní ligfidh freastalaithe nach nglacann ach leis an eochair seo isteach thú léi a thuilleadh. Ní féidir é seo a chealú.

@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Caktohet te Aplikacionet
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Hyrjet e aplikacioneve
-settings-passwords-stores-description = Hyrje që disa aplikacione i mbajnë këtu, ku vetëm ai aplikacion mund t’i lexojë.
 settings-passwords-stores-count = { $count ->
     [one] { $count } hyrje e ruajtur
    *[other] { $count } hyrje të ruajtura
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Lista se cilat aplikacione e përdor�
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Çelësat SSH
-settings-passwords-ssh-description = Çelësa për të hyrë në serverë, të ruajtur në vargun tënd të çelësave.
 settings-passwords-ssh-unnamed = Çelës pa emër
 settings-passwords-ssh-in-chip = Ruhet në çipin e sigurisë
 settings-passwords-ssh-added = Shtuar { $when }
-settings-passwords-ssh-copy = Kopjo çelësin publik të { $name }
-settings-passwords-ssh-remove = Hiq { $name }
 settings-passwords-ssh-confirm = Pyet para çdo përdorimi
 settings-passwords-ssh-confirm-label = Pyet para çdo përdorimi të { $name }
 settings-passwords-ssh-add-row = Shto një çelës
-settings-passwords-ssh-use = Përdor këta çelësa me SSH
-settings-passwords-ssh-use-description = Kopjo rreshtin që i tregon SSH-së ku janë
-settings-passwords-ssh-copy-line = Kopjo { $line }
 settings-passwords-ssh-remove-title = Të hiqet “{ $name }”?
 settings-passwords-ssh-remove-chip = Ekziston vetëm në çipin e sigurisë së këtij kompjuteri, ndaj zhduket përgjithmonë. Serverët që pranojnë vetëm këtë çelës nuk do të të lejojnë më të hysh me të.
 settings-passwords-ssh-remove-description = Serverët që pranojnë vetëm këtë çelës nuk do të të lejojnë më të hysh me të. Ky veprim nuk mund të zhbëhet.

@@ -293,7 +293,6 @@ settings-passwords-apps-allowed-hint = Se setează în Aplicații
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Date de conectare ale aplicațiilor
-settings-passwords-stores-description = Date de conectare pe care unele aplicații le păstrează aici, unde doar aplicația respectivă le poate citi.
 settings-passwords-stores-count = { $count ->
     [one] { $count } conectare salvată
     [few] { $count } conectări salvate
@@ -324,18 +323,12 @@ settings-passwords-history-clear-confirm = Lista cu aplicațiile care au folosit
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Chei SSH
-settings-passwords-ssh-description = Chei pentru conectarea la servere, păstrate în siguranță în portchei.
 settings-passwords-ssh-unnamed = Cheie fără nume
 settings-passwords-ssh-in-chip = Păstrată în cipul de securitate
 settings-passwords-ssh-added = Adăugată { $when }
-settings-passwords-ssh-copy = Copiază cheia publică pentru { $name }
-settings-passwords-ssh-remove = Elimină { $name }
 settings-passwords-ssh-confirm = Întreabă înainte de fiecare utilizare
 settings-passwords-ssh-confirm-label = Întreabă înainte de fiecare utilizare a cheii { $name }
 settings-passwords-ssh-add-row = Adaugă o cheie
-settings-passwords-ssh-use = Folosește aceste chei cu SSH
-settings-passwords-ssh-use-description = Copiați linia care îi indică lui SSH unde se află
-settings-passwords-ssh-copy-line = Copiază { $line }
 settings-passwords-ssh-remove-title = Eliminați „{ $name }”?
 settings-passwords-ssh-remove-chip = Există doar în cipul de securitate al acestui computer, așa că dispare definitiv. Serverele care acceptă doar această cheie nu vă vor mai permite accesul cu ea.
 settings-passwords-ssh-remove-description = Serverele care acceptă doar această cheie nu vă vor mai permite accesul cu ea. Acțiunea nu poate fi anulată.

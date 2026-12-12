@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Uygulamalar sayfasından ayarlanır
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Uygulama oturumları
-settings-passwords-stores-description = Bazı uygulamaların burada sakladığı, yalnızca o uygulamanın okuyabildiği oturum bilgileri.
 settings-passwords-stores-count = { $count ->
     [one] { $count } kayıtlı oturum
    *[other] { $count } kayıtlı oturum
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Anahtarlığınızı hangi uygulamala
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH anahtarları
-settings-passwords-ssh-description = Sunucularda oturum açmak için anahtarlığınızda güvenle saklanan anahtarlar.
 settings-passwords-ssh-unnamed = Adsız anahtar
 settings-passwords-ssh-in-chip = Güvenlik çipinde saklanıyor
 settings-passwords-ssh-added = Eklenme: { $when }
-settings-passwords-ssh-copy = Genel anahtarı kopyala: { $name }
-settings-passwords-ssh-remove = Kaldır: { $name }
 settings-passwords-ssh-confirm = Her kullanımdan önce sor
 settings-passwords-ssh-confirm-label = Her kullanımdan önce sor: { $name }
 settings-passwords-ssh-add-row = Anahtar ekle
-settings-passwords-ssh-use = Bu anahtarları SSH ile kullan
-settings-passwords-ssh-use-description = SSH’yi bu anahtarlara yönlendiren satırı kopyalayın
-settings-passwords-ssh-copy-line = Kopyala: { $line }
 settings-passwords-ssh-remove-title = “{ $name }” kaldırılsın mı?
 settings-passwords-ssh-remove-chip = Bu anahtar yalnızca bu bilgisayarın güvenlik çipinde bulunduğu için kalıcı olarak silinir. Yalnızca bu anahtarı kabul eden sunuculara artık onunla giremezsiniz.
 settings-passwords-ssh-remove-description = Yalnızca bu anahtarı kabul eden sunuculara artık onunla giremezsiniz. Bu işlem geri alınamaz.

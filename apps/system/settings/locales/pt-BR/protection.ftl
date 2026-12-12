@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Definido em Apps
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Logins de apps
-settings-passwords-stores-description = Logins que alguns apps guardam aqui, onde só o próprio app pode lê-los.
 settings-passwords-stores-count = { $count ->
     [one] { $count } login salvo
    *[other] { $count } logins salvos
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = A lista de quais apps usaram o Chavei
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Chaves SSH
-settings-passwords-ssh-description = Chaves para entrar em servidores, guardadas com segurança no Chaveiro.
 settings-passwords-ssh-unnamed = Chave sem nome
 settings-passwords-ssh-in-chip = Guardada no chip de segurança
 settings-passwords-ssh-added = Adicionada { $when }
-settings-passwords-ssh-copy = Copiar a chave pública de { $name }
-settings-passwords-ssh-remove = Remover { $name }
 settings-passwords-ssh-confirm = Perguntar antes de cada uso
 settings-passwords-ssh-confirm-label = Perguntar antes de cada uso de { $name }
 settings-passwords-ssh-add-row = Adicionar uma chave
-settings-passwords-ssh-use = Usar estas chaves com SSH
-settings-passwords-ssh-use-description = Copie a linha que direciona o SSH para elas
-settings-passwords-ssh-copy-line = Copiar { $line }
 settings-passwords-ssh-remove-title = Remover “{ $name }”?
 settings-passwords-ssh-remove-chip = Ela só existe no chip de segurança deste computador, então será perdida para sempre. Servidores que só aceitam esta chave não vão mais deixar você entrar com ela.
 settings-passwords-ssh-remove-description = Servidores que só aceitam esta chave não vão mais deixar você entrar com ela. Não é possível desfazer.

@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Angis i Apper
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Pålogginger i apper
-settings-passwords-stores-description = Pålogginger noen apper lagrer her, der bare den appen kan lese dem.
 settings-passwords-stores-count = { $count ->
     [one] { $count } lagret pålogging
    *[other] { $count } lagrede pålogginger
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Listen over hvilke apper som har bruk
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-nøkler
-settings-passwords-ssh-description = Nøkler for å logge inn på servere, trygt oppbevart i nøkkelringen.
 settings-passwords-ssh-unnamed = Navnløs nøkkel
 settings-passwords-ssh-in-chip = Oppbevares i sikkerhetsbrikken
 settings-passwords-ssh-added = Lagt til { $when }
-settings-passwords-ssh-copy = Kopier den offentlige nøkkelen til { $name }
-settings-passwords-ssh-remove = Fjern { $name }
 settings-passwords-ssh-confirm = Spør før hver bruk
 settings-passwords-ssh-confirm-label = Spør før hver bruk av { $name }
 settings-passwords-ssh-add-row = Legg til en nøkkel
-settings-passwords-ssh-use = Bruk disse nøklene med SSH
-settings-passwords-ssh-use-description = Kopier linjen som peker SSH til dem
-settings-passwords-ssh-copy-line = Kopier { $line }
 settings-passwords-ssh-remove-title = Vil du fjerne «{ $name }»?
 settings-passwords-ssh-remove-chip = Den finnes bare i sikkerhetsbrikken på denne datamaskinen, så den forsvinner for godt. Servere som bare godtar denne nøkkelen, slipper deg ikke inn med den lenger.
 settings-passwords-ssh-remove-description = Servere som bare godtar denne nøkkelen, slipper deg ikke inn med den lenger. Dette kan ikke angres.

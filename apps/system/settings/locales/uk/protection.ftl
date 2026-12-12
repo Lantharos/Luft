@@ -302,7 +302,6 @@ settings-passwords-apps-allowed-hint = Налаштовується на сто�
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Облікові дані програм
-settings-passwords-stores-description = Облікові дані, які деякі програми зберігають тут. Прочитати їх може лише та сама програма.
 settings-passwords-stores-count = { $count ->
     [one] Збережено облікових даних: { $count }
     [few] Збережено облікових даних: { $count }
@@ -334,18 +333,12 @@ settings-passwords-history-clear-confirm = Список програм, що к�
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Ключі SSH
-settings-passwords-ssh-description = Ключі для входу на сервери, що надійно зберігаються у в’язці ключів.
 settings-passwords-ssh-unnamed = Ключ без назви
 settings-passwords-ssh-in-chip = Зберігається в процесорі безпеки
 settings-passwords-ssh-added = Додано { $when }
-settings-passwords-ssh-copy = Копіювати відкритий ключ { $name }
-settings-passwords-ssh-remove = Вилучити { $name }
 settings-passwords-ssh-confirm = Запитувати перед кожним використанням
 settings-passwords-ssh-confirm-label = Запитувати перед кожним використанням ключа { $name }
 settings-passwords-ssh-add-row = Додати ключ
-settings-passwords-ssh-use = Використовувати ці ключі з SSH
-settings-passwords-ssh-use-description = Скопіюйте рядок, що вказує SSH на них
-settings-passwords-ssh-copy-line = Копіювати { $line }
 settings-passwords-ssh-remove-title = Вилучити «{ $name }»?
 settings-passwords-ssh-remove-chip = Він існує лише в процесорі безпеки цього комп’ютера, тож його буде втрачено назавжди. Сервери, що приймають лише цей ключ, більше не пустять вас із ним.
 settings-passwords-ssh-remove-description = Сервери, що приймають лише цей ключ, більше не пустять вас із ним. Цю дію не можна скасувати.

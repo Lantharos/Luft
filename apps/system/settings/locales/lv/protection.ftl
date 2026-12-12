@@ -293,7 +293,6 @@ settings-passwords-apps-allowed-hint = Iestatāms sadaļā Lietotnes
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Lietotņu pierakstīšanās dati
-settings-passwords-stores-description = Pierakstīšanās dati, ko dažas lietotnes glabā šeit un ko var nolasīt tikai attiecīgā lietotne.
 settings-passwords-stores-count = { $count ->
     [zero] Saglabāti pierakstīšanās dati: { $count }
     [one] Saglabāti pierakstīšanās dati: { $count }
@@ -324,18 +323,12 @@ settings-passwords-history-clear-confirm = Saraksts ar to, kuras lietotnes un ka
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH atslēgas
-settings-passwords-ssh-description = Atslēgas pierakstīšanās serveros, droši glabātas jūsu atslēgu saišķī.
 settings-passwords-ssh-unnamed = Atslēga bez nosaukuma
 settings-passwords-ssh-in-chip = Glabājas drošības mikroshēmā
 settings-passwords-ssh-added = Pievienota: { $when }
-settings-passwords-ssh-copy = Kopēt atslēgas { $name } publisko atslēgu
-settings-passwords-ssh-remove = Noņemt atslēgu { $name }
 settings-passwords-ssh-confirm = Jautāt pirms katras lietošanas
 settings-passwords-ssh-confirm-label = Jautāt pirms katras atslēgas { $name } lietošanas
 settings-passwords-ssh-add-row = Pievienot atslēgu
-settings-passwords-ssh-use = Izmantot šīs atslēgas ar SSH
-settings-passwords-ssh-use-description = Nokopējiet rindu, kas norāda SSH uz tām
-settings-passwords-ssh-copy-line = Kopēt { $line }
 settings-passwords-ssh-remove-title = Noņemt „{ $name }“?
 settings-passwords-ssh-remove-chip = Tā atrodas tikai šī datora drošības mikroshēmā, tāpēc tā tiks neatgriezeniski dzēsta. Serveri, kas pieņem tikai šo atslēgu, vairs neļaus ar to pierakstīties.
 settings-passwords-ssh-remove-description = Serveri, kas pieņem tikai šo atslēgu, vairs neļaus ar to pierakstīties. Šo darbību nevar atsaukt.

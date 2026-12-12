@@ -302,7 +302,6 @@ settings-passwords-apps-allowed-hint = Nastavuje se na stránce Aplikace
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Přihlášení aplikací
-settings-passwords-stores-description = Přihlášení, která si tu některé aplikace ukládají a která může číst jen daná aplikace.
 settings-passwords-stores-count = { $count ->
     [one] { $count } uložené přihlášení
     [few] { $count } uložená přihlášení
@@ -334,18 +333,12 @@ settings-passwords-history-clear-confirm = Seznam aplikací, které použily kl�
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = Klíče SSH
-settings-passwords-ssh-description = Klíče pro přihlašování k serverům, bezpečně uložené v klíčence.
 settings-passwords-ssh-unnamed = Klíč bez názvu
 settings-passwords-ssh-in-chip = Uložen v bezpečnostním čipu
 settings-passwords-ssh-added = Přidáno { $when }
-settings-passwords-ssh-copy = Kopírovat veřejný klíč: { $name }
-settings-passwords-ssh-remove = Odebrat { $name }
 settings-passwords-ssh-confirm = Ptát se před každým použitím
 settings-passwords-ssh-confirm-label = Ptát se před každým použitím klíče { $name }
 settings-passwords-ssh-add-row = Přidat klíč
-settings-passwords-ssh-use = Používat tyto klíče s SSH
-settings-passwords-ssh-use-description = Zkopírujte řádek, který SSH nasměruje na tyto klíče
-settings-passwords-ssh-copy-line = Kopírovat { $line }
 settings-passwords-ssh-remove-title = Odebrat „{ $name }“?
 settings-passwords-ssh-remove-chip = Existuje jen v bezpečnostním čipu tohoto počítače, takže zmizí natrvalo. Servery, které přijímají jen tento klíč, vás s ním už nepustí.
 settings-passwords-ssh-remove-description = Servery, které přijímají jen tento klíč, vás s ním už nepustí. Tuto akci nelze vrátit zpět.

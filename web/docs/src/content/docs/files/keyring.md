@@ -39,7 +39,7 @@ Every request is tied to the app that made it.
 
 - Keys you add with `ssh-add` are kept in the keyring. `ssh-add -c` asks before each use, and a fingerprint can answer.
 - Settings creates new keys. They're Ed25519, which every server and Git host takes. You can choose ML-DSA-44 + Ed25519 instead, which adds a signature made to withstand quantum computers, but only servers with OpenSSH 10.6 or newer take it. With a TPM, a key can live in the chip instead, where it can't be copied, as an ECDSA P-256 key.
-- **Copy the public key** puts it on the clipboard for a server or Git host.
+- **Copy public key**, in the menu on a key, puts it on the clipboard for a server or Git host.
 
 ## Connecting to other computers
 

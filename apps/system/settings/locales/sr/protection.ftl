@@ -289,7 +289,6 @@ settings-passwords-apps-allowed-hint = Подешава се у одељку А�
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Пријаве апликација
-settings-passwords-stores-description = Пријаве које неке апликације чувају овде, где само та апликација може да их прочита.
 settings-passwords-stores-count = { $count ->
     [one] { $count } сачувана пријава
     [few] { $count } сачуване пријаве
@@ -320,18 +319,12 @@ settings-passwords-history-clear-confirm = Листа апликација ко�
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH кључеви
-settings-passwords-ssh-description = Кључеви за пријаву на сервере, безбедно сачувани у привеску кључева.
 settings-passwords-ssh-unnamed = Кључ без назива
 settings-passwords-ssh-in-chip = Чува се у безбедносном чипу
 settings-passwords-ssh-added = Додат { $when }
-settings-passwords-ssh-copy = Копирај јавни кључ за { $name }
-settings-passwords-ssh-remove = Уклони { $name }
 settings-passwords-ssh-confirm = Питај пре сваке употребе
 settings-passwords-ssh-confirm-label = Питај пре сваке употребе кључа { $name }
 settings-passwords-ssh-add-row = Додај кључ
-settings-passwords-ssh-use = Користи ове кључеве са SSH-ом
-settings-passwords-ssh-use-description = Копирајте ред који усмерава SSH на њих
-settings-passwords-ssh-copy-line = Копирај { $line }
 settings-passwords-ssh-remove-title = Уклонити „{ $name }“?
 settings-passwords-ssh-remove-chip = Постоји само у безбедносном чипу овог рачунара, па нестаје заувек. Сервери који прихватају само овај кључ више вас неће пустити с њим.
 settings-passwords-ssh-remove-description = Сервери који прихватају само овај кључ више вас неће пустити с њим. Ово не може да се опозове.

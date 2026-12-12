@@ -284,7 +284,6 @@ settings-passwords-apps-allowed-hint = Stillt á síðunni Forrit
 ## Passwords and keys: apps with access
 
 settings-passwords-stores = Innskráningar forrita
-settings-passwords-stores-description = Innskráningar sem sum forrit geyma hér, þar sem aðeins viðkomandi forrit getur lesið þær.
 settings-passwords-stores-count = { $count ->
     [one] { $count } vistuð innskráning
    *[other] { $count } vistaðar innskráningar
@@ -314,18 +313,12 @@ settings-passwords-history-clear-confirm = Listanum yfir hvaða forrit notuðu l
 ## Passwords and keys: SSH keys
 
 settings-passwords-ssh = SSH-lyklar
-settings-passwords-ssh-description = Lyklar til að skrá sig inn á netþjóna, geymdir á öruggan hátt í lyklakippunni.
 settings-passwords-ssh-unnamed = Ónefndur lykill
 settings-passwords-ssh-in-chip = Geymdur í öryggiskubbnum
 settings-passwords-ssh-added = Bætt við { $when }
-settings-passwords-ssh-copy = Afrita dreifilykil { $name }
-settings-passwords-ssh-remove = Fjarlægja { $name }
 settings-passwords-ssh-confirm = Spyrja fyrir hverja notkun
 settings-passwords-ssh-confirm-label = Spyrja fyrir hverja notkun á { $name }
 settings-passwords-ssh-add-row = Bæta við lykli
-settings-passwords-ssh-use = Nota þessa lykla með SSH
-settings-passwords-ssh-use-description = Afritaðu línuna sem vísar SSH á þá
-settings-passwords-ssh-copy-line = Afrita { $line }
 settings-passwords-ssh-remove-title = Fjarlægja „{ $name }“?
 settings-passwords-ssh-remove-chip = Hann er aðeins til í öryggiskubbi þessarar tölvu, svo hann hverfur fyrir fullt og allt. Netþjónar sem samþykkja aðeins þennan lykil hleypa þér ekki lengur inn með honum.
 settings-passwords-ssh-remove-description = Netþjónar sem samþykkja aðeins þennan lykil hleypa þér ekki lengur inn með honum. Ekki er hægt að afturkalla þetta.

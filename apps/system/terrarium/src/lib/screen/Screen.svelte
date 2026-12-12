@@ -4,7 +4,6 @@
 	import { topLayer } from '@luft/ui';
 	import { commands, events, type Cursor, type DisplayChange } from '#lib/bindings.js';
 	import { machines } from '#lib/state/machines.svelte.js';
-	import { followCovering } from './covering';
 	import { fitting } from './live';
 
 	interface Props {
@@ -26,7 +25,6 @@
 	let hinting = $state(false);
 	let box = $state.raw<DOMRect | null>(null);
 	let shown = $state<string | null>(null);
-	let covered = $state(false);
 
 	let resolution = $derived(box && guest.width ? guest.width / box.width : 1);
 	let cursor = $derived.by(() => {
@@ -75,18 +73,9 @@
 		}, machines.notices.fail);
 		const watch = new ResizeObserver(() => (box = placed.getBoundingClientRect()));
 		watch.observe(placed);
-		const stopCovering = followCovering((now) => {
-			covered = now;
-			if (now) {
-				void created?.blur();
-				created?.detach();
-			}
-			else created?.attach(placed, { cutout: document.body });
-		});
 		return () => {
 			gone = true;
 			stop();
-			stopCovering();
 			watch.disconnect();
 			clearTimeout(hint);
 			created?.destroy();
@@ -107,7 +96,6 @@
 	bind:this={element}
 	class="screen"
 	style:cursor
-	style:background-image={covered && machines.pictures.has(machine) ? `url("${machines.pictures.get(machine)}")` : undefined}
 	role="application"
 	aria-label={t('terrarium-screen')}
 ></div>
@@ -133,7 +121,6 @@
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
-		background: center / cover;
 	}
 
 	.hint {

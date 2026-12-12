@@ -7,7 +7,6 @@ asks:
   - docker
   - tailscale
   - 1password
-  - virtual machine
   - virt-manager
   - libvirt
   - install a service

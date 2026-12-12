@@ -103,6 +103,7 @@ luft machines sleep "Luft Build"
 | `luft machines snapshot`, `restore`, `fork`, `delete` | Keep, go back to, copy and delete machines |
 | `luft machines exec`, `cp` | Run commands in a Luft or Windows machine and copy files in and out, as `MACHINE:/path` |
 | `luft machines apps`, `launch` | List the apps in a Windows machine and open one |
+| `luft machines seamless` | Opens a Windows machine's apps as windows of the desktop with `on`, and stops with `off` |
 | `luft machines screenshot`, `type`, `key`, `click`, `move` | See and use its screen, keyboard and pointer |
 | `luft machines wait-ready` | Waits until the machine's desktop is up |
 

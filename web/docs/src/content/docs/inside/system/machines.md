@@ -22,7 +22,8 @@ Terrarium and `luft machines` run virtual machines through one session service. 
 | `Watch()`, `Unwatch()`, `Thumbnail(id)` | Small pictures of running machines, kept fresh while someone watches |
 | `Screenshot`, `Type`, `Press`, `Click`, `Move` | The machine's screen, keyboard and pointer |
 | `Run(id, command, stdin, stdout, stderr)`, `CopyIn`, `CopyOut`, `WaitReady` | Commands and files inside Luft and Windows machines, through their guest agent |
-| `Apps(id)`, `Launch(id, app)` | The apps installed in a Windows machine, with their icons, and opening one |
+| `Apps(id)`, `Launch(id, app)` | The apps installed in a Windows machine, with their icons, and opening one, starting or waking the machine first |
+| `OpenSeamless(id)` | The guest's window stream and the memory it shares, for showing a Windows machine's windows on the desktop |
 | `WatchWindows(id, target)` | A Windows machine's windows as they open, move, change, close and come to the front, one JSON event per line |
 | `SetActivity(id, text)` | What an agent is doing in its machine, shown beside it |
 | `TakeOver(id)` | Makes an agent's machine yours |
@@ -58,7 +59,27 @@ The service then builds a small install disc: an answer file, the drivers in the
 
 The machine runs on the same virtio devices as Luft, with Hyper-V's enlightenments, so Windows asks the hypervisor instead of polling timers and spinning, an invariant clock at the host's rate that survives sleep and wake, hardware interrupt virtualization where the processor and KVM have it, one socket with all its cores, Secure Boot with Microsoft's keys and a TPM from swtpm.
 
-`luft-guest-windows`, in `services/machines/windows`, is the guest agent for Windows. It runs as the `LuftGuest` service on the same vsock port and protocol as `luft-guest`, so `luft machines exec`, `cp` and `wait-ready` work the same, with paths written as `/C:/Users/…`, and runs commands as SYSTEM or as whoever is signed in. Windows reads its machine's SMBIOS tables once as it starts, so the token it checks is a per-machine one in an SMBIOS OEM string that stays the same across sleep and wake. For apps and windows it starts itself in the signed-in session: apps come from the Start menu's list with their icons as PNGs, and windows are followed through accessibility events with their position, title, app and stacking order, which is what showing Windows apps as windows on your desktop will build on. The machine's `seamless` setting is where that switch lives.
+`luft-guest-windows`, in `services/machines/windows`, is the guest agent for Windows. It runs as the `LuftGuest` service on the same vsock port and protocol as `luft-guest`, so `luft machines exec`, `cp` and `wait-ready` work the same, with paths written as `/C:/Users/…`, and runs commands as SYSTEM or as whoever is signed in. Windows reads its machine's SMBIOS tables once as it starts, so the token it checks is a per-machine one in an SMBIOS OEM string that stays the same across sleep and wake. For apps and windows it starts itself in the signed-in session: apps come from the Start menu's list with their icons as PNGs, and windows are followed through accessibility events with their position, title, app and stacking order.
+
+## Windows apps as windows
+
+With a Windows machine's `seamless` setting on, each of its windows is a window of the desktop: its own taskbar entry with the app's icon, in Alt+Tab, tiled and snapped like any other, with Windows' own desktop and taskbar never shown. Its apps are in Gust too, and opening one starts or wakes the machine first.
+
+Every Windows machine shares 512 MB of memory with the computer, a file in its runtime folder that QEMU maps into the machine as an `ivshmem` device, with Red Hat's signed driver installed alongside the virtio drivers. Inside, `luft-guest-windows` follows the windows and captures each one with Windows.Graphics.Capture, copying only what changed into one of two pictures per window in that memory. On the computer, `luft-seamless`, started for the machine as `luft-seamless@<id>.service` once its guest agent answers, gets the guest's stream and the memory from `OpenSeamless` and hands the pictures to the desktop as `wl_shm` buffers straight out of the shared memory, so a frame is copied once inside Windows and never again.
+
+Pictures only flow while the desktop wants them. The helper asks for a window's next picture when the desktop's frame callback says it was shown, and the guest sends at most one per request; a window that's covered, minimized or on another workspace gets no frame callbacks, so nothing is captured or copied for it, and Windows stops capturing a window nobody asked about for a second.
+
+| | Windows | The computer |
+| --- | --- | --- |
+| A still window | nothing | nothing |
+| A window animating at 30 frames a second | about 2% of one processor | under half a percent of one core |
+| A covered or minimized window | nothing | nothing |
+
+A key reaches the window and its new picture is back on the desktop in under 40 milliseconds.
+
+Each window is a toplevel whose content is a subsurface, with a few transparent pixels around it to grab for resizing. Menus, tooltips and other windows that belong to one are popups placed where Windows put them. A press on a window asks Windows what is under the point, so its title bar moves the window, its edges resize it and its own buttons minimize, maximize and close it. Keys go in as scancodes, so the machine's keyboard layout applies, with keys right next to a modifier changing spaced a few milliseconds apart because Windows apps read the modifiers' state late. Focus follows both ways, the pointer takes Windows' cursor, the clipboard's text goes both ways, and closing a window asks Windows to close it. Windows takes the desktop's scale, to the nearest of its own steps of 25%, so its text is drawn sharp at the size it's shown.
+
+`luft machines seamless <machine> on` turns it on.
 
 ## Agents
 

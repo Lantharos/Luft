@@ -41,8 +41,6 @@ settings-network-signal-excellent = Utmerka
 settings-network-signal-good = Godt
 settings-network-signal-fair = Middels
 settings-network-signal-weak = Svakt
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · kanal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signal
 settings-network-detail-band = Band
 settings-network-detail-speed = Tilkoplingsfart
 settings-network-detail-access-point = Tilgangspunkt
-settings-network-detail-security = Tryggleik
 settings-network-detail-ipv4 = IP-adresse
 settings-network-detail-ipv6 = IPv6-adresse
 settings-network-detail-router = Ruter
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Passordet fungerte ikkje. Sjekk det og pr
 ## Network: connection settings page
 
 settings-network-forget = Gløym dette nettverket
-    .description = Fjernar passordet og innstillingane frå denne datamaskinen
     .button = Gløym
 settings-network-remove-vpn = Fjern dette VPN-et
 settings-network-remove-connection = Fjern denne tilkoplinga
-settings-network-remove-description = Slettar innstillingane frå denne datamaskinen
-settings-network-remove = Fjern
 
 settings-network-general = Generelt
 settings-network-autoconnect = Kople til automatisk
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Kople til kvar gong tilkoplinga er tilgjeng
 settings-network-all-users = Tilgjengeleg for alle
     .description = Alle som loggar inn her, kan bruke tilkoplinga
 settings-network-metered = Forbruksmålt tilkopling
-    .description = Appar og oppdateringar ventar med store nedlastingar
 settings-network-metered-automatic = Oppdag automatisk
 settings-network-metered-yes = Forbruksmålt
 settings-network-metered-no = Ikkje forbruksmålt
@@ -127,9 +120,7 @@ settings-network-security-type = Tryggleikstype
 
 settings-network-advanced = Avansert
 settings-network-private-address = Privat adresse
-    .description = Gjer det vanskelegare å spore denne datamaskinen på dette nettverket
 settings-network-hardware-address = Maskinvareadresse
-    .description = Adressa denne datamaskinen viser til nettverket
 settings-network-mac-random = Ny adresse kvar gong
 settings-network-mac-stable = Same adresse for dette nettverket
 settings-network-mac-private-off = Av

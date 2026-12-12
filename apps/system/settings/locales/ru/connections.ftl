@@ -41,8 +41,6 @@ settings-network-signal-excellent = Отличный
 settings-network-signal-good = Хороший
 settings-network-signal-fair = Средний
 settings-network-signal-weak = Слабый
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } ГГц · канал { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Сигнал
 settings-network-detail-band = Диапазон
 settings-network-detail-speed = Скорость подключения
 settings-network-detail-access-point = Точка доступа
-settings-network-detail-security = Безопасность
 settings-network-detail-ipv4 = IP-адрес
 settings-network-detail-ipv6 = IPv6-адрес
 settings-network-detail-router = Маршрутизатор
@@ -103,12 +100,9 @@ settings-network-join-wrong-password = Пароль не подошёл. Про�
 ## Network: connection settings page
 
 settings-network-forget = Забыть эту сеть
-    .description = Удаляет её пароль и настройки с этого компьютера
     .button = Забыть
 settings-network-remove-vpn = Удалить эту VPN
 settings-network-remove-connection = Удалить это подключение
-settings-network-remove-description = Удаляет его настройки с этого компьютера
-settings-network-remove = Удалить
 
 settings-network-general = Общие
 settings-network-autoconnect = Подключаться автоматически
@@ -119,7 +113,6 @@ settings-network-autoconnect-other = Подключаться, когда это
 settings-network-all-users = Доступно всем
     .description = Доступно любому, кто входит на этом компьютере
 settings-network-metered = Лимитное подключение
-    .description = Приложения и обновления воздерживаются от больших загрузок
 settings-network-metered-automatic = Определять автоматически
 settings-network-metered-yes = Лимитное
 settings-network-metered-no = Безлимитное
@@ -129,9 +122,7 @@ settings-network-security-type = Тип защиты
 
 settings-network-advanced = Дополнительно
 settings-network-private-address = Частный адрес
-    .description = Затрудняет отслеживание этого компьютера в этой сети
 settings-network-hardware-address = Аппаратный адрес
-    .description = Адрес, который этот компьютер сообщает сети
 settings-network-mac-random = Новый адрес каждый раз
 settings-network-mac-stable = Один адрес для этой сети
 settings-network-mac-private-off = Отключён

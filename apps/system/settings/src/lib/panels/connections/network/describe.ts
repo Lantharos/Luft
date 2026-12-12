@@ -39,10 +39,26 @@ const SIGNAL_LABELS: Record<SignalLevel, string> = {
 export const signalIcon = (strength: number) => SIGNAL_ICONS[signalLevel(strength)];
 export const signalLabel = (strength: number) => t(SIGNAL_LABELS[signalLevel(strength)]);
 
-export function speedLabel(megabits: number) {
+function speedFormat(megabits: number) {
 	const gigabits = megabits >= 1000;
 	const unit = gigabits ? 'gigabit-per-second' : 'megabit-per-second';
-	return new Intl.NumberFormat(i18n.formats, { style: 'unit', unit }).format(gigabits ? megabits / 1000 : megabits);
+	return { format: new Intl.NumberFormat(i18n.formats, { style: 'unit', unit }), amount: gigabits ? megabits / 1000 : megabits };
+}
+
+export function speedLabel(megabits: number) {
+	const { format, amount } = speedFormat(megabits);
+	return format.format(amount);
+}
+
+export function speedParts(megabits: number) {
+	const { format, amount } = speedFormat(megabits);
+	const parts = format.formatToParts(amount);
+	const join = (unit: boolean) =>
+		parts
+			.filter((part) => (part.type === 'unit') === unit && part.type !== 'literal')
+			.map((part) => part.value)
+			.join('');
+	return { value: join(false), unit: join(true) };
 }
 
 function channelOf(frequency: number) {
@@ -51,7 +67,10 @@ function channelOf(frequency: number) {
 	return { band: 2.4, channel: frequency === 2484 ? 14 : (frequency - 2407) / 5 };
 }
 
-export const bandLabel = (frequency: number) => t('settings-network-band', channelOf(frequency));
+export const bandParts = (frequency: number) => {
+	const { band, channel } = channelOf(frequency);
+	return { value: new Intl.NumberFormat(i18n.formats).format(band), unit: t('settings-network-band-channel', { channel }) };
+};
 
 export const radioBand = (frequency: number) => t('settings-network-radio-band', { band: channelOf(frequency).band });
 

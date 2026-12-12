@@ -3,7 +3,7 @@
 	import { basename, PasswordField, Row, Select, TextField } from '@luft/ui';
 	import { waitForPerson, type EapMethod, type Enterprise } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
-	import type { Errors } from './validate';
+	import type { Errors } from '../validate';
 
 	interface Props {
 		enterprise: Enterprise;

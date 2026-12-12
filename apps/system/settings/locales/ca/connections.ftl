@@ -41,8 +41,6 @@ settings-network-signal-excellent = Excel·lent
 settings-network-signal-good = Bo
 settings-network-signal-fair = Acceptable
 settings-network-signal-weak = Feble
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Canal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Senyal
 settings-network-detail-band = Banda
 settings-network-detail-speed = Velocitat de l’enllaç
 settings-network-detail-access-point = Punt d’accés
-settings-network-detail-security = Seguretat
 settings-network-detail-ipv4 = Adreça IP
 settings-network-detail-ipv6 = Adreça IPv6
 settings-network-detail-router = Encaminador
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Aquesta contrasenya no ha funcionat. Comp
 ## Network: connection settings page
 
 settings-network-forget = Oblida aquesta xarxa
-    .description = En suprimeix la contrasenya i la configuració d’aquest ordinador
     .button = Oblida
 settings-network-remove-vpn = Treu aquesta VPN
 settings-network-remove-connection = Treu aquesta connexió
-settings-network-remove-description = En suprimeix la configuració d’aquest ordinador
-settings-network-remove = Treu
 
 settings-network-general = General
 settings-network-autoconnect = Connecta automàticament
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Connecta’t sempre que estigui disponible
 settings-network-all-users = Disponible per a tothom
     .description = Qualsevol persona que iniciï la sessió aquí la pot fer servir
 settings-network-metered = Connexió amb límit de dades
-    .description = Les aplicacions i les actualitzacions eviten les baixades grans
 settings-network-metered-automatic = Detecta-ho automàticament
 settings-network-metered-yes = Amb límit
 settings-network-metered-no = Sense límit
@@ -127,9 +120,7 @@ settings-network-security-type = Tipus de seguretat
 
 settings-network-advanced = Avançat
 settings-network-private-address = Adreça privada
-    .description = Fa que sigui més difícil seguir aquest ordinador en aquesta xarxa
 settings-network-hardware-address = Adreça física
-    .description = L’adreça que aquest ordinador mostra a la xarxa
 settings-network-mac-random = Una adreça nova cada vegada
 settings-network-mac-stable = La mateixa adreça per a aquesta xarxa
 settings-network-mac-private-off = Desactivada

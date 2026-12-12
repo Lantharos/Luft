@@ -41,8 +41,6 @@ settings-network-signal-excellent = Puikus
 settings-network-signal-good = Geras
 settings-network-signal-fair = Vidutinis
 settings-network-signal-weak = Silpnas
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · { $channel } kanalas
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signalas
 settings-network-detail-band = Dažnių juosta
 settings-network-detail-speed = Ryšio sparta
 settings-network-detail-access-point = Prieigos taškas
-settings-network-detail-security = Sauga
 settings-network-detail-ipv4 = IP adresas
 settings-network-detail-ipv6 = IPv6 adresas
 settings-network-detail-router = Maršruto parinktuvas
@@ -103,12 +100,9 @@ settings-network-join-wrong-password = Slaptažodis netinka. Patikrinkite jį ir
 ## Network: connection settings page
 
 settings-network-forget = Pamiršti šį tinklą
-    .description = Pašalina jo slaptažodį ir nustatymus iš šio kompiuterio
     .button = Pamiršti
 settings-network-remove-vpn = Pašalinti šį VPN
 settings-network-remove-connection = Pašalinti šį ryšį
-settings-network-remove-description = Panaikina jo nustatymus šiame kompiuteryje
-settings-network-remove = Pašalinti
 
 settings-network-general = Bendrieji
 settings-network-autoconnect = Prisijungti automatiškai
@@ -119,7 +113,6 @@ settings-network-autoconnect-other = Jungtis, kai tik ryšys pasiekiamas
 settings-network-all-users = Prieinamas visiems
     .description = Juo gali naudotis visi, kurie čia prisijungia
 settings-network-metered = Matuojamas ryšys
-    .description = Programos ir naujinimai vengia didelių atsisiuntimų
 settings-network-metered-automatic = Nustatyti automatiškai
 settings-network-metered-yes = Matuojamas
 settings-network-metered-no = Nematuojamas
@@ -129,9 +122,7 @@ settings-network-security-type = Saugos tipas
 
 settings-network-advanced = Išplėstiniai
 settings-network-private-address = Privatus adresas
-    .description = Šį kompiuterį šiame tinkle sunkiau sekti
 settings-network-hardware-address = Aparatinės įrangos adresas
-    .description = Adresas, kurį šis kompiuteris rodo tinklui
 settings-network-mac-random = Kaskart naujas adresas
 settings-network-mac-stable = Tas pats adresas šiam tinklui
 settings-network-mac-private-off = Išjungta

@@ -41,8 +41,6 @@ settings-network-signal-excellent = Одличен
 settings-network-signal-good = Добар
 settings-network-signal-fair = Среден
 settings-network-signal-weak = Слаб
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Канал { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Сигнал
 settings-network-detail-band = Опсег
 settings-network-detail-speed = Брзина на врската
 settings-network-detail-access-point = Пристапна точка
-settings-network-detail-security = Безбедност
 settings-network-detail-ipv4 = IP-адреса
 settings-network-detail-ipv6 = IPv6-адреса
 settings-network-detail-router = Рутер
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Лозинката не е точна. П
 ## Network: connection settings page
 
 settings-network-forget = Заборави ја оваа мрежа
-    .description = Нејзината лозинка и поставки се отстрануваат од овој компјутер
     .button = Заборави
 settings-network-remove-vpn = Отстрани го овој VPN
 settings-network-remove-connection = Отстрани ја оваа врска
-settings-network-remove-description = Поставките се бришат од овој компјутер
-settings-network-remove = Отстрани
 
 settings-network-general = Општо
 settings-network-autoconnect = Автоматско поврзување
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Секогаш кога е достапна
 settings-network-all-users = Достапна за сите
     .description = Секој што ќе се најави тука може да ја користи
 settings-network-metered = Мерена врска
-    .description = Апликациите и ажурирањата избегнуваат големи преземања
 settings-network-metered-automatic = Автоматско откривање
 settings-network-metered-yes = Мерена
 settings-network-metered-no = Немерена
@@ -127,9 +120,7 @@ settings-network-security-type = Тип на заштита
 
 settings-network-advanced = Напредно
 settings-network-private-address = Приватна адреса
-    .description = Овој компјутер потешко се следи на оваа мрежа
 settings-network-hardware-address = Хардверска адреса
-    .description = Адресата што овој компјутер ја покажува на мрежата
 settings-network-mac-random = Нова адреса секој пат
 settings-network-mac-stable = Иста адреса за оваа мрежа
 settings-network-mac-private-off = Исклучено

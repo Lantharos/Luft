@@ -41,8 +41,6 @@ settings-network-signal-excellent = Doskonały
 settings-network-signal-good = Dobry
 settings-network-signal-fair = Średni
 settings-network-signal-weak = Słaby
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Kanał { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Sygnał
 settings-network-detail-band = Pasmo
 settings-network-detail-speed = Szybkość łącza
 settings-network-detail-access-point = Punkt dostępu
-settings-network-detail-security = Zabezpieczenia
 settings-network-detail-ipv4 = Adres IP
 settings-network-detail-ipv6 = Adres IPv6
 settings-network-detail-router = Router
@@ -103,12 +100,9 @@ settings-network-join-wrong-password = To hasło nie zadziałało. Sprawdź je i
 ## Network: connection settings page
 
 settings-network-forget = Zapomnij tę sieć
-    .description = Usuwa jej hasło i ustawienia z tego komputera
     .button = Zapomnij
 settings-network-remove-vpn = Usuń tę sieć VPN
 settings-network-remove-connection = Usuń to połączenie
-settings-network-remove-description = Usuwa jego ustawienia z tego komputera
-settings-network-remove = Usuń
 
 settings-network-general = Ogólne
 settings-network-autoconnect = Łącz automatycznie
@@ -119,7 +113,6 @@ settings-network-autoconnect-other = Łącz zawsze, gdy jest dostępne
 settings-network-all-users = Dostępne dla wszystkich
     .description = Może z niego korzystać każdy, kto się tu zaloguje
 settings-network-metered = Połączenie taryfowe
-    .description = Aplikacje i aktualizacje wstrzymują duże pobierania
 settings-network-metered-automatic = Wykrywaj automatycznie
 settings-network-metered-yes = Taryfowe
 settings-network-metered-no = Nietaryfowe
@@ -129,9 +122,7 @@ settings-network-security-type = Typ zabezpieczeń
 
 settings-network-advanced = Zaawansowane
 settings-network-private-address = Prywatny adres
-    .description = Utrudnia śledzenie tego komputera w tej sieci
 settings-network-hardware-address = Adres sprzętowy
-    .description = Adres, którym ten komputer przedstawia się w sieci
 settings-network-mac-random = Nowy adres za każdym razem
 settings-network-mac-stable = Ten sam adres dla tej sieci
 settings-network-mac-private-off = Wyłączony

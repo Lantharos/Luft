@@ -41,8 +41,6 @@ settings-network-signal-excellent = Ar fheabhas
 settings-network-signal-good = Maith
 settings-network-signal-fair = Measartha
 settings-network-signal-weak = Lag
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Cainéal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Comhartha
 settings-network-detail-band = Banda
 settings-network-detail-speed = Luas an naisc
 settings-network-detail-access-point = Pointe rochtana
-settings-network-detail-security = Slándáil
 settings-network-detail-ipv4 = Seoladh IP
 settings-network-detail-ipv6 = Seoladh IPv6
 settings-network-detail-router = Ródaire
@@ -104,12 +101,9 @@ settings-network-join-wrong-password = Níor oibrigh an pasfhocal sin. Seiceáil
 ## Network: connection settings page
 
 settings-network-forget = Bain an líonra seo
-    .description = Baintear a phasfhocal agus a shocruithe den ríomhaire seo
     .button = Bain
 settings-network-remove-vpn = Bain an VPN seo
 settings-network-remove-connection = Bain an ceangal seo
-settings-network-remove-description = Scriostar a shocruithe den ríomhaire seo
-settings-network-remove = Bain
 
 settings-network-general = Ginearálta
 settings-network-autoconnect = Ceangail go huathoibríoch
@@ -120,7 +114,6 @@ settings-network-autoconnect-other = Ceangail aon uair a bhíonn sé ar fáil
 settings-network-all-users = Ar fáil do chách
     .description = Is féidir le duine ar bith a shíníonn isteach anseo é a úsáid
 settings-network-metered = Ceangal méadraithe
-    .description = Seachnaíonn aipeanna agus nuashonruithe íoslódálacha móra
 settings-network-metered-automatic = Braith go huathoibríoch
 settings-network-metered-yes = Méadraithe
 settings-network-metered-no = Gan mhéadrú
@@ -130,9 +123,7 @@ settings-network-security-type = Cineál slándála
 
 settings-network-advanced = Ardsocruithe
 settings-network-private-address = Seoladh príobháideach
-    .description = Bíonn sé níos deacra an ríomhaire seo a rianú ar an líonra seo
 settings-network-hardware-address = Seoladh crua-earraí
-    .description = An seoladh a thaispeánann an ríomhaire seo don líonra
 settings-network-mac-random = Seoladh nua gach uair
 settings-network-mac-stable = An seoladh céanna don líonra seo
 settings-network-mac-private-off = As

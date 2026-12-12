@@ -1,16 +1,20 @@
 <script lang="ts">
+	import Trash2 from '@luft/symbols/icons/trash-2';
 	import { onMount } from 'svelte';
 	import { t } from '@luft/i18n';
-	import { errorText, Row, Section, Spinner } from '@luft/ui';
+	import { errorText, Spinner } from '@luft/ui';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import DangerButton from '#lib/components/values/DangerButton.svelte';
 	import { waitForPerson, type Network, type Profile } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
-	import AdvancedSection from './AdvancedSection.svelte';
-	import DetailsSection from './DetailsSection.svelte';
-	import GeneralSection from './GeneralSection.svelte';
-	import IpSection from './IpSection.svelte';
-	import SecuritySection from './SecuritySection.svelte';
+	import BehaviourTiles from './BehaviourTiles.svelte';
+	import { describeLive } from './live/live';
+	import LiveFacts from './live/LiveFacts.svelte';
+	import LiveHero from './live/LiveHero.svelte';
 	import { macChoice, prepare, type Target } from './profile';
+	import AddressesCard from './settings/AddressesCard.svelte';
+	import NetworkCard from './settings/NetworkCard.svelte';
 	import { checkProfile } from './validate';
 
 	interface Props {
@@ -30,6 +34,7 @@
 	let saving = $state(false);
 	let problem = $state('');
 
+	let live = $derived(describeLive(target, network));
 	let originalSecurity = $derived(original ? (JSON.parse(original) as Profile).wireless?.security : undefined);
 	let passwordNeeded = $derived(Boolean(profile?.wireless && profile.wireless.security !== originalSecurity));
 	let errors = $derived(profile ? checkProfile(profile, { password, passwordNeeded, customMac }) : {});
@@ -95,34 +100,22 @@
 		<p class="-my-3 px-2 text-[13px] text-[var(--danger)]">{problem}</p>
 	{/if}
 
-	<DetailsSection {target} {network} />
+	{#if live}
+		<LiveHero {live} connection={target.path} />
+		<LiveFacts {live} />
+	{/if}
 
 	{#if profile}
-		<GeneralSection bind:profile {errors} />
-		{#if profile.wireless}
-			<SecuritySection bind:wireless={profile.wireless} bind:password {errors} saved={!passwordNeeded} onreveal={reveal} />
-		{/if}
-		<IpSection family="ipv4" bind:ip={profile.ipv4} {errors} />
-		<IpSection family="ipv6" bind:ip={profile.ipv6} {errors} />
-		{#if profile.kind === 'wired' || profile.kind === 'wifi'}
-			<AdvancedSection bind:profile bind:custom={customMac} {errors} />
-		{/if}
+		<BehaviourTiles bind:profile />
+		<Dash>
+			<NetworkCard bind:profile bind:password {errors} saved={!passwordNeeded} onreveal={reveal} />
+			<AddressesCard bind:profile bind:custom={customMac} {errors} />
+		</Dash>
 		{#if target.kind === 'wifi'}
 			{@const ssid = target.ssid}
-			<Section>
-				<Row title={t('settings-network-forget')} description={t('settings-network-forget.description')}>
-					<button type="button" class="button danger" onclick={() => forgetNetwork(ssid)}>{t('settings-network-forget.button')}</button>
-				</Row>
-			</Section>
+			<DangerButton title={t('settings-network-forget')} icon={Trash2} onclick={() => forgetNetwork(ssid)} />
 		{:else}
-			<Section>
-				<Row
-					title={target.kind === 'vpn' ? t('settings-network-remove-vpn') : t('settings-network-remove-connection')}
-					description={t('settings-network-remove-description')}
-				>
-					<button type="button" class="button danger" onclick={removeConnection}>{t('settings-network-remove')}</button>
-				</Row>
-			</Section>
+			<DangerButton title={target.kind === 'vpn' ? t('settings-network-remove-vpn') : t('settings-network-remove-connection')} icon={Trash2} onclick={removeConnection} />
 		{/if}
 	{/if}
 </SubPage>

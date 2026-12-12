@@ -41,8 +41,6 @@ settings-network-signal-excellent = Kiváló
 settings-network-signal-good = Jó
 settings-network-signal-fair = Közepes
 settings-network-signal-weak = Gyenge
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · { $channel }. csatorna
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Jel
 settings-network-detail-band = Sáv
 settings-network-detail-speed = Kapcsolati sebesség
 settings-network-detail-access-point = Hozzáférési pont
-settings-network-detail-security = Biztonság
 settings-network-detail-ipv4 = IP-cím
 settings-network-detail-ipv6 = IPv6-cím
 settings-network-detail-router = Útválasztó
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Ez a jelszó nem működött. Ellenőrizz
 ## Network: connection settings page
 
 settings-network-forget = Hálózat elfelejtése
-    .description = Törli a jelszavát és a beállításait erről a számítógépről
     .button = Elfelejtés
 settings-network-remove-vpn = VPN eltávolítása
 settings-network-remove-connection = Kapcsolat eltávolítása
-settings-network-remove-description = Törli a beállításait erről a számítógépről
-settings-network-remove = Eltávolítás
 
 settings-network-general = Általános
 settings-network-autoconnect = Automatikus csatlakozás
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Csatlakozás, valahányszor elérhető
 settings-network-all-users = Elérhető mindenki számára
     .description = Bárki használhatja, aki itt bejelentkezik
 settings-network-metered = Forgalomkorlátos kapcsolat
-    .description = Az alkalmazások és a frissítések visszafogják a nagy letöltéseket
 settings-network-metered-automatic = Automatikus észlelés
 settings-network-metered-yes = Forgalomkorlátos
 settings-network-metered-no = Nem forgalomkorlátos
@@ -127,9 +120,7 @@ settings-network-security-type = Biztonság típusa
 
 settings-network-advanced = Speciális
 settings-network-private-address = Privát cím
-    .description = Megnehezíti a számítógép nyomon követését ezen a hálózaton
 settings-network-hardware-address = Hardvercím
-    .description = A cím, amelyet ez a számítógép a hálózat felé mutat
 settings-network-mac-random = Minden alkalommal új cím
 settings-network-mac-stable = Állandó cím ehhez a hálózathoz
 settings-network-mac-private-off = Ki

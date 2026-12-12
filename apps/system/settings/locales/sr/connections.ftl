@@ -41,8 +41,6 @@ settings-network-signal-excellent = Одличан
 settings-network-signal-good = Добар
 settings-network-signal-fair = Солидан
 settings-network-signal-weak = Слаб
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · канал { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Сигнал
 settings-network-detail-band = Опсег
 settings-network-detail-speed = Брзина везе
 settings-network-detail-access-point = Приступна тачка
-settings-network-detail-security = Безбедност
 settings-network-detail-ipv4 = IP адреса
 settings-network-detail-ipv6 = IPv6 адреса
 settings-network-detail-router = Рутер
@@ -102,12 +99,9 @@ settings-network-join-wrong-password = Лозинка не ради. Прове�
 ## Network: connection settings page
 
 settings-network-forget = Заборави ову мрежу
-    .description = Уклања њену лозинку и подешавања са овог рачунара
     .button = Заборави
 settings-network-remove-vpn = Уклони овај VPN
 settings-network-remove-connection = Уклони ову везу
-settings-network-remove-description = Брише њена подешавања са овог рачунара
-settings-network-remove = Уклони
 
 settings-network-general = Опште
 settings-network-autoconnect = Аутоматско повезивање
@@ -118,7 +112,6 @@ settings-network-autoconnect-other = Повезује се кад год је д
 settings-network-all-users = Доступно свима
     .description = Може да је користи свако ко се пријави на овом рачунару
 settings-network-metered = Ограничена веза
-    .description = Апликације и ажурирања се уздржавају од великих преузимања
 settings-network-metered-automatic = Препознај аутоматски
 settings-network-metered-yes = Ограничена
 settings-network-metered-no = Неограничена
@@ -128,9 +121,7 @@ settings-network-security-type = Врста заштите
 
 settings-network-advanced = Напредно
 settings-network-private-address = Приватна адреса
-    .description = Отежава праћење овог рачунара на овој мрежи
 settings-network-hardware-address = Хардверска адреса
-    .description = Адреса коју овај рачунар показује мрежи
 settings-network-mac-random = Нова адреса сваки пут
 settings-network-mac-stable = Иста адреса за ову мрежу
 settings-network-mac-private-off = Искључено

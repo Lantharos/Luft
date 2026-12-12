@@ -41,8 +41,6 @@ settings-network-signal-excellent = Excellent
 settings-network-signal-good = Bon
 settings-network-signal-fair = Moyen
 settings-network-signal-weak = Faible
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · canal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signal
 settings-network-detail-band = Bande
 settings-network-detail-speed = Vitesse de liaison
 settings-network-detail-access-point = Point d’accès
-settings-network-detail-security = Sécurité
 settings-network-detail-ipv4 = Adresse IP
 settings-network-detail-ipv6 = Adresse IPv6
 settings-network-detail-router = Routeur
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Ce mot de passe n’a pas fonctionné. V�
 ## Network: connection settings page
 
 settings-network-forget = Oublier ce réseau
-    .description = Supprime son mot de passe et ses paramètres de cet ordinateur
     .button = Oublier
 settings-network-remove-vpn = Supprimer ce VPN
 settings-network-remove-connection = Supprimer cette connexion
-settings-network-remove-description = Supprime ses paramètres de cet ordinateur
-settings-network-remove = Supprimer
 
 settings-network-general = Général
 settings-network-autoconnect = Connexion automatique
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Dès qu’elle est disponible
 settings-network-all-users = Disponible pour tous
     .description = Toute personne qui se connecte sur cet ordinateur peut l’utiliser
 settings-network-metered = Connexion limitée
-    .description = Les applications et les mises à jour évitent les gros téléchargements
 settings-network-metered-automatic = Détection automatique
 settings-network-metered-yes = Limitée
 settings-network-metered-no = Non limitée
@@ -127,9 +120,7 @@ settings-network-security-type = Type de sécurité
 
 settings-network-advanced = Avancé
 settings-network-private-address = Adresse privée
-    .description = Rend cet ordinateur plus difficile à suivre sur ce réseau
 settings-network-hardware-address = Adresse matérielle
-    .description = L’adresse que cet ordinateur présente au réseau
 settings-network-mac-random = Nouvelle adresse à chaque fois
 settings-network-mac-stable = Même adresse pour ce réseau
 settings-network-mac-private-off = Désactivée

@@ -53,10 +53,8 @@ settings-network-signal-excellent = Excellent
 settings-network-signal-good = Good
 settings-network-signal-fair = Fair
 settings-network-signal-weak = Weak
-# $quality is one of the signal words above, $strength the signal as a percentage, like "80%"
-settings-network-signal = { $quality } ({ $strength })
-# $band is the radio band in gigahertz (2.4, 5 or 6), $channel the Wi‑Fi channel number
-settings-network-band = { $band } GHz · Channel { $channel }
+# Follows the radio band number, like "5" in "5 GHz · Channel 36"; $channel is the Wi‑Fi channel number
+settings-network-band-channel = GHz · Channel { $channel }
 # Only the radio band, like "5 GHz"
 settings-network-radio-band = { $band } GHz
 
@@ -66,10 +64,11 @@ settings-network-detail-signal = Signal
 settings-network-detail-band = Band
 settings-network-detail-speed = Link speed
 settings-network-detail-access-point = Access point
-settings-network-detail-security = Security
 settings-network-detail-ipv4 = IP address
 settings-network-detail-ipv6 = IPv6 address
 settings-network-detail-router = Router
+# The computer itself, first stop in the path from this computer to the router and DNS server
+settings-network-this-computer = This computer
 settings-network-detail-dns = DNS
 settings-network-detail-mac = Hardware address
 
@@ -136,13 +135,9 @@ settings-network-join-wrong-password = That password didn't work. Check it and t
 
 # .button is the button that forgets the network
 settings-network-forget = Forget this network
-    .description = Removes its password and settings from this computer
     .button = Forget
 settings-network-remove-vpn = Remove this VPN
 settings-network-remove-connection = Remove this connection
-settings-network-remove-description = Deletes its settings from this computer
-# Button
-settings-network-remove = Remove
 
 settings-network-general = General
 settings-network-autoconnect = Connect automatically
@@ -153,7 +148,6 @@ settings-network-autoconnect-other = Connect whenever it’s available
 settings-network-all-users = Available to everyone
     .description = Anyone who signs in here can use it
 settings-network-metered = Metered connection
-    .description = Apps and updates hold back on large downloads
 settings-network-metered-automatic = Detect automatically
 settings-network-metered-yes = Metered
 settings-network-metered-no = Not metered
@@ -162,10 +156,12 @@ settings-network-security = Security
 settings-network-security-type = Security type
 
 settings-network-advanced = Advanced
+# Button that opens more settings, like the sign-in details of a work network
+settings-network-edit = Edit
+# Screen-reader label of the button that opens the IPv4 or IPv6 settings; $family is IPv4 or IPv6
+settings-network-ip-edit = { $family } settings
 settings-network-private-address = Private address
-    .description = Makes this computer harder to track on this network
 settings-network-hardware-address = Hardware address
-    .description = The address this computer shows to the network
 settings-network-mac-random = New address each time
 settings-network-mac-stable = Same address for this network
 # Private address turned off
@@ -323,8 +319,6 @@ settings-network-firewall-access-label = Networks that can connect to { $app }
 # Shown under a program that isn't part of an installed app, such as one started in a terminal
 settings-network-firewall-program = Program on this computer
 settings-network-firewall-services = Services
-# $port is a port number, like 22
-settings-network-firewall-port = Port { $port }
 settings-network-firewall-extensions = Extensions
 # $ports is a list of port numbers, like 53317
 settings-network-firewall-extension-ports = { $count ->
@@ -386,7 +380,9 @@ settings-network-vpn-none = Not set up
 settings-network-vpn-import = Import from a file
     .description = WireGuard, OpenVPN and other VPN configuration files
 settings-network-vpn-importing = Importing
+settings-network-vpn-add = Add a VPN
 settings-network-wireguard = Set up WireGuard
+    .description = With the keys and server from your provider
 settings-network-wireguard-dialog = Your VPN provider or the server’s owner can give you these details.
 # Example name for a new VPN, shown as a placeholder
 settings-network-wireguard-name-example = Home VPN

@@ -41,8 +41,6 @@ settings-network-signal-excellent = Výborný
 settings-network-signal-good = Dobrý
 settings-network-signal-fair = Priemerný
 settings-network-signal-weak = Slabý
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · kanál { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signál
 settings-network-detail-band = Pásmo
 settings-network-detail-speed = Rýchlosť pripojenia
 settings-network-detail-access-point = Prístupový bod
-settings-network-detail-security = Zabezpečenie
 settings-network-detail-ipv4 = Adresa IP
 settings-network-detail-ipv6 = Adresa IPv6
 settings-network-detail-router = Smerovač
@@ -103,12 +100,9 @@ settings-network-join-wrong-password = Toto heslo nefungovalo. Skontrolujte ho a
 ## Network: connection settings page
 
 settings-network-forget = Zabudnúť túto sieť
-    .description = Odstráni jej heslo a nastavenia z tohto počítača
     .button = Zabudnúť
 settings-network-remove-vpn = Odstrániť túto VPN
 settings-network-remove-connection = Odstrániť toto pripojenie
-settings-network-remove-description = Vymaže jeho nastavenia z tohto počítača
-settings-network-remove = Odstrániť
 
 settings-network-general = Všeobecné
 settings-network-autoconnect = Pripájať automaticky
@@ -119,7 +113,6 @@ settings-network-autoconnect-other = Pripojiť sa vždy, keď je k dispozícii
 settings-network-all-users = Dostupné pre všetkých
     .description = Môže ho používať každý, kto sa na tomto počítači prihlási
 settings-network-metered = Merané pripojenie
-    .description = Aplikácie a aktualizácie obmedzia veľké sťahovania
 settings-network-metered-automatic = Zistiť automaticky
 settings-network-metered-yes = Merané
 settings-network-metered-no = Nemerané
@@ -129,9 +122,7 @@ settings-network-security-type = Typ zabezpečenia
 
 settings-network-advanced = Rozšírené
 settings-network-private-address = Súkromná adresa
-    .description = Sťaží sledovanie tohto počítača v tejto sieti
 settings-network-hardware-address = Hardvérová adresa
-    .description = Adresa, ktorú tento počítač ukazuje sieti
 settings-network-mac-random = Zakaždým nová adresa
 settings-network-mac-stable = Rovnaká adresa pre túto sieť
 settings-network-mac-private-off = Vypnuté

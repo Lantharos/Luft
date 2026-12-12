@@ -41,8 +41,6 @@ settings-network-signal-excellent = Odličen
 settings-network-signal-good = Dober
 settings-network-signal-fair = Zadosten
 settings-network-signal-weak = Šibek
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · kanal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signal
 settings-network-detail-band = Pas
 settings-network-detail-speed = Hitrost povezave
 settings-network-detail-access-point = Dostopna točka
-settings-network-detail-security = Zaščita
 settings-network-detail-ipv4 = Naslov IP
 settings-network-detail-ipv6 = Naslov IPv6
 settings-network-detail-router = Usmerjevalnik
@@ -103,12 +100,9 @@ settings-network-join-wrong-password = Geslo ni pravilno. Preverite ga in poskus
 ## Network: connection settings page
 
 settings-network-forget = Pozabi to omrežje
-    .description = Odstrani njegovo geslo in nastavitve iz tega računalnika
     .button = Pozabi
 settings-network-remove-vpn = Odstrani ta VPN
 settings-network-remove-connection = Odstrani to povezavo
-settings-network-remove-description = Izbriše nastavitve iz tega računalnika
-settings-network-remove = Odstrani
 
 settings-network-general = Splošno
 settings-network-autoconnect = Samodejno poveži
@@ -119,7 +113,6 @@ settings-network-autoconnect-other = Poveži, kadar je na voljo
 settings-network-all-users = Na voljo vsem
     .description = Vsakomur, ki se prijavi v ta računalnik
 settings-network-metered = Merjena povezava
-    .description = Aplikacije in posodobitve omejijo velike prenose
 settings-network-metered-automatic = Samodejno zaznaj
 settings-network-metered-yes = Merjena
 settings-network-metered-no = Nemerjena
@@ -129,9 +122,7 @@ settings-network-security-type = Vrsta zaščite
 
 settings-network-advanced = Napredno
 settings-network-private-address = Zasebni naslov
-    .description = Oteži sledenje temu računalniku v tem omrežju
 settings-network-hardware-address = Strojni naslov
-    .description = Naslov, ki ga ta računalnik pokaže omrežju
 settings-network-mac-random = Vsakič nov naslov
 settings-network-mac-stable = Isti naslov za to omrežje
 settings-network-mac-private-off = Izklopljeno

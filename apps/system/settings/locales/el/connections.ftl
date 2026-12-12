@@ -41,8 +41,6 @@ settings-network-signal-excellent = Εξαιρετικό
 settings-network-signal-good = Καλό
 settings-network-signal-fair = Μέτριο
 settings-network-signal-weak = Ασθενές
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Κανάλι { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Σήμα
 settings-network-detail-band = Ζώνη
 settings-network-detail-speed = Ταχύτητα σύνδεσης
 settings-network-detail-access-point = Σημείο πρόσβασης
-settings-network-detail-security = Ασφάλεια
 settings-network-detail-ipv4 = Διεύθυνση IP
 settings-network-detail-ipv6 = Διεύθυνση IPv6
 settings-network-detail-router = Δρομολογητής
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Ο κωδικός πρόσβασης δε
 ## Network: connection settings page
 
 settings-network-forget = Αφαίρεση αυτού του δικτύου
-    .description = Διαγράφει τον κωδικό πρόσβασης και τις ρυθμίσεις του από αυτόν τον υπολογιστή
     .button = Αφαίρεση
 settings-network-remove-vpn = Αφαίρεση αυτού του VPN
 settings-network-remove-connection = Αφαίρεση αυτής της σύνδεσης
-settings-network-remove-description = Διαγράφει τις ρυθμίσεις της από αυτόν τον υπολογιστή
-settings-network-remove = Αφαίρεση
 
 settings-network-general = Γενικά
 settings-network-autoconnect = Αυτόματη σύνδεση
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Σύνδεση όταν είναι διαθ
 settings-network-all-users = Διαθέσιμη σε όλους
     .description = Μπορεί να τη χρησιμοποιήσει όποιος συνδέεται σε αυτόν τον υπολογιστή
 settings-network-metered = Σύνδεση με χρέωση
-    .description = Οι εφαρμογές και οι ενημερώσεις αποφεύγουν τις μεγάλες λήψεις
 settings-network-metered-automatic = Αυτόματος εντοπισμός
 settings-network-metered-yes = Με χρέωση
 settings-network-metered-no = Χωρίς χρέωση
@@ -127,9 +120,7 @@ settings-network-security-type = Τύπος ασφάλειας
 
 settings-network-advanced = Για προχωρημένους
 settings-network-private-address = Ιδιωτική διεύθυνση
-    .description = Κάνει πιο δύσκολο τον εντοπισμό αυτού του υπολογιστή σε αυτό το δίκτυο
 settings-network-hardware-address = Διεύθυνση υλικού
-    .description = Η διεύθυνση με την οποία εμφανίζεται αυτός ο υπολογιστής στο δίκτυο
 settings-network-mac-random = Νέα διεύθυνση κάθε φορά
 settings-network-mac-stable = Ίδια διεύθυνση για αυτό το δίκτυο
 settings-network-mac-private-off = Ανενεργή

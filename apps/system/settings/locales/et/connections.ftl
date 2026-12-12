@@ -41,8 +41,6 @@ settings-network-signal-excellent = Suurepärane
 settings-network-signal-good = Hea
 settings-network-signal-fair = Rahuldav
 settings-network-signal-weak = Nõrk
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · kanal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signaal
 settings-network-detail-band = Sagedusala
 settings-network-detail-speed = Ühenduse kiirus
 settings-network-detail-access-point = Pääsupunkt
-settings-network-detail-security = Turve
 settings-network-detail-ipv4 = IP-aadress
 settings-network-detail-ipv6 = IPv6-aadress
 settings-network-detail-router = Ruuter
@@ -102,12 +99,9 @@ settings-network-join-wrong-password = See salasõna ei sobinud. Kontrolli seda 
 ## Network: connection settings page
 
 settings-network-forget = Unusta see võrk
-    .description = Eemaldab selle salasõna ja seadistused antud arvutist
     .button = Unusta
 settings-network-remove-vpn = Eemalda see VPN
 settings-network-remove-connection = Eemalda see ühendus
-settings-network-remove-description = Kustutab selle seadistused antud arvutist
-settings-network-remove = Eemalda
 settings-network-general = Üldine
 settings-network-autoconnect = Ühenda automaatselt
 settings-network-autoconnect-wifi = Ühenda selle võrguga alati, kui see on levialas
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Ühenda alati, kui see on saadaval
 settings-network-all-users = Kõigile saadaval
     .description = Seda saab kasutada igaüks, kes siin sisse logib
 settings-network-metered = Mahupõhine ühendus
-    .description = Rakendused ja värskendused hoiduvad suurtest allalaadimistest
 settings-network-metered-automatic = Tuvasta automaatselt
 settings-network-metered-yes = Mahupõhine
 settings-network-metered-no = Pole mahupõhine
@@ -125,9 +118,7 @@ settings-network-security = Turve
 settings-network-security-type = Turbe tüüp
 settings-network-advanced = Täpsemad
 settings-network-private-address = Privaatne aadress
-    .description = Muudab selle arvuti jälgimise selles võrgus raskemaks
 settings-network-hardware-address = Riistvara aadress
-    .description = Aadress, mida see arvuti võrgule näitab
 settings-network-mac-random = Iga kord uus aadress
 settings-network-mac-stable = Selles võrgus sama aadress
 settings-network-mac-private-off = Väljas

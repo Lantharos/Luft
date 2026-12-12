@@ -41,8 +41,6 @@ settings-network-signal-excellent = Frábært
 settings-network-signal-good = Gott
 settings-network-signal-fair = Sæmilegt
 settings-network-signal-weak = Veikt
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Rás { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Merki
 settings-network-detail-band = Tíðnisvið
 settings-network-detail-speed = Tengihraði
 settings-network-detail-access-point = Aðgangsstaður
-settings-network-detail-security = Öryggi
 settings-network-detail-ipv4 = IP-tala
 settings-network-detail-ipv6 = IPv6-tala
 settings-network-detail-router = Beinir
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Lykilorðið virkaði ekki. Athugaðu þa
 ## Network: connection settings page
 
 settings-network-forget = Gleyma þessu neti
-    .description = Fjarlægir lykilorð þess og stillingar af þessari tölvu
     .button = Gleyma
 settings-network-remove-vpn = Fjarlægja þetta VPN
 settings-network-remove-connection = Fjarlægja þessa tengingu
-settings-network-remove-description = Eyðir stillingunum af þessari tölvu
-settings-network-remove = Fjarlægja
 
 settings-network-general = Almennt
 settings-network-autoconnect = Tengjast sjálfkrafa
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Tengjast þegar það er hægt
 settings-network-all-users = Fyrir alla notendur
     .description = Allir sem skrá sig inn á þessa tölvu geta notað tenginguna
 settings-network-metered = Mæld tenging
-    .description = Forrit og uppfærslur forðast stór niðurhöl
 settings-network-metered-automatic = Greina sjálfkrafa
 settings-network-metered-yes = Mæld
 settings-network-metered-no = Ekki mæld
@@ -127,9 +120,7 @@ settings-network-security-type = Öryggisgerð
 
 settings-network-advanced = Ítarlegt
 settings-network-private-address = Einkavistfang
-    .description = Gerir erfiðara að rekja þessa tölvu á þessu neti
 settings-network-hardware-address = Vélbúnaðarvistfang
-    .description = Vistfangið sem þessi tölva sýnir netinu
 settings-network-mac-random = Nýtt vistfang í hvert sinn
 settings-network-mac-stable = Sama vistfang fyrir þetta net
 settings-network-mac-private-off = Slökkt

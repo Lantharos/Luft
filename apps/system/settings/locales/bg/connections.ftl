@@ -41,8 +41,6 @@ settings-network-signal-excellent = Отличен
 settings-network-signal-good = Добър
 settings-network-signal-fair = Среден
 settings-network-signal-weak = Слаб
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · канал { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Сигнал
 settings-network-detail-band = Честотна лента
 settings-network-detail-speed = Скорост на връзката
 settings-network-detail-access-point = Точка за достъп
-settings-network-detail-security = Защита
 settings-network-detail-ipv4 = IP адрес
 settings-network-detail-ipv6 = IPv6 адрес
 settings-network-detail-router = Рутер
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Паролата не проработи.
 ## Network: connection settings page
 
 settings-network-forget = Забравяне на тази мрежа
-    .description = Премахва паролата и настройките ѝ от този компютър
     .button = Забрави
 settings-network-remove-vpn = Премахване на тази VPN връзка
 settings-network-remove-connection = Премахване на тази връзка
-settings-network-remove-description = Изтрива настройките ѝ от този компютър
-settings-network-remove = Премахни
 
 settings-network-general = Общи
 settings-network-autoconnect = Автоматично свързване
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Свързване винаги, когат
 settings-network-all-users = Достъпна за всички
     .description = Всеки, който влиза в този компютър, може да я използва
 settings-network-metered = Връзка с отчитане
-    .description = Приложенията и актуализациите избягват големите изтегляния
 settings-network-metered-automatic = Автоматично откриване
 settings-network-metered-yes = С отчитане
 settings-network-metered-no = Без отчитане
@@ -127,9 +120,7 @@ settings-network-security-type = Вид защита
 
 settings-network-advanced = Разширени
 settings-network-private-address = Частен адрес
-    .description = Затруднява проследяването на компютъра в тази мрежа
 settings-network-hardware-address = Хардуерен адрес
-    .description = Адресът, с който компютърът се представя в мрежата
 settings-network-mac-random = Нов адрес всеки път
 settings-network-mac-stable = Един и същ адрес за тази мрежа
 settings-network-mac-private-off = Изключено

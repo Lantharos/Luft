@@ -41,8 +41,6 @@ settings-network-signal-excellent = Eċċellenti
 settings-network-signal-good = Tajjeb
 settings-network-signal-fair = Medju
 settings-network-signal-weak = Dgħajjef
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Kanal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Sinjal
 settings-network-detail-band = Banda
 settings-network-detail-speed = Veloċità tal-konnessjoni
 settings-network-detail-access-point = Punt tal-aċċess
-settings-network-detail-security = Sigurtà
 settings-network-detail-ipv4 = Indirizz IP
 settings-network-detail-ipv6 = Indirizz IPv6
 settings-network-detail-router = Router
@@ -104,12 +101,9 @@ settings-network-join-wrong-password = Dik il-password ma ħadmitx. Iċċekkjaha
 ## Network: connection settings page
 
 settings-network-forget = Insa dan in-netwerk
-    .description = Tneħħi l-password u s-settings tiegħu minn dan il-kompjuter
     .button = Insa
 settings-network-remove-vpn = Neħħi dan il-VPN
 settings-network-remove-connection = Neħħi din il-konnessjoni
-settings-network-remove-description = Is-settings jitħassru minn dan il-kompjuter
-settings-network-remove = Neħħi
 
 settings-network-general = Ġenerali
 settings-network-autoconnect = Ikkonnettja awtomatikament
@@ -120,7 +114,6 @@ settings-network-autoconnect-other = Ikkonnettja kull meta tkun disponibbli
 settings-network-all-users = Disponibbli għal kulħadd
     .description = Kull min jidħol hawn jista’ jużaha
 settings-network-metered = Konnessjoni bil-miter
-    .description = L-apps u l-aġġornamenti jevitaw downloads kbar
 settings-network-metered-automatic = Skopri awtomatikament
 settings-network-metered-yes = Bil-miter
 settings-network-metered-no = Mhux bil-miter
@@ -130,9 +123,7 @@ settings-network-security-type = Tip ta’ sigurtà
 
 settings-network-advanced = Avvanzat
 settings-network-private-address = Indirizz privat
-    .description = Jagħmilha aktar diffiċli biex dan il-kompjuter jiġi segwit fuq dan in-netwerk
 settings-network-hardware-address = Indirizz tal-hardware
-    .description = L-indirizz li dan il-kompjuter juri lin-netwerk
 settings-network-mac-random = Indirizz ġdid kull darba
 settings-network-mac-stable = L-istess indirizz għal dan in-netwerk
 settings-network-mac-private-off = Mitfi

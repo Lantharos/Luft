@@ -41,8 +41,6 @@ settings-network-signal-excellent = Чудовий
 settings-network-signal-good = Добрий
 settings-network-signal-fair = Задовільний
 settings-network-signal-weak = Слабкий
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } ГГц · Канал { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Сигнал
 settings-network-detail-band = Діапазон
 settings-network-detail-speed = Швидкість з’єднання
 settings-network-detail-access-point = Точка доступу
-settings-network-detail-security = Безпека
 settings-network-detail-ipv4 = IP-адреса
 settings-network-detail-ipv6 = IPv6-адреса
 settings-network-detail-router = Маршрутизатор
@@ -103,12 +100,9 @@ settings-network-join-wrong-password = Пароль не підійшов. Пе�
 ## Network: connection settings page
 
 settings-network-forget = Забути цю мережу
-    .description = Вилучає її пароль і параметри з цього комп’ютера
     .button = Забути
 settings-network-remove-vpn = Вилучити цю VPN
 settings-network-remove-connection = Вилучити це з’єднання
-settings-network-remove-description = Видаляє його параметри з цього комп’ютера
-settings-network-remove = Вилучити
 
 settings-network-general = Загальні
 settings-network-autoconnect = Під’єднуватися автоматично
@@ -119,7 +113,6 @@ settings-network-autoconnect-other = Під’єднуватися, коли з�
 settings-network-all-users = Доступно всім
     .description = Ним може користуватися кожен, хто входить у систему на цьому комп’ютері
 settings-network-metered = Лімітне з’єднання
-    .description = Програми й оновлення обмежують великі завантаження
 settings-network-metered-automatic = Визначати автоматично
 settings-network-metered-yes = Лімітне
 settings-network-metered-no = Не лімітне
@@ -129,9 +122,7 @@ settings-network-security-type = Тип захисту
 
 settings-network-advanced = Додатково
 settings-network-private-address = Приватна адреса
-    .description = Ускладнює відстеження цього комп’ютера в цій мережі
 settings-network-hardware-address = Апаратна адреса
-    .description = Адреса, яку цей комп’ютер показує мережі
 settings-network-mac-random = Щоразу нова адреса
 settings-network-mac-stable = Та сама адреса для цієї мережі
 settings-network-mac-private-off = Вимкнено

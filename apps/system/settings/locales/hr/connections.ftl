@@ -41,8 +41,6 @@ settings-network-signal-excellent = Izvrstan
 settings-network-signal-good = Dobar
 settings-network-signal-fair = Srednji
 settings-network-signal-weak = Slab
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · kanal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signal
 settings-network-detail-band = Pojas
 settings-network-detail-speed = Brzina veze
 settings-network-detail-access-point = Pristupna točka
-settings-network-detail-security = Sigurnost
 settings-network-detail-ipv4 = IP adresa
 settings-network-detail-ipv6 = IPv6 adresa
 settings-network-detail-router = Usmjerivač
@@ -102,12 +99,9 @@ settings-network-join-wrong-password = Lozinka nije prihvaćena. Provjerite je i
 ## Network: connection settings page
 
 settings-network-forget = Zaboravi ovu mrežu
-    .description = Uklanja njezinu lozinku i postavke s ovog računala
     .button = Zaboravi
 settings-network-remove-vpn = Ukloni ovu VPN vezu
 settings-network-remove-connection = Ukloni ovu vezu
-settings-network-remove-description = Briše njezine postavke s ovog računala
-settings-network-remove = Ukloni
 
 settings-network-general = Općenito
 settings-network-autoconnect = Automatski se poveži
@@ -118,7 +112,6 @@ settings-network-autoconnect-other = Povezuje se kad god je dostupna
 settings-network-all-users = Dostupno svima
     .description = Može je koristiti svatko tko se ovdje prijavi
 settings-network-metered = Ograničena veza
-    .description = Aplikacije i ažuriranja suzdržavaju se od velikih preuzimanja
 settings-network-metered-automatic = Prepoznaj automatski
 settings-network-metered-yes = Ograničena
 settings-network-metered-no = Neograničena
@@ -128,9 +121,7 @@ settings-network-security-type = Vrsta zaštite
 
 settings-network-advanced = Napredno
 settings-network-private-address = Privatna adresa
-    .description = Otežava praćenje ovog računala na ovoj mreži
 settings-network-hardware-address = Hardverska adresa
-    .description = Adresa koju ovo računalo pokazuje mreži
 settings-network-mac-random = Svaki put nova adresa
 settings-network-mac-stable = Ista adresa za ovu mrežu
 settings-network-mac-private-off = Isključeno

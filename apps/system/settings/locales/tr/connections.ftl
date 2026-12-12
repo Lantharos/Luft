@@ -41,8 +41,6 @@ settings-network-signal-excellent = Mükemmel
 settings-network-signal-good = İyi
 settings-network-signal-fair = Orta
 settings-network-signal-weak = Zayıf
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Kanal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Sinyal
 settings-network-detail-band = Bant
 settings-network-detail-speed = Bağlantı hızı
 settings-network-detail-access-point = Erişim noktası
-settings-network-detail-security = Güvenlik
 settings-network-detail-ipv4 = IP adresi
 settings-network-detail-ipv6 = IPv6 adresi
 settings-network-detail-router = Yönlendirici
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Bu parola işe yaramadı. Denetleyip yeni
 ## Network: connection settings page
 
 settings-network-forget = Bu ağı unut
-    .description = Parolasını ve ayarlarını bu bilgisayardan kaldırır
     .button = Unut
 settings-network-remove-vpn = Bu VPN’i kaldır
 settings-network-remove-connection = Bu bağlantıyı kaldır
-settings-network-remove-description = Ayarlarını bu bilgisayardan siler
-settings-network-remove = Kaldır
 
 settings-network-general = Genel
 settings-network-autoconnect = Otomatik bağlan
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Her kullanılabilir olduğunda bağlan
 settings-network-all-users = Tüm kullanıcılar için
     .description = Bu bilgisayarda oturum açan herkes kullanabilir
 settings-network-metered = Tarifeli bağlantı
-    .description = Uygulamalar ve güncellemeler büyük indirmeleri erteler
 settings-network-metered-automatic = Otomatik algıla
 settings-network-metered-yes = Tarifeli
 settings-network-metered-no = Tarifeli değil
@@ -127,9 +120,7 @@ settings-network-security-type = Güvenlik türü
 
 settings-network-advanced = Gelişmiş
 settings-network-private-address = Özel adres
-    .description = Bu bilgisayarın bu ağda izlenmesini zorlaştırır
 settings-network-hardware-address = Donanım adresi
-    .description = Bu bilgisayarın ağa gösterdiği adres
 settings-network-mac-random = Her seferinde yeni adres
 settings-network-mac-stable = Bu ağ için aynı adres
 settings-network-mac-private-off = Kapalı

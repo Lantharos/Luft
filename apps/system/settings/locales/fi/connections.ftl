@@ -41,8 +41,6 @@ settings-network-signal-excellent = Erinomainen
 settings-network-signal-good = Hyvä
 settings-network-signal-fair = Kohtalainen
 settings-network-signal-weak = Heikko
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · kanava { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signaali
 settings-network-detail-band = Taajuusalue
 settings-network-detail-speed = Yhteysnopeus
 settings-network-detail-access-point = Tukiasema
-settings-network-detail-security = Suojaus
 settings-network-detail-ipv4 = IP-osoite
 settings-network-detail-ipv6 = IPv6-osoite
 settings-network-detail-router = Reititin
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Salasana ei toiminut. Tarkista se ja yrit
 ## Network: connection settings page
 
 settings-network-forget = Unohda tämä verkko
-    .description = Poistaa verkon salasanan ja asetukset tästä tietokoneesta
     .button = Unohda
 settings-network-remove-vpn = Poista tämä VPN
 settings-network-remove-connection = Poista tämä yhteys
-settings-network-remove-description = Poistaa sen asetukset tästä tietokoneesta
-settings-network-remove = Poista
 
 settings-network-general = Yleiset
 settings-network-autoconnect = Yhdistä automaattisesti
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Yhdistä aina, kun yhteys on käytettäviss
 settings-network-all-users = Kaikkien käytettävissä
     .description = Kuka tahansa tälle tietokoneelle kirjautuva voi käyttää sitä
 settings-network-metered = Käytön mukaan laskutettava yhteys
-    .description = Sovellukset ja päivitykset välttävät suuria latauksia
 settings-network-metered-automatic = Tunnista automaattisesti
 settings-network-metered-yes = Laskutettava
 settings-network-metered-no = Ei laskutettava
@@ -127,9 +120,7 @@ settings-network-security-type = Suojaustyyppi
 
 settings-network-advanced = Lisäasetukset
 settings-network-private-address = Yksityinen osoite
-    .description = Vaikeuttaa tämän tietokoneen seuraamista tässä verkossa
 settings-network-hardware-address = Laitteisto-osoite
-    .description = Osoite, jonka tämä tietokone näyttää verkolle
 settings-network-mac-random = Uusi osoite joka kerta
 settings-network-mac-stable = Sama osoite tässä verkossa
 settings-network-mac-private-off = Pois

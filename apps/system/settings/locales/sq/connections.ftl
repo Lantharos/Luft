@@ -41,8 +41,6 @@ settings-network-signal-excellent = Shkëlqyeshëm
 settings-network-signal-good = Mirë
 settings-network-signal-fair = Mesatar
 settings-network-signal-weak = Dobët
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Kanali { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Sinjali
 settings-network-detail-band = Brezi
 settings-network-detail-speed = Shpejtësia e lidhjes
 settings-network-detail-access-point = Pika e qasjes
-settings-network-detail-security = Siguria
 settings-network-detail-ipv4 = Adresa IP
 settings-network-detail-ipv6 = Adresa IPv6
 settings-network-detail-router = Ruteri
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Ai fjalëkalim nuk funksionoi. Kontrolloj
 ## Network: connection settings page
 
 settings-network-forget = Harro këtë rrjet
-    .description = Heq fjalëkalimin dhe cilësimet e tij nga ky kompjuter
     .button = Harro
 settings-network-remove-vpn = Hiq këtë VPN
 settings-network-remove-connection = Hiq këtë lidhje
-settings-network-remove-description = Fshin cilësimet e saj nga ky kompjuter
-settings-network-remove = Hiq
 
 settings-network-general = Të përgjithshme
 settings-network-autoconnect = Lidhu automatikisht
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Lidhu sa herë që është e disponueshme
 settings-network-all-users = E disponueshme për të gjithë
     .description = Kushdo që hyn këtu mund ta përdorë
 settings-network-metered = Lidhje me matje
-    .description = Aplikacionet dhe përditësimet shmangin shkarkimet e mëdha
 settings-network-metered-automatic = Zbulo automatikisht
 settings-network-metered-yes = Me matje
 settings-network-metered-no = Pa matje
@@ -127,9 +120,7 @@ settings-network-security-type = Lloji i sigurisë
 
 settings-network-advanced = Të avancuara
 settings-network-private-address = Adresë private
-    .description = E bën më të vështirë gjurmimin e këtij kompjuteri në këtë rrjet
 settings-network-hardware-address = Adresa e harduerit
-    .description = Adresa që ky kompjuter i tregon rrjetit
 settings-network-mac-random = Adresë e re çdo herë
 settings-network-mac-stable = E njëjta adresë për këtë rrjet
 settings-network-mac-private-off = Joaktive

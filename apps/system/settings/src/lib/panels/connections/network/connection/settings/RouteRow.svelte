@@ -4,7 +4,7 @@
 	import { t } from '@luft/i18n';
 	import { IconButton, TextField } from '@luft/ui';
 	import type { Family, Route } from '@luft/network';
-	import type { Errors } from './validate';
+	import type { Errors } from '../validate';
 
 	interface Props {
 		route: Route;

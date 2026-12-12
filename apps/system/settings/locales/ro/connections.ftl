@@ -41,8 +41,6 @@ settings-network-signal-excellent = Excelent
 settings-network-signal-good = Bun
 settings-network-signal-fair = Acceptabil
 settings-network-signal-weak = Slab
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Canalul { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Semnal
 settings-network-detail-band = Bandă
 settings-network-detail-speed = Viteza legăturii
 settings-network-detail-access-point = Punct de acces
-settings-network-detail-security = Securitate
 settings-network-detail-ipv4 = Adresă IP
 settings-network-detail-ipv6 = Adresă IPv6
 settings-network-detail-router = Router
@@ -102,12 +99,9 @@ settings-network-join-wrong-password = Parola nu a funcționat. Verificați-o ș
 ## Network: connection settings page
 
 settings-network-forget = Elimină această rețea
-    .description = Șterge parola și setările ei de pe acest computer
     .button = Elimină
 settings-network-remove-vpn = Elimină această rețea VPN
 settings-network-remove-connection = Elimină această conexiune
-settings-network-remove-description = Șterge setările ei de pe acest computer
-settings-network-remove = Elimină
 
 settings-network-general = General
 settings-network-autoconnect = Conectare automată
@@ -118,7 +112,6 @@ settings-network-autoconnect-other = Se conectează ori de câte ori este dispon
 settings-network-all-users = Disponibilă pentru toți
     .description = Oricine se conectează pe acest computer o poate folosi
 settings-network-metered = Conexiune contorizată
-    .description = Aplicațiile și actualizările amână descărcările mari
 settings-network-metered-automatic = Detectează automat
 settings-network-metered-yes = Contorizată
 settings-network-metered-no = Necontorizată
@@ -128,9 +121,7 @@ settings-network-security-type = Tip de securitate
 
 settings-network-advanced = Avansat
 settings-network-private-address = Adresă privată
-    .description = Face ca acest computer să fie mai greu de urmărit în această rețea
 settings-network-hardware-address = Adresă hardware
-    .description = Adresa pe care acest computer o arată rețelei
 settings-network-mac-random = Adresă nouă de fiecare dată
 settings-network-mac-stable = Aceeași adresă pentru această rețea
 settings-network-mac-private-off = Dezactivată

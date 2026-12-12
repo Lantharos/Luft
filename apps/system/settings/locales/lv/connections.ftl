@@ -41,8 +41,6 @@ settings-network-signal-excellent = Izcils
 settings-network-signal-good = Labs
 settings-network-signal-fair = Vidējs
 settings-network-signal-weak = Vājš
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · kanāls { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signāls
 settings-network-detail-band = Frekvenču josla
 settings-network-detail-speed = Savienojuma ātrums
 settings-network-detail-access-point = Piekļuves punkts
-settings-network-detail-security = Drošība
 settings-network-detail-ipv4 = IP adrese
 settings-network-detail-ipv6 = IPv6 adrese
 settings-network-detail-router = Maršrutētājs
@@ -102,12 +99,9 @@ settings-network-join-wrong-password = Parole nederēja. Pārbaudiet to un mēģ
 ## Network: connection settings page
 
 settings-network-forget = Aizmirst šo tīklu
-    .description = Noņem tā paroli un iestatījumus no šī datora
     .button = Aizmirst
 settings-network-remove-vpn = Noņemt šo VPN
 settings-network-remove-connection = Noņemt šo savienojumu
-settings-network-remove-description = Dzēš tā iestatījumus no šī datora
-settings-network-remove = Noņemt
 
 settings-network-general = Vispārīgi
 settings-network-autoconnect = Savienot automātiski
@@ -118,7 +112,6 @@ settings-network-autoconnect-other = Savienot ikreiz, kad tas ir pieejams
 settings-network-all-users = Pieejams visiem
     .description = To var izmantot ikviens, kas šeit pierakstās
 settings-network-metered = Limitēts savienojums
-    .description = Lietotnes un atjauninājumi atliek lielas lejupielādes
 settings-network-metered-automatic = Noteikt automātiski
 settings-network-metered-yes = Limitēts
 settings-network-metered-no = Nelimitēts
@@ -128,9 +121,7 @@ settings-network-security-type = Drošības veids
 
 settings-network-advanced = Papildu
 settings-network-private-address = Privātā adrese
-    .description = Šajā tīklā šo datoru ir grūtāk izsekot
 settings-network-hardware-address = Aparatūras adrese
-    .description = Adrese, ar kuru šis dators redzams tīklā
 settings-network-mac-random = Katru reizi jauna adrese
 settings-network-mac-stable = Šim tīklam vienmēr tā pati adrese
 settings-network-mac-private-off = Izslēgta

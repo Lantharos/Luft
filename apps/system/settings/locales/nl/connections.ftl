@@ -41,8 +41,6 @@ settings-network-signal-excellent = Uitstekend
 settings-network-signal-good = Goed
 settings-network-signal-fair = Redelijk
 settings-network-signal-weak = Zwak
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Kanaal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signaal
 settings-network-detail-band = Band
 settings-network-detail-speed = Verbindingssnelheid
 settings-network-detail-access-point = Toegangspunt
-settings-network-detail-security = Beveiliging
 settings-network-detail-ipv4 = IP-adres
 settings-network-detail-ipv6 = IPv6-adres
 settings-network-detail-router = Router
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Dat wachtwoord werkte niet. Controleer he
 ## Network: connection settings page
 
 settings-network-forget = Dit netwerk vergeten
-    .description = Verwijdert het wachtwoord en de instellingen van deze computer
     .button = Vergeten
 settings-network-remove-vpn = Deze VPN verwijderen
 settings-network-remove-connection = Deze verbinding verwijderen
-settings-network-remove-description = Verwijdert de instellingen van deze computer
-settings-network-remove = Verwijderen
 
 settings-network-general = Algemeen
 settings-network-autoconnect = Automatisch verbinden
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Verbinden zodra het beschikbaar is
 settings-network-all-users = Beschikbaar voor iedereen
     .description = Iedereen die zich hier aanmeldt, kan het gebruiken
 settings-network-metered = Verbinding met datalimiet
-    .description = Apps en updates stellen grote downloads uit
 settings-network-metered-automatic = Automatisch detecteren
 settings-network-metered-yes = Met datalimiet
 settings-network-metered-no = Zonder datalimiet
@@ -127,9 +120,7 @@ settings-network-security-type = Beveiligingstype
 
 settings-network-advanced = Geavanceerd
 settings-network-private-address = Privéadres
-    .description = Maakt deze computer moeilijker te volgen op dit netwerk
 settings-network-hardware-address = Hardwareadres
-    .description = Het adres dat deze computer aan het netwerk laat zien
 settings-network-mac-random = Elke keer een nieuw adres
 settings-network-mac-stable = Hetzelfde adres voor dit netwerk
 settings-network-mac-private-off = Uit

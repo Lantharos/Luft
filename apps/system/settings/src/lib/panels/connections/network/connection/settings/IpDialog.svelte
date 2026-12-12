@@ -2,72 +2,58 @@
 	import X from '@luft/symbols/icons/x';
 	import { untrack } from 'svelte';
 	import { t } from '@luft/i18n';
-	import { IconButton, Row, Section, Select, Switch, TextField } from '@luft/ui';
-	import RouteRow from './RouteRow.svelte';
+	import { Dialog, IconButton, Row, Switch, TextField } from '@luft/ui';
 	import type { Family, Ip } from '@luft/network';
-	import { configurable } from './profile';
-	import { words, type Errors } from './validate';
+	import { words, type Errors } from '../validate';
+	import DialogFields from './DialogFields.svelte';
+	import RouteRow from './RouteRow.svelte';
 
 	interface Props {
 		family: Family;
+		title: string;
 		ip: Ip;
 		errors: Errors;
+		onclose: () => void;
 	}
 
-	const METHOD_LABELS: Record<string, string> = {
-		auto: 'settings-network-automatic',
-		dhcp: 'settings-network-ip-dhcp',
-		manual: 'settings-network-ip-manual',
-		'link-local': 'settings-network-ip-link-local',
-		shared: 'settings-network-ip-shared',
-		ignore: 'settings-network-ip-ignore',
-		disabled: 'settings-network-ip-disabled'
-	};
-	const OFFERED = ['auto', 'manual', 'link-local', 'disabled'];
-
-	let { family, ip = $bindable(), errors }: Props = $props();
+	let { family, title, ip = $bindable(), errors, onclose }: Props = $props();
 
 	let dns = $state(untrack(() => ip.dns.join(', ')));
 	let search = $state(untrack(() => ip.search.join(', ')));
 
-	let title = $derived(family === 'ipv4' ? 'IPv4' : 'IPv6');
 	let example = $derived(family === 'ipv4' ? '192.168.1.20/24' : '2001:db8::20/64');
 	let automatic = $derived(ip.method === 'auto' || ip.method === 'dhcp');
-	let methods = $derived((OFFERED.includes(ip.method) ? OFFERED : [...OFFERED, ip.method]).map((value) => ({ value, label: value in METHOD_LABELS ? t(METHOD_LABELS[value]) : value })));
 
 	function addRoute() {
 		ip.routes.push({ destination: '', gateway: '', metric: null });
 	}
 </script>
 
-<Section title={title}>
-	<Row title={t('settings-network-ip-method')}>
-		<Select label={t('settings-network-ip-method.label', { family: title })} options={methods} value={ip.method} onchange={(method) => (ip.method = method)} />
-	</Row>
-	{#if ip.method === 'manual'}
-		<Row title={t('settings-network-ip-addresses')} description={t('settings-network-ip-addresses.description', { example })}>
-			{#snippet below()}
-				{#each ip.addresses as _, index (index)}
-					<div class="flex items-start gap-2">
-						<div class="flex-1">
-							<TextField label={t('settings-network-ip-address', { number: index + 1 })} bind:value={ip.addresses[index]} placeholder={example} error={errors[`${family}.address.${index}`]} />
+<Dialog {title} wide {onclose}>
+	<DialogFields>
+		{#if ip.method === 'manual'}
+			<Row title={t('settings-network-ip-addresses')} description={t('settings-network-ip-addresses.description', { example })}>
+				{#snippet below()}
+					{#each ip.addresses as _, index (index)}
+						<div class="flex items-start gap-2">
+							<div class="flex-1">
+								<TextField label={t('settings-network-ip-address', { number: index + 1 })} bind:value={ip.addresses[index]} placeholder={example} error={errors[`${family}.address.${index}`]} />
+							</div>
+							<IconButton icon={X} label={t('settings-network-ip-remove-address')} onclick={() => ip.addresses.splice(index, 1)} />
 						</div>
-						<IconButton icon={X} label={t('settings-network-ip-remove-address')} onclick={() => ip.addresses.splice(index, 1)} />
-					</div>
-				{/each}
-				{#if errors[`${family}.addresses`]}
-					<p class="text-[12.5px] text-[var(--danger)]">{errors[`${family}.addresses`]}</p>
-				{/if}
-				<button type="button" class="button self-start" onclick={() => ip.addresses.push('')}>{t('settings-network-ip-add-address')}</button>
-			{/snippet}
-		</Row>
-		<Row title={t('settings-network-router')}>
-			<div class="w-[260px]">
-				<TextField label={t('settings-network-ip-router', { family: title })} bind:value={ip.gateway} placeholder={t('settings-network-optional')} error={errors[`${family}.gateway`]} />
-			</div>
-		</Row>
-	{/if}
-	{#if configurable(ip.method)}
+					{/each}
+					{#if errors[`${family}.addresses`]}
+						<p class="text-[12.5px] text-[var(--danger)]">{errors[`${family}.addresses`]}</p>
+					{/if}
+					<button type="button" class="button self-start" onclick={() => ip.addresses.push('')}>{t('settings-network-ip-add-address')}</button>
+				{/snippet}
+			</Row>
+			<Row title={t('settings-network-router')}>
+				<div class="w-[260px]">
+					<TextField label={t('settings-network-ip-router', { family: title })} bind:value={ip.gateway} placeholder={t('settings-network-optional')} error={errors[`${family}.gateway`]} />
+				</div>
+			</Row>
+		{/if}
 		{#if automatic}
 			<Row title={t('settings-network-ip-automatic-dns')} description={t('settings-network-ip-automatic-dns.description')}>
 				<Switch label={t('settings-network-ip-automatic-dns')} checked={ip.automaticDns} onchange={(on) => (ip.automaticDns = on)} />
@@ -109,5 +95,8 @@
 				<button type="button" class="button self-start" onclick={addRoute}>{t('settings-network-ip-add-route')}</button>
 			{/snippet}
 		</Row>
-	{/if}
-</Section>
+	</DialogFields>
+	{#snippet actions()}
+		<button type="button" class="button primary" onclick={onclose}>{t('settings-more-done')}</button>
+	{/snippet}
+</Dialog>

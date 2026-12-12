@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { t } from '@luft/i18n';
 	import { Dialog, PasswordField, Segmented, Spinner, TextField } from '@luft/ui';
-	import EnterpriseFields from '../connection/EnterpriseFields.svelte';
+	import EnterpriseFields from '../connection/settings/EnterpriseFields.svelte';
 	import { newEnterprise } from '../connection/profile';
 	import { checkEnterprise, minimumPassword, type Errors } from '../connection/validate';
 	import { needsPassword, type Security } from '@luft/network';

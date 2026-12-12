@@ -41,8 +41,6 @@ settings-network-signal-excellent = Utmärkt
 settings-network-signal-good = Bra
 settings-network-signal-fair = Godtagbar
 settings-network-signal-weak = Svag
-settings-network-signal = { $quality } ({ $strength })
-settings-network-band = { $band } GHz · Kanal { $channel }
 
 ## Network: details rows of a connection
 
@@ -50,7 +48,6 @@ settings-network-detail-signal = Signal
 settings-network-detail-band = Band
 settings-network-detail-speed = Länkhastighet
 settings-network-detail-access-point = Åtkomstpunkt
-settings-network-detail-security = Säkerhet
 settings-network-detail-ipv4 = IP-adress
 settings-network-detail-ipv6 = IPv6-adress
 settings-network-detail-router = Router
@@ -101,12 +98,9 @@ settings-network-join-wrong-password = Lösenordet fungerade inte. Kontrollera d
 ## Network: connection settings page
 
 settings-network-forget = Glöm det här nätverket
-    .description = Tar bort lösenordet och inställningarna från den här datorn
     .button = Glöm
 settings-network-remove-vpn = Ta bort den här VPN-anslutningen
 settings-network-remove-connection = Ta bort den här anslutningen
-settings-network-remove-description = Raderar inställningarna från den här datorn
-settings-network-remove = Ta bort
 
 settings-network-general = Allmänt
 settings-network-autoconnect = Anslut automatiskt
@@ -117,7 +111,6 @@ settings-network-autoconnect-other = Anslut när den är tillgänglig
 settings-network-all-users = Tillgänglig för alla
     .description = Alla som loggar in här kan använda den
 settings-network-metered = Anslutning med datapriser
-    .description = Appar och uppdateringar håller igen på stora hämtningar
 settings-network-metered-automatic = Identifiera automatiskt
 settings-network-metered-yes = Med datapriser
 settings-network-metered-no = Utan datapriser
@@ -127,9 +120,7 @@ settings-network-security-type = Säkerhetstyp
 
 settings-network-advanced = Avancerat
 settings-network-private-address = Privat adress
-    .description = Gör datorn svårare att spåra på det här nätverket
 settings-network-hardware-address = Maskinvaruadress
-    .description = Adressen som datorn visar för nätverket
 settings-network-mac-random = Ny adress varje gång
 settings-network-mac-stable = Samma adress för det här nätverket
 settings-network-mac-private-off = Av

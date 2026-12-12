@@ -1,27 +1,21 @@
 <script lang="ts">
-	import EthernetPort from '@luft/symbols/icons/ethernet-port';
-	import WifiIcon from '@luft/symbols/icons/wifi';
-	import X from '@luft/symbols/icons/x';
+	import BrickWallShield from '@luft/symbols/icons/brick-wall-shield';
+	import Globe from '@luft/symbols/icons/globe';
+	import House from '@luft/symbols/icons/house';
 	import { i18n, t } from '@luft/i18n';
-	import { errorText, IconButton, Row, Section, Segmented, Spinner } from '@luft/ui';
+	import { errorText, Row, Section } from '@luft/ui';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
-	import {
-		waitForPerson,
-		type Firewall,
-		type FirewallAccess,
-		type FirewallApp,
-		type GuardedNetwork,
-		type NetworkType,
-		type OpenPort
-	} from '@luft/network';
+	import StateHero from '#lib/components/cards/StateHero.svelte';
+	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
+	import { waitForPerson, type Firewall, type FirewallAccess, type FirewallApp, type GuardedNetwork, type NetworkType, type OpenPort } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
 	import { extensions } from '#lib/panels/personalization/extensions/extensions.svelte.js';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import type { NetworkState } from '../state.svelte';
 	import AppsSection from './AppsSection.svelte';
 	import HowDialog from './HowDialog.svelte';
-	import OpenPortRow from './OpenPortRow.svelte';
-	import { portDescription } from './ports';
+	import ServicesGroup from './ServicesGroup.svelte';
+	import { firewallSummary } from './summary';
 
 	interface Props {
 		connections: NetworkState;
@@ -35,7 +29,6 @@
 
 	void extensions.load();
 
-	let closing = $state<string | null>(null);
 	let explaining = $state(false);
 	let problem = $state('');
 
@@ -44,10 +37,12 @@
 		{ value: 'public', label: t('settings-network-firewall-public') }
 	]);
 
-	const portKey = (port: OpenPort) => `${port.port}/${port.protocol}`;
+	const TYPE_ICONS = { home: House, public: Globe };
+
 	const portList = (ports: number[]) => new Intl.ListFormat(i18n.formats, { type: 'conjunction' }).format(ports.map(String));
 
-	const describe = (network: GuardedNetwork) => (network.networkType ? undefined : t('settings-network-firewall-unchosen'));
+	let unchosen = $derived(firewall.networks.some((network) => !network.networkType));
+	let locked = $derived(policy.current?.firewall['home-networks'] === false);
 
 	async function attempt(action: () => Promise<unknown>) {
 		problem = '';
@@ -74,9 +69,7 @@
 	}
 
 	async function closePort(port: OpenPort) {
-		closing = portKey(port);
 		await attempt(() => commands.networkClosePort(port, waitForPerson));
-		closing = null;
 	}
 </script>
 
@@ -85,25 +78,25 @@
 		<p class="-my-3 px-2 text-[13px] text-[var(--danger)]">{problem}</p>
 	{/if}
 
-	<p class="-mb-2 flex items-baseline justify-between gap-3 px-2 text-[13px] text-[var(--text-soft)]">
-		{t('settings-network-firewall.description')}
-		<button type="button" class="shrink-0 font-medium text-[var(--accent)] hover:underline" onclick={() => (explaining = true)}>{t('settings-network-firewall-how')}</button>
-	</p>
+	<StateHero
+		title={firewallSummary(firewall) ?? t('settings-network-firewall-offline')}
+		detail={unchosen ? t('settings-network-firewall-unchosen') : t('settings-network-firewall.description')}
+		icon={BrickWallShield}
+		tint="connections"
+	>
+		{#snippet trailing()}
+			<button type="button" class="button" onclick={() => (explaining = true)}>{t('settings-network-firewall-how')}</button>
+		{/snippet}
+	</StateHero>
 
-	<Section>
-		{#each firewall.networks as network (network.connection)}
-			<Row
-				title={network.name}
-				icon={network.medium === 'wifi' ? WifiIcon : EthernetPort}
-				description={describe(network)}
-				locked={policy.current?.firewall['home-networks'] === false}
-			>
-				<Segmented label={network.name} options={types} value={network.networkType ?? 'public'} onchange={(networkType) => classify(network, networkType)} />
-			</Row>
-		{:else}
-			<Row title={t('settings-network-firewall-offline')} />
-		{/each}
-	</Section>
+	{#each firewall.networks as network (network.connection)}
+		<OptionTiles title={network.name} options={types} value={network.networkType ?? 'public'} disabled={locked} onchange={(networkType) => classify(network, networkType)}>
+			{#snippet visual(option)}
+				{@const Icon = TYPE_ICONS[option.value]}
+				<Icon size={26} />
+			{/snippet}
+		</OptionTiles>
+	{/each}
 
 	<AppsSection apps={firewall.apps} onchange={allow} onforget={forget} />
 
@@ -115,22 +108,7 @@
 		</Section>
 	{/if}
 
-	<Section title={t('settings-network-firewall-services')}>
-		{#each firewall.openPorts as port (portKey(port))}
-			<Row title={t('settings-network-firewall-port', { port: port.port })} description={portDescription(port)}>
-				{#if closing === portKey(port)}
-					<Spinner />
-				{:else}
-					<IconButton icon={X} label={t('settings-network-firewall-close-port')} disabled={closing !== null} onclick={() => closePort(port)} />
-				{/if}
-			</Row>
-		{/each}
-		{#if policy.current?.firewall['open-ports'] === false}
-			<Row title={t('settings-network-firewall-open-port')} locked />
-		{:else}
-			<OpenPortRow onopen={(port) => attempt(() => commands.networkOpenPort(port, waitForPerson))} />
-		{/if}
-	</Section>
+	<ServicesGroup ports={firewall.openPorts} onopen={(port) => attempt(() => commands.networkOpenPort(port, waitForPerson))} onclosePort={closePort} />
 </SubPage>
 
 {#if explaining}

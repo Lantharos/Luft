@@ -94,6 +94,7 @@ terrarium-choose-disc = Choose…
 terrarium-memory = Memory
 terrarium-processors = Processors
 terrarium-fresh = Start fresh every time
+terrarium-seamless = Show apps on the desktop
 terrarium-rename-title = Rename machine
 terrarium-rename-action = Rename
 terrarium-fork-title = Copy as a new machine

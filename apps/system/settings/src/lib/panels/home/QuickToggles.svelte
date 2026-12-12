@@ -24,7 +24,7 @@
 	let adapter = $derived(bluetooth?.adapter);
 </script>
 
-<div class="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
+<div class="flex flex-wrap gap-3 *:flex-[1_1_180px]">
 	{#if wifi}
 		<QuickToggle icon={Wifi} label={t('settings-network-wifi')} on={wifi.enabled} disabled={!wifi.hardwareEnabled} onchange={(enabled) => commands.networkSetWifi({ enabled })} />
 	{/if}

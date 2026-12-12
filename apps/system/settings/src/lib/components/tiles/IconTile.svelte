@@ -22,6 +22,5 @@
 		place-items: center;
 		background: var(--tint);
 		color: #fff;
-		box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
 	}
 </style>

@@ -95,7 +95,7 @@
 		<DevicesSection cards={sound.cards} />
 	</SubPage>
 {:else if sound}
-	<div class="grid grid-cols-2 gap-3">
+	<div class="grid grid-cols-2 gap-3 [&>:last-child:nth-child(odd)]:col-span-2">
 		{#if output}
 			<DeviceCard direction="output" device={output} devices={sound.outputs} {max} icon={Speaker} mutedIcon={VolumeX}>
 				{#snippet meter()}

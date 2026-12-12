@@ -173,7 +173,7 @@
 		{#if bluetooth.paired.length}
 			<section class="flex flex-col gap-2.5">
 				<h2 class="truncate px-2 text-[15px] font-semibold">{t('settings-bluetooth-paired')}</h2>
-				<div class="grid grid-cols-2 gap-2">
+				<div class="grid grid-cols-2 gap-2 [&>:last-child:nth-child(odd)]:col-span-2">
 					{#each bluetooth.paired as device (device.path)}
 						<DeviceTile
 							{device}

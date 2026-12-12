@@ -28,6 +28,21 @@
 	let output = $derived(sound?.outputs.find((device) => device.name === sound?.defaultOutput));
 	let shown = (id: string) => !hiddenByPolicy(id);
 
+	let showNetwork = $derived(shown('network'));
+	let showWallpaper = $derived(shown('appearance'));
+	let showDisplays = $derived(shown('display') && Boolean(displays?.logical.length));
+	let showSound = $derived(shown('sound') && Boolean(output));
+	let showStorage = $derived(shown('system') && Boolean(storage));
+	let showUpdates = $derived(shown('system'));
+	let showBattery = $derived(shown('power') && Boolean(power?.battery));
+	let showSecurity = $derived(shown('privacy') && Boolean(security.trust?.disk.device));
+
+	let large = $derived([showNetwork, showWallpaper].filter(Boolean).length);
+	let small = $derived([showDisplays, showSound, showStorage, showUpdates, showBattery, showSecurity].filter(Boolean).length);
+	let besideLonelyLarge = $derived(large % 2 ? Math.min(small, 4) : 0);
+	let narrowTail = $derived(small % 2);
+	let wideTail = $derived((small - besideLonelyLarge) % 4);
+
 	onMount(() => {
 		connections.start();
 		void security.start();
@@ -48,31 +63,76 @@
 </script>
 
 <div class="@container flex flex-col gap-3">
-	<div class="grid grid-flow-dense auto-rows-[148px] grid-cols-2 gap-3 @[640px]:grid-cols-4">
-		{#if shown('network')}
+	<div class="cards" data-narrow-tail={narrowTail} data-wide-tail={wideTail}>
+		{#if showNetwork}
 			<NetworkCard {connections} />
 		{/if}
-		{#if shown('appearance')}
+		{#if showWallpaper}
 			<WallpaperCard />
 		{/if}
-		{#if shown('display') && displays?.logical.length}
+		{#if showDisplays && displays}
 			<DisplaysCard {displays} />
 		{/if}
-		{#if shown('sound') && output}
+		{#if showSound && output}
 			<SoundCard {output} />
 		{/if}
-		{#if shown('system') && storage}
+		{#if showStorage && storage}
 			<StorageCard {storage} />
 		{/if}
-		{#if shown('system')}
+		{#if showUpdates}
 			<UpdatesCard />
 		{/if}
-		{#if shown('power') && power?.battery}
+		{#if showBattery && power?.battery}
 			<BatteryCard battery={power.battery} />
 		{/if}
-		{#if shown('privacy') && security.trust?.disk.device}
+		{#if showSecurity}
 			<SecurityCard {security} />
 		{/if}
 	</div>
 	<QuickToggles {connections} {bluetooth} nightLight={Boolean(displays?.nightLight)} />
 </div>
+
+<style>
+	.cards {
+		display: grid;
+		grid-auto-flow: dense;
+		grid-auto-rows: 148px;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 12px;
+	}
+
+	.cards > :global(.small) {
+		grid-column: span 6;
+	}
+
+	.cards > :global(.large) {
+		grid-column: span 12;
+	}
+
+	.cards[data-narrow-tail='1'] > :global(.small:last-child) {
+		grid-column: span 12;
+	}
+
+	@container (min-width: 640px) {
+		.cards > :global(.small),
+		.cards[data-narrow-tail='1'] > :global(.small:last-child) {
+			grid-column: span 3;
+		}
+
+		.cards > :global(.large) {
+			grid-column: span 6;
+		}
+
+		.cards[data-wide-tail='1'] > :global(.small:last-child) {
+			grid-column: span 12;
+		}
+
+		.cards[data-wide-tail='2'] > :global(.small:nth-last-child(-n + 2)) {
+			grid-column: span 6;
+		}
+
+		.cards[data-wide-tail='3'] > :global(.small:nth-last-child(-n + 3)) {
+			grid-column: span 4;
+		}
+	}
+</style>

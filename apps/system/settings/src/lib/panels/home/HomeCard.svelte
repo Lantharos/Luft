@@ -12,7 +12,7 @@
 		link: string;
 		level?: number | null;
 		picture?: string | null;
-		size?: 'small' | 'wide' | 'large';
+		size?: 'small' | 'large';
 		children?: Snippet;
 	}
 
@@ -92,13 +92,8 @@
 		color: rgba(255, 255, 255, 0.82);
 	}
 
-	.wide {
-		grid-column: span 2;
-	}
-
 	.large {
 		grid-row: span 2;
-		grid-column: span 2;
 	}
 
 	.visual {

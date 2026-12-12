@@ -19,8 +19,7 @@ export const commands = {
 		 *  disc to use instead of downloading one from Microsoft.
 		 */
 		disc?: string | null,
-		memoryMb?: number | null,
-		cpus?: number | null,
+		limits?: Limits,
 		diskGb?: number | null,
 		graphics?: Graphics | null,
 		fresh?: boolean,
@@ -139,8 +138,7 @@ export type Appearance = {
 
 export type Change = {
 	name?: string | null,
-	memoryMb?: number | null,
-	cpus?: number | null,
+	limits?: Limits | null,
 	graphics?: Graphics | null,
 	fresh?: boolean | null,
 	/**  A new disc to start from, or an empty string to take it out. */
@@ -187,9 +185,9 @@ export type DisplayEvent = {
 export type Graphics = "standard" | "accelerated";
 
 export type Host = {
-	/**  The most memory a machine can get, leaving this computer enough. */
+	/**  The memory a machine sees unless it's limited, the most a limit can be. */
 	memoryMb: number,
-	cpus: number,
+	processors: number,
 	/**  Luft images built on this computer, newest first. */
 	images: string[],
 };
@@ -202,6 +200,15 @@ export type IconPaint = {
 };
 
 export type Kind = "luft" | "windows" | "disc";
+
+export type Limits = {
+	memory: Memory,
+	/**
+	 *  The most processor time it gets, in whole processors. It sees every
+	 *  processor of the computer either way.
+	 */
+	processors: number | null,
+};
 
 export type Lines = "none" | "lines" | "scanlines";
 
@@ -221,8 +228,9 @@ export type Machine = {
 	origin: Origin,
 	/**  The command an agent is running in the machine right now. */
 	activity: string | null,
-	memoryMb: number,
-	cpus: number,
+	limits: Limits,
+	/**  While it runs, refreshed while an app watches. */
+	usage: Usage | null,
 	disk: Disk,
 	graphics: Graphics,
 	fresh: boolean,
@@ -239,6 +247,21 @@ export type Machine = {
 	 */
 	seamless: boolean,
 };
+
+/**  How much of the computer's memory a machine takes. */
+export type Memory = 
+/**
+ *  What it needs, up to most of the computer's memory, giving back what
+ *  it frees, the way an app does.
+ */
+{ kind: "shared" } | 
+/**  What it needs, up to `mb`. */
+{ kind: "capped"; mb: number } | 
+/**
+ *  Exactly `mb`, set aside for it alone before it starts and never
+ *  swapped out.
+ */
+{ kind: "reserved"; mb: number };
 
 export type Motion = "full" | "reduced" | "off";
 
@@ -285,4 +308,12 @@ export type Typography = {
 	interface: string | null,
 	monospace: string | null,
 	textScale: number,
+};
+
+/**  What a running machine takes from the computer right now. */
+export type Usage = {
+	/**  Bytes of memory. */
+	memory: number,
+	/**  Processor time, in processors: 1.5 is one and a half kept busy. */
+	processors: number,
 };

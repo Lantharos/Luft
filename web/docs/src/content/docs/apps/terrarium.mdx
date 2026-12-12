@@ -14,6 +14,7 @@ asks:
   - { ask: release mouse, to: using-a-machine }
   - { ask: windows apps on the desktop, to: windows-apps-on-your-desktop }
   - { ask: snapshot, to: snapshots-and-copies }
+  - { ask: vm memory, to: memory-and-processors }
   - { ask: agent vm, to: machines-from-agents }
 ---
 
@@ -31,7 +32,7 @@ Choose **New machine**, or press <kbd>Ctrl</kbd>+<kbd>N</kbd>, and pick what to 
 - **Windows 11** downloads and installs itself, with no questions to answer.
 - **From a disc image** starts from any `.iso` file, as a computer would from a USB stick.
 
-Memory and processors can go as high as this computer allows while leaving it enough to keep working. **Start fresh every time** throws away what changed in the machine whenever it shuts down.
+**Start fresh every time** throws away what changed in the machine whenever it shuts down.
 
 <Shot name="terrarium-new" alt="The New machine dialog" />
 
@@ -40,6 +41,14 @@ Memory and processors can go as high as this computer allows while leaving it en
 Click the screen to type and point into the machine. While it has the keyboard, shortcuts such as switching windows go to the machine too. Press <kbd>Ctrl</kbd> and <kbd>Alt</kbd> together and let go to get them back. The machine's screen follows the window's size.
 
 The buttons above the screen pause and resume the machine, take a snapshot and open it in its own window. The menu next to them starts, sleeps, restarts and shuts it down, and renames, copies, changes or deletes it. A machine that sleeps keeps everything that was running and wakes in about a second.
+
+## Memory and processors
+
+Machines share this computer the way apps do. Each one can use all of its processors and most of its memory, but only takes what it's using: an idle machine costs next to nothing, memory a machine frees goes back to your other apps, and whatever you're doing comes before the machine when both want the processor. A Windows machine gets more memory the moment it needs it and gives it back once it doesn't. When this computer runs short, machines are held to what they actually use.
+
+To change that, choose **Settings…** in the menu above the screen. **Memory** and **Processors** limit how much the machine can take. **Reserve memory** sets the memory aside for the machine alone before it starts, so it's always there and never swapped out, for the best speed. Memory changes take effect the next time the machine starts; a processor limit applies right away.
+
+Below the screen, a running machine shows how much of the processors and memory it's using.
 
 ## Windows apps on your desktop
 

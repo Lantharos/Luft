@@ -11,7 +11,7 @@ export const isAgents = (machine: Machine) => machine.origin.kind === 'agent';
 class Machines {
 	list = $state.raw<Machine[]>([]);
 	selectedId = $state<string | null>(null);
-	host = $state.raw<Host>({ memoryMb: 8192, cpus: 4, images: [] });
+	host = $state.raw<Host>({ memoryMb: 8192, processors: 4, images: [] });
 	loaded = $state(false);
 	visible = $state(true);
 	readonly pictures = new SvelteMap<string, string>();

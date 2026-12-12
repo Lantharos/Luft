@@ -260,7 +260,7 @@ async fn install(hub: &Hub, work: &Path, target: &Path, vars: &Path) -> Result<(
     let finished = tokio::time::timeout(INSTALL_WITHIN, child.wait_with_output())
         .await
         .context("Installing Luft took longer than half an hour")??;
-    let log = std::fs::read_to_string(&serial).unwrap_or_default()
+    let log = String::from_utf8_lossy(&std::fs::read(&serial).unwrap_or_default()).into_owned()
         + &String::from_utf8_lossy(&finished.stderr);
     if !finished.status.success() || !log.contains("luft-machine-install: DONE") {
         let reason = log

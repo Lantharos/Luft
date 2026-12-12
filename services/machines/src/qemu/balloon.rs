@@ -22,9 +22,7 @@ pub async fn hold_to(run: &Run, bytes: u64) -> Result<()> {
 
 /// The memory the guest has now, without what its balloon holds.
 pub async fn actual(run: &Run) -> Result<u64> {
-    run.qmp
-        .call("query-balloon", json!({}))
-        .await?["actual"]
+    run.qmp.call("query-balloon", json!({})).await?["actual"]
         .as_u64()
         .context("QEMU didn't say how much memory the machine has")
 }

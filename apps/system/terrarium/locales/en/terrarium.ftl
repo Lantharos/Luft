@@ -58,9 +58,15 @@ terrarium-release-hint = Press Ctrl+Alt to release the keyboard and pointer
 
 ## Below the screen
 
-terrarium-cores = { $count ->
-    [one] { $count } core
-   *[other] { $count } cores
+# How much of the computer's processor time a running machine uses, such as "12%".
+terrarium-processor-use = { $percent }%
+# The most memory a machine can take, such as "Up to 8 GB".
+terrarium-up-to = Up to { $amount }
+# Memory set aside for a machine alone, such as "8 GB reserved".
+terrarium-reserved = { $amount } reserved
+terrarium-up-to-processors = { $count ->
+    [one] Up to { $count } processor
+   *[other] Up to { $count } processors
 }
 # How much of the machine's drive is used, such as "18 GB of 64 GB".
 terrarium-disk = { $used } of { $size }
@@ -93,6 +99,12 @@ terrarium-disc = Disc image
 terrarium-choose-disc = Choose…
 terrarium-memory = Memory
 terrarium-processors = Processors
+# Shown as a machine's memory limit when it shares the computer's memory like an app.
+terrarium-no-limit = No limit
+# Shown as a machine's processor limit when it can use all of them.
+terrarium-all-processors = All
+# Sets the machine's memory aside for it alone before it starts.
+terrarium-reserve = Reserve memory
 terrarium-fresh = Start fresh every time
 terrarium-seamless = Show apps on the desktop
 terrarium-rename-title = Rename machine

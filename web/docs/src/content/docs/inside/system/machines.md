@@ -13,7 +13,7 @@ Terrarium and `luft machines` run virtual machines through one session service. 
 
 | Method | Does |
 | --- | --- |
-| `Machines()`, `Machine(id)` | Every machine, or one: state, owner, what it's running, hardware, snapshots and how far along preparing it is |
+| `Machines()`, `Machine(id)` | Every machine, or one: state, owner, what it's running, its limits and what it uses, snapshots and how far along preparing it is |
 | `Create(machine)`, `Change(id, change)`, `Delete(id)` | Make, change and delete machines; `Create` returns the new id |
 | `Start`, `Stop(id, force)`, `Restart`, `Pause`, `Resume`, `Sleep` | Run a machine; `Start` wakes one that sleeps |
 | `Snapshot(id, name)`, `Restore(id, snapshot)`, `DeleteSnapshot`, `SnapshotPicture` | Keep a machine as it is, with what's running, and go back to it |
@@ -37,7 +37,25 @@ Each machine is a folder in `~/.local/share/luft-machines/machines` with its set
 
 QEMU runs with KVM, the host's processor, virtio devices, memory from a memfd, drives through io_uring on an iothread and sound through PipeWire. Its screen goes over QEMU's D-Bus display with the graphics card's buffers shared, never copied. A machine with accelerated graphics gets the computer's graphics card through Venus, which QEMU can't save while it runs, so those machines only start and stop. Luft asks the kernel to back that memory with huge pages where QEMU asks for them, which saves the processor most of its address lookups.
 
-Each machine's processes run in their own `luft-machine-<id>.scope`, so a machine keeps running when the service quits or restarts, and the service takes it up again from its QMP socket in `$XDG_RUNTIME_DIR/luft-machines`. The QMP connection closing is how the service learns a machine stopped; nothing is polled.
+Each machine's processes run in their own `luft-machine-<id>.scope`, started there through `systemd-run`, so all the memory a machine touches counts against it and a machine keeps running when the service quits or restarts. The service takes it up again from its QMP socket in `$XDG_RUNTIME_DIR/luft-machines`. The QMP connection closing is how the service learns a machine stopped; nothing is polled.
+
+## Sharing the processors and memory
+
+Machines share the computer the way apps do instead of holding a fixed part of it. Every machine sees all of the computer's threads, as cores of one socket, and idle virtual processors halt in KVM and cost nothing. Its scope has a CPU weight of 20 against an app's 100, so the desktop always wins when both want time. A processor limit sets the scope's `cpu.max`, and changing it applies to a running machine at once.
+
+A machine's memory is all but an eighth of the computer's, at least 4 GB less, unless it's limited. It's a memfd that only takes pages as the guest touches them. A virtio balloon with free page reporting gives back every page Linux frees, so memory a Luft machine stops using returns to the computer within a second or two. A machine started from a warm template runs on a reflinked copy of the template's memory, mapped privately, so freed pages can be punched out of its copy without touching the template.
+
+Windows doesn't report free pages, so the service drives its balloon the way Hyper-V's dynamic memory does. A Windows machine starts with 4 GB, 8 GB while it installs, and `luft-guest-windows` sends what Windows has committed and has available each time it moves, at most once a second, and at once when Windows says it runs low. The service keeps Windows at what it needs plus a fifth, at least a gigabyte: more at once, less after 15 seconds of needing less. Its unattended install turns off prefetching, so Windows doesn't fill spare memory with files it might read.
+
+The service also listens to the kernel's memory pressure through a trigger on `/proc/pressure/memory`, which wakes it only when tasks stall on memory. While the computer is short, Windows machines are held to what they need plus a twentieth, and Luft machines' balloons are inflated to what they use, with the balloon driver's statistics, which makes Linux drop cache it could read again. Twenty seconds without stalls lets them grow again.
+
+**Reserve memory** makes the machine's memory exactly the amount set, preallocated before it starts, from the kernel's 2 MB huge pages when enough are set aside and otherwise with the scope's swap turned off, so it's never swapped out. Free page reporting is off for such a machine.
+
+| Method | Does |
+| --- | --- |
+| `Change(id, {"limits": …})` | Sets a machine's memory, `shared`, `capped` or `reserved` with an amount in MB, and its processor limit |
+
+While an app watches, the service reads each running machine's `memory.current` and CPU time from its scope every few seconds and puts them in the machine's `usage`.
 
 ## Sleep, snapshots and copies
 
@@ -47,7 +65,7 @@ Sleeping pauses the machine and saves its memory and devices to one file with QE
 
 A machine made from a Luft image doesn't install anything when it's made. The first machine of an image installs it once: a helper machine started from the image's own kernel runs the image's installer onto an empty drive, with an account whose password the machine shows. Later machines grow from that drive.
 
-Then the service boots the installed system once with the machine's memory and processors, waits until the desktop is up and signed in, and saves it as it runs into a warm template. A machine made from a template maps the template's memory privately and only loads its devices, so it is at its desktop in a few seconds and shares every page it doesn't change. A machine stays on the template until its memory or processors change.
+Then the service boots the installed system once, waits until the desktop is up and signed in, and saves it as it runs into a warm template. A machine made from a template maps a reflinked copy of the template's memory privately and only loads its devices, so it is at its desktop in a few seconds and its drive keeps every block it doesn't change shared. A machine stays on the template until its memory limit changes.
 
 The guest agent, `luft-guest`, is in every Luft image and only starts inside a virtual machine. It listens on vsock port 7100 and runs commands, copies files and opens a virtio port once the desktop is up, which is how the service knows a machine is ready. The host proves itself with a token it gives the machine through QEMU's firmware configuration each time the machine starts or wakes.
 

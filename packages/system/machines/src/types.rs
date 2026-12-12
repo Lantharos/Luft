@@ -100,6 +100,17 @@ pub enum Memory {
     Reserved { mb: u32 },
 }
 
+impl Memory {
+    /// What a machine sees unless it's limited, in MB, on a computer with
+    /// `total_mb`: all but an eighth of it, and at least 4 GB less.
+    pub fn shared_mb(total_mb: u64) -> u32 {
+        const GB: u64 = 1024;
+        let kept = (total_mb / 8).max(4 * GB);
+        let gigabytes = (total_mb.saturating_sub(kept) / GB).max(2);
+        u32::try_from(gigabytes * GB).unwrap_or(u32::MAX)
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Limits {

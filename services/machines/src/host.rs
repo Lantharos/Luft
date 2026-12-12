@@ -5,6 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
+use luft_machines::types::Memory;
 use serde::Deserialize;
 
 const DESCRIPTORS: &str = "/usr/share/qemu/firmware";
@@ -14,8 +15,6 @@ const KVM_CREATE_VM: libc::c_ulong = 0xae01;
 const KVM_CREATE_VCPU: libc::c_ulong = 0xae41;
 const KVM_GET_TSC_KHZ: libc::c_ulong = 0xaea3;
 const MEMINFO: &str = "/proc/meminfo";
-const GIB_IN_MB: u64 = 1024;
-const KEPT_FOR_THE_COMPUTER_MB: u64 = 4 * GIB_IN_MB;
 const HUGE_PAGE_KB: u64 = 2048;
 const APIC_VIRTUALIZATION: [&str; 2] = [
     "/sys/module/kvm_amd/parameters/avic",
@@ -205,19 +204,10 @@ fn meminfo(field: &str) -> Option<u64> {
     })
 }
 
-/// All but an eighth of the computer's memory, and at least 4 GB less.
-fn shared_memory_mb() -> u32 {
-    let total = meminfo("MemTotal").unwrap_or(0) / 1024;
-    let kept = (total / 8).max(KEPT_FOR_THE_COMPUTER_MB);
-    let gigabytes = total.saturating_sub(kept) / GIB_IN_MB;
-    u32::try_from(gigabytes.max(2) * GIB_IN_MB).unwrap_or(u32::MAX)
-}
-
 /// Whether the kernel has enough free 2 MB huge pages set aside for `mb`.
 pub fn huge_pages_for(mb: u32) -> bool {
     meminfo("Hugepagesize") == Some(HUGE_PAGE_KB)
-        && meminfo("HugePages_Free")
-            .is_some_and(|free| free * HUGE_PAGE_KB >= u64::from(mb) * 1024)
+        && meminfo("HugePages_Free").is_some_and(|free| free * HUGE_PAGE_KB >= u64::from(mb) * 1024)
 }
 
 /// The full name of the person this service runs for, from their account.
@@ -266,9 +256,10 @@ impl Host {
             venus: hardware.is_some(),
             tsc_khz: tsc_khz(),
             apic_virtualization: apic_virtualization(),
-            memory_mb: shared_memory_mb(),
-            processors: std::thread::available_parallelism()
-                .map_or(1, |threads| u32::try_from(threads.get()).unwrap_or(u32::MAX)),
+            memory_mb: Memory::shared_mb(meminfo("MemTotal").unwrap_or(0) / 1024),
+            processors: std::thread::available_parallelism().map_or(1, |threads| {
+                u32::try_from(threads.get()).unwrap_or(u32::MAX)
+            }),
         })
     }
 }

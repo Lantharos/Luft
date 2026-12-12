@@ -15,10 +15,10 @@ use crate::error::{invalid, not_now, unsupported};
 use crate::files;
 use crate::host::{self, Host};
 use crate::luft::{self, templates};
+use crate::memory;
 use crate::qemu::args::{self, Keep, Launch, Memory as Backing};
 use crate::qemu::run::{self, Run, Saving};
 use crate::qemu::{self, process};
-use crate::memory;
 use crate::seamless;
 use crate::windows;
 

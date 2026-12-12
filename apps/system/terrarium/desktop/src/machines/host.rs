@@ -20,6 +20,8 @@ pub struct Host {
     pub cpus: u32,
     /// Luft images built on this computer, newest first.
     pub images: Vec<String>,
+    /// Whether machines can get this computer's graphics card.
+    pub graphics: bool,
 }
 
 fn memory() -> u64 {
@@ -71,6 +73,7 @@ pub async fn host() -> Host {
         memory_mb: (memory / (1 << 20)) as u32,
         cpus: std::thread::available_parallelism().map_or(1, |cpus| cpus.get() as u32),
         images: images().await,
+        graphics: luft_machines::graphics::accelerated(),
     }
 }
 

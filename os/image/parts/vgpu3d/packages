@@ -1,0 +1,3 @@
+wdk https://www.nuget.org/api/v2/package/Microsoft.Windows.WDK.x64/10.0.26100.6584 c393d03dfb640b5c92f546b32f6770ef68cd3aaf691956e7d66d8e2c28a1b55e
+sdk https://www.nuget.org/api/v2/package/Microsoft.Windows.SDK.CPP/10.0.26100.6584 5d31b38205bdd9ac761b4cb39fbbc6b7209b01c11194324afc674d7d119483a0
+sdk-x64 https://www.nuget.org/api/v2/package/Microsoft.Windows.SDK.CPP.x64/10.0.26100.6584 c29ce7a4641cb37ee32ebb8078cc65cfbabc7025076bcfba869039204b1e960d

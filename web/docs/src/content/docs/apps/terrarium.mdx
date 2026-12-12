@@ -11,6 +11,7 @@ asks:
   - { ask: run windows, to: making-a-machine }
   - { ask: try nightly, to: making-a-machine }
   - { ask: iso file, to: making-a-machine }
+  - { ask: games in windows, to: making-a-machine }
   - { ask: release mouse, to: using-a-machine }
   - { ask: windows apps on the desktop, to: windows-apps-on-your-desktop }
   - { ask: snapshot, to: snapshots-and-copies }
@@ -28,7 +29,7 @@ Terrarium runs other systems in virtual machines: Luft itself, Windows 11, or an
 Choose **New machine**, or press <kbd>Ctrl</kbd>+<kbd>N</kbd>, and pick what to run:
 
 - **Luft** starts from the nightly or stable image, or from an image you built on this computer. The first machine from an image takes a few minutes to install; later ones start in seconds.
-- **Windows 11** downloads and installs itself, with no questions to answer.
+- **Windows 11** downloads and installs itself, with no questions to answer. Switch on **3D graphics** to let it draw with this computer's graphics card, for games and 3D apps. Windows then runs in test mode with Secure Boot off inside the machine, so games with anti-cheat won't start and its desktop shows a Test Mode mark. A machine with 3D graphics can't sleep or keep what's running in a snapshot, and 3D graphics are still experimental.
 - **From a disc image** starts from any `.iso` file, as a computer would from a USB stick.
 
 Memory and processors can go as high as this computer allows while leaving it enough to keep working. **Start fresh every time** throws away what changed in the machine whenever it shuts down.

@@ -16,7 +16,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use luft_machines::types::{Account, State, Step};
+use luft_machines::types::{Account, Graphics, State, Step};
 
 use crate::files;
 use crate::hub::{DISK, Hub, lifecycle};
@@ -29,20 +29,21 @@ use medium::Medium;
 /// The install disc, kept in the machine's folder until Windows installed.
 pub const MEDIUM: &str = "install.iso";
 const GUEST: &str = "luft-machines/windows/luft-guest-windows.exe";
+const GRAPHICS: &str = "luft-machines/windows/graphics";
 const PRESS_FOR: Duration = Duration::from_secs(15);
 const PRESS_EVERY: Duration = Duration::from_millis(500);
 
-/// The guest agent, from the first of `$XDG_DATA_DIRS` that has it.
-fn guest() -> Result<PathBuf> {
+/// What the image installs for Windows machines at `path`, from the first
+/// of `$XDG_DATA_DIRS` that has it.
+fn shipped(path: &str) -> Option<PathBuf> {
     let folders = std::env::var("XDG_DATA_DIRS")
         .ok()
         .filter(|folders| !folders.is_empty())
         .unwrap_or_else(|| "/usr/local/share:/usr/share".to_owned());
     folders
         .split(':')
-        .map(|folder| Path::new(folder).join(GUEST))
-        .find(|path| path.is_file())
-        .context("Windows' guest agent isn't installed")
+        .map(|folder| Path::new(folder).join(path))
+        .find(|path| path.exists())
 }
 
 /// The Windows discs downloaded earlier in `language`.
@@ -100,7 +101,10 @@ async fn prepared(hub: &Arc<Hub>, id: &str) -> Result<()> {
         .context("The machine has no account")?;
     let cache = hub.paths.cache().to_path_buf();
     std::fs::create_dir_all(&cache)?;
-    let guest = guest()?;
+    let guest = shipped(GUEST).context("Windows' guest agent isn't installed")?;
+    let graphics = (config.graphics == Graphics::Accelerated)
+        .then(|| shipped(GRAPHICS).context("Windows' 3D graphics driver isn't installed"))
+        .transpose()?;
     let regional = regional::host().await;
     step(hub, id, Step::Downloading, Some(0.0));
     let progress = {
@@ -131,12 +135,13 @@ async fn prepared(hub: &Arc<Hub>, id: &str) -> Result<()> {
             virtio: &virtio,
             ivshmem: &ivshmem,
             guest: &guest,
+            graphics: graphics.as_deref(),
         },
     )
     .await?;
     qemu::blank(&folder.join(DISK), config.disk_gb).await?;
     std::fs::copy(
-        args::vars_template(&hub.host),
+        args::vars_template(&hub.host, &config),
         args::vars_file(&folder, &hub.host),
     )?;
     hub.save(id, |config| {

@@ -1,0 +1,76 @@
+From a44b978fcf397e08652fa40c79ffa6b9e52c795d Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Sat, 12 Dec 2026 16:14:07 +0100
+Subject: [PATCH] virtio-gpu-gl: reset scanouts from the main loop
+
+virtio_gpu_gl_reset() replaced the scanouts wherever the reset ran: on a
+vCPU thread when the guest resets the device, where no GL context is
+current, or on the main loop with whatever context virgl left current. A
+GL display such as D-Bus then created the placeholder surface's texture
+without a usable context, glGenTextures() returned 0 and
+dbus_scanout_texture() aborted on assert(tex_id). Reset the scanouts from
+a main loop bottom half with virgl's context 0 current instead, or when
+the renderer is reset first, whichever comes sooner.
+---
+ hw/display/virtio-gpu-gl.c    | 18 ++++++++++++++++--
+ hw/display/virtio-gpu-virgl.c |  1 +
+ 2 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/hw/display/virtio-gpu-gl.c b/hw/display/virtio-gpu-gl.c
+index 2b7a41c..10e09d9 100644
+--- a/hw/display/virtio-gpu-gl.c
++++ b/hw/display/virtio-gpu-gl.c
+@@ -16,6 +16,7 @@
+ #include "qemu/mmap-alloc.h"
+ #include "qemu/module.h"
+ #include "qemu/error-report.h"
++#include "qemu/main-loop.h"
+ #include "qapi/error.h"
+ #include "system/system.h"
+ #include "hw/virtio/virtio.h"
+@@ -87,6 +88,16 @@ static void virtio_gpu_gl_handle_ctrl(VirtIODevice *vdev, VirtQueue *vq)
+     virtio_gpu_virgl_fence_poll(g);
+ }
+ 
++static void virtio_gpu_gl_reset_scanout_bh(void *opaque)
++{
++    VirtIOGPU *g = opaque;
++
++    if (VIRTIO_GPU_GL(g)->renderer_state == RS_RESET) {
++        virgl_renderer_force_ctx_0();
++        virtio_gpu_virgl_reset_scanout(g);
++    }
++}
++
+ static void virtio_gpu_gl_reset(VirtIODevice *vdev)
+ {
+     VirtIOGPU *g = VIRTIO_GPU(vdev);
+@@ -96,11 +107,14 @@ static void virtio_gpu_gl_reset(VirtIODevice *vdev)
+ 
+     /*
+      * GL functions must be called with the associated GL context in main
+-     * thread, and when the renderer is unblocked.
++     * thread, and when the renderer is unblocked. A guest resets the device
++     * from a vCPU thread, where no GL context is current, so the scanouts
++     * are reset from the main loop.
+      */
+     if (gl->renderer_state == RS_INITED) {
+-        virtio_gpu_virgl_reset_scanout(g);
+         gl->renderer_state = RS_RESET;
++        aio_bh_schedule_oneshot(qemu_get_aio_context(),
++                                virtio_gpu_gl_reset_scanout_bh, g);
+     }
+ }
+ 
+diff --git a/hw/display/virtio-gpu-virgl.c b/hw/display/virtio-gpu-virgl.c
+index 9bda572..8f3f853 100644
+--- a/hw/display/virtio-gpu-virgl.c
++++ b/hw/display/virtio-gpu-virgl.c
+@@ -1520,6 +1520,7 @@ bool virtio_gpu_virgl_update_render_state(VirtIOGPU *g)
+     switch (gl->renderer_state) {
+     case RS_RESET:
+         virgl_renderer_force_ctx_0();
++        virtio_gpu_virgl_reset_scanout(g);
+ 
+         if (!virtio_gpu_virgl_reset(g)) {
+             return false;

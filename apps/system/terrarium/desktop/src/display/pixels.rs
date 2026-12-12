@@ -17,16 +17,25 @@ const fn fourcc(code: &[u8; 4]) -> u32 {
     u32::from_le_bytes(*code)
 }
 
-/// The DRM fourcc of a pixman format QEMU names.
+/// The DRM fourcc of a pixman format QEMU names, without alpha: a machine's
+/// screen is always opaque, whatever its guest leaves in the alpha byte.
 pub fn drm_format(pixman: u32) -> Option<u32> {
     match pixman {
-        0x2002_8888 => Some(fourcc(b"AR24")),
-        0x2002_0888 => Some(fourcc(b"XR24")),
-        0x2003_8888 => Some(fourcc(b"AB24")),
-        0x2003_0888 => Some(fourcc(b"XB24")),
-        0x2008_0888 => Some(fourcc(b"BX24")),
-        0x2008_8888 => Some(fourcc(b"BA24")),
+        0x2002_8888 | 0x2002_0888 => Some(fourcc(b"XR24")),
+        0x2003_8888 | 0x2003_0888 => Some(fourcc(b"XB24")),
+        0x2008_8888 | 0x2008_0888 => Some(fourcc(b"BX24")),
         _ => None,
+    }
+}
+
+/// The same DRM fourcc with its alpha byte ignored.
+pub fn opaque(format: u32) -> u32 {
+    match format.to_le_bytes() {
+        [b'A', b'R', b'2', b'4'] => fourcc(b"XR24"),
+        [b'A', b'B', b'2', b'4'] => fourcc(b"XB24"),
+        [b'B', b'A', b'2', b'4'] => fourcc(b"BX24"),
+        [b'R', b'A', b'2', b'4'] => fourcc(b"RX24"),
+        _ => format,
     }
 }
 

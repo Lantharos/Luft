@@ -363,8 +363,15 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
     args
 }
 
-pub fn vars_template(host: &Host) -> &Path {
-    &host.firmware.vars.path
+/// The firmware settings a machine starts with. Windows with accelerated
+/// graphics starts with Secure Boot off, since its graphics driver is
+/// test-signed.
+pub fn vars_template<'a>(host: &'a Host, config: &Config) -> &'a Path {
+    if config.kind == Kind::Windows && config.graphics == Graphics::Accelerated {
+        &host.unenforced_vars.path
+    } else {
+        &host.firmware.vars.path
+    }
 }
 
 pub fn vars_file(folder: &Path, host: &Host) -> PathBuf {

@@ -1,6 +1,7 @@
 //! The install disc a Windows machine starts with beside Windows' own: the
 //! answer file, the virtio and IVSHMEM drivers where Windows Setup loads
-//! them from, and what first-logon setup installs.
+//! them from, and what first-logon setup installs, the 3D graphics driver
+//! among it for machines with accelerated graphics.
 
 use std::path::Path;
 
@@ -14,6 +15,7 @@ use hadris_storage::host::FileDevice;
 use super::ivshmem;
 
 const SETUP: &str = include_str!("data/setup.cmd");
+const GRAPHICS_SETUP: &str = include_str!("data/graphics.ps1");
 const DRIVERS: &str = "$WinPEDriver$";
 /// The virtio-win drivers Windows Setup loads, by their folder on its disc.
 const LOADED: &[&str] = &[
@@ -21,13 +23,15 @@ const LOADED: &[&str] = &[
     "vioscsi",
     "NetKVM",
     "vioinput",
-    "viogpudo",
     "Balloon",
     "vioserial",
     "viorng",
     "viosock",
     "fwcfg",
 ];
+/// The display driver for machines without accelerated graphics, which
+/// would otherwise outrank the test-signed 3D one.
+const DISPLAY: &str = "viogpudo";
 /// Debug symbols, which Windows doesn't need and which would double the disc.
 const SYMBOLS: &str = ".pdb";
 const PACKAGES: &[(&str, &str)] = &[
@@ -40,6 +44,8 @@ pub struct Medium<'a> {
     pub virtio: &'a Path,
     pub ivshmem: &'a Path,
     pub guest: &'a Path,
+    /// The 3D graphics driver's folder, for machines with accelerated graphics.
+    pub graphics: Option<&'a Path>,
 }
 
 fn graft(tree: &mut Tree, at: &str, from: TreeEntry<'_>) -> Result<()> {
@@ -67,7 +73,8 @@ fn build_blocking(target: &Path, medium: &Medium) -> Result<()> {
         Node::file(Content::bytes(medium.answers.clone())),
     )?;
     tree.insert(DRIVERS, Node::dir())?;
-    for driver in LOADED {
+    let display = medium.graphics.is_none().then_some(DISPLAY);
+    for driver in LOADED.iter().copied().chain(display) {
         let found = drivers
             .entry(format!("{driver}/w11/amd64"))
             .with_context(|| format!("The virtio-win disc has no {driver} for Windows 11"))?;
@@ -95,6 +102,21 @@ fn build_blocking(target: &Path, medium: &Medium) -> Result<()> {
             .with_context(|| format!("The virtio-win disc has no {from}"))?;
         tree.insert(to, found.clone())?;
     }
+    if let Some(graphics) = medium.graphics {
+        tree.insert("luft/graphics", Node::dir())?;
+        for entry in std::fs::read_dir(graphics)? {
+            let path = entry?.path();
+            let name = path.file_name().unwrap_or_default().to_string_lossy();
+            tree.insert(
+                format!("luft/graphics/{name}"),
+                Node::file(hadris_fs::host::file(&path)?),
+            )?;
+        }
+        tree.insert(
+            "luft/graphics.ps1",
+            Node::file(Content::bytes(GRAPHICS_SETUP.replace('\n', "\r\n"))),
+        )?;
+    }
     let options = IsoOptions::default()
         .with_id(IsoId::Volume, "LUFT_SETUP")
         .with_joliet()
@@ -116,6 +138,7 @@ pub async fn build(target: &Path, medium: Medium<'_>) -> Result<()> {
     let virtio = medium.virtio.to_path_buf();
     let ivshmem = medium.ivshmem.to_path_buf();
     let guest = medium.guest.to_path_buf();
+    let graphics = medium.graphics.map(Path::to_path_buf);
     let answers = medium.answers;
     tokio::task::spawn_blocking(move || {
         build_blocking(
@@ -125,6 +148,7 @@ pub async fn build(target: &Path, medium: Medium<'_>) -> Result<()> {
                 virtio: &virtio,
                 ivshmem: &ivshmem,
                 guest: &guest,
+                graphics: graphics.as_deref(),
             },
         )
     })

@@ -14,7 +14,7 @@ use zbus::{Connection, MessageStream};
 
 use super::cursor;
 use super::input::{Input, Size};
-use super::pixels::{Canvas, drm_format};
+use super::pixels::{Canvas, drm_format, opaque};
 use super::qemu::{Display, Dmabuf, Frame, Rect};
 use crate::events::{DISPLAY, DisplayChange, DisplayEvent};
 
@@ -63,7 +63,7 @@ fn import(surface: &NativeSurface, dmabuf: &Dmabuf) -> std::io::Result<SurfaceBu
     surface.import_dmabuf(SurfaceDmabuf {
         width: dmabuf.width,
         height: dmabuf.height,
-        format: dmabuf.fourcc,
+        format: opaque(dmabuf.fourcc),
         modifier: dmabuf.modifier,
         planes: &planes,
     })
@@ -214,8 +214,13 @@ impl Session {
                     let _ = drawn.send(());
                 }
             }
-            SurfaceEvent::Failed { message, .. } => {
+            SurfaceEvent::Failed { id, message } => {
                 eprintln!("terrarium: the window couldn't show the machine's screen: {message}");
+                self.waiting = false;
+                if self.buffer().is_some_and(|buffer| buffer.id() != id) {
+                    self.damage = Some(Damage::ALL);
+                    self.present();
+                }
             }
             SurfaceEvent::Focus(false) => self.input.release_all().await?,
             SurfaceEvent::Key { code, pressed } => {

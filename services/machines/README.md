@@ -14,5 +14,6 @@ The session service that runs virtual machines: Luft from any image, Windows and
 | `guest/data/luft-guest.cil` | `/usr/share/selinux/packages/luft/` |
 | `data/luft-machines.tmpfiles` | `/usr/lib/tmpfiles.d/luft-machines.conf` |
 | `luft-guest-windows.exe` | `/usr/share/luft-machines/windows/` |
+| `windows/data/graphics.ps1` and the `vgpu3d` image part | `luft/` on the install disc of Windows machines with 3D graphics |
 
 `cargo test` here covers firmware choice, keyboard and pointer input, screen pictures, approvals, machine settings and Windows' answer file and regional settings.

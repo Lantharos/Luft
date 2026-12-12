@@ -14,7 +14,8 @@ pub enum Kind {
 
 /// How a machine draws. Standard machines can sleep, take snapshots with
 /// what's running and start from a warm template; accelerated ones get the
-/// computer's graphics card through Venus and start from cold.
+/// computer's graphics card through Venus and start from cold. Windows gets
+/// it only when the machine is made, and then runs in test mode.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Graphics {

@@ -43,7 +43,7 @@ localhost/luft-kernel:$FEDORA, where os/image/seal.sh takes it from.
 
 The image is put together from parts: Kestrel, the boot services, the assets (Luft's cursors,
 the Twemoji font and what the FIDO Alliance's Metadata Service says about each model of
-security key), the upstream programs (bootc, xdg-desktop-portal and virglrenderer rebuilt with
+security key), the upstream programs (bootc, xdg-desktop-portal, virglrenderer and QEMU rebuilt with
 Luft's patches, and Zypak), the web runtime, Helium, the system services, each app, the
 schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's
 built from, the Fedora image's digest and the CEF build included, in LUFT_PARTS (default
@@ -165,7 +165,7 @@ part_names() {
   grep -v '^app-' <<<"$components"
   echo upstream
   [[ "$1" != luft-nvidia ]] || echo nvidia
-  printf '%s\n' runtime helium
+  printf '%s\n' runtime helium vgpu3d
   [[ -z "$store" ]] || echo store
   grep '^app-' <<<"$components"
 }
@@ -195,7 +195,7 @@ app_folder() {
 part_target() {
   case "$1" in
     app-*) echo "app APP=${1#app-}" ;;
-    upstream) echo "upstream BOOTC=$(bootc_version) PORTAL=$(repo_version xdg-desktop-portal) VIRGL=$(repo_version virglrenderer)" ;;
+    upstream) echo "upstream BOOTC=$(bootc_version) PORTAL=$(repo_version xdg-desktop-portal) VIRGL=$(repo_version virglrenderer) QEMU=$(repo_version qemu)" ;;
     runtime) echo "runtime CEF=$cef" ;;
     store) echo "store STORE=$(store_versions)" ;;
     assets) echo "assets MDS=$fido_metadata" ;;

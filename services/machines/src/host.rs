@@ -5,11 +5,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
+use luft_machines::graphics;
 use serde::Deserialize;
 
 const DESCRIPTORS: &str = "/usr/share/qemu/firmware";
-const DRM: &str = "/sys/class/drm";
-const SOFTWARE_DRIVERS: [&str; 3] = ["vgem", "virtio_gpu", "vkms"];
 const KVM_CREATE_VM: libc::c_ulong = 0xae01;
 const KVM_CREATE_VCPU: libc::c_ulong = 0xae41;
 const KVM_GET_TSC_KHZ: libc::c_ulong = 0xaea3;
@@ -34,6 +33,9 @@ pub struct Firmware {
 pub struct Host {
     pub firmware: Firmware,
     pub secure_firmware: Firmware,
+    /// The Secure Boot firmware's settings without Microsoft's keys, so it
+    /// starts with Secure Boot off, for drivers Windows only loads in test mode.
+    pub unenforced_vars: Flash,
     /// The render node of the graphics card displays are drawn with.
     pub render_node: Option<PathBuf>,
     /// Whether that card is a real one Venus can pass through.
@@ -76,8 +78,15 @@ struct Target {
     machines: Vec<String>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Boot {
+    Plain,
+    Secure,
+    Unenforced,
+}
+
 impl Descriptor {
-    fn usable(&self, secure: bool) -> bool {
+    fn usable(&self, boot: Boot) -> bool {
         let has = |feature: &str| self.features.iter().any(|found| found == feature);
         self.interfaces == ["uefi"]
             && self.mapping.device == "flash"
@@ -89,20 +98,20 @@ impl Descriptor {
                         .iter()
                         .any(|machine| machine.starts_with("pc-q35"))
             })
-            && has("secure-boot") == secure
-            && (!secure || has("enrolled-keys"))
+            && has("secure-boot") == (boot != Boot::Plain)
+            && has("enrolled-keys") == (boot == Boot::Secure)
             && !has("amd-sev-snp")
             && !has("intel-tdx")
     }
 
-    fn firmware(self) -> Option<Firmware> {
-        let flash = |file: File| Flash {
-            path: file.filename,
-            format: file.format,
+    fn firmware(&self) -> Option<Firmware> {
+        let flash = |file: &File| Flash {
+            path: file.filename.clone(),
+            format: file.format.clone(),
         };
         Some(Firmware {
-            code: flash(self.mapping.executable?),
-            vars: flash(self.mapping.template?),
+            code: flash(self.mapping.executable.as_ref()?),
+            vars: flash(self.mapping.template.as_ref()?),
         })
     }
 }
@@ -125,32 +134,11 @@ fn descriptors(folder: &Path) -> Result<Vec<Descriptor>> {
 
 /// The firmware QEMU's descriptors name first for a q35 machine, the same way
 /// libvirt picks it, with or without Secure Boot and Microsoft's keys.
-fn firmware(descriptors: Vec<Descriptor>, secure: bool) -> Option<Firmware> {
+fn firmware(descriptors: &[Descriptor], boot: Boot) -> impl Iterator<Item = Firmware> {
     descriptors
-        .into_iter()
-        .find(|descriptor| descriptor.usable(secure))
-        .and_then(Descriptor::firmware)
-}
-
-fn driver_of(node: &Path) -> Option<String> {
-    let driver = fs::read_link(node.join("device/driver")).ok()?;
-    Some(driver.file_name()?.to_string_lossy().into_owned())
-}
-
-fn render_nodes() -> Vec<(PathBuf, Option<String>)> {
-    let mut nodes: Vec<(PathBuf, Option<String>)> = fs::read_dir(DRM)
-        .into_iter()
-        .flatten()
-        .filter_map(|entry| {
-            let name = entry.ok()?.file_name().to_string_lossy().into_owned();
-            name.starts_with("renderD").then(|| {
-                let driver = driver_of(&Path::new(DRM).join(&name));
-                (Path::new("/dev/dri").join(name), driver)
-            })
-        })
-        .collect();
-    nodes.sort();
-    nodes
+        .iter()
+        .filter(move |descriptor| descriptor.usable(boot))
+        .filter_map(Descriptor::firmware)
 }
 
 /// The time stamp counter's rate KVM gives a new processor, asked from a
@@ -210,24 +198,26 @@ pub fn real_name() -> Option<String> {
 
 impl Host {
     pub fn discover() -> Result<Self> {
-        let insecure = firmware(descriptors(Path::new(DESCRIPTORS))?, false)
+        let descriptors = descriptors(Path::new(DESCRIPTORS))?;
+        let insecure = firmware(&descriptors, Boot::Plain)
+            .next()
             .context("QEMU names no UEFI firmware for q35 machines")?;
-        let secure = firmware(descriptors(Path::new(DESCRIPTORS))?, true)
+        let secure = firmware(&descriptors, Boot::Secure)
+            .next()
             .context("QEMU names no UEFI firmware with Secure Boot for q35 machines")?;
-        let nodes = render_nodes();
-        let hardware = nodes.iter().find(|(_, driver)| {
-            driver
-                .as_deref()
-                .is_some_and(|driver| !SOFTWARE_DRIVERS.contains(&driver))
-        });
+        let unenforced = firmware(&descriptors, Boot::Unenforced)
+            .find(|unenforced| unenforced.code == secure.code)
+            .context("QEMU names no settings for its Secure Boot firmware without keys")?;
+        let card = graphics::render_nodes().into_iter().next();
         Ok(Self {
             firmware: Firmware {
                 code: insecure.code,
                 vars: secure.vars.clone(),
             },
             secure_firmware: secure,
-            render_node: hardware.or(nodes.first()).map(|(node, _)| node.clone()),
-            venus: hardware.is_some(),
+            unenforced_vars: unenforced.vars,
+            venus: card.as_ref().is_some_and(|card| card.hardware),
+            render_node: card.map(|card| card.path),
             tsc_khz: tsc_khz(),
             apic_virtualization: apic_virtualization(),
         })
@@ -253,7 +243,7 @@ mod tests {
     }
 
     #[test]
-    fn secure_boot_firmware_needs_microsoft_s_keys_and_plain_firmware_has_none() {
+    fn firmware_is_picked_by_secure_boot_and_microsoft_s_keys() {
         let folder = tempfile::tempdir().unwrap();
         let write = |name: &str, text: String| fs::write(folder.path().join(name), text).unwrap();
         write(
@@ -269,8 +259,10 @@ mod tests {
             descriptor(&["secure-boot", "enrolled-keys"], "secure"),
         );
         write("40-plain.json", descriptor(&[], "plain"));
-        let found = |secure| firmware(descriptors(folder.path()).unwrap(), secure).unwrap();
-        assert_eq!(found(true).code.path, Path::new("secure"));
-        assert_eq!(found(false).code.path, Path::new("plain"));
+        let descriptors = descriptors(folder.path()).unwrap();
+        let found = |boot| firmware(&descriptors, boot).next().unwrap();
+        assert_eq!(found(Boot::Secure).code.path, Path::new("secure"));
+        assert_eq!(found(Boot::Unenforced).code.path, Path::new("blank"));
+        assert_eq!(found(Boot::Plain).code.path, Path::new("plain"));
     }
 }

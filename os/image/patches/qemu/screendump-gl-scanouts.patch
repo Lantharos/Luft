@@ -1,0 +1,147 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Sat, 12 Dec 2026 19:10:00 +0100
+Subject: [PATCH] ui/dbus: take screendumps of GL texture scanouts
+
+screendump only read the console's surface, which a GL scanout leaves
+without one, so it failed with "no surface" while a virtio-gpu-gl guest
+drew its screen with the GPU. Let a display's GL context read a texture
+scanout back, and have the D-Bus display read it in QEMU's own EGL
+context, restoring the renderer's context afterwards.
+---
+ include/ui/console.h |  3 +++
+ ui/console.c         | 10 +++++++++
+ ui/dbus.c            | 47 ++++++++++++++++++++++++++++++++++++++++++++
+ ui/ui-qmp-cmds.c     | 11 +++++++----
+ 4 files changed, 67 insertions(+), 4 deletions(-)
+
+diff --git a/include/ui/console.h b/include/ui/console.h
+--- a/include/ui/console.h
++++ b/include/ui/console.h
+@@ -263,6 +263,8 @@
+     void (*dpy_gl_ctx_update_texture)(DisplayGLCtx *dgc,
+                                       DisplaySurface *surface,
+                                       int x, int y, int w, int h);
++    pixman_image_t *(*dpy_gl_ctx_read_texture)(DisplayGLCtx *dgc,
++                                               const ScanoutTexture *texture);
+ } DisplayGLCtxOps;
+ 
+ struct DisplayGLCtx {
+@@ -383,6 +385,7 @@
+ 
+ void qemu_console_resize(QemuConsole *con, int width, int height);
+ DisplaySurface *qemu_console_surface(QemuConsole *con);
++pixman_image_t *qemu_console_read_scanout(QemuConsole *con);
+ void coroutine_fn qemu_console_co_wait_update(QemuConsole *con);
+ 
+ /* console-gl.c */
+diff --git a/ui/console.c b/ui/console.c
+--- a/ui/console.c
++++ b/ui/console.c
+@@ -1372,6 +1372,16 @@
+     qemu_console_set_surface(s, surface);
+ }
+ 
++pixman_image_t *qemu_console_read_scanout(QemuConsole *con)
++{
++    if (con->scanout.kind != SCANOUT_TEXTURE || !con->gl ||
++        !con->gl->ops->dpy_gl_ctx_read_texture) {
++        return NULL;
++    }
++    return con->gl->ops->dpy_gl_ctx_read_texture(con->gl,
++                                                 &con->scanout.texture);
++}
++
+ DisplaySurface *qemu_console_surface(QemuConsole *console)
+ {
+     switch (console->scanout.kind) {
+diff --git a/ui/ui-qmp-cmds.c b/ui/ui-qmp-cmds.c
+--- a/ui/ui-qmp-cmds.c
++++ b/ui/ui-qmp-cmds.c
+@@ -357,13 +357,16 @@
+      * an image ref before that.
+      */
+     surface = qemu_console_surface(con);
+-    if (!surface) {
++    if (surface) {
++        image = pixman_image_ref(surface->image);
++    } else {
++        image = qemu_console_read_scanout(con);
++    }
++    object_unref(con);
++    if (!image) {
+         error_setg(errp, "no surface");
+-        object_unref(con);
+         return;
+     }
+-    image = pixman_image_ref(surface->image);
+-    object_unref(con);
+ 
+     fd = qemu_create(filename, O_WRONLY | O_TRUNC | O_BINARY, 0666, errp);
+     if (fd == -1) {
+diff --git a/ui/dbus.c b/ui/dbus.c
+--- a/ui/dbus.c
++++ b/ui/dbus.c
+@@ -79,6 +79,52 @@
+     surface_gl_update_texture(ctx->gls, surface, x, y, w, h);
+ }
+ 
++/*
++ * Reads a texture scanout in QEMU's own context, leaving the renderer's
++ * context current again afterwards, so screendump works for GL scanouts.
++ */
++static pixman_image_t *
++dbus_read_texture(DisplayGLCtx *ctx, const ScanoutTexture *texture)
++{
++    EGLContext current = eglGetCurrentContext();
++    egl_fb fb = EGL_FB_INIT;
++    pixman_image_t *image;
++    uint8_t *data;
++    int stride;
++    int y;
++
++    image = pixman_image_create_bits(PIXMAN_x8r8g8b8, texture->width,
++                                     texture->height, NULL, 0);
++    data = (uint8_t *)pixman_image_get_data(image);
++    stride = pixman_image_get_stride(image);
++    y = texture->backing_y_0_top ?
++        texture->backing_height - texture->y - texture->height : texture->y;
++
++    eglMakeCurrent(qemu_egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE,
++                   qemu_egl_rn_ctx);
++    egl_fb_setup_for_tex(&fb, texture->backing_width, texture->backing_height,
++                         texture->backing_id, false);
++    glBindFramebuffer(GL_READ_FRAMEBUFFER, fb.framebuffer);
++    glReadBuffer(GL_COLOR_ATTACHMENT0_EXT);
++    glPixelStorei(GL_PACK_ROW_LENGTH, stride / 4);
++    glReadPixels(texture->x, y, texture->width, texture->height,
++                 GL_BGRA, GL_UNSIGNED_BYTE, data);
++    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
++    egl_fb_destroy(&fb);
++    eglMakeCurrent(qemu_egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, current);
++
++    if (texture->backing_y_0_top) {
++        g_autofree uint8_t *row = g_malloc(stride);
++        for (int top = 0, bottom = texture->height - 1; top < bottom;
++             top++, bottom--) {
++            memcpy(row, data + top * stride, stride);
++            memcpy(data + top * stride, data + bottom * stride, stride);
++            memcpy(data + bottom * stride, row, stride);
++        }
++    }
++    return image;
++}
++
+ static const DisplayGLCtxOps dbus_gl_ops = {
+     .dpy_gl_ctx_is_compatible_dcl = dbus_is_compatible_dcl,
+     .dpy_gl_ctx_create       = dbus_create_context,
+@@ -87,6 +133,7 @@
+     .dpy_gl_ctx_create_texture = dbus_create_texture,
+     .dpy_gl_ctx_destroy_texture = dbus_destroy_texture,
+     .dpy_gl_ctx_update_texture = dbus_update_texture,
++    .dpy_gl_ctx_read_texture = dbus_read_texture,
+ };
+ #endif
+ 
+-- 
+2.53.0

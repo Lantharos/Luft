@@ -57,9 +57,30 @@ A Windows machine installs itself. When it's made, the service downloads Windows
 
 The service then builds a small install disc: an answer file, the drivers in the folder Windows Setup loads them from, and what first sign-in installs. The answer file partitions the drive, picks Windows 11 Pro, skips every setup screen and the network requirement, turns off advertising, suggestions and telemetry as far as Windows allows, and makes a local administrator named after your account that signs in by itself. Language, formats, keyboard layouts and time zone are Luft's. At first sign-in it installs the virtio guest tools, QEMU's guest agent and `luft-guest-windows`, and turns off hibernation and sleep, which the machine's own sleep replaces. Once the guest agent answers, Windows is installed and both discs are gone.
 
-The machine runs on the same virtio devices as Luft, with Hyper-V's enlightenments, so Windows asks the hypervisor instead of polling timers and spinning, an invariant clock at the host's rate that survives sleep and wake, hardware interrupt virtualization where the processor and KVM have it, one socket with all its cores, Secure Boot with Microsoft's keys and a TPM from swtpm.
+The machine runs on the same virtio devices as Luft, with Hyper-V's enlightenments, so Windows asks the hypervisor instead of polling timers and spinning, an invariant clock at the host's rate that survives sleep and wake, hardware interrupt virtualization where the processor and KVM have it, one socket with all its cores, Secure Boot with Microsoft's keys, unless the machine has 3D graphics, and a TPM from swtpm.
 
 `luft-guest-windows`, in `services/machines/windows`, is the guest agent for Windows. It runs as the `LuftGuest` service on the same vsock port and protocol as `luft-guest`, so `luft machines exec`, `cp` and `wait-ready` work the same, with paths written as `/C:/Users/…`, and runs commands as SYSTEM or as whoever is signed in. Windows reads its machine's SMBIOS tables once as it starts, so the token it checks is a per-machine one in an SMBIOS OEM string that stays the same across sleep and wake. For apps and windows it starts itself in the signed-in session: apps come from the Start menu's list with their icons as PNGs, and windows are followed through accessibility events with their position, title, app and stacking order.
+
+## 3D graphics in Windows
+
+A Windows machine made with 3D graphics gets the same Venus graphics card as an accelerated Luft machine, with a WDDM driver from [vgpu3d](https://github.com/fastchain/vgpu3d): a kernel driver from virtio-win's 3D branch, Vulkan from Mesa's Venus, Direct3D 10 and 11 through DXVK, Direct3D 12 through vkd3d-proton and OpenGL through Zink, for both 64-bit and 32-bit apps. The `vgpu3d` image part builds all of it from pinned sources in a Debian container pinned by digest, with Microsoft's WDK and SDK from NuGet checked against their hashes, and installs the package into `/usr/share/luft-machines/windows/graphics`.
+
+The driver isn't signed by Microsoft, so Windows loads it only in test mode. The machine starts from firmware with Secure Boot available but no keys enrolled, which leaves Secure Boot off, and first sign-in turns test signing on, makes a signing key inside the machine, signs the driver and its catalog with it, trusts its certificate and throws the key away. virtio-win's display driver isn't installed, so the 3D driver is the machine's only one. After a restart, the driver asks Venus how much memory the graphics card has and reports it to Windows as the adapter's own.
+
+QEMU can't save a machine whose graphics card it shares, so these machines don't sleep and their snapshots keep only the drive. Luft's QEMU carries [two patches](https://github.com/Lantharos/Luft/tree/main/os/image/patches/qemu) for them: one reads the screen back from the graphics card for screenshots and thumbnails, the other keeps QEMU running when Windows resets the graphics card while Terrarium shows it.
+
+3D graphics are still experimental. Terrarium shows the screen of a machine with 3D graphics upside down for now, because the screen arrives bottom row first and the window can't flip it yet. The driver also refuses to start after Windows didn't start cleanly, and Windows then falls back to its basic display until the next clean restart.
+
+On an RTX 3060 at 1024×768, compared with the same machine on Windows' basic display adapter:
+
+| | 3D graphics | Basic display adapter |
+| --- | --- | --- |
+| Idle desktop | 8% of one core | 4% of one core |
+| A Direct3D 11 test scene, synced to the display | 57 frames a second, 66% of one core | 36 frames a second, nearly four cores |
+| The same scene as fast as it goes | 414 frames a second, one core | 36 frames a second, nearly four cores |
+| Vulkan | Venus, Vulkan 1.4 | none |
+
+A Direct3D window shown as a desktop window runs at 74 frames a second, with QEMU at 71% of one core and `luft-seamless` under half a percent.
 
 ## Windows apps as windows
 

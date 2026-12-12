@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { basename, Dialog, errorText, Segmented, Select } from '@luft/ui';
+	import { basename, ConfirmDialog, Dialog, errorText, Segmented, Select, Switch } from '@luft/ui';
 	import Disc from '@luft/symbols/icons/disc-3';
 	import Monitor from '@luft/symbols/icons/monitor';
 	import Windows from '@luft/symbols/icons/windows';
@@ -27,6 +27,8 @@
 	let memoryMb = $state(Math.min(8 * GIB, Math.floor(machines.host.memoryMb / GIB) * GIB));
 	let cpus = $state(Math.min(4, machines.host.cpus));
 	let fresh = $state(false);
+	let accelerated = $state(false);
+	let warning = $state(false);
 	let busy = $state(false);
 	let error = $state('');
 
@@ -52,6 +54,7 @@
 				disc: kind === 'disc' ? disc : null,
 				memoryMb,
 				cpus,
+				graphics: kind === 'windows' && accelerated ? 'accelerated' : 'standard',
 				fresh
 			});
 			machines.select(id);
@@ -79,6 +82,10 @@
 					<Select label={t('terrarium-image')} options={machines.host.images.map((value) => ({ value, label: value }))} value={image} onchange={(value) => (image = value)} />
 				</SettingRow>
 			{/if}
+		{:else if kind === 'windows' && machines.host.graphics}
+			<SettingRow label={t('terrarium-graphics')}>
+				<Switch label={t('terrarium-graphics')} checked={accelerated} onchange={(checked) => (checked ? (warning = true) : (accelerated = false))} />
+			</SettingRow>
 		{:else if kind === 'disc'}
 			<SettingRow label={t('terrarium-disc')}>
 				<button type="button" class="button max-w-[260px]" onclick={choose}>
@@ -96,3 +103,12 @@
 		<button type="button" class="button primary" disabled={!ready || busy} onclick={create}>{t('terrarium-create')}</button>
 	{/snippet}
 </Dialog>
+{#if warning}
+	<ConfirmDialog
+		title={t('terrarium-graphics-title')}
+		description={t('terrarium-graphics-detail')}
+		action={t('terrarium-graphics-action')}
+		run={async () => void (accelerated = true)}
+		onclose={() => (warning = false)}
+	/>
+{/if}

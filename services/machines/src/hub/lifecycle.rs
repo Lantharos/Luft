@@ -51,6 +51,10 @@ fn checked(new: &NewMachine) -> Result<(Kind, u32, u32)> {
     Ok((kind, memory, cpus))
 }
 
+fn no_graphics_card() -> anyhow::Error {
+    unsupported("This computer has no graphics card a machine can use.")
+}
+
 fn default_name(hub: &Hub, kind: Kind, image: Option<&str>) -> String {
     let base = match (kind, image) {
         (Kind::Windows, _) => "Windows 11".to_owned(),
@@ -81,6 +85,10 @@ fn default_name(hub: &Hub, kind: Kind, image: Option<&str>) -> String {
 /// Windows machine downloads what it needs and installs itself.
 pub async fn create(hub: &Arc<Hub>, new: NewMachine, origin: Origin) -> Result<String> {
     let (kind, memory_mb, cpus) = checked(&new)?;
+    let graphics = new.graphics.unwrap_or_default();
+    if graphics == Graphics::Accelerated && !hub.host.venus {
+        return Err(no_graphics_card());
+    }
     let id = new_id();
     let folder = hub.paths.machine(&id);
     files::drive_folder(&folder)?;
@@ -99,11 +107,7 @@ pub async fn create(hub: &Arc<Hub>, new: NewMachine, origin: Origin) -> Result<S
             .disk_gb
             .filter(|_| kind != Kind::Luft)
             .unwrap_or(DEFAULT_DISK_GB),
-        graphics: if kind == Kind::Windows {
-            Graphics::Standard
-        } else {
-            new.graphics.unwrap_or_default()
-        },
+        graphics,
         fresh: new.fresh,
         origin,
         created: now(),
@@ -130,7 +134,7 @@ pub async fn create(hub: &Arc<Hub>, new: NewMachine, origin: Origin) -> Result<S
     let made = async {
         qemu::blank(&folder.join(DISK), config.disk_gb).await?;
         std::fs::copy(
-            args::vars_template(&hub.host),
+            args::vars_template(&hub.host, &config),
             args::vars_file(&folder, &hub.host),
         )?;
         anyhow::Ok(())
@@ -460,10 +464,17 @@ pub async fn change(hub: &Arc<Hub>, id: &str, change: Change) -> Result<()> {
             "Shut the machine down before changing its hardware.",
         ));
     }
-    if change.graphics == Some(Graphics::Accelerated) && !hub.host.venus {
+    if config.kind == Kind::Windows
+        && change
+            .graphics
+            .is_some_and(|graphics| graphics != config.graphics)
+    {
         return Err(unsupported(
-            "This computer has no graphics card a machine can use.",
+            "Windows gets accelerated graphics only when the machine is made.",
         ));
+    }
+    if change.graphics == Some(Graphics::Accelerated) && !hub.host.venus {
+        return Err(no_graphics_card());
     }
     if let Some(disc) = change.disc.as_deref().filter(|disc| !disc.is_empty())
         && !Path::new(disc).is_file()

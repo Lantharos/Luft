@@ -44,6 +44,11 @@
 			<SettingRow label={t('terrarium-seamless')}>
 				<Switch label={t('terrarium-seamless')} checked={seamless} onchange={(checked) => (seamless = checked)} />
 			</SettingRow>
+			{#if machine.graphics === 'accelerated'}
+				<SettingRow label={t('terrarium-graphics')}>
+					<span class="text-[var(--text-muted)]">{t('terrarium-graphics-on')}</span>
+				</SettingRow>
+			{/if}
 		{/if}
 	</div>
 	{#if error}

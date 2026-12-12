@@ -72,10 +72,12 @@ FROM builder AS upstream-build
 ARG BOOTC
 ARG PORTAL
 ARG VIRGL
+ARG QEMU
 ARG ZYPAK=693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
 COPY os/image/patches/bootc /src/os/image/patches/bootc
 COPY os/image/patches/xdg-desktop-portal /src/os/image/patches/xdg-desktop-portal
 COPY os/image/patches/virglrenderer /src/os/image/patches/virglrenderer
+COPY os/image/patches/qemu /src/os/image/patches/qemu
 COPY os/image/stages/koji.sh /src/os/image/stages/koji.sh
 COPY os/image/parts/stages/rebuild.sh os/image/parts/stages/zypak.sh /src/os/image/parts/stages/
 RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
@@ -83,6 +85,7 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     /src/os/image/parts/stages/rebuild.sh bootc "${BOOTC}" /out/rpms && \
     /src/os/image/parts/stages/rebuild.sh xdg-desktop-portal "${PORTAL}" /out/rpms && \
     /src/os/image/parts/stages/rebuild.sh virglrenderer "${VIRGL}" /out/rpms && \
+    /src/os/image/parts/stages/rebuild.sh qemu "${QEMU}" /out/qemu every && \
     /src/os/image/parts/stages/zypak.sh "${ZYPAK}" /stage
 
 FROM scratch AS upstream
@@ -129,6 +132,24 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
 
 FROM scratch AS helium
 COPY --from=helium-build /stage /stage
+
+FROM docker.io/library/debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 AS vgpu3d-build
+RUN printf 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261201T000000Z trixie main\n' \
+      >/etc/apt/sources.list && \
+    rm /etc/apt/sources.list.d/debian.sources && \
+    apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ca-certificates curl git patch unzip python3 python3-mako python3-yaml python3-packaging \
+      meson ninja-build pkgconf bison flex glslang-tools clang-19 lld-19 llvm-19 \
+      gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix gcc-mingw-w64-i686-posix g++-mingw-w64-i686-posix \
+      binutils-mingw-w64-x86-64 binutils-mingw-w64-i686 mingw-w64-tools
+ENV PATH=/usr/lib/llvm-19/bin:/usr/sbin:/usr/bin:/sbin:/bin
+COPY os/image/parts/vgpu3d /src/os/image/parts/vgpu3d
+COPY os/image/parts/stages/vgpu3d.sh /src/os/image/parts/stages/vgpu3d.sh
+RUN /src/os/image/parts/stages/vgpu3d.sh /stage
+
+FROM scratch AS vgpu3d
+COPY --from=vgpu3d-build /stage /stage
 
 FROM builder AS store-build
 ARG STORE

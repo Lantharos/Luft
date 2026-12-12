@@ -1,0 +1,120 @@
+diff --git a/build/build_triton_venus.sh b/build/build_triton_venus.sh
+index 0beaf3b..51169c3 100755
+--- a/build/build_triton_venus.sh
++++ b/build/build_triton_venus.sh
+@@ -17,7 +17,7 @@ if [ "${VGPU_RELEASE:-0}" = 1 ]; then B=$B-rel; P=$P-rel; BT=release; NDBG=true;
+ I=$R/toolchain/wdk/c/Include/10.0.26100.0
+ mkdir -p $W
+ for h in d3d10TokenizedProgramFormat.hpp d3d11TokenizedProgramFormat.hpp d3d12TokenizedProgramFormat.hpp \
+-         d3d10umddi.h d3dkmddi.h d3dkmdt.h d3dumddi.h dxgiddi.h dxmini.h; do
++         d3d10umddi.h d3d12umddi.h d3dkmddi.h d3dkmdt.h d3dumddi.h dxgiddi.h dxmini.h; do
+   [ -f $W/$h ] || cp "$(find $I -iname $h | head -1)" $W/$h
+ done
+ for h in d3dkmthk.h d3dukmdt.h; do [ -f $W/$h ] || cp $R/toolchain/sdk/c/Include/10.0.26100.0/shared/$h $W/; done
+diff --git a/build/build_umd.sh b/build/build_umd.sh
+index 72484a6..2c9fb17 100755
+--- a/build/build_umd.sh
++++ b/build/build_umd.sh
+@@ -16,7 +16,7 @@ fi
+ [ -f $R/out/$VK/${VK}_d3d12core.dll ] || $R/build/build_vkd3d.sh ${1:-64}
+ mkdir -p $O $P
+ CC=$T-gcc-posix
+-CFLAGS="-O2 -g -std=gnu11 -DWIN32_LEAN_AND_MEAN -DCOBJMACROS -DVGPU_DXVK_INPROC -I$R/out/winddk -include vgpu_mingw_ddk.h -include stddef.h
++CFLAGS="-O2 -g -std=gnu11 -DWIN32_LEAN_AND_MEAN -DCOBJMACROS -DVGPU_DXVK_INPROC -DD3D11_IA_VERTEX_INPUT_STRUCTURE_ELEMENTS_COMPONENTS=32 -I$R/out/winddk -include vgpu_mingw_ddk.h -include stddef.h
+         -I$N/triton -I$N -I$M/src -I$M/include -I$M/src/util -I$M/src/virtio -Wno-unused-function"
+ objs=()
+ for f in tritonDDI tritonResource tritonView tritonState tritonShader tritonDxbc tritonQuery \
+diff --git a/src/kmd3d-inf/vgpu3d.inf b/src/kmd3d-inf/vgpu3d.inf
+index 22a4df8..7ae799d 100644
+--- a/src/kmd3d-inf/vgpu3d.inf
++++ b/src/kmd3d-inf/vgpu3d.inf
+@@ -8,7 +8,7 @@ Signature="$Windows NT$"
+ Class=Display
+ ClassGUID={4d36e968-e325-11ce-bfc1-08002be10318}
+ Provider=%VGPU%
+-DriverVer=11/05/2026,1.0.0.0
++DriverVer=12/06/2026,1.0.26340.12530
+ CatalogFile=vgpu3d.cat
+ PnpLockdown=1
+ 
+@@ -35,9 +35,6 @@ vkd3d32_d3d12core.dll = 1,,
+ vulkan_virtio32.dll = 1,,
+ virtio_icd32.json = 1,,
+ libgallium_wgl32.dll = 1,,
+-clvk.dll = 1,,
+-vgpusrv.exe = 1,,
+-viogpuap.exe = 1,,
+ 
+ [Manufacturer]
+ %VGPU%=VGPU,NTamd64.10.0...16299
+@@ -63,9 +60,6 @@ vkd3d32_d3d12core.dll,,,0
+ vulkan_virtio32.dll,,,0
+ virtio_icd32.json,,,0
+ libgallium_wgl32.dll,,,0
+-clvk.dll,,,0
+-vgpusrv.exe,,,0
+-viogpuap.exe,,,0
+ 
+ [VioGpu3D_Inst]
+ Include=msdv.inf
+@@ -75,7 +69,6 @@ AddReg=VioGpu3D_DeviceSettings
+ 
+ [VioGpu3D_Inst.Services]
+ AddService = VioGpu3D,0x00000002,VioGpu3D_Service_Inst, VioGpu3D_EventLog_Inst
+-AddService = vgpusrv,0x00000800,VioGpu3D_GpuSvc_Inst
+ 
+ [VioGpu3D_Inst.HW]
+ AddReg = VioGpu3D_PCI_MSIX
+@@ -89,14 +82,7 @@ AddReg = VioGpu3D_Service_AddReg
+ 
+ [VioGpu3D_Service_AddReg]
+ ; KMD trace level (TRACE_LEVEL_*): 4 = information.  5 (verbose) traces every DPC and floods DbgView.
+-HKR,"Parameters","DebugLevel",%REG_DWORD%,4
+-
+-[VioGpu3D_GpuSvc_Inst]
+-DisplayName = %VioGpuSvc.DisplayName%
+-ServiceType = %SERVICE_WIN32_OWN_PROCESS%
+-StartType = %SERVICE_AUTO_START%
+-ErrorControl = %SERVICE_ERROR_NORMAL%
+-ServiceBinary = %13%\vgpusrv.exe
++HKR,"Parameters","DebugLevel",%REG_DWORD%,2
+ 
+ [VioGpu3D_EventLog_Inst]
+ AddReg = VioGpu3D_EventLog_Inst.AddReg
+@@ -125,8 +111,6 @@ HKR,, OpenGLFlags,       %REG_DWORD%, 1
+ HKR,, OpenGLDriverNameWow, %REG_MULTI_SZ%, %13%\libgallium_wgl32.dll
+ HKR,, OpenGLVersionWow,  %REG_DWORD%, 1
+ HKR,, OpenGLFlagsWow,    %REG_DWORD%, 1
+-; OpenCL 3.0: clvk (OpenCL on Vulkan, clspv built in) on Venus; the Khronos OpenCL.dll loader finds it here.
+-HKR,, OpenCLDriverName,  %REG_MULTI_SZ%, %13%\clvk.dll
+ HKLM,"SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler",EnablePreemption,%REG_DWORD%,0
+ HKLM,"SYSTEM\CurrentControlSet\Control\GraphicsDrivers",TdrDebugMode,%REG_DWORD%,1
+ 
+@@ -139,14 +123,10 @@ HKR, "Interrupt Management\MessageSignaledInterruptProperties", MessageNumberLim
+ [Strings]
+ diskId1 = "vgpu WDDM 3D driver"
+ VioGpu3D.DeviceDesc = "vgpu VirtIO GPU 3D (WDDM)"
+-VioGpuSvc.DisplayName = "VioGpu Resolution Service"
+ VGPU = "vgpu"
+ SERVICE_DEMAND_START = 0x3
+-SERVICE_AUTO_START = 0x2
+ SERVICE_KERNEL_DRIVER = 0x1
+-SERVICE_WIN32_OWN_PROCESS = 0x10
+ SERVICE_ERROR_IGNORE = 0x0
+-SERVICE_ERROR_NORMAL = 0x1
+ REG_SZ        = 0x00000000
+ REG_MULTI_SZ  = 0x00010000
+ REG_EXPAND_SZ = 0x00020000
+diff --git a/src/umd/vgpuvram/vgpuvram.c b/src/umd/vgpuvram/vgpuvram.c
+index 8988583..52697f9 100644
+--- a/src/umd/vgpuvram/vgpuvram.c
++++ b/src/umd/vgpuvram/vgpuvram.c
+@@ -24,7 +24,7 @@ main(void)
+     for (uint32_t i = 0; i < n; i++) {
+         VkPhysicalDeviceProperties props;
+         vkGetPhysicalDeviceProperties(pds[i], &props);
+-        if (!strstr(props.deviceName, "Venus"))
++        if (!strstr(props.deviceName, "Venus") || props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU)
+             continue;
+         VkPhysicalDeviceMemoryProperties mp;
+         vkGetPhysicalDeviceMemoryProperties(pds[i], &mp);

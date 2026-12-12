@@ -192,6 +192,8 @@ export type Host = {
 	cpus: number,
 	/**  Luft images built on this computer, newest first. */
 	images: string[],
+	/**  Whether machines can get this computer's graphics card. */
+	graphics: boolean,
 };
 
 export type IconPaint = {

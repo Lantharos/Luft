@@ -14,7 +14,7 @@ use super::image::{Image, podman};
 use crate::files;
 use crate::hub::Hub;
 use crate::qemu;
-use crate::qemu::args::{vars_file, vars_template};
+use crate::qemu::args::vars_file;
 
 const INSTALL: &str = include_str!("vm/install.sh");
 const SERVICE: &str = include_str!("vm/install.service");
@@ -312,7 +312,7 @@ pub async fn base(hub: &Hub, image: &Image, progress: impl Fn(f64)) -> Result<Ba
         let target = work.join("disk.qcow2");
         qemu::blank(&target, DISK_GB).await?;
         let vars = vars_file(&work, &hub.host);
-        std::fs::copy(vars_template(&hub.host), &vars)?;
+        std::fs::copy(&hub.host.firmware.vars.path, &vars)?;
         install(hub, &work, &target, &vars).await?;
         progress(1.0);
         files::drive_folder(&folder)?;

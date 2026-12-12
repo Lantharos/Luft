@@ -9,6 +9,7 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     --mount=type=bind,source=os/image/stages,target=/run/luft/stages \
     --mount=type=bind,from=parts,source=needed.txt,target=/run/luft/needed.txt \
     --mount=type=bind,from=parts,source=upstream/rpms,target=/run/luft/upstream \
+    --mount=type=bind,from=parts,source=upstream/qemu,target=/run/luft/qemu \
     dnf install -y /run/luft/upstream/*.rpm && \
     /run/luft/stages/packages.sh /run/luft/needed.txt
 COPY --from=fedora /usr/lib/efi/ /usr/lib/efi/
@@ -16,6 +17,7 @@ COPY --from=parts kestrel/stage/ /
 COPY --from=parts boot/stage/ /
 COPY --from=parts runtime/stage/ /
 COPY --from=parts helium/stage/ /
+COPY --from=parts vgpu3d/stage/ /
 COPY --from=parts assets/stage/ /
 COPY --from=parts upstream/stage/ /
 COPY --from=parts apps/ /

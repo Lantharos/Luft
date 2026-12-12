@@ -1,0 +1,5 @@
+vgpu3d https://github.com/fastchain/vgpu3d 24abf2cee71fa129d88e71e4e6283c3de156db88
+triton https://github.com/osy/virtio-win-mesa f35a09d3f64e7b9d95732b061127135157dfa6f9
+mesa https://gitlab.freedesktop.org/mesa/mesa.git 7d52dbb1dd9f26a9d6dbf35569efd6bf274f4e97
+dxvk https://github.com/doitsujin/dxvk b1a1c99ab52b687cf950d62c88bc2fa316b41663
+vkd3d-proton https://github.com/HansKristian-Work/vkd3d-proton 4522cc1a8b1347f1ab1b0f7b14a23ed9444d95d1

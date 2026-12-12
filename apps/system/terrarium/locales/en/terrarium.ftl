@@ -95,6 +95,12 @@ terrarium-memory = Memory
 terrarium-processors = Processors
 terrarium-fresh = Start fresh every time
 terrarium-seamless = Show apps on the desktop
+# Windows drawing with the computer's graphics card, for games and 3D apps.
+terrarium-graphics = 3D graphics
+terrarium-graphics-on = On
+terrarium-graphics-title = Turn on 3D graphics?
+terrarium-graphics-detail = 3D graphics are still experimental. Windows runs in test mode with Secure Boot off, games with anti-cheat won't start, and a Test Mode mark shows.
+terrarium-graphics-action = Turn on
 terrarium-rename-title = Rename machine
 terrarium-rename-action = Rename
 terrarium-fork-title = Copy as a new machine

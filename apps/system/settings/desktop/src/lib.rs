@@ -35,12 +35,12 @@ fn build_window(window: SabineWindow, events: &Events, watcher: &Watcher) -> Sab
     let title = t!(L10N, "desktop-app-name");
     let glass = GlassWindow {
         title: &title,
-        size: (1120, 800),
+        size: (1060, 720),
         min_size: (760, 520),
         sidebar_width: 280,
         single_instance: Some("com.lantharos.settings"),
         backdrop: Backdrop::WINDOW,
     };
-    let window = app::register(glass.apply(window).max_size(1120, 800).screen_share(0.7, 0.8), events, watcher);
+    let window = app::register(glass.apply(window), events, watcher);
     panels::register(window, events)
 }

@@ -20,7 +20,7 @@ pub use popup::Popup;
 pub use toplevel::{Toplevel, configure as configure_toplevel};
 
 pub enum Role {
-    Toplevel(Toplevel),
+    Toplevel(Box<Toplevel>),
     Popup(Popup),
 }
 
@@ -96,7 +96,9 @@ impl Seamless {
             .filter(|parent| self.shown.contains_key(parent));
         let made = match parent {
             Some(parent) if surface.popup => popup::make(self, &surface, parent).map(Role::Popup),
-            _ => Some(Role::Toplevel(toplevel::make(self, &surface, parent))),
+            _ => Some(Role::Toplevel(Box::new(toplevel::make(
+                self, &surface, parent,
+            )))),
         };
         let Some(role) = made else {
             return;

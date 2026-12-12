@@ -50,6 +50,7 @@ export class WindowManager {
   private readonly minimizeEffects = new MinimizeEffects(this.shellwm, actor => this.shouldAnimateActor(actor, MINIMIZE_TYPES));
   private readonly dimming = new WindowDimming(() => this.shouldAnimate());
   private readonly skippedActors = new Set<Meta.WindowActor>();
+  private readonly stillActors = new Set<Meta.WindowActor>();
   private readonly allowedKeybindings = new Map<string, Shell.ActionMode>();
   private readonly kioskKeybindings = new Set<string>();
   private readonly cornerSnap = new CornerSnap((window, rect, monitorIndex) => this.showCornerPreview(window, rect, monitorIndex),
@@ -199,6 +200,12 @@ export class WindowManager {
     this.skippedActors.add(actor);
   }
 
+  /** Plays no effects on `actor` until the returned function is called. */
+  keepStill(actor: Meta.WindowActor): () => void {
+    this.stillActors.add(actor);
+    return () => this.stillActors.delete(actor);
+  }
+
   setCustomKeybindingHandler(name: string, modes: Shell.ActionMode, handler: Meta.KeyHandlerFunc): void {
     if (Meta.keybindings_set_custom_handler(name, handler)) this.allowKeybinding(name, modes);
   }
@@ -232,7 +239,7 @@ export class WindowManager {
   }
 
   private shouldAnimateActor(actor: Meta.WindowActor, types: Meta.WindowType[]): boolean {
-    if (this.skippedActors.delete(actor)) return false;
+    if (this.stillActors.has(actor) || this.skippedActors.delete(actor)) return false;
     if (!this.shouldAnimate()) return false;
     if (!actor.get_texture()) return false;
     return types.includes(this.animationWindowType(actor));

@@ -5,8 +5,7 @@ import { Places } from './places.js';
 
 const layout: Layout = {
   areas: [{ x: 0, y: 0, width: 220, height: 220 }, { x: 220, y: 0, width: 120, height: 120 }],
-  frames: [{ x: 10, y: 10, columns: 2, rows: 2 }, { x: 10, y: 10, columns: 1, rows: 1 }],
-  cell: { width: 100, height: 100 },
+  frames: [{ x: 10, y: 10, columns: 2, rows: 2, cell: { width: 100, height: 100 } }, { x: 10, y: 10, columns: 1, rows: 1, cell: { width: 100, height: 100 } }],
   rightToLeft: false,
   blocked: [],
 };
@@ -46,7 +45,7 @@ describe('the grid', () => {
 
 describe('free placement', () => {
   test('keeps dragged items where they were and fills the gaps around them', () => {
-    const roomy = { ...layout, areas: [{ x: 0, y: 0, width: 420, height: 420 }], frames: [{ x: 10, y: 10, columns: 4, rows: 4 }] };
+    const roomy = { ...layout, areas: [{ x: 0, y: 0, width: 420, height: 420 }], frames: [{ x: 10, y: 10, columns: 4, rows: 4, cell: { width: 100, height: 100 } }] };
     const spots = arrangeFree(roomy, icons(3), new Map([['1', { area: 0, x: 15, y: 15 }]]));
     expect(spots.get('1')).toEqual({ area: 0, x: 15, y: 15 });
     const rects = [...spots.values()].map(spot => placedRect(roomy, spot, ONE_CELL));

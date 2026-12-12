@@ -70,6 +70,7 @@ export class MonumentLayout extends Clutter.LayoutManager {
   private size = 1;
   private places: Places = DEFAULT_PLACES;
   private spots: Partial<Record<Part, Rect>> = {};
+  private readonly outlines = new Map<Part, { actor: Clutter.Actor; outset: number }>();
   private spaceArea: Rect = { x: 0, y: 0, width: 0, height: 0 };
 
   constructor(private readonly parts: MonumentParts) {
@@ -79,6 +80,12 @@ export class MonumentLayout extends Clutter.LayoutManager {
   set keyboardHeight(height: number) {
     if (this.keyboard === height) return;
     this.keyboard = height;
+    this.layout_changed();
+  }
+
+  /** Lays `actor` out around `part`, `outset` pixels outside it, in the same pass the part moves in. */
+  outline(part: Part, actor: Clutter.Actor, outset: number): void {
+    this.outlines.set(part, { actor, outset });
     this.layout_changed();
   }
 
@@ -149,6 +156,12 @@ export class MonumentLayout extends Clutter.LayoutManager {
     const controlsMargin = CONTROLS_MARGIN * scaleFactor;
     place(controls, width - controlsMargin - controlsWidth, height - controlsMargin - controlsHeight);
 
+    for (const [part, { actor, outset }] of this.outlines) {
+      const { x, y, width: spotWidth, height: spotHeight } = this.spots[part]!;
+      const around = outset * scaleFactor;
+      actor.allocate(box({ x: x - around, y: y - around, width: spotWidth + 2 * around, height: spotHeight + 2 * around }));
+    }
+
     this.show(this.progress);
   }
 
@@ -201,17 +214,23 @@ export class MonumentLayout extends Clutter.LayoutManager {
     return group;
   }
 
-  private shownInk(): Pango.Rectangle {
-    return this.unbounded().get_pixel_extents()[0]!;
+  private shownInk(): Rect {
+    return this.inkOf(this.unbounded());
   }
 
-  private ink(): Pango.Rectangle {
+  private ink(): Rect {
     const layout = this.unbounded();
     const widest = this.parts.widestTimes().map(text => {
       layout.set_text(text, -1);
-      return layout.get_pixel_extents()[0]!;
+      return this.inkOf(layout);
     });
-    return widest.reduce((wide, next) => (next.width > wide.width ? next : wide), widest[0] ?? new Pango.Rectangle());
+    return widest.reduce((wide, next) => (next.width > wide.width ? next : wide), widest[0] ?? { x: 0, y: 0, width: 0, height: 0 });
+  }
+
+  private inkOf(layout: Pango.Layout): Rect {
+    const { x, y, width, height } = layout.get_pixel_extents()[0]!;
+    const scale = this.parts.time.clutter_text.get_real_resource_scale();
+    return { x: x / scale, y: y / scale, width: width / scale, height: height / scale };
   }
 
   private unbounded(): Pango.Layout {

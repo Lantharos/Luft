@@ -37,14 +37,14 @@ export class Arranging {
     const { time, date } = preview.monument.clock;
     this.moving = { clock: [time, date], widgets: [preview.widgets], signIn: [preview.signIn] };
     for (const part of PARTS) {
-      const frame = new St.Widget({ style_class: 'kestrel-lock-frame', reactive: false });
+      const frame = new St.Widget({ style_class: 'kestrel-lock-frame', reactive: false, layout_manager: new Clutter.BinLayout() });
       frame.set_easing_duration(Duration.standard);
       frame.set_easing_mode(Clutter.AnimationMode.EASE_OUT_CUBIC);
       this.frames.set(part, frame);
-      preview.actor.add_child(frame);
+      preview.monument.outline(part, frame, FRAME_OUTSET);
     }
     this.knob = new SizeKnob(look, () => this.scale, () => this.preview.monument.layout.spotOf('clock')?.height ?? 1);
-    preview.actor.add_child(this.knob.actor);
+    this.frames.get('clock')!.add_child(this.knob.actor);
     for (const part of PARTS) {
       const click = new Clutter.ClickGesture();
       click.connect('recognize', () => picked(part));
@@ -56,7 +56,6 @@ export class Arranging {
         actor.connect('notify::hover', () => this.hover(PARTS.find(shown => this.moving[shown].some(moved => moved.hover)) ?? null));
         actor.set_easing_duration(Duration.standard);
         actor.set_easing_mode(Clutter.AnimationMode.EASE_OUT_CUBIC);
-        actor.connect('notify::allocation', () => this.frame(part));
         this.draggable(part, actor);
       }
     }
@@ -73,21 +72,8 @@ export class Arranging {
     }
   }
 
-  private outlined(part: Part): { x: number; y: number; width: number; height: number } {
-    const { x, y, width, height } = this.preview.monument.layout.spotOf(part)!;
-    const outset = FRAME_OUTSET * St.ThemeContext.get_for_stage(global.stage).scale_factor;
-    return { x: x - outset, y: y - outset, width: width + 2 * outset, height: height + 2 * outset };
-  }
-
   private get scale(): number {
     return this.preview.actor.get_transformed_size()[0] / this.preview.actor.width;
-  }
-
-  private frame(part: Part): void {
-    if (!this.preview.monument.layout.spotOf(part)) return;
-    const outline = this.outlined(part);
-    this.frames.get(part)!.set(outline);
-    if (part === 'clock') this.knob.place(outline);
   }
 
   private draggable(part: Part, handle: Clutter.Actor): void {
@@ -120,7 +106,7 @@ export class Arranging {
   }
 
   private carried(part: Part): Clutter.Actor[] {
-    return [...this.moving[part], this.frames.get(part)!, ...(part === 'clock' ? [this.knob.actor] : [])];
+    return [...this.moving[part], this.frames.get(part)!];
   }
 
   private hover(part: Part | null): void {

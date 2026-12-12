@@ -62,7 +62,6 @@ export class DesktopLayer {
   }
 
   show(entries: readonly Entry[], spots: Map<string, Spot>, layout: Layout, iconSize: number): void {
-    const metrics = { icon: iconSize, cell: layout.cell };
     const present = new Set(entries.map(entry => entry.id));
     for (const [id, icon] of this.icons) {
       if (present.has(id)) continue;
@@ -74,6 +73,7 @@ export class DesktopLayer {
       const spot = spots.get(entry.id)!;
       const area = layout.areas[spot.area];
       const [x, y] = [area.x + spot.x, area.y + spot.y];
+      const metrics = { icon: iconSize, cell: layout.frames[spot.area].cell };
       let icon = this.icons.get(entry.id);
       if (!icon) {
         icon = new DesktopIcon(entry, metrics);

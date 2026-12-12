@@ -2,7 +2,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import { animateActor, Curve, Duration, glide } from '../../../shared/motion/motion.js';
-import { pixelsOf, scaleFactor } from '../core/sizes.js';
+import { scaleFactor } from '../core/sizes.js';
 import type { WidgetKind } from '../core/types.js';
 import type { Board, Rect } from '../desktop/grid.js';
 import type { WidgetLayer } from '../desktop/layer.js';
@@ -103,17 +103,19 @@ export class Dragging {
     const actor = widget.rendered.actor;
     if (press.resizing) {
       const kind = this.host.kindOf(press.id);
-      const size = stretchedSize(kind, rect.width + dx, rect.height + dy);
+      const size = stretchedSize(kind, board, rect.width + dx, rect.height + dy);
       press.target = landing(board, rect.x, rect.y, size, others);
-      const spans = kind.sizes.map(shown => pixelsOf(shown));
+      const spans = kind.sizes.map(shown => board.sizeOf(shown));
       const within = (length: number, lengths: number[]) => Math.min(Math.max(length, Math.min(...lengths)), Math.max(...lengths));
       this.ghosts.stretch({ x: rect.x, y: rect.y, width: within(rect.width + dx, spans.map(span => span.width)), height: within(rect.height + dy, spans.map(span => span.height)) });
     } else {
       actor.remove_transition('translation-x');
       actor.remove_transition('translation-y');
-      actor.set_translation(dx, dy, 0);
       this.layer.actor.set_child_above_sibling(actor, null);
       press.target = landing(boardAt(this.host.boards(), x, y, board), rect.x + dx, rect.y + dy, widget.placed.size, others);
+      const snapped = press.target?.rect;
+      if (snapped) actor.set_translation(snapped.x - rect.x, snapped.y - rect.y, 0);
+      else actor.set_translation(dx, dy, 0);
     }
     this.outline.show(press.target?.rect ?? null);
     return Clutter.EVENT_STOP;

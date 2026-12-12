@@ -6,6 +6,7 @@ import { MonitorConstraint } from '../../core/stage/layout.js';
 import { isDark } from '../../shared/display/scheme.js';
 import { clockColor } from '../lockScreen/look/clockColor.js';
 import type { LockLook } from '../lockScreen/look/look.js';
+import type { Part } from '../lockScreen/look/places.js';
 import { MonumentClock } from './clock.js';
 import { FACES } from './faces.js';
 import { MonumentLayout } from './layout.js';
@@ -36,6 +37,12 @@ export class Monument {
     const face = FACES[look.clock];
     this.clock.face = face;
     this.layout.paint(face, clockColor(look, samples, isDark()), look.date === 'below', look.places, look.clockSize);
+  }
+
+  /** Shows `actor` around `part`, moving with it. */
+  outline(part: Part, actor: Clutter.Actor, outset: number): void {
+    this.actor.add_child(actor);
+    this.layout.outline(part, actor, outset);
   }
 
   set keyboardHeight(height: number) {

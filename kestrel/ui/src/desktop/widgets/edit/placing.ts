@@ -1,4 +1,4 @@
-import { GAP, SPANS, UNIT, scaleFactor, sizeOfSpan } from '../core/sizes.js';
+import { SPANS, sizeOfSpan } from '../core/sizes.js';
 import type { WidgetKind, WidgetSize } from '../core/types.js';
 import { type Board, type Cell, overlaps, type Rect } from '../desktop/grid.js';
 
@@ -15,11 +15,9 @@ export function landing(board: Board, x: number, y: number, size: WidgetSize, ot
   return cell && { board, cell, size, rect: board.rectOf(cell, size) };
 }
 
-/** The size of `kind` closest to a widget stretched to `width` by `height`. */
-export function stretchedSize(kind: WidgetKind, width: number, height: number): WidgetSize {
-  const pitch = (UNIT + GAP) * scaleFactor();
-  const columns = Math.max(1, Math.round((width + GAP * scaleFactor()) / pitch));
-  const rows = Math.max(1, Math.round((height + GAP * scaleFactor()) / pitch));
+/** The size of `kind` closest to a widget stretched to `width` by `height` on `board`. */
+export function stretchedSize(kind: WidgetKind, board: Board, width: number, height: number): WidgetSize {
+  const { columns, rows } = board.spanOf(width, height);
   const exact = sizeOfSpan(columns, rows);
   if (exact && kind.sizes.includes(exact)) return exact;
   return [...kind.sizes].sort((a, b) =>

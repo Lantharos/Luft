@@ -14,7 +14,7 @@ import { moreButton } from '../../rows.js';
 import type { Editable, Options, Outline } from '../../selection/selection.js';
 
 export const RADIUS = 15;
-const ROOM = { width: 0.42, height: 0.5 };
+const ROOM = { width: 0.62, height: 0.66 };
 const STAND_IN = 'com.lantharos.settings.desktop';
 
 export const rounded = () => settingsOf(KESTREL).get_boolean('rounded-window-corners');
@@ -26,7 +26,8 @@ function frontWindow(): Meta.Window | null {
 
 /**
  * The app in front, drawn live while its window steps aside, so every change shows on a real app. Its corner knob
- * says how round windows are, and picking it chooses the glass windows are made of. When no app is open, Settings opens out of sight to stand in, and closes again after.
+ * says how round windows are, and picking it chooses the glass windows are made of. When no app is open, Settings opens out of sight to stand in,
+ * sized to the room it's drawn in so it shows at its own size, and closes again after.
  */
 export class LiveWindow implements Editable {
   readonly cursor = Clutter.CursorType.INHERIT;
@@ -34,6 +35,7 @@ export class LiveWindow implements Editable {
   private readonly clone = new Clutter.Clone();
   private window: Meta.Window | null = null;
   private standingIn = false;
+  private letMove = () => {};
   private closed = false;
 
   constructor(private readonly monitor: Monitor, private readonly glass: GlassHost) {
@@ -58,8 +60,11 @@ export class LiveWindow implements Editable {
       app.disconnect(watching);
       if (this.standingIn) {
         const source = window.get_compositor_private() as Meta.WindowActor;
-        Main.wm.skipNextEffect(source);
+        const release = Main.wm.keepStill(source);
+        this.letMove = release;
+        window.connect('unmanaged', release);
         source.opacity = 0;
+        source.connectObject('first-frame', () => this.fit(window), this.actor);
       }
       if (this.closed && this.standingIn) window.delete(global.get_current_time());
       else if (!this.closed) this.follow(window);
@@ -77,10 +82,21 @@ export class LiveWindow implements Editable {
     this.place();
   }
 
+  private get room(): { width: number; height: number } {
+    return { width: Math.round(this.monitor.width * ROOM.width), height: Math.round(this.monitor.height * ROOM.height) };
+  }
+
+  private fit(window: Meta.Window): void {
+    if (window.is_maximized()) window.unmaximize();
+    const { x, y } = window.get_frame_rect();
+    window.move_resize_frame(false, x, y, this.room.width, this.room.height);
+  }
+
   /** Leaves Settings open once customising ends, when it was only standing in. */
   keepStandIn(): void {
     if (!this.standingIn || !this.window) return;
     this.standingIn = false;
+    this.letMove();
     (this.window.get_compositor_private() as Meta.WindowActor).opacity = 255;
   }
 
@@ -94,7 +110,7 @@ export class LiveWindow implements Editable {
     const frame = window.get_frame_rect();
     const buffer = window.get_buffer_rect();
     const { x, y, width, height } = this.monitor;
-    const scale = Math.min(1, width * ROOM.width / frame.width, height * ROOM.height / frame.height);
+    const scale = Math.min(1, this.room.width / frame.width, this.room.height / frame.height);
     this.actor.set_position(Math.round(x + width * 0.2), Math.round(y + height * 0.12));
     this.actor.set_size(Math.round(frame.width * scale), Math.round(frame.height * scale));
     this.clone.set_position(Math.round((buffer.x - frame.x) * scale), Math.round((buffer.y - frame.y) * scale));

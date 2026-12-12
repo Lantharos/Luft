@@ -7,6 +7,7 @@ import type { Pace } from '../core/pace.js';
 import { renderWidget, type RenderedWidget } from '../core/render.js';
 import type { WidgetOptions } from '../core/types.js';
 import type { Spot } from './arrange.js';
+import type { Rect } from './grid.js';
 import type { Placed } from './store.js';
 
 export interface ShownWidget {
@@ -23,9 +24,9 @@ export interface LayerHost {
   created(widget: ShownWidget): void;
 }
 
-const keyOf = (placed: Placed) => `${placed.kind}|${placed.size}|${JSON.stringify(placed.options)}`;
+const keyOf = (placed: Placed, { width, height }: Rect) => `${placed.kind}|${placed.size}|${width}x${height}|${JSON.stringify(placed.options)}`;
 
-/** The widgets on every display, each drawn once and only drawn again when its kind or size changes, or its options change from outside it. */
+/** The widgets on every display, each drawn once and only drawn again when its kind or size on screen changes, or its options change from outside it. */
 export class WidgetLayer {
   readonly actor = new St.Widget({ name: 'kestrel-desktop-widgets', layout_manager: new Clutter.FixedLayout() });
   private readonly shown = new Map<string, ShownWidget>();
@@ -57,7 +58,7 @@ export class WidgetLayer {
     for (const widget of placed) {
       if (!wanted.has(widget.id)) continue;
       const spot = spots.get(widget.id)!;
-      const key = keyOf(widget);
+      const key = keyOf(widget, spot.rect);
       const existing = this.shown.get(widget.id);
       if (existing?.key === key && existing.spot.board.monitor === spot.board.monitor) {
         this.move(existing, spot, animate);
@@ -68,7 +69,7 @@ export class WidgetLayer {
       existing?.rendered.actor.destroy();
       const kind = this.catalog.find(widget.kind)!;
       const rendered = renderWidget(kind, {
-        size: widget.size, material: widget.material, options: widget.options, pace: this.host.paceOf(spot.board.monitor), onWallpaper: true,
+        size: widget.size, box: spot.rect, material: widget.material, options: widget.options, pace: this.host.paceOf(spot.board.monitor), onWallpaper: true,
         save: options => this.keep(widget.id, options),
         add: (kind, options) => this.host.add(widget.id, kind, options),
       });
@@ -84,7 +85,7 @@ export class WidgetLayer {
 
   private keep(id: string, options: WidgetOptions): void {
     const shown = this.shown.get(id)!;
-    shown.key = keyOf({ ...shown.placed, options });
+    shown.key = keyOf({ ...shown.placed, options }, shown.spot.rect);
     this.host.save(id, options);
   }
 

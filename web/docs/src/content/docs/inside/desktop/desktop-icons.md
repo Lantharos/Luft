@@ -26,7 +26,7 @@ Each icon is a fixed-size actor placed with `set_position`, so nothing is laid o
 
 ## Placement
 
-Everything on the desktop is an item with a span of columns and rows, one by one for an icon. Each display's work area is a grid of cells half the pitch of the [widget](/inside/desktop/widgets/) grid, starting where it starts, so four icon cells fill a small widget's cell with its gap. The icon size only changes the picture inside a cell.
+Everything on the desktop is an item with a span of columns and rows, one by one for an icon. Each display's work area is a grid of cells half the pitch of the [widget](/inside/desktop/widgets/) grid, starting where it starts, so four icon cells fill a small widget's cell with its gaps, which can differ across and down. The icon size only changes the picture inside a cell.
 
 - **Grid** snaps each item's saved place to the nearest free cell. Items with no place yet fill cells column by column on the main display first, from the right in right-to-left languages, and move on to the next display when one is full. An item bigger than one cell takes every cell it covers. A drop keeps every other item in its cell and gives the dropped ones the free cells nearest where they were let go. Choosing a sort forgets every place, so everything fills in that order.
 - **Free** puts each item where it was left, as pixels from the top corner of its display's work area. Items with no place yet take the first cell nothing covers, and are remembered there so they don't move when other files come and go. A drop that would cover another item moves to the nearest spot along the edges of what's in the way.

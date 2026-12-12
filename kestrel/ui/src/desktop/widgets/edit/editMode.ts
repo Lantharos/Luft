@@ -4,7 +4,7 @@ import St from 'gi://St';
 
 import { animateActor, Curve, Duration, Spring, stillMotion } from '../../../shared/motion/motion.js';
 import type { WidgetCatalog } from '../catalog/catalog.js';
-import { pixelsOf, scaleFactor } from '../core/sizes.js';
+import { scaleFactor } from '../core/sizes.js';
 import type { WidgetSize } from '../core/types.js';
 import { newId } from '../desktop/ids.js';
 import type { Board, Rect } from '../desktop/grid.js';
@@ -142,7 +142,9 @@ export class EditMode {
 
   private landingUnder(size: WidgetSize, pointerX: number, pointerY: number) {
     const [x, y] = this.host.toDesk(pointerX, pointerY);
-    const { width, height } = pixelsOf(size);
+    const board = this.boards.find(candidate => candidate.contains(x, y));
+    if (!board) return null;
+    const { width, height } = board.sizeOf(size);
     return this.landingAt(size, x - width / 2, y - height / 2);
   }
 

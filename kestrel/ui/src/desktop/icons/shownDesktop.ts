@@ -119,10 +119,9 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
 
   private layout(): Layout {
     const boards = boardsFor(this.host.monitors(), this.host.primaryIndex(), index => this.host.workArea(index), scaleFactor(), rightToLeft());
-    const side = boards[0].iconCell;
     return {
       areas: boards.map(board => board.area), frames: boards.map(board => board.iconFrame()),
-      cell: { width: side, height: side }, rightToLeft: rightToLeft(), blocked: this.host.blocked(),
+      rightToLeft: rightToLeft(), blocked: this.host.blocked(),
     };
   }
 
@@ -180,7 +179,8 @@ export class ShownDesktop implements LayerHost, DropHost, MenuActions {
     const layout = this.layer.currentLayout;
     const area = areaAt(layout, x, y);
     const bounds = layout.areas[area];
-    const wanted: Spot = { area, x: x - bounds.x - layout.cell.width / 2, y: y - bounds.y - layout.cell.height / 3 };
+    const { cell } = layout.frames[area];
+    const wanted: Spot = { area, x: x - bounds.x - cell.width / 2, y: y - bounds.y - cell.height / 3 };
     this.land(new Map(ids.map(id => [id, wanted])), new Set([...this.byId.keys(), ...ids]));
   }
 

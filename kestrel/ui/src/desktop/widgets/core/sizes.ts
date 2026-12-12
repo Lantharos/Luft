@@ -20,7 +20,8 @@ export const CORNERS = 24;
 
 export const scaleFactor = () => St.ThemeContext.get_for_stage(global.stage).scale_factor;
 
-export function pixelsOf(size: WidgetSize, scale = scaleFactor()): { width: number; height: number } {
+export function pixelsOf(size: WidgetSize): { width: number; height: number } {
+  const scale = scaleFactor();
   const { columns, rows } = SPANS[size];
   return { width: (columns * UNIT + (columns - 1) * GAP) * scale, height: (rows * UNIT + (rows - 1) * GAP) * scale };
 }

@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { t } from '@luft/i18n';
-	import { Row, Switch } from '@luft/ui';
+	import Frame from '@luft/symbols/icons/frame';
 	import type { Monitor, PenDevice } from '#lib/bindings.js';
-	import RowValue from '#lib/components/RowValue.svelte';
+	import BigValue from '#lib/components/cards/BigValue.svelte';
+	import Card from '#lib/components/cards/Card.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import ChoiceDialog from './ChoiceDialog.svelte';
 
@@ -38,12 +40,17 @@
 	}
 </script>
 
-<Row title={tablet.name} description={t('settings-pen-tablet-description')} onclick={() => (choosing = true)}>
-	<RowValue text={display?.name ?? t('settings-pen-tablet-all-displays')} />
-</Row>
-<Row title={t('settings-pen-tablet-proportions')} description={t('settings-pen-tablet-proportions-description')}>
-	<Switch label={t('settings-pen-tablet-proportions')} checked={settings.values['keep-aspect'] ?? false} onchange={(on) => settings.set('keep-aspect', on)} />
-</Row>
+<Card title={tablet.name} onclick={() => (choosing = true)}>
+	<BigValue value={display?.name ?? t('settings-pen-tablet-all-displays')} size="medium" />
+	<span class="truncate text-[12.5px] text-[var(--text-muted)]">{t('settings-pen-tablet-description')}</span>
+</Card>
+<ToggleTile
+	title={t('settings-pen-tablet-proportions')}
+	description={t('settings-pen-tablet-proportions-description')}
+	icon={Frame}
+	checked={settings.values['keep-aspect'] ?? false}
+	onchange={(on) => settings.set('keep-aspect', on)}
+/>
 
 {#if choosing}
 	<ChoiceDialog

@@ -345,7 +345,6 @@ settings-keyboard-repeat-speed = Repeat speed
 settings-keyboard-repeat-speed-slower = Slower
 settings-keyboard-repeat-speed-faster = Faster
 settings-keyboard-caps-lock = Caps Lock key
-settings-keyboard-caps-lock-description = What happens when you press it
 # What the Caps Lock key does: acts as the Escape key
 settings-keyboard-caps-lock-escape = Escape
 settings-keyboard-caps-lock-swap-escape = Swap with Escape
@@ -363,7 +362,6 @@ settings-keyboard-dictation-off = Off
 settings-keyboard-copilot = Copilot key
 # What a quick press does (noun)
 settings-keyboard-copilot-press = Press
-settings-keyboard-copilot-press-description = What a quick press of the key does
 settings-keyboard-copilot-open-gust = Open Gust
 settings-keyboard-copilot-open-app = Open an app
 settings-keyboard-copilot-nothing = Nothing
@@ -527,7 +525,6 @@ settings-dictation-model-remove = Remove
 
 settings-mouse-mouse = Mouse
 settings-mouse-primary-button = Primary button
-settings-mouse-primary-button-description = The button you click to select things
 settings-mouse-primary-button-left = Left
 settings-mouse-primary-button-right = Right
 settings-mouse-speed = Pointer speed
@@ -549,7 +546,6 @@ settings-mouse-touchpad-two-fingers = Two fingers
 # Scrolling by sliding a finger along the touchpad's edge
 settings-mouse-touchpad-scroll-edge = Edge
 settings-mouse-touchpad-secondary-click = Secondary click
-settings-mouse-touchpad-secondary-click-description = How to right-click without a separate button
 # Right-clicking by pressing the touchpad's bottom right corner
 settings-mouse-touchpad-click-corner = Corner
 settings-mouse-touchpad-disable-typing = Disable while typing
@@ -558,11 +554,9 @@ settings-mouse-touchpad-disable-typing-description = So the pointer doesn’t ju
 ## Pen
 
 settings-pen-hand = Writing hand
-settings-pen-hand-description = Ignores your hand on the screen for a moment after you lift the pen
 settings-pen-hand-left = Left
 settings-pen-hand-right = Right
 settings-pen-tip-feel = Tip feel
-settings-pen-tip-feel-description = How hard you need to press for a full stroke
 settings-pen-eraser-feel = Eraser feel
 settings-pen-feel-soft = Soft
 settings-pen-feel-firm = Firm
@@ -591,7 +585,6 @@ settings-pen-keys-description = Press the keys the button should press. Escape g
 settings-pen-back = Back
 settings-pen-cancel = Cancel
 settings-pen-battery = Battery
-settings-pen-battery-pen = Pen
 settings-pen-battery-charging = Charging
 settings-pen-tablets = Drawing tablets
 settings-pen-tablet-description = The display the tablet draws on

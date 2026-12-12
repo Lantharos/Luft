@@ -1,6 +1,15 @@
 <script lang="ts">
+	import AppWindow from '@luft/symbols/icons/app-window';
+	import Mic from '@luft/symbols/icons/mic';
+	import Search from '@luft/symbols/icons/search';
+	import X from '@luft/symbols/icons/x';
 	import { t } from '@luft/i18n';
-	import { Row, Section, Select, Switch } from '@luft/ui';
+	import { AppIcon } from '@luft/ui';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
+	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { commands } from '#lib/bindings.js';
 	import type { App } from '#lib/bindings.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
@@ -14,6 +23,7 @@
 		{ value: 'app', label: 'settings-keyboard-copilot-open-app' },
 		{ value: 'nothing', label: 'settings-keyboard-copilot-nothing' }
 	];
+	const PRESS_ICONS = { search: Search, app: AppWindow, nothing: X };
 
 	const key = useSettings<CopilotKey>('com.lantharos.kestrel.copilot-key', ['press', 'app', 'hold']);
 	const dictation = useSettings<{ enabled: boolean }>('com.lantharos.kestrel.dictation', ['enabled']);
@@ -37,22 +47,35 @@
 	}
 </script>
 
-<Section title={t('settings-keyboard-copilot')}>
-	<Row title={t('settings-keyboard-copilot-press')} description={t('settings-keyboard-copilot-press-description')}>
-		<Select label={t('settings-keyboard-copilot-press')} options={PRESSES.map((option) => ({ ...option, label: t(option.label) }))} value={press} onchange={pick} />
-	</Row>
-	{#if press === 'app'}
-		<Row title={t('settings-keyboard-copilot-app')} description={chosen?.name ?? t('settings-keyboard-copilot-no-app')}>
-			<button type="button" class="button" onclick={() => (choosing = true)}>{chosen ? t('settings-keyboard-copilot-change') : t('settings-keyboard-copilot-choose')}</button>
-		</Row>
-	{/if}
-	<Row
-		title={t('settings-keyboard-copilot-hold')}
-		description={dictation.values.enabled ? t('settings-keyboard-copilot-hold-description') : t('settings-keyboard-copilot-hold-off')}
-	>
-		<Switch label={t('settings-keyboard-copilot-hold')} checked={key.values.hold ?? true} onchange={(on) => key.set('hold', on)} />
-	</Row>
-</Section>
+<Group title={t('settings-keyboard-copilot')}>
+	<OptionTiles title={t('settings-keyboard-copilot-press')} options={PRESSES.map((option) => ({ ...option, label: t(option.label) }))} value={press} onchange={pick}>
+		{#snippet visual(option)}
+			{#if option.value === 'app' && chosen}
+				<AppIcon icon={chosen.icon} id={chosen.id} size={30} />
+			{:else}
+				{@const Icon = PRESS_ICONS[option.value]}
+				<Icon size={26} />
+			{/if}
+		{/snippet}
+	</OptionTiles>
+	<Dash>
+		{#if press === 'app'}
+			<Card title={t('settings-keyboard-copilot-app')}>
+				{#snippet action()}
+					<button type="button" class="button" onclick={() => (choosing = true)}>{chosen ? t('settings-keyboard-copilot-change') : t('settings-keyboard-copilot-choose')}</button>
+				{/snippet}
+				<span class="truncate text-[15px] font-medium">{chosen?.name ?? t('settings-keyboard-copilot-no-app')}</span>
+			</Card>
+		{/if}
+		<ToggleTile
+			title={t('settings-keyboard-copilot-hold')}
+			description={dictation.values.enabled ? t('settings-keyboard-copilot-hold-description') : t('settings-keyboard-copilot-hold-off')}
+			icon={Mic}
+			checked={key.values.hold ?? true}
+			onchange={(on) => key.set('hold', on)}
+		/>
+	</Dash>
+</Group>
 
 {#if choosing}
 	<ChooseAppDialog title={t('settings-keyboard-copilot-choose-app')} description={t('settings-keyboard-copilot-choose-app-description')} onchoose={choose} onclose={() => (choosing = false)} />

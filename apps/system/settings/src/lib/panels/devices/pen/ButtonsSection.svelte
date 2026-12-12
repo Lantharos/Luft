@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { Row, Section } from '@luft/ui';
-	import RowValue from '#lib/components/RowValue.svelte';
+	import BigValue from '#lib/components/cards/BigValue.svelte';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
 	import type { SettingsGroup } from '#lib/state/gsettings.svelte.js';
 	import ChoiceDialog from './ChoiceDialog.svelte';
 	import { actionLabel, actionsFor, describe, type ActionChoices, type ButtonKey, type PenAction, type PenSettings } from './actions';
@@ -48,13 +50,16 @@
 	}
 </script>
 
-<Section title={t('settings-pen-buttons')}>
-	{#each BUTTONS as button (button.key)}
-		<Row title={t(button.title)} description={t(button.description)} onclick={() => (editing = button.key)}>
-			<RowValue text={value(button.key)} />
-		</Row>
-	{/each}
-</Section>
+<Group title={t('settings-pen-buttons')}>
+	<Dash>
+		{#each BUTTONS as button (button.key)}
+			<Card title={t(button.title)} span={2} onclick={() => (editing = button.key)}>
+				<BigValue value={value(button.key)} size="medium" />
+				<span class="line-clamp-2 text-[12.5px] text-[var(--text-muted)]">{t(button.description)}</span>
+			</Card>
+		{/each}
+	</Dash>
+</Group>
 
 {#if editing}
 	{@const key = editing}

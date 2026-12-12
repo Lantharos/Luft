@@ -3,10 +3,11 @@
 	import ArrowDown from '@luft/symbols/icons/arrow-down';
 	import ArrowUp from '@luft/symbols/icons/arrow-up';
 	import Pencil from '@luft/symbols/icons/pencil';
-	import Plus from '@luft/symbols/icons/plus';
 	import X from '@luft/symbols/icons/x';
 	import { IconButton, Row, Section } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
+	import Group from '#lib/components/cards/Group.svelte';
+	import HeadButton from '#lib/components/cards/HeadButton.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import AddSourceDialog from './AddSourceDialog.svelte';
 	import { openKeys } from './api';
@@ -60,31 +61,30 @@
 
 <svelte:window onfocus={() => void refresh()} />
 
-<Section title={t('settings-keyboard-sources')} description={t('settings-keyboard-sources-description')}>
-	{#each sources as [type, id], index (`${type}:${id}`)}
-		{@const source = known.get(`${type}:${id}`)}
-		<Row title={source?.name ?? id}>
-			{#if keys && source?.link}
-				{@const link = source.link}
-				<IconButton icon={Pencil} label={t('settings-keyboard-source-edit')} onclick={() => void openKeys(link)} />
-			{/if}
-			<IconButton icon={ArrowUp} label={t('settings-keyboard-source-up')} disabled={index === 0} onclick={() => move(index, -1)} />
-			<IconButton icon={ArrowDown} label={t('settings-keyboard-source-down')} disabled={index === sources.length - 1} onclick={() => move(index, 1)} />
-			<IconButton icon={X} label={t('settings-keyboard-source-remove')} disabled={sources.length === 1} onclick={() => remove(index)} />
-		</Row>
-	{/each}
-	{#if switcher && sources.length > 1}
-		<Row title={t('settings-keyboard-switch-source')}>
-			<ShortcutButton accelerators={switcher.accelerators} label={switcher.name} onclick={() => onrecord(switcher)} />
-		</Row>
-	{/if}
-	<div class="p-2">
-		<button type="button" class="plain-button" onclick={() => (adding = true)}>
-			<Plus size={16} />
-			{t('settings-keyboard-add-source-button')}
-		</button>
-	</div>
-</Section>
+<Group title={t('settings-keyboard-sources')}>
+	{#snippet action()}
+		<HeadButton label={t('settings-keyboard-add-source-button')} onclick={() => (adding = true)} />
+	{/snippet}
+	<Section description={t('settings-keyboard-sources-description')}>
+		{#each sources as [type, id], index (`${type}:${id}`)}
+			{@const source = known.get(`${type}:${id}`)}
+			<Row title={source?.name ?? id}>
+				{#if keys && source?.link}
+					{@const link = source.link}
+					<IconButton icon={Pencil} label={t('settings-keyboard-source-edit')} onclick={() => void openKeys(link)} />
+				{/if}
+				<IconButton icon={ArrowUp} label={t('settings-keyboard-source-up')} disabled={index === 0} onclick={() => move(index, -1)} />
+				<IconButton icon={ArrowDown} label={t('settings-keyboard-source-down')} disabled={index === sources.length - 1} onclick={() => move(index, 1)} />
+				<IconButton icon={X} label={t('settings-keyboard-source-remove')} disabled={sources.length === 1} onclick={() => remove(index)} />
+			</Row>
+		{/each}
+		{#if switcher && sources.length > 1}
+			<Row title={t('settings-keyboard-switch-source')}>
+				<ShortcutButton accelerators={switcher.accelerators} label={switcher.name} onclick={() => onrecord(switcher)} />
+			</Row>
+		{/if}
+	</Section>
+</Group>
 
 {#if adding}
 	<AddSourceDialog sources={addable} onadd={add} onclose={() => (adding = false)} />

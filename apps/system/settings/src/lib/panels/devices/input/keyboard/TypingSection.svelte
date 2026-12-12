@@ -1,6 +1,12 @@
 <script lang="ts">
+	import Repeat from '@luft/symbols/icons/repeat';
+	import LockKeyhole from '@luft/symbols/icons/lock-keyhole';
 	import { t } from '@luft/i18n';
-	import { Row, Section, Select, Slider, Switch } from '@luft/ui';
+	import { Select, Slider } from '@luft/ui';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 
 	type Keyboard = { repeat: boolean; delay: number; 'repeat-interval': number };
@@ -30,58 +36,56 @@
 	}
 </script>
 
-<Section title={t('settings-keyboard-typing')}>
-	<Row title={t('settings-keyboard-repeat')} description={t('settings-keyboard-repeat-description')}>
-		<Switch label={t('settings-keyboard-repeat')} checked={repeat} onchange={(on) => keyboard.set('repeat', on)} />
-	</Row>
-	<Row title={t('settings-keyboard-repeat-delay')} disabled={!repeat}>
-		{#snippet below()}
-			<div class="flex items-center gap-3 text-[12.5px] text-[var(--text-muted)]">
-				<span>{t('settings-keyboard-repeat-delay-shorter')}</span>
-				<Slider
-					label={t('settings-keyboard-repeat-delay')}
-					min={100}
-					max={2000}
-					step={50}
-					disabled={!repeat}
-					value={keyboard.values.delay ?? 500}
-					onchange={(delay) => keyboard.set('delay', delay)}
-				/>
-				<span>{t('settings-keyboard-repeat-delay-longer')}</span>
-			</div>
-		{/snippet}
-	</Row>
-	<Row title={t('settings-keyboard-repeat-speed')} disabled={!repeat}>
-		{#snippet below()}
-			<div class="flex items-center gap-3 text-[12.5px] text-[var(--text-muted)]">
-				<span>{t('settings-keyboard-repeat-speed-slower')}</span>
-				<Slider
-					label={t('settings-keyboard-repeat-speed')}
-					min={FASTEST_INTERVAL}
-					max={SLOWEST_INTERVAL}
-					step={5}
-					disabled={!repeat}
-					value={SLOWEST_INTERVAL + FASTEST_INTERVAL - (keyboard.values['repeat-interval'] ?? 30)}
-					onchange={(speed) => keyboard.set('repeat-interval', SLOWEST_INTERVAL + FASTEST_INTERVAL - speed)}
-				/>
-				<span>{t('settings-keyboard-repeat-speed-faster')}</span>
-			</div>
-		{/snippet}
-	</Row>
-	<Row title={t('settings-keyboard-caps-lock')} description={t('settings-keyboard-caps-lock-description')}>
-		<Select
-			label={t('settings-keyboard-caps-lock')}
-			options={CAPS_LOCK.map((option) => ({ ...option, label: t(option.label) }))}
-			value={capsLock}
-			placeholder={t('settings-keyboard-caps-lock-custom')}
-			onchange={setCapsLock}
-		/>
-	</Row>
-	<Row title={t('settings-keyboard-lock-notices')} description={t('settings-keyboard-lock-notices-description')}>
-		<Switch
-			label={t('settings-keyboard-lock-notices')}
+{#snippet scale(low: string, high: string, label: string, min: number, max: number, step: number, value: number, onchange: (value: number) => void)}
+	<div class="flex items-center gap-3 text-[12.5px] text-[var(--text-muted)]">
+		<span>{low}</span>
+		<Slider {label} {min} {max} {step} disabled={!repeat} {value} {onchange} />
+		<span>{high}</span>
+	</div>
+{/snippet}
+
+<Group title={t('settings-keyboard-typing')}>
+	<Dash>
+		<ToggleTile title={t('settings-keyboard-repeat')} description={t('settings-keyboard-repeat-description')} icon={Repeat} checked={repeat} onchange={(on) => keyboard.set('repeat', on)} />
+		<ToggleTile
+			title={t('settings-keyboard-lock-notices')}
+			description={t('settings-keyboard-lock-notices-description')}
+			icon={LockKeyhole}
 			checked={notices.values['lock-key-notices'] ?? true}
 			onchange={(on) => notices.set('lock-key-notices', on)}
 		/>
-	</Row>
-</Section>
+		<Card title={t('settings-keyboard-repeat-delay')}>
+			{@render scale(
+				t('settings-keyboard-repeat-delay-shorter'),
+				t('settings-keyboard-repeat-delay-longer'),
+				t('settings-keyboard-repeat-delay'),
+				100,
+				2000,
+				50,
+				keyboard.values.delay ?? 500,
+				(delay) => keyboard.set('delay', delay)
+			)}
+		</Card>
+		<Card title={t('settings-keyboard-repeat-speed')}>
+			{@render scale(
+				t('settings-keyboard-repeat-speed-slower'),
+				t('settings-keyboard-repeat-speed-faster'),
+				t('settings-keyboard-repeat-speed'),
+				FASTEST_INTERVAL,
+				SLOWEST_INTERVAL,
+				5,
+				SLOWEST_INTERVAL + FASTEST_INTERVAL - (keyboard.values['repeat-interval'] ?? 30),
+				(speed) => keyboard.set('repeat-interval', SLOWEST_INTERVAL + FASTEST_INTERVAL - speed)
+			)}
+		</Card>
+		<Card title={t('settings-keyboard-caps-lock')} span={6}>
+			<Select
+				label={t('settings-keyboard-caps-lock')}
+				options={CAPS_LOCK.map((option) => ({ ...option, label: t(option.label) }))}
+				value={capsLock}
+				placeholder={t('settings-keyboard-caps-lock-custom')}
+				onchange={setCapsLock}
+			/>
+		</Card>
+	</Dash>
+</Group>

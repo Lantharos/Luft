@@ -44,30 +44,84 @@ fn pid_in(file: &Path) -> Result<u32> {
         .with_context(|| format!("reading {}", file.display()))?
         .trim()
         .parse()
-        .context("QEMU wrote no process id")
+        .context("The program wrote no process id")
 }
 
-/// Moves a machine's processes into `luft-machine-<id>.scope`.
-pub async fn scope(connection: &Connection, id: &str, pids: &[&Path]) -> Result<()> {
+/// What a machine's scope lets it take from the computer.
+pub struct Share {
+    /// The most processor time, in whole processors.
+    pub processors: Option<u32>,
+    /// Whether its memory may never be swapped out.
+    pub resident: bool,
+}
+
+/// Processor time against the desktop's: a fifth of an app's, so whatever
+/// you're doing comes first and the machine gets the rest.
+const WEIGHT: u32 = 20;
+const QUOTA_PERIOD_USEC: u64 = 1_000_000;
+
+fn quota(processors: Option<u32>) -> u64 {
+    processors.map_or(u64::MAX, |processors| {
+        u64::from(processors) * QUOTA_PERIOD_USEC
+    })
+}
+
+/// Starts a program that puts itself in the background, such as QEMU with
+/// `-daemonize`, inside `luft-machine-<id>.scope` from its first page on,
+/// so all the memory it takes counts against the machine.
+pub async fn daemonize_in_scope(id: &str, share: &Share, argv: &[String]) -> Result<()> {
+    let mut command: Vec<String> = [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--slice=app.slice",
+        "--description=A Luft virtual machine",
+    ]
+    .map(str::to_owned)
+    .into();
+    command.push(format!("--unit={}", unit(id)));
+    command.push(format!("--property=CPUWeight={WEIGHT}"));
+    if let Some(processors) = share.processors {
+        command.push(format!("--property=CPUQuota={}%", processors * 100));
+    }
+    if share.resident {
+        command.push("--property=MemorySwapMax=0".to_owned());
+    }
+    command.push("--".to_owned());
+    command.extend(argv.iter().cloned());
+    daemonize(&command).await
+}
+
+/// Moves processes started before the machine's scope, such as its swtpm, into it.
+pub async fn join(connection: &Connection, id: &str, pids: &[&Path]) -> Result<()> {
     let pids = pids
         .iter()
         .map(|file| pid_in(file))
         .collect::<Result<Vec<u32>>>()?;
     ManagerProxy::new(connection)
         .await?
-        .start_transient_unit(
-            &unit(id),
-            "fail",
-            &[
-                ("Description", Value::from("A Luft virtual machine")),
-                ("Slice", Value::from("app.slice")),
-                ("PIDs", Value::from(pids)),
-                ("CollectMode", Value::from("inactive-or-failed")),
-            ],
-            &[],
-        )
+        .attach_processes_to_unit(&unit(id), "", &pids)
         .await
-        .context("systemd didn't give the machine its own scope")?;
+        .context("systemd didn't move the machine's processes into its scope")?;
+    Ok(())
+}
+
+/// Changes how much processor time a running machine gets.
+pub async fn limit_processors(
+    connection: &Connection,
+    id: &str,
+    processors: Option<u32>,
+) -> Result<()> {
+    ManagerProxy::new(connection)
+        .await?
+        .set_unit_properties(
+            &unit(id),
+            true,
+            &[("CPUQuotaPerSecUSec", Value::from(quota(processors)))],
+        )
+        .await?;
     Ok(())
 }
 

@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use luft_machines::guest::{READY_PORT, TOKEN};
-use luft_machines::types::{Graphics, Kind};
+use luft_machines::types::{Graphics, Kind, Memory as Limit};
 use serde_json::json;
 
 use crate::config::Config;
@@ -20,6 +20,7 @@ const ENLIGHTENMENTS: &str = "hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-v
 hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-frequencies=on,hv-reset=on,\
 hv-tlbflush=on,hv-ipi=on,hv-time=on,hv-xmm-input=on";
 pub const GUEST_AGENT_PORT: &str = "org.qemu.guest_agent.0";
+pub const BALLOON: &str = "/machine/peripheral/balloon";
 /// The memory Windows machines share with this computer for seamless
 /// windows, a file in the machine's runtime folder. Pages only take space
 /// once windows draw into them.
@@ -30,8 +31,10 @@ const SHARED_MEMORY_SIZE: &str = "512M";
 pub enum Memory<'a> {
     /// Fresh memory QEMU can share with the processes that serve its devices.
     Shared,
-    /// A template's memory, mapped privately: the machine starts with what
-    /// the template had running and only keeps what it changes.
+    /// A copy of a template's memory sharing its blocks, mapped privately:
+    /// the machine starts with what the template had running, keeps only
+    /// what it changes, and gives back what it frees by punching it out of
+    /// its copy.
     Template(&'a Path),
     /// A file the memory lives in while a template is made.
     Capture(&'a Path),
@@ -59,6 +62,8 @@ pub struct Launch<'a> {
     pub cid: u32,
     /// The disc Windows installs its drivers and answers from, while it installs.
     pub medium: Option<&'a Path>,
+    /// Whether reserved memory comes from the kernel's huge pages.
+    pub huge_pages: bool,
 }
 
 /// The host's processor. Windows also gets Hyper-V's enlightenments, an
@@ -113,12 +118,22 @@ fn firmware<'a>(launch: &'a Launch) -> &'a Firmware {
     }
 }
 
+fn reserved(launch: &Launch) -> bool {
+    matches!(launch.config.limits.memory, Limit::Reserved { .. })
+}
+
 fn memory(launch: &Launch, args: &mut Vec<String>) {
-    let size = format!("{}M", launch.config.memory_mb);
+    let size = format!("{}M", launch.config.memory_mb(launch.host));
     let backend = match launch.memory {
+        Memory::Shared if reserved(launch) && launch.huge_pages => format!(
+            "memory-backend-memfd,id=ram,size={size},share=on,prealloc=on,hugetlb=on,hugetlbsize=2M"
+        ),
+        Memory::Shared if reserved(launch) => {
+            format!("memory-backend-memfd,id=ram,size={size},share=on,prealloc=on")
+        }
         Memory::Shared => format!("memory-backend-memfd,id=ram,size={size},share=on"),
         Memory::Template(ram) => format!(
-            "memory-backend-file,id=ram,size={size},mem-path={},share=off,readonly=on,rom=off",
+            "memory-backend-file,id=ram,size={size},mem-path={},share=off",
             path(ram)
         ),
         Memory::Capture(ram) => format!(
@@ -244,12 +259,19 @@ fn guest_agent(launch: &Launch, args: &mut Vec<String>) {
     ]);
 }
 
-/// Windows licenses count sockets, so its processors are cores of one.
-fn topology(config: &Config) -> String {
-    match config.kind {
-        Kind::Windows => format!("cpus={0},sockets=1,cores={0},threads=1", config.cpus),
-        Kind::Luft | Kind::Disc => config.cpus.to_string(),
-    }
+/// Every processor of the computer, as cores of one socket, since Windows
+/// licenses count sockets. Idle ones cost nothing; how much time they get
+/// together is up to the machine's scope.
+fn topology(host: &Host) -> String {
+    format!("cpus={0},sockets=1,cores={0},threads=1", host.processors)
+}
+
+/// Reserved memory stays where it is, so the guest's free pages aren't
+/// handed back; deflating when the guest runs out keeps it safe from a
+/// balloon held too tight.
+fn balloon(launch: &Launch) -> String {
+    let reporting = if reserved(launch) { "off" } else { "on" };
+    format!("virtio-balloon-pci,id=balloon,free-page-reporting={reporting},deflate-on-oom=on")
 }
 
 pub fn qemu(launch: &Launch) -> Vec<String> {
@@ -284,9 +306,9 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         "-cpu".to_owned(),
         cpu(config.kind, launch.host),
         "-smp".to_owned(),
-        topology(config),
+        topology(launch.host),
         "-m".to_owned(),
-        format!("{}M", config.memory_mb),
+        format!("{}M", config.memory_mb(launch.host)),
     ]);
     memory(launch, &mut args);
     if windows {
@@ -341,7 +363,7 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         "-device".to_owned(),
         "hda-duplex,audiodev=audio".to_owned(),
         "-device".to_owned(),
-        "virtio-balloon-pci,free-page-reporting=on".to_owned(),
+        balloon(launch),
         "-device".to_owned(),
         "virtio-rng-pci".to_owned(),
         "-device".to_owned(),

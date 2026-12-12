@@ -5,32 +5,50 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use luft_machines::types::{Change, Graphics, Kind, NewMachine, Origin, Preparing, State, Step};
+use luft_machines::types::{
+    Change, Graphics, Kind, Limits, Memory, NewMachine, Origin, Preparing, State, Step,
+};
 
-use super::{DISK, Entry, Hub, SLEEP, SLEEP_READY, THROWAWAY};
+use super::{DISK, Entry, Hub, SLEEP, SLEEP_READY, TEMPLATE_MEMORY, THROWAWAY};
 use crate::config::{Config, new_id, now};
 use crate::error::{invalid, not_now, unsupported};
 use crate::files;
+use crate::host::{self, Host};
 use crate::luft::{self, templates};
-use crate::qemu::args::{self, Keep, Launch, Memory};
+use crate::qemu::args::{self, Keep, Launch, Memory as Backing};
 use crate::qemu::run::{self, Run, Saving};
 use crate::qemu::{self, process};
+use crate::memory;
 use crate::seamless;
 use crate::windows;
 
-const DEFAULT_MEMORY_MB: u32 = 8192;
-const DEFAULT_CPUS: u32 = 4;
+const LEAST_MEMORY_MB: u32 = 1024;
 const DEFAULT_DISK_GB: u32 = 64;
 const SHUT_DOWN_WITHIN: Duration = Duration::from_secs(120);
 
-fn checked(new: &NewMachine) -> Result<(Kind, u32, u32)> {
-    let memory = new.memory_mb.unwrap_or(DEFAULT_MEMORY_MB);
-    let cpus = new.cpus.unwrap_or(DEFAULT_CPUS);
-    if !(512..=1 << 20).contains(&memory) || !(1..=256).contains(&cpus) {
-        return Err(invalid(
-            "That much memory or that many processors can't be given to a machine.",
-        ));
+fn checked_limits(limits: &Limits, host: &Host) -> Result<()> {
+    if let Memory::Capped { mb } | Memory::Reserved { mb } = limits.memory
+        && !(LEAST_MEMORY_MB..=host.memory_mb).contains(&mb)
+    {
+        return Err(invalid(format!(
+            "A machine's memory can be limited to between 1 GB and {} GB.",
+            host.memory_mb / 1024
+        )));
     }
+    if limits
+        .processors
+        .is_some_and(|processors| !(1..=host.processors).contains(&processors))
+    {
+        return Err(invalid(format!(
+            "A machine's processors can be limited to between 1 and {}.",
+            host.processors
+        )));
+    }
+    Ok(())
+}
+
+fn checked(new: &NewMachine, host: &Host) -> Result<Kind> {
+    checked_limits(&new.limits, host)?;
     let kind = new.kind.unwrap_or(Kind::Luft);
     if kind == Kind::Disc
         && new
@@ -48,7 +66,7 @@ fn checked(new: &NewMachine) -> Result<(Kind, u32, u32)> {
     {
         return Err(invalid("That Windows disc image isn't there."));
     }
-    Ok((kind, memory, cpus))
+    Ok(kind)
 }
 
 fn default_name(hub: &Hub, kind: Kind, image: Option<&str>) -> String {
@@ -80,7 +98,7 @@ fn default_name(hub: &Hub, kind: Kind, image: Option<&str>) -> String {
 /// prepared in the background, from its image to a warm template, and a
 /// Windows machine downloads what it needs and installs itself.
 pub async fn create(hub: &Arc<Hub>, new: NewMachine, origin: Origin) -> Result<String> {
-    let (kind, memory_mb, cpus) = checked(&new)?;
+    let kind = checked(&new, &hub.host)?;
     let id = new_id();
     let folder = hub.paths.machine(&id);
     files::drive_folder(&folder)?;
@@ -93,8 +111,7 @@ pub async fn create(hub: &Arc<Hub>, new: NewMachine, origin: Origin) -> Result<S
         kind,
         image: (kind == Kind::Luft).then(|| new.image.unwrap_or_else(|| "nightly".to_owned())),
         disc: new.disc.filter(|_| kind != Kind::Luft),
-        memory_mb,
-        cpus,
+        limits: new.limits,
         disk_gb: new
             .disk_gb
             .filter(|_| kind != Kind::Luft)
@@ -232,10 +249,11 @@ async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run>> {
     } else {
         folder.join(DISK)
     };
-    let template_ram = match &plan {
-        Plan::Template(key) => Some(templates::ram(hub, key)),
-        _ => None,
-    };
+    let template_memory = folder.join(TEMPLATE_MEMORY);
+    files::remove_file(&template_memory)?;
+    if let Plan::Template(key) = &plan {
+        files::clone(&templates::ram(hub, key), &template_memory)?;
+    }
     let tpm = (config.kind == Kind::Windows).then(|| folder.join("tpm"));
     let medium = folder.join(windows::MEDIUM);
     let installing = config.installing && matches!(plan, Plan::Cold);
@@ -255,12 +273,18 @@ async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run>> {
             },
             vars: &args::vars_file(&folder, &hub.host),
             tpm: tpm.as_deref(),
-            memory: template_ram
-                .as_deref()
-                .map_or(Memory::Shared, Memory::Template),
+            memory: if matches!(plan, Plan::Template(_)) {
+                Backing::Template(&template_memory)
+            } else {
+                Backing::Shared
+            },
             incoming: !matches!(plan, Plan::Cold),
             cid: 0,
             medium: installing.then_some(medium.as_path()),
+            huge_pages: match config.limits.memory {
+                Memory::Reserved { mb } => host::huge_pages_for(mb),
+                _ => false,
+            },
         },
         config.token.clone().unwrap_or_else(run::token),
     )
@@ -327,6 +351,7 @@ pub async fn adopt(hub: &Arc<Hub>, id: &str, run: Arc<Run>) {
         };
     })
     .await;
+    memory::follow(hub, id, &run);
     let hub = hub.clone();
     let id = id.to_owned();
     tokio::spawn(async move {
@@ -368,10 +393,13 @@ async fn exited(hub: &Arc<Hub>, id: &str) {
     if fresh && !asleep {
         let _ = files::remove_file(&folder.join(THROWAWAY));
     }
+    let _ = files::remove_file(&folder.join(TEMPLATE_MEMORY));
     let _ = files::remove(&hub.paths.run(id));
     let _ = process::gone(&hub.bus, id).await;
     hub.update(id, |entry| {
         entry.run = None;
+        entry.usage = None;
+        entry.sampled = None;
         entry.activity = None;
         entry.preparing = None;
         entry.state = if asleep { State::Asleep } else { State::Off };
@@ -444,10 +472,12 @@ pub async fn change(hub: &Arc<Hub>, id: &str, change: Change) -> Result<()> {
     let _held = lock.lock().await;
     let config = hub.config(id)?;
     let state = hub.state(id)?;
+    if let Some(limits) = &change.limits {
+        checked_limits(limits, &hub.host)?;
+    }
     let hardware = change
-        .memory_mb
-        .is_some_and(|memory| memory != config.memory_mb)
-        || change.cpus.is_some_and(|cpus| cpus != config.cpus)
+        .limits
+        .is_some_and(|limits| limits.memory != config.limits.memory)
         || change
             .graphics
             .is_some_and(|graphics| graphics != config.graphics)
@@ -478,11 +508,8 @@ pub async fn change(hub: &Arc<Hub>, id: &str, change: Change) -> Result<()> {
         {
             config.name = name;
         }
-        if let Some(memory) = change.memory_mb {
-            config.memory_mb = memory;
-        }
-        if let Some(cpus) = change.cpus {
-            config.cpus = cpus;
+        if let Some(limits) = change.limits {
+            config.limits = limits;
         }
         if let Some(graphics) = change.graphics {
             config.graphics = graphics;
@@ -498,6 +525,12 @@ pub async fn change(hub: &Arc<Hub>, id: &str, change: Change) -> Result<()> {
         }
     })
     .context("The change couldn't be kept")?;
+    if let Some(limits) = change.limits
+        && limits.processors != config.limits.processors
+        && hub.run(id)?.is_some()
+    {
+        process::limit_processors(&hub.bus, id, limits.processors).await?;
+    }
     hub.changed(id).await;
     if change.seamless.is_some() {
         seamless::sync(hub, id).await;

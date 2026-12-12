@@ -13,6 +13,7 @@ use windows::Win32::Foundation::{FILETIME, SYSTEMTIME};
 use windows::Win32::System::SystemInformation::{GetSystemFirmwareTable, RSMB, SetSystemTime};
 use windows::Win32::System::Time::FileTimeToSystemTime;
 
+use super::memory;
 use super::process::{self, Child, User};
 use crate::{path, smbios};
 
@@ -25,10 +26,10 @@ struct Link {
 }
 
 #[derive(Clone)]
-struct Writer(Arc<Link>);
+pub struct Writer(Arc<Link>);
 
 impl Writer {
-    fn send(&self, frame: Frame, data: &[u8]) -> io::Result<()> {
+    pub fn send(&self, frame: Frame, data: &[u8]) -> io::Result<()> {
         let _held = self.0.writing.lock().unwrap();
         write_frame(&mut &self.0.stream, frame, data)
     }
@@ -252,5 +253,6 @@ pub fn connection(stream: TcpStream) -> io::Result<()> {
         Request::Launch { app } => in_session(&["launch", &app], reader, &writer),
         Request::Windows => in_session(&["windows"], reader, &writer),
         Request::Seamless => in_session(&["seamless"], reader, &writer),
+        Request::Memory => memory::report(reader, &writer),
     }
 }

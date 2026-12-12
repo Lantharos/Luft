@@ -9,14 +9,14 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use luft_machines::guest::SMBIOS_TOKEN;
-use luft_machines::types::Kind;
+use luft_machines::types::{Kind, Memory};
 use rand::RngExt;
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, watch};
 use zbus::Connection;
 
 use super::args::{self, Launch};
-use super::process;
+use super::process::{self, Share};
 use super::qmp::{Event, Qmp};
 use super::screen::{self, Screen};
 use crate::config::write_atomically;
@@ -78,7 +78,7 @@ impl Run {
                 format!("{SMBIOS_TOKEN}{token}").as_bytes(),
             )?;
         }
-        let mut pids = vec![dir.join("qemu.pid")];
+        let mut started = Vec::new();
         if let Some(state) = launch.tpm {
             std::fs::create_dir_all(state)?;
             let mut swtpm = args::swtpm(state, &dir);
@@ -87,12 +87,16 @@ impl Run {
                 format!("file={}", dir.join("tpm.pid").display()),
             ]);
             process::daemonize(&swtpm).await?;
-            pids.push(dir.join("tpm.pid"));
+            started.push(dir.join("tpm.pid"));
         }
+        let share = Share {
+            processors: launch.config.limits.processors,
+            resident: matches!(launch.config.limits.memory, Memory::Reserved { .. }),
+        };
         let mut attempts = 0;
         loop {
             launch.cid = cid();
-            match process::daemonize(&args::qemu(&launch)).await {
+            match process::daemonize_in_scope(id, &share, &args::qemu(&launch)).await {
                 Ok(()) => break,
                 Err(error) if attempts < 3 && error.to_string().contains("guest cid") => {
                     attempts += 1
@@ -101,8 +105,10 @@ impl Run {
             }
         }
         write_atomically(&dir.join("cid"), launch.cid.to_string().as_bytes())?;
-        let pids: Vec<&Path> = pids.iter().map(PathBuf::as_path).collect();
-        process::scope(bus, id, &pids).await?;
+        let started: Vec<&Path> = started.iter().map(PathBuf::as_path).collect();
+        if !started.is_empty() {
+            process::join(bus, id, &started).await?;
+        }
         Self::connect(dir, launch.cid, token, false).await
     }
 

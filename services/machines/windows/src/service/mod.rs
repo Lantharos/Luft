@@ -3,6 +3,7 @@
 //! vsock until Windows stops the service.
 
 pub mod install;
+mod memory;
 mod process;
 mod ready;
 mod serve;

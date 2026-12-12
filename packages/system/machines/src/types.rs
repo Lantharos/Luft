@@ -85,6 +85,40 @@ pub struct Account {
     pub password: String,
 }
 
+/// How much of the computer's memory a machine takes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Memory {
+    /// What it needs, up to most of the computer's memory, giving back what
+    /// it frees, the way an app does.
+    #[default]
+    Shared,
+    /// What it needs, up to `mb`.
+    Capped { mb: u32 },
+    /// Exactly `mb`, set aside for it alone before it starts and never
+    /// swapped out.
+    Reserved { mb: u32 },
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Limits {
+    pub memory: Memory,
+    /// The most processor time it gets, in whole processors. It sees every
+    /// processor of the computer either way.
+    pub processors: Option<u32>,
+}
+
+/// What a running machine takes from the computer right now.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Usage {
+    /// Bytes of memory.
+    pub memory: u64,
+    /// Processor time, in processors: 1.5 is one and a half kept busy.
+    pub processors: f64,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Disk {
@@ -104,8 +138,9 @@ pub struct Machine {
     pub origin: Origin,
     /// The command an agent is running in the machine right now.
     pub activity: Option<String>,
-    pub memory_mb: u32,
-    pub cpus: u32,
+    pub limits: Limits,
+    /// While it runs, refreshed while an app watches.
+    pub usage: Option<Usage>,
     pub disk: Disk,
     pub graphics: Graphics,
     pub fresh: bool,
@@ -131,8 +166,7 @@ pub struct NewMachine {
     /// For a disc image: the .iso to start from. For Windows: an installation
     /// disc to use instead of downloading one from Microsoft.
     pub disc: Option<String>,
-    pub memory_mb: Option<u32>,
-    pub cpus: Option<u32>,
+    pub limits: Limits,
     pub disk_gb: Option<u32>,
     pub graphics: Option<Graphics>,
     pub fresh: bool,
@@ -144,8 +178,7 @@ pub struct NewMachine {
 #[serde(rename_all = "camelCase", default)]
 pub struct Change {
     pub name: Option<String>,
-    pub memory_mb: Option<u32>,
-    pub cpus: Option<u32>,
+    pub limits: Option<Limits>,
     pub graphics: Option<Graphics>,
     pub fresh: Option<bool>,
     /// A new disc to start from, or an empty string to take it out.

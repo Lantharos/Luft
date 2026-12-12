@@ -4,7 +4,9 @@ use std::os::fd::{FromRawFd, IntoRawFd, OwnedFd};
 use std::sync::Arc;
 
 use anyhow::{Context, Result, anyhow, bail};
-use luft_machines::guest::{Asking, Frame, PORT, Request, exit_code, header, parse_header};
+use luft_machines::guest::{
+    Asking, Frame, MemoryNeed, PORT, Request, exit_code, header, parse_header,
+};
 use luft_machines::types::{App, Command, Kind};
 use tokio::fs::File;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadHalf, WriteHalf};
@@ -226,4 +228,37 @@ pub async fn seamless(machine: &Run) -> Result<OwnedFd> {
     let stream = connect(machine, Request::Seamless).await?;
     // SAFETY: the stream gives up its descriptor, which nothing else owns.
     Ok(unsafe { OwnedFd::from_raw_fd(stream.into_raw_fd()) })
+}
+
+/// What Windows needs of its memory, as its guest agent says each time it changes.
+pub struct Needs {
+    reader: Reader,
+    _writer: Writer,
+    lines: Vec<u8>,
+}
+
+impl Needs {
+    pub async fn next(&mut self) -> Result<MemoryNeed> {
+        loop {
+            if let Some(end) = self.lines.iter().position(|byte| *byte == b'\n') {
+                let line: Vec<u8> = self.lines.drain(..=end).collect();
+                return serde_json::from_slice(&line[..end])
+                    .context("The guest agent sent a memory need it couldn't describe");
+            }
+            match receive(&mut self.reader).await? {
+                (Frame::Data, data) => self.lines.extend(data),
+                (Frame::End, _) => bail!("The guest agent stopped saying what memory it needs"),
+                (_, data) => return Err(refused(&data)),
+            }
+        }
+    }
+}
+
+pub async fn memory(machine: &Run) -> Result<Needs> {
+    let (reader, writer) = ask(machine, Request::Memory).await?;
+    Ok(Needs {
+        reader,
+        _writer: writer,
+        lines: Vec::new(),
+    })
 }

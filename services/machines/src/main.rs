@@ -6,6 +6,7 @@ mod guest;
 mod host;
 mod hub;
 mod luft;
+mod memory;
 mod paths;
 mod qemu;
 mod seamless;
@@ -65,6 +66,7 @@ async fn serve() -> Result<()> {
         .await?;
     bus.request_name(NAME).await?;
     tokio::spawn(thumbnails::run(hub.clone()));
+    tokio::spawn(memory::pressure::watch(hub.pressure.clone()));
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
     tokio::select! {

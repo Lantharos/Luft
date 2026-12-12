@@ -295,11 +295,15 @@ pub enum MachinesAction {
         /// instead of downloading one
         #[arg(long)]
         disc: Option<PathBuf>,
-        /// Memory in MB
+        /// The most memory it takes, in MB; it shares the computer's like an app when left out
         #[arg(long)]
         memory: Option<u32>,
+        /// Set that memory aside for it alone before it starts
+        #[arg(long, requires = "memory")]
+        reserve: bool,
+        /// The most processor time it gets, in processors; it sees all of them either way
         #[arg(long)]
-        cpus: Option<u32>,
+        processors: Option<u32>,
         /// Drive size in GB, for Windows and disc machines
         #[arg(long)]
         disk: Option<u32>,
@@ -427,6 +431,19 @@ pub enum MachinesAction {
     Seamless {
         machine: String,
         switch: Switch,
+    },
+    /// Limit a machine's memory and processors; with no options it shares the computer's like an app
+    Limit {
+        machine: String,
+        /// The most memory it takes, in MB
+        #[arg(long)]
+        memory: Option<u32>,
+        /// Set that memory aside for it alone before it starts
+        #[arg(long, requires = "memory")]
+        reserve: bool,
+        /// The most processor time it gets, in processors
+        #[arg(long)]
+        processors: Option<u32>,
     },
     /// Say what you're doing in a machine, as its owner sees it in Terrarium
     Activity {

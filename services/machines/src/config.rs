@@ -4,9 +4,11 @@ use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use luft_machines::types::{Account, Graphics, Kind, Origin, Snapshot};
+use luft_machines::types::{Account, Graphics, Kind, Limits, Memory, Origin, Snapshot};
 use rand::RngExt;
 use serde::{Deserialize, Serialize};
+
+use crate::host::Host;
 
 pub const FILE: &str = "machine.toml";
 
@@ -18,8 +20,7 @@ pub struct Config {
     pub kind: Kind,
     pub image: Option<String>,
     pub disc: Option<String>,
-    pub memory_mb: u32,
-    pub cpus: u32,
+    pub limits: Limits,
     pub disk_gb: u32,
     pub graphics: Graphics,
     pub fresh: bool,
@@ -63,6 +64,15 @@ impl Config {
     pub fn can_save_memory(&self) -> bool {
         self.graphics == Graphics::Standard
     }
+
+    /// The memory the machine sees, in MB: most of the computer's unless
+    /// it's capped or reserved.
+    pub fn memory_mb(&self, host: &Host) -> u32 {
+        match self.limits.memory {
+            Memory::Shared => host.memory_mb,
+            Memory::Capped { mb } | Memory::Reserved { mb } => mb,
+        }
+    }
 }
 
 pub fn write_atomically(path: &Path, contents: &[u8]) -> Result<()> {
@@ -105,8 +115,10 @@ mod tests {
             kind: Kind::Luft,
             image: Some("localhost/luft:45".to_owned()),
             disc: None,
-            memory_mb: 8192,
-            cpus: 4,
+            limits: Limits {
+                memory: Memory::Capped { mb: 8192 },
+                processors: Some(4),
+            },
             disk_gb: 64,
             graphics: Graphics::Standard,
             fresh: true,

@@ -4,6 +4,7 @@
 
 pub mod agent;
 mod calls;
+mod limits;
 
 use std::io::IsTerminal;
 use std::os::fd::AsFd;
@@ -45,16 +46,18 @@ fn listed(machines: &[Machine]) -> String {
         .iter()
         .map(|machine| {
             let mut line = format!(
-                "{}  {}  {}  {}, {} MB, {} processors, {} of {}",
+                "{}  {}  {}  {}, {}, {} of {}",
                 machine.id,
                 machine.name,
                 state(machine),
                 owner(machine),
-                machine.memory_mb,
-                machine.cpus,
+                limits::described(machine),
                 bytes(machine.disk.used),
                 bytes(machine.disk.size),
             );
+            if let Some(usage) = limits::usage(machine) {
+                line.push_str(&format!("\n    {usage}"));
+            }
             if let Some(activity) = &machine.activity {
                 line.push_str(&format!("\n    running {activity}"));
             }
@@ -71,7 +74,11 @@ fn described(machine: &Machine) -> String {
         ("state", state(machine)),
         ("belongs to", owner(machine)),
         ("ready", machine.ready.to_string()),
+        ("limits", limits::described(machine)),
     ];
+    if let Some(usage) = limits::usage(machine) {
+        rows.push(("usage", usage));
+    }
     if let Some(account) = &machine.account {
         rows.push((
             "account",
@@ -164,7 +171,8 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
             image,
             disc,
             memory,
-            cpus,
+            reserve,
+            processors,
             disk,
             accelerated,
             fresh,
@@ -185,8 +193,7 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
                         .to_string_lossy()
                         .into_owned()
                 }),
-                memory_mb: memory,
-                cpus,
+                limits: limits::from_options(memory, reserve, processors),
                 disk_gb: disk,
                 graphics: accelerated.then_some(luft_machines::types::Graphics::Accelerated),
                 fresh,
@@ -339,6 +346,21 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
         MachinesAction::Seamless { machine, switch } => {
             let change = Change {
                 seamless: Some(matches!(switch, Switch::On)),
+                ..Change::default()
+            };
+            simple(&machine, Action::Change, |id| {
+                let change = change.clone();
+                async move { client::change(&id, &change).await }
+            })
+        }
+        MachinesAction::Limit {
+            machine,
+            memory,
+            reserve,
+            processors,
+        } => {
+            let change = Change {
+                limits: Some(limits::from_options(memory, reserve, processors)),
                 ..Change::default()
             };
             simple(&machine, Action::Change, |id| {

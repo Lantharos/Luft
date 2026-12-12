@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-use luft_machines::types::{Disk, Kind, Machine, Preparing, State};
+use luft_machines::types::{Disk, Kind, Machine, Preparing, State, Usage};
 use tokio::sync::{Notify, watch};
 use zbus::Connection;
 use zbus::object_server::SignalEmitter;
@@ -21,6 +21,7 @@ use crate::config::Config;
 use crate::error::gone;
 use crate::files;
 use crate::host::Host;
+use crate::memory::usage::Sample;
 use crate::paths::Paths;
 use crate::qemu::run::Run;
 
@@ -28,6 +29,8 @@ pub const SLEEP: &str = "sleep.state";
 pub const SLEEP_READY: &str = "sleep.ready";
 pub const SLEEP_PARTIAL: &str = "sleep.partial";
 pub const THROWAWAY: &str = "run.qcow2";
+/// The copy of its template's memory a machine runs on while it starts from one.
+pub const TEMPLATE_MEMORY: &str = "template.ram";
 pub const DISK: &str = "disk.qcow2";
 pub const THUMBNAIL: &str = "thumbnail.png";
 
@@ -38,6 +41,8 @@ pub struct Entry {
     pub activity: Option<String>,
     pub preparing: Option<Preparing>,
     pub problem: Option<String>,
+    pub usage: Option<Usage>,
+    pub sampled: Option<Sample>,
     pub prepared: watch::Sender<bool>,
     pub lock: Arc<tokio::sync::Mutex<()>>,
 }
@@ -52,6 +57,8 @@ impl Entry {
             activity: None,
             preparing: None,
             problem: None,
+            usage: None,
+            sampled: None,
             lock: Arc::default(),
         }
     }
@@ -66,6 +73,8 @@ pub struct Hub {
     pub thumbnails: thumbnails::Thumbnails,
     pub grants: grants::Grants,
     pub quiet: Notify,
+    /// Whether the computer runs short of memory.
+    pub pressure: watch::Sender<bool>,
 }
 
 impl Hub {
@@ -79,6 +88,7 @@ impl Hub {
             thumbnails: thumbnails::Thumbnails::default(),
             grants: grants::Grants::default(),
             quiet: Notify::new(),
+            pressure: watch::Sender::new(false),
         }
     }
 
@@ -215,8 +225,8 @@ impl Hub {
                 state: entry.state,
                 origin: config.origin.clone(),
                 activity: entry.activity.clone(),
-                memory_mb: config.memory_mb,
-                cpus: config.cpus,
+                limits: config.limits,
+                usage: entry.run.as_ref().and(entry.usage),
                 disk: Disk {
                     used,
                     size: u64::from(config.disk_gb) * 1_000_000_000,

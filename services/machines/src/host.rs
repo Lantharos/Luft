@@ -13,6 +13,10 @@ const SOFTWARE_DRIVERS: [&str; 3] = ["vgem", "virtio_gpu", "vkms"];
 const KVM_CREATE_VM: libc::c_ulong = 0xae01;
 const KVM_CREATE_VCPU: libc::c_ulong = 0xae41;
 const KVM_GET_TSC_KHZ: libc::c_ulong = 0xaea3;
+const MEMINFO: &str = "/proc/meminfo";
+const GIB_IN_MB: u64 = 1024;
+const KEPT_FOR_THE_COMPUTER_MB: u64 = 4 * GIB_IN_MB;
+const HUGE_PAGE_KB: u64 = 2048;
 const APIC_VIRTUALIZATION: [&str; 2] = [
     "/sys/module/kvm_amd/parameters/avic",
     "/sys/module/kvm_intel/parameters/enable_apicv",
@@ -43,6 +47,11 @@ pub struct Host {
     pub tsc_khz: Option<u32>,
     /// Whether KVM virtualizes the interrupt controller in hardware.
     pub apic_virtualization: bool,
+    /// The memory a machine sees unless it's limited, in MB: most of the
+    /// computer's, which it only takes as it uses it.
+    pub memory_mb: u32,
+    /// The processors every machine sees: all of the computer's threads.
+    pub processors: u32,
 }
 
 #[derive(Deserialize)]
@@ -184,6 +193,33 @@ fn apic_virtualization() -> bool {
         .any(|path| fs::read_to_string(path).is_ok_and(|value| matches!(value.trim(), "Y" | "1")))
 }
 
+fn meminfo(field: &str) -> Option<u64> {
+    fs::read_to_string(MEMINFO).ok()?.lines().find_map(|line| {
+        line.strip_prefix(field)?
+            .strip_prefix(':')?
+            .trim()
+            .trim_end_matches("kB")
+            .trim()
+            .parse()
+            .ok()
+    })
+}
+
+/// All but an eighth of the computer's memory, and at least 4 GB less.
+fn shared_memory_mb() -> u32 {
+    let total = meminfo("MemTotal").unwrap_or(0) / 1024;
+    let kept = (total / 8).max(KEPT_FOR_THE_COMPUTER_MB);
+    let gigabytes = total.saturating_sub(kept) / GIB_IN_MB;
+    u32::try_from(gigabytes.max(2) * GIB_IN_MB).unwrap_or(u32::MAX)
+}
+
+/// Whether the kernel has enough free 2 MB huge pages set aside for `mb`.
+pub fn huge_pages_for(mb: u32) -> bool {
+    meminfo("Hugepagesize") == Some(HUGE_PAGE_KB)
+        && meminfo("HugePages_Free")
+            .is_some_and(|free| free * HUGE_PAGE_KB >= u64::from(mb) * 1024)
+}
+
 /// The full name of the person this service runs for, from their account.
 pub fn real_name() -> Option<String> {
     let mut entry: libc::passwd = unsafe { std::mem::zeroed() };
@@ -230,6 +266,9 @@ impl Host {
             venus: hardware.is_some(),
             tsc_khz: tsc_khz(),
             apic_virtualization: apic_virtualization(),
+            memory_mb: shared_memory_mb(),
+            processors: std::thread::available_parallelism()
+                .map_or(1, |threads| u32::try_from(threads.get()).unwrap_or(u32::MAX)),
         })
     }
 }

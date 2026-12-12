@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use anyhow::{Result, bail};
-use luft_machines::types::{Command, Graphics, Kind, Origin};
+use luft_machines::types::{Command, Graphics, Kind, Limits, Memory as Limit, Origin};
 use serde::{Deserialize, Serialize};
 
 use super::install::{self, Base};
@@ -74,9 +74,10 @@ pub fn fits(hub: &Hub, key: &str, config: &Config) -> bool {
         return false;
     };
     toml::from_str::<Template>(&text).is_ok_and(|template| {
-        template.memory_mb == config.memory_mb
-            && template.cpus == config.cpus
+        template.memory_mb == config.memory_mb(&hub.host)
+            && template.cpus == hub.host.processors
             && config.graphics == Graphics::Standard
+            && !matches!(config.limits.memory, Limit::Reserved { .. })
     })
 }
 
@@ -124,6 +125,7 @@ async fn capture(
             incoming: false,
             cid: 0,
             medium: None,
+            huge_pages: false,
         },
         crate::qemu::run::token(),
     )
@@ -150,7 +152,8 @@ async fn capture(
 /// The template machines of this image and hardware start from, made now
 /// unless it exists. `None` when the image has no guest agent to say it
 /// started, so its machines start from cold.
-pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32, cpus: u32) -> Result<Option<String>> {
+pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<String>> {
+    let cpus = hub.host.processors;
     let key = format!("{}-{memory_mb}m-{cpus}c", base.key);
     let building = hub.building(&format!("template-{key}"));
     let _held = building.lock().await;
@@ -165,8 +168,10 @@ pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32, cpus: u32) -> Result
         kind: Kind::Luft,
         image: Some(base.image.clone()),
         disc: None,
-        memory_mb,
-        cpus,
+        limits: Limits {
+            memory: Limit::Capped { mb: memory_mb },
+            processors: None,
+        },
         disk_gb: 64,
         graphics: Graphics::Standard,
         fresh: false,

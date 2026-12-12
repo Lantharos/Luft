@@ -2,9 +2,12 @@
 	import { onDestroy } from 'svelte';
 	import MonitorUp from '@luft/symbols/icons/monitor-up';
 	import { t } from '@luft/i18n';
-	import { ago, AppIcon, ConfirmDialog, ItemRow, Section } from '@luft/ui';
+	import { ago, AppIcon, ConfirmDialog } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Shared, SharedKind } from '#lib/bindings.js';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import StateHero from '#lib/components/cards/StateHero.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 
 	let { onclose }: { onclose: () => void } = $props();
@@ -39,22 +42,32 @@
 
 <SubPage title={t('settings-sharing')} {onclose}>
 	{#if shared?.length}
-		<Section title={t('settings-sharing-apps')}>
-			{#each shared as entry (entry.id)}
-				<ItemRow title={name(entry)} description={details(entry)}>
-					{#snippet leading()}
-						{#if entry.app}
-							<AppIcon icon={entry.app.icon} id={entry.app.id} size={28} />
-						{:else}
-							<MonitorUp size={22} />
-						{/if}
-					{/snippet}
-					<button type="button" class="button" onclick={() => (revoking = entry)}>{t('settings-sharing-revoke')}</button>
-				</ItemRow>
-			{/each}
-		</Section>
+		<Group title={t('settings-sharing-apps')}>
+			<Dash>
+				{#each shared as entry (entry.id)}
+					<div class="entry" style:--span={3}>
+						<div class="flex items-start gap-3">
+							{#if entry.app}
+								<AppIcon icon={entry.app.icon} id={entry.app.id} size={40} />
+							{:else}
+								<span class="flex size-10 items-center justify-center"><MonitorUp size={26} /></span>
+							{/if}
+							<span class="flex-1"></span>
+							{#if entry.active}<span class="live"></span>{/if}
+						</div>
+						<div class="flex min-w-0 flex-col">
+							<span class="truncate text-[15px] font-semibold">{name(entry)}</span>
+							<span class="truncate text-[13px] text-[var(--text-muted)]">{details(entry)}</span>
+						</div>
+						<div class="flex">
+							<button type="button" class="button" onclick={() => (revoking = entry)}>{t('settings-sharing-revoke')}</button>
+						</div>
+					</div>
+				{/each}
+			</Dash>
+		</Group>
 	{:else if shared}
-		<p class="px-1.5 text-[14px] leading-relaxed text-[var(--text-muted)]">{t('settings-sharing-empty')}</p>
+		<StateHero title={t('settings-sharing')} detail={t('settings-sharing-empty')} icon={MonitorUp} tint="protection" />
 	{/if}
 </SubPage>
 
@@ -69,3 +82,24 @@
 		onclose={() => (revoking = null)}
 	/>
 {/if}
+
+<style>
+	.entry {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+		gap: 14px;
+		padding: 16px 18px 17px;
+		border-radius: 22px;
+		background: var(--card);
+	}
+
+	.live {
+		width: 9px;
+		height: 9px;
+		margin: 6px 4px 0 0;
+		border-radius: var(--radius-pill);
+		background: var(--success);
+		box-shadow: 0 0 0 4px color-mix(in oklab, var(--success) 22%, transparent);
+	}
+</style>

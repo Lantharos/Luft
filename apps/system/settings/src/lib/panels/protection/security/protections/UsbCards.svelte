@@ -1,12 +1,15 @@
 <script lang="ts">
+	import Lock from '@luft/symbols/icons/lock';
 	import ShieldCheck from '@luft/symbols/icons/shield-check';
 	import Usb from '@luft/symbols/icons/usb';
 	import { t } from '@luft/i18n';
-	import { ConfirmDialog, errorText, Row, Select } from '@luft/ui';
+	import { ConfirmDialog, errorText, Select } from '@luft/ui';
 	import type { UsbMode, UsbProtection } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import { setUsbMode } from '../api';
 	import type { SecurityState } from '../state.svelte';
+	import StatusCard from './StatusCard.svelte';
 	import UsbDevicesDialog from './UsbDevicesDialog.svelte';
 
 	let { security, usb }: { security: SecurityState; usb: UsbProtection } = $props();
@@ -30,6 +33,8 @@
 	const options = MODES.map(({ mode, label }) => ({ value: mode, label: t(label) }));
 	let description = $derived(MODES.find(({ mode }) => mode === usb.mode)!.description);
 	let confirmation = $derived(confirming ? CONFIRMED[confirming] : undefined);
+	let locked = $derived(policy.current?.usb.protection != null);
+	let listed = $derived(usb.mode === 'known-only' || usb.trusted.length > 0);
 
 	async function change(mode: UsbMode) {
 		busy = true;
@@ -49,19 +54,25 @@
 	}
 </script>
 
-{#snippet failure()}
-	<p class="pl-[34px] text-[12.5px] text-[var(--danger)]">{error}</p>
-{/snippet}
+<Card title={t('settings-usb-mode')} icon={Usb} span={listed ? 4 : 6}>
+	{#snippet action()}
+		<Select label={t('settings-usb-mode')} {options} value={usb.mode} disabled={busy || locked} onchange={choose} />
+	{/snippet}
+	<span class="text-[13.5px] text-[var(--text-soft)]">{t(description)}</span>
+	{#if locked}
+		<span class="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]"><Lock size={11} />{t('ui-row-managed')}</span>
+	{/if}
+	{#if error}
+		<span class="text-[12.5px] text-[var(--danger)]">{error}</span>
+	{/if}
+</Card>
 
-<Row title={t('settings-usb-mode')} description={t(description)} icon={Usb} locked={policy.current?.usb.protection != null} below={error ? failure : undefined}>
-	<Select label={t('settings-usb-mode')} {options} value={usb.mode} disabled={busy} onchange={choose} />
-</Row>
-
-{#if usb.mode === 'known-only' || usb.trusted.length}
-	<Row
+{#if listed}
+	<StatusCard
 		title={t('settings-usb-trusted')}
-		description={usb.waiting.length ? t('settings-usb-waiting-count', { count: usb.waiting.length }) : t('settings-usb-trusted-count', { count: usb.trusted.length })}
+		detail={usb.waiting.length ? t('settings-usb-waiting-count', { count: usb.waiting.length }) : t('settings-usb-trusted-count', { count: usb.trusted.length })}
 		icon={ShieldCheck}
+		alert={usb.waiting.length > 0}
 		onclick={() => (listing = true)}
 	/>
 {/if}

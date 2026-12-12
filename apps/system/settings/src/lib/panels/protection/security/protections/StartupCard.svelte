@@ -1,9 +1,10 @@
 <script lang="ts">
 	import Power from '@luft/symbols/icons/power';
 	import { t } from '@luft/i18n';
-	import { errorText, Row } from '@luft/ui';
+	import { errorText } from '@luft/ui';
 	import type { SigningKey, Startup } from '#lib/bindings.js';
 	import { installSignedStartup, restart } from '../api';
+	import StatusCard from './StatusCard.svelte';
 
 	let { key, startup, onsecureboot }: { key: SigningKey; startup: Startup; onsecureboot: () => void } = $props();
 
@@ -38,22 +39,18 @@
 	}
 </script>
 
-{#snippet failure()}
-	<p class="pl-[34px] text-[12.5px] text-[var(--danger)]">{error}</p>
-{/snippet}
-
 {#if step === 'on' && key.nextKey && key.nextKey !== 'enrolled'}
-	<Row title={t('settings-security-signed-startup')} description={t('settings-security-signed-startup-next')} icon={Power} onclick={onsecureboot} />
+	<StatusCard title={t('settings-security-signed-startup')} detail={t('settings-security-signed-startup-next')} icon={Power} alert onclick={onsecureboot} />
 {:else if step === 'on'}
-	<Row title={t('settings-security-signed-startup')} description={t('settings-security-signed-startup-on')} icon={Power} />
+	<StatusCard title={t('settings-security-signed-startup')} detail={t('settings-security-signed-startup-on')} icon={Power} />
 {:else if step === 'pending' || step === 'enroll'}
-	<Row title={t('settings-security-signed-startup')} {description} icon={Power} onclick={onsecureboot} />
+	<StatusCard title={t('settings-security-signed-startup')} detail={description} icon={Power} alert onclick={onsecureboot} />
 {:else if step}
-	<Row title={t('settings-security-signed-startup')} {description} icon={Power} below={error ? failure : undefined}>
+	<StatusCard title={t('settings-security-signed-startup')} detail={description} icon={Power} {error}>
 		{#if step === 'restart'}
 			<button type="button" class="button" disabled={busy} onclick={() => attempt(restart)}>{t('settings-protection-restart')}</button>
 		{:else}
 			<button type="button" class="button" disabled={busy} onclick={() => attempt(installSignedStartup)}>{t('settings-protection-turn-on')}</button>
 		{/if}
-	</Row>
+	</StatusCard>
 {/if}

@@ -12,7 +12,6 @@ settings-protection-set-up = Issettja
 
 settings-privacy-screen-lock = Sakkar l-iskrin
 settings-privacy-screen-off = L-iskrin jintefa
-settings-privacy-screen-off-after = Wara { $duration }
 settings-privacy-screen-off-never = Qatt
 settings-privacy-lock-when-off = Sakkar l-iskrin meta jintefa
 settings-privacy-lock-after = Sakkar wara

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import Wrench from '@luft/symbols/icons/wrench';
 	import { t } from '@luft/i18n';
-	import { ConfirmDialog, errorText, Row, Switch } from '@luft/ui';
+	import { ConfirmDialog, errorText } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
 
 	const WAIT_FOR_PERMISSION = { timeoutMs: 300_000 };
@@ -32,20 +33,17 @@
 	void commands.developerTools().then((current) => (on = current));
 </script>
 
-{#snippet failure()}
-	<p class="pl-[34px] text-[12.5px] text-[var(--danger)]">{error}</p>
-{/snippet}
-
 {#if on !== null}
-	<Row
+	<ToggleTile
 		title={t('settings-developer-tools')}
-		description={t('settings-developer-tools-description')}
+		description={error || t('settings-developer-tools-description')}
 		icon={Wrench}
+		span={3}
+		checked={on}
+		disabled={busy}
 		locked={policy.current?.developer.tools != null}
-		below={error ? failure : undefined}
-	>
-		<Switch label={t('settings-developer-tools')} checked={on} disabled={busy} onchange={toggle} />
-	</Row>
+		onchange={toggle}
+	/>
 {/if}
 
 {#if confirming}

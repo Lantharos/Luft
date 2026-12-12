@@ -1,12 +1,22 @@
 <script lang="ts">
+	import Info from '@luft/symbols/icons/info';
+	import Lock from '@luft/symbols/icons/lock';
+	import Send from '@luft/symbols/icons/send';
+	import Shuffle from '@luft/symbols/icons/shuffle';
 	import { t } from '@luft/i18n';
-	import { ConfirmDialog, Dialog, Row, Section, Select } from '@luft/ui';
+	import { ConfirmDialog, Dialog, Select } from '@luft/ui';
 	import { commands, type CrashReportsState } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import HeadButton from '#lib/components/cards/HeadButton.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
 
 	let reports = $state<CrashReportsState | null>(null);
 	let explaining = $state(false);
 	let resetting = $state(false);
+
+	let locked = $derived(policy.current?.['crash-reports'].send != null);
 
 	let choices = $derived([
 		{ value: 'ask', label: t('settings-crash-reports-ask') },
@@ -26,23 +36,32 @@
 	load();
 </script>
 
-<Section title={t('settings-crash-reports')} description={t(reports?.available === false ? 'settings-crash-reports-unavailable' : 'settings-crash-reports-description')}>
-	<Row title={t('settings-crash-reports-send')} disabled={!reports?.available} locked={policy.current?.['crash-reports'].send != null}>
-		<Select
-			label={t('settings-crash-reports-send')}
-			options={choices}
-			value={reports?.choice ?? 'ask'}
-			disabled={!reports?.available}
-			onchange={choose}
-		/>
-	</Row>
-	<Row title={t('settings-crash-reports-contents')} description={t('settings-crash-reports-contents-hint')}>
-		<button type="button" class="button" onclick={() => (explaining = true)}>{t('settings-crash-reports-show')}</button>
-	</Row>
-	<Row title={t('settings-crash-reports-install')} description={t('settings-crash-reports-install-hint')} disabled={!reports?.available}>
-		<button type="button" class="button" disabled={!reports?.available} onclick={() => (resetting = true)}>{t('settings-crash-reports-reset')}</button>
-	</Row>
-</Section>
+<Group title={t('settings-crash-reports')}>
+	{#snippet action()}
+		<HeadButton label={t('settings-crash-reports-contents')} icon={Info} onclick={() => (explaining = true)} />
+	{/snippet}
+	<p class="-mt-1 px-2 text-[13px] text-[var(--text-muted)]">{t(reports?.available === false ? 'settings-crash-reports-unavailable' : 'settings-crash-reports-description')}</p>
+	<Dash>
+		<Card title={t('settings-crash-reports-send')} icon={Send} span={3}>
+			<Select
+				label={t('settings-crash-reports-send')}
+				options={choices}
+				value={reports?.choice ?? 'ask'}
+				disabled={!reports?.available || locked}
+				onchange={choose}
+			/>
+			{#if locked}
+				<span class="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]"><Lock size={11} />{t('ui-row-managed')}</span>
+			{/if}
+		</Card>
+		<Card title={t('settings-crash-reports-install')} icon={Shuffle} span={3}>
+			<span class="text-[13px] text-[var(--text-muted)]">{t('settings-crash-reports-install-hint')}</span>
+			<div class="mt-auto flex">
+				<button type="button" class="button" disabled={!reports?.available} onclick={() => (resetting = true)}>{t('settings-crash-reports-reset')}</button>
+			</div>
+		</Card>
+	</Dash>
+</Group>
 
 {#if explaining}
 	<Dialog title={t('settings-crash-reports-contents')} onclose={() => (explaining = false)}>

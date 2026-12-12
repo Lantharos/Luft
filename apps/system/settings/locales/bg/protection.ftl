@@ -12,7 +12,6 @@ settings-protection-set-up = Настрой
 
 settings-privacy-screen-lock = Заключване на екрана
 settings-privacy-screen-off = Изключване на екрана
-settings-privacy-screen-off-after = След { $duration }
 settings-privacy-screen-off-never = Никога
 settings-privacy-lock-when-off = Заключване на екрана, когато се изключи
 settings-privacy-lock-after = Заключване след

@@ -12,7 +12,6 @@ settings-protection-set-up = Iestatīt
 
 settings-privacy-screen-lock = Ekrāna bloķēšana
 settings-privacy-screen-off = Ekrāns izslēdzas
-settings-privacy-screen-off-after = { $duration } bez darbības
 settings-privacy-screen-off-never = Nekad
 settings-privacy-lock-when-off = Bloķēt ekrānu, kad tas izslēdzas
 settings-privacy-lock-after = Bloķēšanas aizture

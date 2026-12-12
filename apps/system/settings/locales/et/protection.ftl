@@ -12,7 +12,6 @@ settings-protection-set-up = Seadista
 
 settings-privacy-screen-lock = Ekraanilukk
 settings-privacy-screen-off = Ekraan lülitub välja
-settings-privacy-screen-off-after = Pärast { $duration }
 settings-privacy-screen-off-never = Mitte kunagi
 settings-privacy-lock-when-off = Lukusta ekraan, kui see välja lülitub
 settings-privacy-lock-after = Lukusta pärast

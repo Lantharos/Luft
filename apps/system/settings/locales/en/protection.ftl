@@ -27,8 +27,6 @@ settings-protection-set-up = Set up
 
 settings-privacy-screen-lock = Screen lock
 settings-privacy-screen-off = Screen turns off
-# $duration is a length of time, such as "5 minutes"
-settings-privacy-screen-off-after = After { $duration }
 settings-privacy-screen-off-never = Never
 settings-privacy-lock-when-off = Lock the screen when it turns off
 settings-privacy-lock-after = Lock after
@@ -57,8 +55,6 @@ settings-crash-reports-ask = Ask each time
 settings-crash-reports-always = Send without asking
 settings-crash-reports-never = Never send
 settings-crash-reports-contents = What’s in a report
-settings-crash-reports-contents-hint = Each time you’re asked, you can also see the exact report
-settings-crash-reports-show = Show
 settings-crash-reports-holds-program = Which program closed and the version of Luft you have
 settings-crash-reports-holds-failure = How it closed, such as the error it ran into
 settings-crash-reports-holds-stack = Where in the program’s code it was

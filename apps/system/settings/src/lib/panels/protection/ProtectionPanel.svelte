@@ -1,7 +1,5 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { t } from '@luft/i18n';
-	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import Overview, { type Page } from './Overview.svelte';
 	import SharingPage from './privacy/sharing/SharingPage.svelte';
@@ -10,7 +8,7 @@
 	import { unlockPrompt } from './security/encryption/unlocking/unlock.svelte';
 	import KeyringPage from './security/keyring/KeyringPage.svelte';
 	import { KeyringState } from './security/keyring/state.svelte';
-	import ProtectionsSection from './security/protections/ProtectionsSection.svelte';
+	import ProtectionsPage from './security/protections/ProtectionsPage.svelte';
 	import RemoteLoginPage from './security/remote/RemoteLoginPage.svelte';
 	import { RemoteLoginState } from './security/remote/state.svelte';
 	import SecureBootPage from './security/secureboot/SecureBootPage.svelte';
@@ -44,9 +42,7 @@
 {:else if app.section === 'sharing'}
 	<SharingPage onclose={close} />
 {:else if app.section === 'protections'}
-	<SubPage title={t('settings-security-protections')} onclose={close}>
-		<ProtectionsSection {security} onsecureboot={() => open('secure-boot')} />
-	</SubPage>
+	<ProtectionsPage {security} onsecureboot={() => open('secure-boot')} onclose={close} />
 {:else}
 	<Overview {security} {keyring} {remote} onopen={open} />
 {/if}

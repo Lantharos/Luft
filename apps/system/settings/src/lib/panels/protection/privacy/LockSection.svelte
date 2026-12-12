@@ -1,6 +1,14 @@
 <script lang="ts">
+	import Hourglass from '@luft/symbols/icons/hourglass';
+	import Lock from '@luft/symbols/icons/lock';
+	import Monitor from '@luft/symbols/icons/monitor';
 	import { t } from '@luft/i18n';
-	import { longDuration, Row, Section, Select, Switch } from '@luft/ui';
+	import { longDuration, Select } from '@luft/ui';
+	import BigValue from '#lib/components/cards/BigValue.svelte';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { policy } from '#lib/state/policy.svelte.js';
@@ -19,22 +27,31 @@
 
 	let idle = $derived(session.values['idle-delay'] ?? 0);
 	let locking = $derived(screensaver.values['lock-enabled'] ?? true);
+	let delayLocked = $derived(policy.current?.['screen-lock']['lock-after'] != null);
 </script>
 
-<Section title={t('settings-privacy-screen-lock')}>
-	<Row title={t('settings-privacy-screen-off')} onclick={() => app.open('power')}>
-		<span>{idle ? t('settings-privacy-screen-off-after', { duration: longDuration(idle) }) : t('settings-privacy-screen-off-never')}</span>
-	</Row>
-	<Row title={t('settings-privacy-lock-when-off')} locked={policy.current?.['screen-lock'].enabled != null}>
-		<Switch label={t('settings-privacy-lock-when-off')} checked={locking} onchange={(on) => screensaver.set('lock-enabled', on)} />
-	</Row>
-	<Row title={t('settings-privacy-lock-after')} description={t('settings-privacy-lock-after-hint')} disabled={!locking} locked={policy.current?.['screen-lock']['lock-after'] != null}>
-		<Select
-			label={t('settings-privacy-lock-after')}
-			options={including(lockDelays, screensaver.values['lock-delay'], longDuration)}
-			value={screensaver.values['lock-delay'] ?? 0}
-			disabled={!locking}
-			onchange={(seconds) => screensaver.set('lock-delay', seconds)}
+<Group title={t('settings-privacy-screen-lock')}>
+	<Dash>
+		<Card title={t('settings-privacy-screen-off')} icon={Monitor} span={2} onclick={() => app.open('power')}>
+			<BigValue value={idle ? longDuration(idle) : t('settings-privacy-screen-off-never')} size="medium" />
+		</Card>
+		<ToggleTile
+			title={t('settings-privacy-lock-when-off')}
+			icon={Lock}
+			span={2}
+			checked={locking}
+			locked={policy.current?.['screen-lock'].enabled != null}
+			onchange={(on) => screensaver.set('lock-enabled', on)}
 		/>
-	</Row>
-</Section>
+		<Card title={t('settings-privacy-lock-after')} icon={Hourglass} span={2}>
+			<Select
+				label={t('settings-privacy-lock-after')}
+				options={including(lockDelays, screensaver.values['lock-delay'], longDuration)}
+				value={screensaver.values['lock-delay'] ?? 0}
+				disabled={!locking || delayLocked}
+				onchange={(seconds) => screensaver.set('lock-delay', seconds)}
+			/>
+			<span class="text-[13px] text-[var(--text-muted)]">{t('settings-privacy-lock-after-hint')}</span>
+		</Card>
+	</Dash>
+</Group>

@@ -12,7 +12,6 @@ settings-protection-set-up = Configurer
 
 settings-privacy-screen-lock = Verrouillage de l’écran
 settings-privacy-screen-off = Extinction de l’écran
-settings-privacy-screen-off-after = Après { $duration }
 settings-privacy-screen-off-never = Jamais
 settings-privacy-lock-when-off = Verrouiller l’écran quand il s’éteint
 settings-privacy-lock-after = Verrouiller après

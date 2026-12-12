@@ -12,7 +12,6 @@ settings-protection-set-up = Socraigh
 
 settings-privacy-screen-lock = Glas scáileáin
 settings-privacy-screen-off = Múchtar an scáileán
-settings-privacy-screen-off-after = Tar éis { $duration }
 settings-privacy-screen-off-never = Riamh
 settings-privacy-lock-when-off = Glasáil an scáileán nuair a mhúchtar é
 settings-privacy-lock-after = Glasáil tar éis

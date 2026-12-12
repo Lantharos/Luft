@@ -12,7 +12,6 @@ settings-protection-set-up = Ρύθμιση
 
 settings-privacy-screen-lock = Κλείδωμα οθόνης
 settings-privacy-screen-off = Σβήσιμο οθόνης
-settings-privacy-screen-off-after = Μετά από { $duration }
 settings-privacy-screen-off-never = Ποτέ
 settings-privacy-lock-when-off = Κλείδωμα της οθόνης όταν σβήνει
 settings-privacy-lock-after = Κλείδωμα μετά από

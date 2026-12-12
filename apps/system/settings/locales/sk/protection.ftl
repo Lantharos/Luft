@@ -12,7 +12,6 @@ settings-protection-set-up = Nastaviť
 
 settings-privacy-screen-lock = Uzamknutie obrazovky
 settings-privacy-screen-off = Vypnutie obrazovky
-settings-privacy-screen-off-after = Po: { $duration }
 settings-privacy-screen-off-never = Nikdy
 settings-privacy-lock-when-off = Zamknúť obrazovku, keď sa vypne
 settings-privacy-lock-after = Zamknúť po

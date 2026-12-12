@@ -12,7 +12,6 @@ settings-protection-set-up = Beállítás
 
 settings-privacy-screen-lock = Képernyőzár
 settings-privacy-screen-off = Képernyő kikapcsolása
-settings-privacy-screen-off-after = { $duration } után
 settings-privacy-screen-off-never = Soha
 settings-privacy-lock-when-off = Képernyő zárolása kikapcsoláskor
 settings-privacy-lock-after = Zárolás ennyi idő után

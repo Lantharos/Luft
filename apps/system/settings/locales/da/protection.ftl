@@ -12,7 +12,6 @@ settings-protection-set-up = Konfigurer
 
 settings-privacy-screen-lock = Skærmlås
 settings-privacy-screen-off = Skærmen slukkes
-settings-privacy-screen-off-after = Efter { $duration }
 settings-privacy-screen-off-never = Aldrig
 settings-privacy-lock-when-off = Lås skærmen, når den slukkes
 settings-privacy-lock-after = Lås efter

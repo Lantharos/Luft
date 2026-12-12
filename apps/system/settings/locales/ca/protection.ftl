@@ -12,7 +12,6 @@ settings-protection-set-up = Configura
 
 settings-privacy-screen-lock = Bloqueig de pantalla
 settings-privacy-screen-off = La pantalla s’apaga
-settings-privacy-screen-off-after = Després de { $duration }
 settings-privacy-screen-off-never = Mai
 settings-privacy-lock-when-off = Bloqueja la pantalla quan s’apaga
 settings-privacy-lock-after = Bloqueja després de

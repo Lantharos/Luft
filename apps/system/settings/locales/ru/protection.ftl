@@ -12,7 +12,6 @@ settings-protection-set-up = Настроить
 
 settings-privacy-screen-lock = Блокировка экрана
 settings-privacy-screen-off = Отключение экрана
-settings-privacy-screen-off-after = { $duration } бездействия
 settings-privacy-screen-off-never = Никогда
 settings-privacy-lock-when-off = Блокировать экран при его отключении
 settings-privacy-lock-after = Блокировать через

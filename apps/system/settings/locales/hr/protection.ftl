@@ -12,7 +12,6 @@ settings-protection-set-up = Postavi
 
 settings-privacy-screen-lock = Zaključavanje zaslona
 settings-privacy-screen-off = Zaslon se isključuje
-settings-privacy-screen-off-after = Nakon: { $duration }
 settings-privacy-screen-off-never = Nikad
 settings-privacy-lock-when-off = Zaključaj zaslon kad se isključi
 settings-privacy-lock-after = Zaključaj nakon

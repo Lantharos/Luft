@@ -12,7 +12,6 @@ settings-protection-set-up = Stilla
 
 settings-privacy-screen-lock = Skjálás
 settings-privacy-screen-off = Slökkt á skjánum
-settings-privacy-screen-off-after = Eftir { $duration }
 settings-privacy-screen-off-never = Aldrei
 settings-privacy-lock-when-off = Læsa skjánum þegar slokknar á honum
 settings-privacy-lock-after = Læsa eftir

@@ -1,10 +1,11 @@
 <script lang="ts">
 	import Gamepad2 from '@luft/symbols/icons/gamepad-2';
 	import { t } from '@luft/i18n';
-	import { errorText, Row, tooltip } from '@luft/ui';
+	import { errorText, tooltip } from '@luft/ui';
 	import type { AntiCheat, SigningKey } from '#lib/bindings.js';
 	import { keepOtherKeys, removeOtherKeys, restart } from '../api';
 	import RemoveKeysDialog from './RemoveKeysDialog.svelte';
+	import StatusCard from './StatusCard.svelte';
 
 	let { antiCheat, key }: { antiCheat: AntiCheat; key: SigningKey } = $props();
 
@@ -34,23 +35,14 @@
 	const remove = () => attempt(async () => (code = await removeOtherKeys()));
 </script>
 
-{#snippet failure()}
-	<p class="pl-[34px] text-[12.5px] text-[var(--danger)]">{error}</p>
-{/snippet}
-
-<Row
-	title={missing ? t('settings-security-anti-cheat') : t('settings-security-anti-cheat-ready')}
-	{description}
-	icon={Gamepad2}
-	below={error ? failure : undefined}
->
+<StatusCard title={missing ? t('settings-security-anti-cheat') : t('settings-security-anti-cheat-ready')} detail={description} icon={Gamepad2} span={3} {error}>
 	{#if key.removingOtherKeys}
 		<button type="button" class="button" disabled={busy} onclick={() => attempt(keepOtherKeys)}>{t('settings-protection-cancel')}</button>
 		<button type="button" class="button" disabled={busy} onclick={() => attempt(restart)}>{t('settings-protection-restart')}</button>
 	{:else if key.otherKeys.length}
 		<button type="button" class="button" disabled={busy} {@attach tooltip(key.otherKeys.join(', '))} onclick={remove}>{t('settings-protection-remove')}</button>
 	{/if}
-</Row>
+</StatusCard>
 
 {#if code}
 	<RemoveKeysDialog {code} onclose={() => (code = null)} />

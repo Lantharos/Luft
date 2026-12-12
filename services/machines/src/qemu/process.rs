@@ -78,6 +78,7 @@ pub async fn daemonize_in_scope(id: &str, share: &Share, argv: &[String]) -> Res
         "--collect",
         "--slice=app.slice",
         "--description=A Luft virtual machine",
+        "--property=Delegate=yes",
     ]
     .map(str::to_owned)
     .into();

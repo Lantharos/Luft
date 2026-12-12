@@ -12252,6 +12252,7 @@ dependencies = [
  "base64 0.23.1",
  "futures-util",
  "luft-app",
+ "luft-dbus-macros",
  "luft-i18n",
  "luft-machines",
  "memmap2",

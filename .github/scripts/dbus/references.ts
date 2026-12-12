@@ -15,6 +15,7 @@ const IN_SOURCES: Record<string, string[]> = {
 	'power-profiles-daemon': ['src/org.freedesktop.UPower.PowerProfiles.xml.in'],
 	'iio-sensor-proxy': ['src/net.hadess.SensorProxy.xml'],
 	'switcheroo-control': ['src/net.hadess.SwitcherooControl.xml'],
+	qemu: ['ui/dbus-display1.xml'],
 };
 const MUTTER = ['org.gnome.Mutter.DisplayConfig', 'org.gnome.Mutter.IdleMonitor', 'org.gnome.Mutter.ScreenCast'];
 export const UNPUBLISHED: Record<string, string> = {
@@ -73,11 +74,15 @@ async function inSources(work: string, into: string) {
 			for (const entry of IN_SOURCES[name]) {
 				const [found] = await Array.fromAsync(new Bun.Glob(`*/${entry}`).scan(unpacked));
 				const interfaceName = basename(entry).replace(/\.xml(\.in)?$/, '');
-				writeFileSync(join(into, name, `${interfaceName}.xml`), readFileSync(join(unpacked, found), 'utf8').replaceAll('@dbus_iface@', interfaceName));
+				writeFileSync(join(into, name, `${interfaceName}.xml`), onLinux(readFileSync(join(unpacked, found), 'utf8')).replaceAll('@dbus_iface@', interfaceName));
 			}
 		}),
 	);
 }
+
+const HOST_OS_BRANCH = /<\?if \$\(env\.HOST_OS\) (==|!=) windows\?>([\s\S]*?)(?:<\?else\?>([\s\S]*?))?<\?endif\?>/g;
+
+const onLinux = (xml: string) => xml.replace(HOST_OS_BRANCH, (_, test, body, otherwise = '') => (test === '==' ? otherwise : body));
 
 async function mutter(into: string) {
 	const { revision } = JSON.parse(readFileSync(MUTTER_LOCK, 'utf8'));

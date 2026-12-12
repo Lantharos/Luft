@@ -1,0 +1,41 @@
+<node>
+  <interface name="org.qemu.Display1.Listener">
+    <method name="Scanout">
+      <arg name="width" type="u" direction="in"/>
+      <arg name="height" type="u" direction="in"/>
+      <arg name="stride" type="u" direction="in"/>
+      <arg name="pixman_format" type="u" direction="in"/>
+      <arg name="data" type="ay" direction="in"/>
+    </method>
+    <method name="Update">
+      <arg name="x" type="i" direction="in"/>
+      <arg name="y" type="i" direction="in"/>
+      <arg name="width" type="i" direction="in"/>
+      <arg name="height" type="i" direction="in"/>
+      <arg name="stride" type="u" direction="in"/>
+      <arg name="_pixman_format" type="u" direction="in"/>
+      <arg name="data" type="ay" direction="in"/>
+    </method>
+    <method name="UpdateDMABUF">
+      <arg name="x" type="i" direction="in"/>
+      <arg name="y" type="i" direction="in"/>
+      <arg name="width" type="i" direction="in"/>
+      <arg name="height" type="i" direction="in"/>
+    </method>
+    <method name="Disable">
+    </method>
+    <method name="MouseSet">
+      <arg name="x" type="i" direction="in"/>
+      <arg name="y" type="i" direction="in"/>
+      <arg name="on" type="i" direction="in"/>
+    </method>
+    <method name="CursorDefine">
+      <arg name="width" type="i" direction="in"/>
+      <arg name="height" type="i" direction="in"/>
+      <arg name="hot_x" type="i" direction="in"/>
+      <arg name="hot_y" type="i" direction="in"/>
+      <arg name="data" type="ay" direction="in"/>
+    </method>
+    <property name="Interfaces" type="as" access="read"/>
+  </interface>
+</node>

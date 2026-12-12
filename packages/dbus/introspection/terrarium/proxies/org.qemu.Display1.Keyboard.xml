@@ -1,0 +1,10 @@
+<node>
+  <interface name="org.qemu.Display1.Keyboard">
+    <method name="Press">
+      <arg type="u" direction="in"/>
+    </method>
+    <method name="Release">
+      <arg type="u" direction="in"/>
+    </method>
+  </interface>
+</node>

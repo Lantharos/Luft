@@ -1,0 +1,19 @@
+<node>
+  <interface name="org.qemu.Display1.Mouse">
+    <method name="Press">
+      <arg type="u" direction="in"/>
+    </method>
+    <method name="Release">
+      <arg type="u" direction="in"/>
+    </method>
+    <method name="SetAbsPosition">
+      <arg type="u" direction="in"/>
+      <arg type="u" direction="in"/>
+    </method>
+    <method name="RelMotion">
+      <arg type="i" direction="in"/>
+      <arg type="i" direction="in"/>
+    </method>
+    <property name="IsAbsolute" type="b" access="read"/>
+  </interface>
+</node>

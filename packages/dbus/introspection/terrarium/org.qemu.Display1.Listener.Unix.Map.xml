@@ -1,0 +1,18 @@
+<node>
+  <interface name="org.qemu.Display1.Listener.Unix.Map">
+    <method name="ScanoutMap">
+      <arg name="memfd" type="h" direction="in"/>
+      <arg name="offset" type="u" direction="in"/>
+      <arg name="width" type="u" direction="in"/>
+      <arg name="height" type="u" direction="in"/>
+      <arg name="stride" type="u" direction="in"/>
+      <arg name="pixman_format" type="u" direction="in"/>
+    </method>
+    <method name="UpdateMap">
+      <arg name="x" type="i" direction="in"/>
+      <arg name="y" type="i" direction="in"/>
+      <arg name="width" type="i" direction="in"/>
+      <arg name="height" type="i" direction="in"/>
+    </method>
+  </interface>
+</node>

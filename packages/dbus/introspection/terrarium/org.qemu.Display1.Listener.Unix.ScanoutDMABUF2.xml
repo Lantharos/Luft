@@ -1,0 +1,19 @@
+<node>
+  <interface name="org.qemu.Display1.Listener.Unix.ScanoutDMABUF2">
+    <method name="ScanoutDMABUF2">
+      <arg name="dmabuf" type="ah" direction="in"/>
+      <arg name="_x" type="u" direction="in"/>
+      <arg name="_y" type="u" direction="in"/>
+      <arg name="_width" type="u" direction="in"/>
+      <arg name="_height" type="u" direction="in"/>
+      <arg name="offset" type="au" direction="in"/>
+      <arg name="stride" type="au" direction="in"/>
+      <arg name="_num_planes" type="u" direction="in"/>
+      <arg name="fourcc" type="u" direction="in"/>
+      <arg name="backing_width" type="u" direction="in"/>
+      <arg name="backing_height" type="u" direction="in"/>
+      <arg name="modifier" type="t" direction="in"/>
+      <arg name="_y0_top" type="b" direction="in"/>
+    </method>
+  </interface>
+</node>

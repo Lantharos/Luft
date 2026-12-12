@@ -1,0 +1,15 @@
+<node>
+  <interface name="org.qemu.Display1.Console">
+    <method name="RegisterListener">
+      <arg type="h" direction="in"/>
+    </method>
+    <method name="SetUIInfo">
+      <arg type="q" direction="in"/>
+      <arg type="q" direction="in"/>
+      <arg type="i" direction="in"/>
+      <arg type="i" direction="in"/>
+      <arg type="u" direction="in"/>
+      <arg type="u" direction="in"/>
+    </method>
+  </interface>
+</node>

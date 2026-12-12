@@ -4,6 +4,7 @@
 
 use std::os::unix::net::UnixStream;
 
+use luft_dbus_macros::introspect;
 use tokio::sync::{mpsc, oneshot};
 use zbus::connection::Builder;
 use zbus::{Connection, Fd, OwnedFd, interface, proxy};
@@ -13,6 +14,7 @@ const LISTENER: &str = "/org/qemu/Display1/Listener";
 const MAP: &str = "org.qemu.Display1.Listener.Unix.Map";
 const DMABUF: &str = "org.qemu.Display1.Listener.Unix.ScanoutDMABUF2";
 
+#[introspect]
 #[proxy(
     interface = "org.qemu.Display1.Console",
     default_service = "org.qemu",
@@ -33,6 +35,7 @@ pub trait Console {
     ) -> zbus::Result<()>;
 }
 
+#[introspect]
 #[proxy(
     interface = "org.qemu.Display1.Keyboard",
     default_service = "org.qemu",
@@ -46,6 +49,7 @@ pub trait Keyboard {
     fn release(&self, keycode: u32) -> zbus::Result<()>;
 }
 
+#[introspect]
 #[proxy(
     interface = "org.qemu.Display1.Mouse",
     default_service = "org.qemu",
@@ -146,6 +150,7 @@ impl Listener {
     }
 }
 
+#[introspect]
 #[interface(name = "org.qemu.Display1.Listener")]
 impl Listener {
     async fn scanout(
@@ -233,6 +238,7 @@ impl Listener {
 
 struct Map(mpsc::UnboundedSender<Frame>);
 
+#[introspect]
 #[interface(name = "org.qemu.Display1.Listener.Unix.Map")]
 impl Map {
     async fn scanout_map(
@@ -269,6 +275,7 @@ impl Map {
 
 struct Dmabufs(mpsc::UnboundedSender<Frame>);
 
+#[introspect]
 #[interface(name = "org.qemu.Display1.Listener.Unix.ScanoutDMABUF2")]
 impl Dmabufs {
     #[zbus(name = "ScanoutDMABUF2")]

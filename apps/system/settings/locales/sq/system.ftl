@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Zona kohore nuk mund të ndryshohej.
 
 settings-users-picture = Ndrysho foton
 settings-users-picture-edit = Redakto
-settings-users-account = Llogaria jote
 settings-users-name = Emri
-settings-users-name-description = Shfaqet kur hyn dhe në ekranin e bllokimit
-settings-users-change = Ndrysho
-settings-users-password = Fjalëkalimi
-settings-users-password-set = Cakto fjalëkalim
 settings-users-administrator = Administrator
 settings-users-standard = Llogari standarde
 settings-users-others = Persona të tjerë në këtë kompjuter
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, nga hyrja e ardhshme
 settings-accounts-unavailable = Llogaritë nuk janë të disponueshme
     .description = Shërbimi i llogarive nuk është instaluar në këtë kompjuter
 settings-accounts-online = Llogaritë në internet
-    .description = Çdo llogari bëhet dosje në Cloud dhe skedarët shkarkohen kur i hapni.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud ose WebDAV
 
 ## Accounts: an account's row
 

@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Vremenska zona nije mogla da se promeni.
 
 settings-users-picture = Promeni sliku
 settings-users-picture-edit = Uredi
-settings-users-account = Vaš nalog
 settings-users-name = Ime
-settings-users-name-description = Prikazuje se pri prijavi i na zaključanom ekranu
-settings-users-change = Promeni
-settings-users-password = Lozinka
-settings-users-password-set = Postavi lozinku
 settings-users-administrator = Administrator
 settings-users-standard = Standardni nalog
 settings-users-others = Ostali korisnici ovog računara
@@ -220,8 +215,6 @@ settings-region-formats-next-sign-in = { $sample }, od sledeće prijave
 settings-accounts-unavailable = Nalozi nisu dostupni
     .description = Usluga za naloge nije instalirana na ovom računaru
 settings-accounts-online = Onlajn nalozi
-    .description = Svaki nalog postaje fascikla u Cloud, a datoteke se preuzimaju kada ih otvorite.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud ili WebDAV
 
 ## Accounts: an account's row
 

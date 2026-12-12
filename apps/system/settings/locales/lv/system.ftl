@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Laika joslu neizdevās mainīt.
 
 settings-users-picture = Mainīt attēlu
 settings-users-picture-edit = Rediģēt
-settings-users-account = Jūsu konts
 settings-users-name = Vārds
-settings-users-name-description = Tiek rādīts, kad pierakstāties, un bloķēšanas ekrānā
-settings-users-change = Mainīt
-settings-users-password = Parole
-settings-users-password-set = Iestatīt paroli
 settings-users-administrator = Administrators
 settings-users-standard = Standarta konts
 settings-users-others = Citi šī datora lietotāji
@@ -220,8 +215,6 @@ settings-region-formats-next-sign-in = { $sample }, no nākamās pierakstīšan�
 settings-accounts-unavailable = Konti nav pieejami
     .description = Šajā datorā nav instalēts kontu pakalpojums
 settings-accounts-online = Tiešsaistes konti
-    .description = Katrs konts kļūst par mapi Cloud, un faili tiek lejupielādēti, kad tos atverat.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud vai WebDAV
 
 ## Accounts: an account's row
 

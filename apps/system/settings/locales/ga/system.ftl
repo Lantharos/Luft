@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Níorbh fhéidir an crios ama a athrú.
 
 settings-users-picture = Athraigh do phictiúr
 settings-users-picture-edit = Cuir in eagar
-settings-users-account = Do chuntas
 settings-users-name = Ainm
-settings-users-name-description = Taispeántar é nuair a shíníonn tú isteach agus ar an scáileán glasála
-settings-users-change = Athraigh
-settings-users-password = Pasfhocal
-settings-users-password-set = Socraigh pasfhocal
 settings-users-administrator = Riarthóir
 settings-users-standard = Cuntas caighdeánach
 settings-users-others = Daoine eile ar an ríomhaire seo
@@ -224,8 +219,6 @@ settings-region-formats-next-sign-in = { $sample }, ón gcéad síniú isteach e
 settings-accounts-unavailable = Níl cuntais ar fáil
     .description = Níl an tseirbhís cuntas suiteáilte ar an ríomhaire seo
 settings-accounts-online = Cuntais ar líne
-    .description = Déantar fillteán in Cloud de gach cuntas, agus íoslódáiltear comhaid nuair a osclaíonn tú iad.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud nó WebDAV
 
 ## Accounts: an account's row
 

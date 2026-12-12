@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { bytes, Dialog, Row, Spinner, TextField } from '@luft/ui';
+	import { bytes, Dialog, Spinner, TextField } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { Account, Drive, Service } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Meter from '#lib/components/cards/Meter.svelte';
 	import { remove } from './api';
 	import AppPasswordDialog from './AppPasswordDialog.svelte';
 	import { provider } from './providers';
@@ -46,8 +48,6 @@
 		}
 	}
 
-	let description = $derived([account.user, status()].filter(Boolean).join(' · '));
-
 	async function saveName() {
 		const wanted = name.trim();
 		if (!wanted || wanted === account.name) return;
@@ -83,9 +83,18 @@
 	}
 </script>
 
-<Row title={account.name} {description} icon={info.icon} onclick={() => (open = true)} truncate>
-	{#if drive?.state === 'connecting' && !removing}<Spinner />{/if}
-</Row>
+<Card title={account.name} icon={info.icon} span={2} alert={signInAgain} onclick={() => (open = true)}>
+	{#snippet action()}
+		{#if drive?.state === 'connecting' && !removing}<Spinner />{/if}
+	{/snippet}
+	<div class="flex min-w-0 flex-col">
+		<span class="truncate text-[14px] select-text">{account.user}</span>
+		<span class="truncate text-[12.5px] text-[var(--text-muted)]">{status() || info.name}</span>
+	</div>
+	{#if drive?.usage}
+		<Meter level={drive.usage.used / drive.usage.total} />
+	{/if}
+</Card>
 
 {#if open}
 	<Dialog title={account.name} wide onclose={close}>

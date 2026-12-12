@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import Plus from '@luft/symbols/icons/plus';
+	import CloudOff from '@luft/symbols/icons/cloud-off';
 	import { t } from '@luft/i18n';
-	import { ActionRow, Row, Section } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Account, OnlineAccounts } from '#lib/bindings.js';
+	import AddTile from '#lib/components/cards/AddTile.svelte';
+	import Card from '#lib/components/cards/Card.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import SubscribeDialog from '../calendars/SubscribeDialog.svelte';
-	import AccountRow from './AccountRow.svelte';
+	import AccountCard from './AccountCard.svelte';
 	import SignInDialog from './SignInDialog.svelte';
 
 	let online = $state<OnlineAccounts | undefined>();
@@ -27,29 +30,28 @@
 	void commands.accounts().then((next) => (online = next));
 </script>
 
-{#if online?.state === 'ready'}
-	{@const snapshot = online.snapshot}
-	<Section title={t('settings-accounts-online')} description={t('settings-accounts-online.description')}>
-		{#each snapshot.accounts as account (account.id)}
-			<AccountRow {account} drive={snapshot.drives.find((drive) => drive.account === account.id)} onsigninagain={() => (again = account)} />
-		{/each}
-		<ActionRow
-			title={t('settings-page-add-account')}
-			description={t('settings-accounts-add-description')}
-			icon={Plus}
-			onclick={() => (adding = true)}
-		/>
-	</Section>
-{:else if online}
-	<Section title={t('settings-accounts-online')}>
-		{#if online.state === 'notInstalled'}
-			<Row title={t('settings-accounts-unavailable')} description={t('settings-accounts-unavailable.description')} />
-		{:else if online.state === 'refused'}
-			<Row title={t('settings-accounts-refused')} description={t('settings-accounts-refused.description')} />
-		{:else}
-			<Row title={t('settings-accounts-failed')} description={online.error} />
-		{/if}
-	</Section>
+{#if online}
+	<Group title={t('settings-accounts-online')}>
+		<Dash>
+			{#if online.state === 'ready'}
+				{@const snapshot = online.snapshot}
+				{#each snapshot.accounts as account (account.id)}
+					<AccountCard {account} drive={snapshot.drives.find((drive) => drive.account === account.id)} onsigninagain={() => (again = account)} />
+				{/each}
+				<AddTile title={t('settings-page-add-account')} span={snapshot.accounts.length ? 2 : 6} onclick={() => (adding = true)} />
+			{:else}
+				<Card title={online.state === 'notInstalled' ? t('settings-accounts-unavailable') : online.state === 'refused' ? t('settings-accounts-refused') : t('settings-accounts-failed')} icon={CloudOff} span={6} alert>
+					<p class="text-[13px] text-[var(--text-muted)]">
+						{online.state === 'notInstalled'
+							? t('settings-accounts-unavailable.description')
+							: online.state === 'refused'
+								? t('settings-accounts-refused.description')
+								: online.error}
+					</p>
+				</Card>
+			{/if}
+		</Dash>
+	</Group>
 {/if}
 
 {#if adding}

@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Aikavyöhykettä ei voitu muuttaa.
 
 settings-users-picture = Vaihda kuva
 settings-users-picture-edit = Muokkaa
-settings-users-account = Tilisi
 settings-users-name = Nimi
-settings-users-name-description = Näkyy kirjautuessa ja lukitusnäytössä
-settings-users-change = Vaihda
-settings-users-password = Salasana
-settings-users-password-set = Aseta salasana
 settings-users-administrator = Järjestelmänvalvoja
 settings-users-standard = Vakiotili
 settings-users-others = Muut tämän tietokoneen käyttäjät
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, seuraavasta kirjautumisesta 
 settings-accounts-unavailable = Tilit eivät ole käytettävissä
     .description = Tilipalvelua ei ole asennettu tähän tietokoneeseen
 settings-accounts-online = Verkkotilit
-    .description = Jokaisesta tilistä tulee kansio Cloudiin, ja tiedostot ladataan, kun avaat ne.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud tai WebDAV
 
 ## Accounts: an account's row
 

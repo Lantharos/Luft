@@ -2,9 +2,11 @@
 	import { onDestroy } from 'svelte';
 	import Link from '@luft/symbols/icons/link';
 	import { t } from '@luft/i18n';
-	import { ActionRow, Row, Section, Switch } from '@luft/ui';
+	import { Row, Section, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { CalendarInfo } from '#lib/bindings.js';
+	import Group from '#lib/components/cards/Group.svelte';
+	import HeadButton from '#lib/components/cards/HeadButton.svelte';
 	import CalendarDialog from './CalendarDialog.svelte';
 	import { sourceOf, titleOf } from './calendars';
 	import SubscribeDialog from './SubscribeDialog.svelte';
@@ -22,15 +24,19 @@
 </script>
 
 {#if calendars}
-	<Section title={t('settings-calendars')}>
-		{#each calendars as calendar (calendar.id)}
-			<Row title={titleOf(calendar)} description={calendar.problem ?? sourceOf(calendar)} onclick={() => (opened = calendar.id)} truncate>
-				<span class="dot" style:background={calendar.color}></span>
-				<Switch label={titleOf(calendar)} checked={calendar.shown} onchange={(shown) => commands.calendarsChange({ calendar: calendar.id, change: { shown } })} />
-			</Row>
-		{/each}
-		<ActionRow title={t('settings-calendars-subscribe')} icon={Link} onclick={() => (subscribing = true)} />
-	</Section>
+	<Group title={t('settings-calendars')}>
+		{#snippet action()}
+			<HeadButton label={t('settings-calendars-subscribe')} icon={Link} onclick={() => (subscribing = true)} />
+		{/snippet}
+		<Section>
+			{#each calendars as calendar (calendar.id)}
+				<Row title={titleOf(calendar)} description={calendar.problem ?? sourceOf(calendar)} onclick={() => (opened = calendar.id)} truncate>
+					<span class="dot" style:background={calendar.color}></span>
+					<Switch label={titleOf(calendar)} checked={calendar.shown} onchange={(shown) => commands.calendarsChange({ calendar: calendar.id, change: { shown } })} />
+				</Row>
+			{/each}
+		</Section>
+	</Group>
 {/if}
 
 {#if open}

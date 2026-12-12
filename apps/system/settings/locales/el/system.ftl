@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Δεν ήταν δυνατή η αλλαγή τ�
 
 settings-users-picture = Αλλαγή της εικόνας σας
 settings-users-picture-edit = Επεξεργασία
-settings-users-account = Ο λογαριασμός σας
 settings-users-name = Όνομα
-settings-users-name-description = Εμφανίζεται κατά τη σύνδεση και στην οθόνη κλειδώματος
-settings-users-change = Αλλαγή
-settings-users-password = Κωδικός πρόσβασης
-settings-users-password-set = Ορισμός κωδικού πρόσβασης
 settings-users-administrator = Διαχειριστής
 settings-users-standard = Τυπικός λογαριασμός
 settings-users-others = Άλλα άτομα σε αυτόν τον υπολογιστή
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, από την επόμενη
 settings-accounts-unavailable = Οι λογαριασμοί δεν είναι διαθέσιμοι
     .description = Η υπηρεσία λογαριασμών δεν είναι εγκατεστημένη σε αυτόν τον υπολογιστή
 settings-accounts-online = Διαδικτυακοί λογαριασμοί
-    .description = Κάθε λογαριασμός γίνεται φάκελος στο Cloud και τα αρχεία λαμβάνονται όταν τα ανοίγετε.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud ή WebDAV
 
 ## Accounts: an account's row
 

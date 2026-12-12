@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Fusul orar nu a putut fi schimbat.
 
 settings-users-picture = Schimbați imaginea
 settings-users-picture-edit = Editează
-settings-users-account = Contul meu
 settings-users-name = Nume
-settings-users-name-description = Afișat la conectare și pe ecranul de blocare
-settings-users-change = Schimbă
-settings-users-password = Parolă
-settings-users-password-set = Setează parola
 settings-users-administrator = Administrator
 settings-users-standard = Cont standard
 settings-users-others = Alte persoane de pe acest computer
@@ -220,8 +215,6 @@ settings-region-formats-next-sign-in = { $sample }, de la următoarea conectare
 settings-accounts-unavailable = Conturile nu sunt disponibile
     .description = Serviciul de conturi nu este instalat pe acest computer
 settings-accounts-online = Conturi online
-    .description = Fiecare cont devine un dosar în Cloud, iar fișierele se descarcă atunci când le deschideți.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud sau WebDAV
 
 ## Accounts: an account's row
 

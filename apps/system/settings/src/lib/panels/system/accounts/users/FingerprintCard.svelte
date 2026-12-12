@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import Fingerprint from '@luft/symbols/icons/fingerprint';
+	import Lock from '@luft/symbols/icons/lock';
 	import Trash from '@luft/symbols/icons/trash';
-	import { Dialog, errorText, fingerInSentence, fingerLabel, type Fingerprints, FINGERS, IconButton, Row, Section } from '@luft/ui';
+	import { Dialog, errorText, fingerInSentence, fingerLabel, type Fingerprints, FINGERS, IconButton } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
+	import Card from '#lib/components/cards/Card.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import EnrollDialog from './EnrollDialog.svelte';
+	import SignInEntry from './signIn/SignInEntry.svelte';
 
 	let prints = $state<Fingerprints | null>(null);
 	let enrolling = $state(false);
@@ -40,33 +43,24 @@
 </script>
 
 {#if prints}
-	{#if prints.enrolled.length}
-		<Section title={t('settings-users-fingerprints')}>
-			{#each prints.enrolled as finger (finger)}
-				<Row title={fingerLabel(finger)} icon={Fingerprint}>
-					<IconButton icon={Trash} label={t('settings-users-fingerprint-remove', { finger: fingerLabel(finger) })} onclick={() => (removing = finger)} />
-				</Row>
-			{/each}
-		</Section>
-	{/if}
-	{#if available.length}
-		<Section title={prints.enrolled.length ? undefined : t('settings-users-fingerprints')}>
-			{#if managed}
-				<Row title={t('settings-users-fingerprint-add')} icon={Fingerprint} locked />
-			{:else}
-				<Row
-					title={t('settings-users-fingerprint-add')}
-					icon={Fingerprint}
-					description={prints.enrolled.length ? undefined : t('settings-users-fingerprint-add-description')}
-					onclick={() => (enrolling = true)}
-				/>
-			{/if}
-		</Section>
-	{/if}
-
-	{#if problem}
-		<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{problem}</p>
-	{/if}
+	<Card title={t('settings-users-fingerprints')} icon={Fingerprint} span={3}>
+		{#each prints.enrolled as finger (finger)}
+			<SignInEntry icon={Fingerprint} title={fingerLabel(finger)}>
+				<IconButton icon={Trash} label={t('settings-users-fingerprint-remove', { finger: fingerLabel(finger) })} onclick={() => (removing = finger)} />
+			</SignInEntry>
+		{:else}
+			<p class="text-[13px] text-[var(--text-muted)]">{t('settings-users-fingerprint-add-description')}</p>
+		{/each}
+		{#if problem}
+			<p class="text-[13px] text-[var(--danger)]">{problem}</p>
+		{/if}
+		{#if available.length}
+			<button type="button" class="button mt-auto self-start" disabled={managed} onclick={() => (enrolling = true)}>
+				{#if managed}<Lock size={13} />{/if}
+				{t('settings-users-fingerprint-add')}
+			</button>
+		{/if}
+	</Card>
 
 	{#if enrolling}
 		<EnrollDialog fingers={available} swipe={prints.swipe} stages={prints.stages} onclose={finish} />

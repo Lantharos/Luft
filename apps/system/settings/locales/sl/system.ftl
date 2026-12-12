@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Časovnega pasu ni bilo mogoče spremeniti.
 
 settings-users-picture = Spremeni sliko
 settings-users-picture-edit = Uredi
-settings-users-account = Vaš račun
 settings-users-name = Ime
-settings-users-name-description = Prikazano ob prijavi in na zaklenjenem zaslonu
-settings-users-change = Spremeni
-settings-users-password = Geslo
-settings-users-password-set = Nastavi geslo
 settings-users-administrator = Skrbnik
 settings-users-standard = Standardni račun
 settings-users-others = Drugi uporabniki tega računalnika
@@ -222,8 +217,6 @@ settings-region-formats-next-sign-in = { $sample }, od naslednje prijave
 settings-accounts-unavailable = Računi niso na voljo
     .description = Storitev za račune v tem računalniku ni nameščena
 settings-accounts-online = Spletni računi
-    .description = Vsak račun postane mapa v Cloud, datoteke pa se prenesejo, ko jih odprete.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud ali WebDAV
 
 ## Accounts: an account's row
 

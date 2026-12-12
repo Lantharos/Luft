@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Не удалось изменить часов�
 
 settings-users-picture = Изменить фото
 settings-users-picture-edit = Изменить
-settings-users-account = Ваша учётная запись
 settings-users-name = Имя
-settings-users-name-description = Показывается при входе и на экране блокировки
-settings-users-change = Изменить
-settings-users-password = Пароль
-settings-users-password-set = Задать пароль
 settings-users-administrator = Администратор
 settings-users-standard = Обычная учётная запись
 settings-users-others = Другие пользователи этого компьютера
@@ -222,8 +217,6 @@ settings-region-formats-next-sign-in = { $sample }, со следующего в
 settings-accounts-unavailable = Учётные записи недоступны
     .description = Служба учётных записей не установлена на этом компьютере
 settings-accounts-online = Сетевые учётные записи
-    .description = Каждая учётная запись становится папкой в Cloud, а файлы загружаются при открытии.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud или WebDAV
 
 ## Accounts: an account's row
 

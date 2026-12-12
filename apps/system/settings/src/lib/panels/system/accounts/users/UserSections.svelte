@@ -1,14 +1,16 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import Camera from '@luft/symbols/icons/camera';
-	import { Avatar, Dialog, ItemRow, Row, Section, TextField, tooltip } from '@luft/ui';
+	import { Dialog, TextField } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { Users } from '#lib/bindings.js';
-	import HeroCard from '#lib/components/HeroCard.svelte';
-	import FingerprintSection from './FingerprintSection.svelte';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import FingerprintCard from './FingerprintCard.svelte';
+	import OthersCard from './OthersCard.svelte';
 	import PasswordDialog from './PasswordDialog.svelte';
-	import SignInSection from './signIn/SignInSection.svelte';
-	import { accountType, choosePicture, displayName } from './api';
+	import ProfileHero from './ProfileHero.svelte';
+	import SignInCards from './signIn/SignInCards.svelte';
+	import { choosePicture } from './api';
 
 	let accounts = $state<Users | null>(null);
 	let version = $state(0);
@@ -54,45 +56,30 @@
 
 {#if accounts}
 	{@const me = accounts.me}
-	<HeroCard title={displayName(me)} detail={me.userName} status={accountType(me)}>
-		{#snippet leading()}
-			<button type="button" class="picture" aria-label={t('settings-users-picture')} {@attach tooltip(t('settings-users-picture'))} onclick={() => attempt(choosePicture)}>
-				<Avatar picture={me.picture} name={displayName(me)} size={52} {version} />
-				<span class="overlay">{t('settings-users-picture-edit')}</span>
-				<span class="puck"><Camera size={12} /></span>
-			</button>
-		{/snippet}
-	</HeroCard>
-
-	<Section title={t('settings-users-account')}>
-		<Row title={t('settings-users-name')} description={t('settings-users-name-description')}>
-			<span class="max-w-[220px] truncate">{me.realName}</span>
-			<button type="button" class="button" onclick={startRename}>{t('settings-users-change')}</button>
-		</Row>
-		<Row title={t('settings-users-password')}>
-			<button type="button" class="button" onclick={() => (changingPassword = true)}>{me.hasPassword ? t('settings-users-change') : t('settings-users-password-set')}</button>
-		</Row>
-	</Section>
+	<Dash>
+		<ProfileHero
+			{me}
+			{version}
+			alone={!accounts.others.length}
+			onpicture={() => attempt(choosePicture)}
+			onrename={startRename}
+			onpassword={() => (changingPassword = true)}
+		/>
+		{#if accounts.others.length}
+			<OthersCard others={accounts.others} {version} />
+		{/if}
+	</Dash>
 
 	{#if problem}
 		<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{problem}</p>
 	{/if}
 
-	<FingerprintSection />
-
-	<SignInSection />
-
-	{#if accounts.others.length}
-		<Section title={t('settings-users-others')}>
-			{#each accounts.others as user (user.userName)}
-				<ItemRow title={displayName(user)} description={accountType(user)}>
-					{#snippet leading()}
-						<Avatar picture={user.picture} name={displayName(user)} size={36} {version} />
-					{/snippet}
-				</ItemRow>
-			{/each}
-		</Section>
-	{/if}
+	<Group title={t('settings-users-sign-in')}>
+		<Dash>
+			<FingerprintCard />
+			<SignInCards />
+		</Dash>
+	</Group>
 {/if}
 
 {#if renaming}
@@ -108,51 +95,3 @@
 {#if changingPassword && accounts}
 	<PasswordDialog user={accounts.me} onclose={() => ((changingPassword = false), void load())} />
 {/if}
-
-<style>
-	.picture {
-		position: relative;
-		flex: none;
-		border-radius: var(--radius-pill);
-	}
-
-	.overlay {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		place-items: center;
-		border-radius: var(--radius-pill);
-		background: rgba(8, 8, 7, 0.5);
-		font-size: 11px;
-		font-weight: 600;
-		color: var(--text);
-		opacity: 0;
-		transition: opacity var(--motion-tap) var(--ease-decelerate);
-	}
-
-	.puck {
-		position: absolute;
-		right: -2px;
-		bottom: -2px;
-		display: grid;
-		height: 20px;
-		width: 20px;
-		place-items: center;
-		border: 2px solid var(--group);
-		border-radius: var(--radius-pill);
-		background: var(--control-hover);
-		color: var(--text);
-		transition: background-color var(--motion-tap) var(--ease-decelerate), color var(--motion-tap) var(--ease-decelerate);
-	}
-
-	.picture:hover .overlay,
-	.picture:focus-visible .overlay {
-		opacity: 1;
-	}
-
-	.picture:hover .puck,
-	.picture:focus-visible .puck {
-		background: var(--accent);
-		color: var(--accent-text);
-	}
-</style>

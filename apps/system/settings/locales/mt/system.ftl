@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Iż-żona tal-ħin ma setgħetx tinbidel.
 
 settings-users-picture = Ibdel l-istampa
 settings-users-picture-edit = Editja
-settings-users-account = Il-kont tiegħek
 settings-users-name = Isem
-settings-users-name-description = Jidher meta tidħol u fuq l-iskrin imsakkar
-settings-users-change = Ibdel
-settings-users-password = Password
-settings-users-password-set = Issettja password
 settings-users-administrator = Amministratur
 settings-users-standard = Kont standard
 settings-users-others = Persuni oħra fuq dan il-kompjuter
@@ -224,8 +219,6 @@ settings-region-formats-next-sign-in = { $sample }, mid-dħul li jmiss
 settings-accounts-unavailable = Il-kontijiet mhumiex disponibbli
     .description = Is-servizz tal-kontijiet mhuwiex installat f’dan il-kompjuter
 settings-accounts-online = Kontijiet online
-    .description = Kull kont isir folder f’Cloud, u l-fajls jitniżżlu meta tiftaħhom.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud jew WebDAV
 
 ## Accounts: an account's row
 

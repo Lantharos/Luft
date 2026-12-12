@@ -43,13 +43,7 @@ settings-datetime-zone-failed = The time zone couldn’t be changed.
 settings-users-picture = Change your picture
 # Shown over the account picture on hover
 settings-users-picture-edit = Edit
-settings-users-account = Your account
 settings-users-name = Name
-settings-users-name-description = Shown when you sign in and on the lock screen
-# Button, verb
-settings-users-change = Change
-settings-users-password = Password
-settings-users-password-set = Set password
 settings-users-administrator = Administrator
 settings-users-standard = Standard account
 settings-users-kiosk = Kiosk, managed by your organization
@@ -84,6 +78,7 @@ settings-users-password-dictionary-word = This is based on a dictionary word. Tr
 settings-users-password-too-simple = This is too simple. Make it longer or mix in more kinds of characters.
 settings-users-password-contains-name = This contains your name. Try something others couldn’t guess.
 settings-users-password-rejected = This password wasn’t accepted. Try a different one.
+settings-users-sign-in = Signing in
 settings-users-fingerprints = Fingerprints
 settings-users-fingerprint-add = Add a fingerprint
 settings-users-fingerprint-add-description = Sign in and unlock without typing your password
@@ -356,8 +351,6 @@ settings-accounts-refused = Accounts didn’t recognise Settings
     .description = Close Settings and open it again
 settings-accounts-failed = Accounts couldn’t be loaded
 settings-accounts-online = Online accounts
-    .description = Files from an account show in a folder in Cloud and download when you open them. Its calendars show beside the clock.
-settings-accounts-add-description = iCloud, Google, OneDrive, Dropbox, Nextcloud, WebDAV or CalDAV
 
 ## Accounts: an account's row
 

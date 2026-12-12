@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Tidszonen kunne ikke ændres.
 
 settings-users-picture = Skift dit billede
 settings-users-picture-edit = Rediger
-settings-users-account = Din konto
 settings-users-name = Navn
-settings-users-name-description = Vises, når du logger ind, og på låseskærmen
-settings-users-change = Skift
-settings-users-password = Adgangskode
-settings-users-password-set = Angiv adgangskode
 settings-users-administrator = Administrator
 settings-users-standard = Standardkonto
 settings-users-others = Andre personer på denne computer
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, fra næste login
 settings-accounts-unavailable = Konti er ikke tilgængelige
     .description = Kontotjenesten er ikke installeret på denne computer
 settings-accounts-online = Onlinekonti
-    .description = Hver konto bliver en mappe i Cloud, og filer hentes, når du åbner dem.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud eller WebDAV
 
 ## Accounts: an account's row
 

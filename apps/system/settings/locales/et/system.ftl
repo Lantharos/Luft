@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Ajavööndit ei õnnestunud muuta.
 
 settings-users-picture = Muuda pilti
 settings-users-picture-edit = Muuda
-settings-users-account = Sinu konto
 settings-users-name = Nimi
-settings-users-name-description = Kuvatakse sisselogimisel ja lukustuskuval
-settings-users-change = Muuda
-settings-users-password = Salasõna
-settings-users-password-set = Määra salasõna
 settings-users-administrator = Administraator
 settings-users-standard = Tavakonto
 settings-users-others = Teised selle arvuti kasutajad
@@ -220,8 +215,6 @@ settings-region-formats-next-sign-in = { $sample }, alates järgmisest sisselogi
 settings-accounts-unavailable = Kontod pole saadaval
     .description = Kontode teenust pole sellesse arvutisse installitud
 settings-accounts-online = Võrgukontod
-    .description = Igast kontost saab kaust Cloudis ja failid laaditakse alla, kui need avad.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud või WebDAV
 
 ## Accounts: an account's row
 

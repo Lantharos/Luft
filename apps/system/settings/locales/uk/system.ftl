@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Не вдалося змінити часови�
 
 settings-users-picture = Змінити фото
 settings-users-picture-edit = Змінити
-settings-users-account = Ваш обліковий запис
 settings-users-name = Ім’я
-settings-users-name-description = Показується під час входу й на екрані блокування
-settings-users-change = Змінити
-settings-users-password = Пароль
-settings-users-password-set = Встановити пароль
 settings-users-administrator = Адміністратор
 settings-users-standard = Звичайний обліковий запис
 settings-users-others = Інші користувачі цього комп’ютера
@@ -222,8 +217,6 @@ settings-region-formats-next-sign-in = { $sample }, з наступного вх
 settings-accounts-unavailable = Облікові записи недоступні
     .description = Службу облікових записів не встановлено на цьому комп’ютері
 settings-accounts-online = Онлайн-облікові записи
-    .description = Кожен обліковий запис стає текою в Cloud, а файли завантажуються, коли ви їх відкриваєте.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud або WebDAV
 
 ## Accounts: an account's row
 

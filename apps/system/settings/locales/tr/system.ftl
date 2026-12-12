@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Saat dilimi değiştirilemedi.
 
 settings-users-picture = Resminizi değiştirin
 settings-users-picture-edit = Düzenle
-settings-users-account = Hesabınız
 settings-users-name = Ad
-settings-users-name-description = Oturum açarken ve kilit ekranında gösterilir
-settings-users-change = Değiştir
-settings-users-password = Parola
-settings-users-password-set = Parola belirle
 settings-users-administrator = Yönetici
 settings-users-standard = Standart hesap
 settings-users-others = Bu bilgisayardaki diğer kişiler
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, bir sonraki oturum açmadan 
 settings-accounts-unavailable = Hesaplar kullanılamıyor
     .description = Hesaplar hizmeti bu bilgisayarda yüklü değil
 settings-accounts-online = Çevrimiçi hesaplar
-    .description = Her hesap Cloud içinde bir klasör olur ve dosyalar açtığınızda indirilir.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud ya da WebDAV
 
 ## Accounts: an account's row
 

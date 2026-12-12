@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Nepavyko pakeisti laiko juostos.
 
 settings-users-picture = Keisti nuotrauką
 settings-users-picture-edit = Redaguoti
-settings-users-account = Jūsų paskyra
 settings-users-name = Vardas
-settings-users-name-description = Rodomas prisijungiant ir užrakinimo ekrane
-settings-users-change = Keisti
-settings-users-password = Slaptažodis
-settings-users-password-set = Nustatyti slaptažodį
 settings-users-administrator = Administratorius
 settings-users-standard = Standartinė paskyra
 settings-users-others = Kiti šio kompiuterio naudotojai
@@ -222,8 +217,6 @@ settings-region-formats-next-sign-in = { $sample }, nuo kito prisijungimo
 settings-accounts-unavailable = Paskyros nepasiekiamos
     .description = Paskyrų tarnyba šiame kompiuteryje neįdiegta
 settings-accounts-online = Internetinės paskyros
-    .description = Kiekviena paskyra tampa aplanku Cloud, o failai atsisiunčiami, kai juos atidarote.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud arba WebDAV
 
 ## Accounts: an account's row
 

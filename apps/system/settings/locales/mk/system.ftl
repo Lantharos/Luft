@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Временската зона не може д
 
 settings-users-picture = Промени ја сликата
 settings-users-picture-edit = Уреди
-settings-users-account = Вашата сметка
 settings-users-name = Име
-settings-users-name-description = Се прикажува при најава и на заклучениот екран
-settings-users-change = Промени
-settings-users-password = Лозинка
-settings-users-password-set = Постави лозинка
 settings-users-administrator = Администратор
 settings-users-standard = Стандардна сметка
 settings-users-others = Други луѓе на овој компјутер
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, од следната нај
 settings-accounts-unavailable = Сметките не се достапни
     .description = Услугата за сметки не е инсталирана на овој компјутер
 settings-accounts-online = Онлајн сметки
-    .description = Секоја сметка станува папка во Cloud, а датотеките се преземаат кога ќе ги отворите.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud или WebDAV
 
 ## Accounts: an account's row
 

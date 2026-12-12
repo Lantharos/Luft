@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Nem sikerült módosítani az időzónát.
 
 settings-users-picture = Kép módosítása
 settings-users-picture-edit = Szerkesztés
-settings-users-account = Saját fiók
 settings-users-name = Név
-settings-users-name-description = Bejelentkezéskor és a zárolási képernyőn jelenik meg
-settings-users-change = Módosítás
-settings-users-password = Jelszó
-settings-users-password-set = Jelszó beállítása
 settings-users-administrator = Rendszergazda
 settings-users-standard = Normál fiók
 settings-users-others = Más felhasználók ezen a számítógépen
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, a következő bejelentkezés
 settings-accounts-unavailable = A fiókok nem érhetők el
     .description = A fiókszolgáltatás nincs telepítve ezen a számítógépen
 settings-accounts-online = Online fiókok
-    .description = Minden fiókból mappa lesz a Cloudban, a fájlok pedig megnyitáskor töltődnek le.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud vagy WebDAV
 
 ## Accounts: an account's row
 

@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Die Zeitzone konnte nicht geändert werden.
 
 settings-users-picture = Bild ändern
 settings-users-picture-edit = Bearbeiten
-settings-users-account = Dein Konto
 settings-users-name = Name
-settings-users-name-description = Wird bei der Anmeldung und auf dem Sperrbildschirm angezeigt
-settings-users-change = Ändern
-settings-users-password = Passwort
-settings-users-password-set = Passwort festlegen
 settings-users-administrator = Administrator
 settings-users-standard = Standardkonto
 settings-users-others = Andere Personen auf diesem Computer
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, ab der nächsten Anmeldung
 settings-accounts-unavailable = Konten sind nicht verfügbar
     .description = Der Kontodienst ist auf diesem Computer nicht installiert
 settings-accounts-online = Onlinekonten
-    .description = Jedes Konto wird zu einem Ordner in Cloud, und Dateien werden beim Öffnen geladen.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud oder WebDAV
 
 ## Accounts: an account's row
 

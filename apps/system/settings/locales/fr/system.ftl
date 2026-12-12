@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Impossible de modifier le fuseau horaire.
 
 settings-users-picture = Changer votre photo
 settings-users-picture-edit = Modifier
-settings-users-account = Votre compte
 settings-users-name = Nom
-settings-users-name-description = Affiché à la connexion et sur l’écran de verrouillage
-settings-users-change = Modifier
-settings-users-password = Mot de passe
-settings-users-password-set = Définir un mot de passe
 settings-users-administrator = Administrateur
 settings-users-standard = Compte standard
 settings-users-others = Autres personnes sur cet ordinateur
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, à partir de la prochaine co
 settings-accounts-unavailable = Comptes indisponibles
     .description = Le service de comptes n’est pas installé sur cet ordinateur
 settings-accounts-online = Comptes en ligne
-    .description = Chaque compte devient un dossier dans Cloud, et les fichiers se téléchargent à l’ouverture.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud ou WebDAV
 
 ## Accounts: an account's row
 

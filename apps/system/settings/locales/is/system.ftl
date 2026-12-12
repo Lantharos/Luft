@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Ekki tókst að breyta tímabeltinu.
 
 settings-users-picture = Skipta um mynd
 settings-users-picture-edit = Breyta
-settings-users-account = Aðgangurinn þinn
 settings-users-name = Nafn
-settings-users-name-description = Sýnt við innskráningu og á læsiskjánum
-settings-users-change = Breyta
-settings-users-password = Lykilorð
-settings-users-password-set = Setja lykilorð
 settings-users-administrator = Stjórnandi
 settings-users-standard = Venjulegur aðgangur
 settings-users-others = Annað fólk á þessari tölvu
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, frá næstu innskráningu
 settings-accounts-unavailable = Aðgangar eru ekki í boði
     .description = Aðgangaþjónustan er ekki uppsett á þessari tölvu
 settings-accounts-online = Netaðgangar
-    .description = Hver aðgangur verður mappa í Cloud og skrár sækjast þegar þú opnar þær.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud eða WebDAV
 
 ## Accounts: an account's row
 

@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Časové pásmo se nepodařilo změnit.
 
 settings-users-picture = Změnit obrázek
 settings-users-picture-edit = Upravit
-settings-users-account = Váš účet
 settings-users-name = Jméno
-settings-users-name-description = Zobrazuje se při přihlášení a na zamykací obrazovce
-settings-users-change = Změnit
-settings-users-password = Heslo
-settings-users-password-set = Nastavit heslo
 settings-users-administrator = Správce
 settings-users-standard = Standardní účet
 settings-users-others = Další lidé na tomto počítači
@@ -222,8 +217,6 @@ settings-region-formats-next-sign-in = { $sample }, od příštího přihlášen
 settings-accounts-unavailable = Účty nejsou k dispozici
     .description = Služba účtů není v tomto počítači nainstalovaná
 settings-accounts-online = Online účty
-    .description = Každý účet se stane složkou v Cloud a soubory se stáhnou, když je otevřete.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud nebo WebDAV
 
 ## Accounts: an account's row
 

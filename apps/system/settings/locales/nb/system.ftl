@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Kunne ikke endre tidssonen.
 
 settings-users-picture = Endre bildet ditt
 settings-users-picture-edit = Rediger
-settings-users-account = Kontoen din
 settings-users-name = Navn
-settings-users-name-description = Vises når du logger inn og på låseskjermen
-settings-users-change = Endre
-settings-users-password = Passord
-settings-users-password-set = Angi passord
 settings-users-administrator = Administrator
 settings-users-standard = Standardkonto
 settings-users-others = Andre personer på denne datamaskinen
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, fra neste pålogging
 settings-accounts-unavailable = Kontoer er ikke tilgjengelige
     .description = Kontotjenesten er ikke installert på denne datamaskinen
 settings-accounts-online = Nettkontoer
-    .description = Hver konto blir en mappe i Cloud, og filer lastes ned når du åpner dem.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud eller WebDAV
 
 ## Accounts: an account's row
 

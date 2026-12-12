@@ -36,12 +36,7 @@ settings-datetime-zone-failed = De tijdzone kon niet worden gewijzigd.
 
 settings-users-picture = Je afbeelding wijzigen
 settings-users-picture-edit = Bewerken
-settings-users-account = Je account
 settings-users-name = Naam
-settings-users-name-description = Getoond bij het aanmelden en op het vergrendelscherm
-settings-users-change = Wijzigen
-settings-users-password = Wachtwoord
-settings-users-password-set = Wachtwoord instellen
 settings-users-administrator = Beheerder
 settings-users-standard = Standaardaccount
 settings-users-others = Andere personen op deze computer
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, vanaf de volgende aanmelding
 settings-accounts-unavailable = Accounts zijn niet beschikbaar
     .description = De accountservice is niet geïnstalleerd op deze computer
 settings-accounts-online = Onlineaccounts
-    .description = Elk account wordt een map in Cloud, en bestanden worden gedownload als je ze opent.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud of WebDAV
 
 ## Accounts: an account's row
 

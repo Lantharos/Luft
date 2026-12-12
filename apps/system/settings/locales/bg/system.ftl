@@ -36,12 +36,7 @@ settings-datetime-zone-failed = Часовата зона не можа да б�
 
 settings-users-picture = Смяна на снимката
 settings-users-picture-edit = Редактирай
-settings-users-account = Вашият акаунт
 settings-users-name = Име
-settings-users-name-description = Показва се при вход и на заключения екран
-settings-users-change = Промени
-settings-users-password = Парола
-settings-users-password-set = Задай парола
 settings-users-administrator = Администратор
 settings-users-standard = Стандартен акаунт
 settings-users-others = Други хора на този компютър
@@ -218,8 +213,6 @@ settings-region-formats-next-sign-in = { $sample }, от следващия вх
 settings-accounts-unavailable = Акаунтите не са налични
     .description = Услугата за акаунти не е инсталирана на този компютър
 settings-accounts-online = Онлайн акаунти
-    .description = Всеки акаунт става папка в Cloud, а файловете се изтеглят, когато ги отворите.
-settings-accounts-add-description = iCloud Drive, OneDrive, Dropbox, Nextcloud или WebDAV
 
 ## Accounts: an account's row
 

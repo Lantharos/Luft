@@ -411,7 +411,7 @@ settings-accounts-provider-onedrive = A personal, work or school Microsoft accou
 settings-accounts-provider-dropbox = A Dropbox account, in your browser
 settings-accounts-provider-nextcloud = Your own or your organization’s server
 settings-accounts-provider-webdav = Any server that speaks WebDAV
-settings-accounts-provider-google = Google Calendar, in your browser
+settings-accounts-provider-google = Google Drive and Calendar, in your browser
 settings-accounts-provider-caldav = Any calendar server, such as Fastmail or your own
 
 ## Accounts: signing in

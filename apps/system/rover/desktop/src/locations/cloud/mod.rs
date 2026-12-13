@@ -1,3 +1,8 @@
+mod documents;
+mod signin;
+
+pub use signin::SignInStep;
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::pin::pin;
@@ -12,7 +17,8 @@ use sabine::SabineWindow;
 use serde::Deserialize;
 use specta::Type;
 
-use crate::app::events::CLOUD_CHANGED;
+use crate::app::events::{CLOUD_CHANGED, DIRECTORY_CHANGED};
+use crate::files::watch::DirectoryChanged;
 
 const ADD_ACCOUNT: &str = "kestrel-settings:accounts/add";
 
@@ -67,8 +73,16 @@ async fn watch(events: Events) {
     };
     let mut signals = pin!(signals);
     while let Some(signal) = signals.next().await {
-        if matches!(signal, Signal::Drives | Signal::Accounts) {
-            events.emit(CLOUD_CHANGED, ());
+        match signal {
+            Signal::Drives | Signal::Accounts => {
+                events.emit(CLOUD_CHANGED, ());
+            }
+            Signal::Folders(folders) => {
+                for folder in folders {
+                    events.emit(DIRECTORY_CHANGED, DirectoryChanged::reload(folder));
+                }
+            }
+            Signal::Step { session, step } => signin::announce(&events, session, step),
         }
     }
 }
@@ -84,6 +98,7 @@ async fn open_in_browser(Handoff { path, token }: Handoff) -> Result<(), String>
 }
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
+    let window = signin::register(documents::register(window));
     window
         .with_async("cloud_drives", events, drives)
         .command_async("cloud_states", states)

@@ -2,6 +2,7 @@ import { appWindow } from '@lantharos/sabine';
 import { basename, isInside, join, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import { dialogs } from '#lib/features/dialogs.svelte.js';
+import * as documents from '#lib/features/documents.js';
 import { offeredFiles, offerFiles } from './clipboard';
 import type { FileManager } from './manager.svelte';
 
@@ -86,8 +87,11 @@ export class FileActions {
 		});
 	};
 
-	trash = async (all: string[]) => {
+	trash = async (chosen: string[]) => {
 		const manager = this.#manager;
+		const googleDocuments = chosen.filter(manager.cloud.documentAt);
+		if (googleDocuments.length > 0) void documents.trash(manager, googleDocuments);
+		const all = chosen.filter((path) => !manager.cloud.documentAt(path));
 		const withoutTrash = all.filter((path) => manager.cloud.holding(path));
 		if (withoutTrash.length > 0) dialogs.deleteItems(withoutTrash);
 		const paths = all.filter((path) => !withoutTrash.includes(path));

@@ -6,7 +6,7 @@ use anyhow::{Result, bail};
 use luft_accounts::types::{DriveState, Provider, Service};
 use serde_json::{Map, Value, json};
 
-use super::{remote, union, union_name, upkeep};
+use super::{google, remote, remotes, union, union_name, upkeep};
 use crate::hub::Hub;
 use crate::notify::SETTINGS;
 use crate::providers::{self, trouble};
@@ -68,6 +68,8 @@ async fn install(hub: &Hub, record: &Record, secret: &Secret) -> Result<()> {
     let kind = providers::backend(record.provider);
     if record.provider == Provider::Icloud {
         install_signed_in_apple_account(hub, record, kind, &mut parameters).await?;
+    } else if record.provider == Provider::Google {
+        install_google_drive(hub, record, kind, parameters).await?;
     } else {
         hub.rclone
             .configure(
@@ -92,6 +94,48 @@ async fn install(hub: &Hub, record: &Record, secret: &Secret) -> Result<()> {
             "union",
             union_parameters,
             json!({"nonInteractive": true}),
+        )
+        .await?;
+    Ok(())
+}
+
+async fn install_google_drive(
+    hub: &Hub,
+    record: &Record,
+    kind: &str,
+    parameters: Map<String, Value>,
+) -> Result<()> {
+    let options = json!({"obscure": true, "nonInteractive": true});
+    hub.rclone
+        .configure(
+            &google::drive_remote(&record.id),
+            kind,
+            parameters,
+            options.clone(),
+        )
+        .await?;
+    let shared = google::prepare(hub, record).await?;
+    let combine = |upstreams: String| {
+        let mut parameters = Map::new();
+        parameters.insert("upstreams".into(), Value::String(upstreams));
+        parameters
+    };
+    if !shared.is_empty() {
+        hub.rclone
+            .configure(
+                &google::shared_drives_remote(&record.id),
+                "combine",
+                combine(google::shared_upstreams(&record.id, &shared)),
+                options.clone(),
+            )
+            .await?;
+    }
+    hub.rclone
+        .configure(
+            &record.id,
+            "combine",
+            combine(google::upstreams(&record.id, &shared)),
+            options,
         )
         .await?;
     Ok(())
@@ -243,9 +287,10 @@ pub async fn detach(hub: &Hub, record: &Record) {
     let lock = hub.drives.lock(&record.id);
     let _detaching = lock.lock().await;
     release(hub, &record.id).await;
-    for name in [union_name(&record.id), record.id.clone()] {
+    for name in remotes(record) {
         let _ = hub.rclone.forget_remote(&name).await;
     }
+    hub.google.forget(&record.id);
     remove_empty(&hub.paths.cloud.join(&record.name));
     hub.drives.forget(&record.id);
 }

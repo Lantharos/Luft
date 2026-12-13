@@ -42,7 +42,7 @@ export function entryProps(entry: FileEntry, { manager, drag, view, chooser }: E
 		role: 'option',
 		'aria-selected': manager.selection.has(entry.path),
 		'data-entry-path': entry.path,
-		draggable: !chooser && !renaming,
+		draggable: !chooser && !renaming && !manager.cloud.documentAt(entry.path),
 		onclick: (event: MouseEvent) => select(entry, event),
 		ondblclick: () => (chooser ? chooser.open(entry) : manager.openEntry(entry)),
 		onauxclick: (event: MouseEvent) => {

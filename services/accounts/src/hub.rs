@@ -6,12 +6,13 @@ use zbus::object_server::SignalEmitter;
 use zbus::{Connection, ObjectPath};
 
 use crate::bus::{Accounts, Files};
-use crate::calendars::Tokens;
 use crate::conditions::Conditions;
 use crate::drives::Drives;
+use crate::drives::google::Google;
 use crate::lifetime;
 use crate::notify::Notifier;
 use crate::paths::Paths;
+use crate::providers::tokens::Tokens;
 use crate::rclone::Rclone;
 use crate::signin::SignIns;
 use crate::store::{Keyring, Records};
@@ -24,6 +25,7 @@ pub struct Hub {
     pub keyring: Keyring,
     pub rclone: Rclone,
     pub drives: Drives,
+    pub google: Google,
     pub signins: SignIns,
     pub tokens: Tokens,
     pub notifier: Notifier,
@@ -52,6 +54,7 @@ impl Hub {
             paths: parts.paths,
             rclone: parts.rclone,
             drives: parts.drives,
+            google: Google::default(),
             signins: SignIns::default(),
             tokens: Tokens::default(),
             conditions: parts.conditions,
@@ -87,6 +90,13 @@ impl Hub {
         announced(
             "DrivesChanged",
             Files::drives_changed(&self.emitter()).await,
+        );
+    }
+
+    pub async fn folders_changed(&self, folders: Vec<String>) {
+        announced(
+            "FoldersChanged",
+            Files::folders_changed(&self.emitter(), folders).await,
         );
     }
 

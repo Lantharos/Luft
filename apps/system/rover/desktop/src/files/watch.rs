@@ -28,6 +28,15 @@ pub struct DirectoryChanged {
     changes: Option<Changes>,
 }
 
+impl DirectoryChanged {
+    pub fn reload(path: String) -> Self {
+        Self {
+            path,
+            changes: None,
+        }
+    }
+}
+
 #[derive(Default, Serialize, Type)]
 pub struct Changes {
     present: Vec<FileEntry>,

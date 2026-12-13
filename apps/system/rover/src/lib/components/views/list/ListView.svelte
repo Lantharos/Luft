@@ -12,7 +12,7 @@
 	import { entryClasses, entryContext, entryProps } from '#lib/file-manager/view/entry-props.js';
 	import { ListColumns } from '#lib/file-manager/view/list-columns.svelte.js';
 	import { EntrySurface, isGroupRow } from '#lib/file-manager/view/surface.svelte.js';
-	import { fileKind, kindLabel } from '#lib/utils/kinds.js';
+	import { fileKind, googleDocument, kindLabel } from '#lib/utils/kinds.js';
 	import EntryName from '../EntryName.svelte';
 	import ColumnsMenu from './ColumnsMenu.svelte';
 	import ListHeader from './ListHeader.svelte';
@@ -42,7 +42,7 @@
 	}
 
 	function size(entry: FileEntry) {
-		if (!entry.isDir) return bytes(entry.size);
+		if (!entry.isDir) return googleDocument(entry) ? '' : bytes(entry.size);
 		const count = entry.path === DRAFT_PATH ? null : folderCounts.count(entry);
 		return count === null ? '' : t('rover-list-items', { count });
 	}

@@ -47,6 +47,7 @@
 	import * as sidebar from '#lib/file-manager/places/sidebar.js';
 	import type { ViewState } from '#lib/file-manager/view/view-state.svelte.js';
 	import type { VcsState } from '#lib/vcs/state.svelte.js';
+	import DocumentMenu from '../cloud/DocumentMenu.svelte';
 	import SymbolicIcon from './SymbolicIcon.svelte';
 
 	interface Props {
@@ -59,6 +60,7 @@
 	let { menu, manager, view, vcs }: Props = $props();
 
 	let target = $derived(menu.target);
+	let googleDocument = $derived(target ? manager.cloud.documentAt(target.path) : undefined);
 	let inSidebar = $derived(Boolean(target && sidebar.contains(target.path, manager.userDirs)));
 	let offersVcs = $derived(Boolean(vcs.project && (!target || target.isDir || vcs.statusFor(target.path, false))));
 	let targets = $derived(target ? tools.targetsOf(manager, target) : []);
@@ -145,7 +147,9 @@
 {/snippet}
 
 <ContextMenu at={menu} onclose={close}>
-	{#if target}
+	{#if target && googleDocument}
+		<DocumentMenu {manager} entry={target} document={googleDocument} onclose={close} />
+	{:else if target}
 		{@render item(ExternalLink, t('rover-open'), () => manager.openEntry(target))}
 		{#if target.isDir}
 			{@render item(Plus, t('rover-menu-open-in-tab'), () => manager.openTab(target.path))}

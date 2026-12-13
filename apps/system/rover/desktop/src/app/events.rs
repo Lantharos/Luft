@@ -8,6 +8,7 @@ use crate::files::operations::Operation;
 use crate::files::watch::DirectoryChanged;
 use crate::history::HistoryState;
 use crate::integration::file_actions::FileAction;
+use crate::locations::cloud::SignInStep;
 use crate::locations::network::NetworkAsk;
 use crate::search::SearchUpdate;
 
@@ -23,6 +24,7 @@ pub const FOLDER_COUNTS: BridgeEvent<CountBatch> = BridgeEvent::new("rover.count
 pub const NETWORK_CHANGED: BridgeEvent<()> = BridgeEvent::new("rover.network");
 pub const NETWORK_ASK: BridgeEvent<NetworkAsk> = BridgeEvent::new("rover.network.ask");
 pub const CLOUD_CHANGED: BridgeEvent<()> = BridgeEvent::new("rover.cloud");
+pub const CLOUD_SIGN_IN: BridgeEvent<SignInStep> = BridgeEvent::new("rover.cloud.signIn");
 pub const CLOSE_ASKED: BridgeEvent<()> = BridgeEvent::new("rover.closeAsked");
 pub const ENCRYPTION_TOUCH: BridgeEvent<u8> = BridgeEvent::new("rover.encryption.touch");
 pub const FILE_ACTIONS_CHANGED: BridgeEvent<Vec<FileAction>> =
@@ -42,6 +44,7 @@ pub fn declare(window: SabineWindow) -> SabineWindow {
         .bridge_event(&NETWORK_CHANGED)
         .bridge_event(&NETWORK_ASK)
         .bridge_event(&CLOUD_CHANGED)
+        .bridge_event(&CLOUD_SIGN_IN)
         .bridge_event(&FILE_ACTIONS_CHANGED)
         .bridge_event(&CLOSE_ASKED)
         .bridge_event(&ENCRYPTION_TOUCH)

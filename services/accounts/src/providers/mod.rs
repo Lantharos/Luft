@@ -1,9 +1,11 @@
 pub mod apps;
 pub mod caldav;
 pub mod dropbox;
+pub mod google;
 pub mod nextcloud;
 pub mod oauth;
 pub mod onedrive;
+pub mod tokens;
 pub mod trouble;
 
 use std::sync::LazyLock;
@@ -33,7 +35,8 @@ pub fn backend(provider: Provider) -> &'static str {
         Provider::Dropbox => "dropbox",
         Provider::Icloud => "iclouddrive",
         Provider::Nextcloud | Provider::Webdav => "webdav",
-        Provider::Google | Provider::Caldav => unreachable!("calendar accounts have no drive"),
+        Provider::Google => "drive",
+        Provider::Caldav => unreachable!("calendar accounts have no drive"),
     }
 }
 
@@ -50,8 +53,13 @@ pub fn parameters(record: &Record, secret: &Secret) -> Map<String, Value> {
     let app = match record.provider {
         Provider::Onedrive => Some(&apps::ONEDRIVE),
         Provider::Dropbox => Some(&apps::DROPBOX),
+        Provider::Google => Some(&apps::GOOGLE),
         _ => None,
     };
+    if record.provider == Provider::Google {
+        parameters.insert("scope".into(), "drive".into());
+        parameters.insert("skip_gdocs".into(), "true".into());
+    }
     if let Some(app) = app {
         parameters.insert("client_id".into(), app.client_id.into());
         if let Some(secret) = app.client_secret {

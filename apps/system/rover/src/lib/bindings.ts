@@ -33,11 +33,22 @@ export const commands = {
 	cloudAddAccount: (params: {
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("cloud_add_account", params, options),
+	cloudCancelSignIn: (params: {
+		session: string,
+	}, options?: CallOptions) => invoke<null>("cloud_cancel_sign_in", params, options),
 	cloudDismissConflict: (params: {
 		account: string,
 		copy: string,
 	}, options?: CallOptions) => invoke<null>("cloud_dismiss_conflict", params, options),
+	cloudDocuments: (params: {
+		path: string,
+	}, options?: CallOptions) => invoke<Document[]>("cloud_documents", params, options),
 	cloudDrives: (options?: CallOptions) => invoke<Drive[]>("cloud_drives", {}, options),
+	cloudExportDocument: (params: {
+		path: string,
+		format: ExportFormat,
+		folder: string,
+	}, options?: CallOptions) => invoke<string>("cloud_export_document", params, options),
 	cloudFree: (params: {
 		paths: string[],
 	}, options?: CallOptions) => invoke<null>("cloud_free", params, options),
@@ -48,12 +59,27 @@ export const commands = {
 		path: string,
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("cloud_open_in_browser", params, options),
+	cloudOpenSignInPage: (params: {
+		url: string,
+		token?: string | null,
+	}, options?: CallOptions) => invoke<null>("cloud_open_sign_in_page", params, options),
+	cloudRenameDocument: (params: {
+		path: string,
+		name: string,
+	}, options?: CallOptions) => invoke<null>("cloud_rename_document", params, options),
 	cloudShareLink: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<string>("cloud_share_link", params, options),
+	cloudSignInStep: (params: {
+		session: string,
+	}, options?: CallOptions) => invoke<Step>("cloud_sign_in_step", params, options),
+	cloudSignInToGoogle: (options?: CallOptions) => invoke<string>("cloud_sign_in_to_google", {}, options),
 	cloudStates: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<{ [key in string]: FileState }>("cloud_states", params, options),
+	cloudTrashDocument: (params: {
+		path: string,
+	}, options?: CallOptions) => invoke<null>("cloud_trash_document", params, options),
 	compressItems: (params: {
 		paths: string[],
 		destination: string,
@@ -341,6 +367,7 @@ export const events = {
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
 	roverCloseAsked: (callback: (payload: null) => void) => listen<null>("rover.closeAsked", callback),
 	roverCloud: (callback: (payload: null) => void) => listen<null>("rover.cloud", callback),
+	roverCloudSignIn: (callback: (payload: SignInStep) => void) => listen<SignInStep>("rover.cloud.signIn", callback),
 	roverCounts: (callback: (payload: CountBatch) => void) => listen<CountBatch>("rover.counts", callback),
 	roverDirectory: (callback: (payload: DirectoryChanged) => void) => listen<DirectoryChanged>("rover.directory", callback),
 	roverDrives: (callback: (payload: null) => void) => listen<null>("rover.drives", callback),
@@ -461,6 +488,26 @@ export type DirectoryContents = {
 	writable: boolean,
 };
 
+/**
+ *  A Google Docs, Sheets or Slides file, or another one that only opens on
+ *  the web. They have no file in the drive's folder, so they're listed apart.
+ */
+export type Document = {
+	name: string,
+	kind: DocumentKind,
+	/**  Seconds since the Unix epoch. */
+	modified: number,
+	link: string,
+	/**  What it can be downloaded as. */
+	formats: ExportFormat[],
+};
+
+/**
+ *  What a Google document is, which decides how it opens and what it can be
+ *  downloaded as.
+ */
+export type DocumentKind = "document" | "spreadsheet" | "presentation" | "drawing" | "form" | "other";
+
 export type Drive = {
 	account: string,
 	provider: Provider,
@@ -489,6 +536,8 @@ export type DriveInfo = {
 };
 
 export type DriveState = "connecting" | "ready" | "offline" | "signInAgain" | "problem";
+
+export type ExportFormat = "office" | "openDocument" | "pdf" | "csv" | "png" | "svg";
 
 export type FileAction = {
 	id: string,
@@ -663,6 +712,11 @@ export type PasswordChange = { kind: "keep" } | { kind: "set"; password: string 
 
 export type Pause = "metered" | "battery";
 
+export type Phone = {
+	id: string,
+	number: string,
+};
+
 export type PinnedItem = {
 	name: string,
 	path: string,
@@ -777,7 +831,14 @@ export type SidebarEntry = { kind: "place"; place: Place } | {
 	kind: "pinned",
 } & PinnedItem;
 
+export type SignInStep = {
+	session: string,
+	step: Step,
+};
+
 export type SortBy = "name" | "size" | "date" | "type";
+
+export type Step = { step: "working" } | { step: "browser"; url: string } | { step: "code"; prompt: string; texted: boolean } | { step: "phones"; phones: Phone[] } | { step: "approve" } | { step: "done"; account: string } | { step: "failed"; message: string };
 
 export type ThumbnailBatch = {
 	items: Ready[],

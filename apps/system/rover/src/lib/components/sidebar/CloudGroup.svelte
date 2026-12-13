@@ -3,13 +3,15 @@
 	import Cloud from '@luft/symbols/icons/cloud';
 	import CloudOff from '@luft/symbols/icons/cloud-off';
 	import Pause from '@luft/symbols/icons/pause';
+	import Ellipsis from '@luft/symbols/icons/ellipsis';
 	import Plus from '@luft/symbols/icons/plus';
 	import RefreshCw from '@luft/symbols/icons/refresh-cw';
 	import { t } from '@luft/i18n';
-	import { isInside, tooltip } from '@luft/ui';
+	import { ContextMenu, isInside, MenuItem, MenuSeparator, tooltip } from '@luft/ui';
 	import type { Component } from 'svelte';
 	import type { Drive } from '#lib/bindings.js';
 	import * as api from '#lib/bridge/index.js';
+	import { googleSignIn } from '#lib/features/google-sign-in.svelte.js';
 	import type { DragController } from '#lib/file-manager/drag/controller.svelte.js';
 	import { dropKey } from '#lib/file-manager/drag/drop-targets.js';
 	import type { FileManager } from '#lib/file-manager/manager.svelte.js';
@@ -31,8 +33,16 @@
 		return null;
 	}
 
-	function add() {
-		api.addCloudAccount().catch(manager.notify);
+	let adder = $state<{ x: number; y: number } | null>(null);
+
+	function openAdder(event: MouseEvent) {
+		const button = (event.currentTarget as HTMLElement).getBoundingClientRect();
+		adder = { x: button.left, y: button.bottom + 4 };
+	}
+
+	function choose(action: () => unknown) {
+		adder = null;
+		void action();
 	}
 </script>
 
@@ -40,12 +50,25 @@
 	<div class="sidebar-heading">
 		<span>{t('rover-cloud-heading')}</span>
 		{#if adding}
-			<button class="sidebar-item__action" type="button" aria-label={t('rover-cloud-add-account')} onclick={add} {@attach tooltip(t('rover-cloud-add-account-short'))}>
+			<button class="sidebar-item__action" type="button" aria-label={t('rover-cloud-add-account')} onclick={openAdder} {@attach tooltip(t('rover-cloud-add-account-short'))}>
 
 				<Plus size={15} />
 			</button>
 		{/if}
 	</div>
+	{#if adder}
+		<ContextMenu at={adder} onclose={() => (adder = null)}>
+			<MenuItem onclick={() => choose(() => googleSignIn.start(manager))}>
+				<Cloud size={16} />
+				<span>{t('rover-cloud-add-google')}</span>
+			</MenuItem>
+			<MenuSeparator />
+			<MenuItem onclick={() => choose(() => api.addCloudAccount().catch(manager.notify))}>
+				<Ellipsis size={16} />
+				<span>{t('rover-cloud-add-other')}</span>
+			</MenuItem>
+		</ContextMenu>
+	{/if}
 	{#each manager.cloud.drives as drive (drive.account)}
 		{@const key = dropKey('sidebar', drive.path)}
 		{@const status = mark(drive)}

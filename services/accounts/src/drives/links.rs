@@ -5,7 +5,7 @@ use luft_accounts::types::Provider;
 use serde_json::Value;
 use zeroize::Zeroizing;
 
-use super::{locate, remote};
+use super::{google, locate, remote};
 use crate::hub::Hub;
 use crate::providers::{dropbox, nextcloud, onedrive, trouble};
 use crate::store::{Record, Secret};
@@ -30,7 +30,8 @@ pub async fn share_link(hub: &Hub, path: &Path) -> Result<String> {
             })
             .await?
         }
-        Provider::Icloud | Provider::Webdav | Provider::Google | Provider::Caldav => {
+        Provider::Google => google::share(hub, record, &relative).await,
+        Provider::Icloud | Provider::Webdav | Provider::Caldav => {
             bail!("{} doesn't make share links", record.provider.name())
         }
     };
@@ -58,7 +59,8 @@ pub async fn web_address(hub: &Hub, path: &Path) -> Result<String> {
                 .context("This account has no server")?;
             Ok(nextcloud::web_address(server, &relative, folder))
         }
-        Provider::Icloud | Provider::Webdav | Provider::Google | Provider::Caldav => {
+        Provider::Google => google::link(hub, record, &relative).await,
+        Provider::Icloud | Provider::Webdav | Provider::Caldav => {
             bail!("{} has no page for this", record.provider.name())
         }
     }

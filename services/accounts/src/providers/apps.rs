@@ -1,5 +1,6 @@
 use std::sync::LazyLock;
 
+use luft_accounts::types::{Provider, Service};
 use serde::Deserialize;
 
 pub const REDIRECT: &str = "http://localhost:53682/";
@@ -62,9 +63,31 @@ pub static GOOGLE: LazyLock<App> = LazyLock::new(|| App {
     client_secret: REGISTERED.google.client_secret.as_deref(),
     authorize: "https://accounts.google.com/o/oauth2/v2/auth",
     token: "https://oauth2.googleapis.com/token",
-    scope: "openid email https://www.googleapis.com/auth/calendar",
+    scope: "openid email",
     extra: &[("access_type", "offline"), ("prompt", "consent")],
 });
+
+const GOOGLE_SCOPES: [(Service, &str); 2] = [
+    (Service::Files, "https://www.googleapis.com/auth/drive"),
+    (
+        Service::Calendars,
+        "https://www.googleapis.com/auth/calendar",
+    ),
+];
+
+/// What signing in asks for: Google only asks for what the account is used for.
+pub fn scope(provider: Provider, app: &App, services: &[Service]) -> String {
+    let mut scope = app.scope.to_owned();
+    if provider == Provider::Google {
+        for (service, wanted) in GOOGLE_SCOPES {
+            if services.contains(&service) {
+                scope.push(' ');
+                scope.push_str(wanted);
+            }
+        }
+    }
+    scope
+}
 
 impl App {
     /// Whether Luft is registered with the service, which only its owner can do.

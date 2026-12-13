@@ -25,7 +25,27 @@
       <arg name="account" type="s" direction="in"/>
       <arg name="copy" type="s" direction="in"/>
     </method>
+    <method name="Documents">
+      <arg name="folder" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="ExportDocument">
+      <arg name="path" type="s" direction="in"/>
+      <arg name="format" type="s" direction="in"/>
+      <arg name="folder" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="RenameDocument">
+      <arg name="path" type="s" direction="in"/>
+      <arg name="name" type="s" direction="in"/>
+    </method>
+    <method name="TrashDocument">
+      <arg name="path" type="s" direction="in"/>
+    </method>
     <signal name="DrivesChanged">
+    </signal>
+    <signal name="FoldersChanged">
+      <arg name="folders" type="as"/>
     </signal>
   </interface>
 </node>

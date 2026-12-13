@@ -145,6 +145,7 @@ async fn watch(events: Events) {
             Signal::Step { session, step } => {
                 events.emit(STEP, StepUpdate { session, step });
             }
+            Signal::Folders(_) => {}
         }
     }
 }

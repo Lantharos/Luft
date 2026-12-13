@@ -4,6 +4,7 @@ import { appearance, basename, errorText, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import type { AppState, Changes, DriveInfo, FileEntry, GroupBy, Operation, SortBy, TrashContents, UserDirs, ViewMode } from '#lib/bindings.js';
 import * as api from '#lib/bridge/index.js';
+import * as documents from '#lib/features/documents.js';
 import * as encryption from '#lib/features/encryption.svelte.js';
 import { folderLooks } from '#lib/features/looks/looks.svelte.js';
 import { FileActionsState } from '#lib/features/fileActions.svelte.js';
@@ -82,10 +83,11 @@ export class FileManager {
 	arrival = $state.raw<Arrival | null>(null);
 
 	grouping = $derived(this.view === 'recent' || this.viewMode === 'list' ? settings.value.groupBy : 'none');
+	#listed = $derived(this.view === 'home' && this.cloud.documentEntries.length > 0 ? [...this.entries, ...this.cloud.documentEntries] : this.entries);
 	#grouped = $derived(
 		groupEntries(
 			visibleEntries(
-				this.view === 'recent' ? this.entries : sortedEntries(this.entries, settings.value.sortBy, settings.value.sortAsc),
+				this.view === 'recent' ? this.entries : sortedEntries(this.#listed, settings.value.sortBy, settings.value.sortAsc),
 				this.searchQuery,
 				this.entryFilter
 			),
@@ -393,6 +395,7 @@ export class FileManager {
 	openEntry = (entry: Pick<FileEntry, 'path' | 'isDir'> | FileEntry) => {
 		if ('locked' in entry && (entry.locked === 'file' || entry.locked === 'vault')) void encryption.open(this, entry);
 		else if (entry.isDir) void this.navigate(entry.path);
+		else if (this.cloud.documentAt(entry.path)) void documents.open(this, entry.path);
 		else if (this.cloud.unreachable(entry.path)) this.notify(t('rover-cloud-unreachable'));
 		else void this.openFile(entry.path);
 	};
@@ -487,6 +490,12 @@ export class FileManager {
 		const name = draft?.value.trim();
 		if (!draft || !name || name === (draft.originalName ?? defaultName(draft.itemType))) return this.cancelDraft();
 		try {
+			if (draft.mode === 'rename' && this.cloud.documentAt(draft.targetPath!)) {
+				await documents.rename(draft.targetPath!, name);
+				this.draft = null;
+				await this.refreshListing(this.currentPath);
+				return this.selectOnly(`${parent(draft.targetPath!)}/${name}`);
+			}
 			const entry =
 				draft.mode === 'rename'
 					? await commands.renameItem({ path: draft.targetPath!, newName: name })

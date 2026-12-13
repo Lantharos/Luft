@@ -28,6 +28,49 @@ rover-cloud-offline = Offline
 rover-cloud-offline-kept = Offline, showing what’s kept on this device
 rover-cloud-connecting = Connecting
 rover-cloud-not-connected = Not connected
+
+## Google Docs, Sheets and Slides in Google Drive
+
+# Opens a Google document on its website. Docs, Sheets, Slides, Drawings and Forms are product names.
+rover-document-open = { $kind ->
+    [document] Open in Docs
+    [spreadsheet] Open in Sheets
+    [presentation] Open in Slides
+    [drawing] Open in Drawings
+    [form] Open in Forms
+   *[other] Open in browser
+}
+rover-document-save-as = Download as
+# What a Google document can be downloaded as. Word, Excel and PowerPoint are product names.
+rover-document-format = { $format ->
+    [office] { $kind ->
+        [spreadsheet] Excel (.xlsx)
+        [presentation] PowerPoint (.pptx)
+       *[document] Word (.docx)
+    }
+    [openDocument] { $kind ->
+        [spreadsheet] OpenDocument (.ods)
+        [presentation] OpenDocument (.odp)
+       *[document] OpenDocument (.odt)
+    }
+    [csv] CSV, first sheet
+    [png] PNG image
+    [svg] SVG image
+   *[pdf] PDF
+}
+rover-menu-copy-link = Copy link
+rover-document-link-copied = Link copied
+rover-document-trash = Move to Drive’s trash
+# The variable is a document's name.
+rover-document-saving = Downloading { $name }
+# The variable is the downloaded file's name.
+rover-document-saved = { $name } is in Downloads
+# The variable is a document's name.
+rover-document-trashed-one = { $name } is in Drive’s trash
+rover-document-trashed = { $count ->
+    [one] { $count } document is in Drive’s trash
+   *[other] { $count } documents are in Drive’s trash
+}
 rover-cloud-paused-metered = Syncing paused on a metered connection
 rover-cloud-paused-battery = Syncing paused while the battery is low
 rover-cloud-syncing-changes = { $count ->
@@ -310,6 +353,14 @@ rover-sidebar-drop = Drop to add to the sidebar
 rover-cloud-heading = Cloud
 rover-cloud-add-account = Add a cloud account
 rover-cloud-add-account-short = Add an account
+rover-cloud-add-google = Google Drive
+# Opens Settings to add another kind of cloud account.
+rover-cloud-add-other = Other services…
+rover-google-working-title = Connecting to Google Drive
+rover-google-browser-title = Continue in your browser
+rover-google-browser-description = Sign in to Google there. Your Drive opens here when you’re done.
+rover-google-browser-again = Open browser again
+rover-google-failed-title = Google Drive isn’t connected
 rover-cloud-sidebar-paused-metered = Paused on a metered connection
 rover-cloud-sidebar-paused-battery = Paused while the battery is low
 # $free and $total are sizes, such as "40 GB".
@@ -503,6 +554,15 @@ rover-kind-extension = { $kind ->
     [document] { $extension } document
     [package] { $extension } package
    *[file] { $extension } file
+}
+# The kind of a Google document. Google Docs, Sheets, Slides, Drawings and Forms are product names.
+rover-kind-google = { $kind ->
+    [document] Google Docs
+    [spreadsheet] Google Sheets
+    [presentation] Google Slides
+    [drawing] Google Drawings
+    [form] Google Forms
+   *[other] Google document
 }
 rover-kind = { $kind ->
     [image] Image

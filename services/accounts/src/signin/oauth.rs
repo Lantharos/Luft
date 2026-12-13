@@ -20,7 +20,8 @@ pub async fn run(flow: &mut Flow) -> Result<String> {
             flow.provider.name()
         );
     }
-    let pending = oauth::begin(app).await?;
+    let scope = apps::scope(flow.provider, app, &flow.services);
+    let pending = oauth::begin(app, &scope).await?;
     flow.show(Step::Browser {
         url: pending.url.clone(),
     })

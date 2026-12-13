@@ -11,6 +11,8 @@ use crate::drives;
 use crate::hub::Hub;
 use crate::store::{Record, Secret, new_id};
 
+const GOOGLE_CONSENT: &str = "Sign in to Google again to allow what this account is now used for.";
+
 pub struct NewAccount {
     pub provider: Provider,
     pub user: String,
@@ -33,6 +35,14 @@ pub fn services(provider: Provider, asked: &[Service]) -> Vec<Service> {
         offered.to_vec()
     } else {
         chosen
+    }
+}
+
+fn folder_name(provider: Provider, services: &[Service]) -> &'static str {
+    if provider == Provider::Google && services.contains(&Service::Files) {
+        "Google Drive"
+    } else {
+        provider.name()
     }
 }
 
@@ -71,9 +81,12 @@ pub async fn add(hub: &Arc<Hub>, account: NewAccount, replacing: Option<String>)
                     .and_then(|url| url.host_str().map(str::to_owned)),
                 _ => None,
             };
-            let name = hub
-                .records()
-                .unique_name(wanted.as_deref().unwrap_or(account.provider.name()), None);
+            let name = hub.records().unique_name(
+                wanted
+                    .as_deref()
+                    .unwrap_or(folder_name(account.provider, &account.services)),
+                None,
+            );
             hub.records().add(Record {
                 id: id.clone(),
                 provider: account.provider,
@@ -145,16 +158,23 @@ pub async fn set_services(
     if record.provider == Provider::Icloud && wanted.contains(&Service::Calendars) {
         keep_calendar_password(hub, id, password).await?;
     }
+    let consent =
+        record.provider == Provider::Google && wanted.iter().any(|service| !record.uses(*service));
     let files_before = record.uses(Service::Files);
     let files_after = wanted.contains(&Service::Files);
     if files_before && !files_after {
         drives::reach_cloud(hub, &record).await?;
         drives::detach(hub, &record).await;
     }
-    hub.records().edit(id, |record| record.services = wanted)?;
+    hub.records().edit(id, |record| {
+        record.services = wanted;
+        if consent {
+            record.sign_in_again = Some(GOOGLE_CONSENT.to_owned());
+        }
+    })?;
     hub.accounts_changed().await;
     hub.drives_changed().await;
-    if files_after && !files_before {
+    if files_after && !files_before && !consent {
         bring_files(hub, id);
     }
     Ok(())

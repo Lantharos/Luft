@@ -14,7 +14,9 @@
 	import { search } from '#lib/features/search.svelte.js';
 	import { thumbnailSize, thumbnails } from '#lib/features/onscreen/thumbnails.svelte.js';
 	import { settings } from '#lib/state/settings.svelte.js';
+	import { googleSignIn } from '#lib/features/google-sign-in.svelte.js';
 	import CompressDialog from './archive/CompressDialog.svelte';
+	import GoogleSignInDialog from './cloud/GoogleSignInDialog.svelte';
 	import ChangeLockDialog from './encryption/ChangeLockDialog.svelte';
 	import EncryptDialog from './encryption/EncryptDialog.svelte';
 	import MyKeyDialog from './encryption/MyKeyDialog.svelte';
@@ -151,4 +153,8 @@
 
 {#if search.open}
 	<SearchDialog {manager} />
+{/if}
+
+{#if googleSignIn.step}
+	<GoogleSignInDialog step={googleSignIn.step} />
 {/if}

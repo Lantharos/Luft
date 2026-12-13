@@ -8,7 +8,7 @@ use tokio::time::{Instant, sleep_until};
 
 use super::attach::{self, stale};
 use super::keep::{self, sync};
-use super::{conflicts, filters, remote, reports_usage, union};
+use super::{conflicts, filters, google, reports_usage, signed_in, union};
 use crate::hub::Hub;
 use crate::providers::trouble::{self, Trouble};
 
@@ -18,6 +18,7 @@ const SETTLE: Duration = Duration::from_secs(3);
 const SYNC_EVERY: Duration = Duration::from_secs(5 * 60);
 const CHECK_EVERY: Duration = Duration::from_secs(10 * 60);
 const RETRY_EVERY: Duration = Duration::from_secs(30);
+const FOLLOW_EVERY: Duration = Duration::from_secs(30);
 const HOLD: f64 = 120.0;
 const HOLD_WHEN_BELOW: f64 = 30.0;
 const RELEASE: f64 = -1_000_000_000.0;
@@ -27,6 +28,7 @@ struct Rounds {
     synced: Instant,
     checked: Instant,
     retried: Instant,
+    followed: Instant,
 }
 
 impl Rounds {
@@ -36,6 +38,7 @@ impl Rounds {
             synced: now,
             checked: now,
             retried: now,
+            followed: now,
         }
     }
 
@@ -43,6 +46,9 @@ impl Rounds {
         let mut next = (self.synced + SYNC_EVERY).min(self.checked + CHECK_EVERY);
         if hub.conditions().online && unready(hub) {
             next = next.min(self.retried + RETRY_EVERY);
+        }
+        if hub.conditions().online && !hub.google.attached().is_empty() {
+            next = next.min(self.followed + FOLLOW_EVERY);
         }
         if busy(hub) {
             let every = if hub.conditions().pause.is_some() {
@@ -59,6 +65,10 @@ impl Rounds {
         if busy(hub) {
             follow_uploads(hub, false).await;
             sync_settled(hub);
+        }
+        if self.followed.elapsed() >= FOLLOW_EVERY && hub.conditions().online {
+            self.followed = Instant::now();
+            follow_google(hub);
         }
         if self.synced.elapsed() >= SYNC_EVERY {
             self.synced = Instant::now();
@@ -217,7 +227,17 @@ async fn retry_unready(hub: &Arc<Hub>) {
     }
 }
 
+fn follow_google(hub: &Arc<Hub>) {
+    for account in hub.google.attached() {
+        if hub.drives.get(&account).can_sync() {
+            let hub = hub.clone();
+            tokio::spawn(async move { google::poll(&hub, &account).await });
+        }
+    }
+}
+
 async fn recover(hub: &Arc<Hub>) {
+    follow_google(hub);
     let records: Vec<_> = hub.records().drives().cloned().collect();
     for record in records {
         let live = hub.drives.get(&record.id);
@@ -246,7 +266,7 @@ pub async fn check(hub: &Hub, account: &str) {
     if live.mounted.is_none() || live.fallback {
         return;
     }
-    let fs = remote(account);
+    let fs = format!("{}:", signed_in(&record));
     let usage = if reports_usage(record.provider) {
         match hub.rclone.about(&fs).await {
             Ok(about) => Ok(about["total"]
@@ -295,7 +315,10 @@ pub async fn check(hub: &Hub, account: &str) {
 
 pub async fn keep_secret(hub: &Hub, account: &str) {
     let refreshed = async {
-        let live = hub.rclone.remote(account).await?;
+        let Some(record) = hub.records().get(account).cloned() else {
+            return anyhow::Ok(());
+        };
+        let live = hub.rclone.remote(&signed_in(&record)).await?;
         let Some(mut secret) = hub.keyring.load(account).await? else {
             return anyhow::Ok(());
         };

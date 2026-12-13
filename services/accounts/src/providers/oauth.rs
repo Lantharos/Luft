@@ -77,7 +77,7 @@ fn random(length: usize) -> String {
         .collect()
 }
 
-pub async fn begin(app: &'static App) -> Result<Pending> {
+pub async fn begin(app: &'static App, scope: &str) -> Result<Pending> {
     let mut listeners = Vec::new();
     if let Ok(listener) = TcpListener::bind((Ipv4Addr::LOCALHOST, REDIRECT_PORT)).await {
         listeners.push(listener);
@@ -91,7 +91,7 @@ pub async fn begin(app: &'static App) -> Result<Pending> {
     let verifier = random(64);
     let state = random(24);
     Ok(Pending {
-        url: authorization(app, &state, &verifier)?.into(),
+        url: authorization(app, scope, &state, &verifier)?.into(),
         app,
         verifier,
         state,
@@ -103,13 +103,13 @@ fn challenge(verifier: &str) -> String {
     URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()))
 }
 
-fn authorization(app: &App, state: &str, verifier: &str) -> Result<url::Url> {
+fn authorization(app: &App, scope: &str, state: &str, verifier: &str) -> Result<url::Url> {
     let mut url = url::Url::parse(app.authorize)?;
     url.query_pairs_mut()
         .append_pair("client_id", app.client_id)
         .append_pair("response_type", "code")
         .append_pair("redirect_uri", REDIRECT)
-        .append_pair("scope", app.scope)
+        .append_pair("scope", scope)
         .append_pair("state", state)
         .append_pair("code_challenge", &challenge(verifier))
         .append_pair("code_challenge_method", "S256")
@@ -383,7 +383,7 @@ mod tests {
 
     #[test]
     fn dropbox_is_asked_for_pkce_and_offline_access_without_a_secret() {
-        let url = authorization(&DROPBOX, "abc", VERIFIER).unwrap();
+        let url = authorization(&DROPBOX, DROPBOX.scope, "abc", VERIFIER).unwrap();
         let query: BTreeMap<String, String> = url.query_pairs().into_owned().collect();
         assert_eq!(url.host_str(), Some("www.dropbox.com"));
         assert_eq!(query["client_id"], DROPBOX.client_id);

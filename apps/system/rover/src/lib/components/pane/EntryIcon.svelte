@@ -2,6 +2,7 @@
 	import Lock from '@luft/symbols/icons/lock';
 	import { t } from '@luft/i18n';
 	import LockOpen from '@luft/symbols/icons/lock-open';
+	import type { Component } from 'svelte';
 	import type { Locked } from '#lib/bindings.js';
 	import type { FileKind } from '#lib/utils/kinds.js';
 	import FolderIcon from './FolderIcon.svelte';
@@ -17,6 +18,8 @@
 		app?: boolean;
 		fit?: 'cover' | 'contain';
 		locked?: Locked | null;
+		symbol?: Component<{ size?: number }>;
+		tone?: string;
 	}
 
 	const FOLDER_SHARE = 0.84;
@@ -25,7 +28,7 @@
 	const LARGEST_MARK = 14;
 	const MARK_PLATE = 5;
 
-	let { kind, size, glyph = 'folder', tint = null, thumbnail = null, backdrop = false, app = false, fit = 'cover', locked = null }: Props = $props();
+	let { kind, size, glyph = 'folder', tint = null, thumbnail = null, backdrop = false, app = false, fit = 'cover', locked = null, symbol, tone }: Props = $props();
 	let failedThumbnail = $state<string | null>(null);
 
 	const TONES: Partial<Record<FileKind, string>> = {
@@ -38,14 +41,14 @@
 		code: 'code'
 	};
 
-	let Icon = $derived(KIND_ICONS[kind]);
+	let Icon = $derived(symbol ?? KIND_ICONS[kind]);
 	let showThumbnail = $derived(Boolean(thumbnail) && failedThumbnail !== thumbnail);
 	let artwork = $derived(app ? 'entry-icon--app' : `entry-icon--thumbnail entry-icon--${fit}`);
 	let mark = $derived(Math.round(Math.min(LARGEST_MARK, Math.max(SMALLEST_MARK, size * MARK_SHARE))));
 </script>
 
 <span
-	class={['entry-icon', showThumbnail ? artwork : `entry-icon--${TONES[kind] ?? 'file'}`]}
+	class={['entry-icon', showThumbnail ? artwork : `entry-icon--${tone ?? TONES[kind] ?? 'file'}`]}
 	style:--icon-size="{size}px"
 	style:--tint={tint}
 >

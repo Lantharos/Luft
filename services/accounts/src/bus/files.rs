@@ -7,9 +7,12 @@ use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, interface};
 
-use super::{Error, ROVER, SETTINGS, admit, json};
+use luft_accounts::types::Provider;
+
+use super::{Error, ROVER, SETTINGS, admit, json, parse};
 use crate::drives;
 use crate::hub::Hub;
+use crate::store::Record;
 
 pub struct Files {
     hub: Arc<Hub>,
@@ -18,6 +21,16 @@ pub struct Files {
 impl Files {
     pub fn new(hub: Arc<Hub>) -> Self {
         Self { hub }
+    }
+}
+
+impl Files {
+    fn google(&self, path: &str) -> Result<(Record, String), Error> {
+        let located = drives::locate(&self.hub, Path::new(path))?;
+        if located.record.provider != Provider::Google {
+            return Err(Error::Gone("That isn't in a Google Drive.".to_owned()));
+        }
+        Ok((located.record, located.relative))
     }
 }
 
@@ -106,6 +119,68 @@ impl Files {
         Ok(())
     }
 
+    async fn documents(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        folder: String,
+    ) -> Result<String, Error> {
+        admit(connection, &header, &[ROVER]).await?;
+        let (record, relative) = self.google(&folder)?;
+        Ok(json(
+            &drives::google::documents(&self.hub, &record, &relative).await?,
+        ))
+    }
+
+    async fn export_document(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        path: String,
+        format: String,
+        folder: String,
+    ) -> Result<String, Error> {
+        admit(connection, &header, &[ROVER]).await?;
+        let (record, relative) = self.google(&path)?;
+        let format = parse(&format!("\"{format}\""))?;
+        let saved =
+            drives::google::export(&self.hub, &record, &relative, format, PathBuf::from(folder))
+                .await?;
+        Ok(saved.to_string_lossy().into_owned())
+    }
+
+    async fn rename_document(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        path: String,
+        name: String,
+    ) -> Result<(), Error> {
+        admit(connection, &header, &[ROVER]).await?;
+        if name.is_empty() || name.contains('/') {
+            return Err(Error::Unreadable("That name can't be used.".to_owned()));
+        }
+        let (record, relative) = self.google(&path)?;
+        Ok(drives::google::rename(&self.hub, &record, &relative, name).await?)
+    }
+
+    async fn trash_document(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        path: String,
+    ) -> Result<(), Error> {
+        admit(connection, &header, &[ROVER]).await?;
+        let (record, relative) = self.google(&path)?;
+        Ok(drives::google::trash(&self.hub, &record, &relative).await?)
+    }
+
     #[zbus(signal)]
     pub async fn drives_changed(emitter: &SignalEmitter<'_>) -> zbus::Result<()>;
+
+    #[zbus(signal)]
+    pub async fn folders_changed(
+        emitter: &SignalEmitter<'_>,
+        folders: Vec<String>,
+    ) -> zbus::Result<()>;
 }

@@ -39,11 +39,11 @@ impl Provider {
     /// What an account of this kind can be used for.
     pub fn services(self) -> &'static [Service] {
         match self {
-            Provider::Onedrive | Provider::Icloud | Provider::Nextcloud => {
+            Provider::Onedrive | Provider::Icloud | Provider::Nextcloud | Provider::Google => {
                 &[Service::Files, Service::Calendars]
             }
             Provider::Dropbox | Provider::Webdav => &[Service::Files],
-            Provider::Google | Provider::Caldav => &[Service::Calendars],
+            Provider::Caldav => &[Service::Calendars],
         }
     }
 }
@@ -210,4 +210,54 @@ pub enum CalendarAccess {
     Graph {
         token: String,
     },
+}
+
+/// What a Google document is, which decides how it opens and what it can be
+/// downloaded as.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum DocumentKind {
+    Document,
+    Spreadsheet,
+    Presentation,
+    Drawing,
+    Form,
+    Other,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ExportFormat {
+    Office,
+    OpenDocument,
+    Pdf,
+    Csv,
+    Png,
+    Svg,
+}
+
+impl DocumentKind {
+    pub fn formats(self) -> &'static [ExportFormat] {
+        use ExportFormat::{Csv, Office, OpenDocument, Pdf, Png, Svg};
+        match self {
+            DocumentKind::Document | DocumentKind::Presentation => &[Office, OpenDocument, Pdf],
+            DocumentKind::Spreadsheet => &[Office, OpenDocument, Pdf, Csv],
+            DocumentKind::Drawing => &[Png, Svg, Pdf],
+            DocumentKind::Form | DocumentKind::Other => &[],
+        }
+    }
+}
+
+/// A Google Docs, Sheets or Slides file, or another one that only opens on
+/// the web. They have no file in the drive's folder, so they're listed apart.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Document {
+    pub name: String,
+    pub kind: DocumentKind,
+    /// Seconds since the Unix epoch.
+    pub modified: u64,
+    pub link: String,
+    /// What it can be downloaded as.
+    pub formats: Vec<ExportFormat>,
 }

@@ -149,7 +149,13 @@ pub async fn start(
         },
     );
     hub.demand.notify_one();
-    let services = crate::accounts::services(provider, &typed.credentials.services);
+    let signed_in_for = account.as_deref().and_then(|account| {
+        hub.records()
+            .get(account)
+            .map(|record| record.services.clone())
+    });
+    let services = signed_in_for
+        .unwrap_or_else(|| crate::accounts::services(provider, &typed.credentials.services));
     let flow = Flow {
         hub: hub.clone(),
         session: session.clone(),

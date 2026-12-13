@@ -9,8 +9,8 @@ use zbus::proxy::{Builder, CacheProperties};
 use zbus::{DynamicType, Fd, Proxy, Type};
 
 use crate::types::{
-    Account, Answer, CalendarAccess, CalendarAccount, Credentials, Drive, FileState, Provider,
-    Service, Step,
+    Account, Answer, CalendarAccess, CalendarAccount, Credentials, Document, Drive, ExportFormat,
+    FileState, Provider, Service, Step,
 };
 
 pub const NAME: &str = "com.lantharos.Accounts1";
@@ -47,7 +47,12 @@ impl Refused {
 pub enum Signal {
     Accounts,
     Drives,
-    Step { session: String, step: Step },
+    /// Folders in cloud drives whose contents changed in the cloud.
+    Folders(Vec<String>),
+    Step {
+        session: String,
+        step: Step,
+    },
 }
 
 async fn proxy(interface: &'static str) -> Result<Proxy<'static>, String> {
@@ -188,6 +193,36 @@ pub async fn web_address(path: &str) -> Result<String, String> {
     call(FILES, "WebAddress", &(path,)).await
 }
 
+/// The Google documents in a folder of a Google Drive.
+pub async fn documents(folder: &str) -> Result<Vec<Document>, String> {
+    call_json(FILES, "Documents", &(folder,)).await
+}
+
+/// Saves a copy of the Google document at `path` into `folder` and returns
+/// where it went.
+pub async fn export_document(
+    path: &str,
+    format: ExportFormat,
+    folder: &str,
+) -> Result<String, String> {
+    let format = json(&format);
+    call(
+        FILES,
+        "ExportDocument",
+        &(path, format.trim_matches('"'), folder),
+    )
+    .await
+}
+
+pub async fn rename_document(path: &str, name: &str) -> Result<(), String> {
+    call(FILES, "RenameDocument", &(path, name)).await
+}
+
+/// Moves a Google document to Drive's trash.
+pub async fn trash_document(path: &str) -> Result<(), String> {
+    call(FILES, "TrashDocument", &(path,)).await
+}
+
 pub async fn dismiss_conflict(account: &str, copy: &str) -> Result<(), String> {
     call(FILES, "DismissConflict", &(account, copy)).await
 }
@@ -201,6 +236,11 @@ pub async fn signals() -> Result<impl Stream<Item = Signal>, String> {
         match header.member().map(|member| member.as_str()) {
             Some("Changed") => Some(Signal::Accounts),
             Some("DrivesChanged") => Some(Signal::Drives),
+            Some("FoldersChanged") => message
+                .body()
+                .deserialize::<(Vec<String>,)>()
+                .ok()
+                .map(|(folders,)| Signal::Folders(folders)),
             Some("SignInStep") => {
                 let (session, step) = message.body().deserialize::<(String, String)>().ok()?;
                 let step = serde_json::from_str(&step).ok()?;

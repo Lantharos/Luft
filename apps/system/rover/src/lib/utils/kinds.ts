@@ -1,5 +1,5 @@
 import { t } from '@luft/i18n';
-import type { FileEntry } from '#lib/bindings.js';
+import type { DocumentKind, FileEntry } from '#lib/bindings.js';
 
 
 export type FileKind = 'folder' | 'file' | 'image' | 'video' | 'audio' | 'archive' | 'document' | 'package' | 'code';
@@ -8,6 +8,8 @@ export type PreviewKind = 'folder' | 'image' | 'video' | 'audio' | 'markdown' | 
 type KindSource = Pick<FileEntry, 'isDir' | 'mimeType'>;
 type ContentSource = KindSource & Pick<FileEntry, 'locked'>;
 type LabelSource = KindSource & Pick<FileEntry, 'extension'>;
+
+const GOOGLE = 'application/vnd.google-apps.';
 
 const APP_BUNDLES = new Set(['application/vnd.appimage', 'application/x-iso9660-appimage', 'application/vnd.flatpak', 'application/vnd.flatpak.ref']);
 
@@ -112,9 +114,16 @@ function isDocument(mime: string) {
 	return DOCUMENTS.has(mime) || DOCUMENT_PREFIXES.some((prefix) => mime.startsWith(prefix));
 }
 
+export const googleMime = (kind: DocumentKind) => `${GOOGLE}${kind}`;
+
+export function googleDocument({ mimeType }: Pick<FileEntry, 'mimeType'>): DocumentKind | null {
+	return mimeType?.startsWith(GOOGLE) ? (mimeType.slice(GOOGLE.length) as DocumentKind) : null;
+}
+
 export function fileKind({ isDir, mimeType }: KindSource): FileKind {
 	if (isDir) return 'folder';
 	if (!mimeType) return 'file';
+	if (mimeType.startsWith(GOOGLE)) return 'document';
 	if (mimeType.startsWith('image/')) return 'image';
 	if (mimeType.startsWith('video/')) return 'video';
 	if (mimeType.startsWith('audio/')) return 'audio';
@@ -150,6 +159,8 @@ export function isAppBundle({ mimeType }: KindSource) {
 
 export function kindLabel(entry: LabelSource) {
 	if (entry.isDir) return t('rover-kind-folder');
+	const google = googleDocument(entry);
+	if (google) return t('rover-kind-google', { kind: google });
 	const extension = (entry.extension ?? '').toLowerCase();
 	const branded = BRANDED_KINDS[extension];
 	if (branded) return branded;

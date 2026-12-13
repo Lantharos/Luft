@@ -21,6 +21,7 @@
 	import VcsSaveDialog from '#lib/components/vcs/VcsSaveDialog.svelte';
 	import VcsTrustDialog from '#lib/components/vcs/VcsTrustDialog.svelte';
 	import { dialogs } from '#lib/features/dialogs.svelte.js';
+	import { googleSignIn } from '#lib/features/google-sign-in.svelte.js';
 	import { chooserRequest, ChooserState } from '#lib/file-manager/chooser.svelte.js';
 	import { DragController } from '#lib/file-manager/drag/controller.svelte.js';
 	import { handleKeydown } from '#lib/file-manager/keyboard.js';
@@ -62,7 +63,8 @@
 			}),
 			events.roverDrives(manager.reloadDrives),
 			events.roverNetwork(manager.reloadNetwork),
-			events.roverCloud(manager.cloud.load),
+			events.roverCloud(() => manager.cloud.load().then(googleSignIn.drivesChanged)),
+			events.roverCloudSignIn(googleSignIn.receive),
 			events.roverNetworkAsk(manager.network.receiveAsk),
 			events.roverVcs(vcs.receive),
 			events.roverCloseAsked(dialogs.stillWorking),

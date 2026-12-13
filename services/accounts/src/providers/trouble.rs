@@ -68,7 +68,7 @@ pub fn classify(provider: Provider, error: &str) -> Trouble {
         {
             again(APPLE_CHECK)
         }
-        Provider::Onedrive | Provider::Dropbox
+        Provider::Onedrive | Provider::Dropbox | Provider::Google
             if mentions(
                 error,
                 &[
@@ -79,6 +79,8 @@ pub fn classify(provider: Provider, error: &str) -> Trouble {
                     "couldn't fetch token",
                     "unauthorized",
                     "token expired",
+                    "insufficient authentication scopes",
+                    "insufficientpermissions",
                 ],
             ) =>
         {
@@ -105,7 +107,10 @@ pub fn explain(provider: Provider, error: &str) -> String {
 pub fn explain_sign_in(provider: Provider, error: &str) -> String {
     match classify(provider, error) {
         Trouble::SignInAgain(reason)
-            if !matches!(provider, Provider::Onedrive | Provider::Dropbox) =>
+            if !matches!(
+                provider,
+                Provider::Onedrive | Provider::Dropbox | Provider::Google
+            ) =>
         {
             reason
         }

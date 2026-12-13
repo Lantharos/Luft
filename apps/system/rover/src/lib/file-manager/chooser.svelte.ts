@@ -3,6 +3,7 @@ import { t } from '@luft/i18n';
 import { basename, join, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import type { ChooserConfig, FileEntry, PinnedItem } from '#lib/bindings.js';
+import { googleDocument } from '#lib/utils/kinds.js';
 import { filterMatcher } from './chooser-filter';
 import { expandHome } from './location/expand';
 import type { FileManager } from './manager.svelte';
@@ -36,7 +37,7 @@ export class ChooserState {
 		this.saveName = config.currentName ?? '';
 		this.filter = config.filter ?? (config.filters.length > 0 ? 0 : null);
 		const matchers = config.filters.map(filterMatcher);
-		manager.entryFilter = (entry) => this.filter === null || matchers[this.filter](entry);
+		manager.entryFilter = (entry) => !googleDocument(entry) && (this.filter === null || matchers[this.filter](entry));
 		manager.revealCreated = (entry) => (config.mode === 'save' ? manager.navigate(entry.path) : manager.selectOnly(entry.path));
 	}
 

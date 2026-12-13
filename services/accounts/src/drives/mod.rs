@@ -1,6 +1,7 @@
 mod attach;
 mod conflicts;
 mod filters;
+pub mod google;
 mod keep;
 mod links;
 mod states;
@@ -114,6 +115,26 @@ pub fn union(account: &str) -> String {
     format!("{}:", union_name(account))
 }
 
+/// The rclone remote that holds the account's sign-in.
+pub fn signed_in(record: &Record) -> String {
+    match record.provider {
+        Provider::Google => google::drive_remote(&record.id),
+        _ => record.id.clone(),
+    }
+}
+
+/// Every rclone remote the account's drive is made of.
+pub fn remotes(record: &Record) -> Vec<String> {
+    let mut remotes = vec![union_name(&record.id), record.id.clone()];
+    if record.provider == Provider::Google {
+        remotes.extend([
+            google::drive_remote(&record.id),
+            google::shared_drives_remote(&record.id),
+        ]);
+    }
+    remotes
+}
+
 pub fn reports_usage(provider: Provider) -> bool {
     provider != Provider::Icloud
 }
@@ -121,7 +142,7 @@ pub fn reports_usage(provider: Provider) -> bool {
 pub fn offers_links(provider: Provider) -> bool {
     matches!(
         provider,
-        Provider::Onedrive | Provider::Dropbox | Provider::Nextcloud
+        Provider::Onedrive | Provider::Dropbox | Provider::Nextcloud | Provider::Google
     )
 }
 

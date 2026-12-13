@@ -68,7 +68,6 @@ export type AppState = {
 	sessions: number[],
 	defaultShell: string,
 	shells: string[],
-	glass: boolean,
 } & Appearance;
 
 export type Appearance = {

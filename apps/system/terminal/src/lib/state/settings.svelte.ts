@@ -24,9 +24,8 @@ class SettingsState {
 	current = $state<Settings>(DEFAULTS);
 	defaultShell = $state('');
 	shells = $state<string[]>([]);
-	glass = $state(false);
 	scheme = $derived(this.current.scheme === 'system' ? appearance.scheme : this.current.scheme);
-	translucent = $derived(this.glass && this.current.translucent);
+	translucent = $derived(this.current.translucent);
 	colors = $derived(appearance.terminal[this.scheme].color0 ? appearance.terminal[this.scheme] : LUFT_COLORS[this.scheme]);
 	accent = $derived(this.colors.cursor);
 	theme = $derived(terminalTheme(this.colors, this.scheme, this.translucent));
@@ -46,7 +45,6 @@ class SettingsState {
 		this.current = state.settings;
 		this.defaultShell = state.defaultShell;
 		this.shells = state.shells;
-		this.glass = state.glass;
 	}
 
 	update(patch: Partial<Settings>) {

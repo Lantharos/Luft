@@ -9,7 +9,7 @@ use crate::desktop::links;
 use crate::events;
 use crate::launch::LaunchRequest;
 use crate::pty::TerminalSize;
-use crate::settings::{self, Settings};
+use crate::settings::Settings;
 use crate::state::State;
 
 #[derive(Deserialize, Type)]
@@ -101,7 +101,7 @@ fn register_app(window: SabineWindow, state: &State) -> SabineWindow {
         .with(
             "update_settings",
             state,
-            |state, SettingsUpdate { settings }| settings::update(settings, &state.settings),
+            |state, SettingsUpdate { settings }| state.update_settings(settings),
         )
         .command("open_link", |Link { uri, token }| {
             links::open(&uri, token.as_deref())

@@ -1,6 +1,6 @@
 use sabine::{
     BackdropPreference, BackdropRole, SabineColor, SabineLifecyclePolicy, SabineProcessHandle,
-    SabineWindow, SingleInstancePolicy, WindowInsets, WindowRegion,
+    SabineWindow, SingleInstancePolicy, WindowInsets, WindowRegion, WindowRegions,
 };
 use serde::Serialize;
 use specta::Type;
@@ -66,9 +66,7 @@ impl GlassWindow<'_> {
 
     fn glass_regions(&self, window: SabineWindow) -> SabineWindow {
         if self.sidebar_width == 0 {
-            return window
-                .blur_region(WindowRegion::empty())
-                .opaque_region(WindowRegion::rounded_rect(WINDOW_RADIUS));
+            return window.regions(whole_window_regions(false));
         }
         let sheet = WindowInsets::new(self.sidebar_width, SHEET_INSET, SHEET_INSET, SHEET_INSET);
         window
@@ -78,6 +76,18 @@ impl GlassWindow<'_> {
                 SHEET_RADIUS,
             ))
             .opaque_region(WindowRegion::inset(sheet, SHEET_RADIUS))
+    }
+}
+
+/// Regions of a window without a sidebar: glass all over while it is
+/// `see_through`, otherwise one opaque sheet.
+pub fn whole_window_regions(see_through: bool) -> WindowRegions {
+    let window = WindowRegion::rounded_rect(WINDOW_RADIUS);
+    let regions = WindowRegions::new().input(window.clone());
+    if see_through {
+        regions.blur(window).opaque(WindowRegion::empty())
+    } else {
+        regions.blur(WindowRegion::empty()).opaque(window)
     }
 }
 

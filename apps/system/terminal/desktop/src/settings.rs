@@ -1,4 +1,3 @@
-use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -56,10 +55,8 @@ impl Settings {
     pub fn load() -> Self {
         luft_app::settings::load(FILE).unwrap_or_default()
     }
-}
 
-pub fn update(next: Settings, settings: &RwLock<Settings>) -> Result<(), String> {
-    let mut current = settings.write();
-    *current = next;
-    luft_app::settings::save(FILE, &*current)
+    pub fn save(&self) -> Result<(), String> {
+        luft_app::settings::save(FILE, self)
+    }
 }

@@ -9,13 +9,12 @@ mod shell;
 mod state;
 
 use l10n::L10N;
-use luft_app::{Backdrop, GlassWindow};
+use luft_app::{Backdrop, GlassWindow, whole_window_regions};
 use luft_i18n::t;
-use sabine::{SabineWindow, WindowRegion};
+use sabine::SabineWindow;
 use state::State;
 
 const APP_ID: &str = "com.lantharos.terminal";
-const WINDOW_RADIUS: i32 = 15;
 
 pub fn run_app() -> ! {
     let state = State::new();
@@ -32,13 +31,8 @@ fn build_window(window: SabineWindow, state: &State) -> SabineWindow {
         single_instance: Some(APP_ID),
         backdrop: Backdrop::WINDOW,
     };
-    let window = glass.apply(window);
-    let window = if state.glass {
-        window
-            .blur_region(WindowRegion::rounded_rect(WINDOW_RADIUS))
-            .opaque_region(WindowRegion::empty())
-    } else {
-        window
-    };
+    let window = glass
+        .apply(window)
+        .regions(whole_window_regions(state.settings.read().translucent));
     bridge::register(window, state)
 }

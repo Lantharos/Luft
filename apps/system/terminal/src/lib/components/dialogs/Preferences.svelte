@@ -38,7 +38,6 @@
 		{ value: DEFAULT_SHELL, label: t('terminal-shell-default', { shell: shellName ?? '' }) },
 		...settings.shells.map((shell) => ({ value: shell, label: shell }))
 	]);
-	let pendingTranslucency = $derived(appearance.translucent && settings.current.translucent && !settings.glass);
 </script>
 
 <Dialog title={t('terminal-preferences')} wide {onclose}>
@@ -47,10 +46,7 @@
 			<Segmented label={t('terminal-style')} options={schemes} value={settings.current.scheme} onchange={(scheme) => settings.update({ scheme })} />
 		</Row>
 		{#if appearance.translucent}
-			<Row
-				title={t('terminal-translucent')}
-				description={pendingTranslucency ? t('terminal-translucent-pending') : t('terminal-translucent-description')}
-			>
+			<Row title={t('terminal-translucent')} description={t('terminal-translucent-description')}>
 				<Switch label={t('terminal-translucent')} checked={settings.current.translucent} onchange={(translucent) => settings.update({ translucent })} />
 			</Row>
 			{#if settings.translucent}

@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use luft_app::{Activation, Appearance, Events};
+use luft_app::{Activation, Appearance, Events, whole_window_regions};
 use parking_lot::{Mutex, RwLock};
 use serde::Serialize;
 use specta::Type;
@@ -16,7 +16,6 @@ pub struct State {
     pub events: Events,
     pub sessions: Sessions,
     pub settings: Arc<RwLock<Settings>>,
-    pub glass: bool,
     launch: Arc<Mutex<LaunchRequest>>,
 }
 
@@ -28,7 +27,6 @@ pub struct AppState {
     sessions: Vec<u32>,
     default_shell: String,
     shells: Vec<String>,
-    glass: bool,
     #[serde(flatten)]
     appearance: Appearance,
 }
@@ -37,7 +35,6 @@ impl State {
     pub fn new() -> Self {
         let settings = Settings::load();
         Self {
-            glass: settings.translucent,
             events: Events::default(),
             sessions: Sessions::default(),
             settings: Arc::new(RwLock::new(settings)),
@@ -55,9 +52,17 @@ impl State {
             sessions: self.sessions.ids(),
             default_shell: shell::default_shell().to_string_lossy().into_owned(),
             shells: shell::available_shells(),
-            glass: self.glass,
             appearance,
         }
+    }
+
+    pub fn update_settings(&self, next: Settings) -> Result<(), String> {
+        let translucent = next.translucent;
+        let previous = std::mem::replace(&mut *self.settings.write(), next);
+        if previous.translucent != translucent {
+            self.events.set_regions(&whole_window_regions(translucent));
+        }
+        self.settings.read().save()
     }
 
     pub fn spawn(&self, request: LaunchRequest, size: TerminalSize) -> Result<u32, String> {

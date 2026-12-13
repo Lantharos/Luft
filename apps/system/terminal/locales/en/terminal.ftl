@@ -74,7 +74,6 @@ terminal-style-desktop = Desktop
 terminal-style-light = Light
 terminal-style-dark = Dark
 terminal-translucent = See-through background
-terminal-translucent-pending = Takes effect the next time { -terminal } opens.
 terminal-translucent-description = Lets the desktop show through, softly blurred.
 terminal-opacity = Background strength
 terminal-text-size = Text size

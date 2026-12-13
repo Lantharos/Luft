@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { link } from '../i18n/html';
+import { localize } from '../i18n/pages';
+
+const { locale, t } = localize(Astro);
+const UPDATED = new Date('2026-12-10');
+const CONTACT = 'hello@lantharos.com';
+
+const sections = [
+	{ heading: 'privacy-device-heading', text: t('privacy-device-text') },
+	{ heading: 'privacy-accounts-heading', text: t('privacy-accounts-text') },
+	{
+		heading: 'privacy-google-heading',
+		text: t('privacy-google-text', { permissions: link('https://myaccount.google.com/connections', t('privacy-google-permissions')) }),
+		more: t('privacy-google-limited-use', { policy: link('https://developers.google.com/terms/api-services-user-data-policy', t('privacy-google-policy')) })
+	},
+	{ heading: 'privacy-servers-heading', text: t('privacy-servers-text') },
+	{ heading: 'privacy-crashes-heading', text: t('privacy-crashes-text') },
+	{ heading: 'privacy-site-heading', text: t('privacy-site-text') },
+	{ heading: 'privacy-contact-heading', text: t('privacy-contact-text', { email: link(`mailto:${CONTACT}`, CONTACT) }) }
+];
+---
+
+<Base title={t('privacy-title')} description={t('privacy-description')} page="privacy">
+	<section class="page pt-36 pb-12 md:pt-44 md:pb-16">
+		<h1 class="enter text-[clamp(3rem,8vw,6.5rem)] leading-none font-semibold tracking-[-0.04em] text-balance">{t('privacy-heading')}</h1>
+		<p class="enter mt-5 max-w-2xl text-lede text-ink-soft" style="--order: 1">{t('privacy-lede')}</p>
+	</section>
+	<div class="page grid max-w-3xl gap-12 pb-24 md:pb-32">
+		{
+			sections.map(({ heading, text, more }) => (
+				<section>
+					<h2 class="text-2xl font-semibold tracking-tight">{t(heading)}</h2>
+					<p class="mt-3 leading-relaxed text-ink-soft" set:html={text} />
+					{more && <p class="mt-3 leading-relaxed text-ink-soft" set:html={more} />}
+				</section>
+			))
+		}
+		<p class="text-sm text-ink-muted">{t('privacy-updated', { date: UPDATED.toLocaleDateString(locale, { dateStyle: 'long' }) })}</p>
+	</div>
+</Base>

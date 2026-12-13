@@ -11,6 +11,8 @@ site-nav-docs = Docs
 site-nav-source = Source
 # Link in the footer to the page with the logo, colours and app icons
 site-nav-brand = Brand
+# Link in the footer to the privacy policy
+site-nav-privacy = Privacy
 # { $lantharos } and { $fedora } are links showing those names.
 site-footer-made = Made by { $lantharos }. Free and open source, built on { $fedora }.
 # { $photographers } is a list of linked names, already joined the way the language joins lists ("A, B and C").

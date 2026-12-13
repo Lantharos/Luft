@@ -13,7 +13,7 @@ interface Props {
 
 const local = localize(Astro);
 const { locale, t, href } = local;
-const links = [...nav(local), { label: t('site-nav-brand'), href: href('brand') }];
+const links = [...nav(local), { label: t('site-nav-brand'), href: href('brand') }, { label: t('site-nav-privacy'), href: href('privacy') }];
 const photographers = Astro.props.credits.map(wallpaper).map((photo) => link(photo.url, photo.photographer));
 ---
 

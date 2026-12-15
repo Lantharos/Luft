@@ -142,6 +142,16 @@ kestrel-screencast --output DP-1 remote
 
 luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals.
 
+## Portal dialogs
+
+luft-portal answers the Account, AppChooser, Print, Usb and Wallpaper portals by asking through `com.lantharos.Roof.Dialogs`, which roof-guard serves only to programs outside a sandbox. Each dialog is its own `roof-prompt`, and closing the portal request closes it.
+
+- **Account** shows your name and picture before the app gets them.
+- **AppChooser** lists installed apps that open the file, with the last one chosen first. Apps that turn up while it's open join the list, and Schelf can find another.
+- **Usb** lists the devices with their maker and serial, all chosen at first, and hands over only the ones left chosen.
+- **Wallpaper** shows the picture before setting it, unless the app asks not to. The picture is copied to `~/.local/share/backgrounds` and used for light and dark style, where `roof-wallpaper` picks it up.
+- **Print** offers the printers from Settings, with copies, pages, paper, orientation, margins, two-sided and colour. On a printer that prints one side only, two-sided printing by hand prints the odd pages, asks you to turn them over, then prints the even ones.
+
 ## Roof
 
 Each part of Roof is its own Adler program:

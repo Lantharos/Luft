@@ -1,7 +1,7 @@
 [package]
 name = "luft-portal"
 version = "0.1.0"
-description = "Answers the Settings, ScreenCast, RemoteDesktop, Clipboard, Screenshot and Access portals for apps"
+description = "Answers the Settings, ScreenCast, RemoteDesktop, Clipboard, Screenshot, Access, Account, AppChooser, Print, Usb and Wallpaper portals for apps"
 authors = ["Kristof"]
 license.workspace = true
 edition.workspace = true
@@ -10,9 +10,14 @@ rust-version.workspace = true
 [dependencies]
 anyhow.workspace = true
 gio.workspace = true
+gio-unix.workspace = true
 glib-unix.workspace = true
+luft-i18n.workspace = true
 reis.workspace = true
-rustix = { workspace = true, features = ["net", "pipe"] }
+rustix = { workspace = true, features = ["fs", "net", "pipe"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
 wayland-client.workspace = true
 wayland-protocols = { workspace = true, features = ["client", "staging"] }
 xkbcommon.workspace = true

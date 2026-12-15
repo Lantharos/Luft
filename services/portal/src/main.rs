@@ -1,5 +1,6 @@
 mod access;
 mod capture;
+mod dialogs;
 mod portal;
 mod remote;
 mod schemas;
@@ -32,6 +33,7 @@ fn main() -> anyhow::Result<()> {
     let _remote_desktop = remote_desktop.register()?;
     let screenshot = ScreenshotPortal::new(connection.clone());
     let _screenshot = screenshot.register()?;
+    dialogs::register_all(&connection)?;
     own_name(&connection)?;
     glib::MainLoop::new(None, false).run();
     Ok(())

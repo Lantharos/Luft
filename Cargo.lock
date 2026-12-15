@@ -10722,8 +10722,8 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sabine"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -10791,8 +10791,8 @@ dependencies = [
 
 [[package]]
 name = "sabine-bridge"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "serde",
  "serde_json",
@@ -10801,13 +10801,13 @@ dependencies = [
 
 [[package]]
 name = "sabine-dialog"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 
 [[package]]
 name = "sabine-host"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "sabine-bridge",
  "sabine-runtime",
@@ -10818,12 +10818,12 @@ dependencies = [
 
 [[package]]
 name = "sabine-platform"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "block2 0.6.2",
  "cursor-icon",
- "dpi 0.1.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "dpi 0.1.2 (git+https://github.com/rust-windowing/winit?rev=43be5ecb58c4403c35914489266d3321ed1c5e7d)",
  "keyboard-types",
  "log",
  "memmap2",
@@ -10852,8 +10852,8 @@ dependencies = [
 
 [[package]]
 name = "sabine-runtime"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "aws-lc-rs",
  "bzip2",
@@ -10875,8 +10875,8 @@ dependencies = [
 
 [[package]]
 name = "sabine-service"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
@@ -12071,7 +12071,7 @@ version = "0.2.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c2499c2d826531388872b2268718aed907a39bd785ab0dcfe57fab26283f92e"
 dependencies = [
- "skrifa 0.44.0",
+ "skrifa 0.42.1",
  "yazi",
  "zeno",
 ]
@@ -12320,8 +12320,8 @@ dependencies = [
 
 [[package]]
 name = "thermal-apps"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "dirs",
  "serde",
@@ -12332,8 +12332,8 @@ dependencies = [
 
 [[package]]
 name = "thermal-commands"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "serde",
  "serde_json",
@@ -12344,8 +12344,8 @@ dependencies = [
 
 [[package]]
 name = "thermal-desktop"
-version = "0.126.0"
-source = "git+https://github.com/Lantharos/Sabine?tag=v0.126#f508c1b19a57a1318ebb57396ec0b65ebf438621"
+version = "0.127.0"
+source = "git+https://github.com/Lantharos/Sabine?tag=v0.127#7305ef8eb22af63d7c0c2ae5687207987ac5c2c8"
 dependencies = [
  "block2 0.6.2",
  "dirs",

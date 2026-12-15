@@ -16,6 +16,9 @@ asks:
   - { ask: record my screen, to: recording }
   - { ask: screen recording sound, to: recording }
   - { ask: where are recordings saved, to: recording }
+  - { ask: share screen with an app, to: apps-that-see-your-screen }
+  - { ask: let an app control my computer, to: apps-that-see-your-screen }
+  - { ask: pick a colour from the screen, to: apps-that-see-your-screen }
 ---
 
 import Shot from '../../../components/Shot.astro';
@@ -80,3 +83,11 @@ Switch the tool to **Record screen**, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+
 Recordings are saved as MP4 videos in `~/Videos/Screencasts`, encoded by the graphics card where it can. They don't include sound.
 
 If the disk fills up, or the video is deleted or moved while it records, recording stops and a notification says why.
+
+## Apps that see your screen
+
+When an app asks to share your screen, choose the display or window it may see. An app that asks to keep your choice gets the same display or window next time without asking, while it's still open.
+
+Remote desktop apps ask the same way before they can use your mouse and keyboard, and stop as soon as you end the session in the app.
+
+An app that asks for a colour from the screen shows a loupe under the pointer on every display. Click to pick the colour, or press <kbd>Esc</kbd> to cancel.

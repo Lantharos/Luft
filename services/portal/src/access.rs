@@ -81,30 +81,40 @@ impl AccessPortal {
             cancel(&connection, &request)
         })?;
         let text = |key: &str| option::<String>(&options, key).unwrap_or_default();
-        let arguments = (
+        ask(
+            &self.connection,
             handle.as_str(),
-            app_id.as_str(),
+            &app_id,
             (title, subtitle, body),
             (text("grant_label"), text("deny_label"), text("icon")),
-        );
-        let reply = self
-            .connection
-            .call_future(
-                Some(ROOF),
-                ROOF_PATH,
-                ROOF_ACCESS,
-                "Ask",
-                Some(&arguments.to_variant()),
-                Some(VariantTy::new("(b)")?),
-                gio::DBusCallFlags::NONE,
-                NO_TIMEOUT,
-            )
-            .await?;
-        Ok(reply.get::<(bool,)>().is_some_and(|(allowed,)| allowed))
+        )
+        .await
     }
 }
 
-fn cancel(connection: &gio::DBusConnection, request: &str) {
+pub async fn ask(
+    connection: &gio::DBusConnection,
+    request: &str,
+    app_id: &str,
+    words: (String, String, String),
+    choices: (String, String, String),
+) -> anyhow::Result<bool> {
+    let reply = connection
+        .call_future(
+            Some(ROOF),
+            ROOF_PATH,
+            ROOF_ACCESS,
+            "Ask",
+            Some(&(request, app_id, words, choices).to_variant()),
+            Some(VariantTy::new("(b)")?),
+            gio::DBusCallFlags::NONE,
+            NO_TIMEOUT,
+        )
+        .await?;
+    Ok(reply.get::<(bool,)>().is_some_and(|(allowed,)| allowed))
+}
+
+pub fn cancel(connection: &gio::DBusConnection, request: &str) {
     connection.call(
         Some(ROOF),
         ROOF_PATH,

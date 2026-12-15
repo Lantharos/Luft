@@ -7214,6 +7214,9 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "gio",
+ "reis",
+ "rustix",
+ "xkbcommon",
 ]
 
 [[package]]
@@ -10142,6 +10145,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "349e79c5a22cd52d15fe4d364428b1c1040a6b2025a763c59f645a955ceae1ef"
 
 [[package]]
+name = "reis"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4b967ec6489a42067a20724f11987bb96178ea796873cbe1afd25fb93ee6f85f"
+dependencies = [
+ "enumflags2",
+ "log",
+ "rustix",
+]
+
+[[package]]
 name = "remoted"
 version = "0.1.0"
 dependencies = [
@@ -12029,7 +12043,7 @@ version = "0.2.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c2499c2d826531388872b2268718aed907a39bd785ab0dcfe57fab26283f92e"
 dependencies = [
- "skrifa 0.42.1",
+ "skrifa 0.44.0",
  "yazi",
  "zeno",
 ]

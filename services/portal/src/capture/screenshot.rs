@@ -63,7 +63,46 @@ impl ScreenshotPortal {
                     respond(invocation, code, results);
                 });
             }
-            _ => respond(invocation, ENDED, Results::new()),
+            "PickColor" => {
+                let portal = self.clone();
+                glib::spawn_future_local(async move {
+                    let (code, results) = portal.pick(handle.as_str(), &app_id).await;
+                    respond(invocation, code, results);
+                });
+            }
+            _ => unknown(invocation, method),
+        }
+    }
+
+    async fn pick(&self, handle: &str, app_id: &str) -> (u32, Results) {
+        let connection = self.connection.clone();
+        let request = handle.to_owned();
+        let _request = match Exported::request(&self.connection, handle, move || {
+            picker::cancel(&connection, &request)
+        }) {
+            Ok(request) => request,
+            Err(error) => return failed(app_id, &error),
+        };
+        let picked = async {
+            let path = screenshot_path()?;
+            let layout = screenshot(None, &path).await;
+            let picked = match layout {
+                Ok(layout) => {
+                    let shown = path.to_string_lossy();
+                    picker::pick_color(&self.connection, handle, &shown, &layout).await
+                }
+                Err(error) => Err(error),
+            };
+            let _ = std::fs::remove_file(&path);
+            picked
+        };
+        match picked.await {
+            Ok(Some(color)) => (
+                SUCCESS,
+                Results::from([("color".into(), color.to_variant())]),
+            ),
+            Ok(None) => (CANCELLED, Results::new()),
+            Err(error) => failed(app_id, &error),
         }
     }
 

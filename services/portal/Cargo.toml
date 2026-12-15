@@ -1,7 +1,7 @@
 [package]
 name = "luft-portal"
 version = "0.1.0"
-description = "Answers the Settings, ScreenCast, Screenshot and Access portals for apps"
+description = "Answers the Settings, ScreenCast, RemoteDesktop, Screenshot and Access portals for apps"
 authors = ["Kristof"]
 license.workspace = true
 edition.workspace = true
@@ -10,6 +10,9 @@ rust-version.workspace = true
 [dependencies]
 anyhow.workspace = true
 gio.workspace = true
+reis.workspace = true
+rustix = { workspace = true, features = ["net"] }
+xkbcommon.workspace = true
 
 [lints]
 workspace = true

@@ -1,6 +1,7 @@
 mod access;
 mod capture;
 mod portal;
+mod remote;
 mod schemas;
 mod settings;
 
@@ -9,6 +10,7 @@ use gio::prelude::*;
 
 use access::AccessPortal;
 use capture::{ScreenCastPortal, ScreenshotPortal};
+use remote::RemoteDesktopPortal;
 use settings::SettingsPortal;
 
 const BUS_NAME: &str = "org.freedesktop.impl.portal.desktop.luft";
@@ -21,8 +23,11 @@ fn main() -> anyhow::Result<()> {
     let _registration = portal.register()?;
     let access = AccessPortal::new(connection.clone());
     let _access = access.register()?;
-    let screen_cast = ScreenCastPortal::new(connection.clone());
+    let sessions = capture::session::Sessions::default();
+    let screen_cast = ScreenCastPortal::new(connection.clone(), sessions.clone());
     let _screen_cast = screen_cast.register()?;
+    let remote_desktop = RemoteDesktopPortal::new(connection.clone(), sessions);
+    let _remote_desktop = remote_desktop.register()?;
     let screenshot = ScreenshotPortal::new(connection.clone());
     let _screenshot = screenshot.register()?;
     own_name(&connection)?;

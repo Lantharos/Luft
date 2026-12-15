@@ -1,20 +1,18 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::{Rc, Weak};
+use std::rc::Rc;
 
 use gio::glib::{self, Variant};
 use gio::prelude::*;
 
-use super::kestrel::Stream;
-use super::picker::{self, Choice, DISPLAYS, Purpose, WINDOWS};
-use crate::portal::{
-    CANCELLED, ENDED, Exported, Results, SUCCESS, option, register, respond, unknown,
-};
+use super::kestrel::CursorMode;
+use super::picker::{DISPLAYS, Purpose, WINDOWS};
+use super::session::{self, Remembered, Sessions};
+use crate::portal::{CANCELLED, ENDED, Results, SUCCESS, option, register, respond, unknown};
 
 const SCREEN_CAST: &str = "org.freedesktop.impl.portal.ScreenCast";
-const VERSION: u32 = 5;
+const VERSION: u32 = 6;
 const HIDDEN_CURSOR: u32 = 1;
 const EMBEDDED_CURSOR: u32 = 2;
+const METADATA_CURSOR: u32 = 4;
 const XML: &str = r#"<node><interface name="org.freedesktop.impl.portal.ScreenCast">
   <method name="CreateSession">
     <arg type="o" direction="in"/><arg type="o" direction="in"/><arg type="s" direction="in"/><arg type="a{sv}" direction="in"/>
@@ -35,33 +33,16 @@ const XML: &str = r#"<node><interface name="org.freedesktop.impl.portal.ScreenCa
 
 type Handle = glib::variant::ObjectPath;
 
-struct Wanted {
-    app_id: String,
-    types: u32,
-    multiple: bool,
-    cursor: bool,
-}
-
-struct Session {
-    app_id: String,
-    types: u32,
-    multiple: bool,
-    cursor: bool,
-    starting: bool,
-    streams: Vec<Stream>,
-    exported: Exported,
-}
-
 pub struct ScreenCastPortal {
     connection: gio::DBusConnection,
-    sessions: RefCell<HashMap<String, Session>>,
+    sessions: Sessions,
 }
 
 impl ScreenCastPortal {
-    pub fn new(connection: gio::DBusConnection) -> Rc<Self> {
+    pub fn new(connection: gio::DBusConnection, sessions: Sessions) -> Rc<Self> {
         Rc::new(Self {
             connection,
-            sessions: RefCell::default(),
+            sessions,
         })
     }
 
@@ -74,7 +55,10 @@ impl ScreenCastPortal {
             move |method, parameters, invocation| portal.call(method, &parameters, invocation),
             &[
                 ("AvailableSourceTypes", DISPLAYS | WINDOWS),
-                ("AvailableCursorModes", HIDDEN_CURSOR | EMBEDDED_CURSOR),
+                (
+                    "AvailableCursorModes",
+                    HIDDEN_CURSOR | EMBEDDED_CURSOR | METADATA_CURSOR,
+                ),
                 ("version", VERSION),
             ],
         )
@@ -88,12 +72,19 @@ impl ScreenCastPortal {
     ) {
         match method {
             "CreateSession" => match parameters.get::<(Handle, Handle, String, Results)>() {
-                Some((_, session, app_id, _)) => self.create(session.as_str(), app_id, invocation),
+                Some((_, handle, app_id, _)) => session::create(
+                    &self.connection,
+                    &self.sessions,
+                    handle.as_str(),
+                    app_id,
+                    None,
+                    invocation,
+                ),
                 None => unknown(invocation, method),
             },
             "SelectSources" => match parameters.get::<(Handle, Handle, String, Results)>() {
-                Some((_, session, _, options)) => {
-                    let code = self.select(session.as_str(), &options);
+                Some((_, handle, _, options)) => {
+                    let code = self.select(handle.as_str(), &options);
                     respond(invocation, code, Results::new());
                 }
                 None => unknown(invocation, method),
@@ -112,61 +103,54 @@ impl ScreenCastPortal {
         }
     }
 
-    fn create(
-        self: &Rc<Self>,
-        handle: &str,
-        app_id: String,
-        invocation: gio::DBusMethodInvocation,
-    ) {
-        let portal = Rc::downgrade(self);
-        let path = handle.to_owned();
-        let exported = Exported::session(&self.connection, handle, move || {
-            if let Some(portal) = portal.upgrade() {
-                portal.sessions.borrow_mut().remove(&path);
-            }
-        });
-        let exported = match exported {
-            Ok(exported) => exported,
-            Err(error) => {
-                eprintln!("luft-portal: couldn't start sharing with {app_id}: {error}");
-                return respond(invocation, ENDED, Results::new());
-            }
-        };
-        self.sessions.borrow_mut().insert(
-            handle.to_owned(),
-            Session {
-                app_id,
-                types: DISPLAYS,
-                multiple: false,
-                cursor: false,
-                starting: false,
-                streams: Vec::new(),
-                exported,
-            },
-        );
-        respond(invocation, SUCCESS, Results::new());
-    }
-
     fn select(&self, handle: &str, options: &Results) -> u32 {
         let mut sessions = self.sessions.borrow_mut();
         let Some(session) = sessions.get_mut(handle) else {
             return ENDED;
         };
         let types = option::<u32>(options, "types").unwrap_or(DISPLAYS) & (DISPLAYS | WINDOWS);
+        let cursor = match option::<u32>(options, "cursor_mode").unwrap_or(HIDDEN_CURSOR) {
+            HIDDEN_CURSOR => CursorMode::Hidden,
+            EMBEDDED_CURSOR => CursorMode::Embedded,
+            METADATA_CURSOR => CursorMode::Metadata,
+            _ => return ENDED,
+        };
         if types == 0 {
             return ENDED;
         }
         session.types = types;
         session.multiple = option::<bool>(options, "multiple").unwrap_or(false);
-        session.cursor = option::<u32>(options, "cursor_mode") == Some(EMBEDDED_CURSOR);
+        session.cursor = cursor;
+        if let Some(remote) = session.remote.as_mut() {
+            remote.sources_selected = true;
+        } else {
+            session.persist = option::<u32>(options, "persist_mode").unwrap_or(0);
+            session.remembered = options.get("restore_data").and_then(Remembered::read);
+        }
         SUCCESS
     }
 
-    async fn start(self: &Rc<Self>, handle: &str, session_handle: &str) -> (u32, Results) {
-        let Some(wanted) = self.begin(session_handle) else {
+    async fn start(&self, handle: &str, session_handle: &str) -> (u32, Results) {
+        let remote = self
+            .sessions
+            .borrow()
+            .get(session_handle)
+            .is_some_and(|session| session.remote.is_some());
+        if remote {
+            return (ENDED, Results::new());
+        }
+        let Some(wanted) = session::begin(&self.sessions, session_handle) else {
             return (ENDED, Results::new());
         };
-        let outcome = self.share(handle, session_handle, &wanted).await;
+        let outcome = session::share(
+            &self.connection,
+            &self.sessions,
+            handle,
+            session_handle,
+            &wanted,
+            Purpose::Screencast,
+        )
+        .await;
         let mut sessions = self.sessions.borrow_mut();
         let Some(session) = sessions.get_mut(session_handle) else {
             return (ENDED, Results::new());
@@ -175,15 +159,14 @@ impl ScreenCastPortal {
         match outcome {
             Ok(streams) if streams.is_empty() => (CANCELLED, Results::new()),
             Ok(streams) => {
-                let listed: Vec<(u32, Results)> = streams.iter().map(described).collect();
                 for stream in &streams {
-                    self.watch(session_handle, &stream.process);
+                    session::watch(&self.sessions, session_handle, &stream.process);
                 }
+                let listed: Vec<(u32, Results)> = streams.iter().map(session::described).collect();
                 session.streams = streams;
-                (
-                    SUCCESS,
-                    Results::from([("streams".into(), listed.to_variant())]),
-                )
+                let mut results = Results::from([("streams".into(), listed.to_variant())]);
+                session::persisted(session, &mut results);
+                (SUCCESS, results)
             }
             Err(error) => {
                 eprintln!(
@@ -194,73 +177,4 @@ impl ScreenCastPortal {
             }
         }
     }
-
-    fn begin(&self, handle: &str) -> Option<Wanted> {
-        let mut sessions = self.sessions.borrow_mut();
-        let session = sessions.get_mut(handle)?;
-        if session.starting || !session.streams.is_empty() {
-            return None;
-        }
-        session.starting = true;
-        Some(Wanted {
-            app_id: session.app_id.clone(),
-            types: session.types,
-            multiple: session.multiple,
-            cursor: session.cursor,
-        })
-    }
-
-    async fn share(
-        &self,
-        handle: &str,
-        session_handle: &str,
-        wanted: &Wanted,
-    ) -> anyhow::Result<Vec<Stream>> {
-        let connection = self.connection.clone();
-        let request = handle.to_owned();
-        let _request = Exported::request(&self.connection, handle, move || {
-            picker::cancel(&connection, &request)
-        })?;
-        let choice = Choice {
-            request: handle,
-            app_id: &wanted.app_id,
-            purpose: Purpose::Screencast,
-            types: wanted.types,
-            multiple: wanted.multiple,
-        };
-        let mut streams = Vec::new();
-        for source in picker::choose(&self.connection, choice).await? {
-            if !self.sessions.borrow().contains_key(session_handle) {
-                return Ok(Vec::new());
-            }
-            streams.push(Stream::start(source, wanted.cursor).await?);
-        }
-        Ok(streams)
-    }
-
-    fn watch(self: &Rc<Self>, handle: &str, process: &gio::Subprocess) {
-        let portal: Weak<Self> = Rc::downgrade(self);
-        let handle = handle.to_owned();
-        let waited = process.wait_future();
-        glib::spawn_future_local(async move {
-            let _ = waited.await;
-            let Some(portal) = portal.upgrade() else {
-                return;
-            };
-            let ended = portal.sessions.borrow_mut().remove(&handle);
-            if let Some(session) = ended {
-                session.exported.announce_closed();
-            }
-        });
-    }
-}
-
-fn described(stream: &Stream) -> (u32, Results) {
-    (
-        stream.node,
-        Results::from([
-            ("source_type".into(), stream.source.kind().to_variant()),
-            ("size".into(), stream.size.to_variant()),
-        ]),
-    )
 }

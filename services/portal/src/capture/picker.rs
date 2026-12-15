@@ -13,6 +13,7 @@ pub const WINDOWS: u32 = 2;
 pub enum Purpose {
     Screencast,
     Screenshot,
+    Remote,
 }
 
 impl Purpose {
@@ -20,6 +21,7 @@ impl Purpose {
         match self {
             Self::Screencast => "screencast",
             Self::Screenshot => "screenshot",
+            Self::Remote => "remote",
         }
     }
 }
@@ -27,14 +29,22 @@ impl Purpose {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Source {
     Display(String),
-    Window(String),
+    Window {
+        identifier: String,
+        app_id: String,
+        title: String,
+    },
+    Remembered {
+        app_id: String,
+        title: String,
+    },
 }
 
 impl Source {
     pub fn kind(&self) -> u32 {
         match self {
             Self::Display(_) => DISPLAYS,
-            Self::Window(_) => WINDOWS,
+            Self::Window { .. } | Self::Remembered { .. } => WINDOWS,
         }
     }
 }
@@ -65,22 +75,62 @@ pub async fn choose(
                 )
                     .to_variant(),
             ),
-            Some(VariantTy::new("(a(ss))")?),
+            Some(VariantTy::new("(a(ssss))")?),
             gio::DBusCallFlags::NONE,
             NO_TIMEOUT,
         )
         .await?;
-    let (chosen,): (Vec<(String, String)>,) = reply
+    let (chosen,): (Vec<(String, String, String, String)>,) = reply
         .get()
         .ok_or_else(|| anyhow::anyhow!("Roof answered with something else"))?;
     Ok(chosen
         .into_iter()
-        .filter_map(|(kind, id)| match kind.as_str() {
+        .filter_map(|(kind, id, app_id, title)| match kind.as_str() {
             "output" => Some(Source::Display(id)),
-            "window" => Some(Source::Window(id)),
+            "window" => Some(Source::Window {
+                identifier: id,
+                app_id,
+                title,
+            }),
             _ => None,
         })
         .collect())
+}
+
+pub struct Placed {
+    pub name: String,
+    pub rect: (u32, u32, u32, u32),
+}
+
+pub async fn pick_color(
+    connection: &gio::DBusConnection,
+    request: &str,
+    screenshot: &str,
+    layout: &[Placed],
+) -> anyhow::Result<Option<(f64, f64, f64)>> {
+    let layout: Vec<(String, u32, u32, u32, u32)> = layout
+        .iter()
+        .map(|placed| {
+            let (x, y, width, height) = placed.rect;
+            (placed.name.clone(), x, y, width, height)
+        })
+        .collect();
+    let reply = connection
+        .call_future(
+            Some(ROOF),
+            PATH,
+            INTERFACE,
+            "PickColor",
+            Some(&(request, screenshot, layout).to_variant()),
+            Some(VariantTy::new("(b(ddd))")?),
+            gio::DBusCallFlags::NONE,
+            NO_TIMEOUT,
+        )
+        .await?;
+    let (picked, color): (bool, (f64, f64, f64)) = reply
+        .get()
+        .ok_or_else(|| anyhow::anyhow!("Roof answered with something else"))?;
+    Ok(picked.then_some(color))
 }
 
 pub fn cancel(connection: &gio::DBusConnection, request: &str) {

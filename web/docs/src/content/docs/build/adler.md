@@ -53,7 +53,7 @@ Nodes move on springs:
 | `onLayout` | The size the node was laid out at |
 | `onFiles` | Files dragged from other apps |
 | `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
-| `crosshair(true)` | Turns the pointer into a crosshair |
+| `cursor(shape)` | Turns the pointer into a `crosshair`, hides it with `hidden`, or brings back the `default` arrow |
 | `onModifiers` | Which modifier keys are held while the app has the keyboard |
 
 A finger on a touchscreen clicks and drags like the pointer.

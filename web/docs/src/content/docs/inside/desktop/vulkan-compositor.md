@@ -153,11 +153,11 @@ Each part of Roof is its own Adler program:
 | `roof-taskbar` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars |
 | `roof-keyboard` | The on-screen keyboard |
 | `roof-lock` | The lock screen on every display |
-| `roof-guard` | Dims and locks after the idle time, answers `org.gnome.ScreenSaver`, and serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs |
+| `roof-guard` | Dims and locks after the idle time, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, and shows the end-session dialog the session manager asks for |
 | `roof-osd` | Media, brightness and other keys, and the pop-up that shows what they changed |
 | `roof-switcher` | The keyboard layout switcher |
 | `roof-windows` | The window switcher on Alt+Tab |
-| `roof-dim` | The fade to black before the session locks |
-| `roof-session` | Confirms signing out, restarting or powering off |
+| `roof-dim` | The fade to black before the session locks or ends |
+| `roof-session` | Confirms signing out, restarting or powering off, with the choices the power button offers |
 | `roof-prompt` | Dialogs that ask the person, the screen picker and the colour picker |
 | `roof-settings`, `roof-status` | The settings and system state the parts follow |

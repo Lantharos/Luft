@@ -1,9 +1,14 @@
+mod access;
+mod capture;
+mod portal;
 mod schemas;
 mod settings;
 
 use gio::glib;
 use gio::prelude::*;
 
+use access::AccessPortal;
+use capture::{ScreenCastPortal, ScreenshotPortal};
 use settings::SettingsPortal;
 
 const BUS_NAME: &str = "org.freedesktop.impl.portal.desktop.luft";
@@ -14,6 +19,12 @@ fn main() -> anyhow::Result<()> {
     let connection = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE)?;
     let portal = SettingsPortal::new(connection.clone());
     let _registration = portal.register()?;
+    let access = AccessPortal::new(connection.clone());
+    let _access = access.register()?;
+    let screen_cast = ScreenCastPortal::new(connection.clone());
+    let _screen_cast = screen_cast.register()?;
+    let screenshot = ScreenshotPortal::new(connection.clone());
+    let _screenshot = screenshot.register()?;
     own_name(&connection)?;
     glib::MainLoop::new(None, false).run();
     Ok(())

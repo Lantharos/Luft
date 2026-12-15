@@ -1,6 +1,10 @@
 # luft-portal
 
-The session service behind the Settings portal for desktops other than today's Kestrel shell, which answers it itself. Apps read the colour scheme, contrast and reduced motion from it, plus the GNOME desktop settings and the app-visible keys of `com.lantharos.kestrel`, and it announces every change.
+The session service behind the portals of desktops other than today's Kestrel shell, which answers them itself.
+
+- Settings: apps read the colour scheme, contrast and reduced motion, plus the GNOME desktop settings and the app-visible keys of `com.lantharos.kestrel`, and it announces every change.
+- ScreenCast and Screenshot: Roof's picker lets the person choose a display or window, and `kestrel-screencast` captures it, as a PipeWire stream or a PNG.
+- Access: Roof asks the person whenever the portal needs their permission.
 
 ## Testing
 
@@ -9,3 +13,5 @@ Run it on a private bus next to `xdg-desktop-portal` with a `portals.conf` that 
 ```bash
 dbus-run-session -- sh -c 'target/debug/luft-portal & XDG_DESKTOP_PORTAL_DIR=<folder with luft.portal and portals.conf> /usr/libexec/xdg-desktop-portal -r & sleep 1; adwaita-1-demo'
 ```
+
+Capturing needs Kestrel and Roof running. Set `LUFT_PORTAL_SCREENCAST` to a development build of `kestrel-screencast` that Kestrel trusts through `KESTREL_CAPTURE_PROGRAMS`.

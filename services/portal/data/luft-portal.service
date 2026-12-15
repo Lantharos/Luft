@@ -1,5 +1,5 @@
 [Unit]
-Description=Desktop settings for apps
+Description=Desktop settings, screen sharing and screenshots for apps
 After=graphical-session.target
 PartOf=graphical-session.target
 
@@ -19,4 +19,4 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged
 UMask=0077
-MemoryMax=64M
+MemoryMax=768M

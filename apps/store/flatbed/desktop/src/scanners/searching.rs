@@ -1,10 +1,10 @@
 use std::sync::Mutex;
 
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 
 use crate::EVENTS;
 
-pub const SEARCHING: BridgeEvent<bool> = BridgeEvent::new("scanners.searching");
+pub const SEARCHING: AppEvent<bool> = AppEvent::new("scanners.searching");
 
 static LOOKUPS: Mutex<usize> = Mutex::new(0);
 

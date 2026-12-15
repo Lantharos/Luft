@@ -1,13 +1,13 @@
 use luft_app::{Commands, Empty};
 use luft_speech::client::{self, Untranscribed};
 use luft_speech::types::{Engine, Model, Transcribed};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::library;
 
-pub const SPEECH_CHANGED: BridgeEvent<()> = BridgeEvent::new("speech.changed");
+pub const SPEECH_CHANGED: AppEvent<()> = AppEvent::new("speech.changed");
 
 #[derive(Deserialize, Type)]
 pub struct Transcribe {

@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, OnceLock};
 
 use luft_app::{Backdrop, Events, GlassWindow};
-use sabine::{BridgeEvent, SabineProcessHandle, SabineWindow, WindowVisibility};
+use sabine::{AppEvent, SabineProcessHandle, SabineWindow, WindowVisibility};
 
 pub const APP_ID: &str = "com.lantharos.heft";
 
@@ -23,7 +23,7 @@ const WINDOW: GlassWindow = GlassWindow {
     backdrop: Backdrop::WINDOW,
 };
 
-const PRESENT: BridgeEvent<()> = BridgeEvent::new("window.present");
+const PRESENT: AppEvent<()> = AppEvent::new("window.present");
 
 pub static EVENTS: LazyLock<Events> = LazyLock::new(Events::default);
 static PROCESS: OnceLock<SabineProcessHandle> = OnceLock::new();

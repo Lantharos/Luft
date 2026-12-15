@@ -9,13 +9,13 @@ mod xcursor;
 
 use luft_app::launch;
 use luft_app::{Commands, Empty, Events};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 
 use install::InstallState;
 use specta::Type;
 
-const INSTALL_PROGRESS: BridgeEvent<InstallEvent> = BridgeEvent::new("appearance.cursorInstall");
+const INSTALL_PROGRESS: AppEvent<InstallEvent> = AppEvent::new("appearance.cursorInstall");
 
 #[derive(Deserialize, Type)]
 struct Product {

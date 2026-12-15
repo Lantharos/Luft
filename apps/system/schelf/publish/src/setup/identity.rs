@@ -34,7 +34,7 @@ fn settle(
     if !interactive() {
         return Err(Error::hinted(
             missing,
-            format!("Pass --{option}, or add it to your AppStream file or Sabine.toml."),
+            format!("Pass --{option}, or add it to your AppStream file or App.toml."),
             USAGE,
         ));
     }

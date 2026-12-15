@@ -2,11 +2,11 @@ use futures_util::StreamExt;
 use luft_app::{Commands, Empty, Events};
 use luft_language::client::{self, Unwritten};
 use luft_language::types::{Heading, HeadingRequest, LanguageModel, Notes, NotesRequest};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::Serialize;
 use specta::Type;
 
-pub const LANGUAGE_CHANGED: BridgeEvent<()> = BridgeEvent::new("language.changed");
+pub const LANGUAGE_CHANGED: AppEvent<()> = AppEvent::new("language.changed");
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase", tag = "kind", content = "written")]

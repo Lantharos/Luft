@@ -6,15 +6,15 @@ use futures_util::{StreamExt, stream};
 use luft_app::Events;
 use luft_app::dbus;
 use luft_app::dbus::objects;
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use zbus::Message;
 
 use super::{CONNECTION, DEVICE, MANAGER_PATH, Network, SERVICE, airplane, saved, snapshot};
 
-pub const CHANGED: BridgeEvent<Network> = BridgeEvent::new("network.changed");
-pub const FAILED: BridgeEvent<Failure> = BridgeEvent::new("network.failed");
+pub const CHANGED: AppEvent<Network> = AppEvent::new("network.changed");
+pub const FAILED: AppEvent<Failure> = AppEvent::new("network.failed");
 
 const DEVICE_FAILED: u32 = 120;
 const DEVICE_ACTIVATED: u32 = 100;

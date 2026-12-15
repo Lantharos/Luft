@@ -8,7 +8,7 @@ use luft_app::dbus::{self, error_message, error_name, failed, service::absent};
 use luft_app::portal::{self, Filter};
 use luft_app::{Commands, Empty, Events};
 use luft_i18n::t;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use zbus::proxy::MethodFlags;
@@ -17,7 +17,7 @@ use zbus::{DynamicType, Fd, OwnedVariant, Proxy};
 use crate::L10N;
 use crate::panels::personalization::appearance::wallpaper;
 
-const LOGIN_CHANGED: BridgeEvent<LoginScreen> = BridgeEvent::new("login.changed");
+const LOGIN_CHANGED: AppEvent<LoginScreen> = AppEvent::new("login.changed");
 
 const GREETER: &str = "com.lantharos.Greeter1";
 const GREETER_PATH: &str = "/com/lantharos/Greeter1";

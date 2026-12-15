@@ -10,7 +10,7 @@ use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use sabine::{BridgeError, BridgeEventEmitter, BridgeResponse, SabineWindow};
+use sabine::{BridgeEventEmitter, CommandError, CommandResponse, SabineWindow};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -50,12 +50,12 @@ impl Probe {
         let waiting = self.waiting.clone();
         window.bridge_handler(ANSWER, move |command| {
             let answer: Answer = serde_json::from_value(command.params)
-                .map_err(|error| BridgeError::new(error.to_string()))?;
+                .map_err(|error| CommandError::new(error.to_string()))?;
             let reply = lock(&waiting).replies.remove(&answer.id);
             if let Some(reply) = reply {
                 reply.send(answer.reply).ok();
             }
-            Ok(BridgeResponse::json(Value::Null))
+            Ok(CommandResponse::json(Value::Null))
         })
     }
 

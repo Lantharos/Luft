@@ -8,13 +8,13 @@ mod properties;
 use futures_util::StreamExt;
 use luft_app::dbus::{self, failed};
 use luft_app::{Commands, Empty, Events};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use tokio::sync::OnceCell;
 use zbus::message::Type;
 use zbus::{Connection, MatchRule, MessageStream};
 
-const POWER_CHANGED: BridgeEvent<PowerState> = BridgeEvent::new("power.changed");
+const POWER_CHANGED: AppEvent<PowerState> = AppEvent::new("power.changed");
 
 const UPOWER_NAMESPACE: &str = "/org/freedesktop/UPower";
 

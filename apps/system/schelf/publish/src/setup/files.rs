@@ -167,10 +167,10 @@ pub fn planned_files(root: &Path, input: &SetupInput) -> Result<Vec<PlannedFile>
         plan(SCHELF_WORKFLOW, workflow_for(input))?,
     ];
     if input.format == "sabine"
-        && let Some(sabine) = read_optional(&root.join("Sabine.toml"))?
+        && let Some(sabine) = read_optional(&root.join("App.toml"))?
     {
         files.push(PlannedFile {
-            path: "Sabine.toml".into(),
+            path: "App.toml".into(),
             contents: follow_schelf_updates(&sabine).into_bytes(),
             existing: Some(sabine),
         });

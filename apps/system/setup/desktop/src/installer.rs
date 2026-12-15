@@ -5,7 +5,7 @@ use luft_app::{Commands, Empty, Events};
 use luft_i18n::t;
 use luft_installer_contract::{InstallPlan, MovingBox, Regional, Survey};
 use luft_variant::Version;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -22,7 +22,7 @@ pub const INSTALLER: Service = Service {
     interface: "com.lantharos.Installer1",
 };
 const ERROR: &str = "com.lantharos.Installer1.Error.";
-const CHANGED: BridgeEvent<InstallerState> = BridgeEvent::new("installer.changed");
+const CHANGED: AppEvent<InstallerState> = AppEvent::new("installer.changed");
 
 #[derive(Serialize, Deserialize, Default, Type)]
 #[serde(rename_all = "kebab-case")]

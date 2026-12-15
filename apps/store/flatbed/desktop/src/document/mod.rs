@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Condvar, LazyLock, Mutex};
 
 use image::RgbImage;
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -17,7 +17,7 @@ use crate::imaging::{Mode, Origin, Quad};
 pub use ocr::{Word, languages as reading_languages, read as read_page};
 pub use page::{Kind, Page, PageView, Source, decode};
 
-pub const CHANGED: BridgeEvent<DocumentView> = BridgeEvent::new("document.changed");
+pub const CHANGED: AppEvent<DocumentView> = AppEvent::new("document.changed");
 
 const KEPT_SOURCES: usize = 3;
 

@@ -1,9 +1,9 @@
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use zbus::{OwnedVariant, Proxy};
 
-pub const POSTURE_CHANGED: BridgeEvent<Posture> = BridgeEvent::new("appearance.posture");
+pub const POSTURE_CHANGED: AppEvent<Posture> = AppEvent::new("appearance.posture");
 
 const KESTREL: &str = "com.lantharos.kestrel";
 const TABLET_MODE: &str = "tablet-mode";

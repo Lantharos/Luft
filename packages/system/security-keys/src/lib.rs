@@ -4,7 +4,7 @@ use std::time::Duration;
 use futures_util::StreamExt;
 use luft_app::dbus::{self, error_name, explain};
 use luft_app::{Commands, Empty, Events};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use zbus::message::Type as MessageType;
@@ -15,7 +15,7 @@ pub const PATH: &str = "/com/lantharos/SignIn1";
 const ERRORS: &str = "com.lantharos.SignIn1.Error.";
 const WAIT_FOR_TOUCH: Duration = Duration::from_secs(300);
 
-pub const TOUCH: BridgeEvent<u32> = BridgeEvent::new("security-key.touch");
+pub const TOUCH: AppEvent<u32> = AppEvent::new("security-key.touch");
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]

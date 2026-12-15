@@ -24,11 +24,12 @@ pub const TOKEN_VARIABLES: [&str; 2] = ["XDG_ACTIVATION_TOKEN", "DESKTOP_STARTUP
 
 /// What Sabine tells an app about itself, which the apps it opens must not
 /// take for their own.
-const IDENTITY_VARIABLES: [&str; 4] = [
+const IDENTITY_VARIABLES: [&str; 5] = [
     "SABINE_MANIFEST_PATH",
     "SABINE_APP_ID",
     "SABINE_WEB_ENTRY",
     "SABINE_DEV_URL",
+    "THERMAL_ENV",
 ];
 
 const WEB_SCHEMES: [&str; 3] = ["http", "https", "mailto"];

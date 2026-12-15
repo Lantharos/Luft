@@ -1,5 +1,5 @@
 use luft_app::thumbnails::ThumbnailBatch;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 
 use crate::details::properties::Measurement;
 use crate::details::vcs::VcsStatusEvent;
@@ -12,23 +12,22 @@ use crate::locations::cloud::SignInStep;
 use crate::locations::network::NetworkAsk;
 use crate::search::SearchUpdate;
 
-pub const OPERATIONS_CHANGED: BridgeEvent<Vec<Operation>> = BridgeEvent::new("rover.operations");
-pub const DRIVES_CHANGED: BridgeEvent<()> = BridgeEvent::new("rover.drives");
-pub const DIRECTORY_CHANGED: BridgeEvent<DirectoryChanged> = BridgeEvent::new("rover.directory");
-pub const VCS_STATUS: BridgeEvent<VcsStatusEvent> = BridgeEvent::new("rover.vcs");
-pub const HISTORY_CHANGED: BridgeEvent<HistoryState> = BridgeEvent::new("rover.history");
-pub const THUMBNAILS_READY: BridgeEvent<ThumbnailBatch> = BridgeEvent::new("rover.thumbnails");
-pub const SEARCH_RESULTS: BridgeEvent<SearchUpdate> = BridgeEvent::new("rover.search");
-pub const MEASURE_PROGRESS: BridgeEvent<Measurement> = BridgeEvent::new("rover.measure");
-pub const FOLDER_COUNTS: BridgeEvent<CountBatch> = BridgeEvent::new("rover.counts");
-pub const NETWORK_CHANGED: BridgeEvent<()> = BridgeEvent::new("rover.network");
-pub const NETWORK_ASK: BridgeEvent<NetworkAsk> = BridgeEvent::new("rover.network.ask");
-pub const CLOUD_CHANGED: BridgeEvent<()> = BridgeEvent::new("rover.cloud");
-pub const CLOUD_SIGN_IN: BridgeEvent<SignInStep> = BridgeEvent::new("rover.cloud.signIn");
-pub const CLOSE_ASKED: BridgeEvent<()> = BridgeEvent::new("rover.closeAsked");
-pub const ENCRYPTION_TOUCH: BridgeEvent<u8> = BridgeEvent::new("rover.encryption.touch");
-pub const FILE_ACTIONS_CHANGED: BridgeEvent<Vec<FileAction>> =
-    BridgeEvent::new("rover.fileActions");
+pub const OPERATIONS_CHANGED: AppEvent<Vec<Operation>> = AppEvent::new("rover.operations");
+pub const DRIVES_CHANGED: AppEvent<()> = AppEvent::new("rover.drives");
+pub const DIRECTORY_CHANGED: AppEvent<DirectoryChanged> = AppEvent::new("rover.directory");
+pub const VCS_STATUS: AppEvent<VcsStatusEvent> = AppEvent::new("rover.vcs");
+pub const HISTORY_CHANGED: AppEvent<HistoryState> = AppEvent::new("rover.history");
+pub const THUMBNAILS_READY: AppEvent<ThumbnailBatch> = AppEvent::new("rover.thumbnails");
+pub const SEARCH_RESULTS: AppEvent<SearchUpdate> = AppEvent::new("rover.search");
+pub const MEASURE_PROGRESS: AppEvent<Measurement> = AppEvent::new("rover.measure");
+pub const FOLDER_COUNTS: AppEvent<CountBatch> = AppEvent::new("rover.counts");
+pub const NETWORK_CHANGED: AppEvent<()> = AppEvent::new("rover.network");
+pub const NETWORK_ASK: AppEvent<NetworkAsk> = AppEvent::new("rover.network.ask");
+pub const CLOUD_CHANGED: AppEvent<()> = AppEvent::new("rover.cloud");
+pub const CLOUD_SIGN_IN: AppEvent<SignInStep> = AppEvent::new("rover.cloud.signIn");
+pub const CLOSE_ASKED: AppEvent<()> = AppEvent::new("rover.closeAsked");
+pub const ENCRYPTION_TOUCH: AppEvent<u8> = AppEvent::new("rover.encryption.touch");
+pub const FILE_ACTIONS_CHANGED: AppEvent<Vec<FileAction>> = AppEvent::new("rover.fileActions");
 
 pub fn declare(window: SabineWindow) -> SabineWindow {
     window

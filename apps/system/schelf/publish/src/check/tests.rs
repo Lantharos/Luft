@@ -58,7 +58,7 @@ fn notes() -> tempfile::TempDir {
         root,
         &["remote", "add", "origin", "git@github.com:alice/notes.git"],
     );
-    write(root, "Sabine.toml", follow_schelf_updates(SABINE_TOML));
+    write(root, "App.toml", follow_schelf_updates(SABINE_TOML));
     write(
         root,
         "data/io.github.alice.Notes.metainfo.xml",
@@ -129,7 +129,7 @@ fn a_project_set_up_by_init_is_ready_to_publish() {
     assert_eq!(project.repository.unwrap().full_name(), "alice/notes");
     assert_eq!(
         project.found,
-        ["Sabine.toml", "data/io.github.alice.Notes.metainfo.xml"]
+        ["App.toml", "data/io.github.alice.Notes.metainfo.xml"]
     );
     assert_eq!(messages(folder.path()), Vec::<String>::new());
 }
@@ -143,16 +143,16 @@ fn ids_that_disagree_are_an_error() {
     };
     write(folder.path(), "schelf.toml", schelf_toml_for(&other));
     assert!(messages(folder.path()).contains(
-        &"error: schelf.toml id: io.github.alice.Other, but Sabine.toml says io.github.alice.Notes".to_owned()
+        &"error: schelf.toml id: io.github.alice.Other, but App.toml says io.github.alice.Notes".to_owned()
     ));
 }
 
 #[test]
 fn a_sabine_app_that_doesnt_update_from_schelf_is_called_out() {
     let folder = notes();
-    write(folder.path(), "Sabine.toml", SABINE_TOML);
+    write(folder.path(), "App.toml", SABINE_TOML);
     assert!(messages(folder.path()).contains(
-        &"warning: Sabine.toml updates.provider: isn't schelf, so copies on Windows and macOS won't get updates".to_owned()
+        &"warning: App.toml updates.provider: isn't schelf, so copies on Windows and macOS won't get updates".to_owned()
     ));
 }
 
@@ -173,13 +173,13 @@ fn a_broken_schelf_toml_is_explained() {
 fn a_permission_declaration_that_asks_for_something_that_doesnt_exist_is_an_error() {
     let folder = notes();
     let declared = SetupInput {
-        permissions: Some("Sabine.toml".into()),
+        permissions: Some("App.toml".into()),
         ..setup()
     };
     write(folder.path(), "schelf.toml", schelf_toml_for(&declared));
     write(
         folder.path(),
-        "Sabine.toml",
+        "App.toml",
         format!(
             "{}\n[sandbox]\nfilesystems = [\"/etc\"]\n",
             follow_schelf_updates(SABINE_TOML)
@@ -187,7 +187,7 @@ fn a_permission_declaration_that_asks_for_something_that_doesnt_exist_is_an_erro
     );
     assert!(
         messages(folder.path()).contains(
-            &"error: Sabine.toml sandbox.filesystems.0: /etc isn't a folder an app can ask for."
+            &"error: App.toml sandbox.filesystems.0: /etc isn't a folder an app can ask for."
                 .to_owned()
         )
     );
@@ -215,7 +215,7 @@ fn an_app_in_a_folder_of_a_bigger_repository_is_checked_from_its_own_folder() {
     let root = folder.path();
     let app = root.join("apps").join("notes");
     std::fs::create_dir_all(&app).unwrap();
-    for file in ["Sabine.toml", "schelf.toml", "store", "data"] {
+    for file in ["App.toml", "schelf.toml", "store", "data"] {
         let status = Command::new("cp")
             .arg("-r")
             .arg(root.join(file))

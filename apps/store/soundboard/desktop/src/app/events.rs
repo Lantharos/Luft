@@ -1,4 +1,4 @@
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::Serialize;
 use specta::Type;
 
@@ -11,9 +11,9 @@ pub struct Meters {
     pub output: f32,
 }
 
-pub const STATUS: BridgeEvent<Status> = BridgeEvent::new("soundboard.status");
-pub const TRIGGERS: BridgeEvent<Vec<Hotkey>> = BridgeEvent::new("soundboard.triggers");
-pub const METERS: BridgeEvent<Meters> = BridgeEvent::new("soundboard.meters");
+pub const STATUS: AppEvent<Status> = AppEvent::new("soundboard.status");
+pub const TRIGGERS: AppEvent<Vec<Hotkey>> = AppEvent::new("soundboard.triggers");
+pub const METERS: AppEvent<Meters> = AppEvent::new("soundboard.meters");
 
 pub fn declare(window: SabineWindow) -> SabineWindow {
     window

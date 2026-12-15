@@ -1,9 +1,9 @@
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use zbus::{OwnedVariant, Proxy};
 
-pub const TYPOGRAPHY_CHANGED: BridgeEvent<Typography> = BridgeEvent::new("appearance.typography");
+pub const TYPOGRAPHY_CHANGED: AppEvent<Typography> = AppEvent::new("appearance.typography");
 
 pub const INTERFACE: &str = "org.gnome.desktop.interface";
 pub const INTERFACE_FONT: &str = "font-name";

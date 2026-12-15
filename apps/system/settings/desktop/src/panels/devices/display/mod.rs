@@ -6,9 +6,9 @@ use std::sync::Once;
 
 use futures_util::StreamExt;
 use luft_app::{Commands, Empty, Events};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 
-const DISPLAYS_CHANGED: BridgeEvent<state::Displays> = BridgeEvent::new("display.changed");
+const DISPLAYS_CHANGED: AppEvent<state::Displays> = AppEvent::new("display.changed");
 
 static WATCH: Once = Once::new();
 

@@ -1,7 +1,7 @@
 use futures_util::StreamExt;
 use luft_app::Events;
 use luft_app::dbus::{self, error_message, failed};
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use zbus::proxy::{Builder, CacheProperties, MethodFlags};
@@ -15,7 +15,7 @@ const SSHD: &str = "sshd";
 const CLOSING: &str = "closing";
 const MICROSECONDS: u64 = 1_000_000;
 
-pub const CHANGED: BridgeEvent<Vec<SshSession>> = BridgeEvent::new("remote-login.sessions");
+pub const CHANGED: AppEvent<Vec<SshSession>> = AppEvent::new("remote-login.sessions");
 
 #[derive(Serialize, Type)]
 pub struct SshSession {

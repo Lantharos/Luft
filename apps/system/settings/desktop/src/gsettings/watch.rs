@@ -5,14 +5,14 @@ use gio::glib;
 use gio::prelude::*;
 use luft_app::Events;
 use luft_i18n::t;
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 
 use super::{Location, open};
 use crate::L10N;
 
-pub const SETTINGS_CHANGED: BridgeEvent<SettingChange> = BridgeEvent::new("settings.changed");
+pub const SETTINGS_CHANGED: AppEvent<SettingChange> = AppEvent::new("settings.changed");
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]

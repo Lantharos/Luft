@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use luft_app::{Appearance, Commands, Empty, Events};
-use sabine::{BridgeError, SabineWindow};
+use sabine::{CommandError, SabineWindow};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use specta::Type;
@@ -76,6 +76,6 @@ pub fn register(window: SabineWindow, events: &Events, watcher: &Watcher) -> Sab
         .bridge_typed("settings_watch", move |location: Location| {
             watcher
                 .watch(location, watch_events.clone())
-                .map_err(BridgeError::new)
+                .map_err(CommandError::new)
         })
 }

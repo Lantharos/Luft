@@ -1,15 +1,15 @@
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 
 use crate::sync::{BodyArrived, OutboxEvent, SyncStatus};
 
-pub const CHANGED: BridgeEvent<i64> = BridgeEvent::new("mailman.changed");
-pub const STATUS: BridgeEvent<SyncStatus> = BridgeEvent::new("mailman.status");
-pub const OPEN_THREAD: BridgeEvent<()> = BridgeEvent::new("mailman.open");
-pub const OUTBOX: BridgeEvent<OutboxEvent> = BridgeEvent::new("mailman.outbox");
-pub const BODY: BridgeEvent<BodyArrived> = BridgeEvent::new("mailman.body");
-pub const IMAGES: BridgeEvent<Vec<(String, Option<String>)>> = BridgeEvent::new("mailman.images");
-pub const IDENTITIES: BridgeEvent<i64> = BridgeEvent::new("mailman.identities");
-pub const RETURNED: BridgeEvent<String> = BridgeEvent::new("mailman.returned");
+pub const CHANGED: AppEvent<i64> = AppEvent::new("mailman.changed");
+pub const STATUS: AppEvent<SyncStatus> = AppEvent::new("mailman.status");
+pub const OPEN_THREAD: AppEvent<()> = AppEvent::new("mailman.open");
+pub const OUTBOX: AppEvent<OutboxEvent> = AppEvent::new("mailman.outbox");
+pub const BODY: AppEvent<BodyArrived> = AppEvent::new("mailman.body");
+pub const IMAGES: AppEvent<Vec<(String, Option<String>)>> = AppEvent::new("mailman.images");
+pub const IDENTITIES: AppEvent<i64> = AppEvent::new("mailman.identities");
+pub const RETURNED: AppEvent<String> = AppEvent::new("mailman.returned");
 
 pub fn declare(window: SabineWindow) -> SabineWindow {
     window

@@ -1,4 +1,4 @@
-use sabine::{BridgeCommand, BridgeError, TypedRequest, WindowId};
+use sabine::{CommandError, CommandRequest, TypedRequest, WindowId};
 use serde::de::DeserializeOwned;
 use specta::datatype::DataType;
 use specta::{Type, Types};
@@ -16,12 +16,12 @@ impl<T: DeserializeOwned + Type> TypedRequest for Placed<T> {
         T::definition(types)
     }
 
-    fn from_command(command: BridgeCommand) -> Result<Self, BridgeError> {
+    fn from_command(command: CommandRequest) -> Result<Self, CommandError> {
         let window = command
             .window
-            .ok_or_else(|| BridgeError::new("only a window's page can show a machine"))?;
+            .ok_or_else(|| CommandError::new("only a window's page can show a machine"))?;
         let params = serde_json::from_value(command.params)
-            .map_err(|error| BridgeError::new(format!("invalid bridge params: {error}")))?;
+            .map_err(|error| CommandError::new(format!("invalid bridge params: {error}")))?;
         Ok(Self { window, params })
     }
 }

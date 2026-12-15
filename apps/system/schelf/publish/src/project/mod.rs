@@ -186,7 +186,7 @@ fn find_icon(
 
 /// Reads what kind of project `root` holds and what it says about itself.
 pub fn detect_project(root: &Path) -> Result<Project> {
-    let sabine = read_optional(&root.join("Sabine.toml"))?
+    let sabine = read_optional(&root.join("App.toml"))?
         .map(|text| read_sabine(&text))
         .transpose()?;
     let extension = read_optional(&root.join("extension.toml"))?
@@ -195,7 +195,7 @@ pub fn detect_project(root: &Path) -> Result<Project> {
     let repository = github_repository(root);
     let mut found = Vec::new();
     if sabine.is_some() {
-        found.push("Sabine.toml".to_owned());
+        found.push("App.toml".to_owned());
     }
     if extension.is_some() {
         found.push("extension.toml".to_owned());

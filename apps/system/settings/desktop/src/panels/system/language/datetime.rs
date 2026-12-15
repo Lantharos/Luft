@@ -5,12 +5,12 @@ use std::sync::Once;
 use futures_util::StreamExt;
 use luft_app::dbus::{self, failed};
 use luft_app::{Commands, Empty, Events};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use zbus::{DynamicType, Proxy};
 
-const CLOCK_CHANGED: BridgeEvent<Clock> = BridgeEvent::new("datetime.changed");
+const CLOCK_CHANGED: AppEvent<Clock> = AppEvent::new("datetime.changed");
 
 const TIMEDATED: &str = "org.freedesktop.timedate1";
 const TIMEDATED_PATH: &str = "/org/freedesktop/timedate1";

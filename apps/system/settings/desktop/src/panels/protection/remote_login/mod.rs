@@ -8,7 +8,7 @@ use gio::prelude::*;
 use luft_app::portal::{self, Filter};
 use luft_app::{Commands, Empty, Events};
 use luft_i18n::t;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::Deserialize;
 use specta::Type;
 
@@ -16,7 +16,7 @@ use crate::L10N;
 use service::{AuthorizedKey, REMOTE_LOGIN, RemoteLogin};
 use sessions::SshSession;
 
-const CHANGED: BridgeEvent<RemoteLogin> = BridgeEvent::new("remote-login.changed");
+const CHANGED: AppEvent<RemoteLogin> = AppEvent::new("remote-login.changed");
 const LONGEST_KEY: u64 = 16 * 1024;
 
 static WATCH: Once = Once::new();

@@ -1,9 +1,9 @@
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use zbus::{OwnedVariant, Proxy};
 
 /// Whether there's a keyboard to type on: the computer's own while it isn't
 /// folded into a tablet, or one plugged in or paired.
-pub const KEYBOARD_CHANGED: BridgeEvent<bool> = BridgeEvent::new("appearance.keyboard");
+pub const KEYBOARD_CHANGED: AppEvent<bool> = AppEvent::new("appearance.keyboard");
 
 const KESTREL: &str = "com.lantharos.kestrel";
 const KEYBOARD: &str = "keyboard-attached";

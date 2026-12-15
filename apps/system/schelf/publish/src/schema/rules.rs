@@ -57,7 +57,7 @@ pub fn refine(checker: &mut Checker, manifest: &SchelfToml) {
         if part.format() == "sabine" && part.id.is_none() {
             checker.issue(
                 &path(&["parts", name, "id"]),
-                "A Sabine part has its own app id, the one in its Sabine.toml",
+                "A Sabine part has its own app id, the one in its App.toml",
             );
         }
         if part.updater.is_some() && part.format() != "files" {

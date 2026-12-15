@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use futures_util::StreamExt;
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::de::{IntoDeserializer, value};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -11,7 +11,7 @@ use zbus::fdo::PropertiesProxy;
 use crate::bridge::events::Events;
 use crate::dbus;
 
-pub const PALETTE_CHANGED: BridgeEvent<Palette> = BridgeEvent::new("kestrel.palette");
+pub const PALETTE_CHANGED: AppEvent<Palette> = AppEvent::new("kestrel.palette");
 
 const DESTINATION: &str = "com.lantharos.Kestrel";
 const PATH: &str = "/com/lantharos/Kestrel/Appearance";

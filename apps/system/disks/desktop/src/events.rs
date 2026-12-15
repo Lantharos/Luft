@@ -1,19 +1,19 @@
 use luft_disks::systems::Step;
 use luft_disks::udisks::snapshot::Snapshot;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 
 use crate::actions::plan::moving::MoveProgress;
 use crate::images::copy::ImageProgress;
 use crate::space::SpaceUpdate;
 use crate::trust::Protection;
 
-pub const DISKS_CHANGED: BridgeEvent<Snapshot> = BridgeEvent::new("disks.changed");
-pub const IMAGE_PROGRESS: BridgeEvent<ImageProgress<'static>> = BridgeEvent::new("disks.image");
-pub const MOVE_PROGRESS: BridgeEvent<MoveProgress> = BridgeEvent::new("disks.plan");
-pub const SPACE_UPDATE: BridgeEvent<SpaceUpdate> = BridgeEvent::new("space.update");
-pub const PROTECTION_CHANGED: BridgeEvent<Protection> = BridgeEvent::new("disks.trust");
-pub const SYSTEM_STEP: BridgeEvent<Step> = BridgeEvent::new("disks.system");
-pub const CLOSE_ASKED: BridgeEvent<()> = BridgeEvent::new("disks.closeAsked");
+pub const DISKS_CHANGED: AppEvent<Snapshot> = AppEvent::new("disks.changed");
+pub const IMAGE_PROGRESS: AppEvent<ImageProgress<'static>> = AppEvent::new("disks.image");
+pub const MOVE_PROGRESS: AppEvent<MoveProgress> = AppEvent::new("disks.plan");
+pub const SPACE_UPDATE: AppEvent<SpaceUpdate> = AppEvent::new("space.update");
+pub const PROTECTION_CHANGED: AppEvent<Protection> = AppEvent::new("disks.trust");
+pub const SYSTEM_STEP: AppEvent<Step> = AppEvent::new("disks.system");
+pub const CLOSE_ASKED: AppEvent<()> = AppEvent::new("disks.closeAsked");
 
 pub fn declare(window: SabineWindow) -> SabineWindow {
     window

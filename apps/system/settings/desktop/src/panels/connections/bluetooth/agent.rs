@@ -5,7 +5,7 @@ use std::sync::{LazyLock, Mutex};
 use luft_app::Events;
 use luft_app::dbus::{self, failed};
 use luft_dbus_macros::introspect;
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use tokio::sync::oneshot;
@@ -13,8 +13,8 @@ use zbus::{ObjectPath, OwnedVariant, Proxy};
 
 use super::{DEVICE, SERVICE};
 
-pub const REQUEST: BridgeEvent<PairingRequest> = BridgeEvent::new("bluetooth.request");
-pub const CANCEL: BridgeEvent<()> = BridgeEvent::new("bluetooth.cancel");
+pub const REQUEST: AppEvent<PairingRequest> = AppEvent::new("bluetooth.request");
+pub const CANCEL: AppEvent<()> = AppEvent::new("bluetooth.cancel");
 
 const PATH: &str = "/com/lantharos/Settings/BluetoothAgent";
 const CAPABILITY: &str = "KeyboardDisplay";

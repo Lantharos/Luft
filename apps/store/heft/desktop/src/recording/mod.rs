@@ -11,7 +11,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use luft_app::{Commands, Empty};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -19,8 +19,8 @@ use crate::library;
 use microphone::Microphone;
 use opus::OpusFile;
 
-pub const RECORDING_LEVEL: BridgeEvent<f32> = BridgeEvent::new("recording.level");
-pub const RECORDING_FAILED: BridgeEvent<String> = BridgeEvent::new("recording.failed");
+pub const RECORDING_LEVEL: AppEvent<f32> = AppEvent::new("recording.level");
+pub const RECORDING_FAILED: AppEvent<String> = AppEvent::new("recording.failed");
 const LEVEL_EVERY: Duration = Duration::from_millis(100);
 
 struct Recording {

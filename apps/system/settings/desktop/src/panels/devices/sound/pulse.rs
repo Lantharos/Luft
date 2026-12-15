@@ -8,7 +8,7 @@ use libpulse_binding::context::introspect::Introspector;
 use libpulse_binding::context::subscribe::{Facility, InterestMaskSet, Operation};
 use libpulse_binding::volume::ChannelVolumes;
 use luft_app::Events;
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 
 use super::card::Card;
 use super::meter::Meter;
@@ -16,7 +16,7 @@ use super::model::{App, Device, SoundSnapshot, State, scaled};
 use super::service::Command;
 use super::{Direction, Target};
 
-pub const SOUND_CHANGED: BridgeEvent<SoundSnapshot<'static>> = BridgeEvent::new("sound.changed");
+pub const SOUND_CHANGED: AppEvent<SoundSnapshot<'static>> = AppEvent::new("sound.changed");
 const INITIAL_QUERIES: usize = 5;
 
 type Done = Box<dyn FnOnce(&Pulse)>;

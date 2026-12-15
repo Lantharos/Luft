@@ -1,12 +1,12 @@
 use luft_app::thumbnails::ThumbnailBatch;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 
 use crate::folder::Listing;
 use crate::mpris::MediaAction;
 
-pub const FOLDER_CHANGED: BridgeEvent<Listing> = BridgeEvent::new("magpie.folder");
-pub const THUMBNAILS_READY: BridgeEvent<ThumbnailBatch> = BridgeEvent::new("magpie.thumbnails");
-pub const MEDIA_ACTION: BridgeEvent<MediaAction> = BridgeEvent::new("magpie.media");
+pub const FOLDER_CHANGED: AppEvent<Listing> = AppEvent::new("magpie.folder");
+pub const THUMBNAILS_READY: AppEvent<ThumbnailBatch> = AppEvent::new("magpie.thumbnails");
+pub const MEDIA_ACTION: AppEvent<MediaAction> = AppEvent::new("magpie.media");
 
 pub fn declare(window: SabineWindow) -> SabineWindow {
     window

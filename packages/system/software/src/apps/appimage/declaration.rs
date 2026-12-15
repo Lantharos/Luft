@@ -4,7 +4,7 @@ use serde::Deserialize;
 
 use crate::apps::flatpak::Permissions;
 
-const MANIFEST: &str = "Sabine.toml";
+const MANIFEST: &str = "App.toml";
 const RESOURCES: &str = "resources";
 const SABINE_APPS: &str = "/usr/lib/sabine";
 const READ_ONLY: &str = ":ro";
@@ -132,7 +132,7 @@ struct Table {
 }
 
 /// Whether `path` inside an AppImage is a Sabine app's manifest, at
-/// `/usr/lib/sabine/APP-ID/resources/Sabine.toml`.
+/// `/usr/lib/sabine/APP-ID/resources/App.toml`.
 pub fn is_manifest(path: &Path) -> bool {
     let resources = path.parent().filter(|folder| folder.ends_with(RESOURCES));
     path.file_name().is_some_and(|name| name == MANIFEST)

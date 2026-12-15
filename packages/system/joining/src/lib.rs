@@ -8,11 +8,11 @@ use std::sync::Once;
 use luft_app::{Commands, Empty, Events};
 use luft_organization::Enrollment;
 use luft_policy::Policy;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-const STICKS_CHANGED: BridgeEvent<Option<Stick>> = BridgeEvent::new("organization.sticksChanged");
+const STICKS_CHANGED: AppEvent<Option<Stick>> = AppEvent::new("organization.sticksChanged");
 
 /// An organization's enrollment file, checked, with what its policy decides.
 #[derive(Serialize, Clone, PartialEq, Type)]

@@ -125,7 +125,7 @@ fn identity_issues(project: &Project, manifest: &SchelfToml) -> Vec<Issue> {
     let mut issues = Vec::new();
     let declared = [
         (
-            Some("Sabine.toml".to_owned()),
+            Some("App.toml".to_owned()),
             project.sabine.as_ref().map(|sabine| sabine.id.clone()),
         ),
         (
@@ -166,7 +166,7 @@ fn identity_issues(project: &Project, manifest: &SchelfToml) -> Vec<Issue> {
             Level::Warning,
             SCHELF_TOML,
             Some("format"),
-            format!("{}, but there's a Sabine.toml", manifest.format),
+            format!("{}, but there's an App.toml", manifest.format),
         ));
     }
     if let Some(extension) = &project.extension {
@@ -191,7 +191,7 @@ fn identity_issues(project: &Project, manifest: &SchelfToml) -> Vec<Issue> {
         issues.push(
             Issue::new(
                 Level::Warning,
-                "Sabine.toml",
+                "App.toml",
                 Some("updates.provider"),
                 "isn't schelf, so copies on Windows and macOS won't get updates",
             )

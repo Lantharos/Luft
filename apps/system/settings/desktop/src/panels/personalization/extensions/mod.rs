@@ -6,7 +6,7 @@ use std::sync::Once;
 
 use futures_util::StreamExt;
 use luft_app::{Commands, Empty, Events, dbus};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::Deserialize;
 use zbus::{Proxy, Variant};
 
@@ -18,8 +18,8 @@ const KESTREL: &str = "com.lantharos.Kestrel";
 const PATH: &str = "/com/lantharos/Kestrel/Extensions";
 const INTERFACE: &str = "com.lantharos.Kestrel.Extensions";
 
-const CHANGED: BridgeEvent<Vec<Extension>> = BridgeEvent::new("extensions.changed");
-const PAGE_CHANGED: BridgeEvent<String> = BridgeEvent::new("extensions.page-changed");
+const CHANGED: AppEvent<Vec<Extension>> = AppEvent::new("extensions.changed");
+const PAGE_CHANGED: AppEvent<String> = AppEvent::new("extensions.page-changed");
 
 static WATCH: Once = Once::new();
 

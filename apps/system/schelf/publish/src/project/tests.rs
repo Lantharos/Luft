@@ -13,7 +13,7 @@ fn a_short_description_in_sabine_toml_serves_as_the_summary() {
     let folder = tempfile::tempdir().unwrap();
     write(
         folder.path(),
-        "Sabine.toml",
+        "App.toml",
         "[app]\nid = \"al.kaleid.notes\"\nname = \"Notes\"\ndescription = \"Quick notes\"\n",
     );
     assert_eq!(
@@ -28,7 +28,7 @@ fn a_description_too_long_for_a_summary_isnt_used_as_one() {
     let long = "long ".repeat(30);
     write(
         folder.path(),
-        "Sabine.toml",
+        "App.toml",
         &format!("[app]\nid = \"al.kaleid.notes\"\nname = \"Notes\"\ndescription = \"{long}\"\n"),
     );
     assert_eq!(detect_project(folder.path()).unwrap().summary, None);

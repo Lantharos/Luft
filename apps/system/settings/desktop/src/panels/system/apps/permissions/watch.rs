@@ -8,12 +8,12 @@ use luft_app::dbus;
 use luft_app::identity::permissions::{
     self, BACKGROUND_CLIPBOARD, DRIVES, FOLDERS, FULL_ACCESS, KEYRING_ITEMS,
 };
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use tokio::time::timeout;
 
 use super::{AppAccess, read};
 
-pub const CHANGED: BridgeEvent<Vec<AppAccess>> = BridgeEvent::new("apps.permissions");
+pub const CHANGED: AppEvent<Vec<AppAccess>> = AppEvent::new("apps.permissions");
 const SETTLE: Duration = Duration::from_millis(120);
 const TABLES: [&str; 7] = [
     "location",

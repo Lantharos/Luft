@@ -6,14 +6,14 @@ use luft_accounts::client::{self, Refused, Signal};
 use luft_accounts::types::{Account, Answer, Credentials, Drive, Provider, Service, Step};
 use luft_app::{Commands, Empty, Events, launch};
 use luft_i18n::t;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::L10N;
 
-const CHANGED: BridgeEvent<AccountsSnapshot> = BridgeEvent::new("accounts.changed");
-const STEP: BridgeEvent<StepUpdate> = BridgeEvent::new("accounts.step");
+const CHANGED: AppEvent<AccountsSnapshot> = AppEvent::new("accounts.changed");
+const STEP: AppEvent<StepUpdate> = AppEvent::new("accounts.step");
 
 static WATCH: Once = Once::new();
 

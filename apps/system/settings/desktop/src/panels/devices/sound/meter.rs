@@ -6,7 +6,7 @@ use luft_i18n::t;
 use pipewire as pw;
 use pw::properties::properties;
 use pw::spa;
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use spa::param::audio::{AudioFormat, AudioInfoRaw};
 use spa::pod::Pod;
@@ -16,7 +16,7 @@ use specta::Type;
 use super::Direction;
 use crate::L10N;
 
-pub const SOUND_LEVEL: BridgeEvent<Level> = BridgeEvent::new("sound.level");
+pub const SOUND_LEVEL: AppEvent<Level> = AppEvent::new("sound.level");
 const UPDATES_PER_SECOND: u32 = 25;
 
 #[derive(Serialize, Type, Clone, Copy)]

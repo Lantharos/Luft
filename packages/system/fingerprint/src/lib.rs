@@ -3,13 +3,13 @@ use std::sync::{Mutex, OnceLock};
 use futures_util::StreamExt;
 use luft_app::dbus;
 use luft_app::{Commands, Empty, Events};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use zbus::message::Type;
 use zbus::proxy::MethodFlags;
 use zbus::{DynamicType, MatchRule, MessageStream, OwnedObjectPath, Proxy};
 
-pub const PROGRESS: BridgeEvent<EnrollProgress> = BridgeEvent::new("fingerprint.enroll");
+pub const PROGRESS: AppEvent<EnrollProgress> = AppEvent::new("fingerprint.enroll");
 
 const SERVICE: &str = "net.reactivated.Fprint";
 const MANAGER_PATH: &str = "/net/reactivated/Fprint/Manager";

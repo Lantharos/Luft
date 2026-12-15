@@ -5,7 +5,7 @@ mod params;
 use std::path::Path as FilePath;
 
 use luft_app::{Commands, Empty};
-use sabine::{BridgeError, SabineWindow, WithBody};
+use sabine::{CommandError, SabineWindow, WithBody};
 
 use crate::ai;
 use crate::files::{self, blocking, dialogs, failed, store};
@@ -15,8 +15,8 @@ use crate::picture::{decode, export, layered, pdf, raw};
 use crate::state::{self, EaselState};
 use params::*;
 
-fn body(body: Option<Vec<u8>>) -> Result<Vec<u8>, BridgeError> {
-    body.ok_or_else(|| BridgeError::new(t!(L10N, "easel-error-no-bytes")))
+fn body(body: Option<Vec<u8>>) -> Result<Vec<u8>, CommandError> {
+    body.ok_or_else(|| CommandError::new(t!(L10N, "easel-error-no-bytes")))
 }
 
 pub fn register(window: SabineWindow, state: &EaselState) -> SabineWindow {
@@ -87,7 +87,7 @@ fn register_ai(window: SabineWindow, state: &EaselState) -> SabineWindow {
         })
         .bridge_typed("ai_chunk", move |request: WithBody<ai::Chunk>| {
             let data = body(request.body)?;
-            let job = chunks.get(request.params.id).map_err(BridgeError::new)?;
+            let job = chunks.get(request.params.id).map_err(CommandError::new)?;
             let mut job = job.lock();
             if request.params.mask {
                 job.mask.extend_from_slice(&data)
@@ -99,10 +99,10 @@ fn register_ai(window: SabineWindow, state: &EaselState) -> SabineWindow {
         .bridge_typed_async("ai_commit", move |request: WithBody<Job>| {
             let (jobs, models, events) = finishing.clone();
             async move {
-                let job = jobs.finish(request.params.id).map_err(BridgeError::new)?;
+                let job = jobs.finish(request.params.id).map_err(CommandError::new)?;
                 blocking(move || job.finish(&models, &events))
                     .await
-                    .map_err(BridgeError::new)
+                    .map_err(CommandError::new)
             }
         })
 }
@@ -141,7 +141,7 @@ fn register_saving(window: SabineWindow, state: &EaselState) -> SabineWindow {
             let saves = tile_saves.clone();
             async move {
                 let raw = body(request.body)?;
-                let job = saves.get(request.params.id).map_err(BridgeError::new)?;
+                let job = saves.get(request.params.id).map_err(CommandError::new)?;
                 blocking(move || {
                     job.lock().add_tiles(
                         &request.params.layer,
@@ -151,7 +151,7 @@ fn register_saving(window: SabineWindow, state: &EaselState) -> SabineWindow {
                     )
                 })
                 .await
-                .map_err(BridgeError::new)
+                .map_err(CommandError::new)
             }
         })
         .bridge_typed("save_asset", move |request: WithBody<save::Asset>| {
@@ -159,7 +159,7 @@ fn register_saving(window: SabineWindow, state: &EaselState) -> SabineWindow {
             saves
                 .get(request.params.id)
                 .and_then(|job| job.lock().add_asset(&request.params.name, data))
-                .map_err(BridgeError::new)
+                .map_err(CommandError::new)
         })
         .bridge_typed("save_preview", {
             let saves = state.saves.clone();
@@ -169,17 +169,17 @@ fn register_saving(window: SabineWindow, state: &EaselState) -> SabineWindow {
                 saves
                     .get(id)
                     .map(|job| job.lock().set_preview(width, height, data))
-                    .map_err(BridgeError::new)
+                    .map_err(CommandError::new)
             }
         })
         .bridge_typed_async("export_tiles", move |request: WithBody<export::Tiles>| {
             let exports = exports.clone();
             async move {
                 let raw = body(request.body)?;
-                let job = exports.get(request.params.id).map_err(BridgeError::new)?;
+                let job = exports.get(request.params.id).map_err(CommandError::new)?;
                 blocking(move || job.lock().add_tiles(&request.params.indices, &raw))
                     .await
-                    .map_err(BridgeError::new)
+                    .map_err(CommandError::new)
             }
         })
         .bridge_typed_async("export_file", |request: WithBody<Path>| async move {
@@ -190,12 +190,12 @@ fn register_saving(window: SabineWindow, state: &EaselState) -> SabineWindow {
                 })
             })
             .await
-            .map_err(BridgeError::new)
+            .map_err(CommandError::new)
         })
         .bridge_typed_async("export_pdf", |request: WithBody<Path>| async move {
             let svg = body(request.body)?;
             blocking(move || pdf::write(FilePath::new(&request.params.path), &svg))
                 .await
-                .map_err(BridgeError::new)
+                .map_err(CommandError::new)
         })
 }

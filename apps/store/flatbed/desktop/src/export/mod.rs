@@ -8,7 +8,7 @@ use image::codecs::png::PngEncoder;
 use image::{ExtendedColorType, ImageEncoder};
 use jpeg_encoder::{ColorType, Encoder};
 use luft_app::portal::{FileChooser, Filter, uri_path};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -17,7 +17,7 @@ use crate::imaging::{self, Cleaned, Mode};
 use crate::settings::PaperSize;
 use crate::{EVENTS, settings};
 
-pub const PROGRESS: BridgeEvent<f32> = BridgeEvent::new("save.progress");
+pub const PROGRESS: AppEvent<f32> = AppEvent::new("save.progress");
 
 const JPEG_QUALITY: u8 = 92;
 

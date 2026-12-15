@@ -8,7 +8,7 @@ use std::sync::Once;
 
 use futures_util::StreamExt;
 use luft_app::{Commands, Empty, Events};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 
 use luft_trust::TRUST;
@@ -17,8 +17,8 @@ use specta::Type;
 use trust::Trust;
 use usb::{USB_PROTECTION, UsbMode, UsbProtection};
 
-const TRUST_CHANGED: BridgeEvent<Trust> = BridgeEvent::new("security.trust");
-const USB_CHANGED: BridgeEvent<UsbProtection> = BridgeEvent::new("security.usb");
+const TRUST_CHANGED: AppEvent<Trust> = AppEvent::new("security.trust");
+const USB_CHANGED: AppEvent<UsbProtection> = AppEvent::new("security.usb");
 
 const LOGIN: Service = Service {
     name: "org.freedesktop.login1",
@@ -62,7 +62,7 @@ struct UsbDeviceId {
     id: String,
 }
 
-fn follow<T, F>(service: &'static Service, event: BridgeEvent<T>, events: Events, read: fn() -> F)
+fn follow<T, F>(service: &'static Service, event: AppEvent<T>, events: Events, read: fn() -> F)
 where
     T: Serialize + 'static,
     F: Future<Output = Result<Option<T>, String>> + Send + 'static,

@@ -118,7 +118,7 @@ fn fletore() -> Vec<Value> {
     checks.push(json!({
         "name": "permissions", "status": "warning",
         "summary": "Asks for the camera, which 2.3.2 didn't",
-        "detail": { "added": ["camera"], "since": "2.3.2", "declared_in": "Sabine.toml" }
+        "detail": { "added": ["camera"], "since": "2.3.2", "declared_in": "App.toml" }
     }));
     checks.push(check(
         "impersonation",

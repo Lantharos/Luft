@@ -38,7 +38,7 @@ function item(folder: string): Item {
   if (schelf.tool) return tool(folder, schelf);
   const id = schelf.id!;
   const kind = schelf.kind ?? 'app';
-  const manifest = join(folder, kind === 'app' ? 'Sabine.toml' : 'extension.toml');
+  const manifest = join(folder, kind === 'app' ? 'App.toml' : 'extension.toml');
   const platforms = PLATFORMS[id] ?? (kind === 'extension' && hasHelper(manifest) ? HELPER_PLATFORMS : LUFT_PLATFORM);
   return { name: basename(folder), folder, kind, id, index: `apps/${id}`, manifest, floor: versionIn(manifest), platforms };
 }

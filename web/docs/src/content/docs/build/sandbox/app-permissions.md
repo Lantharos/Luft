@@ -9,7 +9,7 @@ A sandbox is only as tight as what the app was given. Luft keeps every permissio
 
 ## What an app declares
 
-A Sabine app says what it needs in `Sabine.toml`, in Flatpak's words:
+A Sabine app says what it needs in `App.toml`, in Flatpak's words:
 
 ```toml
 [sandbox]

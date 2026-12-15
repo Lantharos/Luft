@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use sabine::{BridgeError, SabineWindow};
+use sabine::{CommandError, SabineWindow};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use specta::Type;
@@ -78,7 +78,7 @@ impl Jobs {
             async move {
                 let answer = tokio::task::spawn_blocking(move || work(&events, request))
                     .await
-                    .map_err(|error| BridgeError::new(error.to_string()))?;
+                    .map_err(|error| CommandError::new(error.to_string()))?;
                 Ok(match answer {
                     Ok(value) => Outcome::Done { value },
                     Err(failed) => {

@@ -1,12 +1,12 @@
 use futures_util::StreamExt;
 use luft_app::{Empty, Events, dbus};
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use zbus::Proxy;
 
 const SERVICE: &str = "org.freedesktop.NetworkManager";
 const PATH: &str = "/org/freedesktop/NetworkManager";
 const FULL: u32 = 4;
-pub const ONLINE: BridgeEvent<()> = BridgeEvent::new("signin.online");
+pub const ONLINE: AppEvent<()> = AppEvent::new("signin.online");
 
 async fn network_manager() -> Option<Proxy<'static>> {
     let connection = dbus::system().await.ok()?;

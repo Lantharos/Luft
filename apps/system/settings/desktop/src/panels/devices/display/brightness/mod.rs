@@ -1,4 +1,4 @@
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 mod ddc;
 mod ddcutil;
 mod panel;
@@ -18,7 +18,7 @@ use ddcutil::ExternalBrightness;
 use panel::Panels;
 use specta::Type;
 
-pub const BRIGHTNESS_CHANGED: BridgeEvent<Brightness> = BridgeEvent::new("display.brightness");
+pub const BRIGHTNESS_CHANGED: AppEvent<Brightness> = AppEvent::new("display.brightness");
 
 #[derive(Serialize, Clone, Type)]
 #[serde(tag = "state", rename_all = "kebab-case")]

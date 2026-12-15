@@ -10,7 +10,7 @@ app_bindings=()
 pkg_packages=()
 pkg_bindings=()
 
-for manifest in apps/*/*/Sabine.toml; do
+for manifest in apps/*/*/App.toml; do
   app="$(dirname "$manifest")"
   bindings="$(sed -n '/^\[bindings\]/,/^\[/s/^path = "\(.*\)"/\1/p' "$manifest")"
   [[ -n "$bindings" ]] || continue

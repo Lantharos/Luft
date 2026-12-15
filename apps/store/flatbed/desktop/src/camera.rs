@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 use image::RgbImage;
 use luft_app::camera::{Camera, Frame, Request};
 use luft_app::{Commands, Empty};
-use sabine::{BridgeCommand, BridgeResponse, BridgeResult, SabineWindow};
+use sabine::{CommandRequest, CommandResponse, CommandResult, SabineWindow};
 
 use crate::document::{self, Kind, Source};
 use crate::imaging::{self, Origin, Quad};
@@ -57,13 +57,13 @@ fn pixels(frame: &Frame) -> Option<RgbImage> {
     }))
 }
 
-fn frame(_: BridgeCommand) -> BridgeResult {
+fn frame(_: CommandRequest) -> CommandResult {
     let mut live = LIVE.lock().expect("camera lock");
     let Some(live) = live.as_mut() else {
-        return Ok(BridgeResponse::bytes(Vec::new()));
+        return Ok(CommandResponse::bytes(Vec::new()));
     };
     let Some(frame) = live.camera.take_frame() else {
-        return Ok(BridgeResponse::bytes(Vec::new()));
+        return Ok(CommandResponse::bytes(Vec::new()));
     };
     if live.looked.elapsed() >= LOOK_EVERY {
         live.looked = Instant::now();
@@ -79,7 +79,7 @@ fn frame(_: BridgeCommand) -> BridgeResult {
         .collect();
     bytes.extend_from_slice(frame.as_bytes());
     live.latest = Some(frame);
-    Ok(BridgeResponse::bytes(bytes))
+    Ok(CommandResponse::bytes(bytes))
 }
 
 async fn capture(Empty {}: Empty) -> Result<String, String> {

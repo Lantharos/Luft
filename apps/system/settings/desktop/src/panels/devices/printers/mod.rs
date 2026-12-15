@@ -6,11 +6,11 @@ use std::collections::HashMap;
 use futures_util::StreamExt;
 use luft_app::dbus::explain;
 use luft_app::{Commands, Empty, Events};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use tokio::sync::OnceCell;
 
-const PRINTERS_CHANGED: BridgeEvent<PrintersState> = BridgeEvent::new("printers.changed");
+const PRINTERS_CHANGED: AppEvent<PrintersState> = AppEvent::new("printers.changed");
 
 static WATCH: OnceCell<()> = OnceCell::const_new();
 

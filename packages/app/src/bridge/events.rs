@@ -1,6 +1,6 @@
 use std::sync::{Arc, OnceLock};
 
-use sabine::{BridgeEvent, BridgeEventEmitter, Bytes, WindowRegions};
+use sabine::{AppEvent, BridgeEventEmitter, Bytes, WindowRegions};
 use serde::Serialize;
 
 #[derive(Clone, Default)]
@@ -11,7 +11,7 @@ impl Events {
         let _ = self.0.set(emitter);
     }
 
-    pub fn emit<T: Serialize>(&self, event: BridgeEvent<T>, payload: T) -> bool {
+    pub fn emit<T: Serialize>(&self, event: AppEvent<T>, payload: T) -> bool {
         self.0
             .get()
             .is_some_and(|emitter| emitter.send(&event, &payload))
@@ -29,7 +29,7 @@ impl Events {
             .is_some_and(|emitter| emitter.set_regions(regions))
     }
 
-    pub fn emit_bytes(&self, event: BridgeEvent<Bytes>, bytes: &[u8]) -> bool {
+    pub fn emit_bytes(&self, event: AppEvent<Bytes>, bytes: &[u8]) -> bool {
         self.0
             .get()
             .is_some_and(|emitter| emitter.send_bytes(&event, bytes))

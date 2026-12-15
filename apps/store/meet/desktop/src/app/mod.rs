@@ -5,7 +5,7 @@ mod stick;
 
 use std::sync::{Arc, OnceLock};
 
-use sabine::{BridgeError, BridgeEvent, BridgeEventEmitter, SabineWindow, SingleInstancePolicy};
+use sabine::{AppEvent, BridgeEventEmitter, CommandError, SabineWindow, SingleInstancePolicy};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -27,13 +27,13 @@ const APP_ID: &str = "com.lantharos.meet";
 pub const TITLE: &str = "Meet Luft";
 const SIZE: (u32, u32) = (900, 620);
 const NIGHTLY: &str = "--nightly";
-pub const PROGRESS: BridgeEvent<Progress> = BridgeEvent::new("meet.progress");
+pub const PROGRESS: AppEvent<Progress> = AppEvent::new("meet.progress");
 
 #[derive(Clone, Default)]
 pub struct Events(Arc<OnceLock<BridgeEventEmitter>>);
 
 impl Events {
-    pub fn emit<T: Serialize>(&self, event: BridgeEvent<T>, payload: T) {
+    pub fn emit<T: Serialize>(&self, event: AppEvent<T>, payload: T) {
         if let Some(emitter) = self.0.get() {
             emitter.send(&event, &payload);
         }
@@ -65,12 +65,12 @@ fn window(window: SabineWindow, events: &Events) -> SabineWindow {
         .single_instance_id(APP_ID)
         .single_instance(SingleInstancePolicy::FocusExisting)
         .bridge_event(&PROGRESS)
-        .bridge_typed("meet_source", |Empty {}| Ok::<_, BridgeError>(source()))
+        .bridge_typed("meet_source", |Empty {}| Ok::<_, CommandError>(source()))
         .bridge_typed("meet_platform", |Empty {}| {
-            Ok::<_, BridgeError>(platform::PLATFORM)
+            Ok::<_, CommandError>(platform::PLATFORM)
         })
         .bridge_typed("meet_locale", |Empty {}| {
-            Ok::<_, BridgeError>(language::locale())
+            Ok::<_, CommandError>(language::locale())
         });
     Jobs::new(window, events)
         .helped::<_, Report>("meet_check", Call::Check)

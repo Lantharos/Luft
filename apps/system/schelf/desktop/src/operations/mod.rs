@@ -7,15 +7,15 @@ use std::time::{Duration, Instant};
 use luft_app::{Commands, Empty, Events};
 use luft_software::progress::Progress;
 use luft_software::task::{CANCELLED, Cancel, Task};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use schelf_core::operations::{Action, Job, OperationState, Request};
 
-const OPERATIONS: BridgeEvent<Vec<Operation>> = BridgeEvent::new("schelf.operations");
-const LIBRARY: BridgeEvent<Finished> = BridgeEvent::new("schelf.library");
+const OPERATIONS: AppEvent<Vec<Operation>> = AppEvent::new("schelf.operations");
+const LIBRARY: AppEvent<Finished> = AppEvent::new("schelf.library");
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(120);
 
 #[derive(Serialize, Clone, Type)]

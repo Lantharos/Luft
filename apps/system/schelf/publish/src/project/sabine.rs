@@ -5,7 +5,7 @@ use toml::{Table, Value};
 
 use crate::error::{Error, Result};
 
-/// A Sabine app as its Sabine.toml describes it.
+/// A Sabine app as its App.toml describes it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SabineApp {
     pub id: String,
@@ -29,7 +29,7 @@ pub fn read_sabine(source: &str) -> Result<SabineApp> {
         text(app, "id").filter(|id| !id.is_empty()),
         text(app, "name").filter(|name| !name.is_empty()),
     ) else {
-        return Err(Error::Other("Sabine.toml needs [app] id and name".into()));
+        return Err(Error::Other("App.toml needs [app] id and name".into()));
     };
     Ok(SabineApp {
         id,
@@ -46,7 +46,7 @@ static TABLE_HEADER: LazyLock<Regex> =
 static REPLACED_KEYS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s*(provider|repository|url|public_key)\s*=").unwrap());
 
-/// Sabine.toml with its updates coming from Schelf, keeping everything else.
+/// App.toml with its updates coming from Schelf, keeping everything else.
 pub fn follow_schelf_updates(text: &str) -> String {
     let lines: Vec<&str> = text.split('\n').collect();
     let header = |line: &str| {

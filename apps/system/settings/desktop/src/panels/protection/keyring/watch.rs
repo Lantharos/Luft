@@ -3,14 +3,14 @@ use std::future::ready;
 use futures_util::StreamExt;
 use luft_app::Events;
 use luft_app::dbus::{self, objects};
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use zbus::fdo::PropertiesChanged;
 use zbus::message::Message;
 
 use super::bus::{ACCESS, PATH, PROPERTIES, SERVICE, SSH, STATUS};
 use super::snapshot::{self, Keyring};
 
-pub const CHANGED: BridgeEvent<Keyring> = BridgeEvent::new("keyring.changed");
+pub const CHANGED: AppEvent<Keyring> = AppEvent::new("keyring.changed");
 
 fn concerns_keyring(message: &Message) -> bool {
     let header = message.header();

@@ -1,9 +1,9 @@
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use zbus::{OwnedVariant, Proxy};
 
-pub const CORNERS_CHANGED: BridgeEvent<Corners> = BridgeEvent::new("appearance.corners");
+pub const CORNERS_CHANGED: AppEvent<Corners> = AppEvent::new("appearance.corners");
 
 const KESTREL: &str = "com.lantharos.kestrel";
 const ROUNDED: &str = "rounded-window-corners";

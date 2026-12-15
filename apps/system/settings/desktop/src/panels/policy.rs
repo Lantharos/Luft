@@ -2,11 +2,11 @@ use std::sync::Once;
 
 use luft_app::{Commands, Empty, Events};
 use luft_policy::{Confined, Follow, Policy};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::Serialize;
 use specta::Type;
 
-const POLICY_CHANGED: BridgeEvent<Policy> = BridgeEvent::new("policy.changed");
+const POLICY_CHANGED: AppEvent<Policy> = AppEvent::new("policy.changed");
 
 static WATCH: Once = Once::new();
 

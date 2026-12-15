@@ -1,9 +1,9 @@
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use zbus::{OwnedVariant, Proxy};
 
-pub const MOTION_CHANGED: BridgeEvent<Motion> = BridgeEvent::new("appearance.motion");
+pub const MOTION_CHANGED: AppEvent<Motion> = AppEvent::new("appearance.motion");
 
 const INTERFACE: &str = "org.gnome.desktop.interface";
 const ANIMATIONS: &str = "enable-animations";

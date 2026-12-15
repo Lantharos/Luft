@@ -6,13 +6,13 @@ use luft_app::{Commands, Empty, Events, launch};
 use luft_i18n::t;
 use luft_speech::client;
 use luft_speech::types::Overview;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::Deserialize;
 use specta::Type;
 
 use crate::L10N;
 
-const CHANGED: BridgeEvent<Overview> = BridgeEvent::new("dictation.changed");
+const CHANGED: AppEvent<Overview> = AppEvent::new("dictation.changed");
 
 static WATCH: Once = Once::new();
 

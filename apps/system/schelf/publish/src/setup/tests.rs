@@ -67,9 +67,9 @@ fn the_sabine_version_comes_from_the_project_even_when_its_workflow_pins_a_commi
     write(
         folder.path(),
         "desktop/Cargo.toml",
-        "[dependencies]\nsabine = { git = \"https://github.com/Lantharos/Sabine.git\", tag = \"v0.78\" }\n",
+        "[dependencies]\nsabine = { git = \"https://github.com/Lantharos/Sabine.git\", tag = \"v0.130\" }\n",
     );
-    assert_eq!(sabine_version(folder.path()).unwrap(), "v0.78");
+    assert_eq!(sabine_version(folder.path()).unwrap(), "v0.130");
 }
 
 #[test]
@@ -117,7 +117,7 @@ fn the_listing_init_writes_keeps_screenshots_already_in_the_listing_folder_where
     let folder = sabine_repository();
     write(
         folder.path(),
-        "Sabine.toml",
+        "App.toml",
         "[app]\nid = \"al.kaleid.notes\"\nname = \"Notes\"\n",
     );
     write(

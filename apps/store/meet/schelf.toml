@@ -1,7 +1,7 @@
 id = "com.lantharos.meet"
 kind = "app"
 format = "sabine"
-permissions = "Sabine.toml"
+permissions = "App.toml"
 listing = "store/"
 licence = "GPL-3.0-or-later"
 repository = "Lantharos/Luft"

@@ -7,7 +7,7 @@ use crate::schema::versions::{NIGHTLY, channel_from_version, nightly_version, ve
 
 fn manifests(format: &str) -> &'static [&'static str] {
     match format {
-        "sabine" => &["Sabine.toml"],
+        "sabine" => &["App.toml"],
         "luft-extension" => &["extension.toml"],
         _ => &[
             "src-tauri/tauri.conf.json",
@@ -102,7 +102,7 @@ mod tests {
         let root = folder.path();
         let now = at("2026-11-03T04:15:30Z");
         std::fs::write(
-            root.join("Sabine.toml"),
+            root.join("App.toml"),
             "[app]\nid = \"io.github.alice.Notes\"\nname = \"Notes\"\nversion = \"1.4.0\"\n",
         )
         .unwrap();
@@ -141,7 +141,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let root = folder.path();
         let now = at("2026-11-03T04:15:30Z");
-        std::fs::write(root.join("Sabine.toml"), "[app]\nversion = \"1.4.0\"\n").unwrap();
+        std::fs::write(root.join("App.toml"), "[app]\nversion = \"1.4.0\"\n").unwrap();
         let tagged = VersionSource {
             tag: Some("notes/v1.5.0"),
             ..source(root, "sabine")
@@ -158,19 +158,19 @@ mod tests {
     fn a_manifest_without_a_version_is_explained() {
         let folder = tempfile::tempdir().unwrap();
         std::fs::write(
-            folder.path().join("Sabine.toml"),
+            folder.path().join("App.toml"),
             "[app]\nid = \"io.github.alice.Notes\"\n",
         )
         .unwrap();
         let error = release_version(&source(folder.path(), "sabine"), Utc::now()).unwrap_err();
-        assert!(error.contains("No version in Sabine.toml"));
+        assert!(error.contains("No version in App.toml"));
     }
 
     #[test]
     fn nightlies_get_a_version_of_their_own_newer_than_the_release_they_follow() {
         let folder = tempfile::tempdir().unwrap();
         let root = folder.path();
-        std::fs::write(root.join("Sabine.toml"), "[app]\nversion = \"0.1.0\"\n").unwrap();
+        std::fs::write(root.join("App.toml"), "[app]\nversion = \"0.1.0\"\n").unwrap();
         let nightly = VersionSource {
             channel: Some(NIGHTLY),
             commit: Some(COMMIT),

@@ -1,7 +1,7 @@
 use luft_app::portal::FileChooser;
 use luft_app::{Commands, Empty};
 use luft_i18n::t;
-use sabine::{BridgeCommand, BridgeError, BridgeResponse, BridgeResult, SabineWindow};
+use sabine::{CommandError, CommandRequest, CommandResponse, CommandResult, SabineWindow};
 use serde::Serialize;
 use specta::Type;
 
@@ -53,11 +53,11 @@ fn describe_files(Paths { paths }: Paths) -> Result<Vec<Chosen>, String> {
         .collect())
 }
 
-fn stash(command: BridgeCommand) -> BridgeResult {
+fn stash(command: CommandRequest) -> CommandResult {
     let Stash { name } = serde_json::from_value(command.params)
-        .map_err(|error| BridgeError::new(error.to_string()))?;
-    let path = write_stash(&name, &command.body.unwrap_or_default()).map_err(BridgeError::new)?;
-    Ok(BridgeResponse::json(path.into()))
+        .map_err(|error| CommandError::new(error.to_string()))?;
+    let path = write_stash(&name, &command.body.unwrap_or_default()).map_err(CommandError::new)?;
+    Ok(CommandResponse::json(path.into()))
 }
 
 fn write_stash(name: &str, bytes: &[u8]) -> Result<String, String> {

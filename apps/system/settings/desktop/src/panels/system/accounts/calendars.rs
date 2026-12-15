@@ -5,11 +5,11 @@ use futures_util::StreamExt;
 use luft_app::{Commands, Empty, Events};
 use luft_calendar::client;
 use luft_calendar::types::{Calendar, CalendarChange};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::Deserialize;
 use specta::Type;
 
-const CHANGED: BridgeEvent<Vec<Calendar>> = BridgeEvent::new("calendars.changed");
+const CHANGED: AppEvent<Vec<Calendar>> = AppEvent::new("calendars.changed");
 
 static WATCH: Once = Once::new();
 

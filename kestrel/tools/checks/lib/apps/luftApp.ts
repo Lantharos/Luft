@@ -61,7 +61,7 @@ export function environment(manifest: string | null = null): Record<string, stri
 
 function command(name: string) {
   requireFresh(name);
-  return {path: repository('target/release', name), manifest: GLib.build_filenamev([appFolder(name), 'Sabine.toml'])};
+  return {path: repository('target/release', name), manifest: GLib.build_filenamev([appFolder(name), 'App.toml'])};
 }
 
 export const appBinary = (name: string) => command(name).path;

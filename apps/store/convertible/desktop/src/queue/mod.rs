@@ -8,7 +8,7 @@ use std::{fs, thread};
 
 use luft_app::Events;
 use parking_lot::{Condvar, Mutex};
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 
 use self::cost::{Budget, Cost};
 use self::items::{ItemState, ItemUpdate, NewItem};
@@ -16,7 +16,7 @@ use self::worker::{Priority, Worker, signal_group};
 use crate::engine::job::Job;
 use crate::worker::{Reply, Request};
 
-pub const UPDATED: BridgeEvent<ItemUpdate> = BridgeEvent::new("convertible.queue");
+pub const UPDATED: AppEvent<ItemUpdate> = AppEvent::new("convertible.queue");
 
 const NO_WORK: Cost = Cost {
     processors: 0,

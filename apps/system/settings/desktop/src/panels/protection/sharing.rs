@@ -5,7 +5,7 @@ use luft_app::apps::App;
 use luft_app::dbus::service::{Map, absent, get};
 use luft_app::dbus::{self, explain};
 use luft_app::{Commands, Empty, Events};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use zbus::Proxy;
@@ -15,7 +15,7 @@ use crate::parse::parse;
 const SERVICE: &str = "com.lantharos.Kestrel";
 const PATH: &str = "/com/lantharos/Kestrel/Sharing";
 const INTERFACE: &str = "com.lantharos.Kestrel.Sharing";
-const CHANGED: BridgeEvent<Vec<Shared>> = BridgeEvent::new("sharing.changed");
+const CHANGED: AppEvent<Vec<Shared>> = AppEvent::new("sharing.changed");
 
 static WATCH: Once = Once::new();
 

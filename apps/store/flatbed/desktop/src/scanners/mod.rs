@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use image::RgbImage;
-use sabine::{BridgeEvent, Bytes, SabineWindow};
+use sabine::{AppEvent, Bytes, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -19,9 +19,9 @@ use crate::imaging::{Mode, Origin};
 use crate::{EVENTS, settings};
 use searching::Lookup;
 
-pub const CHANGED: BridgeEvent<Vec<Scanner>> = BridgeEvent::new("scanners.changed");
-pub const PREVIEW: BridgeEvent<Bytes> = BridgeEvent::new("scan.preview");
-pub const FINISHED: BridgeEvent<Option<ScanError>> = BridgeEvent::new("scan.finished");
+pub const CHANGED: AppEvent<Vec<Scanner>> = AppEvent::new("scanners.changed");
+pub const PREVIEW: AppEvent<Bytes> = AppEvent::new("scan.preview");
+pub const FINISHED: AppEvent<Option<ScanError>> = AppEvent::new("scan.finished");
 
 const STANDARD_DPI: u32 = 300;
 const FINE_DPI: u32 = 600;

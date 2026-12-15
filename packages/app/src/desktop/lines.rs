@@ -1,9 +1,9 @@
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use zbus::{OwnedVariant, Proxy};
 
-pub const LINES_CHANGED: BridgeEvent<Lines> = BridgeEvent::new("appearance.lines");
+pub const LINES_CHANGED: AppEvent<Lines> = AppEvent::new("appearance.lines");
 
 const KESTREL: &str = "com.lantharos.kestrel";
 const LINES: &str = "app-lines";

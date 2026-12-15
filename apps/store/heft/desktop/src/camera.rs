@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use luft_app::camera::{Camera, Request};
 use luft_app::{Commands, Empty};
-use sabine::{BridgeCommand, BridgeResponse, BridgeResult, SabineWindow};
+use sabine::{CommandRequest, CommandResponse, CommandResult, SabineWindow};
 
 static CAMERA: Mutex<Option<Camera>> = Mutex::new(None);
 
@@ -26,13 +26,13 @@ fn close(Empty {}: Empty) -> Result<(), String> {
     Ok(())
 }
 
-fn frame(_: BridgeCommand) -> BridgeResult {
+fn frame(_: CommandRequest) -> CommandResult {
     let frame = CAMERA
         .lock()
         .expect("camera lock")
         .as_ref()
         .and_then(Camera::take_frame);
-    Ok(BridgeResponse::bytes(
+    Ok(CommandResponse::bytes(
         frame.map(|frame| frame.into_bytes()).unwrap_or_default(),
     ))
 }

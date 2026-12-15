@@ -1,11 +1,11 @@
 use luft_app::{Commands, Empty, Events};
 use luft_policy::{Follow, Policy};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use schelf_core::operations::Job;
 use serde::Deserialize;
 use specta::Type;
 
-const POLICY: BridgeEvent<Policy> = BridgeEvent::new("schelf.policy");
+const POLICY: AppEvent<Policy> = AppEvent::new("schelf.policy");
 
 #[derive(Deserialize, Type)]
 struct Allows {

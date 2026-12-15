@@ -18,7 +18,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use parking_lot::{Condvar, Mutex};
-use sabine::BridgeEvent;
+use sabine::AppEvent;
 use serde::Serialize;
 
 use crate::bridge::events::Events;
@@ -67,7 +67,7 @@ struct Inner {
 }
 
 impl Thumbnails {
-    pub fn new(app_id: &str, events: Events, ready_event: BridgeEvent<ThumbnailBatch>) -> Self {
+    pub fn new(app_id: &str, events: Events, ready_event: AppEvent<ThumbnailBatch>) -> Self {
         cache::open(app_id);
         let (results, receiver) = mpsc::channel();
         let inner = Arc::new(Inner {
@@ -152,7 +152,7 @@ impl Inner {
 fn emit_batches(
     receiver: &Receiver<Ready>,
     events: &Events,
-    ready_event: BridgeEvent<ThumbnailBatch>,
+    ready_event: AppEvent<ThumbnailBatch>,
 ) {
     while let Ok(first) = receiver.recv() {
         let mut items = vec![first];

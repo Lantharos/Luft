@@ -4,11 +4,11 @@ use futures_util::StreamExt;
 use luft_app::{Commands, Empty, Events};
 use luft_handwriting::client::{self, Unread, Urgency};
 use luft_handwriting::types::{HandwritingModel, Stroke};
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-pub const HANDWRITING_CHANGED: BridgeEvent<()> = BridgeEvent::new("handwriting.changed");
+pub const HANDWRITING_CHANGED: AppEvent<()> = AppEvent::new("handwriting.changed");
 
 #[derive(Deserialize, Type)]
 pub struct Line {

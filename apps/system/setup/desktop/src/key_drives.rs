@@ -8,13 +8,13 @@ use luft_disks::udisks::snapshot::{self, Drive, Kind};
 use luft_disks::udisks::volumes::{Segment, Volume};
 use luft_disks::udisks::{self, ROOT, SERVICE};
 use luft_i18n::t;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::L10N;
 
-const CHANGED: BridgeEvent<Vec<KeyDrive>> = BridgeEvent::new("trust.keyDrivesChanged");
+const CHANGED: AppEvent<Vec<KeyDrive>> = AppEvent::new("trust.keyDrivesChanged");
 const LIVE_MEDIUM: &str = "/run/initramfs";
 const WRITABLE: [&str; 3] = ["vfat", "exfat", "ntfs"];
 const PRODUCT: &str = "/sys/class/dmi/id/product_name";

@@ -9,7 +9,7 @@ use luft_app::launch::TOKEN_VARIABLES;
 use luft_app::{Activation, Commands, Empty};
 use luft_i18n::t;
 use luft_software::apps::{folder, program};
-use sabine::{BridgeEvent, PlatformEvent, SabineProcessHandle, SabineWindow, SingleInstancePolicy};
+use sabine::{AppEvent, PlatformEvent, SabineProcessHandle, SabineWindow, SingleInstancePolicy};
 
 use crate::commands::files::program::run;
 use crate::l10n::L10N;
@@ -17,7 +17,7 @@ use crate::operations::Queue;
 
 const APP_ID: &str = "com.lantharos.schelf";
 const PAGE_SCHEME: &str = "schelf:";
-const PAGE: BridgeEvent<()> = BridgeEvent::new("schelf.page");
+const PAGE: AppEvent<()> = AppEvent::new("schelf.page");
 
 /// Schelf's windows: the main one, which opens when Schelf is started without
 /// a file, and an install window for each file or app folder it's opened with. Schelf runs

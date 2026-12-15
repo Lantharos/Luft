@@ -21,7 +21,7 @@ const appNames = new Map<string, string>();
 
 function app(folder: string): Place {
 	if (!appNames.has(folder)) {
-		const manifest = git('show', `HEAD:apps/system/${folder}/Sabine.toml`) ?? git('show', `HEAD:apps/store/${folder}/Sabine.toml`) ?? '';
+		const manifest = git('show', `HEAD:apps/system/${folder}/App.toml`) ?? git('show', `HEAD:apps/store/${folder}/App.toml`) ?? '';
 		appNames.set(folder, /^name = "([^"]+)"$/m.exec(manifest)?.[1] ?? folder);
 	}
 	return { area: 'apps', title: appNames.get(folder)! };

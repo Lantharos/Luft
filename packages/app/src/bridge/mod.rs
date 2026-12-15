@@ -2,7 +2,7 @@ pub mod events;
 
 use std::future::Future;
 
-use sabine::{BridgeError, SabineWindow};
+use sabine::{CommandError, SabineWindow};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -58,7 +58,7 @@ impl Commands for SabineWindow {
         handler: Handler<Req, Res>,
     ) -> Self {
         self.bridge_typed(name, move |request| {
-            handler(request).map_err(BridgeError::new)
+            handler(request).map_err(CommandError::new)
         })
     }
 
@@ -75,7 +75,7 @@ impl Commands for SabineWindow {
     {
         let context = context.clone();
         self.bridge_typed(name, move |request| {
-            handler(&context, request).map_err(BridgeError::new)
+            handler(&context, request).map_err(CommandError::new)
         })
     }
 
@@ -88,7 +88,7 @@ impl Commands for SabineWindow {
     {
         self.bridge_typed_async(name, move |request| {
             let answer = handler(request);
-            async move { answer.await.map_err(BridgeError::new) }
+            async move { answer.await.map_err(CommandError::new) }
         })
     }
 

@@ -49,7 +49,7 @@ fn permissions_file(project: &Project) -> Result<Option<String>> {
             .sabine
             .as_ref()
             .filter(|sabine| sabine.sandbox)
-            .map(|_| "Sabine.toml".to_owned()),
+            .map(|_| "App.toml".to_owned()),
         "appimage" => read_optional(&project.root.join("permissions.toml"))?
             .filter(|text| !text.is_empty())
             .map(|_| "permissions.toml".to_owned()),
@@ -59,7 +59,7 @@ fn permissions_file(project: &Project) -> Result<Option<String>> {
 
 fn publish_branch(project: &Project, args: &Args) -> Option<String> {
     let version_file = match project.format {
-        "sabine" => "Sabine.toml",
+        "sabine" => "App.toml",
         "luft-extension" => "extension.toml",
         _ => return None,
     };
@@ -145,7 +145,7 @@ struct Written<'a> {
 fn write_files(project: &Project, files: &[PlannedFile], args: &Args) -> Result<()> {
     let replaced: Vec<&str> = files
         .iter()
-        .filter(|file| file.existing.is_some() && file.path != "Sabine.toml")
+        .filter(|file| file.existing.is_some() && file.path != "App.toml")
         .map(|file| file.path.as_str())
         .collect();
     if !replaced.is_empty() && !args.has("replace") {

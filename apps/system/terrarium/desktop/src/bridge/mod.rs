@@ -4,7 +4,7 @@ mod requests;
 use luft_app::{Appearance, Commands, Empty, Events};
 use luft_machines::client;
 use luft_machines::types::NewMachine;
-use sabine::{BridgeError, SabineWindow};
+use sabine::{CommandError, SabineWindow};
 use serde::Serialize;
 use specta::Type;
 
@@ -138,7 +138,7 @@ fn register_screens(window: SabineWindow, state: &State) -> SabineWindow {
                         &params.machine,
                     )
                     .await
-                    .map_err(BridgeError::new)
+                    .map_err(CommandError::new)
             }
         })
         .with(

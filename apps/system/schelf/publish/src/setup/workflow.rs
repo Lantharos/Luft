@@ -6,7 +6,7 @@ use crate::schema::{LISTING_TOML, SCHELF_TOML};
 pub const SCHELF_WORKFLOW: &str = ".github/workflows/schelf.yml";
 pub const SABINE_REPOSITORY: &str = "Lantharos/Sabine";
 pub const PUBLISH_ACTION: &str = "Lantharos/Store/publish@v1";
-pub const SCHELF_SABINE_VERSION: &str = "v0.70";
+pub const SCHELF_SABINE_VERSION: &str = "v0.126";
 
 /// What `schelf init` found out about a project, to write its files from.
 #[derive(Default, Clone)]
@@ -155,7 +155,7 @@ const CHANNEL_INPUT: &str = "          channel: ${{ inputs.channel }}\n";
 
 fn version_file(format: &str) -> &'static str {
     if format == "sabine" {
-        "Sabine.toml"
+        "App.toml"
     } else {
         "extension.toml"
     }

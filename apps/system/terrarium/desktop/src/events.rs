@@ -1,14 +1,14 @@
 use luft_machines::types::Machine;
-use sabine::{BridgeEvent, SabineWindow};
+use sabine::{AppEvent, SabineWindow};
 use serde::Serialize;
 use specta::Type;
 
 use crate::display::cursor::Cursor;
 
-pub const MACHINE_CHANGED: BridgeEvent<Machine> = BridgeEvent::new("machines.changed");
-pub const MACHINE_REMOVED: BridgeEvent<String> = BridgeEvent::new("machines.removed");
-pub const THUMBNAIL_CHANGED: BridgeEvent<String> = BridgeEvent::new("machines.thumbnail");
-pub const DISPLAY: BridgeEvent<DisplayEvent> = BridgeEvent::new("display");
+pub const MACHINE_CHANGED: AppEvent<Machine> = AppEvent::new("machines.changed");
+pub const MACHINE_REMOVED: AppEvent<String> = AppEvent::new("machines.removed");
+pub const THUMBNAIL_CHANGED: AppEvent<String> = AppEvent::new("machines.thumbnail");
+pub const DISPLAY: AppEvent<DisplayEvent> = AppEvent::new("display");
 
 #[derive(Serialize, Type)]
 pub struct DisplayEvent {

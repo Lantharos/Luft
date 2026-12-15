@@ -13,7 +13,7 @@
       <arg name="backing_width" type="u" direction="in"/>
       <arg name="backing_height" type="u" direction="in"/>
       <arg name="modifier" type="t" direction="in"/>
-      <arg name="_y0_top" type="b" direction="in"/>
+      <arg name="y0_top" type="b" direction="in"/>
     </method>
   </interface>
 </node>

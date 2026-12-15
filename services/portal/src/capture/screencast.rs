@@ -14,6 +14,7 @@ use crate::portal::{
 const SCREEN_CAST: &str = "org.freedesktop.impl.portal.ScreenCast";
 const VERSION: u32 = 5;
 const HIDDEN_CURSOR: u32 = 1;
+const EMBEDDED_CURSOR: u32 = 2;
 const XML: &str = r#"<node><interface name="org.freedesktop.impl.portal.ScreenCast">
   <method name="CreateSession">
     <arg type="o" direction="in"/><arg type="o" direction="in"/><arg type="s" direction="in"/><arg type="a{sv}" direction="in"/>
@@ -34,10 +35,18 @@ const XML: &str = r#"<node><interface name="org.freedesktop.impl.portal.ScreenCa
 
 type Handle = glib::variant::ObjectPath;
 
+struct Wanted {
+    app_id: String,
+    types: u32,
+    multiple: bool,
+    cursor: bool,
+}
+
 struct Session {
     app_id: String,
     types: u32,
     multiple: bool,
+    cursor: bool,
     starting: bool,
     streams: Vec<Stream>,
     exported: Exported,
@@ -65,7 +74,7 @@ impl ScreenCastPortal {
             move |method, parameters, invocation| portal.call(method, &parameters, invocation),
             &[
                 ("AvailableSourceTypes", DISPLAYS | WINDOWS),
-                ("AvailableCursorModes", HIDDEN_CURSOR),
+                ("AvailableCursorModes", HIDDEN_CURSOR | EMBEDDED_CURSOR),
                 ("version", VERSION),
             ],
         )
@@ -129,6 +138,7 @@ impl ScreenCastPortal {
                 app_id,
                 types: DISPLAYS,
                 multiple: false,
+                cursor: false,
                 starting: false,
                 streams: Vec::new(),
                 exported,
@@ -148,16 +158,15 @@ impl ScreenCastPortal {
         }
         session.types = types;
         session.multiple = option::<bool>(options, "multiple").unwrap_or(false);
+        session.cursor = option::<u32>(options, "cursor_mode") == Some(EMBEDDED_CURSOR);
         SUCCESS
     }
 
     async fn start(self: &Rc<Self>, handle: &str, session_handle: &str) -> (u32, Results) {
-        let Some((app_id, types, multiple)) = self.begin(session_handle) else {
+        let Some(wanted) = self.begin(session_handle) else {
             return (ENDED, Results::new());
         };
-        let outcome = self
-            .share(handle, session_handle, &app_id, types, multiple)
-            .await;
+        let outcome = self.share(handle, session_handle, &wanted).await;
         let mut sessions = self.sessions.borrow_mut();
         let Some(session) = sessions.get_mut(session_handle) else {
             return (ENDED, Results::new());
@@ -177,29 +186,35 @@ impl ScreenCastPortal {
                 )
             }
             Err(error) => {
-                eprintln!("luft-portal: couldn't share the screen with {app_id}: {error}");
+                eprintln!(
+                    "luft-portal: couldn't share the screen with {}: {error}",
+                    wanted.app_id
+                );
                 (ENDED, Results::new())
             }
         }
     }
 
-    fn begin(&self, handle: &str) -> Option<(String, u32, bool)> {
+    fn begin(&self, handle: &str) -> Option<Wanted> {
         let mut sessions = self.sessions.borrow_mut();
         let session = sessions.get_mut(handle)?;
         if session.starting || !session.streams.is_empty() {
             return None;
         }
         session.starting = true;
-        Some((session.app_id.clone(), session.types, session.multiple))
+        Some(Wanted {
+            app_id: session.app_id.clone(),
+            types: session.types,
+            multiple: session.multiple,
+            cursor: session.cursor,
+        })
     }
 
     async fn share(
         &self,
         handle: &str,
         session_handle: &str,
-        app_id: &str,
-        types: u32,
-        multiple: bool,
+        wanted: &Wanted,
     ) -> anyhow::Result<Vec<Stream>> {
         let connection = self.connection.clone();
         let request = handle.to_owned();
@@ -208,17 +223,17 @@ impl ScreenCastPortal {
         })?;
         let choice = Choice {
             request: handle,
-            app_id,
+            app_id: &wanted.app_id,
             purpose: Purpose::Screencast,
-            types,
-            multiple,
+            types: wanted.types,
+            multiple: wanted.multiple,
         };
         let mut streams = Vec::new();
         for source in picker::choose(&self.connection, choice).await? {
             if !self.sessions.borrow().contains_key(session_handle) {
                 return Ok(Vec::new());
             }
-            streams.push(Stream::start(source).await?);
+            streams.push(Stream::start(source, wanted.cursor).await?);
         }
         Ok(streams)
     }

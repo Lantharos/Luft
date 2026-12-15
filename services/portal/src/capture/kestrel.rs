@@ -9,7 +9,7 @@ use super::picker::Source;
 const INSTALLED: &str = "/usr/libexec/kestrel-screencast";
 const DEVELOPMENT: &str = "LUFT_PORTAL_SCREENCAST";
 
-fn command(source: Option<&Source>, mode: &[&str]) -> Vec<OsString> {
+fn command(source: Option<&Source>, cursor: bool, mode: &[&str]) -> Vec<OsString> {
     let program = env::var_os(DEVELOPMENT).unwrap_or_else(|| INSTALLED.into());
     let target = match source {
         Some(Source::Display(name)) => vec!["--output".into(), name.into()],
@@ -18,6 +18,7 @@ fn command(source: Option<&Source>, mode: &[&str]) -> Vec<OsString> {
     };
     std::iter::once(program)
         .chain(target)
+        .chain(cursor.then(|| "--cursor".into()))
         .chain(mode.iter().map(OsString::from))
         .collect()
 }
@@ -30,8 +31,8 @@ pub struct Stream {
 }
 
 impl Stream {
-    pub async fn start(source: Source) -> anyhow::Result<Self> {
-        let command = command(Some(&source), &["stream"]);
+    pub async fn start(source: Source, cursor: bool) -> anyhow::Result<Self> {
+        let command = command(Some(&source), cursor, &["stream"]);
         let arguments: Vec<&std::ffi::OsStr> = command.iter().map(OsString::as_os_str).collect();
         let process = gio::Subprocess::newv(&arguments, gio::SubprocessFlags::STDOUT_PIPE)?;
         let stdout = process
@@ -64,7 +65,7 @@ impl Drop for Stream {
 
 pub async fn screenshot(source: Option<&Source>, path: &Path) -> anyhow::Result<()> {
     let path = path.as_os_str();
-    let command = command(source, &["screenshot"]);
+    let command = command(source, false, &["screenshot"]);
     let mut arguments: Vec<&std::ffi::OsStr> = command.iter().map(OsString::as_os_str).collect();
     arguments.push(path);
     gio::Subprocess::newv(&arguments, gio::SubprocessFlags::NONE)?

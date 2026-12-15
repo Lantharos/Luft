@@ -8,7 +8,7 @@ use gio::prelude::*;
 use super::kestrel::{CursorMode, RemoteInput, Stream};
 use super::picker::{self, Choice, DISPLAYS, Purpose, Source, WINDOWS};
 use crate::portal::{ENDED, Exported, Results, SUCCESS, respond};
-use crate::remote::Input;
+use crate::remote::{Clipboard, Input};
 
 const VENDOR: &str = "Luft";
 const DATA_VERSION: u32 = 1;
@@ -18,6 +18,8 @@ pub struct Remote {
     pub sources_selected: bool,
     pub helper: Option<RemoteInput>,
     pub input: Option<Input>,
+    pub clipboard_requested: bool,
+    pub clipboard: Option<Clipboard>,
 }
 
 pub struct Session {

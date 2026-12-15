@@ -10,7 +10,7 @@ use gio::prelude::*;
 
 use access::AccessPortal;
 use capture::{ScreenCastPortal, ScreenshotPortal};
-use remote::RemoteDesktopPortal;
+use remote::{ClipboardPortal, RemoteDesktopPortal};
 use settings::SettingsPortal;
 
 const BUS_NAME: &str = "org.freedesktop.impl.portal.desktop.luft";
@@ -26,6 +26,8 @@ fn main() -> anyhow::Result<()> {
     let sessions = capture::session::Sessions::default();
     let screen_cast = ScreenCastPortal::new(connection.clone(), sessions.clone());
     let _screen_cast = screen_cast.register()?;
+    let clipboard = ClipboardPortal::new(connection.clone(), sessions.clone());
+    let _clipboard = clipboard.register()?;
     let remote_desktop = RemoteDesktopPortal::new(connection.clone(), sessions);
     let _remote_desktop = remote_desktop.register()?;
     let screenshot = ScreenshotPortal::new(connection.clone());

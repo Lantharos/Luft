@@ -1,3 +1,5 @@
+mod board;
+mod clipboard;
 mod input;
 mod keys;
 
@@ -6,6 +8,7 @@ use std::rc::Rc;
 use gio::glib::{self, Variant};
 use gio::prelude::*;
 
+pub use clipboard::{Clipboard, ClipboardPortal};
 pub use input::Input;
 
 use crate::access;
@@ -112,6 +115,8 @@ impl RemoteDesktopPortal {
                         sources_selected: false,
                         helper: None,
                         input: None,
+                        clipboard_requested: false,
+                        clipboard: None,
                     };
                     session::create(
                         &self.connection,
@@ -208,6 +213,11 @@ impl RemoteDesktopPortal {
             anyhow::Ok(Some((streams, helper, input)))
         };
         let outcome = outcome.await;
+        let clipboard = outcome
+            .as_ref()
+            .is_ok_and(Option::is_some)
+            .then(|| self.share_clipboard(session_handle))
+            .flatten();
         let mut sessions = self.sessions.borrow_mut();
         let Some(session) = sessions.get_mut(session_handle) else {
             return (ENDED, Results::new());
@@ -228,9 +238,11 @@ impl RemoteDesktopPortal {
                 let remote = session.remote.as_mut().expect("checked when starting");
                 remote.helper = Some(helper);
                 remote.input = Some(input);
+                let clipboard_enabled = clipboard.is_some();
+                remote.clipboard = clipboard;
                 let mut results = Results::from([
                     ("devices".into(), devices.to_variant()),
-                    ("clipboard_enabled".into(), false.to_variant()),
+                    ("clipboard_enabled".into(), clipboard_enabled.to_variant()),
                 ]);
                 if !listed.is_empty() {
                     results.insert("streams".into(), listed.to_variant());
@@ -246,6 +258,21 @@ impl RemoteDesktopPortal {
                 (ENDED, Results::new())
             }
         }
+    }
+
+    fn share_clipboard(&self, session_handle: &str) -> Option<Clipboard> {
+        let requested = self
+            .sessions
+            .borrow()
+            .get(session_handle)
+            .and_then(|session| session.remote.as_ref())
+            .is_some_and(|remote| remote.clipboard_requested);
+        if !requested {
+            return None;
+        }
+        Clipboard::connect(&self.connection, &self.sessions, session_handle)
+            .inspect_err(|error| eprintln!("luft-portal: couldn't share the clipboard: {error}"))
+            .ok()
     }
 
     async fn ask(&self, handle: &str, app_id: &str) -> anyhow::Result<bool> {

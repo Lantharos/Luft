@@ -63,10 +63,11 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 - The clipboard and the primary selection, and drag and drop between apps and onto the shell, with copy, move and ask actions.
 - Frame timing through `wp_presentation`, `wp_fifo_v1` and `wp_commit_timing_v1`.
 - Display arrangement through `wlr-output-management`, and each display's place through `xdg-output`.
-- Idle notifications through `ext_idle_notify_v1`, timed from the last input. An idle inhibitor on a shown surface holds them off, and so does an app keeping the session awake through the session manager.
+- Idle notifications through `ext_idle_notify_v1`, timed from the last input. An idle inhibitor on a shown surface holds them off, and so does an app keeping the session awake through the session manager. Sandboxed apps wait at least ten seconds.
 - Window styling: squircle corners, an outline and a soft shadow. Windows grow in when they open, fade out when they close, and fly to their taskbar button when minimized. Maximized and fullscreen windows are square.
 - Snapping: dragging a window to the left or right edge fills that half of the screen, to a corner a quarter, and to the top the whole screen, with a glass preview. `/org/gnome/mutter/edge-tiling` turns this off.
-- Title bars drawn by the shell for windows that ask through `xdg-decoration`. Such windows can be resized from 8px past their edges.
+- Title bars drawn by the shell for windows that ask through `xdg-decoration`. Such windows, and windows that draw nothing outside their window geometry, can be resized from 8px past their edges.
+- `kestrel_window_v1` keeps a window out of the window list, so out of the taskbar and the window switcher, and keeps it above other windows, as palettes, launchers and tray popups need. Destroying the window state object undoes both. From version 2 it tells apps that Kestrel resizes their windows from just outside their edges.
 - Windows come forward through `xdg-activation-v1` only with a token made for the latest key press or click; otherwise they ask for attention.
   - An app launched with a token that names it counts as starting until a window of it appears or 15 seconds pass.
   - Meanwhile the pointer shows it's busy.
@@ -80,6 +81,12 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
   - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and `Xft.dpi`.
   - Apps that never learned to scale are enlarged instead: those in `/com/lantharos/kestrel/x11-upscaled-apps`, which the window menu's Enlarge changes.
 - Glass: a client marks what to blur with `ext_background_effect_v1`, and picks its material and corners with `kestrel_glass_v1`.
+
+## Sandboxed apps
+
+Sandbox engines such as Flatpak give their apps sockets of their own through `wp_security_context_v1`, and every connection made through one carries the engine, app ID and instance ID the engine gave it. Kestrel judges any other client by the process that connected, through a pidfd and `luft-identity`, the way [Who an app is](/inside/security/identity/) describes: a `.flatpak-info` at its root makes it the app named there, and a process that can't be read counts as sandboxed. Apps with `full-access` in the permission store count as outside a sandbox. A client keeps how it was judged for as long as it stays connected, and its windows take their app id from its sandbox.
+
+Sandboxed apps don't see the protocols in [What the shell gets](#what-the-shell-gets), `kestrel_window_v1`, input methods, virtual keyboards, display arrangement, or `wp_security_context_v1` itself, so an app can't open a socket that passes as another app. They can't capture the screen, and they get `ext-data-control-v1` only with `background-clipboard`.
 
 ## What the shell gets
 
@@ -110,12 +117,8 @@ These protocols are for the shell's own surfaces:
 - Remote control goes through `kestrel_remote_input_v1`. A capture client limits a session to the keyboard, pointer or touchscreen and hands Kestrel a socket, which Kestrel answers as an EIS server.
   - Each shared display or window gets its own absolute pointer and touchscreen.
   - Everything held is released when the session ends.
-- The clipboard and primary selection are shared through `ext-data-control-v1` with remote desktop sessions.
-- Kestrel checks each client's program once, through `luft-identity`:
-  - capture is offered only to the image's `/usr/libexec/kestrel-screencast`
-  - data control is offered only to `/usr/libexec/luft-portal`
-
-  A development build also trusts those programs in `KESTREL_BUILDDIR` and `KESTREL_LUFT_APPS`.
+- Capture is offered only to the image's `/usr/libexec/kestrel-screencast` outside a sandbox, checked once per client through `luft-identity`. A development build also trusts the one in `KESTREL_BUILDDIR`.
+- The clipboard and primary selection go through `ext-data-control-v1` to programs outside a sandbox, such as luft-portal for remote desktop sessions, and to sandboxed apps with `background-clipboard`, such as password managers that clear a copied password later.
 
 `kestrel-screencast` takes these options:
 

@@ -73,7 +73,7 @@ Every permission lives in the desktop portal's permission store, one table per k
 | `window-capture` | Apps that may record windows and show notes over games, with `yes` and the time it was given |
 | `location`, `background`, `notifications` and others | What apps asked for through the desktop portal |
 
-Kestrel reads `full-access`, `background-clipboard` and `window-capture` before it starts, follows every change, and hands the compositor the apps each covers with `meta_context_set_permitted_apps()`. An app with full access counts as unsandboxed in the Wayland protocols kept from sandboxes, in screen recording and display services, and in the shell's D-Bus services. Connections already made keep how they were sorted, so a change applies the next time the app starts.
+Kestrel reads `full-access`, `background-clipboard` and `window-capture` before it starts, follows every change, and hands the compositor the apps each covers with `meta_context_set_permitted_apps()`. An app with full access counts as unsandboxed in the Wayland protocols kept from sandboxes, in screen recording and display services, and in the shell's D-Bus services. Connections already made keep how they were sorted, so a change applies the next time the app starts. [The Vulkan compositor](/inside/desktop/vulkan-compositor/#sandboxed-apps) follows `full-access` and `background-clipboard` itself, and gives the password managers their yes the same way.
 
 Settings, under Apps, shows every table, lists every Flatpak and AppImage, and takes any permission away. An app the portal allowed to start at sign-in gets an entry in `~/.config/autostart` named after its app ID, listed with the other startup apps.
 

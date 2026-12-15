@@ -4,4 +4,4 @@ Mochi, Luft's own icons: the symbolic icon theme the desktop and GTK apps ask fo
 
 `aliases` gives theme icons their other names, and `components` names the icons apps import, as in `import Check from '@luft/symbols/icons/check'`; they take a `size` and any SVG attribute, and draw in the current text colour.
 
-`bun run build` writes the theme to `theme`, mirrored where right-to-left languages need it, the app icons to `icons`, and the shell's icons into Kestrel's icon folder in `kestrel/engine/data/icons`. `bun run check` fails when any of them is out of date, and `bun run preview PAGE.html` writes a page of every drawing in light and dark.
+`bun run build` writes the theme to `theme`, mirrored where right-to-left languages need it, the app icons to `icons`, and the shell's icons into Kestrel's icon folder in `kestrel/engine/data/icons` as well as the theme. `bun run check` fails when any of them is out of date, and `bun run preview PAGE.html` writes a page of every drawing in light and dark.

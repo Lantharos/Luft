@@ -84,7 +84,9 @@ async function outputs() {
 	const drawn = await drawings();
 	const themed = [...drawn].filter(([, { context }]) => context in CONTEXTS);
 	for (const [name, { context, shapes }] of drawn) {
-		if (SHELL.includes(context)) files.set(`${SHELL_ICONS}/${basename(context)}/${name}.svg`, icon(shapes, false));
+		if (!SHELL.includes(context)) continue;
+		files.set(`${SHELL_ICONS}/${basename(context)}/${name}.svg`, icon(shapes, false));
+		files.set(`theme/symbolic/${basename(context)}/${name}.svg`, icon(shapes, false));
 	}
 	const named = [...themed, ...[...await aliases()].map(([alias, target]): [string, Drawing] => [alias, drawingOf(drawn, alias, target)])];
 	for (const [name, { context, shapes }] of named) {

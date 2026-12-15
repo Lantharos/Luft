@@ -3,6 +3,8 @@ gocryptfs
 greetd
 gstreamer1-plugin-gtk4
 ibus-mozc
+ibus-panel
+ibus-wayland
 jq
 qemu-img
 qemu-system-x86

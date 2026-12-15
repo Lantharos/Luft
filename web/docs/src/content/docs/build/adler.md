@@ -1,0 +1,103 @@
+---
+title: Building with Adler
+description: "Write native shells and apps with Adler in TSX: nodes, styles and motion, input, windows and layer surfaces, and what shells can ask the compositor."
+---
+
+[Adler](https://github.com/Lantharos/Adler) is a framework for native desktop shells and apps. Interfaces are written in TSX with signals, laid out with flexbox and grid, drawn on the GPU with Vulkan, and run as ordinary Wayland clients. Luft's shell, Roof, is built with it.
+
+Building needs Rust, Bun and a Vulkan 1.4 driver. Adler hands its frames to the compositor as dmabufs with explicit sync, so the compositor needs `linux-dmabuf` 4 and `linux-drm-syncobj`. The `counter` example is the smallest TSX app:
+
+```sh
+bun install && cargo run -p counter
+```
+
+Interfaces import from `@lantharos/adler`, in `packages/adler`.
+
+## Nodes and styles
+
+Static `class` names and `tw("…")` calls are compiled from Tailwind at build time. A node can have both a `class` and a `style`, and the style wins where they overlap.
+
+| Node or option | What it does |
+| --- | --- |
+| `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. |
+| `glass` | Blurs what is behind the node where the compositor offers it. |
+| `truncate` | Keeps text on one line and ends it with an ellipsis. |
+| `tracking-[…em]` | Spaces letters. |
+| `tabular-nums` | Gives digits equal widths. |
+| `font-emoji` | Sets text in the emoji font. Emoji come in colour, from bitmap and COLR fonts. |
+| `overflow-hidden` | Clips children to the node, rounded corners included. |
+| `<For>` | Keeps a node for each item of a list by key, so only items that come and go are built or removed. |
+
+Theme colours can come in a light and a dark tone. `setScheme` picks which one shows, and every node using such a colour follows it.
+
+## Motion
+
+Nodes move on springs:
+
+- **Variants:** `hover:`, `active:`, `group-hover:` and `group-active:` animate translation, scale, rotation and opacity, and fade background and border colours.
+- **Settling:** `ease-` picks how a node settles: snappy, a gentle arrival, a smooth glide without overshoot, or following a finger without lag. A style's `settleDuration` stretches its spring to that many milliseconds.
+- **Entrances:** `starting:` sets where a node comes in from.
+- **Presses:** `squeeze` presses a node in by whole pixels.
+- **Shared layout:** nodes sharing a `layoutId` slide from one place to the next.
+
+## Input
+
+| Prop or call | What it gets or does |
+| --- | --- |
+| `onClick` | Clicks |
+| `onDrag` | Drags, with their release velocity |
+| `onScroll` | Wheel scrolling |
+| `onMenu` | Right-clicks |
+| `onHover` | Hover |
+| `onMove` | Pointer movement |
+| `onLayout` | The size the node was laid out at |
+| `onFiles` | Files dragged from other apps |
+| `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
+| `crosshair(true)` | Turns the pointer into a crosshair |
+| `onModifiers` | Which modifier keys are held while the app has the keyboard |
+
+A finger on a touchscreen clicks and drags like the pointer.
+
+## Windows and surfaces
+
+An app can be one of three things:
+
+- **A window.**
+- **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin.
+- **A lock screen**, which locks the session through `ext-session-lock-v1` until it calls `quit()`.
+  - A lock screen that crashes leaves the session locked.
+  - Started with `LOCK_READY_FD` set, it writes a line to that descriptor once the session is locked.
+  - `revealSession()` shows the session behind it, so it can fade away first.
+
+`outputs()` lists the displays. A `<cover output={id}>` fills another display with the app's content: as the lock surface there or, for a layer-shell app, as a copy placed the same way.
+
+A `<popup>` inside a node opens as its own surface next to it, such as a menu.
+
+- It springs to its new size when its content changes.
+- `onClose` runs when the compositor dismisses it, and it stays on screen until the app removes it, so it can animate out.
+- `grab={false}` keeps it from taking the keyboard and pointer.
+
+## For shells
+
+| Call or node | What it does |
+| --- | --- |
+| `toplevels()` | Lists open windows as a signal: each app's name and icon, the window's own icon in `windowIcon`, `urgent` while it waits for attention, and the `identifier` capture tools know it by |
+| `controlToplevel` | Acts on a window from that list |
+| `launching()` | Lists the apps that are starting |
+| `<decoration toplevel={id}>` | Becomes that window's title bar. Dragging moves the window, double-clicking maximizes it, `onMenu` gets right-clicks and the window menu the app asks for, and popups open from the title bar. |
+| `represents` | Tells the compositor which windows a button minimizes to |
+| `<preview toplevel={id}>` | Shows that window's live picture, scaled to fit |
+| `shortcut()` | Binds keys that work wherever the focus is, such as Super on its own. `lockScreen` keeps them on the lock screen, `repeats` repeats them while held, and `pressed` gets the pointer's output. |
+| `lockKeys()` | Follows Caps Lock and Num Lock |
+| `inputSources()` and `activateInputSource` | List and switch the keyboard layouts and input methods picked in Settings. An input method's own menu comes as `properties`, and `activateInputProperty` picks from it. |
+| `idle(ms, { idled, resumed })` | Says when the person has been away that long, and when they come back |
+| `screen()` | Gives the size of the app's output |
+
+## Apps and data
+
+- `apps()` reads desktop entries.
+- `launch` starts an app, with files for apps whose `opensFiles` is set, and marks it as starting.
+- `spawn` starts programs.
+- `after` and `every` run timers.
+- Rust code publishes topics through feeds, which scripts read with `feed`, and `post` sends a value back to Rust.
+- Windows of Steam games, whose app id is `steam_app_<id>`, get the game's name and icon from the Steam library. These are saved as a desktop entry so other apps find them too.

@@ -1,0 +1,160 @@
+---
+title: The Vulkan compositor
+description: Kestrel's own compositor in Rust and Vulkan, the Roof shell on top of it, what both give apps and the shell, and its screenshot and screencast helper.
+sidebar:
+  order: 7.6
+---
+
+Kestrel's own compositor, in [Lantharos/Kestrel](https://github.com/Lantharos/Kestrel), is written in Rust, draws everything with Vulkan and speaks Wayland to apps and to the shell. The shell on top of it is [Roof](https://github.com/Lantharos/Roof), built with [Adler](/build/adler/). It is on its way to replacing the Mutter build that [The compositor](/inside/desktop/compositor/) covers.
+
+## Running it
+
+Inside another Wayland desktop Kestrel runs as a window, which is how it's developed:
+
+```sh
+cargo run -- gtk3-widget-factory
+```
+
+Started from a text console, it takes over the displays, keyboard, mouse and touchpad of the seat through logind or seatd:
+
+```sh
+kestrel roof
+```
+
+Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. Either way it listens on the next free `wayland-N` socket and starts the command given to it there.
+
+Roof builds against Adler checked out beside it:
+
+```sh
+PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
+```
+
+## Displays and input
+
+- Every connected display gets its own output, placed left to right, at its preferred mode and a default scale picked from its size and pixel density. Displays plugged in or removed later come and go while Kestrel runs.
+- The following are remembered for each set of connected displays, and come back when that set does:
+  - arrangements, modes, custom modes and scales
+  - rotations
+  - displays turned off
+  - variable refresh, set through `wlr-output-management`
+
+  A mode the display refuses falls back to the one it had.
+- Only what changed is drawn, and each display shows its next frame on its own refresh.
+- A fullscreen window whose buffer the display can show as it is goes straight to the screen. Other windows that nothing covers go on overlay planes when a test commit accepts them. While they qualify, their dmabuf feedback offers the plane's formats.
+- The pointer is drawn on the cursor plane, in the theme from `XCURSOR_THEME` and `XCURSOR_SIZE` or from the app's own cursor surface. It goes into the picture when there's no cursor plane or the cursor doesn't fit.
+- When the GPU resets, Kestrel starts over on a new device and every window stays where it was.
+- Touchscreens touch the window under the finger, on the built-in display when there is one.
+- Keys follow the layouts, model and layout options picked in Settings, and change as soon as those do.
+  - The shell switches layouts and IBus input methods through `kestrel_input_sources_v1`.
+  - While the screen is locked or a password field has the focus, only layouts are offered.
+  - Nested, Kestrel reads the keys itself, so layouts switch there too.
+- Ctrl+Alt+F1 to F12 switch consoles. Kestrel gives up its devices as the console changes and takes them back.
+- Variable refresh follows a fullscreen game, unless the window says it shows a photo or video. A window counts as a game when either:
+  - it says so through `wp_content_type_v1`, or
+  - Steam, Lutris or Heroic started it, or its desktop entry lists it under games.
+
+  Settings can make it follow every fullscreen window instead.
+
+## What apps get
+
+- Surfaces with shared-memory and dmabuf buffers, explicit and implicit sync, subsurfaces, viewports, fractional scale and content types.
+- xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further.
+- Pointer, keyboard, touch, and touchpad swipes, pinches and holds. Also cursor shapes, pointer locking, confining, relative motion and warping.
+- The clipboard and the primary selection, and drag and drop between apps and onto the shell, with copy, move and ask actions.
+- Frame timing through `wp_presentation`, `wp_fifo_v1` and `wp_commit_timing_v1`.
+- Display arrangement through `wlr-output-management`, and each display's place through `xdg-output`.
+- Idle notifications through `ext_idle_notify_v1`, timed from the last input. An idle inhibitor on a shown surface holds them off, and so does an app keeping the session awake through the session manager.
+- Window styling: squircle corners, an outline and a soft shadow. Windows grow in when they open, fade out when they close, and fly to their taskbar button when minimized. Maximized and fullscreen windows are square.
+- Snapping: dragging a window to the left or right edge fills that half of the screen, to a corner a quarter, and to the top the whole screen, with a glass preview. `/org/gnome/mutter/edge-tiling` turns this off.
+- Title bars drawn by the shell for windows that ask through `xdg-decoration`. Such windows can be resized from 8px past their edges.
+- Windows come forward through `xdg-activation-v1` only with a token made for the latest key press or click; otherwise they ask for attention.
+  - An app launched with a token that names it counts as starting until a window of it appears or 15 seconds pass.
+  - Meanwhile the pointer shows it's busy.
+- Text input through `zwp_text_input_v3`, input methods through `zwp_input_method_v2`, and on-screen keyboards through `zwp_virtual_keyboard_v1`.
+  - Candidate lists sit under the text cursor.
+  - A floating window whose field the keyboard would cover slides up above it.
+- Apps such as virtual machines can take every shortcut through `zwp_keyboard_shortcuts_inhibit_manager_v1` once the person allows it. Super+Escape gives the shortcuts back.
+- X11 apps through Xwayland:
+  - Xwayland starts when the first one connects and stops ten seconds after the last one leaves.
+  - X11 windows share focus, stacking, the clipboard and the primary selection with Wayland windows.
+  - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and `Xft.dpi`.
+  - Apps that never learned to scale are enlarged instead: those in `/com/lantharos/kestrel/x11-upscaled-apps`, which the window menu's Enlarge changes.
+- Glass: a client marks what to blur with `ext_background_effect_v1`, and picks its material and corners with `kestrel_glass_v1`.
+
+## What the shell gets
+
+These protocols are for the shell's own surfaces:
+
+- Layer-shell for panels and the wallpaper.
+- Session locking through `ext-session-lock-v1`, where only the lock screen shows and gets input.
+  - If the lock screen stops, its outputs stay a solid colour until a new one takes over.
+  - `kestrel_lock_manager_v1` shows the session behind the lock surfaces, so they can fade away before unlocking.
+- The window list through `ext_foreign_toplevel_list_v1`. Each window carries its desktop entry as its app id: X11 windows are matched by `StartupWMClass`, class name or sandbox, and Steam games show as `steam_app_<id>`.
+- `kestrel_toplevel_control_v1` activates, minimizes and closes windows. It also:
+  - keeps windows on top
+  - reports which windows want attention and which are X11 or enlarged
+  - learns where each window's taskbar button is
+  - passes on the icon each window sets through `xdg-toplevel-icon`
+- `kestrel_decoration_v1` fills a window's title bar with a shell surface.
+- `kestrel_window_preview_v1` draws live window pictures into shell surfaces. Kestrel draws the window there itself, so the picture never passes through the shell.
+- `kestrel_shortcut_manager_v1` binds shortcuts, including held modifiers alone such as Super.
+  - Shortcuts can repeat and work on the lock screen.
+  - Each press says which output the pointer is on.
+- `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting.
+- `kestrel_input_mode_v1` says whether touch was the last input, whether the computer is a tablet, and whether a keyboard can be typed on.
+- `kestrel_shortcut_inhibit_prompter_v1` asks the person before an app takes every shortcut.
+
+## Capture and remote control
+
+- Screenshots and screencasts of a display or window go through `ext-image-copy-capture-v1`, into shared memory or straight into GPU buffers. The pointer is drawn in, or captured on its own as a cursor session.
+- Remote control goes through `kestrel_remote_input_v1`. A capture client limits a session to the keyboard, pointer or touchscreen and hands Kestrel a socket, which Kestrel answers as an EIS server.
+  - Each shared display or window gets its own absolute pointer and touchscreen.
+  - Everything held is released when the session ends.
+- The clipboard and primary selection are shared through `ext-data-control-v1` with remote desktop sessions.
+- Kestrel checks each client's program once, through `luft-identity`:
+  - capture is offered only to the image's `/usr/libexec/kestrel-screencast`
+  - data control is offered only to `/usr/libexec/luft-portal`
+
+  A development build also trusts those programs in `KESTREL_BUILDDIR` and `KESTREL_LUFT_APPS`.
+
+`kestrel-screencast` takes these options:
+
+| Option | What it does |
+| --- | --- |
+| `--output <connector>` | Captures that display |
+| `--window <identifier>` | Captures the window with that identifier from the window list |
+| `--app-window <app id> <title>` | Captures the window of an app by its title |
+| `--cursor` | Draws the pointer into the picture |
+| `--cursor-metadata` | Sends the pointer beside the picture |
+
+```sh
+kestrel-screencast screenshot shot.png
+kestrel-screencast --output DP-1 stream
+kestrel-screencast --output DP-1 remote
+```
+
+- **A screenshot without a target** puts every display at its place, at the largest scale among them, and prints each display's name, position and size.
+- **`stream`** prints the PipeWire node id, its serial, the size and the mapping id. It then sends a frame each time the picture changes, up to 60 a second, as DMA-BUFs when the consumer takes them and in shared memory otherwise.
+- **`remote`** prints `ready`, then takes a device mask byte and a socket for each EIS connection on its standard input.
+
+luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals.
+
+## Roof
+
+Each part of Roof is its own Adler program:
+
+| Part | What it does |
+| --- | --- |
+| `roof` | Starts every part, and IBus for input methods |
+| `roof-wallpaper` | The wallpaper for light and dark style |
+| `roof-taskbar` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars |
+| `roof-keyboard` | The on-screen keyboard |
+| `roof-lock` | The lock screen on every display |
+| `roof-guard` | Dims and locks after the idle time, answers `org.gnome.ScreenSaver`, and serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs |
+| `roof-osd` | Media, brightness and other keys, and the pop-up that shows what they changed |
+| `roof-switcher` | The keyboard layout switcher |
+| `roof-windows` | The window switcher on Alt+Tab |
+| `roof-dim` | The fade to black before the session locks |
+| `roof-session` | Confirms signing out, restarting or powering off |
+| `roof-prompt` | Dialogs that ask the person, the screen picker and the colour picker |
+| `roof-settings`, `roof-status` | The settings and system state the parts follow |

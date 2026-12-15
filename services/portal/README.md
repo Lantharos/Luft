@@ -15,4 +15,4 @@ Run it on a private bus next to `xdg-desktop-portal` with a `portals.conf` that 
 dbus-run-session -- sh -c 'target/debug/luft-portal & XDG_DESKTOP_PORTAL_DIR=<folder with luft.portal and portals.conf> /usr/libexec/xdg-desktop-portal -r & sleep 1; adwaita-1-demo'
 ```
 
-Capturing needs Kestrel and Roof running. Set `LUFT_PORTAL_SCREENCAST` to a development build of `kestrel-screencast` that Kestrel trusts through `KESTREL_CAPTURE_PROGRAMS`.
+Capturing needs Kestrel and Roof running. Set `LUFT_PORTAL_SCREENCAST` to the `kestrel-screencast` built next to a development Kestrel, which trusts it through `KESTREL_BUILDDIR`.

@@ -95,7 +95,7 @@ These protocols are for the shell's own surfaces:
 - Layer-shell for panels and the wallpaper.
 - Session locking through `ext-session-lock-v1`, where only the lock screen shows and gets input.
   - If the lock screen stops, its outputs stay a solid colour until a new one takes over.
-  - `kestrel_lock_manager_v1` shows the session behind the lock surfaces, so they can fade away before unlocking.
+  - `kestrel_lock_manager_v1` shows the session behind the lock surfaces, so they can fade away before unlocking. From version 2 it says `abandoned` when the session is locked with no lock screen, and says it straight away to a manager bound while that's so.
 - The window list through `ext_foreign_toplevel_list_v1`. Each window carries its desktop entry as its app id: X11 windows are matched by `StartupWMClass`, class name or sandbox, and Steam games show as `steam_app_<id>`.
 - `kestrel_toplevel_control_v1` activates, minimizes and closes windows. It also:
   - keeps windows on top
@@ -107,9 +107,17 @@ These protocols are for the shell's own surfaces:
 - `kestrel_shortcut_manager_v1` binds shortcuts, including held modifiers alone such as Super.
   - Shortcuts can repeat and work on the lock screen.
   - Each press says which output the pointer is on.
-- `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting.
+- `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting. From version 3 it asks the shell to `reopen` apps whose windows a crash took.
 - `kestrel_input_mode_v1` says whether touch was the last input, whether the computer is a tablet, and whether a keyboard can be typed on.
 - `kestrel_shortcut_inhibit_prompter_v1` asks the person before an app takes every shortcut.
+
+## Crash recovery
+
+`kestrel-wrapper` holds the Wayland socket and starts Kestrel again when it crashes, passing the socket in `WAYLAND_SOCKET_NAME` and `WAYLAND_SOCKET_FD` and setting `KESTREL_RESTARTED`. A restarted Kestrel doesn't run its command again, since the shell that command started is still running. After three crashes within a minute the session ends.
+
+Half a second after windows change, Kestrel writes where they are to `$XDG_RUNTIME_DIR/kestrel/<socket>/windows.json`: each window's process, app id, title, position, size, whether it's maximized, fullscreen, minimized, kept on top or snapped, and which one has the focus. After a restart it waits up to a minute for those processes to reconnect. A window from the same process and app, preferring the same title, takes the saved place before its first configure, then its stacking, state and the focus come back. Apps whose processes all ended are handed to the first `kestrel_activation_v1` of version 3 to reopen once.
+
+While the session is locked, a `locked` file sits beside the note. A Kestrel that starts again with it there comes up locked with no lock screen, so outputs stay a solid colour and nothing of the session shows. Every `kestrel_lock_manager_v1` hears `abandoned` whenever the lock screen is gone while the session stays locked, including one bound after a restart, and `roof-guard` starts the lock screen when it hears it.
 
 ## Capture and remote control
 
@@ -158,12 +166,12 @@ Each part of Roof is its own Adler program:
 
 | Part | What it does |
 | --- | --- |
-| `roof` | Starts every part, and IBus for input methods |
+| `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute |
 | `roof-wallpaper` | The wallpaper for light and dark style |
-| `roof-taskbar` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars |
+| `roof-taskbar` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Reopens apps a crash took |
 | `roof-keyboard` | The on-screen keyboard |
 | `roof-lock` | The lock screen on every display |
-| `roof-guard` | Dims and locks after the idle time, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, and shows the end-session dialog the session manager asks for |
+| `roof-guard` | Dims and locks after the idle time, locks again when the lock screen is gone from a locked session, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, and shows the end-session dialog the session manager asks for |
 | `roof-osd` | Media, brightness and other keys, and the pop-up that shows what they changed |
 | `roof-switcher` | The keyboard layout switcher |
 | `roof-windows` | The window switcher on Alt+Tab |

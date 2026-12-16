@@ -51,6 +51,8 @@ Each display has its resolution, refresh rate and orientation. **Variable refres
 
 Sliders change the brightness of the built-in screen and of external monitors that support DDC/CI. Hold <kbd>Shift</kbd> with the brightness keys to change only the display you're using.
 
+On computers with a light sensor, the built-in screen follows the light around you, slowly enough that you won't notice it changing. Moving a slider or pressing a brightness key sets how bright it should be in the light you're in now, and it keeps following from there.
+
 ## Night Light
 
 Night Light makes colours warmer in the evening, which is easier on the eyes. It follows sunset and sunrise, or times you choose, with a warmth slider.

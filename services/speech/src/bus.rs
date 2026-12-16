@@ -22,7 +22,7 @@ luft_dbus::errors!("com.lantharos.Speech1.Error" {
 });
 
 pub const SHELL: BusName<'static> = BusName::WellKnown(
-    zbus::names::WellKnownName::from_static_str_unchecked("com.lantharos.Kestrel"),
+    zbus::names::WellKnownName::from_static_str_unchecked("com.lantharos.Roof.Dictation"),
 );
 
 fn listed(model: &str) -> Result<&'static manifest::Entry, Error> {

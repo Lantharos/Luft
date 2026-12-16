@@ -15,7 +15,7 @@ Dictation, transcription, handwriting and note writing run on the computer, each
 
 ## Speech
 
-`luft-speech` owns `com.lantharos.Speech1`. Only the owner of Kestrel's bus name may call `Start`, `Stop` and `Cancel`, and the microphone is open only between `Start` and `Stop`, with the audio kept in memory.
+`luft-speech` owns `com.lantharos.Speech1`. Only the desktop, which owns `com.lantharos.Roof.Dictation`, may call `Start`, `Stop` and `Cancel`, and the microphone is open only between `Start` and `Stop`, with the audio kept in memory.
 
 | Engine | Runs on | Languages |
 | --- | --- | --- |

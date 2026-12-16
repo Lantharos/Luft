@@ -82,6 +82,10 @@ To replace many sounds at once, choose **Use a folder of sounds**. Luft looks in
 | Delete key | `keyboard-tap-delete` |
 | Space bar | `keyboard-tap-space` |
 
+## Headsets and microphones
+
+On computers with one jack for both headphones and a microphone, Luft asks what you plugged in: headphones, a headset, or a microphone. Your answer picks the matching input and output.
+
 ## When there's no sound
 
 1. Check that the volume in [quick settings](/desktop/quick-settings/) isn't at zero or muted.

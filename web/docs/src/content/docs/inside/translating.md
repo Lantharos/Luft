@@ -55,6 +55,7 @@ The desktop and every app opened from it use that language. [Building Luft](/ins
 ## How a language is picked
 
 - Kestrel follows the account's language from AccountsService and switches as soon as it changes. Before anyone signs in, the login screen uses the system language from `/etc/locale.conf`. Settings, under Language and time, sets the account's language the same way setup does.
+- Roof follows the account's language from AccountsService too, switching each part as soon as it changes, and passes it on to the apps it opens. Each part loads only that language and English.
 - Apps get the session's languages with their first state from `luft-app`, so a translation loads with no extra round trip. Apps already open keep their language until they restart.
 - Rust services read `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG`, in that order.
 - The website has a copy of every page per language: English at the root of luft.computer, the others under their tag in lower case, such as `/de` or `/pt-br`. On a first visit, its Worker sends the visitor to the language their browser asks for and remembers it in a `lang` cookie, which picking a language in the footer replaces.
@@ -71,6 +72,7 @@ Message IDs are stable and name what the message is for, starting with its featu
 | Svelte apps | `import { t, i18n } from '@luft/i18n'`, then `t('id', { count })`. `t` is reactive. Use `i18n.formats` as the locale of every `Intl` formatter |
 | Kestrel | `t`, `bindText(label, id)` and `localized(actor, apply)` from `kestrel/ui/src/shared/i18n`. Widgets that live all session use `bindText` or `localized` so they follow a change of language, and `formatsLocale()` is the locale for `Intl` |
 | Website | `const { t } = localize(Astro)` from `web/site/src/i18n/pages`, then `t('id')`. A message with a link holds the `<a>` itself, with its address as a variable, and goes into the page with `set:html` |
+| Roof | `t('id', { count })` from Roof's `app/i18n`. Text that stays on screen reads it in a function child, `{() => t('id')}`, or another reactive scope, so it follows a change of language, and `formats()` is the locale for `Intl`. Each part's `main.rs` names its files with `localizer!("../../locales", ["taskbar", "shell"])`, and its Rust code uses `t!(crate::L10N, "id")` |
 | Rust | `static L10N: Localizer = luft_i18n::localizer!("locales", ["desktop"]);` once per crate, then `t!(L10N, "id", count = n)` |
 
 - One sentence is one message, never pieces joined in code. What changes goes in a variable: `files-copied = Copied { $name } to { $folder }`.
@@ -85,6 +87,8 @@ New strings go into the English file only; translators add the rest.
 
 `bun run check` in `packages/i18n` runs the checker, and the checks workflow runs it on every pull request. It fails on messages that don't parse, IDs the code uses that English doesn't define, English messages nothing uses, translations of messages English no longer has, variables or tags a translation adds or drops, Latin Serbian files that aren't the transliteration of the Cyrillic ones (`bun run transliterate` rewrites them), and interface text written straight into the code. Text that looks like interface text but has to stay as it is, such as a font name, goes in `packages/i18n/allowed/<component>.txt`: the path, a tab and the string, one per line. Removing an English message therefore means removing it from every language in the same change.
 
+Roof keeps its messages in its own repository, in `locales/<tag>/<area>.ftl`, with one file per area of the shell such as `taskbar`, `start`, `quick-settings`, `lock` or `prompt`, and its message IDs are the same as Luft's for the same text. `bun run check` in Roof runs its own checker with the same rules, and its exceptions go in `tools/i18n/allowed.txt`.
+
 Builds give each language its own file: apps load one chunk per language on demand, with English filling the gaps, and Kestrel compiles one file per language into its resources and reads only the one in use.
 
 ## Adding a language
@@ -93,7 +97,7 @@ Builds give each language its own file: apps load one chunk per language on dema
 2. Add its locales, with the country each is spoken in, to `LOCALES` in `apps/system/setup/src/lib/regional/languages.ts` for Install Luft, and to `FORMATS` in `apps/system/settings/src/lib/panels/system/language/region/formats.ts`.
 3. Add its file to the outputs of `kestrel-locales` in `kestrel/engine/ui/meson.build` and to `kestrel/engine/ui/kestrel.gresource.xml`.
 4. Add its CEF locale to `languages` in `os/image/parts/stages/runtime.sh` if CEF ships one.
-5. Create its folder with an empty file for every component, and its glossary and style file in `packages/i18n/glossary`.
+5. Create its folder with an empty file for every component, and its glossary and style file in `packages/i18n/glossary`. In Roof, create `locales/<tag>` with an empty file for every area.
 
 ## Moving translation files
 

@@ -43,7 +43,8 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
   A mode the display refuses falls back to the one it had.
 - Only what changed is drawn, and each display shows its next frame on its own refresh.
 - A fullscreen window whose buffer the display can show as it is goes straight to the screen. Other windows that nothing covers go on overlay planes when a test commit accepts them. While they qualify, their dmabuf feedback offers the plane's formats.
-- The pointer is drawn on the cursor plane, in the theme from `XCURSOR_THEME` and `XCURSOR_SIZE` or from the app's own cursor surface. It goes into the picture when there's no cursor plane or the cursor doesn't fit.
+- The pointer is drawn on the cursor plane, in the `cursor-theme` and `cursor-size` from `org.gnome.desktop.interface` or from the app's own cursor surface, picked for each display's scale. It follows those keys as soon as they change. It goes into the picture when there's no cursor plane, the cursor doesn't fit, or it's enlarged.
+- Shaking the pointer enlarges it for a moment while `shake-to-find-pointer` in `com.lantharos.kestrel` is on, and so does tapping Left Ctrl while `locate-pointer` is on. It eases up over 200 ms to 4× its size, at most 128 pixels and at least 1.5×, holds for 600 ms after the last shake or tap and eases back over 400 ms, without easing when animations are off. App cursors grow with it.
 - When the GPU resets, Kestrel starts over on a new device and every window stays where it was.
 - Touchscreens touch the window under the finger, on the built-in display when there is one.
 - Keys follow the layouts, model and layout options picked in Settings, and change as soon as those do.
@@ -81,7 +82,7 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 - X11 apps through Xwayland:
   - Xwayland starts when the first one connects and stops ten seconds after the last one leaves.
   - X11 windows share focus, stacking, the clipboard and the primary selection with Wayland windows.
-  - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and `Xft.dpi`.
+  - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and the `Xft` and `Xcursor` resources, which follow Settings as it changes. Windows that set no cursor of their own show the theme's arrow.
   - Apps that never learned to scale are enlarged instead: those in `/com/lantharos/kestrel/x11-upscaled-apps`, which the window menu's Enlarge changes.
 - Glass: a client marks what to blur with `ext_background_effect_v1`, and picks its material and corners with `kestrel_glass_v1`.
 

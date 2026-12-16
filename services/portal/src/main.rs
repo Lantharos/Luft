@@ -2,6 +2,7 @@ mod access;
 mod capture;
 mod desk;
 mod dialogs;
+mod inhibit;
 mod portal;
 mod remote;
 mod schemas;
@@ -13,6 +14,7 @@ use gio::prelude::*;
 
 use access::AccessPortal;
 use capture::{ScreenCastPortal, ScreenshotPortal};
+use inhibit::InhibitPortal;
 use remote::{ClipboardPortal, RemoteDesktopPortal};
 use settings::SettingsPortal;
 use shortcuts::GlobalShortcutsPortal;
@@ -41,6 +43,8 @@ fn main() -> anyhow::Result<()> {
     let _screenshot = screenshot.register()?;
     let global_shortcuts = GlobalShortcutsPortal::new(connection.clone())?;
     let _global_shortcuts = global_shortcuts.register()?;
+    let inhibit = InhibitPortal::new(connection.clone());
+    let _inhibit = inhibit.register()?;
     dialogs::register_all(&connection)?;
     own_name(&connection)?;
     glib::MainLoop::new(None, false).run();

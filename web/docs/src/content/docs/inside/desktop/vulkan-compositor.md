@@ -196,6 +196,10 @@ The Access portal goes through `com.lantharos.Roof.Access`: only the app in fron
 
 luft-portal answers the GlobalShortcuts portal by binding each shortcut through `kestrel_shortcut_manager_v1` and sending `Activated` when it's pressed and `Deactivated` when it's let go. An app's preferred shortcuts are only given when no shortcut of Luft's own uses them, no other running app holds them, and they leave typing and editing keys such as Ctrl+C alone; the rest stay unassigned. Before an app gets new shortcuts, `com.lantharos.Roof.Shortcuts`, which the guard serves only to programs outside a sandbox, asks the person, listing each one with its keys. `ConfigureShortcuts` opens a dialog through the same interface where the person picks a shortcut and presses new keys, and the dialog turns down keys that are taken or can't be used. luft-portal sends `ShortcutsChanged` once it's saved. Shortcuts are kept per app in `global-shortcuts` of `com.lantharos.kestrel`, so an app gets the same keys back, and a shortcut the person cleared stays cleared.
 
+## Inhibit
+
+luft-portal answers the Inhibit portal by passing each request on to `org.gnome.SessionManager`, so logging out, switching users and going idle wait while it's held, and the guard dims, blanks and locks only once Kestrel's idle timers run again. Holding off suspend also takes a logind `sleep` lock in `block` mode, which holds a suspend you start yourself. Closing the request ends both, and so does the caller leaving the bus. `CreateMonitor` sends `StateChanged` with `screensaver-active` from the guard's `org.gnome.ScreenSaver` and `session-state` from the session manager: running, about to end, or ending. The session waits to end until every monitor answers with `QueryEndResponse`.
+
 ## Portal settings
 
 luft-portal's Settings portal also answers `accent-color` in `org.freedesktop.appearance` from `com.lantharos.Roof.Appearance`, `tablet-mode` and `keyboard-attached` in `com.lantharos.kestrel` from `kestrel_input_mode_v1`, and `serial` in `org.gnome.fontconfig`, which counts changes to `FontconfigTimestamp` on `org.gtk.Settings`. Each sends `SettingChanged` when it changes.

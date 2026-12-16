@@ -87,6 +87,7 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 | --- | --- |
 | `toplevels()` | Lists open windows as a signal: each app's name and icon, the window's own icon in `windowIcon`, `urgent` while it waits for attention, `fullscreen`, `game`, `notResponding` once it stops answering, the `pid` of the process it belongs to, and the `identifier` capture tools know it by |
 | `controlToplevel` | Acts on a window from that list, including `wait` and `forceQuit` for one that stopped responding |
+| `workspaces()` | Gives the number of workspaces and the active one as a signal. `activateWorkspace` and `stepWorkspace` switch, `onWorkspacePointed` says when keys or the wheel picked one, and each window says its `workspace`, whether it's `sticky` and which `displays` it can move to |
 | `launching()` | Lists the apps that are starting |
 | `<decoration toplevel={id}>` | Becomes that window's title bar. Dragging moves the window, double-clicking maximizes it, `onMenu` gets right-clicks and the window menu the app asks for, and popups open from the title bar. |
 | `<sheet toplevel={id} top={px}>` | Opens over that window, from `top` pixels below its top edge, and moves, minimizes and closes with it. The window's keyboard focus goes to it, and its `onKey` gets those keys. `top` can change while it's open, and `onColor` gets the colour of a titlebar the app draws itself. |

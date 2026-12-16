@@ -23,7 +23,7 @@ kestrel roof
 
 Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. `--headless --virtual-monitor 1280x800` runs it on one hidden display of that size instead, with neither a window nor the console, and only there does it offer `zwlr_virtual_pointer_v1`, so test clients can move the pointer and press its buttons. Either way it listens on the next free `wayland-N` socket, starts the command given to it there, and ends when that command does.
 
-`--headless --virtual-monitor 1280x800` runs on one display that nobody sees, drawn on the GPU and refreshed 60 times a second, for tests and for windows opened out of sight. The pointer is only drawn into captures. `--wayland-display <name>` picks the socket's name instead of the next free one.
+`--headless --virtual-monitor 1280x800` runs on one display that nobody sees, drawn on the GPU and refreshed 60 times a second, for tests and for windows opened out of sight. The pointer is only drawn into captures. `--wayland-display <name>` picks the socket's name instead of the next free one. `--peek` starts `/usr/libexec/roof/peek` as the command, or the one in `ROOF_BUILDDIR`, for a hidden display of `peek run`.
 
 On the console, `KESTREL_LOG_PLANES=1` makes Kestrel log what each display's planes show whenever that changes: its mode, whether the primary plane shows the composited picture or a window's own buffer, how many overlay planes are in use, the cursor plane and whether the refresh is variable. It also logs which display's cursor plane the pointer is on each time that changes, how each display's colour is corrected (through its gamma ramp, colour matrix or a shader, the white point, and whether its colour profile calibrates it), and when a display goes to sleep.
 
@@ -151,6 +151,7 @@ Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdo
 - Remote control goes through `kestrel_remote_input_v1`. A capture client limits a session to the keyboard, pointer or touchscreen and hands Kestrel a socket, which Kestrel answers as an EIS server.
   - Each shared display or window gets its own absolute pointer and touchscreen.
   - Everything held is released when the session ends.
+  - A confined session reaches only the windows it shares, with their popups and dialogs. Kestrel drops input aimed anywhere else or sent while the person holds a key or button, skips its own shortcuts and says why it dropped something.
 - Capture is offered only to the image's `/usr/libexec/kestrel-screencast` outside a sandbox, checked once per client through `luft-identity`. A development build also trusts the one in `KESTREL_BUILDDIR`.
 - The clipboard and primary selection go through `ext-data-control-v1` to programs outside a sandbox, such as luft-portal for remote desktop sessions, and to sandboxed apps with `background-clipboard`, such as password managers that clear a copied password later.
 
@@ -170,15 +171,17 @@ Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdo
 kestrel-screencast screenshot shot.png
 kestrel-screencast --output DP-1 stream
 kestrel-screencast --output DP-1 remote
+kestrel-screencast --window 4f2a remote --confined
 ```
 
 - **A screenshot without a target** puts every display at its place, at the largest scale among them, and prints each display's name, position and size.
+- **`screenshot --settled`** of a window waits until it stops redrawing, for up to two seconds.
 - **A screenshot into a folder** takes every target given at once and saves each as `<n>.png` in the order given, printing its number and size.
 - **`stream`** prints the PipeWire node id, its serial, the size and the mapping id. It then sends a frame each time the picture changes, up to 60 a second, as DMA-BUFs when the consumer takes them and in shared memory otherwise.
 - **`record`** streams the same way for a recording, which doesn't count as sharing the screen.
-- **`remote`** prints `ready`, then takes a device mask byte and a socket for each EIS connection on its standard input.
+- **`remote`** prints `ready`, then takes a device mask byte and a socket for each EIS connection on its standard input. A byte without a socket waits until Kestrel has handled everything sent so far and prints `synced`. With `--confined` it prints `dropped held` or `dropped elsewhere` when Kestrel drops input.
 
-luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals, and the shell's screen recorder for recordings.
+luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals, the shell's screen recorder for recordings, and [peek](#peek) for pictures of windows and confined input into them.
 
 ## Portal dialogs
 
@@ -220,6 +223,7 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | `security/auth` | Signing in, shared by the lock screen, the login screen and the administrator prompt |
 | `system/notices` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
 | `system/screencast` | Records the screen for the screenshot tool, as [below](#recording) |
+| `system/peek` | Lets developer tools see and use windows, as [below](#peek) |
 | `system/daylight` | Night light on its schedule, from sunset to sunrise where the computer is or between chosen times, easing between temperatures, and the dark style schedule. Serves `com.lantharos.Settings.NightLight` |
 | `system/tones` | The accent and palettes taken from a wallpaper, shared by the wallpaper part and the login screen |
 | `system/settings`, `system/status` | The settings and system state every part follows, without Adler, so the guard, notices and night light stay small |
@@ -232,6 +236,14 @@ A crash report names a part as `roof-` and its name, such as `roof-shell`.
 The screencast part serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Roof/Screencast`, with the methods of GNOME Shell's `org.gnome.Shell.Screencast`: `Screencast`, `ScreencastArea` and `StopScreencast`, the `Error` signal and `ScreencastSupported`. Only the shell may call it. The `output` option names the display to record, or the display an area's coordinates are on; without it, an area is in desktop coordinates and a whole recording takes the first display.
 
 It streams the picture from `kestrel-screencast` into GStreamer, trying the same encoders in the same order as today's desktop and remembering one that crashed, and saves into `~/Videos/Screencasts`. A file name template expands `%d` and `%t` to the date and time. Recording stops when the caller leaves the bus.
+
+### Peek
+
+The peek part serves `com.lantharos.Roof.Peek` at `/com/lantharos/Roof/Peek` for the [`peek` command](/inside/desktop/kestrel/#peek). It refuses every call while Developer tools is off, from a sandboxed app, while the screen is locked and while a system prompt is open, which the guard says through `Prompting` on `com.lantharos.Roof.Dialogs`. Pictures also follow the organization's screenshot policy.
+
+On the desktop, a window the caller didn't start needs the person's yes, once or until the caller quits, and the privacy menu lists and takes back what was allowed through `com.lantharos.Roof.Sharing`. Programs started with `peek run --here` move into their own `peek-<pid>.scope`, and their windows belong to whoever started them. Started by Kestrel's `--peek` for a hidden display, it serves only the program that ran `peek run` and stops that program's whole scope on `Stop`.
+
+Pictures come from `kestrel-screencast` and input goes through a [confined](#capture-and-remote-control) remote input session for the one window, so nothing reaches another window even when one moves on top.
 
 ### Login screen
 

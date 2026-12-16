@@ -73,6 +73,7 @@ liberation-sans-fonts
 liberation-serif-fonts
 libfido2
 libgudev
+libicu
 librsvg2
 libsoup3
 libva-intel-media-driver

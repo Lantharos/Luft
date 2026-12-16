@@ -6,6 +6,7 @@ use crate::signature::{self, Failure};
 use crate::system;
 
 const APPS: &str = "/usr/lib/sabine/";
+const ROOF: &str = "/usr/libexec/roof/";
 const LONGEST_MESSAGE: usize = 1000;
 const LONGEST_LINE: usize = 300;
 const LONGEST_SUMMARY: usize = 120;
@@ -24,19 +25,25 @@ pub struct Details {
     pub script: Vec<String>,
 }
 
-/// The name a report gives a program: the app ID of one of Luft's apps, the
-/// file name of anything else.
+/// The name a report gives a program: the app ID of one of Luft's apps,
+/// `roof-` and the part's name for a part of the shell, the file name of
+/// anything else.
 pub fn program_name(program: &Path) -> String {
-    match program.strip_prefix(APPS) {
-        Ok(app) => app
+    if let Ok(app) = program.strip_prefix(APPS) {
+        return app
             .iter()
             .next()
-            .map(|id| id.to_string_lossy().into_owned()),
-        Err(_) => program
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned()),
+            .map(|id| id.to_string_lossy().into_owned())
+            .unwrap_or_default();
     }
-    .unwrap_or_default()
+    let name = program
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    match program.strip_prefix(ROOF) {
+        Ok(_) => format!("roof-{name}"),
+        Err(_) => name,
+    }
 }
 
 fn summary(report: &Report) -> String {
@@ -109,4 +116,22 @@ pub fn report(details: Details, scrubber: &Scrubber) -> Report {
     };
     report.summary = summary(&report);
     report
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_programs_by_where_they_live() {
+        assert_eq!(
+            program_name(Path::new("/usr/lib/sabine/com.lantharos.Wren/wren")),
+            "com.lantharos.Wren"
+        );
+        assert_eq!(
+            program_name(Path::new("/usr/libexec/roof/shell")),
+            "roof-shell"
+        );
+        assert_eq!(program_name(Path::new("/usr/bin/roof")), "roof");
+    }
 }

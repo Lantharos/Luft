@@ -57,6 +57,8 @@ On computers with a light sensor, the built-in screen follows the light around y
 
 Night Light makes colours warmer in the evening, which is easier on the eyes. It follows sunset and sunrise, or times you choose, with a warmth slider.
 
+To skip a night, choose **Pause until tomorrow** from the arrow on the Night light tile in quick settings. It comes back the next evening, or when you turn the tile on again.
+
 ## Using more than one display
 
 - **Arrange** displays by dragging them on the map, so the pointer moves between them where you expect.

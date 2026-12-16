@@ -207,7 +207,8 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | `system/notices` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
 | `system/screencast` | Records the screen for the screenshot tool, as [below](#recording) |
 | `system/daylight` | Night light on its schedule, from sunset to sunrise where the computer is or between chosen times, easing between temperatures, and the dark style schedule. Serves `com.lantharos.Settings.NightLight` |
-| `system/settings`, `system/status` | The settings and system state the parts follow |
+| `system/settings`, `system/status` | The settings and system state every part follows, without Adler, so the guard, notices and night light stay small |
+| `system/feeds` | What the Adler parts show from those settings and that state |
 
 A crash report names a part as `roof-` and its name, such as `roof-shell`.
 

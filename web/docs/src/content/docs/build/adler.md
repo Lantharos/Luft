@@ -28,6 +28,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | `font-emoji` | Sets text in the emoji font. Emoji come in colour, from bitmap and COLR fonts. |
 | `font-mono` | Sets text in the monospace font, without ligatures. |
 | `overflow-hidden` | Clips children to the node, rounded corners included. |
+| `boxShadow` | Draws a soft shadow under the node, from `x`, `y`, `blur`, `spread` and `color`, following its rounded corners. |
 | `<For>` | Keeps a node for each item of a list by key, so only items that come and go are built or removed. |
 
 Theme colours can come in a light and a dark tone. `setScheme` picks which one shows, and every node using such a colour follows it.
@@ -57,6 +58,7 @@ Nodes move on springs:
 | `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
 | `cursor(shape)` | Turns the pointer into a `crosshair`, hides it with `hidden`, or brings back the `default` arrow |
 | `onModifiers` | Which modifier keys are held while the app has the keyboard |
+| `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |
 
 A finger on a touchscreen clicks and drags like the pointer.
 
@@ -65,7 +67,7 @@ A finger on a touchscreen clicks and drags like the pointer.
 An app can be one of three things:
 
 - **A window.**
-- **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin.
+- **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin. `focusLayer` gives the keyboard to a `<layer>` that takes it on demand.
 - **A lock screen**, which locks the session through `ext-session-lock-v1` until it calls `quit()`.
   - A lock screen that crashes leaves the session locked.
   - Started with `LOCK_READY_FD` set, it writes a line to that descriptor once the session is locked.
@@ -87,7 +89,7 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 | `controlToplevel` | Acts on a window from that list, including `wait` and `forceQuit` for one that stopped responding |
 | `launching()` | Lists the apps that are starting |
 | `<decoration toplevel={id}>` | Becomes that window's title bar. Dragging moves the window, double-clicking maximizes it, `onMenu` gets right-clicks and the window menu the app asks for, and popups open from the title bar. |
-| `<sheet toplevel={id} top={px}>` | Opens over that window, from `top` pixels below its top edge, and moves, minimizes and closes with it. The window's keyboard focus goes to it. |
+| `<sheet toplevel={id} top={px}>` | Opens over that window, from `top` pixels below its top edge, and moves, minimizes and closes with it. The window's keyboard focus goes to it, and its `onKey` gets those keys. `top` can change while it's open, and `onColor` gets the colour of a titlebar the app draws itself. |
 | `represents` | Tells the compositor which windows a button minimizes to |
 | `<preview toplevel={id}>` | Shows that window's live picture, scaled to fit |
 | `shortcut()` | Binds keys that work wherever the focus is, such as Super on its own. `lockScreen` keeps them on the lock screen, `repeats` repeats them while held, and `pressed` gets the pointer's output. |

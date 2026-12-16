@@ -21,7 +21,7 @@ Started from a text console, it takes over the displays, keyboard, mouse and tou
 kestrel roof
 ```
 
-Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. Either way it listens on the next free `wayland-N` socket, starts the command given to it there, and ends when that command does.
+Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. `--headless --virtual-monitor 1280x800` runs it on one hidden display of that size instead, with neither a window nor the console, and only there does it offer `zwlr_virtual_pointer_v1`, so test clients can move the pointer and press its buttons. Either way it listens on the next free `wayland-N` socket, starts the command given to it there, and ends when that command does.
 
 `--headless --virtual-monitor 1280x800` runs on one display that nobody sees, drawn on the GPU and refreshed 60 times a second, for tests and for windows opened out of sight. The pointer is only drawn into captures. `--wayland-display <name>` picks the socket's name instead of the next free one.
 

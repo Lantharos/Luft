@@ -25,6 +25,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | `tracking-[…em]` | Spaces letters. |
 | `tabular-nums` | Gives digits equal widths. |
 | `font-emoji` | Sets text in the emoji font. Emoji come in colour, from bitmap and COLR fonts. |
+| `font-mono` | Sets text in the monospace font, without ligatures. |
 | `overflow-hidden` | Clips children to the node, rounded corners included. |
 | `<For>` | Keeps a node for each item of a list by key, so only items that come and go are built or removed. |
 

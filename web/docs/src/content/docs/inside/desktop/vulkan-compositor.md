@@ -100,6 +100,7 @@ These protocols are for the shell's own surfaces:
 - `kestrel_toplevel_control_v1` activates, minimizes and closes windows. It also:
   - keeps windows on top
   - reports which windows want attention and which are X11 or enlarged
+  - from version 6, reports which windows are fullscreen and the process each one belongs to
   - learns where each window's taskbar button is
   - passes on the icon each window sets through `xdg-toplevel-icon`
 - `kestrel_decoration_v1` fills a window's title bar with a shell surface.
@@ -177,7 +178,8 @@ Each part of Roof is its own Adler program:
 | `roof-windows` | The window switcher on Alt+Tab |
 | `roof-dim` | The fade to black before the session locks or ends |
 | `roof-session` | Confirms signing out, restarting or powering off, with the choices the power button offers |
-| `roof-prompt` | Dialogs that ask the person, the administrator prompt, the screen picker and the colour picker |
+| `roof-prompt` | Dialogs that ask the person, the administrator prompt, the screen picker, the colour picker and whether to send a crash report |
+| `roof-system` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
 | `roof-settings`, `roof-status` | The settings and system state the parts follow |
 | `roof-auth` | Signing in, shared by the lock screen and the administrator prompt |
 

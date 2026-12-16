@@ -23,6 +23,8 @@ kestrel roof
 
 Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. Either way it listens on the next free `wayland-N` socket, starts the command given to it there, and ends when that command does.
 
+`--headless --virtual-monitor 1280x800` runs on one display that nobody sees, drawn on the GPU and refreshed 60 times a second, for tests and for windows opened out of sight. The pointer is only drawn into captures. `--wayland-display <name>` picks the socket's name instead of the next free one.
+
 On the console, `KESTREL_LOG_PLANES=1` makes Kestrel log what each display's planes show whenever that changes: its mode, whether the primary plane shows the composited picture or a window's own buffer, how many overlay planes are in use, the cursor plane and whether the refresh is variable. It also logs which display's cursor plane the pointer is on each time that changes, how each display's colour is corrected (through its gamma ramp, colour matrix or a shader, the white point, and whether its colour profile calibrates it), and when a display goes to sleep.
 
 Roof builds against Adler checked out beside it:
@@ -114,6 +116,7 @@ These protocols are for the shell's own surfaces:
   - reports which windows want attention and which are X11 or enlarged
   - from version 6, reports which windows are fullscreen and the process each one belongs to
   - from version 7, reports which windows are games, the same ones variable refresh follows, and which have stopped responding, and waits for or force quits a window that has
+  - from version 8, says where a window is on its display, title bar included
   - learns where each window's taskbar button is
   - passes on the icon each window sets through `xdg-toplevel-icon`
 - `kestrel_decoration_v1` fills a window's title bar with a shell surface.
@@ -141,6 +144,7 @@ Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdo
 ## Capture and remote control
 
 - Screenshots and screencasts of a display or window go through `ext-image-copy-capture-v1`, into shared memory or straight into GPU buffers. The pointer is drawn in, or captured on its own as a cursor session.
+- `kestrel_area_capture_source_manager_v1` makes a capture source of a rectangle of one display, in its logical coordinates, for recording part of the screen.
 - Remote control goes through `kestrel_remote_input_v1`. A capture client limits a session to the keyboard, pointer or touchscreen and hands Kestrel a socket, which Kestrel answers as an EIS server.
   - Each shared display or window gets its own absolute pointer and touchscreen.
   - Everything held is released when the session ends.
@@ -152,6 +156,8 @@ Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdo
 | Option | What it does |
 | --- | --- |
 | `--output <connector>` | Captures that display |
+| `--area <connector> <x> <y> <width> <height>` | Captures that rectangle of a display |
+| `--region <x> <y> <width> <height>` | Captures that rectangle of the desktop, on the display holding its top left corner |
 | `--window <identifier>` | Captures the window with that identifier from the window list |
 | `--app-window <app id> <title>` | Captures the window of an app by its title |
 | `--cursor` | Draws the pointer into the picture |
@@ -164,6 +170,7 @@ kestrel-screencast --output DP-1 remote
 ```
 
 - **A screenshot without a target** puts every display at its place, at the largest scale among them, and prints each display's name, position and size.
+- **A screenshot into a folder** takes every target given at once and saves each as `<n>.png` in the order given, printing its number and size.
 - **`stream`** prints the PipeWire node id, its serial, the size and the mapping id. It then sends a frame each time the picture changes, up to 60 a second, as DMA-BUFs when the consumer takes them and in shared memory otherwise.
 - **`remote`** prints `ready`, then takes a device mask byte and a socket for each EIS connection on its standard input.
 
@@ -191,17 +198,24 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | --- | --- |
 | `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute. `roof --greeter` runs the login screen instead |
 | `desktop/wallpaper` | The wallpaper for light and dark style, and the [accent and palette](#colours) taken from it |
-| `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while a fullscreen game has the focus. A power button press that wakes the displays does nothing else, and brightness is kept for each display and colour mode. Reopens apps a crash took |
+| `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while a fullscreen game has the focus. A power button press that wakes the displays does nothing else, and brightness is kept for each display and colour mode. Reopens apps a crash took. The [screenshot tool](/desktop/screenshots/) on <kbd>Print</kbd>, with the recording indicator on the taskbar |
 | `desktop/keyboard` | The on-screen keyboard |
 | `security/monument` | The lock screen on every display, and with `--greeter` the login screen |
 | `security/guard` | Dims at half the idle time, turns the displays off at the idle time and locks after the grace period, turns them off again 30 seconds after the screen locks or when the computer sleeps without locking, locks again when the lock screen is gone from a locked session, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, is polkit's agent for the session, and asks for what Luft Keyring and luft-pinentry need through the [prompt interfaces](/inside/desktop/prompts/). It tells USB protection whenever the screen locks or unlocks, and says once when new devices have to wait because it wasn't believed |
 | `security/prompt` | Dialogs that ask the person, the administrator prompt, the screen picker, the colour picker and whether to send a crash report |
 | `security/auth` | Signing in, shared by the lock screen, the login screen and the administrator prompt |
 | `system/notices` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
+| `system/screencast` | Records the screen for the screenshot tool, as [below](#recording) |
 | `system/daylight` | Night light on its schedule, from sunset to sunrise where the computer is or between chosen times, easing between temperatures, and the dark style schedule. Serves `com.lantharos.Settings.NightLight` |
 | `system/settings`, `system/status` | The settings and system state the parts follow |
 
 A crash report names a part as `roof-` and its name, such as `roof-shell`.
+
+### Recording
+
+The screencast part serves `com.lantharos.Kestrel.Screencast` at `/com/lantharos/Kestrel/Screencast`, with the methods of GNOME Shell's `org.gnome.Shell.Screencast`: `Screencast`, `ScreencastArea` and `StopScreencast`, the `Error` signal and `ScreencastSupported`. Only the shell may call it. The `output` option names the display to record, or the display an area's coordinates are on; without it, an area is in desktop coordinates and a whole recording takes the first display.
+
+It streams the picture from `kestrel-screencast` into GStreamer, trying the same encoders in the same order as today's desktop and remembering one that crashed, and saves into `~/Videos/Screencasts`. A file name template expands `%d` and `%t` to the date and time. Recording stops when the caller leaves the bus.
 
 ### Login screen
 

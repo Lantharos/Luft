@@ -84,7 +84,10 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
   - X11 windows share focus, stacking, the clipboard and the primary selection with Wayland windows.
   - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and the `Xft` and `Xcursor` resources, which follow Settings as it changes. Windows that set no cursor of their own show the theme's arrow.
   - Apps that never learned to scale are enlarged instead: those in `/com/lantharos/kestrel/x11-upscaled-apps`, which the window menu's Enlarge changes.
-- Glass: a client marks what to blur with `ext_background_effect_v1`, and picks its material and corners with `kestrel_glass_v1`.
+- Glass: a client marks what to blur with `ext_background_effect_v1`, and picks its material, corners and [lenses](/build/glass/#lenses) with `kestrel_glass_v1`.
+  - When `blurs` in `com.lantharos.kestrel.glass` asks for the wallpaper only, or the power saver is on and `wallpaper-on-power-saver` is set, Luca and Maris draw from a frosted copy of the wallpaper. Kestrel renders it once per display at half size, blurred, and again only when the wallpaper or the display's size changes, so this glass is a single textured quad with no screen copy, no blur and no extra damage. Rina reads a clear half-size copy for what it bends and the frosted one for its frost. Kestrel keeps each copy only while some glass uses it, and follows the power profile through `net.hadess.PowerProfiles`.
+  - Maris is Roof's surface colour, raised to the lightness of #2C2C2C in dark style, blended with the blurred wallpaper. On vivid wallpapers it leans further toward the surface colour, by how much the wallpaper's colourfulness passes a soft knee, so the surface stays calm.
+  - Each lens on Rina has its own bevel, a quarter of its shorter half side up to 28 pixels, and fades in over one pixel at its edge, which costs one bounds test per lens for each pixel of the glass.
 
 ## Sandboxed apps
 
@@ -198,7 +201,7 @@ Once someone signs in, the login screen remembers their session and way of signi
 
 ### Colours
 
-The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent and palette the same way as [today's desktop](/build/colours-and-motion/), from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.kestrel`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance`, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes. Glyphs come from the same icon files, at the same sizes, as on today's desktop.
+The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent and palette the same way as [today's desktop](/build/colours-and-motion/), from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.kestrel`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance` plus `WallpaperChroma`, the mean colourfulness of the wallpaper that Kestrel softens Maris by, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes. Glyphs come from the same icon files, at the same sizes, as on today's desktop.
 
 `ImportTheme(s uri)` installs a `.luft-theme` file as a theme of one's own and applies it, as [Themes](/inside/desktop/themes/) describes. Sandboxed apps can't call it.
 

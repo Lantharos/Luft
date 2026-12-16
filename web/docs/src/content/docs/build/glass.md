@@ -14,6 +14,12 @@ Kestrel draws glass behind any app surface that asks for a blur through `ext_bac
 | `maris` | Maris |
 | `rina` | Rina, as frosted as people chose |
 
+A fixed material blurs only the wallpaper whenever people's glass does, such as while the power saver is on.
+
 The app hears which material its glass has through the `material` event, sent when the object is created and whenever it changes. Over Maris it draws no tint of its own, since Maris already is the whole surface; over Luca it does, and a much lighter one over Rina. Apps that speak only `ext_background_effect_v1` get the person's choice for app windows. Sabine speaks the protocol for its windows; Luft's apps set it through `GlassWindow`'s `backdrop`.
+
+## Lenses
+
+On Rina, controls can bend the glass too. `set_lenses` gives up to 16 rectangles, each with its corners and the part of the surface it shows in, and how strongly it bends, applied on the next commit like the blur region. A lens bends what the glass shows along its own bevel, with the same pull, fringe and glint as the glass's edge, and is ignored on other materials. Adler apps mark a node with the `lens` class instead, and Adler sends its place, corners and scroll clip as the layout changes.
 
 How each material is drawn, and what it costs, is in [The compositor](/inside/desktop/compositor/#glass).

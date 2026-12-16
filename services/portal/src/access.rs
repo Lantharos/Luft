@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use gio::glib::{self, Variant, VariantTy};
@@ -20,6 +21,7 @@ const XML: &str = r#"<node><interface name="org.freedesktop.impl.portal.Access">
   </method>
 </interface></node>"#;
 
+type Choice = (String, String, Vec<(String, String)>, String);
 type Asked = (
     glib::variant::ObjectPath,
     String,
@@ -61,19 +63,19 @@ impl AccessPortal {
         };
         let portal = self.clone();
         glib::spawn_future_local(async move {
-            let code = match portal.ask(asked).await {
-                Ok(true) => SUCCESS,
-                Ok(false) => CANCELLED,
+            let (code, results) = match portal.ask(asked).await {
+                Ok((true, choices)) => (SUCCESS, choices),
+                Ok((false, _)) => (CANCELLED, Results::new()),
                 Err(error) => {
                     eprintln!("luft-portal: couldn't ask for access: {error}");
-                    ENDED
+                    (ENDED, Results::new())
                 }
             };
-            respond(invocation, code, Results::new());
+            respond(invocation, code, results);
         });
     }
 
-    async fn ask(&self, asked: Asked) -> anyhow::Result<bool> {
+    async fn ask(&self, asked: Asked) -> anyhow::Result<(bool, Results)> {
         let (handle, app_id, _, title, subtitle, body, options) = asked;
         let connection = self.connection.clone();
         let request = handle.as_str().to_owned();
@@ -81,40 +83,46 @@ impl AccessPortal {
             cancel(&connection, &request)
         })?;
         let text = |key: &str| option::<String>(&options, key).unwrap_or_default();
-        ask(
-            &self.connection,
-            handle.as_str(),
-            &app_id,
-            (title, subtitle, body),
-            (text("grant_label"), text("deny_label"), text("icon")),
-        )
-        .await
+        let words = (
+            title,
+            subtitle,
+            body,
+            text("grant_label"),
+            text("deny_label"),
+            text("icon"),
+        );
+        let choices: Vec<(String, String, bool)> = option::<Vec<Choice>>(&options, "choices")
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|(_, _, offered, _)| offered.is_empty())
+            .map(|(id, label, _, initial)| (id, label, initial == "true"))
+            .collect();
+        let reply = self
+            .connection
+            .call_future(
+                Some(ROOF),
+                ROOF_PATH,
+                ROOF_ACCESS,
+                "Ask",
+                Some(&(handle.as_str(), &app_id, words, choices).to_variant()),
+                Some(VariantTy::new("(ba{sb})")?),
+                gio::DBusCallFlags::NONE,
+                NO_TIMEOUT,
+            )
+            .await?;
+        let (allowed, picked): (bool, HashMap<String, bool>) = reply
+            .get()
+            .ok_or_else(|| anyhow::anyhow!("Roof answered with something else"))?;
+        let picked: Vec<(String, String)> = picked
+            .into_iter()
+            .map(|(id, checked)| (id, checked.to_string()))
+            .collect();
+        let results = Results::from([("choices".into(), picked.to_variant())]);
+        Ok((allowed, results))
     }
 }
 
-pub async fn ask(
-    connection: &gio::DBusConnection,
-    request: &str,
-    app_id: &str,
-    words: (String, String, String),
-    choices: (String, String, String),
-) -> anyhow::Result<bool> {
-    let reply = connection
-        .call_future(
-            Some(ROOF),
-            ROOF_PATH,
-            ROOF_ACCESS,
-            "Ask",
-            Some(&(request, app_id, words, choices).to_variant()),
-            Some(VariantTy::new("(b)")?),
-            gio::DBusCallFlags::NONE,
-            NO_TIMEOUT,
-        )
-        .await?;
-    Ok(reply.get::<(bool,)>().is_some_and(|(allowed,)| allowed))
-}
-
-pub fn cancel(connection: &gio::DBusConnection, request: &str) {
+fn cancel(connection: &gio::DBusConnection, request: &str) {
     connection.call(
         Some(ROOF),
         ROOF_PATH,

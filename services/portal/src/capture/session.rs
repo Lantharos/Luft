@@ -5,13 +5,15 @@ use std::rc::Rc;
 use gio::glib::{self, Variant};
 use gio::prelude::*;
 
+use super::grants::{self, Kind, Live};
 use super::kestrel::{CursorMode, RemoteInput, Stream};
 use super::picker::{self, Choice, DISPLAYS, Purpose, Source, WINDOWS};
 use crate::portal::{ENDED, Exported, Results, SUCCESS, respond};
 use crate::remote::{Clipboard, Input};
 
 const VENDOR: &str = "Luft";
-const DATA_VERSION: u32 = 1;
+const DATA_VERSION: u32 = 2;
+const PERSIST_UNTIL_REVOKED: u32 = 2;
 
 pub struct Remote {
     pub devices: u32,
@@ -32,12 +34,15 @@ pub struct Session {
     pub starting: bool,
     pub streams: Vec<Stream>,
     pub remote: Option<Remote>,
+    pub live: Option<Live>,
     pub exported: Exported,
 }
 
 #[derive(Clone, Default)]
 pub struct Remembered {
+    pub grant: String,
     pub devices: u32,
+    pub clipboard: bool,
     pub sources: Vec<Source>,
 }
 
@@ -47,7 +52,12 @@ impl Remembered {
         if vendor != VENDOR || version != DATA_VERSION {
             return None;
         }
-        let (devices, sources): (u32, Vec<(String, String, String)>) = data.get()?;
+        let (grant, devices, clipboard, sources): (
+            String,
+            u32,
+            bool,
+            Vec<(String, String, String)>,
+        ) = data.get()?;
         let sources = sources
             .into_iter()
             .map(|(kind, first, second)| match kind.as_str() {
@@ -59,7 +69,12 @@ impl Remembered {
                 _ => None,
             })
             .collect::<Option<Vec<_>>>()?;
-        Some(Self { devices, sources })
+        Some(Self {
+            grant,
+            devices,
+            clipboard,
+            sources,
+        })
     }
 
     pub fn written(&self) -> Variant {
@@ -73,7 +88,8 @@ impl Remembered {
                 }
             })
             .collect();
-        (VENDOR, DATA_VERSION, (self.devices, sources).to_variant()).to_variant()
+        let data = (self.grant.as_str(), self.devices, self.clipboard, sources).to_variant();
+        (VENDOR, DATA_VERSION, data).to_variant()
     }
 }
 
@@ -113,6 +129,7 @@ pub fn create(
             starting: false,
             streams: Vec::new(),
             remote,
+            live: None,
             exported,
         },
     );
@@ -125,6 +142,18 @@ pub struct Wanted {
     pub multiple: bool,
     pub cursor: CursorMode,
     pub remembered: Option<Remembered>,
+    pub persist: u32,
+    pub devices: u32,
+    pub clipboard: bool,
+}
+
+pub struct Shared {
+    pub streams: Vec<Stream>,
+    pub confirmed: bool,
+    pub devices: u32,
+    pub clipboard: bool,
+    pub keep: bool,
+    pub grant: Option<String>,
 }
 
 pub fn begin(sessions: &Sessions, handle: &str) -> Option<Wanted> {
@@ -140,21 +169,41 @@ pub fn begin(sessions: &Sessions, handle: &str) -> Option<Wanted> {
         multiple: session.multiple,
         cursor: session.cursor,
         remembered: session.remembered.clone(),
+        persist: session.persist,
+        devices: session.remote.as_ref().map_or(0, |remote| remote.devices),
+        clipboard: session
+            .remote
+            .as_ref()
+            .is_some_and(|remote| remote.clipboard_requested),
     })
 }
 
-pub async fn restore(wanted: &Wanted) -> Option<Vec<Stream>> {
-    let sources = &wanted.remembered.as_ref()?.sources;
-    if sources.is_empty() {
+async fn restore(connection: &gio::DBusConnection, wanted: &Wanted, kind: Kind) -> Option<Shared> {
+    let remembered = wanted.remembered.as_ref()?;
+    if wanted.persist == 0
+        || (wanted.types != 0 && remembered.sources.is_empty())
+        || !grants::remembers(connection, &remembered.grant, &wanted.app_id, kind).await
+    {
         return None;
     }
     let mut streams = Vec::new();
-    for source in sources {
-        streams.push(Stream::start(source.clone(), wanted.cursor).await.ok()?);
+    if wanted.types != 0 {
+        for source in &remembered.sources {
+            streams.push(Stream::start(source.clone(), wanted.cursor).await.ok()?);
+        }
     }
-    Some(streams)
+    Some(Shared {
+        streams,
+        confirmed: true,
+        devices: remembered.devices & wanted.devices,
+        clipboard: remembered.clipboard && wanted.clipboard,
+        keep: true,
+        grant: Some(remembered.grant.clone()),
+    })
 }
 
+/// Shares what the app is allowed to again, or asks what to share, which
+/// devices it may use and whether to remember that.
 pub async fn share(
     connection: &gio::DBusConnection,
     sessions: &Sessions,
@@ -162,30 +211,81 @@ pub async fn share(
     session_handle: &str,
     wanted: &Wanted,
     purpose: Purpose,
-) -> anyhow::Result<Vec<Stream>> {
-    if let Some(streams) = restore(wanted).await {
-        return Ok(streams);
+    kind: Kind,
+) -> anyhow::Result<Shared> {
+    if let Some(shared) = restore(connection, wanted, kind).await {
+        return Ok(shared);
     }
     let request_connection = connection.clone();
     let request = handle.to_owned();
     let _request = Exported::request(connection, handle, move || {
         picker::cancel(&request_connection, &request)
     })?;
+    let row_shown = wanted.persist == PERSIST_UNTIL_REVOKED;
     let choice = Choice {
-        request: handle,
-        app_id: &wanted.app_id,
-        purpose,
-        types: wanted.types,
         multiple: wanted.multiple,
+        devices: wanted.devices,
+        clipboard: wanted.clipboard,
+        remember: row_shown.then_some(matches!(kind, Kind::Screen)),
+        ..Choice::sources(handle, &wanted.app_id, purpose, wanted.types)
     };
+    let chosen = picker::choose(connection, choice).await?;
     let mut streams = Vec::new();
-    for source in picker::choose(connection, choice).await? {
+    for source in chosen.sources {
         if !sessions.borrow().contains_key(session_handle) {
-            return Ok(Vec::new());
+            return Ok(Shared::refused());
         }
         streams.push(Stream::start(source, wanted.cursor).await?);
     }
-    Ok(streams)
+    let stored = wanted
+        .remembered
+        .as_ref()
+        .map(|remembered| remembered.grant.as_str());
+    let keep = wanted.persist != 0 && (!row_shown || chosen.remember);
+    if !keep && let Some(stored) = stored {
+        grants::forget(connection, stored).await;
+    }
+    Ok(Shared {
+        streams,
+        confirmed: chosen.confirmed,
+        devices: chosen.devices,
+        clipboard: chosen.clipboard,
+        keep,
+        grant: None,
+    })
+}
+
+impl Shared {
+    fn refused() -> Self {
+        Self {
+            streams: Vec::new(),
+            confirmed: false,
+            devices: 0,
+            clipboard: false,
+            keep: false,
+            grant: None,
+        }
+    }
+
+    /// Remembers the choice when it's kept and shows that the app shares
+    /// now, giving back the use to keep while it does.
+    pub async fn begin(
+        &mut self,
+        connection: &gio::DBusConnection,
+        app_id: &str,
+        kind: Kind,
+    ) -> Option<Live> {
+        if self.keep && self.grant.is_none() {
+            match grants::remember(connection, app_id, kind).await {
+                Ok(grant) => self.grant = Some(grant),
+                Err(error) => {
+                    eprintln!("luft-portal: the choice for {app_id} isn't remembered: {error}");
+                    self.keep = false;
+                }
+            }
+        }
+        Live::begin(connection, app_id, kind, self.grant.as_deref()).await
+    }
 }
 
 pub fn watch(sessions: &Sessions, handle: &str, process: &gio::Subprocess) {
@@ -216,14 +316,40 @@ pub fn described(stream: &Stream) -> (u32, Results) {
     )
 }
 
-pub fn persisted(session: &Session, results: &mut Results) {
-    if session.persist == 0 {
+pub fn persisted(session: &Session, shared: &Shared, results: &mut Results) {
+    let Some(grant) = shared.grant.as_ref().filter(|_| shared.keep) else {
         return;
-    }
+    };
     let remembered = Remembered {
+        grant: grant.clone(),
         devices: session.remote.as_ref().map_or(0, |remote| remote.devices),
+        clipboard: shared.clipboard,
         sources: session.streams.iter().map(Stream::shown).collect(),
     };
     results.insert("persist_mode".into(), session.persist.to_variant());
     results.insert("restore_data".into(), remembered.written());
+}
+
+/// Closes the sessions whose sharing the person took back in Settings.
+pub fn follow_revoked(
+    connection: &gio::DBusConnection,
+    sessions: &Sessions,
+) -> gio::SignalSubscription {
+    let known = Rc::downgrade(sessions);
+    grants::follow_revoked(connection, move |id| {
+        let Some(sessions) = known.upgrade() else {
+            return;
+        };
+        let handle = sessions.borrow().iter().find_map(|(handle, session)| {
+            session
+                .live
+                .as_ref()
+                .is_some_and(|live| live.id == id)
+                .then(|| handle.clone())
+        });
+        let ended = handle.and_then(|handle| sessions.borrow_mut().remove(&handle));
+        if let Some(session) = ended {
+            session.exported.announce_closed();
+        }
+    })
 }

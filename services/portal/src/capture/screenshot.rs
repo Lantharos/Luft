@@ -116,15 +116,9 @@ impl ScreenshotPortal {
             Err(error) => return failed(app_id, &error),
         };
         let chosen = if interactive {
-            let choice = Choice {
-                request: handle,
-                app_id,
-                purpose: Purpose::Screenshot,
-                types: DISPLAYS | WINDOWS,
-                multiple: false,
-            };
+            let choice = Choice::sources(handle, app_id, Purpose::Screenshot, DISPLAYS | WINDOWS);
             match picker::choose(&self.connection, choice).await {
-                Ok(mut sources) if !sources.is_empty() => Some(sources.remove(0)),
+                Ok(mut chosen) if !chosen.sources.is_empty() => Some(chosen.sources.remove(0)),
                 Ok(_) => return (CANCELLED, Results::new()),
                 Err(error) => return failed(app_id, &error),
             }

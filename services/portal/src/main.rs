@@ -30,6 +30,7 @@ fn main() -> anyhow::Result<()> {
     let _screen_cast = screen_cast.register()?;
     let clipboard = ClipboardPortal::new(connection.clone(), sessions.clone());
     let _clipboard = clipboard.register()?;
+    let _revoked = capture::session::follow_revoked(&connection, &sessions);
     let remote_desktop = RemoteDesktopPortal::new(connection.clone(), sessions);
     let _remote_desktop = remote_desktop.register()?;
     let screenshot = ScreenshotPortal::new(connection.clone());

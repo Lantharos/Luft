@@ -3,6 +3,7 @@ use std::rc::Rc;
 use gio::glib::{self, Variant};
 use gio::prelude::*;
 
+use super::grants::Kind;
 use super::kestrel::CursorMode;
 use super::picker::{DISPLAYS, Purpose, WINDOWS};
 use super::session::{self, Remembered, Sessions};
@@ -149,32 +150,46 @@ impl ScreenCastPortal {
             session_handle,
             &wanted,
             Purpose::Screencast,
+            Kind::Screen,
         )
         .await;
-        let mut sessions = self.sessions.borrow_mut();
-        let Some(session) = sessions.get_mut(session_handle) else {
-            return (ENDED, Results::new());
-        };
-        session.starting = false;
-        match outcome {
-            Ok(streams) if streams.is_empty() => (CANCELLED, Results::new()),
-            Ok(streams) => {
-                for stream in &streams {
-                    session::watch(&self.sessions, session_handle, &stream.process);
-                }
-                let listed: Vec<(u32, Results)> = streams.iter().map(session::described).collect();
-                session.streams = streams;
-                let mut results = Results::from([("streams".into(), listed.to_variant())]);
-                session::persisted(session, &mut results);
-                (SUCCESS, results)
+        let mut outcome = match outcome {
+            Ok(shared) if shared.streams.is_empty() => {
+                self.stop_starting(session_handle);
+                return (CANCELLED, Results::new());
             }
+            Ok(shared) => shared,
             Err(error) => {
                 eprintln!(
                     "luft-portal: couldn't share the screen with {}: {error}",
                     wanted.app_id
                 );
-                (ENDED, Results::new())
+                self.stop_starting(session_handle);
+                return (ENDED, Results::new());
             }
+        };
+        let live = outcome
+            .begin(&self.connection, &wanted.app_id, Kind::Screen)
+            .await;
+        let mut sessions = self.sessions.borrow_mut();
+        let Some(session) = sessions.get_mut(session_handle) else {
+            return (ENDED, Results::new());
+        };
+        session.starting = false;
+        for stream in &outcome.streams {
+            session::watch(&self.sessions, session_handle, &stream.process);
+        }
+        let listed: Vec<(u32, Results)> = outcome.streams.iter().map(session::described).collect();
+        session.streams = std::mem::take(&mut outcome.streams);
+        session.live = live;
+        let mut results = Results::from([("streams".into(), listed.to_variant())]);
+        session::persisted(session, &outcome, &mut results);
+        (SUCCESS, results)
+    }
+
+    fn stop_starting(&self, session_handle: &str) {
+        if let Some(session) = self.sessions.borrow_mut().get_mut(session_handle) {
+            session.starting = false;
         }
     }
 }

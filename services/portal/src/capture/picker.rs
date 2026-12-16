@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use gio::glib::{Variant, VariantTy};
 use gio::prelude::*;
 
@@ -55,12 +57,51 @@ pub struct Choice<'a> {
     pub purpose: Purpose,
     pub types: u32,
     pub multiple: bool,
+    pub devices: u32,
+    pub clipboard: bool,
+    pub remember: Option<bool>,
+}
+
+type Picked = (String, String, String, String);
+
+pub struct Chosen {
+    pub sources: Vec<Source>,
+    pub confirmed: bool,
+    pub devices: u32,
+    pub clipboard: bool,
+    pub remember: bool,
+}
+
+impl<'a> Choice<'a> {
+    pub fn sources(request: &'a str, app_id: &'a str, purpose: Purpose, types: u32) -> Self {
+        Self {
+            request,
+            app_id,
+            purpose,
+            types,
+            multiple: false,
+            devices: 0,
+            clipboard: false,
+            remember: None,
+        }
+    }
+
+    fn extras(&self) -> HashMap<&'static str, Variant> {
+        let mut extras = HashMap::from([
+            ("devices", self.devices.to_variant()),
+            ("clipboard", self.clipboard.to_variant()),
+        ]);
+        if let Some(remember) = self.remember {
+            extras.insert("remember", remember.to_variant());
+        }
+        extras
+    }
 }
 
 pub async fn choose(
     connection: &gio::DBusConnection,
     choice: Choice<'_>,
-) -> anyhow::Result<Vec<Source>> {
+) -> anyhow::Result<Chosen> {
     let reply = connection
         .call_future(
             Some(ROOF),
@@ -72,18 +113,25 @@ pub async fn choose(
                     choice.request,
                     choice.app_id,
                     (choice.purpose.name(), choice.types, choice.multiple),
+                    choice.extras(),
                 )
                     .to_variant(),
             ),
-            Some(VariantTy::new("(a(ssss))")?),
+            Some(VariantTy::new("(a(ssss)a{sv})")?),
             gio::DBusCallFlags::NONE,
             NO_TIMEOUT,
         )
         .await?;
-    let (chosen,): (Vec<(String, String, String, String)>,) = reply
+    let (chosen, answered): (Vec<Picked>, HashMap<String, Variant>) = reply
         .get()
         .ok_or_else(|| anyhow::anyhow!("Roof answered with something else"))?;
-    Ok(chosen
+    let answer = |key: &str| {
+        answered
+            .get(key)
+            .and_then(Variant::get::<bool>)
+            .unwrap_or(false)
+    };
+    let sources = chosen
         .into_iter()
         .filter_map(|(kind, id, app_id, title)| match kind.as_str() {
             "output" => Some(Source::Display(id)),
@@ -94,7 +142,17 @@ pub async fn choose(
             }),
             _ => None,
         })
-        .collect())
+        .collect();
+    Ok(Chosen {
+        sources,
+        confirmed: !answered.is_empty(),
+        devices: answered
+            .get("devices")
+            .and_then(Variant::get::<u32>)
+            .unwrap_or(0),
+        clipboard: answer("clipboard"),
+        remember: answer("remember"),
+    })
 }
 
 pub struct Placed {

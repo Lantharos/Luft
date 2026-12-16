@@ -11,12 +11,10 @@ use gio::prelude::*;
 pub use clipboard::{Clipboard, ClipboardPortal};
 pub use input::Input;
 
-use crate::access;
-use crate::capture::session::{self, Remembered, Remote, Sessions};
+use crate::capture::grants::Kind;
+use crate::capture::session::{self, Remembered, Remote, Session, Sessions};
 use crate::capture::{Purpose, RemoteInput};
-use crate::portal::{
-    CANCELLED, ENDED, Exported, Results, SUCCESS, option, register, respond, unknown,
-};
+use crate::portal::{CANCELLED, ENDED, Results, SUCCESS, option, register, respond, unknown};
 
 const REMOTE_DESKTOP: &str = "org.freedesktop.impl.portal.RemoteDesktop";
 const VERSION: u32 = 2;
@@ -172,52 +170,46 @@ impl RemoteDesktopPortal {
     }
 
     async fn start(&self, handle: &str, session_handle: &str) -> (u32, Results) {
-        let (devices, sources_selected) = match self.sessions.borrow().get(session_handle) {
-            Some(session) => match &session.remote {
-                Some(remote) => (remote.devices, remote.sources_selected),
-                None => return (ENDED, Results::new()),
-            },
-            None => return (ENDED, Results::new()),
+        let sources_selected = match self.sessions.borrow().get(session_handle) {
+            Some(Session {
+                remote: Some(remote),
+                ..
+            }) => remote.sources_selected,
+            _ => return (ENDED, Results::new()),
         };
-        let Some(wanted) = session::begin(&self.sessions, session_handle) else {
+        let Some(mut wanted) = session::begin(&self.sessions, session_handle) else {
             return (ENDED, Results::new());
         };
+        if !sources_selected {
+            wanted.types = 0;
+        }
         let outcome = async {
-            let streams = if sources_selected {
-                let streams = session::share(
-                    &self.connection,
-                    &self.sessions,
-                    handle,
-                    session_handle,
-                    &wanted,
-                    Purpose::Remote,
-                )
-                .await?;
-                if streams.is_empty() {
-                    return Ok(None);
-                }
-                streams
-            } else {
-                let remembered = wanted
-                    .remembered
-                    .as_ref()
-                    .is_some_and(|remembered| remembered.devices == devices);
-                if !remembered && !self.ask(handle, &wanted.app_id).await? {
-                    return Ok(None);
-                }
-                Vec::new()
-            };
-            let shown: Vec<_> = streams.iter().map(|stream| stream.shown()).collect();
+            let mut shared = session::share(
+                &self.connection,
+                &self.sessions,
+                handle,
+                session_handle,
+                &wanted,
+                Purpose::Remote,
+                Kind::Control,
+            )
+            .await?;
+            if !shared.confirmed || (sources_selected && shared.streams.is_empty()) {
+                return Ok(None);
+            }
+            let shown: Vec<_> = shared.streams.iter().map(|stream| stream.shown()).collect();
             let helper = RemoteInput::start(&shown).await?;
-            let input = Input::connect(helper.connect(devices)?)?;
-            anyhow::Ok(Some((streams, helper, input)))
+            let input = Input::connect(helper.connect(shared.devices)?)?;
+            let live = shared
+                .begin(&self.connection, &wanted.app_id, Kind::Control)
+                .await;
+            anyhow::Ok(Some((shared, helper, input, live)))
         };
         let outcome = outcome.await;
-        let clipboard = outcome
-            .as_ref()
-            .is_ok_and(Option::is_some)
-            .then(|| self.share_clipboard(session_handle))
-            .flatten();
+        let clipboard = match &outcome {
+            Ok(Some((shared, ..))) if shared.clipboard => self.share_clipboard(session_handle),
+            _ => None,
+        };
         let mut sessions = self.sessions.borrow_mut();
         let Some(session) = sessions.get_mut(session_handle) else {
             return (ENDED, Results::new());
@@ -225,29 +217,33 @@ impl RemoteDesktopPortal {
         session.starting = false;
         match outcome {
             Ok(None) => (CANCELLED, Results::new()),
-            Ok(Some((streams, helper, input))) => {
-                for process in streams
+            Ok(Some((mut shared, helper, input, live))) => {
+                for process in shared
+                    .streams
                     .iter()
                     .map(|stream| &stream.process)
                     .chain([&helper.process])
                 {
                     session::watch(&self.sessions, session_handle, process);
                 }
-                let listed: Vec<(u32, Results)> = streams.iter().map(session::described).collect();
-                session.streams = streams;
+                let listed: Vec<(u32, Results)> =
+                    shared.streams.iter().map(session::described).collect();
+                session.streams = std::mem::take(&mut shared.streams);
+                session.live = live;
                 let remote = session.remote.as_mut().expect("checked when starting");
+                remote.devices = shared.devices;
                 remote.helper = Some(helper);
                 remote.input = Some(input);
                 let clipboard_enabled = clipboard.is_some();
                 remote.clipboard = clipboard;
                 let mut results = Results::from([
-                    ("devices".into(), devices.to_variant()),
+                    ("devices".into(), shared.devices.to_variant()),
                     ("clipboard_enabled".into(), clipboard_enabled.to_variant()),
                 ]);
                 if !listed.is_empty() {
                     results.insert("streams".into(), listed.to_variant());
                 }
-                session::persisted(session, &mut results);
+                session::persisted(session, &shared, &mut results);
                 (SUCCESS, results)
             }
             Err(error) => {
@@ -273,26 +269,6 @@ impl RemoteDesktopPortal {
         Clipboard::connect(&self.connection, &self.sessions, session_handle)
             .inspect_err(|error| eprintln!("luft-portal: couldn't share the clipboard: {error}"))
             .ok()
-    }
-
-    async fn ask(&self, handle: &str, app_id: &str) -> anyhow::Result<bool> {
-        let request_connection = self.connection.clone();
-        let request = handle.to_owned();
-        let _request = Exported::request(&self.connection, handle, move || {
-            access::cancel(&request_connection, &request)
-        })?;
-        access::ask(
-            &self.connection,
-            handle,
-            app_id,
-            (
-                "Let this app control your computer?".into(),
-                "It will be able to use your mouse and keyboard.".into(),
-                String::new(),
-            ),
-            ("Allow".into(), String::new(), "input-mouse".into()),
-        )
-        .await
     }
 
     fn connect_to_eis(&self, handle: &str, invocation: gio::DBusMethodInvocation) {

@@ -1,3 +1,4 @@
+pub mod grants;
 mod kestrel;
 mod picker;
 mod screencast;

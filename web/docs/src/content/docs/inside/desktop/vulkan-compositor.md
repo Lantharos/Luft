@@ -164,6 +164,10 @@ luft-portal answers the Account, AppChooser, Print, Usb and Wallpaper portals by
 - **Wallpaper** shows the picture before setting it, unless the app asks not to. The picture is copied to `~/.local/share/backgrounds` and used for light and dark style, where `roof-wallpaper` picks it up.
 - **Print** offers the printers from Settings, with copies, pages, paper, orientation, margins, two-sided and colour. On a printer that prints one side only, two-sided printing by hand prints the odd pages, asks you to turn them over, then prints the even ones.
 
+## Portal settings
+
+luft-portal's Settings portal also answers `accent-color` in `org.freedesktop.appearance` from `com.lantharos.Roof.Appearance`, `tablet-mode` and `keyboard-attached` in `com.lantharos.kestrel` from `kestrel_input_mode_v1`, and `serial` in `org.gnome.fontconfig`, which counts changes to `FontconfigTimestamp` on `org.gtk.Settings`. Each sends `SettingChanged` when it changes.
+
 ## Roof
 
 Each part of Roof is its own Adler program:
@@ -171,7 +175,7 @@ Each part of Roof is its own Adler program:
 | Part | What it does |
 | --- | --- |
 | `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute |
-| `roof-wallpaper` | The wallpaper for light and dark style |
+| `roof-wallpaper` | The wallpaper for light and dark style, and the [accent and palette](#colours) taken from it |
 | `roof-taskbar` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Reopens apps a crash took |
 | `roof-keyboard` | The on-screen keyboard |
 | `roof-lock` | The lock screen on every display |
@@ -185,6 +189,14 @@ Each part of Roof is its own Adler program:
 | `roof-system` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
 | `roof-settings`, `roof-status` | The settings and system state the parts follow |
 | `roof-auth` | Signing in, shared by the lock screen and the administrator prompt |
+
+### Colours
+
+`roof-wallpaper` samples the wallpaper on a 48×48 grid and builds the accent and palette the same way as [today's desktop](/build/colours-and-motion/), from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.kestrel`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance`, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go.
+
+`ImportTheme(s uri)` installs a `.luft-theme` file as a theme of one's own and applies it, as [Themes](/inside/desktop/themes/) describes. Sandboxed apps can't call it.
+
+The other parts follow the accent through `roof-status`: checked quick settings tiles, sliders and level bars, the suggested button of a dialog, ticked checkboxes, the focused sign-in field, today and the chosen day in the calendar, progress on taskbar buttons, and the solid and accent taskbar looks.
 
 ### The administrator prompt
 

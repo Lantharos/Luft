@@ -5928,6 +5928,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "kestrel-protocols"
+version = "0.1.0"
+source = "git+https://github.com/Lantharos/Kestrel#c22e2af7df366caf78d967d92848dbc7d1b309ad"
+dependencies = [
+ "bitflags 2.13.2",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-scanner",
+]
+
+[[package]]
 name = "kestrel-search"
 version = "0.1.0"
 dependencies = [
@@ -7238,6 +7250,7 @@ dependencies = [
  "gio",
  "gio-unix",
  "glib-unix",
+ "kestrel-protocols",
  "luft-i18n",
  "reis",
  "rustix",

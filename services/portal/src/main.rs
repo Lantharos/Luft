@@ -1,5 +1,6 @@
 mod access;
 mod capture;
+mod desk;
 mod dialogs;
 mod portal;
 mod remote;

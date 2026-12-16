@@ -380,6 +380,7 @@ jiff = "0.2.38"
 jpeg-encoder = "0.7.1"
 jxl-oxide = { version = "0.12.6", features = ["image"] }
 kamadak-exif = "0.6.1"
+kestrel-protocols = { git = "https://github.com/Lantharos/Kestrel", features = ["client"] }
 krilla = { version = "0.8.2", default-features = false, features = ["simple-text"] }
 krilla-svg = "0.8.1"
 landlock = "0.4.7"

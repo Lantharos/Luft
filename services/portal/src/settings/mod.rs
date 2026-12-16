@@ -1,3 +1,9 @@
+mod accent;
+mod fontconfig;
+mod posture;
+
+use std::any::Any;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -8,7 +14,15 @@ use crate::schemas::{
     self, A11Y_INTERFACE, APP_VISIBLE_KESTREL_KEYS, APPEARANCE, INTERFACE, KESTREL, PEN, PEN_HAND,
 };
 
+use accent::Rgb;
+use posture::Posture;
+
 const PATH: &str = "/org/freedesktop/portal/desktop";
+const FONTCONFIG: &str = "org.gnome.fontconfig";
+const SERIAL: &str = "serial";
+const ACCENT_COLOR: &str = "accent-color";
+const TABLET_MODE: &str = "tablet-mode";
+const KEYBOARD: &str = "keyboard-attached";
 const SETTINGS: &str = "org.freedesktop.impl.portal.Settings";
 const VERSION: u32 = 2;
 const XML: &str = r#"<node><interface name="org.freedesktop.impl.portal.Settings">
@@ -24,6 +38,10 @@ pub struct SettingsPortal {
     connection: gio::DBusConnection,
     schemas: Vec<(&'static str, gio::Settings)>,
     pen: Option<gio::Settings>,
+    accent: Cell<Option<Rgb>>,
+    posture: Cell<Option<Posture>>,
+    fontconfig_serial: Cell<i32>,
+    followed: RefCell<Vec<Box<dyn Any>>>,
 }
 
 impl SettingsPortal {
@@ -37,8 +55,13 @@ impl SettingsPortal {
             connection,
             schemas,
             pen: schemas::open(PEN),
+            accent: Cell::new(None),
+            posture: Cell::new(None),
+            fontconfig_serial: Cell::new(0),
+            followed: RefCell::default(),
         });
         portal.watch();
+        portal.follow();
         portal
     }
 
@@ -101,11 +124,54 @@ impl SettingsPortal {
         }
     }
 
+    fn follow(self: &Rc<Self>) {
+        let portal = Rc::downgrade(self);
+        let accent = accent::follow(&self.connection, move |color| {
+            if let Some(portal) = portal.upgrade()
+                && portal.accent.replace(color) != color
+            {
+                portal.emit_value(APPEARANCE, ACCENT_COLOR);
+            }
+        });
+        let portal = Rc::downgrade(self);
+        let fontconfig = fontconfig::follow(&self.connection, move || {
+            if let Some(portal) = portal.upgrade() {
+                portal
+                    .fontconfig_serial
+                    .set(portal.fontconfig_serial.get() + 1);
+                portal.emit_value(FONTCONFIG, SERIAL);
+            }
+        });
+        let mut followed = self.followed.borrow_mut();
+        followed.push(Box::new(accent));
+        followed.push(Box::new(fontconfig));
+        let portal = Rc::downgrade(self);
+        match posture::follow(move |posture| {
+            let Some(portal) = portal.upgrade() else {
+                return;
+            };
+            let Some(before) = portal.posture.replace(Some(posture)) else {
+                return;
+            };
+            if before.tablet != posture.tablet {
+                portal.emit_value(KESTREL, TABLET_MODE);
+            }
+            if before.keyboard != posture.keyboard {
+                portal.emit_value(KESTREL, KEYBOARD);
+            }
+        }) {
+            Ok(desk) => followed.push(Box::new(desk)),
+            Err(error) => {
+                eprintln!("luft-portal: tablet mode and keyboards can't be followed: {error}")
+            }
+        }
+    }
+
     fn read_all(&self, patterns: &[String]) -> HashMap<String, Namespace> {
         self.schemas
             .iter()
             .map(|(id, _)| *id)
-            .chain([APPEARANCE])
+            .chain([APPEARANCE, FONTCONFIG])
             .filter(|namespace| schemas::matches(namespace, patterns))
             .map(|namespace| (namespace.to_owned(), self.namespace(namespace)))
             .collect()
@@ -115,10 +181,20 @@ impl SettingsPortal {
         if namespace == APPEARANCE {
             return self.appearance();
         }
+        if namespace == FONTCONFIG {
+            return self.fontconfig();
+        }
         let keys = match namespace {
             KESTREL => APP_VISIBLE_KESTREL_KEYS
                 .into_iter()
                 .chain(self.pen.as_ref().map(|_| PEN_HAND))
+                .chain(
+                    self.posture
+                        .get()
+                        .map(|_| [TABLET_MODE, KEYBOARD])
+                        .into_iter()
+                        .flatten(),
+                )
                 .map(String::from)
                 .collect(),
             _ => self
@@ -134,6 +210,15 @@ impl SettingsPortal {
     fn value(&self, namespace: &str, key: &str) -> Option<Variant> {
         if namespace == APPEARANCE {
             return self.appearance().remove(key);
+        }
+        if namespace == FONTCONFIG {
+            return self.fontconfig().remove(key);
+        }
+        if namespace == KESTREL && key == TABLET_MODE {
+            return Some(self.posture.get()?.tablet.to_variant());
+        }
+        if namespace == KESTREL && key == KEYBOARD {
+            return Some(self.posture.get()?.keyboard.to_variant());
         }
         if namespace == KESTREL && key == PEN_HAND {
             return Some(self.pen.as_ref()?.value("hand"));
@@ -161,6 +246,10 @@ impl SettingsPortal {
             Some("prefer-light") => 2,
             _ => 0,
         };
+        let accent = self
+            .accent
+            .get()
+            .map(|color| (ACCENT_COLOR.to_owned(), accent::variant(color)));
         HashMap::from([
             ("color-scheme".to_owned(), color_scheme.to_variant()),
             (
@@ -172,6 +261,13 @@ impl SettingsPortal {
                 u32::from(self.reduced_motion()).to_variant(),
             ),
         ])
+        .into_iter()
+        .chain(accent)
+        .collect()
+    }
+
+    fn fontconfig(&self) -> Namespace {
+        HashMap::from([(SERIAL.to_owned(), self.fontconfig_serial.get().to_variant())])
     }
 
     fn reduced_motion(&self) -> bool {

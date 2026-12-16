@@ -74,6 +74,9 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 - Snapping: dragging a window to the left or right edge fills that half of the screen, to a corner a quarter, and to the top the whole screen, with a glass preview. `/org/gnome/mutter/edge-tiling` turns this off.
 - Title bars drawn by the shell for windows that ask through `xdg-decoration`. Such windows, and windows that draw nothing outside their window geometry, can be resized from 8px past their edges.
 - `kestrel_window_v1` keeps a window out of the window list, so out of the taskbar and the window switcher, and keeps it above other windows, as palettes, launchers and tray popups need. Destroying the window state object undoes both. From version 2 it tells apps that Kestrel resizes their windows from just outside their edges.
+- [Alerts](/build/alerts/) through `kestrel-alert-v1`, which Kestrel hands to the shell to draw. Alerts shown before their window appears, or after it closes, open on their own.
+- The bell through `xdg_system_bell_v1` and from X11 apps through XKB, which the shell plays as `dialog-error` while event sounds and `audible-bell` are on.
+- Kestrel pings a window through `xdg_wm_base` or `_NET_WM_PING` when it's focused, clicked, pointed at or asked to close. A window that hasn't answered within five seconds counts as not responding until it answers, and asking to wait checks again five seconds later.
 - Windows come forward through `xdg-activation-v1` only with a token made for the latest key press or click; otherwise they ask for attention.
   - An app launched with a token that names it counts as starting until a window of it appears or 15 seconds pass.
   - Meanwhile the pointer shows it's busy.
@@ -110,9 +113,11 @@ These protocols are for the shell's own surfaces:
   - keeps windows on top
   - reports which windows want attention and which are X11 or enlarged
   - from version 6, reports which windows are fullscreen and the process each one belongs to
+  - from version 7, reports which windows are games, the same ones variable refresh follows, and which have stopped responding, and waits for or force quits a window that has
   - learns where each window's taskbar button is
   - passes on the icon each window sets through `xdg-toplevel-icon`
 - `kestrel_decoration_v1` fills a window's title bar with a shell surface.
+- `kestrel_alert_shell_v1` hands the shell every app's alerts to draw and answers them for the app, and says which window rang the bell. `kestrel_alert_sheet_manager_v1` places a shell surface over a window from the window list, below a given height from its top, as a sheet that moves, minimizes and closes with it and takes its keyboard focus.
 - `kestrel_window_preview_v1` draws live window pictures into shell surfaces. Kestrel draws the window there itself, so the picture never passes through the shell.
 - `kestrel_shortcut_manager_v1` binds shortcuts, including held modifiers alone such as Super.
   - Shortcuts can repeat and work on the lock screen.
@@ -186,7 +191,7 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | --- | --- |
 | `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute. `roof --greeter` runs the login screen instead |
 | `desktop/wallpaper` | The wallpaper for light and dark style, and the [accent and palette](#colours) taken from it |
-| `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, and the dialog confirming signing out, restarting or powering off. A power button press that wakes the displays does nothing else, and brightness is kept for each display and colour mode. Reopens apps a crash took |
+| `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while a fullscreen game has the focus. A power button press that wakes the displays does nothing else, and brightness is kept for each display and colour mode. Reopens apps a crash took |
 | `desktop/keyboard` | The on-screen keyboard |
 | `security/monument` | The lock screen on every display, and with `--greeter` the login screen |
 | `security/guard` | Dims at half the idle time, turns the displays off at the idle time and locks after the grace period, turns them off again 30 seconds after the screen locks or when the computer sleeps without locking, locks again when the lock screen is gone from a locked session, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, is polkit's agent for the session, and asks for what Luft Keyring and luft-pinentry need through the [prompt interfaces](/inside/desktop/prompts/). It tells USB protection whenever the screen locks or unlocks, and says once when new devices have to wait because it wasn't believed |

@@ -7,7 +7,7 @@ An app that needs a quick answer, such as whether to save before closing or what
 
 An alert that belongs to a window slides out from under that window's titlebar as a sheet, in the titlebar's own colour. The rest of the window dims and takes no clicks or keys until the alert is answered, while the titlebar still moves it and the app's other windows keep working. The sheet moves, minimizes and closes with its window. An alert without a window opens in the middle of the screen, and the app gets a taskbar button that brings it back.
 
-Alerts go through the `kestrel-alert-v1` Wayland protocol, which sandboxed apps can use too. Its definition is `src/wayland/protocol/kestrel-alert-v1.xml` in Kestrel's Mutter patches.
+Alerts go through the `kestrel-alert-v1` Wayland protocol, which sandboxed apps can use too. Its definition is `protocols/kestrel-alert-v1.xml` in [Kestrel](https://github.com/Lantharos/Kestrel).
 
 ## Asking
 

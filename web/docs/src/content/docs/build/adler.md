@@ -83,10 +83,11 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 
 | Call or node | What it does |
 | --- | --- |
-| `toplevels()` | Lists open windows as a signal: each app's name and icon, the window's own icon in `windowIcon`, `urgent` while it waits for attention, and the `identifier` capture tools know it by |
-| `controlToplevel` | Acts on a window from that list |
+| `toplevels()` | Lists open windows as a signal: each app's name and icon, the window's own icon in `windowIcon`, `urgent` while it waits for attention, `fullscreen`, `game`, `notResponding` once it stops answering, and the `identifier` capture tools know it by |
+| `controlToplevel` | Acts on a window from that list, including `wait` and `forceQuit` for one that stopped responding |
 | `launching()` | Lists the apps that are starting |
 | `<decoration toplevel={id}>` | Becomes that window's title bar. Dragging moves the window, double-clicking maximizes it, `onMenu` gets right-clicks and the window menu the app asks for, and popups open from the title bar. |
+| `<sheet toplevel={id} top={px}>` | Opens over that window, from `top` pixels below its top edge, and moves, minimizes and closes with it. The window's keyboard focus goes to it. |
 | `represents` | Tells the compositor which windows a button minimizes to |
 | `<preview toplevel={id}>` | Shows that window's live picture, scaled to fit |
 | `shortcut()` | Binds keys that work wherever the focus is, such as Super on its own. `lockScreen` keeps them on the lock screen, `repeats` repeats them while held, and `pressed` gets the pointer's output. |

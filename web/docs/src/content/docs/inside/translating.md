@@ -87,7 +87,7 @@ New strings go into the English file only; translators add the rest.
 
 `bun run check` in `packages/i18n` runs the checker, and the checks workflow runs it on every pull request. It fails on messages that don't parse, IDs the code uses that English doesn't define, English messages nothing uses, translations of messages English no longer has, variables or tags a translation adds or drops, Latin Serbian files that aren't the transliteration of the Cyrillic ones (`bun run transliterate` rewrites them), and interface text written straight into the code. Text that looks like interface text but has to stay as it is, such as a font name, goes in `packages/i18n/allowed/<component>.txt`: the path, a tab and the string, one per line. Removing an English message therefore means removing it from every language in the same change.
 
-Roof keeps its messages in its own repository, in `locales/<tag>/<area>.ftl`, with one file per area of the shell such as `taskbar`, `start`, `quick-settings`, `lock` or `prompt`, and its message IDs are the same as Luft's for the same text. `bun run check` in Roof runs its own checker with the same rules, and its exceptions go in `tools/i18n/allowed.txt`.
+Roof keeps its messages in its own repository, in `locales/<tag>/<area>.ftl`, with one file per area of the shell such as `taskbar`, `start`, `quick-settings`, `lock` or `prompt`, and its message IDs are the same as Luft's for the same text. Babblebird shows them as areas of the Luft project, named in Luft's `babblebird.toml` with `repo = "Lantharos/Roof"`, and sends their translations back to Roof. `bun run check` in Roof runs its own checker with the same rules, and its exceptions go in `tools/i18n/allowed.txt`.
 
 Builds give each language its own file: apps load one chunk per language on demand, with English filling the gaps, and Kestrel compiles one file per language into its resources and reads only the one in use.
 
@@ -101,4 +101,4 @@ Builds give each language its own file: apps load one chunk per language on dema
 
 ## Moving translation files
 
-`packages/i18n/components.json` names each component's files and the code it covers, and `babblebird.toml` at the repository's root groups the same files into the areas translators pick from. Moving, renaming or adding an `.ftl` file means changing both in the same commit, or the checker or Babblebird stops finding it.
+`packages/i18n/components.json` names each component's files and the code it covers, and `babblebird.toml` at the repository's root groups the same files into the areas translators pick from. Moving, renaming or adding an `.ftl` file means changing both in the same commit, or the checker or Babblebird stops finding it. Roof's files aren't in `components.json`, since Roof checks them itself, but adding or renaming one there means updating its area in Luft's `babblebird.toml`.

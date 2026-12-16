@@ -31,6 +31,31 @@ name = "Shared desktop pieces"
 files = ["kestrel/ui/locales/{lang}/shell.ftl"]
 
 [[areas]]
+name = "Taskbar and Start"
+repo = "Lantharos/Roof"
+files = ["locales/{lang}/taskbar.ftl", "locales/{lang}/start.ftl", "locales/{lang}/switchers.ftl", "locales/{lang}/shell.ftl"]
+
+[[areas]]
+name = "Quick settings and notifications"
+repo = "Lantharos/Roof"
+files = ["locales/{lang}/quick-settings.ftl", "locales/{lang}/notifications.ftl", "locales/{lang}/osd.ftl"]
+
+[[areas]]
+name = "Sign-in, lock and session"
+repo = "Lantharos/Roof"
+files = ["locales/{lang}/sign-in.ftl", "locales/{lang}/lock.ftl", "locales/{lang}/session.ftl", "locales/{lang}/keyboard.ftl"]
+
+[[areas]]
+name = "Prompts and app requests"
+repo = "Lantharos/Roof"
+files = ["locales/{lang}/prompt.ftl"]
+
+[[areas]]
+name = "System notices"
+repo = "Lantharos/Roof"
+files = ["locales/{lang}/system.ftl", "locales/{lang}/guard.ftl"]
+
+[[areas]]
 name = "App toolkit"
 files = ["packages/web/ui/locales/{lang}/ui.ftl", "packages/system/trust/locales/{lang}/trust.ftl", "packages/system/disks/locales/{lang}/disks.ftl"]
 

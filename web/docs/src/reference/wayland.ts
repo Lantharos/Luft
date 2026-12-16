@@ -7,6 +7,8 @@ import { code, inline, table, writePage } from './page';
 type Node = Record<string, unknown>;
 
 const PROTOCOLS = 'src/wayland/protocol';
+const KESTREL_PROTOCOLS = 'https://raw.githubusercontent.com/Lantharos/Kestrel/main/protocols';
+const FROM_KESTREL = ['kestrel-glass-v1.xml'];
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '', isArray: (name) => ['interface', 'request', 'event', 'enum', 'entry', 'arg'].includes(name) });
 
 const list = (node: Node, key: string) => (node[key] as Node[] | undefined) ?? [];
@@ -55,20 +57,30 @@ function enums(items: Node[]) {
 	].join('\n\n');
 }
 
-export function writeProtocols(compositor: string, output: string) {
+async function sources(compositor: string): Promise<Map<string, string>> {
 	const tree = assemble(compositor);
 	try {
-		for (const file of readdirSync(join(tree, PROTOCOLS))) {
-			const protocol = parser.parse(readFileSync(join(tree, PROTOCOLS, file), 'utf8')).protocol as Node;
-			const interfaces = list(protocol, 'interface');
-			const name = basename(file, '.xml');
-			const description = sentence(summary(interfaces[0]));
-			writePage(output, name, name, description, [
-				text(protocol.description) || description,
-				...interfaces.map((item) => [`## ${item.name}`, `Version ${item.version}.`, text(item.description), messages('Requests', list(item, 'request')), messages('Events', list(item, 'event')), enums(list(item, 'enum'))].filter(Boolean).join('\n\n'))
-			]);
+		const found = new Map(readdirSync(join(tree, PROTOCOLS)).map((file) => [file, readFileSync(join(tree, PROTOCOLS, file), 'utf8')]));
+		for (const file of FROM_KESTREL) {
+			const response = await fetch(`${KESTREL_PROTOCOLS}/${file}`);
+			if (!response.ok) throw new Error(`${file}: ${response.status} from Kestrel`);
+			found.set(file, await response.text());
 		}
+		return found;
 	} finally {
 		rmSync(tree, { recursive: true });
+	}
+}
+
+export async function writeProtocols(compositor: string, output: string) {
+	for (const [file, xml] of await sources(compositor)) {
+		const protocol = parser.parse(xml).protocol as Node;
+		const interfaces = list(protocol, 'interface');
+		const name = basename(file, '.xml');
+		const description = sentence(summary(interfaces[0]));
+		writePage(output, name, name, description, [
+			text(protocol.description) || description,
+			...interfaces.map((item) => [`## ${item.name}`, `Version ${item.version}.`, text(item.description), messages('Requests', list(item, 'request')), messages('Events', list(item, 'event')), enums(list(item, 'enum'))].filter(Boolean).join('\n\n'))
+		]);
 	}
 }

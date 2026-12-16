@@ -81,7 +81,6 @@
 			"options": [
 				{ "value": "luca", "label": "settings-appearance-glass-luca" },
 				{ "value": "maris", "label": "settings-appearance-glass-maris" },
-				{ "value": "niko", "label": "settings-appearance-glass-niko" },
 				{ "value": "rina", "label": "settings-appearance-glass-rina" }
 			]
 		},
@@ -93,7 +92,6 @@
 			"options": [
 				{ "value": "luca", "label": "settings-appearance-glass-luca" },
 				{ "value": "maris", "label": "settings-appearance-glass-maris" },
-				{ "value": "niko", "label": "settings-appearance-glass-niko" },
 				{ "value": "rina", "label": "settings-appearance-glass-rina" }
 			]
 		},
@@ -105,7 +103,6 @@
 			"options": [
 				{ "value": "luca", "label": "settings-appearance-glass-luca" },
 				{ "value": "maris", "label": "settings-appearance-glass-maris" },
-				{ "value": "niko", "label": "settings-appearance-glass-niko" },
 				{ "value": "rina", "label": "settings-appearance-glass-rina" }
 			]
 		},
@@ -324,7 +321,6 @@
 			"options": [
 				{ "value": "luca", "label": "settings-appearance-glass-luca" },
 				{ "value": "maris", "label": "settings-appearance-glass-maris" },
-				{ "value": "niko", "label": "settings-appearance-glass-niko" },
 				{ "value": "rina", "label": "settings-appearance-glass-rina" }
 			]
 		},

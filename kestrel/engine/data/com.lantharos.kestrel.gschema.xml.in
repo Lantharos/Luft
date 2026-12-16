@@ -119,9 +119,8 @@
     <value nick="fluted" value="1"/>
     <value nick="luca" value="2"/>
     <value nick="maris" value="3"/>
-    <value nick="niko" value="4"/>
-    <value nick="rina" value="5"/>
-    <value nick="clear" value="6"/>
+    <value nick="rina" value="4"/>
+    <value nick="clear" value="5"/>
   </enum>
 
   <enum id="com.lantharos.kestrel.LockPlace">
@@ -196,8 +195,8 @@
       <default>'frosted'</default>
       <summary>The glass the lock screen shows its picture through</summary>
       <description>
-        Frosted and fluted glass, the Luca, Maris, Niko and Rina glass
-        styles, or clear to show the picture without blurring it.
+        Frosted and fluted glass, the Luca, Maris and Rina glass styles, or
+        clear to show the picture without blurring it.
       </description>
     </key>
     <key name="lock-screen-picture" type="s">

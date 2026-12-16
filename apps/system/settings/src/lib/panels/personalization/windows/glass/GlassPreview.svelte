@@ -25,10 +25,9 @@
 <style>
 	.preview {
 		--glass-surface: var(--kestrel-dark-surface, #121211);
-		--maris-cover: 0.8;
-		--niko-lightness: #2c2c2c;
-		--niko-luminosity: 0.96;
-		--niko-tint: 0.15;
+		--maris-lightness: #2c2c2c;
+		--maris-luminosity: 0.96;
+		--maris-tint: 0.15;
 		position: relative;
 		display: block;
 		width: 30px;
@@ -41,10 +40,9 @@
 
 	:global(:root[data-scheme='light']) .preview {
 		--glass-surface: var(--kestrel-light-surface, #fbfbf9);
-		--maris-cover: 0.5;
-		--niko-lightness: var(--glass-surface);
-		--niko-luminosity: 0.85;
-		--niko-tint: 0;
+		--maris-lightness: var(--glass-surface);
+		--maris-luminosity: 0.85;
+		--maris-tint: 0;
 	}
 
 	img {
@@ -92,32 +90,18 @@
 	}
 
 	.maris .behind {
-		filter: blur(6px);
+		filter: blur(3px);
 	}
 
 	.maris .lightness {
-		background: var(--glass-surface);
+		background: var(--maris-lightness);
 		mix-blend-mode: luminosity;
+		opacity: var(--maris-luminosity);
 	}
 
 	.maris .tint {
 		background: var(--glass-surface);
-		opacity: var(--maris-cover);
-	}
-
-	.niko .behind {
-		filter: blur(3px);
-	}
-
-	.niko .lightness {
-		background: var(--niko-lightness);
-		mix-blend-mode: luminosity;
-		opacity: var(--niko-luminosity);
-	}
-
-	.niko .tint {
-		background: var(--glass-surface);
 		mix-blend-mode: color;
-		opacity: var(--niko-tint);
+		opacity: var(--maris-tint);
 	}
 </style>

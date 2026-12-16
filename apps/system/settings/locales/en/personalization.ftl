@@ -2,7 +2,6 @@
 
 settings-appearance-glass-luca = Luca
 settings-appearance-glass-maris = Maris
-settings-appearance-glass-niko = Niko
 settings-appearance-glass-rina = Rina
 
 ## Fonts

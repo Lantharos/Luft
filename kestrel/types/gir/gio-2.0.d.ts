@@ -3292,6 +3292,7 @@ export const _LocalFilePrototype: typeof File.prototype;
             "notify::exit-on-close": (pspec: GObject.ParamSpec) => void;
             "notify::flags": (pspec: GObject.ParamSpec) => void;
             "notify::guid": (pspec: GObject.ParamSpec) => void;
+            "notify::max-message-unix-fds": (pspec: GObject.ParamSpec) => void;
             "notify::stream": (pspec: GObject.ParamSpec) => void;
             "notify::unique-name": (pspec: GObject.ParamSpec) => void;
         }
@@ -3307,6 +3308,8 @@ export const _LocalFilePrototype: typeof File.prototype;
             exitOnClose: boolean;
             flags: DBusConnectionFlags;
             guid: string;
+            max_message_unix_fds: number;
+            maxMessageUnixFds: number;
             stream: IOStream;
             unique_name: string | null;
             uniqueName: string | null;
@@ -3336,6 +3339,10 @@ export const _LocalFilePrototype: typeof File.prototype;
         get flags(): DBusConnectionFlags;
 
         get guid(): string;
+
+        get max_message_unix_fds(): number;
+
+        get maxMessageUnixFds(): number;
 
         get stream(): IOStream;
 
@@ -4532,6 +4539,7 @@ export const _LocalFilePrototype: typeof File.prototype;
             "notify::client-address": (pspec: GObject.ParamSpec) => void;
             "notify::flags": (pspec: GObject.ParamSpec) => void;
             "notify::guid": (pspec: GObject.ParamSpec) => void;
+            "notify::max-message-unix-fds": (pspec: GObject.ParamSpec) => void;
         }
 
         // Constructor properties interface
@@ -4544,6 +4552,8 @@ export const _LocalFilePrototype: typeof File.prototype;
             clientAddress: string;
             flags: DBusServerFlags;
             guid: string;
+            max_message_unix_fds: number;
+            maxMessageUnixFds: number;
         }
     }
 
@@ -4566,6 +4576,10 @@ export const _LocalFilePrototype: typeof File.prototype;
         get flags(): DBusServerFlags;
 
         get guid(): string;
+
+        get max_message_unix_fds(): number;
+
+        get maxMessageUnixFds(): number;
 
         /**
          * Compile-time signal type information.

@@ -795,9 +795,9 @@ export namespace Pango {
 
     enum RenderComponent {
         NONE = 0,
-        PLAIN_GLYPH = 2,
-        COLOR_GLYPH = 4,
-        BACKGROUND = 8,
+        PLAIN_GLYPH = 1,
+        COLOR_GLYPH = 2,
+        BACKGROUND = 4,
         UNDERLINE = 8,
         STRIKETHROUGH = 16,
         OVERLINE = 32,

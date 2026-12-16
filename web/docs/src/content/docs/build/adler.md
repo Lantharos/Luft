@@ -85,7 +85,7 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 
 | Call or node | What it does |
 | --- | --- |
-| `toplevels()` | Lists open windows as a signal: each app's name and icon, the window's own icon in `windowIcon`, `urgent` while it waits for attention, `fullscreen`, `game`, `notResponding` once it stops answering, and the `identifier` capture tools know it by |
+| `toplevels()` | Lists open windows as a signal: each app's name and icon, the window's own icon in `windowIcon`, `urgent` while it waits for attention, `fullscreen`, `game`, `notResponding` once it stops answering, the `pid` of the process it belongs to, and the `identifier` capture tools know it by |
 | `controlToplevel` | Acts on a window from that list, including `wait` and `forceQuit` for one that stopped responding |
 | `launching()` | Lists the apps that are starting |
 | `<decoration toplevel={id}>` | Becomes that window's title bar. Dragging moves the window, double-clicking maximizes it, `onMenu` gets right-clicks and the window menu the app asks for, and popups open from the title bar. |

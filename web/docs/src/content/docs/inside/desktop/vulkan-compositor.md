@@ -146,7 +146,7 @@ Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdo
 
 - Screenshots and screencasts of a display or window go through `ext-image-copy-capture-v1`, into shared memory or straight into GPU buffers. The pointer is drawn in, or captured on its own as a cursor session.
 - `kestrel_area_capture_source_manager_v1` makes a capture source of a rectangle of one display, in its logical coordinates, for recording part of the screen.
-- `kestrel_screen_sharing_v1` tells the shell whether the screen is being shared, and capture clients hold a share for as long as a stream runs.
+- `kestrel_screen_sharing_v1` tells the shell whether the screen is being shared, and capture clients hold a share for as long as a stream to another app runs. Recording the screen to a file doesn't count as sharing.
 - Remote control goes through `kestrel_remote_input_v1`. A capture client limits a session to the keyboard, pointer or touchscreen and hands Kestrel a socket, which Kestrel answers as an EIS server.
   - Each shared display or window gets its own absolute pointer and touchscreen.
   - Everything held is released when the session ends.
@@ -174,9 +174,10 @@ kestrel-screencast --output DP-1 remote
 - **A screenshot without a target** puts every display at its place, at the largest scale among them, and prints each display's name, position and size.
 - **A screenshot into a folder** takes every target given at once and saves each as `<n>.png` in the order given, printing its number and size.
 - **`stream`** prints the PipeWire node id, its serial, the size and the mapping id. It then sends a frame each time the picture changes, up to 60 a second, as DMA-BUFs when the consumer takes them and in shared memory otherwise.
+- **`record`** streams the same way for a recording, which doesn't count as sharing the screen.
 - **`remote`** prints `ready`, then takes a device mask byte and a socket for each EIS connection on its standard input.
 
-luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals.
+luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals, and the shell's screen recorder for recordings.
 
 ## Portal dialogs
 

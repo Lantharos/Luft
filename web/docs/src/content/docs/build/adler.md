@@ -95,7 +95,7 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 
 ## Apps and data
 
-- `apps()` reads desktop entries.
+- `apps()` reads desktop entries, `app(id)` one of them, and `appRunning(program)` the app whose entry runs a program file.
 - `launch` starts an app, with files for apps whose `opensFiles` is set, and marks it as starting.
 - `spawn` starts programs.
 - `after` and `every` run timers.

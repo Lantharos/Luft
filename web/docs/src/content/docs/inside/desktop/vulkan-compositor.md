@@ -169,5 +169,12 @@ Each part of Roof is its own Adler program:
 | `roof-windows` | The window switcher on Alt+Tab |
 | `roof-dim` | The fade to black before the session locks or ends |
 | `roof-session` | Confirms signing out, restarting or powering off, with the choices the power button offers |
-| `roof-prompt` | Dialogs that ask the person, the screen picker and the colour picker |
+| `roof-prompt` | Dialogs that ask the person, the administrator prompt, the screen picker and the colour picker |
 | `roof-settings`, `roof-status` | The settings and system state the parts follow |
+| `roof-auth` | Signing in, shared by the lock screen and the administrator prompt |
+
+### The administrator prompt
+
+When a change needs an administrator, polkit asks `roof-guard`, which only takes requests from the owner of polkit's name. It waits until the screen is unlocked, then starts `roof-prompt polkit` with the request on its standard input. The prompt runs polkit's helper itself, so what is typed never leaves it.
+
+The prompt names the app that asked: the nearest process that started the request and belongs to an installed app, or the process itself. It offers the administrators polkit named, with the system administrator only when nobody else may, and opens on the best way each one signs in, as `com.lantharos.SignIn1` lists them. The fingerprint reader listens alongside the password, and an account without a password only confirms.

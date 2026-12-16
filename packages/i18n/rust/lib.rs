@@ -89,24 +89,35 @@ impl Localizer {
         }
     }
 
-    fn bundle(&self, locale: &str) -> Bundle {
-        let pseudo = locale == PSEUDO_LOCALE;
-        let file_locale = if pseudo { SOURCE_LOCALE } else { locale };
-        let source = self
-            .sources
+    pub fn source(&self, locale: &str) -> &'static str {
+        let file_locale = file_locale(locale);
+        self.sources
             .iter()
             .find(|(name, _)| *name == file_locale)
-            .map_or("", |(_, source)| source);
+            .map_or("", |(_, source)| source)
+    }
+
+    fn bundle(&self, locale: &str) -> Bundle {
+        let file_locale = file_locale(locale);
+        let source = self.source(locale);
         let language: LanguageIdentifier = file_locale.parse().unwrap_or_default();
         let mut bundle = Bundle::new_concurrent(vec![language]);
         bundle.set_use_isolating(false);
-        if pseudo {
+        if locale == PSEUDO_LOCALE {
             bundle.set_transform(Some(pseudo::pseudolocalize));
         }
         let resource =
             FluentResource::try_new(source.to_owned()).unwrap_or_else(|(resource, _)| resource);
         bundle.add_resource_overriding(resource);
         bundle
+    }
+}
+
+fn file_locale(locale: &str) -> &str {
+    if locale == PSEUDO_LOCALE {
+        SOURCE_LOCALE
+    } else {
+        locale
     }
 }
 

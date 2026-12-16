@@ -123,6 +123,8 @@ Half a second after windows change, Kestrel writes where they are to `$XDG_RUNTI
 
 While the session is locked, a `locked` file sits beside the note. A Kestrel that starts again with it there comes up locked with no lock screen, so outputs stay a solid colour and nothing of the session shows. Every `kestrel_lock_manager_v1` hears `abandoned` whenever the lock screen is gone while the session stays locked, including one bound after a restart, and `roof-guard` starts the lock screen when it hears it.
 
+Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdog](/inside/system/recovery/)'s `com.lantharos.Kestrel.Health.Check` from a thread of its own: how long the oldest frame handed to a display has waited to be shown, and whether it is starting over after a GPU reset. The answer never waits on drawing or the display, so a stuck GPU shows up as a growing wait.
+
 ## Capture and remote control
 
 - Screenshots and screencasts of a display or window go through `ext-image-copy-capture-v1`, into shared memory or straight into GPU buffers. The pointer is drawn in, or captured on its own as a cursor session.

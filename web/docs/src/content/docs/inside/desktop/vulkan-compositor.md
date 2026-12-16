@@ -21,7 +21,7 @@ Started from a text console, it takes over the displays, keyboard, mouse and tou
 kestrel roof
 ```
 
-Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. Either way it listens on the next free `wayland-N` socket and starts the command given to it there.
+Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. Either way it listens on the next free `wayland-N` socket, starts the command given to it there, and ends when that command does.
 
 On the console, `KESTREL_LOG_PLANES=1` makes Kestrel log what each display's planes show whenever that changes: its mode, whether the primary plane shows the composited picture or a window's own buffer, how many overlay planes are in use, the cursor plane and whether the refresh is variable. It also logs which display's cursor plane the pointer is on each time that changes.
 
@@ -122,7 +122,7 @@ These protocols are for the shell's own surfaces:
 
 Half a second after windows change, Kestrel writes where they are to `$XDG_RUNTIME_DIR/kestrel/<socket>/windows.json`: each window's process, app id, title, position, size, whether it's maximized, fullscreen, minimized, kept on top or snapped, and which one has the focus. After a restart it waits up to a minute for those processes to reconnect. A window from the same process and app, preferring the same title, takes the saved place before its first configure, then its stacking, state and the focus come back. Kestrel follows the waited-for processes through pidfds, so an app whose processes all end before its windows come back counts as lost straight away. Lost apps are handed to the first `kestrel_activation_v1` of version 3 to reopen once, or to the next one bound if that one is gone.
 
-While the session is locked, a `locked` file sits beside the note. A Kestrel that starts again with it there comes up locked with no lock screen, so outputs stay a solid colour and nothing of the session shows. Every `kestrel_lock_manager_v1` hears `abandoned` whenever the lock screen is gone while the session stays locked, including one bound after a restart, and `roof-guard` starts the lock screen when it hears it.
+While the session is locked, a `locked` file sits beside the note. A Kestrel that starts again with it there comes up locked with no lock screen, so outputs stay a solid colour and nothing of the session shows. Every `kestrel_lock_manager_v1` hears `abandoned` whenever the lock screen is gone while the session stays locked, including one bound after a restart, and the guard starts the lock screen when it hears it.
 
 Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdog](/inside/system/recovery/)'s `com.lantharos.Kestrel.Health.Check` from a thread of its own: how long the oldest frame handed to a display has waited to be shown, and whether it is starting over after a GPU reset. The answer never waits on drawing or the display, so a stuck GPU shows up as a growing wait.
 
@@ -159,12 +159,12 @@ luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals.
 
 ## Portal dialogs
 
-luft-portal answers the Account, AppChooser, Print, Usb and Wallpaper portals by asking through `com.lantharos.Roof.Dialogs`, which roof-guard serves only to programs outside a sandbox. Each dialog is its own `roof-prompt`, and closing the portal request closes it.
+luft-portal answers the Account, AppChooser, Print, Usb and Wallpaper portals by asking through `com.lantharos.Roof.Dialogs`, which the guard serves only to programs outside a sandbox. Each dialog is its own prompt, and closing the portal request closes it.
 
 - **Account** shows your name and picture before the app gets them.
 - **AppChooser** lists installed apps that open the file, with the last one chosen first. Apps that turn up while it's open join the list, and Schelf can find another.
 - **Usb** lists the devices with their maker and serial, all chosen at first, and hands over only the ones left chosen.
-- **Wallpaper** shows the picture before setting it, unless the app asks not to. The picture is copied to `~/.local/share/backgrounds` and used for light and dark style, where `roof-wallpaper` picks it up.
+- **Wallpaper** shows the picture before setting it, unless the app asks not to. The picture is copied to `~/.local/share/backgrounds` and used for light and dark style, where the wallpaper part picks it up.
 - **Print** offers the printers from Settings, with copies, pages, paper, orientation, margins, two-sided and colour. On a printer that prints one side only, two-sided printing by hand prints the odd pages, asks you to turn them over, then prints the even ones.
 
 ## Portal settings
@@ -173,36 +173,39 @@ luft-portal's Settings portal also answers `accent-color` in `org.freedesktop.ap
 
 ## Roof
 
-Each part of Roof is its own Adler program:
+Roof is a few Adler programs, so a crash in the desktop never takes down the lock screen or a question being asked. `roof` is the only command; the parts live in `/usr/libexec/roof`, and the crates are grouped by what they're for:
 
-| Part | What it does |
+| Part | Does |
 | --- | --- |
-| `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute |
-| `roof-wallpaper` | The wallpaper for light and dark style, and the [accent and palette](#colours) taken from it |
-| `roof-taskbar` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Reopens apps a crash took |
-| `roof-keyboard` | The on-screen keyboard |
-| `roof-lock` | The lock screen on every display |
-| `roof-guard` | Dims and locks after the idle time, locks again when the lock screen is gone from a locked session, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, shows the end-session dialog the session manager asks for, is polkit's agent for the session, and asks for what Luft Keyring and luft-pinentry need through the [prompt interfaces](/inside/desktop/prompts/). It tells USB protection whenever the screen locks or unlocks, and says once when new devices have to wait because it wasn't believed |
-| `roof-osd` | Media, brightness and other keys, and the pop-up that shows what they changed |
-| `roof-switcher` | The keyboard layout switcher |
-| `roof-windows` | The window switcher on Alt+Tab |
-| `roof-dim` | The fade to black before the session locks or ends |
-| `roof-session` | Confirms signing out, restarting or powering off, with the choices the power button offers |
-| `roof-prompt` | Dialogs that ask the person, the administrator prompt, the screen picker, the colour picker and whether to send a crash report |
-| `roof-system` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
-| `roof-settings`, `roof-status` | The settings and system state the parts follow |
-| `roof-auth` | Signing in, shared by the lock screen and the administrator prompt |
+| `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute. `roof --greeter` runs the login screen instead |
+| `desktop/wallpaper` | The wallpaper for light and dark style, and the [accent and palette](#colours) taken from it |
+| `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, and the dialog confirming signing out, restarting or powering off. Reopens apps a crash took |
+| `desktop/keyboard` | The on-screen keyboard |
+| `security/monument` | The lock screen on every display, and with `--greeter` the login screen |
+| `security/guard` | Dims and locks after the idle time, locks again when the lock screen is gone from a locked session, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, is polkit's agent for the session, and asks for what Luft Keyring and luft-pinentry need through the [prompt interfaces](/inside/desktop/prompts/). It tells USB protection whenever the screen locks or unlocks, and says once when new devices have to wait because it wasn't believed |
+| `security/prompt` | Dialogs that ask the person, the administrator prompt, the screen picker, the colour picker and whether to send a crash report |
+| `security/auth` | Signing in, shared by the lock screen, the login screen and the administrator prompt |
+| `system/notices` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
+| `system/settings`, `system/status` | The settings and system state the parts follow |
+
+A crash report names a part as `roof-` and its name, such as `roof-shell`.
+
+### Login screen
+
+Run from greetd as `kestrel roof --greeter`, Roof starts the login screen and the on-screen keyboard. The login screen is the lock screen's look and sign-in for whoever picks their account from the list at the bottom right, or types its name under Another account when accounts are hidden. It shows each account's wallpaper, style and clock from `com.lantharos.Greeter1`, the [login screen settings](/inside/desktop/kestrel/#the-session), offers the installed Wayland sessions, and keeps the power button to ask what it should do.
+
+Once someone signs in, the login screen remembers their session and way of signing in, asks greetd to start the session with their language, and ends. Kestrel ends when the command it started does, and greetd starts the session.
 
 ### Colours
 
-`roof-wallpaper` samples the wallpaper on a 48×48 grid and builds the accent and palette the same way as [today's desktop](/build/colours-and-motion/), from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.kestrel`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance`, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes. Glyphs come from the same icon files, at the same sizes, as on today's desktop.
+The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent and palette the same way as [today's desktop](/build/colours-and-motion/), from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.kestrel`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance`, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes. Glyphs come from the same icon files, at the same sizes, as on today's desktop.
 
 `ImportTheme(s uri)` installs a `.luft-theme` file as a theme of one's own and applies it, as [Themes](/inside/desktop/themes/) describes. Sandboxed apps can't call it.
 
-The other parts follow the accent through `roof-status`: checked quick settings tiles, sliders and level bars, the suggested button of a dialog, ticked checkboxes, the focused sign-in field, today and the chosen day in the calendar, progress on taskbar buttons, and the solid and accent taskbar looks.
+The other parts follow the accent through `status`: checked quick settings tiles, sliders and level bars, the suggested button of a dialog, ticked checkboxes, the focused sign-in field, today and the chosen day in the calendar, progress on taskbar buttons, and the solid and accent taskbar looks.
 
 ### The administrator prompt
 
-When a change needs an administrator, polkit asks `roof-guard`, which only takes requests from the owner of polkit's name. It waits until the screen is unlocked, then starts `roof-prompt polkit` with the request on its standard input. The prompt runs polkit's helper itself, so what is typed never leaves it.
+When a change needs an administrator, polkit asks the guard, which only takes requests from the owner of polkit's name. It waits until the screen is unlocked, then starts `prompt polkit` with the request on its standard input. The prompt runs polkit's helper itself, so what is typed never leaves it.
 
 The prompt names the app that asked: the nearest process that started the request and belongs to an installed app, or the process itself. It offers the administrators polkit named, with the system administrator only when nobody else may, and opens on the best way each one signs in, as `com.lantharos.SignIn1` lists them. The fingerprint reader listens alongside the password, and an account without a password only confirms.

@@ -80,3 +80,5 @@ Ask(h app, s drive) → (b allowed)
 | `Closed` | The asker left before an answer |
 
 **Don't allow** is what Enter picks. The answer only says what the person chose; the asker keeps it in the permission store.
+
+On the Vulkan compositor Roof's guard serves the same method and errors as `com.lantharos.Roof.DriveAccess` at `/com/lantharos/Roof/DriveAccess`.

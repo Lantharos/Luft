@@ -85,6 +85,8 @@ Kestrel hands the compositor the apps allowed, and the compositor checks them wh
 
 While an app records a window, the taskbar shows that the screen is shared, its menu stops every recording, and Settings lists the app as recording right now. The compositor announces each recording with `MetaDisplay::window-capture-started` and `::window-capture-ended`, and `meta_display_stop_window_capture()` ends one.
 
+On the [Vulkan compositor](/inside/desktop/vulkan-compositor/) the same request goes to `com.lantharos.Roof.WindowCapture`, with errors under `com.lantharos.Roof.WindowCapture.Error`, and Kestrel reports recordings to Roof's guard through `kestrel_window_recordings_v1`.
+
 ## On-screen keyboard layouts
 
 The on-screen keyboard reads its layouts from `kestrel/engine/data/osk-layouts`, one JSON file per XKB layout, named `layout.json` or `layout+variant.json`. A layout the folder lacks falls back to its base layout and then to `us`. Terminals use the `-extended` files, and fields that ask for digits, numbers, phone numbers, email addresses or URLs use `digits`, `number`, `phone`, `email` and `url`. The files started from the Android keyboards in Unicode CLDR 43, the last release that published them, and are edited by hand.

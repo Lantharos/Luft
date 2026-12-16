@@ -58,6 +58,7 @@
     <method name="Key">
       <arg type="t" direction="in"/>
       <arg type="s" direction="in"/>
+      <arg type="u" direction="in"/>
     </method>
     <method name="Stop">
       <arg type="s" direction="in"/>

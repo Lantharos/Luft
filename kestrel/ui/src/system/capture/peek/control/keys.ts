@@ -5,7 +5,7 @@ import { PeekError } from '../errors.js';
 
 export interface Combo {
   readonly modifiers: number[];
-  readonly key: number;
+  readonly keys: number[];
 }
 
 const MODIFIERS: Record<string, number> = {
@@ -33,15 +33,25 @@ function keysym(name: string): number | undefined {
 }
 
 export function parseCombo(combo: string): Combo {
+  if (!combo) throw new PeekError('InvalidArgs', t('peek-error-unknown-key', { key: combo }));
   const parts = combo.split(/\+(?!$)/);
-  const key = keysym(parts.pop()!);
-  if (!combo || key === undefined) throw new PeekError('InvalidArgs', t('peek-error-unknown-key', { key: combo }));
-  const modifiers = parts.map(part => {
+  const modifiers: number[] = [];
+  const keys: number[] = [];
+  parts.forEach((part, index) => {
     const modifier = MODIFIERS[part.toLowerCase()];
-    if (modifier === undefined) throw new PeekError('InvalidArgs', t('peek-error-unknown-modifier', { modifier: part }));
-    return modifier;
+    if (modifier !== undefined && !keys.length) {
+      modifiers.push(modifier);
+      return;
+    }
+    const key = keysym(part);
+    if (key !== undefined) {
+      keys.push(key);
+      return;
+    }
+    if (!keys.length && index < parts.length - 1) throw new PeekError('InvalidArgs', t('peek-error-unknown-modifier', { modifier: part }));
+    throw new PeekError('InvalidArgs', t('peek-error-unknown-key', { key: part }));
   });
-  return { modifiers, key };
+  return { modifiers, keys };
 }
 
 export function textKeys(text: string): number[] {

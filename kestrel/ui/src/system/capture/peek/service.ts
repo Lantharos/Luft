@@ -45,7 +45,7 @@ const PEEK_XML = `<node><interface name="${BUS_NAME}">
     <arg type="i" name="dx" direction="in"/><arg type="i" name="dy" direction="in"/>
   </method>
   <method name="Type"><arg type="t" name="window" direction="in"/><arg type="s" name="text" direction="in"/></method>
-  <method name="Key"><arg type="t" name="window" direction="in"/><arg type="s" name="combo" direction="in"/></method>
+  <method name="Key"><arg type="t" name="window" direction="in"/><arg type="s" name="combo" direction="in"/><arg type="u" name="hold" direction="in"/></method>
   <method name="Stop"><arg type="s" name="handle" direction="in"/></method>
 </interface></node>`;
 
@@ -158,8 +158,8 @@ export class PeekService {
     this.control(invocation, id, [], window => this.injector.type(window, textKeys(text)));
   }
 
-  KeyAsync([id, combo]: [number, string], invocation: Invocation): void {
-    this.control(invocation, id, [], window => this.injector.press(window, parseCombo(combo)));
+  KeyAsync([id, combo, hold]: [number, string, number], invocation: Invocation): void {
+    this.control(invocation, id, [], window => this.injector.press(window, parseCombo(combo), hold));
   }
 
   StopAsync([handle]: [string], invocation: Invocation): void {

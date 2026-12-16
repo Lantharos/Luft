@@ -211,9 +211,15 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
                 .type_text(window.resolve(&peek).await?.id, &text)
                 .await?)
         }
-        Action::Key { window, combo } => {
+        Action::Key {
+            window,
+            combo,
+            hold,
+        } => {
             let peek = connection(window.handle()).await?;
-            Ok(peek.key(window.resolve(&peek).await?.id, &combo).await?)
+            Ok(peek
+                .key(window.resolve(&peek).await?.id, &combo, hold.as_millis())
+                .await?)
         }
     }
 }

@@ -14,6 +14,7 @@ How it works:
   peek click $h 120 40                       click where the picture shows something
   peek type $h 'Hello'
   peek key $h ctrl+s
+  peek key $h alt+tab --hold 2               keep alt held for 2 seconds after pressing tab
   peek stop $h                               close it, or it closes when the program quits
 
 peek run prints a handle, the only thing it writes to standard output. The program runs on a
@@ -149,11 +150,17 @@ pub enum Action {
         text: String,
     },
     /// Press a key or a combination in a window, such as enter, ctrl+s or ctrl+shift+t
+    ///
+    /// Modifiers stay held while the keys after them are pressed in turn, so alt+tab+tab presses tab twice with alt held, and
+    /// a combination of modifiers alone, such as super or super+alt, presses just them.
     Key {
         /// A handle from peek run, a window id, focused, app:ID or title:TEXT
         window: Target,
-        /// Keys joined by +, such as enter, ctrl+s or ctrl+shift+t
+        /// Keys joined by +, such as enter, ctrl+s, alt+tab+tab or super+alt
         combo: String,
+        /// Seconds to keep the modifiers held before releasing them, or the key when there are none, such as for a long press
+        #[arg(long, default_value = "0", value_name = "SECONDS", value_parser = parse_hold)]
+        hold: Hold,
     },
 }
 
@@ -182,6 +189,23 @@ impl Button {
             Self::Right => 3,
         }
     }
+}
+
+#[derive(Clone, Copy)]
+pub struct Hold(u32);
+
+impl Hold {
+    pub fn as_millis(self) -> u32 {
+        self.0
+    }
+}
+
+fn parse_hold(text: &str) -> Result<Hold, String> {
+    text.parse::<f64>()
+        .ok()
+        .filter(|seconds| (0.0..=60.0).contains(seconds))
+        .map(|seconds| Hold((seconds * 1000.0).round() as u32))
+        .ok_or_else(|| "use seconds from 0 to 60, such as 2 or 0.5".into())
 }
 
 fn dimensions(text: &str) -> Option<(u16, u16)> {

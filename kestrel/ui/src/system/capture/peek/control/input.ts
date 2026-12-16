@@ -97,13 +97,24 @@ export class Injector {
     });
   }
 
-  press(target: Meta.Window, { modifiers, key }: Combo): Promise<void> {
-    return this.inject(target, stamp => {
-      for (const modifier of modifiers) this.keyboard.notify_keyval(stamp(), modifier, Clutter.KeyState.PRESSED);
-      this.keyboard.notify_keyval(stamp(), key, Clutter.KeyState.PRESSED);
-      this.keyboard.notify_keyval(stamp(), key, Clutter.KeyState.RELEASED);
-      for (const modifier of [...modifiers].reverse()) this.keyboard.notify_keyval(stamp(), modifier, Clutter.KeyState.RELEASED);
+  press(target: Meta.Window, { modifiers, keys }: Combo, hold: number): Promise<void> {
+    const holdsKey = !modifiers.length;
+    const held = holdsKey ? keys.slice(-1) : modifiers;
+    const tapped = holdsKey ? keys.slice(0, -1) : keys;
+    return this.inject(target, async stamp => {
+      if (!holdsKey) this.pressKeys(stamp, held);
+      for (const key of tapped) {
+        this.keyboard.notify_keyval(stamp(), key, Clutter.KeyState.PRESSED);
+        this.keyboard.notify_keyval(stamp(), key, Clutter.KeyState.RELEASED);
+      }
+      if (holdsKey) this.pressKeys(stamp, held);
+      if (hold) await pause(hold);
+      for (const key of [...held].reverse()) this.keyboard.notify_keyval(stamp(), key, Clutter.KeyState.RELEASED);
     });
+  }
+
+  private pressKeys(stamp: Stamp, keys: number[]): void {
+    for (const key of keys) this.keyboard.notify_keyval(stamp(), key, Clutter.KeyState.PRESSED);
   }
 
   type(target: Meta.Window, keys: number[]): Promise<void> {

@@ -60,6 +60,7 @@ h=$(peek run --wait-window -- cargo run)   # starts it on a hidden display and p
 peek window $h                             # saves a PNG and prints its path
 peek click $h 120 40
 peek type $h 'Hello'
+peek key $h alt+tab --hold 2               # keeps alt held for two seconds after tab
 peek stop $h
 ```
 

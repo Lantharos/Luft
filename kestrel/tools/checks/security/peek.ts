@@ -66,6 +66,9 @@ async function checkHidden() {
   await eventually(async () => await titleOf(first) === `${HIDDEN}: hidden text`, 'the typed text lands in the field');
   require((await peek('key', first, 'ctrl+a')).ok && (await peek('type', first, 'swapped')).ok, 'key sends a combination');
   await eventually(async () => await titleOf(first) === `${HIDDEN}: swapped`, 'ctrl+a selects the text so typing replaces it');
+  require((await peek('key', first, 'x', '--hold', '1')).ok, 'key holds a key down');
+  await eventually(async () => /: swappedx{2,}$/.test(await titleOf(first) ?? ''), 'a held key repeats in the field');
+  const held = await titleOf(first);
 
   require((await peek('click', first, ...at(window, 0.5, 0.8))).ok, 'click opens the menu');
   await eventually(async () => (await windowsOf(first))[0].height > window.height, 'the picture grows to include the open menu');
@@ -78,7 +81,7 @@ async function checkHidden() {
   require(second !== first, 'every launch gets its own handle');
   require((await peek('click', second, ...at(window, 0.5, 0.25))).ok && (await peek('type', second, 'two')).ok, 'the second display takes input');
   await eventually(async () => await titleOf(second) === `${SECOND}: two`, 'input reaches the second program');
-  require(await titleOf(first) === `${HIDDEN}: swapped` && (await windowsOf(second)).length === 1, 'launches stay independent');
+  require(await titleOf(first) === held && (await windowsOf(second)).length === 1, 'launches stay independent');
 
   const [pointerAfterX, pointerAfterY] = global.get_pointer();
   require(global.display.focus_window === focus && pointerAfterX === pointerX && pointerAfterY === pointerY,

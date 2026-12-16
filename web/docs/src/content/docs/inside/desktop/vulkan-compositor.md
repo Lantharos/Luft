@@ -68,6 +68,7 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 - Surfaces with shared-memory and dmabuf buffers, explicit and implicit sync, subsurfaces, viewports, fractional scale and content types.
 - xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further.
 - Pointer, keyboard, touch, and touchpad swipes, pinches and holds. Also cursor shapes, pointer locking, confining, relative motion and warping.
+- Pens on drawing tablets and screens through `zwp_tablet_v2`, with pressure and the eraser end. Apps without it get the pen as a pointer, its tip as the left button.
 - The clipboard and the primary selection, and drag and drop between apps and onto the shell, with copy, move and ask actions.
 - Frame timing through `wp_presentation`, `wp_fifo_v1` and `wp_commit_timing_v1`.
 - Display arrangement through `wlr-output-management`, and each display's place through `xdg-output`.
@@ -128,7 +129,7 @@ These protocols are for the shell's own surfaces:
 - `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting. From version 3 it asks the shell to `reopen` apps whose windows a crash took.
 - `kestrel_color_manager_v1` warms every display to a temperature, at once or over a given time, and says each display's colour mode. The newest manager wins, and the displays go back to neutral when it's gone.
 - `kestrel_display_power_v1` turns the displays off and on, and says when they turn on again because of input.
-- `kestrel_input_mode_v1` says whether touch was the last input, whether the computer is a tablet, and whether a keyboard can be typed on.
+- `kestrel_input_mode_v1` says whether touch was the last input, from version 3 whether a pen was, whether the computer is a tablet, and whether a keyboard can be typed on.
 - `kestrel_shortcut_inhibit_prompter_v1` asks the person before an app takes every shortcut.
 - `kestrel_window_recordings_v1` reports every window recording made by a program other than the capture helper, with the app it belongs to, says when each ends, and stops one when asked.
 

@@ -79,6 +79,7 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 
 - It springs to its new size when its content changes.
 - `onClose` runs when the compositor dismisses it, and it stays on screen until the app removes it, so it can animate out.
+- `side` and `align` pick where it sits against the node, `gap` moves it away and `shift` slides it along.
 - `grab={false}` keeps it from taking the keyboard and pointer.
 
 ## For shells

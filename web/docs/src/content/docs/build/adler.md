@@ -102,4 +102,5 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 - `after` and `every` run timers.
 - Rust code publishes topics through feeds, which scripts read with `feed`, and `post` sends a value back to Rust.
 - From Rust, `installed_apps()` lists the apps shown in menus with their icon name and icon file, `find_app` and `find_icon` look one up, and `data_folders()` gives the folders desktop entries and icons are read from, to watch for apps that come and go.
+- `Image::styled_svg` draws an SVG with an extra style sheet on top of its own, such as one that recolours parts of a symbolic icon by class.
 - Windows of Steam games, whose app id is `steam_app_<id>`, get the game's name and icon from the Steam library. These are saved as a desktop entry so other apps find them too.

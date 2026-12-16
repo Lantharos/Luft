@@ -51,7 +51,7 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 - Turning the displays off puts them to sleep and stops drawing. Pressing a key or button, moving the pointer, scrolling or touching wakes them.
 - When the GPU resets, Kestrel starts over on a new device and every window stays where it was.
 - Touchscreens touch the window under the finger, on the built-in display when there is one.
-- Keys follow the layouts, model and layout options picked in Settings, and change as soon as those do.
+- Keys follow the layouts, model and layout options picked in Settings, and change as soon as those do. Num Lock and Caps Lock stay as they were when the layouts change, and `numlock-state` in `org.gnome.desktop.peripherals.keyboard`, when it's set, turns Num Lock on or off.
   - The shell switches layouts and IBus input methods through `kestrel_input_sources_v1`.
   - While the screen is locked or a password field has the focus, only layouts are offered.
   - Nested, Kestrel reads the keys itself, so layouts switch there too.
@@ -217,6 +217,7 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | `system/notices` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
 | `system/screencast` | Records the screen for the screenshot tool, as [below](#recording) |
 | `system/daylight` | Night light on its schedule, from sunset to sunrise where the computer is or between chosen times, easing between temperatures, and the dark style schedule. Serves `com.lantharos.Settings.NightLight` |
+| `system/tones` | The accent and palettes taken from a wallpaper, shared by the wallpaper part and the login screen |
 | `system/settings`, `system/status` | The settings and system state every part follows, without Adler, so the guard, notices and night light stay small |
 | `system/feeds` | What the Adler parts show from those settings and that state |
 
@@ -230,9 +231,11 @@ It streams the picture from `kestrel-screencast` into GStreamer, trying the same
 
 ### Login screen
 
-Run from greetd as `kestrel roof --greeter`, Roof starts the login screen and the on-screen keyboard. The login screen is the lock screen's look and sign-in for whoever picks their account from the list at the bottom right, or types its name under Another account when accounts are hidden. It shows each account's wallpaper, style and clock from `com.lantharos.Greeter1`, the [login screen settings](/inside/desktop/kestrel/#the-session), offers the installed Wayland sessions, and keeps the power button to ask what it should do.
+Run from greetd as `kestrel roof --greeter`, Roof starts the login screen and the on-screen keyboard. The login screen is the lock screen's look and sign-in for whoever picks their account from the list at the bottom right, or types its name under Another account when accounts are hidden. It shows each account's wallpaper, style and clock from `com.lantharos.Greeter1`, the [login screen settings](/inside/desktop/kestrel/#the-session), cross-fading the frosted wallpaper as people are picked. The accent and palette come from the wallpaper shown, sampled the way the wallpaper part does it, and colour the picked account and the focused field. It offers the installed Wayland sessions, larger text, the screen reader and the other accessibility switches, the computer's own keyboard layouts from `org.freedesktop.locale1`, and only the power actions logind allows. It turns Num Lock on or off as the login screen settings say, through `numlock-state` in `org.gnome.desktop.peripherals.keyboard`, which Kestrel follows, and keeps the power button to ask what it should do. After two minutes without input it goes back to the clock.
 
-Once someone signs in, the login screen remembers their session and way of signing in, asks greetd to start the session with their language, and ends. Kestrel ends when the command it started does, and greetd starts the session.
+Signing in is one conversation with greetd, which allows only one at a time. It opens on the way the person signed in last, or the best one `com.lantharos.SignIn1` lists, and the menu beside it switches to the others: the fingerprint reader, a security key, a smart card, or the recovery key when the password is turned off. While the reader listens, typing switches to the password and keeps what was typed, and when the reader gives up the password takes over. Results from fprintd only change what the prompt shows.
+
+Once someone signs in, the login screen remembers their session and way of signing in, asks greetd to start the session with their language, fades everything but the wallpaper, and ends. Kestrel ends when the command it started does, and greetd starts the session.
 
 ### Colours
 

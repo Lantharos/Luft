@@ -6,6 +6,7 @@ mod portal;
 mod remote;
 mod schemas;
 mod settings;
+mod shortcuts;
 
 use gio::glib;
 use gio::prelude::*;
@@ -14,6 +15,9 @@ use access::AccessPortal;
 use capture::{ScreenCastPortal, ScreenshotPortal};
 use remote::{ClipboardPortal, RemoteDesktopPortal};
 use settings::SettingsPortal;
+use shortcuts::GlobalShortcutsPortal;
+
+static L10N: luft_i18n::Localizer = luft_i18n::localizer!("locales", ["portal"]);
 
 const BUS_NAME: &str = "org.freedesktop.impl.portal.desktop.luft";
 const DO_NOT_QUEUE: u32 = 4;
@@ -35,6 +39,8 @@ fn main() -> anyhow::Result<()> {
     let _remote_desktop = remote_desktop.register()?;
     let screenshot = ScreenshotPortal::new(connection.clone());
     let _screenshot = screenshot.register()?;
+    let global_shortcuts = GlobalShortcutsPortal::new(connection.clone())?;
+    let _global_shortcuts = global_shortcuts.register()?;
     dialogs::register_all(&connection)?;
     own_name(&connection)?;
     glib::MainLoop::new(None, false).run();

@@ -8,7 +8,6 @@ use std::rc::Rc;
 
 use gio::glib::{self, Variant};
 use gio::prelude::*;
-use luft_i18n::Localizer;
 use serde::Serialize;
 
 use super::{answer, roof};
@@ -31,8 +30,6 @@ pub const XML: &str = r#"<node><interface name="org.freedesktop.impl.portal.Prin
     <arg type="u" direction="out"/><arg type="a{sv}" direction="out"/>
   </method>
 </interface></node>"#;
-
-static L10N: Localizer = luft_i18n::localizer!("locales", ["portal"]);
 
 type Prepared = (
     glib::variant::ObjectPath,

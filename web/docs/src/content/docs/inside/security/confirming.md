@@ -32,6 +32,7 @@ At the login screen, greetd's PAM rules start with `pam_kestrel_sign_in.so`, whi
 - A sandboxed app signing with one of your SSH keys, every key included, not only those added with `ssh-add -c`.
 - A program of yours touching a window you opened through Peek, Luft's tool for seeing and using windows. Sandboxed apps can't reach Peek at all. The answer lasts for one request or until the program quits.
 - An app taking over the keyboard shortcuts, except Luft's own apps, recognized by a Wayland window from a program under `/usr/lib/sabine/com.lantharos.*`. X11 windows all arrive through Xwayland's one connection and can name themselves anything, so they're asked every time.
+- An app getting keyboard shortcuts that reach it while you use other apps, through the desktop portal. Each new shortcut is listed with its keys, and the app gets none of them if you don't allow it.
 - Sharing the screen, controlling the computer and capturing input, through the desktop portal, each time unless **Remember my choice** was ticked. For control and input nothing is ticked in advance and Enter picks Cancel. Kestrel keeps one list of who sees the screen or sends input now and who may again; the token the portal hands back works only while its entry is there. [D-Bus interfaces](/build/dbus/#kestrel) has the interface that lists and ends them.
 
 Peek's and the shortcuts prompt keep apps from acting unnoticed; they aren't a wall between your programs, which are all you.

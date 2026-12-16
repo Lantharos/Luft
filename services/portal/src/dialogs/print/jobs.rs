@@ -9,7 +9,8 @@ use gio::prelude::*;
 use luft_i18n::t;
 use rustix::fs::{MemfdFlags, SeekFrom, memfd_create, seek};
 
-use super::{L10N, printers};
+use super::printers;
+use crate::L10N;
 use crate::dialogs::roof;
 use crate::portal::{ENDED, Results, SUCCESS, option};
 

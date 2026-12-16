@@ -44,6 +44,14 @@ impl<S: Dispatch<WlRegistry, GlobalListContents> + 'static> Desk<S> {
         Ok(desk)
     }
 
+    pub fn handle(&self) -> QueueHandle<S> {
+        self.queue.borrow().handle()
+    }
+
+    pub fn flush(&self) {
+        let _ = self.connection.flush();
+    }
+
     fn read(&self) -> bool {
         let mut queue = self.queue.borrow_mut();
         if let Some(guard) = queue.prepare_read()

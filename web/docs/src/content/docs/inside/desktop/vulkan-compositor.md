@@ -192,6 +192,10 @@ The Access portal goes through `com.lantharos.Roof.Access`: only the app in fron
 - **Wallpaper** shows the picture before setting it, unless the app asks not to. The picture is copied to `~/.local/share/backgrounds` and used for light and dark style, where the wallpaper part picks it up.
 - **Print** offers the printers from Settings, with copies, pages, paper, orientation, margins, two-sided and colour. On a printer that prints one side only, two-sided printing by hand prints the odd pages, asks you to turn them over, then prints the even ones.
 
+## Global shortcuts
+
+luft-portal answers the GlobalShortcuts portal by binding each shortcut through `kestrel_shortcut_manager_v1` and sending `Activated` when it's pressed and `Deactivated` when it's let go. An app's preferred shortcuts are only given when no shortcut of Luft's own uses them, no other running app holds them, and they leave typing and editing keys such as Ctrl+C alone; the rest stay unassigned. Before an app gets new shortcuts, `com.lantharos.Roof.Shortcuts`, which the guard serves only to programs outside a sandbox, asks the person, listing each one with its keys. `ConfigureShortcuts` opens a dialog through the same interface where the person picks a shortcut and presses new keys, and the dialog turns down keys that are taken or can't be used. luft-portal sends `ShortcutsChanged` once it's saved. Shortcuts are kept per app in `global-shortcuts` of `com.lantharos.kestrel`, so an app gets the same keys back, and a shortcut the person cleared stays cleared.
+
 ## Portal settings
 
 luft-portal's Settings portal also answers `accent-color` in `org.freedesktop.appearance` from `com.lantharos.Roof.Appearance`, `tablet-mode` and `keyboard-attached` in `com.lantharos.kestrel` from `kestrel_input_mode_v1`, and `serial` in `org.gnome.fontconfig`, which counts changes to `FontconfigTimestamp` on `org.gtk.Settings`. Each sends `SettingChanged` when it changes.

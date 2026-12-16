@@ -1,7 +1,7 @@
 [package]
 name = "luft-portal"
 version = "0.1.0"
-description = "Answers the Settings, ScreenCast, RemoteDesktop, Clipboard, Screenshot, Access, Account, AppChooser, Print, Usb and Wallpaper portals for apps"
+description = "Answers the Settings, ScreenCast, RemoteDesktop, Clipboard, GlobalShortcuts, Screenshot, Access, Account, AppChooser, Print, Usb and Wallpaper portals for apps"
 authors = ["Kristof"]
 license.workspace = true
 edition.workspace = true

@@ -23,6 +23,8 @@ kestrel roof
 
 Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. Either way it listens on the next free `wayland-N` socket and starts the command given to it there.
 
+On the console, `KESTREL_LOG_PLANES=1` makes Kestrel log what each display's planes show whenever that changes: its mode, whether the primary plane shows the composited picture or a window's own buffer, how many overlay planes are in use, the cursor plane and whether the refresh is variable. It also logs which display's cursor plane the pointer is on each time that changes.
+
 Roof builds against Adler checked out beside it:
 
 ```sh
@@ -49,6 +51,7 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
   - While the screen is locked or a password field has the focus, only layouts are offered.
   - Nested, Kestrel reads the keys itself, so layouts switch there too.
 - Ctrl+Alt+F1 to F12 switch consoles. Kestrel gives up its devices as the console changes and takes them back.
+- With `terminate:ctrl_alt_bksp` among the layout options, Ctrl+Alt+Backspace ends Kestrel at once.
 - Variable refresh follows a fullscreen game, unless the window says it shows a photo or video. A window counts as a game when either:
   - it says so through `wp_content_type_v1`, or
   - Steam, Lutris or Heroic started it, or its desktop entry lists it under games.

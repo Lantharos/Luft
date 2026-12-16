@@ -23,7 +23,7 @@ kestrel roof
 
 Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. Either way it listens on the next free `wayland-N` socket, starts the command given to it there, and ends when that command does.
 
-On the console, `KESTREL_LOG_PLANES=1` makes Kestrel log what each display's planes show whenever that changes: its mode, whether the primary plane shows the composited picture or a window's own buffer, how many overlay planes are in use, the cursor plane and whether the refresh is variable. It also logs which display's cursor plane the pointer is on each time that changes.
+On the console, `KESTREL_LOG_PLANES=1` makes Kestrel log what each display's planes show whenever that changes: its mode, whether the primary plane shows the composited picture or a window's own buffer, how many overlay planes are in use, the cursor plane and whether the refresh is variable. It also logs which display's cursor plane the pointer is on each time that changes, how each display's colour is corrected (through its gamma ramp, colour matrix or a shader, the white point, and whether its colour profile calibrates it), and when a display goes to sleep.
 
 Roof builds against Adler checked out beside it:
 
@@ -45,6 +45,8 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 - A fullscreen window whose buffer the display can show as it is goes straight to the screen. Other windows that nothing covers go on overlay planes when a test commit accepts them. While they qualify, their dmabuf feedback offers the plane's formats.
 - The pointer is drawn on the cursor plane, in the `cursor-theme` and `cursor-size` from `org.gnome.desktop.interface` or from the app's own cursor surface, picked for each display's scale. It follows those keys as soon as they change. It goes into the picture when there's no cursor plane, the cursor doesn't fit, or it's enlarged.
 - Shaking the pointer enlarges it for a moment while `shake-to-find-pointer` in `com.lantharos.kestrel` is on, and so does tapping Left Ctrl while `locate-pointer` is on. It eases up over 200 ms to 4× its size, at most 128 pixels and at least 1.5×, holds for 600 ms after the last shake or tap and eases back over 400 ms, without easing when animations are off. App cursors grow with it.
+- Each display's colour profile from colord applies as soon as it's picked, through the display's gamma ramp. Night light warms the white point on top of it, through the gamma ramp, the colour matrix when there's no profile, or a shader when the display has neither, in which case the pointer goes into the picture.
+- Turning the displays off puts them to sleep and stops drawing. Pressing a key or button, moving the pointer, scrolling or touching wakes them.
 - When the GPU resets, Kestrel starts over on a new device and every window stays where it was.
 - Touchscreens touch the window under the finger, on the built-in display when there is one.
 - Keys follow the layouts, model and layout options picked in Settings, and change as soon as those do.
@@ -116,6 +118,8 @@ These protocols are for the shell's own surfaces:
   - Shortcuts can repeat and work on the lock screen.
   - Each press says which output the pointer is on.
 - `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting. From version 3 it asks the shell to `reopen` apps whose windows a crash took.
+- `kestrel_color_manager_v1` warms every display to a temperature, at once or over a given time, and says each display's colour mode. The newest manager wins, and the displays go back to neutral when it's gone.
+- `kestrel_display_power_v1` turns the displays off and on, and says when they turn on again because of input.
 - `kestrel_input_mode_v1` says whether touch was the last input, whether the computer is a tablet, and whether a keyboard can be typed on.
 - `kestrel_shortcut_inhibit_prompter_v1` asks the person before an app takes every shortcut.
 
@@ -182,13 +186,14 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | --- | --- |
 | `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute. `roof --greeter` runs the login screen instead |
 | `desktop/wallpaper` | The wallpaper for light and dark style, and the [accent and palette](#colours) taken from it |
-| `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, and the dialog confirming signing out, restarting or powering off. Reopens apps a crash took |
+| `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, and the dialog confirming signing out, restarting or powering off. A power button press that wakes the displays does nothing else, and brightness is kept for each display and colour mode. Reopens apps a crash took |
 | `desktop/keyboard` | The on-screen keyboard |
 | `security/monument` | The lock screen on every display, and with `--greeter` the login screen |
-| `security/guard` | Dims and locks after the idle time, locks again when the lock screen is gone from a locked session, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, is polkit's agent for the session, and asks for what Luft Keyring and luft-pinentry need through the [prompt interfaces](/inside/desktop/prompts/). It tells USB protection whenever the screen locks or unlocks, and says once when new devices have to wait because it wasn't believed |
+| `security/guard` | Dims at half the idle time, turns the displays off at the idle time and locks after the grace period, turns them off again 30 seconds after the screen locks or when the computer sleeps without locking, locks again when the lock screen is gone from a locked session, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, is polkit's agent for the session, and asks for what Luft Keyring and luft-pinentry need through the [prompt interfaces](/inside/desktop/prompts/). It tells USB protection whenever the screen locks or unlocks, and says once when new devices have to wait because it wasn't believed |
 | `security/prompt` | Dialogs that ask the person, the administrator prompt, the screen picker, the colour picker and whether to send a crash report |
 | `security/auth` | Signing in, shared by the lock screen, the login screen and the administrator prompt |
 | `system/notices` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
+| `system/daylight` | Night light on its schedule, from sunset to sunrise where the computer is or between chosen times, easing between temperatures, and the dark style schedule. Serves `com.lantharos.Settings.NightLight` |
 | `system/settings`, `system/status` | The settings and system state the parts follow |
 
 A crash report names a part as `roof-` and its name, such as `roof-shell`.

@@ -53,7 +53,7 @@ files = ["locales/{lang}/prompt.ftl"]
 [[areas]]
 name = "System notices"
 repo = "Lantharos/Roof"
-files = ["locales/{lang}/system.ftl", "locales/{lang}/guard.ftl"]
+files = ["locales/{lang}/system.ftl", "locales/{lang}/guard.ftl", "locales/{lang}/capture.ftl"]
 
 [[areas]]
 name = "App toolkit"

@@ -83,14 +83,13 @@ impl Backlight {
     }
 
     pub async fn toggle(&mut self) -> zbus::Result<()> {
-        match self.before_off.take() {
-            Some(level) => self.set(level).await,
-            None => {
-                let level = self.level;
-                self.set(0).await?;
-                self.before_off = Some(level);
-                Ok(())
-            }
+        if self.level == 0 {
+            self.set(self.before_off.unwrap_or(self.max)).await
+        } else {
+            let level = self.level;
+            self.set(0).await?;
+            self.before_off = Some(level);
+            Ok(())
         }
     }
 }

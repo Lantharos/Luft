@@ -52,7 +52,11 @@ impl State {
             wwan_airplane = modems_off;
         }
         Self {
-            airplane: blocked(&all) && (!modems.present || modems_off),
+            airplane: if all.is_empty() {
+                modems_off
+            } else {
+                blocked(&all) && (!modems.present || modems_off)
+            },
             hardware: hard_blocked(&all),
             has_airplane: !all.is_empty() || modems.present,
             should_show: !FIXED_CHASSIS.contains(&chassis),

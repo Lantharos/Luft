@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use crate::assuan::{self, Assuan, unescape};
 use crate::cache::Cache;
-use crate::kestrel::{Choice, Entry, Kestrel, Request};
+use crate::roof::{Choice, Entry, Request, Roof};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -87,7 +87,7 @@ fn pick<'a>(chosen: &'a str, default: &'a str) -> &'a str {
 impl Session {
     pub fn handle<R: BufRead, W: Write>(
         &mut self,
-        kestrel: &Kestrel,
+        roof: &Roof,
         assuan: &mut Assuan<R, W>,
         line: &[u8],
     ) -> io::Result<Next> {
@@ -119,18 +119,16 @@ impl Session {
             b"SETKEYINFO" => {
                 self.keyinfo = Some(text()).filter(|info| !info.is_empty() && info != "--clear")
             }
-            b"CLEARPASSPHRASE" => {
-                kestrel.block_on(Cache::new(kestrel.connection(), &text()).clear())
-            }
+            b"CLEARPASSPHRASE" => roof.block_on(Cache::new(roof.connection(), &text()).clear()),
             b"OPTION" => self.option(&text()),
             b"GETINFO" => return self.info(assuan, &text()).map(|()| Next::Continue),
-            b"GETPIN" => return self.get_pin(kestrel, assuan).map(|()| Next::Continue),
+            b"GETPIN" => return self.get_pin(roof, assuan).map(|()| Next::Continue),
             b"CONFIRM" => {
                 return self
-                    .confirm(kestrel, assuan, text().trim() == "--one-button")
+                    .confirm(roof, assuan, text().trim() == "--one-button")
                     .map(|()| Next::Continue);
             }
-            b"MESSAGE" => return self.confirm(kestrel, assuan, true).map(|()| Next::Continue),
+            b"MESSAGE" => return self.confirm(roof, assuan, true).map(|()| Next::Continue),
             b"RESET" => *self = Self::default(),
             b"BYE" => {
                 assuan.ok()?;
@@ -159,7 +157,7 @@ impl Session {
 
     fn info<R: BufRead, W: Write>(&self, assuan: &mut Assuan<R, W>, what: &str) -> io::Result<()> {
         match what.trim() {
-            "flavor" => assuan.data(b"kestrel")?,
+            "flavor" => assuan.data(b"roof")?,
             "version" => assuan.data(VERSION.as_bytes())?,
             "pid" => assuan.data(std::process::id().to_string().as_bytes())?,
             "ttyinfo" => assuan.data(b"- - - - 0/0 -")?,
@@ -174,7 +172,7 @@ impl Session {
 
     fn get_pin<R: BufRead, W: Write>(
         &mut self,
-        kestrel: &Kestrel,
+        roof: &Roof,
         assuan: &mut Assuan<R, W>,
     ) -> io::Result<()> {
         if self.repeat.is_none()
@@ -183,9 +181,7 @@ impl Session {
             && let Some(keygrip) = self.remembers().map(str::to_owned)
         {
             self.tried_cache = true;
-            if let Some(secret) =
-                kestrel.block_on(Cache::new(kestrel.connection(), &keygrip).lookup())
-            {
+            if let Some(secret) = roof.block_on(Cache::new(roof.connection(), &keygrip).lookup()) {
                 assuan.status("PASSWORD_FROM_CACHE")?;
                 assuan.data(&secret)?;
                 return assuan.ok();
@@ -215,7 +211,7 @@ impl Session {
         self.error.clear();
 
         let quality = self.quality;
-        let entry = kestrel.password(&request, self.timeout, |text| {
+        let entry = roof.password(&request, self.timeout, |text| {
             if !quality {
                 return Ok(0);
             }
@@ -227,7 +223,7 @@ impl Session {
         match entry {
             Entry::Entered { secret, remember } => {
                 if let Some(keygrip) = self.remembers().filter(|_| remember) {
-                    kestrel.block_on(Cache::new(kestrel.connection(), keygrip).store(&secret));
+                    roof.block_on(Cache::new(roof.connection(), keygrip).store(&secret));
                 }
                 if self.repeat.is_some() {
                     assuan.status("PIN_REPEATED")?;
@@ -242,7 +238,7 @@ impl Session {
 
     fn confirm<R: BufRead, W: Write>(
         &mut self,
-        kestrel: &Kestrel,
+        roof: &Roof,
         assuan: &mut Assuan<R, W>,
         one_button: bool,
     ) -> io::Result<()> {
@@ -266,7 +262,7 @@ impl Session {
             request.text("alternative", &self.labels.not_ok);
         }
         request.flag("single", one_button);
-        match kestrel.confirm(&request, self.timeout) {
+        match roof.confirm(&request, self.timeout) {
             Choice::Accepted => assuan.ok(),
             Choice::Alternative => assuan.err(assuan::NOT_CONFIRMED, "Not confirmed"),
             Choice::Declined if one_button => assuan.ok(),

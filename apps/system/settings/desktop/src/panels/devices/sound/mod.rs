@@ -1,9 +1,9 @@
 mod card;
 mod custom;
-mod kestrel;
 mod meter;
 mod model;
 mod pulse;
+mod roof;
 mod service;
 
 use luft_app::{Commands, Empty, Events};
@@ -109,8 +109,8 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .with("sound_meter", events, |events, request| {
             service::send(events, Command::Meter(request))
         })
-        .command_async("sound_preview", kestrel::preview)
-        .command_async("sound_play", kestrel::play)
+        .command_async("sound_preview", roof::preview)
+        .command_async("sound_play", roof::play)
         .command_async("sound_custom_choose", custom::choose)
         .command_async("sound_custom_use_set", custom::use_set)
         .command("sound_custom_reset", custom::reset)

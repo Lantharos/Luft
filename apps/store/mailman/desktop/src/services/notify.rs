@@ -22,9 +22,8 @@ const DEFAULT_ACTION: &str = "default";
 const NORMAL_URGENCY: u8 = 1;
 const NEW_MAIL_SOUND: &str = "message-new-email";
 const SENT_SOUND: &str = "message-sent-email";
-const KESTREL: &str = "com.lantharos.Kestrel";
-const SOUNDS_PATH: &str = "/com/lantharos/Kestrel/Sounds";
-const SOUNDS: &str = "com.lantharos.Kestrel.Sounds";
+const SOUNDS_PATH: &str = "/com/lantharos/Roof/Sounds";
+const SOUNDS: &str = "com.lantharos.Roof.Sounds";
 
 struct Activation {
     thread: Option<i64>,
@@ -81,7 +80,7 @@ async fn notify(title: &str, body: &str, sound: Option<&str>) -> Result<u32, Str
 }
 
 async fn play_sent_sound() -> Result<(), String> {
-    Proxy::new(dbus::session().await?, KESTREL, SOUNDS_PATH, SOUNDS)
+    Proxy::new(dbus::session().await?, SOUNDS, SOUNDS_PATH, SOUNDS)
         .await
         .map_err(dbus::failed)?
         .call::<_, _, ()>("Play", &(SENT_SOUND,))

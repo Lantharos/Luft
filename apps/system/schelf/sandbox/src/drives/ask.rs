@@ -8,14 +8,14 @@ use zbus::{Connection, Fd, proxy};
 use crate::L10N;
 use crate::escalate::{Asking, offer_action};
 
-/// Kestrel's prompt asking whether an app may use a drive. Kestrel names the
+/// Roof's prompt asking whether an app may use a drive. Roof names the
 /// app by the sandbox of the process it's handed and the drive by what UDisks
 /// says of it, never by anything the asker chooses.
 #[introspect]
 #[proxy(
-    interface = "com.lantharos.Kestrel.DriveAccess",
-    default_service = "com.lantharos.Kestrel",
-    default_path = "/com/lantharos/Kestrel/DriveAccess"
+    interface = "com.lantharos.Roof.DriveAccess",
+    default_service = "com.lantharos.Roof",
+    default_path = "/com/lantharos/Roof/DriveAccess"
 )]
 trait DriveAccess {
     fn ask(&self, app: Fd<'_>, drive: &str) -> zbus::Result<bool>;
@@ -25,7 +25,7 @@ trait DriveAccess {
 pub enum Asked {
     Allowed,
     Refused,
-    /// Kestrel didn't ask: the app wasn't in front, the screen was locked or
+    /// Roof didn't ask: the app wasn't in front, the screen was locked or
     /// another prompt was open. A later look may ask again.
     NotNow,
 }

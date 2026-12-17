@@ -12,7 +12,6 @@ gcc
 gcc-c++
 gettext
 git-core
-gjs-devel
 glslc
 glycin-devel
 gsettings-desktop-schemas-devel
@@ -25,12 +24,15 @@ json-glib-devel
 libdrm-devel
 libgudev-devel
 libicu-devel
+libinput-devel
+libseat-devel
 libseccomp-devel
 libsecret-devel
 libsoup3-devel
 librsvg2-devel
 libxkbcommon-devel
 libxml2-devel
+mesa-libgbm-devel
 meson
 NetworkManager-libnm-devel
 ninja-build

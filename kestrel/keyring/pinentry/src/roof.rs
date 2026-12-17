@@ -9,9 +9,9 @@ use zbus::Connection;
 use zbus::{Fd, OwnedVariant, Variant};
 use zeroize::Zeroizing;
 
-const NAME: &str = "com.lantharos.Kestrel";
-const PATH: &str = "/com/lantharos/Kestrel/Pinentry";
-const INTERFACE: &str = "com.lantharos.Kestrel.Pinentry";
+const NAME: &str = "com.lantharos.Roof";
+const PATH: &str = "/com/lantharos/Roof/Pinentry";
+const INTERFACE: &str = "com.lantharos.Roof.Pinentry";
 const HANDLE: &str = "pinentry";
 
 const CHOSEN: u32 = 0;
@@ -69,12 +69,12 @@ enum Reply<T> {
     TimedOut,
 }
 
-pub struct Kestrel {
+pub struct Roof {
     runtime: Runtime,
     connection: Connection,
 }
 
-impl Kestrel {
+impl Roof {
     pub fn connect() -> Option<Self> {
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(1)
@@ -223,7 +223,7 @@ async fn ask<T>(
     };
     answer.map_or_else(
         |error| {
-            eprintln!("Kestrel couldn't ask: {error}");
+            eprintln!("Roof couldn't ask: {error}");
             Reply::Failed
         },
         Reply::Answered,
@@ -244,7 +244,7 @@ fn read_frame(channel: &mut impl BufRead) -> io::Result<Option<(u8, Zeroizing<Ve
         .ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::InvalidData,
-                "Kestrel sent a frame without a length",
+                "Roof sent a frame without a length",
             )
         })?;
     let mut payload = Zeroizing::new(vec![0; length]);

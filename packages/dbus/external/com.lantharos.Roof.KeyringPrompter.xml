@@ -1,0 +1,19 @@
+<node>
+  <interface name="com.lantharos.Roof.KeyringPrompter">
+    <method name="Access">
+      <arg name="handle" type="s" direction="in"/>
+      <arg name="request" type="a{sv}" direction="in"/>
+      <arg type="u" direction="out"/>
+      <arg type="a{sv}" direction="out"/>
+    </method>
+    <method name="Password">
+      <arg name="handle" type="s" direction="in"/>
+      <arg name="request" type="a{sv}" direction="in"/>
+      <arg name="secret" type="h" direction="in"/>
+      <arg type="u" direction="out"/>
+    </method>
+    <method name="Close">
+      <arg name="handle" type="s" direction="in"/>
+    </method>
+  </interface>
+</node>

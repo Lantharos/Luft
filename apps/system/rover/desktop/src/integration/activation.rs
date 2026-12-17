@@ -7,9 +7,9 @@ const TOKEN: &str = "XDG_ACTIVATION_TOKEN";
 
 #[introspect]
 #[proxy(
-    interface = "com.lantharos.Kestrel.Activation",
-    default_service = "com.lantharos.Kestrel",
-    default_path = "/com/lantharos/Kestrel/Activation"
+    interface = "com.lantharos.Roof.Activation",
+    default_service = "com.lantharos.Roof",
+    default_path = "/com/lantharos/Roof/Activation"
 )]
 trait Activation {
     fn token(&self, pid: u32) -> zbus::Result<String>;

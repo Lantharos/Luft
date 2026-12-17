@@ -147,7 +147,7 @@ def main():
     open(prompts, "w").close()
     script([])
     prompter = subprocess.Popen([sys.executable, os.path.join(HERE, "prompter.py"), plan, prompts])
-    subprocess.run(["gdbus", "wait", "--session", "--timeout", "20", "com.lantharos.Kestrel"], check=False)
+    subprocess.run(["gdbus", "wait", "--session", "--timeout", "20", "com.lantharos.Roof"], check=False)
     if scenario == "startup changed":
         script([PASSWORD])
     elif scenario == "fingerprint with a PIN":
@@ -181,7 +181,7 @@ def main():
         check(wait_for("TpmSealed", True), "the keyring is sealed again for the new startup state")
     elif scenario == "choosing a PIN":
         script(["2468"])
-        check(as_settings("SetPin", "(b)", (True,)) == "(True,)", "Settings sets a PIN through Kestrel's prompt")
+        check(as_settings("SetPin", "(b)", (True,)) == "(True,)", "Settings sets a PIN through Roof's prompt")
         check(wait_for("Pin", True), "the keyring needs the PIN after a fingerprint")
     elif scenario == "fingerprint with a PIN":
         pins = [request for request in asked if request.get("label") == "PIN"]

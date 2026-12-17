@@ -5,12 +5,14 @@
 	import { commands } from '#lib/bindings.js';
 	import { percent } from '#lib/format.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
+	import AppSounds from './AppSounds.svelte';
 
 	interface Props {
 		oncustomize: () => void;
 	}
 
 	let { oncustomize }: Props = $props();
+	let editingApps = $state(false);
 
 	type Kinds = {
 		notifications: boolean;
@@ -57,6 +59,11 @@
 				<Switch label={t(kind.title)} checked={kinds.values[kind.key] ?? kind.key !== 'keyboard'} onchange={(checked) => kinds.set(kind.key, checked)} />
 			</Row>
 		{/each}
+		<Row title={t('settings-sound-apps')} disabled={kinds.values.notifications === false} onclick={() => (editingApps = true)} />
 		<Row title={t('settings-sound-custom')} description={replaced ? t('settings-sound-custom-count', { count: replaced }) : t('settings-sound-custom-description')} onclick={oncustomize} />
 	{/if}
 </Section>
+
+{#if editingApps}
+	<AppSounds onclose={() => (editingApps = false)} />
+{/if}

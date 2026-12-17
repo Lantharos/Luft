@@ -18,7 +18,7 @@ pub const NAME: &str = "com.lantharos.UsbProtection1";
 pub const PATH: &str = "/com/lantharos/UsbProtection1";
 const CONFIGURE: &str = "com.lantharos.usb-protection.configure";
 const SHELLS: [&str; 2] = ["kestrel.service", "kestrel-setup.service"];
-const KESTREL: &str = "/usr/bin/kestrel";
+const GUARD: &str = "/usr/libexec/roof/guard";
 
 pub struct UsbProtection {
     protection: Arc<Mutex<Protection>>,
@@ -159,12 +159,12 @@ impl UsbProtection {
             .filter(|unit| SHELLS.contains(&unit.name.as_str()))
             .ok_or_else(Error::not_authorized)?;
         if !locked
-            && luft_identity::caller::luft_program(connection, &header, &[KESTREL])
+            && luft_identity::caller::luft_program(connection, &header, &[GUARD])
                 .await
                 .is_none()
         {
             eprintln!(
-                "Refused to count {} as unlocked: the caller in it isn't {KESTREL} from the system image",
+                "Refused to count {} as unlocked: the caller in it isn't {GUARD} from the system image",
                 shell.name
             );
             return Err(Error::not_authorized());

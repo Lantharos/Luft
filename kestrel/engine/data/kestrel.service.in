@@ -16,7 +16,7 @@ AssertEnvironment=XDG_SESSION_TYPE=wayland
 Slice=session.slice
 Type=notify
 NotifyAccess=all
-ExecStart=@libexecdir@/kestrel-wrapper @bindir@/kestrel
+ExecStart=@libexecdir@/kestrel-wrapper @bindir@/kestrel --native @bindir@/kestrel-session --desktop
 Environment=GSETTINGS_SCHEMA_DIR=@schemadir@
 UnsetEnvironment=@unsafe_environment@
 # unset some environment variables that were set by the shell and won't work now that the shell is gone

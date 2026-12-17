@@ -14,10 +14,10 @@ import type { Options } from '../selection/selection.js';
 import { currentWallpaper } from '../wallpapers.js';
 
 export type GlassKey = 'taskbar' | 'surfaces' | 'windows' | 'see-through' | 'widgets';
-type Style = 'luca' | 'maris' | 'niko' | 'rina';
+type Style = 'luca' | 'maris' | 'rina';
 
-const STYLES: Style[] = ['luca', 'maris', 'niko', 'rina'];
-const NAMES: Record<Style, string> = { luca: 'customise-glass-luca', maris: 'customise-glass-maris', niko: 'customise-glass-niko', rina: 'customise-glass-rina' };
+const STYLES: Style[] = ['luca', 'maris', 'rina'];
+const NAMES: Record<Style, string> = { luca: 'customise-glass-luca', maris: 'customise-glass-maris', rina: 'customise-glass-rina' };
 const TILE = { ...SCREEN, cover: true };
 
 interface Tile {

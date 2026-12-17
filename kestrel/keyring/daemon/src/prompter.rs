@@ -8,9 +8,9 @@ use zbus::Connection;
 use zbus::{Fd, OwnedVariant, Variant};
 use zeroize::Zeroizing;
 
-const NAME: &str = "com.lantharos.Kestrel";
-const PATH: &str = "/com/lantharos/Kestrel/KeyringPrompter";
-const INTERFACE: &str = "com.lantharos.Kestrel.KeyringPrompter";
+const NAME: &str = "com.lantharos.Roof";
+const PATH: &str = "/com/lantharos/Roof/KeyringPrompter";
+const INTERFACE: &str = "com.lantharos.Roof.KeyringPrompter";
 
 const PATIENCE: std::time::Duration = std::time::Duration::from_secs(60);
 const CHOSEN: u32 = 0;
@@ -116,7 +116,7 @@ impl Prompter {
         {
             return true;
         }
-        eprintln!("Kestrel isn't there to ask");
+        eprintln!("Roof isn't there to ask");
         false
     }
 
@@ -175,7 +175,7 @@ impl Prompter {
             .await;
         drop(writer);
         let reply = reply
-            .inspect_err(|error| eprintln!("Kestrel couldn't ask for a password: {error}"))
+            .inspect_err(|error| eprintln!("Roof couldn't ask for a password: {error}"))
             .ok()?;
         let response = reply.body().deserialize::<u32>().ok()?;
         if response != CHOSEN {

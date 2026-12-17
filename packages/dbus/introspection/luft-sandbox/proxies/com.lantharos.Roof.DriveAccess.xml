@@ -1,5 +1,5 @@
 <node>
-  <interface name="com.lantharos.Kestrel.DriveAccess">
+  <interface name="com.lantharos.Roof.DriveAccess">
     <method name="Ask">
       <arg type="h" direction="in"/>
       <arg type="s" direction="in"/>

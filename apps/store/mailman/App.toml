@@ -29,7 +29,7 @@ provider = "schelf"
 
 [sandbox]
 network = true
-talk = ["com.lantharos.Keyring1", "com.lantharos.Kestrel@/com/lantharos/Kestrel/Appearance", "com.lantharos.Kestrel@/com/lantharos/Kestrel/Sounds"]
+talk = ["com.lantharos.Keyring1", "com.lantharos.Roof.Appearance@/com/lantharos/Roof/Appearance", "com.lantharos.Roof.Sounds@/com/lantharos/Roof/Sounds"]
 
 [bindings]
 path = "src/lib/bindings.ts"

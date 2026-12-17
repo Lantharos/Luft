@@ -1,17 +1,9 @@
 part = "kestrel"
 sources = [
-    "kestrel/compositor",
     "kestrel/tools/unicode",
-    "kestrel/ui",
+    "kestrel/ui/src/surfaces/emoji/catalog/kaomoji.ts",
     "packages/extension-api",
     "packages/identity/unsafe.list",
-    "packages/web/network/bridge/signal.ts",
-    "packages/i18n/tools",
-    "packages/web/motion",
-    "packages/web/settings-catalogue",
-    "packages/web/settings-pages",
-    "apps/system/settings/locales",
-    "packages/web/ui/src/taskbar",
 ]
 
 [enable]

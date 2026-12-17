@@ -3,7 +3,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
-use luft_software::apps::appimage::talk_target;
+use luft_software::apps::appimage::{given_to_every_app, talk_target};
 
 use super::folder::Folder;
 use super::{BWRAP, fds};
@@ -20,17 +20,23 @@ pub const TALK: [&str; 4] = [
     "org.kde.StatusNotifierWatcher",
 ];
 
-/// The parts of Kestrel every app may use: its palette, so it looks like
-/// the desktop, the Send sheet, which takes files the app hands over and
-/// asks people where they go, playing a sound of the sound theme, and
-/// asking once to record windows, which the person answers.
-const KESTREL: &str = "com.lantharos.Kestrel";
-const PALETTE_PATH: &str = "/com/lantharos/Kestrel/Appearance";
+const APPEARANCE: &str = "com.lantharos.Roof.Appearance";
+const PALETTE_PATH: &str = "/com/lantharos/Roof/Appearance";
 const PALETTE_CALLS: [&str; 2] = ["Get", "GetAll"];
-const SEND: &str = "com.lantharos.Kestrel.Share.Send@/com/lantharos/Kestrel/Share";
-const PLAY_SOUND: &str = "com.lantharos.Kestrel.Sounds.Play@/com/lantharos/Kestrel/Sounds";
-const REQUEST_WINDOW_CAPTURE: &str =
-    "com.lantharos.Kestrel.WindowCapture.RequestAccess@/com/lantharos/Kestrel/WindowCapture";
+const CALLS: [(&str, &str); 3] = [
+    (
+        "com.lantharos.Kestrel",
+        "com.lantharos.Kestrel.Share.Send@/com/lantharos/Kestrel/Share",
+    ),
+    (
+        "com.lantharos.Roof.Sounds",
+        "com.lantharos.Roof.Sounds.Play@/com/lantharos/Roof/Sounds",
+    ),
+    (
+        "com.lantharos.Roof",
+        "com.lantharos.Roof.WindowCapture.RequestAccess@/com/lantharos/Roof/WindowCapture",
+    ),
+];
 
 /// The app's filtered view of the session bus. The proxy runs in a sandbox
 /// of its own that carries the app's sandbox info, so services that look at
@@ -61,22 +67,24 @@ fn rules(id: &str, talk: &[String], own: &[String]) -> Vec<String> {
     ];
     rules.extend(own.iter().map(|name| format!("--own={name}")));
     rules.extend(TALK.iter().map(|name| format!("--talk={name}")));
-    rules.extend(talk.iter().flat_map(|entry| match talk_target(entry) {
-        (name, None) => vec![format!("--talk={name}")],
-        (name, Some(path)) => vec![
-            format!("--call={name}=*@{path}"),
-            format!("--broadcast={name}=*@{path}"),
-        ],
-    }));
+    rules.extend(
+        talk.iter()
+            .filter(|entry| !given_to_every_app(entry))
+            .flat_map(|entry| match talk_target(entry) {
+                (name, None) => vec![format!("--talk={name}")],
+                (name, Some(path)) => vec![
+                    format!("--call={name}=*@{path}"),
+                    format!("--broadcast={name}=*@{path}"),
+                ],
+            }),
+    );
     rules.extend(PALETTE_CALLS.iter().map(|method| {
-        format!("--call={KESTREL}=org.freedesktop.DBus.Properties.{method}@{PALETTE_PATH}")
+        format!("--call={APPEARANCE}=org.freedesktop.DBus.Properties.{method}@{PALETTE_PATH}")
     }));
     rules.push(format!(
-        "--broadcast={KESTREL}=org.freedesktop.DBus.Properties.PropertiesChanged@{PALETTE_PATH}"
+        "--broadcast={APPEARANCE}=org.freedesktop.DBus.Properties.PropertiesChanged@{PALETTE_PATH}"
     ));
-    rules.extend(
-        [SEND, PLAY_SOUND, REQUEST_WINDOW_CAPTURE].map(|call| format!("--call={KESTREL}={call}")),
-    );
+    rules.extend(CALLS.map(|(name, call)| format!("--call={name}={call}")));
     rules
 }
 

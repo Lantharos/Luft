@@ -127,14 +127,6 @@ leave_greetd_config_to_the_greeter() {
   rm -f /etc/greetd/config.toml
 }
 
-check_typelibs() {
-  local namespace missing=()
-  while read -r namespace; do
-    compgen -G "/usr/lib*/*/$namespace-*.typelib" >/dev/null || missing+=("$namespace")
-  done <"$(dirname "$0")/../typelibs.txt"
-  ((${#missing[@]} == 0)) || { echo "Kestrel imports missing typelibs: ${missing[*]}" >&2; exit 1; }
-}
-
 clean_build_state() {
   rm -rf /tmp/* /run/cups /run/dnf /run/openvpn-client /run/openvpn-server /run/selinux-policy \
     /var/log/dnf5.log* /var/lib/dnf /var/cache/ibus /var/cache/ldconfig /var/cache/libX11 /var/cache/swcatalog
@@ -153,7 +145,6 @@ write_release_facts
 enable_units
 keep_usr_local_in_var
 configure_security
-check_typelibs
 check_sabine_apps
 write_default_apps
 leave_out_other_languages

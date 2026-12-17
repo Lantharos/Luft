@@ -1,0 +1,9 @@
+<node>
+  <interface name="com.lantharos.Roof.DriveAccess">
+    <method name="Ask">
+      <arg name="app" type="h" direction="in"/>
+      <arg name="drive" type="s" direction="in"/>
+      <arg type="b" direction="out"/>
+    </method>
+  </interface>
+</node>

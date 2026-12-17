@@ -1,0 +1,18 @@
+<node>
+  <interface name="com.lantharos.Roof.Memory">
+    <method name="RunningLow">
+      <arg name="unit" type="s" direction="in"/>
+      <arg name="app" type="s" direction="in"/>
+      <arg name="name" type="s" direction="in"/>
+      <arg name="bytes" type="t" direction="in"/>
+      <arg name="growing" type="b" direction="in"/>
+    </method>
+    <method name="Closed">
+      <arg name="unit" type="s" direction="in"/>
+      <arg name="app" type="s" direction="in"/>
+      <arg name="name" type="s" direction="in"/>
+      <arg name="bytes" type="t" direction="in"/>
+    </method>
+    <property name="Windows" type="a(usssbb)" access="read"/>
+  </interface>
+</node>

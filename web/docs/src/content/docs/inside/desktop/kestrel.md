@@ -5,22 +5,25 @@ sidebar:
   order: 7
 ---
 
-Kestrel is Luft's desktop and login screen. [Building Luft](/inside/building/#kestrel) builds it and runs it in a window, and [The compositor](/inside/desktop/compositor/) covers the Mutter it runs on.
+[Kestrel](/inside/desktop/vulkan-compositor/) is Luft’s Wayland compositor. Roof draws the desktop, lock screen and login screen with Adler. [Building Luft](/inside/building/#kestrel) covers running them in a window.
 
 ## The session
 
-The login screen starts `kestrel-session`, which runs `kestrel-session.target` and Kestrel's own session manager in place of gnome-session. When setup is still pending, `kestrel-setup.target` runs Install Luft alone over the blurred wallpaper first.
+greetd starts `kestrel-greeter` on a private bus. Kestrel takes the seat and starts `roof --greeter`, which runs Monument and the on-screen keyboard. After authentication, greetd starts `kestrel-session` as the signed-in user.
+
+When setup is pending, `kestrel-setup.target` runs Install Luft with the wallpaper, keyboard and permission prompts. Closing Install Luft ends the setup session. A normal sign-in starts `kestrel-session.target`. Kestrel passes the display addresses to the session, which imports them into systemd and D-Bus before launching Roof.
 
 | Service | Role |
 | --- | --- |
 | `kestrel-session-manager` | `org.gnome.SessionManager` for apps and the shell: inhibitors, registered apps, logging out, restarting and shutting down once Kestrel has asked, idle presence, and `org.freedesktop.ScreenSaver` for players and browsers |
-| `kestrel-settings` | The settings service, started before the shell |
+| `kestrel-settings` | Starts after the compositor and watches its health and memory pressure |
 | `kestrel-search` | Indexes the names and text of files in your home folder for Gust, at idle priority |
-| `kestrel-portal` | The portal backend for email, printing, accounts, app choosers, launchers, USB devices, wallpapers and lockdown; its dialogs open in Kestrel |
+| `luft-portal` | Settings, shortcuts, inhibitors, screen sharing, screenshots, remote desktop and app dialogs |
+| `kestrel-portal` | Email, dynamic launchers and lockdown |
 | `kestrel-greeter-service` | `com.lantharos.Greeter1` on the system bus, the login screen's settings |
 | `kestrel-authenticate` | Checks lock screen passwords, fingerprints, security keys and smart cards through the `kestrel-unlock` PAM rules ([Security keys and smart cards](/inside/security/sign-in/)) |
 | `kestrel-watchdog` | Restarts the computer when the GPU is stuck ([When Luft can't start](/inside/system/recovery/#hung-graphics)) |
-| `kestrel-wallpaper` | Plays live wallpapers |
+| Roof’s `wallpaper` | Draws still and live wallpapers and publishes the desktop palette |
 
 At shutdown, registered apps get a second to answer and then 5 seconds to close. Sandboxed apps can't change the session's environment, put the computer to sleep or end the session without asking, and only the app that took an inhibitor can give it up.
 
@@ -45,11 +48,9 @@ Kestrel notes where every window is in `$XDG_RUNTIME_DIR/kestrel/DISPLAY/windows
 
 ## Bringing apps back
 
-Every update needs a restart, so Kestrel keeps a record of what was open in `~/.local/state/kestrel/session.json`, readable only by the account: which apps were open and, for each window, its workspace, display, geometry, state, stacking order and focus. It holds no titles or contents. Kestrel rewrites it half a second after windows change, so a power cut still leaves a recent one.
+When you confirm sign-out or restart, Roof asks Kestrel to save open apps and window positions in `~/.local/state/kestrel/session/windows.json`. Kestrel clears window titles and process IDs before writing the file. It reads the file once at the next sign-in.
 
-At the next sign-in, the apps come back after a restart to install an update and after the session ended without warning. After an ordinary sign-out, restart or power off they only come back with `reopen-apps` in `com.lantharos.kestrel` on, which Settings shows under Apps. Nothing opens before the session is unlocked. Kestrel starts each app once through its launcher, a little apart, and places its windows in the order the app opens them, Wayland windows before they first show. A window whose display is gone opens on the main one. Apps that open by themselves at sign-in aren't started again, and the windows are stacked as they were within half a minute unless you've started using another one.
-
-Apps bring back what their windows showed through Sabine. [Writing a Luft app](/build/writing-apps/#bringing-windows-back) has the contract.
+An update restart brings the apps back. For an ordinary sign-out or restart, turn on `reopen-apps` in `com.lantharos.kestrel` to reopen them. Kestrel skips apps set to start automatically and places returning windows as they appear.
 
 ## peek
 
@@ -79,13 +80,12 @@ A game clipper records the game's window, not the whole screen, and shows a shor
 | `ext_image_copy_capture_manager_v1` | 1 | Frames of the window copied into the app's own buffers: DMA-BUFs on the main graphics device or shared memory, in `ARGB8888` or `XRGB8888`, with the pointer drawn in when the app asks for `paint_cursors`. Frames hold only the window's own picture, without the desktop's rounded corners, outline or shadow, and for an X11 window only its client area, without the title bar Kestrel draws around it. `ready` comes once the graphics card has finished drawing the frame, so the app can read it straight away. A frame fails with `buffer_constraints` only when the buffer doesn't match the latest constraints, and with `unknown` when drawing it failed, in which case the app can try again. A session for a window that hasn't drawn anything yet sends its constraints once it has. After the first frame, a frame waits until the window changes. The session stops when the window closes. Cursor sessions aren't offered |
 | `zwlr_layer_shell_v1` | 5 | The overlay layer only. An overlay sits above every window, full-screen ones included, on the output it names or the primary one, placed by its anchors and margins, with its subsurfaces. It never takes keyboard focus and the pointer goes through it to the window below, whatever its keyboard interactivity or input region say. Asking for another layer, or for a popup, is a protocol error |
 
-Sandboxed apps see none of these globals unless they may record windows: either they declared `windows = "capture"` in `[sandbox]` and the person agreed when installing, or the person allowed it when the app called `RequestAccess()` on `com.lantharos.Kestrel.WindowCapture`. That shows "Allow *app* to see your windows?" once. Allowing writes `yes` to the `window-capture` table of the permission store, under the app ID the sandbox gives the app, never one the app names. Declining refuses the app until it restarts. Programs outside a sandbox see the globals without asking, as they can already read the screen.
+Sandboxed apps see none of these globals unless they may record windows: either they declared `windows = "capture"` in `[sandbox]` and the person agreed when installing, or the person allowed it when the app called `RequestAccess()` on `com.lantharos.Roof.WindowCapture`. That shows "Allow *app* to see your windows?" once. Allowing writes `yes` to the `window-capture` table of the permission store, under the app ID the sandbox gives the app, never one the app names. Declining refuses the app until it restarts. Programs outside a sandbox see the globals without asking, as they can already read the screen.
 
-Kestrel hands the compositor the apps allowed, and the compositor checks them when a client binds a global, when it starts a recording and when it asks for an overlay. A client sees new globals only in a registry it creates after the permission arrives, so an app that just got it creates a new `wl_registry`. Taking the permission away in Settings, under Privacy and security → Screen and input sharing, stops the app's recordings and keeps it from starting new ones.
+Kestrel checks the app’s permission when a client binds a global, when it starts a recording and when it asks for an overlay. A client sees new globals only in a registry it creates after the permission arrives, so an app that just got it creates a new `wl_registry`. Taking the permission away in Settings, under Privacy and security → Screen and input sharing, stops the app's recordings and keeps it from starting new ones.
 
-While an app records a window, the taskbar shows that the screen is shared, its menu stops every recording, and Settings lists the app as recording right now. The compositor announces each recording with `MetaDisplay::window-capture-started` and `::window-capture-ended`, and `meta_display_stop_window_capture()` ends one.
+While an app records a window, the taskbar shows that the screen is shared, its menu stops every recording, and Settings lists the app as recording right now. Kestrel reports recordings to Roof’s guard through `kestrel_window_recordings_v1`.
 
-On the [Vulkan compositor](/inside/desktop/vulkan-compositor/) the same request goes to `com.lantharos.Roof.WindowCapture`, with errors under `com.lantharos.Roof.WindowCapture.Error`, and Kestrel reports recordings to Roof's guard through `kestrel_window_recordings_v1`.
 
 ## On-screen keyboard layouts
 

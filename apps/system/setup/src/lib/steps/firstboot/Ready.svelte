@@ -28,7 +28,7 @@
 		try {
 			await commands.installerFinishFirstBoot(WAIT_FOR_PERSON);
 			if (setup.secureBootCode) await commands.sessionRestart(WAIT_FOR_PERSON);
-			else if (!(await commands.sessionFinish())) await appWindow.close();
+			else await appWindow.close();
 		} catch (error) {
 			problem = String(error);
 			busy = false;

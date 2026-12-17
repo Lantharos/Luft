@@ -153,7 +153,7 @@ def run(root):
         )
     )
     wait_for_name("org.freedesktop.impl.portal.PermissionStore")
-    wait_for_name("com.lantharos.Kestrel")
+    wait_for_name("com.lantharos.Roof")
     for _ in range(100):
         if os.path.exists(socket):
             break

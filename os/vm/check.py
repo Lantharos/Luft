@@ -184,6 +184,7 @@ def session(check: Check, _: argparse.Namespace):
     check.wait_for_greeter()
     check.secure_boot()
     check.sign_in()
+    capture_permissions(check)
     check.open_settings()
     check.collect()
 
@@ -194,6 +195,25 @@ REFUSALS = "Refused a caller|Refused to count|Couldn't tell USB protection"
 
 def as_user(command: str) -> str:
     return f"systemd-run --user --machine={USER}@ --wait --pipe --quiet {command}"
+
+
+def capture_permissions(check: Check):
+    runtime = f"/run/user/{check.output(f'id -u {USER}')}"
+    sandbox = (
+        "bwrap --die-with-parent --ro-bind /usr /usr --symlink usr/lib64 /lib64 "
+        f"--proc /proc --dev /dev --bind {runtime} {runtime} --chdir / "
+        "--ro-bind-data 0 /.flatpak-info /usr/bin/gdbus call --session"
+    )
+    for part, method, arguments, error in (
+        ("Peek", "List", "''", "com.lantharos.Roof.Peek.Error.Denied"),
+        ("Screencast", "Screencast", "capture '{}'", "org.freedesktop.DBus.Error.AccessDenied"),
+    ):
+        name = f"com.lantharos.Roof.{part}"
+        command = f"{sandbox} --dest {name} --object-path /com/lantharos/Roof/{part} --method {name}.{method} {arguments}"
+        status, reply = check.shell(f"printf '[Application]\\nname=com.example.viewer\\n' | {as_user(command)}")
+        if not status or f"GDBus.Error:{error}:" not in reply:
+            raise MachineError(f"{name} did not refuse the sandboxed viewer as expected: {reply}")
+    check.log("Roof refused sandboxed access to windows and screen recording")
 
 
 def refusals(check: Check, since: str) -> str:

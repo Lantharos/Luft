@@ -62,7 +62,7 @@ const POWER_OPTIONS: Prompt = Prompt {
 #[introspect]
 #[proxy(
     interface = "org.gnome.SessionManager.EndSessionDialog",
-    default_service = "org.gnome.Shell",
+    default_service = "com.lantharos.Roof.Session",
     default_path = "/org/gnome/SessionManager/EndSessionDialog"
 )]
 trait Dialog {

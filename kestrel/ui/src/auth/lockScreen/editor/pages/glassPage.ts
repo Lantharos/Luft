@@ -21,7 +21,6 @@ const NAMES: Record<Material, string> = {
   fluted: 'lock-editor-fluted',
   luca: 'lock-editor-luca',
   maris: 'lock-editor-maris',
-  niko: 'lock-editor-niko',
   rina: 'lock-editor-rina',
   clear: 'lock-editor-clear',
 };

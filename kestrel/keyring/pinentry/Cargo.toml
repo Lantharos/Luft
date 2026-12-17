@@ -1,6 +1,6 @@
 [package]
 name = "luft-pinentry"
-description = "Asks for GnuPG passphrases and PINs through Kestrel"
+description = "Asks for GnuPG passphrases and PINs through Roof"
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true

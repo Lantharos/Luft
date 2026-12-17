@@ -47,7 +47,7 @@ The play button next to each kind plays it once, so you can hear it before choos
 - Notification sounds also stay quiet while a game is fullscreen or while you share your screen.
 - The lock screen only plays errors, such as a wrong password.
 - When an app such as Discord plays its own sound as a notification arrives, Luft's stays quiet so you don't hear two. A call or music the app was already playing doesn't count.
-- Each app's notifications can play something else: on the app's page in Schelf, under Notifications, set **Sound** to **Luft's sound**, **The app's own** or **None**.
+- In **Settings → Sound → System sounds → Notification sounds by app**, choose **Automatic**, **Luft’s sound**, **The app’s own** or **None** for each app. You can also change this on the app's page in Schelf under **Notifications**.
 
 ## Using your own sounds
 
@@ -107,4 +107,4 @@ The last one saves a full report of the sound hardware and says where it put it.
 
 ## For apps
 
-Luft's sounds are a standard sound theme named `luft`, so apps that play theme sounds use them. Apps choose a notification's sound with the `sound-name`, `sound-file` and `suppress-sound` hints, or the `sound` option of the notification portal. An app that plays its own sound should send `suppress-sound`; otherwise Luft waits a moment before its sound and skips it when the app starts playing in the meantime. Any app, sandboxed or not, can play a sound from the theme by calling `Play` on `com.lantharos.Kestrel.Sounds` at `/com/lantharos/Kestrel/Sounds` on the session bus, with names such as `dialog-warning` or `message-sent-email`; the switches above still apply, and an app that asks for more than a few sounds a second isn't heard for the rest of that second.
+Luft's sounds are a standard sound theme named `luft`, so apps that play theme sounds use them. Apps choose a notification's sound with the `sound-name`, `sound-file` and `suppress-sound` hints, or the `sound` option of the notification portal. An app that plays its own sound should send `suppress-sound`; otherwise Luft waits a moment before its sound and skips it when the app starts playing in the meantime. Any app, sandboxed or not, can play a sound from the theme by calling `Play` on `com.lantharos.Roof.Sounds` at `/com/lantharos/Roof/Sounds` on the session bus, with names such as `dialog-warning` or `message-sent-email`; the switches above still apply, and an app that asks for more than a few sounds a second isn't heard for the rest of that second.

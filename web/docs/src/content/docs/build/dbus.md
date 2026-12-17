@@ -3,7 +3,7 @@ title: D-Bus interfaces
 description: How Luft's services name their errors, and the interfaces Kestrel, Post, the keyring, the password service and sign-in offer to apps.
 ---
 
-Luft's services talk to apps over D-Bus, each under a `com.lantharos` name, and the checks hold every copy of an interface to one [source of truth](/inside/testing-vms/#d-bus-interfaces). The interfaces only Luft's own helpers may call are in [Kestrel's prompts](/inside/desktop/prompts/).
+Luft's services talk to apps over D-Bus, each under a `com.lantharos` name, and the checks hold every copy of an interface to one [source of truth](/inside/testing-vms/#d-bus-interfaces). The interfaces only Luft's own helpers may call are in [Roof's prompts](/inside/desktop/prompts/).
 
 ## Errors
 
@@ -28,17 +28,18 @@ In an app, `luft_dbus::error::kind(&error)` gives the kind of a failed call and 
 
 ## Kestrel
 
-These are on `com.lantharos.Kestrel` on the session bus. Sandboxed apps may only read `Appearance`, which [Colours and motion](/build/colours-and-motion/#reading-the-palette) describes, and make the three calls marked below.
+On the session bus, `OpenWindows` and `Share` use `com.lantharos.Kestrel`. `Sounds`, `Pens` and [`Appearance`](/build/colours-and-motion/#reading-the-palette) each use their full interface name. The other interfaces use `com.lantharos.Roof`. Sandboxed apps can read the palette, play a sound, request window capture and call the Send sheet.
 
 | Interface and path | Does |
 | --- | --- |
 | `com.lantharos.Kestrel.OpenWindows`, `/com/lantharos/Kestrel/OpenWindows` | `List` returns each app's desktop file ID with its windows, each as the process ID, title and whether it answers Kestrel's checks; `Changed` follows. Barometer uses it to group apps by window and mark the ones not responding |
 | `com.lantharos.Kestrel.Share`, `/com/lantharos/Kestrel/Share` | `Send(a(sh) files)` opens the Send sheet for files handed over as names and open file descriptors, where people pick a device nearby or an app. Only the app whose window is in front may call it, sandboxed or not, and at most five sheets a minute |
-| `com.lantharos.Kestrel.Sounds`, `/com/lantharos/Kestrel/Sounds` | `Play(s name)` plays a sound of the theme, following the sound switches, at most four a second per caller; sandboxed apps may call it. `Preview` plays regardless of the switches and `Check` says whether a file can be a custom sound, both for Settings |
-| `com.lantharos.Kestrel.DriveAccess`, `/com/lantharos/Kestrel/DriveAccess` | `Ask(h app, s drive) → b` asks whether a sandboxed app may use a drive. Only Schelf may call it; [Kestrel's prompts](/inside/desktop/prompts/#drives) has the rules |
-| `com.lantharos.Kestrel.WindowCapture`, `/com/lantharos/Kestrel/WindowCapture` | `RequestAccess()` asks the person once whether the calling app may record windows and show notes over games, and returns once it may, or fails with `com.lantharos.Kestrel.WindowCapture.Error.Denied`. Sandboxed apps may call it; [Recording windows](/inside/desktop/kestrel/#recording-windows) has the rest |
-| `com.lantharos.Kestrel.Sharing`, `/com/lantharos/Kestrel/Sharing` | `List` returns who sees the screen or sends input now and who may again, `Revoke(s id)` ends one, and `Changed` follows. Settings uses it under Privacy and security; sandboxed apps can't call it |
-| `com.lantharos.Kestrel.Pens`, `/com/lantharos/Kestrel/Pens` | The `Devices` property lists the seat's pens and drawing tablets, each with the `VVVV:PPPP` ID GNOME's tablet settings use, its name, and whether it's a pen on a screen or a separate tablet |
+| `com.lantharos.Roof.Sounds`, `/com/lantharos/Roof/Sounds` | `Play(s name)` plays a sound of the theme, following the sound switches, at most four a second per caller; sandboxed apps may call it. `Preview` plays regardless of the switches and `Check` says whether a file can be a custom sound, both for Settings |
+| `com.lantharos.Roof.Activation`, `/com/lantharos/Roof/Activation` | `Token(u pid) → s` lets a file chooser bring its window forward when the requesting app has focus |
+| `com.lantharos.Roof.DriveAccess`, `/com/lantharos/Roof/DriveAccess` | `Ask(h app, s drive) → b` asks whether a sandboxed app may use a drive. Only Schelf may call it; [Roof's prompts](/inside/desktop/prompts/#drives) has the rules |
+| `com.lantharos.Roof.WindowCapture`, `/com/lantharos/Roof/WindowCapture` | `RequestAccess()` asks the person once whether the calling app may record windows and show notes over games, and returns once it may, or fails with `com.lantharos.Roof.WindowCapture.Error.Denied`. Sandboxed apps may call it; [Recording windows](/inside/desktop/kestrel/#recording-windows) has the rest |
+| `com.lantharos.Roof.Sharing`, `/com/lantharos/Roof/Sharing` | `List` returns who sees the screen or sends input now and who may again, `Revoke(s id)` ends one, and `Changed` follows. Settings uses it under Privacy and security; sandboxed apps can't call it |
+| `com.lantharos.Roof.Pens`, `/com/lantharos/Roof/Pens` | The `Devices` property lists the seat's pens and drawing tablets, each with the `VVVV:PPPP` ID GNOME's tablet settings use, its name, and whether it's a pen on a screen or a separate tablet |
 
 `luft_app::share::send` calls `Share` for a Luft app, handing over the files it holds, so it works from a sandbox.
 

@@ -34,7 +34,6 @@ gdk-pixbuf2-modules-extra
 geoclue2
 geoclue2-libs
 git-core
-gjs
 glib-networking
 glibc-all-langpacks
 glycin-loaders
@@ -64,6 +63,8 @@ gvfs-smb
 hicolor-icon-theme
 ibus
 ibus-gtk4
+ibus-panel
+ibus-wayland
 iio-sensor-proxy
 ipp-usb
 iso-codes
@@ -74,7 +75,9 @@ liberation-serif-fonts
 libfido2
 libgudev
 libicu
+libinput
 librsvg2
+libseat
 libsoup3
 libva-intel-media-driver
 libva-utils

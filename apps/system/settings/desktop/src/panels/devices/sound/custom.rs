@@ -12,7 +12,7 @@ use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::kestrel::{self, Verdict};
+use super::roof::{self, Verdict};
 use crate::L10N;
 
 const SCHEMA: &str = "com.lantharos.kestrel.sounds";
@@ -84,7 +84,7 @@ fn keep_copy(name: &str, source: &Path) -> Result<String, String> {
 
 async fn usable(path: &Path) -> Result<(), String> {
     let name = file_name(path);
-    match kestrel::check(path).await? {
+    match roof::check(path).await? {
         Verdict::Playable => Ok(()),
         Verdict::TooLong => Err(t!(
             L10N,

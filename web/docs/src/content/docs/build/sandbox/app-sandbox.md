@@ -39,7 +39,7 @@ Luft's own Sabine apps run outside a sandbox but hold themselves to their declar
 
 The app reaches the session bus through `xdg-dbus-proxy`, which lets it reach the portals, notifications, the Secret Service, tray icons, the names it declared, and names under its own app ID. The sandbox's `.flatpak-info` lists those names as Flatpak's does, so the Secret portal leaves the app to the Secret Service and its passwords land in Luft Keyring.
 
-Of Kestrel's services the proxy passes only the palette, `Play` on `com.lantharos.Kestrel.Sounds`, and the Send sheet. An app hands the sheet open files rather than paths, and Kestrel holds it to what a person could have asked for: only while one of the app's windows is in front, one sheet at a time, five a minute, at most 32 regular files and 2 GB. The app never learns which devices or apps the person could pick.
+The proxy allows reads of Roof's palette, `Play` on `com.lantharos.Roof.Sounds`, `RequestAccess` on `com.lantharos.Roof.WindowCapture` and the Send sheet. An app hands the sheet open files rather than paths, and Kestrel holds it to what a person could have asked for: only while one of the app's windows is in front, one sheet at a time, five a minute, at most 32 regular files and 2 GB. The app never learns which devices or apps the person could pick.
 
 Wayland comes through a socket Kestrel tags with the app ID. The app also gets PipeWire and the graphics card.
 

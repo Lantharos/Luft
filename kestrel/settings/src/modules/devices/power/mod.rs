@@ -1,4 +1,3 @@
-mod ambient;
 mod battery;
 mod discharge;
 mod idle;
@@ -19,15 +18,14 @@ use crate::context::Context;
 use crate::shared::notify::NotificationsProxy;
 use crate::shared::remote::{Endpoint, RemoteProperty};
 use crate::shared::system::{HostnameProxy, LoginProxy, SystemdProxy};
-use ambient::Ambient;
 use battery::Reading;
 use idle::Action;
 use inhibitors::Inhibitors;
 use keyboard::{Backlight, Keyboard};
 use manager::{Mode, POWER, Power, SCREENSAVER, SESSION};
 use proxies::{
-    BatteryDeviceProxy, DisplayConfigProxy, PowerProfilesProxy, ScreenSaverProxy, SensorProxyProxy,
-    SessionManagerProxy, ShellBrightnessProxy,
+    BatteryDeviceProxy, DisplayConfigProxy, PowerProfilesProxy, ScreenSaverProxy,
+    SessionManagerProxy,
 };
 use watches::Watches;
 
@@ -62,17 +60,6 @@ const DISPLAYS: Endpoint = Endpoint {
     path: "/org/gnome/Mutter/DisplayConfig",
     interface: "org.gnome.Mutter.DisplayConfig",
 };
-const BRIGHTNESS: Endpoint = Endpoint {
-    service: "com.lantharos.Kestrel.Brightness",
-    path: "/com/lantharos/Kestrel/Brightness",
-    interface: "com.lantharos.Kestrel.Brightness",
-};
-const LIGHT_SENSOR: Endpoint = Endpoint {
-    service: "net.hadess.SensorProxy",
-    path: "/net/hadess/SensorProxy",
-    interface: "net.hadess.SensorProxy",
-};
-
 pub async fn start(context: &Context) -> zbus::Result<()> {
     let settings = context.settings.watch(&[POWER, SESSION, SCREENSAVER]).await;
     let (session, system) = (&context.session, &context.system);
@@ -85,8 +72,6 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
         mut profile,
         mut lid_closed,
         mut external_monitor,
-        mut brightness_control,
-        mut light,
     ) = tokio::try_join!(
         RemoteProperty::<bool>::new(session, &SESSION_MANAGER, "SessionIsActive"),
         RemoteProperty::<u32>::new(session, &SESSION_MANAGER, "InhibitedActions"),
@@ -96,10 +81,8 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
         RemoteProperty::<String>::new(system, &PROFILES, "ActiveProfile"),
         RemoteProperty::<bool>::new(system, &LOGIN, "LidClosed"),
         RemoteProperty::<bool>::new(session, &DISPLAYS, "HasExternalMonitor"),
-        RemoteProperty::<bool>::new(session, &BRIGHTNESS, "HasBrightnessControl"),
-        RemoteProperty::<f64>::new(system, &LIGHT_SENSOR, "LightLevel"),
     )?;
-    let (active, actions, battery, charge, left, active_profile, closed, control) = tokio::join!(
+    let (active, actions, battery, charge, left, active_profile, closed) = tokio::join!(
         session_active.get(),
         inhibited.get(),
         on_battery.get(),
@@ -107,10 +90,8 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
         time_to_empty.get(),
         profile.get(),
         lid_closed.get(),
-        brightness_control.get(),
     );
 
-    let shell = ShellBrightnessProxy::new(session).await?;
     let screensaver = ScreenSaverProxy::new(session).await?;
     let login = LoginProxy::new(system).await?;
     let chassis = HostnameProxy::new(system)
@@ -173,21 +154,17 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
         mode_after_awake: Mode::Normal,
         backlight,
         keyboard,
-        shell: shell.clone(),
         display: DisplayConfigProxy::new(session).await?,
         screensaver: screensaver.clone(),
         session_manager: SessionManagerProxy::new(session).await?,
         login: login.clone(),
         inhibitors: Inhibitors::new(login.clone(), system.clone()),
-        ambient: Ambient::new(SensorProxyProxy::new(system).await?, shell.clone()),
-        has_brightness_control: control.unwrap_or(false),
     };
     let mut fired = power.watches.fired().await?;
     let mut idle_owner = power.watches.owner_changes().await?;
     let mut lock_changes = screensaver.receive_active_changed().await?;
     let mut wake_ups = screensaver.receive_wake_up_screen().await?;
     let mut sleeps = login.receive_prepare_for_sleep().await?;
-    let mut user_brightness = shell.receive_brightness_changed().await?;
     let mut notification_actions = NotificationsProxy::new(session)
         .await?
         .receive_action_invoked()
@@ -212,7 +189,6 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
     power.inhibitors.sync_lid().await;
     power.battery_changed().await;
     power.configure().await;
-    power.claim_light().await;
 
     tokio::spawn(async move {
         loop {
@@ -232,7 +208,6 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
                     if power.session_active {
                         power.set_mode(Mode::Normal).await;
                     }
-                    power.claim_light().await;
                     power.inhibitors.sync_lid().await;
                     power.configure().await;
                 }
@@ -302,16 +277,6 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
                 () = sleep_until(power.awake_until.unwrap_or_else(Instant::now)), if power.awake_until.is_some() => {
                     power.awake_until = None;
                     power.set_mode(power.mode_after_awake).await;
-                }
-                control = brightness_control.changed() => {
-                    power.has_brightness_control = control.unwrap_or(false);
-                    power.claim_light().await;
-                }
-                Some(_) = user_brightness.next() => power.ambient.recalibrate(),
-                level = light.changed() => {
-                    if let Some(level) = level {
-                        power.ambient.sample(level).await;
-                    }
                 }
                 Some(signal) = async { hardware_keys.as_mut().expect("the keyboard backlight exists").next().await }, if hardware_keys.is_some() => {
                     power.backlight_changed_by_hardware(signal).await;

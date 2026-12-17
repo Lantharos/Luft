@@ -3,7 +3,7 @@ import Gio from 'gi://Gio';
 import { PARTS, PLACE_KEYS, type Place, type Places } from './places.js';
 
 export const CLOCK_FACES = ['monument', 'centered', 'stacked', 'serif', 'heavy', 'thin'] as const;
-export const MATERIALS = ['frosted', 'fluted', 'luca', 'maris', 'niko', 'rina', 'clear'] as const;
+export const MATERIALS = ['frosted', 'fluted', 'luca', 'maris', 'rina', 'clear'] as const;
 export const DATE_POSITIONS = ['above', 'below'] as const;
 export const TRANSITIONS = ['fade', 'slide'] as const;
 

@@ -1,6 +1,6 @@
 mod assuan;
 mod cache;
-mod kestrel;
+mod roof;
 mod session;
 
 use std::io::{self, BufReader};
@@ -9,7 +9,7 @@ use std::path::Path;
 use std::process::{Command, ExitCode};
 
 use assuan::Assuan;
-use kestrel::Kestrel;
+use roof::Roof;
 use session::{Next, Session};
 
 const FALLBACKS: [&str; 3] = [
@@ -27,11 +27,11 @@ fn hand_over() -> ExitCode {
         let error = Command::new(program).args(&arguments).exec();
         eprintln!("{program} couldn't take over: {error}");
     }
-    eprintln!("Neither Kestrel nor another pinentry is available");
+    eprintln!("Neither Roof nor another pinentry is available");
     ExitCode::FAILURE
 }
 
-fn serve(kestrel: &Kestrel) -> io::Result<()> {
+fn serve(roof: &Roof) -> io::Result<()> {
     let mut assuan = Assuan::new(BufReader::new(io::stdin().lock()), io::stdout().lock());
     let mut session = Session::default();
     assuan.greet()?;
@@ -39,7 +39,7 @@ fn serve(kestrel: &Kestrel) -> io::Result<()> {
         if line.first() == Some(&b'#') {
             continue;
         }
-        if let Next::Finish = session.handle(kestrel, &mut assuan, &line)? {
+        if let Next::Finish = session.handle(roof, &mut assuan, &line)? {
             break;
         }
     }
@@ -47,11 +47,11 @@ fn serve(kestrel: &Kestrel) -> io::Result<()> {
 }
 
 fn main() -> ExitCode {
-    let Some(kestrel) = Kestrel::connect() else {
+    let Some(roof) = Roof::connect() else {
         return hand_over();
     };
-    let served = serve(&kestrel);
-    kestrel.close();
+    let served = serve(&roof);
+    roof.close();
     match served {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {

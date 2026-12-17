@@ -63,19 +63,21 @@ configure_file(
   install_dir: systemduserunitdir,
 )
 
-foreach helper : ['notifications', 'screencast', 'hotplug-sniffer']
-  helperconf = configuration_data()
-  helperconf.set('libexecdir', libexecdir)
-  helperconf.set('pkgdatadir', pkgdatadir)
-  helperconf.set('gjs', gjs.full_path())
-  configure_file(
-    input: 'kestrel-' + helper + '.service.in',
-    output: 'kestrel-' + helper + '.service',
-    configuration: helperconf,
-    install_dir: systemduserunitdir,
-  )
-endforeach
+if not get_option('session_only')
+  foreach helper : ['notifications', 'screencast', 'hotplug-sniffer']
+    helperconf = configuration_data()
+    helperconf.set('libexecdir', libexecdir)
+    helperconf.set('pkgdatadir', pkgdatadir)
+    helperconf.set('gjs', gjs.full_path())
+    configure_file(
+      input: 'kestrel-' + helper + '.service.in',
+      output: 'kestrel-' + helper + '.service',
+      configuration: helperconf,
+      install_dir: systemduserunitdir,
+    )
+  endforeach
 
+endif
 configure_file(
   input: 'com.lantharos.Kestrel.Post.service.in',
   output: 'com.lantharos.Kestrel.Post.service',
@@ -102,14 +104,19 @@ foreach prefix : ['kestrel-', 'luft-']
 endforeach
 
 install_data('kestrel-session.target', 'kestrel-setup.target', install_dir: systemduserunitdir)
-install_symlink(
-  'org.freedesktop.IBus.session.generic.service',
-  install_dir: systemduserunitdir / 'graphical-session.target.wants',
-  pointing_to: '../org.freedesktop.IBus.session.generic.service',
-)
+if not get_option('session_only')
+  install_symlink(
+    'org.freedesktop.IBus.session.generic.service',
+    install_dir: systemduserunitdir / 'graphical-session.target.wants',
+    pointing_to: '../org.freedesktop.IBus.session.generic.service',
+  )
+endif
 install_data('kestrel-portals.conf', install_dir: datadir / 'xdg-desktop-portal')
-install_data('kestrel.portal', 'kestrel-portal.portal', install_dir: datadir / 'xdg-desktop-portal' / 'portals')
-install_data('org.freedesktop.impl.portal.desktop.kestrel.service', install_dir: servicedir)
+install_data('kestrel-portal.portal', install_dir: datadir / 'xdg-desktop-portal' / 'portals')
+if not get_option('session_only')
+  install_data('kestrel.portal', install_dir: datadir / 'xdg-desktop-portal' / 'portals')
+  install_data('org.freedesktop.impl.portal.desktop.kestrel.service', install_dir: servicedir)
+endif
 foreach kind : ['scope', 'service']
   install_data('app-' + kind + '-limits.conf', install_dir: systemduserunitdir / 'app-.' + kind + '.d', rename: '50-kestrel-limits.conf')
   install_data('app-session.conf', install_dir: systemduserunitdir / 'app-.' + kind + '.d', rename: '50-kestrel-session.conf')

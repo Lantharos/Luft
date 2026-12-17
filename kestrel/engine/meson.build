@@ -69,6 +69,21 @@ else
   keysdir = join_paths(datadir, 'gnome-control-center', 'keybindings')
 endif
 
+systemd_dep = dependency('systemd', version: systemd_req)
+systemduserunitdir = systemd_dep.get_variable('systemduserunitdir',
+  pkgconfig_define: ['prefix', prefix])
+systemunitdir = systemd_dep.get_variable('systemdsystemunitdir',
+  pkgconfig_define: ['prefix', prefix])
+
+if get_option('session_only')
+  cc = meson.get_compiler('c')
+  json_glib_dep = dependency('json-glib-1.0')
+  subdir('data')
+  subdir('src/environment')
+  subdir('src/authenticate')
+  subdir_done()
+endif
+
 atk_bridge_dep = dependency('atk-bridge-2.0')
 cairo_dep = dependency('cairo')
 gdk_pixbuf_dep = dependency('gdk-pixbuf-2.0')
@@ -118,12 +133,6 @@ libpipewire_dep = dependency('libpipewire-0.3', version: pipewire_req)
 gstreamer_dep = dependency('gstreamer-1.0', version: gstreamer_req)
 
 libsystemd_dep = dependency('libsystemd', version: systemd_req)
-systemd_dep = dependency('systemd', version: systemd_req)
-systemduserunitdir = systemd_dep.get_variable('systemduserunitdir',
-  pkgconfig_define: ['prefix', prefix])
-systemunitdir = systemd_dep.get_variable('systemdsystemunitdir',
-  pkgconfig_define: ['prefix', prefix])
-
 mutter_typelibdir = mutter_dep.get_variable('typelibdir')
 gjs = find_program('gjs')
 

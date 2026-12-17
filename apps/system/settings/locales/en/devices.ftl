@@ -110,6 +110,12 @@ settings-sound-system-on = On
 settings-sound-system-off = Off
 settings-sound-system-volume = System sounds volume
 # .preview is the label of a button that plays the sound
+settings-sound-apps = Notification sounds by app
+settings-sound-apps-description = Automatic stays quiet when the app plays its own sound
+settings-sound-app-automatic = Automatic
+settings-sound-app-luft = Luft’s sound
+settings-sound-app-own = The app’s own
+settings-sound-app-none = None
 settings-sound-kind-notifications = Notifications
     .description = Quiet during Do Not Disturb, games and screen sharing
     .preview = Play the notification sound

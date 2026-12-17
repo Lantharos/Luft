@@ -7,9 +7,9 @@ use zbus::{Connection, Fd, OwnedVariant};
 
 #[introspect]
 #[zbus::proxy(
-    interface = "com.lantharos.Kestrel.Peek",
-    default_service = "com.lantharos.Kestrel.Peek",
-    default_path = "/com/lantharos/Kestrel/Peek"
+    interface = "com.lantharos.Roof.Peek",
+    default_service = "com.lantharos.Roof.Peek",
+    default_path = "/com/lantharos/Roof/Peek"
 )]
 pub trait Service {
     fn list(&self, handle: &str) -> zbus::Result<Vec<HashMap<String, OwnedVariant>>>;
@@ -71,7 +71,7 @@ impl From<zbus::Error> for Failure {
             zbus::Error::MethodError(name, _, _)
                 if name.as_str() == "org.freedesktop.DBus.Error.ServiceUnknown" =>
             {
-                Self("Kestrel isn't running, or it is too old for peek".into())
+                Self("Roof is not running".into())
             }
             zbus::Error::MethodError(_, Some(message), _) => Self(message),
             error => Self(error.to_string()),
@@ -107,7 +107,7 @@ fn field<T: TryFrom<OwnedVariant>>(
         .get(name)
         .and_then(|value| value.try_clone().ok())
         .and_then(|value| T::try_from(value).ok())
-        .ok_or_else(|| Failure(format!("Kestrel described a window without its {name}")))
+        .ok_or_else(|| Failure(format!("Roof described a window without its {name}")))
 }
 
 impl TryFrom<HashMap<String, OwnedVariant>> for Window {

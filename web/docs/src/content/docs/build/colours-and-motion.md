@@ -1,13 +1,13 @@
 ---
 title: Colours and motion
-description: The palette Kestrel derives from the wallpaper and how apps read it, and the motion tokens Kestrel and the apps share.
+description: The palette Roof derives from the wallpaper and how apps read it, and the motion tokens Roof and the apps share.
 ---
 
-Kestrel and Luft's apps share a palette built from the wallpaper and one set of motion tokens. [Appearance](/personalize/appearance/) shows what people choose.
+Roof and Luft's apps share a palette built from the wallpaper and one set of motion tokens. [Appearance](/personalize/appearance/) shows what people choose.
 
 ## The palette
 
-Kestrel takes an accent from the most vivid dominant hue in the lower part of the wallpaper, where the taskbar and everything that opens from it sit. The top 40% doesn't count, and the rest counts more the lower it is. The accent is white when that part has hardly any colour, or when White is chosen. From the accent Kestrel builds a palette for light and dark, and a new wallpaper restyles the shell once, with accent and colours together.
+Roof takes an accent from the most vivid dominant hue in the lower part of the wallpaper, where the taskbar and everything that opens from it sit. The top 40% doesn't count, and the rest counts more the lower it is. The accent is white when that part has hardly any colour, or when White is chosen. From the accent Roof builds a palette for light and dark, and a new wallpaper restyles the shell once, with accent and colours together.
 
 Every role sits at a fixed tone, the perceived lightness from 0 for black to 100 for white, so contrast is the same whatever the wallpaper:
 
@@ -37,7 +37,7 @@ Terminal colours are the usual sixteen, nudged up to 15° toward the accent and 
 
 Luft's apps get the palette through [their startup state](/build/writing-apps/#startup-state), and `@luft/ui` turns it into CSS variables: every role as `--kestrel-light-…` and `--kestrel-dark-…`, with tokens such as `--accent`, `--text` and `--control` built on them. `--content`, the sheet an app's pages sit on, is `surface` in light and `surfaceContainer` in dark, a step above the glass around it. Other programs read it from D-Bus or from files.
 
-`com.lantharos.Kestrel.Appearance` at `/com/lantharos/Kestrel/Appearance` on `com.lantharos.Kestrel` has read-only properties that emit `PropertiesChanged`, with colours as `#rrggbb`. It's the one object of Kestrel's that sandboxed apps may read.
+`com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance` on `com.lantharos.Roof.Appearance` has read-only properties that emit `PropertiesChanged`, with colours as `#rrggbb`. Sandboxed apps can read the palette.
 
 | Property | Type | Value |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ The same data is written to files shortly after each change:
 | `~/.config/kestrel/appearance.css` | `--kestrel-accent` and every role as a custom property, such as `--kestrel-on-surface-variant`, with dark values under `prefers-color-scheme: dark` |
 | `~/.cache/kestrel/app-glyphs` | A two-tone glyph per installed app, named by desktop ID and filling the picture: white where it takes the ink, black where it takes the shade. On a plate it fills 64% of the plate |
 
-With `theme-apps` in `com.lantharos.kestrel` on, Kestrel also writes colours for apps it doesn't draw: a marked block at the top of `~/.config/gtk-4.0/gtk.css` and `~/.config/gtk-3.0/gtk.css`, `Kestrel.conf` in `~/.config/qt6ct/colors` and `Kestrel.colors` in `~/.local/share/color-schemes` for Qt and KDE, and `Kestrel Light` and `Kestrel Dark` themes for Ghostty. It only touches blocks marked with a `Kestrel wallpaper colors` comment or files named Kestrel, and removes them when it's turned off. Either way, a block marked `Kestrel window edges` in both GTK files takes the line GTK draws along its windows' edges off floating windows, since Kestrel already outlines every window.
+With `theme-apps` in `com.lantharos.kestrel` on, Roof also writes colours for apps it doesn't draw: a marked block at the top of `~/.config/gtk-4.0/gtk.css` and `~/.config/gtk-3.0/gtk.css`, `Roof.conf` in `~/.config/qt6ct/colors` and `Roof.colors` in `~/.local/share/color-schemes` for Qt and KDE, and `Roof Light` and `Roof Dark` themes for Ghostty. It only touches blocks marked with a `Roof wallpaper colors` comment or files named Roof, and removes them when it's turned off. Either way, a block marked `Roof window edges` in both GTK files takes the line GTK draws along its windows' edges off floating windows, since Roof already outlines every window.
 
 ## Wallpaper focus
 
@@ -71,7 +71,7 @@ Luft's own wallpapers sit in one folder per group in `/usr/share/backgrounds/luf
 
 ## Motion
 
-The motion tokens live in `packages/web/motion/tokens.json`. Kestrel reads them when it's built, and `@luft/ui` turns them into CSS; after changing them, `bun run generate` in `packages/web/motion` updates both. The rules behind them:
+The motion tokens live in `packages/web/motion/tokens.json`. Roof reads them when it's built, and `@luft/ui` turns them into CSS; after changing them, `bun run generate` in `packages/web/motion` updates both. The rules behind them:
 
 - Anything that moves and can be interrupted, or follows a gesture, uses a spring, so it can change direction mid-way without a jump.
 - Opacity and colour use short timed fades. Short fades on small things are linear.
@@ -79,7 +79,7 @@ The motion tokens live in `packages/web/motion/tokens.json`. Kestrel reads them 
 
 A spring is given by its duration, how long it takes to come visually close to its target from rest, and its bounce: 0 never overshoots. With duration *d* in seconds, bounce *b* and a mass of 1, the stiffness is (2π / *d*)² and the damping (1 − *b*) · 4π / *d*. `snappy` (250 ms) is for flyouts, popovers and small things moving, `smooth` (350 ms) for moving and resizing windows, and `thrown` (400 ms, bounce 0.12) for settling after a fling. A spring ends once it's within half a device pixel of its target and moving less than a pixel per frame, so its invisible tail doesn't keep the screen repainting.
 
-### In Kestrel
+### In Roof
 
 `ease()` takes the tokens directly:
 
@@ -139,4 +139,4 @@ The Svelte transitions `dialog`, `panel`, `rise`, `fade`, `toast` and `menu` mak
 
 ### Reduced motion
 
-Settings has two choices: Animations off changes everything at once, and Reduce motion keeps animation but takes out the movement. Kestrel reads them from `enable-animations` and `reduced-motion` in GNOME's interface settings, and its settings portal reports either as reduced motion to other apps. Luft's apps see `data-motion="off"` or `data-motion="reduced"` on the root element, also when only the browser engine reports `prefers-reduced-motion`, and `motionPreference()` returns `full`, `reduced` or `off`. Under reduced motion the shared styles keep only colour and opacity transitions, the presets, lists and pages only fade, presses and stretches stay still, and `SpringValue` changes at once unless it settles a gesture. In Kestrel, `stillMotion()` is true for either choice: presses don't squeeze, rows and the taskbar's focus change place at once, banners and panel content only fade, and windows open in place.
+Settings has two choices: Animations off changes everything at once, and Reduce motion keeps animation but takes out the movement. Roof reads them from `enable-animations` and `reduced-motion` in GNOME's interface settings, and its settings portal reports either as reduced motion to other apps. Luft's apps see `data-motion="off"` or `data-motion="reduced"` on the root element, also when only the browser engine reports `prefers-reduced-motion`, and `motionPreference()` returns `full`, `reduced` or `off`. Under reduced motion the shared styles keep only colour and opacity transitions, the presets, lists and pages only fade, presses and stretches stay still, and `SpringValue` changes at once unless it settles a gesture. In Roof, `stillMotion()` is true for either choice: presses don't squeeze, rows and the taskbar's focus change place at once, banners and panel content only fade, and windows open in place.

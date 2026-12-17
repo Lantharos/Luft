@@ -135,6 +135,7 @@ export const commands = {
 		appImage: boolean,
 	}, options?: CallOptions) => invoke<null>("apps_full_access_revoke", params, options),
 	appsInstalled: (options?: CallOptions) => invoke<App[]>("apps_installed", {}, options),
+	appsNotificationSounds: (options?: CallOptions) => invoke<AppSound[]>("apps_notification_sounds", {}, options),
 	appsPasswordsForget: (params: {
 		app: string,
 	}, options?: CallOptions) => invoke<null>("apps_passwords_forget", params, options),
@@ -157,6 +158,10 @@ export const commands = {
 		category: AppCategory,
 		app: string,
 	}, options?: CallOptions) => invoke<null>("apps_set_default", params, options),
+	appsSetNotificationSound: (params: {
+		desktop: string,
+		sound: string,
+	}, options?: CallOptions) => invoke<null>("apps_set_notification_sound", params, options),
 	appsStartup: (options?: CallOptions) => invoke<Entry[]>("apps_startup", {}, options),
 	appsStartupAdd: (params: {
 		app: string,
@@ -889,6 +894,11 @@ export type AppIcons = {
 	tinted: IconPaint,
 	clear: IconPaint,
 	monochrome: IconPaint,
+};
+
+export type AppSound = {
+	app: App,
+	sound: string,
 };
 
 export type AppSource = "schelf-store" | "flathub" | "appimage" | "ubuntu";

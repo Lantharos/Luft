@@ -5,9 +5,8 @@ use serde::Deserialize;
 use specta::Type;
 use zbus::Proxy;
 
-const KESTREL: &str = "com.lantharos.Kestrel";
-const SOUNDS_PATH: &str = "/com/lantharos/Kestrel/Sounds";
-const SOUNDS: &str = "com.lantharos.Kestrel.Sounds";
+const SOUNDS_PATH: &str = "/com/lantharos/Roof/Sounds";
+const SOUNDS: &str = "com.lantharos.Roof.Sounds";
 
 #[derive(Deserialize, Type)]
 pub struct Sound {
@@ -21,7 +20,7 @@ pub enum Verdict {
 }
 
 async fn sounds() -> Result<Proxy<'static>, String> {
-    Proxy::new(dbus::session().await?, KESTREL, SOUNDS_PATH, SOUNDS)
+    Proxy::new(dbus::session().await?, SOUNDS, SOUNDS_PATH, SOUNDS)
         .await
         .map_err(dbus::failed)
 }

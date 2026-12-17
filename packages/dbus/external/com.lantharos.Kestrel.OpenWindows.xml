@@ -1,0 +1,12 @@
+<node>
+  <interface name="com.lantharos.Kestrel.OpenWindows">
+    <method name="List">
+      <arg type="a{sa(usb)}" direction="out"/>
+    </method>
+    <method name="SaveSession">
+      <arg name="update" type="b" direction="in"/>
+    </method>
+    <signal name="Changed">
+    </signal>
+  </interface>
+</node>

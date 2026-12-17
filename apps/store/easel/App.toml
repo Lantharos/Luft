@@ -54,7 +54,7 @@ provider = "schelf"
 [sandbox]
 network = true
 filesystems = ["xdg-pictures"]
-talk = ["com.lantharos.Kestrel@/com/lantharos/Kestrel/Appearance"]
+talk = ["com.lantharos.Roof.Appearance@/com/lantharos/Roof/Appearance"]
 
 [bindings]
 path = "src/lib/bindings.ts"

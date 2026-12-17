@@ -1,34 +1,38 @@
-theme_deps = []
+if not get_option('session_only')
+  theme_deps = []
 
-subdir('dbus-interfaces')
-subdir('theme')
+  subdir('dbus-interfaces')
+  subdir('theme')
 
-data_resources = [
-  {'name': 'dbus-interfaces'},
-  {'name': 'icons'},
-  {'name': 'osk-layouts'},
-  {'name': 'theme', 'deps': theme_deps}
-]
+  data_resources = [
+    {'name': 'dbus-interfaces'},
+    {'name': 'icons'},
+    {'name': 'osk-layouts'},
+    {'name': 'theme', 'deps': theme_deps}
+  ]
 
+endif
 install_subdir('sounds/luft', install_dir: datadir / 'sounds')
 subdir('fonts')
 subdir('dconf')
-data_resources_targets = []
-foreach resource : data_resources
-  name = resource.get('name')
-  deps = resource.get('deps', [])
+if not get_option('session_only')
+  data_resources_targets = []
+  foreach resource : data_resources
+    name = resource.get('name')
+    deps = resource.get('deps', [])
 
-  data_resources_targets += gnome.compile_resources(
-    'kestrel-' + name,
-    'kestrel-@0@.gresource.xml'.format(name),
-    source_dir: name,
-    dependencies: deps,
-    gresource_bundle: true,
-    install: true,
-    install_dir: pkgdatadir
-  )
-endforeach
+    data_resources_targets += gnome.compile_resources(
+      'kestrel-' + name,
+      'kestrel-@0@.gresource.xml'.format(name),
+      source_dir: name,
+      dependencies: deps,
+      gresource_bundle: true,
+      install: true,
+      install_dir: pkgdatadir
+    )
+  endforeach
 
+endif
 fs.copyfile('characters.json', install: true, install_dir: pkgdatadir)
 foreach icon : ['computer', 'phone', 'send', 'server', 'terminal', 'web']
   fs.copyfile('post' / icon + '.svg', 'post-' + icon + '.svg', install: true, install_dir: pkgdatadir)
@@ -47,11 +51,13 @@ custom_target('emoji-annotations',
   install_dir: pkgdatadir,
 )
 
-cursor_theme_resource = gnome.compile_resources(
-  'kestrel-cursor-theme',
-  'kestrel-cursor-theme.gresource.xml',
-  source_dir: 'cursor-theme')
+if not get_option('session_only')
+  cursor_theme_resource = gnome.compile_resources(
+    'kestrel-cursor-theme',
+    'kestrel-cursor-theme.gresource.xml',
+    source_dir: 'cursor-theme')
 
+endif
 keybinding_files = [
   '50-kestrel-accessibility.xml',
   '50-kestrel-hardware.xml',
@@ -81,8 +87,10 @@ foreach name : ['copilot-key', 'desktop', 'diagnostics', 'dictation', 'drives', 
     install_dir: schemadir,
   )
 endforeach
-install_data('00_com.lantharos.kestrel.gschema.override', install_dir: schemadir)
+if not get_option('session_only')
+  install_data('00_com.lantharos.kestrel.gschema.override', install_dir: schemadir)
 
+endif
 unitconf = configuration_data()
 unitconf.set('bindir', bindir)
 unitconf.set('libexecdir', libexecdir)

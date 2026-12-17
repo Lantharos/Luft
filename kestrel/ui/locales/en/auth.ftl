@@ -231,10 +231,9 @@ lock-editor-fade = Fade
 lock-editor-slide = Slide away
 lock-editor-frosted = Frosted
 lock-editor-fluted = Fluted
-# Luca, Maris, Niko and Rina are names of glass styles; keep them as they are
+# Luca, Maris and Rina are names of glass styles; keep them as they are
 lock-editor-luca = Luca
 lock-editor-maris = Maris
-lock-editor-niko = Niko
 lock-editor-rina = Rina
 lock-editor-clear = Clear
 # Shows the desktop wallpaper on the lock screen

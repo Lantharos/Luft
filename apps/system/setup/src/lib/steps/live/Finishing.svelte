@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appWindow } from '@lantharos/sabine';
 	import { i18n, t } from '@luft/i18n';
 	import { Dialog, ProgressBar } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
@@ -49,7 +50,7 @@
 			{#if status?.error}
 				<button type="button" class="plain-button large" onclick={() => (showingDetails = true)}>{t('setup-finishing-details')}</button>
 			{/if}
-			<button type="button" class="plain-button large" onclick={() => commands.sessionFinish()}>{t(fromStick ? 'setup-finishing-use-stick' : 'setup-finishing-keep-trying')}</button>
+			<button type="button" class="plain-button large" onclick={() => appWindow.close()}>{t(fromStick ? 'setup-finishing-use-stick' : 'setup-finishing-keep-trying')}</button>
 			<button type="button" class="button primary large px-6" onclick={tryAgain}>{t('setup-finishing-try-again')}</button>
 		{/snippet}
 	</StepFrame>

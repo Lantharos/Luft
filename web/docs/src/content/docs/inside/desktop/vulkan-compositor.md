@@ -73,7 +73,7 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 - Frame timing through `wp_presentation`, `wp_fifo_v1` and `wp_commit_timing_v1`.
 - Display arrangement through `wlr-output-management`, and each display's place through `xdg-output`.
 - Idle notifications through `ext_idle_notify_v1`, timed from the last input. An idle inhibitor on a shown surface holds them off, and so does an app keeping the session awake through the session manager. Sandboxed apps wait at least ten seconds.
-- Window styling: squircle corners, an outline and a soft shadow. Windows grow in when they open, fade out when they close, and fly to their taskbar button when minimized. Maximized and fullscreen windows are square.
+- Window styling: squircle corners, an outline and a soft shadow. Windows grow in when they open, fade out when they close, and fly to their taskbar button when minimized. Maximized windows, fullscreen windows and tiles without gaps have square corners.
 - Snapping: dragging a window to the left or right edge fills that half of the screen, to a corner a quarter, and to the top the whole screen, with a glass preview. `/org/gnome/mutter/edge-tiling` turns this off.
 - Title bars drawn by the shell for windows that ask through `xdg-decoration`. Such windows, and windows that draw nothing outside their window geometry, can be resized from 8px past their edges.
 - `kestrel_window_v1` keeps a window out of the window list, so out of the taskbar and the window switcher, and keeps it above other windows, as palettes, launchers and tray popups need. Destroying the window state object undoes both. From version 2 it tells apps that Kestrel resizes their windows from just outside their edges.
@@ -115,6 +115,8 @@ These protocols are for the shell's own surfaces:
 - The window list through `ext_foreign_toplevel_list_v1`. Each window carries its desktop entry as its app id: X11 windows are matched by `StartupWMClass`, class name or sandbox, and Steam games show as `steam_app_<id>`.
 - `kestrel_toplevel_control_v1` activates, minimizes and closes windows. It also:
   - keeps windows on top
+  - reports the usable area on each display and the size and position during a move or resize, including character columns and rows for X11 apps with a size grid
+  - lets Roof place a window in a [snap layout](/windows/snap-layouts/) or [tile](/windows/tiling/), return it to its floating position, or park it when it scrolls out of view
   - reports which windows want attention and which are X11 or enlarged
   - from version 6, reports which windows are fullscreen and the process each one belongs to
   - from version 7, reports which windows are games, the same ones variable refresh follows, and which have stopped responding, and waits for or force quits a window that has
@@ -134,6 +136,12 @@ These protocols are for the shell's own surfaces:
 - `kestrel_input_mode_v1` says whether touch was the last input, from version 3 whether a pen was, whether the computer is a tablet, and whether a keyboard can be typed on.
 - `kestrel_shortcut_inhibit_prompter_v1` asks the person before an app takes every shortcut.
 - `kestrel_window_recordings_v1` reports every window recording made by a program other than the capture helper, with the app it belongs to, says when each ends, and stops one when asked.
+
+## Restoring windows at sign-in
+
+When you confirm sign-out, Roof asks Kestrel to save the session. Kestrel writes the main windows' app IDs, positions, sizes, workspace and window states to `$XDG_STATE_HOME/kestrel/session/windows.json`. Window titles stay out of this file.
+
+At the next sign-in Kestrel reads and removes the file. If you chose to reopen apps or signed out to install an update, Roof opens each app once, leaving apps that start automatically to the session manager. As windows appear, Kestrel matches them by app ID, restores their placement and brings the previous window to the front.
 
 ## Crash recovery
 
@@ -238,7 +246,7 @@ A crash report names a part as `roof-` and its name, such as `roof-shell`.
 
 Start searches apps, open windows, settings and actions. It can also show a calculation or conversion as you type. Choosing a web search sends the query to the selected search engine.
 
-Swipe sideways with three fingers to change workspaces. Swipe up with four fingers with natural scrolling on to open Task View. Middle-click a window there to close it. With reduced motion, the previews fade into place.
+Swipe sideways with three fingers to change workspaces. In scrolling mode three fingers move through columns, and four fingers switch workspaces. Swipe up with four fingers with natural scrolling on to open Task View. Middle-click a window there to close it. With reduced motion, the previews fade into place.
 
 The taskbar shows active print jobs. Open the printer icon to see the queue and control a job.
 

@@ -7,14 +7,12 @@ use tokio::time::Instant;
 use zbus::Connection;
 use zbus::object_server::InterfaceRef;
 
-use super::ambient::Ambient;
 use super::battery::{Discharge, Reading};
 use super::idle::{self, Action, SCREEN_OFF_AFTER_LOCK, Situation};
 use super::inhibitors::Inhibitors;
 use super::keyboard::{self, Backlight, IdleChange, Keyboard};
 use super::proxies::{
     self, BatteryDeviceProxy, DisplayConfigProxy, ScreenSaverProxy, SessionManagerProxy,
-    ShellBrightnessProxy,
 };
 use super::watches::{Watch, Watches};
 use crate::L10N;
@@ -65,14 +63,11 @@ pub struct Power {
     pub mode_after_awake: Mode,
     pub backlight: Option<Arc<Mutex<Backlight>>>,
     pub keyboard: Option<InterfaceRef<Keyboard>>,
-    pub shell: ShellBrightnessProxy<'static>,
     pub display: DisplayConfigProxy<'static>,
     pub screensaver: ScreenSaverProxy<'static>,
     pub session_manager: SessionManagerProxy<'static>,
     pub login: LoginProxy<'static>,
     pub inhibitors: Inhibitors,
-    pub ambient: Ambient,
-    pub has_brightness_control: bool,
 }
 
 impl Power {
@@ -100,7 +95,6 @@ impl Power {
         match key {
             "power-saver-profile-on-low-battery" => self.hold_power_saver().await,
             "power-saver-battery-level" => self.power_saver_level_changed().await,
-            "ambient-enabled" => self.claim_light().await,
             _ if schema == SESSION || key.starts_with("sleep-inactive") || key == "idle-dim" => {
                 self.configure().await
             }
@@ -193,7 +187,6 @@ impl Power {
         }
         match mode {
             Mode::Dim => {
-                self.dim_screen(true).await;
                 let percentage = self.settings.get(POWER, "idle-brightness");
                 self.change_backlight(IdleChange::Dim(percentage)).await;
             }
@@ -210,7 +203,6 @@ impl Power {
             }
             Mode::Normal => {
                 self.screen(true).await;
-                self.dim_screen(false).await;
                 self.change_backlight(IdleChange::Restore).await;
             }
         }
@@ -244,16 +236,6 @@ impl Power {
         keyboard::announce(keyboard, &args.source).await;
     }
 
-    pub async fn dim_screen(&mut self, dim: bool) {
-        match self.shell.set_dimming(dim).await {
-            Ok(()) => self.ambient.recalibrate(),
-            Err(error) => eprintln!(
-                "Couldn't {} the screen: {error}",
-                if dim { "dim" } else { "brighten" }
-            ),
-        }
-    }
-
     pub async fn screen(&mut self, on: bool) {
         if on != self.screen_off {
             return;
@@ -268,17 +250,6 @@ impl Power {
                 "Couldn't turn the screens {}: {error}",
                 if on { "on" } else { "off" }
             );
-        }
-        self.claim_light().await;
-    }
-
-    pub async fn claim_light(&mut self) {
-        let wanted = self.has_brightness_control
-            && self.session_active
-            && !self.screen_off
-            && self.settings.get::<bool>(POWER, "ambient-enabled");
-        if wanted != self.ambient.claimed() {
-            self.ambient.claim(wanted).await;
         }
     }
 

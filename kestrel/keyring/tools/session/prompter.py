@@ -9,7 +9,7 @@ from gi.repository import Gio, GLib
 
 INTERFACE = """
 <node>
-  <interface name="com.lantharos.Kestrel.KeyringPrompter">
+  <interface name="com.lantharos.Roof.KeyringPrompter">
     <method name="Access">
       <arg type="s" name="handle" direction="in"/>
       <arg type="a{sv}" name="request" direction="in"/>
@@ -81,6 +81,6 @@ def call(connection, sender, path, interface, method, parameters, invocation):
 
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 info = Gio.DBusNodeInfo.new_for_xml(INTERFACE).interfaces[0]
-bus.register_object("/com/lantharos/Kestrel/KeyringPrompter", info, call, None, None)
-Gio.bus_own_name_on_connection(bus, "com.lantharos.Kestrel", Gio.BusNameOwnerFlags.NONE, None, None)
+bus.register_object("/com/lantharos/Roof/KeyringPrompter", info, call, None, None)
+Gio.bus_own_name_on_connection(bus, "com.lantharos.Roof", Gio.BusNameOwnerFlags.NONE, None, None)
 GLib.MainLoop().run()

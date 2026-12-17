@@ -1,0 +1,67 @@
+<node>
+  <interface name="com.lantharos.Roof.Peek">
+    <method name="List">
+      <arg name="handle" type="s" direction="in"/>
+      <arg type="aa{sv}" direction="out"/>
+    </method>
+    <method name="HandleWindow">
+      <arg name="handle" type="s" direction="in"/>
+      <arg type="a{sv}" direction="out"/>
+    </method>
+    <method name="CaptureWindow">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="output" type="h" direction="in"/>
+    </method>
+    <method name="CaptureScreen">
+      <arg name="output" type="h" direction="in"/>
+    </method>
+    <method name="Launch">
+      <arg name="process" type="h" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="WaitForWindow">
+      <arg name="handle" type="s" direction="in"/>
+      <arg name="timeout" type="u" direction="in"/>
+      <arg type="a{sv}" direction="out"/>
+    </method>
+    <method name="Move">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="x" type="d" direction="in"/>
+      <arg name="y" type="d" direction="in"/>
+    </method>
+    <method name="Click">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="x" type="d" direction="in"/>
+      <arg name="y" type="d" direction="in"/>
+      <arg name="button" type="u" direction="in"/>
+      <arg name="count" type="u" direction="in"/>
+    </method>
+    <method name="Drag">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="x" type="d" direction="in"/>
+      <arg name="y" type="d" direction="in"/>
+      <arg name="to_x" type="d" direction="in"/>
+      <arg name="to_y" type="d" direction="in"/>
+      <arg name="button" type="u" direction="in"/>
+    </method>
+    <method name="Scroll">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="x" type="d" direction="in"/>
+      <arg name="y" type="d" direction="in"/>
+      <arg name="dx" type="i" direction="in"/>
+      <arg name="dy" type="i" direction="in"/>
+    </method>
+    <method name="Type">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="text" type="s" direction="in"/>
+    </method>
+    <method name="Key">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="combo" type="s" direction="in"/>
+      <arg name="hold" type="u" direction="in"/>
+    </method>
+    <method name="Stop">
+      <arg name="handle" type="s" direction="in"/>
+    </method>
+  </interface>
+</node>

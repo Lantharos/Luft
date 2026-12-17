@@ -33,9 +33,9 @@ camera = false
 | `x11` | `false` | It draws through X11, which is shown before it installs |
 | `own` | none | Session bus names it answers to, such as its media player. Names of the desktop's own services, and every media player at once, are refused |
 | `pipewire` | `false` | It speaks to PipeWire itself. Every app in Schelf's sandbox reaches PipeWire, where Luft notices when it records; a Sabine app outside it needs this to |
-| `talk` | none | Session bus names it calls besides the portals, notifications, the Secret Service, the tray and Kestrel's palette, sounds and Send sheet. `name@/object/path` reaches only that object of the name |
+| `talk` | none | Session bus names it calls besides the portals, notifications, the Secret Service, the tray and the palette, sounds, window recording requests and Send sheet. `name@/object/path` reaches only that object of the name |
 
-`talk` refuses names that would let an app widen its own sandbox, such as the permission store's, Flatpak's and systemd's, and Kestrel's, whose other services are for Luft's own apps. Kestrel's palette, sounds and Send sheet can be named as objects, such as `com.lantharos.Kestrel@/com/lantharos/Kestrel/Appearance`, which a Sabine app needs when it holds itself to its declaration outside Schelf's sandbox; Schelf's sandbox gives them to every app anyway.
+The `talk` list can't grant access to the permission store, Flatpak, systemd or the private services of Kestrel and Roof. Sabine apps can declare individual objects such as `com.lantharos.Roof.Appearance@/com/lantharos/Roof/Appearance` to read the palette outside Schelf. Inside Schelf declaring the same object grants no extra calls.
 
 An app that can't work in a sandbox says so, with a reason the person reads before allowing it:
 

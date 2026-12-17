@@ -9,7 +9,7 @@ Luft Keyring, GnuPG's pinentry, the `luft` command and Schelf's app sandboxes ne
 
 ## Keyring prompter
 
-`com.lantharos.Kestrel.KeyringPrompter` at `/com/lantharos/Kestrel/KeyringPrompter` answers only `luft-keyring`: the owner of `org.freedesktop.secrets`, running `/usr/libexec/luft-keyring` with the group that program is installed setgid to. A Kestrel started from a build only checks the bus name, so the keyring checks can stand in for the keyring.
+`com.lantharos.Roof.KeyringPrompter` at `/com/lantharos/Roof/KeyringPrompter` answers only `luft-keyring`: the owner of `org.freedesktop.secrets`, running `/usr/libexec/luft-keyring` with the group that program is installed setgid to. A debug build of Roof only checks the bus name, so the keyring checks can stand in for the keyring.
 
 | Method | Arguments | Returns | Asks |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ The response is 0 when allowed or entered, 1 when declined, and 2 when closed by
 
 ## Pinentry
 
-`com.lantharos.Kestrel.Pinentry` at `/com/lantharos/Kestrel/Pinentry` answers only `/usr/libexec/luft-pinentry` running outside a sandbox. GnuPG uses it for passphrases and smart card PINs; outside Kestrel, `luft-pinentry` hands over to the system's `pinentry`.
+`com.lantharos.Roof.Pinentry` at `/com/lantharos/Roof/Pinentry` answers only `/usr/libexec/luft-pinentry` running outside a sandbox. GnuPG uses it for passphrases and smart card PINs; outside Roof, `luft-pinentry` hands over to the system's `pinentry`.
 
 | Method | Arguments | Returns |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ The prompt names the app from `polkit.subject-pid` the way every prompt does, an
 
 ## Drives
 
-`com.lantharos.Kestrel.DriveAccess` at `/com/lantharos/Kestrel/DriveAccess` asks whether a sandboxed app may use a drive it looked for, as [App permissions](/build/sandbox/app-permissions/#drives-and-folders) describes:
+`com.lantharos.Roof.DriveAccess` at `/com/lantharos/Roof/DriveAccess` asks whether a sandboxed app may use a drive it looked for, as [App permissions](/build/sandbox/app-permissions/#drives-and-folders) describes:
 
 ```
 Ask(h app, s drive) → (b allowed)

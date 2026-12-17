@@ -26,7 +26,7 @@ const OPEN_ANYWHERE: &str = "com.lantharos.firewall.open-ports-anywhere";
 const APPS: &str = "com.lantharos.firewall.apps";
 const ANYWHERE: &str = "com.lantharos.firewall.apps-anywhere";
 const POST: (&str, &str) = ("kestrel-post.service", "/usr/libexec/kestrel-post");
-const KESTREL: (&str, &str) = ("kestrel.service", "/usr/bin/kestrel");
+const GUARD: (&str, &str) = ("kestrel.service", "/usr/libexec/roof/guard");
 const EXTENSIONS: (&str, &str) = ("kestrel.service", "/usr/libexec/roof/roof-extensions");
 const SETTINGS: &str = "/usr/lib/sabine/com.lantharos.settings/settings";
 const CHOSEN_IN: &str = "chosen-in";
@@ -106,12 +106,12 @@ async fn authorize_with(
     }
 }
 
-/// Where the person answered for an app: Kestrel's question, or Settings.
+/// Where the person answered for an app: Roof's question, or Settings.
 async fn chosen_in(connection: &Connection, header: &Header<'_>) -> Option<&'static str> {
-    if session_unit(connection, header, KESTREL).await.is_ok() {
-        return caller::luft_program(connection, header, &[KESTREL.1])
+    if session_unit(connection, header, GUARD).await.is_ok() {
+        return caller::luft_program(connection, header, &[GUARD.1])
             .await
-            .map(|_| "kestrel");
+            .map(|_| "roof");
     }
     caller::luft_program(connection, header, &[SETTINGS])
         .await

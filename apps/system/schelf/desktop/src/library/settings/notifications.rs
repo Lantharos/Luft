@@ -1,12 +1,11 @@
 use gio::prelude::*;
+use luft_app::apps::notifications::{child_of, rules_for};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 const SCHEMA: &str = "org.gnome.desktop.notifications";
 const APPLICATION_SCHEMA: &str = "org.gnome.desktop.notifications.application";
 const APPLICATION_PATH: &str = "/org/gnome/desktop/notifications/application";
-const RULES_SCHEMA: &str = "com.lantharos.kestrel.notifications.application";
-const RULES_PATH: &str = "/com/lantharos/kestrel/notifications/application";
 
 #[derive(Deserialize, Type)]
 pub struct Notifying {
@@ -51,22 +50,6 @@ struct AppSettings {
     rules: gio::Settings,
 }
 
-/// The name Kestrel files an app's notification settings under.
-fn child_of(id: &str) -> String {
-    let mut child = String::with_capacity(id.len());
-    for character in id.to_lowercase().chars() {
-        let character = if character.is_ascii_alphanumeric() || character == '-' {
-            character
-        } else {
-            '-'
-        };
-        if !(character == '-' && child.ends_with('-')) {
-            child.push(character);
-        }
-    }
-    child
-}
-
 fn settings_for(desktop: &str) -> AppSettings {
     let id = desktop
         .strip_suffix(".desktop")
@@ -78,7 +61,7 @@ fn settings_for(desktop: &str) -> AppSettings {
             APPLICATION_SCHEMA,
             &format!("{APPLICATION_PATH}/{child}/"),
         ),
-        rules: gio::Settings::with_path(RULES_SCHEMA, &format!("{RULES_PATH}/{child}/")),
+        rules: rules_for(&child),
         child,
         id,
     }
@@ -137,18 +120,4 @@ pub fn set(Change { desktop, setting }: Change) -> Result<(), String> {
         Setting::KeptInList(on) => rules.set_boolean("keep-in-list", on),
     }
     .map_err(failed)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::child_of;
-
-    #[test]
-    fn files_apps_under_the_name_kestrel_gives_them() {
-        assert_eq!(child_of("org.mozilla.Firefox"), "org-mozilla-firefox");
-        assert_eq!(
-            child_of("com.lantharos.terminal__beta"),
-            "com-lantharos-terminal-beta"
-        );
-    }
 }

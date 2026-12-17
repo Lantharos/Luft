@@ -1,5 +1,5 @@
 <node>
-  <interface name="com.lantharos.Kestrel.Memory">
+  <interface name="com.lantharos.Roof.Memory">
     <method name="RunningLow">
       <arg type="s" direction="in"/>
       <arg type="s" direction="in"/>

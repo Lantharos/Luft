@@ -1,6 +1,7 @@
 mod custom_icons;
 mod custom_names;
 mod icons;
+pub mod notifications;
 
 pub use custom_icons::{
     custom_icon, has_custom_symbolic, reset_custom_icons, set_custom_icon, set_custom_symbolic,

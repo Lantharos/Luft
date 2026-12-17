@@ -27,10 +27,6 @@ const GLASS: Record<Material, Record<Scheme, Glass>> = {
     dark: { radius: 300, downscale: 32, brightness: 0.75, saturation: 1.25, wash: black(0.3), fluted: false },
     light: { radius: 300, downscale: 32, brightness: 1, saturation: 1.3, wash: white(0.42), fluted: false },
   },
-  niko: {
-    dark: { radius: 60, downscale: 4, brightness: 0.62, saturation: 0.5, wash: black(0.12), fluted: false },
-    light: { radius: 60, downscale: 4, brightness: 1.04, saturation: 0.55, wash: white(0.32), fluted: false },
-  },
   rina: {
     dark: { radius: 10, downscale: 1, brightness: 0.94, saturation: 1.1, wash: null, fluted: false },
     light: { radius: 10, downscale: 1, brightness: 1, saturation: 1.1, wash: null, fluted: false },

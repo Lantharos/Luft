@@ -9,7 +9,7 @@ import {descendants, textOf} from '../lib/actors.js';
 import {checks} from '../lib/check.js';
 import {failureOf} from '../lib/errors.js';
 import {withFullAccess} from '../lib/access/permissions.js';
-import {call, ownName, subscribe} from '../lib/dbus.js';
+import {call, subscribe} from '../lib/dbus.js';
 import {press} from '../lib/input/input.js';
 import {fixture, gjs, outcome, spawn, stop, waitForWindow} from '../lib/processes.js';
 import {pause} from '../lib/wait.js';
@@ -25,7 +25,6 @@ const PORTAL_PATH = '/org/freedesktop/portal/desktop';
 const ACCESS_DENIED = 'org.freedesktop.DBus.Error.AccessDenied';
 const NOT_IN_INITIALIZATION = 'org.gnome.SessionManager.NotInInitialization';
 const NO_CONFIRMATION = 1;
-const SCREENCAST_SERVICE = 'com.lantharos.Kestrel.Screencast';
 const SERVICE_CHANNEL = ['/org/gnome/Mutter/ServiceChannel', 'org.gnome.Mutter.ServiceChannel'] as const;
 const IDLE_MONITOR = ['/org/gnome/Mutter/IdleMonitor/Core', 'org.gnome.Mutter.IdleMonitor'] as const;
 const PORTAL_BACKEND_CLIENT = 1;
@@ -94,8 +93,6 @@ async function checkPortalBackend(app: SandboxedApp) {
 async function checkShellServices(app: SandboxedApp) {
   const denied = async (path: string, iface: string, method: string, parameters: GLib.Variant | null, label: string) =>
     require(await failure(app.call(path, iface, method, parameters)) === ACCESS_DENIED, label);
-  require(`${await failure(app.call('/com/lantharos/Kestrel/Peek', 'com.lantharos.Kestrel.Peek', 'List', new GLib.Variant('(s)', ['']))) ?? ''}`.endsWith('Denied'),
-    'sandboxed apps cannot see or use other windows through peek');
   await denied('/com/lantharos/Kestrel/Brightness', 'com.lantharos.Kestrel.Brightness', 'SetDimming', new GLib.Variant('(b)', [true]),
     'sandboxed apps cannot dim the screen');
   await denied('/org/gtk/MountOperationHandler', 'org.Gtk.MountOperationHandler', 'AskPassword',
@@ -211,18 +208,6 @@ async function checkMutter() {
     await denied(...SERVICE_CHANNEL, 'OpenWaylandServiceConnection', new GLib.Variant('(u)', [PORTAL_BACKEND_CLIENT]),
       'sandboxed apps cannot open a Wayland connection as a portal backend');
     await checkIdleMonitor(app);
-  } finally {
-    await app.close();
-  }
-}
-
-async function checkScreencastImpostor() {
-  const app = await sandboxedApp('org.gnome.Shell', {own: SCREENCAST_SERVICE});
-  try {
-    await eventually(() => ownName(app.connection, SCREENCAST_SERVICE),
-      'a sandboxed app can take the name of Kestrel\'s screencast service once the service quits when idle', 10000);
-    require(await failure(app.call('/org/gnome/Mutter/ScreenCast', 'org.gnome.Mutter.ScreenCast', 'CreateSession', new GLib.Variant('(a{sv})', [{}]))) === ACCESS_DENIED,
-      'a sandboxed app with the screencast service\'s name still cannot record the screen');
   } finally {
     await app.close();
   }
@@ -346,6 +331,5 @@ export async function run() {
   await checkFullAccess();
   await checkHostImpostors();
   await checkWindowImpostors();
-  await checkScreencastImpostor();
   await checkUnhandedFiles();
 }

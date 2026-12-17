@@ -3,9 +3,9 @@ use serde::Deserialize;
 use specta::Type;
 use zbus::Proxy;
 
-const KESTREL: &str = "com.lantharos.Kestrel";
-const PATH: &str = "/com/lantharos/Kestrel/Appearance";
-const INTERFACE: &str = "com.lantharos.Kestrel.Appearance";
+const APPEARANCE: &str = "com.lantharos.Roof.Appearance";
+const PATH: &str = "/com/lantharos/Roof/Appearance";
+const INTERFACE: &str = "com.lantharos.Roof.Appearance";
 
 #[derive(Deserialize, Type)]
 #[serde(rename_all = "lowercase")]
@@ -43,7 +43,7 @@ pub struct ThemeFile {
 }
 
 async fn call(method: &str, argument: &str) -> Result<(), String> {
-    Proxy::new(dbus::session().await?, KESTREL, PATH, INTERFACE)
+    Proxy::new(dbus::session().await?, APPEARANCE, PATH, INTERFACE)
         .await
         .map_err(dbus::failed)?
         .call::<_, _, ()>(method, &(argument,))

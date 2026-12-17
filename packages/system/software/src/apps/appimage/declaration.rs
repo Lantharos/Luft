@@ -27,15 +27,7 @@ const WINDOWS: &str = "windows";
 const DOWNLOADS: &str = "xdg-download";
 const HOME: &str = "home";
 const KESTREL: &str = "com.lantharos.Kestrel";
-/// The objects of Kestrel every sandbox reaches already: its palette, its
-/// Send sheet, its sound theme and the request to record windows, which the
-/// person answers.
-const KESTREL_FOR_EVERY_APP: [&str; 4] = [
-    "/com/lantharos/Kestrel/Appearance",
-    "/com/lantharos/Kestrel/Share",
-    "/com/lantharos/Kestrel/Sounds",
-    "/com/lantharos/Kestrel/WindowCapture",
-];
+const ROOF: &str = "com.lantharos.Roof";
 /// Name spaces of the desktop's own services, which an app that owned a name
 /// in them could stand in for.
 const DESKTOP_NAMESPACES: [&str; 6] = [
@@ -47,7 +39,8 @@ const DESKTOP_NAMESPACES: [&str; 6] = [
     "org.a11y",
 ];
 const PLAYERS: &str = "org.mpris.MediaPlayer2";
-const REFUSED_NAMES: [&str; 6] = [
+const REFUSED_NAMES: [&str; 7] = [
+    ROOF,
     KESTREL,
     "org.freedesktop.impl.portal",
     "org.freedesktop.portal.Flatpak",
@@ -153,11 +146,23 @@ pub fn talk_target(entry: &str) -> (&str, Option<&str>) {
 
 /// Whether every sandbox reaches what `entry` names already.
 pub fn given_to_every_app(entry: &str) -> bool {
-    matches!(talk_target(entry), (KESTREL, Some(path)) if KESTREL_FOR_EVERY_APP.contains(&path))
+    matches!(
+        talk_target(entry),
+        (KESTREL, Some("/com/lantharos/Kestrel/Share"))
+            | (ROOF, Some("/com/lantharos/Roof/WindowCapture"))
+            | (
+                "com.lantharos.Roof.Appearance",
+                Some("/com/lantharos/Roof/Appearance")
+            )
+            | (
+                "com.lantharos.Roof.Sounds",
+                Some("/com/lantharos/Roof/Sounds")
+            )
+    )
 }
 
 /// Whether an app may be given `entry` on the session bus: names that would
-/// let it widen its own sandbox are never given, apart from Kestrel's objects
+/// let it widen its own sandbox are never given, apart from the objects
 /// every sandbox reaches.
 fn callable(entry: &str) -> bool {
     if given_to_every_app(entry) {
@@ -430,10 +435,10 @@ mod tests {
     fn talk_scoped_to_one_object() {
         assert!(callable("org.example.Shell@/org/example/Shell/Appearance"));
         assert!(callable(
-            "com.lantharos.Kestrel@/com/lantharos/Kestrel/Sounds"
+            "com.lantharos.Roof.Sounds@/com/lantharos/Roof/Sounds"
         ));
         for entry in [
-            "com.lantharos.Kestrel@/com/lantharos/Kestrel/DriveAccess",
+            "com.lantharos.Roof@/com/lantharos/Roof/DriveAccess",
             "org.freedesktop.systemd1@/org/freedesktop/systemd1",
             "org.example.*@/org/example",
             "org.example.Shell@org/example",
@@ -442,7 +447,7 @@ mod tests {
             assert!(!callable(entry), "{entry}");
         }
         let declaration = Declaration::read(
-            "[sandbox]\ntalk = [\"com.lantharos.Kestrel@/com/lantharos/Kestrel/Appearance\", \"org.example.Shell@/org/example/Shell\"]\n",
+            "[sandbox]\ntalk = [\"com.lantharos.Roof.Appearance@/com/lantharos/Roof/Appearance\", \"org.example.Shell@/org/example/Shell\"]\n",
         )
         .unwrap();
         assert_eq!(

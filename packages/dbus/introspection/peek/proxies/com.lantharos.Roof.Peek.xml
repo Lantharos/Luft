@@ -1,5 +1,5 @@
 <node>
-  <interface name="com.lantharos.Kestrel.Peek">
+  <interface name="com.lantharos.Roof.Peek">
     <method name="List">
       <arg type="s" direction="in"/>
       <arg type="aa{sv}" direction="out"/>

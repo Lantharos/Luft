@@ -7,7 +7,7 @@
 	import SlidersHorizontal from '@luft/symbols/icons/sliders-horizontal';
 	import { t } from '@luft/i18n';
 	import { bytes, Choice, Spinner } from '@luft/ui';
-	import { commands, type Drive, type Target, type WindowsVolume } from '#lib/bindings.js';
+	import type { Drive, Target, WindowsVolume } from '#lib/bindings.js';
 	import StepFrame from '#lib/components/StepFrame.svelte';
 	import { flow } from '#lib/state/flow.svelte.js';
 	import { install } from '#lib/state/install.svelte.js';
@@ -85,7 +85,7 @@
 	});
 
 	async function justTry() {
-		if (!(await commands.sessionFinish().catch(() => false))) await appWindow.close();
+		await appWindow.close();
 	}
 
 	function protectable(chosen: Target) {

@@ -7,19 +7,19 @@ use super::cgroup::Unit;
 use super::windows::{Label, Listed, Window};
 use crate::shared::remote::{Endpoint, RemoteProperty};
 
-const KESTREL_MEMORY: Endpoint = Endpoint {
-    service: "com.lantharos.Kestrel",
-    path: "/com/lantharos/Kestrel/Memory",
-    interface: "com.lantharos.Kestrel.Memory",
+const ROOF_MEMORY: Endpoint = Endpoint {
+    service: "com.lantharos.Roof.System",
+    path: "/com/lantharos/Roof/Memory",
+    interface: "com.lantharos.Roof.Memory",
 };
 
 #[introspect]
 #[proxy(
-    interface = "com.lantharos.Kestrel.Memory",
-    default_service = "com.lantharos.Kestrel",
-    default_path = "/com/lantharos/Kestrel/Memory"
+    interface = "com.lantharos.Roof.Memory",
+    default_service = "com.lantharos.Roof.System",
+    default_path = "/com/lantharos/Roof/Memory"
 )]
-trait KestrelMemory {
+trait RoofMemory {
     fn running_low(
         &self,
         unit: &str,
@@ -38,14 +38,14 @@ trait KestrelMemory {
 
 #[derive(Clone)]
 pub struct Notices {
-    kestrel: KestrelMemoryProxy<'static>,
+    roof: RoofMemoryProxy<'static>,
     board: Board,
 }
 
 impl Notices {
     pub async fn new(session: &Connection, board: Board) -> zbus::Result<Self> {
         Ok(Self {
-            kestrel: KestrelMemoryProxy::builder(session)
+            roof: RoofMemoryProxy::builder(session)
                 .cache_properties(CacheProperties::No)
                 .build()
                 .await?,
@@ -63,14 +63,14 @@ impl Notices {
         } else {
             "is next to be closed"
         };
-        let (kestrel, board, name, bytes) = (
-            self.kestrel.clone(),
+        let (roof, board, name, bytes) = (
+            self.roof.clone(),
             self.board.clone(),
             unit.name.clone(),
             unit.bytes,
         );
         tokio::spawn(async move {
-            match kestrel
+            match roof
                 .running_low(&name, &label.app, &label.name, bytes, growing)
                 .await
             {
@@ -85,11 +85,11 @@ impl Notices {
 
     pub async fn closed(&self, unit: &Unit, label: Label) {
         if let Err(error) = self
-            .kestrel
+            .roof
             .closed(&unit.name, &label.app, &label.name, unit.bytes)
             .await
         {
-            eprintln!("Couldn't tell Kestrel what was closed: {error}");
+            eprintln!("Couldn't tell Roof what was closed: {error}");
         }
     }
 }
@@ -99,7 +99,7 @@ pub struct Listing(RemoteProperty<Vec<Listed>>);
 impl Listing {
     pub async fn follow(session: &Connection) -> zbus::Result<Self> {
         Ok(Self(
-            RemoteProperty::new(session, &KESTREL_MEMORY, "Windows").await?,
+            RemoteProperty::new(session, &ROOF_MEMORY, "Windows").await?,
         ))
     }
 

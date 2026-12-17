@@ -64,7 +64,7 @@ asks:
 | <kbd>Super</kbd>+<kbd>Left</kbd> / <kbd>Right</kbd> | Snap to the left or right half |
 | <kbd>Super</kbd>+<kbd>Z</kbd> | [Snap layouts](/windows/snap-layouts/) |
 | <kbd>Super</kbd>+<kbd>Shift</kbd>+arrows | Move the window to the display in that direction |
-| <kbd>Alt</kbd>+<kbd>F7</kbd> / <kbd>Alt</kbd>+<kbd>F8</kbd> | Move or resize with the keyboard |
+| <kbd>Alt</kbd>+<kbd>F7</kbd> / <kbd>Alt</kbd>+<kbd>F8</kbd> | Move or resize with the arrow keys. Hold <kbd>Ctrl</kbd> for smaller steps. Press <kbd>Enter</kbd> to finish or <kbd>Esc</kbd> to cancel |
 | <kbd>Alt</kbd>+<kbd>F10</kbd> | Maximize or restore |
 | <kbd>Alt</kbd>+<kbd>Space</kbd> | The window menu |
 

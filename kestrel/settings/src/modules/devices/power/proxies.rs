@@ -30,20 +30,6 @@ pub trait DisplayConfig {
 
 #[introspect]
 #[proxy(
-    interface = "com.lantharos.Kestrel.Brightness",
-    default_service = "com.lantharos.Kestrel.Brightness",
-    default_path = "/com/lantharos/Kestrel/Brightness"
-)]
-pub trait ShellBrightness {
-    fn set_dimming(&self, enable: bool) -> zbus::Result<()>;
-    fn set_auto_brightness_target(&self, target: f64) -> zbus::Result<()>;
-
-    #[zbus(signal)]
-    fn brightness_changed(&self) -> zbus::Result<()>;
-}
-
-#[introspect]
-#[proxy(
     interface = "org.gnome.ScreenSaver",
     default_service = "org.gnome.ScreenSaver",
     default_path = "/org/gnome/ScreenSaver"
@@ -108,15 +94,4 @@ pub trait PowerProfiles {
 pub trait BatteryDevice {
     #[zbus(property, name = "Type")]
     fn kind(&self) -> zbus::Result<u32>;
-}
-
-#[introspect]
-#[proxy(
-    interface = "net.hadess.SensorProxy",
-    default_service = "net.hadess.SensorProxy",
-    default_path = "/net/hadess/SensorProxy"
-)]
-pub trait SensorProxy {
-    fn claim_light(&self) -> zbus::Result<()>;
-    fn release_light(&self) -> zbus::Result<()>;
 }

@@ -504,7 +504,6 @@ customise-gust-web = Search the web with
 customise-glass = Glass
 customise-glass-luca = Luca
 customise-glass-maris = Maris
-customise-glass-niko = Niko
 customise-glass-rina = Rina
 customise-glass-frost = Frost
 customise-glass-widgets = Widgets

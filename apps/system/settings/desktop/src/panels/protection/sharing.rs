@@ -12,9 +12,9 @@ use zbus::Proxy;
 
 use crate::parse::parse;
 
-const SERVICE: &str = "com.lantharos.Kestrel";
-const PATH: &str = "/com/lantharos/Kestrel/Sharing";
-const INTERFACE: &str = "com.lantharos.Kestrel.Sharing";
+const SERVICE: &str = "com.lantharos.Roof";
+const PATH: &str = "/com/lantharos/Roof/Sharing";
+const INTERFACE: &str = "com.lantharos.Roof.Sharing";
 const CHANGED: AppEvent<Vec<Shared>> = AppEvent::new("sharing.changed");
 
 static WATCH: Once = Once::new();

@@ -4,9 +4,7 @@ use crate::error::Error;
 
 const CLOCKS: [&str; 6] = ["monument", "centered", "stacked", "serif", "heavy", "thin"];
 const DATES: [&str; 2] = ["above", "below"];
-const MATERIALS: [&str; 7] = [
-    "frosted", "fluted", "luca", "maris", "niko", "rina", "clear",
-];
+const MATERIALS: [&str; 6] = ["frosted", "fluted", "luca", "maris", "rina", "clear"];
 const PLACES: [&str; 7] = [
     "top-start",
     "top-center",

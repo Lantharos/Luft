@@ -13,9 +13,9 @@ use crate::dbus;
 
 pub const PALETTE_CHANGED: AppEvent<Palette> = AppEvent::new("kestrel.palette");
 
-const DESTINATION: &str = "com.lantharos.Kestrel";
-const PATH: &str = "/com/lantharos/Kestrel/Appearance";
-const INTERFACE: &str = "com.lantharos.Kestrel.Appearance";
+const DESTINATION: &str = "com.lantharos.Roof.Appearance";
+const PATH: &str = "/com/lantharos/Roof/Appearance";
+const INTERFACE: &str = "com.lantharos.Roof.Appearance";
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]

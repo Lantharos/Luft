@@ -2,7 +2,7 @@
 Description=Kestrel settings
 CollectMode=inactive-or-failed
 PartOf=kestrel-session.target
-Before=kestrel.service
+After=kestrel.service
 
 [Service]
 Slice=session.slice

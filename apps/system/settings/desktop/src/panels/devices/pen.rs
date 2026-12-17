@@ -6,9 +6,8 @@ use serde::Serialize;
 use specta::Type;
 use zbus::{MatchRule, MessageStream, Proxy};
 
-const KESTREL: &str = "com.lantharos.Kestrel";
-const PATH: &str = "/com/lantharos/Kestrel/Pens";
-const INTERFACE: &str = "com.lantharos.Kestrel.Pens";
+const PATH: &str = "/com.lantharos.Roof/Pens";
+const PENS: &str = "com.lantharos.Roof.Pens";
 const BUS: &str = "org.freedesktop.DBus";
 const NOTES: &str = "com.lantharos.heft.desktop";
 
@@ -27,7 +26,7 @@ pub struct PenDevice {
 }
 
 async fn read() -> Result<Vec<PenDevice>, String> {
-    let proxy = Proxy::new(dbus::session().await?, KESTREL, PATH, INTERFACE)
+    let proxy = Proxy::new(dbus::session().await?, PENS, PATH, PENS)
         .await
         .map_err(failed)?;
     let rows: Vec<(String, String, String)> =
@@ -56,13 +55,13 @@ pub async fn changes() -> Result<impl Stream<Item = ()>, String> {
         .msg_type(zbus::message::Type::Signal)
         .sender(BUS)
         .member("NameOwnerChanged")
-        .arg(0, KESTREL)
+        .arg(0, PENS)
         .build()
         .map_err(failed)?;
     let owners = MessageStream::for_match_rule(owner, session, None)
         .await
         .map_err(failed)?;
-    let devices = objects::signals(session, KESTREL, PATH).await?;
+    let devices = objects::signals(session, PENS, PATH).await?;
     Ok(stream::select(owners, devices).map(drop))
 }
 

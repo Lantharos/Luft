@@ -167,7 +167,6 @@ export const commands = {
 		pin: string,
 	}, options?: CallOptions) => invoke<SignInChange>("security_key_add", params, options),
 	securityKeyFind: (options?: CallOptions) => invoke<FoundSecurityKey>("security_key_find", {}, options),
-	sessionFinish: (options?: CallOptions) => invoke<boolean>("session_finish", {}, options),
 	sessionOpenDisks: (params: {
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("session_open_disks", params, options),

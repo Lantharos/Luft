@@ -64,14 +64,11 @@ pub fn add(blocked: &mut Blocked, policy: &Policy) -> String {
     let (unlocked, listed) = unlocked();
     let mut system = None;
     for group in groups(policy) {
-        let uids: Vec<u32> = accounts::uids(group.accounts)
-            .into_iter()
-            .filter(|uid| !unlocked.contains(uid))
-            .collect();
+        let uids = accounts::uids(group.accounts);
         if uids.is_empty() {
             continue;
         }
-        for uid in uids {
+        for uid in uids.into_iter().filter(|uid| !unlocked.contains(uid)) {
             *blocked.confined.entry(uid).or_default() |= group.bit;
         }
         let system = system.get_or_insert_with(places::system_apps);

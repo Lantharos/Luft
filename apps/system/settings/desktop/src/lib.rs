@@ -38,7 +38,11 @@ fn build_window(window: SabineWindow, events: &Events, watcher: &Watcher) -> Sab
         size: (1060, 720),
         min_size: (760, 520),
         sidebar_width: 280,
-        single_instance: Some("com.lantharos.settings"),
+        single_instance: Some(if luft_policy::kiosk_unlocked(uzers::get_current_uid()) {
+            "com.lantharos.settings.administrator"
+        } else {
+            "com.lantharos.settings"
+        }),
         backdrop: Backdrop::WINDOW,
     };
     let window = app::register(glass.apply(window), events, watcher);

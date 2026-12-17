@@ -289,6 +289,10 @@ Signing in is one conversation with greetd, which allows only one at a time. It 
 
 Once someone signs in, the login screen remembers their session and way of signing in, asks greetd to start the session with their language, fades everything but the wallpaper, and ends. Kestrel ends when the command it started does, and greetd starts the session.
 
+### Live wallpapers
+
+Kestrel sends frame callbacks to a live wallpaper only while some part of a display's work area is visible behind the windows. Once all displays are covered, playback stops advancing. After ten seconds without a frame callback, `roof-live` releases the decoder and waits for a callback to resume.
+
 ### Colours
 
 The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent and palette the same way as [today's desktop](/build/colours-and-motion/), from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.kestrel`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance` plus `WallpaperChroma`, the mean colourfulness of the wallpaper that Kestrel softens Maris by, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes. Glyphs come from the same icon files, at the same sizes, as on today's desktop.

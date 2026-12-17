@@ -33,7 +33,7 @@ A new version gets three tries to reach the login screen, with the [boot countin
 
 1. bootc names the new version's entry with the tries from `/usr/lib/kernel/tries`, such as `…+3.conf`.
 2. Each time SushiBoot starts that version, it counts one down in the name and names the entry in `LoaderBootCountPath`.
-3. Once the login screen or the desktop has been on screen for five seconds, Kestrel calls trustd's `ConfirmStartup`, which lets `boot-complete.target` finish, and `systemd-bless-boot` takes the count out of the name. A login screen that crashes as soon as it appears doesn't count.
+3. Once the login screen or the desktop has been on screen for five seconds, Roof calls trustd's `ConfirmStartup`, which lets `boot-complete.target` finish, and `systemd-bless-boot` takes the count out of the name. A login screen that crashes as soon as it appears doesn't count.
 4. An entry with no tries left sorts after the others, so after the third failed try SushiBoot starts the version before it.
 
 A startup image that can't be loaded, or gives up before Linux starts, doesn't wait for its three tries: SushiBoot goes to the version before it right away. Before the login screen, Sushi then explains that the update didn't start, and trustd makes the working version the default with `bootc rollback`. Settings doesn't offer that update again; the next release replaces it. Starting another version from the menu, or Rescue, never counts against an update.

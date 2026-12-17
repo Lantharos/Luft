@@ -9,7 +9,9 @@ sidebar:
 
 ## The session
 
-greetd starts `kestrel-greeter` on a private bus. Kestrel takes the seat and starts `roof --greeter`, which runs Monument. At sign-in and on the lock screen, Monument draws the on-screen keyboard inside the lock surface and sends each tap straight to the active field. Monument reads language and kiosk settings from the public policy that Locksmith writes to `/run/luft/policy/policy.json`. After authentication, greetd starts `kestrel-session` as the signed-in user.
+greetd starts `kestrel-greeter` on a private bus. Kestrel takes the seat and starts `roof --greeter`, which runs Monument. The login screen keeps its accessibility settings in a temporary dconf database under the greeter's runtime directory. Changing them leaves each account's settings alone.
+
+At sign-in and on the lock screen, Monument draws the on-screen keyboard inside the lock surface and sends each tap straight to the active field. Monument reads language and kiosk settings from the public policy that Locksmith writes to `/run/luft/policy/policy.json`. After authentication, greetd starts `kestrel-session` as the signed-in user.
 
 When setup is pending, `kestrel-setup.target` runs Install Luft with the wallpaper, keyboard and permission prompts. Closing Install Luft ends the setup session. A normal sign-in starts `kestrel-session.target`. Kestrel passes the display addresses to the session, which imports them into systemd and D-Bus before launching Roof.
 

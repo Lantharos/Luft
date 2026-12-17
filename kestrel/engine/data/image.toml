@@ -9,6 +9,11 @@ sources = [
     "kestrel/ui/src/surfaces/emoji/catalog/kaomoji.ts",
     "packages/extension-api",
     "packages/identity/unsafe.list",
+    "packages/web/settings-catalogue/catalogue.json",
+    "packages/web/settings-catalogue/model.rs",
+    "packages/web/settings-catalogue/values.rs",
+    "packages/web/settings-pages/locales",
+    "apps/system/settings/locales",
 ]
 
 [enable]

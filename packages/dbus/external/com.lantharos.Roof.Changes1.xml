@@ -1,0 +1,17 @@
+<node>
+  <interface name="com.lantharos.Roof.Changes1">
+    <method name="Review">
+      <arg name="changes" type="a(sv)" direction="in"/>
+      <arg type="b" direction="out"/>
+      <arg type="aa{sv}" direction="out"/>
+      <arg type="s" direction="out"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="ReviewMachine">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="action" type="s" direction="in"/>
+      <arg name="detail" type="s" direction="in"/>
+      <arg type="b" direction="out"/>
+    </method>
+  </interface>
+</node>

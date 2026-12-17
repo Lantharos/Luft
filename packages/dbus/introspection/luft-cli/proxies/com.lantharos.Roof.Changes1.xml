@@ -1,5 +1,5 @@
 <node>
-  <interface name="com.lantharos.Kestrel.Changes1">
+  <interface name="com.lantharos.Roof.Changes1">
     <method name="Review">
       <arg type="a(sv)" direction="in"/>
       <arg type="b" direction="out"/>

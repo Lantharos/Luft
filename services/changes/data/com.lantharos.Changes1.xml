@@ -2,7 +2,7 @@
  "https://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
 <node name="/com/lantharos/Changes1">
   <!--
-    Reads and changes the system settings luft offers, for Kestrel's review of changes. Started on
+    Reads and changes the system settings luft offers, for Roof's review of changes. Started on
     demand and stops when idle.
 
     The settings are named developer-tools, usb-protection, download-updates and automatic-time,
@@ -10,7 +10,7 @@
     "weekly" or "never") and time-zone (a zone of the system's time zone data, or "UTC"), which
     are text. Each is read and changed through the service that owns it.
 
-    Read answers anyone. Apply answers only /usr/bin/kestrel from the system image, running in
+    Read answers anyone. Apply answers only /usr/libexec/roof/guard from the system image, running in
     kestrel.service of the caller's own systemd, and needs com.lantharos.changes.apply, which
     asks for an administrator's password every time, in a prompt that names every change.
   -->

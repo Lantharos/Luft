@@ -1,4 +1,4 @@
-//! The system settings Kestrel may hand over once someone reviewed them:
+//! The system settings Roof may hand over once someone reviewed them:
 //! each is read and changed through the service that owns it, exactly as
 //! Settings does, and checked here before anything changes.
 

@@ -1,4 +1,4 @@
-//! Who may do what: Terrarium, the desktop and the helper that shows
+//! Who may do what: Terrarium and the helper that shows
 //! Windows apps as windows of the desktop do anything; anyone else is
 //! treated as an agent, which drives its own machines freely and needs the
 //! person at the screen to approve what it does to theirs.
@@ -11,7 +11,7 @@ use zbus::message::Header;
 use crate::error::Error;
 use crate::hub::Hub;
 
-const KESTREL: &str = "/usr/bin/kestrel";
+const GUARD: &str = "/usr/libexec/roof/guard";
 const TERRARIUM: &str = "/usr/lib/sabine/com.lantharos.terrarium/terrarium";
 const SEAMLESS: &str = "/usr/libexec/luft-seamless";
 
@@ -26,7 +26,7 @@ pub async fn of(connection: &Connection, header: &Header<'_>) -> Result<Caller, 
             "Apps in a sandbox can't reach virtual machines.".to_owned(),
         ));
     }
-    if caller::luft_program(connection, header, &[KESTREL, TERRARIUM, SEAMLESS])
+    if caller::luft_program(connection, header, &[TERRARIUM, SEAMLESS])
         .await
         .is_some()
     {
@@ -38,9 +38,12 @@ pub async fn of(connection: &Connection, header: &Header<'_>) -> Result<Caller, 
 }
 
 pub async fn is_desktop(connection: &Connection, header: &Header<'_>) -> bool {
-    caller::luft_program(connection, header, &[KESTREL])
+    caller::session_unit(connection, header)
         .await
-        .is_some()
+        .is_some_and(|unit| unit.name == "kestrel.service")
+        && caller::luft_program(connection, header, &[GUARD])
+            .await
+            .is_some()
 }
 
 fn wording(action: Action) -> &'static str {

@@ -1,5 +1,5 @@
 [Unit]
-Description=Applies system settings reviewed in Kestrel
+Description=Applies system settings reviewed in Roof
 
 [Service]
 Type=dbus

@@ -63,7 +63,7 @@ impl Changes {
         Ok(values)
     }
 
-    /// Makes the changes Kestrel showed for review, in order, after one
+    /// Makes the changes Roof showed for review, in order, after one
     /// password for all of them. Stops at the first that fails and returns
     /// what each setting it changed was before, with why it stopped.
     async fn apply(
@@ -73,7 +73,7 @@ impl Changes {
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(Vec<(String, OwnedVariant)>, String), Error> {
         let _activity = self.idle.hold();
-        admit::kestrel(connection, &header).await?;
+        admit::guard(connection, &header).await?;
         let changes = checked(&changes)?;
         let words: Vec<String> = changes
             .iter()

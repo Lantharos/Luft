@@ -44,13 +44,14 @@ Password requests can carry `cancel`, `mismatch` for when two entries differ, `r
 
 ## Reviewing changes
 
-`com.lantharos.Kestrel.Changes1` at `/com/lantharos/Kestrel/Changes` shows a set of settings the [`luft` command](/system/terminal/) wants to change, and makes them once approved:
+Roof’s guard serves `com.lantharos.Roof.Changes1` on `com.lantharos.Roof` at `/com/lantharos/Roof/Changes`. The dialog shows a set of settings the [`luft` command](/system/terminal/) wants to change, and asks for approval.
 
 ```
 Review(a(sv) changes) → (b approved, aa{sv} restore, s requester, s error)
+ReviewMachine(s id, s action, s detail) → b approved
 ```
 
-It answers only `/usr/bin/luft` from the system image, and refuses with `NotLuft`, `Locked`, `Busy` (another review is open) or `TooMany` (more than five a minute). Kestrel checks every value again against the settings catalogue and reads every current value itself. On approval it makes the system settings in one call to `com.lantharos.Changes1.Apply` on the system bus, which answers only Kestrel and asks polkit for an administrator's password, then the rest with GSettings. `restore` holds what undo puts back. [Who an app is](/inside/security/identity/) explains why a review is shaped this way.
+It answers only `/usr/bin/luft` from the system image, and refuses with `NotLuft`, `Locked`, `Busy` (another review is open) or `TooMany` (more than five a minute). Roof checks every value again against the settings catalogue and reads every current value itself. On approval it makes the system settings in one call to `com.lantharos.Changes1.Apply` on the system bus, which answers only Roof’s guard and asks polkit for an administrator's password, then applies personal settings. For a virtual machine, Roof looks up its name and grants the calling connection one use of the approved action with the same arguments. `restore` holds what undo puts back. [Who an app is](/inside/security/identity/) explains why a review is shaped this way.
 
 ## Administrator permission
 

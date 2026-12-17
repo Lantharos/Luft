@@ -51,10 +51,10 @@ Two services act without asking because nothing could be gained from a prompt. t
 
 `luft` changes what Settings can change, for you or for an agent you run; [the terminal](/system/terminal/) shows how to use it. It adds no power of its own. Settings your programs may change anyway, such as the style or the taskbar, it changes directly. Settings that belong to the whole computer and need an administrator in Settings change only after a review on the screen:
 
-1. luft checks every value against what the setting takes, drops ones already set, and sends the whole set to Kestrel's review.
-2. Kestrel answers only `/usr/bin/luft` from the image, judged through its pidfd like any prompt. It refuses while the screen is locked, while another review is open, and after five in a minute.
-3. Kestrel reads the current values itself, system ones through `com.lantharos.Changes1.Read`, and lists every change from what it is to what it becomes, with the warning Settings shows and the program that ran luft. **Don't change** is what Enter picks. If luft goes away, the window closes.
-4. On **Change**, Kestrel makes exactly what it showed. System settings go to the `changes` service, which answers only Kestrel in `kestrel.service`, asks polkit to confirm it's an administrator once for the set, every time, and makes each change through the service that owns it.
+1. luft checks every value against what the setting takes, drops ones already set, and sends the whole set to Roof's review.
+2. Roof answers only `/usr/bin/luft` from the image, judged through its pidfd like any prompt. It refuses while the screen is locked, while another review is open, and after five in a minute.
+3. Roof reads the current values itself, system ones through `com.lantharos.Changes1.Read`, and lists every change from what it is to what it becomes, with the warning Settings shows and the program that ran luft. **Don't change** is what Enter picks. If luft goes away, the window closes.
+4. On **Change**, Roof makes exactly what it showed. System settings go to the `changes` service, which answers only Roof’s guard in `kestrel.service`, asks polkit to confirm it's an administrator once for the set, every time, and makes each change through the service that owns it.
 
 A program that traces luft or feeds it arguments can only change what the window lists, and a person still has to approve it. `changes` runs as root with only `CAP_SYS_PTRACE`, which it needs to read its caller's program through the pidfd, and stops after half a minute without calls.
 
@@ -62,6 +62,6 @@ What needs the warnings and steps of Settings stays there: online accounts, remo
 
 Every set luft makes is kept in `~/.local/state/luft/history.json`, the newest hundred, with how to put each setting back. `luft undo` puts back the newest set, and a set with system settings goes through a new review. `luft mcp` serves the same commands over the Model Context Protocol; its `propose_changes` tool takes the whole set as one object, since the person reviews it as one.
 
-Virtual machines use the same review for one thing at a time. When an agent asks to stop, delete, change, restore, run a command in or see one of your machines, luft calls `ReviewMachine` on Kestrel's review with the machine, the action and the command or path. Kestrel names the machine itself and, on **Allow**, tells the machines service to take that one call from that luft; [Virtual machines](/inside/system/machines/#agents) has the rest.
+Virtual machines use the same review for one thing at a time. When an agent asks to stop, delete, change, restore, run a command in or see one of your machines, luft calls `ReviewMachine` on Roof's review with the machine, the action and the command or path. Roof names the machine itself and, on **Allow**, tells the machines service to take that one call from that luft; [Virtual machines](/inside/system/machines/#agents) has the rest.
 
 With Developer tools on, programs you run can use the mouse and keyboard, which reaches the review as it reaches every other prompt.

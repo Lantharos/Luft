@@ -1,4 +1,4 @@
-//! Asking Kestrel to show a set of changes for review. Kestrel shows it only
+//! Asking Roof to show a set of changes for review. Roof shows it only
 //! for luft from the system image, reads every value itself, and makes the
 //! changes it showed once someone approves them: what luft sends can't
 //! change after it was shown.
@@ -16,15 +16,15 @@ use crate::bus;
 use crate::failure::{Exit, Failure, Outcome};
 use crate::settings::values::to_json;
 
-const ERRORS: &str = "com.lantharos.Kestrel.Changes1.Error.";
+const ERRORS: &str = "com.lantharos.Roof.Changes1.Error.";
 
 type Record = HashMap<String, OwnedVariant>;
 
 #[introspect]
 #[proxy(
-    interface = "com.lantharos.Kestrel.Changes1",
-    default_service = "com.lantharos.Kestrel",
-    default_path = "/com/lantharos/Kestrel/Changes"
+    interface = "com.lantharos.Roof.Changes1",
+    default_service = "com.lantharos.Roof",
+    default_path = "/com/lantharos/Roof/Changes"
 )]
 trait Review {
     fn review(
@@ -98,8 +98,8 @@ pub async fn ask(changes: &[(Change, Json)]) -> Outcome<Answer> {
         .iter()
         .map(|(change, _)| (change.setting.id.as_str(), variant(&change.value)))
         .collect();
-    let kestrel = ReviewProxy::new(bus::session().await?).await?;
-    let (approved, records, requester, error) = kestrel.review(&sent).await.map_err(refused)?;
+    let roof = ReviewProxy::new(bus::session().await?).await?;
+    let (approved, records, requester, error) = roof.review(&sent).await.map_err(refused)?;
     Ok(Answer {
         approved,
         restore: records.iter().filter_map(restore).collect(),
@@ -109,12 +109,11 @@ pub async fn ask(changes: &[(Change, Json)]) -> Outcome<Answer> {
 }
 
 /// Asks the person at the screen whether luft may do `action` to one of
-/// their machines. Kestrel names the machine itself and, once they approve,
+/// their machines. Roof names the machine itself and, once they approve,
 /// lets the machines service take this one call from luft.
 pub async fn ask_machine(machine: &str, action: &str, detail: &str) -> Outcome<bool> {
-    let kestrel = ReviewProxy::new(bus::session().await?).await?;
-    kestrel
-        .review_machine(machine, action, detail)
+    let roof = ReviewProxy::new(bus::session().await?).await?;
+    roof.review_machine(machine, action, detail)
         .await
         .map_err(refused)
 }

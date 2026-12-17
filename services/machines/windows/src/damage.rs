@@ -56,6 +56,7 @@ impl Damage {
         }
     }
 
+    #[cfg(windows)]
     pub fn everything(&mut self, width: u32, height: u32) {
         self.rects.clear();
         self.rects.push(Rect {
@@ -66,6 +67,7 @@ impl Damage {
         });
     }
 
+    #[cfg(windows)]
     pub fn join(&mut self, other: &Self) {
         for rect in &other.rects {
             self.add(*rect);

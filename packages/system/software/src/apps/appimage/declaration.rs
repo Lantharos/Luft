@@ -148,7 +148,7 @@ pub fn talk_target(entry: &str) -> (&str, Option<&str>) {
 pub fn given_to_every_app(entry: &str) -> bool {
     matches!(
         talk_target(entry),
-        (KESTREL, Some("/com/lantharos/Kestrel/Share"))
+        ("com.lantharos.Roof.Share", Some("/com/lantharos/Roof/Share"))
             | (ROOF, Some("/com/lantharos/Roof/WindowCapture"))
             | (
                 "com.lantharos.Roof.Appearance",

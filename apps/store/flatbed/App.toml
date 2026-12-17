@@ -26,7 +26,7 @@ provider = "schelf"
 network = true
 filesystems = ["xdg-pictures:ro", "xdg-download:ro"]
 devices = ["usb"]
-talk = ["com.lantharos.Roof.Appearance@/com/lantharos/Roof/Appearance", "com.lantharos.Kestrel@/com/lantharos/Kestrel/Share"]
+talk = ["com.lantharos.Roof.Appearance@/com/lantharos/Roof/Appearance", "com.lantharos.Roof.Share@/com/lantharos/Roof/Share"]
 
 [bindings]
 path = "src/lib/bindings.ts"

@@ -25,8 +25,8 @@ const PALETTE_PATH: &str = "/com/lantharos/Roof/Appearance";
 const PALETTE_CALLS: [&str; 2] = ["Get", "GetAll"];
 const CALLS: [(&str, &str); 3] = [
     (
-        "com.lantharos.Kestrel",
-        "com.lantharos.Kestrel.Share.Send@/com/lantharos/Kestrel/Share",
+        "com.lantharos.Roof.Share",
+        "com.lantharos.Roof.Share.Send@/com/lantharos/Roof/Share",
     ),
     (
         "com.lantharos.Roof.Sounds",

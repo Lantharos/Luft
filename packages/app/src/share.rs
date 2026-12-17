@@ -5,14 +5,14 @@ use zbus::{Fd, Proxy};
 
 use crate::dbus::{self, failed};
 
-const KESTREL: &str = "com.lantharos.Kestrel";
-const PATH: &str = "/com/lantharos/Kestrel/Share";
-const INTERFACE: &str = "com.lantharos.Kestrel.Share";
+const SERVICE: &str = "com.lantharos.Roof.Share";
+const PATH: &str = "/com/lantharos/Roof/Share";
+const INTERFACE: &str = "com.lantharos.Roof.Share";
 
-/// Opens Kestrel's Send sheet for files the app holds, where people choose
+/// Opens Roof's Send sheet for files the app holds, where people choose
 /// a device nearby or another app for them. The app hands over the open
 /// files, so it works from a sandbox, and it returns once the sheet closes.
-/// Kestrel only opens it while one of the app's windows is in front.
+/// Roof only opens it while one of the app's windows is in front.
 pub async fn send(paths: &[impl AsRef<Path>]) -> Result<(), String> {
     let files = paths
         .iter()
@@ -32,7 +32,7 @@ pub async fn send(paths: &[impl AsRef<Path>]) -> Result<(), String> {
         .iter()
         .map(|(name, file)| (name.as_str(), Fd::from(file)))
         .collect();
-    Proxy::new(dbus::session().await?, KESTREL, PATH, INTERFACE)
+    Proxy::new(dbus::session().await?, SERVICE, PATH, INTERFACE)
         .await
         .map_err(failed)?
         .call::<_, _, ()>("Send", &(handed,))

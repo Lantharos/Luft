@@ -1,6 +1,7 @@
 import ctypes as c
 import mmap
 import os
+import sys
 from pathlib import Path
 
 import gi
@@ -61,6 +62,4 @@ def screenshot(card):
 
 with next(Path("/dev/dri").glob("card*")).open("rb+") as device:
     frame = screenshot(device.fileno())
-with open('/dev/virtio-ports/luft.scanout', 'wb') as port:
-    port.write(frame)
-print(len(frame))
+sys.stdout.buffer.write(frame)

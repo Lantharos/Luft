@@ -38,13 +38,13 @@ class Check:
     def start(self, label: str, drives: str = ""):
         environment = os.environ | {"LUFT_VM": str(self.vm), "SECURE_BOOT": "1", "GPU": "venus", "HEADLESS": "1", "DRIVES": drives,
                                     "SERIAL": str(self.out / f"serial-{label}.log"), "TIMEOUT": str(self.minutes * 60)}
-        self.frames = self.out / f"scanout-{label}.bin"
+        self.results = self.out / f"results-{label}.bin"
         self.qemu = subprocess.Popen([
             str(HERE / "qemu.sh"),
             "-fw_cfg", f"name=opt/luft/scanout,file={HERE / 'guest' / 'scanout.py'}",
             "-device", "virtio-serial",
-            "-chardev", f"file,id=scanout,path={self.frames}",
-            "-device", "virtserialport,chardev=scanout,name=luft.scanout",
+            "-chardev", f"file,id=results,path={self.results}",
+            "-device", "virtserialport,chardev=results,name=luft.results",
         ], env=environment)
         self.machine = Machine(self.vm, seconds=30)
         self.log(f"started the VM ({label})")
@@ -57,7 +57,7 @@ class Check:
                 self.qemu.terminate()
             self.qemu.wait(30)
         if self.qemu:
-            self.frames.unlink(missing_ok=True)
+            self.results.unlink(missing_ok=True)
         self.qemu = self.machine = None
 
     def wake(self):
@@ -67,10 +67,14 @@ class Check:
     def screenshot(self, name: str):
         self.shots += 1
         destination = self.out / f"{self.shots:02}-{name}.png"
-        size = int(self.output("python3 /sys/firmware/qemu_fw_cfg/by_name/opt/luft/scanout/raw"))
-        with self.frames.open("rb") as stream:
-            stream.seek(-size, os.SEEK_END)
-            destination.write_bytes(stream.read(size))
+        self.save("python3 /sys/firmware/qemu_fw_cfg/by_name/opt/luft/scanout/raw", destination)
+
+    def save(self, command: str, destination: Path):
+        offset = self.results.stat().st_size
+        self.output(f"({command}) > /dev/virtio-ports/luft.results", 120)
+        with self.results.open("rb") as stream, destination.open("wb") as target:
+            stream.seek(offset)
+            shutil.copyfileobj(stream, target)
 
     def shell(self, command: str, seconds: float = 60) -> tuple[int, str]:
         return self.machine.shell(command, seconds)
@@ -148,6 +152,9 @@ class Check:
         self.steady("the login screen", GREETER)
 
     def sign_in(self):
+        runtime = "/run/systemd/user/sabine-runtime@.service.d"
+        self.output(f"mkdir -p {runtime} && printf '%s\\n' '[Service]' "
+                    f"'Environment=VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json' >{runtime}/vm.conf")
         self.wake()
         self.screenshot("login-screen")
         self.machine.type(PASSWORD + "\n")
@@ -165,7 +172,7 @@ class Check:
 
     def open_settings(self):
         self.output(f"systemd-run --user --machine={USER}@ --unit={SETTINGS} --setenv=SABINE_TRACE=1 settings")
-        painted = f"journalctl --no-pager -o cat _SYSTEMD_USER_UNIT={SETTINGS}.service | grep -q browser.first_paint"
+        painted = f"journalctl -b --no-pager -o cat _SYSTEMD_USER_UNIT={SETTINGS}.service | grep -q browser.first_paint"
         self.wait("Settings shows its first frame", lambda: self.succeeds(painted), 120)
         self.wake()
         self.screenshot("settings")
@@ -177,7 +184,7 @@ class Check:
             ("status", "bootc status; ls -l /boot/loader/entries"),
         ):
             try:
-                (self.out / f"{name}.txt").write_text(self.shell(command, 120)[1])
+                self.save(command, self.out / f"{name}.txt")
             except MachineError as error:
                 self.log(f"couldn't save {name}: {error}")
 
@@ -207,7 +214,7 @@ REFUSALS = "Refused a caller|Refused to count|Couldn't tell USB protection"
 
 
 def as_user(command: str) -> str:
-    return f"systemd-run --user --machine={USER}@ --wait --pipe --quiet {command}"
+    return f"systemd-run --user --machine={USER}@ --wait --pipe --quiet --collect {command}"
 
 
 def capture_permissions(check: Check):

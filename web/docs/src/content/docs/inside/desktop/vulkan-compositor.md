@@ -90,6 +90,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   - An app launched with a token that names it counts as starting until a window of it appears or 15 seconds pass.
   - Meanwhile the pointer shows it's busy.
 - Text input through `zwp_text_input_v3`, input methods through `zwp_input_method_v2`, and on-screen keyboards through `zwp_virtual_keyboard_v1`.
+  - With version 2 of `zwp_text_input_v3`, the app with keyboard focus can ask Roof to show or hide the keyboard for its active text field. Roof shows it after touch input or when the on-screen keyboard is enabled in Accessibility. While locked, only the lock screen can ask.
   - Candidate lists sit under the text cursor.
   - A floating window whose field the keyboard would cover slides up above it.
 - Apps such as virtual machines can take every shortcut through `zwp_keyboard_shortcuts_inhibit_manager_v1` once the person allows it. Super+Escape gives the shortcuts back.
@@ -97,6 +98,8 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   - Xwayland starts when the first one connects and stops ten seconds after the last one leaves.
   - X11 windows share focus, stacking, the clipboard and the primary selection with Wayland windows.
   - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and the `Xft` and `Xcursor` resources, which follow Settings as it changes. Windows that set no cursor of their own show the theme's arrow.
+  - Kestrel merges `~/.Xresources` with the desktop font and cursor settings. It publishes the accessibility bus address on the root window and keeps GTK input methods, modules, contrast and font changes in sync through XSETTINGS.
+  - X11 apps can use IBus through XIM. Kestrel starts the XIM server alongside Xwayland and closes both when the last app leaves.
   - Apps that never learned to scale are enlarged instead: those in `/com/lantharos/kestrel/x11-upscaled-apps`, which the window menu's Enlarge changes.
 - Glass: a client marks what to blur with `ext_background_effect_v1`, and picks its material, corners and [lenses](/build/glass/#lenses) with `kestrel_glass_v1`.
   - When `blurs` in `com.lantharos.kestrel.glass` asks for the wallpaper only, or the power saver is on and `wallpaper-on-power-saver` is set, Luca and Maris draw from a frosted copy of the wallpaper. Kestrel renders it once per display at half size, blurred, and again only when the wallpaper or the display's size changes, so this glass is a single textured quad with no screen copy, no blur and no extra damage. Rina reads a clear half-size copy for what it bends and the frosted one for its frost. Kestrel keeps each copy only while some glass uses it, and follows the power profile through `net.hadess.PowerProfiles`.
@@ -256,6 +259,14 @@ Swipe sideways with three fingers to change workspaces. In scrolling mode three 
 
 The taskbar shows active print jobs. Open the printer icon to see the queue and control a job.
 
+### Displays and quick settings
+
+Hold <kbd>Super</kbd> and press <kbd>P</kbd> to cycle through display layouts. Release <kbd>Super</kbd> to apply the selection or press <kbd>Esc</kbd> to cancel. Join displays places them side by side. Mirror uses the largest resolution they share. A computer with both built-in and external displays can also use either group on its own.
+
+Quick settings shows brightness for displays with a controllable backlight or DDC/CI. The slider adjusts them together. Open its arrow for a slider per display. Airplane mode appears when there are radios to switch off, and Auto-rotate appears on devices with an accelerometer. Right-click quick settings to add the Screenshot tile.
+
+When a Wi-Fi network needs a password, NetworkManager asks Roof’s guard. The guard checks the caller and opens a separate prompt. The password travels over a private pipe to the guard and goes straight back to NetworkManager.
+
 ### Recording
 
 The screencast part serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Roof/Screencast`, with the methods of GNOME Shell's `org.gnome.Shell.Screencast`: `Screencast`, `ScreencastArea` and `StopScreencast`, the `Error` signal and `ScreencastSupported`. Only the shell may call it. The `output` option names the display to record, or the display an area's coordinates are on; without it, an area is in desktop coordinates and a whole recording takes the first display.
@@ -272,7 +283,7 @@ Pictures come from `kestrel-screencast` and input goes through a [confined](#cap
 
 ### Login screen
 
-Run from greetd as `kestrel roof --greeter`, Roof starts the login screen and the on-screen keyboard. The login screen is the lock screen's look and sign-in for whoever picks their account from the list at the bottom right, or types its name under Another account when accounts are hidden. It shows each account's wallpaper, style and clock from `com.lantharos.Greeter1`, the [login screen settings](/inside/desktop/kestrel/#the-session), cross-fading the frosted wallpaper as people are picked. The accent and palette come from the wallpaper shown, sampled the way the wallpaper part does it, and colour the picked account and the focused field. It offers the installed Wayland sessions, larger text, the screen reader and the other accessibility switches, the computer's own keyboard layouts from `org.freedesktop.locale1`, and only the power actions logind allows. It turns Num Lock on or off as the login screen settings say, through `numlock-state` in `org.gnome.desktop.peripherals.keyboard`, which Kestrel follows, and keeps the power button to ask what it should do. After two minutes without input it goes back to the clock.
+Run from greetd as `kestrel roof --greeter`, Roof starts the login screen. Both the lock screen and the login screen show the on-screen keyboard for touch input or when enabled in Accessibility. They draw the keys themselves using the current keyboard layout. Keystrokes go directly to the sign-in field, which never shares its contents with an input method. The login screen is the lock screen's look and sign-in for whoever picks their account from the list at the bottom right, or types its name under Another account when accounts are hidden. It shows each account's wallpaper, style and clock from `com.lantharos.Greeter1`, the [login screen settings](/inside/desktop/kestrel/#the-session), cross-fading the frosted wallpaper as people are picked. The accent and palette come from the wallpaper shown, sampled the way the wallpaper part does it, and colour the picked account and the focused field. It offers the installed Wayland sessions, larger text, the screen reader and the other accessibility switches, the computer's own keyboard layouts from `org.freedesktop.locale1`, and only the power actions logind allows. It turns Num Lock on or off as the login screen settings say, through `numlock-state` in `org.gnome.desktop.peripherals.keyboard`, which Kestrel follows, and keeps the power button to ask what it should do. After two minutes without input it goes back to the clock.
 
 Signing in is one conversation with greetd, which allows only one at a time. It opens on the way the person signed in last, or the best one `com.lantharos.SignIn1` lists, and the menu beside it switches to the others: the fingerprint reader, a security key, a smart card, or the recovery key when the password is turned off. While the reader listens, typing switches to the password and keeps what was typed, and when the reader gives up the password takes over. Results from fprintd only change what the prompt shows.
 

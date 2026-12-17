@@ -160,7 +160,7 @@ pub async fn make(request: Request) -> Outcome<Applied> {
                 .unwrap_or_else(|| "The changes weren't approved".to_owned());
             return Err(Failure::new(
                 Exit::Declined,
-                format!("{reason}, so nothing changed."),
+                format!("{}. Nothing changed.", reason.trim_end_matches('.')),
             ));
         }
         (answer.restore, answer.requester, answer.error)

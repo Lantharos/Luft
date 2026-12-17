@@ -1,22 +1,22 @@
-use sabine::AppEvent;
-mod ddc;
-mod ddcutil;
-mod panel;
+mod availability;
 
 use std::collections::BTreeMap;
-use std::sync::mpsc::{self, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::Once;
 
-use luft_app::Events;
+use futures_util::StreamExt;
+use luft_app::{Events, dbus};
+use sabine::AppEvent;
 use serde::{Deserialize, Serialize};
-use tokio::sync::OnceCell;
+use specta::Type;
 use zbus::Proxy;
 
-use super::state;
-use ddc::{Request, Worker};
-use ddcutil::ExternalBrightness;
-use panel::Panels;
-use specta::Type;
+use availability::ExternalBrightness;
+
+const NAME: &str = "com.lantharos.Roof.Brightness";
+const PATH: &str = "/com/lantharos/Roof/Brightness";
+const LEVELS: &str = "Levels";
+type Readings = (BTreeMap<String, f64>, Vec<String>, Vec<String>);
+static WATCH: Once = Once::new();
 
 pub const BRIGHTNESS_CHANGED: AppEvent<Brightness> = AppEvent::new("display.brightness");
 
@@ -26,13 +26,6 @@ pub enum BrightnessControl {
     Ready { level: f64 },
     Unresponsive,
     Unsupported,
-}
-
-#[derive(Default)]
-pub struct Shared {
-    panels: Panels,
-    external: BTreeMap<String, BrightnessControl>,
-    availability: ExternalBrightness,
 }
 
 #[derive(Serialize, Type)]
@@ -47,111 +40,52 @@ pub struct BrightnessChange {
     level: f64,
 }
 
-impl Shared {
-    fn snapshot(&self) -> Brightness {
-        let mut displays = self.external.clone();
-        displays.extend(
-            self.panels
-                .levels()
-                .map(|(connector, level)| (connector.clone(), BrightnessControl::Ready { level })),
-        );
-        Brightness {
-            displays,
-            external: self.availability,
+async fn proxy() -> Result<Proxy<'static>, String> {
+    Proxy::new(dbus::session().await?, NAME, PATH, NAME)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+fn snapshot((ready, failed, unsupported): Readings, external: ExternalBrightness) -> Brightness {
+    let mut displays = BTreeMap::new();
+    for (output, level) in ready {
+        displays.insert(output, BrightnessControl::Ready { level });
+    }
+    for output in failed {
+        displays.insert(output, BrightnessControl::Unresponsive);
+    }
+    for output in unsupported {
+        displays.insert(output, BrightnessControl::Unsupported);
+    }
+    Brightness { displays, external }
+}
+
+async fn watch(proxy: Proxy<'static>, events: Events, external: ExternalBrightness) {
+    let mut changes = proxy.receive_property_changed::<Readings>(LEVELS).await;
+    while let Some(change) = changes.next().await {
+        if let Ok(readings) = change.get().await {
+            events.emit(BRIGHTNESS_CHANGED, snapshot(readings, external));
         }
     }
 }
 
-#[derive(Clone)]
-pub struct Publisher {
-    shared: Arc<Mutex<Shared>>,
-    events: Events,
-}
-
-impl Publisher {
-    fn update(&self, change: impl FnOnce(&mut Shared)) {
-        let Ok(mut shared) = self.shared.lock() else {
-            return;
-        };
-        change(&mut shared);
-        self.events.emit(BRIGHTNESS_CHANGED, shared.snapshot());
-    }
-}
-
-struct Service {
-    publisher: Publisher,
-    proxy: Proxy<'static>,
-    ddc: Sender<Request>,
-}
-
-static SERVICE: OnceCell<Service> = OnceCell::const_new();
-
-impl Service {
-    async fn start(events: Events) -> Result<Self, String> {
-        let proxy = state::proxy().await?;
-        let publisher = Publisher {
-            shared: Arc::new(Mutex::new(Shared {
-                panels: panel::read(&proxy).await,
-                ..Shared::default()
-            })),
-            events,
-        };
-        let (ddc, requests) = mpsc::channel();
-        let worker = Worker::new(publisher.clone(), proxy.clone());
-        std::thread::Builder::new()
-            .name("ddc".into())
-            .spawn(move || worker.run(requests))
-            .map_err(|error| error.to_string())?;
-        let watcher = publisher.clone();
-        luft_app::spawn(panel::watch(proxy.clone(), move |panels| {
-            watcher.update(|shared| shared.panels = panels)
-        }));
-        Ok(Self {
-            publisher,
-            proxy,
-            ddc,
-        })
-    }
-}
-
-async fn service(events: Events) -> Result<&'static Service, String> {
-    SERVICE.get_or_try_init(|| Service::start(events)).await
-}
-
 pub async fn current(events: Events) -> Result<Brightness, String> {
-    let service = service(events).await?;
-    let _ = service.ddc.send(Request::Detect);
-    let shared = service
-        .publisher
-        .shared
-        .lock()
-        .map_err(|error| error.to_string())?;
-    Ok(shared.snapshot())
-}
-
-pub async fn set(
-    events: Events,
-    BrightnessChange { connector, level }: BrightnessChange,
-) -> Result<(), String> {
-    let service = service(events).await?;
-    let target = service
-        .publisher
-        .shared
-        .lock()
-        .map_err(|error| error.to_string())?
-        .panels
-        .target(&connector, level);
-    if let Some(target) = target {
-        return panel::set(&service.proxy, &connector, target).await;
-    }
-    service
-        .ddc
-        .send(Request::Set(connector, level))
+    let proxy = proxy().await?;
+    let external = availability::availability();
+    WATCH.call_once(|| {
+        luft_app::spawn(watch(proxy.clone(), events, external));
+    });
+    proxy
+        .get_property(LEVELS)
+        .await
+        .map(|readings| snapshot(readings, external))
         .map_err(|error| error.to_string())
 }
 
-pub fn monitors_changed() {
-    if let Some(service) = SERVICE.get() {
-        let _ = service.ddc.send(Request::Detect);
-    }
+pub async fn set(BrightnessChange { connector, level }: BrightnessChange) -> Result<(), String> {
+    proxy()
+        .await?
+        .call("SetLevel", &(connector, level))
+        .await
+        .map_err(|error| error.to_string())
 }

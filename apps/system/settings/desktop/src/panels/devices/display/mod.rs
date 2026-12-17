@@ -16,11 +16,10 @@ async fn watch(events: Events) {
     let Ok(proxy) = state::proxy().await else {
         return;
     };
-    let Ok(mut changes) = proxy.receive_signal("MonitorsChanged").await else {
+    let Ok(mut changes) = proxy.receive_signal("Changed").await else {
         return;
     };
     while changes.next().await.is_some() {
-        brightness::monitors_changed();
         if let Ok(current) = state::current().await {
             events.emit(DISPLAYS_CHANGED, current);
         }
@@ -43,5 +42,5 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .with_async("display_brightness", events, |events, Empty {}| {
             brightness::current(events)
         })
-        .with_async("display_set_brightness", events, brightness::set)
+        .command_async("display_set_brightness", brightness::set)
 }

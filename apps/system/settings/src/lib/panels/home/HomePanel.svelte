@@ -89,7 +89,7 @@
 			<SecurityCard {security} />
 		{/if}
 	</div>
-	<QuickToggles {connections} {bluetooth} nightLight={Boolean(displays?.nightLight)} />
+	<QuickToggles {connections} {bluetooth} />
 </div>
 
 <style>

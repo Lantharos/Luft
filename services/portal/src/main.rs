@@ -29,6 +29,9 @@ fn main() -> anyhow::Result<()> {
     let connection = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE)?;
     let portal = SettingsPortal::new(connection.clone());
     let _registration = portal.register()?;
+    if kiosk_session()? {
+        return serve(&connection);
+    }
     let access = AccessPortal::new(connection.clone());
     let _access = access.register()?;
     let sessions = capture::session::Sessions::default();
@@ -46,7 +49,25 @@ fn main() -> anyhow::Result<()> {
     let inhibit = InhibitPortal::new(connection.clone());
     let _inhibit = inhibit.register()?;
     dialogs::register_all(&connection)?;
-    own_name(&connection)?;
+    serve(&connection)
+}
+
+fn kiosk_session() -> anyhow::Result<bool> {
+    let contents = match std::fs::read("/run/luft/policy/policy.json") {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(error.into()),
+    };
+    let policy: serde_json::Value = serde_json::from_slice(&contents)?;
+    let kiosk = &policy["kiosk"];
+    Ok(
+        kiosk["account"] == glib::user_name().to_string_lossy().as_ref()
+            && (kiosk["app"].is_string() || kiosk["site"].is_string()),
+    )
+}
+
+fn serve(connection: &gio::DBusConnection) -> anyhow::Result<()> {
+    own_name(connection)?;
     glib::MainLoop::new(None, false).run();
     Ok(())
 }

@@ -253,6 +253,12 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 
 A crash report names a part as `roof-` and its name, such as `roof-shell`.
 
+### Opening panels
+
+When a popup or overlay closes, Adler destroys its Wayland surface and stops drawing. It keeps up to 32 MiB of Vulkan buffers for reuse. A matching panel can take those buffers once the compositor releases them. Adler paints the new contents before showing the panel. Up to 8 MiB of textures can also stay on the GPU while the app still holds the images.
+
+Roof makes a small copy of the wallpaper when it reads the desktop colours. Task View uses that copy for the workspace strip, so opening the overview never has to decode the full wallpaper.
+
 ### Finding apps and windows
 
 Start searches apps, open windows, settings and actions. It can also show a calculation or conversion as you type. Choosing a web search sends the query to the selected search engine.
@@ -264,6 +270,10 @@ The taskbar shows active print jobs. Open the printer icon to see the queue and 
 ### Displays and quick settings
 
 Hold <kbd>Super</kbd> and press <kbd>P</kbd> to cycle through display layouts. Release <kbd>Super</kbd> to apply the selection or press <kbd>Esc</kbd> to cancel. Join displays places them side by side. Mirror uses the largest resolution they share. A computer with both built-in and external displays can also use either group on its own.
+
+Settings and the taskbar share Roof’s view of the displays. Kestrel matches touchscreens and pen displays to their connectors. A direct input display can use the touch taskbar independently, while mirrored displays keep the regular one. Settings sends a layout with the primary display first. Kestrel checks the serial, saves the choice for that set of displays and tells Roof when it changes.
+
+Settings uses the same backlight and DDC/CI controls as the brightness keys and Quick Settings. Roof owns the hardware connections and sends changes to Settings.
 
 Quick settings shows brightness for displays with a controllable backlight or DDC/CI. The slider adjusts them together. Open its arrow for a slider per display. Airplane mode appears when there are radios to switch off, and Auto-rotate appears on devices with an accelerometer. Right-click quick settings to add the Screenshot tile.
 

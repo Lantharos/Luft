@@ -58,13 +58,12 @@ export function draftFrom(state: Displays): Draft {
 export function footprint(state: Displays, output: Output): Rect {
 	const mode = modeOf(state, output);
 	const turned = output.transform % 2 === 1;
-	const divisor = state.logicalLayout ? output.scale : 1;
 	return {
 		id: output.connector,
 		x: output.x,
 		y: output.y,
-		width: Math.round((turned ? mode.height : mode.width) / divisor),
-		height: Math.round((turned ? mode.width : mode.height) / divisor)
+		width: Math.round((turned ? mode.height : mode.width) / output.scale),
+		height: Math.round((turned ? mode.width : mode.height) / output.scale)
 	};
 }
 
@@ -96,10 +95,9 @@ export function setEnabled(state: Displays, draft: Draft, output: Output, enable
 	if (enabled) {
 		const edge = draft.outputs
 			.filter((other) => other.enabled)
-			.map((other) => ({ ...footprint(state, other), scale: other.scale }))
+			.map((other) => footprint(state, other))
 			.reduce((right, rect) => (rect.x + rect.width > right.x + right.width ? rect : right));
-		const scale = state.globalScale ? closest(modeOf(state, output).scales, edge.scale) : output.scale;
-		Object.assign(output, { enabled: true, primary: false, x: edge.x + edge.width, y: edge.y, scale });
+		Object.assign(output, { enabled: true, primary: false, x: edge.x + edge.width, y: edge.y });
 	} else {
 		output.enabled = false;
 		if (output.primary) {
@@ -174,7 +172,7 @@ export function mirroredScales(state: Displays, draft: Draft) {
 }
 
 export function setScale(state: Displays, draft: Draft, output: Output, scale: number) {
-	const targets = draft.mirrored || state.globalScale ? draft.outputs.filter((other) => other.enabled) : [output];
+	const targets = draft.mirrored ? draft.outputs.filter((other) => other.enabled) : [output];
 	for (const target of targets) {
 		const supported = modeOf(state, target).scales;
 		reshape(state, draft, target, (changed) => (changed.scale = closest(supported, scale)));

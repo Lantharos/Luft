@@ -12,10 +12,9 @@
 	interface Props {
 		connections: NetworkState;
 		bluetooth: BluetoothState | null;
-		nightLight: boolean;
 	}
 
-	let { connections, bluetooth, nightLight }: Props = $props();
+	let { connections, bluetooth }: Props = $props();
 
 	const night = useSettings<{ enabled: boolean }>('com.lantharos.kestrel.night-light', ['enabled']);
 	const notifications = useSettings<{ 'show-banners': boolean }>('org.gnome.desktop.notifications', ['show-banners']);
@@ -37,9 +36,7 @@
 			onchange={(enabled) => commands.bluetoothSetPowered({ enabled })}
 		/>
 	{/if}
-	{#if nightLight}
-		<ToggleTile icon={Sun} title={t('settings-display-night-light')} checked={night.values.enabled ?? false} onchange={(on) => night.set('enabled', on)} />
-	{/if}
+	<ToggleTile icon={Sun} title={t('settings-display-night-light')} checked={night.values.enabled ?? false} onchange={(on) => night.set('enabled', on)} />
 	<ToggleTile
 		icon={BellOff}
 		title={t('settings-home-do-not-disturb')}

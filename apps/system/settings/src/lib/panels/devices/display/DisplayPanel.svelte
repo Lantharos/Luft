@@ -131,9 +131,7 @@
 
 	<BrightnessSection monitors={active} />
 
-	{#if displays.nightLight}
-		<NightLight />
-	{/if}
+	<NightLight />
 
 	{#if more}
 		<MoreButton title={t('settings-display-more')}>

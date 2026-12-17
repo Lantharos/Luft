@@ -1176,9 +1176,6 @@ export type Displays = {
 	serial: number,
 	monitors: Monitor[],
 	logical: LogicalMonitor[],
-	logicalLayout: boolean,
-	globalScale: boolean,
-	nightLight: boolean,
 	orientationManaged: boolean,
 };
 
@@ -1319,7 +1316,7 @@ export type ExtensionsPolicy = {
 	unreviewed: boolean,
 };
 
-export type ExternalBrightness = "checking" | "ready" | "missing-tool" | "needs-restart" | "no-access";
+export type ExternalBrightness = "ready" | "missing-tool" | "needs-restart" | "no-access";
 
 export type Failure = {
 	path: string,

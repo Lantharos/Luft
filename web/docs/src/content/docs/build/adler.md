@@ -35,6 +35,8 @@ Theme colours can come in a light and a dark tone. `setScheme` picks which one s
 
 ## Motion
 
+Read `motion()` to choose an effect. Use spatial movement for `"full"`, a fade for `"reduced"` and an immediate change for `"off"`.
+
 Nodes move on springs:
 
 - **Variants:** `hover:`, `active:`, `group-hover:` and `group-active:` animate translation, scale, rotation and opacity, and fade background and border colours.
@@ -48,6 +50,7 @@ Nodes move on springs:
 | Prop or call | What it gets or does |
 | --- | --- |
 | `onClick` | Clicks |
+| `onMiddleClick` | Middle button clicks |
 | `onDrag` | Drags, with their release velocity |
 | `onScroll` | Wheel scrolling |
 | `onMenu` | Right-clicks |
@@ -88,6 +91,9 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 | --- | --- |
 | `toplevels()` | Lists open windows as a signal: each app's name and icon, the window's own icon in `windowIcon`, `urgent` while it waits for attention, `fullscreen`, `game`, `notResponding` once it stops answering, the `pid` of the process it belongs to, and the `identifier` capture tools know it by |
 | `controlToplevel` | Acts on a window from that list, including `wait` and `forceQuit` for one that stopped responding |
+| `onSwipe(fingers, axis, handler)` | Follows a horizontal or vertical touchpad swipe. The handler receives the phase, progress and velocity in units of progress per second. Right and down are positive. |
+| `slideWorkspaces(position)` | Tracks a fractional workspace index under the fingers. Finish with `settleWorkspaces(index, velocity)`, including when a swipe is cancelled. |
+| `peek("hide")` | Hides windows immediately while the shell draws previews. Restore them with `peek(false)`. |
 | `workspaces()` | Gives the number of workspaces and the active one as a signal. `activateWorkspace` and `stepWorkspace` switch, `onWorkspacePointed` says when keys or the wheel picked one, and each window says its `workspace`, whether it's `sticky` and which `displays` it can move to |
 | `launching()` | Lists the apps that are starting |
 | `<decoration toplevel={id}>` | Becomes that window's title bar. Dragging moves the window, double-clicking maximizes it, `onMenu` gets right-clicks and the window menu the app asks for, and popups open from the title bar. |

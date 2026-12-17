@@ -68,7 +68,7 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 - Surfaces with shared-memory and dmabuf buffers, explicit and implicit sync, subsurfaces, viewports, fractional scale and content types.
 - xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further.
 - Pointer, keyboard, touch, and touchpad swipes, pinches and holds. Also cursor shapes, pointer locking, confining, relative motion and warping.
-- Pens on drawing tablets and screens through `zwp_tablet_v2`, with pressure and the eraser end. Apps without it get the pen as a pointer, its tip as the left button.
+- Pens on drawing tablets and screens through `zwp_tablet_v2`, with pressure, tilt and the eraser end. Tablet pads send buttons, rings and strips. Apps without it get the pen as a pointer, its tip as the left button.
 - The clipboard and the primary selection, and drag and drop between apps and onto the shell, with copy, move and ask actions.
 - Frame timing through `wp_presentation`, `wp_fifo_v1` and `wp_commit_timing_v1`.
 - Display arrangement through `wlr-output-management`, and each display's place through `xdg-output`.
@@ -108,7 +108,8 @@ Sandboxed apps don't see the protocols in [What the shell gets](#what-the-shell-
 These protocols are for the shell's own surfaces:
 
 - Layer-shell for panels and the wallpaper.
-- Session locking through `ext-session-lock-v1`, where only the lock screen shows and gets input.
+- Session locking through `ext-session-lock-v1`, which keeps the desktop out of sight and directs input to the lock screen.
+  - The installed Roof shell can place the screenshot tool over the lock screen for the current lock. Only area and display captures are available there.
   - If the lock screen stops, its outputs stay a solid colour until a new one takes over.
   - `kestrel_lock_manager_v1` shows the session behind the lock surfaces, so they can fade away before unlocking. From version 2 it says `abandoned` when the session is locked with no lock screen, and says it straight away to a manager bound while that's so.
 - The window list through `ext_foreign_toplevel_list_v1`. Each window carries its desktop entry as its app id: X11 windows are matched by `StartupWMClass`, class name or sandbox, and Steam games show as `steam_app_<id>`.
@@ -123,6 +124,7 @@ These protocols are for the shell's own surfaces:
 - `kestrel_decoration_v1` fills a window's title bar with a shell surface.
 - `kestrel_alert_shell_v1` hands the shell every app's alerts to draw and answers them for the app, and says which window rang the bell. `kestrel_alert_sheet_manager_v1` places a shell surface over a window from the window list, below a given height from its top, as a sheet that moves, minimizes and closes with it and takes its keyboard focus. `set_top` moves that height when the next alert's titlebar ends elsewhere. For a window that draws its own titlebar, Kestrel reads the colour in the middle of the titlebar strip and sends it as `color` before the sheet's first size.
 - `kestrel_window_preview_v1` draws live window pictures into shell surfaces. Kestrel draws the window there itself, so the picture never passes through the shell.
+- `kestrel_swipe_manager_v1` lets the shell claim swipes by finger count and axis. A swipe in another direction goes to the app with the movement that decided the direction.
 - `kestrel_shortcut_manager_v1` binds shortcuts, including held modifiers alone such as Super.
   - Shortcuts can repeat and work on the lock screen.
   - Each press says which output the pointer is on.
@@ -214,7 +216,7 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | Part | Does |
 | --- | --- |
 | `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute. `roof --greeter` runs the login screen instead |
-| `desktop/wallpaper` | The wallpaper for light and dark style, and the [accent and palette](#colours) taken from it |
+| `desktop/wallpaper` | Still, live, shuffled and conditional wallpapers, and the [accent and palette](#colours) taken from it |
 | `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while the screen is shared or a fullscreen game has the focus, and leaving out the default sound when the app plays its own within half a second. A power button press that wakes the displays does nothing else, and brightness is kept for each display and colour mode. Reopens apps a crash took. The [screenshot tool](/desktop/screenshots/) on <kbd>Print</kbd>, with the recording indicator on the taskbar |
 | `desktop/keyboard` | The on-screen keyboard |
 | `security/monument` | The lock screen on every display, and with `--greeter` the login screen |
@@ -230,6 +232,14 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | `system/feeds` | What the Adler parts show from those settings and that state |
 
 A crash report names a part as `roof-` and its name, such as `roof-shell`.
+
+### Finding apps and windows
+
+Start searches apps, open windows, settings and actions. It can also show a calculation or conversion as you type. Choosing a web search sends the query to the selected search engine.
+
+Swipe sideways with three fingers to change workspaces. Swipe up with four fingers with natural scrolling on to open Task View. Middle-click a window there to close it. With reduced motion, the previews fade into place.
+
+The taskbar shows active print jobs. Open the printer icon to see the queue and control a job.
 
 ### Recording
 

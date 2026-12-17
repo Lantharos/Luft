@@ -4,7 +4,7 @@ ARG BUN_VERSION
 ARG BUN_SHA256
 
 COPY build.txt runtime.txt /tmp/packages/
-RUN dnf install --assumeyes --setopt=install_weak_deps=False dnf5-plugins systemd rust cargo clippy jq \
+RUN dnf install --assumeyes --setopt=install_weak_deps=False dnf5-plugins systemd rust cargo clippy jq gjs gjs-devel \
       $(cat /tmp/packages/build.txt /tmp/packages/runtime.txt) && \
     dnf builddep --assumeyes mutter && \
     dnf clean all && rm -rf /tmp/packages

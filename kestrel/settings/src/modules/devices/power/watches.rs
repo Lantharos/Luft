@@ -1,103 +1,211 @@
 use std::collections::HashMap;
+use std::io::ErrorKind;
+use std::os::fd::{AsFd, OwnedFd};
 
-use zbus::Connection;
-use zbus::fdo::DBusProxy;
-use zbus::proxy::OwnerChangedStream;
+use kestrel_protocols::display_power::client::kestrel_display_power_manager_v1::KestrelDisplayPowerManagerV1;
+use kestrel_protocols::display_power::client::kestrel_display_power_v1::{
+    KestrelDisplayPowerV1, Mode,
+};
+use tokio::io::unix::AsyncFd;
+use wayland_client::backend::WaylandError;
+use wayland_client::globals::{GlobalListContents, registry_queue_init};
+use wayland_client::protocol::{wl_output, wl_registry, wl_seat};
+use wayland_client::{Connection, Dispatch, EventQueue, Proxy, QueueHandle, delegate_noop};
+use wayland_protocols::ext::idle_notify::v1::client::{
+    ext_idle_notification_v1::{self, ExtIdleNotificationV1},
+    ext_idle_notifier_v1::ExtIdleNotifierV1,
+};
 
-use super::proxies::{IdleMonitorProxy, WatchFiredStream};
+use super::idle::Schedule;
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Watch {
-    Dim,
-    Blank,
-    Sleep,
+type Error = Box<dyn std::error::Error + Send + Sync>;
+
+#[derive(Clone, Copy)]
+pub enum Event {
     Warning,
+    Sleep,
     Activity,
+    Displays,
 }
 
 pub struct Watches {
-    monitor: IdleMonitorProxy<'static>,
-    ids: HashMap<Watch, u32>,
-    present: bool,
+    queue: EventQueue<State>,
+    socket: AsyncFd<OwnedFd>,
+    state: State,
+    notifier: ExtIdleNotifierV1,
+    seat: wl_seat::WlSeat,
+    power: KestrelDisplayPowerV1,
+    timers: Vec<ExtIdleNotificationV1>,
 }
 
 impl Watches {
-    pub async fn connect(session: &Connection) -> zbus::Result<Self> {
-        let monitor = IdleMonitorProxy::new(session).await?;
-        let present = DBusProxy::new(session)
-            .await?
-            .name_has_owner(monitor.inner().destination().as_ref())
-            .await?;
+    pub fn connect() -> Result<Self, Error> {
+        let connection = Connection::connect_to_env()?;
+        let (globals, queue) = registry_queue_init::<State>(&connection)?;
+        let handle = queue.handle();
+        let mut state = State::default();
+        for global in globals.contents().clone_list() {
+            if global.interface == wl_output::WlOutput::interface().name {
+                state.add_output(globals.registry(), global.name, &handle);
+            }
+        }
+        let manager: KestrelDisplayPowerManagerV1 = globals.bind(&handle, 1..=1, ())?;
         Ok(Self {
-            monitor,
-            ids: HashMap::new(),
-            present,
+            socket: unsafe { AsyncFd::register(queue.as_fd().try_clone_to_owned()?)? },
+            notifier: globals.bind(&handle, 1..=1, ())?,
+            seat: globals.bind(&handle, 1..=1, ())?,
+            power: manager.get_power(&handle, ()),
+            queue,
+            state,
+            timers: Vec::new(),
         })
     }
 
-    pub async fn fired(&self) -> zbus::Result<WatchFiredStream> {
-        self.monitor.receive_watch_fired().await
-    }
-
-    pub async fn owner_changes(&self) -> zbus::Result<OwnerChangedStream<'static>> {
-        self.monitor.inner().receive_owner_changed().await
-    }
-
-    pub fn which(&self, id: u32) -> Option<Watch> {
-        self.ids
-            .iter()
-            .find(|(_, watched)| **watched == id)
-            .map(|(watch, _)| *watch)
-    }
-
-    pub async fn add(&mut self, watch: Watch, seconds: u32) {
-        if !self.present {
-            return;
+    pub fn configure(&mut self, schedule: Schedule) {
+        for timer in self.timers.drain(..) {
+            timer.destroy();
         }
-        match self.monitor.add_idle_watch(u64::from(seconds) * 1000).await {
-            Ok(id) => {
-                self.ids.insert(watch, id);
+        self.state.idle = None;
+        for (event, delay) in [
+            (Event::Warning, schedule.warn),
+            (Event::Sleep, schedule.act),
+        ] {
+            if delay != 0 {
+                self.timers.push(self.notifier.get_idle_notification(
+                    delay.saturating_mul(1000),
+                    &self.seat,
+                    &self.queue.handle(),
+                    event,
+                ));
             }
-            Err(error) => eprintln!("Couldn't watch for inactivity: {error}"),
         }
     }
 
-    pub async fn clear(&mut self, watch: Watch) {
-        if let Some(id) = self.ids.remove(&watch)
-            && let Err(error) = self.monitor.remove_watch(id).await
-        {
-            eprintln!("Couldn't stop watching for inactivity: {error}");
-        }
+    pub fn blank(&self) {
+        self.power.set_mode(Mode::Off);
     }
 
-    pub async fn watch_activity(&mut self) {
-        if !self.present || self.ids.contains_key(&Watch::Activity) {
-            return;
-        }
-        match self.monitor.add_user_active_watch().await {
-            Ok(id) => {
-                self.ids.insert(Watch::Activity, id);
+    pub fn external_monitor(&self) -> bool {
+        self.state.outputs.values().any(|(_, external)| *external)
+    }
+
+    pub async fn next(&mut self) -> Result<Event, Error> {
+        loop {
+            self.queue.dispatch_pending(&mut self.state)?;
+            while let Err(error) = self.queue.flush() {
+                if !would_block(&error) {
+                    return Err(error.into());
+                }
+                self.socket.writable().await?.clear_ready();
             }
-            Err(error) => eprintln!("Couldn't watch for activity: {error}"),
+            if std::mem::take(&mut self.state.displays_changed) {
+                return Ok(Event::Displays);
+            }
+            if let Some(event) = self.state.idle.take() {
+                return Ok(event);
+            }
+            if let Some(guard) = self.queue.prepare_read() {
+                let mut ready = self.socket.readable().await?;
+                match guard.read() {
+                    Ok(_) => {}
+                    Err(error) if would_block(&error) => ready.clear_ready(),
+                    Err(error) => return Err(error.into()),
+                }
+            }
         }
-    }
-
-    pub async fn idle_for(&self) -> u32 {
-        if !self.present {
-            return 0;
-        }
-        self.monitor
-            .get_idletime()
-            .await
-            .map_or(0, |milliseconds| (milliseconds / 1000) as u32)
-    }
-
-    pub fn forget_activity(&mut self) {
-        self.ids.remove(&Watch::Activity);
-    }
-
-    pub fn restart(&mut self, present: bool) {
-        self.ids.clear();
-        self.present = present;
     }
 }
+
+fn would_block(error: &WaylandError) -> bool {
+    matches!(error, WaylandError::Io(e) if e.kind() == ErrorKind::WouldBlock)
+}
+
+#[derive(Default)]
+struct State {
+    idle: Option<Event>,
+    outputs: HashMap<u32, (wl_output::WlOutput, bool)>,
+    displays_changed: bool,
+}
+
+impl State {
+    fn add_output(
+        &mut self,
+        registry: &wl_registry::WlRegistry,
+        name: u32,
+        handle: &QueueHandle<Self>,
+    ) {
+        self.outputs
+            .insert(name, (registry.bind(name, 4, handle, name), false));
+    }
+}
+
+impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for State {
+    fn event(
+        state: &mut Self,
+        registry: &wl_registry::WlRegistry,
+        event: wl_registry::Event,
+        _: &GlobalListContents,
+        _: &Connection,
+        handle: &QueueHandle<Self>,
+    ) {
+        match event {
+            wl_registry::Event::Global {
+                name, interface, ..
+            } if interface == wl_output::WlOutput::interface().name => {
+                state.add_output(registry, name, handle);
+            }
+            wl_registry::Event::GlobalRemove { name } => {
+                if let Some((output, _)) = state.outputs.remove(&name) {
+                    output.release();
+                    state.displays_changed = true;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<wl_output::WlOutput, u32> for State {
+    fn event(
+        state: &mut Self,
+        _: &wl_output::WlOutput,
+        event: wl_output::Event,
+        id: &u32,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        if let wl_output::Event::Name { name } = event
+            && let Some((_, external)) = state.outputs.get_mut(id)
+        {
+            *external = !["eDP", "LVDS", "DSI"]
+                .iter()
+                .any(|panel| name.starts_with(panel));
+            state.displays_changed = true;
+        }
+    }
+}
+
+impl Dispatch<ExtIdleNotificationV1, Event> for State {
+    fn event(
+        state: &mut Self,
+        timer: &ExtIdleNotificationV1,
+        event: ext_idle_notification_v1::Event,
+        &watch: &Event,
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        if !timer.is_alive() {
+            return;
+        }
+        match event {
+            ext_idle_notification_v1::Event::Idled => state.idle = Some(watch),
+            ext_idle_notification_v1::Event::Resumed => state.idle = Some(Event::Activity),
+            _ => {}
+        }
+    }
+}
+
+delegate_noop!(State: ignore wl_seat::WlSeat);
+delegate_noop!(State: ignore ExtIdleNotifierV1);
+delegate_noop!(State: ignore KestrelDisplayPowerManagerV1);
+delegate_noop!(State: ignore KestrelDisplayPowerV1);

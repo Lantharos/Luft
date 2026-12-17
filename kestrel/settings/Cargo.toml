@@ -10,6 +10,7 @@ futures-util = { workspace = true, features = ["std"] }
 gio.workspace = true
 glib = { workspace = true, features = ["v2_72"] }
 hayro-syntax.workspace = true
+kestrel-protocols.workspace = true
 luft-cups.workspace = true
 luft-daylight.workspace = true
 luft-dbus.workspace = true
@@ -31,6 +32,8 @@ tokio = { workspace = true, features = [
   "time",
 ] }
 tzf-rs = { workspace = true, features = ["bundled"] }
+wayland-client.workspace = true
+wayland-protocols = { workspace = true, features = ["client", "staging"] }
 x11rb.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 

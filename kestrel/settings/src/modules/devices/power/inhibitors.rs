@@ -17,7 +17,6 @@ pub struct Inhibitors {
     system: Connection,
     lid: Option<OwnedFd>,
     lid_check_at: Option<Instant>,
-    sleep: Option<OwnedFd>,
     power_saver: Option<u32>,
     power_saver_wanted: bool,
 }
@@ -29,7 +28,6 @@ impl Inhibitors {
             system,
             lid: None,
             lid_check_at: None,
-            sleep: None,
             power_saver: None,
             power_saver_wanted: false,
         }
@@ -42,18 +40,6 @@ impl Inhibitors {
             .await
             .inspect_err(|error| eprintln!("Couldn't hold off {what}: {error}"))
             .ok()
-    }
-
-    pub async fn hold_sleep(&mut self) {
-        if self.sleep.is_none() {
-            self.sleep = self
-                .inhibit("sleep", &t!(L10N, "inhibit-lock-before-sleep"), "delay")
-                .await;
-        }
-    }
-
-    pub fn release_sleep(&mut self) {
-        self.sleep = None;
     }
 
     pub async fn sync_lid(&mut self) {

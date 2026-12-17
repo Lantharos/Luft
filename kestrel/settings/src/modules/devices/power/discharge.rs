@@ -53,7 +53,6 @@ impl Power {
             return;
         }
         self.inhibitors.hold_power_saver(wanted).await;
-        self.configure().await;
         if !self.inhibitors.holds_power_saver() {
             self.withdraw_power_saver_notice().await;
         } else if self
@@ -73,7 +72,6 @@ impl Power {
             discharge.saver_declined = true;
         }
         self.withdraw_power_saver_notice().await;
-        self.configure().await;
     }
 
     pub async fn notification_action(&mut self, id: u32, key: &str) {
@@ -254,7 +252,6 @@ impl Power {
         }
         if self.inhibitors.wants_power_saver() {
             self.inhibitors.hold_power_saver(false).await;
-            self.configure().await;
         }
     }
 }

@@ -5930,7 +5930,7 @@ dependencies = [
 [[package]]
 name = "kestrel-protocols"
 version = "0.1.0"
-source = "git+https://github.com/Lantharos/Kestrel#c22e2af7df366caf78d967d92848dbc7d1b309ad"
+source = "git+https://github.com/Lantharos/Kestrel#5c6eb9ac0722474bdc2584d90f673eb19fddafb0"
 dependencies = [
  "bitflags 2.13.2",
  "wayland-backend",
@@ -5976,6 +5976,7 @@ dependencies = [
  "gio",
  "glib",
  "hayro-syntax",
+ "kestrel-protocols",
  "luft-cups",
  "luft-daylight",
  "luft-dbus",
@@ -5987,6 +5988,8 @@ dependencies = [
  "serde_json",
  "tokio",
  "tzf-rs",
+ "wayland-client",
+ "wayland-protocols",
  "x11rb 0.14.0",
  "zbus 6.6.0",
 ]

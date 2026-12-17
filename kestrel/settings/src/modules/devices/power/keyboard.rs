@@ -10,18 +10,11 @@ use super::proxies::KbdBacklightProxy;
 pub const NAME: &str = "com.lantharos.Settings.KeyboardLight";
 pub const PATH: &str = "/com/lantharos/Settings/KeyboardLight";
 
-pub enum IdleChange {
-    Dim(i32),
-    Off,
-    Restore,
-}
-
 pub struct Backlight {
     proxy: KbdBacklightProxy<'static>,
     level: i32,
     max: i32,
     before_off: Option<i32>,
-    before_dim: Option<i32>,
 }
 
 impl Backlight {
@@ -38,7 +31,6 @@ impl Backlight {
             level,
             max,
             before_off: None,
-            before_dim: None,
         };
         if level < 0 {
             backlight.set(max).await.ok()?;
@@ -66,8 +58,8 @@ impl Backlight {
         self.max / self.step() + 1
     }
 
-    pub fn follow(&mut self, level: i32) {
-        self.level = level;
+    pub fn follow(&mut self, level: i32) -> bool {
+        std::mem::replace(&mut self.level, level) != level
     }
 
     async fn set(&mut self, level: i32) -> zbus::Result<()> {
@@ -100,42 +92,6 @@ impl Backlight {
                 Ok(())
             }
         }
-    }
-
-    pub async fn idle(&mut self, change: IdleChange) -> zbus::Result<()> {
-        match change {
-            IdleChange::Dim(percentage) => self.dim(percentage).await,
-            IdleChange::Off => self.switch_off().await,
-            IdleChange::Restore => self.restore().await,
-        }
-    }
-
-    async fn dim(&mut self, percentage: i32) -> zbus::Result<()> {
-        let dimmed = self.level_for(percentage);
-        if dimmed > self.level {
-            return Ok(());
-        }
-        let level = self.level;
-        self.set(dimmed).await?;
-        self.before_dim = Some(level);
-        Ok(())
-    }
-
-    async fn switch_off(&mut self) -> zbus::Result<()> {
-        if self.before_off.is_none() {
-            self.toggle().await?;
-        }
-        Ok(())
-    }
-
-    async fn restore(&mut self) -> zbus::Result<()> {
-        if self.before_off.is_some() {
-            self.toggle().await?;
-        }
-        if let Some(level) = self.before_dim.take() {
-            self.set(level).await?;
-        }
-        Ok(())
     }
 }
 

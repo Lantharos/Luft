@@ -68,7 +68,6 @@ idle-sleep = The computer will go to sleep because it isn't being used.
 
 ## Why the computer waits, shown wherever the system lists what holds it up
 
-inhibit-lock-before-sleep = The screen locks before the computer sleeps
 inhibit-lid-displays = An external monitor is connected or the displays just changed
 inhibit-power-saver = Making the battery last
 inhibit-power-keys = The desktop decides what the power keys do

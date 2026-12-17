@@ -25,6 +25,8 @@ When setup is pending, `kestrel-setup.target` runs Install Luft with the wallpap
 | `kestrel-watchdog` | Restarts the computer when the GPU is stuck ([When Luft can't start](/inside/system/recovery/#hung-graphics)) |
 | Roof’s `wallpaper` | Draws still and live wallpapers and publishes the desktop palette |
 
+Kestrel sends idle and activity events over Wayland. Roof dims and blanks the displays and locks before sleep. `kestrel-settings` schedules sleep and its warning according to the power source and the session’s inhibitors. Activity dismisses the warning.
+
 At shutdown, registered apps get a second to answer and then 5 seconds to close. Sandboxed apps can't change the session's environment, put the computer to sleep or end the session without asking, and only the app that took an inhibitor can give it up.
 
 Apps end with the session that started them, even when the user manager outlives it because of an SSH login, lingering or another session. Every `app-*.scope` and `app-*.service` is part of `graphical-session.target` and ordered after it, and stopping `kestrel-session.target` or `kestrel-setup.target` also stops `graphical-session.target` in the same step. So when you sign out, or Kestrel gives up after crashing, apps are asked to close first while the display is still there, get 10 seconds before they're killed, and Kestrel stops after them. Services that aren't apps, such as Sabine's runtime, Luft's services and anything started with `systemd-run`, keep running.

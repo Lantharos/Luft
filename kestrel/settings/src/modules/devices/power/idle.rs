@@ -1,16 +1,13 @@
-pub const SCREEN_OFF_AFTER_LOCK: u32 = 30;
-const DIM_WHILE_LOCKED: u32 = SCREEN_OFF_AFTER_LOCK / 2;
-const DIM_WITHOUT_SCREEN_OFF: u32 = 60;
-const SHORTEST_DIM: u32 = 10;
 const WARNING_GAP: u32 = 30;
 
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, Default, PartialEq, Debug)]
 pub enum Action {
     Blank,
     Suspend,
     Shutdown,
     Hibernate,
     Interactive,
+    #[default]
     Nothing,
     Logout,
 }
@@ -49,70 +46,32 @@ impl Action {
     }
 }
 
-pub struct Situation {
-    pub screen_locked: bool,
-    pub saving_power: bool,
-    pub dim_when_idle: bool,
-    pub screen_off_delay: u32,
+#[derive(Clone, Copy, Default, PartialEq)]
+pub struct Schedule {
     pub action: Action,
-    pub action_delay: u32,
-    pub action_allowed: bool,
-    pub virtual_machine: bool,
-}
-
-#[derive(Default, PartialEq, Debug)]
-pub struct Timeouts {
-    pub dim: u32,
     pub act: u32,
     pub warn: u32,
 }
 
-pub fn timeouts(situation: &Situation) -> Timeouts {
-    let dim = if situation.screen_locked {
-        if situation.dim_when_idle {
-            DIM_WHILE_LOCKED
-        } else {
-            0
+impl Schedule {
+    pub fn new(
+        action: Action,
+        act: u32,
+        warn_before_sleeping: bool,
+        screen_off_delay: u32,
+    ) -> Self {
+        let mut warn = 0;
+        if warn_before_sleeping && action.warns() && act > 1 {
+            warn = act / 2;
+            if warn == screen_off_delay / 2 {
+                warn = if warn > WARNING_GAP {
+                    warn - WARNING_GAP
+                } else {
+                    warn / 2
+                };
+            }
+            warn = warn.max(1);
         }
-    } else if situation.saving_power {
-        SCREEN_OFF_AFTER_LOCK
-    } else if !situation.dim_when_idle {
-        0
-    } else if situation.screen_off_delay == 0 {
-        DIM_WITHOUT_SCREEN_OFF
-    } else if situation.screen_off_delay / 2 < SHORTEST_DIM {
-        0
-    } else {
-        situation.screen_off_delay / 2
-    };
-    let mut act = if situation.action_allowed {
-        situation.action_delay
-    } else {
-        0
-    };
-    if situation.virtual_machine && situation.action.sleeps() {
-        act = 0;
+        Self { action, act, warn }
     }
-    if act == 0 || situation.action == Action::Nothing {
-        return Timeouts {
-            dim,
-            act: 0,
-            warn: 0,
-        };
-    }
-    let mut warn = 0;
-    if situation.action.warns() {
-        warn = act / 2;
-        if dim != 0 && warn == dim {
-            warn = if warn > WARNING_GAP {
-                warn - WARNING_GAP
-            } else {
-                dim / 2
-            };
-        }
-        if warn < SHORTEST_DIM {
-            warn = 1;
-        }
-    }
-    Timeouts { dim, act, warn }
 }

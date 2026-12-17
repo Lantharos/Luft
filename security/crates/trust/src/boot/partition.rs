@@ -40,7 +40,7 @@ fn mount(name: &str) -> Result<BootPartition> {
     })
 }
 
-fn booted_system() -> Option<String> {
+pub(super) fn booted_system() -> Option<String> {
     std::fs::read_to_string("/proc/cmdline")
         .ok()?
         .split_whitespace()

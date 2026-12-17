@@ -1,6 +1,7 @@
 use anyhow::{Context, Result};
 use serde_json::Value;
 
+use super::partition::booted_system;
 use super::started::bootc_status;
 use crate::paths::{self, STATE};
 use crate::system::host::command::Tool;
@@ -11,11 +12,7 @@ pub const WENT_BACK: &str = "desktop-went-back";
 const GO_BACK: &str = "trustd-go-back.service";
 
 fn booted() -> Result<String> {
-    std::fs::read_to_string("/proc/cmdline")?
-        .split_whitespace()
-        .find_map(|argument| argument.strip_prefix("composefs="))
-        .map(str::to_owned)
-        .context("This version of Luft didn't start from a composefs image")
+    booted_system().context("This version of Luft didn't start from a composefs image")
 }
 
 fn held_versions() -> Vec<String> {

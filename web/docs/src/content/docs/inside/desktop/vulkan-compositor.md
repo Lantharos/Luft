@@ -148,9 +148,11 @@ These protocols are for the shell's own surfaces:
 
 ## Restoring windows at sign-in
 
-When you confirm sign-out, Roof asks Kestrel to save the session. Kestrel writes the main windows' app IDs, positions, sizes, workspace and window states to `$XDG_STATE_HOME/kestrel/session/windows.json`. Window titles stay out of this file.
+Kestrel saves the main windows' app IDs, positions, sizes, workspaces and window states to `$XDG_STATE_HOME/kestrel/session/windows.json`. It groups changes over half a second and writes them in the background. Window titles and process IDs stay out of this file.
 
-At the next sign-in Kestrel reads and removes the file. If you chose to reopen apps or signed out to install an update, Roof opens each app once, leaving apps that start automatically to the session manager. As windows appear, Kestrel matches them by app ID, restores their placement and brings the previous window to the front.
+When you confirm sign-out, Roof tells Kestrel whether you're installing an update. After an ordinary sign-out or restart, your choice to reopen apps controls what comes back. After an update or a power loss, Luft reopens the apps from the last saved session even if that setting is off.
+
+At sign-in Roof opens each app once, leaving apps that start automatically to the session manager. As windows appear, Kestrel matches them by app ID, restores their placement and brings the previous window to the front.
 
 ## Crash recovery
 

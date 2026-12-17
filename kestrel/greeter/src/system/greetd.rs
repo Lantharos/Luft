@@ -116,7 +116,9 @@ fn with_initial_session(defaults: &str, login: Option<Login>) -> Result<String, 
     let mut document = defaults.parse::<DocumentMut>()?;
     if let Some(Login { session, kiosk }) = login {
         if kiosk {
-            document["general"]["runfile"] = value("/run/greetd/kiosk.run");
+            let mut general = Table::new();
+            general["runfile"] = value("/run/greetd/kiosk.run");
+            document["general"] = Item::Table(general);
         }
         document[INITIAL_SESSION] = Item::Table(session);
     }

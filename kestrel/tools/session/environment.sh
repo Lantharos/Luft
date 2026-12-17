@@ -57,10 +57,24 @@ claim_new_build() {
 }
 
 build_extensions() {
-  local scope="${1:-all}" source id pids=()
+  local groups="${1:-}" source id pids=() group
+  local needed=" ${KESTREL_EXTENSIONS:-} com.lantharos.Seasons "
+  while IFS= read -r group; do
+    case "$group" in
+      apps:settings*) needed=all; break ;;
+      widgets:extensions) needed+="com.lantharos.NowPlaying com.lantharos.Focus com.lantharos.Soundscapes com.lantharos.Reminders " ;;
+      desktop:focus) needed+="com.lantharos.Focus com.lantharos.Soundscapes " ;;
+      desktop:reminders) needed+="com.lantharos.Reminders com.lantharos.Focus " ;;
+      desktop:phosphor*) needed+="com.lantharos.Phosphor " ;;
+      desktop:keystrokes|desktop:nowPlaying|desktop:playthings|desktop:soundscapes|desktop:strays|desktop:visualizer|extensions:tailor)
+        local name="${group#*:}"
+        needed+="com.lantharos.${name^} "
+        ;;
+    esac
+  done <<< "$groups"
   for source in "$root"/extensions/*/build.sh; do
     id="$(sed -n 's/^id = "\(.*\)"$/\1/p' "${source%/*}/extension.toml")"
-    if [[ "$scope" == minimal && "$id" != com.lantharos.Seasons && " ${KESTREL_EXTENSIONS:-} " != *" $id "* ]]; then
+    if [[ -n "$groups" && "$needed" != all && "$needed" != *" $id "* ]]; then
       continue
     fi
     "$source" "$built_extensions/$id" &
@@ -70,7 +84,7 @@ build_extensions() {
 }
 
 build_helpers() {
-  local groups="${1:-}" ext_scope=all
+  local groups="${1:-}"
   local -a packages=(
     -p kestrel-session-manager -p kestrel-settings -p kestrel-search -p kestrel-portal
     -p kestrel-post -p kestrel-wrapper -p luft-calendar-service -p crashd -p luft-crash-reports
@@ -83,7 +97,6 @@ build_helpers() {
     )
     extra+=(--features luft-speech-service/recorded-audio)
   else
-    ext_scope=minimal
     local padded=$'\n'"$groups"$'\n'
     [[ "$padded" == *$'\n'keyring:pinentry* ]] && packages+=(-p luft-pinentry)
     [[ "$padded" == *$'\n'network:vpn* ]] && packages+=(-p kestrel-openconnect)
@@ -97,12 +110,11 @@ build_helpers() {
     [[ "$padded" == *$'\n'system:crashReports* || "$padded" == *$'\n'apps:settings* ]] && packages+=(-p luft-crash-fixture)
     [[ "$padded" == *$'\n'system:changes* || "$padded" == *$'\n'apps:settings* ]] && packages+=(-p luft-cli)
     [[ "$padded" == *$'\n'apps:rover* ]] && packages+=(-p luft-thumbnailer)
-    [[ "$padded" == *$'\n'extensions:tailor* || "$padded" == *$'\n'apps:settings* ]] && ext_scope=all
   fi
   glib-compile-schemas "$build/data"
   claim_new_build
   bun "$tools/build.ts" "$KESTREL_BUILT"
-  build_extensions "$ext_scope"
+  build_extensions "$groups"
   (cd "$root" && cargo build --locked --profile "$kestrel_profile" --quiet "${packages[@]}" "${extra[@]}")
 }
 

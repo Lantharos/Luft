@@ -28,7 +28,7 @@ use uefi::{Handle, Identify};
 
 use entries::Catalog;
 use loader::{back, conf, last, vars};
-use menu::Choice;
+use menu::{Choice, Timeout};
 use screen::Screen;
 use start::firmware;
 
@@ -102,10 +102,17 @@ fn efi_main() -> Status {
         let gop = protocol::shared::<GraphicsOutput>(handle).ok()?;
         Some(Screen::new(handle, gop))
     });
-    let timeout = config.timeout.unwrap_or(if catalog.others.is_empty() {
+    let seconds = config.timeout.unwrap_or(if catalog.others.is_empty() {
         0
     } else {
         MENU_SECONDS_NEXT_TO_ANOTHER_SYSTEM
+    });
+    let timeout = vars::take_timeout().unwrap_or(if catalog.main.len() < 2 {
+        Timeout::Disabled
+    } else if seconds == 0 {
+        Timeout::Hidden
+    } else {
+        Timeout::Seconds(seconds)
     });
     let mut choice = match screen.as_mut() {
         Some(screen) => menu::choose(screen, &catalog, default, timeout, None),
@@ -131,6 +138,12 @@ fn efi_main() -> Status {
         let Some(screen) = screen.as_mut() else {
             return Status::LOAD_ERROR;
         };
-        choice = menu::choose(screen, &catalog, chosen, 0, Some(&entry.title));
+        choice = menu::choose(
+            screen,
+            &catalog,
+            chosen,
+            Timeout::Forever,
+            Some(&entry.title),
+        );
     }
 }

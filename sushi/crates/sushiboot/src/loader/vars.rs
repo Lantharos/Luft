@@ -7,8 +7,10 @@ use uefi::runtime::{self, VariableAttributes, VariableVendor};
 use uefi::{CStr16, Guid, Handle, cstr16};
 
 use crate::entries::{Catalog, volume};
+use crate::menu::Timeout;
 
 const LOADER: VariableVendor = VariableVendor(Guid::parse_or_panic(LOADER_VARIABLES));
+const TIMEOUT_ONESHOT: u64 = 1 << 1;
 const ENTRY_DEFAULT: u64 = 1 << 2;
 const ENTRY_ONESHOT: u64 = 1 << 3;
 const BOOT_COUNTING: u64 = 1 << 4;
@@ -29,11 +31,27 @@ fn announce(name: &CStr16, data: &[u8]) {
     );
 }
 
-pub fn take_oneshot() -> Option<String> {
-    let name = cstr16!("LoaderEntryOneShot");
+fn take(name: &CStr16) -> Option<String> {
     let entry = text(name)?;
     let _ = runtime::delete_variable(name, &LOADER);
     Some(entry)
+}
+
+pub fn take_oneshot() -> Option<String> {
+    take(cstr16!("LoaderEntryOneShot"))
+}
+
+pub fn take_timeout() -> Option<Timeout> {
+    let value = take(cstr16!("LoaderConfigTimeoutOneShot"))?;
+    match value.as_str() {
+        "menu-disabled" => Some(Timeout::Disabled),
+        "menu-hidden" => Some(Timeout::Hidden),
+        "menu-force" => Some(Timeout::Forever),
+        _ => match value.parse().ok()? {
+            0 => Some(Timeout::Forever),
+            seconds => Some(Timeout::Seconds(seconds)),
+        },
+    }
 }
 
 pub fn chosen_default() -> Option<String> {
@@ -53,7 +71,12 @@ pub fn describe(catalog: &Catalog, boot_device: Handle) {
     );
     announce(
         cstr16!("LoaderFeatures"),
-        &(ENTRY_DEFAULT | ENTRY_ONESHOT | BOOT_COUNTING | XBOOTLDR | MULTI_PROFILE_UKI)
+        &(TIMEOUT_ONESHOT
+            | ENTRY_DEFAULT
+            | ENTRY_ONESHOT
+            | BOOT_COUNTING
+            | XBOOTLDR
+            | MULTI_PROFILE_UKI)
             .to_le_bytes(),
     );
     let entries: Vec<u8> = catalog

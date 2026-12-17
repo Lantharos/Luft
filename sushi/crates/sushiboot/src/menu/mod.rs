@@ -19,6 +19,13 @@ const FRAME: Duration = Duration::from_micros(16_667);
 const LONGEST_WAIT: Duration = Duration::from_millis(100);
 const BACKSPACE: char = '\u{8}';
 
+pub enum Timeout {
+    Disabled,
+    Hidden,
+    Forever,
+    Seconds(u32),
+}
+
 pub struct Choice {
     pub entry: usize,
     pub picked: bool,
@@ -68,13 +75,16 @@ pub fn choose(
     screen: &mut Screen,
     catalog: &Catalog,
     default: usize,
-    timeout: u32,
+    timeout: Timeout,
     failed: Option<&str>,
 ) -> Choice {
-    let asked = keys::read().is_some() || failed.is_some();
-    if failed.is_none() && (catalog.main.len() < 2 || (timeout == 0 && !asked)) {
-        return Choice::unasked(default);
-    }
+    let countdown = match timeout {
+        Timeout::Disabled => return Choice::unasked(default),
+        _ if keys::read().is_some() => None,
+        Timeout::Hidden => return Choice::unasked(default),
+        Timeout::Forever => None,
+        Timeout::Seconds(seconds) => Some(seconds as f32),
+    };
     if failed.is_some() {
         screen.draw(
             screen.scene.everything(),
@@ -90,7 +100,7 @@ pub fn choose(
         catalog,
         list: List::Main,
         selected: main_row(catalog, default),
-        countdown: (!asked).then_some(timeout as f32),
+        countdown,
         notice: failed.map(|title| format!("{title} didn't start")),
     };
     let clock = CycleClock::calibrate();

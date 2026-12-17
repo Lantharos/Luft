@@ -49,6 +49,7 @@ fn pid_in(file: &Path) -> Result<u32> {
 
 /// What a machine's scope lets it take from the computer.
 pub struct Share {
+    pub accelerated: bool,
     /// The most processor time, in whole processors.
     pub processors: Option<u32>,
     /// Whether its memory may never be swapped out.
@@ -89,6 +90,9 @@ pub async fn daemonize_in_scope(id: &str, share: &Share, argv: &[String]) -> Res
     }
     if share.resident {
         command.push("--property=MemorySwapMax=0".to_owned());
+    }
+    if share.accelerated {
+        command.push("--setenv=VK_LOADER_DRIVERS_DISABLE=*lvp*".to_owned());
     }
     command.push("--".to_owned());
     command.extend(argv.iter().cloned());

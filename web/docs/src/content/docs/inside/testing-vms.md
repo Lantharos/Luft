@@ -56,7 +56,9 @@ Disks, startup, installing and system services are tested in QEMU VMs from `os/v
 | `os/vm/check.py rollback` | Updates the VM to a new version and checks it's marked good, then to one whose login screen never starts, and checks that after three tries it goes back |
 | `os/vm/check.py desktop-rollback` | Signs in until the desktop counts as holding, then updates to a version whose desktop crashes as it starts, and checks that signing in there goes back to the version before |
 
-The installed desktop checks use virtio-gpu Venus to give Kestrel a Vulkan device. Run them with a QEMU build that includes the D-Bus and OpenGL displays and a Vulkan driver with Venus support. The check reads the active framebuffer inside the guest because QEMU cannot capture the Vulkan scanout. Sabine uses Mesa’s software Vulkan driver in this test because Venus on a software host fails when importing buffers shared between Vulkan clients. This override lives in the guest’s `/run` and disappears on reboot.
+The desktop checks use virtio-gpu Venus. They need QEMU with D-Bus and OpenGL displays, a Vulkan driver with Venus support, a C compiler and the Vulkan development headers and loader. The log names the device Kestrel uses. The checks read the active display inside the guest. For buffers held in video memory a small Vulkan program copies the pixels to memory the guest can read.
+
+With `GPU=venus`, `qemu.sh` checks the host with `vulkaninfo` and excludes Lavapipe when a hardware GPU is available. An explicit choice of Vulkan drivers takes precedence. On a CPU-only runner Mesa can provide software Vulkan.
 
 `LUFT_VM` picks another folder than `os/vm/state`, so VMs can live side by side. `check.py` keeps its screenshots, the serial console, the journal and `bootc status` in `check` inside it when a step fails or times out.
 

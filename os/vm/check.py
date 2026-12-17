@@ -39,9 +39,12 @@ class Check:
         environment = os.environ | {"LUFT_VM": str(self.vm), "SECURE_BOOT": "1", "GPU": "venus", "HEADLESS": "1", "DRIVES": drives,
                                     "SERIAL": str(self.out / f"serial-{label}.log"), "TIMEOUT": str(self.minutes * 60)}
         self.results = self.out / f"results-{label}.bin"
+        readback = self.out / "readback"
+        subprocess.run(["cc", "-O2", str(HERE / "guest" / "readback.c"), "-lvulkan", "-o", str(readback)], check=True)
         self.qemu = subprocess.Popen([
             str(HERE / "qemu.sh"),
             "-fw_cfg", f"name=opt/luft/scanout,file={HERE / 'guest' / 'scanout.py'}",
+            "-fw_cfg", f"name=opt/luft/readback,file={readback}",
             "-device", "virtio-serial",
             "-chardev", f"file,id=results,path={self.results}",
             "-device", "virtserialport,chardev=results,name=luft.results",
@@ -58,6 +61,7 @@ class Check:
             self.qemu.wait(30)
         if self.qemu:
             self.results.unlink(missing_ok=True)
+            (self.out / "readback").unlink(missing_ok=True)
         self.qemu = self.machine = None
 
     def wake(self):
@@ -152,9 +156,6 @@ class Check:
         self.steady("the login screen", GREETER)
 
     def sign_in(self):
-        runtime = "/run/systemd/user/sabine-runtime@.service.d"
-        self.output(f"mkdir -p {runtime} && printf '%s\\n' '[Service]' "
-                    f"'Environment=VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json' >{runtime}/vm.conf")
         self.wake()
         self.screenshot("login-screen")
         self.machine.type(PASSWORD + "\n")
@@ -162,6 +163,10 @@ class Check:
         states = f"systemctl --user --machine={USER}@ is-active {SESSION_UNITS}"
         self.wait("the desktop is up", lambda: self.succeeds(f'test "$({states} | sort -u)" = active'), 300)
         self.steady("Kestrel", f"systemctl --user --machine={USER}@ show --property=MainPID --value kestrel.service")
+        renderer = self.output("journalctl -b -o cat --no-pager _SYSTEMD_USER_UNIT=kestrel.service "
+                               "| grep 'kestrel: rendering on ' | tail -1")
+        if renderer:
+            self.log(renderer)
         draft = f"grep -q com.lantharos.draft ~{USER}/.local/state/luft/preinstalled"
         self.wait("the preinstalled apps are in", lambda: self.succeeds(draft), 120)
         if self.output(f"ls -A {INCIDENTS} 2>/dev/null | wc -l") != "0":

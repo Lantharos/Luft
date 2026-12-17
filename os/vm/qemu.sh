@@ -175,6 +175,10 @@ devices() {
   [[ "${GPU:-}" == vga || "$windows" == 1 ]] && gpu=(-device "VGA,xres=$xres,yres=$yres,edid=on,vgamem_mb=64")
   shared_memory=()
   if [[ "${GPU:-}" == venus ]]; then
+    if [[ ! -v VK_LOADER_DRIVERS_DISABLE && ! -v VK_LOADER_DRIVERS_SELECT && ! -v VK_DRIVER_FILES && ! -v VK_ICD_FILENAMES ]] &&
+       vulkaninfo --summary 2>/dev/null | grep -E 'deviceType.*(DISCRETE|INTEGRATED|VIRTUAL)_GPU' >/dev/null; then
+      export VK_LOADER_DRIVERS_DISABLE='*lvp*'
+    fi
     gpu=(-device "virtio-vga-gl,blob=on,hostmem=4G,venus=on,xres=$xres,yres=$yres")
     shared_memory=(-object "memory-backend-memfd,id=ram,size=${MEMORY:-8192}M,share=on" -machine memory-backend=ram)
   fi
@@ -193,7 +197,9 @@ devices() {
   elif [[ "${HEADLESS:-0}" == 1 ]]; then
     display=(-display none)
   else
-    display=(-display "${DISPLAY_BACKEND:-gtk},show-cursor=on")
+    local gl=""
+    [[ "${GPU:-}" != venus ]] || gl=",gl=on"
+    display=(-display "${DISPLAY_BACKEND:-gtk},show-cursor=on$gl")
   fi
 }
 

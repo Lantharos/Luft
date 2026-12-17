@@ -1,7 +1,11 @@
 import ctypes as c
+import errno
 import mmap
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import gi
@@ -42,6 +46,22 @@ def scanout(card):
     raise RuntimeError("No active display")
 
 
+def read_pixels(fd, offset, size):
+    try:
+        with mmap.mmap(fd, size, access=mmap.ACCESS_READ) as pixels:
+            return bytearray(pixels[offset:])
+    except OSError as error:
+        if error.errno != errno.EINVAL:
+            raise
+
+    with tempfile.TemporaryDirectory(dir="/root") as folder:
+        reader = Path(folder) / "readback"
+        shutil.copyfile("/sys/firmware/qemu_fw_cfg/by_name/opt/luft/readback/raw", reader)
+        reader.chmod(0o700)
+        pixels = subprocess.check_output([reader, str(fd), str(size)], pass_fds=(fd,))
+        return bytearray(pixels[offset:])
+
+
 def screenshot(card):
     frame = scanout(card)
     if frame.format.to_bytes(4, "little") not in (b"XR24", b"AR24"):
@@ -50,8 +70,7 @@ def screenshot(card):
     if drm.drmPrimeHandleToFD(card, frame.handles[0], os.O_CLOEXEC, c.byref(fd)):
         raise OSError(c.get_errno(), "Cannot export display buffer")
     offset, stride = frame.offsets[0], frame.pitches[0]
-    with mmap.mmap(fd.value, offset + stride * frame.height, access=mmap.ACCESS_READ) as pixels:
-        rgba = bytearray(pixels[offset:])
+    rgba = read_pixels(fd.value, offset, offset + stride * frame.height)
     os.close(fd.value)
     rgba[0::4], rgba[2::4] = rgba[2::4], rgba[0::4]
     rgba[3::4] = b"\xff" * (len(rgba) // 4)

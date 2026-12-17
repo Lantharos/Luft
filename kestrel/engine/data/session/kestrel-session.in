@@ -2,6 +2,12 @@
 if [ "$1" = --desktop ]; then
   set -e
   shift
+  graphics="$XDG_RUNTIME_DIR/kestrel/sabine-graphics"
+  if [ "$KESTREL_VENUS_NO_MODIFIERS" = 1 ]; then
+    printf '%s\n' 'VK_LOADER_DRIVERS_DISABLE=*virtio*' > "$graphics"
+  elif [ -e "$graphics" ]; then
+    rm "$graphics"
+  fi
   dbus-update-activation-environment --systemd WAYLAND_DISPLAY XCURSOR_THEME XCURSOR_SIZE ${DISPLAY:+DISPLAY}
   systemd-notify --ready
   unset NOTIFY_SOCKET

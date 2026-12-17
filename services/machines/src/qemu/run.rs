@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use luft_machines::guest::SMBIOS_TOKEN;
-use luft_machines::types::{Kind, Memory};
+use luft_machines::types::{Graphics, Kind, Memory};
 use rand::RngExt;
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, watch};
@@ -93,6 +93,7 @@ impl Run {
             started.push(dir.join("tpm.pid"));
         }
         let share = Share {
+            accelerated: launch.config.graphics == Graphics::Accelerated,
             processors: launch.config.limits.processors,
             resident: matches!(launch.config.limits.memory, Memory::Reserved { .. }),
         };

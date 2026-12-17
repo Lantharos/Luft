@@ -38,5 +38,17 @@ download() {
   rm -rf "$work"
 }
 
+enable_thread_safe_statics() {
+  local runtime="$runtimes/$name" flags host
+  flags="$runtime/cmake/cef_variables.cmake"
+  if grep -q -- '-fno-threadsafe-statics' "$flags"; then
+    for host in "$runtime"/.sabine-hosts/*/sabine-host; do
+      rm "$host"
+    done
+    sed -i '/^[[:space:]]*-fno-threadsafe-statics[[:space:]]/d' "$flags"
+  fi
+}
+
 leave_only_this_build
 [[ -f "$runtimes/$name/.sabine-version" ]] || download
+enable_thread_safe_statics

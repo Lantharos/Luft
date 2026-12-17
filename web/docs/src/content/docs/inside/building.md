@@ -108,6 +108,8 @@ The first build downloads Fedora packages, Mutter's source and the web runtime, 
 
 The apps that need building are built together: one `bun install`, the Rust they have in common compiled once, then each app in turn, a few at a time, before each becomes a part of its own. The Sabine CLI that builds them and the web runtime is kept as an image too, named after its tag and Fedora's release, so it's only built again when Luft moves to a new Sabine.
 
+Luft builds Sabine's Linux host with thread-safe initialization of C++ local statics. The host warms up Vulkan in the background while Chromium can already be drawing. Both paths must use the same device for each frame and its fences.
+
 ### What goes into a part
 
 Every app, service and piece of Kestrel that goes into the image has an `image.toml` next to it, saying which part it belongs to and what it installs. A part's build sees only its components' folders, the crates and `workspace:` packages they depend on, and the workspace's manifests and lockfiles. Its cache key hashes those, with only the parts of `Cargo.lock` and `bun.lock` the part's crates and packages reach, so a dependency change elsewhere doesn't rebuild it. Anything else it reads goes in `sources`.

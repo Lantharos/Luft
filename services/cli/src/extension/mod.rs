@@ -136,7 +136,7 @@ fn scope_of(id: &str) -> String {
             }
         })
         .collect();
-    format!("app-roof-extension-{unit}-*.scope")
+    format!("roof-extension-{unit}-*.scope")
 }
 
 fn extension_journal(id: &str, follow: bool) -> std::process::Command {

@@ -35,6 +35,8 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 
 ## Displays and input
 
+Kestrel reads saved preferences from dconf. For settings you haven’t changed or have reset, it uses the installed schema defaults, including Luft’s desktop overrides. That keeps window glass in the same colour scheme as apps on first sign-in.
+
 - Every connected display gets its own output, placed left to right, at its preferred mode and a default scale picked from its size and pixel density. Displays plugged in or removed later come and go while Kestrel runs.
 - The following are remembered for each set of connected displays, and come back when that set does:
   - arrangements, modes, custom modes and scales
@@ -52,6 +54,8 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 - Each display's colour profile from colord applies as soon as it's picked, through the display's gamma ramp. Night light warms the white point on top of it, through the gamma ramp, the colour matrix when there's no profile, or a shader when the display has neither, in which case the pointer goes into the picture.
 - Turning the displays off puts them to sleep and stops drawing. Pressing a key or button, moving the pointer, scrolling or touching wakes them.
 - When the GPU resets, Kestrel starts over on a new device and every window stays where it was.
+- Touchpads follow the settings for tap to click, dragging with a tap, natural scrolling and disabling the touchpad while typing. Changes apply to connected touchpads and to ones plugged in later.
+- Keyboard repeat follows the delay and interval in Settings. Apps receive the rate in repeats per second, or zero when repeat is off. A nested session takes its repeat settings from the host.
 - Touchscreens touch the window under the finger, on the built-in display when there is one.
 - Keys follow the layouts, model and layout options picked in Settings, and change as soon as those do. Num Lock and Caps Lock stay as they were when the layouts change, and `numlock-state` in `org.gnome.desktop.peripherals.keyboard`, when it's set, turns Num Lock on or off.
   - The shell switches layouts and IBus input methods through `kestrel_input_sources_v1`.

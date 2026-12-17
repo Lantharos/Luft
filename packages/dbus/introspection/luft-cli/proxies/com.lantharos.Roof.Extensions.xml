@@ -1,5 +1,5 @@
 <node>
-  <interface name="com.lantharos.Kestrel.Extensions">
+  <interface name="com.lantharos.Roof.Extensions">
     <method name="Reload">
       <arg type="s" direction="in"/>
     </method>

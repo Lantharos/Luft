@@ -7,7 +7,7 @@ sidebar:
 
 The default export of `extension.js` gets one object. The basics are always there; the rest only when the manifest asks for it. The types are in `@luft/extension-api`, and they say the same as this page.
 
-Everything an extension adds returns a `Disposable` with `dispose()`, to take it away early. When the extension is turned off, Kestrel disposes whatever is left. A callback that throws turns the extension off.
+Everything an extension adds returns a `Disposable` with `dispose()`, to take it away early. When the extension is turned off, Roof disposes whatever is left. A callback that throws turns the extension off.
 
 An extension in your own folder runs in a sandbox and gets this same object, without the parts that only work inside the desktop; the [manifest reference](/build/extensions/manifest/#in-a-sandbox) lists them.
 
@@ -122,7 +122,7 @@ The toggle has `update(changes)`.
 
 `taskbar.addItem({ icon, label, onClick?, menu? })` adds a button next to the clock. `menu` takes the same entries as a quick settings menu, without settings; it opens on a right click, or on any click without `onClick`. The item has `update(changes)`.
 
-`taskbar.addElement(options)` adds an element that Kestrel draws from views, like a pop-up's. People decide where it goes: an island of its own, or inside another island, on any edge of the display. The extension never places it; it describes what it shows for wherever it is.
+`taskbar.addElement(options)` adds an element that Roof draws from views, like a pop-up's. People decide where it goes: an island of its own, or inside another island, on any edge of the display. The extension never places it; it describes what it shows for wherever it is.
 
 | Option | Is |
 | --- | --- |
@@ -139,7 +139,7 @@ The element has `update(changes)`, `refresh()` to ask for its views again, and `
 
 ## popups
 
-`popups.open(options)` opens a pop-up that Kestrel draws in Luft's style from a description of its content, and returns it with `open`, `update(content)` and `dispose()`, which closes it.
+`popups.open(options)` opens a pop-up that Roof draws in Luft's style from a description of its content, and returns it with `open`, `update(content)` and `dispose()`, which closes it.
 
 | Option | Is |
 | --- | --- |
@@ -230,7 +230,7 @@ const problem = await ext.inputSounds.load({
 
 ## audioLevels
 
-`audioLevels.playing` and `audioLevels.onPlayingChanged(changed)` tell whether any app plays sound. `audioLevels.listen(bands)` starts listening to everything the computer plays, split into 1 to 64 bands from low to high, and returns a listener with `read()` and `dispose()`. `read()` gives `{ level, bands }`, all 0 to 1, and is cheap enough to call in every frame of a wallpaper layer. Kestrel only listens while a listener is open and something plays, so an open listener costs nothing in silence.
+`audioLevels.playing` and `audioLevels.onPlayingChanged(changed)` tell whether any app plays sound. `audioLevels.listen(bands)` starts listening to everything the computer plays, split into 1 to 64 bands from low to high, and returns a listener with `read()` and `dispose()`. `read()` gives `{ level, bands }`, all 0 to 1, and is cheap enough to call in every frame of a wallpaper layer. Roof only listens while a listener is open and something plays, so an open listener costs nothing in silence.
 
 ```js
 const listener = ext.audioLevels.listen(16);
@@ -249,7 +249,7 @@ ext.audioLevels.onPlayingChanged(() => (layer.active = ext.audioLevels.playing))
 
 ## Settings page
 
-Without anything else, an extension's page in Settings → Extensions lists the settings its manifest declares. `settingsPage.describe(build)` gives it a page of its own instead: `build` returns sections, each with an optional `title` and `description` and its `items`, and Settings draws them with its own controls. Kestrel calls `build` only while Settings shows the page, when it opens, after a declared setting changes and after `settingsPage.refresh()`. While the extension is off, Settings shows none of its settings.
+Without anything else, an extension's page in Settings → Extensions lists the settings its manifest declares. `settingsPage.describe(build)` gives it a page of its own instead: `build` returns sections, each with an optional `title` and `description` and its `items`, and Settings draws them with its own controls. Roof calls `build` only while Settings shows the page, when it opens, after a declared setting changes and after `settingsPage.refresh()`. While the extension is off, Settings shows none of its settings.
 
 | Item | Shows |
 | --- | --- |
@@ -303,13 +303,13 @@ Shaders on windows, on whole displays and on the taskbar and panels, for extensi
 | `addDesktopFilter(options)` | A whole display, after everything else | A pass over the display each frame something changes |
 | `addSurfaceOverlay(options)` | The taskbar, Quick Settings, Gust or notifications, over what they show | A little shader |
 
-Every option list takes a `label`, the effect's name for the notification when Kestrel has to turn it off, and these:
+Every option list takes a `label`, the effect's name for the notification when Roof has to turn it off, and these:
 
 | Option | Means |
 | --- | --- |
 | `animated` | It moves by itself: `true` for 30 frames a second, or another rate. Leave it out when nothing moves, so nothing draws until something changes. It stops on the lock screen, with the display off, in power saving, with reduced motion and after 30 seconds without input |
 | `fullscreen` | It stays over something fullscreen. Off, which is the default, games and videos go straight to the screen. On, every frame goes through the compositor first |
-| `onProblem(problem, detail)` | Kestrel turned it off, for `'shader'` or `'slow'`, and told the person |
+| `onProblem(problem, detail)` | Roof turned it off, for `'shader'` or `'slow'`, and told the person |
 
 An effect returns an object with `set(name, ...values)` for `float` to `vec4` uniforms, `problem`, and `dispose()`. Window effects also take `match(window)`, which gets `{ appId, kind, focused, maximized, fullscreen }` and says whether the effect goes on it, and `refresh()` asks it again.
 
@@ -406,7 +406,7 @@ const print = ext.fileActions.add({
 
 ## widgets
 
-`widgets.add(options)` offers a widget in the [widget library](/desktop/widgets/). People put it on their desktop as often as they like, in the sizes it has, and Kestrel draws each from views, on glass or straight on the wallpaper. It shows up under the extension's name.
+`widgets.add(options)` offers a widget in the [widget library](/desktop/widgets/). People put it on their desktop as often as they like, in the sizes it has, and Roof draws each from views, on glass or straight on the wallpaper. It shows up under the extension's name.
 
 | Option | Is |
 | --- | --- |
@@ -415,7 +415,7 @@ const print = ext.fileActions.add({
 | `sizes` | Which of `small` (one cell), `wide` (two across), `tall` (two down), `large` (two by two), `extra-wide` (four across) and `extra-large` (four across, two down) it comes in, in the picker's order |
 | `content(layout)` | The view for a size. `layout` has `size`, and `width` and `height` in pixels for pictures and rings to fill |
 | `onShownChanged(shown)` | Its widgets started showing, or the last one stopped: none are placed or in the picker, the desktop is covered or behind something full screen, or the display is off. Follow what they show only while it's on |
-| `menu` | Entries for its right-click menu on the desktop, after Kestrel's own |
+| `menu` | Entries for its right-click menu on the desktop, after Roof's own |
 
 The widget has `update(changes)`, `refresh()` to ask for `content` again when what it shows changed, and `dispose()`, which takes it off the desktop. Buttons, switches and sliders in it work as they do in a pop-up; the copies in the picker show without reacting.
 
@@ -445,7 +445,7 @@ reminders.onChanged(() => own.update({ events: dated() }));
 
 ## helper
 
-`helper.start(args?)` starts the program `[helper]` names, in the extension's folder and with `LUFT_EXTENSION_DIR` set to it. The process has `running`, `write(line)` to its standard input, `onLine(received)` for lines it prints, `onExit(exited)`, `close()` to close its input so it can finish, and `dispose()` to stop it. Kestrel stops it when the extension is turned off, and Settings counts what it uses.
+`helper.start(args?)` starts the program `[helper]` names, in the extension's folder and with `LUFT_EXTENSION_DIR` set to it. The process has `running`, `write(line)` to its standard input, `onLine(received)` for lines it prints, `onExit(exited)`, `close()` to close its input so it can finish, and `dispose()` to stop it. Roof stops it when the extension is turned off, and Settings counts what it uses.
 
 ## location, weather, media
 

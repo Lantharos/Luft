@@ -237,7 +237,7 @@ pub enum ExtensionAction {
     },
     /// Load an extension again after changing it
     Reload { id: String },
-    /// Show what an extension and Kestrel logged about it
+    /// Show what an extension and Roof logged about it
     Logs {
         id: String,
         #[arg(long, short)]

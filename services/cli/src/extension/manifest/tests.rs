@@ -96,7 +96,7 @@ fn refuses_what_kestrel_refuses_in_its_words() {
     );
     assert_eq!(
         parse("id = \"com.example.Hello\"\napi = 2"),
-        Err("it targets extension API 2, which this Kestrel doesn't support".to_owned())
+        Err("it targets extension API 2, which this Roof doesn't support".to_owned())
     );
 }
 

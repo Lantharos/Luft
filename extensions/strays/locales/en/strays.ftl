@@ -68,7 +68,6 @@ pack-bad-state = The { $state } entry in pack.json needs a row and a number of f
 pack-bad-jumps = jumps in pack.json has to be a number: how many of its own lengths it can jump
 pack-bad-together = together in pack.json has to say how chatty it is with a number, and what it does with others from greet, chase, play, nap, stalk and bump
 pack-cant-move = A stray that doesn't walk has to fly, or it can't go anywhere
-pack-no-sheet = { $sheet } isn't in that folder
 pack-wrong-size = { $sheet } can't be read, or its width and height aren't a whole number of { $frame } pixel frames
 pack-row-outside = { $state } is on row { $row }, but the sheet only has { $rows } rows
 pack-frames-outside = { $state } runs past the end of its row: the sheet is { $columns } frames wide

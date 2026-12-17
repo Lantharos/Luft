@@ -14,9 +14,9 @@ use listing::Listed;
 pub use listing::{Extension, ExtensionSettingValue};
 use page::PageSection;
 
-const KESTREL: &str = "com.lantharos.Kestrel";
-const PATH: &str = "/com/lantharos/Kestrel/Extensions";
-const INTERFACE: &str = "com.lantharos.Kestrel.Extensions";
+const ROOF: &str = "com.lantharos.Roof.Extensions";
+const PATH: &str = "/com/lantharos/Roof/Extensions";
+const INTERFACE: &str = "com.lantharos.Roof.Extensions";
 
 const CHANGED: AppEvent<Vec<Extension>> = AppEvent::new("extensions.changed");
 const PAGE_CHANGED: AppEvent<String> = AppEvent::new("extensions.page-changed");
@@ -24,7 +24,7 @@ const PAGE_CHANGED: AppEvent<String> = AppEvent::new("extensions.page-changed");
 static WATCH: Once = Once::new();
 
 async fn proxy() -> Result<Proxy<'static>, String> {
-    Proxy::new(dbus::session().await?, KESTREL, PATH, INTERFACE)
+    Proxy::new(dbus::session().await?, ROOF, PATH, INTERFACE)
         .await
         .map_err(dbus::failed)
 }

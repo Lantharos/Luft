@@ -19,6 +19,7 @@ const DOCUMENT = new Glob('**/data/**/com.lantharos.*.xml');
 const EXPORTS = /wrapJSObject|register_object|serve_at|object_server/;
 
 function role(file: string): Role {
+	if (file.startsWith('packages/dbus/external/')) return 'exported';
 	if (file.startsWith(`${INTROSPECTION}/`)) return file.includes('/proxies/') ? 'proxy' : 'exported';
 	if (DOCUMENT.match(file) && !file.startsWith(KESTREL_INTERFACES)) return 'document';
 	return 'copy';

@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-`extension.toml` sits at the top of the extension's folder. Kestrel refuses an extension whose manifest doesn't parse, targets an API version it doesn't run, or declares something that doesn't fit; Settings shows why.
+`extension.toml` sits at the top of the extension's folder. Roof refuses an extension whose manifest doesn't parse, targets an API version it doesn't run, or declares something that doesn't fit; Settings shows why.
 
 ## Fields
 
@@ -72,7 +72,7 @@ A sandboxed extension runs in a process of its own: it sees its own folder, read
 
 A sandboxed extension that asks for one of these permissions, or for `listen`, doesn't run, and Settings says which it asked for; Schelf only installs such a release once the store approved it to run inside the desktop. `chooseFiles` rejects there. Ask only for what the sandbox has, and the same extension runs from your folder and from Schelf, before and after the store approved it.
 
-Kestrel answers what an extension reads at once, such as `session.active` or a setting, from a copy kept next to it, and does everything else a moment later. A call that returns nothing can't throw where it was made, so when Kestrel refuses it, such as `open` with a plain `http:` link, the reason goes to the desktop's log instead; one that returns a promise rejects it as it does inside the desktop. Arguments of the wrong kind turn the extension off with the reason. A callback that takes longer than ten seconds to return, or a stream of calls far faster than any desktop needs, turns it off too.
+Roof answers what an extension reads at once, such as `session.active` or a setting, from a copy kept next to it, and does everything else a moment later. A call that returns nothing can't throw where it was made, so when Roof refuses it, such as `open` with a plain `http:` link, the reason goes to the desktop's log instead; one that returns a promise rejects it as it does inside the desktop. Arguments of the wrong kind turn the extension off with the reason. A callback that takes longer than ten seconds to return, or a stream of calls far faster than any desktop needs, turns it off too.
 
 ## Settings
 

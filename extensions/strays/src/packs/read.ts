@@ -81,7 +81,6 @@ export function readPack(strays: Extension, sprites: Sprites, folder: string): P
   for (const state of REQUIRED_STATES) if (!states[state]) throw new PackProblem('pack-missing-state', { state });
   const sheetName = checkedSheetName(manifest.sheet);
   const path = `${folder}/${sheetName}`;
-  if (strays.readText(path) === null) throw new PackProblem('pack-no-sheet', { sheet: sheetName });
   const sheet = loaded(sprites, path, sheetName, frame as number);
   const shown: Partial<Record<StateName, number[]>> = {};
   for (const state of [...REQUIRED_STATES, ...OPTIONAL_STATES]) if (states[state]) shown[state] = framesIn(state, states[state], sheet);

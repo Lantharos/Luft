@@ -1,0 +1,68 @@
+
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node>
+  <interface name="com.lantharos.Roof.Extensions">
+    <method name="ConnectGraphics">
+      <arg name="socket" type="h" direction="in"/>
+    </method>
+    <method name="InputSamples">
+      <arg type="a{saay}" direction="out"/>
+      <arg type="d" direction="out"/>
+      <arg type="d" direction="out"/>
+    </method>
+    <signal name="InputSamplesChanged">
+    </signal>
+    <method name="Desktop">
+      <arg name="event" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <signal name="ViewsChanged">
+    </signal>
+    <method name="List">
+      <arg type="aa{sv}" direction="out"/>
+    </method>
+    <method name="Enable">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Disable">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Reload">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Remove">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="SetSetting">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="key" type="s" direction="in"/>
+      <arg name="value" type="v" direction="in"/>
+    </method>
+    <method name="SetShortcut">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="key" type="s" direction="in"/>
+      <arg name="accelerators" type="as" direction="in"/>
+    </method>
+    <method name="ResetShortcut">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="key" type="s" direction="in"/>
+    </method>
+    <method name="Page">
+      <arg name="id" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="Act">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="control" type="s" direction="in"/>
+      <arg name="value" type="v" direction="in"/>
+    </method>
+    <signal name="ExtensionsChanged">
+    </signal>
+    <signal name="PageChanged">
+      <arg name="id" type="s"/>
+    </signal>
+    <property name="ApiVersions" type="au" access="read"/>
+    <property name="SandboxLeavesOut" type="as" access="read"/>
+  </interface>
+</node>

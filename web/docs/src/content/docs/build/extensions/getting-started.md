@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-An extension is a folder with a manifest, one JavaScript module and its translations. Kestrel, Luft's desktop, runs it in its own process and hands it an API object: everything the extension does, it does through that object, and everything it made goes away when it's turned off.
+An extension is a folder with a manifest, one JavaScript module and its translations. Roof, Luft's desktop, runs it in its own process and hands it an API object: everything the extension does, it does through that object, and everything it made goes away when it's turned off.
 
 ## The folder
 
@@ -58,7 +58,7 @@ export default function enable(hello) {
 }
 ```
 
-There's no `disable`: when the extension is turned off, Kestrel removes the toggle, stops its timers and helper, withdraws its notifications, and calls anything given to `hello.onDisable()`.
+There's no `disable`: when the extension is turned off, Roof removes the toggle, stops its timers and helper, withdraws its notifications, and calls anything given to `hello.onDisable()`.
 
 With TypeScript, add the types and name the permissions you asked for:
 
@@ -76,7 +76,7 @@ Bundle it into the single `extension.js`, for example with `bun build src/extens
 
 ## Translations
 
-Messages are [Fluent](https://projectfluent.org), like the rest of Luft, in `locales/<language>/*.ftl`. Kestrel picks the language the desktop uses and fills gaps with English:
+Messages are [Fluent](https://projectfluent.org), like the rest of Luft, in `locales/<language>/*.ftl`. Roof picks the language the desktop uses and fills gaps with English:
 
 ```ftl
 extension-name = Hello
@@ -87,18 +87,18 @@ loud = Shout
     .description = Says it louder
 ```
 
-`extension-name` and `extension-description` translate the manifest's name and description. A setting's `label` names a message: its value is the title in Settings, its `.description` attribute the line under it. When the language changes, Kestrel turns the extension off and on again, so plain `t()` calls are all it needs.
+`extension-name` and `extension-description` translate the manifest's name and description. A setting's `label` names a message: its value is the title in Settings, its `.description` attribute the line under it. When the language changes, Roof turns the extension off and on again, so plain `t()` calls are all it needs.
 
 ## Trying it
 
-After changing anything, ask Kestrel to load it again, from a terminal:
+After changing anything, ask Roof to load it again, from a terminal:
 
 ```sh
-gdbus call --session --dest com.lantharos.Kestrel --object-path /com/lantharos/Kestrel/Extensions \
-  --method com.lantharos.Kestrel.Extensions.Reload com.example.Hello
+gdbus call --session --dest com.lantharos.Roof.Extensions --object-path /com/lantharos/Roof/Extensions \
+  --method com.lantharos.Roof.Extensions.Reload com.example.Hello
 ```
 
-It shows up in Settings → Extensions. If it throws while it turns on, or later from something Kestrel calls, Kestrel turns it off, says so in a notification, and Settings shows the error.
+It shows up in Settings → Extensions. If it throws while it turns on, or later from something Roof calls, Roof turns it off, says so in a notification, and Settings shows the error.
 
 ## Trying it inside the desktop
 

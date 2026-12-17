@@ -45,8 +45,8 @@ float vis_spectrum(float x) {
 }
 
 // Two bands meeting at a corner each paint their side of the diagonal, and fade across it into one another
-float vis_mitered(float from_end, float rise, float shared) {
-  return max(1.0 - shared, clamp(0.5 + (from_end - max(rise, 0.0)) / VIS_MITER_SOFTNESS, 0.0, 1.0));
+float vis_mitered(float from_end, float rise, float adjacent) {
+  return max(1.0 - adjacent, clamp(0.5 + (from_end - max(rise, 0.0)) / VIS_MITER_SOFTNESS, 0.0, 1.0));
 }
 
 // Partly additive, so the glow lights up the wallpaper instead of covering it

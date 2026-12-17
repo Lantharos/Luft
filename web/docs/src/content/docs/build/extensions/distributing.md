@@ -34,7 +34,7 @@ An extension from Schelf is installed by the system for that account only, where
 
 ## The D-Bus interface
 
-Settings and Schelf manage extensions through `com.lantharos.Kestrel.Extensions` at `/com/lantharos/Kestrel/Extensions` on the session bus name `com.lantharos.Kestrel`. Sandboxed apps can't use it.
+Settings and Schelf manage extensions through `com.lantharos.Roof.Extensions` at `/com/lantharos/Roof/Extensions` on the session bus name `com.lantharos.Roof.Extensions`. Sandboxed apps can't use it.
 
 | Member | Does |
 | --- | --- |

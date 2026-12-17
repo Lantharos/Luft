@@ -14,9 +14,9 @@ use crate::store::signed::{self, Sealed};
 
 #[introspect]
 #[proxy(
-    interface = "com.lantharos.Kestrel.Extensions",
-    default_service = "com.lantharos.Kestrel",
-    default_path = "/com/lantharos/Kestrel/Extensions"
+    interface = "com.lantharos.Roof.Extensions",
+    default_service = "com.lantharos.Roof.Extensions",
+    default_path = "/com/lantharos/Roof/Extensions"
 )]
 trait Extensions {
     fn reload(&self, id: &str) -> zbus::Result<()>;

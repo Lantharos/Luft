@@ -1,6 +1,6 @@
-//! `extension.toml`, held to the rules Kestrel reads it by
+//! `extension.toml`, held to the rules Roof reads it by
 //! (`kestrel/ui/src/extensions/runtime/manifest.ts`), with the same words for
-//! what's wrong, so `luft extension check` refuses exactly what Kestrel would.
+//! what's wrong, so `luft extension check` refuses exactly what Roof would.
 
 use serde::Serialize;
 use toml::{Table, Value};
@@ -540,7 +540,7 @@ pub fn parse(source: &str) -> Checked<Manifest> {
             .get("api")
             .map_or_else(|| "undefined".to_owned(), ToString::to_string);
         return Err(format!(
-            "it targets extension API {named}, which this Kestrel doesn't support"
+            "it targets extension API {named}, which this Roof doesn't support"
         ));
     };
     let mut permissions = Vec::new();

@@ -19,14 +19,14 @@ use manifest::{IN_DESKTOP_ONLY, Manifest};
 
 const OWN_FOLDER: &str = "luft/extensions";
 const FALLBACK_MINIMUM: &str = "1.1";
-const KESTREL: &str = "kestrel.service";
+const SESSION: &str = "kestrel.service";
 const LINES: u32 = 500;
 
 #[introspect]
 #[proxy(
-    interface = "com.lantharos.Kestrel.Extensions",
-    default_service = "com.lantharos.Kestrel",
-    default_path = "/com/lantharos/Kestrel/Extensions"
+    interface = "com.lantharos.Roof.Extensions",
+    default_service = "com.lantharos.Roof.Extensions",
+    default_path = "/com/lantharos/Roof/Extensions"
 )]
 trait Extensions {
     fn reload(&self, id: &str) -> zbus::Result<()>;
@@ -48,7 +48,7 @@ fn messages(folder: &Path) -> String {
         .collect()
 }
 
-/// The manifest, held to Kestrel's rules, and what else would trip the
+/// The manifest, held to Roof's rules, and what else would trip the
 /// extension up in Luft.
 pub fn check(folder: &Path) -> Outcome<Checked> {
     let source = std::fs::read_to_string(folder.join("extension.toml")).map_err(|error| {
@@ -136,19 +136,19 @@ fn scope_of(id: &str) -> String {
             }
         })
         .collect();
-    format!("app-kestrel-extension-{unit}-*.scope")
+    format!("app-roof-extension-{unit}-*.scope")
 }
 
 fn extension_journal(id: &str, follow: bool) -> std::process::Command {
     let units = Units {
         system: Vec::new(),
-        user: vec![scope_of(id), KESTREL.to_owned()],
+        user: vec![scope_of(id), SESSION.to_owned()],
     };
     logs::journalctl(&units, None, LINES, follow, true)
 }
 
 fn about(id: &str) -> impl Fn(&logs::Line) -> bool + '_ {
-    move |line| line.unit.as_deref() != Some(KESTREL) || line.message.contains(id)
+    move |line| line.unit.as_deref() != Some(SESSION) || line.message.contains(id)
 }
 
 pub fn logs_of(id: &str) -> Outcome<Vec<logs::Line>> {
@@ -255,7 +255,7 @@ pub fn run(action: ExtensionAction, output: Output) -> Outcome {
         ExtensionAction::Reload { id } => {
             bus::block_on(reload(&id))??;
             output.show(&serde_json::json!({ "reloaded": id }), || {
-                format!("Kestrel loaded {id} again.")
+                format!("Roof loaded {id} again.")
             })
         }
         ExtensionAction::Logs { id, follow } => extension_logs(&id, follow, output),

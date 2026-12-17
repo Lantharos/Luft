@@ -17,6 +17,11 @@ pub struct InitialSession<'a> {
     pub command: &'a str,
 }
 
+struct Login {
+    session: Table,
+    kiosk: bool,
+}
+
 pub struct Greetd {
     initial_session: PathBuf,
 }
@@ -30,7 +35,7 @@ impl Greetd {
 
     pub fn automatic_login(&self) -> String {
         self.initial_session()
-            .and_then(|session| session.get("user")?.as_str().map(str::to_owned))
+            .and_then(|login| login.session.get("user")?.as_str().map(str::to_owned))
             .unwrap_or_default()
     }
 
@@ -55,12 +60,15 @@ impl Greetd {
         write_atomically(path, config.as_bytes(), Readers::Everyone)
     }
 
-    fn initial_session(&self) -> Option<Table> {
+    fn initial_session(&self) -> Option<Login> {
         let policy = Policy::load();
         if let Some((account, _)) = policy.kiosk.running()
             && !Path::new(KIOSK_LEFT).exists()
         {
-            return kiosk(account);
+            return kiosk(account).map(|session| Login {
+                session,
+                kiosk: true,
+            });
         }
         if !policy.accounts.automatic_sign_in {
             return None;
@@ -74,7 +82,10 @@ impl Greetd {
             }
         };
         match text.parse::<DocumentMut>() {
-            Ok(document) => complete(document.as_table()),
+            Ok(document) => complete(document.as_table()).map(|session| Login {
+                session,
+                kiosk: false,
+            }),
             Err(error) => {
                 eprintln!("Ignoring {}: {error}", self.initial_session.display());
                 None
@@ -89,7 +100,7 @@ fn kiosk(account: &str) -> Option<Table> {
     let session = sessions::preferred(&sessions, "")?;
     let mut table = Table::new();
     table["user"] = value(account);
-    table["command"] = value(session.command());
+    table["command"] = value(session.kiosk_command());
     Some(table)
 }
 
@@ -101,9 +112,12 @@ fn complete(session: &Table) -> Option<Table> {
     Some(table)
 }
 
-fn with_initial_session(defaults: &str, session: Option<Table>) -> Result<String, TomlError> {
+fn with_initial_session(defaults: &str, login: Option<Login>) -> Result<String, TomlError> {
     let mut document = defaults.parse::<DocumentMut>()?;
-    if let Some(session) = session {
+    if let Some(Login { session, kiosk }) = login {
+        if kiosk {
+            document["general"]["runfile"] = value("/run/greetd/kiosk.run");
+        }
         document[INITIAL_SESSION] = Item::Table(session);
     }
     Ok(document.to_string())
@@ -123,8 +137,11 @@ command = \"/usr/bin/kestrel-greeter\"
 user = \"greetd\"
 ";
 
-    fn session(text: &str) -> Option<Table> {
-        complete(text.parse::<DocumentMut>().unwrap().as_table())
+    fn session(text: &str) -> Option<Login> {
+        complete(text.parse::<DocumentMut>().unwrap().as_table()).map(|session| Login {
+            session,
+            kiosk: false,
+        })
     }
 
     #[test]

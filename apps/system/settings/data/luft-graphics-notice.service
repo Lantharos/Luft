@@ -3,6 +3,7 @@ Description=Offer NVIDIA's driver when an NVIDIA graphics card is new to this co
 After=kestrel-session.target graphical-session.target
 PartOf=graphical-session.target
 ConditionUser=!@system
+ConditionEnvironment=!LUFT_KIOSK
 
 [Service]
 Type=exec

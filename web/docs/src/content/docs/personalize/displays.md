@@ -39,7 +39,7 @@ Luft picks a scale for each screen by itself, from its size and resolution, so t
 | Sharper laptop panels | 167% to 225% |
 | 24" to 27" monitors | 100% |
 
-Choose another scale under **Scale**, from the steps your screen supports. A scale you choose yourself is kept and never recalculated.
+Choose another scale under **Scale**, from the steps your screen supports. Luft remembers your choice and moves windows back into view if the new scale leaves them partly off screen.
 
 To make only text bigger, use **Text size** under [Appearance](/personalize/appearance/#text-and-fonts).
 

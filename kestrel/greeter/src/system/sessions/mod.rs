@@ -53,9 +53,17 @@ impl Session {
     }
 
     pub fn command(&self) -> String {
+        self.launch(&self.desktop_names)
+    }
+
+    pub(super) fn kiosk_command(&self) -> String {
+        self.launch(&format!("Luft-Kiosk:{} LUFT_KIOSK=1", self.desktop_names))
+    }
+
+    fn launch(&self, environment: &str) -> String {
         format!(
-            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP={} XDG_CURRENT_DESKTOP={} {}",
-            self.id, self.desktop_names, self.exec
+            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP={} XDG_CURRENT_DESKTOP={environment} {}",
+            self.id, self.exec
         )
     }
 }

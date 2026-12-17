@@ -60,8 +60,9 @@ pub async fn end(connection: &Connection, uid: u32) -> Result<()> {
     if gone_within(&manager, uid, ENDING).await? {
         return Ok(());
     }
-    manager.kill_user(uid, SIGKILL).await?;
+    let killed = manager.kill_user(uid, SIGKILL).await;
     if !gone_within(&manager, uid, ENDING).await? {
+        killed?;
         anyhow::bail!("The account {uid} still has programs running");
     }
     Ok(())

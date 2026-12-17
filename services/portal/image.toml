@@ -7,3 +7,4 @@ part = "services"
 "/usr/share/dbus-1/services/" = ["data/org.freedesktop.impl.portal.desktop.luft.service"]
 "/usr/lib/systemd/user/" = ["data/luft-portal.service"]
 "/usr/share/xdg-desktop-portal/portals/" = ["data/luft.portal"]
+"/usr/share/xdg-desktop-portal/" = ["data/luft-kiosk-portals.conf"]

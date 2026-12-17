@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Roof Extensions
+NoDisplay=true
+X-Geoclue-Reason=Extensions use your approximate location for local weather and other nearby information.

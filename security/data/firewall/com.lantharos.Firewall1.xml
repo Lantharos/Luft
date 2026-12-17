@@ -31,8 +31,8 @@
     the computer to confirm with their password or fingerprint, so callers allow the prompt;
     letting devices on public networks connect needs an administrator. Making a network public,
     blocking an app and forgetting one don't ask. OpenPort and ClosePort need an administrator.
-    Every prompt says what is about to change. SetExtensionPorts is for Kestrel:
-    it opens the ports its extensions listen on, on home networks, for Kestrel alone, and asks
+    Every prompt says what is about to change. SetExtensionPorts is for Roof's extension service:
+    it opens the ports its extensions listen on, on home networks, for its unit alone, and asks
     the person to confirm a port the first time it is named. SetPostOpen is
     for Post, Kestrel's way of sending files to devices nearby: it opens LocalSend's port 53317 on
     home networks while someone may find the computer. Both are refused unless the caller runs

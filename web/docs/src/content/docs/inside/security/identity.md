@@ -61,7 +61,7 @@ Code a program makes for itself, as graphics drivers and JIT compilers do from m
 | `com.lantharos.Accounts1.Files` | Cloud drives, keeping and freeing files, share links | Settings and Rover |
 | `com.lantharos.Packages1` | `InstallUnreviewedExtension`, `AllowExtensionFolder` | Settings |
 | `com.lantharos.UsbProtection1` | `SetLocked` | Kestrel |
-| `com.lantharos.Firewall1` | `SetExtensionPorts` | Kestrel |
+| `com.lantharos.Firewall1` | `SetExtensionPorts` | Roof’s extension service |
 | `com.lantharos.Firewall1` | `SetPostOpen` | Post |
 | `com.lantharos.Changes1` | `Apply` | Kestrel |
 

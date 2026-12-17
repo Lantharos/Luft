@@ -13,9 +13,9 @@ static WATCH: Once = Once::new();
 
 #[introspect]
 #[proxy(
-    interface = "com.lantharos.Kestrel.FileActions",
-    default_service = "com.lantharos.Kestrel",
-    default_path = "/com/lantharos/Kestrel/FileActions"
+    interface = "com.lantharos.Roof.FileActions",
+    default_service = "com.lantharos.Roof.Extensions",
+    default_path = "/com/lantharos/Roof/FileActions"
 )]
 trait FileActions {
     fn list(&self) -> zbus::Result<Vec<ListedAction>>;

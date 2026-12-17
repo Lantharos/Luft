@@ -18,13 +18,16 @@ luft_dbus::errors!("com.lantharos.Calendar1.Error" {
     Unreadable,
 });
 
-const KESTREL: &str = "/usr/bin/kestrel";
+const SHELL: &str = "/usr/libexec/roof/shell";
+const EXTENSIONS: &str = "/usr/libexec/roof/roof-extensions";
 const SETTINGS: &str = "/usr/lib/sabine/com.lantharos.settings/settings";
 
-/// Lets a call go on only when the desktop or Settings, as Luft installs
-/// them, made it: what's in your calendars isn't for whatever else runs as you.
-async fn admit(connection: &Connection, header: &Header<'_>) -> Result<(), Error> {
-    luft_identity::caller::luft_program(connection, header, &[KESTREL, SETTINGS])
+async fn admit(
+    connection: &Connection,
+    header: &Header<'_>,
+    programs: &[&str],
+) -> Result<(), Error> {
+    luft_identity::caller::luft_program(connection, header, programs)
         .await
         .map(drop)
         .ok_or_else(|| {
@@ -62,7 +65,7 @@ impl Calendars {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<String, Error> {
-        admit(connection, &header).await?;
+        admit(connection, &header, &[SHELL, SETTINGS, EXTENSIONS]).await?;
         Ok(json(&self.hub.state().infos()))
     }
 
@@ -73,7 +76,7 @@ impl Calendars {
         start: i64,
         end: i64,
     ) -> Result<String, Error> {
-        admit(connection, &header).await?;
+        admit(connection, &header, &[SHELL, SETTINGS, EXTENSIONS]).await?;
         Ok(json(&self.hub.state().events(start, end)))
     }
 
@@ -84,7 +87,7 @@ impl Calendars {
         calendar: String,
         event: String,
     ) -> Result<String, Error> {
-        admit(connection, &header).await?;
+        admit(connection, &header, &[SHELL, SETTINGS]).await?;
         Ok(writes::create(&self.hub, &calendar, parse::<NewEvent>(&event)?).await?)
     }
 
@@ -95,7 +98,7 @@ impl Calendars {
         id: String,
         event: String,
     ) -> Result<(), Error> {
-        admit(connection, &header).await?;
+        admit(connection, &header, &[SHELL, SETTINGS]).await?;
         Ok(writes::update(&self.hub, &id, parse::<NewEvent>(&event)?).await?)
     }
 
@@ -105,7 +108,7 @@ impl Calendars {
         #[zbus(header)] header: Header<'_>,
         id: String,
     ) -> Result<(), Error> {
-        admit(connection, &header).await?;
+        admit(connection, &header, &[SHELL, SETTINGS]).await?;
         Ok(writes::delete(&self.hub, &id).await?)
     }
 
@@ -116,7 +119,7 @@ impl Calendars {
         calendar: String,
         change: String,
     ) -> Result<(), Error> {
-        admit(connection, &header).await?;
+        admit(connection, &header, &[SHELL, SETTINGS]).await?;
         let change: CalendarChange = parse(&change)?;
         {
             let mut state = self.hub.state();
@@ -146,7 +149,7 @@ impl Calendars {
         url: String,
         title: String,
     ) -> Result<String, Error> {
-        admit(connection, &header).await?;
+        admit(connection, &header, &[SHELL, SETTINGS]).await?;
         let address =
             subscription::address(&url).map_err(|error| Error::Unreadable(error.to_string()))?;
         let id = ids::random();
@@ -204,7 +207,7 @@ impl Calendars {
         #[zbus(header)] header: Header<'_>,
         calendar: String,
     ) -> Result<(), Error> {
-        admit(connection, &header).await?;
+        admit(connection, &header, &[SHELL, SETTINGS]).await?;
         {
             let mut state = self.hub.state();
             let subscribed = state
@@ -234,7 +237,7 @@ impl Calendars {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        admit(connection, &header).await?;
+        admit(connection, &header, &[SHELL, SETTINGS]).await?;
         self.hub.refresh();
         Ok(())
     }

@@ -5,11 +5,11 @@ sidebar:
   order: 10.5
 ---
 
-Luft has one calendar layer. Accounts and subscriptions bring calendars into a session service, Kestrel keeps their events in memory beside the calendars extensions provide, and the notification center, reminders and extensions all read that one store. [Calendars](/desktop/calendars/) is what people see.
+Roof shows calendars from accounts and subscriptions alongside calendars that extensions provide. [Calendars](/desktop/calendars/) is what people see.
 
 ## The service
 
-`luft-calendar`, in `services/calendar`, owns `com.lantharos.Calendar1` on the session bus. It starts when Kestrel or Settings first asks for it and admits only those two.
+`luft-calendar`, in `services/calendar`, owns `com.lantharos.Calendar1` on the session bus. It starts on demand. Roof’s shell and Settings can read and edit calendars. Roof’s extension service can only read them.
 
 | Method | Does |
 | --- | --- |
@@ -39,26 +39,10 @@ Everything fetched is cached in `~/.cache/luft-calendar`, so events show while o
 
 Events are parsed from iCalendar in the service. Times with a `TZID` use the IANA zone, with Outlook's Windows zone names and vendor prefixes mapped to it; floating times and all-day events are local. Repeats follow `RRULE`, `RDATE`, `EXDATE` and overridden occurrences, and cancelled ones are left out. Alarms become `alerts`, the times to remind people, in milliseconds since 1970.
 
-## In Kestrel
+## In Roof
 
-`kestrel/ui/src/shared/calendar` holds the store. `calendarEvents()` returns the one `CalendarEvents`, which loads a window from two months back to a year ahead, grows it when asked about days outside it, and emits `changed`.
-
-```ts
-interface CalendarEvent {
-  id: string;
-  calendarId: string;
-  title: string;
-  start: Date;
-  end: Date;
-  allDay: boolean;
-  color: string;
-  location?: string;
-  joinUrl?: string;
-}
-```
-
-`between(start, end)` and `upcoming(from, limit)` answer synchronously from memory, soonest first. `provide(calendar)` adds a calendar of Kestrel's own until the returned function is called; extensions' calendars go in this way. The notification center marks days that have events and lists the picked day's events under the calendar, and `CalendarReminders` raises a notification at each alert time, including the ones that fell while the computer slept. A `joinUrl` is the first meeting link found in an event's location, URL or description, such as Google Meet, Zoom or Teams.
+The shell requests events from 62 days ago through 400 days ahead. The notification center combines those events with calendars that extensions share, marks days that have events and lists the selected day’s events. An event’s `joinUrl` is the first meeting link found in its location, URL or description.
 
 ## For extensions
 
-The `calendar` permission gives `calendar`: `calendars()`, `events(start, end)`, `onChanged(changed)` and `provide({ title, color, events })`, which shows a calendar of the extension's own until it's disposed. [The extension API](/build/extensions/api/#calendar) has the details.
+With the `calendar` permission, an extension can list visible calendars, request events over a time range and listen for changes. It can also share a calendar with the notification center and other extensions. That calendar lasts until the extension withdraws it or stops. The [extension API](/build/extensions/api/#calendar) describes the methods and event fields.

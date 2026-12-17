@@ -194,6 +194,7 @@ export interface DesktopFilterOptions extends ScreenEffectOptions {
   /**
    * For a desktop filter that bends the picture: where a point of the picture shows, both as shares of the display. Over the
    * desktop the pointer is then drawn there, so it stays on what it's over. Over windows, which don't bend, it stays as it is.
+   * Use a smooth, time-independent function. Roof samples it when the filter is built or its passes are replaced.
    */
   shownAt?: (x: number, y: number) => [number, number];
 }

@@ -1,5 +1,5 @@
 <node>
-  <interface name="com.lantharos.Kestrel.FileActions">
+  <interface name="com.lantharos.Roof.FileActions">
     <method name="List">
       <arg type="aa{sv}" direction="out"/>
     </method>

@@ -27,6 +27,7 @@ const APPS: &str = "com.lantharos.firewall.apps";
 const ANYWHERE: &str = "com.lantharos.firewall.apps-anywhere";
 const POST: (&str, &str) = ("kestrel-post.service", "/usr/libexec/kestrel-post");
 const KESTREL: (&str, &str) = ("kestrel.service", "/usr/bin/kestrel");
+const EXTENSIONS: (&str, &str) = ("kestrel.service", "/usr/libexec/roof/roof-extensions");
 const SETTINGS: &str = "/usr/lib/sabine/com.lantharos.settings/settings";
 const CHOSEN_IN: &str = "chosen-in";
 const HOME: &str = "home";
@@ -405,9 +406,9 @@ impl Service {
             .ok_or_else(|| {
                 Error::InvalidArgs("Extensions listen on TCP or UDP ports from 1 to 65535".into())
             })?;
-        let SessionUnit { uid, cgroup, .. } = session_unit(connection, &header, KESTREL).await?;
+        let SessionUnit { uid, cgroup, .. } = session_unit(connection, &header, EXTENSIONS).await?;
         if self.firewall.lock().await.widens(&cgroup, &ports) {
-            require_program(connection, &header, KESTREL).await?;
+            require_program(connection, &header, EXTENSIONS).await?;
         }
         let new = self.firewall.lock().await.new_to(uid, &ports);
         if !new.is_empty() {
@@ -417,7 +418,7 @@ impl Service {
                 &header,
                 APPS,
                 &format!(
-                    "Let other devices on home networks connect to Kestrel’s extensions on {}",
+                    "Let other devices on home networks connect to Roof’s extensions on {}",
                     new.join(", ")
                 ),
             )

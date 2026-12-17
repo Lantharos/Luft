@@ -1,0 +1,17 @@
+<node>
+  <interface name="com.lantharos.Roof.FileActions">
+    <method name="List">
+      <arg type="aa{sv}" direction="out"/>
+    </method>
+    <method name="Opened">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Activate">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="choice" type="s" direction="in"/>
+      <arg name="paths" type="as" direction="in"/>
+    </method>
+    <signal name="Changed">
+    </signal>
+  </interface>
+</node>

@@ -9,7 +9,7 @@ sidebar:
 
 ## The session
 
-greetd starts `kestrel-greeter` on a private bus. Kestrel takes the seat and starts `roof --greeter`, which runs Monument and the on-screen keyboard. Monument reads language and kiosk settings from the public policy that Locksmith writes to `/run/luft/policy/policy.json`. After authentication, greetd starts `kestrel-session` as the signed-in user.
+greetd starts `kestrel-greeter` on a private bus. Kestrel takes the seat and starts `roof --greeter`, which runs Monument. At sign-in and on the lock screen, Monument draws the on-screen keyboard inside the lock surface and sends each tap straight to the active field. Monument reads language and kiosk settings from the public policy that Locksmith writes to `/run/luft/policy/policy.json`. After authentication, greetd starts `kestrel-session` as the signed-in user.
 
 When setup is pending, `kestrel-setup.target` runs Install Luft with the wallpaper, keyboard and permission prompts. Closing Install Luft ends the setup session. A normal sign-in starts `kestrel-session.target`. Kestrel passes the display addresses to the session, which imports them into systemd and D-Bus before launching Roof.
 
@@ -91,13 +91,13 @@ While an app records a window, the taskbar shows that the screen is shared, its 
 
 ## On-screen keyboard layouts
 
-The on-screen keyboard reads its layouts from `kestrel/engine/data/osk-layouts`, one JSON file per XKB layout, named `layout.json` or `layout+variant.json`. A layout the folder lacks falls back to its base layout and then to `us`. Terminals use the `-extended` files, and fields that ask for digits, numbers, phone numbers, email addresses or URLs use `digits`, `number`, `phone`, `email` and `url`. The files started from the Android keyboards in Unicode CLDR 43, the last release that published them, and are edited by hand.
+Roof builds the on-screen keyboard and Monument with the same layouts from `crates/desktop/keyboard/layouts`, one JSON file per XKB layout, named `layout.json` or `layout+variant.json`. A layout the folder lacks falls back to its base layout and then to `us`. Terminals use the `-extended` files, and fields that ask for digits, numbers, phone numbers, email addresses or URLs use `digits`, `number`, `phone`, `email` and `url`. The files started from the Android keyboards in Unicode CLDR 43, the last release that published them, and are edited by hand.
 
 Each file is an object with `levels`, plus the `locale` and `name` CLDR gave it. A level is one panel of keys: its `level` name (`default`, `shift`, `opt` or `opt+shift`), its `mode` (`default`, `latched` or `locked`), and `rows`, an array of rows, each an array of keys. A key's properties are all optional:
 
 | Property | Value |
 | --- | --- |
-| `strings` | The strings it types. The first is its label unless `label` is set; the rest show in the popup that opens when the key is held |
+| `strings` | The strings it types. The first is its label unless `label` is set. Hold the key to see the rest |
 | `label` | The text on the key |
 | `iconName` | An icon to show in place of a label |
 | `keyval` | A keysym in hexadecimal, pressed as a key instead of typing a string |

@@ -52,7 +52,7 @@ Apps are told which you chose, so they can follow it too.
 
 | Option | Does |
 | --- | --- |
-| On-screen keyboard | Shows a keyboard on screen when you type. On a touchscreen, it also appears when you tap a text field, or swipe up from the bottom edge |
+| On-screen keyboard | Shows a keyboard when you select a text field, including at sign-in and on the lock screen. On touchscreens, tapping a field also opens the keyboard with this switch off |
 | Sticky keys | Press <kbd>Ctrl</kbd>, <kbd>Shift</kbd> and the like one after another instead of together |
 | Slow keys | Keys only count after being held for a moment |
 | Bounce keys | Ignores a key pressed again too quickly |

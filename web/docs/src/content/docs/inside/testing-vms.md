@@ -56,6 +56,8 @@ Disks, startup, installing and system services are tested in QEMU VMs from `os/v
 | `os/vm/check.py rollback` | Updates the VM to a new version and checks it's marked good, then to one whose login screen never starts, and checks that after three tries it goes back |
 | `os/vm/check.py desktop-rollback` | Signs in until the desktop counts as holding, then updates to a version whose desktop crashes as it starts, and checks that signing in there goes back to the version before |
 
+The installed desktop checks use virtio-gpu Venus to give Kestrel a Vulkan device. Run them with a QEMU build that includes the D-Bus and OpenGL displays and a Vulkan driver with Venus support. The check reads the active framebuffer inside the guest because QEMU cannot capture the Vulkan scanout.
+
 `LUFT_VM` picks another folder than `os/vm/state`, so VMs can live side by side. `check.py` keeps its screenshots, the serial console, the journal and `bootc status` in `check` inside it when a step fails or times out.
 
 Checks of single parts live in a `vm` folder next to their code and share `os/vm/check.sh`: a check image with the check's files on top of the system, started directly with the image's kernel or installed with `disk.sh`. They build this checkout's programs into `localhost/luft:45` or `localhost/luft-system:45` from `os/image/build.sh`; the times are on a desktop with KVM, after the first build.

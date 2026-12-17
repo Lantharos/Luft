@@ -36,9 +36,16 @@ class Check:
         print(f"[{time.strftime('%H:%M:%S')}] {message}", flush=True)
 
     def start(self, label: str, drives: str = ""):
-        environment = os.environ | {"LUFT_VM": str(self.vm), "SECURE_BOOT": "1", "HEADLESS": "1", "DRIVES": drives,
+        environment = os.environ | {"LUFT_VM": str(self.vm), "SECURE_BOOT": "1", "GPU": "venus", "HEADLESS": "1", "DRIVES": drives,
                                     "SERIAL": str(self.out / f"serial-{label}.log"), "TIMEOUT": str(self.minutes * 60)}
-        self.qemu = subprocess.Popen([str(HERE / "qemu.sh")], env=environment)
+        self.frames = self.out / f"scanout-{label}.bin"
+        self.qemu = subprocess.Popen([
+            str(HERE / "qemu.sh"),
+            "-fw_cfg", f"name=opt/luft/scanout,file={HERE / 'guest' / 'scanout.py'}",
+            "-device", "virtio-serial",
+            "-chardev", f"file,id=scanout,path={self.frames}",
+            "-device", "virtserialport,chardev=scanout,name=luft.scanout",
+        ], env=environment)
         self.machine = Machine(self.vm, seconds=30)
         self.log(f"started the VM ({label})")
 
@@ -49,6 +56,8 @@ class Check:
             except (MachineError, OSError):
                 self.qemu.terminate()
             self.qemu.wait(30)
+        if self.qemu:
+            self.frames.unlink(missing_ok=True)
         self.qemu = self.machine = None
 
     def wake(self):
@@ -57,7 +66,11 @@ class Check:
 
     def screenshot(self, name: str):
         self.shots += 1
-        self.machine.screenshot(self.out / f"{self.shots:02}-{name}.png")
+        destination = self.out / f"{self.shots:02}-{name}.png"
+        size = int(self.output("python3 /sys/firmware/qemu_fw_cfg/by_name/opt/luft/scanout/raw"))
+        with self.frames.open("rb") as stream:
+            stream.seek(-size, os.SEEK_END)
+            destination.write_bytes(stream.read(size))
 
     def shell(self, command: str, seconds: float = 60) -> tuple[int, str]:
         return self.machine.shell(command, seconds)

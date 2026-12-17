@@ -189,7 +189,7 @@ devices() {
   serial=(-chardev "socket,id=serial,path=$sockets/serial.sock,server=on,wait=off,logfile=${SERIAL:-$vm/serial.log},logappend=off"
     -serial chardev:serial)
   if [[ "${HEADLESS:-0}" == 1 && "${GPU:-}" == venus ]]; then
-    display=(-display egl-headless)
+    display=(-display dbus,gl=on,p2p=yes)
   elif [[ "${HEADLESS:-0}" == 1 ]]; then
     display=(-display none)
   else

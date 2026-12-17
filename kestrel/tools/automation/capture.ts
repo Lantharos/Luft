@@ -3,6 +3,7 @@ import GLib from 'gi://GLib';
 import {dismissImmediately, Main} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {activateInAppRuntime} from '../checks/lib/apps/luftApp.js';
+import {ownName} from '../checks/lib/dbus.js';
 import {rest} from '../checks/lib/input/input.js';
 import {clearNotifications} from '../checks/lib/notifications.js';
 import {stopAll} from '../checks/lib/processes.js';
@@ -52,6 +53,8 @@ async function reset() {
 }
 
 export async function run() {
+  if (!await ownName(Gio.DBus.session, 'com.lantharos.Roof.Session'))
+    throw new Error('Could not register the session dialog');
   pinFileManager();
   await activateInAppRuntime();
   await settled();

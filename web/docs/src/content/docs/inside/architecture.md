@@ -3,7 +3,7 @@ title: How Luft fits together
 description: The image, the boot chain, Kestrel, the apps and the services behind them, and where each of them keeps its state.
 ---
 
-Luft is a Fedora system with its own desktop, apps, boot chain and security services, all built from one repository, [Lantharos/Luft](https://github.com/Lantharos/Luft), and shipped as one signed image.
+Luft is a Fedora system with its own desktop, apps, boot chain and security services, assembled in [Lantharos/Luft](https://github.com/Lantharos/Luft) and shipped as one signed image.
 
 ## The image
 
@@ -29,22 +29,20 @@ firmware → shim (signed by Microsoft) → SushiBoot (Luft's key)
 
 [Boot and recovery](/inside/system/boot/) follows a start from power-on to the desktop, and [Keys, signatures and the build](/inside/security/keys/) says which key signs what.
 
-## Kestrel
+## Kestrel and Roof
 
-Kestrel is the desktop shell and login screen:
+[Kestrel](https://github.com/Lantharos/Kestrel) is Luft’s Wayland compositor. [Roof](https://github.com/Lantharos/Roof) draws the desktop, lock screen and login screen with [Adler](/build/adler/). The Luft image pins all three revisions in `kestrel/engine/desktop.env`.
 
-| Part | What it is |
+| Part in Luft | What it does |
 | --- | --- |
-| `kestrel/compositor` | A patch series on Mutter 51: rounded corners, the board's transformed window group, blur, variable refresh for games, default display scales, GPU reset recovery and more |
-| `kestrel/engine` | The native shell, forked from GNOME Shell 51: the St toolkit, window management, authentication, the lock screen, screenshots and the D-Bus services apps and portals use |
-| `kestrel/ui` | The taskbar, Gust, Quick settings and every other surface, in TypeScript, built into the engine's resources |
-| `kestrel/wrapper`, `kestrel/session` | The process that starts Kestrel and keeps its display, and the session manager |
-| `kestrel/settings` | `kestrel-settings`, in place of gnome-settings-daemon: XSETTINGS, Night Light, power, printing and time zones |
-| `kestrel/greeter`, `kestrel/portal`, `kestrel/search`, `kestrel/post` | The login screen's service, the portal backend, the file index behind Gust, and Post |
-| `kestrel/keyring` | Luft Keyring |
-| `kestrel/watchdog` | Restarts cleanly when the GPU hangs |
+| `kestrel/engine/data` | Installs the session entry points, user units and portal preferences |
+| `kestrel/wrapper`, `kestrel/session` | Start Kestrel, keep its display open and manage the session |
+| `kestrel/settings` | Manages system settings, power, printing and time zones |
+| `kestrel/greeter`, `kestrel/search`, `kestrel/post` | Provide the login service, file index and Post |
+| `kestrel/keyring` | Keeps secrets and requests credentials through Roof |
+| `kestrel/watchdog` | Checks compositor health and handles graphics failures |
 
-The session identifies as `Kestrel;GNOME`, so apps that look for GNOME keep their keyring, theme and autostart behaviour. Kestrel backs every xdg-desktop-portal interface except file dialogs, which [Rover](/apps/rover/) provides, and secrets, which Luft Keyring provides. [Kestrel](/inside/desktop/kestrel/) describes the session and how it survives crashes, and [The compositor](/inside/desktop/compositor/) the Mutter patches.
+The session identifies as `Kestrel:GNOME`. Desktop portals prefer `luft-portal`, with `kestrel-portal` handling additional interfaces. [Rover](/apps/rover/) provides file dialogs and Luft Keyring provides secrets. See [the session](/inside/desktop/kestrel/) for startup and crash recovery and [the Vulkan compositor](/inside/desktop/vulkan-compositor/) for rendering and window management.
 
 ## The apps
 

@@ -1,11 +1,13 @@
 ---
-title: The compositor
+title: The Mutter compositor
 description: Kestrel's patch series on Mutter, how glass is drawn, how to edit the series and move it to a new Mutter release, and how Luft keeps what it carries on its way upstream.
 sidebar:
   order: 7.5
 ---
 
-Kestrel runs on its own build of Mutter 51 in `kestrel/compositor`: the upstream release at the commit in `upstream.json`, plus an ordered Git patch series. It builds next to the system's Mutter and never replaces it.
+For the compositor in the Luft image, see [the Vulkan compositor](/inside/desktop/vulkan-compositor/).
+
+The earlier desktop used its own build of Mutter 51 in `kestrel/compositor`: the upstream release at the commit in `upstream.json`, plus an ordered Git patch series. It builds next to the system's Mutter and never replaces it.
 
 ## What the patches add
 

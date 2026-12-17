@@ -5,7 +5,7 @@ sidebar:
   order: 7.6
 ---
 
-Kestrel's own compositor, in [Lantharos/Kestrel](https://github.com/Lantharos/Kestrel), is written in Rust, draws everything with Vulkan and speaks Wayland to apps and to the shell. The shell on top of it is [Roof](https://github.com/Lantharos/Roof), built with [Adler](/build/adler/). It is on its way to replacing the Mutter build that [The compositor](/inside/desktop/compositor/) covers.
+Kestrel's own compositor, in [Lantharos/Kestrel](https://github.com/Lantharos/Kestrel), is written in Rust, draws everything with Vulkan and speaks Wayland to apps and to the shell. The shell on top of it is [Roof](https://github.com/Lantharos/Roof), built with [Adler](/build/adler/). [The Mutter compositor](/inside/desktop/compositor/) covers the earlier desktop.
 
 ## Running it
 

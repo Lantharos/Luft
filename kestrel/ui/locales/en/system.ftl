@@ -897,6 +897,7 @@ machines-review-run = Let { $requester } work inside { $machine }?
 machines-review-drive = Let { $requester } use { $machine }’s screen?
 machines-review-restore = Let { $requester } put { $machine } back to a snapshot?
 machines-review-change = Let { $requester } change { $machine }?
+machines-review-unknown = There’s no machine action called { $action }.
 # Stands in for { $requester } when it isn't known who asked
 machines-review-program = a program
 machines-review-once = This allows it once.

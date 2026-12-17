@@ -12,11 +12,18 @@ Gio._promisify(Gio.DBusConnection.prototype, 'call');
 
 const MACHINES = 'com.lantharos.Machines1';
 const MACHINES_PATH = '/com/lantharos/Machines1';
-const ACTIONS = ['stop', 'delete', 'run', 'drive', 'restore', 'change'] as const;
+const ACTIONS = {
+  stop: 'machines-review-stop',
+  delete: 'machines-review-delete',
+  run: 'machines-review-run',
+  drive: 'machines-review-drive',
+  restore: 'machines-review-restore',
+  change: 'machines-review-change',
+} as const;
 
-export type Action = (typeof ACTIONS)[number];
+export type Action = keyof typeof ACTIONS;
 
-export const isAction = (action: string): action is Action => (ACTIONS as readonly string[]).includes(action);
+export const isAction = (action: string): action is Action => Object.hasOwn(ACTIONS, action);
 
 /** The name the person gave one of their machines, or null when there's no such machine. */
 export async function machineName(id: string): Promise<string | null> {
@@ -47,7 +54,7 @@ export class MachineDialog {
   private readonly modal = new ModalDialog({ styleClass: 'kestrel-portal-dialog kestrel-changes-dialog', prompt: true, whileLocked: 'refuse' });
 
   constructor(machine: string, action: Action, detail: string, requester: string | null, private readonly answers: Answers) {
-    const title = t(`machines-review-${action}`, { requester: requester ?? t('machines-review-program'), machine });
+    const title = t(ACTIONS[action], { requester: requester ?? t('machines-review-program'), machine });
     this.modal.contentLayout.add_child(new MessageDialogContent({ title, description: t('machines-review-once'), icon_name: 'computer-symbolic' }));
     if (detail) {
       const label = new St.Label({ text: detail, style_class: 'kestrel-portal-row-subtitle', x_expand: true });

@@ -122,9 +122,7 @@ pub async fn choose(
             NO_TIMEOUT,
         )
         .await?;
-    let (chosen, answered): (Vec<Picked>, HashMap<String, Variant>) = reply
-        .get()
-        .ok_or_else(|| anyhow::anyhow!("Roof answered with something else"))?;
+    let (chosen, answered): (Vec<Picked>, HashMap<String, Variant>) = reply.try_get()?;
     let answer = |key: &str| {
         answered
             .get(key)
@@ -185,9 +183,7 @@ pub async fn pick_color(
             NO_TIMEOUT,
         )
         .await?;
-    let (picked, color): (bool, (f64, f64, f64)) = reply
-        .get()
-        .ok_or_else(|| anyhow::anyhow!("Roof answered with something else"))?;
+    let (picked, color): (bool, (f64, f64, f64)) = reply.try_get()?;
     Ok(picked.then_some(color))
 }
 

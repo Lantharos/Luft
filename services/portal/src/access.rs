@@ -110,9 +110,7 @@ impl AccessPortal {
                 NO_TIMEOUT,
             )
             .await?;
-        let (allowed, picked): (bool, HashMap<String, bool>) = reply
-            .get()
-            .ok_or_else(|| anyhow::anyhow!("Roof answered with something else"))?;
+        let (allowed, picked): (bool, HashMap<String, bool>) = reply.try_get()?;
         let picked: Vec<(String, String)> = picked
             .into_iter()
             .map(|(id, checked)| (id, checked.to_string()))

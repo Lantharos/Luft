@@ -5,6 +5,7 @@ import { developmentPath } from '../../shared/apps/development.js';
 import { promptGate } from '../../shared/dialogs/promptGate.js';
 import { callerProcess } from '../../shared/dbus/processes.js';
 import { callerRuns, refuseSandboxed } from '../../shared/dbus/sandbox.js';
+import { t } from '../../shared/i18n/index.js';
 import { apply, serviceValues, systemValues } from './apply.js';
 import { ReviewDialog } from './dialog.js';
 import { grant, isAction, MachineDialog, machineName } from './machine.js';
@@ -101,7 +102,7 @@ export class ChangesService {
    */
   async ReviewMachineAsync([id, action, detail]: [string, string, string], invocation: Invocation): Promise<void> {
     if (!isAction(action)) {
-      refuse(invocation, 'Invalid', `There's no machine action called ${action}.`);
+      refuse(invocation, 'Invalid', t('machines-review-unknown', { action }));
       return;
     }
     if (!await this.admit(invocation)) return;

@@ -59,7 +59,7 @@
 				<Switch label={t(kind.title)} checked={kinds.values[kind.key] ?? kind.key !== 'keyboard'} onchange={(checked) => kinds.set(kind.key, checked)} />
 			</Row>
 		{/each}
-		<Row title={t('settings-sound-apps')} disabled={kinds.values.notifications === false} onclick={() => (editingApps = true)} />
+		<Row title={t('settings-sound-notification-apps')} disabled={kinds.values.notifications === false} onclick={() => (editingApps = true)} />
 		<Row title={t('settings-sound-custom')} description={replaced ? t('settings-sound-custom-count', { count: replaced }) : t('settings-sound-custom-description')} onclick={oncustomize} />
 	{/if}
 </Section>

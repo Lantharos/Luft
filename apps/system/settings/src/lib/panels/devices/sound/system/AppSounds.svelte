@@ -31,7 +31,7 @@
 	}
 </script>
 
-<Dialog title={t('settings-sound-apps')} description={t('settings-sound-apps-description')} {onclose}>
+<Dialog title={t('settings-sound-notification-apps')} description={t('settings-sound-notification-apps-description')} {onclose}>
 	<SearchField label={t('settings-apps-search')} bind:value={query} />
 	<div class="flex h-80 flex-col gap-1 overflow-y-auto">
 		{#each shown as choice (choice.app.id)}

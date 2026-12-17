@@ -13,6 +13,7 @@ sources = [
     "packages/web/settings-catalogue/model.rs",
     "packages/web/settings-catalogue/values.rs",
     "packages/web/settings-pages/locales",
+    "packages/web/ui/src/taskbar/arrangement",
     "apps/system/settings/locales",
 ]
 

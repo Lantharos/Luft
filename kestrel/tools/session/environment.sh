@@ -66,7 +66,7 @@ build_extensions() {
       desktop:focus) needed+="com.lantharos.Focus com.lantharos.Soundscapes " ;;
       desktop:reminders) needed+="com.lantharos.Reminders com.lantharos.Focus " ;;
       desktop:phosphor*) needed+="com.lantharos.Phosphor " ;;
-      desktop:keystrokes|desktop:nowPlaying|desktop:playthings|desktop:soundscapes|desktop:strays|desktop:visualizer|extensions:tailor)
+      desktop:keystrokes|desktop:nowPlaying|desktop:soundscapes|desktop:strays|desktop:visualizer|extensions:tailor)
         local name="${group#*:}"
         needed+="com.lantharos.${name^} "
         ;;

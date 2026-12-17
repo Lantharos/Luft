@@ -1,4 +1,4 @@
-import type { LayerArea, LayerDisplay, Rect } from '@luft/extension-api';
+import type { LayerArea, LayerDisplay, Rect, TaskbarOutline } from '@luft/extension-api';
 
 export type Edge = 'bottom' | 'top' | 'left' | 'right';
 
@@ -28,29 +28,42 @@ export function edgeAreas(placement: Placement, display: LayerArea): Rect[] {
   return placement.edges.map(edge => band[edge]);
 }
 
-/** How far the taskbar reaches in from each edge. */
-function taskbarDepths({ taskbarOutlines, width, height }: LayerDisplay): Record<Edge, number> {
-  const depths = { bottom: 0, top: 0, left: 0, right: 0 };
-  for (const { edge, x, y, width: across, height: down } of taskbarOutlines) {
-    const reached = { bottom: height - y, top: y + down, left: x + across, right: width - x }[edge];
-    depths[edge] = Math.max(depths[edge], reached);
+function depth(edge: Edge, part: TaskbarOutline, display: LayerDisplay): number {
+  switch (edge) {
+    case 'top': return part.y + part.height;
+    case 'bottom': return display.height - part.y;
+    case 'left': return part.x + part.width;
+    case 'right': return display.width - part.x;
   }
-  return depths;
 }
 
-/** The value of `vis_strip` for one band: it stands on the taskbar and ends where the taskbar or the next edge starts. */
 export function strip(placement: Placement, edge: Edge, display: LayerDisplay): number[] {
-  const { edges } = placement;
-  const { width, height } = display;
-  const depths = taskbarDepths(display);
+  const { width, height, taskbarOutlines } = display;
   const upright = edge === 'left' || edge === 'right';
   const [start, end]: Edge[] = upright ? ['top', 'bottom'] : ['left', 'right'];
-  const length = (upright ? height : width) - depths[start] - depths[end];
-  const shared = (side: Edge) => edges.includes(side) || depths[side] > 0 ? 1 : 0;
-  const across = { bottom: [0, -1, height - depths.bottom], top: [0, 1, -depths.top], left: [1, 0, -depths.left], right: [-1, 0, width - depths.right] }[edge];
-  return [
+  const across = { bottom: [0, -1, height], top: [0, 1, 0], left: [1, 0, 0], right: [-1, 0, width] }[edge];
+  const inset = (side: Edge) => {
+    const neighbour = taskbarOutlines.find(part => {
+      if (part.edge !== side) return false;
+      const margin = depth(side, part, display) - (upright ? part.height : part.width);
+      return depth(edge, part, display) - (upright ? part.width : part.height) <= margin;
+    });
+    return neighbour ? depth(side, neighbour, display) : 0;
+  };
+  const first = inset(start);
+  const last = inset(end);
+  const length = (upright ? height : width) - first - last;
+  const bars = Math.max(1, Math.round(BARS_ALONG_THE_LONG_SIDE * length / Math.max(width, height)));
+  const pieces = taskbarOutlines.filter(part => part.edge === edge);
+  const strip = [
     across[0], across[1], upright ? 0 : 1, upright ? 1 : 0,
-    across[2], -depths[start], length, depthOf(placement, display) - depths[edge],
-    shared(start), shared(end), Math.round(BARS_ALONG_THE_LONG_SIDE * length / Math.max(width, height)), 0,
+    across[2], -first, length, depthOf(placement, display),
+    Number(first > 0 || placement.edges.includes(start)), Number(last > 0 || placement.edges.includes(end)), bars, pieces.length,
   ];
+  for (const part of pieces) {
+    const from = (upright ? part.y : part.x) - first;
+    const to = from + (upright ? part.height : part.width);
+    strip.push(from, to, depth(edge, part, display), part.radii[0]);
+  }
+  return strip;
 }

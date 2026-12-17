@@ -44,7 +44,7 @@ const enable: Enable<Granted> = extension => {
     expanded: hoverView(),
     onExpandedChanged: grown => {
       if (grown) stopWatching ??= following.watch();
-      else if (!popup?.open) {
+      else {
         stopWatching?.();
         stopWatching = null;
       }

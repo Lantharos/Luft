@@ -136,8 +136,8 @@ float sky_surface(float x) {
 /** Sets what {@link SKY} declares for one display, and returns the shapes it used. */
 export function paintSky(display: LayerDisplay, weather: Weather): readonly Outline[] {
   const shapes = shapesOf(display.windows, display.taskbarOutlines);
-  const rects = new Array<number>(MAX_SHAPES * 4).fill(0);
-  const corners = new Array<number>(MAX_SHAPES * 4).fill(0);
+  const rects = new Array<number>(shapes.length * 4);
+  const corners = new Array<number>(shapes.length * 4);
   shapes.forEach((shape, index) => {
     const at = index * 4;
     rects[at] = shape.x;

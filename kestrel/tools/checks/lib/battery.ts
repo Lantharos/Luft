@@ -22,3 +22,8 @@ export function setBattery(values: BatteryValues) {
 }
 
 export const resetBattery = () => control('Reset');
+
+export function setPowerProfile(profile: string) {
+  return call('org.freedesktop.UPower.PowerProfiles', '/org/freedesktop/UPower/PowerProfiles', 'org.freedesktop.DBus.Properties', 'Set',
+    new GLib.Variant('(ssv)', ['org.freedesktop.UPower.PowerProfiles', 'ActiveProfile', new GLib.Variant('s', profile)]), null, {connection: Gio.DBus.system});
+}

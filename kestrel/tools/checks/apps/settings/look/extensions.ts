@@ -18,7 +18,6 @@ const kestrel = new Gio.Settings({schema_id: 'com.lantharos.kestrel'});
 const a11y = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.interface'});
 const SOUNDSCAPES = 'com.lantharos.Soundscapes';
 const STRAYS = 'com.lantharos.Strays';
-const PLAYTHINGS = 'com.lantharos.Playthings';
 const KEYSTROKES = 'com.lantharos.Keystrokes';
 const PRIVACY_SCROLL_STEPS = 4;
 const SANDBOXED = 'com.example.Sandboxed';
@@ -83,15 +82,6 @@ async function checkOwnPages(app: LuftApp) {
   } finally {
     await request('Remove', STRAYS);
     a11y.reset('reduced-motion');
-  }
-  await installBuilt(PLAYTHINGS);
-  try {
-    await setSetting(PLAYTHINGS, 'ambient', new GLib.Variant('b', false));
-    const playthings = await show(app, `extensions/${PLAYTHINGS.toLowerCase()}`);
-    playthings.save('settings-extension-playthings');
-    (await scrollToEnd(app, playthings)).save('settings-extension-playthings-end');
-  } finally {
-    await request('Remove', PLAYTHINGS);
   }
   placeApps();
   placeSpotify();

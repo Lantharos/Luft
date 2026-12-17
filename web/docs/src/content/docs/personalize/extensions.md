@@ -1,6 +1,6 @@
 ---
 title: Extensions
-description: Seasons, Strays, Playthings, Keystrokes, Phosphor, Soundscapes, Focus, Reminders and other extensions that add to the desktop, and how to turn them off, set them up or remove them.
+description: Seasons, Strays, Keystrokes, Phosphor, Soundscapes, Focus, Reminders and other extensions that add to the desktop, and how to turn them off, set them up or remove them.
 sidebar:
   order: 5
 asks:
@@ -38,7 +38,7 @@ asks:
   - { ask: work timer, to: focus }
 ---
 
-Extensions add to the desktop: something on the wallpaper, a tile in quick settings, a button on the taskbar, results in search. You find them in [Schelf](/apps/schelf/), such as Seasons, [Strays](/personalize/strays/), [Playthings](/personalize/playthings/), [Keystrokes](/personalize/keystrokes/), Phosphor, Soundscapes, Focus and [Reminders](/personalize/reminders/).
+Extensions add to the desktop: something on the wallpaper, a tile in quick settings, a button on the taskbar, results in search. You find them in [Schelf](/apps/schelf/), such as Seasons, [Strays](/personalize/strays/), [Keystrokes](/personalize/keystrokes/), Phosphor, Soundscapes, Focus and [Reminders](/personalize/reminders/).
 
 **Settings → Extensions** lists them. The switch next to each turns it on or off; opening one shows what it can do, its own settings while it's on, and **Remove**.
 
@@ -69,15 +69,15 @@ Rain can also play as **sound**, recorded rain from a drizzle to a downpour with
 
 **My pictures** lets things of your own fall, such as petals, stars or shells. In Settings → Extensions → Seasons, make a set, add up to eight pictures with see-through backgrounds, or short animated GIF or WebP pictures, and choose how many fall, how big and fast they are, the wind, how much they spin, whether they bounce off windows or settle on them for a moment, and a sound for when they land. Seasons keeps its own copies of what you pick, and you can keep several sets.
 
-The Seasons tile in [quick settings](/desktop/quick-settings/) switches it on and off, and its arrow picks what falls, whether it shows on the desktop, and its sound. If you used Rain, Seasons takes its place with your rain settings.
+The Seasons tile in [quick settings](/desktop/quick-settings/) shows what’s falling, or what you’ve picked while it’s off. Click the tile to switch it on or off. Use the arrow to pick an effect and adjust its picture and sound. If you used Rain, Seasons takes its place with your rain settings.
+
+## Visualizer
+
+Visualizer follows the sound playing on your desktop. Choose a glow, a wave or bars, and which edges to use. If your taskbar is split into islands, the effect follows each island and reaches the edge of the screen in the gaps.
 
 ## Strays
 
 [Strays](/personalize/strays/) puts a few small creatures on your desktop that wander across the taskbar and your windows, and that you can pick up, or draw yourself. Its tile in [quick settings](/desktop/quick-settings/) switches them on and off and sets how many.
-
-## Playthings
-
-[Playthings](/personalize/playthings/) hangs lanterns, clouds, a campfire and stars on your wallpaper that react to the pointer and your fingers, and that you can drag wherever you like. Its tile in [quick settings](/desktop/quick-settings/) switches them on and off.
 
 ## Keystrokes
 

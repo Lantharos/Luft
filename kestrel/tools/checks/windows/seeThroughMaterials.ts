@@ -6,7 +6,7 @@ import Shell from 'gi://Shell';
 import {Main} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
 import {withApp} from '../apps/lib/apps.js';
-import {setPowerProfile} from '../desktop/lib/playthings.js';
+import {setPowerProfile} from '../lib/battery.js';
 import {checks} from '../lib/check.js';
 import {call} from '../lib/dbus.js';
 import {gjs, scratch, stop, waitForWindow} from '../lib/processes.js';

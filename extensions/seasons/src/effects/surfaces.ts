@@ -1,7 +1,7 @@
 import type { Outline, Rect } from '@luft/extension-api';
 
-export const MAX_WINDOWS = 16;
-export const MAX_TASKBAR_PARTS = 4;
+const MAX_WINDOWS = 16;
+const MAX_TASKBAR_PARTS = 12;
 export const MAX_SHAPES = MAX_WINDOWS + MAX_TASKBAR_PARTS;
 
 function contains(outer: Rect, inner: Rect): boolean {

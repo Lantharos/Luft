@@ -3,8 +3,8 @@ import type Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import {dismissImmediately, Main, toggleSurface} from 'resource:///com/lantharos/kestrel/kestrel.js';
 
-import {setPowerProfile} from '../desktop/lib/playthings.js';
 import {descendants, named} from '../lib/actors.js';
+import {setPowerProfile} from '../lib/battery.js';
 import {checks} from '../lib/check.js';
 import {fixture, outputLines, spawn, stop, waitForWindow} from '../lib/processes.js';
 import {capture, captureFrame} from '../lib/screenshots.js';

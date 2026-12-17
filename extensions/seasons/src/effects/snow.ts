@@ -1,7 +1,6 @@
 import { paintParted, PARTED } from './parted.js';
 import { Settling } from './settling.js';
 import { type Effect, paintSky, SKY } from './sky.js';
-import { MAX_SHAPES } from './surfaces.js';
 
 const DECLARATIONS = `${SKY}${PARTED}
 uniform float snow_caps[SKY_SHAPES];
@@ -69,7 +68,7 @@ export function snow(): Effect {
     paint(display, index, weather, elapsed) {
       paintParted(display, weather);
       const depths = settling.depths(index, paintSky(display, weather), weather.density, elapsed);
-      display.uniformArray('snow_caps', 1, [...depths, ...new Array<number>(MAX_SHAPES - depths.length).fill(0)]);
+      display.uniformArray('snow_caps', 1, depths);
     },
   };
 }

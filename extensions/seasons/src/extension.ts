@@ -64,7 +64,11 @@ const enable: Enable<Granted> = seasons => {
   };
 
   const subtitle = () => {
-    if (!on()) return null;
+    if (!on()) {
+      const effect = choice();
+      if (effect === 'custom' && presets.chosen) return presets.chosen.name;
+      return seasons.t(following() ? `follow-${effect}` : effect);
+    }
     if (!scene) return seasons.t(choice() === 'custom' ? 'custom-empty' : 'calm');
     if (scene.effect === 'custom') return presets.chosen!.name;
     if (scene.effect === 'rain' && !following()) return seasons.t(RAIN_LABELS[settings.get<Intensity>('intensity')]);

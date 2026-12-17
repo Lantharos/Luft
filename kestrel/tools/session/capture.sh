@@ -25,7 +25,7 @@ declare -A variant_groups=(
   [portrait]="taskbar:overflow lockScreen:editor"
   [handover]="lockScreen:handover"
 )
-two_display_groups=(tiling:monitors system:dimming windows:seeThroughMaterials taskbar:arrangement taskbar:overflow desktop:playthings restore:monitors)
+two_display_groups=(tiling:monitors system:dimming windows:seeThroughMaterials taskbar:arrangement taskbar:overflow restore:monitors)
 second_display=1280x720
 
 usage() {

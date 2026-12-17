@@ -5,13 +5,13 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 
 import {descendants} from '../../lib/actors.js';
+import {setPowerProfile} from '../../lib/battery.js';
 import {checks} from '../../lib/check.js';
 import {moveTo, type Point, press, rest} from '../../lib/input/input.js';
 import {type Area, captureFrame, type Frame} from '../../lib/screenshots.js';
 import {pause} from '../../lib/wait.js';
 import {openWindow} from '../../tiling/lib/tiling.js';
 import {SEASONS, setSetting} from '../../extensions/lib/extensions.js';
-import {setPowerProfile} from './playthings.js';
 
 const {require, eventually} = checks('seasons');
 const a11y = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.interface'});

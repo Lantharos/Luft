@@ -33,7 +33,7 @@ install_desktop() {
     cd "$work/roof"
     bun install --frozen-lockfile
     cargo build --workspace --release --locked
-    install -Dm755 "$CARGO_TARGET_DIR"/release/{roof,wallpaper,shell,roof-extensions,keyboard,guard,notices,daylight,screencast,peek,monument,prompt} \
+    install -Dm755 "$CARGO_TARGET_DIR"/release/{roof,wallpaper,roof-live,shell,roof-extensions,keyboard,guard,notices,daylight,screencast,peek,monument,prompt} \
       -t "$destdir/usr/libexec/roof"
     ln -s ../libexec/roof/roof "$destdir/usr/bin/roof"
   )

@@ -47,9 +47,6 @@
 	"kestrel/greeter/data/kestrel-password.service": {
 		"/etc": "Lets changing a password update the account files, which the system's own tools keep there"
 	},
-	"kestrel/settings/src/modules/desktop/xsettings/resources.rs": {
-		"/etc/X11/Xresources": "Reads the system's X resources"
-	},
 	"kestrel/ui/src/extensions/api/v1/clock.ts": {
 		"/etc/localtime": "Watches for the time zone changing"
 	},

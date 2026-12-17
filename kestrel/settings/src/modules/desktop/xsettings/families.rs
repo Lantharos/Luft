@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use crate::shared::settings::Schemas;
 
-use super::snapshot::INTERFACE;
+use super::INTERFACE;
 
 const FILE: &str = "50-kestrel-families.conf";
 const PANGO_WORDS: &str = concat!(

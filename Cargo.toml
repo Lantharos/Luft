@@ -487,7 +487,6 @@ windows = "0.101.0"
 wmi = { version = "0.18.4", default-features = false }
 write-fonts = "0.54.1"
 wuff = "0.2.9"
-x11rb = "0.14.0"
 x509-cert = "0.3.1"
 x25519-dalek = { version = "3.0.0", default-features = false }
 xkbcommon = { version = "0.9.0", default-features = false }

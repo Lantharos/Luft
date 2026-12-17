@@ -34,7 +34,6 @@ tokio = { workspace = true, features = [
 tzf-rs = { workspace = true, features = ["bundled"] }
 wayland-client.workspace = true
 wayland-protocols = { workspace = true, features = ["client", "staging"] }
-x11rb.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 
 [dev-dependencies]

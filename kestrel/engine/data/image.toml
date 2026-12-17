@@ -1,5 +1,10 @@
 part = "kestrel"
 sources = [
+    "kestrel/engine/desktop.env",
+    "kestrel/engine/meson.build",
+    "kestrel/engine/meson.options",
+    "kestrel/engine/src/authenticate",
+    "kestrel/engine/src/environment",
     "kestrel/tools/unicode",
     "kestrel/ui/src/surfaces/emoji/catalog/kaomoji.ts",
     "packages/extension-api",

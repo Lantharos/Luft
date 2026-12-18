@@ -27,6 +27,7 @@ interface Place {
 const samePlace = (a: Place | undefined, b: Place) => a?.panel === b.panel && a.section === b.section;
 
 class AppStore {
+	themeFiles = $state<{ uri: string; path: string }[]>([]);
 	panel = $state<PanelId>('home');
 	view = $state.raw<PanelView | null>(null);
 	query = $state('');
@@ -107,8 +108,6 @@ class AppStore {
 	open(target: string) {
 		const link = resolveLink(target);
 		if (!link) return;
-		const { outside } = PANELS.find((panel) => panel.id === link.panel)!;
-		if (outside && !outside.except.includes(link.section ?? '')) return outside.open(link.section);
 		this.panel = link.panel;
 		this.query = '';
 		this.section = link.section;
@@ -116,12 +115,14 @@ class AppStore {
 	}
 
 	private async importThemes() {
-		for (const uri of (await sabineApp.takeOpenUrls()).filter((url) => fileUrlPath(url))) await commands.appearanceImportTheme({ uri });
+		for (const uri of await sabineApp.takeOpenUrls()) {
+			const path = fileUrlPath(uri);
+			if (path?.toLowerCase().endsWith('.luft-theme') && !URL.parse(uri)?.host) this.themeFiles.push({ uri, path });
+		}
+		if (this.themeFiles.length) await this.open('appearance/themes');
 	}
 
 	private reopen(place: Place) {
-		const { outside } = PANELS.find((panel) => panel.id === place.panel) ?? {};
-		if (outside && !outside.except.includes(place.section ?? '')) return;
 		return this.open([place.panel, place.section].filter(Boolean).join('/'));
 	}
 

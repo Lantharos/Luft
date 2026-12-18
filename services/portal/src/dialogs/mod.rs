@@ -1,5 +1,6 @@
 mod account;
 mod app_chooser;
+mod launcher;
 mod print;
 mod roof;
 mod usb;
@@ -22,6 +23,12 @@ struct Served {
 
 pub fn register_all(connection: &gio::DBusConnection) -> anyhow::Result<()> {
     let served = [
+        Served {
+            xml: launcher::XML,
+            interface: launcher::INTERFACE,
+            properties: &[("SupportedLauncherTypes", 3), ("version", 1)],
+            call: launcher::call,
+        },
         Served {
             xml: account::XML,
             interface: account::INTERFACE,

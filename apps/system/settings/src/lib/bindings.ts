@@ -59,23 +59,33 @@ export const commands = {
 		session: string,
 	}, options?: CallOptions) => invoke<Step>("accounts_step", params, options),
 	appState: (options?: CallOptions) => invoke<AppState>("app_state", {}, options),
+	appearanceAddWallpapers: (options?: CallOptions) => invoke<null>("appearance_add_wallpapers", {}, options),
+	appearanceChoosePicture: (params: {
+		kind: WallpaperChoice,
+	}, options?: CallOptions) => invoke<ChosenPicture | null>("appearance_choose_picture", params, options),
 	appearanceCursorInstall: (params: {
 		id: number,
 		file: number,
 	}, options?: CallOptions) => invoke<null>("appearance_cursor_install", params, options),
+	appearanceCursorOpenFolder: (params: {
+		token?: string | null,
+	}, options?: CallOptions) => invoke<null>("appearance_cursor_open_folder", params, options),
 	appearanceCursorOpenPage: (params: {
 		id: number,
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("appearance_cursor_open_page", params, options),
+	appearanceCursorPreview: (params: {
+		path: string,
+	}, options?: CallOptions) => invoke<string>("appearance_cursor_preview", params, options),
+	appearanceCursorRemove: (params: {
+		name: string,
+	}, options?: CallOptions) => invoke<null>("appearance_cursor_remove", params, options),
 	appearanceCursorStore: (params: {
 		search: string,
 		order: Order,
 		page: number,
 	}, options?: CallOptions) => invoke<StorePage>("appearance_cursor_store", params, options),
 	appearanceCursorThemes: (options?: CallOptions) => invoke<CursorTheme[]>("appearance_cursor_themes", {}, options),
-	appearanceCustomise: (params: {
-		part: CustomisePart,
-	}, options?: CallOptions) => invoke<null>("appearance_customise", params, options),
 	appearanceFontDefaults: (options?: CallOptions) => invoke<Defaults>("appearance_font_defaults", {}, options),
 	appearanceFontOpen: (params: {
 		file: string,
@@ -95,9 +105,48 @@ export const commands = {
 	appearanceImportTheme: (params: {
 		uri: string,
 	}, options?: CallOptions) => invoke<null>("appearance_import_theme", params, options),
+	appearanceOpenFolder: (params: {
+		token?: string | null,
+	}, options?: CallOptions) => invoke<null>("appearance_open_folder", params, options),
+	appearanceThemeApply: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<Snapshot>("appearance_theme_apply", params, options),
+	appearanceThemeDelete: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<null>("appearance_theme_delete", params, options),
+	appearanceThemeDuplicate: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<string>("appearance_theme_duplicate", params, options),
+	appearanceThemeExport: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<boolean>("appearance_theme_export", params, options),
+	appearanceThemeFromWallpaper: (params: {
+		path: string,
+		name: string,
+	}, options?: CallOptions) => invoke<string>("appearance_theme_from_wallpaper", params, options),
+	appearanceThemeImport: (options?: CallOptions) => invoke<string | null>("appearance_theme_import", {}, options),
+	appearanceThemeRename: (params: {
+		id: string,
+		name: string,
+	}, options?: CallOptions) => invoke<null>("appearance_theme_rename", params, options),
+	appearanceThemeRestore: (params: {
+		settings: { [key in string]: { [key in string]: Value } },
+		applied: string | null,
+	}, options?: CallOptions) => invoke<null>("appearance_theme_restore", params, options),
+	appearanceThemeSave: (params: {
+		name: string,
+	}, options?: CallOptions) => invoke<string>("appearance_theme_save", params, options),
+	appearanceThemeUpdate: (params: {
+		id: string,
+	}, options?: CallOptions) => invoke<null>("appearance_theme_update", params, options),
+	appearanceThemes: (options?: CallOptions) => invoke<Themes>("appearance_themes", {}, options),
 	appearanceThumbnail: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<string>("appearance_thumbnail", params, options),
+	appearanceWallpaperFocus: (params: {
+		path: string,
+	}, options?: CallOptions) => invoke<Focus>("appearance_wallpaper_focus", params, options),
+	appearanceWallpapers: (options?: CallOptions) => invoke<Library>("appearance_wallpapers", {}, options),
 	appsDefaults: (options?: CallOptions) => invoke<Handler[]>("apps_defaults", {}, options),
 	appsDeviceSet: (params: {
 		app: string,
@@ -746,7 +795,9 @@ export const events = {
 	appearanceLines: (callback: (payload: Lines) => void) => listen<Lines>("appearance.lines", callback),
 	appearanceMotion: (callback: (payload: Motion) => void) => listen<Motion>("appearance.motion", callback),
 	appearancePosture: (callback: (payload: Posture) => void) => listen<Posture>("appearance.posture", callback),
+	appearanceThemes: (callback: (payload: Themes) => void) => listen<Themes>("appearance.themes", callback),
 	appearanceTypography: (callback: (payload: Typography) => void) => listen<Typography>("appearance.typography", callback),
+	appearanceWallpapers: (callback: (payload: Library) => void) => listen<Library>("appearance.wallpapers", callback),
 	appsPermissions: (callback: (payload: AppAccess[]) => void) => listen<AppAccess[]>("apps.permissions", callback),
 	bluetoothCancel: (callback: (payload: null) => void) => listen<null>("bluetooth.cancel", callback),
 	bluetoothChanged: (callback: (payload: Bluetooth) => void) => listen<Bluetooth>("bluetooth.changed", callback),
@@ -1075,6 +1126,11 @@ export type Choice = {
 	description: string,
 };
 
+export type ChosenPicture = {
+	uri: string,
+	shown: string,
+};
+
 export type Clock = {
 	timezone: string,
 	automatic: boolean,
@@ -1116,9 +1172,8 @@ export type CursorTheme = {
 	name: string,
 	title: string,
 	path: string,
+	removable: boolean,
 };
-
-export type CustomisePart = "" | "wallpaper" | "taskbar" | "colour" | "themes" | "lock";
 
 export type Defaults = {
 	interface: string,
@@ -1375,6 +1430,8 @@ export type Firmware = {
 
 export type Fix = "maker" | "firmware" | "system" | "unknown";
 
+export type Focus = [number, number];
+
 export type FontFamily = {
 	name: string,
 	styles: number,
@@ -1556,6 +1613,13 @@ export type Layout = {
 export type Level = {
 	direction: Direction,
 	peak: number,
+};
+
+export type Library = {
+	system: WallpaperGroup[],
+	folder: string,
+	wallpapers: Wallpaper[],
+	groups: WallpaperGroup[],
 };
 
 export type Lines = "none" | "lines" | "scanlines";
@@ -2173,6 +2237,11 @@ export type SigningKey = {
 
 export type SigningKeyState = "none" | "pending" | "enrolled";
 
+export type Snapshot = {
+	settings: { [key in string]: { [key in string]: Value } },
+	applied: string | null,
+};
+
 export type SoftwarePolicy = {
 	"system-packages": boolean,
 	"package-sources": boolean,
@@ -2313,6 +2382,22 @@ export type TakenOut = "lock" | "sign-out";
 
 export type Target = "output" | "input" | "app";
 
+export type Theme = {
+	id: string,
+	name: string,
+	user: boolean,
+	settings: { [key in string]: { [key in string]: Value } },
+	wallpaper: string | null,
+	wallpaperAccent: string | null,
+};
+
+export type Themes = {
+	themes: Theme[],
+	applied: string | null,
+	keys: { [key in string]: string[] },
+	shuffled: { [key in string]: string[] },
+};
+
 /**  A time of day as `HH:MM` on the 24-hour clock. */
 export type TimeOfDay = string;
 
@@ -2422,6 +2507,20 @@ export type Vpn = {
 	state: Link,
 	managed: boolean,
 	withoutPresharedKey: boolean,
+};
+
+export type Wallpaper = {
+	path: string,
+	name: string,
+	live: boolean,
+};
+
+export type WallpaperChoice = "picture" | "folder" | "wallpaper";
+
+export type WallpaperGroup = {
+	name: string,
+	path: string,
+	wallpapers: Wallpaper[],
 };
 
 export type Weakness = "too-short" | "too-similar" | "dictionary-word" | "contains-name" | "too-simple" | "rejected";

@@ -3,6 +3,7 @@ mod capture;
 mod desk;
 mod dialogs;
 mod inhibit;
+mod notifications;
 mod portal;
 mod remote;
 mod schemas;
@@ -48,6 +49,7 @@ fn main() -> anyhow::Result<()> {
     let _global_shortcuts = global_shortcuts.register()?;
     let inhibit = InhibitPortal::new(connection.clone());
     let _inhibit = inhibit.register()?;
+    let _notifications = notifications::register(&connection)?;
     dialogs::register_all(&connection)?;
     serve(&connection)
 }

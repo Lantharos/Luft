@@ -55,3 +55,27 @@ pub fn register(
         })
         .build()?)
 }
+
+pub async fn trusted(
+    connection: &gio::DBusConnection,
+    invocation: &gio::DBusMethodInvocation,
+) -> bool {
+    let Some(sender) = invocation.sender() else {
+        return false;
+    };
+    connection
+        .call_future(
+            Some("org.freedesktop.DBus"),
+            "/org/freedesktop/DBus",
+            "org.freedesktop.DBus",
+            "GetNameOwner",
+            Some(&("org.freedesktop.portal.Desktop",).to_variant()),
+            None,
+            gio::DBusCallFlags::NONE,
+            -1,
+        )
+        .await
+        .ok()
+        .and_then(|reply| reply.get::<(String,)>())
+        .is_some_and(|(owner,)| owner == sender)
+}

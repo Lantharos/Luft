@@ -4,7 +4,7 @@
 	import type { Extension } from '#lib/bindings.js';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { app } from '#lib/state/app.svelte.js';
-	import { extensions, leftForCustomise, shown, subpageOf } from './extensions.svelte';
+	import { extensions, leftForAppearance, shown, subpageOf } from './extensions.svelte';
 	import PageView from './PageView.svelte';
 	import SettingRow from './SettingRow.svelte';
 	import { origin, PERMISSIONS, summary } from './status';
@@ -15,7 +15,7 @@
 	let removing = $state(false);
 	let visible = $derived(extension.settings.filter((setting) => !setting.hidden && shown(extension, setting)));
 	let page = $derived(extensions.pages[extension.id] ?? []);
-	let leftOut = $derived(extension.page && extension.id in extensions.pages ? leftForCustomise(extension, page) : []);
+	let leftOut = $derived(extension.page && extension.id in extensions.pages ? leftForAppearance(extension, page) : []);
 	let subpageKey = $derived(app.section?.split('/')[1]);
 	let subpage = $derived(subpageKey && extension.state === 'running' ? subpageOf(page, subpageKey) : null);
 

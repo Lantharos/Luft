@@ -13,7 +13,7 @@ asks:
   - { ask: virtual machine from terminal, to: virtual-machines }
 ---
 
-`luft` is Luft's command line. It reads and changes the settings Settings and Customise have, by the names Settings gives them, looks after updates, shows logs, gathers a bug report and helps you build extensions. Run it in [Terminal](/apps/terminal/) or any terminal; `luft --help` and `luft <command> --help` explain every part.
+`luft` is Luft's command line. It reads and changes preferences by the names you see in Settings, looks after updates, shows logs, gathers a bug report and helps you build extensions. Run it in [Terminal](/apps/terminal/) or any terminal. Use `luft --help` or `luft <command> --help` for more.
 
 ```sh
 luft status

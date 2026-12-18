@@ -54,7 +54,9 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - Each display's colour profile from colord applies as soon as it's picked, through the display's gamma ramp. Night light warms the white point on top of it, through the gamma ramp, the colour matrix when there's no profile, or a shader when the display has neither, in which case the pointer goes into the picture.
 - Turning the displays off puts them to sleep and stops drawing. Pressing a key or button, moving the pointer, scrolling or touching wakes them.
 - When the GPU resets, Kestrel starts over on a new device and every window stays where it was.
-- Touchpads follow the settings for tap to click, dragging with a tap, natural scrolling and disabling the touchpad while typing. Changes apply to connected touchpads and to ones plugged in later.
+- Mouse settings control the primary button, speed, acceleration and natural scrolling. Touchpads follow the enable switch, speed, tap and drag, click method, scrolling direction, speed and method, and typing suppression. Changes apply to connected devices and to ones plugged in later.
+- Hover click and simulated secondary click run on the seat. Moving beyond the threshold cancels a hold so the same button can still drag.
+- Super + Ctrl + Shift + B tries a different display mode and switches back. Kestrel remembers HDMI outputs that need this after wake.
 - Keyboard repeat follows the delay and interval in Settings. Apps receive the rate in repeats per second, or zero when repeat is off. A nested session takes its repeat settings from the host.
 - Touchscreens touch the window under the finger, on the built-in display when there is one.
 - Keys follow the layouts, model and layout options picked in Settings, and change as soon as those do. Num Lock and Caps Lock stay as they were when the layouts change, and `numlock-state` in `org.gnome.desktop.peripherals.keyboard`, when it's set, turns Num Lock on or off.
@@ -75,7 +77,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further.
 - Pointer, keyboard, touch, and touchpad swipes, pinches and holds. Also cursor shapes, pointer locking, confining, relative motion and warping.
 - Pens on drawing tablets and screens through `zwp_tablet_v2`, with pressure, tilt and the eraser end. Tablet pads send buttons, rings and strips. Apps without it get the pen as a pointer, its tip as the left button.
-- The clipboard and the primary selection, and drag and drop between apps and onto the shell, with copy, move and ask actions.
+- The clipboard and drag and drop between apps and onto the shell, with copy, move and ask actions. Selecting text does not publish it to other apps.
 - Frame timing through `wp_presentation`, `wp_fifo_v1` and `wp_commit_timing_v1`.
 - Display arrangement through `wlr-output-management`, and each display's place through `xdg-output`.
 - Idle notifications through `ext_idle_notify_v1`, timed from the last input. An idle inhibitor on a shown surface holds them off, and so does an app keeping the session awake through the session manager. Sandboxed apps wait at least ten seconds.
@@ -96,7 +98,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - Apps such as virtual machines can take every shortcut through `zwp_keyboard_shortcuts_inhibit_manager_v1` once the person allows it. Super+Escape gives the shortcuts back.
 - X11 apps through Xwayland:
   - Xwayland starts when the first one connects and stops ten seconds after the last one leaves.
-  - X11 windows share focus, stacking, the clipboard and the primary selection with Wayland windows.
+  - X11 windows share focus, stacking and the clipboard with Wayland windows. If an X11 selection owner disappears or stops sending data for 15 seconds, Kestrel ends the transfer.
   - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and the `Xft` and `Xcursor` resources, which follow Settings as it changes. Windows that set no cursor of their own show the theme's arrow.
   - Kestrel merges `~/.Xresources` with the desktop font and cursor settings. It publishes the accessibility bus address on the root window and keeps GTK input methods, modules, contrast and font changes in sync through XSETTINGS.
   - X11 apps can use IBus through XIM. Kestrel starts the XIM server alongside Xwayland and closes both when the last app leaves.
@@ -136,7 +138,7 @@ These protocols are for the shell's own surfaces:
 - `kestrel_alert_shell_v1` hands the shell every app's alerts to draw and answers them for the app, and says which window rang the bell. `kestrel_alert_sheet_manager_v1` places a shell surface over a window from the window list, below a given height from its top, as a sheet that moves, minimizes and closes with it and takes its keyboard focus. `set_top` moves that height when the next alert's titlebar ends elsewhere. For a window that draws its own titlebar, Kestrel reads the colour in the middle of the titlebar strip and sends it as `color` before the sheet's first size.
 - `kestrel_window_preview_v1` draws live window pictures into shell surfaces. Kestrel draws the window there itself, so the picture never passes through the shell.
 - `kestrel_swipe_manager_v1` lets the shell claim swipes by finger count and axis. A swipe in another direction goes to the app with the movement that decided the direction.
-- `kestrel_shortcut_manager_v1` binds shortcuts, including held modifiers alone such as Super.
+- `kestrel_shortcut_manager_v1` binds shortcuts, including held modifiers alone such as Super. Version 3 lets the handler consume held modifiers, so typing or clicking while dictating works normally.
   - Shortcuts can repeat and work on the lock screen.
   - Each press says which output the pointer is on.
 - `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting. From version 3 it asks the shell to `reopen` apps whose windows a crash took.
@@ -174,7 +176,7 @@ Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdo
   - Everything held is released when the session ends.
   - A confined session reaches only the windows it shares, with their popups and dialogs. Kestrel drops input aimed anywhere else or sent while the person holds a key or button, skips its own shortcuts and says why it dropped something.
 - Capture is offered only to the image's `/usr/libexec/kestrel-screencast` outside a sandbox, checked once per client through `luft-identity`. A development build also trusts the one in `KESTREL_BUILDDIR`.
-- The clipboard and primary selection go through `ext-data-control-v1` to programs outside a sandbox, such as luft-portal for remote desktop sessions, and to sandboxed apps with `background-clipboard`, such as password managers that clear a copied password later.
+- The clipboard goes through `ext-data-control-v1` to programs outside a sandbox, such as luft-portal for remote desktop sessions, and to sandboxed apps with `background-clipboard`, such as password managers that clear a copied password later.
 
 `kestrel-screencast` takes these options:
 
@@ -269,6 +271,12 @@ Swipe sideways with three fingers to change workspaces. In scrolling mode three 
 
 The taskbar shows active print jobs. Open the printer icon to see the queue and control a job.
 
+### Notifications and devices
+
+Roof handles freedesktop and GTK notifications. The Notification portal forwards messages to the GTK service, which uses the app and notification IDs to replace or withdraw an earlier message. Retained GTK notifications return to the centre after a restart without replaying their banners or sounds. The DynamicLauncher portal sends launcher approval requests to the guard.
+
+The guard also handles GTK mount questions and NetworkManager requests for credentials. Roof checks the session and automount inhibitors before mounting a removable drive. A captive network offers a sign-in action for that connection.
+
 ### Displays and quick settings
 
 Hold <kbd>Super</kbd> and press <kbd>P</kbd> to cycle through display layouts. Release <kbd>Super</kbd> to apply the selection or press <kbd>Esc</kbd> to cancel. Join displays places them side by side. Mirror uses the largest resolution they share. A computer with both built-in and external displays can also use either group on its own.
@@ -311,7 +319,7 @@ Kestrel sends frame callbacks to a live wallpaper only while some part of a disp
 
 The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent and palette the same way as [today's desktop](/build/colours-and-motion/), from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.kestrel`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance` plus `WallpaperChroma`, the mean colourfulness of the wallpaper that Kestrel softens Maris by, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes. Glyphs come from the same icon files, at the same sizes, as on today's desktop.
 
-`ImportTheme(s uri)` installs a `.luft-theme` file as a theme of one's own and applies it, as [Themes](/inside/desktop/themes/) describes. Sandboxed apps can't call it.
+Settings handles [theme files](/inside/desktop/themes/). Opening a file asks before adding it to the library. Select the new theme under Appearance → Themes to apply it.
 
 The other parts follow the accent through `status`: checked quick settings tiles, sliders and level bars, the suggested button of a dialog, ticked checkboxes, the focused sign-in field, today and the chosen day in the calendar, progress on taskbar buttons, and the solid and accent taskbar looks.
 

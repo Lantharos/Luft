@@ -281,3 +281,18 @@ desktop-updates-firmware-no-download = This update can't be downloaded.
 ## Erasing the computer
 
 desktop-erase-unavailable = This computer can’t be erased from here
+desktop-wallpaper-unopenable = This file can't be opened
+desktop-wallpaper-add-title = Add Wallpapers
+desktop-wallpaper-add-filter = Images and videos
+desktop-themes-unreadable = This file isn't a Luft theme
+desktop-themes-not-yours = Only themes you made can be changed
+desktop-themes-missing = This theme is gone
+desktop-themes-invalid = This theme's { $key } setting can't be used
+desktop-themes-copy = { $name } copy
+desktop-themes-export-title = Export Theme
+desktop-themes-import-title = Import Theme
+desktop-themes-filter = Luft themes
+desktop-wallpaper-pick-folder = Choose a Folder
+desktop-wallpaper-pick = Choose a Picture
+desktop-wallpaper-empty-folder = This folder has no pictures.
+desktop-themes-managed = The { $key } setting is managed by your organization.

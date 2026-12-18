@@ -60,11 +60,19 @@ pub struct FileChooser<'a> {
 
 impl FileChooser<'_> {
     pub async fn open(&self) -> Result<Vec<String>, String> {
-        within_reach(self.request("OpenFile").await?, Handed::Existing).await
+        within_reach(self.request("OpenFile", false).await?, Handed::Existing).await
+    }
+
+    pub async fn open_folder(&self) -> Result<Option<String>, String> {
+        let chosen = self.request("OpenFile", true).await?;
+        Ok(within_reach(chosen, Handed::Existing)
+            .await?
+            .into_iter()
+            .next())
     }
 
     pub async fn save(&self) -> Result<Option<String>, String> {
-        let chosen = self.request("SaveFile").await?;
+        let chosen = self.request("SaveFile", false).await?;
         Ok(within_reach(chosen, Handed::New).await?.into_iter().next())
     }
 
@@ -98,9 +106,13 @@ impl FileChooser<'_> {
         options
     }
 
-    async fn request(&self, method: &str) -> Result<Vec<String>, String> {
+    async fn request(&self, method: &str, directory: bool) -> Result<Vec<String>, String> {
         let (response, results) = request("org.freedesktop.portal.FileChooser", method, |token| {
-            ("", self.title, self.options(&token))
+            let mut options = self.options(&token);
+            if directory {
+                options.insert("directory", Variant::from(true));
+            }
+            ("", self.title, options)
         })
         .await?;
         if response != Response::Answered {

@@ -1,7 +1,7 @@
 [package]
 name = "luft-portal"
 version = "0.1.0"
-description = "Answers the Settings, ScreenCast, RemoteDesktop, Clipboard, GlobalShortcuts, Inhibit, Screenshot, Access, Account, AppChooser, Print, Usb and Wallpaper portals for apps"
+description = "Answers the Settings, ScreenCast, RemoteDesktop, Clipboard, GlobalShortcuts, Inhibit, Screenshot, Access, DynamicLauncher, Notification, Account, AppChooser, Print, Usb and Wallpaper portals for apps"
 authors = ["Kristof"]
 license.workspace = true
 edition.workspace = true
@@ -9,7 +9,7 @@ rust-version.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-gio.workspace = true
+gio = { workspace = true, features = ["v2_66"] }
 gio-unix.workspace = true
 glib-unix.workspace = true
 kestrel-protocols.workspace = true

@@ -184,7 +184,7 @@ Settings, under Apps, starts the apps you add to its startup list each time you 
 ## Fonts and cursors
 
 - Fonts install from [Magpie](/apps/magpie/) into `~/.local/share/fonts`.
-- Cursor themes install from **Get more cursors**, in the pointer's choices while customising the desktop, which opens Settings' cursor store.
+- Find more cursor themes in **Settings** → **Appearance** → **Cursor themes** → **Get cursors**.
 
 ## What doesn't work
 

@@ -1,11 +1,11 @@
 ---
 title: Appearance
-description: Customise light and dark, corners, desktop icons, glass, wallpapers, the accent colour, app icons, fonts, cursors and the lock screen on the desktop.
+description: Choose your wallpaper, themes, colours, desktop icons, glass, fonts, cursors and lock screen in Settings.
 sidebar:
   order: 1
 asks:
-  - { ask: customise the desktop, to: customising-on-the-desktop }
-  - { ask: edit desktop, to: customising-on-the-desktop }
+  - { ask: customise the desktop, to: appearance-in-settings }
+  - { ask: edit desktop, to: appearance-in-settings }
   - { ask: change theme, to: themes }
   - customize look
   - { ask: save my look, to: themes }
@@ -43,37 +43,39 @@ asks:
   - { ask: move the lock screen clock, to: lock-screen }
 ---
 
-Right-click the desktop and choose **Customise**. Windows step aside while you try out a look.
+Right-click the desktop and choose **Appearance**, or open **Settings** → **Appearance**.
 
-## Customising on the desktop
+## Appearance in Settings
 
-Choose a section in the panel along the bottom of the desktop. **Done** keeps your changes. **Cancel** or <kbd>Esc</kbd> restores the previous look.
+Choose a preview to change that part of the desktop. Your changes take effect as you make them. To keep a copy of a look before you start, open **Themes** and choose **Save as theme**.
 
-- **Wallpaper** lets you pick a picture for both styles or just for light or dark. Drop your own picture onto the panel to use it.
-- **Colour** changes light and dark styles, the accent, rounded corners and whether other apps match.
-- **Themes** previews a complete look. You can save your own theme here too.
-- **Taskbar** changes the shape, size, material and visibility of the bar. Use [**Arrange…**](/desktop/taskbar/#arranging-the-taskbar) to move its parts. You can also choose between the Start panel and the command palette and decide whether to pin new apps to Start.
+- **Wallpaper** and **Lock screen** can use different pictures.
+- **Colors** controls light and dark styles, the accent and rounded corners.
+- **Taskbar** lets you [arrange its parts](/desktop/taskbar/#arranging-the-taskbar), choose when it hides and set up [Gust](/desktop/gust/).
+- **Desktop** controls files, folders and drives. **App icons** changes how the icons for apps look.
 - **Glass** chooses the material for menus, the taskbar, windows and widgets.
-- **Icons** chooses what the desktop shows and how icons line up.
-- **Lock screen** changes the glass and the clock’s style, size, date and position.
 
-Choose **Add widget** to browse [desktop widgets](/desktop/widgets/).
+To browse [desktop widgets](/desktop/widgets/), right-click the desktop and choose **Add widget**.
 
 ## Themes
 
-Choose **Luft**, **Concrete**, **Landscape** or **Ink** to try that theme. A theme can change your wallpaper, colours, taskbar, glass, app icons, fonts, cursor and lock screen together.
+Choose **Luft**, **Concrete**, **Landscape** or **Ink** to try a theme. A theme can change your wallpaper, colours, taskbar, glass, app icons, fonts, cursor and lock screen together. Choose **Undo** in the message that appears to get your previous look back.
+
+Save a look under a new name, or choose **Update theme** to keep your changes in a theme you made. Open the menu beside a theme's name to duplicate or export it. You can rename and delete your own themes there too. Deleting a theme keeps its pictures.
+
+To share a theme, choose **Export** and save the `.luft-theme` file. **Import** adds a file to your themes. You can also open it from Rover and choose **Install**. Select the new theme to use it.
 
 ## Light and dark
 
-Luft starts dark. Open **Colour** to switch between **Light** and **Dark**. **Auto** switches at sunset and sunrise. **Pure black** makes dark backgrounds black.
+Luft starts dark. Open **Colors** to switch between **Light** and **Dark**. Choose **Auto** to switch at sunset and sunrise, or **Custom** under **Switch to dark automatically** to set your own hours. **Pure black** makes dark backgrounds black.
 
 ## Corners
 
-Use **Rounded corners** in **Colour** to change the shape of windows and controls. Maximised and snapped windows are square where they meet the screen edge or another window.
+In **Colors**, choose **Rounded** or **Square** under **Corners**. Maximised and snapped windows are square where they meet the screen edge or another window.
 
 ## Desktop
 
-**Icons**, in the desktop’s right-click menu, shows the files in your Desktop folder, drives, your home folder and the trash on the desktop. It's off at first. Click the icons in Customise to pick what shows, whether icons line up in a grid or stay where you drag them, and their size. See [Icons on the desktop](/desktop/desktop-icons/).
+Turn on **Icons on the desktop** in **Desktop**. Choose what shows, whether the icons line up in a grid or stay where you drag them, and their size. See [Icons on the desktop](/desktop/desktop-icons/).
 
 ## Glass
 
@@ -85,13 +87,19 @@ The taskbar, Gust, panels, menus and the sidebars and frames of Luft's apps are 
 | Maris | Glass that blurs whatever is behind it more softly than Luca, evened out to one lightness so the colours behind show through gently and text stays easy to read |
 | Rina | Clear liquid glass whose rounded edges bend what is behind them, with a glint on its corners. It suits the taskbar best when its pieces float on their own |
 
-Open **Glass**, pick a part of the desktop and choose its material. **Wallpaper** blurs the wallpaper through glass. **Everything** includes the windows behind it.
+Open **Glass**, pick a part of the desktop and choose its material. Turn on **Glass blurs only the wallpaper** to keep windows behind the glass out of the blur.
 
 ## Wallpapers
 
-Luft starts with Sand for light and Night for dark. In **Wallpaper**, pick **Both**, **Light** or **Dark**, then choose a picture or drop one onto the panel. Use **Fill** to cover the screen, **Fit** to show the whole picture or **Span** for one picture across your displays. **Shuffle** cycles through the Luft collection.
+Luft starts with Sand for light and Night for dark. In **Wallpaper**, choose **Both**, **Light** or **Dark**, then pick a picture. Choose **Add wallpapers** to add pictures and videos to your collection. Folders inside **Pictures** → **Wallpapers** appear as separate collections.
 
-A live wallpaper pauses when windows cover the desktop on every display. It resumes when the desktop comes back into view. Power saver also pauses playback.
+Choose **Fill** to cover the screen. Drag the preview or use the arrow keys to change which part of the picture shows. **Fit** shows the whole picture and **Span displays** uses one picture across your displays.
+
+**Shuffle** cycles through the pictures and videos in a collection. Choose how often to change the wallpaper, or use the next button to skip ahead. Picking a single wallpaper turns shuffle off.
+
+To make a theme using the colours of a picture, right-click its thumbnail and choose **Make a theme from this wallpaper**.
+
+A live wallpaper pauses when windows cover the desktop on every display. It resumes when the desktop comes back into view. Power saver also pauses playback. **Play videos on battery** lets it play when you unplug.
 
 ## Accent colour
 
@@ -99,7 +107,7 @@ Luft takes an accent colour from the lower part of your wallpaper, where the tas
 
 ### Matching other apps
 
-**Match other apps**, in **Colour**, gives other apps the same colours: GTK and libadwaita apps, Qt and KDE apps, and the Ghostty terminal. Turning it off removes them again. [Colours and motion](/build/colours-and-motion/) says how the palette is built and how apps can read it themselves.
+**Match other apps to the wallpaper**, in **Colors**, shares the desktop colours with GTK and libadwaita apps, Qt and KDE apps, and the Ghostty terminal. [Colours and motion](/build/colours-and-motion/) explains how the palette works.
 
 ## App icons
 
@@ -116,18 +124,22 @@ The Luft mark on the taskbar is always tinted, whichever style you pick.
 
 ## Taskbar
 
-Right-click the taskbar and choose **Customise taskbar**. Choose **Bar**, **Floating** or **Islands**, then pick its size, look and when it hides.
+Right-click the taskbar and choose **Taskbar settings**. Choose **Edge to edge**, **Floating** or **Islands**, then pick its size, look and when it hides.
 
 ## Text and fonts
 
-Luft uses Open Runde and Maple Mono. Open Settings to see your installed fonts or remove a font you added.
+Luft uses Open Runde and Maple Mono. Open **Text and fonts** to change text size, see your installed fonts or remove a font you added.
 
 ## Cursors
 
-Luft comes with Plume, in light and dark. You can find and install more cursor themes in Settings.
+Luft comes with Plume, in light and dark. Choose **Cursor themes** → **Get cursors** to find and install more.
 
 ## Lock screen
 
-Open **Lock screen** in Customise. Choose a clock style, its size and its position at the top, middle or bottom. The date can sit above or below the time. Choose **Frosted**, **Fluted**, **Luca**, **Maris** or **Rina** for the glass over the wallpaper, or **Clear** for the picture alone.
+Open **Lock screen** in **Appearance**, or press and hold the lock screen and unlock. Choose a clock style, size and colour. The date can sit above or below the time.
 
-Choose positions for the clock and sign-in area on the two grids. Picking an occupied position swaps them. With glass, choose **Fade** or **Slide** to fade it out or lift it away as you unlock. The login screen follows your clock and sign-in position.
+Use the desktop wallpaper, choose a picture or pick a folder. A folder shows a different picture each time you lock. Choose **Frosted**, **Fluted**, **Luca**, **Maris** or **Rina** for the glass, or **Clear** for the picture alone.
+
+Add up to four widgets, including clocks, weather, sunrise and sunset, moon phase and battery. Move a widget left or right to change the order.
+
+Choose positions for the clock, widgets and sign-in area in **Layout**. Picking an occupied position swaps them. With glass, choose **Fade** or **Slide** to fade it out or lift it away as you unlock.

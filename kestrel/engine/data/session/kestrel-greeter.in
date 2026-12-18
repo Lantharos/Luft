@@ -5,6 +5,6 @@ case ":$XDG_DATA_DIRS:" in
   *) XDG_DATA_DIRS="@datadir@:$XDG_DATA_DIRS" ;;
 esac
 export XDG_DATA_DIRS
-export XDG_CONFIG_DIRS="/var/lib/kestrel-greeter/display:${XDG_CONFIG_DIRS:-/etc/xdg}"
+export KESTREL_LOGIN_LAYOUT="/var/lib/kestrel-greeter/display/displays"
 export XDG_CONFIG_HOME="${XDG_RUNTIME_DIR:?}/kestrel-greeter"
 exec systemd-cat --identifier=kestrel-greeter dbus-run-session -- @bindir@/kestrel --native @bindir@/roof --greeter

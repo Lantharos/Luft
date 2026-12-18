@@ -136,13 +136,12 @@ const holds = (items: PageItem[], key: string): boolean =>
 const holdsAnywhere = (sections: PageSection[], key: string): boolean =>
 	sections.some((section) => holds(section.items, key) || section.items.some((item) => item.type === 'page' && holdsAnywhere(item.sections, key)));
 
-const CUSTOMISE_PAGES = ['appearance', 'taskbar'];
+const APPEARANCE_PAGES = ['appearance', 'taskbar'];
 
-const forCustomise = (setting: ExtensionSetting) => setting.page !== null && CUSTOMISE_PAGES.includes(setting.page);
+const forAppearance = (setting: ExtensionSetting) => setting.page !== null && APPEARANCE_PAGES.includes(setting.page);
 
-/** Settings an extension also puts on Customise's parts that its own described page leaves out, so they still show there. */
-export function leftForCustomise(extension: Extension, sections: PageSection[]): ExtensionSetting[] {
-	return extension.settings.filter((setting) => forCustomise(setting) && !setting.hidden && shown(extension, setting) && !holdsAnywhere(sections, setting.key));
+export function leftForAppearance(extension: Extension, sections: PageSection[]): ExtensionSetting[] {
+	return extension.settings.filter((setting) => forAppearance(setting) && !setting.hidden && shown(extension, setting) && !holdsAnywhere(sections, setting.key));
 }
 
 /** Where a declared setting shows: on the extension's page, on one of its subpages, or nowhere when its page leaves it out. */
@@ -154,7 +153,7 @@ function placeOf(id: string, setting: ExtensionSetting): string | null {
 		.flatMap((section) => section.items)
 		.find((item): item is Subpage => item.type === 'page' && item.sections.some((section) => holds(section.items, setting.key)));
 	if (subpage) return `${link}/${subpage.key}`;
-	return forCustomise(setting) ? link : null;
+	return forAppearance(setting) ? link : null;
 }
 
 export interface FoundOption {

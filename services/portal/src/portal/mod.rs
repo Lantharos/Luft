@@ -7,6 +7,7 @@ use gio::prelude::*;
 
 pub use objects::Exported;
 
+pub const DESKTOP: &str = "org.freedesktop.portal.Desktop";
 pub const PATH: &str = "/org/freedesktop/portal/desktop";
 
 pub const SUCCESS: u32 = 0;
@@ -69,7 +70,7 @@ pub async fn trusted(
             "/org/freedesktop/DBus",
             "org.freedesktop.DBus",
             "GetNameOwner",
-            Some(&("org.freedesktop.portal.Desktop",).to_variant()),
+            Some(&(DESKTOP,).to_variant()),
             None,
             gio::DBusCallFlags::NONE,
             -1,

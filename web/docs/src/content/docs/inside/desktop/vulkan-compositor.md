@@ -106,7 +106,8 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - Glass: a client marks what to blur with `ext_background_effect_v1`, and picks its material, corners and [lenses](/build/glass/#lenses) with `kestrel_glass_v1`.
   - When `blurs` in `com.lantharos.kestrel.glass` asks for the wallpaper only, or the power saver is on and `wallpaper-on-power-saver` is set, Luca and Maris draw from a frosted copy of the wallpaper. Kestrel renders it once per display at half size, blurred, and again only when the wallpaper or the display's size changes, so this glass is a single textured quad with no screen copy, no blur and no extra damage. Rina reads a clear half-size copy for what it bends and the frosted one for its frost. Kestrel keeps each copy only while some glass uses it, and follows the power profile through `net.hadess.PowerProfiles`.
   - Maris is Roof's surface colour, raised to the lightness of #2C2C2C in dark style, blended with the blurred wallpaper. On vivid wallpapers it leans further toward the surface colour, by how much the wallpaper's colourfulness passes a soft knee, so the surface stays calm.
-  - Each lens on Rina has its own bevel, a quarter of its shorter half side up to 28 pixels, and fades in over one pixel at its edge, which costs one bounds test per lens for each pixel of the glass.
+  - Rina follows the Liquid Glass preset in Blur My Shell. The pane and its lenses use their own outlines to bend the background and catch light along the top and bottom. The bend falls away from the rim, with a nominal edge size of 32 logical pixels limited by the shape. Kestrel samples seven points only where the colour separation exceeds a fifth of a pixel.
+  - With live glass at full frost, Kestrel samples the blur directly and skips the copy of the sharp background.
 
 ## Sandboxed apps
 
@@ -210,6 +211,8 @@ luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals, 
 
 luft-portal answers the Account, AppChooser, Print, Usb and Wallpaper portals by asking through `com.lantharos.Roof.Dialogs`, which the guard serves only to programs outside a sandbox. Each dialog is its own prompt, and closing the portal request closes it.
 
+A web launcher must point to an HTTP or HTTPS address without credentials. Its prompt shows the scheme, host and any explicit port, leaving the path and query private. The notification backend sends action signals directly to the desktop portal.
+
 The Access portal goes through `com.lantharos.Roof.Access`: only the app in front may ask, one at a time, and its yes-or-no choices show as checkboxes whose answers go back with the result. The screen picker for ScreenCast and RemoteDesktop offers to remember the choice when the app asks to keep it until revoked, ticked for sharing the screen and unticked for control. Control also lists the keyboard, pointer and touchscreen the app wants, all unticked, and the clipboard when it asked for it. Remembered choices and what is shared now go through `com.lantharos.Roof.Sharing`, where Settings lists and revokes them and luft-portal closes a session whose choice was revoked.
 
 - **Account** shows your name and picture before the app gets them.
@@ -275,7 +278,7 @@ The taskbar shows active print jobs. Open the printer icon to see the queue and 
 
 Roof handles freedesktop and GTK notifications. The Notification portal forwards messages to the GTK service, which uses the app and notification IDs to replace or withdraw an earlier message. Retained GTK notifications return to the centre after a restart without replaying their banners or sounds. The DynamicLauncher portal sends launcher approval requests to the guard.
 
-The guard also handles GTK mount questions and NetworkManager requests for credentials. Roof checks the session and automount inhibitors before mounting a removable drive. A captive network offers a sign-in action for that connection.
+The guard tracks GTK mount prompts by the caller’s D-Bus connection. When that connection closes, the guard dismisses its prompts. Roof checks the session and automount inhibitors before mounting a removable drive. A captive network offers a sign-in action for that connection.
 
 ### Displays and quick settings
 
@@ -287,7 +290,7 @@ Settings uses the same backlight and DDC/CI controls as the brightness keys and 
 
 Quick settings shows brightness for displays with a controllable backlight or DDC/CI. The slider adjusts them together. Open its arrow for a slider per display. Airplane mode appears when there are radios to switch off, and Auto-rotate appears on devices with an accelerometer. Right-click quick settings to add the Screenshot tile.
 
-When a Wi-Fi network needs a password, NetworkManager asks Roof’s guard. The guard checks the caller and opens a separate prompt. The password travels over a private pipe to the guard and goes straight back to NetworkManager.
+When a Wi-Fi network needs a password, NetworkManager asks Roof’s guard. The guard checks the caller and opens a separate prompt. The guard looks up saved credentials by the NetworkManager schema, connection UUID and setting. The password travels over a private pipe to the guard and goes straight back to NetworkManager.
 
 ### Recording
 

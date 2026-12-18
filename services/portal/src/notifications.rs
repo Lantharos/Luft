@@ -1,7 +1,7 @@
 use gio::glib::{self, Variant};
 use gio::prelude::*;
 
-use crate::portal::{PATH, Results};
+use crate::portal::{DESKTOP, PATH, Results};
 
 const GTK: &str = "org.gtk.Notifications";
 const GTK_PATH: &str = "/org/gtk/Notifications";
@@ -30,8 +30,10 @@ pub fn register(connection: &gio::DBusConnection) -> anyhow::Result<gio::SignalS
                     );
                     return;
                 }
-                let message = invocation.message();
-                let fds = message.unix_fd_list();
+                let fds = match method.as_str() {
+                    "AddNotification" => invocation.message().unix_fd_list(),
+                    _ => None,
+                };
                 match bus
                     .call_with_unix_fd_list_future(
                         Some(GTK),
@@ -75,6 +77,9 @@ pub fn register(connection: &gio::DBusConnection) -> anyhow::Result<gio::SignalS
             else {
                 return;
             };
+            if !gio::Application::id_is_valid(&app) {
+                return;
+            }
             let path = format!("/{}", app.replace('.', "/").replace('-', "_"));
             bus.call(
                 Some(&app),
@@ -89,7 +94,7 @@ pub fn register(connection: &gio::DBusConnection) -> anyhow::Result<gio::SignalS
                 |_| {},
             );
             let _ = bus.emit_signal(
-                None,
+                Some(DESKTOP),
                 PATH,
                 INTERFACE,
                 "ActionInvoked",

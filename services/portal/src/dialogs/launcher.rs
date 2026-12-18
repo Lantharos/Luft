@@ -11,6 +11,37 @@ pub const XML: &str = r#"<node><interface name="org.freedesktop.impl.portal.Dyna
  <property name="version" type="u" access="read"/>
 </interface></node>"#;
 
+fn site(options: &Results) -> Option<String> {
+    match options
+        .get("launcher_type")
+        .map_or(Some(1), Variant::get::<u32>)?
+    {
+        1 => Some(String::new()),
+        2 => {
+            let target = option::<String>(options, "target")?;
+            let uri = glib::Uri::parse(&target, glib::UriFlags::NONE).ok()?;
+            let host = uri.host().filter(|name| !name.is_empty())?;
+            if !matches!(uri.scheme().as_str(), "http" | "https") || uri.userinfo().is_some() {
+                return None;
+            }
+            Some(
+                glib::Uri::join(
+                    glib::UriFlags::NONE,
+                    Some(&uri.scheme()),
+                    None,
+                    Some(&host),
+                    uri.port(),
+                    "",
+                    None,
+                    None,
+                )
+                .to_string(),
+            )
+        }
+        _ => None,
+    }
+}
+
 pub fn call(
     connection: &gio::DBusConnection,
     method: &str,
@@ -45,14 +76,8 @@ pub fn call(
         if gio::Icon::deserialize(&icon).is_none() {
             return respond(invocation, ENDED, Results::new());
         }
-        let site = if option::<u32>(&options, "launcher_type") == Some(2) {
-            option::<String>(&options, "target")
-                .and_then(|url| glib::Uri::parse(&url, glib::UriFlags::NONE).ok())
-                .and_then(|uri| uri.host())
-                .map(|host| host.to_string())
-                .unwrap_or_default()
-        } else {
-            String::new()
+        let Some(site) = site(&options) else {
+            return respond(invocation, ENDED, Results::new());
         };
         let editable = option::<bool>(&options, "editable_name").unwrap_or(true);
         let request = handle.as_str();

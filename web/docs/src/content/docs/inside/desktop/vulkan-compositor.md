@@ -142,7 +142,7 @@ These protocols are for the shell's own surfaces:
 - `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting. From version 3 it asks the shell to `reopen` apps whose windows a crash took.
 - `kestrel_color_manager_v1` warms every display to a temperature, at once or over a given time, and says each display's colour mode. The newest manager wins, and the displays go back to neutral when it's gone.
 - `kestrel_display_power_v1` turns the displays off and on, and says when they turn on again because of input.
-- `kestrel_input_mode_v1` says whether touch was the last input, from version 3 whether a pen was, whether the computer is a tablet, and whether a keyboard can be typed on.
+- `kestrel_input_mode_v1` reports the pointing device, tablet mode, keyboard availability, direct input displays and automatic rotation. Version 7 also tells Roof which display received a hot corner activation.
 - `kestrel_shortcut_inhibit_prompter_v1` asks the person before an app takes every shortcut.
 - `kestrel_window_recordings_v1` reports every window recording made by a program other than the capture helper, with the app it belongs to, says when each ends, and stops one when asked.
 
@@ -262,6 +262,8 @@ Roof makes a small copy of the wallpaper when it reads the desktop colours. Task
 ### Finding apps and windows
 
 Start searches apps, open windows, settings and actions. It can also show a calculation or conversion as you type. Choosing a web search sends the query to the selected search engine.
+
+Kestrel checks the two exposed upper corners of each display. Entering the outermost two logical pixels starts a one-shot timer. If the pointer stays there for 180 ms, Roof opens Task View on that display. The pointer must move at least 16 logical pixels away before the corner can fire again. The **Hot corners** switch in Settings controls `org.gnome.desktop.interface enable-hot-corners`.
 
 Swipe sideways with three fingers to change workspaces. In scrolling mode three fingers move through columns, and four fingers switch workspaces. Swipe up with four fingers with natural scrolling on to open Task View. Middle-click a window there to close it. With reduced motion, the previews fade into place.
 

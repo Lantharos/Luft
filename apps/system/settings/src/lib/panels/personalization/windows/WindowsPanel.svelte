@@ -3,6 +3,7 @@
 	import Columns from '@luft/symbols/icons/columns-3';
 	import Keyboard from '@luft/symbols/icons/keyboard';
 	import LayoutGrid from '@luft/symbols/icons/layout-grid';
+	import MousePointer from '@luft/symbols/icons/mouse-pointer-2';
 	import { Row, Section, Segmented, Select } from '@luft/ui';
 	import Card from '#lib/components/cards/Card.svelte';
 	import ControlTile from '#lib/components/cards/ControlTile.svelte';
@@ -19,6 +20,7 @@
 
 	const tiling = useSettings<TilingSettings>(KESTREL_SCHEMA, TILING_KEYS);
 	const board = useSettings<{ board: boolean }>(KESTREL_SCHEMA, ['board']);
+	const desktop = useSettings<{ 'enable-hot-corners': boolean }>('org.gnome.desktop.interface', ['enable-hot-corners']);
 	const wallpaper = currentWallpaper();
 
 	let mode = $derived(tiling.values['window-tiling'] ?? 'off');
@@ -66,6 +68,14 @@
 		span={6}
 		checked={board.values.board ?? true}
 		onchange={(on) => board.set('board', on)}
+	/>
+	<ToggleTile
+		title={t('settings-hot-corners')}
+		description={t('settings-hot-corners-description')}
+		icon={MousePointer}
+		span={6}
+		checked={desktop.values['enable-hot-corners'] ?? true}
+		onchange={(on) => desktop.set('enable-hot-corners', on)}
 	/>
 </Dash>
 

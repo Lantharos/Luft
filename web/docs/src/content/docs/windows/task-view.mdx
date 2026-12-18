@@ -8,22 +8,27 @@ asks:
   - mission control
   - expose
   - task view
+  - hot corners
   - { ask: alt tab, to: switching-with-alttab }
   - { ask: switch windows, to: switching-with-alttab }
 ---
 
 import Shot from '../../../components/Shot.astro';
 
-Press <kbd>Super</kbd>+<kbd>Tab</kbd>, or swipe down with four fingers, to see every window on the current workspace laid out side by side, with your workspaces along the bottom.
+Pause the pointer in either top corner, press <kbd>Super</kbd>+<kbd>Tab</kbd>, or swipe vertically with four fingers to see all the windows on the current workspace side by side.
 
 <Shot name="task-view" alt="All windows, with the workspaces along the bottom" />
 
 - **Click a window** to switch to it. Middle-click it, press <kbd>Delete</kbd>, or use its close button to close it.
-- **Click a workspace** at the bottom to switch to it. Each one is a live picture, boards included.
+- **Click a workspace** at the bottom to switch to it.
 - **Drag a window onto a workspace** to move it there.
 - **Click the background**, press <kbd>Esc</kbd>, or swipe up with four fingers to go back.
 
-It opens on the display the pointer is on.
+## Hot corners
+
+The overview opens on the display where you paused. Corners that lead to another display stay inactive so you can move between screens. Hot corners also stay inactive while you drag or use a full-screen app on that display.
+
+To turn them off, open **Settings → App windows** and switch off **Hot corners**.
 
 ## Switching with Alt+Tab
 

@@ -26,6 +26,6 @@ On Rina, controls can bend the glass too. `set_lenses` gives up to 16 rectangles
 
 A panel can stretch out of its anchor as it opens. In [Adler](/build/adler/#windows-and-surfaces), use a fluid popup with a positive gap.
 
-With the Wayland protocol, use one Rina pane and leave space inside the surface between the pane and its anchor. Call `set_drop` with the edge facing the anchor, the centre along that edge in surface coordinates, the width along it and the depth out to the anchor. Progress runs from 0 to 1000 as the panel opens. Send the geometry with the blur region on each commit. Set the width to zero to clear the drop.
+With the Wayland protocol, use one Rina pane and leave space inside the surface between the pane and its anchor. Call `set_drop` with the edge facing the anchor, the centre along that edge in surface coordinates, the width along it and the depth out to the anchor. Progress runs from 0 to 1000 as the panel opens. To close a fully open panel, send −1000 through 0 so the drop starts at the panel and flows back into its anchor. Keep the same sign when reversing a partial motion. Send the geometry with the blur region on each commit. Set the width to zero to clear the drop.
 
 How each material is drawn, and what it costs, is in [The compositor](/inside/desktop/compositor/#glass).

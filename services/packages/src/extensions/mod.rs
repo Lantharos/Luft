@@ -1,7 +1,8 @@
 use std::fs::{self, File, Permissions};
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard};
 
 use anyhow::{Context, Result, anyhow, bail};
 use luft_store_seal::{Expiry, Keys, Listed, STORE_KEYS, Seal, Stamp, listed};
@@ -40,7 +41,17 @@ fn checked(id: &str) -> Result<&str> {
     }
 }
 
-fn digest(archive: &mut File) -> Result<(u64, String)> {
+static MUTATION: Mutex<()> = Mutex::new(());
+
+pub(super) fn lock() -> MutexGuard<'static, ()> {
+    MUTATION.lock().unwrap_or_else(|error| error.into_inner())
+}
+
+fn copy_and_digest(archive: &mut File) -> Result<(File, u64, String)> {
+    if !archive.metadata()?.is_file() {
+        bail!("The extension archive must be a regular file");
+    }
+    let mut private = tempfile::tempfile()?;
     let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; 256 * 1024];
     let mut size = 0u64;
@@ -49,23 +60,34 @@ fn digest(archive: &mut File) -> Result<(u64, String)> {
         if read == 0 {
             break;
         }
+        size = size
+            .checked_add(read as u64)
+            .ok_or_else(|| anyhow!("The extension archive is too large"))?;
+        if size > RULES.max_bytes {
+            bail!("The extension archive is too large");
+        }
         hasher.update(&buffer[..read]);
-        size += read as u64;
+        private.write_all(&buffer[..read])?;
     }
-    archive.seek(SeekFrom::Start(0))?;
+    private.seek(SeekFrom::Start(0))?;
     let sha256 = hasher
         .finalize()
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect();
-    Ok((size, sha256))
+    Ok((private, size, sha256))
 }
 
 /// Checks that schelf.store signed `listing` with keys its root vouches for,
 /// that it's a listing of `id`, its own or one for an invited channel, that it
 /// still counts, and that `archive` is a release of `id` it lists, which says
 /// whether it approved the release to run inside the shell.
-fn release(id: &str, listing: &Signed, keys: &Signed, archive: &mut File) -> Result<Listed> {
+fn release(
+    id: &str,
+    listing: &Signed,
+    keys: &Signed,
+    archive: &mut File,
+) -> Result<(Listed, File)> {
     Stamp::read(&keys.body, STORE_KEYS, Expiry::WhenGiven)
         .and_then(|stamp| stamp.current())
         .map_err(untrusted)?;
@@ -79,8 +101,9 @@ fn release(id: &str, listing: &Signed, keys: &Signed, archive: &mut File) -> Res
     Stamp::listing(&listing.body, id)
         .and_then(|stamp| stamp.current())
         .map_err(untrusted)?;
-    let (size, sha256) = digest(archive)?;
-    listed(&listing.body, id, size, &sha256).map_err(untrusted)
+    let (private, size, sha256) = copy_and_digest(archive)?;
+    let listed = listed(&listing.body, id, size, &sha256).map_err(untrusted)?;
+    Ok((listed, private))
 }
 
 /// Leaves only folders, files and links inside the folder, none of them
@@ -165,13 +188,16 @@ pub fn install(
     mut archive: File,
 ) -> Result<()> {
     let id = checked(id)?;
-    let listed = release(id, listing, keys, &mut archive)?;
-    Store::system().place(uid, id, &listed, archive)
+    let (listed, private) = release(id, listing, keys, &mut archive)?;
+    let _held = lock();
+    Store::system().place(uid, id, &listed, private)
 }
 
 /// Removes an extension from the store's folders of the account.
 pub fn remove(uid: u32, id: &str) -> Result<()> {
-    Store::system().remove(uid, checked(id)?)
+    let id = checked(id)?;
+    let _held = lock();
+    Store::system().remove(uid, id)
 }
 
 mod store;

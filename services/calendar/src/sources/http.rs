@@ -70,6 +70,13 @@ fn agent() -> &'static ureq::Agent {
     &AGENT
 }
 
+fn is_loopback(url: &Url) -> bool {
+    matches!(
+        url.host_str(),
+        Some("localhost" | "127.0.0.1" | "[::1]" | "::1")
+    )
+}
+
 /// Sends a request, following redirects with the same method and body, as
 /// CalDAV servers expect.
 pub fn send(
@@ -80,10 +87,13 @@ pub fn send(
     body: Option<&str>,
 ) -> Result<Answer> {
     let method = Method::from_bytes(method.as_bytes())?;
+    let initial_origin = url.origin();
     let mut url = url.clone();
     for _ in 0..=MOST_REDIRECTS {
         let mut request = Request::builder().method(method.clone()).uri(url.as_str());
-        if let Some(header) = auth.header() {
+        if url.origin() == initial_origin
+            && let Some(header) = auth.header()
+        {
             request = request.header("Authorization", header);
         }
         for (name, value) in headers {
@@ -111,7 +121,9 @@ pub fn send(
             let location = header("location")
                 .context("The server sent the request elsewhere without saying where")?;
             let next = url.join(&location)?;
-            if next.scheme() != url.scheme() && next.scheme() != "https" {
+            let allowed_http =
+                next.scheme() == "http" && url.scheme() == "http" && is_loopback(&next);
+            if next.scheme() != "https" && !allowed_http {
                 bail!("The server sent the request to an unprotected address");
             }
             url = next;

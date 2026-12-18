@@ -1,4 +1,6 @@
-use std::path::PathBuf;
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 
 use luft_app::{Appearance, Events};
 use serde::Serialize;
@@ -18,6 +20,7 @@ pub struct MailmanState {
     pub engine: Engine,
     pub credentials: Credentials,
     pub notifier: Notifier,
+    allowed_files: Arc<Mutex<HashSet<PathBuf>>>,
 }
 
 #[derive(Serialize, Type)]
@@ -59,7 +62,35 @@ impl MailmanState {
             store,
             credentials,
             notifier,
+            allowed_files: Arc::default(),
         }
+    }
+
+    pub fn allow_file(&self, path: &Path) {
+        if let Ok(canonical) = std::fs::canonicalize(path) {
+            self.allowed_files
+                .lock()
+                .expect("never poisoned")
+                .insert(canonical);
+        }
+    }
+
+    pub fn is_file_allowed(&self, path: &Path) -> bool {
+        let Ok(canonical) = std::fs::canonicalize(path) else {
+            return false;
+        };
+        if !canonical.is_file() {
+            return false;
+        }
+        if let Ok(composing) = std::fs::canonicalize(cache::composing())
+            && canonical.starts_with(&composing)
+        {
+            return true;
+        }
+        self.allowed_files
+            .lock()
+            .expect("never poisoned")
+            .contains(&canonical)
     }
 
     pub fn start(&self) {

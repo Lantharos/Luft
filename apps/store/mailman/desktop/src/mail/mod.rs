@@ -4,4 +4,4 @@ pub mod envelope;
 pub mod images;
 mod plain;
 pub mod render;
-mod sanitize;
+pub mod sanitize;

@@ -32,7 +32,7 @@ pub fn on_system(packages: &[&str]) -> HashSet<String> {
         return HashSet::new();
     }
     Command::new("rpm")
-        .args(["--query", "--queryformat", "%{NAME}\n"])
+        .args(["--query", "--queryformat", "%{NAME}\n", "--"])
         .args(packages)
         .stderr(Stdio::null())
         .output()

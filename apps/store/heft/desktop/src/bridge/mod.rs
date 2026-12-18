@@ -1,4 +1,4 @@
-mod files;
+pub(crate) mod files;
 mod hand;
 mod params;
 
@@ -61,7 +61,10 @@ async fn choose(
         multiple: true,
         ..FileChooser::default()
     };
-    Ok(paths(chooser.open().await?))
+    Ok(paths(chooser.open().await?)
+        .into_iter()
+        .inspect(|path| files::allow_read(std::path::Path::new(path)))
+        .collect())
 }
 
 async fn choose_save(request: ChooseSave) -> Result<Option<String>, String> {
@@ -81,6 +84,7 @@ async fn choose_save(request: ChooseSave) -> Result<Option<String>, String> {
         .save()
         .await?
         .and_then(|uri| uri_path(&uri))
+        .inspect(|path| files::allow_write(path))
         .map(|path| path.to_string_lossy().into_owned()))
 }
 
@@ -104,7 +108,11 @@ pub fn register(window: SabineWindow) -> SabineWindow {
         disk::rename(&library::resolve(&from)?, &library::resolve(&to)?)
     })
     .command("import_file", |Import { source, to }| {
-        disk::copy_in(std::path::Path::new(&source), &library::resolve(&to)?)
+        let source = std::path::Path::new(&source);
+        if !files::is_read_allowed(source) {
+            return Err("That file wasn't chosen to be imported".to_owned());
+        }
+        disk::copy_in(source, &library::resolve(&to)?)
     })
     .command("trash_put", |Path { path }| trash::put(&path))
     .command("trash_list", |Empty {}| trash::list())

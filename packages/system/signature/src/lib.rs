@@ -26,6 +26,15 @@ pub struct SecretKey {
     ml_dsa: PqdsaKeyPair,
 }
 
+impl Drop for SecretKey {
+    fn drop(&mut self) {
+        for byte in &mut self.seed {
+            unsafe { std::ptr::write_volatile(byte, 0) };
+        }
+        std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
 impl SecretKey {
     pub fn generate() -> Self {
         let mut seed = [0; SEED];

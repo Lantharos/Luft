@@ -47,17 +47,17 @@ if [[ -n "${LUFT_SECUREBOOT_NEXT_KEY:-}" ]]; then
   )
 fi
 
-installed_digest() {
+installed_digest() (
   local work
   work="$(mktemp -d "${TMPDIR:-/var/tmp}/luft-seal.XXXXXX")"
+  trap 'podman unshare rm -rf "$work"' EXIT
   podman save --quiet --format oci-archive --output "$work/sealed.tar" "$sealed"
   podman run --rm --security-opt label=disable --network none --volume "$work:/work" "$sealed" sh -c '
     bootc internals cfs --repo /work/repo init --insecure >/dev/null
     bootc internals cfs --repo /work/repo --insecure oci pull oci-archive:/work/sealed.tar sealed >/dev/null
     bootc internals cfs --repo /work/repo --insecure oci compute-id --bootable sealed
   '
-  podman unshare rm -rf "$work"
-}
+)
 
 named_digest() {
   podman run --rm --network none "$sealed" \

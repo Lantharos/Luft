@@ -192,11 +192,12 @@ save() {
 
 open_medium() {
     if mountpoint --quiet "$host"; then
-        mount -o remount,rw "$host" && mount -o remount,bind,rw "$medium" || return
-        trap 'mount -o remount,bind,ro "$medium"' EXIT
+        mount -o remount,rw "$host" || return
+        trap 'mount -o remount,bind,ro "$medium" 2>/dev/null; mount -o remount,ro "$host" 2>/dev/null' EXIT
+        mount -o remount,bind,rw "$medium" || return
     else
         mount -o remount,rw "$medium" || return
-        trap 'mount -o remount,ro "$medium"' EXIT
+        trap 'mount -o remount,ro "$medium" 2>/dev/null' EXIT
     fi
 }
 

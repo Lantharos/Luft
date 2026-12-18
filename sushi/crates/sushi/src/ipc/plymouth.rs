@@ -8,6 +8,8 @@ use rustix::net::sockopt::socket_peercred;
 
 const SOCKET: &str = "/org/freedesktop/plymouthd";
 const WITH_ARGUMENT: u8 = 2;
+const MAX_CONNECTIONS: usize = 32;
+const MAX_BUFFER: usize = 4096;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Request {
@@ -112,7 +114,6 @@ struct Connection {
     client: Client,
     stream: UnixStream,
     received: Vec<u8>,
-    from_root: bool,
 }
 
 impl Connection {
@@ -121,7 +122,12 @@ impl Connection {
         let open = loop {
             match self.stream.read(&mut buffer) {
                 Ok(0) => break false,
-                Ok(length) => self.received.extend_from_slice(&buffer[..length]),
+                Ok(length) => {
+                    if self.received.len() + length > MAX_BUFFER {
+                        return (Vec::new(), false);
+                    }
+                    self.received.extend_from_slice(&buffer[..length]);
+                }
                 Err(error) if error.kind() == io::ErrorKind::WouldBlock => break true,
                 Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
                 Err(_) => break false,
@@ -170,16 +176,20 @@ impl Server {
     }
 
     fn accept(&mut self) {
-        while let Ok((stream, _)) = self.listener.accept() {
+        while let Ok((mut stream, _)) = self.listener.accept() {
             if stream.set_nonblocking(true).is_err() {
                 continue;
             }
-            let from_root = socket_peercred(&stream).is_ok_and(|peer| peer.uid.is_root());
+            if !socket_peercred(&stream).is_ok_and(|peer| peer.uid.is_root())
+                || self.connections.len() >= MAX_CONNECTIONS
+            {
+                let _ = stream.write_all(&[Response::Nak.byte()]);
+                continue;
+            }
             self.connections.push(Connection {
                 client: Client(self.next),
                 stream,
                 received: Vec::new(),
-                from_root,
             });
             self.next += 1;
         }
@@ -191,11 +201,7 @@ impl Server {
         self.connections.retain_mut(|connection| {
             let (requests, open) = connection.read();
             for request in requests {
-                if connection.from_root {
-                    received.push((connection.client, request));
-                } else {
-                    let _ = connection.stream.write_all(&[Response::Nak.byte()]);
-                }
+                received.push((connection.client, request));
             }
             open
         });

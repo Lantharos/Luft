@@ -2,6 +2,11 @@ import { appendFile, readFile, replaceFile, WriteQueue } from '#lib/bridge/files
 import { crc32, readStroke, strokeSize, writeStroke } from '#lib/ink/codec.js';
 import type { Stroke } from '#lib/ink/stroke.js';
 import { PageDocument, type Change } from './document';
+import { cleanHtml, type PageObject } from './objects';
+
+function sanitizeObjects(objects: PageObject[]): PageObject[] {
+	return objects.map((object) => (object.html !== undefined ? { ...object, html: cleanHtml(object.html) } : object));
+}
 
 const MAGIC = 0x54464548;
 const FORMAT = 1;
@@ -73,7 +78,7 @@ function replayJournal(document: PageDocument, bytes: Uint8Array) {
 			document.replay(removed, added);
 		} else if (view.getUint8(at + 8) === OP_OBJECTS) {
 			const { put, drop } = JSON.parse(decoder.decode(bytes.subarray(at + 9, end)));
-			document.replayObjects(put, drop);
+			document.replayObjects(sanitizeObjects(put), drop);
 		}
 		at = end;
 	}
@@ -107,7 +112,8 @@ function readPage(document: PageDocument, bytes: Uint8Array) {
 		at = next;
 	}
 	document.replay([], strokes);
-	if (at + 4 <= bytes.length) document.replayObjects(JSON.parse(decoder.decode(bytes.subarray(at + 4, at + 4 + view.getUint32(at, true)))), []);
+	if (at + 4 <= bytes.length)
+		document.replayObjects(sanitizeObjects(JSON.parse(decoder.decode(bytes.subarray(at + 4, at + 4 + view.getUint32(at, true))))), []);
 }
 
 export class PageStore {

@@ -72,9 +72,13 @@ impl PublicKey {
 
 /// Whether the authority whose certificate `authority` holds, in PEM, issued `certificate`.
 pub fn issued_by(certificate: &[u8], authority: &str) -> bool {
+    let now = std::time::SystemTime::now();
     matches!(
         (chain::parse(certificate), chain::parse_pem(authority)),
-        (Some(certificate), Some(authority)) if chain::signed_by(&certificate, &authority)
+        (Some(certificate), Some(authority))
+            if chain::current(&certificate, now)
+                && chain::current(&authority, now)
+                && chain::signed_by(&certificate, &authority)
     )
 }
 

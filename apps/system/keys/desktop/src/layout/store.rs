@@ -107,16 +107,31 @@ fn rekey(draft: &mut Draft) -> Result<(), String> {
     Ok(())
 }
 
+fn valid_id(id: &str) -> Result<(), String> {
+    if id.is_empty()
+        || id.starts_with('.')
+        || !id
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'+' | b'.'))
+    {
+        return Err(t!(L10N, "keys-layout-invalid"));
+    }
+    Ok(())
+}
+
 pub fn list() -> Vec<LayoutEntry> {
     let mut entries: Vec<LayoutEntry> = registry::user()
         .into_iter()
-        .filter(|entry| paths::user_symbols().join(&entry.id).is_file())
+        .filter(|entry| {
+            valid_id(&entry.id).is_ok() && paths::user_symbols().join(&entry.id).is_file()
+        })
         .collect();
     entries.sort_by_cached_key(|entry| entry.name.to_lowercase());
     entries
 }
 
 pub fn open(id: &str) -> Result<Layout, String> {
+    valid_id(id)?;
     let entry = list()
         .into_iter()
         .find(|entry| entry.id == id)
@@ -142,6 +157,7 @@ pub fn open(id: &str) -> Result<Layout, String> {
 }
 
 pub fn view(id: &str) -> Result<Viewed, String> {
+    valid_id(id)?;
     if list().iter().any(|entry| entry.id == id) {
         return open(id).map(|layout| Viewed {
             layout,
@@ -225,6 +241,7 @@ pub fn create(mut draft: Draft, reloader: &Reloader) -> Result<Layout, String> {
 }
 
 pub fn save(layout: &Layout, reloader: &Reloader) -> Result<(), String> {
+    valid_id(&layout.id)?;
     let text = symbols::write(layout);
     compile::symbols(&text)?;
     files::replace(&paths::user_symbols().join(&layout.id), text.as_bytes())
@@ -253,6 +270,7 @@ pub fn save(layout: &Layout, reloader: &Reloader) -> Result<(), String> {
 }
 
 pub fn remove(id: &str, reloader: &Reloader) -> Result<(), String> {
+    valid_id(id)?;
     sources::remove("xkb", id)?;
     let entries: Vec<LayoutEntry> = registry::user()
         .into_iter()

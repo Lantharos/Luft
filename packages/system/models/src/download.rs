@@ -281,9 +281,14 @@ fn fetch(
             if read == 0 {
                 break;
             }
+            received = received.saturating_add(read as u64);
+            if received > file.size {
+                drop(output);
+                let _ = fs::remove_file(&part);
+                bail!("{} was larger than expected", file.name);
+            }
             output.write_all(&buffer[..read])?;
             hasher.update(&buffer[..read]);
-            received += read as u64;
             report(received);
         }
         output.sync_all()?;

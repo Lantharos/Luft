@@ -193,7 +193,9 @@ pub(super) async fn snapshot(
     name: String,
 ) -> Result<String, Error> {
     let _held = service.idle.hold();
-    caller::of(connection, header).await?;
+    service
+        .allowed(connection, header, &id, Action::Change, "")
+        .await?;
     Ok(saving::snapshot(&service.hub, &id, &name).await?)
 }
 

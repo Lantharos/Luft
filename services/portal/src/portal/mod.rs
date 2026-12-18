@@ -42,10 +42,24 @@ pub fn register(
     let interface = node
         .lookup_interface(name)
         .ok_or_else(|| anyhow::anyhow!("the {name} interface is missing"))?;
+    let bus = connection.clone();
+    let call = std::rc::Rc::new(call);
     Ok(connection
         .register_object(PATH, &interface)
         .method_call(move |_, _, _, _, method, parameters, invocation| {
-            call(method, parameters, invocation)
+            let bus = bus.clone();
+            let call = call.clone();
+            let method = method.to_owned();
+            gio::glib::MainContext::default().spawn_local(async move {
+                if !trusted(&bus, &invocation).await {
+                    invocation.return_dbus_error(
+                        "org.freedesktop.DBus.Error.AccessDenied",
+                        "Only the desktop portal can call this interface",
+                    );
+                    return;
+                }
+                call(&method, parameters, invocation);
+            });
         })
         .property(move |_, _, _, _, name| {
             let (_, value) = properties

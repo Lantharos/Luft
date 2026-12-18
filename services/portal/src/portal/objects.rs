@@ -57,11 +57,24 @@ impl Exported {
         let interface = node
             .lookup_interface(name)
             .ok_or_else(|| anyhow::anyhow!("the {name} interface is missing"))?;
+        let bus = connection.clone();
+        let closed = std::rc::Rc::new(closed);
         let registration = connection
             .register_object(path, &interface)
             .method_call(move |_, _, _, _, _, _, invocation| {
-                invocation.return_value(None);
-                closed();
+                let bus = bus.clone();
+                let closed = closed.clone();
+                gio::glib::MainContext::default().spawn_local(async move {
+                    if !super::trusted(&bus, &invocation).await {
+                        invocation.return_dbus_error(
+                            "org.freedesktop.DBus.Error.AccessDenied",
+                            "Only the desktop portal can close this object",
+                        );
+                        return;
+                    }
+                    invocation.return_value(None);
+                    closed();
+                });
             })
             .property(|_, _, _, _, _| SESSION_VERSION.to_variant())
             .build()?;

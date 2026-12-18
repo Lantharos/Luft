@@ -58,11 +58,23 @@ impl Notifier {
         let listening = async {
             let notifications = Proxy::new(&self.session, NAME, PATH, NAME).await?;
             let mut invoked = notifications.receive_signal("ActionInvoked").await?;
-            while let Some(signal) = invoked.next().await {
-                let (id, action): (u32, String) = signal.body().deserialize()?;
-                let target = self.targets.lock().expect("never poisoned").remove(&id);
-                if let (OPEN, Some(target)) = (action.as_str(), target) {
-                    open(&target);
+            let mut closed = notifications.receive_signal("NotificationClosed").await?;
+            loop {
+                tokio::select! {
+                    signal = invoked.next() => {
+                        let Some(signal) = signal else { break };
+                        let (id, action): (u32, String) = signal.body().deserialize()?;
+                        let target = self.targets.lock().expect("never poisoned").remove(&id);
+                        if let (OPEN, Some(target)) = (action.as_str(), target) {
+                            open(&target);
+                        }
+                    }
+                    signal = closed.next() => {
+                        let Some(signal) = signal else { break };
+                        if let Ok((id, _)) = signal.body().deserialize::<(u32, u32)>() {
+                            self.targets.lock().expect("never poisoned").remove(&id);
+                        }
+                    }
                 }
             }
             zbus::Result::Ok(())
@@ -74,10 +86,15 @@ impl Notifier {
 }
 
 pub fn open(target: &str) {
-    if let Err(error) = tokio::process::Command::new("gio")
-        .args(["open", target])
-        .spawn()
-    {
-        eprintln!("Couldn't open {target}: {error}");
-    }
+    let target = target.to_owned();
+    tokio::spawn(async move {
+        match tokio::process::Command::new("gio")
+            .args(["open", "--", &target])
+            .status()
+            .await
+        {
+            Ok(_) => {}
+            Err(error) => eprintln!("Couldn't open {target}: {error}"),
+        }
+    });
 }

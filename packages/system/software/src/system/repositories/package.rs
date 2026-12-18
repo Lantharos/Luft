@@ -12,6 +12,8 @@ const CPIO_FIELD: usize = 8;
 const CPIO_FILE_SIZE: usize = 6;
 const CPIO_NAME_SIZE: usize = 11;
 const CPIO_END: &str = "TRAILER!!!";
+const MAX_CPIO_NAME: usize = 4096;
+const MAX_CPIO_TEXT: usize = 1024 * 1024;
 
 fn query(path: &str, format: &str) -> Result<String, String> {
     let output = Command::new("rpm")
@@ -68,7 +70,13 @@ fn entries(archive: &mut impl Read, files: &[&str]) -> Result<Vec<String>, Strin
         };
         let size = field(CPIO_FILE_SIZE)?;
         let name_size = field(CPIO_NAME_SIZE)?;
-        let mut name = vec![0; padded(CPIO_HEADER + name_size) - CPIO_HEADER];
+        if name_size == 0 || name_size > MAX_CPIO_NAME {
+            return Err(unreadable(()));
+        }
+        let header_and_name = CPIO_HEADER
+            .checked_add(name_size)
+            .ok_or_else(|| unreadable(()))?;
+        let mut name = vec![0; padded(header_and_name) - CPIO_HEADER];
         archive.read_exact(&mut name).map_err(unreadable)?;
         let name = String::from_utf8_lossy(&name[..name_size.saturating_sub(1)]);
         if name == CPIO_END {
@@ -79,6 +87,9 @@ fn entries(archive: &mut impl Read, files: &[&str]) -> Result<Vec<String>, Strin
             .position(|file| name.strip_prefix('.') == Some(file))
         {
             Some(wanted) => {
+                if size > MAX_CPIO_TEXT {
+                    return Err(unreadable(()));
+                }
                 let mut text = vec![0; padded(size)];
                 archive.read_exact(&mut text).map_err(unreadable)?;
                 text.truncate(size);
@@ -86,8 +97,10 @@ fn entries(archive: &mut impl Read, files: &[&str]) -> Result<Vec<String>, Strin
                     Some(String::from_utf8(text).map_err(|_| format!("{name} isn't text."))?);
             }
             None => {
-                io::copy(&mut archive.take(padded(size) as u64), &mut io::sink())
-                    .map_err(unreadable)?;
+                let skip = (size as u64)
+                    .checked_next_multiple_of(4)
+                    .ok_or_else(|| unreadable(()))?;
+                io::copy(&mut archive.take(skip), &mut io::sink()).map_err(unreadable)?;
             }
         }
     }

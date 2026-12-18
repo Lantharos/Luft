@@ -33,16 +33,43 @@ pub struct Opened {
     assets: Vec<AssetFile>,
 }
 
-fn read_entry(archive: &mut ZipArchive<File>, index: usize) -> Result<(String, Vec<u8>), String> {
-    let mut entry = archive.by_index(index).map_err(failed)?;
-    let mut data = Vec::with_capacity(entry.size() as usize);
-    entry.read_to_end(&mut data).map_err(failed)?;
-    Ok((entry.name().map_err(failed)?.into_owned(), data))
+const MAX_ENTRIES: usize = 2048;
+const MAX_ENTRY_BYTES: u64 = 64 * 1024 * 1024;
+const MAX_TOTAL_BYTES: u64 = 256 * 1024 * 1024;
+
+fn read_bounded(reader: impl Read, declared: u64, limit: u64) -> Result<Vec<u8>, String> {
+    let mut data = Vec::with_capacity(declared.min(limit).min(1024 * 1024) as usize);
+    reader
+        .take(limit.saturating_add(1))
+        .read_to_end(&mut data)
+        .map_err(failed)?;
+    if data.len() as u64 > limit {
+        return Err(t!(L10N, "easel-error-not-document"));
+    }
+    Ok(data)
+}
+
+fn read_entry(
+    archive: &mut ZipArchive<File>,
+    index: usize,
+    remaining: &mut u64,
+) -> Result<(String, Vec<u8>), String> {
+    let entry = archive.by_index(index).map_err(failed)?;
+    let name = entry.name().map_err(failed)?.into_owned();
+    let declared = entry.size();
+    let limit = MAX_ENTRY_BYTES.min(*remaining);
+    let data = read_bounded(entry, declared, limit)?;
+    *remaining = remaining.saturating_sub(data.len() as u64);
+    Ok((name, data))
 }
 
 fn archive(path: &Path) -> Result<ZipArchive<File>, String> {
     let mut archive = ZipArchive::new(File::open(path).map_err(failed)?).map_err(failed)?;
-    let (_, mime) = read_entry(&mut archive, 0)?;
+    if archive.is_empty() || archive.len() > MAX_ENTRIES {
+        return Err(t!(L10N, "easel-error-not-document"));
+    }
+    let mut budget = MIME.len() as u64;
+    let (_, mime) = read_entry(&mut archive, 0, &mut budget)?;
     if mime != MIME.as_bytes() {
         return Err(t!(L10N, "easel-error-not-document"));
     }
@@ -64,8 +91,9 @@ pub fn open(path: &Path) -> Result<Opened, String> {
     let mut document = Value::Null;
     let mut layers = Vec::new();
     let mut assets = Vec::new();
+    let mut remaining = MAX_TOTAL_BYTES;
     for index in 1..archive.len() {
-        let (name, data) = read_entry(&mut archive, index)?;
+        let (name, data) = read_entry(&mut archive, index, &mut remaining)?;
         if name == DOCUMENT {
             document = serde_json::from_slice(&data).map_err(failed)?;
         } else if let Some((layer, mask)) = grid_name(&name) {
@@ -97,9 +125,9 @@ pub fn open(path: &Path) -> Result<Opened, String> {
 
 pub fn preview(path: &Path) -> Result<String, String> {
     let mut archive = archive(path)?;
-    let mut entry = archive.by_name(PREVIEW).map_err(failed)?;
-    let mut data = Vec::new();
-    entry.read_to_end(&mut data).map_err(failed)?;
+    let entry = archive.by_name(PREVIEW).map_err(failed)?;
+    let declared = entry.size();
+    let data = read_bounded(entry, declared, MAX_ENTRY_BYTES)?;
     let file = cache_file("preview.png")?;
     fs::write(&file, data).map_err(failed)?;
     Ok(file.to_string_lossy().into_owned())

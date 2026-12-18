@@ -1,3 +1,6 @@
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, ToSocketAddrs};
+use std::path::Path;
+
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use luft_app::{block_on, portal};
@@ -8,7 +11,7 @@ use specta::Type;
 use crate::l10n::L10N;
 use crate::mail::compose::{self, Draft, Sender};
 use crate::mail::envelope::{Address, Recipients};
-use crate::mail::render;
+use crate::mail::{render, sanitize};
 use crate::protocols::net;
 use crate::state::MailmanState;
 use crate::store::{Identity, Outgoing, Role, now};
@@ -94,10 +97,75 @@ fn sender(state: &MailmanState, draft: &Draft) -> Result<Sender, String> {
     })
 }
 
+fn check_attachments(state: &MailmanState, draft: &Draft) -> Result<(), String> {
+    for attached in &draft.attachments {
+        if !state.is_file_allowed(Path::new(&attached.path)) {
+            return Err(format!(
+                "{} isn't an attachment you picked for this message.",
+                attached.name
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn public_ipv4(ip: Ipv4Addr) -> bool {
+    let octets = ip.octets();
+    !(ip.is_private()
+        || ip.is_loopback()
+        || ip.is_link_local()
+        || ip.is_broadcast()
+        || ip.is_documentation()
+        || ip.is_unspecified()
+        || ip.is_multicast()
+        || (octets[0] == 100 && (octets[1] & 0b1100_0000) == 64)
+        || (octets[0] == 192 && octets[1] == 0 && octets[2] == 0)
+        || (octets[0] == 198 && (octets[1] == 18 || octets[1] == 19))
+        || octets[0] >= 240)
+}
+
+fn public_ipv6(ip: Ipv6Addr) -> bool {
+    if let Some(v4) = ip.to_ipv4_mapped() {
+        return public_ipv4(v4);
+    }
+    let segments = ip.segments();
+    !(ip.is_loopback()
+        || ip.is_unspecified()
+        || ip.is_multicast()
+        || (segments[0] & 0xfe00) == 0xfc00
+        || (segments[0] & 0xffc0) == 0xfe80
+        || (segments[0] == 0x2001 && segments[1] == 0x0db8))
+}
+
+fn check_public_https(raw: &str) -> Result<url::Url, String> {
+    let parsed = url::Url::parse(raw).map_err(|error| error.to_string())?;
+    if parsed.scheme() != "https" || !parsed.username().is_empty() || parsed.password().is_some() {
+        return Err("One-click unsubscribe requires an HTTPS address.".into());
+    }
+    let host = parsed
+        .host_str()
+        .ok_or_else(|| "The unsubscribe address has no host.".to_owned())?;
+    let port = parsed.port_or_known_default().unwrap_or(443);
+    let addrs: Vec<_> = (host, port)
+        .to_socket_addrs()
+        .map_err(|error| error.to_string())?
+        .collect();
+    if addrs.is_empty()
+        || !addrs.iter().all(|addr| match addr.ip() {
+            IpAddr::V4(v4) => public_ipv4(v4),
+            IpAddr::V6(v6) => public_ipv6(v6),
+        })
+    {
+        return Err("The unsubscribe address points to a local or private network.".into());
+    }
+    Ok(parsed)
+}
+
 pub fn send(state: &MailmanState, draft: Draft) -> Result<Queued, String> {
     if draft.to.is_empty() && draft.cc.is_empty() && draft.bcc.is_empty() {
         return Err(t!(L10N, "mailman-error-no-recipients"));
     }
+    check_attachments(state, &draft)?;
     let sender = sender(state, &draft)?;
     let built = compose::build(&draft, &sender)?;
     let send_at = draft
@@ -139,6 +207,7 @@ pub fn cancel(state: &MailmanState, id: i64) -> Result<Option<Draft>, String> {
 }
 
 pub fn save_draft(state: &MailmanState, draft: Draft, replaces: Option<i64>) -> Result<(), String> {
+    check_attachments(state, &draft)?;
     let built = compose::build(&draft, &sender(state, &draft)?)?;
     let drafts = state
         .store
@@ -181,7 +250,7 @@ pub fn reopen(state: &MailmanState, id: i64) -> Result<ReopenedDraft, String> {
     let parsed = render::parse(&raw).ok_or_else(|| t!(L10N, "mailman-error-draft-unreadable"))?;
     let html = parsed
         .body_html(0)
-        .map(|html| html.into_owned())
+        .map(|html| sanitize::clean_editor(&html))
         .unwrap_or_default();
     let text = parsed
         .body_text(0)
@@ -210,8 +279,9 @@ pub fn unsubscribe(
         .unsubscribe
         .ok_or_else(|| t!(L10N, "mailman-error-no-unsubscribe"))?;
     if let (true, Some(url)) = (unsubscribe.one_click, &unsubscribe.http) {
+        let verified = check_public_https(url)?;
         net::http()
-            .post(url)
+            .post(verified.as_str())
             .content_type("application/x-www-form-urlencoded")
             .send("List-Unsubscribe=One-Click")
             .map_err(|error| {

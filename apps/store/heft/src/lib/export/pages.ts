@@ -4,7 +4,7 @@ import { traceStroke, type PathSink } from '#lib/ink/geometry.js';
 import { library } from '#lib/library/library.svelte.js';
 import { pageSize, paperOf, type PageEntry } from '#lib/library/model.js';
 import type { OpenNotebook } from '#lib/library/notebook.svelte.js';
-import { WHOLE, type Crop, type PageObject } from '#lib/page/objects.js';
+import { cleanHtml, WHOLE, type Crop, type PageObject } from '#lib/page/objects.js';
 import { LOOKS, ruling } from '#lib/paper/templates.js';
 import { pdfImage } from '#lib/pdf/render.js';
 import { sourcePath } from '#lib/pdf/sources.js';
@@ -78,17 +78,18 @@ async function jpeg(canvas: HTMLCanvasElement): Promise<Raster> {
 }
 
 export async function textCanvas(object: PageObject, dark: boolean): Promise<HTMLCanvasElement> {
+	const safe = cleanHtml(object.html ?? '');
 	const ruled = object.line !== undefined;
 	const style = `width: ${object.width}px;${ruled ? ` --line: ${object.line}px; --size: ${object.size}px;` : ''}`;
 	const box = (html: string) => `<div class="${dark ? 'dark' : ''}"><div class="text-box${ruled ? ' ruled' : ''}" style="${style}">${html}</div></div>`;
 	const measure = document.createElement('div');
 	measure.style.cssText = 'position: fixed; left: -10000px; top: 0;';
-	measure.innerHTML = box(object.html ?? '');
+	measure.innerHTML = box(safe);
 	document.body.append(measure);
 	const shown = measure.querySelector<HTMLElement>('.text-box')!;
 	const [width, height] = [Math.ceil(shown.offsetWidth), Math.ceil(Math.max(object.height, shown.offsetHeight))];
 	measure.remove();
-	const html = new XMLSerializer().serializeToString(new DOMParser().parseFromString(object.html ?? '', 'text/html').body).replace(/^<body[^>]*>|<\/body>$/g, '');
+	const html = new XMLSerializer().serializeToString(new DOMParser().parseFromString(safe, 'text/html').body).replace(/^<body[^>]*>|<\/body>$/g, '');
 	const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family: ${getComputedStyle(document.body).fontFamily.replaceAll('"', "'")}; width: ${width}px;"><style>${TEXT_BOX}.text-box { position: static; }</style>${box(html)}</div></foreignObject></svg>`;
 	const image = new Image();
 	image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;

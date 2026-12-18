@@ -19,8 +19,24 @@
 	);
 
 	$effect(() => {
-		const timer = setInterval(() => (now = new Date()), CLOCK_TICK);
-		return () => clearInterval(timer);
+		let timer: ReturnType<typeof setInterval> | null = null;
+		const stop = () => {
+			if (timer === null) return;
+			clearInterval(timer);
+			timer = null;
+		};
+		const start = () => {
+			if (document.hidden || timer !== null) return;
+			now = new Date();
+			timer = setInterval(() => (now = new Date()), CLOCK_TICK);
+		};
+		const onVisibility = () => (document.hidden ? stop() : start());
+		start();
+		document.addEventListener('visibilitychange', onVisibility);
+		return () => {
+			stop();
+			document.removeEventListener('visibilitychange', onVisibility);
+		};
 	});
 </script>
 

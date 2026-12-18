@@ -10,6 +10,7 @@
 	let workspace = $derived(app.workspace);
 
 	const RENDER_DELAY_MS = 120;
+	const MAX_HIGHLIGHT_CACHE = 256;
 	const WEB_LINK = /^(https?:|mailto:)/i;
 
 	let html = $state('');
@@ -23,12 +24,17 @@
 		const document = workspace.active;
 		if (!document) return;
 		const remoteImages = showingRemote.has(document.id);
+		let cancelled = false;
 		const timer = setTimeout(async () => {
 			const rendered = await renderMarkdown(workspace.editor.state(document).doc.toString(), document.path, remoteImages);
+			if (cancelled) return;
 			html = rendered.html;
 			heldBack = rendered.heldBack;
 		}, html ? RENDER_DELAY_MS : 0);
-		return () => clearTimeout(timer);
+		return () => {
+			cancelled = true;
+			clearTimeout(timer);
+		};
 	});
 
 	$effect(() => {
@@ -39,9 +45,19 @@
 	$effect(() => {
 		const scroller = workspace.editor.view?.scrollDOM;
 		if (!scroller) return;
-		const follow = () => requestAnimationFrame(syncScroll);
+		let frame = 0;
+		const follow = () => {
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				syncScroll();
+			});
+		};
 		scroller.addEventListener('scroll', follow, { passive: true });
-		return () => scroller.removeEventListener('scroll', follow);
+		return () => {
+			if (frame) cancelAnimationFrame(frame);
+			scroller.removeEventListener('scroll', follow);
+		};
 	});
 
 	async function paint(block: HTMLElement) {
@@ -49,8 +65,18 @@
 		const code = block.textContent ?? '';
 		if (!language) return;
 		const key = `${language}\n${code}`;
-		const cached = highlighted.get(key) ?? (await highlight(code, language));
-		highlighted.set(key, cached);
+		let cached = highlighted.get(key);
+		if (cached === undefined) {
+			cached = await highlight(code, language);
+			if (highlighted.size >= MAX_HIGHLIGHT_CACHE) {
+				const oldest = highlighted.keys().next().value;
+				if (oldest !== undefined) highlighted.delete(oldest);
+			}
+			highlighted.set(key, cached);
+		} else {
+			highlighted.delete(key);
+			highlighted.set(key, cached);
+		}
 		if (block.isConnected) block.firstElementChild!.innerHTML = cached;
 	}
 

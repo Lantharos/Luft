@@ -72,7 +72,10 @@ impl Jobs {
         };
         let mut single = job.options.clone();
         single.insert("copies".into(), 1_i32.to_variant());
-        for _ in 0..option::<i32>(&job.options, "copies").unwrap_or(1) {
+        let copies = option::<i32>(&job.options, "copies")
+            .unwrap_or(1)
+            .clamp(1, 100);
+        for _ in 0..copies {
             let printed = self.both_sides(handle, &kept, job, &single).await;
             if printed != SUCCESS {
                 return printed;
@@ -150,9 +153,21 @@ pub fn app_name(app_id: &str) -> Option<String> {
     Some(name.unwrap_or_else(|| app_id.to_owned()))
 }
 
+const MAX_PRINT_BYTES: u64 = 512 * 1024 * 1024;
+
 fn rewindable(document: OwnedFd) -> std::io::Result<OwnedFd> {
+    use std::io::Read;
     let mut kept = File::from(memfd_create("print", MemfdFlags::CLOEXEC)?);
-    std::io::copy(&mut File::from(document), &mut kept)?;
+    let copied = std::io::copy(
+        &mut File::from(document).take(MAX_PRINT_BYTES + 1),
+        &mut kept,
+    )?;
+    if copied > MAX_PRINT_BYTES {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::FileTooLarge,
+            "the print document is too large",
+        ));
+    }
     Ok(kept.into())
 }
 

@@ -26,7 +26,15 @@ impl Section {
     pub fn get(&self, key: &str) -> Option<&str> {
         self.values
             .iter()
+            .rev()
             .find(|(found, _)| found == key)
+            .map(|(_, value)| value.as_str())
+    }
+
+    pub fn all<'a>(&'a self, key: &'a str) -> impl Iterator<Item = &'a str> {
+        self.values
+            .iter()
+            .filter(move |(found, _)| found == key)
             .map(|(_, value)| value.as_str())
     }
 
@@ -42,9 +50,7 @@ impl Section {
     }
 
     pub fn keys(&self) -> Vec<&str> {
-        self.get("gpgkey")
-            .map(|value| words(value).collect())
-            .unwrap_or_default()
+        self.all("gpgkey").flat_map(words).collect()
     }
 
     fn enabled(&self) -> bool {
@@ -129,7 +135,8 @@ pub fn enabled(sections: Vec<Section>) -> Result<Vec<Section>> {
     }
     for section in &enabled {
         let name = section.name();
-        if !section.get("gpgcheck").is_some_and(truthy) {
+        let mut checks = section.all("gpgcheck").peekable();
+        if checks.peek().is_none() || !checks.all(truthy) {
             bail!("{name} doesn't sign its packages, so Luft can't check them.");
         }
         if section.keys().is_empty() {
@@ -137,7 +144,7 @@ pub fn enabled(sections: Vec<Section>) -> Result<Vec<Section>> {
         }
         let addresses: Vec<&str> = ADDRESSES
             .iter()
-            .filter_map(|key| section.get(key))
+            .flat_map(|key| section.all(key))
             .flat_map(words)
             .collect();
         if addresses.is_empty() {

@@ -271,6 +271,7 @@ impl SignIn {
         id: String,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
+        authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
         self.remove(connection, &header, |person| {
             person.keys.retain(|key| key.id != id)
@@ -292,6 +293,7 @@ impl SignIn {
         lock: bool,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
+        authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
         let _changing = self.changing.lock().await;
         let person = Store::system().change(uid, |person| {
@@ -352,6 +354,7 @@ impl SignIn {
         id: String,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
+        authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
         self.remove(connection, &header, |person| {
             person.cards.retain(|card| card.id != id)
@@ -371,12 +374,10 @@ impl SignIn {
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
         let rules = Rules::signing_in();
-        if !allowed {
-            if !rules.password_can_go_off() {
-                return Err(Error::managed());
-            }
-            authorize(connection, &header, PASSWORD_OFF).await?;
+        if !allowed && !rules.password_can_go_off() {
+            return Err(Error::managed());
         }
+        authorize(connection, &header, PASSWORD_OFF).await?;
         let (uid, name) = caller(connection, &header).await?;
         let _changing = self.changing.lock().await;
         let store = Store::system();

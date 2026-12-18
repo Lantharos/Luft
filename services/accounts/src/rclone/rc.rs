@@ -49,7 +49,14 @@ impl Rc {
         stream.write_all(head.as_bytes()).await?;
         stream.write_all(&body).await?;
         let mut response = Vec::new();
-        stream.read_to_end(&mut response).await?;
+        const MAX_RESPONSE: u64 = 64 * 1024 * 1024;
+        stream
+            .take(MAX_RESPONSE + 1)
+            .read_to_end(&mut response)
+            .await?;
+        if response.len() as u64 > MAX_RESPONSE {
+            bail!("rclone's answer was too large");
+        }
         let (status, payload) = parse(&response)?;
         let value: Value = if payload.is_empty() {
             json!({})
@@ -107,7 +114,10 @@ fn dechunk(mut body: &[u8]) -> Result<Vec<u8>> {
             bail!("A chunk of rclone's answer is cut short");
         }
         joined.extend_from_slice(&body[..size]);
-        body = body.get(size + 2..).unwrap_or_default();
+        let next = size
+            .checked_add(2)
+            .ok_or_else(|| anyhow::anyhow!("A chunk of rclone's answer is cut short"))?;
+        body = body.get(next..).unwrap_or_default();
     }
 }
 

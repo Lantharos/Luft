@@ -5,9 +5,10 @@ use aya::maps::HashMap;
 use aya::programs::Lsm;
 use aya::{Btf, Ebpf, Pod};
 
-const PROGRAMS: [(&str, &str); 2] = [
+const PROGRAMS: [(&str, &str); 3] = [
     ("check_exec", "bprm_check_security"),
     ("check_mapping", "mmap_file"),
+    ("check_mprotect", "file_mprotect"),
 ];
 const RULE: u32 = 0;
 const NAME: usize = 60;

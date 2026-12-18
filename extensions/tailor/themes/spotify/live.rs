@@ -10,6 +10,7 @@ pub const PORT: u16 = 47291;
 const SPOTIFY_ORIGIN: &str = "https://xpui.app.spotify.com";
 const PATIENCE: Duration = Duration::from_secs(1);
 const MAX_REQUEST: usize = 8 * 1024;
+const MAX_LISTENERS: usize = 16;
 
 #[derive(Default)]
 struct Listeners {
@@ -64,6 +65,19 @@ fn accept_events(mut connection: &TcpStream) -> io::Result<()> {
     )
 }
 
+fn is_alive(connection: &TcpStream) -> bool {
+    if connection.set_nonblocking(true).is_err() {
+        return false;
+    }
+    let alive = match connection.peek(&mut [0; 1]) {
+        Ok(0) => false,
+        Ok(_) => true,
+        Err(error) => error.kind() == io::ErrorKind::WouldBlock,
+    };
+    let _ = connection.set_nonblocking(false);
+    alive
+}
+
 impl Stream {
     fn listeners(&self) -> MutexGuard<'_, Listeners> {
         self.0
@@ -72,12 +86,23 @@ impl Stream {
     }
 
     fn welcome(&self, connection: TcpStream) -> io::Result<bool> {
+        {
+            let mut listeners = self.listeners();
+            listeners.connected.retain(is_alive);
+            if listeners.connected.len() >= MAX_LISTENERS {
+                return Ok(false);
+            }
+        }
         connection.set_write_timeout(Some(PATIENCE))?;
         if !from_spotify(&headers(&connection)?) {
             return Ok(false);
         }
         accept_events(&connection)?;
         let mut listeners = self.listeners();
+        listeners.connected.retain(is_alive);
+        if listeners.connected.len() >= MAX_LISTENERS {
+            return Ok(false);
+        }
         if let Some(latest) = &listeners.latest {
             (&connection).write_all(event(latest).as_bytes())?;
         }

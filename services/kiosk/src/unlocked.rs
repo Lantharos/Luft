@@ -38,8 +38,11 @@ pub fn any() -> bool {
     !read().is_empty()
 }
 
+static WRITING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 /// Lets `uid` run every app until it's locked again.
 pub async fn unlock(uid: u32) -> Result<()> {
+    let _held = WRITING.lock().await;
     let mut uids = read();
     if uids.insert(uid) {
         write(&uids).await?;
@@ -48,6 +51,7 @@ pub async fn unlock(uid: u32) -> Result<()> {
 }
 
 pub async fn lock(uid: u32) -> Result<()> {
+    let _held = WRITING.lock().await;
     let mut uids = read();
     if uids.remove(&uid) {
         write(&uids).await?;

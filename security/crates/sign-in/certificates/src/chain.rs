@@ -3,7 +3,7 @@ use std::time::SystemTime;
 use sha2::{Digest, Sha256, Sha384, Sha512};
 use x509_cert::Certificate;
 use x509_cert::der::{Decode, DecodePem, Encode};
-use x509_cert::ext::pkix::BasicConstraints;
+use x509_cert::ext::pkix::{BasicConstraints, KeyUsage, KeyUsages};
 use x509_cert::spki::DecodePublicKey;
 
 const RSA_SHA256: &str = "1.2.840.113549.1.1.11";
@@ -129,18 +129,42 @@ pub fn signed_by(certificate: &Certificate, authority: &Certificate) -> bool {
     tbs.issuer() == authority.tbs_certificate().subject() && key.signed(signing, &signed, signature)
 }
 
-fn current(certificate: &Certificate, now: SystemTime) -> bool {
+pub fn current(certificate: &Certificate, now: SystemTime) -> bool {
     let validity = certificate.tbs_certificate().validity();
     validity.not_before.to_system_time() <= now && now <= validity.not_after.to_system_time()
 }
 
 pub fn is_authority(certificate: &Certificate) -> bool {
-    matches!(
-        certificate
-            .tbs_certificate()
-            .get_extension::<BasicConstraints>(),
+    let tbs = certificate.tbs_certificate();
+    let is_ca = matches!(
+        tbs.get_extension::<BasicConstraints>(),
         Ok(Some((_, BasicConstraints { ca: true, .. })))
-    )
+    );
+    if !is_ca {
+        return false;
+    }
+    match tbs.get_extension::<KeyUsage>() {
+        Ok(Some((_, usage))) => usage.0.contains(KeyUsages::KeyCertSign),
+        Ok(None) => true,
+        Err(_) => false,
+    }
+}
+
+fn path_len_allows(certificate: &Certificate, intermediate_below: usize) -> bool {
+    match certificate
+        .tbs_certificate()
+        .get_extension::<BasicConstraints>()
+    {
+        Ok(Some((
+            _,
+            BasicConstraints {
+                path_len_constraint: Some(limit),
+                ..
+            },
+        ))) => intermediate_below <= usize::from(limit),
+        Ok(_) => true,
+        Err(_) => false,
+    }
 }
 
 /// Whether `chain`, its first certificate the one that signed and each after it the one that
@@ -157,10 +181,16 @@ pub fn leads_to(chain: &[Certificate], anchors: &[Certificate], now: SystemTime)
         if anchors.contains(certificate) {
             return true;
         }
-        if !current(certificate, now) || (index > 0 && !is_authority(certificate)) {
+        if !current(certificate, now) {
             return false;
         }
-        if anchors.iter().any(|anchor| signed_by(certificate, anchor)) {
+        if index > 0 && (!is_authority(certificate) || !path_len_allows(certificate, index - 1)) {
+            return false;
+        }
+        if anchors
+            .iter()
+            .any(|anchor| signed_by(certificate, anchor) && path_len_allows(anchor, index))
+        {
             return true;
         }
         match chain.get(index + 1) {

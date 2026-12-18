@@ -29,8 +29,11 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-const fn aligned(length: usize) -> usize {
-    (length + 3) & !3
+const fn aligned(length: usize) -> Option<usize> {
+    match length.checked_add(3) {
+        Some(rounded) => Some(rounded & !3),
+        None => None,
+    }
 }
 
 /// The GNU build ID among an ELF file's notes.
@@ -39,8 +42,10 @@ pub fn build_id(notes: &[u8]) -> Option<String> {
     while rest.len() >= 12 {
         let word = |at: usize| u32::from_ne_bytes(rest[at..at + 4].try_into().unwrap()) as usize;
         let (owner, length, kind) = (word(0), word(4), word(8) as u32);
-        let owner_end = 12 + aligned(owner);
-        let end = owner_end + aligned(length);
+        let owner_aligned = aligned(owner)?;
+        let length_aligned = aligned(length)?;
+        let owner_end = 12usize.checked_add(owner_aligned)?;
+        let end = owner_end.checked_add(length_aligned)?;
         if end > rest.len() {
             return None;
         }
@@ -53,22 +58,42 @@ pub fn build_id(notes: &[u8]) -> Option<String> {
 }
 
 fn module(info: &libc::dl_phdr_info) -> Option<Module> {
+    if info.dlpi_phdr.is_null() {
+        return None;
+    }
     let headers = unsafe { std::slice::from_raw_parts(info.dlpi_phdr, info.dlpi_phnum.into()) };
     let loaded = headers
         .iter()
-        .filter(|header| header.p_type == libc::PT_LOAD);
+        .filter(|header| header.p_type == libc::PT_LOAD && header.p_memsz > 0);
     let start = loaded.clone().map(|header| header.p_vaddr).min()?;
-    let end = loaded.map(|header| header.p_vaddr + header.p_memsz).max()?;
+    let end = loaded
+        .filter_map(|header| header.p_vaddr.checked_add(header.p_memsz))
+        .max()?;
     let base = info.dlpi_addr as usize;
     let build = headers
         .iter()
-        .filter(|header| header.p_type == libc::PT_NOTE)
+        .filter(|header| header.p_type == libc::PT_NOTE && header.p_memsz > 0)
+        .filter(|header| {
+            header.p_vaddr >= start
+                && header
+                    .p_vaddr
+                    .checked_add(header.p_memsz)
+                    .is_some_and(|note_end| note_end <= end)
+        })
         .find_map(|header| {
-            let notes = (base + header.p_vaddr as usize) as *const u8;
-            build_id(unsafe { std::slice::from_raw_parts(notes, header.p_memsz as usize) })
+            let addr = base.wrapping_add(header.p_vaddr as usize);
+            if addr == 0 {
+                return None;
+            }
+            let len = usize::try_from(header.p_memsz).ok()?;
+            build_id(unsafe { std::slice::from_raw_parts(addr as *const u8, len) })
         })
         .unwrap_or_else(|| "-".into());
-    let path = unsafe { CStr::from_ptr(info.dlpi_name) }.to_string_lossy();
+    let path = if info.dlpi_name.is_null() {
+        std::borrow::Cow::Borrowed("")
+    } else {
+        unsafe { CStr::from_ptr(info.dlpi_name) }.to_string_lossy()
+    };
     let name = if path.is_empty() {
         std::env::current_exe().ok()?.to_string_lossy().into_owned()
     } else {
@@ -76,8 +101,8 @@ fn module(info: &libc::dl_phdr_info) -> Option<Module> {
     };
     Some(Module {
         name: Path::new(&name).file_name()?.to_string_lossy().into_owned(),
-        start: base + start as usize,
-        end: base + end as usize,
+        start: base.wrapping_add(start as usize),
+        end: base.wrapping_add(end as usize),
         build,
     })
 }

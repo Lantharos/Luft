@@ -112,8 +112,27 @@ fn feed(mut reader: impl Read, mut stdin: ChildStdin, child: Pidfd) {
 struct Account {
     uid: u32,
     gid: u32,
+    groups: Vec<libc::gid_t>,
     name: CString,
     home: String,
+}
+
+fn groups_of(name: &CString, gid: libc::gid_t) -> io::Result<Vec<libc::gid_t>> {
+    let mut count: libc::c_int = 32;
+    let mut groups = vec![0 as libc::gid_t; count as usize];
+    loop {
+        // SAFETY: name is NUL-terminated and groups has capacity `count`.
+        let status =
+            unsafe { libc::getgrouplist(name.as_ptr(), gid, groups.as_mut_ptr(), &mut count) };
+        if status >= 0 {
+            groups.truncate(count as usize);
+            return Ok(groups);
+        }
+        if count <= 0 || count > 65536 {
+            return Err(io::Error::other("could not read supplementary groups"));
+        }
+        groups.resize(count as usize, 0);
+    }
 }
 
 fn account(name: &str) -> io::Result<Account> {
@@ -131,9 +150,13 @@ fn account(name: &str) -> io::Result<Account> {
     let entry = unsafe { &*entry };
     // SAFETY: pw_dir is a NUL-terminated string in that record.
     let home = unsafe { std::ffi::CStr::from_ptr(entry.pw_dir) };
+    let uid = entry.pw_uid;
+    let gid = entry.pw_gid;
+    let groups = groups_of(&wanted, gid)?;
     Ok(Account {
-        uid: entry.pw_uid,
-        gid: entry.pw_gid,
+        uid,
+        gid,
+        groups,
         name: wanted,
         home: home.to_string_lossy().into_owned(),
     })
@@ -154,11 +177,13 @@ fn as_account(command: &mut Command, account: Account) {
     if Path::new(&runtime).join("wayland-0").exists() {
         command.env("WAYLAND_DISPLAY", "wayland-0");
     }
-    let Account { uid, gid, name, .. } = account;
+    let Account {
+        uid, gid, groups, ..
+    } = account;
     // SAFETY: only async-signal-safe calls run between fork and exec.
     unsafe {
         command.pre_exec(move || {
-            if libc::initgroups(name.as_ptr(), gid) != 0
+            if libc::setgroups(groups.len(), groups.as_ptr()) != 0
                 || libc::setgid(gid) != 0
                 || libc::setuid(uid) != 0
             {
@@ -261,9 +286,13 @@ fn serve() -> io::Result<()> {
     // which nothing else here owns.
     let (input, output) = unsafe { (File::from_raw_fd(0), File::from_raw_fd(1)) };
     let writer: Writer = Arc::new(Mutex::new(output));
+    const MAX_REQUEST: u64 = 1024 * 1024;
     let mut reader = BufReader::new(input);
     let mut line = String::new();
-    reader.read_line(&mut line)?;
+    let read = reader.by_ref().take(MAX_REQUEST + 1).read_line(&mut line)?;
+    if (read as u64) > MAX_REQUEST {
+        return failed(&writer, &io::Error::other("The request is too large"));
+    }
     let asking: Asking = serde_json::from_str(&line).map_err(io::Error::other)?;
     if !token().is_some_and(|token| same(&token, &asking.token)) {
         return failed(&writer, &io::Error::other("The token doesn't match"));

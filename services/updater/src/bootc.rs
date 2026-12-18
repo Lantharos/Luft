@@ -385,9 +385,17 @@ impl Fetch {
             .stdout(Stdio::null())
             .stderr(Stdio::piped());
         unsafe {
-            command.pre_exec(move || match libc::dup2(source, PROGRESS_FD) {
-                -1 => Err(std::io::Error::last_os_error()),
-                _ => Ok(()),
+            command.pre_exec(move || {
+                if source == PROGRESS_FD {
+                    if libc::fcntl(PROGRESS_FD, libc::F_SETFD, 0) == -1 {
+                        return Err(std::io::Error::last_os_error());
+                    }
+                    return Ok(());
+                }
+                match libc::dup2(source, PROGRESS_FD) {
+                    -1 => Err(std::io::Error::last_os_error()),
+                    _ => Ok(()),
+                }
             });
         }
         let mut child = command.spawn().context("Starting bootc")?;

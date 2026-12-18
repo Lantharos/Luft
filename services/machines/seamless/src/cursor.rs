@@ -114,24 +114,38 @@ impl Seamless {
         else {
             return None;
         };
+        if *width == 0 || *height == 0 || *width > 512 || *height > 512 {
+            return None;
+        }
+        let expected = (*width as usize)
+            .checked_mul(*height as usize)?
+            .checked_mul(4)?;
+        if pixels.len() > expected * 4 / 3 + 4 {
+            return None;
+        }
         let pixels = base64::engine::general_purpose::STANDARD
             .decode(pixels)
             .ok()?;
+        if pixels.len() != expected {
+            return None;
+        }
+        let size = i32::try_from(pixels.len()).ok()?;
+        let stride = i32::try_from(width.checked_mul(4)?).ok()?;
         let memory =
             rustix::fs::memfd_create("luft-seamless-cursor", rustix::fs::MemfdFlags::CLOEXEC)
                 .ok()?;
         std::fs::File::from(memory.try_clone().ok()?)
             .write_all(&pixels)
             .ok()?;
-        let pool =
-            self.shm
-                .wl_shm()
-                .create_pool(memory.as_fd(), pixels.len() as i32, &self.qh, Silent);
+        let pool = self
+            .shm
+            .wl_shm()
+            .create_pool(memory.as_fd(), size, &self.qh, Silent);
         let buffer = pool.create_buffer(
             0,
             *width as i32,
             *height as i32,
-            *width as i32 * 4,
+            stride,
             Format::Argb8888,
             &self.qh,
             Silent,

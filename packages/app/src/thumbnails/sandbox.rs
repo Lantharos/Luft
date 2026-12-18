@@ -47,7 +47,13 @@ impl Sandbox {
         if !fs::symlink_metadata(&output).is_ok_and(|metadata| metadata.is_file()) {
             return Err("The thumbnailer wrote no image".to_string());
         }
-        image::open(output).map_err(|error| error.to_string())
+        let mut reader = image::ImageReader::open(&output).map_err(|error| error.to_string())?;
+        let mut limits = image::Limits::default();
+        limits.max_image_width = Some(4096);
+        limits.max_image_height = Some(4096);
+        limits.max_alloc = Some(64 * 1024 * 1024);
+        reader.limits(limits);
+        reader.decode().map_err(|error| error.to_string())
     }
 
     pub fn command(
@@ -139,28 +145,28 @@ fn environment() -> Vec<String> {
 }
 
 fn gstreamer_cache() -> Vec<String> {
-    let Some(folder) =
-        dirs::cache_dir().map(|cache| cache.join("com.lantharos.thumbnailers/gstreamer-1.0"))
-    else {
-        return Vec::new();
-    };
-    if DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&folder)
-        .is_err()
-    {
-        return Vec::new();
+    let existing = dirs::cache_dir()
+        .map(|cache| cache.join("com.lantharos.thumbnailers/gstreamer-1.0"))
+        .filter(|folder| folder.join("registry.bin").is_file());
+    if let Some(folder) = existing {
+        let registry = folder.join("registry.bin");
+        let folder = folder.to_string_lossy().into_owned();
+        return vec![
+            "--setenv".to_string(),
+            "GST_REGISTRY_1_0".to_string(),
+            registry.to_string_lossy().into_owned(),
+            "--setenv".to_string(),
+            "GST_REGISTRY_UPDATE".to_string(),
+            "no".to_string(),
+            "--ro-bind".to_string(),
+            folder.clone(),
+            folder,
+        ];
     }
-    let registry = folder.join("registry.bin");
-    let folder = folder.to_string_lossy().into_owned();
     vec![
         "--setenv".to_string(),
         "GST_REGISTRY_1_0".to_string(),
-        registry.to_string_lossy().into_owned(),
-        "--bind".to_string(),
-        folder.clone(),
-        folder,
+        "/tmp/gst-registry.bin".to_string(),
     ]
 }
 

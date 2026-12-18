@@ -44,14 +44,16 @@ CONTAINERFILE
 
 make_root_drive() {
   rm -f "$vm/root.img"
-  podman unshare sh -c "
+  podman unshare sh -c '
     set -e
-    tree=\$(podman image mount '$1')
-    mkfs.ext4 -q -F -L luft-check-root -d \"\$tree\" '$vm/root.img' 16G
-    cp \"\$tree\"/boot/EFI/Linux/*.efi '$vm/startup.efi'
-    chmod 644 '$vm/startup.efi'
-    podman image unmount '$1' > /dev/null
-  "
+    image="$1"
+    vm="$2"
+    tree=$(podman image mount "$image")
+    trap '\''podman image unmount "$image" > /dev/null 2>&1 || true'\'' EXIT
+    mkfs.ext4 -q -F -L luft-check-root -d "$tree" "$vm/root.img" 16G
+    cp "$tree"/boot/EFI/Linux/*.efi "$vm/startup.efi"
+    chmod 644 "$vm/startup.efi"
+  ' -- "$1" "$vm"
   objcopy -O binary --only-section=.linux "$vm/startup.efi" "$vm/vmlinuz"
   objcopy -O binary --only-section=.initrd "$vm/startup.efi" "$vm/initramfs.img"
   rm "$vm/startup.efi"

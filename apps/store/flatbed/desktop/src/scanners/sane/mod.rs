@@ -9,7 +9,7 @@ use std::net::IpAddr;
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 pub use helper::run as run_helper;
@@ -32,6 +32,7 @@ static HELPER: Mutex<Option<Helper>> = Mutex::new(None);
 static INPUT: Mutex<Option<ChildStdin>> = Mutex::new(None);
 static HELPER_NEEDS_RESTART: AtomicBool = AtomicBool::new(false);
 static SCANNING_HELPER_PID: AtomicU32 = AtomicU32::new(0);
+static SCAN_GENERATION: AtomicU64 = AtomicU64::new(0);
 const STOP_WAIT: Duration = Duration::from_secs(6);
 
 fn config_folder() -> PathBuf {
@@ -147,14 +148,17 @@ pub fn look_again(hosts: Vec<IpAddr>) {
 
 pub fn cancel() {
     let _ = ask(&Request::Cancel);
-    let scanning = SCANNING_HELPER_PID.load(Ordering::Relaxed);
+    let scanning = SCANNING_HELPER_PID.load(Ordering::Acquire);
+    let generation = SCAN_GENERATION.load(Ordering::Acquire);
     if scanning == 0 {
         return;
     }
     std::thread::spawn(move || {
         std::thread::sleep(STOP_WAIT);
-        if SCANNING_HELPER_PID.load(Ordering::Relaxed) == scanning {
-            // SAFETY: kill only signals the helper Flatbed started, which is still scanning.
+        if SCAN_GENERATION.load(Ordering::Acquire) == generation
+            && SCANNING_HELPER_PID.load(Ordering::Acquire) == scanning
+        {
+            // SAFETY: kill only signals the helper Flatbed started for this exact scan generation.
             unsafe { libc::kill(scanning as libc::pid_t, libc::SIGKILL) };
         }
     });
@@ -169,7 +173,8 @@ pub fn scan(
     progress: &mut dyn Progress,
 ) -> Result<(), ScanError> {
     let outcome = with_helper(|helper| {
-        SCANNING_HELPER_PID.store(helper.child.id(), Ordering::Relaxed);
+        SCAN_GENERATION.fetch_add(1, Ordering::AcqRel);
+        SCANNING_HELPER_PID.store(helper.child.id(), Ordering::Release);
         let outcome = ask(&Request::Scan {
             device: device.to_owned(),
             feed,
@@ -177,7 +182,7 @@ pub fn scan(
             dpi,
         })
         .and_then(|()| receive(helper, cancel, progress));
-        SCANNING_HELPER_PID.store(0, Ordering::Relaxed);
+        SCANNING_HELPER_PID.store(0, Ordering::Release);
         outcome
     });
     match outcome {

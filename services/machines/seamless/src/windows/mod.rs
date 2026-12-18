@@ -167,7 +167,10 @@ impl Seamless {
     }
 
     fn descends(&self, mut id: u64, ancestor: u64) -> bool {
-        while let Some(parent) = self.shown.get(&id).and_then(|shown| shown.surface.parent) {
+        for _ in 0..self.shown.len() {
+            let Some(parent) = self.shown.get(&id).and_then(|shown| shown.surface.parent) else {
+                return false;
+            };
             if parent == ancestor {
                 return true;
             }
@@ -188,6 +191,23 @@ impl Seamless {
     }
 
     pub fn draw(&mut self, id: u64, offset: u64, size: (u32, u32), stride: u32, damage: &[Rect]) {
+        let valid_geometry = size.0 > 0
+            && size.1 > 0
+            && i32::try_from(offset).is_ok()
+            && i32::try_from(size.0).is_ok()
+            && i32::try_from(size.1).is_ok()
+            && i32::try_from(stride).is_ok()
+            && size
+                .0
+                .checked_mul(4)
+                .is_some_and(|row_bytes| stride >= row_bytes)
+            && u64::from(stride)
+                .checked_mul(u64::from(size.1))
+                .and_then(|bytes| offset.checked_add(bytes))
+                .is_some_and(|end| end <= i32::MAX as u64);
+        if !valid_geometry {
+            return self.say(&FromHost::Release { id, offset });
+        }
         let Some(shown) = self.shown.get_mut(&id).filter(|shown| shown.ready) else {
             return self.say(&FromHost::Release { id, offset });
         };

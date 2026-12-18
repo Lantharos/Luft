@@ -25,9 +25,29 @@ fn handoff_folder() -> Result<&'static Path, String> {
     HANDOFF.as_deref().map_err(Clone::clone)
 }
 
+fn safe_cache_name(name: &str) -> String {
+    let base = Path::new(name)
+        .file_name()
+        .and_then(|value| value.to_str())
+        .unwrap_or("file");
+    let cleaned: String = base
+        .chars()
+        .filter(|character| {
+            character.is_ascii_alphanumeric() || matches!(character, '.' | '-' | '_')
+        })
+        .collect();
+    let cleaned = cleaned.trim_start_matches('.');
+    if cleaned.is_empty() {
+        "file".to_owned()
+    } else {
+        cleaned.to_owned()
+    }
+}
+
 pub fn cache_file(name: &str) -> Result<PathBuf, String> {
+    let safe = safe_cache_name(name);
     Ok(handoff_folder()?.join(format!(
-        "{}-{name}",
+        "{}-{safe}",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_err(failed)?

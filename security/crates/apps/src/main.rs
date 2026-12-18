@@ -57,7 +57,11 @@ fn follow(guard: &mut Option<Guard>, policy: &Policy) -> anyhow::Result<()> {
         attached.update(blocked)?;
         *guard = Some(attached);
     }
-    if let Err(error) = fs::write(KIOSK_APPLIED, unlocked) {
+    let applied = Path::new(KIOSK_APPLIED);
+    let staging = applied.with_extension("tmp");
+    let written = fs::write(&staging, unlocked).and_then(|()| fs::rename(&staging, applied));
+    if let Err(error) = written {
+        let _ = fs::remove_file(&staging);
         eprintln!("Couldn't note the unlocked accounts in {KIOSK_APPLIED}: {error}");
     }
     Ok(())

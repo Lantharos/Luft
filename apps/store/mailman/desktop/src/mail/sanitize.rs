@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use ammonia::{Builder, UrlRelative};
-use lol_html::{RewriteStrSettings, element, rewrite_str};
+use lol_html::{RewriteStrSettings, element, rewrite_str, text};
 use url::Url;
 
 const EXTRA_TAGS: [&str; 4] = ["style", "font", "center", "big"];
@@ -78,6 +78,68 @@ fn sanitizer() -> &'static Builder<'static> {
     })
 }
 
+fn editor_sanitizer() -> &'static Builder<'static> {
+    static BUILDER: OnceLock<Builder<'static>> = OnceLock::new();
+    BUILDER.get_or_init(|| {
+        let mut builder = Builder::default();
+        builder
+            .url_schemes(HashSet::from(["http", "https", "mailto", "tel"]))
+            .url_relative(UrlRelative::Deny)
+            .link_rel(Some("noopener noreferrer"))
+            .strip_comments(true);
+        builder
+    })
+}
+
+pub fn clean_editor(html: &str) -> String {
+    editor_sanitizer().clean(html).to_string()
+}
+
+fn strip_css_urls(css: &str) -> String {
+    let mut out = String::with_capacity(css.len());
+    let bytes = css.as_bytes();
+    let lower = css.to_ascii_lowercase();
+    let mut i = 0;
+    while i < bytes.len() {
+        if lower[i..].starts_with("@import") {
+            while i < bytes.len() && bytes[i] != b';' && bytes[i] != b'\n' {
+                i += 1;
+            }
+            if i < bytes.len() {
+                i += 1;
+            }
+            continue;
+        }
+        let needle = if lower[i..].starts_with("url(") {
+            Some(4)
+        } else if lower[i..].starts_with("image-set(") {
+            Some(10)
+        } else if lower[i..].starts_with("-webkit-image-set(") {
+            Some(18)
+        } else {
+            None
+        };
+        if let Some(prefix) = needle {
+            i += prefix;
+            let mut depth = 1usize;
+            while i < bytes.len() && depth > 0 {
+                match bytes[i] {
+                    b'(' => depth += 1,
+                    b')' => depth -= 1,
+                    _ => {}
+                }
+                i += 1;
+            }
+            out.push_str("none");
+            continue;
+        }
+        let ch = css[i..].chars().next().unwrap();
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    out
+}
+
 fn tiny(value: Option<String>) -> bool {
     value.is_some_and(|value| {
         value
@@ -149,6 +211,25 @@ pub fn clean(html: &str, inline: &HashMap<String, PathBuf>) -> Cleaned {
             }))
             .append_element_content_handler(element!("[background]", |element| {
                 element.remove_attribute("background");
+                Ok(())
+            }))
+            .append_element_content_handler(element!("[style]", |element| {
+                if let Some(style) = element.get_attribute("style") {
+                    let cleaned = strip_css_urls(&style);
+                    if cleaned != style {
+                        element.set_attribute("style", &cleaned)?;
+                    }
+                }
+                Ok(())
+            }))
+            .append_element_content_handler(text!("style", |chunk| {
+                let text = chunk.as_str();
+                if !text.is_empty() {
+                    let cleaned = strip_css_urls(text);
+                    if cleaned != text {
+                        chunk.replace(&cleaned, lol_html::html_content::ContentType::Text);
+                    }
+                }
                 Ok(())
             })),
     )

@@ -38,12 +38,14 @@ __luft_place() {
 __luft_prompt() {
 	local status=$?
 	__luft_place
+	local where=${__luft_where//[[:cntrl:]]/}
+	local branch=${__luft_branch//[[:cntrl:]]/}
 	if [[ -n $__luft_who ]]; then
-		printf '\001\e[%sm\002%s\001\e[0m\002 ' "$__luft_who_color" "$__luft_who"
+		printf '\001\e[%sm\002%s\001\e[0m\002 ' "$__luft_who_color" "${__luft_who//[[:cntrl:]]/}"
 	fi
-	printf '\001\e[1m\002%s\001\e[0m\002' "$__luft_where"
-	if [[ -n $__luft_branch ]]; then
-		printf ' \001\e[90m\002%s\001\e[0m\002' "$__luft_branch"
+	printf '\001\e[1m\002%s\001\e[0m\002' "$where"
+	if [[ -n $branch ]]; then
+		printf ' \001\e[90m\002%s\001\e[0m\002' "$branch"
 	fi
 	if ((status)); then
 		printf ' \001\e[31m\002%s\001\e[0m\002 ' "$__luft_mark"
@@ -55,14 +57,16 @@ __luft_prompt() {
 __luft_title() {
 	local folder=${PWD##*/}
 	[[ $PWD == "$HOME" ]] && folder='~'
-	printf '\e]0;%s%s\a' "$__luft_title_host" "${folder:-/}"
+	folder=${folder//[[:cntrl:]]/}
+	printf '\e]0;%s%s\a' "${__luft_title_host//[[:cntrl:]]/}" "${folder:-/}"
 }
 
 __luft_running_title() {
 	local command
 	command=${ fc -ln -0 2>/dev/null; }
 	command=${command#"${command%%[![:space:]]*}"}
-	printf '\e]0;%s%s\a' "$__luft_title_host" "${command%%$'\n'*}"
+	command=${command%%$'\n'*}
+	printf '\e]0;%s%s\a' "${__luft_title_host//[[:cntrl:]]/}" "${command//[[:cntrl:]]/}"
 }
 
 case $PS1 in

@@ -1,5 +1,6 @@
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
+use std::os::fd::AsRawFd;
 use std::time::{Duration, Instant};
 
 use base64::Engine;
@@ -225,20 +226,34 @@ pub fn sign_in(
 }
 
 fn wait_for_code(listener: &TcpListener, state: &str) -> Result<String, String> {
+    const MAX_REQUEST_LINE: u64 = 8192;
     listener
         .set_nonblocking(true)
         .map_err(|error| error.to_string())?;
     let started = Instant::now();
-    while started.elapsed() < SIGN_IN_TIMEOUT {
+    while let Some(remaining) = SIGN_IN_TIMEOUT.checked_sub(started.elapsed()) {
+        let timeout_ms = remaining.as_millis().min(i32::MAX as u128) as libc::c_int;
+        let mut pfd = libc::pollfd {
+            fd: listener.as_raw_fd(),
+            events: libc::POLLIN,
+            revents: 0,
+        };
+        let ready = unsafe { libc::poll(&mut pfd, 1, timeout_ms) };
+        if ready <= 0 {
+            continue;
+        }
         let Ok((mut stream, _)) = listener.accept() else {
-            std::thread::sleep(Duration::from_millis(100));
             continue;
         };
         let mut request = String::new();
         let answered = stream
             .set_nonblocking(false)
             .and_then(|()| stream.set_read_timeout(Some(REQUEST_TIMEOUT)))
-            .and_then(|()| BufReader::new(&stream).read_line(&mut request));
+            .and_then(|()| {
+                BufReader::new(&stream)
+                    .take(MAX_REQUEST_LINE)
+                    .read_line(&mut request)
+            });
         if answered.is_err() {
             continue;
         }

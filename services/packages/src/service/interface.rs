@@ -7,9 +7,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use luft_dbus::idle::Idle;
 use luft_dbus_macros::introspect;
 use luft_policy::Policy;
-use tokio::sync::mpsc;
+use tokio::sync::{Semaphore, mpsc};
 use zbus::OwnedFd;
+use zbus::fdo::DBusProxy;
 use zbus::message::Header;
+use zbus::names::BusName;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, interface};
 
@@ -48,6 +50,7 @@ type Approver<'a> = Option<(&'a Connection, &'a Header<'a>)>;
 pub struct Packages {
     idle: Arc<Idle>,
     busy: AtomicBool,
+    describe_slots: Arc<Semaphore>,
 }
 
 impl Packages {
@@ -55,7 +58,25 @@ impl Packages {
         Self {
             idle,
             busy: AtomicBool::new(false),
+            describe_slots: Arc::new(Semaphore::new(4)),
         }
+    }
+
+    async fn refuse_sandboxed(connection: &Connection, header: &Header<'_>) -> Result<(), Error> {
+        let Some(sender) = header.sender() else {
+            return Err(Error::not_authorized());
+        };
+        let credentials = DBusProxy::new(connection)
+            .await?
+            .get_connection_credentials(BusName::Unique(sender.to_owned()))
+            .await?;
+        let Some(pidfd) = credentials.process_fd() else {
+            return Err(Error::not_authorized());
+        };
+        if luft_identity::caller::sandboxed(pidfd.as_fd()) != luft_identity::caller::Caller::You {
+            return Err(Error::not_authorized());
+        }
+        Ok(())
     }
 
     async fn authorize(
@@ -297,7 +318,16 @@ impl Packages {
         file: String,
         text: String,
         keys: BTreeMap<String, String>,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
     ) -> Result<String, Error> {
+        Self::refuse_sandboxed(connection, &header).await?;
+        let _permit = self
+            .describe_slots
+            .clone()
+            .acquire_owned()
+            .await
+            .map_err(|_| stopped())?;
         self.blocking(move || changes::describe_repository(&file, &text, &keys))
             .await
     }

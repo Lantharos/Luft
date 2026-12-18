@@ -86,15 +86,17 @@ impl Trust {
     }
 }
 
-/// Whether the certificate names `expected` as the AAGUID it was made for, or names none.
+/// Whether the certificate names `expected` as the AAGUID it was made for.
 fn names_model(certificate: &Certificate, expected: &str) -> bool {
-    certificate
+    let mut aaguids = certificate
         .tbs_certificate()
         .extensions()
         .into_iter()
         .flatten()
         .filter(|extension| extension.extn_id == FIDO_AAGUID)
-        .all(|extension| {
+        .peekable();
+    aaguids.peek().is_some()
+        && aaguids.all(|extension| {
             OctetString::from_der(extension.extn_value.as_bytes())
                 .ok()
                 .and_then(|aaguid| model(aaguid.as_bytes()))

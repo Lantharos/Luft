@@ -1,8 +1,40 @@
-use std::path::Path;
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex};
 
 use sabine::{CommandError, CommandRequest, CommandResponse, CommandResult, SabineWindow};
 
 use crate::library::{disk, resolve};
+
+static ALLOWED_READ: LazyLock<Mutex<HashSet<PathBuf>>> = LazyLock::new(Mutex::default);
+static ALLOWED_WRITE: LazyLock<Mutex<HashSet<PathBuf>>> = LazyLock::new(Mutex::default);
+
+pub fn allow_read(path: &Path) {
+    if let Ok(canonical) = std::fs::canonicalize(path) {
+        ALLOWED_READ
+            .lock()
+            .expect("never poisoned")
+            .insert(canonical);
+    }
+}
+
+pub fn allow_write(path: &Path) {
+    if path.is_absolute() {
+        ALLOWED_WRITE
+            .lock()
+            .expect("never poisoned")
+            .insert(path.to_path_buf());
+    }
+}
+
+pub fn is_read_allowed(path: &Path) -> bool {
+    std::fs::canonicalize(path).is_ok_and(|canonical| {
+        ALLOWED_READ
+            .lock()
+            .expect("never poisoned")
+            .contains(&canonical)
+    })
+}
 
 fn param<'a>(command: &'a CommandRequest, name: &str) -> Result<&'a str, CommandError> {
     command.params[name]
@@ -10,7 +42,7 @@ fn param<'a>(command: &'a CommandRequest, name: &str) -> Result<&'a str, Command
         .ok_or_else(|| CommandError::new(format!("`{name}` is missing")))
 }
 
-fn inside(command: &CommandRequest) -> Result<std::path::PathBuf, CommandError> {
+fn inside(command: &CommandRequest) -> Result<PathBuf, CommandError> {
     resolve(param(command, "path")?).map_err(CommandError::new)
 }
 
@@ -38,14 +70,17 @@ fn replace(command: CommandRequest) -> CommandResult {
 
 fn export(command: CommandRequest) -> CommandResult {
     let path = Path::new(param(&command, "path")?);
-    if !path.is_absolute() {
-        return Err(CommandError::new("Exports go to a full path"));
+    if !path.is_absolute() || !ALLOWED_WRITE.lock().expect("never poisoned").contains(path) {
+        return Err(CommandError::new("Choose a destination before exporting"));
     }
     done(disk::replace(path, body(&command)))
 }
 
 fn read_outside(command: CommandRequest) -> CommandResult {
     let path = Path::new(param(&command, "path")?);
+    if !is_read_allowed(path) {
+        return Err(CommandError::new("That file wasn't chosen to be opened"));
+    }
     let bytes = std::fs::read(path).map_err(|error| CommandError::new(error.to_string()))?;
     Ok(CommandResponse::bytes(bytes))
 }

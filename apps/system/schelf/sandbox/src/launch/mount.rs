@@ -45,6 +45,7 @@ impl Image {
             }
             if started.elapsed() > MOUNT_WAIT {
                 let _ = server.kill();
+                let _ = server.wait();
                 return Err("The AppImage took too long to open.".into());
             }
             sleep(MOUNT_POLL);

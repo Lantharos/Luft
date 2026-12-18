@@ -219,6 +219,7 @@ fn package(path: &str) -> Result<OpenedFile, String> {
     let output = Command::new("rpm")
         .args(["--query", "--package", "--queryformat"])
         .arg("%{NAME}\x1f%{VERSION}-%{RELEASE}\x1f%{SUMMARY}\x1f%{LICENSE}\x1f%{URL}\x1f%{VENDOR}\x1f%{SIZE}\x1f%{DESCRIPTION}")
+        .arg("--")
         .arg(path)
         .output()
         .map_err(|error| error.to_string())?;
@@ -267,7 +268,7 @@ fn package(path: &str) -> Result<OpenedFile, String> {
 /// checked against, such as Fedora's.
 fn signed(path: &str) -> bool {
     Command::new("rpmkeys")
-        .args(["--checksig", "--define", "_pkgverify_level signature"])
+        .args(["--checksig", "--define", "_pkgverify_level signature", "--"])
         .arg(path)
         .stdout(Stdio::null())
         .stderr(Stdio::null())

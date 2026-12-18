@@ -18,6 +18,7 @@ pub async fn launch_paths(activation: Activation) -> Result<Vec<String>, String>
         .paths_within_reach()
         .await?
         .into_iter()
+        .inspect(|path| crate::bridge::files::allow_read(path))
         .map(|path| path.to_string_lossy().into_owned())
         .collect())
 }

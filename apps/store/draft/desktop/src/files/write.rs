@@ -1,6 +1,7 @@
 use std::collections::HashMap;
-use std::fs::{self, File};
+use std::fs::{self, OpenOptions};
 use std::io::Write as _;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -80,13 +81,18 @@ fn replace(target: &Path, bytes: &[u8], id: u64) -> Result<Stat, String> {
     let permissions = fs::metadata(target)
         .ok()
         .map(|metadata| metadata.permissions());
-    let written = File::create(&staging).and_then(|mut file| {
-        file.write_all(bytes)?;
-        if let Some(permissions) = permissions {
-            file.set_permissions(permissions)?;
-        }
-        file.sync_all()
-    });
+    let written = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&staging)
+        .and_then(|mut file| {
+            file.write_all(bytes)?;
+            if let Some(permissions) = permissions {
+                file.set_permissions(permissions)?;
+            }
+            file.sync_all()
+        });
     if let Err(error) = written.and_then(|()| fs::rename(&staging, target)) {
         let _ = fs::remove_file(&staging);
         return Err(failed(error));

@@ -44,6 +44,7 @@ impl Unreviewed {
     /// entirely, to where only root can change it, in place of an earlier copy.
     pub fn install_copy(&self, uid: u32, id: &str, source: BorrowedFd<'_>) -> Result<()> {
         let id = checked(id)?;
+        let _held = super::lock();
         replace(&self.account(uid), id, |staging| {
             copy::copy(source, uid, staging, copy::Budget::from(RULES))?;
             if !fs::symlink_metadata(staging.join(MANIFEST))?.is_file() {
@@ -59,6 +60,7 @@ impl Unreviewed {
     pub fn allow_folder(&self, uid: u32, id: &str, path: &str) -> Result<()> {
         let id = checked(id)?;
         let path = folder_of(id, path)?;
+        let _held = super::lock();
         let mut folders = self.folders(uid)?;
         folders.insert(id.to_owned(), path);
         self.write_folders(uid, &folders)
@@ -67,6 +69,7 @@ impl Unreviewed {
     /// Takes away the copy of `id` and the approval of its folder.
     pub fn remove(&self, uid: u32, id: &str) -> Result<()> {
         let id = checked(id)?;
+        let _held = super::lock();
         let copy = self.account(uid).join(id);
         if fs::symlink_metadata(&copy).is_ok() {
             fs::remove_dir_all(copy)?;

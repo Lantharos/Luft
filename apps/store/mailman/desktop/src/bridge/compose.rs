@@ -30,7 +30,7 @@ fn chosen(path: &std::path::Path) -> Chosen {
     }
 }
 
-async fn choose_files(Empty {}: Empty) -> Result<Vec<Chosen>, String> {
+async fn choose_files(state: MailmanState, Empty {}: Empty) -> Result<Vec<Chosen>, String> {
     let chooser = FileChooser {
         title: &t!(L10N, "mailman-dialog-attach"),
         multiple: true,
@@ -41,16 +41,39 @@ async fn choose_files(Empty {}: Empty) -> Result<Vec<Chosen>, String> {
         .await?
         .iter()
         .filter_map(|uri| luft_app::portal::uri_path(uri))
+        .inspect(|path| state.allow_file(path))
         .map(|path| chosen(&path))
         .collect())
 }
 
-fn describe_files(Paths { paths }: Paths) -> Result<Vec<Chosen>, String> {
+fn describe_files(state: &MailmanState, Paths { paths }: Paths) -> Result<Vec<Chosen>, String> {
     Ok(paths
         .iter()
-        .map(|path| chosen(std::path::Path::new(path)))
-        .filter(|file| std::path::Path::new(&file.path).is_file())
+        .map(std::path::Path::new)
+        .filter(|path| state.is_file_allowed(path))
+        .map(chosen)
         .collect())
+}
+
+fn safe_stash_name(name: &str) -> String {
+    let base = std::path::Path::new(name)
+        .file_name()
+        .and_then(|value| value.to_str())
+        .unwrap_or("file");
+    let cleaned: String = base
+        .chars()
+        .map(|c| match c {
+            '/' | '\\' | '\0' => '_',
+            c if c.is_control() => '_',
+            other => other,
+        })
+        .collect();
+    let trimmed = cleaned.trim().trim_matches('.');
+    if trimmed.is_empty() {
+        "file".to_owned()
+    } else {
+        trimmed.to_owned()
+    }
 }
 
 fn stash(command: CommandRequest) -> CommandResult {
@@ -63,7 +86,7 @@ fn stash(command: CommandRequest) -> CommandResult {
 fn write_stash(name: &str, bytes: &[u8]) -> Result<String, String> {
     let folder = cache::new_composing_folder();
     std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
-    let path = folder.join(name.replace(['/', '\\'], "_"));
+    let path = folder.join(safe_stash_name(name));
     std::fs::write(&path, bytes).map_err(|error| error.to_string())?;
     Ok(path.to_string_lossy().into_owned())
 }
@@ -87,8 +110,8 @@ pub fn register(window: SabineWindow, state: &MailmanState) -> SabineWindow {
         .with("unsubscribe", state, |state, Unsubscribe { id, token }| {
             compose::unsubscribe(state, id, token.as_deref())
         })
-        .command_async("choose_files", choose_files)
-        .command("describe_files", describe_files)
+        .with_async("choose_files", state, choose_files)
+        .with("describe_files", state, describe_files)
         .bridge_handler("stash_file", stash)
         .with("templates", state, |state, Empty {}| {
             state.store.templates()

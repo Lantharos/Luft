@@ -26,7 +26,8 @@ const FACES = [
 	.map(([weight, name]) => `@font-face { font-family: 'Open Runde'; font-weight: ${weight}; font-display: swap; src: local('Open Runde ${name}'), local('OpenRunde-${name}'), url('/fonts/OpenRunde-${name}.woff2') format('woff2'); }`)
 	.join('\n');
 
-export const SKELETON = '<!doctype html><html><head></head><body></body></html>';
+export const SKELETON =
+	'<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src sabine: data:; style-src \'unsafe-inline\'; font-src \'self\' sabine: data:;"></head><body></body></html>';
 
 function inherited(frame: HTMLElement) {
 	const style = getComputedStyle(frame);

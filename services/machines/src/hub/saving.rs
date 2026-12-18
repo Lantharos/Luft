@@ -185,13 +185,22 @@ pub async fn snapshot(hub: &Arc<Hub>, id: &str, name: &str) -> Result<String> {
     Ok(snapshot)
 }
 
+fn valid_snapshot(config: &Config, snapshot: &str) -> Result<()> {
+    let safe_name = !snapshot.is_empty()
+        && snapshot != "."
+        && snapshot != ".."
+        && !snapshot.contains(['/', '\0']);
+    if !safe_name || !config.snapshots.iter().any(|kept| kept.id == snapshot) {
+        return Err(invalid("That snapshot isn't there anymore."));
+    }
+    Ok(())
+}
+
 /// Puts a machine back to a snapshot, switching it off first, and starts it
 /// again from there when it was running.
 pub async fn restore(hub: &Arc<Hub>, id: &str, snapshot: &str) -> Result<()> {
     let config = hub.config(id)?;
-    if !config.snapshots.iter().any(|kept| kept.id == snapshot) {
-        return Err(invalid("That snapshot isn't there anymore."));
-    }
+    valid_snapshot(&config, snapshot)?;
     let was_running = hub.run(id)?.is_some();
     super::lifecycle::stop(hub, id, true).await?;
     {
@@ -238,6 +247,8 @@ pub async fn restore(hub: &Arc<Hub>, id: &str, snapshot: &str) -> Result<()> {
 pub async fn delete_snapshot(hub: &Arc<Hub>, id: &str, snapshot: &str) -> Result<()> {
     let lock = hub.lock(id)?;
     let _held = lock.lock().await;
+    let config = hub.config(id)?;
+    valid_snapshot(&config, snapshot)?;
     files::remove(&hub.paths.snapshot(id, snapshot))?;
     hub.save(id, |config| {
         config.snapshots.retain(|kept| kept.id != snapshot)
@@ -247,6 +258,8 @@ pub async fn delete_snapshot(hub: &Arc<Hub>, id: &str, snapshot: &str) -> Result
 }
 
 pub fn snapshot_picture(hub: &Hub, id: &str, snapshot: &str) -> Result<Vec<u8>> {
+    let config = hub.config(id)?;
+    valid_snapshot(&config, snapshot).map_err(|_| gone())?;
     std::fs::read(hub.paths.snapshot(id, snapshot).join(PICTURE)).map_err(|_| gone())
 }
 

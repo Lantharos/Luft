@@ -10,6 +10,7 @@ use crate::ipp::{Request, Response};
 
 const SOCKET: &str = "/run/cups/cups.sock";
 const DOCUMENT_CHUNK: usize = 64 * 1024;
+const MAX_REPLY_BYTES: u64 = 64 * 1024 * 1024;
 
 pub struct Cups {
     socket: PathBuf,
@@ -58,7 +59,16 @@ impl Cups {
         std::io::Write::write_all(&mut stream, &self.header(&content_length(&body)))?;
         std::io::Write::write_all(&mut stream, &body)?;
         let mut reply = Vec::new();
-        std::io::Read::read_to_end(&mut stream, &mut reply)?;
+        std::io::Read::read_to_end(
+            &mut std::io::Read::take(&mut stream, MAX_REPLY_BYTES + 1),
+            &mut reply,
+        )?;
+        if reply.len() as u64 > MAX_REPLY_BYTES {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "The printing service sent too much data",
+            ));
+        }
         parse_reply(&reply)
     }
 
@@ -113,9 +123,18 @@ async fn write_chunk(stream: &mut (impl AsyncWrite + Unpin), chunk: &[u8]) -> io
     stream.write_all(b"\r\n").await
 }
 
-async fn read_reply(mut stream: impl AsyncRead + Unpin) -> io::Result<Response> {
+async fn read_reply(stream: impl AsyncRead + Unpin) -> io::Result<Response> {
     let mut reply = Vec::new();
-    stream.read_to_end(&mut reply).await?;
+    stream
+        .take(MAX_REPLY_BYTES + 1)
+        .read_to_end(&mut reply)
+        .await?;
+    if reply.len() as u64 > MAX_REPLY_BYTES {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "The printing service sent too much data",
+        ));
+    }
     parse_reply(&reply)
 }
 
@@ -172,7 +191,9 @@ fn dechunk(mut content: &[u8]) -> io::Result<Vec<u8>> {
             return Ok(body);
         }
         let start = line + 2;
-        body.extend(content.get(start..start + size).ok_or_else(invalid)?);
-        content = content.get(start + size + 2..).ok_or_else(invalid)?;
+        let end = start.checked_add(size).ok_or_else(invalid)?;
+        let next = end.checked_add(2).ok_or_else(invalid)?;
+        body.extend(content.get(start..end).ok_or_else(invalid)?);
+        content = content.get(next..).ok_or_else(invalid)?;
     }
 }

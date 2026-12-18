@@ -21,19 +21,29 @@ impl Guest {
         let (sender, receiver) = channel::channel();
         let reader = stream.try_clone()?;
         std::thread::spawn(move || {
-            let lines = BufReader::new(Frames {
+            const MAX_LINE: u64 = 16 * 1024 * 1024;
+            let mut reader = BufReader::new(Frames {
                 stream: reader,
                 left: 0,
-            })
-            .lines();
-            for line in lines.map_while(Result::ok) {
-                match serde_json::from_str(&line) {
-                    Ok(message) => {
-                        if sender.send(message).is_err() {
-                            break;
+            });
+            let mut line = String::new();
+            loop {
+                line.clear();
+                match reader.by_ref().take(MAX_LINE + 1).read_line(&mut line) {
+                    Ok(0) => break,
+                    Ok(read) if (read as u64) <= MAX_LINE => match serde_json::from_str(&line) {
+                        Ok(message) => {
+                            if sender.send(message).is_err() {
+                                break;
+                            }
                         }
+                        Err(error) => eprintln!("The guest said something unknown: {error}"),
+                    },
+                    Ok(_) => {
+                        eprintln!("The guest sent an oversized message");
+                        break;
                     }
-                    Err(error) => eprintln!("The guest said something unknown: {error}"),
+                    Err(_) => break,
                 }
             }
         });

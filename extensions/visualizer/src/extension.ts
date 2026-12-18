@@ -31,8 +31,11 @@ const enable: Enable<Granted> = visualizer => {
     return rgb(chosen);
   };
   let tint = color();
+  let intensity = settings.get<number>('intensity');
+  let style = STYLES[settings.get<Style>('style')];
+  const moment: [number, number, number, number] = [0, 0, 0, 0];
 
-  const paint = (display: LayerDisplay, moment: readonly number[]) => {
+  const paint = (display: LayerDisplay) => {
     display.uniformArray('vis_bands', 1, spectrum.bands);
     display.uniformArray('vis_strip', 4, strip(placement, placement.edges[display.part], display));
     display.uniform('vis_moment', ...moment);
@@ -49,8 +52,11 @@ const enable: Enable<Granted> = visualizer => {
       spectrum.follow(listener.read(), elapsed);
       presence = audioLevels.playing ? Math.min(1, presence + elapsed / FADE_IN_S) : Math.max(0, presence - elapsed / FADE_OUT_S);
       if (presence === 0 && !audioLevels.playing) layer.active = false;
-      const moment = [spectrum.level, time, eased(presence) * settings.get<number>('intensity'), STYLES[settings.get<Style>('style')]];
-      for (const display of displays) paint(display, moment);
+      moment[0] = spectrum.level;
+      moment[1] = time;
+      moment[2] = eased(presence) * intensity;
+      moment[3] = style;
+      for (const display of displays) paint(display);
     },
   });
 
@@ -60,6 +66,8 @@ const enable: Enable<Granted> = visualizer => {
   appearance.onChanged(() => (tint = color()));
   settings.onChanged(key => {
     if (key === 'color') tint = color();
+    if (key === 'intensity') intensity = settings.get<number>('intensity');
+    if (key === 'style') style = STYLES[settings.get<Style>('style')];
     if (key === 'edges' || key === 'reach') placement = placed();
     if (key === 'edges' || key === 'reach' || key === 'displays') layer.reshape();
   });

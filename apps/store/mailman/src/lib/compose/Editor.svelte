@@ -20,9 +20,39 @@
 	let linking = $state<{ range: Range; url: string } | null>(null);
 	let empty = $state(true);
 
+	const SAFE_LINK = /^(?:https?|mailto|tel):/i;
+	const FORBIDDEN_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'BASE', 'FORM', 'SVG', 'MATH']);
+
+	function sanitizeEditorHtml(raw: string): string {
+		const template = document.createElement('template');
+		template.innerHTML = raw;
+		const clean = (root: ParentNode) => {
+			for (const node of [...root.childNodes]) {
+				if (node.nodeType !== Node.ELEMENT_NODE) continue;
+				const element = node as Element;
+				if (FORBIDDEN_TAGS.has(element.tagName)) {
+					element.remove();
+					continue;
+				}
+				for (const attribute of [...element.attributes]) {
+					const name = attribute.name.toLowerCase();
+					const value = attribute.value.trim();
+					if (name.startsWith('on') || name === 'srcdoc') {
+						element.removeAttribute(attribute.name);
+					} else if ((name === 'href' || name === 'src') && !SAFE_LINK.test(value) && !value.startsWith('sabine:')) {
+						element.removeAttribute(attribute.name);
+					}
+				}
+				clean(element);
+			}
+		};
+		clean(template.content);
+		return template.innerHTML;
+	}
+
 	function start(element: HTMLDivElement) {
 		untrack(() => {
-			element.innerHTML = html;
+			element.innerHTML = sanitizeEditorHtml(html);
 			updateEmpty();
 			if (!autofocus) return;
 			element.focus();
@@ -81,7 +111,9 @@
 		}
 		if (event.key !== 'Enter' || !linking) return;
 		event.preventDefault();
-		const url = /^[a-z]+:/i.test(linking.url) ? linking.url : `https://${linking.url}`;
+		const candidate = /^[a-z][a-z0-9+.-]*:/i.test(linking.url) ? linking.url : `https://${linking.url}`;
+		if (!SAFE_LINK.test(candidate)) return;
+		const url = candidate;
 		const selection = getSelection()!;
 		editor?.focus();
 		selection.removeAllRanges();

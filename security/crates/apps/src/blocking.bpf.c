@@ -53,6 +53,10 @@ struct linux_binprm {
 	struct file *file;
 } CORE;
 
+struct vm_area_struct {
+	struct file *vm_file;
+} CORE;
+
 /* A folder or file named `name` inside the place numbered `parent`. */
 struct __attribute__((aligned(8))) step {
 	char name[NAME];
@@ -181,6 +185,8 @@ static __always_inline int blocked(struct dentry *dentry, struct runner *runner)
 		depth = i + 1;
 		dentry = parent;
 	}
+	if (depth == DEPTH && runner->confined)
+		return 1;
 	__u32 node = depth < DEPTH ? 0 : MISSING;
 	__u32 folder = 0;
 	__u32 in_apps = 0;
@@ -193,7 +199,7 @@ static __always_inline int blocked(struct dentry *dentry, struct runner *runner)
 		READ(text, ((struct dentry *)chain[i])->d_name.name);
 		__builtin_memset(&step, 0, sizeof(step));
 		if (bpf_probe_read_kernel_str(step.name, NAME, text) < 0)
-			return 0;
+			return 1;
 		if (in_apps && app_blocked(step.name, runner))
 			return 1;
 		step.parent = folder;
@@ -300,6 +306,20 @@ int check_mapping(unsigned long long *ctx)
 	if (!(ctx[2] & PROT_EXEC))
 		return 0;
 	return checked((struct file *)ctx[0]);
+}
+
+SEC("lsm/file_mprotect")
+int check_mprotect(unsigned long long *ctx)
+{
+	int previous = ctx[3];
+	if (previous)
+		return previous;
+	if (!(ctx[2] & PROT_EXEC))
+		return 0;
+	struct vm_area_struct *vma = (void *)ctx[0];
+	struct file *file = 0;
+	READ(file, vma->vm_file);
+	return checked(file);
 }
 
 char LICENSE[] SEC("license") = "GPL";

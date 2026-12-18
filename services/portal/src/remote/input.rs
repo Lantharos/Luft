@@ -114,9 +114,10 @@ impl Input {
     pub fn axis_discrete(&self, horizontal: bool, steps: i32) {
         let (x, y) = if horizontal { (steps, 0) } else { (0, steps) };
         self.send(DeviceCapability::Scroll, None, |device| {
-            device
-                .interface::<ei::Scroll>()?
-                .scroll_discrete(x * DISCRETE_STEP, y * DISCRETE_STEP);
+            device.interface::<ei::Scroll>()?.scroll_discrete(
+                x.saturating_mul(DISCRETE_STEP),
+                y.saturating_mul(DISCRETE_STEP),
+            );
             Some(())
         });
     }

@@ -27,7 +27,7 @@
 	let timer = 0;
 
 	$effect(() => {
-		const html = object.html ?? '';
+		const html = cleanHtml(object.html ?? '');
 		untrack(() => {
 			if (document.activeElement !== element && element.innerHTML !== html) element.innerHTML = html;
 		});

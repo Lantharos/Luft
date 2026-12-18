@@ -178,7 +178,10 @@ fn unsubscribe(message: &Message) -> Option<Unsubscribe> {
             unsubscribe.mailto.get_or_insert_with(|| target.to_owned());
         }
     }
-    unsubscribe.one_click = unsubscribe.http.is_some()
+    unsubscribe.one_click = unsubscribe
+        .http
+        .as_deref()
+        .is_some_and(|url| url.to_ascii_lowercase().starts_with("https://"))
         && message
             .header_raw("List-Unsubscribe-Post")
             .is_some_and(|post| {

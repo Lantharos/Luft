@@ -15,6 +15,8 @@ use crate::config::write_atomically;
 const ICON_SIZE: &str = "64x64";
 const FALLBACK_ICON: &str = "com.lantharos.Terrarium";
 const HELPER: &str = "/usr/libexec/luft-seamless";
+const MAX_ICON_BYTES: usize = 256 * 1024;
+const PNG_SIGNATURE: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
 
 pub struct Launchers {
     entries: PathBuf,
@@ -24,6 +26,9 @@ pub struct Launchers {
 /// Whether an app is one people open, rather than a manual, a web link or
 /// an uninstaller the Start menu also lists.
 fn openable(app: &App) -> bool {
+    if app.id.is_empty() || app.id.chars().any(char::is_control) {
+        return false;
+    }
     let id = app.id.to_lowercase();
     (id.contains('!') || id.ends_with(".exe") || !id.contains(['\\', '/', ':']))
         && !id.contains("uninst")
@@ -34,6 +39,7 @@ fn argument(text: &str) -> String {
     let mut quoted = String::from("\"");
     for character in text.chars() {
         match character {
+            c if c.is_control() => {}
             '"' | '`' | '$' => {
                 quoted.push_str("\\\\");
                 quoted.push(character);
@@ -111,9 +117,17 @@ impl Launchers {
         );
         for app in apps.iter().filter(|app| openable(app)) {
             let id = app_id(machine, Some(&app.id));
-            let picture = base64::engine::general_purpose::STANDARD
-                .decode(&app.icon)
-                .unwrap_or_default();
+            let picture = if app.icon.len() <= MAX_ICON_BYTES * 4 / 3 + 4 {
+                base64::engine::general_purpose::STANDARD
+                    .decode(&app.icon)
+                    .ok()
+                    .filter(|bytes| {
+                        bytes.len() <= MAX_ICON_BYTES && bytes.starts_with(PNG_SIGNATURE)
+                    })
+                    .unwrap_or_default()
+            } else {
+                Vec::new()
+            };
             let icon = if picture.is_empty() {
                 FALLBACK_ICON.to_owned()
             } else {
@@ -191,7 +205,7 @@ mod tests {
         let home = tempfile::tempdir().unwrap();
         let launchers = Launchers::new(home.path());
         let notepad = App {
-            icon: base64::engine::general_purpose::STANDARD.encode(b"png"),
+            icon: base64::engine::general_purpose::STANDARD.encode(b"\x89PNG\r\n\x1a\n"),
             ..app("Microsoft.WindowsNotepad_8wekyb3d8bbwe!App")
         };
         let paint = app(r"{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\mspaint.exe");

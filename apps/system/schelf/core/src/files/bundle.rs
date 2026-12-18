@@ -10,6 +10,7 @@ use crate::l10n::L10N;
 /// An OSTree static delta's superblock, which a bundle is and which starts
 /// with what's in it.
 const BUNDLE_ICONS: [&str; 2] = ["icon-128", "icon-64"];
+const MAX_APPSTREAM_BYTES: u64 = 4 * 1024 * 1024;
 
 struct BundleMetadata<'a>(Vec<(&'a str, &'a [u8], &'a str)>);
 
@@ -42,8 +43,10 @@ struct BundleAppstream {
 fn bundle_appstream(compressed: &[u8]) -> BundleAppstream {
     let mut xml = String::new();
     if flate2::read::GzDecoder::new(compressed)
+        .take(MAX_APPSTREAM_BYTES + 1)
         .read_to_string(&mut xml)
         .is_err()
+        || xml.len() as u64 > MAX_APPSTREAM_BYTES
     {
         return BundleAppstream::default();
     }
@@ -103,6 +106,13 @@ fn bundle_appstream(compressed: &[u8]) -> BundleAppstream {
 pub(super) fn flatpak_bundle(path: &str) -> Result<OpenedFile, String> {
     let damaged = || t!(L10N, "core-file-damaged-flatpak");
     let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
+    if !file
+        .metadata()
+        .map_err(|error| error.to_string())?
+        .is_file()
+    {
+        return Err(damaged());
+    }
     let mapped = unsafe { memmap2::Mmap::map(&file) }.map_err(|error| error.to_string())?;
     let size = mapped.len() as u64;
     let metadata = BundleMetadata(gvariant::entries(

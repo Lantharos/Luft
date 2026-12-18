@@ -30,7 +30,7 @@ pub fn remote_images() -> PathBuf {
     cache_folder().join("remote")
 }
 
-fn composing() -> PathBuf {
+pub fn composing() -> PathBuf {
     cache_folder().join("compose")
 }
 

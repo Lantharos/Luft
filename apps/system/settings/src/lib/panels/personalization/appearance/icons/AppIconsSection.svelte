@@ -3,7 +3,9 @@
 	import { AppIcon, appearance, Row, Section, type AppIconStyle } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { App } from '#lib/bindings.js';
+	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import Swatches from '#lib/components/pickers/Swatches.svelte';
+	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 
 	type Kestrel = {
@@ -33,6 +35,9 @@
 
 	const kestrel = useSettings<Kestrel>(KESTREL_SCHEMA, ['app-icon-style', 'app-icon-tint', 'favorite-apps']);
 
+	const wallpaper = currentWallpaper();
+	let styles = $derived(STYLES.map(({ value, label }) => ({ value, label: t(label) })));
+
 	let installed = $state<App[]>([]);
 	let style = $derived(kestrel.values['app-icon-style'] ?? 'default');
 	let tint = $derived(kestrel.values['app-icon-tint'] ?? '');
@@ -51,49 +56,38 @@
 	});
 </script>
 
-<Section>
-	<div class="grid grid-cols-2 gap-3 px-4 py-3.5">
-		{#each STYLES as option (option.value)}
-			<button type="button" class="choice" class:selected={style === option.value} aria-pressed={style === option.value} onclick={() => kestrel.set('app-icon-style', option.value)}>
-				<span class="icons">
-					{#each preview as app (app.id)}
-						<AppIcon icon={app.icon} id={app.id} size={30} style={option.value} />
-					{/each}
-				</span>
-				<span class="text-sm">{t(option.label)}</span>
-			</button>
-		{/each}
-	</div>
-	{#if style === 'tinted'}
+<OptionTiles title={t('settings-appearance-style')} options={styles} value={style} large onchange={(value) => kestrel.set('app-icon-style', value)}>
+	{#snippet visual(option)}
+		<span class="icons" aria-hidden="true">
+			{#if wallpaper.url}
+				<img src={wallpaper.url} alt="" decoding="async" class="absolute inset-0 size-full object-cover" />
+			{/if}
+			<span class="relative grid grid-cols-2 gap-2">
+				{#each preview as app (app.id)}
+					<AppIcon icon={app.icon} id={app.id} size={32} style={option.value} />
+				{/each}
+			</span>
+		</span>
+	{/snippet}
+</OptionTiles>
+
+{#if style === 'tinted'}
+	<Section>
 		<Row title={t('settings-appearance-tint')} description={t('settings-appearance-tint-description')}>
 			<Swatches label={t('settings-appearance-tint')} options={tints} value={tint} onchange={(value) => kestrel.set('app-icon-tint', value)} />
 		</Row>
-	{/if}
-</Section>
+	</Section>
+{/if}
 
 <style>
-	.choice {
-		display: grid;
-		justify-items: center;
-		gap: 10px;
-		border-radius: 14px;
-		padding: 14px 8px 10px;
-		transition: box-shadow var(--motion-tap) var(--ease-decelerate);
-	}
-
-	.choice:hover {
-		box-shadow: 0 0 0 2px var(--content), 0 0 0 4px var(--hairline);
-	}
-
-	.choice.selected {
-		box-shadow: 0 0 0 2px var(--content), 0 0 0 4px var(--accent);
-	}
-
 	.icons {
-		display: flex;
-		gap: 8px;
-		border-radius: 12px;
-		padding: 10px 12px;
-		background: var(--control-hover);
+		width: 100%;
+		position: relative;
+		display: grid;
+		min-height: 100px;
+		place-items: center;
+		overflow: hidden;
+		border-radius: 10px;
+		background: var(--control);
 	}
 </style>

@@ -1,8 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import CircleMinus from '@luft/symbols/icons/circle-minus';
+	import SlidersHorizontal from '@luft/symbols/icons/sliders-horizontal';
+	import WandSparkles from '@luft/symbols/icons/wand-sparkles';
 	import { t } from '@luft/i18n';
-	import { Row, Section, Segmented, Spinner, TextField } from '@luft/ui';
+	import { Row, Section, Spinner, TextField } from '@luft/ui';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
+	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { words } from '../connection/validate';
 	import { proxyLabel, type Mode, type Protocol, type Proxy } from './proxy.svelte';
 
@@ -17,6 +21,7 @@
 	}
 
 	const MODES: Mode[] = ['none', 'manual', 'auto'];
+	const ICONS = { none: CircleMinus, manual: SlidersHorizontal, auto: WandSparkles };
 	const SERVERS: { protocol: Protocol; label: string }[] = [
 		{ protocol: 'http', label: 'settings-network-proxy-http' },
 		{ protocol: 'https', label: 'settings-network-proxy-https' },
@@ -98,52 +103,58 @@
 		<p class="-my-3 px-2 text-[13px] text-[var(--danger)]">{problem}</p>
 	{/if}
 
-	<Section description={t('settings-network-proxy.description')}>
-		<Row title={t('settings-network-proxy')}>
-			<Segmented label={t('settings-network-proxy')} options={modes} value={mode} onchange={(next) => (mode = next)} />
-		</Row>
-		{#if mode === 'auto'}
-			<Row title={t('settings-network-proxy-url')}>
-				{#snippet below()}
-					<TextField label={t('settings-network-proxy-url')} bind:value={url} placeholder="http://example.com/proxy.pac" type="url" error={errors.url} />
-				{/snippet}
-			</Row>
-		{:else if mode === 'manual'}
-			{#each SERVERS as { protocol, label } (protocol)}
-				<Row title={t(label)}>
+	<OptionTiles label={t('settings-network-proxy')} description={t('settings-network-proxy.description')} options={modes} value={mode} onchange={(next) => (mode = next)}>
+		{#snippet visual(option)}
+			{@const Icon = ICONS[option.value]}
+			<Icon size={26} />
+		{/snippet}
+	</OptionTiles>
+
+	{#if mode !== 'none'}
+		<Section>
+			{#if mode === 'auto'}
+				<Row title={t('settings-network-proxy-url')}>
 					{#snippet below()}
-						<div class="flex gap-2">
-							<div class="min-w-0 flex-1">
-								<TextField
-									label={t('settings-network-proxy-server.label', { protocol: t(label) })}
-									bind:value={servers[protocol].host}
-									bind:touched={touched[protocol].host}
-									placeholder={t('settings-network-proxy-server')}
-									invalid={Boolean(errors[`${protocol}.host`])}
-								/>
-							</div>
-							<div class="w-[96px]">
-								<TextField
-									label={t('settings-network-proxy-port.label', { protocol: t(label) })}
-									bind:value={servers[protocol].port}
-									bind:touched={touched[protocol].port}
-									placeholder={t('settings-network-proxy-port')}
-									inputmode="numeric"
-									invalid={Boolean(errors[`${protocol}.port`])}
-								/>
-							</div>
-						</div>
-						{#if message(protocol)}
-							<p class="px-3.5 text-[12.5px] text-[var(--danger)]">{message(protocol)}</p>
-						{/if}
+						<TextField label={t('settings-network-proxy-url')} bind:value={url} placeholder="http://example.com/proxy.pac" type="url" error={errors.url} />
 					{/snippet}
 				</Row>
-			{/each}
-			<Row title={t('settings-network-proxy-skip')}>
-				{#snippet below()}
-					<TextField label={t('settings-network-proxy-skip')} bind:value={skip} placeholder="localhost, *.example.com" />
-				{/snippet}
-			</Row>
-		{/if}
-	</Section>
+			{:else}
+				{#each SERVERS as { protocol, label } (protocol)}
+					<Row title={t(label)}>
+						{#snippet below()}
+							<div class="flex gap-2">
+								<div class="min-w-0 flex-1">
+									<TextField
+										label={t('settings-network-proxy-server.label', { protocol: t(label) })}
+										bind:value={servers[protocol].host}
+										bind:touched={touched[protocol].host}
+										placeholder={t('settings-network-proxy-server')}
+										invalid={Boolean(errors[`${protocol}.host`])}
+									/>
+								</div>
+								<div class="w-[96px]">
+									<TextField
+										label={t('settings-network-proxy-port.label', { protocol: t(label) })}
+										bind:value={servers[protocol].port}
+										bind:touched={touched[protocol].port}
+										placeholder={t('settings-network-proxy-port')}
+										inputmode="numeric"
+										invalid={Boolean(errors[`${protocol}.port`])}
+									/>
+								</div>
+							</div>
+							{#if message(protocol)}
+								<p class="px-3.5 text-[12.5px] text-[var(--danger)]">{message(protocol)}</p>
+							{/if}
+						{/snippet}
+					</Row>
+				{/each}
+				<Row title={t('settings-network-proxy-skip')}>
+					{#snippet below()}
+						<TextField label={t('settings-network-proxy-skip')} bind:value={skip} placeholder="localhost, *.example.com" />
+					{/snippet}
+				</Row>
+			{/if}
+		</Section>
+	{/if}
 </SubPage>

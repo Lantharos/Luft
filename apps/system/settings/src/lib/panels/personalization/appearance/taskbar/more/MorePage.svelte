@@ -4,6 +4,13 @@
 	import { Row, Section, Select, Switch } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Displays } from '#lib/bindings.js';
+	import Bell from '@luft/symbols/icons/bell';
+	import Bookmark from '@luft/symbols/icons/bookmark';
+	import Layers from '@luft/symbols/icons/layers';
+	import Monitor from '@luft/symbols/icons/monitor';
+	import AppWindow from '@luft/symbols/icons/app-window';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import { TASKBAR_KEYS, type TaskbarSettings } from '../options';
@@ -37,26 +44,27 @@
 	</Section>
 
 	{#if shown}
-		<Section>
-			<Row title={t('settings-taskbar-show-pinned')}>
-				<Switch label={t('settings-taskbar-show-pinned')} checked={values['taskbar-show-pinned'] ?? true} onchange={(on) => settings.set('taskbar-show-pinned', on)} />
-			</Row>
-			<Row title={t('settings-taskbar-per-workspace')}>
-				<Switch label={t('settings-taskbar-per-workspace')} checked={values['taskbar-windows-per-workspace'] ?? false} onchange={(on) => settings.set('taskbar-windows-per-workspace', on)} />
-			</Row>
-			<Row title={t('settings-taskbar-badges')}>
-				<Switch label={t('settings-taskbar-badges')} checked={values['taskbar-badges'] ?? true} onchange={(on) => settings.set('taskbar-badges', on)} />
-			</Row>
+		<Dash>
+			<ToggleTile title={t('settings-taskbar-show-pinned')} icon={Bookmark} checked={values['taskbar-show-pinned'] ?? true} onchange={(on) => settings.set('taskbar-show-pinned', on)} />
+			<ToggleTile title={t('settings-taskbar-badges')} icon={Bell} checked={values['taskbar-badges'] ?? true} onchange={(on) => settings.set('taskbar-badges', on)} />
+			<ToggleTile
+				title={t('settings-taskbar-per-workspace')}
+				icon={Layers}
+				span={6}
+				checked={values['taskbar-windows-per-workspace'] ?? false}
+				onchange={(on) => settings.set('taskbar-windows-per-workspace', on)}
+			/>
 			{#if displays > 1}
-				<Row title={t('settings-taskbar-every-display')}>
-					<Switch label={t('settings-taskbar-every-display')} checked={everyDisplay} onchange={(on) => settings.set('taskbar-displays', on ? 'all' : 'primary')} />
-				</Row>
+				<ToggleTile title={t('settings-taskbar-every-display')} icon={Monitor} checked={everyDisplay} onchange={(on) => settings.set('taskbar-displays', on ? 'all' : 'primary')} />
 				{#if everyDisplay}
-					<Row title={t('settings-taskbar-per-display')}>
-						<Switch label={t('settings-taskbar-per-display')} checked={values['taskbar-windows-per-display'] ?? false} onchange={(on) => settings.set('taskbar-windows-per-display', on)} />
-					</Row>
+					<ToggleTile
+						title={t('settings-taskbar-per-display')}
+						icon={AppWindow}
+						checked={values['taskbar-windows-per-display'] ?? false}
+						onchange={(on) => settings.set('taskbar-windows-per-display', on)}
+					/>
 				{/if}
 			{/if}
-		</Section>
+		</Dash>
 	{/if}
 </SubPage>

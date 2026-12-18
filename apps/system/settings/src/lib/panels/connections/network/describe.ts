@@ -4,7 +4,7 @@ import WifiZero from '@luft/symbols/icons/wifi-zero';
 import { i18n, t } from '@luft/i18n';
 import { signalLevel, type Details, type Link, type Security, type SignalLevel } from '@luft/network';
 
-export type DetailRow = [label: string, value: string];
+type DetailRow = [label: string, values: string[]];
 
 const SECURITY_LABELS: Record<Security, string> = {
 	open: 'settings-network-security-open',
@@ -76,11 +76,11 @@ export const radioBand = (frequency: number) => t('settings-network-radio-band',
 
 export function detailRows(details: Details): DetailRow[] {
 	const rows: DetailRow[] = [];
-	if (details.ipv4.length) rows.push([t('settings-network-detail-ipv4'), details.ipv4.join('\n')]);
-	if (details.ipv6.length) rows.push([t('settings-network-detail-ipv6'), details.ipv6.join('\n')]);
-	if (details.gateway) rows.push([t('settings-network-detail-router'), details.gateway]);
-	if (details.dns.length) rows.push([t('settings-network-detail-dns'), details.dns.join('\n')]);
-	if (details.mac) rows.push([t('settings-network-detail-mac'), details.mac]);
+	if (details.ipv4.length) rows.push([t('settings-network-detail-ipv4'), details.ipv4]);
+	if (details.ipv6.length) rows.push([t('settings-network-detail-ipv6'), details.ipv6]);
+	if (details.gateway) rows.push([t('settings-network-detail-router'), [details.gateway]]);
+	if (details.dns.length) rows.push([t('settings-network-detail-dns'), details.dns]);
+	if (details.mac) rows.push([t('settings-network-detail-mac'), [details.mac]]);
 	return rows;
 }
 

@@ -25,6 +25,7 @@
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import { extensions } from '../../extensions/extensions.svelte';
 	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
+	import { GLASS_SCHEMA, type Glass } from '../glass/glass';
 	import { GUST_LOOKS, WEB_SEARCH } from './gust/options';
 	import { LOOKS, SIZE_DETENTS, STYLES, TASKBAR_KEYS, type Look, type TaskbarSettings } from './options';
 	import Presets from './Presets.svelte';
@@ -41,6 +42,9 @@
 	const RUNNING_APPS = 2;
 
 	const taskbar = useSettings<TaskbarSettings>(KESTREL_SCHEMA, TASKBAR_KEYS);
+	const glass = useSettings<Glass>(GLASS_SCHEMA, ['material', 'rina-frost']);
+	let material = $derived(glass.values.material ?? 'luca');
+	let frost = $derived(glass.values['rina-frost'] ?? 0);
 	const wallpaper = currentWallpaper();
 
 	let installed = $state<App[]>([]);
@@ -103,7 +107,7 @@
 	};
 	let looks = $derived(
 		LOOKS.map((option) => {
-			const surface = paintFor(option.value).surface;
+			const surface = paintFor(option.value, material, frost).surface;
 			const behind = wallpaper.url ? `center / cover url("${wallpaper.url}")` : 'var(--control)';
 			return { value: option.value, label: t(option.label), color: `linear-gradient(${surface}, ${surface}), ${behind}` };
 		})
@@ -126,6 +130,8 @@
 			apps={previewApps}
 			{arrangement}
 			{look}
+			{material}
+			{frost}
 			{style}
 			{size}
 			autoHide={values['taskbar-auto-hide'] ?? 'never'}
@@ -163,12 +169,7 @@
 				</span>
 			</div>
 		</Strip>
-		<Strip>
-			<div>
-				<span class="caption">{t('settings-taskbar-presets')}</span>
-				<Presets current={preset} onselect={applyPreset} />
-			</div>
-		</Strip>
+		<Presets current={preset} onselect={applyPreset} />
 	</section>
 
 	<Section>

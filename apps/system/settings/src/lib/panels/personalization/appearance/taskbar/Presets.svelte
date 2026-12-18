@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { edgeOf, isVerticalEdge, layIslands, PRESETS, type Arrangement, type PresetName } from '@luft/ui/taskbar';
+	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { PRESETS as NAMES } from './options';
 
 	interface Props {
@@ -9,6 +10,8 @@
 	}
 
 	let { current, onselect }: Props = $props();
+
+	let options = $derived(NAMES.map(({ value, label }) => ({ value, label: t(label) })));
 
 	const WIDTH = 72;
 	const HEIGHT = 45;
@@ -28,74 +31,19 @@
 	}
 </script>
 
-<div class="presets" role="radiogroup" aria-label={t('settings-taskbar-presets')}>
-	{#each NAMES as preset (preset.value)}
+<OptionTiles title={t('settings-taskbar-presets')} {options} value={current} onchange={onselect}>
+	{#snippet visual(preset)}
 		{@const { arrangement, style } = PRESETS[preset.value]}
 		{@const { islands, bar } = sketch(arrangement, style === 'bar')}
-		<button type="button" role="radio" class="preset" class:selected={current === preset.value} aria-checked={current === preset.value} onclick={() => onselect(preset.value)}>
-			<svg viewBox="0 0 {WIDTH} {HEIGHT}" width={WIDTH} height={HEIGHT} aria-hidden="true">
-				<rect class="screen" width={WIDTH} height={HEIGHT} rx="6" />
-				{#if bar}
-					<rect class="part" x={bar.x} y={bar.y} width={bar.width} height={bar.height} />
-				{:else}
-					{#each islands as island (island.spot)}
-						<rect class="part" x={island.x} y={island.y} width={island.width} height={island.height} rx="2.5" />
-					{/each}
-				{/if}
-			</svg>
-			<span>{t(preset.label)}</span>
-		</button>
-	{/each}
-</div>
-
-<style>
-	.presets {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px;
-	}
-
-	.preset {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 6px;
-		padding: 6px 6px 8px;
-		border-radius: 14px;
-		font-size: 12px;
-		color: var(--text-muted);
-		transition:
-			background-color var(--motion-tap) var(--ease-decelerate),
-			color var(--motion-tap) var(--ease-decelerate);
-	}
-
-	.preset:hover {
-		background: var(--control);
-	}
-
-	.preset.selected {
-		color: var(--text);
-	}
-
-	.screen {
-		fill: var(--control);
-		transition: fill var(--motion-tap) var(--ease-decelerate);
-	}
-
-	.preset:hover .screen {
-		fill: var(--content);
-	}
-
-	.part {
-		fill: var(--text-muted);
-	}
-
-	.selected .part {
-		fill: var(--accent);
-	}
-
-	.selected .screen {
-		stroke: var(--text);
-		stroke-width: 1.5;
-	}
-</style>
+		<svg viewBox="0 0 {WIDTH} {HEIGHT}" width={WIDTH} height={HEIGHT} aria-hidden="true">
+			<rect fill="var(--control-hover)" width={WIDTH} height={HEIGHT} rx="6" />
+			{#if bar}
+				<rect fill="currentColor" x={bar.x} y={bar.y} width={bar.width} height={bar.height} />
+			{:else}
+				{#each islands as island (island.spot)}
+					<rect fill="currentColor" x={island.x} y={island.y} width={island.width} height={island.height} rx="2.5" />
+				{/each}
+			{/if}
+		</svg>
+	{/snippet}
+</OptionTiles>

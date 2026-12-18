@@ -22,6 +22,7 @@
 	import Volume2 from '@luft/symbols/icons/volume-2';
 	import Wifi from '@luft/symbols/icons/wifi';
 	import type { App } from '#lib/bindings.js';
+	import type { GlassStyle } from '../../glass/glass';
 	import type { AutoHide } from '../more/options';
 	import { atSize, type Look, type Style } from '../options';
 	import { Arranging, type Grip, type ShownIsland } from './arranging.svelte';
@@ -32,6 +33,8 @@
 		apps: App[];
 		arrangement: Arrangement;
 		look: Look;
+		material: GlassStyle;
+		frost: number;
 		style: Style;
 		size: number;
 		autoHide: AutoHide;
@@ -41,7 +44,7 @@
 		onarrange: (arrangement: Arrangement) => void;
 	}
 
-	let { wallpaper, apps, arrangement, look, style, size, autoHide, shown, present, label, onarrange }: Props = $props();
+	let { wallpaper, apps, arrangement, look, material, frost, style, size, autoHide, shown, present, label, onarrange }: Props = $props();
 
 	const METRICS = { height: [26, 31, 36], button: [22, 26, 31], icon: [14, 16, 20], plate: [14, 18, 22] };
 	const FLOATING_MARGIN = 8;
@@ -60,8 +63,8 @@
 		plate: Math.round(atSize(METRICS.plate, size))
 	});
 	let joined = $derived(style !== 'separate');
-	let paint = $derived(paintFor(look));
-	let cornerPaint = $derived(paintFor('glass'));
+	let paint = $derived(paintFor(look, material, frost));
+	let cornerPaint = $derived(paintFor('glass', material, frost));
 	let inset = $derived(style === 'bar' ? metrics.height / 4 : (metrics.height - metrics.button) / 2);
 	let margin = $derived(style === 'bar' ? 0 : FLOATING_MARGIN);
 	let frame = $derived({ width, height, thickness: metrics.height, margin: FLOATING_MARGIN, rightToLeft: false });
@@ -259,7 +262,7 @@
 		</div>
 	{/if}
 
-	<div class="corner {edge}" class:vertical={mainVertical} class:shown={!shown} style:--surface={cornerPaint.surface} style:--ink={cornerPaint.ink}>
+	<div class="corner {edge}" class:vertical={mainVertical} class:shown={!shown} style:--surface={cornerPaint.surface} style:--backdrop={cornerPaint.backdrop} style:--ink={cornerPaint.ink}>
 		{#if present('gust')}
 			<span class="pill round" aria-hidden="true">
 				<span class="gust"><StartMark size={13} /></span>
@@ -279,9 +282,14 @@
 		overflow: hidden;
 		aspect-ratio: 5 / 2;
 		border-radius: 16px;
+		clip-path: inset(0 round 16px);
 		background: var(--control);
 		touch-action: none;
 		user-select: none;
+	}
+
+	:global(:root[data-corners='square']) .screen {
+		clip-path: inset(0);
 	}
 
 	img {
@@ -529,6 +537,7 @@
 		padding: 0 9px;
 		border-radius: 999px;
 		background: var(--surface);
+		backdrop-filter: var(--backdrop);
 		color: var(--ink);
 	}
 

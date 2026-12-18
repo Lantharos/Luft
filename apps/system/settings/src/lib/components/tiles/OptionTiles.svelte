@@ -6,22 +6,37 @@
 		label: string;
 	}
 
+	type Heading = { title: string; label?: string } | { title?: string; label: string };
+
 	interface Props {
-		title: string;
+		description?: string;
 		options: Option[];
-		value: T;
+		value: T | null;
 		disabled?: boolean;
 		large?: boolean;
 		onchange: (value: T) => void;
 		visual: Snippet<[option: Option, selected: boolean]>;
 	}
 
-	let { title, options, value, disabled = false, large = false, onchange, visual }: Props = $props();
+	let { title, label, description, options, value, disabled = false, large = false, onchange, visual }: Props & Heading = $props();
+	const id = $props.id();
 </script>
 
-<section class="flex flex-col gap-2.5">
-	<h2 class="truncate px-2 text-[15px] font-semibold">{title}</h2>
-	<div class="tiles" role="radiogroup" aria-label={title} style:--count={options.length}>
+<section class="@container flex flex-col gap-2.5">
+	{#if title}
+		<h2 class="truncate px-2 text-[15px] font-semibold">{title}</h2>
+	{/if}
+	{#if description}
+		<p id={id} class="-mt-1 px-2 text-[13px] text-[var(--text-quiet)]">{description}</p>
+	{/if}
+	<div
+		class="tiles"
+		role="radiogroup"
+		aria-label={label ?? title}
+		aria-describedby={description ? id : undefined}
+		style:--count={options.length}
+		style:--compact-count={options.length === 4 ? 2 : Math.min(options.length, 3)}
+	>
 		{#each options as option (option.value)}
 			{@const selected = option.value === value}
 			<button type="button" role="radio" class="option" class:large class:selected aria-checked={selected} {disabled} onclick={() => onchange(option.value)}>
@@ -37,6 +52,12 @@
 		display: grid;
 		grid-template-columns: repeat(var(--count), minmax(0, 1fr));
 		gap: 8px;
+	}
+
+	@container (max-width: 460px) {
+		.tiles {
+			grid-template-columns: repeat(var(--compact-count), minmax(0, 1fr));
+		}
 	}
 
 	.option {

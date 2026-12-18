@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
+	import UserRound from '@luft/symbols/icons/user-round';
+	import UsersRound from '@luft/symbols/icons/users-round';
 	import { fileUrl } from '@lantharos/sabine';
-	import { Row, Section, Segmented } from '@luft/ui';
+	import { Row, Section } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
+	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 
 	interface Props {
 		wallpaper: string | null;
@@ -27,22 +30,25 @@
 	}
 </script>
 
-<Section>
-	<Row
-		title={t('settings-login-wallpaper')}
-		description={wallpaper ? t('settings-login-wallpaper-shared-description') : t('settings-login-wallpaper-own-description')}
-	>
-		<Segmented
-			label={t('settings-login-wallpaper-label')}
-			options={[
-				{ value: 'own', label: t('settings-login-wallpaper-own') },
-				{ value: 'shared', label: t('settings-login-wallpaper-shared') }
-			]}
-			value={wallpaper ? 'shared' : 'own'}
-			onchange={pick}
-		/>
-	</Row>
-	{#if wallpaper}
+<OptionTiles
+	title={t('settings-login-wallpaper')}
+	label={t('settings-login-wallpaper-label')}
+	description={wallpaper ? t('settings-login-wallpaper-shared-description') : t('settings-login-wallpaper-own-description')}
+	options={[
+		{ value: 'own', label: t('settings-login-wallpaper-own') },
+		{ value: 'shared', label: t('settings-login-wallpaper-shared') }
+	]}
+	value={wallpaper ? 'shared' : 'own'}
+	onchange={pick}
+>
+	{#snippet visual(option)}
+		{@const Icon = option.value === 'own' ? UserRound : UsersRound}
+		<Icon size={26} />
+	{/snippet}
+</OptionTiles>
+
+{#if wallpaper}
+	<Section>
 		<Row title={t('settings-login-picture')} description={t('settings-login-picture-description')}>
 			<span class="preview">
 				{#if preview}
@@ -51,8 +57,8 @@
 			</span>
 			<button type="button" class="button" onclick={onchoose}>{t('settings-login-picture-change')}</button>
 		</Row>
-	{/if}
-</Section>
+	</Section>
+{/if}
 
 <style>
 	.preview {

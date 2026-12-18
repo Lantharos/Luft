@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { Row, Section } from '@luft/ui';
 	import Image from '@luft/symbols/icons/image';
 	import Layers from '@luft/symbols/icons/layers';
 	import LayoutGrid from '@luft/symbols/icons/layout-grid';
@@ -10,7 +9,6 @@
 	import Palette from '@luft/symbols/icons/palette';
 	import PanelBottom from '@luft/symbols/icons/panel-bottom';
 	import Type from '@luft/symbols/icons/type';
-	import RowValue from '#lib/components/RowValue.svelte';
 	import NavGrid from '#lib/components/tiles/NavGrid.svelte';
 	import NavTile from '#lib/components/tiles/NavTile.svelte';
 	import { hiddenByPolicy } from '#lib/panels/registry.js';
@@ -32,7 +30,7 @@
 	let style = $derived(STYLES.find((s) => s.value === (prefs.values['taskbar-style'] ?? 'bar')));
 </script>
 
-<div class="flex flex-col gap-3">
+<div class="flex flex-col gap-2">
 	<div class="pictures">
 		{#if shown('wallpaper')}
 			<button type="button" onclick={() => onopen('wallpaper')}>
@@ -73,30 +71,24 @@
 			</button>
 		{/if}
 	</div>
-
-	<Section>
-		{#if shown('taskbar')}
-			<Row title={t('settings-page-taskbar')} icon={PanelBottom} onclick={() => onopen('taskbar')}>
-				{#if style}<RowValue text={t(style.label)} />{/if}
-			</Row>
-		{/if}
-		<Row title={t('settings-appearance-desktop')} icon={Monitor} onclick={() => onopen('desktop')} />
-		<Row title={t('settings-appearance-glass')} icon={Layers} onclick={() => onopen('glass')}>
-			<RowValue text={t(glassLabels[glass.values.material ?? 'luca'])} />
-		</Row>
-	</Section>
-	<NavGrid>
-		<NavTile title={t('settings-appearance-icons')} icon={LayoutGrid} tint="look" onclick={() => onopen('icons')} />
-		<NavTile title={t('settings-page-cursors')} icon={MousePointer2} tint="look" onclick={() => onopen('cursor')} />
-		<NavTile title={t('settings-appearance-text')} icon={Type} tint="look" onclick={() => onopen('text')} />
-	</NavGrid>
-	<ExtensionRows page="appearance" />
 </div>
+
+<NavGrid>
+	{#if shown('taskbar')}
+		<NavTile title={t('settings-page-taskbar')} icon={PanelBottom} tint="look" value={style && t(style.label)} onclick={() => onopen('taskbar')} />
+	{/if}
+	<NavTile title={t('settings-appearance-glass')} icon={Layers} tint="look" value={t(glassLabels[glass.values.material ?? 'luca'])} onclick={() => onopen('glass')} />
+	<NavTile title={t('settings-appearance-desktop')} icon={Monitor} tint="look" onclick={() => onopen('desktop')} />
+	<NavTile title={t('settings-appearance-icons')} icon={LayoutGrid} tint="look" onclick={() => onopen('icons')} />
+	<NavTile title={t('settings-page-cursors')} icon={MousePointer2} tint="look" onclick={() => onopen('cursor')} />
+	<NavTile title={t('settings-appearance-text')} icon={Type} tint="look" onclick={() => onopen('text')} />
+</NavGrid>
+<ExtensionRows page="appearance" />
 
 <style>
 	.pictures, .looks {
 		display: grid;
-		gap: 12px;
+		gap: 8px;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 	button {
@@ -126,7 +118,7 @@
 		padding: 0 16px;
 		width: 100%;
 		font-size: 14px;
-		font-weight: 550;
+		font-weight: 500;
 	}
 	.samples, .themes {
 		display: flex;

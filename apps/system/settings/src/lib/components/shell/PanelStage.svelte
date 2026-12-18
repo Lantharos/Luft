@@ -3,7 +3,7 @@
 	import ChevronRight from '@luft/symbols/icons/chevron-right';
 	import { t } from '@luft/i18n';
 	import { IconButton, PageStage, TitleBar } from '@luft/ui';
-	import { isShown, PANELS, titleOf } from '#lib/panels/registry.js';
+	import { iconOf, isShown, PANELS, titleOf } from '#lib/panels/registry.js';
 	import { app } from '#lib/state/app.svelte.js';
 	import { hardware } from '#lib/state/hardware.svelte.js';
 
@@ -34,9 +34,13 @@
 		<IconButton icon={ChevronLeft} label={t('settings-navigate-back')} large disabled={!app.canGoBack} onclick={() => app.back()} />
 		<IconButton icon={ChevronRight} label={t('settings-navigate-forward')} large disabled={!app.canGoForward} onclick={() => app.forward()} />
 	{/snippet}
-	<h1 class="ml-2 flex min-w-0 flex-1 items-baseline gap-2 text-[24px] font-semibold tracking-[-0.015em]">
-		{#if app.page}
-			<button type="button" class="up flex-none" onclick={() => app.leavePages()}>{panelTitle}</button>
+	<h1 class="@container ml-2 flex min-w-0 flex-1 items-center gap-2 text-[24px] font-semibold tracking-[-0.015em]">
+		{#if app.page && view && present}
+			{@const Icon = iconOf(view.panel, present)}
+			<button type="button" class="up grid flex-none place-items-center" aria-label={panelTitle} onclick={() => app.leavePages()}>
+				<span class="hidden @min-[310px]:block">{panelTitle}</span>
+				<span class="grid size-8 place-items-center @min-[310px]:hidden"><Icon size={21} /></span>
+			</button>
 			<ChevronRight size={14} class="flex-none self-center text-[var(--text-muted)]" />
 			<span class="truncate">{app.page.title}</span>
 		{:else}

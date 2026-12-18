@@ -3,25 +3,28 @@
 	import { paintFor } from '../taskbar/paint';
 	import { AppIcon } from '@luft/ui';
 	import type { App } from '#lib/bindings.js';
+	import type { GlassStyle } from '../glass/glass';
 	import type { Look, Style } from '../taskbar/options';
 	import type { LaidTaskbar } from './scene';
 
 	interface Props {
 		laid: LaidTaskbar;
 		look: Look;
+		material: GlassStyle;
+		frost: number;
 		style: Style;
 		scale: number;
 		apps: App[];
 		rounded: boolean;
 	}
 
-	let { laid, look, style, scale, apps, rounded }: Props = $props();
+	let { laid, look, material, frost, style, scale, apps, rounded }: Props = $props();
 
 	const DOCK_APPS = 5;
 	const VERTICAL_APPS = 3;
 	const ICON_SHARE = 0.62;
 
-	let paint = $derived(paintFor(look));
+	let paint = $derived(paintFor(look, material, frost));
 	let button = $derived(laid.button * scale);
 	let icon = $derived(Math.max(1, Math.round(button * ICON_SHARE)));
 	let radius = $derived((8 + laid.pad) * scale);
@@ -29,7 +32,7 @@
 	const slots = (vertical: boolean) => Array.from({ length: vertical ? VERTICAL_APPS : DOCK_APPS }, (_, index) => apps[index] ?? null);
 </script>
 
-<div class="taskbar" style:--surface={paint.surface} style:--ink={paint.ink} style:--focused={paint.focused} style:--button="{button}px" style:--radius="{rounded ? radius : 0}px" style:--slot-radius="{rounded ? button * 0.3 : 0}px">
+<div class="taskbar" style:--surface={paint.surface} style:--backdrop={paint.backdrop} style:--ink={paint.ink} style:--focused={paint.focused} style:--button="{button}px" style:--radius="{rounded ? radius : 0}px" style:--slot-radius="{rounded ? button * 0.3 : 0}px">
 	{#if laid.bar}
 		<span class="bar" class:floating={style === 'floating'} style:left={px(laid.bar.x)} style:top={px(laid.bar.y)} style:width={px(laid.bar.width)} style:height={px(laid.bar.height)}></span>
 	{/if}
@@ -85,7 +88,7 @@
 
 	.bar {
 		background: var(--surface);
-		backdrop-filter: blur(10px);
+		backdrop-filter: var(--backdrop);
 	}
 
 	.bar.floating,
@@ -101,7 +104,7 @@
 
 	.island.separate {
 		background: var(--surface);
-		backdrop-filter: blur(10px);
+		backdrop-filter: var(--backdrop);
 	}
 
 	.island.vertical {

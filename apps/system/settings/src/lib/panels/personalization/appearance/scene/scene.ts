@@ -29,8 +29,6 @@ const ALONG_VERTICAL: Record<string, number> = { gust: 1, dock: 3, tray: 0.9, st
 
 export type Accent = 'wallpaper' | 'white' | 'custom';
 
-export type ScenePart = 'wallpaper' | 'window' | 'taskbar';
-
 export interface SceneTaskbar {
 	arrangement: Arrangement;
 	style: Style;
@@ -49,6 +47,7 @@ export interface Scene {
 	accent: Accent;
 	accentColor: string;
 	glass: GlassStyle;
+	frost: number;
 	taskbar: SceneTaskbar;
 }
 
@@ -67,6 +66,7 @@ export function sceneOf(read: Read, wallpaper: string | null): Scene {
 		accent: (kestrel('accent') as Accent | undefined) ?? 'wallpaper',
 		accentColor: (kestrel('accent-color') as string | undefined) ?? '',
 		glass: (read(GLASS_SCHEMA, 'material') as GlassStyle | undefined) ?? 'luca',
+		frost: (read(GLASS_SCHEMA, 'rina-frost') as number | undefined) ?? 0,
 		taskbar: {
 			arrangement: completeArrangement(stored ? parseArrangement(stored) : DEFAULT_ARRANGEMENT, BUILT_IN_ELEMENTS),
 			style: (kestrel('taskbar-style') as Style | undefined) ?? 'bar',

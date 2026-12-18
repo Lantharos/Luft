@@ -1,16 +1,23 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { Row, Section, Segmented, Select, Switch } from '@luft/ui';
+	import HardDrive from '@luft/symbols/icons/hard-drive';
+	import House from '@luft/symbols/icons/house';
+	import Network from '@luft/symbols/icons/network';
+	import Trash from '@luft/symbols/icons/trash-2';
+	import Dash from '#lib/components/cards/Dash.svelte';
+	import Group from '#lib/components/cards/Group.svelte';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { ARRANGEMENTS, DESKTOP_KEYS, DESKTOP_SCHEMA, SIZES, SORTS, type DesktopSettings } from './desktop';
 
 	const desktop = useSettings<DesktopSettings>(DESKTOP_SCHEMA, DESKTOP_KEYS);
 
 	const SHOWN = [
-		{ key: 'home', title: 'settings-desktop-home' },
-		{ key: 'trash', title: 'settings-desktop-trash' },
-		{ key: 'drives', title: 'settings-desktop-drives' },
-		{ key: 'network', title: 'settings-desktop-network' }
+		{ key: 'home', icon: House, title: 'settings-desktop-home' },
+		{ key: 'trash', icon: Trash, title: 'settings-desktop-trash' },
+		{ key: 'drives', icon: HardDrive, title: 'settings-desktop-drives' },
+		{ key: 'network', icon: Network, title: 'settings-desktop-network' }
 	] as const;
 
 	function translated<T>(options: { value: T; label: string }[]) {
@@ -28,13 +35,13 @@
 </Section>
 
 {#if on}
-	<Section title={t('settings-desktop-shown')}>
-		{#each SHOWN as shown (shown.key)}
-			<Row title={t(shown.title)}>
-				<Switch label={t(shown.title)} checked={desktop.values[shown.key] ?? true} onchange={(value) => desktop.set(shown.key, value)} />
-			</Row>
-		{/each}
-	</Section>
+	<Group title={t('settings-desktop-shown')}>
+		<Dash>
+			{#each SHOWN as shown (shown.key)}
+				<ToggleTile title={t(shown.title)} icon={shown.icon} checked={desktop.values[shown.key] ?? true} onchange={(value) => desktop.set(shown.key, value)} />
+			{/each}
+		</Dash>
+	</Group>
 
 	<Section>
 		<Row title={t('settings-desktop-arrangement')} description={t(arrangement === 'grid' ? 'settings-desktop-arrangement-grid-description' : 'settings-desktop-arrangement-free-description')}>

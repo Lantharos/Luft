@@ -94,7 +94,7 @@ export class AppearanceService {
       [this.settings, this.settings.connect('changed::accent', () => this.update())],
       [this.settings, this.settings.connect('changed::accent-color', () => this.update())],
       [this.settings, this.settings.connect('changed::theme-apps', () => this.schedulePersist())],
-      [this.glassSettings, this.glassSettings.connect('changed::taskbar', () => this.update())],
+      [this.glassSettings, this.glassSettings.connect('changed::material', () => this.update())],
     ];
     setSolidSurfaces(this.PureBlack && isDark());
   }

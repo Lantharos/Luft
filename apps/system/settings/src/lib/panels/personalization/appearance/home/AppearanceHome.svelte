@@ -19,13 +19,13 @@
 	import ExtensionRows from '../../extensions/ExtensionRows.svelte';
 	import Preview from '../lock/Preview.svelte';
 	import { STYLES, type Style } from '../taskbar/options';
-	import { GLASS_SCHEMA, glassLabels, glassSummary, type Glass } from '../glass/glass';
+	import { GLASS_SCHEMA, glassLabels, type Glass } from '../glass/glass';
 
 	let { onopen }: { onopen: (section: string) => void } = $props();
 	const wallpaper = currentWallpaper();
 	const desktop = useSettings<{ 'color-scheme': string }>('org.gnome.desktop.interface', ['color-scheme']);
 	const prefs = useSettings<{ 'taskbar-style': Style; 'dark-schedule': string }>(KESTREL_SCHEMA, ['taskbar-style', 'dark-schedule']);
-	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows', 'widgets']);
+	const glass = useSettings<Glass>(GLASS_SCHEMA, ['material']);
 	const shown = (section: string) => !hiddenByPolicy('appearance/' + section);
 	let dark = $derived(desktop.values['color-scheme'] === 'prefer-dark');
 	let automatic = $derived((prefs.values['dark-schedule'] ?? 'off') !== 'off');
@@ -82,7 +82,7 @@
 		{/if}
 		<Row title={t('settings-appearance-desktop')} icon={Monitor} onclick={() => onopen('desktop')} />
 		<Row title={t('settings-appearance-glass')} icon={Layers} onclick={() => onopen('glass')}>
-			<RowValue text={t(glassLabels[glassSummary(glass.values)])} />
+			<RowValue text={t(glassLabels[glass.values.material ?? 'luca'])} />
 		</Row>
 	</Section>
 	<NavGrid>

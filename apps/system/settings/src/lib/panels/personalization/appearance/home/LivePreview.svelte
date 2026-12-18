@@ -19,7 +19,7 @@
 
 	const groups: Record<string, { values: Values }> = {
 		[INTERFACE]: useSettings<Values>(INTERFACE, ['color-scheme']),
-		[GLASS_SCHEMA]: useSettings<Values>(GLASS_SCHEMA, ['windows']),
+		[GLASS_SCHEMA]: useSettings<Values>(GLASS_SCHEMA, ['material']),
 		[KESTREL_SCHEMA]: useSettings<Values>(KESTREL_SCHEMA, [
 			'wallpaper-focus',
 			'wallpaper-focus-dark',

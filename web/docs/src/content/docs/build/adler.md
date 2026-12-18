@@ -85,7 +85,7 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 - `side` and `align` pick where it sits against the node, `gap` moves it away and `shift` slides it along.
 - `grab={false}` keeps it from taking the keyboard and pointer.
 
-For a panel that stretches out of its anchor, put the glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of glass stretches between the panel and its anchor, then separates as the panel opens. The contents scale together inside the moving outline. Pass a number between 0 and 1 while dragging, then return a boolean to let the spring finish. Reversing direction keeps the current motion.
+For a panel that stretches out of its anchor, put the glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of the same material stretches between the panel and its anchor, then separates as the panel opens. The contents scale together inside the moving outline. Pass a number between 0 and 1 while dragging, then return a boolean to let the spring finish. Reversing direction keeps the current motion.
 
 Keep the popup mounted for `fluidCloseMs` after setting the target to false. Cancel removal if it reopens. With reduced motion or animations off, remove it immediately.
 

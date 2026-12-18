@@ -31,7 +31,7 @@ export function taskbarSheet(glassHost: GlassHost): Sheet {
     on => settings.set_string('taskbar-displays', on ? 'all' : 'primary'));
   const perDisplay = toggle('customise-taskbar-per-display', 'taskbar-windows-per-display');
   const glassHeading = heading(t('customise-glass'));
-  const glass = glassHost.choices('taskbar');
+  const glass = glassHost.choices();
   const list = new St.BoxLayout({ style_class: 'kestrel-customise-sheet-list', orientation: Clutter.Orientation.VERTICAL });
   list.add_child(glassHeading);
   list.add_child(glass.actor);

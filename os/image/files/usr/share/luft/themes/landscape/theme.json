@@ -18,8 +18,7 @@
       "taskbar-size": 52
     },
     "com.lantharos.kestrel.glass": {
-      "taskbar": "maris",
-      "windows": "maris"
+      "material": "maris"
     }
   }
 }

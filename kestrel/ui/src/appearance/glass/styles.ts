@@ -90,14 +90,6 @@ export class GlassStyles {
     this.sync();
   }
 
-  private chosen(kind: GlassKind): Meta.GlassStyle {
-    return STYLES[this.settings.get_string(kind)];
-  }
-
-  private anyChosen(style: Meta.GlassStyle): boolean {
-    return KINDS.some(kind => this.chosen(kind) === style);
-  }
-
   private savingPower(): boolean {
     return this.conditions.powerSaving && this.settings.get_boolean('wallpaper-on-power-saver');
   }
@@ -110,9 +102,9 @@ export class GlassStyles {
     return kind === 'see-through' ? this.savingPower() : wallpaperOnly;
   }
 
-  private shellStyle(kind: GlassKind, wallpaperOnly: boolean): Shell.BlurStyle {
+  private shellStyle(material: Meta.GlassStyle, wallpaperOnly: boolean): Shell.BlurStyle {
     const frosted = wallpaperOnly && this.blurred.ready;
-    switch (this.chosen(kind)) {
+    switch (material) {
       case Meta.GlassStyle.MARIS:
         return this.wide.ready ? Shell.BlurStyle.MARIS : Shell.BlurStyle.LUCA;
       case Meta.GlassStyle.NIKO:
@@ -125,18 +117,19 @@ export class GlassStyles {
   }
 
   private sync(): void {
+    const material = STYLES[this.settings.get_string('material')];
     const wallpaperOnly = this.wallpaperOnly();
-    const rina = this.anyChosen(Meta.GlassStyle.RINA) || global.compositor.get_rina_requested();
+    const rina = material === Meta.GlassStyle.RINA || global.compositor.get_rina_requested();
     const stillWallpaper = !wallpaperPictures().length;
     const frost = this.settings.get_double('rina-frost');
-    const clear = (wallpaperOnly && rina) || (stillWallpaper && this.chosen('widgets') === Meta.GlassStyle.RINA);
+    const clear = (wallpaperOnly && rina) || (stillWallpaper && material === Meta.GlassStyle.RINA);
     this.blurred.want(wallpaperOnly || stillWallpaper ? FROSTS.blurred : null);
     this.clear.want(clear ? { ...FROSTS.clear, radius: FROSTS.blurred.radius * frost } : null);
-    this.wide.want(this.anyChosen(Meta.GlassStyle.MARIS) || global.compositor.get_maris_requested() ? FROSTS.wide : null);
+    this.wide.want(material === Meta.GlassStyle.MARIS || global.compositor.get_maris_requested() ? FROSTS.wide : null);
     setRinaFrost(frost);
-    for (const kind of KINDS) setGlassStyle(kind, this.shellStyle(kind, this.blursWallpaperOnly(kind, wallpaperOnly)));
-    setGlassStyle('desktop-widgets', this.shellStyle('widgets', wallpaperOnly || stillWallpaper));
-    global.compositor.set_glass(this.chosen('windows'), this.chosen('surfaces'), wallpaperOnly);
+    for (const kind of KINDS) setGlassStyle(kind, this.shellStyle(material, this.blursWallpaperOnly(kind, wallpaperOnly)));
+    setGlassStyle('desktop-widgets', this.shellStyle(material, wallpaperOnly || stillWallpaper));
+    global.compositor.set_glass(material, material, wallpaperOnly);
   }
 
   private published(): void {

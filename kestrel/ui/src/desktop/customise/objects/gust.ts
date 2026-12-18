@@ -41,7 +41,7 @@ export class GustEditable implements Editable {
 
   options(): Options {
     const looks = new Choices<Look>(LOOKS.map(([look, drawn, name]) => [look, miniScreen(...drawn()), t(name)]), look => this.settings.set_string('gust-look', look));
-    const glass = this.glass.choices('surfaces');
+    const glass = this.glass.choices();
     const sync = () => {
       looks.sync(this.settings.get_string('gust-look') as Look);
       glass.sync();

@@ -4,12 +4,13 @@
 	interface Props {
 		style: GlassStyle;
 		wallpaper: string | null;
+		frost: number;
 	}
 
-	let { style, wallpaper }: Props = $props();
+	let { style, wallpaper, frost }: Props = $props();
 </script>
 
-<span class="preview {style}" aria-hidden="true">
+<span class="preview {style}" style:--frost={frost} aria-hidden="true">
 	{#if wallpaper}
 		<img src={wallpaper} alt="" decoding="async" />
 	{/if}
@@ -28,11 +29,11 @@
 		--maris-cover: 0.8;
 		position: relative;
 		display: block;
-		width: 30px;
-		height: 20px;
-		flex: none;
+		width: 100%;
+		aspect-ratio: 2;
+		container-type: inline-size;
 		overflow: hidden;
-		border-radius: 6px;
+		border-radius: 10px;
 		background: var(--control);
 	}
 
@@ -51,15 +52,17 @@
 
 	.glass {
 		position: absolute;
-		inset: 40% 0 0;
+		inset: 12cqw;
+		border-radius: 14px;
 		overflow: hidden;
 		isolation: isolate;
 	}
 
 	.behind {
-		top: auto;
-		height: calc(100% / 0.6);
-		transform: scale(1.25);
+		inset: -12cqw;
+		width: 100cqw;
+		max-width: none;
+		height: 50cqw;
 	}
 
 	.lightness,
@@ -69,7 +72,7 @@
 	}
 
 	.luca .behind {
-		filter: blur(2px);
+		filter: blur(5px);
 	}
 
 	.luca .tint,
@@ -78,7 +81,8 @@
 	}
 
 	.rina .behind {
-		filter: blur(0.5px);
+		transform: scale(1.12);
+		filter: blur(calc(5px * var(--frost)));
 	}
 
 	.rina .tint {
@@ -86,7 +90,7 @@
 	}
 
 	.maris .behind {
-		filter: blur(6px);
+		filter: blur(9px);
 	}
 
 	.maris .lightness {
@@ -98,7 +102,4 @@
 		background: var(--glass-surface);
 		opacity: var(--maris-cover);
 	}
-
-
-
 </style>

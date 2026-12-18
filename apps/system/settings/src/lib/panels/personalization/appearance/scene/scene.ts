@@ -66,7 +66,7 @@ export function sceneOf(read: Read, wallpaper: string | null): Scene {
 		rounded: kestrel('rounded-window-corners') !== false,
 		accent: (kestrel('accent') as Accent | undefined) ?? 'wallpaper',
 		accentColor: (kestrel('accent-color') as string | undefined) ?? '',
-		glass: (read(GLASS_SCHEMA, 'windows') as GlassStyle | undefined) ?? 'luca',
+		glass: (read(GLASS_SCHEMA, 'material') as GlassStyle | undefined) ?? 'luca',
 		taskbar: {
 			arrangement: completeArrangement(stored ? parseArrangement(stored) : DEFAULT_ARRANGEMENT, BUILT_IN_ELEMENTS),
 			style: (kestrel('taskbar-style') as Style | undefined) ?? 'bar',

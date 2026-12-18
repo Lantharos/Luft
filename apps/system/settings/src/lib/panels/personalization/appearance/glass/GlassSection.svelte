@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { Row, Section, Segmented, Slider, Switch } from '@luft/ui';
+	import { Row, Section, Slider, Switch } from '@luft/ui';
+	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { percent } from '#lib/format.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
-	import { GLASS_SCHEMA, glassLabels, type Glass, type GlassKind, type GlassStyle } from './glass.js';
+	import { GLASS_SCHEMA, glassLabels, type Glass, type GlassStyle } from './glass.js';
 	import GlassPreview from './GlassPreview.svelte';
 
-	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows', 'widgets', 'see-through', 'blurs', 'wallpaper-on-power-saver', 'rina-frost']);
+	const glass = useSettings<Glass>(GLASS_SCHEMA, ['material', 'blurs', 'wallpaper-on-power-saver', 'rina-frost']);
 	const wallpaper = currentWallpaper();
 
 	let styles = $derived<{ value: GlassStyle; label: string }[]>([
@@ -15,30 +16,17 @@
 		{ value: 'maris', label: t(glassLabels.maris) },
 		{ value: 'rina', label: t(glassLabels.rina) }
 	]);
-	let kinds = $derived<{ key: GlassKind; title: string }[]>([
-		{ key: 'taskbar', title: t('settings-appearance-glass-taskbar') },
-		{ key: 'surfaces', title: t('settings-appearance-glass-surfaces') },
-		{ key: 'windows', title: t('settings-appearance-glass-windows') },
-		{ key: 'widgets', title: t('settings-appearance-glass-widgets') }
-	]);
-	let rina = $derived((['taskbar', 'surfaces', 'windows', 'widgets', 'see-through'] as const).some((kind) => glass.values[kind] === 'rina'));
 	let frost = $derived(glass.values['rina-frost'] ?? 0);
 </script>
 
+<OptionTiles large title={t('settings-appearance-glass-material')} options={styles} value={glass.values.material ?? 'luca'} onchange={(material) => glass.set('material', material)}>
+	{#snippet visual(option)}
+		<GlassPreview style={option.value} wallpaper={wallpaper.url} {frost} />
+	{/snippet}
+</OptionTiles>
+
 <Section>
-	{#each kinds as kind (kind.key)}
-		<Row title={kind.title}>
-			<Segmented label={kind.title} options={styles} value={glass.values[kind.key] ?? 'luca'} onchange={(style) => glass.set(kind.key, style)}>
-				{#snippet item(option)}
-					<span class="flex items-center gap-2 pe-1 text-[13px] font-medium">
-						<GlassPreview style={option.value} wallpaper={wallpaper.url} />
-						{option.label}
-					</span>
-				{/snippet}
-			</Segmented>
-		</Row>
-	{/each}
-	{#if rina}
+	{#if glass.values.material === 'rina'}
 		<Row title={t('settings-appearance-glass-frost')}>
 			<span class="w-11 text-right tabular-nums">{percent(frost)}</span>
 			{#snippet below()}
@@ -46,9 +34,6 @@
 			{/snippet}
 		</Row>
 	{/if}
-</Section>
-
-<Section>
 	<Row title={t('settings-appearance-glass-blurs')}>
 		<Switch
 			label={t('settings-appearance-glass-blurs')}

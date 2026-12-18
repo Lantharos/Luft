@@ -79,15 +79,7 @@ pub const LOOK: &[Group] = &[
     },
     Group {
         schema: GLASS,
-        keys: &[
-            "taskbar",
-            "surfaces",
-            "windows",
-            "see-through",
-            "widgets",
-            "blurs",
-            "rina-frost",
-        ],
+        keys: &["material", "blurs", "rina-frost"],
     },
     Group {
         schema: DESKTOP,

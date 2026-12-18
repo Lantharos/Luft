@@ -13,7 +13,6 @@ import { SCREEN } from '../pictures.js';
 import type { Options } from '../selection/selection.js';
 import { currentWallpaper } from '../wallpapers.js';
 
-export type GlassKey = 'taskbar' | 'surfaces' | 'windows' | 'see-through' | 'widgets';
 type Style = 'luca' | 'maris' | 'rina';
 
 const STYLES: Style[] = ['luca', 'maris', 'rina'];
@@ -26,7 +25,6 @@ interface Tile {
   cancel: () => void;
 }
 
-/** The glass one kind of surface is made of, each drawn over today's wallpaper, and how frosted Rina is once it's picked. */
 export class GlassChoices implements Options {
   readonly actor = new St.BoxLayout({ style_class: 'kestrel-customise-options', orientation: Clutter.Orientation.VERTICAL });
   private readonly settings = settingsOf(GLASS);
@@ -35,12 +33,12 @@ export class GlassChoices implements Options {
   private readonly frostRow = new St.BoxLayout({ style_class: 'kestrel-customise-slider-row' });
   private baked = '';
 
-  constructor(private readonly key: GlassKey, private readonly bakery: Bakery) {
+  constructor(private readonly bakery: Bakery) {
     const row = new St.BoxLayout({ style_class: 'kestrel-customise-choices' });
     for (const style of STYLES) {
       const picture = new Picture(TILE);
       const button = namedChoice(picture.actor, t(NAMES[style]));
-      button.connect('clicked', () => this.settings.set_string(key, style));
+      button.connect('clicked', () => this.settings.set_string('material', style));
       this.tiles.set(style, { button, picture, cancel: () => {} });
       row.add_child(button);
     }
@@ -73,15 +71,14 @@ export class GlassChoices implements Options {
   sync(): void {
     const from = `${currentWallpaper()} ${isDark()}`;
     if (from !== this.baked) this.bake(from);
-    const chosen = this.settings.get_string(this.key);
+    const chosen = this.settings.get_string('material');
     for (const [style, { button }] of this.tiles) button.checked = style === chosen;
     this.frostRow.visible = chosen === 'rina';
     this.frost.value = this.settings.get_double('rina-frost');
   }
 }
 
-/** Glass choices for whatever is picked, and the sheet with the rarer ones. */
 export interface GlassHost {
-  choices(key: GlassKey): GlassChoices;
+  choices(): GlassChoices;
   more(): void;
 }

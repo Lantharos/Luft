@@ -132,7 +132,7 @@ export class LiveWindow implements Editable {
   }
 
   options(): Options {
-    const glass = this.glass.choices('windows');
+    const glass = this.glass.choices();
     return { actor: column(glass.actor, footer(moreButton(() => this.glass.more()))), sync: () => glass.sync() };
   }
 }

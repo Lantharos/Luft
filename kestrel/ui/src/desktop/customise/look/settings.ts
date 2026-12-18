@@ -20,7 +20,7 @@ export const LOOK: Record<string, string[]> = {
     'taskbar-arrangement', 'taskbar-style', 'taskbar-look', 'taskbar-size', 'gust-look', 'app-icon-style', 'app-icon-tint', 'theme-apps',
     'lock-screen-material', 'lock-screen-clock', 'lock-screen-clock-place', 'lock-screen-clock-color', 'lock-screen-clock-size', 'lock-screen-date',
     'lock-screen-widgets-place', 'lock-screen-sign-in-place', 'lock-screen-transition'],
-  [GLASS]: ['taskbar', 'surfaces', 'windows', 'see-through', 'widgets', 'blurs', 'rina-frost'],
+  [GLASS]: ['material', 'blurs', 'rina-frost'],
   [DESKTOP]: ['icons', 'arrangement', 'sort', 'size'],
 };
 

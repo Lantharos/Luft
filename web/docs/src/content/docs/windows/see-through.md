@@ -15,7 +15,7 @@ Any app can have see-through windows: the window's background turns to glass, wh
 
 To turn it on for an app, right-click its title bar (or press <kbd>Alt</kbd>+<kbd>Space</kbd>) and choose **See-through**. Choose it again to turn it off. Settings, under Windows, lists the apps you've chosen, adds more and sets the look for all of them:
 
-- **Material** picks the glass, the same three as on the [Glass page](/personalize/appearance/#glass). **Luca** blurs whatever is behind the window, the windows underneath included, or only the wallpaper while **Glass blurs only the wallpaper** is on, which keeps a window calm to read over and costs almost nothing to draw. **Maris** blurs more softly than Luca, evened out to one lightness. **Rina** is clear glass whose rounded edges bend what is behind the window, frosted as far as **Frost** on the Glass page says.
+- See-through windows use the desktop material. Choose it in [Appearance → Glass](/personalize/appearance/#glass).
 - **How see-through** sets how much of the glass shows through the window's background.
 - **Keep text solid** keeps everything that stands out from the window's background solid. Turn it off to make the whole window see-through, text included.
 

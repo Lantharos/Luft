@@ -74,32 +74,10 @@
 			]
 		},
 		{
-			"id": "appearance.glass-taskbar",
+			"id": "appearance.glass-material",
 			"page": "appearance",
-			"title": "settings-appearance-glass-taskbar",
-			"key": "com.lantharos.kestrel.glass taskbar",
-			"options": [
-				{ "value": "luca", "label": "settings-appearance-glass-luca" },
-				{ "value": "maris", "label": "settings-appearance-glass-maris" },
-				{ "value": "rina", "label": "settings-appearance-glass-rina" }
-			]
-		},
-		{
-			"id": "appearance.glass-surfaces",
-			"page": "appearance",
-			"title": "settings-appearance-glass-surfaces",
-			"key": "com.lantharos.kestrel.glass surfaces",
-			"options": [
-				{ "value": "luca", "label": "settings-appearance-glass-luca" },
-				{ "value": "maris", "label": "settings-appearance-glass-maris" },
-				{ "value": "rina", "label": "settings-appearance-glass-rina" }
-			]
-		},
-		{
-			"id": "appearance.glass-windows",
-			"page": "appearance",
-			"title": "settings-appearance-glass-windows",
-			"key": "com.lantharos.kestrel.glass windows",
+			"title": "settings-appearance-glass-material",
+			"key": "com.lantharos.kestrel.glass material",
 			"options": [
 				{ "value": "luca", "label": "settings-appearance-glass-luca" },
 				{ "value": "maris", "label": "settings-appearance-glass-maris" },
@@ -311,17 +289,6 @@
 				{ "value": "ecosia", "name": "Ecosia" },
 				{ "value": "startpage", "name": "Startpage" },
 				{ "value": "kagi", "name": "Kagi" }
-			]
-		},
-		{
-			"id": "windows.see-through-material",
-			"page": "windows",
-			"title": "settings-see-through-material",
-			"key": "com.lantharos.kestrel.glass see-through",
-			"options": [
-				{ "value": "luca", "label": "settings-appearance-glass-luca" },
-				{ "value": "maris", "label": "settings-appearance-glass-maris" },
-				{ "value": "rina", "label": "settings-appearance-glass-rina" }
 			]
 		},
 		{

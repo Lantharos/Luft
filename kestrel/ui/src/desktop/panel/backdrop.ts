@@ -77,7 +77,7 @@ export function panelSurface(node: St.ThemeNode, blurred: boolean): PanelSurface
 }
 
 export function backdropsBehind({ tint, opacity, glass }: PanelSurface, floor: Backdrop, niko: NikoGlass,
-  material = glassSettings.get_string('taskbar')): Rgb[] {
+  material = glassSettings.get_string('material')): Rgb[] {
   if (!floor.color) return [];
   const over = tint.map(channel => channel / 255) as Channels;
   return [floor.color, ...floor.extremes].map(color => {

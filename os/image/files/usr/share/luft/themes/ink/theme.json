@@ -19,8 +19,7 @@
       "lock-screen-material": "clear"
     },
     "com.lantharos.kestrel.glass": {
-      "windows": "rina",
-      "surfaces": "rina"
+      "material": "rina"
     }
   }
 }

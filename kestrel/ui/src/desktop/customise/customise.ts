@@ -104,7 +104,7 @@ export class Customise {
   private readonly floating = new Floating(this.controls);
   private readonly bakery = new Bakery(this.surfaces);
   private readonly glass: GlassHost = {
-    choices: key => new GlassChoices(key, this.bakery),
+    choices: () => new GlassChoices(this.bakery),
     more: () => this.openSheet(glassSheet(this.bakery)),
   };
   private sheet: Sheet | null = null;

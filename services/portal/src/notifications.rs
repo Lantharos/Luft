@@ -26,7 +26,7 @@ pub fn register(connection: &gio::DBusConnection) -> anyhow::Result<gio::SignalS
                 if !crate::portal::trusted(&bus, &invocation).await {
                     invocation.return_dbus_error(
                         "org.freedesktop.DBus.Error.AccessDenied",
-                        "Only the desktop portal may forward notifications",
+                        &luft_i18n::t!(crate::L10N, "portal-access-denied"),
                     );
                     return;
                 }

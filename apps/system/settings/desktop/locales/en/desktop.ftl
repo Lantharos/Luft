@@ -296,3 +296,5 @@ desktop-wallpaper-pick-folder = Choose a Folder
 desktop-wallpaper-pick = Choose a Picture
 desktop-wallpaper-empty-folder = This folder has no pictures.
 desktop-themes-managed = The { $key } setting is managed by your organization.
+desktop-cursors-not-removable = This cursor theme can’t be removed.
+desktop-cursors-nothing-to-preview = There are no cursors to preview.

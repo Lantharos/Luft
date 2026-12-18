@@ -1,9 +1,42 @@
+import { glassLabels } from '../glass/glass';
 import { i18n } from '@luft/i18n';
 import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 import { uriToPath } from '../wallpaper/api';
 import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
 import { commands } from '#lib/bindings.js';
 import { fileUrl } from '@lantharos/sabine';
+
+export const labels = {
+	...glassLabels,
+	clock: 'settings-lock-clock',
+	picture: 'settings-lock-picture',
+	widgets: 'settings-lock-widgets',
+	layout: 'settings-lock-layout',
+	monument: 'settings-lock-monument',
+	centered: 'settings-lock-centered',
+	stacked: 'settings-lock-stacked',
+	serif: 'settings-lock-serif',
+	heavy: 'settings-lock-heavy',
+	thin: 'settings-lock-thin',
+	'sign-in': 'settings-lock-sign-in',
+	'top-start': 'settings-lock-top-start',
+	'top-center': 'settings-lock-top-center',
+	'top-end': 'settings-lock-top-end',
+	'middle-start': 'settings-lock-middle-start',
+	'middle-center': 'settings-lock-middle-center',
+	'bottom-start': 'settings-lock-bottom-start',
+	'bottom-center': 'settings-lock-bottom-center',
+	'digital-clock': 'settings-lock-digital-clock',
+	'analog-clock': 'settings-lock-analog-clock',
+	'world-clocks': 'settings-lock-world-clocks',
+	battery: 'settings-lock-battery',
+	'moon-phase': 'settings-lock-moon-phase',
+	'sun-arc': 'settings-lock-sun-arc',
+	weather: 'settings-lock-weather',
+	frosted: 'settings-lock-frosted',
+	fluted: 'settings-lock-fluted',
+	clear: 'settings-lock-clear'
+} as const;
 
 export const faces = {
 	monument: { family: 'Open Runde', weight: 600, height: 30, tracking: -0.035 },

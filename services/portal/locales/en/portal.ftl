@@ -1,3 +1,5 @@
+portal-access-denied = Only the desktop portal can make this request.
+
 # Name of the print job in the printer's queue
 print-job-name = Document
 print-job-name-from-app = Document from { $appName }

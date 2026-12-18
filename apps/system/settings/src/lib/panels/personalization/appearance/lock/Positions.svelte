@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { tooltip } from '@luft/ui';
-	import { parts, places, type Lock, type Part, type Place } from './lock.svelte';
+	import { labels, parts, places, type Lock, type Part, type Place } from './lock.svelte';
 
 	let { lock, onmove }: { lock: Lock; onmove: (part: Part) => void } = $props();
 	const key = (part: Part) => `lock-screen-${part}-place` as const;
@@ -18,12 +18,12 @@
 
 <div class="grid grid-cols-3 gap-2">
 	{#each parts as part (part)}
-		{@const label = t('settings-lock-' + part)}
+		{@const label = t(labels[part])}
 		<div class="flex flex-col items-center gap-3 rounded-[18px] bg-[var(--card)] py-4" role="radiogroup" aria-label={label}>
 			<div class="grid w-3/4 grid-cols-3 gap-1">
 				{#each places as place (place)}
 					{@const active = current(part) === place}
-					{@const hint = t('settings-lock-' + place)}
+					{@const hint = t(labels[place])}
 					<button type="button" class="spot" role="radio" aria-label={hint} aria-checked={active}
 						onclick={() => move(part, place)} {@attach tooltip(hint)}>
 						{#if active}<span class="size-1.5 rounded-full bg-[var(--accent-text)]"></span>{/if}

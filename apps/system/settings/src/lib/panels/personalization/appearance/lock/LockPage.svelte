@@ -8,7 +8,7 @@
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import Clock from './Clock.svelte';
-	import { lockSettings } from './lock.svelte';
+	import { labels, lockSettings } from './lock.svelte';
 	import Picture from './Picture.svelte';
 	import Positions from './Positions.svelte';
 	import Preview from './Preview.svelte';
@@ -20,7 +20,7 @@
 	let enabled = $derived(notices.values['show-in-lock-screen'] ?? true);
 	let tab = $state('clock');
 	let signIn = $state(false);
-	let tabs = $derived(['clock', 'picture', 'widgets', 'layout'].map(value => ({ value, label: t('settings-lock-' + value) })));
+	let tabs = $derived((['clock', 'picture', 'widgets', 'layout'] as const).map(value => ({ value, label: t(labels[value]) })));
 </script>
 
 <SubPage title={t('settings-page-lock')} {onclose}>

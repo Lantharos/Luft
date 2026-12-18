@@ -6,7 +6,7 @@
 	import Plus from '@luft/symbols/icons/plus';
 	import { IconButton } from '@luft/ui';
 	import Group from '#lib/components/cards/Group.svelte';
-	import { widgets, type Lock, type Widget as Kind } from './lock.svelte';
+	import { labels, widgets, type Lock, type Widget as Kind } from './lock.svelte';
 	import Widget from './Widget.svelte';
 
 	let { lock }: { lock: Lock } = $props();
@@ -23,7 +23,7 @@
 {#if chosen.length}
 	<div class="grid grid-cols-4 gap-2">
 		{#each chosen as widget, index (index)}
-			{@const title = t('settings-lock-' + widget)}
+			{@const title = t(labels[widget])}
 			<div class="flex flex-col items-center gap-1 rounded-[18px] bg-[var(--card)] px-1 pt-3 pb-1.5">
 				<span class="max-w-full truncate px-1 text-[13px] font-medium">{title}</span>
 				<div class="flex">
@@ -43,7 +43,7 @@
 				<button type="button" class="flex min-w-0 items-center gap-3 rounded-[18px] bg-[var(--card)] py-2 pr-4 pl-2 hover:bg-[var(--card-hover)]"
 					onclick={() => save([...chosen, widget])}>
 					<span class="text-[56px]"><Widget {lock} {widget} /></span>
-					<span class="flex-1 truncate text-start text-[14px]">{t('settings-lock-' + widget)}</span>
+					<span class="flex-1 truncate text-start text-[14px]">{t(labels[widget])}</span>
 					<Plus size={16} />
 				</button>
 			{/each}

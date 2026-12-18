@@ -12,3 +12,6 @@ apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/opti
 apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	Ecosia
 apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	Startpage
 apps/system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts	Kagi
+apps/system/settings/src/lib/panels/personalization/appearance/lock/lock.svelte.ts	Open Runde
+apps/system/settings/src/lib/panels/personalization/appearance/lock/lock.svelte.ts	Noto Serif
+apps/system/settings/src/lib/panels/personalization/appearance/lock/lock.svelte.ts	Noto Sans

@@ -24,7 +24,7 @@ pub fn call(
         if !portal::trusted(&bus, &invocation).await {
             return invocation.return_dbus_error(
                 "org.freedesktop.DBus.Error.AccessDenied",
-                "Only the desktop portal may ask to install launchers",
+                &luft_i18n::t!(crate::L10N, "portal-access-denied"),
             );
         }
         if token {

@@ -1,5 +1,12 @@
 export const GLASS_SCHEMA = 'com.lantharos.kestrel.glass';
 
+export const glassLabels = {
+	luca: 'settings-appearance-glass-luca',
+	maris: 'settings-appearance-glass-maris',
+	rina: 'settings-appearance-glass-rina',
+	mixed: 'settings-appearance-glass-mixed'
+} as const;
+
 export type GlassStyle = 'luca' | 'maris' | 'rina';
 export type GlassKind = 'taskbar' | 'surfaces' | 'windows' | 'widgets';
 export type GlassBlurs = 'everything' | 'wallpaper';

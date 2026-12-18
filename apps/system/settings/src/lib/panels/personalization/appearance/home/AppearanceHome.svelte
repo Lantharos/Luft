@@ -19,7 +19,7 @@
 	import ExtensionRows from '../../extensions/ExtensionRows.svelte';
 	import Preview from '../lock/Preview.svelte';
 	import { STYLES, type Style } from '../taskbar/options';
-	import { GLASS_SCHEMA, glassSummary, type Glass } from '../glass/glass';
+	import { GLASS_SCHEMA, glassLabels, glassSummary, type Glass } from '../glass/glass';
 
 	let { onopen }: { onopen: (section: string) => void } = $props();
 	const wallpaper = currentWallpaper();
@@ -82,7 +82,7 @@
 		{/if}
 		<Row title={t('settings-appearance-desktop')} icon={Monitor} onclick={() => onopen('desktop')} />
 		<Row title={t('settings-appearance-glass')} icon={Layers} onclick={() => onopen('glass')}>
-			<RowValue text={t('settings-appearance-glass-' + glassSummary(glass.values))} />
+			<RowValue text={t(glassLabels[glassSummary(glass.values)])} />
 		</Row>
 	</Section>
 	<NavGrid>

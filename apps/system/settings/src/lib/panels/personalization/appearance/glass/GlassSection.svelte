@@ -4,16 +4,16 @@
 	import { percent } from '#lib/format.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
-	import { GLASS_SCHEMA, type Glass, type GlassKind, type GlassStyle } from './glass.js';
+	import { GLASS_SCHEMA, glassLabels, type Glass, type GlassKind, type GlassStyle } from './glass.js';
 	import GlassPreview from './GlassPreview.svelte';
 
 	const glass = useSettings<Glass>(GLASS_SCHEMA, ['taskbar', 'surfaces', 'windows', 'widgets', 'see-through', 'blurs', 'wallpaper-on-power-saver', 'rina-frost']);
 	const wallpaper = currentWallpaper();
 
 	let styles = $derived<{ value: GlassStyle; label: string }[]>([
-		{ value: 'luca', label: t('settings-appearance-glass-luca') },
-		{ value: 'maris', label: t('settings-appearance-glass-maris') },
-		{ value: 'rina', label: t('settings-appearance-glass-rina') }
+		{ value: 'luca', label: t(glassLabels.luca) },
+		{ value: 'maris', label: t(glassLabels.maris) },
+		{ value: 'rina', label: t(glassLabels.rina) }
 	]);
 	let kinds = $derived<{ key: GlassKind; title: string }[]>([
 		{ key: 'taskbar', title: t('settings-appearance-glass-taskbar') },

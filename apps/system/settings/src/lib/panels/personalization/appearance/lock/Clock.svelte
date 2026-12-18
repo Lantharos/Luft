@@ -4,12 +4,12 @@
 	import ColorPicker from '#lib/components/pickers/color/ColorPicker.svelte';
 	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { percent } from '#lib/format.js';
-	import { faces, type Face, type Lock } from './lock.svelte';
+	import { labels, faces, type Face, type Lock } from './lock.svelte';
 
 	let { lock }: { lock: Lock } = $props();
 	let picker = $state<HTMLElement | null>(null);
 	let settings = $derived(lock.value);
-	let options = $derived((Object.keys(faces) as Face[]).map(value => ({ value, label: t('settings-lock-' + value) })));
+	let options = $derived((Object.keys(faces) as Face[]).map(value => ({ value, label: t(labels[value]) })));
 	let color = $derived(settings['lock-screen-clock-color']);
 </script>
 

@@ -7,14 +7,14 @@
 	import { commands } from '#lib/bindings.js';
 	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import Glass from './Glass.svelte';
-	import { materials, type Lock } from './lock.svelte';
+	import { labels, materials, type Lock } from './lock.svelte';
 
 	let { lock }: { lock: Lock } = $props();
 	let settings = $derived(lock.value);
 	let selected = $derived(settings['lock-screen-picture']);
 	let options = $derived(materials.map(value => ({
 		value,
-		label: t((['luca', 'maris', 'rina'].includes(value) ? 'settings-appearance-glass-' : 'settings-lock-') + value)
+		label: t(labels[value])
 	})));
 	let problem = $state('');
 

@@ -45,7 +45,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   - variable refresh, set through `wlr-output-management`
 
   A mode the display refuses falls back to the one it had.
-- Kestrel and Adler prefer hardware rendering on the display’s GPU. When Venus omits the DRM device identity, they match the display to the guest’s virtio GPU only if there is one such GPU and one matching render node.
+- Kestrel and Adler prefer hardware rendering on the display’s GPU. When Venus omits the DRM device identity, they match the display to the guest’s virtio GPU only if there is one such GPU and one matching render node. When Venus shares buffers with Virgl, Kestrel offers EGL clients only the formats both can share. This lets clients keep ten-bit colour by choosing a supported channel order.
 - Kestrel draws directly into a display buffer when its layout supports rendering. If the display can only show a layout the GPU can copy into, Kestrel keeps a render image for that display and copies the changed region on the GPU.
 - Only what changed is drawn, and each display shows its next frame on its own refresh.
 - A fullscreen window whose buffer the display can show as it is goes straight to the screen. Other windows that nothing covers go on overlay planes when a test commit accepts them. While they qualify, their dmabuf feedback offers the plane's formats.

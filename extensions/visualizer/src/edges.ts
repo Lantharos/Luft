@@ -28,8 +28,8 @@ export function edgeAreas(placement: Placement, display: LayerArea): Rect[] {
   return placement.edges.map(edge => band[edge]);
 }
 
-function depth(edge: Edge, part: TaskbarOutline, display: LayerDisplay): number {
-  switch (edge) {
+function depth(part: TaskbarOutline, display: LayerDisplay): number {
+  switch (part.edge) {
     case 'top': return part.y + part.height;
     case 'bottom': return display.height - part.y;
     case 'left': return part.x + part.width;
@@ -37,33 +37,36 @@ function depth(edge: Edge, part: TaskbarOutline, display: LayerDisplay): number 
   }
 }
 
+function fullBar(display: LayerDisplay): TaskbarOutline | undefined {
+  if (display.taskbarOutlines.length !== 1) return;
+  const [bar] = display.taskbarOutlines;
+  const vertical = bar.edge === 'left' || bar.edge === 'right';
+  const margin = depth(bar, display) - (vertical ? bar.width : bar.height);
+  const start = vertical ? bar.y : bar.x;
+  const end = start + (vertical ? bar.height : bar.width);
+  if (start <= margin && end >= (vertical ? display.height : display.width) - margin) return bar;
+}
+
 export function strip(placement: Placement, edge: Edge, display: LayerDisplay): number[] {
-  const { width, height, taskbarOutlines } = display;
+  const { width, height } = display;
   const upright = edge === 'left' || edge === 'right';
   const [start, end]: Edge[] = upright ? ['top', 'bottom'] : ['left', 'right'];
   const across = { bottom: [0, -1, height], top: [0, 1, 0], left: [1, 0, 0], right: [-1, 0, width] }[edge];
-  const inset = (side: Edge) => {
-    const neighbour = taskbarOutlines.find(part => {
-      if (part.edge !== side) return false;
-      const margin = depth(side, part, display) - (upright ? part.height : part.width);
-      return depth(edge, part, display) - (upright ? part.width : part.height) <= margin;
-    });
-    return neighbour ? depth(side, neighbour, display) : 0;
-  };
-  const first = inset(start);
-  const last = inset(end);
+  const bar = fullBar(display);
+  const first = bar?.edge === start ? depth(bar, display) : 0;
+  const last = bar?.edge === end ? depth(bar, display) : 0;
   const length = (upright ? height : width) - first - last;
   const bars = Math.max(1, Math.round(BARS_ALONG_THE_LONG_SIDE * length / Math.max(width, height)));
-  const pieces = taskbarOutlines.filter(part => part.edge === edge);
+  const onBar = bar?.edge === edge;
   const strip = [
     across[0], across[1], upright ? 0 : 1, upright ? 1 : 0,
     across[2], -first, length, depthOf(placement, display),
-    Number(first > 0 || placement.edges.includes(start)), Number(last > 0 || placement.edges.includes(end)), bars, pieces.length,
+    Number(first > 0 || placement.edges.includes(start)), Number(last > 0 || placement.edges.includes(end)), bars, Number(onBar),
   ];
-  for (const part of pieces) {
-    const from = (upright ? part.y : part.x) - first;
-    const to = from + (upright ? part.height : part.width);
-    strip.push(from, to, depth(edge, part, display), part.radii[0]);
+  if (onBar) {
+    const from = upright ? bar.y : bar.x;
+    const to = from + (upright ? bar.height : bar.width);
+    strip.push(from, to, depth(bar, display), bar.radii[0]);
   }
   return strip;
 }

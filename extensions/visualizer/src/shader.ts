@@ -6,7 +6,7 @@ export type Style = keyof typeof STYLES;
 
 export const DECLARATIONS = `
 uniform float vis_bands[${BANDS}];
-uniform vec4 vis_strip[6];
+uniform vec4 vis_strip[4];
 uniform vec4 vis_moment;
 uniform vec3 vis_color;
 
@@ -18,7 +18,8 @@ uniform vec3 vis_color;
 #define vis_depth vis_strip[1].w
 #define vis_shared_ends vis_strip[2].xy
 #define vis_bar_count vis_strip[2].z
-#define vis_piece_count vis_strip[2].w
+#define vis_on_bar vis_strip[2].w
+#define vis_bar vis_strip[3]
 
 #define vis_level vis_moment.x
 #define vis_time vis_moment.y
@@ -28,24 +29,19 @@ uniform vec3 vis_color;
 const float VIS_MITER_SOFTNESS = 48.0;
 
 float vis_surface(float x, float rise, float half_width) {
-  float distance_to_edge = rise;
-  for (int i = 0; i < 3; i++) {
-    if (float(i) >= vis_piece_count) break;
-    vec4 piece = vis_strip[3 + i];
-    float side = max(piece.x - x, x - piece.y);
-    float radius = piece.w;
-    float above = rise - piece.z;
-    if (half_width > 0.0) {
-      if (side >= half_width) continue;
-      float inset = max(0.0, side - half_width + radius);
-      above += radius - sqrt(max(0.0, radius * radius - inset * inset));
-    } else {
-      vec2 q = vec2(side, above) + radius;
-      above = min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - radius;
-    }
-    distance_to_edge = min(distance_to_edge, above);
+  if (vis_on_bar == 0.0) return rise;
+  float side = max(vis_bar.x - x, x - vis_bar.y);
+  float radius = vis_bar.w;
+  float above = rise - vis_bar.z;
+  if (half_width > 0.0) {
+    if (side >= half_width) return rise;
+    float inset = max(0.0, side - half_width + radius);
+    above += radius - sqrt(max(0.0, radius * radius - inset * inset));
+  } else {
+    vec2 q = vec2(side, above) + radius;
+    above = min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - radius;
   }
-  return distance_to_edge;
+  return min(rise, above);
 }
 
 // Bass sits in the middle and the highs reach out to both edges, so the shape stays balanced

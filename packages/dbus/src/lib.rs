@@ -57,8 +57,13 @@ pub async fn system() -> Result<&'static Connection, String> {
 }
 
 pub async fn session() -> Result<&'static Connection, String> {
+    #[cfg(feature = "desktop")]
+    let connect = thermal_desktop::session_bus;
+    #[cfg(not(feature = "desktop"))]
+    let connect = Connection::session;
+
     SESSION
-        .get_or_try_init(|| async { Connection::session().await.map_err(failed) })
+        .get_or_try_init(|| async { connect().await.map_err(failed) })
         .await
 }
 

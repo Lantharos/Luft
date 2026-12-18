@@ -5,6 +5,8 @@ description: How Luft's services name their errors, and the interfaces Kestrel, 
 
 Luft's services talk to apps over D-Bus, each under a `com.lantharos` name, and the checks hold every copy of an interface to one [source of truth](/inside/testing-vms/#d-bus-interfaces). The interfaces only Luft's own helpers may call are in [Roof's prompts](/inside/desktop/prompts/).
 
+In a Luft app, use `luft_app::dbus::session().await?` for the session bus. Sabine gives a sandboxed app a filtered connection. Declare the services and object paths the app needs in `sandbox.talk` in `App.toml`.
+
 ## Errors
 
 A failed call says what went wrong in a way apps can show in the person's language.

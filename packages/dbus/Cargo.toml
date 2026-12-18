@@ -8,6 +8,7 @@ edition.workspace = true
 rust-version.workspace = true
 
 [features]
+desktop = ["dep:thermal-desktop"]
 service = ["tokio/macros", "tokio/signal", "zbus/service"]
 
 [dependencies]
@@ -16,6 +17,7 @@ futures-util.workspace = true
 libc.workspace = true
 luft-dbus-macros.workspace = true
 serde.workspace = true
+thermal-desktop = { workspace = true, optional = true }
 tokio = { workspace = true, features = ["rt-multi-thread", "sync", "time"] }
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 

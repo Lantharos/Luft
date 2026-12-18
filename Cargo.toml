@@ -447,6 +447,7 @@ rustls-platform-verifier = "0.7.1"
 sabine = { git = "https://github.com/Lantharos/Sabine", tag = "v0.127" }
 sabine-runtime = { git = "https://github.com/Lantharos/Sabine", tag = "v0.127" }
 sabine-service = { git = "https://github.com/Lantharos/Sabine", tag = "v0.127", default-features = false }
+thermal-desktop = { git = "https://github.com/Lantharos/Sabine", tag = "v0.127" }
 scrypt = { version = "0.12.0", default-features = false }
 seccompiler = "0.5.0"
 serde = { version = "1.0.229", features = ["derive"] }

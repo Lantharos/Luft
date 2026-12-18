@@ -22,6 +22,6 @@ luft-dbus.workspace = true
 | `power::saving_battery` | Whether heavy background work should wait for the charger |
 | `error_name`, `error_message`, `explain` | Read a D-Bus error reply, standard or not |
 
-Every call is async. Apps run them on Sabine's runtime, through async bridge commands or `luft_app::spawn`.
+Every call is async. Apps run them on Sabine's runtime, through async bridge commands or `luft_app::spawn`. The `desktop` feature enabled by `luft-app` routes `session()` through Thermal so sandboxed apps use their filtered bus.
 
 `macros` holds `luft-dbus-macros`, whose `#[introspect]` goes above every zbus `#[interface]` and `#[proxy]` and keeps what each one exports or calls in `introspection`. See [D-Bus interfaces](https://docs.luft.computer/inside/testing-vms/#d-bus-interfaces).

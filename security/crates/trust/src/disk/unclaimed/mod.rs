@@ -10,7 +10,6 @@ use super::rekey;
 use super::unlock::keys::{self, SHORTEST_PASSPHRASE};
 use super::unlock::{luks, seal};
 use crate::errors::{Unsupported, WrongKey};
-use crate::system::host::command::Tool;
 use crate::system::secrets::secret::Secret;
 
 pub use initrd::open_in_initrd;
@@ -19,13 +18,7 @@ const MAPPING: &str = "luft-installing";
 
 pub fn format(partition: &Path) -> Result<PathBuf> {
     let key = temporary::format(partition)?;
-    Tool::new("cryptsetup")
-        .args(["open", "--allow-discards", "--key-file", "-"])
-        .arg(partition)
-        .arg(MAPPING)
-        .input(&key)
-        .status()
-        .context("The encrypted disk couldn't be opened")?;
+    luks::open_persistent(partition, MAPPING, &key)?;
     Ok(Path::new("/dev/mapper").join(MAPPING))
 }
 

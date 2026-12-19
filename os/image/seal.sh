@@ -47,14 +47,25 @@ if [[ -n "${LUFT_SECUREBOOT_NEXT_KEY:-}" ]]; then
   )
 fi
 
+scratch_dir() {
+  local need_kb=$((14 * 1024 * 1024))
+  if [[ -n "${TMPDIR:-}" ]]; then
+    echo "$TMPDIR"
+  elif (($(df -Pk /tmp | awk 'NR==2 {print $4}') >= need_kb)); then
+    echo /tmp
+  else
+    echo /var/tmp
+  fi
+}
+
 installed_digest() (
   local work
-  work="$(mktemp -d "${TMPDIR:-/var/tmp}/luft-seal.XXXXXX")"
+  work="$(mktemp -d "$(scratch_dir)/luft-seal.XXXXXX")"
   trap 'podman unshare rm -rf "$work"' EXIT
-  podman save --quiet --format oci-archive --output "$work/sealed.tar" "$sealed"
+  podman save --quiet --format oci-dir --output "$work/sealed" "$sealed"
   podman run --rm --security-opt label=disable --network none --volume "$work:/work" "$sealed" sh -c '
     bootc internals cfs --repo /work/repo init --insecure >/dev/null
-    bootc internals cfs --repo /work/repo --insecure oci pull oci-archive:/work/sealed.tar sealed >/dev/null
+    bootc internals cfs --repo /work/repo --insecure oci pull oci:/work/sealed sealed >/dev/null
     bootc internals cfs --repo /work/repo --insecure oci compute-id --bootable sealed
   '
 )

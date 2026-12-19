@@ -229,6 +229,9 @@ fn follow_up() {
     if let Err(error) = disk::unclaimed::seal_when_possible() {
         eprintln!("Couldn't seal the disk's temporary key to the TPM: {error:#}");
     }
+    if let Err(error) = disk::unlock::luks::ensure_flags() {
+        eprintln!("Couldn't update the encrypted disk's flags: {error:#}");
+    }
     if let Err(error) = disk::unlock::seal::follow_up() {
         eprintln!("Couldn't seal the disk key to how this computer starts: {error:#}");
     }

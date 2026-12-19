@@ -48,13 +48,7 @@ pub fn format(partition: &Path, recovery_key: &Secret, passphrase: &Secret) -> R
         let header = luks::read(partition, None, 0)?.context("The disk lost its encryption")?;
         keys::add_keyslot(partition, recovery_key, passphrase, &header)?;
     }
-    Tool::new("cryptsetup")
-        .args(["open", "--allow-discards", "--key-file", "-"])
-        .arg(partition)
-        .arg(MAPPING)
-        .input(recovery_key)
-        .status()
-        .context("The encrypted disk couldn't be opened")?;
+    luks::open_persistent(partition, MAPPING, recovery_key)?;
     Ok(Path::new("/dev/mapper").join(MAPPING))
 }
 

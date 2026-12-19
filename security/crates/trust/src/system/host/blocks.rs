@@ -123,6 +123,21 @@ pub fn size_bytes(name: &str) -> u64 {
         .map_or(0, |sectors| sectors * 512)
 }
 
+pub fn is_rotational(name: &str) -> bool {
+    let disk = if is_partition(name) {
+        disk_of(name).unwrap_or_else(|| name.to_owned())
+    } else {
+        name.to_owned()
+    };
+    std::fs::read_to_string(class(&disk).join("queue/rotational"))
+        .ok()
+        .is_some_and(|value| value.trim() == "1")
+}
+
+pub fn is_rotational_device(path: &Path) -> bool {
+    kernel_name(path).is_some_and(|name| is_rotational(&name))
+}
+
 pub fn links(directory: &str) -> Vec<(String, String)> {
     std::fs::read_dir(directory)
         .into_iter()

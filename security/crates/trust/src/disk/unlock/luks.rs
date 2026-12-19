@@ -4,7 +4,10 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use serde::Deserialize;
 
+use crate::disk::SystemDisk;
+use crate::disk::unlock::keys;
 use crate::paths;
+use crate::system::host::blocks;
 use crate::system::host::command::Tool;
 use crate::system::secrets::scratch::Scratch;
 use crate::system::secrets::secret::Secret;
@@ -21,6 +24,14 @@ struct Metadata {
     tokens: BTreeMap<String, Token>,
     #[serde(default)]
     segments: BTreeMap<String, Segment>,
+    #[serde(default)]
+    config: Config,
+}
+
+#[derive(Deserialize, Default)]
+struct Config {
+    #[serde(default)]
+    flags: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -68,6 +79,7 @@ pub struct Header {
     pub uuid: String,
     pub keyslots: Vec<u32>,
     pub tokens: Vec<(u32, Token)>,
+    pub flags: Vec<String>,
     pub reencrypting: Option<Direction>,
     pub done: f64,
 }
@@ -183,6 +195,7 @@ pub fn read(device: &Path, detached: Option<&Path>, device_size: u64) -> Result<
             .into_iter()
             .filter_map(|(id, token)| Some((id.parse().ok()?, token)))
             .collect(),
+        flags: metadata.config.flags,
         done: reencrypting.map_or(1.0, |direction| {
             progress(&metadata.segments, direction, device_size)
         }),
@@ -215,21 +228,93 @@ pub fn copy_header(from: &Path, to: &Path) -> Result<()> {
     restored
 }
 
+const FLAG_DISCARDS: &str = "allow-discards";
+const FLAG_NO_READ_WQ: &str = "no-read-workqueue";
+const FLAG_NO_WRITE_WQ: &str = "no-write-workqueue";
+
+fn desired_flags(rotational: bool) -> &'static [&'static str] {
+    if rotational {
+        &[FLAG_DISCARDS]
+    } else {
+        &[FLAG_DISCARDS, FLAG_NO_READ_WQ, FLAG_NO_WRITE_WQ]
+    }
+}
+
+fn cryptsetup_flag_args(rotational: bool) -> &'static [&'static str] {
+    if rotational {
+        &["--persistent", "--allow-discards"]
+    } else {
+        &[
+            "--persistent",
+            "--allow-discards",
+            "--perf-no_read_workqueue",
+            "--perf-no_write_workqueue",
+        ]
+    }
+}
+
+pub fn open_persistent(partition: &Path, mapping: &str, key: &Secret) -> Result<()> {
+    let rotational = blocks::is_rotational_device(partition);
+    Tool::new("cryptsetup")
+        .arg("open")
+        .args(cryptsetup_flag_args(rotational))
+        .args(["--key-file", "-"])
+        .arg(partition)
+        .arg(mapping)
+        .input(key)
+        .status()
+        .context("The encrypted disk couldn't be opened")
+}
+
+pub fn ensure_flags() -> Result<()> {
+    let disk = SystemDisk::find()?;
+    let Some(mapping) = disk.mapping.as_deref() else {
+        return Ok(());
+    };
+    let Some(header) = disk.header()? else {
+        return Ok(());
+    };
+    if header.reencrypting.is_some() {
+        return Ok(());
+    }
+    let rotational = blocks::is_rotational(&disk.partition);
+    if desired_flags(rotational)
+        .iter()
+        .all(|flag| header.flags.iter().any(|present| present == flag))
+    {
+        return Ok(());
+    }
+    let Some(key) = keys::escrowed() else {
+        return Ok(());
+    };
+    Tool::new("cryptsetup")
+        .arg("refresh")
+        .args(cryptsetup_flag_args(rotational))
+        .args(["--key-file", "-"])
+        .arg(mapping)
+        .input(&key)
+        .status()
+        .context("The encrypted disk's flags couldn't be updated")
+}
+
 /// Opens Luft's partition as the startup would. systemd measures the volume key by
 /// opening the disk with that one key, which a disk between two volume keys can't
 /// be, so `measured` is false while it gets a new one.
 pub fn attach_root(partition: &Path, key: &Secret, measured: bool) -> Result<()> {
     let scratch = Scratch::empty()?;
     let key_file = scratch.write("key", key)?;
+    let mut options = vec!["discard"];
+    if !blocks::is_rotational_device(partition) {
+        options.extend([FLAG_NO_READ_WQ, FLAG_NO_WRITE_WQ]);
+    }
+    if measured {
+        options.push("tpm2-measure-pcr=yes");
+    }
     Tool::new(SYSTEMD_CRYPTSETUP)
         .args(["attach", ROOT_MAPPING])
         .arg(partition)
         .arg(&key_file)
-        .arg(if measured {
-            "discard,tpm2-measure-pcr=yes"
-        } else {
-            "discard"
-        })
+        .arg(options.join(","))
         .status()
         .context("Luft's partition couldn't be opened")?;
     Tool::new("udevadm")

@@ -169,6 +169,7 @@ mod tests {
             uuid: String::new(),
             keyslots: vec![1, 4],
             tokens: vec![(0, recovery_token(4))],
+            flags: Vec::new(),
             reencrypting: None,
             done: 1.0,
         };

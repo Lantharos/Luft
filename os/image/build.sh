@@ -285,6 +285,17 @@ cache_dirs() {
   mkdir -p "$cache"/{cargo,sccache,ccache,bun,sabine} "$@"
 }
 
+scratch_dir() {
+  local need_kb=$((${1:-2} * 1024 * 1024))
+  if [[ -n "${TMPDIR:-}" ]]; then
+    echo "$TMPDIR"
+  elif (($(df -Pk /tmp | awk 'NR==2 {print $4}') >= need_kb)); then
+    echo /tmp
+  else
+    echo /var/tmp
+  fi
+}
+
 prepare_sabine() {
   local name
   read -r name sabine <<<"$(part_refs sabine)"
@@ -331,7 +342,7 @@ build_part() {
     )
   fi
   [[ "$name" != assets ]] || options+=(--build-context "fido-metadata=$cache/fido-metadata")
-  sources="$(mktemp -d "${TMPDIR:-/var/tmp}/luft-sources.XXXXXX")"
+  sources="$(mktemp -d "$(scratch_dir 2)/luft-sources.XXXXXX")"
   part_sources "$sources" "$name"
   build_target "$name" "$target" "$ref" "$sources" "${options[@]}" || status=$?
   rm -rf "$sources"
@@ -345,7 +356,7 @@ build_apps() {
     names+=("$name")
     apps+=("${name#app-}=$(app_folder "${name#app-}")")
   done
-  sources="$(mktemp -d "${TMPDIR:-/var/tmp}/luft-sources.XXXXXX")"
+  sources="$(mktemp -d "$(scratch_dir 2)/luft-sources.XXXXXX")"
   part_sources "$sources" "${names[@]}"
   for entry; do
     name="${entry%%=*}"
@@ -439,12 +450,20 @@ gather_parts() {
     refs+=("$ref")
   done
   pull_parts "${refs[@]}"
-  local -a pids=()
+  local running=0 failed=0
   for i in "${!names[@]}"; do
+    if ((running >= 4)); then
+      wait -n || failed=1
+      running=$((running - 1))
+    fi
     extract_part "${names[$i]}" "${refs[$i]}" &
-    pids+=($!)
+    running=$((running + 1))
   done
-  for i in "${pids[@]}"; do wait "$i"; done
+  while ((running > 0)); do
+    wait -n || failed=1
+    running=$((running - 1))
+  done
+  ((failed == 0))
   [[ ! -d "$parts/apps" ]] || { chmod -R u+w "$parts/apps"; rm -rf "$parts/apps"; }
   mkdir -p "$parts/apps"
   for name in "${names[@]}"; do
@@ -474,7 +493,7 @@ build_system() {
 
 rechunk() {
   local system="$1" work id
-  work="$(mktemp -d "${TMPDIR:-/var/tmp}/luft-rechunk.XXXXXX")"
+  work="$(mktemp -d "$(scratch_dir 16)/luft-rechunk.XXXXXX")"
   CHUNKAH_CONFIG_STR="$(podman image inspect "$system")" podman run "${retries[@]}" --rm --security-opt label=disable \
     --mount "type=image,source=$system,destination=/chunkah" --volume "$work:/out" --env CHUNKAH_CONFIG_STR \
     "$CHUNKAH_IMAGE" build --rootfs /chunkah --max-layers 128 --prune /sysroot/ --prune /kernel \

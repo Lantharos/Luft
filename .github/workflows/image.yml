@@ -256,20 +256,17 @@ jobs:
           if-no-files-found: error
 
   store-extensions:
-    name: Extension (${{ matrix.extension.name }} on ${{ matrix.extension.runner }})
+    name: Extension (${{ matrix.extension.name }})
     needs: plan
     if: needs.plan.outputs.extensions != '' && needs.plan.outputs.extensions != '[]'
     strategy:
       fail-fast: false
       matrix:
         extension: ${{ fromJSON(needs.plan.outputs.extensions) }}
-    runs-on: ${{ matrix.extension.runner }}
-    container: ${{ matrix.extension.runner == 'ubuntu-26.04' && 'ghcr.io/lantharos/luft-ci:latest' || 'registry.fedoraproject.org/fedora:45' }}
+    runs-on: ubuntu-26.04
+    container: ghcr.io/lantharos/luft-ci:latest
     timeout-minutes: 30
     steps:
-      - name: Install what packing needs
-        run: command -v zstd >/dev/null || dnf install --assumeyes --setopt=install_weak_deps=False git-core tar unzip zstd
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/bun
@@ -277,24 +274,15 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.bun/install/cache
-          key: bun-${{ matrix.extension.runner }}-${{ hashFiles('bun.lock') }}
-          restore-keys: bun-${{ matrix.extension.runner }}-
+          key: bun-ubuntu-26.04-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-ubuntu-26.04-
 
       - run: bun install --frozen-lockfile
-
-      - name: Install Rust for a native helper
-        if: hashFiles(format('{0}/helper/Cargo.toml', matrix.extension.folder)) != ''
-        run: |
-          if ! command -v cargo >/dev/null; then
-            dnf install --assumeyes --setopt=install_weak_deps=False gcc rustup
-            rustup-init -y --profile minimal
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          fi
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         if: hashFiles(format('{0}/helper/Cargo.toml', matrix.extension.folder)) != ''
         with:
-          shared-key: "ext-${{ matrix.extension.name }}-${{ matrix.extension.runner }}"
+          shared-key: "ext-${{ matrix.extension.name }}"
           save-if: ${{ github.ref_type != 'tag' }}
 
       - name: Use the version being released
@@ -309,7 +297,7 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: extension-${{ matrix.extension.name }}-${{ matrix.extension.runner }}
+          name: extension-${{ matrix.extension.name }}-linux-x86_64
           path: dist
           if-no-files-found: error
 

@@ -1,7 +1,7 @@
 use std::f32::consts::TAU;
 
 use resvg::tiny_skia::{Pixmap, Transform};
-use resvg::usvg::{Options, Tree};
+use resvg::usvg::{Options, Resolvers, Tree};
 
 use crate::draw::ANGLE;
 use crate::set::Cursor;
@@ -44,7 +44,8 @@ fn render(art: &str, size: u32) -> Vec<u8> {
     let svg = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs>{LIFT}</defs><g filter="url(#lift)">{art}</g></svg>"#
     );
-    let tree = Tree::from_str(&svg, &Options::default()).expect("cursor drawings are valid SVG");
+    let tree = Tree::from_str(&svg, &Options::default(), &Resolvers::default())
+        .expect("cursor drawings are valid SVG");
     let mut pixmap = Pixmap::new(size, size).expect("cursor sizes are not zero");
     let scale = size as f32 / GRID;
     resvg::render(

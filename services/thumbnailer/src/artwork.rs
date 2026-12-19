@@ -9,7 +9,7 @@ use fast_image_resize::{FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer
 use image::{ImageFormat, ImageReader, Limits, RgbaImage};
 use luft_software::apps::appimage::{Icon, IconSize};
 use resvg::tiny_skia::{Pixmap, Transform};
-use resvg::usvg::{ImageHrefResolver, Options, Tree};
+use resvg::usvg::{ImageHrefResolver, Options, Resolvers, Tree};
 
 const MAX_ICON_BYTES: usize = 8 << 20;
 const MAX_PICTURE_BYTES: usize = 32 << 20;
@@ -42,20 +42,20 @@ pub fn write_picture(bytes: &[u8], size: u32, output: &Path) -> Result<(), Strin
     std::fs::write(output, downscale(bytes, size)?).map_err(|error| error.to_string())
 }
 
-fn self_contained() -> Options<'static> {
+fn self_contained() -> Resolvers<'static> {
     let embedded = ImageHrefResolver::default_data_resolver();
-    Options {
-        image_href_resolver: ImageHrefResolver {
-            resolve_data: Box::new(move |mime, data: Arc<Vec<u8>>, options| {
+    Resolvers {
+        image_href: ImageHrefResolver {
+            resolve_data: Box::new(move |mime, data: Arc<Vec<u8>>, options, resolvers| {
                 if data.starts_with(&GZIP_MAGIC) {
                     None
                 } else {
-                    embedded(mime, data, options)
+                    embedded(mime, data, options, resolvers)
                 }
             }),
-            resolve_string: Box::new(|_, _| None),
+            resolve_string: Box::new(|_, _, _| None),
         },
-        ..Options::default()
+        ..Resolvers::default()
     }
 }
 
@@ -79,7 +79,8 @@ fn rasterize(svg: &[u8], size: u32) -> Result<Vec<u8>, String> {
     } else {
         svg
     };
-    let tree = Tree::from_data(svg, &self_contained()).map_err(|error| error.to_string())?;
+    let tree = Tree::from_data(svg, &Options::default(), &self_contained())
+        .map_err(|error| error.to_string())?;
     let natural = tree.size();
     let scale = size as f32 / natural.width().max(natural.height());
     let pixels = |length: f32| ((length * scale).round() as u32).max(1);

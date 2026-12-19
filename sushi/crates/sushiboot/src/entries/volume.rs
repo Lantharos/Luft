@@ -100,10 +100,8 @@ pub fn partition_guid(handle: Handle) -> Option<String> {
 
 fn label(handle: Handle) -> Option<String> {
     let units = gpt_entry(handle)?.partition_name;
-    let name: String = units
-        .iter()
-        .map(|unit| char::from(*unit))
-        .take_while(|character| *character != '\0')
+    let name: String = char::decode_utf16(units.iter().copied().take_while(|&unit| unit != 0))
+        .filter_map(Result::ok)
         .collect();
     let name = name.trim();
     (!name.is_empty()).then(|| name.to_string())

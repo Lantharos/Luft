@@ -114,15 +114,23 @@ pub fn glycin_block_on<T>(future: impl Future<Output = T>) -> T {
 
 fn rasterize_svg(path: &Path) -> Result<DynamicImage> {
     use resvg::{tiny_skia, usvg};
-    let mut options = usvg::Options {
+    let options = usvg::Options {
         dpi: SVG_DPI,
         resources_dir: path.parent().map(Path::to_path_buf),
         ..usvg::Options::default()
     };
-    options.fontdb_mut().load_system_fonts();
+    let font = usvg::FontdbResolver::new(|| {
+        let mut db = usvg::fontdb::Database::new();
+        db.load_system_fonts();
+        db
+    });
+    let resolvers = usvg::Resolvers {
+        font: &font,
+        ..usvg::Resolvers::default()
+    };
     let mut data = Vec::new();
     File::open(path)?.read_to_end(&mut data)?;
-    let tree = usvg::Tree::from_data(&data, &options).map_err(Failure::damaged)?;
+    let tree = usvg::Tree::from_data(&data, &options, &resolvers).map_err(Failure::damaged)?;
     let size = tree.size();
     let scale = (SVG_FLOOR / size.width().max(size.height())).max(1.0);
     let (width, height) = (

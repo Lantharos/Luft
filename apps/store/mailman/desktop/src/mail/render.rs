@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use mail_parser::{Message, MessageParser, MimeHeaders, PartType};
+use mail_parser::{Message, MessageParser};
 use serde::Serialize;
 use specta::Type;
 
@@ -42,10 +42,11 @@ pub fn render(raw: &[u8], parts: &Path) -> Option<Rendered> {
         .map(|text| text.into_owned())
         .unwrap_or_default();
     let html_part = message
-        .html_part(0)
-        .filter(|part| matches!(part.body, PartType::Html(_)));
+        .html_body()
+        .next()
+        .filter(|part| part.is_content_type("text", "html"));
     let inline = save_inline(&message, parts);
-    let cleaned = match html_part.and_then(|_| message.body_html(0)) {
+    let cleaned = match html_part.and_then(|part| part.text()) {
         Some(html) => sanitize::clean(&html, &inline),
         None => sanitize::Cleaned {
             html: plain::to_html(&text),
@@ -67,10 +68,7 @@ fn attachments(message: &Message, referenced: &[String]) -> Vec<Attachment> {
     message
         .attachments()
         .enumerate()
-        .filter(|(_, part)| {
-            !matches!(part.body, PartType::Text(_) | PartType::Html(_))
-                || part.attachment_name().is_some()
-        })
+        .filter(|(_, part)| !part.is_text() || part.attachment_name().is_some())
         .map(|(index, part)| Attachment {
             index: index as u32,
             name: part.attachment_name().unwrap_or("Attachment").to_owned(),
@@ -84,7 +82,7 @@ fn attachments(message: &Message, referenced: &[String]) -> Vec<Attachment> {
                     )
                 })
                 .unwrap_or_else(|| "application/octet-stream".into()),
-            size: part.contents().len(),
+            size: part.decoded_len(),
             inline: part.content_id().is_some_and(|cid| {
                 referenced
                     .iter()
@@ -109,7 +107,7 @@ fn save_inline(message: &Message, folder: &Path) -> HashMap<String, PathBuf> {
         let path = folder.join(format!("inline-{index}"));
         if path.exists()
             || std::fs::create_dir_all(folder)
-                .and_then(|_| std::fs::write(&path, part.contents()))
+                .and_then(|_| std::fs::write(&path, part.decoded()))
                 .is_ok()
         {
             saved.insert(cid.trim_matches(['<', '>']).to_owned(), path);
@@ -123,7 +121,7 @@ pub fn attachment(raw: &[u8], index: u32) -> Option<(String, Vec<u8>)> {
     let part = message.attachments().nth(index as usize)?;
     Some((
         part.attachment_name().unwrap_or("Attachment").to_owned(),
-        part.contents().to_vec(),
+        part.decoded().into_owned(),
     ))
 }
 

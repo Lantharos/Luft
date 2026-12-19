@@ -1,5 +1,5 @@
 use jiff::tz::TimeZone;
-use jiff::{Timestamp, ToSpan, Zoned};
+use jiff::{Timestamp, ToSpan, ZonedDateTime};
 
 use crate::incident::{Incident, Restart};
 
@@ -8,10 +8,12 @@ pub const FIRMWARE_KEY: &str = "f";
 
 fn when(time: i64) -> String {
     let zone = TimeZone::system();
-    let Ok(happened) = Timestamp::from_second(time).map(|time| time.to_zoned(zone.clone())) else {
+    let Ok(happened) =
+        Timestamp::from_second(time).map(|time| time.to_zoned_datetime(zone.clone()))
+    else {
         return "before the restart".into();
     };
-    let today = Zoned::now().with_time_zone(zone).date();
+    let today = ZonedDateTime::now().with_time_zone(zone).date();
     let clock = happened.strftime("%H:%M");
     if happened.date() == today {
         format!("today at {clock}")

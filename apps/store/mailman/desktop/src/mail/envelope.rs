@@ -1,4 +1,4 @@
-use mail_parser::{HeaderValue, Message, MessageParser, MimeHeaders};
+use mail_parser::{AddressList, Mailbox, Message, MessageParser, TextList};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -95,7 +95,7 @@ pub fn from_message(message: &Message) -> Envelope {
         },
         date: message.date().map(|date| date.to_timestamp()),
         attachments: message.content_type().is_some_and(|kind| {
-            kind.c_type.eq_ignore_ascii_case("multipart")
+            kind.ctype().eq_ignore_ascii_case("multipart")
                 && kind
                     .subtype()
                     .is_some_and(|subtype| subtype.eq_ignore_ascii_case("mixed"))
@@ -106,7 +106,7 @@ pub fn from_message(message: &Message) -> Envelope {
     }
 }
 
-fn address(address: &mail_parser::Addr) -> Address {
+fn address(address: Mailbox<'_>) -> Address {
     Address {
         name: address
             .name()
@@ -118,9 +118,9 @@ fn address(address: &mail_parser::Addr) -> Address {
     }
 }
 
-fn addresses(list: Option<&mail_parser::Address>) -> Vec<Address> {
+fn addresses(list: Option<AddressList<'_>>) -> Vec<Address> {
     list.map(|list| {
-        list.iter()
+        list.mailboxes()
             .map(address)
             .filter(|address| !address.address.is_empty())
             .collect()
@@ -132,6 +132,7 @@ fn delivered(message: &Message) -> Vec<Address> {
     let mut found: Vec<Address> = Vec::new();
     for header in message.headers() {
         let name = header.name();
+        let name = name.as_str();
         if !name.eq_ignore_ascii_case("Delivered-To") && !name.eq_ignore_ascii_case("X-Original-To")
         {
             continue;
@@ -155,15 +156,20 @@ fn delivered(message: &Message) -> Vec<Address> {
     found
 }
 
-fn text_list(value: &HeaderValue) -> Vec<String> {
-    value
-        .as_text_list()
-        .map(|list| list.iter().map(|item| item.to_string()).collect())
+fn text_list(list: Option<TextList<'_>>) -> Vec<String> {
+    list.map(|list| list.iter().map(str::to_owned).collect())
         .unwrap_or_default()
 }
 
+fn raw_header<'a>(message: &'a Message<'_>, name: &str) -> Option<&'a str> {
+    message
+        .headers()
+        .get(name)
+        .and_then(|header| std::str::from_utf8(header.raw_value()).ok())
+}
+
 fn unsubscribe(message: &Message) -> Option<Unsubscribe> {
-    let header = message.header_raw("List-Unsubscribe")?;
+    let header = raw_header(message, "List-Unsubscribe")?;
     let mut unsubscribe = Unsubscribe::default();
     for target in header.split(',') {
         let target = target
@@ -182,11 +188,9 @@ fn unsubscribe(message: &Message) -> Option<Unsubscribe> {
         .http
         .as_deref()
         .is_some_and(|url| url.to_ascii_lowercase().starts_with("https://"))
-        && message
-            .header_raw("List-Unsubscribe-Post")
-            .is_some_and(|post| {
-                post.to_ascii_lowercase()
-                    .contains("list-unsubscribe=one-click")
-            });
+        && raw_header(message, "List-Unsubscribe-Post").is_some_and(|post| {
+            post.to_ascii_lowercase()
+                .contains("list-unsubscribe=one-click")
+        });
     (unsubscribe.http.is_some() || unsubscribe.mailto.is_some()).then_some(unsubscribe)
 }

@@ -79,13 +79,15 @@ pub fn categorize(message: &Message, from: &Address, unsubscribe: bool) -> Categ
     let robot = ROBOT_SENDERS.iter().any(|name| local.contains(name));
     let header = |name: &str| {
         message
-            .header_raw(name)
+            .headers()
+            .get(name)
+            .and_then(|header| std::str::from_utf8(header.raw_value()).ok())
             .map(|value| value.trim().to_ascii_lowercase())
     };
     let automated = header("Auto-Submitted").is_some_and(|value| value != "no");
     let bulk = header("Precedence")
         .is_some_and(|value| value == "bulk" || value == "list" || value == "junk");
-    let discussion = message.header_raw("List-Post").is_some();
+    let discussion = message.headers().contains("List-Post");
     let subject = message.subject().unwrap_or_default().to_lowercase();
 
     if (robot || automated || bulk || unsubscribe)
@@ -99,7 +101,7 @@ pub fn categorize(message: &Message, from: &Address, unsubscribe: bool) -> Categ
     if automated
         || local.contains("notif")
         || local.contains("alert")
-        || message.header_raw("X-GitHub-Reason").is_some()
+        || message.headers().contains("X-GitHub-Reason")
     {
         return Category::Notification;
     }

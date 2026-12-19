@@ -301,13 +301,13 @@ argon2 = { version = "0.6.0", default-features = false, features = ["zeroize"] }
 aya = { version = "0.16.0", default-features = false }
 backhand = { version = "0.25.5", default-features = false }
 aws-lc-rs = { version = "1.19.0", default-features = false, features = ["aws-lc-sys", "alloc"] }
-aws-lc-sys = { version = "0.47.0", default-features = false }
+aws-lc-sys = { version = "0.48.0", default-features = false }
 base64 = "0.23.1"
 bindgen = { version = "0.73.2", default-features = false, features = ["runtime"] }
 bech32 = "0.12.0"
 bytes = "1.12.1"
 bzip2 = "0.6.1"
-calamine = "0.38.0"
+calamine = "0.40.0"
 cbc = { version = "0.2.1", features = ["alloc"] }
 cc = "1.9.0"
 chacha20poly1305 = { version = "0.11.0", default-features = false }
@@ -353,12 +353,12 @@ hadris-fs = "3.0.0-rc.4"
 hadris-iso = "3.0.0-rc.4"
 hadris-storage = "3.0.0-rc.4"
 half = "2.7.1"
-hayro = "0.9.0"
-hayro-syntax = "0.9.0"
+hayro = "0.10.0"
+hayro-syntax = "0.10.0"
 hickory-resolver = "0.26.3"
 hkdf = "0.13.0"
 hmac = "0.13.0"
-htmd = "0.5.6"
+htmd = "0.8.0"
 http-body = "1.1.0"
 http-body-util = "0.1.5"
 hyper = { version = "1.12.0", default-features = false }
@@ -371,9 +371,9 @@ imagequant = { version = "4.4.1", default-features = false }
 imageproc = { version = "0.27.0", default-features = false }
 imagesize = "0.15.0"
 img-parts = "0.4.2"
-infer = { version = "0.19.0", default-features = false, features = ["std"] }
+infer = { version = "0.22.0", default-features = false, features = ["std"] }
 inotify = { version = "0.11.5", default-features = false }
-jiff = "0.2.38"
+jiff = "1.1.1"
 jpeg-encoder = "0.7.1"
 jxl-oxide = { version = "0.12.6", features = ["image"] }
 kamadak-exif = "0.6.1"
@@ -386,15 +386,15 @@ libc = "0.2.191"
 libloading = "0.9.0"
 liblzma = "0.4.9"
 libm = "0.2.16"
-mdns-sd = { version = "0.21.7", default-features = false }
+mdns-sd = { version = "0.23.1", default-features = false }
 libpulse-binding = "2.30.1"
 llama-cpp-2 = { version = "0.1.161", default-features = false }
-lofty = "0.25.5"
+lofty = "0.26.0"
 log = "0.4.34"
 lol_html = "3.0.1"
-lopdf = { version = "0.47.0", default-features = false }
-mail-builder = "1.0.0"
-mail-parser = "0.11.9"
+lopdf = { version = "0.48.0", default-features = false }
+mail-builder = "2.0.2"
+mail-parser = "1.0.6"
 matroska-demuxer = "0.8.1"
 md-5 = "0.11.0"
 memchr = "2.8.3"
@@ -410,7 +410,7 @@ p256 = { version = "0.14.0", default-features = false }
 p384 = { version = "0.14.0", default-features = false }
 parking_lot = "0.13.0"
 percent-encoding = "2.3.2"
-pdf-writer = "0.15.0"
+pdf-writer = "0.16.0"
 pipewire = "0.10.1"
 png = "0.18.1"
 postcard = { version = "1.1.3", default-features = false, features = ["use-std"] }
@@ -429,14 +429,14 @@ rayon = "1.12.0"
 regex = "1.13.1"
 regf-rs = "0.1.1"
 rtrb = "0.3.4"
-resvg = "0.48.1"
+resvg = "0.51.0"
 reis = "0.7.1"
-rfd = "0.17.2"
+rfd = "0.18.0"
 roxmltree = "0.21.1"
 rrule = "0.14.0"
 rsa = { version = "0.10.0", default-features = false }
-rusqlite = "0.40.2"
-rust_xlsxwriter = "0.102.0"
+rusqlite = "0.44.0"
+rust_xlsxwriter = "0.106.0"
 rustc-hash = "2.1.3"
 rustix = "1.1.5"
 rustls = { version = "0.23.47", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
@@ -449,11 +449,11 @@ scrypt = { version = "0.12.0", default-features = false }
 seccompiler = "0.5.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.157"
-sevenz-rust2 = { version = "0.24.1", default-features = false }
+sevenz-rust2 = { version = "0.28.0", default-features = false }
 sha1 = "0.11.0"
 sha2 = "0.11.1"
 signal-hook = "0.4.5"
-skrifa = "0.48.0"
+skrifa = "0.50.0"
 smithay-client-toolkit = { version = "0.21.1", default-features = false, features = ["calloop"] }
 socket2 = "0.6.5"
 specta = { version = "=2.0.0-rc.29", features = ["derive", "serde_json1"] }
@@ -471,19 +471,19 @@ toml_edit = "0.25.17"
 tss-esapi = "7.7.0"
 ttf2woff2 = { version = "0.14.1", default-features = false }
 tzf-rs = { version = "2.1.3", default-features = false }
-uefi = { version = "0.41.0", features = ["alloc", "global_allocator"] }
+uefi = { version = "0.42.0", features = ["alloc", "global_allocator"] }
 unic-langid = "0.9.6"
 ureq = { version = "3.5.2", default-features = false, features = ["gzip", "platform-verifier", "rustls-no-provider"] }
 url = "2.5.8"
 usvg = "0.47.0"
 uzers = "0.12.2"
-walkdir = "2.5.0"
+walkdir = "3.1.1"
 wayland-client = "0.31.15"
 wayland-protocols = { version = "0.32.13", default-features = false }
 webp = { version = "0.3.1", default-features = false }
 windows = "0.101.0"
 wmi = { version = "0.18.4", default-features = false }
-write-fonts = "0.54.1"
+write-fonts = "0.56.0"
 wuff = "0.2.9"
 x509-cert = "0.3.1"
 x25519-dalek = { version = "3.0.0", default-features = false }

@@ -1,9 +1,9 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 use anyhow::Result;
 use walkdir::WalkDir;
+use walkdir::os::unix::MetadataExt;
 
 use super::resolve::rpm::Rpm;
 use crate::state::manifest::{Build, Declared, Origin};

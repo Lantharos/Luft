@@ -37,7 +37,10 @@ const MENU_SECONDS_NEXT_TO_ANOTHER_SYSTEM: u32 = 10;
 #[panic_handler]
 fn leave_to_the_firmware(_: &PanicInfo) -> ! {
     let _ = unsafe { boot::exit(boot::image_handle(), Status::ABORTED, 0, ptr::null_mut()) };
-    runtime::reset(ResetType::SHUTDOWN, Status::ABORTED, None)
+    runtime::reset(ResetType::SHUTDOWN, Status::ABORTED, None);
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 fn graphics_handle() -> Option<Handle> {

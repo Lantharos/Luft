@@ -35,6 +35,7 @@ pub fn measure(root: &Path) -> Size {
 /// would be left out of the vault and then lost with the folder.
 pub fn only_plain(root: &Path) -> io::Result<bool> {
     use std::os::unix::fs::MetadataExt;
+    use walkdir::os::unix::MetadataExt as _;
     let device = fs::symlink_metadata(root)?.dev();
     for entry in WalkDir::new(root).min_depth(1) {
         let entry = entry?;
@@ -50,6 +51,8 @@ pub fn only_plain(root: &Path) -> io::Result<bool> {
 /// Copies what `from` holds into the empty folder `to`, keeping modes and
 /// modification times, and links as links.
 pub fn copy(from: &Path, to: &Path, progress: &mut dyn FnMut(u64, usize)) -> io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    use walkdir::os::unix::PermissionsExt as _;
     let mut folders = Vec::new();
     let (mut bytes, mut items) = (0, 0);
     for entry in WalkDir::new(from).min_depth(1) {
@@ -69,7 +72,7 @@ pub fn copy(from: &Path, to: &Path, progress: &mut dyn FnMut(u64, usize)) -> io:
                 .mode(0o600)
                 .open(&target)?;
             bytes += io::copy(&mut File::open(entry.path())?, &mut written)?;
-            written.set_permissions(metadata.permissions())?;
+            written.set_permissions(fs::Permissions::from_mode(metadata.permissions().mode()))?;
             written.set_modified(metadata.modified()?)?;
             written.sync_all()?;
         }
@@ -77,7 +80,10 @@ pub fn copy(from: &Path, to: &Path, progress: &mut dyn FnMut(u64, usize)) -> io:
         progress(bytes, items);
     }
     for (folder, metadata) in folders.into_iter().rev() {
-        fs::set_permissions(&folder, metadata.permissions())?;
+        fs::set_permissions(
+            &folder,
+            fs::Permissions::from_mode(metadata.permissions().mode()),
+        )?;
         File::open(&folder)?.set_modified(metadata.modified()?)?;
     }
     Ok(())

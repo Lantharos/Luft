@@ -92,8 +92,8 @@ impl Sink for FolderSink {
     }
 }
 
-fn entry_for(relative: PathBuf, metadata: &fs::Metadata) -> Entry {
-    use std::os::unix::fs::PermissionsExt;
+fn entry_for(relative: PathBuf, metadata: &walkdir::Metadata) -> Entry {
+    use walkdir::os::unix::PermissionsExt;
     Entry {
         path: relative,
         directory: metadata.is_dir(),

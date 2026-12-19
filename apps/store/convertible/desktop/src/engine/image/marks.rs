@@ -115,10 +115,18 @@ pub fn overlay(marks: &[Mark], width: u32, height: u32) -> Result<Option<tiny_sk
     let svg = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">{body}</svg>"#
     );
-    let mut options = usvg::Options::default();
     let font = wuff::decompress_woff2(FONT).map_err(|error| Failure::damaged(error.to_string()))?;
-    options.fontdb_mut().load_font_data(font);
-    let tree = usvg::Tree::from_str(&svg, &options).map_err(Failure::damaged)?;
+    let font_resolver = usvg::FontdbResolver::new(move || {
+        let mut db = usvg::fontdb::Database::new();
+        db.load_font_data(font);
+        db
+    });
+    let resolvers = usvg::Resolvers {
+        font: &font_resolver,
+        ..usvg::Resolvers::default()
+    };
+    let tree = usvg::Tree::from_str(&svg, &usvg::Options::default(), &resolvers)
+        .map_err(Failure::damaged)?;
     let mut pixmap =
         tiny_skia::Pixmap::new(width, height).ok_or_else(|| Failure::damaged("size"))?;
     resvg::render(

@@ -112,7 +112,7 @@ fn entries(sources: &[PathBuf]) -> impl Iterator<Item = io::Result<Entry>> + '_ 
                     .map_err(io::Error::other)?
                     .to_string_lossy()
                     .into_owned();
-                let metadata = entry.metadata().map_err(io::Error::from)?;
+                let metadata = fs::symlink_metadata(entry.path())?;
                 Ok((entry.into_path(), name, metadata))
             })
     })

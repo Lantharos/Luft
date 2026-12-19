@@ -1,4 +1,3 @@
-use std::fs::Metadata;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -10,7 +9,7 @@ use http_body::Frame;
 use http_body_util::{BodyExt, StreamBody};
 use tokio::fs::File;
 use tokio::io::AsyncReadExt;
-use walkdir::WalkDir;
+use walkdir::{Metadata, WalkDir};
 
 use crate::app::random_id;
 use crate::localsend::client::{self, Body};

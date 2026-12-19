@@ -96,5 +96,6 @@ pub fn restart_into_firmware_entry(volume: Handle, path: &str) -> uefi::Result<(
             | VariableAttributes::RUNTIME_ACCESS,
         &number.to_le_bytes(),
     )?;
-    runtime::reset(ResetType::COLD, Status::SUCCESS, None)
+    runtime::reset(ResetType::COLD, Status::SUCCESS, None);
+    Ok(())
 }

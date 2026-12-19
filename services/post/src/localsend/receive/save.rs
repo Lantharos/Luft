@@ -160,7 +160,7 @@ pub fn path_inside_folder(name: &str) -> PathBuf {
 
 fn modified(file: &FileDto) -> Option<SystemTime> {
     let stamp: jiff::Timestamp = file.metadata.as_ref()?.modified.as_deref()?.parse().ok()?;
-    Some(SystemTime::from(stamp))
+    SystemTime::try_from(stamp).ok()
 }
 
 #[cfg(test)]

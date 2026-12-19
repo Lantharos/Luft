@@ -32,7 +32,10 @@ const EDID_PROTOCOLS: [Guid; 2] = [
 #[panic_handler]
 fn switch_off(panic: &PanicInfo) -> ! {
     log::error!("{panic}");
-    runtime::reset(ResetType::SHUTDOWN, Status::ABORTED, None)
+    runtime::reset(ResetType::SHUTDOWN, Status::ABORTED, None);
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 #[repr(C)]

@@ -287,7 +287,7 @@ fn dir_size(path: &Path) -> u64 {
         .into_iter()
         .flatten()
         .filter_map(|entry| entry.metadata().ok())
-        .filter(fs::Metadata::is_file)
+        .filter(walkdir::Metadata::is_file)
         .map(|metadata| metadata.len())
         .sum()
 }

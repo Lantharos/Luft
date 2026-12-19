@@ -35,5 +35,6 @@ pub fn reboot_to_setup() -> uefi::Result<()> {
             | VariableAttributes::RUNTIME_ACCESS,
         &requested.to_le_bytes(),
     )?;
-    runtime::reset(ResetType::COLD, Status::SUCCESS, None)
+    runtime::reset(ResetType::COLD, Status::SUCCESS, None);
+    Ok(())
 }

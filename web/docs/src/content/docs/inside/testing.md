@@ -99,7 +99,7 @@ KESTREL_CAPTURE_SIZE=2880x1800:332x208mm kestrel/tools/session.sh capture --only
 | Convertible | `convertible-format-light` and `-dark` |
 | Flatbed | `flatbed-scans-light` and `-dark`, scanning a contract from a stand-in scanner |
 | Heft | `heft-split-light` and `-dark`, a textbook beside handwritten notes, at 200% |
-| Keystrokes, Soundscapes, Strays and Tailor settings | `settings-extension-<name>`, with Tailor dressing stand-ins for Spotify and Vesktop |
+| Keystrokes, Soundscapes and Strays settings | `settings-extension-<name>` |
 | Phosphor settings | `store-settings` from `desktop:phosphorStore` |
 | Seasons | `seasons-<effect>` from `desktop:seasons` |
 | Now Playing's layout previews | `now-playing-preview-<layout>` from `desktop:nowPlaying` |

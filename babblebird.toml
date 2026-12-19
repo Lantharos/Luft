@@ -173,10 +173,6 @@ name = "Strays"
 files = ["extensions/strays/locales/{lang}/*.ftl"]
 
 [[areas]]
-name = "Tailor"
-files = ["extensions/tailor/locales/{lang}/*.ftl"]
-
-[[areas]]
 name = "Visualizer"
 files = ["extensions/visualizer/locales/{lang}/*.ftl"]
 

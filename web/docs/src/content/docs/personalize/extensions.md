@@ -19,10 +19,6 @@ asks:
   - { ask: rain on wallpaper, to: seasons }
   - { ask: falling leaves, to: seasons }
   - { ask: weather on wallpaper, to: seasons }
-  - { ask: spicetify, to: tailor }
-  - { ask: spotify theme, to: tailor }
-  - { ask: vesktop theme, to: tailor }
-  - { ask: discord theme, to: tailor }
   - { ask: white noise, to: soundscapes }
   - { ask: brown noise, to: soundscapes }
   - { ask: rain sounds, to: soundscapes }
@@ -98,15 +94,6 @@ Phosphor changes how the whole desktop looks: borders and glow around windows, e
 Effects that move by themselves, such as flicker, VHS and moving grain, say so: they redraw the screen while they run and rest after 30 seconds without input, on the lock screen, with reduced motion and in power saving. Screen filters stay off on the lock screen and, unless you say otherwise, over fullscreen games and videos, and they don't show in screenshots unless you turn that on.
 
 If the screen becomes hard to read, **Ctrl+Alt+Esc** turns every effect of every extension off until you turn them back on. Phosphor also turns an effect off by itself if it fails or makes the desktop very slow, and tells you.
-
-## Tailor
-
-Tailor dresses other apps in Luft's look: the colors of your wallpaper, your fonts, and light and dark. In **Settings → Extensions → Tailor** you'll find the apps it can dress that are on your computer, each with a switch and a line about what it does. Turning one off, or removing Tailor, puts that app back exactly as it was.
-
-- **Spotify** needs [Spicetify](https://spicetify.app) installed first, and follows the desktop while it's open. Spotify has to be installed for your account, which is how Schelf installs it. One that's installed for everyone on the computer can't be changed, and Tailor says so and offers to open Spotify in Schelf.
-- **Vesktop** gets a theme that follows the desktop while it's open. The first time, quit it once, from its tray icon too, so the theme can be turned on.
-
-Both the Flatpak and the regular versions of these apps work.
 
 ## Reminders
 

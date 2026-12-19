@@ -3,7 +3,6 @@
 	{"name": "extension-soundscapes", "bundle": "extension-soundscapes", "mask": "extensions/soundscapes/locales/*/soundscapes.ftl", "sources": ["extensions/soundscapes"]},
 	{"name": "extension-focus", "bundle": "extension-focus", "mask": "extensions/focus/locales/*/focus.ftl", "sources": ["extensions/focus"]},
 	{"name": "extension-now-playing", "bundle": "extension-now-playing", "mask": "extensions/now-playing/locales/*/now-playing.ftl", "sources": ["extensions/now-playing"]},
-	{"name": "extension-tailor", "bundle": "extension-tailor", "mask": "extensions/tailor/locales/*/tailor.ftl", "sources": ["extensions/tailor"]},
 	{"name": "extension-visualizer", "bundle": "extension-visualizer", "mask": "extensions/visualizer/locales/*/visualizer.ftl", "sources": ["extensions/visualizer"]},
 	{"name": "extension-strays", "bundle": "extension-strays", "mask": "extensions/strays/locales/*/strays.ftl", "sources": ["extensions/strays"]},
 	{"name": "extension-keystrokes", "bundle": "extension-keystrokes", "mask": "extensions/keystrokes/locales/*/keystrokes.ftl", "sources": ["extensions/keystrokes"]},

@@ -26,7 +26,6 @@ members = [
     "apps/store/soundboard/desktop",
     "apps/system/terminal/desktop",
     "apps/system/terrarium/desktop",
-    "extensions/tailor/helper",
     "sushi/crates/sushi",
     "sushi/crates/sushi-scene",
     "sushi/crates/sushiboot",

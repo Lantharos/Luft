@@ -6,12 +6,11 @@ use std::time::Duration;
 use rustix::net::sockopt::socket_peercred;
 use sushi::config::Config;
 use sushi::ipc::control::{Command, Mode};
-use sushi::ipc::plymouth::{Client, Request, Response};
 use sushi::notice_file::NoticeFile;
 
 use crate::notice::{self, Shown};
 
-use super::{Daemon, Pending, Phase, hints, listen_for_plymouth_clients};
+use super::{Daemon, Phase, hints};
 
 impl Daemon {
     pub(super) fn handle_commands(&mut self) {
@@ -35,7 +34,7 @@ impl Daemon {
 
     fn handle(&mut self, command: Command, stream: UnixStream) {
         match command {
-            Command::Deactivate => self.deactivate(Pending::Control(stream)),
+            Command::Deactivate => self.deactivate(stream),
             Command::Quit => {
                 self.leave_to_text();
                 reply(stream, "ok");
@@ -90,83 +89,8 @@ impl Daemon {
         }
     }
 
-    pub(super) fn handle_plymouth(&mut self) {
-        let Some(server) = &mut self.plymouth else {
-            return;
-        };
-        for (client, request) in server.receive() {
-            self.answer(client, request);
-        }
-    }
-
-    fn answer(&mut self, client: Client, request: Request) {
-        let now = self.now();
-        let response = match request {
-            Request::Ping | Request::Notice => Response::Ack,
-            Request::ChangeMode(name) => {
-                if let Ok(mode) = name.parse::<Mode>() {
-                    self.activity.set_mode(mode, now);
-                    self.settle_loader(now);
-                }
-                Response::Ack
-            }
-            Request::SystemUpdate(percent) => {
-                self.activity.set_progress(percent, now);
-                Response::Ack
-            }
-            Request::ShowMessage(message) => {
-                self.activity.show_message(&message);
-                Response::Ack
-            }
-            Request::HideMessage(message) => {
-                self.activity.hide_message(&message);
-                Response::Ack
-            }
-            Request::ShowSplash | Request::Reactivate => {
-                self.reclaim();
-                Response::Ack
-            }
-            Request::HideSplash
-            | Request::Quit {
-                retain_splash: false,
-            } => {
-                self.respond(client, Response::Ack);
-                self.leave_to_text();
-                return;
-            }
-            Request::Deactivate
-            | Request::Quit {
-                retain_splash: true,
-            } => {
-                self.deactivate(Pending::Plymouth(client));
-                return;
-            }
-            Request::NewRoot(root) => {
-                self.enter_root_after_loading(root, None);
-                Response::Ack
-            }
-            Request::HasActiveVt
-                if matches!(self.phase, Phase::Splash) && self.terminal.is_some() =>
-            {
-                Response::Ack
-            }
-            Request::CachedPassword => Response::NoAnswer,
-            Request::HasActiveVt | Request::Interactive | Request::Unknown => Response::Nak,
-        };
-        self.respond(client, response);
-    }
-
-    fn respond(&mut self, client: Client, response: Response) {
-        if let Some(server) = &mut self.plymouth {
-            server.reply(client, response);
-        }
-    }
-
-    pub(super) fn finish(&mut self, pending: Pending) {
-        match pending {
-            Pending::Control(stream) => reply(stream, "ok"),
-            Pending::Plymouth(client) => self.respond(client, Response::Ack),
-        }
+    pub(super) fn finish(&mut self, pending: UnixStream) {
+        reply(pending, "ok");
     }
 
     fn show_notice(&mut self, shown: Shown) {
@@ -205,7 +129,7 @@ impl Daemon {
         }
     }
 
-    fn deactivate(&mut self, pending: Pending) {
+    fn deactivate(&mut self, pending: UnixStream) {
         match &mut self.phase {
             Phase::Splash => {
                 eprintln!("Handing the display over");
@@ -238,9 +162,6 @@ impl Daemon {
             }
         }
         self.settle_loader(self.now());
-        if self.plymouth.is_none() {
-            self.plymouth = listen_for_plymouth_clients();
-        }
     }
 
     pub(super) fn enter_root(&mut self, root: &Path) -> std::io::Result<()> {

@@ -103,7 +103,6 @@ pipewire-alsa
 pipewire-gstreamer
 pipewire-pulseaudio
 pipewire-utils
-plymouth
 polkit
 power-profiles-daemon
 ptouch-driver

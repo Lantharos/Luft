@@ -7,7 +7,7 @@ How shim, SushiBoot, the signed startup images and the TPM fit together is in [B
 | Crate | Role |
 | --- | --- |
 | `sushi-scene` | The scene every stage draws (logo, spinner, prompts, text). `no_std`, shared with SushiBoot |
-| `sushi` | DRM/KMS, console and keyboard, password requests, control socket, Plymouth protocol |
+| `sushi` | DRM/KMS, console and keyboard, password requests, control socket |
 | `sushid` | The splash |
 | `sushictl` | Controls `sushid` |
 | `sushiboot` | The boot menu |

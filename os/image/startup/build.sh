@@ -12,7 +12,7 @@ next_certificate="$8"
 shipped="$system/usr/lib/luft/pcr-keys"
 kernel="$(ls "$system/usr/lib/modules")"
 work="$(mktemp -d)"
-rescue_drops=(quiet rhgb loglevel systemd.show_status sushi plymouth.enable)
+rescue_drops=(quiet rhgb loglevel systemd.show_status sushi)
 unused_modules=(qemu lunmask i18n)
 unused_drivers=(
   nouveau

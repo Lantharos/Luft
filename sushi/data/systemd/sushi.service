@@ -5,7 +5,6 @@ DefaultDependencies=no
 Wants=systemd-vconsole-setup.service
 After=systemd-vconsole-setup.service
 Before=systemd-ask-password-console.path cryptsetup-pre.target
-Conflicts=plymouth-start.service
 ConditionKernelCommandLine=sushi
 ConditionVirtualization=!container
 IgnoreOnIsolate=true

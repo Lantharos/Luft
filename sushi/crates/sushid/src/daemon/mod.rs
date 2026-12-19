@@ -17,7 +17,6 @@ use sushi::display::uevent::CardEvents;
 use sushi::display::{Card, ModeHints};
 use sushi::ipc::control::{self, KeyEnrollment};
 use sushi::ipc::password::PasswordRequests;
-use sushi::ipc::plymouth::{self, Client};
 use sushi::render::Logo;
 use sushi::scene::{Failure, Prompt, Scene};
 use sushi::started;
@@ -39,14 +38,9 @@ const WAIT_LIMIT: Duration = Duration::from_secs(30);
 
 enum Phase {
     Splash,
-    Leaving(Vec<Pending>),
+    Leaving(Vec<UnixStream>),
     Waiting(Instant),
     Holding,
-}
-
-enum Pending {
-    Control(UnixStream),
-    Plymouth(Client),
 }
 
 pub struct Daemon {
@@ -64,7 +58,6 @@ pub struct Daemon {
     requests_unread: bool,
     events: CardEvents,
     listener: UnixListener,
-    plymouth: Option<plymouth::Server>,
     started: Instant,
     drawn_at: f32,
     phase: Phase,
@@ -98,12 +91,6 @@ fn listen() -> Result<UnixListener> {
     Ok(listener)
 }
 
-fn listen_for_plymouth_clients() -> Option<plymouth::Server> {
-    plymouth::Server::listen()
-        .inspect_err(|error| eprintln!("Plymouth clients can't reach the splash: {error}"))
-        .ok()
-}
-
 impl Daemon {
     pub fn start() -> Result<Self> {
         let config = Config::load();
@@ -121,7 +108,6 @@ impl Daemon {
             requests_unread: true,
             events: CardEvents::open().context("watching displays")?,
             listener: listen()?,
-            plymouth: listen_for_plymouth_clients(),
             started: Instant::now(),
             drawn_at: 0.0,
             phase: Phase::Splash,
@@ -174,7 +160,6 @@ impl Daemon {
                 self.reopen_terminal();
             }
             self.handle_commands();
-            self.handle_plymouth();
             self.handle_switches();
             self.handle_cards();
             self.retake();
@@ -243,13 +228,6 @@ impl Daemon {
         {
             fds.push(PollFd::from_borrowed_fd(waiting, PollFlags::IN));
         }
-        if let Some(server) = &self.plymouth {
-            fds.extend(
-                server
-                    .fds()
-                    .map(|fd| PollFd::from_borrowed_fd(fd, PollFlags::IN)),
-            );
-        }
         let _ = poll(&mut fds, timeout.as_ref());
         typing
             && fds[4]
@@ -308,7 +286,6 @@ impl Daemon {
         }
         drop(self.screen.take().map(Screen::into_card));
         self.held = None;
-        self.plymouth = None;
         self.quit = true;
     }
 
@@ -425,7 +402,6 @@ impl Daemon {
                     .is_none_or(|screen| screen.display().replaced());
                 if replaced || since.elapsed() > WAIT_LIMIT {
                     let _ = std::fs::remove_file(control::LOGO_PLACEMENT);
-                    self.plymouth = None;
                     if let Some(screen) = self.screen.take() {
                         eprintln!(
                             "{} after {} ms",

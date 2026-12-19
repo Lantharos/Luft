@@ -4,21 +4,11 @@ use sushi::system;
 
 use crate::screen::Fader;
 
-const STEPS: [&str; 6] = [
-    "Installing",
-    "Upgrading",
-    "Downgrading",
-    "Reinstalling",
-    "Removing",
-    "Replacing",
-];
-
 pub struct Activity {
     mode: Mode,
     destination: String,
     title: Option<String>,
     progress: Option<u8>,
-    detail: Option<String>,
     bar: Fader,
     alpha: Fader,
 }
@@ -38,18 +28,6 @@ fn title(mode: Mode, destination: &str) -> Option<String> {
     }
 }
 
-fn readable(message: &str) -> Option<String> {
-    let message = message.trim();
-    let message = match message.strip_prefix('[') {
-        Some(counted) => counted.split_once("] ")?.1,
-        None => message,
-    };
-    let (step, package) = message.trim_end_matches("...").split_once(' ')?;
-    let readable =
-        STEPS.contains(&step) && !package.is_empty() && !package.contains(char::is_whitespace);
-    readable.then(|| format!("{step} {package}"))
-}
-
 impl Activity {
     pub fn new() -> Self {
         Self {
@@ -57,7 +35,6 @@ impl Activity {
             destination: String::new(),
             title: None,
             progress: None,
-            detail: None,
             bar: Fader::at(0.0),
             alpha: Fader::at(0.0),
         }
@@ -86,16 +63,6 @@ impl Activity {
     pub fn set_progress(&mut self, percent: u8, now: f32) {
         self.progress = Some(percent);
         self.bar.fade_to(f32::from(percent) / 100.0, now);
-    }
-
-    pub fn show_message(&mut self, message: &str) {
-        self.detail = readable(message);
-    }
-
-    pub fn hide_message(&mut self, message: &str) {
-        if self.detail.is_some() && self.detail == readable(message) {
-            self.detail = None;
-        }
     }
 
     pub fn is_starting(&self) -> bool {
@@ -129,34 +96,8 @@ impl Activity {
                 None => Progress::Waiting(now),
             },
             note,
-            detail: self.detail.clone(),
+            detail: None,
         };
         Some((status, alpha))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::readable;
-
-    #[test]
-    fn keeps_only_package_steps_from_update_messages() {
-        assert_eq!(
-            readable("[3/10] Upgrading firefox..."),
-            Some("Upgrading firefox".to_owned())
-        );
-        assert_eq!(
-            readable("Installing kernel-core"),
-            Some("Installing kernel-core".to_owned())
-        );
-        assert_eq!(
-            readable("Running post-transaction scriptlet: kernel-core-0:7.2.8-300.fc45.x86_64..."),
-            None
-        );
-        assert_eq!(
-            readable("Transaction complete! Cleaning up and rebooting..."),
-            None
-        );
-        assert_eq!(readable("Installing Updates – 34%"), None);
     }
 }

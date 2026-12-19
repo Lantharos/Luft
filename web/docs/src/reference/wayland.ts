@@ -1,14 +1,36 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { XMLParser } from 'fast-xml-parser';
 import { code, inline, table, writePage } from './page';
 
 type Node = Record<string, unknown>;
 
-const PROTOCOLS = 'src/wayland/protocol';
-const KESTREL_PROTOCOLS = 'https://raw.githubusercontent.com/Lantharos/Kestrel/main/protocols';
-const FROM_KESTREL = ['kestrel-glass-v1.xml'];
+const PROTOCOLS = [
+	'kestrel-access-v1.xml',
+	'kestrel-activation-v1.xml',
+	'kestrel-alert-shell-v1.xml',
+	'kestrel-alert-v1.xml',
+	'kestrel-area-capture-v1.xml',
+	'kestrel-color-v1.xml',
+	'kestrel-decoration-v1.xml',
+	'kestrel-display-power-v1.xml',
+	'kestrel-glass-v1.xml',
+	'kestrel-input-mode-v1.xml',
+	'kestrel-input-sources-v1.xml',
+	'kestrel-lock-v1.xml',
+	'kestrel-motion-v1.xml',
+	'kestrel-pens-v1.xml',
+	'kestrel-remote-input-v1.xml',
+	'kestrel-screen-sharing-v1.xml',
+	'kestrel-shortcuts-v1.xml',
+	'kestrel-swipes-v1.xml',
+	'kestrel-toplevel-control-v1.xml',
+	'kestrel-window-overlap-v1.xml',
+	'kestrel-window-preview-v1.xml',
+	'kestrel-window-recordings-v1.xml',
+	'kestrel-window-v1.xml',
+	'kestrel-workspaces-v1.xml'
+];
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '', isArray: (name) => ['interface', 'request', 'event', 'enum', 'entry', 'arg'].includes(name) });
 
 const list = (node: Node, key: string) => (node[key] as Node[] | undefined) ?? [];
@@ -20,16 +42,6 @@ function argTable(args: Node[]) {
 	const described = args.some((arg) => summary(arg));
 	const row = (arg: Node) => [code(String(arg.name)), argType(arg), ...(described ? [summary(arg)] : [])];
 	return table(['Argument', 'Type', ...(described ? [''] : [])], args.map(row));
-}
-
-function assemble(compositor: string): string {
-	const tree = mkdtempSync(join(tmpdir(), 'luft-protocols-'));
-	const series = readFileSync(join(compositor, 'series'), 'utf8').split('\n').filter(Boolean);
-	for (const patch of series) {
-		const applied = Bun.spawnSync(['git', 'apply', `--include=${PROTOCOLS}/kestrel-*`, join(compositor, 'patches', patch)], { cwd: tree });
-		if (applied.exitCode !== 0) throw new Error(`${patch}: ${applied.stderr}`);
-	}
-	return tree;
 }
 
 function argType(arg: Node) {
@@ -57,23 +69,35 @@ function enums(items: Node[]) {
 	].join('\n\n');
 }
 
-async function sources(compositor: string): Promise<Map<string, string>> {
-	const tree = assemble(compositor);
-	try {
-		const found = new Map(readdirSync(join(tree, PROTOCOLS)).map((file) => [file, readFileSync(join(tree, PROTOCOLS, file), 'utf8')]));
-		for (const file of FROM_KESTREL) {
-			const response = await fetch(`${KESTREL_PROTOCOLS}/${file}`);
-			if (!response.ok) throw new Error(`${file}: ${response.status} from Kestrel`);
-			found.set(file, await response.text());
-		}
-		return found;
-	} finally {
-		rmSync(tree, { recursive: true });
-	}
+function kestrelRevision(repository: string): string {
+	const env = readFileSync(join(repository, 'desktop/versions.env'), 'utf8');
+	const match = /^KESTREL_REV=(\S+)$/m.exec(env);
+	return match?.[1] ?? 'main';
 }
 
-export async function writeProtocols(compositor: string, output: string) {
-	for (const [file, xml] of await sources(compositor)) {
+async function sources(repository: string): Promise<Map<string, string>> {
+	const local = join(repository, '../kestrel/protocols');
+	if (existsSync(local)) {
+		return new Map(
+			readdirSync(local)
+				.filter((file) => file.endsWith('.xml'))
+				.sort()
+				.map((file) => [file, readFileSync(join(local, file), 'utf8')])
+		);
+	}
+	const rev = kestrelRevision(repository);
+	const entries = await Promise.all(
+		PROTOCOLS.map(async (file): Promise<[string, string]> => {
+			const response = await fetch(`https://raw.githubusercontent.com/Lantharos/Kestrel/${rev}/protocols/${file}`);
+			if (!response.ok) throw new Error(`${file}: ${response.status} from Kestrel`);
+			return [file, await response.text()];
+		})
+	);
+	return new Map(entries);
+}
+
+export async function writeProtocols(repository: string, output: string) {
+	for (const [file, xml] of await sources(repository)) {
 		const protocol = parser.parse(xml).protocol as Node;
 		const interfaces = list(protocol, 'interface');
 		const name = basename(file, '.xml');

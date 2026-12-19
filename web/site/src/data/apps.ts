@@ -1,13 +1,13 @@
 import type { Translate } from '../i18n/translate';
 
-const icons = import.meta.glob<string>('../../../../kestrel/engine/data/icons/scalable/apps/com.lantharos.*-symbolic.svg', {
+const icons = import.meta.glob<string>('../../../../apps/icons/symbolic/com.lantharos.*-symbolic.svg', {
 	eager: true,
 	query: '?raw',
 	import: 'default'
 });
 
 const iconOf = (id: string) =>
-	icons[`../../../../kestrel/engine/data/icons/scalable/apps/com.lantharos.${id}-symbolic.svg`]
+	icons[`../../../../apps/icons/symbolic/com.lantharos.${id}-symbolic.svg`]
 		.replace(/\s(width|height)="16"/g, '')
 		.replace(/fill="#[0-9a-f]+"/i, 'fill="currentColor"');
 

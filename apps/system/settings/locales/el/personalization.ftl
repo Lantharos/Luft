@@ -138,7 +138,6 @@ settings-appearance-accent = Χρώμα έμφασης
 settings-appearance-accent-wallpaper = Ταπετσαρία
 settings-appearance-accent-white = Λευκό
 settings-appearance-accent-custom = Προσαρμοσμένο
-settings-notifications-content-lock-screen = Εμφάνιση περιεχομένου μηνυμάτων στην οθόνη κλειδώματος
 settings-gust-web = Αναζήτηση στο διαδίκτυο με
 settings-taskbar-shown = Εμφάνιση γραμμής εργασιών
 settings-taskbar-look = Όψη

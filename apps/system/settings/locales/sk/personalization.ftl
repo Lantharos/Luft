@@ -144,7 +144,6 @@ settings-appearance-accent = Farba zvýraznenia
 settings-appearance-accent-wallpaper = Pozadie
 settings-appearance-accent-white = Biela
 settings-appearance-accent-custom = Vlastná
-settings-notifications-content-lock-screen = Zobrazovať obsah správ na uzamknutej obrazovke
 settings-gust-web = Webový vyhľadávač
 settings-taskbar-shown = Zobrazovať panel úloh
 settings-taskbar-look = Vzhľad

@@ -144,7 +144,6 @@ settings-appearance-accent = Колір акценту
 settings-appearance-accent-wallpaper = Шпалери
 settings-appearance-accent-white = Білий
 settings-appearance-accent-custom = Власний
-settings-notifications-content-lock-screen = Показувати вміст повідомлень на екрані блокування
 settings-gust-web = Шукати в інтернеті за допомогою
 settings-taskbar-shown = Показувати панель завдань
 settings-taskbar-look = Оформлення

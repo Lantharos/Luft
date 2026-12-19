@@ -147,7 +147,6 @@ settings-appearance-accent = Kulur ta’ aċċent
 settings-appearance-accent-wallpaper = Sfond
 settings-appearance-accent-white = Abjad
 settings-appearance-accent-custom = Personalizzat
-settings-notifications-content-lock-screen = Uri l-kontenut tal-messaġġi fuq l-iskrin imsakkar
 settings-gust-web = Fittex fuq il-web permezz ta’
 settings-taskbar-shown = Uri t-taskbar
 settings-taskbar-look = Stil

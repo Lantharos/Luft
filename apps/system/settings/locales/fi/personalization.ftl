@@ -138,7 +138,6 @@ settings-appearance-accent = Korostusväri
 settings-appearance-accent-wallpaper = Taustakuva
 settings-appearance-accent-white = Valkoinen
 settings-appearance-accent-custom = Oma
-settings-notifications-content-lock-screen = Näytä viestin sisältö lukitusnäytössä
 settings-gust-web = Hae verkosta hakukoneella
 settings-taskbar-shown = Näytä tehtäväpalkki
 settings-taskbar-look = Ulkonäkö

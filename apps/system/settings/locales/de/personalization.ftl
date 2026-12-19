@@ -138,7 +138,6 @@ settings-appearance-accent = Akzentfarbe
 settings-appearance-accent-wallpaper = Hintergrundbild
 settings-appearance-accent-white = Weiß
 settings-appearance-accent-custom = Eigene
-settings-notifications-content-lock-screen = Nachrichteninhalt auf dem Sperrbildschirm anzeigen
 settings-gust-web = Im Web suchen mit
 settings-taskbar-shown = Taskleiste anzeigen
 settings-taskbar-look = Aussehen

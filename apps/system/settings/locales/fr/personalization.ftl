@@ -138,7 +138,6 @@ settings-appearance-accent = Couleur d’accentuation
 settings-appearance-accent-wallpaper = Fond d’écran
 settings-appearance-accent-white = Blanc
 settings-appearance-accent-custom = Personnalisée
-settings-notifications-content-lock-screen = Afficher le contenu des messages sur l’écran de verrouillage
 settings-gust-web = Rechercher sur le Web avec
 settings-taskbar-shown = Afficher la barre des tâches
 settings-taskbar-look = Aspect

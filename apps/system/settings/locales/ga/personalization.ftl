@@ -147,7 +147,6 @@ settings-appearance-accent = Dath béime
 settings-appearance-accent-wallpaper = Cúlbhrat
 settings-appearance-accent-white = Bán
 settings-appearance-accent-custom = Saincheaptha
-settings-notifications-content-lock-screen = Taispeáin ábhar teachtaireachtaí ar an scáileán glasála
 settings-gust-web = Cuardaigh an gréasán le
 settings-taskbar-shown = Taispeáin an tascbharra
 settings-taskbar-look = Dreach

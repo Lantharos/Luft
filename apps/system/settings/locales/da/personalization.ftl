@@ -138,7 +138,6 @@ settings-appearance-accent = Accentfarve
 settings-appearance-accent-wallpaper = Baggrundsbillede
 settings-appearance-accent-white = Hvid
 settings-appearance-accent-custom = Brugerdefineret
-settings-notifications-content-lock-screen = Vis beskedens indhold på låseskærmen
 settings-gust-web = Søg på nettet med
 settings-taskbar-shown = Vis proceslinjen
 settings-taskbar-look = Udseende

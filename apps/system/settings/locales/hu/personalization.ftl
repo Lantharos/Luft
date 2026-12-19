@@ -138,7 +138,6 @@ settings-appearance-accent = Kiemelőszín
 settings-appearance-accent-wallpaper = Háttérkép
 settings-appearance-accent-white = Fehér
 settings-appearance-accent-custom = Egyéni
-settings-notifications-content-lock-screen = Üzenet tartalmának megjelenítése a zárolási képernyőn
 settings-gust-web = Webes keresőmotor
 settings-taskbar-shown = Tálca megjelenítése
 settings-taskbar-look = Kinézet

@@ -138,7 +138,6 @@ settings-appearance-accent = Ngjyra e theksimit
 settings-appearance-accent-wallpaper = Sfondi
 settings-appearance-accent-white = E bardhë
 settings-appearance-accent-custom = E personalizuar
-settings-notifications-content-lock-screen = Shfaq përmbajtjen e mesazheve në ekranin e bllokimit
 settings-gust-web = Kërko në ueb me
 settings-taskbar-shown = Shfaq shiritin e detyrave
 settings-taskbar-look = Pamja

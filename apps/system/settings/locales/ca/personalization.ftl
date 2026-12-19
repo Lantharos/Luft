@@ -138,7 +138,6 @@ settings-appearance-accent = Color d’èmfasi
 settings-appearance-accent-wallpaper = Fons de pantalla
 settings-appearance-accent-white = Blanc
 settings-appearance-accent-custom = Personalitzat
-settings-notifications-content-lock-screen = Mostra el contingut dels missatges a la pantalla de bloqueig
 settings-gust-web = Cerca al web amb
 settings-taskbar-shown = Mostra la barra de tasques
 settings-taskbar-look = Aspecte

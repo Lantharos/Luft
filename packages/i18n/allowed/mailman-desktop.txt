@@ -2,3 +2,5 @@ apps/store/mailman/desktop/src/lib.rs	Mailman
 apps/store/mailman/desktop/src/protocols/jmap.rs	Basic {}
 apps/store/mailman/desktop/src/protocols/jmap.rs	Bearer {token}
 apps/store/mailman/desktop/src/sync/imap/gmail.rs	Bearer {token}
+apps/store/mailman/desktop/src/services/compose.rs	The unsubscribe address has no host.
+apps/store/mailman/desktop/src/services/compose.rs	The unsubscribe address points to a local or private network.

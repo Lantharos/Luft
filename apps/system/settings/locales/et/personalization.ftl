@@ -176,7 +176,6 @@ settings-appearance-accent = Aktsentvärv
 settings-appearance-accent-wallpaper = Taustapilt
 settings-appearance-accent-white = Valge
 settings-appearance-accent-custom = Kohandatud
-settings-notifications-content-lock-screen = Kuva sõnumi sisu lukustuskuval
 settings-gust-web = Otsingumootor
 settings-taskbar-shown = Kuva tegumiriba
 settings-taskbar-look = Ilme

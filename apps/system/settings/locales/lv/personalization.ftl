@@ -141,7 +141,6 @@ settings-appearance-accent = Akcenta krāsa
 settings-appearance-accent-wallpaper = Fona attēls
 settings-appearance-accent-white = Balta
 settings-appearance-accent-custom = Pielāgota
-settings-notifications-content-lock-screen = Rādīt ziņojumu saturu bloķēšanas ekrānā
 settings-gust-web = Tīmekļa meklētājs
 settings-taskbar-shown = Rādīt uzdevumjoslu
 settings-taskbar-look = Fons

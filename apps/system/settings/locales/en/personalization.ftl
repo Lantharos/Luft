@@ -271,7 +271,6 @@ settings-appearance-accent = Accent color
 settings-appearance-accent-wallpaper = Wallpaper
 settings-appearance-accent-white = White
 settings-appearance-accent-custom = Custom
-settings-notifications-content-lock-screen = Show message content on the lock screen
 settings-desktop-icons = Icons on the desktop
 settings-desktop-home = Home folder
 settings-desktop-trash = Trash

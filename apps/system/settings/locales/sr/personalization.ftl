@@ -141,7 +141,6 @@ settings-appearance-accent = Боја за истицање
 settings-appearance-accent-wallpaper = Позадина
 settings-appearance-accent-white = Бела
 settings-appearance-accent-custom = Прилагођена
-settings-notifications-content-lock-screen = Прикажи садржај порука на закључаном екрану
 settings-gust-web = Претражи веб помоћу
 settings-taskbar-shown = Прикажи траку задатака
 settings-taskbar-look = Изглед

@@ -138,7 +138,6 @@ settings-appearance-accent = Cor de destaque
 settings-appearance-accent-wallpaper = Papel de parede
 settings-appearance-accent-white = Branco
 settings-appearance-accent-custom = Personalizada
-settings-notifications-content-lock-screen = Mostrar conteúdo das mensagens na tela de bloqueio
 settings-gust-web = Pesquisar na web com
 settings-taskbar-shown = Mostrar a barra de tarefas
 settings-taskbar-look = Visual

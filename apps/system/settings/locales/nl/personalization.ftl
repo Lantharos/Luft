@@ -138,7 +138,6 @@ settings-appearance-accent = Accentkleur
 settings-appearance-accent-wallpaper = Achtergrond
 settings-appearance-accent-white = Wit
 settings-appearance-accent-custom = Eigen kleur
-settings-notifications-content-lock-screen = Inhoud van berichten tonen op het vergrendelscherm
 settings-gust-web = Op het web zoeken met
 settings-taskbar-shown = Taakbalk tonen
 settings-taskbar-look = Uitstraling

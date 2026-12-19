@@ -138,7 +138,6 @@ settings-appearance-accent = Vurgu rengi
 settings-appearance-accent-wallpaper = Duvar kâğıdı
 settings-appearance-accent-white = Beyaz
 settings-appearance-accent-custom = Özel
-settings-notifications-content-lock-screen = İleti içeriğini kilit ekranında göster
 settings-gust-web = Web arama motoru
 settings-taskbar-shown = Görev çubuğunu göster
 settings-taskbar-look = Görünüş

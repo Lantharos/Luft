@@ -144,7 +144,6 @@ settings-appearance-accent = Akcento spalva
 settings-appearance-accent-wallpaper = Fono paveikslėlis
 settings-appearance-accent-white = Balta
 settings-appearance-accent-custom = Pasirinkta
-settings-notifications-content-lock-screen = Rodyti pranešimų turinį užrakinimo ekrane
 settings-gust-web = Žiniatinklio paieškos sistema
 settings-taskbar-shown = Rodyti užduočių juostą
 settings-taskbar-look = Išvaizda

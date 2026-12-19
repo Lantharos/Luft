@@ -138,7 +138,6 @@ settings-appearance-accent = Áherslulitur
 settings-appearance-accent-wallpaper = Bakgrunnsmynd
 settings-appearance-accent-white = Hvítur
 settings-appearance-accent-custom = Sérsniðinn
-settings-notifications-content-lock-screen = Sýna efni skilaboða á læsiskjánum
 settings-gust-web = Leita á vefnum með
 settings-taskbar-shown = Sýna verkstiku
 settings-taskbar-look = Ásýnd

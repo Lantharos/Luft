@@ -138,7 +138,6 @@ settings-appearance-accent = Акцентен цвят
 settings-appearance-accent-wallpaper = Тапет
 settings-appearance-accent-white = Бяло
 settings-appearance-accent-custom = Персонализиран
-settings-notifications-content-lock-screen = Показване на съдържанието на заключения екран
 settings-gust-web = Търсене в интернет чрез
 settings-taskbar-shown = Показване на лентата на задачите
 settings-taskbar-look = Вид

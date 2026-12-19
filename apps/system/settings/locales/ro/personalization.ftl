@@ -141,7 +141,6 @@ settings-appearance-accent = Culoare de accent
 settings-appearance-accent-wallpaper = Imagine de fundal
 settings-appearance-accent-white = Alb
 settings-appearance-accent-custom = Personalizată
-settings-notifications-content-lock-screen = Afișează conținutul mesajelor pe ecranul de blocare
 settings-gust-web = Caută pe web cu
 settings-taskbar-shown = Afișează bara de activități
 settings-taskbar-look = Stil

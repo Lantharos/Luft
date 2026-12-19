@@ -19,7 +19,8 @@ touching its signed image. apply builds the parts the way the image build does
 (default: desktop) and lays them over /usr as a system extension. It stays
 across restarts until reset, and is taken off by itself when Luft updates.
 
-  desktop     Kestrel, Roof, desktop session, settings, search, greeter, keyring and watchdog
+  desktop       Desktop session, settings, search, greeter, keyring and watchdog
+  desktop-stack Kestrel compositor and Roof shell
   boot        trustd, USB protection and Sushi, as far as they run after startup
   services    The installer, updater, system packages, sleep, accounts, speech and Windows services
   app-NAME    An app from apps/system or apps/store
@@ -30,7 +31,7 @@ check_parts() {
   local name
   for name; do
     case "$name" in
-      desktop | boot | services) ;;
+      desktop | desktop-stack | boot | services) ;;
       app-meet) echo "Meet Luft runs on Windows, not on Luft." >&2; exit 2 ;;
       app-*) app_folder "${name#app-}" >/dev/null || { echo "There is no app called ${name#app-}." >&2; exit 2; } ;;
       *) layer_usage >&2; exit 2 ;;

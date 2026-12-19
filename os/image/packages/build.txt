@@ -1,6 +1,4 @@
-accountsservice-devel
 binutils
-ccache
 clang-devel
 cldr-emoji-annotation
 cmake
@@ -12,10 +10,8 @@ gcc-c++
 gettext
 git-core
 glslc
-gsettings-desktop-schemas-devel
 gstreamer1-devel
 gstreamer1-plugins-base-devel
-gtk3-devel
 gtk4-devel
 ibus-devel
 json-glib-devel
@@ -31,7 +27,6 @@ librsvg2-devel
 libxkbcommon-devel
 libxml2-devel
 mesa-libgbm-devel
-NetworkManager-libnm-devel
 onnxruntime-devel
 openssl-devel
 pam-devel

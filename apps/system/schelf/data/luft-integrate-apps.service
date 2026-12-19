@@ -1,6 +1,6 @@
 [Unit]
 Description=Set up installed apps
-After=kestrel-session.target graphical-session.target luft-preinstall.service
+After=luft-session.target graphical-session.target luft-preinstall.service
 PartOf=graphical-session.target
 ConditionUser=!@system
 
@@ -11,4 +11,4 @@ Nice=10
 IOSchedulingClass=idle
 
 [Install]
-WantedBy=kestrel-session.target
+WantedBy=luft-session.target

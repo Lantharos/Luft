@@ -120,7 +120,7 @@ function details(pid: number): Details {
 		threads: process.threads,
 		nice: process.nice,
 		started: process.started,
-		cgroup: process.app?.startsWith(UNIT) ? process.app.slice(UNIT.length) : `/user.slice/user-1000.slice/user@1000.service/app.slice/app-kestrel-${process.app?.replace('.desktop', '')}-${pid}.scope`,
+		cgroup: process.app?.startsWith(UNIT) ? process.app.slice(UNIT.length) : `/user.slice/user-1000.slice/user@1000.service/app.slice/app-luft-${process.app?.replace('.desktop', '')}-${pid}.scope`,
 		container: process.app === 'com.spotify.Client.desktop' ? 'Flatpak' : null,
 		openFiles: process.uid === 0 ? null : 40 + (pid % 90),
 		oomScore: 668,

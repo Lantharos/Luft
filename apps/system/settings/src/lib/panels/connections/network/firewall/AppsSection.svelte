@@ -17,7 +17,7 @@
 
 	let { apps, onchange, onforget }: Props = $props();
 
-	const post = useSettings<{ visibility: string }>('com.lantharos.kestrel.post', ['visibility']);
+	const post = useSettings<{ visibility: string }>('com.lantharos.luft.post', ['visibility']);
 
 	let publicAccess = $derived(policy.current?.firewall['public-access'] ?? true);
 	let choices = $derived<{ value: FirewallAccess; label: string }[]>([

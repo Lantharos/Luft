@@ -3,8 +3,8 @@ use gio::prelude::*;
 pub const APPEARANCE: &str = "org.freedesktop.appearance";
 pub const INTERFACE: &str = "org.gnome.desktop.interface";
 pub const A11Y_INTERFACE: &str = "org.gnome.desktop.a11y.interface";
-pub const KESTREL: &str = "com.lantharos.kestrel";
-pub const PEN: &str = "com.lantharos.kestrel.pen";
+pub const KESTREL: &str = "com.lantharos.luft";
+pub const PEN: &str = "com.lantharos.luft.pen";
 pub const PEN_HAND: &str = "pen-hand";
 pub const APP_VISIBLE_KESTREL_KEYS: [&str; 2] = ["rounded-window-corners", "app-lines"];
 

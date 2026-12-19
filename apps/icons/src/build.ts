@@ -2,12 +2,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import palette from '../palette.json';
-import { parseDrawing } from './drawing.js';
-import { glyph } from './glyph.js';
 
 const ICONS = join(import.meta.dir, '..');
 const ROOT = join(ICONS, '../..');
-const GLYPHS = join(ROOT, 'kestrel/engine/data/icons/scalable/apps');
 const BRAND_COLOR = /^brand_color = ".*"$/m;
 const checking = process.argv.includes('--check');
 
@@ -27,9 +24,8 @@ async function iconFiles(id: string, icon: string, colour: string): Promise<[str
 }
 
 async function outputs(id: string, colour: string): Promise<[string, string][]> {
-	const shapes = parseDrawing(`${id}.svg`, await Bun.file(join(ICONS, 'glyphs', `${id}.svg`)).text());
 	const icon = await Bun.file(join(ICONS, 'originals', `${id}.svg`)).text();
-	return [[join(GLYPHS, `com.lantharos.${id}-symbolic.svg`), glyph(shapes)], ...await iconFiles(id, icon, colour)];
+	return iconFiles(id, icon, colour);
 }
 
 const files = (await Promise.all(Object.entries(palette).map(([id, colour]) => outputs(id, colour)))).flat();

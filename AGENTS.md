@@ -4,10 +4,10 @@ Luft is a desktop operating system built from this repository as one signed boot
 
 | Path | Holds |
 | --- | --- |
-| `kestrel` | The desktop: Mutter patches in `compositor`, the native shell in `engine`, the interface in `ui`, test sessions in `tools` |
+| `desktop` | Desktop session glue, launchers, schemas, assets, compositor wrapper and pinned stack revisions (`Kestrel`, `Roof`, `Adler`) |
 | `apps` | Luft's apps, `system` in the image and `store` on schelf.store |
-| `services`, `security` | The D-Bus services apps reach the system through, trustd among them |
-| `packages` | Shared Rust crates and web packages, translations in `i18n` |
+| `services`, `security` | The D-Bus services, portals, greeter, keyring and system daemons apps reach the system through, `trustd` among them |
+| `packages` | Shared Rust crates, web packages, cursors, Mochi symbols and translations in `i18n` |
 | `extensions` | Luft's own desktop extensions |
 | `sushi` | The boot splash and SushiBoot |
 | `os` | The image, the USB stick, VMs and the development layer |
@@ -25,7 +25,7 @@ Luft is a desktop operating system built from this repository as one signed boot
 - No dead code, compatibility layers, fallbacks or migrations for old behaviour.
 - New strings go into the English Fluent files only; translators add the rest.
 - Test boot, disk and install changes in the VMs in `os/vm`, never on the host with loop devices or mounts.
-- Point `KESTREL_SESSION_DIR` and `KESTREL_CAPTURE_DIR` at scratch folders for headless test sessions, never remove `session.sh`'s blocking service files, and never type a real password into a prompt.
+- Never type a real password into a prompt.
 - Everything is named `com.lantharos.*`, and the product is called Luft.
 - Performance never regresses: no polling where a signal exists, no redrawing more than changed, nothing running while it can't be seen.
 - Files stay around 500 lines and folders around 10 files, grouped by what they're for.
@@ -35,7 +35,7 @@ Luft is a desktop operating system built from this repository as one signed boot
 ## Interface
 
 - Apps and Kestrel follow [Desktop conventions](https://docs.luft.computer/build/conventions/) strictly: the cursor, ellipses, selection, keyboard, menus, dialogs and feedback.
-- Icons are Mochi, from `kestrel/symbols` (`@luft/symbols` in apps). Draw a missing one there rather than using another set.
+- Icons are Mochi, from `packages/symbols` (`@luft/symbols` in apps). Draw a missing one there rather than using another set.
 - Text uses the system font through `@luft/ui`; apps load no fonts of their own.
 - Controls are Luft's own, never the browser's: no native selects, checkboxes, file inputs or date pickers.
 - Follow the existing colours and surfaces in `@luft/ui` and Kestrel's theme. No gradients, badges, eyebrows (small text above a heading), uppercase letter-spaced text, or borders and cards around everything.

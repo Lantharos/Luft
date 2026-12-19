@@ -13,7 +13,7 @@
 
 	let { about }: { about: About } = $props();
 
-	const drives = useSettings<{ 'mount-internal': boolean }>('com.lantharos.kestrel.drives', ['mount-internal']);
+	const drives = useSettings<{ 'mount-internal': boolean }>('com.lantharos.luft.drives', ['mount-internal']);
 
 	let others = $state<OtherSystem[]>([]);
 

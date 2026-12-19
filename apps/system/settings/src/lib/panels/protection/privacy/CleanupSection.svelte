@@ -15,7 +15,7 @@
 	type Housekeeping = { 'remove-old-screenshots': boolean };
 	type Cleanup = { 'remove-old-trash-files': boolean; 'remove-old-temp-files': boolean; 'old-files-age': number };
 
-	const housekeeping = useSettings<Housekeeping>('com.lantharos.kestrel.housekeeping', ['remove-old-screenshots']);
+	const housekeeping = useSettings<Housekeeping>('com.lantharos.luft.housekeeping', ['remove-old-screenshots']);
 	const cleanup = useSettings<Cleanup>('org.gnome.desktop.privacy', ['remove-old-trash-files', 'remove-old-temp-files', 'old-files-age']);
 
 	let ages = $derived([1, 7, 14, 30].map((count) => ({ value: count, label: days(count) })));

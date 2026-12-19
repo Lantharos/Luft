@@ -43,7 +43,7 @@ The progress bar follows whichever side is further behind while both run, and bo
 
 ## The live session
 
-The stick's kernel command line has `rd.live.image`, which is how the installer knows where it runs. greetd signs in the passwordless `live` account with `kestrel-session --setup` as its `initial_session`, polkit allows that account everything, and Install Luft appears in Gust only there.
+The stick's kernel command line has `rd.live.image`, which is how the installer knows where it runs. greetd signs in the passwordless `live` account with `luft-session --setup` as its `initial_session`, polkit allows that account everything, and Install Luft appears in Gust only there.
 
 - Setup's first screen starts from the language, formats, time zone and keyboard layouts Meet Luft wrote into `meet.json`, or else from a Windows it can read on the computer, and from the time zone Fedora's GeoIP service gives once it's online. It only says it guessed when one of these told it something.
 - Changing the language on that screen changes the live account's language through AccountsService, so Kestrel follows, and `UseLanguage` makes the service answer in it too. The service keeps the choice in `/run/installer/language` across its idle restarts.
@@ -65,6 +65,6 @@ With `"forSomeoneElse": true`, `Install` needs no account and writes none. Luft'
 
 ## Setup mode
 
-`kestrel-session --setup` runs Kestrel in setup mode until Install Luft finishes, then starts the normal session, and `--setup-only` ends the session instead. `kestrel-session` does the same by itself when `first-boot` names the person signing in. Setup mode runs as `kestrel-setup.target`, which starts the graphical session as the desktop does, so file dialogs, printing, the portal's appearance settings and Luft's palette all work. It keeps the firmware logo on screen while Sushi hands over and ends on the blurred wallpaper the desktop starts with, so there's no flash between them.
+`luft-session --setup` runs Kestrel in setup mode until Install Luft finishes, then starts the normal session, and `--setup-only` ends the session instead. `luft-session` does the same by itself when `first-boot` names the person signing in. Setup mode runs as `luft-setup.target`, which starts the graphical session as the desktop does, so file dialogs, printing, the portal's appearance settings and Luft's palette all work. It keeps the firmware logo on screen while Sushi hands over and ends on the blurred wallpaper the desktop starts with, so there's no flash between them.
 
-Services that belong only on the desktop wait for `kestrel-session.target`. The portal service stops with setup mode and starts again once the desktop's Kestrel is ready, since it learns which portals Kestrel serves when it starts, and setup mode serves fewer.
+Services that belong only on the desktop wait for `luft-session.target`. The portal service stops with setup mode and starts again once the desktop's Kestrel is ready, since it learns which portals Kestrel serves when it starts, and setup mode serves fewer.

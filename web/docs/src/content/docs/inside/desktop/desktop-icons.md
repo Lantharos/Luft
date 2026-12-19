@@ -5,7 +5,7 @@ sidebar:
   order: 7.2
 ---
 
-Desktop icons live in Kestrel, in `kestrel/ui/src/desktop/icons`. Their settings are in `com.lantharos.kestrel.desktop`, and [Icons on the desktop](/desktop/desktop-icons/) says how to use them.
+Desktop icons live in Kestrel, in `kestrel/ui/src/desktop/icons`. Their settings are in `com.lantharos.luft.desktop`, and [Icons on the desktop](/desktop/desktop-icons/) says how to use them.
 
 | Folder | Holds |
 | --- | --- |

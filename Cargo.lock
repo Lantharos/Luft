@@ -5843,91 +5843,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kestrel-greeter-service"
-version = "0.1.0"
-dependencies = [
- "fast_image_resize",
- "image",
- "jpeg-encoder",
- "jxl-oxide",
- "libc",
- "libloading 0.9.1",
- "luft-daylight",
- "luft-dbus",
- "luft-dbus-macros",
- "luft-policy",
- "nix",
- "seccompiler",
- "serde",
- "serde_json",
- "tokio",
- "toml_edit 0.25.17+spec-1.1.0",
- "zbus 6.6.0",
- "zeroize",
-]
-
-[[package]]
-name = "kestrel-openconnect"
-version = "0.1.0"
-dependencies = [
- "cc",
- "libloading 0.9.1",
- "serde",
- "serde_json",
- "zeroize",
-]
-
-[[package]]
-name = "kestrel-portal"
-version = "0.1.0"
-dependencies = [
- "futures-util",
- "gio",
- "gio-unix",
- "glib",
- "luft-dbus",
- "luft-dbus-macros",
- "luft-i18n",
- "rustix",
- "sha2",
- "tokio",
- "zbus 6.6.0",
-]
-
-[[package]]
-name = "kestrel-post"
-version = "0.1.0"
-dependencies = [
- "bytes",
- "dirs",
- "futures-util",
- "getrandom 0.4.4",
- "http-body",
- "http-body-util",
- "hyper",
- "hyper-util",
- "jiff 0.2.38",
- "luft-dbus",
- "luft-dbus-macros",
- "luft-identity",
- "luft-policy",
- "luft-tls",
- "nix",
- "rcgen",
- "rustls",
- "serde",
- "serde_json",
- "sha2",
- "socket2",
- "tempfile",
- "tokio",
- "tokio-rustls",
- "url",
- "walkdir",
- "zbus 6.6.0",
-]
-
-[[package]]
 name = "kestrel-protocols"
 version = "0.1.0"
 source = "git+https://github.com/Lantharos/Kestrel#5c6eb9ac0722474bdc2584d90f673eb19fddafb0"
@@ -5937,76 +5852,6 @@ dependencies = [
  "wayland-client",
  "wayland-protocols",
  "wayland-scanner",
-]
-
-[[package]]
-name = "kestrel-search"
-version = "0.1.0"
-dependencies = [
- "futures-util",
- "ignore",
- "luft-dbus",
- "luft-dbus-macros",
- "memchr",
- "rusqlite",
- "rustix",
- "tokio",
- "zbus 6.6.0",
-]
-
-[[package]]
-name = "kestrel-session-manager"
-version = "0.1.0"
-dependencies = [
- "futures-util",
- "gio",
- "glib",
- "luft-dbus",
- "luft-dbus-macros",
- "luft-identity",
- "tokio",
- "zbus 6.6.0",
-]
-
-[[package]]
-name = "kestrel-settings"
-version = "0.1.0"
-dependencies = [
- "futures-util",
- "gio",
- "glib",
- "hayro-syntax",
- "kestrel-protocols",
- "luft-cups",
- "luft-daylight",
- "luft-dbus",
- "luft-dbus-macros",
- "luft-i18n",
- "pulseaudio",
- "rustix",
- "serde",
- "serde_json",
- "tokio",
- "tzf-rs",
- "wayland-client",
- "wayland-protocols",
- "zbus 6.6.0",
-]
-
-[[package]]
-name = "kestrel-watchdog"
-version = "0.1.0"
-dependencies = [
- "futures-util",
- "jiff 0.2.38",
- "luft-dbus",
- "luft-dbus-macros",
- "luft-identity",
- "rustix",
- "serde",
- "serde_json",
- "tokio",
- "zbus 6.6.0",
 ]
 
 [[package]]
@@ -6729,14 +6574,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "luft-crash-fixture"
-version = "0.1.0"
-dependencies = [
- "libc",
- "luft-dbus",
-]
-
-[[package]]
 name = "luft-crash-report"
 version = "0.1.0"
 dependencies = [
@@ -6864,6 +6701,30 @@ dependencies = [
  "serde_json",
  "specta",
  "zbus 6.6.0",
+]
+
+[[package]]
+name = "luft-greeter-service"
+version = "0.1.0"
+dependencies = [
+ "fast_image_resize",
+ "image",
+ "jpeg-encoder",
+ "jxl-oxide",
+ "libc",
+ "libloading 0.9.1",
+ "luft-daylight",
+ "luft-dbus",
+ "luft-dbus-macros",
+ "luft-policy",
+ "nix",
+ "seccompiler",
+ "serde",
+ "serde_json",
+ "tokio",
+ "toml_edit 0.25.17+spec-1.1.0",
+ "zbus 6.6.0",
+ "zeroize",
 ]
 
 [[package]]
@@ -7194,6 +7055,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-openconnect"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "libloading 0.9.1",
+ "serde",
+ "serde_json",
+ "zeroize",
+]
+
+[[package]]
 name = "luft-organization"
 version = "0.1.0"
 dependencies = [
@@ -7266,6 +7138,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-post"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "dirs",
+ "futures-util",
+ "getrandom 0.4.4",
+ "http-body",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "jiff 0.2.38",
+ "luft-dbus",
+ "luft-dbus-macros",
+ "luft-identity",
+ "luft-policy",
+ "luft-tls",
+ "nix",
+ "rcgen",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2",
+ "socket2",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "url",
+ "walkdir",
+ "zbus 6.6.0",
+]
+
+[[package]]
 name = "luft-recovery-key"
 version = "0.1.0"
 dependencies = [
@@ -7298,6 +7203,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-search"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "ignore",
+ "luft-dbus",
+ "luft-dbus-macros",
+ "memchr",
+ "rusqlite",
+ "rustix",
+ "tokio",
+ "zbus 6.6.0",
+]
+
+[[package]]
 name = "luft-security-keys"
 version = "0.1.0"
 dependencies = [
@@ -7307,6 +7227,45 @@ dependencies = [
  "serde",
  "specta",
  "tokio",
+ "zbus 6.6.0",
+]
+
+[[package]]
+name = "luft-session-manager"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "gio",
+ "glib",
+ "luft-dbus",
+ "luft-dbus-macros",
+ "luft-identity",
+ "tokio",
+ "zbus 6.6.0",
+]
+
+[[package]]
+name = "luft-settings"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "gio",
+ "glib",
+ "hayro-syntax",
+ "kestrel-protocols",
+ "luft-cups",
+ "luft-daylight",
+ "luft-dbus",
+ "luft-dbus-macros",
+ "luft-i18n",
+ "pulseaudio",
+ "rustix",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tzf-rs",
+ "wayland-client",
+ "wayland-protocols",
  "zbus 6.6.0",
 ]
 
@@ -7532,6 +7491,22 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "specta",
+]
+
+[[package]]
+name = "luft-watchdog"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "jiff 0.2.38",
+ "luft-dbus",
+ "luft-dbus-macros",
+ "luft-identity",
+ "rustix",
+ "serde",
+ "serde_json",
+ "tokio",
+ "zbus 6.6.0",
 ]
 
 [[package]]

@@ -1,0 +1,33 @@
+[Unit]
+Description=Kestrel
+CollectMode=inactive-or-failed
+RefuseManualStart=on
+RefuseManualStop=on
+PartOf=luft-session.target
+Before=luft-session.target
+Requires=luft-session-manager.service
+After=luft-session-manager.service
+Wants=xdg-desktop-autostart.target
+Before=xdg-desktop-autostart.target
+
+AssertEnvironment=XDG_SESSION_TYPE=wayland
+
+[Service]
+Slice=session.slice
+Type=notify
+NotifyAccess=all
+ExecStart=@libexecdir@/kestrel-wrapper @bindir@/kestrel --native @bindir@/luft-session --desktop
+Environment=GSETTINGS_SCHEMA_DIR=@schemadir@
+UnsetEnvironment=@unsafe_environment@
+# unset some environment variables that were set by the shell and won't work now that the shell is gone
+ExecStopPost=-systemctl --user unset-environment GNOME_SETUP_DISPLAY WAYLAND_DISPLAY DISPLAY XAUTHORITY
+
+# Kill any stubborn child processes after this long
+TimeoutStopSec=5
+
+OOMScoreAdjust=-900
+OOMPolicy=continue
+MemoryMin=384M
+MemoryLow=640M
+Delegate=yes
+DelegateSubgroup=shell

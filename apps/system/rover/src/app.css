@@ -10,7 +10,7 @@
 	--media: var(--tertiary);
 	--code: var(--secondary);
 	--archive: color-mix(in oklab, var(--accent) 45%, var(--secondary));
-	--thumbnail-backdrop: var(--kestrel-light-surface-container-highest, #e4e3dc);
+	--thumbnail-backdrop: var(--luft-light-surface-container-highest, #e4e3dc);
 	--look-red: oklch(0.76 0.075 25);
 	--look-orange: oklch(0.79 0.075 60);
 	--look-yellow: oklch(0.85 0.075 95);

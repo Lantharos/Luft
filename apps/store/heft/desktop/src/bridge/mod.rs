@@ -88,7 +88,7 @@ async fn choose_save(request: ChooseSave) -> Result<Option<String>, String> {
         .map(|path| path.to_string_lossy().into_owned()))
 }
 
-const PEN_SETTINGS: &str = "kestrel-settings:pen";
+const PEN_SETTINGS: &str = "luft-settings:pen";
 
 async fn open_pen_settings(Empty {}: Empty) -> Result<(), String> {
     portal::open_uri(PEN_SETTINGS, None).await

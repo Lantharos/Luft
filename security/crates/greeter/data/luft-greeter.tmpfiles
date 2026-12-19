@@ -1,0 +1,4 @@
+d /var/lib/luft-greeter 0755 root greetd -
+d /var/lib/luft-greeter/shared 0755 root greetd -
+d /var/lib/luft-greeter/users 0750 root greetd -
+d /var/lib/luft-greeter/display 0750 root greetd -

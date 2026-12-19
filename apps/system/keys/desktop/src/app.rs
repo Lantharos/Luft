@@ -11,7 +11,7 @@ use tokio::task::spawn_blocking;
 use crate::compose::Reloader;
 use crate::{characters, layout, method, sources};
 
-pub const LINK_SCHEME: &str = "kestrel-keys:";
+pub const LINK_SCHEME: &str = "luft-keys:";
 
 static LAUNCH: OnceCell<Launch> = OnceCell::const_new();
 

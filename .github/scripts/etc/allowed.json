@@ -40,18 +40,12 @@
 	"apps/system/terminal/desktop/src/shell/mod.rs": {
 		"/etc/shells": "Reads the shells people can pick"
 	},
-	"kestrel/engine/data/session/kestrel-session.in": {
+	"desktop/data/session/luft-session.in": {
 		"/etc/dconf/profile/user": "Reads the dconf profile an administrator chose",
 		"/etc/dconf/db/luft_policy": "Reads the settings the policy locks"
 	},
-	"kestrel/greeter/data/kestrel-password.service": {
+	"security/crates/greeter/data/luft-password.service": {
 		"/etc": "Lets changing a password update the account files, which the system's own tools keep there"
-	},
-	"kestrel/ui/src/extensions/api/v1/clock.ts": {
-		"/etc/localtime": "Watches for the time zone changing"
-	},
-	"kestrel/ui/src/shared/time/wallClock.ts": {
-		"/etc/localtime": "Follows the time zone"
 	},
 	"os/dev/merge.sh": {
 		"/etc/selinux/targeted/contexts/files/file_contexts": "Reads SELinux labels for a development build"

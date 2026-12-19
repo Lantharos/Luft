@@ -26,4 +26,4 @@ claimed_types() {
 {
   echo '[Default Applications]'
   claimed_types | awk -F= '{apps[$1] = apps[$1] $2} END {for (kind in apps) print kind "=" apps[kind]}' | LC_ALL=C sort -t= -k1,1
-} >"$applications/kestrel-mimeapps.list"
+} >"$applications/luft-mimeapps.list"

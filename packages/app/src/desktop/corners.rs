@@ -5,7 +5,7 @@ use zbus::{OwnedVariant, Proxy};
 
 pub const CORNERS_CHANGED: AppEvent<Corners> = AppEvent::new("appearance.corners");
 
-const KESTREL: &str = "com.lantharos.kestrel";
+const KESTREL: &str = "com.lantharos.luft";
 const ROUNDED: &str = "rounded-window-corners";
 
 #[derive(Clone, Copy, Default, PartialEq, Serialize, Type)]

@@ -1,1 +1,0 @@
-option('session_only', type: 'boolean', value: false, description: 'Install the system integration for Kestrel and Roof')

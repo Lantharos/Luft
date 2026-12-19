@@ -1,6 +1,6 @@
 [Unit]
 Description=Tell that the development build was taken off after an update
-After=kestrel-session.target graphical-session.target
+After=luft-session.target graphical-session.target
 PartOf=graphical-session.target
 ConditionPathExists=/run/luft-dev-layer-dropped
 
@@ -20,4 +20,4 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 
 [Install]
-WantedBy=kestrel-session.target
+WantedBy=luft-session.target

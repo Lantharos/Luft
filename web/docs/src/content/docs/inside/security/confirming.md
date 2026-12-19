@@ -5,7 +5,7 @@ sidebar:
   order: 3.5
 ---
 
-Some actions are sensitive whichever of your programs asks, because they would show your secrets, reach into a sandboxed app's data, or weaken a protection. Since every program outside a sandbox is [you](/inside/security/identity/), Luft can't trust the caller for these. It asks the person at the screen: Kestrel shows a prompt, and `kestrel-authenticate` checks the fingerprint or password against the computer's sign-in rules.
+Some actions are sensitive whichever of your programs asks, because they would show your secrets, reach into a sandboxed app's data, or weaken a protection. Since every program outside a sandbox is [you](/inside/security/identity/), Luft can't trust the caller for these. It asks the person at the screen: Kestrel shows a prompt, and `luft-authenticate` checks the fingerprint or password against the computer's sign-in rules.
 
 These prompts can't stop malware that already runs as you, which could act on the screen as you do. They stop programs from doing these things quietly, and stop someone at your unlocked computer from opening your passwords.
 
@@ -23,7 +23,7 @@ Prompts name an app only by what can be checked: a sandboxed app by its sandbox'
 
 ## Signing in and unlocking
 
-At the login screen, greetd's PAM rules start with `pam_kestrel_sign_in.so`, which asks the login screen how this person signs in. For a fingerprint it runs the system's `fingerprint-auth` rules in `kestrel-authenticate --fingerprint`, and typing a password stops the reader at once. For a security key or smart card, `pam_luft_sign_in.so` asks `luft-sign-in` ([Security keys and smart cards](/inside/security/sign-in/)). Otherwise, or once the reader gives up, `password-auth` asks for the password, unless the person turned password sign-in off. Exactly one decides, followed by the usual account, keyring and session rules. On the lock screen too, results from fprintd only change what the prompt shows; only the PAM rules let anyone in.
+At the login screen, greetd's PAM rules start with `pam_luft_authenticate.so`, which asks the login screen how this person signs in. For a fingerprint it runs the system's `fingerprint-auth` rules in `luft-authenticate --fingerprint`, and typing a password stops the reader at once. For a security key or smart card, `pam_luft_sign_in.so` asks `luft-sign-in` ([Security keys and smart cards](/inside/security/sign-in/)). Otherwise, or once the reader gives up, `password-auth` asks for the password, unless the person turned password sign-in off. Exactly one decides, followed by the usual account, keyring and session rules. On the lock screen too, results from fprintd only change what the prompt shows; only the PAM rules let anyone in.
 
 ## What asks
 
@@ -45,7 +45,7 @@ What isn't sensitive never asks: using what you saved, adding keys, locking the 
 - The privacy indicator shows every program that records, once sound really reaches it, whatever it calls itself. Two are left out, both recognized by the process the sound server saw connect: dictation Kestrel started itself, and Settings' input level meter. Programs that use the PulseAudio protocol all arrive through `pipewire-pulse`, so nothing vouches for them: the indicator shows them under the name they gave, marked as not verified, and offers to mute them.
 - Locking empties the clipboard and its history. The lock screen shows which apps have notifications, not what they say, unless that was turned on.
 
-Two services act without asking because nothing could be gained from a prompt. trustd records that a version of Luft started once the login screen or desktop has been on screen a moment, which at worst keeps a broken update from rolling back by itself while the previous version stays in the boot menu. `kestrel-watchdog` restarts the computer only when the kernel shows the GPU failed or Kestrel's threads are stuck in the driver, and anyone at the screen could restart it anyway.
+Two services act without asking because nothing could be gained from a prompt. trustd records that a version of Luft started once the login screen or desktop has been on screen a moment, which at worst keeps a broken update from rolling back by itself while the previous version stays in the boot menu. `luft-watchdog` restarts the computer only when the kernel shows the GPU failed or Kestrel's threads are stuck in the driver, and anyone at the screen could restart it anyway.
 
 ## Changes from the command line
 

@@ -30,7 +30,7 @@ impl Look {
     pub fn stylesheet(&self) -> String {
         let mut css = String::from(":root {\n");
         for (role, color) in &self.colors {
-            let _ = writeln!(css, "  --kestrel-{}: {color};", kebab(role));
+            let _ = writeln!(css, "  --luft-{}: {color};", kebab(role));
         }
         let _ = writeln!(css, "  --luft-font: \"{}\";", self.font);
         let _ = writeln!(css, "  --luft-text-scale: {};", self.text_scale);

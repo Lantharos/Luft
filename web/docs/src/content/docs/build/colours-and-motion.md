@@ -35,7 +35,7 @@ Terminal colours are the usual sixteen, nudged up to 15° toward the accent and 
 
 ## Reading the palette
 
-Luft's apps get the palette through [their startup state](/build/writing-apps/#startup-state), and `@luft/ui` turns it into CSS variables: every role as `--kestrel-light-…` and `--kestrel-dark-…`, with tokens such as `--accent`, `--text` and `--control` built on them. `--content`, the sheet an app's pages sit on, is `surface` in light and `surfaceContainer` in dark, a step above the glass around it. Other programs read it from D-Bus or from files.
+Luft's apps get the palette through [their startup state](/build/writing-apps/#startup-state), and `@luft/ui` turns it into CSS variables: every role as `--luft-light-…` and `--luft-dark-…`, with tokens such as `--accent`, `--text` and `--control` built on them. `--content`, the sheet an app's pages sit on, is `surface` in light and `surfaceContainer` in dark, a step above the glass around it. Other programs read it from D-Bus or from files.
 
 `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance` on `com.lantharos.Roof.Appearance` has read-only properties that emit `PropertiesChanged`, with colours as `#rrggbb`. Sandboxed apps can read the palette.
 
@@ -52,10 +52,10 @@ The same data is written to files shortly after each change:
 | File | Holds |
 | --- | --- |
 | `~/.config/kestrel/appearance.json` | `accentColor`, `accentName`, `dark`, `pureBlack`, `colors`, `terminal`, and `schemes.light` and `schemes.dark` |
-| `~/.config/kestrel/appearance.css` | `--kestrel-accent` and every role as a custom property, such as `--kestrel-on-surface-variant`, with dark values under `prefers-color-scheme: dark` |
+| `~/.config/kestrel/appearance.css` | `--luft-accent` and every role as a custom property, such as `--luft-on-surface-variant`, with dark values under `prefers-color-scheme: dark` |
 | `~/.cache/kestrel/app-glyphs` | A two-tone glyph per installed app, named by desktop ID and filling the picture: white where it takes the ink, black where it takes the shade. On a plate it fills 64% of the plate |
 
-With `theme-apps` in `com.lantharos.kestrel` on, Roof also writes colours for apps it doesn't draw: a marked block at the top of `~/.config/gtk-4.0/gtk.css` and `~/.config/gtk-3.0/gtk.css`, `Roof.conf` in `~/.config/qt6ct/colors` and `Roof.colors` in `~/.local/share/color-schemes` for Qt and KDE, and `Roof Light` and `Roof Dark` themes for Ghostty. It only touches blocks marked with a `Roof wallpaper colors` comment or files named Roof, and removes them when it's turned off. Either way, a block marked `Roof window edges` in both GTK files takes the line GTK draws along its windows' edges off floating windows, since Roof already outlines every window.
+With `theme-apps` in `com.lantharos.luft` on, Roof also writes colours for apps it doesn't draw: a marked block at the top of `~/.config/gtk-4.0/gtk.css` and `~/.config/gtk-3.0/gtk.css`, `Roof.conf` in `~/.config/qt6ct/colors` and `Roof.colors` in `~/.local/share/color-schemes` for Qt and KDE, and `Roof Light` and `Roof Dark` themes for Ghostty. It only touches blocks marked with a `Roof wallpaper colors` comment or files named Roof, and removes them when it's turned off. Either way, a block marked `Roof window edges` in both GTK files takes the line GTK draws along its windows' edges off floating windows, since Roof already outlines every window.
 
 ## Wallpaper focus
 

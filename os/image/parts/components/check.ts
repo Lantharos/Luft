@@ -12,7 +12,6 @@ const IMPORTS = [
 ];
 const RUST_INCLUDES = /include(?:_str|_bytes)?!\(\s*"([^"]+)"/g;
 const RUST_CRATE_PATHS = /env!\("CARGO_MANIFEST_DIR"\),\s*"\/([^"]+)"/g;
-const MESON_PATHS = /'(\.\.\/[^']+)'/g;
 
 const listed = Bun.spawnSync(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root });
 const tree = checkoutTree(root, listed.stdout.toString().split('\0').filter(Boolean));
@@ -37,7 +36,6 @@ const fromCrate = (file: string) => found(file, RUST_CRATE_PATHS).map((path) => 
 function specifiers(file: string, reached: ReturnType<typeof partReach>) {
   if (file.endsWith('.rs')) return inside(file, reached.crates) ? [...found(file, RUST_INCLUDES), ...fromCrate(file)] : [];
   if (!inside(file, reached.packages)) return [];
-  if (file.endsWith('meson.build')) return found(file, MESON_PATHS);
   return CODE.test(file) ? IMPORTS.flatMap((pattern) => found(file, pattern)) : [];
 }
 

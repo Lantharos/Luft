@@ -5,9 +5,9 @@ import { extensions } from '#lib/panels/personalization/extensions/extensions.sv
 import { KESTREL_SCHEMA, SettingsGroup } from '#lib/state/gsettings.svelte.js';
 import { canonical, sameAccelerators } from './keys/accelerator';
 
-const MEDIA_KEYS = 'com.lantharos.kestrel.media-keys';
-const CUSTOM_SCHEMA = 'com.lantharos.kestrel.custom-keybinding';
-const CUSTOM_ROOT = '/com/lantharos/kestrel/media-keys/custom-keybindings/';
+const MEDIA_KEYS = 'com.lantharos.luft.media-keys';
+const CUSTOM_SCHEMA = 'com.lantharos.luft.custom-keybinding';
+const CUSTOM_ROOT = '/com/lantharos/luft/media-keys/custom-keybindings/';
 const CUSTOM_KEYS = ['name', 'command', 'binding'] as const;
 const REPLACED_WHILE_TILING = new Set([
 	'toggle-tiled-left',

@@ -1,6 +1,6 @@
 [Unit]
 Description=Ask before sandboxed apps use the drives they look for
-After=kestrel-session.target graphical-session.target
+After=luft-session.target graphical-session.target
 PartOf=graphical-session.target
 ConditionUser=!@system
 
@@ -10,4 +10,4 @@ Restart=on-failure
 RestartSec=5
 
 [Install]
-WantedBy=kestrel-session.target
+WantedBy=luft-session.target

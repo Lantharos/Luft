@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "types": ["@types/bun"],
-    "paths": {}
-  },
-  "include": ["build.ts", "pen", "unicode"]
-}

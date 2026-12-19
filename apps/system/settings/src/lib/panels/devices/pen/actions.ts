@@ -1,7 +1,7 @@
 import { t } from '@luft/i18n';
 import { labels } from '../input/shortcuts/keys/accelerator';
 
-export const PEN_SCHEMA = 'com.lantharos.kestrel.pen';
+export const PEN_SCHEMA = 'com.lantharos.luft.pen';
 
 export type PenAction = 'right' | 'middle' | 'eraser' | 'screenshot' | 'notes' | 'gust' | 'back' | 'forward' | 'switch-monitor' | 'keybinding' | 'nothing';
 

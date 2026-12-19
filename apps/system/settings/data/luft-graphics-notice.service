@@ -1,6 +1,6 @@
 [Unit]
 Description=Offer NVIDIA's driver when an NVIDIA graphics card is new to this computer
-After=kestrel-session.target graphical-session.target
+After=luft-session.target graphical-session.target
 PartOf=graphical-session.target
 ConditionUser=!@system
 ConditionEnvironment=!LUFT_KIOSK
@@ -16,4 +16,4 @@ LockPersonality=yes
 SystemCallArchitectures=native
 
 [Install]
-WantedBy=kestrel-session.target
+WantedBy=luft-session.target

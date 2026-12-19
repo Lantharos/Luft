@@ -7,7 +7,7 @@ rules=/run/polkit-1/rules.d/00-luft-policy.rules
 published=/run/luft/policy/policy.json
 profile=/run/locksmith-check/profile
 watched=/run/locksmith-check/watched
-greeter_state=/var/lib/kestrel-greeter
+greeter_state=/var/lib/luft-greeter
 accounts=(org.freedesktop.Accounts /org/freedesktop/Accounts org.freedesktop.Accounts)
 greeter=(com.lantharos.Greeter1 /com/lantharos/Greeter1 com.lantharos.Greeter1)
 trust=(com.lantharos.Trust1 /com/lantharos/Trust1 com.lantharos.Trust1)
@@ -17,7 +17,7 @@ fail() {
   say "FAIL $*"
   cat "$watched" > /dev/console 2>&1
   journalctl -b -k --no-pager -o cat -g 'avc: +denied' > /dev/console
-  journalctl -b -u locksmith -u polkit -u trustd -u kestrel-greeter --no-pager -o short-monotonic | tail -n 60 > /dev/console
+  journalctl -b -u locksmith -u polkit -u trustd -u luft-greeter --no-pager -o short-monotonic | tail -n 60 > /dev/console
   systemctl poweroff
   exit 1
 }
@@ -54,9 +54,9 @@ at_startup() {
 session_settings() {
   decide $'[screen-lock]\nlock-after = 120\n[nearby-sharing]\nvisible-to = "no-one"'
   eventually "a running session reads the locked lock delay" reads /org/gnome/desktop/screensaver/lock-delay "uint32 120"
-  reads /com/lantharos/kestrel/post/visibility "'no-one'" || fail "Post's visibility reads $(as_mara dconf read /com/lantharos/kestrel/post/visibility)"
+  reads /com/lantharos/luft/post/visibility "'no-one'" || fail "Post's visibility reads $(as_mara dconf read /com/lantharos/luft/post/visibility)"
   eventually "the running session hears the lock delay changed" heard /org/gnome/desktop/screensaver/lock-delay
-  heard /com/lantharos/kestrel/post/visibility || fail "the running session didn't hear Post's visibility changed"
+  heard /com/lantharos/luft/post/visibility || fail "the running session didn't hear Post's visibility changed"
   ! as_mara dbus-run-session -- dconf write /org/gnome/desktop/screensaver/lock-delay "uint32 5" 2> /dev/null \
     || fail "the person could change a lock delay the policy decides"
   [[ "$(stat -c %C "$database")" == *:etc_t:* ]] || fail "$database is labelled $(stat -c %C "$database")"
@@ -64,7 +64,7 @@ session_settings() {
   decide $'[screen-lock]\nlock-after = 300'
   eventually "a running session reads the new lock delay" reads /org/gnome/desktop/screensaver/lock-delay "uint32 300"
   eventually "the running session hears the change again" heard /org/gnome/desktop/screensaver/lock-delay
-  [[ -z "$(as_mara dconf read /com/lantharos/kestrel/post/visibility)" ]] || fail "Post's visibility stays locked after the policy let it go"
+  [[ -z "$(as_mara dconf read /com/lantharos/luft/post/visibility)" ]] || fail "Post's visibility stays locked after the policy let it go"
   grep -q '"lock-after":300' "$published" || fail "$published doesn't say what the policy decides: $(cat "$published")"
   say "ok: a running session reads and hears locked settings as the policy changes, and can't change them"
 }
@@ -88,7 +88,7 @@ account_changes() {
   say "ok: the policy keeps accounts from being added through AccountsService, and only while it says so"
 }
 
-greetd_config() { /usr/libexec/kestrel-greeter-service --state-dir "$greeter_state" --write-greetd-config /run/locksmith-check/greetd.toml; }
+greetd_config() { /usr/libexec/luft-greeter-service --state-dir "$greeter_state" --write-greetd-config /run/locksmith-check/greetd.toml; }
 
 automatic_sign_in() {
   busctl call "${greeter[@]}" SetAutomaticLogin s mara || fail "SetAutomaticLogin before the policy"
@@ -142,7 +142,7 @@ no_denials() {
   local denied
   denied="$(journalctl -b -k --no-pager -o cat -g 'avc: +denied')"
   [[ -z "$denied" ]] || echo "$denied" > /dev/console
-  ! grep -qE 'comm="(locksmith|dconf|polkitd|kestrel-greeter|trustd|udevadm|systemctl|nmcli|update-ca-trust|p11-kit|timedatectl)"' <<< "$denied" || fail "SELinux denied the policy something"
+  ! grep -qE 'comm="(locksmith|dconf|polkitd|luft-greeter|trustd|udevadm|systemctl|nmcli|update-ca-trust|p11-kit|timedatectl)"' <<< "$denied" || fail "SELinux denied the policy something"
   say "ok: SELinux enforcing, nothing of the policy's denied"
 }
 

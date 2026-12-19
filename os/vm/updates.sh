@@ -47,5 +47,5 @@ CONTAINERFILE
 }
 
 update update 1.99-nightly.1 "echo update > /usr/share/luft/vm-update"
-update broken 1.99-nightly.2 "printf '#!/bin/sh\\nexit 1\\n' > /usr/bin/kestrel-greeter"
+update broken 1.99-nightly.2 "printf '#!/bin/sh\\nexit 1\\n' > /usr/bin/luft-greeter"
 update crashing 1.99-nightly.3 "printf '#!/bin/sh\\nkill -SEGV \$\$\\n' > /usr/libexec/kestrel-crash && chmod 755 /usr/libexec/kestrel-crash && mkdir -p /usr/lib/systemd/user/kestrel.service.d && printf '[Service]\\nExecStart=\\nExecStart=/usr/libexec/kestrel-wrapper /usr/libexec/kestrel-crash\\n' > /usr/lib/systemd/user/kestrel.service.d/crash.conf"

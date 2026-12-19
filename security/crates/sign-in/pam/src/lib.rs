@@ -14,9 +14,9 @@ const PAM_USER_UNKNOWN: c_int = 10;
 const PAM_CONV_ERR: c_int = 19;
 const PAM_IGNORE: c_int = 25;
 
-const METHOD: &CStr = c"kestrel-sign-in-method";
+const METHOD: &CStr = c"luft-sign-in-method";
 const VERIFIED: &CStr = c"luft-sign-in-verified";
-const FINGERPRINT_VERIFIED: &CStr = c"kestrel-fingerprint-verified";
+const FINGERPRINT_VERIFIED: &CStr = c"luft-fingerprint-verified";
 const FINGERPRINT_CHOSEN: &CStr = c"luft-sign-in-fingerprint-chosen";
 
 const KEY_PIN: &str = "Security key PIN: ";

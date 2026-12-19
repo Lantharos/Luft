@@ -7,7 +7,7 @@ PASSPHRASE = os.environ.get("VM_PASSPHRASE", "luft-vm-disk")
 MANAGER = "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service"
 HOG = "/usr/libexec/luft-memory-check/hog.py"
 HEALTH = "com.lantharos.Kestrel /com/lantharos/Kestrel/Health com.lantharos.Kestrel.Health Check"
-WINDOWS = "com.lantharos.Kestrel /com/lantharos/Kestrel/Memory com.lantharos.Kestrel.Memory Windows"
+WINDOWS = "com.lantharos.Kestrel /com/lantharos/Luft/Memory com.lantharos.Luft.Memory Windows"
 ZSWAP = (("enabled", "Y"), ("compressor", "zstd"), ("shrinker_enabled", "Y"))
 AUDIT = "{ journalctl -b -o cat; cat /var/log/audit/audit.log 2>/dev/null; } | grep 'avc:  denied'"
 GIB = 1 << 30
@@ -73,7 +73,7 @@ class Memory:
         return self.as_user(f"busctl --user get-property {WINDOWS}")
 
     def logged(self, text: str) -> bool:
-        journal = f"journalctl --since='{self.started}' -o cat _SYSTEMD_USER_UNIT=kestrel-settings.service"
+        journal = f"journalctl --since='{self.started}' -o cat _SYSTEMD_USER_UNIT=luft-settings.service"
         return self.check.succeeds(f"{journal} | grep -qF '{text}'")
 
     def denials(self) -> str:

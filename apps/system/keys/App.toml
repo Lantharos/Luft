@@ -7,7 +7,7 @@ keywords = ["keyboard", "layout", "keyboard layout", "input method", "ime", "xkb
 version = "0.1.0"
 icon = "public/favicon.svg"
 cargo_manifest = "desktop/Cargo.toml"
-mime_types = ["x-scheme-handler/kestrel-keys"]
+mime_types = ["x-scheme-handler/luft-keys"]
 
 [install]
 command = "cargo run --manifest-path desktop/Cargo.toml --"

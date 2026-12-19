@@ -9,7 +9,7 @@ People add keys and cards in Settings, or a key during [the first start](/start/
 
 ## The pieces
 
-`luft-sign-in` is a root service, started by D-Bus as `com.lantharos.SignIn1` and by its socket `/run/luft-sign-in/verify`, which only root can open. It does everything that touches a key or a card, so neither greetd nor `kestrel-authenticate` loads a USB or smart card library:
+`luft-sign-in` is a root service, started by D-Bus as `com.lantharos.SignIn1` and by its socket `/run/luft-sign-in/verify`, which only root can open. It does everything that touches a key or a card, so neither greetd nor `luft-authenticate` loads a USB or smart card library:
 
 - FIDO2 keys go through libfido2, opened at run time. Each enrolled key holds a credential for the relying party `com.lantharos.sign-in` that isn't stored on the key, made with the `hmac-secret` extension, and signing in always needs user verification: the key's PIN, or its own fingerprint reader.
 - Smart cards go through PKCS #11, by way of p11-kit's proxy, so OpenSC's drivers for PIV, CAC and many national and company cards work, and so does a vendor's own module registered with p11-kit. Only removable slots count, which leaves out the system's trusted certificates. pcscd owns the readers; a card reader only counts when it speaks CCID, so readers that type a badge's number as a keyboard never sign anyone in.
@@ -47,7 +47,7 @@ The keyring keeps its master key wrapped by each of these secrets in its vault h
 
 `com.lantharos.SignIn1.Ways(uid)` says how an account signs in, best first: security key, smart card, fingerprint, then password. Anyone may ask, and the login screen asks for everyone listed as soon as it shows them, so it opens on the right way without showing the password first. It opens on the way used last unless that was the password, and on the best way otherwise. While fprintd gets the reader ready, the prompt says so in the fingerprint's place.
 
-greetd's rules ask the login screen which way to use through `pam_kestrel_sign_in.so`, then run `pam_luft_sign_in.so`, which signs in with the key or card, turns password sign-in back on with the recovery key, or decides whether the password may be checked. The lock screen asks `kestrel-authenticate` for the `security-key`, `smart-card` or `lock-screen` rules, which do the same.
+greetd's rules ask the login screen which way to use through `pam_luft_authenticate.so`, then run `pam_luft_sign_in.so`, which signs in with the key or card, turns password sign-in back on with the recovery key, or decides whether the password may be checked. The lock screen asks `luft-authenticate` for the `security-key`, `smart-card` or `lock-screen` rules, which do the same.
 
 ## Taking it out locks
 

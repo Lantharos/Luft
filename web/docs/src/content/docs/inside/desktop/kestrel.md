@@ -9,33 +9,33 @@ sidebar:
 
 ## The session
 
-greetd starts `kestrel-greeter` on a private bus. Kestrel takes the seat and starts `roof --greeter`, which runs Monument. The login screen keeps its accessibility settings in a temporary dconf database under the greeter's runtime directory. Changing them leaves each account's settings alone.
+greetd starts `luft-greeter` on a private bus. Kestrel takes the seat and starts `roof --greeter`, which runs Monument. The login screen keeps its accessibility settings in a temporary dconf database under the greeter's runtime directory. Changing them leaves each account's settings alone.
 
-At sign-in and on the lock screen, Monument draws the on-screen keyboard inside the lock surface and sends each tap straight to the active field. Monument reads language and kiosk settings from the public policy that Locksmith writes to `/run/luft/policy/policy.json`. After authentication, greetd starts `kestrel-session` as the signed-in user.
+At sign-in and on the lock screen, Monument draws the on-screen keyboard inside the lock surface and sends each tap straight to the active field. Monument reads language and kiosk settings from the public policy that Locksmith writes to `/run/luft/policy/policy.json`. After authentication, greetd starts `luft-session` as the signed-in user.
 
-When setup is pending, `kestrel-setup.target` runs Install Luft with the wallpaper, keyboard and permission prompts. Closing Install Luft ends the setup session. A normal sign-in starts `kestrel-session.target`. Kestrel passes the display addresses to the session, which imports them into systemd and D-Bus before launching Roof.
+When setup is pending, `luft-setup.target` runs Install Luft with the wallpaper, keyboard and permission prompts. Closing Install Luft ends the setup session. A normal sign-in starts `luft-session.target`. Kestrel passes the display addresses to the session, which imports them into systemd and D-Bus before launching Roof.
 
 | Service | Role |
 | --- | --- |
-| `kestrel-session-manager` | `org.gnome.SessionManager` for apps and the shell: inhibitors, registered apps, logging out, restarting and shutting down once Kestrel has asked, idle presence, and `org.freedesktop.ScreenSaver` for players and browsers |
-| `kestrel-settings` | Starts after the compositor and watches its health and memory pressure |
-| `kestrel-search` | Indexes the names and text of files in your home folder for Gust, at idle priority |
+| `luft-session-manager` | `org.gnome.SessionManager` for apps and the shell: inhibitors, registered apps, logging out, restarting and shutting down once Kestrel has asked, idle presence, and `org.freedesktop.ScreenSaver` for players and browsers |
+| `luft-settings` | Starts after the compositor and watches its health and memory pressure |
+| `luft-search` | Indexes the names and text of files in your home folder for Gust, at idle priority |
 | `luft-portal` | Settings, shortcuts, inhibitors, screen sharing, screenshots, remote desktop and app dialogs |
 | `kestrel-portal` | Email, dynamic launchers and lockdown |
-| `kestrel-greeter-service` | `com.lantharos.Greeter1` on the system bus, the login screen's settings |
-| `kestrel-authenticate` | Checks lock screen passwords, fingerprints, security keys and smart cards through the `kestrel-unlock` PAM rules ([Security keys and smart cards](/inside/security/sign-in/)) |
-| `kestrel-watchdog` | Restarts the computer when the GPU is stuck ([When Luft can't start](/inside/system/recovery/#hung-graphics)) |
+| `luft-greeter-service` | `com.lantharos.Greeter1` on the system bus, the login screen's settings |
+| `luft-authenticate` | Checks lock screen passwords, fingerprints, security keys and smart cards through the `luft-unlock` PAM rules ([Security keys and smart cards](/inside/security/sign-in/)) |
+| `luft-watchdog` | Restarts the computer when the GPU is stuck ([When Luft can't start](/inside/system/recovery/#hung-graphics)) |
 | Roof’s `wallpaper` | Draws still and live wallpapers and publishes the desktop palette |
 
-Kestrel sends idle and activity events over Wayland. Roof dims and blanks the displays and locks before sleep. `kestrel-settings` schedules sleep and its warning according to the power source and the session’s inhibitors. Activity dismisses the warning.
+Kestrel sends idle and activity events over Wayland. Roof dims and blanks the displays and locks before sleep. `luft-settings` schedules sleep and its warning according to the power source and the session’s inhibitors. Activity dismisses the warning.
 
 At shutdown, registered apps get a second to answer and then 5 seconds to close. Sandboxed apps can't change the session's environment, put the computer to sleep or end the session without asking, and only the app that took an inhibitor can give it up.
 
-Apps end with the session that started them, even when the user manager outlives it because of an SSH login, lingering or another session. Every `app-*.scope` and `app-*.service` is part of `graphical-session.target` and ordered after it, and stopping `kestrel-session.target` or `kestrel-setup.target` also stops `graphical-session.target` in the same step. So when you sign out, or Kestrel gives up after crashing, apps are asked to close first while the display is still there, get 10 seconds before they're killed, and Kestrel stops after them. Sabine’s shared runtime and its socket follow the same session. Signing out stops them before the Wayland display goes away. The next sign-in starts a fresh runtime when the first app needs it.
+Apps end with the session that started them, even when the user manager outlives it because of an SSH login, lingering or another session. Every `app-*.scope` and `app-*.service` is part of `graphical-session.target` and ordered after it, and stopping `luft-session.target` or `luft-setup.target` also stops `graphical-session.target` in the same step. So when you sign out, or Kestrel gives up after crashing, apps are asked to close first while the display is still there, get 10 seconds before they're killed, and Kestrel stops after them. Sabine’s shared runtime and its socket follow the same session. Signing out stops them before the Wayland display goes away. The next sign-in starts a fresh runtime when the first app needs it.
 
-`kestrel-search` reads text only from regular files, never through links, and can write only to its own cache. The words shown around a match come from the index, so searching never opens your files.
+`luft-search` reads text only from regular files, never through links, and can write only to its own cache. The words shown around a match come from the index, so searching never opens your files.
 
-greetd reads `/run/greetd/config.toml`, which `kestrel-greeter-service --write-greetd-config` writes before each start from the image's defaults in `/usr/lib/kestrel-greeter/greetd.toml` and the account that signs in by itself, kept in `/var/lib/kestrel-greeter`. Nothing in `/etc` holds it, so updates to the defaults always arrive. To change greetd's configuration on one computer, point `greetd.service` at your own file with a drop-in. The `greetd` and `kestrel-unlock` PAM rules live in `/usr/lib/pam.d` for the same reason, and a file of the same name in `/etc/pam.d` takes their place.
+greetd reads `/run/greetd/config.toml`, which `luft-greeter-service --write-greetd-config` writes before each start from the image's defaults in `/usr/lib/luft-greeter/greetd.toml` and the account that signs in by itself, kept in `/var/lib/luft-greeter`. Nothing in `/etc` holds it, so updates to the defaults always arrive. To change greetd's configuration on one computer, point `greetd.service` at your own file with a drop-in. The `greetd` and `luft-unlock` PAM rules live in `/usr/lib/pam.d` for the same reason, and a file of the same name in `/etc/pam.d` takes their place.
 
 ## Crash recovery
 
@@ -54,7 +54,7 @@ Kestrel notes where every window is in `$XDG_RUNTIME_DIR/kestrel/DISPLAY/windows
 
 When you confirm sign-out or restart, Roof asks Kestrel to save open apps and window positions in `~/.local/state/kestrel/session/windows.json`. Kestrel clears window titles and process IDs before writing the file. It reads the file once at the next sign-in.
 
-An update restart brings the apps back. For an ordinary sign-out or restart, turn on `reopen-apps` in `com.lantharos.kestrel` to reopen them. Kestrel skips apps set to start automatically and places returning windows as they appear.
+An update restart brings the apps back. For an ordinary sign-out or restart, turn on `reopen-apps` in `com.lantharos.luft` to reopen them. Kestrel skips apps set to start automatically and places returning windows as they appear.
 
 ## peek
 
@@ -71,7 +71,7 @@ peek stop $h
 
 `peek run` gives the program its own hidden display, so nothing reaches your screen. An app you already have open starts a separate copy there, with its own runtime folder, cache and profile; `--shared` lets it use yours. `--here` opens it on your screen instead, and `--size 1920x1200:302x189mm` sets the hidden display's resolution and physical size. Windows you opened yourself need your permission first, which the privacy menu in the taskbar shows and takes back.
 
-peek stays off until Developer tools is on. The switch is `DeveloperTools` on `com.lantharos.Greeter1`, kept in `/var/lib/kestrel-greeter/config.json`, which only root can write. `SetDeveloperTools` always asks for an administrator's password, so no program can turn it on by itself. The same switch opens the text consoles ([Hardening](/inside/security/hardening/#text-consoles)). An organization's [policy](/organizations/policy/) can decide it, and `SetDeveloperTools` then refuses to change it.
+peek stays off until Developer tools is on. The switch is `DeveloperTools` on `com.lantharos.Greeter1`, kept in `/var/lib/luft-greeter/config.json`, which only root can write. `SetDeveloperTools` always asks for an administrator's password, so no program can turn it on by itself. The same switch opens the text consoles ([Hardening](/inside/security/hardening/#text-consoles)). An organization's [policy](/organizations/policy/) can decide it, and `SetDeveloperTools` then refuses to change it.
 
 ## Recording windows
 

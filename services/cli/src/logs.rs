@@ -50,8 +50,8 @@ impl Part {
     pub fn units(self) -> Units {
         let (system, user): (&[&str], &[&str]) = match self {
             Self::Kestrel => (&[], &["kestrel.service"]),
-            Self::DesktopSettings => (&[], &["kestrel-settings.service"]),
-            Self::LoginScreen => (&["greetd.service", "kestrel-greeter.service"], &[]),
+            Self::DesktopSettings => (&[], &["luft-settings.service"]),
+            Self::LoginScreen => (&["greetd.service", "luft-greeter.service"], &[]),
             Self::Updater => (&["updater.service", "updater-check.service"], &[]),
             Self::Packages => (
                 &["packager.service", "luft-system-packages-rebuild.service"],

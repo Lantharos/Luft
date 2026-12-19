@@ -30,15 +30,15 @@
 
 	const ENGINE_NAMES = { parakeet: 'Parakeet', whisper: 'Whisper' };
 
-	const settings = useSettings<Dictation>('com.lantharos.kestrel.dictation', ['enabled', 'language', 'engine']);
+	const settings = useSettings<Dictation>('com.lantharos.luft.dictation', ['enabled', 'language', 'engine']);
 	const inputSources = useSettings<{ sources: [string, string][] }>('org.gnome.desktop.input-sources', ['sources']);
-	const copilotKey = useSettings<{ hold: boolean }>('com.lantharos.kestrel.copilot-key', ['hold']);
+	const copilotKey = useSettings<{ hold: boolean }>('com.lantharos.luft.copilot-key', ['hold']);
 
 	let info = $state<Overview | null>(null);
 	let unavailable = $state(false);
 
 	let enabled = $derived(settings.values.enabled ?? false);
-	let binding = $derived(store.find('com.lantharos.kestrel.keybindings', 'dictate'));
+	let binding = $derived(store.find('com.lantharos.luft.keybindings', 'dictate'));
 	let accelerators = $derived(binding?.accelerators ?? []);
 	let engines = $derived<{ value: EngineChoice; label: string }[]>([
 		{ value: 'automatic', label: t('settings-dictation-engine-automatic') },

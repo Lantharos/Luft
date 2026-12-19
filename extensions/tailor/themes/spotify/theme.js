@@ -26,7 +26,7 @@
   const channels = hex => [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16)).join(',');
 
   const paint = ({ dark, colors, font, textScale, squareCorners, reducedMotion }) => {
-    for (const [role, color] of Object.entries(colors)) root.style.setProperty(`--kestrel-${kebab(role)}`, color);
+    for (const [role, color] of Object.entries(colors)) root.style.setProperty(`--luft-${kebab(role)}`, color);
     for (const [name, role] of Object.entries(SPICE_ROLES)) {
       root.style.setProperty(`--spice-${name}`, colors[role]);
       root.style.setProperty(`--spice-rgb-${name}`, channels(colors[role]));

@@ -68,8 +68,8 @@ mod tests {
     fn reads_an_uncaught_error() {
         let error = parse(
             "JS ERROR: TypeError: can't access property \"get_progress\" of undefined\n\
-             vfunc_repaint@resource:///com/lantharos/kestrel/kestrel.js:18240:70\n\
-             @resource:///com/lantharos/kestrel/kestrel.js:73663:18\n",
+             vfunc_repaint@resource:///com/lantharos/luft/kestrel.js:18240:70\n\
+             @resource:///com/lantharos/luft/kestrel.js:73663:18\n",
         )
         .unwrap();
         assert_eq!(
@@ -84,13 +84,13 @@ mod tests {
         let error = parse(
             "Unhandled promise rejection. To suppress this warning, add an error handler to your promise chain \
              with .catch() or a try-catch block around your await expression. Stack trace of the failed promise:\n  \
-             load@resource:///com/lantharos/kestrel/kestrel.js:12:3\n",
+             load@resource:///com/lantharos/luft/kestrel.js:12:3\n",
         )
         .unwrap();
         assert_eq!(error.message, "Unhandled promise rejection");
         assert_eq!(
             error.frames,
-            ["load@resource:///com/lantharos/kestrel/kestrel.js:12:3"]
+            ["load@resource:///com/lantharos/luft/kestrel.js:12:3"]
         );
     }
 }

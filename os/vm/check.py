@@ -14,8 +14,8 @@ from memory import memory
 HERE = Path(__file__).resolve().parent
 USER = os.environ.get("VM_USER", "luft")
 GREETER = "pgrep -u greetd -x kestrel"
-SESSION_UNITS = "kestrel-session.target kestrel.service kestrel-settings.service"
-INCIDENTS = "/var/lib/kestrel-watchdog/incidents"
+SESSION_UNITS = "luft-session.target kestrel.service luft-settings.service"
+INCIDENTS = "/var/lib/luft-watchdog/incidents"
 SETTINGS = "luft-vm-settings"
 SETTINGS_PROGRAM = "/usr/lib/sabine/com.lantharos.settings/settings"
 LOADER_INFO = "/sys/firmware/efi/efivars/LoaderInfo-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f"
@@ -268,7 +268,7 @@ def packages(check: Check, _: argparse.Namespace):
     if not (runs_from_before(check, kestrel, "/usr/bin/kestrel") and runs_from_before(check, settings, SETTINGS_PROGRAM)):
         raise MachineError("Kestrel or Settings runs from the /usr now mounted, so the merges changed nothing to check")
     check.log(f"Kestrel and Settings run from earlier /usr mounts: {check.output(f'readlink /proc/{settings}/exe')}")
-    check.output(as_user("settings kestrel-settings:accounts"))
+    check.output(as_user("settings luft-settings:accounts"))
     time.sleep(SETTLE)
     check.wake()
     check.screenshot("online-accounts")

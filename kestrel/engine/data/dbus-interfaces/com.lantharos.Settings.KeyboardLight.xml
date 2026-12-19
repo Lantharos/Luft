@@ -1,7 +1,0 @@
-<node>
-  <interface name='com.lantharos.Settings.KeyboardLight'>
-    <property name='Brightness' type='i' access='readwrite'/>
-    <property name='Steps' type='i' access='read'/>
-  </interface>
-</node>
-

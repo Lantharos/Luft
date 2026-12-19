@@ -62,7 +62,7 @@ finish_setup() {
   mount "$(open_root)" /run/target
   root="$(dirname "$(compgen -G '/run/target/state/deploy/*/etc' | head -n1)")"
   state=/run/target/state/os/default/var
-  rm -f "$state/lib/installer/first-boot" "$state/lib/kestrel-greeter/initial-session.toml" "$state"/lib/luft-keyring/*.handoff
+  rm -f "$state/lib/installer/first-boot" "$state/lib/luft-greeter/initial-session.toml" "$state"/lib/luft-keyring/*.handoff
   awk -F: -v OFS=: -v hash="$(openssl passwd -6 -stdin <<<"$password")" '$1 == "root" { $2 = hash } 1' \
     "$root/etc/shadow" >/run/shadow
   cat /run/shadow >"$root/etc/shadow"

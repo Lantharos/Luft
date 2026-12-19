@@ -8,7 +8,7 @@
       "picture-uri": "file:///usr/share/backgrounds/luft/Concrete/Plinth.jpg",
       "picture-uri-dark": "file:///usr/share/backgrounds/luft/Concrete/Plinth.jpg"
     },
-    "com.lantharos.kestrel": {
+    "com.lantharos.luft": {
       "wallpaper-focus": [0.45, 0.6],
       "wallpaper-focus-dark": [0.45, 0.6],
       "wallpaper-shuffle": "/usr/share/backgrounds/luft/Concrete",

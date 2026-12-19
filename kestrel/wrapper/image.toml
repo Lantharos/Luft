@@ -1,4 +1,0 @@
-part = "kestrel"
-
-[programs]
-"/usr/libexec/" = ["kestrel-wrapper"]

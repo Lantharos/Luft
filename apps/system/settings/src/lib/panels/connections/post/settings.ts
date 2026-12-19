@@ -1,6 +1,6 @@
 import type { Value } from '#lib/bindings.js';
 
-export const POST_SCHEMA = 'com.lantharos.kestrel.post';
+export const POST_SCHEMA = 'com.lantharos.luft.post';
 export const POST_KEYS = ['visibility', 'name', 'folder', 'devices', 'copy-text', 'copy-picture'] as const;
 
 export type Visibility = 'no-one' | 'your-devices' | 'everyone';

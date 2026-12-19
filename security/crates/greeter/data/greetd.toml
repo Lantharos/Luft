@@ -1,0 +1,6 @@
+[terminal]
+vt = 7
+
+[default_session]
+command = "@bindir@/luft-greeter"
+user = "greetd"

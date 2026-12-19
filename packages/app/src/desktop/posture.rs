@@ -5,7 +5,7 @@ use zbus::{OwnedVariant, Proxy};
 
 pub const POSTURE_CHANGED: AppEvent<Posture> = AppEvent::new("appearance.posture");
 
-const KESTREL: &str = "com.lantharos.kestrel";
+const KESTREL: &str = "com.lantharos.luft";
 const TABLET_MODE: &str = "tablet-mode";
 
 /// Whether the computer is used as a laptop or folded into a tablet.

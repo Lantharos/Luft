@@ -135,7 +135,7 @@ mod tests {
         );
         assert_eq!(
             locks(&locked),
-            "/org/gnome/desktop/screensaver/lock-enabled\n/org/gnome/desktop/session/idle-delay\n/com/lantharos/kestrel/post/visibility\n/org/gnome/desktop/background/picture-uri\n/org/gnome/desktop/background/picture-uri-dark\n"
+            "/org/gnome/desktop/screensaver/lock-enabled\n/org/gnome/desktop/session/idle-delay\n/com/lantharos/luft/post/visibility\n/org/gnome/desktop/background/picture-uri\n/org/gnome/desktop/background/picture-uri-dark\n"
         );
     }
 }

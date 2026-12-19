@@ -1,6 +1,6 @@
 [Unit]
 Description=Install the apps Luft comes with
-After=kestrel-session.target graphical-session.target
+After=luft-session.target graphical-session.target
 PartOf=graphical-session.target
 ConditionUser=!@system
 
@@ -10,4 +10,4 @@ ExecStart=/usr/libexec/luft-launch /usr/lib/sabine/com.lantharos.schelf/schelf -
 Nice=10
 
 [Install]
-WantedBy=kestrel-session.target
+WantedBy=luft-session.target

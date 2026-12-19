@@ -22,13 +22,13 @@
 {#if keys}
 	<Group title={t('settings-keyboard-own')}>
 		<Dash>
-			<Card title={t('settings-keyboard-own-layout')} icon={Keyboard} span={2} onclick={() => void openKeys(`kestrel-keys:layout/new?from=${encodeURIComponent(firstLayout)}`)}>
+			<Card title={t('settings-keyboard-own-layout')} icon={Keyboard} span={2} onclick={() => void openKeys(`luft-keys:layout/new?from=${encodeURIComponent(firstLayout)}`)}>
 				<span class="text-[13px] text-[var(--text-soft)]">{t('settings-keyboard-own-layout-description')}</span>
 			</Card>
-			<Card title={t('settings-keyboard-own-method')} icon={Languages} span={2} onclick={() => void openKeys('kestrel-keys:method/new')}>
+			<Card title={t('settings-keyboard-own-method')} icon={Languages} span={2} onclick={() => void openKeys('luft-keys:method/new')}>
 				<span class="text-[13px] text-[var(--text-soft)]">{t('settings-keyboard-own-method-description')}</span>
 			</Card>
-			<Card title={t('settings-keyboard-own-open')} icon={Type} span={2} onclick={() => void openKeys('kestrel-keys:')}>
+			<Card title={t('settings-keyboard-own-open')} icon={Type} span={2} onclick={() => void openKeys('luft-keys:')}>
 				<span class="text-[13px] text-[var(--text-soft)]">{t('settings-keyboard-own-open-description')}</span>
 			</Card>
 		</Dash>

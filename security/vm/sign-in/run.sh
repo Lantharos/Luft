@@ -26,8 +26,8 @@ setup="semodule -i /usr/share/selinux/packages/luft/luft-sign-in.cil && dnf inst
 start_stage
 if from_this_tree; then
   bun "$luft/os/image/parts/components/install.ts" "$stage/root" security kestrel/keyring
-  place 755 "$kestrel_build/src/authenticate/kestrel-authenticate" /usr/libexec/kestrel-authenticate
-  place 755 "$kestrel_build/src/authenticate/pam_kestrel_sign_in.so" /usr/lib64/security/pam_kestrel_sign_in.so
+  place 755 "$kestrel_build/src/authenticate/luft-authenticate" /usr/libexec/luft-authenticate
+  place 755 "$kestrel_build/src/authenticate/pam_luft_authenticate.so" /usr/lib64/security/pam_luft_authenticate.so
 fi
 for script in "$here"/guest/*.py; do
   place 755 "$script" "/usr/libexec/sign-in-check/$(basename "$script")"

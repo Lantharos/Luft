@@ -1,6 +1,0 @@
-<node>
-  <interface name="com.lantharos.Settings.NightLight">
-    <property name="DisabledUntilTomorrow" type="b" access="readwrite"/>
-    <property name="NightLightActive" type="b" access="read"/>
-  </interface>
-</node>

@@ -16,7 +16,7 @@
 
 	let { connections, bluetooth }: Props = $props();
 
-	const night = useSettings<{ enabled: boolean }>('com.lantharos.kestrel.night-light', ['enabled']);
+	const night = useSettings<{ enabled: boolean }>('com.lantharos.luft.night-light', ['enabled']);
 	const notifications = useSettings<{ 'show-banners': boolean }>('org.gnome.desktop.notifications', ['show-banners']);
 
 	let wifi = $derived(connections.network?.wifi);

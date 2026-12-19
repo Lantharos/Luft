@@ -17,19 +17,19 @@
 }
 
 :root {
-  --ink: var(--kestrel-on-surface, #f3f3ef);
-  --content: var(--kestrel-surface, #121211);
-  --raised: var(--kestrel-surface-container-low, #1a1a18);
-  --control: var(--kestrel-surface-container-high, #252522);
-  --control-hover: var(--kestrel-surface-container-highest, #31312e);
-  --popover: var(--kestrel-surface-container, #1c1c1a);
-  --sidebar-solid: var(--kestrel-surface-container-low, #181817);
-  --text-soft: var(--kestrel-on-surface-variant, #c9c9c3);
-  --text-muted: var(--kestrel-outline, #8f8f88);
-  --accent: var(--kestrel-primary, #f3f3ef);
-  --accent-text: var(--kestrel-on-primary, #181817);
+  --ink: var(--luft-on-surface, #f3f3ef);
+  --content: var(--luft-surface, #121211);
+  --raised: var(--luft-surface-container-low, #1a1a18);
+  --control: var(--luft-surface-container-high, #252522);
+  --control-hover: var(--luft-surface-container-highest, #31312e);
+  --popover: var(--luft-surface-container, #1c1c1a);
+  --sidebar-solid: var(--luft-surface-container-low, #181817);
+  --text-soft: var(--luft-on-surface-variant, #c9c9c3);
+  --text-muted: var(--luft-outline, #8f8f88);
+  --accent: var(--luft-primary, #f3f3ef);
+  --accent-text: var(--luft-on-primary, #181817);
   --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
-  --danger: var(--kestrel-error, #e0aaaa);
+  --danger: var(--luft-error, #e0aaaa);
   --surface: color-mix(in oklab, var(--ink) 4%, transparent);
   --surface-hover: color-mix(in oklab, var(--ink) 6.5%, transparent);
   --surface-press: color-mix(in oklab, var(--ink) 9%, transparent);
@@ -47,9 +47,9 @@
 }
 
 :root[data-scheme='light'] {
-  --raised: var(--kestrel-surface-container-lowest, #ffffff);
-  --popover: var(--kestrel-surface-container-lowest, #ffffff);
-  --sidebar-solid: var(--kestrel-surface-container, #eeeeea);
+  --raised: var(--luft-surface-container-lowest, #ffffff);
+  --popover: var(--luft-surface-container-lowest, #ffffff);
+  --sidebar-solid: var(--luft-surface-container, #eeeeea);
   --hairline: color-mix(in oklab, var(--ink) 8%, transparent);
   --shadow-soft: rgba(27, 27, 25, 0.14);
   color-scheme: light;
@@ -109,15 +109,15 @@ html.encore-dark-theme .encore-bright-accent-set {
 
 html.encore-dark-theme .encore-inverted-set,
 html.encore-dark-theme .encore-inverted-light-set {
-  --background-base: var(--kestrel-inverse-surface, #f3f3ef);
-  --background-highlight: color-mix(in oklab, var(--kestrel-inverse-surface, #f3f3ef) 92%, var(--content));
-  --background-press: color-mix(in oklab, var(--kestrel-inverse-surface, #f3f3ef) 84%, var(--content));
-  --text-base: var(--kestrel-inverse-on-surface, #181817);
-  --text-subdued: var(--kestrel-inverse-on-surface, #181817);
-  --text-bright-accent: var(--kestrel-inverse-primary, #181817);
-  --essential-base: var(--kestrel-inverse-on-surface, #181817);
-  --essential-subdued: var(--kestrel-inverse-on-surface, #181817);
-  --essential-bright-accent: var(--kestrel-inverse-primary, #181817);
+  --background-base: var(--luft-inverse-surface, #f3f3ef);
+  --background-highlight: color-mix(in oklab, var(--luft-inverse-surface, #f3f3ef) 92%, var(--content));
+  --background-press: color-mix(in oklab, var(--luft-inverse-surface, #f3f3ef) 84%, var(--content));
+  --text-base: var(--luft-inverse-on-surface, #181817);
+  --text-subdued: var(--luft-inverse-on-surface, #181817);
+  --text-bright-accent: var(--luft-inverse-primary, #181817);
+  --essential-base: var(--luft-inverse-on-surface, #181817);
+  --essential-subdued: var(--luft-inverse-on-surface, #181817);
+  --essential-bright-accent: var(--luft-inverse-primary, #181817);
 }
 
 html {

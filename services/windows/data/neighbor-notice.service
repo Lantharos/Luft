@@ -1,6 +1,6 @@
 [Unit]
 Description=Tell about Windows' Fast Startup once
-After=kestrel-session.target graphical-session.target
+After=luft-session.target graphical-session.target
 PartOf=graphical-session.target
 ConditionPathExists=!%S/luft/windows-notice
 ConditionPathExists=|/run/neighbor/hibernated
@@ -21,4 +21,4 @@ SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 
 [Install]
-WantedBy=kestrel-session.target
+WantedBy=luft-session.target

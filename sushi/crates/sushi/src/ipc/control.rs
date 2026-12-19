@@ -177,7 +177,7 @@ mod tests {
                 again: true,
             })),
             Command::KeyEnrollmentNotice(None),
-            Command::ShowNotice("/run/kestrel-watchdog/notice".into()),
+            Command::ShowNotice("/run/luft-watchdog/notice".into()),
             Command::ShowFailure("/run/sushi/failure".into()),
             Command::LoadDrivers,
             Command::Moving("Samsung SSD 990 PRO".into()),

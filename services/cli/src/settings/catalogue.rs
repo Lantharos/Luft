@@ -106,7 +106,7 @@ impl Setting {
     pub fn link(&self) -> Option<String> {
         self.page
             .as_ref()
-            .map(|page| format!("kestrel-settings:{page}"))
+            .map(|page| format!("luft-settings:{page}"))
     }
 }
 

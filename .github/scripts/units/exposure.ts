@@ -9,7 +9,7 @@ const SUBSTITUTIONS: Record<string, string> = {
 	bindir: '/usr/bin',
 	gjs: '/usr/bin/gjs',
 	libexecdir: '/usr/libexec',
-	pkgdatadir: '/usr/share/kestrel',
+	pkgdatadir: '/usr/share/luft',
 	schemadir: '/usr/share/glib-2.0/schemas',
 	unsafe_environment: readFileSync(UNSAFE_ENVIRONMENT, 'utf8').split(/\s+/).filter(Boolean).join(' '),
 };

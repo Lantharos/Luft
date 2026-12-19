@@ -7,28 +7,8 @@ from = "sr"
 transform = "serbian-cyrillic-to-latin"
 
 [[areas]]
-name = "Desktop"
-files = ["kestrel/ui/locales/{lang}/desktop.ftl"]
-
-[[areas]]
-name = "Gust and quick settings"
-files = ["kestrel/ui/locales/{lang}/surfaces.ftl"]
-
-[[areas]]
-name = "System menus and notices"
-files = ["kestrel/ui/locales/{lang}/system.ftl", "kestrel/settings/locales/{lang}/settings.ftl"]
-
-[[areas]]
-name = "Sign-in and lock screen"
-files = ["kestrel/ui/locales/{lang}/auth.ftl"]
-
-[[areas]]
-name = "App requests"
-files = ["kestrel/ui/locales/{lang}/portal.ftl", "kestrel/portal/locales/{lang}/portal.ftl"]
-
-[[areas]]
-name = "Shared desktop pieces"
-files = ["kestrel/ui/locales/{lang}/shell.ftl"]
+name = "Desktop settings and portals"
+files = ["services/settings/locales/{lang}/settings.ftl", "services/portal/locales/{lang}/portal.ftl"]
 
 [[areas]]
 name = "Taskbar and Start"

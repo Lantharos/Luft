@@ -1,4 +1,4 @@
-export const DESKTOP_SCHEMA = 'com.lantharos.kestrel.desktop';
+export const DESKTOP_SCHEMA = 'com.lantharos.luft.desktop';
 
 export type DesktopArrangement = 'grid' | 'free';
 export type DesktopSort = 'name' | 'kind' | 'modified';

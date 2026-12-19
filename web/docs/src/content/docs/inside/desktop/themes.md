@@ -15,9 +15,9 @@ A theme saves the appearance of the desktop as GSettings values. See [Appearance
 | --- | --- |
 | `org.gnome.desktop.interface` | `color-scheme`, the three font keys, `cursor-theme` |
 | `org.gnome.desktop.background` | `picture-uri`, `picture-uri-dark`, `picture-options` |
-| `com.lantharos.kestrel` | live wallpapers, wallpaper focus, shuffle folder and interval, dark schedule, accent, pure black, corners, the taskbar's arrangement, style, look and size, Gust's look, app icon style and tint, `theme-apps`, and the lock screen's material and layout |
-| `com.lantharos.kestrel.glass` | every material, `blurs` and `rina-frost` |
-| `com.lantharos.kestrel.desktop` | `icons`, `arrangement`, `sort`, `size` |
+| `com.lantharos.luft` | live wallpapers, wallpaper focus, shuffle folder and interval, dark schedule, accent, pure black, corners, the taskbar's arrangement, style, look and size, Gust's look, app icon style and tint, `theme-apps`, and the lock screen's material and layout |
+| `com.lantharos.luft.glass` | every material, `blurs` and `rina-frost` |
+| `com.lantharos.luft.desktop` | `icons`, `arrangement`, `sort`, `size` |
 
 Text size, auto-hide, workspace and display filters, badges, pinning new apps, the search engine, tiling and see-through rules stay with the user.
 
@@ -35,7 +35,7 @@ Text size, auto-hide, workspace and display filters, badges, pinning new apps, t
 {
   "name": "Concrete",
   "settings": {
-    "com.lantharos.kestrel": {
+    "com.lantharos.luft": {
       "wallpaper-shuffle": "/usr/share/backgrounds/luft/Concrete",
       "rounded-window-corners": false,
       "accent": "white"

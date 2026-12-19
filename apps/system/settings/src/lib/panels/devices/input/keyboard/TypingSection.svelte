@@ -24,7 +24,7 @@
 
 	const keyboard = useSettings<Keyboard>('org.gnome.desktop.peripherals.keyboard', ['repeat', 'delay', 'repeat-interval']);
 	const inputSources = useSettings<{ 'xkb-options': string[] }>('org.gnome.desktop.input-sources', ['xkb-options']);
-	const notices = useSettings<{ 'lock-key-notices': boolean }>('com.lantharos.kestrel.media-keys', ['lock-key-notices']);
+	const notices = useSettings<{ 'lock-key-notices': boolean }>('com.lantharos.luft.media-keys', ['lock-key-notices']);
 
 	let repeat = $derived(keyboard.values.repeat ?? true);
 	let options = $derived(inputSources.values['xkb-options'] ?? []);

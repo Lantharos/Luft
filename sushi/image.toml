@@ -1,5 +1,5 @@
 part = "boot"
-sources = ["kestrel/engine/data/fonts/OpenRunde-Medium.otf"]
+sources = ["desktop/data/fonts/OpenRunde-Medium.otf"]
 
 [cargo]
 profile = "release-abort"

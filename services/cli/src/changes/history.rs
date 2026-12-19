@@ -165,7 +165,7 @@ mod tests {
         };
         let restore = Restore::Key {
             setting: "taskbar.size".to_owned(),
-            key: "com.lantharos.kestrel taskbar-size".to_owned(),
+            key: "com.lantharos.luft taskbar-size".to_owned(),
             own: None,
         };
         Entry {
@@ -203,7 +203,7 @@ mod tests {
     fn keeps_how_to_restore_a_key_that_had_its_default() {
         let restore = Restore::Key {
             setting: "taskbar.size".to_owned(),
-            key: "com.lantharos.kestrel taskbar-size".to_owned(),
+            key: "com.lantharos.luft taskbar-size".to_owned(),
             own: None,
         };
         let text = serde_json::to_string(&restore).unwrap();

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 const STORE = 'https://raw.githubusercontent.com/Lantharos/Store/main/packages/protocol/src/extensions.ts';
-const TYPES = 'kestrel/ui/src/extensions/api/v1/types.ts';
+const TYPES = 'packages/extension-api/v1.d.ts';
 
 const quoted = (text: string) => [...text.matchAll(/['"]([a-z-]+)['"]/g)].map((match) => match[1]);
 

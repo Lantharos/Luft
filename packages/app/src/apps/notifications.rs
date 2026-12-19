@@ -1,5 +1,5 @@
-const RULES_SCHEMA: &str = "com.lantharos.kestrel.notifications.application";
-const RULES_PATH: &str = "/com/lantharos/kestrel/notifications/application";
+const RULES_SCHEMA: &str = "com.lantharos.luft.notifications.application";
+const RULES_PATH: &str = "/com/lantharos/luft/notifications/application";
 
 pub fn child_of(desktop: &str) -> String {
     let id = desktop.strip_suffix(".desktop").unwrap_or(desktop);

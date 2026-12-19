@@ -8,7 +8,7 @@ listed = false
 version = "0.1.0"
 icon = "public/favicon.svg"
 cargo_manifest = "desktop/Cargo.toml"
-mime_types = ["x-scheme-handler/kestrel-signin"]
+mime_types = ["x-scheme-handler/luft-signin"]
 
 [install]
 command = "cargo run --manifest-path desktop/Cargo.toml --"

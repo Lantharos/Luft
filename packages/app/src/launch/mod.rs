@@ -92,7 +92,7 @@ mod tests {
             "javascript:alert(1)",
             "smb://server/share",
             "ghelp:gnome-terminal",
-            "kestrel-signin:?url=http://example.com",
+            "luft-signin:?url=http://example.com",
             " https://example.com",
             "https:",
             "/home/mara/notes.md",

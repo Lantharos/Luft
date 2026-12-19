@@ -9,20 +9,20 @@
 				{
 					"value": "light",
 					"label": "settings-appearance-style-light",
-					"when": { "com.lantharos.kestrel dark-schedule": { "in": ["off"] }, "org.gnome.desktop.interface color-scheme": { "not": ["prefer-dark"] } },
-					"set": { "com.lantharos.kestrel dark-schedule": "off", "org.gnome.desktop.interface color-scheme": "default" }
+					"when": { "com.lantharos.luft dark-schedule": { "in": ["off"] }, "org.gnome.desktop.interface color-scheme": { "not": ["prefer-dark"] } },
+					"set": { "com.lantharos.luft dark-schedule": "off", "org.gnome.desktop.interface color-scheme": "default" }
 				},
 				{
 					"value": "dark",
 					"label": "settings-appearance-style-dark",
-					"when": { "com.lantharos.kestrel dark-schedule": { "in": ["off"] }, "org.gnome.desktop.interface color-scheme": { "in": ["prefer-dark"] } },
-					"set": { "com.lantharos.kestrel dark-schedule": "off", "org.gnome.desktop.interface color-scheme": "prefer-dark" }
+					"when": { "com.lantharos.luft dark-schedule": { "in": ["off"] }, "org.gnome.desktop.interface color-scheme": { "in": ["prefer-dark"] } },
+					"set": { "com.lantharos.luft dark-schedule": "off", "org.gnome.desktop.interface color-scheme": "prefer-dark" }
 				},
 				{
 					"value": "automatic",
 					"label": "settings-appearance-style-auto",
-					"when": { "com.lantharos.kestrel dark-schedule": { "not": ["off"] } },
-					"set": { "com.lantharos.kestrel dark-schedule": "sunset" }
+					"when": { "com.lantharos.luft dark-schedule": { "not": ["off"] } },
+					"set": { "com.lantharos.luft dark-schedule": "sunset" }
 				}
 			]
 		},
@@ -30,7 +30,7 @@
 			"id": "appearance.dark-schedule",
 			"page": "appearance/colors",
 			"title": "settings-appearance-schedule",
-			"key": "com.lantharos.kestrel dark-schedule",
+			"key": "com.lantharos.luft dark-schedule",
 			"options": [
 				{ "value": "sunset", "label": "settings-appearance-schedule-sunset" },
 				{ "value": "custom", "label": "settings-appearance-schedule-custom" }
@@ -40,13 +40,13 @@
 			"id": "appearance.pure-black",
 			"page": "appearance/colors",
 			"title": "settings-appearance-pure-black",
-			"key": "com.lantharos.kestrel pure-black"
+			"key": "com.lantharos.luft pure-black"
 		},
 		{
 			"id": "appearance.accent",
 			"page": "appearance/colors",
 			"title": "settings-appearance-accent",
-			"key": "com.lantharos.kestrel accent",
+			"key": "com.lantharos.luft accent",
 			"options": [
 				{ "value": "wallpaper", "label": "settings-appearance-accent-wallpaper" },
 				{ "value": "white", "label": "settings-appearance-accent-white" },
@@ -62,14 +62,14 @@
 				{
 					"value": "rounded",
 					"label": "settings-appearance-corners-rounded",
-					"when": { "com.lantharos.kestrel rounded-window-corners": { "in": [true] } },
-					"set": { "com.lantharos.kestrel rounded-window-corners": true }
+					"when": { "com.lantharos.luft rounded-window-corners": { "in": [true] } },
+					"set": { "com.lantharos.luft rounded-window-corners": true }
 				},
 				{
 					"value": "square",
 					"label": "settings-appearance-corners-square",
-					"when": { "com.lantharos.kestrel rounded-window-corners": { "in": [false] } },
-					"set": { "com.lantharos.kestrel rounded-window-corners": false }
+					"when": { "com.lantharos.luft rounded-window-corners": { "in": [false] } },
+					"set": { "com.lantharos.luft rounded-window-corners": false }
 				}
 			]
 		},
@@ -77,7 +77,7 @@
 			"id": "appearance.glass-material",
 			"page": "appearance",
 			"title": "settings-appearance-glass-material",
-			"key": "com.lantharos.kestrel.glass material",
+			"key": "com.lantharos.luft.glass material",
 			"options": [
 				{ "value": "luca", "label": "settings-appearance-glass-luca" },
 				{ "value": "maris", "label": "settings-appearance-glass-maris" },
@@ -88,56 +88,56 @@
 			"id": "appearance.glass-blurs",
 			"page": "appearance",
 			"title": "settings-appearance-glass-blurs",
-			"key": "com.lantharos.kestrel.glass blurs"
+			"key": "com.lantharos.luft.glass blurs"
 		},
 		{
 			"id": "appearance.glass-power-saver",
 			"page": "appearance",
 			"title": "settings-appearance-glass-power-saver",
-			"key": "com.lantharos.kestrel.glass wallpaper-on-power-saver"
+			"key": "com.lantharos.luft.glass wallpaper-on-power-saver"
 		},
 		{
 			"id": "appearance.glass-frost",
 			"page": "appearance",
 			"title": "settings-appearance-glass-frost",
-			"key": "com.lantharos.kestrel.glass rina-frost",
+			"key": "com.lantharos.luft.glass rina-frost",
 			"range": { "min": 0, "max": 1 }
 		},
 		{
 			"id": "appearance.desktop-icons",
 			"page": "appearance",
 			"title": "settings-desktop-icons",
-			"key": "com.lantharos.kestrel.desktop icons"
+			"key": "com.lantharos.luft.desktop icons"
 		},
 		{
 			"id": "appearance.desktop-home",
 			"page": "appearance",
 			"title": "settings-desktop-home",
-			"key": "com.lantharos.kestrel.desktop home"
+			"key": "com.lantharos.luft.desktop home"
 		},
 		{
 			"id": "appearance.desktop-trash",
 			"page": "appearance",
 			"title": "settings-desktop-trash",
-			"key": "com.lantharos.kestrel.desktop trash"
+			"key": "com.lantharos.luft.desktop trash"
 		},
 		{
 			"id": "appearance.desktop-drives",
 			"page": "appearance",
 			"title": "settings-desktop-drives",
-			"key": "com.lantharos.kestrel.desktop drives"
+			"key": "com.lantharos.luft.desktop drives"
 		},
 		{
 			"id": "appearance.desktop-network",
 			"page": "appearance",
 			"title": "settings-desktop-network",
-			"key": "com.lantharos.kestrel.desktop network"
+			"key": "com.lantharos.luft.desktop network"
 		},
 		{
 			"id": "appearance.desktop-arrangement",
 			"page": "appearance",
 			"title": "settings-desktop-arrangement",
-			"key": "com.lantharos.kestrel.desktop arrangement",
+			"key": "com.lantharos.luft.desktop arrangement",
 			"options": [
 				{ "value": "grid", "label": "settings-desktop-arrangement-grid" },
 				{ "value": "free", "label": "settings-desktop-arrangement-free" }
@@ -147,7 +147,7 @@
 			"id": "appearance.desktop-sort",
 			"page": "appearance",
 			"title": "settings-desktop-sort",
-			"key": "com.lantharos.kestrel.desktop sort",
+			"key": "com.lantharos.luft.desktop sort",
 			"options": [
 				{ "value": "name", "label": "settings-desktop-sort-name" },
 				{ "value": "kind", "label": "settings-desktop-sort-kind" },
@@ -158,7 +158,7 @@
 			"id": "appearance.desktop-size",
 			"page": "appearance",
 			"title": "settings-desktop-size",
-			"key": "com.lantharos.kestrel.desktop size",
+			"key": "com.lantharos.luft.desktop size",
 			"options": [
 				{ "value": "small", "label": "settings-desktop-size-small" },
 				{ "value": "medium", "label": "settings-desktop-size-medium" },
@@ -169,13 +169,13 @@
 			"id": "taskbar.shown",
 			"page": "appearance/taskbar",
 			"title": "settings-taskbar-shown",
-			"key": "com.lantharos.kestrel taskbar-shown"
+			"key": "com.lantharos.luft taskbar-shown"
 		},
 		{
 			"id": "taskbar.auto-hide",
 			"page": "appearance/taskbar",
 			"title": "settings-taskbar-auto-hide",
-			"key": "com.lantharos.kestrel taskbar-auto-hide",
+			"key": "com.lantharos.luft taskbar-auto-hide",
 			"options": [
 				{ "value": "never", "label": "settings-taskbar-hide-never" },
 				{ "value": "always", "label": "settings-taskbar-hide-always" },
@@ -186,7 +186,7 @@
 			"id": "taskbar.shape",
 			"page": "appearance/taskbar",
 			"title": "settings-taskbar-shape",
-			"key": "com.lantharos.kestrel taskbar-style",
+			"key": "com.lantharos.luft taskbar-style",
 			"options": [
 				{ "value": "bar", "label": "settings-taskbar-shape-bar" },
 				{ "value": "floating", "label": "settings-taskbar-shape-floating" },
@@ -197,7 +197,7 @@
 			"id": "taskbar.look",
 			"page": "appearance/taskbar",
 			"title": "settings-taskbar-look",
-			"key": "com.lantharos.kestrel taskbar-look",
+			"key": "com.lantharos.luft taskbar-look",
 			"options": [
 				{ "value": "glass", "label": "settings-taskbar-look-glass" },
 				{ "value": "solid", "label": "settings-taskbar-look-solid" },
@@ -209,26 +209,26 @@
 			"id": "taskbar.size",
 			"page": "appearance/taskbar",
 			"title": "settings-taskbar-size",
-			"key": "com.lantharos.kestrel taskbar-size",
+			"key": "com.lantharos.luft taskbar-size",
 			"unit": "pixels"
 		},
 		{
 			"id": "taskbar.show-pinned",
 			"page": "appearance/taskbar",
 			"title": "settings-taskbar-show-pinned",
-			"key": "com.lantharos.kestrel taskbar-show-pinned"
+			"key": "com.lantharos.luft taskbar-show-pinned"
 		},
 		{
 			"id": "taskbar.per-workspace",
 			"page": "appearance/taskbar",
 			"title": "settings-taskbar-per-workspace",
-			"key": "com.lantharos.kestrel taskbar-windows-per-workspace"
+			"key": "com.lantharos.luft taskbar-windows-per-workspace"
 		},
 		{
 			"id": "taskbar.badges",
 			"page": "appearance/taskbar",
 			"title": "settings-taskbar-badges",
-			"key": "com.lantharos.kestrel taskbar-badges"
+			"key": "com.lantharos.luft taskbar-badges"
 		},
 		{
 			"id": "taskbar.every-display",
@@ -238,13 +238,13 @@
 			"options": [
 				{
 					"value": true,
-					"when": { "com.lantharos.kestrel taskbar-displays": { "in": ["all"] } },
-					"set": { "com.lantharos.kestrel taskbar-displays": "all" }
+					"when": { "com.lantharos.luft taskbar-displays": { "in": ["all"] } },
+					"set": { "com.lantharos.luft taskbar-displays": "all" }
 				},
 				{
 					"value": false,
-					"when": { "com.lantharos.kestrel taskbar-displays": { "in": ["primary"] } },
-					"set": { "com.lantharos.kestrel taskbar-displays": "primary" }
+					"when": { "com.lantharos.luft taskbar-displays": { "in": ["primary"] } },
+					"set": { "com.lantharos.luft taskbar-displays": "primary" }
 				}
 			]
 		},
@@ -252,13 +252,13 @@
 			"id": "taskbar.per-display",
 			"page": "appearance/taskbar",
 			"title": "settings-taskbar-per-display",
-			"key": "com.lantharos.kestrel taskbar-windows-per-display"
+			"key": "com.lantharos.luft taskbar-windows-per-display"
 		},
 		{
 			"id": "gust.look",
 			"page": "appearance/taskbar",
 			"title": "settings-gust-look",
-			"key": "com.lantharos.kestrel gust-look",
+			"key": "com.lantharos.luft gust-look",
 			"options": [
 				{ "value": "panel", "label": "settings-gust-look-panel" },
 				{ "value": "palette", "label": "settings-gust-look-palette" }
@@ -268,19 +268,19 @@
 			"id": "gust.pin-new-apps",
 			"page": "appearance/taskbar",
 			"title": "settings-gust-pin-new-apps",
-			"key": "com.lantharos.kestrel gust-pin-new-apps"
+			"key": "com.lantharos.luft gust-pin-new-apps"
 		},
 		{
 			"id": "gust.button",
 			"page": "appearance/taskbar",
 			"title": "settings-gust-button",
-			"key": "com.lantharos.kestrel taskbar-gust-button"
+			"key": "com.lantharos.luft taskbar-gust-button"
 		},
 		{
 			"id": "gust.web-search",
 			"page": "appearance/taskbar",
 			"title": "settings-gust-web",
-			"key": "com.lantharos.kestrel search-web-engine",
+			"key": "com.lantharos.luft search-web-engine",
 			"options": [
 				{ "value": "duckduckgo", "name": "DuckDuckGo" },
 				{ "value": "google", "name": "Google" },
@@ -295,13 +295,13 @@
 			"id": "windows.see-through-text",
 			"page": "windows",
 			"title": "settings-see-through-text",
-			"key": "com.lantharos.kestrel see-through-keep-text"
+			"key": "com.lantharos.luft see-through-keep-text"
 		},
 		{
 			"id": "display.night-light",
 			"page": "display",
 			"title": "settings-display-night-light",
-			"key": "com.lantharos.kestrel.night-light enabled"
+			"key": "com.lantharos.luft.night-light enabled"
 		},
 		{
 			"id": "display.night-light-schedule",
@@ -312,14 +312,14 @@
 				{
 					"value": "automatic",
 					"label": "settings-display-night-light-automatic",
-					"when": { "com.lantharos.kestrel.night-light schedule-automatic": { "in": [true] } },
-					"set": { "com.lantharos.kestrel.night-light schedule-automatic": true }
+					"when": { "com.lantharos.luft.night-light schedule-automatic": { "in": [true] } },
+					"set": { "com.lantharos.luft.night-light schedule-automatic": true }
 				},
 				{
 					"value": "custom",
 					"label": "settings-display-night-light-custom",
-					"when": { "com.lantharos.kestrel.night-light schedule-automatic": { "in": [false] } },
-					"set": { "com.lantharos.kestrel.night-light schedule-automatic": false }
+					"when": { "com.lantharos.luft.night-light schedule-automatic": { "in": [false] } },
+					"set": { "com.lantharos.luft.night-light schedule-automatic": false }
 				}
 			]
 		},
@@ -341,7 +341,7 @@
 			"id": "keyboard.lock-notices",
 			"page": "input",
 			"title": "settings-keyboard-lock-notices",
-			"key": "com.lantharos.kestrel.media-keys lock-key-notices"
+			"key": "com.lantharos.luft.media-keys lock-key-notices"
 		},
 		{
 			"id": "touchpad.tap-to-click",
@@ -372,7 +372,7 @@
 			"id": "power.button",
 			"page": "power",
 			"title": "settings-power-button",
-			"key": "com.lantharos.kestrel.power power-button-action",
+			"key": "com.lantharos.luft.power power-button-action",
 			"options": [
 				{ "value": "suspend", "label": "settings-power-button-suspend" },
 				{ "value": "hibernate", "label": "settings-power-button-hibernate" },
@@ -384,7 +384,7 @@
 			"id": "power.saver-on-low-battery",
 			"page": "power",
 			"title": "settings-power-saver-low-battery",
-			"key": "com.lantharos.kestrel.power power-saver-profile-on-low-battery"
+			"key": "com.lantharos.luft.power power-saver-profile-on-low-battery"
 		},
 		{
 			"id": "accessibility.large-text",
@@ -451,8 +451,8 @@
 		{
 			"id": "appearance.notification-content",
 			"page": "appearance/lock",
-			"title": "settings-notifications-content-lock-screen",
-			"key": "com.lantharos.kestrel lock-screen-content"
+			"title": "settings-lock-show-content",
+			"key": "com.lantharos.luft lock-screen-content"
 		},
 		{
 			"id": "privacy.crash-reports",
@@ -560,13 +560,13 @@
 			"id": "developer.log-direct-scanout",
 			"developer": true,
 			"name": "Log when displays show fullscreen windows directly",
-			"key": "com.lantharos.kestrel.diagnostics log-direct-scanout"
+			"key": "com.lantharos.luft.diagnostics log-direct-scanout"
 		},
 		{
 			"id": "developer.log-variable-refresh",
 			"developer": true,
 			"name": "Log when displays switch between variable and fixed refresh",
-			"key": "com.lantharos.kestrel.diagnostics log-variable-refresh"
+			"key": "com.lantharos.luft.diagnostics log-variable-refresh"
 		}
 	],
 	"settingsOnly": [

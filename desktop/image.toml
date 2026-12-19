@@ -1,0 +1,20 @@
+part = "desktop"
+sources = [
+    "desktop/versions.env",
+    "desktop/install.sh",
+    "desktop/authenticate",
+    "desktop/data",
+    "desktop/launch",
+    "desktop/tools/unicode",
+    "packages/extension-api",
+    "packages/identity/unsafe.list",
+    "packages/web/settings-catalogue/catalogue.json",
+    "packages/web/settings-catalogue/model.rs",
+    "packages/web/settings-catalogue/values.rs",
+    "packages/web/settings-pages/locales",
+    "packages/web/ui/src/taskbar/arrangement",
+    "apps/system/settings/locales",
+]
+
+[enable]
+system = ["luft-authenticate.socket"]

@@ -1,2 +1,2 @@
 part = "app-keys"
-sources = ["kestrel/engine/data/characters.json", "kestrel/engine/data/emoji.json"]
+sources = ["desktop/data/characters.json", "desktop/data/emoji.json"]

@@ -5,7 +5,7 @@ use zbus::{OwnedVariant, Proxy};
 /// folded into a tablet, or one plugged in or paired.
 pub const KEYBOARD_CHANGED: AppEvent<bool> = AppEvent::new("appearance.keyboard");
 
-const KESTREL: &str = "com.lantharos.kestrel";
+const KESTREL: &str = "com.lantharos.luft";
 const KEYBOARD: &str = "keyboard-attached";
 
 pub async fn read(proxy: &Proxy<'_>) -> bool {

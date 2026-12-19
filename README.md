@@ -9,7 +9,7 @@ Luft is an operating system for PCs, built on Fedora. It has its own desktop, it
 
 ## What makes it different
 
-- **Its own desktop.** Kestrel has a taskbar, Gust with search across apps, settings and the text of your files, quick settings, snap layouts, and a board where windows sit side by side on an endless canvas. Its colors come from your wallpaper, and the apps follow.
+- **Its own desktop.** Built on Kestrel, Roof and Adler: a taskbar, Gust with search across apps, settings and the text of your files, quick settings, snap layouts, and a board where windows sit side by side on an endless canvas. Its colors come from your wallpaper, and the apps follow.
 - **Its own apps.** Settings, Rover for files, Magpie for photos, videos, music and PDFs, Mailman for mail, Draft for text and code, Terminal for the command line, Schelf for everything else from Flathub and AppImages.
 - **Updates you don't think about.** The system updates as a whole at the next restart. If a new version doesn't start, Luft goes back to the one that did.
 - **A startup you can trust.** Secure Boot can stay on, the disk unlocks with the TPM, a keyring keeps your passwords and keys, and new USB devices wait while the screen is locked.
@@ -43,13 +43,13 @@ Luft is young. There's no stable release yet: the downloads are nightly builds o
 | Folder | What it is |
 | --- | --- |
 | [`os`](os/README.md) | The system image, the USB stick and VMs to try them in |
-| [`kestrel`](kestrel/README.md) | The desktop, login screen, keyring and session services |
+| [`desktop`](desktop) | Desktop session launchers, schemas, assets, compositor wrapper and pinned stack revisions (`Kestrel`, `Roof`, `Adler`) |
 | [`apps`](apps) | Luft's apps: `system` for the ones in the image, Install Luft among them, and `store` for the ones on schelf.store, Meet Luft among them |
 | [`extensions`](extensions) | Luft's own desktop extensions, such as Seasons |
-| [`packages`](packages) | Code the apps and services share: the native app shell, D-Bus and translations, libraries for the system's parts in `system` and the UI kit in `web` |
-| [`services`](services) | Luft's own system and session services: updates, sleep, online accounts, dictation, Windows next to Luft and app thumbnails |
+| [`packages`](packages) | Code and assets the apps and services share: the native app shell, D-Bus, translations, cursors, Mochi symbols, libraries for the system's parts in `system` and the UI kit in `web` |
+| [`services`](services) | Luft's own system and session services: settings, search, session manager, portal, post, watchdog, updates, sleep, online accounts, dictation, Windows next to Luft and app thumbnails |
 | [`sushi`](sushi/README.md) | The Sushi boot splash and the SushiBoot boot menu |
-| [`security`](security/README.md) | Secure Boot, TPM unlock, disk encryption and USB protection |
+| [`security`](security/README.md) | Secure Boot, TPM unlock, disk encryption, greeter, keyring and USB protection |
 | [`web`](web) | The [website](web/site/README.md), the [docs](web/docs/README.md) and what they [share](web/shared/README.md) |
 
 Each folder's README says what it is and how to build it.
@@ -66,7 +66,7 @@ Luft is translated on [Babblebird](https://babblebird.dev), in the browser, with
 
 ## License and credits
 
-Luft is licensed under the GNU General Public License, version 3 or later ([`LICENSE`](LICENSE)). Kestrel's engine comes from [GNOME Shell](https://gitlab.gnome.org/GNOME/gnome-shell) and the patches to [Mutter](https://gitlab.gnome.org/GNOME/mutter) follow Mutter, so both stay GPL-2.0-or-later (`kestrel/engine/COPYING`).
+Luft is licensed under the GNU General Public License, version 3 or later ([`LICENSE`](LICENSE)).
 
 - Luft is built on [Fedora](https://fedoraproject.org) and [bootc](https://bootc-dev.github.io/bootc/), and its apps on [Sabine](https://github.com/Lantharos/Sabine).
 - [Open Runde](https://github.com/lauridskern/open-runde) and [Maple Mono](https://github.com/subframe7536/maple-font) are under the SIL Open Font License, in `packages/web/ui/fonts`.

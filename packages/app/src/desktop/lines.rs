@@ -5,7 +5,7 @@ use zbus::{OwnedVariant, Proxy};
 
 pub const LINES_CHANGED: AppEvent<Lines> = AppEvent::new("appearance.lines");
 
-const KESTREL: &str = "com.lantharos.kestrel";
+const KESTREL: &str = "com.lantharos.luft";
 const LINES: &str = "app-lines";
 
 #[derive(Clone, Copy, Default, PartialEq, Serialize, Type)]

@@ -8,4 +8,4 @@ PathChanged=/var/lib/updater/staged
 Unit=luft-app-updates-with-luft.service
 
 [Install]
-WantedBy=kestrel-session.target
+WantedBy=luft-session.target

@@ -26,7 +26,7 @@
 	let { battery }: { battery: boolean } = $props();
 
 	const session = useSettings<{ 'idle-delay': number }>('org.gnome.desktop.session', ['idle-delay']);
-	const power = useSettings<Sleep>('com.lantharos.kestrel.power', ['sleep-inactive-ac-type', 'sleep-inactive-ac-timeout', 'sleep-inactive-battery-type', 'sleep-inactive-battery-timeout']);
+	const power = useSettings<Sleep>('com.lantharos.luft.power', ['sleep-inactive-ac-type', 'sleep-inactive-ac-timeout', 'sleep-inactive-battery-type', 'sleep-inactive-battery-timeout']);
 
 	let screenLocked = $derived(policy.current?.['screen-lock']['screen-off'] != null);
 	let span = $derived(battery ? 2 : 3);

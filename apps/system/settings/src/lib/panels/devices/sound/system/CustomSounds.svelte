@@ -10,7 +10,7 @@
 
 	const SET = 'set';
 
-	const settings = useSettings<{ custom: Record<string, string> }>('com.lantharos.kestrel.sounds', ['custom']);
+	const settings = useSettings<{ custom: Record<string, string> }>('com.lantharos.luft.sounds', ['custom']);
 
 	let picking = $state(false);
 	let problem = $state<{ where: string; text: string } | null>(null);

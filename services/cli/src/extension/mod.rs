@@ -214,7 +214,7 @@ fn run_in_luft(folder: &Path, output: Output) -> Outcome {
         bus::require_developer_tools().await?;
         reload(&id).await
     })??;
-    let link = format!("kestrel-settings:extensions/{id}");
+    let link = format!("luft-settings:extensions/{id}");
     open_settings(&link)?;
     output.show(&serde_json::json!({ "opened": link }), || {
         format!("Settings opened {id}. Choose Run from its folder there and approve it; luft extension reload {id} starts it again with your changes.")

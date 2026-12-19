@@ -2,20 +2,20 @@
 .glass-shell {
 	--syntax-comment: var(--text-muted);
 	--syntax-keyword: color-mix(in oklab, var(--accent) 72%, var(--ink));
-	--syntax-string: var(--kestrel-dark-green, #b3c89a);
-	--syntax-regexp: var(--kestrel-dark-magenta, #d4a6c4);
-	--syntax-constant: var(--kestrel-dark-yellow, #e0a987);
-	--syntax-function: var(--kestrel-dark-blue, #9cc0d6);
-	--syntax-type: var(--kestrel-dark-cyan, #8ec5b6);
+	--syntax-string: var(--luft-dark-green, #b3c89a);
+	--syntax-regexp: var(--luft-dark-magenta, #d4a6c4);
+	--syntax-constant: var(--luft-dark-yellow, #e0a987);
+	--syntax-function: var(--luft-dark-blue, #9cc0d6);
+	--syntax-type: var(--luft-dark-cyan, #8ec5b6);
 	--syntax-definition: var(--ink);
 	--syntax-property: var(--text-soft);
-	--syntax-tag: var(--kestrel-dark-red, #e3a39c);
+	--syntax-tag: var(--luft-dark-red, #e3a39c);
 	--syntax-attribute: var(--secondary);
 	--syntax-operator: var(--text-soft);
 	--syntax-punctuation: var(--text-muted);
 	--syntax-meta: var(--text-muted);
-	--syntax-inserted: var(--kestrel-dark-green, #a6c9a8);
-	--syntax-deleted: var(--kestrel-dark-red, #e0aaaa);
+	--syntax-inserted: var(--luft-dark-green, #a6c9a8);
+	--syntax-deleted: var(--luft-dark-red, #e0aaaa);
 	--syntax-link: var(--accent);
 }
 
@@ -23,20 +23,20 @@
 [data-scheme='light'] .glass-shell {
 	--syntax-comment: var(--text-muted);
 	--syntax-keyword: color-mix(in oklab, var(--accent) 55%, var(--ink));
-	--syntax-string: var(--kestrel-light-green, #4d7a36);
-	--syntax-regexp: var(--kestrel-light-magenta, #92478a);
-	--syntax-constant: var(--kestrel-light-yellow, #b0582b);
-	--syntax-function: var(--kestrel-light-blue, #26699a);
-	--syntax-type: var(--kestrel-light-cyan, #17786a);
+	--syntax-string: var(--luft-light-green, #4d7a36);
+	--syntax-regexp: var(--luft-light-magenta, #92478a);
+	--syntax-constant: var(--luft-light-yellow, #b0582b);
+	--syntax-function: var(--luft-light-blue, #26699a);
+	--syntax-type: var(--luft-light-cyan, #17786a);
 	--syntax-definition: var(--ink);
 	--syntax-property: var(--text-soft);
-	--syntax-tag: var(--kestrel-light-red, #b1433b);
+	--syntax-tag: var(--luft-light-red, #b1433b);
 	--syntax-attribute: var(--secondary);
 	--syntax-operator: var(--text-soft);
 	--syntax-punctuation: var(--text-muted);
 	--syntax-meta: var(--text-muted);
-	--syntax-inserted: var(--kestrel-light-green, #3f7a4a);
-	--syntax-deleted: var(--kestrel-light-red, #b4413c);
+	--syntax-inserted: var(--luft-light-green, #3f7a4a);
+	--syntax-deleted: var(--luft-light-red, #b4413c);
 	--syntax-link: color-mix(in oklab, var(--accent) 55%, var(--ink));
 }
 

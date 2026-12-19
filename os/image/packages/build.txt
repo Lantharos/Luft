@@ -1,5 +1,4 @@
 accountsservice-devel
-at-spi2-atk-devel
 binutils
 ccache
 clang-devel
@@ -13,7 +12,6 @@ gcc-c++
 gettext
 git-core
 glslc
-glycin-devel
 gsettings-desktop-schemas-devel
 gstreamer1-devel
 gstreamer1-plugins-base-devel
@@ -33,9 +31,7 @@ librsvg2-devel
 libxkbcommon-devel
 libxml2-devel
 mesa-libgbm-devel
-meson
 NetworkManager-libnm-devel
-ninja-build
 onnxruntime-devel
 openssl-devel
 pam-devel
@@ -43,7 +39,6 @@ pipewire-devel
 polkit-devel
 pulseaudio-libs-devel
 python3
-sassc
 sbsigntools
 sccache
 spirv-headers-devel

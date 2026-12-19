@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { covers } from './graph';
 
-const ALWAYS = ['.github/scripts/dbus', 'packages/dbus/introspection', 'kestrel/compositor/upstream.json'];
+const ALWAYS = ['.github/scripts/dbus', 'packages/dbus/introspection'];
 const DESCRIBES_DBUS = /<interface\b|<busconfig\b|#\[introspect\]|#\[(?:zbus::)?(?:interface|proxy)\(|loadInterfaceXML|new DBusService\(/;
 
 export const touchesDbus = (changed: string[]) =>

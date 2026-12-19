@@ -20,7 +20,7 @@ use specta::Type;
 use crate::app::events::{CLOUD_CHANGED, DIRECTORY_CHANGED};
 use crate::files::watch::DirectoryChanged;
 
-const ADD_ACCOUNT: &str = "kestrel-settings:accounts/add";
+const ADD_ACCOUNT: &str = "luft-settings:accounts/add";
 
 static CLOUD_ROOT: OnceLock<PathBuf> = OnceLock::new();
 static WATCH: Once = Once::new();

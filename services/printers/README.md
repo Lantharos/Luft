@@ -15,4 +15,4 @@ The system side of printing: it sets up printers plugged in by USB and lets Sett
 | `60-printers.rules` | `/usr/lib/udev/rules.d/` |
 | `com.lantharos.printers.policy` | `/usr/share/polkit-1/actions/` |
 
-`cargo test` here covers queue names. `vm/run.sh` boots a VM made from `localhost/luft:45` (or `LUFT_IMAGE`) with SELinux enforcing, this checkout's services and `kestrel-settings`, a printer from `ippeveprinter` on a dummy network and a Canon MX490 made with FunctionFS on `dummy_hcd`, and checks that both set themselves up and print. It needs Podman and QEMU with KVM.
+`cargo test` here covers queue names. `vm/run.sh` boots a VM made from `localhost/luft:45` (or `LUFT_IMAGE`) with SELinux enforcing, this checkout's services and `luft-settings`, a printer from `ippeveprinter` on a dummy network and a Canon MX490 made with FunctionFS on `dummy_hcd`, and checks that both set themselves up and print. It needs Podman and QEMU with KVM.

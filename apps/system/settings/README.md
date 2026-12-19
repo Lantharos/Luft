@@ -14,7 +14,7 @@ bun run desktop:bundle   # Sabine bundle
 sabine install --bundle .
 ```
 
-Installing registers the `kestrel-settings:` link scheme, which [opens a page](https://docs.luft.computer/build/links/) from another app.
+Installing registers the `luft-settings:` link scheme, which [opens a page](https://docs.luft.computer/build/links/) from another app.
 
 ## Automatic updates
 

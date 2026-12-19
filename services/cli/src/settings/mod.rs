@@ -27,7 +27,7 @@ pub fn resolve(name: &str, developer: bool) -> Outcome<&'static Setting> {
         return Err(Failure::new(
             Exit::InSettings,
             format!(
-                "{} Open Settings → {} to change it: kestrel-settings:{}",
+                "{} Open Settings → {} to change it: luft-settings:{}",
                 only.why,
                 catalogue::english(&only.title),
                 only.page
@@ -164,7 +164,7 @@ fn describe_words(described: &[Described]) -> String {
                 ("Takes", takes),
             ];
             if let (Some(page), Some(name)) = (entry.page, entry.page_name) {
-                rows.push(("Page", format!("{name} (kestrel-settings:{page})")));
+                rows.push(("Page", format!("{name} (luft-settings:{page})")));
             }
             rows.push((
                 "Changing it",

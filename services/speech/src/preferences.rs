@@ -4,7 +4,7 @@ use gio::glib;
 use gio::prelude::*;
 use luft_speech::types::EngineChoice;
 
-const DICTATION: &str = "com.lantharos.kestrel.dictation";
+const DICTATION: &str = "com.lantharos.luft.dictation";
 const INPUT_SOURCES: &str = "org.gnome.desktop.input-sources";
 
 pub struct Preferences {

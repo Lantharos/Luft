@@ -17,7 +17,7 @@ fn font() -> &'static FontRef<'static> {
     }
     let parsed = Box::leak(Box::new(
         FontRef::try_from_slice(include_bytes!(
-            "../../../../kestrel/engine/data/fonts/OpenRunde-Medium.otf"
+            "../../../../desktop/data/fonts/OpenRunde-Medium.otf"
         ))
         .expect("Open Runde is a valid OpenType font"),
     ));

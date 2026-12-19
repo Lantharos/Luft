@@ -14,12 +14,12 @@ interface Component {
 }
 
 const ROOT = join(import.meta.dir, '../../..');
-const SHARED_BUNDLES: Record<string, string[]> = { settings: ['ui', 'settings-pages', 'organization'], setup: ['ui', 'organization'], meet: ['ui'], rover: ['ui'], kestrel: ['settings-pages'] };
+const SHARED_BUNDLES: Record<string, string[]> = { settings: ['ui', 'settings-pages', 'organization'], setup: ['ui', 'organization'], meet: ['ui'], rover: ['ui'] };
 const SOURCE_FILE = /\.(ts|js|svelte|astro|rs|toml|json)$/;
 const TEST_FILE = /\.test\.ts$/;
 const ID = `([a-z][a-z0-9-]*)(?:\\.[a-z][a-z0-9-]*)?`;
 const REFERENCES = [
-	new RegExp(`(?:(?<![\\w.$])|KestrelUi\\.)t\\(\\s*['"\`]${ID}['"\`]`, 'g'),
+	new RegExp(`(?<![\\w.$])t\\(\\s*['"\`]${ID}['"\`]`, 'g'),
 	new RegExp(`bindText\\([^,()]+,\\s*['"\`]${ID}['"\`]`, 'g'),
 	new RegExp(`\\bt!\\(\\s*[\\w:]+\\s*,\\s*"${ID}"`, 'g'),
 	new RegExp(`\\.(?:t|format)\\(\\s*"${ID}"`, 'g')
@@ -125,6 +125,7 @@ for (const component of components) {
 	const visible = new Set([...(bundleIds.get(component.bundle) ?? []), ...(SHARED_BUNDLES[component.bundle] ?? []).flatMap((bundle) => [...(bundleIds.get(bundle) ?? [])])]);
 	for (const id of source.keys()) {
 		if (id.startsWith('-')) continue;
+		if (component.name.startsWith('extension-') && (id === 'extension-name' || id === 'extension-description')) continue;
 		if (!new RegExp(`['"\`]${id}(?:\\.[a-z-]+)?['"\`]`).test(text)) problems.push(`${component.mask}: ${id} isn't used`);
 	}
 	for (const file of files) {

@@ -5,7 +5,7 @@ report() { echo "luft-headless-check: $*" > /dev/ttyS0; }
 fail() {
   report "FAIL $*"
   journalctl -b -u sushi -u sushi-drivers -u greetd --no-pager -n 60 > /dev/ttyS0
-  journalctl -b -t kestrel -t kestrel-greeter --no-pager -n 30 > /dev/ttyS0
+  journalctl -b -t kestrel -t luft-greeter --no-pager -n 30 > /dev/ttyS0
   systemctl poweroff --no-block
   exit 1
 }

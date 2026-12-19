@@ -25,7 +25,7 @@ theme-name='luft'
 [org.gnome.desktop.peripherals.touchpad]
 tap-to-click=true
 
-[com.lantharos.kestrel]
+[com.lantharos.luft]
 wallpaper-focus=(0.5, 0.5)
 wallpaper-focus-dark=(0.5, 0.5)
 

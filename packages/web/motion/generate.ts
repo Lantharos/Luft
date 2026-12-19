@@ -40,16 +40,8 @@ function stylesheet(): string {
 	].join('\n');
 }
 
-function shellStylesheet(): string {
-	const durations = Object.entries(Duration).map(([name, ms]) => `$motion-${kebab(name)}: ${ms}ms;`);
-	return ['// Generated from packages/web/motion/tokens.json by packages/web/motion/generate.ts.', '', ...durations, ''].join('\n');
-}
-
 const ROOT = join(import.meta.dir, '../../..');
-const outputs: [string, string][] = [
-	['packages/web/ui/src/styles/motion.css', stylesheet()],
-	['kestrel/engine/data/theme/sass/_motion.scss', shellStylesheet()]
-];
+const outputs: [string, string][] = [['packages/web/ui/src/styles/motion.css', stylesheet()]];
 
 const checking = process.argv.includes('--check');
 const stale = outputs.filter(([path, contents]) => {

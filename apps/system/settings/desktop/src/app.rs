@@ -8,7 +8,7 @@ use specta::Type;
 
 use crate::gsettings::{self, Location, Watcher};
 
-pub const PAGE_SCHEME: &str = "kestrel-settings:";
+pub const PAGE_SCHEME: &str = "luft-settings:";
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]

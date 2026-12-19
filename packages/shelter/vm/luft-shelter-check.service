@@ -1,6 +1,6 @@
 [Unit]
 Description=Check that Luft's sheltered helpers keep your other programs out
-After=dbus.service systemd-logind.service luft-keyring-unlock.socket kestrel-authenticate.socket
+After=dbus.service systemd-logind.service luft-keyring-unlock.socket luft-authenticate.socket
 
 [Service]
 Type=oneshot

@@ -1,0 +1,2 @@
+services/portal/src/portal/objects.rs	Only the desktop portal can close this object
+services/portal/src/portal/mod.rs	Only the desktop portal can call this interface

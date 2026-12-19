@@ -82,7 +82,7 @@ Luft started from Meet Luft's partition or folder keeps one zip per start in `Lu
 | `journal.txt` | The journal of that start (`journalctl -b -o short-precise`) |
 | `journal.json.zst` | The same journal as JSON, compressed with zstd |
 | `kestrel.txt` | Kestrel, setup mode, the login screen and the graphics watchdog |
-| `kestrel-watchdog` | The graphics watchdog's records, when it has any |
+| `luft-watchdog` | The graphics watchdog's records, when it has any |
 | `coredumps.txt` | `coredumpctl list` and `coredumpctl info` for every crash, with backtraces |
 | `dmesg.txt` | Kernel messages |
 | `system.txt` | Kernel, version, command line, `meet.json`, memory, free space and drives |

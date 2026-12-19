@@ -56,10 +56,7 @@ async fn rounded() -> bool {
             "org.freedesktop.portal.Settings",
         )
         .await?
-        .call::<_, _, OwnedVariant>(
-            "ReadOne",
-            &("com.lantharos.kestrel", "rounded-window-corners"),
-        )
+        .call::<_, _, OwnedVariant>("ReadOne", &("com.lantharos.luft", "rounded-window-corners"))
         .await
     };
     read.await

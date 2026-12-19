@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=com.lantharos.Luft.Post
+Exec=@libexecdir@/luft-post
+SystemdService=luft-post.service

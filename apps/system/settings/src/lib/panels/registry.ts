@@ -166,7 +166,7 @@ export function linkOf(id: PageId) {
 
 export function resolveLink(target: string): Link | null {
 	const [name, ...section] = target
-		.replace(/^kestrel-settings:(\/\/)?/, '')
+		.replace(/^luft-settings:(\/\/)?/, '')
 		.split(/[?#]/)[0]
 		.toLowerCase()
 		.split('/');

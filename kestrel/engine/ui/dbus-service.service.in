@@ -1,4 +1,0 @@
-[D-BUS Service]
-Name=@name@
-Exec=@gjs@ -m @pkgdatadir@/@service@
-SystemdService=@unit@

@@ -3,6 +3,7 @@ mod capture;
 mod desk;
 mod dialogs;
 mod inhibit;
+mod lockdown;
 mod notifications;
 mod portal;
 mod remote;
@@ -50,6 +51,7 @@ fn main() -> anyhow::Result<()> {
     let inhibit = InhibitPortal::new(connection.clone());
     let _inhibit = inhibit.register()?;
     let _notifications = notifications::register(&connection)?;
+    let _lockdown = lockdown::register(&connection)?;
     dialogs::register_all(&connection)?;
     serve(&connection)
 }

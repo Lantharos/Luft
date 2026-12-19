@@ -35,7 +35,7 @@
 	];
 
 	const sound = useSettings<{ 'event-sounds': boolean }>('org.gnome.desktop.sound', ['event-sounds']);
-	const kinds = useSettings<Kinds & { volume: number; custom: Record<string, string> }>('com.lantharos.kestrel.sounds', [...KINDS.map((kind) => kind.key), 'volume', 'custom']);
+	const kinds = useSettings<Kinds & { volume: number; custom: Record<string, string> }>('com.lantharos.luft.sounds', [...KINDS.map((kind) => kind.key), 'volume', 'custom']);
 
 	let on = $derived(sound.values['event-sounds'] ?? true);
 	let volume = $derived(kinds.values.volume ?? 1);

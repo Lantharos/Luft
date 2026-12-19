@@ -1,4 +1,4 @@
-export const GLASS_SCHEMA = 'com.lantharos.kestrel.glass';
+export const GLASS_SCHEMA = 'com.lantharos.luft.glass';
 
 export const glassLabels = {
 	luca: 'settings-appearance-glass-luca',

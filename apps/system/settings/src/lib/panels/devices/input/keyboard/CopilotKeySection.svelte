@@ -25,8 +25,8 @@
 	];
 	const PRESS_ICONS = { search: Search, app: AppWindow, nothing: X };
 
-	const key = useSettings<CopilotKey>('com.lantharos.kestrel.copilot-key', ['press', 'app', 'hold']);
-	const dictation = useSettings<{ enabled: boolean }>('com.lantharos.kestrel.dictation', ['enabled']);
+	const key = useSettings<CopilotKey>('com.lantharos.luft.copilot-key', ['press', 'app', 'hold']);
+	const dictation = useSettings<{ enabled: boolean }>('com.lantharos.luft.dictation', ['enabled']);
 
 	let apps = $state<App[]>([]);
 	let choosing = $state(false);

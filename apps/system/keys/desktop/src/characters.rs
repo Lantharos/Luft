@@ -5,9 +5,9 @@ use std::sync::OnceLock;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-const CHARACTERS: &str = include_str!("../../../../../kestrel/engine/data/characters.json");
-const EMOJI: &str = include_str!("../../../../../kestrel/engine/data/emoji.json");
-const ANNOTATIONS: &str = "/usr/share/kestrel/emoji-annotations";
+const CHARACTERS: &str = include_str!("../../../../../desktop/data/characters.json");
+const EMOJI: &str = include_str!("../../../../../desktop/data/emoji.json");
+const ANNOTATIONS: &str = "/usr/share/luft/emoji-annotations";
 const WORD_BASE: u32 = 0x80;
 const VARIATION: char = '\u{fe0f}';
 

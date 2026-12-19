@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "types": ["@types/bun"]
-  },
-  "include": ["build.ts", "extensionApi.ts", "locales.ts", "typelibs.ts", "../types/generate.ts", "src/**/*.test.ts"],
-  "exclude": []
-}

@@ -1,0 +1,19 @@
+[package]
+name = "luft-openconnect"
+description = "Signs in to OpenConnect VPNs for Kestrel"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+libloading.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zeroize = { workspace = true, features = ["serde", "std"] }
+
+[build-dependencies]
+cc.workspace = true
+
+[lints]
+workspace = true

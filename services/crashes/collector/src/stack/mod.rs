@@ -51,7 +51,7 @@ pub fn of_core_dump(message: &str, builds: &HashMap<String, String>) -> Vec<Fram
         .unwrap_or_default()
 }
 
-/// `kestrel-settings 0f3a… 0x4c2e1`, one frame a line.
+/// `luft-settings 0f3a… 0x4c2e1`, one frame a line.
 pub fn of_panic(frames: &str) -> Vec<Frame> {
     frames
         .lines()

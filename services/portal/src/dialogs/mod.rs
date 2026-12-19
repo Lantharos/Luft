@@ -1,5 +1,6 @@
 mod account;
 mod app_chooser;
+mod email;
 mod launcher;
 mod print;
 mod roof;
@@ -52,6 +53,12 @@ pub fn register_all(connection: &gio::DBusConnection) -> anyhow::Result<()> {
             interface: wallpaper::INTERFACE,
             properties: &[],
             call: wallpaper::call,
+        },
+        Served {
+            xml: email::XML,
+            interface: email::INTERFACE,
+            properties: &[],
+            call: email::call,
         },
     ];
     for Served {

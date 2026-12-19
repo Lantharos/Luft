@@ -7,7 +7,7 @@ use zbus::{Connection, Proxy, Variant};
 const NAME: &str = "org.freedesktop.Notifications";
 const PATH: &str = "/org/freedesktop/Notifications";
 const OPEN: &str = "default";
-pub const SETTINGS: &str = "kestrel-settings:accounts";
+pub const SETTINGS: &str = "luft-settings:accounts";
 
 #[derive(Clone)]
 pub struct Notifier {

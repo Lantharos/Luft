@@ -31,7 +31,7 @@
 	const LAP = 'lap-detected';
 	const HOT = 'high-operating-temperature';
 
-	const power = useSettings<Power>('com.lantharos.kestrel.power', [
+	const power = useSettings<Power>('com.lantharos.luft.power', [
 		'idle-dim',
 		'power-button-action',
 		'power-saver-profile-on-low-battery',

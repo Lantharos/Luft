@@ -20,7 +20,7 @@ pub async fn pen_hand() -> Result<Hand, String> {
     .await
     .map_err(dbus::failed)?;
     let hand = proxy
-        .call::<_, _, OwnedVariant>("ReadOne", &("com.lantharos.kestrel", "pen-hand"))
+        .call::<_, _, OwnedVariant>("ReadOne", &("com.lantharos.luft", "pen-hand"))
         .await
         .ok()
         .and_then(|value| String::try_from(value).ok());

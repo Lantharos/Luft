@@ -196,7 +196,7 @@ mod tests {
             "com.valvesoftware.Steam",
         );
         app(
-            "app-kestrel-com.lantharos.settings-86746.scope",
+            "app-luft-com.lantharos.settings-86746.scope",
             "com.lantharos.settings",
         );
         app(
@@ -213,7 +213,7 @@ mod tests {
             "org.gnome.Nautilus",
         );
         app(
-            "app-kestrel-org.example.Some\\x2dApp-12.scope",
+            "app-luft-org.example.Some\\x2dApp-12.scope",
             "org.example.Some-App",
         );
     }
@@ -223,7 +223,7 @@ mod tests {
         for unit in [
             "terminal-shell-4242.scope",
             "syncthing.service",
-            "app-kestrel-org.freedesktop.Unknown-77.scope",
+            "app-luft-org.freedesktop.Unknown-77.scope",
         ] {
             assert_eq!(
                 origin(unit),

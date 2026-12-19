@@ -15,7 +15,7 @@ use specta::Type;
 use super::roof::{self, Verdict};
 use crate::L10N;
 
-const SCHEMA: &str = "com.lantharos.kestrel.sounds";
+const SCHEMA: &str = "com.lantharos.luft.sounds";
 const CUSTOM: &str = "custom";
 const THEME_FOLDER: &str = "stereo";
 const EXTENSIONS: [&str; 8] = ["oga", "ogg", "opus", "wav", "flac", "mp3", "m4a", "aac"];

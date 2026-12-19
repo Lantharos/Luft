@@ -33,9 +33,6 @@ jobs:
           - image: ghcr.io/lantharos/luft-ci
             containerfile: .github/ci/Containerfile
             context: .github/ci
-          - image: ghcr.io/lantharos/luft-ci-kestrel
-            containerfile: .github/ci/kestrel/Containerfile
-            context: os/image/packages
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

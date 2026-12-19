@@ -1,0 +1,10 @@
+#!/bin/sh
+XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+case ":$XDG_DATA_DIRS:" in
+  *:@datadir@:*) ;;
+  *) XDG_DATA_DIRS="@datadir@:$XDG_DATA_DIRS" ;;
+esac
+export XDG_DATA_DIRS
+export KESTREL_LOGIN_LAYOUT="/var/lib/luft-greeter/display/displays"
+export XDG_CONFIG_HOME="${XDG_RUNTIME_DIR:?}/luft-greeter"
+exec systemd-cat --identifier=luft-greeter dbus-run-session -- @bindir@/kestrel --native @bindir@/roof --greeter

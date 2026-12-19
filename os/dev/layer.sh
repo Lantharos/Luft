@@ -16,10 +16,10 @@ Usage: os/dev/layer.sh apply [PART...]
 
 Runs this working tree's build of Luft's own parts on an installed Luft, without
 touching its signed image. apply builds the parts the way the image build does
-(default: kestrel) and lays them over /usr as a system extension. It stays
+(default: desktop) and lays them over /usr as a system extension. It stays
 across restarts until reset, and is taken off by itself when Luft updates.
 
-  kestrel     Kestrel, its settings, search, greeter, keyring and watchdog
+  desktop     Kestrel, Roof, desktop session, settings, search, greeter, keyring and watchdog
   boot        trustd, USB protection and Sushi, as far as they run after startup
   services    The installer, updater, system packages, sleep, accounts, speech and Windows services
   app-NAME    An app from apps/system or apps/store
@@ -30,7 +30,7 @@ check_parts() {
   local name
   for name; do
     case "$name" in
-      kestrel | boot | services) ;;
+      desktop | boot | services) ;;
       app-meet) echo "Meet Luft runs on Windows, not on Luft." >&2; exit 2 ;;
       app-*) app_folder "${name#app-}" >/dev/null || { echo "There is no app called ${name#app-}." >&2; exit 2; } ;;
       *) layer_usage >&2; exit 2 ;;
@@ -62,18 +62,9 @@ missing_libraries() {
     grep -vxF -f <(printf '%s\n' "$provided"; /usr/sbin/ldconfig -p | awk 'NR > 1 {print $1}') || true
 }
 
-missing_typelibs() {
-  local namespace
-  [[ -f "$state/parts/kestrel/typelibs.txt" ]] || return 0
-  while read -r namespace; do
-    compgen -G "/usr/lib*/*/$namespace-*.typelib" >/dev/null ||
-      compgen -G "$state/parts/kestrel/stage/usr/lib*/*/$namespace-*.typelib" >/dev/null || echo "$namespace"
-  done <"$state/parts/kestrel/typelibs.txt"
-}
-
 check_running_system() {
   local missing
-  missing="$(missing_libraries "$@"; missing_typelibs)"
+  missing="$(missing_libraries "$@")"
   [[ -z "$missing" ]] && return
   echo "This build needs what the installed Luft doesn't have, so it needs a new image:" >&2
   echo "$missing" >&2
@@ -88,7 +79,7 @@ commit() {
 }
 
 apply() {
-  local parts=("${@:-kestrel}") name stages=()
+  local parts=("${@:-desktop}") name stages=()
   check_parts "${parts[@]}"
   require_luft
   build_layer_parts "${parts[@]}"

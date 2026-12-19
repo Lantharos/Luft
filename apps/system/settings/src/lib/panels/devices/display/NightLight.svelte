@@ -17,7 +17,7 @@
 	const COOLEST = 4700;
 	const WARMEST = 1700;
 
-	const color = useSettings<Color>('com.lantharos.kestrel.night-light', [
+	const color = useSettings<Color>('com.lantharos.luft.night-light', [
 		'enabled',
 		'schedule-automatic',
 		'schedule-from',

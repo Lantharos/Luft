@@ -25,7 +25,7 @@
 
 <style>
 	.preview {
-		--glass-surface: var(--kestrel-dark-surface, #121211);
+		--glass-surface: var(--luft-dark-surface, #121211);
 		--maris-cover: 0.8;
 		position: relative;
 		display: block;
@@ -38,7 +38,7 @@
 	}
 
 	:global(:root[data-scheme='light']) .preview {
-		--glass-surface: var(--kestrel-light-surface, #fbfbf9);
+		--glass-surface: var(--luft-light-surface, #fbfbf9);
 		--maris-cover: 0.5;
 	}
 

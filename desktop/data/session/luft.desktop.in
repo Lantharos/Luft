@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Luft
+Comment=This session logs you into Luft
+Exec=@bindir@/luft-session
+TryExec=@bindir@/kestrel
+Type=Application
+DesktopNames=Luft;GNOME

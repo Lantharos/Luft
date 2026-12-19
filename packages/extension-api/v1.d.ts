@@ -1735,7 +1735,7 @@ export interface SubpageSection {
 
 /**
  * A row that opens a page of its own, the way Settings' own pages open, for an area of an extension with many
- * settings. `key` names it in links, such as `kestrel-settings:extensions/com.example.clock/alarms`, and in search.
+ * settings. `key` names it in links, such as `luft-settings:extensions/com.example.clock/alarms`, and in search.
  */
 export interface PageSubpage {
   type: 'page';

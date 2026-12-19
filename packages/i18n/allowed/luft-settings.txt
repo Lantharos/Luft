@@ -1,0 +1,6 @@
+services/settings/src/modules/system/security/remote_login.rs	Remote Login
+services/settings/src/modules/system/timezone.rs	Date & Time
+services/settings/src/modules/system/housekeeping/mod.rs	Disk Space
+services/settings/src/modules/devices/power/manager.rs	Couldn't {} the screen: {error}
+services/settings/src/modules/devices/power/manager.rs	Couldn't turn the screens {}: {error}
+services/settings/src/modules/system/watchdog/mod.rs	Kestrel stopped responding, so the power button turns the computer off directly until it answers again

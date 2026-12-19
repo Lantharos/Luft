@@ -65,7 +65,7 @@ Code a program makes for itself, as graphics drivers and JIT compilers do from m
 | `com.lantharos.Firewall1` | `SetPostOpen` | Post |
 | `com.lantharos.Changes1` | `Apply` | Kestrel |
 
-`luft-identity` has this as `caller::luft_program`. The calls from Kestrel and Post also check, as `caller::session_unit`, that the caller runs in the right unit of `session.slice` in its own systemd: `kestrel.service` or `kestrel-post.service`. None of them gives more than your own programs could get anyway: one port on home networks, the ports you agreed to for an extension, devices you plugged in, settings an administrator approved.
+`luft-identity` has this as `caller::luft_program`. The calls from Kestrel and Post also check, as `caller::session_unit`, that the caller runs in the right unit of `session.slice` in its own systemd: `kestrel.service` or `luft-post.service`. None of them gives more than your own programs could get anyway: one port on home networks, the ports you agreed to for an extension, devices you plugged in, settings an administrator approved.
 
 `/usr/bin/luft` is one of Luft's programs, but it is on none of these lists, so it is never taken for Settings, Kestrel or Post. [Confirming it's you](/inside/security/confirming/#changes-from-the-command-line) covers what it does instead.
 

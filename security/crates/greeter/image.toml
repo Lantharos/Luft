@@ -1,0 +1,20 @@
+part = "desktop"
+
+[programs]
+"/usr/libexec/" = ["luft-greeter-service"]
+
+[files]
+"/usr/share/dbus-1/system.d/" = ["data/com.lantharos.Greeter1.conf", "data/com.lantharos.Password1.conf"]
+"/usr/share/dbus-1/system-services/" = ["data/com.lantharos.Greeter1.service", "data/com.lantharos.Password1.service"]
+"/usr/lib/systemd/system/" = ["data/luft-greeter.service", "data/luft-password.service"]
+"/usr/lib/systemd/system/greetd.service.d/luft-greeter.conf" = "data/greetd.service.conf"
+"/usr/lib/systemd/system/getty@.service.d/luft-developer-tools.conf" = "data/text-console.conf"
+"/usr/lib/systemd/system/kmsconvt@.service.d/luft-developer-tools.conf" = "data/text-console.conf"
+"/usr/lib/systemd/system/serial-getty@.service.d/luft-developer-tools.conf" = "data/text-console.conf"
+"/usr/share/polkit-1/actions/" = ["data/com.lantharos.greeter.policy", "data/com.lantharos.password.policy"]
+"/usr/lib/tmpfiles.d/luft-greeter.conf" = "data/luft-greeter.tmpfiles"
+"/usr/lib/luft-greeter/" = ["data/greetd.toml"]
+"/usr/share/selinux/packages/luft/" = ["data/luft-greeter.cil"]
+
+[enable]
+system = ["greetd.service"]

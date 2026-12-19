@@ -148,7 +148,7 @@ fn a_new_look_rewrites_the_theme_vesktop_reloads_by_itself() {
     fixture.vesktop.refresh(&sample("#ffb4ab")).unwrap();
 
     let theme = fs::read_to_string(fixture.folder.join("themes").join(FILE)).unwrap();
-    assert!(theme.contains("--kestrel-primary: #ffb4ab;"));
+    assert!(theme.contains("--luft-primary: #ffb4ab;"));
     assert!(theme.starts_with("/**\n * @name Luft"));
     assert_eq!(fixture.settings(), settings);
 }

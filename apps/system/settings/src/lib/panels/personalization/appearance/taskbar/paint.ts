@@ -3,7 +3,7 @@ import type { GlassStyle } from '../glass/glass';
 import type { Look } from './options';
 
 export function paintFor(look: Look, material: GlassStyle, frost: number) {
-	const base = appearance.scheme === 'dark' ? 'var(--kestrel-dark-surface, #22211f)' : 'var(--kestrel-light-surface, #ecebe7)';
+	const base = appearance.scheme === 'dark' ? 'var(--luft-dark-surface, #22211f)' : 'var(--luft-light-surface, #ecebe7)';
 	const tint = { luca: 64, maris: 86, rina: 30 };
 	const blur = { luca: 14, maris: 24, rina: 14 * frost };
 	const radius = look === 'glass' ? blur[material] : look === 'accent' ? 14 : 0;

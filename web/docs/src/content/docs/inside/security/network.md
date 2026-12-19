@@ -44,7 +44,7 @@ Public networks get no ping and no discovery: answering would tell everyone in a
 
 ### Apps
 
-The firewall knows which app every listening socket belongs to. Every app runs in a systemd unit of its own under `app.slice`, and its app ID comes from the unit's name: `app-flatpak-ID-N.scope`, `app-kestrel-ID-PID.scope` and their like. A process in any other unit there, such as a shell Terminal opened or a `systemd-run` command, is a program, known by the first word of its command line, such as `python3`. Luft's own session services, system services and login sessions are never asked about.
+The firewall knows which app every listening socket belongs to. Every app runs in a systemd unit of its own under `app.slice`, and its app ID comes from the unit's name: `app-flatpak-ID-N.scope`, `app-luft-ID-PID.scope` and their like. A process in any other unit there, such as a shell Terminal opened or a `systemd-run` command, is a program, known by the first word of its command line, such as `python3`. Luft's own session services, system services and login sessions are never asked about.
 
 Cgroup BPF programs tell the firewall the moment a socket is bound to a fixed port on an address other than loopback, once the bind worked, when it connects somewhere and so stops listening, and when it closes. They run only on those calls, never for a packet. In the kernel, packets are matched against sets of the app unit's cgroup, protocol and port, so another program in the same unit stays out until it's allowed too.
 
@@ -54,7 +54,7 @@ An administrator at the computer allows an app with their answer alone, when the
 
 ### Post, extensions and services
 
-Post, Kestrel's way of sending files to devices nearby, uses LocalSend's port 53317. The port is part of the firewall's rules, and opens on home networks only while `kestrel-post` says with `SetPostOpen` that someone may find the computer. The firewall takes that only from Post running from the image in its own `kestrel-post.service`, as [Who an app is](/inside/security/identity/#telling-them-apart) describes.
+Post, Kestrel's way of sending files to devices nearby, uses LocalSend's port 53317. The port is part of the firewall's rules, and opens on home networks only while `luft-post` says with `SetPostOpen` that someone may find the computer. The firewall takes that only from Post running from the image in its own `luft-post.service`, as [Who an app is](/inside/security/identity/#telling-them-apart) describes.
 
 Post itself only looks for devices and announces itself on the interfaces `HomeInterfaces` on `com.lantharos.Firewall1` lists, and leaves a network the moment it turns public. While only your devices may find the computer, it never announces itself and answers only devices whose TLS client certificate is one of yours. Its own certificate is ECDSA P-384, and its connections prefer `X25519MLKEM768`, falling back to X25519 for LocalSend apps that don't offer it; while no one may, it serves nothing and finds devices to send to by asking each address on the local `/24`, which reveals nothing about this computer. Pairing in Settings asks a new device for the six-digit PIN Settings shows, three tries per address. [Post](/desktop/post/) covers using it.
 
@@ -62,7 +62,7 @@ Extensions that listen name their ports in `extension.toml`, and people agree to
 
 Services that run without an app, such as a web server, are never asked about. Settings opens a port for them on home networks, which needs an administrator. A port open on every network is only for [remote login](#remote-login), and needs an administrator each time.
 
-`HomeInterfaces` is the one place that decides which interfaces are at home, for everything that should only look for devices or show itself there. Printer discovery follows it: `kestrel-settings` sets up by itself only driverless printers announced on a home interface or over IPP over USB, which stays on loopback. A printer seen anywhere else, such as on a network a virtual machine made, is only listed until someone chooses it. Printing is a connection the computer makes, so the firewall never stands in its way.
+`HomeInterfaces` is the one place that decides which interfaces are at home, for everything that should only look for devices or show itself there. Printer discovery follows it: `luft-settings` sets up by itself only driverless printers announced on a home interface or over IPP over USB, which stays on loopback. A printer seen anywhere else, such as on a network a virtual machine made, is only listed until someone chooses it. Printing is a connection the computer makes, so the firewall never stands in its way.
 
 ## Remote login
 

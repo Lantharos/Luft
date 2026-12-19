@@ -101,7 +101,7 @@
 }
 
 :root[data-scheme='light'] .main-globalNav-historyButtonsSpacer::before {
-  background: var(--kestrel-inverse-surface, #2f3030);
+  background: var(--luft-inverse-surface, #2f3030);
   border-radius: var(--radius-pill);
   content: '';
   height: 24px;

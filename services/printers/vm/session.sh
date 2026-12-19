@@ -6,7 +6,7 @@ printer="$1"
 
 report() { echo "$*"; }
 
-/usr/libexec/kestrel-settings --modules printers &
+/usr/libexec/luft-settings --modules printers &
 settings=$!
 trap 'kill $settings' EXIT
 

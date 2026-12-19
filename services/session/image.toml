@@ -1,0 +1,4 @@
+part = "desktop"
+
+[programs]
+"/usr/libexec/" = ["luft-session-manager"]

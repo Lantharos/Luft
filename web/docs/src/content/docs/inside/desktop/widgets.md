@@ -25,7 +25,7 @@ Storage checks space on the volume holding the home directory. Larger sizes show
 
 ## Placement
 
-`com.lantharos.kestrel.widgets` stores placements in `placed`. Each entry identifies a widget, display, size, grid position, material and options. The grid uses 168-pixel cells with gaps calculated for the available space. A wide widget spans two columns and a large one spans two rows and columns.
+`com.lantharos.luft.widgets` stores placements in `placed`. Each entry identifies a widget, display, size, grid position, material and options. The grid uses 168-pixel cells with gaps calculated for the available space. A wide widget spans two columns and a large one spans two rows and columns.
 
 The placement code in `crates/system/extensions/app/desktop/widgets/board.ts` checks which rectangles fit without overlapping other widgets. It uses the nearest free position for moves and resizes. If a display is missing, its widgets can appear on the primary display.
 

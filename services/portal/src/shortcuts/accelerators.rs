@@ -6,13 +6,13 @@ use luft_i18n::t;
 use crate::{L10N, schemas};
 
 const CUSTOM_KEYBINDINGS: &str = "custom-keybindings";
-const CUSTOM_KEYBINDING: &str = "com.lantharos.kestrel.custom-keybinding";
+const CUSTOM_KEYBINDING: &str = "com.lantharos.luft.custom-keybinding";
 const KEYBINDING_SCHEMAS: [&str; 5] = [
     "org.gnome.desktop.wm.keybindings",
-    "com.lantharos.kestrel.keybindings",
+    "com.lantharos.luft.keybindings",
     "org.gnome.mutter.keybindings",
     "org.gnome.mutter.wayland.keybindings",
-    "com.lantharos.kestrel.media-keys",
+    "com.lantharos.luft.media-keys",
 ];
 const TYPING_MODIFIERS: [&str; 3] = ["shift", "mod2", "lock"];
 const EDITING_LETTERS: [&str; 6] = ["a", "c", "v", "x", "y", "z"];

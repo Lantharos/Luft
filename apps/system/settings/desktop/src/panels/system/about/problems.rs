@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use zbus::Proxy;
 
-const INCIDENTS: &str = "/var/lib/kestrel-watchdog/incidents";
+const INCIDENTS: &str = "/var/lib/luft-watchdog/incidents";
 
 #[derive(Deserialize, Serialize, Type)]
 #[serde(rename_all = "kebab-case")]

@@ -49,7 +49,7 @@ neighbor() {
 from_peer() { ip netns exec peer curl -s -o /dev/null -m 3 "http://$1/"; }
 post_reaches() { ip netns exec neighbor timeout 3 bash -c '< /dev/tcp/192.168.88.1/53317'; }
 post_visible_to() {
-  as_person busctl --user call com.lantharos.Kestrel.Post /com/lantharos/Kestrel/Post com.lantharos.Kestrel.Post \
+  as_person busctl --user call com.lantharos.Luft.Post /com/lantharos/Luft/Post com.lantharos.Luft.Post \
     Configure sssas "$1" Checker "" 0 || fail "Post doesn't take who may find the computer"
 }
 
@@ -159,7 +159,7 @@ serve() {
     python3 -m http.server 8001 --directory /usr/share > /dev/null 2>&1 &
   serve_as dev-server.service 8002
   serve_as app-com.example.Local@check.service 8004 127.0.0.1
-  as_person systemctl --user start kestrel.service kestrel-post.service
+  as_person systemctl --user start kestrel.service luft-post.service
   post_visible_to your-devices
   receive_as app-com.example.Approved@udp.service 9000
   receive_as app-com.example.Other@udp.service 9001

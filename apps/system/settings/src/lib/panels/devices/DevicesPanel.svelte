@@ -27,7 +27,7 @@
 	import PrintersSection from './printers/PrintersSection.svelte';
 
 	const store = new ShortcutStore();
-	const dictation = useSettings<{ enabled: boolean }>('com.lantharos.kestrel.dictation', ['enabled']);
+	const dictation = useSettings<{ enabled: boolean }>('com.lantharos.luft.dictation', ['enabled']);
 
 	let recording = $state<Binding | null>(null);
 	let printers = $state<PrintersState | null>(null);

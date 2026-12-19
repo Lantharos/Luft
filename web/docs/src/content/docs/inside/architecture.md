@@ -61,7 +61,7 @@ Luft's apps are built with [Sabine](https://github.com/Lantharos/Sabine): a Svel
 
 Apps reach the system through D-Bus services in `services` and `security` that run with only the rights they need: `com.lantharos.Updater1` for updates, `com.lantharos.Packages1` for system packages, `com.lantharos.Trust1` for trustd, `com.lantharos.Installer1` for the installer, `com.lantharos.Accounts1` for online accounts and cloud drives, `com.lantharos.Calendar1` for [calendars](/inside/system/calendars/), and `com.lantharos.Windows1` for Windows on the same computer. Each checks polkit for what it changes, and says why a call failed the way [D-Bus interfaces](/build/dbus/#errors) describes.
 
-Every name is in the `com.lantharos` namespace: app IDs such as `com.lantharos.rover`, GSettings schemas such as `com.lantharos.kestrel`, and D-Bus names such as `com.lantharos.Kestrel`.
+Every name is in the `com.lantharos` namespace: app IDs such as `com.lantharos.rover`, GSettings schemas such as `com.lantharos.luft`, and D-Bus names such as `com.lantharos.Kestrel`.
 
 ## Where state lives
 
@@ -86,6 +86,6 @@ When apps ask for more memory than the computer has, the app in front keeps its 
 
 - Every app Kestrel starts gets its own systemd scope, so its memory counts against it and the whole app closes together. Apps start through `kestrel-app-start`, which joins the launch's group and takes back Kestrel's file limit and memory protection before the app runs, so Kestrel never has to copy itself to start one.
 - `luft-swap` swaps to files on the encrypted drive behind zswap, starting at 4 GB and growing with demand up to the size of memory.
-- `kestrel-settings` protects the focused or fullscreen app with `MemoryLow`, and closes apps only when Kestrel stops drawing while waiting on memory: one that keeps growing first, then the biggest in the background, and the app in front only after a warning about it was shown.
+- `luft-settings` protects the focused or fullscreen app with `MemoryLow`, and closes apps only when Kestrel stops drawing while waiting on memory: one that keeps growing first, then the biggest in the background, and the app in front only after a warning about it was shown.
 - Kestrel keeps 640 MB that is never reclaimed and up to 1 GB reclaimed last; the session services keep 32 MB each. If the kernel has to pick, apps score 200, Kestrel −900 and the session services −800.
 - An app that holds nine tenths of memory is made to give memory back as it asks for more, so it slows down instead of the desktop, and it may run at most a tenth of the processes the computer allows.

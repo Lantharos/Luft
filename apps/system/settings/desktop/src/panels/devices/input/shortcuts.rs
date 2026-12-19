@@ -9,12 +9,12 @@ use super::names;
 
 const SCHEMAS: [&str; 5] = [
     "org.gnome.desktop.wm.keybindings",
-    "com.lantharos.kestrel.keybindings",
+    "com.lantharos.luft.keybindings",
     "org.gnome.mutter.keybindings",
     "org.gnome.mutter.wayland.keybindings",
-    "com.lantharos.kestrel.media-keys",
+    "com.lantharos.luft.media-keys",
 ];
-const KESTREL: &str = "com.lantharos.kestrel.keybindings";
+const KESTREL: &str = "com.lantharos.luft.keybindings";
 const DESCRIPTIONS: &str = "gnome-control-center/keybindings";
 
 #[derive(Serialize, Clone, Copy, Type)]

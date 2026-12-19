@@ -8,8 +8,7 @@ import { SETTINGS, SETTINGS_ONLY, SYSTEM_SETTINGS, splitKey, type Setting } from
 const ROOT = join(import.meta.dir, '../../..');
 const SETTINGS_APP = join(ROOT, 'apps/system/settings');
 const PANELS = join(SETTINGS_APP, 'src/lib/panels');
-const KESTREL_SCHEMAS = join(ROOT, 'kestrel/engine/data');
-const CUSTOMISE = join(ROOT, 'kestrel/ui/src/desktop/customise');
+const DESKTOP_SCHEMAS = join(ROOT, 'desktop/data/schemas');
 const FOLDER = /\[['"]([a-z/-]+)['"],\s*['"]([a-z/-]+)['"]\]/g;
 
 function files(folder: string, pattern: RegExp): string[] {
@@ -41,8 +40,8 @@ const messages = new Set(
 	)
 );
 
-const kestrelKeys = new Set(
-	files(KESTREL_SCHEMAS, /\.gschema\.xml(\.in)?$/).flatMap((file) => {
+const desktopKeys = new Set(
+	files(DESKTOP_SCHEMAS, /\.gschema\.xml(\.in)?$/).flatMap((file) => {
 		const text = readFileSync(file, 'utf8');
 		return [...text.matchAll(/<schema id="([^"]+)"[\s\S]*?<\/schema>/g)].flatMap(([schema, id]) =>
 			[...schema.matchAll(/<key name="([^"]+)"/g)].map(([, key]) => `${id} ${key}`)
@@ -50,12 +49,11 @@ const kestrelKeys = new Set(
 	})
 );
 
-const customise = files(CUSTOMISE, /\.ts$/)
+const appearance = files(join(PANELS, 'personalization/appearance'), /\.(svelte|ts)$/)
 	.map((file) => readFileSync(file, 'utf8'))
 	.join('\n');
 
-const opensCustomise = (page: string) => page.split('/')[0] === 'appearance';
-
+const opensAppearance = (page: string) => page.split('/')[0] === 'appearance';
 const pageIds = new Set(PAGES.map((page) => page.id));
 const pageTitles = new Set(PAGES.map((page) => page.title));
 const keysOf = (setting: Setting) => [setting.key, ...(setting.options ?? []).flatMap((option) => [...Object.keys(option.when ?? {}), ...Object.keys(option.set ?? {})])].filter((key): key is string => !!key);
@@ -65,7 +63,7 @@ function hasQuoted(text: string | undefined, value: string) {
 }
 
 function shownOn(page: string, id: string) {
-	return hasQuoted(sources.get(page), id);
+	return hasQuoted(opensAppearance(page) ? appearance : sources.get(page), id);
 }
 
 describe('the settings luft and the review of changes offer', () => {
@@ -75,15 +73,7 @@ describe('the settings luft and the review of changes offer', () => {
 		for (const id of ids) expect(id).toMatch(/^[a-z]+(\.[a-z0-9-]+)+$/);
 	});
 
-	for (const setting of SETTINGS.filter((setting) => !setting.developer && opensCustomise(setting.page!))) {
-		test(`${setting.id} is in Customise, which its page opens, under a name Settings keeps`, () => {
-			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page!.split('/').pop()}`);
-			for (const id of [setting.title, ...(setting.options ?? []).flatMap((option) => [option.label, option.note])].filter((id): id is string => !!id)) expect(messages.has(id)).toBe(true);
-			for (const key of keysOf(setting)) expect(hasQuoted(customise, splitKey(key).key)).toBe(true);
-		});
-	}
-
-	for (const setting of SETTINGS.filter((setting) => !setting.developer && !opensCustomise(setting.page!))) {
+	for (const setting of SETTINGS.filter((setting) => !setting.developer)) {
 		test(`${setting.id} is on its page in Settings, under the name Settings shows`, () => {
 			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page!.split('/').pop()}`);
 			expect(messages.has(setting.title!)).toBe(true);
@@ -106,7 +96,7 @@ describe('the settings luft and the review of changes offer', () => {
 	});
 
 	test('name only keys the schemas have', () => {
-		for (const key of SETTINGS.flatMap(keysOf).filter((key) => key.startsWith('com.lantharos.'))) expect(kestrelKeys.has(key)).toBe(true);
+		for (const key of SETTINGS.flatMap(keysOf).filter((key) => key.startsWith('com.lantharos.'))) expect(desktopKeys.has(key)).toBe(true);
 	});
 
 	test('say how every setting is kept', () => {
@@ -115,7 +105,7 @@ describe('the settings luft and the review of changes offer', () => {
 			expect(kinds.length).toBe(1);
 			if (setting.system) expect(SYSTEM_SETTINGS).toContain(setting.system);
 			if (!setting.key) expect(setting.type).toBeDefined();
-			if (setting.developer) expect(setting.key?.startsWith('com.lantharos.kestrel.diagnostics ')).toBe(true);
+			if (setting.developer) expect(setting.key?.startsWith('com.lantharos.luft.diagnostics ')).toBe(true);
 		}
 	});
 });

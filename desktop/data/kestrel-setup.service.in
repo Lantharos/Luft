@@ -1,0 +1,28 @@
+[Unit]
+Description=Kestrel setup
+CollectMode=inactive-or-failed
+RefuseManualStart=on
+RefuseManualStop=on
+PartOf=luft-setup.target
+Before=luft-setup.target
+Requires=luft-session-manager.service
+After=luft-session-manager.service
+
+AssertEnvironment=XDG_SESSION_TYPE=wayland
+
+[Service]
+Slice=session.slice
+Type=notify
+NotifyAccess=all
+LockPersonality=yes
+RestrictSUIDSGID=yes
+ExecStart=@bindir@/kestrel --native @bindir@/luft-session --desktop --setup
+Environment=GSETTINGS_SCHEMA_DIR=@schemadir@
+UnsetEnvironment=@unsafe_environment@
+ExecStopPost=-systemctl --user unset-environment WAYLAND_DISPLAY
+Restart=no
+TimeoutStopSec=5
+OOMScoreAdjust=-900
+OOMPolicy=continue
+MemoryMin=384M
+MemoryLow=640M

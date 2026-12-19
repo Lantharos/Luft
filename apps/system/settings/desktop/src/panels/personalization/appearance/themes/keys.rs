@@ -4,9 +4,9 @@ use super::settings::Values;
 
 pub const INTERFACE: &str = "org.gnome.desktop.interface";
 pub const BACKGROUND: &str = "org.gnome.desktop.background";
-pub const KESTREL: &str = "com.lantharos.kestrel";
-const GLASS: &str = "com.lantharos.kestrel.glass";
-const DESKTOP: &str = "com.lantharos.kestrel.desktop";
+pub const KESTREL: &str = "com.lantharos.luft";
+const GLASS: &str = "com.lantharos.luft.glass";
+const DESKTOP: &str = "com.lantharos.luft.desktop";
 
 pub const COLOR_SCHEME: &str = "color-scheme";
 pub const DARK: &str = "prefer-dark";

@@ -5,9 +5,9 @@ use serde::Serialize;
 use specta::Type;
 use zbus::Proxy;
 
-const NAME: &str = "com.lantharos.Kestrel.Post";
+const NAME: &str = "com.lantharos.Luft.Post";
 const LOCALSEND: &str = "https://localsend.org";
-const PATH: &str = "/com/lantharos/Kestrel/Post";
+const PATH: &str = "/com/lantharos/Luft/Post";
 
 #[derive(Serialize, Type)]
 pub struct PostState {

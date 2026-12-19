@@ -107,8 +107,8 @@ class AppearanceState {
 		const root = document.documentElement;
 		root.toggleAttribute('data-black', palette.pureBlack);
 		for (const scheme of SCHEMES) {
-			for (const [role, color] of Object.entries(palette.colors[scheme])) root.style.setProperty(`--kestrel-${scheme}-${kebab(role)}`, color);
-			TERMINAL_HUES.forEach((hue, index) => root.style.setProperty(`--kestrel-${scheme}-${hue}`, palette.terminal[scheme][`color${index + 1}`]));
+			for (const [role, color] of Object.entries(palette.colors[scheme])) root.style.setProperty(`--luft-${scheme}-${kebab(role)}`, color);
+			TERMINAL_HUES.forEach((hue, index) => root.style.setProperty(`--luft-${scheme}-${hue}`, palette.terminal[scheme][`color${index + 1}`]));
 		}
 	}
 }

@@ -11,15 +11,15 @@ data="$luft/services/packages/data"
 greeter="$luft/kestrel/greeter/data"
 built="$luft/target/release"
 
-(cd "$luft" && cargo build --release --quiet -p packager -p kestrel-greeter-service)
+(cd "$luft" && cargo build --release --quiet -p packager -p luft-greeter-service)
 start_stage
 place 755 "$built/packager" /usr/libexec/packager
 place 644 "$data/packager.service" /usr/lib/systemd/system/packager.service
 place 644 "$data/com.lantharos.Packages1.conf" /usr/share/dbus-1/system.d/com.lantharos.Packages1.conf
 place 644 "$data/com.lantharos.Packages1.service" /usr/share/dbus-1/system-services/com.lantharos.Packages1.service
 place 644 "$data/com.lantharos.packages.policy" /usr/share/polkit-1/actions/com.lantharos.packages.policy
-place 755 "$built/kestrel-greeter-service" /usr/libexec/kestrel-greeter-service
-sed 's|@libexecdir@|/usr/libexec|' "$greeter/kestrel-greeter.service" | install -Dm644 /dev/stdin "$stage/root/usr/lib/systemd/system/kestrel-greeter.service"
+place 755 "$built/luft-greeter-service" /usr/libexec/luft-greeter-service
+sed 's|@libexecdir@|/usr/libexec|' "$greeter/luft-greeter.service" | install -Dm644 /dev/stdin "$stage/root/usr/lib/systemd/system/luft-greeter.service"
 sed 's|@libexecdir@|/usr/libexec|' "$greeter/com.lantharos.Greeter1.service" | install -Dm644 /dev/stdin "$stage/root/usr/share/dbus-1/system-services/com.lantharos.Greeter1.service"
 place 644 "$greeter/com.lantharos.Greeter1.conf" /usr/share/dbus-1/system.d/com.lantharos.Greeter1.conf
 place 755 "$here/check.sh" /usr/libexec/packager-check

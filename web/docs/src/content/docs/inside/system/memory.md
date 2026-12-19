@@ -5,7 +5,7 @@ sidebar:
   order: 8.75
 ---
 
-Three parts share the work. `luft-swap`, a system service, decides how much swap there is. Kestrel says which app is in front, and `kestrel-settings` protects that app and decides what to close. The kernel's OOM killer stays as the last resort; systemd-oomd is masked. [When memory runs low](/system/memory/) is what people see.
+Three parts share the work. `luft-swap`, a system service, decides how much swap there is. Kestrel says which app is in front, and `luft-settings` protects that app and decides what to close. The kernel's OOM killer stays as the last resort; systemd-oomd is masked. [When memory runs low](/system/memory/) is what people see.
 
 ## Swap
 
@@ -32,21 +32,21 @@ The policy in `luft-swap.cil` labels `/var/swap` and its files `swapfile_t`. A n
 
 ## The app in front
 
-Kestrel's `com.lantharos.Kestrel.Memory` interface has a `Windows` property: every normal window with its process, the systemd unit it runs in, its app, its name and whether it's focused or fullscreen, most recently used first. Steam games are apps of their own there, named after the game.
+Kestrel's `com.lantharos.Luft.Memory` interface has a `Windows` property: every normal window with its process, the systemd unit it runs in, its app, its name and whether it's focused or fullscreen, most recently used first. Steam games are apps of their own there, named after the game.
 
-`kestrel-settings` protects one unit: a fullscreen window's, the focused one first, and otherwise the focused window's. It sets `MemoryLow` on that unit and on every slice above it inside the user's manager, at runtime through `SetUnitProperties`, and sets them back to 0 when the protection moves. Units still protected from before are set back when it starts.
+`luft-settings` protects one unit: a fullscreen window's, the focused one first, and otherwise the focused window's. It sets `MemoryLow` on that unit and on every slice above it inside the user's manager, at runtime through `SetUnitProperties`, and sets them back to 0 when the protection moves. Units still protected from before are set back when it starts.
 
 The share is what the session leaves over: `user@.service`, `user-.slice` and `user.slice` keep 60% of memory under `MemoryLow`, and Kestrel's `session.slice` claims 1 GB of it, so a 16 GB computer protects up to about 8.6 GB of the app in front. Its share never undercuts the desktop's, and no app can claim everything. The cgroup tree is mounted with `memory_recursiveprot`, so the share has to be claimed down the whole chain of slices to reach that one unit; whatever it doesn't use is spread over the rest of the session. Kestrel also keeps `MemoryMin=640M`, which is never reclaimed.
 
 ## Growth
 
-While memory pressure lasts, at 100 ms of stalls every 2 seconds or more, `kestrel-settings` reads `memory.current` and `memory.swap.current` of every app unit every 2 seconds, and stops 30 seconds after the pressure ends. Nothing runs while there is no pressure. An app is growing when, over the last minute, with at least 30 seconds of samples, it grew by 256 MB or more and rose in three of every four samples.
+While memory pressure lasts, at 100 ms of stalls every 2 seconds or more, `luft-settings` reads `memory.current` and `memory.swap.current` of every app unit every 2 seconds, and stops 30 seconds after the pressure ends. Nothing runs while there is no pressure. An app is growing when, over the last minute, with at least 30 seconds of samples, it grew by 256 MB or more and rose in three of every four samples.
 
 The minute is longer than loading a level or restoring tabs, so a climb that stops isn't growth, and 256 MB a minute is the slowest leak that would fill memory within the time someone notices. A growing app in the background is to blame. The app in front is to blame only while growing past a quarter beyond its protected share; it then loses the protection, which is there to keep a big app smooth and not to feed one that never stops, and it's warned about with "keeps using more memory".
 
 ## Closing apps
 
-The watchdog in `kestrel-settings` asks Kestrel whether its frames reach the screen. When Kestrel has been stuck for 6 seconds and its own cgroup has been waiting on memory a tenth of the time over the last 10 seconds, Kestrel is starved, and one app is closed through its cgroup's `cgroup.kill`. Then at least 10 seconds pass and the same test runs again before the next. In order:
+The watchdog in `luft-settings` asks Kestrel whether its frames reach the screen. When Kestrel has been stuck for 6 seconds and its own cgroup has been waiting on memory a tenth of the time over the last 10 seconds, Kestrel is starved, and one app is closed through its cgroup's `cgroup.kill`. Then at least 10 seconds pass and the same test runs again before the next. In order:
 
 1. Any app to blame, the biggest first.
 2. Apps in the background, the biggest first.
@@ -60,4 +60,4 @@ systemd-oomd can't take part: it can't tell which app is in front, and its prefe
 
 ## Testing
 
-`cargo test -p luft-swap` covers growing and shrinking, which drives count as encrypted and the swap header, and `cargo test -p kestrel-settings memory` covers growth, the order and protection. The headless group `system:memory` runs Kestrel's side against a stand-in cgroup tree in `LUFT_CGROUP_ROOT` and a stand-in user manager: the protection following focus and fullscreen, the order while Kestrel hangs, the warning over a fullscreen game and the notices naming the game rather than Steam. `os/vm/check.py memory` runs all of it on an installed, encrypted VM with little memory.
+`cargo test -p luft-swap` covers growing and shrinking, which drives count as encrypted and the swap header, and `cargo test -p luft-settings memory` covers growth, the order and protection. The headless group `system:memory` runs Kestrel's side against a stand-in cgroup tree in `LUFT_CGROUP_ROOT` and a stand-in user manager: the protection following focus and fullscreen, the order while Kestrel hangs, the warning over a fullscreen game and the notices naming the game rather than Steam. `os/vm/check.py memory` runs all of it on an installed, encrypted VM with little memory.

@@ -1,0 +1,9 @@
+<schemalist>
+  <schema id="com.lantharos.luft.widgets" path="/com/lantharos/luft/widgets/">
+    <key name="placed" type="s">
+      <default>'[]'</default>
+      <summary>The widgets on the desktop</summary>
+      <description>A JSON list of widgets, each with its kind, size, display, grid column and row, material (“glass” on a glass tile or “plain” straight on the wallpaper) and its options.</description>
+    </key>
+  </schema>
+</schemalist>

@@ -4,7 +4,7 @@ use url::{Url, form_urlencoded};
 
 use crate::connectivity;
 
-const SCHEME: &str = "kestrel-signin:";
+const SCHEME: &str = "luft-signin:";
 
 #[derive(Debug, PartialEq, Serialize, Type)]
 pub struct Target {
@@ -12,7 +12,7 @@ pub struct Target {
     url: String,
 }
 
-/// The sign-in page a `kestrel-signin:` link asks for, only when it is the
+/// The sign-in page a `luft-signin:` link asks for, only when it is the
 /// page NetworkManager checks the connection with, as Kestrel opens it.
 pub async fn verified(arguments: &[String]) -> Option<Target> {
     let (network, url) = arguments.iter().find_map(|argument| parse(argument))?;
@@ -45,7 +45,7 @@ mod tests {
     #[test]
     fn reads_the_network_and_page() {
         let (network, url) = parse(
-            "kestrel-signin:?network=Harbor%20Hotel&url=http%3A%2F%2Fluft.computer%2Fconnectivity",
+            "luft-signin:?network=Harbor%20Hotel&url=http%3A%2F%2Fluft.computer%2Fconnectivity",
         )
         .unwrap();
         assert_eq!(network, "Harbor Hotel");
@@ -61,7 +61,7 @@ mod tests {
             "not%20a%20url",
         ] {
             assert!(
-                parse(&format!("kestrel-signin:?url={page}")).is_none(),
+                parse(&format!("luft-signin:?url={page}")).is_none(),
                 "{page}"
             );
         }

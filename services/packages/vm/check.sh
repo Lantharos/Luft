@@ -3,7 +3,7 @@ set -uo pipefail
 
 BUS=(com.lantharos.Packages1 /com/lantharos/Packages1 com.lantharos.Packages1)
 SETTINGS=/usr/lib/sabine/com.lantharos.settings/settings
-CONFIG=/var/lib/kestrel-greeter/config.json
+CONFIG=/var/lib/luft-greeter/config.json
 ID=com.example.Clock
 FOLDER=/home/mara/.local/share/luft/extensions/$ID
 UNREVIEWED=/var/lib/luft/unreviewed-extensions/1000
@@ -12,14 +12,14 @@ RULE=/etc/polkit-1/rules.d/50-packager-check.rules
 report() { echo "packager-check: $*" > /dev/ttyS0; }
 fail() {
   report "FAIL $*"
-  journalctl -b -u packager.service -u kestrel-greeter.service -u polkit.service --no-pager -n 40 > /dev/ttyS0
+  journalctl -b -u packager.service -u luft-greeter.service -u polkit.service --no-pager -n 40 > /dev/ttyS0
   systemctl poweroff --no-block
   exit 1
 }
 pass() { report "PASS $*"; }
 
 developer_tools() {
-  systemctl stop kestrel-greeter.service
+  systemctl stop luft-greeter.service
   install -Dm644 /dev/stdin "$CONFIG" <<< "{\"developerTools\": $1}"
 }
 

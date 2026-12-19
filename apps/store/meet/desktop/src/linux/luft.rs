@@ -19,7 +19,7 @@ impl Page {
     fn uri(self) -> &'static str {
         match self {
             Page::Space => "disks-luft:",
-            Page::Updates => "kestrel-settings:system",
+            Page::Updates => "luft-settings:system",
         }
     }
 }

@@ -1,0 +1,11 @@
+[Unit]
+Description=Kestrel session
+BindsTo=graphical-session.target
+PropagatesStopTo=graphical-session.target
+Before=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target
+Requires=luft-session-manager.service
+BindsTo=kestrel.service
+After=kestrel.service
+Wants=luft-settings.service luft-search.service

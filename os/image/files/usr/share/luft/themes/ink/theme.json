@@ -8,7 +8,7 @@
       "picture-uri": "file:///usr/share/backgrounds/luft/Luft/Ink.jpg",
       "picture-uri-dark": "file:///usr/share/backgrounds/luft/Luft/Ink.jpg"
     },
-    "com.lantharos.kestrel": {
+    "com.lantharos.luft": {
       "accent": "custom",
       "accent-color": "#e0a458",
       "pure-black": true,
@@ -18,7 +18,7 @@
       "taskbar-size": 48,
       "lock-screen-material": "clear"
     },
-    "com.lantharos.kestrel.glass": {
+    "com.lantharos.luft.glass": {
       "material": "rina"
     }
   }

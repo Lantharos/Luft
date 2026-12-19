@@ -5,10 +5,10 @@
 
 :root {
 	color-scheme: dark;
-	--ink: var(--kestrel-dark-on-surface, #f3f3ef);
-	--app-bg: var(--kestrel-dark-surface-dim, #111110);
-	--content: var(--kestrel-dark-surface-container, #1e1e1c);
-	--raised: var(--kestrel-dark-surface-container, #1e1e1c);
+	--ink: var(--luft-dark-on-surface, #f3f3ef);
+	--app-bg: var(--luft-dark-surface-dim, #111110);
+	--content: var(--luft-dark-surface-container, #1e1e1c);
+	--raised: var(--luft-dark-surface-container, #1e1e1c);
 	--surface: color-mix(in oklab, var(--ink) 4%, transparent);
 	--surface-hover: color-mix(in oklab, var(--ink) 6.5%, transparent);
 	--group: color-mix(in oklab, var(--ink) 4.5%, transparent);
@@ -18,8 +18,8 @@
 	--control-edge: var(--hairline);
 	--control-focus: var(--accent);
 	--control-outline: transparent;
-	--popover: var(--kestrel-dark-surface-container-high, #252522);
-	--sidebar-solid: var(--kestrel-dark-surface-dim, #111110);
+	--popover: var(--luft-dark-surface-container-high, #252522);
+	--sidebar-solid: var(--luft-dark-surface-dim, #111110);
 	--sidebar-active: color-mix(in oklab, var(--ink) 9%, transparent);
 	--sidebar-active-text: var(--text);
 	--sidebar-active-shadow: none;
@@ -28,20 +28,20 @@
 	--sidebar-text-muted: var(--text-muted);
 	--sidebar-control: color-mix(in oklab, var(--ink) 6%, transparent);
 	--sidebar-control-hover: color-mix(in oklab, var(--ink) 8.5%, transparent);
-	--sidebar-glass: color-mix(in oklab, var(--kestrel-dark-surface, #121211) 52%, transparent);
+	--sidebar-glass: color-mix(in oklab, var(--luft-dark-surface, #121211) 52%, transparent);
 	--text: var(--ink);
-	--text-soft: var(--kestrel-dark-on-surface-variant, #c9c9c3);
-	--text-muted: var(--kestrel-dark-outline, #8f8f88);
+	--text-soft: var(--luft-dark-on-surface-variant, #c9c9c3);
+	--text-muted: var(--luft-dark-outline, #8f8f88);
 	--text-quiet: color-mix(in oklab, var(--text-soft) 55%, var(--text-muted));
-	--text-inverse: var(--kestrel-dark-inverse-on-surface, #181817);
-	--accent: var(--kestrel-dark-primary, #f3f3ef);
-	--accent-text: var(--kestrel-dark-on-primary, #181817);
+	--text-inverse: var(--luft-dark-inverse-on-surface, #181817);
+	--accent: var(--luft-dark-primary, #f3f3ef);
+	--accent-text: var(--luft-dark-on-primary, #181817);
 	--accent-hover: color-mix(in oklab, var(--accent) 86%, var(--ink));
 	--accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
 	--accent-line: color-mix(in oklab, var(--accent) 62%, transparent);
-	--secondary: var(--kestrel-dark-secondary, #b5afa2);
-	--tertiary: var(--kestrel-dark-tertiary, #9fb7b5);
-	--danger: var(--kestrel-dark-error, #e0aaaa);
+	--secondary: var(--luft-dark-secondary, #b5afa2);
+	--tertiary: var(--luft-dark-tertiary, #9fb7b5);
+	--danger: var(--luft-dark-error, #e0aaaa);
 	--success: #a6c9a8;
 	--hairline: color-mix(in oklab, var(--ink) 7%, transparent);
 	--shadow-soft: rgba(0, 0, 0, 0.32);
@@ -73,32 +73,32 @@
 
 :root[data-scheme='light'] {
 	color-scheme: light;
-	--ink: var(--kestrel-light-on-surface, #1b1b19);
-	--app-bg: var(--kestrel-light-surface-container, #f3f3f0);
-	--content: var(--kestrel-light-surface, #fbfbf9);
-	--raised: var(--kestrel-light-surface-container-lowest, #ffffff);
+	--ink: var(--luft-light-on-surface, #1b1b19);
+	--app-bg: var(--luft-light-surface-container, #f3f3f0);
+	--content: var(--luft-light-surface, #fbfbf9);
+	--raised: var(--luft-light-surface-container-lowest, #ffffff);
 	--surface: color-mix(in oklab, var(--ink) 4%, transparent);
 	--surface-hover: color-mix(in oklab, var(--ink) 6.5%, transparent);
-	--group: var(--kestrel-light-surface-container-low, #f5f5f2);
+	--group: var(--luft-light-surface-container-low, #f5f5f2);
 	--raised-edge: rgba(255, 255, 255, 0.9);
 	--sheet-shadow: rgba(27, 27, 25, 0.1);
-	--control: var(--kestrel-light-surface-container-high, #ebebe7);
-	--control-hover: var(--kestrel-light-surface-container-highest, #e1e1dc);
-	--popover: var(--kestrel-light-surface-container-lowest, #ffffff);
-	--sidebar-solid: var(--kestrel-light-surface-container-high, #ebebe7);
+	--control: var(--luft-light-surface-container-high, #ebebe7);
+	--control-hover: var(--luft-light-surface-container-highest, #e1e1dc);
+	--popover: var(--luft-light-surface-container-lowest, #ffffff);
+	--sidebar-solid: var(--luft-light-surface-container-high, #ebebe7);
 	--sidebar-active: color-mix(in oklab, var(--ink) 8%, transparent);
 	--sidebar-control: color-mix(in oklab, var(--ink) 5%, transparent);
 	--sidebar-control-hover: color-mix(in oklab, var(--ink) 8%, transparent);
-	--sidebar-glass: color-mix(in oklab, var(--kestrel-light-surface, #f6f6f3) 66%, transparent);
+	--sidebar-glass: color-mix(in oklab, var(--luft-light-surface, #f6f6f3) 66%, transparent);
 	--text: var(--ink);
-	--text-soft: var(--kestrel-light-on-surface-variant, #3e3e3a);
-	--text-muted: var(--kestrel-light-outline, #75756e);
-	--text-inverse: var(--kestrel-light-inverse-on-surface, #f7f7f4);
-	--accent: var(--kestrel-light-primary, #1b1b19);
-	--accent-text: var(--kestrel-light-on-primary, #f7f7f4);
-	--secondary: var(--kestrel-light-secondary, #6b665a);
-	--tertiary: var(--kestrel-light-tertiary, #4f6866);
-	--danger: var(--kestrel-light-error, #b4413c);
+	--text-soft: var(--luft-light-on-surface-variant, #3e3e3a);
+	--text-muted: var(--luft-light-outline, #75756e);
+	--text-inverse: var(--luft-light-inverse-on-surface, #f7f7f4);
+	--accent: var(--luft-light-primary, #1b1b19);
+	--accent-text: var(--luft-light-on-primary, #f7f7f4);
+	--secondary: var(--luft-light-secondary, #6b665a);
+	--tertiary: var(--luft-light-tertiary, #4f6866);
+	--danger: var(--luft-light-error, #b4413c);
 	--success: #3f7a4a;
 	--hairline: color-mix(in oklab, var(--ink) 8%, transparent);
 	--shadow-soft: rgba(27, 27, 25, 0.14);
@@ -106,9 +106,9 @@
 }
 
 :root[data-backdrop='rina']:not([data-black]):not([data-scheme='light']) {
-	--sidebar-glass: color-mix(in oklab, var(--kestrel-dark-surface, #121211) 18%, transparent);
+	--sidebar-glass: color-mix(in oklab, var(--luft-dark-surface, #121211) 18%, transparent);
 }
 
 :root[data-backdrop='rina'][data-scheme='light'] {
-	--sidebar-glass: color-mix(in oklab, var(--kestrel-light-surface, #f6f6f3) 23%, transparent);
+	--sidebar-glass: color-mix(in oklab, var(--luft-light-surface, #f6f6f3) 23%, transparent);
 }

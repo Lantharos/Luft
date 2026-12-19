@@ -8,7 +8,7 @@
       "picture-uri": "file:///usr/share/backgrounds/luft/Landscapes/Altitude.jpg",
       "picture-uri-dark": "file:///usr/share/backgrounds/luft/Landscapes/Altitude.jpg"
     },
-    "com.lantharos.kestrel": {
+    "com.lantharos.luft": {
       "wallpaper-shuffle": "/usr/share/backgrounds/luft/Landscapes",
       "rounded-window-corners": true,
       "accent": "wallpaper",
@@ -17,7 +17,7 @@
       "taskbar-look": "glass",
       "taskbar-size": 52
     },
-    "com.lantharos.kestrel.glass": {
+    "com.lantharos.luft.glass": {
       "material": "maris"
     }
   }

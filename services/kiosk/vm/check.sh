@@ -45,7 +45,7 @@ denied() {
   grep -qiE 'not authorized|authentication|allowed' <<< "$answer" || { say "answered: $answer"; return 1; }
 }
 greeter_config() {
-  /usr/libexec/kestrel-greeter-service --write-greetd-config "$config" && cat "$config"
+  /usr/libexec/luft-greeter-service --write-greetd-config "$config" && cat "$config"
 }
 signs_in_kiosk() { greeter_config | grep -q '^user = "kiosk"$'; }
 greetd_run() { systemctl show greetd.service -p InvocationID --value; }

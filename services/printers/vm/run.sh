@@ -8,11 +8,11 @@ source "$luft/os/vm/check.sh" "${LUFT_PRINTERS_VM:-$(dirname "$here")/target/vm}
 base="${LUFT_IMAGE:-localhost/luft:45}"
 image_name="${LUFT_IMAGE_NAME:-localhost/luft}"
 serial="$vm/serial.log"
-settings="${KESTREL_SETTINGS:-$luft/target/release/kestrel-settings}"
+settings="${KESTREL_SETTINGS:-$luft/target/release/luft-settings}"
 
 start_stage
 stage_part services
-place 755 "$settings" /usr/libexec/kestrel-settings
+place 755 "$settings" /usr/libexec/luft-settings
 place 755 "$here/check.sh" /usr/libexec/printers-check
 place 755 "$here/session.sh" /usr/libexec/printers-check-session
 place 755 "$here/gadget.py" /usr/libexec/printers-check-gadget

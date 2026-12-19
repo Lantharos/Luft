@@ -12,7 +12,9 @@ const INSTALLED_LUFT_APPS: &str = "/usr/lib/sabine/com.lantharos.";
 
 fn is_luft_app(app: &gio::AppInfo) -> bool {
     app.id().is_some_and(|id| id.starts_with(LUFT_APP))
-        || glib::find_program_in_path(app.executable())
+        || app
+            .executable()
+            .and_then(glib::find_program_in_path)
             .and_then(|program| std::fs::canonicalize(program).ok())
             .is_some_and(|program| program.starts_with(INSTALLED_LUFT_APPS))
 }

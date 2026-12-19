@@ -50,7 +50,8 @@ impl App {
                     || info.commandline().is_some()
                         && info
                             .executable()
-                            .file_name()
+                            .as_deref()
+                            .and_then(|path| path.file_name())
                             .is_some_and(|name| name == program)
             })
             .and_then(|info| Self::from_info(&info))

@@ -18,7 +18,6 @@ luft-app = { workspace = true, features = ["apps"] }
 luft-policy.workspace = true
 sabine.workspace = true
 serde.workspace = true
-serde_json.workspace = true
 specta.workspace = true
 tokio = { workspace = true, features = ["fs", "process"] }
 x25519-dalek.workspace = true

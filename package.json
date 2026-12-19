@@ -1,6 +1,6 @@
 {
 	"name": "luft",
 	"private": true,
-	"packageManager": "bun@1.4.4",
+	"packageManager": "bun@1.5.0",
 	"workspaces": ["apps/icons", "apps/store/*", "apps/system/*", "extensions", "packages/extension-api", "packages/i18n", "packages/symbols", "packages/system/recovery-key", "packages/web/*", "web/*"]
 }

@@ -179,9 +179,22 @@ base_version() {
   podman run --rm --network none "$base" rpm -q --qf '%{VERSION}-%{RELEASE}' "$1"
 }
 
-repo_version() {
+upstream_versions() {
   pull_base
-  podman run --rm "$base" dnf repoquery --quiet --latest-limit 1 --arch "$(uname -m)" --qf '%{VERSION}-%{RELEASE}' "$1"
+  local name version portal="" virgl="" qemu=""
+  while IFS='=' read -r name version; do
+    case "$name" in
+      xdg-desktop-portal) portal="$version" ;;
+      virglrenderer) virgl="$version" ;;
+      qemu) qemu="$version" ;;
+    esac
+  done < <(podman run --rm "$base" dnf repoquery --quiet --latest-limit 1 --arch "$(uname -m)" \
+    --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' xdg-desktop-portal virglrenderer qemu)
+  [[ -n "$portal" && -n "$virgl" && -n "$qemu" ]] || {
+    echo "Failed to resolve upstream versions (portal=$portal virgl=$virgl qemu=$qemu)" >&2
+    return 1
+  }
+  echo "PORTAL=$portal VIRGL=$virgl QEMU=$qemu"
 }
 
 bootc_version() {
@@ -195,7 +208,7 @@ app_folder() {
 part_target() {
   case "$1" in
     app-*) echo "app APP=${1#app-}" ;;
-    upstream) echo "upstream BOOTC=$(bootc_version) PORTAL=$(repo_version xdg-desktop-portal) VIRGL=$(repo_version virglrenderer) QEMU=$(repo_version qemu)" ;;
+    upstream) echo "upstream BOOTC=$(bootc_version) $(upstream_versions)" ;;
     runtime) echo "runtime CEF=$cef" ;;
     store) echo "store STORE=$(store_versions)" ;;
     assets) echo "assets MDS=$fido_metadata" ;;
@@ -524,17 +537,28 @@ build_images() {
   build_system luft-kernel "$image_name-kernel:$FEDORA" --build-arg "SYSTEM=$system"
   build_system luft-split "$system" --build-arg "SYSTEM=$system"
   rechunk "$system"
+  local pids=() failed=0 pid
   for variant; do
     case "$variant" in
-      luft) "$image/seal.sh" "$system" "$image_name:$FEDORA" ;;
+      luft)
+        "$image/seal.sh" "$system" "$image_name:$FEDORA" &
+        pids+=($!)
+        ;;
       luft-nvidia)
-        driver="$(nvidia_driver)"
-        build_system luft-nvidia "$system-nvidia" --build-arg "SYSTEM=$(podman image inspect --format '{{.Id}}' "$system")" \
-          --build-arg "NVIDIA_DRIVER=$driver"
-        "$image/seal.sh" "$system-nvidia" "$image_name:$FEDORA-nvidia"
+        (
+          driver="$(nvidia_driver)"
+          build_system luft-nvidia "$system-nvidia" --build-arg "SYSTEM=$(podman image inspect --format '{{.Id}}' "$system")" \
+            --build-arg "NVIDIA_DRIVER=$driver"
+          "$image/seal.sh" "$system-nvidia" "$image_name:$FEDORA-nvidia"
+        ) &
+        pids+=($!)
         ;;
     esac
   done
+  for pid in "${pids[@]}"; do
+    wait "$pid" || failed=1
+  done
+  ((failed == 0))
 }
 
 stage_part() {

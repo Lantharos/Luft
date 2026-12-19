@@ -89,7 +89,6 @@ jobs:
       parts: ${{ steps.parts.outputs.parts }}
       signed: ${{ steps.parts.outputs.signed }}
       system-apps: ${{ steps.parts.outputs.system-apps }}
-      system-apps-key: ${{ steps.parts.outputs.system-apps-key }}
       keys: ${{ steps.parts.outputs.keys }}
       sabine: ${{ steps.store.outputs.sabine }}
       apps: ${{ steps.store.outputs.apps }}
@@ -154,13 +153,18 @@ jobs:
           }
           missing="$(rows)"
           apps="$(jq '[.[] | select(.name | startswith("app-"))]' <<<"$missing")"
+          shards="$(jq -c '
+            [range(0; ([length, 4] | min)) as $i |
+              [to_entries[] | select(.key % 4 == $i) | .value] |
+              {index: ($i + 1), parts: (map(.name) | join(" ")), key: (map(.key) | join("-"))}
+            ]
+          ' <<<"$apps")"
           {
             echo "base=$LUFT_BASE"
             echo "store=$LUFT_STORE"
             echo "parts=$(jq -c '[.[] | select(.signing == "unsigned" and .name != "store" and (.name | startswith("app-") | not)) | .name]' <<<"$missing")"
             echo "signed=$(jq -c '[.[] | select(.signing == "signed") | .name]' <<<"$missing")"
-            echo "system-apps=$(jq -r 'map(.name) | join(" ")' <<<"$apps")"
-            echo "system-apps-key=$(jq -r 'map(.key) | join(" ")' <<<"$apps" | sha256sum | cut -c1-32)"
+            echo "system-apps=$shards"
             echo "keys=$(jq -c 'map({(.name): .key}) | add // {}' <<<"$missing")"
           } >> "$GITHUB_OUTPUT"
 
@@ -260,11 +264,11 @@ jobs:
       matrix:
         extension: ${{ fromJSON(needs.plan.outputs.extensions) }}
     runs-on: ${{ matrix.extension.runner }}
-    container: registry.fedoraproject.org/fedora:45
+    container: ${{ matrix.extension.runner == 'ubuntu-26.04' && 'ghcr.io/lantharos/luft-ci:latest' || 'registry.fedoraproject.org/fedora:45' }}
     timeout-minutes: 30
     steps:
       - name: Install what packing needs
-        run: dnf install --assumeyes --setopt=install_weak_deps=False git-core tar unzip zstd
+        run: command -v zstd >/dev/null || dnf install --assumeyes --setopt=install_weak_deps=False git-core tar unzip zstd
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -281,9 +285,11 @@ jobs:
       - name: Install Rust for a native helper
         if: hashFiles(format('{0}/helper/Cargo.toml', matrix.extension.folder)) != ''
         run: |
-          dnf install --assumeyes --setopt=install_weak_deps=False gcc rustup
-          rustup-init -y --profile minimal
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          if ! command -v cargo >/dev/null; then
+            dnf install --assumeyes --setopt=install_weak_deps=False gcc rustup
+            rustup-init -y --profile minimal
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          fi
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         if: hashFiles(format('{0}/helper/Cargo.toml', matrix.extension.folder)) != ''
@@ -307,37 +313,9 @@ jobs:
           path: dist
           if-no-files-found: error
 
-  store-publisher:
-    name: Schelf for publishing
-    needs: plan
-    if: needs.plan.outputs.publish != '' && needs.plan.outputs.publish != '[]'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Update Rust
-        run: rustup update stable && rustup default stable
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          shared-key: publisher
-          save-if: ${{ github.ref_type != 'tag' }}
-
-      - name: Build schelf
-        run: |
-          cargo build --release --locked --package schelf-cli
-          install -D --mode 755 target/release/schelf-cli publisher/schelf
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: publisher
-          path: publisher
-          if-no-files-found: error
-
   store-publish:
     name: Publish (${{ matrix.item.name }} ${{ matrix.item.version }})
-    needs: [plan, store-publisher, store-apps, store-tools, store-extensions]
+    needs: [plan, store-apps, store-tools, store-extensions]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.publish != '[]' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -359,12 +337,16 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: publisher
-          path: publisher
-
-      - run: chmod +x publisher/schelf
+      - name: Download schelf
+        run: |
+          read -r url sha256 < <(
+            curl -sf https://dl.schelf.store/index/v1/tools/lantharos/schelf.json |
+              jq -r '.releases[0].files[] | select(.url | endswith("/schelf-linux-x86_64")) | "\(.url) \(.sha256)"'
+          )
+          mkdir -p publisher
+          curl -fsSL "$url" -o publisher/schelf
+          echo "$sha256  publisher/schelf" | sha256sum -c -
+          chmod +x publisher/schelf
 
       - uses: Lantharos/Store/publish@80350d33fa0a57ffa0b7d36cda3ccdb619dff370 # v1
         with:
@@ -399,7 +381,7 @@ jobs:
         run: os/image/build.sh builder --cache-from "$CACHE" --cache-to "$CACHE"
 
       - name: Prepare Sabine when runtime or apps are missing
-        if: needs.plan.outputs.system-apps != '' || contains(fromJSON(needs.plan.outputs.parts), 'runtime')
+        if: needs.plan.outputs.system-apps != '[]' || contains(fromJSON(needs.plan.outputs.parts), 'runtime')
         run: os/image/build.sh sabine --cache-from "$CACHE" --cache-to "$CACHE"
 
   store-part:
@@ -470,19 +452,24 @@ jobs:
       - uses: ./.github/actions/build-part
         with:
           parts: ${{ matrix.part }}
-          cache: ${{ matrix.part }}
+          cache: ${{ contains(fromJSON('["desktop-stack","desktop","services","assets","upstream"]'), matrix.part) && matrix.part || '' }}
           key: ${{ fromJSON(needs.plan.outputs.keys)[matrix.part] }}
+          cargo: ${{ contains(fromJSON('["desktop-stack","desktop","services","assets"]'), matrix.part) && 'true' || 'false' }}
 
   system-apps:
-    name: System apps
+    name: System apps (${{ matrix.shard.index }})
     needs: [plan, builder]
-    if: needs.plan.outputs.system-apps != ''
+    if: needs.plan.outputs.system-apps != '[]'
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     permissions:
       contents: read
       packages: write
       id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.system-apps) }}
     env:
       LUFT_BASE: ${{ needs.plan.outputs.base }}
       LUFT_STORE: ${{ needs.plan.outputs.store }}
@@ -493,9 +480,10 @@ jobs:
 
       - uses: ./.github/actions/build-part
         with:
-          parts: ${{ needs.plan.outputs.system-apps }}
-          cache: apps
-          key: ${{ needs.plan.outputs.system-apps-key }}
+          parts: ${{ matrix.shard.parts }}
+          cache: apps-${{ matrix.shard.index }}
+          key: ${{ matrix.shard.key }}
+          cargo: "true"
 
   signed-parts:
     name: Signed part
@@ -528,8 +516,9 @@ jobs:
       - uses: ./.github/actions/build-part
         with:
           parts: ${{ matrix.part }}
-          cache: ${{ matrix.part }}
+          cache: ${{ matrix.part == 'boot' && 'boot' || '' }}
           key: ${{ fromJSON(needs.plan.outputs.keys)[matrix.part] }}
+          cargo: ${{ matrix.part == 'boot' && 'true' || 'false' }}
 
       - name: Forget the signing keys
         if: always()
@@ -610,13 +599,22 @@ jobs:
           printf '%s\n' "$COSIGN_PRIVATE_KEY" > "$key/earlier-private"
           printf '%s' "$COSIGN_PASSWORD" > "$key/earlier-password"
           install -Dm644 -t ~/.config/containers/registries.d os/image/files/etc/containers/registries.d/luft.yaml
+          pids=()
           for suffix in "" -nvidia; do
-            podman push --sign-by-sigstore-private-key "$key/private" --sign-passphrase-file "$key/password" \
-              --digestfile "$key/digest" "localhost/luft:$FEDORA$suffix" "$IMAGE:$VERSION$suffix"
-            skopeo copy --retry-times 3 --preserve-digests --sign-by-sigstore-private-key "$key/earlier-private" \
-              --sign-passphrase-file "$key/earlier-password" "docker://$IMAGE@$(<"$key/digest")" "docker://$IMAGE:$VERSION$suffix"
-            cosign sign --yes "$IMAGE@$(<"$key/digest")"
+            (
+              podman push --sign-by-sigstore-private-key "$key/private" --sign-passphrase-file "$key/password" \
+                --digestfile "$key/digest$suffix" "localhost/luft:$FEDORA$suffix" "$IMAGE:$VERSION$suffix"
+              skopeo copy --retry-times 3 --preserve-digests --sign-by-sigstore-private-key "$key/earlier-private" \
+                --sign-passphrase-file "$key/earlier-password" "docker://$IMAGE@$(<"$key/digest$suffix")" "docker://$IMAGE:$VERSION$suffix"
+              cosign sign --yes "$IMAGE@$(<"$key/digest$suffix")"
+            ) &
+            pids+=($!)
           done
+          failed=0
+          for pid in "${pids[@]}"; do
+            wait "$pid" || failed=1
+          done
+          ((failed == 0))
 
   gate:
     name: Boot test (${{ matrix.variant.name }})

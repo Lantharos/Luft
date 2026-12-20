@@ -53,6 +53,7 @@ fn describe(window: &Window) -> serde_json::Value {
         "id": window.id, "app": window.app, "name": window.name, "title": window.title,
         "width": window.width, "height": window.height, "scale": window.scale,
         "focused": window.focused, "access": window.access, "handle": window.handle,
+        "independent": window.independent, "paused": window.paused,
     })
 }
 

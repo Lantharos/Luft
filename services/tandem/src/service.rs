@@ -100,6 +100,8 @@ pub struct Window {
     pub height: u32,
     pub scale: f64,
     pub focused: bool,
+    pub independent: bool,
+    pub paused: bool,
     pub access: String,
     pub handle: String,
 }
@@ -128,6 +130,8 @@ impl TryFrom<HashMap<String, OwnedVariant>> for Window {
             height: field(&fields, "height")?,
             scale: field(&fields, "scale")?,
             focused: field(&fields, "focused")?,
+            independent: field(&fields, "independent")?,
+            paused: field(&fields, "paused")?,
             access: field(&fields, "access")?,
             handle: field(&fields, "handle")?,
         })

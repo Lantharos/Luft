@@ -74,7 +74,9 @@ Open the PNG named by `observe` to check the result. Its JSON includes window di
 
 Use `tandem list "$h" --json` to choose a specific window by its `target`. Coordinates are pixels in the window picture. `--size 1920x1200:302x189mm` sets the workspace resolution and physical size. Each launch gets separate runtime and cache directories by default. Use `--shared` to share profiles and running instances.
 
-A bare window ID and `run --here` address your desktop and require [separate permission](/system/security/#tandem). Pictures can include covered windows. `focus` brings a window forward. Input also brings the target forward and uses that display’s seat. Take turns when using the same display.
+A bare window ID and `run --here` address your desktop and require [separate permission](/system/security/#tandem). Tandem can capture and operate covered windows without raising them. Use `focus` to bring one forward explicitly.
+
+In `tandem list --json`, `independent` means the window’s Wayland client has a pointer and keyboard on the agent seat. Otherwise, a strip above the window shows when the agent is using the client’s ordinary input devices. Press **F8** to take control, or click, scroll or type in that client. The command stops and `paused` becomes true. Press **F8** again to allow new commands. Interrupted commands do not restart.
 
 Run `tandem mcp` as a local stdio server to give an agent the same tools. Its observe tool returns the PNG directly. Use `luft skills enable tandem` for the visual testing guide. Only connect a harness you trust. An agent that can run commands can already access your files and services.
 

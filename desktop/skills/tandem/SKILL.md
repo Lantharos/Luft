@@ -18,4 +18,6 @@ Read `pointed` as the user’s last selection [x, y, width, height]. Use `tandem
 
 Use coordinates in screenshot pixels. Use `tandem move` to check hover, `tandem key "$h" tab` to check keyboard focus and `tandem capture "$h"` to verify the result. Reobserve after navigation or opening a menu. Try a second launch with `--size 800x600` for narrow layouts. Window metadata alone cannot verify appearance.
 
+Input can reach a covered window. Use `tandem focus` only when the user wants the window brought forward. If the user takes control or `paused` is true, stop issuing commands to that window. Wait for the user to resume it. Never send the takeover shortcut or target the outer workspace.
+
 Stop each program you started with `tandem stop "$h"` when finished. Use an existing window only when the task calls for it. Respect declined requests and leave authentication to the user.

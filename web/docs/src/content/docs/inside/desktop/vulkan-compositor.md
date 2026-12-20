@@ -301,7 +301,13 @@ It streams the picture from `kestrel-screencast` into GStreamer, trying the same
 
 ### Tandem
 
-Roof serves `com.lantharos.Roof.Tandem` at `/com/lantharos/Roof/Tandem` for the [Tandem command](/inside/desktop/kestrel/#tandem). The desktop service checks the caller’s process and systemd unit. Guard prompts separately for private workspaces, desktop viewing and desktop control. The taskbar and Settings list active permissions through `com.lantharos.Roof.Sharing`. Kestrel draws a glow around each display while desktop viewing or control is allowed. Kestrel draws the blue Tandem pointer separately from your own, so each keeps its position when the other moves. On a shared Wayland seat, applications still have one hover target and one keyboard focus.
+Roof serves `com.lantharos.Roof.Tandem` at `/com/lantharos/Roof/Tandem` for the [Tandem command](/inside/desktop/kestrel/#tandem). The desktop service checks the caller’s process and systemd unit. Guard prompts separately for private workspaces, desktop viewing and desktop control. The taskbar and Settings list active permissions through `com.lantharos.Roof.Sharing`. Kestrel draws a glow around each display while desktop viewing or control is allowed. Kestrel draws the blue Tandem pointer separately from your own, so each keeps its position when the other moves.
+
+Kestrel advertises `seat0` and `seat-agent` at startup. It checks the Wayland connection that owns the target window for a pointer and keyboard on `seat-agent`. The agent has its own pointer focus, keyboard focus and modifier state. How an app handles simultaneous input depends on its toolkit.
+
+For single-seat clients Kestrel routes agent input to that client’s `seat0` devices. Other connections retain their focus. Windows on one connection share input, so a strip above the target shows how to interrupt the agent. **F8** ends its active input connections for that window and blocks further input until resumed. Taking over by clicking, scrolling or typing in the same client has the same effect.
+
+Pointer input is hit-tested against the target window’s surfaces. Kestrel draws the pointer and strip in the window’s stacking order and continues sending frame callbacks while the target is covered. A private workspace runs its own Kestrel instance. Address the app inside it directly. Its outer window rejects Tandem input.
 
 Each private launch starts a nested Kestrel and a private bus. Kestrel places its window on a new workspace without switching to it. The nested service checks its owner and asks the desktop service to validate access on each operation. Locking the session or opening a system prompt blocks access. The organization’s screenshot policy applies to pictures and inspection. Stopping a launch ends its scope.
 

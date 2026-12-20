@@ -5,7 +5,7 @@ use luft_policy::Policy;
 
 const SCREENSAVER: &str = "org/gnome/desktop/screensaver";
 const SESSION: &str = "org/gnome/desktop/session";
-const POST: &str = "com/lantharos/kestrel/post";
+const POST: &str = "com/lantharos/luft/post";
 const BACKGROUND: &str = "org/gnome/desktop/background";
 const DATETIME: &str = "org/gnome/desktop/datetime";
 
@@ -131,7 +131,7 @@ mod tests {
         });
         assert_eq!(
             keyfile(&locked),
-            "[com/lantharos/kestrel/post]\nvisibility='no-one'\n\n[org/gnome/desktop/background]\npicture-uri='file:///usr/share/backgrounds/Acme\\'s.jpg'\npicture-uri-dark='file:///usr/share/backgrounds/Acme\\'s.jpg'\n\n[org/gnome/desktop/screensaver]\nlock-enabled=true\n\n[org/gnome/desktop/session]\nidle-delay=uint32 300\n\n"
+            "[com/lantharos/luft/post]\nvisibility='no-one'\n\n[org/gnome/desktop/background]\npicture-uri='file:///usr/share/backgrounds/Acme\\'s.jpg'\npicture-uri-dark='file:///usr/share/backgrounds/Acme\\'s.jpg'\n\n[org/gnome/desktop/screensaver]\nlock-enabled=true\n\n[org/gnome/desktop/session]\nidle-delay=uint32 300\n\n"
         );
         assert_eq!(
             locks(&locked),

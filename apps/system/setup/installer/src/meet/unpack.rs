@@ -172,7 +172,7 @@ fn wallpaper(opened: &mut Opened, home: &Path, user: &str) -> Result<()> {
     write(
         &keyfiles.join("windows"),
         &format!(
-            "[org/gnome/desktop/background]\npicture-uri='{uri}'\npicture-uri-dark='{uri}'\n\n[org/gnome/desktop/screensaver]\npicture-uri='{uri}'\n\n[com/lantharos/kestrel]\nwallpaper-focus=(0.5, 0.5)\nwallpaper-focus-dark=(0.5, 0.5)\n"
+            "[org/gnome/desktop/background]\npicture-uri='{uri}'\npicture-uri-dark='{uri}'\n\n[org/gnome/desktop/screensaver]\npicture-uri='{uri}'\n\n[com/lantharos/luft]\nwallpaper-focus=(0.5, 0.5)\nwallpaper-focus-dark=(0.5, 0.5)\n"
         ),
     )?;
     let compiled = Tool::new("dconf")

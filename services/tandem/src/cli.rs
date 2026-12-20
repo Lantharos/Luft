@@ -94,12 +94,23 @@ pub enum Action {
     /// Show a message beside the agent pointer
     Say { window: Target, text: String },
     /// Show a short message on the main screen, even from another workspace
-    Caption { text: String },
+    Caption {
+        text: String,
+        /// Attach to a window instead of the desktop
+        #[arg(long)]
+        window: Option<Target>,
+        /// Place above the window, or just inside when there is no room
+        #[arg(long, requires = "window", conflicts_with = "at")]
+        above: bool,
+        /// Top left in desktop logical coordinates or window screenshot pixels
+        #[arg(long,num_args=2,value_names=["X","Y"],allow_negative_numbers=true)]
+        at: Vec<i32>,
+    },
     /// Remove the annotation
     Clear { window: Target },
-    /// Read Adler labels and controls without saving an image
+    /// Read accessible controls or capture the window when no tree is available
     Inspect { window: Target },
-    /// Click the current centre of an Adler control by ID
+    /// Click the current centre of an accessible control by ID
     Activate { window: Target, id: String },
     /// List windows, top-most first, with what you may do with each
     List {

@@ -50,7 +50,7 @@ fn tools() -> Vec<Tool> {
         ),
         tool(
             "inspect",
-            "Read available Adler controls and labels. Use observe for visual verification.",
+            "Read accessible controls and labels, or return an image when the tree is unavailable.",
             window.clone(),
             &["window"],
         ),
@@ -62,7 +62,7 @@ fn tools() -> Vec<Tool> {
         ),
         tool(
             "interact",
-            "Pass separate arguments for focus WINDOW, handoff WINDOW, return WINDOW, mark WINDOW X Y WIDTH HEIGHT, circle or arrow WINDOW X Y TO_X TO_Y, stroke WINDOW X Y ..., label WINDOW X Y TEXT, say WINDOW TEXT, caption TEXT (main screen), clear WINDOW, activate WINDOW ID, click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
+            "Pass separate arguments for focus WINDOW, handoff WINDOW, return WINDOW, mark WINDOW X Y WIDTH HEIGHT, circle or arrow WINDOW X Y TO_X TO_Y, stroke WINDOW X Y ..., label WINDOW X Y TEXT, say WINDOW TEXT, caption TEXT [--window WINDOW] [--above | --at X Y] (desktop logical coordinates or window pixels), clear WINDOW, activate WINDOW ID, click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
             json!({"args":args}),
             &["args"],
         ),
@@ -83,22 +83,20 @@ fn required<'a>(args: &'a Value, key: &str) -> Result<&'a str, Failure> {
 
 async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
     match name {
-        "inspect" => {
+        "inspect" | "observe" => {
             let target = required(&args, "window")?
                 .parse::<Target>()
                 .map_err(Failure)?;
-            Ok(vec![ContentBlock::text(
-                crate::inspect(&target).await?.to_string(),
-            )])
-        }
-        "observe" => {
-            let target = required(&args, "window")?
-                .parse::<Target>()
-                .map_err(Failure)?;
-
+            let service = connection(target.handle()).await?;
+            let window = target.resolve(&service).await?;
+            if name == "inspect"
+                && let Some(tree) = crate::inspect(&service, window.id).await?
+            {
+                return Ok(vec![ContentBlock::text(tree.to_string())]);
+            }
             let fd = memfd_create("tandem", MemfdFlags::CLOEXEC).map_err(std::io::Error::from)?;
             let mut file = File::from(fd);
-            let info = observe(&target, &file).await?;
+            let info = observe(&service, &window, &file, name == "observe").await?;
             file.rewind()?;
             let mut image = Vec::new();
             file.read_to_end(&mut image)?;

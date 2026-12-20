@@ -70,11 +70,11 @@ tandem observe "$h"
 tandem stop "$h"
 ```
 
-Open the PNG named by `observe` to check the result. Adler windows can provide labels, click targets and bounds in `nodes`, including windows already open on your desktop. `tandem inspect "$h"` reads these without taking a picture. Use `tandem activate "$h" ID` to click a control by its current ID.
+Open the PNG named by `observe` to check the result. Run `tandem inspect "$h"` for the accessible controls. Adler shares its AccessKit tree. For other apps, Tandem looks for a unique AT-SPI window with the same process and title. If no tree is available or the match is ambiguous, you get a PNG path and window details instead. `observe` always captures the window and includes available controls in `nodes`. Use `tandem activate "$h" ID` to click the current center of a clickable control.
 
 To point something out to the agent, hold **Ctrl+Shift** and drag with the right mouse button. Hold **Ctrl+Alt** and drag with the right button to draw freehand. The next observation includes the latest rectangle in `pointed` and the line’s x,y pairs in `sketch`. Both use window picture pixels.
 
-An agent can mark the window without taking focus. A drawing, a pointer message and a screen caption can appear together. Drawings last 15 seconds and messages last eight. The pointer message starts near the lower left if the pointer hasn’t moved yet. A caption appears on the main screen even when the app is on another workspace. It leaves keyboard focus alone.
+An agent can mark the window without taking focus. A drawing, a pointer message and a screen caption can appear together. Drawings last 15 seconds and messages last eight. The pointer message starts near the lower left if the pointer hasn’t moved yet. A desktop caption stays visible across workspaces and leaves keyboard focus alone. Place it with logical desktop coordinates. A window caption follows the window and takes coordinates in screenshot pixels. If there’s no room above a window, the caption moves inside.
 
 ```sh
 tandem circle "$h" 24 124 124 165
@@ -84,6 +84,9 @@ tandem label "$h" 130 80 "Add one"
 tandem move "$h" 74 144
 tandem say "$h" "Here"
 tandem caption "Ready to review"
+tandem caption "Over here" --at 85 110
+tandem caption "Counter" --window "$h" --above
+tandem caption "Press Reset" --window "$h" --at 32 186
 tandem clear "$h"
 ```
 

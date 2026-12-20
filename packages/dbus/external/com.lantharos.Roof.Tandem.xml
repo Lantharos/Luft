@@ -11,6 +11,7 @@
     </method>
     <method name="Caption">
       <arg name="text" type="s" direction="in"/>
+      <arg name="at" type="ai" direction="in"/>
     </method>
     <method name="RequestDesktop"/>
     <method name="RequestPrivate"/>

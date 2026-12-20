@@ -150,29 +150,39 @@ async fn run(
 
 async fn nodes(service: &Tandem, id: u64) -> Result<serde_json::Value, Failure> {
     let tree = service.inspect(id).await?;
-    serde_json::from_str(&tree).map_err(|e| Failure(e.to_string()))
+    let tree = serde_json::from_str::<serde_json::Value>(&tree)
+        .ok()
+        .filter(|v| v.is_array());
+    Ok(tree.unwrap_or_else(|| serde_json::json!([])))
 }
 
-async fn inspect(target: &target::Target) -> Result<serde_json::Value, Failure> {
-    let service = connection(target.handle()).await?;
-    nodes(&service, target.resolve(&service).await?.id).await
+async fn inspect(service: &Tandem, id: u64) -> Result<Option<serde_json::Value>, Failure> {
+    let tree = nodes(service, id).await?;
+    Ok(tree
+        .as_array()
+        .is_some_and(|nodes| !nodes.is_empty())
+        .then_some(tree))
 }
 
 async fn observe(
-    target: &target::Target,
+    service: &Tandem,
+    window: &Window,
     file: &std::fs::File,
+    include_tree: bool,
 ) -> Result<serde_json::Value, Failure> {
-    let service = connection(target.handle()).await?;
-    let window = target.resolve(&service).await?;
     service.capture_window(window.id, Fd::from(file)).await?;
-    let updated = windows(&service, target.handle().unwrap_or_default())
+    let updated = windows(service, &window.handle)
         .await?
         .into_iter()
         .find(|current| current.id == window.id);
-    let mut details = describe(updated.as_ref().unwrap_or(&window));
+    let mut details = describe(updated.as_ref().unwrap_or(window));
     details["sketch"] = service.sketch(window.id).await?.into();
     details["pointed"] = service.pointed(window.id).await?.into();
-    details["nodes"] = nodes(&service, window.id).await?;
+    details["nodes"] = if include_tree {
+        nodes(service, window.id).await?
+    } else {
+        serde_json::json!([])
+    };
     Ok(details)
 }
 
@@ -184,14 +194,17 @@ async fn point(at: At) -> Result<(Tandem, u64, f64, f64), Failure> {
 
 async fn dispatch(action: Action) -> Result<(), Failure> {
     match action {
-        Action::Inspect { window } => {
-            println!("{}", inspect(&window).await?);
-            Ok(())
-        }
         Action::Mcp => mcp::serve().await,
-        Action::Observe { window } => {
+        Action::Observe { ref window } | Action::Inspect { ref window } => {
+            let inspect_only = matches!(action, Action::Inspect { .. });
+            let service = connection(window.handle()).await?;
+            let window = window.resolve(&service).await?;
+            if inspect_only && let Some(tree) = inspect(&service, window.id).await? {
+                println!("{tree}");
+                return Ok(());
+            }
             let output = Output::create(None, "observe")?;
-            let result = observe(&window, &output.file).await;
+            let result = observe(&service, &window, &output.file, !inspect_only).await;
             let (path, mut info) = output.finish(result)?;
             info["image"] = path.display().to_string().into();
             println!("{info}");
@@ -313,7 +326,15 @@ async fn interact(action: Action) -> Result<(), Failure> {
         } => draw(window, "arrow", vec![x, y, to_x, to_y], "").await,
         Action::Stroke { window, points } => draw(window, "stroke", points, "").await,
         Action::Label { window, x, y, text } => draw(window, "label", vec![x, y], &text).await,
-        Action::Caption { text } => Ok(connect_session().await?.caption(&text).await?),
+        Action::Caption {
+            text,
+            window,
+            above,
+            at,
+        } => match window {
+            Some(target) => draw(target, if above { "above" } else { "inside" }, at, &text).await,
+            None => Ok(connect_session().await?.caption(&text, &at).await?),
+        },
         Action::Say { window, text } => draw(window, "say", Vec::new(), &text).await,
         Action::Mark {
             window,

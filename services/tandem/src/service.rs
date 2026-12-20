@@ -12,7 +12,7 @@ use zbus::{Connection, Fd, OwnedVariant};
     default_path = "/com/lantharos/Roof/Tandem"
 )]
 pub trait Service {
-    fn caption(&self, text: &str) -> zbus::Result<()>;
+    fn caption(&self, text: &str, at: &[i32]) -> zbus::Result<()>;
     fn request_desktop(&self) -> zbus::Result<()>;
     fn request_private(&self) -> zbus::Result<()>;
     fn list(&self, handle: &str) -> zbus::Result<Vec<HashMap<String, OwnedVariant>>>;

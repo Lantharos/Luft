@@ -45,6 +45,23 @@ Nodes move on springs:
 - **Presses:** `squeeze` presses a node in by whole pixels.
 - **Shared layout:** nodes sharing a `layoutId` slide from one place to the next.
 
+## Accessibility
+
+Adler exposes the main window’s AccessKit tree to Linux assistive technology through AT-SPI. Tandem reads the same roles, names, states and bounds through its window permission system. Text becomes a label and a view with `onClick` becomes a button named from its contents.
+
+Give icon buttons a name and describe controls whose role or state can’t be inferred from text.
+
+```tsx
+<view
+  accessibility={() => ({ role: "switch", label: "Sound", checked: sound() })}
+  onClick={() => setSound(!sound())}
+>
+  Sound
+</view>
+```
+
+Use `hidden: true` for decorative subtrees. Set `disabled` when a control is unavailable and guard the app’s input handler as well. Accessible activation invokes the click handler. Keyboard focus is reported at window level.
+
 ## Input
 
 | Prop or call | What it gets or does |

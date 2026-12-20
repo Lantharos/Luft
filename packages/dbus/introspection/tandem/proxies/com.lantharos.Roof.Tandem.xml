@@ -2,6 +2,7 @@
   <interface name="com.lantharos.Roof.Tandem">
     <method name="Caption">
       <arg type="s" direction="in"/>
+      <arg type="ai" direction="in"/>
     </method>
     <method name="RequestDesktop">
     </method>

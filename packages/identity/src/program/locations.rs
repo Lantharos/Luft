@@ -14,7 +14,7 @@ const NAMED: [&str; 17] = [
     "luft",
     "neighbor",
     "packager",
-    "peek",
+    "tandem",
     "portguard",
     "printers",
     "remoted",

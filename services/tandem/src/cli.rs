@@ -9,15 +9,15 @@ const ABOUT: &str = "See and use windows on Luft";
 
 const DETAILS: &str = "\
 How it works:
-  h=$(peek run --wait-window -- cargo run)   start a program on its own hidden display
-  peek window $h                             save a picture of it and print the PNG's path
-  peek click $h 120 40                       click where the picture shows something
-  peek type $h 'Hello'
-  peek key $h ctrl+s
-  peek key $h alt+tab --hold 2               keep alt held for 2 seconds after pressing tab
-  peek stop $h                               close it, or it closes when the program quits
+  h=$(tandem run --wait-window -- cargo run)   start a program on its own hidden display
+  tandem capture $h                          save a picture of it and print the PNG's path
+  tandem click $h 120 40                       click where the picture shows something
+  tandem type $h 'Hello'
+  tandem key $h ctrl+s
+  tandem key $h alt+tab --hold 2               keep alt held for 2 seconds after pressing tab
+  tandem stop $h                               close it, or it closes when the program quits
 
-peek run prints a handle, the only thing it writes to standard output. The program runs on a
+tandem run prints a handle, the only thing it writes to standard output. The program runs on a
 hidden display of its own, so nothing you do reaches the screen, pointer or keyboard of the person
 at the computer, and nothing asks them first. Several programs can run at once, each with its own
 handle. An app the person already has open starts a separate copy there, with its own runtime
@@ -26,22 +26,23 @@ folder, cache and profile, instead of handing over to theirs; --shared lets it u
 asking.
 
 WINDOW picks a window:
-  HANDLE       the focused, or else the newest, window of a program started with peek run
-  42           a window id that peek list shows; peek list HANDLE shows one program's windows
+  HANDLE       the focused, or else the newest, window of a program started with tandem run
+  HANDLE:ID    a specific window from tandem list HANDLE
+  42           a desktop window id from tandem list
   focused      the focused window on the person's screen
   app:ID       the top-most window of an app, such as app:org.gnome.TextEditor
   title:TEXT   the top-most window whose title contains TEXT
 
-Windows the person opened themselves need their permission: peek asks them once, or until your
+Windows the person opened themselves need their permission: tandem asks them once, or until your
 program quits, and they can take it back from the privacy menu. If they decline, asking again
 fails until your program quits. Nothing works while their screen is locked or a system prompt is
 open.
 
-X and Y are pixels of the window's picture, the PNG that peek window saves: 0 0 is its top left
+X and Y are pixels of the window's picture, the PNG that tandem capture saves: 0 0 is its top left
 corner. The picture includes the window's open menus and dialogs.";
 
 #[derive(Parser)]
-#[command(name = "peek", version, about = ABOUT, after_help = DETAILS)]
+#[command(name = "tandem", version, about = ABOUT, after_help = DETAILS)]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Action,
@@ -49,6 +50,10 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Action {
+    /// Serve Tandem tools over MCP on standard input and output
+    Mcp,
+    /// Save a screenshot and print its path and window details as JSON
+    Observe { window: Target },
     /// List windows, top-most first, with what you may do with each
     List {
         /// Only the windows of the program started as HANDLE
@@ -58,8 +63,8 @@ pub enum Action {
         json: bool,
     },
     /// Save a picture of a window as PNG and print its path
-    Window {
-        /// A handle from peek run, a window id, focused, app:ID or title:TEXT
+    Capture {
+        /// A handle from tandem run, a window id, focused, app:ID or title:TEXT
         window: Target,
         /// Where to save it (default: a new file in the temporary folder)
         #[arg(short, long)]
@@ -76,7 +81,7 @@ pub enum Action {
     /// Start a program on a hidden display and print its handle
     ///
     /// Returns once the program has started; with --wait-window, once its first window is open. The program keeps running after
-    /// peek exits, and its output goes to a log file.
+    /// tandem exits, and its output goes to a log file.
     Run {
         /// Open the program on the person's screen instead of a hidden display
         #[arg(long)]
@@ -103,7 +108,7 @@ pub enum Action {
         #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
         command: Vec<OsString>,
     },
-    /// Close a program started with peek run, and its hidden display
+    /// Close a program started with tandem run, and its hidden display
     Stop { handle: String },
     /// Click at a point of a window
     Click {
@@ -144,7 +149,7 @@ pub enum Action {
     },
     /// Type text into a window
     Type {
-        /// A handle from peek run, a window id, focused, app:ID or title:TEXT
+        /// A handle from tandem run, a window id, focused, app:ID or title:TEXT
         window: Target,
         /// The text; a newline presses enter
         text: String,
@@ -154,7 +159,7 @@ pub enum Action {
     /// Modifiers stay held while the keys after them are pressed in turn, so alt+tab+tab presses tab twice with alt held, and
     /// a combination of modifiers alone, such as super or super+alt, presses just them.
     Key {
-        /// A handle from peek run, a window id, focused, app:ID or title:TEXT
+        /// A handle from tandem run, a window id, focused, app:ID or title:TEXT
         window: Target,
         /// Keys joined by +, such as enter, ctrl+s, alt+tab+tab or super+alt
         combo: String,
@@ -166,7 +171,7 @@ pub enum Action {
 
 #[derive(clap::Args)]
 pub struct At {
-    /// A handle from peek run, a window id, focused, app:ID or title:TEXT
+    /// A handle from tandem run, a window id, focused, app:ID or title:TEXT
     pub window: Target,
     /// Pixels from the left edge of the window's picture
     pub x: f64,
@@ -213,7 +218,7 @@ fn dimensions(text: &str) -> Option<(u16, u16)> {
     Some((width.parse().ok()?, height.parse().ok()?))
 }
 
-fn parse_size(text: &str) -> Result<String, String> {
+pub(crate) fn parse_size(text: &str) -> Result<String, String> {
     let (pixels, physical) = match text.split_once(':') {
         Some((pixels, physical)) => (pixels, Some(physical)),
         None => (text, None),

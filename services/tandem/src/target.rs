@@ -9,6 +9,7 @@ pub enum Target {
     Id(u64),
     Focused,
     Handle(String),
+    Scoped(String, u64),
     App(String),
     Title(String),
 }
@@ -29,27 +30,31 @@ impl FromStr for Target {
             return Ok(Self::Id(id));
         }
         match text.split_once(':') {
+            Some((handle, id)) if is_handle(handle) => id
+                .parse()
+                .map(|id| Self::Scoped(handle.into(), id))
+                .map_err(|_| "Expected HANDLE:ID".into()),
             Some(("app", id)) if !id.is_empty() => Ok(Self::App(id.into())),
             Some(("title", title)) if !title.is_empty() => Ok(Self::Title(title.into())),
             _ if text == "focused" => Ok(Self::Focused),
             _ if is_handle(text) => Ok(Self::Handle(text.into())),
-            _ => {
-                Err("use a handle from peek run, a window id, focused, app:ID or title:TEXT".into())
-            }
+            _ => Err(
+                "use a handle from tandem run, a window id, focused, app:ID or title:TEXT".into(),
+            ),
         }
     }
 }
 
 async fn find(
-    peek: &Peek,
+    tandem: &Peek,
     missing: &str,
     accept: impl Fn(&Window) -> bool,
 ) -> Result<Window, Failure> {
-    windows(peek, "")
+    windows(tandem, "")
         .await?
         .into_iter()
         .find(accept)
-        .ok_or_else(|| Failure(format!("{missing}. peek list shows the open windows.")))
+        .ok_or_else(|| Failure(format!("{missing}. tandem list shows the open windows.")))
 }
 
 fn same_app(window: &Window, id: &str) -> bool {
@@ -64,30 +69,35 @@ fn same_app(window: &Window, id: &str) -> bool {
 impl Target {
     pub fn handle(&self) -> Option<&str> {
         match self {
-            Self::Handle(handle) => Some(handle),
+            Self::Handle(handle) | Self::Scoped(handle, _) => Some(handle),
             _ => None,
         }
     }
 
-    pub async fn resolve(&self, peek: &Peek) -> Result<Window, Failure> {
+    pub async fn resolve(&self, tandem: &Peek) -> Result<Window, Failure> {
         match self {
-            Self::Handle(handle) => Window::try_from(peek.handle_window(handle).await?),
+            Self::Handle(handle) => Window::try_from(tandem.handle_window(handle).await?),
+            Self::Scoped(handle, id) => windows(tandem, handle)
+                .await?
+                .into_iter()
+                .find(|window| window.id == *id)
+                .ok_or_else(|| Failure(format!("No window {id} belongs to {handle}"))),
             Self::Id(id) => {
-                find(peek, &format!("No window has the id {id}"), |window| {
+                find(tandem, &format!("No window has the id {id}"), |window| {
                     window.id == *id
                 })
                 .await
             }
-            Self::Focused => find(peek, "No window is focused", |window| window.focused).await,
+            Self::Focused => find(tandem, "No window is focused", |window| window.focused).await,
             Self::App(id) => {
-                find(peek, &format!("No window belongs to {id}"), |window| {
+                find(tandem, &format!("No window belongs to {id}"), |window| {
                     same_app(window, id)
                 })
                 .await
             }
             Self::Title(text) => {
                 find(
-                    peek,
+                    tandem,
                     &format!("No window you can see has a title containing {text}"),
                     |window| window.title.to_lowercase().contains(&text.to_lowercase()),
                 )

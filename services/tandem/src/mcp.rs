@@ -1,0 +1,184 @@
+use std::fs::File;
+use std::io::{Read, Seek};
+use std::sync::Arc;
+
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use clap::Parser;
+use rmcp::model::{
+    CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Implementation,
+    ListToolsResult, PaginatedRequestParams, ServerCapabilities, ServerConfig, Tool,
+};
+use rmcp::service::RequestContext;
+use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt};
+use rustix::fs::{MemfdFlags, memfd_create};
+use serde_json::{Value, json};
+
+use crate::{Cli, Failure, connection, describe, interact, observe, run, target::Target, windows};
+
+struct Tandem;
+
+fn tool(
+    name: &'static str,
+    description: &'static str,
+    properties: Value,
+    required: &[&str],
+) -> Tool {
+    let schema = json!({"type":"object","properties":properties,"required":required,"additionalProperties":false});
+    Tool::new(
+        name,
+        description,
+        Arc::new(schema.as_object().unwrap().clone()),
+    )
+}
+
+fn tools() -> Vec<Tool> {
+    let window = json!({"window":{"type":"string","description":"Launch handle, target from windows, or focused"}});
+    let args = json!({"type":"array","items":{"type":"string"},"minItems":1});
+    vec![
+        tool(
+            "run",
+            "Launch a program on a private display and wait for a window. Returns a handle. This runs a local command with your account's privileges.",
+            json!({"command":args,"size":{"type":"string","description":"Display size, e.g. 1280x800"}}),
+            &["command"],
+        ),
+        tool(
+            "windows",
+            "List windows and dimensions. Use the returned target for observe and interact.",
+            json!({"handle":{"type":"string"}}),
+            &[],
+        ),
+        tool(
+            "observe",
+            "Return a PNG and window details. Inspect the pixels before and after changes.",
+            window,
+            &["window"],
+        ),
+        tool(
+            "interact",
+            "Pass separate arguments for click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
+            json!({"args":args}),
+            &["args"],
+        ),
+        tool(
+            "stop",
+            "Close a launched program and its private display.",
+            json!({"handle":{"type":"string"}}),
+            &["handle"],
+        ),
+    ]
+}
+
+fn required<'a>(args: &'a Value, key: &str) -> Result<&'a str, Failure> {
+    args[key]
+        .as_str()
+        .ok_or_else(|| Failure(format!("Expected {key}")))
+}
+
+async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
+    match name {
+        "observe" => {
+            let target = required(&args, "window")?
+                .parse::<Target>()
+                .map_err(Failure)?;
+
+            let fd = memfd_create("tandem", MemfdFlags::CLOEXEC).map_err(std::io::Error::from)?;
+            let mut file = File::from(fd);
+            let info = observe(&target, &file).await?;
+            file.rewind()?;
+            let mut image = Vec::new();
+            file.read_to_end(&mut image)?;
+            Ok(vec![
+                ContentBlock::text(info.to_string()),
+                ContentBlock::image(STANDARD.encode(image), "image/png"),
+            ])
+        }
+        "windows" => {
+            let handle = args
+                .get("handle")
+                .map(|_| required(&args, "handle"))
+                .transpose()?;
+
+            let items = windows(&connection(handle).await?, handle.unwrap_or_default()).await?;
+            Ok(vec![ContentBlock::text(
+                Value::Array(items.iter().map(describe).collect()).to_string(),
+            )])
+        }
+        "run" => {
+            let command: Vec<String> = serde_json::from_value(args["command"].clone())
+                .map_err(|e| Failure(e.to_string()))?;
+            if command.is_empty() {
+                return Err(Failure("Expected a command".into()));
+            }
+            let size = crate::cli::parse_size(args["size"].as_str().unwrap_or("1280x800"))
+                .map_err(Failure)?;
+            let command: Vec<_> = command.into_iter().map(Into::into).collect();
+            let handle = run(false, false, &size, Some(30000), None, &command).await?;
+            Ok(vec![ContentBlock::text(handle)])
+        }
+        "interact" => {
+            let input: Vec<String> =
+                serde_json::from_value(args["args"].clone()).map_err(|e| Failure(e.to_string()))?;
+            if !matches!(
+                input.first().map(String::as_str),
+                Some("click" | "move" | "drag" | "scroll" | "type" | "key")
+            ) {
+                return Err(Failure("Expected an input command".into()));
+            }
+            let cli = Cli::try_parse_from(std::iter::once("tandem".to_owned()).chain(input))
+                .map_err(|e| Failure(e.to_string()))?;
+            interact(cli.command).await?;
+            Ok(vec![ContentBlock::text("Done")])
+        }
+        "stop" => {
+            let handle = required(&args, "handle")?;
+
+            connection(Some(handle)).await?.stop(handle).await?;
+            Ok(vec![ContentBlock::text("Stopped")])
+        }
+        _ => Err(Failure("Unknown tool".into())),
+    }
+}
+
+impl ServerHandler for Tandem {
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+        .with_server_info(Implementation::new("tandem",env!("CARGO_PKG_VERSION")))
+        .with_instructions("Launch apps privately with run. Observe the actual rendered window before and after changes. Inspect spacing, clipping, hover and focus visually. Stop programs you launched when finished.")
+    }
+    async fn list_tools(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListToolsResult, ErrorData> {
+        Ok(ListToolsResult::with_all_items(tools()))
+    }
+    async fn call_tool(
+        &self,
+        request: CallToolRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, ErrorData> {
+        Ok(match call(
+            &request.name,
+            Value::Object(request.arguments.unwrap_or_default()),
+        )
+        .await
+        {
+            Ok(content) => CallToolResult::success(content),
+            Err(Failure(message)) => CallToolResult::error(vec![ContentBlock::text(message)]),
+        }
+        .into())
+    }
+}
+
+pub async fn serve() -> Result<(), Failure> {
+    let running = Tandem
+        .serve(rmcp::transport::stdio())
+        .await
+        .map_err(|e| Failure(e.to_string()))?;
+    running
+        .waiting()
+        .await
+        .map_err(|e| Failure(e.to_string()))?;
+    Ok(())
+}

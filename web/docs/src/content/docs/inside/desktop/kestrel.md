@@ -1,6 +1,6 @@
 ---
 title: Kestrel
-description: The session Kestrel runs, how it comes back from a crash and brings apps back after a restart, peek, and the on-screen keyboard's layout files.
+description: The session Kestrel runs, how it comes back from a crash and brings apps back after a restart, tandem, and the on-screen keyboard's layout files.
 sidebar:
   order: 7
 ---
@@ -56,22 +56,26 @@ When you confirm sign-out or restart, Roof asks Kestrel to save open apps and wi
 
 An update restart brings the apps back. For an ordinary sign-out or restart, turn on `reopen-apps` in `com.lantharos.luft` to reopen them. Kestrel skips apps set to start automatically and places returning windows as they appear.
 
-## peek
+## Tandem
 
-`peek` lets a program, such as a development tool, take pictures of windows and click and type in them. `peek --help` explains every command.
+`tandem` lets a program, such as a development tool, take pictures of windows and click and type in them. `tandem --help` explains every command.
 
 ```sh
-h=$(peek run --wait-window -- cargo run)   # starts it on a hidden display and prints a handle
-peek window $h                             # saves a PNG and prints its path
-peek click $h 120 40
-peek type $h 'Hello'
-peek key $h alt+tab --hold 2               # keeps alt held for two seconds after tab
-peek stop $h
+h=$(tandem run --wait-window -- cargo run)   # starts it on a hidden display and prints a handle
+tandem capture $h                             # saves a PNG and prints its path
+tandem click $h 120 40
+tandem type $h 'Hello'
+tandem key $h alt+tab --hold 2               # keeps alt held for two seconds after tab
+tandem stop $h
 ```
 
-`peek run` gives the program its own hidden display, so nothing reaches your screen. An app you already have open starts a separate copy there, with its own runtime folder, cache and profile; `--shared` lets it use yours. `--here` opens it on your screen instead, and `--size 1920x1200:302x189mm` sets the hidden display's resolution and physical size. Windows you opened yourself need your permission first, which the privacy menu in the taskbar shows and takes back.
+`tandem run` gives the program its own hidden display, so nothing reaches your screen. An app you already have open starts a separate copy there, with its own runtime folder, cache and profile; `--shared` lets it use yours. `--here` opens it on your screen instead, and `--size 1920x1200:302x189mm` sets the hidden display's resolution and physical size. Windows you opened yourself need your permission first, which the privacy menu in the taskbar shows and takes back.
 
-peek stays off until Developer tools is on. The switch is `DeveloperTools` on `com.lantharos.Greeter1`, kept in `/var/lib/luft-greeter/config.json`, which only root can write. `SetDeveloperTools` always asks for an administrator's password, so no program can turn it on by itself. The same switch opens the text consoles ([Hardening](/inside/security/hardening/#text-consoles)). An organization's [policy](/organizations/policy/) can decide it, and `SetDeveloperTools` then refuses to change it.
+Tandem stays off until Developer tools is on. The switch is `DeveloperTools` on `com.lantharos.Greeter1`, kept in `/var/lib/luft-greeter/config.json`, which only root can write. `SetDeveloperTools` always asks for an administrator's password, so no program can turn it on by itself. The same switch opens the text consoles ([Hardening](/inside/security/hardening/#text-consoles)). An organization's [policy](/organizations/policy/) can decide it, and `SetDeveloperTools` then refuses to change it.
+
+Use `tandem observe "$h"` for a PNG path and window details in JSON. For a program with several windows, use `tandem list "$h" --json` and pass the chosen window's `target` to capture or input commands. A bare numeric ID addresses the desktop.
+
+Run `tandem mcp` as a local stdio server to give an agent the same visual workflow. Its observe tool returns the PNG directly. Only connect a harness you trust. The run tool can execute local programs with your account's privileges. A hidden display separates input and windows, but programs still have access to your files and services.
 
 ## Recording windows
 

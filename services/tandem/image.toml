@@ -1,4 +1,4 @@
 part = "desktop"
 
 [programs]
-"/usr/bin/" = ["peek"]
+"/usr/bin/" = ["tandem"]

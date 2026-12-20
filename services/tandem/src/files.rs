@@ -10,7 +10,7 @@ use crate::service::Failure;
 
 fn scratch() -> Result<PathBuf, Failure> {
     let uid = getuid().as_raw();
-    let directory = std::env::temp_dir().join(format!("peek-{uid}"));
+    let directory = std::env::temp_dir().join(format!("tandem-{uid}"));
     match DirBuilder::new().mode(0o700).create(&directory) {
         Err(error) if error.kind() != io::ErrorKind::AlreadyExists => return Err(error.into()),
         _ => {}
@@ -27,7 +27,7 @@ fn scratch() -> Result<PathBuf, Failure> {
 fn stamp() -> u128 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map_or(0, |time| time.as_millis())
+        .map_or(0, |time| time.as_nanos())
 }
 
 pub fn scratch_file(prefix: &str, extension: &str) -> Result<PathBuf, Failure> {
@@ -53,11 +53,11 @@ impl Output {
         })
     }
 
-    pub fn finish(self, result: Result<(), Failure>) -> Result<PathBuf, Failure> {
+    pub fn finish<T>(self, result: Result<T, Failure>) -> Result<(PathBuf, T), Failure> {
         drop(self.file);
         if result.is_err() {
             let _ = fs::remove_file(&self.path);
         }
-        result.map(|()| self.path)
+        result.map(|value| (self.path, value))
     }
 }

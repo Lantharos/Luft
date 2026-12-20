@@ -140,3 +140,7 @@ install -Dm644 "$desktop/data/system/geoclue.conf" "$destdir/etc/geoclue/conf.d/
 install -Dm644 "$desktop/data/system/com.lantharos.Roof.Extensions.desktop" -t "$destdir/usr/share/applications"
 install -Dm644 "$desktop/data/system/50-luft-drives.rules" -t "$destdir/usr/share/polkit-1/rules.d"
 install -Dm644 "$desktop/data/system/65-luft-internal-ext4.rules" -t "$destdir/usr/lib/udev/rules.d"
+
+for skill in "$desktop"/skills/*; do
+  install -Dm644 "$skill/SKILL.md" "$destdir/usr/share/luft/skills/${skill##*/}/SKILL.md"
+done

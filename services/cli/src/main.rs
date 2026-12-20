@@ -12,6 +12,7 @@ mod output;
 mod policy;
 mod report;
 mod settings;
+mod skills;
 mod status;
 mod update;
 
@@ -26,6 +27,7 @@ use output::Output;
 fn run(cli: Cli) -> Outcome {
     let output = Output { json: cli.json };
     match cli.command {
+        Command::Skills { action } => skills::run(action, output),
         Command::Status => status::run(output),
         Command::Update { action } => update::run(action, output),
         Command::Channel { channel } => update::channel(channel, output),

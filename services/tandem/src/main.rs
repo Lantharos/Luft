@@ -1,6 +1,7 @@
 mod cli;
 mod files;
 mod launch;
+mod mcp;
 mod offscreen;
 mod service;
 mod target;
@@ -19,6 +20,7 @@ use service::{Failure, Peek, Window, connect_display, connect_session, windows};
 
 async fn connection(handle: Option<&str>) -> Result<Peek, Failure> {
     match handle {
+        Some(handle) if !target::is_handle(handle) => Err(Failure("Invalid handle".into())),
         Some(handle) if offscreen::is_running(handle) => {
             connect_display(&offscreen::bus(handle)?).await
         }
@@ -40,19 +42,24 @@ fn summary(window: &Window) -> String {
     )
 }
 
+fn describe(window: &Window) -> serde_json::Value {
+    let target = if window.handle.is_empty() {
+        window.id.to_string()
+    } else {
+        format!("{}:{}", window.handle, window.id)
+    };
+    serde_json::json!({
+        "target":target,
+        "id": window.id, "app": window.app, "name": window.name, "title": window.title,
+        "width": window.width, "height": window.height, "scale": window.scale,
+        "focused": window.focused, "access": window.access, "handle": window.handle,
+    })
+}
+
 async fn list(handle: Option<&str>, json: bool) -> Result<(), Failure> {
     let windows = windows(&connection(handle).await?, handle.unwrap_or_default()).await?;
     if json {
-        let entries: Vec<_> = windows
-            .iter()
-            .map(|window| {
-                serde_json::json!({
-                    "id": window.id, "app": window.app, "name": window.name, "title": window.title,
-                    "width": window.width, "height": window.height, "scale": window.scale,
-                    "focused": window.focused, "access": window.access, "handle": window.handle,
-                })
-            })
-            .collect();
+        let entries: Vec<_> = windows.iter().map(describe).collect();
         println!("{}", serde_json::Value::Array(entries));
         return Ok(());
     }
@@ -73,7 +80,8 @@ async fn capture(
 ) -> Result<(), Failure> {
     let output = Output::create(output, prefix)?;
     let result = shoot(Fd::from(&output.file)).await.map_err(Failure::from);
-    println!("{}", output.finish(result)?.display());
+    let (path, ()) = output.finish(result)?;
+    println!("{}", path.display());
     Ok(())
 }
 
@@ -93,7 +101,7 @@ async fn run(
     wait: Option<u32>,
     log: Option<PathBuf>,
     command: &[OsString],
-) -> Result<(), Failure> {
+) -> Result<String, Failure> {
     let log = std::path::absolute(match log {
         Some(log) => log,
         None => scratch_file("run", "log")?,
@@ -125,40 +133,59 @@ async fn run(
                         log.display()
                     )),
                     None => Failure(format!(
-                        "{message}. The program's output is in {}",
+                        "{message}. Use tandem stop {handle} to close the program. Its output is in {}",
                         log.display()
                     )),
                 }
             })?;
         eprintln!("{}", summary(&window));
     }
-    println!("{handle}");
-    Ok(())
+    Ok(handle)
 }
 
-async fn act(
-    at: &At,
-    action: impl AsyncFnOnce(&Peek, u64, f64, f64) -> zbus::Result<()>,
-) -> Result<(), Failure> {
-    let peek = connection(at.window.handle()).await?;
-    let window = at.window.resolve(&peek).await?;
-    Ok(action(&peek, window.id, at.x, at.y).await?)
+async fn observe(
+    target: &target::Target,
+    file: &std::fs::File,
+) -> Result<serde_json::Value, Failure> {
+    let service = connection(target.handle()).await?;
+    let window = target.resolve(&service).await?;
+    service.capture_window(window.id, Fd::from(file)).await?;
+    let updated = windows(&service, target.handle().unwrap_or_default())
+        .await?
+        .into_iter()
+        .find(|current| current.id == window.id);
+    Ok(describe(updated.as_ref().unwrap_or(&window)))
+}
+
+async fn point(at: At) -> Result<(Peek, u64, f64, f64), Failure> {
+    let tandem = connection(at.window.handle()).await?;
+    let window = at.window.resolve(&tandem).await?;
+    Ok((tandem, window.id, at.x, at.y))
 }
 
 async fn dispatch(action: Action) -> Result<(), Failure> {
     match action {
+        Action::Mcp => mcp::serve().await,
+        Action::Observe { window } => {
+            let output = Output::create(None, "observe")?;
+            let result = observe(&window, &output.file).await;
+            let (path, mut info) = output.finish(result)?;
+            info["image"] = path.display().to_string().into();
+            println!("{info}");
+            Ok(())
+        }
         Action::List { handle, json } => list(handle.as_deref(), json).await,
-        Action::Window { window, output } => {
-            let peek = connection(window.handle()).await?;
-            let window = window.resolve(&peek).await?;
+        Action::Capture { window, output } => {
+            let tandem = connection(window.handle()).await?;
+            let window = window.resolve(&tandem).await?;
             capture(output, &format!("window-{}", window.id), async |fd| {
-                peek.capture_window(window.id, fd).await
+                tandem.capture_window(window.id, fd).await
             })
             .await
         }
         Action::Screen { handle, output } => {
-            let peek = connection(handle.as_deref()).await?;
-            capture(output, "screen", async |fd| peek.capture_screen(fd).await).await
+            let tandem = connection(handle.as_deref()).await?;
+            capture(output, "screen", async |fd| tandem.capture_screen(fd).await).await
         }
         Action::Run {
             here,
@@ -169,7 +196,7 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
             log,
             command,
         } => {
-            run(
+            let handle = run(
                 here,
                 shared,
                 &size,
@@ -177,38 +204,50 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
                 log,
                 &command,
             )
-            .await
+            .await?;
+            println!("{handle}");
+            Ok(())
         }
+        input => interact(input).await,
+    }
+}
+
+async fn interact(action: Action) -> Result<(), Failure> {
+    match action {
+        Action::List { .. }
+        | Action::Run { .. }
+        | Action::Mcp
+        | Action::Observe { .. }
+        | Action::Capture { .. }
+        | Action::Screen { .. } => Err(Failure("Expected a window interaction".into())),
         Action::Stop { handle } => Ok(connection(Some(&handle)).await?.stop(&handle).await?),
         Action::Click { at, button, double } => {
-            act(&at, async |peek, id, x, y| {
-                peek.click(id, x, y, button.number(), if double { 2 } else { 1 })
-                    .await
-            })
-            .await
+            let (service, id, x, y) = point(at).await?;
+            Ok(service
+                .click(id, x, y, button.number(), if double { 2 } else { 1 })
+                .await?)
         }
-        Action::Move { at } => act(&at, async |peek, id, x, y| peek.move_to(id, x, y).await).await,
+        Action::Move { at } => {
+            let (service, id, x, y) = point(at).await?;
+            Ok(service.move_to(id, x, y).await?)
+        }
         Action::Drag {
             at,
             to_x,
             to_y,
             button,
         } => {
-            act(&at, async |peek, id, x, y| {
-                peek.drag(id, x, y, to_x, to_y, button.number()).await
-            })
-            .await
+            let (service, id, x, y) = point(at).await?;
+            Ok(service.drag(id, x, y, to_x, to_y, button.number()).await?)
         }
         Action::Scroll { at, dy, dx } => {
-            act(&at, async |peek, id, x, y| {
-                peek.scroll(id, x, y, dx, dy).await
-            })
-            .await
+            let (service, id, x, y) = point(at).await?;
+            Ok(service.scroll(id, x, y, dx, dy).await?)
         }
         Action::Type { window, text } => {
-            let peek = connection(window.handle()).await?;
-            Ok(peek
-                .type_text(window.resolve(&peek).await?.id, &text)
+            let tandem = connection(window.handle()).await?;
+            Ok(tandem
+                .type_text(window.resolve(&tandem).await?.id, &text)
                 .await?)
         }
         Action::Key {
@@ -216,9 +255,9 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
             combo,
             hold,
         } => {
-            let peek = connection(window.handle()).await?;
-            Ok(peek
-                .key(window.resolve(&peek).await?.id, &combo, hold.as_millis())
+            let tandem = connection(window.handle()).await?;
+            Ok(tandem
+                .key(window.resolve(&tandem).await?.id, &combo, hold.as_millis())
                 .await?)
         }
     }
@@ -235,7 +274,7 @@ fn main() -> ExitCode {
     match zbus::block_on(dispatch(Cli::parse().command)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(Failure(message)) => {
-            eprintln!("peek: {message}");
+            eprintln!("tandem: {message}");
             ExitCode::FAILURE
         }
     }

@@ -61,6 +61,12 @@ Some things stay in Settings, where it can explain them properly: online account
 | `luft channel` | Shows whether you get stable or nightly versions |
 | `luft channel stable` | Moves to stable versions, after you approve it on the screen |
 
+## Agent skills
+
+`luft skills list` shows the skills installed in `/usr/share/luft/skills`. Use `luft skills enable tandem` to link the visual testing guide into `~/.agents/skills` for agents that read that folder. `luft skills disable tandem` removes the link. These commands only change which instructions the agent can discover.
+
+The other guides are `luft` for system settings and diagnostics, `luft-development` for working on the OS and `luft-design` for desktop interfaces. To give an agent visual tools, configure [Tandem](/inside/desktop/kestrel/#tandem) as a separate MCP server.
+
 ## Developer tools
 
 `luft developer on` and `luft developer off` turn Developer tools on and off, after you approve it on the screen. `luft developer list` shows switches that only matter when you build Luft itself, such as extra logging of how displays show fullscreen windows, and `luft developer set` changes them while Developer tools is on.

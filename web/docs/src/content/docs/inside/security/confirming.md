@@ -30,12 +30,12 @@ At the login screen, greetd's PAM rules start with `pam_luft_authenticate.so`, w
 - Managing Luft Keyring in Settings: the access history, apps' own secrets, removing SSH keys, changing the PIN. Once confirmed, Settings can keep managing for five minutes.
 - A sandboxed app using an item another app saved. Until it's allowed, listing and searching leave out everything the app wasn't given, so it can't learn what else is saved or probe for values. The only way to an item it doesn't have is to name it with exactly the attributes it was saved with; it then shows as locked, and unlocking it asks you. That's how an app finds what it saved before it was sandboxed.
 - A sandboxed app signing with one of your SSH keys, every key included, not only those added with `ssh-add -c`.
-- A program of yours touching a window you opened through Peek, Luft's tool for seeing and using windows. Sandboxed apps can't reach Peek at all. The answer lasts for one request or until the program quits.
+- A program of yours touching a window you opened through Tandem, Luft's tool for seeing and using windows. Sandboxed apps can't reach Tandem at all. The answer lasts for one request or until the program quits.
 - An app taking over the keyboard shortcuts, except Luft's own apps, recognized by a Wayland window from a program under `/usr/lib/sabine/com.lantharos.*`. X11 windows all arrive through Xwayland's one connection and can name themselves anything, so they're asked every time.
 - An app getting keyboard shortcuts that reach it while you use other apps, through the desktop portal. Each new shortcut is listed with its keys, and the app gets none of them if you don't allow it.
 - Sharing the screen, controlling the computer and capturing input, through the desktop portal, each time unless **Remember my choice** was ticked. For control and input nothing is ticked in advance and Enter picks Cancel. Kestrel keeps one list of who sees the screen or sends input now and who may again; the token the portal hands back works only while its entry is there. [D-Bus interfaces](/build/dbus/#kestrel-and-roof) has the interface that lists and ends them.
 
-Peek's and the shortcuts prompt keep apps from acting unnoticed; they aren't a wall between your programs, which are all you.
+Tandem's and the shortcuts prompt keep apps from acting unnoticed; they aren't a wall between your programs, which are all you.
 
 What isn't sensitive never asks: using what you saved, adding keys, locking the keyring, or making anything stricter. `ssh-add -d` doesn't ask because it doesn't delete a stored key, only puts it away until the next sign-in; deleting is Settings' job.
 

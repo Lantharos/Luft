@@ -221,11 +221,11 @@ fn serve(
 ) -> io::Result<(Cgroup, Child)> {
     setsid()?;
     let parent =
-        getppid().ok_or_else(|| io::Error::other("peek run ended before the display started"))?;
+        getppid().ok_or_else(|| io::Error::other("tandem run ended before the display started"))?;
     let owner = pidfd_open(parent, PidfdFlags::empty())?;
     if getppid() != Some(parent) {
         return Err(io::Error::other(
-            "peek run ended before the display started",
+            "tandem run ended before the display started",
         ));
     }
     display.scope.child("host")?.adopt(std::process::id())?;
@@ -254,11 +254,11 @@ pub fn host(arguments: &[OsString]) -> ExitCode {
     };
     let handle = handle.to_string_lossy().into_owned();
     let (Ok(directory), Ok(scope)) = (display(&handle), Cgroup::own()) else {
-        report("peek couldn't find a private place for the display");
+        report("tandem couldn't find a private place for the display");
         return ExitCode::FAILURE;
     };
     let Ok(stopping) = stop_requests() else {
-        report("peek couldn't listen for requests to stop");
+        report("tandem couldn't listen for requests to stop");
         return ExitCode::FAILURE;
     };
     let mut display = Display {
@@ -278,7 +278,7 @@ pub fn host(arguments: &[OsString]) -> ExitCode {
         Ok((program, child)) => {
             report("ready");
             if let Err(error) = watch(&display, &program, child) {
-                eprintln!("peek: lost track of the program: {error}");
+                eprintln!("tandem: lost track of the program: {error}");
             }
             ExitCode::SUCCESS
         }
@@ -288,7 +288,7 @@ pub fn host(arguments: &[OsString]) -> ExitCode {
         }
     };
     if let Err(error) = display.stop() {
-        eprintln!("peek: couldn't close the hidden display: {error}");
+        eprintln!("tandem: couldn't close the hidden display: {error}");
     }
     exit
 }

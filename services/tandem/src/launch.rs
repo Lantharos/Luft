@@ -12,7 +12,7 @@ use crate::service::{Failure, Peek};
 
 pub const STUB: &str = "started-program";
 
-pub async fn launch(peek: &Peek, command: &[OsString], log: &Path) -> Result<String, Failure> {
+pub async fn launch(tandem: &Peek, command: &[OsString], log: &Path) -> Result<String, Failure> {
     let output = File::create(log)
         .map_err(|error| Failure(format!("Couldn't write {}: {error}", log.display())))?;
     let mut child = Command::new(std::env::current_exe()?)
@@ -25,7 +25,7 @@ pub async fn launch(peek: &Peek, command: &[OsString], log: &Path) -> Result<Str
     let mut go = child.stdin.take().expect("the program's input is piped");
     let pidfd =
         pidfd_open(Pid::from_child(&child), PidfdFlags::empty()).map_err(std::io::Error::from)?;
-    let handle = match peek.launch(Fd::from(&pidfd)).await {
+    let handle = match tandem.launch(Fd::from(&pidfd)).await {
         Ok(handle) => handle,
         Err(error) => {
             drop(go);
@@ -46,7 +46,7 @@ pub fn start_program(command: &[OsString]) -> ExitCode {
         return ExitCode::FAILURE;
     };
     if let Err(error) = setsid() {
-        eprintln!("peek: couldn't start a new session: {error}");
+        eprintln!("tandem: couldn't start a new session: {error}");
         return ExitCode::FAILURE;
     }
     let error = Command::new(program)
@@ -54,7 +54,7 @@ pub fn start_program(command: &[OsString]) -> ExitCode {
         .stdin(Stdio::null())
         .exec();
     eprintln!(
-        "peek: couldn't start {}: {error}",
+        "tandem: couldn't start {}: {error}",
         program.to_string_lossy()
     );
     ExitCode::from(127)

@@ -30,6 +30,11 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
+    /// Manage the agent skills shipped with Luft
+    Skills {
+        #[command(subcommand)]
+        action: crate::skills::Action,
+    },
     /// Show the version of Luft, updates, Secure Boot, encryption and Developer tools
     Status,
     /// Look for, download and install updates, or go back to the previous version

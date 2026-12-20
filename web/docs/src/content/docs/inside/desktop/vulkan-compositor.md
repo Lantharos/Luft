@@ -23,7 +23,7 @@ kestrel roof
 
 Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. `--headless --virtual-monitor 1280x800` runs it on one hidden display of that size instead, with neither a window nor the console, and only there does it offer `zwlr_virtual_pointer_v1`, so test clients can move the pointer and press its buttons. Either way it listens on the next free `wayland-N` socket, starts the command given to it there, and ends when that command does.
 
-`--headless --virtual-monitor 1280x800` runs on one display that nobody sees, drawn on the GPU and refreshed 60 times a second, for tests and for windows opened out of sight. The pointer is only drawn into captures. `--wayland-display <name>` picks the socket's name instead of the next free one. `--peek` starts `/usr/libexec/roof/peek` as the command, or the one in `ROOF_BUILDDIR`, for a hidden display of `peek run`.
+`--headless --virtual-monitor 1280x800` runs on one display that nobody sees, drawn on the GPU and refreshed 60 times a second, for tests and for windows opened out of sight. The pointer is only drawn into captures. `--wayland-display <name>` picks the socket's name instead of the next free one. `--peek` starts `/usr/libexec/roof/peek` as the command, or the one in `ROOF_BUILDDIR`, for a hidden display of `tandem run`.
 
 On the console, `KESTREL_LOG_PLANES=1` makes Kestrel log what each display's planes show whenever that changes: its mode, whether the primary plane shows the composited picture or a window's own buffer, how many overlay planes are in use, the cursor plane and whether the refresh is variable. It also logs which display's cursor plane the pointer is on each time that changes, how each display's colour is corrected (through its gamma ramp, colour matrix or a shader, the white point, and whether its colour profile calibrates it), and when a display goes to sleep.
 
@@ -301,9 +301,9 @@ It streams the picture from `kestrel-screencast` into GStreamer, trying the same
 
 ### Peek
 
-The peek part serves `com.lantharos.Roof.Peek` at `/com/lantharos/Roof/Peek` for the [`peek` command](/inside/desktop/kestrel/#peek). It refuses every call while Developer tools is off, from a sandboxed app, while the screen is locked and while a system prompt is open, which the guard says through `Prompting` on `com.lantharos.Roof.Dialogs`. Pictures also follow the organization's screenshot policy.
+The peek part serves `com.lantharos.Roof.Peek` at `/com/lantharos/Roof/Peek` for the [`tandem` command](/inside/desktop/kestrel/#tandem). It refuses every call while Developer tools is off, from a sandboxed app, while the screen is locked and while a system prompt is open, which the guard says through `Prompting` on `com.lantharos.Roof.Dialogs`. Pictures also follow the organization's screenshot policy.
 
-On the desktop, a window the caller didn't start needs the person's yes, once or until the caller quits, and the privacy menu lists and takes back what was allowed through `com.lantharos.Roof.Sharing`. Programs started with `peek run --here` move into their own `peek-<pid>.scope`, and their windows belong to whoever started them. Started by Kestrel's `--peek` for a hidden display, it serves only the program that ran `peek run` and stops that program's whole scope on `Stop`.
+On the desktop, a window the caller didn't start needs the person's yes, once or until the caller quits, and the privacy menu lists and takes back what was allowed through `com.lantharos.Roof.Sharing`. Programs started with `tandem run --here` move into their own `peek-<pid>.scope`, and their windows belong to whoever started them. Started by Kestrel's `--peek` for a hidden display, it serves only the program that ran `tandem run` and stops that program's whole scope on `Stop`.
 
 Pictures come from `kestrel-screencast` and input goes through a [confined](#capture-and-remote-control) remote input session for the one window, so nothing reaches another window even when one moves on top.
 

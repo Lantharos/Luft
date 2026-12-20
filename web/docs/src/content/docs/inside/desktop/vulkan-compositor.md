@@ -301,7 +301,7 @@ It streams the picture from `kestrel-screencast` into GStreamer, trying the same
 
 ### Tandem
 
-Roof serves `com.lantharos.Roof.Tandem` at `/com/lantharos/Roof/Tandem` for the [Tandem command](/inside/desktop/kestrel/#tandem). The desktop service checks the caller’s process and systemd unit. Guard prompts separately for private workspaces, desktop viewing and desktop control. The taskbar and Settings list active permissions through `com.lantharos.Roof.Sharing`. Kestrel draws a glow around each display while desktop viewing or control is allowed. Confined Tandem input uses a distinct pointer until you move your own.
+Roof serves `com.lantharos.Roof.Tandem` at `/com/lantharos/Roof/Tandem` for the [Tandem command](/inside/desktop/kestrel/#tandem). The desktop service checks the caller’s process and systemd unit. Guard prompts separately for private workspaces, desktop viewing and desktop control. The taskbar and Settings list active permissions through `com.lantharos.Roof.Sharing`. Kestrel draws a glow around each display while desktop viewing or control is allowed. Kestrel draws the blue Tandem pointer separately from your own, so each keeps its position when the other moves. On a shared Wayland seat, applications still have one hover target and one keyboard focus.
 
 Each private launch starts a nested Kestrel and a private bus. Kestrel places its window on a new workspace without switching to it. The nested service checks its owner and asks the desktop service to validate access on each operation. Locking the session or opening a system prompt blocks access. The organization’s screenshot policy applies to pictures and inspection. Stopping a launch ends its scope.
 

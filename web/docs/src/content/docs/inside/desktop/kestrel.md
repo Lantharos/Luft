@@ -86,7 +86,9 @@ tandem say "$h" "Here"
 tandem clear "$h"
 ```
 
-Use `tandem list "$h" --json` to choose a specific window by its `target`. Coordinates are pixels in the window picture. `--size 1920x1200:302x189mm` sets the workspace resolution and physical size. Each launch gets separate runtime and cache directories by default. Use `--shared` to share profiles and running instances.
+Use `tandem list "$h" --json` to choose a specific window by its `target`. Coordinates are pixels in the window picture. The picture expands to include open menus. Observe again after opening or closing a menu because the top-left corner can move. `--size 1920x1200:302x189mm` sets the workspace resolution and physical size. Each launch gets separate runtime and cache directories by default. Use `--shared` to share profiles and running instances.
+
+Within one control session, the agent can copy in one window and paste in another. Separate private launches have separate clipboards.
 
 A bare window ID and `run --here` address your desktop and require [separate permission](/system/security/#tandem). Tandem can capture and operate covered windows without raising them. Use `focus` to bring one forward explicitly. Add `--modifiers ctrl` to `drag` to hold Ctrl while dragging.
 

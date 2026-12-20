@@ -8,11 +8,11 @@ use std::process::{Command, ExitCode, Stdio};
 use rustix::process::{Pid, PidfdFlags, pidfd_open, setsid};
 use zbus::Fd;
 
-use crate::service::{Failure, Peek};
+use crate::service::{Failure, Tandem};
 
 pub const STUB: &str = "started-program";
 
-pub async fn launch(tandem: &Peek, command: &[OsString], log: &Path) -> Result<String, Failure> {
+pub async fn launch(tandem: &Tandem, command: &[OsString], log: &Path) -> Result<String, Failure> {
     let output = File::create(log)
         .map_err(|error| Failure(format!("Couldn't write {}: {error}", log.display())))?;
     let mut child = Command::new(std::env::current_exe()?)

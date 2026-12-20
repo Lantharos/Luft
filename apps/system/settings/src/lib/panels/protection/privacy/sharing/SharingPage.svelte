@@ -2,9 +2,10 @@
 	import { onDestroy } from 'svelte';
 	import MonitorUp from '@luft/symbols/icons/monitor-up';
 	import { t } from '@luft/i18n';
-	import { ago, AppIcon, ConfirmDialog } from '@luft/ui';
+	import { ago, AppIcon, ConfirmDialog, errorText } from '@luft/ui';
 	import { commands, events } from '#lib/bindings.js';
 	import type { Shared, SharedKind } from '#lib/bindings.js';
+	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import Dash from '#lib/components/cards/Dash.svelte';
 	import Group from '#lib/components/cards/Group.svelte';
 	import StateHero from '#lib/components/cards/StateHero.svelte';
@@ -16,19 +17,40 @@
 		screen: 'settings-sharing-can-screen',
 		control: 'settings-sharing-can-control',
 		input: 'settings-sharing-can-input',
+		'windows-private': 'settings-sharing-can-windows-private',
 		'windows-see': 'settings-sharing-can-windows-see',
 		'windows-use': 'settings-sharing-can-windows-use',
 		'windows-record': 'settings-sharing-can-windows-record'
 	};
+
+	let enabled = $state<boolean | null>(null);
+	let busy = $state(false);
+	let failure = $state('');
+
+	async function configure(next: boolean) {
+		busy = true;
+		failure = '';
+		try {
+			await commands.tandemSetEnabled({ enabled: next });
+			enabled = next;
+		} catch (error) {
+			failure = errorText(error);
+		} finally {
+			busy = false;
+		}
+	}
+
+	void commands.tandemEnabled().then((current) => (enabled = current), (error) => (failure = errorText(error)));
 
 	let shared = $state.raw<Shared[] | null>(null);
 	let revoking = $state.raw<Shared | null>(null);
 
 	const stop = events.sharingChanged((next) => (shared = next));
 	onDestroy(stop);
+	onDestroy(events.tandemChanged((next) => (enabled = next)));
 
 	function name(entry: Shared) {
-		return entry.app?.name ?? t(entry.developerTools ? 'settings-sharing-developer-tools' : 'settings-sharing-unknown-app');
+		return entry.app?.name ?? entry.program?.split('/').at(-1) ?? t('settings-sharing-unknown-app');
 	}
 
 	function details(entry: Shared) {
@@ -41,6 +63,17 @@
 </script>
 
 <SubPage title={t('settings-sharing')} {onclose}>
+	<Dash>
+		<ToggleTile
+			title={t('settings-tandem')}
+			description={failure || t('settings-tandem-description')}
+			icon={MonitorUp}
+			span={6}
+			checked={enabled ?? false}
+			disabled={busy || enabled === null}
+			onchange={configure}
+		/>
+	</Dash>
 	{#if shared?.length}
 		<Group title={t('settings-sharing-apps')}>
 			<Dash>
@@ -56,7 +89,7 @@
 							{#if entry.active}<span class="live"></span>{/if}
 						</div>
 						<div class="flex min-w-0 flex-col">
-							<span class="truncate text-[15px] font-semibold">{name(entry)}</span>
+							<span class="truncate text-[15px] font-semibold" title={entry.program ?? undefined}>{name(entry)}</span>
 							<span class="truncate text-[13px] text-[var(--text-muted)]">{details(entry)}</span>
 						</div>
 						<div class="flex">

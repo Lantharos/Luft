@@ -58,24 +58,25 @@ An update restart brings the apps back. For an ordinary sign-out or restart, tur
 
 ## Tandem
 
-`tandem` lets a program, such as a development tool, take pictures of windows and click and type in them. `tandem --help` explains every command.
+Tandem gives an agent a workspace with its own pointer, keyboard focus and clipboard. Switch to it like any other workspace to follow along. You can keep working on your desktop while the agent uses an app there.
 
 ```sh
-h=$(tandem run --wait-window -- cargo run)   # starts it on a hidden display and prints a handle
-tandem capture $h                             # saves a PNG and prints its path
-tandem click $h 120 40
-tandem type $h 'Hello'
-tandem key $h alt+tab --hold 2               # keeps alt held for two seconds after tab
-tandem stop $h
+h=$(tandem run --wait-window -- cargo run)
+tandem observe "$h"
+tandem mark "$h" 24 124 100 41
+tandem clear "$h"
+tandem click "$h" 74 144
+tandem observe "$h"
+tandem stop "$h"
 ```
 
-`tandem run` gives the program its own hidden display, so nothing reaches your screen. An app you already have open starts a separate copy there, with its own runtime folder, cache and profile; `--shared` lets it use yours. `--here` opens it on your screen instead, and `--size 1920x1200:302x189mm` sets the hidden display's resolution and physical size. Windows you opened yourself need your permission first, which the privacy menu in the taskbar shows and takes back.
+Open the PNG named by `observe` to check the result. Its JSON includes window dimensions and the last rectangle you pointed out with Ctrl+Shift and a right-button drag. In a single-window Adler app launched directly, `nodes` includes labels, click targets and their bounds. `tandem inspect "$h"` reads those without a picture. Use `tandem activate "$h" ID` to click an available control by its current ID.
 
-Tandem stays off until Developer tools is on. The switch is `DeveloperTools` on `com.lantharos.Greeter1`, kept in `/var/lib/luft-greeter/config.json`, which only root can write. `SetDeveloperTools` always asks for an administrator's password, so no program can turn it on by itself. The same switch opens the text consoles ([Hardening](/inside/security/hardening/#text-consoles)). An organization's [policy](/organizations/policy/) can decide it, and `SetDeveloperTools` then refuses to change it.
+Use `tandem list "$h" --json` to choose a specific window by its `target`. Coordinates are pixels in the window picture. `--size 1920x1200:302x189mm` sets the workspace resolution and physical size. Each launch gets separate runtime and cache directories by default. Use `--shared` to share profiles and running instances.
 
-Use `tandem observe "$h"` for a PNG path and window details in JSON. For a program with several windows, use `tandem list "$h" --json` and pass the chosen window's `target` to capture or input commands. A bare numeric ID addresses the desktop.
+A bare window ID and `run --here` address your desktop and require [separate permission](/system/security/#tandem). Pictures can include covered windows. `focus` brings a window forward. Input also brings the target forward and uses that display’s seat. Take turns when using the same display.
 
-Run `tandem mcp` as a local stdio server to give an agent the same visual workflow. Its observe tool returns the PNG directly. Only connect a harness you trust. The run tool can execute local programs with your account's privileges. A hidden display separates input and windows, but programs still have access to your files and services.
+Run `tandem mcp` as a local stdio server to give an agent the same tools. Its observe tool returns the PNG directly. Use `luft skills enable tandem` for the visual testing guide. Only connect a harness you trust. An agent that can run commands can already access your files and services.
 
 ## Recording windows
 

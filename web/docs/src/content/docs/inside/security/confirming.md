@@ -64,4 +64,4 @@ Every set luft makes is kept in `~/.local/state/luft/history.json`, the newest h
 
 Virtual machines use the same review for one thing at a time. When an agent asks to stop, delete, change, restore, run a command in or see one of your machines, luft calls `ReviewMachine` on Roof's review with the machine, the action and the command or path. Roof names the machine itself and, on **Allow**, tells the machines service to take that one call from that luft; [Virtual machines](/inside/system/machines/#agents) has the rest.
 
-With Developer tools on, programs you run can use the mouse and keyboard, which reaches the review as it reaches every other prompt.
+Tandem pauses access while a system prompt is open. Review the request yourself before approving it.

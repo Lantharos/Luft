@@ -1,5 +1,18 @@
 <node>
-  <interface name="com.lantharos.Roof.Peek">
+  <interface name="com.lantharos.Roof.Tandem">
+    <signal name="EnabledChanged">
+      <arg name="enabled" type="b"/>
+    </signal>
+    <method name="Enabled">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="SetEnabled">
+      <arg name="enabled" type="b" direction="in"/>
+    </method>
+    <method name="RequestPrivate"/>
+    <method name="CheckPrivate">
+      <arg name="process" type="h" direction="in"/>
+    </method>
     <method name="List">
       <arg name="handle" type="s" direction="in"/>
       <arg type="aa{sv}" direction="out"/>
@@ -7,6 +20,21 @@
     <method name="HandleWindow">
       <arg name="handle" type="s" direction="in"/>
       <arg type="a{sv}" direction="out"/>
+    </method>
+    <method name="Focus">
+      <arg name="window" type="t" direction="in"/>
+    </method>
+    <method name="Mark">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="area" type="(iiii)" direction="in"/>
+    </method>
+    <method name="Pointed">
+      <arg name="window" type="t" direction="in"/>
+      <arg type="ai" direction="out"/>
+    </method>
+    <method name="Inspect">
+      <arg name="window" type="t" direction="in"/>
+      <arg type="s" direction="out"/>
     </method>
     <method name="CaptureWindow">
       <arg name="window" type="t" direction="in"/>

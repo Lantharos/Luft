@@ -750,6 +750,10 @@ export const commands = {
 		volume: number,
 	}, options?: CallOptions) => invoke<null>("sound_set_volume", params, options),
 	soundStart: (options?: CallOptions) => invoke<null>("sound_start", {}, options),
+	tandemEnabled: (options?: CallOptions) => invoke<boolean>("tandem_enabled", {}, options),
+	tandemSetEnabled: (params: {
+		enabled: boolean,
+	}, options?: CallOptions) => invoke<null>("tandem_set_enabled", params, options),
 	updatesCancel: (options?: CallOptions) => invoke<null>("updates_cancel", {}, options),
 	updatesCheck: (options?: CallOptions) => invoke<null>("updates_check", {}, options),
 	updatesDownload: (options?: CallOptions) => invoke<null>("updates_download", {}, options),
@@ -829,6 +833,7 @@ export const events = {
 	sharingChanged: (callback: (payload: Shared[]) => void) => listen<Shared[]>("sharing.changed", callback),
 	soundChanged: (callback: (payload: SoundSnapshot) => void) => listen<SoundSnapshot>("sound.changed", callback),
 	soundLevel: (callback: (payload: Level) => void) => listen<Level>("sound.level", callback),
+	tandemChanged: (callback: (payload: boolean) => void) => listen<boolean>("tandem.changed", callback),
 	updatesActivity: (callback: (payload: Activity) => void) => listen<Activity>("updates.activity", callback),
 	updatesOverview: (callback: (payload: UpdatesOverview) => void) => listen<UpdatesOverview>("updates.overview", callback),
 };
@@ -2158,14 +2163,14 @@ export type SettingsPolicy = {
 export type Shared = {
 	id: string,
 	app: App | null,
-	developerTools: boolean,
+	program: string | null,
 	kind: SharedKind,
 	since: number,
 	remembered: boolean,
 	active: boolean,
 };
 
-export type SharedKind = "screen" | "control" | "input" | "windows-see" | "windows-use" | "windows-record";
+export type SharedKind = "screen" | "control" | "input" | "windows-private" | "windows-see" | "windows-use" | "windows-record";
 
 export type Shortcut = {
 	schema: string,

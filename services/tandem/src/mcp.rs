@@ -49,14 +49,20 @@ fn tools() -> Vec<Tool> {
             &[],
         ),
         tool(
+            "inspect",
+            "Read available Adler controls and labels. Use observe for visual verification.",
+            window.clone(),
+            &["window"],
+        ),
+        tool(
             "observe",
-            "Return a PNG and window details. Inspect the pixels before and after changes.",
+            "Return a PNG, controls, and the last user selection in pointed [x,y,width,height]. Inspect the pixels before and after changes.",
             window,
             &["window"],
         ),
         tool(
             "interact",
-            "Pass separate arguments for click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
+            "Pass separate arguments for focus WINDOW, mark WINDOW X Y WIDTH HEIGHT, clear WINDOW, activate WINDOW ID, click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
             json!({"args":args}),
             &["args"],
         ),
@@ -77,6 +83,14 @@ fn required<'a>(args: &'a Value, key: &str) -> Result<&'a str, Failure> {
 
 async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
     match name {
+        "inspect" => {
+            let target = required(&args, "window")?
+                .parse::<Target>()
+                .map_err(Failure)?;
+            Ok(vec![ContentBlock::text(
+                crate::inspect(&target).await?.to_string(),
+            )])
+        }
         "observe" => {
             let target = required(&args, "window")?
                 .parse::<Target>()
@@ -121,7 +135,18 @@ async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
                 serde_json::from_value(args["args"].clone()).map_err(|e| Failure(e.to_string()))?;
             if !matches!(
                 input.first().map(String::as_str),
-                Some("click" | "move" | "drag" | "scroll" | "type" | "key")
+                Some(
+                    "focus"
+                        | "mark"
+                        | "clear"
+                        | "activate"
+                        | "click"
+                        | "move"
+                        | "drag"
+                        | "scroll"
+                        | "type"
+                        | "key"
+                )
             ) {
                 return Err(Failure("Expected an input command".into()));
             }

@@ -68,7 +68,7 @@ impl Isolation {
             SHARED_SERVICES.into_iter().chain([socket.as_str()]),
         )?;
         let shared_cache = cache_home()?;
-        let caches = shared_cache.join("peek");
+        let caches = shared_cache.join("tandem");
         remove_abandoned(&caches);
         let cache = caches.join(handle);
         private_directory(&cache)?;

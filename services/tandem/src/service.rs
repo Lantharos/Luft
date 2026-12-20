@@ -7,13 +7,18 @@ use zbus::{Connection, Fd, OwnedVariant};
 
 #[introspect]
 #[zbus::proxy(
-    interface = "com.lantharos.Roof.Peek",
-    default_service = "com.lantharos.Roof.Peek",
-    default_path = "/com/lantharos/Roof/Peek"
+    interface = "com.lantharos.Roof.Tandem",
+    default_service = "com.lantharos.Roof.Tandem",
+    default_path = "/com/lantharos/Roof/Tandem"
 )]
 pub trait Service {
+    fn request_private(&self) -> zbus::Result<()>;
     fn list(&self, handle: &str) -> zbus::Result<Vec<HashMap<String, OwnedVariant>>>;
     fn handle_window(&self, handle: &str) -> zbus::Result<HashMap<String, OwnedVariant>>;
+    fn focus(&self, window: u64) -> zbus::Result<()>;
+    fn mark(&self, window: u64, area: (i32, i32, i32, i32)) -> zbus::Result<()>;
+    fn pointed(&self, window: u64) -> zbus::Result<Vec<i32>>;
+    fn inspect(&self, window: u64) -> zbus::Result<String>;
     fn capture_window(&self, window: u64, output: Fd<'_>) -> zbus::Result<()>;
     fn capture_screen(&self, output: Fd<'_>) -> zbus::Result<()>;
     fn launch(&self, process: Fd<'_>) -> zbus::Result<String>;
@@ -41,14 +46,14 @@ pub trait Service {
     fn stop(&self, handle: &str) -> zbus::Result<()>;
 }
 
-pub type Peek = ServiceProxy<'static>;
+pub type Tandem = ServiceProxy<'static>;
 
-pub async fn connect_session() -> Result<Peek, Failure> {
+pub async fn connect_session() -> Result<Tandem, Failure> {
     let connection = Connection::session().await?;
     Ok(ServiceProxy::new(&connection).await?)
 }
 
-pub async fn connect_display(bus: &Path) -> Result<Peek, Failure> {
+pub async fn connect_display(bus: &Path) -> Result<Tandem, Failure> {
     let connection =
         zbus::connection::Builder::address(format!("unix:path={}", bus.display()).as_str())
             .build()
@@ -129,8 +134,9 @@ impl TryFrom<HashMap<String, OwnedVariant>> for Window {
     }
 }
 
-pub async fn windows(peek: &Peek, handle: &str) -> Result<Vec<Window>, Failure> {
-    peek.list(handle)
+pub async fn windows(tandem: &Tandem, handle: &str) -> Result<Vec<Window>, Failure> {
+    tandem
+        .list(handle)
         .await?
         .into_iter()
         .map(Window::try_from)

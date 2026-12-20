@@ -17,6 +17,7 @@ const PATH: &str = "/com/lantharos/Roof/Sharing";
 const INTERFACE: &str = "com.lantharos.Roof.Sharing";
 const CHANGED: AppEvent<Vec<Shared>> = AppEvent::new("sharing.changed");
 
+const TANDEM_CHANGED: AppEvent<bool> = AppEvent::new("tandem.changed");
 static WATCH: Once = Once::new();
 
 #[derive(Deserialize, Serialize, Type)]
@@ -25,6 +26,7 @@ enum SharedKind {
     Screen,
     Control,
     Input,
+    WindowsPrivate,
     WindowsSee,
     WindowsUse,
     WindowsRecord,
@@ -35,7 +37,7 @@ enum SharedKind {
 pub struct Shared {
     id: String,
     app: Option<App>,
-    developer_tools: bool,
+    program: Option<String>,
     kind: SharedKind,
     since: i64,
     remembered: bool,
@@ -51,8 +53,10 @@ fn shared(grant: &Map) -> Option<Shared> {
     let app: String = get(grant, "app").unwrap_or_default();
     Some(Shared {
         id: get(grant, "id")?,
-        developer_tools: app.starts_with('/'),
-        app: App::by_id(&format!("{app}.desktop")),
+        program: app.starts_with('/').then(|| app.clone()),
+        app: (!app.contains('/'))
+            .then(|| App::by_id(&format!("{app}.desktop")))
+            .flatten(),
         kind: parse(get(grant, "kind")?)?,
         since: get(grant, "since").unwrap_or(0),
         remembered: get(grant, "remembered").unwrap_or(false),
@@ -75,6 +79,20 @@ async fn read() -> Result<Vec<Shared>, String> {
 }
 
 fn watch(events: Events) {
+    let settings = events.clone();
+    luft_app::spawn(async move {
+        let Ok(proxy) = tandem().await else {
+            return;
+        };
+        let Ok(mut changes) = proxy.receive_signal("EnabledChanged").await else {
+            return;
+        };
+        while let Some(message) = changes.next().await {
+            if let Ok(value) = message.body().deserialize::<bool>() {
+                settings.emit(TANDEM_CHANGED, value);
+            }
+        }
+    });
     luft_app::spawn(async move {
         let Ok(proxy) = proxy().await else {
             return;
@@ -103,8 +121,43 @@ async fn revoke(SharedTarget { id }: SharedTarget) -> Result<(), String> {
         .map_err(|error| explain(&error))
 }
 
+#[derive(Deserialize, Type)]
+struct TandemSwitch {
+    enabled: bool,
+}
+
+async fn tandem() -> Result<Proxy<'static>, String> {
+    Proxy::new(
+        dbus::session().await?,
+        "com.lantharos.Roof.Tandem",
+        "/com/lantharos/Roof/Tandem",
+        "com.lantharos.Roof.Tandem",
+    )
+    .await
+    .map_err(|error| explain(&error))
+}
+
+async fn enabled(Empty {}: Empty) -> Result<bool, String> {
+    tandem()
+        .await?
+        .call("Enabled", &())
+        .await
+        .map_err(|error| explain(&error))
+}
+
+async fn set_enabled(TandemSwitch { enabled }: TandemSwitch) -> Result<(), String> {
+    tandem()
+        .await?
+        .call("SetEnabled", &(enabled,))
+        .await
+        .map_err(|error| explain(&error))
+}
+
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     window
+        .command_async("tandem_enabled", enabled)
+        .command_async("tandem_set_enabled", set_enabled)
+        .bridge_event(&TANDEM_CHANGED)
         .bridge_event(&CHANGED)
         .with_async("sharing_list", events, list)
         .command_async("sharing_revoke", revoke)

@@ -148,4 +148,4 @@ Then ask it for what you want, such as "make the taskbar hide when a window touc
 
 Agents can also make virtual machines, such as one running the Luft image they just built, and work in them: run commands, see the screen and type. Their machines show in Terrarium under their name, where you can watch them and take one over. Anything they do to your own machines waits for your approval.
 
-With Developer tools on, programs you run can see the screen and use the mouse and keyboard, the review included, so leave it off while an agent works for you unless you're watching.
+Tandem pauses access while a system prompt is open. Review the request yourself before approving it.

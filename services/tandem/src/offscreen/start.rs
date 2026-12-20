@@ -56,7 +56,7 @@ pub fn start(
             "--property=Delegate=yes",
             "--expand-environment=no",
         ])
-        .arg(format!("--unit=peek-{handle}"))
+        .arg(format!("--unit=tandem-{handle}"))
         .arg("--")
         .arg(std::env::current_exe()?)
         .arg(HOST)

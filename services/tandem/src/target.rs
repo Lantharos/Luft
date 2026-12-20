@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use crate::service::{Failure, Peek, Window, windows};
+use crate::service::{Failure, Tandem, Window, windows};
 
 const HANDLE_LENGTH: usize = 10;
 
@@ -46,7 +46,7 @@ impl FromStr for Target {
 }
 
 async fn find(
-    tandem: &Peek,
+    tandem: &Tandem,
     missing: &str,
     accept: impl Fn(&Window) -> bool,
 ) -> Result<Window, Failure> {
@@ -74,7 +74,7 @@ impl Target {
         }
     }
 
-    pub async fn resolve(&self, tandem: &Peek) -> Result<Window, Failure> {
+    pub async fn resolve(&self, tandem: &Tandem) -> Result<Window, Failure> {
         match self {
             Self::Handle(handle) => Window::try_from(tandem.handle_window(handle).await?),
             Self::Scoped(handle, id) => windows(tandem, handle)

@@ -3,7 +3,7 @@ use std::fs::{self, DirBuilder, File};
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::os::fd::{AsFd, AsRawFd, OwnedFd};
 use std::os::unix::fs::DirBuilderExt;
-use std::os::unix::net::UnixStream;
+use std::os::unix::net::{UnixDatagram, UnixStream};
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitCode, ExitStatus, Stdio};
@@ -89,23 +89,24 @@ impl Display {
         size: &str,
         bus: &str,
         owner: &OwnedFd,
+        inspector: UnixDatagram,
     ) -> io::Result<Vec<(String, String)>> {
         let (ready, announce) = pipe()?;
         inherited(&announce)?;
         inherited(owner)?;
+        inherited(&inspector)?;
         let child = Command::new(compositor()?)
-            .args([
-                "--headless",
-                "--peek",
-                "--virtual-monitor",
-                size,
-                "--wayland-display",
-            ])
+            .args(["--tandem", "--virtual-monitor", size, "--wayland-display"])
             .arg(wayland_socket(&self.handle))
+            .env(
+                "TANDEM_SESSION_BUS",
+                std::env::var_os("DBUS_SESSION_BUS_ADDRESS").ok_or(io::ErrorKind::NotFound)?,
+            )
             .env("DBUS_SESSION_BUS_ADDRESS", bus)
-            .env("PEEK_HANDLE", &self.handle)
-            .env("PEEK_OWNER_FD", owner.as_raw_fd().to_string())
-            .env("PEEK_READY_FD", announce.as_raw_fd().to_string())
+            .env("TANDEM_HANDLE", &self.handle)
+            .env("TANDEM_INSPECT_FD", inspector.as_raw_fd().to_string())
+            .env("TANDEM_OWNER_FD", owner.as_raw_fd().to_string())
+            .env("TANDEM_READY_FD", announce.as_raw_fd().to_string())
             .stdin(Stdio::null())
             .stdout(io::stderr().as_fd().try_clone_to_owned()?)
             .spawn()?;
@@ -169,6 +170,7 @@ fn start_program(
     environment: &[(String, String)],
     isolation: Option<&Isolation>,
     group: &Cgroup,
+    app: UnixDatagram,
 ) -> io::Result<Child> {
     let mut program = Command::new(std::env::current_exe()?);
     program
@@ -183,6 +185,8 @@ fn start_program(
     if let Some(isolation) = isolation {
         isolation.apply(&mut program);
     }
+    inherited(&app)?;
+    program.env("TANDEM_ADLER_FD", app.as_raw_fd().to_string());
     let mut child = program.spawn()?;
     group.adopt(child.id())?;
     child
@@ -235,9 +239,16 @@ fn serve(
         display.isolation = Some(Isolation::prepare(&display.handle, &display.directory)?);
     }
     let bus = display.start_bus()?;
-    let environment = display.start_compositor(size, &bus, &owner)?;
+    let (inspector, app) = UnixDatagram::pair()?;
+    let environment = display.start_compositor(size, &bus, &owner, inspector)?;
     drop(owner);
-    let child = start_program(command, &environment, display.isolation.as_ref(), &program)?;
+    let child = start_program(
+        command,
+        &environment,
+        display.isolation.as_ref(),
+        &program,
+        app,
+    )?;
     Ok((program, child))
 }
 

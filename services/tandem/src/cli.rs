@@ -9,21 +9,18 @@ const ABOUT: &str = "See and use windows on Luft";
 
 const DETAILS: &str = "\
 How it works:
-  h=$(tandem run --wait-window -- cargo run)   start a program on its own hidden display
-  tandem capture $h                          save a picture of it and print the PNG's path
+  h=$(tandem run --wait-window -- cargo run)   start a program in its own private workspace
+  tandem observe $h                            save a PNG and print its path and controls
   tandem click $h 120 40                       click where the picture shows something
   tandem type $h 'Hello'
   tandem key $h ctrl+s
   tandem key $h alt+tab --hold 2               keep alt held for 2 seconds after pressing tab
   tandem stop $h                               close it, or it closes when the program quits
 
-tandem run prints a handle, the only thing it writes to standard output. The program runs on a
-hidden display of its own, so nothing you do reaches the screen, pointer or keyboard of the person
-at the computer, and nothing asks them first. Several programs can run at once, each with its own
-handle. An app the person already has open starts a separate copy there, with its own runtime
-folder, cache and profile, instead of handing over to theirs; --shared lets it use theirs. With
---here the program opens on the person's screen instead; its windows can still be used without
-asking.
+tandem run prints a handle. Each launch gets a private workspace with its own pointer and
+keyboard focus. Switch to that workspace to watch. Private launches require permission.
+Use --shared to share app instances, runtime files and caches. Use --here to open a window on
+the desktop with desktop control permission.
 
 WINDOW picks a window:
   HANDLE       the focused, or else the newest, window of a program started with tandem run
@@ -33,10 +30,9 @@ WINDOW picks a window:
   app:ID       the top-most window of an app, such as app:org.gnome.TextEditor
   title:TEXT   the top-most window whose title contains TEXT
 
-Windows the person opened themselves need their permission: tandem asks them once, or until your
-program quits, and they can take it back from the privacy menu. If they decline, asking again
-fails until your program quits. Nothing works while their screen is locked or a system prompt is
-open.
+The person at the computer can allow access for the session or remember their choice. They can
+revoke access in the privacy menu. A declined request stays declined until the program quits.
+Locking the screen or opening a system prompt pauses access.
 
 X and Y are pixels of the window's picture, the PNG that tandem capture saves: 0 0 is its top left
 corner. The picture includes the window's open menus and dialogs.";
@@ -54,6 +50,22 @@ pub enum Action {
     Mcp,
     /// Save a screenshot and print its path and window details as JSON
     Observe { window: Target },
+    /// Bring a window to the front on its display
+    Focus { window: Target },
+    /// Outline a region of a window in screenshot pixels
+    Mark {
+        window: Target,
+        x: i32,
+        y: i32,
+        width: i32,
+        height: i32,
+    },
+    /// Remove the outline
+    Clear { window: Target },
+    /// Read Adler labels and controls without saving an image
+    Inspect { window: Target },
+    /// Click the current centre of an Adler control by ID
+    Activate { window: Target, id: String },
     /// List windows, top-most first, with what you may do with each
     List {
         /// Only the windows of the program started as HANDLE
@@ -70,27 +82,27 @@ pub enum Action {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
-    /// Save a picture of the whole screen, or of a hidden display, as PNG and print its path
+    /// Save a picture of the whole screen, or of a private workspace, as PNG and print its path
     Screen {
-        /// The hidden display of the program started as HANDLE
+        /// The private workspace of the program started as HANDLE
         handle: Option<String>,
         /// Where to save it (default: a new file in the temporary folder)
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
-    /// Start a program on a hidden display and print its handle
+    /// Start a program in a private workspace and print its handle
     ///
     /// Returns once the program has started; with --wait-window, once its first window is open. The program keeps running after
     /// tandem exits, and its output goes to a log file.
     Run {
-        /// Open the program on the person's screen instead of a hidden display
+        /// Open the program on the person's screen instead of a private workspace
         #[arg(long)]
         here: bool,
         /// Let the program share its app instances, caches and profiles with the copies you have open. Without it, a program
-        /// that is already open elsewhere starts a separate copy on the hidden display instead of handing over to yours.
+        /// that is already open elsewhere starts a separate copy in the private workspace instead of handing over to yours.
         #[arg(long, conflicts_with = "here")]
         shared: bool,
-        /// Size of the hidden display in pixels, optionally with its physical size, such as 1920x1200:302x189mm for a 14"
+        /// Size of the private workspace in pixels, optionally with its physical size, such as 1920x1200:302x189mm for a 14"
         /// laptop panel, which runs at 150%. Kestrel picks the display's scale from the physical size, as it does for real
         /// screens.
         #[arg(long, default_value = "1280x800", value_name = "WxH[:WxHmm]", value_parser = parse_size)]
@@ -108,7 +120,7 @@ pub enum Action {
         #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
         command: Vec<OsString>,
     },
-    /// Close a program started with tandem run, and its hidden display
+    /// Close a program started with tandem run, and its private workspace
     Stop { handle: String },
     /// Click at a point of a window
     Click {

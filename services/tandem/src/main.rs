@@ -16,9 +16,9 @@ use zbus::Fd;
 use cli::{Action, At, Cli};
 use files::{Output, scratch_file};
 use launch::{STUB, launch, start_program};
-use service::{Failure, Peek, Window, connect_display, connect_session, windows};
+use service::{Failure, Tandem, Window, connect_display, connect_session, windows};
 
-async fn connection(handle: Option<&str>) -> Result<Peek, Failure> {
+async fn connection(handle: Option<&str>) -> Result<Tandem, Failure> {
     match handle {
         Some(handle) if !target::is_handle(handle) => Err(Failure("Invalid handle".into())),
         Some(handle) if offscreen::is_running(handle) => {
@@ -110,13 +110,14 @@ async fn run(
     let handle = if here {
         launch(&connect_session().await?, command, &log).await?
     } else {
+        connect_session().await?.request_private().await?;
         let started = offscreen::start(command, size, shared, &log)?;
         display.insert(started).handle.clone()
     };
     let place = if here {
         "on the screen"
     } else {
-        "on a hidden display"
+        "in a private workspace"
     };
     eprintln!(
         "Started {} {place}. Its output goes to {}",
@@ -143,6 +144,16 @@ async fn run(
     Ok(handle)
 }
 
+async fn nodes(service: &Tandem, id: u64) -> Result<serde_json::Value, Failure> {
+    let tree = service.inspect(id).await?;
+    serde_json::from_str(&tree).map_err(|e| Failure(e.to_string()))
+}
+
+async fn inspect(target: &target::Target) -> Result<serde_json::Value, Failure> {
+    let service = connection(target.handle()).await?;
+    nodes(&service, target.resolve(&service).await?.id).await
+}
+
 async fn observe(
     target: &target::Target,
     file: &std::fs::File,
@@ -154,10 +165,13 @@ async fn observe(
         .await?
         .into_iter()
         .find(|current| current.id == window.id);
-    Ok(describe(updated.as_ref().unwrap_or(&window)))
+    let mut details = describe(updated.as_ref().unwrap_or(&window));
+    details["pointed"] = service.pointed(window.id).await?.into();
+    details["nodes"] = nodes(&service, window.id).await?;
+    Ok(details)
 }
 
-async fn point(at: At) -> Result<(Peek, u64, f64, f64), Failure> {
+async fn point(at: At) -> Result<(Tandem, u64, f64, f64), Failure> {
     let tandem = connection(at.window.handle()).await?;
     let window = at.window.resolve(&tandem).await?;
     Ok((tandem, window.id, at.x, at.y))
@@ -165,6 +179,10 @@ async fn point(at: At) -> Result<(Peek, u64, f64, f64), Failure> {
 
 async fn dispatch(action: Action) -> Result<(), Failure> {
     match action {
+        Action::Inspect { window } => {
+            println!("{}", inspect(&window).await?);
+            Ok(())
+        }
         Action::Mcp => mcp::serve().await,
         Action::Observe { window } => {
             let output = Output::create(None, "observe")?;
@@ -212,15 +230,48 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
     }
 }
 
+async fn mark(target: &target::Target, area: (i32, i32, i32, i32)) -> Result<(), Failure> {
+    let service = connection(target.handle()).await?;
+    Ok(service
+        .mark(target.resolve(&service).await?.id, area)
+        .await?)
+}
+
 async fn interact(action: Action) -> Result<(), Failure> {
     match action {
         Action::List { .. }
         | Action::Run { .. }
+        | Action::Inspect { .. }
         | Action::Mcp
         | Action::Observe { .. }
         | Action::Capture { .. }
         | Action::Screen { .. } => Err(Failure("Expected a window interaction".into())),
         Action::Stop { handle } => Ok(connection(Some(&handle)).await?.stop(&handle).await?),
+        Action::Focus { window } => {
+            let service = connection(window.handle()).await?;
+            Ok(service.focus(window.resolve(&service).await?.id).await?)
+        }
+        Action::Mark {
+            window,
+            x,
+            y,
+            width,
+            height,
+        } => mark(&window, (x, y, width, height)).await,
+        Action::Clear { window } => mark(&window, (0, 0, 0, 0)).await,
+        Action::Activate { window, id } => {
+            let service = connection(window.handle()).await?;
+            let window = window.resolve(&service).await?;
+            let tree = nodes(&service, window.id).await?;
+            let [x, y, w, h] = tree
+                .as_array()
+                .and_then(|nodes| nodes.iter().find(|n| n["id"] == id && n["click"] == true))
+                .and_then(|n| serde_json::from_value::<[f64; 4]>(n["bounds"].clone()).ok())
+                .ok_or_else(|| Failure("Control unavailable. Observe the window again.".into()))?;
+            Ok(service
+                .click(window.id, x + w / 2., y + h / 2., 1, 1)
+                .await?)
+        }
         Action::Click { at, button, double } => {
             let (service, id, x, y) = point(at).await?;
             Ok(service

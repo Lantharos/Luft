@@ -549,14 +549,15 @@ settings-sharing-can-screen = Can see your screen
 settings-sharing-can-control = Can see your screen and use your mouse and keyboard
 settings-sharing-can-input = Can use your mouse and keyboard
 settings-sharing-can-windows-see = Can see your open windows
-settings-sharing-can-windows-use = Can see and move your open windows
+settings-sharing-can-windows-use = Can see and control your open windows
 settings-sharing-can-windows-record = Can record your windows and show notes over games
 settings-sharing-active = Sharing right now
 # $when is a relative time, like "2 days ago"
 settings-sharing-allowed-since = Allowed { $when }
 settings-sharing-unknown-app = An app without a name
-# Shown for access held by Luft's developer tools
-settings-sharing-developer-tools = Developer tools
+settings-tandem = Tandem
+settings-tandem-description = Let agents ask to see and control apps.
+settings-sharing-can-windows-private = Can use apps on a private display
 # Button, verb
 settings-sharing-revoke = Stop access
 # $app is the app's name
@@ -567,9 +568,9 @@ settings-sharing-revoke-active = It stops sharing right away, and has to ask aga
 ## Developer tools
 
 settings-developer-tools = Developer tools
-settings-developer-tools-description = Lets developer tools control apps and the screen, and opens text consoles
+settings-developer-tools-description = Opens text consoles and allows testing extensions
 settings-developer-tools-title = Turn on developer tools?
-settings-developer-tools-warning = Programs you run can then see your screen and use your mouse and keyboard without asking. Text consoles open on Ctrl+Alt+F3 and the keys next to it, where anyone at the computer can sign in with an account’s password, skipping the login screen. Leave this off unless you build apps for Luft.
+settings-developer-tools-warning = Text consoles open on Ctrl+Alt+F3 and the keys next to it, where anyone at the computer can sign in with an account’s password, skipping the login screen. Leave this off unless you build apps for Luft.
 
 ## Checking the recovery key
 

@@ -230,7 +230,7 @@ def capture_permissions(check: Check):
         "--ro-bind-data 0 /.flatpak-info /usr/bin/gdbus call --session"
     )
     for part, method, arguments, error in (
-        ("Peek", "List", "''", "com.lantharos.Roof.Peek.Error.Denied"),
+        ("Tandem", "List", "''", "com.lantharos.Roof.Tandem.Error.Denied"),
         ("Screencast", "Screencast", "capture '{}'", "org.freedesktop.DBus.Error.AccessDenied"),
     ):
         name = f"com.lantharos.Roof.{part}"

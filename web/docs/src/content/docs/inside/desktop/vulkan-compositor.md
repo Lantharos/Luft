@@ -23,7 +23,7 @@ kestrel roof
 
 Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise, and `--nested` or `--native` before the command picks one. `KESTREL_NESTED_OUTPUTS` opens that many windows as separate outputs. `--headless --virtual-monitor 1280x800` runs it on one hidden display of that size instead, with neither a window nor the console, and only there does it offer `zwlr_virtual_pointer_v1`, so test clients can move the pointer and press its buttons. Either way it listens on the next free `wayland-N` socket, starts the command given to it there, and ends when that command does.
 
-`--headless --virtual-monitor 1280x800` runs on one display that nobody sees, drawn on the GPU and refreshed 60 times a second, for tests and for windows opened out of sight. The pointer is only drawn into captures. `--wayland-display <name>` picks the socket's name instead of the next free one. `--peek` starts `/usr/libexec/roof/peek` as the command, or the one in `ROOF_BUILDDIR`, for a hidden display of `tandem run`.
+`--headless --virtual-monitor 1280x800` runs on one display that nobody sees, drawn on the GPU and refreshed 60 times a second, for tests and for windows opened out of sight. The pointer is only drawn into captures. `--wayland-display <name>` picks the socket's name instead of the next free one. `--tandem` starts `/usr/libexec/roof/tandem` as the command, or the one in `ROOF_BUILDDIR`, for the nested workspace of `tandem run`.
 
 On the console, `KESTREL_LOG_PLANES=1` makes Kestrel log what each display's planes show whenever that changes: its mode, whether the primary plane shows the composited picture or a window's own buffer, how many overlay planes are in use, the cursor plane and whether the refresh is variable. It also logs which display's cursor plane the pointer is on each time that changes, how each display's colour is corrected (through its gamma ramp, colour matrix or a shader, the white point, and whether its colour profile calibrates it), and when a display goes to sleep.
 
@@ -206,7 +206,7 @@ kestrel-screencast --window 4f2a remote --confined
 - **`record`** streams the same way for a recording, which doesn't count as sharing the screen.
 - **`remote`** prints `ready`, then takes a device mask byte and a socket for each EIS connection on its standard input. A byte without a socket waits until Kestrel has handled everything sent so far and prints `synced`. With `--confined` it prints `dropped held` or `dropped elsewhere` when Kestrel drops input.
 
-luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals, the shell's screen recorder for recordings, and [peek](#peek) for pictures of windows and confined input into them.
+luft-portal starts it for the ScreenCast, RemoteDesktop and Screenshot portals, the shell's screen recorder for recordings, and [tandem](#tandem) for pictures of windows and confined input into them.
 
 ## Portal dialogs
 
@@ -251,7 +251,7 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | `system/extensions` | Runs [extensions](/build/extensions/how-extensions-run/), sends their controls to the shell and connects to Kestrel for sprites, shaders and input sounds |
 | `system/notices` | Notices about updates, Luft moving, graphics resets and memory, asks about crash reports, confirms a new start of Luft, and serves `com.lantharos.Roof.Memory` with the open windows for the memory watcher |
 | `system/screencast` | Records the screen for the screenshot tool, as [below](#recording) |
-| `system/peek` | Lets developer tools see and use windows, as [below](#peek) |
+| `system/tandem` | Lets developer tools see and use windows, as [below](#tandem) |
 | `system/daylight` | Night light on its schedule, from sunset to sunrise where the computer is or between chosen times, easing between temperatures, and the dark style schedule. Serves `com.lantharos.Settings.NightLight` |
 | `system/tones` | The accent and palettes taken from a wallpaper, shared by the wallpaper part and the login screen |
 | `system/settings`, `system/status` | The settings and system state every part follows, without Adler, so the guard, notices and night light stay small |
@@ -299,11 +299,11 @@ The screencast part serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Ro
 
 It streams the picture from `kestrel-screencast` into GStreamer, trying the same encoders in the same order as today's desktop and remembering one that crashed, and saves into `~/Videos/Screencasts`. A file name template expands `%d` and `%t` to the date and time. Recording stops when the caller leaves the bus.
 
-### Peek
+### Tandem
 
-The peek part serves `com.lantharos.Roof.Peek` at `/com/lantharos/Roof/Peek` for the [`tandem` command](/inside/desktop/kestrel/#tandem). It refuses every call while Developer tools is off, from a sandboxed app, while the screen is locked and while a system prompt is open, which the guard says through `Prompting` on `com.lantharos.Roof.Dialogs`. Pictures also follow the organization's screenshot policy.
+Roof serves `com.lantharos.Roof.Tandem` at `/com/lantharos/Roof/Tandem` for the [Tandem command](/inside/desktop/kestrel/#tandem). The desktop service checks the caller’s process and systemd unit. Guard prompts separately for private workspaces, desktop viewing and desktop control. The taskbar and Settings list active permissions through `com.lantharos.Roof.Sharing`. Kestrel draws an outline while desktop viewing or control is allowed.
 
-On the desktop, a window the caller didn't start needs the person's yes, once or until the caller quits, and the privacy menu lists and takes back what was allowed through `com.lantharos.Roof.Sharing`. Programs started with `tandem run --here` move into their own `peek-<pid>.scope`, and their windows belong to whoever started them. Started by Kestrel's `--peek` for a hidden display, it serves only the program that ran `tandem run` and stops that program's whole scope on `Stop`.
+Each private launch starts a nested Kestrel and a private bus. Kestrel places its window on a new workspace without switching to it. The nested service checks its owner and asks the desktop service to validate access on each operation. Locking the session or opening a system prompt blocks access. The organization’s screenshot policy applies to pictures and inspection. Stopping a launch ends its scope.
 
 Pictures come from `kestrel-screencast` and input goes through a [confined](#capture-and-remote-control) remote input session for the one window, so nothing reaches another window even when one moves on top.
 

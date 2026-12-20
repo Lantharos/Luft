@@ -17,10 +17,13 @@ pub fn runtime() -> io::Result<PathBuf> {
 }
 
 pub fn root() -> io::Result<PathBuf> {
-    Ok(runtime()?.join("peek"))
+    Ok(runtime()?.join("tandem"))
 }
 
 pub fn display(handle: &str) -> io::Result<PathBuf> {
+    if !crate::target::is_handle(handle) {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
     Ok(root()?.join(handle))
 }
 
@@ -37,7 +40,7 @@ pub fn cache_home() -> io::Result<PathBuf> {
 }
 
 pub fn wayland_socket(handle: &str) -> String {
-    format!("peek-{handle}")
+    format!("tandem-{handle}")
 }
 
 pub fn is_running(handle: &str) -> bool {

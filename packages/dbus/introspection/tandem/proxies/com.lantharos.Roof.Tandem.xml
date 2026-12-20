@@ -1,5 +1,7 @@
 <node>
-  <interface name="com.lantharos.Roof.Peek">
+  <interface name="com.lantharos.Roof.Tandem">
+    <method name="RequestPrivate">
+    </method>
     <method name="List">
       <arg type="s" direction="in"/>
       <arg type="aa{sv}" direction="out"/>
@@ -7,6 +9,21 @@
     <method name="HandleWindow">
       <arg type="s" direction="in"/>
       <arg type="a{sv}" direction="out"/>
+    </method>
+    <method name="Focus">
+      <arg type="t" direction="in"/>
+    </method>
+    <method name="Mark">
+      <arg type="t" direction="in"/>
+      <arg type="(iiii)" direction="in"/>
+    </method>
+    <method name="Pointed">
+      <arg type="t" direction="in"/>
+      <arg type="ai" direction="out"/>
+    </method>
+    <method name="Inspect">
+      <arg type="t" direction="in"/>
+      <arg type="s" direction="out"/>
     </method>
     <method name="CaptureWindow">
       <arg type="t" direction="in"/>

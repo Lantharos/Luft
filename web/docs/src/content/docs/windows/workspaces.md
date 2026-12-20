@@ -15,6 +15,12 @@ asks:
 
 Workspaces are separate desktops, each with its own windows. You never have to make one: there's always an empty workspace after the last one in use, and workspaces you empty disappear, up to ten in all.
 
+## Full-screen windows
+
+On the main display, a window that goes full screen gets its own workspace just to the right. Swipe back to your desktop while a game or video stays full screen, then swipe over to return. Your desktop stays there even if it’s empty.
+
+Leave full screen to put the window back where it was. Closing the window also removes its workspace. These temporary workspaces don’t count towards the ten desktops or change their keyboard shortcuts. Maximizing a window keeps it on the same desktop.
+
 ## Switching workspaces
 
 | | |

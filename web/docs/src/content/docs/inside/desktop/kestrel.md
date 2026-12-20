@@ -74,6 +74,8 @@ Open the PNG named by `observe` to check the result. Run `tandem inspect "$h"` f
 
 To point something out to the agent, hold **Ctrl+Shift** and drag with the right mouse button. Hold **Ctrl+Alt** and drag with the right button to draw freehand. The next observation includes the latest rectangle in `pointed` and the line’s x,y pairs in `sketch`. Both use window picture pixels.
 
+The screen edge glows while Tandem has access. It pulses during activity and settles after three seconds of inactivity. With reduced motion, animations disabled or power saver on, the glow stays still and messages disappear without fading.
+
 An agent can choose its own cursor, glow, drawing and message color with `tandem color 20C997`. Use six hexadecimal RGB digits or quote a value like `'#20C997'`. The choice lasts for the session. Run `tandem color default` to restore blue. The takeover strip keeps its system colors.
 
 An agent can mark the window without taking focus. A drawing, a pointer message and a screen caption can appear together. Drawings last 15 seconds and messages last eight. The pointer message starts near the lower left if the pointer hasn’t moved yet. A desktop caption stays visible across workspaces and leaves keyboard focus alone. Place it with logical desktop coordinates. A window caption follows the window and takes coordinates in screenshot pixels. If there’s no room above a window, the caption moves inside.

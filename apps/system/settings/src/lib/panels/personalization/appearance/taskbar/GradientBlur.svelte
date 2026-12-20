@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Edge } from '@luft/ui/taskbar';
 
-	let { edge, radius = 14 }: { edge: Edge; radius?: number } = $props();
+	let { edge, radius = 14, extended = false }: { edge: Edge; radius?: number; extended?: boolean } = $props();
 </script>
 
-<span style:mask-image={`linear-gradient(to ${edge}, transparent, rgb(0 0 0 / 80%))`} style:backdrop-filter={`blur(${radius}px)`}></span>
+<span class={extended ? edge : undefined} style:mask-image={`linear-gradient(to ${edge}, transparent, rgb(0 0 0 / 80%))`} style:backdrop-filter={`blur(${radius}px)`}></span>
 
 <style>
 	span {
@@ -14,4 +14,9 @@
 		border-radius: inherit;
 		pointer-events: none;
 	}
+
+	.bottom { top: -50%; }
+	.top { bottom: -50%; }
+	.left { right: -50%; }
+	.right { left: -50%; }
 </style>

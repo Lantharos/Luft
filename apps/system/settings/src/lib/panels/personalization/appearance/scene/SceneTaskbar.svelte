@@ -36,7 +36,7 @@
 <div class="taskbar" style:--surface={paint.surface} style:--backdrop={paint.backdrop} style:--ink={paint.ink} style:--focused={paint.focused} style:--button="{button}px" style:--radius="{rounded ? radius : 0}px" style:--slot-radius="{rounded ? button * 0.3 : 0}px">
 	{#if laid.bar}
 		<span class="bar" class:floating={style === 'floating'} style:left={px(laid.bar.x)} style:top={px(laid.bar.y)} style:width={px(laid.bar.width)} style:height={px(laid.bar.height)}>
-			{#if look === 'gradient-blur'}<GradientBlur edge={laid.bar.edge} />{/if}
+			{#if look === 'gradient-blur'}<GradientBlur extended={style === 'bar'} edge={laid.bar.edge} />{/if}
 		</span>
 	{/if}
 	{#each laid.islands as island (island.elements.join(' '))}

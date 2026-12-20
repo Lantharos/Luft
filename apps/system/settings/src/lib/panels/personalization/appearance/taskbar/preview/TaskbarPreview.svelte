@@ -214,7 +214,7 @@
 	<div class="taskbar {edge}" class:gone={!shown} class:hides={autoHide === 'always' && !arranging.dragging}>
 		{#if joined}
 			<div class="bar" class:floating={style === 'floating'} style:left="{bar.x}px" style:top="{bar.y}px" style:width="{bar.width}px" style:height="{bar.height}px">
-				{#if look === 'gradient-blur'}<GradientBlur edge={edge} />{/if}
+				{#if look === 'gradient-blur'}<GradientBlur extended={style === 'bar'} edge={edge} />{/if}
 			</div>
 		{/if}
 		{#each islands as island (keyOf(island.elements))}

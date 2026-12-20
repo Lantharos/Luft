@@ -13,7 +13,7 @@ With `kestrel_glass_v1`, an app describes a glass surface as a window, a transie
 | `luca` | Luca |
 | `maris` | Maris |
 | `rina` | Rina, as frosted as people chose |
-| `fade_top`, `fade_right`, `fade_bottom`, `fade_left` | Untinted Luca blur, strongest at the named edge and clear at the opposite edge |
+| `fade_top`, `fade_right`, `fade_bottom`, `fade_left` | Untinted Luca blur, 80% at the named edge and clear at the opposite edge |
 
 In Adler, set `glass: true` and `glassFade: "bottom"` for a blur that grows stronger toward the bottom. Leave the background clear to preserve the colours behind it. The direction applies to the whole Wayland surface.
 

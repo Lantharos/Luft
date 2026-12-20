@@ -303,15 +303,21 @@ It streams the picture from `kestrel-screencast` into GStreamer, trying the same
 
 Roof serves `com.lantharos.Roof.Tandem` at `/com/lantharos/Roof/Tandem` for the [Tandem command](/inside/desktop/kestrel/#tandem). The desktop service checks the caller’s process and systemd unit. Guard prompts separately for private workspaces, desktop viewing and desktop control. The taskbar and Settings list active permissions through `com.lantharos.Roof.Sharing`. Kestrel draws a glow around each display while desktop viewing or control is allowed. Kestrel draws the blue Tandem pointer separately from your own, so each keeps its position when the other moves.
 
-Kestrel advertises `seat0` and `seat-agent` at startup. It checks the Wayland connection that owns the target window for a pointer and keyboard on `seat-agent`. The agent has its own pointer focus, keyboard focus and modifier state. How an app handles simultaneous input depends on its toolkit.
+Kestrel advertises `seat0` and `seat-agent` at startup. It checks the Wayland connection that owns the target window for a pointer and keyboard on `seat-agent`. The agent has its own pointer focus, keyboard focus and modifier state. Adler tracks hover, press, drag and keyboard events separately for each seat. How an app handles simultaneous input depends on its toolkit. Tabs, document state and text insertion points can still be shared.
+
+Adler registers each toplevel with `adler_semantics_v1`. Roof checks observation permission and the screenshot policy before requesting a snapshot. Kestrel forwards the reply socket to the provider for that surface. Apps without a provider still support visual inspection.
+
+Agent drag offers stay within the target. The agent has a clipboard for its current connection. When an app uses one clipboard for both seats, Kestrel switches offers as input changes hands. Before a switch it can retain up to 16 formats totalling 16 MiB from that client. App-internal clipboard caches, larger selections and delayed transfers can behave differently. Agent keys bypass the desktop input method.
 
 For single-seat clients Kestrel routes agent input to that client’s `seat0` devices. Other connections retain their focus. Windows on one connection share input, so a strip above the target shows how to interrupt the agent. **F8** ends its active input connections for that window and blocks further input until resumed. Taking over by clicking, scrolling or typing in the same client has the same effect.
 
 Pointer input is hit-tested against the target window’s surfaces. Kestrel draws the pointer and strip in the window’s stacking order and continues sending frame callbacks while the target is covered. A private workspace runs its own Kestrel instance. Address the app inside it directly. Its outer window rejects Tandem input.
 
+On a native agent workspace, Roof registers the program’s systemd scope with Kestrel before releasing the launch process. Kestrel places matching windows there without switching the visible workspace. Handing off a desktop window reserves its original workspace for its return. Capture and input use the window’s own surface tree, including its popups, while it is away.
+
 Each private launch starts a nested Kestrel and a private bus. Kestrel places its window on a new workspace without switching to it. The nested service checks its owner and asks the desktop service to validate access on each operation. Locking the session or opening a system prompt blocks access. The organization’s screenshot policy applies to pictures and inspection. Stopping a launch ends its scope.
 
-Pictures come from `kestrel-screencast` and input goes through a [confined](#capture-and-remote-control) remote input session for the one window, so nothing reaches another window even when one moves on top.
+Pictures come from `kestrel-screencast`. Roof keeps a [confined](#capture-and-remote-control) input connection open between commands to the same window. Changing targets releases that connection. Revocation interrupts active input, including a held key in a private workspace.
 
 ### Login screen
 

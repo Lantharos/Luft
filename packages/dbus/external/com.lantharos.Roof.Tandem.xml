@@ -12,6 +12,7 @@
     <method name="RequestPrivate"/>
     <method name="CheckPrivate">
       <arg name="process" type="h" direction="in"/>
+      <arg type="h" direction="out"/>
     </method>
     <method name="List">
       <arg name="handle" type="s" direction="in"/>
@@ -23,6 +24,20 @@
     </method>
     <method name="Focus">
       <arg name="window" type="t" direction="in"/>
+    </method>
+    <method name="Handoff">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="away" type="b" direction="in"/>
+    </method>
+    <method name="Draw">
+      <arg name="window" type="t" direction="in"/>
+      <arg name="kind" type="s" direction="in"/>
+      <arg name="points" type="ai" direction="in"/>
+      <arg name="text" type="s" direction="in"/>
+    </method>
+    <method name="Sketch">
+      <arg name="window" type="t" direction="in"/>
+      <arg type="ai" direction="out"/>
     </method>
     <method name="Mark">
       <arg name="window" type="t" direction="in"/>
@@ -45,6 +60,7 @@
     </method>
     <method name="Launch">
       <arg name="process" type="h" direction="in"/>
+      <arg name="workspace" type="b" direction="in"/>
       <arg type="s" direction="out"/>
     </method>
     <method name="WaitForWindow">
@@ -71,6 +87,7 @@
       <arg name="to_x" type="d" direction="in"/>
       <arg name="to_y" type="d" direction="in"/>
       <arg name="button" type="u" direction="in"/>
+      <arg name="modifiers" type="s" direction="in"/>
     </method>
     <method name="Scroll">
       <arg name="window" type="t" direction="in"/>

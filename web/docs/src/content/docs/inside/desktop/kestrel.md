@@ -70,11 +70,27 @@ tandem observe "$h"
 tandem stop "$h"
 ```
 
-Open the PNG named by `observe` to check the result. Its JSON includes window dimensions and the last rectangle you pointed out with Ctrl+Shift and a right-button drag. In a single-window Adler app launched directly, `nodes` includes labels, click targets and their bounds. `tandem inspect "$h"` reads those without a picture. Use `tandem activate "$h" ID` to click an available control by its current ID.
+Open the PNG named by `observe` to check the result. Adler windows can provide labels, click targets and bounds in `nodes`, including windows already open on your desktop. `tandem inspect "$h"` reads these without taking a picture. Use `tandem activate "$h" ID` to click a control by its current ID.
+
+To point something out to the agent, hold **Ctrl+Shift** and drag with the right mouse button. Hold **Ctrl+Alt** and drag with the right button to draw freehand. The next observation includes the latest rectangle in `pointed` and the line’s x,y pairs in `sketch`. Both use window picture pixels.
+
+An agent can mark the window without taking focus. Each annotation replaces the previous one. A message from `say` follows the agent’s pointer.
+
+```sh
+tandem circle "$h" 24 124 124 165
+tandem arrow "$h" 240 80 128 130
+tandem stroke "$h" 24 174 80 171 124 174
+tandem label "$h" 130 80 "Add one"
+tandem move "$h" 74 144
+tandem say "$h" "Here"
+tandem clear "$h"
+```
 
 Use `tandem list "$h" --json` to choose a specific window by its `target`. Coordinates are pixels in the window picture. `--size 1920x1200:302x189mm` sets the workspace resolution and physical size. Each launch gets separate runtime and cache directories by default. Use `--shared` to share profiles and running instances.
 
-A bare window ID and `run --here` address your desktop and require [separate permission](/system/security/#tandem). Tandem can capture and operate covered windows without raising them. Use `focus` to bring one forward explicitly.
+A bare window ID and `run --here` address your desktop and require [separate permission](/system/security/#tandem). Tandem can capture and operate covered windows without raising them. Use `focus` to bring one forward explicitly. Add `--modifiers ctrl` to `drag` to hold Ctrl while dragging.
+
+Use `tandem run --workspace --wait-window -- PROGRAM` to start an app on a native agent workspace. This shares desktop app data and requires desktop control. Apps that reuse a running process may open an existing window. Use `tandem handoff 42` to move an existing desktop window there and `tandem return 42` to send it back. The window keeps its ID. `workspace` is true while the window is assigned to the agent workspace.
 
 In `tandem list --json`, `independent` means the window’s Wayland client has a pointer and keyboard on the agent seat. Otherwise, a strip above the window shows when the agent is using the client’s ordinary input devices. Press **F8** to take control, or click, scroll or type in that client. The command stops and `paused` becomes true. Press **F8** again to allow new commands. Interrupted commands do not restart.
 

@@ -13,6 +13,20 @@
     <method name="Focus">
       <arg type="t" direction="in"/>
     </method>
+    <method name="Handoff">
+      <arg type="t" direction="in"/>
+      <arg type="b" direction="in"/>
+    </method>
+    <method name="Draw">
+      <arg type="t" direction="in"/>
+      <arg type="s" direction="in"/>
+      <arg type="ai" direction="in"/>
+      <arg type="s" direction="in"/>
+    </method>
+    <method name="Sketch">
+      <arg type="t" direction="in"/>
+      <arg type="ai" direction="out"/>
+    </method>
     <method name="Mark">
       <arg type="t" direction="in"/>
       <arg type="(iiii)" direction="in"/>
@@ -34,6 +48,7 @@
     </method>
     <method name="Launch">
       <arg type="h" direction="in"/>
+      <arg type="b" direction="in"/>
       <arg type="s" direction="out"/>
     </method>
     <method name="WaitForWindow">
@@ -60,6 +75,7 @@
       <arg type="d" direction="in"/>
       <arg type="d" direction="in"/>
       <arg type="u" direction="in"/>
+      <arg type="s" direction="in"/>
     </method>
     <method name="Scroll">
       <arg type="t" direction="in"/>

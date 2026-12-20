@@ -52,6 +52,10 @@ pub enum Action {
     Observe { window: Target },
     /// Bring a window to the front on its display
     Focus { window: Target },
+    /// Move a desktop window to the agent workspace
+    Handoff { window: Target },
+    /// Move a handed-off window back to its original workspace
+    Return { window: Target },
     /// Outline a region of a window in screenshot pixels
     Mark {
         window: Target,
@@ -60,7 +64,38 @@ pub enum Action {
         width: i32,
         height: i32,
     },
-    /// Remove the outline
+    /// Circle a region between opposite corners
+    Circle {
+        window: Target,
+        x: i32,
+        y: i32,
+        to_x: i32,
+        to_y: i32,
+    },
+    /// Draw an arrow from one point to another
+    Arrow {
+        window: Target,
+        x: i32,
+        y: i32,
+        to_x: i32,
+        to_y: i32,
+    },
+    /// Draw a line through a series of X Y pairs
+    Stroke {
+        window: Target,
+        #[arg(num_args=4..=512,required=true)]
+        points: Vec<i32>,
+    },
+    /// Put a short message at a point
+    Label {
+        window: Target,
+        x: i32,
+        y: i32,
+        text: String,
+    },
+    /// Show a message beside the agent pointer
+    Say { window: Target, text: String },
+    /// Remove the annotation
     Clear { window: Target },
     /// Read Adler labels and controls without saving an image
     Inspect { window: Target },
@@ -98,6 +133,9 @@ pub enum Action {
         /// Open the program on the person's screen instead of a private workspace
         #[arg(long)]
         here: bool,
+        /// Open on a native agent workspace with desktop access and shared app data
+        #[arg(long, conflicts_with_all=["here","shared","size"])]
+        workspace: bool,
         /// Let the program share its app instances, caches and profiles with the copies you have open. Without it, a program
         /// that is already open elsewhere starts a separate copy in the private workspace instead of handing over to yours.
         #[arg(long, conflicts_with = "here")]
@@ -147,6 +185,9 @@ pub enum Action {
         to_y: f64,
         #[arg(long, value_enum, default_value_t = Button::Left)]
         button: Button,
+        /// Hold modifiers such as ctrl or shift+alt during the drag
+        #[arg(long, default_value = "")]
+        modifiers: String,
     },
     /// Scroll at a point of a window
     Scroll {

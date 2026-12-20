@@ -38,8 +38,8 @@ fn tools() -> Vec<Tool> {
     vec![
         tool(
             "run",
-            "Launch a program on a private display and wait for a window. Returns a handle. This runs a local command with your account's privileges.",
-            json!({"command":args,"size":{"type":"string","description":"Display size, e.g. 1280x800"}}),
+            "Launch privately and wait for a window. Set workspace to true for a native workspace with desktop control and shared app data. Returns a handle. This runs a local command with your account's privileges.",
+            json!({"command":args,"workspace":{"type":"boolean"},"size":{"type":"string","description":"Display size, e.g. 1280x800"}}),
             &["command"],
         ),
         tool(
@@ -56,13 +56,13 @@ fn tools() -> Vec<Tool> {
         ),
         tool(
             "observe",
-            "Return a PNG, controls, and the last user selection in pointed [x,y,width,height]. Inspect the pixels before and after changes.",
+            "Return a PNG, controls, and the last user selection in pointed [x,y,width,height] and sketch [x,y,...]. Inspect the pixels before and after changes.",
             window,
             &["window"],
         ),
         tool(
             "interact",
-            "Pass separate arguments for focus WINDOW, mark WINDOW X Y WIDTH HEIGHT, clear WINDOW, activate WINDOW ID, click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
+            "Pass separate arguments for focus WINDOW, handoff WINDOW, return WINDOW, mark WINDOW X Y WIDTH HEIGHT, circle or arrow WINDOW X Y TO_X TO_Y, stroke WINDOW X Y ..., label WINDOW X Y TEXT, say WINDOW TEXT, clear WINDOW, activate WINDOW ID, click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
             json!({"args":args}),
             &["args"],
         ),
@@ -127,7 +127,11 @@ async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
             let size = crate::cli::parse_size(args["size"].as_str().unwrap_or("1280x800"))
                 .map_err(Failure)?;
             let command: Vec<_> = command.into_iter().map(Into::into).collect();
-            let handle = run(false, false, &size, Some(30000), None, &command).await?;
+            let workspace = args["workspace"].as_bool().unwrap_or(false);
+            if workspace && args.get("size").is_some() {
+                return Err(Failure("Size applies to private displays only".into()));
+            }
+            let handle = run(false, workspace, false, &size, Some(30000), None, &command).await?;
             Ok(vec![ContentBlock::text(handle)])
         }
         "interact" => {
@@ -137,6 +141,13 @@ async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
                 input.first().map(String::as_str),
                 Some(
                     "focus"
+                        | "handoff"
+                        | "return"
+                        | "circle"
+                        | "arrow"
+                        | "stroke"
+                        | "label"
+                        | "say"
                         | "mark"
                         | "clear"
                         | "activate"

@@ -12,7 +12,12 @@ use crate::service::{Failure, Tandem};
 
 pub const STUB: &str = "started-program";
 
-pub async fn launch(tandem: &Tandem, command: &[OsString], log: &Path) -> Result<String, Failure> {
+pub async fn launch(
+    tandem: &Tandem,
+    command: &[OsString],
+    log: &Path,
+    workspace: bool,
+) -> Result<String, Failure> {
     let output = File::create(log)
         .map_err(|error| Failure(format!("Couldn't write {}: {error}", log.display())))?;
     let mut child = Command::new(std::env::current_exe()?)
@@ -25,7 +30,7 @@ pub async fn launch(tandem: &Tandem, command: &[OsString], log: &Path) -> Result
     let mut go = child.stdin.take().expect("the program's input is piped");
     let pidfd =
         pidfd_open(Pid::from_child(&child), PidfdFlags::empty()).map_err(std::io::Error::from)?;
-    let handle = match tandem.launch(Fd::from(&pidfd)).await {
+    let handle = match tandem.launch(Fd::from(&pidfd), workspace).await {
         Ok(handle) => handle,
         Err(error) => {
             drop(go);

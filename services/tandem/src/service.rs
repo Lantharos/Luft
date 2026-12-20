@@ -16,12 +16,15 @@ pub trait Service {
     fn list(&self, handle: &str) -> zbus::Result<Vec<HashMap<String, OwnedVariant>>>;
     fn handle_window(&self, handle: &str) -> zbus::Result<HashMap<String, OwnedVariant>>;
     fn focus(&self, window: u64) -> zbus::Result<()>;
+    fn handoff(&self, window: u64, away: bool) -> zbus::Result<()>;
+    fn draw(&self, window: u64, kind: &str, points: Vec<i32>, text: &str) -> zbus::Result<()>;
+    fn sketch(&self, window: u64) -> zbus::Result<Vec<i32>>;
     fn mark(&self, window: u64, area: (i32, i32, i32, i32)) -> zbus::Result<()>;
     fn pointed(&self, window: u64) -> zbus::Result<Vec<i32>>;
     fn inspect(&self, window: u64) -> zbus::Result<String>;
     fn capture_window(&self, window: u64, output: Fd<'_>) -> zbus::Result<()>;
     fn capture_screen(&self, output: Fd<'_>) -> zbus::Result<()>;
-    fn launch(&self, process: Fd<'_>) -> zbus::Result<String>;
+    fn launch(&self, process: Fd<'_>, workspace: bool) -> zbus::Result<String>;
     fn wait_for_window(
         &self,
         unit: &str,
@@ -30,6 +33,7 @@ pub trait Service {
     #[zbus(name = "Move")]
     fn move_to(&self, window: u64, x: f64, y: f64) -> zbus::Result<()>;
     fn click(&self, window: u64, x: f64, y: f64, button: u32, count: u32) -> zbus::Result<()>;
+    #[allow(clippy::too_many_arguments)]
     fn drag(
         &self,
         window: u64,
@@ -38,6 +42,7 @@ pub trait Service {
         to_x: f64,
         to_y: f64,
         button: u32,
+        modifiers: &str,
     ) -> zbus::Result<()>;
     fn scroll(&self, window: u64, x: f64, y: f64, dx: i32, dy: i32) -> zbus::Result<()>;
     #[zbus(name = "Type")]
@@ -101,6 +106,7 @@ pub struct Window {
     pub scale: f64,
     pub focused: bool,
     pub independent: bool,
+    pub workspace: bool,
     pub paused: bool,
     pub access: String,
     pub handle: String,
@@ -130,6 +136,7 @@ impl TryFrom<HashMap<String, OwnedVariant>> for Window {
             height: field(&fields, "height")?,
             scale: field(&fields, "scale")?,
             focused: field(&fields, "focused")?,
+            workspace: field(&fields, "workspace")?,
             independent: field(&fields, "independent")?,
             paused: field(&fields, "paused")?,
             access: field(&fields, "access")?,

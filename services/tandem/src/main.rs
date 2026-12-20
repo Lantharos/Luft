@@ -53,7 +53,7 @@ fn describe(window: &Window) -> serde_json::Value {
         "id": window.id, "app": window.app, "name": window.name, "title": window.title,
         "width": window.width, "height": window.height, "scale": window.scale,
         "focused": window.focused, "access": window.access, "handle": window.handle,
-        "independent": window.independent, "paused": window.paused,
+        "workspace":window.workspace, "independent": window.independent, "paused": window.paused,
     })
 }
 
@@ -97,6 +97,7 @@ async fn wait_for_window(handle: &str, timeout: u32) -> Result<Window, Failure> 
 
 async fn run(
     here: bool,
+    workspace: bool,
     shared: bool,
     size: &str,
     wait: Option<u32>,
@@ -108,14 +109,16 @@ async fn run(
         None => scratch_file("run", "log")?,
     })?;
     let mut display = None;
-    let handle = if here {
-        launch(&connect_session().await?, command, &log).await?
+    let handle = if here || workspace {
+        launch(&connect_session().await?, command, &log, workspace).await?
     } else {
         connect_session().await?.request_private().await?;
         let started = offscreen::start(command, size, shared, &log)?;
         display.insert(started).handle.clone()
     };
-    let place = if here {
+    let place = if workspace {
+        "on the agent workspace"
+    } else if here {
         "on the screen"
     } else {
         "in a private workspace"
@@ -167,6 +170,7 @@ async fn observe(
         .into_iter()
         .find(|current| current.id == window.id);
     let mut details = describe(updated.as_ref().unwrap_or(&window));
+    details["sketch"] = service.sketch(window.id).await?.into();
     details["pointed"] = service.pointed(window.id).await?.into();
     details["nodes"] = nodes(&service, window.id).await?;
     Ok(details)
@@ -208,6 +212,7 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
         }
         Action::Run {
             here,
+            workspace,
             shared,
             size,
             wait_window,
@@ -217,6 +222,7 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
         } => {
             let handle = run(
                 here,
+                workspace,
                 shared,
                 &size,
                 wait_window.then_some(timeout * 1000),
@@ -229,6 +235,18 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
         }
         input => interact(input).await,
     }
+}
+
+async fn draw(
+    target: target::Target,
+    kind: &str,
+    points: Vec<i32>,
+    text: &str,
+) -> Result<(), Failure> {
+    let service = connection(target.handle()).await?;
+    Ok(service
+        .draw(target.resolve(&service).await?.id, kind, points, text)
+        .await?)
 }
 
 async fn mark(target: &target::Target, area: (i32, i32, i32, i32)) -> Result<(), Failure> {
@@ -248,10 +266,36 @@ async fn interact(action: Action) -> Result<(), Failure> {
         | Action::Capture { .. }
         | Action::Screen { .. } => Err(Failure("Expected a window interaction".into())),
         Action::Stop { handle } => Ok(connection(Some(&handle)).await?.stop(&handle).await?),
+        Action::Handoff { ref window } | Action::Return { ref window } => {
+            let service = connection(window.handle()).await?;
+            Ok(service
+                .handoff(
+                    window.resolve(&service).await?.id,
+                    matches!(action, Action::Handoff { .. }),
+                )
+                .await?)
+        }
         Action::Focus { window } => {
             let service = connection(window.handle()).await?;
             Ok(service.focus(window.resolve(&service).await?.id).await?)
         }
+        Action::Circle {
+            window,
+            x,
+            y,
+            to_x,
+            to_y,
+        } => draw(window, "circle", vec![x, y, to_x, to_y], "").await,
+        Action::Arrow {
+            window,
+            x,
+            y,
+            to_x,
+            to_y,
+        } => draw(window, "arrow", vec![x, y, to_x, to_y], "").await,
+        Action::Stroke { window, points } => draw(window, "stroke", points, "").await,
+        Action::Label { window, x, y, text } => draw(window, "label", vec![x, y], &text).await,
+        Action::Say { window, text } => draw(window, "say", Vec::new(), &text).await,
         Action::Mark {
             window,
             x,
@@ -288,9 +332,12 @@ async fn interact(action: Action) -> Result<(), Failure> {
             to_x,
             to_y,
             button,
+            modifiers,
         } => {
             let (service, id, x, y) = point(at).await?;
-            Ok(service.drag(id, x, y, to_x, to_y, button.number()).await?)
+            Ok(service
+                .drag(id, x, y, to_x, to_y, button.number(), &modifiers)
+                .await?)
         }
         Action::Scroll { at, dy, dx } => {
             let (service, id, x, y) = point(at).await?;

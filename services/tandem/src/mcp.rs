@@ -38,14 +38,14 @@ fn tools() -> Vec<Tool> {
     vec![
         tool(
             "run",
-            "Launch privately and wait for a window. Set workspace to true for a native workspace with desktop control and shared app data. Returns a handle. This runs a local command with your account's privileges.",
-            json!({"command":args,"workspace":{"type":"boolean"},"size":{"type":"string","description":"Display size, e.g. 1280x800"}}),
+            "Launch on the agent workspace with shared app data. Set nested to true for a separate display and runtime. Returns a handle. This runs a local command with your account's privileges.",
+            json!({"command":args,"nested":{"type":"boolean"},"size":{"type":"string","description":"Display size, e.g. 1280x800"}}),
             &["command"],
         ),
         tool(
             "windows",
             "List windows and dimensions. Use the returned target for observe and interact.",
-            json!({"handle":{"type":"string"}}),
+            json!({"handle":{"type":"string"},"desktop":{"type":"boolean","description":"Ask to include personal windows"}}),
             &[],
         ),
         tool(
@@ -62,7 +62,7 @@ fn tools() -> Vec<Tool> {
         ),
         tool(
             "interact",
-            "Pass separate arguments for focus WINDOW, handoff WINDOW, return WINDOW, mark WINDOW X Y WIDTH HEIGHT, circle or arrow WINDOW X Y TO_X TO_Y, stroke WINDOW X Y ..., label WINDOW X Y TEXT, say WINDOW TEXT, clear WINDOW, activate WINDOW ID, click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
+            "Pass separate arguments for focus WINDOW, handoff WINDOW, return WINDOW, mark WINDOW X Y WIDTH HEIGHT, circle or arrow WINDOW X Y TO_X TO_Y, stroke WINDOW X Y ..., label WINDOW X Y TEXT, say WINDOW TEXT, caption TEXT (main screen), clear WINDOW, activate WINDOW ID, click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
             json!({"args":args}),
             &["args"],
         ),
@@ -113,7 +113,14 @@ async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
                 .map(|_| required(&args, "handle"))
                 .transpose()?;
 
-            let items = windows(&connection(handle).await?, handle.unwrap_or_default()).await?;
+            let service = connection(handle).await?;
+            if args["desktop"] == true {
+                if handle.is_some() {
+                    return Err(Failure("Choose either desktop or a handle".into()));
+                }
+                service.request_desktop().await?;
+            }
+            let items = windows(&service, handle.unwrap_or_default()).await?;
             Ok(vec![ContentBlock::text(
                 Value::Array(items.iter().map(describe).collect()).to_string(),
             )])
@@ -127,7 +134,7 @@ async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
             let size = crate::cli::parse_size(args["size"].as_str().unwrap_or("1280x800"))
                 .map_err(Failure)?;
             let command: Vec<_> = command.into_iter().map(Into::into).collect();
-            let workspace = args["workspace"].as_bool().unwrap_or(false);
+            let workspace = !args["nested"].as_bool().unwrap_or(false);
             if workspace && args.get("size").is_some() {
                 return Err(Failure("Size applies to private displays only".into()));
             }
@@ -148,6 +155,7 @@ async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
                         | "stroke"
                         | "label"
                         | "say"
+                        | "caption"
                         | "mark"
                         | "clear"
                         | "activate"

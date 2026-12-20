@@ -74,7 +74,7 @@ Open the PNG named by `observe` to check the result. Adler windows can provide l
 
 To point something out to the agent, hold **Ctrl+Shift** and drag with the right mouse button. Hold **Ctrl+Alt** and drag with the right button to draw freehand. The next observation includes the latest rectangle in `pointed` and the line’s x,y pairs in `sketch`. Both use window picture pixels.
 
-An agent can mark the window without taking focus. Each annotation replaces the previous one. A message from `say` follows the agent’s pointer.
+An agent can mark the window without taking focus. A drawing, a pointer message and a screen caption can appear together. Drawings last 15 seconds and messages last eight. The pointer message starts near the lower left if the pointer hasn’t moved yet. A caption appears on the main screen even when the app is on another workspace. It leaves keyboard focus alone.
 
 ```sh
 tandem circle "$h" 24 124 124 165
@@ -83,16 +83,17 @@ tandem stroke "$h" 24 174 80 171 124 174
 tandem label "$h" 130 80 "Add one"
 tandem move "$h" 74 144
 tandem say "$h" "Here"
+tandem caption "Ready to review"
 tandem clear "$h"
 ```
 
-Use `tandem list "$h" --json` to choose a specific window by its `target`. Coordinates are pixels in the window picture. The picture expands to include open menus. Observe again after opening or closing a menu because the top-left corner can move. `--size 1920x1200:302x189mm` sets the workspace resolution and physical size. Each launch gets separate runtime and cache directories by default. Use `--shared` to share profiles and running instances.
+Use `tandem list "$h" --json` to choose a specific window by its `target`. Coordinates are pixels in the window picture. The picture expands to include open menus. Observe again after opening or closing a menu because the top-left corner can move. `--nested --size 1920x1200:302x189mm` sets the workspace resolution and physical size. Nested launches get separate runtime and cache directories. Use `--shared` to share profiles and running instances.
 
-Within one control session, the agent can copy in one window and paste in another. Separate private launches have separate clipboards.
+Within one control session, the agent can copy in one window and paste in another. Nested displays have separate clipboards. Agents keep separate pointers and clipboards. Desktop input actions run in sequence. An agent holding a menu or using the same Wayland client can block another agent until it releases the client.
 
-A bare window ID and `run --here` address your desktop and require [separate permission](/system/security/#tandem). Tandem can capture and operate covered windows without raising them. Use `focus` to bring one forward explicitly. Add `--modifiers ctrl` to `drag` to hold Ctrl while dragging.
+`list --desktop` and `run --here` address your desktop and require [separate permission](/system/security/#tandem). Tandem can capture and operate covered windows without raising them. Use `focus` to bring one forward explicitly. Add `--modifiers ctrl` to `drag` to hold Ctrl while dragging.
 
-Use `tandem run --workspace --wait-window -- PROGRAM` to start an app on a native agent workspace. This shares desktop app data and requires desktop control. Apps that reuse a running process may open an existing window. Use `tandem handoff 42` to move an existing desktop window there and `tandem return 42` to send it back. The window keeps its ID. `workspace` is true while the window is assigned to the agent workspace.
+By default, `tandem run` opens apps on the native agent workspace. Workspace access covers the calling program’s own launches and windows you explicitly hand over. Apps share desktop profiles. Use `--nested` for a separate display and session bus. Apps that reuse a running process may open an existing window. Use `tandem handoff 42` to move an existing desktop window there and `tandem return 42` to send it back. The window keeps its ID. `workspace` is true while the window is assigned to the agent workspace.
 
 In `tandem list --json`, `independent` means the window’s Wayland client has a pointer and keyboard on the agent seat. Otherwise, a strip above the window shows when the agent is using the client’s ordinary input devices. Press **F8** to take control, or click, scroll or type in that client. The command stops and `paused` becomes true. Press **F8** again to allow new commands. Interrupted commands do not restart.
 

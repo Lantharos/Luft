@@ -9,6 +9,10 @@
     <method name="SetEnabled">
       <arg name="enabled" type="b" direction="in"/>
     </method>
+    <method name="Caption">
+      <arg name="text" type="s" direction="in"/>
+    </method>
+    <method name="RequestDesktop"/>
     <method name="RequestPrivate"/>
     <method name="CheckPrivate">
       <arg name="process" type="h" direction="in"/>

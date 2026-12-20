@@ -17,10 +17,8 @@ How it works:
   tandem key $h alt+tab --hold 2               keep alt held for 2 seconds after pressing tab
   tandem stop $h                               close it, or it closes when the program quits
 
-tandem run prints a handle. Each launch gets a private workspace with its own pointer and
-keyboard focus. Switch to that workspace to watch. Private launches require permission.
-Use --shared to share app instances, runtime files and caches. Use --here to open a window on
-the desktop with desktop control permission.
+tandem run opens apps on the agent workspace. Apps share your account and profiles.
+Use --nested for a separate display and runtime, or --here for the current desktop.
 
 WINDOW picks a window:
   HANDLE       the focused, or else the newest, window of a program started with tandem run
@@ -95,6 +93,8 @@ pub enum Action {
     },
     /// Show a message beside the agent pointer
     Say { window: Target, text: String },
+    /// Show a short message on the main screen, even from another workspace
+    Caption { text: String },
     /// Remove the annotation
     Clear { window: Target },
     /// Read Adler labels and controls without saving an image
@@ -103,6 +103,9 @@ pub enum Action {
     Activate { window: Target, id: String },
     /// List windows, top-most first, with what you may do with each
     List {
+        /// Ask to include personal desktop windows
+        #[arg(long, conflicts_with = "handle")]
+        desktop: bool,
         /// Only the windows of the program started as HANDLE
         handle: Option<String>,
         /// Print JSON instead of a table
@@ -133,17 +136,17 @@ pub enum Action {
         /// Open the program on the person's screen instead of a private workspace
         #[arg(long)]
         here: bool,
-        /// Open on a native agent workspace with desktop access and shared app data
-        #[arg(long, conflicts_with_all=["here","shared","size"])]
-        workspace: bool,
+        /// Use a separate display with a separate session bus
+        #[arg(long, conflicts_with = "here")]
+        nested: bool,
         /// Let the program share its app instances, caches and profiles with the copies you have open. Without it, a program
         /// that is already open elsewhere starts a separate copy in the private workspace instead of handing over to yours.
-        #[arg(long, conflicts_with = "here")]
+        #[arg(long, requires = "nested")]
         shared: bool,
         /// Size of the private workspace in pixels, optionally with its physical size, such as 1920x1200:302x189mm for a 14"
         /// laptop panel, which runs at 150%. Kestrel picks the display's scale from the physical size, as it does for real
         /// screens.
-        #[arg(long, default_value = "1280x800", value_name = "WxH[:WxHmm]", value_parser = parse_size)]
+        #[arg(long, requires = "nested", default_value = "1280x800", value_name = "WxH[:WxHmm]", value_parser = parse_size)]
         size: String,
         /// Wait until the program opens its first window
         #[arg(long)]

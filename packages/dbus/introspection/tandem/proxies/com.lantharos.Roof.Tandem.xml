@@ -1,5 +1,10 @@
 <node>
   <interface name="com.lantharos.Roof.Tandem">
+    <method name="Caption">
+      <arg type="s" direction="in"/>
+    </method>
+    <method name="RequestDesktop">
+    </method>
     <method name="RequestPrivate">
     </method>
     <method name="List">

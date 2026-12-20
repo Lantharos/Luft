@@ -197,7 +197,16 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
             println!("{info}");
             Ok(())
         }
-        Action::List { handle, json } => list(handle.as_deref(), json).await,
+        Action::List {
+            handle,
+            json,
+            desktop,
+        } => {
+            if desktop {
+                connect_session().await?.request_desktop().await?;
+            }
+            list(handle.as_deref(), json).await
+        }
         Action::Capture { window, output } => {
             let tandem = connection(window.handle()).await?;
             let window = window.resolve(&tandem).await?;
@@ -207,12 +216,18 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
             .await
         }
         Action::Screen { handle, output } => {
+            if handle
+                .as_deref()
+                .is_some_and(|h| target::is_handle(h) && !offscreen::is_running(h))
+            {
+                return Err(Failure("Use capture for a native workspace window".into()));
+            }
             let tandem = connection(handle.as_deref()).await?;
             capture(output, "screen", async |fd| tandem.capture_screen(fd).await).await
         }
         Action::Run {
             here,
-            workspace,
+            nested,
             shared,
             size,
             wait_window,
@@ -222,7 +237,7 @@ async fn dispatch(action: Action) -> Result<(), Failure> {
         } => {
             let handle = run(
                 here,
-                workspace,
+                !here && !nested,
                 shared,
                 &size,
                 wait_window.then_some(timeout * 1000),
@@ -270,7 +285,10 @@ async fn interact(action: Action) -> Result<(), Failure> {
             let service = connection(window.handle()).await?;
             Ok(service
                 .handoff(
-                    window.resolve(&service).await?.id,
+                    match window {
+                        target::Target::Id(id) => *id,
+                        _ => window.resolve(&service).await?.id,
+                    },
                     matches!(action, Action::Handoff { .. }),
                 )
                 .await?)
@@ -295,6 +313,7 @@ async fn interact(action: Action) -> Result<(), Failure> {
         } => draw(window, "arrow", vec![x, y, to_x, to_y], "").await,
         Action::Stroke { window, points } => draw(window, "stroke", points, "").await,
         Action::Label { window, x, y, text } => draw(window, "label", vec![x, y], &text).await,
+        Action::Caption { text } => Ok(connect_session().await?.caption(&text).await?),
         Action::Say { window, text } => draw(window, "say", Vec::new(), &text).await,
         Action::Mark {
             window,

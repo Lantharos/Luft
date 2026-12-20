@@ -2,7 +2,7 @@ import type { PresetName, StoredArrangement } from '@luft/ui/taskbar';
 import type { GustLook, WebSearch } from './gust/options';
 import type { AutoHide, Displays } from './more/options';
 
-export type Look = 'glass' | 'solid' | 'transparent' | 'accent';
+export type Look = 'glass' | 'gradient-blur' | 'solid' | 'transparent' | 'accent';
 export type Style = 'bar' | 'floating' | 'separate';
 
 export type TaskbarSettings = {
@@ -52,6 +52,7 @@ export const PRESETS: { value: PresetName; label: string }[] = [
 
 export const LOOKS: { value: Look; label: string }[] = [
 	{ value: 'glass', label: 'settings-taskbar-look-glass' },
+	{ value: 'gradient-blur', label: 'settings-taskbar-look-gradient-blur' },
 	{ value: 'solid', label: 'settings-taskbar-look-solid' },
 	{ value: 'transparent', label: 'settings-taskbar-look-transparent' },
 	{ value: 'accent', label: 'settings-taskbar-look-accent' }

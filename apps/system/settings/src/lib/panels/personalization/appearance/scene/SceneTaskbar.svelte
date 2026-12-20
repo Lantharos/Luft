@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GradientBlur from '../taskbar/GradientBlur.svelte';
 	import StartMark from '../taskbar/StartMark.svelte';
 	import { paintFor } from '../taskbar/paint';
 	import { AppIcon } from '@luft/ui';
@@ -34,7 +35,9 @@
 
 <div class="taskbar" style:--surface={paint.surface} style:--backdrop={paint.backdrop} style:--ink={paint.ink} style:--focused={paint.focused} style:--button="{button}px" style:--radius="{rounded ? radius : 0}px" style:--slot-radius="{rounded ? button * 0.3 : 0}px">
 	{#if laid.bar}
-		<span class="bar" class:floating={style === 'floating'} style:left={px(laid.bar.x)} style:top={px(laid.bar.y)} style:width={px(laid.bar.width)} style:height={px(laid.bar.height)}></span>
+		<span class="bar" class:floating={style === 'floating'} style:left={px(laid.bar.x)} style:top={px(laid.bar.y)} style:width={px(laid.bar.width)} style:height={px(laid.bar.height)}>
+			{#if look === 'gradient-blur'}<GradientBlur edge={laid.bar.edge} />{/if}
+		</span>
 	{/if}
 	{#each laid.islands as island (island.elements.join(' '))}
 		<span
@@ -46,6 +49,7 @@
 			style:width={px(island.box.width)}
 			style:height={px(island.box.height)}
 		>
+			{#if !laid.bar && look === 'gradient-blur'}<GradientBlur edge={island.edge} />{/if}
 			{#each island.elements as element (element)}
 				{#if element === 'gust'}
 					<span class="slot"><StartMark size={Math.round(button * 0.5)} /></span>
@@ -84,6 +88,11 @@
 			top var(--spring-snappy-duration) var(--spring-snappy),
 			width var(--spring-snappy-duration) var(--spring-snappy),
 			height var(--spring-snappy-duration) var(--spring-snappy);
+	}
+
+	.bar,
+	.island.separate {
+		isolation: isolate;
 	}
 
 	.bar {

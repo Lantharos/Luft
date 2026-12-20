@@ -9,6 +9,7 @@ export function paintFor(look: Look, material: GlassStyle, frost: number) {
 	const radius = look === 'glass' ? blur[material] : look === 'accent' ? 14 : 0;
 	const surfaces = {
 		solid: base,
+		'gradient-blur': 'transparent',
 		transparent: 'transparent',
 		accent: 'color-mix(in oklab, var(--accent) 38%, var(--card))',
 		glass: `color-mix(in oklab, ${base} ${tint[material]}%, transparent)`

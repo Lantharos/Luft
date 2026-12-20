@@ -79,13 +79,14 @@ export function sceneOf(read: Read, wallpaper: string | null): Scene {
 }
 
 export interface LaidIsland {
+	edge: Edge;
 	elements: string[];
 	box: Box;
 	vertical: boolean;
 }
 
 export interface LaidTaskbar {
-	bar: Box | null;
+	bar: (Box & { edge: Edge }) | null;
 	islands: LaidIsland[];
 	button: number;
 	pad: number;
@@ -104,7 +105,7 @@ export function layTaskbar({ arrangement, style, size, gust }: SceneTaskbar, hei
 			shown.map(({ spot, elements }) => ({ spot, length: lengthOf(elements, isVerticalEdge(edgeOf(spot))) })),
 			{ width: SCREEN_WIDTH, height, thickness: size, margin: FLOATING_MARGIN, rightToLeft: false }
 		);
-		const islands = shown.map(({ spot, elements }) => ({ elements, box: boxes.find((box) => box.spot === spot)!, vertical: isVerticalEdge(edgeOf(spot)) }));
+		const islands = shown.map(({ spot, elements }) => ({ elements, edge: edgeOf(spot), box: boxes.find((box) => box.spot === spot)!, vertical: isVerticalEdge(edgeOf(spot)) }));
 		return { bar: null, islands, button, pad };
 	}
 	const edge = mainEdge(shown);
@@ -116,12 +117,13 @@ export function layTaskbar({ arrangement, style, size, gust }: SceneTaskbar, hei
 	const starts = placeAlong({ start: pad, end: length - pad }, groups.map(({ spot }, index) => ({ along: alongOf(spot), length: lengths[index] })), pad);
 	const islands = groups.map(({ elements }, index) => ({
 		elements,
+		edge,
 		vertical,
 		box: vertical
 			? { x: bar.x, y: bar.y + starts[index], width: bar.width, height: lengths[index] }
 			: { x: bar.x + starts[index], y: bar.y, width: lengths[index], height: bar.height }
 	}));
-	return { bar, islands, button, pad };
+	return { bar: { ...bar, edge }, islands, button, pad };
 }
 
 function band(edge: Edge, thickness: number, margin: number, height: number): Box {

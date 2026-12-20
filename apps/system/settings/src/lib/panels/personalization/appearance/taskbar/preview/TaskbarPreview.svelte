@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GradientBlur from '../GradientBlur.svelte';
 	import StartMark from '../StartMark.svelte';
 	import { paintFor } from '../paint';
 	import { t } from '@luft/i18n';
@@ -212,7 +213,9 @@
 
 	<div class="taskbar {edge}" class:gone={!shown} class:hides={autoHide === 'always' && !arranging.dragging}>
 		{#if joined}
-			<div class="bar" class:floating={style === 'floating'} style:left="{bar.x}px" style:top="{bar.y}px" style:width="{bar.width}px" style:height="{bar.height}px"></div>
+			<div class="bar" class:floating={style === 'floating'} style:left="{bar.x}px" style:top="{bar.y}px" style:width="{bar.width}px" style:height="{bar.height}px">
+				{#if look === 'gradient-blur'}<GradientBlur edge={edge} />{/if}
+			</div>
 		{/if}
 		{#each islands as island (keyOf(island.elements))}
 			{@const vertical = isVerticalEdge(edgeOf(island.spot))}
@@ -229,6 +232,7 @@
 				style:translate={dragged(island) ? `${arranging.pointer.x - arranging.offset.x - island.box.x}px ${arranging.pointer.y - arranging.offset.y - island.box.y}px` : null}
 				{@attach measure(island.elements)}
 			>
+				{#if !joined && look === 'gradient-blur'}<GradientBlur edge={edgeOf(island.spot)} />{/if}
 				{#each island.elements as element (element)}
 					<button
 						type="button"
@@ -365,6 +369,11 @@
 			width var(--spring-snappy-duration) var(--spring-snappy),
 			height var(--spring-snappy-duration) var(--spring-snappy),
 			border-radius var(--spring-snappy-duration) var(--spring-snappy);
+	}
+
+	.bar,
+	.island.separate {
+		isolation: isolate;
 	}
 
 	.bar {

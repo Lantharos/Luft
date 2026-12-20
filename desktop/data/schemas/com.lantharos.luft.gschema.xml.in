@@ -66,6 +66,7 @@
     <value nick="solid" value="1"/>
     <value nick="transparent" value="2"/>
     <value nick="accent" value="3"/>
+    <value nick="gradient-blur" value="4"/>
   </enum>
 
   <enum id="com.lantharos.luft.TaskbarStyle">

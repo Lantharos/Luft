@@ -96,6 +96,10 @@ Use `tandem run --workspace --wait-window -- PROGRAM` to start an app on a nativ
 
 In `tandem list --json`, `independent` means the window’s Wayland client has a pointer and keyboard on the agent seat. Otherwise, a strip above the window shows when the agent is using the client’s ordinary input devices. Press **F8** to take control, or click, scroll or type in that client. The command stops and `paused` becomes true. Press **F8** again to allow new commands. Interrupted commands do not restart.
 
+Some apps request menu control on the ordinary seat even when the agent opened the menu. Kestrel protects that window from clicks until the agent closes the menu or you press **F8**. A menu on another client does not block the agent.
+
+Each seat can have its own Wayland input method. An input method on `seat-agent` receives the agent’s composition events when the app enables text input on that seat. Apps can still share a document or caret internally.
+
 Run `tandem mcp` as a local stdio server to give an agent the same tools. Its observe tool returns the PNG directly. Use `luft skills enable tandem` for the visual testing guide. Only connect a harness you trust. An agent that can run commands can already access your files and services.
 
 ## Recording windows

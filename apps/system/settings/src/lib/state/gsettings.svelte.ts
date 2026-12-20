@@ -2,7 +2,7 @@ import { onDestroy } from 'svelte';
 import { commands, events } from '#lib/bindings.js';
 import type { SettingChange, Value } from '#lib/bindings.js';
 
-export const KESTREL_SCHEMA = 'com.lantharos.kestrel';
+export const KESTREL_SCHEMA = 'com.lantharos.luft';
 
 type Values = Record<string, Value>;
 

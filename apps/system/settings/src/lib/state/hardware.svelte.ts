@@ -11,7 +11,7 @@ class HardwareStore {
 	);
 
 	async start() {
-		this.copilotKey = new SettingsGroup('com.lantharos.kestrel.copilot-key', ['seen']);
+		this.copilotKey = new SettingsGroup('com.lantharos.luft.copilot-key', ['seen']);
 		events.hardwareChanged((next) => (this.detected = next));
 		this.detected = await commands.hardware();
 	}

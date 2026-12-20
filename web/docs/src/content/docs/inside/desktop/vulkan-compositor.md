@@ -139,6 +139,7 @@ These protocols are for the shell's own surfaces:
 - `kestrel_decoration_v1` fills a window's title bar with a shell surface.
 - `kestrel_alert_shell_v1` hands the shell every app's alerts to draw and answers them for the app, and says which window rang the bell. `kestrel_alert_sheet_manager_v1` places a shell surface over a window from the window list, below a given height from its top, as a sheet that moves, minimizes and closes with it and takes its keyboard focus. `set_top` moves that height when the next alert's titlebar ends elsewhere. For a window that draws its own titlebar, Kestrel reads the colour in the middle of the titlebar strip and sends it as `color` before the sheet's first size.
 - `kestrel_window_preview_v1` draws live window pictures into shell surfaces. Kestrel draws the window there itself, so the picture never passes through the shell.
+- `kestrel_workspace_manager_v1` lets Roof switch workspaces and turn the active workspace into a [board](/windows/board/). Kestrel keeps the window positions and zoom for each workspace. It draws the live surfaces at their positions on the board and converts pointer and touch coordinates back to app coordinates. Roof follows the board and the entered window to show the corner dock. Version 4 adds `track_board` for four-finger gestures. Roof finishes with `set_board` even when the gesture is cancelled. Once zoom settles, Kestrel requests sharper buffers from visible Wayland surfaces, up to 4× scale. X11 windows keep their desktop coordinates while Kestrel transforms them and their menus together.
 - `kestrel_swipe_manager_v1` lets the shell claim swipes by finger count and axis. A swipe in another direction goes to the app with the movement that decided the direction.
 - `kestrel_shortcut_manager_v1` binds shortcuts, including held modifiers alone such as Super. Version 3 lets the handler consume held modifiers, so typing or clicking while dictating works normally.
   - Shortcuts can repeat and work on the lock screen.
@@ -271,7 +272,7 @@ Start searches apps, open windows, settings and actions. It can also show a calc
 
 Kestrel checks the two exposed upper corners of each display. Entering the outermost two logical pixels starts a one-shot timer. If the pointer stays there for 180 ms, Roof opens Task View on that display. The pointer must move at least 16 logical pixels away before the corner can fire again. The **Hot corners** switch in Settings controls `org.gnome.desktop.interface enable-hot-corners`.
 
-Swipe sideways with three fingers to change workspaces. In scrolling mode three fingers move through columns, and four fingers switch workspaces. Swipe up with four fingers with natural scrolling on to open Task View. Middle-click a window there to close it. With reduced motion, the previews fade into place.
+Swipe sideways with three fingers to change workspaces. In scrolling mode three fingers move through columns, and four fingers switch workspaces. With Board enabled, swipe up with four fingers to enter the board and down to leave. Swipe down from the desktop to open Task View. Middle-click a window there to close it. With reduced motion, the previews fade into place.
 
 The taskbar shows active print jobs. Open the printer icon to see the queue and control a job.
 

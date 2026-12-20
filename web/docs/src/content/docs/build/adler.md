@@ -31,6 +31,8 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | `boxShadow` | Draws a soft shadow under the node, from `x`, `y`, `blur`, `spread` and `color`, following its rounded corners. |
 | `<For>` | Keeps a node for each item of a list by key, so only items that come and go are built or removed. |
 
+`measureText(text, style)` returns the text size and ink bounds. Set a numeric `maxWidth` in the style to measure wrapped text.
+
 Theme colours can come in a light and a dark tone. `setScheme` picks which one shows, and every node using such a colour follows it.
 
 ## Motion

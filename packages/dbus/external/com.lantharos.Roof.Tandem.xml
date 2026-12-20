@@ -9,6 +9,9 @@
     <method name="SetEnabled">
       <arg name="enabled" type="b" direction="in"/>
     </method>
+    <method name="Color">
+      <arg name="rgb" type="u" direction="in"/>
+    </method>
     <method name="Caption">
       <arg name="text" type="s" direction="in"/>
       <arg name="at" type="ai" direction="in"/>

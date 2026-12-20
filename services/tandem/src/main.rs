@@ -326,6 +326,7 @@ async fn interact(action: Action) -> Result<(), Failure> {
         } => draw(window, "arrow", vec![x, y, to_x, to_y], "").await,
         Action::Stroke { window, points } => draw(window, "stroke", points, "").await,
         Action::Label { window, x, y, text } => draw(window, "label", vec![x, y], &text).await,
+        Action::Color { rgb } => Ok(connect_session().await?.color(rgb).await?),
         Action::Caption {
             text,
             window,

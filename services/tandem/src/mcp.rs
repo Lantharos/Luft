@@ -62,7 +62,7 @@ fn tools() -> Vec<Tool> {
         ),
         tool(
             "interact",
-            "Pass separate arguments for focus WINDOW, handoff WINDOW, return WINDOW, mark WINDOW X Y WIDTH HEIGHT, circle or arrow WINDOW X Y TO_X TO_Y, stroke WINDOW X Y ..., label WINDOW X Y TEXT, say WINDOW TEXT, caption TEXT [--window WINDOW] [--above | --at X Y] (desktop logical coordinates or window pixels), clear WINDOW, activate WINDOW ID, click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
+            "Pass separate arguments for focus WINDOW, handoff WINDOW, return WINDOW, mark WINDOW X Y WIDTH HEIGHT, circle or arrow WINDOW X Y TO_X TO_Y, stroke WINDOW X Y ..., label WINDOW X Y TEXT, say WINDOW TEXT, color RRGGBB (choose your session color for cursor, glow and annotations, or use default), caption TEXT [--window WINDOW] [--above | --at X Y] (desktop logical coordinates or window pixels), clear WINDOW, activate WINDOW ID, click WINDOW X Y [--double], move WINDOW X Y, drag WINDOW X Y TO_X TO_Y, scroll WINDOW X Y [--dy N], type WINDOW TEXT or key WINDOW COMBO. Coordinates use screenshot pixels.",
             json!({"args":args}),
             &["args"],
         ),
@@ -153,6 +153,7 @@ async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
                         | "stroke"
                         | "label"
                         | "say"
+                        | "color"
                         | "caption"
                         | "mark"
                         | "clear"

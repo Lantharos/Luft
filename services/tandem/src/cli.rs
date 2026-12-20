@@ -5,6 +5,17 @@ use clap::{Parser, Subcommand, ValueEnum};
 
 use crate::target::Target;
 
+fn color(value: &str) -> Result<u32, String> {
+    if value == "default" {
+        return Ok(u32::MAX);
+    }
+    let hex = value.strip_prefix('#').unwrap_or(value);
+    if hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return u32::from_str_radix(hex, 16).map_err(|e| e.to_string());
+    }
+    Err("Choose a six-digit RGB color or default".into())
+}
+
 const ABOUT: &str = "See and use windows on Luft";
 
 const DETAILS: &str = "\
@@ -93,6 +104,11 @@ pub enum Action {
     },
     /// Show a message beside the agent pointer
     Say { window: Target, text: String },
+    /// Set the agent’s cursor, glow and annotation color for this session (RRGGBB or default)
+    Color {
+        #[arg(value_parser = color)]
+        rgb: u32,
+    },
     /// Show a short message on the main screen, even from another workspace
     Caption {
         text: String,

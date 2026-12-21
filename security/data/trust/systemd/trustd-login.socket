@@ -1,0 +1,13 @@
+[Unit]
+Description=Open encrypted homes at sign-in
+ConditionPathIsDirectory=/sysroot/luft-accounts
+
+[Socket]
+ListenStream=/run/luft-sign-in/storage
+SocketMode=0600
+DirectoryMode=0700
+Accept=yes
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

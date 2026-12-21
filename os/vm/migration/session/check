@@ -3,11 +3,17 @@ set -euo pipefail
 grep -qw luft.login-vm /proc/cmdline
 failed() {
     echo "Sign-in failed at $1"
-    journalctl -b -u dbus-broker -u systemd-logind -u luft-login-check -u luft-sign-in -n 36 --no-pager
+    journalctl -b -g 'avc:|denied|pam_luft' --no-pager -n 20
+    journalctl -b -u dbus-broker -u systemd-logind -u luft-login-check -u guest-greetd -u 'trustd-login@*' -u luft-sign-in -n 36 --no-pager
     systemctl poweroff --no-block
 }
 trap 'failed $LINENO' ERR
-account=4153e5e4-84fd-41af-932a-762234bf60e2
+[[ $(getenforce) == Enforcing ]]
+policy=/usr/share/selinux/packages/luft/luft-sign-in.cil
+if ! cmp -s "$policy" /var/lib/luft-login-policy; then
+    semodule -i "$policy"
+    cp "$policy" /var/lib/luft-login-policy
+fi
 mkdir -p /var/home /sysroot /run/trustd
 mount --bind / /sysroot
 if [[ ! -e /sysroot/luft-accounts/1000 ]]; then
@@ -18,23 +24,16 @@ if [[ ! -e /sysroot/luft-accounts/1000 ]]; then
     home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
     printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --key-file - /dev/vda3
     echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda3
-    printf '%s\n%s\n' "$recovery" owner-password | trustctl encryption enroll-account /dev/vda3 "$account"
-    echo owner-password | trustctl encryption open-account /dev/vda3 "$account" preparing
+    printf %s "$recovery" | cryptsetup open --key-file - /dev/vda3 preparing
     mkfs.btrfs -q /dev/mapper/preparing
-    mkdir /run/preparing
-    mount /dev/mapper/preparing /run/preparing
-    mkdir -m700 /run/preparing/homes
-    echo "Preparing home storage"
-    printf '%s\n%s\n' "$home_key" owner-password | trustctl encryption create-home /run/preparing/homes "$account" --size-mib 768
-    umount /run/preparing
     cryptsetup close preparing
-    echo owner-password | trustctl encryption open-session /dev/vda3 "$account"
-    printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password | trustctl encryption register-home owner "$account"
-    trustctl encryption close-session "$account"
-    umount /run/trustd/machine
-    cryptsetup close luft-machine
+    echo "Preparing home storage"
+    printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password |
+        trustctl encryption provision-home owner --size-mib 768
+    [[ ! -e /dev/mapper/luft-machine ]]
 fi
-if [[ ! -e /var/lib/luft-login-fixture ]]; then
+if [[ ! -e /var/lib/luft-login-package ]]; then
+    account=$(python3 -c 'import json; print(json.load(open("/sysroot/luft-accounts/1000"))["id"])')
     echo owner-password | trustctl encryption open-account /dev/vda3 "$account" packages
     mkdir -p /run/packages /run/extension/usr/lib/extension-release.d /run/extension/opt
     mount /dev/mapper/packages /run/packages
@@ -53,10 +52,11 @@ if [[ ! -e /var/lib/luft-login-fixture ]]; then
 JSON
     grep -E '^(ID|VERSION_ID)=' /usr/lib/os-release >/run/extension/usr/lib/extension-release.d/extension-release.luft-system-packages
     echo mounted >/run/extension/opt/login-probe
+    setfiles -F -r /run/extension /etc/selinux/targeted/contexts/files/file_contexts /run/extension
     mkfs.erofs "$build/luft-system-packages.raw" /run/extension
     umount /run/packages
     cryptsetup close packages
-    touch /var/lib/luft-login-fixture
+    touch /var/lib/luft-login-package
 fi
 [[ ! -e /opt/login-probe && ! -e /var/lib/luft/system-packages/packages ]]
 if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then
@@ -67,18 +67,20 @@ if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then
     udevadm wait --timeout=15 /dev/hidraw0
 fi
 echo "Starting sign-in services"
-systemctl start trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
+systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
 if grep -qw luft.monument /proc/cmdline; then
-    mkdir -p /run/greetd /root
-    /usr/libexec/login-display &
-    /usr/libexec/luft-greeter-service --write-greetd-config /run/greetd/config.toml
-    exec /usr/bin/greetd --config /run/greetd/config.toml
+    systemctl start greetd.service
+    exec /usr/libexec/login-display
 fi
 mkfifo -m 0622 /run/login-result
 chmod 0622 /run/login-result
-/usr/bin/greetd --config /usr/libexec/login-check.toml &
+systemd-run --unit=guest-greetd --property=RuntimeDirectory=greetd --wait /usr/bin/greetd --config /usr/libexec/login-check.toml &
 pid=$!
-result=$(timeout 150 cat /run/login-result)
+timeout 150 cat /run/login-result > /run/check-result &
+reader=$!
+wait -n "$pid" "$reader"
+[[ -s /run/check-result ]]
+result=$(</run/check-result)
 echo "Session result: $result"
 [[ $result == unlocked ]]
 grep -qx mounted /opt/login-probe
@@ -91,5 +93,5 @@ if grep -qw luft.enroll-key /proc/cmdline; then
 else
     echo 'Luft sign-in verified'
 fi
-kill "$pid" || true
+systemctl stop guest-greetd.service
 systemctl poweroff --no-block

@@ -132,6 +132,8 @@ enum RecoveryAction {
 enum EncryptionAction {
     #[command(hide = true)]
     ChangeLogin,
+    #[command(hide = true)]
+    Session,
     /// Reset a signed-out account with both recovery keys and the new password on stdin
     ResetLogin { user: String },
     /// Set up a home with machine recovery, home recovery and account password on stdin
@@ -364,6 +366,7 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
+        EncryptionAction::Session => disk::login::serve(),
         EncryptionAction::ChangeLogin => disk::login::password::serve(),
         EncryptionAction::ResetLogin { user } => {
             let keys = ask::piped(3)?;

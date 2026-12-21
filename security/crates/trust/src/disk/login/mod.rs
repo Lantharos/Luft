@@ -12,6 +12,7 @@ use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
+use luft_sign_in_wire::{self as wire, Session};
 use serde::{Deserialize, Serialize};
 
 use super::{home, layout};
@@ -142,6 +143,25 @@ impl Account {
     }
 }
 
+pub fn serve() -> Result<()> {
+    match wire::read(&mut std::io::stdin().lock())? {
+        Session::Open {
+            uid,
+            user,
+            authenticator,
+            credential,
+        } => {
+            ensure!(local(&user)?.0 == uid, "Different sign-in account");
+            let key = Secret::new(credential.expose().to_vec());
+            drop(credential);
+            open_with(&user, authenticator.as_deref().unwrap_or_default(), &key)?;
+        }
+        Session::Close { uid } => close(uid)?,
+    }
+    wire::write(&mut std::io::stdout().lock(), &true)?;
+    Ok(())
+}
+
 pub fn open(user: &str, password: &Secret) -> Result<()> {
     open_with(user, "", password)
 }
@@ -193,11 +213,17 @@ pub fn close(uid: u32) -> Result<()> {
         return Ok(());
     }
     let _lock = layout::claim()?;
-    let lease = File::create(format!("/run/trustd/login-{uid}"))?;
-    match lease.try_lock() {
-        Ok(()) => (),
-        Err(std::fs::TryLockError::WouldBlock) => return Ok(()),
-        Err(error) => return Err(error.into()),
+    let path = wire::lease(uid);
+    let lease = Path::new(&path)
+        .try_exists()?
+        .then(|| File::open(path))
+        .transpose()?;
+    if let Some(lease) = &lease {
+        match lease.try_lock() {
+            Ok(()) => (),
+            Err(std::fs::TryLockError::WouldBlock) => return Ok(()),
+            Err(error) => return Err(error.into()),
+        }
     }
     let account = Account::read(uid)?;
     if account.active()? {

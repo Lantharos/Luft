@@ -26,9 +26,10 @@ if grep -qw luft.monument /proc/cmdline; then
 fi
 if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then insmod /uhid.ko; fi
 cd /target
-mount --bind usr usr
-mount -o remount,bind,ro usr
 mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/luft-login-check.service etc/systemd/system/multi-user.target.wants/
+chroot /target /usr/sbin/setfiles -F /etc/selinux/targeted/contexts/files/file_contexts /
+mount --bind usr usr
+mount -o remount,bind,ro usr
 for path in dev proc sys; do mount --move "/$path" "$path"; done
 exec switch_root /target /usr/lib/systemd/systemd

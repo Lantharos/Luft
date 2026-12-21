@@ -3,6 +3,24 @@ use serde::{Deserialize, Serialize};
 pub use luft_keyring_wire::{FrameError, Secret, Token, read, write};
 
 pub const SOCKET: &str = "/run/luft-sign-in/verify";
+pub const STORAGE: &str = "/run/luft-sign-in/storage";
+
+pub fn lease(uid: u32) -> String {
+    format!("/run/greetd/login-{uid}")
+}
+
+#[derive(Serialize, Deserialize)]
+pub enum Session {
+    Open {
+        uid: u32,
+        user: String,
+        authenticator: Option<String>,
+        credential: Secret,
+    },
+    Close {
+        uid: u32,
+    },
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Way {

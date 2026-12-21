@@ -9,7 +9,7 @@ mount -t devtmpfs dev /dev
 exec >/dev/console 2>&1
 trap 'echo "Guest failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
 for module in dm_crypt loop erofs overlay; do insmod "/$module.ko"; done
-mkdir -p /run/cryptsetup
+mkdir -p /run/cryptsetup /run/greetd /run/luft-sign-in
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 other=828c9c17-7e6c-4a99-a581-61d8b2a8d50f
 if grep -qw prepare /proc/cmdline; then
@@ -92,7 +92,7 @@ grep -qx private "$copied/Documents/link"
 trustctl encryption close-session "$owner"
 umount /run/trustd/machine
 cryptsetup close luft-machine
-login-test
+password-test sessions
 mount -t erofs -o loop,ro /var/lib/luft/system-packages/packages.raw /extension
 mount -t overlay overlay -o lowerdir=/extension:/base /merged
 grep -qx installed /merged/opt/application
@@ -104,7 +104,7 @@ umount /var/cache/luft/system-packages
 umount /run/trustd/machine
 cryptsetup close luft-machine
 if echo owner-password | trustctl encryption open-account /dev/vda3 "$owner" stale; then exit 1; fi
-login-test changed
+password-test sessions changed
 [[ ! -e /dev/mapper/luft-home-$owner ]]
 umount /var/lib/luft/system-packages
 umount /var/cache/luft/system-packages
@@ -133,7 +133,7 @@ printf '%s\n%s\n%s\n' "$recovery" "$home_key" recovered-password |
     trustctl encryption reset-login owner
 [[ ! -e /dev/mapper/luft-machine ]]
 if echo replacement-password | trustctl encryption open-account /dev/vda3 "$owner" stale; then exit 1; fi
-login-test recovered
+password-test sessions recovered
 [[ ! -e /dev/mapper/luft-home-$owner ]]
 echo 'Account recovery verified'
 echo 'Migration verified'

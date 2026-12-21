@@ -1,12 +1,13 @@
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::fs::{self, File};
-use std::io::{self, Write};
+use std::io;
+use std::os::unix::net::UnixStream;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
-use std::process::{Command, Stdio};
 use std::ptr;
+use std::time::Duration;
 
-use luft_keyring_wire::Secret;
+use luft_sign_in_wire::{self as wire, Secret, Session};
 
 use super::handle::{Handle, PamHandle, pam_get_data, pam_set_data};
 use super::{PAM_IGNORE, PAM_SERVICE_ERR, PAM_SUCCESS};
@@ -20,13 +21,15 @@ unsafe extern "C" {
     fn pam_modutil_getpwnam(pamh: *mut PamHandle, user: *const c_char) -> *const libc::passwd;
 }
 
-fn helper(action: &str) -> Command {
-    let mut command = Command::new("/usr/bin/trustctl");
-    command
-        .env_clear()
-        .env("PATH", "/usr/bin:/usr/sbin")
-        .args(["encryption", action]);
-    command
+fn request(message: Session) -> io::Result<()> {
+    let mut socket = UnixStream::connect(wire::STORAGE)?;
+    socket.set_read_timeout(Some(Duration::from_secs(180)))?;
+    wire::write(&mut socket, &message).map_err(io::Error::other)?;
+    drop(message);
+    if !wire::read::<bool>(&mut socket).map_err(io::Error::other)? {
+        return Err(io::ErrorKind::PermissionDenied.into());
+    }
+    Ok(())
 }
 
 fn active_displays() -> Vec<File> {
@@ -67,37 +70,22 @@ struct Login {
 impl Login {
     fn open(&mut self) -> io::Result<()> {
         let credential = self.credential.take().ok_or(io::ErrorKind::InvalidInput)?;
-        let lease = File::create(format!("/run/trustd/login-{}", self.uid))?;
+        let lease = File::create(wire::lease(self.uid))?;
         lease.lock_shared()?;
-        let mut command = helper("login");
-        if let Some(id) = &self.authenticator {
-            command.arg("--authenticator").arg(id);
-        }
-        let mut child = command
-            .arg("--")
-            .arg(&self.user)
-            .stdin(Stdio::piped())
-            .spawn()?;
-        let written = child.stdin.take().unwrap().write_all(credential.expose());
-        drop(credential);
-        let status = child.wait()?;
-        written?;
-        if !status.success() {
-            return Err(io::ErrorKind::PermissionDenied.into());
-        }
+        request(Session::Open {
+            uid: self.uid,
+            user: self.user.clone(),
+            authenticator: self.authenticator.take(),
+            credential,
+        })?;
         self.lease = Some(lease);
         Ok(())
     }
 
     fn close(&mut self) -> io::Result<()> {
         self.displays.clear();
-        if self.lease.take().is_some()
-            && !helper("logout")
-                .arg(self.uid.to_string())
-                .status()?
-                .success()
-        {
-            return Err(io::Error::other("Could not lock home"));
+        if self.lease.take().is_some() {
+            request(Session::Close { uid: self.uid })?;
         }
         Ok(())
     }

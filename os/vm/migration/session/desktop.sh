@@ -19,6 +19,8 @@ data=security/crates/greeter/data
 substitute() {
     sed -e 's|@bindir@|/usr/bin|g' -e 's|@libexecdir@|/usr/libexec|g' "$1" >"$2"
 }
+mkdir -p "$usr/lib/systemd/system/greetd.service.d"
+substitute "$data/greetd.service.conf" "$usr/lib/systemd/system/greetd.service.d/luft-greeter.conf"
 substitute "$data/greetd.toml" "$usr/lib/luft-greeter/greetd.toml"
 substitute "$data/luft-greeter.service" "$usr/lib/systemd/system/luft-greeter.service"
 substitute "$data/com.lantharos.Greeter1.service" "$usr/share/dbus-1/system-services/com.lantharos.Greeter1.service"

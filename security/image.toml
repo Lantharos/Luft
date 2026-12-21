@@ -52,6 +52,7 @@ system = [
     "trustd.service",
     "trustd-policy.path",
     "trustd-password.socket",
+    "trustd-login.socket",
     "remoted-policy.path",
     "trustd-follow-up.service",
     "trustd-system-disk.service",

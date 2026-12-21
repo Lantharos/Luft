@@ -11,6 +11,29 @@ use std::thread;
 const ID: &str = "123456781234567812345678";
 const SECRET: &[u8; 32] = b"01234567890123456789012345678901";
 
+fn sessions() {
+    let path = "/run/luft-sign-in/storage";
+    let socket = UnixListener::bind(path).unwrap();
+    thread::spawn(move || {
+        for stream in socket.incoming() {
+            let stream = stream.unwrap();
+            let status = Command::new("/bin/trustctl")
+                .args(["encryption", "session"])
+                .stdin(OwnedFd::from(stream.try_clone().unwrap()))
+                .stdout(OwnedFd::from(stream))
+                .status()
+                .unwrap();
+            assert!(status.success());
+        }
+    });
+    let result = Command::new("/bin/login-test")
+        .args(std::env::args().skip(2))
+        .status()
+        .unwrap();
+    std::fs::remove_file(path).unwrap();
+    assert!(result.success());
+}
+
 fn main() {
     assert!(
         std::fs::read_to_string("/proc/cmdline")
@@ -18,6 +41,9 @@ fn main() {
             .split_whitespace()
             .any(|word| word == "luft.migration-vm")
     );
+    if std::env::args().nth(1).as_deref() == Some("sessions") {
+        return sessions();
+    }
     let revoke = std::env::args().nth(1).as_deref() == Some("revoke");
     let path = "/run/trustd/password";
     let socket = UnixListener::bind(path).unwrap();

@@ -12551,6 +12551,7 @@ dependencies = [
  "luft-meet",
  "luft-policy",
  "luft-recovery-key",
+ "luft-sign-in-wire",
  "luft-variant",
  "rustix",
  "serde",

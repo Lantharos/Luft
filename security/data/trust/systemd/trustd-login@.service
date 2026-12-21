@@ -1,0 +1,16 @@
+[Unit]
+Description=Open or lock an encrypted home
+
+[Service]
+ExecStart=/usr/bin/trustctl encryption session
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=3min
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native

@@ -23,6 +23,7 @@ luft-identity.workspace = true
 luft-disks.workspace = true
 luft-meet.workspace = true
 luft-recovery-key.workspace = true
+luft-sign-in-wire.workspace = true
 luft-variant.workspace = true
 rustix = { workspace = true, features = ["fs", "process", "stdio", "termios"] }
 serde.workspace = true

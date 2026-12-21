@@ -21,8 +21,9 @@ if [[ ! -e "$work/$id.tar" ]]; then
     trap - EXIT
 fi
 cargo build -p trustd -p pam_luft_sign_in -p packager -p luft-sign-in -p luft-greeter-service
-root=$(mktemp -d)
-trap 'rm -rf "$root"' EXIT
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+root="$scratch/root"
 here=os/vm/migration/session
 usr="$root/files/usr"
 units="$usr/lib/systemd/system"
@@ -32,7 +33,8 @@ install -m755 "$here/check" "$usr/libexec/login-check"
 install -m755 "$here/greeter.py" "$usr/libexec/login-greeter"
 install -m755 "$here/probe" "$usr/libexec/login-probe"
 install -m644 "$here/login-check.toml" "$usr/libexec/"
-install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-password* services/packages/data/*.service "$units/"
+install -Dm644 security/data/sign-in/luft-sign-in.cil "$usr/share/selinux/packages/luft/luft-sign-in.cil"
+install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login}* services/packages/data/*.service "$units/"
 install -m644 security/data/trust/lock-home.conf "$units/user-runtime-dir@.service.d/luft-home.conf"
 install -s target/debug/trustctl "$usr/bin/"
 install -s target/debug/{packager,luft-sign-in,luft-greeter-service} "$usr/libexec/"
@@ -63,10 +65,10 @@ ldd "$root"/bin/* | awk '/=> \// {print $3} NF > 1 && $1 ~ /^\// {print $1}' | s
 for module in dm_crypt loop erofs overlay; do
     xz -dc "$(modinfo -n "$module")" > "$root/$module.ko"
 done
-(cd "$root" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc) > "$work/initrd"
+(cd "$root" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc) > "$scratch/initrd"
 unset DRIVES SECOND ISO SHARE SERIAL
-export LUFT_VM="$work" INITRD="$work/initrd" DISK="$work/$id.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=360
-export APPEND="console=ttyS0 panic=1 quiet luft.login-vm composefs.digest=sha256:login-vm selinux=0 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.journald.forward_to_console=1 systemd.show_status=0"
+export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$id.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=360
+export APPEND="console=ttyS0 panic=1 quiet luft.login-vm composefs.digest=sha256:login-vm selinux=1 enforcing=1 audit=1 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.journald.forward_to_console=1 systemd.show_status=0"
 if [[ ! -f "$DISK" ]]; then
     truncate -s 15G "$DISK"
     export DRIVES="$work/$id.tar:ro" APPEND="$APPEND install"

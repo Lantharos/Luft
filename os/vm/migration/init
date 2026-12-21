@@ -8,13 +8,13 @@ mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev
 exec >/dev/console 2>&1
 trap 'echo "Guest failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
-for module in dm_crypt loop erofs overlay; do insmod "/$module.ko"; done
+for module in dm_crypt loop erofs overlay fat vfat nls_iso8859_1; do insmod "/$module.ko"; done
 mkdir -p /run/cryptsetup /run/greetd /run/luft-sign-in
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 echo 'guest:x:1001:1001:Guest:/var/home/guest:/bin/bash' >>/etc/passwd
-if grep -qw prepare /proc/cmdline; then
-    printf 'label: gpt\nsize=64M\nsize=700M,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vda
-    mkfs.ext4 -q /dev/vda1
+if grep -qw journal /proc/cmdline; then
+    printf 'label: gpt\nsize=64M,type=c12a7328-f81f-11d2-ba4b-00a0c93ec93b\nsize=700M,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vda
+    mkfs.fat /dev/vda1
     mount /dev/vda1 /state
     sfdisk --dump /dev/vda > /state/before
     sfdisk --part-uuid /dev/vda 2 > /state/system-id
@@ -48,12 +48,30 @@ if grep -qw prepare /proc/cmdline; then
     }
     if prepare 512; then exit 1; fi
     prepare 64
-    prepare 64
+    cp /state/machine-id /run/machine-id
     sync
 else
     mount /dev/vda1 /state
 fi
 if ! grep -Eqw 'rotate|import|verify' /proc/cmdline; then
+    resume() {
+        printf %s "$recovery" | luft-migration --boot /dev/vda1 resume
+    }
+    if grep -qw entries /proc/cmdline; then
+        cp /state/luft-relocation /run/manifest
+        printf x >>/state/luft-relocation
+        umount /state
+        if resume; then exit 1; fi
+        mount /dev/vda1 /state
+        cp /run/manifest /state/luft-relocation
+    fi
+    umount /state
+    if grep -qw finish /proc/cmdline; then
+        resume
+        echo "Interrupting migration at completed table"
+        sleep 0.2
+        echo b >/proc/sysrq-trigger
+    fi
     printf %s "$recovery" | relocate
     exit 1
 fi

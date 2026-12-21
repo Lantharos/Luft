@@ -1,0 +1,46 @@
+#!/usr/bin/bash
+set -euo pipefail
+root=$1
+mkdir -p "$root"/{proc,sys,dev,run,tmp,state,data,usr/bin,usr/lib64,etc}
+ln -s usr/bin "$root/bin"
+ln -s usr/lib64 "$root/lib64"
+cargo build --release -p luft-migration --bin luft-migration --example guest
+cargo build -p trustd --bin trustctl
+echo ID=luft >"$root/etc/initrd-release"
+modules=(dm_crypt fat vfat nls_iso8859_1)
+tools=(cp mkfs.fat blkid bash mount umount cryptsetup btrfs mkfs.btrfs sfdisk sha256sum sync dd sleep insmod mkdir grep)
+if [[ $2 == firmware ]]; then
+    cp os/vm/migration/firmware/init "$root/init"
+else
+    cp os/vm/migration/init "$root/init"
+    modules+=(loop erofs overlay)
+    tools+=(cmp chpasswd chown ln unix_chkpwd mkfs.erofs mkfs.ext4)
+    cargo build -p pam_luft_sign_in
+    rustc --edition 2024 os/vm/migration/password.rs -o "$root/bin/password-test"
+    gcc -Wall -Wextra -Werror os/vm/migration/interrupt.c -o "$root/bin/interrupt"
+    gcc -Wall -Wextra -Werror os/vm/migration/login.c -lpam -o "$root/bin/login-test"
+    cp target/debug/libpam_luft_sign_in.so /usr/lib64/security/pam_{unix,permit,deny}.so "$root/bin/"
+    mkdir -p "$root/etc/pam.d" "$root/var/home" "$root/sysroot"
+    echo 'root:x:0:0:root:/root:/bin/bash' > "$root/etc/passwd"
+    echo 'owner:x:1000:1000:Owner:/var/home/owner:/bin/bash' >> "$root/etc/passwd"
+    hash=$(echo owner-password | openssl passwd -6 -stdin)
+    echo "owner:$hash:20000:0:99999:7:::" > "$root/etc/shadow"
+    chmod 600 "$root/etc/shadow"
+    {
+        echo 'auth requisite /bin/pam_unix.so'
+        grep -E 'pam_luft_sign_in.so (startup|storage)' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|'
+        echo 'account required /bin/pam_permit.so'
+    } > "$root/etc/pam.d/greetd"
+    echo 'password requisite /bin/pam_unix.so sha512' > "$root/etc/pam.d/change"
+    sed 's/pam_permit/pam_deny/' "$root/etc/pam.d/greetd" > "$root/etc/pam.d/denied"
+fi
+cp target/debug/trustctl target/release/luft-migration "$root/bin/"
+cp target/release/examples/guest "$root/bin/relocate"
+for tool in "${tools[@]}"; do
+    cp -L "$(command -v "$tool")" "$root/bin/$tool"
+done
+ldd "$root"/bin/* | awk '/=> \// {print $3} NF > 1 && $1 ~ /^\// {print $1}' | sort -u |
+    while read -r library; do cp -L "$library" "$root/lib64/"; done
+for module in "${modules[@]}"; do
+    xz -dc "$(modinfo -n "$module")" > "$root/$module.ko"
+done

@@ -6,7 +6,7 @@ use anyhow::{Context, Result, ensure};
 use luft_meet::resize::{ROOT_TYPE, STATE_TYPE};
 use uuid::Uuid;
 
-use super::{Stage, aligned};
+use super::{Stage, aligned, offline::Partition};
 
 const HEADER: usize = 92;
 const ENTRY: usize = 128;
@@ -75,6 +75,40 @@ impl Layout {
     pub fn snapshot(disk: &File, sector: usize) -> Result<Vec<u8>> {
         ensure!(matches!(sector, 512 | 4096), "Unsupported sector size");
         read(disk, sector as u64, sector + TABLE)
+    }
+
+    pub fn identify(table: &[u8], sector: usize, part: &Partition, kind: &str) -> Result<Uuid> {
+        let entry = table[sector..]
+            .as_chunks::<ENTRY>()
+            .0
+            .get(part.index)
+            .context("Missing partition entry")?;
+        let unit = sector as u64;
+        let first = lba(entry, 32);
+        let last = lba(entry, 40);
+        ensure!(
+            guid(entry, 0) == Uuid::parse_str(kind)?
+                && first == part.start / unit
+                && part.start.is_multiple_of(unit)
+                && last.checked_sub(first).and_then(|n| n.checked_add(1)) == Some(part.size / unit)
+                && part.size.is_multiple_of(unit),
+            "Kernel partition does not match the GPT"
+        );
+        Ok(guid(entry, 16))
+    }
+
+    pub fn check_boot(&self, boot: &Partition) -> Result<()> {
+        Self::identify(
+            &self.original,
+            self.sector as usize,
+            boot,
+            luft_meet::handoff::Role::Start.partition_type(),
+        )?;
+        ensure!(
+            boot.start + boot.size == self.start,
+            "System must immediately follow EFI"
+        );
+        Ok(())
     }
 
     pub fn plan(

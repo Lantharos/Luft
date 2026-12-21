@@ -1,4 +1,5 @@
 mod layout;
+pub mod offline;
 
 use std::fs::File;
 use std::io::{Seek, SeekFrom};
@@ -12,6 +13,7 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 use layout::Layout;
+use offline::Partition;
 
 const BLOCK: u64 = 8 << 20;
 const SECTOR: u64 = 4096;
@@ -34,6 +36,7 @@ fn aligned(storage: &mut [u8], size: usize) -> &mut [u8] {
 }
 
 pub enum Stage {
+    Prepared,
     Moving { done: u64, total: u64 },
     Clearing { done: u64, total: u64 },
     BackupEntries,
@@ -41,7 +44,7 @@ pub enum Stage {
     PrimaryEntries,
 }
 
-pub struct Relocation {
+struct Relocation {
     layout: Layout,
     length: u64,
     shift: u64,
@@ -49,14 +52,15 @@ pub struct Relocation {
 }
 
 impl Relocation {
-    pub fn snapshot(
+    fn snapshot(
         disk: &mut File,
         sector: usize,
-        system: Uuid,
+        source: &Partition,
         state: Uuid,
         shift: u64,
     ) -> Result<Self> {
         let table = Layout::snapshot(disk, sector)?;
+        let system = Layout::identify(&table, sector, source, luft_meet::resize::ROOT_TYPE)?;
         let mut record = Vec::new();
         record.extend_from_slice(system.as_bytes());
         record.extend_from_slice(state.as_bytes());
@@ -96,7 +100,7 @@ impl Relocation {
         })
     }
 
-    pub fn prepare(&self, disk: &File, recovery: &[u8]) -> Result<Vec<u8>> {
+    fn prepare(&self, disk: &File, recovery: &[u8]) -> Result<Vec<u8>> {
         self.layout.check_original(disk)?;
         let mut storage = vec![0; (BLOCK + SECTOR) as usize];
         let buffer = aligned(&mut storage, BLOCK as usize);
@@ -112,8 +116,9 @@ impl Relocation {
         Ok(record)
     }
 
-    pub fn resume(
+    fn resume(
         disk: &mut File,
+        boot: &Partition,
         record: &[u8],
         recovery: &[u8],
         progress: impl FnMut(Stage) -> Result<()>,
@@ -132,6 +137,7 @@ impl Relocation {
             hashes.len() == usize::try_from(plan.length.div_ceil(BLOCK))? * 32,
             "Incomplete relocation manifest"
         );
+        plan.layout.check_boot(boot)?;
         plan.relocate(disk, hashes, progress)
     }
 
@@ -142,6 +148,7 @@ impl Relocation {
         mut progress: impl FnMut(Stage) -> Result<()>,
     ) -> Result<()> {
         let copying = self.layout.copying(disk)?;
+        progress(Stage::Prepared)?;
         let mut storage = vec![0; (BLOCK + SECTOR) as usize];
         let buffer = aligned(&mut storage, BLOCK as usize);
         let mut durable_from = self.length;

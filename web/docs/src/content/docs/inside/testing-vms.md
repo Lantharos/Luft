@@ -134,9 +134,9 @@ Before the nightly tag moves, the Image workflow installs each new image, the st
 
 ## Single-drive migration
 
-Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it nine times with KVM, one disposable disk and no TPM. Set `SECTOR_SIZE=4096` for a disk with 4 KiB logical and physical sectors. It needs the Fedora tools for LUKS, Btrfs, ext4 and EROFS.
+Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it ten times with KVM, one disposable disk and no TPM. Set `SECTOR_SIZE=4096` for a disk with 4 KiB logical and physical sectors. It needs the Fedora tools for LUKS, Btrfs, FAT, ext4 and EROFS.
 
-The first boot checks that trustd rejects an oversized shrink, prepares the same smaller split twice and records SHA-256 digests of the encrypted blocks that will move. It copies from the end toward the beginning and forces a reset halfway through. Each restart checks each destination against the manifest before deciding whether to copy its source again. Writes must reach the disk before the next batch can overwrite their sources.
+The first boot checks that trustd rejects an oversized shrink, prepares the same smaller split twice and records SHA-256 digests of the encrypted blocks that will move. It resets as soon as the runner has validated the journal on the FAT EFI partition. The second boot copies from the end toward the beginning and forces a reset halfway through. Each restart checks each destination against the manifest before deciding whether to copy its source again. Writes must reach the disk before the next batch can overwrite their sources.
 
 The guest preserves the disk GUID, the system partition GUID and the other partitions. The public partition takes the front of the old system partition. Encrypted state occupies the rest. The mover requires a matching pair of GPTs with 128 entries of 128 bytes. It flushes and reads back each write before continuing.
 
@@ -148,7 +148,21 @@ The source volume has a startup passphrase and a 12-word recovery key. After the
 
 The guest verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. It imports a home containing a sparse file, hard links and a symbolic link into a private volume. During import a guest process waits for the old copy of a large file to release its blocks, flushes that file and resets the VM. The next boot checks that the source reads as zeros, resumes the import and verifies the encrypted copy against the file’s original checksum. The guest also runs two PAM sessions for the same account, checks that a rejected login keeps the disk closed, changes the password through PAM and opens the disk again with the new password. It also tests resetting a forgotten password with both recovery keys. With the system mount read-only, it adds a second account, refuses to retire the active home, retires it after logout and checks the encrypted archive with the second account’s recovery key. It then signs in as the original owner. All partition changes happen in the guest.
 
-The manifest authenticates the original GPT, partition identifiers, shift and block digests with HMAC-SHA256 under the machine recovery key. The guest supplies a synthetic key from its initramfs on every boot and checks rejection of an altered manifest. The tag cannot detect a replay of a previously valid manifest by itself. These resets exercise the boundaries between writes. The test does not simulate torn sectors, firmware recovery or a signed bootc deployment.
+The manifest authenticates the original GPT, partition identifiers, shift and block digests with HMAC-SHA256 under the machine recovery key. The guest supplies a synthetic key from its initramfs on every boot and checks rejection of an altered manifest. The final GPT write runs through the standalone `luft-migration` command. The tag cannot detect a replay of a previously valid manifest by itself. These resets exercise the boundaries between writes. The test does not simulate torn sectors, firmware recovery or a signed bootc deployment.
+
+### Signed recovery during a partition table update
+
+First run [signed startup with encrypted homes](#signed-startup-with-encrypted-homes) and shut down the guest. Point `FIRMWARE_VM` at its directory and use a local system image with the same throwaway Secure Boot certificate.
+
+```sh
+export FIRMWARE_VM="$HOME/.cache/luft-agents/scratch/signed-login"
+export LUFT_VM_CHECK_IMAGE=localhost/luft-system:45
+KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
+```
+
+The test copies just the firmware variables. It builds a separate signed UKI containing the offline runner, then seeds a disposable disk with shim, that UKI and an encrypted system. The firmware starts the UKI from EFI with Secure Boot enabled. The VM resets after the primary GPT entries change and before the primary header is written. On the next start the firmware must find the same UKI. The runner verifies the journal, finishes the update and checks both the moved LUKS UUID and the contents of a file inside it.
+
+This exercises OVMF and the VM’s synthetic recovery key. The test image only runs on the designated virtual machine. It does not install a new deployment or handle a person’s credentials.
 
 ### Sign-in with encrypted storage
 

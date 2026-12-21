@@ -29,6 +29,10 @@ Machine storage contains system package images and a root-only `homes` directory
 
 In the offline startup image, `trustctl encryption prepare-relocation PARTITION UUID --space-mib SIZE` takes the existing machine recovery key on standard input. The UUID is the original LUKS UUID. Trustd checks the partition type, startup credentials, battery status and available space. It requires an idle encrypted system with a single Btrfs device. It shrinks the file system to leave room at the end of the partition. Repeating the same request keeps the same target size. The partition table stays intact until the encrypted blocks have moved.
 
+The offline runner `luft-migration` takes the recovery key through a pipe and reserves journal space on the FAT EFI partition before asking trustd to shrink the file system. The kernel’s partition boundaries must match the GPT and the encrypted system must immediately follow EFI. After writing and flushing the journal, the runner unmounts EFI, reopens it read-only and reads the journal back. It releases the mount before opening the disk exclusively.
+
+The runner checks external power before copying, including on a restart. It authenticates the journal and checks the partition tables before changing any blocks. A restart uses the original journal and the same recovery key, even when the original system header is no longer present at the front. Once the new GPT is durable, the machine must restart before provisioning the public system. The runner leaves the journal in place. It cannot restore a bootable installation on its own.
+
 ### Registering a home
 
 On a new disk, `trustctl encryption initialize-machine PARTITION` takes the machine recovery key on standard input. It checks that the named partition has Luft’s machine type, immediately follows the system partition and has no recognized disk signatures. It creates a LUKS2 volume with a Btrfs file system. This operation is only for a new installation.
@@ -50,6 +54,8 @@ The directory `/sysroot/luft-accounts` identifies a provisioned system even befo
 The greeter uses the regular greetd conversation. The storage step in `pam_luft_sign_in` keeps the password on that PAM handle until the account checks have passed. When PAM opens the session, it sends the credential over the root-only `/run/luft-sign-in/storage` socket. Systemd starts a separate trustctl process to open both volumes in the system mount namespace before the user manager starts. The greeter process never needs permission to mount a file system. Luft Keyring receives its own grant through the usual PAM step. While the home is locked, the greeter offers the password and enrolled keys or cards that can open storage. A screen lock leaves the home open, so the usual fingerprint and device choices remain available.
 
 Each login holds a shared file lock. Closing the last session releases the home once the user runtime directory is gone. A user manager that lingers can keep the home mounted. The shared machine volume and [system packages](/inside/system/system-packages/) stay available until shutdown.
+
+The public system holds `/var`, so the [swap service](/inside/system/memory/) uses compressed memory. Unlocking a home does not enable disk swap. The signed test installation has no hibernation target.
 
 ### Enrolling a security key or smart card
 

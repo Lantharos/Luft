@@ -26,24 +26,6 @@ fn verify_source(header: &luks::Header) -> Result<()> {
     Ok(())
 }
 
-fn power() -> Result<()> {
-    for supply in fs::read_dir("/sys/class/power_supply")? {
-        let path = supply?.path();
-        if fs::read_to_string(path.join("type"))?.trim() != "Battery"
-            || fs::read_to_string(path.join("scope")).is_ok_and(|scope| scope.trim() == "Device")
-            || fs::read_to_string(path.join("present")).is_ok_and(|value| value.trim() == "0")
-        {
-            continue;
-        }
-        let status = fs::read_to_string(path.join("status"))?;
-        ensure!(
-            matches!(status.trim(), "Charging" | "Full" | "Not charging"),
-            "Connect the computer to power before moving storage"
-        );
-    }
-    Ok(())
-}
-
 fn member() -> Result<btrfs::Member> {
     let mut devices = btrfs::members_at(home::STATE)?;
     ensure!(devices.len() == 1, "Expected one file system device");
@@ -79,7 +61,10 @@ pub fn prepare(partition: &Path, uuid: &str, space_mib: u64, recovery: &Secret) 
         .checked_mul(1 << 20)
         .context("Invalid partition size")?;
     ensure!(space >= 8 << 20, "Partition too small");
-    power()?;
+    ensure!(
+        luft_meet::resize::external_power()?,
+        "Connect the computer to power before moving storage"
+    );
     let key = keys::recovery_key(recovery)?;
     home::with_recovery(partition, &key, || {
         let mount = blocks::mount_at(home::STATE).context("Missing system mount")?;

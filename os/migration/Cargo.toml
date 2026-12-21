@@ -8,6 +8,8 @@ publish = false
 
 [dependencies]
 anyhow.workspace = true
+clap.workspace = true
+libc.workspace = true
 crc32fast.workspace = true
 hmac.workspace = true
 luft-meet.workspace = true
@@ -15,9 +17,6 @@ luft-recovery-key.workspace = true
 zeroize.workspace = true
 sha2.workspace = true
 uuid.workspace = true
-
-[dev-dependencies]
-libc.workspace = true
 
 [lints]
 workspace = true

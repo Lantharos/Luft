@@ -14,6 +14,34 @@ const LARGEST: usize = 512;
 const MIB: u64 = 1 << 20;
 const GIB: u64 = 1 << 30;
 
+#[cfg(target_os = "linux")]
+pub fn external_power() -> std::io::Result<bool> {
+    use std::fs;
+
+    let mut battery = false;
+    let mut connected = false;
+    for supply in fs::read_dir("/sys/class/power_supply")? {
+        let path = supply?.path();
+        let read = |field: &str| fs::read_to_string(path.join(field));
+        if read("scope").is_ok_and(|scope| scope.trim() == "Device")
+            || read("present").is_ok_and(|state| state.trim() == "0")
+        {
+            continue;
+        }
+        if read("type")?.trim() == "Battery" {
+            battery = true;
+            match read("status")?.trim() {
+                "Discharging" => return Ok(false),
+                "Charging" => connected = true,
+                _ => {}
+            }
+        } else if read("online").is_ok_and(|state| state.trim() == "1") {
+            connected = true;
+        }
+    }
+    Ok(!battery || connected)
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(tag = "change", rename_all = "camelCase")]
 pub enum Change {

@@ -53,6 +53,9 @@
 	"os/iso/live/files/usr/libexec/luft-live-logs": {
 		"/etc/os-release": "Reads which system it runs on"
 	},
+	"os/migration/src/offline.rs": {
+		"/etc/initrd-release": "Restricts encrypted partition relocation to the offline startup image"
+	},
 	"os/org/lib/build.sh": {
 		"/etc/containers/policy.json": "Reads the containers policy of Luft's image to add the organization's signing key to it"
 	},

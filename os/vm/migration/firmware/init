@@ -1,0 +1,59 @@
+#!/bin/bash
+set -eu
+[[ $$ == 1 ]]
+export PATH=/bin
+mount -t proc proc /proc
+grep -qw luft.migration-vm /proc/cmdline
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+exec >/dev/console 2>&1
+trap 'echo "Firmware guest failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
+[[ $(</sys/class/dmi/id/product_name) == LuftMigrationTest ]]
+for module in dm_crypt fat vfat nls_iso8859_1; do insmod "/$module.ko"; done
+mkdir -p /run/cryptsetup
+recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
+if grep -qw seed /proc/cmdline; then
+    [[ -s /EFI/BOOT/grubx64.efi ]]
+    printf 'label: gpt\nsize=256M,type=uefi\nsize=700M,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vda
+    mkfs.fat -F32 /dev/vda1
+    mount /dev/vda1 /state
+    cp -r /EFI /state/
+    printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vda2
+    echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda2
+    cryptsetup luksUUID /dev/vda2 >/state/machine-id
+    printf %s startup-passphrase >/run/startup-key
+    printf %s "$recovery" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vda2 /run/startup-key
+    printf %s "$recovery" | cryptsetup open /dev/vda2 old --key-file -
+    mkfs.btrfs -q /dev/mapper/old
+    mount /dev/mapper/old /data
+    dd if=/dev/urandom of=/data/content bs=1M count=64
+    sha256sum /data/content >/state/check
+    umount /data /state
+    cryptsetup close old
+    echo "Prepared firmware disk"
+else
+    mount -t efivarfs efivarfs /sys/firmware/efi/efivars
+    dd if=/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c bs=1 skip=4 count=1 | grep -q $'\x01'
+    echo "Signed migration started"
+    mount -o ro /dev/vda1 /state
+    if [[ ! -f /state/luft-relocation ]]; then
+        cp /state/machine-id /run/machine-id
+        umount /state
+        printf %s "$recovery" | relocate
+        exit 1
+    fi
+    umount /state
+    printf %s "$recovery" | luft-migration --boot /dev/vda1 resume
+    sfdisk --verify /dev/vda
+    mount -o ro /dev/vda1 /state
+    [[ $(cryptsetup luksUUID /dev/vda3) == "$(< /state/machine-id)" ]]
+    printf %s "$recovery" | cryptsetup open /dev/vda3 moved --key-file -
+    mount -o ro /dev/mapper/moved /data
+    sha256sum -c /state/check
+    umount /data /state
+    cryptsetup close moved
+    echo "Verified signed recovery"
+fi
+sync
+sleep 0.2
+echo b >/proc/sysrq-trigger

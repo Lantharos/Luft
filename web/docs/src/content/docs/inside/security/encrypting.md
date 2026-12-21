@@ -17,13 +17,27 @@ A computer installed for someone else is encrypted with a temporary key until it
 
 ## Account volumes in the migration VM
 
-The [single-drive VM](/inside/testing-vms/#single-drive-migration) exercises an experimental storage layout. The installer and login screen still use the system partition described above.
+The [single-drive VM](/inside/testing-vms/#single-drive-migration) exercises an experimental storage layout. The installer still creates the system partition described above. The split layout requires provisioning on a separate test disk.
 
-An account has a UUID independent of its name and numeric user ID. A `luft-account` token in each LUKS2 header associates the UUID with one password slot. The UUID and slot number are public. Opening a slot proves access to that volume. PAM still has to authorize a desktop session.
+An account has a UUID independent of its name and numeric user ID. A `luft-account` token in each LUKS2 header associates the UUID with its password slot. The UUID and slot number are public. Opening a slot proves access to that volume. PAM still has to authorize a desktop session.
 
 Machine storage contains system package images and a root-only `homes` directory. Each home is a sparse LUKS2 image with its own volume key, Btrfs file system and recovery key. The machine recovery key opens the outer volume. Recovering a home separately requires that home's own key. Each password slot uses Argon2id, so the first sign-in pays for two password checks.
 
 `trustctl encryption open-session` reads the password once and mounts the machine volume under `/run/trustd/machine` and the requested home under `/run/trustd/homes`. If the first home fails to open, it closes the machine volume again. After the last session using a home ends, `close-session` releases that home. Other accounts can keep using the shared volume.
+
+### Signing in
+
+On a provisioned system, `/sysroot/luft-accounts` contains a record for each local UID. These records are public. The adjacent partition on the same disk holds the encrypted machine volume. After unlocking it, trustd checks the name, UID, primary group and home UUID against the private registration before attaching the home at `/var/home/<name>`. The mount point must be empty.
+
+The greeter uses the regular greetd conversation. The storage step in `pam_luft_sign_in` keeps the password on that PAM handle until the account checks have passed. When PAM opens the session, it passes the password through a pipe to trustctl, which opens both volumes before the user manager starts. Luft Keyring receives its own grant through the usual PAM step. The sign-in service offers the password while the home is locked. A screen lock leaves the home open, so the usual fingerprint and device choices remain available.
+
+Each login holds a shared file lock. Closing the last session releases the home once the user runtime directory is gone. A user manager that lingers can keep the home mounted. The shared machine volume and [system packages](/inside/system/system-packages/) stay available until shutdown.
+
+### Changing the password
+
+After PAM verifies the current password, the password service asks trustd to add and test a second slot on each volume. Both slots work during the change. Only then does PAM update the local account. Trustd removes the previous slots on success or the staged ones on refusal. If contact is lost while PAM updates the account, the next password sign-in can finish a pending two-slot change using the password that PAM accepted.
+
+This protocol covers changes through Luft's password service. Changing a shadow entry directly leaves the encryption keys unchanged. The VM does not establish trust in the public account database, or protect all of `/etc` and `/var`.
 
 An account slot permits password-only disk access even on a computer with a TPM. Volume key rotation refuses a volume with account slots because each slot requires a separate credential.
 

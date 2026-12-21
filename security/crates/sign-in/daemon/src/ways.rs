@@ -11,6 +11,31 @@ pub const SMART_CARD: &str = "smart-card";
 pub const FINGERPRINT: &str = "fingerprint";
 pub const PASSWORD: &str = "password";
 
+pub fn private_homes() -> bool {
+    Path::new("/sysroot/luft-accounts").exists()
+}
+
+pub fn locked(uid: u32) -> bool {
+    #[derive(serde::Deserialize)]
+    struct Account {
+        id: String,
+    }
+
+    if !private_homes() {
+        return false;
+    }
+    let account = fs::read(format!("/sysroot/luft-accounts/{uid}"))
+        .ok()
+        .and_then(|data| serde_json::from_slice::<Account>(&data).ok());
+    account.is_none_or(|account| {
+        account.id.contains('/')
+            || !Path::new("/run/trustd/homes")
+                .join(account.id)
+                .join("home")
+                .is_dir()
+    })
+}
+
 /// Whether fprintd keeps a fingerprint of `user`, in any reader's folder.
 pub fn has_fingerprints(user: &str) -> bool {
     fn any_file(path: &Path) -> bool {

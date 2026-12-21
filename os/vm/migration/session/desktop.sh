@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+stage="$1"
+usr="$stage/usr"
+build="$2"
+(cd ../kestrel && cargo build --workspace --locked)
+(cd ../roof && cargo build --workspace --locked --exclude wallpaper && cargo build --release --locked -p wallpaper)
+cargo build --locked -p kestrel-wrapper -p luft-session-manager -p luft-settings -p luft-search -p luft-post
+desktop/install.sh "$stage" "$build"
+install -s target/debug/{kestrel-wrapper,luft-session-manager,luft-settings,luft-search,luft-post} "$usr/libexec/"
+install -s ../kestrel/target/debug/kestrel "$usr/bin/"
+mkdir -p "$usr/libexec/roof" "$usr/lib/luft-greeter" "$usr/lib/tmpfiles.d" "$usr/share/dbus-1"/{system-services,system.d}
+install -s ../roof/target/debug/{roof,roof-live,shell,roof-extensions,keyboard,guard,notices,daylight,screencast,tandem,monument,prompt} "$usr/libexec/roof/"
+install -s ../roof/target/release/wallpaper "$usr/libexec/roof/"
+ln -s ../libexec/roof/roof "$usr/bin/roof"
+
+data=security/crates/greeter/data
+substitute() {
+    sed -e 's|@bindir@|/usr/bin|g' -e 's|@libexecdir@|/usr/libexec|g' "$1" >"$2"
+}
+substitute "$data/greetd.toml" "$usr/lib/luft-greeter/greetd.toml"
+substitute "$data/luft-greeter.service" "$usr/lib/systemd/system/luft-greeter.service"
+substitute "$data/com.lantharos.Greeter1.service" "$usr/share/dbus-1/system-services/com.lantharos.Greeter1.service"
+install -m644 "$data/com.lantharos.Greeter1.conf" "$usr/share/dbus-1/system.d/"
+install -m644 "$data/luft-greeter.tmpfiles" "$usr/lib/tmpfiles.d/luft-greeter.conf"

@@ -87,6 +87,9 @@ impl Greeter {
         sessions: &[Session],
         default_session: &str,
     ) -> Result<(), Error> {
+        if std::path::Path::new("/sysroot/luft-accounts").exists() {
+            return Err(Error::NotSupported("Sign in to unlock your home".into()));
+        }
         let session = sessions::preferred(sessions, default_session)
             .ok_or_else(|| Error::NotSupported("No sessions are installed".into()))?;
         Ok(self.greetd.set_initial_session(Some(InitialSession {

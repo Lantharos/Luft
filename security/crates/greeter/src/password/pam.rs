@@ -4,6 +4,7 @@ use std::ptr;
 
 const SERVICE: &CStr = c"luft-password";
 const SUCCESS: c_int = 0;
+const SYSTEM_ERROR: c_int = 4;
 const BUFFER_ERROR: c_int = 5;
 const AUTHTOK_ERROR: c_int = 20;
 const CONVERSATION_ERROR: c_int = 19;
@@ -81,7 +82,7 @@ pub enum Outcome {
     Failed(c_int),
 }
 
-pub fn change(user: &CStr, current: &CStr, new: &CStr) -> Outcome {
+pub fn change(uid: u32, user: &CStr, current: &CStr, new: &CStr) -> Outcome {
     let answers = Answers {
         password: Cell::new(current),
     };
@@ -104,7 +105,11 @@ pub fn change(user: &CStr, current: &CStr, new: &CStr) -> Outcome {
     let authenticated = unsafe { pam_authenticate(handle, 0) };
     let status = if authenticated == SUCCESS {
         answers.password.set(new);
-        unsafe { pam_chauthtok(handle, 0) }
+        super::storage::change(uid, current, new, || unsafe { pam_chauthtok(handle, 0) })
+            .unwrap_or_else(|error| {
+                eprintln!("Updating encrypted account storage: {error}");
+                SYSTEM_ERROR
+            })
     } else {
         authenticated
     };

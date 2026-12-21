@@ -6957,9 +6957,11 @@ name = "luft-migration"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "crc32fast",
  "libc",
  "luft-meet",
  "sha2",
+ "uuid",
 ]
 
 [[package]]

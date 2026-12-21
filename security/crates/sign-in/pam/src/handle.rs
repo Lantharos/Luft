@@ -20,14 +20,17 @@ type Cleanup = extern "C" fn(*mut PamHandle, *mut c_void, c_int);
 unsafe extern "C" {
     fn pam_get_user(pamh: *mut PamHandle, user: *mut *const c_char, prompt: *const c_char)
     -> c_int;
-    fn pam_set_data(
+    pub(super) fn pam_set_data(
         pamh: *mut PamHandle,
         name: *const c_char,
         data: *mut c_void,
         cleanup: Option<Cleanup>,
     ) -> c_int;
-    fn pam_get_data(pamh: *const PamHandle, name: *const c_char, data: *mut *const c_void)
-    -> c_int;
+    pub(super) fn pam_get_data(
+        pamh: *const PamHandle,
+        name: *const c_char,
+        data: *mut *const c_void,
+    ) -> c_int;
     fn pam_prompt(
         pamh: *mut PamHandle,
         style: c_int,

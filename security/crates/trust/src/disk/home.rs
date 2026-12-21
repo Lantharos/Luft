@@ -12,7 +12,7 @@ use crate::system::host::command::Tool;
 use crate::system::host::uuid;
 use crate::system::secrets::secret::Secret;
 
-const STATE: &str = "/run/trustd/machine";
+pub(super) const STATE: &str = "/run/trustd/machine";
 const MACHINE: &str = "luft-machine";
 
 pub fn create(
@@ -92,7 +92,7 @@ fn close(target: &str, mapping: &str) -> Result<()> {
     Tool::new("cryptsetup").args(["close", mapping]).status()
 }
 
-fn home(id: &str) -> (String, String) {
+pub(super) fn home(id: &str) -> (String, String) {
     (format!("/run/trustd/homes/{id}"), format!("luft-home-{id}"))
 }
 
@@ -123,6 +123,15 @@ fn open_image(
 pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let _lock = super::layout::claim()?;
+    with_home(device, id, password, |_| Ok(()))
+}
+
+pub(super) fn with_home(
+    device: &Path,
+    id: &str,
+    password: &Secret,
+    publish: impl FnOnce(&str) -> Result<()>,
+) -> Result<()> {
     let existing = blocks::mount_at(STATE);
     if let Some(mounted) = &existing {
         let name = blocks::kernel_name(&mounted.source).context("Missing machine volume")?;
@@ -137,7 +146,13 @@ pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
     }
     let (target, mapping) = home(id);
     let image = Path::new(STATE).join("homes").join(format!("{id}.home"));
-    let opened = open_image(&image, id, &mapping, &target, password);
+    let opened = open_image(&image, id, &mapping, &target, password).and_then(|()| {
+        let result = publish(&target);
+        if result.is_err() {
+            close(&target, &mapping)?;
+        }
+        result
+    });
     if opened.is_err() && existing.is_none() {
         close(STATE, MACHINE)?;
     }
@@ -147,6 +162,10 @@ pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
 pub fn close_session(id: &str) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let _lock = super::layout::claim()?;
+    lock_home(id)
+}
+
+pub(super) fn lock_home(id: &str) -> Result<()> {
     let (target, mapping) = home(id);
     close(&target, &mapping)
 }

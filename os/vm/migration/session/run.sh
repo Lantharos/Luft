@@ -1,0 +1,74 @@
+#!/usr/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../../../.."
+: "${KERNEL:?Set KERNEL to the VM kernel matching the installed modules}"
+work=${LUFT_SESSION_VM:-"$HOME/.cache/luft-agents/scratch/luft-login-vm"}
+mkdir -p "$work"
+work=$(realpath "$work")
+image=${LUFT_VM_CHECK_IMAGE:-localhost/luft:45}
+id=$(podman image inspect --format '{{.Id}}' "$image")
+if [[ ! -e "$work/$id.tar" ]]; then
+    container=$(podman create --network none "$id")
+    trap 'podman rm "$container" >/dev/null' EXIT
+    podman export -o "$work/$id.partial" "$container"
+    mv "$work/$id.partial" "$work/$id.tar"
+    podman rm "$container" >/dev/null
+    trap - EXIT
+fi
+cargo build -p trustd -p pam_luft_sign_in -p packager -p luft-sign-in -p luft-greeter-service
+root=$(mktemp -d)
+trap 'rm -rf "$root"' EXIT
+here=os/vm/migration/session
+usr="$root/files/usr"
+units="$usr/lib/systemd/system"
+mkdir -p "$root"/{bin,proc,dev,sys,lib64,target} "$usr"/{bin,libexec,lib64/security,lib/pam.d} "$units/user-runtime-dir@.service.d"
+install -m755 "$here/init" "$root/init"
+install -m755 "$here/check" "$usr/libexec/login-check"
+install -m755 "$here/greeter.py" "$usr/libexec/login-greeter"
+install -m755 "$here/probe" "$usr/libexec/login-probe"
+install -m644 "$here/login-check.toml" "$usr/libexec/"
+install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-password* services/packages/data/*.service "$units/"
+install -m644 security/data/trust/lock-home.conf "$units/user-runtime-dir@.service.d/luft-home.conf"
+install -s target/debug/trustctl "$usr/bin/"
+install -s target/debug/{packager,luft-sign-in,luft-greeter-service} "$usr/libexec/"
+install -s target/debug/libpam_luft_sign_in.so "$usr/lib64/security/pam_luft_sign_in.so"
+gcc -O2 -fPIC -shared -DLUFT_AUTHENTICATE='"/usr/libexec/luft-authenticate"' desktop/authenticate/pam_luft_authenticate.c -lpam -o "$usr/lib64/security/pam_luft_authenticate.so"
+sed 's|@pamdir@|/usr/lib64/security|g' security/crates/keyring/data/pam/greetd > "$usr/lib/pam.d/greetd"
+if [[ ${GRAPHICAL:-0} == 1 ]]; then
+    "$here/desktop.sh" "$root/files" "$work/desktop"
+    install -m755 "$here/display" "$usr/libexec/login-display"
+    for module in virtio_dma_buf virtio_gpu virtio_input qemu_fw_cfg; do
+        xz -dc "$(modinfo -n "$module")" > "$root/$module.ko"
+    done
+fi
+for tool in bash chroot cp mount grep insmod mkfs.ext4 sfdisk tar mkdir ln switch_root; do
+    cp -L "$(command -v "$tool")" "$root/bin/$tool"
+done
+ldd "$root"/bin/* | awk '/=> \// {print $3} NF > 1 && $1 ~ /^\// {print $1}' | sort -u |
+    while read -r library; do cp -L "$library" "$root/lib64/"; done
+for module in dm_crypt loop erofs overlay; do
+    xz -dc "$(modinfo -n "$module")" > "$root/$module.ko"
+done
+(cd "$root" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc) > "$work/initrd"
+unset DRIVES SECOND ISO SHARE SERIAL
+export LUFT_VM="$work" INITRD="$work/initrd" DISK="$work/$id.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=360
+export APPEND="console=ttyS0 panic=1 quiet luft.login-vm composefs.digest=sha256:login-vm selinux=0 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.journald.forward_to_console=1 systemd.show_status=0"
+if [[ ! -f "$DISK" ]]; then
+    truncate -s 15G "$DISK"
+    export DRIVES="$work/$id.tar:ro" APPEND="$APPEND install"
+fi
+if [[ ${GRAPHICAL:-0} == 1 ]]; then
+    export APPEND="$APPEND luft.monument vt.global_cursor_default=0 fbcon=vc:0-5" GPU=venus MEMORY=6144 XRES=1280 YRES=800
+    cc -O2 os/vm/guest/readback.c -lvulkan -o "$work/readback"
+    for fifo in "$work"/display.{in,out}; do
+        [[ -p "$fifo" ]] || mkfifo -m600 "$fifo"
+    done
+    os/vm/qemu.sh -no-reboot \
+        -fw_cfg "name=opt/luft/scanout,file=$PWD/os/vm/guest/scanout.py" \
+        -fw_cfg "name=opt/luft/readback,file=$work/readback" \
+        -device virtio-serial -chardev "pipe,id=display,path=$work/display" \
+        -device virtserialport,chardev=display,name=luft.display
+    exit
+fi
+os/vm/qemu.sh -no-reboot
+grep -aF 'Luft sign-in verified' "$work/serial.log" || { grep -aE 'login-check|pam_luft|greetd\[|packager\[|luft-keyring-unlock\[' "$work/serial.log" |tail -40; exit 1; }

@@ -80,5 +80,7 @@ def screenshot(card):
 
 
 with next(Path("/dev/dri").glob("card*")).open("rb+") as device:
+    if drm.drmIsMaster(device.fileno()) and drm.drmDropMaster(device.fileno()):
+        raise OSError(c.get_errno(), "Cannot release display control")
     frame = screenshot(device.fileno())
 sys.stdout.buffer.write(frame)

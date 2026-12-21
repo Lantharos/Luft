@@ -17,6 +17,7 @@ Slice=session.slice
 Type=notify
 NotifyAccess=all
 ExecStart=@libexecdir@/kestrel-wrapper @bindir@/kestrel --native @bindir@/luft-session --desktop
+Environment=KESTREL_WAIT_FOR_WALLPAPER=1
 Environment=GSETTINGS_SCHEMA_DIR=@schemadir@
 UnsetEnvironment=@unsafe_environment@
 # unset some environment variables that were set by the shell and won't work now that the shell is gone

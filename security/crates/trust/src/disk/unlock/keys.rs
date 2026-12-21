@@ -193,12 +193,16 @@ pub fn unavailable_reason(tpm: &Tpm) -> Option<String> {
     None
 }
 
-pub fn remove_slot(device: &Path, header: &Header, slot: u32) -> Result<()> {
+pub(super) fn kill_slot(device: &Path, slot: u32) -> Result<()> {
     Tool::new("cryptsetup")
         .args(["luksKillSlot", "--batch-mode"])
         .arg(device)
         .arg(slot.to_string())
-        .status()?;
+        .status()
+}
+
+pub fn remove_slot(device: &Path, header: &Header, slot: u32) -> Result<()> {
+    kill_slot(device, slot)?;
     let holders = header
         .tokens
         .iter()

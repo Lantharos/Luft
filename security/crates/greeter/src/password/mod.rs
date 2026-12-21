@@ -2,6 +2,7 @@ mod error;
 mod pam;
 mod quality;
 mod service;
+mod storage;
 
 use std::ffi::CString;
 use std::fs::File;
@@ -53,7 +54,7 @@ pub fn change(uid: u32, current: &Password, new: &Password) -> Result<(), Error>
     if let Some(kind) = weakness {
         return Err(Error::TooWeak(kind.into()));
     }
-    match pam::change(&user, current, new) {
+    match pam::change(uid, &user, current, new) {
         pam::Outcome::Changed => Ok(()),
         pam::Outcome::WrongPassword => Err(Error::WrongPassword(
             "The current password isn't right".into(),

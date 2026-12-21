@@ -134,10 +134,20 @@ Before the nightly tag moves, the Image workflow installs each new image, the st
 
 ## Single-drive migration
 
-Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it twice with KVM, a single disposable disk and no TPM. It needs the Fedora tools for LUKS, Btrfs, ext4 and EROFS.
+Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it six times with KVM, one disposable disk and no TPM. Set `SECTOR_SIZE=4096` for a disk with 4 KiB logical and physical sectors. It needs the Fedora tools for LUKS, Btrfs, ext4 and EROFS.
 
-The first boot shrinks Btrfs and records SHA-256 digests of the encrypted blocks that will move. It copies from the end toward the beginning and forces a reset halfway through. The second boot checks each destination against the manifest before deciding whether to copy its source again. Writes must reach the disk before the next batch can overwrite their sources.
+The first boot shrinks Btrfs and records SHA-256 digests of the encrypted blocks that will move. It copies from the end toward the beginning and forces a reset halfway through. Each restart checks each destination against the manifest before deciding whether to copy its source again. Writes must reach the disk before the next batch can overwrite their sources.
 
-The guest splits the GPT entry, verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. All partition changes happen in the guest.
+The guest preserves the disk GUID, the system partition GUID and the other partitions. The public partition takes the front of the old system partition. Encrypted state occupies the rest. The mover requires a matching pair of GPTs with 128 entries of 128 bytes. It flushes and reads back each write before continuing.
 
-This test covers interrupted copying. Its manifest and fingerprint share a test partition, so it provides no authentication against tampering. It does not cover interrupted GPT writes, a signed bootc deployment or the graphical login screen.
+The VM resets after writing the backup entries, the backup header, the primary entries and the primary header. During recovery, the `gpt` kernel argument lets Linux find the journal through the backup GPT if the primary header and entries disagree. The last boot uses normal partition discovery.
+
+The guest verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. The guest also runs two PAM sessions for the same account, checks that a rejected login keeps the disk closed, changes the password through PAM and opens the disk again with the new password. All partition changes happen in the guest.
+
+The manifest and fingerprint share a test partition, so they detect corruption but cannot authenticate the move against tampering. These resets exercise the boundaries between writes. The test does not simulate torn sectors, firmware recovery or a signed bootc deployment.
+
+### Sign-in with encrypted storage
+
+Run `KERNEL=/path/to/vmlinuz os/vm/migration/session/run.sh` for a systemd boot with greetd. The guest unpacks the local Luft image, by default `localhost/luft:45`, from read-only installation media. It creates a disposable disk and reuses it on later runs. Set `LUFT_SESSION_VM` to an empty directory to start over. The runner uses a synthetic local account and a test extension for the package activation service. It checks that the session can write to its encrypted home, that Keyring unlocks and that the package appears under `/opt`. The root is an ext4 copy with read-only `/usr`, a test deployment ID and SELinux disabled. This checks the services independently of the signed startup image.
+
+With `GRAPHICAL=1`, the runner builds the adjacent Kestrel and Roof checkouts and starts Monument on a virtual GPU with Venus. It needs a Vulkan-capable host. Use `os/vm/migration/session/capture.sh frame.png` to read the current scanout in the guest. This mode waits for interactive sign-in. The test account is `owner` and its password is `owner-password`. Write `poweroff` followed by a newline to `display.in` in the VM directory to shut it down.

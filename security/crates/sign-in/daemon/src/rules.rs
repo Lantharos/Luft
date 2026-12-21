@@ -92,7 +92,7 @@ impl Rules {
     }
 
     pub fn password_can_go_off(&self) -> bool {
-        self.policy.password_off
+        self.policy.password_off && !crate::ways::private_homes()
     }
 
     /// The keys and cards of `person` that count, and whether the password counts beside

@@ -153,10 +153,26 @@ pub fn settle() -> Result<()> {
     let Some(build) = merged() else {
         return Ok(());
     };
+    settle_build(&build)?;
+    units::queue_enabled(&build)
+}
+
+fn settle_build(build: &Build) -> Result<()> {
     let mut footprint = state::footprint()?;
     footprint.note(&build.declared);
     state::save_footprint(&footprint)?;
-    system::settle(&build)?;
-    exports::export(None, Some(&build))?;
+    system::settle(build)?;
+    exports::export(None, Some(build))
+}
+
+pub fn unlock() -> Result<()> {
+    let _lock = state::Lock::take()?;
+    link()?;
+    let Some(build) = merged() else {
+        return Ok(());
+    };
+    system::refresh()?;
+    settle_build(&build)?;
+    system::create_tmpfiles(&build)?;
     units::queue_enabled(&build)
 }

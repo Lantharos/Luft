@@ -1,5 +1,6 @@
 mod handle;
 mod service;
+mod storage;
 
 use std::ffi::{CStr, c_char, c_int};
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -37,6 +38,7 @@ const FINGERPRINT: &str = "fingerprint";
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
     SignIn,
+    Storage,
     Verified,
     Password { confirming: bool },
     Fingerprint { confirming: bool },
@@ -59,6 +61,7 @@ fn mode(argc: c_int, argv: *const *const c_char) -> Option<Mode> {
 
 fn method(name: &[u8]) -> Option<Mode> {
     Some(match name {
+        b"storage" => Mode::Storage,
         b"password" => Mode::Password { confirming: false },
         b"confirm-password" => Mode::Password { confirming: true },
         b"fingerprint" => Mode::Fingerprint { confirming: false },
@@ -243,6 +246,7 @@ fn unless_fingerprint(handle: &Handle) -> c_int {
 
 fn authenticate(handle: &Handle, mode: Mode) -> c_int {
     match mode {
+        Mode::Storage => return storage::remember(handle),
         Mode::Verified => return verified(handle),
         Mode::UnlessFingerprint => return unless_fingerprint(handle),
         _ => {}

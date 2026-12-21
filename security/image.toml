@@ -7,6 +7,7 @@ part = "boot"
 "/usr/lib/systemd/system-generators/" = ["remoted-generator", "trustd-drives-generator"]
 
 [files]
+"/usr/lib/systemd/system/user-runtime-dir@.service.d/luft-home.conf" = "data/trust/lock-home.conf"
 "/usr/lib/systemd/system/" = ["data/apps/appguard.service", "data/firewall/shield-base.service", "data/firewall/shield.service", "data/remote-login/remoted.service", "data/remote-login/remoted-policy.path", "data/remote-login/sshd-keygen-mldsa44-ed25519.service", "data/usb/portguard.service", "data/sign-in/luft-sign-in.service", "data/sign-in/luft-sign-in.socket", "data/trust/systemd/*"]
 "/usr/share/dbus-1/system-services/" = ["data/remote-login/com.lantharos.RemoteLogin1.service", "data/usb/com.lantharos.UsbProtection1.service", "data/sign-in/com.lantharos.SignIn1.service", "data/trust/com.lantharos.Trust1.service"]
 "/usr/share/dbus-1/system.d/" = ["data/firewall/com.lantharos.Firewall1.conf", "data/remote-login/com.lantharos.RemoteLogin1.conf", "data/usb/com.lantharos.UsbProtection1.conf", "data/sign-in/com.lantharos.SignIn1.conf", "data/trust/com.lantharos.Trust1.conf"]
@@ -50,6 +51,7 @@ system = [
     "appguard.service",
     "trustd.service",
     "trustd-policy.path",
+    "trustd-password.socket",
     "remoted-policy.path",
     "trustd-follow-up.service",
     "trustd-system-disk.service",

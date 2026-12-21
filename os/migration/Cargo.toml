@@ -8,8 +8,10 @@ publish = false
 
 [dependencies]
 anyhow.workspace = true
+crc32fast.workspace = true
 luft-meet.workspace = true
 sha2.workspace = true
+uuid.workspace = true
 
 [dev-dependencies]
 libc.workspace = true

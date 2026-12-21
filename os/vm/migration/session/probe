@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+import os
+from pathlib import Path
+
+from gi.repository import Gio, GLib
+
+
+def check():
+    if os.getuid() != 1000:
+        return "wrong user"
+    home = Path.home()
+    if home != Path("/var/home/owner") or not home.is_mount():
+        return "missing home"
+    (home / "document").write_text("sample")
+    service = "com.lantharos.Keyring1"
+    keyring = Gio.DBusProxy.new_for_bus_sync(
+        Gio.BusType.SESSION, Gio.DBusProxyFlags.NONE, None, service,
+        "/com/lantharos/Keyring1", service, None,
+    )
+    loop = GLib.MainLoop()
+
+    def unlocked():
+        state = keyring.get_cached_property("Locked")
+        return state is not None and not state.unpack()
+
+    def changed(*_):
+        if unlocked():
+            loop.quit()
+
+    keyring.connect("g-properties-changed", changed)
+    if not unlocked():
+        GLib.timeout_add_seconds(15, loop.quit)
+        loop.run()
+    return "unlocked" if unlocked() else "keyring locked"
+
+
+try:
+    result = check()
+except Exception as error:
+    result = str(error)
+with open("/run/login-result", "w") as output:
+    print(result, file=output)
+os.execl("/usr/bin/sleep", "sleep", "infinity")

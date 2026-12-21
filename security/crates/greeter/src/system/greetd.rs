@@ -61,6 +61,9 @@ impl Greetd {
     }
 
     fn initial_session(&self) -> Option<Login> {
+        if Path::new("/sysroot/luft-accounts").exists() {
+            return None;
+        }
         let policy = Policy::load();
         if let Some((account, _)) = policy.kiosk.running()
             && !Path::new(KIOSK_LEFT).exists()

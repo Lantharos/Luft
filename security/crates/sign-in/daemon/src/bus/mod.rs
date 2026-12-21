@@ -179,6 +179,9 @@ impl SignIn {
     /// lock screens to open on the right one.
     async fn ways(&self, uid: u32) -> Result<Vec<String>, Error> {
         let _activity = self.idle.hold();
+        if ways::locked(uid) {
+            return Ok(vec![ways::PASSWORD.to_owned()]);
+        }
         let person = Store::system().person(uid)?;
         let fingerprint = ways::user_name(uid).is_some_and(|name| ways::has_fingerprints(&name));
         Ok(Rules::signing_in().ways(&person, fingerprint).names())

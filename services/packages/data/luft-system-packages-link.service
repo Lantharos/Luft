@@ -1,4 +1,5 @@
 [Unit]
+ConditionPathExists=!/sysroot/luft-accounts
 Description=Offer the system packages built for this version of Luft
 DefaultDependencies=no
 After=local-fs.target

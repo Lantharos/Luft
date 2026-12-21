@@ -26,21 +26,25 @@ if grep -qw prepare /proc/cmdline; then
     mount /dev/mapper/old /data
     mkdir -p /tmp/extension/opt
     echo installed >/tmp/extension/opt/application
-    mkfs.erofs /data/packages.raw /tmp/extension
+    mkdir -p /data/state/os/default/var/lib/luft/system-packages
+    mkfs.erofs /data/state/os/default/var/lib/luft/system-packages/packages.raw /tmp/extension
     dd if=/dev/urandom of=/data/content bs=1M count=350
     sha256sum /data/content > /state/check
     btrfs filesystem resize -64M /data
     umount /data
     cryptsetup close old
     sync
-else
+elif ! grep -qw verify /proc/cmdline; then
     mount /dev/vda1 /state
 fi
-relocate
-umount /state
-sfdisk --wipe never --wipe-partitions never /dev/vda < /run/layout
+if ! grep -qw verify /proc/cmdline; then
+    relocate
+    exit 1
+fi
 sfdisk --verify /dev/vda
 dd if=/dev/zero of=/dev/vda2 bs=1M count=64 conv=fsync
+mkfs.ext4 -q /dev/vda2
+mount /dev/vda2 /sysroot
 mount /dev/vda1 /state
 sfdisk --dump /dev/vda >/run/after
 [[ "$(sfdisk --part-uuid /dev/vda 2)" == "$(< /state/system-id)" ]]
@@ -53,11 +57,6 @@ echo owner-password | trustctl encryption open-account /dev/vda3 "$owner" reloca
 mount /dev/mapper/relocated /data
 sha256sum -c /state/check
 mkdir /extension /base /merged /home
-mount -t erofs -o loop,ro /data/packages.raw /extension
-mount -t overlay overlay -o lowerdir=/extension:/base /merged
-grep -qx installed /merged/opt/application
-umount /merged
-umount /extension
 mkdir -m 700 /data/homes
 home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
 printf '%s\n%s\n' "$home_key" owner-password | trustctl encryption create-home /data/homes "$owner" --size-mib 256
@@ -86,9 +85,27 @@ echo owner-password | trustctl encryption open-session /dev/vda3 "$owner"
 grep -qx private "/run/trustd/homes/$owner/document"
 read -r expected _ </state/check
 [[ "$(sha256sum /run/trustd/machine/content)" == "$expected  /run/trustd/machine/content" ]]
+trustctl encryption register-home owner "$owner"
+echo private >"/run/trustd/homes/$owner/home/document"
 trustctl encryption close-session "$owner"
-echo owner-password | trustctl encryption open-session /dev/vda3 "$owner"
-trustctl encryption close-session "$owner"
+umount /run/trustd/machine
+cryptsetup close luft-machine
+login-test
+mount -t erofs -o loop,ro /var/lib/luft/system-packages/packages.raw /extension
+mount -t overlay overlay -o lowerdir=/extension:/base /merged
+grep -qx installed /merged/opt/application
+umount /merged
+umount /extension
+umount /var/lib/luft/system-packages
+umount /var/cache/luft/system-packages
+[[ ! -e /dev/mapper/luft-home-$owner ]]
+umount /run/trustd/machine
+cryptsetup close luft-machine
+if echo owner-password | trustctl encryption open-account /dev/vda3 "$owner" stale; then exit 1; fi
+login-test changed
+[[ ! -e /dev/mapper/luft-home-$owner ]]
+umount /var/lib/luft/system-packages
+umount /var/cache/luft/system-packages
 umount /run/trustd/machine
 cryptsetup close luft-machine
 echo 'Migration verified'

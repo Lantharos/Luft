@@ -1,0 +1,12 @@
+[Unit]
+Description=Exercise encrypted sign-in in the guest
+After=systemd-user-sessions.service systemd-tmpfiles-setup.service dbus.service
+ConditionKernelCommandLine=luft.login-vm
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/login-check
+StandardOutput=journal+console
+StandardError=journal+console
+TimeoutStartSec=4min
+TimeoutStopSec=5

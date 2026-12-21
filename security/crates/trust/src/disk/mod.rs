@@ -3,6 +3,7 @@ pub mod encryption;
 pub mod erasing;
 pub mod home;
 pub mod layout;
+pub mod login;
 pub mod moving;
 pub mod rekey;
 mod requests;

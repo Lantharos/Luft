@@ -1,4 +1,6 @@
 [Unit]
+ConditionPathExists=|!/sysroot/luft-accounts
+ConditionPathIsMountPoint=|/var/lib/luft/system-packages
 Description=Build the system packages for this version of Luft
 Wants=network-online.target
 After=network-online.target dbus.service

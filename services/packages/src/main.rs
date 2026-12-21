@@ -14,6 +14,7 @@ fn main() -> ExitCode {
     let result = match std::env::args().nth(1).as_deref() {
         None => service::run(),
         Some("activate") => activation::serve(),
+        Some("unlock") => activation::unlock(),
         Some("link") => activation::link(),
         Some("settle") => activation::settle(),
         Some(other) => Err(anyhow::anyhow!("Unknown command {other}")),

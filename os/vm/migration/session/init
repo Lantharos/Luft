@@ -1,0 +1,33 @@
+#!/bin/bash
+set -eu
+[[ $$ == 1 ]]
+export PATH=/bin
+mount -t proc proc /proc
+grep -qw luft.login-vm /proc/cmdline
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mkdir -p /run
+mount -t tmpfs tmpfs /run
+exec >/dev/console 2>&1
+trap 'echo "Login VM preparation failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
+for module in dm_crypt loop erofs overlay; do insmod "/$module.ko"; done
+if grep -qw install /proc/cmdline; then
+    printf 'label: gpt\nsize=64M,type=uefi\nsize=12G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\ntype=ca7d7ccb-63ed-4c53-861c-1742536059cc\n' | sfdisk /dev/vda
+    mkfs.ext4 -q /dev/vda2
+    mount /dev/vda2 /target
+    tar -xpf /dev/vdb -C /target
+else
+    mount /dev/vda2 /target
+fi
+cp -a /files/. /target/
+if grep -qw luft.monument /proc/cmdline; then
+    for module in virtio_dma_buf virtio_gpu virtio_input qemu_fw_cfg; do insmod "/$module.ko"; done
+    chroot /target /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas
+fi
+cd /target
+mount --bind usr usr
+mount -o remount,bind,ro usr
+mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
+ln -sf /usr/lib/systemd/system/luft-login-check.service etc/systemd/system/multi-user.target.wants/
+for path in dev proc sys; do mount --move "/$path" "$path"; done
+exec switch_root /target /usr/lib/systemd/systemd

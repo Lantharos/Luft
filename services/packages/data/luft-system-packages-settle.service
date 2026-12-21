@@ -1,4 +1,5 @@
 [Unit]
+ConditionPathExists=!/sysroot/luft-accounts
 Description=Add the users and configuration of the system packages
 DefaultDependencies=no
 After=systemd-sysext.service luft-system-packages-link.service

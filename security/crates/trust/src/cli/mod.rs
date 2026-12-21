@@ -130,6 +130,14 @@ enum RecoveryAction {
 
 #[derive(Subcommand)]
 enum EncryptionAction {
+    #[command(hide = true)]
+    ChangeLogin,
+    /// Bind a new private home to its local account
+    RegisterHome { user: String, account: String },
+    /// Unlock the authenticated account before its desktop starts
+    Login { user: String },
+    /// Lock a home when the user manager and the last login have stopped
+    Logout { uid: u32 },
     /// Open machine storage and a private home with one account password on stdin
     OpenSession { device: PathBuf, account: String },
     /// Unmount and lock a private home after its last session ends
@@ -336,6 +344,10 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
+        EncryptionAction::ChangeLogin => disk::login::password::serve(),
+        EncryptionAction::RegisterHome { user, account } => disk::login::register(&user, &account),
+        EncryptionAction::Login { user } => disk::login::open(&user, &ask::piped(1)?[0]),
+        EncryptionAction::Logout { uid } => disk::login::close(uid),
         EncryptionAction::OpenSession { device, account } => {
             disk::home::open_session(&device, &account, &ask::piped(1)?[0])
         }

@@ -1,4 +1,6 @@
 [Unit]
+ConditionPathExists=|!/sysroot/luft-accounts
+ConditionPathIsMountPoint=|/var/lib/luft/system-packages
 Description=Bring the metadata of the system packages' repositories up to date
 Wants=network-online.target
 After=network-online.target dbus.service

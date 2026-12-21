@@ -1,84 +1,226 @@
-use std::fmt::Write;
+use std::collections::HashSet;
+use std::fs::File;
+use std::os::unix::fs::FileExt;
 
 use anyhow::{Context, Result, ensure};
-
 use luft_meet::resize::ROOT_TYPE;
+use uuid::Uuid;
 
-use super::Relocation;
+use super::{Stage, aligned};
 
 const STATE_TYPE: &str = "ca7d7ccb-63ed-4c53-861c-1742536059cc";
+const HEADER: usize = 92;
+const ENTRY: usize = 128;
+const TABLE: usize = 128 * ENTRY;
 
-fn number(record: &str, key: &str) -> Result<u64> {
-    let value = record.split(',').find_map(|field| {
-        let (name, value) = field.trim().split_once('=')?;
-        (name == key).then_some(value.trim())
-    });
-    Ok(value.with_context(|| format!("Missing {key}"))?.parse()?)
+fn lba(bytes: &[u8], at: usize) -> u64 {
+    u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap())
 }
 
-impl Relocation {
-    pub fn split_gpt(&self, dump: &str, partition: &str) -> Result<String> {
-        let mut lines = dump.lines().filter_map(|line| line.split_once(':'));
-        ensure!(
-            lines
-                .clone()
-                .any(|(field, value)| field == "label" && value.trim() == "gpt"),
-            "Expected a GPT"
-        );
-        ensure!(
-            lines
-                .clone()
-                .any(|(field, value)| field == "unit" && value.trim() == "sectors"),
-            "Unknown partition units"
-        );
-        let sector: u64 = lines
-            .find_map(|(field, value)| (field == "sector-size").then_some(value.trim()))
-            .context("Missing sector size")?
-            .parse()?;
+fn word(bytes: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap())
+}
+
+fn guid(bytes: &[u8], at: usize) -> Uuid {
+    Uuid::from_bytes_le(bytes[at..at + 16].try_into().unwrap())
+}
+
+fn checksum(header: &mut [u8], table: &[u8]) {
+    header[88..92].copy_from_slice(&crc32fast::hash(table).to_le_bytes());
+    header[16..20].fill(0);
+    let crc = crc32fast::hash(&header[..HEADER]);
+    header[16..20].copy_from_slice(&crc.to_le_bytes());
+}
+
+fn backup(primary: &[u8]) -> Vec<u8> {
+    let (header, table) = primary.split_at(primary.len() - TABLE);
+    let mut mirrored = header.to_vec();
+    let last = lba(header, 32);
+    mirrored[24..32].copy_from_slice(&last.to_le_bytes());
+    mirrored[32..40].copy_from_slice(&1u64.to_le_bytes());
+    let entries = last - (TABLE / header.len()) as u64;
+    mirrored[72..80].copy_from_slice(&entries.to_le_bytes());
+    checksum(&mut mirrored, table);
+    [table, &mirrored].concat()
+}
+
+fn read(disk: &File, at: u64, size: usize) -> Result<Vec<u8>> {
+    let mut storage = vec![0; size + 4096];
+    let bytes = aligned(&mut storage, size);
+    disk.read_exact_at(bytes, at)?;
+    Ok(bytes.to_vec())
+}
+
+fn write(disk: &File, at: u64, bytes: &[u8]) -> Result<()> {
+    let mut storage = vec![0; bytes.len() + 4096];
+    let buffer = aligned(&mut storage, bytes.len());
+    buffer.copy_from_slice(bytes);
+    disk.write_all_at(buffer, at)?;
+    disk.sync_data()?;
+    disk.read_exact_at(buffer, at)?;
+    ensure!(buffer == bytes, "Partition table verification failed");
+    Ok(())
+}
+
+pub(super) struct Layout {
+    original: Vec<u8>,
+    primary: Vec<u8>,
+    alternate: Vec<u8>,
+    sector: u64,
+    end: u64,
+    pub start: u64,
+    pub size: u64,
+}
+
+impl Layout {
+    pub fn snapshot(disk: &File, sector: usize) -> Result<Vec<u8>> {
         ensure!(matches!(sector, 512 | 4096), "Unsupported sector size");
-        let mut result = String::new();
-        let mut state = None;
-        for line in dump.lines() {
-            let Some((node, entry)) = line
-                .split_once(':')
-                .filter(|(node, _)| node.trim() == partition)
-            else {
-                writeln!(result, "{line}")?;
+        read(disk, sector as u64, sector + TABLE)
+    }
+
+    pub fn plan(
+        original: Vec<u8>,
+        bytes: u64,
+        system: Uuid,
+        state: Uuid,
+        shift: u64,
+    ) -> Result<Self> {
+        let sector = original.len().checked_sub(TABLE).context("Missing GPT")?;
+        ensure!(matches!(sector, 512 | 4096), "Unsupported sector size");
+        let unit = sector as u64;
+        ensure!(
+            bytes.is_multiple_of(unit) && bytes > (2 * original.len() + sector) as u64,
+            "Invalid disk size"
+        );
+        let last = bytes / unit - 1;
+        let end = bytes - original.len() as u64;
+        let mut primary = original.clone();
+        let (header, entries) = primary.split_at_mut(sector);
+        ensure!(
+            &header[..8] == b"EFI PART"
+                && word(header, 8) == 0x10000
+                && word(header, 12) == HEADER as u32
+                && lba(header, 24) == 1
+                && lba(header, 32) == last
+                && lba(header, 40) >= 2 + (TABLE / sector) as u64
+                && lba(header, 48) < end / unit
+                && !guid(header, 56).is_nil()
+                && lba(header, 72) == 2
+                && word(header, 80) == 128
+                && word(header, 84) == ENTRY as u32,
+            "Unsupported GPT layout"
+        );
+        checksum(header, entries);
+        ensure!(header == &original[..sector], "Damaged GPT");
+        let mut ids = HashSet::from([state, guid(header, 56), Uuid::nil()]);
+        ensure!(ids.len() == 3, "Invalid state identifier");
+        let mut ranges = Vec::new();
+        let mut spare = None;
+        let mut target = None;
+        for (index, entry) in entries.as_chunks::<ENTRY>().0.iter().enumerate() {
+            if guid(entry, 0).is_nil() {
+                if spare.is_none() && entry.iter().all(|b| *b == 0) {
+                    spare = Some(index);
+                }
                 continue;
-            };
-            ensure!(state.is_none(), "Repeated partition");
-            let start = number(entry, "start")?;
-            let size = number(entry, "size")?;
+            }
+            let id = guid(entry, 16);
+            let (first, last) = (lba(entry, 32), lba(entry, 40));
             ensure!(
-                size.checked_mul(sector) == Some(self.length + self.shift),
-                "Partition size changed"
+                ids.insert(id)
+                    && first <= last
+                    && first >= lba(header, 40)
+                    && last <= lba(header, 48),
+                "Invalid partition"
             );
-            let kind = entry
-                .split(',')
-                .find_map(|field| field.trim().strip_prefix("type="))
-                .context("Missing partition type")?;
-            ensure!(
-                kind.eq_ignore_ascii_case(ROOT_TYPE),
-                "Unexpected system partition"
-            );
-            let id = entry
-                .split(',')
-                .find_map(|field| field.trim().strip_prefix("uuid="))
-                .context("Missing system partition UUID")?;
-            let system = self.shift / sector;
-            let at = start
-                .checked_add(system)
-                .context("Partition start out of range")?;
-            writeln!(
-                result,
-                "{node}: start={start}, size={system}, type={kind}, uuid={id}, name=\"Luft\""
-            )?;
-            state = Some(format!(
-                "start={at}, size={}, type={STATE_TYPE}, name=\"Luft state\"",
-                size - system
-            ));
+            ranges.push((first, last));
+            if id == system {
+                ensure!(
+                    guid(entry, 0) == Uuid::parse_str(ROOT_TYPE)?,
+                    "Unexpected system partition"
+                );
+                target = Some((index, first, last));
+            }
         }
-        writeln!(result, "{}", state.context("Missing system partition")?)?;
-        Ok(result)
+        ranges.sort_unstable();
+        ensure!(
+            ranges.windows(2).all(|r| r[0].1 < r[1].0),
+            "Overlapping partitions"
+        );
+        let (index, first, last) = target.context("Missing system partition")?;
+        let size = (last - first + 1) * unit;
+        ensure!(
+            shift > 0 && shift < size && shift.is_multiple_of(unit),
+            "Invalid split"
+        );
+        let at = first + shift / unit;
+        let root = &mut entries[index * ENTRY..][..ENTRY];
+        root[40..48].copy_from_slice(&(at - 1).to_le_bytes());
+        let free = spare.context("No free partition entry")?;
+        let next = &mut entries[free * ENTRY..][..ENTRY];
+        next[..16].copy_from_slice(&Uuid::parse_str(STATE_TYPE)?.to_bytes_le());
+        next[16..32].copy_from_slice(&state.to_bytes_le());
+        next[32..40].copy_from_slice(&at.to_le_bytes());
+        next[40..48].copy_from_slice(&last.to_le_bytes());
+        for (bytes, ch) in next[56..]
+            .as_chunks_mut::<2>()
+            .0
+            .iter_mut()
+            .zip("Luft state".encode_utf16())
+        {
+            bytes.copy_from_slice(&ch.to_le_bytes());
+        }
+        checksum(header, entries);
+        Ok(Self {
+            original,
+            alternate: backup(&primary),
+            primary,
+            sector: unit,
+            end,
+            start: first * unit,
+            size,
+        })
+    }
+
+    pub fn check_original(&self, disk: &File) -> Result<()> {
+        ensure!(
+            read(disk, self.sector, self.original.len())? == self.original
+                && read(disk, self.end, self.original.len())? == backup(&self.original),
+            "Original partition tables disagree"
+        );
+        Ok(())
+    }
+
+    pub fn copying(&self, disk: &File) -> Result<bool> {
+        let front = read(disk, self.sector, self.original.len())?;
+        let back = read(disk, self.end, self.original.len())?;
+        ensure!(
+            front == self.original || back == self.alternate,
+            "Cannot identify the original disk"
+        );
+        Ok(front == self.original && back == backup(&self.original))
+    }
+
+    pub fn commit(&self, disk: &File, mut progress: impl FnMut(Stage) -> Result<()>) -> Result<()> {
+        let sector = self.sector as usize;
+        let front = read(disk, self.sector, self.primary.len())?;
+        if read(disk, self.end, self.alternate.len())? != self.alternate {
+            ensure!(front == self.original, "Cannot replace backup GPT");
+            write(disk, self.end, &self.alternate[..TABLE])?;
+            progress(Stage::BackupEntries)?;
+            write(disk, self.end + TABLE as u64, &self.alternate[TABLE..])?;
+            progress(Stage::Backup)?;
+        }
+        if front != self.primary {
+            write(disk, 2 * self.sector, &self.primary[sector..])?;
+            progress(Stage::PrimaryEntries)?;
+            write(disk, self.sector, &self.primary[..sector])?;
+        }
+        ensure!(
+            read(disk, self.sector, self.primary.len())? == self.primary
+                && read(disk, self.end, self.alternate.len())? == self.alternate,
+            "Partition tables disagree after migration"
+        );
+        Ok(())
     }
 }

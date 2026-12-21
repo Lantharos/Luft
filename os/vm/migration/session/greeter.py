@@ -1,0 +1,40 @@
+#!/usr/bin/python3
+import json
+import os
+import socket
+import struct
+
+
+def exchange(connection, **message):
+    payload = json.dumps(message).encode()
+    connection.sendall(struct.pack("=I", len(payload)) + payload)
+    size = struct.unpack("=I", connection.recv(4, socket.MSG_WAITALL))[0]
+    return json.loads(connection.recv(size, socket.MSG_WAITALL))
+
+
+def login():
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.connect(os.environ["GREETD_SOCK"])
+        reply = exchange(connection, type="create_session", username="owner")
+        prompts = 0
+        while reply["type"] == "auth_message":
+            if reply["auth_message"].startswith("Sign in with ("):
+                response = "password"
+            elif reply["auth_message_type"] == "secret":
+                prompts += 1
+                assert prompts == 1
+                response = "owner-password"
+            else:
+                response = None
+            reply = exchange(connection, type="post_auth_message_response", response=response)
+        assert prompts == 1 and reply["type"] == "success", reply
+        reply = exchange(connection, type="start_session", cmd=["/usr/libexec/login-probe"], env=[])
+        assert reply["type"] == "success", reply
+
+
+try:
+    login()
+except Exception:
+    with open("/run/login-result", "w") as result:
+        print("failed", file=result)
+    raise

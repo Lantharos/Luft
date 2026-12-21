@@ -108,7 +108,12 @@ if grep -qw import /proc/cmdline; then
     echo "Retired startup passphrase"
 fi
 mkdir -p /run/trustd/machine
-printf %s "$recovery" | cryptsetup open --key-file - /dev/vda3 luft-machine
+if grep -qw verify /proc/cmdline; then
+    if printf %s "$recovery" | cryptsetup open --test-passphrase --key-file - /dev/vda3; then exit 1; fi
+    echo owner-password | trustctl encryption open-account /dev/vda3 "$(< /state/owner)" luft-machine
+else
+    printf %s "$recovery" | cryptsetup open --key-file - /dev/vda3 luft-machine
+fi
 mount /dev/mapper/luft-machine /run/trustd/machine
 previous=/run/trustd/machine/state/os/default/var/home/owner
 if grep -qw import /proc/cmdline; then
@@ -152,8 +157,8 @@ detach_storage
 umount /run/trustd/machine
 cryptsetup close luft-machine
 guest_key="zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong"
-other=$(printf '%s\n%s\n%s\n' "$recovery" "$guest_key" guest-password |
-    trustctl encryption provision-home guest --size-mib 256)
+other=$(printf '%s\n%s\n%s\n' "$home_key" "$guest_key" guest-password |
+    trustctl encryption provision-home guest --size-mib 256 --authorize owner)
 if echo owner-password | trustctl encryption open-account /dev/vda3 "$other" wrong; then exit 1; fi
 echo owner-password | trustctl encryption open-account /dev/vda3 "$owner" relocated
 mount /dev/mapper/relocated /data
@@ -176,13 +181,13 @@ echo guest-password | trustctl encryption login guest
 echo private >/var/home/guest/document
 echo network >/etc/NetworkManager/system-connections/test
 echo fingerprint >/var/lib/fprint/sample
-if echo "$recovery" | trustctl encryption retire-home guest "$other"; then exit 1; fi
+if echo "$home_key" | trustctl encryption retire-home --authorize owner guest "$other"; then exit 1; fi
 trustctl encryption logout 1001
 [[ ! -e /dev/mapper/luft-home-$other ]]
 detach_storage
 [[ ! -e /etc/NetworkManager/system-connections/test && ! -e /var/lib/fprint/sample ]]
-if echo "$recovery" | trustctl encryption retire-home guest "$owner"; then exit 1; fi
-echo "$recovery" | trustctl encryption retire-home guest "$other"
+if echo "$home_key" | trustctl encryption retire-home --authorize owner guest "$owner"; then exit 1; fi
+echo "$home_key" | trustctl encryption retire-home --authorize owner guest "$other"
 [[ ! -e /var/lib/luft-accounts/1001 ]]
 printf %s "$guest_key" | cryptsetup open --key-file - "/run/trustd/machine/retired/$other.home" archived
 mount -o ro,nosuid,nodev /dev/mapper/archived /home
@@ -193,7 +198,7 @@ umount /run/trustd/machine
 cryptsetup close luft-machine
 echo "Retired guest and verified archived home"
 if echo guest-password | trustctl encryption open-account /dev/vda3 "$other" retired; then exit 1; fi
-printf %s "$recovery" | cryptsetup open --test-passphrase --key-file - /dev/vda3
+if printf '%s\n%s\n' "$guest_key" unexpected-password | trustctl encryption reset-login owner; then exit 1; fi
 echo owner-password | trustctl encryption open-session /dev/vda3 "$owner"
 read -r expected _ </state/check
 [[ "$(sha256sum /run/trustd/machine/content)" == "$expected  /run/trustd/machine/content" ]]

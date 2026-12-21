@@ -9,7 +9,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use luft_dbus::idle::Idle;
-use luft_sign_in_wire::{Problem, Question, Reply, Request, Way, read};
+use luft_sign_in_wire::{
+    Admission, Problem, Question, Reply, Request, Session, Way, exchange, read,
+};
 use tokio::net::UnixListener;
 use zbus::Connection;
 
@@ -72,7 +74,7 @@ impl Verifier {
                     let _ = conversation.reply(&Reply::Refused(Problem::NothingEnrolled));
                     return;
                 };
-                let reply = self.verify(&mut conversation, uid, way, runtime);
+                let reply = self.verify(&mut conversation, &user, uid, way, runtime);
                 if let Reply::Refused(problem) = &reply {
                     eprintln!("Signing {user} in with {way:?} didn't work: {problem:?}");
                 }
@@ -93,6 +95,7 @@ impl Verifier {
     fn verify(
         &self,
         conversation: &mut Conversation,
+        user: &str,
         uid: u32,
         way: Way,
         runtime: &tokio::runtime::Handle,
@@ -119,16 +122,33 @@ impl Verifier {
                     reader: reader.to_owned(),
                 });
             }),
-            Way::RecoveryKey => runtime.block_on(self.recover(conversation, uid)),
+            Way::RecoveryKey => self.recover(conversation, user, uid, runtime),
         }
     }
 
-    async fn recover(&self, conversation: &mut Conversation, uid: u32) -> Reply {
+    fn recover(
+        &self,
+        conversation: &mut Conversation,
+        user: &str,
+        uid: u32,
+        runtime: &tokio::runtime::Handle,
+    ) -> Reply {
         let Ok(words) = conversation.ask(Question::RecoveryKey) else {
             return Reply::Refused(Problem::TimedOut);
         };
-        let words = String::from_utf8_lossy(words.expose()).into_owned();
-        if !recovery::opens_the_disk(&self.connection, &words).await {
+        let accepted = if ways::private_homes() {
+            matches!(
+                exchange(Session::Startup {
+                    user: user.to_owned(),
+                    recovery: Some(words),
+                }),
+                Ok(Admission::Ready)
+            )
+        } else {
+            let words = String::from_utf8_lossy(words.expose());
+            runtime.block_on(recovery::opens_the_disk(&self.connection, &words))
+        };
+        if !accepted {
             return Reply::Refused(Problem::WrongRecoveryKey);
         }
         match Store::system().change(uid, |person| person.password = true) {

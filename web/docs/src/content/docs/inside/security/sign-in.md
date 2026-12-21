@@ -76,7 +76,7 @@ The password stays allowed unless the person turned it off and a security key, a
 
 The same goes for administrator prompts and `sudo`. Kestrel's own confirmations and text consoles, which only exist with Developer tools on, still take the password.
 
-A lost key or card has two ways back, both needing what already opens the computer. At the login screen, **Lost your key?** asks for the disk's recovery key, which trustd checks against the disk Luft started from, and turns password sign-in back on. From Rescue, which asks for the recovery key itself, `/usr/libexec/luft-sign-in allow-password NAME` does the same.
+A lost key or card has two ways back, both needing what already opens the computer. At the login screen, **Lost your key?** turns password sign-in back on after trustd checks the recovery key. With separate encrypted homes, trustd checks the selected account’s personal recovery slot. On a single encrypted system volume, it checks the disk’s recovery key. From Rescue, which asks for the recovery key itself, `/usr/libexec/luft-sign-in allow-password NAME` does the same.
 
 ## USB protection
 

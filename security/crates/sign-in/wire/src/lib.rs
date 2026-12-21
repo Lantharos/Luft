@@ -1,9 +1,21 @@
+use std::io;
+use std::os::unix::net::UnixStream;
+use std::time::Duration;
+
 use serde::{Deserialize, Serialize};
 
 pub use luft_keyring_wire::{FrameError, Secret, Token, read, write};
 
 pub const SOCKET: &str = "/run/luft-sign-in/verify";
 pub const STORAGE: &str = "/run/luft-sign-in/storage";
+
+pub fn exchange(message: Session) -> io::Result<Admission> {
+    let mut socket = UnixStream::connect(STORAGE)?;
+    socket.set_read_timeout(Some(Duration::from_secs(180)))?;
+    write(&mut socket, &message).map_err(io::Error::other)?;
+    drop(message);
+    read(&mut socket).map_err(io::Error::other)
+}
 
 pub fn lease(uid: u32) -> String {
     format!("/run/greetd/login-{uid}")

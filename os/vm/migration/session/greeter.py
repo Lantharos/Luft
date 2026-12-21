@@ -12,8 +12,7 @@ def exchange(connection, **message):
     return json.loads(connection.recv(size, socket.MSG_WAITALL))
 
 
-def login():
-    boot = open("/proc/cmdline").read().split()
+def login(boot, other_phrase=False):
     security_key = "luft.use-key" in boot
     recovery = "luft.recover" in boot
     expected = 0 if "luft.verify-key" in boot else 1 + int(recovery)
@@ -26,10 +25,11 @@ def login():
                 response = "security-key" if security_key else "password"
             elif reply["auth_message_type"] == "secret":
                 prompts += 1
-                assert prompts <= expected
+                assert prompts <= (1 if other_phrase else expected)
                 if recovery and prompts == 1:
                     assert reply["auth_message"].startswith("Recovery key:"), reply
-                    response = "legal winner thank year wave sausage worth useful legal winner thank yellow"
+                    response = ("letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
+                                if other_phrase else "legal winner thank year wave sausage worth useful legal winner thank yellow")
                 elif security_key:
                     assert "security key pin" in reply["auth_message"].lower(), reply
                     response = "123456"
@@ -38,6 +38,10 @@ def login():
             else:
                 response = None
             reply = exchange(connection, type="post_auth_message_response", response=response)
+        if other_phrase:
+            assert prompts == 1 and reply["type"] == "error", reply
+            exchange(connection, type="cancel_session")
+            return
         assert prompts == expected and reply["type"] == "success", reply
         reply = exchange(connection, type="start_session", cmd=["/usr/libexec/login-probe"], env=[])
         assert reply["type"] == "success", reply
@@ -46,7 +50,10 @@ def login():
 try:
     if os.path.exists("/run/greetd/signed-out"):
         os.execl("/usr/bin/sleep", "sleep", "infinity")
-    login()
+    boot = open("/proc/cmdline").read().split()
+    if "luft.recover" in boot:
+        login(boot, other_phrase=True)
+    login(boot)
 except Exception:
     with open("/run/login-result", "w") as result:
         print("failed", file=result)

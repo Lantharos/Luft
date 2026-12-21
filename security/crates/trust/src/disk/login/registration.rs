@@ -7,7 +7,7 @@ use rustix::fs::syncfs;
 
 use super::{Account, DIRECTORY, PRIVATE, home, layout, local, private_dir, startup};
 use crate::disk::moving::copy;
-use crate::disk::unlock::{account, keys};
+use crate::disk::unlock::{account, keys, luks};
 use crate::paths;
 use crate::system::host::{blocks, uuid};
 use crate::system::secrets::secret::Secret;
@@ -51,6 +51,31 @@ pub(super) fn mark_system() -> Result<()> {
 }
 
 impl Account {
+    pub(super) fn finish_recovery(
+        &self,
+        partition: &Path,
+        before: &luks::Header,
+        phrase: &Secret,
+    ) -> Result<()> {
+        self.access(partition, phrase)?;
+        if before.has(luks::RECOVERY) {
+            let current = startup::metadata(partition)?;
+            let slots = current.slots_of(luks::RECOVERY);
+            ensure!(
+                current.uuid == before.uuid
+                    && slots.len() <= 1
+                    && slots == before.slots_of(luks::RECOVERY),
+                "Recovery slots changed during enrollment"
+            );
+            keys::remove_tokens(partition, &current, luks::RECOVERY)?;
+        }
+        ensure!(
+            startup::required(&startup::metadata(partition)?)? == self.trusted_startup,
+            "Startup policy changed during enrollment"
+        );
+        Ok(())
+    }
+
     pub(super) fn check_owner(&self, path: &Path) -> Result<()> {
         let info = path.symlink_metadata()?;
         ensure!(
@@ -97,29 +122,27 @@ impl Account {
     }
 }
 
-pub fn register(
-    user: &str,
-    id: &str,
-    machine_key: &Secret,
-    home_key: &Secret,
-    password: &Secret,
-) -> Result<()> {
+pub fn register(user: &str, id: &str, home_key: &Secret, password: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
+    let partition = super::device()?;
+    let before = startup::metadata(&partition)?;
+    if !before.slots_of(luks::RECOVERY).is_empty() {
+        account::verify_recovery(&partition, home_key)?;
+    }
     register_locked(
         user,
         id,
         false,
-        machine_key,
         home_key,
         &account::DiskKeys::password(id, password)?,
-    )
+    )?;
+    Account::named(user)?.finish_recovery(&partition, &before, home_key)
 }
 
 pub(super) fn register_locked(
     user: &str,
     id: &str,
     import: bool,
-    machine_key: &Secret,
     home_key: &Secret,
     password: &account::DiskKeys,
 ) -> Result<()> {
@@ -135,20 +158,12 @@ pub(super) fn register_locked(
         id: id.into(),
     };
     let (mount, name) = home::home(id);
-    ensure!(
-        keys::recovery_key(machine_key)? != keys::recovery_key(home_key)?,
-        "Choose a separate home recovery key"
-    );
-    volume(
-        home::STATE,
-        "luft-machine",
-        if account.trusted_startup {
-            account::verify_recovery(&partition, machine_key)?;
-            metadata.uuid
-        } else {
-            account::verify_registration(&partition, id, &password.machine, machine_key)?
-        },
-    )?;
+    if account.trusted_startup {
+        account.access(&partition, home_key)?;
+    } else {
+        account::verify_password(&partition, id, &password.machine)?;
+    }
+    volume(home::STATE, home::MACHINE, metadata.uuid)?;
     volume(
         &mount,
         &name,

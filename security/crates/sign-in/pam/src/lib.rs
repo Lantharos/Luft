@@ -108,6 +108,9 @@ fn explain(handle: &Handle, problem: &Problem) {
         Problem::WrongPin { .. } => WRONG_PIN,
         Problem::Blocked => BLOCKED,
         Problem::NothingEnrolled | Problem::NotEnrolledHere => NOT_ENROLLED,
+        Problem::WrongRecoveryKey if std::path::Path::new("/sysroot/luft-accounts").exists() => {
+            "That isn't your personal recovery key"
+        }
         Problem::WrongRecoveryKey => WRONG_RECOVERY_KEY,
         Problem::NotHere => NOT_HERE,
         Problem::TimedOut => return,

@@ -1,5 +1,7 @@
+mod access;
 mod change;
 mod credentials;
+pub(crate) use access::Access;
 pub use change::{Authority, Reservation};
 pub use credentials::{DiskKeys, SlotKey};
 
@@ -134,14 +136,23 @@ pub fn verify_registration(
     password: &SlotKey,
     recovery: &Secret,
 ) -> Result<String> {
+    let header = verify_password(device, account, password)?;
+    checked_recovery(device, &header, recovery)?;
+    Ok(header.uuid)
+}
+
+pub(crate) fn verify_password(
+    device: &Path,
+    account: &str,
+    password: &SlotKey,
+) -> Result<luks::Header> {
     let header = header(device, account)?;
     let keyslot = slot(&header, account)?;
     ensure!(
         keys::opens_slot(device, keyslot, password),
         "Password does not open the registered account slot"
     );
-    checked_recovery(device, &header, recovery)?;
-    Ok(header.uuid)
+    Ok(header)
 }
 
 pub fn enroll(device: &Path, account: &str, typed: &Secret, password: &Secret) -> Result<()> {
@@ -224,12 +235,6 @@ fn open_slot(device: &Path, mapping: &str, id: u32, password: &Secret) -> Result
         .status()
 }
 
-pub(crate) fn verify_enrollment(device: &Path, account: &str, key: &SlotKey) -> Result<()> {
-    Enrollment::for_factor(&header(device, account)?, account, ENROLLMENT)?
-        .matching(device, key)?;
-    Ok(())
-}
-
 pub(crate) fn verify_recovery(device: &Path, typed: &Secret) -> Result<u32> {
     let metadata = luks::read(device, None, 0)?.context("Missing machine volume")?;
     ensure!(
@@ -250,36 +255,6 @@ fn recovery_slot(device: &Path, metadata: &luks::Header, key: &Secret) -> Result
 pub(crate) fn recover(device: &Path, mapping: &str, typed: &Secret) -> Result<()> {
     let slot = verify_recovery(device, typed)?;
     open_slot(device, mapping, slot, &keys::recovery_key(typed)?)
-}
-
-pub(crate) fn provision(
-    device: &Path,
-    account: &str,
-    spare: u32,
-    recovery: &Secret,
-    password: &SlotKey,
-) -> Result<()> {
-    let before = header(device, account)?;
-    if before
-        .tokens
-        .iter()
-        .any(|(_, token)| token.kind == TOKEN && token.account == account)
-    {
-        ensure!(
-            slot(&before, account)? == spare && keys::opens_slot(device, spare, password),
-            "Different enrollment in progress"
-        );
-        return Ok(());
-    }
-    if before.keyslots.contains(&spare) {
-        ensure!(
-            before.passphrase_slots().contains(&spare) && keys::opens_slot(device, spare, password),
-            "Reserved account slot unavailable"
-        );
-        return set_slots(device, account, "", &[spare], None);
-    }
-    ensure!(before.free_slot()? == spare, "Machine slots changed");
-    enroll_locked(device, account, recovery, password)
 }
 
 pub fn attach(
@@ -388,7 +363,7 @@ pub(crate) fn retire(device: &Path, account: &str) -> Result<()> {
     let before = header(device, account)?;
     for (_, token) in &before.tokens {
         if token.kind == TOKEN && token.account == account && !token.device.is_empty() {
-            detach(device, account, &token.device)?;
+            remove_factor(device, account, &token.device, &header(device, account)?)?;
         }
     }
     remove_factor(device, account, "", &header(device, account)?)?;

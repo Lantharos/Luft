@@ -5,11 +5,11 @@ use anyhow::{Result, ensure};
 use rustix::fs::syncfs;
 
 use super::{Account, DIRECTORY, PRIVATE, device, home, layout, local, registration, startup};
-use crate::disk::unlock::{account, keys};
+use crate::disk::unlock::account;
 use crate::system::host::blocks;
 use crate::system::secrets::secret::Secret;
 
-pub fn retire(user: &str, id: &str, recovery: &Secret) -> Result<()> {
+pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
     let partition = device()?;
     let (uid, _) = local(user)?;
@@ -26,8 +26,14 @@ pub fn retire(user: &str, id: &str, recovery: &Secret) -> Result<()> {
             && !Path::new("/dev/mapper").join(name).try_exists()?,
         "Sign out before retiring a home"
     );
-    let key = keys::recovery_key(recovery)?;
-    home::with_recovery(&partition, &key, || {
+    let admin = Account::named(authorizer)?;
+    ensure!(
+        admin.id != owner.id,
+        "Authorize retirement from another account"
+    );
+    let access = admin.access(&partition, recovery)?;
+    home::with_access(&partition, &access, || {
+        admin.verify()?;
         let header = startup::metadata(&partition)?;
         ensure!(
             startup::required(&header)? == owner.trusted_startup
@@ -57,9 +63,7 @@ pub fn retire(user: &str, id: &str, recovery: &Secret) -> Result<()> {
             fs::rename(&record, &saved)?;
             syncfs(File::open(&archive)?)?;
         }
-        if !owner.trusted_startup {
-            account::retire(&partition, id)?;
-        }
+        account::retire(&partition, id)?;
         if image.try_exists()? {
             ensure!(!retired.try_exists()?, "Conflicting retired home");
             fs::rename(&image, &retired)?;

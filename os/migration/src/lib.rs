@@ -37,7 +37,7 @@ fn authenticate(recovery: &[u8], record: &[u8]) -> Result<Hmac<Sha256>> {
 
 fn mac(recovery: &[u8], domain: &[u8], record: &[u8]) -> Result<Hmac<Sha256>> {
     let Reading::Key(key) = luft_recovery_key::read(recovery) else {
-        anyhow::bail!("Expected the machine recovery key");
+        anyhow::bail!("Expected the previous disk’s recovery key");
     };
     let key = Zeroizing::new(key);
     let mut mac = Hmac::<Sha256>::new_from_slice(&key).expect("HMAC accepts recovery keys");

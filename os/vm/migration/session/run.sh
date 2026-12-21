@@ -138,7 +138,7 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     APPEND="${APPEND% install} luft.recover"
     os/vm/qemu.sh -no-reboot
     grep -aF 'TPM refused the changed startup' "$work/serial.log"
-    grep -aF 'Trusted startup required both recovery keys for password reset' "$work/serial.log"
+    grep -aF 'Trusted startup accepted personal recovery for password reset' "$work/serial.log"
     grep -aF 'Recovery left the changed startup untrusted' "$work/serial.log"
     grep -aF 'Luft sign-in verified' "$work/serial.log"
 fi

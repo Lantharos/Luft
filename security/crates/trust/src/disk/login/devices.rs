@@ -27,16 +27,21 @@ pub(super) fn prepare(
 ) -> Result<()> {
     let path = authority(root);
     let seed = DiskKeys::recovery_seed(&user.id, recovery);
+    let keys = DiskKeys::from_seed(&user.id, &seed, ENROLLMENT)?;
+    let stored = if user.trusted_startup {
+        &*keys.home
+    } else {
+        &seed
+    };
     if path.try_exists()? {
         ensure!(
-            Secret::new(fs::read(&path)?) == seed,
+            &Secret::new(fs::read(&path)?) == stored,
             "Different enrollment in progress"
         );
     } else {
-        paths::write_private(&path, seed.bytes())?;
+        paths::write_private(&path, stored.bytes())?;
         File::open(root)?.sync_all()?;
     }
-    let keys = DiskKeys::from_seed(&user.id, &seed, ENROLLMENT)?;
     account::attach(
         &user.image(),
         &user.id,
@@ -172,15 +177,19 @@ pub(super) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()
     if let Some(material) = material {
         ensure!(!committed(uid, id)?, "Device already enrolled");
         let admin = Secret::new(fs::read(authority(root))?);
-        let admin = DiskKeys::from_seed(&user.id, &admin, ENROLLMENT)?;
+        let authority = machine
+            .as_ref()
+            .map(|_| DiskKeys::from_seed(&user.id, &admin, ENROLLMENT))
+            .transpose()?;
         let seed = device_seed(&user.id, id, &material)?;
         let key = DiskKeys::from_seed(&user.id, &seed, id)?;
         let record = Secret::new([id.as_bytes(), seed.bytes()].concat());
         paths::write_private(&pending(root), record.bytes())?;
         File::open(root)?.sync_all()?;
         let mut stage = || -> Result<()> {
-            account::attach(&image, &user.id, id, &admin.home, &key.home)?;
-            if let Some(machine) = &machine {
+            let home_key = authority.as_ref().map_or(&admin, |keys| &*keys.home);
+            account::attach(&image, &user.id, id, home_key, &key.home)?;
+            if let Some((machine, admin)) = machine.as_ref().zip(authority.as_ref()) {
                 account::attach(machine, &user.id, id, &admin.machine, &key.machine)?;
             }
             output.write_all(b"R")?;

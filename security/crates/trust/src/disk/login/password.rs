@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
 
-use super::{Account, PRIVATE, device, layout};
+use super::{Account, PRIVATE, device, layout, startup};
 use crate::disk::unlock::account::{self, Authority, DiskKeys, Reservation};
 use crate::disk::unlock::keys;
 use crate::paths;
@@ -117,10 +117,9 @@ pub fn serve() -> Result<()> {
     Ok(())
 }
 
-pub fn reset(user: &str, machine: Option<&Secret>, home: &Secret, new: &Secret) -> Result<()> {
+pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
-    let account = Account::read(super::local(user)?.0)?;
-    ensure!(account.user == user, "Different login name");
+    let account = Account::named(user)?;
     ensure!(
         !Path::new(&format!("/run/user/{}", account.uid)).try_exists()?
             && blocks::mount_at(&account.target()).is_none()
@@ -131,7 +130,12 @@ pub fn reset(user: &str, machine: Option<&Secret>, home: &Secret, new: &Secret) 
     let home = keys::recovery_key(home)?;
     let admin = super::activation::personal(&account, &home)?;
     let partition = device()?;
-    let reset = || {
+    ensure!(
+        startup::required(&startup::metadata(&partition)?)? == account.trusted_startup,
+        "Startup policy changed"
+    );
+    let access = account::Access::personal(&partition, &account.id, &admin.machine)?;
+    super::home::with_access(&partition, &access, || {
         account.verify()?;
         account::verify_recovery(&account.image(), &home)?;
         replace(
@@ -149,22 +153,7 @@ pub fn reset(user: &str, machine: Option<&Secret>, home: &Secret, new: &Secret) 
             },
         )?;
         account.complete_activation()
-    };
-    if let Some(machine) = machine {
-        ensure!(
-            account.trusted_startup,
-            "Only the personal recovery key is needed"
-        );
-        super::home::with_recovery(&partition, machine, reset)
-    } else {
-        super::home::with_personal_recovery(
-            &partition,
-            &account.id,
-            account.trusted_startup,
-            &admin.machine,
-            reset,
-        )
-    }
+    })
 }
 
 pub(super) fn activate(user: &Account, admin: &DiskKeys, password: &Secret) -> Result<()> {

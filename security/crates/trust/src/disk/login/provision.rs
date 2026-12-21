@@ -48,7 +48,7 @@ pub fn initialize_machine(partition: &Path, recovery: &Secret) -> Result<()> {
 struct Plan {
     owner: Account,
     machine: String,
-    slot: Option<u32>,
+    slot: u32,
     size_mib: u64,
     import: bool,
 }
@@ -57,7 +57,7 @@ impl Plan {
     fn finish(
         &self,
         partition: &Path,
-        machine: &Secret,
+        access: &account::Access,
         recovery: &Secret,
         password: &account::DiskKeys,
     ) -> Result<()> {
@@ -73,8 +73,11 @@ impl Plan {
             home::create_locked(&images, id, self.size_mib, recovery, &password.home)?;
         }
         account::verify_registration(&owner.image(), id, &password.home, recovery)?;
-        if let Some(slot) = self.slot {
-            account::provision(partition, id, slot, machine, &password.machine)?;
+        if owner.trusted_startup {
+            let keys = super::activation::personal(owner, recovery)?;
+            access.provision(partition, id, self.slot, account::ENROLLMENT, &keys.machine)?;
+        } else {
+            access.provision(partition, id, self.slot, "", &password.machine)?;
         }
         home::with_home(
             partition,
@@ -85,16 +88,7 @@ impl Plan {
             },
             owner.trusted_startup,
             None,
-            |_| {
-                registration::register_locked(
-                    &owner.user,
-                    id,
-                    self.import,
-                    machine,
-                    recovery,
-                    password,
-                )
-            },
+            |_| registration::register_locked(&owner.user, id, self.import, recovery, password),
         )?;
         home::lock_home(id)
     }
@@ -103,7 +97,8 @@ impl Plan {
 pub fn provision(
     user: &str,
     size_mib: u64,
-    machine: &Secret,
+    authorization: Option<(&str, &Secret)>,
+    previous: Option<&Secret>,
     recovery: &Secret,
     password: Option<&Secret>,
 ) -> Result<String> {
@@ -117,9 +112,7 @@ pub fn provision(
             "Import accounts during offline conversion"
         );
     }
-    let machine = keys::recovery_key(machine)?;
     let recovery = keys::recovery_key(recovery)?;
-    ensure!(machine != recovery, "Choose a separate home recovery key");
     let (uid, gid) = local(user)?;
     let partition = device()?;
     ensure!(
@@ -135,12 +128,40 @@ pub fn provision(
             && blocks::mount_at(&format!("/var/home/{user}")).is_none(),
         "Sign out first"
     );
-    home::with_recovery(&partition, &machine, || {
-        let metadata = luks::read(&partition, None, 0)?.context("Missing machine volume")?;
-        let trusted_startup = startup::required(&metadata)?;
+    let metadata = startup::metadata(&partition)?;
+    let temporary = metadata.slots_of(luks::RECOVERY);
+    ensure!(temporary.len() <= 1, "Unexpected startup recovery slots");
+    let published = Path::new(DIRECTORY).join(uid.to_string()).try_exists()?;
+    let access = if !temporary.is_empty() {
+        ensure!(
+            authorization.is_none(),
+            "Finish the first account before adding another"
+        );
+        let initial = previous.unwrap_or(&recovery);
+        if import {
+            ensure!(
+                keys::recovery_key(initial)? != recovery,
+                "Choose a new personal recovery key"
+            );
+        }
+        account::Access::initial(&partition, initial)?
+    } else if let Some((name, key)) = authorization {
+        ensure!(
+            keys::recovery_key(key)? != recovery,
+            "Each person needs their own recovery key"
+        );
+        Account::named(name)?.access(&partition, key)?
+    } else {
+        ensure!(
+            published,
+            "Authorize this account with an existing user's recovery key"
+        );
+        Account::named(user)?.access(&partition, &recovery)?
+    };
+    home::with_access(&partition, &access, || {
+        let trusted_startup = metadata.has(luks::TPM2);
         registration::directory(Path::new(PRIVATE))?;
         let intent = Path::new(PRIVATE).join(".provision");
-        let published = Path::new(DIRECTORY).join(uid.to_string()).try_exists()?;
         let plan = if intent.try_exists()? {
             let plan: Plan = serde_json::from_slice(&fs::read(&intent)?)?;
             ensure!(
@@ -149,7 +170,6 @@ pub fn provision(
                     && plan.owner.gid == gid
                     && uuid::is_uuid(&plan.owner.id)
                     && plan.owner.trusted_startup == trusted_startup
-                    && plan.slot.is_none() == trusted_startup
                     && plan.machine == metadata.uuid
                     && plan.size_mib == size_mib
                     && plan.import == import,
@@ -158,6 +178,7 @@ pub fn provision(
             plan
         } else {
             ensure!(!published, "Account already registered");
+            startup::required(&metadata)?;
             ensure!(
                 metadata.passphrase_slots().is_empty(),
                 "Retire the previous startup passphrase before adding accounts"
@@ -183,12 +204,8 @@ pub fn provision(
             }
             let plan = Plan {
                 owner,
-                slot: if trusted_startup {
-                    None
-                } else {
-                    Some(metadata.free_slot()?)
-                },
-                machine: metadata.uuid,
+                slot: metadata.free_slot()?,
+                machine: metadata.uuid.clone(),
                 size_mib,
                 import,
             };
@@ -217,18 +234,38 @@ pub fn provision(
                 &recovery,
             )?;
             if !trusted_startup {
-                account::verify_registration(
-                    &partition,
-                    &plan.owner.id,
-                    &password.machine,
-                    &machine,
-                )?;
+                account::verify_password(&partition, &plan.owner.id, &password.machine)?;
             }
         } else {
-            plan.finish(&partition, &machine, &recovery, &password)?;
+            plan.finish(&partition, &access, &recovery, &password)?;
         }
+        plan.owner
+            .finish_recovery(&partition, &metadata, &recovery)?;
         fs::remove_file(intent)?;
         File::open(PRIVATE)?.sync_all()?;
         Ok(plan.owner.id)
     })
+}
+
+pub fn require_trusted_startup(
+    partition: &Path,
+    user: Option<&str>,
+    recovery: &Secret,
+) -> Result<()> {
+    let _lock = layout::claim()?;
+    ensure!(
+        partition.canonicalize()? == device()?.canonicalize()?,
+        "Unexpected machine partition"
+    );
+    let access = if let Some(user) = user {
+        let owner = Account::named(user)?;
+        ensure!(
+            owner.trusted_startup,
+            "This computer does not require trusted startup"
+        );
+        owner.access(partition, recovery)?
+    } else {
+        account::Access::initial(partition, recovery)?
+    };
+    startup::require(partition, &access)
 }

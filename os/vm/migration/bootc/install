@@ -8,7 +8,6 @@ if [[ ! -e "$image" ]]; then
     dd if=/dev/vdd of="$image.partial" bs=4M status=none
     mv "$image.partial" "$image"
 fi
-machine='legal winner thank year wave sausage worth useful legal winner thank yellow'
 home='letter advice cage absurd amount doctor acoustic avoid letter advice cage above'
 mkdir -p /run/target /run/esp /run/system
 if grep -qw luft.stage-conversion /proc/cmdline; then
@@ -42,9 +41,9 @@ chroot "$root" useradd -M -d /var/home/owner -u 1000 -G wheel owner
 printf 'owner:owner-password\nroot:luft-vm\n' | chroot "$root" chpasswd --crypt-method YESCRYPT
 labels=("$root/etc" "$root/var")
 if ! grep -qw luft.stage-conversion /proc/cmdline; then
-    echo "$machine" | chroot "$root" trustctl encryption initialize-machine /dev/vdc3
+    echo "$home" | chroot "$root" trustctl encryption initialize-machine /dev/vdc3
     if ! grep -qw luft.prepare-trusted /proc/cmdline; then
-        printf '%s\n%s\n%s\n' "$machine" "$home" owner-password |
+        printf '%s\n%s\n' "$home" owner-password |
             chroot "$root" trustctl encryption provision-home owner --size-mib 8192
     fi
     labels+=("$root/sysroot/luft-accounts")

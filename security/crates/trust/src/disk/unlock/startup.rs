@@ -3,21 +3,43 @@ use std::path::Path;
 use anyhow::{Context, Result, bail, ensure};
 
 use super::{account, generations, keys, luks};
-use crate::disk::{home::MACHINE, layout};
+use crate::disk::home::MACHINE;
 use crate::system::firmware::tpm;
-use crate::system::host::blocks;
 use crate::system::host::command::Tool;
+use crate::system::host::{blocks, uuid};
 use crate::system::secrets::secret::Secret;
 
 fn exclusive(header: &luks::Header) -> Result<()> {
     let mut slots = header.slots_of(luks::RECOVERY);
-    ensure!(slots.len() == 1, "Expected one machine recovery slot");
+    ensure!(slots.len() <= 1, "Unexpected startup recovery slots");
+    let mut owners = std::collections::HashSet::new();
+    for (_, token) in &header.tokens {
+        if token.kind == account::TOKEN {
+            if token.keyslots.is_empty() {
+                continue;
+            }
+            ensure!(
+                token.device == account::ENROLLMENT
+                    && uuid::is_uuid(&token.account)
+                    && owners.insert(&token.account)
+                    && token.keyslots.len() == 1,
+                "Unexpected account slot on a trusted volume"
+            );
+            slots.push(token.keyslots[0].parse()?);
+        } else {
+            ensure!(
+                matches!(token.kind.as_str(), luks::TPM2 | luks::RECOVERY),
+                "Unexpected startup token"
+            );
+        }
+    }
+    ensure!(!slots.is_empty(), "Missing personal recovery slot");
     slots.extend(header.slots_of(luks::TPM2));
     slots.sort_unstable();
     let mut active = header.keyslots.clone();
     active.sort_unstable();
     ensure!(
-        active == slots && !header.has(account::TOKEN) && header.reencrypting.is_none(),
+        active == slots && header.reencrypting.is_none(),
         "Trusted startup requires a new machine volume without password or device slots"
     );
     Ok(())
@@ -81,27 +103,25 @@ pub fn prepare(device: &Path) -> Result<()> {
         .arg(MACHINE)
         .status();
     if let Err(error) = opened {
-        eprintln!("Machine recovery required at sign-in: {error:#}");
+        eprintln!("Personal recovery required at sign-in: {error:#}");
     }
     Ok(())
 }
 
-pub fn require(device: &Path, recovery: &Secret) -> Result<()> {
-    let _lock = layout::claim()?;
+pub(crate) fn require(device: &Path, access: &account::Access) -> Result<()> {
     if let Some(reason) = keys::tpm_unavailable_reason() {
         bail!("{reason}");
     }
     let header = metadata(device)?;
     exclusive(&header)?;
-    let key = keys::recovery_key(recovery)?;
-    account::verify_recovery(device, &key)?;
+
     let generation = generations::checkable()?
         .pop_last()
         .context("Missing startup signing key")?;
     let pcr = tpm::secure_boot_pcr().context("Missing Secure Boot measurement")?;
     keys::enroll_tpm(
         device,
-        &key,
+        access.key(),
         &Secret::default(),
         &pcr,
         &generations::public_key(generation),

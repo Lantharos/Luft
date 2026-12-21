@@ -3,7 +3,7 @@ pub mod boot;
 pub mod devices;
 mod provision;
 mod storage;
-pub use provision::{initialize_machine, provision};
+pub use provision::{initialize_machine, provision, require_trusted_startup};
 mod registration;
 pub use registration::register;
 pub mod password;
@@ -141,6 +141,12 @@ fn local(user: &str) -> Result<(u32, u32)> {
 }
 
 impl Account {
+    fn named(user: &str) -> Result<Self> {
+        let account = Self::read(local(user)?.0)?;
+        ensure!(account.user == user, "Different login name");
+        Ok(account)
+    }
+
     fn machine(&self) -> Result<Option<PathBuf>> {
         if self.trusted_startup {
             Ok(None)
@@ -210,7 +216,7 @@ impl Account {
 pub fn serve() -> Result<()> {
     match wire::read(&mut std::io::stdin().lock())? {
         Session::Startup { user, recovery } => {
-            let account = Account::read(local(&user)?.0)?;
+            let account = Account::named(&user)?;
             let key = recovery.map(|secret| Secret::new(secret.expose().to_vec()));
             wire::write(
                 &mut std::io::stdout().lock(),
@@ -248,8 +254,7 @@ pub fn open(user: &str, password: &Secret) -> Result<()> {
 
 fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secret>) -> Result<()> {
     let _lock = layout::claim()?;
-    let account = Account::read(local(user)?.0)?;
-    ensure!(account.user == user, "Different login name");
+    let account = Account::named(user)?;
     if account.active()? {
         return Ok(());
     }
@@ -284,12 +289,17 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         },
         keys: &keys,
     };
+    let partition = device()?;
+    let access = recovery
+        .filter(|_| account.trusted_startup)
+        .map(|phrase| account.access(&partition, phrase))
+        .transpose()?;
     home::with_home(
-        &device()?,
+        &partition,
         &account.id,
         credential,
         account.trusted_startup,
-        recovery,
+        access.as_ref(),
         |mount| {
             account.verify()?;
             devices::reconcile(&account, Path::new(mount), factor)?;

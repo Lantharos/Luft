@@ -1,13 +1,11 @@
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::fs::{self, File};
 use std::io;
-use std::os::unix::net::UnixStream;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::ptr;
-use std::time::Duration;
 
-use luft_sign_in_wire::{self as wire, Admission, Secret, Session};
+use luft_sign_in_wire::{self as wire, Admission, Secret, Session, exchange};
 
 use super::handle::{Handle, PamHandle, pam_get_data, pam_set_data};
 use super::{PAM_IGNORE, PAM_SERVICE_ERR, PAM_SUCCESS};
@@ -19,14 +17,6 @@ const STORAGE: &CStr = c"luft-login-storage";
 unsafe extern "C" {
     fn pam_get_item(pamh: *const PamHandle, kind: c_int, value: *mut *const c_void) -> c_int;
     fn pam_modutil_getpwnam(pamh: *mut PamHandle, user: *const c_char) -> *const libc::passwd;
-}
-
-fn exchange(message: Session) -> io::Result<Admission> {
-    let mut socket = UnixStream::connect(wire::STORAGE)?;
-    socket.set_read_timeout(Some(Duration::from_secs(180)))?;
-    wire::write(&mut socket, &message).map_err(io::Error::other)?;
-    drop(message);
-    wire::read(&mut socket).map_err(io::Error::other)
 }
 
 fn request(message: Session) -> io::Result<()> {
@@ -163,14 +153,7 @@ pub(super) fn startup(handle: &Handle) -> c_int {
         Ok(Admission::Ready) => (),
         Err(_) => return PAM_SERVICE_ERR,
         Ok(_) => {
-            handle.tell(
-                if activation {
-                    "That isn't your personal recovery key"
-                } else {
-                    super::WRONG_RECOVERY_KEY
-                },
-                true,
-            );
+            handle.tell("That isn't your personal recovery key", true);
             return super::PAM_AUTH_ERR;
         }
     }

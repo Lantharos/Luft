@@ -156,27 +156,34 @@ enum EncryptionAction {
     #[command(hide = true)]
     Session,
     /// Reset a signed-out account with personal recovery and the new password on stdin
-    ResetLogin {
-        user: String,
-        /// Read the machine key first when trusted startup is unavailable
+    ResetLogin { user: String },
+    /// Bind a new machine volume to trusted startup or authorize a changed startup
+    RequireTrustedStartup {
+        device: PathBuf,
         #[arg(long)]
-        machine_recovery: bool,
+        authorize: Option<String>,
     },
-    /// Bind a new machine volume to trusted startup, or explicitly authorize the current startup again
-    RequireTrustedStartup { device: PathBuf },
-    /// Initialize the new adjacent machine partition with a recovery key on stdin
+    /// Initialize the adjacent machine partition with the first user's recovery phrase
     InitializeMachine { partition: PathBuf },
-    /// Read machine and personal recovery keys, followed by the password unless importing
+    /// Read the personal recovery phrase and password. For additional accounts, supply the authorizer's phrase first
     ProvisionHome {
         user: String,
         #[arg(long)]
         size_mib: u64,
+        /// Import offline without a password. The first import also needs the previous disk key first
         #[arg(long)]
         import: bool,
+        #[arg(long)]
+        authorize: Option<String>,
     },
-    /// Revoke machine access and archive the signed-out account’s encrypted home
-    RetireHome { user: String, account: String },
-    /// Verify the machine key, home key and password on stdin before registering a home
+    /// Archive a signed-out home using another account's personal recovery phrase
+    RetireHome {
+        user: String,
+        account: String,
+        #[arg(long)]
+        authorize: String,
+    },
+    /// Verify the personal recovery phrase and password before registering a home
     RegisterHome { user: String, account: String },
     /// Unlock the authenticated account before its desktop starts
     Login {
@@ -414,21 +421,12 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         EncryptionAction::ProtectStartup => disk::login::boot::protect(),
         EncryptionAction::Session => disk::login::serve(),
         EncryptionAction::ChangeLogin => disk::login::password::serve(),
-        EncryptionAction::ResetLogin {
-            user,
-            machine_recovery,
-        } => {
-            let count = usize::from(machine_recovery);
-            let keys = ask::piped(count + 2)?;
-            disk::login::password::reset(
-                &user,
-                machine_recovery.then(|| &keys[0]),
-                &keys[count],
-                &keys[count + 1],
-            )
+        EncryptionAction::ResetLogin { user } => {
+            let keys = ask::piped(2)?;
+            disk::login::password::reset(&user, &keys[0], &keys[1])
         }
-        EncryptionAction::RequireTrustedStartup { device } => {
-            disk::unlock::startup::require(&device, &ask::piped(1)?[0])
+        EncryptionAction::RequireTrustedStartup { device, authorize } => {
+            disk::login::require_trusted_startup(&device, authorize.as_deref(), &ask::piped(1)?[0])
         }
         EncryptionAction::InitializeMachine { partition } => {
             disk::login::initialize_machine(&partition, &ask::piped(1)?[0])
@@ -437,18 +435,29 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             user,
             size_mib,
             import,
+            authorize,
         } => {
-            let keys = ask::piped(if import { 2 } else { 3 })?;
-            let id = disk::login::provision(&user, size_mib, &keys[0], &keys[1], keys.get(2))?;
+            let prior = usize::from(import || authorize.is_some());
+            let keys = ask::piped(prior + 1 + usize::from(!import))?;
+            let id = disk::login::provision(
+                &user,
+                size_mib,
+                authorize.as_deref().map(|name| (name, &keys[0])),
+                (import && authorize.is_none()).then_some(&keys[0]),
+                &keys[prior],
+                keys.get(prior + 1),
+            )?;
             println!("{id}");
             Ok(())
         }
-        EncryptionAction::RetireHome { user, account } => {
-            disk::login::retire(&user, &account, &ask::piped(1)?[0])
-        }
+        EncryptionAction::RetireHome {
+            user,
+            account,
+            authorize,
+        } => disk::login::retire(&user, &account, &authorize, &ask::piped(1)?[0]),
         EncryptionAction::RegisterHome { user, account } => {
-            let keys = ask::piped(3)?;
-            disk::login::register(&user, &account, &keys[0], &keys[1], &keys[2])
+            let keys = ask::piped(2)?;
+            disk::login::register(&user, &account, &keys[0], &keys[1])
         }
         EncryptionAction::Login {
             user,

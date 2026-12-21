@@ -50,32 +50,31 @@ impl Account {
         Ok(())
     }
 
+    pub(super) fn access(&self, partition: &Path, typed: &Secret) -> Result<account::Access> {
+        let machine = personal(self, typed)?.machine;
+        account::Access::personal(partition, &self.id, &machine)
+    }
+
     pub(super) fn admission(&self, recovery: Option<&Secret>) -> Result<Admission> {
-        if self.pending(DIRECTORY)? {
-            ensure!(!self.trusted_startup, "Unexpected pending account policy");
-            let Some(typed) = recovery else {
-                return Ok(Admission::Activate);
-            };
-            let partition = device()?;
-            let valid = personal(self, typed).is_ok_and(|keys| {
-                account::verify_enrollment(&partition, &self.id, &keys.machine).is_ok()
-            });
-            return Ok(if valid {
+        let pending = self.pending(DIRECTORY)?;
+        ensure!(
+            !pending || !self.trusted_startup,
+            "Unexpected pending account policy"
+        );
+        if let Some(typed) = recovery {
+            return Ok(if self.access(&device()?, typed).is_ok() {
                 Admission::Ready
             } else {
                 Admission::Denied
             });
         }
-        if !self.trusted_startup {
-            return Ok(Admission::Ready);
+        if pending {
+            return Ok(Admission::Activate);
         }
-        let partition = device()?;
-        Ok(match recovery {
-            Some(key) if account::verify_recovery(&partition, key).is_ok() => Admission::Ready,
-            Some(_) => Admission::Denied,
-            None if startup::ready(&partition)? => Admission::Ready,
-            None => Admission::Machine,
-        })
+        if self.trusted_startup && !startup::ready(&device()?)? {
+            return Ok(Admission::Machine);
+        }
+        Ok(Admission::Ready)
     }
 }
 

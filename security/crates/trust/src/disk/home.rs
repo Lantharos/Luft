@@ -197,56 +197,17 @@ fn machine_mounted(device: &Path) -> Result<bool> {
     Ok(existing.is_some())
 }
 
-pub(super) fn with_personal_recovery<T>(
+pub(super) fn with_access<T>(
     device: &Path,
-    id: &str,
-    trusted: bool,
-    key: &account::SlotKey,
-    action: impl FnOnce() -> Result<T>,
-) -> Result<T> {
-    ensure!(
-        startup::required(&startup::metadata(device)?)? == trusted,
-        "Startup policy changed"
-    );
-    with_machine(
-        device,
-        || Ok(()),
-        || {
-            ensure!(!trusted, "Enter the machine recovery key");
-            account::unlock(device, id, MACHINE, account::ENROLLMENT, key)
-        },
-        action,
-    )
-}
-
-pub(super) fn with_recovery<T>(
-    device: &Path,
-    recovery: &Secret,
-    action: impl FnOnce() -> Result<T>,
-) -> Result<T> {
-    with_machine(
-        device,
-        || account::verify_recovery(device, recovery).map(|_| ()),
-        || account::recover(device, MACHINE, recovery),
-        action,
-    )
-}
-
-fn with_machine<T>(
-    device: &Path,
-    verify: impl FnOnce() -> Result<()>,
-    unlock: impl FnOnce() -> Result<()>,
+    access: &account::Access,
     action: impl FnOnce() -> Result<T>,
 ) -> Result<T> {
     let existing = machine_mounted(device)?;
     let prepared = !existing && startup::ready(device)?;
-    if existing || prepared {
-        verify()?;
-        if prepared {
-            mount_prepared()?;
-        }
-    } else {
-        mount_with(STATE, MACHINE, unlock)?;
+    if prepared {
+        mount_prepared()?;
+    } else if !existing {
+        mount_with(STATE, MACHINE, || access.open(device, MACHINE))?;
     }
     let result = action();
     if prepared {
@@ -257,12 +218,20 @@ fn with_machine<T>(
     result
 }
 
+pub(super) fn with_recovery<T>(
+    device: &Path,
+    recovery: &Secret,
+    action: impl FnOnce() -> Result<T>,
+) -> Result<T> {
+    with_access(device, &account::Access::initial(device, recovery)?, action)
+}
+
 pub(super) fn with_home(
     device: &Path,
     id: &str,
     credential: Credential<'_>,
     trusted: bool,
-    recovery: Option<&Secret>,
+    recovery: Option<&account::Access>,
     publish: impl FnOnce(&str) -> Result<()>,
 ) -> Result<()> {
     let existing = machine_mounted(device)?;
@@ -271,8 +240,8 @@ pub(super) fn with_home(
         mount_prepared()?;
     } else if !existing {
         if trusted {
-            let key = recovery.context("Enter the machine recovery key")?;
-            mount_with(STATE, MACHINE, || account::recover(device, MACHINE, key))?;
+            let access = recovery.context("Enter your personal recovery key")?;
+            mount_with(STATE, MACHINE, || access.open(device, MACHINE))?;
         } else {
             mount(
                 device,

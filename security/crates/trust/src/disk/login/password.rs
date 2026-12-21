@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
 
-use super::{Account, PRIVATE, device, home, layout};
+use super::{Account, PRIVATE, device, layout};
 use crate::disk::unlock::account::Reservation;
 use crate::paths;
 use crate::system::secrets::secret::Secret;
@@ -16,12 +16,6 @@ struct Pending {
 }
 
 impl Account {
-    fn image(&self) -> PathBuf {
-        Path::new(home::STATE)
-            .join("homes")
-            .join(format!("{}.home", self.id))
-    }
-
     fn changing(&self) -> PathBuf {
         Path::new(PRIVATE).join(format!("{}.changing", self.id))
     }

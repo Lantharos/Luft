@@ -7,7 +7,7 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use rustix::fs::IFlags;
 
 use super::verity;
@@ -53,7 +53,10 @@ fn set_flags(path: &Path, flags: IFlags) -> Result<()> {
 }
 
 pub fn unlock(path: &Path) {
-    if let Ok(file) = File::open(path)
+    if let Ok(file) = OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(path)
         && let Ok(flags) = rustix::fs::ioctl_getflags(&file)
         && flags.intersects(AFTER_EVERYTHING)
     {
@@ -134,9 +137,7 @@ impl Copying<'_> {
                 Some(copied) => copied,
                 None => self.through_memory(at, length)?,
             };
-            if copied == 0 {
-                break;
-            }
+            ensure!(copied > 0, "Unexpected end of file while copying");
             at += copied as i64;
             self.done.fetch_add(copied as u64, Ordering::Relaxed);
         }
@@ -147,19 +148,23 @@ impl Copying<'_> {
 fn write_all_at(file: &File, mut data: &[u8], mut at: u64) -> Result<()> {
     while !data.is_empty() {
         let written = rustix::io::pwrite(file, data, at)?;
+        ensure!(written > 0, "No data written while copying");
         data = &data[written..];
         at += written as u64;
     }
     Ok(())
 }
 
-fn data_after(file: &File, at: i64) -> Option<(i64, i64)> {
-    let start = unsafe { libc::lseek(file.as_raw_fd(), at, libc::SEEK_DATA) };
-    if start < 0 {
-        return None;
-    }
-    let end = unsafe { libc::lseek(file.as_raw_fd(), start, libc::SEEK_HOLE) };
-    Some((start, end.max(start)))
+pub(super) fn data_after(file: &File, at: u64) -> Result<Option<(u64, u64)>> {
+    use rustix::fs::{SeekFrom, seek};
+    let start = match seek(file, SeekFrom::Data(at)) {
+        Ok(start) => start,
+        Err(rustix::io::Errno::NXIO) => return Ok(None),
+        Err(error) => return Err(error.into()),
+    };
+    let end = seek(file, SeekFrom::Hole(start))?;
+    ensure!(end > start, "Invalid file extent");
+    Ok(Some((start, end)))
 }
 
 pub fn copy_contents(
@@ -189,9 +194,9 @@ pub fn copy_contents(
         done,
     };
     let mut at = 0;
-    while let Some((start, end)) = data_after(&copying.from, at) {
+    while let Some((start, end)) = data_after(&copying.from, at)? {
         copying
-            .range(start, end)
+            .range(start.try_into()?, end.try_into()?)
             .with_context(|| format!("{} couldn't be copied", from.display()))?;
         at = end;
     }
@@ -205,7 +210,12 @@ pub fn copy_contents(
 }
 
 pub fn make_dir(to: &Path, subvolume: bool, flags: IFlags) -> Result<()> {
-    if to.is_dir() {
+    if let Ok(metadata) = to.symlink_metadata() {
+        ensure!(
+            metadata.is_dir(),
+            "Expected a directory at {}",
+            to.display()
+        );
         return Ok(());
     }
     if subvolume {

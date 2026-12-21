@@ -1,16 +1,17 @@
 mod packages;
+mod registration;
+pub use registration::register;
 pub mod password;
 
 use std::ffi::CString;
 use std::fs::{self, File};
-use std::os::unix::fs::{DirBuilderExt, MetadataExt, chown};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 
 use super::{home, layout};
-use crate::paths;
 use crate::system::host::{blocks, command::Tool, uuid};
 use crate::system::secrets::secret::Secret;
 
@@ -76,6 +77,12 @@ fn local(user: &str) -> Result<(u32, u32)> {
 }
 
 impl Account {
+    fn image(&self) -> PathBuf {
+        Path::new(home::STATE)
+            .join("homes")
+            .join(format!("{}.home", self.id))
+    }
+
     fn read(uid: u32) -> Result<Self> {
         private_dir(Path::new(DIRECTORY))?;
         let entry: Self = serde_json::from_slice(&fs::read(format!("{DIRECTORY}/{uid}"))?)?;
@@ -117,11 +124,7 @@ impl Account {
 
     fn publish(&self, mount: &str) -> Result<()> {
         let source = format!("{mount}/home");
-        let info = fs::symlink_metadata(&source)?;
-        ensure!(
-            info.is_dir() && info.uid() == self.uid && info.gid() == self.gid,
-            "Unexpected home owner"
-        );
+        self.check_owner(Path::new(&source))?;
         let target = self.target();
         if !Path::new(&target).try_exists()? {
             fs::DirBuilder::new().mode(0o000).create(&target)?;
@@ -134,47 +137,6 @@ impl Account {
             .arg(target)
             .status()
     }
-}
-
-pub fn register(user: &str, id: &str) -> Result<()> {
-    ensure!(uuid::is_uuid(id), "Invalid account identifier");
-    let _lock = layout::claim()?;
-    let (uid, gid) = local(user)?;
-    let (mount, name) = home::home(id);
-    let volume = blocks::mount_at(&mount).context("Open the new private home first")?;
-    let node = blocks::kernel_name(&volume.source).context("Missing private volume")?;
-    ensure!(
-        blocks::dm_name(&node).as_ref() == Some(&name) && blocks::mount_at(home::STATE).is_some(),
-        "Unexpected storage"
-    );
-    let record = serde_json::to_vec(&Account {
-        user: user.into(),
-        uid,
-        gid,
-        id: id.into(),
-    })?;
-    for parent in [DIRECTORY, PRIVATE] {
-        if !Path::new(parent).try_exists()? {
-            fs::DirBuilder::new().mode(0o700).create(parent)?;
-        }
-        private_dir(Path::new(parent))?;
-    }
-    let public = PathBuf::from(format!("{DIRECTORY}/{uid}"));
-    let private = PathBuf::from(format!("{PRIVATE}/{id}"));
-    ensure!(
-        !public.try_exists()? && !private.try_exists()?,
-        "Already registered"
-    );
-    let directory = format!("{mount}/home");
-    fs::DirBuilder::new().mode(0o700).create(&directory)?;
-    chown(&directory, Some(uid), Some(gid))?;
-    File::open(&directory)?.sync_all()?;
-    File::open(mount)?.sync_all()?;
-    paths::write_private(&private, &record)?;
-    File::open(PRIVATE)?.sync_all()?;
-    paths::write_private(&public, &record)?;
-    File::open(DIRECTORY)?.sync_all()?;
-    Ok(())
 }
 
 pub fn open(user: &str, password: &Secret) -> Result<()> {

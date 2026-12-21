@@ -29,7 +29,7 @@ if [[ ! -e /sysroot/luft-accounts/1000 ]]; then
     umount /run/preparing
     cryptsetup close preparing
     echo owner-password | trustctl encryption open-session /dev/vda3 "$account"
-    trustctl encryption register-home owner "$account"
+    printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password | trustctl encryption register-home owner "$account"
     trustctl encryption close-session "$account"
     umount /run/trustd/machine
     cryptsetup close luft-machine

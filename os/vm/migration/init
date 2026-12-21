@@ -28,6 +28,13 @@ if grep -qw prepare /proc/cmdline; then
     echo installed >/tmp/extension/opt/application
     mkdir -p /data/state/os/default/var/lib/luft/system-packages
     mkfs.erofs /data/state/os/default/var/lib/luft/system-packages/packages.raw /tmp/extension
+    previous=/data/state/os/default/var/home/owner
+    mkdir -p "$previous/Documents"
+    echo private >"$previous/document"
+    ln "$previous/document" "$previous/Documents/linked"
+    ln -s ../document "$previous/Documents/link"
+    dd if=/dev/urandom of="$previous/sparse" bs=4096 seek=8192 count=1
+    chown -R 1000:1000 "$previous"
     dd if=/dev/urandom of=/data/content bs=1M count=350
     sha256sum /data/content > /state/check
     btrfs filesystem resize -64M /data
@@ -85,8 +92,11 @@ echo owner-password | trustctl encryption open-session /dev/vda3 "$owner"
 grep -qx private "/run/trustd/homes/$owner/document"
 read -r expected _ </state/check
 [[ "$(sha256sum /run/trustd/machine/content)" == "$expected  /run/trustd/machine/content" ]]
-trustctl encryption register-home owner "$owner"
-echo private >"/run/trustd/homes/$owner/home/document"
+printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password | trustctl encryption register-home owner "$owner" --import
+[[ ! -e /run/trustd/machine/state/os/default/var/home/owner ]]
+copied="/run/trustd/homes/$owner/home"
+[[ "$copied/document" -ef "$copied/Documents/linked" && -L "$copied/Documents/link" ]]
+grep -qx private "$copied/Documents/link"
 trustctl encryption close-session "$owner"
 umount /run/trustd/machine
 cryptsetup close luft-machine

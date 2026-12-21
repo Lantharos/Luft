@@ -1,4 +1,5 @@
 mod file;
+pub mod verify;
 mod verity;
 
 use std::collections::{HashMap, HashSet};
@@ -230,7 +231,7 @@ pub fn tree(from: &Path, to: &Path, progress: &Progress) -> Result<()> {
     if let Some(caught) = error.into_inner().expect("copy error") {
         return Err(caught);
     }
-    for folder in walked?.iter().rev() {
+    for folder in &walked? {
         file::finish(&folder.from, &folder.to, &folder.meta, folder.flags)?;
         if folder.read_only {
             set_read_only(&folder.to, true)?;

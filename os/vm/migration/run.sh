@@ -30,7 +30,7 @@ sed 's/pam_permit/pam_deny/' "$root/etc/pam.d/greetd" > "$root/etc/pam.d/denied"
 cp target/debug/trustctl "$root/bin/"
 cp os/vm/migration/init "$root/init"
 cp target/release/examples/guest "$root/bin/relocate"
-for tool in unix_chkpwd bash mount umount cryptsetup mkfs.erofs btrfs mkfs.btrfs mkfs.ext4 sfdisk sha256sum sync dd sleep insmod mkdir grep; do
+for tool in chown ln unix_chkpwd bash mount umount cryptsetup mkfs.erofs btrfs mkfs.btrfs mkfs.ext4 sfdisk sha256sum sync dd sleep insmod mkdir grep; do
     cp -L "$(command -v "$tool")" "$root/bin/$tool"
 done
 ldd "$root"/bin/* | awk '/=> \// {print $3} NF > 1 && $1 ~ /^\// {print $1}' | sort -u |

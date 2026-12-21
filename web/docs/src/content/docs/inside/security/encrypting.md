@@ -25,6 +25,12 @@ Machine storage contains system package images and a root-only `homes` directory
 
 `trustctl encryption open-session` reads the password once and mounts the machine volume under `/run/trustd/machine` and the requested home under `/run/trustd/homes`. If the first home fails to open, it closes the machine volume again. After the last session using a home ends, `close-session` releases that home. Other accounts can keep using the shared volume.
 
+### Registering a home
+
+Registration checks the account password against its own slot on both volumes, checks the two distinct recovery keys and compares both mounted volumes with their LUKS UUIDs. `trustctl encryption register-home` reads the machine recovery key, home recovery key and account password from standard input, one per line.
+
+For an offline conversion, `--import` stages the old home from the machine volume inside the new private volume. The copy preserves hard links, symbolic links, sparse files and extended attributes. Trustd checks directory contents, ownership, permissions, timestamps and file data before retiring the original and publishing the account. Leave enough free space for a second copy of the home being converted. This step does not erase historical snapshots or securely overwrite old blocks.
+
 ### Signing in
 
 On a provisioned system, `/sysroot/luft-accounts` contains a record for each local UID. These records are public. The adjacent partition on the same disk holds the encrypted machine volume. After unlocking it, trustd checks the name, UID, primary group and home UUID against the private registration before attaching the home at `/var/home/<name>`. The mount point must be empty.

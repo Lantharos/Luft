@@ -1,5 +1,5 @@
 mod boot_files;
-mod copy;
+pub(super) mod copy;
 mod earlier;
 mod finish;
 mod initrd;

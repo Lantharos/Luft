@@ -116,6 +116,22 @@ fn check_password(password: &Secret) -> Result<()> {
     Ok(())
 }
 
+pub fn verify_registration(
+    device: &Path,
+    account: &str,
+    password: &Secret,
+    recovery: &Secret,
+) -> Result<String> {
+    let header = header(device, account)?;
+    let keyslot = slot(&header, account)?;
+    ensure!(
+        keys::opens_slot(device, keyslot, password),
+        "Password does not open the registered account slot"
+    );
+    checked_recovery(device, &header, recovery)?;
+    Ok(header.uuid)
+}
+
 pub fn enroll(device: &Path, account: &str, typed: &Secret, password: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
     let before = header(device, account)?;

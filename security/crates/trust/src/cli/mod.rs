@@ -132,8 +132,14 @@ enum RecoveryAction {
 enum EncryptionAction {
     #[command(hide = true)]
     ChangeLogin,
-    /// Bind a new private home to its local account
-    RegisterHome { user: String, account: String },
+    /// Verify the machine key, home key and password on stdin before registering a home
+    RegisterHome {
+        user: String,
+        account: String,
+        /// Move the offline account's existing files from encrypted machine storage
+        #[arg(long)]
+        import: bool,
+    },
     /// Unlock the authenticated account before its desktop starts
     Login { user: String },
     /// Lock a home when the user manager and the last login have stopped
@@ -345,7 +351,14 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
         EncryptionAction::ChangeLogin => disk::login::password::serve(),
-        EncryptionAction::RegisterHome { user, account } => disk::login::register(&user, &account),
+        EncryptionAction::RegisterHome {
+            user,
+            account,
+            import,
+        } => {
+            let keys = ask::piped(3)?;
+            disk::login::register(&user, &account, import, &keys[0], &keys[1], &keys[2])
+        }
         EncryptionAction::Login { user } => disk::login::open(&user, &ask::piped(1)?[0]),
         EncryptionAction::Logout { uid } => disk::login::close(uid),
         EncryptionAction::OpenSession { device, account } => {

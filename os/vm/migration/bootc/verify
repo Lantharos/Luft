@@ -1,0 +1,50 @@
+#!/usr/bin/bash
+set -euo pipefail
+fw=/sys/firmware/qemu_fw_cfg/by_name/opt/luft
+[[ -r $fw/verify/raw && $(findmnt -no SOURCE /sysroot) == /dev/vda2 ]]
+[[ $(getenforce) == Enforcing ]]
+mokutil --sb-state | grep -F 'SecureBoot enabled'
+[[ ! -e /dev/tpmrm0 && -d /sysroot/luft-accounts ]]
+user=owner
+uid=$(id -u "$user")
+document=/var/home/$user/document
+packages=/var/lib/luft/system-packages
+case $1 in
+    before)
+        pgrep -xu greetd kestrel
+        [[ ! -e /dev/mapper/luft-machine && ! -e $document ]]
+        matchpathcon -V /sysroot/luft-accounts "/var/lib/luft-accounts/$uid"
+        install -m700 "$fw/handoff/raw" /run/handoff
+        systemd-run --unit=display-check --service-type=exec bash "$fw/display/raw"
+        ;;
+    trace)
+        pgrep -xu greetd kestrel
+        [[ ! -e /dev/mapper/luft-machine ]]
+        systemd-run --unit=handoff-check --service-type=exec \
+            -p StandardOutput=file:/run/handoff.log -p StandardError=inherit \
+            chrt --rr 1 /run/handoff /dev/dri/card* 20
+        ;;
+    desktop)
+        timeout 25 pidwait -x handoff || [[ $? == 1 ]]
+        cat /run/handoff.log
+        pgrep -xu "$user" kestrel
+        [[ $(findmnt -no SOURCE "/var/home/$user") == /dev/mapper/luft-home-* ]]
+        [[ $(findmnt -no SOURCE "$packages") == /dev/mapper/luft-machine\[* ]]
+        systemctl --machine="$user@.host" --user is-active luft-keyring.service
+        runuser -u "$user" -- grep -Fx 'From the encrypted installation' "$document"
+        matchpathcon -V "$document" "$packages" /var/cache/luft/system-packages
+        ;;
+    logout)
+        homes=(/dev/mapper/luft-home-*)
+        [[ ${#homes[@]} == 1 && -b ${homes[0]} ]]
+        loginctl terminate-user "$user"
+        udevadm wait --removed --timeout=30 "${homes[0]}"
+        [[ ! -e $document && -b /dev/mapper/luft-machine ]]
+        [[ $(findmnt -no SOURCE "$packages") == /dev/mapper/luft-machine\[* ]]
+        echo "Home closed"
+        ;;
+    display)
+        grep -Eq '^[1-9][0-9]* refreshes, [1-9][0-9]* framebuffer changes, 0 inactive, 0 sequence gaps$' /run/handoff.log
+        ;;
+    *) exit 1 ;;
+esac

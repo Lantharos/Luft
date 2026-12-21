@@ -72,6 +72,10 @@ pub(super) struct Layout {
 }
 
 impl Layout {
+    pub fn sector_size(&self) -> u64 {
+        self.sector
+    }
+
     pub fn snapshot(disk: &File, sector: usize) -> Result<Vec<u8>> {
         ensure!(matches!(sector, 512 | 4096), "Unsupported sector size");
         read(disk, sector as u64, sector + TABLE)

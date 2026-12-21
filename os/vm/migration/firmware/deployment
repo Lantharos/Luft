@@ -1,29 +1,3 @@
-seed_deployment() {
-    [[ $(</sys/class/block/vdb1/size) == 2097152 ]]
-    dd if=/dev/vdb1 of=/dev/vda1 bs=4M conv=fsync
-    mount /dev/vda1 /state
-    mv /state/EFI/BOOT/grubx64.efi /state/desktop.efi
-    cp /EFI/BOOT/grubx64.efi /state/EFI/BOOT/
-    mount /dev/vdb2 /sysroot
-    [[ -d /sysroot/luft-accounts ]]
-    rm /sysroot/state/os/default/var/lib/luft-accounts/1000
-    rmdir /sysroot/luft-accounts
-    btrfs filesystem resize 8G /sysroot
-    umount /sysroot
-}
-
-stage_deployment() {
-    dd if=/dev/vdb2 of=/data/public.img bs=4M count=2048 conv=sparse,fsync
-    home=/data/state/os/default/var/home/owner
-    mkdir -p "$home"
-    echo "From the encrypted installation" >"$home/document"
-    chown -R 1000:1000 "$home"
-    chmod 700 "$home"
-    setfiles -F -r /data/state/os/default /file_contexts "$home"
-    getfattr --only-values -n security.selinux "$home/document" | grep -aq ':user_home_t:'
-    echo "Staged owner document"
-}
-
 import_owner() {
     mount /dev/vda2 /sysroot
     uuid=$(< /state/machine-id)

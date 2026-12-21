@@ -2,11 +2,7 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Result, ensure};
-use luft_migration::{
-    Stage,
-    offline::{self, Action},
-};
-use uuid::Uuid;
+use luft_migration::{Stage, offline::Action};
 
 fn reset(reason: &str) -> Result<()> {
     eprintln!("Interrupting migration at {reason}");
@@ -40,20 +36,7 @@ fn main() -> Result<()> {
     }
     let action = if has("journal") || has("firmware") {
         Action::Begin {
-            deployment_sha256: if Path::new("/run/deployment-digest").exists() {
-                Some(offline::parse_digest(
-                    fs::read_to_string("/run/deployment-digest")?.trim(),
-                )?)
-            } else {
-                None
-            },
             partition: "/dev/vda2".into(),
-            uuid: Uuid::parse_str(fs::read_to_string("/run/machine-id")?.trim())?,
-            space_mib: if Path::new("/deployment").exists() {
-                8192
-            } else {
-                64
-            },
         }
     } else {
         Action::Resume

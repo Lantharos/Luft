@@ -19,6 +19,9 @@ fi
 cd /target
 mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
 cp /install /queue-key.sh /serial-console.conf .
+if grep -qw luft.stage-conversion /proc/cmdline; then
+    cp /luft-migration /stage.sh /conversion /migration.efi /archive-digest .
+fi
 cp /luft-bootc-setup.service etc/systemd/system/
 ln -sf ../luft-bootc-setup.service etc/systemd/system/multi-user.target.wants/
 for path in dev proc sys; do mount --move "/$path" "$path"; done

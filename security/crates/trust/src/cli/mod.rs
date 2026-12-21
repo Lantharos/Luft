@@ -142,6 +142,8 @@ enum EncryptionAction {
         deployment_sha256: Option<String>,
     },
     #[command(hide = true)]
+    ReleaseDeployment { partition: PathBuf, digest: String },
+    #[command(hide = true)]
     ConvertMachine {
         uuid: String,
         #[arg(long)]
@@ -401,6 +403,9 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             deployment_sha256.as_deref(),
             &ask::piped(1)?[0],
         ),
+        EncryptionAction::ReleaseDeployment { partition, digest } => {
+            disk::login::transition::release(&partition, &digest, &ask::piped(1)?[0])
+        }
         EncryptionAction::ConvertMachine { uuid, resume } => {
             disk::login::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
         }

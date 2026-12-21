@@ -14,6 +14,8 @@ tools=$(podman build --quiet --layers --target tools --build-arg "IMAGE=$LUFT_VM
 os/vm/migration/build.sh "$work/root" firmware
 vm=$work
 if [[ -n ${MIGRATED_VM:-} ]]; then
+    : "${LUFT_VM_INSTALL_IMAGE:?Set LUFT_VM_INSTALL_IMAGE to the sealed bootable image}"
+    require_signed_by_keys "$LUFT_VM_INSTALL_IMAGE"
     mkdir -p "$MIGRATED_VM"
     vm=$(realpath "$MIGRATED_VM")
     [[ -z $(ls -A "$vm") ]] || { echo "Use an empty directory for MIGRATED_VM" >&2; exit 1; }
@@ -21,7 +23,6 @@ if [[ -n ${MIGRATED_VM:-} ]]; then
         podman run --rm --network=none "$tools" cat "/etc/selinux/targeted/contexts/files/$name" >"$work/root/$name"
     done
 fi
-cp "$FIRMWARE_VM"/vars.* "$vm/"
 (cd "$work/root" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc | zstd -q -1 -o "$work/boot.img")
 cp "$KERNEL" "$work/kernel"
 mkdir -p "$work/seed/EFI/BOOT"
@@ -36,26 +37,23 @@ sbverify --cert "$LUFT_SECUREBOOT_CERT" "$work/seed/EFI/BOOT/grubx64.efi"
 (cd "$work/seed" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc) >"$work/seed.img"
 cat "$work/seed.img" "$work/boot.img" >"$work/initrd"
 disk="$vm/install.qcow2"
-size=1G
-media=()
-if [[ -n ${MIGRATED_VM:-} ]]; then
-    size=18G
-    qemu-img create -q -f qcow2 -F qcow2 -b "$(realpath "$FIRMWARE_VM/install.qcow2")" "$work/template.qcow2"
-    media=(-drive "file=$work/template.qcow2,format=qcow2,cache=none,if=virtio")
-fi
-qemu-img create -q -f qcow2 "$disk" "$size"
 unset DRIVES SECOND ISO SHARE SERIAL
 export LUFT_VM="$vm" DISK="" HEADLESS=1 NETWORK=0 TPM=0 MEMORY=3072 TIMEOUT=1200
 boot() {
     export SERIAL="$vm/$1.log"
     os/vm/qemu.sh -no-reboot -smbios type=1,product=LuftMigrationTest \
-        -drive "file=$disk,format=qcow2,cache=none,if=virtio" "${media[@]}" ||
+        -drive "file=$disk,format=qcow2,cache=none,if=virtio" ||
         { strings "$SERIAL" | tail -20; exit 1; }
     grep -aF "$2" "$SERIAL" || { strings "$SERIAL" | tail -20; exit 1; }
 }
-export BIOS=1 INITRD="$work/initrd" APPEND="console=ttyS0 panic=1 quiet luft.migration-vm seed"
-boot seed 'Prepared firmware disk'
-media=()
+if [[ -n ${MIGRATED_VM:-} ]]; then
+    LUFT_VM_CHECK_IMAGE="$LUFT_VM_INSTALL_IMAGE" MIGRATION_UKI="$work/seed/EFI/BOOT/grubx64.efi" os/vm/migration/bootc/run.sh
+else
+    qemu-img create -q -f qcow2 "$disk" 1G
+    export BIOS=1 INITRD="$work/initrd" APPEND="console=ttyS0 panic=1 quiet luft.migration-vm seed"
+    boot seed 'Prepared firmware disk'
+fi
+cp "$FIRMWARE_VM"/vars.* "$vm/"
 unset BIOS KERNEL APPEND INITRD
 export SECURE_BOOT=1
 boot moving 'Interrupting migration at primary entries'

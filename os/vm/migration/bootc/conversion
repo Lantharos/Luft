@@ -1,0 +1,41 @@
+prepare_conversion() {
+    printf 'label: gpt\nsize=1G,type=uefi\nsize=16G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vdc
+    udevadm wait --timeout=30 /dev/vdc1 /dev/vdc2
+    printf %s "$machine" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vdc2
+    echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vdc2
+    printf %s startup-passphrase >/run/startup-key
+    printf %s "$machine" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vdc2 /run/startup-key
+    printf %s "$machine" | cryptsetup open /dev/vdc2 old --key-file -
+    mkfs.btrfs -q /dev/mapper/old
+    mkdir -p /data
+    mount /dev/mapper/old /data
+    dd if=/dev/urandom of=/data/content bs=1M count=64 status=none
+    /stage.sh /data 8192 "$image" "$(< /archive-digest)" ghcr.io/lantharos/luft:1
+    dd if=/data/startup.img of=/dev/vdc1 bs=4M conv=fsync status=none
+    rm /data/startup.img
+    mount /dev/vdc1 /run/esp
+    trustctl startup install --esp /run/esp
+    mv /run/esp/EFI/BOOT/grubx64.efi /run/esp/desktop.efi
+    cp /migration.efi /run/esp/EFI/BOOT/grubx64.efi
+    cryptsetup luksUUID /dev/vdc2 >/run/esp/machine-id
+    sha256sum /data/content >/run/esp/check
+    mount -o loop,compress=zstd:1,noatime /data/public.img /run/target
+}
+
+finish_conversion() {
+    local home=/data/state/os/default/var/home/owner
+    mkdir -p "$home"
+    echo "From the encrypted installation" >"$home/document"
+    chown -R 1000:1000 "$home"
+    chmod 700 "$home"
+    setfiles -F -r /data/state/os/default /etc/selinux/targeted/contexts/files/file_contexts "$home"
+    getfattr --only-values -n security.selinux "$home/document" | grep -aq ':user_home_t:'
+    sha256sum /data/public.img >/run/esp/deployment
+    read -r digest _ </run/esp/deployment
+    echo "$machine" | /luft-migration --boot /dev/vdc1 authorize /dev/vdc2 "$(< /run/esp/machine-id)" \
+        --space-mib 8192 --deployment-sha256 "$digest" >/run/esp/luft-request
+    umount /data /run/esp
+    cryptsetup close old
+    sync
+    echo "Prepared firmware disk"
+}

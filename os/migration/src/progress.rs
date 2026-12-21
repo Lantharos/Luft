@@ -18,6 +18,9 @@ pub fn run(
     action: Action,
     mut observer: impl FnMut(Stage) -> Result<()>,
 ) -> Result<()> {
+    if matches!(action, Action::Authorize { .. }) {
+        return offline::run(boot, action, observer);
+    }
     let mut visible = splash(Command::Show(Mode::Upgrade));
     let mut last = None;
     let mut moving = 0;

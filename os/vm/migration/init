@@ -41,14 +41,23 @@ if grep -qw journal /proc/cmdline; then
     chown -R 1000:1000 "$previous"
     dd if=/dev/urandom of=/data/content bs=1M count=350
     sha256sum /data/content > /state/check
-    umount /data
+    dd if=/dev/zero of=/data/public.img bs=1M seek=64 count=0
+    sha256sum /data/public.img >/state/deployment
+    read -r digest _ </state/deployment
+    echo "$recovery" | luft-migration --boot /dev/vda1 authorize /dev/vda2 "$(< /state/machine-id)" \
+        --space-mib 64 --deployment-sha256 "$digest" >/state/luft-request
+    cp /state/luft-request /run/request
+    printf x >>/state/luft-request
+    umount /data /state
     cryptsetup close old
+    if echo "$recovery" | luft-migration --boot /dev/vda1 begin /dev/vda2; then exit 1; fi
+    mount /dev/vda1 /state
+    cp /run/request /state/luft-request
     prepare() {
         echo "$recovery" | trustctl encryption prepare-relocation /dev/vda2 "$(< /state/machine-id)" --space-mib "$1"
     }
     if prepare 512; then exit 1; fi
     prepare 64
-    cp /state/machine-id /run/machine-id
     sync
 else
     mount /dev/vda1 /state

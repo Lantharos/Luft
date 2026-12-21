@@ -127,6 +127,42 @@ pub fn prepare(
     })
 }
 
+pub fn release(system: &Path, digest: &str, typed: &Secret) -> Result<()> {
+    ensure!(
+        crate::disk::in_initrd()? && !Path::new(MARKER).try_exists()?,
+        "Only available during offline conversion"
+    );
+    let _lock = layout::claim()?;
+    let name = blocks::kernel_name(system).context("Missing public partition")?;
+    let partition = super::adjacent(system)?;
+    let mut published = fs::File::options()
+        .read(true)
+        .custom_flags(libc::O_EXCL)
+        .open(system)?;
+    ensure!(
+        luft_meet::resize::deployment_sha256(&transfer::digest(&mut published)?) == digest,
+        "Public system verification failed"
+    );
+    let size = blocks::size_bytes(&name);
+    let machine = blocks::kernel_name(&partition).context("Missing machine partition")?;
+    ensure!(
+        blocks::holders(&machine).is_empty(),
+        "Machine partition in use"
+    );
+    verify_source(&startup::metadata(&partition)?)?;
+    let key = keys::recovery_key(typed)?;
+    home::with_recovery(&partition, &key, || {
+        member()?;
+        let image = Path::new(home::STATE).join("public.img");
+        if image.try_exists()? {
+            verify_deployment(digest, size)?;
+            fs::remove_file(image)?;
+            rustix::fs::syncfs(fs::File::open(home::STATE)?)?;
+        }
+        Ok(())
+    })
+}
+
 pub fn rotate(uuid: &str, resume: bool, typed: &Secret) -> Result<()> {
     ensure!(
         crate::disk::in_initrd()? && !Path::new(MARKER).try_exists()?,

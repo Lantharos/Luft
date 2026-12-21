@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../../../.."
+: "${LUFT_VM:?Set LUFT_VM to the running migrated test guest}"
+grep -aqF 'Account imported' "$LUFT_VM/resumed.log"
+control() {
+    python3 os/vm/control.py --vm "$LUFT_VM" "$@"
+}
+guest() {
+    control shell --timeout 90 "modprobe qemu_fw_cfg && bash /sys/firmware/qemu_fw_cfg/by_name/opt/luft/verify/raw $1"
+}
+capture() {
+    LUFT_SESSION_VM="$LUFT_VM" timeout 15 os/vm/migration/session/capture.sh "$LUFT_VM/$1.png"
+}
+guest before
+capture greeter
+control key ret
+sleep 1
+capture password
+guest trace
+control type owner-password
+control key ret
+guest desktop
+capture desktop
+guest logout
+guest display

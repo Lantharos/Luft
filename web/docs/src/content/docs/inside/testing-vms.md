@@ -148,7 +148,7 @@ The source volume has a startup passphrase and a 12-word recovery key. After the
 
 The guest verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. It imports a home containing a sparse file, hard links and a symbolic link into a private volume. During import a guest process waits for the old copy of a large file to release its blocks, flushes that file and resets the VM. The next boot checks that the source reads as zeros, resumes the import and verifies the encrypted copy against the file’s original checksum. The guest also runs two PAM sessions for the same account, checks that a rejected login keeps the disk closed, changes the password through PAM and opens the disk again with the new password. It also tests resetting a forgotten password with both recovery keys. With the system mount read-only, it adds a second account, refuses to retire the active home, retires it after logout and checks the encrypted archive with the second account’s recovery key. It then signs in as the original owner. All partition changes happen in the guest.
 
-The manifest authenticates the original GPT, partition identifiers, shift and block digests with HMAC-SHA256 under the machine recovery key. The guest supplies a synthetic key from its initramfs on every boot and checks rejection of an altered manifest. The final GPT write runs through the standalone `luft-migration` command. The tag cannot detect a replay of a previously valid manifest by itself. These resets exercise the boundaries between writes. The test does not simulate torn sectors, firmware recovery or a signed bootc deployment.
+The manifest authenticates the original GPT, partition identifiers, shift and block digests with HMAC-SHA256 under the machine recovery key. The guest supplies a synthetic key from its initramfs on every boot and checks rejection of an altered request before relocation and an altered manifest during recovery. The final GPT write runs through the standalone `luft-migration` command. The tag cannot detect a replay of a previously valid manifest by itself. These resets exercise the boundaries between writes. The test does not simulate torn sectors, firmware recovery or a signed bootc deployment.
 
 ### Signed recovery during a partition table update
 
@@ -162,19 +162,26 @@ KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
 
 The test copies just the firmware variables. It builds a separate signed UKI containing the offline runner, then seeds a disposable disk with shim, that UKI and an encrypted system. The firmware starts the UKI from EFI with Secure Boot enabled. Sushi displays upgrade progress while the runner moves the encrypted blocks. The VM resets after the primary GPT entries change and before the primary header is written. On the next start the firmware must find the same UKI. The runner verifies the journal, finishes the update and checks both the moved LUKS UUID and the contents of a file inside it.
 
-The small disk test also checks that a different public image of the right size is refused before the first write. It writes an 11 MiB prefix of the intended image and checks that the runner can finish and verify the partition.
+The small disk test also checks that a different public image of the right size is refused before the first write. It checks that the staged copy cannot be released early, writes an 11 MiB prefix of the intended image and checks that the runner can finish and verify the partition. It repeats the release and checks that the other file survives.
 
-For a desktop boot, use a new directory for `MIGRATED_VM`. The source must be the disposable password-only VM from the signed startup test, with its owner already registered. Use only test data. The harness reuses its public file system, including unallocated blocks.
+For a desktop boot, use a new directory for `MIGRATED_VM`. Set `LUFT_VM_INSTALL_IMAGE` to the sealed image containing the signed UKI. Use the same signing keys for this image and the firmware variables. The preparation guest needs space for its image archive, exported root and helper disk. Set `LUFT_BOOTC_MEDIA` to a dedicated directory to reuse these between runs.
 
 ```sh
+export LUFT_VM_INSTALL_IMAGE=localhost/luft:45
 export MIGRATED_VM="$HOME/.cache/luft-agents/scratch/migrated-login"
 KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
 LUFT_VM="$MIGRATED_VM" os/vm/migration/bootc/start.sh
 ```
 
-During setup a copy-on-write snapshot provides an EFI tree and a test deployment. The harness removes the snapshot before starting the migration. Only the encrypted test disk remains. After the forced restart the guest publishes the staged file system, changes the machine volume key, imports the owner's document into a new encrypted home and applies the target SELinux contexts before restoring the desktop boot loader. Sign in with `owner-password` and check `/var/home/owner/document`.
+During setup the guest creates the test account in a clean bootc deployment staged inside the encrypted volume. It authenticates the final image digest and disk layout with the test recovery key, then shuts down. The harness disconnects the preparation media before starting the migration. Only the encrypted test disk remains. After the forced restart the guest publishes the staged file system, changes the machine volume key, imports the owner's document into a new encrypted home and applies the target SELinux contexts before restoring the desktop boot loader. To test sign-in, run the following in a second terminal with the same `MIGRATED_VM` while the guest is at the clock.
 
-This exercises OVMF and synthetic credentials. The signed migration test image only runs on the designated virtual machine. Its setup script supplies the expected image digest. The test does not establish the provenance of a release image.
+```sh
+LUFT_VM="$MIGRATED_VM" os/vm/migration/bootc/check.sh
+```
+
+The check uses the test account and writes `greeter.png`, `password.png` and `desktop.png` to the VM directory. It checks both sides of the display handoff, Keyring, the package mount, the imported document and its SELinux label. It signs out and waits for the private home device to disappear. The display check fails if the monitor missed a refresh. A gap means the trace is incomplete. Run this check without other VMs competing for CPU and storage.
+
+This exercises OVMF and synthetic credentials. The signed migration test image only runs on the designated virtual machine. The host supplies the expected digest of the local OCI archive. The test does not establish the provenance of a release image.
 
 ### Sign-in with encrypted storage
 

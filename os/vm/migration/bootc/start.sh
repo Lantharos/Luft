@@ -16,6 +16,7 @@ os/vm/qemu.sh \
     -fw_cfg "name=opt/luft/handoff,file=$work/handoff" \
     -fw_cfg "name=opt/luft/scanout,file=$PWD/os/vm/guest/scanout.py" \
     -fw_cfg "name=opt/luft/readback,file=$work/readback" \
+    -fw_cfg "name=opt/luft/verify,file=$PWD/os/vm/migration/bootc/verify" \
     -fw_cfg "name=opt/luft/provision,file=$PWD/os/vm/migration/bootc/trusted" \
     -fw_cfg "name=opt/luft/display,file=$PWD/os/vm/migration/session/display" \
     -device virtio-serial -chardev "pipe,id=display,path=$work/display" \

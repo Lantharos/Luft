@@ -23,13 +23,25 @@ const BLOCK: u64 = 8 << 20;
 const SECTOR: u64 = 4096;
 const TAG_SIZE: usize = 32;
 
+fn request_mac(recovery: &[u8], request: &[u8]) -> Result<Hmac<Sha256>> {
+    mac(
+        recovery,
+        b"com.lantharos.Luft/relocation-request/v1",
+        request,
+    )
+}
+
 fn authenticate(recovery: &[u8], record: &[u8]) -> Result<Hmac<Sha256>> {
+    mac(recovery, b"com.lantharos.Luft/relocation/v2", record)
+}
+
+fn mac(recovery: &[u8], domain: &[u8], record: &[u8]) -> Result<Hmac<Sha256>> {
     let Reading::Key(key) = luft_recovery_key::read(recovery) else {
         anyhow::bail!("Expected the machine recovery key");
     };
     let key = Zeroizing::new(key);
     let mut mac = Hmac::<Sha256>::new_from_slice(&key).expect("HMAC accepts recovery keys");
-    mac.update(b"com.lantharos.Luft/relocation/v2");
+    mac.update(domain);
     mac.update(record);
     Ok(mac)
 }

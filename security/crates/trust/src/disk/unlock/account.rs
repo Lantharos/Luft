@@ -334,6 +334,10 @@ pub fn detach(device: &Path, account: &str, factor: &str) -> Result<()> {
     let before = header(device, account)?;
     slot(&before, account)?;
     ensure!(!factor.is_empty(), "Expected an authenticator");
+    remove_factor(device, account, factor, &before)
+}
+
+fn remove_factor(device: &Path, account: &str, factor: &str, before: &luks::Header) -> Result<()> {
     let Some((number, token)) = before.tokens.iter().find(|(_, token)| {
         token.kind == TOKEN && token.account == account && token.device == factor
     }) else {
@@ -346,22 +350,35 @@ pub fn detach(device: &Path, account: &str, factor: &str) -> Result<()> {
             .arg(device)
             .status();
     }
-    let enrollment = Enrollment::for_factor(&before, account, factor)?;
+    let enrollment = Enrollment::for_factor(before, account, factor)?;
     let [id] = enrollment.slots.as_slice() else {
-        anyhow::bail!("Invalid device slots");
+        anyhow::bail!("Finish changing the account credentials first");
     };
-    keys::remove_slot(device, &before, *id)
+    keys::remove_slot(device, before, *id)
 }
 
 pub fn revoke(device: &Path, account: &str, typed: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
     let header = header(device, account)?;
-    let id = slot(&header, account)?;
+    slot(&header, account)?;
     checked_recovery(device, &header, typed)?;
-    for (_, token) in &header.tokens {
+    retire(device, account)
+}
+
+pub(crate) fn retire(device: &Path, account: &str) -> Result<()> {
+    let before = header(device, account)?;
+    for (_, token) in &before.tokens {
         if token.kind == TOKEN && token.account == account && !token.device.is_empty() {
             detach(device, account, &token.device)?;
         }
     }
-    keys::remove_slot(device, &header, id)
+    remove_factor(device, account, "", &header(device, account)?)?;
+    ensure!(
+        !header(device, account)?
+            .tokens
+            .iter()
+            .any(|(_, token)| token.kind == TOKEN && token.account == account),
+        "Account still has machine credentials"
+    );
+    Ok(())
 }

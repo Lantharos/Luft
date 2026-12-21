@@ -132,6 +132,13 @@ enum RecoveryAction {
 enum EncryptionAction {
     #[command(hide = true)]
     PrepareStartup,
+    /// Shrink the verified offline system before relocating its encrypted blocks
+    PrepareRelocation {
+        partition: PathBuf,
+        uuid: String,
+        #[arg(long)]
+        space_mib: u64,
+    },
     #[command(hide = true)]
     ConvertMachine {
         uuid: String,
@@ -146,6 +153,8 @@ enum EncryptionAction {
     ResetLogin { user: String },
     /// Bind a new machine volume to trusted startup, or explicitly authorize the current startup again
     RequireTrustedStartup { device: PathBuf },
+    /// Initialize the new adjacent machine partition with a recovery key on stdin
+    InitializeMachine { partition: PathBuf },
     /// Set up a home with machine recovery, home recovery and account password on stdin
     ProvisionHome {
         user: String,
@@ -154,6 +163,8 @@ enum EncryptionAction {
         #[arg(long)]
         import: bool,
     },
+    /// Revoke machine access and archive the signed-out account’s encrypted home
+    RetireHome { user: String, account: String },
     /// Verify the machine key, home key and password on stdin before registering a home
     RegisterHome {
         user: String,
@@ -376,6 +387,11 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
+        EncryptionAction::PrepareRelocation {
+            partition,
+            uuid,
+            space_mib,
+        } => disk::login::transition::prepare(&partition, &uuid, space_mib, &ask::piped(1)?[0]),
         EncryptionAction::ConvertMachine { uuid, resume } => {
             disk::login::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
         }
@@ -389,6 +405,9 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         EncryptionAction::RequireTrustedStartup { device } => {
             disk::unlock::startup::require(&device, &ask::piped(1)?[0])
         }
+        EncryptionAction::InitializeMachine { partition } => {
+            disk::login::initialize_machine(&partition, &ask::piped(1)?[0])
+        }
         EncryptionAction::ProvisionHome {
             user,
             size_mib,
@@ -398,6 +417,9 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             let id = disk::login::provision(&user, size_mib, import, &keys[0], &keys[1], &keys[2])?;
             println!("{id}");
             Ok(())
+        }
+        EncryptionAction::RetireHome { user, account } => {
+            disk::login::retire(&user, &account, &ask::piped(1)?[0])
         }
         EncryptionAction::RegisterHome {
             user,

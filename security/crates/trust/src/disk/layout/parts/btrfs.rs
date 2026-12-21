@@ -33,11 +33,15 @@ fn parse(listing: &str) -> Vec<Member> {
         .collect()
 }
 
-pub fn members() -> Result<Vec<Member>> {
+pub fn members_at(path: &str) -> Result<Vec<Member>> {
     let listing = Tool::new("btrfs")
-        .args(["filesystem", "show", "--raw", MOUNTED])
+        .args(["filesystem", "show", "--raw", path])
         .output()?;
     Ok(parse(&listing))
+}
+
+pub fn members() -> Result<Vec<Member>> {
+    members_at(MOUNTED)
 }
 
 fn canonical(device: &str) -> String {
@@ -68,9 +72,13 @@ pub fn remove(device: &str) -> Result<()> {
 }
 
 pub fn resize(devid: u64, size: Option<u64>) -> Result<()> {
+    resize_at(MOUNTED, devid, size)
+}
+
+pub fn resize_at(path: &str, devid: u64, size: Option<u64>) -> Result<()> {
     let size = size.map_or_else(|| "max".to_owned(), |size| size.to_string());
     Tool::new("btrfs")
-        .args(["filesystem", "resize", &format!("{devid}:{size}"), MOUNTED])
+        .args(["filesystem", "resize", &format!("{devid}:{size}"), path])
         .unhurried()
         .status()
         .context("Luft's file system couldn't change its size")

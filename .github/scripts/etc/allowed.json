@@ -99,6 +99,9 @@
 		"/etc/ssh/ssh_host_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint"
 	},
+	"security/crates/trust/src/disk/mod.rs": {
+		"/etc/initrd-release": "Checks for the initramfs before changing a volume key or releasing old home data"
+	},
 	"security/crates/trust/src/drives/target.rs": {
 		"/etc/fstab": "Reads the drives an administrator mounts"
 	},

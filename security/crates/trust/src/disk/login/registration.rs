@@ -41,6 +41,15 @@ pub(super) fn directory(path: &Path) -> Result<()> {
     private_dir(path)
 }
 
+pub(super) fn mark_system() -> Result<()> {
+    let marker = Path::new(super::MARKER);
+    if marker.try_exists()? {
+        return private_dir(marker);
+    }
+    directory(marker)?;
+    sync(marker)
+}
+
 impl Account {
     pub(super) fn check_owner(&self, path: &Path) -> Result<()> {
         let info = path.symlink_metadata()?;
@@ -147,6 +156,7 @@ pub(super) fn register_locked(
         .join(user);
     let record = serde_json::to_vec(&account)?;
     directory(Path::new(PRIVATE))?;
+    mark_system()?;
     directory(Path::new(DIRECTORY))?;
     ensure!(
         !public.try_exists()?

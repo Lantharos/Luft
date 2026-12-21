@@ -1,10 +1,12 @@
 pub mod devices;
 mod packages;
 mod provision;
-pub use provision::provision;
+pub use provision::{initialize_machine, provision};
 mod registration;
 pub use registration::register;
 pub mod password;
+mod retirement;
+pub use retirement::retire;
 pub mod transition;
 
 use std::ffi::CString;
@@ -21,7 +23,8 @@ use super::{home, layout, unlock::startup};
 use crate::system::host::{blocks, command::Tool, uuid};
 use crate::system::secrets::secret::Secret;
 
-const DIRECTORY: &str = "/sysroot/luft-accounts";
+const MARKER: &str = "/sysroot/luft-accounts";
+const DIRECTORY: &str = "/var/lib/luft-accounts";
 const PRIVATE: &str = "/run/trustd/machine/accounts";
 
 #[derive(Serialize, Deserialize, PartialEq)]
@@ -40,6 +43,21 @@ fn private_dir(path: &Path) -> Result<()> {
         info.is_dir() && info.uid() == 0 && info.mode() & 0o077 == 0,
         "Unsafe login directory"
     );
+    Ok(())
+}
+
+fn bind(source: &Path, target: &str) -> Result<()> {
+    Tool::new("mount")
+        .arg("--bind")
+        .arg(source)
+        .arg(target)
+        .status()?;
+    if Path::new("/sys/fs/selinux/enforce").exists()
+        && let Err(error) = Tool::new("restorecon").args(["-F", target]).status()
+    {
+        Tool::new("umount").arg(target).status()?;
+        return Err(error);
+    }
     Ok(())
 }
 
@@ -183,11 +201,7 @@ impl Account {
         }
         private_dir(Path::new(&target))?;
         ensure!(fs::read_dir(&target)?.next().is_none(), "Home is not empty");
-        Tool::new("mount")
-            .arg("--bind")
-            .arg(source)
-            .arg(target)
-            .status()
+        bind(Path::new(&source), &target)
     }
 }
 

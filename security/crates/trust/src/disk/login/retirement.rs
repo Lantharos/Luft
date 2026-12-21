@@ -1,0 +1,73 @@
+use std::fs::{self, File};
+use std::path::Path;
+
+use anyhow::{Result, ensure};
+use rustix::fs::syncfs;
+
+use super::{Account, DIRECTORY, PRIVATE, device, home, layout, local, registration, startup};
+use crate::disk::unlock::{account, keys};
+use crate::system::host::blocks;
+use crate::system::secrets::secret::Secret;
+
+pub fn retire(user: &str, id: &str, recovery: &Secret) -> Result<()> {
+    let _lock = layout::claim()?;
+    let partition = device()?;
+    let (uid, _) = local(user)?;
+    let owner = Account::read(uid)?;
+    ensure!(
+        owner.user == user && owner.id == id,
+        "Different registered home"
+    );
+    let (mount, name) = home::home(id);
+    ensure!(
+        !Path::new(&format!("/run/user/{uid}")).try_exists()?
+            && blocks::mount_at(&owner.target()).is_none()
+            && blocks::mount_at(&mount).is_none()
+            && !Path::new("/dev/mapper").join(name).try_exists()?,
+        "Sign out before retiring a home"
+    );
+    let key = keys::recovery_key(recovery)?;
+    home::with_recovery(&partition, &key, || {
+        let header = startup::metadata(&partition)?;
+        ensure!(
+            startup::required(&header)? == owner.trusted_startup
+                && header.passphrase_slots().is_empty()
+                && !owner.changing().try_exists()?
+                && !Path::new(PRIVATE).join(".provision").try_exists()?,
+            "Finish the pending storage change first"
+        );
+        let archive = Path::new(home::STATE).join("retired");
+        registration::directory(&archive)?;
+        let record = Path::new(PRIVATE).join(id);
+        let saved = archive.join(id);
+        let image = owner.image();
+        let retired = archive.join(format!("{id}.home"));
+        if saved.try_exists()? {
+            ensure!(
+                !record.try_exists()?
+                    && serde_json::from_slice::<Account>(&fs::read(&saved)?)? == owner,
+                "Retired account does not match"
+            );
+        } else {
+            owner.verify()?;
+            ensure!(
+                image.is_file() && !retired.try_exists()?,
+                "Missing or conflicting home"
+            );
+            fs::rename(&record, &saved)?;
+            syncfs(File::open(&archive)?)?;
+        }
+        if !owner.trusted_startup {
+            account::retire(&partition, id)?;
+        }
+        if image.try_exists()? {
+            ensure!(!retired.try_exists()?, "Conflicting retired home");
+            fs::rename(&image, &retired)?;
+        }
+        ensure!(retired.is_file(), "Missing retired home");
+        syncfs(File::open(&archive)?)?;
+        fs::remove_file(Path::new(DIRECTORY).join(uid.to_string()))?;
+        File::open(DIRECTORY)?.sync_all()?;
+        Ok(())
+    })
+}

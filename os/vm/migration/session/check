@@ -16,17 +16,13 @@ if ! cmp -s "$policy" /var/lib/luft-login-policy; then
 fi
 mkdir -p /var/home /sysroot /run/trustd
 mount --bind / /sysroot
-if [[ ! -e /sysroot/luft-accounts/1000 ]]; then
+if [[ ! -e /var/lib/luft-accounts/1000 ]]; then
     id owner &>/dev/null || useradd -M -d /var/home/owner -u 1000 owner
     echo owner:owner-password | chpasswd
     echo "Preparing machine storage"
     recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
     home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
-    printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --key-file - /dev/vda3
-    echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda3
-    printf %s "$recovery" | cryptsetup open --key-file - /dev/vda3 preparing
-    mkfs.btrfs -q /dev/mapper/preparing
-    cryptsetup close preparing
+    echo "$recovery" | trustctl encryption initialize-machine /dev/vda3
     if grep -qw luft.trusted-vm /proc/cmdline; then
         printf %s "$recovery" | /usr/libexec/login-trusted /dev/vda3
     fi
@@ -50,7 +46,7 @@ if grep -qw luft.trusted-vm /proc/cmdline; then
     fi
 fi
 if [[ ! -e /var/lib/luft-login-package ]]; then
-    account=$(python3 -c 'import json; print(json.load(open("/sysroot/luft-accounts/1000"))["id"])')
+    account=$(python3 -c 'import json; print(json.load(open("/var/lib/luft-accounts/1000"))["id"])')
     if grep -qw luft.trusted-vm /proc/cmdline; then
         cryptsetup open --token-only --token-type systemd-tpm2 /dev/vda3 packages
     else
@@ -123,6 +119,7 @@ mountpoint /var/home/owner
 mountpoint /var/lib/luft/system-packages
 mountpoint /var/cache/luft/system-packages
 [[ $(stat -c %u /var/home/owner) == 1000 ]]
+matchpathcon -V /var/home/owner /var/lib/luft/system-packages /var/cache/luft/system-packages
 if grep -qw luft.recover /proc/cmdline; then
     [[ $(cryptsetup luksDump --dump-json-metadata /dev/vda3 | sha256sum) == "$policy" ]]
     echo "Recovery left the changed startup untrusted"

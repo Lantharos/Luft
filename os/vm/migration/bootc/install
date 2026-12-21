@@ -1,0 +1,53 @@
+#!/usr/bin/bash
+set -euo pipefail
+grep -qw luft.bootc-vm /proc/cmdline
+[[ -b /dev/vdc && -b /dev/vdd && $(</sys/class/block/vdd/ro) == 1 ]]
+trap 'echo "Bootc install failed at $LINENO"' ERR
+image=/var/tmp/luft.ociarchive
+if [[ ! -e "$image" ]]; then
+    dd if=/dev/vdd of="$image.partial" bs=4M status=none
+    mv "$image.partial" "$image"
+fi
+printf 'label: gpt\nsize=1G,type=uefi\nsize=32G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\ntype=b23cae22-dcd5-4f2d-80ad-61e815236589\n' | sfdisk /dev/vdc
+udevadm wait --timeout=30 /dev/vdc1 /dev/vdc2 /dev/vdc3
+mkfs.vfat -F32 -n EFI /dev/vdc1
+mkfs.btrfs -q -L luft /dev/vdc2
+mkdir -p /run/target /run/esp /run/system
+mount -o compress=zstd:1,noatime /dev/vdc2 /run/target
+uuid=$(blkid -s UUID -o value /dev/vdc2)
+bootc install to-filesystem --composefs-backend --skip-fetch-check --skip-finalize \
+    --source-imgref="oci-archive:$image" --target-imgref=ghcr.io/lantharos/luft:1 \
+    --root-mount-spec="UUID=$uuid" /run/target
+mount /dev/vdc1 /run/esp
+trustctl startup install --esp /run/esp
+umount /run/esp
+machine='legal winner thank year wave sausage worth useful legal winner thank yellow'
+home='letter advice cage absurd amount doctor acoustic avoid letter advice cage above'
+states=(/run/target/state/deploy/*)
+[[ ${#states[@]} == 1 ]]
+root=/run/system
+bootc internals cfs --repo /run/target/composefs mount --fuse=no "${states[0]##*/}" "$root"
+mount --bind "${states[0]}/etc" "$root/etc"
+mount --bind /run/target/state/os/default/var "$root/var"
+mount --bind /run/target "$root/sysroot"
+for folder in dev sys proc; do mount --bind "/$folder" "$root/$folder"; done
+mount -t tmpfs tmpfs "$root/run"
+mkdir -p "$root/var/home" "$root/var/lib" "$root/var/spool/mail" "$root/run/cryptsetup" "$root/run/trustd"
+chroot "$root" useradd -M -d /var/home/owner -u 1000 -G wheel owner
+printf 'owner:owner-password\nroot:luft-vm\n' | chroot "$root" chpasswd --crypt-method YESCRYPT
+echo "$machine" | chroot "$root" trustctl encryption initialize-machine /dev/vdc3
+if ! grep -qw luft.prepare-trusted /proc/cmdline; then
+    printf '%s\n%s\n%s\n' "$machine" "$home" owner-password |
+        chroot "$root" trustctl encryption provision-home owner --size-mib 8192
+fi
+mkdir -p "$root/etc/systemd/system/getty.target.wants"
+ln -sf /usr/lib/systemd/system/serial-getty@.service "$root/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service"
+install -Dm644 /serial-console.conf "$root/etc/systemd/system/serial-getty@ttyS0.service.d/luft-vm.conf"
+setfiles -F -r "$root" "$root/etc/selinux/targeted/contexts/files/file_contexts" "$root/etc" "$root/var" "$root/sysroot/luft-accounts"
+umount -R "$root"
+umount /run/target
+queued=$(bash /queue-key.sh /dev/vdc1 luft-vm)
+[[ $queued == 1 || $queued == 2 ]]
+echo "Queued keys: $queued"
+sync
+echo "Bootable system prepared"

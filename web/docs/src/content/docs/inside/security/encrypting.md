@@ -25,7 +25,13 @@ Machine storage contains system package images and a root-only `homes` directory
 
 `trustctl encryption open-session` reads the password once and mounts the machine volume under `/run/trustd/machine` and the requested home under `/run/trustd/homes`. If the first home fails to open, it closes the machine volume again. After the last session using a home ends, `close-session` releases that home. Other accounts can keep using the shared volume.
 
+### Preparing an existing drive
+
+In the offline startup image, `trustctl encryption prepare-relocation PARTITION UUID --space-mib SIZE` takes the existing machine recovery key on standard input. The UUID is the original LUKS UUID. Trustd checks the partition type, startup credentials, battery status and available space. It requires an idle encrypted system with a single Btrfs device. It shrinks the file system to leave room at the end of the partition. Repeating the same request keeps the same target size. The partition table stays intact until the encrypted blocks have moved.
+
 ### Registering a home
+
+On a new disk, `trustctl encryption initialize-machine PARTITION` takes the machine recovery key on standard input. It checks that the named partition has Luft’s machine type, immediately follows the system partition and has no recognized disk signatures. It creates a LUKS2 volume with a Btrfs file system. This operation is only for a new installation.
 
 For a local account that is signed out, `trustctl encryption provision-home NAME --size-mib SIZE` opens the encrypted machine partition, assigns a home UUID, creates the private volume and registers both password slots. It accepts the machine recovery key, a distinct new home recovery key and the password on standard input, one per line. The machine volume keeps the pending UUID, account and reserved slot so an interrupted run can resume with the same inputs. Use `--import` when the machine volume already contains that account’s files.
 
@@ -39,7 +45,7 @@ Before releasing data, trustd checks the destination capacity and estimates work
 
 ### Signing in
 
-On a provisioned system, `/sysroot/luft-accounts` contains a record for each local UID. These records are public. The adjacent partition on the same disk holds the encrypted machine volume. Trustd checks the Linux root type and Luft’s dedicated GPT type (`b23cae22-dcd5-4f2d-80ad-61e815236589`) before using the partition. UDisks ignores this partition and the private device mappings so they stay out of the removable drive controls. After unlocking it, trustd checks the name, UID, primary group and home UUID against the private registration before attaching the home at `/var/home/<name>`. The mount point must be empty.
+The directory `/sysroot/luft-accounts` identifies a provisioned system even before the deployment mounts `/var`. Public records live in `/var/lib/luft-accounts`, one per UID, so adding an account leaves the read-only system mount alone. The adjacent partition on the same disk holds the encrypted machine volume. Trustd checks the Linux root type and Luft’s dedicated GPT type (`b23cae22-dcd5-4f2d-80ad-61e815236589`) before using the partition. UDisks ignores this partition and the private device mappings so they stay out of the removable drive controls. After unlocking it, trustd checks the name, UID, primary group and home UUID against the private registration before attaching the home at `/var/home/<name>`. The mount point must be empty. Trustd applies the SELinux label for each home and package mount before starting the session.
 
 The greeter uses the regular greetd conversation. The storage step in `pam_luft_sign_in` keeps the password on that PAM handle until the account checks have passed. When PAM opens the session, it sends the credential over the root-only `/run/luft-sign-in/storage` socket. Systemd starts a separate trustctl process to open both volumes in the system mount namespace before the user manager starts. The greeter process never needs permission to mount a file system. Luft Keyring receives its own grant through the usual PAM step. While the home is locked, the greeter offers the password and enrolled keys or cards that can open storage. A screen lock leaves the home open, so the usual fingerprint and device choices remain available.
 
@@ -52,6 +58,12 @@ A [security key or smart card](/inside/security/sign-in/) that returns a verifie
 Registration creates a random enrollment key in the encrypted home, outside the directory the user can access. Trustd uses it to add and test the two device slots during an active session. It records an unfinished change in that same private area until the sign-in service has saved the device record. After interruption, trustd checks the saved record and removes incomplete slots before publishing the home. Removing a device retires its machine slot first, then its home slot. The password stays available.
 
 Each account uses two slots on the shared volume plus one for each enrolled storage device. Trustd reserves a slot for changing a password. A full header can limit the number of accounts and devices.
+
+### Retiring a home
+
+After sign-out, `trustctl encryption retire-home NAME UUID` takes the machine recovery key on standard input. It checks the private registration, withdraws it, revokes that account’s machine slots and moves its encrypted home and registration to `retired/` on the machine volume. It removes the public record last. An interrupted retirement can resume with the same name, home UUID and machine key.
+
+This leaves the local Unix account in place. The archived home retains its own keys. A machine recovery key alone cannot open it. Retirement cannot revoke access to earlier copies of the disk.
 
 ### Changing the password
 

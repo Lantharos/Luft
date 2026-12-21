@@ -24,7 +24,7 @@ pub fn locked(uid: u32) -> bool {
     if !private_homes() {
         return false;
     }
-    let account = fs::read(format!("/sysroot/luft-accounts/{uid}"))
+    let account = fs::read(format!("/var/lib/luft-accounts/{uid}"))
         .ok()
         .and_then(|data| serde_json::from_slice::<Account>(&data).ok());
     account.is_none_or(|account| {

@@ -1,0 +1,25 @@
+#!/bin/bash
+set -eu
+[[ $$ == 1 ]]
+export PATH=/bin
+mount -t proc proc /proc
+grep -qw luft.bootc-vm /proc/cmdline
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+exec >/dev/console 2>&1
+trap 'echo "Bootc VM preparation failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
+for module in dm_crypt loop erofs overlay fat vfat nls_iso8859_1; do insmod "/$module.ko"; done
+if grep -qw unpack /proc/cmdline; then
+    mkfs.ext4 -q /dev/vda
+    mount /dev/vda /target
+    tar -xpf /dev/vdb -C /target
+else
+    mount /dev/vda /target
+fi
+cd /target
+mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
+cp /install /queue-key.sh /serial-console.conf .
+cp /luft-bootc-setup.service etc/systemd/system/
+ln -sf ../luft-bootc-setup.service etc/systemd/system/multi-user.target.wants/
+for path in dev proc sys; do mount --move "/$path" "$path"; done
+exec switch_root /target /usr/lib/systemd/systemd

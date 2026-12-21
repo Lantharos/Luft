@@ -10,7 +10,7 @@ mod requests;
 pub mod unclaimed;
 pub mod unlock;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
 use anyhow::{Context, Result};
@@ -25,6 +25,10 @@ use unlock::{keys, seal};
 
 pub const ROOT_PARTITION: &str = "/dev/luft-root-partition";
 const PHYSICAL_ROOTS: [&str; 2] = ["/sysroot", "/"];
+
+fn in_initrd() -> std::io::Result<bool> {
+    Path::new("/etc/initrd-release").try_exists()
+}
 
 pub struct SystemDisk {
     pub partition: String,

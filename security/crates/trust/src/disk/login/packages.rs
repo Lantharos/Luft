@@ -45,11 +45,7 @@ fn attach(target: &str, mode: u32) -> Result<bool> {
         fs::read_dir(path)?.next().is_none(),
         "System package folder is not empty"
     );
-    Tool::new("mount")
-        .arg("--bind")
-        .arg(source)
-        .arg(target)
-        .status()?;
+    super::bind(&source, target)?;
     Ok(true)
 }
 

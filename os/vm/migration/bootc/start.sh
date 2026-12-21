@@ -1,0 +1,20 @@
+#!/usr/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../../../.."
+work=${LUFT_VM:-"$HOME/.cache/luft-agents/scratch/sign-in-bootc/vm"}
+work=$(realpath "$work")
+[[ -s "$work/queued-keys" && -f "$work/install.qcow2" ]]
+unset SECOND ISO SHARE BIOS KERNEL INITRD DRIVES SERIAL DISK_BUS APPEND
+export LUFT_VM="$work" DISK="$work/install.qcow2" SECURE_BOOT=1 NETWORK=0 HEADLESS=1 GPU=venus
+export MEMORY=6144 XRES=1280 YRES=800 TPM=${TPM:-0} TIMEOUT=900
+cc -O2 os/vm/guest/readback.c -lvulkan -o "$work/readback"
+for fifo in "$work"/display.{in,out}; do
+    [[ -p "$fifo" ]] || mkfifo -m600 "$fifo"
+done
+os/vm/qemu.sh \
+    -fw_cfg "name=opt/luft/scanout,file=$PWD/os/vm/guest/scanout.py" \
+    -fw_cfg "name=opt/luft/readback,file=$work/readback" \
+    -fw_cfg "name=opt/luft/provision,file=$PWD/os/vm/migration/bootc/trusted" \
+    -fw_cfg "name=opt/luft/display,file=$PWD/os/vm/migration/session/display" \
+    -device virtio-serial -chardev "pipe,id=display,path=$work/display" \
+    -device virtserialport,chardev=display,name=luft.display

@@ -5,10 +5,44 @@ use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 
 use super::{Account, DIRECTORY, PRIVATE, device, home, layout, local, registration, startup};
+use crate::disk::encryption;
 use crate::disk::unlock::{account, keys, luks};
 use crate::paths;
-use crate::system::host::{blocks, uuid};
+use crate::system::host::{blocks, command::Tool, uuid};
 use crate::system::secrets::secret::Secret;
+
+pub fn initialize_machine(partition: &Path, recovery: &Secret) -> Result<()> {
+    let _lock = layout::claim()?;
+    let state = device()?;
+    ensure!(
+        partition.canonicalize()? == state.canonicalize()?
+            && !Path::new(super::MARKER).try_exists()?,
+        "Expected a new machine partition next to Luft"
+    );
+    let name = blocks::kernel_name(&state).context("Missing machine partition")?;
+    ensure!(
+        blocks::holders(&name).is_empty()
+            && Tool::new("wipefs")
+                .args(["--noheadings", "--output", "TYPE"])
+                .arg(&state)
+                .output()?
+                .trim()
+                .is_empty(),
+        "Machine partition already in use"
+    );
+    let key = keys::recovery_key(recovery)?;
+    encryption::initialize(&state, &key)?;
+    account::recover(&state, home::MACHINE, &key)?;
+    let formatted = Tool::new("mkfs.btrfs")
+        .arg("--nodiscard")
+        .arg(Path::new("/dev/mapper").join(home::MACHINE))
+        .status();
+    Tool::new("cryptsetup")
+        .args(["close", home::MACHINE])
+        .status()?;
+    formatted?;
+    registration::mark_system()
+}
 
 #[derive(Serialize, Deserialize)]
 struct Plan {

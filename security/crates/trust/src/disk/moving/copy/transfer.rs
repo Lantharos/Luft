@@ -208,7 +208,7 @@ impl<'a> Transfer<'a> {
             return Ok(None);
         }
         ensure!(
-            Path::new("/etc/initrd-release").try_exists()?,
+            crate::disk::in_initrd()?,
             "Limited-space imports require offline startup"
         );
         let completed = read(from, root)?;

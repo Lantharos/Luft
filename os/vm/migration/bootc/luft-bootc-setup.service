@@ -1,0 +1,12 @@
+[Unit]
+Description=Install a test deployment with an encrypted home
+After=local-fs.target systemd-user-sessions.service
+ConditionKernelCommandLine=luft.bootc-vm
+
+[Service]
+Type=oneshot
+ExecStart=/install
+ExecStopPost=/usr/bin/systemctl poweroff --no-block
+StandardOutput=journal+console
+StandardError=journal+console
+TimeoutStartSec=15min

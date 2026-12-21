@@ -15,6 +15,10 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     [[ ${AUTHENTICATOR:-0} == 0 ]]
     variant=luft-login-tpm-vm
 fi
+if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
+    [[ $variant == luft-login-vm && ${GRAPHICAL:-0} == 0 && ${INSTALLER:-0} == 0 ]]
+    variant=luft-login-gate-vm
+fi
 work=${LUFT_SESSION_VM:-"$HOME/.cache/luft-agents/scratch/$variant"}
 mkdir -p "$work"
 work=$(realpath "$work")
@@ -46,6 +50,11 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     install -m755 "$here/trusted" "$usr/libexec/login-trusted"
     install -Dm755 /usr/lib/systemd/systemd-measure "$usr/lib/systemd/systemd-measure"
     install -m755 /usr/bin/tpm2 "$usr/bin/tpm2"
+fi
+if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
+    cargo build -p luft-migration --bin luft-stage
+    install -s target/debug/luft-stage "$usr/libexec/"
+    install -m644 os/migration/luft-migration{.socket,@.service} "$units/"
 fi
 install -m755 "$here/check" "$usr/libexec/login-check"
 install -m755 "$here/greeter.py" "$usr/libexec/login-greeter"
@@ -108,6 +117,12 @@ if [[ ! -f "$DISK" ]]; then
     truncate -s 18G "$DISK"
     export DRIVES="$scratch/system.tar:ro" APPEND="$APPEND install"
     if [[ ${INSTALLER:-0} == 1 ]]; then APPEND+=" luft.install-owner"; fi
+fi
+if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
+    APPEND+=" luft.migration-gate"
+    os/vm/qemu.sh -no-reboot
+    grep -aF 'Migration required before sign-in' "$work/serial.log"
+    exit
 fi
 if [[ ${GRAPHICAL:-0} == 1 ]]; then
     if [[ ${RECOVER:-0} == 1 ]]; then

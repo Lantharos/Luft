@@ -1,0 +1,10 @@
+[Unit]
+Description=Prepare encrypted homes at sign-in
+ConditionPathIsDirectory=/run/luft-sign-in/migration
+
+[Socket]
+ListenStream=/run/luft-sign-in/migration/prepare
+SocketMode=0600
+DirectoryMode=0700
+Accept=yes
+RemoveOnStop=yes

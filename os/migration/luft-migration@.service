@@ -1,0 +1,26 @@
+[Unit]
+Description=Stage the signed deployment for encrypted homes
+ConditionPathIsDirectory=/run/luft-sign-in/migration
+
+[Service]
+ExecStart=/usr/libexec/luft-stage sign-in
+StandardInput=socket
+StandardOutput=journal
+LimitCORE=0
+UMask=0077
+NoNewPrivileges=yes
+PrivateMounts=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RuntimeMaxSec=1h
+PrivateTmp=yes
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6 AF_ALG
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID CAP_IPC_LOCK CAP_MKNOD CAP_SETFCAP CAP_SETGID CAP_SETUID CAP_SYS_ADMIN CAP_SYS_CHROOT CAP_SYS_RESOURCE
+SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @raw-io @reboot @swap

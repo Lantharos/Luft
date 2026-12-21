@@ -500,6 +500,7 @@ build_system() {
   shift 2
   podman build "${retries[@]}" --layers --no-hosts --no-hostname --security-opt label=disable --target "$target" --file "$image/Containerfile" \
     --build-context "parts=$state/parts" --build-arg "BASE=$base" --build-arg "MAJOR=$MAJOR" --build-arg "CEF=$cef" \
+    --build-arg "MIGRATE_HOMES=${LUFT_MIGRATE_HOMES:-0}" \
     --build-arg "STORE=$store" --build-arg "EARLY=${EARLY:-}" --build-arg "STABLE_RELEASED=${LUFT_STABLE_RELEASED:-}" "$@" \
     "${podman_options[@]}" --tag "$tag" "$luft"
 }

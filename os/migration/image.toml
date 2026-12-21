@@ -3,3 +3,6 @@ sources = ["os/image/files/etc/containers/policy.json", "desktop/data/fonts/Open
 
 [programs]
 "/usr/libexec/" = ["luft-stage", "luft-migration"]
+
+[files]
+"/usr/lib/systemd/system/" = ["luft-migration.socket", "luft-migration@.service"]

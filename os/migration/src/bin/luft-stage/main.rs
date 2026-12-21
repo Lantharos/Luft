@@ -1,11 +1,12 @@
 mod accounts;
 mod nightly;
+mod sign_in;
 
 use std::fs::{self, File};
 use std::io::Read;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
@@ -22,11 +23,10 @@ const STAGE: &str = include_str!("../../../stage.sh");
 enum Stage {
     /// Download and stage a verified system
     Prepare(Args),
-    /// Stage the exact installed nightly, keeping its hardware variant
-    Nightly {
-        #[arg(long)]
-        space_mib: u64,
-    },
+    /// Require the transition before an existing encrypted installation can sign in
+    Gate,
+    /// Authenticate and stage the running nightly from the login screen
+    SignIn,
     #[command(hide = true)]
     Accounts { state: PathBuf, root: PathBuf },
 }
@@ -65,6 +65,7 @@ fn fetch(args: &Args, work: &Path) -> Result<PathBuf> {
     );
     let digest = work.join("manifest");
     let status = Command::new("/usr/bin/skopeo")
+        .stdin(Stdio::null())
         .arg("--policy")
         .arg(policy)
         .args([
@@ -188,9 +189,14 @@ fn main() -> Result<()> {
     );
     let args = match Stage::parse() {
         Stage::Prepare(args) => args,
-        Stage::Nightly { space_mib } => nightly::running(space_mib)?,
+        Stage::SignIn => return sign_in::serve(),
+        Stage::Gate => return sign_in::gate(),
         Stage::Accounts { state, root } => return accounts::register(&state, &root),
     };
+    stage(args)
+}
+
+fn stage(args: Args) -> Result<()> {
     ensure!(
         (20 * 1024..=999999).contains(&args.space_mib)
             && (1..=128).contains(&args.tag.len())
@@ -227,6 +233,7 @@ fn main() -> Result<()> {
     }
     let digest = luft_meet::resize::deployment_sha256(&hash.finalize().into());
     let status = Command::new("/usr/bin/bash")
+        .stdin(Stdio::null())
         .args(["-c", STAGE, "luft-stage"])
         .arg(&mount)
         .arg(args.space_mib.to_string())

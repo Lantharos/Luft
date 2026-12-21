@@ -1,4 +1,5 @@
 mod handle;
+mod migration;
 mod service;
 mod storage;
 

@@ -33,6 +33,7 @@
 	"os/iso/live/files/usr/lib/dracut/modules.d/90luft-live/luft-live-root.service": 9.1,
 	"os/iso/live/files/usr/lib/systemd/system/luft-live-logs-shutdown.service": 7.4,
 	"os/iso/live/files/usr/lib/systemd/system/luft-live-logs.service": 7.4,
+	"os/migration/luft-migration@.service": 5.1,
 	"security/data/apps/appguard.service": 1.4,
 	"security/data/firewall/shield-base.service": 1.4,
 	"security/data/firewall/shield.service": 1.9,

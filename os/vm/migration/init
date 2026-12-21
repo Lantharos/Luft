@@ -47,9 +47,12 @@ if grep -qw journal /proc/cmdline; then
     target=/data/staged/state/deploy/image/etc
     mkdir -p "$target"
     echo 'root:x:0:0:root:/root:/bin/bash' >"$target/passwd"
-    echo 'root:!:::::::' >"$target/shadow"
     echo 'wheel:x:10:' >"$target/group"
-    echo 'wheel:!::' >"$target/gshadow"
+    (
+        umask 077
+        echo 'root:!:::::::' >"$target/shadow"
+        echo 'wheel:!::' >"$target/gshadow"
+    )
     printf 'wheel:x:10:owner\nowner:x:1000:\nguest:x:1001:\n' >/etc/group
     luft-stage accounts /data /data/staged
     cmp /etc/passwd "$target/passwd"

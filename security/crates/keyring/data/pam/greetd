@@ -14,7 +14,8 @@ auth       include     postlogin
 
 account    required    pam_sepermit.so
 account    required    pam_nologin.so
-account    include     system-auth
+account    substack    system-auth
+account    [ignore=ignore default=die]  @pamdir@/pam_luft_sign_in.so
 
 password   include     system-auth
 -password  optional    @pamdir@/pam_luft_keyring.so

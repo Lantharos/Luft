@@ -14,7 +14,11 @@ pub fn database(etc: &Path, name: &str) -> io::Result<Zeroizing<String>> {
         .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
         .open(etc.join(name))?;
     let info = file.metadata()?;
-    if !info.is_file() || info.uid() != 0 || info.nlink() != 1 || info.mode() & 0o022 != 0 {
+    let forbidden = match name {
+        "shadow" | "gshadow" => 0o027,
+        _ => 0o022,
+    };
+    if !info.is_file() || info.uid() != 0 || info.nlink() != 1 || info.mode() & forbidden != 0 {
         return Err(io::Error::other(format!("Unexpected {name} database")));
     }
     let mut data = Zeroizing::new(String::new());

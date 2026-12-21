@@ -22,6 +22,11 @@ fn templates(owner: &Account) -> Result<[u8; 32]> {
         root.canonicalize()? == root && root.parent() == Some(&base),
         "Invalid fingerprint directory"
     );
+    let info = root.metadata()?;
+    ensure!(
+        info.is_dir() && info.uid() == 0 && info.mode() & 0o022 == 0,
+        "Unsafe fingerprint directory"
+    );
     let mut files = Vec::new();
     let mut dirs = vec![root.clone()];
     while let Some(dir) = dirs.pop() {

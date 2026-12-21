@@ -3,7 +3,7 @@ set -euo pipefail
 grep -qw luft.login-vm /proc/cmdline
 failed() {
     echo "Sign-in failed at $1"
-    journalctl -b -g 'avc:|denied|pam_luft' --no-pager -n 20
+    journalctl -b -g 'avc:|denied|pam_luft' --no-pager -n 20 || :
     journalctl -b -u dbus-broker -u systemd-logind -u luft-login-check -u guest-greetd -u 'trustd-login@*' -u luft-sign-in -n 36 --no-pager
     systemctl poweroff --no-block
 }
@@ -15,9 +15,36 @@ if ! cmp -s "$policy" /var/lib/luft-login-policy; then
     cp "$policy" /var/lib/luft-login-policy
 fi
 mkdir -p /var/home /sysroot /run/trustd
-mount --bind / /sysroot
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 other_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
+if grep -qw luft.migration-gate /proc/cmdline; then
+    id owner &>/dev/null || useradd -M -d /var/home/owner -u 1000 -G wheel owner
+    id guest &>/dev/null || useradd -M -d /var/home/guest -u 1001 guest
+    printf 'owner:owner-password\nguest:guest-password\n' | chpasswd
+    if grep -qw install /proc/cmdline; then
+        printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vda3
+        echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda3
+        printf %s startup-passphrase >/run/startup-key
+        printf %s "$recovery" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vda3 /run/startup-key
+    fi
+    printf %s "$recovery" | cryptsetup open /dev/vda3 old --key-file -
+    if grep -qw install /proc/cmdline; then mkfs.btrfs -q /dev/mapper/old; fi
+    mount /dev/mapper/old /sysroot
+    chcon --reference=/ /sysroot
+    mkdir -p /sysroot/state/os/default/var/home/{owner,guest}
+    mount -o remount,bind,ro /sysroot
+    systemctl start luft-sign-in.socket
+    /usr/libexec/luft-stage gate
+    systemctl is-active luft-migration.socket
+    timeout 30 systemd-run --wait --unit=guest-greetd --property=RuntimeDirectory=greetd /usr/bin/greetd --config /usr/libexec/login-check.toml
+    journalctl -b -t login-greeter -g 'Migration cancelled'
+    journalctl -b -t luft-stage -g 'Cannot determine the running system'
+    [[ ! -e /run/user/1000 && ! -e /dev/mapper/luft-machine ]]
+    echo "Migration required before sign-in"
+    systemctl poweroff --no-block
+    exit
+fi
+mount --bind / /sysroot
 if grep -qw luft.install-owner /proc/cmdline; then
     /usr/libexec/login-installer --ignored --nocapture install_encrypted_owner
     [[ -f /var/lib/luft-accounts/1000 ]]

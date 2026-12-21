@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use super::{Args, REPOSITORY};
 
-pub(super) fn running(space_mib: u64) -> Result<Args> {
+pub(super) fn running() -> Result<Args> {
     let output = Command::new("/usr/bin/bootc")
         .args(["status", "--format=json"])
         .output()?;
@@ -45,6 +45,6 @@ pub(super) fn running(space_mib: u64) -> Result<Args> {
         mount: PathBuf::from("/sysroot"),
         digest: digest.to_owned(),
         tag: tag.to_owned(),
-        space_mib,
+        space_mib: 20 * 1024,
     })
 }

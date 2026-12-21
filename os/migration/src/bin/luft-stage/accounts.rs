@@ -133,7 +133,8 @@ fn transfer(source: &Path, target: &Path, homes: &Path) -> Result<()> {
         ensure!(
             accounts.lines().all(|line| {
                 let mut fields = line.split(':');
-                fields.next() != Some(user) && fields.nth(1) != Some(id)
+                fields.next() != Some(user)
+                    && fields.nth(1).and_then(|id| id.parse::<u32>().ok()) != Some(uid)
             }),
             "Account conflict for {user}"
         );

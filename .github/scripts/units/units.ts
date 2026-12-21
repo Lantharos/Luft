@@ -25,6 +25,7 @@ const SCOPES: [string, Scope][] = [
 	['os/image/files/usr/lib/systemd/user/*', 'user'],
 	['os/iso/live/files/usr/lib/systemd/system/*', 'system'],
 	['os/iso/live/files/usr/lib/dracut/**', 'system'],
+	['os/migration/*', 'system'],
 	['security/data/**', 'system'],
 	['services/accounts/data/*', 'user'],
 	['services/handwriting/data/*', 'user'],

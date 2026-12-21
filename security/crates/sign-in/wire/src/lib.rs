@@ -8,6 +8,16 @@ pub use luft_keyring_wire::{FrameError, Secret, Token, read, write};
 
 pub const SOCKET: &str = "/run/luft-sign-in/verify";
 pub const STORAGE: &str = "/run/luft-sign-in/storage";
+pub const GATE: &str = "/run/luft-sign-in/migration";
+pub const MIGRATION: &str = "/run/luft-sign-in/migration/prepare";
+
+#[derive(Serialize, Deserialize)]
+pub enum Preparation {
+    Ready,
+    WrongKey,
+    Power,
+    Failed,
+}
 
 pub fn exchange(message: Session) -> io::Result<Admission> {
     let mut socket = UnixStream::connect(STORAGE)?;

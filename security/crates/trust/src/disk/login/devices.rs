@@ -15,7 +15,7 @@ use account::{DiskKeys, ENROLLMENT};
 const ID_SIZE: usize = 24;
 const KEY_SIZE: usize = 32;
 
-fn authority(root: &Path) -> PathBuf {
+pub(super) fn authority(root: &Path) -> PathBuf {
     root.join(".enrollment")
 }
 
@@ -114,8 +114,31 @@ struct Credentials {
     unlocks_storage: Vec<String>,
 }
 
+fn credentials(uid: u32) -> PathBuf {
+    PathBuf::from(format!("/var/lib/luft-sign-in/users/{uid}.json"))
+}
+
+pub(super) fn retire(owner: &Account) -> Result<()> {
+    use crate::system::host::command::Tool;
+
+    if credentials(owner.uid).try_exists()? {
+        Tool::new("/usr/libexec/luft-sign-in")
+            .arg("retire-account")
+            .arg(owner.uid.to_string())
+            .status()?;
+    }
+    let prints = Path::new("/var/lib/fprint").join(&owner.user);
+    if prints.try_exists()? {
+        Tool::new("fprintd-delete").arg(&owner.user).status()?;
+        if prints.try_exists()? {
+            fs::remove_dir_all(prints)?;
+        }
+    }
+    Ok(())
+}
+
 fn committed(uid: u32, id: &str) -> Result<bool> {
-    let path = PathBuf::from(format!("/var/lib/luft-sign-in/users/{uid}.json"));
+    let path = credentials(uid);
     if !path.try_exists()? {
         return Ok(false);
     }

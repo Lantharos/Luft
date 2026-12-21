@@ -23,6 +23,7 @@ impl Account {
     }
 
     fn complete(&self) -> Result<()> {
+        self.save_identity()?;
         fs::remove_file(self.changing())?;
         File::open(PRIVATE)?.sync_all()?;
         Ok(())
@@ -101,6 +102,7 @@ pub fn serve() -> Result<()> {
     let _lock = layout::claim()?;
     let user = Account::read(uid)?;
     ensure!(user.active()?, "Sign in before changing the password");
+    user.verify()?;
     let mount = super::home::home(&user.id).0;
     super::devices::reconcile(&user, Path::new(&mount), "")?;
     account::check_password(&new)?;

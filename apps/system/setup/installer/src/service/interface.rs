@@ -274,7 +274,10 @@ impl Installer {
             return Err(Error::Busy(t!(L10N, "installer-busy")));
         }
         let box_code = self.box_code.lock().expect("box code lock").clone();
-        self.answers.forget_account();
+        self.answers.begin(
+            matches!(destination, Destination::Partitions(_))
+                && matches!(protection, Some(Protection::Owner(_))),
+        );
         let (sender, updates) = watch::channel(Status::idle());
         let installer = server.interface::<_, Installer>(PATH).await?;
         tokio::spawn(forward(installer, updates));
@@ -361,11 +364,10 @@ impl Installer {
             full_name,
             password: Zeroizing::new(password),
         };
-        account.check()?;
         if matches!(self.current().stage, Stage::Configuring | Stage::Finished) {
             return Err(Error::Busy(t!(L10N, "installer-account-exists")));
         }
-        self.answers.set_account(account);
+        self.answers.set_account(account)?;
         Ok(())
     }
 

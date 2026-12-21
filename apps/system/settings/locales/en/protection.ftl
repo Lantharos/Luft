@@ -599,3 +599,22 @@ settings-encryption-chip-needs-secure-boot = Turn on Secure Boot in your compute
 
 # Title of the dialog with the less used privacy settings
 settings-privacy-more = More privacy settings
+
+settings-homes-title = Encrypted accounts
+settings-homes-signed-in = Your sign-in password unlocks your files and installed packages.
+settings-homes-trusted = If startup changes, you’ll need your recovery key to sign in.
+settings-homes-add = Add account
+settings-homes-name = Username
+settings-homes-retire = Remove account
+settings-homes-archive = { $user } will lose access. Their encrypted files will stay on this computer.
+settings-homes-reset = Reset password
+settings-homes-reset-warning = Use { $user }’s recovery key. Their old password may still be needed for saved passwords.
+settings-homes-replace = Replace recovery key
+settings-homes-reseal = Trust this startup
+settings-homes-key = Your recovery key
+settings-homes-user-key = Recovery key for { $user }
+settings-homes-check = Check the 12 words and their order.
+settings-homes-backup = Save this key before continuing. It belongs to { $user }.
+settings-homes-continue = Continue
+settings-homes-enable = Require trusted startup
+settings-homes-lockout = If the TPM fails or startup changes, your password alone won’t work. Keep your recovery key safe. You can’t undo this in Settings.

@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+Fresh personal installations use [account volumes](/inside/security/encrypting/#account-volumes) and one recovery key per person. The following describes systems with a single encrypted partition.
+
 Luft's partition is LUKS2, with `allow-discards` persisted in its header—and `no-read-workqueue` and `no-write-workqueue` on solid-state drives—so discards reach the drive and dm-crypt doesn't bottleneck fast storage; on start, trustd refreshes those flags for any existing disk whose recovery key it holds. It opens with a recovery key, a passphrase when there is no TPM, and, with a TPM, a token that unlocks it only when the computer started a Luft-signed startup image with Secure Boot on. [Security](/system/security/#device-encryption) covers turning it on and what people see, and [Encrypting and moving the disk](/inside/security/encrypting/) how an installed Luft gets encrypted. trustd does all of it, and `trustctl` is its command line.
 
 ## When the TPM unlocks

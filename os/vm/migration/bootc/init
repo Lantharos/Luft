@@ -20,7 +20,7 @@ cd /target
 mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
 cp /install /queue-key.sh .
 if grep -qw luft.stage-conversion /proc/cmdline; then
-    cp /luft-migration /stage.sh /conversion /migration.efi /archive-digest .
+    cp /luft-migration /luft-stage /stage.sh /conversion /migration.efi /archive-digest .
 fi
 cp /luft-bootc-setup.service etc/systemd/system/
 ln -sf ../luft-bootc-setup.service etc/systemd/system/multi-user.target.wants/

@@ -81,6 +81,7 @@ impl SystemDisk {
 pub struct DiskStatus {
     pub device: String,
     pub encrypted: bool,
+    pub private_homes: bool,
     pub encrypting: Option<encrypting::Encrypting>,
     pub getting_new_key: bool,
     pub temporary_key: bool,
@@ -139,10 +140,21 @@ pub fn change_keys(on_battery: &AtomicBool, report: &mut impl FnMut(Progress)) -
 
 pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
     let disk = SystemDisk::find().ok()?;
-    let header = disk.header().ok().flatten();
+    let private_homes = login::installed();
+    let device = if private_homes {
+        login::device().ok()?
+    } else {
+        disk.device()
+    };
+    let header = if private_homes {
+        unlock::startup::metadata(&device).ok()
+    } else {
+        disk.header().ok().flatten()
+    };
     let encrypting = encrypting::state(&disk, header.as_ref());
     Some(DiskStatus {
-        device: disk.device().display().to_string(),
+        private_homes,
+        device: device.display().to_string(),
         encrypted: header.is_some() && encrypting.is_none(),
         encrypting,
         getting_new_key: rekey::state(header.as_ref()),
@@ -151,8 +163,18 @@ pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
             .is_some_and(|header| header.has(unclaimed::temporary::TOKEN)),
         can_encrypt: encrypting::possible(&disk),
         tpm_unlocks: keys::unavailable_reason(tpm).is_none(),
-        unlock: header.as_ref().map(unlock_methods).unwrap_or_default(),
-        recovery_key_stored: keys::has_escrow(),
+        unlock: match &header {
+            Some(header) if private_homes => {
+                if matches!(unlock::startup::required(header), Ok(true)) {
+                    vec!["tpm"]
+                } else {
+                    Vec::new()
+                }
+            }
+            Some(header) => unlock_methods(header),
+            None => Vec::new(),
+        },
+        recovery_key_stored: !private_homes && keys::has_escrow(),
         older_recovery_key: keys::escrow_is_older_kind(),
         tpm_refused: header.as_ref().is_some_and(|header| header.has(luks::TPM2))
             && !seal::sealed_this_start()

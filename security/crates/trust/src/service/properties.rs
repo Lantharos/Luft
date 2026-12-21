@@ -135,6 +135,7 @@ pub fn disk(
     dict([
         ("Device", disk.device.as_str().into()),
         ("Encrypted", disk.encrypted.into()),
+        ("PrivateHomes", disk.private_homes.into()),
         ("Encrypting", state.into()),
         ("Progress", progress.into()),
         ("Remaining", remaining.into()),

@@ -46,7 +46,7 @@ EOF
     trace)
         pgrep -xu greetd kestrel
         [[ ! -e /dev/mapper/luft-machine ]]
-        systemd-run --unit=handoff-check --service-type=exec \
+        systemd-run --unit=handoff-check --remain-after-exit --service-type=exec \
             -p StandardOutput=file:/run/handoff.log -p StandardError=inherit \
             chrt --rr 1 /run/handoff /dev/dri/card* 20
         ;;
@@ -80,7 +80,8 @@ EOF
         echo "Home closed"
         ;;
     display)
-        grep -Eq '^[1-9][0-9]* refreshes, [1-9][0-9]* framebuffer changes, 0 inactive, 0 sequence gaps$' /run/handoff.log
+        [[ $(systemctl show -p Result --value handoff-check.service) == success ]]
+        grep -Eq '^CRTC [0-9]+: [1-9][0-9]* refreshes, [1-9][0-9]* framebuffer changes, 0 inactive, 0 sequence gaps$' /run/handoff.log
         ;;
     *) exit 1 ;;
 esac

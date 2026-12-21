@@ -1,9 +1,15 @@
 mod activation;
 pub mod boot;
 pub mod devices;
+mod identity;
+mod import;
+mod policy;
+pub use import::import_accounts;
+pub mod manage;
 mod provision;
 mod storage;
 pub use provision::{initialize_machine, provision, require_trusted_startup};
+pub mod recovery;
 mod registration;
 pub use registration::register;
 pub mod password;
@@ -29,7 +35,7 @@ const MARKER: &str = "/sysroot/luft-accounts";
 const DIRECTORY: &str = "/var/lib/luft-accounts";
 const PRIVATE: &str = "/run/trustd/machine/accounts";
 
-#[derive(Serialize, Deserialize, PartialEq)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 struct Account {
     user: String,
     uid: u32,
@@ -63,7 +69,11 @@ fn bind(source: &Path, target: &str) -> Result<()> {
     Ok(())
 }
 
-fn device() -> Result<PathBuf> {
+pub(super) fn installed() -> bool {
+    Path::new(MARKER).exists()
+}
+
+pub(super) fn device() -> Result<PathBuf> {
     let system = blocks::mount_at("/sysroot").context("Missing system volume")?;
     adjacent(&system.source)
 }
@@ -169,13 +179,6 @@ impl Account {
             "Account identity changed"
         );
         Ok(entry)
-    }
-
-    fn verify(&self) -> Result<()> {
-        private_dir(Path::new(PRIVATE))?;
-        let saved: Self = serde_json::from_slice(&fs::read(format!("{PRIVATE}/{}", self.id))?)?;
-        ensure!(saved == *self, "Account does not own this home");
-        Ok(())
     }
 
     fn target(&self) -> String {
@@ -301,7 +304,12 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         account.trusted_startup,
         access.as_ref(),
         |mount| {
+            policy::resume(&account, Path::new(mount))?;
             account.verify()?;
+            ensure!(
+                factor.is_empty() || !account.changing().try_exists()?,
+                "Finish changing your password first"
+            );
             devices::reconcile(&account, Path::new(mount), factor)?;
             if pending {
                 ensure!(account.pending(PRIVATE)?, "Unexpected account activation");
@@ -309,6 +317,7 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
                 account.complete_activation()?;
             } else if factor.is_empty() {
                 password::reconcile(&account, &keys)?;
+                recovery::resume(&account, Path::new(mount), &keys)?;
                 if account.pending(PRIVATE)? {
                     account.complete_activation()?;
                 }

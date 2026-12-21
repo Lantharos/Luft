@@ -55,6 +55,11 @@ impl Account {
     }
 
     pub fn create(&self, deployment: &Deployment) -> Result<()> {
+        self.register(deployment)?;
+        self.populate(deployment, true)
+    }
+
+    pub(super) fn register(&self, deployment: &Deployment) -> Result<()> {
         self.check()?;
         let home = format!("{HOMES}/{}", self.name);
         Tool::new("useradd")
@@ -63,13 +68,23 @@ impl Account {
             .args(["--groups", "wheel", "--no-create-home", "--home-dir", &home])
             .args(["--comment", &self.full_name, &self.name])
             .run()?;
+        let records = ["passwd", "shadow", "group", "gshadow"]
+            .into_iter()
+            .flat_map(|name| [deployment.etc(name), deployment.etc(&format!("{name}-"))])
+            .filter(|path| path.exists())
+            .collect::<Vec<_>>();
+        deployment.relabel(&records)?;
         Tool::new("chpasswd")
             .arg("--root")
             .arg(&deployment.root)
             .args(["--crypt-method", "YESCRYPT"])
             .input(Zeroizing::new(format!("{}:{}\n", self.name, *self.password)).as_bytes())
             .run()?;
-        let folder = deployment.var(home.trim_start_matches("/var/"));
+        deployment.relabel(&records)
+    }
+
+    pub(super) fn populate(&self, deployment: &Deployment, handoff: bool) -> Result<()> {
+        let folder = deployment.var(&format!("home/{}", self.name));
         std::fs::create_dir_all(&folder)?;
         Tool::new("cp")
             .args(["--archive", "--no-target-directory"])
@@ -78,15 +93,15 @@ impl Account {
             .run()?;
         let ids = self.ids(deployment)?;
         let uid = ids.split(':').next().unwrap_or_default();
-        let keyring_state = keyring::prepare(deployment, &folder, uid, &self.password)?;
+        if handoff {
+            deployment.relabel(&[keyring::prepare(deployment, &folder, uid, &self.password)?])?;
+        }
         Tool::new("chown")
             .args(["--recursive", &ids])
             .arg(&folder)
             .run()?;
         Tool::new("chmod").arg("0700").arg(&folder).run()?;
-        deployment
-            .relabel(&["passwd", "shadow", "group", "gshadow"].map(|name| deployment.etc(name)))?;
-        deployment.relabel(&[folder, keyring_state])
+        deployment.relabel(&[folder])
     }
 }
 

@@ -42,7 +42,7 @@ install -m644 "$here/luft-bootc-setup.service" "$root/"
 size=48G
 if [[ -n ${MIGRATION_UKI:-} ]]; then
     size=18G
-    install -m755 target/release/luft-migration os/migration/stage.sh "$here/conversion" "$root/"
+    install -m755 target/release/{luft-migration,luft-stage} os/migration/stage.sh "$here/conversion" "$root/"
     install -m644 "$MIGRATION_UKI" "$root/migration.efi"
     sha256sum "$media/$id.oci" | cut -d' ' -f1 >"$root/archive-digest"
 fi

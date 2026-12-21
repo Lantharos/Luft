@@ -1,7 +1,7 @@
 import list from '@luft/recovery-key/english.txt?raw';
 
 const WORDS = list.trim().split('\n');
-const KEY_WORDS = 12;
+export const KEY_WORDS = 12;
 const SHORTEST_PREFIX = 4;
 
 export function completeWord(typed: string): string | null {

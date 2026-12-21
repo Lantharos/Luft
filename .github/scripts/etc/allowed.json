@@ -28,7 +28,10 @@
 	"apps/system/setup/installer/src/install/configure/networks.rs": {
 		"/etc/NetworkManager/system-connections": "Reads the live system's Wi-Fi networks, to hand them to the installed one as NetworkManager's own configuration"
 	},
-	"os/migration/src/bin/luft-stage.rs": {
+	"os/migration/src/bin/luft-stage/accounts.rs": {
+		"/etc": "Reads local accounts and groups to populate the staged deployment"
+	},
+	"os/migration/src/bin/luft-stage/main.rs": {
 		"/etc": "Confirms the running deployment belongs to the encrypted volume",
 		"/etc/NetworkManager/system-connections": "Reads the active network profiles to copy into encrypted machine storage"
 	},
@@ -108,6 +111,9 @@
 	},
 	"security/crates/trust/src/disk/login/boot.rs": {
 		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment"
+	},
+	"security/crates/trust/src/disk/login/identity.rs": {
+		"/etc": "Compares local account records with the private registration before attaching a home"
 	},
 	"security/crates/trust/src/disk/login/storage.rs": {
 		"/etc/NetworkManager/system-connections": "Mounts the encrypted connection directory at the path NetworkManager reads"

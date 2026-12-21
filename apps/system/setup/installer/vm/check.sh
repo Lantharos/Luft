@@ -70,7 +70,6 @@ HINTS='{"language":"en_US","locale":"de_AT","timezone":"Europe/Vienna","keyboard
 ASKED=/run/luft-check/asked-for-code
 CODE=31415926
 RECOVERY_KEY='legal winner thank year wave sausage worth useful legal winner thank yellow'
-PASSPHRASE='correct horse battery'
 
 check_meet_hints() {
   local hints
@@ -152,7 +151,7 @@ check_whole_drive() {
   pass "the survey offers the empty drive and keeps the running one out"
   call Configure s '{"locale":"en_GB.UTF-8","keyboard":{"layout":"de","variant":"nodeadkeys"},"timezone":"Europe/Berlin","hostname":"ada-laptop"}' > /dev/null ||
     fail "the regional settings weren't taken"
-  call Install s "{\"target\":{\"kind\":\"whole\",\"drive\":\"$drive\"},\"variant\":\"default\"}" > /dev/null || fail "installing didn't start"
+  call Install s "{\"target\":{\"kind\":\"whole\",\"drive\":\"$drive\"},\"variant\":\"default\",\"encryption\":{\"recoveryKey\":\"$RECOVERY_KEY\"}}" > /dev/null || fail "installing didn't start"
   call CreateAccount sss ada "Ada Lovelace" "correct horse" > /dev/null || fail "the account wasn't taken"
   wait_for_install
 
@@ -161,23 +160,21 @@ check_whole_drive() {
   root="$(deployment "$TARGET")"
   state="$TARGET/state/os/default/var"
   [[ -d "$root" ]] || fail "bootc made no deployment"
-  [[ "$(lsblk -no PARTTYPE,FSTYPE /dev/vdb | xargs)" == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b vfat 4f68bce3-e8cd-4db1-96e7-fbcaf984b709 btrfs" ]] ||
-    fail "the partitions aren't EFI and root: $(lsblk -no PARTTYPE,FSTYPE /dev/vdb | xargs)"
-  pass "the drive has an EFI system partition and Luft's btrfs"
+  [[ "$(lsblk -no PARTTYPE,FSTYPE /dev/vdb | xargs)" == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b vfat 4f68bce3-e8cd-4db1-96e7-fbcaf984b709 btrfs b23cae22-dcd5-4f2d-80ad-61e815236589 crypto_LUKS" ]] ||
+    fail "the partitions aren't EFI, root and encrypted data: $(lsblk -no PARTTYPE,FSTYPE /dev/vdb | xargs)"
+  pass "the encrypted data partition follows the system"
   grep -q '^ada:.*:Ada Lovelace:/var/home/ada:' "$root/etc/passwd" && grep -q '^wheel:.*ada' "$root/etc/group" &&
     grep -q '^ada:\$' "$root/etc/shadow" || fail "the account isn't in the new system"
-  [[ "$(stat -c '%u %a' "$state/home/ada" 2>&1)" == "1000 700" ]] ||
-    fail "the home folder is missing or not private: $(stat -c '%u %a' "$state/home/ada" 2>&1)"
-  pass "the account, its password and its home folder are in the new system"
+  [[ -d "$TARGET/luft-accounts" && -z "$(ls -A "$state/home/ada")" && ! -e "$root/etc/NetworkManager/system-connections/Lovelace.nmconnection" ]] ||
+    fail "private data is on the system partition"
+  check_encrypted /dev/vdb3 "$state" "correct horse" wifi
   [[ "$(readlink "$root/etc/localtime")" == ../usr/share/zoneinfo/Europe/Berlin ]] && grep -q '^LANG=en_GB.UTF-8$' "$root/etc/locale.conf" &&
     grep -q '^XKBLAYOUT=de$' "$root/etc/vconsole.conf" && grep -q '"nodeadkeys"' "$root/etc/X11/xorg.conf.d/00-keyboard.conf" &&
     [[ "$(cat "$root/etc/hostname")" == ada-laptop ]] || fail "the regional settings aren't in the new system"
   pass "the time zone, language, keyboard and name are in the new system"
-  check_wifi_carried "$root"
-  [[ "$(xargs < "$state/lib/luft-greeter/initial-session.toml")" == "user = ada command = /usr/bin/luft-session" ]] ||
-    fail "starting doesn't sign ada in by itself"
+  [[ ! -e "$state/lib/luft-greeter/initial-session.toml" ]] || fail "automatic login would bypass the greeter"
   [[ "$(cat "$state/lib/installer/first-boot")" == ada ]] || fail "the first start won't open setup"
-  pass "every start signs ada straight into setup until it's finished"
+  pass "setup waits for the owner's first sign-in"
   local followed
   followed="$(sed -n 's/^target = "\(.*\)"$/\1/p' /usr/lib/installer/install.toml)"
   grep -rqsx ".*$followed" "$TARGET"/state/deploy/*/*.origin || fail "updates won't come from the image the stick carries"
@@ -199,30 +196,31 @@ check_free_space() {
   offset="$(jq -r '.drives[] | select(.device == "/dev/vdc") | .free[0].offset' <<< "$survey")"
   [[ -n "$drive" && "$offset" =~ ^[0-9]+$ ]] || fail "the survey doesn't offer the free space"
   call Configure s '{"locale":"en_US.UTF-8","keyboard":{"layout":"us","variant":""},"timezone":"UTC","hostname":"grace-computer"}' > /dev/null
-  call Install s "{\"target\":{\"kind\":\"free\",\"drive\":\"$drive\",\"offset\":$offset},\"variant\":\"default\",\"encryption\":{\"recoveryKey\":\"$RECOVERY_KEY\",\"passphrase\":\"$PASSPHRASE\"}}" > /dev/null ||
+  call Install s "{\"target\":{\"kind\":\"free\",\"drive\":\"$drive\",\"offset\":$offset},\"variant\":\"default\",\"encryption\":{\"recoveryKey\":\"$RECOVERY_KEY\"}}" > /dev/null ||
     fail "installing into free space didn't start"
-  call CreateAccount sss grace "Grace Hopper" "cobol" > /dev/null
+  call CreateAccount sss grace "Grace Hopper" "cobol-password" > /dev/null
   wait_for_install
   mkdir -p "$TARGET" && mount -o ro /dev/vdc1 "$TARGET" && [[ "$(cat "$TARGET/kept")" == "still here" ]] ||
     fail "the partition that was already there changed"
   umount "$TARGET"
-  [[ "$(lsblk -no FSTYPE /dev/vdc | xargs)" == "ext4 vfat crypto_LUKS" ]] || fail "Luft's partitions aren't in the free space"
+  [[ "$(lsblk -no FSTYPE /dev/vdc | xargs)" == "ext4 vfat btrfs crypto_LUKS" ]] || fail "Luft's partitions aren't in the free space"
   pass "Luft goes into free space and leaves the partition before it alone"
-  check_encrypted /dev/vdc3
+  mount -o ro /dev/vdc3 "$TARGET" || fail "the new system doesn't mount"
+  check_encrypted /dev/vdc4 "$TARGET/state/os/default/var" cobol-password
+  umount "$TARGET"
 }
 
 check_encrypted() {
-  local partition=$1
-  cryptsetup luksDump "$partition" | grep -q 'systemd-recovery' || fail "the recovery key isn't marked in Luft's encryption"
-  printf '%s' "$PASSPHRASE" | cryptsetup open --test-passphrase --key-file - "$partition" &&
-    printf '%s' "$RECOVERY_KEY" | cryptsetup open --test-passphrase --key-file - "$partition" ||
-    fail "Luft's encryption doesn't open with the passphrase and the recovery key"
-  printf '%s' "$PASSPHRASE" | cryptsetup open --readonly --key-file - "$partition" luft-check || fail "Luft's encryption doesn't open"
-  [[ "$(blkid -o value -s TYPE /dev/mapper/luft-check)" == btrfs ]] && mount -o ro /dev/mapper/luft-check "$TARGET" &&
-    [[ -d "$(deployment "$TARGET")" ]] || fail "Luft isn't installed inside its encryption"
-  umount "$TARGET"
-  cryptsetup close luft-check
-  pass "Luft is installed inside LUKS2 that opens with the passphrase and the recovery key"
+  local id
+  id=$(jq -er .id "$2/lib/luft-accounts/1000") || fail "the account is missing"
+  echo "$3" | trustctl encryption open-session "$1" "$id" || fail "the account password didn't open the machine and home"
+  [[ "$(stat -c '%u %a' "/run/trustd/homes/$id/home")" == "1000 700" ]] || fail "the home isn't private"
+  if [[ ${4:-} == wifi ]]; then
+    check_wifi_carried /run/trustd/machine/state/os/default
+  fi
+  trustctl encryption close-session "$id" && umount /run/trustd/machine && cryptsetup close luft-machine ||
+    fail "the private volumes didn't close"
+  pass "one sign-in opens encrypted storage and the private home"
 }
 
 prepare_windows() {
@@ -256,12 +254,12 @@ check_alongside_windows() {
   pass "Windows with a 100 MB EFI system partition can share its drive"
   size=$((40 * 1024 * 1024 * 1024))
   call Configure s '{"locale":"en_US.UTF-8","keyboard":{"layout":"us","variant":""},"timezone":"UTC","hostname":"ada-laptop"}' > /dev/null
-  call Install s "{\"target\":{\"kind\":\"alongside\",\"drive\":\"$drive\",\"size\":$size},\"variant\":\"default\"}" > /dev/null ||
+  call Install s "{\"target\":{\"kind\":\"alongside\",\"drive\":\"$drive\",\"size\":$size},\"variant\":\"default\",\"encryption\":{\"recoveryKey\":\"$RECOVERY_KEY\"}}" > /dev/null ||
     fail "installing next to Windows didn't start"
   call CreateAccount sss ada "Ada Lovelace" "correct horse" > /dev/null
   wait_for_install
 
-  [[ "$(lsblk -no PARTTYPE,FSTYPE /dev/vde | xargs)" == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b vfat e3c9e316-0b5c-4db8-817d-f92df00215ae ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 ntfs bc13c2ff-59e6-4262-a352-b275fd6f7172 vfat 4f68bce3-e8cd-4db1-96e7-fbcaf984b709 btrfs" ]] ||
+  [[ "$(lsblk -no PARTTYPE,FSTYPE /dev/vde | xargs)" == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b vfat e3c9e316-0b5c-4db8-817d-f92df00215ae ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 ntfs bc13c2ff-59e6-4262-a352-b275fd6f7172 vfat 4f68bce3-e8cd-4db1-96e7-fbcaf984b709 btrfs b23cae22-dcd5-4f2d-80ad-61e815236589 crypto_LUKS" ]] ||
     fail "the drive isn't Windows' partitions, a startup partition and Luft: $(lsblk -no PARTTYPE,FSTYPE /dev/vde | xargs)"
   pass "Luft adds a startup partition next to Windows' small EFI system partition"
   ntfs-3g -o ro /dev/vde3 "$TARGET" && [[ "$(cat "$TARGET/Users/Ada/Documents/notes.txt")" == "notes from Windows" ]] ||

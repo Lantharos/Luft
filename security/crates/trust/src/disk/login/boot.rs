@@ -38,6 +38,10 @@ fn split() -> Result<bool> {
     let Some(root) = blocks::mount_at(ROOT) else {
         return Ok(false);
     };
+    ensure!(
+        !Path::new(ROOT).join("luft-importing").try_exists()?,
+        "Finish importing all homes before starting Luft"
+    );
     let marker = Path::new(ROOT).join("luft-accounts");
     if marker.symlink_metadata().is_ok() {
         private_dir(&marker)?;

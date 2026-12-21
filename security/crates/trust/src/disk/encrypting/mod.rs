@@ -51,7 +51,8 @@ pub fn underway() -> bool {
 }
 
 pub fn possible(disk: &SystemDisk) -> bool {
-    disk.mapping.is_none()
+    !super::login::installed()
+        && disk.mapping.is_none()
         && disk.root.fstype == "btrfs"
         && blocks::partition_type(&disk.partition).as_deref() == Some(ROOT_TYPE)
 }

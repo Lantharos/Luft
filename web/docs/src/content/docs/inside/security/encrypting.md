@@ -5,19 +5,19 @@ sidebar:
   order: 2.5
 ---
 
-Install Luft encrypts Luft's partition before anything is on it. Encrypting an installed Luft, and moving it to another partition or drive, happen at the next restart in the startup image, where the partition is already open, so no key is ever written in the clear. [Disk encryption and the TPM](/inside/security/encryption/) covers how the disk unlocks once it's encrypted.
+A fresh personal installation boots to Monument from the public system image. Signing in opens the shared data volume and one private home. Existing single-volume installations use [disk encryption and the TPM](/inside/security/encryption/).
 
 ## Encrypting while installing
 
-Install Luft formats Luft's partition with `trustctl encryption format`, keyed by the recovery key and, without a TPM, a passphrase of at least eight characters. Before the first start, `trustctl encryption seal` links the TPM. PCR 7 isn't sealed to what the live system measured, since it started through Fedora's shim and GRUB, but to what the computer will measure once Luft's key is in shim: trustd replays the event log without the live system's loader and adds Luft's key, then an organization's own when [its image](/inside/organizations/images/#unlocking-the-disk-after-joining) has one. If the prediction misses, the first start asks once for the recovery key that was just saved, and trustd seals to what that start measured.
+On a whole drive, in free space or alongside Windows, the installer creates the public Btrfs partition after the startup partitions and puts the LUKS2 data partition last. It reserves at least 4 GiB of the data partition outside the first home’s maximum size. The installer registers the owner, provisions both volumes with the account password and one personal recovery key, and opens the home before copying files. It closes both volumes before restart. The first sign-in uses the account password and opens setup without automatic login.
 
 Replacing a Linux system while keeping its files next to Luft can't be encrypted while installing, since those files stay on the same unencrypted partition.
 
 A computer installed for someone else is encrypted with a temporary key until its owner sets it up, and then gets a new volume key as well ([Computers waiting for their owner](/inside/system/unclaimed/)).
 
-## Account volumes in the migration VM
+## Account volumes
 
-The [single-drive VM](/inside/testing-vms/#single-drive-migration) exercises an experimental storage layout. The installer still creates the system partition described above. The split layout requires provisioning on a separate test disk.
+The [single-drive VM](/inside/testing-vms/#single-drive-migration) exercises conversion from an existing encrypted disk. Conversion requires enough space for the public image and for copying homes.
 
 An account has a UUID independent of its name and numeric user ID. A `luft-account` token in each LUKS2 header associates the UUID with its password slot. The UUID and slot number are public. Opening a slot proves access to that volume. PAM still has to authorize a desktop session.
 
@@ -27,13 +27,13 @@ Machine storage contains system package images and a root-only `homes` directory
 
 ### Preparing an existing drive
 
-The staging tool `luft-stage` takes the encrypted Btrfs mount, an update tag, an exact SHA-256 manifest digest and the space to reserve in MiB. It uses Install Luft’s signature policy with the image’s built-in signing requirements for the Luft repository. It verifies the digest and the `account-v2` storage label before asking bootc to prepare the system. The active deployment’s private NetworkManager profiles are copied inside encrypted machine storage. The VM harness supplies a local archive signed with disposable startup keys and exercises the disk operations separately from the registry download.
+The staging command `luft-stage prepare` takes the encrypted Btrfs mount, an update tag, an exact SHA-256 manifest digest and the space to reserve in MiB. It uses Install Luft’s signature policy with the image’s built-in signing requirements for the Luft repository. It verifies the digest and the `account-v2` storage label before asking bootc to prepare the system. Before publishing the image it matches every personal account to its home, carries over the UID, password hash and group memberships, and rejects conflicting identities. System accounts come from the signed image. The active deployment’s private NetworkManager profiles are copied inside encrypted machine storage. The VM harness supplies a local archive signed with disposable startup keys and exercises the disk operations separately from the registry download.
 
 The [signed recovery VM](/inside/testing-vms/#signed-recovery-during-a-partition-table-update) stages a fresh deployment inside the old encrypted Btrfs file system. `os/migration/stage.sh` starts with an empty disk image and installs an OCI archive with bootc. It checks the archive against the supplied digest before and after installation. Btrfs reflinks give the boot and system partitions separate files without another full copy. Neither file comes from a used partition, where unallocated blocks can still contain private data.
 
 After configuring the new system, `luft-migration authorize` takes the previous disk’s recovery key through a pipe. It writes a binary request for EFI as `luft-request`. The HMAC covers the original GPT, LUKS UUID, new partition identifier, space to reserve and final public image digest. The request contains no key. The offline environment needs the same recovery key again. The VM supplies a synthetic key. This step does not authenticate the publisher of the OCI archive.
 
-In the offline startup image, `begin` checks the request and the current partition tables. The encrypted system must immediately follow EFI. The runner reserves journal space on EFI before asking trustd to shrink the file system. Trustd checks the partition type, startup credentials, battery status and available space. It requires an idle encrypted system with a single Btrfs device. It also checks that `public.img` belongs to root, has one link, matches the partition size and agrees with the authorized digest.
+In the offline startup image, `begin` resumes an authenticated journal if one exists. Otherwise it checks the request and the current partition tables. The encrypted system must immediately follow EFI. The runner reserves journal space on EFI before asking trustd to shrink the file system. Trustd checks the partition type, startup credentials, battery status and available space. It requires an idle encrypted system with a single Btrfs device. It also checks that `public.img` belongs to root, has one link, matches the partition size and agrees with the authorized digest.
 
 Repeating the same preparation keeps the same target size. The partition table stays intact until the encrypted blocks have moved. After writing and flushing the journal, the runner unmounts EFI, reopens it read-only and reads the journal back. It releases the mount before opening the disk exclusively.
 
@@ -51,7 +51,7 @@ For the first account, `trustctl encryption provision-home NAME --size-mib SIZE`
 
 To add someone else, use `--authorize EXISTING_NAME` and supply the existing account’s recovery phrase before the new person’s phrase and password. The accounts have independent recovery slots. The low-level `register-home` command checks an already opened pair of volumes against the account, personal phrase and password.
 
-For offline conversion, `provision-home NAME --size-mib SIZE --import` reads the previous installation’s recovery key and the first person’s new phrase. Once the personal slot is verified, trustd removes the previous disk’s slot. Further imports use `--authorize EXISTING_NAME`. The offline environment derives temporary credentials from each personal phrase and never needs the account passwords. A pending activation record lives on both the public partition and the encrypted volume.
+For offline conversion, `trustctl encryption import-accounts --size-mib SIZE NAME ...` reads the previous disk key followed by one distinct personal phrase per account. The initial list must match every home on the old volume. The public `luft-importing` marker blocks ordinary startup until all accounts have been imported. After interruption, provide the same names, size and phrases in the same order. The first account authorizes the subsequent imports. Existing account passwords stay with their owners.
 
 The first time that person signs in, Monument asks for their personal recovery phrase and account password. PAM checks the local password and account policy before the storage service opens the two enrollment slots, checks the private account record and replaces the temporary credentials. The service removes the public activation record after both new slots are committed. A restart before that point asks for the same phrase again. Later sign-ins use the normal account password.
 
@@ -67,7 +67,7 @@ Before releasing data, trustd checks the destination capacity and estimates work
 
 ### Signing in
 
-The directory `/sysroot/luft-accounts` identifies a provisioned system even before the deployment mounts `/var`. Public records live in `/var/lib/luft-accounts`, one per UID, so adding an account leaves the read-only system mount alone. The adjacent partition on the same disk holds the encrypted machine volume. Trustd checks the Linux root type and Luft’s dedicated GPT type (`b23cae22-dcd5-4f2d-80ad-61e815236589`) before using the partition. UDisks ignores this partition and the private device mappings so they stay out of the removable drive controls. After unlocking it, trustd checks the name, UID, primary group and home UUID against the private registration before attaching the home at `/var/home/<name>`. The mount point must be empty. Trustd applies the SELinux label for each home and package mount before starting the session.
+The directory `/sysroot/luft-accounts` identifies a provisioned system even before the deployment mounts `/var`. Public records live in `/var/lib/luft-accounts`, one per UID, so adding an account leaves the read-only system mount alone. The adjacent partition on the same disk holds the encrypted machine volume. Trustd checks the Linux root type and Luft’s dedicated GPT type (`b23cae22-dcd5-4f2d-80ad-61e815236589`) before using the partition. UDisks ignores this partition and the private device mappings so they stay out of the removable drive controls. After unlocking it, trustd checks the account record, UID, group memberships, shell, home path and a digest of the shadow entry against the private registration before attaching the home at `/var/home/<name>`. The mount point must be empty. Trustd applies the SELinux label for each home and package mount before starting the session.
 
 The greeter uses the regular greetd conversation. The storage step in `pam_luft_sign_in` keeps the password on that PAM handle until the account checks have passed. When PAM opens the session, it sends the credential over the root-only `/run/luft-sign-in/storage` socket. Systemd starts a separate trustctl process to open both volumes in the system mount namespace before the user manager starts. The greeter process never needs permission to mount a file system. Luft Keyring receives its own grant through the usual PAM step. While the home is locked, the greeter offers the password and enrolled keys or cards that can open storage. A screen lock leaves the home open, so the usual fingerprint and device choices remain available.
 
@@ -83,7 +83,7 @@ The public system holds the rest of `/var`, so the [swap service](/inside/system
 
 By default, a [security key or smart card](/inside/security/sign-in/) that returns a verified 32-byte secret can open both volumes. With trusted startup it opens only the home. After checking the signature, the sign-in service sends the secret through a root-only socket. Trustd derives a separate disk key using HKDF-SHA256 with the home UUID and credential ID. The keyring receives its usual secret. A fingerprint match reported by fprintd alone cannot open either volume.
 
-Registration derives an enrollment secret from the personal recovery phrase and account UUID. The encrypted home stores that secret outside the directory the user can access. With trusted startup it stores only the derived home credential. The phrase itself is never written there. The machine and home have separate enrollment keys derived from this secret. Trustd uses the stored credential to add and test device slots during an active session. It records an unfinished change in that same private area until the sign-in service has saved the device record. After interruption, trustd checks the saved record and removes incomplete slots before publishing the home. Removing a device retires its machine slot, if present, before its home slot. The password stays available.
+Registration derives an enrollment secret from the personal recovery phrase and account UUID. The encrypted home stores that secret outside the directory the user can access. With trusted startup it stores only the derived home credential. Outside a pending recovery key replacement the home keeps only derived enrollment material. The machine and home have separate enrollment keys derived from this secret. Trustd uses the stored credential to add and test device slots during an active session. It records an unfinished change in that same private area until the sign-in service has saved the device record. After interruption, trustd checks the saved record and removes incomplete slots before publishing the home. Removing a device retires its machine slot, if present, before its home slot. The password stays available.
 
 By default, each account uses two slots on the shared volume plus one for each enrolled storage device. With trusted startup, each account uses just one recovery slot there. Trustd reserves a slot for changing a password. A full header can limit the number of accounts and devices.
 
@@ -91,7 +91,11 @@ By default, each account uses two slots on the shared volume plus one for each e
 
 After sign-out, `trustctl encryption retire-home NAME UUID --authorize OTHER_NAME` reads the other account’s personal phrase. This leaves a working recovery slot for the remaining account. Trustd checks the private registration for `NAME`, withdraws it, revokes that account’s machine slots and moves its encrypted home and registration to `retired/` on the machine volume. It removes the public record last. An interrupted retirement can resume with the same name, home UUID and authorizing account.
 
-This leaves the local Unix account in place. The archived home retains its own keys. Only the archived account’s own credentials can open it. Retirement cannot revoke access to earlier copies of the disk.
+The command leaves the local Unix account in place. Removing an account in Settings also runs `userdel` after retirement. The archived home retains its own keys. Only the archived account’s own credentials can open it. Retirement cannot revoke access to earlier copies of the disk.
+
+### Replacing a personal recovery key
+
+With password-based startup, Settings checks the signed-in owner’s password before changing the recovery slots. Trustd records the pending phrase in a root-only file inside the encrypted home while it changes and verifies the machine and home credentials. An interrupted replacement resumes at sign-in. The previous phrase stops working once its slots are retired.
 
 ### Changing the password
 
@@ -101,13 +105,15 @@ For a signed-out account, `trustctl encryption reset-login NAME` reads the perso
 
 The same personal phrase works when the TPM cannot unlock storage. A password reset leaves the Keyring vault intact. Items protected only by the old password still need that password. A previously enrolled key or card can retain access through its own wrap.
 
-This protocol covers changes through Luft's password service. Changing a shadow entry directly leaves the encryption keys unchanged. The VM does not establish trust in the public account database, or protect all of `/etc` and `/var`.
+This protocol covers changes through Luft's password service. Changing a shadow entry directly leaves the encryption keys unchanged. The private identity check happens after unlocking and before publishing a home. It cannot authenticate every public file used before sign-in. The public password hashes remain readable to someone with physical disk access.
 
 Volume key rotation refuses a volume with account slots because each slot requires a separate credential.
 
 ### Requiring trusted startup
 
 By default the password can open machine storage without a TPM. For a new machine volume, `trustctl encryption require-trusted-startup DEVICE` takes the first person’s recovery phrase on standard input. It checks the running signed startup and seals a TPM slot to Secure Boot in PCR 7 and authorized startup measurements in PCR 11. Enable this before provisioning accounts. The command rejects volumes with existing password or device slots. Removing those slots alone would leave an earlier copy of the LUKS header usable.
+
+Settings can also enable trusted startup for a sole administrator before other accounts are enrolled. It adds the TPM credential before retiring password and device credentials on the machine partition. This cannot invalidate previously copied LUKS headers.
 
 With this policy, the outer volume accepts the TPM and each registered account’s personal recovery credential. Passwords, security keys and cards open the separate home volumes. Adding a device or changing a password leaves the outer policy intact.
 

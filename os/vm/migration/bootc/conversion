@@ -11,7 +11,11 @@ prepare_conversion() {
     mkdir -p /data
     mount /dev/mapper/old /data
     dd if=/dev/urandom of=/data/content bs=1M count=64 status=none
-    /stage.sh /data 8192 "$image" "$(< /archive-digest)" ghcr.io/lantharos/luft:1
+    useradd -M -d /var/home/owner -u 1000 -G wheel owner
+    echo owner:owner-password | chpasswd --crypt-method YESCRYPT
+    mkdir -p /data/state/os/default/var/home/owner
+    chown 1000:1000 /data/state/os/default/var/home/owner
+    /stage.sh /data 8192 "$image" "$(< /archive-digest)" ghcr.io/lantharos/luft:1 /luft-stage
     dd if=/data/startup.img of=/dev/vdc1 bs=4M conv=fsync status=none
     rm /data/startup.img
     mount /dev/vdc1 /run/esp

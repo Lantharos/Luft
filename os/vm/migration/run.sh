@@ -6,7 +6,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 root="$work/root"
 os/vm/migration/build.sh "$root" account
-(cd "$root" && find . -print0 | cpio --quiet -o -0 -H newc) > "$work/initrd"
+(cd "$root" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc) > "$work/initrd"
 truncate -s 768M "$work/drive.raw"
 unset DRIVES SECOND ISO SHARE SERIAL
 export LUFT_VM="$work" INITRD="$work/initrd" DISK="" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=3072 TIMEOUT=480

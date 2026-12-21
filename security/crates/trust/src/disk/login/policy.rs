@@ -1,0 +1,88 @@
+use std::fs::{self, File};
+use std::path::Path;
+
+use anyhow::{Result, ensure};
+
+use super::{Account, DIRECTORY, PRIVATE, device, devices, home, layout, startup};
+use crate::disk::unlock::{account, keys, luks};
+use crate::paths;
+use crate::system::secrets::secret::Secret;
+
+fn eligible(header: &luks::Header, owner: &Account) -> Result<()> {
+    ensure!(
+        header.passphrase_slots().is_empty()
+            && header.reencrypting.is_none()
+            && header.tokens.iter().all(|(_, token)| {
+                token.kind == luks::TPM2
+                    || (token.kind == account::TOKEN
+                        && token.account == owner.id
+                        && token.keyslots.len() <= 1)
+            }),
+        "Enable trusted startup before adding other accounts"
+    );
+    Ok(())
+}
+
+pub(super) fn enable(mut owner: Account, phrase: &Secret) -> Result<()> {
+    let _lock = layout::claim()?;
+    let mount = home::home(&owner.id).0;
+    let root = Path::new(&mount);
+    ensure!(
+        owner.active()?
+            && !owner.trusted_startup
+            && !owner.changing().try_exists()?
+            && !root.join(".new-recovery").try_exists()?
+            && !Path::new(PRIVATE).join(".provision").try_exists()?,
+        "Finish the pending storage change first"
+    );
+    devices::reconcile(&owner, root, "")?;
+    let partition = device()?;
+    let phrase = keys::recovery_key(phrase)?;
+    let access = owner.access(&partition, &phrase)?;
+    account::verify_recovery(&owner.image(), &phrase)?;
+    let keys = super::activation::personal(&owner, &phrase)?;
+    eligible(&startup::metadata(&partition)?, &owner)?;
+    startup::enroll(&partition, &access)?;
+    owner.trusted_startup = true;
+    paths::write_private(&root.join(".trusting"), keys.home.bytes())?;
+    File::open(root)?.sync_all()?;
+    paths::write_private(
+        &Path::new(DIRECTORY).join(owner.uid.to_string()),
+        &serde_json::to_vec(&owner)?,
+    )?;
+    File::open(DIRECTORY)?.sync_all()?;
+    resume(&owner, root)
+}
+
+pub(super) fn resume(owner: &Account, root: &Path) -> Result<()> {
+    let intent = root.join(".trusting");
+    if !owner.trusted_startup || !intent.try_exists()? {
+        return Ok(());
+    }
+    let mut original = owner.clone();
+    original.trusted_startup = false;
+    if owner.verify().is_err() {
+        original.verify()?;
+        paths::write_private(&Path::new(PRIVATE).join(&owner.id), &owner.identity()?)?;
+        File::open(PRIVATE)?.sync_all()?;
+    }
+    let partition = device()?;
+    let header = startup::metadata(&partition)?;
+    eligible(&header, owner)?;
+    startup::validate_tpm(&header)?;
+    let key = Secret::new(fs::read(&intent)?);
+    ensure!(
+        key.bytes().len() == 32,
+        "Missing home enrollment credential"
+    );
+    paths::write_private(&devices::authority(root), key.bytes())?;
+    File::open(root)?.sync_all()?;
+    account::require_tpm(&partition, &owner.id)?;
+    ensure!(
+        startup::required(&startup::metadata(&partition)?)?,
+        "Trusted startup is incomplete"
+    );
+    fs::remove_file(intent)?;
+    File::open(root)?.sync_all()?;
+    Ok(())
+}

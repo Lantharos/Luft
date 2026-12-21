@@ -3,8 +3,8 @@ set -euo pipefail
 umask 077
 export PATH=/usr/sbin:/usr/bin
 
-[[ $EUID == 0 && $# == 5 ]] || {
-    echo 'Usage: stage.sh MOUNT SIZE_MIB OCI_ARCHIVE ARCHIVE_SHA256 TARGET_IMAGE' >&2
+[[ $EUID == 0 && $# == 6 ]] || {
+    echo 'Usage: stage.sh MOUNT SIZE_MIB OCI_ARCHIVE ARCHIVE_SHA256 TARGET_IMAGE STAGER' >&2
     exit 1
 }
 state=$(realpath -e "$1")
@@ -53,6 +53,7 @@ uuid=$(blkid -s UUID -o value "${disk}p2")
 bootc install to-filesystem --composefs-backend --skip-fetch-check --skip-finalize \
     --source-imgref="oci-archive:$archive" --target-imgref="$target" \
     --root-mount-spec="UUID=$uuid" "$root"
+"$6" accounts "$state" "$root"
 umount "$root"
 verify
 extract() {

@@ -20,14 +20,16 @@
 	let claiming = $state(false);
 
 	let owner = $derived(flow.phase === 'unclaimed');
+	let personal = $derived(!owner && install.target?.kind !== 'replace');
 	let chip = $derived(setup.trust?.tpm ?? false);
 	let tpm = $derived(owner ? (setup.trust?.tpmUnlocks ?? false) : chip && setup.trust?.secureBoot === 'on');
 	let description = $derived.by(() => {
+		if (personal) return 'setup-protect-personal';
 		if (owner) return tpm ? 'setup-protect-keep-safe' : 'setup-protect-owner-passphrase';
 		if (tpm) return 'setup-protect-tpm';
 		return chip ? 'setup-protect-passphrase-secure-boot-off' : 'setup-protect-passphrase';
 	});
-	let passphraseReady = $derived(tpm || (passphrase.length >= SHORTEST_PASSPHRASE && passphrase === repeated));
+	let passphraseReady = $derived(personal || tpm || (passphrase.length >= SHORTEST_PASSPHRASE && passphrase === repeated));
 	let ready = $derived(Boolean(install.recoveryKey) && install.recoveryKeyKept && passphraseReady);
 
 	$effect(() => {
@@ -39,7 +41,7 @@
 	});
 
 	function choose(encrypt: boolean) {
-		confirming = { encryption: encrypt ? { recoveryKey: install.recoveryKey, passphrase: tpm ? '' : passphrase } : null };
+		confirming = { encryption: encrypt ? { recoveryKey: install.recoveryKey, passphrase: personal || tpm ? '' : passphrase } : null };
 	}
 
 	async function claim() {
@@ -67,7 +69,7 @@
 		{#if install.recoveryKey}
 			<KeyBackup key={install.recoveryKey} onkept={() => (install.recoveryKeyKept = true)} />
 		{/if}
-		{#if !tpm}
+		{#if !personal && !tpm}
 			<div class="grid grid-cols-2 gap-3">
 				<PasswordField bind:value={passphrase} label={t('setup-protect-passphrase-label')} showLabel autocomplete="new-password" />
 				<PasswordField bind:value={repeated} label={t('setup-protect-repeat')} showLabel autocomplete="new-password" error={repeated && repeated !== passphrase ? t('setup-protect-mismatch') : ''} live />
@@ -83,9 +85,11 @@
 				{#if claiming}<Spinner />{/if}{t(claiming ? 'setup-protect-claiming' : 'setup-continue')}
 			</button>
 		{:else}
-			<button type="button" class="plain-button large" disabled={install.starting} onclick={() => choose(false)}>{t('setup-protect-skip')}</button>
+			{#if !personal}
+				<button type="button" class="plain-button large" disabled={install.starting} onclick={() => choose(false)}>{t('setup-protect-skip')}</button>
+			{/if}
 			<button type="button" class="button primary large px-6" disabled={!ready || install.starting} onclick={() => choose(true)}>
-				{#if install.starting}<Spinner />{/if}{t(install.starting ? 'setup-destination-starting' : 'setup-protect-encrypt')}
+				{#if install.starting}<Spinner />{/if}{t(install.starting ? 'setup-destination-starting' : personal ? 'setup-continue' : 'setup-protect-encrypt')}
 			</button>
 		{/if}
 	{/snippet}

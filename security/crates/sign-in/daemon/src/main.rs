@@ -34,6 +34,11 @@ fn main() -> anyhow::Result<()> {
     let mut arguments = std::env::args().skip(1);
     match arguments.next().as_deref() {
         None => serve(),
+        Some("retire-account") => {
+            let uid = arguments.next().context("Missing account UID")?.parse()?;
+            store::Store::system().change(uid, |person| *person = store::Person::default())?;
+            Ok(())
+        }
         Some(ALLOW_PASSWORD) => {
             let user = arguments
                 .next()

@@ -72,6 +72,11 @@
          Otherwise a passphrase is required and is the only key until it's done: the restart asks for it
          before it starts encrypting, each later restart asks for it to unlock, and the recovery key is added
          once it's done. Neither key is kept anywhere in the clear. -->
+    <method name="ManagePrivateHome">
+      <arg name="operation" type="s" direction="in"/>
+      <arg name="user" type="s" direction="in"/>
+      <arg name="credentials" type="(sss)" direction="in"/>
+    </method>
     <method name="EncryptSystemDisk">
       <arg name="recovery_key" type="s" direction="in"/>
       <arg name="passphrase" type="s" direction="in"/>

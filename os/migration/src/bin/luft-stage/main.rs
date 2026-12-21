@@ -1,3 +1,5 @@
+mod accounts;
+
 use std::fs::{self, File};
 use std::io::Read;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
@@ -11,11 +13,19 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 const REPOSITORY: &str = "ghcr.io/lantharos/luft";
-const POLICY: &str = include_str!("../../../image/files/etc/containers/policy.json");
-const STAGE: &str = include_str!("../../stage.sh");
+const POLICY: &str = include_str!("../../../../image/files/etc/containers/policy.json");
+const STAGE: &str = include_str!("../../../stage.sh");
 
 #[derive(Parser)]
 #[command(about = "Prepare the signed public system on encrypted storage")]
+enum Stage {
+    /// Download and stage a verified system
+    Prepare(Args),
+    #[command(hide = true)]
+    Accounts { state: PathBuf, root: PathBuf },
+}
+
+#[derive(clap::Args)]
 struct Args {
     /// Root of the existing encrypted system file system
     mount: PathBuf,
@@ -166,11 +176,14 @@ fn network_profiles(mount: &Path, work: &Path) -> Result<PathBuf> {
 }
 
 fn main() -> Result<()> {
-    let args = Args::parse();
     ensure!(
         unsafe { libc::geteuid() } == 0,
         "Requires administrator access"
     );
+    let args = match Stage::parse() {
+        Stage::Prepare(args) => args,
+        Stage::Accounts { state, root } => return accounts::register(&state, &root),
+    };
     ensure!(
         (8192..=999999).contains(&args.space_mib)
             && (1..=128).contains(&args.tag.len())
@@ -213,6 +226,7 @@ fn main() -> Result<()> {
         .arg(archive)
         .arg(digest)
         .arg(format!("{REPOSITORY}:{}", args.tag))
+        .arg(std::env::current_exe()?)
         .status()?;
     ensure!(status.success(), "Could not prepare the public deployment");
     fs::rename(work.path().join("NetworkManager"), &profiles)?;

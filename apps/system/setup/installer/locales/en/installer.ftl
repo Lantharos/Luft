@@ -34,6 +34,7 @@ installer-space-too-small = That free space is too small for Luft.
 installer-user-name-invalid = That user name can't be used.
 installer-full-name-invalid = A name can't contain colons, commas or line breaks.
 installer-password-missing = Choose a password.
+installer-private-password = Choose a password of at least 8 characters that differs from your recovery key.
 installer-account-not-saved = The new account wasn't saved
 installer-account-missing = The new account is missing
 installer-regional-invalid = Those regional settings aren't valid.

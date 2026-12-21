@@ -18,7 +18,11 @@ mkdir -p /var/home /sysroot /run/trustd
 mount --bind / /sysroot
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 other_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
-if [[ ! -e /var/lib/luft-accounts/1000 ]]; then
+if grep -qw luft.install-owner /proc/cmdline; then
+    /usr/libexec/login-installer --ignored --nocapture install_encrypted_owner
+    [[ -f /var/lib/luft-accounts/1000 ]]
+    echo "Installed private owner"
+elif [[ ! -e /var/lib/luft-accounts/1000 ]]; then
     id owner &>/dev/null || useradd -M -d /var/home/owner -u 1000 owner
     echo owner:owner-password | chpasswd
     echo "Preparing machine storage"
@@ -151,6 +155,26 @@ homes=(/dev/mapper/luft-home-*)
 for device in /dev/vda3 /dev/mapper/luft-machine "${homes[@]}"; do
     udevadm info --query=property --name="$device" | grep -Fx UDISKS_IGNORE=1
 done
+if ! grep -Eq 'luft.(trusted-vm|enroll-key|use-key)' /proc/cmdline; then
+    cat >/etc/polkit-1/rules.d/40-account-test.rules <<'RULE'
+polkit.addRule(function(action, subject) {
+    if (action.id === "com.lantharos.trust.manage-encryption" && subject.user === "owner")
+        return polkit.Result.YES;
+});
+RULE
+    manage() {
+        runuser -u owner -- busctl --system --timeout=120 call com.lantharos.Trust1 /com/lantharos/Trust1 \
+            com.lantharos.Trust1 ManagePrivateHome 'ss(sss)' "$@"
+    }
+    manage add second "$recovery" "$other_key" second-password
+    uid=$(id -u second)
+    [[ -f /var/lib/luft-accounts/$uid && ! -d /var/home/second ]]
+    manage reset second "" "$other_key" reset-password
+    manage retire second "$recovery" "" ""
+    [[ ! -e /var/lib/luft-accounts/$uid ]]
+    if id second; then exit 1; fi
+    echo "Account management verified"
+fi
 touch /run/greetd/signed-out
 echo logout >/run/login-finish
 udevadm wait --removed --timeout=30 "${homes[@]}"

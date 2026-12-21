@@ -89,6 +89,7 @@ impl Status {
 
 #[derive(Default)]
 struct Inputs {
+    private_home: bool,
     regional: Option<Regional>,
     account: Option<Account>,
 }
@@ -105,15 +106,31 @@ impl Answers {
         self.given.notify_all();
     }
 
-    /// Drops the account a failed install was given, so the next one waits
-    /// for the person to give it again.
-    pub fn forget_account(&self) {
-        self.inputs.lock().expect("answers lock").account = None;
+    pub fn begin(&self, private_home: bool) {
+        let mut inputs = self.inputs.lock().expect("answers lock");
+        inputs.account = None;
+        inputs.private_home = private_home;
     }
 
-    pub fn set_account(&self, account: Account) {
-        self.inputs.lock().expect("answers lock").account = Some(account);
+    pub fn set_account(&self, account: Account) -> Result<()> {
+        let mut inputs = self.inputs.lock().expect("answers lock");
+        account.check()?;
+        if inputs.private_home {
+            let password = account.password.as_str();
+            anyhow::ensure!(
+                password.len() < 512
+                    && password.chars().count() >= 8
+                    && !password.contains(['\r', '\0'])
+                    && !matches!(
+                        luft_recovery_key::read(password.as_bytes()),
+                        luft_recovery_key::Reading::Key(_)
+                    ),
+                t!(L10N, "installer-private-password")
+            );
+        }
+        inputs.account = Some(account);
         self.given.notify_all();
+        Ok(())
     }
 
     fn wait(&self, account_needed: bool) -> (Regional, Option<Account>) {
@@ -185,7 +202,25 @@ pub fn run(job: Job, report: impl Fn(Status)) -> bool {
 fn prepare(job: &Job) -> Result<(Mounted, Option<Kept>)> {
     match &job.destination {
         Destination::Partitions(plan) => {
-            let parts = wait(partition::apply(plan, job.protection.is_some()))?;
+            let temporary = matches!(job.protection, Some(Protection::Temporary));
+            let layout = match &job.protection {
+                Some(Protection::Owner(protection)) => {
+                    let key = protection.recovery_key.as_str();
+                    let words: Vec<_> = key.split(' ').take(luft_recovery_key::WORDS + 1).collect();
+                    anyhow::ensure!(
+                        protection.passphrase.is_empty()
+                            && words
+                                .as_slice()
+                                .try_into()
+                                .is_ok_and(luft_recovery_key::checks),
+                        t!(L10N, "installer-encryption-failed")
+                    );
+                    drive::layout::separate(&plan.parts)?
+                }
+                Some(Protection::Temporary) => plan.parts.clone(),
+                None => anyhow::bail!(t!(L10N, "installer-encryption-failed")),
+            };
+            let parts = wait(partition::apply(plan, &layout, temporary))?;
             let skipped: Vec<&str> = job
                 .meet
                 .iter()
@@ -193,13 +228,7 @@ fn prepare(job: &Job) -> Result<(Mounted, Option<Kept>)> {
                 .map(|(_, partition)| partition)
                 .collect();
             Ok((
-                Mounted::assemble(
-                    job.target,
-                    &plan.device,
-                    &parts,
-                    &skipped,
-                    job.protection.as_ref(),
-                )?,
+                Mounted::assemble(job.target, &plan.device, &parts, &skipped, temporary)?,
                 None,
             ))
         }
@@ -214,7 +243,8 @@ fn first_account(
     job: &Job,
     kept: &Option<Kept>,
     account: Option<Account>,
-    deployment: &Deployment,
+    deployment: &mut Deployment,
+    mounted: &Mounted,
     unpacked: impl Fn(f64),
 ) -> Result<String> {
     match (kept, account) {
@@ -226,7 +256,13 @@ fn first_account(
             Ok(kept.owner().to_owned())
         }
         (None, Some(account)) => {
-            account.create(deployment)?;
+            let encryption = job
+                .protection
+                .as_ref()
+                .and_then(Protection::of_owner)
+                .context("Missing recovery key")?;
+            let state = mounted.state.as_deref().context("Missing data partition")?;
+            deployment.create_private(mounted.root(), state, &account, encryption)?;
             if let Some(windows) = &job.windows
                 && let Err(error) = windows.bring_bluetooth(deployment)
             {
@@ -290,7 +326,7 @@ fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
         .answers
         .wait(!for_someone_else && kept.as_ref().is_none_or(Kept::needs_password));
     report(Status::at(Stage::Configuring, copied));
-    let deployment = Deployment::mount(mounted.root(), &job.target.with_extension("system"))?;
+    let mut deployment = Deployment::mount(mounted.root(), &job.target.with_extension("system"))?;
     if let (Some(encryption), Some(opened)) = (
         job.protection.as_ref().and_then(Protection::of_owner),
         mounted.encrypted(),
@@ -307,7 +343,7 @@ fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
     if for_someone_else {
         handoff::wait_for_owner(&deployment, phase::WITH_INSTALLER)?;
     } else {
-        let user = first_account(job, &kept, account, &deployment, |done| {
+        let user = first_account(job, &kept, account, &mut deployment, &mounted, |done| {
             report(Status::at(
                 Stage::Configuring,
                 copied + (COPIED - copied) * done,
@@ -316,10 +352,14 @@ fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
         if let Err(error) = networks::keep_for_everyone(&deployment) {
             eprintln!("The Wi-Fi networks joined here weren't brought over: {error:#}");
         }
-        handoff::prepare(&deployment, &user)?;
+        if mounted.state.is_some() {
+            handoff::first_boot(&deployment, &user)?;
+        } else {
+            handoff::prepare(&deployment, &user)?;
+        }
     }
     let secure_boot_code = trust::ask_shim_to_trust_luft(&deployment)?;
-    drop(deployment);
+    deployment.finish()?;
     if let Some(kept) = kept {
         kept.finish()?;
     }

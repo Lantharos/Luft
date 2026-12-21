@@ -53,6 +53,15 @@ struct Plan {
     import: bool,
 }
 
+pub(super) fn pending_owner() -> Result<Option<Account>> {
+    let intent = Path::new(PRIVATE).join(".provision");
+    if !intent.try_exists()? {
+        return Ok(None);
+    }
+    let plan: Plan = serde_json::from_slice(&fs::read(intent)?)?;
+    Ok(Some(plan.owner))
+}
+
 impl Plan {
     fn finish(
         &self,

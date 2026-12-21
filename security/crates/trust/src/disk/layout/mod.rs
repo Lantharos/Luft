@@ -117,6 +117,11 @@ fn carry_on() -> Result<()> {
 }
 
 fn refuse_while_encrypting() -> Result<()> {
+    if super::login::installed() {
+        bail!(Unsupported(
+            "The system partition is followed by encrypted account storage.".to_owned()
+        ));
+    }
     if encrypting::underway() {
         bail!(Unsupported(
             "Luft is being encrypted. Change its size once that's done.".to_owned()

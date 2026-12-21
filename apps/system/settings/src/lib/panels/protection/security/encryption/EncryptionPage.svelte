@@ -4,6 +4,7 @@
 	import Dash from '#lib/components/cards/Dash.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import DrivesCard from './DrivesCard.svelte';
+	import Homes from './homes/Homes.svelte';
 	import EncryptionHero from './EncryptionHero.svelte';
 	import UnlockCards from './unlocking/UnlockCards.svelte';
 
@@ -18,7 +19,9 @@
 
 	{#if unlockable || trust.drives.available}
 		<Dash>
-			{#if unlockable}
+			{#if unlockable && disk.privateHomes}
+				<Homes available={disk.tpmUnlocks} trusted={disk.unlock.includes('tpm')} />
+			{:else if unlockable}
 				<UnlockCards {trust} />
 			{/if}
 			{#if trust.drives.available}

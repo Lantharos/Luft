@@ -219,7 +219,7 @@ pub(super) fn register_locked(
     } else {
         account.prepare_home(root, &old, import)?;
         sync(Path::new(home::STATE))?;
-        paths::write_private(&private, &record)?;
+        paths::write_private(&private, &account.identity()?)?;
         sync(Path::new(PRIVATE))?;
     }
     account.verify()?;

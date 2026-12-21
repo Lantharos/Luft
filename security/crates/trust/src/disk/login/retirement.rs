@@ -50,8 +50,7 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
         let retired = archive.join(format!("{id}.home"));
         if saved.try_exists()? {
             ensure!(
-                !record.try_exists()?
-                    && serde_json::from_slice::<Account>(&fs::read(&saved)?)? == owner,
+                !record.try_exists()? && fs::read(&saved)? == owner.identity()?,
                 "Retired account does not match"
             );
         } else {
@@ -70,6 +69,9 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
         }
         ensure!(retired.is_file(), "Missing retired home");
         syncfs(File::open(&archive)?)?;
+        if blocks::mount_at("/var/lib/fprint").is_some() {
+            super::devices::retire(&owner)?;
+        }
         owner.complete_activation()?;
         fs::remove_file(Path::new(DIRECTORY).join(uid.to_string()))?;
         File::open(DIRECTORY)?.sync_all()?;

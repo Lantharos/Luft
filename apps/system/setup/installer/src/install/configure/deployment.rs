@@ -14,11 +14,12 @@ const CONTEXTS: &str = "etc/selinux/targeted/contexts/files/file_contexts";
 pub struct Deployment {
     pub root: PathBuf,
     mounted: bool,
+    pub(super) private_home: Option<String>,
 }
 
-fn bind(source: &Path, target: &Path) -> Result<()> {
+pub(super) fn bind(source: &Path, target: &Path) -> Result<()> {
     Tool::new("mount")
-        .arg("--bind")
+        .args(["--bind", "--make-private"])
         .arg(source)
         .arg(target)
         .run()
@@ -48,6 +49,7 @@ impl Deployment {
     pub fn running() -> Self {
         Self {
             root: PathBuf::from("/"),
+            private_home: None,
             mounted: false,
         }
     }
@@ -67,6 +69,7 @@ impl Deployment {
             .with_context(|| t!(L10N, "installer-deployment-unopened"))?;
         Ok(Self {
             root: at.to_owned(),
+            private_home: None,
             mounted: true,
         })
     }
@@ -107,13 +110,85 @@ impl Deployment {
     }
 }
 
+impl Deployment {
+    pub fn finish(mut self) -> Result<()> {
+        self.unmount()
+    }
+
+    fn unmount(&mut self) -> Result<()> {
+        if let Some(uid) = &self.private_home
+            && self.mounted
+        {
+            Tool::new("chroot")
+                .arg(&self.root)
+                .args(["trustctl", "encryption", "logout", uid])
+                .run()?;
+        }
+        if self.mounted {
+            Tool::new("umount")
+                .arg("--recursive")
+                .arg(&self.root)
+                .run()?;
+            self.mounted = false;
+        }
+        if self.private_home.is_some() {
+            Tool::new("cryptsetup")
+                .args(["close", "luft-machine"])
+                .run()?;
+            self.private_home = None;
+        }
+        Ok(())
+    }
+}
+
 impl Drop for Deployment {
     fn drop(&mut self) {
-        if !self.mounted {
-            return;
-        }
-        if let Err(error) = Tool::new("umount").arg("--recursive").arg(&self.root).run() {
+        if let Err(error) = self.unmount() {
             eprintln!("The new system's deployment couldn't be unmounted: {error:#}");
         }
     }
+}
+
+#[cfg(test)]
+#[test]
+#[ignore = "Runs inside os/vm/migration/session with INSTALLER=1"]
+fn install_encrypted_owner() -> Result<()> {
+    use super::account::Account;
+    use luft_installer_contract::Encryption;
+    use zeroize::Zeroizing;
+
+    let boot = std::fs::read_to_string("/proc/cmdline")?;
+    anyhow::ensure!(
+        ["luft.login-vm", "luft.install-owner", "install"]
+            .iter()
+            .all(|flag| boot.split_whitespace().any(|arg| arg == *flag))
+    );
+    let target = PathBuf::from("/run/installer-target");
+    std::fs::create_dir(&target)?;
+    bind(Path::new("/"), &target)?;
+    let mut system = Deployment {
+        root: target,
+        mounted: true,
+        private_home: None,
+    };
+    let account = Account {
+        name: "owner".into(),
+        full_name: "Owner".into(),
+        password: Zeroizing::new("owner-password".into()),
+    };
+    let protection = Encryption {
+        recovery_key: Zeroizing::new(
+            "legal winner thank year wave sausage worth useful legal winner thank yellow".into(),
+        ),
+        passphrase: Zeroizing::default(),
+    };
+    system.create_private(Path::new("/sysroot"), "/dev/vda3", &account, &protection)?;
+    let home = system.var("home/owner");
+    anyhow::ensure!(home.join(".bashrc").is_file());
+    system.finish()?;
+    anyhow::ensure!(
+        std::fs::read_dir("/var/home/owner")?.next().is_none()
+            && !Path::new("/dev/mapper/luft-machine").exists()
+    );
+    Ok(())
 }

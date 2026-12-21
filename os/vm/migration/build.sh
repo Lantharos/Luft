@@ -4,7 +4,7 @@ root=$1
 mkdir -p "$root"/{proc,sys,dev,run,tmp,state,data,usr/bin,usr/lib64,etc}
 ln -s usr/bin "$root/bin"
 ln -s usr/lib64 "$root/lib64"
-cargo build --release -p luft-migration --bin luft-migration --example guest
+cargo build --release -p luft-migration --bins --example guest
 cargo build --profile session -p trustd --bin trustctl
 echo ID=luft >"$root/etc/initrd-release"
 modules=(dm_crypt fat vfat nls_iso8859_1)
@@ -33,7 +33,12 @@ else
     echo 'owner:x:1000:1000:Owner:/var/home/owner:/bin/bash' >> "$root/etc/passwd"
     hash=$(echo owner-password | openssl passwd -6 -stdin)
     echo "owner:$hash:20000:0:99999:7:::" > "$root/etc/shadow"
+    cp target/release/luft-stage "$root/bin/"
+    hash=$(echo guest-original | openssl passwd -6 -stdin)
+    echo "guest:$hash:20000:0:99999:7:::" >> "$root/etc/shadow"
+    echo "wheel:x:10:" > "$root/etc/group"
     chmod 600 "$root/etc/shadow"
+    chmod 644 "$root/etc/passwd" "$root/etc/group"
     {
         grep -F 'pam_luft_sign_in.so startup' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|;s/success=1/success=ok/'
         echo 'auth requisite /bin/pam_unix.so'

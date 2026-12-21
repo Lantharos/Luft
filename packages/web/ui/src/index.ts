@@ -64,6 +64,7 @@ export { default as StrengthMeter } from './security/strength/StrengthMeter.svel
 export { PASSWORD_MINIMUM, passwordStrength, type PasswordStrength } from './security/strength/strength';
 export { default as RecoveryKey } from './security/recovery/RecoveryKey.svelte';
 export { default as RecoveryKeyDialog } from './security/recovery/RecoveryKeyDialog.svelte';
+export { default as RecoveryEntry } from './security/recovery/RecoveryEntry.svelte';
 export { default as RecoveryWords } from './security/recovery/RecoveryWords.svelte';
 export { default as WriteDownDialog } from './security/recovery/WriteDownDialog.svelte';
 

@@ -14,6 +14,7 @@ pub struct Mounted {
     pub root_uuid: String,
     pub esp: String,
     encrypted: Option<Opened>,
+    pub state: Option<String>,
 }
 
 fn find(parts: &[Created], role: Role) -> Option<&Created> {
@@ -69,16 +70,20 @@ impl Mounted {
         drive_device: &str,
         parts: &[Created],
         skipped_esps: &[&str],
-        protection: Option<&Protection>,
+        temporary: bool,
     ) -> Result<Self> {
         let system = find(parts, Role::Root).with_context(|| t!(L10N, "installer-no-root"))?;
         let esp = first_esp(drive_device, skipped_esps)?;
-        match protection {
-            Some(protection) => {
-                Self::open_encrypted(encryption::open(protection, &system.device)?, root, esp)
-            }
-            None => Self::open(&system.device, "", root, &system.uuid, esp),
+        if temporary {
+            return Self::open_encrypted(
+                encryption::open(&Protection::Temporary, &system.device)?,
+                root,
+                esp,
+            );
         }
+        let mut mounted = Self::open(&system.device, "", root, &system.uuid, esp)?;
+        mounted.state = find(parts, Role::State).map(|part| part.device.clone());
+        Ok(mounted)
     }
 
     pub fn open_encrypted(opened: Opened, root: &Path, esp: String) -> Result<Self> {
@@ -87,6 +92,7 @@ impl Mounted {
             root: root.to_owned(),
             root_uuid: opened.uuid.clone(),
             esp,
+            state: None,
             encrypted: Some(opened),
         })
     }
@@ -103,6 +109,7 @@ impl Mounted {
             root: root.to_owned(),
             root_uuid: root_uuid.to_owned(),
             esp,
+            state: None,
             encrypted: None,
         })
     }

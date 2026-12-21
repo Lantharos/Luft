@@ -27,7 +27,7 @@ pub enum Action {
         #[arg(long, value_parser = parse_digest)]
         deployment_sha256: [u8; 32],
     },
-    /// Validate the request on EFI, prepare Btrfs, journal and move the volume
+    /// Start or resume the authorized move on this disk
     Begin { partition: PathBuf },
     /// Continue from the authenticated EFI journal
     Resume,
@@ -267,9 +267,13 @@ pub(super) fn run(
                 &recovery,
             );
         }
-        Action::Begin { partition } => mounted(efi, false, |journal| {
-            prepare(&boot, partition, &recovery, journal)
-        })?,
+        Action::Begin { partition } => {
+            if !mounted(efi, true, |journal| Ok(journal.try_exists()?))? {
+                mounted(efi, false, |journal| {
+                    prepare(&boot, partition, &recovery, journal)
+                })?;
+            }
+        }
         Action::Resume | Action::Publish { .. } | Action::Release { .. } => {}
     }
     let record = mounted(efi, true, |journal| {

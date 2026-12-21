@@ -40,6 +40,7 @@ luft-policy = { workspace = true, features = ["follow"] }
 luft-security-keys.workspace = true
 luft-software = { workspace = true, features = ["default"] }
 luft-speech = { workspace = true, features = ["default"] }
+luft-recovery-key.workspace = true
 luft-trust.workspace = true
 luft-unpack.workspace = true
 percent-encoding.workspace = true

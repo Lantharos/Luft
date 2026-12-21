@@ -40,7 +40,9 @@
 	let hostnameError = $derived(hostname && !HOSTNAME.test(hostname) ? t('setup-account-computer-name-invalid') : '');
 	let fullNameError = $derived(/[:,\n]/.test(fullName) ? t('setup-account-full-name-invalid') : '');
 	let repeatError = $derived(repeated && repeated !== password ? t('setup-account-mismatch') : '');
-	let ready = $derived(Boolean(fullName.trim() && userName && !nameError && !fullNameError && hostname && !hostnameError && password && repeated === password));
+	let privateHome = $derived(flow.phase !== 'unclaimed' && !install.replacing);
+	let lengthError = $derived(privateHome && password && ([...password].length < 8 || new TextEncoder().encode(password).length >= 512) ? t('setup-account-length') : '');
+	let ready = $derived(!lengthError && Boolean(fullName.trim() && userName && !nameError && !fullNameError && hostname && !hostnameError && password && repeated === password));
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -66,7 +68,7 @@
 				<TextField bind:value={userName} label={t('setup-account-user-name')} showLabel error={nameError} live onkeydown={() => (editedUserName = true)} />
 				<TextField bind:value={hostname} label={t('setup-account-computer-name')} showLabel error={hostnameError} live onkeydown={() => (editedHostname = true)} />
 			</div>
-			<PasswordField bind:value={password} label={t('setup-account-password')} showLabel autocomplete="new-password" />
+			<PasswordField bind:value={password} label={t('setup-account-password')} error={lengthError} showLabel autocomplete="new-password" />
 			<PasswordField bind:value={repeated} label={t('setup-account-repeat')} showLabel autocomplete="new-password" error={repeatError} live />
 			{#if problem}
 				<p class="text-[13.5px] text-[var(--danger)]">{problem}</p>

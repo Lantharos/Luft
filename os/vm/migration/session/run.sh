@@ -59,11 +59,18 @@ install -Dm644 security/data/sign-in/luft-sign-in.cil "$usr/share/selinux/packag
 install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login}* services/packages/data/*.service "$units/"
 install -m644 security/data/trust/lock-home.conf "$units/user-runtime-dir@.service.d/luft-home.conf"
 install -s target/debug/trustctl "$usr/bin/"
-install -s target/debug/{packager,luft-sign-in,luft-greeter-service} "$usr/libexec/"
+if [[ ${INSTALLER:-0} == 1 ]]; then
+    [[ ${TRUSTED:-0} == 0 ]]
+    test_bin=$(cargo test --locked -p installer --no-run --message-format=json |
+        python3 -c 'import json,sys; binary, = [m["executable"] for m in map(json.loads,sys.stdin) if m.get("executable") and m["target"]["name"] == "installer"]; print(binary)')
+    install -s "$test_bin" "$usr/libexec/login-installer"
+fi
+install -s target/debug/{trustd,packager,luft-sign-in,luft-greeter-service} "$usr/libexec/"
 install -s target/debug/libpam_luft_sign_in.so "$usr/lib64/security/pam_luft_sign_in.so"
 gcc -O2 -fPIC -shared -DLUFT_AUTHENTICATE='"/usr/libexec/luft-authenticate"' desktop/authenticate/pam_luft_authenticate.c -lpam -o "$usr/lib64/security/pam_luft_authenticate.so"
 sed 's|@pamdir@|/usr/lib64/security|g' security/crates/keyring/data/pam/greetd > "$usr/lib/pam.d/greetd"
 if [[ ${GRAPHICAL:-0} == 1 ]]; then
+    cc -O2 -Wall -Wextra -Werror os/vm/migration/bootc/handoff.c $(pkg-config --cflags --libs libdrm) -o "$usr/libexec/login-handoff"
     "$here/desktop.sh" "$root/files" "$work/desktop"
     install -m755 "$here/display" "$usr/libexec/login-display"
     for module in virtio_dma_buf virtio_gpu virtio_input qemu_fw_cfg; do
@@ -95,8 +102,9 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     export TPM=2 APPEND="$APPEND luft.trusted-vm"
 fi
 if [[ ! -f "$DISK" ]]; then
-    truncate -s 15G "$DISK"
+    truncate -s 18G "$DISK"
     export DRIVES="$work/$id.tar:ro" APPEND="$APPEND install"
+    if [[ ${INSTALLER:-0} == 1 ]]; then APPEND+=" luft.install-owner"; fi
 fi
 if [[ ${GRAPHICAL:-0} == 1 ]]; then
     if [[ ${RECOVER:-0} == 1 ]]; then
@@ -108,7 +116,12 @@ if [[ ${GRAPHICAL:-0} == 1 ]]; then
     for fifo in "$work"/display.{in,out}; do
         [[ -p "$fifo" ]] || mkfifo -m600 "$fifo"
     done
-    os/vm/qemu.sh -no-reboot \
+    monitors=()
+    if [[ ${DUAL:-0} == 1 ]]; then
+        APPEND+=" video=Virtual-2:1280x800@60e"
+        monitors=(-global virtio-vga-gl.max_outputs=2)
+    fi
+    os/vm/qemu.sh -no-reboot "${monitors[@]}" \
         -fw_cfg "name=opt/luft/scanout,file=$PWD/os/vm/guest/scanout.py" \
         -fw_cfg "name=opt/luft/readback,file=$work/readback" \
         -device virtio-serial -chardev "pipe,id=display,path=$work/display" \

@@ -31,6 +31,9 @@ if grep -qw journal /proc/cmdline; then
     mkdir -p /data/state/os/default/var/lib/luft/system-packages
     mkfs.erofs /data/state/os/default/var/lib/luft/system-packages/packages.raw /tmp/extension
     previous=/data/state/os/default/var/home/owner
+    mkdir -p "$previous/../guest"
+    echo private >"$previous/../guest/document"
+    chown -R 1001:1001 "$previous/../guest"
     mkdir -p "$previous/Documents"
     echo private >"$previous/document"
     ln "$previous/document" "$previous/Documents/linked"
@@ -39,6 +42,22 @@ if grep -qw journal /proc/cmdline; then
     dd if=/dev/urandom of="$previous/large" bs=1M count=24
     (cd "$previous" && sha256sum large >/state/large)
     chown -R 1000:1000 "$previous"
+    mkdir /data/staged
+    mount -t tmpfs tmpfs /data/staged
+    target=/data/staged/state/deploy/image/etc
+    mkdir -p "$target"
+    echo 'root:x:0:0:root:/root:/bin/bash' >"$target/passwd"
+    echo 'root:!:::::::' >"$target/shadow"
+    echo 'wheel:x:10:' >"$target/group"
+    echo 'wheel:!::' >"$target/gshadow"
+    printf 'wheel:x:10:owner\nowner:x:1000:\nguest:x:1001:\n' >/etc/group
+    luft-stage accounts /data /data/staged
+    cmp /etc/passwd "$target/passwd"
+    grep -Fx 'wheel:x:10:owner' "$target/group"
+    grep -Fx 'wheel:!::owner' "$target/gshadow"
+    while read -r record; do grep -Fxq "$record" "$target/shadow"; done </etc/shadow
+    echo "Both local accounts staged"
+    umount /data/staged
     dd if=/dev/urandom of=/data/content bs=1M count=350
     sha256sum /data/content > /state/check
     dd if=/dev/zero of=/data/public.img bs=1M seek=64 count=0
@@ -99,6 +118,7 @@ fi
 mount /dev/vda2 /sysroot
 mkdir -p /sysroot/state/os/default/var/lib /var/lib
 mount --bind /sysroot/state/os/default/var/lib /var/lib
+guest_key="zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong"
 home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
 if grep -qw import /proc/cmdline; then
     echo "$recovery" | trustctl encryption convert-machine "$(< /state/machine-id)" --resume
@@ -117,8 +137,8 @@ fi
 mount /dev/mapper/luft-machine /run/trustd/machine
 previous=/run/trustd/machine/state/os/default/var/home/owner
 if grep -qw import /proc/cmdline; then
-    printf '%s\n%s\n' "$recovery" "$home_key" |
-        interrupt "$previous/large" trustctl encryption provision-home owner --size-mib 256 --import
+    printf '%s\n%s\n%s\n' "$recovery" "$home_key" "$guest_key" |
+        interrupt "$previous/large" trustctl encryption import-accounts --size-mib 256 owner guest
     exit 1
 fi
 if grep -qw activate /proc/cmdline; then
@@ -133,8 +153,13 @@ sfdisk --dump /dev/vda >/run/after
 grep -Fx "$(grep '^label-id:' /state/before)" /run/after
 grep -Fx "$(grep '^/dev/vda1 ' /state/before)" /run/after
 if grep -qw activate /proc/cmdline; then
-    printf '%s\n%s\n' "$recovery" "$home_key" |
-        trustctl encryption provision-home owner --size-mib 256 --import >/state/owner
+    [[ -f /sysroot/luft-importing ]]
+    printf '%s\n%s\n%s\n' "$recovery" "$home_key" "$guest_key" |
+        trustctl encryption import-accounts --size-mib 256 owner guest >/run/imported
+    [[ ! -e /sysroot/luft-importing ]]
+    { read -r first; read -r second; } </run/imported
+    echo "$first" >/state/owner
+    echo "$second" >/state/guest
     sync
     cp /bin/cryptsetup /bin/disk-tool
     cp /cut-activation /bin/cryptsetup
@@ -151,14 +176,19 @@ detach_storage() {
 }
 if echo owner-password | trustctl encryption login owner; then exit 1; fi
 [[ ! -e /dev/mapper/luft-machine ]]
+if grep -qw activate /proc/cmdline; then
+    echo "wheel:x:10:owner" >/etc/group
+    if password-test sessions activate; then exit 1; fi
+    [[ ! -e /dev/mapper/luft-machine ]]
+    echo "wheel:x:10:" >/etc/group
+fi
 password-test sessions activate
 [[ ! -e /dev/mapper/luft-home-$owner ]]
 detach_storage
 umount /run/trustd/machine
 cryptsetup close luft-machine
-guest_key="zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong"
-other=$(printf '%s\n%s\n%s\n' "$home_key" "$guest_key" guest-password |
-    trustctl encryption provision-home guest --size-mib 256 --authorize owner)
+other=$(< /state/guest)
+printf '%s\n%s\n' "$guest_key" guest-password | trustctl encryption reset-login guest
 if echo owner-password | trustctl encryption open-account /dev/vda3 "$other" wrong; then exit 1; fi
 echo owner-password | trustctl encryption open-account /dev/vda3 "$owner" relocated
 mount /dev/mapper/relocated /data
@@ -178,7 +208,7 @@ cryptsetup close relocated
 if printf '%s\n%s\n' "$home_key" unexpected-password |
     trustctl encryption reset-login guest; then exit 1; fi
 echo guest-password | trustctl encryption login guest
-echo private >/var/home/guest/document
+grep -qx private /var/home/guest/document
 echo network >/etc/NetworkManager/system-connections/test
 echo fingerprint >/var/lib/fprint/sample
 if echo "$home_key" | trustctl encryption retire-home --authorize owner guest "$other"; then exit 1; fi
@@ -236,6 +266,10 @@ if open_device 11111111111111111111111111111111; then exit 1; fi
 open_device 01234567890123456789012345678901
 grep -qx private /var/home/owner/document
 password-test revoke
+replacement="abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+printf '%s\n%s\n' replacement-password "$replacement" |
+    trustctl encryption replace-personal-key 1000
+if printf %s "$home_key" | cryptsetup open --test-passphrase --key-file - "/run/trustd/machine/homes/$owner.home"; then exit 1; fi
 trustctl encryption logout 1000
 detach_storage
 umount /run/trustd/machine
@@ -245,7 +279,9 @@ if open_device 01234567890123456789012345678901; then exit 1; fi
 echo 'Authenticator enrollment and revocation verified'
 if printf '%s\n%s\n' "$recovery" recovered-password |
     trustctl encryption reset-login owner; then exit 1; fi
-printf '%s\n%s\n' "$home_key" recovered-password |
+if printf '%s\n%s\n' "$home_key" recovered-password |
+    trustctl encryption reset-login owner; then exit 1; fi
+printf '%s\n%s\n' "$replacement" recovered-password |
     trustctl encryption reset-login owner
 [[ ! -e /dev/mapper/luft-machine ]]
 if echo replacement-password | trustctl encryption open-account /dev/vda3 "$owner" stale; then exit 1; fi

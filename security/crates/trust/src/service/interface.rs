@@ -173,6 +173,32 @@ impl Trust {
         Ok(Shown(keys::generate_recovery_key()?))
     }
 
+    async fn manage_private_home(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
+        operation: String,
+        user: String,
+        credentials: (String, String, String),
+    ) -> Result<(), Error> {
+        let (authorization, phrase, password) = (
+            Secret::from(credentials.0),
+            Secret::from(credentials.1),
+            Secret::from(credentials.2),
+        );
+        let uid = luft_identity::caller::uid(connection, &header)
+            .await?
+            .ok_or_else(Error::not_authorized)?;
+        if operation != "replace" {
+            self.authorize(connection, &header, ENCRYPTION).await?;
+        }
+        self.run(&emitter, move || {
+            disk::login::manage::change(uid, &operation, &user, &authorization, &phrase, &password)
+        })
+        .await
+    }
+
     async fn encrypt_system_disk(
         &self,
         #[zbus(connection)] connection: &Connection,

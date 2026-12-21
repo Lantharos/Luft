@@ -34,12 +34,8 @@ fn main() -> Result<()> {
     if has("firmware") && std::env::args().nth(1).as_deref() == Some("splash") {
         return start_splash();
     }
-    let action = if has("journal") || has("firmware") {
-        Action::Begin {
-            partition: "/dev/vda2".into(),
-        }
-    } else {
-        Action::Resume
+    let action = Action::Begin {
+        partition: "/dev/vda2".into(),
     };
     luft_migration::run(Path::new("/dev/vda1"), action, |stage| match stage {
         Stage::Prepared { .. } if has("journal") => reset("journal"),

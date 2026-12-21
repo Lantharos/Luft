@@ -4,6 +4,10 @@ port=/dev/virtio-ports/luft.display
 exec 3<>"$port"
 while read -r command <&3; do
     case "$command" in
+        trace)
+            systemd-run --unit=login-handoff --service-type=exec --property=StandardOutput=journal+console \
+                chrt --rr 1 /usr/libexec/login-handoff /dev/dri/card* 20
+            ;;
         capture)
             if python3 /sys/firmware/qemu_fw_cfg/by_name/opt/luft/scanout/raw >/run/login-frame.png; then
                 stat --format=%s /run/login-frame.png >&3

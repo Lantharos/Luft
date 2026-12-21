@@ -1,5 +1,5 @@
 [Unit]
-Description=Tell the installer check that the installed system started into setup
+Description=Tell the installer check that the installed system started into the greeter
 
 [Service]
 Type=oneshot

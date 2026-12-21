@@ -3,6 +3,11 @@
     <method name="GenerateRecoveryKey">
       <arg type="s" direction="out"/>
     </method>
+    <method name="ManagePrivateHome">
+      <arg name="operation" type="s" direction="in"/>
+      <arg name="user" type="s" direction="in"/>
+      <arg name="credentials" type="(sss)" direction="in"/>
+    </method>
     <method name="EncryptSystemDisk">
       <arg name="recovery_key" type="s" direction="in"/>
       <arg name="passphrase" type="s" direction="in"/>

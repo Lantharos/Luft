@@ -637,6 +637,13 @@ export const commands = {
 		pin: string,
 	}, options?: CallOptions) => invoke<SignInChange>("security_key_add", params, options),
 	securityKeyFind: (options?: CallOptions) => invoke<FoundSecurityKey>("security_key_find", {}, options),
+	securityManageHome: (params: {
+		operation: string,
+		user: string,
+		authorization: string,
+		phrase: string,
+		password: string,
+	}, options?: CallOptions) => invoke<null>("security_manage_home", params, options),
 	securityOnBattery: (options?: CallOptions) => invoke<boolean>("security_on_battery", {}, options),
 	securityPrintKey: (params: {
 		key: string,
@@ -1224,6 +1231,7 @@ export type Disk = {
 	newKey: NewKeyState,
 	newKeyProgress: number,
 	canEncrypt: boolean,
+	privateHomes: boolean,
 	tpmUnlocks: boolean,
 	unlock: UnlockMethod[],
 	recoveryKeyStored: boolean,

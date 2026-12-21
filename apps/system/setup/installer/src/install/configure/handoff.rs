@@ -13,9 +13,14 @@ const UNCLAIMED: &str = "lib/installer/unclaimed";
 pub fn prepare(deployment: &Deployment, user: &str) -> Result<()> {
     let initial_session = deployment.var(greetd::INITIAL_SESSION);
     greetd::sign_in_at_start(&initial_session, user)?;
+    deployment.relabel(&[folder_of(initial_session)])?;
+    first_boot(deployment, user)
+}
+
+pub fn first_boot(deployment: &Deployment, user: &str) -> Result<()> {
     let marker = deployment.var(MARKER);
     write(&marker, &format!("{user}\n"))?;
-    deployment.relabel(&[folder_of(initial_session), folder_of(marker)])
+    deployment.relabel(&[folder_of(marker)])
 }
 
 /// Leaves the new system without anyone's account: it starts in setup, run by

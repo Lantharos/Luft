@@ -7,6 +7,8 @@ sidebar:
 
 People add keys and cards in Settings, or a key during [the first start](/start/first-start/#signing-in), and sign in with them on the login and lock screens, as [Security](/system/security/#security-keys-and-smart-cards) describes. This page is how that works.
 
+On [account volumes](/inside/security/encrypting/#account-volumes), a device also needs to supply key material to open a closed home. A fingerprint match from fprintd can unlock a running session. It cannot open an encrypted home by itself.
+
 ## The pieces
 
 `luft-sign-in` is a root service, started by D-Bus as `com.lantharos.SignIn1` and by its socket `/run/luft-sign-in/verify`, which only root can open. It does everything that touches a key or a card, so neither greetd nor `luft-authenticate` loads a USB or smart card library:

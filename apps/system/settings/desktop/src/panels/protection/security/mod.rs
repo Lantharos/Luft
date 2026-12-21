@@ -1,3 +1,4 @@
+mod homes;
 mod hsi;
 use luft_app::dbus::service as properties;
 mod recovery;
@@ -112,6 +113,8 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .bridge_event(&USB_CHANGED)
         .with_async("security_trust", events, trust)
         .with_async("security_usb", events, usb_protection)
+        .command_async("security_manage_home", homes::change)
+        .command_async("security_check_key", homes::check)
         .command_async("security_host", |Empty {}| hsi::read())
         .command_async("security_set_usb", |UsbModeChoice { mode }| {
             usb::set_mode(mode)

@@ -63,7 +63,15 @@ Secure Boot stays optional. With it off, Luft still starts, and nothing is locke
 
 ## Device encryption
 
-Install Luft asks whether to encrypt Luft right after you choose where it goes, and shows its recovery key: 12 words. Save it to a USB drive, print it, or write it down; when you write it down, Luft asks for three of the words to check you have them. Keep it somewhere other than this computer. If you skipped it, Settings, under Privacy and security, **Device encryption**, can encrypt Luft later with **Turn on**. Your files stay where they are: Luft makes room, starts encrypting when you restart, and then encrypts in the background while you use the computer. Keep it plugged in until it's done. Encryption can't be turned off again.
+On a fresh personal installation, sign in with your password to unlock your files and shared data such as installed system packages. Each person has a separate encrypted home and one 12-word recovery key. Keep yours somewhere other than this computer. Anyone with those words can open your files.
+
+In **Device encryption**, you can replace your key with your password when trusted startup is off. Administrators can add an account, reset another person’s password using that person’s key, or remove a signed-out account. Removing someone archives their encrypted home and leaves their files on disk.
+
+**Trusted startup** is optional. Enable it before adding other accounts. If the TPM rejects a changed startup, you’ll need your recovery key even if you know your password. Check what changed before trusting the new startup in Settings.
+
+### Computers with one encrypted system partition
+
+On these computers the disk has one recovery key. Save it to a USB drive, print it, or write it down; when you write it down, Luft asks for three of the words to check you have them. Keep it somewhere other than this computer. If you skipped it, Settings, under Privacy and security, **Device encryption**, can encrypt Luft later with **Turn on**. Your files stay where they are: Luft makes room, starts encrypting when you restart, and then encrypts in the background while you use the computer. Keep it plugged in until it's done. Encryption can't be turned off again.
 
 With a TPM, the disk unlocks by itself when the computer started the way it should. Install Luft links it before the first start; if the computer measures its startup differently than expected, the first start asks once for the recovery key you just saved, and unlocks by itself from then on. An optional PIN of 6 to 20 digits adds something only you know. Without a TPM, a passphrase is asked at every start.
 

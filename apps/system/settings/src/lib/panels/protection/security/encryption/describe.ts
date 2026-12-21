@@ -1,7 +1,8 @@
 import { i18n, t } from '@luft/i18n';
 import type { Disk } from '#lib/bindings.js';
 
-export function unlockSummary({ unlock }: Disk, withoutKey: boolean) {
+export function unlockSummary({ unlock, privateHomes }: Disk, withoutKey: boolean) {
+	if (privateHomes) return t(unlock.includes('tpm') ? 'settings-homes-trusted' : 'settings-homes-signed-in');
 	if (unlock.includes('tpm') && withoutKey) return t('settings-encryption-unlocks-without-secure-boot');
 	if (unlock.includes('tpm') && unlock.includes('pin')) return t('settings-encryption-unlocks-chip-pin');
 	if (unlock.includes('tpm')) return t('settings-encryption-unlocks-chip');

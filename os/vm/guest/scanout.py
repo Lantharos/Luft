@@ -4,14 +4,22 @@ import mmap
 import os
 import shutil
 import subprocess
+import struct
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
-import gi
+def chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
-gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import GdkPixbuf, GLib
+
+def png(rgba, width, height, stride):
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    pixels = memoryview(rgba)
+    rows = b"".join(b"\0" + pixels[y:y + 4 * width] for y in range(0, stride * height, stride))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) +
+            chunk(b"IDAT", zlib.compress(rows, level=1)) + chunk(b"IEND", b""))
 
 
 class Resources(c.Structure):
@@ -74,9 +82,7 @@ def screenshot(card):
     os.close(fd.value)
     rgba[0::4], rgba[2::4] = rgba[2::4], rgba[0::4]
     rgba[3::4] = b"\xff" * (len(rgba) // 4)
-    image = GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(rgba), GdkPixbuf.Colorspace.RGB, True, 8,
-                                          frame.width, frame.height, stride)
-    return image.save_to_bufferv("png", [], [])[1]
+    return png(rgba, frame.width, frame.height, stride)
 
 
 with next(Path("/dev/dri").glob("card*")).open("rb+") as device:

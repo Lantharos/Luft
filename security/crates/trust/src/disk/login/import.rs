@@ -1,0 +1,102 @@
+use std::collections::BTreeSet;
+use std::fs::{self, File};
+use std::path::Path;
+
+use anyhow::{Result, ensure};
+
+use super::{Account, DIRECTORY, PRIVATE, device, home, local, provision, startup};
+use crate::disk::unlock::{account, keys, luks};
+use crate::paths;
+use crate::system::secrets::secret::Secret;
+
+const IMPORT: &str = "/sysroot/luft-importing";
+
+pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> Result<()> {
+    ensure!(
+        crate::disk::in_initrd()?
+            && (1..=15).contains(&users.len())
+            && phrases.len() == users.len() + 1,
+        "Expected the previous disk key and a personal key for each account"
+    );
+    let phrases = phrases
+        .iter()
+        .map(keys::recovery_key)
+        .collect::<Result<Vec<_>>>()?;
+    for (index, key) in phrases.iter().enumerate() {
+        ensure!(
+            !phrases[..index].contains(key),
+            "Choose a different recovery key for each account"
+        );
+    }
+    let mut ids = BTreeSet::new();
+    for user in users {
+        ensure!(ids.insert(local(user)?.0), "Duplicate account");
+    }
+    let partition = device()?;
+    let progress = Path::new(IMPORT);
+    let plan = serde_json::to_vec(&(users, size_mib))?;
+    let header = startup::metadata(&partition)?;
+    if progress.try_exists()? {
+        ensure!(
+            fs::read(progress)? == plan,
+            "Finish importing the same accounts"
+        );
+    } else {
+        let access = account::Access::initial(&partition, &phrases[0])?;
+        home::with_access(&partition, &access, || {
+            let homes = Path::new(home::STATE).join("state/os/default/var/home");
+            let folders = fs::read_dir(homes)?
+                .map(|entry| Ok(entry?.file_name()))
+                .collect::<Result<BTreeSet<_>>>()?;
+            ensure!(
+                folders == users.iter().map(std::ffi::OsString::from).collect(),
+                "Include every home in this migration"
+            );
+            ensure!(
+                header.keyslots.len() == 1 && header.has(luks::RECOVERY),
+                "Complete machine conversion before importing"
+            );
+            paths::write_private(progress, &plan)?;
+            File::open("/sysroot")?.sync_all()?;
+            Ok(())
+        })?;
+    }
+    for (index, user) in users.iter().enumerate() {
+        let personal = &phrases[index + 1];
+        let uid = local(user)?.0;
+        if Path::new(DIRECTORY).join(uid.to_string()).try_exists()? {
+            let owner = Account::named(user)?;
+            let access = owner.access(&partition, personal)?;
+            let finished = home::with_access(&partition, &access, || {
+                owner.verify()?;
+                ensure!(
+                    owner.pending(PRIVATE)? && owner.pending(DIRECTORY)?,
+                    "Expected an imported account"
+                );
+                account::verify_recovery(&owner.image(), personal)?;
+                Ok(super::provision::pending_owner()?.is_none_or(|pending| pending != owner))
+            })?;
+            if finished {
+                continue;
+            }
+        }
+        provision(
+            user,
+            size_mib,
+            (index > 0).then_some((users[0].as_str(), &phrases[1])),
+            (index == 0).then_some(&phrases[0]),
+            personal,
+            None,
+        )?;
+    }
+    ensure!(
+        !startup::metadata(&partition)?.has(luks::RECOVERY),
+        "Previous disk key is still active"
+    );
+    for user in users {
+        println!("{}", Account::named(user)?.id);
+    }
+    fs::remove_file(progress)?;
+    File::open("/sysroot")?.sync_all()?;
+    Ok(())
+}

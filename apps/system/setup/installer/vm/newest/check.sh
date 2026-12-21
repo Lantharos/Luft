@@ -46,7 +46,7 @@ install_onto() {
   [[ -n "$drive" ]] || fail "the survey doesn't offer $device"
   call Configure s '{"locale":"en_US.UTF-8","keyboard":{"layout":"us","variant":""},"timezone":"UTC","hostname":"ada-laptop"}' > /dev/null ||
     fail "the regional settings weren't taken"
-  call Install s "{\"target\":{\"kind\":\"whole\",\"drive\":\"$drive\"},\"variant\":\"default\"}" > /dev/null ||
+  call Install s "{\"target\":{\"kind\":\"whole\",\"drive\":\"$drive\"},\"variant\":\"default\",\"encryption\":{\"recoveryKey\":\"legal winner thank year wave sausage worth useful legal winner thank yellow\"}}" > /dev/null ||
     fail "installing onto $device didn't start"
   call CreateAccount sss ada "Ada Lovelace" "correct horse" > /dev/null || fail "the account wasn't taken"
   wait_for_install

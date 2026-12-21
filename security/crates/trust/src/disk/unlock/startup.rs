@@ -50,6 +50,12 @@ pub fn required(header: &luks::Header) -> Result<bool> {
         return Ok(false);
     }
     exclusive(header)?;
+    validate_tpm(header)?;
+    Ok(true)
+}
+
+pub(crate) fn validate_tpm(header: &luks::Header) -> Result<()> {
+    ensure!(header.has(luks::TPM2), "Missing trusted startup policy");
     for (_, token) in &header.tokens {
         if token.kind == luks::TPM2 {
             ensure!(
@@ -61,7 +67,7 @@ pub fn required(header: &luks::Header) -> Result<bool> {
             );
         }
     }
-    Ok(true)
+    Ok(())
 }
 
 pub fn metadata(device: &Path) -> Result<luks::Header> {
@@ -109,11 +115,20 @@ pub fn prepare(device: &Path) -> Result<()> {
 }
 
 pub(crate) fn require(device: &Path, access: &account::Access) -> Result<()> {
+    exclusive(&metadata(device)?)?;
+    enroll(device, access)?;
+    ensure!(
+        required(&metadata(device)?)?,
+        "Missing trusted startup policy"
+    );
+    Ok(())
+}
+
+pub(crate) fn enroll(device: &Path, access: &account::Access) -> Result<()> {
     if let Some(reason) = keys::tpm_unavailable_reason() {
         bail!("{reason}");
     }
     let header = metadata(device)?;
-    exclusive(&header)?;
 
     let generation = generations::checkable()?
         .pop_last()
@@ -127,9 +142,5 @@ pub(crate) fn require(device: &Path, access: &account::Access) -> Result<()> {
         &generations::public_key(generation),
         header.has(luks::TPM2),
     )?;
-    ensure!(
-        required(&metadata(device)?)?,
-        "Missing trusted startup policy"
-    );
-    Ok(())
+    validate_tpm(&metadata(device)?)
 }

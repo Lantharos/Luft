@@ -1,6 +1,7 @@
 mod access;
 mod change;
 mod credentials;
+pub(crate) mod recovery;
 pub(crate) use access::Access;
 pub use change::{Authority, Reservation};
 pub use credentials::{DiskKeys, SlotKey};
@@ -357,6 +358,16 @@ pub fn revoke(device: &Path, account: &str, typed: &Secret) -> Result<()> {
     slot(&header, account)?;
     checked_recovery(device, &header, typed)?;
     retire(device, account)
+}
+
+pub(crate) fn require_tpm(device: &Path, account: &str) -> Result<()> {
+    let before = header(device, account)?;
+    for (_, token) in before.tokens {
+        if token.kind == TOKEN && token.account == account && token.device != ENROLLMENT {
+            remove_factor(device, account, &token.device, &header(device, account)?)?;
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn retire(device: &Path, account: &str) -> Result<()> {

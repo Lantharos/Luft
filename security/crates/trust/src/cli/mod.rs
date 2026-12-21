@@ -144,7 +144,10 @@ enum EncryptionAction {
         deployment_sha256: Option<String>,
     },
     #[command(hide = true)]
-    ReleaseDeployment { partition: PathBuf, digest: String },
+    ReleaseDeployment {
+        partition: PathBuf,
+        digest: String,
+    },
     #[command(hide = true)]
     ConvertMachine {
         uuid: String,
@@ -156,7 +159,19 @@ enum EncryptionAction {
     #[command(hide = true)]
     Session,
     /// Reset a signed-out account with personal recovery and the new password on stdin
-    ResetLogin { user: String },
+    ResetLogin {
+        user: String,
+    },
+    #[command(hide = true)]
+    ImportAccounts {
+        #[arg(long)]
+        size_mib: u64,
+        #[arg(required = true)]
+        users: Vec<String>,
+    },
+    ReplacePersonalKey {
+        uid: u32,
+    },
     /// Bind a new machine volume to trusted startup or authorize a changed startup
     RequireTrustedStartup {
         device: PathBuf,
@@ -164,7 +179,9 @@ enum EncryptionAction {
         authorize: Option<String>,
     },
     /// Initialize the adjacent machine partition with the first user's recovery phrase
-    InitializeMachine { partition: PathBuf },
+    InitializeMachine {
+        partition: PathBuf,
+    },
     /// Read the personal recovery phrase and password. For additional accounts, supply the authorizer's phrase first
     ProvisionHome {
         user: String,
@@ -184,7 +201,10 @@ enum EncryptionAction {
         authorize: String,
     },
     /// Verify the personal recovery phrase and password before registering a home
-    RegisterHome { user: String, account: String },
+    RegisterHome {
+        user: String,
+        account: String,
+    },
     /// Unlock the authenticated account before its desktop starts
     Login {
         user: String,
@@ -192,11 +212,18 @@ enum EncryptionAction {
         authenticator: Option<String>,
     },
     /// Lock a home when the user manager and the last login have stopped
-    Logout { uid: u32 },
+    Logout {
+        uid: u32,
+    },
     /// Open machine storage and a private home with one account password on stdin
-    OpenSession { device: PathBuf, account: String },
+    OpenSession {
+        device: PathBuf,
+        account: String,
+    },
     /// Unmount and lock a private home after its last session ends
-    CloseSession { account: String },
+    CloseSession {
+        account: String,
+    },
     /// Create a private home image with a recovery key and account password on stdin
     CreateHome {
         directory: PathBuf,
@@ -205,7 +232,10 @@ enum EncryptionAction {
         size_mib: u64,
     },
     /// Enroll an account UUID using the recovery key and new password on stdin
-    EnrollAccount { device: PathBuf, account: String },
+    EnrollAccount {
+        device: PathBuf,
+        account: String,
+    },
     /// Open a volume using only the selected account's password slot
     OpenAccount {
         device: PathBuf,
@@ -213,11 +243,18 @@ enum EncryptionAction {
         mapping: String,
     },
     /// Revoke an account's slot after checking the recovery key on stdin
-    RevokeAccount { device: PathBuf, account: String },
+    RevokeAccount {
+        device: PathBuf,
+        account: String,
+    },
     /// Encrypt an empty partition with the recovery key and passphrase given on stdin, one per line, and open it
-    Format { partition: PathBuf },
+    Format {
+        partition: PathBuf,
+    },
     /// Encrypt an empty partition for a computer that waits for its owner, with a temporary key the partition carries itself, and open it
-    FormatUnclaimed { partition: PathBuf },
+    FormatUnclaimed {
+        partition: PathBuf,
+    },
     /// Let the TPM unlock the partition once Luft is installed, with the recovery key on stdin, keeping trustd's state in STATE
     Seal {
         partition: PathBuf,
@@ -421,6 +458,14 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         EncryptionAction::ProtectStartup => disk::login::boot::protect(),
         EncryptionAction::Session => disk::login::serve(),
         EncryptionAction::ChangeLogin => disk::login::password::serve(),
+        EncryptionAction::ImportAccounts { size_mib, users } => {
+            let phrases = ask::piped(users.len() + 1)?;
+            disk::login::import_accounts(&users, size_mib, &phrases)
+        }
+        EncryptionAction::ReplacePersonalKey { uid } => {
+            let keys = ask::piped(2)?;
+            disk::login::recovery::replace(uid, &keys[0], &keys[1])
+        }
         EncryptionAction::ResetLogin { user } => {
             let keys = ask::piped(2)?;
             disk::login::password::reset(&user, &keys[0], &keys[1])

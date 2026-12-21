@@ -7,6 +7,7 @@ pub const VARIABLE: &str = "LuftResize";
 pub const SPACE: &str = "LuftSpace";
 pub const VENDOR: &str = "b6a4c1e2-3f5d-4c8a-9e71-2d0f6a8b5c3e";
 pub const ROOT_TYPE: &str = "4f68bce3-e8cd-4db1-96e7-fbcaf984b709";
+pub const STATE_TYPE: &str = "b23cae22-dcd5-4f2d-80ad-61e815236589";
 pub const STARTUP_TYPE: &str = "bc13c2ff-59e6-4262-a352-b275fd6f7172";
 pub const ROOT_NAME: &str = "Luft";
 const LARGEST: usize = 512;

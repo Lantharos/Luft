@@ -118,6 +118,10 @@ pub fn provision(
         } else {
             ensure!(!published, "Account already registered");
             ensure!(
+                metadata.passphrase_slots().is_empty(),
+                "Retire the previous startup passphrase before adding accounts"
+            );
+            ensure!(
                 metadata.keyslots.len() <= 29,
                 "Insufficient machine keyslots"
             );

@@ -133,6 +133,12 @@ enum EncryptionAction {
     #[command(hide = true)]
     PrepareStartup,
     #[command(hide = true)]
+    ConvertMachine {
+        uuid: String,
+        #[arg(long)]
+        resume: bool,
+    },
+    #[command(hide = true)]
     ChangeLogin,
     #[command(hide = true)]
     Session,
@@ -370,6 +376,9 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
+        EncryptionAction::ConvertMachine { uuid, resume } => {
+            disk::login::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
+        }
         EncryptionAction::PrepareStartup => disk::login::prepare_startup(),
         EncryptionAction::Session => disk::login::serve(),
         EncryptionAction::ChangeLogin => disk::login::password::serve(),

@@ -5,6 +5,7 @@ pub use provision::provision;
 mod registration;
 pub use registration::register;
 pub mod password;
+pub mod transition;
 
 use std::ffi::CString;
 use std::fs::{self, File};
@@ -12,6 +13,7 @@ use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
+use luft_meet::resize::{ROOT_TYPE, STATE_TYPE};
 use luft_sign_in_wire::{self as wire, Session};
 use serde::{Deserialize, Serialize};
 
@@ -56,9 +58,29 @@ pub fn prepare_startup() -> Result<()> {
     startup::prepare(&adjacent(&root.source)?)
 }
 
+fn check_type(device: &Path, expected: &str) -> Result<()> {
+    let kind = Tool::new("blkid")
+        .args([
+            "--probe",
+            "--output",
+            "value",
+            "--match-tag",
+            "PART_ENTRY_TYPE",
+        ])
+        .arg(device)
+        .output()?;
+    ensure!(
+        kind.trim().eq_ignore_ascii_case(expected),
+        "Unexpected partition type for {}",
+        device.display()
+    );
+    Ok(())
+}
+
 fn adjacent(system: &Path) -> Result<PathBuf> {
     let part = blocks::kernel_name(system).context("Missing system partition")?;
     let disk = blocks::disk_of(&part).context("Missing system disk")?;
+    check_type(system, ROOT_TYPE)?;
     let end = fs::read_to_string(format!("/sys/class/block/{part}/start"))?
         .trim()
         .parse::<u64>()?
@@ -70,7 +92,9 @@ fn adjacent(system: &Path) -> Result<PathBuf> {
                 .is_ok_and(|start| start.trim() == end.to_string())
         })
         .context("Missing adjacent state partition")?;
-    Ok(blocks::device(&next))
+    let state = blocks::device(&next);
+    check_type(&state, STATE_TYPE)?;
+    Ok(state)
 }
 
 fn local(user: &str) -> Result<(u32, u32)> {

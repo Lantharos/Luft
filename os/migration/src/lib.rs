@@ -35,6 +35,7 @@ fn aligned(storage: &mut [u8], size: usize) -> &mut [u8] {
 
 pub enum Stage {
     Moving { done: u64, total: u64 },
+    Clearing { done: u64, total: u64 },
     BackupEntries,
     Backup,
     PrimaryEntries,
@@ -175,6 +176,37 @@ impl Relocation {
                 total: self.length,
             })?;
         }
+        if copying {
+            self.clear_front(disk, buffer, &mut progress)?;
+        }
         self.layout.commit(disk, progress)
+    }
+
+    fn clear_front(
+        &self,
+        disk: &File,
+        buffer: &mut [u8],
+        progress: &mut impl FnMut(Stage) -> Result<()>,
+    ) -> Result<()> {
+        buffer.fill(0);
+        let mut done = 0;
+        while done < self.shift {
+            let size = BLOCK.min(self.shift - done);
+            let at = self.layout.start + done;
+            let bytes = &mut buffer[..size as usize];
+            disk.write_all_at(bytes, at)?;
+            disk.read_exact_at(bytes, at)?;
+            ensure!(
+                bytes.iter().all(|&byte| byte == 0),
+                "Could not clear old data at {at}"
+            );
+            done += size;
+            progress(Stage::Clearing {
+                done,
+                total: self.shift,
+            })?;
+        }
+        disk.sync_data()?;
+        Ok(())
     }
 }

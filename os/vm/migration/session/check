@@ -129,6 +129,9 @@ if grep -qw luft.recover /proc/cmdline; then
 fi
 homes=(/dev/mapper/luft-home-*)
 [[ -b ${homes[0]} ]]
+for device in /dev/vda3 /dev/mapper/luft-machine "${homes[@]}"; do
+    udevadm info --query=property --name="$device" | grep -Fx UDISKS_IGNORE=1
+done
 touch /run/greetd/signed-out
 echo logout >/run/login-finish
 udevadm wait --removed --timeout=30 "${homes[@]}"

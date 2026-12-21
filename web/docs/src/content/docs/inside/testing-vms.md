@@ -134,13 +134,17 @@ Before the nightly tag moves, the Image workflow installs each new image, the st
 
 ## Single-drive migration
 
-Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it six times with KVM, one disposable disk and no TPM. Set `SECTOR_SIZE=4096` for a disk with 4 KiB logical and physical sectors. It needs the Fedora tools for LUKS, Btrfs, ext4 and EROFS.
+Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it eight times with KVM, one disposable disk and no TPM. Set `SECTOR_SIZE=4096` for a disk with 4 KiB logical and physical sectors. It needs the Fedora tools for LUKS, Btrfs, ext4 and EROFS.
 
 The first boot shrinks Btrfs and records SHA-256 digests of the encrypted blocks that will move. It copies from the end toward the beginning and forces a reset halfway through. Each restart checks each destination against the manifest before deciding whether to copy its source again. Writes must reach the disk before the next batch can overwrite their sources.
 
 The guest preserves the disk GUID, the system partition GUID and the other partitions. The public partition takes the front of the old system partition. Encrypted state occupies the rest. The mover requires a matching pair of GPTs with 128 entries of 128 bytes. It flushes and reads back each write before continuing.
 
-The VM resets after writing the backup entries, the backup header, the primary entries and the primary header. During recovery, the `gpt` kernel argument lets Linux find the journal through the backup GPT if the primary header and entries disagree. The last boot uses normal partition discovery.
+After the copy is durable, the mover clears and verifies the future public partition, including the original LUKS header, before publishing either partition table. The guest resets halfway through clearing, then checks the entire region is zero before formatting it. This checks the logical blocks. Storage firmware may keep older physical copies.
+
+The VM also resets after writing the backup entries, the backup header, the primary entries and the primary header. During recovery, the `gpt` kernel argument lets Linux find the journal through the backup GPT if the primary header and entries disagree. The last boot uses normal partition discovery.
+
+The source volume has a startup passphrase and a 12-word recovery key. After the split the guest starts a journaled LUKS2 volume key change and resets again. On the next boot it resumes the key change and checks that the startup passphrase is refused. It uses the original recovery key to provision the owner.
 
 The guest verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. It imports a home containing a sparse file, hard links and a symbolic link into a private volume. The guest also runs two PAM sessions for the same account, checks that a rejected login keeps the disk closed, changes the password through PAM and opens the disk again with the new password. It also tests resetting a forgotten password with both recovery keys. All partition changes happen in the guest.
 

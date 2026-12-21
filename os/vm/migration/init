@@ -20,6 +20,9 @@ if grep -qw prepare /proc/cmdline; then
     sfdisk --part-uuid /dev/vda 2 > /state/system-id
     printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vda2
     echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda2
+    cryptsetup luksUUID /dev/vda2 >/state/machine-id
+    printf %s startup-passphrase >/run/startup-key
+    printf %s "$recovery" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vda2 /run/startup-key
     printf %s "$recovery" | cryptsetup open /dev/vda2 old --key-file -
     mkfs.btrfs -q /dev/mapper/old
     mount /dev/mapper/old /data
@@ -40,18 +43,31 @@ if grep -qw prepare /proc/cmdline; then
     umount /data
     cryptsetup close old
     sync
-elif ! grep -qw verify /proc/cmdline; then
+else
     mount /dev/vda1 /state
 fi
-if ! grep -qw verify /proc/cmdline; then
+if ! grep -Eqw 'rotate|verify' /proc/cmdline; then
     printf %s "$recovery" | relocate
     exit 1
 fi
 sfdisk --verify /dev/vda
-dd if=/dev/zero of=/dev/vda2 bs=1M count=64 conv=fsync
-mkfs.ext4 -q /dev/vda2
+if grep -qw rotate /proc/cmdline; then
+    cmp -n $((64 << 20)) /dev/zero /dev/vda2
+    mkfs.ext4 -q /dev/vda2
+    mount /dev/vda2 /sysroot
+    printf %s startup-passphrase | cryptsetup open --test-passphrase --key-file - /dev/vda3
+    echo "$recovery" | trustctl encryption convert-machine "$(< /state/machine-id)"
+    sync
+    echo "Interrupting migration after key change initialization"
+    sleep 0.2
+    echo b >/proc/sysrq-trigger
+fi
 mount /dev/vda2 /sysroot
-mount /dev/vda1 /state
+echo "$recovery" | trustctl encryption convert-machine "$(< /state/machine-id)" --resume
+status=0
+printf %s startup-passphrase | cryptsetup open --test-passphrase --key-file - /dev/vda3 || status=$?
+[[ $status == 2 ]]
+echo "Retired startup passphrase"
 sfdisk --dump /dev/vda >/run/after
 [[ "$(sfdisk --part-uuid /dev/vda 2)" == "$(< /state/system-id)" ]]
 grep -Fx "$(grep '^label-id:' /state/before)" /run/after

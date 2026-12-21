@@ -59,6 +59,9 @@ fn main() -> Result<()> {
     }
     Relocation::resume(&mut disk, &record, &recovery, |stage| match stage {
         Stage::Moving { done, total } if has("prepare") && done >= total / 2 => reset("halfway"),
+        Stage::Clearing { done, total } if has("clear") && done >= total / 2 => {
+            reset("clearing the front")
+        }
         Stage::BackupEntries if has("entries") => reset("backup entries"),
         Stage::Backup if has("backup") => reset("backup header"),
         Stage::PrimaryEntries if has("primary") => reset("primary entries"),

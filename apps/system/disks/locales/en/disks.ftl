@@ -117,6 +117,7 @@ disks-partition-type-linux-data = Linux data
 disks-partition-type-linux-root = Linux root
 disks-partition-type-linux-home = Linux home
 disks-partition-type-linux-encrypted = Linux encrypted
+disks-partition-type-luft-state = Luft encrypted storage
 disks-partition-type-linux-lvm = Linux LVM
 disks-partition-type-linux-swap = Linux swap
 disks-partition-type-linux-boot = Linux boot

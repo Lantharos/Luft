@@ -18,6 +18,7 @@ const GPT: PartitionType[] = [
 	{ value: '4f68bce3-e8cd-4db1-96e7-fbcaf984b709', label: 'disks-partition-type-linux-root', role: 'data', offered: true },
 	{ value: '933ac7e1-2eb4-4f13-b844-0e14e2aef915', label: 'disks-partition-type-linux-home', role: 'data', offered: true },
 	{ value: 'ca7d7ccb-63ed-4c53-861c-1742536059cc', label: 'disks-partition-type-linux-encrypted', role: 'data', offered: true },
+	{ value: 'b23cae22-dcd5-4f2d-80ad-61e815236589', label: 'disks-partition-type-luft-state', role: 'reserved' },
 	{ value: 'e6d6d379-f507-44c2-a23c-238f2a3df928', label: 'disks-partition-type-linux-lvm', role: 'data', offered: true },
 	{ value: '0657fd6d-a4ab-43c4-84e5-0933c84b4f4f', label: 'disks-partition-type-linux-swap', role: 'swap', offered: true },
 	{ value: 'bc13c2ff-59e6-4262-a352-b275fd6f7172', label: 'disks-partition-type-linux-boot', role: 'boot', offered: true },

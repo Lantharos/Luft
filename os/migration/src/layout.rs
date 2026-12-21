@@ -3,12 +3,11 @@ use std::fs::File;
 use std::os::unix::fs::FileExt;
 
 use anyhow::{Context, Result, ensure};
-use luft_meet::resize::ROOT_TYPE;
+use luft_meet::resize::{ROOT_TYPE, STATE_TYPE};
 use uuid::Uuid;
 
 use super::{Stage, aligned};
 
-const STATE_TYPE: &str = "ca7d7ccb-63ed-4c53-861c-1742536059cc";
 const HEADER: usize = 92;
 const ENTRY: usize = 128;
 const TABLE: usize = 128 * ENTRY;

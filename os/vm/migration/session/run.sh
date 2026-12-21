@@ -33,6 +33,7 @@ usr="$root/files/usr"
 units="$usr/lib/systemd/system"
 mkdir -p "$root"/{bin,proc,dev,sys,lib64,target} "$usr"/{bin,libexec,lib64/security,lib/pam.d} "$units/user-runtime-dir@.service.d"
 install -m755 "$here/init" "$root/init"
+install -Dm644 security/data/trust/61-trustd-drives.rules "$usr/lib/udev/rules.d/61-trustd-drives.rules"
 if [[ ${TRUSTED:-0} == 1 ]]; then
     install -m644 security/data/trust/dracut/trustd-machine.service "$units/"
     install -m755 "$here/trusted" "$usr/libexec/login-trusted"

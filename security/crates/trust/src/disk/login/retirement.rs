@@ -62,6 +62,7 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
             fs::rename(&record, &saved)?;
             syncfs(File::open(&archive)?)?;
         }
+        super::fingerprint::forget(&owner)?;
         account::retire(&partition, id)?;
         if image.try_exists()? {
             ensure!(!retired.try_exists()?, "Conflicting retired home");

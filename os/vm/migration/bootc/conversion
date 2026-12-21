@@ -1,6 +1,6 @@
 previous='legal winner thank year wave sausage worth useful legal winner thank yellow'
 prepare_conversion() {
-    printf 'label: gpt\nsize=1G,type=uefi\nsize=16G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vdc
+    printf 'label: gpt\nsize=1G,type=uefi\nsize=28G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vdc
     udevadm wait --timeout=30 /dev/vdc1 /dev/vdc2
     printf %s "$previous" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vdc2
     echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vdc2
@@ -15,7 +15,7 @@ prepare_conversion() {
     echo owner:owner-password | chpasswd --crypt-method YESCRYPT
     mkdir -p /data/state/os/default/var/home/owner
     chown 1000:1000 /data/state/os/default/var/home/owner
-    /stage.sh /data 8192 "$image" "$(< /archive-digest)" ghcr.io/lantharos/luft:1 /luft-stage
+    /stage.sh /data 20480 "$image" "$(< /archive-digest)" ghcr.io/lantharos/luft:1 /luft-stage
     dd if=/data/startup.img of=/dev/vdc1 bs=4M conv=fsync status=none
     rm /data/startup.img
     mount /dev/vdc1 /run/esp
@@ -36,10 +36,9 @@ finish_conversion() {
     setfiles -F -r /data/state/os/default /etc/selinux/targeted/contexts/files/file_contexts "$home"
     getfattr --only-values -n security.selinux "$home/document" | grep -aq ':user_home_t:'
     sha256sum /data/public.img >/run/esp/deployment
-    read -r digest _ </run/esp/deployment
-    echo "$previous" | /luft-migration --boot /dev/vdc1 authorize /dev/vdc2 "$(< /run/esp/machine-id)" \
-        --space-mib 8192 --deployment-sha256 "$digest" >/run/esp/luft-request
-    umount /data /run/esp
+    umount /run/esp
+    echo "$previous" | /luft-migration --boot /dev/vdc1 authorize /dev/vdc2 /data/public.img
+    umount /data
     cryptsetup close old
     sync
     echo "Prepared firmware disk"

@@ -42,6 +42,9 @@ elif [[ ! -e /var/lib/luft-accounts/1000 ]]; then
     [[ ! -e /dev/mapper/luft-machine ]]
 fi
 if grep -qw luft.trusted-vm /proc/cmdline; then
+    mkdir -p /run/test-keys
+    cp /var/lib/luft-login-public.pem /run/test-keys/1.pem
+    mount --bind /run/test-keys /usr/lib/luft/pcr-keys
     cp /var/lib/luft-login-signature /run/systemd/tpm2-pcr-signature.json
     status=0
     printf %s owner-password | cryptsetup open --disable-external-tokens --test-passphrase --key-file - /dev/vda3 || status=$?
@@ -86,8 +89,10 @@ JSON
     touch /var/lib/luft-login-package
 fi
 [[ ! -e /opt/login-probe && ! -e /var/lib/luft/system-packages/packages ]]
-if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then
+if grep -Eq 'luft.(enroll|use)-(key|card)' /proc/cmdline; then
     install -Dm644 /usr/libexec/login-key/49-sign-in-check.rules /etc/polkit-1/rules.d/49-sign-in-check.rules
+fi
+if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then
     if grep -qw luft.verify-key /proc/cmdline; then export LUFT_TEST_KEY_UV=enabled; fi
     if grep -qw luft.block-key /proc/cmdline; then export LUFT_TEST_KEY_UV=blocked; fi
     /usr/libexec/login-key/authenticator.py &
@@ -95,8 +100,14 @@ if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then
 fi
 if grep -qw luft.trusted-vm /proc/cmdline; then
     systemctl start trustd-machine.service
+    if grep -qw luft.fingerprint /proc/cmdline; then
+        [[ -f /run/trustd/fingerprints/1000 && ! -e /run/trustd/fingerprints/1001 ]]
+        printf 'auth optional pam_echo.so Listening\nauth required pam_permit.so\n' >/run/test-reader
+        chcon --reference="$(readlink -f /etc/pam.d/fingerprint-auth)" /run/test-reader
+        mount --bind /run/test-reader /etc/pam.d/fingerprint-auth
+    fi
     if grep -qw luft.recover /proc/cmdline; then
-        [[ ! -e /dev/mapper/luft-machine ]]
+        [[ ! -e /run/trustd/fingerprints && ! -e /dev/mapper/luft-machine ]]
         if printf '%s\n%s\n' "$other_key" untrusted-change | trustctl encryption reset-login owner; then exit 1; fi
         [[ ! -e /dev/mapper/luft-machine ]]
         printf '%s\n%s\n' "$other_key" guest-recovered |
@@ -155,7 +166,7 @@ homes=(/dev/mapper/luft-home-*)
 for device in /dev/vda3 /dev/mapper/luft-machine "${homes[@]}"; do
     udevadm info --query=property --name="$device" | grep -Fx UDISKS_IGNORE=1
 done
-if ! grep -Eq 'luft.(trusted-vm|enroll-key|use-key)' /proc/cmdline; then
+if ! grep -Eq 'luft.(recover|fingerprint|enroll-key|use-key|enroll-card|use-card)' /proc/cmdline; then
     cat >/etc/polkit-1/rules.d/40-account-test.rules <<'RULE'
 polkit.addRule(function(action, subject) {
     if (action.id === "com.lantharos.trust.manage-encryption" && subject.user === "owner")
@@ -166,13 +177,20 @@ RULE
         runuser -u owner -- busctl --system --timeout=120 call com.lantharos.Trust1 /com/lantharos/Trust1 \
             com.lantharos.Trust1 ManagePrivateHome 'ss(sss)' "$@"
     }
-    manage add second "$recovery" "$other_key" second-password
-    uid=$(id -u second)
-    [[ -f /var/lib/luft-accounts/$uid && ! -d /var/home/second ]]
-    manage reset second "" "$other_key" reset-password
-    manage retire second "$recovery" "" ""
-    [[ ! -e /var/lib/luft-accounts/$uid ]]
-    if id second; then exit 1; fi
+    if grep -qw luft.trusted-vm /proc/cmdline; then
+        mkdir -p /var/lib/fprint/owner/test/0
+        printf 'virtual reader' >/var/lib/fprint/owner/test/0/1
+        manage fingerprint owner "$recovery" "" ""
+        echo "Enrolled startup fingerprint"
+    else
+        manage add second "$recovery" "$other_key" second-password
+        uid=$(id -u second)
+        [[ -f /var/lib/luft-accounts/$uid && ! -d /var/home/second ]]
+        manage reset second "" "$other_key" reset-password
+        manage retire second "$recovery" "" ""
+        [[ ! -e /var/lib/luft-accounts/$uid ]]
+        if id second; then exit 1; fi
+    fi
     echo "Account management verified"
 fi
 touch /run/greetd/signed-out

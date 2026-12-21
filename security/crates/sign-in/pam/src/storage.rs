@@ -164,7 +164,6 @@ pub(super) fn startup(handle: &Handle) -> c_int {
         drop(unsafe { Box::from_raw(data) });
         return PAM_SERVICE_ERR;
     }
-    handle.tell("Enter your account password", false);
     PAM_SUCCESS
 }
 
@@ -198,6 +197,9 @@ pub(super) fn remember(handle: &Handle) -> c_int {
     }
     let (authenticator, credential) = match handle.verified_token() {
         Some(token) => (Some(token.id), token.secret),
+        None if handle.has_data(super::FINGERPRINT_VERIFIED) => {
+            (Some(super::FINGERPRINT.to_owned()), Secret::default())
+        }
         None => (None, password),
     };
     let login = Box::into_raw(Box::new(Login {

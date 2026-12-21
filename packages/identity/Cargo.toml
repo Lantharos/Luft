@@ -13,6 +13,7 @@ libc.workspace = true
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 zbus = { workspace = true, features = ["proxy", "tokio"] }
+zeroize.workspace = true
 
 [dev-dependencies]
 glib.workspace = true

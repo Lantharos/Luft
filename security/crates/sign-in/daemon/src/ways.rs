@@ -15,6 +15,12 @@ pub fn private_homes() -> bool {
     Path::new("/sysroot/luft-accounts").exists()
 }
 
+pub fn prepared(uid: u32) -> bool {
+    Path::new("/run/trustd/fingerprints")
+        .join(uid.to_string())
+        .is_file()
+}
+
 pub fn locked(uid: u32) -> bool {
     #[derive(serde::Deserialize)]
     struct Account {

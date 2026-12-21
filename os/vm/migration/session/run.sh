@@ -7,6 +7,10 @@ if [[ ${AUTHENTICATOR:-0} == 1 ]]; then
     [[ ${GRAPHICAL:-0} == 0 ]]
     variant=luft-login-key-vm
 fi
+if [[ ${SMART_CARD:-0} == 1 ]]; then
+    [[ ${GRAPHICAL:-0} == 0 && ${AUTHENTICATOR:-0} == 0 && ${TRUSTED:-0} == 0 ]]
+    variant=luft-login-card-vm
+fi
 if [[ ${TRUSTED:-0} == 1 ]]; then
     [[ ${AUTHENTICATOR:-0} == 0 ]]
     variant=luft-login-tpm-vm
@@ -77,11 +81,13 @@ if [[ ${GRAPHICAL:-0} == 1 ]]; then
         xz -dc "$(modinfo -n "$module")" > "$root/$module.ko"
     done
 fi
-if [[ ${AUTHENTICATOR:-0} == 1 ]]; then
+if [[ ${AUTHENTICATOR:-0} == 1 || ${SMART_CARD:-0} == 1 ]]; then
     guest=security/vm/sign-in/guest
     mkdir -p "$usr/libexec/login-key"
-    install -m755 "$guest/authenticator.py" "$usr/libexec/login-key/"
     sed 's/subject.user === "luft"/subject.user === "owner"/' "$guest/49-sign-in-check.rules" > "$usr/libexec/login-key/49-sign-in-check.rules"
+fi
+if [[ ${AUTHENTICATOR:-0} == 1 ]]; then
+    install -m755 "$guest/authenticator.py" "$usr/libexec/login-key/"
     lib=$(python3 -c 'import cryptography, pathlib; print(pathlib.Path(cryptography.__file__).parent.parent)')
     cp -a "$lib/cryptography" "$lib"/_cffi_backend.*.so "$usr/libexec/login-key/"
     xz -dc "$(modinfo -n uhid)" > "$root/uhid.ko"
@@ -128,6 +134,25 @@ if [[ ${GRAPHICAL:-0} == 1 ]]; then
         -device virtserialport,chardev=display,name=luft.display
     exit
 fi
+if [[ ${SMART_CARD:-0} == 1 ]]; then
+    card="$work/card"
+    if [[ ! -f "$card/authentication.pem" ]]; then
+        security/vm/sign-in/card.sh "$scratch/card" 12345678
+        mv -T "$scratch/card" "$card"
+    fi
+    base="$APPEND"
+    for stage in enroll use; do
+        APPEND="$base luft.$stage-card" os/vm/qemu.sh -no-reboot \
+            -device "piix3-usb-uhci,id=check" \
+            -device "usb-ccid,bus=check.0,port=2,id=reader" \
+            -device "ccid-card-emulated,backend=certificates,db=sql:$card,cert1=authentication,cert2=signing,cert3=encryption,id=card,bus=reader.0"
+        grep -aF 'Luft sign-in verified' "$work/serial.log" || { tail -36 "$work/serial.log"; exit 1; }
+        cp "$work/serial.log" "$work/$stage-card.log"
+        unset DRIVES
+        base="${base% install}"
+    done
+    exit
+fi
 if [[ ${AUTHENTICATOR:-0} == 1 ]]; then
     base="$APPEND"
     APPEND="$base luft.enroll-key"
@@ -148,7 +173,11 @@ grep -aF 'Luft sign-in verified' "$work/serial.log" || { grep -aE 'login-check|p
 if [[ ${TRUSTED:-0} == 1 ]]; then
     cp "$work/serial.log" "$work/trusted.log"
     unset DRIVES
-    APPEND="${APPEND% install} luft.recover"
+    APPEND="${APPEND% install}"
+    APPEND="$APPEND luft.fingerprint" os/vm/qemu.sh -no-reboot
+    grep -aF 'Luft sign-in verified' "$work/serial.log" || { tail -36 "$work/serial.log"; exit 1; }
+    cp "$work/serial.log" "$work/fingerprint.log"
+    APPEND+=" luft.recover"
     os/vm/qemu.sh -no-reboot
     grep -aF 'TPM refused the changed startup' "$work/serial.log"
     grep -aF 'Trusted startup accepted personal recovery for password reset' "$work/serial.log"

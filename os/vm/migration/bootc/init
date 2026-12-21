@@ -13,9 +13,11 @@ if grep -qw unpack /proc/cmdline; then
     mkfs.ext4 -q /dev/vda
     mount /dev/vda /target
     tar -xpf /dev/vdb -C /target
-else
-    mount /dev/vda /target
+    umount /target
+    echo "Bootc helper prepared"
+    echo b >/proc/sysrq-trigger
 fi
+mount /dev/vda /target
 cd /target
 mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
 cp /install /queue-key.sh .

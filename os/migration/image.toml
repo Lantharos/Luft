@@ -1,0 +1,5 @@
+part = "boot"
+sources = ["os/image/files/etc/containers/policy.json", "desktop/data/fonts/OpenRunde-Medium.otf"]
+
+[programs]
+"/usr/libexec/" = ["luft-stage", "luft-migration"]

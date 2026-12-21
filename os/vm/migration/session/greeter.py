@@ -14,15 +14,24 @@ def exchange(connection, **message):
 
 def login(boot, other_phrase=False):
     security_key = "luft.use-key" in boot
+    card = "luft.use-card" in boot
     recovery = "luft.recover" in boot
-    expected = 0 if "luft.verify-key" in boot else 1 + int(recovery)
+    fingerprint = "luft.fingerprint" in boot
+    expected = 0 if fingerprint or "luft.verify-key" in boot else 1 + int(recovery)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
         connection.connect(os.environ["GREETD_SOCK"])
         reply = exchange(connection, type="create_session", username="owner")
         prompts = 0
         while reply["type"] == "auth_message":
             if reply["auth_message"].startswith("Sign in with ("):
-                response = "security-key" if security_key else "password"
+                if fingerprint:
+                    response = "fingerprint"
+                elif card:
+                    response = "smart-card"
+                else:
+                    response = "security-key" if security_key else "password"
+            elif fingerprint and reply["auth_message"].startswith("Touch the fingerprint reader"):
+                response = ""
             elif reply["auth_message_type"] == "secret":
                 prompts += 1
                 assert prompts <= (1 if other_phrase else expected)
@@ -30,6 +39,9 @@ def login(boot, other_phrase=False):
                     assert reply["auth_message"].startswith("Recovery key:"), reply
                     response = ("letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
                                 if other_phrase else "legal winner thank year wave sausage worth useful legal winner thank yellow")
+                elif card:
+                    assert "smart card pin" in reply["auth_message"].lower(), reply
+                    response = "12345678"
                 elif security_key:
                     assert "security key pin" in reply["auth_message"].lower(), reply
                     response = "123456"

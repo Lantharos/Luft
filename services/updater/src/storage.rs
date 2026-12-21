@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
+use luft_identity::accounts::database;
 use serde_json::Value;
 use zeroize::Zeroizing;
 
@@ -35,17 +35,17 @@ struct Person<'a> {
 }
 
 struct Accounts {
-    passwd: String,
+    passwd: Zeroizing<String>,
     shadow: Zeroizing<String>,
-    group: String,
+    group: Zeroizing<String>,
 }
 
 impl Accounts {
     fn read(directory: &Path) -> Result<Self> {
         Ok(Self {
-            passwd: fs::read_to_string(directory.join("passwd"))?,
-            shadow: Zeroizing::new(fs::read_to_string(directory.join("shadow"))?),
-            group: fs::read_to_string(directory.join("group"))?,
+            passwd: database(directory, "passwd")?,
+            shadow: database(directory, "shadow")?,
+            group: database(directory, "group")?,
         })
     }
 

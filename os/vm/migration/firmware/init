@@ -37,10 +37,9 @@ if grep -qw seed /proc/cmdline; then
     sha256sum /data/content >/state/check
     dd if=/dev/urandom of=/data/public.img bs=1M count=64
     sha256sum /data/public.img >/state/deployment
-    read -r digest _ </state/deployment
-    echo "$recovery" | luft-migration --boot /dev/vda1 authorize /dev/vda2 "$(< /state/machine-id)" \
-        --space-mib 64 --deployment-sha256 "$digest" >/state/luft-request
-    umount /data /state
+    umount /state
+    echo "$recovery" | luft-migration --boot /dev/vda1 authorize /dev/vda2 /data/public.img
+    umount /data
     cryptsetup close old
     echo "Prepared firmware disk"
 else

@@ -31,20 +31,31 @@ fn folder(path: &Path, mode: u32, target: &str) -> Result<()> {
     Ok(())
 }
 
+fn source(target: &str) -> std::path::PathBuf {
+    Path::new(home::STATE)
+        .join("state/os/default")
+        .join(&target[1..])
+}
+
+fn attached(target: &str) -> Result<bool> {
+    if blocks::mount_at(target).is_none() {
+        return Ok(false);
+    }
+    let src = source(target).metadata()?;
+    let dst = fs::symlink_metadata(target)?;
+    ensure!(
+        src.dev() == dst.dev() && src.ino() == dst.ino(),
+        "Unexpected mount at {target}"
+    );
+    Ok(true)
+}
+
 fn attach(target: &str, mode: u32) -> Result<bool> {
     let path = Path::new(target);
-    let source = Path::new(home::STATE)
-        .join("state/os/default")
-        .join(&target[1..]);
+    let source = source(target);
     folder(&source, mode, target)?;
     folder(path, mode, target)?;
-    if blocks::mount_at(target).is_some() {
-        let src = source.metadata()?;
-        let dst = path.metadata()?;
-        ensure!(
-            src.dev() == dst.dev() && src.ino() == dst.ino(),
-            "Unexpected mount at {target}"
-        );
+    if attached(target)? {
         return Ok(false);
     }
     ensure!(
@@ -53,6 +64,16 @@ fn attach(target: &str, mode: u32) -> Result<bool> {
     );
     super::bind(&source, target)?;
     Ok(true)
+}
+
+pub(super) fn check_fingerprints() -> Result<()> {
+    ensure!(attached("/var/lib/fprint")?, "Missing private fingerprints");
+    Ok(())
+}
+
+pub(super) fn attach_fingerprints() -> Result<()> {
+    attach("/var/lib/fprint", 0o700)?;
+    Ok(())
 }
 
 const PRIVATE: &[(&str, u32)] = &[

@@ -1,13 +1,10 @@
 #!/usr/bin/bash
 set -euo pipefail
 grep -qw luft.bootc-vm /proc/cmdline
-[[ -b /dev/vdc && -b /dev/vdd && $(</sys/class/block/vdd/ro) == 1 ]]
+[[ -b /dev/vdc && -b /dev/vdb && $(</sys/class/block/vdb/ro) == 1 ]]
 trap 'echo "Bootc install failed at $LINENO"' ERR
 image=/var/tmp/luft.ociarchive
-if [[ ! -e "$image" ]]; then
-    dd if=/dev/vdd of="$image.partial" bs=4M status=none
-    mv "$image.partial" "$image"
-fi
+dd if=/dev/vdb of="$image" bs=4M status=none
 home='letter advice cage absurd amount doctor acoustic avoid letter advice cage above'
 mkdir -p /run/target /run/esp /run/system
 if grep -qw luft.stage-conversion /proc/cmdline; then

@@ -87,6 +87,10 @@ pub fn change(
             Tool::new("userdel").args(["--", user]).status()
         }
         "replace" => recovery::replace(uid, password, phrase),
+        "fingerprint" | "forget-fingerprint" => {
+            ensure!(user == admin.user, "Different fingerprint account");
+            super::fingerprint::change(&admin, authorization, operation == "fingerprint")
+        }
         "enable" => super::policy::enable(admin, authorization),
         "reseal" => require_trusted_startup(&device()?, Some(&admin.user), authorization),
         _ => bail!("Unknown account action"),

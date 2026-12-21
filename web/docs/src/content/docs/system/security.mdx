@@ -69,6 +69,8 @@ In **Device encryption**, you can replace your key with your password when trust
 
 **Trusted startup** is optional. Enable it before adding other accounts. If the TPM rejects a changed startup, you’ll need your recovery key even if you know your password. Check what changed before trusting the new startup in Settings.
 
+With trusted startup on, choose **Fingerprint at startup** and enter your recovery key to allow the fingerprints you’ve enrolled. After adding or removing fingerprints, allow them again. **Turn off** keeps fingerprint unlock available for the lock screen.
+
 ### Computers with one encrypted system partition
 
 On these computers the disk has one recovery key. Save it to a USB drive, print it, or write it down; when you write it down, Luft asks for three of the words to check you have them. Keep it somewhere other than this computer. If you skipped it, Settings, under Privacy and security, **Device encryption**, can encrypt Luft later with **Turn on**. Your files stay where they are: Luft makes room, starts encrypting when you restart, and then encrypts in the background while you use the computer. Keep it plugged in until it's done. Encryption can't be turned off again.

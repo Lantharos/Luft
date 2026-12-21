@@ -1,6 +1,7 @@
 mod activation;
 pub mod boot;
 pub mod devices;
+mod fingerprint;
 mod identity;
 mod import;
 mod policy;
@@ -85,7 +86,12 @@ pub fn prepare_startup() -> Result<()> {
             blocks::mount_at(mount).filter(|volume| volume.source.starts_with("/dev"))
         })
         .context("Missing system volume")?;
-    startup::prepare(&adjacent(&root.source)?)
+    let partition = adjacent(&root.source)?;
+    startup::prepare(&partition)?;
+    if let Err(error) = fingerprint::prepare(&partition) {
+        eprintln!("Fingerprint startup unavailable: {error:#}");
+    }
+    Ok(())
 }
 
 fn check_type(device: &Path, expected: &str) -> Result<()> {
@@ -220,6 +226,9 @@ pub fn serve() -> Result<()> {
     match wire::read(&mut std::io::stdin().lock())? {
         Session::Startup { user, recovery } => {
             let account = Account::named(&user)?;
+            if let Err(error) = fingerprint::connect(&account) {
+                eprintln!("Fingerprint reader unavailable: {error:#}");
+            }
             let key = recovery.map(|secret| Secret::new(secret.expose().to_vec()));
             wire::write(
                 &mut std::io::stdout().lock(),
@@ -262,7 +271,7 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         return Ok(());
     }
     ensure!(
-        !material.is_empty(),
+        (factor == fingerprint::FACTOR) == material.is_empty(),
         "A credential is required to unlock your home"
     );
     let pending = account.pending(DIRECTORY)?;
@@ -281,6 +290,8 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         )?
     } else if factor.is_empty() {
         super::unlock::account::DiskKeys::password(&account.id, material)?
+    } else if factor == fingerprint::FACTOR {
+        fingerprint::keys(&account)?
     } else {
         devices::derive(&account.id, factor, material)?
     };

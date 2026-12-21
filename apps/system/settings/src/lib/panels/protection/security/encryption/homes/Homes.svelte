@@ -8,7 +8,7 @@
 	let { trusted, available }: { trusted: boolean; available: boolean } = $props();
 	let accounts = $state<Users | null>(null);
 	let problem = $state('');
-	let request = $state<{ operation: 'add' | 'retire' | 'reset' | 'reseal' | 'enable' | 'replace'; user: string } | null>(null);
+	let request = $state<{ operation: 'fingerprint' | 'add' | 'retire' | 'reset' | 'reseal' | 'enable' | 'replace'; user: string } | null>(null);
 
 	async function load() {
 		try {
@@ -35,6 +35,9 @@
 				<button type="button" class="button" onclick={() => (request = { operation: 'replace', user: me.userName })}>{t('settings-homes-replace')}…</button>
 			{/if}
 		</div>
+		{#if trusted}
+			<button type="button" class="button self-start" onclick={() => (request = { operation: 'fingerprint', user: me.userName })}>{t('settings-homes-fingerprint')}…</button>
+		{/if}
 		{#if me.administrator}
 			{#each accounts.others as user (user.userName)}
 				<div class="flex items-center gap-2">

@@ -17,6 +17,7 @@ QEMU OPTIONS are passed on, such as more drives.
   DRIVES="a.img b.qcow2:ro"  attach more drives after DISK, in this order;
                     :ro attaches one read-only, and :nvme, :sata, :usb or
                     :virtio puts one on that bus
+  DISK_CACHE=none   use direct I/O on writable drives (default unsafe)
   DISK_BUS=nvme     attach the drives as NVMe, or usb as USB drives, instead of virtio
   SECOND=64G        add an empty second drive of that size, kept in LUFT_VM
   ISO=luft.iso      also attach a start medium and start from it, with an
@@ -78,7 +79,9 @@ attach() {
     esac
     file="${file%:*}"
   done
-  drives+=(-drive "if=none,id=$id,format=$(format_of "$file"),cache=unsafe,discard=unmap,file=$file$readonly")
+  local cache=${DISK_CACHE:-unsafe}
+  if [[ -n $readonly ]]; then cache=writeback; fi
+  drives+=(-drive "if=none,id=$id,format=$(format_of "$file"),cache=$cache,discard=unmap,file=$file$readonly")
   case "$own" in
     virtio) drives+=(-device "virtio-blk-pci,drive=$id$boot") ;;
     nvme) drives+=(-device "nvme,serial=$id,drive=$id$boot") ;;

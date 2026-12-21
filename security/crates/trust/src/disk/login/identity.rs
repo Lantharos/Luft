@@ -2,12 +2,12 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
+use luft_identity::accounts::database;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use super::{Account, PRIVATE, private_dir};
 use crate::paths;
-use crate::system::secrets::secret::Secret;
 
 #[derive(Serialize, Deserialize, PartialEq)]
 struct Identity {
@@ -18,24 +18,14 @@ struct Identity {
     shadow: [u8; 32],
 }
 
-fn database(name: &str) -> Result<Secret> {
-    let path = Path::new("/etc").join(name);
-    ensure!(
-        path.symlink_metadata()?.is_file(),
-        "Unexpected account database"
-    );
-    Ok(Secret::from(fs::read_to_string(path)?))
-}
-
 impl Account {
     pub(super) fn identity(&self) -> Result<Vec<u8>> {
         Ok(serde_json::to_vec(&self.inspect()?)?)
     }
 
     fn inspect(&self) -> Result<Identity> {
-        let passwd = database("passwd")?;
+        let passwd = database(Path::new("/etc"), "passwd")?;
         let mut entries = passwd
-            .text()
             .lines()
             .map(|line| line.split(':').collect::<Vec<_>>())
             .filter(|row| {
@@ -53,7 +43,7 @@ impl Account {
             "Conflicting account identity"
         );
         let mut groups = Vec::new();
-        for line in database("group")?.text().lines() {
+        for line in database(Path::new("/etc"), "group")?.lines() {
             let mut fields = line.split(':');
             let Some((name, rest)) = fields.next().zip(fields.nth(1)) else {
                 continue;
@@ -68,8 +58,8 @@ impl Account {
             }
         }
         groups.sort_unstable();
-        let shadow = database("shadow")?;
-        let mut records = shadow.text().lines().filter(|line| {
+        let shadow = database(Path::new("/etc"), "shadow")?;
+        let mut records = shadow.lines().filter(|line| {
             line.split_once(':')
                 .is_some_and(|(user, _)| user == self.user)
         });
@@ -87,6 +77,11 @@ impl Account {
             groups,
             shadow: digest.into(),
         })
+    }
+
+    pub(super) fn saved(id: &str) -> Result<Self> {
+        let saved: Identity = serde_json::from_slice(&fs::read(Path::new(PRIVATE).join(id))?)?;
+        Ok(saved.account)
     }
 
     pub(super) fn verify(&self) -> Result<()> {

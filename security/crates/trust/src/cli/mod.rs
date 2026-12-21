@@ -134,6 +134,11 @@ enum EncryptionAction {
     PrepareStartup,
     #[command(hide = true)]
     ProtectStartup,
+    #[command(hide = true)]
+    VerifyRelocation {
+        partition: PathBuf,
+        uuid: String,
+    },
     /// Shrink the verified offline system before relocating its encrypted blocks
     PrepareRelocation {
         partition: PathBuf,
@@ -436,6 +441,9 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
+        EncryptionAction::VerifyRelocation { partition, uuid } => {
+            disk::login::transition::verify(&partition, &uuid, &ask::piped(1)?[0])
+        }
         EncryptionAction::PrepareRelocation {
             partition,
             uuid,

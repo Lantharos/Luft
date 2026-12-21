@@ -8,6 +8,7 @@
 //! Which of Luft's own programs runs a process is told from the file it
 //! runs, the way [`program`] describes.
 
+pub mod accounts;
 pub mod caller;
 pub mod permissions;
 mod process;

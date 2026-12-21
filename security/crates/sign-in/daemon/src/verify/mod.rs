@@ -168,8 +168,11 @@ fn rules(confirming: bool) -> Rules {
 
 /// What of `user`'s counts under `rules`, and the ways that leaves them.
 fn person_ways(user: &str, rules: &Rules) -> Option<(Person, Ways)> {
-    let person = rules.usable(&Store::system().person(ways::uid_of(user)?).ok()?);
-    let ways = rules.ways(&person, ways::has_fingerprints(user));
+    let uid = ways::uid_of(user)?;
+    let locked = ways::locked(uid);
+    let person = rules.login(&Store::system().person(uid).ok()?, locked);
+    let fingerprint = (!locked || ways::prepared(uid)) && ways::has_fingerprints(user);
+    let ways = rules.ways(&person, fingerprint);
     Some((person, ways))
 }
 

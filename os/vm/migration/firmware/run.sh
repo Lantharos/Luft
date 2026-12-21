@@ -42,7 +42,7 @@ export LUFT_VM="$vm" DISK="" HEADLESS=1 NETWORK=0 TPM=0 MEMORY=3072 TIMEOUT=1200
 boot() {
     export SERIAL="$vm/$1.log"
     os/vm/qemu.sh -no-reboot -smbios type=1,product=LuftMigrationTest \
-        -drive "file=$disk,format=qcow2,cache=none,if=virtio" ||
+        -drive "file=$disk,format=qcow2,cache=none,discard=unmap,detect-zeroes=unmap,if=virtio" ||
         { strings "$SERIAL" | tail -20; exit 1; }
     grep -aF "$2" "$SERIAL" || { strings "$SERIAL" | tail -20; exit 1; }
 }

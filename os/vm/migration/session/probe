@@ -12,7 +12,7 @@ def check():
     if home != Path("/var/home/owner") or not home.is_mount():
         return "missing home"
     boot = Path("/proc/cmdline").read_text().split()
-    if "luft.use-key" in boot or "luft.recover" in boot:
+    if {"luft.use-key", "luft.use-card", "luft.recover", "luft.fingerprint"}.intersection(boot):
         if (home / "document").read_text() != "sample":
             return "document missing"
     else:
@@ -38,7 +38,7 @@ def check():
         loop.run()
     if not unlocked():
         return "keyring locked"
-    if "luft.enroll-key" in boot:
+    if {"luft.enroll-key", "luft.enroll-card"}.intersection(boot):
         bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
 
         def sign_in(method, value=None):
@@ -47,10 +47,15 @@ def check():
                                  "com.lantharos.SignIn1", method, args, None,
                                  Gio.DBusCallFlags.NONE, 120000, None).unpack()
 
-        keys, *_ = sign_in("Methods")
-        for device, *_ in keys:
-            sign_in("RemoveSecurityKey", device)
-        sign_in("AddSecurityKey", "123456")
+        keys, cards, *_ = sign_in("Methods")
+        if "luft.enroll-card" in boot:
+            for device, *_ in cards:
+                sign_in("RemoveSmartCard", device)
+            sign_in("AddSmartCard", "12345678")
+        else:
+            for device, *_ in keys:
+                sign_in("RemoveSecurityKey", device)
+            sign_in("AddSecurityKey", "123456")
     return "unlocked"
 
 

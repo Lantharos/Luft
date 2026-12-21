@@ -6706,6 +6706,7 @@ dependencies = [
  "luft-dbus-macros",
  "tempfile",
  "zbus 6.7.0",
+ "zeroize",
 ]
 
 [[package]]
@@ -6962,6 +6963,7 @@ dependencies = [
  "crc32fast",
  "hmac",
  "libc",
+ "luft-identity",
  "luft-meet",
  "luft-recovery-key",
  "luft-variant",
@@ -12566,6 +12568,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "tempfile",
  "tokio",
  "toml 1.2.3+spec-1.1.0",
  "zbus 6.7.0",

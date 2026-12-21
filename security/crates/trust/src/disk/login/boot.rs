@@ -11,11 +11,14 @@ const IMAGE: &str = "/run/luft-image";
 const CONFIGURATION: &[&str] = &[
     "NetworkManager",
     "authselect",
+    "bashrc",
+    "binfmt.d",
     "dbus-1",
     "greetd",
     "ld.so.cache",
     "ld.so.conf",
     "ld.so.conf.d",
+    "login.defs",
     "modprobe.d",
     "modules-load.d",
     "pam.d",
@@ -24,10 +27,12 @@ const CONFIGURATION: &[&str] = &[
     "profile.d",
     "security",
     "selinux",
+    "shells",
     "sudoers",
     "sudoers.d",
     "sysctl.d",
     "systemd",
+    "sysusers.d",
     "tmpfiles.d",
     "udev",
     "environment",
@@ -43,10 +48,14 @@ fn split() -> Result<bool> {
         "Finish importing all homes before starting Luft"
     );
     let marker = Path::new(ROOT).join("luft-accounts");
-    if marker.symlink_metadata().is_ok() {
-        private_dir(&marker)?;
-        adjacent(&root.source)?;
-        return Ok(true);
+    match marker.symlink_metadata() {
+        Ok(_) => {
+            private_dir(&marker)?;
+            adjacent(&root.source)?;
+            return Ok(true);
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => (),
+        Err(error) => return Err(error.into()),
     }
     if let Some(disk) = blocks::kernel_name(&root.source).and_then(|part| blocks::disk_of(&part)) {
         ensure!(
@@ -57,6 +66,14 @@ fn split() -> Result<bool> {
         );
     }
     Ok(false)
+}
+
+fn absent(path: &Path) -> Result<()> {
+    match path.symlink_metadata() {
+        Ok(_) => anyhow::bail!("Unexpected startup file {}", path.display()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error.into()),
+    }
 }
 
 fn configuration() -> Result<()> {
@@ -70,7 +87,7 @@ fn configuration() -> Result<()> {
         let source = image.join(name);
         let target = system.join(name);
         if !source.try_exists()? {
-            ensure!(target.symlink_metadata().is_err(), "Unexpected /etc/{name}");
+            absent(&target)?;
             continue;
         }
         ensure!(
@@ -83,10 +100,7 @@ fn configuration() -> Result<()> {
             .arg(&target)
             .status()?;
     }
-    ensure!(
-        system.join("ld.so.preload").symlink_metadata().is_err(),
-        "Unexpected loader configuration"
-    );
+    absent(&system.join("ld.so.preload"))?;
     ensure!(
         fs::read_link(system.join("nsswitch.conf"))? == fs::read_link(image.join("nsswitch.conf"))?,
         "Unexpected name service configuration"

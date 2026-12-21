@@ -6,6 +6,7 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, ensure};
 use hmac::Mac;
+use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
@@ -16,17 +17,8 @@ const JOURNAL: &str = "luft-relocation";
 
 #[derive(clap::Subcommand)]
 pub enum Action {
-    /// Bind an offline request to this disk and write it to standard output
-    Authorize {
-        partition: PathBuf,
-        /// Existing LUKS UUID
-        uuid: Uuid,
-        #[arg(long)]
-        space_mib: u64,
-        /// Digest of the staged public file system, required to publish it
-        #[arg(long, value_parser = parse_digest)]
-        deployment_sha256: [u8; 32],
-    },
+    /// Authenticate the encrypted disk and save the staged deployment request on EFI
+    Authorize { partition: PathBuf, image: PathBuf },
     /// Start or resume the authorized move on this disk
     Begin { partition: PathBuf },
     /// Continue from the authenticated EFI journal
@@ -35,19 +27,6 @@ pub enum Action {
     Publish { partition: PathBuf, image: PathBuf },
     /// Verify the published partition and free the staged copy on the machine volume
     Release { partition: PathBuf },
-}
-
-fn parse_digest(text: &str) -> Result<[u8; 32]> {
-    ensure!(
-        text.len() == 64 && text.is_ascii(),
-        "Expected a SHA-256 digest"
-    );
-    let mut digest = [0; 32];
-    for (i, byte) in digest.iter_mut().enumerate() {
-        *byte = u8::from_str_radix(&text[i * 2..i * 2 + 2], 16)?;
-    }
-    ensure!(digest != [0; 32], "Empty deployment digest");
-    Ok(digest)
 }
 
 pub(super) struct Partition {
@@ -126,22 +105,55 @@ fn mounted<T>(boot: &Path, read_only: bool, task: impl FnOnce(&Path) -> Result<T
 }
 
 fn authorize(
+    efi: &Path,
     boot: &Partition,
     device: &Path,
-    uuid: Uuid,
-    space_mib: u64,
-    deployment: [u8; 32],
+    image: &Path,
     recovery: &[u8],
 ) -> Result<()> {
+    let mut input = File::options()
+        .read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(image)?;
+    let info = input.metadata()?;
+    let shift = info.len();
     ensure!(
-        !std::io::stdout().is_terminal(),
-        "Redirect the request to a file"
+        info.is_file()
+            && info.uid() == 0
+            && info.nlink() == 1
+            && info.mode() & 0o022 == 0
+            && shift > 0
+            && shift.is_multiple_of(1 << 20),
+        "Expected a private staged deployment"
     );
+    let output = Command::new("cryptsetup")
+        .arg("luksUUID")
+        .arg(device)
+        .output()?;
+    ensure!(
+        output.status.success(),
+        "Cannot read the encrypted system UUID"
+    );
+    let uuid = Uuid::parse_str(std::str::from_utf8(&output.stdout)?.trim())?;
     let partition = Partition::read(device)?;
     ensure!(boot.parent == partition.parent, "Different system disk");
     let sector = number(&boot.parent, "queue/logical_block_size")? as usize;
     let state = Uuid::parse_str(fs::read_to_string("/proc/sys/kernel/random/uuid")?.trim())?;
-    let shift = space_mib.checked_mul(1 << 20).context("Invalid size")?;
+    let mut verify = Command::new("trustctl");
+    verify
+        .args(["encryption", "verify-relocation"])
+        .arg(device)
+        .arg(uuid.to_string());
+    execute(verify, recovery)?;
+    let mut hash = Sha256::new();
+    let mut buffer = vec![0; 1024 * 1024];
+    let mut remaining = shift;
+    while remaining > 0 {
+        input.read_exact(&mut buffer)?;
+        hash.update(&buffer);
+        remaining -= buffer.len() as u64;
+    }
+    let deployment = hash.finalize().into();
     let mut disk = boot.disk(false)?;
     let plan = Relocation::snapshot(&mut disk, sector, &partition, state, shift, deployment)?;
     plan.layout.check_boot(boot)?;
@@ -151,8 +163,25 @@ fn authorize(
         .finalize()
         .into_bytes();
     request.extend_from_slice(&tag);
-    std::io::stdout().lock().write_all(&request)?;
-    Ok(())
+    mounted(efi, false, |journal| {
+        ensure!(
+            !journal.try_exists()?,
+            "A relocation is already in progress"
+        );
+        let target = journal.with_file_name("luft-request");
+        let temp = target.with_extension("tmp");
+        let mut file = File::create(&temp)?;
+        file.write_all(&request)?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(temp, &target)?;
+        File::open(EFI)?.sync_all()?;
+        ensure!(
+            fs::read(target)? == request,
+            "Cannot verify the migration request"
+        );
+        Ok(())
+    })
 }
 
 fn execute(mut command: Command, recovery: &[u8]) -> Result<()> {
@@ -252,20 +281,8 @@ pub(super) fn run(
     ensure!(!recovery.contains(&b'\n'), "Expected one recovery key");
     authenticate(&recovery, &[])?;
     match &action {
-        Action::Authorize {
-            partition,
-            uuid,
-            space_mib,
-            deployment_sha256,
-        } => {
-            return authorize(
-                &boot,
-                partition,
-                *uuid,
-                *space_mib,
-                *deployment_sha256,
-                &recovery,
-            );
+        Action::Authorize { partition, image } => {
+            return authorize(efi, &boot, partition, image, &recovery);
         }
         Action::Begin { partition } => {
             if !mounted(efi, true, |journal| Ok(journal.try_exists()?))? {

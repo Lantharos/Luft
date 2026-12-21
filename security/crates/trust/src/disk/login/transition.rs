@@ -61,6 +61,23 @@ fn verify_deployment(expected: &str, size: u64) -> Result<()> {
     Ok(())
 }
 
+fn check_source(partition: &Path, uuid: &str) -> Result<()> {
+    let header = startup::metadata(partition)?;
+    ensure!(
+        header.uuid == uuid
+            && header.reencrypting.is_none()
+            && (header.has(luks::TPM2) || !header.passphrase_slots().is_empty()),
+        "Unexpected system volume"
+    );
+    verify_source(&header)
+}
+
+pub fn verify(partition: &Path, uuid: &str, recovery: &Secret) -> Result<()> {
+    check_source(partition, uuid)?;
+    account::verify_recovery(partition, recovery)?;
+    Ok(())
+}
+
 pub fn prepare(
     partition: &Path,
     uuid: &str,
@@ -79,14 +96,7 @@ pub fn prepare(
         blocks::holders(&source).is_empty(),
         "System partition in use"
     );
-    let header = startup::metadata(partition)?;
-    ensure!(
-        header.uuid == uuid
-            && header.reencrypting.is_none()
-            && (header.has(luks::TPM2) || !header.passphrase_slots().is_empty()),
-        "Unexpected system volume"
-    );
-    verify_source(&header)?;
+    check_source(partition, uuid)?;
     let space = space_mib
         .checked_mul(1 << 20)
         .context("Invalid partition size")?;

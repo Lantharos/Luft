@@ -122,7 +122,7 @@ fn mount_mapping(target: &str, mapping: &str) -> Result<()> {
         .status()
 }
 
-fn mount_prepared() -> Result<()> {
+pub(super) fn mount_prepared() -> Result<()> {
     paths::ensure_private(STATE)?;
     mount_mapping(STATE, MACHINE)
 }

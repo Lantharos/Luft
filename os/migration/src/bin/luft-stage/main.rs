@@ -1,4 +1,5 @@
 mod accounts;
+mod nightly;
 
 use std::fs::{self, File};
 use std::io::Read;
@@ -21,6 +22,11 @@ const STAGE: &str = include_str!("../../../stage.sh");
 enum Stage {
     /// Download and stage a verified system
     Prepare(Args),
+    /// Stage the exact installed nightly, keeping its hardware variant
+    Nightly {
+        #[arg(long)]
+        space_mib: u64,
+    },
     #[command(hide = true)]
     Accounts { state: PathBuf, root: PathBuf },
 }
@@ -182,10 +188,11 @@ fn main() -> Result<()> {
     );
     let args = match Stage::parse() {
         Stage::Prepare(args) => args,
+        Stage::Nightly { space_mib } => nightly::running(space_mib)?,
         Stage::Accounts { state, root } => return accounts::register(&state, &root),
     };
     ensure!(
-        (8192..=999999).contains(&args.space_mib)
+        (20 * 1024..=999999).contains(&args.space_mib)
             && (1..=128).contains(&args.tag.len())
             && args
                 .tag

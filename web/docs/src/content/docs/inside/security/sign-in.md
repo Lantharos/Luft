@@ -7,7 +7,7 @@ sidebar:
 
 People add keys and cards in Settings, or a key during [the first start](/start/first-start/#signing-in), and sign in with them on the login and lock screens, as [Security](/system/security/#security-keys-and-smart-cards) describes. This page is how that works.
 
-On [account volumes](/inside/security/encrypting/#account-volumes), a device also needs to supply key material to open a closed home. A fingerprint match from fprintd can unlock a running session. It cannot open an encrypted home by itself.
+On [account volumes](/inside/security/encrypting/#account-volumes), a device also needs to supply key material to open a closed home. A fingerprint match from fprintd can unlock a running session. For a closed home, the account must also have authorized the enrolled fingerprints under [trusted startup](/inside/security/encrypting/#requiring-trusted-startup). The TPM supplies the key material, and PAM verifies the fingerprint.
 
 ## The pieces
 

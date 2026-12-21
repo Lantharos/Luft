@@ -230,8 +230,10 @@ impl SignIn {
         let _activity = self.idle.hold();
         let person = Store::system().person(uid)?;
         if ways::locked(uid) {
-            let login = Rules::signing_in().login(&person, true);
-            return Ok(Ways::of(&login, false).names());
+            let rules = Rules::signing_in();
+            let login = rules.login(&person, true);
+            let fingerprint = rules.allows(SignInWay::Fingerprint) && ways::prepared(uid);
+            return Ok(Ways::of(&login, fingerprint).names());
         }
         let fingerprint = ways::user_name(uid).is_some_and(|name| ways::has_fingerprints(&name));
         Ok(Rules::signing_in().ways(&person, fingerprint).names())

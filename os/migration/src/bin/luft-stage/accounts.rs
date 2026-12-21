@@ -5,17 +5,8 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
+use luft_identity::accounts::database;
 use zeroize::Zeroizing;
-
-fn database(etc: &Path, name: &str) -> Result<Zeroizing<String>> {
-    let path = etc.join(name);
-    let info = path.symlink_metadata()?;
-    ensure!(
-        info.is_file() && info.uid() == 0 && info.mode() & 0o022 == 0,
-        "Unexpected {name} database"
-    );
-    Ok(Zeroizing::new(fs::read_to_string(path)?))
-}
 
 fn save(etc: &Path, name: &str, contents: &str) -> Result<()> {
     let mut file = OpenOptions::new()

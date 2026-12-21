@@ -14,9 +14,10 @@ crc32fast.workspace = true
 hmac.workspace = true
 luft-meet.workspace = true
 luft-recovery-key.workspace = true
-zeroize.workspace = true
 sha2.workspace = true
+sushi.workspace = true
 uuid.workspace = true
+zeroize.workspace = true
 
 [lints]
 workspace = true

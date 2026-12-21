@@ -1,10 +1,12 @@
 use std::fs;
+use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 
 use super::{MARKER, ROOT_TYPE, check_type, device, home, layout, startup};
 use crate::disk::layout::parts::btrfs;
+use crate::disk::moving::copy::transfer;
 use crate::disk::unlock::{account, keys, luks};
 use crate::system::host::{blocks, command::Tool};
 use crate::system::secrets::secret::Secret;
@@ -37,7 +39,35 @@ fn member() -> Result<btrfs::Member> {
     Ok(member)
 }
 
-pub fn prepare(partition: &Path, uuid: &str, space_mib: u64, recovery: &Secret) -> Result<()> {
+fn verify_deployment(expected: &str, size: u64) -> Result<()> {
+    let mut file = fs::File::options()
+        .read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(Path::new(home::STATE).join("public.img"))?;
+    let info = file.metadata()?;
+    ensure!(
+        info.is_file()
+            && info.len() == size
+            && info.uid() == 0
+            && info.nlink() == 1
+            && info.mode() & 0o022 == 0,
+        "Expected a root-owned deployment image matching the public partition size"
+    );
+    let hash = transfer::digest(&mut file)?;
+    ensure!(
+        luft_meet::resize::deployment_sha256(&hash) == expected,
+        "Staged deployment digest differs"
+    );
+    Ok(())
+}
+
+pub fn prepare(
+    partition: &Path,
+    uuid: &str,
+    space_mib: u64,
+    deployment: Option<&str>,
+    recovery: &Secret,
+) -> Result<()> {
     ensure!(
         crate::disk::in_initrd()? && !Path::new(MARKER).try_exists()?,
         "Only available during offline conversion"
@@ -77,6 +107,9 @@ pub fn prepare(partition: &Path, uuid: &str, space_mib: u64, recovery: &Secret) 
             .checked_sub(space)
             .context("Insufficient space")?;
         let current = member()?;
+        if let Some(digest) = deployment {
+            verify_deployment(digest, space)?;
+        }
         if current.size <= size {
             return Ok(());
         }

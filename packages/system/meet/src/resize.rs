@@ -14,6 +14,16 @@ const LARGEST: usize = 512;
 const MIB: u64 = 1 << 20;
 const GIB: u64 = 1 << 30;
 
+pub fn deployment_sha256(bytes: &[u8; 32]) -> String {
+    use std::fmt::Write;
+
+    let mut digest = String::with_capacity(64);
+    for byte in bytes {
+        write!(digest, "{byte:02x}").unwrap();
+    }
+    digest
+}
+
 #[cfg(target_os = "linux")]
 pub fn external_power() -> std::io::Result<bool> {
     use std::fs;

@@ -12,7 +12,16 @@ require_signed_by_keys "$LUFT_VM_CHECK_IMAGE"
 tools=$(podman build --quiet --layers --target tools --build-arg "IMAGE=$LUFT_VM_CHECK_IMAGE" \
     --build-arg "KERNEL=${LUFT_IMAGE_NAME:-localhost/luft}-kernel:$FEDORA" os/image/startup)
 os/vm/migration/build.sh "$work/root" firmware
-cp "$FIRMWARE_VM"/vars.* "$work/"
+vm=$work
+if [[ -n ${MIGRATED_VM:-} ]]; then
+    mkdir -p "$MIGRATED_VM"
+    vm=$(realpath "$MIGRATED_VM")
+    [[ -z $(ls -A "$vm") ]] || { echo "Use an empty directory for MIGRATED_VM" >&2; exit 1; }
+    for name in file_contexts file_contexts.homedirs; do
+        podman run --rm --network=none "$tools" cat "/etc/selinux/targeted/contexts/files/$name" >"$work/root/$name"
+    done
+fi
+cp "$FIRMWARE_VM"/vars.* "$vm/"
 (cd "$work/root" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc | zstd -q -1 -o "$work/boot.img")
 cp "$KERNEL" "$work/kernel"
 mkdir -p "$work/seed/EFI/BOOT"
@@ -26,19 +35,32 @@ sbsign --key "$LUFT_SECUREBOOT_KEY" --cert "$LUFT_SECUREBOOT_CERT" \
 sbverify --cert "$LUFT_SECUREBOOT_CERT" "$work/seed/EFI/BOOT/grubx64.efi"
 (cd "$work/seed" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc) >"$work/seed.img"
 cat "$work/seed.img" "$work/boot.img" >"$work/initrd"
-truncate -s 1G "$work/drive.raw"
+disk="$vm/install.qcow2"
+size=1G
+media=()
+if [[ -n ${MIGRATED_VM:-} ]]; then
+    size=18G
+    qemu-img create -q -f qcow2 -F qcow2 -b "$(realpath "$FIRMWARE_VM/install.qcow2")" "$work/template.qcow2"
+    media=(-drive "file=$work/template.qcow2,format=qcow2,cache=none,if=virtio")
+fi
+qemu-img create -q -f qcow2 "$disk" "$size"
 unset DRIVES SECOND ISO SHARE SERIAL
-export LUFT_VM="$work" DISK="" HEADLESS=1 NETWORK=0 TPM=0 MEMORY=3072 TIMEOUT=150
+export LUFT_VM="$vm" DISK="" HEADLESS=1 NETWORK=0 TPM=0 MEMORY=3072 TIMEOUT=1200
 boot() {
-    export SERIAL="$work/$1.log"
+    export SERIAL="$vm/$1.log"
     os/vm/qemu.sh -no-reboot -smbios type=1,product=LuftMigrationTest \
-        -drive "file=$work/drive.raw,format=raw,cache=none,if=virtio" ||
+        -drive "file=$disk,format=qcow2,cache=none,if=virtio" "${media[@]}" ||
         { strings "$SERIAL" | tail -20; exit 1; }
     grep -aF "$2" "$SERIAL" || { strings "$SERIAL" | tail -20; exit 1; }
 }
 export BIOS=1 INITRD="$work/initrd" APPEND="console=ttyS0 panic=1 quiet luft.migration-vm seed"
 boot seed 'Prepared firmware disk'
+media=()
 unset BIOS KERNEL APPEND INITRD
 export SECURE_BOOT=1
 boot moving 'Interrupting migration at primary entries'
 boot resumed 'Verified signed recovery'
+if [[ -n ${MIGRATED_VM:-} ]]; then
+    grep -aF 'Account imported' "$vm/resumed.log"
+    cp "$FIRMWARE_VM/queued-keys" "$vm/"
+fi

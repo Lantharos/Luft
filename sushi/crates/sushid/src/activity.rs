@@ -60,9 +60,12 @@ impl Activity {
         self.set_mode(Mode::Moving, now);
     }
 
-    pub fn set_progress(&mut self, percent: u8, now: f32) {
-        self.progress = Some(percent);
-        self.bar.fade_to(f32::from(percent) / 100.0, now);
+    pub fn set_progress(&mut self, percent: Option<u8>, now: f32) {
+        self.progress = percent;
+        match percent {
+            Some(value) => self.bar.fade_to(f32::from(value) / 100.0, now),
+            None => self.bar = Fader::at(0.0),
+        }
     }
 
     pub fn is_starting(&self) -> bool {

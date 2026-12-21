@@ -138,6 +138,8 @@ enum EncryptionAction {
         uuid: String,
         #[arg(long)]
         space_mib: u64,
+        #[arg(long)]
+        deployment_sha256: Option<String>,
     },
     #[command(hide = true)]
     ConvertMachine {
@@ -391,7 +393,14 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             partition,
             uuid,
             space_mib,
-        } => disk::login::transition::prepare(&partition, &uuid, space_mib, &ask::piped(1)?[0]),
+            deployment_sha256,
+        } => disk::login::transition::prepare(
+            &partition,
+            &uuid,
+            space_mib,
+            deployment_sha256.as_deref(),
+            &ask::piped(1)?[0],
+        ),
         EncryptionAction::ConvertMachine { uuid, resume } => {
             disk::login::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
         }

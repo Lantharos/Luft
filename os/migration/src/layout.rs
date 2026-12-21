@@ -224,6 +224,22 @@ impl Layout {
         Ok(())
     }
 
+    pub fn check_final(&self, disk: &File) -> Result<()> {
+        ensure!(
+            read(disk, self.sector, self.primary.len())? == self.primary
+                && read(disk, self.end, self.alternate.len())? == self.alternate,
+            "Partition tables disagree after migration"
+        );
+        Ok(())
+    }
+
+    pub fn check_target(&self, disk: &File, target: &Partition) -> Result<()> {
+        self.check_final(disk)?;
+        Self::identify(&self.primary, self.sector as usize, target, ROOT_TYPE)?;
+        ensure!(target.start == self.start, "Different system partition");
+        Ok(())
+    }
+
     pub fn copying(&self, disk: &File) -> Result<bool> {
         let front = read(disk, self.sector, self.original.len())?;
         let back = read(disk, self.end, self.original.len())?;
@@ -249,11 +265,6 @@ impl Layout {
             progress(Stage::PrimaryEntries)?;
             write(disk, self.sector, &self.primary[..sector])?;
         }
-        ensure!(
-            read(disk, self.sector, self.primary.len())? == self.primary
-                && read(disk, self.end, self.alternate.len())? == self.alternate,
-            "Partition tables disagree after migration"
-        );
-        Ok(())
+        self.check_final(disk)
     }
 }

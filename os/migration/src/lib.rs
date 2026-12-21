@@ -1,5 +1,9 @@
+mod deployment;
 mod layout;
 pub mod offline;
+mod progress;
+
+pub use progress::run;
 
 use std::fs::File;
 use std::io::{Seek, SeekFrom};
@@ -25,7 +29,7 @@ fn authenticate(recovery: &[u8], record: &[u8]) -> Result<Hmac<Sha256>> {
     };
     let key = Zeroizing::new(key);
     let mut mac = Hmac::<Sha256>::new_from_slice(&key).expect("HMAC accepts recovery keys");
-    mac.update(b"com.lantharos.Luft/relocation/v1");
+    mac.update(b"com.lantharos.Luft/relocation/v2");
     mac.update(record);
     Ok(mac)
 }
@@ -35,8 +39,18 @@ fn aligned(storage: &mut [u8], size: usize) -> &mut [u8] {
     &mut storage[offset..offset + size]
 }
 
+fn blocks(length: u64) -> impl DoubleEndedIterator<Item = (u64, usize)> {
+    (0..length.div_ceil(BLOCK)).map(move |i| {
+        let offset = i * BLOCK;
+        (offset, (length - offset).min(BLOCK) as usize)
+    })
+}
+
 pub enum Stage {
-    Prepared,
+    Prepared { moving: u64, clearing: u64 },
+    Checking { done: u64, total: u64 },
+    Verifying { done: u64, total: u64 },
+    Publishing { done: u64, total: u64 },
     Moving { done: u64, total: u64 },
     Clearing { done: u64, total: u64 },
     BackupEntries,
@@ -48,6 +62,7 @@ struct Relocation {
     layout: Layout,
     length: u64,
     shift: u64,
+    deployment: [u8; 32],
     prefix: Vec<u8>,
 }
 
@@ -58,6 +73,7 @@ impl Relocation {
         source: &Partition,
         state: Uuid,
         shift: u64,
+        deployment: [u8; 32],
     ) -> Result<Self> {
         let table = Layout::snapshot(disk, sector)?;
         let system = Layout::identify(&table, sector, source, luft_meet::resize::ROOT_TYPE)?;
@@ -65,6 +81,7 @@ impl Relocation {
         record.extend_from_slice(system.as_bytes());
         record.extend_from_slice(state.as_bytes());
         record.extend_from_slice(&shift.to_le_bytes());
+        record.extend_from_slice(&deployment);
         record.extend_from_slice(&table);
         let plan = Self::load(disk, &record)?;
         plan.layout.check_original(disk)?;
@@ -72,12 +89,12 @@ impl Relocation {
     }
 
     fn load(disk: &mut File, record: &[u8]) -> Result<Self> {
-        ensure!(record.len() > 40, "Missing migration record");
+        ensure!(record.len() > 72, "Missing migration record");
         let system = Uuid::from_slice(&record[..16])?;
         let state = Uuid::from_slice(&record[16..32])?;
         let shift = u64::from_le_bytes(record[32..40].try_into()?);
         let bytes = disk.seek(SeekFrom::End(0))?;
-        let layout = Layout::plan(record[40..].to_vec(), bytes, system, state, shift)?;
+        let layout = Layout::plan(record[72..].to_vec(), bytes, system, state, shift)?;
         ensure!(
             shift >= BLOCK
                 && shift.is_multiple_of(SECTOR)
@@ -89,14 +106,8 @@ impl Relocation {
             length: layout.size - shift,
             layout,
             shift,
+            deployment: record[40..72].try_into()?,
             prefix: record.to_vec(),
-        })
-    }
-
-    fn blocks(&self) -> impl DoubleEndedIterator<Item = (u64, usize)> {
-        (0..self.length.div_ceil(BLOCK)).map(|i| {
-            let offset = i * BLOCK;
-            (offset, (self.length - offset).min(BLOCK) as usize)
         })
     }
 
@@ -107,7 +118,7 @@ impl Relocation {
         let mut record = Vec::new();
         record.extend_from_slice(&u32::try_from(self.prefix.len())?.to_le_bytes());
         record.extend_from_slice(&self.prefix);
-        for (offset, size) in self.blocks() {
+        for (offset, size) in blocks(self.length) {
             disk.read_exact_at(&mut buffer[..size], self.layout.start + offset)?;
             record.extend_from_slice(&Sha256::digest(&buffer[..size]));
         }
@@ -116,13 +127,12 @@ impl Relocation {
         Ok(record)
     }
 
-    fn resume(
+    fn verified<'a>(
         disk: &mut File,
         boot: &Partition,
-        record: &[u8],
+        record: &'a [u8],
         recovery: &[u8],
-        progress: impl FnMut(Stage) -> Result<()>,
-    ) -> Result<()> {
+    ) -> Result<(Self, &'a [u8])> {
         ensure!(record.len() >= TAG_SIZE + 4, "Missing relocation manifest");
         let (payload, tag) = record.split_at(record.len() - TAG_SIZE);
         authenticate(recovery, payload)?
@@ -138,7 +148,7 @@ impl Relocation {
             "Incomplete relocation manifest"
         );
         plan.layout.check_boot(boot)?;
-        plan.relocate(disk, hashes, progress)
+        Ok((plan, hashes))
     }
 
     fn relocate(
@@ -148,11 +158,14 @@ impl Relocation {
         mut progress: impl FnMut(Stage) -> Result<()>,
     ) -> Result<()> {
         let copying = self.layout.copying(disk)?;
-        progress(Stage::Prepared)?;
+        progress(Stage::Prepared {
+            moving: self.length,
+            clearing: if copying { self.shift } else { 0 },
+        })?;
         let mut storage = vec![0; (BLOCK + SECTOR) as usize];
         let buffer = aligned(&mut storage, BLOCK as usize);
         let mut durable_from = self.length;
-        for ((offset, size), hash) in self.blocks().rev().zip(hashes.rchunks_exact(32)) {
+        for ((offset, size), hash) in blocks(self.length).rev().zip(hashes.rchunks_exact(32)) {
             let source = self.layout.start + offset;
             let target = source + self.shift;
             let bytes = &mut buffer[..size];

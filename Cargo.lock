@@ -6964,6 +6964,7 @@ dependencies = [
  "luft-meet",
  "luft-recovery-key",
  "sha2",
+ "sushi",
  "uuid",
  "zeroize",
 ]

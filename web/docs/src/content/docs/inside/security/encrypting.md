@@ -31,7 +31,13 @@ In the offline startup image, `trustctl encryption prepare-relocation PARTITION 
 
 The offline runner `luft-migration` takes the recovery key through a pipe and reserves journal space on the FAT EFI partition before asking trustd to shrink the file system. The kernel’s partition boundaries must match the GPT and the encrypted system must immediately follow EFI. After writing and flushing the journal, the runner unmounts EFI, reopens it read-only and reads the journal back. It releases the mount before opening the disk exclusively.
 
-The runner checks external power before copying, including on a restart. It authenticates the journal and checks the partition tables before changing any blocks. A restart uses the original journal and the same recovery key, even when the original system header is no longer present at the front. Once the new GPT is durable, the machine must restart before provisioning the public system. The runner leaves the journal in place. It cannot restore a bootable installation on its own.
+The runner checks external power before copying, including on a restart. It authenticates the journal and checks the partition tables before changing any blocks. A restart uses the original journal and the same recovery key, even when the original system header is no longer present at the front. Once the new GPT is durable, the machine must restart before provisioning the public system. The runner leaves the journal in place.
+
+For a staged system, `begin` takes `--deployment-sha256` with the expected SHA-256 digest of the public file system image. Trustd checks `public.img` in the root of the old encrypted file system before shrinking it. The file must belong to root, have one link, match the partition size and agree with the supplied digest. The authenticated journal covers that digest. A relocation without a deployment digest cannot publish a system.
+
+Once the partition tables agree, `publish` checks the destination against both tables and opens the new public partition exclusively. It checks the entire source image before writing, skips matching blocks, and stops if the destination contains unrelated data. It verifies each block it needs to read again and checks the full partition digest after flushing the writes. An interruption can be resumed with the same image while the machine volume is still intact.
+
+The digest binds the copy to the image selected at preparation. It cannot establish who built that image or which files are safe to publish. The [signed recovery VM](/inside/testing-vms/#signed-recovery-during-a-partition-table-update) uses a disposable test deployment. A personal installation must keep private files out of the staging image, including deleted data in unallocated blocks.
 
 ### Registering a home
 

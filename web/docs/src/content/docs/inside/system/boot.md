@@ -91,6 +91,10 @@ Disks moves Luft to another drive through trustd ([Moving Luft to another drive]
 
 When copying fails, or the new drive never reaches the login screen, the start carries on from the old drive, and trustd removes the trial entry and the partitions it made.
 
+## Progress during offline migration
+
+The [offline storage runner](/inside/security/encrypting/#preparing-an-existing-drive) uses Sushi’s upgrade screen. While it moves blocks and clears space, the bar tracks bytes processed across both operations. Publishing a staged system includes the initial checks, copying and readback. The bar returns to its waiting animation while work has no known duration. Only progress goes through the splash control socket. Losing the display does not interrupt a write.
+
 ## Sushi's display
 
 Sushi starts each screen in the arrangement of whoever signed in last, from `monitors` in `/etc/sushi/sushi.conf`, or else in its preferred mode. On HDMI, a mode faster than 340 MHz needs the monitor to turn on scrambling, which some monitors miss straight out of standby and stay black. So Sushi wakes such a monitor at the same size closest to 60 Hz and switches to the faster mode two seconds later. The drivers Sushi loads itself are listed in `/usr/lib/modprobe.d/sushi.conf`; a file of the same name in `/etc/modprobe.d` replaces it.

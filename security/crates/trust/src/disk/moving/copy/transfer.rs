@@ -27,7 +27,7 @@ pub(super) struct Receipt {
     digest: [u8; 32],
 }
 
-fn digest(file: &mut File) -> Result<[u8; 32]> {
+pub(in crate::disk) fn digest(file: &mut File) -> Result<[u8; 32]> {
     let mut hash = Sha256::new();
     let mut buffer = vec![0; 1 << 20];
     loop {

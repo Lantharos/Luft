@@ -102,7 +102,7 @@ fn main() -> ExitCode {
         Action::Show { mode } => Command::Show(mode),
         Action::Status => Command::Status,
         Action::Moving { drive } => Command::Moving(drive.join(" ")),
-        Action::Progress { percent } => Command::Progress(percent.min(100)),
+        Action::Progress { percent } => Command::Progress(Some(percent.min(100))),
         Action::Notice {
             notice: Notice::KeyEnrollment { code, again },
         } => Command::KeyEnrollmentNotice(Some(KeyEnrollment { code, again })),

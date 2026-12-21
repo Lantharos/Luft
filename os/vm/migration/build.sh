@@ -8,13 +8,21 @@ cargo build --release -p luft-migration --bin luft-migration --example guest
 cargo build -p trustd --bin trustctl
 echo ID=luft >"$root/etc/initrd-release"
 modules=(dm_crypt fat vfat nls_iso8859_1)
-tools=(cp mkfs.fat blkid bash mount umount cryptsetup btrfs mkfs.btrfs sfdisk sha256sum sync dd sleep insmod mkdir grep)
+tools=(cp cmp mkfs.fat blkid bash mount umount cryptsetup btrfs mkfs.btrfs sfdisk sha256sum sync dd sleep insmod mkdir grep)
 if [[ $2 == firmware ]]; then
+    cargo build --release -p sushid
+    cp target/release/sushid "$root/bin/"
     cp os/vm/migration/firmware/init "$root/init"
+    if [[ -n ${MIGRATED_VM:-} ]]; then
+        modules+=(loop)
+        tools+=(chown rm rmdir mv chmod setfiles getfattr)
+        cp os/vm/migration/firmware/deployment "$root/"
+        echo 'owner:x:1000:1000:Owner:/var/home/owner:/bin/bash' >"$root/etc/passwd"
+    fi
 else
     cp os/vm/migration/init "$root/init"
     modules+=(loop erofs overlay)
-    tools+=(cmp chpasswd chown ln unix_chkpwd mkfs.erofs mkfs.ext4)
+    tools+=(chpasswd chown ln unix_chkpwd mkfs.erofs mkfs.ext4)
     cargo build -p pam_luft_sign_in
     rustc --edition 2024 os/vm/migration/password.rs -o "$root/bin/password-test"
     gcc -Wall -Wextra -Werror os/vm/migration/interrupt.c -o "$root/bin/interrupt"

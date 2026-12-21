@@ -10,14 +10,25 @@ exec >/dev/console 2>&1
 trap 'echo "Firmware guest failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
 [[ $(</sys/class/dmi/id/product_name) == LuftMigrationTest ]]
 for module in dm_crypt fat vfat nls_iso8859_1; do insmod "/$module.ko"; done
-mkdir -p /run/cryptsetup
+mkdir -p /run/cryptsetup /sysroot
+deploy=0
+if [[ -f /deployment ]]; then
+    source /deployment
+    insmod /loop.ko
+    deploy=1
+fi
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 if grep -qw seed /proc/cmdline; then
     [[ -s /EFI/BOOT/grubx64.efi ]]
-    printf 'label: gpt\nsize=256M,type=uefi\nsize=700M,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vda
-    mkfs.fat -F32 /dev/vda1
-    mount /dev/vda1 /state
-    cp -r /EFI /state/
+    if [[ $deploy == 1 ]]; then
+        printf 'label: gpt\nsize=1G,type=uefi\nsize=16G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vda
+        seed_deployment
+    else
+        printf 'label: gpt\nsize=256M,type=uefi\nsize=700M,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vda
+        mkfs.fat -F32 /dev/vda1
+        mount /dev/vda1 /state
+        cp -r /EFI /state/
+    fi
     printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vda2
     echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda2
     cryptsetup luksUUID /dev/vda2 >/state/machine-id
@@ -28,6 +39,12 @@ if grep -qw seed /proc/cmdline; then
     mount /dev/mapper/old /data
     dd if=/dev/urandom of=/data/content bs=1M count=64
     sha256sum /data/content >/state/check
+    if [[ $deploy == 1 ]]; then
+        stage_deployment
+    else
+        dd if=/dev/urandom of=/data/public.img bs=1M count=64
+    fi
+    sha256sum /data/public.img >/state/deployment
     umount /data /state
     cryptsetup close old
     echo "Prepared firmware disk"
@@ -35,9 +52,12 @@ else
     mount -t efivarfs efivarfs /sys/firmware/efi/efivars
     dd if=/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c bs=1 skip=4 count=1 | grep -q $'\x01'
     echo "Signed migration started"
+    relocate splash
     mount -o ro /dev/vda1 /state
     if [[ ! -f /state/luft-relocation ]]; then
         cp /state/machine-id /run/machine-id
+        read -r digest _ </state/deployment
+        echo "$digest" >/run/deployment-digest
         umount /state
         printf %s "$recovery" | relocate
         exit 1
@@ -50,8 +70,24 @@ else
     printf %s "$recovery" | cryptsetup open /dev/vda3 moved --key-file -
     mount -o ro /dev/mapper/moved /data
     sha256sum -c /state/check
-    umount /data /state
+    umount /state
+    publish() {
+        echo "$recovery" | luft-migration --boot /dev/vda1 publish /dev/vda2 "$1"
+    }
+    if [[ $deploy == 0 ]]; then
+        if publish /data/content; then exit 1; fi
+        cmp -n $((64 << 20)) /dev/zero /dev/vda2
+        dd if=/data/public.img of=/dev/vda2 bs=1M count=11 conv=fsync
+    fi
+    publish /data/public.img
+    mount -o ro /dev/vda1 /state
+    read -r digest _ </state/deployment
+    [[ "$(sha256sum /dev/vda2)" == "$digest  /dev/vda2" ]]
+    echo "Deployment verified"
+    umount /data
     cryptsetup close moved
+    if [[ $deploy == 1 ]]; then import_owner; fi
+    umount /state
     echo "Verified signed recovery"
 fi
 sync

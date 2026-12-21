@@ -13,10 +13,43 @@ use super::{BLOCK, Relocation, Stage, TAG_SIZE, authenticate};
 const EFI: &str = "/run/luft-relocation";
 const JOURNAL: &str = "luft-relocation";
 
-pub struct Source {
-    pub partition: PathBuf,
-    pub uuid: Uuid,
-    pub space_mib: u64,
+#[derive(clap::Subcommand)]
+pub enum Action {
+    /// Prepare Btrfs, persist the journal on EFI and move the volume
+    Begin {
+        partition: PathBuf,
+        /// Existing LUKS UUID
+        uuid: Uuid,
+        #[arg(long)]
+        space_mib: u64,
+        /// Digest of the staged public file system, required to publish it
+        #[arg(long, value_parser = parse_digest)]
+        deployment_sha256: Option<[u8; 32]>,
+    },
+    /// Continue from the authenticated EFI journal
+    Resume,
+    /// Write the verified public file system to the new partition
+    Publish { partition: PathBuf, image: PathBuf },
+}
+
+pub fn parse_digest(text: &str) -> Result<[u8; 32]> {
+    ensure!(
+        text.len() == 64 && text.is_ascii(),
+        "Expected a SHA-256 digest"
+    );
+    let mut digest = [0; 32];
+    for (i, byte) in digest.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&text[i * 2..i * 2 + 2], 16)?;
+    }
+    ensure!(digest != [0; 32], "Empty deployment digest");
+    Ok(digest)
+}
+
+struct Source {
+    deployment: [u8; 32],
+    partition: PathBuf,
+    uuid: Uuid,
+    space_mib: u64,
 }
 
 pub(super) struct Partition {
@@ -32,7 +65,10 @@ fn number(path: &Path, field: &str) -> Result<u64> {
 
 impl Partition {
     fn read(device: &Path) -> Result<Self> {
-        let node = fs::metadata(device)?;
+        Self::from_node(fs::metadata(device)?)
+    }
+
+    fn from_node(node: fs::Metadata) -> Result<Self> {
         ensure!(
             node.file_type().is_block_device(),
             "Expected a block device"
@@ -105,7 +141,14 @@ fn prepare(boot: &Partition, source: Source, recovery: &[u8], journal: &Path) ->
         .checked_mul(1 << 20)
         .context("Invalid size")?;
     let mut disk = boot.disk(false)?;
-    let plan = Relocation::snapshot(&mut disk, sector, &partition, state, shift)?;
+    let plan = Relocation::snapshot(
+        &mut disk,
+        sector,
+        &partition,
+        state,
+        shift,
+        source.deployment,
+    )?;
     plan.layout.check_boot(boot)?;
     let temp = journal.with_extension("tmp");
     let mut file = File::options()
@@ -116,14 +159,19 @@ fn prepare(boot: &Partition, source: Source, recovery: &[u8], journal: &Path) ->
     let length = 4 + plan.prefix.len() as u64 + plan.length.div_ceil(BLOCK) * 32 + TAG_SIZE as u64;
     file.set_len(length)?;
     file.sync_all()?;
-    let mut child = Command::new("trustctl")
+    let mut command = Command::new("trustctl");
+    command
         .args(["encryption", "prepare-relocation"])
         .arg(&source.partition)
         .arg(source.uuid.to_string())
         .arg("--space-mib")
-        .arg(source.space_mib.to_string())
-        .stdin(Stdio::piped())
-        .spawn()?;
+        .arg(source.space_mib.to_string());
+    if source.deployment != [0; 32] {
+        command
+            .arg("--deployment-sha256")
+            .arg(luft_meet::resize::deployment_sha256(&source.deployment));
+    }
+    let mut child = command.stdin(Stdio::piped()).spawn()?;
     let sent = child.stdin.take().unwrap().write_all(recovery);
     let status = child.wait()?;
     sent?;
@@ -137,9 +185,9 @@ fn prepare(boot: &Partition, source: Source, recovery: &[u8], journal: &Path) ->
     Ok(())
 }
 
-pub fn run(
+pub(super) fn run(
     efi: &Path,
-    source: Option<Source>,
+    action: Action,
     progress: impl FnMut(Stage) -> Result<()>,
 ) -> Result<()> {
     ensure!(
@@ -165,7 +213,19 @@ pub fn run(
     }
     ensure!(!recovery.contains(&b'\n'), "Expected one recovery key");
     authenticate(&recovery, &[])?;
-    if let Some(source) = source {
+    if let Action::Begin {
+        ref partition,
+        uuid,
+        space_mib,
+        deployment_sha256,
+    } = action
+    {
+        let source = Source {
+            partition: partition.clone(),
+            uuid,
+            space_mib,
+            deployment: deployment_sha256.unwrap_or_default(),
+        };
         mounted(efi, false, |journal| {
             prepare(&boot, source, &recovery, journal)
         })?;
@@ -182,6 +242,19 @@ pub fn run(
         luft_meet::resize::external_power()?,
         "Connect the computer to power before moving storage"
     );
-    let mut disk = boot.disk(true)?;
-    Relocation::resume(&mut disk, &boot, &record, &recovery, progress)
+    let mut disk = boot.disk(!matches!(action, Action::Publish { .. }))?;
+    let (plan, hashes) = Relocation::verified(&mut disk, &boot, &record, &recovery)?;
+    if let Action::Publish { partition, image } = action {
+        let output = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .custom_flags(libc::O_EXCL | libc::O_DIRECT)
+            .open(&partition)?;
+        let target = Partition::from_node(output.metadata()?)?;
+        ensure!(target.parent == boot.parent, "Different system disk");
+        plan.layout.check_target(&disk, &target)?;
+        plan.publish(&output, &image, progress)
+    } else {
+        plan.relocate(&disk, hashes, progress)
+    }
 }

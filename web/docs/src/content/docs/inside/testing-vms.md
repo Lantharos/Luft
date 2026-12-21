@@ -160,9 +160,21 @@ export LUFT_VM_CHECK_IMAGE=localhost/luft-system:45
 KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
 ```
 
-The test copies just the firmware variables. It builds a separate signed UKI containing the offline runner, then seeds a disposable disk with shim, that UKI and an encrypted system. The firmware starts the UKI from EFI with Secure Boot enabled. The VM resets after the primary GPT entries change and before the primary header is written. On the next start the firmware must find the same UKI. The runner verifies the journal, finishes the update and checks both the moved LUKS UUID and the contents of a file inside it.
+The test copies just the firmware variables. It builds a separate signed UKI containing the offline runner, then seeds a disposable disk with shim, that UKI and an encrypted system. The firmware starts the UKI from EFI with Secure Boot enabled. Sushi displays upgrade progress while the runner moves the encrypted blocks. The VM resets after the primary GPT entries change and before the primary header is written. On the next start the firmware must find the same UKI. The runner verifies the journal, finishes the update and checks both the moved LUKS UUID and the contents of a file inside it.
 
-This exercises OVMF and the VM’s synthetic recovery key. The test image only runs on the designated virtual machine. It does not install a new deployment or handle a person’s credentials.
+The small disk test also checks that a different public image of the right size is refused before the first write. It writes an 11 MiB prefix of the intended image and checks that the runner can finish and verify the partition.
+
+For a desktop boot, use a new directory for `MIGRATED_VM`. The source must be the disposable password-only VM from the signed startup test, with its owner already registered. Use only test data. The harness reuses its public file system, including unallocated blocks.
+
+```sh
+export MIGRATED_VM="$HOME/.cache/luft-agents/scratch/migrated-login"
+KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
+LUFT_VM="$MIGRATED_VM" os/vm/migration/bootc/start.sh
+```
+
+During setup a copy-on-write snapshot provides an EFI tree and a test deployment. The harness removes the snapshot before starting the migration. Only the encrypted test disk remains. After the forced restart the guest publishes the staged file system, changes the machine volume key, imports the owner's document into a new encrypted home and applies the target SELinux contexts before restoring the desktop boot loader. Sign in with `owner-password` and check `/var/home/owner/document`.
+
+This exercises OVMF and synthetic credentials. The signed migration test image only runs on the designated virtual machine. Its setup script supplies the expected image digest. The test does not establish the provenance of a release image.
 
 ### Sign-in with encrypted storage
 
@@ -186,6 +198,16 @@ os/vm/migration/bootc/start.sh
 ```
 
 In a second terminal with the same `LUFT_VM`, run `python3 os/vm/control.py enroll luft-vm` during the first startup. The VM starts through firmware with Secure Boot, SELinux enforcing and no TPM. Sign in as `owner` with `owner-password`. The serial console accepts the VM root password `luft-vm`. Keep this test disk isolated.
+
+To observe the display during sign-in, start the following in the guest’s root serial console just before signing in. The check runs for 18 seconds.
+
+```sh
+modprobe qemu_fw_cfg
+install -m700 /sys/firmware/qemu_fw_cfg/by_name/opt/luft/handoff/raw /root/handoff
+( /root/handoff /dev/dri/card* 18 </dev/null >/run/handoff.log 2>&1 & )
+```
+
+Check `/run/handoff.log` and confirm the greeter and desktop ran under different UIDs during that interval. The monitor waits for each vertical blank on the VM’s first display and reports inactive displays, framebuffer changes and gaps in the refresh sequence. An active framebuffer can still contain black pixels. Use screen captures to inspect what it showed.
 
 For trusted startup, use another empty directory and set `TRUSTED=1` for preparation and `TPM=2` for each startup. This leaves enrollment for the first signed boot. After enrolling the certificates, run the following through the VM controller.
 

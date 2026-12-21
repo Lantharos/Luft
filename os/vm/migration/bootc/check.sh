@@ -13,11 +13,17 @@ capture() {
     LUFT_SESSION_VM="$LUFT_VM" timeout 15 os/vm/migration/session/capture.sh "$LUFT_VM/$1.png"
 }
 control shell --timeout 30 'modprobe qemu_fw_cfg && install -m700 /sys/firmware/qemu_fw_cfg/by_name/opt/luft/verify/raw /run/verify'
-guest before
+if [[ ${1:-} == --updated ]]; then
+    guest updated
+    shift
+else
+    guest before
+fi
 capture greeter
 control key ret
 sleep 1
 if [[ ${1:-} == --activate ]]; then
+    shift
     guest activation
     capture activation
     control type 'letter advice cage absurd amount doctor acoustic avoid letter advice cage above'
@@ -31,4 +37,5 @@ control key ret
 guest desktop
 capture desktop
 guest logout
+if [[ ${1:-} == --storage ]]; then exit 0; fi
 guest display

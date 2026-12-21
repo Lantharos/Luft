@@ -20,14 +20,6 @@ mkdir -p "$work"
 work=$(realpath "$work")
 image=${LUFT_VM_CHECK_IMAGE:-localhost/luft:45}
 id=$(podman image inspect --format '{{.Id}}' "$image")
-if [[ ! -e "$work/$id.tar" ]]; then
-    container=$(podman create --network none "$id")
-    trap 'podman rm "$container" >/dev/null' EXIT
-    podman export -o "$work/$id.partial" "$container"
-    mv "$work/$id.partial" "$work/$id.tar"
-    podman rm "$container" >/dev/null
-    trap - EXIT
-fi
 cargo build -p trustd -p pam_luft_sign_in -p packager -p luft-sign-in -p luft-greeter-service
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
@@ -108,8 +100,13 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     export TPM=2 APPEND="$APPEND luft.trusted-vm"
 fi
 if [[ ! -f "$DISK" ]]; then
+    (
+        container=$(podman create --network none "$id")
+        trap 'podman rm "$container" >/dev/null' EXIT
+        podman export -o "$scratch/system.tar" "$container"
+    )
     truncate -s 18G "$DISK"
-    export DRIVES="$work/$id.tar:ro" APPEND="$APPEND install"
+    export DRIVES="$scratch/system.tar:ro" APPEND="$APPEND install"
     if [[ ${INSTALLER:-0} == 1 ]]; then APPEND+=" luft.install-owner"; fi
 fi
 if [[ ${GRAPHICAL:-0} == 1 ]]; then

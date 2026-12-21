@@ -10,7 +10,7 @@ uid=$(id -u "$user")
 document=/var/home/$user/document
 packages=/var/lib/luft/system-packages
 case $1 in
-    before)
+    before|updated)
         pgrep -xu greetd kestrel
         [[ ! -e /dev/mapper/luft-machine && ! -e $document ]]
         [[ $(findmnt -no FSTYPE /var/log) == tmpfs && $(findmnt -no FSTYPE /var/tmp) == tmpfs ]]
@@ -23,11 +23,15 @@ case $1 in
             grep -Fx "$option=no" /run/systemd/sleep.conf.d/90-luft.conf
         done
         [[ ! -e /etc/systemd/system/greetd.service.d/unsigned.conf && ! -e /etc/pam.d/greetd ]]
-        unshare --mount bash -eu <<'EOF'
+        unshare --mount bash -eu -s "$1" <<'EOF'
 original=$(mktemp -d)
 mount --bind /etc "$original"
-grep -Fx 'auth required pam_deny.so' "$original/pam.d/greetd"
-grep -Fx 'ExecStartPre=/usr/bin/false' "$original/systemd/system/greetd.service.d/unsigned.conf"
+if [[ $1 == before ]]; then
+    grep -Fx 'auth required pam_deny.so' "$original/pam.d/greetd"
+    grep -Fx 'ExecStartPre=/usr/bin/false' "$original/systemd/system/greetd.service.d/unsigned.conf"
+else
+    [[ ! -e "$original/pam.d/greetd" && ! -e "$original/systemd/system/greetd.service.d/unsigned.conf" ]]
+fi
 umount "$original"
 rmdir "$original"
 EOF

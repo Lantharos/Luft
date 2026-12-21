@@ -5,12 +5,12 @@ work=${LUFT_VM:-"$HOME/.cache/luft-agents/scratch/sign-in-bootc/vm"}
 work=$(realpath "$work")
 [[ -s "$work/queued-keys" && -f "$work/install.qcow2" ]]
 unset SECOND ISO SHARE BIOS KERNEL INITRD DRIVES SERIAL DISK_BUS APPEND
+export MEMORY=6144 XRES=1280 YRES=800 TPM=${TPM:-0} TIMEOUT=900
 if [[ -n ${LUFT_VM_UPDATE_ARCHIVE:-} ]]; then
     [[ -s "$LUFT_VM_UPDATE_ARCHIVE" ]]
-    export DRIVES="$LUFT_VM_UPDATE_ARCHIVE:ro"
+    export DRIVES="$LUFT_VM_UPDATE_ARCHIVE:ro" MEMORY=10240
 fi
 export LUFT_VM="$work" DISK_CACHE=none DISK="$work/install.qcow2" SECURE_BOOT=1 NETWORK=0 HEADLESS=1 GPU=venus
-export MEMORY=6144 XRES=1280 YRES=800 TPM=${TPM:-0} TIMEOUT=900
 cc -O2 -Wall -Wextra -Werror os/vm/migration/bootc/handoff.c $(pkg-config --cflags --libs libdrm) -o "$work/handoff"
 cc -O2 os/vm/guest/readback.c -lvulkan -o "$work/readback"
 for fifo in "$work"/display.{in,out}; do

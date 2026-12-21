@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Bluetooth bağdaştırıcısı yok
 desktop-bluetooth-windows-import-failed = Windows’taki Bluetooth cihazları aktarılamadı
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Keys uygulaması yüklü değil
+desktop-keyboards-missing = Keyboards uygulaması yüklü değil
 desktop-dictation-not-web-address = Bu bir web adresi değil
 
 ## Keyboard shortcuts

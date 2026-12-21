@@ -217,7 +217,7 @@ settings-power-button-nothing = Gör ingenting
 
 settings-keyboard-sources = Inmatningskällor
 settings-keyboard-sources-description = Den första används som standard. Växla mellan dem medan du skriver.
-settings-keyboard-source-edit = Redigera i Keys
+settings-keyboard-source-edit = Redigera i Keyboards
 settings-keyboard-source-up = Flytta upp
 settings-keyboard-source-down = Flytta ned
 settings-keyboard-source-remove = Ta bort
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Skapa en layout
 settings-keyboard-own-layout-description = Utgå från en layout och ändra vad tangenterna skriver
 settings-keyboard-own-method = Skapa en inmatningsmetod
 settings-keyboard-own-method-description = Gör om det du skriver till accenter, andra skriftsystem eller ord att välja mellan
-settings-keyboard-own-open = Öppna Keys
+settings-keyboard-own-open = Öppna Keyboards
 settings-keyboard-own-open-description = Redigera layouterna och inmatningsmetoderna du har skapat
 settings-keyboard-switch-source = Växla inmatningskälla
 settings-keyboard-add-source = Lägg till en inmatningskälla

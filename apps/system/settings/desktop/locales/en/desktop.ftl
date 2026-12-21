@@ -23,8 +23,8 @@ desktop-bluetooth-no-adapter = There is no Bluetooth adapter
 desktop-bluetooth-windows-import-failed = Windows' Bluetooth devices weren't brought over
 
 ## Keyboard and dictation
-# Keys is the name of an app
-desktop-keyboard-keys-missing = Keys isn't installed
+# Keyboards is the name of an app
+desktop-keyboards-missing = Keyboards isn't installed
 desktop-dictation-not-web-address = That isn't a web address
 
 ## Keyboard shortcuts

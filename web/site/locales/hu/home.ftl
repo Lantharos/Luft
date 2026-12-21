@@ -54,8 +54,8 @@ home-app-disks = Meghajtók
 home-app-disks-detail = Méretarányos partíciók, titkosítás, állapotellenőrzés és lemezképből készített pendrive-ok.
 home-app-barometer = Rendszerfigyelő
 home-app-barometer-detail = Mit használnak az egyes alkalmazások, élő grafikonokkal a processzorról, a memóriáról, a grafikáról és a hálózatról.
-home-app-keys = Billentyűzetkiosztások
-home-app-keys-detail = Rajzolja meg saját billentyűzetkiosztását vagy beviteli módját, és próbálja ki mentés előtt.
+home-app-keyboards = Billentyűzetkiosztások
+home-app-keyboards-detail = Rajzolja meg saját billentyűzetkiosztását vagy beviteli módját, és próbálja ki mentés előtt.
 
 home-cloud-heading = A felhője, egyszerű mappákként.
 home-cloud-text = Jelentkezzen be egyszer a Beállításokban, és a fájljai megjelennek a Rover alkalmazásban és minden alkalmazás Megnyitás ablakában. Semmi sem töltődik le, amíg meg nem nyitja, és amit a gépen tart, az offline is működik.

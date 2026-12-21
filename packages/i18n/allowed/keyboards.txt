@@ -1,0 +1,10 @@
+apps/system/keyboards/src/lib/keyboard/geometry.ts	ANSI
+apps/system/keyboards/src/lib/keyboard/geometry.ts	ISO
+apps/system/keyboards/src/lib/keyboard/geometry.ts	JIS
+apps/system/keyboards/src/lib/layout/dead/DeadKeysPane.svelte	ˇ
+apps/system/keyboards/src/lib/layout/dead/PairCell.svelte	a
+apps/system/keyboards/src/lib/layout/dead/PairCell.svelte	ž
+apps/system/keyboards/src/lib/layout/settings/LayoutSettings.svelte	de
+apps/system/keyboards/src/lib/method/EntryTable.svelte	a'
+apps/system/keyboards/src/lib/method/EntryTable.svelte	á
+apps/system/keyboards/src/lib/method/MethodSettings.svelte	eo

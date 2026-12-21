@@ -5832,7 +5832,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "keys"
+name = "keyboards"
 version = "0.1.0"
 dependencies = [
  "dirs",

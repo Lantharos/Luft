@@ -229,7 +229,7 @@ settings-power-button-nothing = Nedělat nic
 
 settings-keyboard-sources = Vstupní zdroje
 settings-keyboard-sources-description = Ve výchozím stavu se používá první z nich. Při psaní mezi nimi můžete přepínat.
-settings-keyboard-source-edit = Upravit v aplikaci Keys
+settings-keyboard-source-edit = Upravit v aplikaci Keyboards
 settings-keyboard-source-up = Posunout nahoru
 settings-keyboard-source-down = Posunout dolů
 settings-keyboard-source-remove = Odebrat
@@ -239,7 +239,7 @@ settings-keyboard-own-layout = Vytvořit rozložení
 settings-keyboard-own-layout-description = Začněte od existujícího rozložení a změňte, co jednotlivé klávesy píšou
 settings-keyboard-own-method = Vytvořit metodu zadávání
 settings-keyboard-own-method-description = Změní napsaný text na znaky s diakritikou, jiná písma nebo slova na výběr
-settings-keyboard-own-open = Otevřít Keys
+settings-keyboard-own-open = Otevřít Keyboards
 settings-keyboard-own-open-description = Upravte rozložení a metody zadávání, které jste vytvořili
 settings-keyboard-switch-source = Přepnout vstupní zdroj
 settings-keyboard-add-source = Přidat vstupní zdroj

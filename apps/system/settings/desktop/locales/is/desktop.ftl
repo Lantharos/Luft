@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Ekkert Bluetooth-millistykki fannst
 desktop-bluetooth-windows-import-failed = Ekki tókst að flytja Bluetooth-tækin úr Windows
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Forritið Keys er ekki uppsett
+desktop-keyboards-missing = Forritið Keyboards er ekki uppsett
 desktop-dictation-not-web-address = Þetta er ekki vefslóð
 
 ## Keyboard shortcuts

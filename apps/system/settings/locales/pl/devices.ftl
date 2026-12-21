@@ -229,7 +229,7 @@ settings-power-button-nothing = Nic nie rób
 
 settings-keyboard-sources = Źródła wprowadzania
 settings-keyboard-sources-description = Pierwsze jest używane domyślnie. Możesz przełączać się między nimi podczas pisania.
-settings-keyboard-source-edit = Edytuj w aplikacji Keys
+settings-keyboard-source-edit = Edytuj w aplikacji Keyboards
 settings-keyboard-source-up = Przenieś wyżej
 settings-keyboard-source-down = Przenieś niżej
 settings-keyboard-source-remove = Usuń
@@ -239,7 +239,7 @@ settings-keyboard-own-layout = Utwórz układ
 settings-keyboard-own-layout-description = Zacznij od istniejącego układu i zmień, co wpisują jego klawisze
 settings-keyboard-own-method = Utwórz metodę wprowadzania
 settings-keyboard-own-method-description = Zamieniaj wpisywany tekst na znaki diakrytyczne, inne pisma lub słowa do wyboru
-settings-keyboard-own-open = Otwórz aplikację Keys
+settings-keyboard-own-open = Otwórz aplikację Keyboards
 settings-keyboard-own-open-description = Edytuj utworzone przez siebie układy i metody wprowadzania
 settings-keyboard-switch-source = Przełącz źródło wprowadzania
 settings-keyboard-add-source = Dodaj źródło wprowadzania

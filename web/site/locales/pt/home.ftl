@@ -52,8 +52,8 @@ home-app-disks = Unidades
 home-app-disks-detail = Partições à escala, encriptação, verificações de estado e pens USB criadas a partir de uma imagem.
 home-app-barometer = Monitor do sistema
 home-app-barometer-detail = O que cada aplicação está a usar, com gráficos em tempo real do processador, da memória, da placa gráfica e da rede.
-home-app-keys = Esquemas de teclado
-home-app-keys-detail = Desenhe o seu próprio esquema de teclado ou método de introdução, e experimente-o antes de o guardar.
+home-app-keyboards = Esquemas de teclado
+home-app-keyboards-detail = Desenhe o seu próprio esquema de teclado ou método de introdução, e experimente-o antes de o guardar.
 
 home-cloud-heading = A sua nuvem, em pastas simples.
 home-cloud-text = Inicie sessão uma vez nas Definições e os seus ficheiros aparecem no Rover e na janela Abrir de todas as aplicações. Nada é transferido até o abrir, e o que mantém no computador funciona offline.

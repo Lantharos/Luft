@@ -55,8 +55,8 @@ home-app-disks = Skladištenje
 home-app-disks-detail = Particije u pravoj razmeri, šifrovanje, provere stanja i USB fleševi napravljeni iz slike.
 home-app-barometer = Nadzor sistema
 home-app-barometer-detail = Šta koja aplikacija troši, uz grafikone uživo za procesor, memoriju, grafiku i mrežu.
-home-app-keys = Rasporedi tastature
-home-app-keys-detail = Nacrtajte sopstveni raspored tastature ili metod unosa i isprobajte ga pre nego što ga sačuvate.
+home-app-keyboards = Rasporedi tastature
+home-app-keyboards-detail = Nacrtajte sopstveni raspored tastature ili metod unosa i isprobajte ga pre nego što ga sačuvate.
 
 home-cloud-heading = Vaš oblak, kao obične fascikle.
 home-cloud-text = Prijavite se jednom u Podešavanjima i vaše datoteke se pojavljuju u aplikaciji Rover i u dijalogu Otvori svake aplikacije. Ništa se ne preuzima dok to ne otvorite, a ono što čuvate na računaru radi i van mreže.

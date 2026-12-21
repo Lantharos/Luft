@@ -54,8 +54,8 @@ home-app-disks = Drev
 home-app-disks-detail = Partitioner i rette størrelsesforhold, kryptering, tilstandstjek og USB-stik lavet ud fra et diskaftryk.
 home-app-barometer = Systemovervågning
 home-app-barometer-detail = Hvad hver app bruger, med livegrafer for processor, hukommelse, grafik og netværk.
-home-app-keys = Tastaturlayouts
-home-app-keys-detail = Tegn dit eget tastaturlayout eller din egen inputmetode, og prøv det, før du gemmer.
+home-app-keyboards = Tastaturlayouts
+home-app-keyboards-detail = Tegn dit eget tastaturlayout eller din egen inputmetode, og prøv det, før du gemmer.
 
 home-cloud-heading = Din cloud som almindelige mapper.
 home-cloud-text = Log ind én gang i Indstillinger, så dukker dine filer op i Rover og i alle apps’ Åbn-dialog. Intet hentes, før du åbner det, og det, du gemmer på computeren, virker offline.

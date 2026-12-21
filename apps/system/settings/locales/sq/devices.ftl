@@ -217,7 +217,7 @@ settings-power-button-nothing = Mos bëj asgjë
 
 settings-keyboard-sources = Burimet e hyrjes
 settings-keyboard-sources-description = I pari përdoret si parazgjedhje. Kalo nga njëri te tjetri ndërsa shkruan.
-settings-keyboard-source-edit = Redakto në Keys
+settings-keyboard-source-edit = Redakto në Keyboards
 settings-keyboard-source-up = Lëviz lart
 settings-keyboard-source-down = Lëviz poshtë
 settings-keyboard-source-remove = Hiq
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Krijo një skemë
 settings-keyboard-own-layout-description = Nis nga një skemë dhe ndrysho çfarë shkruajnë tastet e saj
 settings-keyboard-own-method = Krijo një metodë futjeje
 settings-keyboard-own-method-description = Shndërro atë që shkruan në theks, alfabete të tjera ose fjalë për të zgjedhur
-settings-keyboard-own-open = Hap Keys
+settings-keyboard-own-open = Hap Keyboards
 settings-keyboard-own-open-description = Redakto skemat dhe metodat e futjes që ke krijuar
 settings-keyboard-switch-source = Ndërro burimin e hyrjes
 settings-keyboard-add-source = Shto një burim hyrjeje

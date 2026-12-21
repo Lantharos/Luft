@@ -10,7 +10,7 @@
 	import HeadButton from '#lib/components/cards/HeadButton.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import AddSourceDialog from './AddSourceDialog.svelte';
-	import { openKeys } from './api';
+	import { openKeyboards } from './api';
 	import ShortcutButton from '../shortcuts/keys/ShortcutButton.svelte';
 	import type { Binding, ShortcutStore } from '../shortcuts/store.svelte';
 	import { fromLayout, fromMethod, type Source } from './sources';
@@ -27,7 +27,7 @@
 	const inputSources = useSettings<{ sources: Setting[] }>('org.gnome.desktop.input-sources', ['sources']);
 
 	let available = $state.raw<Source[]>([]);
-	let keys = $state(false);
+	let keyboardsInstalled = $state(false);
 	let adding = $state(false);
 
 	let known = $derived(new Map(available.map((source) => [`${source.type}:${source.id}`, source])));
@@ -56,7 +56,7 @@
 	}
 
 	void refresh();
-	void commands.keyboardKeysInstalled().then((installed) => (keys = installed));
+	void commands.keyboardsInstalled().then((installed) => (keyboardsInstalled = installed));
 </script>
 
 <svelte:window onfocus={() => void refresh()} />
@@ -69,9 +69,9 @@
 		{#each sources as [type, id], index (`${type}:${id}`)}
 			{@const source = known.get(`${type}:${id}`)}
 			<Row title={source?.name ?? id}>
-				{#if keys && source?.link}
+				{#if keyboardsInstalled && source?.link}
 					{@const link = source.link}
-					<IconButton icon={Pencil} label={t('settings-keyboard-source-edit')} onclick={() => void openKeys(link)} />
+					<IconButton icon={Pencil} label={t('settings-keyboard-source-edit')} onclick={() => void openKeyboards(link)} />
 				{/if}
 				<IconButton icon={ArrowUp} label={t('settings-keyboard-source-up')} disabled={index === 0} onclick={() => move(index, -1)} />
 				<IconButton icon={ArrowDown} label={t('settings-keyboard-source-down')} disabled={index === sources.length - 1} onclick={() => move(index, 1)} />

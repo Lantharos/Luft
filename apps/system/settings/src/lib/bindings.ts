@@ -374,13 +374,9 @@ export const commands = {
 		ids: string[],
 	}, options?: CallOptions) => invoke<{ [key in string]: string }>("keyboard_app_names", params, options),
 	keyboardInputMethods: (options?: CallOptions) => invoke<InputMethod[]>("keyboard_input_methods", {}, options),
-	keyboardKeysInstalled: (options?: CallOptions) => invoke<boolean>("keyboard_keys_installed", {}, options),
 	keyboardLayouts: (options?: CallOptions) => invoke<Layout[]>("keyboard_layouts", {}, options),
-	keyboardOpenKeys: (params: {
-		link: string,
-		token?: string | null,
-	}, options?: CallOptions) => invoke<null>("keyboard_open_keys", params, options),
 	keyboardShortcuts: (options?: CallOptions) => invoke<Shortcut[]>("keyboard_shortcuts", {}, options),
+	keyboardsInstalled: (options?: CallOptions) => invoke<boolean>("keyboards_installed", {}, options),
 	keyring: (options?: CallOptions) => invoke<Keyring | null>("keyring", {}, options),
 	keyringAccess: (options?: CallOptions) => invoke<Access | null>("keyring_access", {}, options),
 	keyringClearHistory: (options?: CallOptions) => invoke<boolean>("keyring_clear_history", {}, options),
@@ -519,6 +515,10 @@ export const commands = {
 	networkWireguardPublicKey: (params: {
 		key: string,
 	}, options?: CallOptions) => invoke<string>("network_wireguard_public_key", params, options),
+	openKeyboards: (params: {
+		link: string,
+		token?: string | null,
+	}, options?: CallOptions) => invoke<null>("open_keyboards", params, options),
 	organizationCurrent: (options?: CallOptions) => invoke<Member>("organization_current", {}, options),
 	organizationFromCode: (params: {
 		code: string,

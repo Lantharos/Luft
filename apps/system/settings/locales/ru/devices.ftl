@@ -229,7 +229,7 @@ settings-power-button-nothing = Ничего не делать
 
 settings-keyboard-sources = Источники ввода
 settings-keyboard-sources-description = Первый используется по умолчанию. Переключайтесь между ними прямо во время ввода.
-settings-keyboard-source-edit = Изменить в Keys
+settings-keyboard-source-edit = Изменить в Keyboards
 settings-keyboard-source-up = Переместить вверх
 settings-keyboard-source-down = Переместить вниз
 settings-keyboard-source-remove = Убрать
@@ -239,7 +239,7 @@ settings-keyboard-own-layout = Создать раскладку
 settings-keyboard-own-layout-description = Возьмите за основу раскладку и измените, что вводят её клавиши
 settings-keyboard-own-method = Создать метод ввода
 settings-keyboard-own-method-description = Превращайте вводимое в символы с диакритикой, другие системы письма или слова на выбор
-settings-keyboard-own-open = Открыть Keys
+settings-keyboard-own-open = Открыть Keyboards
 settings-keyboard-own-open-description = Изменяйте созданные вами раскладки и методы ввода
 settings-keyboard-switch-source = Сменить источник ввода
 settings-keyboard-add-source = Добавить источник ввода

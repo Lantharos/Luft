@@ -235,7 +235,7 @@ settings-power-button-nothing = Xejn
 
 settings-keyboard-sources = Sorsi tal-input
 settings-keyboard-sources-description = L-ewwel wieħed jintuża awtomatikament. Aqleb bejniethom waqt li tittajpja.
-settings-keyboard-source-edit = Editja f’Keys
+settings-keyboard-source-edit = Editja f’Keyboards
 settings-keyboard-source-up = Ċaqlaq ’il fuq
 settings-keyboard-source-down = Ċaqlaq ’l isfel
 settings-keyboard-source-remove = Neħħi
@@ -245,7 +245,7 @@ settings-keyboard-own-layout = Agħmel tqassim
 settings-keyboard-own-layout-description = Ibda minn tqassim eżistenti u ibdel x’jittajpjaw it-tasti tiegħu
 settings-keyboard-own-method = Agħmel metodu tal-input
 settings-keyboard-own-method-description = Ibdel dak li tittajpja f’aċċenti, skripts oħra jew kliem li tagħżel minnu
-settings-keyboard-own-open = Iftaħ Keys
+settings-keyboard-own-open = Iftaħ Keyboards
 settings-keyboard-own-open-description = Editja t-tqassim u l-metodi tal-input li għamilt
 settings-keyboard-switch-source = Aqleb is-sors tal-input
 settings-keyboard-add-source = Żid sors tal-input

@@ -217,7 +217,7 @@ settings-power-button-nothing = Καμία ενέργεια
 
 settings-keyboard-sources = Πηγές εισαγωγής
 settings-keyboard-sources-description = Η πρώτη χρησιμοποιείται από προεπιλογή. Μπορείτε να κάνετε εναλλαγή ενώ πληκτρολογείτε.
-settings-keyboard-source-edit = Επεξεργασία στο Keys
+settings-keyboard-source-edit = Επεξεργασία στο Keyboards
 settings-keyboard-source-up = Μετακίνηση πάνω
 settings-keyboard-source-down = Μετακίνηση κάτω
 settings-keyboard-source-remove = Αφαίρεση
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Δημιουργία διάταξης
 settings-keyboard-own-layout-description = Ξεκινήστε από μια διάταξη και αλλάξτε τι πληκτρολογούν τα πλήκτρα της
 settings-keyboard-own-method = Δημιουργία μεθόδου εισαγωγής
 settings-keyboard-own-method-description = Μετατρέψτε ό,τι πληκτρολογείτε σε τονισμένους χαρακτήρες, άλλα αλφάβητα ή λέξεις για επιλογή
-settings-keyboard-own-open = Άνοιγμα του Keys
+settings-keyboard-own-open = Άνοιγμα του Keyboards
 settings-keyboard-own-open-description = Επεξεργασία των διατάξεων και των μεθόδων εισαγωγής που έχετε δημιουργήσει
 settings-keyboard-switch-source = Εναλλαγή πηγής εισαγωγής
 settings-keyboard-add-source = Προσθήκη πηγής εισαγωγής

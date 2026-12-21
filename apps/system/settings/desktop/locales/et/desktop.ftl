@@ -25,7 +25,7 @@ desktop-bluetooth-windows-import-failed = Windowsi Bluetoothi seadmeid ei õnnes
 
 ## Keyboard and dictation
 
-desktop-keyboard-keys-missing = Rakendus Keys pole installitud
+desktop-keyboards-missing = Rakendus Keyboards pole installitud
 desktop-dictation-not-web-address = See pole veebiaadress
 
 ## Keyboard shortcuts

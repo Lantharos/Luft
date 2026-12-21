@@ -54,8 +54,8 @@ home-app-disks = Schijven
 home-app-disks-detail = Partities op schaal, versleuteling, gezondheidscontroles en usb-sticks gemaakt van een image.
 home-app-barometer = Systeemmonitor
 home-app-barometer-detail = Wat elke app gebruikt, met live grafieken voor processor, geheugen, videokaart en netwerk.
-home-app-keys = Toetsenbordindelingen
-home-app-keys-detail = Ontwerp je eigen toetsenbordindeling of invoermethode en probeer hem uit voordat je hem opslaat.
+home-app-keyboards = Toetsenbordindelingen
+home-app-keyboards-detail = Ontwerp je eigen toetsenbordindeling of invoermethode en probeer hem uit voordat je hem opslaat.
 
 home-cloud-heading = Je cloud, als gewone mappen.
 home-cloud-text = Meld je één keer aan in Instellingen en je bestanden verschijnen in Rover en in het openvenster van elke app. Er wordt pas iets gedownload als je het opent, en wat je op de computer bewaart, werkt offline.

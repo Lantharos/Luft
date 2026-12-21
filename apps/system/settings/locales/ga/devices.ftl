@@ -235,7 +235,7 @@ settings-power-button-nothing = Ná déan faic
 
 settings-keyboard-sources = Foinsí ionchurtha
 settings-keyboard-sources-description = Úsáidtear an chéad cheann de réir réamhshocraithe. Athraigh eatarthu agus tú ag clóscríobh.
-settings-keyboard-source-edit = Cuir in eagar i Keys
+settings-keyboard-source-edit = Cuir in eagar i Keyboards
 settings-keyboard-source-up = Bog suas
 settings-keyboard-source-down = Bog síos
 settings-keyboard-source-remove = Bain
@@ -245,7 +245,7 @@ settings-keyboard-own-layout = Déan leagan amach
 settings-keyboard-own-layout-description = Tosaigh ó leagan amach agus athraigh a gcuireann a eochracha isteach
 settings-keyboard-own-method = Déan modh ionchurtha
 settings-keyboard-own-method-description = Iompaigh a gclóscríobhann tú ina shíntí, ina scripteanna eile nó ina fhocail le roghnú astu
-settings-keyboard-own-open = Oscail Keys
+settings-keyboard-own-open = Oscail Keyboards
 settings-keyboard-own-open-description = Cuir in eagar na leaganacha amach agus na modhanna ionchurtha a rinne tú
 settings-keyboard-switch-source = Athraigh an fhoinse ionchurtha
 settings-keyboard-add-source = Cuir foinse ionchurtha leis

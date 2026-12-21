@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Brak adaptera Bluetooth
 desktop-bluetooth-windows-import-failed = Nie udało się przenieść urządzeń Bluetooth z systemu Windows
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Aplikacja Keys nie jest zainstalowana
+desktop-keyboards-missing = Aplikacja Keyboards nie jest zainstalowana
 desktop-dictation-not-web-address = To nie jest adres internetowy
 
 ## Keyboard shortcuts

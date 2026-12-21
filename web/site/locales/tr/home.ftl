@@ -54,8 +54,8 @@ home-app-disks = Sürücüler
 home-app-disks-detail = Gerçek oranlarıyla bölümler, şifreleme, sağlık denetimleri ve kalıptan oluşturulan USB bellekler.
 home-app-barometer = Sistem izleyici
 home-app-barometer-detail = Her uygulamanın ne kullandığı; işlemci, bellek, grafik ve ağ için canlı grafiklerle.
-home-app-keys = Klavye düzenleri
-home-app-keys-detail = Kendi klavye düzeninizi ya da giriş yönteminizi çizin, kaydetmeden önce deneyin.
+home-app-keyboards = Klavye düzenleri
+home-app-keyboards-detail = Kendi klavye düzeninizi ya da giriş yönteminizi çizin, kaydetmeden önce deneyin.
 
 home-cloud-heading = Bulutunuz, sıradan klasörler gibi.
 home-cloud-text = Ayarlar’da bir kez oturum açın, dosyalarınız Rover uygulamasında ve her uygulamanın Aç penceresinde görünsün. Siz açana kadar hiçbir şey indirilmez, bilgisayarda tuttuklarınız da çevrimdışı çalışır.

@@ -229,7 +229,7 @@ settings-power-button-nothing = Nieko nedaryti
 
 settings-keyboard-sources = Įvesties šaltiniai
 settings-keyboard-sources-description = Pirmasis naudojamas pagal numatytuosius nustatymus. Rašydami galite perjungti šaltinius.
-settings-keyboard-source-edit = Redaguoti programoje Keys
+settings-keyboard-source-edit = Redaguoti programoje Keyboards
 settings-keyboard-source-up = Perkelti aukštyn
 settings-keyboard-source-down = Perkelti žemyn
 settings-keyboard-source-remove = Pašalinti
@@ -239,7 +239,7 @@ settings-keyboard-own-layout = Sukurti išdėstymą
 settings-keyboard-own-layout-description = Pasirinkite išdėstymą ir pakeiskite, ką rašo jo klavišai
 settings-keyboard-own-method = Sukurti įvesties būdą
 settings-keyboard-own-method-description = Tai, ką rašote, paverskite diakritiniais ženklais, kitais raštais ar žodžiais, iš kurių galima rinktis
-settings-keyboard-own-open = Atidaryti Keys
+settings-keyboard-own-open = Atidaryti Keyboards
 settings-keyboard-own-open-description = Redaguokite savo sukurtus išdėstymus ir įvesties būdus
 settings-keyboard-switch-source = Perjungti įvesties šaltinį
 settings-keyboard-add-source = Pridėti įvesties šaltinį

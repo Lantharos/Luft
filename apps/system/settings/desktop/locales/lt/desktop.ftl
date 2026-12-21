@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Bluetooth adapterio nėra
 desktop-bluetooth-windows-import-failed = Nepavyko perkelti Bluetooth įrenginių iš Windows
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Programa Keys neįdiegta
+desktop-keyboards-missing = Programa Keyboards neįdiegta
 desktop-dictation-not-web-address = Tai nėra žiniatinklio adresas
 
 ## Keyboard shortcuts

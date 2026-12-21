@@ -55,8 +55,8 @@ home-app-disks = Tiomántáin
 home-app-disks-detail = Deighiltí de réir scála, criptiú, seiceálacha sláinte agus cipíní USB déanta ó íomhá.
 home-app-barometer = Monatóir córais
 home-app-barometer-detail = Cad atá á úsáid ag gach aip, le graif bheo don phróiseálaí, don chuimhne, do na grafaicí agus don líonra.
-home-app-keys = Leaganacha amach méarchláir
-home-app-keys-detail = Tarraing do leagan amach méarchláir nó do mhodh ionchurtha féin, agus bain triail as sula sábhálann tú é.
+home-app-keyboards = Leaganacha amach méarchláir
+home-app-keyboards-detail = Tarraing do leagan amach méarchláir nó do mhodh ionchurtha féin, agus bain triail as sula sábhálann tú é.
 
 home-cloud-heading = Do néal, mar ghnáthfhillteáin.
 home-cloud-text = Sínigh isteach uair amháin sna Socruithe agus feicfidh tú do chomhaid san aip Rover, agus sa dialóg Oscail i ngach aip. Ní íoslódáiltear aon rud go dtí go n-osclaíonn tú é, agus oibríonn a gcoinníonn tú ar an ríomhaire as líne.

@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Немає адаптера Bluetooth
 desktop-bluetooth-windows-import-failed = Не вдалося перенести пристрої Bluetooth з Windows
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Програму Keys не встановлено
+desktop-keyboards-missing = Програму Keyboards не встановлено
 desktop-dictation-not-web-address = Це не веб-адреса
 
 ## Keyboard shortcuts

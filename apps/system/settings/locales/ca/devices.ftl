@@ -217,7 +217,7 @@ settings-power-button-nothing = No facis res
 
 settings-keyboard-sources = Fonts d’entrada
 settings-keyboard-sources-description = La primera és la predeterminada. Podeu canviar d’una a l’altra mentre escriviu.
-settings-keyboard-source-edit = Edita a Keys
+settings-keyboard-source-edit = Edita a Keyboards
 settings-keyboard-source-up = Mou amunt
 settings-keyboard-source-down = Mou avall
 settings-keyboard-source-remove = Treu
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Crea una disposició
 settings-keyboard-own-layout-description = Partiu d’una disposició i canvieu què escriuen les tecles
 settings-keyboard-own-method = Crea un mètode d’entrada
 settings-keyboard-own-method-description = Convertiu el que escriviu en accents, altres alfabets o paraules per triar
-settings-keyboard-own-open = Obre Keys
+settings-keyboard-own-open = Obre Keyboards
 settings-keyboard-own-open-description = Editeu les disposicions i els mètodes d’entrada que heu creat
 settings-keyboard-switch-source = Canvia la font d’entrada
 settings-keyboard-add-source = Afegiu una font d’entrada

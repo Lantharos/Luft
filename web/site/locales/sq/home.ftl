@@ -54,8 +54,8 @@ home-app-disks = Disqet
 home-app-disks-detail = Ndarje në shkallë reale, enkriptim, kontrolle shëndeti dhe memorie USB nga një imazh.
 home-app-barometer = Monitori i sistemit
 home-app-barometer-detail = Çfarë përdor çdo aplikacion, me grafikë të drejtpërdrejtë për procesorin, memorien, grafikën dhe rrjetin.
-home-app-keys = Skemat e tastierës
-home-app-keys-detail = Viza skemën tënde të tastierës ose metodën e futjes dhe provoje para se ta ruash.
+home-app-keyboards = Skemat e tastierës
+home-app-keyboards-detail = Viza skemën tënde të tastierës ose metodën e futjes dhe provoje para se ta ruash.
 
 home-cloud-heading = Cloud-i yt, si dosje të zakonshme.
 home-cloud-text = Hyr një herë te Cilësimet dhe skedarët e tu shfaqen në Rover dhe në dritaren Hap të çdo aplikacioni. Asgjë nuk shkarkohet derisa ta hapësh, dhe ajo që mban në kompjuter funksionon pa internet.

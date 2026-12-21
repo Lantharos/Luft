@@ -217,7 +217,7 @@ settings-power-button-nothing = Gera ekkert
 
 settings-keyboard-sources = Inntaksgjafar
 settings-keyboard-sources-description = Sá fyrsti er notaður sjálfgefið. Skiptu á milli þeirra á meðan þú skrifar.
-settings-keyboard-source-edit = Breyta í Keys
+settings-keyboard-source-edit = Breyta í Keyboards
 settings-keyboard-source-up = Færa upp
 settings-keyboard-source-down = Færa niður
 settings-keyboard-source-remove = Fjarlægja
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Búa til uppsetningu
 settings-keyboard-own-layout-description = Byrjaðu á uppsetningu og breyttu því sem lyklarnir skrifa
 settings-keyboard-own-method = Búa til innsláttaraðferð
 settings-keyboard-own-method-description = Breyttu því sem þú skrifar í kommustafi, önnur ritkerfi eða orð til að velja úr
-settings-keyboard-own-open = Opna Keys
+settings-keyboard-own-open = Opna Keyboards
 settings-keyboard-own-open-description = Breyttu uppsetningunum og innsláttaraðferðunum sem þú hefur búið til
 settings-keyboard-switch-source = Skipta um inntaksgjafa
 settings-keyboard-add-source = Bæta við inntaksgjafa

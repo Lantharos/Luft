@@ -217,7 +217,7 @@ settings-power-button-nothing = Нищо
 
 settings-keyboard-sources = Източници за въвеждане
 settings-keyboard-sources-description = Първият се използва по подразбиране. Превключвайте между тях, докато пишете.
-settings-keyboard-source-edit = Редактирай в Keys
+settings-keyboard-source-edit = Редактирай в Keyboards
 settings-keyboard-source-up = Премести нагоре
 settings-keyboard-source-down = Премести надолу
 settings-keyboard-source-remove = Премахни
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Създаване на подредба
 settings-keyboard-own-layout-description = Започнете от съществуваща подредба и променете какво въвеждат клавишите ѝ
 settings-keyboard-own-method = Създаване на метод за въвеждане
 settings-keyboard-own-method-description = Превръща въведеното в букви с ударения, други писмености или думи за избор
-settings-keyboard-own-open = Отвори Keys
+settings-keyboard-own-open = Отвори Keyboards
 settings-keyboard-own-open-description = Редактирайте подредбите и методите за въвеждане, които сте създали
 settings-keyboard-switch-source = Смяна на източника за въвеждане
 settings-keyboard-add-source = Добавяне на източник за въвеждане

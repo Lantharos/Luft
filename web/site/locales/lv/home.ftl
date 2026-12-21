@@ -55,8 +55,8 @@ home-app-disks = Diskdziņi
 home-app-disks-detail = Mērogā attēloti nodalījumi, šifrēšana, stāvokļa pārbaudes un USB zibatmiņas no diska attēla.
 home-app-barometer = Sistēmas pārraugs
 home-app-barometer-detail = Ko izmanto katra lietotne, ar reāllaika grafikiem procesoram, atmiņai, grafikai un tīklam.
-home-app-keys = Tastatūras izkārtojumi
-home-app-keys-detail = Uzzīmējiet savu tastatūras izkārtojumu vai ievades metodi un izmēģiniet to pirms saglabāšanas.
+home-app-keyboards = Tastatūras izkārtojumi
+home-app-keyboards-detail = Uzzīmējiet savu tastatūras izkārtojumu vai ievades metodi un izmēģiniet to pirms saglabāšanas.
 
 home-cloud-heading = Jūsu mākonis kā parastas mapes.
 home-cloud-text = Vienreiz pierakstieties Iestatījumos, un jūsu faili parādīsies lietotnē Rover un katras lietotnes atvēršanas dialogā. Nekas netiek lejupielādēts, kamēr to neatverat, un tas, ko glabājat datorā, darbojas bezsaistē.

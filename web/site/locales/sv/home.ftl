@@ -54,8 +54,8 @@ home-app-disks = Diskhantering
 home-app-disks-detail = Partitioner i skala, kryptering, hälsokontroller och USB-minnen skapade från en avbildning.
 home-app-barometer = Systemövervakare
 home-app-barometer-detail = Vad varje app använder, med livegrafer för processor, minne, grafik och nätverk.
-home-app-keys = Tangentbordslayouter
-home-app-keys-detail = Rita en egen tangentbordslayout eller inmatningsmetod och prova den innan du sparar.
+home-app-keyboards = Tangentbordslayouter
+home-app-keyboards-detail = Rita en egen tangentbordslayout eller inmatningsmetod och prova den innan du sparar.
 
 home-cloud-heading = Ditt moln, som vanliga mappar.
 home-cloud-text = Logga in en gång i Inställningar så dyker dina filer upp i Rover och i varje apps Öppna-dialog. Inget hämtas förrän du öppnar det, och det du sparar på datorn fungerar offline.

@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Det finns ingen Bluetooth-adapter
 desktop-bluetooth-windows-import-failed = Bluetooth-enheterna från Windows fördes inte över
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Keys är inte installerad
+desktop-keyboards-missing = Keyboards är inte installerad
 desktop-dictation-not-web-address = Det är ingen webbadress
 
 ## Keyboard shortcuts

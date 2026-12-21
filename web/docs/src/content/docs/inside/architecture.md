@@ -46,7 +46,7 @@ The session identifies as `Kestrel:GNOME`. Desktop portals prefer `luft-portal`,
 
 ## The apps
 
-Luft's apps are built with [Sabine](https://github.com/Lantharos/Sabine): a Svelte interface on a Rust native side, running on a system-wide web runtime that ships in the image, so no app prepares anything on first launch. [Writing a Luft app](/build/writing-apps/) starts one, and [Opening Settings and Keys](/build/links/) has the links any app can use to open their pages.
+Luft's apps are built with [Sabine](https://github.com/Lantharos/Sabine): a Svelte interface on a Rust native side, running on a system-wide web runtime that ships in the image, so no app prepares anything on first launch. [Writing a Luft app](/build/writing-apps/) starts one, and [Opening Settings and Keyboards](/build/links/) has the links any app can use to open their pages.
 
 | Package | Provides |
 | --- | --- |

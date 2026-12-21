@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Není k dispozici žádný adaptér Bluetooth
 desktop-bluetooth-windows-import-failed = Zařízení Bluetooth ze systému Windows se nepodařilo převzít
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Aplikace Keys není nainstalovaná
+desktop-keyboards-missing = Aplikace Keyboards není nainstalovaná
 desktop-dictation-not-web-address = Toto není webová adresa
 
 ## Keyboard shortcuts

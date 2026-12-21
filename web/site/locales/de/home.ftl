@@ -54,8 +54,8 @@ home-app-disks = Laufwerke
 home-app-disks-detail = Maßstabsgetreue Partitionen, Verschlüsselung, Zustandsprüfungen und USB-Sticks aus einem Abbild.
 home-app-barometer = Systemmonitor
 home-app-barometer-detail = Was jede App gerade nutzt, mit Live-Diagrammen für Prozessor, Arbeitsspeicher, Grafik und Netzwerk.
-home-app-keys = Tastaturlayouts
-home-app-keys-detail = Entwirf dein eigenes Tastaturlayout oder deine eigene Eingabemethode und probier sie aus, bevor du speicherst.
+home-app-keyboards = Tastaturlayouts
+home-app-keyboards-detail = Entwirf dein eigenes Tastaturlayout oder deine eigene Eingabemethode und probier sie aus, bevor du speicherst.
 
 home-cloud-heading = Deine Cloud als ganz normale Ordner.
 home-cloud-text = Melde dich einmal in den Einstellungen an, und deine Dateien erscheinen in Rover und im Öffnen-Dialog jeder App. Heruntergeladen wird erst, wenn du etwas öffnest, und was du auf dem Computer behältst, funktioniert offline.

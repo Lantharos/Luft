@@ -217,7 +217,7 @@ settings-power-button-nothing = Ne rien faire
 
 settings-keyboard-sources = Sources de saisie
 settings-keyboard-sources-description = La première est utilisée par défaut. Passez de l’une à l’autre pendant la saisie.
-settings-keyboard-source-edit = Modifier dans Keys
+settings-keyboard-source-edit = Modifier dans Keyboards
 settings-keyboard-source-up = Monter
 settings-keyboard-source-down = Descendre
 settings-keyboard-source-remove = Retirer
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Créer une disposition
 settings-keyboard-own-layout-description = Partir d’une disposition et changer ce que saisissent ses touches
 settings-keyboard-own-method = Créer une méthode de saisie
 settings-keyboard-own-method-description = Transformer ce que vous tapez en accents, en autres écritures ou en mots à choisir
-settings-keyboard-own-open = Ouvrir Keys
+settings-keyboard-own-open = Ouvrir Keyboards
 settings-keyboard-own-open-description = Modifier les dispositions et méthodes de saisie que vous avez créées
 settings-keyboard-switch-source = Changer de source de saisie
 settings-keyboard-add-source = Ajouter une source de saisie

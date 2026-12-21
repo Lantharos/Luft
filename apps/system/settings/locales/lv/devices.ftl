@@ -223,7 +223,7 @@ settings-power-button-nothing = Neko nedarīt
 
 settings-keyboard-sources = Ievades avoti
 settings-keyboard-sources-description = Pirmais tiek izmantots pēc noklusējuma. Rakstot varat pārslēgties starp tiem.
-settings-keyboard-source-edit = Rediģēt lietotnē Keys
+settings-keyboard-source-edit = Rediģēt lietotnē Keyboards
 settings-keyboard-source-up = Pārvietot augšup
 settings-keyboard-source-down = Pārvietot lejup
 settings-keyboard-source-remove = Noņemt
@@ -233,7 +233,7 @@ settings-keyboard-own-layout = Izveidot izkārtojumu
 settings-keyboard-own-layout-description = Sāciet no esoša izkārtojuma un mainiet, ko raksta tā taustiņi
 settings-keyboard-own-method = Izveidot ievades metodi
 settings-keyboard-own-method-description = Pārvērtiet rakstīto par burtiem ar diakritiskajām zīmēm, citu rakstību vai vārdiem, no kuriem izvēlēties
-settings-keyboard-own-open = Atvērt Keys
+settings-keyboard-own-open = Atvērt Keyboards
 settings-keyboard-own-open-description = Rediģēt jūsu izveidotos izkārtojumus un ievades metodes
 settings-keyboard-switch-source = Pārslēgt ievades avotu
 settings-keyboard-add-source = Pievienot ievades avotu

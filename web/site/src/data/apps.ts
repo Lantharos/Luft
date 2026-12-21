@@ -31,5 +31,5 @@ export const apps = (t: Translate): App[] => [
 	app('schelf', 'Schelf', t('home-app-schelf'), t('home-app-schelf-detail')),
 	app('disks', t('home-app-disks-name'), t('home-app-disks'), t('home-app-disks-detail')),
 	app('barometer', 'Barometer', t('home-app-barometer'), t('home-app-barometer-detail')),
-	app('keys', 'Keys', t('home-app-keys'), t('home-app-keys-detail'))
+	app('keyboards', 'Keyboards', t('home-app-keyboards'), t('home-app-keyboards-detail'))
 ];

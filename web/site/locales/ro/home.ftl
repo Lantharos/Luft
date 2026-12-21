@@ -53,8 +53,8 @@ home-app-disks = Unități
 home-app-disks-detail = Partiții desenate la scară, criptare, verificări ale stării și stickuri USB create dintr-o imagine.
 home-app-barometer = Monitor de sistem
 home-app-barometer-detail = Ce folosește fiecare aplicație, cu grafice în timp real pentru procesor, memorie, placa grafică și rețea.
-home-app-keys = Aranjamente de tastatură
-home-app-keys-detail = Desenați-vă propriul aranjament de tastatură sau propria metodă de introducere și încercați-l înainte de a-l salva.
+home-app-keyboards = Aranjamente de tastatură
+home-app-keyboards-detail = Desenați-vă propriul aranjament de tastatură sau propria metodă de introducere și încercați-l înainte de a-l salva.
 
 home-cloud-heading = Cloudul, ca foldere obișnuite.
 home-cloud-text = Conectați-vă o dată în Setări, iar fișierele apar în aplicația Rover și în fereastra Deschide a fiecărei aplicații. Nimic nu se descarcă până nu îl deschideți, iar ce păstrați pe computer funcționează offline.

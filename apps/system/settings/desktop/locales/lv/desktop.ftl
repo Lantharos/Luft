@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Nav Bluetooth adaptera
 desktop-bluetooth-windows-import-failed = Neizdevās pārnest Bluetooth ierīces no Windows
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Lietotne Keys nav instalēta
+desktop-keyboards-missing = Lietotne Keyboards nav instalēta
 desktop-dictation-not-web-address = Tā nav tīmekļa adrese
 
 ## Keyboard shortcuts

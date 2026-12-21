@@ -65,8 +65,8 @@ home-app-disks = Drives
 home-app-disks-detail = Partitions to scale, encryption, health checks and USB sticks made from an image.
 home-app-barometer = System monitor
 home-app-barometer-detail = What every app is using, with live graphs for the processor, memory, graphics and network.
-home-app-keys = Keyboard layouts
-home-app-keys-detail = Draw your own keyboard layout or input method, and try it before you save it.
+home-app-keyboards = Keyboard layouts
+home-app-keyboards-detail = Draw your own keyboard layout or input method, and try it before you save it.
 
 home-cloud-heading = Your cloud, as plain folders.
 home-cloud-text = Sign in once in Settings and your files appear in Rover, and in every app’s Open dialog. Nothing downloads until you open it, and what you keep on the computer works offline.

@@ -1,9 +1,9 @@
 ---
-title: Opening Settings and Keys
-description: The luft-settings and kestrel-keys links that open a page in Settings or Keys from another app.
+title: Opening Settings and Keyboards
+description: The luft-settings and luft-keyboards links that open a page in Settings or Keyboards from another app.
 ---
 
-Apps and scripts can open Settings and Keys at a specific page with a link, through `xdg-open`, a portal or a launcher. If the app is already open, the link switches its window to that page.
+Apps and scripts can open Settings and Keyboards at a specific page with a link, through `xdg-open`, a portal or a launcher. If the app is already open, the link switches its window to that page.
 
 ## Settings
 
@@ -43,13 +43,13 @@ Apps and scripts can open Settings and Keys at a specific page with a link, thro
 
 A link to a page for missing hardware, such as Bluetooth without an adapter, explains that instead.
 
-## Keys
+## Keyboards
 
 | Link | Opens |
 | --- | --- |
-| `luft-keys:` | Keys |
-| `luft-keys:layout/new?from=de%2Bnodeadkeys` | A new layout starting from the given one |
-| `luft-keys:layout/<name>` | One of your layouts |
-| `luft-keys:view/<layout>` | Any layout, read-only, such as `luft-keys:view/us%2Bintl` |
-| `luft-keys:method/new` | A new input method |
-| `luft-keys:method/<name>` | One of your input methods |
+| `luft-keyboards:` | Keyboards |
+| `luft-keyboards:layout/new?from=de%2Bnodeadkeys` | A new layout starting from the given one |
+| `luft-keyboards:layout/<name>` | One of your layouts |
+| `luft-keyboards:view/<layout>` | Any layout, read-only, such as `luft-keyboards:view/us%2Bintl` |
+| `luft-keyboards:method/new` | A new input method |
+| `luft-keyboards:method/<name>` | One of your input methods |

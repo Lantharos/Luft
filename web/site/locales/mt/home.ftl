@@ -57,8 +57,8 @@ home-app-disks = Drajvs
 home-app-disks-detail = Partizzjonijiet skont id-daqs veru, ċċifrar, kontrolli tas-saħħa u drajvs USB magħmula minn image.
 home-app-barometer = Monitor tas-sistema
 home-app-barometer-detail = X’qed tuża kull app, bi graffs ħajjin għall-proċessur, il-memorja, il-grafika u n-netwerk.
-home-app-keys = Tqassim tat-tastiera
-home-app-keys-detail = Iddisinja t-tqassim tat-tastiera jew il-metodu tal-input tiegħek, u ppruvah qabel tissejvjah.
+home-app-keyboards = Tqassim tat-tastiera
+home-app-keyboards-detail = Iddisinja t-tqassim tat-tastiera jew il-metodu tal-input tiegħek, u ppruvah qabel tissejvjah.
 
 home-cloud-heading = Il-cloud tiegħek, bħala fowlders sempliċi.
 home-cloud-text = Idħol darba waħda fis-Settings u l-fajls tiegħek jidhru f’Rover u fid-djalogu Iftaħ ta’ kull app. Xejn ma jitniżżel qabel ma tiftħu, u dak li żżomm fuq il-kompjuter jaħdem offline.

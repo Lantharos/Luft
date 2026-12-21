@@ -318,8 +318,8 @@ settings-power-button-nothing = Do nothing
 
 settings-keyboard-sources = Input sources
 settings-keyboard-sources-description = The first one is used by default. Switch between them while you type.
-# Button label. Keys is the name of an app.
-settings-keyboard-source-edit = Edit in Keys
+# Button label. Keyboards is the name of an app.
+settings-keyboard-source-edit = Edit in Keyboards
 settings-keyboard-source-up = Move up
 settings-keyboard-source-down = Move down
 settings-keyboard-source-remove = Remove
@@ -329,8 +329,8 @@ settings-keyboard-own-layout = Make a layout
 settings-keyboard-own-layout-description = Start from a layout and change what its keys type
 settings-keyboard-own-method = Make an input method
 settings-keyboard-own-method-description = Turn what you type into accents, other scripts or words to choose from
-# Keys is the name of an app
-settings-keyboard-own-open = Open Keys
+# Keyboards is the name of an app
+settings-keyboard-own-open = Open Keyboards
 settings-keyboard-own-open-description = Edit the layouts and input methods you've made
 settings-keyboard-switch-source = Switch input source
 settings-keyboard-add-source = Add an input source

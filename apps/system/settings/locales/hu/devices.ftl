@@ -217,7 +217,7 @@ settings-power-button-nothing = Nincs művelet
 
 settings-keyboard-sources = Beviteli források
 settings-keyboard-sources-description = Alapértelmezés szerint az első használatos. Gépelés közben válthat közöttük.
-settings-keyboard-source-edit = Szerkesztés a Keys alkalmazásban
+settings-keyboard-source-edit = Szerkesztés a Keyboards alkalmazásban
 settings-keyboard-source-up = Mozgatás feljebb
 settings-keyboard-source-down = Mozgatás lejjebb
 settings-keyboard-source-remove = Eltávolítás
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Kiosztás készítése
 settings-keyboard-own-layout-description = Egy meglévő kiosztásból kiindulva módosíthatja, mit írnak a billentyűk
 settings-keyboard-own-method = Beviteli mód készítése
 settings-keyboard-own-method-description = A begépelt szöveget ékezetes betűkké, más írásrendszerekké vagy választható szavakká alakítja
-settings-keyboard-own-open = Keys megnyitása
+settings-keyboard-own-open = Keyboards megnyitása
 settings-keyboard-own-open-description = Az elkészített kiosztások és beviteli módok szerkesztése
 settings-keyboard-switch-source = Beviteli forrás váltása
 settings-keyboard-add-source = Beviteli forrás hozzáadása

@@ -10,13 +10,13 @@ export interface Source {
 	link: string | null;
 }
 
-const KEYS_ENGINE = 'keys:';
+const KEYBOARDS_ENGINE = 'keyboards:';
 
 export function fromLayout(layout: Layout): Source {
-	return { type: 'xkb', id: layout.id, name: layout.name, link: layout.custom ? `luft-keys:layout/${encodeURIComponent(layout.id)}` : null };
+	return { type: 'xkb', id: layout.id, name: layout.name, link: layout.custom ? `luft-keyboards:layout/${encodeURIComponent(layout.id)}` : null };
 }
 
 export function fromMethod(method: InputMethod): Source {
-	const own = method.id.startsWith(KEYS_ENGINE);
-	return { type: 'ibus', id: method.id, name: method.name, link: own ? `luft-keys:method/${encodeURIComponent(method.id.slice(KEYS_ENGINE.length))}` : null };
+	const own = method.id.startsWith(KEYBOARDS_ENGINE);
+	return { type: 'ibus', id: method.id, name: method.name, link: own ? `luft-keyboards:method/${encodeURIComponent(method.id.slice(KEYBOARDS_ENGINE.length))}` : null };
 }

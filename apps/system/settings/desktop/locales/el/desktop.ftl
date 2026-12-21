@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Δεν υπάρχει προσαρμογέας Bl
 desktop-bluetooth-windows-import-failed = Δεν ήταν δυνατή η μεταφορά των συσκευών Bluetooth από τα Windows
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Το Keys δεν είναι εγκατεστημένο
+desktop-keyboards-missing = Το Keyboards δεν είναι εγκατεστημένο
 desktop-dictation-not-web-address = Αυτή δεν είναι διεύθυνση web
 
 ## Keyboard shortcuts

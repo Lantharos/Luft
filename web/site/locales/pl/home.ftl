@@ -56,8 +56,8 @@ home-app-disks = Zarządzanie dyskami
 home-app-disks-detail = Partycje pokazane w skali, szyfrowanie, kontrola stanu i pamięci USB tworzone z obrazu.
 home-app-barometer = Monitor systemu
 home-app-barometer-detail = Ile zużywa każda aplikacja, z wykresami na żywo dla procesora, pamięci, grafiki i sieci.
-home-app-keys = Układy klawiatury
-home-app-keys-detail = Narysuj własny układ klawiatury lub metodę wprowadzania i wypróbuj go przed zapisaniem.
+home-app-keyboards = Układy klawiatury
+home-app-keyboards-detail = Narysuj własny układ klawiatury lub metodę wprowadzania i wypróbuj go przed zapisaniem.
 
 home-cloud-heading = Twoja chmura jako zwykłe foldery.
 home-cloud-text = Zaloguj się raz w Ustawieniach, a twoje pliki pojawią się w aplikacji Rover i w oknie otwierania każdej aplikacji. Nic się nie pobiera, dopóki tego nie otworzysz, a to, co zostawisz na komputerze, działa offline.

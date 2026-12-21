@@ -222,7 +222,7 @@ settings-power-button-nothing = Ära tee midagi
 
 settings-keyboard-sources = Sisendallikad
 settings-keyboard-sources-description = Esimest kasutatakse vaikimisi. Saad nende vahel tippimise ajal vahetada.
-settings-keyboard-source-edit = Muuda rakenduses Keys
+settings-keyboard-source-edit = Muuda rakenduses Keyboards
 settings-keyboard-source-up = Teisalda üles
 settings-keyboard-source-down = Teisalda alla
 settings-keyboard-source-remove = Eemalda
@@ -232,7 +232,7 @@ settings-keyboard-own-layout = Loo paigutus
 settings-keyboard-own-layout-description = Alusta olemasolevast paigutusest ja muuda, mida selle klahvid kirjutavad
 settings-keyboard-own-method = Loo sisestusmeetod
 settings-keyboard-own-method-description = Muuda tipitu täpitähtedeks, teisteks kirjadeks või valitavateks sõnadeks
-settings-keyboard-own-open = Ava Keys
+settings-keyboard-own-open = Ava Keyboards
 settings-keyboard-own-open-description = Muuda loodud paigutusi ja sisestusmeetodeid
 settings-keyboard-switch-source = Vaheta sisendallikat
 settings-keyboard-add-source = Sisendallika lisamine

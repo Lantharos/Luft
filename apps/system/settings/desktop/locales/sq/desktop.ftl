@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Nuk ka përshtatës Bluetooth
 desktop-bluetooth-windows-import-failed = Pajisjet Bluetooth të Windows nuk u sollën
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Keys nuk është i instaluar
+desktop-keyboards-missing = Keyboards nuk është i instaluar
 desktop-dictation-not-web-address = Kjo nuk është adresë uebi
 
 ## Keyboard shortcuts

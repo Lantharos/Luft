@@ -126,12 +126,12 @@
         <descrip type="Translation needed">No</descrip>
         <langSet xml:lang="en">
           <tig>
-            <term>Keys</term>
+            <term>Keyboards</term>
           </tig>
         </langSet>
         <langSet xml:lang="hu">
           <tig>
-            <term>Keys</term>
+            <term>Keyboards</term>
             <note from="translator">Not translated. App name, makes keyboard layouts and input methods</note>
           </tig>
         </langSet>
@@ -372,7 +372,7 @@
         <langSet xml:lang="hu">
           <tig>
             <term>Billentyűzetkiosztások</term>
-            <note from="translator">Generic name of Keys</note>
+            <note from="translator">Generic name of Keyboards</note>
           </tig>
         </langSet>
       </termEntry>

@@ -217,7 +217,7 @@ settings-power-button-nothing = Nichts tun
 
 settings-keyboard-sources = Eingabequellen
 settings-keyboard-sources-description = Die erste wird standardmäßig verwendet. Beim Tippen kannst du zwischen ihnen wechseln.
-settings-keyboard-source-edit = In Keys bearbeiten
+settings-keyboard-source-edit = In Keyboards bearbeiten
 settings-keyboard-source-up = Nach oben
 settings-keyboard-source-down = Nach unten
 settings-keyboard-source-remove = Entfernen
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Layout erstellen
 settings-keyboard-own-layout-description = Geh von einem Layout aus und ändere, was seine Tasten tippen
 settings-keyboard-own-method = Eingabemethode erstellen
 settings-keyboard-own-method-description = Mach aus dem Getippten Akzente, andere Schriften oder Wörter zur Auswahl
-settings-keyboard-own-open = Keys öffnen
+settings-keyboard-own-open = Keyboards öffnen
 settings-keyboard-own-open-description = Deine eigenen Layouts und Eingabemethoden bearbeiten
 settings-keyboard-switch-source = Eingabequelle wechseln
 settings-keyboard-add-source = Eingabequelle hinzufügen

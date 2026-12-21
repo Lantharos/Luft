@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Nincs Bluetooth-adapter
 desktop-bluetooth-windows-import-failed = Nem sikerült átvenni a Windows Bluetooth-eszközeit
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = A Keys alkalmazás nincs telepítve
+desktop-keyboards-missing = A Keyboards alkalmazás nincs telepítve
 desktop-dictation-not-web-address = Ez nem webcím
 
 ## Keyboard shortcuts

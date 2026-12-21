@@ -217,7 +217,7 @@ settings-power-button-nothing = Ништо
 
 settings-keyboard-sources = Извори за внесување
 settings-keyboard-sources-description = Првиот се користи стандардно. Префрлајте се меѓу нив додека пишувате.
-settings-keyboard-source-edit = Уреди во Keys
+settings-keyboard-source-edit = Уреди во Keyboards
 settings-keyboard-source-up = Помести нагоре
 settings-keyboard-source-down = Помести надолу
 settings-keyboard-source-remove = Отстрани
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Направи распоред
 settings-keyboard-own-layout-description = Почнете од постоечки распоред и сменете што пишуваат неговите копчиња
 settings-keyboard-own-method = Направи метод за внесување
 settings-keyboard-own-method-description = Претворете го она што го пишувате во акценти, други писма или зборови за избор
-settings-keyboard-own-open = Отвори Keys
+settings-keyboard-own-open = Отвори Keyboards
 settings-keyboard-own-open-description = Уредете ги распоредите и методите за внесување што сте ги направиле
 settings-keyboard-switch-source = Промени извор за внесување
 settings-keyboard-add-source = Додавање извор за внесување

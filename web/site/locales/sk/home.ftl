@@ -56,8 +56,8 @@ home-app-disks = Jednotky
 home-app-disks-detail = Oddiely v skutočnej mierke, šifrovanie, kontroly stavu a USB kľúče vytvorené z obrazu.
 home-app-barometer = Monitor systému
 home-app-barometer-detail = Čo ktorá aplikácia využíva, so živými grafmi procesora, pamäte, grafiky a siete.
-home-app-keys = Rozloženia klávesnice
-home-app-keys-detail = Nakreslite si vlastné rozloženie klávesnice alebo metódu vstupu a pred uložením ich vyskúšajte.
+home-app-keyboards = Rozloženia klávesnice
+home-app-keyboards-detail = Nakreslite si vlastné rozloženie klávesnice alebo metódu vstupu a pred uložením ich vyskúšajte.
 
 home-cloud-heading = Váš cloud ako obyčajné priečinky.
 home-cloud-text = Raz sa prihláste v Nastaveniach a vaše súbory sa objavia v aplikácii Rover aj v dialógovom okne Otvoriť každej aplikácie. Nič sa nesťahuje, kým to neotvoríte, a čo si necháte v počítači, funguje offline.

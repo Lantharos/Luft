@@ -217,7 +217,7 @@ settings-power-button-nothing = Hiçbir şey yapma
 
 settings-keyboard-sources = Giriş kaynakları
 settings-keyboard-sources-description = Varsayılan olarak ilki kullanılır. Yazarken aralarında geçiş yapabilirsiniz.
-settings-keyboard-source-edit = Keys uygulamasında düzenle
+settings-keyboard-source-edit = Keyboards uygulamasında düzenle
 settings-keyboard-source-up = Yukarı taşı
 settings-keyboard-source-down = Aşağı taşı
 settings-keyboard-source-remove = Kaldır
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Düzen oluştur
 settings-keyboard-own-layout-description = Bir düzenden başlayıp tuşlarının ne yazdığını değiştirin
 settings-keyboard-own-method = Giriş yöntemi oluştur
 settings-keyboard-own-method-description = Yazdıklarınızı aksanlı harflere, başka yazı sistemlerine ya da seçilebilecek sözcüklere dönüştürün
-settings-keyboard-own-open = Keys uygulamasını aç
+settings-keyboard-own-open = Keyboards uygulamasını aç
 settings-keyboard-own-open-description = Oluşturduğunuz düzenleri ve giriş yöntemlerini düzenleyin
 settings-keyboard-switch-source = Giriş kaynağını değiştir
 settings-keyboard-add-source = Giriş kaynağı ekle

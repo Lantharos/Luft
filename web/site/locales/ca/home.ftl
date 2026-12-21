@@ -52,8 +52,8 @@ home-app-disks = Unitats
 home-app-disks-detail = Particions a escala, xifratge, comprovacions d’estat i memòries USB creades a partir d’una imatge.
 home-app-barometer = Monitor del sistema
 home-app-barometer-detail = El que fa servir cada aplicació, amb gràfics en directe del processador, la memòria, la targeta gràfica i la xarxa.
-home-app-keys = Disposicions de teclat
-home-app-keys-detail = Dibuixeu la vostra pròpia disposició de teclat o mètode d’entrada, i proveu-la abans de desar-la.
+home-app-keyboards = Disposicions de teclat
+home-app-keyboards-detail = Dibuixeu la vostra pròpia disposició de teclat o mètode d’entrada, i proveu-la abans de desar-la.
 
 home-cloud-heading = El vostre núvol, com a carpetes normals.
 home-cloud-text = Inicieu la sessió una vegada a Configuració i els vostres fitxers apareixen a Rover i al diàleg Obre de totes les aplicacions. No es baixa res fins que no ho obriu, i el que guardeu a l’ordinador funciona sense connexió.

@@ -1,0 +1,22 @@
+[app]
+id = "com.lantharos.keyboards"
+name = "Keyboards"
+generic_name = "Keyboard Layouts"
+categories = ["Settings", "Utility"]
+keywords = ["keyboard", "layout", "keyboard layout", "input method", "ime", "xkb", "keymap", "dead keys", "compose", "transliteration", "typing", "characters", "accents", "language"]
+version = "0.1.0"
+icon = "public/favicon.svg"
+cargo_manifest = "desktop/Cargo.toml"
+mime_types = ["x-scheme-handler/luft-keyboards"]
+
+[install]
+command = "cargo run --manifest-path desktop/Cargo.toml --"
+
+[web]
+root = "."
+dist = "dist"
+entry = "dist/index.html"
+build = "bun run build"
+
+[bindings]
+path = "src/lib/bindings.ts"

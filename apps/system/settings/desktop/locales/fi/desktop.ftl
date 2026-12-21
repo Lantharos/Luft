@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Bluetooth-sovitinta ei ole
 desktop-bluetooth-windows-import-failed = Windowsin Bluetooth-laitteita ei voitu tuoda
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Keys-sovellusta ei ole asennettu
+desktop-keyboards-missing = Keyboards-sovellusta ei ole asennettu
 desktop-dictation-not-web-address = Tämä ei ole verkko-osoite
 
 ## Keyboard shortcuts

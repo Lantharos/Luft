@@ -217,7 +217,7 @@ settings-power-button-nothing = Niets doen
 
 settings-keyboard-sources = Invoerbronnen
 settings-keyboard-sources-description = De eerste wordt standaard gebruikt. Wissel ertussen terwijl je typt.
-settings-keyboard-source-edit = Bewerken in Keys
+settings-keyboard-source-edit = Bewerken in Keyboards
 settings-keyboard-source-up = Omhoog
 settings-keyboard-source-down = Omlaag
 settings-keyboard-source-remove = Verwijderen
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Indeling maken
 settings-keyboard-own-layout-description = Begin met een bestaande indeling en wijzig wat de toetsen typen
 settings-keyboard-own-method = Invoermethode maken
 settings-keyboard-own-method-description = Zet wat je typt om in accenten, andere schriften of woorden om uit te kiezen
-settings-keyboard-own-open = Keys openen
+settings-keyboard-own-open = Keyboards openen
 settings-keyboard-own-open-description = Bewerk de indelingen en invoermethoden die je hebt gemaakt
 settings-keyboard-switch-source = Invoerbron wisselen
 settings-keyboard-add-source = Invoerbron toevoegen

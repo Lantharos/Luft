@@ -16,7 +16,7 @@ Address the reader as du, lowercase, as macOS, Windows, GNOME and KDE do: »Du k
 ## Typography
 
 - Quotation marks »…«, with ›…‹ inside them.
-- The apostrophe ’ only marks the genitive of names ending in s, x or z: »Keys’ layouts«.
+- The apostrophe ’ only marks the genitive of names ending in s, x or z: »Keyboards’ layouts«.
 - The dash is an en dash with spaces. No em dashes.
 - Percent signs and units take a no-break space: »57 %«, »4,5 W«.
 - Compounds with names, abbreviations or digits take a hyphen: »Bluetooth-adapter«, »USB-stik«, »Rover-vindue«.

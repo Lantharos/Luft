@@ -18,7 +18,7 @@ Write moderate, mainstream Bokmål as Windows and macOS do: the -en ending for f
 ## Typography
 
 - Quotation marks «…», with ‘…’ inside them.
-- The apostrophe ’ only marks the genitive of names ending in s, x or z: «Keys’ oppsett».
+- The apostrophe ’ only marks the genitive of names ending in s, x or z: «Keyboards’ oppsett».
 - The dash is an en dash with spaces. No em dashes.
 - Percent signs and units take a no-break space: «57 %», «4,5 W».
 - Compounds with names, abbreviations or digits take a hyphen: «Bluetooth-adapter», «USB-pinne», «Rover-vindu».

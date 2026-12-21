@@ -217,7 +217,7 @@ settings-power-button-nothing = Älä tee mitään
 
 settings-keyboard-sources = Syöttölähteet
 settings-keyboard-sources-description = Ensimmäistä käytetään oletuksena. Voit vaihtaa niiden välillä kirjoittaessasi.
-settings-keyboard-source-edit = Muokkaa Keys-sovelluksessa
+settings-keyboard-source-edit = Muokkaa Keyboards-sovelluksessa
 settings-keyboard-source-up = Siirrä ylös
 settings-keyboard-source-down = Siirrä alas
 settings-keyboard-source-remove = Poista
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Luo asettelu
 settings-keyboard-own-layout-description = Aloita valmiista asettelusta ja muuta, mitä sen näppäimet kirjoittavat
 settings-keyboard-own-method = Luo syöttötapa
 settings-keyboard-own-method-description = Muuttaa kirjoittamasi aksenteiksi, muiksi kirjoitusjärjestelmiksi tai valittaviksi sanoiksi
-settings-keyboard-own-open = Avaa Keys
+settings-keyboard-own-open = Avaa Keyboards
 settings-keyboard-own-open-description = Muokkaa luomiasi asetteluja ja syöttötapoja
 settings-keyboard-switch-source = Vaihda syöttölähdettä
 settings-keyboard-add-source = Lisää syöttölähde

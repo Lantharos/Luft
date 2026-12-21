@@ -15,7 +15,7 @@ use specta::Type;
 
 use crate::L10N;
 
-const KEYS: &str = "com.lantharos.keys.desktop";
+const KEYBOARDS: &str = "com.lantharos.keyboards.desktop";
 
 #[derive(Deserialize, Type)]
 struct Apps {
@@ -28,10 +28,10 @@ struct Link {
     token: Option<String>,
 }
 
-fn open_keys(Link { link, token }: Link) -> Result<(), String> {
-    let keys = gio_unix::DesktopAppInfo::new(KEYS)
-        .ok_or_else(|| t!(L10N, "desktop-keyboard-keys-missing"))?;
-    launch::start(keys.upcast_ref(), &[link.as_str()], token.as_deref())
+fn open_keyboards(Link { link, token }: Link) -> Result<(), String> {
+    let app = gio_unix::DesktopAppInfo::new(KEYBOARDS)
+        .ok_or_else(|| t!(L10N, "desktop-keyboards-missing"))?;
+    launch::start(app.upcast_ref(), &[link.as_str()], token.as_deref())
         .map_err(|error| error.to_string())
 }
 
@@ -49,10 +49,10 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     dictation::register(window, events)
         .command("keyboard_layouts", |Empty {}| Ok(layouts::all()))
         .command_async("keyboard_input_methods", |Empty {}| methods::all())
-        .command("keyboard_keys_installed", |Empty {}| {
-            Ok(gio_unix::DesktopAppInfo::new(KEYS).is_some())
+        .command("keyboards_installed", |Empty {}| {
+            Ok(gio_unix::DesktopAppInfo::new(KEYBOARDS).is_some())
         })
-        .command("keyboard_open_keys", open_keys)
+        .command("open_keyboards", open_keyboards)
         .command("keyboard_shortcuts", |Empty {}| Ok(shortcuts::all()))
         .command("keyboard_app_names", app_names)
 }

@@ -217,7 +217,7 @@ settings-power-button-nothing = Ikke gjør noe
 
 settings-keyboard-sources = Inndatakilder
 settings-keyboard-sources-description = Den første brukes som standard. Bytt mellom dem mens du skriver.
-settings-keyboard-source-edit = Rediger i Keys
+settings-keyboard-source-edit = Rediger i Keyboards
 settings-keyboard-source-up = Flytt opp
 settings-keyboard-source-down = Flytt ned
 settings-keyboard-source-remove = Fjern
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Lag et tastaturoppsett
 settings-keyboard-own-layout-description = Ta utgangspunkt i et oppsett, og endre hva tastene skriver
 settings-keyboard-own-method = Lag en inndatametode
 settings-keyboard-own-method-description = Gjør det du skriver om til aksenter, andre skriftsystemer eller ord å velge mellom
-settings-keyboard-own-open = Åpne Keys
+settings-keyboard-own-open = Åpne Keyboards
 settings-keyboard-own-open-description = Rediger tastaturoppsettene og inndatametodene du har laget
 settings-keyboard-switch-source = Bytt inndatakilde
 settings-keyboard-add-source = Legg til en inndatakilde

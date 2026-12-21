@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Nu există niciun adaptor Bluetooth
 desktop-bluetooth-windows-import-failed = Dispozitivele Bluetooth din Windows nu au putut fi preluate
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Aplicația Keys nu este instalată
+desktop-keyboards-missing = Aplicația Keyboards nu este instalată
 desktop-dictation-not-web-address = Aceasta nu este o adresă web
 
 ## Keyboard shortcuts

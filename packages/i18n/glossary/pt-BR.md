@@ -25,7 +25,7 @@ Use Brazilian words and spelling: tela, arquivo, baixar, usuário, compartilhar,
 ## Names
 
 - Settings, Disks and Install Luft are Configurações, Discos and Instalar o Luft.
-- Names are masculine and take the article: “o Luft”, “do Rover”, “o Rover está aberto”. When a name could read as an ordinary word, add the kind of thing: “o app Keys”, “o app Draft”.
+- Names are masculine and take the article: “o Luft”, “do Rover”, “o Rover está aberto”. When a name could read as an ordinary word, add the kind of thing: “o app Keyboards”, “o app Draft”.
 
 ## Plurals
 

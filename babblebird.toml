@@ -85,8 +85,8 @@ name = "Terrarium"
 files = ["apps/system/terrarium/**/locales/{lang}/*.ftl"]
 
 [[areas]]
-name = "Keys"
-files = ["apps/system/keys/**/locales/{lang}/*.ftl"]
+name = "Keyboards"
+files = ["apps/system/keyboards/**/locales/{lang}/*.ftl"]
 
 [[areas]]
 name = "Rover"

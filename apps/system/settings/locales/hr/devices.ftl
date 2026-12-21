@@ -223,7 +223,7 @@ settings-power-button-nothing = Ne čini ništa
 
 settings-keyboard-sources = Izvori unosa
 settings-keyboard-sources-description = Prvi se koristi kao zadani. Između njih možete prebacivati dok tipkate.
-settings-keyboard-source-edit = Uredi u aplikaciji Keys
+settings-keyboard-source-edit = Uredi u aplikaciji Keyboards
 settings-keyboard-source-up = Pomakni gore
 settings-keyboard-source-down = Pomakni dolje
 settings-keyboard-source-remove = Ukloni
@@ -233,7 +233,7 @@ settings-keyboard-own-layout = Izradi raspored
 settings-keyboard-own-layout-description = Krenite od postojećeg rasporeda i promijenite što njegove tipke upisuju
 settings-keyboard-own-method = Izradi način unosa
 settings-keyboard-own-method-description = Pretvara ono što tipkate u naglaske, druga pisma ili riječi za odabir
-settings-keyboard-own-open = Otvori Keys
+settings-keyboard-own-open = Otvori Keyboards
 settings-keyboard-own-open-description = Uredite rasporede i načine unosa koje ste izradili
 settings-keyboard-switch-source = Promijeni izvor unosa
 settings-keyboard-add-source = Dodavanje izvora unosa

@@ -54,8 +54,8 @@ home-app-disks = Levyt
 home-app-disks-detail = Mittakaavassa näkyvät osiot, salaus, kuntotarkistukset ja USB-tikut levykuvista.
 home-app-barometer = Järjestelmän valvonta
 home-app-barometer-detail = Mitä kukin sovellus käyttää, sekä reaaliaikaiset kaaviot suorittimelle, muistille, grafiikalle ja verkolle.
-home-app-keys = Näppäimistöasettelut
-home-app-keys-detail = Piirrä oma näppäimistöasettelu tai syöttötapa ja kokeile sitä ennen tallentamista.
+home-app-keyboards = Näppäimistöasettelut
+home-app-keyboards-detail = Piirrä oma näppäimistöasettelu tai syöttötapa ja kokeile sitä ennen tallentamista.
 
 home-cloud-heading = Pilvesi tavallisina kansioina.
 home-cloud-text = Kirjaudu kerran sisään Asetuksissa, niin tiedostosi näkyvät Roverissa ja jokaisen sovelluksen Avaa-ikkunassa. Mitään ei ladata ennen kuin avaat sen, ja koneelle tallentamasi toimii ilman verkkoa.

@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = M’hemm l-ebda adapter tal-Bluetooth
 desktop-bluetooth-windows-import-failed = L-apparati Bluetooth ta’ Windows ma setgħux jinġiebu
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Keys mhux installat
+desktop-keyboards-missing = Keyboards mhux installat
 desktop-dictation-not-web-address = Dak mhuwiex indirizz tal-web
 
 ## Keyboard shortcuts

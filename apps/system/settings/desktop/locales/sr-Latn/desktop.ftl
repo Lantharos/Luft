@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Nema Bluetooth adaptera
 desktop-bluetooth-windows-import-failed = Bluetooth uređaji iz sistema Windows nisu preneti
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Aplikacija Keys nije instalirana
+desktop-keyboards-missing = Aplikacija Keyboards nije instalirana
 desktop-dictation-not-web-address = To nije veb adresa
 
 ## Keyboard shortcuts

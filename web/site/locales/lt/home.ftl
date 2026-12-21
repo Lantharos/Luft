@@ -56,8 +56,8 @@ home-app-disks = Diskai
 home-app-disks-detail = Masteliu rodomi skaidiniai, šifravimas, būklės patikros ir USB atmintukai iš disko atvaizdo.
 home-app-barometer = Sistemos monitorius
 home-app-barometer-detail = Ką naudoja kiekviena programa, su gyvais procesoriaus, atminties, grafikos ir tinklo grafikais.
-home-app-keys = Klaviatūros išdėstymai
-home-app-keys-detail = Nubraižykite savo klaviatūros išdėstymą ar įvesties būdą ir išbandykite prieš įrašydami.
+home-app-keyboards = Klaviatūros išdėstymai
+home-app-keyboards-detail = Nubraižykite savo klaviatūros išdėstymą ar įvesties būdą ir išbandykite prieš įrašydami.
 
 home-cloud-heading = Jūsų debesis – paprasti aplankai.
 home-cloud-text = Vieną kartą prisijunkite Nustatymuose, ir jūsų failai atsiras programoje Rover bei kiekvienos programos atidarymo lange. Niekas neatsisiunčiama, kol to neatidarote, o tai, ką laikote kompiuteryje, veikia ir neprisijungus.

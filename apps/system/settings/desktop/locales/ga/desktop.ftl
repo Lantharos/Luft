@@ -20,7 +20,7 @@ desktop-bluetooth-no-adapter = Níl cuibheoir Bluetooth ann
 desktop-bluetooth-windows-import-failed = Níor tugadh gléasanna Bluetooth Windows anall
 
 ## Keyboard and dictation
-desktop-keyboard-keys-missing = Níl Keys suiteáilte
+desktop-keyboards-missing = Níl Keyboards suiteáilte
 desktop-dictation-not-web-address = Ní seoladh gréasáin é sin
 
 ## Keyboard shortcuts

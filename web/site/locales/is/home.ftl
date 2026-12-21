@@ -52,8 +52,8 @@ home-app-disks = Drif
 home-app-disks-detail = Disksneiðar í réttum hlutföllum, dulritun, heilsufarsathuganir og USB-lyklar búnir til úr diskmynd.
 home-app-barometer = Kerfisvakt
 home-app-barometer-detail = Hvað hvert forrit notar, með lifandi gröfum fyrir örgjörva, minni, skjákort og net.
-home-app-keys = Lyklaborðsuppsetningar
-home-app-keys-detail = Teiknaðu þína eigin lyklaborðsuppsetningu eða innsláttaraðferð og prófaðu hana áður en þú vistar.
+home-app-keyboards = Lyklaborðsuppsetningar
+home-app-keyboards-detail = Teiknaðu þína eigin lyklaborðsuppsetningu eða innsláttaraðferð og prófaðu hana áður en þú vistar.
 
 home-cloud-heading = Skýið þitt, sem venjulegar möppur.
 home-cloud-text = Skráðu þig inn einu sinni í Stillingum og skrárnar þínar birtast í Rover og í Opna-glugga allra forrita. Ekkert er sótt fyrr en þú opnar það, og það sem þú geymir á tölvunni virkar án nettengingar.

@@ -217,7 +217,7 @@ settings-power-button-nothing = Gør intet
 
 settings-keyboard-sources = Inputkilder
 settings-keyboard-sources-description = Den første bruges som standard. Skift mellem dem, mens du skriver.
-settings-keyboard-source-edit = Rediger i Keys
+settings-keyboard-source-edit = Rediger i Keyboards
 settings-keyboard-source-up = Flyt op
 settings-keyboard-source-down = Flyt ned
 settings-keyboard-source-remove = Fjern
@@ -227,7 +227,7 @@ settings-keyboard-own-layout = Lav et layout
 settings-keyboard-own-layout-description = Tag udgangspunkt i et layout, og skift det, tasterne skriver
 settings-keyboard-own-method = Lav en inputmetode
 settings-keyboard-own-method-description = Gør det, du skriver, til accenter, andre skriftsystemer eller ord, du kan vælge imellem
-settings-keyboard-own-open = Åbn Keys
+settings-keyboard-own-open = Åbn Keyboards
 settings-keyboard-own-open-description = Rediger de layouts og inputmetoder, du har lavet
 settings-keyboard-switch-source = Skift inputkilde
 settings-keyboard-add-source = Tilføj en inputkilde

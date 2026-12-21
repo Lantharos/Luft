@@ -223,7 +223,7 @@ settings-power-button-nothing = Nu face nimic
 
 settings-keyboard-sources = Surse de introducere
 settings-keyboard-sources-description = Prima este folosită implicit. Puteți comuta între ele în timp ce tastați.
-settings-keyboard-source-edit = Editează în Keys
+settings-keyboard-source-edit = Editează în Keyboards
 settings-keyboard-source-up = Mută în sus
 settings-keyboard-source-down = Mută în jos
 settings-keyboard-source-remove = Elimină
@@ -233,7 +233,7 @@ settings-keyboard-own-layout = Creează un aranjament
 settings-keyboard-own-layout-description = Porniți de la un aranjament și schimbați ce scriu tastele lui
 settings-keyboard-own-method = Creează o metodă de introducere
 settings-keyboard-own-method-description = Transformați ce tastați în diacritice, alte alfabete sau cuvinte dintre care alegeți
-settings-keyboard-own-open = Deschide Keys
+settings-keyboard-own-open = Deschide Keyboards
 settings-keyboard-own-open-description = Editați aranjamentele și metodele de introducere create
 settings-keyboard-switch-source = Comută sursa de introducere
 settings-keyboard-add-source = Adăugați o sursă de introducere

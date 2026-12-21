@@ -18,7 +18,7 @@ People add keys and cards in Settings, or a key during [the first start](/start/
 
 ## Proving it's the key or card
 
-For a security key, the service first asks every plugged-in key, without a touch, whether it holds one of the person's credentials. On the one that does, it asks for the PIN, then for an assertion over 32 fresh random bytes with user presence and user verification required, and checks the signature itself against the public key kept from enrolment. libfido2 encrypts the PIN and the `hmac-secret` exchange between the computer and the key.
+For a security key, the service first asks every plugged-in key, without a touch, whether it holds one of the person's credentials. If the key has its own verification set up, the service tries that first. It asks for the key’s PIN when built-in verification is unavailable or blocked and the key has a PIN. It requires a signed assertion over 32 fresh random bytes with user presence and verification, and checks the signature against the public key kept from enrolment. libfido2 encrypts the PIN and the `hmac-secret` exchange between the computer and the key.
 
 For a card, the service looks for a certificate the person enrolled, logs in to the card with its PIN, has it sign 32 fresh random bytes with the key of that certificate, PKCS #1 v1.5 with SHA-256 for RSA and ECDSA over the SHA-256 digest for P-256 and P-384, and checks the signature against the enrolled certificate. A card that only replays an earlier answer can't pass.
 

@@ -58,23 +58,28 @@ fn active_displays() -> Vec<File> {
 struct Login {
     user: String,
     uid: u32,
-    password: Option<Secret>,
+    authenticator: Option<String>,
+    credential: Option<Secret>,
     lease: Option<File>,
     displays: Vec<File>,
 }
 
 impl Login {
     fn open(&mut self) -> io::Result<()> {
-        let password = self.password.take().ok_or(io::ErrorKind::InvalidInput)?;
+        let credential = self.credential.take().ok_or(io::ErrorKind::InvalidInput)?;
         let lease = File::create(format!("/run/trustd/login-{}", self.uid))?;
         lease.lock_shared()?;
-        let mut child = helper("login")
+        let mut command = helper("login");
+        if let Some(id) = &self.authenticator {
+            command.arg("--authenticator").arg(id);
+        }
+        let mut child = command
             .arg("--")
             .arg(&self.user)
             .stdin(Stdio::piped())
             .spawn()?;
-        let written = child.stdin.take().unwrap().write_all(password.expose());
-        drop(password);
+        let written = child.stdin.take().unwrap().write_all(credential.expose());
+        drop(credential);
         let status = child.wait()?;
         written?;
         if !status.success() {
@@ -142,10 +147,15 @@ pub(super) fn remember(handle: &Handle) -> c_int {
     {
         return PAM_SERVICE_ERR;
     }
+    let (authenticator, credential) = match handle.verified_token() {
+        Some(token) => (Some(token.id), token.secret),
+        None => (None, password),
+    };
     let login = Box::into_raw(Box::new(Login {
         user,
         uid: entry.pw_uid,
-        password: Some(password),
+        authenticator,
+        credential: Some(credential),
         lease: None,
         displays: active_displays(),
     }));

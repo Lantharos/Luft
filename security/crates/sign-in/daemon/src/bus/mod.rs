@@ -1,5 +1,6 @@
 mod enroll;
 mod error;
+mod storage;
 
 use std::sync::Arc;
 
@@ -102,6 +103,33 @@ fn listed(person: &Person, rules: &Rules) -> (Vec<EnrolledKey>, Vec<Enrolled>) {
     )
 }
 
+async fn save_device(
+    uid: u32,
+    id: &str,
+    secret: Option<&luft_keyring_wire::Secret>,
+    save: impl FnOnce(&mut Person) + Send + 'static,
+) -> Result<Person, Error> {
+    let Some(secret) = secret.filter(|_| ways::private_homes()) else {
+        return Ok(Store::system().change(uid, save)?);
+    };
+    let id = id.to_owned();
+    let secret = secret.clone();
+    blocking(move || {
+        Ok(storage::change(uid, &id, Some(secret.expose()), || {
+            Store::system().change(uid, |person| {
+                person.unlocks_storage.push(id.clone());
+                save(person);
+            })
+        })?)
+    })
+    .await
+}
+
+async fn revoke_storage(uid: u32, id: &str) -> Result<(), Error> {
+    let id = id.to_owned();
+    blocking(move || Ok(storage::change(uid, &id, None, || Ok(()))?)).await
+}
+
 impl SignIn {
     async fn add_key(
         &self,
@@ -126,12 +154,23 @@ impl SignIn {
         })
         .await?;
         let id = enrolled.record.id.clone();
-        let person = Store::system().change(uid, |person| {
+        let old = enrolled.replaces.clone();
+        if let Some(previous) = &old
+            && Store::system()
+                .person(uid)?
+                .unlocks_storage
+                .contains(previous)
+        {
+            revoke_storage(uid, previous).await?;
+        }
+        let person = save_device(uid, &id, enrolled.secret.as_ref(), move |person| {
             person
-                .keys
-                .retain(|key| Some(&key.id) != enrolled.replaces.as_ref());
+                .unlocks_storage
+                .retain(|key| Some(key) != old.as_ref());
+            person.keys.retain(|key| Some(&key.id) != old.as_ref());
             person.keys.push(enrolled.record);
-        })?;
+        })
+        .await?;
         if let Some(replaced) = &enrolled.replaces {
             self.watches
                 .key_changed(uid, replaced, connection, &self.idle);
@@ -157,12 +196,22 @@ impl SignIn {
         &self,
         connection: &Connection,
         header: &Header<'_>,
+        id: &str,
         remove: impl FnOnce(&mut Person),
     ) -> Result<(), Error> {
         let (uid, name) = caller(connection, header).await?;
         let _changing = self.changing.lock().await;
         let fingerprint = ways::has_fingerprints(&name);
+        if Store::system()
+            .person(uid)?
+            .unlocks_storage
+            .iter()
+            .any(|key| key == id)
+        {
+            revoke_storage(uid, id).await?;
+        }
         Store::system().change(uid, |person| {
+            person.unlocks_storage.retain(|key| key != id);
             remove(person);
             if !Ways::of(person, fingerprint).has_another() {
                 person.password = true;
@@ -179,10 +228,11 @@ impl SignIn {
     /// lock screens to open on the right one.
     async fn ways(&self, uid: u32) -> Result<Vec<String>, Error> {
         let _activity = self.idle.hold();
-        if ways::locked(uid) {
-            return Ok(vec![ways::PASSWORD.to_owned()]);
-        }
         let person = Store::system().person(uid)?;
+        if ways::locked(uid) {
+            let login = Rules::signing_in().login(&person, true);
+            return Ok(Ways::of(&login, false).names());
+        }
         let fingerprint = ways::user_name(uid).is_some_and(|name| ways::has_fingerprints(&name));
         Ok(Rules::signing_in().ways(&person, fingerprint).names())
     }
@@ -276,7 +326,7 @@ impl SignIn {
         let _activity = self.idle.hold();
         authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
-        self.remove(connection, &header, |person| {
+        self.remove(connection, &header, &id, |person| {
             person.keys.retain(|key| key.id != id)
         })
         .await?;
@@ -341,7 +391,10 @@ impl SignIn {
             return Err(Error::managed());
         }
         let id = enrolled.record.id.clone();
-        let person = Store::system().change(uid, |person| person.cards.push(enrolled.record))?;
+        let person = save_device(uid, &id, enrolled.secret.as_ref(), move |person| {
+            person.cards.push(enrolled.record);
+        })
+        .await?;
         if let Some(secret) = enrolled.secret {
             keyring::key_added(uid, &id, secret.expose(), person.enrolled());
         }
@@ -359,7 +412,7 @@ impl SignIn {
         let _activity = self.idle.hold();
         authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
-        self.remove(connection, &header, |person| {
+        self.remove(connection, &header, &id, |person| {
             person.cards.retain(|card| card.id != id)
         })
         .await?;

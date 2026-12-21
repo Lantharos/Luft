@@ -82,7 +82,7 @@ pub fn verify(
         Ok(person) => person,
         Err(error) => return Reply::Refused(Problem::Failed(error.to_string())),
     };
-    let cards = rules.usable(&person).cards;
+    let cards = rules.login(&person, crate::ways::locked(uid)).cards;
     if cards.is_empty() {
         return Reply::Refused(Problem::NothingEnrolled);
     }

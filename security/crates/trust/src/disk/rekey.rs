@@ -165,6 +165,7 @@ mod tests {
             tpm2_pcrs: Vec::new(),
             filesystem: String::new(),
             account: String::new(),
+            device: String::new(),
             key: String::new(),
         }
     }

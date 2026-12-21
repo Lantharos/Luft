@@ -103,14 +103,27 @@ pub fn cancellable<T>(conversation: &Conversation, device: &Device, wait: impl F
     })
 }
 
-fn pin(conversation: &mut Conversation, device: &Device) -> Result<Option<String>, Reply> {
-    if device.verifies_by_itself() && !device.has_pin() {
-        return Ok(None);
+fn authenticate(
+    conversation: &mut Conversation,
+    plugged: &Plugged,
+    salt: Option<&[u8; 32]>,
+) -> Result<Assertion, Reply> {
+    if plugged.device.verifies_by_itself() {
+        match touch(conversation, plugged, None, salt) {
+            Err(Reply::Refused(Problem::WrongPin { .. } | Problem::Blocked))
+                if plugged.device.has_pin() => {}
+            result => return result,
+        }
     }
-    conversation
+    let pin = conversation
         .ask(Question::KeyPin)
-        .map(|pin| Some(String::from_utf8_lossy(pin.expose()).into_owned()))
-        .map_err(|_| Reply::Refused(Problem::TimedOut))
+        .map_err(|_| Reply::Refused(Problem::TimedOut))?;
+    if pin.expose().is_empty() && salt.is_none() {
+        return Err(Reply::Skipped);
+    }
+    let pin = std::str::from_utf8(pin.expose())
+        .map_err(|_| Reply::Refused(Problem::WrongPin { tries_left: None }))?;
+    touch(conversation, plugged, Some(pin), salt)
 }
 
 /// Asks for the touch and has the key sign a fresh challenge, deriving
@@ -155,18 +168,12 @@ pub fn verify(
         Ok(person) => person,
         Err(error) => return Reply::Refused(Problem::Failed(error.to_string())),
     };
-    let keys = rules.usable(&person).keys;
+    let keys = rules.login(&person, crate::ways::locked(uid)).keys;
     if keys.is_empty() {
         return Reply::Refused(Problem::NothingEnrolled);
     }
     let attempt = find(conversation, &keys, true).and_then(|plugged| {
-        let pin = pin(conversation, &plugged.device)?;
-        let assertion = touch(
-            conversation,
-            &plugged,
-            pin.as_deref(),
-            Some(&plugged.key.salt()),
-        )?;
+        let assertion = authenticate(conversation, &plugged, Some(&plugged.key.salt()))?;
         Ok((plugged, assertion))
     });
     match attempt {
@@ -186,13 +193,8 @@ pub fn verify(
 /// secret that unlocks the keyring. Without `wait`, only a key plugged in
 /// already counts. An empty PIN skips to the next way.
 pub fn confirm(conversation: &mut Conversation, keys: &[SecurityKey], wait: bool) -> Reply {
-    let attempt = find(conversation, keys, wait).and_then(|plugged| {
-        let pin = pin(conversation, &plugged.device)?;
-        if pin.as_deref() == Some("") {
-            return Err(Reply::Skipped);
-        }
-        touch(conversation, &plugged, pin.as_deref(), None)
-    });
+    let attempt = find(conversation, keys, wait)
+        .and_then(|plugged| authenticate(conversation, &plugged, None));
     match attempt {
         Ok(_) => Reply::Verified(None),
         Err(reply) => reply,

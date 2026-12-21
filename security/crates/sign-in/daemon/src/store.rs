@@ -78,6 +78,8 @@ pub struct Person {
     pub keys: Vec<SecurityKey>,
     #[serde(default)]
     pub cards: Vec<SmartCard>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unlocks_storage: Vec<String>,
 }
 
 fn yes() -> bool {
@@ -90,6 +92,7 @@ impl Default for Person {
             password: true,
             keys: Vec::new(),
             cards: Vec::new(),
+            unlocks_storage: Vec::new(),
         }
     }
 }

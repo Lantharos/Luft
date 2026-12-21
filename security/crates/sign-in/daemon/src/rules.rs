@@ -100,6 +100,7 @@ impl Rules {
     /// allows it at all.
     pub fn usable(&self, person: &Person) -> Person {
         Person {
+            unlocks_storage: person.unlocks_storage.clone(),
             password: (person.password || !self.policy.password_off)
                 && self.allows(SignInWay::Password),
             keys: person
@@ -115,6 +116,20 @@ impl Rules {
                 .cloned()
                 .collect(),
         }
+    }
+
+    pub fn login(&self, person: &Person, locked: bool) -> Person {
+        let mut usable = self.usable(person);
+        if locked {
+            usable
+                .keys
+                .retain(|key| person.unlocks_storage.contains(&key.id));
+            usable
+                .cards
+                .retain(|card| person.unlocks_storage.contains(&card.id));
+            usable.password = self.allows(SignInWay::Password);
+        }
+        usable
     }
 
     pub fn ways(&self, person: &Person, fingerprint: bool) -> Ways {

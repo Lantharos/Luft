@@ -118,6 +118,23 @@ umount /var/lib/luft/system-packages
 umount /var/cache/luft/system-packages
 umount /run/trustd/machine
 cryptsetup close luft-machine
+device=123456781234567812345678
+open_device() {
+    printf %s "$1" | trustctl encryption login --authenticator "$device" -- owner
+}
+if open_device 11111111111111111111111111111111; then exit 1; fi
+[[ ! -e /dev/mapper/luft-machine ]]
+open_device 01234567890123456789012345678901
+grep -qx private /var/home/owner/document
+password-test revoke
+trustctl encryption logout 1000
+umount /var/lib/luft/system-packages
+umount /var/cache/luft/system-packages
+umount /run/trustd/machine
+cryptsetup close luft-machine
+if open_device 01234567890123456789012345678901; then exit 1; fi
+[[ ! -e /dev/mapper/luft-machine ]]
+echo 'Authenticator enrollment and revocation verified'
 echo 'Migration verified'
 sleep 0.2
 echo b >/proc/sysrq-trigger

@@ -1,0 +1,171 @@
+use std::fs::{self, File};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result, ensure};
+use hkdf::Hkdf;
+use sha2::Sha256;
+
+use super::{Account, device, home, layout};
+use crate::disk::unlock::account;
+use crate::paths;
+use crate::system::secrets::secret::Secret;
+
+use account::ENROLLMENT;
+const ID_SIZE: usize = 24;
+const KEY_SIZE: usize = 32;
+
+fn authority(root: &Path) -> PathBuf {
+    root.join(".enrollment")
+}
+
+pub(super) fn prepare(root: &Path, user: &Account, password: &Secret) -> Result<()> {
+    let path = authority(root);
+    if !path.try_exists()? {
+        let mut random = vec![0; KEY_SIZE];
+        getrandom::fill(&mut random).context("Could not generate an enrollment key")?;
+        let key = Secret::new(random);
+        paths::write_private(&path, key.bytes())?;
+        File::open(root)?.sync_all()?;
+    }
+    let key = Secret::new(fs::read(path)?);
+    account::attach(&user.image(), &user.id, ENROLLMENT, password, &key)?;
+    account::attach(&device()?, &user.id, ENROLLMENT, password, &key)
+}
+
+fn read_key(input: &mut impl Read) -> Result<Secret> {
+    let mut data = vec![0; KEY_SIZE];
+    input.read_exact(&mut data)?;
+    Ok(Secret::new(data))
+}
+
+pub(super) fn derive(account: &str, id: &str, material: &Secret) -> Result<Secret> {
+    check_id(id)?;
+    ensure!(
+        material.bytes().len() == KEY_SIZE,
+        "Invalid authenticator secret"
+    );
+    let mut key = vec![0; KEY_SIZE];
+    let info = format!("com.lantharos.Luft/disk-unlock/{id}");
+    Hkdf::<Sha256>::new(Some(account.as_bytes()), material.bytes())
+        .expand(info.as_bytes(), &mut key)
+        .expect("32 bytes fits HKDF-SHA256");
+    Ok(Secret::new(key))
+}
+
+fn check_id(id: &str) -> Result<()> {
+    ensure!(
+        id.len() == ID_SIZE && id.bytes().all(|b| b.is_ascii_hexdigit()),
+        "Invalid authenticator"
+    );
+    Ok(())
+}
+
+pub fn login(user: &str, id: &str) -> Result<()> {
+    let material = read_key(&mut std::io::stdin().lock())?;
+    super::open_with(user, id, &material)
+}
+
+fn pending(root: &Path) -> PathBuf {
+    root.join(".device-change")
+}
+
+fn complete(root: &Path) -> Result<()> {
+    fs::remove_file(pending(root))?;
+    File::open(root)?.sync_all()?;
+    Ok(())
+}
+
+#[derive(serde::Deserialize)]
+struct Credentials {
+    #[serde(default)]
+    unlocks_storage: Vec<String>,
+}
+
+fn committed(uid: u32, id: &str) -> Result<bool> {
+    let path = PathBuf::from(format!("/var/lib/luft-sign-in/users/{uid}.json"));
+    if !path.try_exists()? {
+        return Ok(false);
+    }
+    let record: Credentials = serde_json::from_slice(&fs::read(path)?)?;
+    Ok(record.unlocks_storage.iter().any(|device| device == id))
+}
+
+pub(super) fn reconcile(user: &Account, root: &Path, factor: &str) -> Result<()> {
+    if !pending(root).try_exists()? {
+        return Ok(());
+    }
+    let change = Secret::new(fs::read(pending(root))?);
+    let (bytes, key) = change
+        .bytes()
+        .split_at_checked(ID_SIZE)
+        .context("Missing device identifier")?;
+    let id = std::str::from_utf8(bytes)?;
+    check_id(id)?;
+    if key.is_empty() {
+        account::detach(&device()?, &user.id, id)?;
+        account::detach(&user.image(), &user.id, id)?;
+    } else {
+        ensure!(key.len() == KEY_SIZE, "Invalid pending enrollment");
+        if committed(user.uid, id)? {
+            return complete(root);
+        }
+        let key = Secret::new(key.to_vec());
+        account::cancel(&device()?, &user.id, id, &key)?;
+        account::cancel(&user.image(), &user.id, id, &key)?;
+    }
+    complete(root)?;
+    ensure!(id != factor, "Device enrollment was cancelled");
+    Ok(())
+}
+
+pub(super) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()> {
+    let mut bytes = [0; ID_SIZE];
+    input.read_exact(&mut bytes)?;
+    let id = std::str::from_utf8(&bytes)?;
+    check_id(id)?;
+    let material = enroll.then(|| read_key(input)).transpose()?;
+    let _lock = layout::claim()?;
+    let user = Account::read(uid)?;
+    ensure!(user.active()?, "Sign in before changing devices");
+    ensure!(
+        !user.changing().try_exists()?,
+        "Finish changing the password"
+    );
+    let mount = home::home(&user.id).0;
+    let root = Path::new(&mount);
+    reconcile(&user, root, "")?;
+    let machine = device()?;
+    let image = user.image();
+    let mut output = std::io::stdout().lock();
+    if let Some(material) = material {
+        ensure!(!committed(uid, id)?, "Device already enrolled");
+        let admin = Secret::new(fs::read(authority(root))?);
+        ensure!(admin.bytes().len() == KEY_SIZE, "Missing enrollment key");
+        let key = derive(&user.id, id, &material)?;
+        let record = Secret::new([id.as_bytes(), key.bytes()].concat());
+        paths::write_private(&pending(root), record.bytes())?;
+        File::open(root)?.sync_all()?;
+        let mut stage = || -> Result<()> {
+            account::attach(&image, &user.id, id, &admin, &key)?;
+            account::attach(&machine, &user.id, id, &admin, &key)?;
+            output.write_all(b"R")?;
+            output.flush()?;
+            let mut answer = [0];
+            input.read_exact(&mut answer)?;
+            ensure!(answer == *b"Y", "Enrollment cancelled");
+            Ok(())
+        };
+        if let Err(error) = stage() {
+            reconcile(&user, root, "")?;
+            return Err(error);
+        }
+        complete(root)?;
+    } else {
+        paths::write_private(&pending(root), id.as_bytes())?;
+        File::open(root)?.sync_all()?;
+        reconcile(&user, root, "")?;
+    }
+    output.write_all(b"D")?;
+    Ok(())
+}

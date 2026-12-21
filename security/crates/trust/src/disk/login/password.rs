@@ -16,7 +16,7 @@ struct Pending {
 }
 
 impl Account {
-    fn changing(&self) -> PathBuf {
+    pub(super) fn changing(&self) -> PathBuf {
         Path::new(PRIVATE).join(format!("{}.changing", self.id))
     }
 
@@ -77,13 +77,22 @@ fn confirm() -> Result<bool> {
 
 pub fn serve() -> Result<()> {
     let mut input = std::io::stdin().lock();
+    let mut operation = [0];
+    input.read_exact(&mut operation)?;
     let uid = number(&mut input)?;
+    match operation[0] {
+        b'A' | b'R' => return super::devices::change(uid, operation[0] == b'A', &mut input),
+        b'P' => (),
+        _ => anyhow::bail!("Unexpected credential operation"),
+    }
     let current = secret(&mut input)?;
     let new = secret(&mut input)?;
     drop(input);
     let _lock = layout::claim()?;
     let user = Account::read(uid)?;
     ensure!(user.active()?, "Sign in before changing the password");
+    let mount = super::home::home(&user.id).0;
+    super::devices::reconcile(&user, Path::new(&mount), "")?;
     reconcile(&user, &current)?;
     let partition = device()?;
     let image = user.image();

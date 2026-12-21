@@ -65,16 +65,28 @@ pub fn create(
     result
 }
 
+#[derive(Clone, Copy)]
+pub(super) struct Credential<'a> {
+    pub factor: &'a str,
+    pub key: &'a Secret,
+}
+
 fn mount(
     device: &Path,
     account_id: &str,
     mapping: &str,
     target: &str,
-    password: &Secret,
+    credential: Credential<'_>,
 ) -> Result<()> {
     ensure!(blocks::mount_at(target).is_none(), "Volume already mounted");
     paths::ensure_private(target)?;
-    account::open(device, account_id, mapping, password)?;
+    account::unlock(
+        device,
+        account_id,
+        mapping,
+        credential.factor,
+        credential.key,
+    )?;
     let mounted = Tool::new("mount")
         .args(["-t", "btrfs", "-o", "nosuid,nodev"])
         .arg(format!("/dev/mapper/{mapping}"))
@@ -101,7 +113,7 @@ fn open_image(
     id: &str,
     mapping: &str,
     target: &str,
-    password: &Secret,
+    credential: Credential<'_>,
 ) -> Result<()> {
     let directory = image
         .parent()
@@ -117,19 +129,27 @@ fn open_image(
             && file.mode() & 0o077 == 0,
         "Expected a private home image"
     );
-    mount(image, id, mapping, target, password)
+    mount(image, id, mapping, target, credential)
 }
 
 pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let _lock = super::layout::claim()?;
-    with_home(device, id, password, |_| Ok(()))
+    with_home(
+        device,
+        id,
+        Credential {
+            factor: "",
+            key: password,
+        },
+        |_| Ok(()),
+    )
 }
 
 pub(super) fn with_home(
     device: &Path,
     id: &str,
-    password: &Secret,
+    credential: Credential<'_>,
     publish: impl FnOnce(&str) -> Result<()>,
 ) -> Result<()> {
     let existing = blocks::mount_at(STATE);
@@ -142,11 +162,11 @@ pub(super) fn with_home(
             "Different machine volume already mounted"
         );
     } else {
-        mount(device, id, MACHINE, STATE, password)?;
+        mount(device, id, MACHINE, STATE, credential)?;
     }
     let (target, mapping) = home(id);
     let image = Path::new(STATE).join("homes").join(format!("{id}.home"));
-    let opened = open_image(&image, id, &mapping, &target, password).and_then(|()| {
+    let opened = open_image(&image, id, &mapping, &target, credential).and_then(|()| {
         let result = publish(&target);
         if result.is_err() {
             close(&target, &mapping)?;

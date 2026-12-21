@@ -68,6 +68,18 @@ impl Handle {
         })
     }
 
+    pub fn verified_token(&self) -> Option<Token> {
+        let mut data = ptr::null();
+        if !self.has_data(super::VERIFIED)
+            || unsafe { pam_get_data(self.0, TOKEN_STASH.as_ptr(), &raw mut data) } != PAM_SUCCESS
+            || data.is_null()
+        {
+            return None;
+        }
+        let stash = unsafe { &*data.cast::<TokenStash>() };
+        Token::decode(unsafe { std::slice::from_raw_parts(stash.bytes, stash.length) })
+    }
+
     pub fn has_data(&self, name: &CStr) -> bool {
         let mut data = ptr::null();
         unsafe {

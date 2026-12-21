@@ -141,7 +141,11 @@ enum EncryptionAction {
         import: bool,
     },
     /// Unlock the authenticated account before its desktop starts
-    Login { user: String },
+    Login {
+        user: String,
+        #[arg(long)]
+        authenticator: Option<String>,
+    },
     /// Lock a home when the user manager and the last login have stopped
     Logout { uid: u32 },
     /// Open machine storage and a private home with one account password on stdin
@@ -359,7 +363,13 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             let keys = ask::piped(3)?;
             disk::login::register(&user, &account, import, &keys[0], &keys[1], &keys[2])
         }
-        EncryptionAction::Login { user } => disk::login::open(&user, &ask::piped(1)?[0]),
+        EncryptionAction::Login {
+            user,
+            authenticator,
+        } => match authenticator {
+            Some(id) => disk::login::devices::login(&user, &id),
+            None => disk::login::open(&user, &ask::piped(1)?[0]),
+        },
         EncryptionAction::Logout { uid } => disk::login::close(uid),
         EncryptionAction::OpenSession { device, account } => {
             disk::home::open_session(&device, &account, &ask::piped(1)?[0])

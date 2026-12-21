@@ -35,9 +35,17 @@ For an offline conversion, `--import` stages the old home from the machine volum
 
 On a provisioned system, `/sysroot/luft-accounts` contains a record for each local UID. These records are public. The adjacent partition on the same disk holds the encrypted machine volume. After unlocking it, trustd checks the name, UID, primary group and home UUID against the private registration before attaching the home at `/var/home/<name>`. The mount point must be empty.
 
-The greeter uses the regular greetd conversation. The storage step in `pam_luft_sign_in` keeps the password on that PAM handle until the account checks have passed. When PAM opens the session, it passes the password through a pipe to trustctl, which opens both volumes before the user manager starts. Luft Keyring receives its own grant through the usual PAM step. The sign-in service offers the password while the home is locked. A screen lock leaves the home open, so the usual fingerprint and device choices remain available.
+The greeter uses the regular greetd conversation. The storage step in `pam_luft_sign_in` keeps the password on that PAM handle until the account checks have passed. When PAM opens the session, it passes the password through a pipe to trustctl, which opens both volumes before the user manager starts. Luft Keyring receives its own grant through the usual PAM step. While the home is locked, the greeter offers the password and enrolled keys or cards that can open storage. A screen lock leaves the home open, so the usual fingerprint and device choices remain available.
 
 Each login holds a shared file lock. Closing the last session releases the home once the user runtime directory is gone. A user manager that lingers can keep the home mounted. The shared machine volume and [system packages](/inside/system/system-packages/) stay available until shutdown.
+
+### Enrolling a security key or smart card
+
+A [security key or smart card](/inside/security/sign-in/) that returns a verified 32-byte secret can open both volumes. After checking the signature, the sign-in service sends the secret through a root-only socket. Trustd derives a separate disk key using HKDF-SHA256 with the home UUID and credential ID. The keyring receives its usual secret. A fingerprint match reported by fprintd alone cannot open either volume.
+
+Registration creates a random enrollment key in the encrypted home, outside the directory the user can access. Trustd uses it to add and test the two device slots during an active session. It records an unfinished change in that same private area until the sign-in service has saved the device record. After interruption, trustd checks the saved record and removes incomplete slots before publishing the home. Removing a device retires its machine slot first, then its home slot. The password stays available.
+
+Each account uses two slots on the shared volume plus one for each enrolled storage device. Trustd reserves a slot for changing a password. A full header can limit the number of accounts and devices.
 
 ### Changing the password
 

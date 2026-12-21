@@ -15,6 +15,7 @@ from cryptography.hazmat.primitives import hashes, padding, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
+UV_MODE = os.getenv("LUFT_TEST_KEY_UV")
 STATE = sys.argv[1] if len(sys.argv) > 1 else "/var/lib/sign-in-check/key.json"
 MODEL = "/var/lib/sign-in-check/model.json"
 UHID_CREATE2, UHID_OUTPUT, UHID_INPUT2 = 11, 6, 12
@@ -137,7 +138,8 @@ class Key:
 
     def info(self, _):
         return OK, {1: ["FIDO_2_0"], 2: ["hmac-secret"], 3: model()[0],
-                    4: {"rk": False, "up": True, "plat": False, "clientPin": self.state["pin"] is not None},
+                    4: {"rk": False, "up": True, "plat": False, "clientPin": self.state["pin"] is not None,
+                        **({"uv": True} if UV_MODE else {})},
                     5: 1200, 6: [1]}
 
     def client_pin(self, request):
@@ -202,6 +204,10 @@ class Key:
         verified = 6 in request
         if verified and hmac(self.token, request[2], "sha256").digest()[:16] != request[6]:
             return PIN_AUTH_INVALID, None
+        if UV_MODE and request.get(5, {}).get("uv"):
+            if UV_MODE == "blocked":
+                return 0x3c, None
+            verified = True
         present = request.get(5, {}).get("up", True)
         flags = (UP if present else 0) | (UV if verified else 0)
         extensions = {}

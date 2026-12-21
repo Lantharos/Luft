@@ -24,6 +24,7 @@ if grep -qw luft.monument /proc/cmdline; then
     for module in virtio_dma_buf virtio_gpu virtio_input qemu_fw_cfg; do insmod "/$module.ko"; done
     chroot /target /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas
 fi
+if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then insmod /uhid.ko; fi
 cd /target
 mount --bind usr usr
 mount -o remount,bind,ro usr

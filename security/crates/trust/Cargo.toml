@@ -14,6 +14,7 @@ base64.workspace = true
 chacha20poly1305 = { workspace = true, features = ["default"] }
 clap.workspace = true
 getrandom.workspace = true
+hkdf.workspace = true
 libc.workspace = true
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true

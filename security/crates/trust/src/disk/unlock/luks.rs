@@ -57,6 +57,8 @@ pub struct Token {
     pub filesystem: String,
     #[serde(default, rename = "luft-account")]
     pub account: String,
+    #[serde(default, rename = "luft-device")]
+    pub device: String,
     #[serde(default)]
     pub key: String,
 }

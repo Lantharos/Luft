@@ -2,7 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 : "${KERNEL:?Set KERNEL to the VM kernel matching the installed modules}"
-work=${LUFT_SESSION_VM:-"$HOME/.cache/luft-agents/scratch/luft-login-vm"}
+variant=luft-login-vm
+if [[ ${AUTHENTICATOR:-0} == 1 ]]; then
+    [[ ${GRAPHICAL:-0} == 0 ]]
+    variant=luft-login-key-vm
+fi
+work=${LUFT_SESSION_VM:-"$HOME/.cache/luft-agents/scratch/$variant"}
 mkdir -p "$work"
 work=$(realpath "$work")
 image=${LUFT_VM_CHECK_IMAGE:-localhost/luft:45}
@@ -41,6 +46,15 @@ if [[ ${GRAPHICAL:-0} == 1 ]]; then
         xz -dc "$(modinfo -n "$module")" > "$root/$module.ko"
     done
 fi
+if [[ ${AUTHENTICATOR:-0} == 1 ]]; then
+    guest=security/vm/sign-in/guest
+    mkdir -p "$usr/libexec/login-key"
+    install -m755 "$guest/authenticator.py" "$usr/libexec/login-key/"
+    sed 's/subject.user === "luft"/subject.user === "owner"/' "$guest/49-sign-in-check.rules" > "$usr/libexec/login-key/49-sign-in-check.rules"
+    lib=$(python3 -c 'import cryptography, pathlib; print(pathlib.Path(cryptography.__file__).parent.parent)')
+    cp -a "$lib/cryptography" "$lib"/_cffi_backend.*.so "$usr/libexec/login-key/"
+    xz -dc "$(modinfo -n uhid)" > "$root/uhid.ko"
+fi
 for tool in bash chroot cp mount grep insmod mkfs.ext4 sfdisk tar mkdir ln switch_root; do
     cp -L "$(command -v "$tool")" "$root/bin/$tool"
 done
@@ -68,6 +82,21 @@ if [[ ${GRAPHICAL:-0} == 1 ]]; then
         -fw_cfg "name=opt/luft/readback,file=$work/readback" \
         -device virtio-serial -chardev "pipe,id=display,path=$work/display" \
         -device virtserialport,chardev=display,name=luft.display
+    exit
+fi
+if [[ ${AUTHENTICATOR:-0} == 1 ]]; then
+    base="$APPEND"
+    APPEND="$base luft.enroll-key"
+    os/vm/qemu.sh -no-reboot
+    grep -aF 'Security key enrolled' "$work/serial.log" || { tail -35 "$work/serial.log"; exit 1; }
+    cp "$work/serial.log" "$work/enroll.log"
+    unset DRIVES
+    APPEND="${base% install} luft.use-key"
+    for mode in pin verify block; do
+        APPEND="$APPEND luft.$mode-key" os/vm/qemu.sh -no-reboot
+        cp "$work/serial.log" "$work/$mode.log"
+        grep -aF 'Luft sign-in verified' "$work/serial.log" || { tail -36 "$work/serial.log"; exit 1; }
+    done
     exit
 fi
 os/vm/qemu.sh -no-reboot

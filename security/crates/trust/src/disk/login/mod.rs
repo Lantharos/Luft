@@ -1,3 +1,4 @@
+pub mod devices;
 mod packages;
 mod registration;
 pub use registration::register;
@@ -140,6 +141,10 @@ impl Account {
 }
 
 pub fn open(user: &str, password: &Secret) -> Result<()> {
+    open_with(user, "", password)
+}
+
+fn open_with(user: &str, factor: &str, material: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
     let account = Account::read(local(user)?.0)?;
     ensure!(account.user == user, "Different login name");
@@ -147,12 +152,23 @@ pub fn open(user: &str, password: &Secret) -> Result<()> {
         return Ok(());
     }
     ensure!(
-        !password.is_empty(),
-        "A password is required to unlock your home"
+        !material.is_empty(),
+        "A credential is required to unlock your home"
     );
-    home::with_home(&device()?, &account.id, password, |mount| {
+    let derived;
+    let key = if factor.is_empty() {
+        material
+    } else {
+        derived = devices::derive(&account.id, factor, material)?;
+        &derived
+    };
+    let credential = home::Credential { factor, key };
+    home::with_home(&device()?, &account.id, credential, |mount| {
         account.verify()?;
-        password::reconcile(&account, password)?;
+        devices::reconcile(&account, Path::new(mount), factor)?;
+        if factor.is_empty() {
+            password::reconcile(&account, key)?;
+        }
         account.publish(mount)?;
         if let Err(error) = packages::attach_storage() {
             Tool::new("umount").arg(account.target()).status()?;

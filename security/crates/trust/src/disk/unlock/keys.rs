@@ -116,24 +116,36 @@ pub fn unlock_key(device: &Path, header: Option<&Path>, typed: &Secret) -> Resul
 }
 
 pub fn add_keyslot(device: &Path, unlock: &Secret, new: &Secret, header: &Header) -> Result<u32> {
+    add_from(device, unlock, new, header, None)
+}
+
+pub(super) fn add_from(
+    device: &Path,
+    unlock: &Secret,
+    new: &Secret,
+    header: &Header,
+    current: Option<u32>,
+) -> Result<u32> {
     let slot = header.free_slot()?;
     let scratch = Scratch::empty()?;
     let new_key = scratch.write("new-key", new)?;
-    Tool::new("cryptsetup")
-        .args([
-            "luksAddKey",
-            "--batch-mode",
-            "--pbkdf",
-            "argon2id",
-            "--key-file",
-            "-",
-            "--new-key-slot",
-        ])
-        .arg(slot.to_string())
-        .arg(device)
-        .arg(&new_key)
-        .input(unlock)
-        .status()?;
+    let mut tool = Tool::new("cryptsetup").arg("luksAddKey");
+    if let Some(current) = current {
+        tool = tool.arg("--key-slot").arg(current.to_string());
+    }
+    tool.args([
+        "--batch-mode",
+        "--pbkdf",
+        "argon2id",
+        "--key-file",
+        "-",
+        "--new-key-slot",
+    ])
+    .arg(slot.to_string())
+    .arg(device)
+    .arg(&new_key)
+    .input(unlock)
+    .status()?;
     Ok(slot)
 }
 

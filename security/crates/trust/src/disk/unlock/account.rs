@@ -9,6 +9,7 @@ use crate::system::host::uuid;
 use crate::system::secrets::secret::Secret;
 
 pub const TOKEN: &str = "luft-account";
+pub const ENROLLMENT: &str = "enrollment";
 
 fn header(device: &Path, account: &str) -> Result<luks::Header> {
     ensure!(uuid::is_uuid(account), "Invalid account identifier");
@@ -27,10 +28,13 @@ struct Enrollment {
 
 impl Enrollment {
     fn read(header: &luks::Header, account: &str) -> Result<Self> {
-        let mut tokens = header
-            .tokens
-            .iter()
-            .filter(|(_, token)| token.kind == TOKEN && token.account == account);
+        Self::for_factor(header, account, "")
+    }
+
+    fn for_factor(header: &luks::Header, account: &str, factor: &str) -> Result<Self> {
+        let mut tokens = header.tokens.iter().filter(|(_, token)| {
+            token.kind == TOKEN && token.account == account && token.device == factor
+        });
         let (number, token) = tokens.next().context("Account is not enrolled")?;
         ensure!(
             tokens.next().is_none() && matches!(token.keyslots.len(), 1 | 2),
@@ -77,12 +81,19 @@ fn slot(header: &luks::Header, account: &str) -> Result<u32> {
     Ok(enrollment.slots[0])
 }
 
-fn set_slots(device: &Path, account: &str, slots: &[u32], replace: Option<u32>) -> Result<()> {
+fn set_slots(
+    device: &Path,
+    account: &str,
+    factor: &str,
+    slots: &[u32],
+    replace: Option<u32>,
+) -> Result<()> {
     let token = Secret::from(
         serde_json::json!({
             "type": TOKEN,
             "keyslots": slots.iter().map(u32::to_string).collect::<Vec<_>>(),
-            "luft-account": account
+            "luft-account": account,
+            "luft-device": factor
         })
         .to_string(),
     );
@@ -145,7 +156,7 @@ pub fn enroll(device: &Path, account: &str, typed: &Secret, password: &Secret) -
     check_password(password)?;
     let recovery = checked_recovery(device, &before, typed)?;
     let id = keys::add_keyslot(device, &recovery, password, &before)?;
-    let added = set_slots(device, account, &[id], None);
+    let added = set_slots(device, account, "", &[id], None);
     if let Err(error) = added {
         keys::remove_slot(device, &before, id)?;
         return Err(error);
@@ -159,7 +170,17 @@ pub fn enroll(device: &Path, account: &str, typed: &Secret, password: &Secret) -
 }
 
 pub fn open(device: &Path, account: &str, mapping: &str, password: &Secret) -> Result<()> {
-    let enrollment = Enrollment::read(&header(device, account)?, account)?;
+    unlock(device, account, mapping, "", password)
+}
+
+pub fn unlock(
+    device: &Path,
+    account: &str,
+    mapping: &str,
+    factor: &str,
+    password: &Secret,
+) -> Result<()> {
+    let enrollment = Enrollment::for_factor(&header(device, account)?, account, factor)?;
     let id = match enrollment.slots.as_slice() {
         [single] => *single,
         _ => enrollment.matching(device, password)?,
@@ -174,11 +195,106 @@ pub fn open(device: &Path, account: &str, mapping: &str, password: &Secret) -> R
         .status()
 }
 
+pub fn attach(
+    device: &Path,
+    account: &str,
+    factor: &str,
+    authority: &Secret,
+    key: &Secret,
+) -> Result<()> {
+    let before = header(device, account)?;
+    ensure!(
+        !factor.is_empty() && key.bytes().len() == 32,
+        "Invalid device key"
+    );
+    if before
+        .tokens
+        .iter()
+        .any(|(_, token)| token.kind == TOKEN && token.account == account && token.device == factor)
+    {
+        Enrollment::for_factor(&before, account, factor)?.matching(device, key)?;
+        return Ok(());
+    }
+    if factor == ENROLLMENT
+        && let Some(id) = orphan(device, &before, key)
+    {
+        return set_slots(device, account, factor, &[id], None);
+    }
+    ensure!(
+        before.keyslots.len() < 31,
+        "Keep a keyslot free for password changes"
+    );
+    let source = if factor == ENROLLMENT { "" } else { ENROLLMENT };
+    let owner = Enrollment::for_factor(&before, account, source)?;
+    let [current] = owner.slots.as_slice() else {
+        anyhow::bail!("Finish changing the password before enrollment");
+    };
+    let added = keys::add_from(device, authority, key, &before, Some(*current))?;
+    let verify = || -> Result<()> {
+        ensure!(
+            keys::opens_slot(device, added, key),
+            "Could not verify device key"
+        );
+        set_slots(device, account, factor, &[added], None)?;
+        let tagged = Enrollment::for_factor(&header(device, account)?, account, factor)?;
+        ensure!(tagged.slots == [added], "Unexpected device slot");
+        Ok(())
+    };
+    if let Err(error) = verify() {
+        keys::remove_slot(device, &header(device, account)?, added)?;
+        return Err(error);
+    }
+    Ok(())
+}
+
+fn orphan(device: &Path, metadata: &luks::Header, key: &Secret) -> Option<u32> {
+    metadata
+        .passphrase_slots()
+        .into_iter()
+        .find(|id| keys::opens_slot(device, *id, key))
+}
+
+pub fn cancel(device: &Path, account: &str, factor: &str, key: &Secret) -> Result<()> {
+    let before = header(device, account)?;
+    if let Some(id) = orphan(device, &before, key) {
+        keys::kill_slot(device, id)?;
+    }
+    detach(device, account, factor)
+}
+
+pub fn detach(device: &Path, account: &str, factor: &str) -> Result<()> {
+    let before = header(device, account)?;
+    slot(&before, account)?;
+    ensure!(!factor.is_empty(), "Expected an authenticator");
+    let Some((number, token)) = before.tokens.iter().find(|(_, token)| {
+        token.kind == TOKEN && token.account == account && token.device == factor
+    }) else {
+        return Ok(());
+    };
+    if token.keyslots.is_empty() {
+        return Tool::new("cryptsetup")
+            .args(["token", "remove", "--token-id"])
+            .arg(number.to_string())
+            .arg(device)
+            .status();
+    }
+    let enrollment = Enrollment::for_factor(&before, account, factor)?;
+    let [id] = enrollment.slots.as_slice() else {
+        anyhow::bail!("Invalid device slots");
+    };
+    keys::remove_slot(device, &before, *id)
+}
+
 pub fn revoke(device: &Path, account: &str, typed: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
     let header = header(device, account)?;
     let id = slot(&header, account)?;
     checked_recovery(device, &header, typed)?;
+    for (_, token) in &header.tokens {
+        if token.kind == TOKEN && token.account == account && !token.device.is_empty() {
+            detach(device, account, &token.device)?;
+        }
+    }
     keys::remove_slot(device, &header, id)
 }
 
@@ -255,13 +371,13 @@ impl Reservation {
             "Reserved slot unavailable"
         );
         let old = enrollment.matching(device, current)?;
-        let added = keys::add_keyslot(device, current, new, &before)?;
+        let added = keys::add_from(device, current, new, &before, Some(old))?;
         let verify = || -> Result<()> {
             ensure!(
                 keys::opens_slot(device, added, new),
                 "Could not verify new password"
             );
-            set_slots(device, account, &[old, added], Some(enrollment.token))?;
+            set_slots(device, account, "", &[old, added], Some(enrollment.token))?;
             let updated = Enrollment::read(&header(device, account)?, account)?;
             ensure!(
                 updated.slots.contains(&added) && updated.slots.contains(&old),

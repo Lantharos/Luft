@@ -59,6 +59,13 @@ JSON
     touch /var/lib/luft-login-fixture
 fi
 [[ ! -e /opt/login-probe && ! -e /var/lib/luft/system-packages/packages ]]
+if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then
+    install -Dm644 /usr/libexec/login-key/49-sign-in-check.rules /etc/polkit-1/rules.d/49-sign-in-check.rules
+    if grep -qw luft.verify-key /proc/cmdline; then export LUFT_TEST_KEY_UV=enabled; fi
+    if grep -qw luft.block-key /proc/cmdline; then export LUFT_TEST_KEY_UV=blocked; fi
+    /usr/libexec/login-key/authenticator.py &
+    udevadm wait --timeout=15 /dev/hidraw0
+fi
 echo "Starting sign-in services"
 systemctl start trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
 if grep -qw luft.monument /proc/cmdline; then
@@ -71,7 +78,7 @@ mkfifo -m 0622 /run/login-result
 chmod 0622 /run/login-result
 /usr/bin/greetd --config /usr/libexec/login-check.toml &
 pid=$!
-result=$(timeout 60 cat /run/login-result)
+result=$(timeout 150 cat /run/login-result)
 echo "Session result: $result"
 [[ $result == unlocked ]]
 grep -qx mounted /opt/login-probe
@@ -79,6 +86,10 @@ mountpoint /var/home/owner
 mountpoint /var/lib/luft/system-packages
 mountpoint /var/cache/luft/system-packages
 [[ $(stat -c %u /var/home/owner) == 1000 ]]
-echo 'Luft sign-in verified'
+if grep -qw luft.enroll-key /proc/cmdline; then
+    echo 'Security key enrolled'
+else
+    echo 'Luft sign-in verified'
+fi
 kill "$pid" || true
 systemctl poweroff --no-block

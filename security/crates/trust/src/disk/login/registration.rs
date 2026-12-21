@@ -159,6 +159,7 @@ pub fn register(
         paths::write_private(&intent, &requested)?;
         sync(root)?;
     }
+    super::devices::prepare(root, &account, password)?;
     if private.try_exists()? {
         account.verify()?;
         if import && old.try_exists()? {

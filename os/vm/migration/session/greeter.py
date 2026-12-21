@@ -13,21 +13,28 @@ def exchange(connection, **message):
 
 
 def login():
+    boot = open("/proc/cmdline").read().split()
+    security_key = "luft.use-key" in boot
+    expected = 0 if "luft.verify-key" in boot else 1
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
         connection.connect(os.environ["GREETD_SOCK"])
         reply = exchange(connection, type="create_session", username="owner")
         prompts = 0
         while reply["type"] == "auth_message":
             if reply["auth_message"].startswith("Sign in with ("):
-                response = "password"
+                response = "security-key" if security_key else "password"
             elif reply["auth_message_type"] == "secret":
                 prompts += 1
-                assert prompts == 1
-                response = "owner-password"
+                assert prompts == expected
+                if security_key:
+                    assert "security key pin" in reply["auth_message"].lower(), reply
+                    response = "123456"
+                else:
+                    response = "owner-password"
             else:
                 response = None
             reply = exchange(connection, type="post_auth_message_response", response=response)
-        assert prompts == 1 and reply["type"] == "success", reply
+        assert prompts == expected and reply["type"] == "success", reply
         reply = exchange(connection, type="start_session", cmd=["/usr/libexec/login-probe"], env=[])
         assert reply["type"] == "success", reply
 

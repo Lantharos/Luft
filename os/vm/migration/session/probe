@@ -11,7 +11,12 @@ def check():
     home = Path.home()
     if home != Path("/var/home/owner") or not home.is_mount():
         return "missing home"
-    (home / "document").write_text("sample")
+    boot = Path("/proc/cmdline").read_text().split()
+    if "luft.use-key" in boot:
+        if (home / "document").read_text() != "sample":
+            return "document missing"
+    else:
+        (home / "document").write_text("sample")
     service = "com.lantharos.Keyring1"
     keyring = Gio.DBusProxy.new_for_bus_sync(
         Gio.BusType.SESSION, Gio.DBusProxyFlags.NONE, None, service,
@@ -31,7 +36,22 @@ def check():
     if not unlocked():
         GLib.timeout_add_seconds(15, loop.quit)
         loop.run()
-    return "unlocked" if unlocked() else "keyring locked"
+    if not unlocked():
+        return "keyring locked"
+    if "luft.enroll-key" in boot:
+        bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+
+        def sign_in(method, value=None):
+            args = GLib.Variant("(s)", (value,)) if value is not None else None
+            return bus.call_sync("com.lantharos.SignIn1", "/com/lantharos/SignIn1",
+                                 "com.lantharos.SignIn1", method, args, None,
+                                 Gio.DBusCallFlags.NONE, 120000, None).unpack()
+
+        keys, *_ = sign_in("Methods")
+        for device, *_ in keys:
+            sign_in("RemoveSecurityKey", device)
+        sign_in("AddSecurityKey", "123456")
+    return "unlocked"
 
 
 try:

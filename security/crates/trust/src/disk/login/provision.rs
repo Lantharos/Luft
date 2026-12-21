@@ -1,0 +1,154 @@
+use std::fs::{self, File};
+use std::path::Path;
+
+use anyhow::{Context, Result, ensure};
+use serde::{Deserialize, Serialize};
+
+use super::{Account, DIRECTORY, PRIVATE, device, home, layout, local, registration};
+use crate::disk::unlock::{account, keys, luks};
+use crate::paths;
+use crate::system::host::{blocks, uuid};
+use crate::system::secrets::secret::Secret;
+
+#[derive(Serialize, Deserialize)]
+struct Plan {
+    owner: Account,
+    machine: String,
+    slot: u32,
+    size_mib: u64,
+    import: bool,
+}
+
+impl Plan {
+    fn finish(
+        &self,
+        partition: &Path,
+        machine: &Secret,
+        recovery: &Secret,
+        password: &Secret,
+    ) -> Result<()> {
+        let images = Path::new(home::STATE).join("homes");
+        registration::directory(&images)?;
+        let owner = &self.owner;
+        let id = &owner.id;
+        let partial = images.join(format!("{id}.partial"));
+        if partial.try_exists()? {
+            fs::remove_file(partial)?;
+        }
+        if !owner.image().try_exists()? {
+            home::create_locked(&images, id, self.size_mib, recovery, password)?;
+        }
+        account::verify_registration(&owner.image(), id, password, recovery)?;
+        account::provision(partition, id, self.slot, machine, password)?;
+        home::with_home(
+            partition,
+            id,
+            home::Credential {
+                factor: "",
+                key: password,
+            },
+            |_| {
+                registration::register_locked(
+                    &owner.user,
+                    id,
+                    self.import,
+                    machine,
+                    recovery,
+                    password,
+                )
+            },
+        )?;
+        home::lock_home(id)
+    }
+}
+
+pub fn provision(
+    user: &str,
+    size_mib: u64,
+    import: bool,
+    machine: &Secret,
+    recovery: &Secret,
+    password: &Secret,
+) -> Result<String> {
+    let _lock = layout::claim()?;
+    account::check_password(password)?;
+    let machine = keys::recovery_key(machine)?;
+    let recovery = keys::recovery_key(recovery)?;
+    ensure!(machine != recovery, "Choose a separate home recovery key");
+    let (uid, gid) = local(user)?;
+    let partition = device()?;
+    ensure!(
+        size_mib >= 256
+            && size_mib
+                <= blocks::size_bytes(
+                    &blocks::kernel_name(&partition).context("Missing state partition")?
+                ) >> 20,
+        "Invalid home size"
+    );
+    ensure!(
+        !Path::new(&format!("/run/user/{uid}")).try_exists()?
+            && blocks::mount_at(&format!("/var/home/{user}")).is_none(),
+        "Sign out first"
+    );
+    home::with_recovery(&partition, &machine, || {
+        let metadata = luks::read(&partition, None, 0)?.context("Missing machine volume")?;
+        registration::directory(Path::new(PRIVATE))?;
+        let intent = Path::new(PRIVATE).join(".provision");
+        let published = Path::new(DIRECTORY).join(uid.to_string()).try_exists()?;
+        let plan = if intent.try_exists()? {
+            let plan: Plan = serde_json::from_slice(&fs::read(&intent)?)?;
+            ensure!(
+                plan.owner.user == user
+                    && plan.owner.uid == uid
+                    && plan.owner.gid == gid
+                    && uuid::is_uuid(&plan.owner.id)
+                    && plan.machine == metadata.uuid
+                    && plan.size_mib == size_mib
+                    && plan.import == import,
+                "Finish the previous account first"
+            );
+            plan
+        } else {
+            ensure!(!published, "Account already registered");
+            ensure!(
+                metadata.keyslots.len() <= 29,
+                "Insufficient machine keyslots"
+            );
+            let owner = Account {
+                user: user.to_string(),
+                uid,
+                gid,
+                id: uuid::random()?,
+            };
+            let previous = Path::new(home::STATE)
+                .join("state/os/default/var/home")
+                .join(user);
+            if import {
+                owner.check_owner(&previous)?;
+            } else {
+                ensure!(!previous.try_exists()?, "Existing home requires import");
+            }
+            let plan = Plan {
+                owner,
+                slot: metadata.free_slot()?,
+                machine: metadata.uuid,
+                size_mib,
+                import,
+            };
+            paths::write_private(&intent, &serde_json::to_vec(&plan)?)?;
+            File::open(PRIVATE)?.sync_all()?;
+            plan
+        };
+        if published {
+            ensure!(Account::read(uid)? == plan.owner, "Account changed");
+            plan.owner.verify()?;
+            account::verify_registration(&plan.owner.image(), &plan.owner.id, password, &recovery)?;
+            account::verify_registration(&partition, &plan.owner.id, password, &machine)?;
+        } else {
+            plan.finish(&partition, &machine, &recovery, password)?;
+        }
+        fs::remove_file(intent)?;
+        File::open(PRIVATE)?.sync_all()?;
+        Ok(plan.owner.id)
+    })
+}

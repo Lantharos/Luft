@@ -1,10 +1,12 @@
 use std::fs::{self, File, OpenOptions};
+use std::io::Read;
 use std::os::unix::fs::OpenOptionsExt;
 use std::process::Command;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Result, ensure};
 use luft_migration::{Relocation, Stage};
 use uuid::Uuid;
+use zeroize::Zeroizing;
 
 fn reset(reason: &str) -> Result<()> {
     eprintln!("Interrupting migration at {reason}");
@@ -17,6 +19,8 @@ fn main() -> Result<()> {
     let args = fs::read_to_string("/proc/cmdline")?;
     let has = |name| args.split_whitespace().any(|arg| arg == name);
     ensure!(has("luft.migration-vm"), "Only for the migration VM");
+    let mut recovery = Zeroizing::new(Vec::with_capacity(128));
+    std::io::stdin().take(128).read_to_end(&mut recovery)?;
     if has("prepare") {
         let mut disk = OpenOptions::new()
             .read(true)
@@ -28,24 +32,13 @@ fn main() -> Result<()> {
         let system = Uuid::parse_str(fs::read_to_string("/state/system-id")?.trim())?;
         let state = Uuid::parse_str(fs::read_to_string("/proc/sys/kernel/random/uuid")?.trim())?;
         let plan = Relocation::snapshot(&mut disk, sector, system, state, 64 << 20)?;
-        let (hashes, root) = plan.prepare(&disk)?;
-        for (name, bytes) in [
-            ("plan", plan.record()),
-            ("manifest", hashes.as_slice()),
-            ("root", root.as_slice()),
-        ] {
-            let path = format!("/state/{name}");
-            fs::write(&path, bytes)?;
-            File::open(path)?.sync_all()?;
-        }
+        let manifest = plan.prepare(&disk, &recovery)?;
+        fs::write("/state/manifest.new", manifest)?;
+        File::open("/state/manifest.new")?.sync_all()?;
+        fs::rename("/state/manifest.new", "/state/manifest")?;
         File::open("/state")?.sync_all()?;
     }
-    let record = fs::read("/state/plan")?;
-    let hashes = fs::read("/state/manifest")?;
-    let id = fs::read("/state/root")?
-        .as_slice()
-        .try_into()
-        .context("Damaged manifest fingerprint")?;
+    let mut record = fs::read("/state/manifest")?;
     ensure!(
         Command::new("umount").arg("/state").status()?.success(),
         "State busy"
@@ -55,8 +48,16 @@ fn main() -> Result<()> {
         .write(true)
         .custom_flags(libc::O_EXCL | libc::O_DIRECT)
         .open("/dev/vda")?;
-    let plan = Relocation::load(&mut disk, &record)?;
-    plan.resume(&disk, &hashes, id, |stage| match stage {
+    if has("entries") {
+        let index = record.len() / 2;
+        record[index] ^= 1;
+        ensure!(
+            Relocation::resume(&mut disk, &record, &recovery, |_| Ok(())).is_err(),
+            "Accepted a modified manifest"
+        );
+        record[index] ^= 1;
+    }
+    Relocation::resume(&mut disk, &record, &recovery, |stage| match stage {
         Stage::Moving { done, total } if has("prepare") && done >= total / 2 => reset("halfway"),
         Stage::BackupEntries if has("entries") => reset("backup entries"),
         Stage::Backup if has("backup") => reset("backup header"),

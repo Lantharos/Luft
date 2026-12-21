@@ -11,7 +11,6 @@ trap 'echo "Guest failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
 for module in dm_crypt loop erofs overlay; do insmod "/$module.ko"; done
 mkdir -p /run/cryptsetup
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
-owner=4153e5e4-84fd-41af-932a-762234bf60e2
 other=828c9c17-7e6c-4a99-a581-61d8b2a8d50f
 if grep -qw prepare /proc/cmdline; then
     printf 'label: gpt\nsize=64M\nsize=700M,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vda
@@ -45,7 +44,7 @@ elif ! grep -qw verify /proc/cmdline; then
     mount /dev/vda1 /state
 fi
 if ! grep -qw verify /proc/cmdline; then
-    relocate
+    printf %s "$recovery" | relocate
     exit 1
 fi
 sfdisk --verify /dev/vda
@@ -57,26 +56,21 @@ sfdisk --dump /dev/vda >/run/after
 [[ "$(sfdisk --part-uuid /dev/vda 2)" == "$(< /state/system-id)" ]]
 grep -Fx "$(grep '^label-id:' /state/before)" /run/after
 grep -Fx "$(grep '^/dev/vda1 ' /state/before)" /run/after
-printf '%s\n%s\n' "$recovery" 'owner-password' | trustctl encryption enroll-account /dev/vda3 "$owner"
+home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
+owner=$(printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password |
+    trustctl encryption provision-home owner --size-mib 256 --import)
+[[ ! -e /dev/mapper/luft-machine ]]
 printf '%s\n%s\n' "$recovery" 'guest-password' | trustctl encryption enroll-account /dev/vda3 "$other"
 if echo owner-password | trustctl encryption open-account /dev/vda3 "$other" wrong; then exit 1; fi
 echo owner-password | trustctl encryption open-account /dev/vda3 "$owner" relocated
 mount /dev/mapper/relocated /data
 sha256sum -c /state/check
 mkdir /extension /base /merged /home
-mkdir -m 700 /data/homes
-home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
-printf '%s\n%s\n' "$home_key" owner-password | trustctl encryption create-home /data/homes "$owner" --size-mib 256
 image="/data/homes/$owner.home"
-echo owner-password | trustctl encryption open-account "$image" "$owner" private
-mount -o nosuid,nodev /dev/mapper/private /home
-echo private >/home/document
-umount /home
-cryptsetup close private
 if printf %s "$recovery" | cryptsetup open --test-passphrase --key-file - "$image"; then exit 1; fi
 printf %s "$home_key" | cryptsetup open --key-file - "$image" recovered
 mount -o ro,nosuid,nodev /dev/mapper/recovered /home
-grep -qx private /home/document
+grep -qx private /home/home/document
 umount /home
 cryptsetup close recovered
 umount /data
@@ -89,10 +83,8 @@ echo "$recovery" | trustctl encryption revoke-account /dev/vda3 "$other"
 if printf %s guest-password | cryptsetup open --test-passphrase --key-file - /dev/vda3; then exit 1; fi
 printf %s "$recovery" | cryptsetup open --test-passphrase --key-file - /dev/vda3
 echo owner-password | trustctl encryption open-session /dev/vda3 "$owner"
-grep -qx private "/run/trustd/homes/$owner/document"
 read -r expected _ </state/check
 [[ "$(sha256sum /run/trustd/machine/content)" == "$expected  /run/trustd/machine/content" ]]
-printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password | trustctl encryption register-home owner "$owner" --import
 [[ ! -e /run/trustd/machine/state/os/default/var/home/owner ]]
 copied="/run/trustd/homes/$owner/home"
 [[ "$copied/document" -ef "$copied/Documents/linked" && -L "$copied/Documents/link" ]]
@@ -135,6 +127,15 @@ cryptsetup close luft-machine
 if open_device 01234567890123456789012345678901; then exit 1; fi
 [[ ! -e /dev/mapper/luft-machine ]]
 echo 'Authenticator enrollment and revocation verified'
+if printf '%s\n%s\n%s\n' "$recovery" "$recovery" recovered-password |
+    trustctl encryption reset-login owner; then exit 1; fi
+printf '%s\n%s\n%s\n' "$recovery" "$home_key" recovered-password |
+    trustctl encryption reset-login owner
+[[ ! -e /dev/mapper/luft-machine ]]
+if echo replacement-password | trustctl encryption open-account /dev/vda3 "$owner" stale; then exit 1; fi
+login-test recovered
+[[ ! -e /dev/mapper/luft-home-$owner ]]
+echo 'Account recovery verified'
 echo 'Migration verified'
 sleep 0.2
 echo b >/proc/sysrq-trigger

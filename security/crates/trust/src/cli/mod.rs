@@ -132,6 +132,16 @@ enum RecoveryAction {
 enum EncryptionAction {
     #[command(hide = true)]
     ChangeLogin,
+    /// Reset a signed-out account with both recovery keys and the new password on stdin
+    ResetLogin { user: String },
+    /// Set up a home with machine recovery, home recovery and account password on stdin
+    ProvisionHome {
+        user: String,
+        #[arg(long)]
+        size_mib: u64,
+        #[arg(long)]
+        import: bool,
+    },
     /// Verify the machine key, home key and password on stdin before registering a home
     RegisterHome {
         user: String,
@@ -355,6 +365,20 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
         EncryptionAction::ChangeLogin => disk::login::password::serve(),
+        EncryptionAction::ResetLogin { user } => {
+            let keys = ask::piped(3)?;
+            disk::login::password::reset(&user, &keys[0], &keys[1], &keys[2])
+        }
+        EncryptionAction::ProvisionHome {
+            user,
+            size_mib,
+            import,
+        } => {
+            let keys = ask::piped(3)?;
+            let id = disk::login::provision(&user, size_mib, import, &keys[0], &keys[1], &keys[2])?;
+            println!("{id}");
+            Ok(())
+        }
         EncryptionAction::RegisterHome {
             user,
             account,

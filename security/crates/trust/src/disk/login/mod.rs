@@ -1,5 +1,7 @@
 pub mod devices;
 mod packages;
+mod provision;
+pub use provision::provision;
 mod registration;
 pub use registration::register;
 pub mod password;

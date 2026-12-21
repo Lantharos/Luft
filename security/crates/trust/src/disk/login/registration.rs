@@ -34,7 +34,7 @@ fn volume(mount: &str, name: &str, uuid: String) -> Result<()> {
     Ok(())
 }
 
-fn directory(path: &Path) -> Result<()> {
+pub(super) fn directory(path: &Path) -> Result<()> {
     if !path.try_exists()? {
         fs::DirBuilder::new().mode(0o700).create(path)?;
     }
@@ -96,8 +96,19 @@ pub fn register(
     home_key: &Secret,
     password: &Secret,
 ) -> Result<()> {
-    ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let _lock = layout::claim()?;
+    register_locked(user, id, import, machine_key, home_key, password)
+}
+
+pub(super) fn register_locked(
+    user: &str,
+    id: &str,
+    import: bool,
+    machine_key: &Secret,
+    home_key: &Secret,
+    password: &Secret,
+) -> Result<()> {
+    ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let (uid, gid) = local(user)?;
     let account = Account {
         user: user.into(),

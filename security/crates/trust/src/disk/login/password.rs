@@ -5,8 +5,10 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 
 use super::{Account, PRIVATE, device, layout};
-use crate::disk::unlock::account::Reservation;
+use crate::disk::unlock::account::{self, Authority, Reservation};
+use crate::disk::unlock::keys;
 use crate::paths;
+use crate::system::host::{blocks, command::Tool};
 use crate::system::secrets::secret::Secret;
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -28,14 +30,22 @@ impl Account {
 }
 
 pub(super) fn reconcile(account: &Account, password: &Secret) -> Result<()> {
+    finish_pending(
+        account,
+        Authority::Password(password),
+        Authority::Password(password),
+    )
+}
+
+fn finish_pending(account: &Account, machine: Authority<'_>, home: Authority<'_>) -> Result<()> {
     if account.changing().try_exists()? {
         let pending: Pending = serde_json::from_slice(&fs::read(account.changing())?)?;
         pending
             .home
-            .reconcile(&account.image(), &account.id, password)?;
+            .reconcile(&account.image(), &account.id, home)?;
         pending
             .machine
-            .reconcile(&device()?, &account.id, password)?;
+            .reconcile(&device()?, &account.id, machine)?;
         account.complete()?;
     }
     Ok(())
@@ -93,7 +103,54 @@ pub fn serve() -> Result<()> {
     ensure!(user.active()?, "Sign in before changing the password");
     let mount = super::home::home(&user.id).0;
     super::devices::reconcile(&user, Path::new(&mount), "")?;
-    reconcile(&user, &current)?;
+    let password = Authority::Password(&current);
+    replace(&user, password, password, &new, confirm)?;
+    std::io::stdout().write_all(b"D")?;
+    Ok(())
+}
+
+pub fn reset(user: &str, machine: &Secret, home: &Secret, new: &Secret) -> Result<()> {
+    let _lock = layout::claim()?;
+    let account = Account::read(super::local(user)?.0)?;
+    ensure!(account.user == user, "Different login name");
+    ensure!(
+        !Path::new(&format!("/run/user/{}", account.uid)).try_exists()?
+            && blocks::mount_at(&account.target()).is_none()
+            && blocks::mount_at(&super::home::home(&account.id).0).is_none(),
+        "Sign out first"
+    );
+    account::check_password(new)?;
+    let machine = keys::recovery_key(machine)?;
+    let home = keys::recovery_key(home)?;
+    ensure!(machine != home, "Expected both recovery keys");
+    super::home::with_recovery(&device()?, &machine, || {
+        account.verify()?;
+        account::verify_recovery(&account.image(), &home)?;
+        replace(
+            &account,
+            Authority::Recovery(&machine),
+            Authority::Recovery(&home),
+            new,
+            || {
+                let input = Secret::from(format!("{user}:{}\n", new.text()));
+                Tool::new("chpasswd")
+                    .args(["--crypt-method", "YESCRYPT"])
+                    .input(&input)
+                    .status()?;
+                Ok(true)
+            },
+        )
+    })
+}
+
+fn replace(
+    user: &Account,
+    outer: Authority<'_>,
+    inner: Authority<'_>,
+    new: &Secret,
+    apply: impl FnOnce() -> Result<bool>,
+) -> Result<()> {
+    finish_pending(user, outer, inner)?;
     let partition = device()?;
     let image = user.image();
     let pending = Pending {
@@ -102,22 +159,17 @@ pub fn serve() -> Result<()> {
     };
     paths::write_private(&user.changing(), &serde_json::to_vec(&pending)?)?;
     File::open(PRIVATE)?.sync_all()?;
-    let machine = pending
-        .machine
-        .stage(&partition, &user.id, &current, &new)?;
-    let home = match pending.home.stage(&image, &user.id, &current, &new) {
+    let machine = pending.machine.stage(&partition, &user.id, outer, new)?;
+    let home = match pending.home.stage(&image, &user.id, inner, new) {
         Ok(change) => change,
         Err(error) => {
             machine.finish(false)?;
             return Err(error);
         }
     };
-    drop((current, new));
-    let changed = confirm()?;
+    let changed = apply()?;
     let inner = home.finish(changed);
     let outer = machine.finish(changed);
     inner.and(outer)?;
-    user.complete()?;
-    std::io::stdout().write_all(b"D")?;
-    Ok(())
+    user.complete()
 }

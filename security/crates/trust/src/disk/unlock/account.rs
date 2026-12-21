@@ -1,4 +1,7 @@
-use std::path::{Path, PathBuf};
+mod change;
+pub use change::{Authority, Reservation};
+
+use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 
@@ -108,19 +111,15 @@ fn set_slots(
 
 fn checked_recovery(device: &Path, header: &luks::Header, typed: &Secret) -> Result<Secret> {
     let recovery = keys::recovery_key(typed)?;
-    ensure!(
-        header
-            .slots_of(luks::RECOVERY)
-            .into_iter()
-            .any(|id| keys::opens_slot(device, id, &recovery)),
-        "Recovery key refused"
-    );
+    recovery_slot(device, header, &recovery)?;
     Ok(recovery)
 }
 
-fn check_password(password: &Secret) -> Result<()> {
+pub(crate) fn check_password(password: &Secret) -> Result<()> {
     ensure!(
-        password.text().chars().count() >= keys::SHORTEST_PASSPHRASE
+        password.bytes().len() < 512
+            && !password.text().contains(['\n', '\r', '\0'])
+            && password.text().chars().count() >= keys::SHORTEST_PASSPHRASE
             && !keys::is_recovery_key(password),
         "Choose a different account password"
     );
@@ -145,6 +144,15 @@ pub fn verify_registration(
 
 pub fn enroll(device: &Path, account: &str, typed: &Secret, password: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
+    enroll_locked(device, account, typed, password)
+}
+
+pub(crate) fn enroll_locked(
+    device: &Path,
+    account: &str,
+    typed: &Secret,
+    password: &Secret,
+) -> Result<()> {
     let before = header(device, account)?;
     ensure!(
         !before
@@ -185,6 +193,10 @@ pub fn unlock(
         [single] => *single,
         _ => enrollment.matching(device, password)?,
     };
+    open_slot(device, mapping, id, password)
+}
+
+fn open_slot(device: &Path, mapping: &str, id: u32, password: &Secret) -> Result<()> {
     Tool::new("cryptsetup")
         .args(["open", "--type", "luks2", "--key-file", "-", "--key-slot"])
         .arg(id.to_string())
@@ -193,6 +205,58 @@ pub fn unlock(
         .arg(mapping)
         .input(password)
         .status()
+}
+
+pub(crate) fn verify_recovery(device: &Path, typed: &Secret) -> Result<u32> {
+    let metadata = luks::read(device, None, 0)?.context("Missing machine volume")?;
+    ensure!(
+        metadata.reencrypting.is_none(),
+        "Volume key change in progress"
+    );
+    recovery_slot(device, &metadata, &keys::recovery_key(typed)?)
+}
+
+fn recovery_slot(device: &Path, metadata: &luks::Header, key: &Secret) -> Result<u32> {
+    metadata
+        .slots_of(luks::RECOVERY)
+        .into_iter()
+        .find(|id| keys::opens_slot(device, *id, key))
+        .context("Recovery key refused")
+}
+
+pub(crate) fn recover(device: &Path, mapping: &str, typed: &Secret) -> Result<()> {
+    let slot = verify_recovery(device, typed)?;
+    open_slot(device, mapping, slot, &keys::recovery_key(typed)?)
+}
+
+pub(crate) fn provision(
+    device: &Path,
+    account: &str,
+    spare: u32,
+    recovery: &Secret,
+    password: &Secret,
+) -> Result<()> {
+    let before = header(device, account)?;
+    if before
+        .tokens
+        .iter()
+        .any(|(_, token)| token.kind == TOKEN && token.account == account)
+    {
+        ensure!(
+            slot(&before, account)? == spare && keys::opens_slot(device, spare, password),
+            "Different enrollment in progress"
+        );
+        return Ok(());
+    }
+    if before.keyslots.contains(&spare) {
+        ensure!(
+            before.passphrase_slots().contains(&spare) && keys::opens_slot(device, spare, password),
+            "Reserved account slot unavailable"
+        );
+        return set_slots(device, account, "", &[spare], None);
+    }
+    ensure!(before.free_slot()? == spare, "Machine slots changed");
+    enroll_locked(device, account, recovery, password)
 }
 
 pub fn attach(
@@ -296,127 +360,4 @@ pub fn revoke(device: &Path, account: &str, typed: &Secret) -> Result<()> {
         }
     }
     keys::remove_slot(device, &header, id)
-}
-
-#[derive(serde::Serialize, serde::Deserialize)]
-pub struct Reservation {
-    volume: String,
-    token: u32,
-    old: u32,
-    spare: u32,
-}
-
-impl Reservation {
-    pub fn plan(device: &Path, account: &str) -> Result<Self> {
-        let before = header(device, account)?;
-        let enrollment = Enrollment::read(&before, account)?;
-        let [old] = enrollment.slots.as_slice() else {
-            anyhow::bail!("A password change is unfinished");
-        };
-        Ok(Self {
-            spare: before.free_slot()?,
-            old: *old,
-            token: enrollment.token,
-            volume: before.uuid,
-        })
-    }
-
-    fn check(&self, metadata: &luks::Header, account: &str) -> Result<Enrollment> {
-        let enrollment = Enrollment::read(metadata, account)?;
-        ensure!(
-            metadata.uuid == self.volume
-                && enrollment.token == self.token
-                && enrollment
-                    .slots
-                    .iter()
-                    .all(|id| *id == self.old || *id == self.spare),
-            "Storage changed during password update"
-        );
-        Ok(enrollment)
-    }
-
-    pub fn reconcile(&self, device: &Path, account: &str, authenticated: &Secret) -> Result<()> {
-        let metadata = header(device, account)?;
-        let enrollment = self.check(&metadata, account)?;
-        let keep = enrollment.matching(device, authenticated)?;
-        let discard = if self.old == keep {
-            self.spare
-        } else {
-            self.old
-        };
-        if metadata.keyslots.contains(&discard) {
-            ensure!(
-                enrollment.slots.contains(&discard)
-                    || (discard == self.spare && metadata.passphrase_slots().contains(&discard)),
-                "Another token owns the reserved slot"
-            );
-            keys::kill_slot(device, discard)?;
-        }
-        Ok(())
-    }
-
-    pub fn stage(
-        &self,
-        device: &Path,
-        account: &str,
-        current: &Secret,
-        new: &Secret,
-    ) -> Result<Change> {
-        check_password(new)?;
-        ensure!(new != current, "Choose a different password");
-        let before = header(device, account)?;
-        let enrollment = self.check(&before, account)?;
-        ensure!(
-            before.free_slot()? == self.spare,
-            "Reserved slot unavailable"
-        );
-        let old = enrollment.matching(device, current)?;
-        let added = keys::add_from(device, current, new, &before, Some(old))?;
-        let verify = || -> Result<()> {
-            ensure!(
-                keys::opens_slot(device, added, new),
-                "Could not verify new password"
-            );
-            set_slots(device, account, "", &[old, added], Some(enrollment.token))?;
-            let updated = Enrollment::read(&header(device, account)?, account)?;
-            ensure!(
-                updated.slots.contains(&added) && updated.slots.contains(&old),
-                "Could not stage new password"
-            );
-            Ok(())
-        };
-        if let Err(error) = verify() {
-            keys::kill_slot(device, added)?;
-            return Err(error);
-        }
-        Ok(Change {
-            device: device.to_owned(),
-            account: account.to_owned(),
-            old,
-            new: added,
-        })
-    }
-}
-
-pub struct Change {
-    device: PathBuf,
-    account: String,
-    old: u32,
-    new: u32,
-}
-
-impl Change {
-    pub fn finish(self, changed: bool) -> Result<()> {
-        let (keep, discard) = if changed {
-            (self.new, self.old)
-        } else {
-            (self.old, self.new)
-        };
-        keys::kill_slot(&self.device, discard)?;
-        ensure!(
-            slot(&header(&self.device, &self.account)?, &self.account)? == keep,
-            "Unexpected account slot after password change"
-        );
-        Ok(())
-    }
 }

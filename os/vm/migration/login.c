@@ -71,6 +71,15 @@ int main(int argc, char **argv) {
         pam_end(handle, changed);
         return changed;
     }
+    if (argc == 2 && !strcmp(argv[1], "recovered")) {
+        struct credentials previous = {"replacement-password", 0};
+        assert(!start("greetd", &previous));
+        struct credentials recovered = {"recovered-password", 0};
+        pam_handle_t *session = login(&recovered);
+        assert(access("/var/home/owner/document", R_OK) == 0);
+        logout(session);
+        return 0;
+    }
     if (argc == 2 && !strcmp(argv[1], "changed")) {
         struct credentials replacement = {"replacement-password", 0};
         pam_handle_t *session = login(&replacement);

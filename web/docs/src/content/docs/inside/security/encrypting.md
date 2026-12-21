@@ -27,6 +27,8 @@ Machine storage contains system package images and a root-only `homes` directory
 
 ### Registering a home
 
+For a local account that is signed out, `trustctl encryption provision-home NAME --size-mib SIZE` opens the encrypted machine partition, assigns a home UUID, creates the private volume and registers both password slots. It accepts the machine recovery key, a distinct new home recovery key and the password on standard input, one per line. The machine volume keeps the pending UUID, account and reserved slot so an interrupted run can resume with the same inputs. Use `--import` when the machine volume already contains that account’s files.
+
 Registration checks the account password against its own slot on both volumes, checks the two distinct recovery keys and compares both mounted volumes with their LUKS UUIDs. `trustctl encryption register-home` reads the machine recovery key, home recovery key and account password from standard input, one per line.
 
 For an offline conversion, `--import` stages the old home from the machine volume inside the new private volume. The copy preserves hard links, symbolic links, sparse files and extended attributes. Trustd checks directory contents, ownership, permissions, timestamps and file data before retiring the original and publishing the account. Leave enough free space for a second copy of the home being converted. This step does not erase historical snapshots or securely overwrite old blocks.
@@ -50,6 +52,8 @@ Each account uses two slots on the shared volume plus one for each enrolled stor
 ### Changing the password
 
 After PAM verifies the current password, the password service asks trustd to add and test a second slot on each volume. Both slots work during the change. Only then does PAM update the local account. Trustd removes the previous slots on success or the staged ones on refusal. If contact is lost while PAM updates the account, the next password sign-in can finish a pending two-slot change using the password that PAM accepted.
+
+A signed-out user who forgot the password needs both recovery keys. `trustctl encryption reset-login NAME` reads the machine key, home key and new password on standard input. It verifies both recovery slots and the private account record before staging a new password for both volumes and updating the local account. This operation leaves the Keyring vault intact. Items protected only by the old password still need that password. A previously enrolled key or card can retain access through its own wrap.
 
 This protocol covers changes through Luft's password service. Changing a shadow entry directly leaves the encryption keys unchanged. The VM does not establish trust in the public account database, or protect all of `/etc` and `/var`.
 

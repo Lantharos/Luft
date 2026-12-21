@@ -22,6 +22,17 @@ pub fn create(
     recovery: &Secret,
     password: &Secret,
 ) -> Result<()> {
+    let _lock = super::layout::claim()?;
+    create_locked(directory, id, size_mib, recovery, password)
+}
+
+pub(super) fn create_locked(
+    directory: &Path,
+    id: &str,
+    size_mib: u64,
+    recovery: &Secret,
+    password: &Secret,
+) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let parent = directory.symlink_metadata()?;
     ensure!(
@@ -43,7 +54,7 @@ pub fn create(
     let build = || -> Result<()> {
         file.set_len(bytes)?;
         encryption::initialize(&pending, recovery)?;
-        account::enroll(&pending, id, recovery, password)?;
+        account::enroll_locked(&pending, id, recovery, password)?;
         let mapping = format!("luft-home-{id}");
         account::open(&pending, id, &mapping, password)?;
         let formatted = Tool::new("mkfs.btrfs")
@@ -78,15 +89,21 @@ fn mount(
     target: &str,
     credential: Credential<'_>,
 ) -> Result<()> {
+    mount_with(target, mapping, || {
+        account::unlock(
+            device,
+            account_id,
+            mapping,
+            credential.factor,
+            credential.key,
+        )
+    })
+}
+
+fn mount_with(target: &str, mapping: &str, unlock: impl FnOnce() -> Result<()>) -> Result<()> {
     ensure!(blocks::mount_at(target).is_none(), "Volume already mounted");
     paths::ensure_private(target)?;
-    account::unlock(
-        device,
-        account_id,
-        mapping,
-        credential.factor,
-        credential.key,
-    )?;
+    unlock()?;
     let mounted = Tool::new("mount")
         .args(["-t", "btrfs", "-o", "nosuid,nodev"])
         .arg(format!("/dev/mapper/{mapping}"))
@@ -146,12 +163,7 @@ pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
     )
 }
 
-pub(super) fn with_home(
-    device: &Path,
-    id: &str,
-    credential: Credential<'_>,
-    publish: impl FnOnce(&str) -> Result<()>,
-) -> Result<()> {
+fn machine_mounted(device: &Path) -> Result<bool> {
     let existing = blocks::mount_at(STATE);
     if let Some(mounted) = &existing {
         let name = blocks::kernel_name(&mounted.source).context("Missing machine volume")?;
@@ -161,7 +173,38 @@ pub(super) fn with_home(
                     == [blocks::kernel_name(device).context("Missing partition")?],
             "Different machine volume already mounted"
         );
+    }
+    Ok(existing.is_some())
+}
+
+pub(super) fn with_recovery<T>(
+    device: &Path,
+    recovery: &Secret,
+    action: impl FnOnce() -> Result<T>,
+) -> Result<T> {
+    let existing = machine_mounted(device)?;
+    if existing {
+        account::verify_recovery(device, recovery)?;
     } else {
+        mount_with(STATE, MACHINE, || {
+            account::recover(device, MACHINE, recovery)
+        })?;
+    }
+    let result = action();
+    if !existing {
+        close(STATE, MACHINE)?;
+    }
+    result
+}
+
+pub(super) fn with_home(
+    device: &Path,
+    id: &str,
+    credential: Credential<'_>,
+    publish: impl FnOnce(&str) -> Result<()>,
+) -> Result<()> {
+    let existing = machine_mounted(device)?;
+    if !existing {
         mount(device, id, MACHINE, STATE, credential)?;
     }
     let (target, mapping) = home(id);
@@ -173,7 +216,7 @@ pub(super) fn with_home(
         }
         result
     });
-    if opened.is_err() && existing.is_none() {
+    if opened.is_err() && !existing {
         close(STATE, MACHINE)?;
     }
     opened

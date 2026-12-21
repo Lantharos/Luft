@@ -30,7 +30,7 @@ sed 's/pam_permit/pam_deny/' "$root/etc/pam.d/greetd" > "$root/etc/pam.d/denied"
 cp target/debug/trustctl "$root/bin/"
 cp os/vm/migration/init "$root/init"
 cp target/release/examples/guest "$root/bin/relocate"
-for tool in chown ln unix_chkpwd bash mount umount cryptsetup mkfs.erofs btrfs mkfs.btrfs mkfs.ext4 sfdisk sha256sum sync dd sleep insmod mkdir grep; do
+for tool in chpasswd chown ln unix_chkpwd bash mount umount cryptsetup mkfs.erofs btrfs mkfs.btrfs mkfs.ext4 sfdisk sha256sum sync dd sleep insmod mkdir grep; do
     cp -L "$(command -v "$tool")" "$root/bin/$tool"
 done
 ldd "$root"/bin/* | awk '/=> \// {print $3} NF > 1 && $1 ~ /^\// {print $1}' | sort -u |
@@ -41,7 +41,7 @@ done
 (cd "$root" && find . -print0 | cpio --quiet -o -0 -H newc) > "$work/initrd"
 truncate -s 768M "$work/drive.raw"
 unset DRIVES SECOND ISO SHARE SERIAL
-export LUFT_VM="$work" INITRD="$work/initrd" DISK="" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=3072 TIMEOUT=360
+export LUFT_VM="$work" INITRD="$work/initrd" DISK="" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=3072 TIMEOUT=480
 sector=${SECTOR_SIZE:-512}
 [[ "$sector" == 512 || "$sector" == 4096 ]]
 for stage in prepare entries backup primary finish verify; do

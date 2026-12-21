@@ -142,9 +142,9 @@ The guest preserves the disk GUID, the system partition GUID and the other parti
 
 The VM resets after writing the backup entries, the backup header, the primary entries and the primary header. During recovery, the `gpt` kernel argument lets Linux find the journal through the backup GPT if the primary header and entries disagree. The last boot uses normal partition discovery.
 
-The guest verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. It imports a home containing a sparse file, hard links and a symbolic link into a private volume. The guest also runs two PAM sessions for the same account, checks that a rejected login keeps the disk closed, changes the password through PAM and opens the disk again with the new password. All partition changes happen in the guest.
+The guest verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. It imports a home containing a sparse file, hard links and a symbolic link into a private volume. The guest also runs two PAM sessions for the same account, checks that a rejected login keeps the disk closed, changes the password through PAM and opens the disk again with the new password. It also tests resetting a forgotten password with both recovery keys. All partition changes happen in the guest.
 
-The manifest and fingerprint share a test partition, so they detect corruption but cannot authenticate the move against tampering. These resets exercise the boundaries between writes. The test does not simulate torn sectors, firmware recovery or a signed bootc deployment.
+The manifest authenticates the original GPT, partition identifiers, shift and block digests with HMAC-SHA256 under the machine recovery key. The guest supplies a synthetic key from its initramfs on every boot and checks rejection of an altered manifest. The tag cannot detect a replay of a previously valid manifest by itself. These resets exercise the boundaries between writes. The test does not simulate torn sectors, firmware recovery or a signed bootc deployment.
 
 ### Sign-in with encrypted storage
 

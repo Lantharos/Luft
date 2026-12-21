@@ -31,7 +31,11 @@ For a local account that is signed out, `trustctl encryption provision-home NAME
 
 Registration checks the account password against its own slot on both volumes, checks the two distinct recovery keys and compares both mounted volumes with their LUKS UUIDs. `trustctl encryption register-home` reads the machine recovery key, home recovery key and account password from standard input, one per line.
 
-For an offline conversion, `--import` stages the old home from the machine volume inside the new private volume. The copy preserves hard links, symbolic links, sparse files and extended attributes. Trustd checks directory contents, ownership, permissions, timestamps and file data before retiring the original and publishing the account. Leave enough free space for a second copy of the home being converted. This step does not erase historical snapshots or securely overwrite old blocks.
+For an offline conversion, `--import` stages the old home from the machine volume inside the new private volume. The copy preserves hard links, symbolic links, sparse files and extended attributes. Trustd checks directory contents, ownership, permissions, timestamps and file data before retiring the original and publishing the account. When the home fits with at least 256 MiB to spare, the source stays intact through verification.
+
+With less space, conversion runs offline. For ordinary large files with a single link, trustd flushes each batch to both file systems, compares the data and metadata and saves checksums inside the private home volume. It can then release the corresponding data blocks from the original files. After a restart it verifies those copies against the saved checksums before proceeding. Until the conversion finishes, the two volumes together hold the only complete copy of the home. Preserve both recovery keys and resume with the same inputs.
+
+Before releasing data, trustd checks the destination capacity and estimates working space for a batch, including the largest individual file. Small files, hard links, sparse files and nested subvolumes may need extra space. Snapshots and shared extents can prevent space from being reclaimed. This process does not erase historical snapshots or securely overwrite old blocks.
 
 ### Signing in
 

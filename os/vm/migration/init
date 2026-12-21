@@ -36,6 +36,8 @@ if grep -qw prepare /proc/cmdline; then
     ln "$previous/document" "$previous/Documents/linked"
     ln -s ../document "$previous/Documents/link"
     dd if=/dev/urandom of="$previous/sparse" bs=4096 seek=8192 count=1
+    dd if=/dev/urandom of="$previous/large" bs=1M count=24
+    (cd "$previous" && sha256sum large >/state/large)
     chown -R 1000:1000 "$previous"
     dd if=/dev/urandom of=/data/content bs=1M count=350
     sha256sum /data/content > /state/check
@@ -46,7 +48,7 @@ if grep -qw prepare /proc/cmdline; then
 else
     mount /dev/vda1 /state
 fi
-if ! grep -Eqw 'rotate|verify' /proc/cmdline; then
+if ! grep -Eqw 'rotate|import|verify' /proc/cmdline; then
     printf %s "$recovery" | relocate
     exit 1
 fi
@@ -63,16 +65,30 @@ if grep -qw rotate /proc/cmdline; then
     echo b >/proc/sysrq-trigger
 fi
 mount /dev/vda2 /sysroot
-echo "$recovery" | trustctl encryption convert-machine "$(< /state/machine-id)" --resume
-status=0
-printf %s startup-passphrase | cryptsetup open --test-passphrase --key-file - /dev/vda3 || status=$?
-[[ $status == 2 ]]
-echo "Retired startup passphrase"
+home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
+if grep -qw import /proc/cmdline; then
+    echo "$recovery" | trustctl encryption convert-machine "$(< /state/machine-id)" --resume
+    status=0
+    printf %s startup-passphrase | cryptsetup open --test-passphrase --key-file - /dev/vda3 || status=$?
+    [[ $status == 2 ]]
+    echo "Retired startup passphrase"
+fi
+mkdir -p /run/trustd/machine
+printf %s "$recovery" | cryptsetup open --key-file - /dev/vda3 luft-machine
+mount /dev/mapper/luft-machine /run/trustd/machine
+previous=/run/trustd/machine/state/os/default/var/home/owner
+if grep -qw import /proc/cmdline; then
+    printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password |
+        interrupt "$previous/large" trustctl encryption provision-home owner --size-mib 256 --import
+    exit 1
+fi
+cmp -n $((24 << 20)) /dev/zero "$previous/large"
+umount /run/trustd/machine
+cryptsetup close luft-machine
 sfdisk --dump /dev/vda >/run/after
 [[ "$(sfdisk --part-uuid /dev/vda 2)" == "$(< /state/system-id)" ]]
 grep -Fx "$(grep '^label-id:' /state/before)" /run/after
 grep -Fx "$(grep '^/dev/vda1 ' /state/before)" /run/after
-home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
 owner=$(printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password |
     trustctl encryption provision-home owner --size-mib 256 --import)
 [[ ! -e /dev/mapper/luft-machine ]]
@@ -87,6 +103,8 @@ if printf %s "$recovery" | cryptsetup open --test-passphrase --key-file - "$imag
 printf %s "$home_key" | cryptsetup open --key-file - "$image" recovered
 mount -o ro,nosuid,nodev /dev/mapper/recovered /home
 grep -qx private /home/home/document
+(cd /home/home && sha256sum -c /state/large)
+[[ ! -e /home/.imported ]]
 umount /home
 cryptsetup close recovered
 umount /data

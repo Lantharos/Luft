@@ -12,6 +12,7 @@ cargo build --release -p luft-migration --example guest
 cargo build -p trustd --bin trustctl
 cargo build -p pam_luft_sign_in
 rustc --edition 2024 os/vm/migration/password.rs -o "$root/bin/password-test"
+gcc -Wall -Wextra -Werror os/vm/migration/interrupt.c -o "$root/bin/interrupt"
 gcc -Wall -Wextra -Werror os/vm/migration/login.c -lpam -o "$root/bin/login-test"
 cp target/debug/libpam_luft_sign_in.so /usr/lib64/security/pam_{unix,permit,deny}.so "$root/bin/"
 mkdir -p "$root/etc/pam.d" "$root/var/home" "$root/sysroot"
@@ -45,7 +46,7 @@ unset DRIVES SECOND ISO SHARE SERIAL
 export LUFT_VM="$work" INITRD="$work/initrd" DISK="" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=3072 TIMEOUT=480
 sector=${SECTOR_SIZE:-512}
 [[ "$sector" == 512 || "$sector" == 4096 ]]
-for stage in prepare clear entries backup primary finish rotate verify; do
+for stage in prepare clear entries backup primary finish rotate import verify; do
     export APPEND="console=ttyS0 panic=1 quiet luft.migration-vm $stage"
     if [[ "$stage" != verify ]]; then APPEND+=" gpt"; fi
     os/vm/qemu.sh -no-reboot -drive "file=$work/drive.raw,format=raw,cache=none,if=none,id=system" \
@@ -58,6 +59,7 @@ for stage in prepare clear entries backup primary finish rotate verify; do
         primary) mark="Interrupting migration at primary entries" ;;
         finish) mark="Interrupting migration at completed table" ;;
         rotate) mark="Interrupting migration after key change initialization" ;;
+        import) mark="Interrupting migration after releasing home data" ;;
         verify) mark="Migration verified" ;;
     esac
     grep -F "$mark" "$work/serial.log" || { tail -80 "$work/serial.log"; exit 1; }

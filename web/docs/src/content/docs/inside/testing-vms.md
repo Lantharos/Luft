@@ -134,7 +134,7 @@ Before the nightly tag moves, the Image workflow installs each new image, the st
 
 ## Single-drive migration
 
-Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it eight times with KVM, one disposable disk and no TPM. Set `SECTOR_SIZE=4096` for a disk with 4 KiB logical and physical sectors. It needs the Fedora tools for LUKS, Btrfs, ext4 and EROFS.
+Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it nine times with KVM, one disposable disk and no TPM. Set `SECTOR_SIZE=4096` for a disk with 4 KiB logical and physical sectors. It needs the Fedora tools for LUKS, Btrfs, ext4 and EROFS.
 
 The first boot shrinks Btrfs and records SHA-256 digests of the encrypted blocks that will move. It copies from the end toward the beginning and forces a reset halfway through. Each restart checks each destination against the manifest before deciding whether to copy its source again. Writes must reach the disk before the next batch can overwrite their sources.
 
@@ -146,7 +146,7 @@ The VM also resets after writing the backup entries, the backup header, the prim
 
 The source volume has a startup passphrase and a 12-word recovery key. After the split the guest starts a journaled LUKS2 volume key change and resets again. On the next boot it resumes the key change and checks that the startup passphrase is refused. It uses the original recovery key to provision the owner.
 
-The guest verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. It imports a home containing a sparse file, hard links and a symbolic link into a private volume. The guest also runs two PAM sessions for the same account, checks that a rejected login keeps the disk closed, changes the password through PAM and opens the disk again with the new password. It also tests resetting a forgotten password with both recovery keys. All partition changes happen in the guest.
+The guest verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. It imports a home containing a sparse file, hard links and a symbolic link into a private volume. During import a guest process waits for the old copy of a large file to release its blocks, flushes that file and resets the VM. The next boot checks that the source reads as zeros, resumes the import and verifies the encrypted copy against the file’s original checksum. The guest also runs two PAM sessions for the same account, checks that a rejected login keeps the disk closed, changes the password through PAM and opens the disk again with the new password. It also tests resetting a forgotten password with both recovery keys. All partition changes happen in the guest.
 
 The manifest authenticates the original GPT, partition identifiers, shift and block digests with HMAC-SHA256 under the machine recovery key. The guest supplies a synthetic key from its initramfs on every boot and checks rejection of an altered manifest. The tag cannot detect a replay of a previously valid manifest by itself. These resets exercise the boundaries between writes. The test does not simulate torn sectors, firmware recovery or a signed bootc deployment.
 

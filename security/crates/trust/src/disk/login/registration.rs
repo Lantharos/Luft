@@ -64,7 +64,7 @@ impl Account {
             ensure!(pending.symlink_metadata()?.is_dir(), "Invalid pending home");
             if import {
                 self.check_owner(from)?;
-                copy::tree(from, &pending, &copy::Progress::default())?;
+                copy::import(from, &pending)?;
                 copy::verify::tree(from, &pending)?;
             } else {
                 ensure!(
@@ -205,6 +205,8 @@ pub(super) fn register_locked(
             fs::remove_dir_all(&retired)?;
             sync(Path::new(home::STATE))?;
         }
+        copy::transfer::finish(root)?;
+        sync(root)?;
     }
     paths::write_private(&public, &record)?;
     sync(Path::new(DIRECTORY))?;

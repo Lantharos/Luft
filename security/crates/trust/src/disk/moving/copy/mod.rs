@@ -1,4 +1,5 @@
 mod file;
+pub mod transfer;
 pub mod verify;
 mod verity;
 
@@ -70,6 +71,14 @@ fn children(path: &Path) -> Result<Vec<PathBuf>> {
 
 pub fn measure(root: &Path) -> Result<u64> {
     let mut total = 0;
+    visit_files(root, |_, meta| {
+        total += meta.len();
+        Ok(())
+    })?;
+    Ok(total)
+}
+
+fn visit_files(root: &Path, mut visit: impl FnMut(&Path, &Metadata) -> Result<()>) -> Result<()> {
     let mut seen = HashSet::new();
     let mut folders = vec![root.to_owned()];
     while let Some(folder) = folders.pop() {
@@ -79,11 +88,11 @@ pub fn measure(root: &Path) -> Result<u64> {
                 folders.push(path);
             } else if meta.is_file() && (meta.nlink() == 1 || seen.insert((meta.dev(), meta.ino())))
             {
-                total += meta.len();
+                visit(&path, &meta)?;
             }
         }
     }
-    Ok(total)
+    Ok(())
 }
 
 struct Walk<'a> {
@@ -94,6 +103,7 @@ struct Walk<'a> {
     failed: &'a AtomicBool,
     linked: HashMap<(u64, u64), PathBuf>,
     folders: Vec<Folder>,
+    transfer: Option<transfer::Transfer<'a>>,
 }
 
 impl Walk<'_> {
@@ -102,6 +112,11 @@ impl Walk<'_> {
     }
 
     fn file(&mut self, from: PathBuf, to: PathBuf, meta: Metadata) -> Result<()> {
+        if let Some(transfer) = &mut self.transfer
+            && transfer.file(&from, &to, &meta, &self.progress.done)?
+        {
+            return Ok(());
+        }
         if meta.nlink() > 1 {
             let key = (meta.dev(), meta.ino());
             if let Some(first) = self.linked.get(&key) {
@@ -197,6 +212,21 @@ fn work(
 
 pub fn tree(from: &Path, to: &Path, progress: &Progress) -> Result<()> {
     progress.total.store(measure(from)?, Ordering::Relaxed);
+    copy(from, to, progress, None)
+}
+
+pub fn import(from: &Path, to: &Path) -> Result<()> {
+    let bytes = measure(from)?;
+    let transfer = transfer::Transfer::begin(from, to, bytes)?;
+    copy(from, to, &Progress::default(), transfer)
+}
+
+fn copy<'a>(
+    from: &'a Path,
+    to: &'a Path,
+    progress: &'a Progress,
+    transfer: Option<transfer::Transfer<'a>>,
+) -> Result<()> {
     let root = std::fs::symlink_metadata(from)?;
     let (sender, receiver) = sync_channel(QUEUED);
     let receiver = Arc::new(Mutex::new(receiver));
@@ -216,6 +246,7 @@ pub fn tree(from: &Path, to: &Path, progress: &Progress) -> Result<()> {
             failed: &failed,
             linked: HashMap::new(),
             folders: Vec::new(),
+            transfer,
         };
         let walked = children(from).and_then(|entries| {
             entries
@@ -225,13 +256,19 @@ pub fn tree(from: &Path, to: &Path, progress: &Progress) -> Result<()> {
         if walked.is_err() {
             failed.store(true, Ordering::Relaxed);
         }
-        let Walk { folders, .. } = walk;
-        walked.map(|()| folders)
+        let Walk {
+            folders, transfer, ..
+        } = walk;
+        walked.map(|()| (folders, transfer))
     });
     if let Some(caught) = error.into_inner().expect("copy error") {
         return Err(caught);
     }
-    for folder in &walked? {
+    let (folders, transfer) = walked?;
+    if let Some(mut transfer) = transfer {
+        transfer.complete()?;
+    }
+    for folder in &folders {
         file::finish(&folder.from, &folder.to, &folder.meta, folder.flags)?;
         if folder.read_only {
             set_read_only(&folder.to, true)?;

@@ -9,10 +9,12 @@ use anyhow::{Context, Result, ensure};
 use rustix::fs::{lgetxattr, llistxattr};
 
 use super::file::data_after;
+use super::transfer::{self, Completed};
 
 type Identity = (u64, u64);
 
-struct Verification {
+pub(super) struct Verification {
+    completed: Completed,
     links: HashMap<Identity, Identity>,
     names: Vec<u8>,
     source: Vec<u8>,
@@ -20,6 +22,16 @@ struct Verification {
 }
 
 impl Verification {
+    pub(super) fn new(completed: Completed) -> Self {
+        Self {
+            completed,
+            links: HashMap::new(),
+            names: vec![0; 65536],
+            source: vec![0; 1024 * 1024],
+            copied: vec![0; 1024 * 1024],
+        }
+    }
+
     fn attributes(&mut self, from: &Path, to: &Path) -> Result<()> {
         let count = llistxattr(from, self.names.as_mut_slice())?;
         for name in self.names[..count]
@@ -78,18 +90,31 @@ impl Verification {
         self.contents(from, to)
     }
 
+    pub(super) fn metadata(
+        &mut self,
+        from: &Path,
+        to: &Path,
+        old: &Metadata,
+        new: &Metadata,
+    ) -> Result<()> {
+        ensure!(
+            old.mode() == new.mode() && old.uid() == new.uid() && old.gid() == new.gid(),
+            "Metadata differs"
+        );
+        self.attributes(from, to)
+    }
+
     fn entry(&mut self, from: &Path, to: &Path) -> Result<()> {
         let old = fs::symlink_metadata(from)?;
         let new = fs::symlink_metadata(to)?;
+        self.metadata(from, to, &old, &new)?;
+        if let Some(receipt) = self.completed.remove(from) {
+            return receipt.check(&old, to);
+        }
         ensure!(
-            old.mode() == new.mode()
-                && old.uid() == new.uid()
-                && old.gid() == new.gid()
-                && old.mtime() == new.mtime()
-                && old.mtime_nsec() == new.mtime_nsec(),
-            "Metadata differs"
+            old.mtime() == new.mtime() && old.mtime_nsec() == new.mtime_nsec(),
+            "Modification time differs"
         );
-        self.attributes(from, to)?;
         if old.is_dir() {
             let mut count = 0;
             for entry in fs::read_dir(from)? {
@@ -117,11 +142,9 @@ impl Verification {
 }
 
 pub fn tree(from: &Path, to: &Path) -> Result<()> {
-    Verification {
-        links: HashMap::new(),
-        names: vec![0; 65536],
-        source: vec![0; 1024 * 1024],
-        copied: vec![0; 1024 * 1024],
-    }
-    .entry(from, to)
+    let root = to.parent().context("Missing imported home volume")?;
+    let mut check = Verification::new(transfer::read(from, root)?);
+    check.entry(from, to)?;
+    ensure!(check.completed.is_empty(), "Missing transferred file");
+    Ok(())
 }

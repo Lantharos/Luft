@@ -5,7 +5,7 @@ mkdir -p "$root"/{proc,sys,dev,run,tmp,state,data,usr/bin,usr/lib64,etc}
 ln -s usr/bin "$root/bin"
 ln -s usr/lib64 "$root/lib64"
 cargo build --release -p luft-migration --bin luft-migration --example guest
-cargo build -p trustd --bin trustctl
+cargo build --profile session -p trustd --bin trustctl
 echo ID=luft >"$root/etc/initrd-release"
 modules=(dm_crypt fat vfat nls_iso8859_1)
 tools=(cp cmp mkfs.fat blkid bash mount umount cryptsetup btrfs mkfs.btrfs sfdisk sha256sum sync dd sleep insmod mkdir grep)
@@ -20,7 +20,7 @@ if [[ $2 == firmware ]]; then
         echo 'owner:x:1000:1000:Owner:/var/home/owner:/bin/bash' >"$root/etc/passwd"
     fi
 else
-    cp os/vm/migration/init "$root/init"
+    cp os/vm/migration/{init,cut-activation} "$root/"
     modules+=(loop erofs overlay)
     tools+=(chpasswd chown ln unix_chkpwd mkfs.erofs mkfs.ext4)
     cargo build -p pam_luft_sign_in
@@ -35,14 +35,16 @@ else
     echo "owner:$hash:20000:0:99999:7:::" > "$root/etc/shadow"
     chmod 600 "$root/etc/shadow"
     {
+        grep -F 'pam_luft_sign_in.so startup' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|;s/success=1/success=ok/'
         echo 'auth requisite /bin/pam_unix.so'
-        grep -E 'pam_luft_sign_in.so (startup|storage)' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|'
+        grep -F 'pam_luft_sign_in.so storage' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|'
         echo 'account required /bin/pam_permit.so'
     } > "$root/etc/pam.d/greetd"
     echo 'password requisite /bin/pam_unix.so sha512' > "$root/etc/pam.d/change"
     sed 's/pam_permit/pam_deny/' "$root/etc/pam.d/greetd" > "$root/etc/pam.d/denied"
 fi
-cp target/debug/trustctl target/release/luft-migration "$root/bin/"
+install -s target/session/trustctl "$root/bin/"
+cp target/release/luft-migration "$root/bin/"
 cp target/release/examples/guest "$root/bin/relocate"
 for tool in "${tools[@]}"; do
     cp -L "$(command -v "$tool")" "$root/bin/$tool"

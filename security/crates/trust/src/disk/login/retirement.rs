@@ -66,6 +66,7 @@ pub fn retire(user: &str, id: &str, recovery: &Secret) -> Result<()> {
         }
         ensure!(retired.is_file(), "Missing retired home");
         syncfs(File::open(&archive)?)?;
+        owner.complete_activation()?;
         fs::remove_file(Path::new(DIRECTORY).join(uid.to_string()))?;
         File::open(DIRECTORY)?.sync_all()?;
         Ok(())

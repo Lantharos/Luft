@@ -1,0 +1,113 @@
+use std::fs::{self, DirBuilder};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+use std::path::Path;
+
+use anyhow::{Result, ensure};
+
+use super::home;
+use crate::system::host::{blocks, command::Tool};
+
+const STATE: &str = "/var/lib/luft/system-packages";
+const CACHE: &str = "/var/cache/luft/system-packages";
+
+const REPORTS: &str = "/var/lib/crashd";
+
+fn folder(path: &Path, mode: u32, target: &str) -> Result<()> {
+    if !path.try_exists()? {
+        DirBuilder::new().mode(mode).recursive(true).create(path)?;
+    }
+    let info = path.symlink_metadata()?;
+    let collector = target == REPORTS && info.uid() != 0 && {
+        let user = unsafe { libc::getpwnam(c"luft-crash-reports".as_ptr()).as_ref() };
+        user.is_some_and(|user| user.pw_uid == info.uid())
+    };
+    ensure!(
+        info.is_dir()
+            && (info.uid() == 0 || collector)
+            && info.mode() & 0o022 == 0
+            && path.canonicalize()? == path,
+        "Unsafe machine storage directory"
+    );
+    Ok(())
+}
+
+fn attach(target: &str, mode: u32) -> Result<bool> {
+    let path = Path::new(target);
+    let source = Path::new(home::STATE)
+        .join("state/os/default")
+        .join(&target[1..]);
+    folder(&source, mode, target)?;
+    folder(path, mode, target)?;
+    if blocks::mount_at(target).is_some() {
+        let src = source.metadata()?;
+        let dst = path.metadata()?;
+        ensure!(
+            src.dev() == dst.dev() && src.ino() == dst.ino(),
+            "Unexpected mount at {target}"
+        );
+        return Ok(false);
+    }
+    ensure!(
+        fs::read_dir(path)?.next().is_none(),
+        "Expected an empty mount point at {target}"
+    );
+    super::bind(&source, target)?;
+    Ok(true)
+}
+
+const PRIVATE: &[(&str, u32)] = &[
+    (CACHE, 0o700),
+    (STATE, 0o755),
+    ("/var/lib/fprint", 0o700),
+    ("/var/lib/NetworkManager", 0o700),
+    ("/etc/NetworkManager/system-connections", 0o700),
+];
+
+const DIAGNOSTICS: &[(&str, u32)] = &[
+    ("/var/log/journal", 0o755),
+    ("/var/lib/systemd/coredump", 0o755),
+    (REPORTS, 0o700),
+];
+
+fn systemd() -> bool {
+    Path::new("/run/systemd/system").is_dir()
+}
+
+pub(super) fn attach_storage() -> Result<()> {
+    let mut mounted = Vec::new();
+    let diagnostics = if systemd() { DIAGNOSTICS } else { &[] };
+    for &(target, mode) in PRIVATE.iter().chain(diagnostics) {
+        match attach(target, mode) {
+            Ok(true) => mounted.push(target),
+            Ok(false) => (),
+            Err(error) => {
+                for path in mounted.into_iter().rev() {
+                    Tool::new("umount").arg(path).status()?;
+                }
+                return Err(error);
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn activate() -> Result<()> {
+    if systemd() {
+        Tool::new("systemctl")
+            .args([
+                "--no-block",
+                "start",
+                "NetworkManager.service",
+                "trustd-diagnostics.service",
+                "systemd-journal-flush.service",
+                "crashd.socket",
+            ])
+            .status()?;
+    }
+    if Path::new(STATE).join("packages").try_exists()? {
+        Tool::new("systemctl")
+            .args(["start", "luft-system-packages-unlock.service"])
+            .status()?;
+    }
+    Ok(())
+}

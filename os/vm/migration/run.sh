@@ -12,7 +12,7 @@ unset DRIVES SECOND ISO SHARE SERIAL
 export LUFT_VM="$work" INITRD="$work/initrd" DISK="" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=3072 TIMEOUT=480
 sector=${SECTOR_SIZE:-512}
 [[ "$sector" == 512 || "$sector" == 4096 ]]
-for stage in journal prepare clear entries backup primary finish rotate import verify; do
+for stage in journal prepare clear entries backup primary finish rotate import activate verify; do
     export APPEND="console=ttyS0 panic=1 quiet luft.migration-vm $stage"
     if [[ "$stage" != verify ]]; then APPEND+=" gpt"; fi
     os/vm/qemu.sh -no-reboot -drive "file=$work/drive.raw,format=raw,cache=none,if=none,id=system" \
@@ -27,6 +27,7 @@ for stage in journal prepare clear entries backup primary finish rotate import v
         finish) mark="Interrupting migration at completed table" ;;
         rotate) mark="Interrupting migration after key change initialization" ;;
         import) mark="Interrupting migration after releasing home data" ;;
+        activate) mark="Interrupting first sign-in after adding the home password slot" ;;
         verify) mark="Migration verified" ;;
     esac
     grep -F "$mark" "$work/serial.log" || { tail -80 "$work/serial.log"; exit 1; }

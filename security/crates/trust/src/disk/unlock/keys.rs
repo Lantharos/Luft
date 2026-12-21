@@ -116,15 +116,40 @@ pub fn unlock_key(device: &Path, header: Option<&Path>, typed: &Secret) -> Resul
 }
 
 pub fn add_keyslot(device: &Path, unlock: &Secret, new: &Secret, header: &Header) -> Result<u32> {
-    add_from(device, unlock, new, header, None)
+    add_from(device, unlock, new, header, None, &["--pbkdf", "argon2id"])
 }
 
-pub(super) fn add_from(
+pub(super) fn add_derived(
+    device: &Path,
+    unlock: &Secret,
+    new: &super::account::SlotKey,
+    header: &Header,
+    current: Option<u32>,
+) -> Result<u32> {
+    add_from(
+        device,
+        unlock,
+        new,
+        header,
+        current,
+        &[
+            "--pbkdf",
+            "pbkdf2",
+            "--hash",
+            "sha256",
+            "--pbkdf-force-iterations",
+            "600000",
+        ],
+    )
+}
+
+fn add_from(
     device: &Path,
     unlock: &Secret,
     new: &Secret,
     header: &Header,
     current: Option<u32>,
+    params: &[&str],
 ) -> Result<u32> {
     let slot = header.free_slot()?;
     let scratch = Scratch::empty()?;
@@ -133,19 +158,13 @@ pub(super) fn add_from(
     if let Some(current) = current {
         tool = tool.arg("--key-slot").arg(current.to_string());
     }
-    tool.args([
-        "--batch-mode",
-        "--pbkdf",
-        "argon2id",
-        "--key-file",
-        "-",
-        "--new-key-slot",
-    ])
-    .arg(slot.to_string())
-    .arg(device)
-    .arg(&new_key)
-    .input(unlock)
-    .status()?;
+    tool.args(params)
+        .args(["--batch-mode", "--key-file", "-", "--new-key-slot"])
+        .arg(slot.to_string())
+        .arg(device)
+        .arg(&new_key)
+        .input(unlock)
+        .status()?;
     Ok(slot)
 }
 

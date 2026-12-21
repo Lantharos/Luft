@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 
 use super::{Account, PRIVATE, device, layout};
-use crate::disk::unlock::account::{self, Authority, Reservation};
+use crate::disk::unlock::account::{self, Authority, DiskKeys, Reservation};
 use crate::disk::unlock::keys;
 use crate::paths;
 use crate::system::host::{blocks, command::Tool};
@@ -29,11 +29,11 @@ impl Account {
     }
 }
 
-pub(super) fn reconcile(account: &Account, password: &Secret) -> Result<()> {
+pub(super) fn reconcile(account: &Account, password: &DiskKeys) -> Result<()> {
     finish_pending(
         account,
-        Authority::Password(password),
-        Authority::Password(password),
+        Authority::Password(&password.machine),
+        Authority::Password(&password.home),
     )
 }
 
@@ -103,13 +103,21 @@ pub fn serve() -> Result<()> {
     ensure!(user.active()?, "Sign in before changing the password");
     let mount = super::home::home(&user.id).0;
     super::devices::reconcile(&user, Path::new(&mount), "")?;
-    let password = Authority::Password(&current);
-    replace(&user, password, password, &new, confirm)?;
+    account::check_password(&new)?;
+    let current = DiskKeys::password(&user.id, &current)?;
+    let new = DiskKeys::password(&user.id, &new)?;
+    replace(
+        &user,
+        Authority::Password(&current.machine),
+        Authority::Password(&current.home),
+        &new,
+        confirm,
+    )?;
     std::io::stdout().write_all(b"D")?;
     Ok(())
 }
 
-pub fn reset(user: &str, machine: &Secret, home: &Secret, new: &Secret) -> Result<()> {
+pub fn reset(user: &str, machine: Option<&Secret>, home: &Secret, new: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
     let account = Account::read(super::local(user)?.0)?;
     ensure!(account.user == user, "Different login name");
@@ -120,17 +128,17 @@ pub fn reset(user: &str, machine: &Secret, home: &Secret, new: &Secret) -> Resul
         "Sign out first"
     );
     account::check_password(new)?;
-    let machine = keys::recovery_key(machine)?;
     let home = keys::recovery_key(home)?;
-    ensure!(machine != home, "Expected both recovery keys");
-    super::home::with_recovery(&device()?, &machine, || {
+    let admin = super::activation::personal(&account, &home)?;
+    let partition = device()?;
+    let reset = || {
         account.verify()?;
         account::verify_recovery(&account.image(), &home)?;
         replace(
             &account,
-            Authority::Recovery(&machine),
+            Authority::Enrollment(&admin.machine),
             Authority::Recovery(&home),
-            new,
+            &DiskKeys::password(&account.id, new)?,
             || {
                 let input = Secret::from(format!("{user}:{}\n", new.text()));
                 Tool::new("chpasswd")
@@ -139,15 +147,42 @@ pub fn reset(user: &str, machine: &Secret, home: &Secret, new: &Secret) -> Resul
                     .status()?;
                 Ok(true)
             },
+        )?;
+        account.complete_activation()
+    };
+    if let Some(machine) = machine {
+        ensure!(
+            account.trusted_startup,
+            "Only the personal recovery key is needed"
+        );
+        super::home::with_recovery(&partition, machine, reset)
+    } else {
+        super::home::with_personal_recovery(
+            &partition,
+            &account.id,
+            account.trusted_startup,
+            &admin.machine,
+            reset,
         )
-    })
+    }
+}
+
+pub(super) fn activate(user: &Account, admin: &DiskKeys, password: &Secret) -> Result<()> {
+    account::check_password(password)?;
+    replace(
+        user,
+        Authority::Enrollment(&admin.machine),
+        Authority::Enrollment(&admin.home),
+        &DiskKeys::password(&user.id, password)?,
+        || Ok(true),
+    )
 }
 
 fn replace(
     user: &Account,
     outer: Authority<'_>,
     inner: Authority<'_>,
-    new: &Secret,
+    new: &DiskKeys,
     apply: impl FnOnce() -> Result<bool>,
 ) -> Result<()> {
     finish_pending(user, outer, inner)?;
@@ -165,9 +200,9 @@ fn replace(
     let machine = pending
         .machine
         .zip(partition)
-        .map(|(reservation, path)| reservation.stage(&path, &user.id, outer, new))
+        .map(|(reservation, path)| reservation.stage(&path, &user.id, outer, &new.machine))
         .transpose()?;
-    let home = match pending.home.stage(&image, &user.id, inner, new) {
+    let home = match pending.home.stage(&image, &user.id, inner, &new.home) {
         Ok(change) => change,
         Err(error) => {
             if let Some(machine) = machine {

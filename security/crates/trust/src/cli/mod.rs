@@ -132,6 +132,8 @@ enum RecoveryAction {
 enum EncryptionAction {
     #[command(hide = true)]
     PrepareStartup,
+    #[command(hide = true)]
+    ProtectStartup,
     /// Shrink the verified offline system before relocating its encrypted blocks
     PrepareRelocation {
         partition: PathBuf,
@@ -153,13 +155,18 @@ enum EncryptionAction {
     ChangeLogin,
     #[command(hide = true)]
     Session,
-    /// Reset a signed-out account with both recovery keys and the new password on stdin
-    ResetLogin { user: String },
+    /// Reset a signed-out account with personal recovery and the new password on stdin
+    ResetLogin {
+        user: String,
+        /// Read the machine key first when trusted startup is unavailable
+        #[arg(long)]
+        machine_recovery: bool,
+    },
     /// Bind a new machine volume to trusted startup, or explicitly authorize the current startup again
     RequireTrustedStartup { device: PathBuf },
     /// Initialize the new adjacent machine partition with a recovery key on stdin
     InitializeMachine { partition: PathBuf },
-    /// Set up a home with machine recovery, home recovery and account password on stdin
+    /// Read machine and personal recovery keys, followed by the password unless importing
     ProvisionHome {
         user: String,
         #[arg(long)]
@@ -170,13 +177,7 @@ enum EncryptionAction {
     /// Revoke machine access and archive the signed-out account’s encrypted home
     RetireHome { user: String, account: String },
     /// Verify the machine key, home key and password on stdin before registering a home
-    RegisterHome {
-        user: String,
-        account: String,
-        /// Move the offline account's existing files from encrypted machine storage
-        #[arg(long)]
-        import: bool,
-    },
+    RegisterHome { user: String, account: String },
     /// Unlock the authenticated account before its desktop starts
     Login {
         user: String,
@@ -410,11 +411,21 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             disk::login::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
         }
         EncryptionAction::PrepareStartup => disk::login::prepare_startup(),
+        EncryptionAction::ProtectStartup => disk::login::boot::protect(),
         EncryptionAction::Session => disk::login::serve(),
         EncryptionAction::ChangeLogin => disk::login::password::serve(),
-        EncryptionAction::ResetLogin { user } => {
-            let keys = ask::piped(3)?;
-            disk::login::password::reset(&user, &keys[0], &keys[1], &keys[2])
+        EncryptionAction::ResetLogin {
+            user,
+            machine_recovery,
+        } => {
+            let count = usize::from(machine_recovery);
+            let keys = ask::piped(count + 2)?;
+            disk::login::password::reset(
+                &user,
+                machine_recovery.then(|| &keys[0]),
+                &keys[count],
+                &keys[count + 1],
+            )
         }
         EncryptionAction::RequireTrustedStartup { device } => {
             disk::unlock::startup::require(&device, &ask::piped(1)?[0])
@@ -427,21 +438,17 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             size_mib,
             import,
         } => {
-            let keys = ask::piped(3)?;
-            let id = disk::login::provision(&user, size_mib, import, &keys[0], &keys[1], &keys[2])?;
+            let keys = ask::piped(if import { 2 } else { 3 })?;
+            let id = disk::login::provision(&user, size_mib, &keys[0], &keys[1], keys.get(2))?;
             println!("{id}");
             Ok(())
         }
         EncryptionAction::RetireHome { user, account } => {
             disk::login::retire(&user, &account, &ask::piped(1)?[0])
         }
-        EncryptionAction::RegisterHome {
-            user,
-            account,
-            import,
-        } => {
+        EncryptionAction::RegisterHome { user, account } => {
             let keys = ask::piped(3)?;
-            disk::login::register(&user, &account, import, &keys[0], &keys[1], &keys[2])
+            disk::login::register(&user, &account, &keys[0], &keys[1], &keys[2])
         }
         EncryptionAction::Login {
             user,

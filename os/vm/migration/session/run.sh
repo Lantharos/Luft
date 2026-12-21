@@ -32,6 +32,14 @@ here=os/vm/migration/session
 usr="$root/files/usr"
 units="$usr/lib/systemd/system"
 mkdir -p "$root"/{bin,proc,dev,sys,lib64,target} "$usr"/{bin,libexec,lib64/security,lib/pam.d} "$units/user-runtime-dir@.service.d"
+for unit in NetworkManager NetworkManager-wait-online; do
+    install -Dm644 security/data/trust/network.conf "$units/$unit.service.d/luft.conf"
+done
+install -Dm644 security/data/trust/journal.conf "$units/systemd-journal-flush.service.d/luft.conf"
+install -Dm644 security/data/trust/crashes.conf "$units/crashd.service.d/luft.conf"
+install -Dm644 security/data/trust/crashes.conf "$units/crashd.socket.d/luft.conf"
+install -Dm644 security/data/trust/systemd/trustd-diagnostics.service "$units/trustd-diagnostics.service"
+install -Dm644 security/data/trust/fingerprint.conf "$units/fprintd.service.d/luft.conf"
 install -m755 "$here/init" "$root/init"
 install -Dm644 security/data/trust/61-trustd-drives.rules "$usr/lib/udev/rules.d/61-trustd-drives.rules"
 if [[ ${TRUSTED:-0} == 1 ]]; then
@@ -127,6 +135,7 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     APPEND="${APPEND% install} luft.recover"
     os/vm/qemu.sh -no-reboot
     grep -aF 'TPM refused the changed startup' "$work/serial.log"
+    grep -aF 'Trusted startup required both recovery keys for password reset' "$work/serial.log"
     grep -aF 'Recovery left the changed startup untrusted' "$work/serial.log"
     grep -aF 'Luft sign-in verified' "$work/serial.log"
 fi

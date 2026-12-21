@@ -49,6 +49,11 @@ if ! grep -qw luft.stage-conversion /proc/cmdline; then
     fi
     labels+=("$root/sysroot/luft-accounts")
 fi
+if grep -qw luft.stage-conversion /proc/cmdline; then
+    mkdir -p "$root/etc/systemd/system/greetd.service.d"
+    printf '[Service]\nExecStartPre=/usr/bin/false\n' >"$root/etc/systemd/system/greetd.service.d/unsigned.conf"
+    echo 'auth required pam_deny.so' >"$root/etc/pam.d/greetd"
+fi
 mkdir -p "$root/etc/systemd/system/getty.target.wants"
 ln -sf /usr/lib/systemd/system/serial-getty@.service "$root/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service"
 install -Dm644 /serial-console.conf "$root/etc/systemd/system/serial-getty@ttyS0.service.d/luft-vm.conf"

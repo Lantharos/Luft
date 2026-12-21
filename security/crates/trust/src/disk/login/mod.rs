@@ -1,6 +1,8 @@
+mod activation;
+pub mod boot;
 pub mod devices;
-mod packages;
 mod provision;
+mod storage;
 pub use provision::{initialize_machine, provision};
 mod registration;
 pub use registration::register;
@@ -209,15 +211,11 @@ pub fn serve() -> Result<()> {
     match wire::read(&mut std::io::stdin().lock())? {
         Session::Startup { user, recovery } => {
             let account = Account::read(local(&user)?.0)?;
-            let ready = !account.trusted_startup
-                || match recovery {
-                    Some(secret) => {
-                        let key = Secret::new(secret.expose().to_vec());
-                        super::unlock::account::verify_recovery(&device()?, &key).is_ok()
-                    }
-                    None => startup::ready(&device()?)?,
-                };
-            wire::write(&mut std::io::stdout().lock(), &ready)?;
+            let key = recovery.map(|secret| Secret::new(secret.expose().to_vec()));
+            wire::write(
+                &mut std::io::stdout().lock(),
+                &account.admission(key.as_ref())?,
+            )?;
             return Ok(());
         }
         Session::Open {
@@ -240,7 +238,7 @@ pub fn serve() -> Result<()> {
         }
         Session::Close { uid } => close(uid)?,
     }
-    wire::write(&mut std::io::stdout().lock(), &true)?;
+    wire::write(&mut std::io::stdout().lock(), &wire::Admission::Ready)?;
     Ok(())
 }
 
@@ -259,18 +257,33 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         !material.is_empty(),
         "A credential is required to unlock your home"
     );
+    let pending = account.pending(DIRECTORY)?;
     ensure!(
-        recovery.is_none() || (account.trusted_startup && factor.is_empty()),
+        recovery.is_none() || ((account.trusted_startup || pending) && factor.is_empty()),
         "Recovery requires an account password"
     );
-    let derived;
-    let key = if factor.is_empty() {
-        material
+    let keys = if pending {
+        ensure!(
+            factor.is_empty() && !account.trusted_startup,
+            "Activate this account with a password"
+        );
+        activation::personal(
+            &account,
+            recovery.context("Enter your personal recovery key")?,
+        )?
+    } else if factor.is_empty() {
+        super::unlock::account::DiskKeys::password(&account.id, material)?
     } else {
-        derived = devices::derive(&account.id, factor, material)?;
-        &derived
+        devices::derive(&account.id, factor, material)?
     };
-    let credential = home::Credential { factor, key };
+    let credential = home::Credential {
+        factor: if pending {
+            super::unlock::account::ENROLLMENT
+        } else {
+            factor
+        },
+        keys: &keys,
+    };
     home::with_home(
         &device()?,
         &account.id,
@@ -280,18 +293,25 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         |mount| {
             account.verify()?;
             devices::reconcile(&account, Path::new(mount), factor)?;
-            if factor.is_empty() {
-                password::reconcile(&account, key)?;
+            if pending {
+                ensure!(account.pending(PRIVATE)?, "Unexpected account activation");
+                password::activate(&account, &keys, material)?;
+                account.complete_activation()?;
+            } else if factor.is_empty() {
+                password::reconcile(&account, &keys)?;
+                if account.pending(PRIVATE)? {
+                    account.complete_activation()?;
+                }
             }
             account.publish(mount)?;
-            if let Err(error) = packages::attach_storage() {
+            if let Err(error) = storage::attach_storage() {
                 Tool::new("umount").arg(account.target()).status()?;
                 return Err(error);
             }
             Ok(())
         },
     )?;
-    if let Err(error) = packages::activate() {
+    if let Err(error) = storage::activate() {
         Tool::new("umount").arg(account.target()).status()?;
         home::lock_home(&account.id)?;
         return Err(error);

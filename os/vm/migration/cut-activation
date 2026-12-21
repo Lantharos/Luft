@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+grep -qw luft.migration-vm /proc/cmdline
+/bin/disk-tool "$@"
+if [[ $1 == luksAddKey && ${@: -2:1} == *.home ]]; then
+    echo "Interrupting first sign-in after adding the home password slot" >/dev/console
+    sleep 0.2
+    echo b >/proc/sysrq-trigger
+fi

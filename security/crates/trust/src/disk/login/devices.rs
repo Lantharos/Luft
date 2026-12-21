@@ -11,7 +11,7 @@ use crate::disk::unlock::account;
 use crate::paths;
 use crate::system::secrets::secret::Secret;
 
-use account::ENROLLMENT;
+use account::{DiskKeys, ENROLLMENT};
 const ID_SIZE: usize = 24;
 const KEY_SIZE: usize = 32;
 
@@ -19,19 +19,39 @@ fn authority(root: &Path) -> PathBuf {
     root.join(".enrollment")
 }
 
-pub(super) fn prepare(root: &Path, user: &Account, password: &Secret) -> Result<()> {
+pub(super) fn prepare(
+    root: &Path,
+    user: &Account,
+    password: &DiskKeys,
+    recovery: &Secret,
+) -> Result<()> {
     let path = authority(root);
-    if !path.try_exists()? {
-        let mut random = vec![0; KEY_SIZE];
-        getrandom::fill(&mut random).context("Could not generate an enrollment key")?;
-        let key = Secret::new(random);
-        paths::write_private(&path, key.bytes())?;
+    let seed = DiskKeys::recovery_seed(&user.id, recovery);
+    if path.try_exists()? {
+        ensure!(
+            Secret::new(fs::read(&path)?) == seed,
+            "Different enrollment in progress"
+        );
+    } else {
+        paths::write_private(&path, seed.bytes())?;
         File::open(root)?.sync_all()?;
     }
-    let key = Secret::new(fs::read(path)?);
-    account::attach(&user.image(), &user.id, ENROLLMENT, password, &key)?;
+    let keys = DiskKeys::from_seed(&user.id, &seed, ENROLLMENT)?;
+    account::attach(
+        &user.image(),
+        &user.id,
+        ENROLLMENT,
+        &password.home,
+        &keys.home,
+    )?;
     if let Some(machine) = user.machine()? {
-        account::attach(&machine, &user.id, ENROLLMENT, password, &key)?;
+        account::attach(
+            &machine,
+            &user.id,
+            ENROLLMENT,
+            &password.machine,
+            &keys.machine,
+        )?;
     }
     Ok(())
 }
@@ -42,7 +62,7 @@ fn read_key(input: &mut impl Read) -> Result<Secret> {
     Ok(Secret::new(data))
 }
 
-pub(super) fn derive(account: &str, id: &str, material: &Secret) -> Result<Secret> {
+fn device_seed(account: &str, id: &str, material: &Secret) -> Result<Secret> {
     check_id(id)?;
     ensure!(
         material.bytes().len() == KEY_SIZE,
@@ -54,6 +74,10 @@ pub(super) fn derive(account: &str, id: &str, material: &Secret) -> Result<Secre
         .expand(info.as_bytes(), &mut key)
         .expect("32 bytes fits HKDF-SHA256");
     Ok(Secret::new(key))
+}
+
+pub(super) fn derive(account: &str, id: &str, material: &Secret) -> Result<DiskKeys> {
+    DiskKeys::from_seed(account, &device_seed(account, id, material)?, id)
 }
 
 fn check_id(id: &str) -> Result<()> {
@@ -115,11 +139,11 @@ pub(super) fn reconcile(user: &Account, root: &Path, factor: &str) -> Result<()>
         if committed(user.uid, id)? {
             return complete(root);
         }
-        let key = Secret::new(key.to_vec());
+        let key = DiskKeys::from_seed(&user.id, &Secret::new(key.to_vec()), id)?;
         if let Some(machine) = user.machine()? {
-            account::cancel(&machine, &user.id, id, &key)?;
+            account::cancel(&machine, &user.id, id, &key.machine)?;
         }
-        account::cancel(&user.image(), &user.id, id, &key)?;
+        account::cancel(&user.image(), &user.id, id, &key.home)?;
     }
     complete(root)?;
     ensure!(id != factor, "Device enrollment was cancelled");
@@ -148,15 +172,16 @@ pub(super) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()
     if let Some(material) = material {
         ensure!(!committed(uid, id)?, "Device already enrolled");
         let admin = Secret::new(fs::read(authority(root))?);
-        ensure!(admin.bytes().len() == KEY_SIZE, "Missing enrollment key");
-        let key = derive(&user.id, id, &material)?;
-        let record = Secret::new([id.as_bytes(), key.bytes()].concat());
+        let admin = DiskKeys::from_seed(&user.id, &admin, ENROLLMENT)?;
+        let seed = device_seed(&user.id, id, &material)?;
+        let key = DiskKeys::from_seed(&user.id, &seed, id)?;
+        let record = Secret::new([id.as_bytes(), seed.bytes()].concat());
         paths::write_private(&pending(root), record.bytes())?;
         File::open(root)?.sync_all()?;
         let mut stage = || -> Result<()> {
-            account::attach(&image, &user.id, id, &admin, &key)?;
+            account::attach(&image, &user.id, id, &admin.home, &key.home)?;
             if let Some(machine) = &machine {
-                account::attach(machine, &user.id, id, &admin, &key)?;
+                account::attach(machine, &user.id, id, &admin.machine, &key.machine)?;
             }
             output.write_all(b"R")?;
             output.flush()?;

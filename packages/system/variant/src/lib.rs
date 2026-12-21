@@ -1,5 +1,7 @@
 mod channel;
 mod graphics;
+#[cfg(feature = "policy")]
+pub mod policy;
 mod release;
 mod version;
 

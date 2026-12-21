@@ -13,9 +13,24 @@ case $1 in
     before)
         pgrep -xu greetd kestrel
         [[ ! -e /dev/mapper/luft-machine && ! -e $document ]]
+        [[ $(findmnt -no FSTYPE /var/log) == tmpfs && $(findmnt -no FSTYPE /var/tmp) == tmpfs ]]
+        grep -Fx 'Storage=none' /run/systemd/coredump.conf.d/90-luft.conf
+        for option in AllowHibernation AllowHybridSleep AllowSuspendThenHibernate; do
+            grep -Fx "$option=no" /run/systemd/sleep.conf.d/90-luft.conf
+        done
+        [[ ! -e /etc/systemd/system/greetd.service.d/unsigned.conf && ! -e /etc/pam.d/greetd ]]
+        compgen -G '/sysroot/state/deploy/*/etc/pam.d/greetd'
+        for path in /etc/pam.d /etc/systemd /etc/authselect; do
+            [[ $(findmnt -no SOURCE "$path") == composefs:* ]]
+        done
+        if systemctl is-active --quiet NetworkManager.service; then exit 1; fi
         matchpathcon -V /sysroot/luft-accounts "/var/lib/luft-accounts/$uid"
         install -m700 "$fw/handoff/raw" /run/handoff
         systemd-run --unit=display-check --service-type=exec bash "$fw/display/raw"
+        ;;
+    activation)
+        compgen -G '/var/lib/luft-accounts/*.activation'
+        [[ ! -e /dev/mapper/luft-machine ]]
         ;;
     trace)
         pgrep -xu greetd kestrel
@@ -28,8 +43,18 @@ case $1 in
         timeout 25 pidwait -x handoff || [[ $? == 1 ]]
         cat /run/handoff.log
         pgrep -xu "$user" kestrel
+        if compgen -G '/var/lib/luft-accounts/*.activation'; then exit 1; fi
         [[ $(findmnt -no SOURCE "/var/home/$user") == /dev/mapper/luft-home-* ]]
         [[ $(findmnt -no SOURCE "$packages") == /dev/mapper/luft-machine\[* ]]
+        for path in /etc/NetworkManager/system-connections /var/lib/NetworkManager /var/lib/fprint \
+            /var/lib/systemd/coredump /var/lib/crashd /var/log/journal; do
+            [[ $(findmnt -no SOURCE "$path") == /dev/mapper/luft-machine\[* ]]
+        done
+        systemctl is-active NetworkManager.service
+        systemctl is-active trustd-diagnostics.service
+        systemctl is-active systemd-journal-flush.service
+        [[ ! -e /run/systemd/coredump.conf.d/90-luft.conf ]]
+        journalctl --directory="/var/log/journal/$(< /etc/machine-id)" -b -n 1 --no-pager -q | grep .
         systemctl --machine="$user@.host" --user is-active luft-keyring.service
         runuser -u "$user" -- grep -Fx 'From the encrypted installation' "$document"
         matchpathcon -V "$document" "$packages" /var/cache/luft/system-packages

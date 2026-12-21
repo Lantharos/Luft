@@ -19,6 +19,9 @@ install() {
     inst_multiple trustctl systemd-creds systemd-ask-password cryptsetup udevadm cat mount umount cp blkid efibootmgr btrfs mkfs.btrfs dmsetup blkdiscard \
         systemd-cryptsetup
     inst_rules 61-trustd-drives.rules
+    inst_simple "$moddir/trustd-protect.service" "$systemdsystemunitdir/trustd-protect.service"
+    mkdir -p "$initdir$systemdsystemunitdir/initrd-root-fs.target.requires"
+    ln_r "$systemdsystemunitdir/trustd-protect.service" "$systemdsystemunitdir/initrd-root-fs.target.requires/trustd-protect.service"
     inst_simple "$moddir/trustd-machine.service" "$systemdsystemunitdir/trustd-machine.service"
     $SYSTEMCTL -q --root "$initdir" add-wants initrd.target trustd-machine.service
     inst_simple "$moddir/trustd-move.service" "$systemdsystemunitdir/trustd-move.service"

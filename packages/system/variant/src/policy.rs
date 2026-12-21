@@ -17,7 +17,7 @@ pub fn write_strict(reference: &str, at: &Path) -> Result<()> {
     Ok(())
 }
 
-fn strict(system: &Value, reference: &str) -> Result<Value> {
+pub fn strict(system: &Value, reference: &str) -> Result<Value> {
     let rules = &system["transports"]["docker"];
     let scope = scopes(reference)
         .find(|scope| rules.get(scope).is_some())

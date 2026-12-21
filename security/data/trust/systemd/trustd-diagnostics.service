@@ -1,0 +1,38 @@
+[Unit]
+Description=Keep diagnostics on encrypted machine storage
+ConditionPathIsMountPoint=/var/log/journal
+ConditionPathIsMountPoint=/var/lib/systemd/coredump
+ConditionPathIsMountPoint=/var/lib/crashd
+Before=systemd-journal-flush.service
+DefaultDependencies=no
+After=local-fs.target
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/systemd-tmpfiles --create --prefix=/var/log/journal
+ExecStart=/usr/bin/rm -f /run/systemd/coredump.conf.d/90-luft.conf
+UMask=0022
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/log/journal -/run/systemd/coredump.conf.d
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_FOWNER CAP_CHOWN CAP_FSETID
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @raw-io @reboot @swap
+IPAddressDeny=any

@@ -1,0 +1,221 @@
+use std::fs::{self, File};
+use std::io::Read;
+use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use anyhow::{Context, Result, ensure};
+use clap::Parser;
+use luft_variant::policy;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+
+const REPOSITORY: &str = "ghcr.io/lantharos/luft";
+const POLICY: &str = include_str!("../../../image/files/etc/containers/policy.json");
+const STAGE: &str = include_str!("../../stage.sh");
+
+#[derive(Parser)]
+#[command(about = "Prepare the signed public system on encrypted storage")]
+struct Args {
+    /// Root of the existing encrypted system file system
+    mount: PathBuf,
+    /// Update channel and hardware variant to keep after migration
+    #[arg(long)]
+    tag: String,
+    /// Exact image manifest selected by the updater
+    #[arg(long)]
+    digest: String,
+    #[arg(long)]
+    space_mib: u64,
+}
+
+fn fetch(args: &Args, work: &Path) -> Result<PathBuf> {
+    let hash = args
+        .digest
+        .strip_prefix("sha256:")
+        .context("Expected a SHA-256 manifest digest")?;
+    ensure!(
+        hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()),
+        "Invalid manifest digest"
+    );
+    let source = format!("{REPOSITORY}@{}", args.digest);
+    let rules = policy::strict(&serde_json::from_str(POLICY)?, REPOSITORY)?;
+    let policy = work.join("policy.json");
+    fs::write(&policy, serde_json::to_vec(&rules)?)?;
+    let output = work.join("system.oci");
+    let destination = format!(
+        "oci-archive:{}",
+        output.to_str().context("Invalid archive path")?
+    );
+    let digest = work.join("manifest");
+    let status = Command::new("/usr/bin/skopeo")
+        .arg("--policy")
+        .arg(policy)
+        .args([
+            "copy",
+            "--preserve-digests",
+            "--remove-signatures",
+            "--digestfile",
+        ])
+        .arg(&digest)
+        .arg(format!("docker://{source}"))
+        .arg(&destination)
+        .status()?;
+    ensure!(
+        status.success() && fs::read_to_string(digest)?.trim() == args.digest,
+        "Could not verify the selected Luft image"
+    );
+    let inspect = Command::new("/usr/bin/skopeo")
+        .args(["inspect", "--config"])
+        .arg(destination)
+        .output()?;
+    ensure!(
+        inspect.status.success(),
+        "Cannot inspect the verified system"
+    );
+    let config: Value = serde_json::from_slice(&inspect.stdout)?;
+    let layouts = config
+        .pointer("/config/Labels/com.lantharos.storage-layouts")
+        .and_then(Value::as_str)
+        .context("Missing storage support label")?;
+    ensure!(
+        layouts
+            .split_ascii_whitespace()
+            .any(|name| name == "account-v2"),
+        "The selected system cannot open encrypted homes"
+    );
+    Ok(output)
+}
+
+fn check_mount(mount: &Path) -> Result<()> {
+    let volume = Command::new("/usr/bin/findmnt")
+        .args(["-nro", "FSTYPE,FSROOT,SOURCE", "--mountpoint"])
+        .arg(mount)
+        .output()?;
+    let line = std::str::from_utf8(&volume.stdout)?.trim();
+    let source = line
+        .strip_prefix("btrfs / ")
+        .context("Expected a Btrfs system mount")?;
+    let kind = Command::new("/usr/bin/lsblk")
+        .args(["-ndro", "TYPE", source])
+        .output()?;
+    ensure!(
+        volume.status.success() && kind.status.success() && kind.stdout == b"crypt\n",
+        "Staging requires encrypted storage"
+    );
+    for name in [
+        "public.img",
+        "startup.img",
+        "luft-accounts",
+        "luft-next-start",
+    ] {
+        ensure!(
+            !mount.join(name).try_exists()?,
+            "Finish the pending storage change first"
+        );
+    }
+    ensure!(
+        luft_meet::resize::external_power()?,
+        "Connect the computer to power before preparing storage"
+    );
+    Ok(())
+}
+
+fn network_profiles(mount: &Path, work: &Path) -> Result<PathBuf> {
+    let source = Path::new("/etc/NetworkManager/system-connections");
+    let active = Path::new("/etc").metadata()?;
+    ensure!(
+        active.dev() == mount.metadata()?.dev(),
+        "The mounted system does not own this configuration"
+    );
+    let dest = mount.join("state/os/default/etc/NetworkManager");
+    ensure!(!dest.try_exists()?, "Network profiles were already staged");
+    let temp = work.join("NetworkManager");
+    fs::create_dir(&temp)?;
+    let profiles = temp.join("system-connections");
+    fs::DirBuilder::new().mode(0o700).create(&profiles)?;
+    for entry in fs::read_dir(source)? {
+        let file = entry?;
+        let path = file.path();
+        let info = path.symlink_metadata()?;
+        ensure!(
+            info.is_file()
+                && info.uid() == 0
+                && info.mode() & 0o077 == 0
+                && info.dev() == active.dev(),
+            "Expected a private network profile"
+        );
+        let output = profiles.join(file.file_name());
+        ensure!(
+            Command::new("/usr/bin/cp")
+                .args(["-a", "--reflink=always", "--"])
+                .arg(&path)
+                .arg(&output)
+                .status()?
+                .success(),
+            "Could not save network settings"
+        );
+    }
+    let parent = dest.parent().unwrap();
+    fs::create_dir_all(parent)?;
+    ensure!(
+        parent.canonicalize()? == parent,
+        "Unexpected network state directory"
+    );
+    Ok(dest)
+}
+
+fn main() -> Result<()> {
+    let args = Args::parse();
+    ensure!(
+        unsafe { libc::geteuid() } == 0,
+        "Requires administrator access"
+    );
+    ensure!(
+        (8192..=999999).contains(&args.space_mib)
+            && (1..=128).contains(&args.tag.len())
+            && args
+                .tag
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)),
+        "Invalid deployment size or channel"
+    );
+    let mount = args.mount.canonicalize()?;
+    let info = mount.metadata()?;
+    ensure!(
+        info.is_dir()
+            && info.uid() == 0
+            && info.mode() & 0o022 == 0
+            && !mount.as_os_str().as_encoded_bytes().contains(&b':'),
+        "Expected a private staging location"
+    );
+    check_mount(&mount)?;
+    let work = tempfile::Builder::new()
+        .prefix(".luft-stage-")
+        .tempdir_in(&mount)?;
+    let archive = fetch(&args, work.path())?;
+    let profiles = network_profiles(&mount, work.path())?;
+    let mut hash = Sha256::new();
+    let mut file = File::open(&archive)?;
+    let mut buffer = vec![0; 1024 * 1024];
+    loop {
+        let bytes = file.read(&mut buffer)?;
+        if bytes == 0 {
+            break;
+        }
+        hash.update(&buffer[..bytes]);
+    }
+    let digest = luft_meet::resize::deployment_sha256(&hash.finalize().into());
+    let status = Command::new("/usr/bin/bash")
+        .args(["-c", STAGE, "luft-stage"])
+        .arg(&mount)
+        .arg(args.space_mib.to_string())
+        .arg(archive)
+        .arg(digest)
+        .arg(format!("{REPOSITORY}:{}", args.tag))
+        .status()?;
+    ensure!(status.success(), "Could not prepare the public deployment");
+    fs::rename(work.path().join("NetworkManager"), &profiles)?;
+    File::open(profiles.parent().unwrap())?.sync_all()?;
+    Ok(())
+}

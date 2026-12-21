@@ -59,7 +59,7 @@ impl Plan {
         partition: &Path,
         machine: &Secret,
         recovery: &Secret,
-        password: &Secret,
+        password: &account::DiskKeys,
     ) -> Result<()> {
         let images = Path::new(home::STATE).join("homes");
         registration::directory(&images)?;
@@ -70,18 +70,18 @@ impl Plan {
             fs::remove_file(partial)?;
         }
         if !owner.image().try_exists()? {
-            home::create_locked(&images, id, self.size_mib, recovery, password)?;
+            home::create_locked(&images, id, self.size_mib, recovery, &password.home)?;
         }
-        account::verify_registration(&owner.image(), id, password, recovery)?;
+        account::verify_registration(&owner.image(), id, &password.home, recovery)?;
         if let Some(slot) = self.slot {
-            account::provision(partition, id, slot, machine, password)?;
+            account::provision(partition, id, slot, machine, &password.machine)?;
         }
         home::with_home(
             partition,
             id,
             home::Credential {
                 factor: "",
-                key: password,
+                keys: password,
             },
             owner.trusted_startup,
             None,
@@ -103,13 +103,20 @@ impl Plan {
 pub fn provision(
     user: &str,
     size_mib: u64,
-    import: bool,
     machine: &Secret,
     recovery: &Secret,
-    password: &Secret,
+    password: Option<&Secret>,
 ) -> Result<String> {
     let _lock = layout::claim()?;
-    account::check_password(password)?;
+    let import = password.is_none();
+    if let Some(password) = password {
+        account::check_password(password)?;
+    } else {
+        ensure!(
+            crate::disk::in_initrd()?,
+            "Import accounts during offline conversion"
+        );
+    }
     let machine = keys::recovery_key(machine)?;
     let recovery = keys::recovery_key(recovery)?;
     ensure!(machine != recovery, "Choose a separate home recovery key");
@@ -189,15 +196,36 @@ pub fn provision(
             File::open(PRIVATE)?.sync_all()?;
             plan
         };
+        let password = if let Some(password) = password {
+            account::DiskKeys::password(&plan.owner.id, password)?
+        } else {
+            plan.owner.queue()?;
+            let id = &plan.owner.id;
+            account::DiskKeys::from_seed(
+                id,
+                &account::DiskKeys::recovery_seed(id, &recovery),
+                "import",
+            )?
+        };
         if published {
             ensure!(Account::read(uid)? == plan.owner, "Account changed");
             plan.owner.verify()?;
-            account::verify_registration(&plan.owner.image(), &plan.owner.id, password, &recovery)?;
+            account::verify_registration(
+                &plan.owner.image(),
+                &plan.owner.id,
+                &password.home,
+                &recovery,
+            )?;
             if !trusted_startup {
-                account::verify_registration(&partition, &plan.owner.id, password, &machine)?;
+                account::verify_registration(
+                    &partition,
+                    &plan.owner.id,
+                    &password.machine,
+                    &machine,
+                )?;
             }
         } else {
-            plan.finish(&partition, &machine, &recovery, password)?;
+            plan.finish(&partition, &machine, &recovery, &password)?;
         }
         fs::remove_file(intent)?;
         File::open(PRIVATE)?.sync_all()?;

@@ -7,7 +7,12 @@ license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 
+[features]
+policy = ["dep:anyhow", "dep:serde_json"]
+
 [dependencies]
+anyhow = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 serde.workspace = true
 specta.workspace = true
 

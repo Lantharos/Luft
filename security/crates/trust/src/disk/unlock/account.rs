@@ -1,5 +1,7 @@
 mod change;
+mod credentials;
 pub use change::{Authority, Reservation};
+pub use credentials::{DiskKeys, SlotKey};
 
 use std::path::Path;
 
@@ -129,7 +131,7 @@ pub(crate) fn check_password(password: &Secret) -> Result<()> {
 pub fn verify_registration(
     device: &Path,
     account: &str,
-    password: &Secret,
+    password: &SlotKey,
     recovery: &Secret,
 ) -> Result<String> {
     let header = header(device, account)?;
@@ -144,14 +146,20 @@ pub fn verify_registration(
 
 pub fn enroll(device: &Path, account: &str, typed: &Secret, password: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
-    enroll_locked(device, account, typed, password)
+    check_password(password)?;
+    enroll_locked(
+        device,
+        account,
+        typed,
+        &DiskKeys::password(account, password)?.machine,
+    )
 }
 
 pub(crate) fn enroll_locked(
     device: &Path,
     account: &str,
     typed: &Secret,
-    password: &Secret,
+    password: &SlotKey,
 ) -> Result<()> {
     let before = header(device, account)?;
     ensure!(
@@ -165,9 +173,8 @@ pub(crate) fn enroll_locked(
             .any(|(_, token)| token.kind == TOKEN && token.account == account),
         "Account already enrolled"
     );
-    check_password(password)?;
     let recovery = checked_recovery(device, &before, typed)?;
-    let id = keys::add_keyslot(device, &recovery, password, &before)?;
+    let id = keys::add_derived(device, &recovery, password, &before, None)?;
     let added = set_slots(device, account, "", &[id], None);
     if let Err(error) = added {
         keys::remove_slot(device, &before, id)?;
@@ -182,7 +189,13 @@ pub(crate) fn enroll_locked(
 }
 
 pub fn open(device: &Path, account: &str, mapping: &str, password: &Secret) -> Result<()> {
-    unlock(device, account, mapping, "", password)
+    unlock(
+        device,
+        account,
+        mapping,
+        "",
+        &DiskKeys::password(account, password)?.machine,
+    )
 }
 
 pub fn unlock(
@@ -209,6 +222,12 @@ fn open_slot(device: &Path, mapping: &str, id: u32, password: &Secret) -> Result
         .arg(mapping)
         .input(password)
         .status()
+}
+
+pub(crate) fn verify_enrollment(device: &Path, account: &str, key: &SlotKey) -> Result<()> {
+    Enrollment::for_factor(&header(device, account)?, account, ENROLLMENT)?
+        .matching(device, key)?;
+    Ok(())
 }
 
 pub(crate) fn verify_recovery(device: &Path, typed: &Secret) -> Result<u32> {
@@ -238,7 +257,7 @@ pub(crate) fn provision(
     account: &str,
     spare: u32,
     recovery: &Secret,
-    password: &Secret,
+    password: &SlotKey,
 ) -> Result<()> {
     let before = header(device, account)?;
     if before
@@ -268,7 +287,7 @@ pub fn attach(
     account: &str,
     factor: &str,
     authority: &Secret,
-    key: &Secret,
+    key: &SlotKey,
 ) -> Result<()> {
     let before = header(device, account)?;
     ensure!(
@@ -297,7 +316,7 @@ pub fn attach(
     let [current] = owner.slots.as_slice() else {
         anyhow::bail!("Finish changing the password before enrollment");
     };
-    let added = keys::add_from(device, authority, key, &before, Some(*current))?;
+    let added = keys::add_derived(device, authority, key, &before, Some(*current))?;
     let verify = || -> Result<()> {
         ensure!(
             keys::opens_slot(device, added, key),

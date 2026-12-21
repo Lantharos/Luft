@@ -14,7 +14,7 @@ pub fn supported(config: Option<&Value>) -> Result<bool> {
 }
 
 fn compatible(config: Option<&Value>, split: bool) -> bool {
-    let layout = if split { "account-v1" } else { "system" };
+    let layout = if split { "account-v2" } else { "system" };
     let Some(layouts) =
         config.and_then(|config| config.pointer("/config/Labels/com.lantharos.storage-layouts"))
     else {

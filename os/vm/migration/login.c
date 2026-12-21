@@ -7,6 +7,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+static const char *activation;
+
 struct credentials {
     const char *password;
     unsigned prompts;
@@ -24,7 +26,12 @@ static int respond(int count, const struct pam_message **messages,
     }
     credentials->prompts++;
     *responses = calloc(1, sizeof **responses);
-    (*responses)->resp = strdup(credentials->password);
+    const char *reply = credentials->password;
+    if (activation && credentials->prompts == 1) {
+        assert(!strncmp(messages[0]->msg, "Recovery key:", 13));
+        reply = activation;
+    }
+    (*responses)->resp = strdup(reply);
     return PAM_SUCCESS;
 }
 
@@ -35,7 +42,7 @@ static pam_handle_t *start(const char *service, struct credentials *credentials)
     int status = pam_authenticate(handle, 0);
     if (status != PAM_SUCCESS)
         fprintf(stderr, "%s: %s\n", service, pam_strerror(handle, status));
-    assert(credentials->prompts == 1);
+    assert(credentials->prompts == 1 || (activation && credentials->prompts == 2));
     if (status == PAM_AUTH_ERR) {
         pam_end(handle, status);
         return NULL;
@@ -60,6 +67,23 @@ static void logout(pam_handle_t *handle) {
 
 int main(int argc, char **argv) {
     assert(getpid() != 1 && access("/bin/relocate", X_OK) == 0);
+    if (argc == 2 && !strcmp(argv[1], "activate")) {
+        activation = "legal winner thank year wave sausage worth useful legal winner thank yellow";
+        struct credentials refused = {"owner-password", 0};
+        assert(!start("greetd", &refused));
+        assert(access("/dev/mapper/luft-machine", F_OK) == -1);
+        activation = "letter advice cage absurd amount doctor acoustic avoid letter advice cage above";
+        struct credentials wrong = {"wrong-password", 0};
+        assert(!start("greetd", &wrong));
+        assert(access("/dev/mapper/luft-machine", F_OK) == -1);
+        struct credentials owner = {"owner-password", 0};
+        pam_handle_t *session = login(&owner);
+        assert(owner.prompts == 2);
+        assert(access("/var/home/owner/document", R_OK) == 0);
+        logout(session);
+        puts("Account activated in the greeter");
+        return 0;
+    }
     if (argc == 2 && !strcmp(argv[1], "change")) {
         struct credentials replacement = {"replacement-password", 0};
         struct pam_conv conversation = {respond, &replacement};

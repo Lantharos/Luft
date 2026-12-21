@@ -100,13 +100,19 @@ impl Account {
 pub fn register(
     user: &str,
     id: &str,
-    import: bool,
     machine_key: &Secret,
     home_key: &Secret,
     password: &Secret,
 ) -> Result<()> {
     let _lock = layout::claim()?;
-    register_locked(user, id, import, machine_key, home_key, password)
+    register_locked(
+        user,
+        id,
+        false,
+        machine_key,
+        home_key,
+        &account::DiskKeys::password(id, password)?,
+    )
 }
 
 pub(super) fn register_locked(
@@ -115,7 +121,7 @@ pub(super) fn register_locked(
     import: bool,
     machine_key: &Secret,
     home_key: &Secret,
-    password: &Secret,
+    password: &account::DiskKeys,
 ) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let (uid, gid) = local(user)?;
@@ -140,13 +146,13 @@ pub(super) fn register_locked(
             account::verify_recovery(&partition, machine_key)?;
             metadata.uuid
         } else {
-            account::verify_registration(&partition, id, password, machine_key)?
+            account::verify_registration(&partition, id, &password.machine, machine_key)?
         },
     )?;
     volume(
         &mount,
         &name,
-        account::verify_registration(&account.image(), id, password, home_key)?,
+        account::verify_registration(&account.image(), id, &password.home, home_key)?,
     )?;
     let root = Path::new(&mount);
     let public = PathBuf::from(format!("{DIRECTORY}/{uid}"));
@@ -188,7 +194,7 @@ pub(super) fn register_locked(
         paths::write_private(&intent, &requested)?;
         sync(root)?;
     }
-    super::devices::prepare(root, &account, password)?;
+    super::devices::prepare(root, &account, password, &keys::recovery_key(home_key)?)?;
     if private.try_exists()? {
         account.verify()?;
         if import && old.try_exists()? {

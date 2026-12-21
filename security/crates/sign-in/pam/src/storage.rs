@@ -7,7 +7,7 @@ use std::path::Path;
 use std::ptr;
 use std::time::Duration;
 
-use luft_sign_in_wire::{self as wire, Secret, Session};
+use luft_sign_in_wire::{self as wire, Admission, Secret, Session};
 
 use super::handle::{Handle, PamHandle, pam_get_data, pam_set_data};
 use super::{PAM_IGNORE, PAM_SERVICE_ERR, PAM_SUCCESS};
@@ -21,7 +21,7 @@ unsafe extern "C" {
     fn pam_modutil_getpwnam(pamh: *mut PamHandle, user: *const c_char) -> *const libc::passwd;
 }
 
-fn exchange(message: Session) -> io::Result<bool> {
+fn exchange(message: Session) -> io::Result<Admission> {
     let mut socket = UnixStream::connect(wire::STORAGE)?;
     socket.set_read_timeout(Some(Duration::from_secs(180)))?;
     wire::write(&mut socket, &message).map_err(io::Error::other)?;
@@ -30,7 +30,7 @@ fn exchange(message: Session) -> io::Result<bool> {
 }
 
 fn request(message: Session) -> io::Result<()> {
-    if !exchange(message)? {
+    if exchange(message)? != Admission::Ready {
         return Err(io::ErrorKind::PermissionDenied.into());
     }
     Ok(())
@@ -135,15 +135,23 @@ pub(super) fn startup(handle: &Handle) -> c_int {
         Ok(None) => return PAM_IGNORE,
         Err(status) => return status,
     };
-    match exchange(Session::Startup {
+    let activation = match exchange(Session::Startup {
         user: user.clone(),
         recovery: None,
     }) {
-        Ok(true) => return PAM_IGNORE,
-        Err(_) => return PAM_SERVICE_ERR,
-        Ok(false) => {}
-    }
-    handle.tell("Startup could not be verified", false);
+        Ok(Admission::Ready) => return PAM_IGNORE,
+        Ok(Admission::Machine) => false,
+        Ok(Admission::Activate) => true,
+        _ => return PAM_SERVICE_ERR,
+    };
+    handle.tell(
+        if activation {
+            "Finish setting up your encrypted home"
+        } else {
+            "Startup could not be verified"
+        },
+        false,
+    );
     let Some(words) = handle.ask(super::RECOVERY_KEY, false) else {
         return super::PAM_CONV_ERR;
     };
@@ -152,10 +160,17 @@ pub(super) fn startup(handle: &Handle) -> c_int {
         user,
         recovery: Some(key.clone()),
     }) {
-        Ok(true) => (),
+        Ok(Admission::Ready) => (),
         Err(_) => return PAM_SERVICE_ERR,
-        Ok(false) => {
-            handle.tell(super::WRONG_RECOVERY_KEY, true);
+        Ok(_) => {
+            handle.tell(
+                if activation {
+                    "That isn't your personal recovery key"
+                } else {
+                    super::WRONG_RECOVERY_KEY
+                },
+                true,
+            );
             return super::PAM_AUTH_ERR;
         }
     }

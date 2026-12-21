@@ -28,7 +28,11 @@
 	"apps/system/setup/installer/src/install/configure/networks.rs": {
 		"/etc/NetworkManager/system-connections": "Reads the live system's Wi-Fi networks, to hand them to the installed one as NetworkManager's own configuration"
 	},
-	"apps/system/setup/installer/src/install/newest/policy.rs": {
+	"os/migration/src/bin/luft-stage.rs": {
+		"/etc": "Confirms the running deployment belongs to the encrypted volume",
+		"/etc/NetworkManager/system-connections": "Reads the active network profiles to copy into encrypted machine storage"
+	},
+	"packages/system/variant/src/policy.rs": {
 		"/etc/containers/policy.json": "Reads which signatures updates require, to hold the newest image to the same"
 	},
 	"apps/system/setup/installer/src/unclaimed/erase.rs": {
@@ -102,6 +106,12 @@
 		"/etc/ssh/ssh_host_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint"
 	},
+	"security/crates/trust/src/disk/login/boot.rs": {
+		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment"
+	},
+	"security/crates/trust/src/disk/login/storage.rs": {
+		"/etc/NetworkManager/system-connections": "Mounts the encrypted connection directory at the path NetworkManager reads"
+	},
 	"security/crates/trust/src/disk/mod.rs": {
 		"/etc/initrd-release": "Checks for the initramfs before changing a volume key or releasing old home data"
 	},
@@ -123,6 +133,9 @@
 		"/etc/ssh": "Makes the post-quantum host key next to the ones sshd-keygen makes",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key": "Makes the post-quantum host key next to the ones sshd-keygen makes",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Labels the public half of the post-quantum host key for SELinux"
+	},
+	"security/data/trust/network.conf": {
+		"/etc/NetworkManager/system-connections": "Starts NetworkManager only after its encrypted connection directory is mounted"
 	},
 	"security/data/trust/systemd/trustd-policy.path": {
 		"/etc/luft/policy.d": "Follows the policy for device encryption when a local administrator changes it"

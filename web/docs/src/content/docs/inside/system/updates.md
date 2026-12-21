@@ -46,9 +46,9 @@ Every image carries its version in its configuration, which the image's signatur
 
 ### Storage compatibility
 
-The image label `com.lantharos.storage-layouts` lists the layouts a version can boot. An image that supports both the original system partition and separate encrypted homes lists `system account-v1`. Older images without this label can boot the original layout only.
+The image label `com.lantharos.storage-layouts` lists the layouts a version can boot. An image that supports both the original system partition and separate encrypted homes lists `system account-v2`. Older images without this label can boot the original layout only.
 
-The updater checks the offered image, the signed deployment staged by bootc and the version kept for rollback. On a machine with encrypted homes it refuses to select a deployment without `account-v1`. Before switching to a kept deployment, it also compares local users, password records and group memberships. A rollback that restores a previous password could otherwise leave the encrypted home inaccessible. This check applies to updates through Luft. Direct bootc commands and firmware boot entries are outside the updater.
+The updater checks the offered image, the signed deployment staged by bootc and the version kept for rollback. On a machine with encrypted homes it refuses to select a deployment without `account-v2`. Before switching to a kept deployment, it also compares local users, password records and group memberships. A rollback that restores a previous password could otherwise leave the encrypted home inaccessible. This check applies to updates through Luft. Direct bootc commands and firmware boot entries are outside the updater.
 
 ### The schedule
 

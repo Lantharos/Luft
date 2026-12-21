@@ -2,13 +2,36 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Result, ensure};
 
-use super::{Enrollment, check_password, header, keys, luks, recovery_slot, set_slots, slot};
+use super::{Enrollment, SlotKey, header, keys, luks, recovery_slot, set_slots, slot};
 use crate::system::secrets::secret::Secret;
 
 #[derive(Clone, Copy)]
 pub enum Authority<'a> {
     Password(&'a Secret),
+    Enrollment(&'a SlotKey),
     Recovery(&'a Secret),
+}
+
+impl<'a> Authority<'a> {
+    fn source(
+        self,
+        device: &Path,
+        metadata: &luks::Header,
+        account: &str,
+    ) -> Result<(&'a Secret, u32)> {
+        match self {
+            Self::Recovery(key) => Ok((key, recovery_slot(device, metadata, key)?)),
+            Self::Enrollment(key) => Ok((
+                key,
+                Enrollment::for_factor(metadata, account, super::ENROLLMENT)?
+                    .matching(device, key)?,
+            )),
+            Self::Password(key) => Ok((
+                key,
+                Enrollment::read(metadata, account)?.matching(device, key)?,
+            )),
+        }
+    }
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -53,8 +76,8 @@ impl Reservation {
         let enrollment = self.check(&metadata, account)?;
         let keep = match authority {
             Authority::Password(authenticated) => enrollment.matching(device, authenticated)?,
-            Authority::Recovery(key) => {
-                recovery_slot(device, &metadata, key)?;
+            Authority::Enrollment(_) | Authority::Recovery(_) => {
+                authority.source(device, &metadata, account)?;
                 if enrollment.slots.contains(&self.old) {
                     self.old
                 } else {
@@ -83,9 +106,8 @@ impl Reservation {
         device: &Path,
         account: &str,
         authority: Authority<'_>,
-        new: &Secret,
+        new: &SlotKey,
     ) -> Result<Change> {
-        check_password(new)?;
         let before = header(device, account)?;
         let enrollment = self.check(&before, account)?;
         ensure!(
@@ -93,14 +115,14 @@ impl Reservation {
             "Reserved slot unavailable"
         );
         let old = slot(&before, account)?;
-        let (key, source) = match authority {
-            Authority::Password(current) => {
-                ensure!(new != current, "Choose a different password");
-                (current, enrollment.matching(device, current)?)
-            }
-            Authority::Recovery(key) => (key, recovery_slot(device, &before, key)?),
-        };
-        let added = keys::add_from(device, key, new, &before, Some(source))?;
+        if let Authority::Password(current) = authority {
+            ensure!(
+                new.bytes() != current.bytes(),
+                "Choose a different password"
+            );
+        }
+        let (key, source) = authority.source(device, &before, account)?;
+        let added = keys::add_derived(device, key, new, &before, Some(source))?;
         let verify = || -> Result<()> {
             ensure!(
                 keys::opens_slot(device, added, new),

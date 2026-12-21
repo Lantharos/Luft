@@ -6963,8 +6963,11 @@ dependencies = [
  "libc",
  "luft-meet",
  "luft-recovery-key",
+ "luft-variant",
+ "serde_json",
  "sha2",
  "sushi",
+ "tempfile",
  "uuid",
  "zeroize",
 ]
@@ -7433,7 +7436,9 @@ dependencies = [
 name = "luft-variant"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "serde",
+ "serde_json",
  "specta",
 ]
 

@@ -2,7 +2,7 @@ mod images;
 mod layers;
 mod layout;
 mod lease;
-mod policy;
+use luft_variant::policy;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

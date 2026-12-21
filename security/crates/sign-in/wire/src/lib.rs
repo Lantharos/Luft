@@ -9,6 +9,14 @@ pub fn lease(uid: u32) -> String {
     format!("/run/greetd/login-{uid}")
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Admission {
+    Ready,
+    Machine,
+    Activate,
+    Denied,
+}
+
 #[derive(Serialize, Deserialize)]
 pub enum Session {
     Startup {

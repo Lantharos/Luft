@@ -16,12 +16,12 @@ if ! cmp -s "$policy" /var/lib/luft-login-policy; then
 fi
 mkdir -p /var/home /sysroot /run/trustd
 mount --bind / /sysroot
+recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
+home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
 if [[ ! -e /var/lib/luft-accounts/1000 ]]; then
     id owner &>/dev/null || useradd -M -d /var/home/owner -u 1000 owner
     echo owner:owner-password | chpasswd
     echo "Preparing machine storage"
-    recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
-    home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
     echo "$recovery" | trustctl encryption initialize-machine /dev/vda3
     if grep -qw luft.trusted-vm /proc/cmdline; then
         printf %s "$recovery" | /usr/libexec/login-trusted /dev/vda3
@@ -87,6 +87,12 @@ if grep -qw luft.trusted-vm /proc/cmdline; then
     systemctl start trustd-machine.service
     if grep -qw luft.recover /proc/cmdline; then
         [[ ! -e /dev/mapper/luft-machine ]]
+        if printf '%s\n%s\n' "$home_key" untrusted-change | trustctl encryption reset-login owner; then exit 1; fi
+        [[ ! -e /dev/mapper/luft-machine ]]
+        printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password |
+            trustctl encryption reset-login owner --machine-recovery
+        [[ ! -e /dev/mapper/luft-machine ]]
+        echo "Trusted startup required both recovery keys for password reset"
     else
         [[ -b /dev/mapper/luft-machine ]]
     fi
@@ -118,6 +124,10 @@ grep -qx mounted /opt/login-probe
 mountpoint /var/home/owner
 mountpoint /var/lib/luft/system-packages
 mountpoint /var/cache/luft/system-packages
+for path in /etc/NetworkManager/system-connections /var/lib/NetworkManager /var/lib/fprint /var/log/journal /var/lib/systemd/coredump /var/lib/crashd; do
+    [[ $(findmnt -no SOURCE "$path") == /dev/mapper/luft-machine\[* ]]
+    matchpathcon -V "$path"
+done
 [[ $(stat -c %u /var/home/owner) == 1000 ]]
 matchpathcon -V /var/home/owner /var/lib/luft/system-packages /var/cache/luft/system-packages
 if grep -qw luft.recover /proc/cmdline; then

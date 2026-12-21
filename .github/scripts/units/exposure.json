@@ -22,6 +22,8 @@
 	"security/crates/greeter/data/luft-password.service": 1.4,
 	"security/crates/keyring/data/system/luft-keyring-unlock.service": 1.5,
 	"security/crates/keyring/data/user/luft-keyring.service": 9.2,
+	"security/data/trust/dracut/trustd-protect.service": 3.6,
+	"security/data/trust/systemd/trustd-diagnostics.service": 2.4,
 	"services/watchdog/data/luft-incident.service": 2.3,
 	"services/watchdog/data/luft-watchdog.service": 3,
 	"os/image/files/usr/lib/dracut/modules.d/90luft-added-files/luft-added-files.service": 9.4,

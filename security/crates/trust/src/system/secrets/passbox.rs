@@ -64,21 +64,28 @@ fn half_the_memory_kib() -> u32 {
         })
 }
 
-fn derive(passphrase: &Secret, salt: &[u8], costs: &Costs) -> Result<[u8; 32]> {
+pub(crate) fn account_key(password: &Secret, salt: &[u8]) -> Result<Secret> {
+    let costs = Costs {
+        memory_kib: MEMORY_KIB,
+        passes: PASSES,
+        lanes: LANES,
+    };
+    derive(password, salt, &costs)
+}
+
+fn derive(passphrase: &Secret, salt: &[u8], costs: &Costs) -> Result<Secret> {
     let params = Params::new(costs.memory_kib, costs.passes, costs.lanes, Some(32))
         .map_err(|error| anyhow!("{error}"))?;
-    let mut key = [0u8; 32];
+    let mut key = vec![0u8; 32];
     Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
         .hash_password_into(passphrase.bytes(), salt, &mut key)
         .map_err(|error| anyhow!("{error}"))?;
-    Ok(key)
+    Ok(Secret::new(key))
 }
 
 fn cipher(passphrase: &Secret, salt: &[u8], costs: &Costs) -> Result<XChaCha20Poly1305> {
-    let mut key = derive(passphrase, salt, costs)?;
-    let cipher = XChaCha20Poly1305::new(&key.into());
-    key.fill(0);
-    Ok(cipher)
+    let key = derive(passphrase, salt, costs)?;
+    XChaCha20Poly1305::new_from_slice(key.bytes()).map_err(|error| anyhow!("{error}"))
 }
 
 pub fn close(secret: &Secret, passphrase: &Secret, bound_to: &[u8]) -> Result<Vec<u8>> {

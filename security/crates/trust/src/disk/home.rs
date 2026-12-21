@@ -23,7 +23,14 @@ pub fn create(
     password: &Secret,
 ) -> Result<()> {
     let _lock = super::layout::claim()?;
-    create_locked(directory, id, size_mib, recovery, password)
+    account::check_password(password)?;
+    create_locked(
+        directory,
+        id,
+        size_mib,
+        recovery,
+        &account::DiskKeys::password(id, password)?.home,
+    )
 }
 
 pub(super) fn create_locked(
@@ -31,7 +38,7 @@ pub(super) fn create_locked(
     id: &str,
     size_mib: u64,
     recovery: &Secret,
-    password: &Secret,
+    password: &account::SlotKey,
 ) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let parent = directory.symlink_metadata()?;
@@ -56,7 +63,7 @@ pub(super) fn create_locked(
         encryption::initialize(&pending, recovery)?;
         account::enroll_locked(&pending, id, recovery, password)?;
         let mapping = format!("luft-home-{id}");
-        account::open(&pending, id, &mapping, password)?;
+        account::unlock(&pending, id, &mapping, "", password)?;
         let formatted = Tool::new("mkfs.btrfs")
             .arg("--nodiscard")
             .arg(format!("/dev/mapper/{mapping}"))
@@ -79,7 +86,7 @@ pub(super) fn create_locked(
 #[derive(Clone, Copy)]
 pub(super) struct Credential<'a> {
     pub factor: &'a str,
-    pub key: &'a Secret,
+    pub keys: &'a account::DiskKeys,
 }
 
 fn mount(
@@ -87,16 +94,11 @@ fn mount(
     account_id: &str,
     mapping: &str,
     target: &str,
-    credential: Credential<'_>,
+    factor: &str,
+    key: &Secret,
 ) -> Result<()> {
     mount_with(target, mapping, || {
-        account::unlock(
-            device,
-            account_id,
-            mapping,
-            credential.factor,
-            credential.key,
-        )
+        account::unlock(device, account_id, mapping, factor, key)
     })
 }
 
@@ -155,7 +157,14 @@ fn open_image(
             && file.mode() & 0o077 == 0,
         "Expected a private home image"
     );
-    mount(image, id, mapping, target, credential)
+    mount(
+        image,
+        id,
+        mapping,
+        target,
+        credential.factor,
+        &credential.keys.home,
+    )
 }
 
 pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
@@ -166,7 +175,7 @@ pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
         id,
         Credential {
             factor: "",
-            key: password,
+            keys: &account::DiskKeys::password(id, password)?,
         },
         startup::required(&startup::metadata(device)?)?,
         None,
@@ -188,22 +197,56 @@ fn machine_mounted(device: &Path) -> Result<bool> {
     Ok(existing.is_some())
 }
 
+pub(super) fn with_personal_recovery<T>(
+    device: &Path,
+    id: &str,
+    trusted: bool,
+    key: &account::SlotKey,
+    action: impl FnOnce() -> Result<T>,
+) -> Result<T> {
+    ensure!(
+        startup::required(&startup::metadata(device)?)? == trusted,
+        "Startup policy changed"
+    );
+    with_machine(
+        device,
+        || Ok(()),
+        || {
+            ensure!(!trusted, "Enter the machine recovery key");
+            account::unlock(device, id, MACHINE, account::ENROLLMENT, key)
+        },
+        action,
+    )
+}
+
 pub(super) fn with_recovery<T>(
     device: &Path,
     recovery: &Secret,
     action: impl FnOnce() -> Result<T>,
 ) -> Result<T> {
+    with_machine(
+        device,
+        || account::verify_recovery(device, recovery).map(|_| ()),
+        || account::recover(device, MACHINE, recovery),
+        action,
+    )
+}
+
+fn with_machine<T>(
+    device: &Path,
+    verify: impl FnOnce() -> Result<()>,
+    unlock: impl FnOnce() -> Result<()>,
+    action: impl FnOnce() -> Result<T>,
+) -> Result<T> {
     let existing = machine_mounted(device)?;
     let prepared = !existing && startup::ready(device)?;
     if existing || prepared {
-        account::verify_recovery(device, recovery)?;
+        verify()?;
         if prepared {
             mount_prepared()?;
         }
     } else {
-        mount_with(STATE, MACHINE, || {
-            account::recover(device, MACHINE, recovery)
-        })?;
+        mount_with(STATE, MACHINE, unlock)?;
     }
     let result = action();
     if prepared {
@@ -231,7 +274,14 @@ pub(super) fn with_home(
             let key = recovery.context("Enter the machine recovery key")?;
             mount_with(STATE, MACHINE, || account::recover(device, MACHINE, key))?;
         } else {
-            mount(device, id, MACHINE, STATE, credential)?;
+            mount(
+                device,
+                id,
+                MACHINE,
+                STATE,
+                credential.factor,
+                &credential.keys.machine,
+            )?;
         }
     }
     let (target, mapping) = home(id);

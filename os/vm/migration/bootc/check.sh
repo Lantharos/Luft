@@ -16,6 +16,13 @@ guest before
 capture greeter
 control key ret
 sleep 1
+if [[ ${1:-} == --activate ]]; then
+    guest activation
+    capture activation
+    control type 'letter advice cage absurd amount doctor acoustic avoid letter advice cage above'
+    control key ret
+    sleep 1
+fi
 capture password
 guest trace
 control type owner-password

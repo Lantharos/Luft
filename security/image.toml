@@ -17,6 +17,12 @@ part = "boot"
 "/usr/share/polkit-1/actions/" = ["data/firewall/com.lantharos.firewall.policy", "data/remote-login/com.lantharos.remote-login.policy", "data/usb/com.lantharos.usb-protection.policy", "data/sign-in/com.lantharos.sign-in.policy", "data/trust/com.lantharos.trust.policy"]
 "/usr/lib/tmpfiles.d/trustd.conf" = "data/trust/trustd.tmpfiles"
 "/usr/lib/tmpfiles.d/appguard.conf" = "data/apps/appguard.tmpfiles"
+"/usr/lib/systemd/system/systemd-journal-flush.service.d/luft.conf" = "data/trust/journal.conf"
+"/usr/lib/systemd/system/crashd.service.d/luft.conf" = "data/trust/crashes.conf"
+"/usr/lib/systemd/system/crashd.socket.d/luft.conf" = "data/trust/crashes.conf"
+"/usr/lib/systemd/system/NetworkManager.service.d/luft.conf" = "data/trust/network.conf"
+"/usr/lib/systemd/system/NetworkManager-wait-online.service.d/luft.conf" = "data/trust/network.conf"
+"/usr/lib/systemd/system/fprintd.service.d/luft.conf" = "data/trust/fingerprint.conf"
 "/usr/lib/systemd/system/sshd.service.d/remoted.conf" = "data/remote-login/sshd.service.conf"
 "/usr/lib/systemd/system/sshd-keygen.target.d/luft.conf" = "data/remote-login/sshd-keygen.target.conf"
 "/etc/ssh/sshd_config.d/05-luft.conf" = { from = "data/remote-login/05-luft.conf", mode = "600" }
@@ -38,6 +44,7 @@ part = "boot"
     "data/trust/dracut/root-waits-for-unlock.conf",
     "data/trust/dracut/trustd-encrypt.service",
     "data/trust/dracut/trustd-machine.service",
+    "data/trust/dracut/trustd-protect.service",
     "data/trust/dracut/trustd-move.service",
     "data/trust/dracut/trustd-move-drive.service",
     "data/trust/dracut/trustd-unclaimed.service",

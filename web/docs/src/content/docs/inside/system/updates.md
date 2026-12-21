@@ -44,6 +44,12 @@ Administrators signed in at the computer may download and stage updates without 
 
 Every image carries its version in its configuration, which the image's signature covers. A check on schedule ignores an older image, and whatever a download or a switch stages is compared with the running version once bootc has checked its signature: when it's older, the updater removes it again with `bootc delete-deployment` and says so, and `Apply` checks once more. A switch that would start the kept version is refused the same way when that version is older. Only `Rollback` starts an older version, and only the one kept on the computer. That keeps anyone from handing a computer an old, signed image with holes fixed since. A system whose own version isn't one of Luft's, such as a development build, takes any image.
 
+### Storage compatibility
+
+The image label `com.lantharos.storage-layouts` lists the layouts a version can boot. An image that supports both the original system partition and separate encrypted homes lists `system account-v1`. Older images without this label can boot the original layout only.
+
+The updater checks the offered image, the signed deployment staged by bootc and the version kept for rollback. On a machine with encrypted homes it refuses to select a deployment without `account-v1`. Before switching to a kept deployment, it also compares local users, password records and group memberships. A rollback that restores a previous password could otherwise leave the encrypted home inaccessible. This check applies to updates through Luft. Direct bootc commands and firmware boot entries are outside the updater.
+
 ### The schedule
 
 The updater owns when updates are looked for. The schedule (every day, every week or only on request) and whether to download what's found live in `/var/lib/updater/schedule.json`, so they're the same for every account and survive going back to an earlier version.

@@ -13,7 +13,7 @@ use serde_json::{Map, Value, json};
 
 use crate::command::{self, run};
 use crate::progress::Pull;
-use crate::signatures;
+use crate::{signatures, storage};
 
 const BOOTC: &str = "bootc";
 const REGISTRY: &str = "registry";
@@ -126,18 +126,21 @@ fn older_than_running(host: &Value, config: Option<&Value>) -> bool {
         })
 }
 
-/// Takes a staged version that's older than the running one away again. Only going back to
-/// the version kept on the computer may start an older one.
-fn refuse_older() -> Result<()> {
+fn check_staged() -> Result<()> {
     let host = host()?;
     let Some(staged) = verity(&host, "staged") else {
         return Ok(());
     };
-    if !older_than_running(&host, slot_config(&host, "staged").as_ref()) {
+    let config = slot_config(&host, "staged");
+    let reason = if !storage::supported(config.as_ref())? {
+        storage::INCOMPATIBLE
+    } else if older_than_running(&host, config.as_ref()) {
+        OLDER
+    } else {
         return Ok(());
-    }
+    };
     bootc(&["delete-deployment", staged])?;
-    bail!(OLDER);
+    bail!(reason);
 }
 
 pub fn status(waiting: Option<Channel>) -> Result<String> {
@@ -170,6 +173,9 @@ fn available(host: &Value) -> Result<bool> {
         return Ok(false);
     }
     let offered = offered(&image)?;
+    if !storage::supported(Some(&offered))? {
+        bail!(storage::INCOMPATIBLE);
+    }
     if older_than_running(host, Some(&offered)) {
         eprintln!("The update server offers a version older than the running one.");
         return Ok(false);
@@ -223,6 +229,13 @@ fn toward(host: &Value, target: Reference, keep_updating: bool) -> Result<Next> 
         Err(error) if not_published(&error) => None,
         Err(error) => return Err(error),
     };
+    if config.is_some() && !storage::supported(config.as_ref())? {
+        return if keep_updating {
+            update(host)
+        } else {
+            Err(anyhow!(storage::INCOMPATIBLE))
+        };
+    }
     let reachable = config.filter(|config| {
         !older_than_running(host, Some(config)) && !has_root(host, "staged", config)
     });
@@ -269,7 +282,18 @@ pub fn published(channel: Channel) -> Option<bool> {
     }
 }
 
+fn check_rollback(host: &Value) -> Result<()> {
+    if !storage::supported(slot_config(host, "rollback").as_ref())? {
+        bail!(storage::INCOMPATIBLE);
+    }
+    storage::check_accounts(verity(host, "rollback"))
+}
+
 pub fn rollback() -> Result<()> {
+    let host = host()?;
+    if host.pointer("/spec/bootOrder").and_then(Value::as_str) != Some("rollback") {
+        check_rollback(&host)?;
+    }
     bootc(&["rollback"]).map(drop)
 }
 
@@ -278,14 +302,15 @@ fn start_kept_version() -> Result<()> {
     if older_than_running(&host, slot_config(&host, "rollback").as_ref()) {
         bail!(OLDER);
     }
+    check_rollback(&host)?;
     if host.pointer("/spec/bootOrder").and_then(Value::as_str) == Some("rollback") {
         return Ok(());
     }
-    rollback()
+    bootc(&["rollback"]).map(drop)
 }
 
 pub fn apply() -> Result<()> {
-    refuse_older()?;
+    check_staged()?;
     bootc(&["upgrade", "--from-downloaded"]).map(drop)
 }
 
@@ -448,7 +473,7 @@ impl Fetch {
             }
             return Err(command::failure(BOOTC, &errors));
         }
-        refuse_older()
+        check_staged()
     }
 }
 

@@ -1,0 +1,109 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+
+use anyhow::{Context, Result, ensure};
+use serde_json::Value;
+use zeroize::Zeroizing;
+
+const MARKER: &str = "/sysroot/luft-accounts";
+const DEPLOYMENTS: &str = "/sysroot/state/deploy";
+
+pub fn supported(config: Option<&Value>) -> Result<bool> {
+    Ok(compatible(config, Path::new(MARKER).try_exists()?))
+}
+
+fn compatible(config: Option<&Value>, split: bool) -> bool {
+    let layout = if split { "account-v1" } else { "system" };
+    let Some(layouts) =
+        config.and_then(|config| config.pointer("/config/Labels/com.lantharos.storage-layouts"))
+    else {
+        return !split;
+    };
+    layouts
+        .as_str()
+        .is_some_and(|list| list.split_ascii_whitespace().any(|value| value == layout))
+}
+
+pub const INCOMPATIBLE: &str = "This version of Luft cannot open the storage on this computer.";
+
+#[derive(PartialEq)]
+struct Person<'a> {
+    identity: &'a str,
+    password: &'a str,
+    groups: BTreeSet<(&'a str, &'a str)>,
+}
+
+struct Accounts {
+    passwd: String,
+    shadow: Zeroizing<String>,
+    group: String,
+}
+
+impl Accounts {
+    fn read(directory: &Path) -> Result<Self> {
+        Ok(Self {
+            passwd: fs::read_to_string(directory.join("passwd"))?,
+            shadow: Zeroizing::new(fs::read_to_string(directory.join("shadow"))?),
+            group: fs::read_to_string(directory.join("group"))?,
+        })
+    }
+
+    fn people(&self) -> Result<BTreeMap<&str, Person<'_>>> {
+        let mut people = BTreeMap::new();
+        for line in self.passwd.lines() {
+            let (name, identity) = line.split_once(':').context("Invalid local account")?;
+            let uid: u32 = identity
+                .split(':')
+                .nth(1)
+                .context("Missing user ID")?
+                .parse()?;
+            if uid < 1000 || uid == 65534 {
+                continue;
+            }
+            let person = Person {
+                identity,
+                password: self
+                    .shadow
+                    .lines()
+                    .find(|entry| entry.split_once(':').is_some_and(|(user, _)| user == name))
+                    .context("Missing local password record")?,
+                groups: BTreeSet::new(),
+            };
+            ensure!(
+                people.insert(name, person).is_none(),
+                "Duplicate local account"
+            );
+        }
+        for line in self.group.lines() {
+            let mut fields = line.splitn(4, ':');
+            let group = fields.next().context("Missing group")?;
+            let gid = fields.nth(1).context("Missing group ID")?;
+            let members = fields.next().context("Missing group membership")?;
+            for name in members.split(',') {
+                if let Some(person) = people.get_mut(name) {
+                    person.groups.insert((group, gid));
+                }
+            }
+        }
+        Ok(people)
+    }
+}
+
+pub fn check_accounts(rollback: Option<&str>) -> Result<()> {
+    if !Path::new(MARKER).try_exists()? {
+        return Ok(());
+    }
+    let digest = rollback.context("Missing rollback deployment")?;
+    ensure!(
+        !digest.is_empty() && digest.bytes().all(|c| c.is_ascii_hexdigit()),
+        "Invalid deployment"
+    );
+    let previous = Accounts::read(&Path::new(DEPLOYMENTS).join(digest).join("etc"))?;
+    let current = Accounts::read(Path::new("/etc"))?;
+    ensure!(
+        current.people()? == previous.people()?,
+        "The earlier version has different sign-in details. Rolling back could lock you out."
+    );
+    Ok(())
+}

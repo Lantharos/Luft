@@ -5,6 +5,7 @@ mod schedule;
 mod service;
 mod signatures;
 mod space;
+mod storage;
 
 use std::process::ExitCode;
 

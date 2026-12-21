@@ -24,12 +24,8 @@ pub fn tpm_unlocks() -> bool {
     tpm::detect().usable && signing::shipped() && efi::secure_boot() == SecureBoot::On
 }
 
-pub fn format(partition: &Path, recovery_key: &Secret, passphrase: &Secret) -> Result<PathBuf> {
+pub(super) fn initialize(partition: &Path, recovery_key: &Secret) -> Result<()> {
     check_recovery_key(recovery_key)?;
-    ensure!(
-        tpm_unlocks() || passphrase.text().chars().count() >= SHORTEST_PASSPHRASE,
-        "Without a TPM and Secure Boot, the disk needs a passphrase of at least {SHORTEST_PASSPHRASE} characters"
-    );
     Tool::new("cryptsetup")
         .args([
             "luksFormat",
@@ -39,11 +35,21 @@ pub fn format(partition: &Path, recovery_key: &Secret, passphrase: &Secret) -> R
             "--key-file",
             "-",
         ])
+        .args(luks::CIPHER)
+        .args(["--pbkdf", "argon2id"])
         .arg(partition)
         .input(recovery_key)
         .status()
         .context("The disk couldn't be encrypted")?;
-    keys::add_recovery_token(partition, 0)?;
+    keys::add_recovery_token(partition, 0)
+}
+
+pub fn format(partition: &Path, recovery_key: &Secret, passphrase: &Secret) -> Result<PathBuf> {
+    ensure!(
+        tpm_unlocks() || passphrase.text().chars().count() >= SHORTEST_PASSPHRASE,
+        "Without a TPM and Secure Boot, the disk needs a passphrase of at least {SHORTEST_PASSPHRASE} characters"
+    );
+    initialize(partition, recovery_key)?;
     if !passphrase.is_empty() {
         let header = luks::read(partition, None, 0)?.context("The disk lost its encryption")?;
         keys::add_keyslot(partition, recovery_key, passphrase, &header)?;

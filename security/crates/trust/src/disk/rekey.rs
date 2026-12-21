@@ -68,9 +68,14 @@ pub fn start(
     tpm: bool,
 ) -> Result<()> {
     let device = disk.device();
-    if state(disk.header()?.as_ref()) {
+    let header = disk.header()?;
+    if state(header.as_ref()) {
         return Ok(());
     }
+    anyhow::ensure!(
+        !header.is_some_and(|header| header.has(super::unlock::account::TOKEN)),
+        "Volume key rotation needs all enrolled account credentials"
+    );
     let first = if tpm { recovery_key } else { passphrase };
     keyring::keep_for_trust_units(KEPT, first);
     let begun = begin(&device, recovery_key, passphrase, tpm);
@@ -159,6 +164,7 @@ mod tests {
             tpm2_pin: false,
             tpm2_pcrs: Vec::new(),
             filesystem: String::new(),
+            account: String::new(),
             key: String::new(),
         }
     }

@@ -1,3 +1,4 @@
+pub mod account;
 pub mod generations;
 pub mod keys;
 pub mod luks;

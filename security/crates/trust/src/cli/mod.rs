@@ -49,7 +49,7 @@ enum Command {
         #[command(subcommand)]
         action: RecoveryAction,
     },
-    /// Encrypting the system disk while Luft is installed
+    /// Manage encrypted disks, account keyslots and home images
     Encryption {
         #[command(subcommand)]
         action: EncryptionAction,
@@ -130,6 +130,27 @@ enum RecoveryAction {
 
 #[derive(Subcommand)]
 enum EncryptionAction {
+    /// Open machine storage and a private home with one account password on stdin
+    OpenSession { device: PathBuf, account: String },
+    /// Unmount and lock a private home after its last session ends
+    CloseSession { account: String },
+    /// Create a private home image with a recovery key and account password on stdin
+    CreateHome {
+        directory: PathBuf,
+        account: String,
+        #[arg(long)]
+        size_mib: u64,
+    },
+    /// Enroll an account UUID using the recovery key and new password on stdin
+    EnrollAccount { device: PathBuf, account: String },
+    /// Open a volume using only the selected account's password slot
+    OpenAccount {
+        device: PathBuf,
+        account: String,
+        mapping: String,
+    },
+    /// Revoke an account's slot after checking the recovery key on stdin
+    RevokeAccount { device: PathBuf, account: String },
     /// Encrypt an empty partition with the recovery key and passphrase given on stdin, one per line, and open it
     Format { partition: PathBuf },
     /// Encrypt an empty partition for a computer that waits for its owner, with a temporary key the partition carries itself, and open it
@@ -315,6 +336,30 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
+        EncryptionAction::OpenSession { device, account } => {
+            disk::home::open_session(&device, &account, &ask::piped(1)?[0])
+        }
+        EncryptionAction::CloseSession { account } => disk::home::close_session(&account),
+        EncryptionAction::CreateHome {
+            directory,
+            account,
+            size_mib,
+        } => {
+            let given = ask::piped(2)?;
+            disk::home::create(&directory, &account, size_mib, &given[0], &given[1])
+        }
+        EncryptionAction::EnrollAccount { device, account } => {
+            let given = ask::piped(2)?;
+            disk::unlock::account::enroll(&device, &account, &given[0], &given[1])
+        }
+        EncryptionAction::OpenAccount {
+            device,
+            account,
+            mapping,
+        } => disk::unlock::account::open(&device, &account, &mapping, &ask::piped(1)?[0]),
+        EncryptionAction::RevokeAccount { device, account } => {
+            disk::unlock::account::revoke(&device, &account, &ask::piped(1)?[0])
+        }
         EncryptionAction::Format { partition } => {
             let given = ask::piped(2)?;
             let opened = disk::encryption::format(&partition, &given[0], &given[1])?;

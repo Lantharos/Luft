@@ -1,0 +1,152 @@
+use std::fs::{self, File};
+use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+use std::path::Path;
+
+use anyhow::{Context, Result, ensure};
+
+use super::encryption;
+use super::unlock::account;
+use crate::paths;
+use crate::system::host::blocks;
+use crate::system::host::command::Tool;
+use crate::system::host::uuid;
+use crate::system::secrets::secret::Secret;
+
+const STATE: &str = "/run/trustd/machine";
+const MACHINE: &str = "luft-machine";
+
+pub fn create(
+    directory: &Path,
+    id: &str,
+    size_mib: u64,
+    recovery: &Secret,
+    password: &Secret,
+) -> Result<()> {
+    ensure!(uuid::is_uuid(id), "Invalid account identifier");
+    let parent = directory.symlink_metadata()?;
+    ensure!(
+        parent.is_dir() && parent.uid() == 0 && parent.mode() & 0o077 == 0,
+        "Home images need a private system directory"
+    );
+    let bytes = size_mib
+        .checked_mul(1 << 20)
+        .context("Home size too large")?;
+    ensure!(size_mib >= 256, "Home image too small");
+    let path = directory.join(format!("{id}.home"));
+    let pending = directory.join(format!("{id}.partial"));
+    ensure!(!path.try_exists()?, "Home already exists");
+    let file = File::options()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&pending)?;
+    let build = || -> Result<()> {
+        file.set_len(bytes)?;
+        encryption::initialize(&pending, recovery)?;
+        account::enroll(&pending, id, recovery, password)?;
+        let mapping = format!("luft-home-{id}");
+        account::open(&pending, id, &mapping, password)?;
+        let formatted = Tool::new("mkfs.btrfs")
+            .arg("--nodiscard")
+            .arg(format!("/dev/mapper/{mapping}"))
+            .status();
+        Tool::new("cryptsetup")
+            .arg("close")
+            .arg(&mapping)
+            .status()?;
+        formatted?;
+        file.sync_all()?;
+        fs::hard_link(&pending, &path)?;
+        Ok(())
+    };
+    let result = build();
+    fs::remove_file(&pending)?;
+    File::open(directory)?.sync_all()?;
+    result
+}
+
+fn mount(
+    device: &Path,
+    account_id: &str,
+    mapping: &str,
+    target: &str,
+    password: &Secret,
+) -> Result<()> {
+    ensure!(blocks::mount_at(target).is_none(), "Volume already mounted");
+    paths::ensure_private(target)?;
+    account::open(device, account_id, mapping, password)?;
+    let mounted = Tool::new("mount")
+        .args(["-t", "btrfs", "-o", "nosuid,nodev"])
+        .arg(format!("/dev/mapper/{mapping}"))
+        .arg(target)
+        .status();
+    if let Err(error) = mounted {
+        Tool::new("cryptsetup").args(["close", mapping]).status()?;
+        return Err(error);
+    }
+    Ok(())
+}
+
+fn close(target: &str, mapping: &str) -> Result<()> {
+    Tool::new("umount").arg(target).status()?;
+    Tool::new("cryptsetup").args(["close", mapping]).status()
+}
+
+fn home(id: &str) -> (String, String) {
+    (format!("/run/trustd/homes/{id}"), format!("luft-home-{id}"))
+}
+
+fn open_image(
+    image: &Path,
+    id: &str,
+    mapping: &str,
+    target: &str,
+    password: &Secret,
+) -> Result<()> {
+    let directory = image
+        .parent()
+        .context("Missing home directory")?
+        .symlink_metadata()?;
+    let file = image.symlink_metadata()?;
+    ensure!(
+        directory.is_dir()
+            && directory.uid() == 0
+            && directory.mode() & 0o077 == 0
+            && file.is_file()
+            && file.uid() == 0
+            && file.mode() & 0o077 == 0,
+        "Expected a private home image"
+    );
+    mount(image, id, mapping, target, password)
+}
+
+pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
+    ensure!(uuid::is_uuid(id), "Invalid account identifier");
+    let _lock = super::layout::claim()?;
+    let existing = blocks::mount_at(STATE);
+    if let Some(mounted) = &existing {
+        let name = blocks::kernel_name(&mounted.source).context("Missing machine volume")?;
+        ensure!(
+            blocks::dm_name(&name).as_deref() == Some(MACHINE)
+                && blocks::slaves(&name)
+                    == [blocks::kernel_name(device).context("Missing partition")?],
+            "Different machine volume already mounted"
+        );
+    } else {
+        mount(device, id, MACHINE, STATE, password)?;
+    }
+    let (target, mapping) = home(id);
+    let image = Path::new(STATE).join("homes").join(format!("{id}.home"));
+    let opened = open_image(&image, id, &mapping, &target, password);
+    if opened.is_err() && existing.is_none() {
+        close(STATE, MACHINE)?;
+    }
+    opened
+}
+
+pub fn close_session(id: &str) -> Result<()> {
+    ensure!(uuid::is_uuid(id), "Invalid account identifier");
+    let _lock = super::layout::claim()?;
+    let (target, mapping) = home(id);
+    close(&target, &mapping)
+}

@@ -116,13 +116,15 @@ pub fn unlock_key(device: &Path, header: Option<&Path>, typed: &Secret) -> Resul
 }
 
 pub fn add_keyslot(device: &Path, unlock: &Secret, new: &Secret, header: &Header) -> Result<u32> {
-    let slot = header.free_slot();
+    let slot = header.free_slot()?;
     let scratch = Scratch::empty()?;
     let new_key = scratch.write("new-key", new)?;
     Tool::new("cryptsetup")
         .args([
             "luksAddKey",
             "--batch-mode",
+            "--pbkdf",
+            "argon2id",
             "--key-file",
             "-",
             "--new-key-slot",

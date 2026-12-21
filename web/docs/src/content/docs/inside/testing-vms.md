@@ -131,3 +131,13 @@ When a change can reach Kestrel, a job in a Fedora container started with system
 ```
 
 Before the nightly tag moves, the Image workflow installs each new image, the standard and the NVIDIA one, in a VM with `os/vm/disk.sh` and runs `os/vm/check.py session` on it. The tag only moves when that passes. Beside it, the shield, firewall and remote login checks run on the new standard image as it was built. Their failures mark the run as failed and keep their serial logs, but don't hold the tag back. The other part checks, `check.py rollback` and `check.py desktop-rollback` run by hand: the rollback and no-display checks seal images of their own, which needs the system before sealing and the signing keys the nightly keeps to its build.
+
+## Single-drive migration
+
+Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it twice with KVM, a single disposable disk and no TPM. It needs the Fedora tools for LUKS, Btrfs, ext4 and EROFS.
+
+The first boot shrinks Btrfs and records SHA-256 digests of the encrypted blocks that will move. It copies from the end toward the beginning and forces a reset halfway through. The second boot checks each destination against the manifest before deciding whether to copy its source again. Writes must reach the disk before the next batch can overwrite their sources.
+
+The guest splits the GPT entry, verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. All partition changes happen in the guest.
+
+This test covers interrupted copying. Its manifest and fingerprint share a test partition, so it provides no authentication against tampering. It does not cover interrupted GPT writes, a signed bootc deployment or the graphical login screen.

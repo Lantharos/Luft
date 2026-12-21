@@ -12,6 +12,8 @@ use crate::system::host::command::Tool;
 use crate::system::secrets::scratch::Scratch;
 use crate::system::secrets::secret::Secret;
 
+pub const CIPHER: [&str; 4] = ["--cipher", "aes-xts-plain64", "--key-size", "512"];
+
 pub const SYSTEMD_CRYPTSETUP: &str = "/usr/bin/systemd-cryptsetup";
 const COPIED_HEADER: &str = "/run/trustd/copied-header";
 const ROOT_MAPPING: &str = "root";
@@ -53,6 +55,8 @@ pub struct Token {
     pub tpm2_pcrs: Vec<u32>,
     #[serde(default)]
     pub filesystem: String,
+    #[serde(default, rename = "luft-account")]
+    pub account: String,
     #[serde(default)]
     pub key: String,
 }
@@ -120,10 +124,10 @@ impl Header {
             .collect()
     }
 
-    pub fn free_slot(&self) -> u32 {
+    pub fn free_slot(&self) -> Result<u32> {
         (0..32)
             .find(|slot| !self.keyslots.contains(slot))
-            .unwrap_or(31)
+            .context("The encrypted volume has no free keyslots")
     }
 }
 

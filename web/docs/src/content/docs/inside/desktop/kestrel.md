@@ -13,6 +13,10 @@ greetd starts `luft-greeter` on a private bus. Kestrel takes the seat and starts
 
 At sign-in and on the lock screen, Monument draws the on-screen keyboard inside the lock surface and sends each tap straight to the active field. Monument reads language and kiosk settings from the public policy that Locksmith writes to `/run/luft/policy/policy.json`. After authentication, greetd starts `luft-session` as the signed-in user.
 
+The greeter and the desktop have separate Kestrel processes. On a successful greeter exit, Kestrel asks DRM to keep the final composited login frame on each active output with `CLOSEFB`. The display can keep scanning out that buffer until the desktop supplies its first frame. A desktop that exits cleans up its own frames normally, since another session must never inherit them.
+
+Kestrel first tries to present a composited frame without allowing a modeset. A driver that requires a modeset can still interrupt the picture when the display configuration changes.
+
 When setup is pending, `luft-setup.target` runs Install Luft with the wallpaper, keyboard and permission prompts. Closing Install Luft ends the setup session. A normal sign-in starts `luft-session.target`. Kestrel passes the display addresses to the session, which imports them into systemd and D-Bus before launching Roof.
 
 | Service | Role |

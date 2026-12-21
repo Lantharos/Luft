@@ -27,6 +27,8 @@ fn start(partition: &Path, key: &Secret) -> Result<()> {
             "--key-file",
             "-",
         ])
+        .args(luks::CIPHER)
+        .args(["--pbkdf", "argon2id"])
         .arg(partition)
         .input(key)
         .status()

@@ -15,6 +15,18 @@ Replacing a Linux system while keeping its files next to Luft can't be encrypted
 
 A computer installed for someone else is encrypted with a temporary key until its owner sets it up, and then gets a new volume key as well ([Computers waiting for their owner](/inside/system/unclaimed/)).
 
+## Account volumes in the migration VM
+
+The [single-drive VM](/inside/testing-vms/#single-drive-migration) exercises an experimental storage layout. The installer and login screen still use the system partition described above.
+
+An account has a UUID independent of its name and numeric user ID. A `luft-account` token in each LUKS2 header associates the UUID with one password slot. The UUID and slot number are public. Opening a slot proves access to that volume. PAM still has to authorize a desktop session.
+
+Machine storage contains system package images and a root-only `homes` directory. Each home is a sparse LUKS2 image with its own volume key, Btrfs file system and recovery key. The machine recovery key opens the outer volume. Recovering a home separately requires that home's own key. Each password slot uses Argon2id, so the first sign-in pays for two password checks.
+
+`trustctl encryption open-session` reads the password once and mounts the machine volume under `/run/trustd/machine` and the requested home under `/run/trustd/homes`. If the first home fails to open, it closes the machine volume again. After the last session using a home ends, `close-session` releases that home. Other accounts can keep using the shared volume.
+
+An account slot permits password-only disk access even on a computer with a TPM. Volume key rotation refuses a volume with account slots because each slot requires a separate credential.
+
 ## Encrypting in place
 
 Settings encrypts an installed Luft without moving its files. It needs Luft's own btrfs partition, the computer plugged in, and a recovery key, plus a passphrase without a TPM. Neither key is ever written to the disk or the firmware in the clear.

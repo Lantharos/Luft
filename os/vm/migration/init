@@ -1,0 +1,96 @@
+#!/bin/bash
+set -eu
+[[ $$ == 1 ]]
+export PATH=/bin
+mount -t proc proc /proc
+grep -qw luft.migration-vm /proc/cmdline
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+exec >/dev/console 2>&1
+trap 'echo "Guest failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
+for module in dm_crypt loop erofs overlay; do insmod "/$module.ko"; done
+mkdir -p /run/cryptsetup
+recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
+owner=4153e5e4-84fd-41af-932a-762234bf60e2
+other=828c9c17-7e6c-4a99-a581-61d8b2a8d50f
+if grep -qw prepare /proc/cmdline; then
+    printf 'label: gpt\nsize=64M\nsize=700M,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vda
+    mkfs.ext4 -q /dev/vda1
+    mount /dev/vda1 /state
+    sfdisk --dump /dev/vda > /state/before
+    sfdisk --part-uuid /dev/vda 2 > /state/system-id
+    printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vda2
+    echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda2
+    printf %s "$recovery" | cryptsetup open /dev/vda2 old --key-file -
+    mkfs.btrfs -q /dev/mapper/old
+    mount /dev/mapper/old /data
+    mkdir -p /tmp/extension/opt
+    echo installed >/tmp/extension/opt/application
+    mkfs.erofs /data/packages.raw /tmp/extension
+    dd if=/dev/urandom of=/data/content bs=1M count=350
+    sha256sum /data/content > /state/check
+    btrfs filesystem resize -64M /data
+    umount /data
+    cryptsetup close old
+    sync
+else
+    mount /dev/vda1 /state
+fi
+relocate
+umount /state
+sfdisk --wipe never --wipe-partitions never /dev/vda < /run/layout
+sfdisk --verify /dev/vda
+dd if=/dev/zero of=/dev/vda2 bs=1M count=64 conv=fsync
+mount /dev/vda1 /state
+sfdisk --dump /dev/vda >/run/after
+[[ "$(sfdisk --part-uuid /dev/vda 2)" == "$(< /state/system-id)" ]]
+grep -Fx "$(grep '^label-id:' /state/before)" /run/after
+grep -Fx "$(grep '^/dev/vda1 ' /state/before)" /run/after
+printf '%s\n%s\n' "$recovery" 'owner-password' | trustctl encryption enroll-account /dev/vda3 "$owner"
+printf '%s\n%s\n' "$recovery" 'guest-password' | trustctl encryption enroll-account /dev/vda3 "$other"
+if echo owner-password | trustctl encryption open-account /dev/vda3 "$other" wrong; then exit 1; fi
+echo owner-password | trustctl encryption open-account /dev/vda3 "$owner" relocated
+mount /dev/mapper/relocated /data
+sha256sum -c /state/check
+mkdir /extension /base /merged /home
+mount -t erofs -o loop,ro /data/packages.raw /extension
+mount -t overlay overlay -o lowerdir=/extension:/base /merged
+grep -qx installed /merged/opt/application
+umount /merged
+umount /extension
+mkdir -m 700 /data/homes
+home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
+printf '%s\n%s\n' "$home_key" owner-password | trustctl encryption create-home /data/homes "$owner" --size-mib 256
+image="/data/homes/$owner.home"
+echo owner-password | trustctl encryption open-account "$image" "$owner" private
+mount -o nosuid,nodev /dev/mapper/private /home
+echo private >/home/document
+umount /home
+cryptsetup close private
+if printf %s "$recovery" | cryptsetup open --test-passphrase --key-file - "$image"; then exit 1; fi
+printf %s "$home_key" | cryptsetup open --key-file - "$image" recovered
+mount -o ro,nosuid,nodev /dev/mapper/recovered /home
+grep -qx private /home/document
+umount /home
+cryptsetup close recovered
+umount /data
+cryptsetup close relocated
+echo guest-password | trustctl encryption open-account /dev/vda3 "$other" second
+cryptsetup close second
+if echo guest-password | trustctl encryption open-session /dev/vda3 "$other"; then exit 1; fi
+[[ ! -e /dev/mapper/luft-machine ]]
+echo "$recovery" | trustctl encryption revoke-account /dev/vda3 "$other"
+if printf %s guest-password | cryptsetup open --test-passphrase --key-file - /dev/vda3; then exit 1; fi
+printf %s "$recovery" | cryptsetup open --test-passphrase --key-file - /dev/vda3
+echo owner-password | trustctl encryption open-session /dev/vda3 "$owner"
+grep -qx private "/run/trustd/homes/$owner/document"
+read -r expected _ </state/check
+[[ "$(sha256sum /run/trustd/machine/content)" == "$expected  /run/trustd/machine/content" ]]
+trustctl encryption close-session "$owner"
+echo owner-password | trustctl encryption open-session /dev/vda3 "$owner"
+trustctl encryption close-session "$owner"
+umount /run/trustd/machine
+cryptsetup close luft-machine
+echo 'Migration verified'
+sleep 0.2
+echo b >/proc/sysrq-trigger

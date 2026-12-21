@@ -6953,6 +6953,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-migration"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "luft-meet",
+ "sha2",
+]
+
+[[package]]
 name = "luft-models"
 version = "0.1.0"
 dependencies = [

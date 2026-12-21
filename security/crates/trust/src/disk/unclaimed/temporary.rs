@@ -35,6 +35,7 @@ pub fn format(partition: &Path) -> Result<Secret> {
     let key = keys::generate_recovery_key()?;
     Tool::new("cryptsetup")
         .args(["luksFormat", "--batch-mode", "--type", "luks2"])
+        .args(crate::disk::unlock::luks::CIPHER)
         .args(["--pbkdf", "pbkdf2", "--pbkdf-force-iterations"])
         .arg(QUICK_ITERATIONS)
         .args(["--label", LABEL, "--key-file", "-"])

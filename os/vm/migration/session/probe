@@ -12,7 +12,7 @@ def check():
     if home != Path("/var/home/owner") or not home.is_mount():
         return "missing home"
     boot = Path("/proc/cmdline").read_text().split()
-    if "luft.use-key" in boot:
+    if "luft.use-key" in boot or "luft.recover" in boot:
         if (home / "document").read_text() != "sample":
             return "document missing"
     else:
@@ -60,4 +60,5 @@ except Exception as error:
     result = str(error)
 with open("/run/login-result", "w") as output:
     print(result, file=output)
-os.execl("/usr/bin/sleep", "sleep", "infinity")
+with open("/run/login-finish") as command:
+    assert command.readline().strip() == "logout"

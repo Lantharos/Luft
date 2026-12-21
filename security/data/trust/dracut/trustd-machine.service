@@ -1,0 +1,24 @@
+[Unit]
+Description=Prepare encrypted machine storage for sign-in
+DefaultDependencies=no
+ConditionPathIsDirectory=|/sysroot/luft-accounts
+ConditionPathIsDirectory=|/sysroot/sysroot/luft-accounts
+After=sysroot.mount systemd-pcrphase-initrd.service tpm2.target
+Before=initrd.target initrd-switch-root.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/trustctl encryption prepare-startup
+SyslogIdentifier=trustd
+TimeoutSec=30
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_SYS_ADMIN CAP_IPC_LOCK CAP_SYS_RESOURCE
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @raw-io @reboot @swap
+IPAddressDeny=any

@@ -21,12 +21,16 @@ unsafe extern "C" {
     fn pam_modutil_getpwnam(pamh: *mut PamHandle, user: *const c_char) -> *const libc::passwd;
 }
 
-fn request(message: Session) -> io::Result<()> {
+fn exchange(message: Session) -> io::Result<bool> {
     let mut socket = UnixStream::connect(wire::STORAGE)?;
     socket.set_read_timeout(Some(Duration::from_secs(180)))?;
     wire::write(&mut socket, &message).map_err(io::Error::other)?;
     drop(message);
-    if !wire::read::<bool>(&mut socket).map_err(io::Error::other)? {
+    wire::read(&mut socket).map_err(io::Error::other)
+}
+
+fn request(message: Session) -> io::Result<()> {
+    if !exchange(message)? {
         return Err(io::ErrorKind::PermissionDenied.into());
     }
     Ok(())
@@ -63,6 +67,7 @@ struct Login {
     uid: u32,
     authenticator: Option<String>,
     credential: Option<Secret>,
+    recovery: Option<Secret>,
     lease: Option<File>,
     displays: Vec<File>,
 }
@@ -77,6 +82,7 @@ impl Login {
             user: self.user.clone(),
             authenticator: self.authenticator.take(),
             credential,
+            recovery: self.recovery.take(),
         })?;
         self.lease = Some(lease);
         Ok(())
@@ -105,6 +111,63 @@ fn enabled(handle: &Handle) -> Result<Option<String>, c_int> {
     }
     let user = handle.user().ok_or(PAM_SERVICE_ERR)?;
     Ok((user != "greetd").then_some(user))
+}
+
+const RECOVERY: &CStr = c"luft-startup-recovery";
+
+extern "C" fn discard(_: *mut PamHandle, data: *mut c_void, _: c_int) {
+    drop(unsafe { Box::from_raw(data.cast::<Option<Secret>>()) });
+}
+
+fn take_recovery(handle: &Handle) -> Option<Secret> {
+    let mut data = ptr::null();
+    if unsafe { pam_get_data(handle.0, RECOVERY.as_ptr(), &raw mut data) } != PAM_SUCCESS
+        || data.is_null()
+    {
+        return None;
+    }
+    unsafe { &mut *data.cast_mut().cast::<Option<Secret>>() }.take()
+}
+
+pub(super) fn startup(handle: &Handle) -> c_int {
+    let user = match enabled(handle) {
+        Ok(Some(user)) => user,
+        Ok(None) => return PAM_IGNORE,
+        Err(status) => return status,
+    };
+    match exchange(Session::Startup {
+        user: user.clone(),
+        recovery: None,
+    }) {
+        Ok(true) => return PAM_IGNORE,
+        Err(_) => return PAM_SERVICE_ERR,
+        Ok(false) => {}
+    }
+    handle.tell("Startup could not be verified", false);
+    let Some(words) = handle.ask(super::RECOVERY_KEY, false) else {
+        return super::PAM_CONV_ERR;
+    };
+    let key = Secret::new(words);
+    match exchange(Session::Startup {
+        user,
+        recovery: Some(key.clone()),
+    }) {
+        Ok(true) => (),
+        Err(_) => return PAM_SERVICE_ERR,
+        Ok(false) => {
+            handle.tell(super::WRONG_RECOVERY_KEY, true);
+            return super::PAM_AUTH_ERR;
+        }
+    }
+    let data = Box::into_raw(Box::new(Some(key)));
+    if unsafe { pam_set_data(handle.0, RECOVERY.as_ptr(), data.cast(), Some(discard)) }
+        != PAM_SUCCESS
+    {
+        drop(unsafe { Box::from_raw(data) });
+        return PAM_SERVICE_ERR;
+    }
+    handle.tell("Enter your account password", false);
+    PAM_SUCCESS
 }
 
 pub(super) fn remember(handle: &Handle) -> c_int {
@@ -144,6 +207,7 @@ pub(super) fn remember(handle: &Handle) -> c_int {
         uid: entry.pw_uid,
         authenticator,
         credential: Some(credential),
+        recovery: take_recovery(handle),
         lease: None,
         displays: active_displays(),
     }));

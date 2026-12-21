@@ -4,7 +4,7 @@ use std::path::Path;
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 
-use super::{Account, DIRECTORY, PRIVATE, device, home, layout, local, registration};
+use super::{Account, DIRECTORY, PRIVATE, device, home, layout, local, registration, startup};
 use crate::disk::unlock::{account, keys, luks};
 use crate::paths;
 use crate::system::host::{blocks, uuid};
@@ -14,7 +14,7 @@ use crate::system::secrets::secret::Secret;
 struct Plan {
     owner: Account,
     machine: String,
-    slot: u32,
+    slot: Option<u32>,
     size_mib: u64,
     import: bool,
 }
@@ -39,7 +39,9 @@ impl Plan {
             home::create_locked(&images, id, self.size_mib, recovery, password)?;
         }
         account::verify_registration(&owner.image(), id, password, recovery)?;
-        account::provision(partition, id, self.slot, machine, password)?;
+        if let Some(slot) = self.slot {
+            account::provision(partition, id, slot, machine, password)?;
+        }
         home::with_home(
             partition,
             id,
@@ -47,6 +49,8 @@ impl Plan {
                 factor: "",
                 key: password,
             },
+            owner.trusted_startup,
+            None,
             |_| {
                 registration::register_locked(
                     &owner.user,
@@ -92,6 +96,7 @@ pub fn provision(
     );
     home::with_recovery(&partition, &machine, || {
         let metadata = luks::read(&partition, None, 0)?.context("Missing machine volume")?;
+        let trusted_startup = startup::required(&metadata)?;
         registration::directory(Path::new(PRIVATE))?;
         let intent = Path::new(PRIVATE).join(".provision");
         let published = Path::new(DIRECTORY).join(uid.to_string()).try_exists()?;
@@ -102,6 +107,8 @@ pub fn provision(
                     && plan.owner.uid == uid
                     && plan.owner.gid == gid
                     && uuid::is_uuid(&plan.owner.id)
+                    && plan.owner.trusted_startup == trusted_startup
+                    && plan.slot.is_none() == trusted_startup
                     && plan.machine == metadata.uuid
                     && plan.size_mib == size_mib
                     && plan.import == import,
@@ -115,6 +122,7 @@ pub fn provision(
                 "Insufficient machine keyslots"
             );
             let owner = Account {
+                trusted_startup,
                 user: user.to_string(),
                 uid,
                 gid,
@@ -130,7 +138,11 @@ pub fn provision(
             }
             let plan = Plan {
                 owner,
-                slot: metadata.free_slot()?,
+                slot: if trusted_startup {
+                    None
+                } else {
+                    Some(metadata.free_slot()?)
+                },
                 machine: metadata.uuid,
                 size_mib,
                 import,
@@ -143,7 +155,9 @@ pub fn provision(
             ensure!(Account::read(uid)? == plan.owner, "Account changed");
             plan.owner.verify()?;
             account::verify_registration(&plan.owner.image(), &plan.owner.id, password, &recovery)?;
-            account::verify_registration(&partition, &plan.owner.id, password, &machine)?;
+            if !trusted_startup {
+                account::verify_registration(&partition, &plan.owner.id, password, &machine)?;
+            }
         } else {
             plan.finish(&partition, &machine, &recovery, password)?;
         }

@@ -1,0 +1,14 @@
+#!/usr/bin/bash
+set -euo pipefail
+grep -qw luft.trusted-vm /proc/cmdline
+[[ $1 == /dev/vda3 ]]
+udevadm wait --timeout=15 /dev/tpmrm0
+mkdir -p /run/systemd
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /run/startup.pem 2>/dev/null
+openssl pkey -in /run/startup.pem -pubout -out /run/startup.pub
+/usr/lib/systemd/systemd-measure sign --current --phase=: --bank=sha256 --private-key=/run/startup.pem --public-key=/run/startup.pub >/run/systemd/tpm2-pcr-signature.json
+systemd-cryptenroll --unlock-key-file=/dev/stdin --tpm2-device=auto --tpm2-pcrs=7 --tpm2-public-key=/run/startup.pub --tpm2-public-key-pcrs=11 --tpm2-pcrlock= "$1"
+cp /run/systemd/tpm2-pcr-signature.json /var/lib/luft-login-signature
+rm /run/startup.pem
+cryptsetup open --test-passphrase --token-only --token-type systemd-tpm2 "$1"
+echo "Verified TPM enrollment"

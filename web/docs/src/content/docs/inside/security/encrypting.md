@@ -57,7 +57,17 @@ A signed-out user who forgot the password needs both recovery keys. `trustctl en
 
 This protocol covers changes through Luft's password service. Changing a shadow entry directly leaves the encryption keys unchanged. The VM does not establish trust in the public account database, or protect all of `/etc` and `/var`.
 
-An account slot permits password-only disk access even on a computer with a TPM. Volume key rotation refuses a volume with account slots because each slot requires a separate credential.
+Volume key rotation refuses a volume with account slots because each slot requires a separate credential.
+
+### Requiring trusted startup
+
+By default the password can open machine storage without a TPM. For a new machine volume, `trustctl encryption require-trusted-startup DEVICE` takes the machine recovery key on standard input. It checks the running signed startup and seals a TPM slot to Secure Boot in PCR 7 and authorized startup measurements in PCR 11. Enable this before provisioning accounts. The command rejects volumes with existing password or device slots. Removing those slots alone would leave an earlier copy of the LUKS header usable.
+
+With this policy, only the TPM and machine recovery key can open the outer volume. Passwords, security keys and cards open the separate home volumes. Adding a device or changing a password leaves the outer policy intact.
+
+The startup image signs the `enter-initrd` phase. While that signature applies, `trustd-machine.service` asks the TPM to open the outer volume without prompting. It leaves the mapping unmounted. After the startup image exits, PCR 11 changes. The sign-in service checks the mapping against the partition and LUKS UUID, mounts it privately and opens the selected home after authentication.
+
+When the TPM cannot open the volume, the greeter asks for the machine recovery key followed by the account password. Recovery leaves the TPM policy unchanged. After checking the reason for the change, an administrator can explicitly authorize the current signed startup by running the same command with the recovery key. Losing both the TPM and the machine recovery key makes all homes inaccessible.
 
 ## Encrypting in place
 

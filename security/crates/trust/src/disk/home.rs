@@ -5,7 +5,7 @@ use std::path::Path;
 use anyhow::{Context, Result, ensure};
 
 use super::encryption;
-use super::unlock::account;
+use super::unlock::{account, startup};
 use crate::paths;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
@@ -13,7 +13,7 @@ use crate::system::host::uuid;
 use crate::system::secrets::secret::Secret;
 
 pub(super) const STATE: &str = "/run/trustd/machine";
-const MACHINE: &str = "luft-machine";
+pub(super) const MACHINE: &str = "luft-machine";
 
 pub fn create(
     directory: &Path,
@@ -104,16 +104,25 @@ fn mount_with(target: &str, mapping: &str, unlock: impl FnOnce() -> Result<()>) 
     ensure!(blocks::mount_at(target).is_none(), "Volume already mounted");
     paths::ensure_private(target)?;
     unlock()?;
-    let mounted = Tool::new("mount")
-        .args(["-t", "btrfs", "-o", "nosuid,nodev"])
-        .arg(format!("/dev/mapper/{mapping}"))
-        .arg(target)
-        .status();
+    let mounted = mount_mapping(target, mapping);
     if let Err(error) = mounted {
         Tool::new("cryptsetup").args(["close", mapping]).status()?;
         return Err(error);
     }
     Ok(())
+}
+
+fn mount_mapping(target: &str, mapping: &str) -> Result<()> {
+    Tool::new("mount")
+        .args(["-t", "btrfs", "-o", "nosuid,nodev"])
+        .arg(format!("/dev/mapper/{mapping}"))
+        .arg(target)
+        .status()
+}
+
+fn mount_prepared() -> Result<()> {
+    paths::ensure_private(STATE)?;
+    mount_mapping(STATE, MACHINE)
 }
 
 fn close(target: &str, mapping: &str) -> Result<()> {
@@ -159,6 +168,8 @@ pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
             factor: "",
             key: password,
         },
+        startup::required(&startup::metadata(device)?)?,
+        None,
         |_| Ok(()),
     )
 }
@@ -183,15 +194,21 @@ pub(super) fn with_recovery<T>(
     action: impl FnOnce() -> Result<T>,
 ) -> Result<T> {
     let existing = machine_mounted(device)?;
-    if existing {
+    let prepared = !existing && startup::ready(device)?;
+    if existing || prepared {
         account::verify_recovery(device, recovery)?;
+        if prepared {
+            mount_prepared()?;
+        }
     } else {
         mount_with(STATE, MACHINE, || {
             account::recover(device, MACHINE, recovery)
         })?;
     }
     let result = action();
-    if !existing {
+    if prepared {
+        Tool::new("umount").arg(STATE).status()?;
+    } else if !existing {
         close(STATE, MACHINE)?;
     }
     result
@@ -201,11 +218,21 @@ pub(super) fn with_home(
     device: &Path,
     id: &str,
     credential: Credential<'_>,
+    trusted: bool,
+    recovery: Option<&Secret>,
     publish: impl FnOnce(&str) -> Result<()>,
 ) -> Result<()> {
     let existing = machine_mounted(device)?;
-    if !existing {
-        mount(device, id, MACHINE, STATE, credential)?;
+    let prepared = !existing && trusted && startup::ready(device)?;
+    if prepared {
+        mount_prepared()?;
+    } else if !existing {
+        if trusted {
+            let key = recovery.context("Enter the machine recovery key")?;
+            mount_with(STATE, MACHINE, || account::recover(device, MACHINE, key))?;
+        } else {
+            mount(device, id, MACHINE, STATE, credential)?;
+        }
     }
     let (target, mapping) = home(id);
     let image = Path::new(STATE).join("homes").join(format!("{id}.home"));
@@ -217,7 +244,11 @@ pub(super) fn with_home(
         result
     });
     if opened.is_err() && !existing {
-        close(STATE, MACHINE)?;
+        if prepared {
+            Tool::new("umount").arg(STATE).status()?;
+        } else {
+            close(STATE, MACHINE)?;
+        }
     }
     opened
 }

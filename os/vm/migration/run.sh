@@ -22,7 +22,7 @@ echo "owner:$hash:20000:0:99999:7:::" > "$root/etc/shadow"
 chmod 600 "$root/etc/shadow"
 {
     echo 'auth requisite /bin/pam_unix.so'
-    grep 'pam_luft_sign_in.so storage' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|'
+    grep -E 'pam_luft_sign_in.so (startup|storage)' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|'
     echo 'account required /bin/pam_permit.so'
 } > "$root/etc/pam.d/greetd"
 echo 'password requisite /bin/pam_unix.so sha512' > "$root/etc/pam.d/change"

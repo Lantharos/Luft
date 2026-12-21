@@ -38,6 +38,7 @@ const FINGERPRINT: &str = "fingerprint";
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
     SignIn,
+    Startup,
     Storage,
     Verified,
     Password { confirming: bool },
@@ -62,6 +63,7 @@ fn mode(argc: c_int, argv: *const *const c_char) -> Option<Mode> {
 fn method(name: &[u8]) -> Option<Mode> {
     Some(match name {
         b"storage" => Mode::Storage,
+        b"startup" => Mode::Startup,
         b"password" => Mode::Password { confirming: false },
         b"confirm-password" => Mode::Password { confirming: true },
         b"fingerprint" => Mode::Fingerprint { confirming: false },
@@ -246,6 +248,7 @@ fn unless_fingerprint(handle: &Handle) -> c_int {
 
 fn authenticate(handle: &Handle, mode: Mode) -> c_int {
     match mode {
+        Mode::Startup => return storage::startup(handle),
         Mode::Storage => return storage::remember(handle),
         Mode::Verified => return verified(handle),
         Mode::UnlessFingerprint => return unless_fingerprint(handle),

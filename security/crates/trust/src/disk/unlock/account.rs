@@ -155,6 +155,10 @@ pub(crate) fn enroll_locked(
 ) -> Result<()> {
     let before = header(device, account)?;
     ensure!(
+        !before.has(luks::TPM2),
+        "Account slots cannot share a TPM-gated volume"
+    );
+    ensure!(
         !before
             .tokens
             .iter()

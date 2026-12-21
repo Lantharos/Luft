@@ -7,6 +7,10 @@ if [[ ${AUTHENTICATOR:-0} == 1 ]]; then
     [[ ${GRAPHICAL:-0} == 0 ]]
     variant=luft-login-key-vm
 fi
+if [[ ${TRUSTED:-0} == 1 ]]; then
+    [[ ${AUTHENTICATOR:-0} == 0 ]]
+    variant=luft-login-tpm-vm
+fi
 work=${LUFT_SESSION_VM:-"$HOME/.cache/luft-agents/scratch/$variant"}
 mkdir -p "$work"
 work=$(realpath "$work")
@@ -29,6 +33,12 @@ usr="$root/files/usr"
 units="$usr/lib/systemd/system"
 mkdir -p "$root"/{bin,proc,dev,sys,lib64,target} "$usr"/{bin,libexec,lib64/security,lib/pam.d} "$units/user-runtime-dir@.service.d"
 install -m755 "$here/init" "$root/init"
+if [[ ${TRUSTED:-0} == 1 ]]; then
+    install -m644 security/data/trust/dracut/trustd-machine.service "$units/"
+    install -m755 "$here/trusted" "$usr/libexec/login-trusted"
+    install -Dm755 /usr/lib/systemd/systemd-measure "$usr/lib/systemd/systemd-measure"
+    install -m755 /usr/bin/tpm2 "$usr/bin/tpm2"
+fi
 install -m755 "$here/check" "$usr/libexec/login-check"
 install -m755 "$here/greeter.py" "$usr/libexec/login-greeter"
 install -m755 "$here/probe" "$usr/libexec/login-probe"
@@ -69,11 +79,18 @@ done
 unset DRIVES SECOND ISO SHARE SERIAL
 export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$id.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=360
 export APPEND="console=ttyS0 panic=1 quiet luft.login-vm composefs.digest=sha256:login-vm selinux=1 enforcing=1 audit=1 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.journald.forward_to_console=1 systemd.show_status=0"
+if [[ ${TRUSTED:-0} == 1 ]]; then
+    export TPM=2 APPEND="$APPEND luft.trusted-vm"
+fi
 if [[ ! -f "$DISK" ]]; then
     truncate -s 15G "$DISK"
     export DRIVES="$work/$id.tar:ro" APPEND="$APPEND install"
 fi
 if [[ ${GRAPHICAL:-0} == 1 ]]; then
+    if [[ ${RECOVER:-0} == 1 ]]; then
+        [[ ${TRUSTED:-0} == 1 && -z ${DRIVES:-} ]]
+        export APPEND="$APPEND luft.recover"
+    fi
     export APPEND="$APPEND luft.monument vt.global_cursor_default=0 fbcon=vc:0-5" GPU=venus MEMORY=6144 XRES=1280 YRES=800
     cc -O2 os/vm/guest/readback.c -lvulkan -o "$work/readback"
     for fifo in "$work"/display.{in,out}; do
@@ -103,3 +120,12 @@ if [[ ${AUTHENTICATOR:-0} == 1 ]]; then
 fi
 os/vm/qemu.sh -no-reboot
 grep -aF 'Luft sign-in verified' "$work/serial.log" || { grep -aE 'login-check|pam_luft|greetd\[|packager\[|luft-keyring-unlock\[' "$work/serial.log" |tail -40; exit 1; }
+if [[ ${TRUSTED:-0} == 1 ]]; then
+    cp "$work/serial.log" "$work/trusted.log"
+    unset DRIVES
+    APPEND="${APPEND% install} luft.recover"
+    os/vm/qemu.sh -no-reboot
+    grep -aF 'TPM refused the changed startup' "$work/serial.log"
+    grep -aF 'Recovery left the changed startup untrusted' "$work/serial.log"
+    grep -aF 'Luft sign-in verified' "$work/serial.log"
+fi

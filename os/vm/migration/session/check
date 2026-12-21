@@ -27,14 +27,35 @@ if [[ ! -e /sysroot/luft-accounts/1000 ]]; then
     printf %s "$recovery" | cryptsetup open --key-file - /dev/vda3 preparing
     mkfs.btrfs -q /dev/mapper/preparing
     cryptsetup close preparing
+    if grep -qw luft.trusted-vm /proc/cmdline; then
+        printf %s "$recovery" | /usr/libexec/login-trusted /dev/vda3
+    fi
     echo "Preparing home storage"
     printf '%s\n%s\n%s\n' "$recovery" "$home_key" owner-password |
         trustctl encryption provision-home owner --size-mib 768
     [[ ! -e /dev/mapper/luft-machine ]]
 fi
+if grep -qw luft.trusted-vm /proc/cmdline; then
+    cp /var/lib/luft-login-signature /run/systemd/tpm2-pcr-signature.json
+    status=0
+    printf %s owner-password | cryptsetup open --disable-external-tokens --test-passphrase --key-file - /dev/vda3 || status=$?
+    [[ $status == 2 ]]
+    if grep -qw luft.recover /proc/cmdline; then
+        before=$(</sys/class/tpm/tpm0/pcr-sha256/7)
+        tpm2 pcrextend -T device:/dev/tpmrm0 "7:sha256=$(printf %s changed | sha256sum | cut -d' ' -f1)"
+        [[ $(</sys/class/tpm/tpm0/pcr-sha256/7) != "$before" ]]
+        if cryptsetup open --test-passphrase --token-only --token-type systemd-tpm2 /dev/vda3; then false; fi
+        policy=$(cryptsetup luksDump --dump-json-metadata /dev/vda3 | sha256sum)
+        echo "TPM refused the changed startup"
+    fi
+fi
 if [[ ! -e /var/lib/luft-login-package ]]; then
     account=$(python3 -c 'import json; print(json.load(open("/sysroot/luft-accounts/1000"))["id"])')
-    echo owner-password | trustctl encryption open-account /dev/vda3 "$account" packages
+    if grep -qw luft.trusted-vm /proc/cmdline; then
+        cryptsetup open --token-only --token-type systemd-tpm2 /dev/vda3 packages
+    else
+        echo owner-password | trustctl encryption open-account /dev/vda3 "$account" packages
+    fi
     mkdir -p /run/packages /run/extension/usr/lib/extension-release.d /run/extension/opt
     mount /dev/mapper/packages /run/packages
     state=/run/packages/state/os/default/var/lib/luft/system-packages
@@ -66,6 +87,19 @@ if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then
     /usr/libexec/login-key/authenticator.py &
     udevadm wait --timeout=15 /dev/hidraw0
 fi
+if grep -qw luft.trusted-vm /proc/cmdline; then
+    systemctl start trustd-machine.service
+    if grep -qw luft.recover /proc/cmdline; then
+        [[ ! -e /dev/mapper/luft-machine ]]
+    else
+        [[ -b /dev/mapper/luft-machine ]]
+    fi
+    before=$(</sys/class/tpm/tpm0/pcr-sha256/11)
+    tpm2 pcrextend -T device:/dev/tpmrm0 "11:sha256=$(printf %s leave-initrd | sha256sum | cut -d' ' -f1)"
+    [[ $(</sys/class/tpm/tpm0/pcr-sha256/11) != "$before" ]]
+    if cryptsetup open --test-passphrase --token-only --token-type systemd-tpm2 /dev/vda3; then false; fi
+    echo "Startup policy unavailable at the greeter"
+fi
 echo "Starting sign-in services"
 systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
 if grep -qw luft.monument /proc/cmdline; then
@@ -73,6 +107,7 @@ if grep -qw luft.monument /proc/cmdline; then
     exec /usr/libexec/login-display
 fi
 mkfifo -m 0622 /run/login-result
+mkfifo -m 0644 /run/login-finish
 chmod 0622 /run/login-result
 systemd-run --unit=guest-greetd --property=RuntimeDirectory=greetd --wait /usr/bin/greetd --config /usr/libexec/login-check.toml &
 pid=$!
@@ -88,6 +123,17 @@ mountpoint /var/home/owner
 mountpoint /var/lib/luft/system-packages
 mountpoint /var/cache/luft/system-packages
 [[ $(stat -c %u /var/home/owner) == 1000 ]]
+if grep -qw luft.recover /proc/cmdline; then
+    [[ $(cryptsetup luksDump --dump-json-metadata /dev/vda3 | sha256sum) == "$policy" ]]
+    echo "Recovery left the changed startup untrusted"
+fi
+homes=(/dev/mapper/luft-home-*)
+[[ -b ${homes[0]} ]]
+touch /run/greetd/signed-out
+echo logout >/run/login-finish
+udevadm wait --removed --timeout=30 "${homes[@]}"
+if mountpoint -q /var/home/owner || compgen -G '/dev/mapper/luft-home-*'; then false; fi
+echo 'Home locked after logout'
 if grep -qw luft.enroll-key /proc/cmdline; then
     echo 'Security key enrolled'
 else

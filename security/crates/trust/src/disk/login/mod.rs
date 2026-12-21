@@ -15,7 +15,7 @@ use anyhow::{Context, Result, ensure};
 use luft_sign_in_wire::{self as wire, Session};
 use serde::{Deserialize, Serialize};
 
-use super::{home, layout};
+use super::{home, layout, unlock::startup};
 use crate::system::host::{blocks, command::Tool, uuid};
 use crate::system::secrets::secret::Secret;
 
@@ -28,6 +28,8 @@ struct Account {
     uid: u32,
     gid: u32,
     id: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    trusted_startup: bool,
 }
 
 fn private_dir(path: &Path) -> Result<()> {
@@ -41,7 +43,21 @@ fn private_dir(path: &Path) -> Result<()> {
 
 fn device() -> Result<PathBuf> {
     let system = blocks::mount_at("/sysroot").context("Missing system volume")?;
-    let part = blocks::kernel_name(&system.source).context("Missing system partition")?;
+    adjacent(&system.source)
+}
+
+pub fn prepare_startup() -> Result<()> {
+    let root = ["/sysroot/sysroot", "/sysroot"]
+        .into_iter()
+        .find_map(|mount| {
+            blocks::mount_at(mount).filter(|volume| volume.source.starts_with("/dev"))
+        })
+        .context("Missing system volume")?;
+    startup::prepare(&adjacent(&root.source)?)
+}
+
+fn adjacent(system: &Path) -> Result<PathBuf> {
+    let part = blocks::kernel_name(system).context("Missing system partition")?;
     let disk = blocks::disk_of(&part).context("Missing system disk")?;
     let end = fs::read_to_string(format!("/sys/class/block/{part}/start"))?
         .trim()
@@ -81,6 +97,14 @@ fn local(user: &str) -> Result<(u32, u32)> {
 }
 
 impl Account {
+    fn machine(&self) -> Result<Option<PathBuf>> {
+        if self.trusted_startup {
+            Ok(None)
+        } else {
+            Ok(Some(device()?))
+        }
+    }
+
     fn image(&self) -> PathBuf {
         Path::new(home::STATE)
             .join("homes")
@@ -145,16 +169,36 @@ impl Account {
 
 pub fn serve() -> Result<()> {
     match wire::read(&mut std::io::stdin().lock())? {
+        Session::Startup { user, recovery } => {
+            let account = Account::read(local(&user)?.0)?;
+            let ready = !account.trusted_startup
+                || match recovery {
+                    Some(secret) => {
+                        let key = Secret::new(secret.expose().to_vec());
+                        super::unlock::account::verify_recovery(&device()?, &key).is_ok()
+                    }
+                    None => startup::ready(&device()?)?,
+                };
+            wire::write(&mut std::io::stdout().lock(), &ready)?;
+            return Ok(());
+        }
         Session::Open {
             uid,
             user,
             authenticator,
             credential,
+            recovery,
         } => {
             ensure!(local(&user)?.0 == uid, "Different sign-in account");
             let key = Secret::new(credential.expose().to_vec());
             drop(credential);
-            open_with(&user, authenticator.as_deref().unwrap_or_default(), &key)?;
+            let recovery = recovery.map(|v| Secret::new(v.expose().to_vec()));
+            open_with(
+                &user,
+                authenticator.as_deref().unwrap_or_default(),
+                &key,
+                recovery.as_ref(),
+            )?;
         }
         Session::Close { uid } => close(uid)?,
     }
@@ -163,10 +207,10 @@ pub fn serve() -> Result<()> {
 }
 
 pub fn open(user: &str, password: &Secret) -> Result<()> {
-    open_with(user, "", password)
+    open_with(user, "", password, None)
 }
 
-fn open_with(user: &str, factor: &str, material: &Secret) -> Result<()> {
+fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secret>) -> Result<()> {
     let _lock = layout::claim()?;
     let account = Account::read(local(user)?.0)?;
     ensure!(account.user == user, "Different login name");
@@ -177,6 +221,10 @@ fn open_with(user: &str, factor: &str, material: &Secret) -> Result<()> {
         !material.is_empty(),
         "A credential is required to unlock your home"
     );
+    ensure!(
+        recovery.is_none() || (account.trusted_startup && factor.is_empty()),
+        "Recovery requires an account password"
+    );
     let derived;
     let key = if factor.is_empty() {
         material
@@ -185,19 +233,26 @@ fn open_with(user: &str, factor: &str, material: &Secret) -> Result<()> {
         &derived
     };
     let credential = home::Credential { factor, key };
-    home::with_home(&device()?, &account.id, credential, |mount| {
-        account.verify()?;
-        devices::reconcile(&account, Path::new(mount), factor)?;
-        if factor.is_empty() {
-            password::reconcile(&account, key)?;
-        }
-        account.publish(mount)?;
-        if let Err(error) = packages::attach_storage() {
-            Tool::new("umount").arg(account.target()).status()?;
-            return Err(error);
-        }
-        Ok(())
-    })?;
+    home::with_home(
+        &device()?,
+        &account.id,
+        credential,
+        account.trusted_startup,
+        recovery,
+        |mount| {
+            account.verify()?;
+            devices::reconcile(&account, Path::new(mount), factor)?;
+            if factor.is_empty() {
+                password::reconcile(&account, key)?;
+            }
+            account.publish(mount)?;
+            if let Err(error) = packages::attach_storage() {
+                Tool::new("umount").arg(account.target()).status()?;
+                return Err(error);
+            }
+            Ok(())
+        },
+    )?;
     if let Err(error) = packages::activate() {
         Tool::new("umount").arg(account.target()).status()?;
         home::lock_home(&account.id)?;

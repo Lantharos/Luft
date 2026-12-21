@@ -163,6 +163,7 @@ mod tests {
             keyslots: vec![slot.to_string()],
             tpm2_pin: false,
             tpm2_pcrs: Vec::new(),
+            signed_pcrs: Vec::new(),
             filesystem: String::new(),
             account: String::new(),
             device: String::new(),

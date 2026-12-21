@@ -131,11 +131,15 @@ enum RecoveryAction {
 #[derive(Subcommand)]
 enum EncryptionAction {
     #[command(hide = true)]
+    PrepareStartup,
+    #[command(hide = true)]
     ChangeLogin,
     #[command(hide = true)]
     Session,
     /// Reset a signed-out account with both recovery keys and the new password on stdin
     ResetLogin { user: String },
+    /// Bind a new machine volume to trusted startup, or explicitly authorize the current startup again
+    RequireTrustedStartup { device: PathBuf },
     /// Set up a home with machine recovery, home recovery and account password on stdin
     ProvisionHome {
         user: String,
@@ -366,11 +370,15 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
+        EncryptionAction::PrepareStartup => disk::login::prepare_startup(),
         EncryptionAction::Session => disk::login::serve(),
         EncryptionAction::ChangeLogin => disk::login::password::serve(),
         EncryptionAction::ResetLogin { user } => {
             let keys = ask::piped(3)?;
             disk::login::password::reset(&user, &keys[0], &keys[1], &keys[2])
+        }
+        EncryptionAction::RequireTrustedStartup { device } => {
+            disk::unlock::startup::require(&device, &ask::piped(1)?[0])
         }
         EncryptionAction::ProvisionHome {
             user,

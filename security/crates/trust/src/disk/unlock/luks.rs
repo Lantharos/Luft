@@ -53,6 +53,8 @@ pub struct Token {
     pub tpm2_pin: bool,
     #[serde(rename = "tpm2-pcrs", default)]
     pub tpm2_pcrs: Vec<u32>,
+    #[serde(rename = "tpm2_pubkey_pcrs", default)]
+    pub signed_pcrs: Vec<u32>,
     #[serde(default)]
     pub filesystem: String,
     #[serde(default, rename = "luft-account")]

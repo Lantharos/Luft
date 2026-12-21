@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 use rustix::fs::syncfs;
 
-use super::{Account, DIRECTORY, PRIVATE, home, layout, local, private_dir};
+use super::{Account, DIRECTORY, PRIVATE, home, layout, local, private_dir, startup};
 use crate::disk::moving::copy;
 use crate::disk::unlock::{account, keys};
 use crate::paths;
@@ -110,7 +110,10 @@ pub(super) fn register_locked(
 ) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let (uid, gid) = local(user)?;
+    let partition = super::device()?;
+    let metadata = startup::metadata(&partition)?;
     let account = Account {
+        trusted_startup: startup::required(&metadata)?,
         user: user.into(),
         uid,
         gid,
@@ -124,7 +127,12 @@ pub(super) fn register_locked(
     volume(
         home::STATE,
         "luft-machine",
-        account::verify_registration(&super::device()?, id, password, machine_key)?,
+        if account.trusted_startup {
+            account::verify_recovery(&partition, machine_key)?;
+            metadata.uuid
+        } else {
+            account::verify_registration(&partition, id, password, machine_key)?
+        },
     )?;
     volume(
         &mount,

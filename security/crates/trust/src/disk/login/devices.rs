@@ -6,7 +6,7 @@ use anyhow::{Context, Result, ensure};
 use hkdf::Hkdf;
 use sha2::Sha256;
 
-use super::{Account, device, home, layout};
+use super::{Account, home, layout};
 use crate::disk::unlock::account;
 use crate::paths;
 use crate::system::secrets::secret::Secret;
@@ -30,7 +30,10 @@ pub(super) fn prepare(root: &Path, user: &Account, password: &Secret) -> Result<
     }
     let key = Secret::new(fs::read(path)?);
     account::attach(&user.image(), &user.id, ENROLLMENT, password, &key)?;
-    account::attach(&device()?, &user.id, ENROLLMENT, password, &key)
+    if let Some(machine) = user.machine()? {
+        account::attach(&machine, &user.id, ENROLLMENT, password, &key)?;
+    }
+    Ok(())
 }
 
 fn read_key(input: &mut impl Read) -> Result<Secret> {
@@ -63,7 +66,7 @@ fn check_id(id: &str) -> Result<()> {
 
 pub fn login(user: &str, id: &str) -> Result<()> {
     let material = read_key(&mut std::io::stdin().lock())?;
-    super::open_with(user, id, &material)
+    super::open_with(user, id, &material, None)
 }
 
 fn pending(root: &Path) -> PathBuf {
@@ -103,7 +106,9 @@ pub(super) fn reconcile(user: &Account, root: &Path, factor: &str) -> Result<()>
     let id = std::str::from_utf8(bytes)?;
     check_id(id)?;
     if key.is_empty() {
-        account::detach(&device()?, &user.id, id)?;
+        if let Some(machine) = user.machine()? {
+            account::detach(&machine, &user.id, id)?;
+        }
         account::detach(&user.image(), &user.id, id)?;
     } else {
         ensure!(key.len() == KEY_SIZE, "Invalid pending enrollment");
@@ -111,7 +116,9 @@ pub(super) fn reconcile(user: &Account, root: &Path, factor: &str) -> Result<()>
             return complete(root);
         }
         let key = Secret::new(key.to_vec());
-        account::cancel(&device()?, &user.id, id, &key)?;
+        if let Some(machine) = user.machine()? {
+            account::cancel(&machine, &user.id, id, &key)?;
+        }
         account::cancel(&user.image(), &user.id, id, &key)?;
     }
     complete(root)?;
@@ -135,7 +142,7 @@ pub(super) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()
     let mount = home::home(&user.id).0;
     let root = Path::new(&mount);
     reconcile(&user, root, "")?;
-    let machine = device()?;
+    let machine = user.machine()?;
     let image = user.image();
     let mut output = std::io::stdout().lock();
     if let Some(material) = material {
@@ -148,7 +155,9 @@ pub(super) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()
         File::open(root)?.sync_all()?;
         let mut stage = || -> Result<()> {
             account::attach(&image, &user.id, id, &admin, &key)?;
-            account::attach(&machine, &user.id, id, &admin, &key)?;
+            if let Some(machine) = &machine {
+                account::attach(machine, &user.id, id, &admin, &key)?;
+            }
             output.write_all(b"R")?;
             output.flush()?;
             let mut answer = [0];

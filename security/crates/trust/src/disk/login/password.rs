@@ -13,7 +13,7 @@ use crate::system::secrets::secret::Secret;
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct Pending {
-    machine: Reservation,
+    machine: Option<Reservation>,
     home: Reservation,
 }
 
@@ -43,9 +43,9 @@ fn finish_pending(account: &Account, machine: Authority<'_>, home: Authority<'_>
         pending
             .home
             .reconcile(&account.image(), &account.id, home)?;
-        pending
-            .machine
-            .reconcile(&device()?, &account.id, machine)?;
+        if let Some(reservation) = pending.machine {
+            reservation.reconcile(&device()?, &account.id, machine)?;
+        }
         account.complete()?;
     }
     Ok(())
@@ -151,25 +151,34 @@ fn replace(
     apply: impl FnOnce() -> Result<bool>,
 ) -> Result<()> {
     finish_pending(user, outer, inner)?;
-    let partition = device()?;
+    let partition = user.machine()?;
     let image = user.image();
     let pending = Pending {
-        machine: Reservation::plan(&partition, &user.id)?,
+        machine: partition
+            .as_ref()
+            .map(|path| Reservation::plan(path, &user.id))
+            .transpose()?,
         home: Reservation::plan(&image, &user.id)?,
     };
     paths::write_private(&user.changing(), &serde_json::to_vec(&pending)?)?;
     File::open(PRIVATE)?.sync_all()?;
-    let machine = pending.machine.stage(&partition, &user.id, outer, new)?;
+    let machine = pending
+        .machine
+        .zip(partition)
+        .map(|(reservation, path)| reservation.stage(&path, &user.id, outer, new))
+        .transpose()?;
     let home = match pending.home.stage(&image, &user.id, inner, new) {
         Ok(change) => change,
         Err(error) => {
-            machine.finish(false)?;
+            if let Some(machine) = machine {
+                machine.finish(false)?;
+            }
             return Err(error);
         }
     };
     let changed = apply()?;
     let inner = home.finish(changed);
-    let outer = machine.finish(changed);
+    let outer = machine.map_or(Ok(()), |change| change.finish(changed));
     inner.and(outer)?;
     user.complete()
 }

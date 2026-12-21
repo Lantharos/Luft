@@ -11,11 +11,16 @@ pub fn lease(uid: u32) -> String {
 
 #[derive(Serialize, Deserialize)]
 pub enum Session {
+    Startup {
+        user: String,
+        recovery: Option<Secret>,
+    },
     Open {
         uid: u32,
         user: String,
         authenticator: Option<String>,
         credential: Secret,
+        recovery: Option<Secret>,
     },
     Close {
         uid: u32,

@@ -1,6 +1,6 @@
 use std::fs;
 use std::io::ErrorKind;
-use std::os::unix::fs::{PermissionsExt, symlink};
+use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -98,7 +98,24 @@ fn place_defaults(build: &Build) -> Result<()> {
 }
 
 fn cache_libraries() -> Result<()> {
-    run(&mut Command::new("ldconfig")).map(drop)
+    if !Path::new("/sysroot/luft-accounts").try_exists()? {
+        return run(&mut Command::new("ldconfig")).map(drop);
+    }
+    let target = Path::new("/etc/ld.so.cache");
+    let work = tempfile::tempdir_in("/run")?;
+    let cache = work.path().join("ld.so.cache");
+    run(Command::new("ldconfig").args(["-X", "-C"]).arg(&cache))?;
+    run(Command::new("chcon")
+        .arg("--reference=/etc/ld.so.cache")
+        .arg(&cache))?;
+    if fs::metadata(target)?.dev() == fs::metadata(&cache)?.dev() {
+        run(Command::new("umount").arg("--lazy").arg(target))?;
+    }
+    run(Command::new("mount")
+        .args(["-o", "bind,ro"])
+        .arg(cache)
+        .arg(target))
+    .map(drop)
 }
 
 /// Brings in what the merged packages need besides their files: users and groups, configuration

@@ -91,14 +91,18 @@ fn configuration() -> Result<()> {
 }
 
 fn volatile(name: &str, options: &str) -> Result<()> {
-    let target = Path::new("/sysroot/var").join(name);
-    if !target.try_exists()? {
-        fs::create_dir(&target)?;
+    let mut target = Path::new("/sysroot/var").to_owned();
+    ensure!(target.canonicalize()? == target, "Unexpected /var link");
+    for directory in name.split('/') {
+        target.push(directory);
+        if !target.try_exists()? {
+            fs::create_dir(&target)?;
+        }
+        ensure!(
+            target.symlink_metadata()?.is_dir(),
+            "Unexpected /var/{name} link"
+        );
     }
-    ensure!(
-        target.canonicalize()? == target,
-        "Unexpected /var/{name} link"
-    );
     Tool::new("mount")
         .args(["-t", "tmpfs", "-o", options, "tmpfs"])
         .arg(target)
@@ -125,6 +129,7 @@ pub fn protect() -> Result<()> {
     Tool::new("umount").arg(IMAGE).status()?;
     protected?;
     volatile("log", "nosuid,nodev,noexec,mode=0755,size=128M")?;
+    volatile("cache/ldconfig", "nosuid,nodev,noexec,mode=0700,size=16M")?;
     volatile("tmp", "nosuid,nodev,mode=1777,size=25%")?;
     fs::create_dir_all("/run/systemd/coredump.conf.d")?;
     fs::write(

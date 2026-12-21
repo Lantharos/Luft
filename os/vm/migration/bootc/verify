@@ -14,12 +14,23 @@ case $1 in
         pgrep -xu greetd kestrel
         [[ ! -e /dev/mapper/luft-machine && ! -e $document ]]
         [[ $(findmnt -no FSTYPE /var/log) == tmpfs && $(findmnt -no FSTYPE /var/tmp) == tmpfs ]]
+        [[ $(findmnt -no FSTYPE /var/cache/ldconfig) == tmpfs ]]
+        for unit in ldconfig systemd-hwdb-update; do
+            [[ $(systemctl show -p ConditionResult --value "$unit.service") == no ]]
+        done
         grep -Fx 'Storage=none' /run/systemd/coredump.conf.d/90-luft.conf
         for option in AllowHibernation AllowHybridSleep AllowSuspendThenHibernate; do
             grep -Fx "$option=no" /run/systemd/sleep.conf.d/90-luft.conf
         done
         [[ ! -e /etc/systemd/system/greetd.service.d/unsigned.conf && ! -e /etc/pam.d/greetd ]]
-        compgen -G '/sysroot/state/deploy/*/etc/pam.d/greetd'
+        unshare --mount bash -eu <<'EOF'
+original=$(mktemp -d)
+mount --bind /etc "$original"
+grep -Fx 'auth required pam_deny.so' "$original/pam.d/greetd"
+grep -Fx 'ExecStartPre=/usr/bin/false' "$original/systemd/system/greetd.service.d/unsigned.conf"
+umount "$original"
+rmdir "$original"
+EOF
         for path in /etc/pam.d /etc/systemd /etc/authselect; do
             [[ $(findmnt -no SOURCE "$path") == composefs:* ]]
         done

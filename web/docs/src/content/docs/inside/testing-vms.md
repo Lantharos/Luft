@@ -158,7 +158,7 @@ First run [signed startup with encrypted homes](#signed-startup-with-encrypted-h
 
 ```sh
 export FIRMWARE_VM="$HOME/.cache/luft-agents/scratch/signed-login"
-export LUFT_VM_CHECK_IMAGE=localhost/luft-system:45
+export LUFT_VM_CHECK_IMAGE=localhost/luft-login-vm-system:45
 KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
 ```
 
@@ -169,7 +169,7 @@ The small disk test also checks that a different public image of the right size 
 For a desktop boot, use a new directory for `MIGRATED_VM`. Set `LUFT_VM_INSTALL_IMAGE` to the sealed image containing the signed UKI. Use the same signing keys for this image and the firmware variables. The preparation guest needs space for its image archive, exported root and helper disk. Set `LUFT_BOOTC_MEDIA` to a dedicated directory to reuse these between runs.
 
 ```sh
-export LUFT_VM_INSTALL_IMAGE=localhost/luft:45
+export LUFT_VM_INSTALL_IMAGE=localhost/luft-login-vm:45
 export MIGRATED_VM="$HOME/.cache/luft-agents/scratch/migrated-login"
 KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
 LUFT_VM="$MIGRATED_VM" os/vm/migration/bootc/start.sh
@@ -199,11 +199,14 @@ With `GRAPHICAL=1`, the runner builds the adjacent Kestrel and Roof checkouts an
 
 ### Signed startup with encrypted homes
 
-Use a fresh VM directory and a locally sealed test image built with the same login and startup services as the checkout. The preparation guest installs that image with bootc onto a disposable 48 GiB disk. It sets up EFI, a 32 GiB public system and encrypted storage at the end. It queues the test signing certificates for shim. Only the preparation guest runs with SELinux disabled.
+Start with a local system image built from the checkout with throwaway keys. The test uses a serial console for automated checks. The signed system supplies the console configuration because startup replaces the writable copy of the systemd settings. `os/vm/migration/seal.sh` adds it to a separate test image and signs the result. Set `LUFT_VM_SYSTEM_IMAGE` to choose a base other than `localhost/luft-system:45`.
+
+Use a fresh VM directory. The preparation guest installs that image with bootc onto a disposable 48 GiB disk. It sets up EFI, a 32 GiB public system and encrypted storage at the end. It queues the test signing certificates for shim. Only the preparation guest runs with SELinux disabled.
 
 ```sh
+os/vm/migration/seal.sh
 export LUFT_VM="$HOME/.cache/luft-agents/scratch/signed-login"
-export LUFT_VM_CHECK_IMAGE=localhost/luft:45
+export LUFT_VM_CHECK_IMAGE=localhost/luft-login-vm:45
 KERNEL=/path/to/vmlinuz os/vm/migration/bootc/run.sh
 os/vm/migration/bootc/start.sh
 ```

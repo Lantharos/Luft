@@ -61,7 +61,7 @@ if [[ ! -e /var/lib/luft-login-package ]]; then
     cat >"$build/build.json" <<'JSON'
 {
     "requested":["login-probe"], "left_out":{}, "enabled":[], "placed":[], "tmpfiles":[],
-    "declared":{"paths":[],"users":[],"groups":[]}, "udev_rules":false, "libraries":false,
+    "declared":{"paths":[],"users":[],"groups":[]}, "udev_rules":false, "libraries":true,
     "selinux_modules":[], "privileges":[],
     "packages":[{"name":"login-probe","version":"1","arch":"noarch","summary":"Session probe",
         "requested":true,"units":[],"apps":[],"commands":[],"origin":"fedora","plain":true}]
@@ -121,6 +121,9 @@ result=$(</run/check-result)
 echo "Session result: $result"
 [[ $result == unlocked ]]
 grep -qx mounted /opt/login-probe
+findmnt -rn -o FSTYPE --mountpoint /etc/ld.so.cache | grep -Fx tmpfs
+ldconfig -p >/dev/null
+matchpathcon -V /etc/ld.so.cache
 mountpoint /var/home/owner
 mountpoint /var/lib/luft/system-packages
 mountpoint /var/cache/luft/system-packages

@@ -8,8 +8,12 @@ mkdir -p "$work"
 work=$(realpath "$work")
 [[ ! -e "$work/install.qcow2" ]] || { echo "Use an empty LUFT_VM for a new installation" >&2; exit 1; }
 id=$(podman image inspect --format '{{.Id}}' "$LUFT_VM_CHECK_IMAGE")
-podman run --rm --network=none "$id" bash -ec 'test -n "$(find /boot/EFI/Linux -name "*.efi" -print -quit)"' ||
-    { echo "Expected a sealed system image with a UKI" >&2; exit 1; }
+podman run --rm --network=none "$id" bash -ec '
+    test -n "$(find /boot/EFI/Linux -name "*.efi" -print -quit)"
+    cd /usr/lib/systemd/system
+    test -L getty.target.wants/serial-getty@ttyS0.service
+    grep -qx ExecCondition= serial-getty@ttyS0.service.d/luft-vm.conf
+' || { echo "Build a sealed test image with os/vm/migration/seal.sh" >&2; exit 1; }
 here=os/vm/migration/bootc
 media=${LUFT_BOOTC_MEDIA:-$work}
 mkdir -p "$media"
@@ -34,7 +38,7 @@ root="$scratch/root"
 mkdir -p "$root"/{bin,lib64,sys,proc,target,dev,run}
 install -m755 "$here/init" "$root/init"
 install -m755 "$here/install" os/vm/guest/queue-key.sh "$root/"
-install -m644 "$here/luft-bootc-setup.service" os/vm/guest/serial-console.conf "$root/"
+install -m644 "$here/luft-bootc-setup.service" "$root/"
 size=48G
 if [[ -n ${MIGRATION_UKI:-} ]]; then
     size=18G

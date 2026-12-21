@@ -7,11 +7,12 @@ control() {
     python3 os/vm/control.py --vm "$LUFT_VM" "$@"
 }
 guest() {
-    control shell --timeout 90 "modprobe qemu_fw_cfg && bash /sys/firmware/qemu_fw_cfg/by_name/opt/luft/verify/raw $1"
+    control shell --timeout 90 "bash /run/verify $1"
 }
 capture() {
     LUFT_SESSION_VM="$LUFT_VM" timeout 15 os/vm/migration/session/capture.sh "$LUFT_VM/$1.png"
 }
+control shell --timeout 30 'modprobe qemu_fw_cfg && install -m700 /sys/firmware/qemu_fw_cfg/by_name/opt/luft/verify/raw /run/verify'
 guest before
 capture greeter
 control key ret

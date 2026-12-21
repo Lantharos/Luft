@@ -192,6 +192,9 @@
 		"/etc/yum.repos.d": "Keeps dnf's own folders for an administrator's repositories",
 		"/etc/distro.repos.d": "Keeps dnf's own folders for an administrator's repositories"
 	},
+	"services/packages/src/activation/system.rs": {
+		"/etc/ld.so.cache": "Uses the signed cache at startup and mounts the merged library index from memory after sign-in"
+	},
 	"services/packages/src/build/accounts.rs": {
 		"/etc/passwd": "Reads the users the build root gets",
 		"/etc/group": "Reads the groups the build root gets"

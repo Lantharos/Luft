@@ -18,7 +18,7 @@ else
 fi
 cd /target
 mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
-cp /install /queue-key.sh /serial-console.conf .
+cp /install /queue-key.sh .
 if grep -qw luft.stage-conversion /proc/cmdline; then
     cp /luft-migration /stage.sh /conversion /migration.efi /archive-digest .
 fi

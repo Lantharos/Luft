@@ -36,6 +36,9 @@ for unit in NetworkManager NetworkManager-wait-online; do
     install -Dm644 security/data/trust/network.conf "$units/$unit.service.d/luft.conf"
 done
 install -Dm644 security/data/trust/journal.conf "$units/systemd-journal-flush.service.d/luft.conf"
+for unit in ldconfig systemd-hwdb-update; do
+    install -Dm644 security/data/trust/image-cache.conf "$units/$unit.service.d/luft.conf"
+done
 install -Dm644 security/data/trust/crashes.conf "$units/crashd.service.d/luft.conf"
 install -Dm644 security/data/trust/crashes.conf "$units/crashd.socket.d/luft.conf"
 install -Dm644 security/data/trust/systemd/trustd-diagnostics.service "$units/trustd-diagnostics.service"

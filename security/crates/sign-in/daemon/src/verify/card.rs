@@ -54,10 +54,10 @@ fn find(
     }
 }
 
-fn pin(conversation: &mut Conversation) -> Result<String, Reply> {
+fn pin(conversation: &mut Conversation) -> Result<Zeroizing<String>, Reply> {
     conversation
         .ask(Question::CardPin)
-        .map(|pin| String::from_utf8_lossy(pin.expose()).into_owned())
+        .map(|pin| Zeroizing::new(String::from_utf8_lossy(pin.expose()).into_owned()))
         .map_err(|_| Reply::Refused(Problem::TimedOut))
 }
 
@@ -82,12 +82,18 @@ pub fn verify(
         Ok(person) => person,
         Err(error) => return Reply::Refused(Problem::Failed(error.to_string())),
     };
-    let cards = rules.login(&person, crate::ways::locked(uid)).cards;
+    let locked = crate::ways::locked(uid);
+    let cards = rules.login(&person, locked).cards;
     if cards.is_empty() {
         return Reply::Refused(Problem::NothingEnrolled);
     }
     let attempt = find(conversation, &cards, true).and_then(|(found, enrolled)| {
         let secret = prove(&found, &pin(conversation)?, Some(&enrolled))?;
+        if locked && secret.is_none() {
+            return Err(Reply::Refused(Problem::Failed(
+                "the card didn't return a storage secret".into(),
+            )));
+        }
         Ok((found, enrolled, secret))
     });
     match attempt {

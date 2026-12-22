@@ -9,6 +9,20 @@ use crate::disk::unlock::account;
 use crate::system::host::blocks;
 use crate::system::secrets::secret::Secret;
 
+fn has_process(uid: u32) -> bool {
+    let Ok(entries) = fs::read_dir("/proc") else {
+        return false;
+    };
+    entries.flatten().any(|entry| {
+        let name = entry.file_name();
+        name.to_str()
+            .is_some_and(|s| s.bytes().all(|b| b.is_ascii_digit()))
+            && entry
+                .metadata()
+                .is_ok_and(|meta| std::os::unix::fs::MetadataExt::uid(&meta) == uid)
+    })
+}
+
 pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
     let partition = device()?;
@@ -21,6 +35,7 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
     let (mount, name) = home::home(id);
     ensure!(
         !Path::new(&format!("/run/user/{uid}")).try_exists()?
+            && !has_process(uid)
             && blocks::mount_at(&owner.target()).is_none()
             && blocks::mount_at(&mount).is_none()
             && !Path::new("/dev/mapper").join(name).try_exists()?,
@@ -70,9 +85,7 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
         }
         ensure!(retired.is_file(), "Missing retired home");
         syncfs(File::open(&archive)?)?;
-        if blocks::mount_at("/var/lib/fprint").is_some() {
-            super::devices::retire(&owner)?;
-        }
+        super::devices::retire(&owner)?;
         owner.complete_activation()?;
         fs::remove_file(Path::new(DIRECTORY).join(uid.to_string()))?;
         File::open(DIRECTORY)?.sync_all()?;

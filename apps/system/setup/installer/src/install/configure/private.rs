@@ -48,6 +48,7 @@ impl Deployment {
         for folder in ["run/cryptsetup", "run/trustd"] {
             fs::create_dir_all(self.root.join(folder))?;
         }
+        self.machine_open = true;
         self.storage("initialize-machine", state, format!("{phrase}\n"))
             .run()?;
         let password = account.password.as_str();

@@ -116,7 +116,24 @@ pub fn unlock_key(device: &Path, header: Option<&Path>, typed: &Secret) -> Resul
 }
 
 pub fn add_keyslot(device: &Path, unlock: &Secret, new: &Secret, header: &Header) -> Result<u32> {
-    add_from(device, unlock, new, header, None, &["--pbkdf", "argon2id"])
+    add_keyslot_from(device, unlock, new, header, None)
+}
+
+pub(super) fn add_keyslot_from(
+    device: &Path,
+    unlock: &Secret,
+    new: &Secret,
+    header: &Header,
+    current: Option<u32>,
+) -> Result<u32> {
+    add_from(
+        device,
+        unlock,
+        new,
+        header,
+        current,
+        &["--pbkdf", "argon2id"],
+    )
 }
 
 pub(super) fn add_derived(
@@ -138,7 +155,7 @@ pub(super) fn add_derived(
             "--hash",
             "sha256",
             "--pbkdf-force-iterations",
-            "600000",
+            "1000",
         ],
     )
 }

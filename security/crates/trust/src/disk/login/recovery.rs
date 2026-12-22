@@ -1,43 +1,71 @@
 use std::fs::{self, File};
 use std::path::Path;
 
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 
-use super::{Account, devices, home, layout};
+use super::{Account, activation, devices, home, layout};
 use crate::disk::unlock::{
-    account::{self, DiskKeys, ENROLLMENT, recovery},
+    account::{self, Authority, DiskKeys, RECOVERY_FACTOR, recovery},
     keys,
 };
 use crate::paths;
-use crate::system::secrets::secret::Secret;
+use crate::system::secrets::{passbox, secret::Secret};
 
-pub fn replace(uid: u32, password: &Secret, phrase: &Secret) -> Result<()> {
-    let _lock = layout::claim()?;
+pub fn replace(uid: u32, authorization: &Secret, password: &Secret, phrase: &Secret) -> Result<()> {
     let owner = Account::read(uid)?;
-    ensure!(
-        owner.active()? && !owner.trusted_startup && !owner.changing().try_exists()?,
-        "Sign in with your password on a password-unlocked computer first"
-    );
     let credentials = DiskKeys::password(&owner.id, password)?;
     let phrase = keys::recovery_key(phrase)?;
+    let _lock = layout::wait_claim()?;
+    let owner = Account::read(uid)?;
+    ensure!(
+        owner.active()? && !owner.changing().try_exists()?,
+        "Sign in with your password first"
+    );
     let mount = home::home(&owner.id).0;
     let root = Path::new(&mount);
     devices::reconcile(&owner, root, "")?;
     let pending = root.join(".new-recovery");
-    let machine = account::verify_password(&super::device()?, &owner.id, &credentials.machine)?;
+    let partition = super::device()?;
     let private = account::verify_password(&owner.image(), &owner.id, &credentials.home)?;
-    if pending.try_exists()? {
-        resume(&owner, root, &credentials)?;
-    }
-    ensure!(
-        machine.keyslots.len() < 32 && private.keyslots.len() < 32,
-        "No space for a new recovery key"
-    );
-    ensure!(
-        account::verify_recovery(&owner.image(), &phrase).is_err(),
-        "Choose a new recovery key"
-    );
-    paths::write_private(&pending, phrase.bytes())?;
+    let machine = if owner.trusted_startup {
+        let current = activation::personal(&owner, authorization)?;
+        owner.access(&partition, authorization)?;
+        let header = super::startup::metadata(&partition)?;
+        ensure!(
+            header.keyslots.len() < 32 && private.keyslots.len() < 32,
+            "No space for a new recovery key"
+        );
+        ensure!(
+            account::verify_recovery(&owner.image(), &phrase).is_err(),
+            "Choose a new recovery key"
+        );
+        let next = activation::personal(&owner, &phrase)?;
+        recovery::replace_factor(
+            &partition,
+            &owner.id,
+            RECOVERY_FACTOR,
+            Authority::PersonalRecovery(&current.machine),
+            &next.machine,
+        )?;
+        header
+    } else {
+        let header = account::verify_password(&partition, &owner.id, &credentials.machine)?;
+        if pending.try_exists()? {
+            resume(&owner, root, &credentials)?;
+        }
+        ensure!(
+            header.keyslots.len() < 32 && private.keyslots.len() < 32,
+            "No space for a new recovery key"
+        );
+        ensure!(
+            account::verify_recovery(&owner.image(), &phrase).is_err(),
+            "Choose a new recovery key"
+        );
+        header
+    };
+    let _ = machine;
+    let sealed = passbox::seal_with_key(&phrase, &credentials.home, owner.id.as_bytes())?;
+    paths::write_private(&pending, &sealed)?;
     File::open(root)?.sync_all()?;
     resume(&owner, root, &credentials)
 }
@@ -47,19 +75,26 @@ pub(super) fn resume(owner: &Account, root: &Path, password: &DiskKeys) -> Resul
     if !pending.try_exists()? {
         return Ok(());
     }
-    ensure!(!owner.trusted_startup, "Unexpected recovery change");
-    let phrase = keys::recovery_key(&Secret::new(fs::read(&pending)?))?;
-    let seed = DiskKeys::recovery_seed(&owner.id, &phrase);
-    let next = DiskKeys::from_seed(&owner.id, &seed, ENROLLMENT)?;
+    let sealed = fs::read(&pending)?;
+    let decrypted = passbox::open_with_key(&sealed, &password.home, owner.id.as_bytes())
+        .context("Could not unlock pending recovery key")?;
+    let phrase = keys::recovery_key(&decrypted)?;
+    let next = activation::personal(owner, &phrase)?;
     let image = owner.image();
     let partition = super::device()?;
     recovery::replace_phrase(&image, &owner.id, &password.home, &phrase)?;
-    recovery::replace_authority(&image, &owner.id, &password.home, &next.home)?;
-    recovery::replace_authority(&partition, &owner.id, &password.machine, &next.machine)?;
+    if !owner.trusted_startup {
+        recovery::replace_factor(
+            &partition,
+            &owner.id,
+            RECOVERY_FACTOR,
+            Authority::Password(&password.machine),
+            &next.machine,
+        )?;
+    }
     owner.access(&partition, &phrase)?;
     account::verify_recovery(&image, &phrase)?;
-    paths::write_private(&devices::authority(root), seed.bytes())?;
-    File::open(root)?.sync_all()?;
+    devices::rotate(root, owner, password)?;
     fs::remove_file(pending)?;
     File::open(root)?.sync_all()?;
     Ok(())

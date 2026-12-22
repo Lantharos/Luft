@@ -34,10 +34,21 @@ impl Verification {
 
     fn attributes(&mut self, from: &Path, to: &Path) -> Result<()> {
         let count = llistxattr(from, self.names.as_mut_slice())?;
-        for name in self.names[..count]
+        let mut target_names = vec![0u8; 65536];
+        let target_count = llistxattr(to, target_names.as_mut_slice())?;
+        let from_list: Vec<&[u8]> = self.names[..count]
             .split(|byte| *byte == 0)
             .filter(|n| !n.is_empty())
-        {
+            .collect();
+        let to_list: Vec<&[u8]> = target_names[..target_count]
+            .split(|byte| *byte == 0)
+            .filter(|n| !n.is_empty())
+            .collect();
+        ensure!(
+            from_list.len() == to_list.len(),
+            "Extended attribute set differs"
+        );
+        for name in from_list {
             let name = OsStr::from_bytes(name);
             let original = lgetxattr(from, name, self.source.as_mut_slice())?;
             let copied = lgetxattr(to, name, self.copied.as_mut_slice())?;
@@ -98,7 +109,10 @@ impl Verification {
         new: &Metadata,
     ) -> Result<()> {
         ensure!(
-            old.mode() == new.mode() && old.uid() == new.uid() && old.gid() == new.gid(),
+            old.mode() == new.mode()
+                && old.uid() == new.uid()
+                && old.gid() == new.gid()
+                && super::file::flags_of(from, old) == super::file::flags_of(to, new),
             "Metadata differs"
         );
         self.attributes(from, to)

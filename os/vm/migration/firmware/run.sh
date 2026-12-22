@@ -47,7 +47,7 @@ boot() {
     grep -aF "$2" "$SERIAL" || { strings "$SERIAL" | tail -20; exit 1; }
 }
 if [[ -n ${MIGRATED_VM:-} ]]; then
-    LUFT_VM_CHECK_IMAGE="$LUFT_VM_INSTALL_IMAGE" MIGRATION_UKI="$work/seed/EFI/BOOT/grubx64.efi" os/vm/migration/bootc/run.sh
+    LUFT_VM_CHECK_IMAGE="$LUFT_VM_INSTALL_IMAGE" MIGRATION_UKI="$work/seed/EFI/BOOT/grubx64.efi" os/vm/homes/bootc/run.sh
 else
     qemu-img create -q -f qcow2 "$disk" 1G
     export BIOS=1 INITRD="$work/initrd" APPEND="console=ttyS0 panic=1 quiet luft.migration-vm seed"

@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 : "${LUFT_VM:?Set LUFT_VM to a stopped migrated test guest}"
 : "${LUFT_VM_UPDATE_ARCHIVE:?Set LUFT_VM_UPDATE_ARCHIVE to a different sealed test image archive}"
-here=os/vm/migration/bootc
+here=os/vm/homes/bootc
 control() {
     python3 os/vm/control.py --vm "$LUFT_VM" "$@"
 }

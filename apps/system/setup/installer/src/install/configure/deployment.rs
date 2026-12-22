@@ -14,6 +14,7 @@ const CONTEXTS: &str = "etc/selinux/targeted/contexts/files/file_contexts";
 pub struct Deployment {
     pub root: PathBuf,
     mounted: bool,
+    pub(super) machine_open: bool,
     pub(super) private_home: Option<String>,
 }
 
@@ -49,6 +50,7 @@ impl Deployment {
     pub fn running() -> Self {
         Self {
             root: PathBuf::from("/"),
+            machine_open: false,
             private_home: None,
             mounted: false,
         }
@@ -69,6 +71,7 @@ impl Deployment {
             .with_context(|| t!(L10N, "installer-deployment-unopened"))?;
         Ok(Self {
             root: at.to_owned(),
+            machine_open: false,
             private_home: None,
             mounted: true,
         })
@@ -116,28 +119,38 @@ impl Deployment {
     }
 
     fn unmount(&mut self) -> Result<()> {
-        if let Some(uid) = &self.private_home
+        let mut first = Ok(());
+        if let Some(uid) = self.private_home.take()
             && self.mounted
-        {
-            Tool::new("chroot")
+            && let Err(error) = Tool::new("chroot")
                 .arg(&self.root)
-                .args(["trustctl", "encryption", "logout", uid])
-                .run()?;
+                .args(["trustctl", "encryption", "logout", &uid])
+                .run()
+        {
+            first = Err(error);
         }
         if self.mounted {
-            Tool::new("umount")
-                .arg("--recursive")
-                .arg(&self.root)
-                .run()?;
-            self.mounted = false;
+            match Tool::new("umount").arg("--recursive").arg(&self.root).run() {
+                Ok(()) => self.mounted = false,
+                Err(error) => {
+                    if first.is_ok() {
+                        first = Err(error);
+                    }
+                }
+            }
         }
-        if self.private_home.is_some() {
-            Tool::new("cryptsetup")
-                .args(["close", "luft-machine"])
-                .run()?;
-            self.private_home = None;
+        if self.machine_open {
+            self.machine_open = false;
+            if Path::new("/dev/mapper/luft-machine").exists()
+                && let Err(error) = Tool::new("cryptsetup")
+                    .args(["close", "luft-machine"])
+                    .run()
+                && first.is_ok()
+            {
+                first = Err(error);
+            }
         }
-        Ok(())
+        first
     }
 }
 
@@ -151,7 +164,7 @@ impl Drop for Deployment {
 
 #[cfg(test)]
 #[test]
-#[ignore = "Runs inside os/vm/migration/session with INSTALLER=1"]
+#[ignore = "Runs inside os/vm/homes/session with INSTALLER=1"]
 fn install_encrypted_owner() -> Result<()> {
     use super::account::Account;
     use luft_installer_contract::Encryption;
@@ -169,6 +182,7 @@ fn install_encrypted_owner() -> Result<()> {
     let mut system = Deployment {
         root: target,
         mounted: true,
+        machine_open: false,
         private_home: None,
     };
     let account = Account {

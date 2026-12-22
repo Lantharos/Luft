@@ -261,6 +261,18 @@ fn cryptsetup_flag_args(rotational: bool) -> &'static [&'static str] {
     }
 }
 
+pub(crate) fn open_flags(device: &Path) -> &'static [&'static str] {
+    if blocks::is_rotational_device(device) {
+        &["--allow-discards"]
+    } else {
+        &[
+            "--allow-discards",
+            "--perf-no_read_workqueue",
+            "--perf-no_write_workqueue",
+        ]
+    }
+}
+
 pub fn open_persistent(partition: &Path, mapping: &str, key: &Secret) -> Result<()> {
     let rotational = blocks::is_rotational_device(partition);
     Tool::new("cryptsetup")

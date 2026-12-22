@@ -168,12 +168,18 @@ pub fn verify(
         Ok(person) => person,
         Err(error) => return Reply::Refused(Problem::Failed(error.to_string())),
     };
-    let keys = rules.login(&person, crate::ways::locked(uid)).keys;
+    let locked = crate::ways::locked(uid);
+    let keys = rules.login(&person, locked).keys;
     if keys.is_empty() {
         return Reply::Refused(Problem::NothingEnrolled);
     }
     let attempt = find(conversation, &keys, true).and_then(|plugged| {
         let assertion = authenticate(conversation, &plugged, Some(&plugged.key.salt()))?;
+        if locked && assertion.secret.is_none() {
+            return Err(Reply::Refused(Problem::Failed(
+                "the key didn't return a storage secret".into(),
+            )));
+        }
         Ok((plugged, assertion))
     });
     match attempt {

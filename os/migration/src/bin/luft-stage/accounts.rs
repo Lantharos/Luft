@@ -87,7 +87,6 @@ fn merge_groups(
         if shadow {
             output.push_str(&format!("{name}:!::{users}\n"));
         } else {
-            ensure!(id >= 1000, "Missing system group {name}");
             output.push_str(&format!("{name}:x:{id}:{users}\n"));
         }
     }
@@ -98,8 +97,14 @@ fn transfer(source: &Path, target: &Path, homes: &Path) -> Result<()> {
     let old = database(source, "passwd")?;
     let mut accounts = database(target, "passwd")?;
     let mut directory = fs::read_dir(homes)?
-        .map(|entry| Ok(entry?.file_name()))
-        .collect::<Result<BTreeSet<_>>>()?;
+        .filter_map(|entry| match entry {
+            Ok(entry) => {
+                let name = entry.file_name();
+                (!name.as_encoded_bytes().starts_with(b".")).then_some(Ok(name))
+            }
+            Err(error) => Some(Err(error)),
+        })
+        .collect::<std::io::Result<BTreeSet<_>>>()?;
     ensure!(
         (1..=15).contains(&directory.len()),
         "Expected one to fifteen existing homes"

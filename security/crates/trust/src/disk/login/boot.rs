@@ -1,33 +1,60 @@
+use std::ffi::CString;
 use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
+use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, unmount};
 
 use super::{STATE_TYPE, adjacent, private_dir};
-use crate::system::host::{blocks, command::Tool};
+use crate::disk::unlock::{account, luks};
+use crate::system::host::blocks;
 
 const ROOT: &str = "/sysroot/sysroot";
 const IMAGE: &str = "/run/luft-image";
 const CONFIGURATION: &[&str] = &[
     "NetworkManager",
+    "anacrontab",
     "authselect",
     "bashrc",
     "binfmt.d",
+    "containers",
+    "cron.d",
+    "cron.daily",
+    "cron.hourly",
+    "cron.monthly",
+    "cron.weekly",
+    "crontab",
+    "crypto-policies",
+    "crypttab",
     "dbus-1",
+    "environment",
+    "environment.d",
+    "fonts",
+    "fprintd.conf",
+    "fstab",
     "greetd",
+    "init.d",
     "ld.so.cache",
     "ld.so.conf",
     "ld.so.conf.d",
     "login.defs",
     "modprobe.d",
     "modules-load.d",
+    "p11-kit",
     "pam.d",
+    "pam_pkcs11",
+    "pkcs11",
+    "pki/rpm-gpg",
+    "pki/tls",
     "polkit-1",
     "profile",
     "profile.d",
+    "rc.d",
     "security",
     "selinux",
     "shells",
+    "ssh/sshd_config",
+    "ssh/sshd_config.d",
     "sudoers",
     "sudoers.d",
     "sysctl.d",
@@ -35,8 +62,7 @@ const CONFIGURATION: &[&str] = &[
     "sysusers.d",
     "tmpfiles.d",
     "udev",
-    "environment",
-    "environment.d",
+    "xdg",
 ];
 
 fn split() -> Result<bool> {
@@ -57,13 +83,20 @@ fn split() -> Result<bool> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => (),
         Err(error) => return Err(error.into()),
     }
-    if let Some(disk) = blocks::kernel_name(&root.source).and_then(|part| blocks::disk_of(&part)) {
-        ensure!(
-            !blocks::partitions_of(&disk)
-                .iter()
-                .any(|part| blocks::partition_type(part).as_deref() == Some(STATE_TYPE)),
-            "Missing account storage marker"
-        );
+    if let Some(part_name) = blocks::kernel_name(&root.source)
+        && let Some(disk) = blocks::disk_of(&part_name)
+    {
+        for part in blocks::partitions_of(&disk) {
+            if part == part_name {
+                continue;
+            }
+            ensure!(
+                blocks::partition_type(&part).as_deref() != Some(STATE_TYPE)
+                    && !luks::read(&blocks::device(&part), None, 0)?
+                        .is_some_and(|header| header.has(account::TOKEN)),
+                "Missing account storage marker"
+            );
+        }
     }
     Ok(false)
 }
@@ -94,11 +127,7 @@ fn configuration() -> Result<()> {
             source.canonicalize()? == source && target.canonicalize()? == target,
             "Unexpected /etc/{name} link"
         );
-        Tool::new("mount")
-            .arg("--bind")
-            .arg(&source)
-            .arg(&target)
-            .status()?;
+        mount_bind(&source, &target).with_context(|| format!("Could not protect /etc/{name}"))?;
     }
     absent(&system.join("ld.so.preload"))?;
     ensure!(
@@ -108,7 +137,7 @@ fn configuration() -> Result<()> {
     Ok(())
 }
 
-fn volatile(name: &str, options: &str) -> Result<()> {
+fn volatile(name: &str, flags: MountFlags, options: &str) -> Result<()> {
     let mut target = Path::new("/sysroot/var").to_owned();
     ensure!(target.canonicalize()? == target, "Unexpected /var link");
     for directory in name.split('/') {
@@ -121,10 +150,10 @@ fn volatile(name: &str, options: &str) -> Result<()> {
             "Unexpected /var/{name} link"
         );
     }
-    Tool::new("mount")
-        .args(["-t", "tmpfs", "-o", options, "tmpfs"])
-        .arg(target)
-        .status()
+    let data = CString::new(options)?;
+    mount("tmpfs", &target, "tmpfs", flags, data.as_c_str())
+        .with_context(|| format!("Could not mount volatile /var/{name}"))?;
+    Ok(())
 }
 
 pub fn protect() -> Result<()> {
@@ -140,15 +169,30 @@ pub fn protect() -> Result<()> {
         "Account storage requires a sealed deployment"
     );
     fs::create_dir_all(IMAGE)?;
-    Tool::new("mount")
-        .args(["--bind", "/sysroot", IMAGE])
-        .status()?;
+    mount_bind("/sysroot", IMAGE).context("Could not bind system image")?;
     let protected = configuration();
-    Tool::new("umount").arg(IMAGE).status()?;
+    unmount(IMAGE, UnmountFlags::empty()).context("Could not release system image bind")?;
     protected?;
-    volatile("log", "nosuid,nodev,noexec,mode=0755,size=128M")?;
-    volatile("cache/ldconfig", "nosuid,nodev,noexec,mode=0700,size=16M")?;
-    volatile("tmp", "nosuid,nodev,mode=1777,size=25%")?;
+    volatile(
+        "log",
+        MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
+        "mode=0755,size=128M",
+    )?;
+    volatile(
+        "cache/ldconfig",
+        MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
+        "mode=0700,size=16M",
+    )?;
+    volatile(
+        "tmp",
+        MountFlags::NOSUID | MountFlags::NODEV,
+        "mode=1777,size=25%",
+    )?;
+    volatile(
+        "usrlocal",
+        MountFlags::RDONLY | MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
+        "mode=0755,size=4k",
+    )?;
     fs::create_dir_all("/run/systemd/coredump.conf.d")?;
     fs::write(
         "/run/systemd/coredump.conf.d/90-luft.conf",

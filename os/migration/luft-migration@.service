@@ -4,6 +4,7 @@ ConditionPathIsDirectory=/run/luft-sign-in/migration
 
 [Service]
 ExecStart=/usr/libexec/luft-stage sign-in
+Environment=PATH=/usr/sbin:/usr/bin
 StandardInput=socket
 StandardOutput=journal
 LimitCORE=0

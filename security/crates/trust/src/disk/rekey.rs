@@ -67,6 +67,10 @@ pub fn start(
     passphrase: &Secret,
     tpm: bool,
 ) -> Result<()> {
+    anyhow::ensure!(
+        !super::login::installed(),
+        "Volume key rotation needs all enrolled account credentials"
+    );
     let device = disk.device();
     let header = disk.header()?;
     if state(header.as_ref()) {

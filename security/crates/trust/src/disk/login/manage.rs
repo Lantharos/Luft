@@ -33,21 +33,27 @@ fn add(
     let size = (blocks::size_bytes(&name) >> 20)
         .checked_sub(4096)
         .context("Insufficient data space")?;
-    Tool::new("useradd")
-        .args([
-            "--no-create-home",
-            "--home-dir",
-            &format!("/var/home/{user}"),
-            "--",
-            user,
-        ])
-        .status()?;
-    let result = (|| {
-        let input = Secret::from(format!("{user}:{}\n", password.text()));
-        Tool::new("chpasswd")
-            .args(["--crypt-method", "YESCRYPT"])
-            .input(&input)
+    let resuming = super::provision::pending_owner()?.is_some_and(|pending| pending.user == user)
+        && super::local(user).is_ok();
+    if !resuming {
+        Tool::new("useradd")
+            .args([
+                "--no-create-home",
+                "--home-dir",
+                &format!("/var/home/{user}"),
+                "--",
+                user,
+            ])
             .status()?;
+    }
+    let result = (|| {
+        if !resuming {
+            let input = Secret::from(format!("{user}:{}\n", password.text()));
+            Tool::new("chpasswd")
+                .args(["--crypt-method", "YESCRYPT"])
+                .input(&input)
+                .status()?;
+        }
         provision(
             user,
             size,
@@ -59,6 +65,7 @@ fn add(
         Ok(())
     })();
     if result.is_err()
+        && !resuming
         && !Path::new(super::PRIVATE).join(".provision").try_exists()?
         && Account::named(user).is_err()
     {
@@ -86,7 +93,7 @@ pub fn change(
             retire(user, &owner.id, &admin.user, authorization)?;
             Tool::new("userdel").args(["--", user]).status()
         }
-        "replace" => recovery::replace(uid, password, phrase),
+        "replace" => recovery::replace(uid, authorization, password, phrase),
         "fingerprint" | "forget-fingerprint" => {
             ensure!(user == admin.user, "Different fingerprint account");
             super::fingerprint::change(&admin, authorization, operation == "fingerprint")

@@ -11,12 +11,23 @@ use crate::disk::unlock::account;
 use crate::paths;
 use crate::system::secrets::secret::Secret;
 
-use account::{DiskKeys, ENROLLMENT};
+use account::{DiskKeys, ENROLLMENT, RECOVERY_FACTOR};
 const ID_SIZE: usize = 24;
 const KEY_SIZE: usize = 32;
 
 pub(super) fn authority(root: &Path) -> PathBuf {
     root.join(".enrollment")
+}
+
+pub(super) fn enrollment_home_key(user: &Account, root: &Path) -> Result<Secret> {
+    let admin = Secret::new(fs::read(authority(root))?);
+    if user.trusted_startup {
+        Ok(admin)
+    } else {
+        Ok(Secret::clone(
+            &DiskKeys::from_seed(&user.id, &admin, ENROLLMENT)?.home,
+        ))
+    }
 }
 
 pub(super) fn prepare(
@@ -26,38 +37,88 @@ pub(super) fn prepare(
     recovery: &Secret,
 ) -> Result<()> {
     let path = authority(root);
-    let seed = DiskKeys::recovery_seed(&user.id, recovery);
-    let keys = DiskKeys::from_seed(&user.id, &seed, ENROLLMENT)?;
-    let stored = if user.trusted_startup {
-        &*keys.home
+    let seed = if path.try_exists()? {
+        Secret::new(fs::read(&path)?)
     } else {
-        &seed
-    };
-    if path.try_exists()? {
-        ensure!(
-            &Secret::new(fs::read(&path)?) == stored,
-            "Different enrollment in progress"
-        );
-    } else {
+        let mut bytes = vec![0u8; KEY_SIZE];
+        getrandom::fill(&mut bytes)?;
+        let random = Secret::new(bytes);
+        let stored = if user.trusted_startup {
+            Secret::clone(&DiskKeys::from_seed(&user.id, &random, ENROLLMENT)?.home)
+        } else {
+            random
+        };
         paths::write_private(&path, stored.bytes())?;
         File::open(root)?.sync_all()?;
+        stored
+    };
+    if user.trusted_startup {
+        let home_key = account::SlotKey::from_secret(seed)?;
+        account::attach(
+            &user.image(),
+            &user.id,
+            ENROLLMENT,
+            &password.home,
+            &home_key,
+        )?;
+    } else {
+        let keys = DiskKeys::from_seed(&user.id, &seed, ENROLLMENT)?;
+        account::attach(
+            &user.image(),
+            &user.id,
+            ENROLLMENT,
+            &password.home,
+            &keys.home,
+        )?;
+        let personal = super::activation::personal(user, recovery)?;
+        if let Some(machine) = user.machine()? {
+            account::attach(
+                &machine,
+                &user.id,
+                RECOVERY_FACTOR,
+                &password.machine,
+                &personal.machine,
+            )?;
+            account::attach(
+                &machine,
+                &user.id,
+                ENROLLMENT,
+                &password.machine,
+                &keys.machine,
+            )?;
+        }
     }
-    account::attach(
+    Ok(())
+}
+
+pub(super) fn rotate(root: &Path, user: &Account, password: &DiskKeys) -> Result<()> {
+    let mut bytes = vec![0u8; KEY_SIZE];
+    getrandom::fill(&mut bytes)?;
+    let seed = Secret::new(bytes);
+    let next = DiskKeys::from_seed(&user.id, &seed, ENROLLMENT)?;
+    account::recovery::replace_factor(
         &user.image(),
         &user.id,
         ENROLLMENT,
-        &password.home,
-        &keys.home,
+        account::Authority::Password(&password.home),
+        &next.home,
     )?;
     if let Some(machine) = user.machine()? {
-        account::attach(
+        account::recovery::replace_factor(
             &machine,
             &user.id,
             ENROLLMENT,
-            &password.machine,
-            &keys.machine,
+            account::Authority::Password(&password.machine),
+            &next.machine,
         )?;
     }
+    let stored = if user.trusted_startup {
+        &*next.home
+    } else {
+        &seed
+    };
+    paths::write_private(&authority(root), stored.bytes())?;
+    File::open(root)?.sync_all()?;
     Ok(())
 }
 
@@ -128,12 +189,17 @@ pub(super) fn retire(owner: &Account) -> Result<()> {
             .arg(owner.uid.to_string())
             .status()?;
     }
-    let prints = Path::new("/var/lib/fprint").join(&owner.user);
-    if prints.try_exists()? {
-        Tool::new("fprintd-delete").arg(&owner.user).status()?;
-        if prints.try_exists()? {
-            fs::remove_dir_all(prints)?;
-        }
+    let mounted_prints = Path::new("/var/lib/fprint").join(&owner.user);
+    if crate::system::host::blocks::mount_at("/var/lib/fprint").is_some()
+        && mounted_prints.try_exists()?
+    {
+        let _ = Tool::new("fprintd-delete").arg(&owner.user).status();
+    }
+    let backing_prints = Path::new(home::STATE)
+        .join("state/os/default/var/lib/fprint")
+        .join(&owner.user);
+    if backing_prints.try_exists()? {
+        fs::remove_dir_all(backing_prints)?;
     }
     Ok(())
 }

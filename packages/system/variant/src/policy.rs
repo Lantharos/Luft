@@ -42,10 +42,13 @@ pub fn strict(system: &Value, reference: &str) -> Result<Value> {
 }
 
 fn scopes(reference: &str) -> impl Iterator<Item = &str> {
-    let repository = reference
+    let without_digest = reference
+        .split_once('@')
+        .map_or(reference, |(base, _)| base);
+    let repository = without_digest
         .rsplit_once(':')
         .filter(|(_, tag)| !tag.contains('/'))
-        .map_or(reference, |(repository, _)| repository);
+        .map_or(without_digest, |(repository, _)| repository);
     once(reference)
         .chain(successors(Some(repository), |scope| {
             scope.rsplit_once('/').map(|(parent, _)| parent)
@@ -86,6 +89,20 @@ mod tests {
     fn a_registry_wide_rule_covers_its_repositories() {
         let policy = strict(&system(), "registry.example/acme/luft:1").unwrap();
         assert!(policy["transports"]["docker"]["registry.example"].is_array());
+    }
+
+    #[test]
+    fn digest_pinned_references_match_their_repository_rule() {
+        let policy = strict(
+            &system(),
+            "ghcr.io/lantharos/luft@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        )
+        .unwrap();
+        let docker = policy["transports"]["docker"].as_object().unwrap();
+        assert_eq!(
+            docker.keys().collect::<Vec<_>>(),
+            ["ghcr.io/lantharos/luft"]
+        );
     }
 
     #[test]

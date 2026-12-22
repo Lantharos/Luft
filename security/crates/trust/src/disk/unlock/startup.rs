@@ -1,13 +1,18 @@
+use std::fs;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 use anyhow::{Context, Result, bail, ensure};
 
 use super::{account, generations, keys, luks};
 use crate::disk::home::MACHINE;
+use crate::paths;
 use crate::system::firmware::tpm;
 use crate::system::host::command::Tool;
 use crate::system::host::{blocks, uuid};
 use crate::system::secrets::secret::Secret;
+
+const VERIFIED: &str = "/run/trustd/trusted-startup";
 
 fn exclusive(header: &luks::Header) -> Result<()> {
     let mut slots = header.slots_of(luks::RECOVERY);
@@ -19,7 +24,7 @@ fn exclusive(header: &luks::Header) -> Result<()> {
                 continue;
             }
             ensure!(
-                token.device == account::ENROLLMENT
+                token.device == account::RECOVERY_FACTOR
                     && uuid::is_uuid(&token.account)
                     && owners.insert(&token.account)
                     && token.keyslots.len() == 1,
@@ -74,42 +79,65 @@ pub fn metadata(device: &Path) -> Result<luks::Header> {
     luks::read(device, None, 0)?.context("Missing machine volume")
 }
 
-pub fn ready(device: &Path) -> Result<bool> {
+fn mapped(device: &Path, header: &luks::Header) -> Result<bool> {
     let mapped = Path::new("/dev/mapper").join(MACHINE);
     if !mapped.try_exists()? {
         return Ok(false);
     }
     let node = blocks::kernel_name(&mapped).context("Missing machine mapping")?;
     let source = blocks::kernel_name(device).context("Missing machine partition")?;
-    let header = metadata(device)?;
     let uuid = format!("CRYPT-LUKS2-{}-{MACHINE}", header.uuid.replace('-', ""));
     ensure!(
         blocks::dm_uuid(&node).as_ref() == Some(&uuid)
             && blocks::slaves(&node) == [source]
-            && required(&header)?,
+            && required(header)?,
         "Unexpected machine mapping"
     );
     Ok(true)
 }
 
+pub fn ready(device: &Path) -> Result<bool> {
+    let header = metadata(device)?;
+    mapped(device, &header)
+}
+
+pub fn verified(device: &Path) -> Result<bool> {
+    let header = metadata(device)?;
+    if !mapped(device, &header)? {
+        return Ok(false);
+    }
+    let marker = Path::new(VERIFIED);
+    let Ok(info) = marker.symlink_metadata() else {
+        return Ok(false);
+    };
+    if !info.is_file() || info.uid() != 0 || info.mode() & 0o077 != 0 {
+        return Ok(false);
+    }
+    Ok(fs::read_to_string(marker)
+        .ok()
+        .is_some_and(|uuid| uuid.trim() == header.uuid))
+}
+
 pub fn prepare(device: &Path) -> Result<()> {
-    if !required(&metadata(device)?)? || ready(device)? {
+    let header = metadata(device)?;
+    if !required(&header)? || mapped(device, &header)? {
         return Ok(());
     }
     let opened = Tool::new("cryptsetup")
-        .args([
-            "open",
-            "--type",
-            "luks2",
-            "--token-only",
-            "--token-type",
-            luks::TPM2,
-        ])
+        .args(["open", "--type", "luks2"])
+        .args(luks::open_flags(device))
+        .args(["--token-only", "--token-type", luks::TPM2])
         .arg(device)
         .arg(MACHINE)
         .status();
-    if let Err(error) = opened {
-        eprintln!("Personal recovery required at sign-in: {error:#}");
+    match opened {
+        Ok(()) => {
+            paths::ensure_private(paths::RUNTIME)?;
+            paths::write_private(Path::new(VERIFIED), header.uuid.as_bytes())?;
+        }
+        Err(error) => {
+            eprintln!("Personal recovery required at sign-in: {error:#}");
+        }
     }
     Ok(())
 }

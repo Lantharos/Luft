@@ -12,6 +12,7 @@ pub fn change<T>(
         return Err(io::ErrorKind::InvalidInput.into());
     }
     let mut stream = UnixStream::connect("/run/trustd/password")?;
+    stream.set_write_timeout(Some(Duration::from_secs(10)))?;
     stream.set_read_timeout(Some(Duration::from_secs(180)))?;
     stream.write_all(if material.is_some() { b"A" } else { b"R" })?;
     stream.write_all(&uid.to_be_bytes())?;

@@ -101,7 +101,7 @@ impl Rules {
     pub fn usable(&self, person: &Person) -> Person {
         Person {
             unlocks_storage: person.unlocks_storage.clone(),
-            password: (person.password || !self.policy.password_off)
+            password: (person.password || !self.password_can_go_off())
                 && self.allows(SignInWay::Password),
             keys: person
                 .keys

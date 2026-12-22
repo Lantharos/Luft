@@ -19,7 +19,7 @@ if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
     [[ $variant == luft-login-vm && ${GRAPHICAL:-0} == 0 && ${INSTALLER:-0} == 0 ]]
     variant=luft-login-gate-vm
 fi
-work=${LUFT_SESSION_VM:-"$HOME/.cache/luft-agents/scratch/$variant"}
+work=${LUFT_SESSION_VM:-"${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/$variant"}
 mkdir -p "$work"
 work=$(realpath "$work")
 image=${LUFT_VM_CHECK_IMAGE:-localhost/luft:45}
@@ -28,7 +28,7 @@ cargo build -p trustd -p pam_luft_sign_in -p packager -p luft-sign-in -p luft-gr
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 root="$scratch/root"
-here=os/vm/migration/session
+here=os/vm/homes/session
 usr="$root/files/usr"
 units="$usr/lib/systemd/system"
 mkdir -p "$root"/{bin,proc,dev,sys,lib64,target} "$usr"/{bin,libexec,lib64/security,lib/pam.d} "$units/user-runtime-dir@.service.d"
@@ -75,7 +75,7 @@ install -s target/debug/libpam_luft_sign_in.so "$usr/lib64/security/pam_luft_sig
 gcc -O2 -fPIC -shared -DLUFT_AUTHENTICATE='"/usr/libexec/luft-authenticate"' desktop/authenticate/pam_luft_authenticate.c -lpam -o "$usr/lib64/security/pam_luft_authenticate.so"
 sed 's|@pamdir@|/usr/lib64/security|g' security/crates/keyring/data/pam/greetd > "$usr/lib/pam.d/greetd"
 if [[ ${GRAPHICAL:-0} == 1 ]]; then
-    cc -O2 -Wall -Wextra -Werror os/vm/migration/bootc/handoff.c $(pkg-config --cflags --libs libdrm) -o "$usr/libexec/login-handoff"
+    cc -O2 -Wall -Wextra -Werror os/vm/homes/bootc/handoff.c $(pkg-config --cflags --libs libdrm) -o "$usr/libexec/login-handoff"
     "$here/desktop.sh" "$root/files" "$work/desktop"
     install -m755 "$here/display" "$usr/libexec/login-display"
     for module in virtio_dma_buf virtio_gpu virtio_input qemu_fw_cfg; do

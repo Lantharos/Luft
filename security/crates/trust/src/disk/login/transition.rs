@@ -89,6 +89,10 @@ pub fn prepare(
         crate::disk::in_initrd()? && !Path::new(MARKER).try_exists()?,
         "Only available during offline conversion"
     );
+    ensure!(
+        luft_meet::resize::external_power()?,
+        "Connect the computer to power before converting storage"
+    );
     let _lock = layout::claim()?;
     check_type(partition, ROOT_TYPE)?;
     let source = blocks::kernel_name(partition).context("Missing system partition")?;
@@ -101,10 +105,6 @@ pub fn prepare(
         .checked_mul(1 << 20)
         .context("Invalid partition size")?;
     ensure!(space >= 8 << 20, "Partition too small");
-    ensure!(
-        luft_meet::resize::external_power()?,
-        "Connect the computer to power before moving storage"
-    );
     let key = keys::recovery_key(recovery)?;
     home::with_recovery(partition, &key, || {
         let mount = blocks::mount_at(home::STATE).context("Missing system mount")?;
@@ -142,6 +142,10 @@ pub fn release(system: &Path, digest: &str, typed: &Secret) -> Result<()> {
         crate::disk::in_initrd()? && !Path::new(MARKER).try_exists()?,
         "Only available during offline conversion"
     );
+    ensure!(
+        luft_meet::resize::external_power()?,
+        "Connect the computer to power before converting storage"
+    );
     let _lock = layout::claim()?;
     let name = blocks::kernel_name(system).context("Missing public partition")?;
     let partition = super::adjacent(system)?;
@@ -177,6 +181,10 @@ pub fn rotate(uuid: &str, resume: bool, typed: &Secret) -> Result<()> {
     ensure!(
         crate::disk::in_initrd()? && !Path::new(MARKER).try_exists()?,
         "Only available during offline conversion"
+    );
+    ensure!(
+        luft_meet::resize::external_power()?,
+        "Connect the computer to power before converting storage"
     );
     let _lock = layout::claim()?;
     let device = device()?;

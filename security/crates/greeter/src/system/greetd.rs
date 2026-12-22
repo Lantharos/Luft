@@ -61,7 +61,9 @@ impl Greetd {
     }
 
     fn initial_session(&self) -> Option<Login> {
-        if Path::new("/sysroot/luft-accounts").exists()
+        if Path::new("/sysroot/luft-accounts")
+            .try_exists()
+            .unwrap_or(true)
             || Path::new("/run/luft-sign-in/migration")
                 .try_exists()
                 .unwrap_or(true)

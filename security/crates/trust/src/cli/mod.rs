@@ -205,11 +205,6 @@ enum EncryptionAction {
         #[arg(long)]
         authorize: String,
     },
-    /// Verify the personal recovery phrase and password before registering a home
-    RegisterHome {
-        user: String,
-        account: String,
-    },
     /// Unlock the authenticated account before its desktop starts
     Login {
         user: String,
@@ -229,28 +224,11 @@ enum EncryptionAction {
     CloseSession {
         account: String,
     },
-    /// Create a private home image with a recovery key and account password on stdin
-    CreateHome {
-        directory: PathBuf,
-        account: String,
-        #[arg(long)]
-        size_mib: u64,
-    },
-    /// Enroll an account UUID using the recovery key and new password on stdin
-    EnrollAccount {
-        device: PathBuf,
-        account: String,
-    },
     /// Open a volume using only the selected account's password slot
     OpenAccount {
         device: PathBuf,
         account: String,
         mapping: String,
-    },
-    /// Revoke an account's slot after checking the recovery key on stdin
-    RevokeAccount {
-        device: PathBuf,
-        account: String,
     },
     /// Encrypt an empty partition with the recovery key and passphrase given on stdin, one per line, and open it
     Format {
@@ -472,7 +450,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         }
         EncryptionAction::ReplacePersonalKey { uid } => {
             let keys = ask::piped(2)?;
-            disk::login::recovery::replace(uid, &keys[0], &keys[1])
+            disk::login::recovery::replace(uid, &Secret::default(), &keys[0], &keys[1])
         }
         EncryptionAction::ResetLogin { user } => {
             let keys = ask::piped(2)?;
@@ -508,10 +486,6 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             account,
             authorize,
         } => disk::login::retire(&user, &account, &authorize, &ask::piped(1)?[0]),
-        EncryptionAction::RegisterHome { user, account } => {
-            let keys = ask::piped(2)?;
-            disk::login::register(&user, &account, &keys[0], &keys[1])
-        }
         EncryptionAction::Login {
             user,
             authenticator,
@@ -524,26 +498,11 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             disk::home::open_session(&device, &account, &ask::piped(1)?[0])
         }
         EncryptionAction::CloseSession { account } => disk::home::close_session(&account),
-        EncryptionAction::CreateHome {
-            directory,
-            account,
-            size_mib,
-        } => {
-            let given = ask::piped(2)?;
-            disk::home::create(&directory, &account, size_mib, &given[0], &given[1])
-        }
-        EncryptionAction::EnrollAccount { device, account } => {
-            let given = ask::piped(2)?;
-            disk::unlock::account::enroll(&device, &account, &given[0], &given[1])
-        }
         EncryptionAction::OpenAccount {
             device,
             account,
             mapping,
         } => disk::unlock::account::open(&device, &account, &mapping, &ask::piped(1)?[0]),
-        EncryptionAction::RevokeAccount { device, account } => {
-            disk::unlock::account::revoke(&device, &account, &ask::piped(1)?[0])
-        }
         EncryptionAction::Format { partition } => {
             let given = ask::piped(2)?;
             let opened = disk::encryption::format(&partition, &given[0], &given[1])?;

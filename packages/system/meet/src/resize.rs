@@ -38,12 +38,17 @@ pub fn external_power() -> std::io::Result<bool> {
         {
             continue;
         }
-        if read("type")?.trim() == "Battery" {
+        let Ok(kind) = read("type") else {
+            continue;
+        };
+        if kind.trim() == "Battery" {
             battery = true;
-            match read("status")?.trim() {
-                "Discharging" => return Ok(false),
-                "Charging" => connected = true,
-                _ => {}
+            if let Ok(status) = read("status") {
+                match status.trim() {
+                    "Discharging" => return Ok(false),
+                    "Charging" => connected = true,
+                    _ => {}
+                }
             }
         } else if read("online").is_ok_and(|state| state.trim() == "1") {
             connected = true;

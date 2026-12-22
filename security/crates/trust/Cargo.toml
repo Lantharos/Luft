@@ -25,7 +25,7 @@ luft-meet.workspace = true
 luft-recovery-key.workspace = true
 luft-sign-in-wire.workspace = true
 luft-variant.workspace = true
-rustix = { workspace = true, features = ["fs", "process", "stdio", "termios"] }
+rustix = { workspace = true, features = ["fs", "mount", "process", "stdio", "termios"] }
 tempfile.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -33,6 +33,7 @@ sha2.workspace = true
 toml.workspace = true
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
+zeroize.workspace = true
 
 [lints]
 workspace = true

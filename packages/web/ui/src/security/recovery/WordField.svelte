@@ -30,7 +30,13 @@
 
 	function paste(event: ClipboardEvent) {
 		if (!onwords || !event.clipboardData) return;
-		const words = event.clipboardData.getData('text').trim().toLowerCase().split(/\s+/);
+		const words = event.clipboardData
+			.getData('text')
+			.trim()
+			.toLowerCase()
+			.split(/\s+/)
+			.map((token) => token.replace(/^\d+[.)]?/, ''))
+			.filter(Boolean);
 		if (words.length < 2) return;
 		event.preventDefault();
 		onwords(words);

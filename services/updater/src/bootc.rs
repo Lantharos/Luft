@@ -137,6 +137,7 @@ fn check_staged() -> Result<()> {
     } else if older_than_running(&host, config.as_ref()) {
         OLDER
     } else {
+        storage::check_accounts(Some(staged))?;
         return Ok(());
     };
     bootc(&["delete-deployment", staged])?;
@@ -273,7 +274,7 @@ pub fn next_image(image: &str) -> Result<Next> {
 pub fn published(channel: Channel) -> Option<bool> {
     let target = on_channel(&host().ok()?, channel).ok()?;
     match offered(&target.image) {
-        Ok(_) => Some(true),
+        Ok(config) => Some(storage::supported(Some(&config)).unwrap_or(false)),
         Err(error) if not_published(&error) => Some(false),
         Err(error) => {
             eprintln!("Looking for the {} channel: {error:#}", channel.name());
@@ -311,7 +312,8 @@ fn start_kept_version() -> Result<()> {
 
 pub fn apply() -> Result<()> {
     check_staged()?;
-    bootc(&["upgrade", "--from-downloaded"]).map(drop)
+    bootc(&["upgrade", "--from-downloaded"])?;
+    check_staged()
 }
 
 fn pipe() -> Result<(File, OwnedFd)> {
@@ -392,6 +394,12 @@ impl Fetch {
     }
 
     pub fn switch(target: &Reference) -> Result<Self> {
+        if target.transport == REGISTRY {
+            let config = offered(&target.image)?;
+            if !storage::supported(Some(&config))? {
+                bail!(storage::INCOMPATIBLE);
+            }
+        }
         Self::start(
             &["switch", "--transport", &target.transport, &target.image],
             true,

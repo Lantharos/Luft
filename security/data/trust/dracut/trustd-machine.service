@@ -11,6 +11,7 @@ Type=oneshot
 ExecStart=/usr/bin/trustctl encryption prepare-startup
 SyslogIdentifier=trustd
 TimeoutSec=30
+LimitCORE=0
 NoNewPrivileges=yes
 RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG
 RestrictRealtime=yes

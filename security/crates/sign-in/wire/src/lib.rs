@@ -19,8 +19,11 @@ pub enum Preparation {
     Failed,
 }
 
+pub const LEASES: &str = "/run/trustd/leases";
+
 pub fn exchange(message: Session) -> io::Result<Admission> {
     let mut socket = UnixStream::connect(STORAGE)?;
+    socket.set_write_timeout(Some(Duration::from_secs(10)))?;
     socket.set_read_timeout(Some(Duration::from_secs(180)))?;
     write(&mut socket, &message).map_err(io::Error::other)?;
     drop(message);
@@ -28,7 +31,7 @@ pub fn exchange(message: Session) -> io::Result<Admission> {
 }
 
 pub fn lease(uid: u32) -> String {
-    format!("/run/greetd/login-{uid}")
+    format!("{LEASES}/{uid}")
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

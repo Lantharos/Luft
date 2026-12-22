@@ -1,6 +1,7 @@
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
-use std::fs::{self, File};
+use std::fs::{self, DirBuilder, File, OpenOptions};
 use std::io;
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::ptr;
@@ -65,7 +66,18 @@ struct Login {
 impl Login {
     fn open(&mut self) -> io::Result<()> {
         let credential = self.credential.take().ok_or(io::ErrorKind::InvalidInput)?;
-        let lease = File::create(wire::lease(self.uid))?;
+        DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(wire::LEASES)?;
+        fs::set_permissions(wire::LEASES, fs::Permissions::from_mode(0o700))?;
+        let lease = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW)
+            .open(wire::lease(self.uid))?;
         lease.lock_shared()?;
         request(Session::Open {
             uid: self.uid,
@@ -74,6 +86,7 @@ impl Login {
             credential,
             recovery: self.recovery.take(),
         })?;
+        self.displays = active_displays();
         self.lease = Some(lease);
         Ok(())
     }
@@ -104,6 +117,10 @@ fn enabled(handle: &Handle) -> Result<Option<String>, c_int> {
 }
 
 const RECOVERY: &CStr = c"luft-startup-recovery";
+
+pub(super) fn has_recovery(handle: &Handle) -> bool {
+    handle.has_data(RECOVERY)
+}
 
 extern "C" fn discard(_: *mut PamHandle, data: *mut c_void, _: c_int) {
     drop(unsafe { Box::from_raw(data.cast::<Option<Secret>>()) });
@@ -209,7 +226,7 @@ pub(super) fn remember(handle: &Handle) -> c_int {
         credential: Some(credential),
         recovery: take_recovery(handle),
         lease: None,
-        displays: active_displays(),
+        displays: Vec::new(),
     }));
     let status = unsafe { pam_set_data(handle.0, STORAGE.as_ptr(), login.cast(), Some(cleanup)) };
     if status != PAM_SUCCESS {

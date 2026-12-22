@@ -27,6 +27,7 @@ use luft_disks::moving::layout::Span;
 
 const CHECK: &str = "com.lantharos.trust.check";
 const ENCRYPTION: &str = "com.lantharos.trust.manage-encryption";
+const OWN_HOME: &str = "com.lantharos.trust.manage-own-home";
 const RECOVERY_KEY: &str = "com.lantharos.trust.show-recovery-key";
 const SECURE_BOOT: &str = "com.lantharos.trust.manage-secure-boot";
 const CONFIRM_STARTUP: &str = "com.lantharos.trust.confirm-startup";
@@ -182,6 +183,12 @@ impl Trust {
         user: String,
         credentials: (String, String, String),
     ) -> Result<(), Error> {
+        let action = match operation.as_str() {
+            "replace" | "fingerprint" | "forget-fingerprint" => OWN_HOME,
+            "add" | "reset" | "retire" | "enable" | "reseal" => ENCRYPTION,
+            _ => return Err(Error::Failed("Unknown account action.".to_owned())),
+        };
+        self.authorize(connection, &header, action).await?;
         let (authorization, phrase, password) = (
             Secret::from(credentials.0),
             Secret::from(credentials.1),
@@ -190,9 +197,6 @@ impl Trust {
         let uid = luft_identity::caller::uid(connection, &header)
             .await?
             .ok_or_else(Error::not_authorized)?;
-        if operation != "replace" {
-            self.authorize(connection, &header, ENCRYPTION).await?;
-        }
         self.run(&emitter, move || {
             disk::login::manage::change(uid, &operation, &user, &authorization, &phrase, &password)
         })

@@ -5,13 +5,15 @@
 	import { generateRecoveryKey, printRecoveryKey, saveRecoveryKey } from '../../api';
 	import Phrase from './Phrase.svelte';
 
-	let { operation, user, onclose, ondone }: {
+	let { operation, user, trusted = false, onclose, ondone }: {
 		operation: 'fingerprint' | 'add' | 'reset' | 'retire' | 'replace' | 'reseal' | 'enable';
 		user: string;
+		trusted?: boolean;
 		onclose: () => void;
 		ondone: () => void;
 	} = $props();
 
+	const encoder = new TextEncoder();
 	let name = $state('');
 	let target = $derived(operation === 'add' ? name : user);
 	let password = $state('');
@@ -24,13 +26,21 @@
 	let forgetting = $state(false);
 	let fresh = $derived(operation === 'replace' || operation === 'add');
 	let setting = $derived(operation === 'reset' || operation === 'add');
+	let needsKey = $derived(operation !== 'replace' || trusted);
 	let title = $derived(t(`settings-homes-${operation}`));
 	let action = $derived(fresh && !generated ? t('settings-homes-continue') :
 		operation === 'fingerprint' ? t('settings-homes-allow-fingerprint') : title);
+	let validPassword = $derived(
+		[...password].length >= 8 &&
+		encoder.encode(password).length < 512 &&
+		!/[\r\n\0]/.test(password) &&
+		password === confirmation
+	);
 	let ready = $derived(!busy && (generated ? kept :
 		(operation !== 'add' || /^[a-z][a-z0-9_-]{0,31}$/.test(name)) &&
-		(operation === 'replace' ? Boolean(password) : Boolean(entered)) &&
-		(!setting || ([...password].length >= 8 && password === confirmation))));
+		(operation !== 'replace' || Boolean(password)) &&
+		(!needsKey || Boolean(entered)) &&
+		(!setting || validPassword)));
 
 	async function submit(forget = false) {
 		if (!ready) return;
@@ -54,6 +64,12 @@
 			busy = false;
 		}
 	}
+
+	function back() {
+		generated = '';
+		kept = false;
+		problem = '';
+	}
 </script>
 
 <Dialog {title} wide onclose={() => !busy && onclose()}>
@@ -72,10 +88,11 @@
 		{:else if operation === 'reset'}
 			<p>{t('settings-homes-reset-warning', { user })}</p>
 		{/if}
+		{#if needsKey}
+			<Phrase label={operation === 'reset' ? t('settings-homes-user-key', { user }) : t('settings-homes-key')} bind:phrase={entered} />
+		{/if}
 		{#if operation === 'replace'}
 			<PasswordField label={t('settings-users-password-current')} showLabel bind:value={password} autocomplete="current-password" />
-		{:else}
-			<Phrase label={operation === 'reset' ? t('settings-homes-user-key', { user }) : t('settings-homes-key')} bind:phrase={entered} />
 		{/if}
 		{#if setting}
 			<PasswordField label={t('settings-users-password-new')} showLabel bind:value={password} autocomplete="new-password" />
@@ -84,7 +101,9 @@
 	{/if}
 	{#if problem}<p class="text-[13px] text-[var(--danger)]">{problem}</p>{/if}
 	{#snippet actions()}
-		{#if operation === 'fingerprint'}
+		{#if generated}
+			<button type="button" class="button" disabled={busy} onclick={back}>{t('settings-navigate-back')}</button>
+		{:else if operation === 'fingerprint'}
 			<button type="button" class="button" disabled={!ready} onclick={() => submit(true)}>{#if busy && forgetting}<Spinner />{/if}{t('settings-homes-forget-fingerprint')}</button>
 		{/if}
 		<button type="button" class="button" disabled={busy} onclick={onclose}>{t('settings-users-cancel')}</button>

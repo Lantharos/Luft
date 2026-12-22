@@ -4,6 +4,7 @@ ENV{ID_PART_ENTRY_TYPE}=="b23cae22-dcd5-4f2d-80ad-61e815236589", ENV{UDISKS_IGNO
 ENV{DM_UUID}=="CRYPT-LUKS2-*", ENV{DM_NAME}=="luft-machine|luft-home-*", ENV{UDISKS_IGNORE}="1", ENV{UDISKS_AUTO}="0"
 
 ENV{DEVTYPE}!="partition", GOTO="trustd_drives_mask_end"
+TEST=="/sysroot/luft-accounts", GOTO="trustd_drives_mask_end"
 ENV{ID_PART_ENTRY_UUID}!="?*", GOTO="trustd_drives_mask_end"
 ENV{ID_PART_ENTRY_UUID}=="*[!0-9a-f-]*", GOTO="trustd_drives_mask_end"
 TEST=="/var/lib/trustd/decrypting/$env{ID_PART_ENTRY_UUID}", ENV{TRUSTD_MASK}="/var/lib/trustd/decrypting/$env{ID_PART_ENTRY_UUID}"

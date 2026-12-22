@@ -11,13 +11,13 @@ use std::path::Path;
 use anyhow::{Context, Result, ensure};
 
 use super::{keys, luks};
-use crate::disk::layout;
 use crate::system::host::command::Tool;
 use crate::system::host::uuid;
 use crate::system::secrets::secret::Secret;
 
 pub const TOKEN: &str = "luft-account";
 pub const ENROLLMENT: &str = "enrollment";
+pub const RECOVERY_FACTOR: &str = "recovery";
 
 fn header(device: &Path, account: &str) -> Result<luks::Header> {
     ensure!(uuid::is_uuid(account), "Invalid account identifier");
@@ -156,17 +156,6 @@ pub(crate) fn verify_password(
     Ok(header)
 }
 
-pub fn enroll(device: &Path, account: &str, typed: &Secret, password: &Secret) -> Result<()> {
-    let _lock = layout::claim()?;
-    check_password(password)?;
-    enroll_locked(
-        device,
-        account,
-        typed,
-        &DiskKeys::password(account, password)?.machine,
-    )
-}
-
 pub(crate) fn enroll_locked(
     device: &Path,
     account: &str,
@@ -218,16 +207,21 @@ pub fn unlock(
     password: &Secret,
 ) -> Result<()> {
     let enrollment = Enrollment::for_factor(&header(device, account)?, account, factor)?;
-    let id = match enrollment.slots.as_slice() {
-        [single] => *single,
-        _ => enrollment.matching(device, password)?,
-    };
-    open_slot(device, mapping, id, password)
+    let mut last = None;
+    for id in enrollment.slots {
+        match open_slot(device, mapping, id, password) {
+            Ok(()) => return Ok(()),
+            Err(error) => last = Some(error),
+        }
+    }
+    Err(last.unwrap_or_else(|| anyhow::anyhow!("Password does not unlock this account")))
 }
 
 fn open_slot(device: &Path, mapping: &str, id: u32, password: &Secret) -> Result<()> {
     Tool::new("cryptsetup")
-        .args(["open", "--type", "luks2", "--key-file", "-", "--key-slot"])
+        .args(["open", "--type", "luks2"])
+        .args(luks::open_flags(device))
+        .args(["--key-file", "-", "--key-slot"])
         .arg(id.to_string())
         .arg("--")
         .arg(device)
@@ -254,8 +248,20 @@ fn recovery_slot(device: &Path, metadata: &luks::Header, key: &Secret) -> Result
 }
 
 pub(crate) fn recover(device: &Path, mapping: &str, typed: &Secret) -> Result<()> {
-    let slot = verify_recovery(device, typed)?;
-    open_slot(device, mapping, slot, &keys::recovery_key(typed)?)
+    let metadata = luks::read(device, None, 0)?.context("Missing machine volume")?;
+    ensure!(
+        metadata.reencrypting.is_none(),
+        "Volume key change in progress"
+    );
+    let key = keys::recovery_key(typed)?;
+    let mut last = None;
+    for slot in metadata.slots_of(luks::RECOVERY) {
+        match open_slot(device, mapping, slot, &key) {
+            Ok(()) => return Ok(()),
+            Err(error) => last = Some(error),
+        }
+    }
+    Err(last.unwrap_or_else(|| anyhow::anyhow!("Recovery key refused")))
 }
 
 pub fn attach(
@@ -278,7 +284,7 @@ pub fn attach(
         Enrollment::for_factor(&before, account, factor)?.matching(device, key)?;
         return Ok(());
     }
-    if factor == ENROLLMENT
+    if matches!(factor, ENROLLMENT | RECOVERY_FACTOR)
         && let Some(id) = orphan(device, &before, key)
     {
         return set_slots(device, account, factor, &[id], None);
@@ -287,7 +293,11 @@ pub fn attach(
         before.keyslots.len() < 31,
         "Keep a keyslot free for password changes"
     );
-    let source = if factor == ENROLLMENT { "" } else { ENROLLMENT };
+    let source = if matches!(factor, ENROLLMENT | RECOVERY_FACTOR) {
+        ""
+    } else {
+        ENROLLMENT
+    };
     let owner = Enrollment::for_factor(&before, account, source)?;
     let [current] = owner.slots.as_slice() else {
         anyhow::bail!("Finish changing the password before enrollment");
@@ -352,19 +362,11 @@ fn remove_factor(device: &Path, account: &str, factor: &str, before: &luks::Head
     keys::remove_slot(device, before, *id)
 }
 
-pub fn revoke(device: &Path, account: &str, typed: &Secret) -> Result<()> {
-    let _lock = layout::claim()?;
-    let header = header(device, account)?;
-    slot(&header, account)?;
-    checked_recovery(device, &header, typed)?;
-    retire(device, account)
-}
-
 pub(crate) fn require_tpm(device: &Path, account: &str) -> Result<()> {
     let before = header(device, account)?;
-    for (_, token) in before.tokens {
-        if token.kind == TOKEN && token.account == account && token.device != ENROLLMENT {
-            remove_factor(device, account, &token.device, &header(device, account)?)?;
+    for (_, token) in &before.tokens {
+        if token.kind == TOKEN && token.account == account && token.device != RECOVERY_FACTOR {
+            remove_factor(device, account, &token.device, &before)?;
         }
     }
     Ok(())
@@ -374,10 +376,10 @@ pub(crate) fn retire(device: &Path, account: &str) -> Result<()> {
     let before = header(device, account)?;
     for (_, token) in &before.tokens {
         if token.kind == TOKEN && token.account == account && !token.device.is_empty() {
-            remove_factor(device, account, &token.device, &header(device, account)?)?;
+            remove_factor(device, account, &token.device, &before)?;
         }
     }
-    remove_factor(device, account, "", &header(device, account)?)?;
+    remove_factor(device, account, "", &before)?;
     ensure!(
         !header(device, account)?
             .tokens

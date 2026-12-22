@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 use rustix::fs::syncfs;
 
-use super::{Account, DIRECTORY, PRIVATE, home, layout, local, private_dir, startup};
+use super::{Account, DIRECTORY, PRIVATE, home, local, private_dir, startup};
 use crate::disk::moving::copy;
 use crate::disk::unlock::{account, keys, luks};
 use crate::paths;
@@ -120,23 +120,6 @@ impl Account {
         }
         self.check_owner(&ready)
     }
-}
-
-pub fn register(user: &str, id: &str, home_key: &Secret, password: &Secret) -> Result<()> {
-    let _lock = layout::claim()?;
-    let partition = super::device()?;
-    let before = startup::metadata(&partition)?;
-    if !before.slots_of(luks::RECOVERY).is_empty() {
-        account::verify_recovery(&partition, home_key)?;
-    }
-    register_locked(
-        user,
-        id,
-        false,
-        home_key,
-        &account::DiskKeys::password(id, password)?,
-    )?;
-    Account::named(user)?.finish_recovery(&partition, &before, home_key)
 }
 
 pub(super) fn register_locked(

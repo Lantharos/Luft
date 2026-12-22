@@ -29,6 +29,13 @@ enum Stage {
     SignIn,
     #[command(hide = true)]
     Accounts { state: PathBuf, root: PathBuf },
+    #[command(hide = true)]
+    Reflink {
+        source: PathBuf,
+        offset: u64,
+        length: u64,
+        target: PathBuf,
+    },
 }
 
 #[derive(clap::Args)]
@@ -151,27 +158,29 @@ fn network_profiles(mount: &Path, work: &Path) -> Result<PathBuf> {
     fs::create_dir(&temp)?;
     let profiles = temp.join("system-connections");
     fs::DirBuilder::new().mode(0o700).create(&profiles)?;
-    for entry in fs::read_dir(source)? {
-        let file = entry?;
-        let path = file.path();
-        let info = path.symlink_metadata()?;
-        ensure!(
-            info.is_file()
-                && info.uid() == 0
-                && info.mode() & 0o077 == 0
-                && info.dev() == active.dev(),
-            "Expected a private network profile"
-        );
-        let output = profiles.join(file.file_name());
-        ensure!(
-            Command::new("/usr/bin/cp")
-                .args(["-a", "--reflink=always", "--"])
-                .arg(&path)
-                .arg(&output)
-                .status()?
-                .success(),
-            "Could not save network settings"
-        );
+    if source.try_exists()? {
+        for entry in fs::read_dir(source)? {
+            let file = entry?;
+            let path = file.path();
+            let info = path.symlink_metadata()?;
+            if !info.is_file() || info.uid() != 0 || info.mode() & 0o077 != 0 {
+                continue;
+            }
+            ensure!(
+                info.dev() == active.dev(),
+                "Expected a private network profile"
+            );
+            let output = profiles.join(file.file_name());
+            ensure!(
+                Command::new("/usr/bin/cp")
+                    .args(["-a", "--reflink=always", "--"])
+                    .arg(&path)
+                    .arg(&output)
+                    .status()?
+                    .success(),
+                "Could not save network settings"
+            );
+        }
     }
     let parent = dest.parent().unwrap();
     fs::create_dir_all(parent)?;
@@ -180,6 +189,39 @@ fn network_profiles(mount: &Path, work: &Path) -> Result<PathBuf> {
         "Unexpected network state directory"
     );
     Ok(dest)
+}
+
+fn reflink(source: &Path, offset: u64, length: u64, target: &Path) -> Result<()> {
+    use std::os::fd::AsRawFd;
+
+    #[repr(C)]
+    struct FileCloneRange {
+        src_fd: i64,
+        src_offset: u64,
+        src_length: u64,
+        dest_offset: u64,
+    }
+    const FICLONERANGE: libc::c_ulong = 0x4020_940d;
+
+    let src = File::open(source)?;
+    let dst = File::options()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(target)?;
+    let range = FileCloneRange {
+        src_fd: src.as_raw_fd() as i64,
+        src_offset: offset,
+        src_length: length,
+        dest_offset: 0,
+    };
+    let ret = unsafe { libc::ioctl(dst.as_raw_fd(), FICLONERANGE as _, &range) };
+    ensure!(
+        ret == 0,
+        "Reflink failed: {}",
+        std::io::Error::last_os_error()
+    );
+    Ok(())
 }
 
 fn main() -> Result<()> {
@@ -192,6 +234,12 @@ fn main() -> Result<()> {
         Stage::SignIn => return sign_in::serve(),
         Stage::Gate => return sign_in::gate(),
         Stage::Accounts { state, root } => return accounts::register(&state, &root),
+        Stage::Reflink {
+            source,
+            offset,
+            length,
+            target,
+        } => return reflink(&source, offset, length, &target),
     };
     stage(args)
 }

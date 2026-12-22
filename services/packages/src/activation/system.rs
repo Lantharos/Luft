@@ -1,6 +1,6 @@
 use std::fs;
 use std::io::ErrorKind;
-use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
+use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -97,25 +97,56 @@ fn place_defaults(build: &Build) -> Result<()> {
     Ok(())
 }
 
+const CACHE_DIR: &str = "/run/luft/system-packages";
+
+fn cache_mounted() -> bool {
+    fs::read_to_string("/proc/self/mountinfo")
+        .ok()
+        .is_some_and(|table| {
+            table.lines().any(|line| {
+                line.split_once(" - ").is_some_and(|(before, after)| {
+                    before.split(' ').nth(4) == Some("/etc/ld.so.cache")
+                        && after.starts_with("tmpfs ")
+                })
+            })
+        })
+}
+
 fn cache_libraries() -> Result<()> {
     if !Path::new("/sysroot/luft-accounts").try_exists()? {
         return run(&mut Command::new("ldconfig")).map(drop);
     }
     let target = Path::new("/etc/ld.so.cache");
-    let work = tempfile::tempdir_in("/run")?;
-    let cache = work.path().join("ld.so.cache");
-    run(Command::new("ldconfig").args(["-X", "-C"]).arg(&cache))?;
+    fs::create_dir_all(CACHE_DIR)?;
+    fs::set_permissions(CACHE_DIR, fs::Permissions::from_mode(0o755))?;
+    let next = Path::new(CACHE_DIR).join("ld.so.cache.next");
+    let active = Path::new(CACHE_DIR).join("ld.so.cache");
+    let _ = fs::remove_file(&next);
+    run(Command::new("ldconfig").args(["-X", "-C"]).arg(&next))?;
     run(Command::new("chcon")
         .arg("--reference=/etc/ld.so.cache")
-        .arg(&cache))?;
-    if fs::metadata(target)?.dev() == fs::metadata(&cache)?.dev() {
+        .arg(&next))?;
+    fs::rename(&next, &active)?;
+    while cache_mounted() {
         run(Command::new("umount").arg("--lazy").arg(target))?;
     }
     run(Command::new("mount")
         .args(["-o", "bind,ro"])
-        .arg(cache)
+        .arg(&active)
         .arg(target))
     .map(drop)
+}
+
+fn uncache_libraries() -> Result<()> {
+    if !Path::new("/sysroot/luft-accounts").try_exists()? {
+        return run(&mut Command::new("ldconfig")).map(drop);
+    }
+    let target = Path::new("/etc/ld.so.cache");
+    while cache_mounted() {
+        run(Command::new("umount").arg("--lazy").arg(target))?;
+    }
+    let _ = fs::remove_file(Path::new(CACHE_DIR).join("ld.so.cache"));
+    Ok(())
 }
 
 /// Brings in what the merged packages need besides their files: users and groups, configuration
@@ -162,7 +193,7 @@ pub fn create_tmpfiles(build: &Build) -> Result<()> {
 pub fn after_removal(old: Option<&Build>, new: Option<&Build>) -> Result<()> {
     let had = |check: fn(&Build) -> bool| old.is_some_and(check) && !new.is_some_and(check);
     if had(|build| build.libraries) {
-        cache_libraries()?;
+        uncache_libraries()?;
     }
     if had(|build| build.udev_rules) {
         run(Command::new("udevadm").args(["control", "--reload"]))?;

@@ -133,6 +133,11 @@ impl Verifier {
         uid: u32,
         runtime: &tokio::runtime::Handle,
     ) -> Reply {
+        if !Rules::signing_in().allows(luft_policy::SignInWay::Password) {
+            return Reply::Refused(Problem::Failed(
+                "Password sign-in is disabled by policy".into(),
+            ));
+        }
         let Ok(words) = conversation.ask(Question::RecoveryKey) else {
             return Reply::Refused(Problem::TimedOut);
         };
@@ -171,8 +176,10 @@ fn person_ways(user: &str, rules: &Rules) -> Option<(Person, Ways)> {
     let uid = ways::uid_of(user)?;
     let locked = ways::locked(uid);
     let person = rules.login(&Store::system().person(uid).ok()?, locked);
-    let fingerprint = (!locked || ways::prepared(uid)) && ways::has_fingerprints(user);
-    let ways = rules.ways(&person, fingerprint);
+    let fingerprint = (!locked || ways::prepared(uid))
+        && ways::has_fingerprints(user)
+        && rules.allows(luft_policy::SignInWay::Fingerprint);
+    let ways = Ways::of(&person, fingerprint);
     Some((person, ways))
 }
 

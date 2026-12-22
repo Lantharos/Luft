@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 set -euo pipefail
-work=${LUFT_SESSION_VM:-"$HOME/.cache/luft-agents/scratch/luft-login-vm"}
+work=${LUFT_SESSION_VM:-"${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/luft-login-vm"}
 : "${1:?Give a PNG file name}"
 exec 4>"$work/display.lock"
 flock 4

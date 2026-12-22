@@ -12,7 +12,9 @@ pub const FINGERPRINT: &str = "fingerprint";
 pub const PASSWORD: &str = "password";
 
 pub fn private_homes() -> bool {
-    Path::new("/sysroot/luft-accounts").exists()
+    Path::new("/sysroot/luft-accounts")
+        .try_exists()
+        .unwrap_or(true)
 }
 
 pub fn prepared(uid: u32) -> bool {
@@ -107,9 +109,21 @@ impl Ways {
 }
 
 pub fn user_name(uid: u32) -> Option<String> {
-    let entry = unsafe { libc::getpwuid(uid) };
-    (!entry.is_null()).then(|| {
-        unsafe { CStr::from_ptr((*entry).pw_name) }
+    let mut pwd = std::mem::MaybeUninit::<libc::passwd>::uninit();
+    let mut buf = vec![0u8; 4096];
+    let mut result = std::ptr::null_mut();
+    let status = unsafe {
+        libc::getpwuid_r(
+            uid,
+            pwd.as_mut_ptr(),
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+            &raw mut result,
+        )
+    };
+    (status == 0 && !result.is_null()).then(|| {
+        let pwd = unsafe { pwd.assume_init() };
+        unsafe { CStr::from_ptr(pwd.pw_name) }
             .to_string_lossy()
             .into_owned()
     })
@@ -117,8 +131,19 @@ pub fn user_name(uid: u32) -> Option<String> {
 
 pub fn uid_of(name: &str) -> Option<u32> {
     let name = std::ffi::CString::new(name).ok()?;
-    let entry = unsafe { libc::getpwnam(name.as_ptr()) };
-    (!entry.is_null()).then(|| unsafe { (*entry).pw_uid })
+    let mut pwd = std::mem::MaybeUninit::<libc::passwd>::uninit();
+    let mut buf = vec![0u8; 4096];
+    let mut result = std::ptr::null_mut();
+    let status = unsafe {
+        libc::getpwnam_r(
+            name.as_ptr(),
+            pwd.as_mut_ptr(),
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+            &raw mut result,
+        )
+    };
+    (status == 0 && !result.is_null()).then(|| unsafe { pwd.assume_init() }.pw_uid)
 }
 
 #[cfg(test)]

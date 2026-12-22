@@ -9,6 +9,13 @@ use crate::system::secrets::{passbox, secret::Secret};
 
 pub struct SlotKey(Secret);
 
+impl SlotKey {
+    pub(crate) fn from_secret(secret: Secret) -> Result<Self> {
+        ensure!(secret.bytes().len() == 32, "Invalid slot key");
+        Ok(Self(secret))
+    }
+}
+
 impl Deref for SlotKey {
     type Target = Secret;
 

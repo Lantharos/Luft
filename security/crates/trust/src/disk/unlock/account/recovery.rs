@@ -2,50 +2,42 @@ use std::path::Path;
 
 use anyhow::{Result, ensure};
 
-use super::{ENROLLMENT, Enrollment, SlotKey, header, keys, luks, orphan, set_slots, slot};
+use super::{Authority, Enrollment, SlotKey, header, keys, luks, orphan, set_slots, slot};
 use crate::system::secrets::secret::Secret;
 
-pub(crate) fn replace_authority(
+pub(crate) fn replace_factor(
     device: &Path,
     account: &str,
-    password: &SlotKey,
+    factor: &str,
+    authority: Authority<'_>,
     key: &SlotKey,
 ) -> Result<()> {
     let before = header(device, account)?;
-    let current = Enrollment::for_factor(&before, account, ENROLLMENT)?;
+    let current = Enrollment::for_factor(&before, account, factor)?;
     let keep = if let Ok(id) = current.matching(device, key) {
         id
     } else {
         let [old] = current.slots.as_slice() else {
-            anyhow::bail!("Another recovery change is pending");
+            anyhow::bail!("Another credential change is pending");
         };
         let added = match orphan(device, &before, key) {
             Some(id) => id,
-            None => keys::add_derived(
-                device,
-                password,
-                key,
-                &before,
-                Some(slot(&before, account)?),
-            )?,
+            None => {
+                let (unlock, source) = authority.source(device, &before, account)?;
+                keys::add_derived(device, unlock, key, &before, Some(source))?
+            }
         };
         ensure!(
             keys::opens_slot(device, added, key),
-            "Could not verify new recovery key"
+            "Could not verify new credential"
         );
-        set_slots(
-            device,
-            account,
-            ENROLLMENT,
-            &[*old, added],
-            Some(current.token),
-        )?;
+        set_slots(device, account, factor, &[*old, added], Some(current.token))?;
         added
     };
-    let staged = Enrollment::for_factor(&header(device, account)?, account, ENROLLMENT)?;
+    let staged = Enrollment::for_factor(&header(device, account)?, account, factor)?;
     ensure!(
         staged.matching(device, key)? == keep,
-        "Unexpected recovery key"
+        "Unexpected credential"
     );
     for id in staged.slots {
         if id != keep {
@@ -53,8 +45,8 @@ pub(crate) fn replace_authority(
         }
     }
     ensure!(
-        Enrollment::for_factor(&header(device, account)?, account, ENROLLMENT)?.slots == [keep],
-        "Recovery change unfinished"
+        Enrollment::for_factor(&header(device, account)?, account, factor)?.slots == [keep],
+        "Credential change unfinished"
     );
     Ok(())
 }
@@ -71,7 +63,13 @@ pub(crate) fn replace_phrase(
     } else {
         let added = match orphan(device, &before, phrase) {
             Some(id) => id,
-            None => keys::add_keyslot(device, password, phrase, &before)?,
+            None => keys::add_keyslot_from(
+                device,
+                password,
+                phrase,
+                &before,
+                Some(slot(&before, account)?),
+            )?,
         };
         ensure!(
             keys::opens_slot(device, added, phrase),

@@ -157,7 +157,7 @@ The manifest authenticates the original GPT, partition identifiers, shift and bl
 First run [signed startup with encrypted homes](#signed-startup-with-encrypted-homes) and shut down the guest. Point `FIRMWARE_VM` at its directory and use a local system image with the same throwaway Secure Boot certificate.
 
 ```sh
-export FIRMWARE_VM="$HOME/.cache/luft-agents/scratch/signed-login"
+export FIRMWARE_VM="${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/signed-login"
 export LUFT_VM_CHECK_IMAGE=localhost/luft-login-vm-system:45
 KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
 ```
@@ -170,15 +170,15 @@ For a desktop boot, use a new directory for `MIGRATED_VM`. Set `LUFT_VM_INSTALL_
 
 ```sh
 export LUFT_VM_INSTALL_IMAGE=localhost/luft-login-vm:45
-export MIGRATED_VM="$HOME/.cache/luft-agents/scratch/migrated-login"
+export MIGRATED_VM="${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/migrated-login"
 KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
-LUFT_VM="$MIGRATED_VM" os/vm/migration/bootc/start.sh
+LUFT_VM="$MIGRATED_VM" os/vm/homes/bootc/start.sh
 ```
 
 The runner unpacks a clean helper disk once per image. Each installation uses its own disposable qcow2 overlay, so test accounts and pending changes stay with that run. The guest creates the test account on the source installation. The staging tool transfers the account and its group memberships to the new bootc deployment inside encrypted storage. It authenticates the final image digest and disk layout with the test recovery key, then shuts down. The harness disconnects the preparation media before starting the migration. Only the encrypted test disk remains. After the forced restart the guest publishes the staged file system, changes the machine volume key, imports the owner's document into a new encrypted home and applies the target SELinux contexts before restoring the desktop boot loader. To test sign-in, run the following in a second terminal with the same `MIGRATED_VM` while the guest is at the clock.
 
 ```sh
-LUFT_VM="$MIGRATED_VM" os/vm/migration/bootc/check.sh --activate
+LUFT_VM="$MIGRATED_VM" os/vm/homes/bootc/check.sh --activate
 ```
 
 The first sign-in uses the synthetic personal recovery phrase and password. On later boots omit `--activate`. The preparation guest writes a failing greeter override and a denying PAM rule into the writable deployment. The check verifies that the running system sees the image’s copies instead, and that network profiles, fingerprint templates and packages are on encrypted storage after login.
@@ -188,7 +188,7 @@ The check uses the test account and writes `greeter.png`, `activation.png` on fi
 To test an update and rollback, start with the stopped, freshly migrated VM before its first desktop boot. Supply a second sealed test image as an OCI archive, signed with the same test keys and containing a different system. The runner attaches the archive read-only. It gives the test VM 10 GiB of RAM and allows the temporary file system at /var/tmp to use up to 5 GiB for unpacking. It checks the imported document, Keyring, encrypted packages and sign-out on all three boots and compares the booted composefs identifiers.
 
 ```sh
-LUFT_VM="$MIGRATED_VM" LUFT_VM_UPDATE_ARCHIVE=/path/to/update.oci os/vm/migration/bootc/rollback.sh --activate
+LUFT_VM="$MIGRATED_VM" LUFT_VM_UPDATE_ARCHIVE=/path/to/update.oci os/vm/homes/bootc/rollback.sh --activate
 ```
 
 Omit `--activate` if the owner has already signed in. The test uses a local bootc switch. It does not fetch from the update channel. It records display samples for each boot but checks storage independently of timing. Run `check.sh` separately to require a complete display trace.
@@ -197,7 +197,7 @@ This exercises OVMF and synthetic credentials. The signed migration test image o
 
 ### Sign-in with encrypted storage
 
-Run `KERNEL=/path/to/vmlinuz os/vm/migration/session/run.sh` for a systemd boot with greetd. The guest unpacks the local Luft image, by default `localhost/luft:45`, from read-only installation media. It creates a disposable disk and reuses it on later runs. The exported installation archive lives in the temporary directory for the first run only. Set `LUFT_SESSION_VM` to an empty directory to start over. The runner uses a synthetic local account and a test extension for the package activation service. It checks that the session can write to its encrypted home, that Keyring unlocks and that the package appears under `/opt`. After sign-out it waits for the home mapping to disappear and checks the home is unmounted. The root is a labeled ext4 copy with read-only `/usr`, a test deployment ID and SELinux enforcing. This checks the services independently of the signed startup image.
+Run `KERNEL=/path/to/vmlinuz os/vm/homes/session/run.sh` for a systemd boot with greetd. The guest unpacks the local Luft image, by default `localhost/luft:45`, from read-only installation media. It creates a disposable disk and reuses it on later runs. The exported installation archive lives in the temporary directory for the first run only. Set `LUFT_SESSION_VM` to an empty directory to start over. The runner uses a synthetic local account and a test extension for the package activation service. It checks that the session can write to its encrypted home, that Keyring unlocks and that the package appears under `/opt`. After sign-out it waits for the home mapping to disappear and checks the home is unmounted. The root is a labeled ext4 copy with read-only `/usr`, a test deployment ID and SELinux enforcing. This checks the services independently of the signed startup image.
 
 Set `MIGRATION_GATE=1` for the mandatory sign-in check. The guest mounts an encrypted Btrfs volume read-only and runs the migration check before starting greetd. A standard account must be refused even if it asks to continue. An administrator submits two synthetic recovery phrases. The first must be refused. The second must reach the bootc check, where the guest has no signed deployment. Cancelling must leave the desktop closed. This exercises PAM and the socket with SELinux enforcing.
 
@@ -211,20 +211,20 @@ With `TRUSTED=1`, the guest uses a software TPM. It signs its current PCR 11 wit
 
 Set `DUAL=1` with `GRAPHICAL=1` to attach two virtual displays. On a graphical boot, send `trace` through `display.in` just before signing in. The serial log reports active scanout, refresh intervals and framebuffer changes for each active display. It cannot distinguish black content from an intentional frame.
 
-With `GRAPHICAL=1`, the runner builds the adjacent Kestrel and Roof checkouts and starts Monument on a virtual GPU with Venus. It needs a Vulkan-capable host. To see the recovery prompt, run with `TRUSTED=1` first, then reuse the same VM directory with `TRUSTED=1 GRAPHICAL=1 RECOVER=1`. The owner’s synthetic recovery phrase is in `os/vm/migration/session/check`. Use `os/vm/migration/session/capture.sh frame.png` to read the current scanout in the guest. This mode waits for interactive sign-in. The test account is `owner` and its password is `owner-password`. Write `poweroff` followed by a newline to `display.in` in the VM directory to shut it down.
+With `GRAPHICAL=1`, the runner builds the adjacent Kestrel and Roof checkouts and starts Monument on a virtual GPU with Venus. It needs a Vulkan-capable host. To see the recovery prompt, run with `TRUSTED=1` first, then reuse the same VM directory with `TRUSTED=1 GRAPHICAL=1 RECOVER=1`. The owner’s synthetic recovery phrase is in `os/vm/homes/session/check`. Use `os/vm/homes/session/capture.sh frame.png` to read the current scanout in the guest. This mode waits for interactive sign-in. The test account is `owner` and its password is `owner-password`. Write `poweroff` followed by a newline to `display.in` in the VM directory to shut it down.
 
 ### Signed startup with encrypted homes
 
-Start with a local system image built from the checkout with throwaway keys. The test uses a serial console for automated checks. The signed system supplies the console configuration because startup replaces the writable copy of the systemd settings. `os/vm/migration/seal.sh` adds it to a separate test image and signs the result. Set `LUFT_VM_SYSTEM_IMAGE` to choose a base other than `localhost/luft-system:45`.
+Start with a local system image built from the checkout with throwaway keys. The test uses a serial console for automated checks. The signed system supplies the console configuration because startup replaces the writable copy of the systemd settings. `os/vm/homes/seal.sh` adds it to a separate test image and signs the result. Set `LUFT_VM_SYSTEM_IMAGE` to choose a base other than `localhost/luft-system:45`.
 
 Use a fresh VM directory. The preparation guest installs that image with bootc onto a disposable 48 GiB disk. It sets up EFI, a 32 GiB public system and encrypted storage at the end. It queues the test signing certificates for shim. Only the preparation guest runs with SELinux disabled.
 
 ```sh
-os/vm/migration/seal.sh
-export LUFT_VM="$HOME/.cache/luft-agents/scratch/signed-login"
+os/vm/homes/seal.sh
+export LUFT_VM="${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/signed-login"
 export LUFT_VM_CHECK_IMAGE=localhost/luft-login-vm:45
-KERNEL=/path/to/vmlinuz os/vm/migration/bootc/run.sh
-os/vm/migration/bootc/start.sh
+KERNEL=/path/to/vmlinuz os/vm/homes/bootc/run.sh
+os/vm/homes/bootc/start.sh
 ```
 
 In a second terminal with the same `LUFT_VM`, run `python3 os/vm/control.py enroll luft-vm` during the first startup. The VM starts through firmware with Secure Boot, SELinux enforcing and no TPM. Sign in as `owner` with `owner-password`. The serial console accepts the VM root password `luft-vm`. Keep this test disk isolated.

@@ -71,7 +71,7 @@ impl Account {
         if pending {
             return Ok(Admission::Activate);
         }
-        if self.trusted_startup && !startup::ready(&device()?)? {
+        if self.trusted_startup && !startup::verified(&device()?)? {
             return Ok(Admission::Machine);
         }
         Ok(Admission::Ready)
@@ -80,5 +80,5 @@ impl Account {
 
 pub(super) fn personal(account: &Account, typed: &Secret) -> Result<DiskKeys> {
     let seed = DiskKeys::recovery_seed(&account.id, &keys::recovery_key(typed)?);
-    DiskKeys::from_seed(&account.id, &seed, account::ENROLLMENT)
+    DiskKeys::from_seed(&account.id, &seed, account::RECOVERY_FACTOR)
 }

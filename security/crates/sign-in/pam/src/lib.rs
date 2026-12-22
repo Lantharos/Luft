@@ -92,7 +92,7 @@ fn question(question: Question) -> (&'static str, bool) {
     match question {
         Question::KeyPin => (KEY_PIN, false),
         Question::CardPin => (CARD_PIN, false),
-        Question::RecoveryKey => (RECOVERY_KEY, true),
+        Question::RecoveryKey => (RECOVERY_KEY, false),
     }
 }
 
@@ -269,8 +269,11 @@ fn authenticate(handle: &Handle, mode: Mode) -> c_int {
                     _ => PAM_AUTH_ERR,
                 };
             }
-            Some(name) => method(name.as_bytes()).unwrap_or(Mode::Password { confirming: false }),
-            None => Mode::Password { confirming: false },
+            Some("security-key") => Mode::Way(Way::SecurityKey),
+            Some("smart-card") => Mode::Way(Way::SmartCard),
+            Some("recovery-key") => Mode::Way(Way::RecoveryKey),
+            _ if storage::has_recovery(handle) => return PAM_IGNORE,
+            _ => Mode::Password { confirming: false },
         },
         mode => mode,
     };
@@ -304,5 +307,5 @@ pub extern "C" fn pam_sm_setcred(
     _: c_int,
     _: *const *const c_char,
 ) -> c_int {
-    verified(&Handle(pamh))
+    catch_unwind(AssertUnwindSafe(|| verified(&Handle(pamh)))).unwrap_or(PAM_SERVICE_ERR)
 }

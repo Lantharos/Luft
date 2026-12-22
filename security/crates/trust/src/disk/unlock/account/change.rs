@@ -8,12 +8,12 @@ use crate::system::secrets::secret::Secret;
 #[derive(Clone, Copy)]
 pub enum Authority<'a> {
     Password(&'a Secret),
-    Enrollment(&'a SlotKey),
+    PersonalRecovery(&'a SlotKey),
     Recovery(&'a Secret),
 }
 
 impl<'a> Authority<'a> {
-    fn source(
+    pub(super) fn source(
         self,
         device: &Path,
         metadata: &luks::Header,
@@ -21,9 +21,9 @@ impl<'a> Authority<'a> {
     ) -> Result<(&'a Secret, u32)> {
         match self {
             Self::Recovery(key) => Ok((key, recovery_slot(device, metadata, key)?)),
-            Self::Enrollment(key) => Ok((
+            Self::PersonalRecovery(key) => Ok((
                 key,
-                Enrollment::for_factor(metadata, account, super::ENROLLMENT)?
+                Enrollment::for_factor(metadata, account, super::RECOVERY_FACTOR)?
                     .matching(device, key)?,
             )),
             Self::Password(key) => Ok((
@@ -76,7 +76,7 @@ impl Reservation {
         let enrollment = self.check(&metadata, account)?;
         let keep = match authority {
             Authority::Password(authenticated) => enrollment.matching(device, authenticated)?,
-            Authority::Enrollment(_) | Authority::Recovery(_) => {
+            Authority::PersonalRecovery(_) | Authority::Recovery(_) => {
                 authority.source(device, &metadata, account)?;
                 if enrollment.slots.contains(&self.old) {
                     self.old

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Result, ensure};
 use sha2::{Digest, Sha256};
 
-use super::{Account, PRIVATE, activation, device, home, layout, private_dir, startup, storage};
+use super::{Account, PRIVATE, device, devices, home, layout, private_dir, startup, storage};
 use crate::disk::unlock::account::{self, DiskKeys};
 use crate::paths;
 use crate::system::host::{blocks, command::Tool, uuid};
@@ -105,11 +105,12 @@ pub(super) fn change(owner: &Account, phrase: &Secret, enable: bool) -> Result<(
         return account::detach(&owner.image(), &owner.id, FACTOR);
     }
     ensure!(
-        startup::ready(&partition)?,
+        startup::verified(&partition)?,
         "Restart with trusted startup first"
     );
     storage::check_fingerprints()?;
-    let authorization = activation::personal(owner, phrase)?;
+    let mount = home::home(&owner.id).0;
+    let enrollment_key = devices::enrollment_home_key(owner, Path::new(&mount))?;
     let mut bytes = templates(owner)?.to_vec();
     bytes.resize(64, 0);
     getrandom::fill(&mut bytes[32..])?;
@@ -130,7 +131,7 @@ pub(super) fn change(owner: &Account, phrase: &Secret, enable: bool) -> Result<(
         &owner.image(),
         &owner.id,
         FACTOR,
-        &authorization.home,
+        &enrollment_key,
         &keys.home,
     )?;
     fs::rename(blob, sealed(owner))?;
@@ -174,7 +175,7 @@ fn prepare_one(id: &str) -> Result<()> {
 }
 
 pub(super) fn prepare(partition: &Path) -> Result<()> {
-    if !startup::ready(partition)? || blocks::mount_at(home::STATE).is_some() {
+    if !startup::verified(partition)? || blocks::mount_at(home::STATE).is_some() {
         return Ok(());
     }
     home::mount_prepared()?;
@@ -210,7 +211,7 @@ pub(super) fn connect(owner: &Account) -> Result<()> {
 
 pub(super) fn keys(owner: &Account) -> Result<DiskKeys> {
     ensure!(
-        owner.trusted_startup && startup::ready(&device()?)?,
+        owner.trusted_startup && startup::verified(&device()?)?,
         "Trusted startup required"
     );
     owner.verify()?;

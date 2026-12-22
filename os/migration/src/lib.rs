@@ -167,6 +167,7 @@ impl Relocation {
         &self,
         disk: &File,
         hashes: &[u8],
+        fresh: bool,
         mut progress: impl FnMut(Stage) -> Result<()>,
     ) -> Result<()> {
         let copying = self.layout.copying(disk)?;
@@ -181,8 +182,13 @@ impl Relocation {
             let source = self.layout.start + offset;
             let target = source + self.shift;
             let bytes = &mut buffer[..size];
-            disk.read_exact_at(bytes, target)?;
-            if &Sha256::digest(&*bytes)[..] != hash {
+            let already_copied = if fresh && copying {
+                false
+            } else {
+                disk.read_exact_at(bytes, target)?;
+                &Sha256::digest(&*bytes)[..] == hash
+            };
+            if !already_copied {
                 ensure!(copying, "Relocated data changed at {target}");
                 disk.read_exact_at(bytes, source)?;
                 ensure!(

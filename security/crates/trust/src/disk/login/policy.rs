@@ -40,11 +40,11 @@ pub(super) fn enable(mut owner: Account, phrase: &Secret) -> Result<()> {
     let phrase = keys::recovery_key(phrase)?;
     let access = owner.access(&partition, &phrase)?;
     account::verify_recovery(&owner.image(), &phrase)?;
-    let keys = super::activation::personal(&owner, &phrase)?;
+    let home_enrollment = devices::enrollment_home_key(&owner, root)?;
     eligible(&startup::metadata(&partition)?, &owner)?;
     startup::enroll(&partition, &access)?;
     owner.trusted_startup = true;
-    paths::write_private(&root.join(".trusting"), keys.home.bytes())?;
+    paths::write_private(&root.join(".trusting"), home_enrollment.bytes())?;
     File::open(root)?.sync_all()?;
     paths::write_private(
         &Path::new(DIRECTORY).join(owner.uid.to_string()),

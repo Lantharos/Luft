@@ -51,7 +51,7 @@ extern "C" fn drop_stash(_: *mut PamHandle, data: *mut c_void, _: c_int) {
             stash.length,
         ))
     };
-    bytes.iter_mut().for_each(|byte| *byte = 0);
+    unsafe { libc::explicit_bzero(bytes.as_mut_ptr().cast(), bytes.len()) };
 }
 
 pub struct Handle(pub *mut PamHandle);
@@ -162,13 +162,17 @@ impl Handle {
             length: bytes.len(),
             bytes: bytes.cast::<u8>(),
         }));
-        unsafe {
+        let stored = unsafe {
             pam_set_data(
                 self.0,
                 TOKEN_STASH.as_ptr(),
                 stashed.cast(),
                 Some(drop_stash),
             ) == PAM_SUCCESS
+        };
+        if !stored {
+            drop_stash(self.0, stashed.cast(), PAM_SUCCESS);
         }
+        stored
     }
 }

@@ -10,10 +10,9 @@ pub mod manage;
 mod provision;
 mod storage;
 pub use provision::{initialize_machine, provision, require_trusted_startup};
+pub mod password;
 pub mod recovery;
 mod registration;
-pub use registration::register;
-pub mod password;
 mod retirement;
 pub use retirement::retire;
 pub mod transition;
@@ -79,6 +78,11 @@ pub(super) fn device() -> Result<PathBuf> {
     adjacent(&system.source)
 }
 
+pub(super) fn device_fast() -> Result<PathBuf> {
+    let system = blocks::mount_at("/sysroot").context("Missing system volume")?;
+    adjacent_with(&system.source, false)
+}
+
 pub fn prepare_startup() -> Result<()> {
     let root = ["/sysroot/sysroot", "/sysroot"]
         .into_iter()
@@ -114,9 +118,22 @@ fn check_type(device: &Path, expected: &str) -> Result<()> {
 }
 
 fn adjacent(system: &Path) -> Result<PathBuf> {
+    adjacent_with(system, true)
+}
+
+fn adjacent_with(system: &Path, probe: bool) -> Result<PathBuf> {
     let part = blocks::kernel_name(system).context("Missing system partition")?;
     let disk = blocks::disk_of(&part).context("Missing system disk")?;
-    check_type(system, ROOT_TYPE)?;
+    let check = |dev: &Path, name: &str, expected: &str| -> Result<()> {
+        if !probe
+            && let Some(kind) = blocks::partition_type(name)
+            && kind.eq_ignore_ascii_case(expected)
+        {
+            return Ok(());
+        }
+        check_type(dev, expected)
+    };
+    check(system, &part, ROOT_TYPE)?;
     let end = fs::read_to_string(format!("/sys/class/block/{part}/start"))?
         .trim()
         .parse::<u64>()?
@@ -129,7 +146,7 @@ fn adjacent(system: &Path) -> Result<PathBuf> {
         })
         .context("Missing adjacent state partition")?;
     let state = blocks::device(&next);
-    check_type(&state, STATE_TYPE)?;
+    check(&state, &next, STATE_TYPE)?;
     Ok(state)
 }
 
@@ -143,7 +160,20 @@ fn local(user: &str) -> Result<(u32, u32)> {
         "Invalid local account name"
     );
     let name = CString::new(user)?;
-    let entry = unsafe { libc::getpwnam(name.as_ptr()).as_ref() }.context("Unknown account")?;
+    let mut pwd = std::mem::MaybeUninit::<libc::passwd>::uninit();
+    let mut buf = vec![0u8; 4096];
+    let mut result = std::ptr::null_mut();
+    let status = unsafe {
+        libc::getpwnam_r(
+            name.as_ptr(),
+            pwd.as_mut_ptr(),
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+            &raw mut result,
+        )
+    };
+    ensure!(status == 0 && !result.is_null(), "Unknown account");
+    let entry = unsafe { pwd.assume_init() };
     ensure!(
         entry.pw_uid >= 1000 && entry.pw_uid != 65534,
         "Expected a personal account"
@@ -225,7 +255,10 @@ impl Account {
 pub fn serve() -> Result<()> {
     match wire::read(&mut std::io::stdin().lock())? {
         Session::Startup { user, recovery } => {
-            let account = Account::named(&user)?;
+            let Ok(account) = Account::named(&user) else {
+                wire::write(&mut std::io::stdout().lock(), &wire::Admission::Ready)?;
+                return Ok(());
+            };
             if let Err(error) = fingerprint::connect(&account) {
                 eprintln!("Fingerprint reader unavailable: {error:#}");
             }
@@ -265,11 +298,7 @@ pub fn open(user: &str, password: &Secret) -> Result<()> {
 }
 
 fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secret>) -> Result<()> {
-    let _lock = layout::claim()?;
     let account = Account::named(user)?;
-    if account.active()? {
-        return Ok(());
-    }
     ensure!(
         (factor == fingerprint::FACTOR) == material.is_empty(),
         "A credential is required to unlock your home"
@@ -279,6 +308,15 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         recovery.is_none() || ((account.trusted_startup || pending) && factor.is_empty()),
         "Recovery requires an account password"
     );
+    let precomputed = (!pending && factor.is_empty())
+        .then(|| super::unlock::account::DiskKeys::password(&account.id, material))
+        .transpose()?;
+    let _lock = layout::wait_claim()?;
+    let account = Account::named(user)?;
+    if account.active()? {
+        return Ok(());
+    }
+    let pending = account.pending(DIRECTORY)?;
     let keys = if pending {
         ensure!(
             factor.is_empty() && !account.trusted_startup,
@@ -288,8 +326,8 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
             &account,
             recovery.context("Enter your personal recovery key")?,
         )?
-    } else if factor.is_empty() {
-        super::unlock::account::DiskKeys::password(&account.id, material)?
+    } else if let Some(keys) = precomputed {
+        keys
     } else if factor == fingerprint::FACTOR {
         fingerprint::keys(&account)?
     } else {
@@ -297,7 +335,7 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
     };
     let credential = home::Credential {
         factor: if pending {
-            super::unlock::account::ENROLLMENT
+            super::unlock::account::RECOVERY_FACTOR
         } else {
             factor
         },
@@ -308,12 +346,14 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         .filter(|_| account.trusted_startup)
         .map(|phrase| account.access(&partition, phrase))
         .transpose()?;
+    let home_recovery = pending.then_some(recovery).flatten();
     home::with_home(
         &partition,
         &account.id,
         credential,
         account.trusted_startup,
         access.as_ref(),
+        home_recovery,
         |mount| {
             policy::resume(&account, Path::new(mount))?;
             account.verify()?;
@@ -324,7 +364,12 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
             devices::reconcile(&account, Path::new(mount), factor)?;
             if pending {
                 ensure!(account.pending(PRIVATE)?, "Unexpected account activation");
-                password::activate(&account, &keys, material)?;
+                password::activate(
+                    &account,
+                    &keys,
+                    recovery.context("Enter your personal recovery key")?,
+                    material,
+                )?;
                 account.complete_activation()?;
             } else if factor.is_empty() {
                 password::reconcile(&account, &keys)?;
@@ -355,12 +400,19 @@ pub fn close(uid: u32) -> Result<()> {
     {
         return Ok(());
     }
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     let path = wire::lease(uid);
-    let lease = Path::new(&path)
-        .try_exists()?
-        .then(|| File::open(path))
-        .transpose()?;
+    let lease = if Path::new(&path).try_exists()? {
+        private_dir(Path::new(wire::LEASES))?;
+        let info = fs::symlink_metadata(&path)?;
+        ensure!(
+            info.is_file() && info.uid() == 0 && info.mode() & 0o077 == 0,
+            "Unsafe login lease"
+        );
+        Some(File::open(&path)?)
+    } else {
+        None
+    };
     if let Some(lease) = &lease {
         match lease.try_lock() {
             Ok(()) => (),
@@ -369,9 +421,9 @@ pub fn close(uid: u32) -> Result<()> {
         }
     }
     let account = Account::read(uid)?;
-    if account.active()? {
+    if blocks::mount_at(&account.target()).is_some() {
         Tool::new("umount").arg(account.target()).status()?;
-        home::lock_home(&account.id)?;
     }
+    home::lock_home(&account.id)?;
     Ok(())
 }

@@ -15,24 +15,6 @@ use crate::system::secrets::secret::Secret;
 pub(super) const STATE: &str = "/run/trustd/machine";
 pub(super) const MACHINE: &str = "luft-machine";
 
-pub fn create(
-    directory: &Path,
-    id: &str,
-    size_mib: u64,
-    recovery: &Secret,
-    password: &Secret,
-) -> Result<()> {
-    let _lock = super::layout::claim()?;
-    account::check_password(password)?;
-    create_locked(
-        directory,
-        id,
-        size_mib,
-        recovery,
-        &account::DiskKeys::password(id, password)?.home,
-    )
-}
-
 pub(super) fn create_locked(
     directory: &Path,
     id: &str,
@@ -128,8 +110,13 @@ pub(super) fn mount_prepared() -> Result<()> {
 }
 
 fn close(target: &str, mapping: &str) -> Result<()> {
-    Tool::new("umount").arg(target).status()?;
-    Tool::new("cryptsetup").args(["close", mapping]).status()
+    if blocks::mount_at(target).is_some() {
+        Tool::new("umount").arg(target).status()?;
+    }
+    if Path::new("/dev/mapper").join(mapping).try_exists()? {
+        Tool::new("cryptsetup").args(["close", mapping]).status()?;
+    }
+    Ok(())
 }
 
 pub(super) fn home(id: &str) -> (String, String) {
@@ -142,6 +129,7 @@ fn open_image(
     mapping: &str,
     target: &str,
     credential: Credential<'_>,
+    home_recovery: Option<&Secret>,
 ) -> Result<()> {
     let directory = image
         .parent()
@@ -157,27 +145,33 @@ fn open_image(
             && file.mode() & 0o077 == 0,
         "Expected a private home image"
     );
-    mount(
-        image,
-        id,
-        mapping,
-        target,
-        credential.factor,
-        &credential.keys.home,
-    )
+    if let Some(phrase) = home_recovery {
+        mount_with(target, mapping, || account::recover(image, mapping, phrase))
+    } else {
+        mount(
+            image,
+            id,
+            mapping,
+            target,
+            credential.factor,
+            &credential.keys.home,
+        )
+    }
 }
 
 pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
-    let _lock = super::layout::claim()?;
+    let keys = account::DiskKeys::password(id, password)?;
+    let _lock = super::layout::wait_claim()?;
     with_home(
         device,
         id,
         Credential {
             factor: "",
-            keys: &account::DiskKeys::password(id, password)?,
+            keys: &keys,
         },
         startup::required(&startup::metadata(device)?)?,
+        None,
         None,
         |_| Ok(()),
     )
@@ -232,6 +226,7 @@ pub(super) fn with_home(
     credential: Credential<'_>,
     trusted: bool,
     recovery: Option<&account::Access>,
+    home_recovery: Option<&Secret>,
     publish: impl FnOnce(&str) -> Result<()>,
 ) -> Result<()> {
     let existing = machine_mounted(device)?;
@@ -255,13 +250,14 @@ pub(super) fn with_home(
     }
     let (target, mapping) = home(id);
     let image = Path::new(STATE).join("homes").join(format!("{id}.home"));
-    let opened = open_image(&image, id, &mapping, &target, credential).and_then(|()| {
-        let result = publish(&target);
-        if result.is_err() {
-            close(&target, &mapping)?;
-        }
-        result
-    });
+    let opened =
+        open_image(&image, id, &mapping, &target, credential, home_recovery).and_then(|()| {
+            let result = publish(&target);
+            if result.is_err() {
+                close(&target, &mapping)?;
+            }
+            result
+        });
     if opened.is_err() && !existing {
         if prepared {
             Tool::new("umount").arg(STATE).status()?;
@@ -274,7 +270,7 @@ pub(super) fn with_home(
 
 pub fn close_session(id: &str) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
-    let _lock = super::layout::claim()?;
+    let _lock = super::layout::wait_claim()?;
     lock_home(id)
 }
 

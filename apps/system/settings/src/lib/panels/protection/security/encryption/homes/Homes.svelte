@@ -31,9 +31,8 @@
 			{/if}
 			{#if trusted && me.administrator}
 				<button type="button" class="button" onclick={() => (request = { operation: 'reseal', user: me.userName })}>{t('settings-homes-reseal')}…</button>
-			{:else if !trusted}
-				<button type="button" class="button" onclick={() => (request = { operation: 'replace', user: me.userName })}>{t('settings-homes-replace')}…</button>
 			{/if}
+			<button type="button" class="button" onclick={() => (request = { operation: 'replace', user: me.userName })}>{t('settings-homes-replace')}…</button>
 		</div>
 		{#if trusted}
 			<button type="button" class="button self-start" onclick={() => (request = { operation: 'fingerprint', user: me.userName })}>{t('settings-homes-fingerprint')}…</button>
@@ -53,5 +52,5 @@
 </Card>
 
 {#if request}
-	<Change {...request} onclose={() => (request = null)} ondone={() => ((request = null), void load())} />
+	<Change {...request} {trusted} onclose={() => (request = null)} ondone={() => ((request = null), void load())} />
 {/if}

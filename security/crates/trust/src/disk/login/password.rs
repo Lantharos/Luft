@@ -99,15 +99,16 @@ pub fn serve() -> Result<()> {
     let current = secret(&mut input)?;
     let new = secret(&mut input)?;
     drop(input);
-    let _lock = layout::claim()?;
+    account::check_password(&new)?;
+    let user = Account::read(uid)?;
+    let current = DiskKeys::password(&user.id, &current)?;
+    let new = DiskKeys::password(&user.id, &new)?;
+    let _lock = layout::wait_claim()?;
     let user = Account::read(uid)?;
     ensure!(user.active()?, "Sign in before changing the password");
     user.verify()?;
     let mount = super::home::home(&user.id).0;
     super::devices::reconcile(&user, Path::new(&mount), "")?;
-    account::check_password(&new)?;
-    let current = DiskKeys::password(&user.id, &current)?;
-    let new = DiskKeys::password(&user.id, &new)?;
     replace(
         &user,
         Authority::Password(&current.machine),
@@ -115,12 +116,20 @@ pub fn serve() -> Result<()> {
         &new,
         confirm,
     )?;
+    if let Err(error) = super::devices::rotate(Path::new(&mount), &user, &new) {
+        eprintln!("Could not rotate enrollment credential: {error:#}");
+    }
     std::io::stdout().write_all(b"D")?;
     Ok(())
 }
 
 pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
-    let _lock = layout::claim()?;
+    account::check_password(new)?;
+    let home = keys::recovery_key(home)?;
+    let account = Account::named(user)?;
+    let admin = super::activation::personal(&account, &home)?;
+    let new_keys = DiskKeys::password(&account.id, new)?;
+    let _lock = layout::wait_claim()?;
     let account = Account::named(user)?;
     ensure!(
         !Path::new(&format!("/run/user/{}", account.uid)).try_exists()?
@@ -128,9 +137,6 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
             && blocks::mount_at(&super::home::home(&account.id).0).is_none(),
         "Sign out first"
     );
-    account::check_password(new)?;
-    let home = keys::recovery_key(home)?;
-    let admin = super::activation::personal(&account, &home)?;
     let partition = device()?;
     ensure!(
         startup::required(&startup::metadata(&partition)?)? == account.trusted_startup,
@@ -142,9 +148,9 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
         account::verify_recovery(&account.image(), &home)?;
         replace(
             &account,
-            Authority::Enrollment(&admin.machine),
+            Authority::PersonalRecovery(&admin.machine),
             Authority::Recovery(&home),
-            &DiskKeys::password(&account.id, new)?,
+            &new_keys,
             || {
                 let input = Secret::from(format!("{user}:{}\n", new.text()));
                 Tool::new("chpasswd")
@@ -158,12 +164,18 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
     })
 }
 
-pub(super) fn activate(user: &Account, admin: &DiskKeys, password: &Secret) -> Result<()> {
+pub(super) fn activate(
+    user: &Account,
+    admin: &DiskKeys,
+    phrase: &Secret,
+    password: &Secret,
+) -> Result<()> {
     account::check_password(password)?;
+    let phrase = keys::recovery_key(phrase)?;
     replace(
         user,
-        Authority::Enrollment(&admin.machine),
-        Authority::Enrollment(&admin.home),
+        Authority::PersonalRecovery(&admin.machine),
+        Authority::Recovery(&phrase),
         &DiskKeys::password(&user.id, password)?,
         || Ok(true),
     )

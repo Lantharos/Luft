@@ -142,7 +142,7 @@ pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
     let disk = SystemDisk::find().ok()?;
     let private_homes = login::installed();
     let device = if private_homes {
-        login::device().ok()?
+        login::device_fast().ok()?
     } else {
         disk.device()
     };

@@ -84,7 +84,13 @@ impl Plan {
         account::verify_registration(&owner.image(), id, &password.home, recovery)?;
         if owner.trusted_startup {
             let keys = super::activation::personal(owner, recovery)?;
-            access.provision(partition, id, self.slot, account::ENROLLMENT, &keys.machine)?;
+            access.provision(
+                partition,
+                id,
+                self.slot,
+                account::RECOVERY_FACTOR,
+                &keys.machine,
+            )?;
         } else {
             access.provision(partition, id, self.slot, "", &password.machine)?;
         }
@@ -96,6 +102,7 @@ impl Plan {
                 keys: password,
             },
             owner.trusted_startup,
+            None,
             None,
             |_| registration::register_locked(&owner.user, id, self.import, recovery, password),
         )?;
@@ -245,6 +252,7 @@ pub fn provision(
             if !trusted_startup {
                 account::verify_password(&partition, &plan.owner.id, &password.machine)?;
             }
+            home::lock_home(&plan.owner.id)?;
         } else {
             plan.finish(&partition, &access, &recovery, &password)?;
         }

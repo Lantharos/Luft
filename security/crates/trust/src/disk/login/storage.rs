@@ -1,5 +1,5 @@
-use std::fs::{self, DirBuilder};
-use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+use std::fs::{self, DirBuilder, Permissions};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
 use std::path::Path;
 
 use anyhow::{Result, ensure};
@@ -12,15 +12,30 @@ const CACHE: &str = "/var/cache/luft/system-packages";
 
 const REPORTS: &str = "/var/lib/crashd";
 
+fn user_uid(name: &std::ffi::CStr) -> Option<u32> {
+    let mut pwd = std::mem::MaybeUninit::<libc::passwd>::uninit();
+    let mut buf = vec![0u8; 4096];
+    let mut result = std::ptr::null_mut();
+    let status = unsafe {
+        libc::getpwnam_r(
+            name.as_ptr(),
+            pwd.as_mut_ptr(),
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+            &raw mut result,
+        )
+    };
+    (status == 0 && !result.is_null()).then(|| unsafe { pwd.assume_init() }.pw_uid)
+}
+
 fn folder(path: &Path, mode: u32, target: &str) -> Result<()> {
     if !path.try_exists()? {
         DirBuilder::new().mode(mode).recursive(true).create(path)?;
+        fs::set_permissions(path, Permissions::from_mode(mode))?;
     }
     let info = path.symlink_metadata()?;
-    let collector = target == REPORTS && info.uid() != 0 && {
-        let user = unsafe { libc::getpwnam(c"luft-crash-reports".as_ptr()).as_ref() };
-        user.is_some_and(|user| user.pw_uid == info.uid())
-    };
+    let collector =
+        target == REPORTS && info.uid() != 0 && user_uid(c"luft-crash-reports") == Some(info.uid());
     ensure!(
         info.is_dir()
             && (info.uid() == 0 || collector)
@@ -80,6 +95,10 @@ const PRIVATE: &[(&str, u32)] = &[
     (CACHE, 0o700),
     (STATE, 0o755),
     ("/var/lib/fprint", 0o700),
+    ("/var/lib/bluetooth", 0o700),
+    ("/var/lib/bolt", 0o700),
+    ("/var/lib/cups", 0o755),
+    ("/var/spool/cups", 0o710),
     ("/var/lib/NetworkManager", 0o700),
     ("/etc/NetworkManager/system-connections", 0o700),
 ];
@@ -114,15 +133,20 @@ pub(super) fn attach_storage() -> Result<()> {
 
 pub(super) fn activate() -> Result<()> {
     if systemd() {
+        let mut units = vec![
+            "NetworkManager.service",
+            "trustd-diagnostics.service",
+            "systemd-journal-flush.service",
+            "crashd.socket",
+        ];
+        for optional in ["bluetooth.service", "cups.socket"] {
+            if Path::new("/usr/lib/systemd/system").join(optional).exists() {
+                units.push(optional);
+            }
+        }
         Tool::new("systemctl")
-            .args([
-                "--no-block",
-                "start",
-                "NetworkManager.service",
-                "trustd-diagnostics.service",
-                "systemd-journal-flush.service",
-                "crashd.socket",
-            ])
+            .args(["--no-block", "start"])
+            .args(units)
             .status()?;
     }
     if Path::new(STATE).join("packages").try_exists()? {

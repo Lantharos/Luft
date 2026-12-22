@@ -35,9 +35,8 @@ impl From<&str> for Secret {
 
 impl Drop for Secret {
     fn drop(&mut self) {
-        for byte in &mut self.0 {
-            unsafe { std::ptr::write_volatile(byte, 0) };
-        }
+        use zeroize::Zeroize;
+        self.0.zeroize();
     }
 }
 

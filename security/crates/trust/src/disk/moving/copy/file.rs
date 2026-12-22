@@ -81,6 +81,8 @@ pub fn unchanged(meta: &Metadata, target: &Path) -> bool {
             && existing.mtime() == meta.mtime()
             && existing.mtime_nsec() == meta.mtime_nsec()
             && existing.mode() == meta.mode()
+            && existing.uid() == meta.uid()
+            && existing.gid() == meta.gid()
     })
 }
 
@@ -153,6 +155,42 @@ fn write_all_at(file: &File, mut data: &[u8], mut at: u64) -> Result<()> {
         at += written as u64;
     }
     Ok(())
+}
+
+pub(super) fn copy_contents_and_digest(
+    from: &Path,
+    to: &Path,
+    meta: &Metadata,
+    flags: IFlags,
+    done: &AtomicU64,
+) -> Result<[u8; 32]> {
+    use sha2::{Digest, Sha256};
+
+    remove(to)?;
+    let source = File::open(from)?;
+    let target = File::options()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(to)?;
+    if flags.contains(IFlags::NOCOW) {
+        let _ = set_flags(to, IFlags::NOCOW);
+    }
+    target.set_len(meta.len())?;
+    let mut hash = Sha256::new();
+    let mut buffer = vec![0u8; 1 << 20];
+    let mut offset = 0u64;
+    let total = meta.len();
+    while offset < total {
+        let want = ((total - offset) as usize).min(buffer.len());
+        let read = rustix::io::pread(&source, &mut buffer[..want], offset)?;
+        ensure!(read > 0, "Unexpected end of file while copying");
+        hash.update(&buffer[..read]);
+        write_all_at(&target, &buffer[..read], offset)?;
+        offset += read as u64;
+        done.fetch_add(read as u64, Ordering::Relaxed);
+    }
+    Ok(hash.finalize().into())
 }
 
 pub(super) fn data_after(file: &File, at: u64) -> Result<Option<(u64, u64)>> {

@@ -24,6 +24,7 @@ pub fn change(
         return Ok(apply());
     }
     let mut stream = UnixStream::connect("/run/trustd/password")?;
+    stream.set_write_timeout(Some(Duration::from_secs(10)))?;
     stream.set_read_timeout(Some(Duration::from_secs(180)))?;
     stream.write_all(b"P")?;
     stream.write_all(&uid.to_be_bytes())?;

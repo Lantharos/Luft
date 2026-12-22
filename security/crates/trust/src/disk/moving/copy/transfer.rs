@@ -105,9 +105,14 @@ pub(super) fn read(from: &Path, root: &Path) -> Result<Completed> {
     let mut files = HashMap::new();
     let dir = journal(root);
     if dir.try_exists()? {
-        for entry in fs::read_dir(dir)? {
+        for entry in fs::read_dir(&dir)? {
             let path = entry?.path();
-            if path.extension() == Some(OsStr::new("partial")) {
+            let valid = path
+                .file_name()
+                .and_then(OsStr::to_str)
+                .is_some_and(|name| !name.is_empty() && name.bytes().all(|b| b.is_ascii_digit()));
+            if !valid {
+                let _ = fs::remove_file(&path);
                 continue;
             }
             let batch: Vec<Receipt> = serde_json::from_slice(&fs::read(path)?)?;
@@ -240,6 +245,9 @@ impl<'a> Transfer<'a> {
     ) -> Result<bool> {
         if let Some(receipt) = self.completed.remove(from) {
             receipt.check(meta, to)?;
+            if meta.blocks() > 0 {
+                receipt.release(from)?;
+            }
             done.fetch_add(meta.len(), std::sync::atomic::Ordering::Relaxed);
             return Ok(true);
         }
@@ -249,7 +257,7 @@ impl<'a> Transfer<'a> {
         if !self.pending.is_empty() && self.bytes + meta.len() > self.limit {
             self.commit()?;
         }
-        file::copy_contents(from, to, meta, flags, done)?;
+        let hash = file::copy_contents_and_digest(from, to, meta, flags, done)?;
         file::finish(from, to, meta, flags)?;
         self.pending.push(Receipt {
             path: from
@@ -260,7 +268,7 @@ impl<'a> Transfer<'a> {
             inode: meta.ino(),
             size: meta.len(),
             modified: (meta.mtime(), meta.mtime_nsec()),
-            digest: digest(&mut File::open(from)?)?,
+            digest: hash,
         });
         self.bytes += meta.len();
         if self.bytes >= self.limit {
@@ -291,7 +299,6 @@ impl<'a> Transfer<'a> {
             &serde_json::to_vec(&self.pending)?,
         )?;
         directory.sync_all()?;
-        syncfs(File::open(self.from)?)?;
         for receipt in &self.pending {
             receipt.release(&receipt.source(self.from))?;
         }

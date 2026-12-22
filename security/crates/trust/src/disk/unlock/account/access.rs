@@ -3,7 +3,7 @@ use std::path::Path;
 use anyhow::{Result, ensure};
 
 use super::{
-    ENROLLMENT, Enrollment, SlotKey, header, keys, luks, open_slot, set_slots, verify_recovery,
+    Enrollment, RECOVERY_FACTOR, SlotKey, header, keys, luks, open_slot, set_slots, verify_recovery,
 };
 use crate::system::secrets::secret::Secret;
 
@@ -20,7 +20,8 @@ impl Access {
     }
 
     pub fn personal(device: &Path, account: &str, key: &SlotKey) -> Result<Self> {
-        let enrollment = Enrollment::for_factor(&header(device, account)?, account, ENROLLMENT)?;
+        let enrollment =
+            Enrollment::for_factor(&header(device, account)?, account, RECOVERY_FACTOR)?;
         let slot = enrollment.matching(device, key)?;
         Ok(Self {
             key: Secret::clone(key),
@@ -46,7 +47,7 @@ impl Access {
     ) -> Result<()> {
         let before = header(device, account)?;
         ensure!(
-            factor == ENROLLMENT || (factor.is_empty() && !before.has(luks::TPM2)),
+            factor == RECOVERY_FACTOR || (factor.is_empty() && !before.has(luks::TPM2)),
             "Trusted startup only accepts personal recovery slots"
         );
         if before.tokens.iter().any(|(_, token)| {

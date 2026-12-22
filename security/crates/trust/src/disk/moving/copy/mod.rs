@@ -189,11 +189,33 @@ impl Walk<'_> {
     }
 }
 
+fn copy_atomic(job: &Job, done: &AtomicU64) -> Result<()> {
+    let parent = job.to.parent().context("Missing target directory")?;
+    let name = job
+        .to
+        .file_name()
+        .context("Missing target file name")?
+        .to_string_lossy();
+    let staged = parent.join(format!(".luft-copy-{name}.tmp"));
+    let result = (|| -> Result<()> {
+        file::copy_contents(&job.from, &staged, &job.meta, job.flags, done)?;
+        file::finish(&job.from, &staged, &job.meta, job.flags)?;
+        std::fs::File::open(&staged)?.sync_data()?;
+        std::fs::rename(&staged, &job.to)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = file::remove(&staged);
+    }
+    result
+}
+
 fn work(
     jobs: &Mutex<Receiver<Job>>,
     progress: &Progress,
     failed: &AtomicBool,
     error: &Mutex<Option<anyhow::Error>>,
+    atomic: bool,
 ) {
     loop {
         let job = jobs.lock().expect("job queue").recv();
@@ -201,8 +223,12 @@ fn work(
         if failed.load(Ordering::Relaxed) {
             continue;
         }
-        let copied = file::copy_contents(&job.from, &job.to, &job.meta, job.flags, &progress.done)
-            .and_then(|()| file::finish(&job.from, &job.to, &job.meta, job.flags));
+        let copied = if atomic {
+            copy_atomic(&job, &progress.done)
+        } else {
+            file::copy_contents(&job.from, &job.to, &job.meta, job.flags, &progress.done)
+                .and_then(|()| file::finish(&job.from, &job.to, &job.meta, job.flags))
+        };
         if let Err(caught) = copied {
             failed.store(true, Ordering::Relaxed);
             error.lock().expect("copy error").get_or_insert(caught);
@@ -227,6 +253,7 @@ fn copy<'a>(
     progress: &'a Progress,
     transfer: Option<transfer::Transfer<'a>>,
 ) -> Result<()> {
+    let atomic = transfer.is_some();
     let root = std::fs::symlink_metadata(from)?;
     let (sender, receiver) = sync_channel(QUEUED);
     let receiver = Arc::new(Mutex::new(receiver));
@@ -236,7 +263,7 @@ fn copy<'a>(
         for _ in 0..WORKERS {
             let receiver = receiver.clone();
             let (failed, error) = (&failed, &error);
-            scope.spawn(move || work(&receiver, progress, failed, error));
+            scope.spawn(move || work(&receiver, progress, failed, error, atomic));
         }
         let mut walk = Walk {
             from,

@@ -34,6 +34,12 @@ pub fn claim() -> Result<Working> {
     }
 }
 
+pub(crate) fn wait_claim() -> Result<Working> {
+    let working = Working::wait()?;
+    ensure!(Journal::load().is_none(), Busy);
+    Ok(working)
+}
+
 fn run(mut journal: Journal, key: Option<&Secret>, before: impl Fn(&Step)) -> Result<()> {
     while let Some(step) = journal.steps.get(journal.next) {
         before(step);
@@ -99,6 +105,9 @@ pub fn continue_at_start() -> Result<()> {
 }
 
 fn carry_on() -> Result<()> {
+    if super::login::installed() {
+        return Ok(());
+    }
     if let Err(error) = super::moving::at_start() {
         eprintln!("Luft couldn't take back an unfinished move: {error:#}");
     }
@@ -155,6 +164,9 @@ pub fn grow_at_start() -> Result<()> {
 }
 
 pub fn waiting(disk: &SystemDisk) -> Option<Change> {
+    if super::login::installed() {
+        return None;
+    }
     let request = requests::windows::waiting()?;
     (blocks::partuuid(&disk.partition)? == request.partition).then_some(request.change)
 }

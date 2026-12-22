@@ -7,6 +7,8 @@ ListenStream=/run/luft-sign-in/storage
 SocketMode=0600
 DirectoryMode=0700
 Accept=yes
+MaxConnections=4
+MaxConnectionsPerSource=2
 RemoveOnStop=yes
 
 [Install]

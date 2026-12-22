@@ -143,5 +143,4 @@ wireplumber
 xdg-desktop-portal
 xdg-utils
 xdg-user-dirs
-xfsprogs
 xorg-x11-server-Xwayland

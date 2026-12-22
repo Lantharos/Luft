@@ -87,7 +87,10 @@ impl Greeter {
         sessions: &[Session],
         default_session: &str,
     ) -> Result<(), Error> {
-        if std::path::Path::new("/sysroot/luft-accounts").exists() {
+        if std::path::Path::new("/sysroot/luft-accounts")
+            .try_exists()
+            .unwrap_or(true)
+        {
             return Err(Error::NotSupported("Sign in to unlock your home".into()));
         }
         let session = sessions::preferred(sessions, default_session)

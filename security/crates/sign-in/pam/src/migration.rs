@@ -46,12 +46,15 @@ fn gate(handle: &Handle) -> c_int {
         return PAM_CONV_ERR;
     }
     let mut question = "Disk recovery key: ";
-    loop {
+    for _ in 0..5 {
         let Some(key) = handle.ask(question, false) else {
             return PAM_CONV_ERR;
         };
         let issue = match prepare(Secret::new(key)) {
-            Ok(Preparation::Ready) => break,
+            Ok(Preparation::Ready) => {
+                handle.ask("luft-migration:restart", true);
+                return PAM_AUTH_ERR;
+            }
             Ok(Preparation::WrongKey) => {
                 question = "Check the disk recovery key: ";
                 continue;
@@ -64,7 +67,6 @@ fn gate(handle: &Handle) -> c_int {
         }
         question = "Disk recovery key: ";
     }
-    handle.ask("luft-migration:restart", true);
     PAM_AUTH_ERR
 }
 

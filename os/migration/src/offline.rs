@@ -12,7 +12,6 @@ use zeroize::Zeroizing;
 
 use super::{BLOCK, Relocation, Stage, TAG_SIZE, authenticate};
 
-const EFI: &str = "/run/luft-relocation";
 const JOURNAL: &str = "luft-relocation";
 
 #[derive(clap::Subcommand)]
@@ -82,25 +81,24 @@ impl Partition {
 }
 
 fn mounted<T>(boot: &Path, read_only: bool, task: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
-    let path = Path::new(EFI);
+    let dir = tempfile::tempdir_in("/run")?;
+    let path = dir.path();
     let mode = if read_only { "ro" } else { "rw" };
     let options = format!("{mode},nosuid,noexec,nodev,umask=0077");
-    fs::create_dir(path)?;
-    let mounted = Command::new("mount")
+    let status = Command::new("/usr/bin/mount")
         .args(["-t", "vfat", "-o", &options])
         .arg(boot)
         .arg(path)
-        .status();
-    if !mounted.as_ref().is_ok_and(|status| status.success()) {
-        fs::remove_dir(path)?;
-        anyhow::bail!("Cannot mount EFI ({})", mounted?);
-    }
+        .status()?;
+    ensure!(status.success(), "Cannot mount EFI ({status})");
     let result = task(&path.join(JOURNAL));
     ensure!(
-        Command::new("umount").arg(path).status()?.success(),
+        Command::new("/usr/bin/umount")
+            .arg(path)
+            .status()?
+            .success(),
         "EFI is busy"
     );
-    fs::remove_dir(path)?;
     result
 }
 
@@ -126,7 +124,7 @@ fn authorize(
             && shift.is_multiple_of(1 << 20),
         "Expected a private staged deployment"
     );
-    let output = Command::new("cryptsetup")
+    let output = Command::new("/usr/bin/cryptsetup")
         .arg("luksUUID")
         .arg(device)
         .output()?;
@@ -139,7 +137,7 @@ fn authorize(
     ensure!(boot.parent == partition.parent, "Different system disk");
     let sector = number(&boot.parent, "queue/logical_block_size")? as usize;
     let state = Uuid::parse_str(fs::read_to_string("/proc/sys/kernel/random/uuid")?.trim())?;
-    let mut verify = Command::new("trustctl");
+    let mut verify = Command::new("/usr/bin/trustctl");
     verify
         .args(["encryption", "verify-relocation"])
         .arg(device)
@@ -175,7 +173,7 @@ fn authorize(
         file.sync_all()?;
         drop(file);
         fs::rename(temp, &target)?;
-        File::open(EFI)?.sync_all()?;
+        File::open(target.parent().unwrap())?.sync_all()?;
         ensure!(
             fs::read(target)? == request,
             "Cannot verify the migration request"
@@ -232,7 +230,7 @@ fn prepare(boot: &Partition, device: &Path, recovery: &[u8], journal: &Path) -> 
     let length = 4 + plan.prefix.len() as u64 + plan.length.div_ceil(BLOCK) * 32 + TAG_SIZE as u64;
     file.set_len(length)?;
     file.sync_all()?;
-    let mut command = Command::new("trustctl");
+    let mut command = Command::new("/usr/bin/trustctl");
     command
         .args(["encryption", "prepare-relocation"])
         .arg(device)
@@ -247,7 +245,7 @@ fn prepare(boot: &Partition, device: &Path, recovery: &[u8], journal: &Path) -> 
     file.sync_all()?;
     drop(file);
     fs::rename(temp, journal)?;
-    File::open(EFI)?.sync_all()?;
+    File::open(journal.parent().unwrap())?.sync_all()?;
     Ok(())
 }
 
@@ -280,6 +278,7 @@ pub(super) fn run(
     }
     ensure!(!recovery.contains(&b'\n'), "Expected one recovery key");
     authenticate(&recovery, &[])?;
+    let mut fresh = false;
     match &action {
         Action::Authorize { partition, image } => {
             return authorize(efi, &boot, partition, image, &recovery);
@@ -289,6 +288,7 @@ pub(super) fn run(
                 mounted(efi, false, |journal| {
                     prepare(&boot, partition, &recovery, journal)
                 })?;
+                fresh = true;
             }
         }
         Action::Resume | Action::Publish { .. } | Action::Release { .. } => {}
@@ -310,7 +310,9 @@ pub(super) fn run(
     let (partition, image) = match action {
         Action::Publish { partition, image } => (partition, Some(image)),
         Action::Release { partition } => (partition, None),
-        Action::Begin { .. } | Action::Resume => return plan.relocate(&disk, hashes, progress),
+        Action::Begin { .. } | Action::Resume => {
+            return plan.relocate(&disk, hashes, fresh, progress);
+        }
         Action::Authorize { .. } => unreachable!(),
     };
     let output = OpenOptions::new()
@@ -325,10 +327,25 @@ pub(super) fn run(
         return plan.publish(&output, &image, progress);
     }
     drop(output);
-    let mut command = Command::new("trustctl");
+    let mut command = Command::new("/usr/bin/trustctl");
     command
         .args(["encryption", "release-deployment"])
         .arg(&partition)
         .arg(luft_meet::resize::deployment_sha256(&plan.deployment));
-    execute(command, &recovery)
+    execute(command, &recovery)?;
+    mounted(efi, false, |journal| {
+        for name in [
+            JOURNAL,
+            "luft-request",
+            "luft-relocation.tmp",
+            "luft-request.tmp",
+        ] {
+            let path = journal.with_file_name(name);
+            if path.try_exists()? {
+                fs::remove_file(path)?;
+            }
+        }
+        File::open(journal.parent().unwrap())?.sync_all()?;
+        Ok(())
+    })
 }

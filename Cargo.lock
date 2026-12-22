@@ -11217,6 +11217,7 @@ dependencies = [
  "ureq",
  "uzers",
  "zbus 6.7.0",
+ "zeroize",
 ]
 
 [[package]]
@@ -12573,6 +12574,7 @@ dependencies = [
  "tokio",
  "toml 1.2.3+spec-1.1.0",
  "zbus 6.7.0",
+ "zeroize",
 ]
 
 [[package]]

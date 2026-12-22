@@ -7,4 +7,6 @@ ListenStream=/run/luft-sign-in/migration/prepare
 SocketMode=0600
 DirectoryMode=0700
 Accept=yes
+MaxConnections=2
+MaxConnectionsPerSource=2
 RemoveOnStop=yes

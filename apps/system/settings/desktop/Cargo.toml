@@ -55,6 +55,7 @@ tempfile.workspace = true
 tokio = { workspace = true, features = ["net", "rt", "sync", "time"] }
 ureq.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
+zeroize.workspace = true
 
 [lints]
 workspace = true

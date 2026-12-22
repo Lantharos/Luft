@@ -110,6 +110,48 @@ pub(super) fn serve() -> Result<()> {
     Ok(())
 }
 
+fn clear_partial_staging(mount: &Path) -> Result<()> {
+    for name in ["public.img", "startup.img"] {
+        let path = mount.join(name);
+        if path.symlink_metadata().is_ok() {
+            fs::remove_file(path)?;
+        }
+    }
+    let network = mount.join("state/os/default/etc/NetworkManager");
+    if network.symlink_metadata().is_ok() {
+        fs::remove_dir_all(network)?;
+    }
+    for entry in fs::read_dir(mount)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let bytes = name.as_encoded_bytes();
+        if bytes.starts_with(b".luft-stage-") || bytes.starts_with(b".staging.") {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
+    Ok(())
+}
+
+fn has_efi_relocation(efi: &Path) -> Result<bool> {
+    let dir = tempfile::tempdir_in("/run")?;
+    let mounted = Command::new("/usr/bin/mount")
+        .args(["-t", "vfat", "-o", "ro,nosuid,noexec,nodev,umask=0077"])
+        .arg(efi)
+        .arg(dir.path())
+        .status()?;
+    ensure!(mounted.success(), "Cannot inspect EFI partition");
+    let found = dir.path().join("luft-request").try_exists()?
+        || dir.path().join("luft-relocation").try_exists()?;
+    ensure!(
+        Command::new("/usr/bin/umount")
+            .arg(dir.path())
+            .status()?
+            .success(),
+        "EFI is busy"
+    );
+    Ok(found)
+}
+
 fn prepare(key: Secret) -> Result<Preparation> {
     let gate = Path::new(wire::GATE);
     let lock = File::open(gate)?;
@@ -157,6 +199,9 @@ fn prepare(key: Secret) -> Result<Preparation> {
                 .success(),
             "Cannot prepare the system in the staging mount namespace"
         );
+        if !has_efi_relocation(&drive.efi)? {
+            clear_partial_staging(&args.mount)?;
+        }
         stage(args)?;
         fs::write(staged, digest)?;
     }

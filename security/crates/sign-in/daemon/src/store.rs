@@ -135,6 +135,17 @@ impl Store {
     }
 
     pub fn change(&self, uid: u32, change: impl FnOnce(&mut Person)) -> io::Result<Person> {
+        DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(&self.folder)?;
+        let lock = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .mode(0o600)
+            .open(self.folder.join(".lock"))?;
+        lock.lock()?;
         let mut person = self.person(uid)?;
         change(&mut person);
         let path = self.person_path(uid);

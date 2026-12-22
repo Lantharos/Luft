@@ -125,9 +125,13 @@ async fn save_device(
     .await
 }
 
-async fn revoke_storage(uid: u32, id: &str) -> Result<(), Error> {
+async fn revoke_storage<T: Send + 'static>(
+    uid: u32,
+    id: &str,
+    save: impl FnOnce() -> std::io::Result<T> + Send + 'static,
+) -> Result<T, Error> {
     let id = id.to_owned();
-    blocking(move || Ok(storage::change(uid, &id, None, || Ok(()))?)).await
+    blocking(move || Ok(storage::change(uid, &id, None, save)?)).await
 }
 
 impl SignIn {
@@ -155,14 +159,6 @@ impl SignIn {
         .await?;
         let id = enrolled.record.id.clone();
         let old = enrolled.replaces.clone();
-        if let Some(previous) = &old
-            && Store::system()
-                .person(uid)?
-                .unlocks_storage
-                .contains(previous)
-        {
-            revoke_storage(uid, previous).await?;
-        }
         let person = save_device(uid, &id, enrolled.secret.as_ref(), move |person| {
             person
                 .unlocks_storage
@@ -171,6 +167,16 @@ impl SignIn {
             person.keys.push(enrolled.record);
         })
         .await?;
+        if let Some(previous) = &enrolled.replaces
+            && Store::system()
+                .person(uid)?
+                .unlocks_storage
+                .iter()
+                .all(|key| key != previous)
+            && ways::private_homes()
+        {
+            let _ = revoke_storage(uid, previous, || Ok(())).await;
+        }
         if let Some(replaced) = &enrolled.replaces {
             self.watches
                 .key_changed(uid, replaced, connection, &self.idle);
@@ -197,26 +203,31 @@ impl SignIn {
         connection: &Connection,
         header: &Header<'_>,
         id: &str,
-        remove: impl FnOnce(&mut Person),
+        remove: impl FnOnce(&mut Person) + Send + 'static,
     ) -> Result<(), Error> {
         let (uid, name) = caller(connection, header).await?;
         let _changing = self.changing.lock().await;
         let fingerprint = ways::has_fingerprints(&name);
+        let target = id.to_owned();
+        let update = move || {
+            Store::system().change(uid, |person| {
+                person.unlocks_storage.retain(|key| key != &target);
+                remove(person);
+                if !Ways::of(person, fingerprint).has_another() {
+                    person.password = true;
+                }
+            })
+        };
         if Store::system()
             .person(uid)?
             .unlocks_storage
             .iter()
             .any(|key| key == id)
         {
-            revoke_storage(uid, id).await?;
+            revoke_storage(uid, id, update).await?;
+        } else {
+            update()?;
         }
-        Store::system().change(uid, |person| {
-            person.unlocks_storage.retain(|key| key != id);
-            remove(person);
-            if !Ways::of(person, fingerprint).has_another() {
-                person.password = true;
-            }
-        })?;
         Ok(())
     }
 }
@@ -226,17 +237,27 @@ impl SignIn {
 impl SignIn {
     /// The ways the account `uid` signs in, best first, for the login and
     /// lock screens to open on the right one.
-    async fn ways(&self, uid: u32) -> Result<Vec<String>, Error> {
+    async fn ways(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        uid: u32,
+    ) -> Result<Vec<String>, Error> {
         let _activity = self.idle.hold();
+        let (caller_uid, caller_name) = caller(connection, &header).await?;
+        if caller_uid != ROOT && caller_uid != uid && caller_name != "greetd" {
+            return Err(Error::NotAuthorized);
+        }
         let person = Store::system().person(uid)?;
+        let has_prints = ways::user_name(uid).is_some_and(|name| ways::has_fingerprints(&name));
         if ways::locked(uid) {
             let rules = Rules::signing_in();
             let login = rules.login(&person, true);
-            let fingerprint = rules.allows(SignInWay::Fingerprint) && ways::prepared(uid);
+            let fingerprint =
+                rules.allows(SignInWay::Fingerprint) && ways::prepared(uid) && has_prints;
             return Ok(Ways::of(&login, fingerprint).names());
         }
-        let fingerprint = ways::user_name(uid).is_some_and(|name| ways::has_fingerprints(&name));
-        Ok(Rules::signing_in().ways(&person, fingerprint).names())
+        Ok(Rules::signing_in().ways(&person, has_prints).names())
     }
 
     /// The accounts whose enrolled security key or smart card is at the computer now. Only
@@ -328,8 +349,9 @@ impl SignIn {
         let _activity = self.idle.hold();
         authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
-        self.remove(connection, &header, &id, |person| {
-            person.keys.retain(|key| key.id != id)
+        let remove_id = id.clone();
+        self.remove(connection, &header, &id, move |person| {
+            person.keys.retain(|key| key.id != remove_id)
         })
         .await?;
         self.watches.key_changed(uid, &id, connection, &self.idle);
@@ -414,8 +436,9 @@ impl SignIn {
         let _activity = self.idle.hold();
         authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
-        self.remove(connection, &header, &id, |person| {
-            person.cards.retain(|card| card.id != id)
+        let remove_id = id.clone();
+        self.remove(connection, &header, &id, move |person| {
+            person.cards.retain(|card| card.id != remove_id)
         })
         .await?;
         Ok(Self::changed(&emitter, uid).await?)

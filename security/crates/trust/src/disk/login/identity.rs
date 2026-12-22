@@ -25,6 +25,23 @@ impl Account {
 
     fn inspect(&self) -> Result<Identity> {
         let passwd = database(Path::new("/etc"), "passwd")?;
+        let mut system_users = std::collections::HashSet::new();
+        for line in passwd.lines() {
+            let row: Vec<_> = line.split(':').collect();
+            ensure!(row.len() == 7, "Invalid passwd entry");
+            let uid: u32 = row[2].parse()?;
+            if uid == 0 {
+                ensure!(row[0] == "root", "Unexpected root account");
+            } else if uid < 1000 {
+                if row[0] == "greetd" {
+                    ensure!(
+                        row[6].ends_with("/nologin") || row[6].ends_with("/false"),
+                        "Unexpected greeter account"
+                    );
+                }
+                system_users.insert(row[0]);
+            }
+        }
         let mut entries = passwd
             .lines()
             .map(|line| line.split(':').collect::<Vec<_>>())
@@ -59,6 +76,18 @@ impl Account {
         }
         groups.sort_unstable();
         let shadow = database(Path::new("/etc"), "shadow")?;
+        for line in shadow.lines() {
+            let Some((user, rest)) = line.split_once(':') else {
+                continue;
+            };
+            if system_users.contains(user) {
+                let hash = rest.split(':').next().unwrap_or_default();
+                ensure!(
+                    hash.is_empty() || hash.starts_with(['!', '*']),
+                    "System account has a login password"
+                );
+            }
+        }
         let mut records = shadow.lines().filter(|line| {
             line.split_once(':')
                 .is_some_and(|(user, _)| user == self.user)

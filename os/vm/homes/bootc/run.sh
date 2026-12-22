@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 : "${KERNEL:?Set KERNEL to the VM kernel matching installed modules}"
 : "${LUFT_VM_CHECK_IMAGE:?Set LUFT_VM_CHECK_IMAGE to a locally sealed test image}"
-work=${LUFT_VM:-"$HOME/.cache/luft-agents/scratch/sign-in-bootc/vm"}
+work=${LUFT_VM:-"${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/sign-in-bootc"}
 mkdir -p "$work"
 work=$(realpath "$work")
 [[ ! -e "$work/install.qcow2" ]] || { echo "Use an empty LUFT_VM for a new installation" >&2; exit 1; }
@@ -13,8 +13,8 @@ podman run --rm --network=none "$id" bash -ec '
     cd /usr/lib/systemd/system
     test -L getty.target.wants/serial-getty@ttyS0.service
     grep -qx ExecCondition= serial-getty@ttyS0.service.d/luft-vm.conf
-' || { echo "Build a sealed test image with os/vm/migration/seal.sh" >&2; exit 1; }
-here=os/vm/migration/bootc
+' || { echo "Build a sealed test image with os/vm/homes/seal.sh" >&2; exit 1; }
+here=os/vm/homes/bootc
 scratch=$(mktemp -d)
 cleanup() {
     rm -rf "$scratch"

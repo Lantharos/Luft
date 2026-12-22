@@ -34,10 +34,12 @@ root="$work/root"
 image="$work/disk"
 disk=
 cleanup() {
-    if mountpoint -q "$root"; then umount "$root" || return 1; fi
-    if [[ -n $disk ]]; then losetup -d "$disk" || return 1; fi
+    local status=0
+    if mountpoint -q "$root"; then umount "$root" || status=1; fi
+    if [[ -n $disk ]]; then losetup -d "$disk" || status=1; fi
     rm -f "$image" "$work/public" "$work/efi"
-    rmdir "$root" "$work"
+    rmdir "$root" "$work" 2>/dev/null || true
+    return "$status"
 }
 mkdir "$root"
 trap cleanup EXIT
@@ -55,14 +57,13 @@ bootc install to-filesystem --composefs-backend --skip-fetch-check --skip-finali
     --root-mount-spec="UUID=$uuid" "$root"
 "$6" accounts "$state" "$root"
 umount "$root"
-verify
 extract() {
     local partition=$1 output=$2 expected=$3
     local start
     start=$(<"/sys/class/block/${partition##*/}/start")
     [[ $(blockdev --getsize64 "$partition") == "$expected" ]]
     blockdev --flushbufs "$partition"
-    (cd "$work" && xfs_io -f -c "reflink disk $((start * 512)) 0 $expected" "$output")
+    "$6" reflink "$image" $((start * 512)) "$expected" "$work/$output"
     [[ $(stat -c %s "$work/$output") == "$expected" ]]
     sync "$work/$output"
 }

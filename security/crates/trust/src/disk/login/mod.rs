@@ -252,11 +252,20 @@ impl Account {
     }
 }
 
+pub fn trusted_startup(uid: u32) -> Result<bool> {
+    Ok(Account::read(uid)?.trusted_startup)
+}
+
 pub fn serve() -> Result<()> {
     match wire::read(&mut std::io::stdin().lock())? {
         Session::Startup { user, recovery } => {
             let Ok(account) = Account::named(&user) else {
-                wire::write(&mut std::io::stdout().lock(), &wire::Admission::Ready)?;
+                let admission = if recovery.is_some() {
+                    wire::Admission::Denied
+                } else {
+                    wire::Admission::Ready
+                };
+                wire::write(&mut std::io::stdout().lock(), &admission)?;
                 return Ok(());
             };
             if let Err(error) = fingerprint::connect(&account) {
@@ -308,6 +317,7 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         recovery.is_none() || ((account.trusted_startup || pending) && factor.is_empty()),
         "Recovery requires an account password"
     );
+    let pre_id = account.id.clone();
     let precomputed = (!pending && factor.is_empty())
         .then(|| super::unlock::account::DiskKeys::password(&account.id, material))
         .transpose()?;
@@ -315,6 +325,13 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
     let account = Account::named(user)?;
     if account.active()? {
         return Ok(());
+    }
+    let partition = device()?;
+    if account.trusted_startup && recovery.is_none() {
+        ensure!(
+            startup::verified(&partition)?,
+            "Enter your personal recovery key"
+        );
     }
     let pending = account.pending(DIRECTORY)?;
     let keys = if pending {
@@ -326,10 +343,13 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
             &account,
             recovery.context("Enter your personal recovery key")?,
         )?
-    } else if let Some(keys) = precomputed {
-        keys
+    } else if factor.is_empty() {
+        match precomputed.filter(|_| account.id == pre_id) {
+            Some(keys) => keys,
+            None => super::unlock::account::DiskKeys::password(&account.id, material)?,
+        }
     } else if factor == fingerprint::FACTOR {
-        fingerprint::keys(&account)?
+        fingerprint::keys(&account, &partition)?
     } else {
         devices::derive(&account.id, factor, material)?
     };
@@ -341,7 +361,6 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         },
         keys: &keys,
     };
-    let partition = device()?;
     let access = recovery
         .filter(|_| account.trusted_startup)
         .map(|phrase| account.access(&partition, phrase))
@@ -355,7 +374,7 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
         access.as_ref(),
         home_recovery,
         |mount| {
-            policy::resume(&account, Path::new(mount))?;
+            policy::resume(&account, Path::new(mount), &partition)?;
             account.verify()?;
             ensure!(
                 factor.is_empty() || !account.changing().try_exists()?,
@@ -366,14 +385,16 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
                 ensure!(account.pending(PRIVATE)?, "Unexpected account activation");
                 password::activate(
                     &account,
+                    &partition,
                     &keys,
                     recovery.context("Enter your personal recovery key")?,
                     material,
                 )?;
                 account.complete_activation()?;
             } else if factor.is_empty() {
-                password::reconcile(&account, &keys)?;
-                recovery::resume(&account, Path::new(mount), &keys)?;
+                password::reconcile(&account, &keys, &partition)?;
+                recovery::resume(&account, Path::new(mount), &keys, &partition)?;
+                devices::finish_rotation(Path::new(mount), &account, &keys, &partition)?;
                 if account.pending(PRIVATE)? {
                     account.complete_activation()?;
                 }

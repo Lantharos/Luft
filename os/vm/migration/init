@@ -176,6 +176,10 @@ detach_storage() {
     umount /etc/NetworkManager/system-connections
     umount /var/lib/NetworkManager
     umount /var/lib/fprint
+    umount /var/lib/bluetooth
+    umount /var/lib/boltd
+    umount /var/cache/cups
+    umount /var/spool/cups
 }
 if echo owner-password | trustctl encryption login owner; then exit 1; fi
 [[ ! -e /dev/mapper/luft-machine ]]

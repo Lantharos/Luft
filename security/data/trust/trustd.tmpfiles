@@ -1,1 +1,2 @@
 d /run/trustd 0700 root root -
+d /run/trustd/leases 0700 root root -

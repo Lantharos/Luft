@@ -13,7 +13,7 @@
 		problem = '';
 		if (!key) return;
 		let active = true;
-		void commands.securityCheckKey({ key }).then((valid) => {
+		void commands.securityCheckHomeKey({ key }).then((valid) => {
 			if (!active) return;
 			if (valid) phrase = key;
 			else problem = t('settings-homes-check');

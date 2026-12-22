@@ -94,8 +94,13 @@ impl Tool {
             .stderr(Stdio::piped())
             .spawn()
             .with_context(|| format!("{name} couldn't be started"))?;
-        if let (Some(input), Some(mut stdin)) = (self.input.take(), child.stdin.take()) {
-            stdin.write_all(input.bytes())?;
+        if let (Some(input), Some(mut stdin)) = (self.input.take(), child.stdin.take())
+            && let Err(error) = stdin.write_all(input.bytes())
+            && error.kind() != std::io::ErrorKind::BrokenPipe
+        {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(error.into());
         }
         let Some(limit) = self.limit else {
             return finished(&name, child.wait_with_output()?);

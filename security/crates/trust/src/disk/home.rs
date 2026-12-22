@@ -230,7 +230,7 @@ pub(super) fn with_home(
     publish: impl FnOnce(&str) -> Result<()>,
 ) -> Result<()> {
     let existing = machine_mounted(device)?;
-    let prepared = !existing && trusted && startup::ready(device)?;
+    let prepared = !existing && trusted && startup::verified(device)?;
     if prepared {
         mount_prepared()?;
     } else if !existing {

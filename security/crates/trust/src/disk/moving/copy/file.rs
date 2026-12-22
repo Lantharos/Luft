@@ -14,7 +14,7 @@ use super::verity;
 
 const CHUNK: usize = 4 << 20;
 const BEFORE_DATA: IFlags = IFlags::NOCOW.union(IFlags::COMPRESSED);
-const AFTER_EVERYTHING: IFlags = IFlags::IMMUTABLE.union(IFlags::APPEND);
+pub(super) const AFTER_EVERYTHING: IFlags = IFlags::IMMUTABLE.union(IFlags::APPEND);
 const KEPT: IFlags = BEFORE_DATA
     .union(AFTER_EVERYTHING)
     .union(IFlags::NOATIME)
@@ -387,5 +387,9 @@ pub fn finish(from: &Path, to: &Path, meta: &Metadata, flags: IFlags) -> Result<
         "Couldn't keep the times of",
         to,
     )?;
+    set_flags(to, flags & AFTER_EVERYTHING)
+}
+
+pub(super) fn lock_flags(to: &Path, flags: IFlags) -> Result<()> {
     set_flags(to, flags & AFTER_EVERYTHING)
 }

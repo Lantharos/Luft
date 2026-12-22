@@ -3,7 +3,7 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
-use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, unmount};
+use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, mount_remount, unmount};
 
 use super::{STATE_TYPE, adjacent, private_dir};
 use crate::disk::unlock::{account, luks};
@@ -18,6 +18,8 @@ const CONFIGURATION: &[&str] = &[
     "bashrc",
     "binfmt.d",
     "containers",
+    "credstore",
+    "credstore.encrypted",
     "cron.d",
     "cron.daily",
     "cron.hourly",
@@ -27,11 +29,12 @@ const CONFIGURATION: &[&str] = &[
     "crypto-policies",
     "crypttab",
     "dbus-1",
+    "egl",
     "environment",
     "environment.d",
     "fonts",
     "fprintd.conf",
-    "fstab",
+    "glvnd",
     "greetd",
     "init.d",
     "ld.so.cache",
@@ -50,19 +53,32 @@ const CONFIGURATION: &[&str] = &[
     "profile",
     "profile.d",
     "rc.d",
+    "reader.conf.d",
+    "request-key.conf",
+    "request-key.d",
     "security",
     "selinux",
     "shells",
     "ssh/sshd_config",
     "ssh/sshd_config.d",
+    "sudo.conf",
     "sudoers",
     "sudoers.d",
+    "sysconfig",
+    "sysctl.conf",
     "sysctl.d",
     "systemd",
     "sysusers.d",
     "tmpfiles.d",
     "udev",
+    "userdb",
+    "vulkan",
+    "wireplumber",
     "xdg",
+];
+
+const USRLOCAL_SUBDIRS: &[&str] = &[
+    "bin", "etc", "games", "include", "lib", "lib64", "libexec", "sbin", "share", "src",
 ];
 
 fn split() -> Result<bool> {
@@ -109,6 +125,58 @@ fn absent(path: &Path) -> Result<()> {
     }
 }
 
+fn validate_fstab(path: &Path) -> Result<()> {
+    if !path.try_exists()? {
+        return Ok(());
+    }
+    ensure!(
+        path.symlink_metadata()?.is_file() && path.canonicalize()? == path,
+        "Unexpected /etc/fstab link"
+    );
+    for line in fs::read_to_string(path)?.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        let fields: Vec<_> = trimmed.split_whitespace().collect();
+        ensure!(fields.len() >= 4, "Invalid /etc/fstab entry");
+        let mountpoint = fields[1];
+        let fstype = fields[2];
+        let options = fields[3];
+        let allowed_root = ["/mnt/", "/media/", "/run/media/"]
+            .iter()
+            .any(|prefix| mountpoint.starts_with(prefix) && mountpoint.len() > prefix.len());
+        let normal_only = Path::new(mountpoint).components().all(|c| {
+            matches!(
+                c,
+                std::path::Component::RootDir | std::path::Component::Normal(_)
+            )
+        });
+        ensure!(
+            allowed_root && normal_only,
+            "Unsafe /etc/fstab mountpoint {mountpoint}"
+        );
+        ensure!(
+            !matches!(
+                fstype,
+                "overlay" | "none" | "bind" | "proc" | "sysfs" | "devtmpfs" | "tmpfs"
+            ),
+            "Unsafe /etc/fstab filesystem {fstype}"
+        );
+        for option in options.split(',') {
+            ensure!(
+                !matches!(option, "bind" | "rbind" | "move" | "remount")
+                    && !option.starts_with("x-initrd.")
+                    && !option.starts_with("lowerdir=")
+                    && !option.starts_with("upperdir=")
+                    && !option.starts_with("workdir="),
+                "Unsafe /etc/fstab option {option}"
+            );
+        }
+    }
+    Ok(())
+}
+
 fn configuration() -> Result<()> {
     let image = Path::new(IMAGE).join("etc");
     let system = Path::new("/sysroot/etc");
@@ -129,6 +197,7 @@ fn configuration() -> Result<()> {
         );
         mount_bind(&source, &target).with_context(|| format!("Could not protect /etc/{name}"))?;
     }
+    validate_fstab(&system.join("fstab"))?;
     absent(&system.join("ld.so.preload"))?;
     ensure!(
         fs::read_link(system.join("nsswitch.conf"))? == fs::read_link(image.join("nsswitch.conf"))?,
@@ -137,7 +206,7 @@ fn configuration() -> Result<()> {
     Ok(())
 }
 
-fn volatile(name: &str, flags: MountFlags, options: &str) -> Result<()> {
+fn volatile(name: &str, flags: MountFlags, options: &str) -> Result<std::path::PathBuf> {
     let mut target = Path::new("/sysroot/var").to_owned();
     ensure!(target.canonicalize()? == target, "Unexpected /var link");
     for directory in name.split('/') {
@@ -153,7 +222,7 @@ fn volatile(name: &str, flags: MountFlags, options: &str) -> Result<()> {
     let data = CString::new(options)?;
     mount("tmpfs", &target, "tmpfs", flags, data.as_c_str())
         .with_context(|| format!("Could not mount volatile /var/{name}"))?;
-    Ok(())
+    Ok(target)
 }
 
 pub fn protect() -> Result<()> {
@@ -188,11 +257,20 @@ pub fn protect() -> Result<()> {
         MountFlags::NOSUID | MountFlags::NODEV,
         "mode=1777,size=25%",
     )?;
-    volatile(
+    let usrlocal = volatile(
         "usrlocal",
-        MountFlags::RDONLY | MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
-        "mode=0755,size=4k",
+        MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
+        "mode=0755,size=64k",
     )?;
+    for sub in USRLOCAL_SUBDIRS {
+        fs::create_dir(usrlocal.join(sub))?;
+    }
+    mount_remount(
+        &usrlocal,
+        MountFlags::RDONLY | MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
+        "",
+    )
+    .context("Could not lock /var/usrlocal read-only")?;
     fs::create_dir_all("/run/systemd/coredump.conf.d")?;
     fs::write(
         "/run/systemd/coredump.conf.d/90-luft.conf",

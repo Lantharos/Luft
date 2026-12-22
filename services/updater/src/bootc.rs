@@ -132,16 +132,18 @@ fn check_staged() -> Result<()> {
         return Ok(());
     };
     let config = slot_config(&host, "staged");
-    let reason = if !storage::supported(config.as_ref())? {
-        storage::INCOMPATIBLE
+    let problem = if !storage::supported(config.as_ref())? {
+        Some(anyhow!(storage::INCOMPATIBLE))
     } else if older_than_running(&host, config.as_ref()) {
-        OLDER
+        Some(anyhow!(OLDER))
     } else {
-        storage::check_accounts(Some(staged))?;
-        return Ok(());
+        storage::check_staged_accounts(Some(staged)).err()
     };
-    bootc(&["delete-deployment", staged])?;
-    bail!(reason);
+    if let Some(error) = problem {
+        bootc(&["delete-deployment", staged])?;
+        return Err(error);
+    }
+    Ok(())
 }
 
 pub fn status(waiting: Option<Channel>) -> Result<String> {
@@ -311,7 +313,9 @@ fn start_kept_version() -> Result<()> {
 }
 
 pub fn apply() -> Result<()> {
-    check_staged()?;
+    if let Err(error) = check_staged() {
+        eprintln!("Discarding incompatible staged update before applying: {error:#}");
+    }
     bootc(&["upgrade", "--from-downloaded"])?;
     check_staged()
 }
@@ -357,6 +361,12 @@ pub fn switch_target(variant: Variant) -> Result<Reference> {
     let image = variant
         .reference(&image)
         .ok_or_else(|| anyhow!("This system follows one fixed build of its image."))?;
+    if transport == REGISTRY {
+        let config = offered(&image)?;
+        if !storage::supported(Some(&config))? {
+            bail!(storage::INCOMPATIBLE);
+        }
+    }
     Ok(Reference { image, transport })
 }
 
@@ -394,12 +404,6 @@ impl Fetch {
     }
 
     pub fn switch(target: &Reference) -> Result<Self> {
-        if target.transport == REGISTRY {
-            let config = offered(&target.image)?;
-            if !storage::supported(Some(&config))? {
-                bail!(storage::INCOMPATIBLE);
-            }
-        }
         Self::start(
             &["switch", "--transport", &target.transport, &target.image],
             true,

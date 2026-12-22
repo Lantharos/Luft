@@ -77,6 +77,15 @@ pub(super) fn gate() -> Result<()> {
         .mode(0o700)
         .recursive(true)
         .create(wire::GATE)?;
+    if Path::new("/sys/fs/selinux/enforce").exists() {
+        ensure!(
+            Command::new("/usr/bin/restorecon")
+                .args(["-F", wire::GATE])
+                .status()?
+                .success(),
+            "Cannot label migration directory"
+        );
+    }
     ensure!(
         Command::new("/usr/bin/systemctl")
             .args(["start", "luft-migration.socket"])
@@ -132,24 +141,30 @@ fn clear_partial_staging(mount: &Path) -> Result<()> {
     Ok(())
 }
 
-fn has_efi_relocation(efi: &Path) -> Result<bool> {
+fn clear_efi_request_if_unstarted(efi: &Path) -> Result<bool> {
     let dir = tempfile::tempdir_in("/run")?;
     let mounted = Command::new("/usr/bin/mount")
-        .args(["-t", "vfat", "-o", "ro,nosuid,noexec,nodev,umask=0077"])
+        .args(["-t", "vfat", "-o", "nosuid,noexec,nodev,umask=0077"])
         .arg(efi)
         .arg(dir.path())
         .status()?;
     ensure!(mounted.success(), "Cannot inspect EFI partition");
-    let found = dir.path().join("luft-request").try_exists()?
-        || dir.path().join("luft-relocation").try_exists()?;
-    ensure!(
-        Command::new("/usr/bin/umount")
-            .arg(dir.path())
-            .status()?
-            .success(),
-        "EFI is busy"
-    );
-    Ok(found)
+    let result = (|| -> Result<bool> {
+        if dir.path().join("luft-relocation").try_exists()? {
+            return Ok(true);
+        }
+        for name in ["luft-request", "luft-request.tmp"] {
+            let path = dir.path().join(name);
+            if path.try_exists()? {
+                fs::remove_file(path)?;
+            }
+        }
+        File::open(dir.path())?.sync_all()?;
+        Ok(false)
+    })();
+    let unmounted = Command::new("/usr/bin/umount").arg(dir.path()).status()?;
+    ensure!(unmounted.success(), "EFI is busy");
+    result
 }
 
 fn prepare(key: Secret) -> Result<Preparation> {
@@ -199,7 +214,7 @@ fn prepare(key: Secret) -> Result<Preparation> {
                 .success(),
             "Cannot prepare the system in the staging mount namespace"
         );
-        if !has_efi_relocation(&drive.efi)? {
+        if !clear_efi_request_if_unstarted(&drive.efi)? {
             clear_partial_staging(&args.mount)?;
         }
         stage(args)?;

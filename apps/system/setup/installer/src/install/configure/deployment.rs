@@ -140,14 +140,20 @@ impl Deployment {
             }
         }
         if self.machine_open {
-            self.machine_open = false;
-            if Path::new("/dev/mapper/luft-machine").exists()
-                && let Err(error) = Tool::new("cryptsetup")
+            if !Path::new("/dev/mapper/luft-machine").exists() {
+                self.machine_open = false;
+            } else {
+                match Tool::new("cryptsetup")
                     .args(["close", "luft-machine"])
                     .run()
-                && first.is_ok()
-            {
-                first = Err(error);
+                {
+                    Ok(()) => self.machine_open = false,
+                    Err(error) => {
+                        if first.is_ok() {
+                            first = Err(error);
+                        }
+                    }
+                }
             }
         }
         first

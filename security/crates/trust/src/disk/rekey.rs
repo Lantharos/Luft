@@ -91,16 +91,17 @@ pub fn start(
 }
 
 fn typed_at_start(partition: &Path) -> Result<Secret> {
-    let typed = Tool::new("systemd-ask-password")
+    let mut typed = Tool::new("systemd-ask-password")
         .arg(format!("--id=cryptsetup:{}", partition.display()))
         .arg("--timeout=0")
         .arg("Enter the passphrase or recovery key of Luft's disk:")
         .unhurried()
         .output_bytes()
         .context("Luft couldn't ask for the key its disk opens with")?;
-    Ok(Secret::new(
-        typed.strip_suffix(b"\n").unwrap_or(&typed).to_vec(),
-    ))
+    if typed.last() == Some(&b'\n') {
+        typed.pop();
+    }
+    Ok(Secret::new(typed))
 }
 
 /// Opens a disk that's between its old volume key and its new one, with the key

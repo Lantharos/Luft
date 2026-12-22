@@ -449,8 +449,13 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             disk::login::import_accounts(&users, size_mib, &phrases)
         }
         EncryptionAction::ReplacePersonalKey { uid } => {
-            let keys = ask::piped(2)?;
-            disk::login::recovery::replace(uid, &Secret::default(), &keys[0], &keys[1])
+            if disk::login::trusted_startup(uid)? {
+                let keys = ask::piped(3)?;
+                disk::login::recovery::replace(uid, &keys[0], &keys[1], &keys[2])
+            } else {
+                let keys = ask::piped(2)?;
+                disk::login::recovery::replace(uid, &Secret::default(), &keys[0], &keys[1])
+            }
         }
         EncryptionAction::ResetLogin { user } => {
             let keys = ask::piped(2)?;

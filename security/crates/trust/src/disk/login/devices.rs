@@ -91,10 +91,44 @@ pub(super) fn prepare(
     Ok(())
 }
 
-pub(super) fn rotate(root: &Path, user: &Account, password: &DiskKeys) -> Result<()> {
-    let mut bytes = vec![0u8; KEY_SIZE];
-    getrandom::fill(&mut bytes)?;
-    let seed = Secret::new(bytes);
+pub(super) fn pending_rotation(root: &Path) -> PathBuf {
+    root.join(".enrollment.next")
+}
+
+pub(super) fn finish_rotation(
+    root: &Path,
+    user: &Account,
+    password: &DiskKeys,
+    partition: &Path,
+) -> Result<()> {
+    if pending_rotation(root).try_exists()? {
+        rotate(root, user, password, partition)?;
+    }
+    Ok(())
+}
+
+pub(super) fn rotate(
+    root: &Path,
+    user: &Account,
+    password: &DiskKeys,
+    partition: &Path,
+) -> Result<()> {
+    let journal = pending_rotation(root);
+    let seed = if journal.try_exists()? {
+        let saved = Secret::new(fs::read(&journal)?);
+        ensure!(
+            saved.bytes().len() == KEY_SIZE,
+            "Invalid pending enrollment"
+        );
+        saved
+    } else {
+        let mut bytes = vec![0u8; KEY_SIZE];
+        getrandom::fill(&mut bytes)?;
+        let seed = Secret::new(bytes);
+        paths::write_private(&journal, seed.bytes())?;
+        File::open(root)?.sync_all()?;
+        seed
+    };
     let next = DiskKeys::from_seed(&user.id, &seed, ENROLLMENT)?;
     account::recovery::replace_factor(
         &user.image(),
@@ -103,9 +137,9 @@ pub(super) fn rotate(root: &Path, user: &Account, password: &DiskKeys) -> Result
         account::Authority::Password(&password.home),
         &next.home,
     )?;
-    if let Some(machine) = user.machine()? {
+    if !user.trusted_startup {
         account::recovery::replace_factor(
-            &machine,
+            partition,
             &user.id,
             ENROLLMENT,
             account::Authority::Password(&password.machine),
@@ -118,6 +152,8 @@ pub(super) fn rotate(root: &Path, user: &Account, password: &DiskKeys) -> Result
         &seed
     };
     paths::write_private(&authority(root), stored.bytes())?;
+    File::open(root)?.sync_all()?;
+    fs::remove_file(journal)?;
     File::open(root)?.sync_all()?;
     Ok(())
 }
@@ -251,7 +287,7 @@ pub(super) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()
     let id = std::str::from_utf8(&bytes)?;
     check_id(id)?;
     let material = enroll.then(|| read_key(input)).transpose()?;
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     let user = Account::read(uid)?;
     ensure!(user.active()?, "Sign in before changing devices");
     ensure!(
@@ -260,6 +296,10 @@ pub(super) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()
     );
     let mount = home::home(&user.id).0;
     let root = Path::new(&mount);
+    ensure!(
+        !pending_rotation(root).try_exists()?,
+        "Sign in with your password first"
+    );
     reconcile(&user, root, "")?;
     let machine = user.machine()?;
     let image = user.image();

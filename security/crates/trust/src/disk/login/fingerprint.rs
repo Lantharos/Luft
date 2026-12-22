@@ -110,12 +110,16 @@ pub(super) fn change(owner: &Account, phrase: &Secret, enable: bool) -> Result<(
     );
     storage::check_fingerprints()?;
     let mount = home::home(&owner.id).0;
+    ensure!(
+        !devices::pending_rotation(Path::new(&mount)).try_exists()?,
+        "Sign in with your password first"
+    );
     let enrollment_key = devices::enrollment_home_key(owner, Path::new(&mount))?;
     let mut bytes = templates(owner)?.to_vec();
     bytes.resize(64, 0);
     getrandom::fill(&mut bytes[32..])?;
+    let keys = DiskKeys::from_seed(&owner.id, &Secret::new(bytes[32..].to_vec()), FACTOR)?;
     let payload = Secret::new(bytes);
-    let keys = derive(owner, &payload)?;
     let staging = tempfile::tempdir_in(PRIVATE)?;
     let blob = staging.path().join(FACTOR);
     creds::seal(
@@ -202,16 +206,16 @@ pub(super) fn prepare(partition: &Path) -> Result<()> {
 
 pub(super) fn connect(owner: &Account) -> Result<()> {
     if owner.trusted_startup && ready(owner).try_exists()? {
-        let _lock = layout::claim()?;
+        let _lock = layout::wait_claim()?;
         owner.verify()?;
         storage::attach_fingerprints()?;
     }
     Ok(())
 }
 
-pub(super) fn keys(owner: &Account) -> Result<DiskKeys> {
+pub(super) fn keys(owner: &Account, partition: &Path) -> Result<DiskKeys> {
     ensure!(
-        owner.trusted_startup && startup::verified(&device()?)?,
+        owner.trusted_startup && startup::verified(partition)?,
         "Trusted startup required"
     );
     owner.verify()?;

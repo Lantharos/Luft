@@ -17,6 +17,7 @@ pub(super) struct Verification {
     completed: Completed,
     links: HashMap<Identity, Identity>,
     names: Vec<u8>,
+    target_names: Vec<u8>,
     source: Vec<u8>,
     copied: Vec<u8>,
 }
@@ -27,6 +28,7 @@ impl Verification {
             completed,
             links: HashMap::new(),
             names: vec![0; 65536],
+            target_names: vec![0; 65536],
             source: vec![0; 1024 * 1024],
             copied: vec![0; 1024 * 1024],
         }
@@ -34,13 +36,12 @@ impl Verification {
 
     fn attributes(&mut self, from: &Path, to: &Path) -> Result<()> {
         let count = llistxattr(from, self.names.as_mut_slice())?;
-        let mut target_names = vec![0u8; 65536];
-        let target_count = llistxattr(to, target_names.as_mut_slice())?;
+        let target_count = llistxattr(to, self.target_names.as_mut_slice())?;
         let from_list: Vec<&[u8]> = self.names[..count]
             .split(|byte| *byte == 0)
             .filter(|n| !n.is_empty())
             .collect();
-        let to_list: Vec<&[u8]> = target_names[..target_count]
+        let to_list: Vec<&[u8]> = self.target_names[..target_count]
             .split(|byte| *byte == 0)
             .filter(|n| !n.is_empty())
             .collect();

@@ -91,20 +91,33 @@ impl Accounts {
     }
 }
 
-pub fn check_accounts(rollback: Option<&str>) -> Result<()> {
+fn check_deployment_accounts(digest: Option<&str>, missing: &str, mismatch: &str) -> Result<()> {
     if !Path::new(MARKER).try_exists()? {
         return Ok(());
     }
-    let digest = rollback.context("Missing rollback deployment")?;
+    let digest = digest.context(missing.to_owned())?;
     ensure!(
         !digest.is_empty() && digest.bytes().all(|c| c.is_ascii_hexdigit()),
         "Invalid deployment"
     );
     let previous = Accounts::read(&Path::new(DEPLOYMENTS).join(digest).join("etc"))?;
     let current = Accounts::read(Path::new("/etc"))?;
-    ensure!(
-        current.people()? == previous.people()?,
-        "The earlier version has different sign-in details. Rolling back could lock you out."
-    );
+    ensure!(current.people()? == previous.people()?, "{mismatch}");
     Ok(())
+}
+
+pub fn check_accounts(rollback: Option<&str>) -> Result<()> {
+    check_deployment_accounts(
+        rollback,
+        "Missing rollback deployment",
+        "The earlier version has different sign-in details. Rolling back could lock you out.",
+    )
+}
+
+pub fn check_staged_accounts(staged: Option<&str>) -> Result<()> {
+    check_deployment_accounts(
+        staged,
+        "Missing staged deployment",
+        "The prepared update has different sign-in details. Applying it could lock you out.",
+    )
 }

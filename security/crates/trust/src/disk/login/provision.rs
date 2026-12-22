@@ -62,6 +62,48 @@ pub(super) fn pending_owner() -> Result<Option<Account>> {
     Ok(Some(plan.owner))
 }
 
+pub(super) fn discard_unpublished(partition: &Path, access: &account::Access) -> Result<()> {
+    let _lock = layout::wait_claim()?;
+    home::with_access(partition, access, || {
+        let intent = Path::new(PRIVATE).join(".provision");
+        if !intent.try_exists()? {
+            return Ok(());
+        }
+        let plan: Plan = serde_json::from_slice(&fs::read(&intent)?)?;
+        let published = Path::new(DIRECTORY)
+            .join(plan.owner.uid.to_string())
+            .try_exists()?;
+        if plan.import || published {
+            return Ok(());
+        }
+        let id = &plan.owner.id;
+        ensure!(uuid::is_uuid(id), "Invalid pending account identifier");
+        home::lock_home(id)?;
+        let partial = Path::new(home::STATE)
+            .join("homes")
+            .join(format!("{id}.partial"));
+        if partial.try_exists()? {
+            fs::remove_file(partial)?;
+        }
+        if plan.owner.image().try_exists()? {
+            fs::remove_file(plan.owner.image())?;
+        }
+        account::retire(partition, id)?;
+        let identity = Path::new(PRIVATE).join(id);
+        if identity.try_exists()? {
+            fs::remove_file(identity)?;
+        }
+        fs::remove_file(intent)?;
+        File::open(PRIVATE)?.sync_all()?;
+        if local(&plan.owner.user).is_ok() {
+            Tool::new("userdel")
+                .args(["--", &plan.owner.user])
+                .status()?;
+        }
+        Ok(())
+    })
+}
+
 impl Plan {
     fn finish(
         &self,

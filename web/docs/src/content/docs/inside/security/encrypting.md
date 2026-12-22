@@ -45,7 +45,7 @@ The runner checks external power before copying, including on a restart. It auth
 
 Once the partition tables agree, `publish` checks the destination against both tables and opens the new public partition exclusively. It checks the entire source image before writing, skips matching blocks, and stops if the destination contains unrelated data. It verifies each block it needs to read again and checks the full partition digest after flushing the writes. An interruption can be resumed with the same image while the machine volume is still intact.
 
-Before mounting the new public system, `release` reads the published partition exclusively and checks its digest against the authenticated journal. Trustd then opens machine storage with the recovery key, checks the staged file against the same digest and removes it. Repeating the release with an unchanged public partition is safe. Once machine storage has changed, the original block checksums no longer describe it. Continue with account setup instead of repeating the disk move.
+Before mounting the new public system, `release` reads the published partition exclusively and checks its digest against the authenticated journal. Trustd then opens machine storage with the recovery key, checks the staged file against the same digest and removes it, and the runner removes the relocation request and journal from EFI. Once machine storage has changed, the original block checksums no longer describe it. Continue with account setup instead of repeating the disk move.
 
 ### Registering a home
 
@@ -99,13 +99,13 @@ The command leaves the local Unix account in place. Removing an account in Setti
 
 ### Replacing a personal recovery key
 
-Settings verifies the signed-in owner’s password (and current recovery key when trusted startup is enabled) before replacing the recovery slots. Trustd encrypts the pending phrase with the home slot key in a root-only file inside the encrypted home while it updates and verifies the machine and home credentials, then rotates the enrollment secret. An interrupted replacement resumes at sign-in. The previous phrase stops working once its slots are retired.
+Settings verifies the signed-in owner’s password (and current recovery key when trusted startup is enabled) before replacing the recovery slots. Trustd writes the pending phrase to a root-only file inside the encrypted home before updating and verifying the machine and home credentials, then rotates the enrollment secret. An interrupted replacement resumes at sign-in. The previous phrase stops working once its slots are retired.
 
 ### Changing the password
 
 After PAM verifies the current password, the password service asks trustd to add and test a second slot on each volume. Both slots work during the change. Only then does PAM update the local account. Trustd removes the previous slots on success or the staged ones on refusal. If contact is lost while PAM updates the account, the next password sign-in can finish a pending two-slot change using the password that PAM accepted.
 
-For a signed-out account, `trustctl encryption reset-login NAME` reads the personal recovery phrase and new password on separate lines from standard input. The personal phrase opens that account’s enrollment slot on the shared volume and its recovery slot on the home. Trustd verifies the private account record before staging the new password and updating the local account.
+For a signed-out account, `trustctl encryption reset-login NAME` reads the personal recovery phrase and new password on separate lines from standard input. The personal phrase opens that account’s recovery slot on the shared volume and its recovery slot on the home. Trustd verifies the private account record before staging the new password and updating the local account.
 
 The same personal phrase works when the TPM cannot unlock storage. A password reset leaves the Keyring vault intact. Items protected only by the old password still need that password. A previously enrolled key or card can retain access through its own wrap.
 

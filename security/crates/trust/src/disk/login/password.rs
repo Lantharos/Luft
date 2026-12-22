@@ -30,22 +30,28 @@ impl Account {
     }
 }
 
-pub(super) fn reconcile(account: &Account, password: &DiskKeys) -> Result<()> {
+pub(super) fn reconcile(account: &Account, password: &DiskKeys, partition: &Path) -> Result<()> {
     finish_pending(
         account,
+        partition,
         Authority::Password(&password.machine),
         Authority::Password(&password.home),
     )
 }
 
-fn finish_pending(account: &Account, machine: Authority<'_>, home: Authority<'_>) -> Result<()> {
+fn finish_pending(
+    account: &Account,
+    partition: &Path,
+    machine: Authority<'_>,
+    home: Authority<'_>,
+) -> Result<()> {
     if account.changing().try_exists()? {
         let pending: Pending = serde_json::from_slice(&fs::read(account.changing())?)?;
         pending
             .home
             .reconcile(&account.image(), &account.id, home)?;
         if let Some(reservation) = pending.machine {
-            reservation.reconcile(&device()?, &account.id, machine)?;
+            reservation.reconcile(partition, &account.id, machine)?;
         }
         account.complete()?;
     }
@@ -108,15 +114,20 @@ pub fn serve() -> Result<()> {
     ensure!(user.active()?, "Sign in before changing the password");
     user.verify()?;
     let mount = super::home::home(&user.id).0;
-    super::devices::reconcile(&user, Path::new(&mount), "")?;
-    replace(
+    let root = Path::new(&mount);
+    let partition = device()?;
+    super::devices::reconcile(&user, root, "")?;
+    super::recovery::resume(&user, root, &current, &partition)?;
+    super::devices::finish_rotation(root, &user, &current, &partition)?;
+    let changed = replace(
         &user,
+        &partition,
         Authority::Password(&current.machine),
         Authority::Password(&current.home),
         &new,
         confirm,
     )?;
-    if let Err(error) = super::devices::rotate(Path::new(&mount), &user, &new) {
+    if changed && let Err(error) = super::devices::rotate(root, &user, &new, &partition) {
         eprintln!("Could not rotate enrollment credential: {error:#}");
     }
     std::io::stdout().write_all(b"D")?;
@@ -148,6 +159,7 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
         account::verify_recovery(&account.image(), &home)?;
         replace(
             &account,
+            &partition,
             Authority::PersonalRecovery(&admin.machine),
             Authority::Recovery(&home),
             &new_keys,
@@ -166,6 +178,7 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
 
 pub(super) fn activate(
     user: &Account,
+    partition: &Path,
     admin: &DiskKeys,
     phrase: &Secret,
     password: &Secret,
@@ -174,26 +187,28 @@ pub(super) fn activate(
     let phrase = keys::recovery_key(phrase)?;
     replace(
         user,
+        partition,
         Authority::PersonalRecovery(&admin.machine),
         Authority::Recovery(&phrase),
         &DiskKeys::password(&user.id, password)?,
         || Ok(true),
-    )
+    )?;
+    Ok(())
 }
 
 fn replace(
     user: &Account,
+    partition: &Path,
     outer: Authority<'_>,
     inner: Authority<'_>,
     new: &DiskKeys,
     apply: impl FnOnce() -> Result<bool>,
-) -> Result<()> {
-    finish_pending(user, outer, inner)?;
-    let partition = user.machine()?;
+) -> Result<bool> {
+    finish_pending(user, partition, outer, inner)?;
+    let machine_device = (!user.trusted_startup).then_some(partition);
     let image = user.image();
     let pending = Pending {
-        machine: partition
-            .as_ref()
+        machine: machine_device
             .map(|path| Reservation::plan(path, &user.id))
             .transpose()?,
         home: Reservation::plan(&image, &user.id)?,
@@ -202,8 +217,8 @@ fn replace(
     File::open(PRIVATE)?.sync_all()?;
     let machine = pending
         .machine
-        .zip(partition)
-        .map(|(reservation, path)| reservation.stage(&path, &user.id, outer, &new.machine))
+        .zip(machine_device)
+        .map(|(reservation, path)| reservation.stage(path, &user.id, outer, &new.machine))
         .transpose()?;
     let home = match pending.home.stage(&image, &user.id, inner, &new.home) {
         Ok(change) => change,
@@ -218,5 +233,6 @@ fn replace(
     let inner = home.finish(changed);
     let outer = machine.map_or(Ok(()), |change| change.finish(changed));
     inner.and(outer)?;
-    user.complete()
+    user.complete()?;
+    Ok(changed)
 }

@@ -115,6 +115,7 @@ fn explain(handle: &Handle, problem: &Problem) {
         Problem::WrongRecoveryKey => WRONG_RECOVERY_KEY,
         Problem::NotHere => NOT_HERE,
         Problem::TimedOut => return,
+        Problem::Failed(reason) if reason == "Password sign-in is disabled by policy" => reason,
         Problem::Failed(reason) => {
             eprintln!("pam_luft_sign_in: {reason}");
             return;

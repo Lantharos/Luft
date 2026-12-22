@@ -335,10 +335,10 @@ pub(super) fn run(
     execute(command, &recovery)?;
     mounted(efi, false, |journal| {
         for name in [
-            JOURNAL,
             "luft-request",
-            "luft-relocation.tmp",
             "luft-request.tmp",
+            "luft-relocation.tmp",
+            JOURNAL,
         ] {
             let path = journal.with_file_name(name);
             if path.try_exists()? {

@@ -618,6 +618,9 @@ export const commands = {
 	}, options?: CallOptions) => invoke<null>("security_allow_usb", params, options),
 	securityCancelEncryption: (options?: CallOptions) => invoke<null>("security_cancel_encryption", {}, options),
 	securityCancelEnrollment: (options?: CallOptions) => invoke<null>("security_cancel_enrollment", {}, options),
+	securityCheckHomeKey: (params: {
+		key: string,
+	}, options?: CallOptions) => invoke<boolean>("security_check_home_key", params, options),
 	securityCheckKey: (params: {
 		key: string,
 	}, options?: CallOptions) => invoke<Outcome<boolean>>("security_check_key", params, options),

@@ -159,23 +159,28 @@ impl SignIn {
         .await?;
         let id = enrolled.record.id.clone();
         let old = enrolled.replaces.clone();
+        let had_storage = old.as_ref().is_some_and(|prev| {
+            Store::system()
+                .person(uid)
+                .is_ok_and(|person| person.unlocks_storage.iter().any(|key| key == prev))
+        });
         let person = save_device(uid, &id, enrolled.secret.as_ref(), move |person| {
-            person
-                .unlocks_storage
-                .retain(|key| Some(key) != old.as_ref());
             person.keys.retain(|key| Some(&key.id) != old.as_ref());
             person.keys.push(enrolled.record);
         })
         .await?;
         if let Some(previous) = &enrolled.replaces
-            && Store::system()
-                .person(uid)?
-                .unlocks_storage
-                .iter()
-                .all(|key| key != previous)
+            && had_storage
             && ways::private_homes()
         {
-            let _ = revoke_storage(uid, previous, || Ok(())).await;
+            let remove = previous.clone();
+            revoke_storage(uid, previous, move || {
+                Store::system().change(uid, |person| {
+                    person.unlocks_storage.retain(|key| key != &remove);
+                })?;
+                Ok(())
+            })
+            .await?;
         }
         if let Some(replaced) = &enrolled.replaces {
             self.watches

@@ -155,6 +155,17 @@ impl Walk<'_> {
         if read_only && self::read_only(&to) {
             set_read_only(&to, false)?;
         }
+        for entry in std::fs::read_dir(&to)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let bytes = name.as_encoded_bytes();
+            if bytes.starts_with(b".luft-copy-")
+                && bytes.ends_with(b".tmp")
+                && !from.join(&name).try_exists()?
+            {
+                let _ = file::remove(&entry.path());
+            }
+        }
         for child in children(&from)? {
             if self.failed.load(Ordering::Relaxed) {
                 return Ok(());
@@ -191,23 +202,20 @@ impl Walk<'_> {
 
 fn copy_atomic(job: &Job, done: &AtomicU64) -> Result<()> {
     let parent = job.to.parent().context("Missing target directory")?;
-    let name = job
-        .to
-        .file_name()
-        .context("Missing target file name")?
-        .to_string_lossy();
-    let staged = parent.join(format!(".luft-copy-{name}.tmp"));
+    let staged = parent.join(format!(".luft-copy-{}.tmp", job.meta.ino()));
+    let unlocked = job.flags - file::AFTER_EVERYTHING;
     let result = (|| -> Result<()> {
-        file::copy_contents(&job.from, &staged, &job.meta, job.flags, done)?;
-        file::finish(&job.from, &staged, &job.meta, job.flags)?;
+        file::copy_contents(&job.from, &staged, &job.meta, unlocked, done)?;
+        file::finish(&job.from, &staged, &job.meta, unlocked)?;
         std::fs::File::open(&staged)?.sync_data()?;
         std::fs::rename(&staged, &job.to)?;
         Ok(())
     })();
     if result.is_err() {
         let _ = file::remove(&staged);
+        return result;
     }
-    result
+    file::lock_flags(&job.to, job.flags)
 }
 
 fn work(

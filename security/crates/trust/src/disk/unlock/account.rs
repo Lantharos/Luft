@@ -374,12 +374,22 @@ pub(crate) fn require_tpm(device: &Path, account: &str) -> Result<()> {
 
 pub(crate) fn retire(device: &Path, account: &str) -> Result<()> {
     let before = header(device, account)?;
-    for (_, token) in &before.tokens {
-        if token.kind == TOKEN && token.account == account && !token.device.is_empty() {
-            remove_factor(device, account, &token.device, &before)?;
+    for (number, token) in &before.tokens {
+        if token.kind != TOKEN || token.account != account {
+            continue;
         }
+        for slot in &token.keyslots {
+            let id: u32 = slot.parse()?;
+            if before.keyslots.contains(&id) {
+                keys::kill_slot(device, id)?;
+            }
+        }
+        Tool::new("cryptsetup")
+            .args(["token", "remove", "--token-id"])
+            .arg(number.to_string())
+            .arg(device)
+            .status()?;
     }
-    remove_factor(device, account, "", &before)?;
     ensure!(
         !header(device, account)?
             .tokens

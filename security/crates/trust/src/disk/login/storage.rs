@@ -1,5 +1,6 @@
+use std::ffi::CStr;
 use std::fs::{self, DirBuilder, Permissions};
-use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt, chown};
 use std::path::Path;
 
 use anyhow::{Result, ensure};
@@ -12,7 +13,25 @@ const CACHE: &str = "/var/cache/luft/system-packages";
 
 const REPORTS: &str = "/var/lib/crashd";
 
-fn user_uid(name: &std::ffi::CStr) -> Option<u32> {
+struct Mount {
+    target: &'static str,
+    mode: u32,
+    group: Option<&'static CStr>,
+    placeholders: &'static [&'static str],
+    children: &'static [(&'static str, u32)],
+}
+
+const fn dir(target: &'static str, mode: u32) -> Mount {
+    Mount {
+        target,
+        mode,
+        group: None,
+        placeholders: &[],
+        children: &[],
+    }
+}
+
+fn user_uid(name: &CStr) -> Option<u32> {
     let mut pwd = std::mem::MaybeUninit::<libc::passwd>::uninit();
     let mut buf = vec![0u8; 4096];
     let mut result = std::ptr::null_mut();
@@ -28,18 +47,52 @@ fn user_uid(name: &std::ffi::CStr) -> Option<u32> {
     (status == 0 && !result.is_null()).then(|| unsafe { pwd.assume_init() }.pw_uid)
 }
 
-fn folder(path: &Path, mode: u32, target: &str) -> Result<()> {
+fn group_gid(name: &CStr) -> Option<u32> {
+    let mut grp = std::mem::MaybeUninit::<libc::group>::uninit();
+    let mut buf = vec![0u8; 4096];
+    let mut result = std::ptr::null_mut();
+    let status = unsafe {
+        libc::getgrnam_r(
+            name.as_ptr(),
+            grp.as_mut_ptr(),
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+            &raw mut result,
+        )
+    };
+    (status == 0 && !result.is_null()).then(|| unsafe { grp.assume_init() }.gr_gid)
+}
+
+fn folder(path: &Path, spec: &Mount, backing: bool) -> Result<()> {
+    let expected_gid = spec.group.and_then(group_gid);
+    let mode = if expected_gid.is_some() {
+        spec.mode
+    } else {
+        spec.mode & !0o020
+    };
     if !path.try_exists()? {
         DirBuilder::new().mode(mode).recursive(true).create(path)?;
+        if let Some(gid) = expected_gid {
+            chown(path, Some(0), Some(gid))?;
+        }
         fs::set_permissions(path, Permissions::from_mode(mode))?;
+    } else if backing && let Some(gid) = expected_gid {
+        let info = path.symlink_metadata()?;
+        if info.is_dir() && info.uid() == 0 && (info.gid() != gid || info.mode() & 0o7777 != mode) {
+            chown(path, Some(0), Some(gid))?;
+            fs::set_permissions(path, Permissions::from_mode(mode))?;
+        }
     }
     let info = path.symlink_metadata()?;
-    let collector =
-        target == REPORTS && info.uid() != 0 && user_uid(c"luft-crash-reports") == Some(info.uid());
+    let collector = spec.target == REPORTS
+        && info.uid() != 0
+        && user_uid(c"luft-crash-reports") == Some(info.uid());
+    let group_write_allowed = spec.mode & 0o020 != 0 && expected_gid == Some(info.gid());
+    let forbidden_mode = if group_write_allowed { 0o002 } else { 0o022 };
     ensure!(
         info.is_dir()
             && (info.uid() == 0 || collector)
-            && info.mode() & 0o022 == 0
+            && info.mode() & forbidden_mode == 0
             && path.canonicalize()? == path,
         "Unsafe machine storage directory"
     );
@@ -65,19 +118,62 @@ fn attached(target: &str) -> Result<bool> {
     Ok(true)
 }
 
-fn attach(target: &str, mode: u32) -> Result<bool> {
-    let path = Path::new(target);
-    let source = source(target);
-    folder(&source, mode, target)?;
-    folder(path, mode, target)?;
-    if attached(target)? {
+fn check_empty(path: &Path, spec: &Mount) -> Result<()> {
+    for entry in fs::read_dir(path)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let allowed = name
+            .to_str()
+            .is_some_and(|name| spec.placeholders.contains(&name));
+        let entry_path = entry.path();
+        let info = entry_path.symlink_metadata()?;
+        ensure!(
+            allowed
+                && info.is_dir()
+                && info.uid() == 0
+                && fs::read_dir(&entry_path)?.next().is_none(),
+            "Expected an empty mount point at {}",
+            spec.target
+        );
+    }
+    Ok(())
+}
+
+fn ensure_children(spec: &Mount) -> Result<()> {
+    let expected_gid = spec.group.and_then(group_gid);
+    let enforcing = Path::new("/sys/fs/selinux/enforce").exists();
+    for &(child, mode) in spec.children {
+        let path = Path::new(spec.target).join(child);
+        if path.try_exists()? {
+            continue;
+        }
+        DirBuilder::new().mode(mode).create(&path)?;
+        if let Some(gid) = expected_gid {
+            chown(&path, Some(0), Some(gid))?;
+        }
+        fs::set_permissions(&path, Permissions::from_mode(mode))?;
+        if enforcing {
+            Tool::new("restorecon").args(["-F"]).arg(&path).status()?;
+        }
+    }
+    Ok(())
+}
+
+fn attach(spec: &Mount) -> Result<bool> {
+    let path = Path::new(spec.target);
+    let source = source(spec.target);
+    folder(&source, spec, true)?;
+    folder(path, spec, false)?;
+    if attached(spec.target)? {
+        ensure_children(spec)?;
         return Ok(false);
     }
-    ensure!(
-        fs::read_dir(path)?.next().is_none(),
-        "Expected an empty mount point at {target}"
-    );
-    super::bind(&source, target)?;
+    check_empty(path, spec)?;
+    super::bind(&source, spec.target)?;
+    if let Err(error) = ensure_children(spec) {
+        let _ = Tool::new("umount").arg(spec.target).status();
+        return Err(error);
+    }
     Ok(true)
 }
 
@@ -87,26 +183,44 @@ pub(super) fn check_fingerprints() -> Result<()> {
 }
 
 pub(super) fn attach_fingerprints() -> Result<()> {
-    attach("/var/lib/fprint", 0o700)?;
+    attach(&dir("/var/lib/fprint", 0o700))?;
     Ok(())
 }
 
-const PRIVATE: &[(&str, u32)] = &[
-    (CACHE, 0o700),
-    (STATE, 0o755),
-    ("/var/lib/fprint", 0o700),
-    ("/var/lib/bluetooth", 0o700),
-    ("/var/lib/bolt", 0o700),
-    ("/var/lib/cups", 0o755),
-    ("/var/spool/cups", 0o710),
-    ("/var/lib/NetworkManager", 0o700),
-    ("/etc/NetworkManager/system-connections", 0o700),
+const PRIVATE: &[Mount] = &[
+    dir(CACHE, 0o700),
+    dir(STATE, 0o755),
+    dir("/var/lib/fprint", 0o700),
+    Mount {
+        target: "/var/lib/bluetooth",
+        mode: 0o700,
+        group: None,
+        placeholders: &["mesh"],
+        children: &[],
+    },
+    dir("/var/lib/boltd", 0o700),
+    Mount {
+        target: "/var/cache/cups",
+        mode: 0o770,
+        group: Some(c"lp"),
+        placeholders: &["rss"],
+        children: &[("rss", 0o775)],
+    },
+    Mount {
+        target: "/var/spool/cups",
+        mode: 0o710,
+        group: Some(c"lp"),
+        placeholders: &["tmp"],
+        children: &[("tmp", 0o1770)],
+    },
+    dir("/var/lib/NetworkManager", 0o700),
+    dir("/etc/NetworkManager/system-connections", 0o700),
 ];
 
-const DIAGNOSTICS: &[(&str, u32)] = &[
-    ("/var/log/journal", 0o755),
-    ("/var/lib/systemd/coredump", 0o755),
-    (REPORTS, 0o700),
+const DIAGNOSTICS: &[Mount] = &[
+    dir("/var/log/journal", 0o755),
+    dir("/var/lib/systemd/coredump", 0o755),
+    dir(REPORTS, 0o700),
 ];
 
 fn systemd() -> bool {
@@ -116,9 +230,9 @@ fn systemd() -> bool {
 pub(super) fn attach_storage() -> Result<()> {
     let mut mounted = Vec::new();
     let diagnostics = if systemd() { DIAGNOSTICS } else { &[] };
-    for &(target, mode) in PRIVATE.iter().chain(diagnostics) {
-        match attach(target, mode) {
-            Ok(true) => mounted.push(target),
+    for spec in PRIVATE.iter().chain(diagnostics) {
+        match attach(spec) {
+            Ok(true) => mounted.push(spec.target),
             Ok(false) => (),
             Err(error) => {
                 for path in mounted.into_iter().rev() {

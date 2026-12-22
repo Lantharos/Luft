@@ -28,7 +28,7 @@ pub fn accounts() -> Vec<u32> {
     let rules = Rules::signing_in();
     let people: Vec<(u32, Person)> = Store::system()
         .people()
-        .map(|(uid, person)| (uid, rules.usable(&person)))
+        .map(|(uid, person)| (uid, rules.login(&person, crate::ways::locked(uid))))
         .filter(|(_, person)| !person.keys.is_empty() || !person.cards.is_empty())
         .collect();
     if people.is_empty() {

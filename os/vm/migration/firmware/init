@@ -88,7 +88,10 @@ else
         import_owner
         umount /state
     else
-        release
+        if release; then exit 1; fi
+        mount -o ro /dev/vda1 /state
+        [[ ! -e /state/luft-relocation && ! -e /state/luft-request ]]
+        umount /state
         printf %s "$recovery" | cryptsetup open /dev/vda3 moved --key-file -
         mount -o ro /dev/mapper/moved /data
         [[ ! -e /data/public.img && -s /data/content ]]

@@ -110,7 +110,8 @@
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint"
 	},
 	"security/crates/trust/src/disk/login/boot.rs": {
-		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment"
+		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment",
+		"/etc/fstab": "Validates user-added mount entries against unsafe targets and options during startup"
 	},
 	"security/crates/trust/src/disk/login/identity.rs": {
 		"/etc": "Compares local account records with the private registration before attaching a home"

@@ -32,6 +32,7 @@ pub(super) fn enable(mut owner: Account, phrase: &Secret) -> Result<()> {
             && !owner.trusted_startup
             && !owner.changing().try_exists()?
             && !root.join(".new-recovery").try_exists()?
+            && !devices::pending_rotation(root).try_exists()?
             && !Path::new(PRIVATE).join(".provision").try_exists()?,
         "Finish the pending storage change first"
     );
@@ -51,10 +52,10 @@ pub(super) fn enable(mut owner: Account, phrase: &Secret) -> Result<()> {
         &serde_json::to_vec(&owner)?,
     )?;
     File::open(DIRECTORY)?.sync_all()?;
-    resume(&owner, root)
+    resume(&owner, root, &partition)
 }
 
-pub(super) fn resume(owner: &Account, root: &Path) -> Result<()> {
+pub(super) fn resume(owner: &Account, root: &Path, partition: &Path) -> Result<()> {
     let intent = root.join(".trusting");
     if !owner.trusted_startup || !intent.try_exists()? {
         return Ok(());
@@ -66,8 +67,7 @@ pub(super) fn resume(owner: &Account, root: &Path) -> Result<()> {
         paths::write_private(&Path::new(PRIVATE).join(&owner.id), &owner.identity()?)?;
         File::open(PRIVATE)?.sync_all()?;
     }
-    let partition = device()?;
-    let header = startup::metadata(&partition)?;
+    let header = startup::metadata(partition)?;
     eligible(&header, owner)?;
     startup::validate_tpm(&header)?;
     let key = Secret::new(fs::read(&intent)?);
@@ -77,9 +77,9 @@ pub(super) fn resume(owner: &Account, root: &Path) -> Result<()> {
     );
     paths::write_private(&devices::authority(root), key.bytes())?;
     File::open(root)?.sync_all()?;
-    account::require_tpm(&partition, &owner.id)?;
+    account::require_tpm(partition, &owner.id)?;
     ensure!(
-        startup::required(&startup::metadata(&partition)?)?,
+        startup::required(&startup::metadata(partition)?)?,
         "Trusted startup is incomplete"
     );
     fs::remove_file(intent)?;

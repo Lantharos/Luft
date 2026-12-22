@@ -57,18 +57,22 @@ bootc install to-filesystem --composefs-backend --skip-fetch-check --skip-finali
     --root-mount-spec="UUID=$uuid" "$root"
 "$6" accounts "$state" "$root"
 umount "$root"
+p1_start=$(<"/sys/class/block/${disk##*/}p1/start")
+p2_start=$(<"/sys/class/block/${disk##*/}p2/start")
+[[ $(blockdev --getsize64 "${disk}p1") == $((1 << 30)) ]]
+[[ $(blockdev --getsize64 "${disk}p2") == $((size << 20)) ]]
+blockdev --flushbufs "${disk}p1"
+blockdev --flushbufs "${disk}p2"
+losetup -d "$disk"
+disk=""
 extract() {
-    local partition=$1 output=$2 expected=$3
-    local start
-    start=$(<"/sys/class/block/${partition##*/}/start")
-    [[ $(blockdev --getsize64 "$partition") == "$expected" ]]
-    blockdev --flushbufs "$partition"
+    local start=$1 output=$2 expected=$3
     "$6" reflink "$image" $((start * 512)) "$expected" "$work/$output"
     [[ $(stat -c %s "$work/$output") == "$expected" ]]
     sync "$work/$output"
 }
-extract "${disk}p1" efi $((1 << 30))
-extract "${disk}p2" public $((size << 20))
+extract "$p1_start" efi $((1 << 30))
+extract "$p2_start" public $((size << 20))
 ln "$work/efi" "$state/startup.img"
 ln "$work/public" "$state/public.img"
 rm "$work/efi" "$work/public"

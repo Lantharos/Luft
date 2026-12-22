@@ -193,6 +193,7 @@ fn network_profiles(mount: &Path, work: &Path) -> Result<PathBuf> {
 
 fn reflink(source: &Path, offset: u64, length: u64, target: &Path) -> Result<()> {
     use std::os::fd::AsRawFd;
+    use std::os::unix::fs::OpenOptionsExt;
 
     #[repr(C)]
     struct FileCloneRange {
@@ -208,6 +209,7 @@ fn reflink(source: &Path, offset: u64, length: u64, target: &Path) -> Result<()>
         .write(true)
         .create(true)
         .truncate(true)
+        .mode(0o600)
         .open(target)?;
     let range = FileCloneRange {
         src_fd: src.as_raw_fd() as i64,

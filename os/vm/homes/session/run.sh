@@ -43,6 +43,11 @@ install -Dm644 security/data/trust/crashes.conf "$units/crashd.service.d/luft.co
 install -Dm644 security/data/trust/crashes.conf "$units/crashd.socket.d/luft.conf"
 install -Dm644 security/data/trust/systemd/trustd-diagnostics.service "$units/trustd-diagnostics.service"
 install -Dm644 security/data/trust/fingerprint.conf "$units/fprintd.service.d/luft.conf"
+install -Dm644 security/data/trust/bluetooth.conf "$units/bluetooth.service.d/luft.conf"
+install -Dm644 security/data/trust/bolt.conf "$units/bolt.service.d/luft.conf"
+install -Dm644 security/data/trust/cups.conf "$units/cups.service.d/luft.conf"
+install -Dm644 security/data/trust/cups.conf "$units/cups.socket.d/luft.conf"
+install -Dm644 security/data/trust/com.lantharos.trust.policy "$usr/share/polkit-1/actions/com.lantharos.trust.policy"
 install -m755 "$here/init" "$root/init"
 install -Dm644 security/data/trust/61-trustd-drives.rules "$usr/lib/udev/rules.d/61-trustd-drives.rules"
 if [[ ${TRUSTED:-0} == 1 ]]; then

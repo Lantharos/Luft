@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
@@ -6,8 +7,10 @@ use luft_identity::accounts::database;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::{Account, PRIVATE, private_dir};
+use super::{Account, PRIVATE, home, private_dir};
 use crate::paths;
+
+const NOBODY: u32 = 65534;
 
 #[derive(Serialize, Deserialize, PartialEq)]
 struct Identity {
@@ -16,23 +19,74 @@ struct Identity {
     directory: String,
     groups: Vec<(String, u32)>,
     shadow: [u8; 32],
+    root_shadow: [u8; 32],
+}
+
+fn shadow_digest(shadow: &str, name: &str) -> Result<[u8; 32]> {
+    let mut records = shadow
+        .lines()
+        .filter(|line| line.split_once(':').is_some_and(|(user, _)| user == name));
+    let digest = Sha256::digest(
+        records
+            .next()
+            .with_context(|| format!("Missing password record for {name}"))?
+            .as_bytes(),
+    );
+    ensure!(records.next().is_none(), "Conflicting password records");
+    Ok(digest.into())
+}
+
+fn allowed_accounts() -> Result<HashSet<(String, u32)>> {
+    let mut allowed = HashSet::new();
+    if let Some(pending) = super::provision::pending_owner()? {
+        allowed.insert((pending.user, pending.uid));
+    }
+    for entry in fs::read_dir(PRIVATE)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else {
+            continue;
+        };
+        if !name.starts_with('.') {
+            let saved: Identity = serde_json::from_slice(&fs::read(entry.path())?)?;
+            allowed.insert((saved.account.user, saved.account.uid));
+        }
+    }
+    let retired = Path::new(home::STATE).join("retired");
+    if retired.try_exists()? {
+        private_dir(&retired)?;
+        for entry in fs::read_dir(&retired)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else {
+                continue;
+            };
+            if !name.starts_with('.') && !name.ends_with(".home") {
+                let saved: Identity = serde_json::from_slice(&fs::read(entry.path())?)?;
+                allowed.insert((saved.account.user, saved.account.uid));
+            }
+        }
+    }
+    Ok(allowed)
 }
 
 impl Account {
     pub(super) fn identity(&self) -> Result<Vec<u8>> {
-        Ok(serde_json::to_vec(&self.inspect()?)?)
+        Ok(serde_json::to_vec(&self.inspect(None)?)?)
     }
 
-    fn inspect(&self) -> Result<Identity> {
+    fn inspect(&self, registered: Option<&HashSet<(String, u32)>>) -> Result<Identity> {
         let passwd = database(Path::new("/etc"), "passwd")?;
-        let mut system_users = std::collections::HashSet::new();
+        let mut system_users = HashSet::new();
+        let mut saw_root = false;
         for line in passwd.lines() {
             let row: Vec<_> = line.split(':').collect();
-            ensure!(row.len() == 7, "Invalid passwd entry");
+            ensure!(row.len() == 7 && row[1] == "x", "Invalid passwd entry");
             let uid: u32 = row[2].parse()?;
             if uid == 0 {
-                ensure!(row[0] == "root", "Unexpected root account");
-            } else if uid < 1000 {
+                ensure!(row[0] == "root" && !saw_root, "Unexpected root account");
+                saw_root = true;
+            } else if uid < 1000 || uid == NOBODY {
                 if row[0] == "greetd" {
                     ensure!(
                         row[6].ends_with("/nologin") || row[6].ends_with("/false"),
@@ -40,8 +94,14 @@ impl Account {
                     );
                 }
                 system_users.insert(row[0]);
+            } else if let Some(allowed) = registered {
+                ensure!(
+                    allowed.contains(&(row[0].to_owned(), uid)),
+                    "Unexpected local account"
+                );
             }
         }
+        ensure!(saw_root, "Missing root account");
         let mut entries = passwd
             .lines()
             .map(|line| line.split(':').collect::<Vec<_>>())
@@ -83,28 +143,18 @@ impl Account {
             if system_users.contains(user) {
                 let hash = rest.split(':').next().unwrap_or_default();
                 ensure!(
-                    hash.is_empty() || hash.starts_with(['!', '*']),
+                    hash.starts_with(['!', '*']),
                     "System account has a login password"
                 );
             }
         }
-        let mut records = shadow.lines().filter(|line| {
-            line.split_once(':')
-                .is_some_and(|(user, _)| user == self.user)
-        });
-        let digest = Sha256::digest(
-            records
-                .next()
-                .context("Missing password record")?
-                .as_bytes(),
-        );
-        ensure!(records.next().is_none(), "Conflicting password records");
         Ok(Identity {
             account: self.clone(),
             shell: row[6].into(),
             directory: row[5].into(),
             groups,
-            shadow: digest.into(),
+            shadow: shadow_digest(&shadow, &self.user)?,
+            root_shadow: shadow_digest(&shadow, "root")?,
         })
     }
 
@@ -117,7 +167,8 @@ impl Account {
         private_dir(Path::new(PRIVATE))?;
         let saved: Identity =
             serde_json::from_slice(&fs::read(Path::new(PRIVATE).join(&self.id))?)?;
-        let mut current = self.inspect()?;
+        let allowed = allowed_accounts()?;
+        let mut current = self.inspect(Some(&allowed))?;
         if self.changing().try_exists()? {
             current.shadow = saved.shadow;
         }

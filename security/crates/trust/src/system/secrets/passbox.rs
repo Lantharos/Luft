@@ -75,39 +75,6 @@ pub(crate) fn account_key(password: &Secret, salt: &[u8]) -> Result<Secret> {
     derive(password, salt, &costs)
 }
 
-pub(crate) fn seal_with_key(secret: &Secret, key: &Secret, bound_to: &[u8]) -> Result<Vec<u8>> {
-    let mut nonce = [0u8; NONCE];
-    getrandom::fill(&mut nonce)?;
-    let cipher =
-        XChaCha20Poly1305::new_from_slice(key.bytes()).map_err(|error| anyhow!("{error}"))?;
-    let sealed = cipher
-        .encrypt(
-            &XNonce::from(nonce),
-            Payload {
-                msg: secret.bytes(),
-                aad: &[nonce.as_slice(), bound_to].concat(),
-            },
-        )
-        .map_err(|_| anyhow!("The key couldn't be protected."))?;
-    Ok([nonce.as_slice(), sealed.as_slice()].concat())
-}
-
-pub(crate) fn open_with_key(contents: &[u8], key: &Secret, bound_to: &[u8]) -> Option<Secret> {
-    let (nonce, sealed) = contents.split_at_checked(NONCE)?;
-    let nonce: [u8; NONCE] = nonce.try_into().ok()?;
-    let cipher = XChaCha20Poly1305::new_from_slice(key.bytes()).ok()?;
-    cipher
-        .decrypt(
-            &XNonce::from(nonce),
-            Payload {
-                msg: sealed,
-                aad: &[nonce.as_slice(), bound_to].concat(),
-            },
-        )
-        .ok()
-        .map(Secret::new)
-}
-
 fn derive(passphrase: &Secret, salt: &[u8], costs: &Costs) -> Result<Secret> {
     let params = Params::new(costs.memory_kib, costs.passes, costs.lanes, Some(32))
         .map_err(|error| anyhow!("{error}"))?;

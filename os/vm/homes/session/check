@@ -196,7 +196,9 @@ done
 if ! grep -Eq 'luft.(recover|fingerprint|enroll-key|use-key|enroll-card|use-card)' /proc/cmdline; then
     cat >/etc/polkit-1/rules.d/40-account-test.rules <<'RULE'
 polkit.addRule(function(action, subject) {
-    if (action.id === "com.lantharos.trust.manage-encryption" && subject.user === "owner")
+    if ((action.id === "com.lantharos.trust.manage-encryption" ||
+         action.id === "com.lantharos.trust.manage-own-home") &&
+        subject.user === "owner")
         return polkit.Result.YES;
 });
 RULE

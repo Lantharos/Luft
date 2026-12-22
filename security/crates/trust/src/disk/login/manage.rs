@@ -1,5 +1,3 @@
-use std::path::Path;
-
 use anyhow::{Context, Result, bail, ensure};
 
 use super::{Account, device, password, provision, recovery, require_trusted_startup, retire};
@@ -28,32 +26,27 @@ fn add(
         "Choose a different personal recovery key"
     );
     let partition = device()?;
-    admin.access(&partition, authorization)?;
+    let access = admin.access(&partition, authorization)?;
+    super::provision::discard_unpublished(&partition, &access)?;
     let name = blocks::kernel_name(&partition).context("Missing data partition")?;
     let size = (blocks::size_bytes(&name) >> 20)
         .checked_sub(4096)
         .context("Insufficient data space")?;
-    let resuming = super::provision::pending_owner()?.is_some_and(|pending| pending.user == user)
-        && super::local(user).is_ok();
-    if !resuming {
-        Tool::new("useradd")
-            .args([
-                "--no-create-home",
-                "--home-dir",
-                &format!("/var/home/{user}"),
-                "--",
-                user,
-            ])
-            .status()?;
-    }
+    Tool::new("useradd")
+        .args([
+            "--no-create-home",
+            "--home-dir",
+            &format!("/var/home/{user}"),
+            "--",
+            user,
+        ])
+        .status()?;
     let result = (|| {
-        if !resuming {
-            let input = Secret::from(format!("{user}:{}\n", password.text()));
-            Tool::new("chpasswd")
-                .args(["--crypt-method", "YESCRYPT"])
-                .input(&input)
-                .status()?;
-        }
+        let input = Secret::from(format!("{user}:{}\n", password.text()));
+        Tool::new("chpasswd")
+            .args(["--crypt-method", "YESCRYPT"])
+            .input(&input)
+            .status()?;
         provision(
             user,
             size,
@@ -64,12 +57,11 @@ fn add(
         )?;
         Ok(())
     })();
-    if result.is_err()
-        && !resuming
-        && !Path::new(super::PRIVATE).join(".provision").try_exists()?
-        && Account::named(user).is_err()
-    {
-        Tool::new("userdel").args(["--", user]).status()?;
+    if result.is_err() {
+        let _ = super::provision::discard_unpublished(&partition, &access);
+        if Account::named(user).is_err() && super::local(user).is_ok() {
+            let _ = Tool::new("userdel").args(["--", user]).status();
+        }
     }
     result
 }

@@ -97,13 +97,7 @@ fn transfer(source: &Path, target: &Path, homes: &Path) -> Result<()> {
     let old = database(source, "passwd")?;
     let mut accounts = database(target, "passwd")?;
     let mut directory = fs::read_dir(homes)?
-        .filter_map(|entry| match entry {
-            Ok(entry) => {
-                let name = entry.file_name();
-                (!name.as_encoded_bytes().starts_with(b".")).then_some(Ok(name))
-            }
-            Err(error) => Some(Err(error)),
-        })
+        .map(|entry| entry.map(|entry| entry.file_name()))
         .collect::<std::io::Result<BTreeSet<_>>>()?;
     ensure!(
         (1..=15).contains(&directory.len()),
@@ -122,6 +116,7 @@ fn transfer(source: &Path, target: &Path, homes: &Path) -> Result<()> {
         if uid < 1000 || uid == 65534 {
             continue;
         }
+        let gid = group.parse::<u32>()?;
         ensure!(
             credential == "x"
                 && people.insert(user)
@@ -132,6 +127,7 @@ fn transfer(source: &Path, target: &Path, homes: &Path) -> Result<()> {
         ensure!(
             info.is_dir()
                 && info.uid() == uid
+                && info.gid() == gid
                 && (home == format!("/var/home/{user}") || home == format!("/home/{user}")),
             "Unexpected home for {user}"
         );

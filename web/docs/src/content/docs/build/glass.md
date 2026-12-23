@@ -31,4 +31,6 @@ A panel can stretch out of its anchor as it opens. The drop and panel form a sin
 
 With the Wayland protocol, use one glass pane and leave space inside the surface between the pane and its anchor. Call `set_drop` with the edge facing the anchor, the centre along that edge in surface coordinates, the width along it and the depth out to the anchor. Progress runs from 0 to 1000 as the panel opens. To close a fully open panel, send −1000 through 0 so the drop starts at the panel and flows back into its anchor. Keep the same sign when reversing a partial motion. Send the geometry with the blur region on each commit. Set the width to zero to clear the drop.
 
+For a menu that opens at the pointer, call `set_point_drop` with the same arguments and a final `tip` coordinate. Measure it along the same axis as the centre. The drop narrows toward that point on the far edge of the gap.
+
 How each material is drawn, and what it costs, is in [The compositor](/inside/desktop/compositor/#glass).

@@ -28,6 +28,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | `font-emoji` | Sets text in the emoji font. Emoji come in colour, from bitmap and COLR fonts. |
 | `font-mono` | Sets text in the monospace font, without ligatures. |
 | `overflow-hidden` | Clips children to the node, rounded corners included. |
+| `scrollFade: [top, bottom]` | On a clipped view, fades its contents over the given distances in logical pixels. Set either distance to zero when that edge has no more content. |
 | `boxShadow` | Draws a soft shadow under the node, from `x`, `y`, `blur`, `spread` and `color`, following its rounded corners. |
 | `<For>` | Keeps a node for each item of a list by key, so only items that come and go are built or removed. |
 
@@ -78,7 +79,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onLayout` | The size the node was laid out at |
 | `onFiles` | Files dragged from other apps |
 | `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
-| `cursor(shape)` | Turns the pointer into a `crosshair`, hides it with `hidden`, or brings back the `default` arrow |
+| `cursor(shape)` | Use `text` for the I-beam over editable text, `crosshair` for precise pointing, `hidden` to hide the pointer and `default` to restore the arrow |
 | `onModifiers` | Which modifier keys are held while the app has the keyboard |
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |
 
@@ -106,7 +107,7 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 - `side` and `align` pick where it sits against the node, `gap` moves it away and `shift` slides it along.
 - `grab={false}` keeps it from taking the keyboard and pointer.
 
-For a panel that stretches out of its anchor, put the glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of the same material stretches between the panel and its anchor, then separates as the panel opens. The drop starts at the pointer’s position along the facing edge. A 1 × 1 anchor places a context menu at a point and lets it flip on either axis to stay on screen.
+For a panel that stretches out of its anchor, put the glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of the same material stretches between the panel and its anchor, then separates as the panel opens. The drop starts at the pointer’s position along the facing edge. For a context menu, use a 1 × 1 anchor at the click and `align="start"`. The drop tapers toward that point even when the menu flips to stay on screen.
 
 The contents scale together inside the moving outline. Pass a number between 0 and 1 while dragging, then return a boolean to let the spring finish. Reversing direction keeps the current motion.
 

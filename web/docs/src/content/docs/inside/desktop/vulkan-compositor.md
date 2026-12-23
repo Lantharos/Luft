@@ -265,6 +265,10 @@ A crash report names a part as `roof-` and its name, such as `roof-shell`.
 
 ### Opening panels
 
+Desktop context menus open below and to the right of the pointer. Kestrel flips each direction independently if the menu would cross a screen edge. Roof uses a one-pixel overlay at the click to keep the menu above windows.
+
+Taskbar panels open from the edge of the bar, level with the click. Adler uses the position Kestrel gives the popup to keep the drop aligned when the panel has to slide sideways. With reduced motion the panel opens at its final size.
+
 When a popup or overlay closes, Adler destroys its Wayland surface and stops drawing. It keeps up to 32 MiB of Vulkan buffers for reuse. A matching panel can take those buffers once the compositor releases them. Adler paints the new contents before showing the panel. Up to 8 MiB of textures can also stay on the GPU while the app still holds the images.
 
 Roof makes a small copy of the wallpaper when it reads the desktop colours. Task View uses that copy for the workspace strip, so opening the overview never has to decode the full wallpaper.
@@ -293,7 +297,7 @@ Settings and the taskbar share Roof’s view of the displays. Kestrel matches to
 
 Settings uses the same backlight and DDC/CI controls as the brightness keys and Quick Settings. Roof owns the hardware connections and sends changes to Settings.
 
-Quick settings shows brightness for displays with a controllable backlight or DDC/CI. The slider adjusts them together. Open its arrow for a slider per display. Airplane mode appears when there are radios to switch off, and Auto-rotate appears on devices with an accelerometer. Right-click quick settings to add the Screenshot tile.
+Quick settings shows brightness for displays with a controllable backlight or DDC/CI. The slider adjusts them together. Open its arrow for a slider per display. Airplane mode appears when there are radios to switch off, and Auto-rotate appears on devices with an accelerometer. Right-click quick settings to add the Screenshot tile. When you drag a tile, Adler draws it over the other controls, all the way to the rounded edge of the panel.
 
 When a Wi-Fi network needs a password, NetworkManager asks Roof’s guard. The guard checks the caller and opens a separate prompt. The guard looks up saved credentials by the NetworkManager schema, connection UUID and setting. The password travels over a private pipe to the guard and goes straight back to NetworkManager.
 

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use anyhow::{Result, ensure};
 
-use super::{Account, DIRECTORY, PRIVATE, device, home, local, provision, startup};
+use super::{Account, DIRECTORY, PRIVATE, device, home, local, provision::enroll, startup};
 use crate::disk::unlock::{account, keys, luks};
 use crate::paths;
 use crate::system::secrets::secret::Secret;
@@ -29,8 +29,11 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
         );
     }
     let mut ids = BTreeSet::new();
+    let mut importing = Vec::with_capacity(users.len());
     for user in users {
-        ensure!(ids.insert(local(user)?.0), "Duplicate account");
+        let uid = local(user)?.0;
+        ensure!(ids.insert(uid), "Duplicate account");
+        importing.push((user.clone(), uid));
     }
     let partition = device()?;
     let progress = Path::new(IMPORT);
@@ -68,7 +71,7 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
             let owner = Account::named(user)?;
             let access = owner.access(&partition, personal)?;
             let finished = home::with_access(&partition, &access, || {
-                owner.verify()?;
+                owner.verify_enrollment(&importing)?;
                 ensure!(
                     owner.pending(PRIVATE)? && owner.pending(DIRECTORY)?,
                     "Expected an imported account"
@@ -80,13 +83,14 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
                 continue;
             }
         }
-        provision(
+        enroll(
             user,
             size_mib,
             (index > 0).then_some((users[0].as_str(), &phrases[1])),
             (index == 0).then_some(&phrases[0]),
             personal,
             None,
+            &importing,
         )?;
     }
     ensure!(

@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-set -euo pipefail
+set -Eeuo pipefail
 grep -qw luft.login-vm /proc/cmdline
 failed() {
     echo "Sign-in failed at $1"

@@ -30,6 +30,7 @@ QEMU OPTIONS are passed on, such as more drives.
   TPM=0             no TPM; TPM=1.2 for an old one (default 2, kept in LUFT_VM)
   GPU=vga           QEMU's standard VGA instead of virtio
   GPU=venus         the host's graphics card for Vulkan in the VM, through virtio-gpu Venus
+  GPU_OUTPUTS=json  QEMU output list for Venus, with a name and optional xres and yres per display
   XRES=3440 YRES=1440  the monitor's resolution (default 1920x1080)
   FRAMEBUFFER=1024x768 hand the boot loader a smaller framebuffer, as some
                     firmware does (Secure Boot off)
@@ -182,7 +183,10 @@ devices() {
        vulkaninfo --summary 2>/dev/null | grep -E 'deviceType.*(DISCRETE|INTEGRATED|VIRTUAL)_GPU' >/dev/null; then
       export VK_LOADER_DRIVERS_DISABLE='*lvp*'
     fi
-    gpu=(-device "virtio-vga-gl,blob=on,hostmem=4G,venus=on,xres=$xres,yres=$yres")
+    gpu=(-device "$(jq -cn --argjson x "$xres" --argjson y "$yres" --argjson outputs "${GPU_OUTPUTS:-[]}" '
+      {driver:"virtio-vga-gl",blob:true,hostmem:4294967296,venus:true,xres:$x,yres:$y}
+      + if ($outputs | length) > 0 then {max_outputs:($outputs | length),outputs:$outputs} else {} end
+    ')")
     shared_memory=(-object "memory-backend-memfd,id=ram,size=${MEMORY:-8192}M,share=on" -machine memory-backend=ram)
   fi
   network=(-nic "user,model=$nic")

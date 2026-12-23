@@ -185,29 +185,34 @@ impl Relocation {
             let already_copied = if fresh && copying {
                 false
             } else {
-                disk.read_exact_at(bytes, target)?;
+                disk.read_exact_at(bytes, target)
+                    .with_context(|| format!("Reading relocated blocks at {target}"))?;
                 &Sha256::digest(&*bytes)[..] == hash
             };
             if !already_copied {
                 ensure!(copying, "Relocated data changed at {target}");
-                disk.read_exact_at(bytes, source)?;
+                disk.read_exact_at(bytes, source)
+                    .with_context(|| format!("Reading original blocks at {source}"))?;
                 ensure!(
                     &Sha256::digest(&*bytes)[..] == hash,
                     "No intact copy at {offset}"
                 );
                 if offset + self.shift < durable_from {
-                    disk.sync_data()?;
+                    disk.sync_data()
+                        .context("Flushing overlapping relocation")?;
                     durable_from = offset + size as u64;
                 }
-                disk.write_all_at(bytes, target)?;
-                disk.read_exact_at(bytes, target)?;
+                disk.write_all_at(bytes, target)
+                    .with_context(|| format!("Writing relocated blocks at {target}"))?;
+                disk.read_exact_at(bytes, target)
+                    .with_context(|| format!("Verifying relocated blocks at {target}"))?;
                 ensure!(
                     &Sha256::digest(&*bytes)[..] == hash,
                     "Copy failed at {target}"
                 );
             }
             if offset == 0 {
-                disk.sync_data()?;
+                disk.sync_data().context("Flushing relocated partition")?;
             }
             progress(Stage::Moving {
                 done: self.length - offset,
@@ -232,8 +237,10 @@ impl Relocation {
             let size = BLOCK.min(self.shift - done);
             let at = self.layout.start + done;
             let bytes = &mut buffer[..size as usize];
-            disk.write_all_at(bytes, at)?;
-            disk.read_exact_at(bytes, at)?;
+            disk.write_all_at(bytes, at)
+                .with_context(|| format!("Clearing former system blocks at {at}"))?;
+            disk.read_exact_at(bytes, at)
+                .with_context(|| format!("Checking cleared blocks at {at}"))?;
             ensure!(
                 bytes.iter().all(|&byte| byte == 0),
                 "Could not clear old data at {at}"

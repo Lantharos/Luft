@@ -73,13 +73,13 @@ fn folder(path: &Path, spec: &Mount, backing: bool) -> Result<()> {
     if !path.try_exists()? {
         DirBuilder::new().mode(mode).recursive(true).create(path)?;
         if let Some(gid) = expected_gid {
-            chown(path, Some(0), Some(gid))?;
+            chown(path, None, Some(gid))?;
         }
         fs::set_permissions(path, Permissions::from_mode(mode))?;
     } else if backing && let Some(gid) = expected_gid {
         let info = path.symlink_metadata()?;
         if info.is_dir() && info.uid() == 0 && (info.gid() != gid || info.mode() & 0o7777 != mode) {
-            chown(path, Some(0), Some(gid))?;
+            chown(path, None, Some(gid))?;
             fs::set_permissions(path, Permissions::from_mode(mode))?;
         }
     }
@@ -149,7 +149,7 @@ fn ensure_children(spec: &Mount) -> Result<()> {
         }
         DirBuilder::new().mode(mode).create(&path)?;
         if let Some(gid) = expected_gid {
-            chown(&path, Some(0), Some(gid))?;
+            chown(&path, None, Some(gid))?;
         }
         fs::set_permissions(&path, Permissions::from_mode(mode))?;
         if enforcing {

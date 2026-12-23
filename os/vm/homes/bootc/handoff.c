@@ -1,12 +1,18 @@
 #include <fcntl.h>
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 #include <xf86drm.h>
 #include <xf86drmMode.h>
+
+struct display {
+    uint32_t id, previous;
+    uint64_t last;
+    unsigned frames, changes, inactive, gaps, late;
+};
 
 static int64_t milliseconds(void) {
     struct timespec now;
@@ -14,49 +20,71 @@ static int64_t milliseconds(void) {
     return now.tv_sec * 1000 + now.tv_nsec / 1000000;
 }
 
-static int measure(int fd, unsigned index, uint32_t id, int seconds) {
-    unsigned frames = 0, changes = 0, blank = 0, missed = 0;
-    uint32_t previous = 0, last = 0, first_gap = 0, after_gap = 0;
-    int64_t start = milliseconds();
-    while (milliseconds() - start < seconds * 1000) {
-        drmVBlank event = {.request = {
-            .type = DRM_VBLANK_RELATIVE | (index << DRM_VBLANK_HIGH_CRTC_SHIFT),
-            .sequence = 1,
-        }};
-        if (drmWaitVBlank(fd, &event)) {
-            perror("drmWaitVBlank");
-            return EXIT_FAILURE;
-        }
-        drmModeCrtc *current = drmModeGetCrtc(fd, id);
-        if (!current) {
-            perror("drmModeGetCrtc");
-            return EXIT_FAILURE;
-        }
-        uint32_t sequence = event.reply.sequence;
-        if (frames && sequence != last + 1) {
-            if (!missed) {
-                first_gap = last;
-                after_gap = sequence;
-            }
-            missed++;
-        }
-        if (!current->mode_valid || !current->buffer_id || !current->width || !current->height) {
-            if (!blank)
-                fprintf(stderr, "CRTC %u inactive at refresh %u\n", id, sequence);
-            blank++;
-        }
-        if (frames && current->buffer_id != previous)
-            changes++;
-        previous = current->buffer_id;
-        last = sequence;
-        frames++;
-        drmModeFreeCrtc(current);
+static int queue(int fd, struct display *display) {
+    uint32_t flags = display->frames ? 0 : DRM_CRTC_SEQUENCE_RELATIVE;
+    return drmCrtcQueueSequence(fd, display->id, flags, display->last + 1, NULL, display->id);
+}
+
+static int sample(int fd, struct display *display, uint64_t sequence, int finished) {
+    if (display->frames && sequence != display->last + 1) {
+        if (!display->gaps)
+            fprintf(stderr, "CRTC %u first sequence gap from %" PRIu64 " to %" PRIu64 "\n",
+                    display->id, display->last, sequence);
+        display->gaps++;
     }
-    if (missed)
-        fprintf(stderr, "CRTC %u first sequence gap from %u to %u\n", id, first_gap, after_gap);
-    printf("CRTC %u: %u refreshes, %u framebuffer changes, %u inactive, %u sequence gaps\n",
-           id, frames, changes, blank, missed);
-    return changes && !blank && !missed ? EXIT_SUCCESS : EXIT_FAILURE;
+    display->last = sequence;
+    display->frames++;
+    if (!finished && queue(fd, display))
+        return -1;
+    struct drm_mode_crtc current = {.crtc_id = display->id};
+    if (drmIoctl(fd, DRM_IOCTL_MODE_GETCRTC, &current))
+        return -1;
+    uint64_t observed, timestamp;
+    if (drmCrtcGetSequence(fd, display->id, &observed, &timestamp))
+        return -1;
+    if (observed != sequence)
+        display->late++;
+    if (!current.mode_valid || !current.fb_id || !current.mode.hdisplay || !current.mode.vdisplay)
+        display->inactive++;
+    if (display->frames > 1 && current.fb_id != display->previous)
+        display->changes++;
+    display->previous = current.fb_id;
+    return 0;
+}
+
+static int measure(int fd, struct display *displays, int count, int seconds) {
+    int64_t end = milliseconds() + seconds * 1000;
+    int pending = count;
+    while (pending) {
+        struct drm_event_crtc_sequence event;
+        if (read(fd, &event, sizeof(event)) != sizeof(event) ||
+            event.base.type != DRM_EVENT_CRTC_SEQUENCE || event.base.length != sizeof(event))
+            return EXIT_FAILURE;
+        for (int i = 0; i < count; i++) {
+            struct display *display = &displays[i];
+            if (display->id != event.user_data)
+                continue;
+            int finished = milliseconds() >= end;
+            if (sample(fd, display, event.sequence, finished)) {
+                perror("sampling display");
+                return EXIT_FAILURE;
+            }
+            if (finished)
+                pending--;
+            break;
+        }
+    }
+    int result = EXIT_SUCCESS;
+    for (int i = 0; i < count; i++) {
+        struct display *display = &displays[i];
+        printf("CRTC %u: %u refreshes, %u framebuffer changes, %u inactive, %u sequence gaps\n",
+               display->id, display->frames, display->changes, display->inactive, display->gaps);
+        if (display->late)
+            fprintf(stderr, "CRTC %u: %u late samples\n", display->id, display->late);
+        if (!display->changes || display->inactive || display->gaps || display->late)
+            result = EXIT_FAILURE;
+    }
+    return result;
 }
 
 int main(int argc, char **argv) {
@@ -66,47 +94,36 @@ int main(int argc, char **argv) {
     if (seconds < 1 || seconds > 120)
         return EXIT_FAILURE;
     int fd = open(argv[1], O_RDWR | O_CLOEXEC);
-    if (fd < 0) {
-        perror("opening display");
+    if (fd < 0)
         return EXIT_FAILURE;
-    }
     drmModeRes *resources = drmModeGetResources(fd);
-    if (!resources || !resources->count_crtcs) {
-        fprintf(stderr, "Missing virtual display\n");
+    if (!resources || !resources->count_crtcs)
         return EXIT_FAILURE;
-    }
-    int displays = 0;
-    int result = EXIT_SUCCESS;
-    for (int i = 0; i < resources->count_crtcs; i++) {
-        drmModeCrtc *crtc = drmModeGetCrtc(fd, resources->crtcs[i]);
-        if (!crtc) {
-            result = EXIT_FAILURE;
-            break;
-        }
-        int active = crtc->mode_valid && crtc->buffer_id;
-        drmModeFreeCrtc(crtc);
-        if (!active)
-            continue;
-        pid_t child = fork();
-        if (child < 0) {
-            result = EXIT_FAILURE;
-            break;
-        }
-        if (!child) {
-            alarm(seconds + 2);
-            return measure(fd, i, resources->crtcs[i], seconds);
-        }
-        displays++;
-    }
-    drmModeFreeResources(resources);
-    close(fd);
-    printf("Measuring %d active displays\n", displays);
+    struct display *displays = calloc(resources->count_crtcs, sizeof(*displays));
     if (!displays)
         return EXIT_FAILURE;
-    for (int i = 0; i < displays; i++) {
-        int status;
-        if (wait(&status) < 0 || !WIFEXITED(status) || WEXITSTATUS(status) != EXIT_SUCCESS)
-            result = EXIT_FAILURE;
+    int count = 0;
+    for (int i = 0; i < resources->count_crtcs; i++) {
+        drmModeCrtc *crtc = drmModeGetCrtc(fd, resources->crtcs[i]);
+        if (!crtc)
+            return EXIT_FAILURE;
+        if (crtc->mode_valid && crtc->buffer_id)
+            displays[count++].id = crtc->crtc_id;
+        drmModeFreeCrtc(crtc);
     }
+    drmModeFreeResources(resources);
+    if (!count)
+        return EXIT_FAILURE;
+    printf("Measuring %d active displays\n", count);
+    for (int i = 0; i < count; i++) {
+        if (queue(fd, &displays[i])) {
+            perror("queueing first refresh");
+            return EXIT_FAILURE;
+        }
+    }
+    alarm(seconds + 2);
+    int result = measure(fd, displays, count, seconds);
+    free(displays);
+    close(fd);
     return result;
 }

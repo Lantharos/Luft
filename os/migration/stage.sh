@@ -12,6 +12,7 @@ size=$2
 archive=$(realpath -e "$3")
 digest=$4
 target=$5
+stager=$6
 [[ $size =~ ^[1-9][0-9]{3,6}$ && $digest =~ ^[0-9a-f]{64}$ ]]
 [[ $target == ghcr.io/lantharos/luft:* && $archive != *:* ]]
 [[ -f "$archive" && $(stat -c %u "$archive") == 0 ]]
@@ -55,7 +56,7 @@ uuid=$(blkid -s UUID -o value "${disk}p2")
 bootc install to-filesystem --composefs-backend --skip-fetch-check --skip-finalize \
     --source-imgref="oci-archive:$archive" --target-imgref="$target" \
     --root-mount-spec="UUID=$uuid" "$root"
-"$6" accounts "$state" "$root"
+"$stager" accounts "$state" "$root"
 umount "$root"
 p1_start=$(<"/sys/class/block/${disk##*/}p1/start")
 p2_start=$(<"/sys/class/block/${disk##*/}p2/start")
@@ -67,7 +68,7 @@ losetup -d "$disk"
 disk=""
 extract() {
     local start=$1 output=$2 expected=$3
-    "$6" reflink "$image" $((start * 512)) "$expected" "$work/$output"
+    "$stager" reflink "$image" $((start * 512)) "$expected" "$work/$output"
     [[ $(stat -c %s "$work/$output") == "$expected" ]]
     sync "$work/$output"
 }

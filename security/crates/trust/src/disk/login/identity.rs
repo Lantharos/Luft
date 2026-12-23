@@ -9,6 +9,7 @@ use sha2::{Digest, Sha256};
 
 use super::{Account, PRIVATE, home, private_dir};
 use crate::paths;
+use crate::system::host::uuid;
 
 const NOBODY: u32 = 65534;
 
@@ -36,36 +37,31 @@ fn shadow_digest(shadow: &str, name: &str) -> Result<[u8; 32]> {
     Ok(digest.into())
 }
 
+fn collect_accounts(directory: &Path, allowed: &mut HashSet<(String, u32)>) -> Result<()> {
+    private_dir(directory)?;
+    for entry in fs::read_dir(directory)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let Some(id) = name.to_str().filter(|id| uuid::is_uuid(id)) else {
+            continue;
+        };
+        ensure!(entry.file_type()?.is_file(), "Invalid account record");
+        let saved: Identity = serde_json::from_slice(&fs::read(entry.path())?)?;
+        ensure!(saved.account.id == id, "Mismatched account identifier");
+        allowed.insert((saved.account.user, saved.account.uid));
+    }
+    Ok(())
+}
+
 fn allowed_accounts() -> Result<HashSet<(String, u32)>> {
     let mut allowed = HashSet::new();
+    collect_accounts(Path::new(PRIVATE), &mut allowed)?;
     if let Some(pending) = super::provision::pending_owner()? {
         allowed.insert((pending.user, pending.uid));
     }
-    for entry in fs::read_dir(PRIVATE)? {
-        let entry = entry?;
-        let name = entry.file_name();
-        let Some(name) = name.to_str() else {
-            continue;
-        };
-        if !name.starts_with('.') {
-            let saved: Identity = serde_json::from_slice(&fs::read(entry.path())?)?;
-            allowed.insert((saved.account.user, saved.account.uid));
-        }
-    }
     let retired = Path::new(home::STATE).join("retired");
     if retired.try_exists()? {
-        private_dir(&retired)?;
-        for entry in fs::read_dir(&retired)? {
-            let entry = entry?;
-            let name = entry.file_name();
-            let Some(name) = name.to_str() else {
-                continue;
-            };
-            if !name.starts_with('.') && !name.ends_with(".home") {
-                let saved: Identity = serde_json::from_slice(&fs::read(entry.path())?)?;
-                allowed.insert((saved.account.user, saved.account.uid));
-            }
-        }
+        collect_accounts(&retired, &mut allowed)?;
     }
     Ok(allowed)
 }
@@ -164,10 +160,14 @@ impl Account {
     }
 
     pub(super) fn verify(&self) -> Result<()> {
-        private_dir(Path::new(PRIVATE))?;
+        self.verify_enrollment(&[])
+    }
+
+    pub(super) fn verify_enrollment(&self, importing: &[(String, u32)]) -> Result<()> {
+        let mut allowed = allowed_accounts()?;
+        allowed.extend(importing.iter().cloned());
         let saved: Identity =
             serde_json::from_slice(&fs::read(Path::new(PRIVATE).join(&self.id))?)?;
-        let allowed = allowed_accounts()?;
         let mut current = self.inspect(Some(&allowed))?;
         if self.changing().try_exists()? {
             current.shadow = saved.shadow;

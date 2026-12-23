@@ -111,6 +111,7 @@ impl Plan {
         access: &account::Access,
         recovery: &Secret,
         password: &account::DiskKeys,
+        importing: &[(String, u32)],
     ) -> Result<()> {
         let images = Path::new(home::STATE).join("homes");
         registration::directory(&images)?;
@@ -146,7 +147,16 @@ impl Plan {
             owner.trusted_startup,
             None,
             None,
-            |_| registration::register_locked(&owner.user, id, self.import, recovery, password),
+            |_| {
+                registration::register_locked(
+                    &owner.user,
+                    id,
+                    self.import,
+                    recovery,
+                    password,
+                    importing,
+                )
+            },
         )?;
         home::lock_home(id)
     }
@@ -159,6 +169,26 @@ pub fn provision(
     previous: Option<&Secret>,
     recovery: &Secret,
     password: Option<&Secret>,
+) -> Result<String> {
+    enroll(
+        user,
+        size_mib,
+        authorization,
+        previous,
+        recovery,
+        password,
+        &[],
+    )
+}
+
+pub(super) fn enroll(
+    user: &str,
+    size_mib: u64,
+    authorization: Option<(&str, &Secret)>,
+    previous: Option<&Secret>,
+    recovery: &Secret,
+    password: Option<&Secret>,
+    importing: &[(String, u32)],
 ) -> Result<String> {
     let _lock = layout::claim()?;
     let import = password.is_none();
@@ -284,7 +314,7 @@ pub fn provision(
         };
         if published {
             ensure!(Account::read(uid)? == plan.owner, "Account changed");
-            plan.owner.verify()?;
+            plan.owner.verify_enrollment(importing)?;
             account::verify_registration(
                 &plan.owner.image(),
                 &plan.owner.id,
@@ -296,7 +326,7 @@ pub fn provision(
             }
             home::lock_home(&plan.owner.id)?;
         } else {
-            plan.finish(&partition, &access, &recovery, &password)?;
+            plan.finish(&partition, &access, &recovery, &password, importing)?;
         }
         plan.owner
             .finish_recovery(&partition, &metadata, &recovery)?;

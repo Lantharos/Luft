@@ -128,6 +128,7 @@ pub(super) fn register_locked(
     import: bool,
     home_key: &Secret,
     password: &account::DiskKeys,
+    importing: &[(String, u32)],
 ) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let (uid, gid) = local(user)?;
@@ -194,7 +195,7 @@ pub(super) fn register_locked(
     }
     super::devices::prepare(root, &account, password, &keys::recovery_key(home_key)?)?;
     if private.try_exists()? {
-        account.verify()?;
+        account.verify_enrollment(importing)?;
         if import && old.try_exists()? {
             account.check_owner(&old)?;
             copy::verify::tree(&old, &root.join("home"))?;
@@ -205,7 +206,7 @@ pub(super) fn register_locked(
         paths::write_private(&private, &account.identity()?)?;
         sync(Path::new(PRIVATE))?;
     }
-    account.verify()?;
+    account.verify_enrollment(importing)?;
     account.check_owner(&root.join("home"))?;
     if import {
         if old.try_exists()? {

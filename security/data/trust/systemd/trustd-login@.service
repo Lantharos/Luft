@@ -8,6 +8,7 @@ StandardOutput=socket
 StandardError=journal
 RuntimeMaxSec=3min
 UMask=0077
+SupplementaryGroups=lp
 LimitCORE=0
 NoNewPrivileges=yes
 RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG

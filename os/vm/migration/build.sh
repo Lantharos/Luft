@@ -32,7 +32,8 @@ else
     echo 'root:x:0:0:root:/root:/bin/bash' > "$root/etc/passwd"
     echo 'owner:x:1000:1000:Owner:/var/home/owner:/bin/bash' >> "$root/etc/passwd"
     hash=$(echo owner-password | openssl passwd -6 -stdin)
-    echo "owner:$hash:20000:0:99999:7:::" > "$root/etc/shadow"
+    echo 'root:!:::::::' > "$root/etc/shadow"
+    echo "owner:$hash:20000:0:99999:7:::" >> "$root/etc/shadow"
     cp target/release/luft-stage "$root/bin/"
     hash=$(echo guest-original | openssl passwd -6 -stdin)
     echo "guest:$hash:20000:0:99999:7:::" >> "$root/etc/shadow"

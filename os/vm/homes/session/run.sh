@@ -134,21 +134,29 @@ if [[ ${GRAPHICAL:-0} == 1 ]]; then
         [[ ${TRUSTED:-0} == 1 && -z ${DRIVES:-} ]]
         export APPEND="$APPEND luft.recover"
     fi
-    export APPEND="$APPEND luft.monument vt.global_cursor_default=0 fbcon=vc:0-5" GPU=venus MEMORY=6144 XRES=1280 YRES=800
+    export APPEND="$APPEND luft.monument systemd.mask=getty@tty1.service vt.global_cursor_default=0 fbcon=vc:0-5" GPU=venus MEMORY=6144 XRES=1280 YRES=800
     cc -O2 os/vm/guest/readback.c -lvulkan -o "$work/readback"
     for fifo in "$work"/display.{in,out}; do
         [[ -p "$fifo" ]] || mkfifo -m600 "$fifo"
     done
-    monitors=()
-    if [[ ${DUAL:-0} == 1 ]]; then
-        APPEND+=" video=Virtual-2:1280x800@60e"
-        monitors=(-global virtio-vga-gl.max_outputs=2)
-    fi
-    os/vm/qemu.sh -no-reboot "${monitors[@]}" \
+    case ${DUAL:-0} in
+        1)
+            APPEND+=" video=Virtual-2:1280x800@60e"
+            export GPU_OUTPUTS='[{"name":"Primary"},{"name":"Secondary"}]'
+            ;;
+        1080p)
+            export GPU_OUTPUTS='[{"name":"Primary"},{"name":"Secondary","xres":1920,"yres":1080}]'
+            ;;
+    esac
+    os/vm/qemu.sh -no-reboot \
         -fw_cfg "name=opt/luft/scanout,file=$PWD/os/vm/guest/scanout.py" \
         -fw_cfg "name=opt/luft/readback,file=$work/readback" \
         -device virtio-serial -chardev "pipe,id=display,path=$work/display" \
         -device virtserialport,chardev=display,name=luft.display
+    grep -aF 'Graphical check finished' "$work/serial.log"
+    if [[ -n ${GPU_OUTPUTS:-} ]] && grep -aq 'Measuring .* active displays' "$work/serial.log"; then
+        grep -aF 'Measuring 2 active displays' "$work/serial.log"
+    fi
     exit
 fi
 if [[ ${SMART_CARD:-0} == 1 ]]; then

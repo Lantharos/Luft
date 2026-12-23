@@ -78,6 +78,10 @@
 	"wifi": "network-wireless-signal-excellent",
 	"wifi-low": "network-wireless-signal-ok",
 	"wifi-zero": "network-wireless-signal-weak",
+	"window-close": "window-close",
+	"window-maximize": "window-maximize",
+	"window-minimize": "window-minimize",
+	"window-restore": "window-restore",
 	"wrench": "wrench",
 	"x": "x",
 	"zap": "zap"

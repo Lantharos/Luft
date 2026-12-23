@@ -2,6 +2,7 @@
 
 ui-window-minimize = Minimize
 ui-window-maximize = Maximize
+ui-window-restore = Restore
 # Closes the window
 ui-window-close = Close
 

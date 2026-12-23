@@ -5,15 +5,29 @@
 		width: 28px;
 		place-items: center;
 		border-radius: var(--radius-pill);
-		color: var(--text-muted);
+	}
+
+	.window-control svg {
+		box-sizing: border-box;
+		width: 20px;
+		height: 20px;
+		padding: 2px;
+		border-radius: inherit;
+		background: light-dark(#0000001c, #ffffff1c);
+		color: light-dark(#424242, #bdbdbd);
 		transition-property: background-color, color;
 		transition-duration: var(--motion-tap);
 		transition-timing-function: var(--ease-decelerate);
 	}
 
-	.window-control:hover {
-		background: var(--surface-hover);
-		color: var(--text);
+	.window-control:enabled:hover svg {
+		background: light-dark(#00000030, #ffffff30);
+		color: light-dark(#222222, #dddddd);
+	}
+
+	.window-control[data-action='close']:enabled:hover svg {
+		background: #fa726b;
+		color: #221716;
 	}
 
 	.button,

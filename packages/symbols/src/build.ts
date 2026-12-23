@@ -54,8 +54,8 @@ async function names(dir: string) {
 export const aliases = () => names(ALIASES);
 export const components = () => names(COMPONENTS);
 
-function component(shapes: Shape[]) {
-	const { ink, shade } = layers(shapes, false);
+function component(shapes: Shape[], grows: boolean) {
+	const { ink, shade } = layers(shapes, false, grows);
 	return `<script lang="ts">\n\timport Symbol from '../src/Symbol.svelte';\n\timport type { SymbolProps } from '../src/props.ts';\n\n\tlet props: SymbolProps = $props();\n</script>\n\n<Symbol {...props} ink="${ink}" shade="${shade}" />\n`;
 }
 
@@ -91,7 +91,7 @@ async function outputs() {
 		files.set(`theme/symbolic/${context}/${name}-symbolic.svg`, icon(shapes, false, !PADDED.has(name)));
 		if (MIRRORED.has(name)) files.set(`theme/symbolic/${context}/${name}-symbolic-rtl.svg`, icon(shapes, true));
 	}
-	for (const [name, target] of await components()) files.set(`icons/${name}.svelte`, component(drawingOf(drawn, name, target).shapes));
+	for (const [name, target] of await components()) files.set(`icons/${name}.svelte`, component(drawingOf(drawn, name, target).shapes, !PADDED.has(target)));
 	return files;
 }
 

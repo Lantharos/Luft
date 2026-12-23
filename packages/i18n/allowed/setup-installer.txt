@@ -1,6 +1,7 @@
 apps/system/setup/installer/src/config.rs	Couldn't parse {}
 apps/system/setup/installer/src/config.rs	Couldn't read {}
 apps/system/setup/installer/src/first_boot/window.rs	Couldn't read {BOOT_ID}
+apps/system/setup/installer/src/install/drive/layout.rs	Luft data
 apps/system/setup/installer/src/install/drive/layout.rs	Luft startup
 apps/system/setup/installer/src/meet/reclaim.rs	Couldn't remove {}
 apps/system/setup/installer/src/meet/reclaim.rs	Luft couldn't grow into the space Meet Luft used

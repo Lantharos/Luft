@@ -2,11 +2,13 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
+use luft_i18n::t;
 use luft_installer_contract::Encryption;
 use zeroize::Zeroizing;
 
 use super::account::{Account, ids};
 use super::deployment::{Deployment, bind};
+use crate::L10N;
 use crate::system::command::Tool;
 
 impl Deployment {
@@ -31,9 +33,12 @@ impl Deployment {
             .parse::<u64>()?;
         let size_mib = (size >> 20)
             .checked_sub(4096)
-            .context("Insufficient data space")?;
+            .with_context(|| t!(L10N, "installer-data-space"))?;
         let phrase = encryption.recovery_key.as_str();
-        ensure!(!phrase.contains(['\n', '\r']), "Invalid recovery key");
+        ensure!(
+            !phrase.contains(['\n', '\r']),
+            t!(L10N, "installer-recovery-key-invalid")
+        );
         fs::create_dir_all(self.var("home"))?;
         fs::create_dir_all(self.var("lib"))?;
         account.register(self)?;
@@ -65,7 +70,9 @@ impl Deployment {
             self.var("lib/luft-accounts"),
         ])?;
         let ids = ids(&self.etc(""), &account.name)?;
-        let (uid, _) = ids.split_once(':').context("Missing account UID")?;
+        let (uid, _) = ids
+            .split_once(':')
+            .with_context(|| t!(L10N, "installer-account-not-saved"))?;
         self.storage("login", &account.name, format!("{password}\n"))
             .run()?;
         self.private_home = Some(uid.to_owned());

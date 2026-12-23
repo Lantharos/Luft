@@ -260,8 +260,11 @@ fn first_account(
                 .protection
                 .as_ref()
                 .and_then(Protection::of_owner)
-                .context("Missing recovery key")?;
-            let state = mounted.state.as_deref().context("Missing data partition")?;
+                .with_context(|| t!(L10N, "installer-recovery-key-missing"))?;
+            let state = mounted
+                .state
+                .as_deref()
+                .with_context(|| t!(L10N, "installer-no-data"))?;
             deployment.create_private(mounted.root(), state, &account, encryption)?;
             if let Some(windows) = &job.windows
                 && let Err(error) = windows.bring_bluetooth(deployment)

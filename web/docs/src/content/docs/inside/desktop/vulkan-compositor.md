@@ -263,9 +263,11 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 
 A crash report names a part as `roof-` and its name, such as `roof-shell`.
 
+The emoji picker uses the first directory in `XDG_DATA_DIRS` that contains `luft/characters.json`. It reads translated names from `luft/emoji-annotations` in the same directory. A nested session can use a separate catalog by putting its data directory first in the search path.
+
 ### Opening panels
 
-Desktop context menus open below and to the right of the pointer. Kestrel flips each direction independently if the menu would cross a screen edge. Roof uses a one-pixel overlay at the click to keep the menu above windows.
+Desktop context menus open below and to the right of the pointer. Kestrel flips each direction independently if the menu would cross a screen edge. Roof uses a one-pixel overlay at the click to keep the menu above windows. Checkmarks appear on the right, so toggling desktop icons leaves the labels aligned.
 
 Taskbar panels open from the edge of the bar, level with the click. Adler uses the position Kestrel gives the popup to keep the drop aligned when the panel has to slide sideways. With reduced motion the panel opens at its final size.
 

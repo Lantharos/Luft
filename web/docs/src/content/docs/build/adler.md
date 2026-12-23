@@ -84,6 +84,8 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 
 A finger on a touchscreen clicks and drags like the pointer.
 
+Use `onDrag.cancel` to discard a preview when another surface takes the pointer before release. If you omit `cancel`, Adler calls `end` with zero velocity when the drag is interrupted.
+
 ## Windows and surfaces
 
 An app can be one of three things:

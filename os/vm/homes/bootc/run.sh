@@ -69,6 +69,10 @@ export LUFT_VM="$work" INITRD="$scratch/initrd" HEADLESS=1 NETWORK=0 TPM=0 MEMOR
 export DISK_CACHE=none DISK="$scratch/helper.qcow2" DRIVES="$media/$id.oci:ro $work/install.qcow2"
 export APPEND="console=ttyS0 panic=1 quiet luft.bootc-vm selinux=0 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.journald.forward_to_console=1"
 if [[ -n ${MIGRATION_UKI:-} || ${OFFLINE:-0} == 1 ]]; then APPEND+=" luft.stage-conversion"; fi
+if [[ ${PLAINTEXT:-0} == 1 ]]; then
+    [[ ${OFFLINE:-0} == 1 ]]
+    APPEND+=" luft.plain"
+fi
 if [[ ${TRUSTED:-0} == 1 ]]; then APPEND+=" luft.prepare-trusted"; fi
 base="$media/$id.base"
 if [[ ! -e "$base" ]]; then

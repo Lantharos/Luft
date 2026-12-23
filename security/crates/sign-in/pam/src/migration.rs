@@ -30,7 +30,7 @@ fn exchange(request: Migration) -> io::Result<Preparation> {
     wire::read(&mut socket).map_err(io::Error::other)
 }
 
-fn enroll(handle: &Handle, user: &str) -> Option<Preparation> {
+fn enroll(handle: &Handle, user: &str, confirmed: &mut Option<Secret>) -> Option<Preparation> {
     let state = exchange(Migration::Check(user.to_owned())).ok()?;
     if !matches!(state, Preparation::Personal) {
         return Some(state);
@@ -49,6 +49,7 @@ fn enroll(handle: &Handle, user: &str) -> Option<Preparation> {
         if let luft_recovery_key::Reading::Key(typed) = luft_recovery_key::read(&answer)
             && Zeroizing::new(typed) == words
         {
+            *confirmed = Some(Secret::new(words.to_vec()));
             return exchange(Migration::Enroll(
                 user.to_owned(),
                 Sha256::digest(&*words).into(),
@@ -69,10 +70,17 @@ fn gate(handle: &Handle) -> c_int {
     let Some(name) = handle.user().and_then(|name| CString::new(name).ok()) else {
         return PAM_SERVICE_ERR;
     };
-    let Some(state) = name.to_str().ok().and_then(|user| enroll(handle, user)) else {
+    let Ok(user) = name.to_str() else {
+        return PAM_SERVICE_ERR;
+    };
+    let mut confirmed = None;
+    let Some(state) = enroll(handle, user, &mut confirmed) else {
         return PAM_CONV_ERR;
     };
-    if !matches!(state, Preparation::Waiting | Preparation::Enrolled) {
+    if !matches!(
+        state,
+        Preparation::Waiting | Preparation::Enrolled | Preparation::Unencrypted
+    ) {
         handle.ask("luft-migration:failed", true);
         return PAM_SERVICE_ERR;
     }
@@ -85,21 +93,39 @@ fn gate(handle: &Handle) -> c_int {
         handle.ask("luft-migration:admin", true);
         return PAM_AUTH_ERR;
     }
-    if handle.ask("luft-migration:prepare", true).as_deref() != Some(b"continue") {
+    let plain = matches!(state, Preparation::Unencrypted);
+    let (screen, prompt, retry) = if plain {
+        (
+            "luft-migration:encrypt",
+            "Your personal recovery key: ",
+            "Check personal recovery key: ",
+        )
+    } else {
+        confirmed = None;
+        (
+            "luft-migration:prepare",
+            "Disk recovery key: ",
+            "Check the disk recovery key: ",
+        )
+    };
+    if handle.ask(screen, true).as_deref() != Some(b"continue") {
         return PAM_CONV_ERR;
     }
-    let mut question = "Disk recovery key: ";
+    let mut question = prompt;
     for _ in 0..5 {
-        let Some(key) = handle.ask(question, false) else {
+        let Some(key) = confirmed
+            .take()
+            .or_else(|| handle.ask(question, false).map(Secret::new))
+        else {
             return PAM_CONV_ERR;
         };
-        let issue = match exchange(Migration::Prepare(Secret::new(key))) {
+        let issue = match exchange(Migration::Prepare(user.to_owned(), key)) {
             Ok(Preparation::Ready) => {
                 handle.ask("luft-migration:restart", true);
                 return PAM_AUTH_ERR;
             }
             Ok(Preparation::WrongKey) => {
-                question = "Check the disk recovery key: ";
+                question = retry;
                 continue;
             }
             Ok(Preparation::Power) => "luft-migration:power",
@@ -108,7 +134,7 @@ fn gate(handle: &Handle) -> c_int {
         if handle.ask(issue, true).as_deref() != Some(b"retry") {
             return PAM_CONV_ERR;
         }
-        question = "Disk recovery key: ";
+        question = prompt;
     }
     PAM_AUTH_ERR
 }

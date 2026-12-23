@@ -20,11 +20,11 @@ const POLICY: &str = include_str!("../../../../image/files/etc/containers/policy
 const STAGE: &str = include_str!("../../../stage.sh");
 
 #[derive(Parser)]
-#[command(about = "Prepare the signed public system on encrypted storage")]
+#[command(about = "Prepare the signed public system on local storage")]
 enum Stage {
     /// Download and stage a verified system
     Prepare(Args),
-    /// Require the transition before an existing encrypted installation can sign in
+    /// Require the transition before an existing installation can sign in
     Gate,
     /// Authenticate and stage the running nightly from the login screen
     SignIn,
@@ -41,7 +41,7 @@ enum Stage {
 
 #[derive(clap::Args)]
 struct Args {
-    /// Root of the existing encrypted system file system
+    /// Root of the existing system file system
     mount: PathBuf,
     /// Update channel and hardware variant to keep after migration
     #[arg(long)]
@@ -125,8 +125,10 @@ fn check_mount(mount: &Path) -> Result<()> {
         .args(["-ndro", "TYPE", source])
         .output()?;
     ensure!(
-        volume.status.success() && kind.status.success() && kind.stdout == b"crypt\n",
-        "Staging requires encrypted storage"
+        volume.status.success()
+            && kind.status.success()
+            && matches!(kind.stdout.as_slice(), b"crypt\n" | b"part\n"),
+        "Expected a local system partition"
     );
     for name in [
         "public.img",

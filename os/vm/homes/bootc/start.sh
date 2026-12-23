@@ -5,7 +5,7 @@ work=${LUFT_VM:-"${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/sign-in-bootc"}
 work=$(realpath "$work")
 [[ -s "$work/queued-keys" && -f "$work/install.qcow2" ]]
 unset SECOND ISO SHARE BIOS KERNEL INITRD DRIVES SERIAL DISK_BUS APPEND
-export MEMORY=6144 XRES=1280 YRES=800 TPM=${TPM:-0} TIMEOUT=900
+export MEMORY=6144 XRES=1280 YRES=800 TPM=${TPM:-0} TIMEOUT=${TIMEOUT:-900}
 if [[ -n ${LUFT_VM_UPDATE_ARCHIVE:-} ]]; then
     [[ -s "$LUFT_VM_UPDATE_ARCHIVE" ]]
     export DRIVES="$LUFT_VM_UPDATE_ARCHIVE:ro" MEMORY=10240

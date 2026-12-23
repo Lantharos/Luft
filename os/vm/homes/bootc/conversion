@@ -2,14 +2,18 @@ previous='legal winner thank year wave sausage worth useful legal winner thank y
 prepare_conversion() {
     printf 'label: gpt\nsize=1G,type=uefi\nsize=28G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\n' | sfdisk /dev/vdc
     udevadm wait --timeout=30 /dev/vdc1 /dev/vdc2
-    printf %s "$previous" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vdc2
-    echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vdc2
-    printf %s startup-passphrase >/run/startup-key
-    printf %s "$previous" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vdc2 /run/startup-key
-    printf %s "$previous" | cryptsetup open /dev/vdc2 old --key-file -
-    mkfs.btrfs -q /dev/mapper/old
+    local source=/dev/vdc2
+    if ! grep -qw luft.plain /proc/cmdline; then
+        printf %s "$previous" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vdc2
+        echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vdc2
+        printf %s startup-passphrase >/run/startup-key
+        printf %s "$previous" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vdc2 /run/startup-key
+        printf %s "$previous" | cryptsetup open /dev/vdc2 old --key-file -
+        source=/dev/mapper/old
+    fi
+    mkfs.btrfs -q "$source"
     mkdir -p /data
-    mount /dev/mapper/old /data
+    mount "$source" /data
     dd if=/dev/urandom of=/data/content bs=1M count=64 status=none
     useradd -M -d /var/home/owner -u 1000 -G wheel owner
     echo owner:owner-password | chpasswd --crypt-method YESCRYPT
@@ -32,7 +36,7 @@ prepare_conversion() {
 finish_conversion() {
     local folder=/data/state/os/default/var/home/owner
     mkdir -p "$folder"
-    echo "From the encrypted installation" >"$folder/document"
+    echo "From the previous installation" >"$folder/document"
     chown -R 1000:1000 "$folder"
     chmod 700 "$folder"
     setfiles -F -r /data/state/os/default /etc/selinux/targeted/contexts/files/file_contexts "$folder"
@@ -44,9 +48,13 @@ finish_conversion() {
         printf %s "$home" | python3 -c 'import hashlib, json, sys; print(json.dumps({"owner":list(hashlib.sha256(sys.stdin.buffer.read()).digest())}))' >/run/enrollment
         enrollment=(--enroll /run/enrollment)
     fi
+    if grep -qw luft.plain /proc/cmdline; then
+        enrollment+=(--encrypt owner)
+        previous=$home
+    fi
     echo "$previous" | /luft-migration --boot /dev/vdc1 authorize /dev/vdc2 /data/public.img "${enrollment[@]}"
     umount /data
-    cryptsetup close old
+    if [[ -b /dev/mapper/old ]]; then cryptsetup close old; fi
     sync
     echo "Prepared firmware disk"
 }

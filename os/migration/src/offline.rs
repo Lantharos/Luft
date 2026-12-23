@@ -16,12 +16,15 @@ const JOURNAL: &str = "luft-relocation";
 
 #[derive(clap::Subcommand)]
 pub enum Action {
-    /// Authenticate the encrypted disk and save the staged deployment request on EFI
+    /// Authenticate the installation and save the staged deployment request on EFI
     Authorize {
         partition: PathBuf,
         image: PathBuf,
         #[arg(long)]
         enroll: Option<PathBuf>,
+        /// Encrypt a dedicated Btrfs installation using this administrator's confirmed key
+        #[arg(long, requires = "enroll")]
+        encrypt: Option<String>,
     },
     /// Start or resume the authorized move on this disk
     Begin { partition: PathBuf },
@@ -129,7 +132,8 @@ fn authorize(
     device: &Path,
     image: &Path,
     enroll: Option<&Path>,
-    recovery: &[u8],
+    admin: Option<&str>,
+    credential: &[u8],
 ) -> Result<()> {
     let mut input = File::options()
         .read(true)
@@ -146,25 +150,57 @@ fn authorize(
             && shift.is_multiple_of(1 << 20),
         "Expected a private staged deployment"
     );
-    let output = Command::new("/usr/bin/cryptsetup")
-        .arg("luksUUID")
-        .arg(device)
-        .output()?;
-    ensure!(
-        output.status.success(),
-        "Cannot read the encrypted system UUID"
-    );
-    let uuid = Uuid::parse_str(std::str::from_utf8(&output.stdout)?.trim())?;
+    if enroll.is_some() {
+        let stats = rustix::fs::fstatvfs(&input)?;
+        let header = if admin.is_some() {
+            luft_meet::resize::LUKS_HEADER_ROOM
+        } else {
+            0
+        };
+        ensure!(
+            stats.f_frsize * stats.f_bavail > shift + header,
+            "Free more space before migration"
+        );
+    }
     let partition = Partition::read(device)?;
     ensure!(boot.parent == partition.parent, "Different system disk");
     let sector = number(&boot.parent, "queue/logical_block_size")? as usize;
-    let state = Uuid::parse_str(fs::read_to_string("/proc/sys/kernel/random/uuid")?.trim())?;
-    let mut verify = Command::new("/usr/bin/trustctl");
-    verify
-        .args(["encryption", "verify-relocation"])
-        .arg(device)
-        .arg(uuid.to_string());
-    execute(verify, recovery)?;
+    let random_uuid = || -> Result<Uuid> {
+        Ok(Uuid::parse_str(
+            fs::read_to_string("/proc/sys/kernel/random/uuid")?.trim(),
+        )?)
+    };
+    let state = random_uuid()?;
+    let temporary;
+    let (uuid, recovery) = if let Some(user) = admin {
+        let output = Command::new("/usr/bin/blkid")
+            .args(["-p", "-s", "TYPE", "-o", "value"])
+            .arg(device)
+            .output()?;
+        ensure!(
+            output.status.success() && output.stdout == b"btrfs\n",
+            "Expected unencrypted Btrfs"
+        );
+        temporary = super::startup::temporary(user, credential)?;
+        (random_uuid()?, temporary.as_slice())
+    } else {
+        let output = Command::new("/usr/bin/cryptsetup")
+            .arg("luksUUID")
+            .arg(device)
+            .output()?;
+        ensure!(
+            output.status.success(),
+            "Cannot read the encrypted system UUID"
+        );
+        let uuid = Uuid::parse_str(std::str::from_utf8(&output.stdout)?.trim())?;
+        let mut verify = Command::new("/usr/bin/trustctl");
+        verify
+            .args(["encryption", "verify-relocation"])
+            .arg(device)
+            .arg(uuid.to_string());
+        execute(verify, credential)?;
+        (uuid, credential)
+    };
     let mut hash = Sha256::new();
     let mut buffer = vec![0; 1024 * 1024];
     let mut remaining = shift;
@@ -179,6 +215,7 @@ fn authorize(
     plan.layout.check_boot(boot)?;
     let mut request = uuid.as_bytes().to_vec();
     request.extend_from_slice(&plan.prefix);
+    request.push(u8::from(admin.is_some()));
     let tag = super::request_mac(recovery, &request)?
         .finalize()
         .into_bytes();
@@ -198,7 +235,13 @@ fn authorize(
             "Cannot verify the migration request"
         );
         if let Some(path) = enroll {
-            super::startup::queue(journal, &request, path, recovery)?;
+            super::startup::queue(
+                journal,
+                &request,
+                path,
+                recovery,
+                admin.map(|user| (user, credential)),
+            )?;
         }
         Ok(())
     })
@@ -232,6 +275,8 @@ fn prepare(boot: &Partition, device: &Path, recovery: &[u8], journal: &Path) -> 
     super::request_mac(recovery, payload)?
         .verify_slice(tag)
         .map_err(|_| anyhow::anyhow!("Recovery key or relocation request does not match"))?;
+    let (&encrypt, payload) = payload.split_last().context("Missing storage mode")?;
+    ensure!(encrypt <= 1, "Invalid storage mode");
     let uuid = Uuid::from_slice(&payload[..16])?;
     let mut disk = boot.disk(false)?;
     let plan = Relocation::load(&mut disk, &payload[16..])?;
@@ -261,6 +306,9 @@ fn prepare(boot: &Partition, device: &Path, recovery: &[u8], journal: &Path) -> 
         .arg((plan.shift >> 20).to_string())
         .arg("--deployment-sha256")
         .arg(luft_meet::resize::deployment_sha256(&plan.deployment));
+    if encrypt == 1 {
+        command.arg("--encrypt");
+    }
     execute(command, recovery)?;
     let record = plan.prepare(&disk, recovery)?;
     file.write_all(&record)?;
@@ -311,8 +359,17 @@ pub(super) fn run(
             partition,
             image,
             enroll,
+            encrypt,
         } => {
-            return authorize(efi, &boot, partition, image, enroll.as_deref(), recovery);
+            return authorize(
+                efi,
+                &boot,
+                partition,
+                image,
+                enroll.as_deref(),
+                encrypt.as_deref(),
+                recovery,
+            );
         }
         Action::Begin { partition } => {
             if !mounted(efi, true, |journal| Ok(journal.try_exists()?))? {

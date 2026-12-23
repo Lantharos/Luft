@@ -21,15 +21,19 @@ if grep -qw luft.migration-gate /proc/cmdline; then
     id owner &>/dev/null || useradd -M -d /var/home/owner -u 1000 -G wheel owner
     id guest &>/dev/null || useradd -M -d /var/home/guest -u 1001 guest
     printf 'owner:owner-password\nguest:guest-password\n' | chpasswd
-    if grep -qw install /proc/cmdline; then
-        printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vda3
-        echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda3
-        printf %s startup-passphrase >/run/startup-key
-        printf %s "$recovery" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vda3 /run/startup-key
+    source=/dev/vda3
+    if ! grep -qw luft.plain /proc/cmdline; then
+        if grep -qw install /proc/cmdline; then
+            printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vda3
+            echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda3
+            printf %s startup-passphrase >/run/startup-key
+            printf %s "$recovery" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vda3 /run/startup-key
+        fi
+        printf %s "$recovery" | cryptsetup open /dev/vda3 old --key-file -
+        source=/dev/mapper/old
     fi
-    printf %s "$recovery" | cryptsetup open /dev/vda3 old --key-file -
-    if grep -qw install /proc/cmdline; then mkfs.btrfs -q /dev/mapper/old; fi
-    mount /dev/mapper/old /sysroot
+    if grep -qw install /proc/cmdline; then mkfs.btrfs -q "$source"; fi
+    mount "$source" /sysroot
     chcon --reference=/ /sysroot
     mkdir -p /sysroot/state/os/default/var/home/{owner,guest}
     mount -o remount,bind,ro /sysroot

@@ -6968,6 +6968,7 @@ dependencies = [
  "luft-recovery-key",
  "luft-sign-in-wire",
  "luft-variant",
+ "rustix",
  "serde",
  "serde_json",
  "sha2",

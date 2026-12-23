@@ -12,7 +12,9 @@ exec >/dev/console 2>&1
 trap 'echo "Login VM preparation failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
 for module in dm_crypt loop erofs overlay; do insmod "/$module.ko"; done
 if grep -qw install /proc/cmdline; then
-    printf 'label: gpt\nsize=64M,type=uefi\nsize=12G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\ntype=b23cae22-dcd5-4f2d-80ad-61e815236589\n' | sfdisk /dev/vda
+    kind=b23cae22-dcd5-4f2d-80ad-61e815236589
+    if grep -qw luft.plain /proc/cmdline; then kind=4f68bce3-e8cd-4db1-96e7-fbcaf984b709; fi
+    printf 'label: gpt\nsize=64M,type=uefi\nsize=12G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\ntype=%s\n' "$kind" | sfdisk /dev/vda
     mkfs.ext4 -q /dev/vda2
     mount /dev/vda2 /target
     tar -xpf /dev/vdb -C /target

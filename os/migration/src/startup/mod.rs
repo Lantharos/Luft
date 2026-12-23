@@ -13,8 +13,8 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 use crate::offline::{Action, Partition, mounted};
-pub(crate) use ticket::queue;
 use ticket::{Phase, Ticket};
+pub(crate) use ticket::{queue, temporary};
 
 type Words = Zeroizing<Vec<u8>>;
 
@@ -174,18 +174,16 @@ pub fn run(boot: Option<PathBuf>) -> Result<()> {
     let Some(bytes) = mounted(&efi, true, ticket::read)? else {
         return Ok(());
     };
-    let (mut ticket, recovery) = loop {
-        let key = ask(None)?;
-        if let Some(ticket) = Ticket::open(&bytes, &key)? {
-            break (ticket, key);
-        }
-    };
+    let (mut ticket, recovery, mut personal) = Ticket::unlock(&bytes)?;
     let boot = Partition::read(&efi)?;
     let plan = ticket.plan(&boot)?;
     let mut keys = vec![recovery];
     for (user, expected) in &ticket.people {
         loop {
-            let key = ask(Some(user))?;
+            let key = match personal.take_if(|_| ticket.is_admin(user)) {
+                Some(key) => key,
+                None => ask(Some(user))?,
+            };
             if &<[u8; 32]>::from(Sha256::digest(&*key)) == expected {
                 keys.push(key);
                 break;

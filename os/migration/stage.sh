@@ -19,7 +19,7 @@ stager=$6
 [[ $(stat -c %u "$state") == 0 && -z $(find "$state" "$archive" -maxdepth 0 -perm /022 -print -quit) ]]
 [[ $(findmnt -nro FSTYPE,FSROOT --mountpoint "$state") == 'btrfs /' ]]
 source=$(findmnt -nro SOURCE --mountpoint "$state")
-[[ $(lsblk -ndro TYPE "$source") == crypt ]]
+[[ $(lsblk -ndro TYPE "$source") =~ ^(crypt|part)$ ]]
 for output in "$state/public.img" "$state/startup.img"; do
     [[ ! -e "$output" && ! -L "$output" ]]
 done

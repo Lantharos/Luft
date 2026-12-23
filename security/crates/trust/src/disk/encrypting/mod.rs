@@ -20,6 +20,7 @@ use crate::system::secrets::secret::Secret;
 use request::{Keys, Request};
 
 pub use initrd::open_in_initrd;
+pub(super) use initrd::start;
 
 const BLOCK: u64 = 4096;
 

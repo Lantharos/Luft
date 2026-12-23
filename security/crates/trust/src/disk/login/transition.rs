@@ -28,12 +28,12 @@ fn verify_source(header: &luks::Header) -> Result<()> {
     Ok(())
 }
 
-fn member() -> Result<btrfs::Member> {
+fn member(device: &Path) -> Result<btrfs::Member> {
     let mut devices = btrfs::members_at(home::STATE)?;
     ensure!(devices.len() == 1, "Expected one file system device");
     let member = devices.remove(0);
     ensure!(
-        fs::canonicalize(&member.path)? == fs::canonicalize("/dev/mapper/luft-machine")?,
+        fs::canonicalize(&member.path)? == fs::canonicalize(device)?,
         "Unexpected file system device"
     );
     Ok(member)
@@ -83,6 +83,7 @@ pub fn prepare(
     uuid: &str,
     space_mib: u64,
     deployment: Option<&str>,
+    encrypt: bool,
     recovery: &Secret,
 ) -> Result<()> {
     ensure!(
@@ -100,40 +101,130 @@ pub fn prepare(
         blocks::holders(&source).is_empty(),
         "System partition in use"
     );
-    check_source(partition, uuid)?;
     let space = space_mib
         .checked_mul(1 << 20)
         .context("Invalid partition size")?;
     ensure!(space >= 8 << 20, "Partition too small");
     let key = keys::recovery_key(recovery)?;
+    if encrypt {
+        return encrypt_source(
+            partition,
+            uuid,
+            space,
+            deployment.context("Missing staged deployment")?,
+            &key,
+        );
+    }
+    check_source(partition, uuid)?;
     home::with_recovery(partition, &key, || {
-        let mount = blocks::mount_at(home::STATE).context("Missing system mount")?;
+        shrink(Path::new("/dev/mapper/luft-machine"), space, 0, deployment)
+    })
+}
+
+fn shrink(device: &Path, space: u64, header: u64, deployment: Option<&str>) -> Result<()> {
+    let mount = blocks::mount_at(home::STATE).context("Missing system mount")?;
+    ensure!(
+        mount.subvolume == "/" && mount.fstype == "btrfs",
+        "Expected the system file system"
+    );
+    let mapped = blocks::kernel_name(&mount.source).context("Missing system mapping")?;
+    let size = blocks::size_bytes(&mapped)
+        .checked_sub(space)
+        .and_then(|size| size.checked_sub(header))
+        .context("Insufficient space")?;
+    let current = member(device)?;
+    if let Some(digest) = deployment {
+        verify_deployment(digest, space)?;
+    }
+    if current.size <= size {
+        return Ok(());
+    }
+    let stats = rustix::fs::statvfs(home::STATE)?;
+    ensure!(
+        stats.f_frsize * stats.f_bavail > current.size - size,
+        "Free more space before migration"
+    );
+    btrfs::resize_at(home::STATE, current.devid, Some(size))?;
+    ensure!(
+        member(device)?.size <= size,
+        "File system still spans the relocation area"
+    );
+    Ok(())
+}
+
+fn encrypt_source(
+    partition: &Path,
+    uuid: &str,
+    space: u64,
+    deployment: &str,
+    key: &Secret,
+) -> Result<()> {
+    fs::File::options()
+        .read(true)
+        .custom_flags(libc::O_EXCL)
+        .open(partition)
+        .context("System partition in use")?;
+    if luks::read(partition, None, 0)?.is_none() {
         ensure!(
-            mount.subvolume == "/" && mount.fstype == "btrfs",
-            "Expected the system file system"
+            blocks::mount_at(home::STATE).is_none(),
+            "Volume already mounted"
         );
-        let mapped = blocks::kernel_name(&mount.source).context("Missing system mapping")?;
-        let size = blocks::size_bytes(&mapped)
-            .checked_sub(space)
-            .context("Insufficient space")?;
-        let current = member()?;
-        if let Some(digest) = deployment {
-            verify_deployment(digest, space)?;
-        }
-        if current.size <= size {
-            return Ok(());
-        }
-        let stats = rustix::fs::statvfs(home::STATE)?;
+        crate::paths::ensure_private(home::STATE)?;
+        Tool::new("mount")
+            .args(["-t", "btrfs", "-o", "nosuid,nodev,noexec"])
+            .arg(partition)
+            .arg(home::STATE)
+            .status()?;
+        let result = shrink(
+            partition,
+            space,
+            crate::drives::room::HEADER_ROOM,
+            Some(deployment),
+        );
+        Tool::new("umount").arg(home::STATE).status()?;
+        result?;
+        crate::disk::encrypting::start(partition, key, Some(uuid))?;
+    }
+    let header = startup::metadata(partition)?;
+    ensure!(header.uuid == uuid, "Different encryption request");
+    if let Some(direction) = header.reencrypting {
         ensure!(
-            stats.f_frsize * stats.f_bavail > current.size - size,
-            "Free more space before migration"
+            direction == luks::Direction::Encrypt,
+            "Unexpected encryption operation"
         );
-        btrfs::resize_at(home::STATE, current.devid, Some(size))?;
-        ensure!(
-            member()?.size <= size,
-            "File system still spans the relocation area"
-        );
-        Ok(())
+        Tool::new("cryptsetup")
+            .args([
+                "reencrypt",
+                "--resume-only",
+                "--force-offline-reencrypt",
+                "--batch-mode",
+                "--key-file",
+                "-",
+            ])
+            .arg(partition)
+            .input(key)
+            .unhurried()
+            .status()?;
+    }
+    let finished = startup::metadata(partition)?;
+    ensure!(
+        finished.uuid == uuid
+            && finished.reencrypting.is_none()
+            && finished.keyslots == [0]
+            && keys::opens_slot(partition, 0, key),
+        "Cannot verify encrypted partition"
+    );
+    if !finished.has(luks::RECOVERY) {
+        keys::add_recovery_token(partition, 0)?;
+    }
+    verify_source(&startup::metadata(partition)?)?;
+    home::with_recovery(partition, key, || {
+        shrink(
+            Path::new("/dev/mapper/luft-machine"),
+            space,
+            0,
+            Some(deployment),
+        )
     })
 }
 
@@ -166,7 +257,7 @@ pub fn release(system: &Path, digest: &str, typed: &Secret) -> Result<()> {
     verify_source(&startup::metadata(&partition)?)?;
     let key = keys::recovery_key(typed)?;
     home::with_recovery(&partition, &key, || {
-        member()?;
+        member(Path::new("/dev/mapper/luft-machine"))?;
         let image = Path::new(home::STATE).join("public.img");
         if image.try_exists()? {
             verify_deployment(digest, size)?;

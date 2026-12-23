@@ -147,6 +147,8 @@ enum EncryptionAction {
         space_mib: u64,
         #[arg(long)]
         deployment_sha256: Option<String>,
+        #[arg(long, requires = "deployment_sha256")]
+        encrypt: bool,
     },
     #[command(hide = true)]
     ReleaseDeployment {
@@ -427,11 +429,13 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             uuid,
             space_mib,
             deployment_sha256,
+            encrypt,
         } => disk::login::transition::prepare(
             &partition,
             &uuid,
             space_mib,
             deployment_sha256.as_deref(),
+            encrypt,
             &ask::piped(1)?[0],
         ),
         EncryptionAction::ReleaseDeployment { partition, digest } => {

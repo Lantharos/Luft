@@ -43,7 +43,15 @@ def login(boot, other_phrase=False, user="owner"):
                 assert reply["type"] == "error", reply
                 exchange(connection, type="cancel_session")
                 return
+            elif gate and reply["auth_message"] == "luft-migration:encrypt":
+                assert "luft.plain" in boot and user == "owner" and prompts == 1
+                reply = exchange(connection, type="post_auth_message_response", response="continue")
+                assert reply["auth_message"] == "luft-migration:failed", reply
+                assert exchange(connection, type="cancel_session")["type"] == "success"
+                syslog.syslog("Migration cancelled")
+                return
             elif gate and reply["auth_message"] == "luft-migration:prepare":
+                assert "luft.plain" not in boot
                 assert user == "owner"
                 assert prompts == 1
                 response = "continue"

@@ -13,8 +13,8 @@ use crate::system::host::command::Tool;
 use crate::system::secrets::keyring;
 use crate::system::secrets::secret::Secret;
 
-fn start(partition: &Path, key: &Secret) -> Result<()> {
-    Tool::new("cryptsetup")
+pub(in crate::disk) fn start(partition: &Path, key: &Secret, uuid: Option<&str>) -> Result<()> {
+    let mut command = Tool::new("cryptsetup")
         .args([
             "reencrypt",
             "--encrypt",
@@ -23,12 +23,15 @@ fn start(partition: &Path, key: &Secret) -> Result<()> {
             "--type",
             "luks2",
             "--reduce-device-size",
-            "32M",
-            "--key-file",
-            "-",
         ])
+        .arg(format!("{}M", crate::drives::room::HEADER_ROOM >> 20))
+        .args(["--key-file", "-"])
         .args(luks::CIPHER)
-        .args(["--pbkdf", "argon2id"])
+        .args(["--pbkdf", "argon2id"]);
+    if let Some(uuid) = uuid {
+        command = command.args(["--uuid", uuid, "--force-offline-reencrypt"]);
+    }
+    command
         .arg(partition)
         .input(key)
         .status()
@@ -46,7 +49,7 @@ fn start_encrypting(partition: &Path) -> Result<()> {
         eprintln!("Luft starts without being encrypted this time");
         return Ok(());
     };
-    start(partition, keys.first())?;
+    start(partition, keys.first(), None)?;
     luks::attach_root(partition, keys.first(), true)?;
     keys.keep_in_memory();
     Ok(())

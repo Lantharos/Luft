@@ -71,7 +71,7 @@ EOF
         [[ ! -e /run/systemd/coredump.conf.d/90-luft.conf ]]
         journalctl --directory="/var/log/journal/$(< /etc/machine-id)" -b -n 1 --no-pager -q | grep .
         systemctl --machine="$user@.host" --user is-active luft-keyring.service
-        runuser -u "$user" -- grep -Fx 'From the encrypted installation' "$document"
+        runuser -u "$user" -- grep -Fx 'From the previous installation' "$document"
         matchpathcon -V "$document" "$packages" /var/cache/luft/system-packages
         ;;
     logout)

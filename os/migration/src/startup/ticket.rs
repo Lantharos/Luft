@@ -6,8 +6,11 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 use hmac::Mac;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use uuid::Uuid;
+use zeroize::Zeroize;
 
+use super::Words;
 use crate::{Relocation, TAG_SIZE, mac, offline::Partition};
 
 const DOMAIN: &[u8] = b"com.lantharos.Luft/offline-enrollment/v1";
@@ -23,20 +26,63 @@ pub(super) enum Phase {
 
 #[derive(Serialize, Deserialize)]
 pub(super) struct Ticket {
+    #[serde(skip)]
+    admin: String,
     request: Vec<u8>,
     pub people: BTreeMap<String, [u8; 32]>,
     pub phase: Phase,
     pub accounts: Option<[u8; 32]>,
 }
 
-pub(crate) fn queue(journal: &Path, request: &[u8], path: &Path, recovery: &[u8]) -> Result<()> {
+fn validate_admin(admin: &str) -> Result<()> {
+    ensure!(
+        !admin.is_empty()
+            && !admin.starts_with(['.', '-'])
+            && admin.len() <= 256
+            && admin
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)),
+        "Invalid administrator"
+    );
+    Ok(())
+}
+
+pub(crate) fn temporary(admin: &str, personal: &[u8]) -> Result<Words> {
+    let mut bytes = mac(
+        personal,
+        b"com.lantharos.Luft/migration-machine/v1",
+        admin.as_bytes(),
+    )?
+    .finalize()
+    .into_bytes();
+    let key = luft_recovery_key::encode(bytes[..16].try_into().unwrap());
+    bytes.zeroize();
+    Ok(Words::new(key))
+}
+
+pub(crate) fn queue(
+    journal: &Path,
+    request: &[u8],
+    path: &Path,
+    recovery: &[u8],
+    admin: Option<(&str, &[u8])>,
+) -> Result<()> {
     ensure!(
         !journal.with_file_name(FILE).try_exists()?,
         "Already queued"
     );
+    let people: BTreeMap<String, [u8; 32]> = serde_json::from_slice(&fs::read(path)?)?;
+    if let Some((user, personal)) = admin {
+        validate_admin(user)?;
+        ensure!(
+            people.get(user) == Some(&Sha256::digest(personal).into()),
+            "Administrator key does not match"
+        );
+    }
     let ticket = Ticket {
+        admin: admin.map_or("", |(user, _)| user).to_owned(),
         request: request.to_vec(),
-        people: serde_json::from_slice(&fs::read(path)?)?,
+        people,
         phase: Phase::Move,
         accounts: None,
     };
@@ -59,7 +105,32 @@ pub(super) fn read(journal: &Path) -> Result<Option<Vec<u8>>> {
 }
 
 impl Ticket {
-    pub fn open(bytes: &[u8], recovery: &[u8]) -> Result<Option<Self>> {
+    pub fn unlock(bytes: &[u8]) -> Result<(Self, Words, Option<Words>)> {
+        let end = bytes
+            .iter()
+            .position(|b| *b == b'\n')
+            .context("Invalid enrollment")?;
+        let (admin, data) = (&bytes[..end], &bytes[end + 1..]);
+        let admin = std::str::from_utf8(admin)?;
+        let admin = (!admin.is_empty()).then_some(admin);
+        if let Some(name) = admin {
+            validate_admin(name)?;
+        }
+        ensure!(data.len() > TAG_SIZE, "Invalid enrollment");
+        loop {
+            let typed = super::ask(admin)?;
+            let (recovery, personal) = match admin {
+                Some(name) => (temporary(name, &typed)?, Some(typed)),
+                None => (typed, None),
+            };
+            if let Some(mut ticket) = Self::open(data, &recovery)? {
+                ticket.admin = admin.unwrap_or_default().to_owned();
+                return Ok((ticket, recovery, personal));
+            }
+        }
+    }
+
+    fn open(bytes: &[u8], recovery: &[u8]) -> Result<Option<Self>> {
         let (payload, tag) = bytes.split_at(bytes.len() - TAG_SIZE);
         if mac(recovery, DOMAIN, payload)?.verify_slice(tag).is_err() {
             return Ok(None);
@@ -68,8 +139,12 @@ impl Ticket {
     }
 
     pub fn save(&self, journal: &Path, recovery: &[u8]) -> Result<()> {
-        let mut bytes = serde_json::to_vec(self)?;
-        let tag = mac(recovery, DOMAIN, &bytes)?.finalize().into_bytes();
+        let mut bytes = format!("{}\n", self.admin).into_bytes();
+        let start = bytes.len();
+        serde_json::to_writer(&mut bytes, self)?;
+        let tag = mac(recovery, DOMAIN, &bytes[start..])?
+            .finalize()
+            .into_bytes();
         bytes.extend_from_slice(&tag);
         ensure!(bytes.len() < LIMIT as usize, "Enrollment too large");
         let path = journal.with_file_name(FILE);
@@ -84,6 +159,16 @@ impl Ticket {
         Ok(())
     }
 
+    pub fn is_admin(&self, user: &str) -> bool {
+        self.admin == user
+    }
+
+    fn prefix(&self) -> Result<&[u8]> {
+        self.request
+            .get(16..self.request.len().saturating_sub(TAG_SIZE + 1))
+            .context("Missing relocation plan")
+    }
+
     pub fn check_request(&self, journal: &Path) -> Result<()> {
         let mut bytes = Vec::new();
         File::open(journal.with_file_name("luft-request"))?
@@ -91,7 +176,7 @@ impl Ticket {
             .read_to_end(&mut bytes)?;
         ensure!(self.request == bytes, "Different relocation request");
         if journal.try_exists()? {
-            let prefix = &self.request[16..self.request.len() - TAG_SIZE];
+            let prefix = self.prefix()?;
             let mut header = vec![0; 4 + prefix.len()];
             File::open(journal)?.read_exact(&mut header)?;
             ensure!(
@@ -104,11 +189,7 @@ impl Ticket {
 
     pub fn plan(&self, boot: &Partition) -> Result<Relocation> {
         let mut disk = boot.disk(false)?;
-        let prefix = self
-            .request
-            .get(16..self.request.len().saturating_sub(TAG_SIZE))
-            .context("Missing relocation plan")?;
-        let plan = Relocation::load(&mut disk, prefix)?;
+        let plan = Relocation::load(&mut disk, self.prefix()?)?;
         plan.layout.check_boot(boot)?;
         Ok(plan)
     }

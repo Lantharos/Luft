@@ -9,7 +9,7 @@ use crate::system::host::blocks;
 use crate::system::host::command::Tool;
 use crate::system::secrets::secret::Secret;
 
-pub const HEADER_ROOM: u64 = 32 << 20;
+pub use luft_meet::resize::LUKS_HEADER_ROOM as HEADER_ROOM;
 const MARGIN: u64 = 64 << 20;
 const EXT: &[&str] = &["ext2", "ext3", "ext4"];
 

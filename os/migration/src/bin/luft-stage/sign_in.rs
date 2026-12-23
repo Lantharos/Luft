@@ -9,6 +9,7 @@ use std::process::{Command, Stdio};
 use anyhow::{Context, Result, ensure};
 use luft_meet::handoff::Role;
 use luft_sign_in_wire::{self as wire, Migration, Preparation, Secret};
+use sha2::{Digest, Sha256};
 
 use super::{nightly, stage};
 
@@ -16,6 +17,7 @@ pub(super) const ROOT: &str = "/sysroot";
 
 struct Drive {
     system: PathBuf,
+    plain: bool,
     efi: PathBuf,
 }
 
@@ -36,14 +38,12 @@ fn drive() -> Result<Option<Drive>> {
         return Ok(None);
     };
     let devices = output(Command::new("/usr/bin/lsblk").args(["-snro", "TYPE,KNAME", source]))?;
-    let mut rows = devices.lines();
-    if !rows.next().is_some_and(|line| line.starts_with("crypt ")) {
+    let mut rows = devices.lines().peekable();
+    let plain = rows.next_if(|line| line.starts_with("crypt ")).is_none();
+    let Some(partition) = rows.next().and_then(|line| line.strip_prefix("part ")) else {
+        ensure!(plain, "Missing system partition");
         return Ok(None);
-    }
-    let partition = rows
-        .next()
-        .and_then(|line| line.strip_prefix("part "))
-        .context("Missing system partition")?;
+    };
     let system = Path::new("/dev").join(partition);
     let disk = rows
         .next()
@@ -55,13 +55,22 @@ fn drive() -> Result<Option<Drive>> {
             .args(["-nrpo", "NAME,PARTTYPE"])
             .arg(Path::new("/dev").join(disk)),
     )?;
+    if plain
+        && !entries.lines().any(|row| {
+            row.split_once(' ').is_some_and(|(path, guid)| {
+                Path::new(path) == system && guid == luft_meet::resize::ROOT_TYPE
+            })
+        })
+    {
+        return Ok(None);
+    }
     let mut candidates = entries.lines().filter_map(|row| {
         let (path, guid) = row.split_once(' ')?;
         (guid == Role::Start.partition_type()).then(|| PathBuf::from(path))
     });
     let efi = candidates.next().context("Missing EFI partition")?;
     ensure!(candidates.next().is_none(), "Multiple EFI partitions");
-    Ok(Some(Drive { system, efi }))
+    Ok(Some(Drive { system, efi, plain }))
 }
 
 pub(super) fn gate() -> Result<()> {
@@ -113,8 +122,16 @@ pub(super) fn serve() -> Result<()> {
     let result = match wire::read(&mut socket)? {
         Migration::Check(user) => super::people::register(&user, None),
         Migration::Enroll(user, digest) => super::people::register(&user, Some(digest)),
-        Migration::Prepare(key) => prepare(key),
+        Migration::Prepare(user, key) => prepare(&user, key),
     }
+    .and_then(|state| {
+        if matches!(state, Preparation::Enrolled) && drive()?.context("Missing installation")?.plain
+        {
+            Ok(Preparation::Unencrypted)
+        } else {
+            Ok(state)
+        }
+    })
     .unwrap_or_else(|error| {
         eprintln!("Cannot prepare storage: {error:#}");
         Preparation::Failed
@@ -157,7 +174,7 @@ fn prepare_workspace(mount: &Path) -> Result<()> {
     Ok(())
 }
 
-fn prepare(key: Secret) -> Result<Preparation> {
+fn prepare(user: &str, key: Secret) -> Result<Preparation> {
     let gate = Path::new(wire::GATE);
     let lock = File::open(gate)?;
     lock.try_lock()?;
@@ -170,20 +187,33 @@ fn prepare(key: Secret) -> Result<Preparation> {
     }
     let people = super::people::confirmed()?;
     ensure!(!people.is_empty(), "Missing personal recovery keys");
-    let drive = drive()?.context("Expected an encrypted installation")?;
-    let uuid = output(
-        Command::new("/usr/bin/cryptsetup")
-            .arg("luksUUID")
-            .arg(&drive.system),
-    )?;
-    let mut verify = Command::new("/usr/bin/trustctl");
-    verify
-        .args(["encryption", "verify-relocation"])
-        .arg(&drive.system)
-        .arg(uuid);
-    if !invoke(&mut verify, key.expose())? {
-        return Ok(Preparation::WrongKey);
-    }
+    let drive = drive()?.context("Missing installation")?;
+    let key = if drive.plain {
+        let luft_recovery_key::Reading::Key(words) = luft_recovery_key::read(key.expose()) else {
+            return Ok(Preparation::WrongKey);
+        };
+        let personal = Secret::new(words);
+        let digest: [u8; 32] = Sha256::digest(personal.expose()).into();
+        if people.get(user) != Some(&digest) {
+            return Ok(Preparation::WrongKey);
+        }
+        personal
+    } else {
+        let uuid = output(
+            Command::new("/usr/bin/cryptsetup")
+                .arg("luksUUID")
+                .arg(&drive.system),
+        )?;
+        let mut verify = Command::new("/usr/bin/trustctl");
+        verify
+            .args(["encryption", "verify-relocation"])
+            .arg(&drive.system)
+            .arg(uuid);
+        if !invoke(&mut verify, key.expose())? {
+            return Ok(Preparation::WrongKey);
+        }
+        key
+    };
     let args = nightly::running()?;
     luft_migration::offline::ensure_idle(&drive.efi)?;
     let staged = gate.join("staged");
@@ -223,6 +253,9 @@ fn prepare(key: Secret) -> Result<Preparation> {
         .arg(image)
         .arg("--enroll")
         .arg(enrollment);
+    if drive.plain {
+        authorize.arg("--encrypt").arg(user);
+    }
     ensure!(
         invoke(&mut authorize, key.expose())?,
         "Cannot queue the upgrade"

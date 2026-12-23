@@ -108,7 +108,9 @@ for module in dm_crypt loop erofs overlay; do
 done
 (cd "$root" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc) > "$scratch/initrd"
 unset DRIVES SECOND ISO SHARE SERIAL
-export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$id.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=360
+disk=$id
+if [[ ${PLAINTEXT:-0} == 1 ]]; then [[ ${MIGRATION_GATE:-0} == 1 ]]; disk+=-plain; fi
+export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$disk.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=360
 export APPEND="console=ttyS0 panic=1 quiet luft.login-vm composefs.digest=sha256:login-vm selinux=1 enforcing=1 audit=1 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.journald.forward_to_console=1 systemd.show_status=0"
 if [[ ${TRUSTED:-0} == 1 ]]; then
     export TPM=2 APPEND="$APPEND luft.trusted-vm"
@@ -125,6 +127,7 @@ if [[ ! -f "$DISK" ]]; then
 fi
 if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
     APPEND+=" luft.migration-gate"
+    if [[ ${PLAINTEXT:-0} == 1 ]]; then APPEND+=" luft.plain"; fi
     if [[ ${GRAPHICAL:-0} != 1 ]]; then
         os/vm/qemu.sh -no-reboot
         grep -aF 'Migration required before sign-in' "$work/serial.log"

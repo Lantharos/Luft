@@ -5,7 +5,7 @@ use clap::Parser;
 use luft_migration::{offline::Action, run};
 
 #[derive(Parser)]
-#[command(about = "Relocate an encrypted Luft installation in the offline startup image")]
+#[command(about = "Relocate a Luft installation in the offline startup image")]
 struct Args {
     /// EFI system partition on the same drive
     #[arg(long)]

@@ -36,7 +36,7 @@
 	"smudge": "smudge",
 	"sparkles": "sparkles",
 	"speaker": "audio-speakers",
-	"square": "window-maximize",
+	"square": "square",
 	"square-dashed": "square-dashed",
 	"square-dashed-text": "edit-select-all",
 	"square-mouse-pointer": "input-touchpad",
@@ -79,6 +79,6 @@
 	"wifi-low": "network-wireless-signal-ok",
 	"wifi-zero": "network-wireless-signal-weak",
 	"wrench": "wrench",
-	"x": "window-close",
+	"x": "x",
 	"zap": "zap"
 }

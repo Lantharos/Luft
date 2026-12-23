@@ -35,6 +35,12 @@
 		"/etc": "Confirms the running deployment belongs to the encrypted volume",
 		"/etc/NetworkManager/system-connections": "Reads the active network profiles to copy into encrypted machine storage"
 	},
+	"os/migration/src/startup/import.rs": {
+		"/etc": "Binds the verified local account database in the private startup namespace"
+	},
+	"os/migration/src/startup/mod.rs": {
+		"/etc/initrd-release": "Checks that the offline service is running in the startup image"
+	},
 	"packages/system/variant/src/policy.rs": {
 		"/etc/containers/policy.json": "Reads which signatures updates require, to hold the newest image to the same"
 	},
@@ -140,6 +146,9 @@
 		"/etc/ssh": "Makes the post-quantum host key next to the ones sshd-keygen makes",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key": "Makes the post-quantum host key next to the ones sshd-keygen makes",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Labels the public half of the post-quantum host key for SELinux"
+	},
+	"security/data/trust/dracut/module-setup.sh": {
+		"/etc/selinux/targeted/contexts/files/file_contexts$suffix": "Reads the SELinux file labels to include in the signed startup image"
 	},
 	"security/data/trust/network.conf": {
 		"/etc/NetworkManager/system-connections": "Starts NetworkManager only after its encrypted connection directory is mounted"

@@ -12,7 +12,17 @@ pub const GATE: &str = "/run/luft-sign-in/migration";
 pub const MIGRATION: &str = "/run/luft-sign-in/migration/prepare";
 
 #[derive(Serialize, Deserialize)]
+pub enum Migration {
+    Check(String),
+    Enroll(String, [u8; 32]),
+    Prepare(Secret),
+}
+
+#[derive(Serialize, Deserialize)]
 pub enum Preparation {
+    Personal,
+    Waiting,
+    Enrolled,
     Ready,
     WrongKey,
     Power,

@@ -13,11 +13,26 @@ depends() {
 
 installkernel() {
     hostonly='' instmods dm_crypt vfat nls_cp437 nls_iso8859-1
+    if [[ -f "$systemdsystemunitdir/greetd.service.d/10-migration.conf" ]]; then
+        hostonly='' instmods loop
+    fi
 }
 
 install() {
     inst_multiple trustctl systemd-creds systemd-ask-password cryptsetup udevadm cat mount umount cp blkid efibootmgr btrfs mkfs.btrfs dmsetup blkdiscard \
         systemd-cryptsetup
+    if [[ -f "$systemdsystemunitdir/greetd.service.d/10-migration.conf" ]]; then
+        inst_multiple /usr/libexec/luft-migration blockdev setfiles chown chmod mv rm rmdir
+        for suffix in "" .homedirs; do
+            inst_simple "/etc/selinux/targeted/contexts/files/file_contexts$suffix" "/file_contexts$suffix"
+        done
+        inst_simple "$moddir/luft-offline.service" "$systemdsystemunitdir/luft-offline.service"
+        local unit
+        for unit in initrd-root-fs.target sysroot.mount systemd-cryptsetup@root.service; do
+            mkdir -p "$initdir$systemdsystemunitdir/$unit.requires"
+            ln -s ../luft-offline.service "$initdir$systemdsystemunitdir/$unit.requires/luft-offline.service"
+        done
+    fi
     inst_rules 61-trustd-drives.rules
     inst_simple "$moddir/trustd-protect.service" "$systemdsystemunitdir/trustd-protect.service"
     mkdir -p "$initdir$systemdsystemunitdir/initrd-root-fs.target.requires"

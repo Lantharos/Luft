@@ -2,6 +2,7 @@ mod deployment;
 mod layout;
 pub mod offline;
 mod progress;
+pub mod startup;
 
 pub use progress::run;
 
@@ -251,7 +252,7 @@ impl Relocation {
                 total: self.shift,
             })?;
         }
-        disk.sync_data()?;
+        disk.sync_data().context("Flushing cleared system blocks")?;
         Ok(())
     }
 }

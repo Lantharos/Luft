@@ -44,10 +44,15 @@ install -m755 "$here/init" "$root/init"
 install -m755 "$here/install" os/vm/guest/queue-key.sh "$root/"
 install -m644 "$here/luft-bootc-setup.service" "$root/"
 size=48G
-if [[ -n ${MIGRATION_UKI:-} ]]; then
+if [[ ${OFFLINE:-0} == 1 ]]; then
+    [[ -z ${MIGRATION_UKI:-} && -s ${FIRMWARE_VM:?}/queued-keys ]]
+fi
+if [[ -n ${MIGRATION_UKI:-} || ${OFFLINE:-0} == 1 ]]; then
     size=30G
     install -m755 target/release/{luft-migration,luft-stage} os/migration/stage.sh "$here/conversion" "$root/"
-    install -m644 "$MIGRATION_UKI" "$root/migration.efi"
+    if [[ -n ${MIGRATION_UKI:-} ]]; then
+        install -m644 "$MIGRATION_UKI" "$root/migration.efi"
+    fi
     sha256sum "$media/$id.oci" | cut -d' ' -f1 >"$root/archive-digest"
 fi
 for tool in bash grep mount umount cp tar insmod mkdir ln mkfs.ext4 switch_root; do
@@ -63,7 +68,7 @@ unset SECOND ISO SHARE BIOS SECURE_BOOT DISK_BUS
 export LUFT_VM="$work" INITRD="$scratch/initrd" HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=1200
 export DISK_CACHE=none DISK="$scratch/helper.qcow2" DRIVES="$media/$id.oci:ro $work/install.qcow2"
 export APPEND="console=ttyS0 panic=1 quiet luft.bootc-vm selinux=0 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.journald.forward_to_console=1"
-if [[ -n ${MIGRATION_UKI:-} ]]; then APPEND+=" luft.stage-conversion"; fi
+if [[ -n ${MIGRATION_UKI:-} || ${OFFLINE:-0} == 1 ]]; then APPEND+=" luft.stage-conversion"; fi
 if [[ ${TRUSTED:-0} == 1 ]]; then APPEND+=" luft.prepare-trusted"; fi
 base="$media/$id.base"
 if [[ ! -e "$base" ]]; then
@@ -83,8 +88,11 @@ qemu-img create -q -f qcow2 -F raw -b "$base" "$DISK"
 qemu-img create -q -f qcow2 "$work/install.qcow2" "$size"
 export SERIAL="$work/install.log"
 os/vm/qemu.sh -no-reboot
-if [[ -n ${MIGRATION_UKI:-} ]]; then
+if [[ -n ${MIGRATION_UKI:-} || ${OFFLINE:-0} == 1 ]]; then
     grep -aF 'Prepared firmware disk' "$SERIAL" || { grep -a 'install\[' "$SERIAL" | tail -30; exit 1; }
+    if [[ ${OFFLINE:-0} == 1 ]]; then
+        cp "$FIRMWARE_VM"/{vars.qcow2,queued-keys} "$work/"
+    fi
     exit 0
 fi
 grep -aF 'Bootable system prepared' "$SERIAL" || { grep -a 'install\[' "$SERIAL" | tail -30; exit 1; }

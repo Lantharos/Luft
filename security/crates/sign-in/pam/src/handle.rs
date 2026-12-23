@@ -108,7 +108,7 @@ impl Handle {
 
     /// Asks the person signing in, and gives back what they typed.
     pub fn ask(&self, question: &str, visible: bool) -> Option<Vec<u8>> {
-        let question = CString::new(question).ok()?;
+        let question = zeroize::Zeroizing::new(CString::new(question).ok()?.into_bytes_with_nul());
         let style = if visible {
             PAM_PROMPT_ECHO_ON
         } else {
@@ -121,7 +121,7 @@ impl Handle {
                 style,
                 &raw mut answer,
                 c"%s".as_ptr(),
-                question.as_ptr(),
+                question.as_ptr().cast::<c_char>(),
             )
         };
         if asked != PAM_SUCCESS || answer.is_null() {

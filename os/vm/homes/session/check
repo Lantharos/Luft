@@ -35,6 +35,10 @@ if grep -qw luft.migration-gate /proc/cmdline; then
     mount -o remount,bind,ro /sysroot
     systemctl start luft-sign-in.socket
     /usr/libexec/luft-stage gate
+    if grep -qw luft.monument /proc/cmdline; then
+        systemctl start greetd.service
+        exec /usr/libexec/login-display
+    fi
     systemctl is-active luft-migration.socket
     timeout 30 systemd-run --wait --unit=guest-greetd --property=RuntimeDirectory=greetd /usr/bin/greetd --config /usr/libexec/login-check.toml
     journalctl -b -t login-greeter -g 'Migration cancelled'

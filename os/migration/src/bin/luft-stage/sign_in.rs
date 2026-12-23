@@ -8,11 +8,11 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, ensure};
 use luft_meet::handoff::Role;
-use luft_sign_in_wire::{self as wire, Preparation, Secret};
+use luft_sign_in_wire::{self as wire, Migration, Preparation, Secret};
 
 use super::{nightly, stage};
 
-const ROOT: &str = "/sysroot";
+pub(super) const ROOT: &str = "/sysroot";
 
 struct Drive {
     system: PathBuf,
@@ -110,8 +110,12 @@ fn invoke(command: &mut Command, key: &[u8]) -> Result<bool> {
 
 pub(super) fn serve() -> Result<()> {
     let mut socket = UnixStream::from(std::io::stdin().as_fd().try_clone_to_owned()?);
-    let key: Secret = wire::read(&mut socket)?;
-    let result = prepare(key).unwrap_or_else(|error| {
+    let result = match wire::read(&mut socket)? {
+        Migration::Check(user) => super::people::register(&user, None),
+        Migration::Enroll(user, digest) => super::people::register(&user, Some(digest)),
+        Migration::Prepare(key) => prepare(key),
+    }
+    .unwrap_or_else(|error| {
         eprintln!("Cannot prepare storage: {error:#}");
         Preparation::Failed
     });
@@ -119,52 +123,38 @@ pub(super) fn serve() -> Result<()> {
     Ok(())
 }
 
-fn clear_partial_staging(mount: &Path) -> Result<()> {
-    for name in ["public.img", "startup.img"] {
-        let path = mount.join(name);
-        if path.symlink_metadata().is_ok() {
-            fs::remove_file(path)?;
-        }
-    }
+fn prepare_workspace(mount: &Path) -> Result<()> {
+    let marker = mount.join(".luft-stage-owner");
     let network = mount.join("state/os/default/etc/NetworkManager");
-    if network.symlink_metadata().is_ok() {
-        fs::remove_dir_all(network)?;
-    }
-    for entry in fs::read_dir(mount)? {
-        let entry = entry?;
-        let name = entry.file_name();
-        let bytes = name.as_encoded_bytes();
-        if bytes.starts_with(b".luft-stage-") || bytes.starts_with(b".staging.") {
-            let _ = fs::remove_dir_all(entry.path());
-        }
-    }
-    Ok(())
-}
-
-fn clear_efi_request_if_unstarted(efi: &Path) -> Result<bool> {
-    let dir = tempfile::tempdir_in("/run")?;
-    let mounted = Command::new("/usr/bin/mount")
-        .args(["-t", "vfat", "-o", "nosuid,noexec,nodev,umask=0077"])
-        .arg(efi)
-        .arg(dir.path())
-        .status()?;
-    ensure!(mounted.success(), "Cannot inspect EFI partition");
-    let result = (|| -> Result<bool> {
-        if dir.path().join("luft-relocation").try_exists()? {
-            return Ok(true);
-        }
-        for name in ["luft-request", "luft-request.tmp"] {
-            let path = dir.path().join(name);
+    let outputs = [mount.join("public.img"), mount.join("startup.img"), network];
+    if marker.try_exists()? {
+        let info = marker.symlink_metadata()?;
+        ensure!(
+            info.is_file()
+                && info.uid() == 0
+                && info.mode() & 0o077 == 0
+                && fs::read(&marker)? == b"luft-stage-v1",
+            "Invalid staging marker"
+        );
+        for path in outputs {
             if path.try_exists()? {
-                fs::remove_file(path)?;
+                if path.symlink_metadata()?.is_dir() {
+                    fs::remove_dir_all(path)?;
+                } else {
+                    fs::remove_file(path)?;
+                }
             }
         }
-        File::open(dir.path())?.sync_all()?;
-        Ok(false)
-    })();
-    let unmounted = Command::new("/usr/bin/umount").arg(dir.path()).status()?;
-    ensure!(unmounted.success(), "EFI is busy");
-    result
+    } else {
+        for path in outputs {
+            ensure!(!path.try_exists()?, "Staging location already in use");
+        }
+        let mut file = File::create_new(marker)?;
+        file.write_all(b"luft-stage-v1")?;
+        file.sync_all()?;
+        File::open(mount)?.sync_all()?;
+    }
+    Ok(())
 }
 
 fn prepare(key: Secret) -> Result<Preparation> {
@@ -178,6 +168,8 @@ fn prepare(key: Secret) -> Result<Preparation> {
     if !luft_meet::resize::external_power()? {
         return Ok(Preparation::Power);
     }
+    let people = super::people::confirmed()?;
+    ensure!(!people.is_empty(), "Missing personal recovery keys");
     let drive = drive()?.context("Expected an encrypted installation")?;
     let uuid = output(
         Command::new("/usr/bin/cryptsetup")
@@ -193,6 +185,7 @@ fn prepare(key: Secret) -> Result<Preparation> {
         return Ok(Preparation::WrongKey);
     }
     let args = nightly::running()?;
+    luft_migration::offline::ensure_idle(&drive.efi)?;
     let staged = gate.join("staged");
     let image = args.mount.join("public.img");
     if staged.try_exists()? {
@@ -214,19 +207,22 @@ fn prepare(key: Secret) -> Result<Preparation> {
                 .success(),
             "Cannot prepare the system in the staging mount namespace"
         );
-        if !clear_efi_request_if_unstarted(&drive.efi)? {
-            clear_partial_staging(&args.mount)?;
-        }
+        prepare_workspace(&args.mount)?;
         stage(args)?;
+        fs::remove_file(Path::new(ROOT).join("startup.img"))?;
         fs::write(staged, digest)?;
     }
+    let enrollment = gate.join("enroll");
+    fs::write(&enrollment, serde_json::to_vec(&people)?)?;
     let mut authorize = Command::new("/usr/libexec/luft-migration");
     authorize
         .arg("--boot")
         .arg(drive.efi)
         .arg("authorize")
         .arg(drive.system)
-        .arg(image);
+        .arg(image)
+        .arg("--enroll")
+        .arg(enrollment);
     ensure!(
         invoke(&mut authorize, key.expose())?,
         "Cannot queue the upgrade"

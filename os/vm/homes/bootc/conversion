@@ -20,24 +20,31 @@ prepare_conversion() {
     rm /data/startup.img
     mount /dev/vdc1 /run/esp
     trustctl startup install --esp /run/esp
-    mv /run/esp/EFI/BOOT/grubx64.efi /run/esp/desktop.efi
-    cp /migration.efi /run/esp/EFI/BOOT/grubx64.efi
-    cryptsetup luksUUID /dev/vdc2 >/run/esp/machine-id
-    sha256sum /data/content >/run/esp/check
+    if [[ -f /migration.efi ]]; then
+        mv /run/esp/EFI/BOOT/grubx64.efi /run/esp/desktop.efi
+        cp /migration.efi /run/esp/EFI/BOOT/grubx64.efi
+        cryptsetup luksUUID /dev/vdc2 >/run/esp/machine-id
+        sha256sum /data/content >/run/esp/check
+    fi
     mount -o loop,compress=zstd:1,noatime /data/public.img /run/target
 }
 
 finish_conversion() {
-    local home=/data/state/os/default/var/home/owner
-    mkdir -p "$home"
-    echo "From the encrypted installation" >"$home/document"
-    chown -R 1000:1000 "$home"
-    chmod 700 "$home"
-    setfiles -F -r /data/state/os/default /etc/selinux/targeted/contexts/files/file_contexts "$home"
-    getfattr --only-values -n security.selinux "$home/document" | grep -aq ':user_home_t:'
+    local folder=/data/state/os/default/var/home/owner
+    mkdir -p "$folder"
+    echo "From the encrypted installation" >"$folder/document"
+    chown -R 1000:1000 "$folder"
+    chmod 700 "$folder"
+    setfiles -F -r /data/state/os/default /etc/selinux/targeted/contexts/files/file_contexts "$folder"
+    getfattr --only-values -n security.selinux "$folder/document" | grep -aq ':user_home_t:'
     sha256sum /data/public.img >/run/esp/deployment
     umount /run/esp
-    echo "$previous" | /luft-migration --boot /dev/vdc1 authorize /dev/vdc2 /data/public.img
+    local enrollment=()
+    if [[ ! -f /migration.efi ]]; then
+        printf %s "$home" | python3 -c 'import hashlib, json, sys; print(json.dumps({"owner":list(hashlib.sha256(sys.stdin.buffer.read()).digest())}))' >/run/enrollment
+        enrollment=(--enroll /run/enrollment)
+    fi
+    echo "$previous" | /luft-migration --boot /dev/vdc1 authorize /dev/vdc2 /data/public.img "${enrollment[@]}"
     umount /data
     cryptsetup close old
     sync

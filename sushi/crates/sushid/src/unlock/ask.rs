@@ -33,6 +33,7 @@ pub enum Ask {
         why: Why,
         accepts: Accepts,
     },
+    Migration(String),
     Encrypting,
     Shell,
 }
@@ -77,6 +78,9 @@ impl Ask {
         let message = request.message.as_str();
         if request.id.starts_with(SHELL) {
             return Self::Shell;
+        }
+        if let Some(user) = request.id.strip_prefix("luft:migration:") {
+            return Self::Migration(user.to_owned());
         }
         if request.id.starts_with(ENCRYPTING) {
             return Self::Encrypting;
@@ -125,6 +129,7 @@ impl Ask {
         matches!(
             self,
             Self::Shell
+                | Self::Migration(_)
                 | Self::Disk {
                     accepts: Accepts::RecoveryKey | Accepts::RecoveryKeyOrPassphrase,
                     ..
@@ -143,13 +148,15 @@ impl Ask {
     pub fn wants_only_a_recovery_key(&self) -> bool {
         matches!(
             self,
-            Self::Disk {
-                accepts: Accepts::RecoveryKey,
-                ..
-            } | Self::Fallback {
-                accepts: Accepts::RecoveryKey,
-                ..
-            }
+            Self::Migration(_)
+                | Self::Disk {
+                    accepts: Accepts::RecoveryKey,
+                    ..
+                }
+                | Self::Fallback {
+                    accepts: Accepts::RecoveryKey,
+                    ..
+                }
         )
     }
 
@@ -193,6 +200,16 @@ impl Ask {
                 explanation: Vec::new(),
                 placeholder: "PIN",
                 rejected: "That PIN didn't work. Try again.",
+            },
+            Self::Migration(user) => Copy {
+                title: if user.is_empty() {
+                    "Enter the original disk recovery key".into()
+                } else {
+                    format!("Enter the personal recovery key for {user}")
+                },
+                explanation: Vec::new(),
+                placeholder: "Recovery key",
+                rejected: "Check the words and try again.",
             },
             Self::Encrypting => Copy {
                 title: "Start encrypting Luft".to_owned(),

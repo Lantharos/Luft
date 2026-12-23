@@ -6968,6 +6968,7 @@ dependencies = [
  "luft-recovery-key",
  "luft-sign-in-wire",
  "luft-variant",
+ "serde",
  "serde_json",
  "sha2",
  "sushi",
@@ -8867,7 +8868,10 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "luft-keyring-wire",
+ "luft-recovery-key",
  "luft-sign-in-wire",
+ "sha2",
+ "zeroize",
 ]
 
 [[package]]

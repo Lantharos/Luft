@@ -39,12 +39,14 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
     let progress = Path::new(IMPORT);
     let plan = serde_json::to_vec(&(users, size_mib))?;
     let header = startup::metadata(&partition)?;
-    if progress.try_exists()? {
+    let pending = progress.try_exists()?;
+    let complete = !pending && !header.has(luks::RECOVERY);
+    if pending {
         ensure!(
             fs::read(progress)? == plan,
             "Finish importing the same accounts"
         );
-    } else {
+    } else if !complete {
         let access = account::Access::initial(&partition, &phrases[0])?;
         home::with_access(&partition, &access, || {
             let homes = Path::new(home::STATE).join("state/os/default/var/home");
@@ -83,6 +85,7 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
                 continue;
             }
         }
+        ensure!(!complete, "Incomplete account import");
         enroll(
             user,
             size_mib,
@@ -100,7 +103,9 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
     for user in users {
         println!("{}", Account::named(user)?.id);
     }
-    fs::remove_file(progress)?;
-    File::open("/sysroot")?.sync_all()?;
+    if !complete {
+        fs::remove_file(progress)?;
+        File::open("/sysroot")?.sync_all()?;
+    }
     Ok(())
 }

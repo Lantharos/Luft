@@ -197,15 +197,13 @@ pub fn rotate(uuid: &str, resume: bool, typed: &Secret) -> Result<()> {
     ensure!(header.uuid == uuid, "Different machine partition");
     verify_source(&header)?;
     let key = keys::recovery_key(typed)?;
-    let mut command =
-        Tool::new("cryptsetup").args(["reencrypt", "--batch-mode", "--key-file", "-"]);
-    if !resume {
+    let command = || Tool::new("cryptsetup").args(["reencrypt", "--batch-mode", "--key-file", "-"]);
+    if header.reencrypting.is_none()
+        && (header.has(luks::TPM2) && !header.slots_of(luks::TPM2).is_empty()
+            || !header.passphrase_slots().is_empty())
+    {
         let slot = account::verify_recovery(&device, &key)?;
-        ensure!(
-            header.has(luks::TPM2) || !header.passphrase_slots().is_empty(),
-            "No startup credentials to retire"
-        );
-        command
+        command()
             .args([
                 "--init-only",
                 "--resilience",
@@ -224,14 +222,18 @@ pub fn rotate(uuid: &str, resume: bool, typed: &Secret) -> Result<()> {
             startup::metadata(&device)?.reencrypting == Some(luks::Direction::NewKey),
             "Machine key change did not start"
         );
-        return Ok(());
+        if !resume {
+            return Ok(());
+        }
     }
+    let header = startup::metadata(&device)?;
+    ensure!(resume, "Use --resume to finish the machine key change");
     if let Some(direction) = header.reencrypting {
         ensure!(
             direction == luks::Direction::NewKey,
             "Unexpected encryption operation"
         );
-        command = command.arg("--resume-only");
+        let command = command().arg("--resume-only");
         command.arg(&device).input(&key).unhurried().status()?;
     }
     let finished = startup::metadata(&device)?;

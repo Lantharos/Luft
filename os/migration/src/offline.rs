@@ -17,7 +17,12 @@ const JOURNAL: &str = "luft-relocation";
 #[derive(clap::Subcommand)]
 pub enum Action {
     /// Authenticate the encrypted disk and save the staged deployment request on EFI
-    Authorize { partition: PathBuf, image: PathBuf },
+    Authorize {
+        partition: PathBuf,
+        image: PathBuf,
+        #[arg(long)]
+        enroll: Option<PathBuf>,
+    },
     /// Start or resume the authorized move on this disk
     Begin { partition: PathBuf },
     /// Continue from the authenticated EFI journal
@@ -32,7 +37,7 @@ pub(super) struct Partition {
     pub index: usize,
     pub start: u64,
     pub size: u64,
-    parent: PathBuf,
+    pub(super) parent: PathBuf,
 }
 
 fn number(path: &Path, field: &str) -> Result<u64> {
@@ -40,7 +45,7 @@ fn number(path: &Path, field: &str) -> Result<u64> {
 }
 
 impl Partition {
-    fn read(device: &Path) -> Result<Self> {
+    pub(super) fn read(device: &Path) -> Result<Self> {
         Self::from_node(fs::metadata(device)?)
     }
 
@@ -62,7 +67,7 @@ impl Partition {
         })
     }
 
-    fn disk(&self, exclusive: bool) -> Result<File> {
+    pub(super) fn disk(&self, exclusive: bool) -> Result<File> {
         let device = Path::new("/dev").join(self.parent.file_name().context("Missing disk")?);
         let file = OpenOptions::new()
             .read(true)
@@ -80,7 +85,11 @@ impl Partition {
     }
 }
 
-fn mounted<T>(boot: &Path, read_only: bool, task: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
+pub(super) fn mounted<T>(
+    boot: &Path,
+    read_only: bool,
+    task: impl FnOnce(&Path) -> Result<T>,
+) -> Result<T> {
     let dir = tempfile::tempdir_in("/run")?;
     let path = dir.path();
     let mode = if read_only { "ro" } else { "rw" };
@@ -102,11 +111,24 @@ fn mounted<T>(boot: &Path, read_only: bool, task: impl FnOnce(&Path) -> Result<T
     result
 }
 
+fn idle(journal: &Path) -> Result<()> {
+    ensure!(
+        !journal.try_exists()? && !journal.with_file_name("luft-enroll").try_exists()?,
+        "A relocation is already in progress"
+    );
+    Ok(())
+}
+
+pub fn ensure_idle(efi: &Path) -> Result<()> {
+    mounted(efi, true, idle)
+}
+
 fn authorize(
     efi: &Path,
     boot: &Partition,
     device: &Path,
     image: &Path,
+    enroll: Option<&Path>,
     recovery: &[u8],
 ) -> Result<()> {
     let mut input = File::options()
@@ -162,10 +184,7 @@ fn authorize(
         .into_bytes();
     request.extend_from_slice(&tag);
     mounted(efi, false, |journal| {
-        ensure!(
-            !journal.try_exists()?,
-            "A relocation is already in progress"
-        );
+        idle(journal)?;
         let target = journal.with_file_name("luft-request");
         let temp = target.with_extension("tmp");
         let mut file = File::create(&temp)?;
@@ -175,9 +194,12 @@ fn authorize(
         fs::rename(temp, &target)?;
         File::open(target.parent().unwrap())?.sync_all()?;
         ensure!(
-            fs::read(target)? == request,
+            fs::read(&target)? == request,
             "Cannot verify the migration request"
         );
+        if let Some(path) = enroll {
+            super::startup::queue(journal, &request, path, recovery)?;
+        }
         Ok(())
     })
 }
@@ -249,9 +271,25 @@ fn prepare(boot: &Partition, device: &Path, recovery: &[u8], journal: &Path) -> 
     Ok(())
 }
 
+pub(super) fn credential() -> Result<Zeroizing<Vec<u8>>> {
+    let mut recovery = Zeroizing::new(Vec::with_capacity(256));
+    ensure!(
+        !std::io::stdin().is_terminal(),
+        "Pipe the recovery key on standard input"
+    );
+    std::io::stdin().take(256).read_to_end(&mut recovery)?;
+    ensure!(recovery.len() < 256, "Recovery key too long");
+    if recovery.last() == Some(&b'\n') {
+        recovery.pop();
+    }
+    ensure!(!recovery.contains(&b'\n'), "Expected one recovery key");
+    Ok(recovery)
+}
+
 pub(super) fn run(
     efi: &Path,
     action: Action,
+    recovery: &[u8],
     progress: impl FnMut(Stage) -> Result<()>,
 ) -> Result<()> {
     ensure!(
@@ -266,27 +304,20 @@ pub(super) fn run(
         .open("/run/luft-relocation.lock")?;
     lock.try_lock()?;
     let boot = Partition::read(efi)?;
-    let mut recovery = Zeroizing::new(Vec::with_capacity(256));
-    ensure!(
-        !std::io::stdin().is_terminal(),
-        "Pipe the recovery key on standard input"
-    );
-    std::io::stdin().take(256).read_to_end(&mut recovery)?;
-    ensure!(recovery.len() < 256, "Recovery key too long");
-    if recovery.last() == Some(&b'\n') {
-        recovery.pop();
-    }
-    ensure!(!recovery.contains(&b'\n'), "Expected one recovery key");
-    authenticate(&recovery, &[])?;
+    authenticate(recovery, &[])?;
     let mut fresh = false;
     match &action {
-        Action::Authorize { partition, image } => {
-            return authorize(efi, &boot, partition, image, &recovery);
+        Action::Authorize {
+            partition,
+            image,
+            enroll,
+        } => {
+            return authorize(efi, &boot, partition, image, enroll.as_deref(), recovery);
         }
         Action::Begin { partition } => {
             if !mounted(efi, true, |journal| Ok(journal.try_exists()?))? {
                 mounted(efi, false, |journal| {
-                    prepare(&boot, partition, &recovery, journal)
+                    prepare(&boot, partition, recovery, journal)
                 })?;
                 fresh = true;
             }
@@ -306,7 +337,7 @@ pub(super) fn run(
         "Connect the computer to power before moving storage"
     );
     let mut disk = boot.disk(matches!(action, Action::Resume | Action::Begin { .. }))?;
-    let (plan, hashes) = Relocation::verified(&mut disk, &boot, &record, &recovery)?;
+    let (plan, hashes) = Relocation::verified(&mut disk, &boot, &record, recovery)?;
     let (partition, image) = match action {
         Action::Publish { partition, image } => (partition, Some(image)),
         Action::Release { partition } => (partition, None),
@@ -332,20 +363,22 @@ pub(super) fn run(
         .args(["encryption", "release-deployment"])
         .arg(&partition)
         .arg(luft_meet::resize::deployment_sha256(&plan.deployment));
-    execute(command, &recovery)?;
-    mounted(efi, false, |journal| {
-        for name in [
-            "luft-request",
-            "luft-request.tmp",
-            "luft-relocation.tmp",
-            JOURNAL,
-        ] {
-            let path = journal.with_file_name(name);
-            if path.try_exists()? {
-                fs::remove_file(path)?;
-            }
+    execute(command, recovery)?;
+    mounted(efi, false, cleanup)
+}
+
+pub(super) fn cleanup(journal: &Path) -> Result<()> {
+    for name in [
+        "luft-request",
+        "luft-request.tmp",
+        "luft-relocation.tmp",
+        JOURNAL,
+    ] {
+        let path = journal.with_file_name(name);
+        if path.try_exists()? {
+            fs::remove_file(path)?;
         }
-        File::open(journal.parent().unwrap())?.sync_all()?;
-        Ok(())
-    })
+    }
+    File::open(journal.parent().unwrap())?.sync_all()?;
+    Ok(())
 }

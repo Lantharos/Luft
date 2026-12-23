@@ -5,7 +5,9 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::time::Duration;
 
-use luft_sign_in_wire::{self as wire, Preparation, Secret};
+use luft_sign_in_wire::{self as wire, Migration, Preparation, Secret};
+use sha2::{Digest, Sha256};
+use zeroize::Zeroizing;
 
 use super::handle::{Handle, PamHandle};
 use super::{PAM_AUTH_ERR, PAM_CONV_ERR, PAM_IGNORE, PAM_SERVICE_ERR};
@@ -19,13 +21,43 @@ unsafe extern "C" {
     ) -> c_int;
 }
 
-fn prepare(key: Secret) -> io::Result<Preparation> {
+fn exchange(request: Migration) -> io::Result<Preparation> {
     let mut socket = UnixStream::connect(wire::MIGRATION)?;
     socket.set_write_timeout(Some(Duration::from_secs(5)))?;
     socket.set_read_timeout(Some(Duration::from_secs(3600)))?;
-    wire::write(&mut socket, &key).map_err(io::Error::other)?;
-    drop(key);
+    wire::write(&mut socket, &request).map_err(io::Error::other)?;
+    drop(request);
     wire::read(&mut socket).map_err(io::Error::other)
+}
+
+fn enroll(handle: &Handle, user: &str) -> Option<Preparation> {
+    let state = exchange(Migration::Check(user.to_owned())).ok()?;
+    if !matches!(state, Preparation::Personal) {
+        return Some(state);
+    }
+    let words = Zeroizing::new(luft_recovery_key::generate().ok()?);
+    let question = Zeroizing::new(format!(
+        "luft-migration:save:{}",
+        std::str::from_utf8(&words).ok()?
+    ));
+    if handle.ask(&question, true)?.as_slice() != b"continue" {
+        return None;
+    }
+    let mut prompt = "Confirm personal recovery key: ";
+    for _ in 0..5 {
+        let answer = Zeroizing::new(handle.ask(prompt, false)?);
+        if let luft_recovery_key::Reading::Key(typed) = luft_recovery_key::read(&answer)
+            && Zeroizing::new(typed) == words
+        {
+            return exchange(Migration::Enroll(
+                user.to_owned(),
+                Sha256::digest(&*words).into(),
+            ))
+            .ok();
+        }
+        prompt = "Check personal recovery key: ";
+    }
+    None
 }
 
 fn gate(handle: &Handle) -> c_int {
@@ -37,6 +69,17 @@ fn gate(handle: &Handle) -> c_int {
     let Some(name) = handle.user().and_then(|name| CString::new(name).ok()) else {
         return PAM_SERVICE_ERR;
     };
+    let Some(state) = name.to_str().ok().and_then(|user| enroll(handle, user)) else {
+        return PAM_CONV_ERR;
+    };
+    if !matches!(state, Preparation::Waiting | Preparation::Enrolled) {
+        handle.ask("luft-migration:failed", true);
+        return PAM_SERVICE_ERR;
+    }
+    if matches!(state, Preparation::Waiting) {
+        handle.ask("luft-migration:waiting", true);
+        return PAM_AUTH_ERR;
+    }
     if unsafe { pam_modutil_user_in_group_nam_nam(handle.0, name.as_ptr(), c"wheel".as_ptr()) } != 1
     {
         handle.ask("luft-migration:admin", true);
@@ -50,7 +93,7 @@ fn gate(handle: &Handle) -> c_int {
         let Some(key) = handle.ask(question, false) else {
             return PAM_CONV_ERR;
         };
-        let issue = match prepare(Secret::new(key)) {
+        let issue = match exchange(Migration::Prepare(Secret::new(key))) {
             Ok(Preparation::Ready) => {
                 handle.ask("luft-migration:restart", true);
                 return PAM_AUTH_ERR;

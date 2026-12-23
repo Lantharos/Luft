@@ -11,6 +11,9 @@ crate-type = ["cdylib"]
 
 [dependencies]
 libc.workspace = true
+luft-recovery-key.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
 luft-keyring-wire.workspace = true
 luft-sign-in-wire.workspace = true
 

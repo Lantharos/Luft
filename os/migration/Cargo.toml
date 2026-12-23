@@ -17,6 +17,7 @@ luft-meet.workspace = true
 luft-recovery-key.workspace = true
 luft-sign-in-wire.workspace = true
 luft-variant = { workspace = true, features = ["policy"] }
+serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 sha2.workspace = true

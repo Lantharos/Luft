@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::Parser;
 use luft_migration::{offline::Action, run};
 
@@ -9,12 +9,17 @@ use luft_migration::{offline::Action, run};
 struct Args {
     /// EFI system partition on the same drive
     #[arg(long)]
-    boot: PathBuf,
+    boot: Option<PathBuf>,
     #[command(subcommand)]
-    action: Action,
+    action: Option<Action>,
 }
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    run(&args.boot, args.action, |_| Ok(()))
+    match args.action {
+        Some(action) => run(&args.boot.context("Missing EFI partition")?, action, |_| {
+            Ok(())
+        }),
+        None => luft_migration::startup::run(args.boot),
+    }
 }

@@ -13,19 +13,24 @@ fn splash(command: Command) -> bool {
     control::send(&command, Duration::from_millis(250)).is_ok_and(|reply| reply == "ok")
 }
 
-pub fn run(
+pub fn run(boot: &Path, action: Action, observer: impl FnMut(Stage) -> Result<()>) -> Result<()> {
+    with_key(boot, action, &offline::credential()?, observer)
+}
+
+pub(super) fn with_key(
     boot: &Path,
     action: Action,
+    recovery: &[u8],
     mut observer: impl FnMut(Stage) -> Result<()>,
 ) -> Result<()> {
     if matches!(action, Action::Authorize { .. }) {
-        return offline::run(boot, action, observer);
+        return offline::run(boot, action, recovery, observer);
     }
     let mut visible = splash(Command::Show(Mode::Upgrade));
     let mut last = None;
     let mut moving = 0;
     let mut clearing = 0;
-    let result = offline::run(boot, action, |stage| {
+    let result = offline::run(boot, action, recovery, |stage| {
         let (step, done, total) = match stage {
             Stage::Prepared {
                 moving: copy,

@@ -1,0 +1,29 @@
+[Unit]
+Description=Complete the encrypted home upgrade
+DefaultDependencies=no
+After=systemd-udev-trigger.service sushi.service
+Before=cryptsetup-pre.target systemd-cryptsetup@root.service initrd-root-device.target sysroot.mount trustd-encrypt.service trustd-move.service trustd-move-drive.service trustd-erase.service trustd-unclaimed.service
+ConditionPathExists=/sys/firmware/efi/efivars/LoaderDevicePartUUID-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+OnFailure=emergency.target
+OnFailureJobMode=isolate
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/luft-migration
+Environment=PATH=/usr/sbin:/usr/bin
+TimeoutStartSec=infinity
+PrivateMounts=yes
+UMask=0077
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID CAP_IPC_LOCK CAP_MKNOD CAP_SYS_ADMIN CAP_SYS_RESOURCE
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=yes
+IPAddressDeny=any
+LimitCORE=0
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @raw-io @reboot @swap

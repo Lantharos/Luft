@@ -16,7 +16,7 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     variant=luft-login-tpm-vm
 fi
 if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
-    [[ $variant == luft-login-vm && ${GRAPHICAL:-0} == 0 && ${INSTALLER:-0} == 0 ]]
+    [[ $variant == luft-login-vm && ${INSTALLER:-0} == 0 ]]
     variant=luft-login-gate-vm
 fi
 work=${LUFT_SESSION_VM:-"${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/$variant"}
@@ -125,9 +125,11 @@ if [[ ! -f "$DISK" ]]; then
 fi
 if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
     APPEND+=" luft.migration-gate"
-    os/vm/qemu.sh -no-reboot
-    grep -aF 'Migration required before sign-in' "$work/serial.log"
-    exit
+    if [[ ${GRAPHICAL:-0} != 1 ]]; then
+        os/vm/qemu.sh -no-reboot
+        grep -aF 'Migration required before sign-in' "$work/serial.log"
+        exit
+    fi
 fi
 if [[ ${GRAPHICAL:-0} == 1 ]]; then
     if [[ ${RECOVER:-0} == 1 ]]; then

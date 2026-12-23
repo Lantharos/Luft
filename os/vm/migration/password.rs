@@ -1,5 +1,7 @@
 #[path = "../../../security/crates/sign-in/daemon/src/bus/storage.rs"]
 mod devices;
+#[path = "../../../security/crates/greeter/src/password/pam.rs"]
+mod pam;
 #[path = "../../../security/crates/greeter/src/password/storage.rs"]
 mod storage;
 
@@ -70,16 +72,11 @@ fn main() {
     });
     assert!(failed.is_err());
     devices::change(1000, ID, Some(SECRET), || Ok(())).unwrap();
-    let status = storage::change(1000, c"owner-password", c"replacement-password", || {
-        Command::new("/bin/login-test")
-            .arg("change")
-            .status()
-            .unwrap()
-            .code()
-            .unwrap()
-    })
-    .unwrap();
+    match pam::change(1000, c"owner", c"owner-password", c"replacement-password") {
+        pam::Outcome::Changed => (),
+        pam::Outcome::Failed(code) => panic!("PAM error {code}"),
+        _ => panic!("Password refused"),
+    }
     server.join().unwrap();
-    assert_eq!(status, 0);
     println!("Password changed");
 }

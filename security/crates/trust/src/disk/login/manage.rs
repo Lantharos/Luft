@@ -35,6 +35,8 @@ fn add(
     Tool::new("useradd")
         .args([
             "--no-create-home",
+            "--password",
+            "*",
             "--home-dir",
             &format!("/var/home/{user}"),
             "--",
@@ -42,11 +44,6 @@ fn add(
         ])
         .status()?;
     let result = (|| {
-        let input = Secret::from(format!("{user}:{}\n", password.text()));
-        Tool::new("chpasswd")
-            .args(["--crypt-method", "YESCRYPT"])
-            .input(&input)
-            .status()?;
         provision(
             user,
             size,

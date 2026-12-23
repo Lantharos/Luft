@@ -89,6 +89,9 @@ pub(super) fn discard_unpublished(partition: &Path, access: &account::Access) ->
             fs::remove_file(plan.owner.image())?;
         }
         account::retire(partition, id)?;
+        if plan.owner.verifier().try_exists()? {
+            fs::remove_file(plan.owner.verifier())?;
+        }
         let identity = Path::new(PRIVATE).join(id);
         if identity.try_exists()? {
             fs::remove_file(identity)?;
@@ -301,6 +304,9 @@ pub(super) fn enroll(
             File::open(PRIVATE)?.sync_all()?;
             plan
         };
+        if !published {
+            plan.owner.provision_password(password)?;
+        }
         let password = if let Some(password) = password {
             account::DiskKeys::password(&plan.owner.id, password)?
         } else {

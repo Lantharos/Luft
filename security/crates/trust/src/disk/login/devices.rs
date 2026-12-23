@@ -193,7 +193,7 @@ fn check_id(id: &str) -> Result<()> {
 pub fn login(user: &str, id: &str) -> Result<()> {
     check_id(id)?;
     let material = read_key(&mut std::io::stdin().lock())?;
-    super::open_with(user, id, &material, None)
+    super::open_with(user, id, &material, None, None)
 }
 
 fn pending(root: &Path) -> PathBuf {

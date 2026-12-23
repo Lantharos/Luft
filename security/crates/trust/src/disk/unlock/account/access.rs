@@ -19,6 +19,16 @@ impl Access {
         Ok(Self { key, slot })
     }
 
+    pub(crate) fn password(device: &Path, account: &str, key: &SlotKey) -> Result<Option<Self>> {
+        let before = header(device, account)?;
+        ensure!(!before.has(luks::TPM2), "Trusted startup required");
+        let enrollment = Enrollment::read(&before, account)?;
+        Ok(enrollment.matching(device, key).ok().map(|slot| Self {
+            key: Secret::clone(key),
+            slot,
+        }))
+    }
+
     pub fn personal(device: &Path, account: &str, key: &SlotKey) -> Result<Self> {
         let enrollment =
             Enrollment::for_factor(&header(device, account)?, account, RECOVERY_FACTOR)?;

@@ -24,7 +24,8 @@ else
     modules+=(loop erofs overlay)
     tools+=(chpasswd chown ln unix_chkpwd mkfs.erofs mkfs.ext4)
     cargo build -p pam_luft_sign_in
-    rustc --edition 2024 os/vm/migration/password.rs -o "$root/bin/password-test"
+    cargo build -p luft-migration --example password-test
+    install -s target/debug/examples/password-test "$root/bin/"
     gcc -Wall -Wextra -Werror os/vm/migration/interrupt.c -o "$root/bin/interrupt"
     gcc -Wall -Wextra -Werror os/vm/migration/login.c -lpam -o "$root/bin/login-test"
     cp target/debug/libpam_luft_sign_in.so /usr/lib64/security/pam_{unix,permit,deny}.so "$root/bin/"
@@ -42,11 +43,11 @@ else
     chmod 644 "$root/etc/passwd" "$root/etc/group"
     {
         grep -F 'pam_luft_sign_in.so startup' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|;s/success=1/success=ok/'
-        echo 'auth requisite /bin/pam_unix.so'
+        echo 'auth requisite /bin/libpam_luft_sign_in.so local'
         grep -F 'pam_luft_sign_in.so storage' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|'
         echo 'account required /bin/pam_permit.so'
     } > "$root/etc/pam.d/greetd"
-    echo 'password requisite /bin/pam_unix.so sha512' > "$root/etc/pam.d/change"
+    printf '%s requisite /bin/libpam_luft_sign_in.so local\n' auth password > "$root/etc/pam.d/luft-password"
     sed 's/pam_permit/pam_deny/' "$root/etc/pam.d/greetd" > "$root/etc/pam.d/denied"
 fi
 install -s target/session/trustctl "$root/bin/"

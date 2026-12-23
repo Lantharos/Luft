@@ -31,6 +31,7 @@
 (allow xdm_t luft_sign_in_lease_t (file (getattr setattr open read write create lock unlink)))
 (allow xdm_t unconfined_service_t (unix_stream_socket (connectto)))
 (allow policykit_auth_t luft_sign_in_runtime_t (dir (getattr search)))
+(allow policykit_auth_t luft_sign_in_storage_t (sock_file (getattr write)))
 (allow policykit_auth_t luft_sign_in_runtime_t (sock_file (getattr write)))
 (allow policykit_auth_t unconfined_service_t (unix_stream_socket (connectto)))
 (allow init_t luft_sign_in_runtime_t (dir (getattr setattr search open read write add_name remove_name create rmdir relabelfrom relabelto)))

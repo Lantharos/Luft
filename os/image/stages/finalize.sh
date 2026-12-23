@@ -63,7 +63,7 @@ configure_security() {
     modules+=(-i "$module")
   done
   semodule "${modules[@]}"
-  authselect enable-feature with-fingerprint
+  "$(dirname "$0")/passwords.sh"
   shelter_helpers /
 }
 

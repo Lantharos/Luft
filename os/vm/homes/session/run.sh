@@ -49,6 +49,7 @@ install -Dm644 security/data/trust/cups.conf "$units/cups.service.d/luft.conf"
 install -Dm644 security/data/trust/cups.conf "$units/cups.socket.d/luft.conf"
 install -Dm644 security/data/trust/com.lantharos.trust.policy "$usr/share/polkit-1/actions/com.lantharos.trust.policy"
 install -m755 "$here/init" "$root/init"
+install -m755 os/image/stages/passwords.sh "$usr/libexec/login-passwords"
 install -Dm644 security/data/trust/61-trustd-drives.rules "$usr/lib/udev/rules.d/61-trustd-drives.rules"
 if [[ ${TRUSTED:-0} == 1 ]]; then
     install -m644 security/data/trust/dracut/trustd-machine.service "$units/"
@@ -61,6 +62,7 @@ if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
     install -s target/debug/luft-stage "$usr/libexec/"
     install -m644 os/migration/luft-migration{.socket,@.service} "$units/"
 fi
+gcc -O2 -Wall -Wextra -Werror "$here/passwords.c" -lpam -o "$usr/libexec/login-password-check"
 install -m755 "$here/check" "$usr/libexec/login-check"
 install -m755 "$here/greeter.py" "$usr/libexec/login-greeter"
 install -m755 "$here/probe" "$usr/libexec/login-probe"
@@ -78,7 +80,9 @@ fi
 install -s target/debug/{trustd,packager,luft-sign-in,luft-greeter-service} "$usr/libexec/"
 install -s target/debug/libpam_luft_sign_in.so "$usr/lib64/security/pam_luft_sign_in.so"
 gcc -O2 -fPIC -shared -DLUFT_AUTHENTICATE='"/usr/libexec/luft-authenticate"' desktop/authenticate/pam_luft_authenticate.c -lpam -o "$usr/lib64/security/pam_luft_authenticate.so"
-sed 's|@pamdir@|/usr/lib64/security|g' security/crates/keyring/data/pam/greetd > "$usr/lib/pam.d/greetd"
+for service in greetd luft-password; do
+    sed 's|@pamdir@|/usr/lib64/security|g' "security/crates/keyring/data/pam/$service" > "$usr/lib/pam.d/$service"
+done
 if [[ ${GRAPHICAL:-0} == 1 ]]; then
     cc -O2 -Wall -Wextra -Werror os/vm/homes/bootc/handoff.c $(pkg-config --cflags --libs libdrm) -o "$usr/libexec/login-handoff"
     "$here/desktop.sh" "$root/files" "$work/desktop"

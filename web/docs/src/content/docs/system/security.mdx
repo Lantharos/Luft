@@ -85,6 +85,10 @@ An organization can require encryption. With a TPM, Luft then turns it on by its
 
 [Disks](/apps/disks/) can encrypt other drives in place, with a recovery key and an optional passphrase. **Unlock automatically on this computer** opens them without asking when Luft itself is encrypted, like BitLocker's automatic unlock.
 
+### After a wrong password
+
+After five wrong passwords, wait 30 seconds before trying again. Further mistakes increase the wait to one minute, five minutes and finally 15 minutes. Signing in, unlocking the screen and confirming administrator actions all count toward the same limit. Trying again early won’t make the wait longer.
+
 ## Luft Keyring
 
 Your passwords, sign-in tokens and keys live in Luft Keyring, encrypted in one file. Signing in unlocks it, with your password, a fingerprint, a security key or a smart card, and it locks with the screen if you like. [Keyring](/files/keyring/) explains how apps get access.

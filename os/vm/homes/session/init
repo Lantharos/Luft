@@ -22,7 +22,7 @@ else
     mount /dev/vda2 /target
 fi
 cp -a /files/. /target/
-mkdir -p -m700 /target/sysroot/luft-accounts
+if ! grep -qw luft.migration-gate /proc/cmdline; then mkdir -p -m700 /target/sysroot/luft-accounts; fi
 if grep -qw luft.monument /proc/cmdline; then
     for module in virtio_dma_buf virtio_gpu virtio_input qemu_fw_cfg; do insmod "/$module.ko"; done
     chroot /target /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas
@@ -31,6 +31,7 @@ if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then insmod /uhid.ko; fi
 cd /target
 mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/luft-login-check.service etc/systemd/system/multi-user.target.wants/
+if [[ ! -d etc/authselect/custom/luft ]]; then chroot /target /usr/libexec/login-passwords; fi
 chroot /target /usr/sbin/setfiles -F /etc/selinux/targeted/contexts/files/file_contexts /
 mount --bind usr usr
 mount -o remount,bind,ro usr

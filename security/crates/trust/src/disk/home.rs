@@ -177,7 +177,7 @@ pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
     )
 }
 
-fn machine_mounted(device: &Path) -> Result<bool> {
+pub(super) fn machine_mounted(device: &Path) -> Result<bool> {
     let existing = blocks::mount_at(STATE);
     if let Some(mounted) = &existing {
         let name = blocks::kernel_name(&mounted.source).context("Missing machine volume")?;

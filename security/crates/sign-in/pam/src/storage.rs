@@ -11,11 +11,18 @@ use luft_sign_in_wire::{self as wire, Admission, Secret, Session, exchange};
 use super::handle::{Handle, PamHandle, pam_get_data, pam_set_data};
 use super::{PAM_IGNORE, PAM_SERVICE_ERR, PAM_SUCCESS};
 
+const PAM_SERVICE: c_int = 1;
 const PAM_AUTHTOK: c_int = 6;
 const PAM_SESSION_ERR: c_int = 14;
 const STORAGE: &CStr = c"luft-login-storage";
 
 unsafe extern "C" {
+    fn pam_get_authtok(
+        pamh: *mut PamHandle,
+        kind: c_int,
+        token: *mut *const c_char,
+        prompt: *const c_char,
+    ) -> c_int;
     fn pam_get_item(pamh: *const PamHandle, kind: c_int, value: *mut *const c_void) -> c_int;
     fn pam_modutil_getpwnam(pamh: *mut PamHandle, user: *const c_char) -> *const libc::passwd;
 }
@@ -58,6 +65,7 @@ struct Login {
     uid: u32,
     authenticator: Option<String>,
     credential: Option<Secret>,
+    derived: Option<Secret>,
     recovery: Option<Secret>,
     lease: Option<File>,
     displays: Vec<File>,
@@ -84,6 +92,7 @@ impl Login {
             user: self.user.clone(),
             authenticator: self.authenticator.take(),
             credential,
+            derived: self.derived.take(),
             recovery: self.recovery.take(),
         })?;
         self.displays = active_displays();
@@ -116,6 +125,8 @@ fn enabled(handle: &Handle) -> Result<Option<String>, c_int> {
     Ok((user != "greetd").then_some(user))
 }
 
+const DERIVED: &CStr = c"luft-password-seed";
+pub(super) const AUTHENTICATED: &CStr = c"luft-password-authenticated";
 const RECOVERY: &CStr = c"luft-startup-recovery";
 
 pub(super) fn has_recovery(handle: &Handle) -> bool {
@@ -126,9 +137,9 @@ extern "C" fn discard(_: *mut PamHandle, data: *mut c_void, _: c_int) {
     drop(unsafe { Box::from_raw(data.cast::<Option<Secret>>()) });
 }
 
-fn take_recovery(handle: &Handle) -> Option<Secret> {
+fn take(handle: &Handle, name: &CStr) -> Option<Secret> {
     let mut data = ptr::null();
-    if unsafe { pam_get_data(handle.0, RECOVERY.as_ptr(), &raw mut data) } != PAM_SUCCESS
+    if unsafe { pam_get_data(handle.0, name.as_ptr(), &raw mut data) } != PAM_SUCCESS
         || data.is_null()
     {
         return None;
@@ -174,14 +185,104 @@ pub(super) fn startup(handle: &Handle) -> c_int {
             return super::PAM_AUTH_ERR;
         }
     }
+    stash(handle, RECOVERY, key)
+}
+
+fn stash(handle: &Handle, name: &CStr, key: Secret) -> c_int {
     let data = Box::into_raw(Box::new(Some(key)));
-    if unsafe { pam_set_data(handle.0, RECOVERY.as_ptr(), data.cast(), Some(discard)) }
-        != PAM_SUCCESS
-    {
+    if unsafe { pam_set_data(handle.0, name.as_ptr(), data.cast(), Some(discard)) } != PAM_SUCCESS {
         drop(unsafe { Box::from_raw(data) });
         return PAM_SERVICE_ERR;
     }
     PAM_SUCCESS
+}
+
+fn personal(handle: &Handle) -> Result<Option<String>, c_int> {
+    let Some(user) = enabled(handle)? else {
+        return Ok(None);
+    };
+    let name = CString::new(user.as_str()).map_err(|_| PAM_SERVICE_ERR)?;
+    let Some(entry) = (unsafe { pam_modutil_getpwnam(handle.0, name.as_ptr()).as_ref() }) else {
+        return Ok(None);
+    };
+    Ok((entry.pw_uid >= 1000 && entry.pw_uid != 65534).then_some(user))
+}
+
+pub(super) fn local(handle: &Handle) -> c_int {
+    let user = match personal(handle) {
+        Ok(Some(user)) => user,
+        Ok(None) => return PAM_IGNORE,
+        Err(status) => return status,
+    };
+    let mut token = ptr::null();
+    let status = unsafe { pam_get_authtok(handle.0, PAM_AUTHTOK, &raw mut token, ptr::null()) };
+    if status != PAM_SUCCESS {
+        return status;
+    }
+    if token.is_null() {
+        return super::PAM_AUTH_ERR;
+    }
+    let password = Secret::copy_of(unsafe { CStr::from_ptr(token) }.to_bytes());
+    let recovery = take(handle, RECOVERY);
+    let answer = exchange(Session::Password {
+        user,
+        password,
+        recovery: recovery.clone(),
+    });
+    if let Some(key) = recovery
+        && stash(handle, RECOVERY, key) != PAM_SUCCESS
+    {
+        return PAM_SERVICE_ERR;
+    }
+    match answer {
+        Ok(Admission::Derived(seed)) => {
+            if stash(handle, DERIVED, seed) != PAM_SUCCESS {
+                return PAM_SERVICE_ERR;
+            }
+        }
+        Ok(Admission::Ready) => (),
+        Ok(Admission::Wait(seconds)) => {
+            let unit = if seconds == 1 { "second" } else { "seconds" };
+            handle.tell(&format!("Try again in {seconds} {unit}"), true);
+            return super::PAM_AUTH_ERR;
+        }
+        Ok(_) => return super::PAM_AUTH_ERR,
+        Err(_) => return PAM_SERVICE_ERR,
+    }
+    if handle.mark(AUTHENTICATED) {
+        PAM_SUCCESS
+    } else {
+        PAM_SERVICE_ERR
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pam_sm_chauthtok(
+    pamh: *mut PamHandle,
+    _: c_int,
+    _: c_int,
+    _: *const *const c_char,
+) -> c_int {
+    catch_unwind(AssertUnwindSafe(|| {
+        let handle = Handle(pamh);
+        match personal(&handle) {
+            Ok(None) => PAM_IGNORE,
+            Err(status) => status,
+            Ok(Some(_)) => {
+                let mut service = ptr::null();
+                if handle.has_data(AUTHENTICATED)
+                    && unsafe { pam_get_item(pamh, PAM_SERVICE, &raw mut service) } == PAM_SUCCESS
+                    && !service.is_null()
+                    && unsafe { CStr::from_ptr(service.cast()) } == c"luft-password"
+                {
+                    PAM_SUCCESS
+                } else {
+                    super::PAM_AUTH_ERR
+                }
+            }
+        }
+    }))
+    .unwrap_or(PAM_SERVICE_ERR)
 }
 
 pub(super) fn remember(handle: &Handle) -> c_int {
@@ -224,7 +325,8 @@ pub(super) fn remember(handle: &Handle) -> c_int {
         uid: entry.pw_uid,
         authenticator,
         credential: Some(credential),
-        recovery: take_recovery(handle),
+        derived: take(handle, DERIVED),
+        recovery: take(handle, RECOVERY),
         lease: None,
         displays: Vec::new(),
     }));

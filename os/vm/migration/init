@@ -58,7 +58,9 @@ if grep -qw journal /proc/cmdline; then
     cmp /etc/passwd "$target/passwd"
     grep -Fx 'wheel:x:10:owner' "$target/group"
     grep -Fx 'wheel:!::owner' "$target/gshadow"
-    while read -r record; do grep -Fxq "$record" "$target/shadow"; done </etc/shadow
+    grep -F 'owner:*:' "$target/shadow"
+    grep -F 'guest:*:' "$target/shadow"
+    grep -q '^owner:\$' /data/.luft-import/shadow
     echo "Both local accounts staged"
     umount /data/staged
     dd if=/dev/urandom of=/data/content bs=1M count=350
@@ -119,6 +121,7 @@ if grep -qw rotate /proc/cmdline; then
     echo b >/proc/sysrq-trigger
 fi
 mount /dev/vda2 /sysroot
+printf 'root:!:::::::\nowner:*:20000:0:99999:7:::\nguest:*:20000:0:99999:7:::\n' >/etc/shadow
 mkdir -p /sysroot/state/os/default/var/lib /var/lib
 mount --bind /sysroot/state/os/default/var/lib /var/lib
 guest_key="zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong"

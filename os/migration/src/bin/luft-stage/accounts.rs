@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
@@ -93,7 +93,7 @@ fn merge_groups(
     Ok(output)
 }
 
-fn transfer(source: &Path, target: &Path, homes: &Path) -> Result<()> {
+fn transfer(state: &Path, source: &Path, target: &Path, homes: &Path) -> Result<()> {
     let old = database(source, "passwd")?;
     let mut accounts = database(target, "passwd")?;
     let mut directory = fs::read_dir(homes)?
@@ -146,6 +146,7 @@ fn transfer(source: &Path, target: &Path, homes: &Path) -> Result<()> {
     ensure!(directory.is_empty(), "Unclaimed home directory");
     let mut shadow = database(target, "shadow")?;
     let source_shadow = database(source, "shadow")?;
+    let mut private = Zeroizing::new(String::new());
     for user in &people {
         let matches = |row: &&str| row.split(':').next() == Some(*user);
         let mut records = source_shadow.lines().filter(matches);
@@ -161,12 +162,35 @@ fn transfer(source: &Path, target: &Path, homes: &Path) -> Result<()> {
                 .is_some_and(|hash| hash.starts_with('$')),
             "A local password is required for {user}"
         );
-        shadow.push_str(record);
+        private.push_str(record);
+        private.push('\n');
+        let mut fields = record.splitn(3, ':');
+        fields.next();
+        fields.next();
+        shadow.push_str(user);
+        shadow.push_str(":*:");
+        shadow.push_str(fields.next().context("Missing account policy")?);
         shadow.push('\n');
     }
     let selected = groups(&database(source, "group")?, &people, &primary)?;
     let group = merge_groups(&database(target, "group")?, &selected, false)?;
     let gshadow = merge_groups(&database(target, "gshadow")?, &selected, true)?;
+    let folder = state.join(".luft-import");
+    if !folder.try_exists()? {
+        fs::DirBuilder::new().mode(0o700).create(&folder)?;
+    }
+    let info = folder.symlink_metadata()?;
+    ensure!(
+        info.is_dir()
+            && info.uid() == 0
+            && info.mode() & 0o077 == 0
+            && info.dev() == state.metadata()?.dev(),
+        "Unsafe account staging directory"
+    );
+    let mut file = tempfile::NamedTempFile::new_in(&folder)?;
+    file.write_all(private.as_bytes())?;
+    file.as_file().sync_all()?;
+    file.persist(folder.join("shadow"))?;
     save(target, "group", &group)?;
     save(target, "gshadow", &gshadow)?;
     save(target, "shadow", &shadow)?;
@@ -192,5 +216,5 @@ pub(super) fn register(state: &Path, root: &Path) -> Result<()> {
     );
     let homes = state.join("state/os/default/var/home");
     ensure!(homes.canonicalize()? == homes, "Unexpected home directory");
-    transfer(Path::new("/etc"), &target, &homes)
+    transfer(state, Path::new("/etc"), &target, &homes)
 }

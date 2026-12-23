@@ -104,6 +104,20 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
         println!("{}", Account::named(user)?.id);
     }
     if !complete {
+        let owner = Account::named(&users[0])?;
+        let access = owner.access(&partition, &phrases[1])?;
+        home::with_access(&partition, &access, || {
+            let folder = Path::new(home::STATE).join(".luft-import");
+            if folder.try_exists()? {
+                super::private_dir(&folder)?;
+                if folder.join("shadow").try_exists()? {
+                    fs::remove_file(folder.join("shadow"))?;
+                }
+                fs::remove_dir(folder)?;
+                File::open(home::STATE)?.sync_all()?;
+            }
+            Ok(())
+        })?;
         fs::remove_file(progress)?;
         File::open("/sysroot")?.sync_all()?;
     }

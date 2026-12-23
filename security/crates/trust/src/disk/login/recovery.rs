@@ -32,6 +32,11 @@ fn decode_pending(raw: &Secret) -> (Secret, Option<Secret>) {
 
 pub fn replace(uid: u32, authorization: &Secret, password: &Secret, phrase: &Secret) -> Result<()> {
     let owner = Account::read(uid)?;
+    ensure!(
+        super::password::authenticate(&owner.user, password, None)?
+            == luft_sign_in_wire::Admission::Ready,
+        "Confirm your account password"
+    );
     let credentials = DiskKeys::password(&owner.id, password)?;
     let phrase = keys::recovery_key(phrase)?;
     let _lock = layout::wait_claim()?;

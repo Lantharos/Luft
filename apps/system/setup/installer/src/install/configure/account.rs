@@ -56,6 +56,13 @@ impl Account {
 
     pub fn create(&self, deployment: &Deployment) -> Result<()> {
         self.register(deployment)?;
+        Tool::new("chpasswd")
+            .arg("--root")
+            .arg(&deployment.root)
+            .args(["--crypt-method", "YESCRYPT"])
+            .input(Zeroizing::new(format!("{}:{}\n", self.name, *self.password)).as_bytes())
+            .run()?;
+        deployment.relabel(&[deployment.etc("shadow"), deployment.etc("shadow-")])?;
         self.populate(deployment, true)
     }
 
@@ -65,7 +72,15 @@ impl Account {
         Tool::new("useradd")
             .arg("--root")
             .arg(&deployment.root)
-            .args(["--groups", "wheel", "--no-create-home", "--home-dir", &home])
+            .args([
+                "--password",
+                "*",
+                "--groups",
+                "wheel",
+                "--no-create-home",
+                "--home-dir",
+                &home,
+            ])
             .args(["--comment", &self.full_name, &self.name])
             .run()?;
         let records = ["passwd", "shadow", "group", "gshadow"]
@@ -73,13 +88,6 @@ impl Account {
             .flat_map(|name| [deployment.etc(name), deployment.etc(&format!("{name}-"))])
             .filter(|path| path.exists())
             .collect::<Vec<_>>();
-        deployment.relabel(&records)?;
-        Tool::new("chpasswd")
-            .arg("--root")
-            .arg(&deployment.root)
-            .args(["--crypt-method", "YESCRYPT"])
-            .input(Zeroizing::new(format!("{}:{}\n", self.name, *self.password)).as_bytes())
-            .run()?;
         deployment.relabel(&records)
     }
 

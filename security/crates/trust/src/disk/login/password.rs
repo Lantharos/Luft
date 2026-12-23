@@ -1,3 +1,6 @@
+mod attempts;
+mod verifier;
+pub(super) use attempts::authenticate;
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -8,7 +11,7 @@ use super::{Account, PRIVATE, device, layout, startup};
 use crate::disk::unlock::account::{self, Authority, DiskKeys, Reservation};
 use crate::disk::unlock::keys;
 use crate::paths;
-use crate::system::host::{blocks, command::Tool};
+use crate::system::host::blocks;
 use crate::system::secrets::secret::Secret;
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -23,7 +26,7 @@ impl Account {
     }
 
     fn complete(&self) -> Result<()> {
-        self.save_identity()?;
+        self.verify()?;
         fs::remove_file(self.changing())?;
         File::open(PRIVATE)?.sync_all()?;
         Ok(())
@@ -108,6 +111,7 @@ pub fn serve() -> Result<()> {
     account::check_password(&new)?;
     let user = Account::read(uid)?;
     let current = DiskKeys::password(&user.id, &current)?;
+    let verifier = verifier::generate(&new)?;
     let new = DiskKeys::password(&user.id, &new)?;
     let _lock = layout::wait_claim()?;
     let user = Account::read(uid)?;
@@ -125,6 +129,7 @@ pub fn serve() -> Result<()> {
         Authority::Password(&current.machine),
         Authority::Password(&current.home),
         &new,
+        &verifier,
         confirm,
     )?;
     if changed && let Err(error) = super::devices::rotate(root, &user, &new, &partition) {
@@ -163,15 +168,10 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
             Authority::PersonalRecovery(&admin.machine),
             Authority::Recovery(&home),
             &new_keys,
-            || {
-                let input = Secret::from(format!("{user}:{}\n", new.text()));
-                Tool::new("chpasswd")
-                    .args(["--crypt-method", "YESCRYPT"])
-                    .input(&input)
-                    .status()?;
-                Ok(true)
-            },
+            &verifier::generate(new)?,
+            || Ok(true),
         )?;
+        account.clear_failures()?;
         account.complete_activation()
     })
 }
@@ -191,6 +191,7 @@ pub(super) fn activate(
         Authority::PersonalRecovery(&admin.machine),
         Authority::Recovery(&phrase),
         &DiskKeys::password(&user.id, password)?,
+        &verifier::generate(password)?,
         || Ok(true),
     )?;
     Ok(())
@@ -202,6 +203,7 @@ fn replace(
     outer: Authority<'_>,
     inner: Authority<'_>,
     new: &DiskKeys,
+    verifier: &Secret,
     apply: impl FnOnce() -> Result<bool>,
 ) -> Result<bool> {
     finish_pending(user, partition, outer, inner)?;
@@ -230,6 +232,9 @@ fn replace(
         }
     };
     let changed = apply()?;
+    if changed {
+        user.store_password(verifier)?;
+    }
     let inner = home.finish(changed);
     let outer = machine.map_or(Ok(()), |change| change.finish(changed));
     inner.and(outer)?;

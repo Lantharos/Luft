@@ -45,8 +45,10 @@ pub fn lease(uid: u32) -> String {
     format!("{LEASES}/{uid}")
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(PartialEq, Eq, Serialize, Deserialize)]
 pub enum Admission {
+    Derived(Secret),
+    Wait(u64),
     Ready,
     Machine,
     Activate,
@@ -55,6 +57,11 @@ pub enum Admission {
 
 #[derive(Serialize, Deserialize)]
 pub enum Session {
+    Password {
+        user: String,
+        password: Secret,
+        recovery: Option<Secret>,
+    },
     Startup {
         user: String,
         recovery: Option<Secret>,
@@ -64,6 +71,7 @@ pub enum Session {
         user: String,
         authenticator: Option<String>,
         credential: Secret,
+        derived: Option<Secret>,
         recovery: Option<Secret>,
     },
     Close {

@@ -164,7 +164,7 @@ check_whole_drive() {
     fail "the partitions aren't EFI, root and encrypted data: $(lsblk -no PARTTYPE,FSTYPE /dev/vdb | xargs)"
   pass "the encrypted data partition follows the system"
   grep -q '^ada:.*:Ada Lovelace:/var/home/ada:' "$root/etc/passwd" && grep -q '^wheel:.*ada' "$root/etc/group" &&
-    grep -q '^ada:\$' "$root/etc/shadow" || fail "the account isn't in the new system"
+    grep -q '^ada:\*:' "$root/etc/shadow" || fail "the account isn't in the new system"
   [[ -d "$TARGET/luft-accounts" && -z "$(ls -A "$state/home/ada")" && ! -e "$root/etc/NetworkManager/system-connections/Lovelace.nmconnection" ]] ||
     fail "private data is on the system partition"
   check_encrypted /dev/vdb3 "$state" "correct horse" wifi

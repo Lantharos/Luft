@@ -258,6 +258,21 @@ pub fn trusted_startup(uid: u32) -> Result<bool> {
 
 pub fn serve() -> Result<()> {
     match wire::read(&mut std::io::stdin().lock())? {
+        Session::Password {
+            user,
+            password,
+            recovery,
+        } => {
+            let answer = password::authenticate(
+                &user,
+                &Secret::new(password.expose().to_vec()),
+                recovery
+                    .map(|value| Secret::new(value.expose().to_vec()))
+                    .as_ref(),
+            )?;
+            wire::write(&mut std::io::stdout().lock(), &answer)?;
+            return Ok(());
+        }
         Session::Startup { user, recovery } => {
             let Ok(account) = Account::named(&user) else {
                 let admission = if recovery.is_some() {
@@ -283,6 +298,7 @@ pub fn serve() -> Result<()> {
             user,
             authenticator,
             credential,
+            derived,
             recovery,
         } => {
             ensure!(local(&user)?.0 == uid, "Different sign-in account");
@@ -294,6 +310,7 @@ pub fn serve() -> Result<()> {
                 authenticator.as_deref().unwrap_or_default(),
                 &key,
                 recovery.as_ref(),
+                derived.map(|v| Secret::new(v.expose().to_vec())).as_ref(),
             )?;
         }
         Session::Close { uid } => close(uid)?,
@@ -303,10 +320,16 @@ pub fn serve() -> Result<()> {
 }
 
 pub fn open(user: &str, password: &Secret) -> Result<()> {
-    open_with(user, "", password, None)
+    open_with(user, "", password, None, None)
 }
 
-fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secret>) -> Result<()> {
+fn open_with(
+    user: &str,
+    factor: &str,
+    material: &Secret,
+    recovery: Option<&Secret>,
+    derived: Option<&Secret>,
+) -> Result<()> {
     let account = Account::named(user)?;
     ensure!(
         (factor == fingerprint::FACTOR) == material.is_empty(),
@@ -319,7 +342,12 @@ fn open_with(user: &str, factor: &str, material: &Secret, recovery: Option<&Secr
     );
     let pre_id = account.id.clone();
     let precomputed = (!pending && factor.is_empty())
-        .then(|| super::unlock::account::DiskKeys::password(&account.id, material))
+        .then(|| match derived {
+            Some(seed) => {
+                super::unlock::account::DiskKeys::from_seed(&account.id, seed, "password")
+            }
+            None => super::unlock::account::DiskKeys::password(&account.id, material),
+        })
         .transpose()?;
     let _lock = layout::wait_claim()?;
     let account = Account::named(user)?;

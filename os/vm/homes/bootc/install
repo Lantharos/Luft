@@ -35,8 +35,7 @@ for folder in dev sys proc; do mount --bind "/$folder" "$root/$folder"; done
 mount -t tmpfs tmpfs "$root/run"
 mkdir -p "$root/var/home" "$root/var/lib" "$root/var/spool/mail" "$root/run/cryptsetup" "$root/run/trustd"
 if ! grep -qw luft.stage-conversion /proc/cmdline; then
-    chroot "$root" useradd -M -d /var/home/owner -u 1000 -G wheel owner
-    echo owner:owner-password | chroot "$root" chpasswd --crypt-method YESCRYPT
+    chroot "$root" useradd -p '*' -M -d /var/home/owner -u 1000 -G wheel owner
 fi
 echo root:luft-vm | chroot "$root" chpasswd --crypt-method YESCRYPT
 labels=("$root/etc" "$root/var")

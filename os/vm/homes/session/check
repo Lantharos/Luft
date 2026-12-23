@@ -58,8 +58,7 @@ if grep -qw luft.install-owner /proc/cmdline; then
     [[ -f /var/lib/luft-accounts/1000 ]]
     echo "Installed private owner"
 elif [[ ! -e /var/lib/luft-accounts/1000 ]]; then
-    id owner &>/dev/null || useradd -M -d /var/home/owner -u 1000 owner
-    echo owner:owner-password | chpasswd
+    id owner &>/dev/null || useradd -p '*' -M -d /var/home/owner -u 1000 owner
     echo "Preparing machine storage"
     echo "$recovery" | trustctl encryption initialize-machine /dev/vda3
     if grep -qw luft.trusted-vm /proc/cmdline; then
@@ -69,8 +68,7 @@ elif [[ ! -e /var/lib/luft-accounts/1000 ]]; then
     printf '%s\n%s\n' "$recovery" owner-password |
         trustctl encryption provision-home owner --size-mib 768
     if grep -qw luft.trusted-vm /proc/cmdline; then
-        useradd -M -d /var/home/guest -u 1001 guest
-        echo guest:guest-password | chpasswd
+        useradd -p '*' -M -d /var/home/guest -u 1001 guest
         printf '%s\n%s\n%s\n' "$recovery" "$other_key" guest-password |
             trustctl encryption provision-home guest --size-mib 256 --authorize owner
     fi
@@ -161,6 +159,7 @@ if grep -qw luft.trusted-vm /proc/cmdline; then
     if cryptsetup open --test-passphrase --token-only --token-type systemd-tpm2 /dev/vda3; then false; fi
     echo "Startup policy unavailable at the greeter"
 fi
+grep -Fq 'owner:*:' /etc/shadow
 echo "Starting sign-in services"
 systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
 if grep -qw luft.monument /proc/cmdline; then
@@ -219,6 +218,7 @@ RULE
         printf 'virtual reader' >/var/lib/fprint/owner/test/0/1
         manage fingerprint owner "$recovery" "" ""
         echo "Enrolled startup fingerprint"
+        /usr/libexec/login-password-check prepare
     else
         manage add second "$recovery" "$other_key" second-password
         uid=$(id -u second)
@@ -227,8 +227,11 @@ RULE
         manage retire second "$recovery" "" ""
         [[ ! -e /var/lib/luft-accounts/$uid ]]
         if id second; then exit 1; fi
+        /usr/libexec/login-password-check
     fi
     echo "Account management verified"
+elif grep -qw luft.fingerprint /proc/cmdline; then
+    /usr/libexec/login-password-check resume
 fi
 touch /run/greetd/signed-out
 echo logout >/run/login-finish

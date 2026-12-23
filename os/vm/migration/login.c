@@ -84,17 +84,6 @@ int main(int argc, char **argv) {
         puts("Account activated in the greeter");
         return 0;
     }
-    if (argc == 2 && !strcmp(argv[1], "change")) {
-        struct credentials replacement = {"replacement-password", 0};
-        struct pam_conv conversation = {respond, &replacement};
-        pam_handle_t *handle = NULL;
-        assert(pam_start("change", "owner", &conversation, &handle) == PAM_SUCCESS);
-        int changed = pam_chauthtok(handle, 0);
-        if (changed != PAM_SUCCESS)
-            fprintf(stderr, "Password change: %s\n", pam_strerror(handle, changed));
-        pam_end(handle, changed);
-        return changed;
-    }
     if (argc == 2 && !strcmp(argv[1], "recovered")) {
         struct credentials previous = {"replacement-password", 0};
         assert(!start("greetd", &previous));

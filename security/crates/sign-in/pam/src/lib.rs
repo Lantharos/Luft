@@ -40,6 +40,7 @@ const FINGERPRINT: &str = "fingerprint";
 enum Mode {
     SignIn,
     Startup,
+    Local,
     Storage,
     Verified,
     Password { confirming: bool },
@@ -63,6 +64,7 @@ fn mode(argc: c_int, argv: *const *const c_char) -> Option<Mode> {
 
 fn method(name: &[u8]) -> Option<Mode> {
     Some(match name {
+        b"local" => Mode::Local,
         b"storage" => Mode::Storage,
         b"startup" => Mode::Startup,
         b"password" => Mode::Password { confirming: false },
@@ -253,6 +255,7 @@ fn unless_fingerprint(handle: &Handle) -> c_int {
 
 fn authenticate(handle: &Handle, mode: Mode) -> c_int {
     match mode {
+        Mode::Local => return storage::local(handle),
         Mode::Startup => return storage::startup(handle),
         Mode::Storage => return storage::remember(handle),
         Mode::Verified => return verified(handle),
@@ -308,5 +311,13 @@ pub extern "C" fn pam_sm_setcred(
     _: c_int,
     _: *const *const c_char,
 ) -> c_int {
-    catch_unwind(AssertUnwindSafe(|| verified(&Handle(pamh)))).unwrap_or(PAM_SERVICE_ERR)
+    catch_unwind(AssertUnwindSafe(|| {
+        let handle = Handle(pamh);
+        if handle.has_data(storage::AUTHENTICATED) {
+            PAM_SUCCESS
+        } else {
+            verified(&handle)
+        }
+    }))
+    .unwrap_or(PAM_SERVICE_ERR)
 }

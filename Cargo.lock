@@ -12559,6 +12559,7 @@ dependencies = [
  "base64 0.23.1",
  "chacha20poly1305",
  "clap",
+ "constant_time_eq",
  "getrandom 0.4.4",
  "hkdf",
  "libc",

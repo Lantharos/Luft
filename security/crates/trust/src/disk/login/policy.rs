@@ -55,15 +55,25 @@ pub(super) fn enable(mut owner: Account, phrase: &Secret) -> Result<()> {
     resume(&owner, root, &partition)
 }
 
+pub(super) fn pending_enrollment(owner: &Account) -> Result<bool> {
+    match owner.verify() {
+        Ok(()) => Ok(false),
+        Err(_) if owner.trusted_startup => {
+            let mut original = owner.clone();
+            original.trusted_startup = false;
+            original.verify()?;
+            Ok(true)
+        }
+        Err(error) => Err(error),
+    }
+}
+
 pub(super) fn resume(owner: &Account, root: &Path, partition: &Path) -> Result<()> {
     let intent = root.join(".trusting");
     if !owner.trusted_startup || !intent.try_exists()? {
         return Ok(());
     }
-    let mut original = owner.clone();
-    original.trusted_startup = false;
-    if owner.verify().is_err() {
-        original.verify()?;
+    if pending_enrollment(owner)? {
         paths::write_private(&Path::new(PRIVATE).join(&owner.id), &owner.identity()?)?;
         File::open(PRIVATE)?.sync_all()?;
     }

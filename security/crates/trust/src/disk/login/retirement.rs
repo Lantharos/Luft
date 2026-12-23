@@ -77,6 +77,10 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
             fs::rename(&record, &saved)?;
             syncfs(File::open(&archive)?)?;
         }
+        if owner.verifier().try_exists()? {
+            fs::remove_file(owner.verifier())?;
+        }
+        owner.clear_failures()?;
         super::fingerprint::forget(&owner)?;
         account::retire(&partition, id)?;
         if image.try_exists()? {

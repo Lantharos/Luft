@@ -7,6 +7,10 @@ sidebar:
 
 People add keys and cards in Settings, or a key during [the first start](/start/first-start/#signing-in), and sign in with them on the login and lock screens, as [Security](/system/security/#security-keys-and-smart-cards) describes. This page is how that works.
 
+On systems with encrypted homes, the local PAM password module sends the password to trustd over a root-only socket. Each account shares a retry count across sign-in, screen unlock, password changes, sudo and administrator prompts. The fifth wrong password starts a 30-second wait. Further failures raise it to one minute, five minutes and then 15 minutes. Attempts during a wait leave its deadline unchanged. A successful password check or recovery reset clears the count.
+
+Trustd uses elapsed boot time within one boot and the system clock and uptime after a restart. With trusted startup the count lives on encrypted machine storage. Otherwise it lives beside the public registration so it can limit guesses before storage opens. These delays apply to live prompts. They cannot prevent offline guesses, detect a restored snapshot or guarantee elapsed time across changes to the hardware clock.
+
 On [account volumes](/inside/security/encrypting/#account-volumes), a device also needs to supply key material to open a closed home. A fingerprint match from fprintd can unlock a running session. For a closed home, the account must also have authorized the enrolled fingerprints under [trusted startup](/inside/security/encrypting/#requiring-trusted-startup). The TPM supplies the key material, and PAM verifies the fingerprint.
 
 ## The pieces

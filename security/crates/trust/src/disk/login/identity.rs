@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use super::{Account, PRIVATE, home, private_dir};
-use crate::paths;
+
 use crate::system::host::uuid;
 
 const NOBODY: u32 = 65534;
@@ -136,6 +136,9 @@ impl Account {
             let Some((user, rest)) = line.split_once(':') else {
                 continue;
             };
+            if user == self.user {
+                ensure!(rest.starts_with("*:"), "Expected a private password");
+            }
             if system_users.contains(user) {
                 let hash = rest.split(':').next().unwrap_or_default();
                 ensure!(
@@ -168,18 +171,8 @@ impl Account {
         allowed.extend(importing.iter().cloned());
         let saved: Identity =
             serde_json::from_slice(&fs::read(Path::new(PRIVATE).join(&self.id))?)?;
-        let mut current = self.inspect(Some(&allowed))?;
-        if self.changing().try_exists()? {
-            current.shadow = saved.shadow;
-        }
+        let current = self.inspect(Some(&allowed))?;
         ensure!(saved == current, "Account identity changed");
-        Ok(())
-    }
-
-    pub(super) fn save_identity(&self) -> Result<()> {
-        self.verify()?;
-        paths::write_private(&Path::new(PRIVATE).join(&self.id), &self.identity()?)?;
-        fs::File::open(PRIVATE)?.sync_all()?;
         Ok(())
     }
 }

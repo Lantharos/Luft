@@ -95,7 +95,7 @@ Checks of single parts live in a `vm` folder next to their code and share `os/vm
 | `sushi/vm/run.sh` | Starting without a display reaches the login screen, with the graphics driver loading before and after it | 4 min |
 | `apps/system/disks/vm/run.sh`, `grow/run.sh`, `move/run.sh` | Removing other systems, growing Luft, and moving it across drives with a power cut in the middle | up to 2 h each |
 
-A drive started directly with the image's kernel has SELinux off, since its files carry no labels; `relabel_root_drive` labels it once, after which `SELINUX="selinux=1 enforcing=1"` starts it enforcing, so a check fails on anything SELinux denies. The shield, firewall and remote login checks take `LUFT_VM_CHECK_IMAGE=IMAGE` to check a built image as it is, without this checkout's programs on top, as the nightly does.
+A drive started directly with the image's kernel has SELinux off, since its files carry no labels; `relabel_root_drive` labels it once, after which `SELINUX="selinux=1 enforcing=1"` starts it enforcing, so a check fails on anything SELinux denies. The Shelter, firewall and remote login checks take `LUFT_VM_CHECK_IMAGE=IMAGE` to check a built image as it is, without this checkout's programs on top, as the nightly does.
 
 Luft opens no text console unless Developer tools is on, so no check waits for a `login:` prompt. A service in the check image writes each result to the serial console instead, and `disk.sh` opens root's console on the drives it makes. The installer check installs its own check image, so each drive it installs says on the serial console that it started through SushiBoot and that setup stayed on screen.
 
@@ -132,7 +132,9 @@ On every push and pull request, `.github/workflows/checks.yml` runs only what a 
 
 The systemd check takes the user or system scope from each component’s install destination in `image.toml`. Units installed by scripts have explicit scopes in `.github/scripts/units/units.ts`. Run `bun .github/scripts/units/index.ts` to compare the offline systemd analysis with the recorded values.
 
-Before the nightly tag moves, the Image workflow installs each new image, the standard and the NVIDIA one, in a VM with `os/vm/disk.sh` and runs `os/vm/check.py session` on it. The tag only moves when that passes. Beside it, the shield, firewall and remote login checks run on the new standard image as it was built. Their failures mark the run as failed and keep their serial logs, but don't hold the tag back. The other part checks, `check.py rollback` and `check.py desktop-rollback` run by hand: the rollback and no-display checks seal images of their own, which needs the system before sealing and the signing keys the nightly keeps to its build.
+The Image workflow checks the signed candidates by digest. It installs the standard and NVIDIA images in separate VMs with `os/vm/disk.sh` and runs `os/vm/check.py session` on each. Three more VMs test Shelter, the firewall and remote login on the standard image. Both boot tests and all three security checks must pass before the workflow publishes either version tag or moves the nightly channel. Failed checks keep their serial logs.
+
+Run `check.py rollback` and `check.py desktop-rollback` by hand. The rollback and no-display checks seal images of their own, which need the system before sealing and the signing keys the nightly keeps to its build.
 
 ## Single-drive migration
 

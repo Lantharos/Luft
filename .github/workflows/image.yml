@@ -81,7 +81,6 @@ jobs:
       id-token: write
     outputs:
       version: ${{ steps.version.outputs.version }}
-      tags: ${{ steps.version.outputs.tags }}
       notes: ${{ steps.version.outputs.notes }}
       stable-released: ${{ steps.version.outputs.stable-released }}
       base: ${{ steps.parts.outputs.base }}
@@ -129,10 +128,8 @@ jobs:
           number=1
           [[ "$current" =~ ^"$target"-nightly\.([0-9]+)$ ]] && number=$(( BASH_REMATCH[1] + 1 ))
           version="$target-nightly.$number"
-          tags=("$MAJOR-nightly" "$version")
           {
             echo "version=$version"
-            echo "tags=${tags[*]}"
             echo "stable-released=${last:+1}"
             echo "notes=$(bun .github/scripts/changelog/index.ts since "$built")"
           } >> "$GITHUB_OUTPUT"
@@ -521,6 +518,9 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     environment: signing
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+      nvidia-digest: ${{ steps.push.outputs.nvidia-digest }}
     permissions:
       contents: read
       packages: write
@@ -570,7 +570,8 @@ jobs:
         if: always()
         run: rm -rf "$LUFT_KEYS"
 
-      - name: Push and sign
+      - name: Push and sign the candidates
+        id: push
         env:
           LUFT_IMAGE_KEY_P384: ${{ secrets.LUFT_IMAGE_KEY_P384 }}
           LUFT_IMAGE_KEY_P384_PASSWORD: ${{ secrets.LUFT_IMAGE_KEY_P384_PASSWORD }}
@@ -591,9 +592,9 @@ jobs:
           for suffix in "" -nvidia; do
             (
               podman push --sign-by-sigstore-private-key "$key/private" --sign-passphrase-file "$key/password" \
-                --digestfile "$key/digest$suffix" "localhost/luft:$FEDORA$suffix" "$IMAGE:$VERSION$suffix"
+                --digestfile "$key/digest$suffix" "localhost/luft:$FEDORA$suffix" "$IMAGE:candidate$suffix"
               skopeo copy --retry-times 3 --preserve-digests --sign-by-sigstore-private-key "$key/earlier-private" \
-                --sign-passphrase-file "$key/earlier-password" "docker://$IMAGE@$(<"$key/digest$suffix")" "docker://$IMAGE:$VERSION$suffix"
+                --sign-passphrase-file "$key/earlier-password" "docker://$IMAGE@$(<"$key/digest$suffix")" "docker://$IMAGE:candidate$suffix"
               cosign sign --yes "$IMAGE@$(<"$key/digest$suffix")"
             ) &
             pids+=($!)
@@ -603,11 +604,13 @@ jobs:
             wait "$pid" || failed=1
           done
           ((failed == 0))
+          echo "digest=$(<"$key/digest")" >> "$GITHUB_OUTPUT"
+          echo "nvidia-digest=$(<"$key/digest-nvidia")" >> "$GITHUB_OUTPUT"
 
   gate:
     name: Boot test (${{ matrix.variant.name }})
-    needs: [plan, image]
-    if: always() && needs.image.result == 'success'
+    needs: image
+    if: "!cancelled() && needs.image.result == 'success'"
     runs-on: ubuntu-26.04
     timeout-minutes: 75
     strategy:
@@ -616,10 +619,12 @@ jobs:
         variant:
           - name: default
             suffix: ""
+            digest: ${{ needs.image.outputs.digest }}
           - name: NVIDIA
             suffix: -nvidia
+            digest: ${{ needs.image.outputs.nvidia-digest }}
     env:
-      VERSION: ${{ needs.plan.outputs.version }}
+      DIGEST: ${{ matrix.variant.digest }}
       SUFFIX: ${{ matrix.variant.suffix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -638,8 +643,8 @@ jobs:
           password="$(openssl rand -hex 16)"
           echo "::add-mask::$password"
           echo "VM_PASSWORD=$password" >> "$GITHUB_ENV"
-          podman pull --quiet "$IMAGE:$VERSION$SUFFIX" > /dev/null
-          LUFT_VM="$RUNNER_TEMP/vm" VM_PASSWORD="$password" VM_FOLLOWS="$IMAGE:$MAJOR-nightly$SUFFIX" os/vm/disk.sh "$IMAGE:$VERSION$SUFFIX"
+          podman pull --quiet "$IMAGE@$DIGEST" > /dev/null
+          LUFT_VM="$RUNNER_TEMP/vm" VM_PASSWORD="$password" VM_FOLLOWS="$IMAGE:$MAJOR-nightly$SUFFIX" os/vm/disk.sh "$IMAGE@$DIGEST"
 
       - name: Start it with Secure Boot and sign in
         run: os/vm/check.py --out "$RUNNER_TEMP/boot-test" session
@@ -656,8 +661,8 @@ jobs:
 
   vm-checks:
     name: VM check (${{ matrix.check.name }})
-    needs: [plan, image]
-    if: always() && needs.image.result == 'success'
+    needs: image
+    if: "!cancelled() && needs.image.result == 'success'"
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     strategy:
@@ -671,7 +676,7 @@ jobs:
           - name: remote login
             folder: security/vm/remote-login
     env:
-      VERSION: ${{ needs.plan.outputs.version }}
+      DIGEST: ${{ needs.image.outputs.digest }}
       FOLDER: ${{ matrix.check.folder }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -684,8 +689,8 @@ jobs:
 
       - name: Check the new nightly as it was built
         run: |
-          podman pull --quiet "$IMAGE:$VERSION" > /dev/null
-          LUFT_VM_CHECK_IMAGE="$IMAGE:$VERSION" "$FOLDER/run.sh"
+          podman pull --quiet "$IMAGE@$DIGEST" > /dev/null
+          LUFT_VM_CHECK_IMAGE="$IMAGE@$DIGEST" "$FOLDER/run.sh"
 
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -696,13 +701,14 @@ jobs:
           retention-days: 14
 
   publish:
-    needs: [plan, image, gate]
-    if: always() && needs.gate.result == 'success'
+    needs: [plan, image, gate, vm-checks]
+    if: "!cancelled() && needs.gate.result == 'success' && needs.vm-checks.result == 'success'"
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
       VERSION: ${{ needs.plan.outputs.version }}
-      TAGS: ${{ needs.plan.outputs.tags }}
+      DIGEST: ${{ needs.image.outputs.digest }}
+      NVIDIA_DIGEST: ${{ needs.image.outputs.nvidia-digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -732,13 +738,11 @@ jobs:
             aws s3 cp - "s3://$R2_BUCKET/nightly/notes/$VERSION.json" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" \
               --content-type application/json --only-show-errors
 
-      - name: Tag both images
+      - name: Tag the tested images
         run: |
-          for tag in $TAGS; do
-            [[ "$tag" != "$VERSION" ]] || continue
-            for suffix in "" -nvidia; do
-              skopeo copy --retry-times 3 --preserve-digests "docker://$IMAGE:$VERSION$suffix" "docker://$IMAGE:$tag$suffix"
-            done
+          for tag in "$VERSION" "$MAJOR-nightly"; do
+            skopeo copy --retry-times 3 --preserve-digests "docker://$IMAGE@$DIGEST" "docker://$IMAGE:$tag"
+            skopeo copy --retry-times 3 --preserve-digests "docker://$IMAGE@$NVIDIA_DIGEST" "docker://$IMAGE:$tag-nvidia"
           done
 
   nightly-stick:

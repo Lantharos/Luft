@@ -62,11 +62,7 @@ start_session() {
   systemctl start user@1000.service || fail "mara's systemd didn't start"
   echo '{"passwords": ["luft-vm"]}' | install -o mara -m 600 /dev/stdin /home/mara/prompter.json
   as_mara python3 "$SHARE/prompter.py" /home/mara/prompter.json /home/mara/prompter.log &
-  for _ in $(seq 40); do
-    as_mara busctl --user status com.lantharos.Kestrel >/dev/null 2>&1 && return 0
-    sleep 0.5
-  done
-  fail "the stand-in prompter never appeared"
+  as_mara gdbus wait --session --timeout 20 com.lantharos.Roof || fail "the stand-in prompter never appeared"
 }
 
 legitimate_keyring() {

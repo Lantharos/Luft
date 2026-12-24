@@ -1,9 +1,14 @@
 use std::ffi::CString;
 use std::fs;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
-use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, mount_remount, unmount};
+use rustix::fs::CWD;
+use rustix::mount::{
+    MountFlags, MountPropagationFlags, MoveMountFlags, OpenTreeFlags, UnmountFlags, mount,
+    mount_bind, mount_change, mount_remount, move_mount, open_tree, unmount,
+};
 
 use super::{STATE_TYPE, adjacent, private_dir};
 use crate::disk::unlock::{account, luks};
@@ -177,6 +182,30 @@ fn validate_fstab(path: &Path) -> Result<()> {
     Ok(())
 }
 
+fn protect_tls(source: &Path, target: &Path) -> Result<()> {
+    let certs = target.join("certs");
+    let info = certs.symlink_metadata()?;
+    ensure!(
+        info.is_dir() && info.uid() == 0 && info.mode() & 0o022 == 0,
+        "Unsafe certificate directory"
+    );
+    let index = open_tree(
+        CWD,
+        &certs,
+        OpenTreeFlags::OPEN_TREE_CLONE | OpenTreeFlags::OPEN_TREE_CLOEXEC,
+    )?;
+    mount_bind(source, target)?;
+    mount_change(target, MountPropagationFlags::PRIVATE)?;
+    move_mount(
+        index,
+        "",
+        CWD,
+        &certs,
+        MoveMountFlags::MOVE_MOUNT_F_EMPTY_PATH,
+    )?;
+    Ok(())
+}
+
 fn configuration() -> Result<()> {
     let image = Path::new(IMAGE).join("etc");
     let system = Path::new("/sysroot/etc");
@@ -195,7 +224,12 @@ fn configuration() -> Result<()> {
             source.canonicalize()? == source && target.canonicalize()? == target,
             "Unexpected /etc/{name} link"
         );
-        mount_bind(&source, &target).with_context(|| format!("Could not protect /etc/{name}"))?;
+        if *name == "pki/tls" {
+            protect_tls(&source, &target).context("Could not protect TLS configuration")?;
+        } else {
+            mount_bind(&source, &target)
+                .with_context(|| format!("Could not protect /etc/{name}"))?;
+        }
     }
     validate_fstab(&system.join("fstab"))?;
     absent(&system.join("ld.so.preload"))?;

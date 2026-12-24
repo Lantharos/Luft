@@ -37,3 +37,7 @@ for runtime in "$destdir"/usr/lib/sabine/runtimes/cef/*/; do
   share_resources "${runtime%/}"
 done
 put_cli_on_path
+
+units="$destdir/usr/lib/systemd/user"
+mkdir -p "$units/graphical-session.target.wants"
+mv "$units/default.target.wants/sabine.service" "$units/graphical-session.target.wants/"

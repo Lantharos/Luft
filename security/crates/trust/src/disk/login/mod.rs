@@ -55,17 +55,25 @@ fn private_dir(path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn bind(source: &Path, target: &str) -> Result<()> {
+fn bind(source: &Path, target: &str, prepare: impl FnOnce() -> Result<()>) -> Result<()> {
     Tool::new("mount")
         .arg("--bind")
         .arg(source)
         .arg(target)
         .status()?;
-    if Path::new("/sys/fs/selinux/enforce").exists()
-        && let Err(error) = Tool::new("restorecon").args(["-F", target]).status()
-    {
+    if let Err(error) = prepare() {
         Tool::new("umount").arg(target).status()?;
         return Err(error);
+    }
+    Ok(())
+}
+
+fn relabel(target: &str, children: impl IntoIterator<Item = PathBuf>) -> Result<()> {
+    if Path::new("/sys/fs/selinux/enforce").exists() {
+        Tool::new("restorecon")
+            .args(["-F", target])
+            .args(children)
+            .status()?;
     }
     Ok(())
 }
@@ -249,7 +257,7 @@ impl Account {
         }
         private_dir(Path::new(&target))?;
         ensure!(fs::read_dir(&target)?.next().is_none(), "Home is not empty");
-        bind(Path::new(&source), &target)
+        bind(Path::new(&source), &target, || relabel(&target, []))
     }
 }
 

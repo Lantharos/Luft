@@ -139,22 +139,32 @@ fn check_empty(path: &Path, spec: &Mount) -> Result<()> {
     Ok(())
 }
 
-fn ensure_children(spec: &Mount) -> Result<()> {
+fn prepare_storage(spec: &Mount, newly_mounted: bool) -> Result<()> {
     let expected_gid = spec.group.and_then(group_gid);
-    let enforcing = Path::new("/sys/fs/selinux/enforce").exists();
+    let mut needs_labels = newly_mounted;
+    let root = Path::new(spec.target);
     for &(child, mode) in spec.children {
-        let path = Path::new(spec.target).join(child);
-        if path.try_exists()? {
-            continue;
+        let path = root.join(child);
+        match path.symlink_metadata() {
+            Ok(info) => {
+                ensure!(info.is_dir(), "Expected a directory at {}", path.display());
+                continue;
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => (),
+            Err(error) => return Err(error.into()),
         }
         DirBuilder::new().mode(mode).create(&path)?;
         if let Some(gid) = expected_gid {
             chown(&path, None, Some(gid))?;
         }
         fs::set_permissions(&path, Permissions::from_mode(mode))?;
-        if enforcing {
-            Tool::new("restorecon").args(["-F"]).arg(&path).status()?;
-        }
+        needs_labels = true;
+    }
+    if needs_labels {
+        super::relabel(
+            spec.target,
+            spec.children.iter().map(|(child, _)| root.join(child)),
+        )?;
     }
     Ok(())
 }
@@ -165,15 +175,11 @@ fn attach(spec: &Mount) -> Result<bool> {
     folder(&source, spec, true)?;
     folder(path, spec, false)?;
     if attached(spec.target)? {
-        ensure_children(spec)?;
+        prepare_storage(spec, false)?;
         return Ok(false);
     }
     check_empty(path, spec)?;
-    super::bind(&source, spec.target)?;
-    if let Err(error) = ensure_children(spec) {
-        let _ = Tool::new("umount").arg(spec.target).status();
-        return Err(error);
-    }
+    super::bind(&source, spec.target, || prepare_storage(spec, true))?;
     Ok(true)
 }
 

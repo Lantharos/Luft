@@ -114,8 +114,10 @@ install -Dm644 "$desktop/data/session/luft-portals.conf" -t "$destdir/usr/share/
 for kind in scope service; do
   install -Dm644 "$desktop/data/session/app-$kind-limits.conf" \
     "$destdir/usr/lib/systemd/user/app-.$kind.d/50-luft-limits.conf"
+done
+for unit in app-.scope app-.service sabine.service; do
   install -Dm644 "$desktop/data/session/app-session.conf" \
-    "$destdir/usr/lib/systemd/user/app-.$kind.d/50-luft-session.conf"
+    "$destdir/usr/lib/systemd/user/$unit.d/50-luft-session.conf"
 done
 install -Dm644 "$desktop/data/session/session-slice.conf" \
   "$destdir/usr/lib/systemd/user/session.slice.d/50-luft-session.conf"

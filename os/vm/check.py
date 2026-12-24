@@ -153,7 +153,8 @@ class Check:
         self.machine.type(PASSWORD + "\n")
         self.log(f"typed {USER}'s password")
         states = f"systemctl --user --machine={USER}@ is-active {SESSION_UNITS}"
-        self.wait("the desktop is up", lambda: self.succeeds(f'test "$({states} | sort -u)" = active'), 300)
+        desktop = f'pgrep -u {USER} -x kestrel >/dev/null && test "$({states} | sort -u)" = active'
+        self.wait("the desktop is up", lambda: self.succeeds(desktop), 300)
         self.steady("Kestrel", f"systemctl --user --machine={USER}@ show --property=MainPID --value kestrel.service")
         renderer = self.output("journalctl -b -o cat --no-pager _SYSTEMD_USER_UNIT=kestrel.service "
                                "| grep 'kestrel: rendering on ' | tail -1")
@@ -191,7 +192,7 @@ class Check:
             if self.output("getenforce") != "Enforcing":
                 raise MachineError("SELinux isn't enforcing")
             verify_boot(self.out)
-            self.log("no failed units, SELinux denials or restart loops")
+            self.log("no failed units or generators, SELinux denials or restart loops")
 
     def failed(self, error: Exception):
         self.log(f"FAILED: {error}")
@@ -211,6 +212,8 @@ def verify_boot(out: Path):
     problems = [failed] if failed else []
     for line in journal.splitlines():
         if re.search(r"avc:\s+denied\b", line, re.IGNORECASE):
+            problems.append(line)
+        elif "(generators)[" in line and "failed with exit status" in line:
             problems.append(line)
         elif re.search(r"systemd\[\d+\]: ", line):
             restart = re.search(r"Scheduled restart job, restart counter is at (\d+)", line)

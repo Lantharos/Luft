@@ -66,7 +66,9 @@ The desktop checks use virtio-gpu Venus. They need QEMU with D-Bus and OpenGL di
 
 With `GPU=venus`, `qemu.sh` checks the host with `vulkaninfo` and excludes Lavapipe when a hardware GPU is available. An explicit choice of Vulkan drivers takes precedence. On a CPU-only runner Mesa can provide software Vulkan.
 
-The `session` and `packages` checks require SELinux to be enforcing. They check the system and user managers for failed units and the boot journal for failed starts, repeated automatic restarts and SELinux denials. Missing diagnostics also fail the check.
+For Sabine to share frames with Kestrel, the host’s Virgl renderer must advertise compatible buffer layouts to Venus. A guest can run Kestrel on the GPU while Settings still paints on the CPU. Check for `Painting without shared` in the guest journal and check the host’s Virgl build when this happens.
+
+The `session` and `packages` checks require SELinux to be enforcing. They check the system and user managers for failed units and the boot journal for failed generators, failed starts, repeated automatic restarts and SELinux denials. Missing diagnostics also fail the check.
 
 `LUFT_VM` picks another folder than `os/vm/state`, so VMs can live side by side. `check.py` keeps its screenshots, the serial console, the journal and `bootc status` in `check` inside it when a step fails or times out.
 

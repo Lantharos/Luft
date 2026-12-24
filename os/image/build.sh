@@ -43,7 +43,7 @@ localhost/luft-kernel:$FEDORA, where os/image/seal.sh takes it from.
 
 The image is put together from parts: Kestrel, the boot services, the Twemoji font, the assets (Luft's
 cursors and what the FIDO Alliance's Metadata Service says about each model of
-security key), the upstream programs (bootc, xdg-desktop-portal, virglrenderer and QEMU rebuilt with
+security key), the upstream programs (bootc, IBus, xdg-desktop-portal, virglrenderer and QEMU rebuilt with
 Luft's patches, and Zypak), the cloud drive helper, the web runtime, Helium, the system services, each app, the
 schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's
 built from, the Fedora image's digest and the CEF build included, in LUFT_PARTS (default
@@ -183,22 +183,23 @@ base_version() {
 resolve_rebuilds() {
   [[ " $* " == *" upstream "* || " $* " == *" rclone "* ]] || return 0
   pull_base
-  local name version portal="" virgl="" qemu=""
+  local name version ibus="" portal="" virgl="" qemu=""
   rclone=""
   while IFS='=' read -r name version; do
     case "$name" in
+      ibus) ibus="$version" ;;
       xdg-desktop-portal) portal="$version" ;;
       virglrenderer) virgl="$version" ;;
       qemu) qemu="$version" ;;
       rclone) rclone="$version" ;;
     esac
   done < <(podman run --rm "$base" dnf repoquery --quiet --latest-limit 1 --arch "$(uname -m)" \
-    --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' xdg-desktop-portal virglrenderer qemu rclone)
-  [[ -n "$portal" && -n "$virgl" && -n "$qemu" && -n "$rclone" ]] || {
-    echo "Failed to resolve upstream versions (portal=$portal virgl=$virgl qemu=$qemu rclone=$rclone)" >&2
+    --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' ibus xdg-desktop-portal virglrenderer qemu rclone)
+  [[ -n "$ibus" && -n "$portal" && -n "$virgl" && -n "$qemu" && -n "$rclone" ]] || {
+    echo "Failed to resolve upstream versions (ibus=$ibus portal=$portal virgl=$virgl qemu=$qemu rclone=$rclone)" >&2
     return 1
   }
-  upstream="PORTAL=$portal VIRGL=$virgl QEMU=$qemu"
+  upstream="IBUS=$ibus PORTAL=$portal VIRGL=$virgl QEMU=$qemu"
 }
 
 bootc_version() {

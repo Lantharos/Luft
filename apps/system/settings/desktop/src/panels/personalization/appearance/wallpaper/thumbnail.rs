@@ -92,7 +92,7 @@ pub fn preview(source: &Path) -> Result<PathBuf, String> {
         return Ok(source.to_owned());
     }
     let target = cached_path(source, "wallpapers", "jpg")?;
-    if !target.exists() {
+    if !target.metadata().is_ok_and(|file| file.len() > 0) {
         let preview = if is_video(source) {
             first_frame(source)?
         } else {

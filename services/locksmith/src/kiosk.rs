@@ -1,4 +1,4 @@
-use std::process::Command;
+use std::path::Path;
 
 use anyhow::Result;
 use luft_policy::Policy;
@@ -14,9 +14,13 @@ pub fn apply(policy: &Policy) -> Result<()> {
     if policy.kiosk.running().is_some() || !policy.one_app.accounts.is_empty() {
         run("systemctl", &["start", "--no-block", SERVICE])?;
     }
-    let _ = Command::new("systemctl")
-        .args(["stop", &format!("{RESET}.timer")])
-        .status();
+    let timer = format!("{RESET}.timer");
+    if Path::new("/run/systemd/transient")
+        .join(&timer)
+        .try_exists()?
+    {
+        run("systemctl", &["stop", &timer])?;
+    }
     if let (Some(_), Some(time)) = (policy.kiosk.running(), &policy.kiosk.reset_at) {
         let (hour, minute) = time.hour_and_minute();
         run(

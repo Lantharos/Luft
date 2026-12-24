@@ -1,0 +1,102 @@
+--- a/client/wayland/ibuswaylandim.c
++++ b/client/wayland/ibuswaylandim.c
+@@ -3459,17 +3459,6 @@
+         wl_seat_add_listener (seat->seat, &seat_listener, seat);
+         g_ptr_array_add (priv->seats, seat);
+-        /* Assume the constructor of IBusWaylandIM is done and the second
+-         * seat is called here and don't have to wait for
+-         * wl_display_roundtrip().
+-         */
+-        if (priv->seat) {
+-            seat->input_method_v2 =
+-                    zwp_input_method_manager_v2_get_input_method (
+-                            priv->input_method_manager_v2,
+-                            seat->seat);
+-            zwp_input_method_v2_add_listener (seat->input_method_v2,
+-                                              &input_method_listener_v2, wlim);
+-        }
+-        priv->seat = seat;
++        if (!priv->seat)
++            priv->seat = seat;
+     } else if (!g_strcmp0 (interface,
+                            zwp_virtual_keyboard_manager_v1_interface.name)) {
+--- a/ui/gtk3/propertypanel.vala
++++ b/ui/gtk3/propertypanel.vala
+@@ -96,5 +96,6 @@
+         // PropertyPanel runs before KDE5 panel runs and
+         // monitor the desktop size.
+-        monitor_net_workarea_atom();
++        if (m_root_window != null)
++            monitor_net_workarea_atom();
+ #endif
+     }
+--- a/ui/gtk3/application.vala
++++ b/ui/gtk3/application.vala
+@@ -46,2 +46,3 @@
+     private static IBus.WaylandIM m_wayland_im;
++    private static void *wl_display;
+     private static bool m_exec_daemon;
+@@ -114,3 +115,9 @@
+             m_panel.set_log(m_log, m_verbose);
+-#if USE_GDK_WAYLAND
++        m_panel.load_engines();
++#if USE_GDK_WAYLAND
++        if (wl_display != null && m_wayland_im == null)
++            m_wayland_im = new IBus.WaylandIM("bus", bus,
++                                              "wl_display", wl_display,
++                                              "log", m_log,
++                                              "verbose", m_verbose);
+         if (m_wayland_im != null) {
+@@ -284,3 +291,2 @@
+         assert (open_log());
+-        void *wl_display = null;
+         ulong i = 0;
+@@ -326,23 +332,6 @@
+         }
+-        if (!bus.is_connected()) {
+-            if (m_exec_daemon) {
+-                m_log.printf("Failed to connect to ibus-daemon\n");
+-                m_log.flush();
+-                assert_not_reached();
+-            } else {
+-                m_bus_connected_id = bus.connected.connect((bus) => {
+-                    m_wayland_im = new IBus.WaylandIM("bus", bus,
+-                                                      "wl_display", wl_display,
+-                                                      "log", m_log,
+-                                                      "verbose", m_verbose);
+-                    bus.disconnect(m_bus_connected_id);
+-                    m_bus_connected_id = 0;
+-                });
+-            }
+-        }
+-        if (bus.is_connected()) {
+-            m_wayland_im = new IBus.WaylandIM("bus", bus,
+-                                              "wl_display", wl_display,
+-                                              "log", m_log,
+-                                              "verbose", m_verbose);
++        if (!bus.is_connected() && m_exec_daemon) {
++            m_log.printf("Failed to connect to ibus-daemon\n");
++            m_log.flush();
++            assert_not_reached();
+         }
+--- a/ui/gtk3/panel.vala
++++ b/ui/gtk3/panel.vala
+@@ -161,4 +161,2 @@
+         });
+-
+-        state_changed();
+     }
+@@ -1089,2 +1087,2 @@
+-    public void load_settings() {
++    public void load_engines() {
+         init_engines_order();
+@@ -1100,2 +1098,9 @@
+                        m_settings_general.get_strv("engines-order"));
++        state_changed();
++    }
++
++    public void load_settings() {
++#if USE_GDK_WAYLAND
++        use_system_keymap(m_use_system_keyboard_layout);
++#endif
+         BindingCommon.unbind_switch_shortcut(

@@ -57,6 +57,12 @@ keep_usr_local_in_var() {
   systemd-tmpfiles --create /usr/lib/tmpfiles.d/luft-usr-local.conf
 }
 
+set_image_permissions() {
+  chown root:polkitd /etc/polkit-1/rules.d
+  chmod 0750 /etc/polkit-1/rules.d
+  rm /usr/lib/tmpfiles.d/{polkit-tmpfiles,root}.conf
+}
+
 configure_security() {
   local module modules=()
   for module in /usr/share/selinux/packages/luft/*.cil; do
@@ -144,6 +150,7 @@ write_base_image
 write_release_facts
 enable_units
 keep_usr_local_in_var
+set_image_permissions
 configure_security
 check_sabine_apps
 write_default_apps

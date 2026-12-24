@@ -114,6 +114,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   - An app launched with a token that names it counts as starting until a window of it appears or 15 seconds pass.
   - Meanwhile the pointer shows it's busy.
 - Text input through `zwp_text_input_v3`, input methods through `zwp_input_method_v2`, and on-screen keyboards through `zwp_virtual_keyboard_v1`.
+  - Each seat has one primary input method. IBus uses the desktop seat. Roof’s on-screen keyboard, dictation and character picker can insert text there without taking the keyboard grab from IBus. The automation seat has its own focus and input method.
   - With version 2 of `zwp_text_input_v3`, the app with keyboard focus can ask Roof to show or hide the keyboard for its active text field. Roof shows it after touch input or when the on-screen keyboard is enabled in Accessibility. While locked, only the lock screen can ask.
   - Candidate lists sit under the text cursor.
   - A floating window whose field the keyboard would cover slides up above it.

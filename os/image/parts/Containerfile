@@ -104,7 +104,18 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     /src/os/image/parts/stages/rebuild.sh qemu "${QEMU}" /out/qemu every && \
     /src/os/image/parts/stages/zypak.sh "${ZYPAK}" /stage
 
+FROM builder AS ibus-build
+ARG IBUS
+COPY os/image/patches/ibus /src/os/image/patches/ibus
+COPY os/image/stages/koji.sh /src/os/image/stages/koji.sh
+COPY os/image/parts/stages/rebuild.sh /src/os/image/parts/stages/rebuild.sh
+RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
+    systemd-id128 new > /etc/machine-id && \
+    /src/os/image/parts/stages/rebuild.sh ibus "${IBUS}" /out every && \
+    mkdir /rpms && cp /out/ibus{,-libs,-gtk3,-gtk4,-panel,-wayland}-[0-9]*.rpm /out/python3-ibus-[0-9]*.rpm /rpms/
+
 FROM scratch AS upstream
+COPY --from=ibus-build /rpms/ /rpms/
 COPY --from=upstream-build /stage /stage
 COPY --from=upstream-build /out/ /
 

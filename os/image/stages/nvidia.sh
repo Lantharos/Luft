@@ -7,7 +7,9 @@ source "$(dirname "$0")/rpmfusion.sh"
 use_rpmfusion
 dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs "$driver"/rpms/*.rpm libva-nvidia-driver
 forget_rpmfusion
-rm /usr/share/applications/nvidia-settings.desktop
+dnf remove -y --setopt=protected_packages= grubby 'grub2-*' os-prober
+dnf check --dependencies
+rm /usr/share/applications/nvidia-settings.desktop /etc/xdg/autostart/nvidia-settings-user.desktop
 dnf clean all
 cp -a "$driver/stage/." /
 

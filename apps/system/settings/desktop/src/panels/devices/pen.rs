@@ -6,7 +6,7 @@ use serde::Serialize;
 use specta::Type;
 use zbus::{MatchRule, MessageStream, Proxy};
 
-const PATH: &str = "/com.lantharos.Roof/Pens";
+const PATH: &str = "/com/lantharos/Roof/Pens";
 const PENS: &str = "com.lantharos.Roof.Pens";
 const BUS: &str = "org.freedesktop.DBus";
 const NOTES: &str = "com.lantharos.heft.desktop";

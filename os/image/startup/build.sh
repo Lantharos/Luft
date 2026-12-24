@@ -69,7 +69,13 @@ policy_signers() {
 
 mkdir -p "$work/$kernel"
 ln -s "$kernels/$kernel/vmlinuz" "$work/$kernel/vmlinuz"
-dracut --quiet --force --no-hostonly --omit "${unused_modules[*]}" --omit-drivers "${unused_drivers[*]}" \
+install -d -m 0700 /var/roothome
+echo sysloglvl=0 > /etc/dracut.conf.d/99-luft-build.conf
+rm /usr/lib/modules-load.d/fuse-overlayfs.conf
+mkdir "$work/accounts"
+awk -F: '!seen[$1]++' /etc/group /usr/lib/group > "$work/accounts/group"
+dracut --quiet --force --no-hostonly --include "$work/accounts" /etc \
+  --omit "${unused_modules[*]}" --omit-drivers "${unused_drivers[*]}" \
   --kver "$kernel" "$work/$kernel/initramfs.img"
 startup_image --output="$work/unsigned.efi"
 main="$(command_line "$work/unsigned.efi")"

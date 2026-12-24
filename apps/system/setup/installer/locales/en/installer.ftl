@@ -48,7 +48,6 @@ installer-startup-partition-failed = Couldn't make the partition for Luft's star
 installer-root-partition-failed = Couldn't make the partition for Luft
 installer-data-space = The data partition is too small for the new account
 installer-recovery-key-invalid = The recovery key is invalid
-installer-recovery-key-missing = The recovery key is missing
 installer-no-data = No partition for Luft's data was made
 installer-encryption-failed = Luft's partition couldn't be encrypted
 installer-shrink-failed = Windows couldn't be made smaller

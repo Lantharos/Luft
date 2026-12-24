@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::fs;
 use std::mem;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use super::rules::{
@@ -8,7 +9,7 @@ use super::rules::{
     load_ignore_file,
 };
 use super::stat::stat;
-use super::tree::{Folder, Kind, Node, Tree};
+use super::tree::{Folder, Kind, Tree};
 
 const MAX_NODES: usize = 2_000_000;
 
@@ -54,13 +55,13 @@ impl Tree {
             .children
             .iter()
             .copied()
-            .filter(|&child| match &self.nodes[child as usize].kind {
-                Kind::Folder(folder) => everything || force || folder.read.is_none(),
-                _ => false,
+            .filter(|&child| {
+                self.folder(child)
+                    .is_some_and(|folder| everything || force || folder.read.is_none())
             })
             .collect();
         for child in folders {
-            path.push(&*self.nodes[child as usize].name);
+            path.push(self.name(child));
             changed |= self.visit(
                 child,
                 Visit {
@@ -133,20 +134,24 @@ impl Tree {
         });
         rules.pop(pushed);
 
-        let previous = mem::take(&mut self.folder_mut(id).children);
-        let mut known: HashMap<Box<str>, u32> = previous
-            .iter()
-            .map(|&child| (self.nodes[child as usize].name.clone(), child))
+        let previous = self.folder_mut(id);
+        let old_names = mem::take(&mut previous.names);
+        let mut known: HashMap<&str, u32> = mem::take(&mut previous.children)
+            .into_iter()
+            .map(|child| (self.nodes[child as usize].name_in(&old_names), child))
             .collect();
         let mut changed = false;
         let mut children = Vec::with_capacity(found.len());
+        let mut names = String::with_capacity(old_names.len());
         for (name, is_dir) in found {
             if let Some(child) = known.remove(name.as_str()) {
                 if matches!(self.nodes[child as usize].kind, Kind::Folder(_)) == is_dir {
+                    self.nodes[child as usize].name = append_name(&mut names, &name);
                     children.push(child);
                     continue;
                 }
                 self.discard(child, path.join(&name));
+                changed = true;
             }
             if self.live() >= MAX_NODES {
                 break;
@@ -157,17 +162,7 @@ impl Tree {
             if is_dir && !info.writable {
                 continue;
             }
-            let kind = if is_dir {
-                Kind::Folder(Folder::default())
-            } else {
-                Kind::File
-            };
-            let child = self.allocate(Node {
-                parent: id,
-                name: name.into(),
-                modified: info.modified,
-                kind,
-            });
+            let child = self.allocate(id, append_name(&mut names, &name), info.modified, is_dir);
             if !is_dir {
                 self.changes.files.push(child);
             }
@@ -175,13 +170,18 @@ impl Tree {
             changed = true;
         }
         for (name, child) in known {
-            self.discard(child, path.join(&*name));
+            self.discard(child, path.join(name));
             changed = true;
         }
         let folder = self.folder_mut(id);
         changed |= folder.excluded != excluded;
         *folder = Folder {
             children,
+            names: if names == *old_names {
+                old_names
+            } else {
+                names.into()
+            },
             excluded,
             read: Some(modified),
             repository,
@@ -190,4 +190,12 @@ impl Tree {
         };
         changed
     }
+}
+
+fn append_name(names: &mut String, name: &str) -> Range<u32> {
+    let start = names.len() as u32;
+    names.push_str(name);
+    let end = names.len() as u32;
+    names.push('\0');
+    start..end
 }

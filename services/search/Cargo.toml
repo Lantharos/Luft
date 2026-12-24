@@ -14,7 +14,7 @@ luft-dbus-macros.workspace = true
 memchr.workspace = true
 rusqlite.workspace = true
 rustix = { workspace = true, features = ["fs"] }
-tokio = { workspace = true, features = ["macros", "rt", "signal"] }
+tokio = { workspace = true, features = ["macros", "rt", "signal", "sync"] }
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 
 [lints]

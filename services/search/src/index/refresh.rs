@@ -105,12 +105,13 @@ impl Tree {
     }
 
     pub(super) fn touch(&mut self, id: u32, touched: impl Fn(&str) -> bool) {
-        let Kind::Folder(folder) = &self.nodes[id as usize].kind else {
+        let Kind::Folder(slot) = self.nodes[id as usize].kind else {
             return;
         };
+        let folder = &self.folders[slot as usize];
         let files = folder.children.iter().copied().filter(|&child| {
             let node = &self.nodes[child as usize];
-            matches!(node.kind, Kind::File) && touched(&node.name)
+            matches!(node.kind, Kind::File) && touched(node.name_in(&folder.names))
         });
         self.changes.files.extend(files);
     }

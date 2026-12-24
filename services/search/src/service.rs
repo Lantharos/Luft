@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use luft_dbus_macros::introspect;
+use tokio::sync::Semaphore;
 use zbus::{fdo, interface};
 
 use crate::contents::{Store, words};
@@ -12,6 +13,7 @@ use crate::index::{Shared, Wake};
 pub const NAME: &str = "com.lantharos.Search";
 pub const PATH: &str = "/com/lantharos/Search";
 const MOST_RESULTS: u32 = 50;
+static NAME_SEARCH: Semaphore = Semaphore::const_new(1);
 
 pub struct Search {
     pub names: Shared,
@@ -28,13 +30,18 @@ fn now() -> i64 {
 #[introspect]
 #[interface(name = "com.lantharos.Search")]
 impl Search {
-    fn find(&self, query: &str, limit: u32) -> Vec<(String, bool, f64)> {
+    async fn find(&self, query: String, limit: u32) -> fdo::Result<Vec<(String, bool, f64)>> {
+        let _permit = NAME_SEARCH.acquire().await.unwrap();
         let names = self.names.read().unwrap().clone();
-        names
-            .find(query, limit.min(MOST_RESULTS) as usize, now())
-            .into_iter()
-            .map(|hit| (hit.path, hit.folder, f64::from(hit.score)))
-            .collect()
+        tokio::task::spawn_blocking(move || {
+            names
+                .find(&query, limit.min(MOST_RESULTS) as usize, now())
+                .into_iter()
+                .map(|hit| (hit.path, hit.folder, f64::from(hit.score)))
+                .collect()
+        })
+        .await
+        .map_err(|error| fdo::Error::Failed(error.to_string()))
     }
 
     async fn find_text(&self, query: String, limit: u32) -> fdo::Result<Vec<(String, String)>> {

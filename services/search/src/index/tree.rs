@@ -1,6 +1,8 @@
 use std::collections::HashSet;
 use std::mem;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use super::rules::IgnoreFile;
 use super::stat::stat;
@@ -10,20 +12,27 @@ pub const ROOT: u32 = 0;
 
 pub struct Node {
     pub parent: u32,
-    pub name: Box<str>,
+    pub name: Range<u32>,
     pub modified: i64,
     pub kind: Kind,
+}
+
+impl Node {
+    pub fn name_in<'a>(&self, names: &'a str) -> &'a str {
+        &names[self.name.start as usize..self.name.end as usize]
+    }
 }
 
 pub enum Kind {
     Free,
     File,
-    Folder(Folder),
+    Folder(u32),
 }
 
 #[derive(Default)]
 pub struct Folder {
     pub children: Vec<u32>,
+    pub names: Arc<str>,
     pub excluded: bool,
     pub(super) read: Option<i64>,
     pub(super) repository: bool,
@@ -47,6 +56,9 @@ pub struct Tree {
     pub(super) polled: HashSet<u32>,
     pub(super) changes: Changes,
     free: Vec<u32>,
+    pub(super) folders: Vec<Folder>,
+    free_folders: Vec<u32>,
+    name_bytes: usize,
 }
 
 impl Tree {
@@ -54,9 +66,9 @@ impl Tree {
         let mount = stat(&root).filter(|info| info.is_dir())?.mount;
         let node = Node {
             parent: ROOT,
-            name: "".into(),
+            name: 0..0,
             modified: 0,
-            kind: Kind::Folder(Folder::default()),
+            kind: Kind::Folder(0),
         };
         Some(Self {
             root,
@@ -66,21 +78,30 @@ impl Tree {
             polled: HashSet::new(),
             changes: Changes::default(),
             free: Vec::new(),
+            folders: vec![Folder::default()],
+            free_folders: Vec::new(),
+            name_bytes: 0,
         })
     }
 
     pub fn folder(&self, id: u32) -> Option<&Folder> {
-        match &self.nodes[id as usize].kind {
-            Kind::Folder(folder) => Some(folder),
+        match self.nodes[id as usize].kind {
+            Kind::Folder(slot) => Some(&self.folders[slot as usize]),
             _ => None,
         }
     }
 
     pub(super) fn folder_mut(&mut self, id: u32) -> &mut Folder {
-        match &mut self.nodes[id as usize].kind {
-            Kind::Folder(folder) => folder,
+        match self.nodes[id as usize].kind {
+            Kind::Folder(slot) => &mut self.folders[slot as usize],
             _ => unreachable!("only folders are visited"),
         }
+    }
+
+    pub fn name(&self, id: u32) -> &str {
+        let node = &self.nodes[id as usize];
+        let parent = self.folder(node.parent).expect("parent is a folder");
+        node.name_in(&parent.names)
     }
 
     pub fn is_file(&self, id: u32) -> bool {
@@ -92,7 +113,7 @@ impl Tree {
         let mut at = id;
         while at != ROOT {
             let node = &self.nodes[at as usize];
-            names.push(&*node.name);
+            names.push(self.name(at));
             at = node.parent;
         }
         let mut path = self.root.clone();
@@ -111,7 +132,7 @@ impl Tree {
         };
         for &child in &folder.children {
             let node = &self.nodes[child as usize];
-            path.push(&*node.name);
+            path.push(node.name_in(&folder.names));
             match node.kind {
                 Kind::File => each(child, path),
                 Kind::Folder(_) => self.files_in(child, path, each),
@@ -121,7 +142,28 @@ impl Tree {
         }
     }
 
-    pub(super) fn allocate(&mut self, node: Node) -> u32 {
+    pub(super) fn allocate(
+        &mut self,
+        parent: u32,
+        name: Range<u32>,
+        modified: i64,
+        is_dir: bool,
+    ) -> u32 {
+        let kind = if is_dir {
+            Kind::Folder(self.free_folders.pop().unwrap_or_else(|| {
+                self.folders.push(Folder::default());
+                (self.folders.len() - 1) as u32
+            }))
+        } else {
+            Kind::File
+        };
+        self.name_bytes += name.len();
+        let node = Node {
+            parent,
+            name,
+            modified,
+            kind,
+        };
         match self.free.pop() {
             Some(id) => {
                 self.nodes[id as usize] = node;
@@ -134,7 +176,11 @@ impl Tree {
         }
     }
 
-    pub(super) fn live(&self) -> usize {
+    pub fn name_bytes(&self) -> usize {
+        self.name_bytes
+    }
+
+    pub fn live(&self) -> usize {
         self.nodes.len() - self.free.len()
     }
 
@@ -145,6 +191,7 @@ impl Tree {
                 self.remove(child);
             }
             self.folder_mut(ROOT).read = None;
+            self.folder_mut(ROOT).names = Arc::default();
             return;
         }
         let parent = self.nodes[id as usize].parent;
@@ -161,8 +208,11 @@ impl Tree {
 
     fn remove(&mut self, id: u32) {
         let node = &mut self.nodes[id as usize];
-        node.name = "".into();
-        if let Kind::Folder(folder) = mem::replace(&mut node.kind, Kind::Free) {
+        self.name_bytes -= node.name.len();
+
+        if let Kind::Folder(slot) = mem::replace(&mut node.kind, Kind::Free) {
+            let folder = mem::take(&mut self.folders[slot as usize]);
+            self.free_folders.push(slot);
             if let Some(watch) = folder.watch {
                 self.watcher.unwatch(watch, id);
             }

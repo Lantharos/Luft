@@ -11,6 +11,7 @@ const ONLY_IN_FOLDER_COST: f32 = 0.4;
 pub struct Candidate<'a> {
     pub name: &'a [u8],
     pub query: &'a [u8],
+    pub at: usize,
     pub last: &'a [u8],
     pub others: &'a [&'a str],
     pub depth: u16,
@@ -55,9 +56,8 @@ fn stem(name: &[u8]) -> &[u8] {
     }
 }
 
-fn tier(name: &[u8], token: &[u8]) -> Option<f32> {
-    let at = memmem::find(name, token)?;
-    Some(if at == 0 {
+fn tier(name: &[u8], token: &[u8], at: usize) -> f32 {
+    if at == 0 {
         if name == token || stem(name) == token {
             0.0
         } else {
@@ -67,7 +67,7 @@ fn tier(name: &[u8], token: &[u8]) -> Option<f32> {
         2.0
     } else {
         3.0
-    })
+    }
 }
 
 fn recency(age: i64) -> f32 {
@@ -81,21 +81,22 @@ fn recency(age: i64) -> f32 {
 }
 
 pub fn score(candidate: &Candidate, in_folders: impl Fn(&[u8]) -> bool) -> Option<f32> {
-    let base = match tier(candidate.name, candidate.query) {
-        Some(tier) => tier,
-        None => {
-            let mut points = tier(candidate.name, candidate.last)?;
-            for token in candidate.others {
-                if memmem::find(candidate.name, token.as_bytes()).is_some() {
-                    continue;
-                }
-                if !in_folders(token.as_bytes()) {
-                    return None;
-                }
-                points += ONLY_IN_FOLDER_COST;
+    let base = if candidate.others.is_empty() {
+        tier(candidate.name, candidate.last, candidate.at)
+    } else if let Some(at) = memmem::find(candidate.name, candidate.query) {
+        tier(candidate.name, candidate.query, at)
+    } else {
+        let mut points = tier(candidate.name, candidate.last, candidate.at);
+        for token in candidate.others {
+            if memmem::find(candidate.name, token.as_bytes()).is_some() {
+                continue;
             }
-            points
+            if !in_folders(token.as_bytes()) {
+                return None;
+            }
+            points += ONLY_IN_FOLDER_COST;
         }
+        points
     };
     Some(
         base + DEPTH_COST * f32::from(candidate.depth.min(DEEPEST_COUNTED))

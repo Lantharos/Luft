@@ -42,7 +42,7 @@ impl Contents {
             .into_iter()
             .filter(|&id| tree.is_file(id))
             .filter_map(|id| {
-                let format = format(&tree.nodes[id as usize].name)?;
+                let format = format(tree.name(id))?;
                 let path = tree.path(id).into_os_string().into_string().ok()?;
                 Some((path, format))
             });
@@ -90,7 +90,7 @@ impl Contents {
         self.gone.clear();
         let mut known = self.store.known()?;
         tree.files(|id, path| {
-            let Some(format) = format(&tree.nodes[id as usize].name) else {
+            let Some(format) = format(tree.name(id)) else {
                 return;
             };
             let Some(info) = stat(path).filter(|info| info.is_file() && fits(format, info.size))

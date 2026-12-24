@@ -5,6 +5,7 @@ pub mod tree;
 mod walk;
 mod watch;
 
+use std::mem;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::{Arc, RwLock};
@@ -42,7 +43,9 @@ impl Indexer {
     fn pass(&mut self) -> bool {
         let changes = self.tree.refresh();
         if changes.names {
-            *self.names.write().unwrap() = Arc::new(Names::build(&self.tree));
+            let snapshot = Arc::new(Names::build(&self.tree));
+            let previous = mem::replace(&mut *self.names.write().unwrap(), snapshot);
+            drop(previous);
         }
         self.contents.note(&self.tree, changes);
         if self.on_battery() {

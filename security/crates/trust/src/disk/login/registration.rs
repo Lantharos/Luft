@@ -55,9 +55,16 @@ impl Account {
         &self,
         partition: &Path,
         before: &luks::Header,
-        phrase: &Secret,
+        phrase: Option<&Secret>,
     ) -> Result<()> {
-        self.access(partition, phrase)?;
+        if let Some(key) = phrase {
+            self.access(partition, key)?;
+        } else {
+            ensure!(
+                !self.trusted_startup && !before.has(luks::RECOVERY),
+                "Recovery required"
+            );
+        }
         if before.has(luks::RECOVERY) {
             let current = startup::metadata(partition)?;
             let slots = current.slots_of(luks::RECOVERY);
@@ -126,7 +133,7 @@ pub(super) fn register_locked(
     user: &str,
     id: &str,
     import: bool,
-    home_key: &Secret,
+    home_key: Option<&Secret>,
     password: &account::DiskKeys,
     importing: &[(String, u32)],
 ) -> Result<()> {
@@ -143,7 +150,7 @@ pub(super) fn register_locked(
     };
     let (mount, name) = home::home(id);
     if account.trusted_startup {
-        account.access(&partition, home_key)?;
+        account.access(&partition, home_key.context("Missing recovery key")?)?;
     } else {
         account::verify_password(&partition, id, &password.machine)?;
     }
@@ -193,7 +200,7 @@ pub(super) fn register_locked(
         paths::write_private(&intent, &requested)?;
         sync(root)?;
     }
-    super::devices::prepare(root, &account, password, &keys::recovery_key(home_key)?)?;
+    super::devices::prepare(root, &account, password, home_key)?;
     if private.try_exists()? {
         account.verify_enrollment(importing)?;
         if import && old.try_exists()? {

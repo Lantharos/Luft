@@ -18,5 +18,9 @@
       <arg type="u"/>
       <arg type="s"/>
     </signal>
+    <signal name="NotificationClosed">
+      <arg type="u"/>
+      <arg type="u"/>
+    </signal>
   </interface>
 </node>

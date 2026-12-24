@@ -135,10 +135,17 @@ pub fn verify_registration(
     device: &Path,
     account: &str,
     password: &SlotKey,
-    recovery: &Secret,
+    recovery: Option<&Secret>,
 ) -> Result<String> {
     let header = verify_password(device, account, password)?;
-    checked_recovery(device, &header, recovery)?;
+    if let Some(phrase) = recovery {
+        checked_recovery(device, &header, phrase)?;
+    } else {
+        ensure!(
+            !header.has(luks::RECOVERY),
+            "Unexpected personal recovery slot"
+        );
+    }
     Ok(header.uuid)
 }
 
@@ -154,6 +161,33 @@ pub(crate) fn verify_password(
         "Password does not open the registered account slot"
     );
     Ok(header)
+}
+
+pub(crate) fn initialize(device: &Path, account: &str, key: &SlotKey) -> Result<()> {
+    Tool::new("cryptsetup")
+        .args([
+            "luksFormat",
+            "--batch-mode",
+            "--type",
+            "luks2",
+            "--key-file",
+            "-",
+        ])
+        .args(luks::CIPHER)
+        .args([
+            "--pbkdf",
+            "pbkdf2",
+            "--hash",
+            "sha256",
+            "--pbkdf-force-iterations",
+            "1000",
+        ])
+        .arg(device)
+        .input(key)
+        .status()?;
+    set_slots(device, account, "", &[0], None)?;
+    verify_password(device, account, key)?;
+    Ok(())
 }
 
 pub(crate) fn enroll_locked(

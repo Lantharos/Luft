@@ -151,7 +151,9 @@ setup-confirm-install = Install
 ## Encryption
 
 setup-account-length = Use at least 8 characters and fewer than 512 bytes.
-setup-protect-personal = Your sign-in password unlocks your encrypted files. Save your recovery key in case you forget your password.
+setup-account-encrypted = Your password protects your account and encrypts your files.
+setup-account-recovery = Create a recovery key
+setup-account-recovery-warning = Without a key, forgetting your password can lock you out of your files. You can add one later in Settings.
 setup-protect-title = Protect your files
 setup-protect-tpm = Encrypt this computer so nobody can read your files without signing in, even if it’s lost. It unlocks by itself when it starts.
 setup-protect-passphrase = Encrypt this computer so nobody can read your files without your passphrase, even if it’s lost.

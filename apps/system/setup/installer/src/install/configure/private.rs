@@ -3,7 +3,6 @@ use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 use luft_i18n::t;
-use luft_installer_contract::Encryption;
 use zeroize::Zeroizing;
 
 use super::account::{Account, ids};
@@ -19,13 +18,7 @@ impl Deployment {
             .input(Zeroizing::new(input).as_bytes())
     }
 
-    pub fn create_private(
-        &mut self,
-        system: &Path,
-        state: &str,
-        account: &Account,
-        encryption: &Encryption,
-    ) -> Result<()> {
+    pub fn create_private(&mut self, system: &Path, state: &str, account: &Account) -> Result<()> {
         let size = Tool::new("blockdev")
             .args(["--getsize64", state])
             .output()?
@@ -34,7 +27,7 @@ impl Deployment {
         let size_mib = (size >> 20)
             .checked_sub(4096)
             .with_context(|| t!(L10N, "installer-data-space"))?;
-        let phrase = encryption.recovery_key.as_str();
+        let phrase = account.recovery_key.as_str();
         ensure!(
             !phrase.contains(['\n', '\r']),
             t!(L10N, "installer-recovery-key-invalid")
@@ -54,14 +47,13 @@ impl Deployment {
             fs::create_dir_all(self.root.join(folder))?;
         }
         self.machine_open = true;
-        self.storage("initialize-machine", state, format!("{phrase}\n"))
-            .run()?;
         let password = account.password.as_str();
         self.storage(
             "provision-home",
             &account.name,
             format!("{phrase}\n{password}\n"),
         )
+        .args(["--initialize", state])
         .arg("--size-mib")
         .arg(size_mib.to_string())
         .run()?;

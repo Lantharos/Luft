@@ -5,7 +5,7 @@ mod system;
 use crate::context::Context;
 use desktop::{a11y, night_light, xsettings};
 use devices::{keyboard, power, printers, rfkill, sound};
-use system::security::{network_type, remote_login, signing_key, usb_protection};
+use system::security::{network_type, recovery, remote_login, signing_key, usb_protection};
 use system::{drives, housekeeping, memory, profile_locks, timezone, watchdog};
 
 pub use memory::Board;
@@ -22,6 +22,7 @@ pub enum Module {
     Power,
     Printers,
     ProfileLocks,
+    Recovery,
     RemoteLogin,
     Rfkill,
     SigningKey,
@@ -33,7 +34,7 @@ pub enum Module {
 }
 
 impl Module {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 19] = [
         Self::A11y,
         Self::Drives,
         Self::Housekeeping,
@@ -44,6 +45,7 @@ impl Module {
         Self::Power,
         Self::Printers,
         Self::ProfileLocks,
+        Self::Recovery,
         Self::RemoteLogin,
         Self::Rfkill,
         Self::SigningKey,
@@ -70,6 +72,7 @@ impl Module {
             Self::Power => "power",
             Self::Printers => "printers",
             Self::ProfileLocks => "profile-locks",
+            Self::Recovery => "recovery",
             Self::RemoteLogin => "remote-login",
             Self::Rfkill => "rfkill",
             Self::SigningKey => "signing-key",
@@ -93,6 +96,7 @@ impl Module {
             Self::Power => power::start(context).await,
             Self::Printers => printers::start(context).await,
             Self::ProfileLocks => profile_locks::start(context).await,
+            Self::Recovery => recovery::start(context).await,
             Self::RemoteLogin => remote_login::start(context).await,
             Self::Rfkill => rfkill::start(context).await,
             Self::SigningKey => signing_key::start(context).await,

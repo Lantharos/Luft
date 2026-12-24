@@ -254,15 +254,11 @@ impl SignIn {
             return Err(Error::NotAuthorized);
         }
         let person = Store::system().person(uid)?;
-        let has_prints = ways::user_name(uid).is_some_and(|name| ways::has_fingerprints(&name));
-        if ways::locked(uid) {
-            let rules = Rules::signing_in();
-            let login = rules.login(&person, true);
-            let fingerprint =
-                rules.allows(SignInWay::Fingerprint) && ways::prepared(uid) && has_prints;
-            return Ok(Ways::of(&login, fingerprint).names());
-        }
-        Ok(Rules::signing_in().ways(&person, has_prints).names())
+        let rules = Rules::signing_in();
+        let locked = ways::locked(uid);
+        let fingerprint =
+            ways::user_name(uid).is_some_and(|name| rules.can_use_fingerprint(uid, &name, locked));
+        Ok(Ways::of(&rules.login(&person, locked), fingerprint).names())
     }
 
     /// The accounts whose enrolled security key or smart card is at the computer now. Only

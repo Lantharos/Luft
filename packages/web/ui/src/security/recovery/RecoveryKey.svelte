@@ -14,7 +14,7 @@
 		key: string;
 		onsave: () => Promise<boolean>;
 		onprint: () => Promise<boolean>;
-		onkept?: () => void;
+		onkept?: (verified: boolean) => void;
 		copyable?: boolean;
 	}
 
@@ -30,7 +30,7 @@
 
 	function keep(outcome: Outcome) {
 		done = outcome;
-		if (outcome !== 'copied') onkept?.();
+		if (outcome !== 'copied') onkept?.(outcome === 'written');
 	}
 
 	async function attempt(action: () => Promise<boolean>, outcome: Outcome, title: string) {

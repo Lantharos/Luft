@@ -92,14 +92,15 @@ pub(super) fn forget(owner: &Account) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn change(owner: &Account, phrase: &Secret, enable: bool) -> Result<()> {
+pub(super) fn change(owner: &Account, password: &Secret, enable: bool) -> Result<()> {
+    owner.confirm(password)?;
     let _lock = layout::claim()?;
     let partition = device()?;
     ensure!(
         owner.trusted_startup && owner.active()?,
         "Trusted startup required"
     );
-    owner.access(&partition, phrase)?;
+
     if !enable {
         forget(owner)?;
         return account::detach(&owner.image(), &owner.id, FACTOR);

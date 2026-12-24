@@ -60,9 +60,9 @@ install_alongside() {
   survey="$(call Survey | jq -r '.data[0]')" || fail "the survey failed"
   block="$(jq -r ".drives[] | select(.device == \"$SATA\") | .block" <<< "$survey")"
   call Configure s '{"locale":"en_US.UTF-8","keyboard":{"layout":"us","variant":""},"timezone":"UTC","hostname":"ada-laptop"}' > /dev/null
-  call Install s "{\"target\":{\"kind\":\"alongside\",\"drive\":\"$block\",\"size\":$((40 * GIB))},\"variant\":\"default\",\"encryption\":{\"recoveryKey\":\"$RECOVERY_KEY\",\"passphrase\":\"$PASSPHRASE\"}}" > /dev/null ||
+  call Install s "{\"target\":{\"kind\":\"alongside\",\"drive\":\"$block\",\"size\":$((40 * GIB))},\"variant\":\"default\"}" > /dev/null ||
     fail "installing next to Windows didn't start"
-  call CreateAccount sss ada "Ada Lovelace" "correct horse" > /dev/null
+  call CreateAccount ssss ada "Ada Lovelace" "correct horse" "$RECOVERY_KEY" > /dev/null
   local deadline=$((SECONDS + INSTALL_TIMEOUT))
   until [[ "$(property Stage)" == finished ]]; do
     [[ "$(property Stage)" == failed ]] && fail "installing failed: $(property Error)"

@@ -189,8 +189,10 @@ enum EncryptionAction {
     InitializeMachine {
         partition: PathBuf,
     },
-    /// Read the personal recovery phrase and password. For additional accounts, supply the authorizer's phrase first
+    /// Read a recovery phrase (empty to omit) and password.
     ProvisionHome {
+        #[arg(long, conflicts_with_all = ["import", "authorize"])]
+        initialize: Option<PathBuf>,
         user: String,
         #[arg(long)]
         size_mib: u64,
@@ -453,13 +455,8 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             disk::login::import_accounts(&users, size_mib, &phrases)
         }
         EncryptionAction::ReplacePersonalKey { uid } => {
-            if disk::login::trusted_startup(uid)? {
-                let keys = ask::piped(3)?;
-                disk::login::recovery::replace(uid, &keys[0], &keys[1], &keys[2])
-            } else {
-                let keys = ask::piped(2)?;
-                disk::login::recovery::replace(uid, &Secret::default(), &keys[0], &keys[1])
-            }
+            let keys = ask::piped(2)?;
+            disk::login::recovery::replace(uid, &keys[0], &keys[1])
         }
         EncryptionAction::ResetLogin { user } => {
             let keys = ask::piped(2)?;
@@ -472,6 +469,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             disk::login::initialize_machine(&partition, &ask::piped(1)?[0])
         }
         EncryptionAction::ProvisionHome {
+            initialize,
             user,
             size_mib,
             import,
@@ -486,6 +484,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
                 (import && authorize.is_none()).then_some(&keys[0]),
                 &keys[prior],
                 keys.get(prior + 1),
+                initialize.as_deref(),
             )?;
             println!("{id}");
             Ok(())

@@ -11,32 +11,72 @@ use crate::disk::unlock::{
 use crate::paths;
 use crate::system::secrets::secret::Secret;
 
-fn encode_pending(phrase: &Secret, previous: Option<&Secret>) -> Secret {
-    let mut bytes = phrase.bytes().to_vec();
-    if let Some(previous) = previous {
-        bytes.push(b'\n');
-        bytes.extend_from_slice(previous.bytes());
+impl Account {
+    fn ready_file(&self) -> std::path::PathBuf {
+        Path::new(super::PRIVATE).join(format!("{}.recovery", self.id))
     }
-    Secret::new(bytes)
+
+    pub(super) fn clear_ready(&self) -> Result<()> {
+        if self.ready_file().try_exists()? {
+            fs::remove_file(self.ready_file())?;
+            File::open(super::PRIVATE)?.sync_all()?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn has_recovery(&self) -> Result<bool> {
+        Ok(self.ready_file().try_exists()?)
+    }
+
+    pub(super) fn remember_access(&self, root: &Path, phrase: &Secret) -> Result<()> {
+        let key = activation::personal(self, phrase)?.machine;
+        account::Access::personal(&super::device()?, &self.id, &key)?;
+        account::verify_recovery(&self.image(), phrase)?;
+        paths::write_private(&root.join(".machine-access"), key.bytes())?;
+        File::open(root)?.sync_all()?;
+        super::policy::dismiss(self)?;
+        paths::write_private(&self.ready_file(), b"")?;
+        File::open(super::PRIVATE)?.sync_all()?;
+        Ok(())
+    }
+
+    fn machine_key(&self) -> Result<account::SlotKey> {
+        let mount = home::home(&self.id).0;
+        account::SlotKey::from_secret(Secret::new(fs::read(
+            Path::new(&mount).join(".machine-access"),
+        )?))
+    }
+
+    pub(super) fn confirm(&self, password: &Secret) -> Result<()> {
+        ensure!(
+            self.active()?
+                && super::password::authenticate(&self.user, password, None)?
+                    == luft_sign_in_wire::Admission::Ready,
+            "Confirm your account password"
+        );
+        ensure!(
+            !self.trusted_startup || super::startup::verified(&super::device()?)?,
+            "Restart with trusted startup first"
+        );
+        Ok(())
+    }
+
+    pub(super) fn authorize(&self, password: &Secret) -> Result<account::Access> {
+        self.confirm(password)?;
+        let partition = super::device()?;
+        if self.trusted_startup {
+            account::Access::personal(&partition, &self.id, &self.machine_key()?)
+        } else {
+            let keys = DiskKeys::password(&self.id, password)?;
+            account::Access::password(&partition, &self.id, &keys.machine)?
+                .context("Invalid password")
+        }
+    }
 }
 
-fn decode_pending(raw: &Secret) -> (Secret, Option<Secret>) {
-    match raw.bytes().iter().position(|&byte| byte == b'\n') {
-        Some(split) => (
-            Secret::new(raw.bytes()[..split].to_vec()),
-            Some(Secret::new(raw.bytes()[split + 1..].to_vec())),
-        ),
-        None => (Secret::new(raw.bytes().to_vec()), None),
-    }
-}
-
-pub fn replace(uid: u32, authorization: &Secret, password: &Secret, phrase: &Secret) -> Result<()> {
+pub fn replace(uid: u32, password: &Secret, phrase: &Secret) -> Result<()> {
     let owner = Account::read(uid)?;
-    ensure!(
-        super::password::authenticate(&owner.user, password, None)?
-            == luft_sign_in_wire::Admission::Ready,
-        "Confirm your account password"
-    );
+    owner.confirm(password)?;
     let credentials = DiskKeys::password(&owner.id, password)?;
     let phrase = keys::recovery_key(phrase)?;
     let _lock = layout::wait_claim()?;
@@ -54,16 +94,11 @@ pub fn replace(uid: u32, authorization: &Secret, password: &Secret, phrase: &Sec
         resume(&owner, root, &credentials, &partition)?;
     }
     let private = account::verify_password(&owner.image(), &owner.id, &credentials.home)?;
-    let (header, previous) = if owner.trusted_startup {
-        let current = keys::recovery_key(authorization)?;
-        owner.access(&partition, &current)?;
-        (super::startup::metadata(&partition)?, Some(current))
-    } else {
-        (
-            account::verify_password(&partition, &owner.id, &credentials.machine)?,
-            None,
-        )
-    };
+    let header = super::startup::metadata(&partition)?;
+    ensure!(
+        super::startup::required(&header)? == owner.trusted_startup,
+        "Startup policy changed"
+    );
     ensure!(
         header.keyslots.len() < 32 && private.keyslots.len() < 32,
         "No space for a new recovery key"
@@ -72,8 +107,13 @@ pub fn replace(uid: u32, authorization: &Secret, password: &Secret, phrase: &Sec
         account::verify_recovery(&owner.image(), &phrase).is_err(),
         "Choose a new recovery key"
     );
-    let record = encode_pending(&phrase, previous.as_ref());
-    paths::write_private(&pending, record.bytes())?;
+    if !owner.trusted_startup && !owner.has_recovery()? {
+        ensure!(
+            header.keyslots.len() < 31 && private.keyslots.len() < 31,
+            "Reserve room for password changes"
+        );
+    }
+    paths::write_private(&pending, phrase.bytes())?;
     File::open(root)?.sync_all()?;
     resume(&owner, root, &credentials, &partition)
 }
@@ -88,22 +128,40 @@ pub(super) fn resume(
     if !pending.try_exists()? {
         return Ok(());
     }
+    owner.clear_ready()?;
     let raw = Secret::new(fs::read(&pending)?);
-    let (phrase, previous) = decode_pending(&raw);
-    let phrase = keys::recovery_key(&phrase)?;
+    if raw.is_empty() {
+        ensure!(
+            !owner.trusted_startup
+                && !super::startup::required(&super::startup::metadata(partition)?)?,
+            "Recovery required"
+        );
+        let before = account::verify_password(&owner.image(), &owner.id, &password.home)?;
+        account::verify_password(partition, &owner.id, &password.machine)?;
+        account::detach(partition, &owner.id, RECOVERY_FACTOR)?;
+        keys::remove_tokens(
+            &owner.image(),
+            &before,
+            super::super::unlock::luks::RECOVERY,
+        )?;
+        if root.join(".machine-access").try_exists()? {
+            fs::remove_file(root.join(".machine-access"))?;
+        }
+        fs::remove_file(pending)?;
+        File::open(root)?.sync_all()?;
+        return Ok(());
+    }
+    let phrase = keys::recovery_key(&raw)?;
     let next = activation::personal(owner, &phrase)?;
     let image = owner.image();
     recovery::replace_phrase(&image, &owner.id, &password.home, &phrase)?;
     if owner.trusted_startup {
-        let previous = keys::recovery_key(
-            &previous.context("Missing previous recovery key for pending replacement")?,
-        )?;
-        let current = activation::personal(owner, &previous)?;
+        let current = owner.machine_key()?;
         recovery::replace_factor(
             partition,
             &owner.id,
             RECOVERY_FACTOR,
-            Authority::PersonalRecovery(&current.machine),
+            Authority::PersonalRecovery(&current),
             &next.machine,
         )?;
     } else {
@@ -115,10 +173,28 @@ pub(super) fn resume(
             &next.machine,
         )?;
     }
-    owner.access(partition, &phrase)?;
-    account::verify_recovery(&image, &phrase)?;
+    owner.remember_access(root, &phrase)?;
     devices::rotate(root, owner, password, partition)?;
     fs::remove_file(pending)?;
     File::open(root)?.sync_all()?;
     Ok(())
+}
+
+pub(super) fn remove(owner: &Account, password: &Secret) -> Result<()> {
+    ensure!(!owner.trusted_startup, "Trusted startup requires recovery");
+    owner.confirm(password)?;
+    let credentials = DiskKeys::password(&owner.id, password)?;
+    let _lock = layout::wait_claim()?;
+    ensure!(
+        owner.active()? && !owner.changing().try_exists()? && owner.has_recovery()?,
+        "Finish account changes first"
+    );
+    let partition = super::device()?;
+    let mount = home::home(&owner.id).0;
+    let root = Path::new(&mount);
+    let pending = root.join(".new-recovery");
+    ensure!(!pending.try_exists()?, "Finish recovery key change first");
+    paths::write_private(&pending, b"")?;
+    File::open(root)?.sync_all()?;
+    resume(owner, root, &credentials, &partition)
 }

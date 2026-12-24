@@ -21,20 +21,16 @@ pub(super) fn authority(root: &Path) -> PathBuf {
 
 pub(super) fn enrollment_home_key(user: &Account, root: &Path) -> Result<Secret> {
     let admin = Secret::new(fs::read(authority(root))?);
-    if user.trusted_startup {
-        Ok(admin)
-    } else {
-        Ok(Secret::clone(
-            &DiskKeys::from_seed(&user.id, &admin, ENROLLMENT)?.home,
-        ))
-    }
+    Ok(Secret::clone(
+        &DiskKeys::from_seed(&user.id, &admin, ENROLLMENT)?.home,
+    ))
 }
 
 pub(super) fn prepare(
     root: &Path,
     user: &Account,
     password: &DiskKeys,
-    recovery: &Secret,
+    recovery: Option<&Secret>,
 ) -> Result<()> {
     let path = authority(root);
     let seed = if path.try_exists()? {
@@ -42,36 +38,22 @@ pub(super) fn prepare(
     } else {
         let mut bytes = vec![0u8; KEY_SIZE];
         getrandom::fill(&mut bytes)?;
-        let random = Secret::new(bytes);
-        let stored = if user.trusted_startup {
-            Secret::clone(&DiskKeys::from_seed(&user.id, &random, ENROLLMENT)?.home)
-        } else {
-            random
-        };
+        let stored = Secret::new(bytes);
         paths::write_private(&path, stored.bytes())?;
         File::open(root)?.sync_all()?;
         stored
     };
-    if user.trusted_startup {
-        let home_key = account::SlotKey::from_secret(seed)?;
-        account::attach(
-            &user.image(),
-            &user.id,
-            ENROLLMENT,
-            &password.home,
-            &home_key,
-        )?;
-    } else {
-        let keys = DiskKeys::from_seed(&user.id, &seed, ENROLLMENT)?;
-        account::attach(
-            &user.image(),
-            &user.id,
-            ENROLLMENT,
-            &password.home,
-            &keys.home,
-        )?;
-        let personal = super::activation::personal(user, recovery)?;
-        if let Some(machine) = user.machine()? {
+    let keys = DiskKeys::from_seed(&user.id, &seed, ENROLLMENT)?;
+    account::attach(
+        &user.image(),
+        &user.id,
+        ENROLLMENT,
+        &password.home,
+        &keys.home,
+    )?;
+    if let Some(machine) = user.machine()? {
+        if let Some(phrase) = recovery {
+            let personal = super::activation::personal(user, phrase)?;
             account::attach(
                 &machine,
                 &user.id,
@@ -79,14 +61,17 @@ pub(super) fn prepare(
                 &password.machine,
                 &personal.machine,
             )?;
-            account::attach(
-                &machine,
-                &user.id,
-                ENROLLMENT,
-                &password.machine,
-                &keys.machine,
-            )?;
         }
+        account::attach(
+            &machine,
+            &user.id,
+            ENROLLMENT,
+            &password.machine,
+            &keys.machine,
+        )?;
+    }
+    if let Some(phrase) = recovery {
+        user.remember_access(root, phrase)?;
     }
     Ok(())
 }
@@ -146,12 +131,7 @@ pub(super) fn rotate(
             &next.machine,
         )?;
     }
-    let stored = if user.trusted_startup {
-        &*next.home
-    } else {
-        &seed
-    };
-    paths::write_private(&authority(root), stored.bytes())?;
+    paths::write_private(&authority(root), seed.bytes())?;
     File::open(root)?.sync_all()?;
     fs::remove_file(journal)?;
     File::open(root)?.sync_all()?;
@@ -307,20 +287,16 @@ pub(super) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()
     if let Some(material) = material {
         ensure!(!committed(uid, id)?, "Device already enrolled");
         let admin = Secret::new(fs::read(authority(root))?);
-        let authority = machine
-            .as_ref()
-            .map(|_| DiskKeys::from_seed(&user.id, &admin, ENROLLMENT))
-            .transpose()?;
+        let authority = DiskKeys::from_seed(&user.id, &admin, ENROLLMENT)?;
         let seed = device_seed(&user.id, id, &material)?;
         let key = DiskKeys::from_seed(&user.id, &seed, id)?;
         let record = Secret::new([id.as_bytes(), seed.bytes()].concat());
         paths::write_private(&pending(root), record.bytes())?;
         File::open(root)?.sync_all()?;
         let mut stage = || -> Result<()> {
-            let home_key = authority.as_ref().map_or(&admin, |keys| &*keys.home);
-            account::attach(&image, &user.id, id, home_key, &key.home)?;
-            if let Some((machine, admin)) = machine.as_ref().zip(authority.as_ref()) {
-                account::attach(machine, &user.id, id, &admin.machine, &key.machine)?;
+            account::attach(&image, &user.id, id, &authority.home, &key.home)?;
+            if let Some(machine) = &machine {
+                account::attach(machine, &user.id, id, &authority.machine, &key.machine)?;
             }
             output.write_all(b"R")?;
             output.flush()?;

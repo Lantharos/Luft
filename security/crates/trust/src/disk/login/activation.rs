@@ -71,7 +71,11 @@ impl Account {
         if pending {
             return Ok(Admission::Activate);
         }
-        if self.trusted_startup && !startup::verified(&device()?)? {
+        let partition = device()?;
+        if (self.trusted_startup
+            || startup::metadata(&partition)?.has(crate::disk::unlock::luks::TPM2))
+            && !startup::verified(&partition)?
+        {
             return Ok(Admission::Machine);
         }
         Ok(Admission::Ready)

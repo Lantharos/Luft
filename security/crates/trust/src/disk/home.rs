@@ -19,7 +19,7 @@ pub(super) fn create_locked(
     directory: &Path,
     id: &str,
     size_mib: u64,
-    recovery: &Secret,
+    recovery: Option<&Secret>,
     password: &account::SlotKey,
 ) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
@@ -42,8 +42,12 @@ pub(super) fn create_locked(
         .open(&pending)?;
     let build = || -> Result<()> {
         file.set_len(bytes)?;
-        encryption::initialize(&pending, recovery)?;
-        account::enroll_locked(&pending, id, recovery, password)?;
+        if let Some(phrase) = recovery {
+            encryption::initialize(&pending, phrase)?;
+            account::enroll_locked(&pending, id, phrase, password)?;
+        } else {
+            account::initialize(&pending, id, password)?;
+        }
         let mapping = format!("luft-home-{id}");
         account::unlock(&pending, id, &mapping, "", password)?;
         let formatted = Tool::new("mkfs.btrfs")

@@ -3,7 +3,7 @@ use luft_policy::{Policy, SignInPolicy, SignInWay};
 use crate::card;
 use crate::fido::attestation::Trust;
 use crate::store::{Person, SecurityKey, SmartCard};
-use crate::ways::Ways;
+use crate::ways::{self, Ways};
 
 /// What the organization's policy lets count, for signing in or for confirming it's an
 /// administrator.
@@ -116,6 +116,13 @@ impl Rules {
                 .cloned()
                 .collect(),
         }
+    }
+
+    pub fn can_use_fingerprint(&self, uid: u32, user: &str, locked: bool) -> bool {
+        self.allows(SignInWay::Fingerprint)
+            && (!locked || ways::prepared(uid))
+            && ways::has_fingerprints(user)
+            && (!self.allows(SignInWay::Password) || ways::recent_password(uid))
     }
 
     pub fn login(&self, person: &Person, locked: bool) -> Person {

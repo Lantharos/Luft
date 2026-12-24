@@ -130,15 +130,6 @@ class Check:
         self.machine.enroll(PASSWORD, 120, self.machine.queued_keys())
         self.log("added Luft's key on shim's blue screen")
 
-    def unlock_disk(self, passphrase: str):
-        self.log("typing the disk's passphrase until Luft starts")
-        deadline = time.monotonic() + 600
-        while not self.succeeds("true"):
-            if time.monotonic() > deadline:
-                raise MachineError("Luft didn't start after its passphrase was typed")
-            self.machine.type(passphrase + "\n")
-        self.log("the disk is unlocked")
-
     def secure_boot(self):
         if "SecureBoot enabled" not in self.output("mokutil --sb-state"):
             raise MachineError("Secure Boot is off")
@@ -400,7 +391,7 @@ def main():
         "encryption", help="add Luft's key, and check that a policy requiring encryption has trustd encrypt Luft's "
                            "partition from the next restart")
     scenarios.add_parser(
-        "memory", help="on a VM installed with VM_ENCRYPTED=1 and started with little memory, check swap growing and "
+        "memory", help="on a VM started with little memory, check swap growing and "
                        "shrinking, the app in front keeping its memory and a growing app being the one closed")
     going_back = scenarios.add_parser(
         "rollback", help="update, then update to a version that never reaches the login screen, and check that the "

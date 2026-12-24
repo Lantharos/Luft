@@ -6,10 +6,8 @@ os="$(cd "$(dirname "$0")/.." && pwd)"
 source "$os/versions.env"
 image="${1:-${LUFT_IMAGE_NAME:-localhost/luft}:$FEDORA}"
 user="${VM_USER:-luft}"
-password="${VM_PASSWORD:-luft-vm}"
+password="${VM_PASSWORD:-luft-vm1}"
 followed="${VM_FOLLOWS:-ghcr.io/lantharos/luft:$MAJOR}"
-encrypted="${VM_ENCRYPTED:-0}"
-passphrase="${VM_PASSPHRASE:-luft-vm-disk}"
 
 usage() {
   cat <<USAGE
@@ -20,14 +18,13 @@ os/image/build.sh, or LUFT_IMAGE_NAME:$FEDORA) onto LUFT_VM/disk.qcow2 (default
 os/vm/state) the way Install Luft does, without root on this computer: a
 helper VM started from the image itself runs the image's own installer onto
 an empty drive and creates the account VM_USER (default luft) with the
-password VM_PASSWORD (default luft-vm).
+password VM_PASSWORD (default luft-vm1).
 
 The installed system is set up and starts at the login screen. root has the
 same password on the serial console, and Luft's Secure Boot key is queued
 for shim with that password as the code, which os/vm/control.py enroll types.
 Updates follow VM_FOLLOWS (default ghcr.io/lantharos/luft:$MAJOR).
-VM_ENCRYPTED=1 encrypts Luft with VM_PASSPHRASE (default luft-vm-disk), which
-the VM then asks for at every start, since the helper VM has no TPM to seal to.
+Personal data is encrypted with the account password.
 USAGE
 }
 
@@ -43,7 +40,7 @@ mkdir -p "$work/source"
 
 podman save --quiet --format oci-archive --output "$work/source/luft.ociarchive" "$image"
 cp "$os/vm/guest/install.sh" "$os/vm/guest/queue-key.sh" "$os/vm/guest/serial-console.conf" "$work/source/"
-printf '%s\n%s\n%s\n%s\n' "$user" "$password" "$encrypted" "$passphrase" >"$work/source/account"
+printf '%s\n%s\n' "$user" "$password" >"$work/source/account"
 mkfs.ext4 -q -L luft-source -d "$work/source" "$work/source.img" "$(($(du -sm "$work/source" | cut -f1) + 256))M"
 rm -rf "$work/source"
 

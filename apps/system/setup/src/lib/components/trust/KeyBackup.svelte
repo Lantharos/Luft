@@ -10,7 +10,7 @@
 
 	interface Props {
 		key: string;
-		onkept: () => void;
+		onkept: (verified: boolean) => void;
 	}
 
 	let { key, onkept }: Props = $props();
@@ -23,18 +23,18 @@
 
 	function keptOn(drive: string) {
 		saved = drive;
-		onkept();
+		onkept(false);
 	}
 
 	function checked() {
 		written = true;
-		onkept();
+		onkept(true);
 	}
 
 	async function print() {
 		try {
 			printed = (await commands.trustPrintKey({ key }, WAIT_FOR_PERSON)) || printed;
-			if (printed) onkept();
+			if (printed) onkept(false);
 		} catch (reason) {
 			failure = errorText(reason);
 		}

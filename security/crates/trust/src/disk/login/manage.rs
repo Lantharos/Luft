@@ -1,7 +1,7 @@
 use anyhow::{Context, Result, bail, ensure};
 
-use super::{Account, device, password, provision, recovery, require_trusted_startup, retire};
-use crate::disk::unlock::{account, keys};
+use super::{Account, device, password, provision, recovery, require_trusted_startup};
+use crate::disk::unlock::account;
 use crate::system::host::{blocks, command::Tool};
 use crate::system::secrets::secret::Secret;
 
@@ -22,11 +22,11 @@ fn add(
     );
     account::check_password(password)?;
     ensure!(
-        keys::recovery_key(authorization)? != keys::recovery_key(phrase)?,
-        "Choose a different personal recovery key"
+        !admin.trusted_startup || !phrase.is_empty(),
+        "Trusted startup requires a personal recovery key"
     );
     let partition = device()?;
-    let access = admin.access(&partition, authorization)?;
+    let access = admin.authorize(authorization)?;
     super::provision::discard_unpublished(&partition, &access)?;
     let name = blocks::kernel_name(&partition).context("Missing data partition")?;
     let size = (blocks::size_bytes(&name) >> 20)
@@ -44,13 +44,13 @@ fn add(
         ])
         .status()?;
     let result = (|| {
-        provision(
+        provision::enroll(
             user,
             size,
-            Some((&admin.user, authorization)),
-            None,
+            provision::Sponsor::Existing(&access),
             phrase,
             Some(password),
+            &[],
         )?;
         Ok(())
     })();
@@ -78,16 +78,24 @@ pub fn change(
         "add" => add(&admin, user, authorization, phrase, password),
         "reset" => password::reset(user, phrase, password),
         "retire" => {
-            let owner = Account::named(user)?;
-            retire(user, &owner.id, &admin.user, authorization)?;
+            admin.confirm(authorization)?;
+            super::retirement::authorized(user, &admin)?;
             Tool::new("userdel").args(["--", user]).status()
         }
-        "replace" => recovery::replace(uid, authorization, password, phrase),
+        "create" | "replace" => {
+            ensure!(
+                user == admin.user && (operation == "replace") == admin.has_recovery()?,
+                "Recovery status changed"
+            );
+            recovery::replace(uid, password, phrase)
+        }
+        "remove" => recovery::remove(&admin, password),
+        "request" => super::policy::request(&admin, authorization),
         "fingerprint" | "forget-fingerprint" => {
             ensure!(user == admin.user, "Different fingerprint account");
             super::fingerprint::change(&admin, authorization, operation == "fingerprint")
         }
-        "enable" => super::policy::enable(admin, authorization),
+        "enable" => super::policy::enable(admin, authorization, phrase),
         "reseal" => require_trusted_startup(&device()?, Some(&admin.user), authorization),
         _ => bail!("Unknown account action"),
     }

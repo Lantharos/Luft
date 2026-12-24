@@ -115,6 +115,21 @@ impl Answers {
     pub fn set_account(&self, account: Account) -> Result<()> {
         let mut inputs = self.inputs.lock().expect("answers lock");
         account.check()?;
+        if !account.recovery_key.is_empty() {
+            let words: Vec<_> = account
+                .recovery_key
+                .split(' ')
+                .take(luft_recovery_key::WORDS + 1)
+                .collect();
+            anyhow::ensure!(
+                inputs.private_home
+                    && words
+                        .as_slice()
+                        .try_into()
+                        .is_ok_and(luft_recovery_key::checks),
+                t!(L10N, "installer-recovery-key-invalid")
+            );
+        }
         if inputs.private_home {
             let password = account.password.as_str();
             anyhow::ensure!(
@@ -204,21 +219,11 @@ fn prepare(job: &Job) -> Result<(Mounted, Option<Kept>)> {
         Destination::Partitions(plan) => {
             let temporary = matches!(job.protection, Some(Protection::Temporary));
             let layout = match &job.protection {
-                Some(Protection::Owner(protection)) => {
-                    let key = protection.recovery_key.as_str();
-                    let words: Vec<_> = key.split(' ').take(luft_recovery_key::WORDS + 1).collect();
-                    anyhow::ensure!(
-                        protection.passphrase.is_empty()
-                            && words
-                                .as_slice()
-                                .try_into()
-                                .is_ok_and(luft_recovery_key::checks),
-                        t!(L10N, "installer-encryption-failed")
-                    );
-                    drive::layout::separate(&plan.parts)?
-                }
+                None => drive::layout::separate(&plan.parts)?,
                 Some(Protection::Temporary) => plan.parts.clone(),
-                None => anyhow::bail!(t!(L10N, "installer-encryption-failed")),
+                Some(Protection::Owner(_)) => {
+                    anyhow::bail!(t!(L10N, "installer-encryption-failed"))
+                }
             };
             let parts = wait(partition::apply(plan, &layout, temporary))?;
             let skipped: Vec<&str> = job
@@ -256,16 +261,11 @@ fn first_account(
             Ok(kept.owner().to_owned())
         }
         (None, Some(account)) => {
-            let encryption = job
-                .protection
-                .as_ref()
-                .and_then(Protection::of_owner)
-                .with_context(|| t!(L10N, "installer-recovery-key-missing"))?;
             let state = mounted
                 .state
                 .as_deref()
                 .with_context(|| t!(L10N, "installer-no-data"))?;
-            deployment.create_private(mounted.root(), state, &account, encryption)?;
+            deployment.create_private(mounted.root(), state, &account)?;
             if let Some(windows) = &job.windows
                 && let Err(error) = windows.bring_bluetooth(deployment)
             {

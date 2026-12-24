@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 DEFAULT_VM = Path(__file__).resolve().parent / "state"
-PASSWORD = os.environ.get("VM_PASSWORD", "luft-vm")
+PASSWORD = os.environ.get("VM_PASSWORD", "luft-vm1")
 CHUNK = 1 << 20
 BATCH = 0.05
 KEYS = {

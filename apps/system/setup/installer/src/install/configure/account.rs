@@ -16,6 +16,7 @@ pub struct Account {
     pub name: String,
     pub full_name: String,
     pub password: Zeroizing<String>,
+    pub recovery_key: Zeroizing<String>,
 }
 
 pub fn ids(etc: &Path, name: &str) -> Result<String> {
@@ -122,6 +123,7 @@ mod tests {
             name: name.to_owned(),
             full_name: full_name.to_owned(),
             password: Zeroizing::new("correct horse".to_owned()),
+            recovery_key: Zeroizing::default(),
         }
     }
 

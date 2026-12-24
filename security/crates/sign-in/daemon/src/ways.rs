@@ -23,24 +23,37 @@ pub fn prepared(uid: u32) -> bool {
         .is_file()
 }
 
-pub fn locked(uid: u32) -> bool {
+fn account_id(uid: u32) -> Option<String> {
     #[derive(serde::Deserialize)]
     struct Account {
         id: String,
     }
+    let bytes = fs::read(format!("/var/lib/luft-accounts/{uid}")).ok()?;
+    let account = serde_json::from_slice::<Account>(&bytes).ok()?;
+    (!account.id.contains('/') && !matches!(account.id.as_str(), "" | "." | ".."))
+        .then_some(account.id)
+}
 
-    if !private_homes() {
-        return false;
-    }
-    let account = fs::read(format!("/var/lib/luft-accounts/{uid}"))
-        .ok()
-        .and_then(|data| serde_json::from_slice::<Account>(&data).ok());
-    account.is_none_or(|account| {
-        account.id.contains('/')
-            || !Path::new("/run/trustd/homes")
-                .join(account.id)
+pub fn locked(uid: u32) -> bool {
+    private_homes()
+        && account_id(uid).is_none_or(|id| {
+            !Path::new("/run/trustd/homes")
+                .join(id)
                 .join("home")
                 .is_dir()
+        })
+}
+
+pub fn recent_password(uid: u32) -> bool {
+    if !private_homes() {
+        return true;
+    }
+    account_id(uid).is_some_and(|id| {
+        fs::metadata(format!("/run/trustd/machine/accounts/{id}.password"))
+            .and_then(|info| info.modified())
+            .ok()
+            .and_then(|time| time.elapsed().ok())
+            .is_some_and(|age| age < std::time::Duration::from_secs(7 * 86400))
     })
 }
 

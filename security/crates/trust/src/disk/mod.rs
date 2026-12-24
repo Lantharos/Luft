@@ -82,6 +82,7 @@ pub struct DiskStatus {
     pub device: String,
     pub encrypted: bool,
     pub private_homes: bool,
+    pub recovery_users: Vec<String>,
     pub encrypting: Option<encrypting::Encrypting>,
     pub getting_new_key: bool,
     pub temporary_key: bool,
@@ -154,6 +155,11 @@ pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
     let encrypting = encrypting::state(&disk, header.as_ref());
     Some(DiskStatus {
         private_homes,
+        recovery_users: if private_homes {
+            login::recovery_users().unwrap_or_default()
+        } else {
+            Vec::new()
+        },
         device: device.display().to_string(),
         encrypted: header.is_some() && encrypting.is_none(),
         encrypting,

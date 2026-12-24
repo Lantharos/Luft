@@ -4,7 +4,11 @@ use std::path::Path;
 
 use anyhow::{Result, ensure};
 
-use super::{Account, DIRECTORY, PRIVATE, device, home, local, provision::enroll, startup};
+use super::{
+    Account, DIRECTORY, PRIVATE, device, home, local,
+    provision::{Sponsor, enroll},
+    startup,
+};
 use crate::disk::unlock::{account, keys, luks};
 use crate::paths;
 use crate::system::secrets::secret::Secret;
@@ -89,8 +93,11 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
         enroll(
             user,
             size_mib,
-            (index > 0).then_some((users[0].as_str(), &phrases[1])),
-            (index == 0).then_some(&phrases[0]),
+            if index == 0 {
+                Sponsor::Initial(Some(&phrases[0]))
+            } else {
+                Sponsor::Recovery(&users[0], &phrases[1])
+            },
             personal,
             None,
             &importing,

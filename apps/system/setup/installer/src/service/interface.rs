@@ -276,7 +276,7 @@ impl Installer {
         let box_code = self.box_code.lock().expect("box code lock").clone();
         self.answers.begin(
             matches!(destination, Destination::Partitions(_))
-                && matches!(protection, Some(Protection::Owner(_))),
+                && !matches!(protection, Some(Protection::Temporary)),
         );
         let (sender, updates) = watch::channel(Status::idle());
         let installer = server.interface::<_, Installer>(PATH).await?;
@@ -355,6 +355,7 @@ impl Installer {
         name: String,
         full_name: String,
         password: String,
+        recovery_key: String,
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
@@ -363,6 +364,7 @@ impl Installer {
             name,
             full_name,
             password: Zeroizing::new(password),
+            recovery_key: Zeroizing::new(recovery_key),
         };
         if matches!(self.current().stage, Stage::Configuring | Stage::Finished) {
             return Err(Error::Busy(t!(L10N, "installer-account-exists")));
@@ -425,6 +427,7 @@ impl Installer {
             name,
             full_name,
             password: Zeroizing::new(password),
+            recovery_key: Zeroizing::default(),
         };
         self.setup_app_user(connection, &header).await?;
         if phase::detect(&self.options.state_dir) != Phase::Unclaimed {

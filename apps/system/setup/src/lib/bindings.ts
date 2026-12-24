@@ -14,6 +14,7 @@ export const commands = {
 		name: string,
 		fullName: string,
 		password: string,
+		recoveryKey: string,
 	}, options?: CallOptions) => invoke<null>("installer_account", params, options),
 	installerClaim: (params: {
 		regional: Regional,
@@ -206,6 +207,7 @@ export type Account = {
 	name: string,
 	fullName: string,
 	password: string,
+	recoveryKey: string,
 };
 
 export type AccountsPolicy = {

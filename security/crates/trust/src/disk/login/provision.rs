@@ -13,6 +13,14 @@ use crate::system::secrets::secret::Secret;
 
 pub fn initialize_machine(partition: &Path, recovery: &Secret) -> Result<()> {
     let _lock = layout::claim()?;
+    initialize(partition, |state| {
+        let key = keys::recovery_key(recovery)?;
+        encryption::initialize(state, &key)?;
+        account::recover(state, home::MACHINE, &key)
+    })
+}
+
+fn initialize(partition: &Path, open: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
     let state = device()?;
     ensure!(
         partition.canonicalize()? == state.canonicalize()?
@@ -30,9 +38,7 @@ pub fn initialize_machine(partition: &Path, recovery: &Secret) -> Result<()> {
                 .is_empty(),
         "Machine partition already in use"
     );
-    let key = keys::recovery_key(recovery)?;
-    encryption::initialize(&state, &key)?;
-    account::recover(&state, home::MACHINE, &key)?;
+    open(&state)?;
     let formatted = Tool::new("mkfs.btrfs")
         .arg("--nodiscard")
         .arg(Path::new("/dev/mapper").join(home::MACHINE))
@@ -89,6 +95,7 @@ pub(super) fn discard_unpublished(partition: &Path, access: &account::Access) ->
             fs::remove_file(plan.owner.image())?;
         }
         account::retire(partition, id)?;
+        plan.owner.clear_ready()?;
         if plan.owner.verifier().try_exists()? {
             fs::remove_file(plan.owner.verifier())?;
         }
@@ -112,7 +119,7 @@ impl Plan {
         &self,
         partition: &Path,
         access: &account::Access,
-        recovery: &Secret,
+        recovery: Option<&Secret>,
         password: &account::DiskKeys,
         importing: &[(String, u32)],
     ) -> Result<()> {
@@ -129,7 +136,7 @@ impl Plan {
         }
         account::verify_registration(&owner.image(), id, &password.home, recovery)?;
         if owner.trusted_startup {
-            let keys = super::activation::personal(owner, recovery)?;
+            let keys = super::activation::personal(owner, recovery.context("Recovery required")?)?;
             access.provision(
                 partition,
                 id,
@@ -165,6 +172,13 @@ impl Plan {
     }
 }
 
+pub(super) enum Sponsor<'a> {
+    New(&'a Path),
+    Existing(&'a account::Access),
+    Recovery(&'a str, &'a Secret),
+    Initial(Option<&'a Secret>),
+}
+
 pub fn provision(
     user: &str,
     size_mib: u64,
@@ -172,23 +186,21 @@ pub fn provision(
     previous: Option<&Secret>,
     recovery: &Secret,
     password: Option<&Secret>,
+    initialize: Option<&Path>,
 ) -> Result<String> {
-    enroll(
-        user,
-        size_mib,
-        authorization,
-        previous,
-        recovery,
-        password,
-        &[],
-    )
+    let sponsor = match (initialize, authorization) {
+        (Some(path), None) => Sponsor::New(path),
+        (Some(_), Some(_)) => anyhow::bail!("Unexpected authorization"),
+        (_, Some((name, key))) => Sponsor::Recovery(name, key),
+        (_, None) => Sponsor::Initial(previous),
+    };
+    enroll(user, size_mib, sponsor, recovery, password, &[])
 }
 
 pub(super) fn enroll(
     user: &str,
     size_mib: u64,
-    authorization: Option<(&str, &Secret)>,
-    previous: Option<&Secret>,
+    sponsor: Sponsor<'_>,
     recovery: &Secret,
     password: Option<&Secret>,
     importing: &[(String, u32)],
@@ -203,7 +215,14 @@ pub(super) fn enroll(
             "Import accounts during offline conversion"
         );
     }
-    let recovery = keys::recovery_key(recovery)?;
+    let phrase = (!recovery.is_empty())
+        .then(|| keys::recovery_key(recovery))
+        .transpose()?;
+    let recovery = phrase.as_ref();
+    ensure!(
+        !import || recovery.is_some(),
+        "Import requires a personal recovery key"
+    );
     let (uid, gid) = local(user)?;
     let partition = device()?;
     ensure!(
@@ -219,37 +238,63 @@ pub(super) fn enroll(
             && blocks::mount_at(&format!("/var/home/{user}")).is_none(),
         "Sign out first"
     );
+    let published = Path::new(DIRECTORY).join(uid.to_string()).try_exists()?;
+    let first = if let Sponsor::New(path) = sponsor {
+        ensure!(!published, "Account already registered");
+        let id = uuid::random()?;
+        let keys = account::DiskKeys::password(&id, password.context("Missing password")?)?;
+        initialize(path, |path| {
+            account::initialize(path, &id, &keys.machine)?;
+            account::unlock(path, &id, home::MACHINE, "", &keys.machine)
+        })?;
+        Some((id, keys))
+    } else {
+        None
+    };
     let metadata = startup::metadata(&partition)?;
+    ensure!(
+        !metadata.has(luks::TPM2) || recovery.is_some(),
+        "Trusted startup requires recovery"
+    );
     let temporary = metadata.slots_of(luks::RECOVERY);
     ensure!(temporary.len() <= 1, "Unexpected startup recovery slots");
-    let published = Path::new(DIRECTORY).join(uid.to_string()).try_exists()?;
-    let access = if !temporary.is_empty() {
-        ensure!(
-            authorization.is_none(),
-            "Finish the first account before adding another"
-        );
-        let initial = previous.unwrap_or(&recovery);
-        if import {
-            ensure!(
-                keys::recovery_key(initial)? != recovery,
-                "Choose a new personal recovery key"
-            );
+    let owned;
+    let access = match sponsor {
+        Sponsor::New(_) => {
+            let (id, keys) = first.as_ref().context("Missing initial account")?;
+            owned = account::Access::password(&partition, id, &keys.machine)?
+                .context("Invalid initial key")?;
+            &owned
         }
-        account::Access::initial(&partition, initial)?
-    } else if let Some((name, key)) = authorization {
-        ensure!(
-            keys::recovery_key(key)? != recovery,
-            "Each person needs their own recovery key"
-        );
-        Account::named(name)?.access(&partition, key)?
-    } else {
-        ensure!(
-            published,
-            "Authorize this account with an existing user's recovery key"
-        );
-        Account::named(user)?.access(&partition, &recovery)?
+        Sponsor::Existing(access) => {
+            ensure!(temporary.is_empty(), "Finish setup first");
+            access
+        }
+        Sponsor::Recovery(name, key) => {
+            ensure!(
+                temporary.is_empty() && Some(&keys::recovery_key(key)?) != recovery,
+                "Each person needs their own recovery key"
+            );
+            owned = Account::named(name)?.access(&partition, key)?;
+            &owned
+        }
+        Sponsor::Initial(previous) => {
+            let personal = recovery.context("Missing personal recovery key")?;
+            owned = if temporary.is_empty() {
+                ensure!(published, "Authorize this account first");
+                Account::named(user)?.access(&partition, personal)?
+            } else {
+                let initial = previous.unwrap_or(personal);
+                ensure!(
+                    !import || keys::recovery_key(initial)? != *personal,
+                    "Choose a new personal recovery key"
+                );
+                account::Access::initial(&partition, initial)?
+            };
+            &owned
+        }
     };
-    home::with_access(&partition, &access, || {
+    home::with_access(&partition, access, || {
         let trusted_startup = metadata.has(luks::TPM2);
         registration::directory(Path::new(PRIVATE))?;
         let intent = Path::new(PRIVATE).join(".provision");
@@ -283,7 +328,10 @@ pub(super) fn enroll(
                 user: user.to_string(),
                 uid,
                 gid,
-                id: uuid::random()?,
+                id: match &first {
+                    Some((id, _)) => id.clone(),
+                    None => uuid::random()?,
+                },
             };
             let previous = Path::new(home::STATE)
                 .join("state/os/default/var/home")
@@ -295,7 +343,11 @@ pub(super) fn enroll(
             }
             let plan = Plan {
                 owner,
-                slot: metadata.free_slot()?,
+                slot: if first.is_some() {
+                    0
+                } else {
+                    metadata.free_slot()?
+                },
                 machine: metadata.uuid.clone(),
                 size_mib,
                 import,
@@ -307,14 +359,16 @@ pub(super) fn enroll(
         if !published {
             plan.owner.provision_password(password)?;
         }
-        let password = if let Some(password) = password {
+        let password = if let Some((_, keys)) = first {
+            keys
+        } else if let Some(password) = password {
             account::DiskKeys::password(&plan.owner.id, password)?
         } else {
             plan.owner.queue()?;
             let id = &plan.owner.id;
             account::DiskKeys::from_seed(
                 id,
-                &account::DiskKeys::recovery_seed(id, &recovery),
+                &account::DiskKeys::recovery_seed(id, recovery.context("Missing recovery key")?),
                 "import",
             )?
         };
@@ -325,17 +379,17 @@ pub(super) fn enroll(
                 &plan.owner.image(),
                 &plan.owner.id,
                 &password.home,
-                &recovery,
+                recovery,
             )?;
             if !trusted_startup {
                 account::verify_password(&partition, &plan.owner.id, &password.machine)?;
             }
             home::lock_home(&plan.owner.id)?;
         } else {
-            plan.finish(&partition, &access, &recovery, &password, importing)?;
+            plan.finish(&partition, access, recovery, &password, importing)?;
         }
         plan.owner
-            .finish_recovery(&partition, &metadata, &recovery)?;
+            .finish_recovery(&partition, &metadata, recovery)?;
         fs::remove_file(intent)?;
         File::open(PRIVATE)?.sync_all()?;
         Ok(plan.owner.id)

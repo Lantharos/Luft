@@ -76,6 +76,8 @@ struct Account {
     full_name: String,
     #[specta(type = String)]
     password: Zeroizing<String>,
+    #[specta(type = String)]
+    recovery_key: Zeroizing<String>,
 }
 
 fn text(map: &Map, key: &str) -> String {
@@ -156,12 +158,17 @@ async fn create_account(
         name,
         full_name,
         password,
+        recovery_key,
     }: Account,
 ) -> Result<(), String> {
     if let Err(error) = luft_network::store_secrets_system_wide().await {
         eprintln!("Saved networks weren't readied for the new system: {error}");
     }
-    call("CreateAccount", &(name, full_name, password.as_str())).await
+    call(
+        "CreateAccount",
+        &(name, full_name, password.as_str(), recovery_key.as_str()),
+    )
+    .await
 }
 
 #[derive(Deserialize, Type)]

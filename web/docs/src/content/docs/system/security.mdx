@@ -63,13 +63,17 @@ Secure Boot stays optional. With it off, Luft still starts, and nothing is locke
 
 ## Device encryption
 
-On a fresh personal installation, sign in with your password to unlock your files and shared data such as installed system packages. Each person has a separate encrypted home and one 12-word recovery key. Keep yours somewhere other than this computer. Anyone with those words can open your files.
+On a fresh personal installation, sign in with your password to unlock your files and shared data such as installed system packages. Each person has a separate encrypted home.
 
-In **Device encryption**, you can replace your key with your password when trusted startup is off. Administrators can add an account, reset another person’s password using that person’s key, or remove a signed-out account. Removing someone archives their encrypted home and leaves their files on disk.
+**Create a recovery key** during setup or later in **Device encryption**. Save the 12 words somewhere other than this computer and check the words Luft asks for. Anyone with those words can open your files. Without a key, forgetting your password can permanently lock you out.
 
-**Trusted startup** is optional. Enable it before adding other accounts. If the TPM rejects a changed startup, you’ll need your recovery key even if you know your password. Check what changed before trusting the new startup in Settings.
+Enter your password to replace a lost key or remove a key. Administrators use their own password to add or remove accounts. Removing someone archives their encrypted home and leaves their files on disk. Resetting a forgotten password requires that person’s recovery key.
 
-With trusted startup on, choose **Fingerprint at startup** and enter your recovery key to allow the fingerprints you’ve enrolled. After adding or removing fingerprints, allow them again. **Turn off** keeps fingerprint unlock available for the lock screen.
+**Trusted startup** applies to everyone. Each person needs a recovery key. An administrator can ask people who still need one to create it when they next sign in. Once everyone is ready, the administrator enters their password and recovery key to turn it on. New accounts must also save a key. You can replace your key after a trusted startup, but you can’t remove it.
+
+If the TPM rejects a change, each person needs their own recovery key and password to sign in, even after someone else has signed in. Check what changed before choosing **Trust this startup**.
+
+With trusted startup on, choose **Fingerprint at startup** and enter your password to allow the fingerprints you’ve enrolled. After adding or removing fingerprints, allow them again. **Turn off** keeps fingerprint unlock available for the lock screen. If you haven’t entered your password in seven days, Luft asks for it before you can use your fingerprint again.
 
 ### Computers with one encrypted system partition
 

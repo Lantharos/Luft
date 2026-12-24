@@ -111,8 +111,9 @@ fn attempt(owner: &Account, check: impl FnOnce() -> Result<Admission>) -> Result
 }
 
 fn verify(owner: &Account, password: &Secret) -> Result<Admission> {
-    policy::pending_enrollment(owner)?;
+    owner.verify()?;
     Ok(if owner.verify_password(password)? {
+        File::open(owner.verifier())?.set_modified(SystemTime::now())?;
         Admission::Ready
     } else {
         Admission::Denied
@@ -131,7 +132,9 @@ pub(in crate::disk::login) fn authenticate(
     if let Some(phrase) = recovery {
         let access = owner.access(&partition, phrase)?;
         return home::with_access(&partition, &access, || {
-            attempt(&owner, || verify(&owner, password))
+            policy::resume(&partition)?;
+            let current = Account::named(user)?;
+            attempt(&current, || verify(&current, password))
         });
     }
     if owner.pending(DIRECTORY)? {

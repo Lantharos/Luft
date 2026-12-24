@@ -173,7 +173,6 @@ impl Drop for Deployment {
 #[ignore = "Runs inside os/vm/homes/session with INSTALLER=1"]
 fn install_encrypted_owner() -> Result<()> {
     use super::account::Account;
-    use luft_installer_contract::Encryption;
     use zeroize::Zeroizing;
 
     let boot = std::fs::read_to_string("/proc/cmdline")?;
@@ -195,14 +194,9 @@ fn install_encrypted_owner() -> Result<()> {
         name: "owner".into(),
         full_name: "Owner".into(),
         password: Zeroizing::new("owner-password".into()),
+        recovery_key: Zeroizing::default(),
     };
-    let protection = Encryption {
-        recovery_key: Zeroizing::new(
-            "legal winner thank year wave sausage worth useful legal winner thank yellow".into(),
-        ),
-        passphrase: Zeroizing::default(),
-    };
-    system.create_private(Path::new("/sysroot"), "/dev/vda3", &account, &protection)?;
+    system.create_private(Path::new("/sysroot"), "/dev/vda3", &account)?;
     let home = system.var("home/owner");
     anyhow::ensure!(home.join(".bashrc").is_file());
     system.finish()?;

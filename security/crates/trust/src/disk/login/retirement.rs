@@ -32,6 +32,31 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
         owner.user == user && owner.id == id,
         "Different registered home"
     );
+    let admin = Account::named(authorizer)?;
+    ensure!(
+        admin.id != owner.id,
+        "Authorize retirement from another account"
+    );
+    let access = admin.access(&partition, recovery)?;
+    home::with_access(&partition, &access, || {
+        admin.verify()?;
+        archive(owner, &partition)
+    })
+}
+
+pub(super) fn authorized(user: &str, admin: &Account) -> Result<()> {
+    let _lock = layout::claim()?;
+    let owner = Account::named(user)?;
+    ensure!(
+        admin.id != owner.id && admin.active()?,
+        "Different active administrator required"
+    );
+    archive(owner, &device()?)
+}
+
+fn archive(owner: Account, partition: &Path) -> Result<()> {
+    let uid = owner.uid;
+    let id = &owner.id;
     let (mount, name) = home::home(id);
     ensure!(
         !Path::new(&format!("/run/user/{uid}")).try_exists()?
@@ -41,58 +66,52 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
             && !Path::new("/dev/mapper").join(name).try_exists()?,
         "Sign out before retiring a home"
     );
-    let admin = Account::named(authorizer)?;
+
+    let header = startup::metadata(partition)?;
     ensure!(
-        admin.id != owner.id,
-        "Authorize retirement from another account"
+        startup::required(&header)? == owner.trusted_startup
+            && header.passphrase_slots().is_empty()
+            && !owner.changing().try_exists()?
+            && !Path::new(PRIVATE).join(".provision").try_exists()?,
+        "Finish the pending storage change first"
     );
-    let access = admin.access(&partition, recovery)?;
-    home::with_access(&partition, &access, || {
-        admin.verify()?;
-        let header = startup::metadata(&partition)?;
+    let archive = Path::new(home::STATE).join("retired");
+    registration::directory(&archive)?;
+    let record = Path::new(PRIVATE).join(id);
+    let saved = archive.join(id);
+    let image = owner.image();
+    let retired = archive.join(format!("{id}.home"));
+    if saved.try_exists()? {
         ensure!(
-            startup::required(&header)? == owner.trusted_startup
-                && header.passphrase_slots().is_empty()
-                && !owner.changing().try_exists()?
-                && !Path::new(PRIVATE).join(".provision").try_exists()?,
-            "Finish the pending storage change first"
+            !record.try_exists()? && fs::read(&saved)? == owner.identity()?,
+            "Retired account does not match"
         );
-        let archive = Path::new(home::STATE).join("retired");
-        registration::directory(&archive)?;
-        let record = Path::new(PRIVATE).join(id);
-        let saved = archive.join(id);
-        let image = owner.image();
-        let retired = archive.join(format!("{id}.home"));
-        if saved.try_exists()? {
-            ensure!(
-                !record.try_exists()? && fs::read(&saved)? == owner.identity()?,
-                "Retired account does not match"
-            );
-        } else {
-            owner.verify()?;
-            ensure!(
-                image.is_file() && !retired.try_exists()?,
-                "Missing or conflicting home"
-            );
-            fs::rename(&record, &saved)?;
-            syncfs(File::open(&archive)?)?;
-        }
-        if owner.verifier().try_exists()? {
-            fs::remove_file(owner.verifier())?;
-        }
-        owner.clear_failures()?;
-        super::fingerprint::forget(&owner)?;
-        account::retire(&partition, id)?;
-        if image.try_exists()? {
-            ensure!(!retired.try_exists()?, "Conflicting retired home");
-            fs::rename(&image, &retired)?;
-        }
-        ensure!(retired.is_file(), "Missing retired home");
+    } else {
+        owner.verify()?;
+        ensure!(
+            image.is_file() && !retired.try_exists()?,
+            "Missing or conflicting home"
+        );
+        fs::rename(&record, &saved)?;
         syncfs(File::open(&archive)?)?;
-        super::devices::retire(&owner)?;
-        owner.complete_activation()?;
-        fs::remove_file(Path::new(DIRECTORY).join(uid.to_string()))?;
-        File::open(DIRECTORY)?.sync_all()?;
-        Ok(())
-    })
+    }
+    if owner.verifier().try_exists()? {
+        fs::remove_file(owner.verifier())?;
+    }
+    owner.clear_failures()?;
+    owner.clear_ready()?;
+    super::policy::dismiss(&owner)?;
+    super::fingerprint::forget(&owner)?;
+    account::retire(partition, id)?;
+    if image.try_exists()? {
+        ensure!(!retired.try_exists()?, "Conflicting retired home");
+        fs::rename(&image, &retired)?;
+    }
+    ensure!(retired.is_file(), "Missing retired home");
+    syncfs(File::open(&archive)?)?;
+    super::devices::retire(&owner)?;
+    owner.complete_activation()?;
+    fs::remove_file(Path::new(DIRECTORY).join(uid.to_string()))?;
+    File::open(DIRECTORY)?.sync_all()?;
+    Ok(())
 }

@@ -63,7 +63,7 @@
 	});
 	let buttonLabel = $derived.by(() => {
 		if (install.starting) return 'setup-destination-starting';
-		if (target && protectable(target)) return 'setup-continue';
+		if (target && install.needsProtectionStep(target)) return 'setup-continue';
 		return view === 'replace' ? 'setup-destination-replace' : 'setup-destination-install';
 	});
 	let chosenSystem = $derived(install.systems.find((system) => system.id === replacing) ?? null);
@@ -88,13 +88,9 @@
 		await appWindow.close();
 	}
 
-	function protectable(chosen: Target) {
-		return !install.forSomeoneElse && install.encryptable(chosen);
-	}
-
 	function choose() {
 		if (!target) return;
-		if (!protectable(target)) {
+		if (!install.needsProtectionStep(target)) {
 			confirming = true;
 			return;
 		}

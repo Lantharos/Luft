@@ -54,7 +54,7 @@ install_alongside() {
   call Configure s '{"locale":"en_US.UTF-8","keyboard":{"layout":"us","variant":""},"timezone":"UTC","hostname":"ada-laptop"}' > /dev/null
   call Install s "{\"target\":{\"kind\":\"alongside\",\"drive\":\"$block\",\"size\":$((40 * 1024 ** 3))},\"variant\":\"default\"}" > /dev/null ||
     fail "installing next to Windows didn't start"
-  call CreateAccount sss ada "Ada Lovelace" "correct horse" > /dev/null
+  call CreateAccount ssss ada "Ada Lovelace" "correct horse" '' > /dev/null
   local deadline=$((SECONDS + INSTALL_TIMEOUT))
   until [[ "$(property Stage)" == finished ]]; do
     [[ "$(property Stage)" == failed ]] && fail "installing failed: $(property Error)"

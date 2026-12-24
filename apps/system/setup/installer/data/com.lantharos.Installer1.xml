@@ -70,6 +70,7 @@
       <arg name="name" type="s" direction="in"/>
       <arg name="full_name" type="s" direction="in"/>
       <arg name="password" type="s" direction="in"/>
+      <arg name="recovery_key" type="s" direction="in"/>
     </method>
     <!-- The language errors are written in, as a BCP 47 tag like "de-AT". It's kept until the computer restarts. -->
     <method name="UseLanguage">

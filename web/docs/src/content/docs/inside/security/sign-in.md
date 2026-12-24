@@ -13,6 +13,8 @@ Trustd uses elapsed boot time within one boot and the system clock and uptime af
 
 On [account volumes](/inside/security/encrypting/#account-volumes), a device also needs to supply key material to open a closed home. A fingerprint match from fprintd can unlock a running session. For a closed home, the account must also have authorized the enrolled fingerprints under [trusted startup](/inside/security/encrypting/#requiring-trusted-startup). The TPM supplies the key material, and PAM verifies the fingerprint.
 
+When a password is available, encrypted accounts require it again after seven days without a successful password check. The sign-in service checks the modification time of the private password verifier before offering or accepting a fingerprint.
+
 ## The pieces
 
 `luft-sign-in` is a root service, started by D-Bus as `com.lantharos.SignIn1` and by its socket `/run/luft-sign-in/verify`, which only root can open. It does everything that touches a key or a card, so neither greetd nor `luft-authenticate` loads a USB or smart card library:

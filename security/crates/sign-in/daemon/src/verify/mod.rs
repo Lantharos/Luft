@@ -176,9 +176,7 @@ fn person_ways(user: &str, rules: &Rules) -> Option<(Person, Ways)> {
     let uid = ways::uid_of(user)?;
     let locked = ways::locked(uid);
     let person = rules.login(&Store::system().person(uid).ok()?, locked);
-    let fingerprint = (!locked || ways::prepared(uid))
-        && ways::has_fingerprints(user)
-        && rules.allows(luft_policy::SignInWay::Fingerprint);
+    let fingerprint = rules.can_use_fingerprint(uid, user, locked);
     let ways = Ways::of(&person, fingerprint);
     Some((person, ways))
 }
@@ -188,7 +186,7 @@ fn password_allowed(user: &str, rules: &Rules) -> bool {
 }
 
 fn fingerprint_allowed(user: &str, rules: &Rules) -> bool {
-    person_ways(user, rules).is_none_or(|(_, ways)| ways.fingerprint)
+    person_ways(user, rules).is_some_and(|(_, ways)| ways.fingerprint)
 }
 
 fn confirming_ways(user: &str, at_computer: bool) -> Vec<String> {

@@ -13,6 +13,17 @@ pub(crate) fn replace_factor(
     key: &SlotKey,
 ) -> Result<()> {
     let before = header(device, account)?;
+    if factor == super::RECOVERY_FACTOR
+        && !before
+            .tokens
+            .iter()
+            .any(|(_, t)| t.account == account && t.device == factor)
+    {
+        let Authority::Password(password) = authority else {
+            anyhow::bail!("Missing trusted recovery slot")
+        };
+        return super::attach(device, account, factor, password, key);
+    }
     let current = Enrollment::for_factor(&before, account, factor)?;
     let keep = if let Ok(id) = current.matching(device, key) {
         id

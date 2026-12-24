@@ -184,8 +184,8 @@ impl Trust {
         credentials: (String, String, String),
     ) -> Result<(), Error> {
         let action = match operation.as_str() {
-            "replace" | "fingerprint" | "forget-fingerprint" => OWN_HOME,
-            "add" | "reset" | "retire" | "enable" | "reseal" => ENCRYPTION,
+            "create" | "remove" | "replace" | "fingerprint" | "forget-fingerprint" => OWN_HOME,
+            "add" | "reset" | "retire" | "request" | "enable" | "reseal" => ENCRYPTION,
             _ => return Err(Error::Failed("Unknown account action.".to_owned())),
         };
         self.authorize(connection, &header, action).await?;

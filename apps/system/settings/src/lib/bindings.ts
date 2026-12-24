@@ -1235,6 +1235,7 @@ export type Disk = {
 	newKeyProgress: number,
 	canEncrypt: boolean,
 	privateHomes: boolean,
+	recoveryUsers: string[],
 	tpmUnlocks: boolean,
 	unlock: UnlockMethod[],
 	recoveryKeyStored: boolean,

@@ -6,6 +6,7 @@ mod identity;
 mod import;
 mod policy;
 pub use import::import_accounts;
+pub(crate) use policy::recovery_users;
 pub mod manage;
 mod provision;
 mod storage;
@@ -252,10 +253,6 @@ impl Account {
     }
 }
 
-pub fn trusted_startup(uid: u32) -> Result<bool> {
-    Ok(Account::read(uid)?.trusted_startup)
-}
-
 pub fn serve() -> Result<()> {
     match wire::read(&mut std::io::stdin().lock())? {
         Session::Password {
@@ -402,7 +399,6 @@ fn open_with(
         access.as_ref(),
         home_recovery,
         |mount| {
-            policy::resume(&account, Path::new(mount), &partition)?;
             account.verify()?;
             ensure!(
                 factor.is_empty() || !account.changing().try_exists()?,
@@ -426,6 +422,9 @@ fn open_with(
                 if account.pending(PRIVATE)? {
                     account.complete_activation()?;
                 }
+            }
+            if let Err(error) = policy::notify(&account) {
+                eprintln!("Could not deliver recovery reminder: {error}");
             }
             account.publish(mount)?;
             if let Err(error) = storage::attach_storage() {

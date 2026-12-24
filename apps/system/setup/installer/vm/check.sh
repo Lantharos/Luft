@@ -151,8 +151,8 @@ check_whole_drive() {
   pass "the survey offers the empty drive and keeps the running one out"
   call Configure s '{"locale":"en_GB.UTF-8","keyboard":{"layout":"de","variant":"nodeadkeys"},"timezone":"Europe/Berlin","hostname":"ada-laptop"}' > /dev/null ||
     fail "the regional settings weren't taken"
-  call Install s "{\"target\":{\"kind\":\"whole\",\"drive\":\"$drive\"},\"variant\":\"default\",\"encryption\":{\"recoveryKey\":\"$RECOVERY_KEY\"}}" > /dev/null || fail "installing didn't start"
-  call CreateAccount sss ada "Ada Lovelace" "correct horse" > /dev/null || fail "the account wasn't taken"
+  call Install s "{\"target\":{\"kind\":\"whole\",\"drive\":\"$drive\"},\"variant\":\"default\"}" > /dev/null || fail "installing didn't start"
+  call CreateAccount ssss ada "Ada Lovelace" "correct horse" "$RECOVERY_KEY" > /dev/null || fail "the account wasn't taken"
   wait_for_install
 
   mkdir -p "$TARGET" && mount /dev/vdb2 "$TARGET" || fail "the new system's partition doesn't mount"
@@ -196,9 +196,9 @@ check_free_space() {
   offset="$(jq -r '.drives[] | select(.device == "/dev/vdc") | .free[0].offset' <<< "$survey")"
   [[ -n "$drive" && "$offset" =~ ^[0-9]+$ ]] || fail "the survey doesn't offer the free space"
   call Configure s '{"locale":"en_US.UTF-8","keyboard":{"layout":"us","variant":""},"timezone":"UTC","hostname":"grace-computer"}' > /dev/null
-  call Install s "{\"target\":{\"kind\":\"free\",\"drive\":\"$drive\",\"offset\":$offset},\"variant\":\"default\",\"encryption\":{\"recoveryKey\":\"$RECOVERY_KEY\"}}" > /dev/null ||
+  call Install s "{\"target\":{\"kind\":\"free\",\"drive\":\"$drive\",\"offset\":$offset},\"variant\":\"default\"}" > /dev/null ||
     fail "installing into free space didn't start"
-  call CreateAccount sss grace "Grace Hopper" "cobol-password" > /dev/null
+  call CreateAccount ssss grace "Grace Hopper" "cobol-password" "$RECOVERY_KEY" > /dev/null
   wait_for_install
   mkdir -p "$TARGET" && mount -o ro /dev/vdc1 "$TARGET" && [[ "$(cat "$TARGET/kept")" == "still here" ]] ||
     fail "the partition that was already there changed"
@@ -254,9 +254,9 @@ check_alongside_windows() {
   pass "Windows with a 100 MB EFI system partition can share its drive"
   size=$((40 * 1024 * 1024 * 1024))
   call Configure s '{"locale":"en_US.UTF-8","keyboard":{"layout":"us","variant":""},"timezone":"UTC","hostname":"ada-laptop"}' > /dev/null
-  call Install s "{\"target\":{\"kind\":\"alongside\",\"drive\":\"$drive\",\"size\":$size},\"variant\":\"default\",\"encryption\":{\"recoveryKey\":\"$RECOVERY_KEY\"}}" > /dev/null ||
+  call Install s "{\"target\":{\"kind\":\"alongside\",\"drive\":\"$drive\",\"size\":$size},\"variant\":\"default\"}" > /dev/null ||
     fail "installing next to Windows didn't start"
-  call CreateAccount sss ada "Ada Lovelace" "correct horse" > /dev/null
+  call CreateAccount ssss ada "Ada Lovelace" "correct horse" "$RECOVERY_KEY" > /dev/null
   wait_for_install
 
   [[ "$(lsblk -no PARTTYPE,FSTYPE /dev/vde | xargs)" == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b vfat e3c9e316-0b5c-4db8-817d-f92df00215ae ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 ntfs bc13c2ff-59e6-4262-a352-b275fd6f7172 vfat 4f68bce3-e8cd-4db1-96e7-fbcaf984b709 btrfs b23cae22-dcd5-4f2d-80ad-61e815236589 crypto_LUKS" ]] ||

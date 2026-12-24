@@ -122,3 +122,6 @@ timezone-changed-offset = Clocks now follow { $city } time ({ $offset }).
 
 # Button on a notification that opens Settings
 notification-settings = Settings
+
+recovery-request-title = Create a personal recovery key
+recovery-request-body = An administrator wants to turn on trusted startup. Save your own recovery key in Settings first.

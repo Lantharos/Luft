@@ -47,7 +47,7 @@ Disks, startup, installing and system services are tested in QEMU VMs from `os/v
 
 | Command | Does |
 | --- | --- |
-| `os/vm/disk.sh [IMAGE]` | Installs a sealed image, by default `localhost/luft:45`, onto `os/vm/state/disk.qcow2` with the image's own installer. The account `luft` gets the password in `VM_PASSWORD`, `luft-vm` without it, which is also root's on the serial console and the code for adding Luft's key on shim's blue screen. `VM_ENCRYPTED=1` encrypts Luft with `VM_PASSPHRASE`, `luft-vm-disk` without it, typed at every start |
+| `os/vm/disk.sh [IMAGE]` | Installs a sealed image, by default `localhost/luft:45`, onto `os/vm/state/disk.qcow2` with the image's own installer. The account `luft` gets the password in `VM_PASSWORD`, `luft-vm1` without it, which is also root's on the serial console and the code for adding Luft's key on shim's blue screen. Signing in opens encrypted storage |
 | `os/vm/qemu.sh` | Starts a VM; `--help` lists options such as `SECURE_BOOT=1`, `TPM=0`, `ISO=`, extra drives and `HEADLESS=1` |
 | `os/vm/control.py` | Screenshots, keys, clicks and root commands over the serial console of a running VM, and `enroll` on shim's blue screen |
 | `os/vm/check.py session` | Starts the installed VM with Secure Boot, adds Luft's key, signs in, checks Kestrel and its services, verifies that Roof refuses sandboxed access to Tandem and screen recording, and opens Settings |
@@ -107,7 +107,7 @@ For startup, `qemu.sh` also takes:
 `FRAMEBUFFER` and `EDID` start a small unsigned loader before shim, so they need Secure Boot off. To see a start frame by frame:
 
 ```sh
-os/vm/record.py frames --seconds 40 --type "16:luft-vm"   # types the password at 16 s
+os/vm/record.py frames --seconds 40 --type "16:luft-vm1"   # types the password at 16 s
 os/vm/frames.py frames                                     # when the screen went black, froze or changed mode
 os/vm/control.py shell 'journalctl -b -1 -u sushi'         # the previous start's journal
 ```
@@ -209,7 +209,9 @@ Use `INSTALLER=1` on a fresh, non-TPM session VM to exercise installer account p
 
 With `SMART_CARD=1`, the guest uses QEMU’s CCID reader and a disposable NSS database. The first sign-in enrolls a card with the account service. The second boot signs in with the card’s PIN, opens the encrypted home and checks the document and Keyring. QEMU needs the `ccid-card-emulated` device.
 
-With `TRUSTED=1`, the guest uses a software TPM. It signs its current PCR 11 with a test key and enrolls the machine volume with that policy and PCR 7. After a password sign-in it enrolls a synthetic fingerprint through the account service. On the next boot a simulated reader match exercises the PAM handoff, TPM credential and private home without a password prompt. A third boot extends PCR 7 and verifies that the measurement changed and the fingerprint is unavailable. The guest resets two accounts with their own phrases and checks that the other account’s phrase fails. During recovery the greeter refuses the guest’s phrase for the owner before asking for a password. It then accepts the owner’s personal recovery phrase and account password. All three boots start the machine storage unit, extend PCR 11 and confirm the token can no longer unseal before launching the greeter. After recovery the guest checks that the LUKS policy is unchanged. The guest creates its own signature to test the policy independently of Secure Boot and the firmware.
+With `INSTALLER=1`, the guest creates the owner without a recovery key, adds and removes a key in an active session, and checks that an account without a key blocks trusted startup.
+
+With `TRUSTED=1`, the guest converts two existing accounts together using a software TPM. It checks that removing a key or creating an account without one fails and replaces a lost key using the owner’s password. It signs its current PCR 11 with a test key and enrolls the machine volume with that policy and PCR 7. After a password sign-in it enrolls a synthetic fingerprint through the account service. On the next boot a simulated reader match exercises the PAM handoff, TPM credential and private home without a password prompt. A third boot extends PCR 7 and verifies that the measurement changed and the fingerprint is unavailable. The guest resets two accounts with their own phrases and checks that the other account’s phrase fails. During recovery the greeter refuses the guest’s phrase for the owner before asking for a password. It then accepts the owner’s personal recovery phrase and account password. All three boots start the machine storage unit, extend PCR 11 and confirm the token can no longer unseal before launching the greeter. After recovery the guest checks that the LUKS policy is unchanged. The guest creates its own signature to test the policy independently of Secure Boot and the firmware.
 
 Set `DUAL=1` with `GRAPHICAL=1` to attach a second display using QEMU’s advertised modes. Use `DUAL=1080p` to give the second display a 1920×1080 monitor profile. Send `trace` through `display.in` just before signing in. A dual-display trace must measure both outputs. The monitor follows DRM refresh events and checks the framebuffer on each output. It rejects a sample if the next refresh has already occurred. The trace cannot distinguish black content from an intentional frame.
 

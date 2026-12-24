@@ -37,7 +37,7 @@ fn shadow_digest(shadow: &str, name: &str) -> Result<[u8; 32]> {
     Ok(digest.into())
 }
 
-fn collect_accounts(directory: &Path, allowed: &mut HashSet<(String, u32)>) -> Result<()> {
+pub(super) fn visit(directory: &Path, mut receive: impl FnMut(Account)) -> Result<()> {
     private_dir(directory)?;
     for entry in fs::read_dir(directory)? {
         let entry = entry?;
@@ -48,20 +48,23 @@ fn collect_accounts(directory: &Path, allowed: &mut HashSet<(String, u32)>) -> R
         ensure!(entry.file_type()?.is_file(), "Invalid account record");
         let saved: Identity = serde_json::from_slice(&fs::read(entry.path())?)?;
         ensure!(saved.account.id == id, "Mismatched account identifier");
-        allowed.insert((saved.account.user, saved.account.uid));
+        receive(saved.account);
     }
     Ok(())
 }
 
 fn allowed_accounts() -> Result<HashSet<(String, u32)>> {
     let mut allowed = HashSet::new();
-    collect_accounts(Path::new(PRIVATE), &mut allowed)?;
+    let mut register = |account: Account| {
+        allowed.insert((account.user, account.uid));
+    };
+    visit(Path::new(PRIVATE), &mut register)?;
     if let Some(pending) = super::provision::pending_owner()? {
-        allowed.insert((pending.user, pending.uid));
+        register(pending);
     }
     let retired = Path::new(home::STATE).join("retired");
     if retired.try_exists()? {
-        collect_accounts(&retired, &mut allowed)?;
+        visit(&retired, register)?;
     }
     Ok(allowed)
 }

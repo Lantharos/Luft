@@ -53,6 +53,9 @@ install -m755 os/image/stages/passwords.sh "$usr/libexec/login-passwords"
 install -Dm644 security/data/trust/61-trustd-drives.rules "$usr/lib/udev/rules.d/61-trustd-drives.rules"
 if [[ ${TRUSTED:-0} == 1 ]]; then
     install -m644 security/data/trust/dracut/trustd-machine.service "$units/"
+    test_bin=$(cargo test --locked -p trustd --lib --no-run --message-format=json |
+        python3 -c 'import json,sys; binary, = [m["executable"] for m in map(json.loads,sys.stdin) if m.get("executable")]; print(binary)')
+    install -s "$test_bin" "$usr/libexec/login-policy"
     install -m755 "$here/trusted" "$usr/libexec/login-trusted"
     install -Dm755 /usr/lib/systemd/systemd-measure "$usr/lib/systemd/systemd-measure"
     install -m755 /usr/bin/tpm2 "$usr/bin/tpm2"

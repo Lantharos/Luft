@@ -23,7 +23,7 @@ install_luft() {
   call Configure s '{"locale":"en_US.UTF-8","keyboard":{"layout":"us","variant":""},"timezone":"UTC","hostname":"luft-machine"}' >/dev/null
   call Install s "{\"target\":{\"kind\":\"whole\",\"drive\":\"$drive\"},\"variant\":\"default\"}" >/dev/null ||
     fail "installing didn't start"
-  call CreateAccount sss "$user" "Luft" "$password" >/dev/null || fail "the account wasn't taken"
+  call CreateAccount ssss "$user" "Luft" "$password" '' >/dev/null || fail "the account wasn't taken"
   while ((SECONDS < deadline)); do
     stage="$(property Stage)"
     case "$stage" in

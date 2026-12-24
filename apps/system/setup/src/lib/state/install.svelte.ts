@@ -121,7 +121,7 @@ class InstallState {
 		return commands.installerConfigure(this.regional(), WAIT_FOR_PERSON);
 	}
 
-	async createAccount(name: string, fullName: string, password: string, hostname: string) {
+	async createAccount(name: string, fullName: string, password: string, hostname: string, recoveryKey: string) {
 		this.user = name;
 		this.fullName = fullName;
 		this.hostname = hostname;
@@ -130,18 +130,18 @@ class InstallState {
 			return;
 		}
 		await this.configure();
-		await commands.installerAccount({ name, fullName, password }, WAIT_FOR_PERSON);
+		await commands.installerAccount({ name, fullName, password, recoveryKey }, WAIT_FOR_PERSON);
 	}
 
 	claim(recoveryKey: string, passphrase: string) {
 		return commands.installerClaim(
-			{ regional: this.regional(), account: { name: this.user, fullName: this.fullName, password: this.password }, recoveryKey, passphrase },
+			{ regional: this.regional(), account: { name: this.user, fullName: this.fullName, password: this.password, recoveryKey: '' }, recoveryKey, passphrase },
 			WAIT_FOR_PERSON
 		);
 	}
 
-	encryptable(target: Target) {
-		return target.kind !== 'replace' || !this.systems.find((system) => system.id === target.system)?.keepsOld;
+	needsProtectionStep(target: Target) {
+		return target.kind === 'replace' && !this.forSomeoneElse && !this.systems.find((system) => system.id === target.system)?.keepsOld;
 	}
 
 	drive(block: string): Drive | null {

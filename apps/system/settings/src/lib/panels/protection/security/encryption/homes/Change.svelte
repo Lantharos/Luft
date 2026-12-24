@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { Dialog, PasswordField, RecoveryKey, Spinner, TextField, errorText } from '@luft/ui';
+	import { Dialog, PasswordField, RecoveryKey, Spinner, TextField, WriteDownDialog, errorText } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import { generateRecoveryKey, printRecoveryKey, saveRecoveryKey } from '../../api';
 	import Phrase from './Phrase.svelte';
 
 	let { operation, user, trusted = false, onclose, ondone }: {
-		operation: 'fingerprint' | 'add' | 'reset' | 'retire' | 'replace' | 'reseal' | 'enable';
+		operation: 'fingerprint' | 'add' | 'reset' | 'retire' | 'request' | 'create' | 'remove' | 'replace' | 'reseal' | 'enable';
 		user: string;
 		trusted?: boolean;
 		onclose: () => void;
@@ -21,14 +21,19 @@
 	let entered = $state('');
 	let generated = $state('');
 	let kept = $state(false);
+	let checking = $state(false);
+	let handedOver = $state(false);
+	let adding = $derived(operation === 'add' && !handedOver);
 	let problem = $state('');
 	let busy = $state(false);
 	let forgetting = $state(false);
-	let fresh = $derived(operation === 'replace' || operation === 'add');
+	let adminPassword = $state('');
+	let ownKey = $derived(operation === 'create' || operation === 'replace' || operation === 'remove');
+	let fresh = $derived(operation === 'create' || operation === 'replace' || (operation === 'add' && trusted));
 	let setting = $derived(operation === 'reset' || operation === 'add');
-	let needsKey = $derived(operation !== 'replace' || trusted);
+	let needsKey = $derived(operation === 'enable' || operation === 'reseal' || operation === 'reset');
 	let title = $derived(t(`settings-homes-${operation}`));
-	let action = $derived(fresh && !generated ? t('settings-homes-continue') :
+	let action = $derived(adding || (fresh && !generated) ? t('settings-homes-continue') :
 		operation === 'fingerprint' ? t('settings-homes-allow-fingerprint') : title);
 	let validPassword = $derived(
 		[...password].length >= 8 &&
@@ -38,9 +43,9 @@
 	);
 	let ready = $derived(!busy && (generated ? kept :
 		(operation !== 'add' || /^[a-z][a-z0-9_-]{0,31}$/.test(name)) &&
-		(operation !== 'replace' || Boolean(password)) &&
+		(operation === 'reset' || operation === 'reseal' || Boolean(adminPassword)) &&
 		(!needsKey || Boolean(entered)) &&
-		(!setting || validPassword)));
+		(adding || !setting || validPassword)));
 
 	async function submit(forget = false) {
 		if (!ready) return;
@@ -48,14 +53,19 @@
 		forgetting = forget;
 		problem = '';
 		try {
+			if (adding) {
+				handedOver = true;
+				return;
+			}
 			if (fresh && !generated) {
 				generated = await generateRecoveryKey();
 				return;
 			}
 			await commands.securityManageHome({
-				operation: forget ? 'forget-fingerprint' : operation, user: target, password,
-				authorization: operation === 'reset' ? '' : entered,
-				phrase: operation === 'reset' ? entered : generated
+				operation: forget ? 'forget-fingerprint' : operation, user: target,
+				password: ownKey ? adminPassword : password,
+				authorization: operation === 'reseal' ? entered : ownKey ? '' : adminPassword,
+				phrase: operation === 'reset' || operation === 'enable' ? entered : generated
 			}, { timeoutMs: 300_000 });
 			ondone();
 		} catch (reason) {
@@ -66,6 +76,12 @@
 	}
 
 	function back() {
+		if (!generated) {
+			handedOver = false;
+			password = '';
+			confirmation = '';
+			adminPassword = '';
+		}
 		generated = '';
 		kept = false;
 		problem = '';
@@ -75,10 +91,17 @@
 <Dialog {title} wide onclose={() => !busy && onclose()}>
 	{#if generated}
 		<p>{t('settings-homes-backup', { user: target })}</p>
-		<RecoveryKey key={generated} onsave={() => saveRecoveryKey(generated)} onprint={() => printRecoveryKey(generated)} onkept={() => (kept = true)} />
+		<RecoveryKey key={generated} onsave={() => saveRecoveryKey(generated)} onprint={() => printRecoveryKey(generated)} copyable={!handedOver} onkept={(verified) => { if (verified) kept = true; else checking = true; }} />
 	{:else}
-		{#if operation === 'add'}
+		{#if handedOver}
+			<p>{t('settings-homes-choose-password', { user: target })}</p>
+		{:else if adding}
+			<p>{t('settings-homes-handover')}</p>
 			<TextField bind:value={name} label={t('settings-homes-name')} showLabel />
+		{:else if operation === 'remove'}
+			<p>{t('settings-homes-remove-warning')}</p>
+		{:else if operation === 'request'}
+			<p>{t('settings-homes-request-help')}</p>
 		{:else if operation === 'fingerprint'}
 			<p>{t('settings-homes-fingerprint-help')}</p>
 		{:else if operation === 'enable'}
@@ -91,17 +114,17 @@
 		{#if needsKey}
 			<Phrase label={operation === 'reset' ? t('settings-homes-user-key', { user }) : t('settings-homes-key')} bind:phrase={entered} />
 		{/if}
-		{#if operation === 'replace'}
-			<PasswordField label={t('settings-users-password-current')} showLabel bind:value={password} autocomplete="current-password" />
+		{#if !handedOver && operation !== 'reset' && operation !== 'reseal'}
+			<PasswordField label={t('settings-homes-password')} showLabel bind:value={adminPassword} autocomplete="current-password" />
 		{/if}
-		{#if setting}
+		{#if setting && !adding}
 			<PasswordField label={t('settings-users-password-new')} showLabel bind:value={password} autocomplete="new-password" />
 			<PasswordField label={t('settings-users-password-confirm')} showLabel bind:value={confirmation} autocomplete="new-password" />
 		{/if}
 	{/if}
 	{#if problem}<p class="text-[13px] text-[var(--danger)]">{problem}</p>{/if}
 	{#snippet actions()}
-		{#if generated}
+		{#if generated || handedOver}
 			<button type="button" class="button" disabled={busy} onclick={back}>{t('settings-navigate-back')}</button>
 		{:else if operation === 'fingerprint'}
 			<button type="button" class="button" disabled={!ready} onclick={() => submit(true)}>{#if busy && forgetting}<Spinner />{/if}{t('settings-homes-forget-fingerprint')}</button>
@@ -112,3 +135,7 @@
 		</button>
 	{/snippet}
 </Dialog>
+
+{#if checking}
+	<WriteDownDialog checkOnly words={generated.split(' ')} onchecked={() => (kept = true)} onclose={() => (checking = false)} />
+{/if}

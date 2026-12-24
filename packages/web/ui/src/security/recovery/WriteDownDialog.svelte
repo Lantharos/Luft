@@ -7,15 +7,17 @@
 
 	interface Props {
 		words: string[];
+		checkOnly?: boolean;
 		onchecked: () => void;
 		onclose: () => void;
 	}
 
-	let { words, onchecked, onclose }: Props = $props();
+	let { words, onchecked, onclose, checkOnly = false }: Props = $props();
 
 	const asked = pickWords(3);
 
 	let checking = $state(false);
+	let verifying = $derived(checkOnly || checking);
 	let typed = $state(asked.map(() => ''));
 	let fields = $state<WordField[]>([]);
 
@@ -23,7 +25,7 @@
 	const checked = $derived(right.every(Boolean));
 
 	$effect(() => {
-		if (checking) fields[0]?.focus();
+		if (verifying) fields[0]?.focus();
 	});
 
 	function wrong(index: number) {
@@ -38,12 +40,12 @@
 </script>
 
 <Dialog
-	title={t(checking ? 'ui-recovery-key-check-title' : 'ui-recovery-key-write-title')}
-	description={checking ? t('ui-recovery-key-check', { first: asked[0] + 1, second: asked[1] + 1, third: asked[2] + 1 }) : t('ui-recovery-key-write-description')}
+	title={t(verifying ? 'ui-recovery-key-check-title' : 'ui-recovery-key-write-title')}
+	description={verifying ? t('ui-recovery-key-check', { first: asked[0] + 1, second: asked[1] + 1, third: asked[2] + 1 }) : t('ui-recovery-key-write-description')}
 	wide
 	{onclose}
 >
-	{#if checking}
+	{#if verifying}
 		<div class="grid grid-cols-3 gap-3">
 			{#each asked as position, index (position)}
 				<WordField
@@ -59,8 +61,8 @@
 		<RecoveryWords key={words.join(' ')} label={t('ui-recovery-key-label', { key: words.join(' ') })} />
 	{/if}
 	{#snippet actions()}
-		{#if checking}
-			<button type="button" class="button" onclick={() => (checking = false)}>{t('ui-dialog-back')}</button>
+		{#if verifying}
+			<button type="button" class="button" onclick={() => checkOnly ? onclose() : (checking = false)}>{t('ui-dialog-back')}</button>
 			<button type="button" class="button primary" disabled={!checked} onclick={done}>{t('ui-dialog-done')}</button>
 		{:else}
 			<button type="button" class="button" onclick={onclose}>{t('ui-dialog-cancel')}</button>

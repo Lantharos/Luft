@@ -1,0 +1,12 @@
+<node>
+  <interface name="com.lantharos.Kestrel.Idle">
+    <method name="IsIdle">
+      <arg type="b" direction="out"/>
+    </method>
+    <method name="Seconds">
+      <arg type="u" direction="out"/>
+    </method>
+    <signal name="Changed">
+    </signal>
+  </interface>
+</node>

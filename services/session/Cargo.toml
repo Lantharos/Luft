@@ -9,8 +9,6 @@ license.workspace = true
 
 [dependencies]
 futures-util = { workspace = true, features = ["std"] }
-gio.workspace = true
-glib.workspace = true
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 luft-identity.workspace = true

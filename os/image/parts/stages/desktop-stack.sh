@@ -5,34 +5,34 @@ luft="$(cd "$(dirname "$0")/../../../.." && pwd)"
 destdir="$1"
 work="${LUFT_BUILD:-/var/tmp/luft-build}/desktop-stack"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$work/cargo}"
-# shellcheck source=desktop/versions.env
-source "$luft/desktop/versions.env"
 
-checkout() {
-  local name="$1" revision="$2" folder="$work/${1,,}"
-  git init -q "$folder"
-  if ! git -C "$folder" cat-file -e "$revision^{commit}" 2>/dev/null; then
-    git -C "$folder" fetch -q --depth=1 "https://github.com/Lantharos/$name.git" "$revision"
-  fi
-  git -C "$folder" checkout -q --detach --force "$revision"
+stage_programs() {
+  local folder="$1" name binary build_id debug
+  shift
+  for name; do
+    binary="$CARGO_TARGET_DIR/release/$name"
+    build_id=$(LC_ALL=C readelf -n "$binary" | awk '/Build ID:/ {print $3}')
+    [[ "$build_id" =~ ^[0-9a-f]{4,}$ ]]
+    debug="$symbols/.build-id/${build_id:0:2}/${build_id:2}.debug"
+    mkdir -p "${debug%/*}"
+    objcopy --only-keep-debug "$binary" "$debug"
+    install -Dm755 --strip "$binary" "$destdir/$folder/$name"
+  done
 }
 
-checkout Kestrel "$KESTREL_REV"
-checkout Adler "$ADLER_REV"
-checkout Roof "$ROOF_REV"
-ln -sfn "$luft" "$work/luft"
+symbols="$2"
+"$luft/desktop/stack/checkout.sh" "$work"
 (
   cd "$work/kestrel"
   unset RUSTC_WRAPPER
   cargo build --workspace --release --locked
-  install -Dm755 "$CARGO_TARGET_DIR/release/kestrel" -t "$destdir/usr/bin"
-  install -Dm755 "$CARGO_TARGET_DIR/release/kestrel-screencast" -t "$destdir/usr/libexec"
+  stage_programs usr/bin kestrel
+  stage_programs usr/libexec kestrel-screencast
 )
 (
   cd "$work/roof"
   bun install --frozen-lockfile
   cargo build --workspace --release --locked
-  install -Dm755 "$CARGO_TARGET_DIR"/release/{roof,wallpaper,roof-live,shell,roof-extensions,keyboard,guard,notices,daylight,screencast,tandem,monument,prompt} \
-    -t "$destdir/usr/libexec/roof"
+  stage_programs usr/libexec/roof roof wallpaper roof-live shell roof-extensions keyboard guard notices daylight screencast tandem monument prompt
   ln -s ../libexec/roof/roof "$destdir/usr/bin/roof"
 )

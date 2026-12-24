@@ -33,11 +33,15 @@ When setup is pending, `luft-setup.target` runs Install Luft with the wallpaper,
 | `luft-watchdog` | Restarts the computer when the GPU is stuck ([When Luft can't start](/inside/system/recovery/#hung-graphics)) |
 | Roof’s `wallpaper` | Draws still and live wallpapers and publishes the desktop palette |
 
-Kestrel sends idle and activity events over Wayland. Roof dims and blanks the displays and locks before sleep. `luft-settings` schedules sleep and its warning according to the power source and the session’s inhibitors. Activity dismisses the warning.
+Kestrel uses the same input clock for Wayland idle events and session presence. The session manager follows `com.lantharos.Kestrel.Idle` on the session bus, reads the current state again when Kestrel restarts, and answers `GetSessionIdleTime` in seconds. Roof dims and blanks the displays and locks before sleep. `luft-settings` schedules sleep and its warning according to the power source and the session’s inhibitors. Activity dismisses the warning.
+
+Roof’s child processes receive a termination signal if their supervisor exits. Calendar, the extension host and screen sharing also stop when their session bus closes.
 
 At shutdown, registered apps get a second to answer and then 5 seconds to close. Sandboxed apps can't change the session's environment, put the computer to sleep or end the session without asking, and only the app that took an inhibitor can give it up.
 
 Apps end with the session that started them, even when the user manager outlives it because of an SSH login, lingering or another session. Every `app-*.scope` and `app-*.service` is part of `graphical-session.target` and ordered after it, and stopping `luft-session.target` or `luft-setup.target` also stops `graphical-session.target` in the same step. So when you sign out, or Kestrel gives up after crashing, apps are asked to close first while the display is still there, get 10 seconds before they're killed, and Kestrel stops after them. Sabine’s shared runtime and its socket follow the same session. Signing out stops them before the Wayland display goes away. The next sign-in starts a fresh runtime when the first app needs it.
+
+The search index stores filenames together by folder. A search holds a snapshot that shares those names with the index, so refreshing one folder leaves in-progress queries with a consistent view. The shell keeps only the latest pending query and waits 120 ms before searching inside files.
 
 `luft-search` reads text only from regular files, never through links, and can write only to its own cache. The words shown around a match come from the index, so searching never opens your files.
 

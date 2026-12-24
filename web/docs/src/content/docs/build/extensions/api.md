@@ -231,13 +231,18 @@ const problem = await ext.inputSounds.load({
 
 ## audioLevels
 
-`audioLevels.playing` and `audioLevels.onPlayingChanged(changed)` tell whether any app plays sound. `audioLevels.listen(bands)` starts listening to everything the computer plays, split into 1 to 64 bands from low to high, and returns a listener with `read()` and `dispose()`. `read()` gives `{ level, bands }`, all 0 to 1, and is cheap enough to call in every frame of a wallpaper layer. Roof only listens while a listener is open and something plays, so an open listener costs nothing in silence.
+`audioLevels.playing` and `audioLevels.onPlayingChanged(changed)` tell whether any app plays sound. `audioLevels.listen(bands)` starts listening to everything the computer plays, split into 1 to 64 bands from low to high, and returns a listener with `read()` and `dispose()`. `read()` gives `{ level, bands }`, all 0 to 1, and is cheap enough to call in every frame of a wallpaper layer. Roof only listens while a listener is open and something plays, so an open listener costs nothing in silence. For a visualizer, use `drawingChanged` to listen only while Roof draws the layer. Covering the wallpaper, turning off animations or entering power saver pauses it.
 
 ```js
-const listener = ext.audioLevels.listen(16);
+let listener;
 const layer = ext.wallpaper.addLayer({
   depth: 'below-windows',
   area: ({ width, height }) => ({ x: 0, y: height - 200, width, height: 200 }),
+  active: ext.audioLevels.playing,
+  drawingChanged(drawing) {
+    if (drawing) listener = ext.audioLevels.listen(16);
+    else listener.dispose();
+  },
   declarations: 'uniform float bass;',
   shader: 'float a = bass * (1.0 - (layer_size.y - layer_position.y) / 200.0); layer_color = vec4(a, a * 0.7, a * 0.4, a);',
   frame: ({ displays }) => {

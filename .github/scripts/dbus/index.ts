@@ -1,5 +1,6 @@
 import { git } from '../affected/range';
 import { compare, type Truth } from './compare';
+import { desktopInterfaces } from './desktop';
 import { policyProblems } from './policy';
 import { fetchReferences, references, UNPUBLISHED } from './references';
 import { introspectionProblems } from './rust';
@@ -19,6 +20,7 @@ const located = (occurrence: Occurrence) => (line: number) => written.get(occurr
 const truths = new Map<string, Truth>();
 const chosen = new Set<Occurrence>();
 for (const { source, definition } of references(REFERENCES)) if (!truths.has(definition.name)) truths.set(definition.name, { source, definition, zbus: false });
+for (const { source, definition } of desktopInterfaces()) truths.set(definition.name, { source, definition, zbus: true });
 const serving = [found.filter(({ role }) => role === 'exported'), found.filter(({ role, tooling, exporting }) => role === 'copy' && !tooling && exporting)];
 for (const occurrence of serving.flat()) {
 	if (truths.has(occurrence.definition.name)) continue;
@@ -45,8 +47,8 @@ if (problems.length > 0) {
 	problems.forEach((problem) => console.error(problem));
 	console.error(`
 Every D-Bus interface has one source of truth: the XML its Fedora package ships, the introspection of the
-Rust service kept in packages/dbus/introspection, or the XML Kestrel serves. Interface files, clients,
-policies and the stand-ins in kestrel/tools/fixtures must match it. See https://docs.luft.computer/inside/testing-vms/#d-bus-interfaces.`);
+Rust service kept in packages/dbus/introspection, or the XML exported by the pinned Kestrel and Roof builds. Interface files, clients,
+policies and the test stand-ins must match it. See https://docs.luft.computer/inside/testing-vms/#d-bus-interfaces.`);
 	process.exit(1);
 }
 console.log(`${compared} interface definitions match ${truths.size} sources of truth`);

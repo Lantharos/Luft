@@ -7188,8 +7188,6 @@ name = "luft-session-manager"
 version = "0.1.0"
 dependencies = [
  "futures-util",
- "gio",
- "glib",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",

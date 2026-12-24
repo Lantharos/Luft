@@ -1,6 +1,7 @@
 import { appendFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
+import { loadComponent } from '../../../os/image/parts/components/manifest';
 import { isUnitPath } from '../units/units';
 import { touchesDbus } from './dbus';
 import { covers, Graph } from './graph';
@@ -13,7 +14,8 @@ process.chdir(git('rev-parse', '--show-toplevel')!);
 
 const RUNS_EVERYTHING = ['.github/workflows/checks.yml', 'os/image/parts/stages/workspace.ts', relative(process.cwd(), import.meta.dir)];
 const UNIT_CHECK = relative(process.cwd(), join(import.meta.dir, '../units'));
-const DESKTOP = ['desktop/install.sh', 'desktop/authenticate', 'desktop/data', 'desktop/launch', 'desktop/tools/unicode', 'packages/identity/unsafe.list'];
+const DESKTOP = ['desktop/image.toml', ...loadComponent('.', 'desktop').sources];
+const STACK = ['.github/scripts/desktop.sh', 'desktop/stack', ...loadComponent('.', 'desktop/stack').sources];
 const PERMISSIONS = ['packages/extension-api/v1.d.ts', '.github/scripts/store/permissions.ts'];
 
 const files = git('ls-files')!.split('\n');
@@ -21,14 +23,15 @@ const graph = new Graph();
 const crates = buildRust(graph, files);
 const webTargets = buildWeb(graph, files);
 
-function plan(changes: { base: string; files: string[] } | undefined): { crates: Crate[]; web: string[]; desktop: boolean; units: boolean; dbus: boolean; permissions: boolean } {
-	if (!changes || changes.files.some((file) => RUNS_EVERYTHING.some((path) => covers(path, file)))) return { crates, web: webTargets, desktop: true, units: true, dbus: true, permissions: true };
+function plan(changes: { base: string; files: string[] } | undefined): { crates: Crate[]; web: string[]; desktop: boolean; stack: boolean; units: boolean; dbus: boolean; permissions: boolean } {
+	if (!changes || changes.files.some((file) => RUNS_EVERYTHING.some((path) => covers(path, file)))) return { crates, web: webTargets, desktop: true, stack: true, units: true, dbus: true, permissions: true };
 	const affected = graph.affected([...changes.files, ...workspaceChanges(crates, changes.files, changes.base)]);
 	return {
 		crates: crates.filter((crate) => affected.has(crate.dir)),
 		web: touchesInstall(changes.files) ? webTargets : withTranslations(webTargets.filter((dir) => affected.has(dir)), changes.files),
 		desktop: changes.files.some((file) => DESKTOP.some((path) => covers(path, file))),
-		units: changes.files.some((file) => isUnitPath(file) || covers(UNIT_CHECK, file)),
+		stack: changes.files.some((file) => STACK.some((path) => covers(path, file))),
+		units: changes.files.some((file) => file.endsWith('/image.toml') || file === 'os/image/parts/components/manifest.ts' || isUnitPath(file) || covers(UNIT_CHECK, file)),
 		dbus: touchesDbus(changes.files),
 		permissions: changes.files.some((file) => PERMISSIONS.includes(file)),
 	};
@@ -49,6 +52,7 @@ const outputs = {
 	windows: packageArguments(runs.crates.filter((crate) => crate.targetsWindows)),
 	web: JSON.stringify(runs.web),
 	desktop: String(runs.desktop),
+	stack: String(runs.stack),
 	units: String(runs.units),
 	dbus: String(runs.dbus),
 	permissions: String(runs.permissions),

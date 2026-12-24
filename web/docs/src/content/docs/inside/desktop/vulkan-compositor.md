@@ -35,6 +35,10 @@ PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 
 ## Displays and input
 
+Kestrel keeps up to eight separate changed areas per output and remembers eight frames of changes. When a buffer comes back, Kestrel repaints the changes since that buffer last appeared. It includes the space needed to sample glass and effects. If every buffer is busy, a release wakes the output while input and the other screens keep running.
+
+Each output keeps up to 16 MiB of unused filter images for up to eight frames. Kestrel releases the images once the GPU finishes using them.
+
 Kestrel reads saved preferences from dconf. For settings you haven’t changed or have reset, it uses the installed schema defaults, including Luft’s desktop overrides. That keeps window glass in the same colour scheme as apps on first sign-in.
 
 - Every connected display gets its own output, placed left to right, at its preferred mode and a default scale picked from its size and pixel density. Displays plugged in or removed later come and go while Kestrel runs.

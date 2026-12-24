@@ -1,4 +1,4 @@
-import type { Enable, LayerDisplay } from '@luft/extension-api';
+import type { AudioListener, Enable, LayerDisplay } from '@luft/extension-api';
 
 import { type Edge, edgeAreas, type Placement, strip } from './edges.js';
 import { describePage } from './page.js';
@@ -19,7 +19,7 @@ function rgb(hex: string): number[] {
 const enable: Enable<Granted> = visualizer => {
   const { settings, appearance, audioLevels } = visualizer;
   const spectrum = new Spectrum();
-  const listener = audioLevels.listen(BANDS);
+  let listener: AudioListener | undefined;
   let presence = 0;
   const placed = (): Placement => ({ edges: settings.get<readonly Edge[]>('edges'), reach: settings.get<number>('reach') });
   let placement = placed();
@@ -49,7 +49,13 @@ const enable: Enable<Granted> = visualizer => {
     throughTaskbar: true,
     active: audioLevels.playing,
     area: display => settings.get('displays') === 'primary' && !display.primary ? null : edgeAreas(placement, display),
+    drawingChanged(drawing) {
+      if (drawing || !listener) return;
+      listener.dispose();
+      listener = undefined;
+    },
     frame: ({ time, elapsed, displays }) => {
+      listener ??= audioLevels.listen(BANDS);
       spectrum.follow(listener.read(), elapsed);
       presence = audioLevels.playing ? Math.min(1, presence + elapsed / FADE_IN_S) : Math.max(0, presence - elapsed / FADE_OUT_S);
       if (presence === 0 && !audioLevels.playing) layer.active = false;

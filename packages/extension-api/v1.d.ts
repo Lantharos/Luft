@@ -726,6 +726,8 @@ export interface LayerOptions {
   shader: string;
   /** Runs before every frame the layer draws, to set its uniforms. */
   frame(frame: LayerFrame): void;
+  /** Runs when frames start or stop, including when the layer becomes hidden or power saving pauses it. */
+  drawingChanged?(drawing: boolean): void;
   /** Whether the layer starts out active, as {@link Layer.active}. It does unless this is `false`. */
   active?: boolean;
   /**

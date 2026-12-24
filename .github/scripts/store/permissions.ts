@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-const STORE = 'https://raw.githubusercontent.com/Lantharos/Store/main/packages/protocol/src/extensions.ts';
+const STORE = 'https://raw.githubusercontent.com/Lantharos/Store/main/packages/protocol/src/sandbox/extensions.ts';
 const TYPES = 'packages/extension-api/v1.d.ts';
 
 const quoted = (text: string) => [...text.matchAll(/['"]([a-z-]+)['"]/g)].map((match) => match[1]);
@@ -29,6 +29,6 @@ try {
 
 const missing = kestrelPermissions().filter((permission) => !store.has(permission));
 if (missing.length) {
-  console.error(`schelf.store refuses extensions that ask for ${missing.join(', ')}; add them to EXTENSION_PERMISSIONS in its packages/protocol/src/extensions.ts and rebuild its publish action`);
+  console.error(`schelf.store refuses extensions that ask for ${missing.join(', ')}; add them to EXTENSION_PERMISSIONS in its packages/protocol/src/sandbox/extensions.ts and rebuild its publish action`);
   process.exit(1);
 }

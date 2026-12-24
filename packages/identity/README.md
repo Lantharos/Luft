@@ -14,5 +14,5 @@ luft-identity.workspace = true
 | `caller::luft_program`, `program::of_process` | Which of Luft's own programs from the system image sent a message or runs a process, for the few calls only one of them may make; see [Luft's own programs](https://docs.luft.computer/inside/security/identity/#lufts-own-programs) |
 | `program::is_installed_file` | Whether a process's program file, opened through its `exe`, is the image's program at a path, for checks that go by the program alone |
 | `caller::session_unit` | The unit of the desktop a message came from, such as `kestrel.service`, for system services that only Kestrel or one of its services may call |
-| `sandbox-cases.ini` | How processes are judged, case by case, checked against this crate and Kestrel's compositor alike |
+| `sandbox-cases.ini` | Cases for the shared process checks used by the compositor and services |
 | `permissions` | The desktop portal's permission store: `lookup`, `answer`, `allowed`, `values`, `set`, `set_values`, `forget`, `remove`, `entries` and `changes`, with the tables Luft keeps there |

@@ -30,6 +30,7 @@ jobs:
       windows: ${{ steps.affected.outputs.windows }}
       web: ${{ steps.affected.outputs.web }}
       desktop: ${{ steps.affected.outputs.desktop }}
+      stack: ${{ steps.affected.outputs.stack }}
       units: ${{ steps.affected.outputs.units }}
       dbus: ${{ steps.affected.outputs.dbus }}
       permissions: ${{ steps.affected.outputs.permissions }}
@@ -167,6 +168,26 @@ jobs:
           desktop/install.sh /tmp/desktop-stage /tmp/desktop-work
           glib-compile-schemas --strict /tmp/desktop-stage/usr/share/glib-2.0/schemas
 
+  stack:
+    name: Pinned desktop stack
+    needs: changes
+    if: needs.changes.outputs.stack == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    container:
+      image: ghcr.io/lantharos/luft-ci:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/bun
+
+      - run: dnf install -y --setopt=install_weak_deps=False libinput-devel libseat-devel mesa-libgbm-devel libgudev-devel libicu-devel
+
+      - run: .github/scripts/desktop.sh
+
   units:
     name: Service sandboxing
     needs: changes
@@ -237,7 +258,7 @@ jobs:
 
   checks:
     name: Checks
-    needs: [changes, rust, uefi, windows, web, desktop, units, dbus, static]
+    needs: [changes, rust, uefi, windows, web, desktop, stack, units, dbus, static]
     if: always()
     runs-on: ubuntu-slim
     steps:

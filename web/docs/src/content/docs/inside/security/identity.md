@@ -15,7 +15,7 @@ Luft tells apps apart only where something the app can't fake vouches for it. Ev
 
 Every service judges a caller the same way: from the kernel's view of the D-Bus connection or socket, with a pidfd pinning the process while it's looked at. A process without `.flatpak-info` is you. One that hides its root from others counts as you only when its mount table, which anyone may read, has nothing at `/.flatpak-info`; otherwise, and when it has already quit or quits while being looked at, it's an unknown sandbox. Sandboxed apps reach the session bus only through a filtering proxy that carries the same marker, so services see the app behind every message, and reach Wayland only through a socket Kestrel tags with the app ID.
 
-The Rust services share these rules through the `luft-identity` crate, and the compositor applies the same rules to Wayland clients with `meta_context_identify_sender()`. Both are checked against the cases in `packages/identity/sandbox-cases.ini`.
+Kestrel, Roof and Luft's services use the same Rust crate, `luft-identity`. Kestrel identifies a Wayland peer from its socket. D-Bus services identify the sender of each call. The cases in `packages/identity/sandbox-cases.ini` exercise the shared process checks.
 
 A program running as you can build a sandbox that names any app, so it can pass as a sandboxed app. A sandboxed app can never pass as you.
 

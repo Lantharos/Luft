@@ -1,6 +1,5 @@
 use futures_util::StreamExt;
 use luft_dbus_macros::introspect;
-use tokio::sync::watch;
 use zbus::Variant;
 use zbus::object_server::{InterfaceRef, SignalEmitter};
 use zbus::proxy::CacheProperties;
@@ -111,25 +110,19 @@ impl Presence {
 
 #[introspect]
 #[proxy(
-    interface = "org.gnome.Mutter.IdleMonitor",
-    default_service = "org.gnome.Mutter.IdleMonitor",
-    default_path = "/org/gnome/Mutter/IdleMonitor/Core"
+    interface = "com.lantharos.Kestrel.Idle",
+    default_service = "com.lantharos.Kestrel",
+    default_path = "/com/lantharos/Kestrel/Idle"
 )]
 pub trait IdleMonitor {
     #[zbus(no_autostart)]
-    fn add_idle_watch(&self, interval: u64) -> zbus::Result<u32>;
+    fn is_idle(&self) -> zbus::Result<bool>;
 
     #[zbus(no_autostart)]
-    fn add_user_active_watch(&self) -> zbus::Result<u32>;
-
-    #[zbus(no_autostart)]
-    fn remove_watch(&self, id: u32) -> zbus::Result<()>;
-
-    #[zbus(no_autostart)]
-    fn get_idletime(&self) -> zbus::Result<u64>;
+    fn seconds(&self) -> zbus::Result<u32>;
 
     #[zbus(signal)]
-    fn watch_fired(&self, id: u32) -> zbus::Result<()>;
+    fn changed(&self) -> zbus::Result<()>;
 }
 
 pub async fn idle_monitor(connection: &Connection) -> zbus::Result<IdleMonitorProxy<'static>> {
@@ -139,111 +132,34 @@ pub async fn idle_monitor(connection: &Connection) -> zbus::Result<IdleMonitorPr
         .await
 }
 
-#[derive(Default)]
-struct Watches {
-    idle: u32,
-    active: u32,
-    idle_after: u64,
-}
-
-impl Watches {
-    async fn clear(&mut self, monitor: &IdleMonitorProxy<'_>) {
-        for watch in [
-            std::mem::take(&mut self.idle),
-            std::mem::take(&mut self.active),
-        ] {
-            if watch != 0 {
-                let _ = monitor.remove_watch(watch).await;
-            }
-        }
-    }
-
-    async fn restart(
-        &mut self,
-        monitor: &IdleMonitorProxy<'_>,
-        present: bool,
-        delay: u32,
-    ) -> zbus::Result<()> {
-        if !present {
-            *self = Self::default();
-            return Ok(());
-        }
-        self.clear(monitor).await;
-        self.idle_after = u64::from(delay) * 1000;
-        if delay != 0 {
-            self.idle = monitor.add_idle_watch(self.idle_after).await?;
-        }
-        Ok(())
-    }
-
-    async fn fired(
-        &mut self,
-        monitor: &IdleMonitorProxy<'_>,
-        presence: &InterfaceRef<Presence>,
-        signal: WatchFired,
-    ) -> zbus::Result<()> {
-        let id = signal.args()?.id;
-        let emitter = presence.signal_emitter();
-        if id == self.idle {
-            self.active = monitor.add_user_active_watch().await?;
-            if monitor.get_idletime().await? < self.idle_after {
-                monitor
-                    .remove_watch(std::mem::take(&mut self.active))
-                    .await?;
-                return Ok(());
-            }
-            presence
-                .get_mut()
-                .await
-                .change_status(IDLE, emitter)
-                .await?;
-        } else if id == self.active {
-            self.active = 0;
-            presence
-                .get_mut()
-                .await
-                .change_status(AVAILABLE, emitter)
-                .await?;
-        }
-        Ok(())
-    }
-}
-
-fn current(delay: &mut watch::Receiver<u32>) -> u32 {
-    *delay.borrow_and_update()
-}
-
-fn report(followed: zbus::Result<()>) {
-    if let Err(error) = followed {
-        eprintln!("Couldn't follow whether the session is idle: {error}");
-    }
-}
-
 pub async fn follow_idle(
     monitor: IdleMonitorProxy<'static>,
     presence: InterfaceRef<Presence>,
-    mut delay: watch::Receiver<u32>,
 ) -> zbus::Result<()> {
-    let mut fired = monitor.receive_watch_fired().await?;
+    let mut changes = monitor.receive_changed().await?;
     let mut owners = monitor.inner().receive_owner_changed().await?;
-    let mut watches = Watches::default();
     let mut present = zbus::fdo::DBusProxy::new(monitor.inner().connection())
         .await?
         .name_has_owner(monitor.inner().destination().clone())
         .await?;
-    report(
-        watches
-            .restart(&monitor, present, current(&mut delay))
-            .await,
-    );
+    let mut idle = false;
     loop {
-        report(tokio::select! {
-            Some(owner) = owners.next() => {
-                present = owner.is_some();
-                watches.restart(&monitor, present, current(&mut delay)).await
-            },
-            Ok(()) = delay.changed() => watches.restart(&monitor, present, current(&mut delay)).await,
-            Some(signal) = fired.next() => watches.fired(&monitor, &presence, signal).await,
-        });
+        let current = present && monitor.is_idle().await.unwrap_or(false);
+        if idle != current {
+            idle = current;
+            presence
+                .get_mut()
+                .await
+                .change_status(
+                    if idle { IDLE } else { AVAILABLE },
+                    presence.signal_emitter(),
+                )
+                .await?;
+        }
+        tokio::select! {
+            Some(owner) = owners.next() => present = owner.is_some(),
+            Some(_) = changes.next() => {}
+            else => return Ok(()),
+        }
     }
 }

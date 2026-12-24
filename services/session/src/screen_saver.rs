@@ -71,8 +71,7 @@ impl ScreenSaver {
     }
 
     async fn get_session_idle_time(&self) -> Result<u32, Failure> {
-        let milliseconds = self.idle_monitor.get_idletime().await?;
-        Ok(u32::try_from(milliseconds / 1000).unwrap_or(u32::MAX))
+        Ok(self.idle_monitor.seconds().await?)
     }
 
     #[zbus(signal)]

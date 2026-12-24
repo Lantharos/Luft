@@ -1,5 +1,4 @@
 mod errors;
-mod idle_delay;
 mod manager;
 mod presence;
 mod properties;
@@ -19,7 +18,7 @@ use zbus::names::BusName;
 use manager::{Manager, Session};
 use presence::Presence;
 
-const SHELL_READY: &str = "org.freedesktop.impl.portal.desktop.kestrel";
+const SHELL_READY: &str = "com.lantharos.Roof.Shell";
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
@@ -68,7 +67,7 @@ async fn run() -> zbus::Result<()> {
     let presence = server.interface::<_, Presence>(presence::PATH).await?;
     spawn_logged(
         "Couldn't follow whether the session is idle",
-        presence::follow_idle(idle_monitor.clone(), presence, idle_delay::follow()),
+        presence::follow_idle(idle_monitor.clone(), presence),
     );
 
     screen_saver::serve(&connection, &session, &idle_monitor).await?;
@@ -84,7 +83,7 @@ async fn run() -> zbus::Result<()> {
         session_state::follow(system, Arc::clone(&session)),
     );
     spawn_logged(
-        "Couldn't follow Kestrel",
+        "Couldn't follow Roof",
         follow_shell(connection.clone(), Arc::clone(&session)),
     );
 

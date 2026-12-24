@@ -21,9 +21,15 @@ Every Rust crate belongs to one Cargo workspace at the repository's root, with o
 
 Services test their own logic with `cargo test`, often against a stand-in server, such as `services/accounts` with token exchange and conflict names. Their path through the desktop is a headless group, such as `apps:cloud` for cloud drives against a local `rclone serve webdav` or `system:crashReports` against a stand-in for the crash inbox, and a headless session runs a private CUPS with three printers for the printing pages and the printing panel, one of which `system:printing` drives page by page.
 
+## Desktop integration
+
+Run `.github/scripts/desktop.sh` from the Luft checkout. It fetches the Kestrel, Adler and Roof commits in `desktop/versions.env` into a temporary directory and builds against the local extension API. Both workspaces must resolve `luft-identity` at `IDENTITY_REV`. The check runs that revision’s identity tests, the Kestrel and Roof workspace tests, and Roof’s type and translation checks.
+
 ## D-Bus interfaces
 
-Every D-Bus interface has one source of truth: the XML its Fedora package ships, the introspection of a Luft service written in Rust, or the XML a Kestrel service exports. `bun .github/scripts/dbus/index.ts` compares everything else against it. Interface files in `data` folders must match it member for member; Kestrel's copies, client XML, Rust proxies and the stand-ins in `kestrel/tools/fixtures` may only use members that exist, with the same signatures and property access; bus policies may only name interfaces and methods that exist. It downloads the reference XML with `dnf` into `target/dbus-references` and refreshes it weekly.
+Run `bun .github/scripts/dbus/index.ts` to compare the XML installed by Fedora, the interfaces Luft exports and the calls clients make. The check reads the provider descriptions from the Kestrel and Roof revisions in `desktop/versions.env`. It reads those commits in sibling repositories when present and fetches missing commits into `target/dbus-desktop`. Fedora references are cached for a week in `target/dbus-references`.
+
+An interface document must cover every member. Proxies and stand-ins can use a subset, with matching signatures and property access. Bus policies can only name interfaces and methods that exist.
 
 The introspection of Luft's own services comes from `#[introspect]`, as [Contributing](/inside/contributing/#d-bus-interfaces) describes.
 
@@ -124,11 +130,7 @@ sudo plymouth display-message --text="Upgrading firefox"
 
 On every push and pull request, `.github/workflows/checks.yml` runs only what a change can reach: Clippy and the tests of the crates it touches, through their own files, their dependencies or the locked packages they build with, and `bun run check` for the interface packages. It fails when an app's bindings no longer match its Rust side, and runs the D-Bus and units consistency scripts when what they read changes. The `/etc` and image component scripts run on every push, and the extension permissions are compared with the store's when the extension API's types change.
 
-When a change can reach Kestrel, a job in a Fedora container started with systemd checks that the Mutter patch series applies, builds Mutter and the engine, and runs a set of headless groups: the session starts, Gust opens and searches, the panel's surfaces open and move, the lock screen locks and unlocks, the watchdog's checks pass, and what keeps extensions and apps in their place holds: the extension sandbox, the background clipboard, global shortcuts, network access, the taskbar and keyring prompts. A failure uploads the session's logs and screenshots. To run something in the same container on your own computer:
-
-```sh
-.github/scripts/kestrel/container.sh run kestrel/tools/session.sh capture --only lockScreen
-```
+The systemd check takes the user or system scope from each component’s install destination in `image.toml`. Units installed by scripts have explicit scopes in `.github/scripts/units/units.ts`. Run `bun .github/scripts/units/index.ts` to compare the offline systemd analysis with the recorded values.
 
 Before the nightly tag moves, the Image workflow installs each new image, the standard and the NVIDIA one, in a VM with `os/vm/disk.sh` and runs `os/vm/check.py session` on it. The tag only moves when that passes. Beside it, the shield, firewall and remote login checks run on the new standard image as it was built. Their failures mark the run as failed and keep their serial logs, but don't hold the tag back. The other part checks, `check.py rollback` and `check.py desktop-rollback` run by hand: the rollback and no-display checks seal images of their own, which needs the system before sealing and the signing keys the nightly keeps to its build.
 

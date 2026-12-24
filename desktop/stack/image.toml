@@ -1,6 +1,7 @@
 part = "desktop-stack"
 sources = [
     "desktop/versions.env",
+    "desktop/stack/checkout.sh",
     "packages/extension-api",
     "packages/web/settings-catalogue/catalogue.json",
     "packages/web/settings-catalogue/model.rs",

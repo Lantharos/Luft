@@ -43,6 +43,7 @@ async fn serve() -> Result<()> {
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
     tokio::select! {
+        _ = session.closed() => {}
         _ = terminate.recv() => {}
         _ = interrupt.recv() => {}
     }

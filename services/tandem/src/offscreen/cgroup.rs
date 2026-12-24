@@ -5,7 +5,7 @@ use std::path::PathBuf;
 pub struct Cgroup(PathBuf);
 
 impl Cgroup {
-    pub fn own() -> io::Result<Self> {
+    pub fn for_display(handle: &str) -> io::Result<Self> {
         let membership = fs::read_to_string("/proc/self/cgroup")?;
         let path = membership
             .lines()
@@ -13,9 +13,11 @@ impl Cgroup {
             .ok_or_else(|| {
                 io::Error::other("this system doesn't use a unified cgroup hierarchy")
             })?;
-        Ok(Self(
-            PathBuf::from("/sys/fs/cgroup").join(path.trim_start_matches('/')),
-        ))
+        let path = PathBuf::from("/sys/fs/cgroup").join(path.trim_start_matches('/'));
+        if !path.ends_with(format!("tandem-{handle}.scope")) {
+            return Err(io::Error::other("the hidden display needs its own scope"));
+        }
+        Ok(Self(path))
     }
 
     pub fn child(&self, name: &str) -> io::Result<Self> {

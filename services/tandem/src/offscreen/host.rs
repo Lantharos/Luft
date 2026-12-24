@@ -145,19 +145,22 @@ impl Display {
     }
 
     fn stop(mut self) -> io::Result<()> {
-        if let Some((mut child, pidfd)) = self.compositor.take() {
-            pidfd_send_signal(&pidfd, Signal::TERM)?;
+        if let Some((mut child, pidfd)) = self.compositor.take()
+            && pidfd_send_signal(&pidfd, Signal::TERM).is_ok()
+        {
             let grace = Timespec::try_from(STOP_GRACE).expect("the grace period fits a timespec");
-            poll(&mut [PollFd::new(&pidfd, PollFlags::IN)], Some(&grace))?;
+            let _ = poll(&mut [PollFd::new(&pidfd, PollFlags::IN)], Some(&grace));
             let _ = child.try_wait();
         }
         let _ = fs::remove_dir_all(&self.directory);
         if let Some(isolation) = &self.isolation {
             isolation.remove();
         }
-        let socket = runtime()?.join(wayland_socket(&self.handle));
-        let _ = fs::remove_file(socket.with_extension("lock"));
-        let _ = fs::remove_file(socket);
+        if let Ok(runtime) = runtime() {
+            let socket = runtime.join(wayland_socket(&self.handle));
+            let _ = fs::remove_file(socket.with_extension("lock"));
+            let _ = fs::remove_file(socket);
+        }
         self.scope.kill()
     }
 }
@@ -251,7 +254,7 @@ pub fn host(arguments: &[OsString]) -> ExitCode {
         return ExitCode::FAILURE;
     };
     let handle = handle.to_string_lossy().into_owned();
-    let (Ok(directory), Ok(scope)) = (display(&handle), Cgroup::own()) else {
+    let (Ok(directory), Ok(scope)) = (display(&handle), Cgroup::for_display(&handle)) else {
         report("tandem couldn't find a private place for the display");
         return ExitCode::FAILURE;
     };

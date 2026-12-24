@@ -13,12 +13,11 @@ Install [Bun](https://bun.sh), Rust and the [Sabine](https://github.com/Lantharo
 os/dev/dependencies.sh
 ```
 
-It installs `os/image/packages/build.txt`, the compilers and libraries the image's parts are built with, `os/dev/packages.txt`, what the [virtual machines](/inside/testing-vms/#virtual-machines) need, and the packages Fedora builds Mutter with. Some of them bring services or helpers that run as root, so it asks for an administrator's password once. Like any system package, they update by themselves and are built again for every update of Luft. Packages that already come with Luft are skipped, and any that can't be added are listed under Installed, Packages in Schelf, with why.
+This installs the compilers and libraries listed in `os/image/packages/build.txt` and the [virtual machine](/inside/testing-vms/#virtual-machines) tools listed in `os/dev/packages.txt`. Some of them bring services or helpers that run as root, so it asks for an administrator's password once. Like any system package, they update by themselves and are built again for every update of Luft. Packages that already come with Luft are skipped, and any that can't be added are listed under Installed, Packages in Schelf, with why.
 
 On Fedora 45:
 
 ```sh
-sudo dnf builddep mutter
 sudo dnf install $(cat os/image/packages/build.txt os/dev/packages.txt)
 ```
 
@@ -36,7 +35,7 @@ From the Luft checkout, build the compositor and shell and try them in a window 
 dbus-run-session -- ../kestrel/target/debug/kestrel ../roof/target/debug/roof
 ```
 
-The image build uses the commits recorded in `kestrel/engine/desktop.env`. Run `os/image/build.sh part kestrel` to build the desktop, its session services and its login screen together. Use a [virtual machine](#virtual-machines) for the full session with greetd, PAM and systemd.
+The image build uses the commits recorded in `desktop/versions.env`. Run `os/image/build.sh part desktop-stack` to build Kestrel and Roof, and `os/image/build.sh part desktop` for the session services and login helpers. Use a [virtual machine](#virtual-machines) for the full session with greetd, PAM and systemd.
 
 ## Apps
 
@@ -56,15 +55,16 @@ bun run desktop:build    # a release build
 Luft's system is a signed, read-only image, so a build of your own goes over it as a [system extension](https://www.freedesktop.org/software/systemd/man/latest/systemd-sysext.html) instead of into it. `os/dev/layer.sh` builds Luft's parts from your working tree exactly as the image build does, in the same Podman builder, on the same Fedora base as the installed image, and lays them over `/usr`:
 
 ```sh
-os/dev/layer.sh apply                    # Kestrel
-os/dev/layer.sh apply kestrel app-rover  # Kestrel and Rover
+os/dev/layer.sh apply                         # Desktop services
+os/dev/layer.sh apply desktop-stack app-rover # Kestrel, Roof and Rover
 os/dev/layer.sh status                   # what's laid over, from which commit
 os/dev/layer.sh reset                    # back to the signed image
 ```
 
 | Part | Holds |
 | --- | --- |
-| `kestrel` | Kestrel, its settings service, search, the login screen's service, Luft Keyring and the watchdog |
+| `desktop-stack` | Kestrel and Roof |
+| `desktop` | Session services, settings, search, login helpers, Luft Keyring and the watchdog |
 | `boot` | trustd, USB protection and Sushi's shutdown screen |
 | `services` | The installer, updater, system packages, sleep, accounts, speech and Windows services |
 | `app-NAME` | The app called NAME in `apps/system` or `apps/store` |
@@ -87,7 +87,7 @@ os/image/build.sh stage PART FOLDER  # what one folder installs into its part
 os/iso/build.sh                      # the USB stick, in os/iso/state
 ```
 
-The first build downloads Fedora packages, Mutter's source and the web runtime, and takes about an hour. Later builds only remake the parts whose sources changed, and the web runtime when a newer CEF build comes out: the image ships the CEF build Sabine would install, which `os/image/build.sh cef` prints and `LUFT_CEF` pins. Without signing keys, builds make throwaway ones.
+The first build downloads Fedora packages, the desktop sources and the web runtime, and takes about an hour. Later builds only remake the parts whose sources changed, and the web runtime when a newer CEF build comes out: the image ships the CEF build Sabine would install, which `os/image/build.sh cef` prints and `LUFT_CEF` pins. Without signing keys, builds make throwaway ones.
 
 ### The parts
 
@@ -95,7 +95,7 @@ The first build downloads Fedora packages, Mutter's source and the web runtime, 
 
 | Part | Holds |
 | --- | --- |
-| `kestrel`, `boot`, `services` | Luft's own programs, as in the table above |
+| `desktop-stack`, `desktop`, `boot`, `services` | Luft's own programs, as in the table above |
 | `assets` | Luft's cursors, the Twemoji font, and what the FIDO Alliance says about each model of security key |
 | `upstream` | bootc, xdg-desktop-portal, virglrenderer and QEMU rebuilt from Fedora's sources with the patches in `os/image/patches`, and Zypak |
 | `runtime` | Sabine and the web runtime the apps share |
@@ -116,7 +116,7 @@ Every app, service and piece of Kestrel that goes into the image has an `image.t
 
 ```toml
 part = "services"
-sources = ["kestrel/engine/data/emoji.json"]
+sources = ["desktop/data/emoji.json"]
 
 [cargo]
 profile = "release-abort"
@@ -136,12 +136,16 @@ system = ["updater-check.timer"]
 user = ["neighbor-notice.service"]
 ```
 
-- `part` is `kestrel`, `boot`, `services`, `assets`, or `app-NAME` for an app, which gets a part of its own. A new part also needs a stage of its own in `os/image/parts/Containerfile`.
+- `part` is `desktop-stack`, `desktop`, `boot`, `services`, `assets`, or `app-NAME` for an app, which gets a part of its own. A new part also needs a stage of its own in `os/image/parts/Containerfile`.
 - `programs` are built from the folder's crates and installed with mode 755, `files` with mode 644. A destination ending in `/` is a folder. `@libexecdir@`, `@bindir@` and `@pamdir@` in installed files become their paths.
 - `enable` turns units on by default through a preset.
 - Apps install their programs and desktop files through Sabine, so their `image.toml` only lists units, portals and D-Bus services.
 
 `bun os/image/parts/components/check.ts` finds `include_str!`, imports and Meson paths that reach outside a part's sources, and says what to add.
+
+### Desktop symbols
+
+The `desktop-stack` part keeps separate symbol files in `/symbols/.build-id`. Only `/stage` goes into the system image. Match a crash report’s build ID to the first two hex digits for the directory and the remaining digits followed by `.debug` for the file. Use the part from the same build as the report.
 
 ## Virtual machines
 

@@ -5,32 +5,6 @@ import { code, inline, table, writePage } from './page';
 
 type Node = Record<string, unknown>;
 
-const PROTOCOLS = [
-	'kestrel-access-v1.xml',
-	'kestrel-activation-v1.xml',
-	'kestrel-alert-shell-v1.xml',
-	'kestrel-alert-v1.xml',
-	'kestrel-area-capture-v1.xml',
-	'kestrel-color-v1.xml',
-	'kestrel-decoration-v1.xml',
-	'kestrel-display-power-v1.xml',
-	'kestrel-glass-v1.xml',
-	'kestrel-input-mode-v1.xml',
-	'kestrel-input-sources-v1.xml',
-	'kestrel-lock-v1.xml',
-	'kestrel-motion-v1.xml',
-	'kestrel-pens-v1.xml',
-	'kestrel-remote-input-v1.xml',
-	'kestrel-screen-sharing-v1.xml',
-	'kestrel-shortcuts-v1.xml',
-	'kestrel-swipes-v1.xml',
-	'kestrel-toplevel-control-v1.xml',
-	'kestrel-window-overlap-v1.xml',
-	'kestrel-window-preview-v1.xml',
-	'kestrel-window-recordings-v1.xml',
-	'kestrel-window-v1.xml',
-	'kestrel-workspaces-v1.xml'
-];
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '', isArray: (name) => ['interface', 'request', 'event', 'enum', 'entry', 'arg'].includes(name) });
 
 const list = (node: Node, key: string) => (node[key] as Node[] | undefined) ?? [];
@@ -69,12 +43,6 @@ function enums(items: Node[]) {
 	].join('\n\n');
 }
 
-function kestrelRevision(repository: string): string {
-	const env = readFileSync(join(repository, 'desktop/versions.env'), 'utf8');
-	const match = /^KESTREL_REV=(\S+)$/m.exec(env);
-	return match?.[1] ?? 'main';
-}
-
 async function sources(repository: string): Promise<Map<string, string>> {
 	const local = join(repository, '../kestrel/protocols');
 	if (existsSync(local)) {
@@ -85,15 +53,19 @@ async function sources(repository: string): Promise<Map<string, string>> {
 				.map((file) => [file, readFileSync(join(local, file), 'utf8')])
 		);
 	}
-	const rev = kestrelRevision(repository);
-	const entries = await Promise.all(
-		PROTOCOLS.map(async (file): Promise<[string, string]> => {
-			const response = await fetch(`https://raw.githubusercontent.com/Lantharos/Kestrel/${rev}/protocols/${file}`);
-			if (!response.ok) throw new Error(`${file}: ${response.status} from Kestrel`);
-			return [file, await response.text()];
-		})
-	);
-	return new Map(entries);
+	const env = readFileSync(join(repository, 'desktop/versions.env'), 'utf8');
+	const rev = /^KESTREL_REV=([a-f0-9]{40})$/m.exec(env)?.[1];
+	if (!rev) throw new Error('Missing Kestrel revision in desktop/versions.env');
+
+	const response = await fetch(`https://codeload.github.com/Lantharos/Kestrel/tar.gz/${rev}`);
+	if (!response.ok) throw new Error(`Kestrel archive ${rev} returned HTTP ${response.status}`);
+	const archive = new Bun.Archive(await response.arrayBuffer());
+	const files = await archive.files('*/protocols/*.xml');
+	if (!files.size) throw new Error(`No Wayland protocols in Kestrel ${rev}`);
+
+	const protocols = new Map<string, string>();
+	for (const [path, file] of files) protocols.set(basename(path), await file.text());
+	return protocols;
 }
 
 export async function writeProtocols(repository: string, output: string) {

@@ -53,6 +53,7 @@ An extension in your own folder runs in a sandbox and gets this same object, wit
 | `frame(frame)` | Runs before every frame it draws |
 | `active` | Whether it starts active; it does unless `false` |
 | `depth` | `above-windows`, the default, also draws over windows, so drops can land on them; leave the windows' rectangles clear to keep them readable. `below-windows` draws between the wallpaper and the windows |
+| `throughTaskbar` | Set to `true` to show a `below-windows` layer through the taskbar when the glass blurs only the wallpaper. The taskbar controls stay on top. |
 | `atlases` | Names of picture atlases the shader samples, filled with `setPictures`, see below |
 | `area(display)` | The part of each display to cover, such as a band along the bottom, a list of rectangles, such as both sides, or `null` to leave a display out. `display` has `index`, `primary`, `width` and `height`. The shader only runs there, which costs far less than the whole display |
 

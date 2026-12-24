@@ -733,6 +733,8 @@ export interface LayerOptions {
    * clear. `below-windows` draws between the wallpaper and the windows.
    */
   depth?: 'above-windows' | 'below-windows';
+  /** Show a below-windows layer through taskbar glass even when the glass blurs only the wallpaper. */
+  throughTaskbar?: boolean;
   /**
    * The part of each display the layer covers, relative to its top left corner, such as a band along the bottom, or
    * `null` to leave the display out. The shader only runs there, which costs far less than the whole display. A list

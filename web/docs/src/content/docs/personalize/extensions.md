@@ -69,7 +69,7 @@ The Seasons tile in [quick settings](/desktop/quick-settings/) shows what’s fa
 
 ## Visualizer
 
-Visualizer follows the sound playing on your desktop. Choose a glow, a wave or bars, and which edges to use. The effect runs along the screen edge behind taskbar islands. With a floating or edge-to-edge taskbar, it follows the bar’s inner edge.
+Visualizer follows the sound playing on your desktop. Choose a glow, a wave or bars, and which edges to use. The effect runs along the screen edge behind taskbar islands. With a floating or edge-to-edge taskbar, it follows the bar’s inner edge. The glow continues behind the taskbar buttons.
 
 ## Strays
 

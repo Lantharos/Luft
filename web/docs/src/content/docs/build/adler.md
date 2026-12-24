@@ -109,6 +109,8 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 
 For a panel that stretches out of its anchor, put the glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of the same material stretches between the panel and its anchor, then separates as the panel opens. The drop starts at the pointer’s position along the facing edge. For a context menu, use a 1 × 1 anchor at the click and `align="start"`. The drop tapers toward that point even when the menu flips to stay on screen.
 
+For a wide panel like Start, set `fluidShape="sheet"`. The panel spreads along the anchor edge as it rises and pulls away from the edge near the end. Smaller menus use the default `"drop"` shape.
+
 The glass stretches a few pixels past its final size and springs back. Labels and controls follow part of that motion, scaling evenly to keep their proportions. Adler reserves space for this motion outside the popup’s layout.
 
 Pass a number between 0 and 1 while dragging, then return a boolean to let the spring finish. Reversing direction keeps the current motion.

@@ -46,6 +46,7 @@ const enable: Enable<Granted> = visualizer => {
     declarations: DECLARATIONS,
     shader: SHADER,
     depth: 'below-windows',
+    throughTaskbar: true,
     active: audioLevels.playing,
     area: display => settings.get('displays') === 'primary' && !display.primary ? null : edgeAreas(placement, display),
     frame: ({ time, elapsed, displays }) => {

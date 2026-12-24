@@ -17,7 +17,8 @@ fetch() {
 name_by_sequence() {
   local svg sequence
   for svg in "$work/twemoji-$version"/assets/svg/*.svg; do
-    sequence="$(basename "$svg" .svg)"
+    sequence="${svg##*/}"
+    sequence="${sequence%.svg}"
     sequence="${sequence//-fe0f/}"
     cp "$svg" "$work/svg/emoji_u${sequence//-/_}.svg"
   done

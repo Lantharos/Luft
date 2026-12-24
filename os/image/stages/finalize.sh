@@ -92,7 +92,7 @@ write_default_apps() {
 
 leave_out_other_languages() {
   local languages folder language
-  languages=" $(sed -n "s/.*posix: '\([a-z]*\)_.*/\1/p" "$(dirname "$0")/../locales.ts" | xargs) "
+  languages=" $(rpm -qa --qf '%{NAME}\n' 'glibc-langpack-*' | sed 's/^glibc-langpack-//' | xargs) "
   for folder in /usr/share/locale/*/; do
     folder="${folder%/}"
     language="${folder##*/}"

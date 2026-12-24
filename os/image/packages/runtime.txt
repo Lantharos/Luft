@@ -35,7 +35,6 @@ geoclue2
 geoclue2-libs
 git-core
 glib-networking
-glibc-all-langpacks
 glycin-loaders
 gocryptfs
 google-carlito-fonts
@@ -66,14 +65,18 @@ ibus-gtk4
 ibus-panel
 ibus-wayland
 iio-sensor-proxy
+intel-mediasdk
+intel-vpl-gpu-rt
 ipp-usb
 iso-codes
 libadwaita
+libcamera-ipa
 liberation-mono-fonts
 liberation-sans-fonts
 liberation-serif-fonts
 libfido2
 libgudev
+libheif-ffmpeg
 libicu
 libinput
 librsvg2
@@ -101,6 +104,8 @@ pcsc-lite-ccid
 pipewire
 pipewire-alsa
 pipewire-gstreamer
+pipewire-jack-audio-connection-kit
+pipewire-plugin-libcamera
 pipewire-pulseaudio
 pipewire-utils
 polkit
@@ -115,7 +120,6 @@ qemu-img
 qemu-system-x86-core
 qemu-ui-dbus
 qemu-ui-opengl
-rclone
 sane-backends
 sane-backends-drivers-scanners
 shared-mime-info

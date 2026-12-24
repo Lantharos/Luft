@@ -5,7 +5,7 @@ driver="$1"
 source "$(dirname "$0")/rpmfusion.sh"
 
 use_rpmfusion
-dnf install -y --setopt=tsflags=nodocs "$driver"/rpms/*.rpm libva-nvidia-driver
+dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs "$driver"/rpms/*.rpm libva-nvidia-driver
 forget_rpmfusion
 rm /usr/share/applications/nvidia-settings.desktop
 dnf clean all

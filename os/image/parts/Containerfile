@@ -120,6 +120,8 @@ FROM scratch AS sabine
 COPY --from=sabine-build /var/tmp/sabine/bin/ /usr/local/bin/
 
 FROM builder AS runtime-build
+RUN --mount=type=cache,id=luft-tools,target=/var/cache/libdnf5,sharing=locked \
+    dnf install -y --setopt=install_weak_deps=False --setopt=keepcache=True at-spi2-atk libXcomposite
 ARG SABINE
 ARG CEF
 ENV SABINE_CLI_PINNED=1
@@ -140,11 +142,11 @@ COPY --from=runtime-build /stage /stage
 COPY --from=runtime-build /out/ /
 
 FROM ${BASE} AS helium-build
+RUN --mount=type=cache,id=luft-tools,target=/var/cache/libdnf5,sharing=locked \
+    dnf install -y --setopt=install_weak_deps=False --setopt=keepcache=True binutils
 COPY os/image/parts/helium /src/os/image/parts/helium
 COPY os/image/parts/stages/helium.sh /src/os/image/parts/stages/helium.sh
-RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
-    dnf install -y --setopt=keepcache=True binutils && \
-    /src/os/image/parts/stages/helium.sh /stage
+RUN /src/os/image/parts/stages/helium.sh /stage
 
 FROM scratch AS helium
 COPY --from=helium-build /stage /stage
@@ -181,16 +183,23 @@ FROM scratch AS store
 COPY --from=store-build /stage /stage
 COPY --from=store-build /out/ /
 
+FROM builder AS twemoji-build
+RUN --mount=type=cache,id=luft-tools,target=/var/cache/libdnf5,sharing=locked \
+    dnf install -y --setopt=install_weak_deps=False --setopt=keepcache=True python3.14
+COPY os/image/parts/twemoji /src/os/image/parts/twemoji
+COPY os/image/parts/stages/twemoji.sh /src/os/image/parts/stages/twemoji.sh
+RUN /src/os/image/parts/stages/twemoji.sh /stage
+
+FROM scratch AS twemoji
+COPY --from=twemoji-build /stage /stage
+
 FROM builder AS assets-build
 ARG MDS
 COPY --from=sources . /src/
-COPY os/image/parts/twemoji /src/os/image/parts/twemoji
-COPY os/image/parts/stages/assets.sh os/image/parts/stages/twemoji.sh os/image/parts/stages/workspace.ts /src/os/image/parts/stages/
-RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
-    --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
+COPY os/image/parts/stages/assets.sh os/image/parts/stages/workspace.ts /src/os/image/parts/stages/
+RUN --mount=type=cache,from=cache,source=cargo,target=/var/cache/cargo \
     --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
     --mount=type=bind,from=fido-metadata,source=blob.jwt,target=/run/fido-metadata.jwt \
-    dnf install -y --setopt=keepcache=True python3.14 && \
     bun /src/os/image/parts/stages/workspace.ts /src && \
     CARGO_TARGET_DIR=/var/tmp/assets /src/os/image/parts/stages/assets.sh /stage /run/fido-metadata.jwt "${MDS}"
 
@@ -264,3 +273,15 @@ RUN --network=none \
 FROM scratch AS nvidia
 COPY --from=nvidia-build /out/rpms /rpms
 COPY --from=nvidia-sign /stage /stage
+
+FROM ${BASE} AS rclone-build
+ARG RCLONE
+RUN --mount=type=cache,id=luft-tools,target=/var/cache/libdnf5,sharing=locked \
+    dnf install -y --setopt=install_weak_deps=False --setopt=tsflags=nodocs golang bzip2 tar "rclone-${RCLONE}"
+COPY os/image/stages/koji.sh /src/os/image/stages/
+COPY os/image/parts/rclone /src/os/image/parts/rclone
+RUN --mount=type=cache,target=/var/cache/go-build \
+    GOCACHE=/var/cache/go-build /src/os/image/parts/rclone/build.sh "${RCLONE}" /stage
+
+FROM scratch AS rclone
+COPY --from=rclone-build /stage /stage

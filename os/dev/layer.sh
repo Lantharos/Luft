@@ -50,6 +50,7 @@ build_layer_parts() {
   base="$(</usr/share/luft/base-image)"
   podman_options=()
   snapshot_tree
+  resolve_rebuilds "$@"
   while read -r -u 3 name ref; do
     part_exists "$ref" || build_part "$name" "$ref"
     extract_part "$name" "$ref"
@@ -57,9 +58,9 @@ build_layer_parts() {
 }
 
 missing_libraries() {
-  local name provided
-  provided="$(for name; do cat "$state/parts/$name/provided.txt"; done)"
-  for name; do cat "$state/parts/$name/needed.txt"; done | sort -u |
+  local provided
+  provided="$(part_files provided.txt "$@")"
+  part_files needed.txt "$@" | sort -u |
     grep -vxF -f <(printf '%s\n' "$provided"; /usr/sbin/ldconfig -p | awk 'NR > 1 {print $1}') || true
 }
 
@@ -82,6 +83,7 @@ commit() {
 apply() {
   local parts=("${@:-desktop}") name stages=()
   check_parts "${parts[@]}"
+  [[ " ${parts[*]} " != *" services "* ]] || parts+=(rclone)
   require_luft
   build_layer_parts "${parts[@]}"
   check_running_system "${parts[@]}"

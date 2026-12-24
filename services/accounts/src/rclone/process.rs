@@ -97,7 +97,7 @@ impl Process {
     fn spawn(&self) -> Result<Child> {
         let passwords = self.passwords()?;
         let inherited = passwords.as_raw_fd();
-        let mut command = Command::new("rclone");
+        let mut command = Command::new("/usr/libexec/luft-rclone");
         unsafe {
             command.pre_exec(move || {
                 if libc::dup2(inherited, PASSWORDS) < 0

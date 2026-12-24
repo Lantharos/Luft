@@ -522,6 +522,7 @@ jobs:
       digest: ${{ steps.push.outputs.digest }}
       nvidia-digest: ${{ steps.push.outputs.nvidia-digest }}
     permissions:
+      actions: read
       contents: read
       packages: write
       id-token: write
@@ -569,6 +570,31 @@ jobs:
       - name: Forget the signing keys
         if: always()
         run: rm -rf "$LUFT_KEYS"
+
+      - name: Compare packages, services and image sizes
+        id: inventory
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous="$RUNNER_TEMP/previous"
+          run=$(gh run list --workflow image.yml --branch "$GITHUB_REF_NAME" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$run" ]]; then
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=image-inventory" --jq '[.artifacts[] | select(.expired == false)] | length')
+            if ((count)); then
+              gh run download "$run" --name image-inventory --dir "$previous"
+            fi
+          fi
+          os/image/inventory.py "localhost/luft:$FEDORA" "$RUNNER_TEMP/inventory" --with-nvidia --previous "$previous" |
+            tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: "!cancelled() && steps.inventory.outcome != 'skipped'"
+        with:
+          name: image-inventory
+          path: ${{ runner.temp }}/inventory/*.json
+          if-no-files-found: ignore
+          retention-days: 90
 
       - name: Push and sign the candidates
         id: push

@@ -9,6 +9,6 @@ The session service behind online accounts, their cloud drives and their calenda
 | `com.lantharos.Accounts1.service` | `/usr/share/dbus-1/services/` |
 | `luft-accounts.service` | `/usr/lib/systemd/user/` |
 
-It needs `rclone` 1.75.2 or newer and `fusermount3`. OneDrive, Dropbox and Google sign in with the app registrations in `data/apps.json`. Each account is used for files, calendars or both; [luft-calendar](../calendar) reaches calendars through `com.lantharos.Accounts1.Calendars`.
+It needs `fusermount3` and `/usr/libexec/luft-rclone`, the cloud drive helper in the `rclone` image part. The services development layer includes both the service and its helper. OneDrive, Dropbox and Google sign in with the app registrations in `data/apps.json`. Each account is used for files, calendars or both; [luft-calendar](../calendar) reaches calendars through `com.lantharos.Accounts1.Calendars`.
 
 `cargo test` here covers token handling, filters, conflict names and error messages.

@@ -41,10 +41,10 @@ the driver, so the two images share every layer below it. The kernel only
 ships inside the startup image, so it moves out of the systems into
 localhost/luft-kernel:$FEDORA, where os/image/seal.sh takes it from.
 
-The image is put together from parts: Kestrel, the boot services, the assets (Luft's cursors,
-the Twemoji font and what the FIDO Alliance's Metadata Service says about each model of
+The image is put together from parts: Kestrel, the boot services, the Twemoji font, the assets (Luft's
+cursors and what the FIDO Alliance's Metadata Service says about each model of
 security key), the upstream programs (bootc, xdg-desktop-portal, virglrenderer and QEMU rebuilt with
-Luft's patches, and Zypak), the web runtime, Helium, the system services, each app, the
+Luft's patches, and Zypak), the cloud drive helper, the web runtime, Helium, the system services, each app, the
 schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's
 built from, the Fedora image's digest and the CEF build included, in LUFT_PARTS (default
 localhost/luft-parts), so a build only makes the parts that changed. The apps that are missing
@@ -164,8 +164,9 @@ part_names() {
   components="$(in_bun /luft/os/image/parts/components/parts.ts /tree /luft names | { grep -vxF -f <(store_replaces) || true; })"
   grep -v '^app-' <<<"$components"
   echo upstream
+  echo rclone
   [[ "$1" != luft-nvidia ]] || echo nvidia
-  printf '%s\n' runtime helium vgpu3d
+  printf '%s\n' runtime helium twemoji vgpu3d
   [[ -z "$store" ]] || echo store
   grep '^app-' <<<"$components"
 }
@@ -179,22 +180,25 @@ base_version() {
   podman run --rm --network none "$base" rpm -q --qf '%{VERSION}-%{RELEASE}' "$1"
 }
 
-upstream_versions() {
+resolve_rebuilds() {
+  [[ " $* " == *" upstream "* || " $* " == *" rclone "* ]] || return 0
   pull_base
   local name version portal="" virgl="" qemu=""
+  rclone=""
   while IFS='=' read -r name version; do
     case "$name" in
       xdg-desktop-portal) portal="$version" ;;
       virglrenderer) virgl="$version" ;;
       qemu) qemu="$version" ;;
+      rclone) rclone="$version" ;;
     esac
   done < <(podman run --rm "$base" dnf repoquery --quiet --latest-limit 1 --arch "$(uname -m)" \
-    --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' xdg-desktop-portal virglrenderer qemu)
-  [[ -n "$portal" && -n "$virgl" && -n "$qemu" ]] || {
-    echo "Failed to resolve upstream versions (portal=$portal virgl=$virgl qemu=$qemu)" >&2
+    --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' xdg-desktop-portal virglrenderer qemu rclone)
+  [[ -n "$portal" && -n "$virgl" && -n "$qemu" && -n "$rclone" ]] || {
+    echo "Failed to resolve upstream versions (portal=$portal virgl=$virgl qemu=$qemu rclone=$rclone)" >&2
     return 1
   }
-  echo "PORTAL=$portal VIRGL=$virgl QEMU=$qemu"
+  upstream="PORTAL=$portal VIRGL=$virgl QEMU=$qemu"
 }
 
 bootc_version() {
@@ -208,7 +212,8 @@ app_folder() {
 part_target() {
   case "$1" in
     app-*) echo "app APP=${1#app-}" ;;
-    upstream) echo "upstream BOOTC=$(bootc_version) $(upstream_versions)" ;;
+    upstream) echo "upstream BOOTC=$(bootc_version) $upstream" ;;
+    rclone) echo "rclone RCLONE=$rclone" ;;
     runtime) echo "runtime CEF=$cef" ;;
     store) echo "store STORE=$(store_versions)" ;;
     assets) echo "assets MDS=$fido_metadata" ;;
@@ -286,12 +291,15 @@ publish_part() {
 }
 
 pull_part() {
-  local digest
-  podman image exists "$1" && return
-  [[ "$1" != localhost/* ]] || { echo "$1 isn't built yet" >&2; return 1; }
-  digest="$(signed_digest "$1")" || { echo "$1 isn't signed by $LUFT_PARTS_SIGNER" >&2; return 1; }
-  podman pull "${retries[@]}" --quiet "${1%:*}@$digest" >/dev/null
-  podman tag "${1%:*}@$digest" "$1"
+  local ref="$1" digest
+  if [[ "$ref" == localhost/* ]]; then
+    podman image exists "$ref" || { echo "$ref isn't built yet" >&2; return 1; }
+  else
+    digest="$(signed_digest "$ref")" || { echo "$ref isn't signed by $LUFT_PARTS_SIGNER" >&2; return 1; }
+    ref="${ref%:*}@$digest"
+    podman image exists "$ref" || podman pull "${retries[@]}" --quiet "$ref" >/dev/null || return
+  fi
+  echo "$ref"
 }
 
 cache_dirs() {
@@ -313,7 +321,7 @@ prepare_sabine() {
   local name
   read -r name sabine <<<"$(part_refs sabine)"
   if [[ -z "${LUFT_REBUILD:-}" ]] && part_exists "$sabine"; then
-    pull_part "$sabine"
+    sabine="$(pull_part "$sabine")" || return
     return
   fi
   cache_dirs
@@ -418,30 +426,17 @@ build_job() {
   fi
 }
 
-pull_parts() {
-  local ref running=0 failed=0
-  for ref; do
-    if ((running >= 6)); then
-      wait -n || failed=1
-      running=$((running - 1))
-    fi
-    pull_part "$ref" &
-    running=$((running + 1))
-  done
-  while ((running > 0)); do
-    wait -n || failed=1
-    running=$((running - 1))
-  done
-  ((failed == 0))
-}
-
 extract_part() {
   local name="$1" ref="$2" dir="$state/parts/$1" stamp="$state/part-ids/$1" id container
+  ref="$(pull_part "$ref")"
   id="$(podman image inspect --format '{{.Id}}' "$ref")"
-  [[ "$(cat "$stamp" 2>/dev/null)" != "$id" ]] || return 0
+  if [[ "$ref" == localhost/* && -d "$dir" && "$(cat "$stamp" 2>/dev/null)" == "$id" ]]; then
+    return 0
+  fi
+  rm -f "$stamp"
   [[ ! -d "$dir" ]] || { chmod -R u+w "$dir"; rm -rf "$dir"; }
   mkdir -p "$dir" "$(dirname "$stamp")"
-  container="$(podman create "$ref" /part)"
+  container="$(podman create "$id" /part)"
   podman export "$container" | tar -x -p -C "$dir"
   podman rm "$container" >/dev/null
   echo "$id" > "$stamp"
@@ -462,7 +457,6 @@ gather_parts() {
     names+=("$name")
     refs+=("$ref")
   done
-  pull_parts "${refs[@]}"
   local running=0 failed=0
   for i in "${!names[@]}"; do
     if ((running >= 4)); then
@@ -530,6 +524,7 @@ build_images() {
   require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
   [[ -n "$(pcr_keys)" ]] || { echo "Set LUFT_PCR_KEY_<generation> for a generation in os/versions.env ($PCR_GENERATIONS)." >&2; exit 1; }
   mapfile -t names < <(part_names "$parts")
+  resolve_rebuilds "${names[@]}"
   refs="$(part_refs "${names[@]}")"
   while read -r name ref; do
     [[ -z "${LUFT_REBUILD:-}" ]] && part_exists "$ref" || echo "$name $ref"
@@ -566,7 +561,7 @@ stage_part() {
   local name ref container
   read -r name ref <<<"$(part_refs "$1")"
   part_exists "$ref" || build_part "$name" "$ref"
-  pull_part "$ref"
+  ref="$(pull_part "$ref")"
   mkdir -p "$2"
   container="$(podman create "$ref" /part)"
   podman export "$container" | tar -x -p -C "$2" --strip-components=1 stage
@@ -579,6 +574,7 @@ plan() {
   mapfile -t names < <(part_names "${1:-luft-nvidia}")
   work="$(mktemp -d "${TMPDIR:-/tmp}/luft-plan.XXXXXX")"
   local -a pids=() lines=()
+  resolve_rebuilds "${names[@]}"
   mapfile -t lines < <(part_refs "${names[@]}")
   for i in "${!lines[@]}"; do
     read -r name ref <<<"${lines[$i]}"
@@ -634,6 +630,7 @@ case "${1:-luft}" in
       ! is_signed "$name" || require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
     done
     snapshot_tree
+    resolve_rebuilds "${names[@]}"
     part_refs "${names[@]}" | build_parts
     ;;
   stage)
@@ -645,6 +642,7 @@ case "${1:-luft}" in
     podman_options=()
     ! is_signed "$2" || require_keys LUFT_SECUREBOOT_KEY LUFT_SECUREBOOT_CERT
     snapshot_tree
+    resolve_rebuilds "$2"
     stage_part "$2" "$3"
     ;;
   luft | luft-nvidia)

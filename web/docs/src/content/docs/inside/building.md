@@ -96,8 +96,10 @@ The first build downloads Fedora packages, the desktop sources and the web runti
 | Part | Holds |
 | --- | --- |
 | `desktop-stack`, `desktop`, `boot`, `services` | Luft's own programs, as in the table above |
-| `assets` | Luft's cursors, the Twemoji font, and what the FIDO Alliance says about each model of security key |
+| `twemoji` | The Twemoji colour font |
+| `assets` | Luft's cursors and what the FIDO Alliance says about each model of security key |
 | `upstream` | bootc, xdg-desktop-portal, virglrenderer and QEMU rebuilt from Fedora's sources with the patches in `os/image/patches`, and Zypak |
+| `rclone` | A private cloud drive helper built from Fedora’s signed rclone source and its vendored dependencies |
 | `runtime` | Sabine and the web runtime the apps share |
 | `helium` | The Helium browser |
 | `store` | The schelf.store releases the image comes with |
@@ -109,6 +111,16 @@ The first build downloads Fedora packages, the desktop sources and the web runti
 The apps that need building are built together: one `bun install`, the Rust they have in common compiled once, then each app in turn, a few at a time, before each becomes a part of its own. The Sabine CLI that builds them and the web runtime is kept as an image too, named after its tag and Fedora's release, so it's only built again when Luft moves to a new Sabine.
 
 Luft builds Sabine's Linux host with thread-safe initialization of C++ local statics. The host warms up Vulkan in the background while Chromium can already be drawing. Both paths must use the same device for each frame and its fences.
+
+The cloud drive helper includes OneDrive, Dropbox, iCloud Drive, Google Drive and WebDAV, which also handles Nextcloud. It can mount drives, combine them and sync files kept locally. For the general-purpose `rclone` command and other providers, install the Fedora package through Schelf.
+
+The system installs Fedora’s glibc language packs for the languages in `packages/i18n/src/locales.ts`, including the regional variants those packs provide. The image build checks each listed locale. To use an additional system locale, install its `glibc-langpack-*` package. Machines uses the x86-64 QEMU emulator. The image leaves out the separate i386 emulator and QEMU’s SystemTap tracing scripts.
+
+### Image size and contents
+
+Run `os/image/inventory.py localhost/luft:45 before` to save the unpacked image size, installed packages and system and user services. After a build, run `os/image/inventory.py localhost/luft:45 after --previous before` to see the changes. Add `--with-nvidia` to include the driver image.
+
+The Image workflow saves these inventories and compares them with the last successful build when available. The current limits are 6 GiB for the standard image and 8 GiB with NVIDIA drivers. They cover the complete unpacked layers. An update downloads only the compressed layers the computer needs.
 
 ### What goes into a part
 

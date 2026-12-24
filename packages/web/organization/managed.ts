@@ -66,7 +66,9 @@ function software({ software, developer, extensions, encryption }: Policy): stri
 		...(sources ? [sources.length ? t('organization-managed-app-sources', { sources: list.format(sources.map((source) => SOURCES[source])) }) : t('organization-managed-no-apps')] : []),
 		...(developer.tools == null ? [] : [t(developer.tools ? 'organization-managed-developer-on' : 'organization-managed-developer-off')]),
 		...when(!extensions.unreviewed, 'organization-managed-unreviewed-extensions'),
-		...when(encryption.required, 'organization-managed-encryption')
+		...when(encryption['trusted-startup-required'], 'organization-managed-trusted-startup'),
+		...when(encryption['recovery-key-required'] && !encryption['trusted-startup-required'], 'organization-managed-recovery-key'),
+		...when(encryption.required && !encryption['recovery-key-required'] && !encryption['trusted-startup-required'], 'organization-managed-encryption')
 	];
 }
 

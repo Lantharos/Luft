@@ -7040,6 +7040,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-organization",
+ "luft-trust",
  "tokio",
  "zbus 6.7.0",
 ]
@@ -11239,6 +11240,7 @@ dependencies = [
  "luft-joining",
  "luft-meet",
  "luft-network",
+ "luft-policy",
  "luft-security-keys",
  "luft-tls",
  "luft-trust",

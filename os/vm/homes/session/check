@@ -53,19 +53,41 @@ if grep -qw luft.migration-gate /proc/cmdline; then
     exit
 fi
 mount --bind / /sysroot
-if grep -qw luft.install-owner /proc/cmdline; then
-    /usr/libexec/login-installer --ignored --nocapture install_encrypted_owner
-    [[ -f /var/lib/luft-accounts/1000 ]]
-    echo "Installed private owner"
-elif [[ ! -e /var/lib/luft-accounts/1000 ]]; then
-    id owner &>/dev/null || useradd -p '*' -M -d /var/home/owner -u 1000 owner
-    echo "Preparing home storage"
-    printf '%s\n%s\n' "$recovery" owner-password |
-        trustctl encryption provision-home owner --size-mib 768 --initialize /dev/vda3
+if [[ ! -e /var/lib/luft-accounts/1000 ]]; then
+    rules=/etc/luft/policy.d/99-session.toml
+    guest_key=""
+    organization() {
+        local -a document
+        mapfile -d '' -t document <"/run/$2.toml"
+        busctl --system call com.lantharos.Organization1 /com/lantharos/Organization1 com.lantharos.Organization1 "$1" s "${document[0]}"
+    }
+    if grep -qw luft.install-owner /proc/cmdline; then
+        mkdir -p /etc/luft/policy.d
+        if grep -qw luft.trusted-vm /proc/cmdline; then
+            printf '[encryption]\ntrusted-startup-required = true\n' >"$rules"
+            guest_key=$other_key
+        fi
+        /usr/libexec/login-installer --ignored --nocapture install_encrypted_owner
+        [[ -f /var/lib/luft-accounts/1000 ]]
+        echo "Installed private owner"
+        if [[ ! -e $rules ]]; then
+            if reason=$(organization Join startup 2>&1); then exit 1; fi
+            [[ $reason == *"requires trusted startup"* ]]
+            organization Join recovery
+            printf '[accounts]\nadd = false\n' >"$rules"
+        fi
+    else
+        id owner &>/dev/null || useradd -p '*' -M -d /var/home/owner -G wheel -u 1000 owner
+        echo "Preparing home storage"
+        printf '%s\n%s\n' "$recovery" owner-password |
+            trustctl encryption provision-home owner --size-mib 768 --initialize /dev/vda3
+    fi
     if grep -qw luft.trusted-vm /proc/cmdline; then
         useradd -p '*' -M -d /var/home/guest -u 1001 guest
-        printf '%s\n%s\n%s\n' "$recovery" "$other_key" guest-password |
+        printf '%s\n%s\n%s\n' "$recovery" "$guest_key" guest-password |
             trustctl encryption provision-home guest --size-mib 256 --authorize owner
+        mkdir -p /etc/luft/policy.d
+        printf '[encryption]\ntrusted-startup-required = true\n' >"$rules"
         /usr/libexec/login-policy --ignored --nocapture enroll_trusted_accounts
     fi
     [[ ! -e /dev/mapper/luft-machine ]]
@@ -232,6 +254,18 @@ RULE
         echo "Enrolled startup fingerprint"
         /usr/libexec/login-password-check prepare
     else
+        if grep -qw luft.install-owner /proc/cmdline; then
+            rules=/etc/luft/policy.d/99-session.toml
+            status=$(busctl --system get-property com.lantharos.Trust1 /com/lantharos/Trust1 com.lantharos.Trust1 Disk)
+            [[ $status == *'"EncryptionCompliant" b true'* ]]
+            if manage add second owner-password "$other_key" second-password; then exit 1; fi
+            if manage remove owner "" "" owner-password; then exit 1; fi
+            rm "$rules"
+            if manage add second owner-password "" second-password; then exit 1; fi
+            organization Leave release
+            manage remove owner "" "" owner-password
+            echo "Managed recovery and account restrictions verified"
+        fi
         if [[ ! -e /run/trustd/machine/accounts/$(python3 -c 'import json;print(json.load(open("/var/lib/luft-accounts/1000"))["id"])').recovery ]]; then
             manage create owner "" "$recovery" owner-password
             manage remove owner "" "" owner-password

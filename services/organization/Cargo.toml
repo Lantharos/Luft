@@ -15,6 +15,7 @@ path = "src/main.rs"
 luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true
 luft-organization = { workspace = true, features = ["fetch"] }
+luft-trust.workspace = true
 tokio = { workspace = true, features = ["macros", "rt"] }
 zbus = { workspace = true, features = ["service", "tokio"] }
 

@@ -4,6 +4,7 @@ pub mod devices;
 mod fingerprint;
 mod identity;
 mod import;
+mod managed;
 mod policy;
 pub use import::import_accounts;
 pub(crate) use policy::recovery_users;
@@ -272,6 +273,16 @@ pub fn serve() -> Result<()> {
             wire::write(&mut std::io::stdout().lock(), &answer)?;
             return Ok(());
         }
+        Session::Configure {
+            user,
+            password,
+            derived,
+            phrase,
+        } => {
+            let reply = managed::configure(&user, &password, derived.as_ref(), phrase.as_ref())?;
+            wire::write(&mut std::io::stdout().lock(), &reply)?;
+            return Ok(());
+        }
         Session::Startup { user, recovery } => {
             let Ok(account) = Account::named(&user) else {
                 let admission = if recovery.is_some() {
@@ -310,6 +321,7 @@ pub fn serve() -> Result<()> {
                 &key,
                 recovery.as_ref(),
                 derived.map(|v| Secret::new(v.expose().to_vec())).as_ref(),
+                None,
             )?;
         }
         Session::Close { uid } => close(uid)?,
@@ -319,7 +331,11 @@ pub fn serve() -> Result<()> {
 }
 
 pub fn open(user: &str, password: &Secret) -> Result<()> {
-    open_with(user, "", password, None, None)
+    open_with(user, "", password, None, None, None)
+}
+
+pub(crate) fn populate(user: &str, password: &Secret, new_id: &str) -> Result<()> {
+    open_with(user, "", password, None, None, Some(new_id))
 }
 
 fn open_with(
@@ -328,6 +344,7 @@ fn open_with(
     material: &Secret,
     recovery: Option<&Secret>,
     derived: Option<&Secret>,
+    new_id: Option<&str>,
 ) -> Result<()> {
     let account = Account::named(user)?;
     ensure!(
@@ -351,7 +368,7 @@ fn open_with(
     let _lock = layout::wait_claim()?;
     let account = Account::named(user)?;
     if account.active()? {
-        return Ok(());
+        return managed::check(&account);
     }
     let partition = device()?;
     if account.trusted_startup && recovery.is_none() {
@@ -424,6 +441,11 @@ fn open_with(
                 if account.pending(PRIVATE)? {
                     account.complete_activation()?;
                 }
+            }
+            if let Some(id) = new_id {
+                ensure!(id == account.id, "Different installation account");
+            } else {
+                managed::check(&account)?;
             }
             if let Err(error) = policy::notify(&account) {
                 eprintln!("Could not deliver recovery reminder: {error}");

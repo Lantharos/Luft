@@ -52,11 +52,23 @@ pub enum Admission {
     Ready,
     Machine,
     Activate,
+    Managed,
+    CreateRecovery,
+    ConfirmRecovery,
+    OtherAccounts,
+    Administrator,
+    StartupUnavailable,
     Denied,
 }
 
 #[derive(Serialize, Deserialize)]
 pub enum Session {
+    Configure {
+        user: String,
+        password: Secret,
+        derived: Option<Secret>,
+        phrase: Option<Secret>,
+    },
     Password {
         user: String,
         password: Secret,

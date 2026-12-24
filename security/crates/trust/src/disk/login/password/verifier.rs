@@ -72,7 +72,7 @@ impl Account {
         Path::new(PRIVATE).join(format!("{}.password", self.id))
     }
 
-    pub(super) fn verify_password(&self, password: &Secret) -> Result<bool> {
+    pub(in crate::disk::login) fn verify_password(&self, password: &Secret) -> Result<bool> {
         let stored = Secret::new(fs::read(self.verifier())?);
         let setting = Zeroizing::new(CString::new(stored.bytes())?.into_bytes_with_nul());
         let actual = hash(password, CStr::from_bytes_with_nul(&setting)?)?;

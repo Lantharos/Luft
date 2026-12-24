@@ -255,6 +255,7 @@ settings-usb-forget-device = Forget { $device }
 
 ## Device encryption
 
+settings-encryption-pending = Policy requirements unmet
 settings-encryption = Device encryption
 settings-encryption-not-encrypted = Off
 settings-encryption-not-encrypted-reinstall = Off, and this computer can only be encrypted by installing Luft again

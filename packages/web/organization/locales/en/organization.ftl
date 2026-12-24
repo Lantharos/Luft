@@ -118,3 +118,5 @@ organization-managed-one-app = { $count ->
 }
 organization-managed-one-app-documents = Apps on those accounts open and save files only in Documents
 organization-managed-one-app-files-off = Apps on those accounts can’t open or save files
+organization-managed-trusted-startup = Trusted startup and a personal recovery key are required
+organization-managed-recovery-key = Everyone must keep a personal recovery key

@@ -83,7 +83,9 @@
 				{#if claiming}<Spinner />{/if}{t(claiming ? 'setup-protect-claiming' : 'setup-continue')}
 			</button>
 		{:else}
-			<button type="button" class="plain-button large" disabled={install.starting} onclick={() => choose(false)}>{t('setup-protect-skip')}</button>
+			{#if !install.encryptionRequired}
+				<button type="button" class="plain-button large" disabled={install.starting} onclick={() => choose(false)}>{t('setup-protect-skip')}</button>
+			{/if}
 			<button type="button" class="button primary large px-6" disabled={!ready || install.starting} onclick={() => choose(true)}>
 				{#if install.starting}<Spinner />{/if}{t(install.starting ? 'setup-destination-starting' : 'setup-protect-encrypt')}
 			</button>

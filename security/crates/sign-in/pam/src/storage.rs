@@ -125,12 +125,13 @@ fn enabled(handle: &Handle) -> Result<Option<String>, c_int> {
     Ok((user != "greetd").then_some(user))
 }
 
+const MANAGED: &CStr = c"luft-managed-encryption";
 const DERIVED: &CStr = c"luft-password-seed";
 pub(super) const AUTHENTICATED: &CStr = c"luft-password-authenticated";
 const RECOVERY: &CStr = c"luft-startup-recovery";
 
 pub(super) fn has_recovery(handle: &Handle) -> bool {
-    handle.has_data(RECOVERY)
+    handle.has_data(RECOVERY) || handle.has_data(MANAGED)
 }
 
 extern "C" fn discard(_: *mut PamHandle, data: *mut c_void, _: c_int) {
@@ -158,6 +159,13 @@ pub(super) fn startup(handle: &Handle) -> c_int {
         recovery: None,
     }) {
         Ok(Admission::Ready) => return PAM_IGNORE,
+        Ok(Admission::Managed) => {
+            return if handle.mark(MANAGED) {
+                PAM_SUCCESS
+            } else {
+                PAM_SERVICE_ERR
+            };
+        }
         Ok(Admission::Machine) => false,
         Ok(Admission::Activate) => true,
         _ => return PAM_SERVICE_ERR,
@@ -320,13 +328,25 @@ pub(super) fn remember(handle: &Handle) -> c_int {
         }
         None => (None, password),
     };
+    let derived = take(handle, DERIVED);
+    let recovery = if handle.has_data(MANAGED) {
+        if authenticator.is_some() || !handle.has_data(AUTHENTICATED) {
+            return super::PAM_AUTH_ERR;
+        }
+        match super::managed::apply(handle, &user, &credential, derived.as_ref()) {
+            Ok(key) => key,
+            Err(status) => return status,
+        }
+    } else {
+        take(handle, RECOVERY)
+    };
     let login = Box::into_raw(Box::new(Login {
         user,
         uid: entry.pw_uid,
         authenticator,
         credential: Some(credential),
-        derived: take(handle, DERIVED),
-        recovery: take(handle, RECOVERY),
+        derived,
+        recovery,
         lease: None,
         displays: Vec::new(),
     }));

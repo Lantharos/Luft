@@ -64,7 +64,7 @@
 		saving = true;
 		problem = '';
 		try {
-			if (privateHome && recovery && !phrase) {
+			if (privateHome && (install.recoveryRequired || recovery) && !phrase) {
 				phrase = await commands.trustRecoveryKey();
 				return;
 			}
@@ -90,7 +90,7 @@
 			<PasswordField bind:value={password} label={t('setup-account-password')} error={lengthError} showLabel autocomplete="new-password" />
 			<PasswordField bind:value={repeated} label={t('setup-account-repeat')} showLabel autocomplete="new-password" error={repeatError} live />
 		</div>
-		{#if privateHome}
+		{#if privateHome && !install.recoveryRequired}
 			<div class="mt-2">
 				<Checkbox checked={recovery} label={t('setup-account-recovery')} disabled={saving} onchange={(checked) => (recovery = checked)}>{t('setup-account-recovery')}</Checkbox>
 				{#if !recovery}

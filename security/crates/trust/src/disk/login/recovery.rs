@@ -85,13 +85,17 @@ pub fn replace(uid: u32, password: &Secret, phrase: &Secret) -> Result<()> {
         owner.active()? && !owner.changing().try_exists()?,
         "Sign in with your password first"
     );
+    install(&owner, &credentials, &phrase)
+}
+
+pub(super) fn install(owner: &Account, credentials: &DiskKeys, phrase: &Secret) -> Result<()> {
     let mount = home::home(&owner.id).0;
     let root = Path::new(&mount);
-    devices::reconcile(&owner, root, "")?;
+    devices::reconcile(owner, root, "")?;
     let partition = super::device()?;
     let pending = root.join(".new-recovery");
     if pending.try_exists()? {
-        resume(&owner, root, &credentials, &partition)?;
+        resume(owner, root, credentials, &partition)?;
     }
     let private = account::verify_password(&owner.image(), &owner.id, &credentials.home)?;
     let header = super::startup::metadata(&partition)?;
@@ -104,7 +108,7 @@ pub fn replace(uid: u32, password: &Secret, phrase: &Secret) -> Result<()> {
         "No space for a new recovery key"
     );
     ensure!(
-        account::verify_recovery(&owner.image(), &phrase).is_err(),
+        account::verify_recovery(&owner.image(), phrase).is_err(),
         "Choose a new recovery key"
     );
     if !owner.trusted_startup && !owner.has_recovery()? {
@@ -115,7 +119,7 @@ pub fn replace(uid: u32, password: &Secret, phrase: &Secret) -> Result<()> {
     }
     paths::write_private(&pending, phrase.bytes())?;
     File::open(root)?.sync_all()?;
-    resume(&owner, root, &credentials, &partition)
+    resume(owner, root, credentials, &partition)
 }
 
 pub(super) fn resume(
@@ -181,6 +185,10 @@ pub(super) fn resume(
 }
 
 pub(super) fn remove(owner: &Account, password: &Secret) -> Result<()> {
+    ensure!(
+        !luft_policy::Policy::load().encryption.needs_recovery(),
+        luft_policy::MANAGED
+    );
     ensure!(!owner.trusted_startup, "Trusted startup requires recovery");
     owner.confirm(password)?;
     let credentials = DiskKeys::password(&owner.id, password)?;

@@ -3,6 +3,7 @@ import {
 	events,
 	type Drive,
 	type Encryption,
+	type EncryptionPolicy,
 	type Hardware,
 	type InstallerState,
 	type Intent,
@@ -20,6 +21,10 @@ const NAME_FALLBACK = 'luft';
 const SURVEY_TIMEOUT = { timeoutMs: 120_000 };
 
 class InstallState {
+	encryption = $state<EncryptionPolicy | null>(null);
+	private rules = $derived([this.encryption, organization.joining?.policy.encryption]);
+	recoveryRequired = $derived(this.rules.some((rule) => rule?.['trusted-startup-required'] || rule?.['recovery-key-required']));
+	encryptionRequired = $derived(this.recoveryRequired || this.rules.some((rule) => rule?.required));
 	status = $state<InstallerState | null>(null);
 	survey = $state<Survey | null>(null);
 	surveyError = $state('');

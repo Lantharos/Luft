@@ -250,6 +250,7 @@ impl Installer {
             .map(luft_organization::Enrollment::read)
             .transpose()
             .map_err(|error| Error::Failed(error.to_string()))?;
+        let requirements = install::configure::organization::requirements(organization.as_ref());
         let protection = match (request.for_someone_else, request.encryption.take()) {
             (true, _) => Some(Protection::Temporary),
             (false, encryption) => encryption.map(Protection::Owner),
@@ -270,14 +271,22 @@ impl Installer {
             Ok((destination, windows))
         })
         .await?;
+        let private = matches!(destination, Destination::Partitions(_))
+            && !matches!(protection, Some(Protection::Temporary));
+        if requirements.needs_recovery() && !private {
+            return Err(Error::Managed(t!(L10N, "installer-managed-layout")));
+        }
+        if requirements.needs_encryption() && !private && protection.is_none() {
+            return Err(Error::managed());
+        }
+        if requirements.trusted_startup_required {
+            install::configure::trust::check_startup().await?;
+        }
         if self.started.swap(true, Ordering::SeqCst) {
             return Err(Error::Busy(t!(L10N, "installer-busy")));
         }
         let box_code = self.box_code.lock().expect("box code lock").clone();
-        self.answers.begin(
-            matches!(destination, Destination::Partitions(_))
-                && !matches!(protection, Some(Protection::Temporary)),
-        );
+        self.answers.begin(private, requirements.needs_recovery());
         let (sender, updates) = watch::channel(Status::idle());
         let installer = server.interface::<_, Installer>(PATH).await?;
         tokio::spawn(forward(installer, updates));

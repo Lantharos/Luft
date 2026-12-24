@@ -5,10 +5,10 @@
 	import { generateRecoveryKey, printRecoveryKey, saveRecoveryKey } from '../../api';
 	import Phrase from './Phrase.svelte';
 
-	let { operation, user, trusted = false, onclose, ondone }: {
+	let { operation, user, recoveryRequired = false, onclose, ondone }: {
 		operation: 'fingerprint' | 'add' | 'reset' | 'retire' | 'request' | 'create' | 'remove' | 'replace' | 'reseal' | 'enable';
 		user: string;
-		trusted?: boolean;
+		recoveryRequired?: boolean;
 		onclose: () => void;
 		ondone: () => void;
 	} = $props();
@@ -29,7 +29,7 @@
 	let forgetting = $state(false);
 	let adminPassword = $state('');
 	let ownKey = $derived(operation === 'create' || operation === 'replace' || operation === 'remove');
-	let fresh = $derived(operation === 'create' || operation === 'replace' || (operation === 'add' && trusted));
+	let fresh = $derived(operation === 'create' || operation === 'replace' || (operation === 'add' && recoveryRequired));
 	let setting = $derived(operation === 'reset' || operation === 'add');
 	let needsKey = $derived(operation === 'enable' || operation === 'reseal' || operation === 'reset');
 	let title = $derived(t(`settings-homes-${operation}`));

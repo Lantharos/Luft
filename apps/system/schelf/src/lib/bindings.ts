@@ -509,6 +509,8 @@ export type Download = {
 
 export type EncryptionPolicy = {
 	required: boolean,
+	"recovery-key-required": boolean,
+	"trusted-startup-required": boolean,
 };
 
 export type ErasePolicy = {

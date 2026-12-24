@@ -34,6 +34,7 @@ class SetupState {
 		const stops = [appearance.start(state)];
 		await i18n.ready;
 		this.hardware = state.hardware;
+		install.encryption = state.encryption;
 		stops.push(await install.start(state.hardware, state.meet));
 		const phase = install.status?.phase ?? 'live';
 		this.trust = await commands.trustState().catch(() => null);

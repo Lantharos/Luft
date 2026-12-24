@@ -136,6 +136,7 @@ pub fn disk(
         ("Device", disk.device.as_str().into()),
         ("Encrypted", disk.encrypted.into()),
         ("PrivateHomes", disk.private_homes.into()),
+        ("EncryptionCompliant", disk.encryption_compliant.into()),
         ("RecoveryUsers", disk.recovery_users.clone().into()),
         ("Encrypting", state.into()),
         ("Progress", progress.into()),

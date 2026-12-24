@@ -77,6 +77,8 @@ export type DevicesPolicy = {
 
 export type EncryptionPolicy = {
 	required: boolean,
+	"recovery-key-required": boolean,
+	"trusted-startup-required": boolean,
 };
 
 export type ErasePolicy = {

@@ -236,6 +236,7 @@ export type AppSource = "schelf-store" | "flathub" | "appimage" | "ubuntu";
 export type AppState = {
 	hardware: Hardware,
 	meet: Intent | null,
+	encryption: EncryptionPolicy,
 } & Appearance;
 
 export type Appearance = {
@@ -339,6 +340,8 @@ export type Encryption = {
 
 export type EncryptionPolicy = {
 	required: boolean,
+	"recovery-key-required": boolean,
+	"trusted-startup-required": boolean,
 };
 
 export type EnrollProgress = {

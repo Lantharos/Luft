@@ -193,6 +193,9 @@ enum EncryptionAction {
     ProvisionHome {
         #[arg(long, conflicts_with_all = ["import", "authorize"])]
         initialize: Option<PathBuf>,
+        /// Leave the newly created home mounted for the installer to populate
+        #[arg(long, requires = "initialize")]
+        populate: bool,
         user: String,
         #[arg(long)]
         size_mib: u64,
@@ -470,6 +473,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         }
         EncryptionAction::ProvisionHome {
             initialize,
+            populate,
             user,
             size_mib,
             import,
@@ -486,6 +490,9 @@ fn encryption(action: EncryptionAction) -> Result<()> {
                 keys.get(prior + 1),
                 initialize.as_deref(),
             )?;
+            if populate {
+                disk::login::populate(&user, &keys[prior + 1], &id)?;
+            }
             println!("{id}");
             Ok(())
         }

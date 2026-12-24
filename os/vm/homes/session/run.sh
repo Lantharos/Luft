@@ -74,8 +74,11 @@ install -Dm644 security/data/sign-in/luft-sign-in.cil "$usr/share/selinux/packag
 install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login}* services/packages/data/*.service "$units/"
 install -m644 security/data/trust/lock-home.conf "$units/user-runtime-dir@.service.d/luft-home.conf"
 install -s target/debug/trustctl "$usr/bin/"
+if [[ ${INSTALLER:-0} == 1 || ${TRUSTED:-0} == 1 ]]; then
+    cargo build --locked -p appguard -p locksmith -p portguard -p remoted -p luft-organization-service -p luft-kiosk -p shield
+    install -s target/debug/{appguard,locksmith,portguard,remoted,luft-organization,luft-kiosk,shield} "$usr/libexec/"
+fi
 if [[ ${INSTALLER:-0} == 1 ]]; then
-    [[ ${TRUSTED:-0} == 0 ]]
     test_bin=$(cargo test --locked -p installer --no-run --message-format=json |
         python3 -c 'import json,sys; binary, = [m["executable"] for m in map(json.loads,sys.stdin) if m.get("executable") and m["target"]["name"] == "installer"]; print(binary)')
     install -s "$test_bin" "$usr/libexec/login-installer"
@@ -210,6 +213,7 @@ grep -aF 'Luft sign-in verified' "$work/serial.log" || { grep -aE 'login-check|p
 if [[ ${TRUSTED:-0} == 1 ]]; then
     cp "$work/serial.log" "$work/trusted.log"
     unset DRIVES
+    APPEND="${APPEND% luft.install-owner}"
     APPEND="${APPEND% install}"
     APPEND="$APPEND luft.fingerprint" os/vm/qemu.sh -no-reboot
     grep -aF 'Luft sign-in verified' "$work/serial.log" || { tail -36 "$work/serial.log"; exit 1; }

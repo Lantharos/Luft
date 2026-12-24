@@ -181,6 +181,23 @@ fn install_encrypted_owner() -> Result<()> {
             .iter()
             .all(|flag| boot.split_whitespace().any(|arg| arg == *flag))
     );
+    if !boot.split_whitespace().any(|arg| arg == "luft.trusted-vm") {
+        use luft_organization::{Computer, Enrollment, Key, Release};
+        let key = Key::generate();
+        for (name, rules) in [
+            ("startup", "trusted-startup-required = true"),
+            ("recovery", "recovery-key-required = true"),
+        ] {
+            let policy = format!("[organization]\nname = \"School\"\n[encryption]\n{rules}\n");
+            let signed = Enrollment::sign(&key, "https://school.example/policy", 1, &policy);
+            std::fs::write(format!("/run/{name}.toml"), signed)?;
+        }
+        let release = Release {
+            computer: Computer::Every,
+            serial: 2,
+        };
+        std::fs::write("/run/release.toml", release.sign(&key))?;
+    }
     let target = PathBuf::from("/run/installer-target");
     std::fs::create_dir(&target)?;
     bind(Path::new("/"), &target)?;
@@ -194,7 +211,14 @@ fn install_encrypted_owner() -> Result<()> {
         name: "owner".into(),
         full_name: "Owner".into(),
         password: Zeroizing::new("owner-password".into()),
-        recovery_key: Zeroizing::default(),
+        recovery_key: if boot.split_whitespace().any(|arg| arg == "luft.trusted-vm") {
+            Zeroizing::new(
+                "legal winner thank year wave sausage worth useful legal winner thank yellow"
+                    .into(),
+            )
+        } else {
+            Zeroizing::default()
+        },
     };
     system.create_private(Path::new("/sysroot"), "/dev/vda3", &account)?;
     let home = system.var("home/owner");

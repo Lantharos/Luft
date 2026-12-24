@@ -83,6 +83,7 @@ pub struct DiskStatus {
     pub encrypted: bool,
     pub private_homes: bool,
     pub recovery_users: Vec<String>,
+    pub encryption_compliant: bool,
     pub encrypting: Option<encrypting::Encrypting>,
     pub getting_new_key: bool,
     pub temporary_key: bool,
@@ -153,25 +154,39 @@ pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
         disk.header().ok().flatten()
     };
     let encrypting = encrypting::state(&disk, header.as_ref());
+    let encrypted = header.is_some() && encrypting.is_none();
+    let temporary_key = header
+        .as_ref()
+        .is_some_and(|header| header.has(unclaimed::temporary::TOKEN));
+    let trusted = private_homes
+        && header
+            .as_ref()
+            .is_some_and(|h| matches!(unlock::startup::required(h), Ok(true)));
+    let (recovery_users, complete) = header
+        .as_ref()
+        .filter(|_| private_homes)
+        .and_then(|header| login::recovery_users(header).ok())
+        .unwrap_or_default();
+    let rules = luft_policy::Policy::load().encryption;
+    let encryption_compliant = !rules.needs_encryption()
+        || (encrypted
+            && !temporary_key
+            && (!rules.needs_recovery() || complete)
+            && (!rules.trusted_startup_required || trusted));
     Some(DiskStatus {
         private_homes,
-        recovery_users: if private_homes {
-            login::recovery_users().unwrap_or_default()
-        } else {
-            Vec::new()
-        },
+        recovery_users,
+        encryption_compliant,
         device: device.display().to_string(),
-        encrypted: header.is_some() && encrypting.is_none(),
+        encrypted,
         encrypting,
         getting_new_key: rekey::state(header.as_ref()),
-        temporary_key: header
-            .as_ref()
-            .is_some_and(|header| header.has(unclaimed::temporary::TOKEN)),
+        temporary_key,
         can_encrypt: encrypting::possible(&disk),
         tpm_unlocks: keys::unavailable_reason(tpm).is_none(),
         unlock: match &header {
-            Some(header) if private_homes => {
-                if matches!(unlock::startup::required(header), Ok(true)) {
+            Some(_) if private_homes => {
+                if trusted {
                     vec!["tpm"]
                 } else {
                     Vec::new()

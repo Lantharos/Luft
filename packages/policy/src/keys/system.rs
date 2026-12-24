@@ -103,4 +103,16 @@ impl Default for ExtensionsPolicy {
 #[serde(rename_all = "kebab-case", deny_unknown_fields, default)]
 pub struct EncryptionPolicy {
     pub required: bool,
+    pub recovery_key_required: bool,
+    pub trusted_startup_required: bool,
+}
+
+impl EncryptionPolicy {
+    pub fn needs_recovery(&self) -> bool {
+        self.recovery_key_required || self.trusted_startup_required
+    }
+
+    pub fn needs_encryption(&self) -> bool {
+        self.required || self.needs_recovery()
+    }
 }

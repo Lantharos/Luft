@@ -79,7 +79,9 @@ tools = false          # Developer tools stays off, or on with true
 unreviewed = false     # extensions nobody reviewed don't run, approved ones included
 
 [encryption]
-required = true        # Luft's disk has to be encrypted
+required = true                 # require disk encryption
+recovery-key-required = true     # require a personal recovery key for each account
+trusted-startup-required = true  # also require the TPM to approve startup
 
 [accounts]
 add = false            # nobody adds accounts
@@ -202,7 +204,9 @@ Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`,
 | `software` | Adding system packages or software sources is refused, and apps only install from the sources listed. What was added earlier stays. |
 | `developer` | Developer tools is on or off, and stays that way |
 | `extensions` | Only extensions from the store run |
-| `encryption` | Turning encryption off is refused. A computer whose TPM unlocks the disk encrypts itself, with a recovery key an administrator can show in Settings; one without such a TPM needs someone to turn encryption on in Settings. |
+| `encryption.required` | Turning encryption off is refused. A computer whose TPM unlocks the disk encrypts itself, with a recovery key an administrator can show in Settings; one without such a TPM needs someone to turn encryption on in Settings. |
+| `encryption.recovery-key-required` | Requires encryption and a personal recovery key for every account. People can replace their key but cannot remove it. |
+| `encryption.trusted-startup-required` | Requires encryption, personal recovery keys and [trusted startup](#requiring-trusted-startup). |
 | `accounts` | Nobody adds accounts or makes administrators, and the login screen doesn't sign anyone in by itself |
 | `remote-login` | Remote login, or signing in to it with a password, is off and stays off |
 | `nearby-sharing` | Who can find the computer in Post |
@@ -227,6 +231,14 @@ Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`,
 | `apps.downloaded` | With `false`, only the computer's own programs run for anyone but administrators: Luft and its system packages, and Flatpaks installed for everyone. Programs in home folders, `/tmp` and other folders people can change don't, however they're started: downloaded, copied, built, run through the dynamic loader or as a script. Schelf installs nothing for one account, so apps from schelf.store, AppImages, Flatpaks installed for one person and `apps.installed` don't run either, nor the browser and store apps Luft gives each account; put the apps people need in [your own Luft](/organizations/your-own-luft/) or install them as Flatpaks for everyone. |
 | `kiosk` | The computer signs the account in by itself into a kiosk that shows only the app or site, and starts it over clean as decided. See [Kiosks and one-app accounts](/organizations/kiosks/). |
 | `one-app` | These accounts only get the apps listed, Settings for Wi-Fi and sound, and files in Documents or none |
+
+## Requiring trusted startup
+
+Set just `trusted-startup-required = true` under `[encryption]` to require all three protections. For computers without a TPM, use `recovery-key-required = true` alone. Both rules need individually encrypted homes. Install Luft asks the owner to save and check their key automatically. Choose a fresh personal installation. Replacing an existing system in place or setting up for someone else cannot meet these rules.
+
+Before rolling out trusted startup, check Secure Boot and the TPM, start the signed Luft image and make sure every account has a recovery key. Retire unused accounts first. **An account without a key can hold up sign-in for everyone.** Each person who still needs a key creates one at their next sign-in. Once everyone is ready, an administrator signs in and confirms their personal key. Until then, new desktop sessions wait. Removing the requirement later leaves trusted startup and existing recovery keys in place.
+
+On the computer, open **Settings → Security → Device encryption** or read `EncryptionCompliant` in the `Disk` property of `com.lantharos.Trust1`. Check after sign-in so Luft can read the encrypted account records. A missing result gives no assurance. This checks the effective local rules. Luft never sends the personal keys to the organization.
 
 ## What a policy can't stop
 

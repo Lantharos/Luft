@@ -23,7 +23,8 @@
 
 	type View = 'choose' | 'alongside' | 'whole' | 'custom' | 'replace';
 
-	let replaceable = $derived(install.systems.filter((system) => !system.blocked));
+	let systems = $derived(install.forSomeoneElse || install.recoveryRequired ? [] : install.systems);
+	let replaceable = $derived(systems.filter((system) => !system.blocked));
 	let view = $state<View>(install.meet ? 'alongside' : 'choose');
 	let trail = $state<View[]>([]);
 	let replacing = $state<string | null>(null);
@@ -33,7 +34,7 @@
 		if (view !== 'choose' || trail.length > 0) return;
 		if (install.meet) {
 			view = 'alongside';
-		} else if (install.intent === 'replace' && !install.forSomeoneElse && !replacing && replaceable.length === 1) {
+		} else if (install.intent === 'replace' && !replacing && replaceable.length === 1) {
 			replacing = replaceable[0].id;
 			view = 'replace';
 		}
@@ -146,7 +147,7 @@
 					onclick={() => open('alongside')}
 				/>
 			{/if}
-			{#each install.forSomeoneElse ? [] : install.systems as system (system.id)}
+			{#each systems as system (system.id)}
 				<Choice
 					icon={ArrowRightLeft}
 					title={t('setup-destination-replace-choice', { system: system.name })}

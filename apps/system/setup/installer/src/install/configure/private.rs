@@ -46,6 +46,11 @@ impl Deployment {
         for folder in ["run/cryptsetup", "run/trustd"] {
             fs::create_dir_all(self.root.join(folder))?;
         }
+        let ids = ids(&self.etc(""), &account.name)?;
+        let (uid, _) = ids
+            .split_once(':')
+            .with_context(|| t!(L10N, "installer-account-not-saved"))?;
+        self.private_home = Some(uid.to_owned());
         self.machine_open = true;
         let password = account.password.as_str();
         self.storage(
@@ -53,7 +58,7 @@ impl Deployment {
             &account.name,
             format!("{phrase}\n{password}\n"),
         )
-        .args(["--initialize", state])
+        .args(["--initialize", state, "--populate"])
         .arg("--size-mib")
         .arg(size_mib.to_string())
         .run()?;
@@ -61,13 +66,6 @@ impl Deployment {
             self.root.join("sysroot/luft-accounts"),
             self.var("lib/luft-accounts"),
         ])?;
-        let ids = ids(&self.etc(""), &account.name)?;
-        let (uid, _) = ids
-            .split_once(':')
-            .with_context(|| t!(L10N, "installer-account-not-saved"))?;
-        self.storage("login", &account.name, format!("{password}\n"))
-            .run()?;
-        self.private_home = Some(uid.to_owned());
         account.populate(self, false)
     }
 }

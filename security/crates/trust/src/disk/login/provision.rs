@@ -220,6 +220,10 @@ pub(super) fn enroll(
         .transpose()?;
     let recovery = phrase.as_ref();
     ensure!(
+        recovery.is_some() || !luft_policy::Policy::load().encryption.needs_recovery(),
+        luft_policy::MANAGED
+    );
+    ensure!(
         !import || recovery.is_some(),
         "Import requires a personal recovery key"
     );

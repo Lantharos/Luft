@@ -12,7 +12,10 @@ use crate::system::secrets::secret::Secret;
 /// unlocks it without anyone typing. The recovery key is made here and kept sealed to the TPM,
 /// where an administrator can show it in Settings.
 fn encrypt(on_battery: bool) -> Result<()> {
-    if !Policy::load().encryption.required || !encrypting::tpm_unlocks() || encrypting::underway() {
+    if !Policy::load().encryption.needs_encryption()
+        || !encrypting::tpm_unlocks()
+        || encrypting::underway()
+    {
         return Ok(());
     }
     let disk = SystemDisk::find()?;
@@ -27,7 +30,8 @@ fn encrypt(on_battery: bool) -> Result<()> {
 }
 
 pub async fn follow(trust: &InterfaceRef<Trust>) {
-    if !Policy::load().encryption.required {
+    if !Policy::load().encryption.needs_encryption() {
+        trust.get().await.forget_status();
         return;
     }
     let on_battery = luft_dbus::power::on_battery(trust.signal_emitter().connection()).await;

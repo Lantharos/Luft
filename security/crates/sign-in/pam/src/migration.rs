@@ -35,6 +35,13 @@ fn enroll(handle: &Handle, user: &str, confirmed: &mut Option<Secret>) -> Option
     if !matches!(state, Preparation::Personal) {
         return Some(state);
     }
+    let key = save_personal_key(handle)?;
+    let digest = Sha256::digest(key.expose()).into();
+    *confirmed = Some(key);
+    exchange(Migration::Enroll(user.to_owned(), digest)).ok()
+}
+
+pub(super) fn save_personal_key(handle: &Handle) -> Option<Secret> {
     let words = Zeroizing::new(luft_recovery_key::generate().ok()?);
     let question = Zeroizing::new(format!(
         "luft-migration:save:{}",
@@ -49,12 +56,7 @@ fn enroll(handle: &Handle, user: &str, confirmed: &mut Option<Secret>) -> Option
         if let luft_recovery_key::Reading::Key(typed) = luft_recovery_key::read(&answer)
             && Zeroizing::new(typed) == words
         {
-            *confirmed = Some(Secret::new(words.to_vec()));
-            return exchange(Migration::Enroll(
-                user.to_owned(),
-                Sha256::digest(&*words).into(),
-            ))
-            .ok();
+            return Some(Secret::new(words.to_vec()));
         }
         prompt = "Check personal recovery key: ";
     }

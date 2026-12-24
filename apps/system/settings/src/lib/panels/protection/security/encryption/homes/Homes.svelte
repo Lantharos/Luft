@@ -4,8 +4,10 @@
 	import { commands, type Users } from '#lib/bindings.js';
 	import Card from '#lib/components/cards/Card.svelte';
 	import Change from './Change.svelte';
+	import { policy } from '#lib/state/policy.svelte.js';
 
 	let { trusted, available, ready }: { ready: string[]; trusted: boolean; available: boolean } = $props();
+	let required = $derived(trusted || policy.current?.encryption['trusted-startup-required'] || policy.current?.encryption['recovery-key-required']);
 	let accounts = $state<Users | null>(null);
 	let problem = $state('');
 	let requested = $state(false);
@@ -35,7 +37,7 @@
 			{#if trusted && me.administrator}
 				<button type="button" class="button" onclick={() => (request = { operation: 'reseal', user: me.userName })}>{t('settings-homes-reseal')}…</button>
 			{/if}
-			{#if hasKey && !trusted}
+			{#if hasKey && !required}
 				<button type="button" class="button" onclick={() => (request = { operation: 'remove', user: me.userName })}>{t('settings-homes-remove')}…</button>
 			{/if}
 			<button type="button" class="button" onclick={() => (request = { operation: hasKey ? 'replace' : 'create', user: me.userName })}>{t(hasKey ? 'settings-homes-replace' : 'settings-homes-create')}…</button>
@@ -62,14 +64,16 @@
 					<button type="button" class="button" onclick={() => (request = { operation: 'retire', user: user.userName })}>{t('settings-homes-retire')}…</button>
 				</div>
 			{/each}
-			<button type="button" class="button self-start" onclick={() => (request = { operation: 'add', user: '' })}>{t('settings-homes-add')}…</button>
+			{#if policy.current?.accounts.add}
+				<button type="button" class="button self-start" onclick={() => (request = { operation: 'add', user: '' })}>{t('settings-homes-add')}…</button>
+			{/if}
 		{/if}
 	{/if}
 	{#if problem}<p class="text-[var(--danger)]">{problem}</p>{/if}
 </Card>
 
 {#if request}
-	<Change {...request} {trusted} onclose={() => (request = null)} ondone={() => {
+	<Change {...request} recoveryRequired={required} onclose={() => (request = null)} ondone={() => {
 		if (request?.operation === 'request') requested = true;
 		request = null;
 		void load();

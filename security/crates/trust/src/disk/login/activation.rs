@@ -72,11 +72,18 @@ impl Account {
             return Ok(Admission::Activate);
         }
         let partition = device()?;
-        if (self.trusted_startup
-            || startup::metadata(&partition)?.has(crate::disk::unlock::luks::TPM2))
-            && !startup::verified(&partition)?
-        {
-            return Ok(Admission::Machine);
+        let header = startup::metadata(&partition)?;
+        if self.trusted_startup || header.has(crate::disk::unlock::luks::TPM2) {
+            if !startup::verified(&partition)? {
+                return Ok(Admission::Machine);
+            }
+        } else {
+            let policy = luft_policy::Policy::load().encryption;
+            if policy.trusted_startup_required
+                || (policy.needs_recovery() && !super::policy::has_slot(&header, &self.id))
+            {
+                return Ok(Admission::Managed);
+            }
         }
         Ok(Admission::Ready)
     }

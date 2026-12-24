@@ -12,20 +12,37 @@ const REMINDERS: &str = "/run/luft-recovery-request";
 const REQUEST: &str = ".request-recovery";
 const INTENT: &str = ".enable-trusted";
 
-fn accounts() -> Result<Vec<Account>> {
+pub(super) fn accounts() -> Result<Vec<Account>> {
     let mut people = Vec::new();
     super::identity::visit(Path::new(PRIVATE), |account| people.push(account))?;
     Ok(people)
 }
 
-pub(crate) fn recovery_users() -> Result<Vec<String>> {
+pub(super) fn has_slot(header: &luks::Header, id: &str) -> bool {
+    header
+        .tokens
+        .iter()
+        .filter(|(_, token)| {
+            token.kind == account::TOKEN
+                && token.account == id
+                && token.device == account::RECOVERY_FACTOR
+                && token.keyslots.len() == 1
+        })
+        .count()
+        == 1
+}
+
+pub(crate) fn recovery_users(header: &luks::Header) -> Result<(Vec<String>, bool)> {
+    let people = accounts()?;
+    let count = people.len();
     let mut ready = Vec::new();
-    for person in accounts()? {
-        if person.has_recovery()? {
+    for person in people {
+        if person.has_recovery()? && has_slot(header, &person.id) && !person.pending(PRIVATE)? {
             ready.push(person.user);
         }
     }
-    Ok(ready)
+    let complete = count > 0 && count == ready.len();
+    Ok((ready, complete))
 }
 
 pub(super) fn request(owner: &Account, password: &Secret) -> Result<()> {
@@ -80,14 +97,7 @@ fn eligible(header: &luks::Header, people: &[Account]) -> Result<()> {
             person.has_recovery()?
                 && !person.changing().try_exists()?
                 && !person.pending(PRIVATE)?
-                && header
-                    .tokens
-                    .iter()
-                    .filter(|(_, token)| token.account == person.id
-                        && token.device == account::RECOVERY_FACTOR
-                        && token.keyslots.len() == 1)
-                    .count()
-                    == 1,
+                && has_slot(header, &person.id),
             "{} needs a verified recovery key",
             person.user
         );
@@ -106,7 +116,7 @@ pub(super) fn enable(owner: Account, password: &Secret, phrase: &Secret) -> Resu
     resume(&partition)
 }
 
-fn begin(owner: Account, partition: &Path, phrase: &Secret) -> Result<account::Access> {
+pub(super) fn begin(owner: Account, partition: &Path, phrase: &Secret) -> Result<account::Access> {
     let root = Path::new(PRIVATE);
     ensure!(
         !root.join(".provision").try_exists()?,
@@ -197,22 +207,59 @@ fn enroll_trusted_accounts() -> Result<()> {
             .any(|arg| arg == "luft.trusted-vm"),
         "Expected session VM"
     );
-    let partition = device()?;
-    let owner = Account::named("owner")?;
-    let phrase =
-        Secret::from("legal winner thank year wave sausage worth useful legal winner thank yellow");
-    let access = owner.access(&partition, &phrase)?;
-    home::with_access(&partition, &access, || {
-        let verified = begin(owner, &partition, &phrase)?;
-        Tool::new("/usr/libexec/login-trusted")
-            .arg(&partition)
-            .input(verified.key())
-            .status()?;
-        resume(&partition)?;
-        ensure!(
-            Account::named("guest")?.trusted_startup && Account::named("owner")?.trusted_startup,
-            "Incomplete enrollment"
-        );
-        Ok(())
-    })
+    use super::managed;
+    use luft_sign_in_wire::{Admission, Secret as Grant};
+    let password = Grant::new(b"owner-password".to_vec());
+    let phrase = Grant::new(
+        b"legal winner thank year wave sausage worth useful legal winner thank yellow".to_vec(),
+    );
+    ensure!(matches!(
+        Account::named("owner")?.admission(None)?,
+        Admission::Managed
+    ));
+    let guest = Grant::new(b"guest-password".to_vec());
+    let other_key = Grant::new(
+        b"letter advice cage absurd amount doctor acoustic avoid letter advice cage above".to_vec(),
+    );
+    if !fs::read_to_string("/proc/cmdline")?
+        .split_whitespace()
+        .any(|arg| arg == "luft.install-owner")
+    {
+        ensure!(matches!(
+            managed::configure("owner", &password, None, None)?,
+            Admission::OtherAccounts
+        ));
+        ensure!(matches!(
+            managed::configure("guest", &guest, None, None)?,
+            Admission::CreateRecovery
+        ));
+    }
+    ensure!(matches!(
+        managed::configure("guest", &guest, None, Some(&other_key))?,
+        Admission::Administrator
+    ));
+    ensure!(matches!(
+        managed::configure("owner", &password, None, None)?,
+        Admission::StartupUnavailable
+    ));
+    let result = managed::configure_with(
+        "owner",
+        &password,
+        None,
+        Some(&phrase),
+        || true,
+        |partition, verified| {
+            Tool::new("/usr/libexec/login-trusted")
+                .arg(partition)
+                .input(verified.key())
+                .status()?;
+            Ok(())
+        },
+    )?;
+    ensure!(matches!(result, Admission::Machine));
+    ensure!(
+        Account::named("guest")?.trusted_startup && Account::named("owner")?.trusted_startup,
+        "Incomplete enrollment"
+    );
+    Ok(())
 }

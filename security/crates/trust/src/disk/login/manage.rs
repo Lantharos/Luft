@@ -20,6 +20,12 @@ fn add(
                 .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"_-".contains(&b)),
         "Invalid user name"
     );
+    let policy = luft_policy::Policy::load();
+    ensure!(policy.accounts.add, luft_policy::MANAGED);
+    ensure!(
+        !policy.encryption.needs_recovery() || !phrase.is_empty(),
+        luft_policy::MANAGED
+    );
     account::check_password(password)?;
     ensure!(
         !admin.trusted_startup || !phrase.is_empty(),

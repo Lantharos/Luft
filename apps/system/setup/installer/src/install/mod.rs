@@ -90,6 +90,7 @@ impl Status {
 #[derive(Default)]
 struct Inputs {
     private_home: bool,
+    recovery_required: bool,
     regional: Option<Regional>,
     account: Option<Account>,
 }
@@ -106,15 +107,20 @@ impl Answers {
         self.given.notify_all();
     }
 
-    pub fn begin(&self, private_home: bool) {
+    pub fn begin(&self, private_home: bool, recovery_required: bool) {
         let mut inputs = self.inputs.lock().expect("answers lock");
         inputs.account = None;
         inputs.private_home = private_home;
+        inputs.recovery_required = recovery_required;
     }
 
     pub fn set_account(&self, account: Account) -> Result<()> {
         let mut inputs = self.inputs.lock().expect("answers lock");
         account.check()?;
+        anyhow::ensure!(
+            !inputs.recovery_required || !account.recovery_key.is_empty(),
+            t!(L10N, "installer-managed-recovery")
+        );
         if !account.recovery_key.is_empty() {
             let words: Vec<_> = account
                 .recovery_key

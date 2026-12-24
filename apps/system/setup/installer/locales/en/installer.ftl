@@ -79,3 +79,6 @@ installer-box-unsealed = The moving box isn't locked with a code, so it isn't un
 installer-unpack-failed = Couldn't unpack { $path }
 installer-wallpaper-unnamed = The wallpaper has no name
 installer-erase-failed = This computer couldn’t be erased
+installer-managed-layout = Your organization requires a personal installation with encrypted accounts.
+installer-managed-recovery = Your organization requires a personal recovery key.
+installer-managed-startup = Your organization requires trusted startup. Enable Secure Boot and a compatible TPM before installing.

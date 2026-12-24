@@ -160,6 +160,13 @@ impl Account {
         })
     }
 
+    pub(super) fn administrator(&self) -> Result<bool> {
+        let identity: Identity =
+            serde_json::from_slice(&fs::read(Path::new(PRIVATE).join(&self.id))?)?;
+        ensure!(identity.account == *self, "Different registered account");
+        Ok(identity.groups.iter().any(|(name, _)| name == "wheel"))
+    }
+
     pub(super) fn saved(id: &str) -> Result<Self> {
         let saved: Identity = serde_json::from_slice(&fs::read(Path::new(PRIVATE).join(id))?)?;
         Ok(saved.account)

@@ -248,7 +248,7 @@ impl Trust {
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
         self.authorize(connection, &header, ENCRYPTION).await?;
-        if luft_policy::Policy::load().encryption.required {
+        if luft_policy::Policy::load().encryption.needs_encryption() {
             return Err(Error::managed());
         }
         self.run(&emitter, disk::encrypting::cancel).await

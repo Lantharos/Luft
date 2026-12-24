@@ -13,7 +13,7 @@
 
 	let { disk, withoutKey }: { disk: Disk; withoutKey: boolean } = $props();
 
-	let required = $derived(policy.current?.encryption.required ?? false);
+	let required = $derived(policy.current?.encryption.required || policy.current?.encryption['recovery-key-required'] || policy.current?.encryption['trusted-startup-required']);
 	let turningOn = $state(false);
 	let progress = $derived.by(() => {
 		if (disk.encrypting === 'encrypting' || disk.encrypting === 'waiting') return disk.progress;
@@ -38,7 +38,7 @@
 <StateHero title={t('settings-encryption')} detail={encryptionSummary(disk, withoutKey)} icon={LockKeyhole} tint="protection">
 	{#snippet trailing()}
 		{#if required && disk.encrypted}
-			<span class="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]"><Lock size={12} />{t('ui-row-managed')}</span>
+			<span class="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]"><Lock size={12} />{disk.encryptionCompliant ? t('ui-row-managed') : t('settings-encryption-pending')}</span>
 		{:else if disk.encrypting === 'after-restart'}
 			{#if !required}
 				<button type="button" class="button" disabled={busy} onclick={() => attempt(cancelEncryption)}>{t('settings-encryption-dont-encrypt')}</button>

@@ -1236,6 +1236,7 @@ export type Disk = {
 	canEncrypt: boolean,
 	privateHomes: boolean,
 	recoveryUsers: string[],
+	encryptionCompliant: boolean,
 	tpmUnlocks: boolean,
 	unlock: UnlockMethod[],
 	recoveryKeyStored: boolean,
@@ -1290,6 +1291,8 @@ export type EncryptionChange = "encrypt" | "decrypt";
 
 export type EncryptionPolicy = {
 	required: boolean,
+	"recovery-key-required": boolean,
+	"trusted-startup-required": boolean,
 };
 
 export type Engine = "parakeet" | "whisper";

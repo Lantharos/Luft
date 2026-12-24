@@ -21,7 +21,9 @@
 <StepFrame title={t('setup-owner-title')}>
 	<div class="-mx-2 flex flex-col gap-1">
 		<Choice icon={User} title={t('setup-owner-me')} description={t('setup-owner-me-description')} onclick={() => choose(false)} />
-		<Choice icon={Gift} title={t('setup-owner-someone-else')} description={t('setup-owner-someone-else-description')} onclick={() => choose(true)} />
+		{#if !install.recoveryRequired}
+			<Choice icon={Gift} title={t('setup-owner-someone-else')} description={t('setup-owner-someone-else-description')} onclick={() => choose(true)} />
+		{/if}
 	</div>
 	{#snippet actions()}
 		{#if !organization.joining}

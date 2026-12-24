@@ -4,6 +4,7 @@ use luft_dbus::idle::Idle;
 use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use luft_organization::{Enrollment, Membership};
+use luft_trust::{TRUST, get, group};
 use zbus::message::Header;
 use zbus::{Connection, interface};
 
@@ -19,6 +20,34 @@ impl From<luft_organization::Error> for Error {
     fn from(error: luft_organization::Error) -> Self {
         Self::Refused(error.to_string())
     }
+}
+
+async fn check_encryption(enrollment: &Enrollment) -> Result<(), Error> {
+    let rules = enrollment.decided().encryption;
+    if !rules.needs_recovery() {
+        return Ok(());
+    }
+    let properties = TRUST
+        .read()
+        .await
+        .map_err(|error| Error::Refused(error.to_string()))?
+        .ok_or_else(|| Error::Refused(luft_trust::unavailable()))?;
+    let disk = group(&properties, "Disk");
+    if get::<bool>(&disk, "PrivateHomes") != Some(true) {
+        return Err(Error::Refused(
+            "This organization requires individually encrypted homes.".into(),
+        ));
+    }
+    if rules.trusted_startup_required
+        && (get::<bool>(&disk, "TpmUnlocks") != Some(true)
+            || get::<String>(&properties, "SecureBoot").as_deref() != Some("on"))
+    {
+        return Err(Error::Refused(
+            "This organization requires trusted startup. Check Secure Boot and the TPM first."
+                .into(),
+        ));
+    }
+    Ok(())
 }
 
 pub struct Organization {
@@ -49,6 +78,7 @@ impl Organization {
         let _activity = self.idle.hold();
         polkit::authorize(connection, &header, MANAGE).await?;
         let enrollment = Enrollment::read(&enrollment)?;
+        check_encryption(&enrollment).await?;
         Membership::system().join(enrollment)?;
         Ok(())
     }

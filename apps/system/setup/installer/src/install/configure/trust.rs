@@ -56,3 +56,17 @@ pub fn remember_meet(deployment: &Deployment, handoff: &Handoff) -> Result<()> {
     write(&state.join(MEET), &handoff.to_json())?;
     deployment.relabel(&[state])
 }
+
+pub async fn check_startup() -> Result<()> {
+    let properties = TRUST
+        .read()
+        .await
+        .map_err(anyhow::Error::msg)?
+        .with_context(|| t!(L10N, "installer-managed-startup"))?;
+    anyhow::ensure!(
+        get::<bool>(&group(&properties, "Tpm"), "Usable") == Some(true)
+            && get::<String>(&properties, "SecureBoot").as_deref() == Some("on"),
+        t!(L10N, "installer-managed-startup")
+    );
+    Ok(())
+}

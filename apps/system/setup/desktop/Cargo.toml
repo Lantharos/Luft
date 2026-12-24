@@ -22,6 +22,7 @@ luft-i18n.workspace = true
 luft-installer-contract.workspace = true
 luft-joining.workspace = true
 luft-meet.workspace = true
+luft-policy.workspace = true
 luft-network.workspace = true
 luft-security-keys.workspace = true
 luft-tls = { workspace = true, features = ["ureq"] }

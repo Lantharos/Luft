@@ -21,3 +21,14 @@ pub fn join(deployment: &Deployment, enrollment: &Enrollment) -> Result<()> {
         .collect();
     deployment.relabel(&written)
 }
+
+pub fn requirements(enrollment: Option<&Enrollment>) -> luft_policy::EncryptionPolicy {
+    let mut policy = luft_policy::Policy::load().encryption;
+    if let Some(enrollment) = enrollment {
+        let joining = enrollment.decided();
+        policy.required |= joining.encryption.required;
+        policy.recovery_key_required |= joining.encryption.recovery_key_required;
+        policy.trusted_startup_required |= joining.encryption.trusted_startup_required;
+    }
+    policy
+}

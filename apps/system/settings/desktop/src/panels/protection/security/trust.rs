@@ -96,6 +96,7 @@ pub struct Disk {
     can_encrypt: bool,
     private_homes: bool,
     recovery_users: Vec<String>,
+    encryption_compliant: bool,
     tpm_unlocks: bool,
     unlock: Vec<UnlockMethod>,
     recovery_key_stored: bool,
@@ -204,6 +205,7 @@ fn disk(map: &Map) -> Disk {
         new_key_progress: get(map, "NewKeyProgress").unwrap_or_default(),
         can_encrypt: flag(map, "CanEncrypt"),
         private_homes: flag(map, "PrivateHomes"),
+        encryption_compliant: get::<bool>(map, "EncryptionCompliant").unwrap_or_default(),
         recovery_users: get::<Vec<String>>(map, "RecoveryUsers").unwrap_or_default(),
         tpm_unlocks: flag(map, "TpmUnlocks"),
         unlock: get::<Vec<String>>(map, "Unlock")

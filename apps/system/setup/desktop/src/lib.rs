@@ -26,6 +26,7 @@ struct AppState {
     appearance: Appearance,
     hardware: hardware::Hardware,
     meet: Option<Intent>,
+    encryption: luft_policy::EncryptionPolicy,
 }
 
 fn meet_intent() -> Option<Intent> {
@@ -51,6 +52,7 @@ async fn app_state(Empty {}: Empty) -> Result<AppState, String> {
         appearance: Appearance::current().await,
         hardware: hardware::detect().await,
         meet: meet_intent(),
+        encryption: luft_policy::Policy::load().encryption,
     })
 }
 

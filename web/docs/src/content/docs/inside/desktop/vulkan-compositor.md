@@ -281,6 +281,8 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | `system/settings`, `system/status` | The settings and system state every part follows, without Adler, so the guard, notices and night light stay small |
 | `system/feeds` | What the Adler parts show from those settings and that state |
 
+Roof’s `daylight` process owns the Night Light interface in a desktop session. It sets a timer for the next change in warmth or dark style and follows clock changes, time zones and wake from sleep. During a gradual change it updates the target temperature once a minute and Kestrel eases between targets.
+
 A crash report names a part as `roof-` and its name, such as `roof-shell`.
 
 The emoji picker uses the first directory in `XDG_DATA_DIRS` that contains `luft/characters.json`. It reads translated names from `luft/emoji-annotations` in the same directory. A nested session can use a separate catalog by putting its data directory first in the search path.
@@ -307,7 +309,7 @@ Kestrel checks the two exposed upper corners of each display. Entering the outer
 
 Swipe sideways with three fingers to change workspaces. In scrolling mode three fingers move through columns, and four fingers switch workspaces. With Board enabled, swipe up with four fingers to enter the board and down to leave. Swipe down from the desktop to open Task View. Middle-click a window there to close it. With reduced motion, the previews fade into place.
 
-The taskbar shows active print jobs. Open the printer icon to see the queue and control a job.
+The taskbar shows active print jobs. Open the printer icon to see the queue and control a job. `luft-settings` renews its print event subscription shortly before it expires and when the computer wakes. It keeps temporary queues alive only for printers on home networks, local printers and printers you chose.
 
 ### Notifications and devices
 

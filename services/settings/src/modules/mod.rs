@@ -3,7 +3,7 @@ mod devices;
 mod system;
 
 use crate::context::Context;
-use desktop::{a11y, night_light, xsettings};
+use desktop::{a11y, xsettings};
 use devices::{keyboard, power, printers, rfkill, sound};
 use system::security::{network_type, recovery, remote_login, signing_key, usb_protection};
 use system::{drives, housekeeping, memory, profile_locks, timezone, watchdog};
@@ -18,7 +18,6 @@ pub enum Module {
     Keyboard,
     Memory,
     NetworkType,
-    NightLight,
     Power,
     Printers,
     ProfileLocks,
@@ -34,14 +33,13 @@ pub enum Module {
 }
 
 impl Module {
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 18] = [
         Self::A11y,
         Self::Drives,
         Self::Housekeeping,
         Self::Keyboard,
         Self::Memory,
         Self::NetworkType,
-        Self::NightLight,
         Self::Power,
         Self::Printers,
         Self::ProfileLocks,
@@ -68,7 +66,6 @@ impl Module {
             Self::Keyboard => "keyboard",
             Self::Memory => "memory",
             Self::NetworkType => "network-type",
-            Self::NightLight => "night-light",
             Self::Power => "power",
             Self::Printers => "printers",
             Self::ProfileLocks => "profile-locks",
@@ -92,7 +89,6 @@ impl Module {
             Self::Keyboard => keyboard::start(context).await,
             Self::Memory => memory::start(context).await,
             Self::NetworkType => network_type::start(context).await,
-            Self::NightLight => night_light::start(context).await,
             Self::Power => power::start(context).await,
             Self::Printers => printers::start(context).await,
             Self::ProfileLocks => profile_locks::start(context).await,

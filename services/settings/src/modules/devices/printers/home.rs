@@ -1,7 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
+use futures_util::{Stream, StreamExt};
 use zbus::Connection;
-use zbus::fdo::PropertiesProxy;
+use zbus::fdo::{DBusProxy, PropertiesProxy};
 use zbus::names::InterfaceName;
 
 const FIREWALL: &str = "com.lantharos.Firewall1";
@@ -57,4 +58,22 @@ async fn home_interfaces(system: &Connection) -> zbus::Result<HashSet<String>> {
         .get(INTERFACE, "HomeInterfaces")
         .await?;
     Ok(Vec::<String>::try_from(interfaces)?.into_iter().collect())
+}
+
+pub async fn changes(system: &Connection) -> zbus::Result<impl Stream<Item = ()>> {
+    let owners = DBusProxy::new(system)
+        .await?
+        .receive_name_owner_changed_with_args(&[(0, FIREWALL)])
+        .await?;
+    let networks = PropertiesProxy::builder(system)
+        .destination(FIREWALL)
+        .path(PATH)
+        .build()
+        .await?
+        .receive_properties_changed()
+        .await?;
+    Ok(futures_util::stream::select(
+        owners.map(|_| ()),
+        networks.map(|_| ()),
+    ))
 }

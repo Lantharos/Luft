@@ -6,8 +6,9 @@ use futures_util::StreamExt;
 use luft_cups::Cups;
 use luft_cups::drivers::DeviceId;
 use luft_dbus_macros::introspect;
+use tokio::sync::Notify;
 use tokio::sync::mpsc::UnboundedSender;
-use tokio::time::interval;
+use tokio::time::{Instant, sleep_until};
 use zbus::{Connection, OwnedObjectPath, proxy};
 
 use super::home::Trusted;
@@ -102,6 +103,7 @@ struct Found {
     queue: Queue,
     id: DeviceId,
     seen: HashSet<(i32, i32)>,
+    kept: bool,
 }
 
 #[derive(Default)]
@@ -112,11 +114,16 @@ struct Seen {
 }
 
 #[derive(Default)]
-pub struct Discovered(Mutex<Seen>);
+pub struct Discovered {
+    seen: Mutex<Seen>,
+    chosen: Notify,
+}
 
 impl Discovered {
     fn seen(&self) -> std::sync::MutexGuard<'_, Seen> {
-        self.0.lock().unwrap_or_else(|poison| poison.into_inner())
+        self.seen
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
     }
 
     pub fn models(&self) -> Vec<DeviceId> {
@@ -139,6 +146,7 @@ impl Discovered {
             let mut seen = self.seen();
             seen.elsewhere.retain(|queue| queue.name != name);
             seen.chosen.insert(name.to_owned());
+            self.chosen.notify_one();
         }
         Some(created)
     }
@@ -151,10 +159,10 @@ impl Discovered {
             || self.seen().chosen.contains(&printer.queue.name)
     }
 
-    fn set(&self, found: &HashMap<String, Found>, trusted: &Trusted) {
+    fn set(&self, found: &HashMap<String, Found>) {
         let elsewhere = found
             .values()
-            .filter(|printer| !self.keeps(printer, trusted))
+            .filter(|printer| !printer.kept)
             .map(|printer| printer.queue.clone())
             .collect();
         let mut seen = self.seen();
@@ -215,6 +223,7 @@ async fn resolve(
             model: text(&record, "usb_MDL").or(product).unwrap_or_default(),
         },
         seen: HashSet::new(),
+        kept: false,
     })
 }
 
@@ -239,20 +248,24 @@ pub async fn run(
     let mut removed = browser.receive_item_remove().await?;
     browser.start().await?;
     let mut found: HashMap<String, Found> = HashMap::new();
-    let mut keep_alive = interval(KEEP_ALIVE);
+    let mut networks = super::home::changes(&system).await?;
+    let mut active = false;
+    let mut refresh = Instant::now();
     loop {
         tokio::select! {
-            _ = keep_alive.tick() => {
+            _ = sleep_until(refresh), if active => {
+                for printer in found.values().filter(|printer| printer.kept) {
+                    keep(&cups, &printer.queue).await;
+                }
+                refresh = Instant::now() + KEEP_ALIVE;
+                continue;
+            }
+            Some(()) = networks.next() => {
                 if found.is_empty() {
                     continue;
                 }
-                let trusted = Trusted::read(&system).await;
-                for printer in found.values().filter(|printer| discovered.keeps(printer, &trusted)) {
-                    keep(&cups, &printer.queue).await;
-                }
-                discovered.set(&found, &trusted);
-                let _ = changed.send(());
             }
+            _ = discovered.chosen.notified() => {}
             Some(item) = added.next() => {
                 let Ok(item) = item.args() else { continue };
                 let instance = (item.interface, item.protocol);
@@ -264,13 +277,6 @@ pub async fn run(
                 } else {
                     continue;
                 }
-                let trusted = Trusted::read(&system).await;
-                let printer = &found[&item.name];
-                if discovered.keeps(printer, &trusted) {
-                    keep(&cups, &printer.queue).await;
-                }
-                discovered.set(&found, &trusted);
-                let _ = changed.send(());
             }
             Some(item) = removed.next() => {
                 let Ok(item) = item.args() else { continue };
@@ -279,9 +285,23 @@ pub async fn run(
                 if printer.seen.is_empty() {
                     found.remove(&item.name);
                 }
-                discovered.set(&found, &Trusted::read(&system).await);
-                let _ = changed.send(());
             }
         }
+        let trusted = Trusted::read(&system).await;
+        let mut any = false;
+        for printer in found.values_mut() {
+            let kept = discovered.keeps(printer, &trusted);
+            if kept && !printer.kept {
+                keep(&cups, &printer.queue).await;
+            }
+            printer.kept = kept;
+            any |= kept;
+        }
+        if any && !active {
+            refresh = Instant::now() + KEEP_ALIVE;
+        }
+        active = any;
+        discovered.set(&found);
+        let _ = changed.send(());
     }
 }

@@ -12,7 +12,7 @@ use futures_util::StreamExt;
 use luft_cups::{Cups, LEASE_SECONDS};
 use luft_i18n::t;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
-use tokio::time::{Instant, interval, sleep};
+use tokio::time::{Instant, sleep, sleep_until};
 use zbus::message::Type;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, MatchRule, Message, MessageStream};
@@ -20,6 +20,7 @@ use zbus::{Connection, MatchRule, Message, MessageStream};
 use crate::L10N;
 use crate::context::Context;
 use crate::shared::notify::{Notification, Sound, URGENCY_NORMAL};
+use crate::shared::system::LoginProxy;
 use discovery::Discovered;
 use printing::Printing;
 
@@ -49,7 +50,7 @@ struct Printers {
     cups: Arc<Cups>,
     changed: UnboundedSender<()>,
     subscription: Option<i32>,
-    renewed_at: Option<Instant>,
+    unavailable: bool,
 }
 
 fn user() -> String {
@@ -95,31 +96,40 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
         .path("/org/cups/cupsd/Notifier")
         .build()?;
     let mut events = MessageStream::for_match_rule(rule, &context.system, None).await?;
+    let mut resumes = LoginProxy::new(&context.system)
+        .await?
+        .receive_prepare_for_sleep()
+        .await?;
     let mut printers = Printers {
         session: context.session.clone(),
         cups,
         changed,
         subscription: None,
-        renewed_at: None,
+        unavailable: false,
     };
     tokio::spawn(async move {
-        let renewal = Duration::from_secs(LEASE_SECONDS as u64 - 100);
-        let mut keep_up = interval(RETRY.min(renewal));
+        let mut renew_at = Instant::now();
         loop {
             tokio::select! {
-                _ = keep_up.tick() => printers.keep_subscribed(renewal).await,
-                Some(Ok(message)) = events.next() => printers.handle(&message).await,
+                _ = sleep_until(renew_at) => {}
+                Some(signal) = resumes.next() => {
+                    if !signal.args().is_ok_and(|args| !args.start) {
+                        continue;
+                    }
+                }
+                Some(Ok(message)) = events.next() => {
+                    printers.handle(&message).await;
+                    continue;
+                }
             }
+            renew_at = printers.keep_subscribed().await;
         }
     });
     Ok(())
 }
 
 impl Printers {
-    async fn keep_subscribed(&mut self, renewal: Duration) {
-        if self.subscription.is_some() && self.renewed_at.is_some_and(|at| at.elapsed() < renewal) {
-            return;
-        }
+    async fn keep_subscribed(&mut self) -> Instant {
         let renewed = match self.subscription {
             Some(subscription) => match self.cups.renew(subscription).await {
                 Ok(()) => Ok(subscription),
@@ -128,14 +138,20 @@ impl Printers {
             None => self.cups.subscribe().await,
         };
         match renewed {
-            Ok(subscription) => self.subscription = Some(subscription),
-            Err(error) if self.subscription.is_some() || self.renewed_at.is_none() => {
-                self.subscription = None;
-                eprintln!("Printer updates are unavailable: {error}");
+            Ok(subscription) => {
+                self.subscription = Some(subscription);
+                self.unavailable = false;
+                Instant::now() + Duration::from_secs(LEASE_SECONDS as u64 - 100)
             }
-            Err(_) => {}
+            Err(error) => {
+                self.subscription = None;
+                if !self.unavailable {
+                    eprintln!("Printer updates are unavailable: {error}");
+                    self.unavailable = true;
+                }
+                Instant::now() + RETRY
+            }
         }
-        self.renewed_at = Some(Instant::now());
     }
 
     async fn handle(&mut self, message: &Message) {

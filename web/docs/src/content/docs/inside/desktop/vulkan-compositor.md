@@ -273,6 +273,8 @@ Submenus open beside the selected row. Right Arrow opens a submenu, and Left Arr
 
 Taskbar panels open from the edge of the bar, level with the click. The wider the panel, the more of the edge it spreads across. The glass rises up to four pixels at the point of contact, within the popup surface, so the taskbar buttons stay still. Adler uses the position Kestrel gives the popup to keep the drop aligned when the panel has to slide sideways. With reduced motion the panel opens at its final size.
 
+Quick settings and the calendar share a popup when both buttons use the same anchor. Roof asks Kestrel to send presses on the parent layer through `kestrel_window_manager_v1.handle_parent_press` (version 3). Adler passes the pressed button’s name to Roof. Switching replaces the contents and redirects the resize spring from its current size and velocity. Presses outside the parent layer still dismiss the popup.
+
 When a popup or overlay closes, Adler destroys its Wayland surface and stops drawing. It keeps up to 32 MiB of Vulkan buffers for reuse. A matching panel can take those buffers once the compositor releases them. Adler paints the new contents before showing the panel. Up to 8 MiB of textures can also stay on the GPU while the app still holds the images.
 
 Roof makes a small copy of the wallpaper when it reads the desktop colours. Task View uses that copy for the workspace strip, so opening the overview never has to decode the full wallpaper.

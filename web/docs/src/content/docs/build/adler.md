@@ -106,6 +106,7 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 - `onClose` runs when the compositor dismisses it, and it stays on screen until the app removes it, so it can animate out.
 - `side` and `align` pick where it sits against the node, `gap` moves it away and `shift` slides it along.
 - `grab={false}` keeps it from taking the keyboard and pointer.
+- For a grabbed popup on a layer, give each clickable trigger a `popupTarget` name. With `onParentPress` on the popup, a primary press on the layer passes that name to the handler, or `undefined` elsewhere on the layer. Switch content or close the popup in that handler. The press does not activate the underlying button.
 - Set `onKey` on a popup to handle key presses while it has focus. Global key listeners won’t receive those events. For a submenu, place a popup inside the row that opens it and use `side="right"`.
 
 For a panel that stretches out of its anchor, put the glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of the same material stretches between the panel and its anchor, then separates as the panel opens. The drop starts at the pointer’s position along the facing edge. For a context menu, use a 1 × 1 anchor at the click and `align="start"`. The drop tapers toward that point even when the menu flips to stay on screen.

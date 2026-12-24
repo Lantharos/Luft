@@ -10,6 +10,7 @@ SyslogIdentifier=installer
 RuntimeDirectory=installer
 RuntimeDirectoryPreserve=yes
 StateDirectory=installer
+PrivateMounts=yes
 KillMode=mixed
 TimeoutStopSec=5min
 RestrictRealtime=yes

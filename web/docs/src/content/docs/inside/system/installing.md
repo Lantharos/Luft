@@ -7,6 +7,8 @@ sidebar:
 
 Installing involves three parts: [Install Luft](/start/usb-stick/#install-luft), the app in `apps/system/setup`; `installer`, the service behind it on `com.lantharos.Installer1`; and Kestrel's setup mode, which runs both before anyone has an account. The same app runs from the USB stick and from [Meet Luft](/inside/system/meet-luft/)'s partitions.
 
+The installer mounts the target system and its encrypted home in a private mount namespace. Other services can start during installation without inheriting those mounts or keeping the home open after setup.
+
 ## What gets installed
 
 `/usr/lib/installer/install.toml` says which images the installer may put on a drive:

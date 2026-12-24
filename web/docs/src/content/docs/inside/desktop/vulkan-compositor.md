@@ -33,6 +33,22 @@ Roof builds against Adler checked out beside it:
 PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 ```
 
+## Measuring frames
+
+Set `KESTREL_PROFILE` to a new file before starting Kestrel. A clean exit writes a JSON report with timings by output and refresh rate, counts of GPU submissions and direct scanout frames, and peak memory allocated through Vulkan by the compositor. The report excludes memory other programs allocate.
+
+To run a 180-frame workload in the Kestrel checkout on a computer with a supported GPU, use a private session bus and a virtual display.
+
+```sh
+cargo build --release --locked -p kestrel --bin kestrel --example frames
+report="$(mktemp -d)/frames.json"
+KESTREL_PROFILE="$report" dbus-run-session -- target/release/kestrel \
+  --headless --virtual-monitor 1280x800 -- "$PWD/target/release/examples/frames"
+python3 tools/budget.py "$report" --gpu-mib 64 --min-frames 180 --max-submissions 190
+```
+
+The check compares the 95th percentile with each display’s refresh period. It allows one period for dispatch, two from dispatch to frame callback and three from input to frame callback. The last measurement starts when Kestrel receives input and ends at the callback, before accounting for the panel’s response time. For an interactive run, use `--require-input` to fail if input samples are missing. Choose memory and submission limits for the workload and resolution.
+
 ## Displays and input
 
 Kestrel keeps up to eight separate changed areas per output and remembers eight frames of changes. When a buffer comes back, Kestrel repaints the changes since that buffer last appeared. It includes the space needed to sample glass and effects. If every buffer is busy, a release wakes the output while input and the other screens keep running.
@@ -52,7 +68,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - Kestrel and Adler prefer hardware rendering on the display’s GPU. When Venus omits the DRM device identity, they match the display to the guest’s virtio GPU only if there is one such GPU and one matching render node. When Venus shares buffers with Virgl, Kestrel offers EGL clients only the formats both can share. This lets clients keep ten-bit colour by choosing a supported channel order.
 - Kestrel draws directly into a display buffer when its layout supports rendering. If the display can only show a layout the GPU can copy into, Kestrel keeps a render image for that display and copies the changed region on the GPU.
 - Only what changed is drawn, and each display shows its next frame on its own refresh.
-- A fullscreen window whose buffer the display can show as it is goes straight to the screen. Other windows that nothing covers go on overlay planes when a test commit accepts them. While they qualify, their dmabuf feedback offers the plane's formats.
+- A fullscreen window can go straight to the screen when its buffer is opaque across the display and needs no compositing effects. Other windows that nothing covers go on overlay planes when a test commit accepts them. While they qualify, their dmabuf feedback offers the plane's formats.
 - The pointer is drawn on the cursor plane, in the `cursor-theme` and `cursor-size` from `org.gnome.desktop.interface` or from the app's own cursor surface, picked for each display's scale. It follows those keys as soon as they change. It goes into the picture when there's no cursor plane, the cursor doesn't fit, or it's enlarged.
 - Shaking the pointer enlarges it for a moment while `shake-to-find-pointer` in `com.lantharos.luft` is on, and so does tapping Left Ctrl while `locate-pointer` is on. It eases up over 200 ms to 4× its size, at most 128 pixels and at least 1.5×, holds for 600 ms after the last shake or tap and eases back over 400 ms, without easing when animations are off. App cursors grow with it.
 - Each display's colour profile from colord applies as soon as it's picked, through the display's gamma ramp. Night light warms the white point on top of it, through the gamma ramp, the colour matrix when there's no profile, or a shader when the display has neither, in which case the pointer goes into the picture.

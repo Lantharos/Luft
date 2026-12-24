@@ -41,7 +41,7 @@ At shutdown, registered apps get a second to answer and then 5 seconds to close.
 
 Apps end with the session that started them, even when the user manager outlives it because of an SSH login, lingering or another session. Every `app-*.scope` and `app-*.service` is part of `graphical-session.target` and ordered after it, and stopping `luft-session.target` or `luft-setup.target` also stops `graphical-session.target` in the same step. So when you sign out, or Kestrel gives up after crashing, apps are asked to close first while the display is still there, get 10 seconds before they're killed, and Kestrel stops after them. Sabine’s shared runtime and its socket follow the same session. Signing out stops them before the Wayland display goes away. The next sign-in starts a fresh runtime when the first app needs it.
 
-The search index stores filenames together by folder. A search holds a snapshot that shares those names with the index, so refreshing one folder leaves in-progress queries with a consistent view. The shell keeps only the latest pending query and waits 120 ms before searching inside files.
+`luft-search` watches folders for changes and groups nearby events into one update. It rebuilds only the affected batches of filenames. Searches already in progress keep their previous snapshot. Folders without a watch get periodic scans, less often on battery power. The shell keeps only the latest pending query and waits 120 ms before searching inside files.
 
 `luft-search` reads text only from regular files, never through links, and can write only to its own cache. The words shown around a match come from the index, so searching never opens your files.
 
@@ -139,6 +139,8 @@ While an app records a window, the taskbar shows that the screen is shared, its 
 
 
 ## On-screen keyboard layouts
+
+The desktop keyboard registers as an input method at sign-in. On computers without a touchscreen it waits for touch input or for someone to enable the keyboard in Settings before loading the interface and starting the GPU renderer. Connecting a touchscreen also starts it.
 
 Roof builds the on-screen keyboard and Monument with the same layouts from `crates/desktop/keyboard/layouts`, one JSON file per XKB layout, named `layout.json` or `layout+variant.json`. A layout the folder lacks falls back to its base layout and then to `us`. Terminals use the `-extended` files, and fields that ask for digits, numbers, phone numbers, email addresses or URLs use `digits`, `number`, `phone`, `email` and `url`. The files started from the Android keyboards in Unicode CLDR 43, the last release that published them, and are edited by hand.
 

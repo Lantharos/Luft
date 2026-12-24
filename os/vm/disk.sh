@@ -66,7 +66,7 @@ COMMANDS
 rm -rf "$vm/disk.qcow2" "$vm"/vars.* "$vm/tpm" "$vm/second.qcow2"
 qemu-img create -q -f qcow2 "$vm/disk.qcow2" "${DISK_SIZE:-48G}"
 DISK="$work/helper.img" DRIVES="$vm/disk.qcow2 $work/source.img:ro" KERNEL="$work/vmlinuz" INITRD="$work/initramfs.img" \
-  APPEND="root=LABEL=luft-helper rw selinux=0 console=ttyS0 systemd.unit=multi-user.target" \
+  APPEND="root=LABEL=luft-helper rw selinux=1 enforcing=0 console=ttyS0 systemd.unit=multi-user.target" \
   TPM=0 NETWORK=0 HEADLESS=1 MEMORY=6144 SERIAL="$vm/install.log" TIMEOUT=1800 LUFT_VM="$vm" "$os/vm/qemu.sh" -no-reboot
 rm -rf "$work"
 grep -a 'luft-vm-install:' "$vm/install.log"

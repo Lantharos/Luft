@@ -168,7 +168,7 @@ class Check:
 
     def open_settings(self):
         self.output(f"systemd-run --user --machine={USER}@ --unit={SETTINGS} --setenv=SABINE_TRACE=1 settings")
-        painted = f"journalctl -b --no-pager -o cat _SYSTEMD_USER_UNIT={SETTINGS}.service | grep -q browser.first_paint"
+        painted = f"journalctl -b --no-pager -o cat _SYSTEMD_USER_UNIT={SETTINGS}.service | grep -q ' first_paint$'"
         self.wait("Settings shows its first frame", lambda: self.succeeds(painted), 120)
         self.wake()
         self.screenshot("settings")

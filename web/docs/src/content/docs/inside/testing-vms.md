@@ -97,7 +97,9 @@ Checks of single parts live in a `vm` folder next to their code and share `os/vm
 
 A drive started directly with the image's kernel has SELinux off, since its files carry no labels; `relabel_root_drive` labels it once, after which `SELINUX="selinux=1 enforcing=1"` starts it enforcing, so a check fails on anything SELinux denies. The Shelter, firewall and remote login checks take `LUFT_VM_CHECK_IMAGE=IMAGE` to check a built image as it is, without this checkout's programs on top, as the nightly does.
 
-Luft opens a text console only with Developer tools on. `disk.sh` enables Developer tools on the VM drive it creates so the automated checks can sign in over the serial console. The installer check uses its own check image. A service reports over the serial console that the system started through SushiBoot and that setup stayed on screen.
+`disk.sh` runs the temporary installer with SELinux in permissive mode so it can label files as it creates them. The installed system boots with SELinux enforcing. Luft opens a text console only with Developer tools on, so the script enables them on the VM drive for automated sign-in over the serial console.
+
+The installer check uses its own check image. A service reports over the serial console that the system started through SushiBoot and that setup stayed on screen.
 
 For startup, `qemu.sh` also takes:
 

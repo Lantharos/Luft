@@ -7,7 +7,6 @@ use zbus::fdo::{DBusProxy, PropertiesProxy};
 use zbus::names::InterfaceName;
 
 use crate::app::App;
-use crate::config::Visibility;
 
 const FIREWALL: &str = "com.lantharos.Firewall1";
 const FIREWALL_PATH: &str = "/com/lantharos/Firewall1";
@@ -29,8 +28,7 @@ pub async fn run(app: Arc<App>, system: Connection) {
     let Ok(mut networks) = firewall.receive_properties_changed().await else {
         return;
     };
-    let mut changes = app.config.subscribe();
-    let mut decided = app.decided.subscribe();
+    let mut sharing = app.sharing.subscribe();
     let mut told = None;
     loop {
         let home = home_interfaces(&firewall).await.unwrap_or_default();
@@ -40,7 +38,7 @@ pub async fn run(app: Arc<App>, system: Connection) {
                 true
             }
         });
-        let open = app.visibility() != Visibility::NoOne;
+        let open = sharing.borrow_and_update().receiving();
         if told != Some(open) {
             match tell(&system, open).await {
                 Ok(()) => told = Some(open),
@@ -48,8 +46,7 @@ pub async fn run(app: Arc<App>, system: Connection) {
             }
         }
         tokio::select! {
-            changed = changes.changed() => if changed.is_err() { return },
-            changed = decided.changed() => if changed.is_err() { return },
+            _ = sharing.wait_for(|state| state.receiving() != open) => {},
             restarted = restarts.next() => match restarted {
                 Some(_) => told = None,
                 None => return,

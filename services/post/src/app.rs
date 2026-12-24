@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use tokio::sync::{Notify, watch};
@@ -15,15 +15,45 @@ use crate::localsend::tls::Identity;
 pub struct App {
     pub identity: Identity,
     pub computer_name: String,
-    pub config: watch::Sender<Config>,
-    pub decided: watch::Sender<Option<Visibility>>,
+    pub sharing: watch::Sender<Sharing>,
     pub home_interfaces: watch::Sender<HashSet<String>>,
     pub devices: Devices,
     pub link: Link,
     pub inbox: Inbox,
     pub outbox: Outbox,
     pub scans: Notify,
-    pairing: Mutex<Option<Pairing>>,
+}
+
+#[derive(Default)]
+pub struct Sharing {
+    pub config: Config,
+    policy: Option<Visibility>,
+    pairing: Option<Pairing>,
+}
+
+impl Sharing {
+    pub fn visibility(&self) -> Visibility {
+        self.policy.unwrap_or(self.config.visibility)
+    }
+
+    pub fn receiving(&self) -> bool {
+        self.visibility() != Visibility::NoOne
+    }
+
+    fn pin(&self) -> Option<&str> {
+        self.pairing
+            .as_ref()
+            .filter(|pairing| Instant::now() < pairing.until)
+            .map(|pairing| pairing.pin.as_str())
+    }
+
+    pub fn announces(&self) -> bool {
+        match self.visibility() {
+            Visibility::NoOne => false,
+            Visibility::YourDevices => self.pin().is_some(),
+            Visibility::Everyone => true,
+        }
+    }
 }
 
 const PAIRING_LASTS: Duration = Duration::from_secs(300);
@@ -34,44 +64,40 @@ struct Pairing {
 }
 
 impl App {
-    pub fn new(identity: Identity, computer_name: String, link: Link) -> Arc<Self> {
+    pub fn new(
+        identity: Identity,
+        computer_name: String,
+        link: Link,
+        policy: Option<Visibility>,
+    ) -> Arc<Self> {
         Arc::new(Self {
             identity,
             computer_name,
-            config: watch::Sender::new(Config::default()),
-            decided: watch::Sender::new(
-                luft_policy::Policy::load()
-                    .nearby_sharing
-                    .visible_to
-                    .map(Visibility::from),
-            ),
+            sharing: watch::Sender::new(Sharing {
+                policy,
+                ..Sharing::default()
+            }),
             home_interfaces: watch::Sender::default(),
             devices: Devices::new(),
             link,
             inbox: Inbox::default(),
             outbox: Outbox::default(),
             scans: Notify::new(),
-            pairing: Mutex::default(),
         })
     }
 
     pub fn configure(&self, config: Config) {
         let alias = config.alias(&self.computer_name);
-        let renamed = alias != self.config.borrow().alias(&self.computer_name);
-        let visible = self.visibility();
         self.link.send(Event::Ready {
             alias,
             folder: config.folder(),
         });
-        self.config.send_replace(config);
-        if renamed || visible != self.visibility() {
-            self.scans.notify_one();
-        }
+        self.sharing.send_modify(|state| state.config = config);
     }
 
     pub fn info(&self) -> Info {
         Info {
-            alias: self.config.borrow().alias(&self.computer_name),
+            alias: self.sharing.borrow().config.alias(&self.computer_name),
             version: VERSION.into(),
             device_model: Some("Luft".into()),
             device_type: Some("desktop".into()),
@@ -89,57 +115,41 @@ impl App {
         }
     }
 
-    /// Who can find this computer: what the policy decides, or else what the person chose.
-    pub fn visibility(&self) -> Visibility {
-        self.decided
-            .borrow()
-            .unwrap_or(self.config.borrow().visibility)
-    }
-
-    pub fn decide(&self, decided: Option<Visibility>) {
-        let visible = self.visibility();
-        self.decided.send_replace(decided);
-        if visible != self.visibility() {
-            self.scans.notify_one();
-        }
+    pub fn decide(&self, policy: Option<Visibility>) {
+        self.sharing.send_if_modified(|state| {
+            let changed = state.policy != policy;
+            state.policy = policy;
+            changed
+        });
     }
 
     pub fn trusts(&self, fingerprint: &str) -> bool {
-        self.config.borrow().trusts(fingerprint)
+        self.sharing.borrow().config.trusts(fingerprint)
     }
 
     pub fn start_pairing(&self, pin: String) {
-        *self.pairing.lock().unwrap() = Some(Pairing {
-            pin,
-            until: Instant::now() + PAIRING_LASTS,
+        self.sharing.send_modify(|state| {
+            state.pairing = Some(Pairing {
+                pin,
+                until: Instant::now() + PAIRING_LASTS,
+            })
         });
     }
 
     pub fn stop_pairing(&self) {
-        self.pairing.lock().unwrap().take();
+        self.sharing
+            .send_if_modified(|state| state.pairing.take().is_some());
     }
 
     pub fn pairing_pin(&self) -> Option<String> {
-        self.pairing
-            .lock()
-            .unwrap()
-            .as_ref()
-            .filter(|pairing| Instant::now() < pairing.until)
-            .map(|pairing| pairing.pin.clone())
-    }
-
-    pub fn announces_to_everyone(&self) -> bool {
-        match self.visibility() {
-            Visibility::NoOne => false,
-            Visibility::YourDevices => self.pairing_pin().is_some(),
-            Visibility::Everyone => true,
-        }
+        self.sharing.borrow().pin().map(str::to_owned)
     }
 
     pub fn admits(&self, fingerprint: Option<&str>) -> bool {
-        self.announces_to_everyone()
-            || (self.visibility() == Visibility::YourDevices
-                && fingerprint.is_some_and(|fingerprint| self.trusts(fingerprint)))
+        let sharing = self.sharing.borrow();
+        sharing.announces()
+            || (sharing.visibility() == Visibility::YourDevices
+                && fingerprint.is_some_and(|fingerprint| sharing.config.trusts(fingerprint)))
     }
 }
 

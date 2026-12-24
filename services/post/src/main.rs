@@ -46,11 +46,17 @@ fn main() -> ExitCode {
     }
 }
 
-async fn run(identity: Identity) -> zbus::Result<()> {
+async fn run(identity: Identity) -> Result<(), Box<dyn std::error::Error>> {
+    let mut policy = luft_policy::Follow::start()?;
     let system = zbus::Connection::system().await.ok();
     let (link, events) = Link::new();
-    let app = App::new(identity, config::computer_name(system.as_ref()).await, link);
-    let mut configured = app.config.subscribe();
+    let app = App::new(
+        identity,
+        config::computer_name(system.as_ref()).await,
+        link,
+        policy.current().nearby_sharing.visible_to.map(Into::into),
+    );
+    let mut configured = app.sharing.subscribe();
     let session = zbus::Connection::session().await?;
     session
         .object_server()
@@ -62,23 +68,18 @@ async fn run(identity: Identity) -> zbus::Result<()> {
         return Ok(());
     }
     tokio::spawn(localsend::server::run(app.clone()));
-    tokio::spawn(localsend::discovery::run(app.clone()));
     tokio::spawn(show_devices(app.clone()));
-    tokio::spawn(follow_policy(app.clone()));
     if let Some(system) = system {
-        tokio::spawn(firewall::run(app, system));
+        tokio::spawn(firewall::run(app.clone(), system));
     }
-    std::future::pending().await
+    tokio::select! {
+        result = localsend::discovery::run(&app) => result?,
+        result = follow_policy(&app, &mut policy) => result?,
+    }
+    Ok(())
 }
 
-async fn follow_policy(app: Arc<App>) {
-    if let Err(error) = follow(&app).await {
-        eprintln!("luft-post: stopped following the policy: {error}");
-    }
-}
-
-async fn follow(app: &App) -> std::io::Result<()> {
-    let mut policy = luft_policy::Follow::start()?;
+async fn follow_policy(app: &App, policy: &mut luft_policy::Follow) -> std::io::Result<()> {
     loop {
         let decided = policy.changed().await?.nearby_sharing.visible_to;
         app.decide(decided.map(Into::into));

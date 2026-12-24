@@ -210,7 +210,7 @@ fn accept(
             fingerprint: None,
         },
         sender_fingerprint: (info.protocol == Scheme::Https).then_some(from.id),
-        folder: app.config.borrow().folder(),
+        folder: app.sharing.borrow().config.folder(),
         files: Mutex::new(entries),
         stop: watch::Sender::new(false),
         saved: Mutex::default(),

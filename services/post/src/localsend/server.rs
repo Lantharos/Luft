@@ -15,12 +15,11 @@ use hyper_util::rt::{TokioIo, TokioTimer};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use tokio::net::TcpListener;
-use tokio::sync::{Semaphore, watch};
+use tokio::sync::Semaphore;
 use tokio::time::{sleep, timeout};
 use tokio_rustls::TlsAcceptor;
 
-use crate::app::App;
-use crate::config::{Config, Visibility};
+use crate::app::{App, Sharing};
 use crate::events::Event;
 use crate::localsend::discovery::Device;
 use crate::localsend::protocol::{API, PORT, Presence};
@@ -44,13 +43,13 @@ pub struct Caller {
 pub async fn run(app: Arc<App>) {
     let config = tls::server_config(&app.identity).expect("this computer's certificate works");
     let acceptor = TlsAcceptor::from(config);
-    let mut changes = app.config.subscribe();
+    let mut sharing = app.sharing.subscribe();
     let mut reported = None;
     loop {
-        if app.visibility() == Visibility::NoOne {
+        if !sharing.borrow().receiving() {
             reported = None;
             app.link.send(Event::Listening { listening: true });
-            if changes.changed().await.is_err() {
+            if sharing.wait_for(Sharing::receiving).await.is_err() {
                 return;
             }
             continue;
@@ -61,7 +60,7 @@ pub async fn run(app: Arc<App>) {
                 app.link.send(Event::Listening { listening: true });
                 tokio::select! {
                     () = accept(&app, &acceptor, listener) => {}
-                    () = closed(&app, &mut changes) => {}
+                    _ = sharing.wait_for(|state| !state.receiving()) => {}
                 }
             }
             Err(error) => {
@@ -70,20 +69,11 @@ pub async fn run(app: Arc<App>) {
                 }
                 tokio::select! {
                     () = sleep(RETRY_AFTER) => {}
-                    _ = changes.changed() => {}
+                    _ = sharing.wait_for(|state| !state.receiving()) => {}
                 }
             }
         }
     }
-}
-
-async fn closed(app: &App, changes: &mut watch::Receiver<Config>) {
-    while changes.changed().await.is_ok() {
-        if app.visibility() == Visibility::NoOne {
-            return;
-        }
-    }
-    std::future::pending().await
 }
 
 async fn accept(app: &Arc<App>, acceptor: &TlsAcceptor, listener: TcpListener) {

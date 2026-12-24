@@ -191,13 +191,12 @@ impl Post {
         #[zbus(connection)] bus: &Connection,
     ) -> fdo::Result<String> {
         refuse_sandboxed(bus, &header).await?;
-        if self.app.visibility() == Visibility::NoOne {
+        if !self.app.sharing.borrow().receiving() {
             return Err(fdo::Error::Failed("No one can find this computer".into()));
         }
         let pin = new_pin();
         self.app.inbox.forget_attempts();
         self.app.start_pairing(pin.clone());
-        self.app.scans.notify_one();
         Ok(pin)
     }
 

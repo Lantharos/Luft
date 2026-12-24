@@ -49,7 +49,7 @@ On the session bus, `OpenWindows` uses `com.lantharos.Kestrel`. `Share`, `Sounds
 
 ## Post
 
-`luft-post` speaks LocalSend's protocol for [Post](/desktop/post/). D-Bus starts it as `com.lantharos.Luft.Post` the first time Kestrel calls it. `/com/lantharos/Luft/Post` has the devices nearby, whether it's looking, its name and the folder files go to as properties, and methods to send files or text, answer offers and PINs, cancel, and pair. Kestrel calls `Configure` with what people chose in `com.lantharos.luft.post` whenever that changes and whenever `luft-post` starts again, and Settings calls `StartPairing` and `StopPairing`. The rest of `luft-post` knows nothing of LocalSend, whose parts live in `src/localsend`, so another protocol could sit beside it. [Network](/inside/security/network/) covers who it answers.
+`luft-post` speaks LocalSend's protocol for [Post](/desktop/post/). D-Bus starts it as `com.lantharos.Luft.Post` the first time Roof calls it. `/com/lantharos/Luft/Post` has the devices nearby, whether it's looking, its name and the folder files go to as properties, and methods to send files or text, answer offers and PINs, cancel, and pair. Roof calls `Scan` while the Send sheet is open. It calls `Configure` with what people chose in `com.lantharos.luft.post` whenever that changes and whenever `luft-post` starts again, and Settings calls `StartPairing` and `StopPairing`. The rest of `luft-post` knows nothing of LocalSend, whose parts live in `src/localsend`, so another protocol could sit beside it. [Network](/inside/security/network/) covers who it answers.
 
 ## Printing
 

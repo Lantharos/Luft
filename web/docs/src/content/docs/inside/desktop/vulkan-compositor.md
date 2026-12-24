@@ -47,7 +47,7 @@ KESTREL_PROFILE="$report" dbus-run-session -- target/release/kestrel \
 python3 tools/budget.py "$report" --gpu-mib 64 --min-frames 180 --max-submissions 190
 ```
 
-The check compares the 95th percentile with each display’s refresh period. It allows one period for dispatch, two from dispatch to frame callback and three from input to frame callback. The last measurement starts when Kestrel receives input and ends at the callback, before accounting for the panel’s response time. For an interactive run, use `--require-input` to fail if input samples are missing. Choose memory and submission limits for the workload and resolution.
+The check compares the 95th percentile with each display’s refresh period. It allows one period for dispatch, two from dispatch to frame callback and three from input to frame callback. Input timing starts with the first event while the display needs a frame. It includes time spent waiting for a render target and ends at the frame callback. It excludes application processing and the panel’s response time. For an interactive run, use `--require-input` to fail if input samples are missing. Choose memory and submission limits for the workload and resolution.
 
 ## Displays and input
 

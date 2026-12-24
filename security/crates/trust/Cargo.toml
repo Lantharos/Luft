@@ -26,7 +26,7 @@ luft-meet.workspace = true
 luft-recovery-key.workspace = true
 luft-sign-in-wire.workspace = true
 luft-variant.workspace = true
-rustix = { workspace = true, features = ["fs", "mount", "process", "stdio", "termios"] }
+rustix = { workspace = true, features = ["event", "fs", "mount", "process", "stdio", "termios"] }
 tempfile.workspace = true
 serde.workspace = true
 serde_json.workspace = true

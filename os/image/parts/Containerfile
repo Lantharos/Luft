@@ -165,6 +165,8 @@ ENV PATH=/usr/lib/llvm-19/bin:/usr/sbin:/usr/bin:/sbin:/bin
 COPY os/image/parts/vgpu3d /src/os/image/parts/vgpu3d
 COPY os/image/parts/stages/vgpu3d.sh /src/os/image/parts/stages/vgpu3d.sh
 RUN /src/os/image/parts/stages/vgpu3d.sh /stage
+RUN cd /stage/usr/share/luft-machines/windows && \
+    python3 -m zipfile -c graphics.zip graphics/* && rm -r graphics
 
 FROM scratch AS vgpu3d
 COPY --from=vgpu3d-build /stage /stage

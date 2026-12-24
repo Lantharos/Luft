@@ -15,7 +15,7 @@ if ($Memory) {
 
 bcdedit.exe /set testsigning on | Out-Null
 New-Item -ItemType Directory -Force $driver | Out-Null
-Copy-Item (Join-Path $PSScriptRoot 'graphics\*') $driver -Force
+Expand-Archive -LiteralPath (Join-Path $PSScriptRoot 'graphics.zip') -DestinationPath $driver -Force
 Copy-Item $PSCommandPath $driver -Force
 Get-ChildItem $driver | ForEach-Object { $_.IsReadOnly = $false }
 

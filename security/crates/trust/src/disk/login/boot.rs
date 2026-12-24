@@ -1,6 +1,6 @@
 use std::ffi::CString;
 use std::fs;
-use std::os::unix::fs::MetadataExt;
+use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
@@ -297,7 +297,9 @@ pub fn protect() -> Result<()> {
         "mode=0755,size=64k",
     )?;
     for sub in USRLOCAL_SUBDIRS {
-        fs::create_dir(usrlocal.join(sub))?;
+        let path = usrlocal.join(sub);
+        fs::create_dir(&path)?;
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o755))?;
     }
     mount_remount(
         &usrlocal,
@@ -305,6 +307,8 @@ pub fn protect() -> Result<()> {
         "",
     )
     .context("Could not lock /var/usrlocal read-only")?;
+    fs::create_dir_all("/run/tmpfiles.d")?;
+    symlink("/dev/null", "/run/tmpfiles.d/luft-usr-local.conf")?;
     fs::create_dir_all("/run/systemd/coredump.conf.d")?;
     fs::write(
         "/run/systemd/coredump.conf.d/90-luft.conf",

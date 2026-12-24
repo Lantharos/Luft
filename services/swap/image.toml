@@ -4,7 +4,7 @@ part = "services"
 "/usr/libexec/" = ["luft-swap"]
 
 [files]
-"/usr/lib/systemd/system/" = ["data/luft-swap.service"]
+"/usr/lib/systemd/system/" = ["data/luft-swap.service", "data/luft-swap-prepare.service"]
 "/usr/share/selinux/packages/luft/" = ["data/luft-swap.cil"]
 
 [enable]

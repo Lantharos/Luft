@@ -1,12 +1,15 @@
 use std::ffi::CStr;
 use std::fs::{self, DirBuilder, Permissions};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt, chown};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Result, ensure};
 
+use rustix::fs::{AtFlags, CWD, StatxAttributes, StatxFlags, statx};
+use rustix::mount::mount_bind;
+
 use super::home;
-use crate::system::host::{blocks, command::Tool};
+use crate::system::host::command::Tool;
 
 const STATE: &str = "/var/lib/luft/system-packages";
 const CACHE: &str = "/var/cache/luft/system-packages";
@@ -106,7 +109,18 @@ fn source(target: &str) -> std::path::PathBuf {
 }
 
 fn attached(target: &str) -> Result<bool> {
-    if blocks::mount_at(target).is_none() {
+    let stat = statx(
+        CWD,
+        target,
+        AtFlags::SYMLINK_NOFOLLOW | AtFlags::NO_AUTOMOUNT,
+        StatxFlags::empty(),
+    )?;
+    ensure!(
+        stat.stx_attributes_mask
+            .contains(StatxAttributes::MOUNT_ROOT),
+        "Cannot identify mount points"
+    );
+    if !stat.stx_attributes.contains(StatxAttributes::MOUNT_ROOT) {
         return Ok(false);
     }
     let src = source(target).metadata()?;
@@ -139,15 +153,17 @@ fn check_empty(path: &Path, spec: &Mount) -> Result<()> {
     Ok(())
 }
 
-fn prepare_storage(spec: &Mount, newly_mounted: bool) -> Result<()> {
+fn prepare_children(spec: &Mount, newly_mounted: bool, labels: &mut Vec<PathBuf>) -> Result<()> {
     let expected_gid = spec.group.and_then(group_gid);
-    let mut needs_labels = newly_mounted;
     let root = Path::new(spec.target);
     for &(child, mode) in spec.children {
         let path = root.join(child);
         match path.symlink_metadata() {
             Ok(info) => {
                 ensure!(info.is_dir(), "Expected a directory at {}", path.display());
+                if newly_mounted {
+                    labels.push(path);
+                }
                 continue;
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => (),
@@ -158,29 +174,38 @@ fn prepare_storage(spec: &Mount, newly_mounted: bool) -> Result<()> {
             chown(&path, None, Some(gid))?;
         }
         fs::set_permissions(&path, Permissions::from_mode(mode))?;
-        needs_labels = true;
-    }
-    if needs_labels {
-        super::relabel(
-            spec.target,
-            spec.children.iter().map(|(child, _)| root.join(child)),
-        )?;
+        labels.push(path);
     }
     Ok(())
 }
 
-fn attach(spec: &Mount) -> Result<bool> {
+fn attach(spec: &Mount, mounted: &mut Vec<&'static str>, labels: &mut Vec<PathBuf>) -> Result<()> {
     let path = Path::new(spec.target);
     let source = source(spec.target);
     folder(&source, spec, true)?;
     folder(path, spec, false)?;
-    if attached(spec.target)? {
-        prepare_storage(spec, false)?;
-        return Ok(false);
+    let newly_mounted = !attached(spec.target)?;
+    if newly_mounted {
+        check_empty(path, spec)?;
+        mount_bind(&source, path)?;
+        mounted.push(spec.target);
+        labels.push(path.to_owned());
     }
-    check_empty(path, spec)?;
-    super::bind(&source, spec.target, || prepare_storage(spec, true))?;
-    Ok(true)
+    prepare_children(spec, newly_mounted, labels)
+}
+
+fn attach_all<'a>(mut mounts: impl Iterator<Item = &'a Mount>) -> Result<()> {
+    let mut mounted = Vec::new();
+    let mut labels = Vec::new();
+    let result = mounts
+        .try_for_each(|spec| attach(spec, &mut mounted, &mut labels))
+        .and_then(|()| super::relabel(&labels));
+    if result.is_err() {
+        for target in mounted.into_iter().rev() {
+            super::unbind(target)?;
+        }
+    }
+    result
 }
 
 pub(super) fn check_fingerprints() -> Result<()> {
@@ -189,8 +214,7 @@ pub(super) fn check_fingerprints() -> Result<()> {
 }
 
 pub(super) fn attach_fingerprints() -> Result<()> {
-    attach(&dir("/var/lib/fprint", 0o700))?;
-    Ok(())
+    attach_all(std::iter::once(&dir("/var/lib/fprint", 0o700)))
 }
 
 const PRIVATE: &[Mount] = &[
@@ -234,21 +258,8 @@ fn systemd() -> bool {
 }
 
 pub(super) fn attach_storage() -> Result<()> {
-    let mut mounted = Vec::new();
     let diagnostics = if systemd() { DIAGNOSTICS } else { &[] };
-    for spec in PRIVATE.iter().chain(diagnostics) {
-        match attach(spec) {
-            Ok(true) => mounted.push(spec.target),
-            Ok(false) => (),
-            Err(error) => {
-                for path in mounted.into_iter().rev() {
-                    Tool::new("umount").arg(path).status()?;
-                }
-                return Err(error);
-            }
-        }
-    }
-    Ok(())
+    attach_all(PRIVATE.iter().chain(diagnostics))
 }
 
 pub(super) fn activate() -> Result<()> {

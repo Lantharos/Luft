@@ -1,0 +1,27 @@
+[Unit]
+Description=Prepare Luft swap
+DefaultDependencies=no
+RequiresMountsFor=/var
+After=local-fs.target
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=@libexecdir@/luft-swap prepare
+RemainAfterExit=yes
+Restart=on-failure
+RestartMode=direct
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @swap init_module finit_module
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_MODULE CAP_DAC_OVERRIDE CAP_FOWNER
+IPAddressDeny=any

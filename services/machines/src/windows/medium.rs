@@ -44,7 +44,7 @@ pub struct Medium<'a> {
     pub virtio: &'a Path,
     pub ivshmem: &'a Path,
     pub guest: &'a Path,
-    /// The 3D graphics driver's folder, for machines with accelerated graphics.
+    /// The 3D graphics driver's archive, for machines with accelerated graphics.
     pub graphics: Option<&'a Path>,
 }
 
@@ -103,15 +103,10 @@ fn build_blocking(target: &Path, medium: &Medium) -> Result<()> {
         tree.insert(to, found.clone())?;
     }
     if let Some(graphics) = medium.graphics {
-        tree.insert("luft/graphics", Node::dir())?;
-        for entry in std::fs::read_dir(graphics)? {
-            let path = entry?.path();
-            let name = path.file_name().unwrap_or_default().to_string_lossy();
-            tree.insert(
-                format!("luft/graphics/{name}"),
-                Node::file(hadris_fs::host::file(&path)?),
-            )?;
-        }
+        tree.insert(
+            "luft/graphics.zip",
+            Node::file(hadris_fs::host::file(graphics)?),
+        )?;
         tree.insert(
             "luft/graphics.ps1",
             Node::file(Content::bytes(GRAPHICS_SETUP.replace('\n', "\r\n"))),

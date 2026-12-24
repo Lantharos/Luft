@@ -6,7 +6,7 @@ The files live in `/var/swap`, a btrfs subvolume of its own so they never end up
 
 | File in `data` | Goes to |
 | --- | --- |
-| `luft-swap.service` | `/usr/lib/systemd/system/` |
+| `luft-swap-prepare.service` and `luft-swap.service` | `/usr/lib/systemd/system/` |
 | `luft-swap.cil` | `/usr/share/selinux/packages/luft/` |
 
 `cargo test` here covers when swap grows and shrinks, which drives count as encrypted and the swap header. [Memory](https://docs.luft.computer/inside/system/memory/) explains the design, and `vm/run.sh` checks zram on a drive without encryption and on the live USB, then runs `os/vm/check.py memory` on an encrypted install under real memory pressure.

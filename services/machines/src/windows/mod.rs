@@ -29,7 +29,7 @@ use medium::Medium;
 /// The install disc, kept in the machine's folder until Windows installed.
 pub const MEDIUM: &str = "install.iso";
 const GUEST: &str = "luft-machines/windows/luft-guest-windows.exe";
-const GRAPHICS: &str = "luft-machines/windows/graphics";
+const GRAPHICS: &str = "luft-machines/windows/graphics.zip";
 const PRESS_FOR: Duration = Duration::from_secs(15);
 const PRESS_EVERY: Duration = Duration::from_millis(500);
 

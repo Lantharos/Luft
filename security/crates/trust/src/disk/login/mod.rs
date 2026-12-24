@@ -26,6 +26,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 use luft_meet::resize::{ROOT_TYPE, STATE_TYPE};
 use luft_sign_in_wire::{self as wire, Session};
+use rustix::mount::{UnmountFlags, mount_bind, unmount};
 use serde::{Deserialize, Serialize};
 
 use super::{home, layout, unlock::startup};
@@ -55,25 +56,13 @@ fn private_dir(path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn bind(source: &Path, target: &str, prepare: impl FnOnce() -> Result<()>) -> Result<()> {
-    Tool::new("mount")
-        .arg("--bind")
-        .arg(source)
-        .arg(target)
-        .status()?;
-    if let Err(error) = prepare() {
-        Tool::new("umount").arg(target).status()?;
-        return Err(error);
-    }
-    Ok(())
+fn unbind(target: &str) -> Result<()> {
+    unmount(target, UnmountFlags::empty()).with_context(|| format!("Could not unmount {target}"))
 }
 
-fn relabel(target: &str, children: impl IntoIterator<Item = PathBuf>) -> Result<()> {
-    if Path::new("/sys/fs/selinux/enforce").exists() {
-        Tool::new("restorecon")
-            .args(["-F", target])
-            .args(children)
-            .status()?;
+fn relabel(paths: &[PathBuf]) -> Result<()> {
+    if !paths.is_empty() && Path::new("/sys/fs/selinux/enforce").exists() {
+        Tool::new("restorecon").arg("-F").args(paths).status()?;
     }
     Ok(())
 }
@@ -257,7 +246,12 @@ impl Account {
         }
         private_dir(Path::new(&target))?;
         ensure!(fs::read_dir(&target)?.next().is_none(), "Home is not empty");
-        bind(Path::new(&source), &target, || relabel(&target, []))
+        mount_bind(source.as_str(), target.as_str())?;
+        if let Err(error) = relabel(&[PathBuf::from(&target)]) {
+            unbind(&target)?;
+            return Err(error);
+        }
+        Ok(())
     }
 }
 
@@ -436,14 +430,14 @@ fn open_with(
             }
             account.publish(mount)?;
             if let Err(error) = storage::attach_storage() {
-                Tool::new("umount").arg(account.target()).status()?;
+                unbind(&account.target())?;
                 return Err(error);
             }
             Ok(())
         },
     )?;
     if let Err(error) = storage::activate() {
-        Tool::new("umount").arg(account.target()).status()?;
+        unbind(&account.target())?;
         home::lock_home(&account.id)?;
         return Err(error);
     }
@@ -478,7 +472,7 @@ pub fn close(uid: u32) -> Result<()> {
     }
     let account = Account::read(uid)?;
     if blocks::mount_at(&account.target()).is_some() {
-        Tool::new("umount").arg(account.target()).status()?;
+        unbind(&account.target())?;
     }
     home::lock_home(&account.id)?;
     Ok(())

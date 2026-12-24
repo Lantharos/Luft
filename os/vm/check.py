@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -173,16 +174,24 @@ class Check:
         self.wake()
         self.screenshot("settings")
 
-    def collect(self):
+    def collect(self, *, verify: bool = False):
+        failed = "--failed --plain --no-legend --no-pager"
         for name, command in (
             ("journal", "journalctl -b --no-pager -o short-monotonic"),
-            ("failed", f"systemctl --failed --no-pager; systemctl --user --machine={USER}@ --failed --no-pager"),
+            ("failed", f"systemctl {failed} && systemctl --user --machine={USER}@ {failed}"),
             ("status", "bootc status; ls -l /boot/loader/entries"),
         ):
             try:
                 self.save(command, self.out / f"{name}.txt")
             except MachineError as error:
+                if verify:
+                    raise
                 self.log(f"couldn't save {name}: {error}")
+        if verify:
+            if self.output("getenforce") != "Enforcing":
+                raise MachineError("SELinux isn't enforcing")
+            verify_boot(self.out)
+            self.log("no failed units, SELinux denials or restart loops")
 
     def failed(self, error: Exception):
         self.log(f"FAILED: {error}")
@@ -194,6 +203,23 @@ class Check:
             self.collect()
 
 
+def verify_boot(out: Path):
+    failed = (out / "failed.txt").read_text().strip()
+    journal = (out / "journal.txt").read_text(errors="replace")
+    if not journal.strip():
+        raise MachineError("the boot journal is empty")
+    problems = [failed] if failed else []
+    for line in journal.splitlines():
+        if re.search(r"avc:\s+denied\b", line, re.IGNORECASE):
+            problems.append(line)
+        elif re.search(r"systemd\[\d+\]: ", line):
+            restart = re.search(r"Scheduled restart job, restart counter is at (\d+)", line)
+            if (restart and int(restart[1]) >= 2) or "start-limit-hit" in line or "Failed to start " in line:
+                problems.append(line)
+    if problems:
+        raise MachineError("unhealthy boot\n" + "\n".join(problems[:10]))
+
+
 def session(check: Check, _: argparse.Namespace):
     check.start("first")
     check.enroll_key()
@@ -202,7 +228,7 @@ def session(check: Check, _: argparse.Namespace):
     check.sign_in()
     capture_permissions(check)
     check.open_settings()
-    check.collect()
+    check.collect(verify=True)
 
 
 PACKAGES = "com.lantharos.Packages1 /com/lantharos/Packages1 com.lantharos.Packages1"
@@ -272,7 +298,7 @@ def packages(check: Check, _: argparse.Namespace):
     if found := refusals(check, started):
         raise MachineError(f"a service turned away a program that started before a merge: {found}")
     check.log("Accounts answered Settings and USB protection took Kestrel's unlock after the merges")
-    check.collect()
+    check.collect(verify=True)
 
 
 TRUST = "com.lantharos.Trust1 /com/lantharos/Trust1 com.lantharos.Trust1"

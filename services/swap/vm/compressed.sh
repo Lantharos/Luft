@@ -5,7 +5,7 @@ where="$1"
 report() { echo "luft-swap-check: $*" > /dev/ttyS0; }
 fail() {
   report "FAIL $*"
-  journalctl -b -u luft-swap.service -o cat --no-pager | tail -5 > /dev/ttyS0
+  journalctl -b -u luft-swap-prepare.service -u luft-swap.service -o cat --no-pager | tail -5 > /dev/ttyS0
   systemctl poweroff --no-block
   exit 1
 }
@@ -15,7 +15,7 @@ for _ in $(seq 60); do
   sleep 1
 done
 swaps="$(swapon --noheadings --raw --show=NAME,SIZE)"
-[[ "$swaps" =~ ^[^[:space:]]*zram0\  && "$(wc -l <<<"$swaps")" == 1 ]] ||
+[[ "$swaps" =~ ^/dev/zram0\  && "$(wc -l <<<"$swaps")" == 1 ]] ||
   fail "$where doesn't swap to compressed memory alone: ${swaps:-nothing}"
 grep -q '\[zstd\]' /sys/block/zram0/comp_algorithm || fail "zram doesn't compress with zstd: $(</sys/block/zram0/comp_algorithm)"
 expected=$(( $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) * 1024 ))

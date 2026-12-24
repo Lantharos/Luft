@@ -17,8 +17,9 @@ pub fn mount_at(target: &str) -> Option<Mount> {
     let table = std::fs::read_to_string("/proc/self/mountinfo").ok()?;
     table.lines().rev().find_map(|line| {
         let (before, after) = line.split_once(" - ")?;
-        let fields: Vec<&str> = before.split(' ').collect();
-        if fields.get(4) != Some(&target) {
+        let mut fields = before.split(' ');
+        let subvolume = fields.nth(3)?;
+        if fields.next()? != target {
             return None;
         }
         let mut rest = after.split(' ');
@@ -27,7 +28,7 @@ pub fn mount_at(target: &str) -> Option<Mount> {
         Some(Mount {
             source,
             fstype,
-            subvolume: fields.get(3)?.to_string(),
+            subvolume: subvolume.to_owned(),
         })
     })
 }

@@ -66,6 +66,8 @@ The desktop checks use virtio-gpu Venus. They need QEMU with D-Bus and OpenGL di
 
 With `GPU=venus`, `qemu.sh` checks the host with `vulkaninfo` and excludes Lavapipe when a hardware GPU is available. An explicit choice of Vulkan drivers takes precedence. On a CPU-only runner Mesa can provide software Vulkan.
 
+The `session` and `packages` checks require SELinux to be enforcing. They check the system and user managers for failed units and the boot journal for failed starts, repeated automatic restarts and SELinux denials. Missing diagnostics also fail the check.
+
 `LUFT_VM` picks another folder than `os/vm/state`, so VMs can live side by side. `check.py` keeps its screenshots, the serial console, the journal and `bootc status` in `check` inside it when a step fails or times out.
 
 Checks of single parts live in a `vm` folder next to their code and share `os/vm/check.sh`: a check image with the check's files on top of the system, started directly with the image's kernel or installed with `disk.sh`. They build this checkout's programs into `localhost/luft:45` or `localhost/luft-system:45` from `os/image/build.sh`; the times are on a desktop with KVM, after the first build.

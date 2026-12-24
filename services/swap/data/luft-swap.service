@@ -2,13 +2,13 @@
 Description=Swap that grows and shrinks with demand
 DefaultDependencies=no
 RequiresMountsFor=/var
-After=local-fs.target
+Requires=luft-swap-prepare.service
+After=luft-swap-prepare.service
 Before=shutdown.target
 Conflicts=shutdown.target
 
 [Service]
 Type=exec
-ExecStartPre=+@libexecdir@/luft-swap prepare
 ExecStart=@libexecdir@/luft-swap
 Restart=on-failure
 RestartSec=5

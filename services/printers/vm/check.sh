@@ -69,12 +69,15 @@ gadget_device() {
 }
 
 usb_printer() {
-  local device
+  local device interface
   /usr/libexec/printers-check-gadget "$USB_OUTPUT" > "$WORK/gadget.log" 2>&1 &
   eventually "no USB printer appeared" gadget_device || return
   device="$(gadget_device)"
   [[ "$(cat "$device/authorized")" == 0 ]] || fail "the printer was allowed with nobody signed in" || return
   echo 1 > "$device/authorized"
+  interface="${device##*/}:1.0"
+  echo 1 > "$device/$interface/authorized"
+  echo "$interface" > /sys/bus/usb/drivers_probe
   echo add > "$device/uevent"
   eventually "the allowed USB printer has no printer port" test -e /dev/usb/lp0 || return
   pass "the USB printer is plugged in and let in, as USB protection does at an unlock"

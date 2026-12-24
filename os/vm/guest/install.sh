@@ -17,18 +17,26 @@ call() { busctl --json=short call "${BUS[@]}" "$@"; }
 property() { busctl --json=short get-property "${BUS[@]}" "$1" | jq -r .data; }
 
 install_luft() {
-  local survey drive deadline=$((SECONDS + INSTALL_TIMEOUT)) stage
+  local survey drive deadline=$((SECONDS + INSTALL_TIMEOUT))
   survey="$(call Survey | jq -r '.data[0]')" || fail "the installer didn't survey the drives"
   drive="$(jq -r --arg device "$TARGET" '.drives[] | select(.device == $device) | .block' <<<"$survey")"
   [[ -n "$drive" ]] || fail "the installer doesn't offer $TARGET"
   call Configure s '{"locale":"en_US.UTF-8","keyboard":{"layout":"us","variant":""},"timezone":"UTC","hostname":"luft-vm"}' >/dev/null
   call Install s "{\"target\":{\"kind\":\"whole\",\"drive\":\"$drive\"},\"variant\":\"default\"}" >/dev/null ||
     fail "installing didn't start"
+  wait_for waiting "$deadline"
+  prepare_console
   call CreateAccount ssss "$user" "Luft VM" "$password" '' >/dev/null || fail "the account wasn't taken"
+  wait_for finished "$deadline"
+  report "installed"
+}
+
+wait_for() {
+  local wanted="$1" deadline="$2" stage
   while ((SECONDS < deadline)); do
     stage="$(property Stage)"
     case "$stage" in
-      finished) report "installed"; return ;;
+      "$wanted") return ;;
       failed) fail "installing failed: $(property Error)" ;;
     esac
     sleep 2
@@ -40,21 +48,29 @@ partition() {
   lsblk --list --noheadings --paths --output PATH,PARTTYPE "$TARGET" | awk -v type="$1" '$2 == type { print $1 }'
 }
 
-finish_setup() {
-  local root state
+mount_target() {
   mkdir -p /run/target
   mount "$(partition 4f68bce3-e8cd-4db1-96e7-fbcaf984b709)" /run/target
+}
+
+prepare_console() {
+  local root state
+  mount_target
   root="$(dirname "$(compgen -G '/run/target/state/deploy/*/etc' | head -n1)")"
   state=/run/target/state/os/default/var
-  rm -f "$state/lib/installer/first-boot" "$state/lib/luft-greeter/initial-session.toml" "$state"/lib/luft-keyring/*.handoff
   awk -F: -v OFS=: -v hash="$(openssl passwd -6 -stdin <<<"$password")" '$1 == "root" { $2 = hash } 1' \
     "$root/etc/shadow" >/run/shadow
   cat /run/shadow >"$root/etc/shadow"
-  mkdir -p "$root/etc/systemd/system/getty.target.wants"
-  ln -sf /usr/lib/systemd/system/serial-getty@.service "$root/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service"
-  install -Dm644 /run/luft-source/serial-console.conf "$root/etc/systemd/system/serial-getty@ttyS0.service.d/luft-vm.conf"
-  setfiles -r "$root" "$root/etc/selinux/targeted/contexts/files/file_contexts" \
-    "$root/etc/systemd/system/getty.target.wants" "$root/etc/systemd/system/serial-getty@ttyS0.service.d"
+  mkdir -p "$state/lib/luft-greeter"
+  printf '%s\n' '{"developerTools":true}' >"$state/lib/luft-greeter/config.json"
+  setfiles -r "$(dirname "$state")" "$root/etc/selinux/targeted/contexts/files/file_contexts" "$state/lib/luft-greeter"
+  umount /run/target
+}
+
+finish_setup() {
+  local state=/run/target/state/os/default/var
+  mount_target
+  rm -f "$state/lib/installer/first-boot" "$state/lib/luft-greeter/initial-session.toml" "$state"/lib/luft-keyring/*.handoff
   umount /run/target
   report "setup is finished and root can sign in on the serial console"
 }

@@ -31,7 +31,9 @@ pub enum Kind {
 
 #[derive(Default)]
 pub struct Folder {
+    pub revision: u64,
     pub children: Vec<u32>,
+    pub branches: Vec<(u32, u32)>,
     pub names: Arc<str>,
     pub excluded: bool,
     pub(super) read: Option<i64>,
@@ -49,6 +51,7 @@ pub struct Changes {
 }
 
 pub struct Tree {
+    pub(super) revision: u64,
     pub root: PathBuf,
     pub nodes: Vec<Node>,
     pub(super) mount: u64,
@@ -58,7 +61,6 @@ pub struct Tree {
     free: Vec<u32>,
     pub(super) folders: Vec<Folder>,
     free_folders: Vec<u32>,
-    name_bytes: usize,
 }
 
 impl Tree {
@@ -71,6 +73,7 @@ impl Tree {
             kind: Kind::Folder(0),
         };
         Some(Self {
+            revision: 0,
             root,
             nodes: vec![node],
             mount,
@@ -80,7 +83,6 @@ impl Tree {
             free: Vec::new(),
             folders: vec![Folder::default()],
             free_folders: Vec::new(),
-            name_bytes: 0,
         })
     }
 
@@ -157,7 +159,6 @@ impl Tree {
         } else {
             Kind::File
         };
-        self.name_bytes += name.len();
         let node = Node {
             parent,
             name,
@@ -176,10 +177,6 @@ impl Tree {
         }
     }
 
-    pub fn name_bytes(&self) -> usize {
-        self.name_bytes
-    }
-
     pub fn live(&self) -> usize {
         self.nodes.len() - self.free.len()
     }
@@ -192,12 +189,22 @@ impl Tree {
             }
             self.folder_mut(ROOT).read = None;
             self.folder_mut(ROOT).names = Arc::default();
+            self.folder_mut(ROOT).branches.clear();
             return;
         }
         let parent = self.nodes[id as usize].parent;
-        self.folder_mut(parent)
-            .children
-            .retain(|&child| child != id);
+        let revision = self.revision;
+        let folder = self.folder_mut(parent);
+        folder.revision = revision;
+        if let Some(index) = folder.children.iter().position(|child| *child == id) {
+            folder.children.remove(index);
+            folder.branches.retain_mut(|(entry, child)| {
+                if *entry > index as u32 {
+                    *entry -= 1;
+                }
+                *child != id
+            });
+        }
         self.remove(id);
     }
 
@@ -208,7 +215,6 @@ impl Tree {
 
     fn remove(&mut self, id: u32) {
         let node = &mut self.nodes[id as usize];
-        self.name_bytes -= node.name.len();
 
         if let Kind::Folder(slot) = mem::replace(&mut node.kind, Kind::Free) {
             let folder = mem::take(&mut self.folders[slot as usize]);

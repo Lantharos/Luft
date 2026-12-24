@@ -22,6 +22,8 @@ pub enum Event {
         folder: u32,
         name: String,
         edit: bool,
+        moved_in: bool,
+        new_directory: bool,
     },
     Unwatched(u32),
     Overflow,
@@ -43,6 +45,10 @@ impl Watcher {
             inotify,
             folders: HashMap::new(),
         }
+    }
+
+    pub fn fd(&self) -> Option<&OwnedFd> {
+        self.inotify.as_ref()
     }
 
     pub fn watch(&mut self, path: &Path, folder: u32) -> Option<i32> {
@@ -85,6 +91,9 @@ impl Watcher {
                 folder,
                 name: name.to_owned(),
                 edit: flags.intersects(EDITS),
+                moved_in: flags.contains(ReadFlags::MOVED_TO),
+                new_directory: flags.contains(ReadFlags::ISDIR)
+                    && flags.intersects(ReadFlags::CREATE | ReadFlags::MOVED_TO),
             });
         }
     }

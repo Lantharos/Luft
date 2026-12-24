@@ -2,28 +2,24 @@ mod refresh;
 mod rules;
 pub mod stat;
 pub mod tree;
+mod wake;
 mod walk;
 mod watch;
 
-use std::mem;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
 use crate::contents::Contents;
 use crate::names::Names;
 use tree::Tree;
+use wake::Event;
+pub use wake::Wake;
 
 const ON_POWER: Duration = Duration::from_secs(5 * 60);
 const ON_BATTERY: Duration = Duration::from_secs(15 * 60);
 const SHORTEST_GAP: Duration = Duration::from_secs(5);
 const BETWEEN_SLICES: Duration = Duration::from_secs(1);
-
-pub enum Wake {
-    Searching,
-    Power,
-}
+const COALESCE: Duration = Duration::from_millis(100);
 
 pub type Shared = Arc<RwLock<Arc<Names>>>;
 
@@ -31,63 +27,72 @@ pub struct Indexer {
     pub tree: Tree,
     pub contents: Contents,
     pub names: Shared,
-    pub on_battery: Arc<AtomicBool>,
-    pub wake: Receiver<Wake>,
+    pub wake: Wake,
 }
 
 impl Indexer {
-    fn on_battery(&self) -> bool {
-        self.on_battery.load(Ordering::Relaxed)
-    }
-
-    fn pass(&mut self) -> bool {
-        let changes = self.tree.refresh();
+    fn refresh(&mut self, scan: bool) {
+        let changes = self.tree.refresh(scan);
         if changes.names {
-            let snapshot = Arc::new(Names::build(&self.tree));
-            let previous = mem::replace(&mut *self.names.write().unwrap(), snapshot);
-            drop(previous);
+            let current = self.names.read().unwrap().clone();
+            let snapshot = Arc::new(current.update(&self.tree));
+            *self.names.write().unwrap() = snapshot;
         }
         self.contents.note(&self.tree, changes);
-        if self.on_battery() {
-            return false;
-        }
-        let on_battery = &self.on_battery;
-        self.contents
-            .index(&self.tree, || on_battery.load(Ordering::Relaxed))
-            .unwrap_or_else(|error| {
-                eprintln!("Couldn't index file contents: {error}");
-                false
-            })
     }
 
-    fn wait(&self, since: Instant, unfinished: bool) -> bool {
-        let interval = if unfinished {
-            BETWEEN_SLICES
-        } else if self.on_battery() {
-            ON_BATTERY
-        } else {
-            ON_POWER
-        };
-        let mut deadline = since + interval;
-        loop {
-            match self
-                .wake
-                .recv_timeout(deadline.saturating_duration_since(Instant::now()))
-            {
-                Ok(Wake::Searching) if since.elapsed() < SHORTEST_GAP => {
-                    deadline = deadline.min(since + SHORTEST_GAP)
-                }
-                Ok(_) | Err(RecvTimeoutError::Timeout) => return true,
-                Err(RecvTimeoutError::Disconnected) => return false,
+    fn slice(&mut self) -> Option<Instant> {
+        match self.contents.index(&self.tree, || self.wake.on_battery()) {
+            Ok(false) => None,
+            Ok(true) => Some(Instant::now() + BETWEEN_SLICES),
+            Err(error) => {
+                eprintln!("Couldn't index file contents: {error}");
+                Some(Instant::now() + ON_POWER)
             }
         }
     }
 
-    pub fn run(mut self) {
+    pub fn run(mut self) -> rustix::io::Result<()> {
+        let mut last_scan = Instant::now();
+        let mut files = Some(last_scan);
+        let mut content = None;
+        let mut requested = false;
         loop {
-            let unfinished = self.pass();
-            if !self.wait(Instant::now(), unfinished) {
-                return;
+            let battery = self.wake.on_battery();
+            let interval = if requested {
+                SHORTEST_GAP
+            } else if battery {
+                ON_BATTERY
+            } else {
+                ON_POWER
+            };
+            let scan = self.tree.needs_scan().then_some(last_scan + interval);
+            let now = Instant::now();
+            let due = scan.is_some_and(|deadline| deadline <= now);
+            if due || files.is_some_and(|deadline| deadline <= now) {
+                self.refresh(due);
+                files = None;
+                content.get_or_insert(now);
+                if due {
+                    last_scan = Instant::now();
+                    requested = false;
+                }
+                continue;
+            }
+            if !battery && content.is_some_and(|deadline| deadline <= now) {
+                content = self.slice();
+                continue;
+            }
+            let deadline = files
+                .into_iter()
+                .chain(scan)
+                .chain(content.filter(|_| !battery))
+                .min();
+            let watcher = self.tree.watcher.fd().filter(|_| files.is_none());
+            match self.wake.wait(watcher, deadline)? {
+                Event::Files => files = Some(Instant::now() + COALESCE),
+                Event::Request => requested = true,
+                Event::Timeout => {}
             }
         }
     }

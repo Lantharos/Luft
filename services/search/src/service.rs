@@ -1,5 +1,4 @@
 use std::path::Path;
-use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -18,7 +17,7 @@ static NAME_SEARCH: Semaphore = Semaphore::const_new(1);
 pub struct Search {
     pub names: Shared,
     pub store: Arc<Mutex<Store>>,
-    pub wake: Sender<Wake>,
+    pub wake: Wake,
 }
 
 fn now() -> i64 {
@@ -60,6 +59,6 @@ impl Search {
     }
 
     fn refresh(&self) {
-        let _ = self.wake.send(Wake::Searching);
+        self.wake.request();
     }
 }

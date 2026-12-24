@@ -8,19 +8,18 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::sync::atomic::AtomicBool;
-use std::sync::mpsc;
 use std::sync::{Arc, Mutex, RwLock};
 use std::thread;
 
 use futures_util::StreamExt;
 use tokio::signal::unix::{SignalKind, signal};
+use tokio::sync::oneshot;
 use zbus::Connection;
 use zbus::fdo::DBusProxy;
 
 use contents::{Contents, Store};
-use index::Indexer;
 use index::tree::Tree;
+use index::{Indexer, Wake};
 use names::Names;
 use service::{NAME, PATH, Search};
 
@@ -54,14 +53,12 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let database = database(&home)?;
     let tree = Tree::new(home).ok_or("the home folder can't be read")?;
     let names = Arc::new(RwLock::new(Arc::new(Names::default())));
-    let on_battery = Arc::new(AtomicBool::new(false));
-    let (wake, woken) = mpsc::channel();
+    let wake = Wake::new()?;
     let indexer = Indexer {
         tree,
         contents: Contents::new(Store::open(&database)?),
         names: names.clone(),
-        on_battery: on_battery.clone(),
-        wake: woken,
+        wake: wake.clone(),
     };
     let search = Search {
         names,
@@ -69,13 +66,17 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         wake: wake.clone(),
     };
     tokio::spawn(async move {
-        if let Err(error) = power::follow(on_battery, wake).await {
+        if let Err(error) = power::follow(&wake).await {
+            wake.power(false);
             eprintln!("Couldn't follow the power source, indexing as if plugged in: {error}");
         }
     });
+    let (result, stopped) = oneshot::channel();
     thread::Builder::new()
         .name("indexer".into())
-        .spawn(move || indexer.run())?;
+        .spawn(move || {
+            let _ = result.send(indexer.run());
+        })?;
 
     let session = Connection::session().await?;
     session.object_server().at(PATH, search).await?;
@@ -87,6 +88,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
     tokio::select! {
+        result = stopped => result??,
         _ = terminate.recv() => {}
         _ = interrupt.recv() => {}
         _ = lost.next() => {}

@@ -4,7 +4,7 @@ use memchr::memmem;
 
 const DAY: i64 = 86_400;
 const DEPTH_COST: f32 = 0.08;
-const DEEPEST_COUNTED: u16 = 12;
+const DEEPEST_COUNTED: u8 = 12;
 const LENGTH_COST: f32 = 0.003;
 const ONLY_IN_FOLDER_COST: f32 = 0.4;
 
@@ -14,7 +14,7 @@ pub struct Candidate<'a> {
     pub at: usize,
     pub last: &'a [u8],
     pub others: &'a [&'a str],
-    pub depth: u16,
+    pub depth: u8,
     pub age: i64,
 }
 
@@ -80,7 +80,7 @@ fn recency(age: i64) -> f32 {
     }
 }
 
-pub fn score(candidate: &Candidate, in_folders: impl Fn(&[u8]) -> bool) -> Option<f32> {
+pub fn score(candidate: &Candidate, mut in_folders: impl FnMut(&[u8]) -> bool) -> Option<f32> {
     let base = if candidate.others.is_empty() {
         tier(candidate.name, candidate.last, candidate.at)
     } else if let Some(at) = memmem::find(candidate.name, candidate.query) {

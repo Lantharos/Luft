@@ -35,6 +35,13 @@ impl Tree {
             mut force,
             everything,
         } = visit;
+        if id != super::tree::ROOT && self.nodes[id as usize].modified != info.modified {
+            self.nodes[id as usize].modified = info.modified;
+            let parent = self.nodes[id as usize].parent;
+            self.folder_mut(parent).revision = self.revision;
+            self.changes.names = true;
+        }
+        self.watch(id, path);
         let folder = self.folder_mut(id);
         if everything && folder.read.is_some() {
             let ignore_modified = folder.ignore.as_ref().map_or(0, |file| file.modified);
@@ -52,9 +59,9 @@ impl Tree {
         let ignore = folder.ignore.clone();
         let pushed = rules.push(ignore.as_ref());
         let folders: Vec<u32> = folder
-            .children
+            .branches
             .iter()
-            .copied()
+            .map(|&(_, child)| child)
             .filter(|&child| {
                 self.folder(child)
                     .is_some_and(|folder| everything || force || folder.read.is_none())
@@ -83,7 +90,6 @@ impl Tree {
         if folder.watch.is_some() {
             return;
         }
-        let missed_edits = folder.read.is_some();
         let watch = self.watcher.watch(path, id);
         self.folder_mut(id).watch = watch;
         if watch.is_none() {
@@ -91,9 +97,6 @@ impl Tree {
             return;
         }
         self.polled.remove(&id);
-        if missed_edits {
-            self.touch(id, |_| true);
-        }
     }
 
     fn read(
@@ -104,7 +107,6 @@ impl Tree {
         in_repository: bool,
         modified: i64,
     ) -> bool {
-        self.watch(id, path);
         let Ok(entries) = fs::read_dir(path) else {
             return false;
         };
@@ -173,15 +175,19 @@ impl Tree {
             self.discard(child, path.join(name));
             changed = true;
         }
+        let branches = children
+            .iter()
+            .enumerate()
+            .filter_map(|(index, &child)| self.folder(child).map(|_| (index as u32, child)))
+            .collect();
+        let revision = self.revision;
         let folder = self.folder_mut(id);
-        changed |= folder.excluded != excluded;
+        changed |= folder.excluded != excluded || names != *old_names;
         *folder = Folder {
             children,
-            names: if names == *old_names {
-                old_names
-            } else {
-                names.into()
-            },
+            branches,
+            revision: if changed { revision } else { folder.revision },
+            names: if !changed { old_names } else { names.into() },
             excluded,
             read: Some(modified),
             repository,

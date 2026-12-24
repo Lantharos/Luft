@@ -3,6 +3,7 @@ use std::mem;
 use std::path::PathBuf;
 
 use super::rules::{Rules, is_hidden, shapes_rules};
+use super::stat::stat;
 use super::tree::{Changes, Folder, Kind, ROOT, Tree};
 use super::walk::Visit;
 use super::watch::Event;
@@ -12,31 +13,66 @@ struct Pending {
     lost: bool,
     folders: HashMap<u32, bool>,
     edits: HashMap<u32, HashSet<String>>,
+    replacements: HashMap<u32, HashSet<String>>,
     unwatched: Vec<u32>,
 }
 
 impl Tree {
-    pub fn refresh(&mut self) -> Changes {
+    pub(super) fn needs_scan(&self) -> bool {
+        !self.polled.is_empty() || self.read_folder(ROOT).is_none()
+    }
+
+    pub fn refresh(&mut self, scan: bool) -> Changes {
+        self.revision += 1;
         let pending = self.pending();
+        if pending.lost {
+            self.watcher = super::watch::Watcher::new();
+            for folder in &mut self.folders {
+                folder.watch = None;
+            }
+        }
         for folder in pending.unwatched {
             if self.read_folder(folder).is_some() {
                 self.folder_mut(folder).watch = None;
                 self.polled.insert(folder);
+                self.revisit(folder, false, false);
+                self.touch(folder, |_| true);
             }
         }
         let everything = pending.lost || self.read_folder(ROOT).is_none();
         if everything {
             self.changes.everything = true;
-            self.revisit(ROOT, false, true);
+            self.revisit(ROOT, pending.lost, true);
+            if pending.lost {
+                for id in 0..self.nodes.len() as u32 {
+                    self.touch(id, |_| true);
+                }
+            }
             return mem::take(&mut self.changes);
+        }
+        for (id, names) in pending.replacements {
+            let Some(folder) = self.folder(id) else {
+                continue;
+            };
+            let replaced: Vec<_> = folder
+                .branches
+                .iter()
+                .filter_map(|&(_, child)| names.contains(self.name(child)).then_some(child))
+                .collect();
+            for child in replaced {
+                self.detach(child, &self.path(child));
+                self.changes.names = true;
+            }
         }
         for (folder, force) in pending.folders {
             self.revisit(folder, force, false);
         }
-        let polled: Vec<u32> = self.polled.iter().copied().collect();
-        for folder in polled {
-            self.revisit(folder, false, false);
-            self.touch(folder, |_| true);
+        if scan {
+            let polled: Vec<u32> = self.polled.iter().copied().collect();
+            for folder in polled {
+                self.revisit(folder, false, false);
+                self.touch(folder, |_| true);
+            }
         }
         for (folder, names) in pending.edits {
             self.touch(folder, |name| names.contains(name));
@@ -56,12 +92,18 @@ impl Tree {
             Event::Entry {
                 folder,
                 name,
-                edit: true,
+                edit,
+                moved_in,
+                new_directory,
             } => {
-                pending.edits.entry(folder).or_default().insert(name);
-            }
-            Event::Entry { folder, .. } => {
-                pending.folders.entry(folder).or_insert(false);
+                if !edit {
+                    pending.folders.entry(folder).or_insert(false);
+                }
+                if new_directory {
+                    pending.replacements.entry(folder).or_default().insert(name);
+                } else if edit || moved_in {
+                    pending.edits.entry(folder).or_default().insert(name);
+                }
             }
         });
         pending
@@ -108,11 +150,24 @@ impl Tree {
         let Kind::Folder(slot) = self.nodes[id as usize].kind else {
             return;
         };
-        let folder = &self.folders[slot as usize];
-        let files = folder.children.iter().copied().filter(|&child| {
-            let node = &self.nodes[child as usize];
-            matches!(node.kind, Kind::File) && touched(node.name_in(&folder.names))
-        });
-        self.changes.files.extend(files);
+        let mut path = self.path(id);
+        let folder = &mut self.folders[slot as usize];
+        for &child in &folder.children {
+            let node = &mut self.nodes[child as usize];
+            let name = node.name_in(&folder.names);
+            if !matches!(node.kind, Kind::File) || !touched(name) {
+                continue;
+            }
+            path.push(name);
+            if let Some(info) = stat(&path)
+                && node.modified != info.modified
+            {
+                node.modified = info.modified;
+                folder.revision = self.revision;
+                self.changes.names = true;
+            }
+            path.pop();
+            self.changes.files.push(child);
+        }
     }
 }

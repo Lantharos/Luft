@@ -288,6 +288,12 @@ A crash report names a part as `roof-` and its name, such as `roof-shell`.
 
 The emoji picker uses the first directory in `XDG_DATA_DIRS` that contains `luft/characters.json`. It reads translated names from `luft/emoji-annotations` in the same directory. A nested session can use a separate catalog by putting its data directory first in the search path.
 
+### App icons
+
+Adler watches desktop entries and icon directories, including Flatpak exports. It groups changes from an installation or update so Start, search and the taskbar can refresh together. If an icon arrives after its desktop entry or changes at the same path, it updates while the app is open.
+
+The tray uses the icon an app supplies by name or as image data. If neither is available, Roof checks the app’s sandbox identity through its D-Bus connection and uses the installed app icon. That lets a Flatpak keep its temporary files private.
+
 ### Opening panels
 
 Desktop context menus open below and to the right of the pointer. Kestrel flips each direction independently if the menu would cross a screen edge. Roof uses a one-pixel overlay at the click to keep the menu above windows. Checkmarks appear on the right, so toggling desktop icons leaves the labels aligned.

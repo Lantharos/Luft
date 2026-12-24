@@ -106,10 +106,11 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 - `onClose` runs when the compositor dismisses it, and it stays on screen until the app removes it, so it can animate out.
 - `side` and `align` pick where it sits against the node, `gap` moves it away and `shift` slides it along.
 - `grab={false}` keeps it from taking the keyboard and pointer.
+- Set `onKey` on a popup to handle key presses while it has focus. Global key listeners won’t receive those events. For a submenu, place a popup inside the row that opens it and use `side="right"`.
 
 For a panel that stretches out of its anchor, put the glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of the same material stretches between the panel and its anchor, then separates as the panel opens. The drop starts at the pointer’s position along the facing edge. For a context menu, use a 1 × 1 anchor at the click and `align="start"`. The drop tapers toward that point even when the menu flips to stay on screen.
 
-For a wide panel like Start, set `fluidShape="sheet"`. The panel spreads along the anchor edge as it rises and pulls away from the edge near the end. Smaller menus use the default `"drop"` shape.
+For taskbar panels, set `fluidShape="sheet"`. Wider panels spread farther along the anchor edge and leave a shorter connection as they pull away. Small menus use the default `"drop"` shape.
 
 The glass stretches a few pixels past its final size and springs back. Labels and controls follow part of that motion, scaling evenly to keep their proportions. Adler reserves space for this motion outside the popup’s layout.
 

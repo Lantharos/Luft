@@ -269,7 +269,9 @@ The emoji picker uses the first directory in `XDG_DATA_DIRS` that contains `luft
 
 Desktop context menus open below and to the right of the pointer. Kestrel flips each direction independently if the menu would cross a screen edge. Roof uses a one-pixel overlay at the click to keep the menu above windows. Checkmarks appear on the right, so toggling desktop icons leaves the labels aligned.
 
-Taskbar panels open from the edge of the bar, level with the click. Adler uses the position Kestrel gives the popup to keep the drop aligned when the panel has to slide sideways. With reduced motion the panel opens at its final size.
+Submenus open beside the selected row. Right Arrow opens a submenu, and Left Arrow or Escape closes one level.
+
+Taskbar panels open from the edge of the bar, level with the click. The wider the panel, the more of the edge it spreads across. The glass rises up to four pixels at the point of contact, within the popup surface, so the taskbar buttons stay still. Adler uses the position Kestrel gives the popup to keep the drop aligned when the panel has to slide sideways. With reduced motion the panel opens at its final size.
 
 When a popup or overlay closes, Adler destroys its Wayland surface and stops drawing. It keeps up to 32 MiB of Vulkan buffers for reuse. A matching panel can take those buffers once the compositor releases them. Adler paints the new contents before showing the panel. Up to 8 MiB of textures can also stay on the GPU while the app still holds the images.
 

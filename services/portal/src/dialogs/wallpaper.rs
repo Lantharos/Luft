@@ -41,7 +41,13 @@ pub fn call(
     let connection = connection.clone();
     glib::spawn_future_local(async move {
         let preview = option::<bool>(&options, "show-preview").unwrap_or(false);
-        let code = set(&connection, handle.as_str(), &app_id, uri, preview).await;
+        let lock_only = option::<String>(&options, "set-on").is_some_and(|on| on == "lockscreen");
+        let code = if lock_only {
+            eprintln!("luft-portal: {app_id} asked for a wallpaper on the lock screen alone");
+            ENDED
+        } else {
+            set(&connection, handle.as_str(), &app_id, uri, preview).await
+        };
         invocation.return_value(Some(&(code,).to_variant()));
     });
 }
@@ -174,6 +180,8 @@ fn use_wallpaper(uri: &str) {
     }
     if let Some(kestrel) = schemas::open(schemas::KESTREL) {
         set.extend([
+            kestrel.set_string("live-wallpaper", ""),
+            kestrel.set_string("live-wallpaper-dark", ""),
             kestrel.set_value("wallpaper-focus", &(0.5, 0.5).to_variant()),
             kestrel.set_value("wallpaper-focus-dark", &(0.5, 0.5).to_variant()),
             kestrel.set_string("wallpaper-shuffle", ""),

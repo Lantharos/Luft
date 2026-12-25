@@ -1,5 +1,6 @@
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::io;
+use std::os::fd::AsRawFd;
+use std::path::Path;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -10,9 +11,11 @@ use crate::card::random;
 use crate::fido::{self, Assertion, Device, Error};
 use crate::rules::Rules;
 use crate::store::{SecurityKey, Store};
+use crate::watch::Nodes;
 
 const PATIENCE: Duration = Duration::from_secs(120);
-const LOOK_EVERY: Duration = Duration::from_millis(400);
+/// How soon a key that didn't answer is asked again.
+const ASK_AGAIN: Duration = Duration::from_millis(400);
 
 pub fn problem(error: Error, device: &Device) -> Problem {
     match error {
@@ -44,25 +47,37 @@ fn find(
     let started = Instant::now();
     let mut asked = false;
     let mut probed = Vec::new();
+    let nodes =
+        Nodes::watch(libc::IN_CREATE | libc::IN_ATTRIB | libc::IN_DELETE).map_err(unwatched)?;
     loop {
+        probed.retain(|path: &String| Path::new(path).exists());
+        let mut unanswered = false;
         for plugged in fido::plugged().unwrap_or_default() {
             if probed.contains(&plugged.path) {
                 continue;
             }
-            probed.push(plugged.path.clone());
             let Ok(device) = Device::open(&plugged.path) else {
+                unanswered = true;
                 continue;
             };
-            if let Some(key) = keys.iter().find(|key| {
-                device
-                    .holds(fido::RELYING_PARTY, &key.credential)
-                    .unwrap_or(false)
-            }) {
-                return Ok(Plugged {
-                    device,
-                    key: key.clone(),
-                    node: plugged.path,
-                });
+            let mut answered = true;
+            for key in keys {
+                match device.holds(fido::RELYING_PARTY, &key.credential) {
+                    Ok(true) => {
+                        return Ok(Plugged {
+                            device,
+                            key: key.clone(),
+                            node: plugged.path,
+                        });
+                    }
+                    Ok(false) => {}
+                    Err(_) => answered = false,
+                }
+            }
+            if answered {
+                probed.push(plugged.path);
+            } else {
+                unanswered = true;
             }
         }
         if !wait {
@@ -74,31 +89,42 @@ fn find(
                 .tell(Notice::PlugInKey)
                 .map_err(|_| Reply::Refused(Problem::TimedOut))?;
         }
-        if conversation.gone() || started.elapsed() > PATIENCE {
+        let left = PATIENCE.saturating_sub(started.elapsed());
+        let patience = if unanswered {
+            left.min(ASK_AGAIN)
+        } else {
+            left
+        };
+        let gone = nodes
+            .wait(conversation.raw_fd(), libc::POLLRDHUP, Some(patience))
+            .map_err(unwatched)?;
+        if gone || left.is_zero() {
             return Err(Reply::Refused(Problem::TimedOut));
         }
-        thread::sleep(LOOK_EVERY);
-        probed.retain(|path| std::path::Path::new(path).exists());
     }
+}
+
+fn unwatched(error: io::Error) -> Reply {
+    Reply::Refused(Problem::Failed(error.to_string()))
 }
 
 /// Runs `wait` while cancelling it on the key the moment the module hangs
 /// up, so a touch nobody gives doesn't hold the key.
-pub fn cancellable<T>(conversation: &Conversation, device: &Device, wait: impl FnOnce() -> T) -> T {
-    let done = Arc::new(AtomicBool::new(false));
+fn cancellable<T>(
+    conversation: &Conversation,
+    device: &Device,
+    wait: impl FnOnce() -> Result<T, Error>,
+) -> Result<T, Error> {
+    let (finished, finish) = io::pipe().map_err(|error| Error::Failed(error.to_string()))?;
     let fd = conversation.raw_fd();
     thread::scope(|scope| {
-        let watching = done.clone();
         scope.spawn(move || {
-            while !watching.load(Ordering::Relaxed) {
-                if hung_up(fd, 200) {
-                    device.cancel();
-                    return;
-                }
+            if hung_up(fd, finished.as_raw_fd(), -1) {
+                device.cancel();
             }
         });
         let result = wait();
-        done.store(true, Ordering::Relaxed);
+        drop(finish);
         result
     })
 }

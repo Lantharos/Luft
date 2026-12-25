@@ -37,12 +37,9 @@ pub struct SignIn {
 }
 
 async fn caller(connection: &Connection, header: &Header<'_>) -> Result<(u32, String), Error> {
-    let sender = header.sender().ok_or(Error::NotAuthorized)?;
-    let uid = DBusProxy::new(connection)
+    let uid = luft_dbus::caller::uid(connection, header)
         .await?
-        .get_connection_unix_user(sender.clone().into())
-        .await
-        .map_err(zbus::Error::from)?;
+        .ok_or(Error::NotAuthorized)?;
     let name = ways::user_name(uid).ok_or(Error::NotAuthorized)?;
     Ok((uid, name))
 }

@@ -1,11 +1,12 @@
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
+use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use gio::prelude::*;
 use image::imageops::FilterType;
-use image::{DynamicImage, ImageDecoder, ImageReader};
+use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
 use luft_app::portal::{self, Filter};
 use luft_i18n::t;
 
@@ -75,8 +76,11 @@ fn square(source: &Path) -> Result<PathBuf, String> {
     let target = cache.join(format!("{:016x}.png", hasher.finish()));
     if !target.exists() {
         let picture = decode(source)?.resize_to_fill(SIZE, SIZE, FilterType::Lanczos3);
-        fs::create_dir_all(&cache).map_err(failed)?;
-        picture.save(&target).map_err(failed)?;
+        let mut png = Cursor::new(Vec::new());
+        picture
+            .write_to(&mut png, ImageFormat::Png)
+            .map_err(failed)?;
+        luft_app::files::replace(&target, png.get_ref()).map_err(failed)?;
     }
     Ok(target)
 }

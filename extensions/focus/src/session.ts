@@ -31,8 +31,13 @@ export class FocusSession {
 
   constructor(private readonly extension: Extension<Granted>, private readonly ended: (session: Ended) => void) {
     this.stored = extension.storage.get<Saved>(STORED) ?? null;
-    if (this.stored?.endsAt && this.stored.endsAt <= Date.now()) this.finish();
-    else if (this.stored) this.follow();
+    if (this.stored) this.follow();
+    extension.timers.onClockChanged(() => {
+      if (this.stored && !this.paused) this.follow();
+    });
+    extension.settings.onChanged(key => {
+      if (key === 'hold-notifications' && this.stored) this.follow();
+    });
   }
 
   get active(): boolean {
@@ -115,11 +120,15 @@ export class FocusSession {
     this.ending?.dispose();
     this.ending = null;
     const running = !!this.stored && !this.paused;
+    if (running && this.left <= 0) return this.finish();
     if (running) this.ending = this.extension.timers.timeout(this.left, () => this.finish());
     const holding = !!this.stored && this.extension.settings.get<boolean>('hold-notifications');
     if (holding && !this.hold) {
       this.hold = this.extension.doNotDisturb.hold();
       this.hold.onHeld(() => this.changed());
+    } else if (!holding && this.hold) {
+      this.hold.release();
+      this.hold = null;
     }
     this.changed();
   }

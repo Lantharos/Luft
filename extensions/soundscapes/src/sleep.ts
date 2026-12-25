@@ -16,7 +16,13 @@ const MINUTE_MS = 60_000;
 export class SleepTimer {
   private timers: Disposable[] = [];
 
-  constructor(private readonly extension: Extension<Granted>, private readonly player: Player) {}
+  constructor(private readonly extension: Extension<Granted>, private readonly player: Player) {
+    extension.timers.onClockChanged(() => {
+      const { deadline } = this;
+      if (deadline !== null && deadline <= Date.now()) this.stop();
+      else this.sync();
+    });
+  }
 
   get minutes(): number | null {
     const chosen = this.extension.settings.get<string>('sleep-timer');
@@ -50,10 +56,12 @@ export class SleepTimer {
     this.timers = [
       lockedSounds.keep(),
       timers.timeout(Math.max(0, left - FADE_MS), () => this.player.fallAsleep(Math.min(FADE_MS, deadline - Date.now()))),
-      timers.timeout(left, () => {
-        this.extension.storage.delete(DEADLINE);
-        this.player.pause(0);
-      }),
+      timers.timeout(left, () => this.stop()),
     ];
+  }
+
+  private stop(): void {
+    this.extension.storage.delete(DEADLINE);
+    this.player.pause(0);
   }
 }

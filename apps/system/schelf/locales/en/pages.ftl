@@ -216,12 +216,16 @@ app-consent-inside-description = schelf.store approved { $name } to run inside {
 app-consent-inside-confirm = Run inside { -luft }
 app-consent-install-title = Install { $name }?
 app-consent-update-title = Update { $name }?
+# $replacement is the app that takes the place of $name
+app-consent-replace-title = Replace { $name } with { $replacement }?
 app-consent-update-description = This version of { $name } asks for more than before. It can use:
 app-consent-approved = schelf.store approved { $name } to run inside { -luft }. It can:
 app-consent-extension-sandboxed = { $name } runs in a sandbox. It can only:
 app-consent-sandboxed = { $name } runs in a sandbox. It can use:
 app-consent-install-full-title = Install { $name } with full access?
 app-consent-update-full-title = Update { $name } with full access?
+# $replacement is the app that takes the place of $name
+app-consent-replace-full-title = Replace { $name } with { $replacement }, with full access?
 # $reason is the developer's own explanation, in their words
 app-consent-full-declared = { $name } asks to run outside a sandbox: “{ $reason }” There it can do all of this without asking.
 app-consent-full-unsandboxed = { $name } doesn't run in a sandbox, so it can do all of this without asking.
@@ -229,8 +233,10 @@ app-consent-full-declared-file = { $name } asks to run outside a sandbox: “{ $
 app-consent-full-unsandboxed-file = { $name } doesn't run in a sandbox, so it can do all of this without asking. You can take full access away on its page later.
 app-consent-install = Install
 app-consent-update = Update
+app-consent-replace = Replace
 app-consent-install-full = Install with full access
 app-consent-update-full = Update with full access
+app-consent-replace-full = Replace with full access
 # $size is a size such as 84 MB
 app-consent-size = { $size } to download
 

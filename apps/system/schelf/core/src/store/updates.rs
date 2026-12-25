@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use luft_dbus::runtime::block_on;
-use luft_software::apps::flatpak;
+use luft_software::apps::flatpak::{self, Permissions};
 use luft_software::http::missing;
 use serde::Serialize;
 use specta::Type;
@@ -30,6 +30,14 @@ pub struct StoreUpdate {
     pub to: String,
     pub size: u64,
     pub consent: Consent,
+    /// How the release installs, which another app in this one's place may
+    /// do differently.
+    pub installer: Format,
+    /// What the release can use in its sandbox, when it runs in one.
+    pub access: Option<Permissions>,
+    /// Whether schelf.store approved the extension's release to run inside
+    /// Luft.
+    pub in_shell: bool,
     /// Whether it asks for more than you agreed to, so it waits for you.
     /// Moving an extension inside Luft always does.
     pub widens: bool,
@@ -139,6 +147,9 @@ fn update(id: &str, installed: &Installed, listing: &Listing, luft: Luft) -> Opt
             extension: release.extension.clone(),
             full_access,
         },
+        installer: format,
+        access: release.sandbox(),
+        in_shell: listing.runs_in_shell(release),
         size: if replacement_installed {
             0
         } else {

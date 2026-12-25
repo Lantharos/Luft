@@ -1100,6 +1100,18 @@ export type StoreUpdate = {
 	size: number,
 	consent: Consent,
 	/**
+	 *  How the release installs, which another app in this one's place may
+	 *  do differently.
+	 */
+	installer: Format,
+	/**  What the release can use in its sandbox, when it runs in one. */
+	access: Permissions | null,
+	/**
+	 *  Whether schelf.store approved the extension's release to run inside
+	 *  Luft.
+	 */
+	inShell: boolean,
+	/**
 	 *  Whether it asks for more than you agreed to, so it waits for you.
 	 *  Moving an extension inside Luft always does.
 	 */

@@ -1,3 +1,4 @@
+use luft_software::apps::flatpak::Permissions;
 use sabine_service::{SabineVersion, SystemCompatibility};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -135,6 +136,14 @@ impl Release {
     /// Whether a sandbox holds the app to what it declares.
     pub fn sandboxed(&self) -> bool {
         self.access == Access::Limited
+    }
+
+    /// What the app can use in its sandbox, when it runs in one.
+    pub fn sandbox(&self) -> Option<Permissions> {
+        self.permissions
+            .as_ref()
+            .filter(|declared| self.sandboxed() && declared.unsandboxed.is_none())
+            .map(|declared| declared.declaration().permissions())
     }
 
     pub fn reaches(&self, draw: f64) -> bool {

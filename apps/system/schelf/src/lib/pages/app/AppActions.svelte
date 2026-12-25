@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { commands, type CatalogApp, type InstalledApp, type Job, type Permissions, type StoreDetails } from '#lib/bindings.js';
+	import { commands, type CatalogApp, type InstalledApp, type Job, type Permissions, type StoreDetails, type StoreUpdate } from '#lib/bindings.js';
 	import type { Access } from '#lib/app/permissions.js';
 	import { broadAccess } from '#lib/catalog/flathub.js';
 	import FlathubConsent from '#lib/components/FlathubConsent.svelte';
@@ -14,7 +14,7 @@
 	import { library } from '#lib/state/library.svelte.js';
 	import { operations } from '#lib/state/operations.svelte.js';
 	import { policy } from '#lib/state/policy.svelte.js';
-	import { storeJob, updateJob } from '#lib/app/jobs.js';
+	import { askedByUpdate, storeJob, updateJob } from '#lib/app/jobs.js';
 	import { sandboxLacks } from '#lib/app/extensionAccess.js';
 	import StoreConsent from './StoreConsent.svelte';
 
@@ -30,7 +30,8 @@
 	let { name, listing, store, installed, permissions, pulled }: Props = $props();
 
 	let removing = $state(false);
-	let consenting = $state<'install' | 'update' | null>(null);
+	let consenting = $state(false);
+	let reviewing = $state<StoreUpdate | null>(null);
 	let flathubAccess = $state<Access[] | null>(null);
 
 	const listingKey = $derived(listing?.origin === 'fedora' ? `system/${listing.package ?? listing.id}` : listing ? catalogKey(listing) : null);
@@ -48,11 +49,15 @@
 		void operations.run(key, name, job);
 	}
 
-	function agreed(fullAccess: boolean) {
-		const job = store && storeJob(store, fullAccess, consenting === 'update');
-		const key = consenting === 'update' ? installed?.key : listingKey;
-		consenting = null;
-		if (job && key) run(key, job);
+	function agreedToInstall(fullAccess: boolean) {
+		consenting = false;
+		const job = store && storeJob(store, fullAccess);
+		if (job && listingKey) run(listingKey, job);
+	}
+
+	function agreedToUpdate({ id, consent }: StoreUpdate, fullAccess: boolean) {
+		reviewing = null;
+		if (installed) run(installed.key, { kind: 'updateStore', id, consent: { ...consent, fullAccess } });
 	}
 
 	function installFlathub() {
@@ -62,7 +67,7 @@
 
 	async function install() {
 		if (!listing || !listingKey) return;
-		if (listing.origin === 'schelf') consenting = 'install';
+		if (listing.origin === 'schelf') consenting = true;
 		else if (listing.origin === 'flathub') {
 			const access = await broadAccess(listing.id, permissions);
 			if (access.length) flathubAccess = access;
@@ -72,7 +77,7 @@
 
 	function updateNow() {
 		if (!installed || !update) return;
-		if (update.store?.widens) consenting = 'update';
+		if (update.store?.widens) reviewing = update.store;
 		else run(installed.key, updateJob(update));
 	}
 </script>
@@ -119,7 +124,19 @@
 {/if}
 
 {#if consenting && store}
-	<StoreConsent {store} updating={consenting === 'update'} movesInside={consenting === 'update' && !!update?.store?.movesInside} onconfirm={agreed} onclose={() => (consenting = null)} />
+	<StoreConsent asked={store} onconfirm={agreedToInstall} onclose={() => (consenting = false)} />
+{/if}
+
+{#if reviewing}
+	{@const reviewed = reviewing}
+	<StoreConsent
+		asked={askedByUpdate(reviewed)}
+		updating
+		replaced={reviewed.replacement ? reviewed.name : null}
+		movesInside={reviewed.movesInside}
+		onconfirm={(fullAccess) => agreedToUpdate(reviewed, fullAccess)}
+		onclose={() => (reviewing = null)}
+	/>
 {/if}
 
 {#if flathubAccess}

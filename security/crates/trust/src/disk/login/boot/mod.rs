@@ -1,5 +1,6 @@
 mod configuration;
 mod fstab;
+pub(super) use configuration::set_aside;
 
 use std::ffi::CString;
 use std::fs;

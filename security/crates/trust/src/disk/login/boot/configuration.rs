@@ -32,7 +32,7 @@ fn blank(path: &Path) -> Result<bool> {
     })
 }
 
-pub(super) fn set_aside(path: &Path) -> Result<()> {
+pub(in crate::disk::login) fn set_aside(path: &Path) -> Result<()> {
     if let Ok(target) = fs::read_link(path) {
         fs::remove_file(path)?;
         eprintln!(

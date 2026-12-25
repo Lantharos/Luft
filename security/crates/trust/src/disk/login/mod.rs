@@ -243,15 +243,23 @@ impl Account {
         Ok(true)
     }
 
+    /// An empty folder to mount the home on. Anything left there while it was locked is set aside.
+    fn mount_point(&self) -> Result<String> {
+        let target = self.target();
+        let path = Path::new(&target);
+        if private_dir(path).is_err() || fs::read_dir(path)?.next().is_some() {
+            if path.symlink_metadata().is_ok() {
+                boot::set_aside(path)?;
+            }
+            fs::DirBuilder::new().mode(0o000).create(path)?;
+        }
+        Ok(target)
+    }
+
     fn publish(&self, mount: &str) -> Result<()> {
         let source = format!("{mount}/home");
         self.check_owner(Path::new(&source))?;
-        let target = self.target();
-        if !Path::new(&target).try_exists()? {
-            fs::DirBuilder::new().mode(0o000).create(&target)?;
-        }
-        private_dir(Path::new(&target))?;
-        ensure!(fs::read_dir(&target)?.next().is_none(), "Home is not empty");
+        let target = self.mount_point()?;
         mount_bind(source.as_str(), target.as_str())?;
         if let Err(error) = relabel(&[PathBuf::from(&target)]) {
             unbind(&target)?;

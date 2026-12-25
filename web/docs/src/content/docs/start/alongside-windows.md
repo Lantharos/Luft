@@ -44,7 +44,7 @@ Install Luft won't touch Windows when changing it could lose data. It says why, 
 Each has its own switch in the installer, also when Luft goes onto another drive than Windows:
 
 - **Turn off Fast Startup in Windows.** With Fast Startup, *Shut down* in Windows is really a kind of hibernation. Windows' drive stays in use, and sound, Wi-Fi and Bluetooth can start in Luft in the state Windows left them. Luft changes the setting while Windows is fully off, and keeps a copy of Windows' registry as it was, at `Windows\System32\config\SYSTEM.luft-backup`.
-- **Keep the clock right in both.** Windows keeps the computer's clock in local time and Luft in UTC, so the time jumps when you switch. Luft asks Windows to use UTC too. If the installer couldn't, because Windows wasn't fully shut down or came later, Luft offers it once in a notification.
+- **Keep the clock right in both.** Windows keeps the computer's clock in local time and Luft in UTC, so the time jumps when you switch. Luft asks Windows to use UTC too. If the installer couldn't, because Windows wasn't fully shut down, Luft offers it once in a notification.
 - **Bring your Bluetooth devices.** Devices paired in Windows work in Luft right away. Ones you pair in Windows later come over from Settings, under Bluetooth.
 
 Windows' settings are only changed when Windows was shut down fully and isn't locked with BitLocker. To do it yourself in Windows instead: in Control Panel, open Power Options, *Choose what the power buttons do*, and clear *Turn on fast startup*. For the clock, run this in a terminal opened as administrator:

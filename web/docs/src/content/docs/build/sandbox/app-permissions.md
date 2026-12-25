@@ -117,4 +117,4 @@ Shortly after sign-in and every hour after, `luft-app-revocations.timer` runs `s
 
 ### Preinstalled apps
 
-The image keeps apps to add in `/usr/share/luft/preinstall`, and Schelf adds each to the account once, a few seconds after signing in,, so a removed app stays removed. A store app there comes as its listing holding only the release the image ships, next to that release's file, and installs as a download from schelf.store would, without going online. A file whose size or SHA-256 differs from its listing isn't installed. From then on Schelf updates it like any store app.
+The image keeps apps to add in `/usr/share/luft/preinstall`, and Schelf adds each to the account once, a few seconds after signing in, so a removed app stays removed. A store app there comes as its listing holding only the release the image ships, next to that release's file, and installs as a download from schelf.store would, without going online. A file whose size or SHA-256 differs from its listing isn't installed. From then on Schelf updates it like any store app.

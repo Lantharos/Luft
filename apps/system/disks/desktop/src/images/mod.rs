@@ -70,6 +70,29 @@ pub fn default_folder() -> String {
         .into_owned()
 }
 
+/// The one copy that may run at a time, held until it ends.
+struct Job {
+    running: Arc<Mutex<Option<Arc<AtomicBool>>>>,
+    cancelled: Arc<AtomicBool>,
+}
+
+impl Job {
+    fn start(self, events: &Events, block: &str, direction: Direction) {
+        let events = events.clone();
+        let block = block.to_owned();
+        std::thread::spawn(move || {
+            let _hold = luft_app::block_on(Hold::take(&direction.reason()));
+            copy::run(&events, &block, direction, &self.cancelled);
+        });
+    }
+}
+
+impl Drop for Job {
+    fn drop(&mut self) {
+        *self.running.lock() = None;
+    }
+}
+
 impl Imaging {
     pub async fn create(
         &self,
@@ -77,6 +100,7 @@ impl Imaging {
         block: &str,
         destination: &Path,
     ) -> Result<(), String> {
+        let job = self.claim()?;
         if destination.exists() {
             return Err(t!(L10N, "disks-image-exists"));
         }
@@ -88,7 +112,7 @@ impl Imaging {
         let source: zbus::OwnedFd =
             udisks::call(block, BLOCK, "OpenForBackup", &(no_options(),)).await?;
         let output = File::create_new(destination).map_err(|error| error.to_string())?;
-        self.start(
+        job.start(
             events,
             block,
             Direction::Create {
@@ -97,7 +121,8 @@ impl Imaging {
                 destination: destination.to_path_buf(),
                 size,
             },
-        )
+        );
+        Ok(())
     }
 
     pub async fn choose(&self) -> Result<Option<ChosenImage>, String> {
@@ -117,6 +142,7 @@ impl Imaging {
     }
 
     pub async fn restore(&self, events: &Events, block: &str, image: &Path) -> Result<(), String> {
+        let job = self.claim()?;
         let input = File::open(image).map_err(|error| error.to_string())?;
         let objects = udisks::objects().await?;
         let capacity = objects
@@ -137,7 +163,7 @@ impl Imaging {
         mounting::release_in(&objects, block).await?;
         let target: zbus::OwnedFd =
             udisks::call(block, BLOCK, "OpenForRestore", &(no_options(),)).await?;
-        self.start(
+        job.start(
             events,
             block,
             Direction::Restore {
@@ -145,7 +171,8 @@ impl Imaging {
                 target: File::from(OwnedFd::from(target)),
                 size,
             },
-        )
+        );
+        Ok(())
     }
 
     pub fn cancel(&self) {
@@ -154,23 +181,16 @@ impl Imaging {
         }
     }
 
-    fn start(&self, events: &Events, block: &str, direction: Direction) -> Result<(), String> {
-        let cancelled = Arc::new(AtomicBool::new(false));
-        {
-            let mut running = self.running.lock();
-            if running.is_some() {
-                return Err(t!(L10N, "disks-image-busy"));
-            }
-            *running = Some(cancelled.clone());
+    fn claim(&self) -> Result<Job, String> {
+        let mut running = self.running.lock();
+        if running.is_some() {
+            return Err(t!(L10N, "disks-image-busy"));
         }
-        let running = self.running.clone();
-        let events = events.clone();
-        let block = block.to_owned();
-        std::thread::spawn(move || {
-            let _hold = luft_app::block_on(Hold::take(&direction.reason()));
-            copy::run(&events, &block, direction, &cancelled);
-            *running.lock() = None;
-        });
-        Ok(())
+        let cancelled = Arc::new(AtomicBool::new(false));
+        *running = Some(cancelled.clone());
+        Ok(Job {
+            running: self.running.clone(),
+            cancelled,
+        })
     }
 }

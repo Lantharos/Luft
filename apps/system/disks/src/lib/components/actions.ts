@@ -38,7 +38,7 @@ function imageActions(drive: Drive, block: string, name: string): Action[] {
 			label: t('disks-action-restore-image'),
 			run: () =>
 				void disks.run(block, async () => {
-					const image = await commands.disksImageChoose();
+					const image = await commands.disksImageChoose(WAIT);
 					if (image) dialogs.open({ kind: 'restore', drive, block, target: name, image });
 				})
 		}

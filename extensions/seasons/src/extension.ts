@@ -91,8 +91,13 @@ const enable: Enable<Granted> = seasons => {
     impact.sync(visible && scene?.effect === 'custom' && desktop.wallpaperVisible && !seasons.calls.active ? presets.chosen : null);
     toggle.update({ subtitle: subtitle(), icon: icon() });
   };
+  let shown: string | null = null;
   const picturesChanged = () => {
-    pictures = showPictures(sky.layer('custom'), presets.chosen);
+    const chosen = JSON.stringify(presets.chosen?.pictures ?? []);
+    if (chosen !== shown) {
+      shown = chosen;
+      pictures = showPictures(sky.layer('custom'), presets.chosen);
+    }
     update();
   };
   picturesChanged();

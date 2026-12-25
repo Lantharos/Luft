@@ -30,6 +30,8 @@ if grep -qw journal /proc/cmdline; then
     echo installed >/tmp/extension/opt/application
     mkdir -p /data/state/os/default/var/lib/luft/system-packages
     mkfs.erofs /data/state/os/default/var/lib/luft/system-packages/packages.raw /tmp/extension
+    mkdir -p /data/state/os/default/var/{lib/luft/system-packages/builds/old,cache/luft/system-packages/dnf}
+    echo unbound >/data/state/os/default/var/lib/luft/system-packages/packages
     previous=/data/state/os/default/var/home/owner
     mkdir -p "$previous/../guest"
     echo private >"$previous/../guest/document"
@@ -290,6 +292,9 @@ echo owner-password | trustctl encryption open-session /dev/vda3 "$owner"
 read -r expected _ </state/check
 [[ "$(sha256sum /run/trustd/machine/content)" == "$expected  /run/trustd/machine/content" ]]
 [[ ! -e /run/trustd/machine/state/os/default/var/home/owner ]]
+grep -qx unbound /run/trustd/machine/state/os/default/var/lib/luft/system-packages/packages
+[[ ! -e /run/trustd/machine/state/os/default/var/lib/luft/system-packages/builds ]]
+[[ ! -e /run/trustd/machine/state/os/default/var/cache/luft/system-packages/dnf ]]
 copied="/run/trustd/homes/$owner/home"
 [[ "$copied/document" -ef "$copied/Documents/linked" && -L "$copied/Documents/link" ]]
 grep -qx private "$copied/Documents/link"

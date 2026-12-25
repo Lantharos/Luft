@@ -15,6 +15,13 @@ use crate::system::secrets::secret::Secret;
 
 const IMPORT: &str = "/sysroot/luft-importing";
 
+/// What the previous version built from the system packages and downloaded for them, which
+/// the new one builds again from their list.
+const BUILT: [&str; 2] = [
+    "lib/luft/system-packages/builds",
+    "cache/luft/system-packages",
+];
+
 /// How many homes move before the one of `user`, and how many do in all.
 pub(super) fn moved(user: &str) -> Result<(u64, u64)> {
     let users: Vec<String> = serde_json::from_slice(&fs::read(IMPORT)?)?;
@@ -60,8 +67,8 @@ pub fn import_accounts(users: &[String], phrases: &[Secret]) -> Result<()> {
     } else if !complete {
         let access = account::Access::initial(&partition, &phrases[0])?;
         home::with_access(&partition, &access, || {
-            let homes = Path::new(home::STATE).join("state/os/default/var/home");
-            let folders = fs::read_dir(homes)?
+            let var = Path::new(home::STATE).join("state/os/default/var");
+            let folders = fs::read_dir(var.join("home"))?
                 .map(|entry| Ok(entry?.file_name()))
                 .collect::<Result<BTreeSet<_>>>()?;
             ensure!(
@@ -74,6 +81,11 @@ pub fn import_accounts(users: &[String], phrases: &[Secret]) -> Result<()> {
                 header.keyslots.len() == 1 && header.has(luks::RECOVERY),
                 "Complete machine conversion before importing"
             );
+            for built in BUILT.map(|folder| var.join(folder)) {
+                if built.try_exists()? {
+                    fs::remove_dir_all(built)?;
+                }
+            }
             paths::write_private(progress, &plan)?;
             File::open("/sysroot")?.sync_all()?;
             Ok(())

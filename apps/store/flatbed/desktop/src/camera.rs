@@ -19,7 +19,6 @@ const REQUEST: Request = Request {
 };
 
 const LOOK_EVERY: Duration = Duration::from_millis(90);
-
 const LOOK_SIDE: u16 = 480;
 
 struct Live {
@@ -65,8 +64,6 @@ fn pixels(frame: &Frame) -> Option<RgbImage> {
     }))
 }
 
-/// The frame small enough to look for a page in. A JPEG is decoded straight
-/// to that size, which costs far less than decoding all of it.
 fn glance(frame: &Frame) -> Option<RgbImage> {
     if !frame.is_jpeg() {
         return pixels(frame);
@@ -83,8 +80,6 @@ fn glance(frame: &Frame) -> Option<RgbImage> {
     }
 }
 
-/// A thread that looks for the page in the frames it's handed, one at a time,
-/// for as long as the camera is open.
 fn looker(page: Arc<Mutex<Option<Quad>>>) -> std::io::Result<SyncSender<Arc<Frame>>> {
     let (sender, frames) = mpsc::sync_channel::<Arc<Frame>>(0);
     std::thread::Builder::new()

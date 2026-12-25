@@ -89,7 +89,11 @@ pub fn read(page: &Page) -> Result<Option<Vec<Word>>, String> {
 
 fn keep(folder: &Path, page: &Page, languages: &[String], words: &[Word]) {
     let document = super::lock();
-    if !document.pages.iter().any(|kept| kept.id == page.id) {
+    if !document
+        .pages
+        .iter()
+        .any(|kept| (&kept.id, kept.shape) == (&page.id, page.shape))
+    {
         return;
     }
     let reading = Reading {

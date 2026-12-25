@@ -196,7 +196,7 @@ fn save_pictures(
     mode: Mode,
     format: Format,
 ) -> Result<Saved, String> {
-    let several = pages.len() > 1;
+    let several = target.is_dir();
     let paths = if several {
         free_names(target, name, pages.len(), format.extension())
     } else {

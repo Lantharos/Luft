@@ -27,8 +27,6 @@ const PAGE_STALLS_AFTER: Duration = Duration::from_secs(60);
 const CANCEL_CHECK_EVERY: Duration = Duration::from_millis(100);
 const LARGEST_PAGE: u64 = 1 << 30;
 
-/// Asks a running scan to stop. A scanner can keep a request for a page
-/// open for minutes, so its job is deleted over a second connection.
 #[derive(Default)]
 pub struct Cancel {
     pub asked: AtomicBool,
@@ -325,6 +323,10 @@ fn receive(
 
 #[cfg(test)]
 mod tests {
+    use std::io::Write;
+    use std::net::{TcpListener, TcpStream};
+    use std::sync::{Arc, Condvar};
+
     use super::*;
 
     #[test]
@@ -339,5 +341,100 @@ mod tests {
         );
         assert_eq!(path_on_scanner("https://printer.local"), None);
         assert_eq!(path_on_scanner("ScanJobs/7"), None);
+    }
+
+    struct Nothing;
+
+    impl Progress for Nothing {
+        fn preview(&mut self, _: &[u8]) {}
+
+        fn page_encoded(&mut self, _: Vec<u8>, _: f32) -> Result<(), String> {
+            Ok(())
+        }
+
+        fn page_pixels(&mut self, _: image::RgbImage, _: f32) -> Result<(), String> {
+            Ok(())
+        }
+    }
+
+    const PLATEN: &str = "<ScannerCapabilities><Platen><PlatenInputCaps><MaxWidth>2550</MaxWidth>\
+        <MaxHeight>3300</MaxHeight><SettingProfiles><SettingProfile><ColorModes>\
+        <ColorMode>RGB24</ColorMode></ColorModes><DocumentFormats>\
+        <DocumentFormat>image/jpeg</DocumentFormat></DocumentFormats><SupportedResolutions>\
+        <DiscreteResolutions><DiscreteResolution><XResolution>300</XResolution>\
+        <YResolution>300</YResolution></DiscreteResolution></DiscreteResolutions>\
+        </SupportedResolutions></SettingProfile></SettingProfiles></PlatenInputCaps></Platen>\
+        </ScannerCapabilities>";
+
+    fn holding_scanner(waiting: mpsc::Sender<()>) -> u16 {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let deleted = Arc::new((Mutex::new(false), Condvar::new()));
+        thread::spawn(move || {
+            for stream in listener.incoming().map_while(Result::ok) {
+                let (waiting, deleted) = (waiting.clone(), deleted.clone());
+                thread::spawn(move || answer(stream, &waiting, &deleted));
+            }
+        });
+        port
+    }
+
+    fn answer(mut stream: TcpStream, waiting: &mpsc::Sender<()>, deleted: &(Mutex<bool>, Condvar)) {
+        let mut request = Vec::new();
+        let mut chunk = [0; 4096];
+        while !request.ends_with(b"\r\n\r\n") && !request.ends_with(b"</scan:ScanSettings>") {
+            match stream.read(&mut chunk) {
+                Ok(read) if read > 0 => request.extend_from_slice(&chunk[..read]),
+                _ => return,
+            }
+        }
+        let (head, body) = if request.starts_with(b"GET /eSCL/ScannerCapabilities") {
+            ("200 OK", PLATEN)
+        } else if request.starts_with(b"POST") {
+            ("201 Created\r\nLocation: /eSCL/ScanJobs/1", "")
+        } else if request.starts_with(b"DELETE") {
+            *deleted.0.lock().unwrap() = true;
+            deleted.1.notify_all();
+            ("200 OK", "")
+        } else {
+            waiting.send(()).unwrap();
+            let gone = deleted.0.lock().unwrap();
+            drop(deleted.1.wait_while(gone, |gone| !*gone).unwrap());
+            ("404 Not Found", "")
+        };
+        let length = body.len();
+        let _ = write!(
+            stream,
+            "HTTP/1.1 {head}\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n{body}"
+        );
+    }
+
+    #[test]
+    fn cancelling_ends_a_page_the_scanner_is_still_working_on() {
+        let (waiting, reached) = mpsc::channel();
+        let endpoint = Endpoint {
+            base: format!("http://127.0.0.1:{}/eSCL", holding_scanner(waiting)),
+        };
+        let cancel = Arc::new(Cancel::default());
+        let (finished, result) = mpsc::channel();
+        thread::spawn({
+            let cancel = cancel.clone();
+            move || {
+                let pin = Pin::expecting(None);
+                finished.send(scan(
+                    &endpoint,
+                    &pin,
+                    Feed::Glass,
+                    true,
+                    300,
+                    &cancel,
+                    &mut Nothing,
+                ))
+            }
+        });
+        reached.recv_timeout(Duration::from_secs(10)).unwrap();
+        cancel.ask();
+        let result = result.recv_timeout(Duration::from_secs(10)).unwrap();
+        assert!(matches!(result, Err(ScanError::Cancelled)));
     }
 }

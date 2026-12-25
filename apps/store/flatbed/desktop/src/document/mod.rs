@@ -53,8 +53,6 @@ fn lock() -> std::sync::MutexGuard<'static, Document> {
     DOCUMENT.lock().expect("document lock")
 }
 
-/// Moves a document that can't be read out of the way, so new pages don't
-/// take the place of its ones.
 fn set_aside(error: impl std::fmt::Display) {
     let seconds = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -191,7 +189,6 @@ fn develop_later(ids: impl IntoIterator<Item = String>) {
     DEVELOP.1.notify_all();
 }
 
-/// Waits until every page looks the way it was last asked to.
 pub fn wait_until_developed() {
     let develop = DEVELOP.0.lock().expect("develop queue");
     drop(

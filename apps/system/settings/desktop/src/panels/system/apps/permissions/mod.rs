@@ -6,13 +6,13 @@ mod watch;
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Once;
 
-use luft_app::launch;
 use luft_app::apps::App;
 use luft_app::dbus;
 use luft_app::identity::permissions::{
     self, Apps, BUS, DEVICES, DOWNLOADS, FOLDERS, MICROPHONE, NETWORK, NO, READ_ONLY_FOLDERS, X11,
     YES,
 };
+use luft_app::launch;
 use luft_app::{Commands, Empty, Events};
 use luft_software::apps::places::{self, Access, DriveTarget, GivenDrive, PluggedDrive};
 use luft_software::apps::{appimage, flatpak};

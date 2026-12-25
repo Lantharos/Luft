@@ -6,7 +6,7 @@ mod overview;
 mod state;
 mod store;
 
-use luft_app::dbus::{self, failed};
+use luft_app::dbus::power;
 use luft_app::launch::{self, Token};
 use luft_app::{Commands, Empty, Events};
 use luft_software::apps::updates;
@@ -162,7 +162,7 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command("updates_switch", switch)
         .command("updates_switch_channel", switch_channel)
         .command_async("updates_stable_release", stable_release)
-        .command_async("updates_restart", restart)
+        .command_async("updates_restart", |Empty {}| power::restart())
         .command_async("updates_preferences", policy)
         .command_async("updates_set_preferences", system_image::set_policy)
         .command("updates_apps", |Empty {}| {

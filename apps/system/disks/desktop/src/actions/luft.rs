@@ -1,5 +1,4 @@
 use luft_app::Events;
-use luft_app::dbus::{self, failed};
 use luft_disks::systems::luft::{self, Growth, Route};
 use luft_trust::Outcome;
 use serde::Serialize;

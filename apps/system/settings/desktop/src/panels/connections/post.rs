@@ -1,5 +1,5 @@
-use luft_app::launch::{self, Token};
 use luft_app::dbus::{self, failed};
+use luft_app::launch::{self, Token};
 use luft_app::{Commands, Empty};
 use sabine::SabineWindow;
 use serde::Serialize;

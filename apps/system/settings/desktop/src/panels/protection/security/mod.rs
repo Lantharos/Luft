@@ -12,8 +12,9 @@ use luft_app::{Commands, Empty, Events};
 use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 
+use luft_app::dbus::service as properties;
 use luft_trust::TRUST;
-use luft_app::dbus::service::Service;
+use properties::Service;
 use specta::Type;
 use trust::Trust;
 use usb::{USB_PROTECTION, UsbMode, UsbProtection};

@@ -1,9 +1,7 @@
 use std::fs;
 
-use luft_app::dbus::{self, failed};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use zbus::Proxy;
 
 const INCIDENTS: &str = "/var/lib/luft-watchdog/incidents";
 

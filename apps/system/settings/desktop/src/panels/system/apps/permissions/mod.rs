@@ -6,6 +6,7 @@ mod watch;
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Once;
 
+use luft_app::launch;
 use luft_app::apps::App;
 use luft_app::dbus;
 use luft_app::identity::permissions::{
@@ -61,6 +62,12 @@ struct PermissionChange {
 #[derive(Deserialize, Type)]
 struct AppTarget {
     app: String,
+}
+
+#[derive(Deserialize, Type)]
+struct FullAccess {
+    app: String,
+    token: Option<String>,
 }
 
 #[derive(Deserialize, Type)]
@@ -221,12 +228,9 @@ async fn revoke_full_access(Revoke { app, app_image }: Revoke) -> Result<(), Str
     }
 }
 
-fn ask_for_full_access(AppTarget { app }: AppTarget) -> Result<(), String> {
-    gio::AppInfo::launch_default_for_uri(
-        &format!("{FULL_ACCESS_LINK}{app}"),
-        None::<&gio::AppLaunchContext>,
-    )
-    .map_err(|error| error.to_string())
+fn ask_for_full_access(FullAccess { app, token }: FullAccess) -> Result<(), String> {
+    launch::open(&format!("{FULL_ACCESS_LINK}{app}"), token.as_deref())
+        .map_err(|error| error.to_string())
 }
 
 async fn forget_passwords(AppTarget { app }: AppTarget) -> Result<(), String> {

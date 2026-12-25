@@ -6,7 +6,7 @@
 	import UsersRound from '@luft/symbols/icons/users-round';
 	import X from '@luft/symbols/icons/x';
 	import { t } from '@luft/i18n';
-	import { IconButton, Row, Section } from '@luft/ui';
+	import { activationToken, IconButton, Row, Section } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
@@ -65,7 +65,7 @@
 
 <p class="-mt-3 px-2 text-[13px] text-[var(--text-muted)]">
 	{t('settings-post-localsend')}
-	<button type="button" class="link" onclick={() => post.attempt(() => commands.postGetLocalsend())}>{t('settings-post-localsend-link')}</button>
+	<button type="button" class="link" onclick={() => post.attempt(async () => commands.postGetLocalsend({ token: await activationToken() }))}>{t('settings-post-localsend-link')}</button>
 </p>
 
 {#if pairing}

@@ -1,6 +1,6 @@
 import { files } from '@lantharos/sabine';
 import { t } from '@luft/i18n';
-import { errorText } from '@luft/ui';
+import { activationToken, errorText } from '@luft/ui';
 import { commands, events } from '#lib/bindings.js';
 import type { AppAccess, GivenDrive, PluggedDrive, SandboxDevice, SandboxSwitch, Switchable } from '#lib/bindings.js';
 
@@ -35,7 +35,7 @@ export class Permissions {
 
 	revokeFullAccess = (app: AppAccess) => this.run(() => commands.appsFullAccessRevoke({ app: app.id, appImage: app.appImage }));
 
-	askForFullAccess = (app: AppAccess) => this.run(() => commands.appsFullAccessAsk({ app: app.id }));
+	askForFullAccess = (app: AppAccess) => this.run(async () => commands.appsFullAccessAsk({ app: app.id, token: await activationToken() }));
 
 	forgetPasswords = (app: AppAccess) => this.run(() => commands.appsPasswordsForget({ app: app.id }));
 

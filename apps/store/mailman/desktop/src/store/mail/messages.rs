@@ -6,7 +6,7 @@ use super::departures::{depart, depart_removed};
 use super::index::{self, Entry};
 use crate::mail::classify;
 use crate::mail::envelope::Envelope;
-use crate::store::{Mailbox, Role, Store, now};
+use crate::store::{Mailbox, Role, Store, now, queue};
 
 pub struct NewMessage {
     pub remote: String,
@@ -43,6 +43,14 @@ impl Flag {
 }
 
 impl Flags {
+    fn set(&mut self, flag: Flag, value: bool) {
+        match flag {
+            Flag::Seen => self.seen = value,
+            Flag::Flagged => self.flagged = value,
+            Flag::Answered => self.answered = value,
+        }
+    }
+
     pub fn from_imap(flags: &[String]) -> Self {
         let has = |name: &str| flags.iter().any(|flag| flag.eq_ignore_ascii_case(name));
         Self {
@@ -86,13 +94,18 @@ impl Store {
     pub fn update_flags(&self, mailbox: i64, changes: &[(String, Flags)]) -> Result<usize, String> {
         self.writing(|connection| {
             let transaction = connection.transaction()?;
+            let pending = queue::pending_flags(&transaction, mailbox)?;
             let mut changed = 0;
             {
                 let mut update = transaction.prepare_cached(
                     "UPDATE messages SET seen = ?3, flagged = ?4, answered = ?5, draft = ?6
                      WHERE mailbox = ?1 AND remote = ?2 AND NOT (seen = ?3 AND flagged = ?4 AND answered = ?5 AND draft = ?6)",
                 )?;
-                for (remote, flags) in changes {
+                for (remote, server) in changes {
+                    let mut flags = *server;
+                    for (flag, value) in pending.get(remote).into_iter().flatten() {
+                        flags.set(*flag, *value);
+                    }
                     changed += update.execute(params![mailbox, remote, flags.seen, flags.flagged, flags.answered, flags.draft])?;
                 }
             }

@@ -92,6 +92,8 @@ const USRLOCAL_SUBDIRS: &[&str] = &[
     "libexec",
     "sbin",
     "share",
+    "share/accountsservice",
+    "share/accountsservice/interfaces",
     "share/polkit-1",
     "share/polkit-1/actions",
     "share/polkit-1/rules.d",

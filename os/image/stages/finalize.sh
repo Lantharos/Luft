@@ -132,7 +132,7 @@ seed_the_boot_loader_beside_the_start() {
 }
 
 make_watched_folders() {
-  install -d -m 0755 /etc/polkit-1/actions /etc/NetworkManager/VPN /etc/gdm
+  install -d -m 0755 /etc/polkit-1/actions /etc/NetworkManager/VPN /etc/gdm /etc/nvme
 }
 
 make_efi_mountpoint() {

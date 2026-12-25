@@ -42,8 +42,8 @@ pub struct Room {
 impl Room {
     pub fn new(root: &Path, free: u64, needed: u64) -> io::Result<Self> {
         let older = older(root)?;
-        let replacing = older.iter().map(|older| older.size).sum();
-        let fit = match order(free, needed, replacing) {
+        let free = free + total(&leftovers(root, None)?);
+        let fit = match order(free, needed, total(&older)) {
             Ok(Order::CopyFirst) => Fit::Beside,
             Ok(Order::RemoveFirst) => Fit::Replacing,
             Err(_) => Fit::No,
@@ -63,13 +63,13 @@ fn is_luft(name: &str) -> bool {
     name.starts_with("luft") && name.ends_with(".iso")
 }
 
-fn older(root: &Path) -> io::Result<Vec<Older>> {
+fn files(root: &Path, wanted: impl Fn(&str) -> bool) -> io::Result<Vec<Older>> {
     let mut found = Vec::new();
     for entry in fs::read_dir(root)? {
         let entry = entry?;
         let name = entry.file_name().to_string_lossy().into_owned();
         let metadata = entry.metadata()?;
-        if metadata.is_file() && is_luft(&name) {
+        if metadata.is_file() && wanted(&name) {
             found.push(Older {
                 name,
                 size: metadata.len(),
@@ -78,6 +78,22 @@ fn older(root: &Path) -> io::Result<Vec<Older>> {
     }
     found.sort_by(|a, b| a.name.cmp(&b.name));
     Ok(found)
+}
+
+fn older(root: &Path) -> io::Result<Vec<Older>> {
+    files(root, is_luft)
+}
+
+/// Copies that were cut off, by a power cut or a pulled stick.
+fn leftovers(root: &Path, image: Option<&str>) -> io::Result<Vec<Older>> {
+    files(root, |name| {
+        name.strip_suffix(STAGED)
+            .is_some_and(|name| is_luft(name) || Some(name) == image)
+    })
+}
+
+fn total(files: &[Older]) -> u64 {
+    files.iter().map(|file| file.size).sum()
 }
 
 fn order(free: u64, needed: u64, replacing: u64) -> Result<Order, u64> {
@@ -195,6 +211,15 @@ pub fn add(
         .ok_or_else(|| t!(L10N, "stick-iso-no-name"))?
         .to_string_lossy()
         .into_owned();
+    let leftovers = leftovers(ventoy.root, Some(&name)).map_err(|error| error.to_string())?;
+    let free = ventoy.free + total(&leftovers);
+    remove(
+        ventoy.root,
+        &leftovers
+            .into_iter()
+            .map(|file| file.name)
+            .collect::<Vec<_>>(),
+    )?;
     let older = older(ventoy.root).map_err(|error| error.to_string())?;
     let replaced: Vec<&Older> = older
         .iter()
@@ -208,7 +233,7 @@ pub fn add(
         .into_iter()
         .map(|older| older.name.clone())
         .collect();
-    let order = order(ventoy.free, length, replacing)
+    let order = order(free, length, replacing)
         .map_err(|short| t!(L10N, "stick-no-room", size = short.div_ceil(1_000_000)))?;
     if order == Order::RemoveFirst {
         remove(ventoy.root, &replaced)?;

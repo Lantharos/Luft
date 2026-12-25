@@ -1,5 +1,6 @@
 pub mod deployment;
 pub mod footprint;
+pub mod image;
 pub mod manifest;
 pub mod requested;
 pub mod sources;

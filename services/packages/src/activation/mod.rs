@@ -12,7 +12,7 @@ use crate::command::run;
 use crate::state::footprint::Footprint;
 use crate::state::manifest::{Build, Declared};
 use crate::state::sources::Sources;
-use crate::state::{self, deployment, folder, load};
+use crate::state::{self, deployment, folder, image, load};
 use request::Request;
 pub use system::linked;
 
@@ -62,6 +62,7 @@ fn take_away(old: Option<&Build>) -> Result<()> {
         .and_then(|()| system::refresh())
         .and_then(|()| exports::export(old, None));
     let cleared = state::footprint().and_then(|mut footprint| {
+        footprint.hand_over(&image::declared()?);
         let cleared = footprint.clear(&Declared::default());
         state::save_footprint(&footprint)?;
         cleared
@@ -70,11 +71,14 @@ fn take_away(old: Option<&Build>) -> Result<()> {
     stopped.and(unlinked).and(cleared).and(settled)
 }
 
-/// Whether someone took a package off the list between two builds. Only then is what the
-/// packages made deleted: a build that merely stops naming a folder, as when a dependency
-/// changes its name in an update, leaves the data in it alone.
-fn removes(old: Option<&Build>, build: &Build) -> bool {
-    old.is_some_and(|old| !old.requested.is_subset(&build.requested))
+/// Whether someone took a package off the list between two builds, and all that's still on it
+/// and was in the old build is in the new one. Only then is what the packages made deleted: a
+/// build that merely stops naming a folder, as when a dependency changes its name in an update
+/// or a package has to be left out, leaves the data in it alone.
+fn removes(old: &Build, build: &Build) -> bool {
+    let missing =
+        |name: &String| old.version_of(name).is_some() && build.version_of(name).is_none();
+    !old.requested.is_subset(&build.requested) && !build.requested.iter().any(missing)
 }
 
 fn apply(
@@ -89,8 +93,9 @@ fn apply(
     system::settle(build)?;
     exports::export(old, Some(build))?;
     system::create_tmpfiles(build)?;
-    if removes(old, build) {
-        footprint.clear(&build.declared)?;
+    if let Some(old) = old.filter(|old| removes(old, build)) {
+        footprint.hand_over(&image::declared()?);
+        footprint.clear(&footprint.staying(&old.declared, &build.declared))?;
         state::save_footprint(footprint)?;
     }
     system::after_removal(old, Some(build))?;

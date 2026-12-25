@@ -1,5 +1,5 @@
 mod accounts;
-mod declared;
+pub mod declared;
 mod install;
 mod made;
 mod plain;

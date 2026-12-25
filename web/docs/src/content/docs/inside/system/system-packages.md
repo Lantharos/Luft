@@ -73,7 +73,7 @@ Installing at runtime builds, then has the activation service link the build, ru
 
 Before a build is merged, `footprint.json` notes every path it declares that doesn't exist yet: package files in `/etc` and `/var`, tmpfiles.d entries, `StateDirectory=` and the folders daemons conventionally make for themselves, named after a package or unit. Users and groups are noted the same way. When a package leaves the list, whatever is noted and no longer declared is deleted, after ending what still runs as those users. Paths that existed before are never touched, and what fails to go stays noted, so removing again finishes the job.
 
-Nothing is deleted at any other time, not even when an update's build stops declaring a folder. What a daemon makes where nothing names it, such as the empty `/etc/cni/net.d` Docker's containerd leaves, also stays: deleting by guesswork, such as every path a program mentions, would sooner or later delete another program's files.
+Nothing is deleted at any other time, not even when an update's build stops declaring a folder. A removal deletes nothing either while a package that's still wanted is missing from the new build, and leaves what the build before didn't declare, such as the data of a package that already had to be left out. What Luft itself has come to bring since, going by the image's package database and sysusers.d files, is no longer noted. What a daemon makes where nothing names it, such as the empty `/etc/cni/net.d` Docker's containerd leaves, also stays: deleting by guesswork, such as every path a program mentions, would sooner or later delete another program's files.
 
 ## SELinux policy
 

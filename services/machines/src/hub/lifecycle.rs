@@ -196,12 +196,20 @@ async fn power_down(run: &Run) -> bool {
 /// off, switching it off when it doesn't within two minutes or `force`
 /// asks. `force` also drops what a sleeping machine had running.
 pub async fn stop(hub: &Arc<Hub>, id: &str, force: bool) -> Result<()> {
-    if force && let Some(run) = hub.run(id)? {
-        run.turn_off.send_replace(true);
+    if force {
+        stop_waiting(hub, id)?;
     }
     let lock = hub.lock(id)?;
     let _held = lock.lock().await;
     halt(hub, id, force).await
+}
+
+/// Lets whoever waits for a machine to shut down switch it off now.
+fn stop_waiting(hub: &Hub, id: &str) -> Result<()> {
+    if let Some(run) = hub.run(id)? {
+        run.turn_off.send_replace(true);
+    }
+    Ok(())
 }
 
 /// Does what `stop` does, for whoever holds the machine's lock.
@@ -247,13 +255,15 @@ pub async fn resume(hub: &Arc<Hub>, id: &str) -> Result<()> {
 }
 
 pub async fn delete(hub: &Arc<Hub>, id: &str) -> Result<()> {
-    stop(hub, id, true).await?;
+    stop_waiting(hub, id)?;
     let lock = hub.lock(id)?;
     let _held = lock.lock().await;
+    halt(hub, id, true).await?;
     files::remove(&hub.paths.machine(id))?;
     seamless::forget(hub, id);
     hub.remove(id);
     hub.thumbnails.forget(id);
     hub.removed(id).await;
-    luft::tidy(hub)
+    luft::tidy(hub);
+    Ok(())
 }

@@ -42,6 +42,15 @@ async fn id_of(reference: &str) -> Option<String> {
         .ok()
 }
 
+/// Removes an image a newer download took the name of, unless it has another.
+async fn forget(id: &str) -> Result<()> {
+    let names = podman(&["image", "inspect", "--format", "{{len .RepoTags}}", id]).await?;
+    if names == "0" {
+        podman(&["rmi", id]).await?;
+    }
+    Ok(())
+}
+
 /// The image, downloaded when this computer doesn't have it or the registry
 /// has a newer one. The one it replaces is removed.
 pub async fn fetch(reference: &str) -> Result<Image> {
@@ -63,7 +72,7 @@ pub async fn fetch(reference: &str) -> Result<Image> {
         .split_once(' ')
         .context("Podman didn't describe the image")?;
     if let Some(older) = before.filter(|older| older != id) {
-        let _ = podman(&["rmi", &older]).await;
+        let _ = forget(&older).await;
     }
     let follows = if reference == STABLE || reference.starts_with("localhost/") {
         STABLE

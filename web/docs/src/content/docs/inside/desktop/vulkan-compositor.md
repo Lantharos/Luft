@@ -80,6 +80,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - Keyboard repeat follows the delay and interval in Settings. Apps receive the rate in repeats per second, or zero when repeat is off. A nested session takes its repeat settings from the host.
 - Touchscreens touch the window under the finger, on the built-in display when there is one.
 - Keys follow the layouts, model and layout options picked in Settings, and change as soon as those do. Num Lock and Caps Lock stay as they were when the layouts change, and `numlock-state` in `org.gnome.desktop.peripherals.keyboard`, when it's set, turns Num Lock on or off.
+  - Kestrel watches `~/.config/xkb/symbols`, so saving a custom layout that's in use changes the keys right away.
   - The shell switches layouts and IBus input methods through `kestrel_input_sources_v1`.
   - While the screen is locked or a password field has the focus, only layouts are offered.
   - Nested, Kestrel reads the keys itself, so layouts switch there too.
@@ -94,7 +95,8 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 ## What apps get
 
 - Surfaces with shared-memory and dmabuf buffers, explicit and implicit sync, subsurfaces, viewports, fractional scale and content types.
-- xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further.
+- xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further. A popup can take the keyboard when it answers its app's latest key press, click or shortcut, or when its app is under the pointer or has the focus.
+- Dialogs shown by another program, such as the file chooser, sit over the app's window through `zxdg_exporter_v2` and `zxdg_importer_v2`. When the app's window closes, the dialog's program is told and the dialog stays open on its own.
 - Pointer, keyboard, touch, and touchpad swipes, pinches and holds. Also cursor shapes, pointer locking, confining, relative motion and warping.
 - Pens on drawing tablets and screens through `zwp_tablet_v2`, with pressure, tilt and the eraser end. Tablet pads send buttons, rings and strips. Apps without it get the pen as a pointer, its tip as the left button.
 - The clipboard and drag and drop between apps and onto the shell, with copy, move and ask actions. Selecting text does not publish it to other apps.
@@ -122,6 +124,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - X11 apps through Xwayland:
   - Xwayland starts when the first one connects and stops ten seconds after the last one leaves.
   - X11 windows share focus, stacking and the clipboard with Wayland windows. If an X11 selection owner disappears or stops sending data for 15 seconds, Kestrel ends the transfer.
+  - Files, text and anything else can be dragged between X11 and Wayland apps, copying or moving. Kestrel speaks XDND with the X11 side and `wl_data_device` with the Wayland side.
   - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and the `Xft` and `Xcursor` resources, which follow Settings as it changes. Windows that set no cursor of their own show the theme's arrow.
   - Kestrel merges `~/.Xresources` with the desktop font and cursor settings. It publishes the accessibility bus address on the root window and keeps GTK input methods, modules, contrast and font changes in sync through XSETTINGS.
   - X11 apps can use IBus through XIM. Kestrel starts the XIM server alongside Xwayland and closes both when the last app leaves.

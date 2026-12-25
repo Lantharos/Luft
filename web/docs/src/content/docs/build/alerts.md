@@ -39,6 +39,8 @@ Destroy the alert once it has answered. Destroying it earlier takes it off the s
 - **A field**, with `set_field(text, placeholder)`, for alerts that ask for a name or a short value. It starts with your text selected, Enter in it chooses the default button, and what was typed comes back with `chosen`.
 - **Details**, with `set_details(text)`, for logs or error output. They sit closed under a Details toggle and open as scrollable, selectable monospace text.
 
+The title, button labels and the placeholder can be up to 512 bytes long, and the message, the field's text and the details up to 3552 bytes. Longer ones are cut and end in “…”, so show a long log in a window of your own.
+
 ## Sheets and titlebars
 
 When Kestrel draws a window's titlebar, the sheet starts under it in its colour. A window that draws its own titlebar says where it ends with `set_titlebar_height`, measured down from the top of its window geometry, and Kestrel takes the sheet's colour from the middle of that strip. Without it, the sheet starts at the top of the window and takes its colour from there. The titlebar strip is never dimmed.

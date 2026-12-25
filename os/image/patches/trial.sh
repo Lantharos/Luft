@@ -18,6 +18,7 @@ for patch in "$patches"/*.patch; do
     rows+="| ${patch##*/} | applies |"$'\n'
   else
     rows+="| ${patch##*/} | conflicts |"$'\n'
+    echo "::warning::$package: ${patch##*/} conflicts with upstream" >&2
   fi
 done
 

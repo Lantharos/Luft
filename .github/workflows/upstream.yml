@@ -27,6 +27,10 @@ jobs:
             repository: https://github.com/flatpak/xdg-desktop-portal.git
           - package: virglrenderer
             repository: https://gitlab.freedesktop.org/virgl/virglrenderer.git
+          - package: qemu
+            repository: https://gitlab.com/qemu-project/qemu.git
+          - package: ibus
+            repository: https://github.com/ibus/ibus.git
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

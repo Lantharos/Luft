@@ -45,6 +45,14 @@ pub struct Target {
     pub remote: String,
 }
 
+impl Operation {
+    /// Whether the server gets a whole mail, which may be too big for it or for
+    /// the connection every time.
+    pub fn uploads(&self) -> bool {
+        matches!(self, Self::Append { .. } | Self::Draft { .. })
+    }
+}
+
 pub fn folder(store: &Store, mailbox: i64) -> Result<String, String> {
     store
         .mailbox(mailbox)?

@@ -5,21 +5,20 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use crossbeam_channel::{Receiver, Sender, TryRecvError, select};
-use luft_i18n::t;
 use serde::Serialize;
 use specta::Type;
 
+mod flush;
 mod send;
 
+use flush::Kept;
 pub use send::OutboxEvent;
 
 use super::Shared;
-use super::ops::{self, Operation};
 use super::push::Arrivals;
 use super::remote::{self, Connection, Context, Remote};
 use crate::accounts::{Account, Protocol, SignInError};
-use crate::events::{CHANGED, IDENTITIES, RETURNED, STATUS};
-use crate::l10n::L10N;
+use crate::events::{CHANGED, IDENTITIES, STATUS};
 use crate::mail::render;
 use crate::protocols::Failure;
 use crate::store::Store;
@@ -32,7 +31,6 @@ const FIRST_RETRY: Duration = Duration::from_secs(20);
 const PREFETCH_BATCH: usize = 25;
 const PREFETCH_MAX_SIZE: i64 = 512 * 1024;
 const NOTIFY_WINDOW: i64 = 6 * 3600;
-const GIVE_UP_AFTER: i64 = 5;
 
 pub enum Job {
     Sync,
@@ -120,14 +118,6 @@ pub fn spawn(account: Account, shared: Shared) -> (Queue, Option<JoinHandle<()>>
         refreshing,
     };
     (queue, thread)
-}
-
-/// When to offer the server the drafts it has refused before, which stay on
-/// this computer until it takes them.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Kept {
-    Now,
-    Later,
 }
 
 struct Worker {
@@ -382,60 +372,6 @@ impl Worker {
             self.prefetch.push_back(mailbox.clone());
         }
         self.changed();
-        Ok(())
-    }
-
-    /// Makes the changes waiting for the server, oldest first. A lost
-    /// connection stops here and leaves the rest for the next one; only what
-    /// the server refuses again and again is given up on.
-    fn flush(&mut self, kept: Kept) -> Result<(), String> {
-        let mut queued = self.shared.store.queued(self.account.id)?;
-        if kept == Kept::Later {
-            queued.retain(|item| item.attempts < GIVE_UP_AFTER);
-        }
-        if queued.is_empty() {
-            return Ok(());
-        }
-        let mut returned = Vec::new();
-        for item in queued {
-            let Ok(operation) = serde_json::from_str::<Operation>(&item.operation) else {
-                self.shared.store.dequeue(item.id)?;
-                continue;
-            };
-            match self.with_remote(|remote, context| remote.apply(context, &operation)) {
-                Ok(()) => self.shared.store.dequeue(item.id)?,
-                Err(Failure::Lost(error)) => return Err(error),
-                Err(Failure::Refused(error)) if item.attempts + 1 < GIVE_UP_AFTER => {
-                    self.shared.store.attempted(item.id)?;
-                    return Err(error);
-                }
-                Err(Failure::Refused(error)) if matches!(operation, Operation::Draft { .. }) => {
-                    if item.attempts + 1 == GIVE_UP_AFTER {
-                        self.shared.events.emit(
-                            RETURNED,
-                            t!(L10N, "mailman-error-draft-not-uploaded", error = error),
-                        );
-                    }
-                    self.shared.store.attempted(item.id)?;
-                }
-                Err(Failure::Refused(error)) => {
-                    self.shared.store.dequeue(item.id)?;
-                    match ops::give_up(&self.shared.store, &operation, &error)? {
-                        Some(gave_up) => {
-                            self.shared.events.emit(RETURNED, gave_up.message);
-                            returned.extend(gave_up.resync);
-                        }
-                        None => self.status(SyncState::Error, Some(error)),
-                    }
-                }
-            }
-        }
-        self.changed();
-        for mailbox in returned {
-            if let Some(mailbox) = self.shared.store.mailbox(mailbox)? {
-                self.sync_mailbox(&mailbox)?;
-            }
-        }
         Ok(())
     }
 

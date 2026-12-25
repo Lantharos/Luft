@@ -5,7 +5,8 @@ use base64::engine::general_purpose::STANDARD;
 use serde::Serialize;
 use specta::Type;
 
-use super::{Kept, Worker};
+use super::Worker;
+use super::flush::Kept;
 use crate::events::{CHANGED, OUTBOX};
 use crate::mail::{compose, envelope};
 use crate::store::{Delivery, Mailbox, Origin, Outgoing, Role, Store};

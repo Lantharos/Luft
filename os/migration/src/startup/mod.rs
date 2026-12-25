@@ -1,4 +1,5 @@
 mod import;
+mod stop;
 mod ticket;
 
 use std::fs;
@@ -9,11 +10,13 @@ use std::process::{Command, Stdio};
 use anyhow::{Context, Result, ensure};
 use luft_recovery_key::Reading;
 use sha2::{Digest, Sha256};
+use sushi::ipc::control::NO_PREVIOUS;
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
 use crate::Relocation;
 use crate::offline::{Action, Partition, mounted};
+pub use stop::REASON;
 use ticket::{Phase, Ticket};
 pub(crate) use ticket::{queue, temporary};
 
@@ -42,7 +45,8 @@ fn ask(user: Option<&str>) -> Result<Words> {
     Ok(Zeroizing::new(key))
 }
 
-fn boot_partition() -> Result<PathBuf> {
+/// The EFI partition the computer started from.
+pub fn boot_partition() -> Result<PathBuf> {
     let data = fs::read(
         "/sys/firmware/efi/efivars/LoaderDevicePartUUID-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f",
     )?;
@@ -113,6 +117,10 @@ fn relocate(efi: &Path, ticket: &Ticket, key: &[u8]) -> Result<()> {
         Action::Resume
     } else {
         wait(&system)?;
+        mounted(efi, false, |path| {
+            crate::entries::keep_running(path.parent().context("Missing EFI folder")?)
+        })?;
+        fs::write(NO_PREVIOUS, "")?;
         Action::Begin {
             partition: system.clone(),
         }
@@ -176,8 +184,22 @@ pub fn run(boot: Option<PathBuf>) -> Result<()> {
     let Some(bytes) = mounted(&efi, true, ticket::read)? else {
         return Ok(());
     };
-    let (mut ticket, recovery, mut personal) = Ticket::unlock(&bytes)?;
-    let boot = Partition::read(&efi)?;
+    let optional = stop::untouched(&efi, &bytes)?;
+    if !stop::power(optional)? {
+        return stop::cancel(&efi, None);
+    }
+    let result = begin(&efi, &bytes);
+    match &result {
+        Err(reason) if optional && stop::untouched(&efi, &bytes)? => {
+            stop::cancel(&efi, Some(reason))
+        }
+        _ => result,
+    }
+}
+
+fn begin(efi: &Path, enrollment: &[u8]) -> Result<()> {
+    let (mut ticket, recovery, mut personal) = Ticket::unlock(enrollment)?;
+    let boot = Partition::read(efi)?;
     let plan = ticket.plan(&boot)?;
     let mut keys = vec![recovery];
     for (user, expected) in &ticket.people {
@@ -192,11 +214,7 @@ pub fn run(boot: Option<PathBuf>) -> Result<()> {
             }
         }
     }
-    ensure!(
-        luft_meet::resize::external_power()?,
-        "Connect the charger before upgrading"
-    );
-    crate::progress::show(|| upgrade(&efi, &boot, &plan, &mut ticket, &keys))
+    crate::progress::show(|| upgrade(efi, &boot, &plan, &mut ticket, &keys))
 }
 
 fn upgrade(
@@ -209,6 +227,7 @@ fn upgrade(
     let recovery = &keys[0];
     if ticket.phase == Phase::Move {
         relocate(efi, ticket, recovery)?;
+        stop::power(false)?;
         publish(efi, ticket, recovery)?;
         ticket.phase = Phase::Release;
         mounted(efi, false, |path| ticket.save(path, recovery))?;
@@ -231,6 +250,7 @@ fn upgrade(
         ticket.phase = Phase::Import;
         mounted(efi, false, |path| ticket.save(path, recovery))?;
     }
+    stop::power(false)?;
     import::finish(&system, ticket, keys)?;
     mounted(efi, false, |path| {
         crate::offline::cleanup(path)?;

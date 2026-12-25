@@ -47,6 +47,7 @@ pub(super) fn with_key(
     let mut clearing = 0;
     let result = offline::run(boot, action, recovery, |stage| {
         let (step, done, total) = match stage {
+            Stage::Fingerprinting { done, total } => ("fingerprinting", done, total),
             Stage::Prepared {
                 moving: copy,
                 clearing: clear,

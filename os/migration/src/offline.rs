@@ -126,6 +126,31 @@ pub fn ensure_idle(efi: &Path) -> Result<()> {
     mounted(efi, false, idle)
 }
 
+/// Whether the drive is laid out in a way that leaves room for the new system at its front.
+pub fn check_drive(efi: &Path, device: &Path, shift: u64) -> Result<()> {
+    let boot = Partition::read(efi)?;
+    let partition = Partition::read(device)?;
+    ensure!(boot.parent == partition.parent, "Different system disk");
+    let sector = number(&boot.parent, "queue/logical_block_size")? as usize;
+    let mut disk = boot.disk(false)?;
+    Relocation::snapshot(
+        &mut disk,
+        sector,
+        &partition,
+        random_uuid()?,
+        shift,
+        [0; 32],
+    )?
+    .layout
+    .check_boot(&boot)
+}
+
+fn random_uuid() -> Result<Uuid> {
+    Ok(Uuid::parse_str(
+        fs::read_to_string("/proc/sys/kernel/random/uuid")?.trim(),
+    )?)
+}
+
 fn authorize(
     efi: &Path,
     boot: &Partition,
@@ -165,11 +190,6 @@ fn authorize(
     let partition = Partition::read(device)?;
     ensure!(boot.parent == partition.parent, "Different system disk");
     let sector = number(&boot.parent, "queue/logical_block_size")? as usize;
-    let random_uuid = || -> Result<Uuid> {
-        Ok(Uuid::parse_str(
-            fs::read_to_string("/proc/sys/kernel/random/uuid")?.trim(),
-        )?)
-    };
     let state = random_uuid()?;
     let temporary;
     let (uuid, recovery) = if let Some(user) = admin {
@@ -256,7 +276,13 @@ fn execute(mut command: Command, recovery: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn prepare(boot: &Partition, device: &Path, recovery: &[u8], journal: &Path) -> Result<()> {
+fn prepare(
+    boot: &Partition,
+    device: &Path,
+    recovery: &[u8],
+    journal: &Path,
+    progress: &mut impl FnMut(Stage) -> Result<()>,
+) -> Result<()> {
     ensure!(
         !journal.try_exists()?,
         "A relocation journal already exists"
@@ -310,12 +336,14 @@ fn prepare(boot: &Partition, device: &Path, recovery: &[u8], journal: &Path) -> 
         command.arg("--encrypt");
     }
     execute(command, recovery)?;
-    let record = plan.prepare(&disk, recovery)?;
+    let record = plan.prepare(&disk, recovery, progress)?;
     file.write_all(&record)?;
     file.sync_all()?;
     drop(file);
+    let esp = journal.parent().unwrap();
+    crate::entries::keep_running(esp)?;
     fs::rename(temp, journal)?;
-    File::open(journal.parent().unwrap())?.sync_all()?;
+    File::open(esp)?.sync_all()?;
     Ok(())
 }
 
@@ -338,7 +366,7 @@ pub(super) fn run(
     efi: &Path,
     action: Action,
     recovery: &[u8],
-    progress: impl FnMut(Stage) -> Result<()>,
+    mut progress: impl FnMut(Stage) -> Result<()>,
 ) -> Result<()> {
     ensure!(
         matches!(action, Action::Authorize { .. })
@@ -374,7 +402,7 @@ pub(super) fn run(
         Action::Begin { partition } => {
             if !mounted(efi, true, |journal| Ok(journal.try_exists()?))? {
                 mounted(efi, false, |journal| {
-                    prepare(&boot, partition, recovery, journal)
+                    prepare(&boot, partition, recovery, journal, &mut progress)
                 })?;
                 fresh = true;
             }

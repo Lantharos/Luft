@@ -9,6 +9,8 @@ pub const SOCKET: &str = "/run/sushi/control";
 pub const PID_FILE: &str = "/run/sushi/pid";
 pub const LOGO_PLACEMENT: &str = "/run/sushi/logo";
 pub const FAILURE: &str = "/run/sushi/failure";
+/// Exists while the versions in the boot menu can't start what's on the drive any more.
+pub const NO_PREVIOUS: &str = "/run/luft-no-previous-version";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {

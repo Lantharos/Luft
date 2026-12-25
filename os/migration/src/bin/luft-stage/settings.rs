@@ -24,25 +24,24 @@ const FILES: [&str; 14] = [
 ];
 const DRIVES: [&str; 4] = ["/mnt/", "/media/", "/run/media/", "/var/mnt/"];
 
+/// One at a time, because cp stops replacing files once it had to create a folder.
 fn copy<'a>(from: &Path, to: &Path, names: impl IntoIterator<Item = &'a str>) -> Result<()> {
-    let present: Vec<_> = names
-        .into_iter()
-        .filter(|name| from.join(name).symlink_metadata().is_ok())
-        .collect();
-    if present.is_empty() {
-        return Ok(());
+    for name in names {
+        if from.join(name).symlink_metadata().is_err() {
+            continue;
+        }
+        ensure!(
+            Command::new("/usr/bin/cp")
+                .args(["-a", "--parents", "--remove-destination", "-t"])
+                .arg(to)
+                .arg("--")
+                .arg(name)
+                .current_dir(from)
+                .status()?
+                .success(),
+            "Could not copy the computer's settings"
+        );
     }
-    ensure!(
-        Command::new("/usr/bin/cp")
-            .args(["-a", "--parents", "--remove-destination", "-t"])
-            .arg(to)
-            .arg("--")
-            .args(present)
-            .current_dir(from)
-            .status()?
-            .success(),
-        "Could not copy the computer's settings"
-    );
     Ok(())
 }
 
@@ -143,6 +142,21 @@ pub(super) fn carry(from: &Path, to: &Path, people: &[Person]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn settings_replace_the_ones_a_new_system_starts_with() {
+        let [old, new] = [(); 2].map(|()| tempfile::tempdir().unwrap());
+        fs::create_dir_all(old.path().join("cups/ppd")).unwrap();
+        fs::write(old.path().join("cups/ppd/office.ppd"), "ppd").unwrap();
+        fs::write(old.path().join("machine-id"), "known").unwrap();
+        fs::write(new.path().join("machine-id"), "").unwrap();
+        copy(old.path(), new.path(), FILES).unwrap();
+        assert!(new.path().join("cups/ppd/office.ppd").exists());
+        assert_eq!(
+            fs::read_to_string(new.path().join("machine-id")).unwrap(),
+            "known"
+        );
+    }
 
     #[test]
     fn printers_with_passwords_stay_out_of_the_public_system() {

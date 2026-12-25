@@ -44,8 +44,8 @@ fn command(device: &Path, header: Option<&Path>) -> Command {
     command
         .arg(device)
         .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::inherit());
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped());
     command
 }
 
@@ -68,7 +68,7 @@ fn follow(
     on_battery: &AtomicBool,
     report: &mut impl FnMut(Progress),
 ) -> bool {
-    let Some(output) = child.stdout.take() else {
+    let Some(output) = child.stderr.take() else {
         return false;
     };
     let (sender, receiver) = std::sync::mpsc::channel();
@@ -81,8 +81,8 @@ fn follow(
     });
     loop {
         match receiver.recv_timeout(TICK) {
-            Ok(line) => {
-                if let Ok(line) = serde_json::from_str::<Line>(&line) {
+            Ok(line) => match serde_json::from_str::<Line>(&line) {
+                Ok(line) => {
                     let done = line.device_bytes.parse::<f64>().unwrap_or(0.0);
                     let size = line.device_size.parse::<f64>().unwrap_or(1.0).max(1.0);
                     report(Progress {
@@ -90,7 +90,8 @@ fn follow(
                         remaining_seconds: line.eta_ms.parse::<u64>().unwrap_or(0) / 1000,
                     });
                 }
-            }
+                Err(_) => eprintln!("{line}"),
+            },
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => {
                 return child.wait().is_ok_and(|status| status.success());

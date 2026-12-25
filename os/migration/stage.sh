@@ -43,7 +43,7 @@ disk=$(losetup --find --show --partscan "$image")
 udevadm wait --timeout=30 "${disk}p1" "${disk}p2"
 mkfs.vfat -F32 -n EFI "${disk}p1"
 mkfs.btrfs -q -K -L luft "${disk}p2"
-mount -o compress=zstd:1,noatime "${disk}p2" "$root"
+mount -o compress=zstd:1,noatime,nobarrier "${disk}p2" "$root"
 uuid=$(blkid -s UUID -o value "${disk}p2")
 [[ -n "$uuid" ]]
 bootc install to-filesystem --composefs-backend --skip-fetch-check --skip-finalize \

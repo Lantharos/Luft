@@ -14,7 +14,7 @@
 	const apps = $derived(updates.filter((update) => !update.platform && update.source !== 'system'));
 	const system = $derived(updates.filter((update) => update.source === 'system'));
 	const platforms = $derived(updates.filter((update) => update.platform));
-	const waiting = $derived(updates.filter((update) => !operations.forKey(update.key) || operations.forKey(update.key)?.state === 'failed'));
+	const waiting = $derived(updates.filter((update) => !update.store?.widens && (!operations.forKey(update.key) || operations.forKey(update.key)?.state === 'failed')));
 	const failed = $derived(library.updates?.failed ?? []);
 	const sabine = $derived(library.updates?.sabine ?? null);
 	const ahead = $derived(library.updates?.ahead ?? []);
@@ -40,7 +40,7 @@
 		}
 		batch('system-updates', waiting.filter((update) => update.source === 'system'), { kind: 'updateSystemPackages' });
 		batch('deb-updates', waiting.filter((update) => update.source === 'debian'), { kind: 'updateDebs' });
-		for (const update of waiting.filter((update) => (update.source === 'appImage' || update.source === 'storeTool' || update.store) && !update.store?.widens)) void operations.run(update.key, update.name, updateJob(update));
+		for (const update of waiting.filter((update) => update.source === 'appImage' || update.source === 'storeTool' || update.store)) void operations.run(update.key, update.name, updateJob(update));
 	}
 </script>
 

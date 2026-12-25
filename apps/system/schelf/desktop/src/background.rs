@@ -246,6 +246,10 @@ fn update_apps(with_luft: bool) -> Result<(), String> {
     }
     if luft_changed {
         luft::download_ahead(&mut failures);
+        if failures.is_empty() {
+            versions.settle();
+            versions.save()?;
+        }
     }
     update_flatpaks(&mut failures);
     let drivers = flatpak::drivers::changes();
@@ -253,10 +257,6 @@ fn update_apps(with_luft: bool) -> Result<(), String> {
         failures.push(error);
     }
     update_appimages(&mut failures);
-    if luft_changed && failures.is_empty() {
-        versions.settle();
-        versions.save()?;
-    }
     finish(failures)
 }
 
@@ -287,14 +287,7 @@ fn update_flatpaks(failures: &mut Vec<String>) {
 }
 
 fn update_appimages(failures: &mut Vec<String>) {
-    let managed: BTreeSet<String> = store::record::all()
-        .into_values()
-        .map(|installed| installed.local)
-        .collect();
-    for (app, available) in updates::appimages()
-        .into_iter()
-        .filter(|(app, _)| !managed.contains(&app.id))
-    {
+    for (app, available) in updates::appimages(&store::record::locals()) {
         let job = Job::UpdateAppImage { id: app.id };
         match unwatched(|task| job.run(task)) {
             Ok(()) => eprintln!(

@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 
 use luft_dbus::runtime::block_on;
 use luft_i18n::t;
@@ -69,13 +69,8 @@ fn flatpaks(updates: Vec<flatpak::Update>) -> Vec<AppUpdate> {
 }
 
 fn appimages() -> Vec<AppUpdate> {
-    let managed: HashSet<String> = record::all()
-        .into_values()
-        .map(|installed| installed.local)
-        .collect();
-    updates::appimages()
+    updates::appimages(&record::locals())
         .into_iter()
-        .filter(|(app, _)| !managed.contains(&app.id))
         .map(|(app, available)| AppUpdate {
             key: format!("appimage/{}", app.id),
             source: Source::AppImage,

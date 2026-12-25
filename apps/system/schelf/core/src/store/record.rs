@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
 
@@ -49,6 +49,14 @@ pub fn all() -> BTreeMap<String, Installed> {
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
         .unwrap_or_default()
+}
+
+/// The ids on this computer of the apps the store manages.
+pub fn locals() -> HashSet<String> {
+    all()
+        .into_values()
+        .map(|installed| installed.local)
+        .collect()
 }
 
 pub fn get(id: &str) -> Option<Installed> {

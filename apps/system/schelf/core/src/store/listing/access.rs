@@ -172,7 +172,7 @@ pub struct ExtensionAccess {
 
 impl ExtensionAccess {
     /// What it asks for out of `left_out`, the parts of the extension API a
-    /// sandbox leaves out, as Kestrel names them: permissions, and `listen`
+    /// sandbox leaves out, as the desktop names them: permissions, and `listen`
     /// for taking connections.
     pub fn left_out(&self, left_out: &[String]) -> Vec<String> {
         let listens = (!self.listen.is_empty()).then(|| "listen".to_owned());

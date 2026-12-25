@@ -11,6 +11,7 @@ use crate::files::Volume;
 const IMAGES: &str = "\\EFI\\Linux";
 const LOCKDOWN: &str = "lockdown";
 const NIGHTLY: &str = "-nightly.";
+const SEALED: &str = "composefs.digest=";
 
 pub struct Image {
     origin: Origin,
@@ -41,6 +42,14 @@ impl Image {
             uki,
             counted,
         })
+    }
+
+    fn starts_from_here(&self) -> bool {
+        !self.origin.elsewhere()
+            || !self.command_line(0).is_some_and(|line| {
+                line.split_whitespace()
+                    .any(|argument| argument.starts_with(SEALED))
+            })
     }
 
     fn bad(&self) -> bool {
@@ -149,12 +158,19 @@ fn without_lockdown(command_line: &str) -> String {
 }
 
 pub fn add(catalog: &mut Catalog, mut images: Vec<Image>, secure_boot: bool) {
-    images.sort_by(|a, b| a.bad().cmp(&b.bad()).then_with(|| a.order(b)));
+    images.retain(Image::starts_from_here);
+    images.sort_by(|a, b| {
+        a.origin
+            .elsewhere()
+            .cmp(&b.origin.elsewhere())
+            .then_with(|| a.bad().cmp(&b.bad()))
+            .then_with(|| a.order(b))
+    });
     let mut listed: Vec<&Image> = Vec::new();
     for image in &images {
         let first = listed
             .iter()
-            .find(|other| other.uki.os == image.uki.os)
+            .find(|other| other.uki.os == image.uki.os && other.origin.same_drive(&image.origin))
             .copied();
         let newest = first.is_none();
         let name = image.uki.name.as_deref();

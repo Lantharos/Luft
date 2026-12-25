@@ -7,7 +7,8 @@ use super::{Action, BootEntry, Origin};
 use crate::files::Volume;
 
 pub const WINDOWS: &str = "\\EFI\\Microsoft\\Boot\\bootmgfw.efi";
-const NOT_SYSTEMS: [&str; 4] = ["boot", "linux", "luft-start", "microsoft"];
+pub const LUFT: &str = "\\EFI\\luft\\shimx64.efi";
+const NOT_SYSTEMS: [&str; 5] = ["boot", "linux", "luft-meet", "luft-start", "microsoft"];
 const SHIM: &str = "shimx64.efi";
 const SHIM_SECOND_STAGE: &str = "grubx64.efi";
 const LOADERS: [&str; 2] = [SHIM_SECOND_STAGE, "systemd-bootx64.efi"];
@@ -65,6 +66,11 @@ fn entry(origin: &Origin, id: &str, title: &str, path: String) -> BootEntry {
         release: None,
         counted: None,
     }
+}
+
+pub fn luft_elsewhere(volume: &mut Volume, origin: &Origin) -> Option<BootEntry> {
+    (origin.elsewhere() && volume.is_file(LUFT))
+        .then(|| entry(origin, "auto-luft", "Luft", String::from(LUFT)))
 }
 
 pub fn scan(volume: &mut Volume, origin: &Origin) -> Vec<BootEntry> {

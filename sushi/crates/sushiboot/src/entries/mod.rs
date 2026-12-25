@@ -5,7 +5,7 @@ mod loaders;
 mod pe;
 pub mod volume;
 
-pub use loaders::WINDOWS;
+pub use loaders::{LUFT, WINDOWS};
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -80,6 +80,14 @@ impl Origin {
         format!("{}{name}", self.prefix)
     }
 
+    fn elsewhere(&self) -> bool {
+        !self.prefix.is_empty()
+    }
+
+    fn same_drive(&self, other: &Self) -> bool {
+        self.prefix == other.prefix
+    }
+
     pub fn title(&self, title: &str) -> String {
         match &self.label {
             Some(label) => format!("{title} ({label})"),
@@ -94,6 +102,7 @@ impl Catalog {
         let several = volumes.iter().any(|volume| !volume.is_boot);
         let mut catalog = Self::default();
         let mut found_images = Vec::new();
+        let mut elsewhere = Vec::new();
         let mut others = Vec::new();
         for found in &volumes {
             let Some(mut volume) = Volume::open(found.handle) else {
@@ -113,8 +122,13 @@ impl Catalog {
             found_images.extend(listed.images);
             others.extend(listed.others);
             others.extend(loaders::scan(&mut volume, &origin));
+            elsewhere.extend(loaders::luft_elsewhere(&mut volume, &origin));
         }
         images::add(&mut catalog, found_images, secure_boot);
+        for entry in elsewhere {
+            let index = catalog.push(entry);
+            catalog.main.push(Row::Entry(index));
+        }
         for entry in others {
             let index = catalog.push(entry);
             catalog.main.push(Row::Entry(index));
@@ -150,25 +164,28 @@ impl Catalog {
     }
 
     pub fn image_of(&self, index: usize) -> Option<usize> {
-        let Action::Efi { path, .. } = &self.entries[index].action else {
+        let started = &self.entries[index];
+        let Action::Efi { path, .. } = &started.action else {
             return None;
         };
-        self.entries
-            .iter()
-            .position(|entry| entry.image().is_some_and(|(image, _)| image == path))
+        self.entries.iter().position(|entry| {
+            entry.volume == started.volume && entry.image().is_some_and(|(image, _)| image == path)
+        })
     }
 
     pub fn older(&self, index: usize) -> Option<usize> {
         let image = self.image_of(index)?;
+        let volume = self.entries[image].volume;
         let (path, release) = self.entries[image].image()?;
         self.entries
             .iter()
             .enumerate()
             .skip(image + 1)
             .find(|(_, entry)| {
-                entry
-                    .image()
-                    .is_some_and(|(other, older)| other != path && older.os == release.os)
+                entry.volume == volume
+                    && entry
+                        .image()
+                        .is_some_and(|(other, older)| other != path && older.os == release.os)
             })
             .map(|(older, _)| older)
     }

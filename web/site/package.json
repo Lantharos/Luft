@@ -15,6 +15,7 @@
 		"@fluent/bundle": "^0.19.1",
 		"@luft/i18n": "workspace:*",
 		"@luft/web": "workspace:*",
+		"@photostructure/tz-lookup": "^11.8.0",
 		"@tailwindcss/vite": "^4.3.5",
 		"astro": "^7.5.2",
 		"sharp": "^0.35.6",

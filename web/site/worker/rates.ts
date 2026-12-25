@@ -8,7 +8,7 @@ const CODE = /^[a-z]{3}$/;
 const LOWEST_RATE = 1e-6;
 const HIGHEST_RATE = 1e9;
 const DAY_MS = 24 * 60 * 60 * 1000;
-const SHARED_SECONDS = 60 * 60;
+const LIFETIME = { fresh: 60 * 60, kept: 24 * 60 * 60 };
 
 const dayBefore = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString().slice(0, 10);
 
@@ -27,9 +27,9 @@ async function newest() {
 			if (found) return found;
 		}
 	}
-	return null;
+	throw new Error('No source of exchange rates answered');
 }
 
 export function rates(url: URL, context: ExecutionContext) {
-	return shared(`${url.origin}/api/rates`, SHARED_SECONDS, context, newest);
+	return shared(`${url.origin}/api/rates`, LIFETIME, context, newest);
 }

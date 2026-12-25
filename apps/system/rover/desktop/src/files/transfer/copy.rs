@@ -59,7 +59,7 @@ pub(super) fn copy_to(
             Err(error) => return Err(error.to_string()),
         }
     };
-    if let Err(error) = fill(source, &target, placed, tracker) {
+    if let Err(error) = fill(source, &target, placed, &metadata, tracker) {
         let _ = remove_path(&target);
         return Err(error);
     }
@@ -110,7 +110,13 @@ fn may_stay_behind(metadata: &Metadata, mode: Mode) -> bool {
         || (mode == Mode::Copy && (kind.is_block_device() || kind.is_char_device()))
 }
 
-fn fill(source: &Path, target: &Path, placed: Placed, tracker: &mut Tracker) -> Result<(), String> {
+fn fill(
+    source: &Path,
+    target: &Path,
+    placed: Placed,
+    metadata: &Metadata,
+    tracker: &mut Tracker,
+) -> Result<(), String> {
     match placed {
         Placed::Directory => {
             tracker.add_item(target)?;
@@ -121,14 +127,17 @@ fn fill(source: &Path, target: &Path, placed: Placed, tracker: &mut Tracker) -> 
                     .ok_or_else(|| t!(L10N, "rover-files-invalid-file-name"))?;
                 copy_to(&child, target.join(name), false, tracker)?;
             }
-            let permissions = fs::metadata(source)
-                .map_err(|error| error.to_string())?
-                .permissions();
-            fs::set_permissions(target, permissions).map_err(|error| error.to_string())?;
-            if let (Ok(from), Ok(to)) = (File::open(source), File::open(target)) {
-                let _ = data::attributes(&from, &to);
+            let folder = File::open(target).map_err(|error| error.to_string())?;
+            folder
+                .set_permissions(metadata.permissions())
+                .map_err(|error| error.to_string())?;
+            if let Ok(from) = File::open(source) {
+                let _ = data::attributes(&from, &folder);
             }
             let _ = look::copy(source, target);
+            if let Ok(modified) = metadata.modified() {
+                let _ = folder.set_modified(modified);
+            }
             Ok(())
         }
         Placed::Empty => tracker.add_item(target),

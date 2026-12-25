@@ -3,6 +3,7 @@ use std::os::unix::fs::{FileTypeExt, MetadataExt, symlink};
 use std::os::unix::net::UnixListener;
 use std::path::Path;
 use std::process::Command;
+use std::time::{Duration, SystemTime};
 
 use luft_app::Events;
 
@@ -82,4 +83,23 @@ fn a_folder_is_not_copied_into_itself_through_a_link() {
         &history,
     )
     .unwrap_err();
+}
+
+#[test]
+fn a_copied_folder_keeps_its_date() {
+    let scratch = tempfile::tempdir().unwrap();
+    let (source, destination) = (scratch.path().join("old"), scratch.path().join("there"));
+    fs::create_dir(&destination).unwrap();
+    fs::create_dir(&source).unwrap();
+    fs::write(source.join("file"), "contents").unwrap();
+    let date = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
+    let folder = fs::File::open(&source).unwrap();
+    folder.set_modified(date).unwrap();
+    let queue = OperationsQueue::new(Events::default());
+    let mut tracker = Tracker::new(&queue, "", Mode::Copy, Resolver::default());
+
+    copy_all(&vec![(source, destination.clone())], &mut tracker).unwrap();
+
+    let copied = fs::metadata(destination.join("old")).unwrap();
+    assert_eq!(copied.modified().unwrap(), date);
 }

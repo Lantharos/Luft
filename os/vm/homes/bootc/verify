@@ -31,6 +31,7 @@ if [[ $1 == before ]]; then
     grep -Fx 'ExecStartPre=/usr/bin/false' "$original/systemd/system/greetd.service.d/unsigned.conf"
 else
     [[ ! -e "$original/pam.d/greetd" && ! -e "$original/systemd/system/greetd.service.d/unsigned.conf" ]]
+    [[ ! -e "$original/NetworkManager/system-connections/private.nmconnection" ]]
 fi
 umount "$original"
 rmdir "$original"
@@ -70,6 +71,7 @@ EOF
             [[ $(stat -c %U /var/lib/crashd/report) == luft-crash-reports ]]
         fi
         systemctl is-active NetworkManager.service
+        install -m600 /dev/null /etc/NetworkManager/system-connections/private.nmconnection
         systemctl is-active trustd-diagnostics.service
         systemctl is-active systemd-journal-flush.service
         [[ ! -e /run/systemd/coredump.conf.d/90-luft.conf ]]

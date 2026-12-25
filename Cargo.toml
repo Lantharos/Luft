@@ -78,6 +78,7 @@ members = [
     "packages/system/signature",
     "packages/system/software",
     "packages/system/speech",
+    "packages/system/storage",
     "packages/system/store-seal",
     "packages/system/trust",
     "packages/system/variant",
@@ -193,6 +194,7 @@ default-members = [
     "packages/system/signature",
     "packages/system/software",
     "packages/system/speech",
+    "packages/system/storage",
     "packages/system/store-seal",
     "packages/system/trust",
     "packages/system/variant",
@@ -278,6 +280,7 @@ luft-language = { path = "packages/system/language" }
 luft-machines = { path = "packages/system/machines" }
 luft-models = { path = "packages/system/models" }
 luft-speech = { path = "packages/system/speech" }
+luft-storage = { path = "packages/system/storage" }
 luft-store-seal = { path = "packages/system/store-seal" }
 luft-tls = { path = "packages/tls" }
 luft-trust = { path = "packages/system/trust" }

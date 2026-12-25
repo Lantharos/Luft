@@ -1,12 +1,16 @@
-use std::fs;
+use std::collections::BTreeSet;
+use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 
+use luft_files::data;
 use luft_i18n::t;
 
 use super::resolve::Resolver;
+use super::seen::Seen;
 use super::space::{file_name, path_items, path_size};
-use crate::files::operations::{OperationStatus, OperationsQueue, Resolution};
-use crate::files::privileged::{self, Pair, arrived, remove_path, remove_paths};
+use crate::files::operations::{OperationPhase, OperationsQueue, Resolution};
+use crate::files::privileged::{self, Pair, arrived, remove_paths};
+use crate::files::text::name_of;
 use crate::files::trash;
 use crate::history::Step;
 use crate::l10n::L10N;
@@ -18,16 +22,25 @@ pub(super) enum Mode {
     Move,
 }
 
+struct Copied {
+    original: PathBuf,
+    copy: PathBuf,
+    seen: Seen,
+}
+
 pub(super) struct Tracker<'a> {
     pub queue: &'a OperationsQueue,
     pub id: &'a str,
     pub mode: Mode,
     pub total_bytes: u64,
     pub steps: Vec<Step>,
+    /// What the item being copied held so far.
+    pub seen: Seen,
     bytes_processed: u64,
     items_processed: usize,
     resolver: Resolver,
     denied: Vec<Pair>,
+    copied: Vec<Copied>,
     emptied: Vec<PathBuf>,
 }
 
@@ -39,10 +52,12 @@ impl<'a> Tracker<'a> {
             mode,
             total_bytes: 0,
             steps: Vec::new(),
+            seen: Seen::default(),
             bytes_processed: 0,
             items_processed: 0,
             resolver,
             denied: Vec::new(),
+            copied: Vec::new(),
             emptied: Vec::new(),
         }
     }
@@ -82,10 +97,7 @@ impl<'a> Tracker<'a> {
     }
 
     pub fn guard(&self) -> Result<(), String> {
-        match self.queue.status_once_unpaused(self.id) {
-            Some(OperationStatus::Cancelled) => Err(t!(L10N, "rover-operations-cancelled")),
-            _ => Ok(()),
-        }
+        self.queue.guard(self.id)
     }
 
     pub fn set_file(&self, path: &Path) {
@@ -123,26 +135,21 @@ impl<'a> Tracker<'a> {
         Ok(())
     }
 
-    pub fn placed(&mut self, source: &Path, target: &Path) -> Result<(), String> {
-        match self.mode {
-            Mode::Copy => self.steps.push(Step::Created(target.to_path_buf())),
+    /// Records a finished copy. When it's half of a move, the original stays
+    /// until [`Tracker::let_go`].
+    pub fn placed(&mut self, source: &Path, target: &Path) {
+        let (from, to) = (source.to_path_buf(), target.to_path_buf());
+        self.steps.push(match self.mode {
+            Mode::Copy => Step::Created(to),
             Mode::Move => {
-                remove_path(source)?;
-                self.steps.push(Step::Moved {
-                    from: source.to_path_buf(),
-                    to: target.to_path_buf(),
+                self.copied.push(Copied {
+                    original: from.clone(),
+                    copy: to.clone(),
+                    seen: self.seen,
                 });
+                Step::Moved { from, to }
             }
-        }
-        Ok(())
-    }
-
-    pub fn created(&self) -> impl Iterator<Item = &Path> {
-        self.steps.iter().filter_map(|step| match step {
-            Step::Created(path) => Some(path.as_path()),
-            Step::Moved { to, .. } => Some(to.as_path()),
-            Step::Trashed(_) => None,
-        })
+        });
     }
 
     /// Leaves an item this account may not place for [`Tracker::settle`],
@@ -157,14 +164,10 @@ impl<'a> Tracker<'a> {
         self.denied.iter().any(|(_, claimed)| claimed == target)
     }
 
-    /// Removes a folder whose contents were moved into another one, once
-    /// nothing of it is still waiting to move.
+    /// Notes a folder whose contents were moved into another one, for
+    /// [`Tracker::let_go`] to remove once nothing of it is left.
     pub fn leave(&mut self, folder: &Path) {
-        if self.denied.is_empty() {
-            let _ = fs::remove_dir(folder);
-        } else {
-            self.emptied.push(folder.to_path_buf());
-        }
+        self.emptied.push(folder.to_path_buf());
     }
 
     pub fn settle(&mut self) -> Result<(), String> {
@@ -185,10 +188,47 @@ impl<'a> Tracker<'a> {
                 _ => {}
             }
         }
+        settled
+    }
+
+    /// Waits until everything copied here has reached the drive.
+    pub fn finalize(&mut self) -> Result<(), String> {
+        self.guard()?;
+        self.queue.set_phase(self.id, OperationPhase::Finalizing);
+        let created = self.steps.iter().filter_map(|step| match step {
+            Step::Created(path) => Some(path.as_path()),
+            _ => None,
+        });
+        flush(created)
+    }
+
+    /// Removes the originals of what was copied to another drive, once the
+    /// copies have reached it. When they can't, the copies go instead. An
+    /// original that holds more than its copy stays.
+    pub fn let_go(&mut self) -> Result<(), String> {
+        let copied = std::mem::take(&mut self.copied);
+        let gone = if copied.is_empty() {
+            Ok(())
+        } else {
+            self.queue.set_phase(self.id, OperationPhase::Finalizing);
+            match flush(copied.iter().map(|item| item.copy.as_path())) {
+                Ok(()) => remove_originals(copied),
+                Err(error) => {
+                    let _ = remove_paths(copied.into_iter().map(|item| item.copy));
+                    Err(error)
+                }
+            }
+        };
+        if gone.is_err() {
+            self.steps.retain(|step| match step {
+                Step::Moved { from, .. } => from.symlink_metadata().is_err(),
+                _ => true,
+            });
+        }
         for folder in self.emptied.drain(..) {
             let _ = fs::remove_dir(folder);
         }
-        settled
+        gone
     }
 
     pub fn roll_back(&mut self) {
@@ -206,4 +246,24 @@ impl<'a> Tracker<'a> {
             let _ = trash::restore_item(&item);
         }
     }
+}
+
+fn remove_originals(copied: Vec<Copied>) -> Result<(), String> {
+    let (whole, partial): (Vec<_>, Vec<_>) = copied
+        .into_iter()
+        .partition(|item| item.seen.is_all_of(&item.original));
+    let removed = remove_paths(whole.into_iter().map(|item| item.original));
+    let kept = partial.first().map_or(Ok(()), |item| {
+        Err(t!(
+            L10N,
+            "rover-operations-original-kept",
+            name = name_of(&item.original)
+        ))
+    });
+    removed.and(kept)
+}
+
+fn flush<'a>(items: impl Iterator<Item = &'a Path>) -> Result<(), String> {
+    let folders: BTreeSet<&Path> = items.filter_map(Path::parent).collect();
+    data::flush(folders.into_iter().map(File::open)).map_err(|error| error.to_string())
 }

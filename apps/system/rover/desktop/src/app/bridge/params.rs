@@ -61,7 +61,7 @@ pub struct Paths {
 #[derive(Deserialize, Type)]
 pub struct Watching {
     pub viewer: u32,
-    pub path: String,
+    pub paths: Vec<String>,
 }
 
 #[derive(Deserialize, Type)]

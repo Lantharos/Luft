@@ -1,10 +1,12 @@
 use std::collections::HashMap;
 use std::path::Path;
+use std::sync::Arc;
 
 use luft_dbus_macros::introspect;
+use tokio::sync::Notify;
 use url::Url;
 use zbus::interface;
-use zbus::{OwnedObjectPath, OwnedVariant, Variant};
+use zbus::{ObjectServer, OwnedObjectPath, OwnedVariant, Variant};
 
 use super::chooser::{ChooserConfig, ChooserFilter, ChooserMode, ChooserResponse};
 use super::confinement::{self, Confinement};
@@ -28,47 +30,90 @@ struct FileChooser {
     state: RoverState,
 }
 
+/// What an app is waiting for, which the desktop portal closes when the app
+/// changes its mind or quits.
+struct Request {
+    ended: Arc<Notify>,
+}
+
+#[introspect]
+#[interface(interface = "org.freedesktop.impl.portal.Request")]
+impl Request {
+    fn close(&self) {
+        self.ended.notify_one();
+    }
+}
+
 #[introspect]
 #[interface(interface = "org.freedesktop.impl.portal.FileChooser")]
 impl FileChooser {
     #[zbus(out_args("response", "results"))]
     async fn open_file(
         &self,
-        _handle: OwnedObjectPath,
+        handle: OwnedObjectPath,
         _app_id: String,
         parent_window: String,
         title: String,
         options: Options,
+        #[zbus(object_server)] server: &ObjectServer,
     ) -> zbus::fdo::Result<(u32, Results)> {
-        self.choose(parent_window, title, &options, ChooserMode::Open)
-            .await
+        let chosen = |ended| self.choose(parent_window, title, &options, ChooserMode::Open, ended);
+        with_request(server, &handle, chosen).await
     }
 
     #[zbus(out_args("response", "results"))]
     async fn save_file(
         &self,
-        _handle: OwnedObjectPath,
+        handle: OwnedObjectPath,
         _app_id: String,
         parent_window: String,
         title: String,
         options: Options,
+        #[zbus(object_server)] server: &ObjectServer,
     ) -> zbus::fdo::Result<(u32, Results)> {
-        self.choose(parent_window, title, &options, ChooserMode::Save)
-            .await
+        let chosen = |ended| self.choose(parent_window, title, &options, ChooserMode::Save, ended);
+        with_request(server, &handle, chosen).await
     }
 
     #[zbus(out_args("response", "results"))]
     async fn save_files(
         &self,
-        _handle: OwnedObjectPath,
+        handle: OwnedObjectPath,
         _app_id: String,
         parent_window: String,
         title: String,
         options: Options,
+        #[zbus(object_server)] server: &ObjectServer,
     ) -> zbus::fdo::Result<(u32, Results)> {
-        self.choose(parent_window, title, &options, ChooserMode::SaveFiles)
-            .await
+        let chosen = |ended| {
+            self.choose(
+                parent_window,
+                title,
+                &options,
+                ChooserMode::SaveFiles,
+                ended,
+            )
+        };
+        with_request(server, &handle, chosen).await
     }
+}
+
+async fn with_request<F>(
+    server: &ObjectServer,
+    handle: &OwnedObjectPath,
+    choose: impl FnOnce(Arc<Notify>) -> F,
+) -> zbus::fdo::Result<(u32, Results)>
+where
+    F: Future<Output = zbus::fdo::Result<(u32, Results)>>,
+{
+    let ended = Arc::new(Notify::new());
+    let request = Request {
+        ended: ended.clone(),
+    };
+    server.at(handle, request).await?;
+    let chosen = choose(ended).await;
+    server.remove::<Request, _>(handle).await?;
+    chosen
 }
 
 impl FileChooser {
@@ -78,6 +123,7 @@ impl FileChooser {
         title: String,
         options: &Options,
         mode: ChooserMode,
+        ended: Arc<Notify>,
     ) -> zbus::fdo::Result<(u32, Results)> {
         let confinement = confinement::current();
         if let Confinement::Nowhere = confinement {
@@ -86,7 +132,7 @@ impl FileChooser {
         let filters = option_filters(options);
         let config = confined(chooser_config(title, options, &filters, mode), confinement);
         let state = self.state.clone();
-        let answered = tokio::task::spawn_blocking(move || {
+        let shown = tokio::task::spawn_blocking(move || {
             let closing = state.clone();
             state.choosers.open(config, &parent_window, move |request| {
                 closing.finish_chooser(request, ChooserResponse::default());
@@ -95,7 +141,13 @@ impl FileChooser {
         .await
         .map_err(|error| zbus::fdo::Error::Failed(error.to_string()))?
         .map_err(zbus::fdo::Error::Failed)?;
-        let response = answered.await.unwrap_or_default();
+        let response = tokio::select! {
+            response = shown.answered => response.unwrap_or_default(),
+            () = ended.notified() => {
+                self.state.events.close_window(shown.window);
+                return Ok((RESPONSE_ENDED, Results::new()));
+            }
+        };
         if !response
             .paths
             .iter()

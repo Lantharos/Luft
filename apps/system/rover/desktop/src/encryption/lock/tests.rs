@@ -5,11 +5,13 @@ use std::path::{Path, PathBuf};
 
 use age::secrecy::{ExposeSecret, SecretString};
 use age::{Decryptor, Identity, pq, scrypt};
+use luft_app::Events;
 
 use super::seeds::{self, Seed};
 use super::{Lock, PasswordIdentity, RecoveryIdentity, Sealer, Ways};
 use crate::encryption::files;
 use crate::encryption::unlocking::Opener;
+use crate::files::operations::{OperationsQueue, Progress};
 
 const PASSWORD: &str = "a long walk to the lake";
 const CONTENTS: &[u8] = b"Quarterly numbers, not for sharing yet.";
@@ -24,7 +26,14 @@ fn locked(folder: &Path) -> (PathBuf, Seed) {
         Vec::new(),
         recovery,
     );
-    let encrypted = files::encrypt(&plain, &lock, &RecoveryIdentity::new(seed.clone())).unwrap();
+    let queue = OperationsQueue::new(Events::default());
+    let encrypted = files::encrypt(
+        &plain,
+        &lock,
+        &RecoveryIdentity::new(seed.clone()),
+        &Progress::new(&queue, ""),
+    )
+    .unwrap();
     assert!(!plain.exists());
     (encrypted, seed)
 }

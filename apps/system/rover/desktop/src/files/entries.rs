@@ -90,14 +90,14 @@ pub fn list_directory(path: String, show_hidden: bool) -> Result<DirectoryConten
         });
     }
 
-    let mount_points = mount_points();
+    let drives = drives::drive_folders();
 
     let entries = fs::read_dir(&directory)
         .map_err(|error| error.to_string())?
         .flatten()
         .filter(|entry| show_hidden || !entry.file_name().as_encoded_bytes().starts_with(b"."))
         .map(|entry| entry.path())
-        .filter(|entry_path| !mount_points.contains(entry_path))
+        .filter(|entry_path| !drives.contains(entry_path))
         .filter_map(|entry_path| file_entry(&entry_path).ok())
         .collect();
     let entries = without_open_vaults(entries);
@@ -128,13 +128,6 @@ fn without_open_vaults(entries: Vec<FileEntry>) -> Vec<FileEntry> {
 fn writable(directory: &Path) -> bool {
     CString::new(directory.as_os_str().as_bytes())
         .is_ok_and(|path| unsafe { libc::access(path.as_ptr(), libc::W_OK) } == 0)
-}
-
-pub(crate) fn mount_points() -> HashSet<PathBuf> {
-    drives::visible_mount_points()
-        .into_iter()
-        .map(PathBuf::from)
-        .collect()
 }
 
 pub fn existing(paths: Vec<String>) -> Vec<String> {

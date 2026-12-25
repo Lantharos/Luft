@@ -2,6 +2,8 @@ import { fileUrl } from '@lantharos/sabine';
 import { activationToken } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 
+export const LONG_WORK = { timeoutMs: 24 * 60 * 60 * 1000 };
+
 export const openWithDefault = async (path: string) => commands.openWithDefault({ path, token: await activationToken() });
 export const openLink = async (uri: string) => commands.openLink({ uri, token: await activationToken() });
 export const openWithApp = async (path: string, app: string) => commands.openWithApp({ path, app, token: await activationToken() });

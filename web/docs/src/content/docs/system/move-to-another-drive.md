@@ -15,9 +15,7 @@ asks:
 
 Luft can move itself to another drive in your computer, such as a fast NVMe drive next to the SATA drive it was installed on. Your files, apps, Flatpaks, settings, Wi-Fi networks and the version of Luft you run all come along, so there's nothing to install or set up again.
 
-A Luft where [each person's home is encrypted](/system/security/#device-encryption), as after a new installation, can't move to another drive yet.
-
-In [Disks](/apps/disks/), open the menu of the drive Luft runs from, or of Luft's own partition, and choose **Move Luft to another drive**.
+In [Disks](/apps/disks/), open the menu of the drive Luft runs from, or of Luft's own partition, and choose **Move Luft to another drive**. It isn't there when [each person's home is encrypted](/system/security/#device-encryption), as after a new installation, since Luft can't move together with everyone's encrypted files yet.
 
 ## Choosing where it goes
 

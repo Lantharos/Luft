@@ -2,6 +2,8 @@ mod connectivity;
 mod link;
 mod profile;
 
+use std::sync::Once;
+
 use luft_app::{Activation, Appearance, Backdrop, Commands, Empty, Events, GlassWindow};
 use sabine::SabineWindow;
 use serde::Serialize;
@@ -26,7 +28,11 @@ struct AppState {
     target: Option<Target>,
 }
 
+/// Only the instance that became the window has a page to ask this, before it
+/// makes the view the cookies belong to.
 async fn app_state(Empty {}: Empty) -> Result<AppState, String> {
+    static FORGOTTEN: Once = Once::new();
+    FORGOTTEN.call_once(|| profile::forget(APP_ID));
     Ok(AppState {
         appearance: Appearance::current().await,
         target: link::verified(Activation::current_process().arguments()).await,
@@ -38,7 +44,6 @@ async fn activation_target(activation: Activation) -> Result<Option<Target>, Str
 }
 
 pub fn run_app() -> ! {
-    profile::forget(APP_ID);
     let events = Events::default();
     luft_app::run(
         &events,

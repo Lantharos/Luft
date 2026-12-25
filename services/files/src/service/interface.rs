@@ -11,6 +11,7 @@ use zbus::{Connection, interface};
 
 use super::error::Error;
 use super::prompt::Prompt;
+use crate::work::copy::Moved;
 use crate::work::place::Place;
 use crate::work::trash::Person;
 use crate::work::{copy, create, processes, remove, trash};
@@ -48,10 +49,10 @@ impl Files {
 }
 
 /// Changes the items in turn and stops at the first that can't be changed.
-fn each<Item>(
-    items: &[Item],
-    path: impl Fn(&Item) -> &[u8],
-    change: impl Fn(&Item) -> io::Result<()>,
+fn each<'a, Item>(
+    items: &'a [Item],
+    path: impl Fn(&'a Item) -> &'a [u8],
+    mut change: impl FnMut(&'a Item) -> io::Result<()>,
 ) -> Result<(), Error> {
     items.iter().try_for_each(|item| {
         change(item).map_err(|error| Error::among(items.len(), path(item), &error))
@@ -95,11 +96,26 @@ impl Files {
     ) -> Result<(), Error> {
         let prompt = Prompt::move_to(&items)?;
         self.allowed(connection, &header, CHANGE, &prompt, move || {
-            each(
+            let mut copied = Vec::new();
+            let moved = each(
                 &items,
                 |(source, _)| source,
-                |(source, target)| copy::move_to(&Place::find(source)?, &Place::find(target)?),
-            )
+                |(source, target)| {
+                    let moved = copy::move_to(&Place::find(source)?, &Place::find(target)?)?;
+                    if moved == Moved::Copied {
+                        copied.push((source.as_slice(), target.as_slice()));
+                    }
+                    Ok(())
+                },
+            );
+            let (originals, copies): (Vec<_>, Vec<_>) = copied.into_iter().unzip();
+            copy::keep(&copies)?;
+            each(
+                &originals,
+                |original| original,
+                |original| remove::remove(&Place::find(original)?),
+            )?;
+            moved
         })
         .await
     }

@@ -6,6 +6,7 @@
 	import SourceActions from '#lib/shell/SourceActions.svelte';
 	import UndoButtons from '#lib/shell/UndoButtons.svelte';
 	import { app } from '#lib/state/app.svelte.js';
+	import { UNTIL_CHOSEN } from '#lib/state/chooser.js';
 	import { toast } from '#lib/state/toast.svelte.js';
 	import { commands } from '#lib/bindings.js';
 	import { MethodEditor, type Tab } from './editor.svelte';
@@ -64,7 +65,7 @@
 			<SourceActions
 				selection={{ kind: 'method', id }}
 				onuse={() => commands.methodUse({ id })}
-				exports={[{ label: t('keyboards-method-export'), run: () => commands.methodExport({ id }) }]}
+				exports={[{ label: t('keyboards-method-export'), run: () => commands.methodExport({ id }, UNTIL_CHOSEN) }]}
 				onremove={remove}
 			/>
 		{/snippet}

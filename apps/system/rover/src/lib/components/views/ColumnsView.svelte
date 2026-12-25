@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { t } from '@luft/i18n';
+	import { events } from '#lib/bindings.js';
 	import { ColumnsData } from '#lib/file-manager/view/columns.svelte.js';
 	import { entryContext } from '#lib/file-manager/view/entry-props.js';
 	import FolderColumn from './FolderColumn.svelte';
@@ -8,7 +10,13 @@
 	const data = new ColumnsData(manager);
 	let strip = $state<HTMLDivElement>();
 
-	$effect(() => data.load(data.columns.filter((column) => !column.current).map((column) => column.path)));
+	$effect(() => void data.follow(data.columns));
+
+	$effect(() => data.keep(manager.currentPath, manager.entries));
+
+	$effect(() => events.roverDirectory(data.receive));
+
+	onDestroy(() => void manager.watchBeside([]));
 
 	$effect(() => {
 		if (data.columns.length > 0) strip?.scrollTo({ left: strip.scrollWidth, behavior: 'smooth' });

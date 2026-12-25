@@ -39,7 +39,7 @@ The recovery key is a standard age identity, so any age app opens the files with
 Open an encrypted file as you'd open any other. Rover asks for the password, or for a touch of your security key and its PIN, and opens the file in the app that handles it.
 
 - The app works on a decrypted copy kept in memory, never on the disk.
-- When the app saves, Rover encrypts the file again.
+- When the app saves, Rover encrypts the file again. If it can't, because the drive is full or was taken out, a notification says so. Changes the file still can't take when you close it go into a new file next to it, named “(edited)”.
 - The copy goes when the app's window closes, when the screen locks, or when you sign out. Save before you lock the screen.
 
 Files someone shared with you open the same way, but changes to them aren't saved back. Use **Decrypt** to keep a normal copy.

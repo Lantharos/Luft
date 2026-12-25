@@ -1,3 +1,4 @@
+import { latinKey } from '@luft/ui';
 import * as tools from '#lib/features/actions.js';
 import { history } from '#lib/features/history.svelte.js';
 import type { ChooserState } from './chooser.svelte';
@@ -15,7 +16,7 @@ type KeyboardContext = {
 export function handleKeydown(event: KeyboardEvent, context: KeyboardContext) {
 	const { manager, chooser } = context;
 	const primary = event.ctrlKey || event.metaKey;
-	const key = event.key.toLowerCase();
+	const key = latinKey(event).toLowerCase();
 
 	if (document.querySelector('[aria-modal="true"]')) return;
 	if (primary && !event.altKey && key === 'f') {
@@ -32,7 +33,7 @@ export function handleKeydown(event: KeyboardEvent, context: KeyboardContext) {
 		return;
 	}
 	if (event.key === 'F2') {
-		if (chooser) return;
+		if (chooser || manager.view === 'trash') return;
 		if (manager.selection.size > 1) tools.rename(manager, tools.selection(manager));
 		else startRename(event, manager);
 		return;
@@ -76,7 +77,7 @@ function handleShortcut(event: KeyboardEvent, manager: FileManager, key: string)
 		c: manager.actions.copy,
 		x: manager.actions.cut,
 		v: manager.actions.paste,
-		a: () => manager.replaceSelection(manager.view === 'trash' ? manager.trash.items.map((item) => item.id) : manager.displayEntries.map((entry) => entry.path)),
+		a: () => manager.replaceSelection(manager.displayEntries.map((entry) => entry.path)),
 		p: () => tools.printFiles(manager, tools.selection(manager)),
 		t: () => manager.openTab(),
 		w: () => manager.closeTab(manager.tabs.activeId)

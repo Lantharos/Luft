@@ -9,7 +9,7 @@
 	import WholeWord from '@luft/symbols/icons/whole-word';
 	import X from '@luft/symbols/icons/x';
 	import { i18n, t } from '@luft/i18n';
-	import { tooltip } from '@luft/ui';
+	import { latinKey, tooltip } from '@luft/ui';
 	import { untrack } from 'svelte';
 	import { debounce } from '#lib/utils/debounce.js';
 	import { countMatches, type MatchCount } from './count';
@@ -94,7 +94,8 @@
 
 	function keydown(event: KeyboardEvent, field: 'search' | 'replace') {
 		const shortcuts: Record<string, () => void> = { c: () => toggle('caseSensitive'), r: () => toggle('regexp'), w: () => toggle('wholeWord') };
-		if (event.altKey && shortcuts[event.key.toLowerCase()]) shortcuts[event.key.toLowerCase()]();
+		const shortcut = event.altKey && shortcuts[latinKey(event).toLowerCase()];
+		if (shortcut) shortcut();
 		else if (event.key === 'Escape') close();
 		else if (event.key === 'Enter' && field === 'replace' && event.ctrlKey) replaceAll(view);
 		else if (event.key === 'Enter' && field === 'replace') replaceNext(view);

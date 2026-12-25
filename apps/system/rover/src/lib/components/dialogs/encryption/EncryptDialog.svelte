@@ -5,7 +5,7 @@
 	import { commands } from '#lib/bindings.js';
 	import type { FileEntry, SecurityKey } from '#lib/bindings.js';
 	import { dialogs } from '#lib/features/dialogs.svelte.js';
-	import { LONG_WORK } from '#lib/features/encryption.svelte.js';
+	import { LONG_WORK } from '#lib/bridge/index.js';
 	import AddKeyDialog from './AddKeyDialog.svelte';
 	import KeyList from './KeyList.svelte';
 	import NewPassword from './NewPassword.svelte';
@@ -28,7 +28,7 @@
 		if (!ready) return;
 		const request = { paths: entries.map((entry) => entry.path), password: password || null, keys: $state.snapshot(keys) };
 		onclose();
-		await commands.encryptItems(request, LONG_WORK).then((key) => dialogs.recoveryKey(key, request.paths), notify);
+		await commands.encryptItems(request, LONG_WORK).then((key) => key && dialogs.recoveryKey(key, request.paths), notify);
 	}
 </script>
 

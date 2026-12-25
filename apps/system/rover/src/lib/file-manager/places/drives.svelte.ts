@@ -5,6 +5,7 @@ import type { DriveInfo, WindowsDrive } from '#lib/bindings.js';
 
 export class DrivesState {
 	list = $state.raw<DriveInfo[]>([]);
+	home = $state.raw<DriveInfo | null>(null);
 	windows = $state.raw<WindowsDrive[]>([]);
 	readonly ejecting = new SvelteSet<string>();
 	readonly opening = new SvelteSet<string>();
@@ -14,8 +15,9 @@ export class DrivesState {
 	ordered = $derived(this.list.toSorted((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)));
 
 	load = async () => {
-		const [list, windows] = await Promise.all([commands.listDrives().catch(() => this.list), commands.listWindows().catch(() => [])]);
-		this.list = list;
+		const [drives, windows] = await Promise.all([commands.listDrives().catch(() => this), commands.listWindows().catch(() => [])]);
+		this.list = drives.list;
+		this.home = drives.home;
 		this.windows = windows;
 	};
 
@@ -48,6 +50,11 @@ export class DrivesState {
 
 	holding(path: string) {
 		return this.containing(path) ?? this.list.find((drive) => drive.mountPoint === '/');
+	}
+
+	/** What `path` takes room from: a home can have a volume to itself. */
+	filling(path: string) {
+		return this.containing(path) ?? (this.home && isInside(path, this.home.mountPoint) ? this.home : this.holding(path));
 	}
 
 	isMounted(drive: DriveInfo) {

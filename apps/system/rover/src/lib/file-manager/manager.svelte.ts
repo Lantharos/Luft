@@ -1,8 +1,9 @@
+import { tick } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { t } from '@luft/i18n';
 import { appearance, basename, errorText, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
-import type { AppState, Changes, DriveInfo, FileEntry, GroupBy, Operation, SortBy, TrashContents, UserDirs, ViewMode } from '#lib/bindings.js';
+import type { AppState, Changes, DriveInfo, FileEntry, GroupBy, Operation, SortBy, UserDirs, ViewMode } from '#lib/bindings.js';
 import * as api from '#lib/bridge/index.js';
 import * as documents from '#lib/features/documents.js';
 import * as encryption from '#lib/features/encryption.svelte.js';
@@ -16,11 +17,12 @@ import { FileActions } from './actions';
 import { CloudState } from './places/cloud.svelte';
 import { DrivesState } from './places/drives.svelte';
 import { NetworkState, type DeviceEntry, type NetworkEntry } from './places/network.svelte';
-import { sortedEntries, visibleEntries } from './listing/entries';
+import { sortedEntries, visibleEntries, withChanges } from './listing/entries';
 import { groupEntries } from './listing/groups';
 import { DelayedLoading } from './listing/loading.svelte';
 import { viewModeForPath } from './listing/view-modes';
 import type { SidebarRow } from './places/sidebar';
+import { TrashState } from './places/trash.svelte';
 
 export type ContextMenuState = { x: number; y: number; target: FileEntry | null };
 export type SidebarPlace =
@@ -48,7 +50,6 @@ const VIEW_TITLES: Record<SidebarView, string> = {
 	recent: 'rover-place-recent',
 	trash: 'rover-place-trash'
 };
-const EMPTY_TRASH: TrashContents = { items: [], locations: [] };
 
 export class FileManager {
 	readonly tabs = new Tabs();
@@ -57,6 +58,7 @@ export class FileManager {
 	readonly drives = new DrivesState();
 	readonly network = new NetworkState();
 	readonly cloud = new CloudState();
+	readonly trash = new TrashState();
 	readonly fileActions = new FileActionsState();
 	readonly actions = new FileActions(this);
 
@@ -65,7 +67,6 @@ export class FileManager {
 	currentPath = $state('');
 	entries = $state.raw<FileEntry[]>([]);
 	writable = $state(true);
-	trash = $state.raw<TrashContents>(EMPTY_TRASH);
 	error = $state<string | null>(null);
 	searchQuery = $state('');
 	viewMode = $state<ViewMode>('list');
@@ -82,17 +83,19 @@ export class FileManager {
 	operations = $state.raw<Operation[]>([]);
 	arrival = $state.raw<Arrival | null>(null);
 
-	grouping = $derived(this.view === 'recent' || this.viewMode === 'list' ? settings.value.groupBy : 'none');
-	#listed = $derived(this.view === 'home' && this.cloud.documentEntries.length > 0 ? [...this.entries, ...this.cloud.documentEntries] : this.entries);
+	shownMode = $derived<ViewMode>(this.view === 'home' ? this.viewMode : 'list');
+	grouping = $derived(this.shownMode === 'list' ? settings.value.groupBy : 'none');
+	#listed = $derived.by(() => {
+		if (this.view === 'trash') return this.trash.items;
+		if (this.view === 'recent') return this.entries;
+		const documents = this.cloud.documentEntries;
+		return sortedEntries(documents.length > 0 ? [...this.entries, ...documents] : this.entries, settings.value.sortBy, settings.value.sortAsc);
+	});
 	#grouped = $derived(
 		groupEntries(
-			visibleEntries(
-				this.view === 'recent' ? this.entries : sortedEntries(this.#listed, settings.value.sortBy, settings.value.sortAsc),
-				this.searchQuery,
-				this.entryFilter
-			),
+			visibleEntries(this.#listed, this.searchQuery, this.entryFilter),
 			this.grouping,
-			this.view !== 'recent' && settings.value.sortBy === 'date' && settings.value.sortAsc
+			this.view === 'home' && settings.value.sortBy === 'date' && settings.value.sortAsc
 		)
 	);
 	displayEntries = $derived(this.#grouped.entries);
@@ -108,9 +111,11 @@ export class FileManager {
 	#finishedOperations = new Set<string>();
 	#selectingWhenDone = new Set<string>();
 	#offeringApps = new Set<string>();
+	#cutWhenDone = new Map<string, string[]>();
 	#capture: () => ViewMemory | null = () => null;
 	#recalling: ViewMemory | null = null;
 	#viewer: number;
+	#beside: string[] = [];
 
 	constructor(viewer: number) {
 		this.#viewer = viewer;
@@ -146,10 +151,22 @@ export class FileManager {
 		this.selectWhenDone(id);
 	};
 
+	offerMovedWhenDone = (id: string, cut: string[]) => {
+		this.#cutWhenDone.set(id, cut);
+		const finished = this.operations.find((operation) => operation.id === id && operation.completedAt !== null);
+		if (finished) void this.#settle([finished]);
+	};
+
 	async #settle(settled: Operation[]) {
+		for (const operation of settled) {
+			const cut = this.#cutWhenDone.get(operation.id);
+			if (!cut) continue;
+			this.#cutWhenDone.delete(operation.id);
+			if (operation.status === 'Completed' && operation.created.length > 0) void this.actions.offerMoved(cut, operation.created);
+		}
 		for (const operation of settled.filter((operation) => this.#offeringApps.delete(operation.id) && operation.status === 'Completed'))
 			for (const path of operation.created) void api.offerApp(path).catch(this.notify);
-		await this.refreshListing(this.currentPath);
+		await (this.view === 'trash' ? this.#refreshTrash() : this.refreshListing(this.currentPath));
 		const present = new Set(this.entries.map((entry) => entry.path));
 		const created = settled
 			.filter((operation) => this.#selectingWhenDone.delete(operation.id))
@@ -228,7 +245,7 @@ export class FileManager {
 			const listing = await commands.listDirectory({ path, showHidden: settings.value.showHidden });
 			if (!this.loading.isCurrent(token)) return;
 			this.#showListing(listing.path, listing.entries, listing.writable);
-			void commands.watchDirectory({ viewer: this.#viewer, path: listing.path });
+			void tick().then(this.#watch);
 		} catch (caught) {
 			if (!this.loading.isCurrent(token)) return;
 			this.#showListing(path, [], false);
@@ -245,23 +262,35 @@ export class FileManager {
 		this.entries = listing.entries;
 		this.writable = listing.writable;
 		this.cloud.follow(path);
-		const present = new Set(listing.entries.map((entry) => entry.path));
-		for (const selected of this.selection) if (!present.has(selected)) this.selection.delete(selected);
+		this.#keepSelected(listing.entries);
 	};
 
-	applyChanges = (path: string, { present, gone }: Changes) => {
+	async #refreshTrash() {
+		const contents = await commands.listTrash().catch(() => null);
+		if (!contents || this.view !== 'trash' || this.loading.active) return;
+		this.trash.contents = contents;
+		this.#keepSelected(this.trash.items);
+	}
+
+	#keepSelected(entries: FileEntry[]) {
+		const present = new Set(entries.map((entry) => entry.path));
+		for (const selected of this.selection) if (!present.has(selected)) this.selection.delete(selected);
+	}
+
+	applyChanges = (path: string, changes: Changes) => {
 		if (this.view !== 'home' || this.currentPath !== path || this.loading.active) return;
-		const entries = new Map(this.entries.map((entry) => [entry.path, entry]));
-		for (const removed of gone) {
-			entries.delete(removed);
-			this.selection.delete(removed);
-		}
-		for (const entry of present) {
-			if (settings.value.showHidden || !entry.isHidden) entries.set(entry.path, entry);
-		}
-		this.entries = [...entries.values()];
+		for (const removed of changes.gone) this.selection.delete(removed);
+		this.entries = withChanges(this.entries, changes);
 		this.cloud.follow(path);
 	};
+
+	/** Follows changes in the folders shown beside the current one as well. */
+	watchBeside = (paths: string[]) => {
+		this.#beside = paths;
+		return this.#watch();
+	};
+
+	#watch = () => commands.watchDirectories({ viewer: this.#viewer, paths: [this.currentPath, ...this.#beside] });
 
 	loadTrash = async () => {
 		const token = this.loading.start();
@@ -269,15 +298,21 @@ export class FileManager {
 		try {
 			const trash = await commands.listTrash();
 			if (!this.loading.isCurrent(token)) return;
-			this.trash = trash;
+			this.trash.contents = trash;
 			this.selection.clear();
+			this.#arrive('');
 		} catch (caught) {
 			if (!this.loading.isCurrent(token)) return;
-			this.trash = EMPTY_TRASH;
+			this.trash.clear();
 			this.error = errorText(caught);
 		} finally {
 			this.loading.finish(token);
 		}
+	};
+
+	chooseTrash = (location: string) => {
+		this.selection.clear();
+		this.trash.choose(location);
 	};
 
 	loadRecent = async () => {
@@ -518,7 +553,7 @@ export class FileManager {
 
 	#remember() {
 		this.#recalling = null;
-		if (this.view !== 'trash') this.tabs.remember(this.#capture());
+		this.tabs.remember(this.#capture());
 	}
 
 	#arrive(from: string) {
@@ -547,7 +582,7 @@ export class FileManager {
 	}
 
 	async #restore(entry: TabHistoryEntry) {
-		this.#recalling = entry.view === 'trash' ? null : (entry.memory ?? null);
+		this.#recalling = entry.memory ?? null;
 		if (entry.view === 'home') return this.loadDirectory(entry.path);
 		this.currentPath = entry.path;
 		await this.#enterView(entry.view);

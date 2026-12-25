@@ -4,12 +4,14 @@ use specta::Type;
 use url::Url;
 
 pub const REVEAL: &str = "--reveal";
+pub const PROPERTIES: &str = "--properties";
 const TRASH: &str = "trash:///";
 
 #[derive(Clone, Serialize, Type)]
 pub struct Launch {
     paths: Vec<String>,
     reveal: bool,
+    properties: bool,
 }
 
 pub fn resolve(activation: &Activation) -> Launch {
@@ -23,12 +25,16 @@ pub fn resolve(activation: &Activation) -> Launch {
             paths.push(path);
         }
     }
-    Launch {
-        paths,
-        reveal: activation
+    let asked = |flag| {
+        activation
             .arguments()
             .iter()
-            .any(|argument| argument == REVEAL),
+            .any(|argument| argument == flag)
+    };
+    Launch {
+        paths,
+        reveal: asked(REVEAL),
+        properties: asked(PROPERTIES),
     }
 }
 

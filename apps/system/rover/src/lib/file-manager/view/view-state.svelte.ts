@@ -141,7 +141,7 @@ export class ViewState {
 		const chooser = this.#chooser();
 		const selected = manager.selectedEntries;
 		const target = this.focused ?? selected[0];
-		if (!target) return;
+		if (!target || manager.view === 'trash') return;
 		if (chooser) return chooser.open(target);
 		if (selected.length <= 1) return manager.openEntry(target);
 		for (const entry of selected) {
@@ -152,7 +152,7 @@ export class ViewState {
 
 	enterFocused = async () => {
 		const target = this.focused;
-		if (!target?.isDir) return;
+		if (!target?.isDir || this.#manager.view === 'trash') return;
 		await this.#manager.navigate(target.path);
 		this.focusIndex(0);
 	};
@@ -203,7 +203,7 @@ export class ViewState {
 	}
 
 	#offset(direction: Direction, count: number) {
-		const columns = this.#manager.viewMode === 'grid' ? (this.#viewport?.columns() ?? 1) : 1;
+		const columns = this.#manager.shownMode === 'grid' ? (this.#viewport?.columns() ?? 1) : 1;
 		const page = (this.#viewport?.pageRows() ?? 10) * columns;
 		const offsets: Record<Direction, number> = {
 			up: -columns,

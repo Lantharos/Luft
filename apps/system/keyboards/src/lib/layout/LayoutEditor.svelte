@@ -7,6 +7,7 @@
 	import SourceActions from '#lib/shell/SourceActions.svelte';
 	import UndoButtons from '#lib/shell/UndoButtons.svelte';
 	import { app } from '#lib/state/app.svelte.js';
+	import { UNTIL_CHOSEN } from '#lib/state/chooser.js';
 	import { toast } from '#lib/state/toast.svelte.js';
 	import { commands } from '#lib/bindings.js';
 	import DeadKeysPane from './dead/DeadKeysPane.svelte';
@@ -71,10 +72,10 @@
 				selection={{ kind: 'layout', id }}
 				onuse={() => commands.layoutUse({ id })}
 				exports={[
-					{ label: t('keyboards-layout-export-symbols'), run: () => commands.layoutExport({ id, format: 'symbols' }) },
-					{ label: t('keyboards-layout-export-keymap'), run: () => commands.layoutExport({ id, format: 'keymap' }) },
-					...(current.layout.dead.length ? [{ label: t('keyboards-layout-export-compose'), run: () => commands.layoutExport({ id, format: 'compose' }) }] : []),
-					{ label: t('keyboards-layout-export-klc'), run: () => commands.layoutExport({ id, format: 'klc' }) }
+					{ label: t('keyboards-layout-export-symbols'), run: () => commands.layoutExport({ id, format: 'symbols' }, UNTIL_CHOSEN) },
+					{ label: t('keyboards-layout-export-keymap'), run: () => commands.layoutExport({ id, format: 'keymap' }, UNTIL_CHOSEN) },
+					...(current.layout.dead.length ? [{ label: t('keyboards-layout-export-compose'), run: () => commands.layoutExport({ id, format: 'compose' }, UNTIL_CHOSEN) }] : []),
+					{ label: t('keyboards-layout-export-klc'), run: () => commands.layoutExport({ id, format: 'klc' }, UNTIL_CHOSEN) }
 				]}
 				onremove={remove}
 			>

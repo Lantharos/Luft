@@ -1,7 +1,8 @@
 use crate::l10n::L10N;
 use luft_i18n::t;
 use std::fs::File;
-use std::io::{Read, Write};
+use std::io::{self, Read, Write};
+use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -14,6 +15,7 @@ use crate::events::IMAGE_PROGRESS;
 use crate::udisks::{self, BLOCK, no_options};
 
 const CHUNK: usize = 4 * 1024 * 1024;
+const IN_FLIGHT: u64 = 4 * CHUNK as u64;
 const REPORT_EVERY: Duration = Duration::from_millis(250);
 
 pub enum Direction {
@@ -102,6 +104,26 @@ pub fn run(events: &Events, block: &str, direction: Direction, cancelled: &Atomi
     }
 }
 
+/// Hands what was written at `offset` to the drive, and with `wait` returns
+/// once the drive has taken it.
+fn write_out(file: &File, offset: u64, length: u64, wait: bool) -> io::Result<()> {
+    let flags = if wait {
+        libc::SYNC_FILE_RANGE_WAIT_BEFORE
+            | libc::SYNC_FILE_RANGE_WRITE
+            | libc::SYNC_FILE_RANGE_WAIT_AFTER
+    } else {
+        libc::SYNC_FILE_RANGE_WRITE
+    };
+    let (offset, length) = (offset as i64, length as i64);
+    if unsafe { libc::sync_file_range(file.as_raw_fd(), offset, length, flags) } == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
+}
+
+/// Copies with only the last few chunks still on their way to the drive, so
+/// progress is what the drive holds and cancelling takes effect at once.
 fn pump(
     from: &mut File,
     to: &mut File,
@@ -113,6 +135,8 @@ fn pump(
     let started = Instant::now();
     let mut reported = Instant::now();
     let mut copied = 0_u64;
+    let mut settled = 0_u64;
+    report(0, total, 0, false, None);
     loop {
         if cancelled.load(Ordering::Relaxed) {
             return Err(udisks::CANCELLED.to_owned());
@@ -123,11 +147,16 @@ fn pump(
         }
         to.write_all(&buffer[..read])
             .map_err(|error| error.to_string())?;
+        write_out(to, copied, read as u64, false).map_err(|error| error.to_string())?;
         copied += read as u64;
+        if let Some(arrived @ 1..) = copied.checked_sub(settled + IN_FLIGHT) {
+            write_out(to, settled, arrived, true).map_err(|error| error.to_string())?;
+            settled += arrived;
+        }
         if reported.elapsed() >= REPORT_EVERY {
             reported = Instant::now();
-            let rate = (copied as f64 / started.elapsed().as_secs_f64()) as u64;
-            report(copied, total, rate, false, None);
+            let rate = (settled as f64 / started.elapsed().as_secs_f64()) as u64;
+            report(settled, total, rate, false, None);
         }
     }
     to.sync_all().map_err(|error| error.to_string())?;

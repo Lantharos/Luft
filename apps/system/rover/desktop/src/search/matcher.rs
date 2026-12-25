@@ -1,4 +1,4 @@
-use std::fs::{File, Metadata};
+use std::fs::{self, File, Metadata};
 use std::io::Read;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
@@ -48,7 +48,7 @@ impl Matcher {
             .then(|| {
                 RegexBuilder::new(&regex::escape(text))
                     .case_insensitive(true)
-                    .unicode(false)
+                    .unicode(!text.is_ascii())
                     .build()
             })
             .transpose()
@@ -88,7 +88,12 @@ impl Matcher {
         if name_matches {
             return Some(Found::Name);
         }
-        if metadata.len() > MAX_CONTENT_BYTES {
+        let target = if metadata.is_symlink() {
+            fs::metadata(path).ok()?
+        } else {
+            metadata
+        };
+        if !target.is_file() || target.len() > MAX_CONTENT_BYTES {
             return None;
         }
         self.search_contents(path).map(Found::Content)

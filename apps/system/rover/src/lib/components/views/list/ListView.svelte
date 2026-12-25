@@ -8,6 +8,7 @@
 	import VcsBadge from '#lib/components/vcs/VcsBadge.svelte';
 	import { folderCounts } from '#lib/features/onscreen/folder-counts.svelte.js';
 	import { entryArt } from '#lib/file-manager/listing/art.js';
+	import { dateOf, isTrashed } from '#lib/file-manager/listing/entries.js';
 	import { DRAFT_PATH } from '#lib/file-manager/view/draft.js';
 	import { entryClasses, entryContext, entryProps } from '#lib/file-manager/view/entry-props.js';
 	import { ListColumns } from '#lib/file-manager/view/list-columns.svelte.js';
@@ -24,7 +25,6 @@
 	const surface = new EntrySurface(context, undefined, () => manager.sections);
 	const columns = new ListColumns();
 
-	let recent = $derived(manager.view === 'recent');
 	let home = $derived(manager.homePath);
 	let menu = $state<{ x: number; y: number } | null>(null);
 
@@ -37,7 +37,7 @@
 	};
 
 	function location(entry: FileEntry) {
-		const folder = parent(entry.path);
+		const folder = parent(isTrashed(entry) ? entry.originalPath : entry.path);
 		return folder === home ? t('rover-place-home') : folder.startsWith(`${home}/`) ? `~${folder.slice(home.length)}` : folder;
 	}
 
@@ -48,9 +48,12 @@
 	}
 
 	function cell(entry: FileEntry, id: ListColumnId) {
-		if (id === 'date') return entry.modified ? relativeDay(entry.modified) : '';
+		if (id === 'date') {
+			const date = dateOf(entry);
+			return date ? relativeDay(date) : '';
+		}
 		if (id === 'size') return size(entry);
-		return recent ? location(entry) : kindLabel(entry);
+		return manager.view === 'home' ? kindLabel(entry) : location(entry);
 	}
 
 	function openMenu(event: MouseEvent) {
@@ -62,7 +65,7 @@
 </script>
 
 {#snippet header()}
-	<ListHeader {manager} {columns} {recent} onmenu={openMenu} />
+	<ListHeader {manager} {columns} onmenu={openMenu} />
 {/snippet}
 
 {#snippet overlay()}
@@ -113,7 +116,7 @@
 </VirtualScroller>
 
 {#if menu}
-	<ColumnsMenu at={menu} {columns} {recent} onclose={() => (menu = null)} />
+	<ColumnsMenu at={menu} {columns} view={manager.view} onclose={() => (menu = null)} />
 {/if}
 
 <style>

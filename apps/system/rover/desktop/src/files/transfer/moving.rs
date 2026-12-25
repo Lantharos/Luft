@@ -47,13 +47,33 @@ pub(super) fn move_to(
     }
 }
 
+/// Where the items of a move ended up, whatever they had to be called there.
+pub(super) fn arrivals(plan: &[(PathBuf, PathBuf)], steps: &[Step]) -> Vec<String> {
+    plan.iter()
+        .filter_map(|(source, destination)| {
+            let renamed = steps.iter().find_map(|step| match step {
+                Step::Moved { from, to } if from == source => Some(to.clone()),
+                _ => None,
+            });
+            let merged = || {
+                let gone = source.symlink_metadata().is_err();
+                source
+                    .file_name()
+                    .filter(|_| gone)
+                    .map(|name| destination.join(name))
+            };
+            renamed.or_else(merged)
+        })
+        .map(|path| path.to_string_lossy().into_owned())
+        .collect()
+}
+
 fn moved(source: &Path, target: PathBuf, tracker: &mut Tracker) -> Result<(), String> {
-    tracker.mark_done(&target)?;
     tracker.steps.push(Step::Moved {
         from: source.to_path_buf(),
-        to: target,
+        to: target.clone(),
     });
-    Ok(())
+    tracker.mark_done(&target)
 }
 
 fn merge(source: &Path, target: &Path, tracker: &mut Tracker) -> Result<(), String> {

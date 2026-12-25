@@ -13,6 +13,7 @@ use specta::Type;
 use crate::app::events::HISTORY_CHANGED;
 use crate::files::operations::{OperationPhase, OperationType, OperationsQueue};
 use crate::files::trash::Trashed;
+use revert::Reverted;
 
 const LIMIT: usize = 100;
 
@@ -154,12 +155,25 @@ impl History {
             OperationPhase::Moving,
             change.steps.len(),
         );
-        let (steps, error) = revert::revert(change.steps, queue, &id);
+        let Reverted { steps, left, error } = revert::revert(change.steps, queue, &id);
+        let cancelled = queue.guard(&id).is_err();
         let _ = queue.finish(&id, error.clone().map_or(Ok(()), Err));
         let (message, kind) = match direction {
             Direction::Undo => (change.undone.clone(), NoticeKind::Undone),
             Direction::Redo => (change.done.clone(), NoticeKind::Redone),
         };
+        if cancelled && !left.is_empty() {
+            let kept = Change {
+                done: change.done.clone(),
+                undone: change.undone.clone(),
+                steps: left,
+            };
+            let mut stacks = self.inner.stacks.lock();
+            match direction {
+                Direction::Undo => stacks.undo.push(kept),
+                Direction::Redo => stacks.redo.push(kept),
+            }
+        }
         if !steps.is_empty() {
             let reverted = Change { steps, ..change };
             let mut stacks = self.inner.stacks.lock();
@@ -169,13 +183,14 @@ impl History {
             }
         }
         self.inner.reverting.store(false, Ordering::Release);
-        self.emit(Some(match error {
-            Some(error) => Notice {
+        self.emit(match error {
+            Some(_) if cancelled => None,
+            Some(message) => Some(Notice {
                 kind: NoticeKind::Failed,
-                message: error,
-            },
-            None => Notice { kind, message },
-        }));
+                message,
+            }),
+            None => Some(Notice { kind, message }),
+        });
     }
 
     fn emit(&self, notice: Option<Notice>) {

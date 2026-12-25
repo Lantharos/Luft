@@ -3,7 +3,7 @@ mod mounts;
 mod watch;
 mod windows;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::CString;
 use std::fs;
 use std::mem::MaybeUninit;
@@ -45,6 +45,14 @@ pub struct DriveInfo {
     pub foreign: bool,
 }
 
+/// The drives to list, and the volume the person's home has to itself, whose free space is what
+/// their files can take up.
+#[derive(Debug, Serialize, Type)]
+pub struct Drives {
+    list: Vec<DriveInfo>,
+    home: Option<DriveInfo>,
+}
+
 struct Space {
     total: u64,
     used: u64,
@@ -52,60 +60,45 @@ struct Space {
     read_only: bool,
 }
 
-pub(crate) fn visible_mount_points() -> Vec<String> {
-    mounts::visible_mounts()
+/// The folders that show up as drives of their own.
+pub(crate) fn drive_folders() -> HashSet<PathBuf> {
+    mounts::drives()
         .into_iter()
-        .map(|mount| mount.mount_point)
+        .map(|drive| drive.folder.into())
         .collect()
+}
+
+fn info(drive: mounts::Drive, labels: &HashMap<String, String>) -> Option<DriveInfo> {
+    let mounts::Drive { mount, folder } = drive;
+    let space = disk_space(&mount.mount_point)?;
+    let user_media = mounts::is_user_media(&folder);
+    let is_removable = is_removable_device(&mount.device).unwrap_or(user_media);
+    Some(DriveInfo {
+        name: if folder == "/" {
+            t!(L10N, "rover-drives-system")
+        } else {
+            fs::canonicalize(&mount.device)
+                .ok()
+                .and_then(|device| labels.get(device.to_string_lossy().as_ref()).cloned())
+                .unwrap_or_else(|| fallback_name(&folder))
+        },
+        can_unmount: is_removable || user_media,
+        is_removable,
+        foreign: !space.read_only && belongs_to_someone_else(&folder),
+        mount_point: folder,
+        device: mount.device,
+        total_space: space.total,
+        available_space: space.available,
+        used_space: space.used,
+    })
 }
 
 pub fn list_drives() -> Vec<DriveInfo> {
     let labels = device_labels();
-    let mut by_device: HashMap<String, DriveInfo> = HashMap::new();
-
-    for mount in mounts::visible_mounts() {
-        let Some(space) = disk_space(&mount.mount_point) else {
-            continue;
-        };
-        let user_media = mounts::is_user_media(&mount.mount_point);
-        let is_removable = is_removable_device(&mount.device).unwrap_or(user_media);
-        let drive = DriveInfo {
-            name: fs::canonicalize(&mount.device)
-                .ok()
-                .and_then(|device| labels.get(device.to_string_lossy().as_ref()).cloned())
-                .unwrap_or_else(|| fallback_name(&mount.mount_point)),
-            can_unmount: is_removable || user_media,
-            is_removable,
-            foreign: !space.read_only && belongs_to_someone_else(&mount.mount_point),
-            mount_point: mount.mount_point,
-            device: mount.device,
-            total_space: space.total,
-            available_space: space.available,
-            used_space: space.used,
-        };
-        match by_device.get_mut(&drive.device) {
-            Some(current) if prefers(&drive, current) => *current = drive,
-            Some(_) => {}
-            None => {
-                by_device.insert(drive.device.clone(), drive);
-            }
-        }
-    }
-
-    if !by_device.values().any(|drive| drive.mount_point == "/")
-        && let Some(home) = home_device(&by_device)
-        && let Some(system) = by_device.get_mut(&home)
-    {
-        system.mount_point = "/".into();
-    }
-    if let Some(system) = by_device
-        .values_mut()
-        .find(|drive| drive.mount_point == "/")
-    {
-        system.name = t!(L10N, "rover-drives-system");
-    }
-
-    let mut drives: Vec<DriveInfo> = by_device.into_values().collect();
+    let mut drives: Vec<DriveInfo> = mounts::drives()
+        .into_iter()
+        .filter_map(|drive| info(drive, &labels))
+        .collect();
     drives.sort_by(|a, b| {
         (a.mount_point != "/")
             .cmp(&(b.mount_point != "/"))
@@ -114,9 +107,34 @@ pub fn list_drives() -> Vec<DriveInfo> {
     drives
 }
 
+fn home() -> Option<DriveInfo> {
+    let home = gio::glib::home_dir();
+    let mount = mounts::home_volume(&home)?;
+    let space = disk_space(&mount.mount_point)?;
+    Some(DriveInfo {
+        name: t!(L10N, "rover-drives-home"),
+        mount_point: home.to_string_lossy().into_owned(),
+        device: mount.device,
+        total_space: space.total,
+        available_space: space.available,
+        used_space: space.used,
+        is_removable: false,
+        can_unmount: false,
+        foreign: false,
+    })
+}
+
+pub fn drives() -> Drives {
+    Drives {
+        list: list_drives(),
+        home: home(),
+    }
+}
+
 pub(crate) fn drive_for_path(path: &Path) -> Option<DriveInfo> {
     list_drives()
         .into_iter()
+        .chain(home())
         .filter(|drive| path.starts_with(&drive.mount_point))
         .max_by_key(|drive| drive.mount_point.len())
 }
@@ -196,20 +214,6 @@ fn run(program: &str, args: &[&str]) -> Result<(), String> {
     })
 }
 
-fn home_device(drives: &HashMap<String, DriveInfo>) -> Option<String> {
-    let home = fs::canonicalize(gio::glib::home_dir()).ok()?;
-    mounts::visible_mounts()
-        .into_iter()
-        .filter(|mount| home.starts_with(&mount.mount_point) && drives.contains_key(&mount.device))
-        .max_by_key(|mount| mount.mount_point.len())
-        .map(|mount| mount.device)
-}
-
-fn prefers(candidate: &DriveInfo, current: &DriveInfo) -> bool {
-    candidate.mount_point == "/"
-        || (current.mount_point != "/" && candidate.mount_point.len() < current.mount_point.len())
-}
-
 fn disk_space(mount_point: &str) -> Option<Space> {
     if luft_app::sample_system() {
         let (total, available) = sample_space(mount_point);
@@ -247,7 +251,7 @@ fn belongs_to_someone_else(mount_point: &str) -> bool {
 }
 
 fn sample_space(mount_point: &str) -> (u64, u64) {
-    if mount_point == "/" {
+    if mounts::holds_luft(mount_point) {
         SAMPLE_SYSTEM_SPACE
     } else {
         SAMPLE_DRIVE_SPACE

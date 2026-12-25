@@ -1,7 +1,7 @@
 import { i18n, t } from '@luft/i18n';
 import { bytes } from '@luft/ui';
 import type { Drive, Filesystem, Health, Job, Segment, Volume } from './bindings';
-import { isEfiSystem, partitionType, typeLabel } from './partitions/types';
+import { isEfiSystem, isLuftStorage, partitionType, typeLabel } from './partitions/types';
 
 const FILESYSTEM_NAMES: Record<string, string> = {
 	ext4: 'ext4',
@@ -58,6 +58,7 @@ export function folderName(path: string) {
 }
 
 export function volumeName(volume: Volume) {
+	if (isLuftStorage(volume.partitionType)) return t('disks-partition-type-luft-state');
 	const contents = inner(volume);
 	const label = volume.label || contents.label;
 	if (label === LUFT_LABEL) return 'Luft';

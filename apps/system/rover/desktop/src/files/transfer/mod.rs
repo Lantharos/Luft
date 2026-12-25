@@ -1,25 +1,25 @@
 mod copy;
 mod moving;
 mod resolve;
+mod seen;
 mod space;
+#[cfg(test)]
+mod tests;
 mod tracker;
 
-use std::collections::{BTreeSet, HashSet};
-use std::fs::File;
-use std::io;
-use std::os::fd::AsRawFd;
-use std::os::unix::fs::MetadataExt;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::thread;
 
 use luft_i18n::t;
 
+use super::identity::{self, Identity};
 use super::operations::{OperationPhase, OperationType, OperationsQueue, Resolution};
 use crate::files::text::{first_name, name_of};
 use crate::history::{History, Step};
 use crate::l10n::L10N;
 use resolve::Resolver;
-pub(crate) use resolve::available_destination;
+pub(crate) use resolve::{available_destination, available_name};
 pub(crate) use space::path_size;
 use tracker::{Mode, Tracker};
 
@@ -68,9 +68,10 @@ pub fn move_items(
     history: &History,
 ) -> Result<String, String> {
     let destination = PathBuf::from(destination);
+    let here = identity::of_folder(&destination);
     let sources: Vec<String> = sources
         .into_iter()
-        .filter(|source| Path::new(source).parent() != Some(destination.as_path()))
+        .filter(|source| identity::of_folder(copy::parent(Path::new(source))) != here)
         .collect();
     if sources.is_empty() {
         return Err(t!(L10N, "rover-operations-already-here"));
@@ -130,16 +131,31 @@ pub fn duplicate_items(
     start(Mode::Copy, plan, resolver, labels, queue, history)
 }
 
-pub(crate) fn relocate(
-    from: &Path,
-    to: &Path,
-    queue: &OperationsQueue,
-    id: &str,
-) -> Result<(), String> {
-    let mut tracker = Tracker::new(queue, id, Mode::Move, Resolver::default());
-    tracker.prepare(&[(from.to_path_buf(), copy::parent(to).to_path_buf())])?;
-    copy::copy_to(from, to.to_path_buf(), true, &mut tracker)?;
-    tracker.settle()
+/// Items an undo brings back from another drive, all at once so the drive is
+/// waited for once.
+pub(crate) struct Relocation<'a>(Tracker<'a>);
+
+impl<'a> Relocation<'a> {
+    pub fn new(queue: &'a OperationsQueue, id: &'a str) -> Self {
+        Self(Tracker::new(queue, id, Mode::Move, Resolver::default()))
+    }
+
+    pub fn add(&mut self, from: &Path, to: &Path) -> Result<(), String> {
+        self.0
+            .prepare(&[(from.to_path_buf(), copy::parent(to).to_path_buf())])?;
+        copy::copy_to(from, to.to_path_buf(), true, &mut self.0)
+    }
+
+    /// Completes the moves added since the last time, putting each on `done`.
+    pub fn finish(&mut self, done: &mut Vec<Step>) -> Result<(), String> {
+        let settled = self.0.guard().and_then(|()| self.0.settle());
+        let gone = self.0.let_go();
+        if !self.0.steps.is_empty() {
+            done.append(&mut self.0.steps);
+            self.0.queue.set_phase(self.0.id, OperationPhase::Moving);
+        }
+        gone.and(settled)
+    }
 }
 
 fn start(
@@ -150,11 +166,16 @@ fn start(
     queue: &OperationsQueue,
     history: &History,
 ) -> Result<String, String> {
+    let mut around: Option<(&Path, HashSet<Identity>)> = None;
     for (source, destination) in &plan {
-        if !destination.is_dir() {
-            return Err(t!(L10N, "rover-operations-not-folder"));
-        }
-        if destination.starts_with(source) {
+        let folders = match &mut around {
+            Some((folder, folders)) if folder == destination => folders,
+            _ if !destination.is_dir() => {
+                return Err(t!(L10N, "rover-operations-not-folder"));
+            }
+            other => &mut other.insert((destination, identity::around(destination))).1,
+        };
+        if identity::of_item(source).is_some_and(|source| folders.contains(&source)) {
             return Err(t!(L10N, "rover-operations-inside-itself"));
         }
     }
@@ -180,6 +201,9 @@ fn start(
                 .steps
                 .iter()
                 .any(|step| matches!(step, Step::Trashed(_)));
+        if mode == Mode::Move && result.is_ok() {
+            queue.set_created(&operation_id, moving::arrivals(&plan, &tracker.steps));
+        }
         history.record(labels.done, labels.undone, tracker.steps, notify);
         let _ = queue.finish(&operation_id, result);
     });
@@ -203,23 +227,23 @@ fn copy_all(plan: &Plan, tracker: &mut Tracker) -> Result<(), String> {
         copy::copy_to(source, target(source, destination)?, true, tracker)?;
     }
     tracker.settle()?;
-    finalize(tracker)
+    tracker.finalize()
 }
 
 fn move_all(plan: &Plan, tracker: &mut Tracker) -> Result<(), String> {
-    let crossing = space::crosses_device(plan);
-    if crossing && let Some((_, destination)) = plan.first() {
+    if space::crosses_device(plan)
+        && let Some((_, destination)) = plan.first()
+    {
         make_sure_it_fits(destination, tracker)?;
     }
     tracker.queue.set_phase(tracker.id, OperationPhase::Moving);
-    for (source, destination) in plan {
-        moving::move_to(source, target(source, destination)?, tracker)?;
-    }
-    tracker.settle()?;
-    if crossing {
-        finalize(tracker)?;
-    }
-    Ok(())
+    let moved = plan
+        .iter()
+        .try_for_each(|(source, destination)| {
+            moving::move_to(source, target(source, destination)?, tracker)
+        })
+        .and_then(|()| tracker.settle());
+    tracker.let_go().and(moved)
 }
 
 fn target(source: &Path, destination: &Path) -> Result<PathBuf, String> {
@@ -227,29 +251,6 @@ fn target(source: &Path, destination: &Path) -> Result<PathBuf, String> {
         .file_name()
         .map(|name| destination.join(name))
         .ok_or_else(|| t!(L10N, "rover-files-invalid-source"))
-}
-
-fn finalize(tracker: &mut Tracker) -> Result<(), String> {
-    tracker
-        .queue
-        .set_phase(tracker.id, OperationPhase::Finalizing);
-    let parents: BTreeSet<&Path> = tracker
-        .created()
-        .filter_map(|target| target.parent())
-        .collect();
-    let mut flushed = HashSet::new();
-    parents
-        .into_iter()
-        .try_for_each(|parent| {
-            let directory = File::open(parent)?;
-            if flushed.insert(directory.metadata()?.dev())
-                && unsafe { libc::syncfs(directory.as_raw_fd()) } != 0
-            {
-                return Err(io::Error::last_os_error());
-            }
-            Ok(())
-        })
-        .map_err(|error| error.to_string())
 }
 
 fn copies_removed(paths: &[String]) -> String {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { latinKey } from '@luft/ui';
 	import type { Drive } from '#lib/bindings.js';
 	import { editor } from '#lib/editor/editor.svelte.js';
 	import { limitsOf } from '#lib/editor/limits.js';
@@ -28,13 +29,13 @@
 	let tones = $derived(new Map(layout.parts.map((part, index) => [part.key, TONES[index % TONES.length]])));
 	let part = $derived(layout.parts.find((candidate) => candidate.key === editor.selected) ?? null);
 	let gap = $derived(gaps(layout).find((candidate) => `free:${candidate.offset}` === editor.selected) ?? null);
-	let limits = $derived(part ? limitsOf(layout, part, (filesystem) => disks.support(filesystem)) : null);
+	let limits = $derived(part ? limitsOf(layout, part, (filesystem) => disks.support(filesystem), disks.protection.canResize) : null);
 	let reporting = $derived(editor.running || editor.outcome !== null);
 	let offset = $derived(anchor ? Math.max(0, Math.min(width - inspectorWidth, anchor.left + anchor.width / 2 - inspectorWidth / 2)) : 0);
 
 	function keydown(event: KeyboardEvent) {
 		if (event.target instanceof HTMLInputElement || dialogs.current) return;
-		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+		if ((event.ctrlKey || event.metaKey) && latinKey(event).toLowerCase() === 'z') {
 			event.preventDefault();
 			editor.undo();
 		} else if (event.key === 'Escape') {

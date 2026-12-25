@@ -92,9 +92,13 @@ fn is_whole_disk(objects: &Objects, block: &Object) -> bool {
         && (block.link("Drive").is_some() || is_image(objects, block))
 }
 
+/// Whether a person attached this image. The ones Luft attaches for itself,
+/// like system extensions and encrypted homes, are root's.
 fn is_image(objects: &Objects, block: &Object) -> bool {
-    objects.get(block.path, LOOP).is_some()
-        && block.get::<String>("IdType").as_deref() != Some("squashfs")
+    objects
+        .get(block.path, LOOP)
+        .and_then(|image| image.get::<u32>("SetupByUID"))
+        .is_some_and(|uid| uid != 0)
 }
 
 fn drive(objects: &Objects, block: Object, jobs: &Jobs, usage: &system::Usage) -> Option<Drive> {
@@ -116,7 +120,8 @@ fn drive(objects: &Objects, block: Object, jobs: &Jobs, usage: &system::Usage) -
     };
     let (vendor, model) = (text("Vendor"), text("Model"));
     let kind = info.map_or(Kind::Image, |drive| kind_of(objects, drive));
-    let segments = volumes::map(objects, &block, size, jobs, usage);
+    let mut segments = volumes::map(objects, &block, size, jobs, usage);
+    room::claim_storage(&mut segments);
     let system = segments.iter().any(Segment::system);
     Some(Drive {
         id: drive.clone().unwrap_or_else(|| block.path.to_owned()),

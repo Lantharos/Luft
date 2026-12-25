@@ -26,9 +26,9 @@
 	);
 	let totalSize = $derived(selected.reduce((total, item) => total + (item.isDir ? 0 : item.size), 0));
 	let folderCount = $derived(selected.filter((item) => item.isDir).length);
-	let drive = $derived(manager.view === 'home' ? manager.drives.holding(manager.currentPath) : undefined);
+	let drive = $derived(manager.view === 'home' ? manager.drives.filling(manager.currentPath) : undefined);
 	let folderTitle = $derived(
-		manager.view === 'recent' ? t('rover-place-recent') : manager.currentPath === manager.homePath ? t('rover-place-home') : basename(manager.currentPath) || '/'
+		manager.view === 'recent' ? t('rover-place-recent') : manager.view === 'trash' ? t('rover-place-trash') : manager.currentPath === manager.homePath ? t('rover-place-home') : basename(manager.currentPath) || '/'
 	);
 
 	$effect(() => inspected.load(entry));
@@ -92,7 +92,7 @@
 		{@render metadata(totalSize > 0 ? [{ label: t('rover-details-size'), value: bytes(totalSize) }] : [])}
 	{:else}
 		<div class="details-preview">
-			<EntryIcon kind={manager.view === 'recent' ? 'file' : 'folder'} size={96} />
+			<EntryIcon kind={manager.view === 'home' ? 'folder' : 'file'} size={96} />
 		</div>
 		<div class="details-heading-block">
 			<h2 class="details-title">{folderTitle}</h2>

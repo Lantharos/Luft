@@ -1,10 +1,10 @@
 use std::fs;
 use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::{PermissionsExt, symlink};
+use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::os::unix::net::UnixListener;
 use std::path::Path;
 
-use super::copy::{copy, move_to};
+use super::copy::{Moved, copy, keep, move_to};
 use super::place::Place;
 use super::remove::remove;
 
@@ -87,6 +87,25 @@ fn copies_moves_and_removes_links_as_links() {
         fs::read_to_string(root.join("outside/precious")).unwrap(),
         "kept"
     );
+}
+
+#[test]
+fn a_move_to_another_drive_keeps_the_original_until_it_is_let_go() {
+    let here = tempfile::tempdir().unwrap();
+    let there = tempfile::tempdir_in("/dev/shm").unwrap();
+    let (from, to) = (here.path().join("tree"), there.path().join("tree"));
+    fs::create_dir(&from).unwrap();
+    fs::write(from.join("file"), "contents").unwrap();
+    if fs::metadata(&from).unwrap().dev() == fs::metadata(there.path()).unwrap().dev() {
+        return;
+    }
+
+    let moved = move_to(&place(&from).unwrap(), &place(&to).unwrap()).unwrap();
+
+    assert_eq!(moved, Moved::Copied);
+    assert!(from.join("file").exists());
+    keep(&[to.as_os_str().as_bytes()]).unwrap();
+    assert_eq!(fs::read_to_string(to.join("file")).unwrap(), "contents");
 }
 
 #[test]

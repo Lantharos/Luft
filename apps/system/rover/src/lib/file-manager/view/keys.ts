@@ -1,3 +1,4 @@
+import { latinKey } from '@luft/ui';
 import type { ViewMode } from '#lib/bindings.js';
 import type { ChooserState } from '../chooser.svelte';
 import type { FileManager } from '../manager.svelte';
@@ -36,9 +37,9 @@ function viewKeyAction(event: KeyboardEvent, { manager, view, chooser }: ViewKey
 	const { key } = event;
 
 	if (view.quickLook && (key === 'Escape' || key === ' ')) return () => (view.quickLook = false);
-	if (primary && !event.altKey && !event.shiftKey) return primaryAction(key, manager, view);
-	if (event.altKey && !primary) return altAction(key, manager, view);
-	if (primary || event.altKey || manager.view === 'trash') return null;
+	if (primary && !event.altKey && !event.shiftKey) return primaryAction(latinKey(event), manager, view);
+	if (event.altKey && !primary) return altAction(latinKey(event), manager, view);
+	if (primary || event.altKey) return null;
 
 	const direction = DIRECTIONS[key];
 	if (direction) return moveAction(direction, event.shiftKey, manager, view);
@@ -77,7 +78,7 @@ function altAction(key: string, manager: FileManager, view: ViewState): Action |
 
 function moveAction(direction: Direction, extend: boolean, manager: FileManager, view: ViewState): Action | null {
 	const horizontal = direction === 'left' || direction === 'right';
-	if (horizontal && manager.viewMode === 'columns') return direction === 'left' ? manager.goUp : view.enterFocused;
-	if (horizontal && manager.viewMode !== 'grid') return null;
+	if (horizontal && manager.shownMode === 'columns') return direction === 'left' ? manager.goUp : view.enterFocused;
+	if (horizontal && manager.shownMode !== 'grid') return null;
 	return () => view.move(direction, extend);
 }

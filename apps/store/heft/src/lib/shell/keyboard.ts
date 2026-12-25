@@ -1,4 +1,5 @@
 import { flushSync } from 'svelte';
+import { latinKey } from '@luft/ui';
 import { session } from '#lib/app/session.svelte.js';
 import type { Viewport } from '#lib/canvas/viewport.svelte.js';
 import { editing } from '#lib/objects/editing.svelte.js';
@@ -27,7 +28,7 @@ export function handleKeys(event: KeyboardEvent, actions: ToolbarActions, viewpo
 		return actions.addPage();
 	}
 	if (typing(event.target) || event.altKey) return;
-	const key = event.key.toLowerCase();
+	const key = latinKey(event).toLowerCase();
 	const run = (action: () => void) => {
 		event.preventDefault();
 		action();
@@ -65,7 +66,7 @@ export function handleKeys(event: KeyboardEvent, actions: ToolbarActions, viewpo
 
 export function handleAppKeys(event: KeyboardEvent) {
 	if (typing(event.target) || event.altKey || !(event.ctrlKey || event.metaKey)) return;
-	const key = event.key.toLowerCase();
+	const key = latinKey(event).toLowerCase();
 	const tabs = session.tabs;
 	const run = (action: () => void) => {
 		event.preventDefault();

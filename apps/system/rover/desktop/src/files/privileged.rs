@@ -2,6 +2,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use luft_files::client::{self, Trashed};
+use luft_files::removal::remove;
 
 pub(crate) type Pair = (PathBuf, PathBuf);
 
@@ -12,16 +13,14 @@ pub(crate) fn is_permission_error(error: &io::Error) -> bool {
 /// Removes an item when this account may. One it may not remove goes on
 /// `denied` instead, so an administrator is asked once, with [`delete`], for
 /// everything an action couldn't remove. Answers whether the item is gone.
-pub(crate) fn remove_or_defer(path: PathBuf, denied: &mut Vec<PathBuf>) -> Result<bool, String> {
-    let removed = if path
-        .symlink_metadata()
-        .is_ok_and(|metadata| metadata.is_dir())
-    {
-        std::fs::remove_dir_all(&path)
-    } else {
-        std::fs::remove_file(&path)
-    };
-    match removed {
+/// `proceed` is asked before everything inside it and stops the removal by
+/// failing.
+pub(crate) fn remove_or_defer(
+    path: PathBuf,
+    denied: &mut Vec<PathBuf>,
+    proceed: impl FnMut() -> io::Result<()>,
+) -> Result<bool, String> {
+    match remove(&path, proceed) {
         Ok(()) => Ok(true),
         Err(error) if is_permission_error(&error) => {
             denied.push(path);
@@ -37,7 +36,7 @@ pub(crate) fn remove_paths(paths: impl IntoIterator<Item = PathBuf>) -> Result<(
     let mut denied = Vec::new();
     let mut failed = Ok(());
     for path in paths {
-        if let Err(error) = remove_or_defer(path, &mut denied) {
+        if let Err(error) = remove_or_defer(path, &mut denied, || Ok(())) {
             failed = failed.and(Err(error));
         }
     }

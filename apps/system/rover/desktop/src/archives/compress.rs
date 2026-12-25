@@ -9,7 +9,7 @@ use specta::Type;
 use zip::CompressionMethod;
 use zip::write::{SimpleFileOptions, ZipWriter};
 
-use super::progress::{Counted, Progress};
+use crate::files::operations::Progress;
 
 const ZSTD_LEVEL: i32 = 3;
 const READ_BUFFER: usize = 256 * 1024;
@@ -59,6 +59,8 @@ fn write_zip(sources: &[PathBuf], writer: BufWriter<File>, progress: &Progress) 
         } else if metadata.is_symlink() {
             let target = fs::read_link(&path)?;
             zip.add_symlink(name, target.to_string_lossy(), options)?;
+        } else if !metadata.is_file() {
+            progress.leave_out();
         } else {
             zip.start_file(name, options.large_file(metadata.len() >= u32::MAX as u64))?;
             copy_file(&path, &mut zip, progress)?;
@@ -85,10 +87,12 @@ fn write_tar_zst(
             let mut header = tar::Header::new_gnu();
             header.set_metadata(&metadata);
             let reader =
-                BufReader::with_capacity(READ_BUFFER, Counted::new(File::open(&path)?, progress));
+                BufReader::with_capacity(READ_BUFFER, progress.counted(File::open(&path)?));
             builder.append_data(&mut header, &name, reader)?;
-        } else {
+        } else if metadata.is_dir() || metadata.is_symlink() {
             builder.append_path_with_name(&path, &name)?;
+        } else {
+            progress.leave_out();
         }
         progress.item(&path);
     }
@@ -119,8 +123,7 @@ fn entries(sources: &[PathBuf]) -> impl Iterator<Item = io::Result<Entry>> + '_ 
 }
 
 fn copy_file(path: &Path, writer: &mut impl Write, progress: &Progress) -> io::Result<()> {
-    let mut reader =
-        BufReader::with_capacity(READ_BUFFER, Counted::new(File::open(path)?, progress));
+    let mut reader = BufReader::with_capacity(READ_BUFFER, progress.counted(File::open(path)?));
     io::copy(&mut reader, writer).map(drop)
 }
 

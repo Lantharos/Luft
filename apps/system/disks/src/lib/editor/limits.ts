@@ -1,5 +1,6 @@
 import { t } from '@luft/i18n';
 import type { Support } from '#lib/bindings.js';
+import { isLuftStorage } from '#lib/partitions/types.js';
 import { alignUp, end, MiB, type Layout, type Part } from './model';
 
 const OFFLINE_SHRINK = 2;
@@ -43,10 +44,10 @@ export function neighbours(layout: Layout, part: Part) {
 	return { before, after };
 }
 
-function resizing(part: Part, support: (filesystem: string) => Support | undefined) {
+function resizing(part: Part, support: (filesystem: string) => Support | undefined, canResizeLuft: boolean) {
 	if (part.pending || (part.replaced && !part.filesystem)) return { grow: true, shrink: true, smallest: smallestFor(part.filesystem) };
 	if (!part.usage) return { grow: true, shrink: true, smallest: MiB };
-	if (part.usage !== 'filesystem' || (part.encrypted && !part.system)) return { grow: false, shrink: false, smallest: part.size };
+	if (part.usage !== 'filesystem' || (part.encrypted && !part.system) || (part.system && !canResizeLuft) || isLuftStorage(part.type)) return { grow: false, shrink: false, smallest: part.size };
 	const flags = support(part.filesystem)?.resize ?? 0;
 	const [grows, shrinks] = part.system ? [ONLINE_GROW, ONLINE_SHRINK] : [ONLINE_GROW | OFFLINE_GROW, ONLINE_SHRINK | OFFLINE_SHRINK];
 	const known = part.used !== null;
@@ -55,10 +56,10 @@ function resizing(part: Part, support: (filesystem: string) => Support | undefin
 	return { grow: (flags & grows) !== 0, shrink: known && (flags & shrinks) !== 0, smallest: Math.min(part.size, smallest) };
 }
 
-export function limitsOf(layout: Layout, part: Part, support: (filesystem: string) => Support | undefined): Limits {
+export function limitsOf(layout: Layout, part: Part, support: (filesystem: string) => Support | undefined, canResizeLuft: boolean): Limits {
 	const { before, after } = neighbours(layout, part);
 	const notes: string[] = [];
-	const size = resizing(part, support);
+	const size = resizing(part, support, canResizeLuft);
 	const movable = !part.system && !part.logical;
 	const movesAtStart = part.system && !part.logical && size.grow && part.offset - before >= SMALLEST_MOVE;
 	if (movesAtStart) {

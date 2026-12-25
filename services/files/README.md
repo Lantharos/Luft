@@ -4,7 +4,9 @@ Changes files and processes that the person at the screen can't change themselve
 
 It reaches every folder on the way to an item without following links, and treats the item itself as what it is, so a link swapped in while it works can't send it somewhere else. Copies belong to whoever owns the folder they land in and never keep setuid or setgid. Items go to the trash of the person who asked, on the drive they're on. How this fits the rest of Luft is in [Security](https://docs.luft.computer/inside/security/hardening/#changing-files-that-arent-yours).
 
-The crate is also a library: `luft_files::client` calls the service, and `luft_files::data` copies a file's contents by sharing them when the filesystem can, inside the kernel otherwise, keeping holes as holes, which Rover uses for its own copies too.
+Moving to another drive copies everything first, waits until it has reached the drive, and only then removes the originals.
+
+The crate is also a library: `luft_files::client` calls the service, `luft_files::data` copies a file's contents by sharing them when the filesystem can, inside the kernel otherwise, keeping holes as holes, and `luft_files::removal` removes folders without following links and stops when told to. Rover uses both for its own work too.
 
 | File in `data` | Goes to |
 | --- | --- |

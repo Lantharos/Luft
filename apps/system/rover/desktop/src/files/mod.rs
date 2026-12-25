@@ -1,7 +1,7 @@
-pub mod awake;
 pub mod counts;
 pub mod entries;
 pub mod folders;
+pub(crate) mod identity;
 pub mod operations;
 pub mod privileged;
 pub mod rename;
@@ -41,6 +41,28 @@ pub(crate) fn uri_path(path: &Path) -> String {
 }
 
 pub(crate) fn rename_no_replace(from: &Path, to: &Path) -> io::Result<()> {
+    match rename_to_free_name(from, to) {
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists && same_entry(from, to) => {
+            rename_in_two_steps(from, to)
+        }
+        result => result,
+    }
+}
+
+/// Whether both are one entry on a drive that doesn't tell upper and lower case apart.
+fn same_entry(from: &Path, to: &Path) -> bool {
+    from != to && from.parent() == to.parent() && identity::of_item(from) == identity::of_item(to)
+}
+
+fn rename_in_two_steps(from: &Path, to: &Path) -> io::Result<()> {
+    let step = from.with_file_name(format!(".rover-rename-{:016x}", getrandom::u64()?));
+    rename_to_free_name(from, &step)?;
+    rename_to_free_name(&step, to).inspect_err(|_| {
+        let _ = rename_to_free_name(&step, from);
+    })
+}
+
+fn rename_to_free_name(from: &Path, to: &Path) -> io::Result<()> {
     match renameat2_no_replace(from, to) {
         Err(error) if error.raw_os_error() == Some(libc::EINVAL) => {
             if to.try_exists()? {

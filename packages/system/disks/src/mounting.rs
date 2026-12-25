@@ -135,16 +135,16 @@ pub async fn set_startup(
         .unwrap_or_default()
         .into_iter()
         .find(|(kind, _)| kind == "fstab");
-    if let Some(old) = &current {
-        udisks::run(
-            block,
-            BLOCK,
-            "RemoveConfigurationItem",
-            &(old, no_options()),
-        )
-        .await?;
-    }
     let Some(directory) = directory else {
+        if let Some(old) = current {
+            udisks::run(
+                block,
+                BLOCK,
+                "RemoveConfigurationItem",
+                &(old, no_options()),
+            )
+            .await?;
+        }
         return Ok(());
     };
     let uuid = target.get::<String>("IdUUID").unwrap_or_default();
@@ -163,13 +163,19 @@ pub async fn set_startup(
     entry.insert("opts", Variant::from(text_bytes(options)));
     entry.insert("freq", Variant::from(0_i32));
     entry.insert("passno", Variant::from(0_i32));
-    udisks::run(
-        block,
-        BLOCK,
-        "AddConfigurationItem",
-        &(("fstab", entry), no_options()),
-    )
-    .await
+    let new = ("fstab", entry);
+    match current {
+        Some(old) => {
+            udisks::run(
+                block,
+                BLOCK,
+                "UpdateConfigurationItem",
+                &(old, new, no_options()),
+            )
+            .await
+        }
+        None => udisks::run(block, BLOCK, "AddConfigurationItem", &(new, no_options())).await,
+    }
 }
 
 #[cfg(test)]

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use luft_unpack::{Rules, unpack_tar, unpack_zip};
 
-use super::progress::{Counted, Progress};
+use crate::files::operations::Progress;
 
 const READ_BUFFER: usize = 256 * 1024;
 const UNBOUNDED: Rules = Rules {
@@ -74,8 +74,7 @@ pub(super) fn unpack(
     staging: &Path,
     progress: &Progress,
 ) -> io::Result<()> {
-    let mut reader =
-        BufReader::with_capacity(READ_BUFFER, Counted::new(File::open(archive)?, progress));
+    let mut reader = BufReader::with_capacity(READ_BUFFER, progress.counted(File::open(archive)?));
     let unpacked = |path: &Path| progress.item(&staging.join(path));
     match format {
         Format::Zip => unpack_zip(reader, staging, UNBOUNDED, unpacked).map_err(io::Error::from),

@@ -2,10 +2,11 @@
 //! the old one, checked to open back to the same bytes, and only then takes
 //! its place, so a failure never costs the original.
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions, Permissions};
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::iter;
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
@@ -17,10 +18,13 @@ use zeroize::Zeroizing;
 use super::lock::seeds;
 use super::lock::{Lock, Probe, Ways};
 use super::unlocking::Opener;
+use crate::files::operations::Progress;
+use crate::files::text::ending_at;
 use crate::l10n::L10N;
 
 pub const SUFFIX: &str = "age";
 const CHUNK: usize = 64 * 1024;
+const READ_BUFFER: usize = 256 * 1024;
 const PRIVATE: u32 = 0o600;
 const SMALL: usize = 4096;
 const LONGEST_HEADER: usize = 256 * 1024;
@@ -86,30 +90,40 @@ pub fn unlocked_name(path: &Path) -> PathBuf {
 
 /// Locks `source` with `lock`, checking the result opens with `check`, which
 /// the lock holds, before the original goes.
-pub fn encrypt(source: &Path, lock: &Lock, check: &dyn Identity) -> Result<PathBuf, String> {
+pub fn encrypt(
+    source: &Path,
+    lock: &Lock,
+    check: &dyn Identity,
+    progress: &Progress,
+) -> Result<PathBuf, String> {
     let target = locked_name(source);
     let mode = only_file(source)?;
     let (written, temporary) = beside(&target)?;
-    let sealed = seal(File::open(source).map_err(failed)?, &[lock], written)
-        .and_then(|_| opens_to(&temporary, check, File::open(source).map_err(failed)?));
+    let plain = || File::open(source).map_err(failed);
+    let sealed = plain()
+        .and_then(|plain| seal(buffered(progress.counted(plain)), &[lock], written))
+        .and_then(|_| opens_to(&temporary, check, progress.guarded(plain()?)));
     finish(sealed, &temporary, &target, mode, false)?;
     fs::remove_file(source).map_err(failed)?;
     Ok(target)
 }
 
 /// Turns a locked file back into a plain one beside it.
-pub fn decrypt(source: &Path, opener: &Opener) -> Result<PathBuf, String> {
+pub fn decrypt(source: &Path, opener: &Opener, progress: &Progress) -> Result<PathBuf, String> {
     let target = unlocked_name(source);
     let mode = fs::metadata(source).map_err(failed)?.permissions().mode();
     let (written, temporary) = beside(&target)?;
-    let checked = open(source, opener, written).and_then(|()| {
-        same(
-            open_reader(source, opener)?,
-            File::open(&temporary).map_err(failed)?,
-        )
-        .map_err(|_| t!(L10N, "rover-encryption-check-failed"))?;
-        File::open(&temporary).map_err(failed)
-    });
+    let reader = open_reader(source, opener);
+    let checked = reader
+        .and_then(|reader| pour(buffered(progress.counted(reader)), written))
+        .and_then(|()| {
+            same(
+                progress.guarded(open_reader(source, opener)?),
+                File::open(&temporary).map_err(failed)?,
+            )
+            .map_err(|_| t!(L10N, "rover-encryption-check-failed"))?;
+            File::open(&temporary).map_err(failed)
+        });
     finish(checked, &temporary, &target, mode, false)?;
     fs::remove_file(source).map_err(failed)?;
     Ok(target)
@@ -144,10 +158,17 @@ pub fn read_header(source: &Path, opener: &Opener) -> Result<(), String> {
 }
 
 /// Writes what `source` holds into `output`.
-pub fn open(source: &Path, opener: &Opener, mut output: File) -> Result<(), String> {
-    let mut reader = open_reader(source, opener)?;
+pub fn open(source: &Path, opener: &Opener, output: File) -> Result<(), String> {
+    pour(open_reader(source, opener)?, output)
+}
+
+fn pour(mut reader: impl Read, mut output: File) -> Result<(), String> {
     io::copy(&mut reader, &mut output).map_err(|_| t!(L10N, "rover-encryption-damaged"))?;
     output.sync_all().map_err(failed)
+}
+
+fn buffered(reader: impl Read) -> impl Read {
+    BufReader::with_capacity(READ_BUFFER, reader)
 }
 
 fn open_reader(source: &Path, opener: &Opener) -> Result<impl Read, String> {
@@ -185,12 +206,11 @@ pub fn store_beside(plain: &Path, path: &Path, lock: &Lock) -> Result<PathBuf, S
 
 fn edited_name(path: &Path) -> PathBuf {
     let plain = unlocked_name(path);
-    let mut name = plain.file_stem().unwrap_or_default().to_owned();
+    let plain = plain.file_name().unwrap_or_default();
+    let (stem, ending) = plain.as_bytes().split_at(ending_at(plain));
+    let mut name = OsStr::from_bytes(stem).to_owned();
     name.push(EDITED);
-    if let Some(extension) = plain.extension() {
-        name.push(".");
-        name.push(extension);
-    }
+    name.push(OsStr::from_bytes(ending));
     locked_name(&path.with_file_name(name))
 }
 

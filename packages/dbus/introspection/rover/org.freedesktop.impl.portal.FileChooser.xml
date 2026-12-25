@@ -1,7 +1,7 @@
 <node>
   <interface name="org.freedesktop.impl.portal.FileChooser">
     <method name="OpenFile">
-      <arg name="_handle" type="o" direction="in"/>
+      <arg name="handle" type="o" direction="in"/>
       <arg name="_app_id" type="s" direction="in"/>
       <arg name="parent_window" type="s" direction="in"/>
       <arg name="title" type="s" direction="in"/>
@@ -10,7 +10,7 @@
       <arg name="results" type="a{sv}" direction="out"/>
     </method>
     <method name="SaveFile">
-      <arg name="_handle" type="o" direction="in"/>
+      <arg name="handle" type="o" direction="in"/>
       <arg name="_app_id" type="s" direction="in"/>
       <arg name="parent_window" type="s" direction="in"/>
       <arg name="title" type="s" direction="in"/>
@@ -19,7 +19,7 @@
       <arg name="results" type="a{sv}" direction="out"/>
     </method>
     <method name="SaveFiles">
-      <arg name="_handle" type="o" direction="in"/>
+      <arg name="handle" type="o" direction="in"/>
       <arg name="_app_id" type="s" direction="in"/>
       <arg name="parent_window" type="s" direction="in"/>
       <arg name="title" type="s" direction="in"/>

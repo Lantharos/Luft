@@ -1,12 +1,12 @@
 use std::ffi::CStr;
 use std::io;
-use std::os::fd::AsFd;
+use std::os::fd::{AsFd, IntoRawFd, OwnedFd};
 
 use rustix::fs::{
-    SeekFrom, XattrFlags, copy_file_range, fgetxattr, flistxattr, fsetxattr, ftruncate,
-    ioctl_ficlone, seek,
+    SeekFrom, XattrFlags, copy_file_range, fgetxattr, flistxattr, fsetxattr, fstat, ftruncate,
+    ioctl_ficlone, seek, syncfs,
 };
-use rustix::io::{Errno, pread, pwrite};
+use rustix::io::{Errno, pread, pwrite, try_close};
 
 const CHUNK: usize = 4 * 1024 * 1024;
 const BUFFER: usize = 1024 * 1024;
@@ -84,6 +84,29 @@ pub fn attributes(input: impl AsFd, output: impl AsFd) -> io::Result<()> {
         match fsetxattr(output, name, &value, XattrFlags::empty()) {
             Ok(()) | Err(Errno::NOTSUP | Errno::PERM | Errno::NOSPC | Errno::DQUOT) => {}
             Err(error) => return Err(error.into()),
+        }
+    }
+    Ok(())
+}
+
+/// Closes a finished copy, answering an error that a server or a program
+/// behind a drive only reports now.
+pub fn close(output: impl Into<OwnedFd>) -> io::Result<()> {
+    Ok(unsafe { try_close(output.into().into_raw_fd()) }?)
+}
+
+/// Waits until everything written to the drives these folders are on has
+/// reached them.
+pub fn flush<Folder: AsFd>(
+    folders: impl IntoIterator<Item = io::Result<Folder>>,
+) -> io::Result<()> {
+    let mut flushed = Vec::new();
+    for folder in folders {
+        let folder = folder?;
+        let drive = fstat(&folder)?.st_dev;
+        if !flushed.contains(&drive) {
+            syncfs(&folder)?;
+            flushed.push(drive);
         }
     }
     Ok(())

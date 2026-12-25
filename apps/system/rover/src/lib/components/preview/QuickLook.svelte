@@ -37,7 +37,9 @@
 							: t('rover-quicklook-file-subtitle', { kind: kindLabel(entry), size: bytes(entry.size), position, count })}
 					</p>
 				</div>
-				<button class="button" type="button" onclick={() => manager.openEntry(entry)}>{t('rover-open')}</button>
+				{#if manager.view !== 'trash'}
+					<button class="button" type="button" onclick={() => manager.openEntry(entry)}>{t('rover-open')}</button>
+				{/if}
 				<button class="icon-button" type="button" aria-label={t('rover-close')} onclick={close} {@attach tooltip(t('rover-close'))}>
 
 					<X size={17} />

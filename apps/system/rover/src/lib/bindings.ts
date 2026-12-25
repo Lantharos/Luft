@@ -131,7 +131,7 @@ export const commands = {
 		paths: string[],
 		password?: string | null,
 		keys: SecurityKey[],
-	}, options?: CallOptions) => invoke<string>("encrypt_items", params, options),
+	}, options?: CallOptions) => invoke<string | null>("encrypt_items", params, options),
 	encryptionCancelKey: (options?: CallOptions) => invoke<null>("encryption_cancel_key", {}, options),
 	encryptionChange: (params: {
 		path: string,
@@ -205,7 +205,7 @@ export const commands = {
 		path: string,
 		showHidden: boolean,
 	}, options?: CallOptions) => invoke<DirectoryContents>("list_directory", params, options),
-	listDrives: (options?: CallOptions) => invoke<DriveInfo[]>("list_drives", {}, options),
+	listDrives: (options?: CallOptions) => invoke<Drives>("list_drives", {}, options),
 	listFolders: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<string[]>("list_folders", params, options),
@@ -351,10 +351,10 @@ export const commands = {
 	vcsTrust: (params: {
 		root: string,
 	}, options?: CallOptions) => invoke<null>("vcs_trust", params, options),
-	watchDirectory: (params: {
+	watchDirectories: (params: {
 		viewer: number,
-		path: string,
-	}, options?: CallOptions) => invoke<null>("watch_directory", params, options),
+		paths: string[],
+	}, options?: CallOptions) => invoke<null>("watch_directories", params, options),
 };
 
 export const events = {
@@ -537,6 +537,15 @@ export type DriveInfo = {
 
 export type DriveState = "connecting" | "ready" | "offline" | "signInAgain" | "problem";
 
+/**
+ *  The drives to list, and the volume the person's home has to itself, whose free space is what
+ *  their files can take up.
+ */
+export type Drives = {
+	list: DriveInfo[],
+	home: DriveInfo | null,
+};
+
 export type ExportFormat = "office" | "openDocument" | "pdf" | "csv" | "png" | "svg";
 
 export type FileAction = {
@@ -603,6 +612,7 @@ export type IconPaint = {
 export type Launch = {
 	paths: string[],
 	reveal: boolean,
+	properties: boolean,
 };
 
 export type Lines = "none" | "lines" | "scanlines";
@@ -682,6 +692,8 @@ export type Operation = {
 	error: string | null,
 	full: string | null,
 	created: string[],
+	leftOut: number,
+	stoppable: boolean,
 	startedAt: number,
 	completedAt: number | null,
 };
@@ -852,14 +864,10 @@ export type TrashContents = {
 };
 
 export type TrashItem = {
-	id: string,
-	name: string,
 	originalPath: string,
 	trashPath: string,
-	deletedAt: number,
-	size: number,
-	isDir: boolean,
-};
+	deletedAt: number | null,
+} & FileEntry;
 
 export type TrashLocation = {
 	name: string,

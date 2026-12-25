@@ -77,7 +77,7 @@ pub(super) fn device() -> Result<PathBuf> {
     adjacent(&system.source)
 }
 
-pub(super) fn device_fast() -> Result<PathBuf> {
+pub(crate) fn device_fast() -> Result<PathBuf> {
     let system = blocks::mount_at("/sysroot").context("Missing system volume")?;
     adjacent_with(&system.source, false)
 }

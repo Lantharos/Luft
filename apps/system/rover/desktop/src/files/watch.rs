@@ -9,17 +9,18 @@ use parking_lot::Mutex;
 use serde::Serialize;
 use specta::Type;
 
-use super::entries::{FileEntry, file_entry, mount_points};
+use super::entries::{FileEntry, file_entry};
 use crate::app::events::DIRECTORY_CHANGED;
+use crate::locations::drives;
 
 const MOST_CHANGES: usize = 256;
 
 #[derive(Clone)]
 pub struct DirectoryWatcher {
     watcher: Option<FolderWatcher>,
-    /// The folder each window shows: `0` is Rover's own window, the rest are
+    /// The folders each window shows: `0` is Rover's own window, the rest are
     /// the file choosers it shows for other apps.
-    watched: Arc<Mutex<HashMap<u32, PathBuf>>>,
+    watched: Arc<Mutex<HashMap<u32, Vec<PathBuf>>>>,
 }
 
 #[derive(Serialize, Type)]
@@ -59,25 +60,23 @@ impl DirectoryWatcher {
             latest: Duration::from_millis(600),
         };
         let watched = Arc::new(Mutex::new(HashMap::new()));
-        let folders = watched.clone();
+        let shown = watched.clone();
         let watcher = FolderWatcher::spawn(watch, move |changed| {
-            let folders = distinct(&folders.lock());
-            let elsewhere = changed
-                .iter()
-                .any(|path| !path.parent().is_some_and(|parent| folders.contains(parent)));
+            let folders = distinct(&shown.lock());
             for folder in folders {
+                let itself = changed.contains(&folder);
                 let inside: Vec<PathBuf> = changed
                     .iter()
                     .filter(|path| path.parent() == Some(folder.as_path()))
                     .cloned()
                     .collect();
-                if inside.is_empty() && !elsewhere {
+                if inside.is_empty() && !itself {
                     continue;
                 }
                 events.emit(
                     DIRECTORY_CHANGED,
                     DirectoryChanged {
-                        changes: (!elsewhere).then(|| changes(inside)).flatten(),
+                        changes: (!itself).then(|| changes(inside)).flatten(),
                         path: folder.to_string_lossy().into_owned(),
                     },
                 );
@@ -89,43 +88,45 @@ impl DirectoryWatcher {
         }
     }
 
-    pub fn watch(&self, viewer: u32, path: String) -> Result<(), String> {
+    pub fn watch(&self, viewer: u32, paths: Vec<String>) {
         self.follow(|watched| {
-            watched.insert(viewer, PathBuf::from(path));
-        })
+            watched.insert(viewer, paths.into_iter().map(PathBuf::from).collect());
+        });
     }
 
     pub fn forget(&self, viewer: u32) {
-        let _ = self.follow(|watched| {
+        self.follow(|watched| {
             watched.remove(&viewer);
         });
     }
 
-    fn follow(&self, change: impl FnOnce(&mut HashMap<u32, PathBuf>)) -> Result<(), String> {
+    fn follow(&self, change: impl FnOnce(&mut HashMap<u32, Vec<PathBuf>>)) {
         let Some(watcher) = &self.watcher else {
-            return Ok(());
+            return;
         };
         let mut watched = self.watched.lock();
         change(&mut watched);
-        watcher
-            .watch(distinct(&watched))
-            .map_err(|error| error.to_string())
+        let _ = watcher.watch(distinct(&watched));
     }
 }
 
-fn distinct(watched: &HashMap<u32, PathBuf>) -> HashSet<PathBuf> {
-    watched.values().cloned().collect()
+fn distinct(watched: &HashMap<u32, Vec<PathBuf>>) -> HashSet<PathBuf> {
+    watched.values().flatten().cloned().collect()
 }
 
 fn changes(changed: Vec<PathBuf>) -> Option<Changes> {
     if changed.len() > MOST_CHANGES {
         return None;
     }
-    let mut mounts: Option<HashSet<PathBuf>> = None;
+    let mut folders: Option<HashSet<PathBuf>> = None;
     let mut changes = Changes::default();
     for path in changed {
         match file_entry(&path) {
-            Ok(entry) if !mounts.get_or_insert_with(mount_points).contains(&path) => {
+            Ok(entry)
+                if !folders
+                    .get_or_insert_with(drives::drive_folders)
+                    .contains(&path) =>
+            {
                 changes.present.push(entry);
             }
             _ => changes.gone.push(path.to_string_lossy().into_owned()),

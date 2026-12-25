@@ -1,3 +1,5 @@
+import { latinKey } from '@luft/ui';
+
 const MERGE_MS = 900;
 const LIMIT = 200;
 
@@ -56,7 +58,7 @@ export function undoShortcuts(target: Undoable) {
 	return (event: KeyboardEvent) => {
 		if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
 		if (event.target instanceof HTMLElement && event.target.closest('[data-own-undo]')) return;
-		const key = event.key.toLowerCase();
+		const key = latinKey(event).toLowerCase();
 		if (key === 'z' && !event.shiftKey) target.undo();
 		else if ((key === 'z' && event.shiftKey) || key === 'y') target.redo();
 		else return;

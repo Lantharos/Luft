@@ -1,6 +1,7 @@
 import { t } from '@luft/i18n';
 import type { ListColumn, ListColumnId, SortBy } from '#lib/bindings.js';
 import { DEFAULT_LIST_COLUMNS, settings } from '#lib/state/settings.svelte.js';
+import type { SidebarView } from '#lib/types/index.js';
 
 const NAME_MIN_WIDTH = 220;
 const COLUMN_GAP = 16;
@@ -11,10 +12,11 @@ const MAX_WIDTH = 480;
 export const COLUMN_SORT: Record<ListColumnId, SortBy> = { date: 'date', size: 'size', kind: 'type' };
 const LABELS: Record<ListColumnId, string> = { date: 'rover-sort-modified', size: 'rover-sort-size', kind: 'rover-sort-kind' };
 
-export function columnLabel(id: ListColumnId, recent: boolean) {
-	return recent && id === 'kind' ? t('rover-list-location') : t(LABELS[id]);
+export function columnLabel(id: ListColumnId, view: SidebarView) {
+	if (view !== 'home' && id === 'kind') return t('rover-list-location');
+	if (view === 'trash' && id === 'date') return t('rover-list-deleted');
+	return t(LABELS[id]);
 }
-
 
 type Resizing = { id: ListColumnId; width: number };
 

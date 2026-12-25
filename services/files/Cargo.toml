@@ -16,7 +16,7 @@ chrono.workspace = true
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 percent-encoding.workspace = true
-rustix = { workspace = true, features = ["fs", "process"] }
+rustix = { workspace = true, features = ["fs", "process", "try_close"] }
 serde.workspace = true
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 uzers.workspace = true

@@ -6,9 +6,11 @@ use std::io;
 use std::os::unix::fs::{OpenOptionsExt, symlink};
 use std::path::Path;
 
+use luft_files::data;
 use walkdir::WalkDir;
 
 use crate::encryption::files::same;
+use crate::files::operations::Progress;
 
 pub struct Size {
     pub bytes: u64,
@@ -50,13 +52,13 @@ pub fn only_plain(root: &Path) -> io::Result<bool> {
 
 /// Copies what `from` holds into the empty folder `to`, keeping modes and
 /// modification times, and links as links.
-pub fn copy(from: &Path, to: &Path, progress: &mut dyn FnMut(u64, usize)) -> io::Result<()> {
+pub fn copy(from: &Path, to: &Path, progress: &Progress) -> io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
     use walkdir::os::unix::PermissionsExt as _;
     let mut folders = Vec::new();
-    let (mut bytes, mut items) = (0, 0);
     for entry in WalkDir::new(from).min_depth(1) {
         let entry = entry?;
+        progress.guard()?;
         let target = to.join(entry.path().strip_prefix(from).map_err(io::Error::other)?);
         let metadata = entry.metadata()?;
         let kind = entry.file_type();
@@ -66,18 +68,20 @@ pub fn copy(from: &Path, to: &Path, progress: &mut dyn FnMut(u64, usize)) -> io:
         } else if kind.is_symlink() {
             symlink(fs::read_link(entry.path())?, &target)?;
         } else if kind.is_file() {
-            let mut written = OpenOptions::new()
+            let written = OpenOptions::new()
                 .write(true)
                 .create_new(true)
                 .mode(0o600)
                 .open(&target)?;
-            bytes += io::copy(&mut File::open(entry.path())?, &mut written)?;
+            let source = File::open(entry.path())?;
+            data::contents(&source, &written, metadata.len(), |bytes| {
+                progress.add(bytes)
+            })?;
             written.set_permissions(fs::Permissions::from_mode(metadata.permissions().mode()))?;
             written.set_modified(metadata.modified()?)?;
             written.sync_all()?;
         }
-        items += 1;
-        progress(bytes, items);
+        progress.item(entry.path());
     }
     for (folder, metadata) in folders.into_iter().rev() {
         fs::set_permissions(
@@ -91,7 +95,7 @@ pub fn copy(from: &Path, to: &Path, progress: &mut dyn FnMut(u64, usize)) -> io:
 
 /// Whether every file, folder and link in `from` is in `to` with the same
 /// contents.
-pub fn holds_the_same(from: &Path, to: &Path) -> io::Result<()> {
+pub fn holds_the_same(from: &Path, to: &Path, progress: &Progress) -> io::Result<()> {
     for entry in WalkDir::new(from).min_depth(1) {
         let entry = entry?;
         let copied = to.join(entry.path().strip_prefix(from).map_err(io::Error::other)?);
@@ -105,7 +109,10 @@ pub fn holds_the_same(from: &Path, to: &Path) -> io::Result<()> {
                 return Err(io::ErrorKind::InvalidData.into());
             }
         } else if kind.is_file() {
-            same(File::open(entry.path())?, File::open(&copied)?)?;
+            same(
+                progress.guarded(File::open(entry.path())?),
+                File::open(&copied)?,
+            )?;
         }
     }
     Ok(())

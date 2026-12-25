@@ -27,6 +27,8 @@ const VIRTUAL_FILESYSTEMS: &[&str] = &[
     "nsfs",
 ];
 
+const REMOTE_FILESYSTEMS: &[&str] = &["nfs", "nfs4", "cifs", "smb3", "9p", "ceph", "afs"];
+
 #[derive(Debug, Clone)]
 pub(crate) struct MountEntry {
     pub device: (u32, u32),
@@ -39,6 +41,11 @@ pub(crate) struct MountEntry {
 impl MountEntry {
     pub fn is_virtual(&self) -> bool {
         VIRTUAL_FILESYSTEMS.contains(&self.fs_type.as_str())
+    }
+
+    /// Whether looking at it can mean waiting for another computer or program.
+    pub fn is_remote(&self) -> bool {
+        self.fs_type.starts_with("fuse.") || REMOTE_FILESYSTEMS.contains(&self.fs_type.as_str())
     }
 
     pub fn is_local_storage(&self) -> bool {

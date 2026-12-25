@@ -4,6 +4,7 @@
 	import Check from '@luft/symbols/icons/check';
 	import { Dialog, SearchField, TextField, VirtualScroller, type VirtualHandle } from '@luft/ui';
 	import { app } from '#lib/state/app.svelte.js';
+	import { UNTIL_CHOSEN } from '#lib/state/chooser.js';
 	import { toast } from '#lib/state/toast.svelte.js';
 	import { commands } from '#lib/bindings.js';
 	import type { Layout, LayoutEntry, Origin } from '#lib/bindings.js';
@@ -73,7 +74,7 @@
 
 	async function importFile() {
 		try {
-			const imported = await commands.layoutImport();
+			const imported = await commands.layoutImport(UNTIL_CHOSEN);
 			if (imported) oncreated(imported);
 		} catch (error) {
 			toast.fail(error);

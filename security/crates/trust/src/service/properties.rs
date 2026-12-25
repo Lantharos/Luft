@@ -152,6 +152,7 @@ pub fn disk(
         ("OlderRecoveryKey", disk.older_recovery_key.into()),
         ("TpmRefused", disk.tpm_refused.into()),
         ("SecureBootChanged", disk.secure_boot_changed.into()),
+        ("CanResize", (!disk.private_homes).into()),
         ("Resize", resize(disk.resize, changing).into()),
         (
             "ResizeProgress",
@@ -170,6 +171,7 @@ pub fn disk(
                 .unwrap_or_default()
                 .into(),
         ),
+        ("CanMove", (!disk.private_homes).into()),
         ("Move", moving.stage.unwrap_or_default().into()),
         ("MoveTo", moving.to.as_str().into()),
         (

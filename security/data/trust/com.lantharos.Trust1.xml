@@ -38,8 +38,11 @@
       64 letters from before the 12 words, which ReplaceRecoveryKey swaps for words), TpmRefused (b, the TPM didn't unlock the disk
       at the last startup, so the recovery key or passphrase was needed), SecureBootChanged (b, the Secure Boot
       settings changed in a way Luft didn't expect, so the TPM stays sealed to the old ones until an administrator
-      confirms them with AcceptSecureBootChange), Resize (s: "" when nothing is waiting, or "grow", "shrink" or
-      "trim" when a change of Luft's size waits for the next start, asked for by GrowSystemAtStart or Meet Luft),
+      confirms them with AcceptSecureBootChange), CanResize (b, Luft can grow and shrink on its drive,
+      which it can't while people's encrypted homes have the partition after it), Resize (s: "" when nothing is
+      waiting, or "grow", "shrink" or "trim" when a change of Luft's size waits for the next start, asked for by
+      GrowSystemAtStart or Meet Luft), CanMove (b, Luft can move to another drive, which it can't with people's
+      encrypted homes either),
       Move (s: "" when nothing is waiting, "waiting" when Luft copies itself to another drive at the next start,
       "copied" while it starts from there for the first time, or "failed"), MoveTo (s, that drive's name),
       MoveRefused (s, why Luft can't move right now, or ""), MoveNeeds (t, the bytes Luft needs on the other drive),

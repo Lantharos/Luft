@@ -13,7 +13,7 @@
 
 	let { manager, vcs }: Props = $props();
 
-	let count = $derived(manager.view === 'trash' ? manager.trash.items.length : manager.displayEntries.length);
+	let count = $derived(manager.displayEntries.length);
 	let selectedSize = $derived(
 		manager.selection.size === 0 ? 0 : manager.selectedEntries.reduce((total, entry) => total + (entry.isDir ? 0 : entry.size), 0)
 	);
@@ -24,7 +24,7 @@
 		return selectedSize > 0 ? t('rover-status-selected-size', { ...selected, size: bytes(selectedSize) }) : t('rover-status-selected', selected);
 	});
 	let cloudDrive = $derived(manager.view === 'home' ? manager.cloud.holding(manager.currentPath) : undefined);
-	let drive = $derived(manager.view === 'home' && !cloudDrive ? manager.drives.holding(manager.currentPath) : undefined);
+	let drive = $derived(manager.view === 'home' && !cloudDrive ? manager.drives.filling(manager.currentPath) : undefined);
 	let status = $derived.by(() => {
 		if (vcs.busy === 'sync') return t('rover-vcs-syncing');
 		if (vcs.busy === 'save') return t('rover-vcs-committing');

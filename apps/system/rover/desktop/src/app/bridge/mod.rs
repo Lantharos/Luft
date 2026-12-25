@@ -36,9 +36,12 @@ fn register_files(window: SabineWindow, state: &RoverState) -> SabineWindow {
             entries::list_directory(path, show_hidden)
         })
         .with(
-            "watch_directory",
+            "watch_directories",
             state,
-            |state, Watching { viewer, path }| state.watcher.watch(viewer, path),
+            |state, Watching { viewer, paths }| {
+                state.watcher.watch(viewer, paths);
+                Ok(())
+            },
         )
         .command("list_folders", |Path { path }| {
             confinement::check(&path)?;
@@ -108,7 +111,7 @@ fn register_files(window: SabineWindow, state: &RoverState) -> SabineWindow {
         .command("open_link", |Link { uri, token }| {
             luft_app::launch::open_web_link(&uri, token.as_deref())
         })
-        .command("list_drives", |Empty {}| Ok(drives::list_drives()))
+        .command("list_drives", |Empty {}| Ok(drives::drives()))
         .command("eject_drive", |MountPoint { mount_point, .. }| {
             drives::eject_drive(mount_point)
         })
@@ -144,9 +147,11 @@ fn register_trash(window: SabineWindow, state: &RoverState) -> SabineWindow {
         .with("delete_permanently", state, |state, Ids { ids }| {
             trash::delete_permanently(ids, &state.queue)
         })
-        .command("empty_trash", |TrashLocation { trash_path }| {
-            trash::empty_trash(trash_path)
-        })
+        .with(
+            "empty_trash",
+            state,
+            |state, TrashLocation { trash_path }| trash::empty_trash(trash_path, &state.queue),
+        )
         .with("list_operations", state, |state, Empty {}| {
             Ok(state.queue.operations())
         })
@@ -180,7 +185,8 @@ fn register_vcs(window: SabineWindow, state: &RoverState) -> SabineWindow {
             ))
         })
         .with("vcs_diff", state, |state, VcsDiff { root, file_path }| {
-            vcs::diff(root, file_path, &state.settings.read())
+            let root = vcs::project_root(&root, &state.settings.read())?;
+            vcs::diff(&root, file_path)
         })
         .with(
             "vcs_save",
@@ -190,10 +196,14 @@ fn register_vcs(window: SabineWindow, state: &RoverState) -> SabineWindow {
                  root,
                  message,
                  files,
-             }| { vcs::save(root, message, files, &state.settings.read()) },
+             }| {
+                let root = vcs::project_root(&root, &state.settings.read())?;
+                vcs::save(&root, &message, files)
+            },
         )
         .with("vcs_sync", state, |state, VcsRoot { root }| {
-            vcs::sync(root, &state.settings.read())
+            let root = vcs::project_root(&root, &state.settings.read())?;
+            vcs::sync(&root)
         })
 }
 

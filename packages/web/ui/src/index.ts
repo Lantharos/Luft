@@ -85,6 +85,7 @@ export { Toasts, type ToastAction, type ToastMessage } from './notices/toasts.sv
 
 export { errorText } from './text/errors';
 export { ago, bytes, date, dateTime, duration, longDateTime, longDuration, memoryBytes, month, plural, relativeDay, time, watts, weekdayTime } from './text/format';
+export { latinKey } from './text/keys';
 export { renderMarkdown } from './text/markdown';
 export { default as RemoteImagesNotice } from './text/RemoteImagesNotice.svelte';
 export { basename, fileUri, fileUrlPath, isInside, join, parent, pathsFromUriList } from './text/paths';

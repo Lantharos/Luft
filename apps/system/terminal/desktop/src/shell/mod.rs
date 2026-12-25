@@ -1,5 +1,5 @@
 use std::env;
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -10,8 +10,6 @@ use uzers::os::unix::UserExt;
 
 const BASH: &str = include_str!("scripts/terminal.bash");
 const ZSHENV: &str = include_str!("scripts/zshenv");
-const FISH: &str = include_str!("scripts/terminal.fish");
-const DEFAULT_DATA_DIRS: &str = "/usr/local/share:/usr/share";
 const LAUNCHER_VARIABLES: [&str; 8] = [
     "COLUMNS",
     "LINES",
@@ -72,10 +70,11 @@ pub fn command(shell: &Path, directory: &Path, run: Option<&[String]>) -> Comman
             command.args(arguments);
             command
         }
-        _ => interactive(shell),
+        _ => Command::new(shell),
     };
-    for (name, value) in your_environment() {
-        command.env(name, value);
+    command.envs(your_environment());
+    if run.is_none_or(<[String]>::is_empty) {
+        integrate(&mut command, shell);
     }
     for (key, _) in env::vars_os() {
         if key.to_string_lossy().starts_with("SABINE_") {
@@ -94,10 +93,9 @@ pub fn command(shell: &Path, directory: &Path, run: Option<&[String]>) -> Comman
     command
 }
 
-fn interactive(shell: &Path) -> Command {
-    let mut command = Command::new(shell);
+fn integrate(command: &mut Command, shell: &Path) {
     let (Some(scripts), Some(name)) = (scripts(), shell.file_name()) else {
-        return command;
+        return;
     };
     match name.to_str() {
         Some("bash") => {
@@ -106,23 +104,18 @@ fn interactive(shell: &Path) -> Command {
                 .arg(scripts.join("terminal.bash"));
         }
         Some("zsh") => {
-            if let Some(original) = env::var_os("ZDOTDIR") {
+            let original: Option<OsString> = command
+                .get_envs()
+                .find(|(name, _)| *name == OsStr::new("ZDOTDIR"))
+                .and_then(|(_, value)| value.map(OsStr::to_os_string))
+                .or_else(|| env::var_os("ZDOTDIR"));
+            if let Some(original) = original {
                 command.env("LUFT_TERMINAL_ZDOTDIR", original);
             }
             command.env("ZDOTDIR", scripts.join("zsh"));
         }
-        Some("fish") => {
-            let data = scripts.join("fish");
-            let mut dirs = OsString::from(&data);
-            dirs.push(":");
-            dirs.push(env::var_os("XDG_DATA_DIRS").unwrap_or_else(|| DEFAULT_DATA_DIRS.into()));
-            command
-                .env("XDG_DATA_DIRS", dirs)
-                .env("LUFT_TERMINAL_FISH_DATA", data);
-        }
         _ => {}
     }
-    command
 }
 
 fn scripts() -> Option<&'static Path> {
@@ -140,10 +133,7 @@ fn scripts() -> Option<&'static Path> {
 }
 
 fn install(root: &Path) -> io::Result<()> {
-    let fish = root.join("fish/fish/vendor_conf.d");
     fs::create_dir_all(root.join("zsh"))?;
-    fs::create_dir_all(&fish)?;
     fs::write(root.join("terminal.bash"), BASH)?;
-    fs::write(root.join("zsh/.zshenv"), ZSHENV)?;
-    fs::write(fish.join("terminal.fish"), FISH)
+    fs::write(root.join("zsh/.zshenv"), ZSHENV)
 }

@@ -4,7 +4,8 @@ import { inner } from './format';
 const ROOTS = ['/sysroot', '/'];
 const MOVING = ['moving', 'finishing', 'paused'];
 
-export function luftRoom(drive: Drive, offset: number): LuftRoom | null {
+export function luftRoom(drive: Drive, offset: number, protection: Protection): LuftRoom | null {
+	if (!protection.canResize) return null;
 	return drive.luft.find((room) => room.offset === offset) ?? null;
 }
 
@@ -18,7 +19,6 @@ export function luftVolume(drive: Drive): Volume | null {
 export function roomAfter(drive: Drive) {
 	return drive.luft.find((room) => room.reach.kind === 'after') ?? null;
 }
-
 
 export function luftMoving(protection: Protection) {
 	return MOVING.includes(protection.systemResize);

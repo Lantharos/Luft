@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use luft_disks::moving::layout::{ESP_TYPE, XBOOTLDR_TYPE};
 
-use crate::disk::SystemDisk;
+use crate::disk::{SystemDisk, login};
 use crate::errors::Unsupported;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
@@ -170,6 +170,7 @@ impl Target {
 
     fn holds_luft(&self) -> bool {
         SystemDisk::find().is_ok_and(|disk| disk.partition == self.name)
+            || login::device_fast().is_ok_and(|storage| storage == self.device)
     }
 
     pub fn require_apart_from_luft(&self) -> Result<()> {

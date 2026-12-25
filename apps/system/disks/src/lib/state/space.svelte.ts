@@ -77,8 +77,11 @@ class Space {
 	}
 
 	async clean(what: Cleanup) {
-		await commands.spaceClean({ what }, WAIT);
-		this.refresh();
+		try {
+			await commands.spaceClean({ what }, WAIT);
+		} finally {
+			this.refresh();
+		}
 	}
 
 	async trash(path: string[]) {

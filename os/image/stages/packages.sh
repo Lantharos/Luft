@@ -29,7 +29,8 @@ for locale in "${locales[@]}"; do
 done
 
 leave_out_documentation() {
-  rm -rf /usr/share/man /usr/share/info
+  find /usr/share/man /usr/share/info -not -type d -delete
+  find /usr/share/man -mindepth 1 -type d -empty -not -path '/usr/share/man/man*' -delete
   find /usr/share/doc -not -type d -not -path '/usr/share/doc/bootc/*' \
     -not -iregex '.*/\(copying\|copyright\|licen[cs]e\|notice\)[^/]*' -delete
   find /usr/share/doc -type d -empty -not -path '/usr/share/doc/bootc/*' -delete

@@ -10,6 +10,8 @@ const PLENTY_BYTES: u64 = 1024 * 1024 * 1024;
 const QUIET_PERIOD: Duration = Duration::from_secs(10 * 60);
 const IGNORED: [&str; 3] = ["/boot", "/boot/efi", "/efi"];
 const SYSTEM: [&str; 2] = ["/var", "/"];
+const MACHINE_VOLUME: &str = "/dev/mapper/luft-machine";
+const HOME_VOLUMES: &str = "/dev/mapper/luft-home-";
 
 pub struct Low {
     pub path: PathBuf,
@@ -20,27 +22,40 @@ pub struct Low {
 pub struct Volume {
     path: PathBuf,
     stats: rustix::fs::StatVfs,
+    built_in: bool,
 }
 
 fn is_among(paths: &[&str], path: &Path) -> bool {
     paths.iter().any(|listed| path == Path::new(listed))
 }
 
+fn is_encrypted_storage(source: &str) -> bool {
+    source == MACHINE_VOLUME || source.starts_with(HOME_VOLUMES)
+}
+
 pub fn volumes() -> Vec<Volume> {
+    let home = std::fs::canonicalize(glib::home_dir()).unwrap_or_default();
+    let built_in = |path: &Path| path == home || is_among(&SYSTEM, path);
     let mut mounts: Vec<mounts::Mount> = mounts::mounted()
         .into_iter()
         .filter(|mount| !mount.read_only && mount.source.starts_with("/dev/"))
         .filter(|mount| !is_among(&IGNORED, &mount.path))
+        .filter(|mount| mount.path == home || !is_encrypted_storage(&mount.source))
         .collect();
-    mounts.sort_by_key(|mount| !is_among(&SYSTEM, &mount.path));
+    mounts.sort_by_key(|mount| !built_in(&mount.path));
     let mut devices = HashSet::new();
     mounts
         .into_iter()
-        .filter(|mount| devices.insert(mount.source.clone()) && !mount.is_removable())
         .filter_map(|mount| {
+            if devices.contains(&mount.source) || mount.is_removable() {
+                return None;
+            }
+            let stats = rustix::fs::statvfs(&mount.path).ok()?;
+            devices.insert(mount.source);
             Some(Volume {
-                stats: rustix::fs::statvfs(&mount.path).ok()?,
+                built_in: built_in(&mount.path),
                 path: mount.path,
+                stats,
             })
         })
         .filter(|volume| volume.stats.f_blocks > 0)
@@ -61,7 +76,12 @@ impl DiskSpace {
     pub fn check(&mut self, volumes: Vec<Volume>) -> Option<Low> {
         let among_several = volumes.len() > 1;
         let mut warning = None;
-        for Volume { path, stats } in volumes {
+        for Volume {
+            path,
+            stats,
+            built_in,
+        } in volumes
+        {
             let free_fraction = stats.f_bavail as f64 / stats.f_blocks as f64;
             let free_bytes = stats.f_frsize * stats.f_bavail;
             if free_fraction > LOW_FRACTION || free_bytes > PLENTY_BYTES {
@@ -89,7 +109,7 @@ impl DiskSpace {
                 );
                 let name = path
                     .file_name()
-                    .filter(|_| among_several && !is_among(&SYSTEM, &path))
+                    .filter(|_| among_several && !built_in)
                     .map(|name| name.to_string_lossy().into_owned());
                 warning = Some(Low {
                     path,

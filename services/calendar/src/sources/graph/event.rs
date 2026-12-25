@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Utc};
+use chrono::{DateTime, Duration, NaiveDate, NaiveDateTime, NaiveTime, Utc};
 use luft_calendar::types::Repeat;
 use rrule::Tz;
 use serde::Deserialize;
@@ -9,7 +9,7 @@ use crate::ics::time::{self, Frame, zones};
 use crate::ics::{self, Rule};
 use crate::store::{Data, Instance, Object};
 
-pub const FIELDS: &str = "id,type,seriesMasterId,subject,start,end,isAllDay,location,onlineMeeting,isReminderOn,reminderMinutesBeforeStart,isCancelled,isOrganizer,originalStart,originalStartTimeZone,occurrenceId,recurrence";
+pub const FIELDS: &str = "id,type,seriesMasterId,subject,start,end,isAllDay,location,onlineMeeting,isReminderOn,reminderMinutesBeforeStart,isCancelled,isOrganizer,originalStart,originalStartTimeZone,recurrence";
 const WALL: &str = "%Y-%m-%dT%H:%M:%S";
 
 #[derive(Clone, Deserialize)]
@@ -156,14 +156,15 @@ impl Event {
             .unwrap_or(Repeat::Custom)
     }
 
-    /// The day of its series an occurrence is for, wherever it was moved.
+    /// The day of its series an occurrence is for, wherever it was moved. An
+    /// all-day one's original start is midnight somewhere on Earth.
     pub fn slot_day(&self, series: &Frame) -> Option<NaiveDate> {
         if let Some(day) = self.occurrence_id.as_deref().and_then(day_of) {
             return Some(day);
         }
         let original = self.original_start?;
         Some(if *series == Frame::Days {
-            original.date_naive()
+            (original + Duration::hours(12)).date_naive()
         } else {
             series.wall(original.with_timezone(&Tz::UTC)).date()
         })

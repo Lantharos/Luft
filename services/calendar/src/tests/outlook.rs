@@ -239,6 +239,40 @@ async fn an_occurrence_cannot_pass_the_next_one() {
 }
 
 #[tokio::test]
+async fn whole_days_stay_whole_days() {
+    let server = Outlook::start();
+    let desk = Desk::with(&[("ada", (&server).into())]).await;
+    let mut trip = new_event(&desk.calendar("Calendar"), "Trip", on(4, "0900"));
+    trip.all_day = true;
+    trip.repeat = Repeat::Weekly;
+    writes::create(&desk.hub, trip).await.unwrap();
+    let midnight = |offset| time::midnight(day(offset)).timestamp_millis();
+    let second = desk.event(midnight(11));
+    assert_eq!((second.all_day, second.end), (true, midnight(12)));
+    let longer = desk
+        .save(&second, Scope::One, |new| new.end = midnight(13))
+        .await
+        .unwrap();
+    let days = |event: &luft_calendar::types::Event| (event.start, event.end);
+    assert_eq!(days(&longer), (midnight(11), midnight(13)));
+    desk.save(&longer, Scope::All, |new| {
+        new.start = midnight(12);
+        new.end = midnight(14);
+    })
+    .await
+    .unwrap();
+    let moved: Vec<_> = desk.events().iter().take(3).map(days).collect();
+    assert_eq!(
+        moved,
+        [
+            (midnight(5), midnight(6)),
+            (midnight(12), midnight(14)),
+            (midnight(19), midnight(20)),
+        ]
+    );
+}
+
+#[tokio::test]
 async fn a_series_can_stop_repeating() {
     let (server, desk) = with_series().await;
     let shown = desk.event(on(21, "1400"));

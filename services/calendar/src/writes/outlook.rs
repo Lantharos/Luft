@@ -24,11 +24,8 @@ pub struct Found {
 impl Found {
     /// Makes the event Microsoft's file holds as `new` says.
     pub fn edit(&self, file: &mut Component, change: &Change, new: &EventDraft) -> Result<()> {
-        if self.meant.series {
-            ics::change_all(file, UID, self.slot, &self.shown, change, new).map_err(Error::from)?;
-        } else {
-            ics::change_all(file, UID, None, &self.shown, change, new).map_err(Error::from)?;
-        }
+        let slot = self.slot.filter(|_| self.meant.series);
+        ics::change_all(file, UID, slot, &self.shown, change, new).map_err(Error::from)?;
         Ok(())
     }
 

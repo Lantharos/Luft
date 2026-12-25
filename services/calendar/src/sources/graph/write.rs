@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use chrono::{DateTime, Days, NaiveDate, NaiveTime, Utc};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -15,8 +15,8 @@ use crate::bus::Error;
 use crate::ics::time::Frame;
 use crate::ics::{Component, FixedRepeat, reminder, slot_of, time};
 
-const EVERYTHING: &str = "id,type,seriesMasterId,subject,start,end,isAllDay,location,onlineMeeting,isOnlineMeeting,isReminderOn,reminderMinutesBeforeStart,isOrganizer,originalStart,originalStartTimeZone,occurrenceId,recurrence,attendees,hasAttachments,body,categories,showAs,importance,sensitivity";
-const OF_A_SERIES: &str = "cancelledOccurrences,exceptionOccurrences";
+const EVERYTHING: &str = "id,type,seriesMasterId,subject,start,end,isAllDay,location,onlineMeeting,isOnlineMeeting,isReminderOn,reminderMinutesBeforeStart,isOrganizer,originalStart,originalStartTimeZone,recurrence,attendees,hasAttachments,body,categories,showAs,importance,sensitivity";
+const OF_A_SERIES: &str = "occurrenceId,cancelledOccurrences,exceptionOccurrences";
 /// The name an event has in its file while it's edited.
 pub const UID: &str = "event";
 
@@ -30,6 +30,13 @@ struct Saved {}
 pub struct Meant {
     pub id: String,
     pub series: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Exception {
+    id: String,
+    occurrence_id: String,
 }
 
 /// An event taken out of Outlook to be written somewhere else.
@@ -60,16 +67,36 @@ impl Copied {
 }
 
 impl Graph {
+    /// All there is to know of an event. A series names the occurrences that
+    /// were changed on their own without all of what they hold, so each is
+    /// asked for.
     fn everything(&self, calendar: &str, meant: &Meant, body: Body) -> Result<Value> {
-        let mut url = self.event_url(calendar, &meant.id)?;
-        if meant.series {
-            url.query_pairs_mut()
-                .append_pair("$select", &format!("{EVERYTHING},{OF_A_SERIES}"))
-                .append_pair("$expand", "exceptionOccurrences");
-        } else {
-            url.query_pairs_mut().append_pair("$select", EVERYTHING);
+        let url = self.event_url(calendar, &meant.id)?;
+        let ask = |mut url: Url, fields: &str| -> Result<Value> {
+            url.query_pairs_mut().append_pair("$select", fields);
+            self.get(&url, body, "reading the event")
+        };
+        if !meant.series {
+            return ask(url, EVERYTHING);
         }
-        self.get(&url, body, "reading the event")
+        let mut expanded = url;
+        expanded
+            .query_pairs_mut()
+            .append_pair("$expand", "exceptionOccurrences");
+        let mut series = ask(expanded, &format!("{EVERYTHING},{OF_A_SERIES}"))?;
+        let changed: Option<Vec<Exception>> =
+            serde_json::from_value(series["exceptionOccurrences"].take())
+                .context("Microsoft's answer couldn't be read")?;
+        series["exceptionOccurrences"] = changed
+            .iter()
+            .flatten()
+            .map(|changed| {
+                let mut whole = ask(self.event_url(calendar, &changed.id)?, EVERYTHING)?;
+                whole["occurrenceId"] = json!(changed.occurrence_id);
+                Ok(whole)
+            })
+            .collect::<Result<_>>()?;
+        Ok(series)
     }
 
     fn event_url(&self, calendar: &str, id: &str) -> Result<Url> {

@@ -11,6 +11,37 @@ use crate::ics::time;
 
 const CALENDAR: &str = "main=";
 const WALL: &str = "%Y-%m-%dT%H:%M:%S";
+/// The properties Microsoft documents that Luft has a use for. It answers a
+/// request for any other with an error.
+const FIELDS: [&str; 27] = [
+    "attendees",
+    "body",
+    "cancelledOccurrences",
+    "categories",
+    "end",
+    "exceptionOccurrences",
+    "hasAttachments",
+    "id",
+    "importance",
+    "isAllDay",
+    "isCancelled",
+    "isOnlineMeeting",
+    "isOrganizer",
+    "isReminderOn",
+    "location",
+    "occurrenceId",
+    "onlineMeeting",
+    "originalStart",
+    "originalStartTimeZone",
+    "recurrence",
+    "reminderMinutesBeforeStart",
+    "sensitivity",
+    "seriesMasterId",
+    "showAs",
+    "start",
+    "subject",
+    "type",
+];
 /// More than any test looks at.
 const MOST_WEEKS: u64 = 60;
 
@@ -144,7 +175,6 @@ impl Mailbox {
                 occurrence["id"] = json!(own);
                 occurrence["type"] = json!("occurrence");
                 occurrence["seriesMasterId"] = json!(id);
-                occurrence["occurrenceId"] = json!(format!("OID.{id}.{day}"));
                 occurrence["originalStart"] = json!(on(start).to_rfc3339());
                 occurrence["start"] = moment(on(start));
                 occurrence["end"] = moment(on(end));
@@ -174,7 +204,15 @@ impl Mailbox {
                     .exceptions
                     .iter()
                     .filter(|(own, _)| Self::series_of(own) == Some(id))
-                    .map(|(_, exception)| exception.clone())
+                    .map(|(own, exception)| {
+                        json!({
+                            "id": own,
+                            "Subject": exception["subject"],
+                            "occurrenceId": format!("OID.{own}"),
+                            "start": exception["start"],
+                            "end": exception["end"],
+                        })
+                    })
                     .collect();
             }
             return Some(event);
@@ -261,6 +299,13 @@ impl Mailbox {
             let at = |key: &str| request.query[key].parse::<DateTime<Utc>>().unwrap();
             (at("startDateTime"), at("endDateTime"))
         };
+        let asked = request.query.get("$select").map_or("", String::as_str);
+        if (path.contains("/events") || path.ends_with("/calendarView"))
+            && !asked.is_empty()
+            && asked.split(',').any(|field| !FIELDS.contains(&field))
+        {
+            return Answer::status(400);
+        }
         let calendar = json!({"id": CALENDAR, "name": "Calendar", "canEdit": true});
         let parts: Vec<&str> = path
             .trim_start_matches("/me/calendars")

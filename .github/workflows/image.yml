@@ -366,6 +366,29 @@ jobs:
 
       - uses: ./.github/actions/registry
 
+      - name: Look for the workspace's Cargo downloads
+        id: cargo
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/luft-cache/cargo/registry/cache
+            ${{ runner.temp }}/luft-cache/cargo/git/db
+          key: luft-cargo-workspace-${{ hashFiles('Cargo.lock') }}
+          lookup-only: true
+
+      - name: Download the workspace's crates
+        if: steps.cargo.outputs.cache-hit != 'true'
+        run: CARGO_HOME="$RUNNER_TEMP/luft-cache/cargo" cargo fetch --locked
+
+      - name: Keep the workspace's Cargo downloads
+        if: github.ref_type != 'tag' && steps.cargo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/luft-cache/cargo/registry/cache
+            ${{ runner.temp }}/luft-cache/cargo/git/db
+          key: luft-cargo-workspace-${{ hashFiles('Cargo.lock') }}
+
       - name: Build and cache the shared builder stage
         run: os/image/build.sh builder --cache-from "$CACHE" --cache-to "$CACHE"
 
@@ -445,7 +468,7 @@ jobs:
           parts: ${{ matrix.part }}
           cache: ${{ contains(fromJSON('["desktop-stack","desktop","services","assets","upstream"]'), matrix.part) && matrix.part || '' }}
           key: ${{ fromJSON(needs.plan.outputs.keys)[matrix.part] }}
-          cargo: ${{ contains(fromJSON('["desktop-stack","desktop","services","assets"]'), matrix.part) && 'true' || 'false' }}
+          cargo: ${{ matrix.part == 'desktop-stack' && 'stack' || contains(fromJSON('["desktop","services","assets"]'), matrix.part) && 'workspace' || '' }}
 
   system-apps:
     name: System apps (${{ matrix.shard.index }})
@@ -474,7 +497,7 @@ jobs:
           parts: ${{ matrix.shard.parts }}
           cache: apps-${{ matrix.shard.index }}
           key: ${{ matrix.shard.key }}
-          cargo: "true"
+          cargo: workspace
 
   signed-parts:
     name: Signed part
@@ -509,7 +532,7 @@ jobs:
           parts: ${{ matrix.part }}
           cache: ${{ matrix.part == 'boot' && 'boot' || '' }}
           key: ${{ fromJSON(needs.plan.outputs.keys)[matrix.part] }}
-          cargo: ${{ matrix.part == 'boot' && 'true' || 'false' }}
+          cargo: ${{ matrix.part == 'boot' && 'workspace' || '' }}
 
       - name: Forget the signing keys
         if: always()

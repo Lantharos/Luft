@@ -72,6 +72,7 @@ export const events = {
 	appearanceTypography: (callback: (payload: Typography) => void) => listen<Typography>("appearance.typography", callback),
 	draftFiles: (callback: (payload: FilesChanged) => void) => listen<FilesChanged>("draft.files", callback),
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
+	windowCloseAsked: (callback: (payload: null) => void) => listen<null>("window.closeAsked", callback),
 };
 
 export type AppIconStyle = "default" | "tinted" | "clear" | "monochrome";

@@ -18,7 +18,7 @@
 
 	onMount(() => {
 		void disks.start();
-		return events.disksCloseAsked(close);
+		return events.windowCloseAsked(close);
 	});
 
 	$effect(() => {

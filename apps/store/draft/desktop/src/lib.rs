@@ -23,7 +23,10 @@ pub fn run_app() -> ! {
     let state = DraftState::new();
     luft_app::run(
         &state.events,
-        |window| bridge::register(GLASS_WINDOW.apply(window), &state),
+        |window| {
+            let window = luft_app::page_closes(GLASS_WINDOW.apply(window), &state.events);
+            bridge::register(window, &state)
+        },
         |_| {},
     )
 }

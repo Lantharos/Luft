@@ -59,6 +59,7 @@ export class App {
 	}
 
 	#listen() {
+		events.windowCloseAsked(() => void this.quit());
 		sabineEvents.openUrlsAvailable(async () => this.openPaths(await takeOpenedFiles()));
 		events.draftFiles(({ paths }) => {
 			this.files.invalidate();
@@ -141,11 +142,14 @@ export class App {
 
 	async quit() {
 		const { workspace } = this;
-		const unprotected = workspace.documents.filter((document) => document.dirty && !workspace.backups.preserves(document));
-		if (!(await workspace.confirmClose(unprotected))) return;
+		if (!this.ready) return appWindow.close();
+		if (!(await workspace.confirmClose(await workspace.backups.flush()))) return;
 		this.#persist.cancel();
-		await workspace.backups.flush();
-		await Promise.all([writeSession(workspace), this.settings.save()]);
+		const remembered = await Promise.all([writeSession(workspace), this.settings.save()]).then(
+			() => true,
+			() => false
+		);
+		if (!remembered && !(await workspace.confirmClose(workspace.documents))) return;
 		appWindow.close();
 	}
 }

@@ -1,6 +1,7 @@
 use sabine::{
-    BackdropPreference, BackdropRole, SabineColor, SabineLifecyclePolicy, SabineProcessHandle,
-    SabineWindow, SingleInstancePolicy, WindowInsets, WindowRegion, WindowRegions,
+    AppEvent, BackdropPreference, BackdropRole, SabineColor, SabineLifecyclePolicy,
+    SabineProcessHandle, SabineWindow, SingleInstancePolicy, WindowInsets, WindowRegion,
+    WindowRegions,
 };
 use serde::Serialize;
 use specta::Type;
@@ -18,6 +19,8 @@ const SHEET_INSET: i32 = 8;
 const SHEET_RADIUS: i32 = 9;
 const LIGHT_SHEET: SabineColor = SabineColor::rgb8(251, 251, 249);
 const DARK_SHEET: SabineColor = SabineColor::rgb8(30, 30, 28);
+
+const CLOSE_ASKED: AppEvent<()> = AppEvent::new("window.closeAsked");
 
 #[derive(Clone, Copy)]
 pub struct Backdrop {
@@ -89,6 +92,17 @@ pub fn whole_window_regions(see_through: bool) -> WindowRegions {
     } else {
         regions.blur(WindowRegion::empty()).opaque(window)
     }
+}
+
+/// Leaves closing the window to its page. Someone closing it from outside the
+/// page, such as with Alt+F4 or from the taskbar, reaches the page as
+/// `events.windowCloseAsked`, and the page closes the window itself once
+/// nothing would be lost.
+pub fn page_closes(window: SabineWindow, events: &Events) -> SabineWindow {
+    let events = events.clone();
+    window
+        .bridge_event(&CLOSE_ASKED)
+        .on_close_requested(move |_| !events.emit(CLOSE_ASKED, ()))
 }
 
 #[derive(Serialize, Type)]

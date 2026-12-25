@@ -188,6 +188,13 @@ impl Hub {
         self.with(id, |entry| entry.lock.clone())
     }
 
+    /// Waits until a machine is deleted.
+    pub async fn deleted(&self, id: &str) {
+        if let Ok(mut prepared) = self.with(id, |entry| entry.prepared.subscribe()) {
+            while prepared.changed().await.is_ok() {}
+        }
+    }
+
     /// Changes a machine's settings and keeps them.
     pub fn save(&self, id: &str, change: impl FnOnce(&mut Config)) -> Result<()> {
         let config = self.with(id, |entry| {

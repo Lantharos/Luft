@@ -1,14 +1,21 @@
-//! Downloading discs into the cache: picked up where they stopped, checked
-//! against their checksum when there is one, and only kept once complete.
+//! Downloading discs into the cache: one at a time each, picked up where
+//! they stopped while the server still has the same file, checked against
+//! their checksum when there is one, and only kept once complete.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use sha2::{Digest, Sha256};
+use ureq::Body;
+use ureq::http::Response;
+
+use crate::files;
+use crate::hub::Hub;
 
 const CHUNK: usize = 1 << 20;
 const CONNECT_WITHIN: Duration = Duration::from_secs(30);
@@ -75,14 +82,39 @@ fn hash_of(file: &mut File, hasher: &mut Sha256) -> Result<()> {
     }
 }
 
+/// Stops a download once whoever waited for it is gone.
+struct Wanted(Arc<AtomicBool>);
+
+impl Drop for Wanted {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Relaxed);
+    }
+}
+
+/// Asks for a file, or for the rest of it when `had` bytes of the version
+/// called `etag` are here already.
+fn ask(url: &str, had: Option<(u64, String)>) -> Result<Response<Body>> {
+    let mut asking = agent().get(url);
+    if let Some((had, etag)) = had {
+        asking = asking
+            .header("Range", format!("bytes={had}-"))
+            .header("If-Range", etag);
+    }
+    asking
+        .call()
+        .with_context(|| format!("{} didn't answer", host(url)))
+}
+
 fn fetch_blocking(
     url: &str,
     target: &Path,
     sha256: Option<&str>,
+    wanted: &AtomicBool,
     progress: &Progress,
     part: usize,
 ) -> Result<()> {
     let partial = target.with_extension("partial");
+    let version = target.with_extension("etag");
     let mut file = OpenOptions::new()
         .read(true)
         .append(true)
@@ -94,19 +126,20 @@ fn fetch_blocking(
         hash_of(&mut file, &mut hasher)?;
     }
     let mut done = file.metadata()?.len();
-    let mut answer = agent()
-        .get(url)
-        .header("Range", format!("bytes={done}-"))
-        .call()
-        .with_context(|| format!("{} didn't answer", host(url)))?;
+    let had = fs::read_to_string(&version).ok().filter(|_| done > 0);
+    let mut answer = ask(url, had.map(|etag| (done, etag)))?;
+    if answer.status() == 416 {
+        answer = ask(url, None)?;
+    }
     match answer.status().as_u16() {
         206 => {}
-        200 | 416 => {
+        200 => {
             file.set_len(0)?;
             hasher = Sha256::new();
             done = 0;
-            if answer.status() == 416 {
-                answer = agent().get(url).call()?;
+            match answer.headers().get("ETag") {
+                Some(etag) => fs::write(&version, etag.as_bytes())?,
+                None => files::remove_file(&version)?,
             }
         }
         status => bail!("{} answered {status}", host(url)),
@@ -115,6 +148,9 @@ fn fetch_blocking(
     let mut body = answer.body_mut().with_config().limit(u64::MAX).reader();
     let mut buffer = vec![0; CHUNK];
     loop {
+        if !wanted.load(Ordering::Relaxed) {
+            bail!("Nobody waits for the download from {} anymore", host(url));
+        }
         let count = body
             .read(&mut buffer)
             .with_context(|| format!("The download from {} stopped", host(url)))?;
@@ -135,10 +171,12 @@ fn fetch_blocking(
             .collect();
         if found != expected {
             fs::remove_file(&partial)?;
+            files::remove_file(&version)?;
             bail!("The download from {} was damaged on the way", host(url));
         }
     }
-    fs::rename(&partial, target).with_context(|| format!("keeping {}", target.display()))
+    fs::rename(&partial, target).with_context(|| format!("keeping {}", target.display()))?;
+    files::remove_file(&version)
 }
 
 fn host(url: &str) -> &str {
@@ -148,20 +186,28 @@ fn host(url: &str) -> &str {
         .unwrap_or(url)
 }
 
-/// Downloads `url` to `target` unless it's there already.
+/// Downloads `url` to `target` unless it's there already, after whoever
+/// downloads it at the moment. Dropping it stops the download.
 pub async fn fetch(
+    hub: &Hub,
     url: String,
     target: &Path,
     sha256: Option<&'static str>,
     progress: Progress,
     part: usize,
 ) -> Result<()> {
+    let downloading = hub.building(&target.to_string_lossy()).lock_owned().await;
     if target.exists() {
         let size = fs::metadata(target)?.len();
         progress.set(part, size, size);
         return Ok(());
     }
     let target = target.to_path_buf();
-    tokio::task::spawn_blocking(move || fetch_blocking(&url, &target, sha256, &progress, part))
-        .await?
+    let wanted = Arc::new(AtomicBool::new(true));
+    let _wanted = Wanted(wanted.clone());
+    tokio::task::spawn_blocking(move || {
+        let _downloading = downloading;
+        fetch_blocking(&url, &target, sha256, &wanted, &progress, part)
+    })
+    .await?
 }

@@ -66,7 +66,7 @@ fn cached(cache: &Path, language: &str) -> Vec<PathBuf> {
 /// Windows from Microsoft, keeping only the newest disc in the cache, or
 /// the newest one kept when Microsoft doesn't hand one out.
 async fn windows_disc(
-    cache: &Path,
+    hub: &Hub,
     chosen: Option<String>,
     regional: &regional::Regional,
     progress: Progress,
@@ -75,10 +75,11 @@ async fn windows_disc(
         progress.skip(0);
         return Ok(PathBuf::from(disc));
     }
+    let cache = hub.paths.cache();
     match microsoft::find(regional.download).await {
         Ok(disc) => {
             let target = cache.join(&disc.name);
-            download::fetch(disc.url, &target, None, progress, 0).await?;
+            download::fetch(hub, disc.url, &target, None, progress, 0).await?;
             for older in cached(cache, &regional.language) {
                 if older != target {
                     files::remove_file(&older)?;
@@ -99,8 +100,7 @@ async fn prepared(hub: &Arc<Hub>, id: &str) -> Result<()> {
         .account
         .clone()
         .context("The machine has no account")?;
-    let cache = hub.paths.cache().to_path_buf();
-    std::fs::create_dir_all(&cache)?;
+    std::fs::create_dir_all(hub.paths.cache())?;
     let guest = shipped(GUEST).context("Windows' guest agent isn't installed")?;
     let graphics = (config.graphics == Graphics::Accelerated)
         .then(|| shipped(GRAPHICS).context("Windows' 3D graphics driver isn't installed"))
@@ -115,9 +115,9 @@ async fn prepared(hub: &Arc<Hub>, id: &str) -> Result<()> {
         })
     };
     let (windows, virtio, ivshmem) = tokio::try_join!(
-        windows_disc(&cache, config.disc.clone(), &regional, progress.clone()),
-        virtio::fetch(&cache, progress.clone(), 1),
-        ivshmem::fetch(&cache, progress, 2),
+        windows_disc(hub, config.disc.clone(), &regional, progress.clone()),
+        virtio::fetch(hub, progress.clone(), 1),
+        ivshmem::fetch(hub, progress, 2),
     )?;
     step(hub, id, Step::Installing, None);
     let folder = hub.paths.machine(id);
@@ -159,9 +159,12 @@ pub fn account() -> Account {
 }
 
 /// Downloads what a Windows machine installs from, then starts it so it
-/// installs itself.
+/// installs itself. Deleting the machine stops the download.
 pub async fn prepare(hub: Arc<Hub>, id: String) {
-    let outcome = prepared(&hub, &id).await;
+    let outcome = tokio::select! {
+        outcome = prepared(&hub, &id) => outcome,
+        () = hub.deleted(&id) => return,
+    };
     let failed = outcome.is_err();
     hub.update(&id, |entry| {
         entry.state = State::Off;

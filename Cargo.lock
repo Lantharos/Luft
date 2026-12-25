@@ -1867,6 +1867,7 @@ dependencies = [
  "rayon",
  "resvg 0.51.0",
  "rust_xlsxwriter",
+ "rustybuzz",
  "sabine",
  "serde",
  "serde_json",

@@ -443,6 +443,7 @@ rustc-hash = "2.1.3"
 rustix = "1.1.5"
 rustls = { version = "0.23.47", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
 rustls-platform-verifier = "0.7.1"
+rustybuzz = "0.20.1"
 sabine = { git = "https://github.com/Lantharos/Sabine", tag = "v0.127" }
 sabine-runtime = { git = "https://github.com/Lantharos/Sabine", tag = "v0.127" }
 sabine-service = { git = "https://github.com/Lantharos/Sabine", tag = "v0.127", default-features = false }

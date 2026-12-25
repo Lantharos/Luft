@@ -144,20 +144,65 @@ fn long_markdown_flows_over_pages() {
     assert!(pages(&pdf) > 1);
 }
 
-#[test]
-fn letters_the_page_font_lacks_are_refused_rather_than_shown_as_boxes() {
-    let folder = tempdir().unwrap();
-    let source = folder.path().join("japanese.md");
-    fs::write(&source, "港の灯り").unwrap();
-    let failure = run(&job(&[&source], folder.path(), "out.pdf", "pdf")).unwrap_err();
-    assert!(failure.0.contains('港'), "{failure}");
-    assert_eq!(crate::common::only_entries(folder.path()), ["japanese.md"]);
-}
-
 fn rendered(path: &std::path::Path) -> image::RgbaImage {
     convertible_lib::engine::document::pdf::render_page(path, 0, 72)
         .unwrap()
         .to_rgba8()
+}
+
+#[test]
+fn emoji_and_other_alphabets_use_an_installed_font() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("mixed.md");
+    fs::write(
+        &source,
+        "# Ready \u{1F680}\n\n\u{6E2F}\u{306E}\u{706F}\u{308A} and `\u{2705} done`\n",
+    )
+    .unwrap();
+    let pdf = run(&job(&[&source], folder.path(), "out.pdf", "pdf")).unwrap();
+    let text = Document::load(&pdf).unwrap().extract_text(&[1]).unwrap();
+    assert!(text.contains('\u{6E2F}'), "{text}");
+    let coloured = rendered(&pdf)
+        .pixels()
+        .filter(|pixel| pixel[0].abs_diff(pixel[1]) > 60)
+        .count();
+    assert!(coloured > 10, "the emoji is drawn in colour");
+}
+
+#[test]
+fn text_from_right_to_left_is_refused_rather_than_shown_out_of_order() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("hebrew.md");
+    fs::write(&source, "\u{05E9}\u{05DC}\u{05D5}\u{05DD}").unwrap();
+    let failure = run(&job(&[&source], folder.path(), "out.pdf", "pdf")).unwrap_err();
+    assert!(failure.0.contains('"'), "{failure}");
+    assert_eq!(crate::common::only_entries(folder.path()), ["hebrew.md"]);
+}
+
+#[test]
+fn nothing_runs_past_the_edge_of_a_page() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("wide.md");
+    let link = format!("https://example.com/{}", "path/".repeat(60));
+    let kanji = "\u{6E2F}\u{306E}\u{706F}\u{308A}".repeat(60);
+    let code = "let value = call(argument); ".repeat(12);
+    fs::write(
+        &source,
+        format!(
+            "See {link}\n\nNow {kanji}\n\n```\n\t{code}\n{}\n```\n",
+            "x".repeat(300)
+        ),
+    )
+    .unwrap();
+    let pdf = run(&job(&[&source], folder.path(), "wide.pdf", "pdf")).unwrap();
+    let page = rendered(&pdf);
+    let margin = 50;
+    for (x, _, pixel) in page.enumerate_pixels() {
+        assert!(
+            (margin..page.width() - margin).contains(&x) || pixel[3] < 40,
+            "ink at {x}"
+        );
+    }
 }
 
 fn quadrants(folder: &std::path::Path, orientation: u8) -> std::path::PathBuf {

@@ -47,10 +47,10 @@ quick-xml.workspace = true
 rayon.workspace = true
 resvg.workspace = true
 rust_xlsxwriter = { workspace = true, features = ["constant_memory"] }
+rustybuzz.workspace = true
 sabine.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-skrifa.workspace = true
 sevenz-rust2 = { workspace = true, features = ["compress", "util"] }
 specta.workspace = true
 tar.workspace = true
@@ -64,6 +64,7 @@ zip = { workspace = true, features = ["bzip2", "lzma", "zstd"] }
 zstd.workspace = true
 
 [dev-dependencies]
+skrifa.workspace = true
 tempfile.workspace = true
 
 [lints]

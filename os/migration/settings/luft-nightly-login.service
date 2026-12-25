@@ -1,0 +1,41 @@
+[Unit]
+Description=Bring over the settings of the login screen and the watchdog's records from nightly 60
+DefaultDependencies=no
+After=local-fs.target
+Before=systemd-tmpfiles-setup.service sysinit.target shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=/var/lib/kestrel-greeter
+ConditionPathExists=!/var/lib/luft-greeter
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/bin/cp -aT /var/lib/kestrel-watchdog /var/lib/luft-watchdog
+ExecStart=/usr/bin/cp -aT /var/lib/kestrel-greeter /var/lib/.luft-greeter
+ExecStart=/usr/bin/mv -T /var/lib/.luft-greeter /var/lib/luft-greeter
+ReadWritePaths=/var/lib
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=disconnected
+PrivateDevices=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@resources
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER
+
+[Install]
+WantedBy=sysinit.target

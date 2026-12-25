@@ -5,4 +5,7 @@ sources = ["os/image/files/etc/containers/policy.json", "desktop/data/fonts/Open
 "/usr/libexec/" = ["luft-stage", "luft-migration"]
 
 [files]
-"/usr/lib/systemd/system/" = ["luft-migration.socket", "luft-migration@.service"]
+"/usr/lib/systemd/system/" = ["luft-migration.socket", "luft-migration@.service", "settings/luft-nightly-login.service"]
+
+[enable]
+system = ["luft-nightly-login.service"]

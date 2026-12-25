@@ -21,7 +21,7 @@ export function calendarEvents(reminders: readonly Reminder[], now: number): Own
     const days = [reminder.when!.day];
     while (reminder.repeat && days.length < MOST_REPEATS) {
       const next = following(reminder.repeat, days.at(-1)!);
-      if (next > last) break;
+      if (!next || next > last) break;
       days.push(next);
     }
     return days.map(day => event(reminder, day));

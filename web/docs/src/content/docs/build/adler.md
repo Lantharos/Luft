@@ -36,7 +36,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 
 `measureText(text, style)` returns the text size and ink bounds. Set a numeric `maxWidth` in the style to measure wrapped text.
 
-Theme colours can come in a light and a dark tone. `setScheme` picks which one shows, and every node using such a colour follows it.
+Theme colours can come in a light and a dark tone. `setScheme` picks which one shows, and every node using such a colour follows it. `lightContrast` and `darkContrast` beside them are the tones for high contrast, which `setHighContrast` turns on. Borders written with an opacity, like `border-ink/10`, become at least 60% opaque there. `setTextScale` makes all text larger or smaller, `measureText` included.
 
 ## Motion
 

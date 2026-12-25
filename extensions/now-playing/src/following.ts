@@ -9,6 +9,8 @@ const TICK_MS = 1000;
 /** Which player it follows, and where that player's track is, counted along between asks so it moves smoothly. */
 export class Following {
   private chosen: string | null = null;
+  /** Players that were already playing when one was chosen, and still are. */
+  private playingBesides = new Set<string>();
   private known = { id: '', position: 0, at: 0 };
   private ticking: { dispose(): void } | null = null;
   private watchers = 0;
@@ -45,14 +47,23 @@ export class Following {
 
   get player(): MediaPlayer | null {
     const players = this.players;
-    const chosen = players.find(player => player.id === this.chosen);
-    const playing = players.find(player => player.playing);
-    return (chosen?.playing ? chosen : playing ?? chosen) ?? players.at(-1) ?? null;
+    if (this.chosen !== null) {
+      const chosen = players.find(player => player.id === this.chosen);
+      const playing = players.filter(player => player.playing && player !== chosen).map(player => player.id);
+      if (chosen && playing.every(id => this.playingBesides.has(id))) {
+        this.playingBesides = new Set(playing);
+        return chosen;
+      }
+      this.chosen = null;
+    }
+    return players.find(player => player.playing) ?? players.at(-1) ?? null;
   }
 
   choose(id: string): void {
     this.chosen = id;
+    this.playingBesides = new Set(this.players.filter(player => player.playing).map(player => player.id));
     this.changed();
+    this.sync();
   }
 
   /** Seconds into the track, without asking the player every frame. */

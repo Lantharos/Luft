@@ -31,8 +31,7 @@ function nextMonthly(repeat: Repeat, day: Day): Day {
   return repeat.nth ? nthWeekday(nextYear, nextMonth, repeat.nth) : clampedDay(nextYear, nextMonth, repeat.date ?? date);
 }
 
-/** The first day it falls on after `day`. */
-export function following(repeat: Repeat, day: Day): Day {
+function dayAfter(repeat: Repeat, day: Day): Day {
   switch (repeat.unit) {
     case 'day': return addDays(day, repeat.every);
     case 'week': return nextWeekly(repeat, day);
@@ -42,6 +41,12 @@ export function following(repeat: Repeat, day: Day): Day {
       return clampedDay(year + repeat.every, month, repeat.date ?? date);
     }
   }
+}
+
+/** The first day it falls on after `day`, or `null` once it has ended. */
+export function following(repeat: Repeat, day: Day): Day | null {
+  const next = dayAfter(repeat, day);
+  return repeat.until && next > repeat.until ? null : next;
 }
 
 /** The first day from `day` on that it falls on, for a repeat that names its days. */

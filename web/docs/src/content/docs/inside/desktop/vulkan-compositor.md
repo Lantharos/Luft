@@ -309,7 +309,7 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 
 | Part | Does |
 | --- | --- |
-| `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops, unless that keeps happening within a minute. `roof --greeter` runs the login screen instead |
+| `roof` | Starts every part, and IBus for input methods, and starts a part again whenever it stops: at once the first time, then after a wait that grows to at most 30 seconds while it keeps failing. `roof --greeter` runs the login screen instead |
 | `desktop/wallpaper` | Still, live, shuffled and conditional wallpapers, and the [accent and palette](#colours) taken from it |
 | `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while the screen is shared or a fullscreen game has the focus, and leaving out the default sound when the app plays its own within half a second. A power button press that wakes the displays does nothing else, and brightness is kept for each display. Reopens apps a crash took. The [screenshot tool](/desktop/screenshots/) on <kbd>Print</kbd>, with the recording indicator on the taskbar |
 | `desktop/keyboard` | The on-screen keyboard |
@@ -382,9 +382,9 @@ When a Wi-Fi network needs a password, NetworkManager asks Roof’s guard. The g
 
 ### Recording
 
-The screencast part serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Roof/Screencast`, with the methods of GNOME Shell's `org.gnome.Shell.Screencast`: `Screencast`, `ScreencastArea` and `StopScreencast`, the `Error` signal and `ScreencastSupported`. Only the shell may call it. The `output` option names the display to record, or the display an area's coordinates are on; without it, an area is in desktop coordinates and a whole recording takes the first display.
+The screencast part serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Roof/Screencast`, with `ScreencastArea`, `StopScreencast` and the `Error` signal. Only the shell may call it. The `output` option names the display an area's coordinates are on; without it, the area is in desktop coordinates.
 
-It streams the picture from `kestrel-screencast` into GStreamer, trying the encoders in turn and remembering one that crashed, and saves into `~/Videos/Screencasts`. A file name template expands `%d` and `%t` to the date and time. Recording stops when the caller leaves the bus.
+It streams the picture from `kestrel-screencast` into GStreamer, and encodes H.264 on the graphics card, through VA or NVENC, or with x264 when there's no encoder for it. VP8 comes last. An encoder that crashed is remembered and passed over. Recordings go into `~/Videos/Screencasts`. A file name template expands `%d` and `%t` to the date and time. Recording stops when the caller leaves the bus.
 
 ### Tandem
 
@@ -414,9 +414,13 @@ Signing in is one conversation with greetd, which allows only one at a time. It 
 
 Once someone signs in, the login screen remembers their session and way of signing in, asks greetd to start the session with their language, fades everything but the wallpaper, and ends. A fingerprint shows its tick for a moment before the fade. Kestrel ends when the command it started does, and greetd starts the session.
 
+### Wallpapers
+
+Roof reads PNG, JPEG, WebP and SVG pictures itself and hands every other format, such as AVIF, JPEG XL and HEIC, to a glycin loader in its own sandbox. When a picture can't be read, the one already showing stays, or Luft's own wallpaper appears at sign-in. The first picture of a session is kept in `~/.cache/roof/wallpaper`, scaled to the displays, so signing in shows it without decoding anything. The login screen gets a JPEG copy of a picture in a format it can't read.
+
 ### Live wallpapers
 
-Kestrel sends frame callbacks to a live wallpaper only while some part of a display's work area is visible behind the windows. Once all displays are covered, playback stops advancing. After ten seconds without a frame callback, `roof-live` releases the decoder and waits for a callback to resume.
+Kestrel sends frame callbacks to a live wallpaper only while some part of a display's work area is visible behind the windows. It asks for one with each new frame of the video, so a video at 30 frames a second draws 30 times a second on any display. Once all displays are covered, playback stops advancing. After ten seconds without a frame callback, `roof-live` releases the decoder and waits for a callback to resume.
 
 ### Colours
 
@@ -425,6 +429,8 @@ The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent 
 Settings handles [theme files](/inside/desktop/themes/). Opening a file asks before adding it to the library. Select the new theme under Appearance → Themes to apply it.
 
 The other parts follow the accent through `status`: checked quick settings tiles, sliders and level bars, the suggested button of a dialog, ticked checkboxes, the focused sign-in field, today and the chosen day in the calendar, progress on taskbar buttons, and the solid and accent taskbar looks.
+
+Every part also follows **High contrast** and the text size from Settings. In high contrast panels and the taskbar are opaque, quiet text gets the full text colour and borders are much stronger. Text grows on its own, so panels keep their width.
 
 ### The administrator prompt
 

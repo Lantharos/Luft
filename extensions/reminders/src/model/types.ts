@@ -19,6 +19,8 @@ export interface Repeat {
   nth?: { week: number; weekday: number };
   /** For months and years: the date asked for, kept while a shorter month makes do with its last day. */
   date?: number;
+  /** The last day it may fall on, for one that ends. */
+  until?: Day;
 }
 
 export interface Rung {

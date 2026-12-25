@@ -31,7 +31,7 @@ export function property(line: string): Property {
 
 export const unescaped = (value: string) => value.replace(/\\([nN,;\\])/g, (_match, letter: string) => (letter.toLowerCase() === 'n' ? '\n' : letter));
 
-export const escaped = (value: string) => value.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+export const escaped = (value: string) => value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
 /** Folds a line the way the format asks, at 75 bytes, without cutting a character in two. */
 export function folded(line: string): string {

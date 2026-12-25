@@ -1,4 +1,6 @@
+use std::ffi::OsStr;
 use std::fs;
+use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
@@ -6,8 +8,10 @@ use luft_i18n::t;
 
 use super::copy::parent;
 use super::space::path_size;
+use crate::encryption::vault;
 use crate::files::identity;
 use crate::files::operations::{Conflict, ConflictItem, Decision, OperationsQueue, Resolution};
+use crate::files::text::ending_at;
 use crate::l10n::L10N;
 
 #[derive(Default)]
@@ -86,22 +90,27 @@ pub(crate) fn available_destination(source: &Path, destination: &Path) -> Result
     let name = source
         .file_name()
         .ok_or_else(|| t!(L10N, "rover-files-invalid-source"))?;
-    let stem = source
-        .file_stem()
-        .unwrap_or(name)
-        .to_string_lossy()
-        .into_owned();
-    let extension = source
-        .extension()
-        .map(|extension| format!(".{}", extension.to_string_lossy()))
-        .unwrap_or_default();
+    let ending = if vault::is_vault(source) || !is_dir(source) {
+        ending_at(name)
+    } else {
+        name.len()
+    };
+    Ok(available_name(name, ending, destination))
+}
+
+/// `name` in `destination`, numbered in front of its ending while that's taken.
+pub(crate) fn available_name(name: &OsStr, ending: usize, destination: &Path) -> PathBuf {
+    let (stem, ending) = name.as_bytes().split_at(ending);
     let mut target = destination.join(name);
     let mut counter = 1;
     while target.symlink_metadata().is_ok() {
-        target = destination.join(format!("{stem} ({counter}){extension}"));
+        let mut numbered = OsStr::from_bytes(stem).to_os_string();
+        numbered.push(format!(" ({counter})"));
+        numbered.push(OsStr::from_bytes(ending));
+        target = destination.join(numbered);
         counter += 1;
     }
-    Ok(target)
+    target
 }
 
 fn is_itself(source: &Path, target: &Path) -> bool {

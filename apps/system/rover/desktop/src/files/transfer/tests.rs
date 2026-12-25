@@ -7,7 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use luft_app::Events;
 
-use super::resolve::Resolver;
+use super::resolve::{Resolver, available_destination};
 use super::tracker::{Mode, Tracker};
 use super::{copy_all, copy_items, move_all};
 use crate::files::operations::OperationsQueue;
@@ -102,4 +102,23 @@ fn a_copied_folder_keeps_its_date() {
 
     let copied = fs::metadata(destination.join("old")).unwrap();
     assert_eq!(copied.modified().unwrap(), date);
+}
+
+#[test]
+fn a_second_copy_is_numbered_in_front_of_the_whole_ending() {
+    let scratch = tempfile::tempdir().unwrap();
+    let numbered = |name: &str| {
+        let taken = available_destination(&scratch.path().join(name), scratch.path()).unwrap();
+        taken.file_name().unwrap().to_str().unwrap().to_owned()
+    };
+    for file in ["backup.tar.gz", "photo.jpg", "photo.jpg.age", ".profile"] {
+        fs::write(scratch.path().join(file), "").unwrap();
+    }
+    fs::create_dir(scratch.path().join("v1.2")).unwrap();
+
+    assert_eq!(numbered("backup.tar.gz"), "backup (1).tar.gz");
+    assert_eq!(numbered("photo.jpg"), "photo (1).jpg");
+    assert_eq!(numbered("photo.jpg.age"), "photo (1).jpg.age");
+    assert_eq!(numbered(".profile"), ".profile (1)");
+    assert_eq!(numbered("v1.2"), "v1.2 (1)");
 }

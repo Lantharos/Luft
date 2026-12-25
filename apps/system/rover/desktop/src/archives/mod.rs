@@ -11,8 +11,8 @@ use luft_i18n::t;
 
 use crate::files::operations::{OperationPhase, OperationType, OperationsQueue, Progress};
 use crate::files::privileged::remove_path;
-use crate::files::text::{first_name, name_of};
-use crate::files::transfer::{available_destination, path_size};
+use crate::files::text::{ending_at, first_name, name_of};
+use crate::files::transfer::{available_destination, available_name, path_size};
 use crate::history::{History, Step};
 use crate::l10n::L10N;
 pub use apps::offer as offer_app;
@@ -158,15 +158,14 @@ fn settle(staging: &Path, destination: &Path, stem: &str) -> Result<PathBuf, Str
         .map(|entry| entry.map(|entry| entry.path()))
         .collect::<io::Result<_>>()
         .map_err(|error| error.to_string())?;
-    let (source, name) = match children.as_slice() {
-        [only] => (
-            only.clone(),
-            only.file_name().unwrap_or_default().to_os_string(),
+    let (source, target) = match children.as_slice() {
+        [only] => (only.as_path(), available_destination(only, destination)?),
+        _ => (
+            staging,
+            available_name(stem.as_ref(), stem.len(), destination),
         ),
-        _ => (staging.to_path_buf(), stem.into()),
     };
-    let target = available_destination(Path::new(&name), destination)?;
-    fs::rename(&source, &target).map_err(|error| error.to_string())?;
+    fs::rename(source, &target).map_err(|error| error.to_string())?;
     if source != staging {
         let _ = fs::remove_dir(staging);
     }
@@ -175,7 +174,11 @@ fn settle(staging: &Path, destination: &Path, stem: &str) -> Result<PathBuf, Str
 
 fn create_unique(destination: &Path, file_name: &str) -> Result<(PathBuf, File), String> {
     loop {
-        let target = available_destination(Path::new(file_name), destination)?;
+        let target = available_name(
+            file_name.as_ref(),
+            ending_at(file_name.as_ref()),
+            destination,
+        );
         match File::create_new(&target) {
             Ok(file) => return Ok((target, file)),
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,

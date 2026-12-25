@@ -18,7 +18,7 @@ use crate::files::text::{first_name, name_of};
 use crate::history::{History, Step};
 use crate::l10n::L10N;
 use resolve::Resolver;
-pub(crate) use resolve::available_destination;
+pub(crate) use resolve::{available_destination, available_name};
 pub(crate) use space::path_size;
 use tracker::{Mode, Tracker};
 

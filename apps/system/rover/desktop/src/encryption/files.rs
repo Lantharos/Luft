@@ -2,10 +2,11 @@
 //! the old one, checked to open back to the same bytes, and only then takes
 //! its place, so a failure never costs the original.
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions, Permissions};
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::iter;
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
@@ -18,6 +19,7 @@ use super::lock::seeds;
 use super::lock::{Lock, Probe, Ways};
 use super::unlocking::Opener;
 use crate::files::operations::Progress;
+use crate::files::text::ending_at;
 use crate::l10n::L10N;
 
 pub const SUFFIX: &str = "age";
@@ -204,12 +206,11 @@ pub fn store_beside(plain: &Path, path: &Path, lock: &Lock) -> Result<PathBuf, S
 
 fn edited_name(path: &Path) -> PathBuf {
     let plain = unlocked_name(path);
-    let mut name = plain.file_stem().unwrap_or_default().to_owned();
+    let plain = plain.file_name().unwrap_or_default();
+    let (stem, ending) = plain.as_bytes().split_at(ending_at(plain));
+    let mut name = OsStr::from_bytes(stem).to_owned();
     name.push(EDITED);
-    if let Some(extension) = plain.extension() {
-        name.push(".");
-        name.push(extension);
-    }
+    name.push(OsStr::from_bytes(ending));
     locked_name(&path.with_file_name(name))
 }
 

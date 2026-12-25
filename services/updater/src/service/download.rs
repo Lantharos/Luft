@@ -41,7 +41,9 @@ pub async fn follow(
         .await
         .unwrap_or_else(|_| Err(anyhow!("The updater stopped unexpectedly.").into()));
     if result.is_ok() && change.stages() {
+        building(&updater, true).await;
         build_system_packages(emitter.connection()).await;
+        building(&updater, false).await;
         announce_staged();
     }
     let inner = updater.get().await;
@@ -72,6 +74,12 @@ pub async fn follow(
         }
     };
     let _ = Updater::finished(emitter, &error).await;
+}
+
+async fn building(updater: &InterfaceRef<Updater>, building: bool) {
+    let inner = updater.get().await;
+    inner.building.store(building, Ordering::Relaxed);
+    let _ = inner.building_changed(updater.signal_emitter()).await;
 }
 
 async fn system_packages(connection: &Connection, method: &str) {

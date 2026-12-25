@@ -8,6 +8,7 @@
 	import { commands } from '#lib/bindings.js';
 	import type { Release } from '#lib/bindings.js';
 	import { updates } from '#lib/state/updates.svelte.js';
+	import { building } from '../updates/activity';
 	import { headline, named, subline } from '../updates/headline';
 	import NotesDialog from '../updates/image/NotesDialog.svelte';
 	import Progress from '../updates/image/Progress.svelte';
@@ -60,7 +61,9 @@
 		{:else if ready}
 			<button type="button" class="button primary" disabled={busy} onclick={() => attempt(commands.updatesRestart)}>{t('settings-updates-restart-to-install')}</button>
 		{:else if moving}
-			<button type="button" class="button" onclick={() => attempt(commands.updatesCancel)}>{t('settings-updates-stop')}</button>
+			{#if !building(activity)}
+				<button type="button" class="button" onclick={() => attempt(commands.updatesCancel)}>{t('settings-updates-stop')}</button>
+			{/if}
 		{:else if next}
 			<button type="button" class="button primary" disabled={busy} onclick={() => attempt(commands.updatesDownload)}>{t('settings-updates-download')}</button>
 		{:else}

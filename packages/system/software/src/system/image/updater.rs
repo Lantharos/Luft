@@ -20,6 +20,7 @@ const UPDATER: Service = Service {
 };
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 const DOWNLOADED: &str = "Downloaded";
+const BUILDING: &str = "Building";
 
 fn stopped() -> String {
     t!(L10N, "software-updater-stopped")
@@ -117,16 +118,17 @@ async fn started() -> Result<bool, String> {
         .map_err(failed)
 }
 
-pub async fn downloading() -> Result<bool, String> {
-    if !started().await? {
-        return Ok(false);
-    }
+async fn flag(property: &str) -> Result<bool, String> {
     UPDATER
         .proxy()
         .await?
-        .get_property("Downloading")
+        .get_property(property)
         .await
         .map_err(failed)
+}
+
+pub async fn downloading() -> Result<bool, String> {
+    Ok(started().await? && flag("Downloading").await?)
 }
 
 fn progress(downloaded: u64, size: Option<u64>) -> Progress {
@@ -167,6 +169,13 @@ async fn collect(
                     .and_then(|value| u64::try_from(value).ok());
                 if let Some(downloaded) = downloaded {
                     (task.report)(progress(downloaded, size));
+                }
+                if changes
+                    .get(BUILDING)
+                    .and_then(|value| bool::try_from(value).ok())
+                    == Some(true)
+                {
+                    task.progress(Stage::Installing, None);
                 }
             }
             _ => {}
@@ -257,7 +266,12 @@ pub async fn follow(size: Option<u64>, task: Task<'_>) -> Result<(), String> {
     if !downloading().await? {
         return Ok(());
     }
-    task.progress(Stage::Preparing, None);
+    let stage = if flag(BUILDING).await? {
+        Stage::Installing
+    } else {
+        Stage::Preparing
+    };
+    task.progress(stage, None);
     cancellable(signals, size, task).await
 }
 

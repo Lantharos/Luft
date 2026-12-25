@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -27,6 +27,7 @@ pub struct Updater {
     idle: Arc<Idle>,
     pub(super) downloading: Mutex<Option<Process>>,
     pub(super) downloaded: AtomicU64,
+    pub(super) building: AtomicBool,
     schedule: Mutex<Schedule>,
     stable: Mutex<Option<(Instant, bool)>>,
 }
@@ -56,6 +57,7 @@ impl Updater {
             idle,
             downloading: Mutex::new(None),
             downloaded: AtomicU64::new(0),
+            building: AtomicBool::new(false),
             schedule: Mutex::new(Schedule::load()),
             stable: Mutex::new(None),
         }
@@ -222,6 +224,13 @@ impl Updater {
     #[zbus(property)]
     fn downloaded(&self) -> u64 {
         self.downloaded.load(Ordering::Relaxed)
+    }
+
+    /// Whether the download is in and the system packages are being built for it, which can't
+    /// be stopped.
+    #[zbus(property)]
+    fn building(&self) -> bool {
+        self.building.load(Ordering::Relaxed)
     }
 
     #[zbus(property)]

@@ -6,6 +6,8 @@
 
     Downloading: whether an update is being downloaded right now, by anyone, or the system packages
       are being built for one that just was.
+    Building: whether the download is in and those system packages are being built, which Cancel
+      can't stop.
     Downloaded: bytes of image layers fetched so far by the current download.
     Schedule: how often updater-check.timer has updates checked for, "daily", "weekly" or
       "never", kept in /var/lib/updater/schedule.json.
@@ -44,6 +46,7 @@
   -->
   <interface name="com.lantharos.Updater1">
     <property name="Downloading" type="b" access="read"/>
+    <property name="Building" type="b" access="read"/>
     <property name="Downloaded" type="t" access="read"/>
     <property name="Schedule" type="s" access="read"/>
     <property name="DownloadAutomatically" type="b" access="read"/>

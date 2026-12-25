@@ -65,7 +65,18 @@ pub struct Records {
 impl Records {
     pub fn load(path: PathBuf) -> Result<Self> {
         let all = match fs::read(&path) {
-            Ok(bytes) => serde_json::from_slice(&bytes).context("The account list is damaged")?,
+            Ok(bytes) => match serde_json::from_slice(&bytes) {
+                Ok(all) => all,
+                Err(error) => {
+                    let damaged = path.with_extension("json.damaged");
+                    eprintln!(
+                        "The account list is damaged and was kept as {}: {error}",
+                        damaged.display()
+                    );
+                    fs::rename(&path, damaged)?;
+                    Vec::new()
+                }
+            },
             Err(error) if error.kind() == ErrorKind::NotFound => Vec::new(),
             Err(error) => return Err(error.into()),
         };
@@ -123,14 +134,7 @@ impl Records {
     }
 
     fn save(&self) -> Result<()> {
-        let folder = self
-            .path
-            .parent()
-            .context("The account list has no folder")?;
-        fs::create_dir_all(folder)?;
-        let temporary = self.path.with_extension("json.new");
-        fs::write(&temporary, serde_json::to_vec_pretty(&self.all)?)?;
-        fs::rename(&temporary, &self.path)?;
+        luft_atomic::replace(&self.path, &serde_json::to_vec_pretty(&self.all)?)?;
         Ok(())
     }
 }

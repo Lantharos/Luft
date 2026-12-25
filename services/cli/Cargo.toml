@@ -18,6 +18,7 @@ clap_complete.workspace = true
 dirs.workspace = true
 gio.workspace = true
 glib.workspace = true
+luft-atomic.workspace = true
 luft-crash-report.workspace = true
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true

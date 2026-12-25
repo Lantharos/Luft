@@ -1,0 +1,11 @@
+[package]
+name = "luft-atomic"
+version = "0.1.0"
+description = "Replaces files in one go, so a crash or a power cut leaves the old contents or the new ones"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

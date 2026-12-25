@@ -383,8 +383,8 @@ dependencies = [
  "aya",
  "futures-util",
  "inotify",
+ "luft-dbus",
  "luft-policy",
- "tempfile",
  "tokio",
 ]
 
@@ -2003,7 +2003,6 @@ dependencies = [
  "luft-dbus-macros",
  "luft-identity",
  "serde_json",
- "tempfile",
  "tokio",
  "zbus 6.7.0",
 ]
@@ -5817,6 +5816,7 @@ dependencies = [
 name = "kestrel-wrapper"
 version = "0.1.0"
 dependencies = [
+ "luft-dbus",
  "rustix",
  "tokio",
  "zbus 6.7.0",
@@ -6275,6 +6275,7 @@ name = "locksmith"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "luft-dbus",
  "luft-policy",
  "serde_json",
  "sha2",
@@ -6390,6 +6391,7 @@ dependencies = [
  "inotify",
  "libc",
  "luft-accounts",
+ "luft-atomic",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",
@@ -6419,6 +6421,7 @@ dependencies = [
  "image",
  "inotify",
  "libc",
+ "luft-atomic",
  "luft-dbus",
  "luft-i18n",
  "luft-identity",
@@ -6436,6 +6439,10 @@ dependencies = [
  "zbus 6.7.0",
  "zip",
 ]
+
+[[package]]
+name = "luft-atomic"
+version = "0.1.0"
 
 [[package]]
 name = "luft-calendar"
@@ -6486,6 +6493,7 @@ dependencies = [
  "dirs",
  "gio",
  "glib",
+ "luft-atomic",
  "luft-crash-report",
  "luft-dbus",
  "luft-dbus-macros",
@@ -6521,6 +6529,7 @@ dependencies = [
  "dirs",
  "futures-util",
  "getrandom 0.4.4",
+ "luft-atomic",
  "luft-crash-report",
  "luft-dbus",
  "luft-dbus-macros",
@@ -6751,6 +6760,7 @@ dependencies = [
  "getrandom 0.4.4",
  "hkdf",
  "libc",
+ "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",
  "luft-keyring-vault",
@@ -6771,6 +6781,7 @@ version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
  "libc",
+ "luft-dbus",
  "luft-identity",
  "luft-keyring-wire",
  "luft-shelter",
@@ -6793,6 +6804,7 @@ dependencies = [
  "getrandom 0.4.4",
  "hkdf",
  "luft-keyring-wire",
+ "rayon",
  "rustix",
  "serde",
  "sha2",
@@ -7013,6 +7025,7 @@ version = "0.1.0"
 dependencies = [
  "cc",
  "libloading 0.9.1",
+ "luft-dbus",
  "serde",
  "serde_json",
  "zeroize",
@@ -7273,7 +7286,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "tempfile",
  "x509-cert",
 ]
 
@@ -7298,6 +7310,7 @@ name = "luft-sleep"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "luft-dbus",
  "rustix",
  "tempfile",
 ]
@@ -7387,6 +7400,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "libc",
+ "luft-dbus",
  "rustix",
  "tempfile",
 ]
@@ -7404,6 +7418,7 @@ dependencies = [
  "gstreamer-video",
  "image",
  "lofty",
+ "luft-dbus",
  "luft-software",
  "memmap2",
  "resvg 0.51.0",

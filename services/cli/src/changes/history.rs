@@ -119,16 +119,10 @@ pub fn load() -> Outcome<Vec<Entry>> {
 }
 
 pub fn save(entries: &[Entry]) -> Outcome {
-    let path = path()?;
-    if let Some(folder) = path.parent() {
-        std::fs::create_dir_all(folder)?;
-    }
     let kept = &entries[entries.len().saturating_sub(KEPT)..];
     let text =
         serde_json::to_string_pretty(kept).map_err(|error| Failure::failed(error.to_string()))?;
-    let partial = path.with_extension("json.partial");
-    std::fs::write(&partial, text)?;
-    std::fs::rename(partial, path)?;
+    luft_atomic::replace(&path()?, text.as_bytes())?;
     Ok(())
 }
 

@@ -3,7 +3,7 @@ set -euo pipefail
 
 package="$1"
 repository="$2"
-patches="$(cd "$(dirname "$0")/$package" && pwd)"
+patches="$(cd "$(dirname "$0")/$package/patches" && pwd)"
 source="$(mktemp -d)"
 trap 'rm -rf "$source"' EXIT
 

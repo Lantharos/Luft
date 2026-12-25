@@ -85,6 +85,7 @@ jobs:
       stable-released: ${{ steps.version.outputs.stable-released }}
       base: ${{ steps.parts.outputs.base }}
       store: ${{ steps.parts.outputs.store }}
+      upstream: ${{ steps.parts.outputs.upstream }}
       parts: ${{ steps.parts.outputs.parts }}
       signed: ${{ steps.parts.outputs.signed }}
       system-apps: ${{ steps.parts.outputs.system-apps }}
@@ -118,9 +119,11 @@ jobs:
           skopeo copy --retry-times 3 --digestfile "$RUNNER_TEMP/base" "docker://$fedora" "docker://$CACHE:fedora-bootc-${fedora#*@sha256:}"
           base="$CACHE@$(<"$RUNNER_TEMP/base")"
           store="$(os/image/build.sh store)"
+          upstream="$(LUFT_BASE="$base" os/image/build.sh upstream)"
           {
             echo "LUFT_BASE=$base"
             echo "LUFT_STORE=$store"
+            echo "LUFT_UPSTREAM=$upstream"
           } >> "$GITHUB_ENV"
           last="$(git tag --list "v$MAJOR.*" | sed -nE "s/^v$MAJOR\.([0-9]+)$/\1/p" | sort -n | tail -n 1)"
           target="$MAJOR.$(( ${last:--1} + 1 ))"
@@ -159,6 +162,7 @@ jobs:
           {
             echo "base=$LUFT_BASE"
             echo "store=$LUFT_STORE"
+            echo "upstream=$LUFT_UPSTREAM"
             echo "parts=$(jq -c '[.[] | select(.signing == "unsigned" and .name != "store" and (.name | startswith("app-") | not)) | .name]' <<<"$missing")"
             echo "signed=$(jq -c '[.[] | select(.signing == "signed") | .name]' <<<"$missing")"
             echo "system-apps=$shards"
@@ -384,6 +388,7 @@ jobs:
       releases: ${{ steps.releases.outputs.releases }}
     env:
       LUFT_BASE: ${{ needs.plan.outputs.base }}
+      LUFT_UPSTREAM: ${{ needs.plan.outputs.upstream }}
       LUFT_SECUREBOOT_CERT: os/image/keys/luft-secureboot.crt
       LUFT_SECUREBOOT_NEXT_CERT: os/image/keys/luft-secureboot-next.crt
     steps:
@@ -431,6 +436,7 @@ jobs:
     env:
       LUFT_BASE: ${{ needs.plan.outputs.base }}
       LUFT_STORE: ${{ needs.plan.outputs.store }}
+      LUFT_UPSTREAM: ${{ needs.plan.outputs.upstream }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -529,6 +535,7 @@ jobs:
     env:
       LUFT_BASE: ${{ needs.plan.outputs.base }}
       LUFT_STORE: ${{ needs.store-part.outputs.store }}
+      LUFT_UPSTREAM: ${{ needs.plan.outputs.upstream }}
       STORE_RELEASES: ${{ needs.store-part.outputs.releases }}
       VERSION: ${{ needs.plan.outputs.version }}
       RELEASE_NOTES: ${{ needs.plan.outputs.notes }}

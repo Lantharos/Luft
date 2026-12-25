@@ -31,6 +31,7 @@ Usage: os/image/build.sh [luft] [luft-nvidia] [PODMAN BUILD OPTIONS...]
        os/image/build.sh base
        os/image/build.sh cef
        os/image/build.sh store
+       os/image/build.sh upstream
 
 Builds the Luft images with Podman and seals them as localhost/luft:$FEDORA and
 localhost/luft:$FEDORA-nvidia, with localhost/luft-system:$FEDORA(-nvidia) as the systems
@@ -64,7 +65,8 @@ digest). cef prints the CEF build the web runtime ships, pinned with its checksu
 os/image/parts/cef.lock, which the CEF workflow moves to the newest one Sabine would install. store
 prints the newest schelf.store release that's out, on any channel, of each app in
 os/image/parts/store/apps.toml as ID=VERSION=PART (LUFT_STORE, or empty for none);
-those apps ship from the store instead of being built into the image.
+those apps ship from the store instead of being built into the image. upstream
+prints the newest versions Fedora has of the packages Luft rebuilds as NAME=VERSION (LUFT_UPSTREAM).
 
 The image says Luft is still early when os/versions.env sets EARLY=1, and that a
 stable version is out when LUFT_STABLE_RELEASED=1, which the nightly sets once
@@ -180,11 +182,13 @@ base_version() {
   podman run --rm --network none "$base" rpm -q --qf '%{VERSION}-%{RELEASE}' "$1"
 }
 
-resolve_rebuilds() {
-  [[ " $* " == *" upstream "* || " $* " == *" rclone "* ]] || return 0
+resolve_upstream() {
+  if [[ -n "${LUFT_UPSTREAM:-}" ]]; then
+    echo "$LUFT_UPSTREAM"
+    return
+  fi
   pull_base
-  local name version ibus="" portal="" virgl="" qemu=""
-  rclone=""
+  local name version ibus="" portal="" virgl="" qemu="" rclone=""
   while IFS='=' read -r name version; do
     case "$name" in
       ibus) ibus="$version" ;;
@@ -199,7 +203,12 @@ resolve_rebuilds() {
     echo "Failed to resolve upstream versions (ibus=$ibus portal=$portal virgl=$virgl qemu=$qemu rclone=$rclone)" >&2
     return 1
   }
-  upstream="IBUS=$ibus PORTAL=$portal VIRGL=$virgl QEMU=$qemu"
+  echo "IBUS=$ibus PORTAL=$portal VIRGL=$virgl QEMU=$qemu RCLONE=$rclone"
+}
+
+resolve_rebuilds() {
+  [[ " $* " == *" upstream "* || " $* " == *" rclone "* ]] || return 0
+  upstream="$(resolve_upstream)"
 }
 
 bootc_version() {
@@ -213,8 +222,8 @@ app_folder() {
 part_target() {
   case "$1" in
     app-*) echo "app APP=${1#app-}" ;;
-    upstream) echo "upstream BOOTC=$(bootc_version) $upstream" ;;
-    rclone) echo "rclone RCLONE=$rclone" ;;
+    upstream) echo "upstream BOOTC=$(bootc_version) ${upstream% RCLONE=*}" ;;
+    rclone) echo "rclone RCLONE=${upstream##*RCLONE=}" ;;
     runtime) echo "runtime CEF=$cef" ;;
     store) echo "store STORE=$(store_versions)" ;;
     assets) echo "assets MDS=$fido_metadata" ;;
@@ -598,6 +607,7 @@ case "${1:-luft}" in
   base) resolve_base ;;
   cef) resolve_cef ;;
   store) resolve_store ;;
+  upstream) base="$(resolve_base)"; resolve_upstream ;;
   plan) base="$(resolve_base)"; cef="$(resolve_cef)"; store="$(resolve_store)"; fido_metadata="$(resolve_fido_metadata)"; snapshot_tree; plan "${@:2}" ;;
   builder)
     shift

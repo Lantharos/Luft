@@ -71,15 +71,23 @@ impl Resolver for InternetOnly {
     }
 }
 
-fn agent() -> ureq::Agent {
+/// An agent that reaches nothing on this computer or its network, checked on
+/// the address really used, also after a redirect.
+pub fn internet_only(config: Config) -> ureq::Agent {
     ureq::Agent::with_parts(
+        config,
+        DefaultConnector::default(),
+        InternetOnly(DefaultResolver::default()),
+    )
+}
+
+fn agent() -> ureq::Agent {
+    internet_only(
         ureq::Agent::config_builder()
             .timeout_global(Some(TIMEOUT))
             .user_agent(USER_AGENT)
             .tls_config(luft_tls::ureq(luft_tls::Peer::Anyone))
             .build(),
-        DefaultConnector::default(),
-        InternetOnly(DefaultResolver::default()),
     )
 }
 

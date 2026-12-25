@@ -1,4 +1,3 @@
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, ToSocketAddrs};
 use std::path::Path;
 
 use luft_app::{block_on, portal};
@@ -11,6 +10,7 @@ use crate::l10n::L10N;
 use crate::mail::compose::{self, Built, Composition, Draft, Sender};
 use crate::mail::envelope::Address;
 use crate::mail::files::{self, File};
+use crate::mail::images;
 use crate::mail::render;
 use crate::mail::reopen::{self, Reopened};
 use crate::protocols::net;
@@ -101,54 +101,10 @@ fn check_attachments(state: &MailmanState, draft: &Draft) -> Result<(), String> 
     Ok(())
 }
 
-fn public_ipv4(ip: Ipv4Addr) -> bool {
-    let octets = ip.octets();
-    !(ip.is_private()
-        || ip.is_loopback()
-        || ip.is_link_local()
-        || ip.is_broadcast()
-        || ip.is_documentation()
-        || ip.is_unspecified()
-        || ip.is_multicast()
-        || (octets[0] == 100 && (octets[1] & 0b1100_0000) == 64)
-        || (octets[0] == 192 && octets[1] == 0 && octets[2] == 0)
-        || (octets[0] == 198 && (octets[1] == 18 || octets[1] == 19))
-        || octets[0] >= 240)
-}
-
-fn public_ipv6(ip: Ipv6Addr) -> bool {
-    if let Some(v4) = ip.to_ipv4_mapped() {
-        return public_ipv4(v4);
-    }
-    let segments = ip.segments();
-    !(ip.is_loopback()
-        || ip.is_unspecified()
-        || ip.is_multicast()
-        || (segments[0] & 0xfe00) == 0xfc00
-        || (segments[0] & 0xffc0) == 0xfe80
-        || (segments[0] == 0x2001 && segments[1] == 0x0db8))
-}
-
-fn check_public_https(raw: &str) -> Result<url::Url, String> {
+fn check_https(raw: &str) -> Result<url::Url, String> {
     let parsed = url::Url::parse(raw).map_err(|error| error.to_string())?;
     if parsed.scheme() != "https" || !parsed.username().is_empty() || parsed.password().is_some() {
         return Err("One-click unsubscribe requires an HTTPS address.".into());
-    }
-    let host = parsed
-        .host_str()
-        .ok_or_else(|| "The unsubscribe address has no host.".to_owned())?;
-    let port = parsed.port_or_known_default().unwrap_or(443);
-    let addrs: Vec<_> = (host, port)
-        .to_socket_addrs()
-        .map_err(|error| error.to_string())?
-        .collect();
-    if addrs.is_empty()
-        || !addrs.iter().all(|addr| match addr.ip() {
-            IpAddr::V4(v4) => public_ipv4(v4),
-            IpAddr::V6(v6) => public_ipv6(v6),
-        })
-    {
-        return Err("The unsubscribe address points to a local or private network.".into());
     }
     Ok(parsed)
 }
@@ -335,8 +291,8 @@ pub fn unsubscribe(
         .unsubscribe
         .ok_or_else(|| t!(L10N, "mailman-error-no-unsubscribe"))?;
     if let (true, Some(url)) = (unsubscribe.one_click, &unsubscribe.http) {
-        let verified = check_public_https(url)?;
-        net::http()
+        let verified = check_https(url)?;
+        images::internet_only(net::https_only())
             .post(verified.as_str())
             .content_type("application/x-www-form-urlencoded")
             .send("List-Unsubscribe=One-Click")

@@ -10,6 +10,7 @@ use rustls_platform_verifier::BuilderVerifierExt;
 use serde::{Deserialize, Serialize};
 use socket2::{SockRef, TcpKeepalive};
 use specta::Type;
+use ureq::config::Config;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const HTTP_TIMEOUT: Duration = Duration::from_secs(30);
@@ -45,6 +46,15 @@ pub fn http() -> &'static ureq::Agent {
             .build()
             .into()
     })
+}
+
+/// A request to an address a message gave, which may not leave HTTPS.
+pub fn https_only() -> Config {
+    ureq::Agent::config_builder()
+        .timeout_global(Some(HTTP_TIMEOUT))
+        .https_only(true)
+        .tls_config(luft_tls::ureq(Peer::Anyone))
+        .build()
 }
 
 pub fn tls() -> Arc<ClientConfig> {

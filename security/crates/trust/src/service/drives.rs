@@ -179,14 +179,19 @@ fn drive_id(id: &str) -> Result<(), Error> {
     }
 }
 
+fn ready() -> Vec<Record> {
+    if let Err(error) = drives::restore() {
+        eprintln!("Couldn't get back to the drives this computer looks after: {error:#}");
+    }
+    drives::ready()
+}
+
 pub async fn continue_work(connection: &Connection) -> zbus::Result<()> {
     let drives: InterfaceRef<Drives> = connection.object_server().interface(PATH).await?;
-    for record in tokio::task::spawn_blocking(drives::ready)
-        .await
-        .unwrap_or_default()
-    {
+    for record in tokio::task::spawn_blocking(ready).await.unwrap_or_default() {
         start_worker(drives.clone(), record);
     }
+    announce(&drives).await;
     Ok(())
 }
 
@@ -477,13 +482,6 @@ impl Drives {
             return Err(Error::not_authorized());
         }
         let _activity = self.idle.hold();
-        let drives: InterfaceRef<Drives> = connection.object_server().interface(PATH).await?;
-        for record in tokio::task::spawn_blocking(drives::ready)
-            .await
-            .unwrap_or_default()
-        {
-            start_worker(drives.clone(), record);
-        }
-        Ok(())
+        Ok(continue_work(connection).await?)
     }
 }

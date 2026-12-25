@@ -9,7 +9,6 @@ Conflicts=shutdown.target
 [Service]
 Type=oneshot
 ExecStart=@libexecdir@/luft-swap prepare
-RemainAfterExit=yes
 Restart=on-failure
 RestartMode=direct
 RestartSec=5

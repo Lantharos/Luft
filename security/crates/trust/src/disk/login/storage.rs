@@ -1,5 +1,5 @@
 use std::ffi::CStr;
-use std::fs::{self, DirBuilder, Permissions};
+use std::fs::{self, DirBuilder, Metadata, Permissions};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt, chown};
 use std::path::{Path, PathBuf};
 
@@ -9,12 +9,16 @@ use rustix::fs::{AtFlags, CWD, StatxAttributes, StatxFlags, statx};
 use rustix::mount::mount_bind;
 
 use super::home;
+use crate::drives;
+use crate::system::host::blocks;
 use crate::system::host::command::Tool;
 
 const STATE: &str = "/var/lib/luft/system-packages";
 const CACHE: &str = "/var/cache/luft/system-packages";
 
 const REPORTS: &str = "/var/lib/crashd";
+const TEMPORARY: &str = "/var/tmp";
+const SERVICE_TEMPORARY: &str = "systemd-private-";
 
 struct Mount {
     target: &'static str,
@@ -90,6 +94,10 @@ fn source(target: &str) -> std::path::PathBuf {
         .join(&target[1..])
 }
 
+fn same(a: &Metadata, b: &Metadata) -> bool {
+    a.dev() == b.dev() && a.ino() == b.ino()
+}
+
 fn attached(target: &str) -> Result<bool> {
     let stat = statx(
         CWD,
@@ -105,13 +113,19 @@ fn attached(target: &str) -> Result<bool> {
     if !stat.stx_attributes.contains(StatxAttributes::MOUNT_ROOT) {
         return Ok(false);
     }
-    let src = source(target).metadata()?;
-    let dst = fs::symlink_metadata(target)?;
     ensure!(
-        src.dev() == dst.dev() && src.ino() == dst.ino(),
+        same(&source(target).metadata()?, &fs::symlink_metadata(target)?),
         "Unexpected mount at {target}"
     );
     Ok(true)
+}
+
+pub(crate) fn stored(target: &str) -> bool {
+    !super::installed() || blocks::mount_at(target).is_some()
+}
+
+pub(crate) fn host_secret() -> Option<PathBuf> {
+    super::installed().then(|| source("/var/lib/systemd/credential.secret"))
 }
 
 fn check_empty(path: &Path, spec: &Mount) -> Result<()> {
@@ -176,14 +190,39 @@ fn attach(spec: &Mount, mounted: &mut Vec<&'static str>, labels: &mut Vec<PathBu
     prepare_children(spec, newly_mounted, labels)
 }
 
-fn attach_all(private: &[Mount], diagnostics: &[Mount]) -> Result<()> {
+fn temporary(path: &Path) -> Result<()> {
+    DirBuilder::new().mode(0o700).recursive(true).create(path)?;
+    fs::set_permissions(path, Permissions::from_mode(0o1777))?;
+    Ok(())
+}
+
+fn attach_temporary() -> Result<()> {
+    let backing = source(TEMPORARY);
+    temporary(&backing)?;
+    if same(&backing.metadata()?, &fs::symlink_metadata(TEMPORARY)?) {
+        return Ok(());
+    }
+    for entry in fs::read_dir(TEMPORARY)? {
+        let name = entry?.file_name();
+        if name
+            .to_str()
+            .is_some_and(|name| name.starts_with(SERVICE_TEMPORARY))
+        {
+            temporary(&backing.join(&name).join("tmp"))?;
+        }
+    }
+    mount_bind(&backing, TEMPORARY)?;
+    super::relabel(&[PathBuf::from(TEMPORARY)])
+}
+
+fn attach_all(private: &[Mount], optional: &[Mount]) -> Result<()> {
     let mut mounted = Vec::new();
     let mut labels = Vec::new();
     let result = private
         .iter()
         .try_for_each(|spec| attach(spec, &mut mounted, &mut labels))
         .and_then(|()| {
-            for spec in diagnostics {
+            for spec in optional {
                 if let Err(error) = attach(spec, &mut mounted, &mut labels) {
                     eprintln!("Could not keep {} encrypted: {error:#}", spec.target);
                 }
@@ -237,7 +276,9 @@ const PRIVATE: &[Mount] = &[
     dir("/etc/NetworkManager/system-connections", 0o700),
 ];
 
-const DIAGNOSTICS: &[Mount] = &[
+const OPTIONAL: &[Mount] = &[
+    dir("/var/swap", 0o700),
+    dir(drives::FOLDER, 0o700),
     dir("/var/log/journal", 0o755),
     dir("/var/lib/systemd/coredump", 0o755),
     dir(REPORTS, 0o700),
@@ -255,36 +296,27 @@ fn systemd() -> bool {
 }
 
 pub(super) fn attach_storage() -> Result<()> {
-    let diagnostics = if systemd() { DIAGNOSTICS } else { &[] };
-    attach_all(PRIVATE, diagnostics)
+    let optional = if systemd() { OPTIONAL } else { &[] };
+    attach_all(PRIVATE, optional)?;
+    if systemd()
+        && let Err(error) = attach_temporary()
+    {
+        eprintln!("Temporary files stay in memory: {error:#}");
+    }
+    Ok(())
 }
 
 fn start(arguments: &[&str]) {
-    if let Err(error) = Tool::new("systemctl").args(arguments).status() {
+    if let Err(error) = Tool::new("systemctl").arg("start").args(arguments).status() {
         eprintln!("Something didn't start after sign-in: {error:#}");
     }
 }
 
 pub(super) fn activate() {
     if systemd() {
-        let mut units = vec![
-            "start",
-            "--no-block",
-            "NetworkManager.service",
-            "trustd-diagnostics.service",
-            "systemd-journal-flush.service",
-            "crashd.socket",
-            "trustd-accounts.service",
-            "trustd-space.service",
-        ];
-        for optional in ["bluetooth.service", "cups.socket"] {
-            if Path::new("/usr/lib/systemd/system").join(optional).exists() {
-                units.push(optional);
-            }
-        }
-        start(&units);
+        start(&["--no-block", "trustd-storage.target"]);
     }
     if Path::new(STATE).join("packages").exists() {
-        start(&["start", "luft-system-packages-unlock.service"]);
+        start(&["luft-system-packages-unlock.service"]);
     }
 }

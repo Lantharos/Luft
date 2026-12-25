@@ -69,9 +69,11 @@ fn relabel(paths: &[PathBuf]) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn installed() -> bool {
+pub(crate) fn installed() -> bool {
     Path::new(MARKER).exists()
 }
+
+pub(crate) use storage::{host_secret, stored};
 
 pub(super) fn device() -> Result<PathBuf> {
     let system = blocks::mount_at("/sysroot").context("Missing system volume")?;

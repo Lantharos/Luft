@@ -9,7 +9,7 @@ Apps and scripts can open Settings and Keyboards at a specific page with a link,
 
 | Link | Opens |
 | --- | --- |
-| `luft-settings:<page>` | A page: `network`, `bluetooth`, `display`, `sound`, `power`, `input`, `desktop`, `notifications`, `extensions`, `accessibility`, `apps`, `privacy`, `security`, `accounts`, `language`, `system` |
+| `luft-settings:<page>` | A page: `network`, `bluetooth`, `post`, `display`, `sound`, `power`, `input`, `pen`, `printers`, `windows`, `extensions`, `accessibility`, `privacy`, `security`, `apps`, `accounts`, `language`, `system` |
 | `luft-settings:appearance` | Appearance |
 | `luft-settings:network/wifi` | Wi-Fi |
 | `luft-settings:network/ethernet` | Ethernet |
@@ -33,8 +33,10 @@ Apps and scripts can open Settings and Keyboards at a specific page with a link,
 | `luft-settings:appearance/lock` | Lock screen |
 | `luft-settings:appearance/fonts` | All fonts |
 | `luft-settings:appearance/cursors` | Get cursors |
+| `luft-settings:privacy/sharing` | Screen sharing |
 | `luft-settings:security/encryption` | Device encryption |
 | `luft-settings:security/keyring` | Passwords and keys |
+| `luft-settings:security/remote-login` | Remote login |
 | `luft-settings:accounts/login` | The login screen |
 | `luft-settings:accounts/add` | Adding an account |
 | `luft-settings:system/update-settings` | Update settings |

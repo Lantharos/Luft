@@ -1,26 +1,31 @@
-//! Where the system image installs Luft's own programs: Kestrel, its
-//! helpers and its Mutter, Luft's services and daemons, and its apps.
+//! Where the system image installs Luft's own programs: Kestrel and its
+//! helpers, the parts of Roof, Luft's services and daemons, and its apps.
 
 use std::path::Path;
 
 const APPS: &str = "/usr/lib/sabine/com.lantharos.";
+const ROOF: &str = "/usr/libexec/roof";
 const PROGRAM_FOLDERS: [&str; 2] = ["/usr/bin", "/usr/libexec"];
-const PREFIXES: [&str; 3] = ["kestrel", "luft-", "mutter-"];
-const NAMED: [&str; 17] = [
+const PREFIXES: [&str; 2] = ["kestrel", "luft-"];
+const NAMED: [&str; 21] = [
+    "appguard",
     "changes",
     "crashd",
     "files",
     "installer",
+    "locksmith",
     "luft",
     "neighbor",
     "packager",
-    "tandem",
     "portguard",
+    "portguard-early",
     "printers",
     "remoted",
+    "schelf",
     "shield",
     "sushictl",
     "sushid",
+    "tandem",
     "trustctl",
     "trustd",
     "updater",
@@ -33,6 +38,9 @@ pub fn is_luft_location(path: &Path) -> bool {
     let (Some(folder), Some(name)) = (path.parent(), path.file_name()) else {
         return false;
     };
+    if folder == Path::new(ROOF) {
+        return true;
+    }
     let name = name.to_string_lossy();
     PROGRAM_FOLDERS
         .iter()

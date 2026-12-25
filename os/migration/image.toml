@@ -6,3 +6,8 @@ sources = ["os/image/files/etc/containers/policy.json", "desktop/data/fonts/Open
 
 [files]
 "/usr/lib/systemd/system/" = ["luft-migration.socket", "luft-migration@.service"]
+"/usr/lib/systemd/user/" = ["settings/luft-nightly-settings.service"]
+"/usr/libexec/" = [{ from = "settings/luft-nightly-settings", mode = "755" }]
+
+[enable]
+user = ["luft-nightly-settings.service"]

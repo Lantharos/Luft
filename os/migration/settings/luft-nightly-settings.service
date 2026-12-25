@@ -1,0 +1,23 @@
+[Unit]
+Description=Bring over the desktop settings made on nightly 60
+ConditionPathExists=!%S/luft/nightly-settings
+Before=luft-session-manager.service kestrel.service
+
+[Service]
+Slice=session.slice
+Type=oneshot
+ExecStart=/usr/libexec/luft-nightly-settings
+StateDirectory=luft
+TimeoutStartSec=20
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=luft-session.target

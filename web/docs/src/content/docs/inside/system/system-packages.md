@@ -42,7 +42,7 @@ When someone opens a package's page in Schelf, or `schelf install` asks to confi
 
 ### Going on from the last build
 
-The running system's build root, what installing its packages changed over the system, is kept in `/var/cache/luft/system-packages/kept`. A change for the same version that only adds packages mounts it as a layer under a new writable one and installs only the new packages into it, checked as in step 4: dnf resolves against the packages already there, and the list, the checks for administrators and the build cover the whole set, as they would building from nothing. Each such change adds a layer. Once a change is done, the kept files use the blocks of the stored objects with the same content, so they take no space of their own.
+The running system's build root, what installing its packages changed over the system, is kept in `/var/cache/luft/system-packages/kept`. A change for the same version that only adds packages mounts it as a layer under a new writable one and installs only the new packages into it, checked as in step 4: dnf resolves against the packages already there, and the list, the checks for administrators and the build cover the whole set, as they would building from nothing. Each such change adds a layer. Once a change is done, the kept files use the blocks of the stored objects with the same content, so little of the root but its package database takes up space of its own.
 
 Files of users and groups the packages made get the IDs these have on the computer before the root is kept, with their special modes and file capabilities. Going on from it, those accounts are there already, and the sysusers.d file has them together with what the new packages add.
 

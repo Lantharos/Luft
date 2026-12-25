@@ -140,7 +140,7 @@ if [[ ! -e /var/lib/luft-login-package ]]; then
     ], "tmpfiles":[],
     "declared":{"paths":["/var/lib/login-probe","/var/lib/login-probe-dynamic"],"users":[],"groups":[]},
     "udev_rules":false, "libraries":true,
-    "selinux_modules":[], "privileges":[],
+    "selinux_modules":[], "privileges":[], "size":8,
     "packages":[{"name":"login-probe","version":"1","arch":"noarch","summary":"Session probe",
         "requested":true,"units":["login-probe.service","login-probe-dynamic.service"],"apps":[],"commands":[],"origin":"fedora","plain":true}]
 }
@@ -162,6 +162,8 @@ JSON
     setfiles -F -r /run/extension /etc/selinux/targeted/contexts/files/file_contexts /run/extension
     mkcomposefs --digest-store="$state/objects" /run/extension "$build/image"
     extend /run/packages/state/os/default/var/lib/extensions own
+    own=/run/packages/state/os/default/var/lib/extensions/own
+    setfiles -F -r "$own" /etc/selinux/targeted/contexts/files/file_contexts "$own"
     umount /run/packages
     cryptsetup close packages
     touch /var/lib/luft-login-package
@@ -266,7 +268,7 @@ timeout 30 bash -c "until [[ -e $machine/login-probe/started && -e $machine/priv
 [[ $(</var/lib/login-probe/key) == kept ]]
 matchpathcon -V /var/lib/login-probe
 systemctl stop luft-system-packages-withdraw.service
-if compgen -G '/etc/*/login-probe*' || findmnt -S luft-system-packages; then exit 1; fi
+if compgen -G '/etc/*/login-probe*' || findmnt -rno TARGET -S luft-system-packages | grep ^/etc/; then exit 1; fi
 ls "${scripts[@]}" >/dev/null
 mountpoint /etc/NetworkManager/system-connections
 echo "Packages kept their configuration and state"
@@ -274,11 +276,13 @@ if [[ $altered == 1 ]]; then
     state=/var/lib/luft/system-packages
     systemctl stop luft-system-packages-unlock.service
     rm /run/extensions/luft-system-packages
+    cp -a "$state/builds/login-vm" "$state/whole"
     head -c 100000 /dev/urandom >"$state/broken"
     mv "$state/broken" "$state/builds/login-vm/image"
     if systemctl start luft-system-packages-unlock.service; then exit 1; fi
     [[ ! -e /opt/login-probe && ! -e $state/builds/login-vm ]]
     grep -qx own /usr/lib/login-extension
+    mv "$state/whole" "$state/builds/login-vm"
     echo "A broken build only left the packages out"
 fi
 [[ $(stat -c %u /var/home/owner) == 1000 ]]

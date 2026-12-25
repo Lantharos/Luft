@@ -152,7 +152,8 @@ impl Desk {
 }
 
 fn at(wall: &str) -> i64 {
-    let read = time::read(wall, Some("Europe/Zagreb")).unwrap();
+    let clock = time::Clock::Known(time::zone("Europe/Zagreb"));
+    let read = time::read(wall, &clock).unwrap();
     read.at.timestamp_millis()
 }
 

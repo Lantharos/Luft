@@ -1,16 +1,19 @@
+use std::sync::Arc;
+
 use chrono::{DateTime, NaiveDateTime, Utc};
 use rrule::Tz;
 
-use super::{Property, WALL, at_wall, local_date, local_zone, zone};
+use super::{Clock, OwnZone, Property, WALL, local_date, local_zone, zone};
 
 /// How a file writes an event's times: as whole days, in UTC, by whatever
-/// clock is on the wall, or by the clock of one zone.
+/// clock is on the wall, by the clock of one zone, or of one the file defines.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Frame {
     Days,
     Utc,
     Floating,
     Zone(String),
+    Own(String, Arc<OwnZone>),
 }
 
 impl Frame {
@@ -21,9 +24,11 @@ impl Frame {
         } else if value.ends_with(['Z', 'z']) {
             Frame::Utc
         } else {
-            property
-                .param("TZID")
-                .map_or(Frame::Floating, |tzid| Frame::Zone(tzid.to_owned()))
+            match (property.param("TZID"), &property.own_zone) {
+                (Some(tzid), Some(own)) => Frame::Own(tzid.to_owned(), own.clone()),
+                (Some(tzid), None) => Frame::Zone(tzid.to_owned()),
+                (None, _) => Frame::Floating,
+            }
         }
     }
 
@@ -32,27 +37,30 @@ impl Frame {
         local_zone().map_or(Frame::Utc, Frame::Zone)
     }
 
-    pub fn zone(&self) -> Tz {
+    pub fn clock(&self) -> Clock {
         match self {
-            Frame::Days | Frame::Floating => Tz::LOCAL,
-            Frame::Utc => Tz::UTC,
-            Frame::Zone(tzid) => zone(tzid),
+            Frame::Days | Frame::Floating => Clock::Known(Tz::LOCAL),
+            Frame::Utc => Clock::Known(Tz::UTC),
+            Frame::Zone(tzid) => Clock::Known(zone(tzid)),
+            Frame::Own(_, own) => Clock::Own(own.clone()),
         }
     }
 
     pub fn wall(&self, at: DateTime<Tz>) -> NaiveDateTime {
-        at.with_timezone(&self.zone()).naive_local()
+        self.clock().wall(at)
     }
 
     pub fn at(&self, wall: NaiveDateTime) -> DateTime<Tz> {
-        at_wall(self.zone(), wall)
+        self.clock().at(wall)
     }
 
     pub fn value(&self, at: DateTime<Tz>) -> String {
         match self {
             Frame::Days => local_date(at).format("%Y%m%d").to_string(),
             Frame::Utc => at.with_timezone(&Utc).format("%Y%m%dT%H%M%SZ").to_string(),
-            Frame::Floating | Frame::Zone(_) => self.wall(at).format(WALL).to_string(),
+            Frame::Floating | Frame::Zone(_) | Frame::Own(..) => {
+                self.wall(at).format(WALL).to_string()
+            }
         }
     }
 
@@ -63,6 +71,10 @@ impl Frame {
         match self {
             Frame::Days => property.with("VALUE", "DATE"),
             Frame::Zone(tzid) => property.with("TZID", tzid),
+            Frame::Own(tzid, own) => Property {
+                own_zone: Some(own.clone()),
+                ..property.with("TZID", tzid)
+            },
             Frame::Utc | Frame::Floating => property,
         }
     }

@@ -8,7 +8,7 @@ use super::alarm::{alerts, reminder};
 use super::component::Component;
 use super::join::join_url;
 use super::rule::Rule;
-use super::time::{self, Frame, When, local_date};
+use super::time::{self, Clock, Frame, When, local_date};
 
 const MOST_OCCURRENCES: u16 = 5000;
 
@@ -121,17 +121,17 @@ pub fn repeat_of(master: &Component, first: NaiveDate) -> Repeat {
 }
 
 /// `UNTIL` in UTC, as the recurrence library wants it whatever zone `DTSTART` has.
-fn rule_in_utc(rule: &str, start: &When, zone: Option<&str>) -> String {
+fn rule_in_utc(rule: &str, start: &When, clock: &Clock) -> String {
     rule.split(';')
         .map(|part| match part.split_once('=') {
             Some((key, value)) if key.eq_ignore_ascii_case("UNTIL") => {
-                let until = time::read(value, zone).map(|until| {
+                let until = time::read(value, clock).map(|until| {
                     if until.all_day || start.all_day {
                         time::midnight(
                             until.at.with_timezone(&Tz::LOCAL).date_naive() + Days::new(1),
                         ) - Duration::seconds(1)
                     } else {
-                        until.at
+                        clock.counted(until.at)
                     }
                 });
                 match until {
@@ -149,16 +149,16 @@ fn rule_in_utc(rule: &str, start: &When, zone: Option<&str>) -> String {
         .join(";")
 }
 
-/// The instants an event's repeat rules give, without its exceptions, or none
-/// when one of them can't be read.
-pub fn rule_set(master: &Component, start: &When) -> Option<RRuleSet> {
-    let zone = master.get("DTSTART").and_then(|start| start.param("TZID"));
-    let mut set = RRuleSet::new(start.at);
+/// The times an event's repeat rules give as `clock` counts them, without its
+/// exceptions, or none when one of them can't be read.
+pub fn rule_set(master: &Component, start: &When, clock: &Clock) -> Option<RRuleSet> {
+    let first = clock.counted(start.at);
+    let mut set = RRuleSet::new(first);
     for rule in master.all("RRULE") {
-        let parsed = rule_in_utc(&rule.value, start, zone)
+        let parsed = rule_in_utc(&rule.value, start, clock)
             .parse::<RRule<Unvalidated>>()
             .ok()?;
-        set = set.rrule(parsed.validate(start.at).ok()?);
+        set = set.rrule(parsed.validate(first).ok()?);
     }
     Some(set)
 }
@@ -173,22 +173,29 @@ fn recurrences(
     if master.get("RRULE").is_none() && extra.is_empty() {
         return None;
     }
-    let mut set = rule_set(master, &span.start)?;
+    let clock = master
+        .get("DTSTART")
+        .map_or(Frame::Floating, Frame::of)
+        .clock();
+    let mut set = rule_set(master, &span.start, &clock)?;
     if !extra.is_empty() {
-        set = set.rdate(span.start.at);
+        set = set.rdate(clock.counted(span.start.at));
     }
     for date in extra {
-        set = set.rdate(date);
+        set = set.rdate(clock.counted(date));
     }
     for date in master.all("EXDATE").flat_map(time::list) {
-        set = set.exdate(date);
+        set = set.exdate(clock.counted(date));
     }
     let longest = span.length.end(span.start.at) - span.start.at;
     Some(
-        set.after(from - longest - Duration::days(1))
-            .before(to)
+        set.after(clock.counted(from - longest - Duration::days(1)))
+            .before(clock.counted(to))
             .all(MOST_OCCURRENCES)
-            .dates,
+            .dates
+            .into_iter()
+            .map(|counted| clock.instant(counted))
+            .collect(),
     )
 }
 

@@ -5,7 +5,7 @@ use rrule::Tz;
 use super::{Change, change_all, change_one, detach, exclude, new_calendar};
 use crate::ics::component::Component;
 use crate::ics::expand::{Occurrence, occurrence_at, occurrences};
-use crate::ics::time;
+use crate::ics::time::{self, Clock};
 
 const WEEKLY: &str = "BEGIN:VCALENDAR
 BEGIN:VEVENT
@@ -40,7 +40,8 @@ END:VCALENDAR
 ";
 
 fn at(value: &str) -> DateTime<Tz> {
-    time::read(value, Some("Europe/Zagreb")).unwrap().at
+    let clock = Clock::Known(time::zone("Europe/Zagreb"));
+    time::read(value, &clock).unwrap().at
 }
 
 fn calendar(text: &str) -> Component {
@@ -154,7 +155,7 @@ fn repeating_events_keep_their_zone_exceptions_and_moves() {
 #[test]
 fn all_day_events_span_whole_local_days() {
     let text = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:trip\nSUMMARY:Trip\nDTSTART;VALUE=DATE:20261224\nDTEND;VALUE=DATE:20261227\nEND:VEVENT\nEND:VCALENDAR\n";
-    let day = |value| time::read(value, None).unwrap().at;
+    let day = |value| time::read(value, &Clock::Known(Tz::LOCAL)).unwrap().at;
     let found = occurrences(&calendar(text), day("20261226"), day("20261227"));
     assert_eq!(found.len(), 1);
     assert!(found[0].all_day);
@@ -326,7 +327,12 @@ fn picking_another_repeat_keeps_the_start_and_the_day_shown() {
 
 #[test]
 fn a_series_can_become_all_day_and_back() {
-    let midnight = |value| time::read(value, None).unwrap().at.timestamp_millis();
+    let midnight = |value| {
+        time::read(value, &Clock::Known(Tz::LOCAL))
+            .unwrap()
+            .at
+            .timestamp_millis()
+    };
     let mut series = calendar(WEEKLY);
     all(&mut series, "20261116T093000", |new| {
         new.all_day = true;
@@ -390,4 +396,75 @@ fn new_events_read_back_as_written() {
         (found[0].repeat, found[0].reminder),
         (Repeat::Monthly, Some(0))
     );
+}
+
+/// A weekly series by a clock only its file knows: Zagreb's until 2026, and an
+/// hour ahead of UTC all year after that.
+const OFFICE: &str = "BEGIN:VCALENDAR
+BEGIN:VTIMEZONE
+TZID:Customized Time Zone
+X-NOTE:As the office wrote it
+BEGIN:STANDARD
+DTSTART:16010101T030000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:16010101T020000
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU;UNTIL=20260329T010000Z
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:standup
+SUMMARY:Standup
+DTSTART;TZID=Customized Time Zone:20260928T093000
+DTEND;TZID=Customized Time Zone:20260928T094500
+RRULE:FREQ=WEEKLY;INTERVAL=2;UNTIL=20270419T073000Z
+EXDATE;TZID=Customized Time Zone:20261026T093000
+END:VEVENT
+END:VCALENDAR
+";
+
+#[test]
+fn a_zone_only_the_file_knows_is_followed_and_kept() {
+    let mut office = calendar(OFFICE);
+    let hours = |office: &Component| -> Vec<String> {
+        occurrences(office, at("20260901T000000"), at("20270601T000000"))
+            .iter()
+            .map(|occurrence| {
+                let utc = occurrence.start.with_timezone(&chrono::Utc);
+                utc.format("%m%d %H%M").to_string()
+            })
+            .collect()
+    };
+    let before = hours(&office);
+    assert_eq!(before.len(), 14);
+    assert_eq!(before[..3], ["0928 0730", "1012 0730", "1109 0830"]);
+    assert_eq!(before[11..], ["0315 0830", "0329 0830", "0412 0830"]);
+
+    let slot = Some(at("20261109T083000Z"));
+    let shown = shown(&occurrence_at(&office, "standup", slot).unwrap());
+    let mut new = unchanged(&shown);
+    new.start += 24 * 60 * 60_000;
+    new.end += 24 * 60 * 60_000;
+    let change = Change::between(&shown, &new);
+    change_all(&mut office, "standup", slot, &shown, &change, &new).unwrap();
+    let after = hours(&calendar(&office.written()));
+    assert_eq!(after.len(), 14);
+    assert_eq!(after[..3], ["0929 0730", "1013 0730", "1110 0830"]);
+    assert_eq!(after[13], "0413 0830");
+
+    let written = office.written();
+    let definition = |file: &str| {
+        let file = file.replace("\r\n", "\n");
+        let end = file.find("END:VTIMEZONE").unwrap();
+        file[file.find("BEGIN:VTIMEZONE").unwrap()..end].to_owned()
+    };
+    assert_eq!(definition(&written), definition(OFFICE));
+    assert_eq!(written.matches("BEGIN:VTIMEZONE").count(), 1);
+    assert!(written.contains("DTSTART;TZID=Customized Time Zone:20260929T093000"));
+    assert!(written.contains("EXDATE;TZID=Customized Time Zone:20261027T093000"));
 }

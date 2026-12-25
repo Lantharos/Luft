@@ -3,7 +3,7 @@ use rrule::Tz;
 
 use super::component::Component;
 use super::lines::Property;
-use super::time;
+use super::time::{self, Clock};
 
 fn alarms(event: &Component) -> impl Iterator<Item = &Component> {
     event.children.iter().filter(|child| child.name == "VALARM")
@@ -66,7 +66,7 @@ pub fn alerts(event: &Component, start: DateTime<Tz>, end: DateTime<Tz>) -> Vec<
         .filter_map(|alarm| alarm.get("TRIGGER"))
         .filter_map(|trigger| {
             if trigger.param("VALUE") == Some("DATE-TIME") {
-                return time::read(&trigger.value, None).map(|when| when.at);
+                return time::read(&trigger.value, &Clock::Known(Tz::LOCAL)).map(|when| when.at);
             }
             let offset: Duration = time::duration(&trigger.value)?;
             let anchor = if trigger.param("RELATED") == Some("END") {

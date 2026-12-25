@@ -1,14 +1,17 @@
 mod definition;
 mod frame;
+mod own;
 pub mod zones;
 
 use std::str::FromStr;
+use std::sync::Arc;
 
 use chrono::{DateTime, Duration, NaiveDate, NaiveDateTime, TimeZone, Utc};
 use rrule::Tz;
 
 pub use definition::definition;
 pub use frame::Frame;
+pub use own::{OwnZone, own_zones};
 
 use super::lines::Property;
 
@@ -19,6 +22,54 @@ const WALL: &str = "%Y%m%dT%H%M%S";
 pub struct When {
     pub at: DateTime<Tz>,
     pub all_day: bool,
+}
+
+/// The clock times are read by.
+#[derive(Clone)]
+pub enum Clock {
+    Known(Tz),
+    Own(Arc<OwnZone>),
+}
+
+impl Clock {
+    fn of(property: &Property) -> Self {
+        match (&property.own_zone, property.param("TZID")) {
+            (Some(own), _) => Clock::Own(own.clone()),
+            (None, Some(tzid)) => Clock::Known(zone(tzid)),
+            (None, None) => Clock::Known(Tz::LOCAL),
+        }
+    }
+
+    pub fn wall(&self, at: DateTime<Tz>) -> NaiveDateTime {
+        match self {
+            Clock::Known(zone) => at.with_timezone(zone).naive_local(),
+            Clock::Own(zone) => zone.wall(at),
+        }
+    }
+
+    pub fn at(&self, wall: NaiveDateTime) -> DateTime<Tz> {
+        match self {
+            Clock::Known(zone) => at_wall(*zone, wall),
+            Clock::Own(zone) => zone.at(wall),
+        }
+    }
+
+    /// `at` as repeat rules count it. Their library only knows zones by name,
+    /// so for a file's own it's told the time on the wall as if that was UTC.
+    pub fn counted(&self, at: DateTime<Tz>) -> DateTime<Tz> {
+        match self {
+            Clock::Known(zone) => at.with_timezone(zone),
+            Clock::Own(zone) => zone.wall(at).and_utc().with_timezone(&Tz::UTC),
+        }
+    }
+
+    /// The instant a rule's `counted` time is.
+    pub fn instant(&self, counted: DateTime<Tz>) -> DateTime<Tz> {
+        match self {
+            Clock::Known(_) => counted,
+            Clock::Own(zone) => zone.at(counted.naive_utc()),
+        }
+    }
 }
 
 /// The IANA name of the zone a `TZID` names: that name itself, one wrapped in a
@@ -61,9 +112,8 @@ pub fn local_date(at: DateTime<Tz>) -> NaiveDate {
     at.with_timezone(&Tz::LOCAL).date_naive()
 }
 
-/// Reads a `DATE` or `DATE-TIME` value, in the zone its `TZID` names, in UTC
-/// when it ends in `Z`, and as local time otherwise.
-pub fn read(value: &str, tzid: Option<&str>) -> Option<When> {
+/// Reads a `DATE` or `DATE-TIME` value, by `clock` unless it ends in `Z` for UTC.
+pub fn read(value: &str, clock: &Clock) -> Option<When> {
     let value = value.trim();
     if value.len() == 8 {
         return Some(When {
@@ -76,29 +126,29 @@ pub fn read(value: &str, tzid: Option<&str>) -> Option<When> {
         None => (value, false),
     };
     let wall = NaiveDateTime::parse_from_str(wall, WALL).ok()?;
-    let zone = if utc {
-        Tz::UTC
-    } else {
-        tzid.map_or(Tz::LOCAL, zone)
-    };
     Some(When {
-        at: at_wall(zone, wall),
+        at: if utc {
+            at_wall(Tz::UTC, wall)
+        } else {
+            clock.at(wall)
+        },
         all_day: false,
     })
 }
 
 pub fn of(property: &Property) -> Option<When> {
-    let when = read(&property.value, property.param("TZID"))?;
+    let when = read(&property.value, &Clock::of(property))?;
     let all_day = when.all_day || property.param("VALUE") == Some("DATE");
     Some(When { all_day, ..when })
 }
 
 /// Every instant a list property such as `EXDATE` names.
 pub fn list(property: &Property) -> Vec<DateTime<Tz>> {
+    let clock = Clock::of(property);
     property
         .value
         .split(',')
-        .filter_map(|value| read(value, property.param("TZID")))
+        .filter_map(|value| read(value, &clock))
         .map(|when| when.at)
         .collect()
 }
@@ -159,7 +209,9 @@ pub fn instant(milliseconds: i64) -> DateTime<Tz> {
 mod tests {
     use chrono::Duration;
 
-    use super::{duration, read, zone, zones};
+    use rrule::Tz;
+
+    use super::{Clock, duration, read, zone, zones};
 
     #[test]
     fn zones_are_found_behind_prefixes_and_windows_names() {
@@ -177,13 +229,15 @@ mod tests {
 
     #[test]
     fn times_keep_their_zone() {
-        let berlin = read("20260329T013000", Some("Europe/Berlin")).unwrap();
-        assert_eq!(berlin.at.timestamp(), 1_774_744_200);
-        let utc = read("20260329T013000Z", None).unwrap();
+        let berlin = Clock::Known(zone("Europe/Berlin"));
+        let local = Clock::Known(Tz::LOCAL);
+        let early = read("20260329T013000", &berlin).unwrap();
+        assert_eq!(early.at.timestamp(), 1_774_744_200);
+        let utc = read("20260329T013000Z", &local).unwrap();
         assert_eq!(utc.at.timestamp(), 1_774_747_800);
-        let skipped = read("20260329T023000", Some("Europe/Berlin")).unwrap();
+        let skipped = read("20260329T023000", &berlin).unwrap();
         assert_eq!(skipped.at.timestamp(), 1_774_747_800);
-        assert!(read("20260329", None).unwrap().all_day);
+        assert!(read("20260329", &local).unwrap().all_day);
     }
 
     #[test]

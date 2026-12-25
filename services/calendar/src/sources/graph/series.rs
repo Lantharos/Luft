@@ -161,7 +161,8 @@ pub fn differing(old: &Map<String, Value>, new: Map<String, Value>) -> Map<Strin
     changed
 }
 
-/// How `event` repeats, or none when Outlook can't repeat an event like that.
+/// How `event` repeats, or none when Outlook can't repeat an event like that:
+/// not by the clock of a zone it doesn't know either.
 pub fn recurrence(event: &Component) -> Option<Value> {
     let mut rules = event.all("RRULE");
     let Some(rule) = rules.next() else {
@@ -171,7 +172,11 @@ pub fn recurrence(event: &Component) -> Option<Value> {
         return None;
     }
     let start = event.get("DTSTART")?;
-    let (frame, zone) = known_frame(&Frame::of(start));
+    let frame = Frame::of(start);
+    if matches!(frame, Frame::Own(..)) {
+        return None;
+    }
+    let (frame, zone) = known_frame(&frame);
     let first = frame.wall(time::of(start)?.at).date();
     let recurrence = Recurrence::of(&Rule::parse(&rule.value), first, &frame, zone)?;
     Some(json!(recurrence))

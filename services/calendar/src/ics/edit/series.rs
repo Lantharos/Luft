@@ -3,14 +3,14 @@ use std::fmt;
 
 use chrono::{DateTime, Duration, NaiveDateTime, NaiveTime};
 use luft_calendar::types::{Event, EventDraft, Repeat};
-use rrule::{RRuleSet, Tz};
+use rrule::Tz;
 
 use super::super::alarm::{reminder, set_reminder};
 use super::super::component::Component;
 use super::super::expand::{Length, Span, rule_set, slot_of, span};
 use super::super::lines::Property;
 use super::super::rule::{Rule, first};
-use super::super::time::{self, Frame};
+use super::super::time::{self, Clock, Frame};
 use super::one::frame_after;
 use super::{
     Change, change_one, detach, is_event, is_master, repeats, set_place, set_text, set_times, touch,
@@ -79,8 +79,8 @@ impl Slots {
     }
 }
 
-fn until_of(rule: &Rule, start: &Span, zone: Option<&str>) -> Option<DateTime<Tz>> {
-    let until = time::read(rule.get("UNTIL")?, zone)?;
+fn until_of(rule: &Rule, start: &Span, clock: &Clock) -> Option<DateTime<Tz>> {
+    let until = time::read(rule.get("UNTIL")?, clock)?;
     Some(if until.all_day || start.start.all_day {
         Length::Days(1).end(until.at) - Duration::seconds(1)
     } else {
@@ -178,18 +178,33 @@ fn deleted(event: &Component) -> impl Iterator<Item = DateTime<Tz>> {
     event.all("EXDATE").flat_map(time::list)
 }
 
-/// The rules of a series that never ends, starting at `start`.
-fn endless(rules: &[Rule], frame: &Frame, start: DateTime<Tz>) -> Option<RRuleSet> {
+/// Where a series that starts at `start` and never ends has its first
+/// occurrences, up to `last` if there is one.
+fn endless(
+    rules: &[Rule],
+    frame: &Frame,
+    start: DateTime<Tz>,
+    last: Option<DateTime<Tz>>,
+    most: u16,
+) -> Vec<DateTime<Tz>> {
     let mut series = Component::new("VEVENT");
     series.properties = rules
         .iter()
         .map(|rule| Property::new("RRULE", rule.clone().without("UNTIL").text()))
         .collect();
     let start = time::When {
-        at: start.with_timezone(&frame.zone()),
+        at: start,
         all_day: false,
     };
-    rule_set(&series, &start)
+    let clock = frame.clock();
+    let Some(mut set) = rule_set(&series, &start, &clock) else {
+        return Vec::new();
+    };
+    if let Some(last) = last {
+        set = set.before(clock.counted(last + Duration::seconds(1)));
+    }
+    let found = set.all(most).dates.into_iter();
+    found.map(|counted| clock.instant(counted)).collect()
 }
 
 /// Moves a series that goes on repeating as it did, and returns where the
@@ -210,13 +225,15 @@ fn move_series(
         return Err(FixedRepeat);
     }
     let first = shift.apply(old.start.at);
-    let zone = master.get("DTSTART").and_then(|start| start.param("TZID"));
     let rules: Vec<Rule> = master
         .all("RRULE")
         .map(|rule| Rule::parse(&rule.value))
         .collect();
-    let ends: Vec<Option<DateTime<Tz>>> =
-        rules.iter().map(|rule| until_of(rule, old, zone)).collect();
+    let clock = shift.old.clock();
+    let ends: Vec<Option<DateTime<Tz>>> = rules
+        .iter()
+        .map(|rule| until_of(rule, old, &clock))
+        .collect();
     let mut moved: Vec<Rule> = rules
         .iter()
         .map(|rule| rule.moved(shift.old.wall(old.start.at), shift.new.wall(first)))
@@ -230,18 +247,10 @@ fn move_series(
         .chain(slot)
         .max()
         .unwrap_or(old.start.at);
-    let was = endless(&rules, &shift.old, old.start.at)
-        .map(|set| {
-            set.before(last + Duration::seconds(1))
-                .all(MOST_MATCHED)
-                .dates
-        })
-        .unwrap_or_default();
-    let is = endless(&moved, &shift.new, first)
-        .map(|set| set.all(was.len() as u16).dates)
-        .unwrap_or_default();
+    let was = endless(&rules, &shift.old, old.start.at, Some(last), MOST_MATCHED);
+    let is = endless(&moved, &shift.new, first, None, was.len() as u16);
     let until = match &shift.new {
-        Frame::Zone(_) => Frame::Utc,
+        Frame::Zone(_) | Frame::Own(..) => Frame::Utc,
         frame => frame.clone(),
     };
     for (rule, end) in moved.iter_mut().zip(ends) {
@@ -348,16 +357,16 @@ fn repeat_anew(
         .flat_map(|event| deleted(event).chain(slot_of(event)))
         .max()
         .map_or(shown, |last| shift.apply(last));
-    let has: HashSet<i64> = endless(std::slice::from_ref(&rule), &shift.new, start)
-        .map(|set| {
-            set.before(last + Duration::seconds(1))
-                .all(MOST_MATCHED)
-                .dates
-        })
-        .unwrap_or_default()
-        .iter()
-        .map(DateTime::timestamp)
-        .collect();
+    let has: HashSet<i64> = endless(
+        std::slice::from_ref(&rule),
+        &shift.new,
+        start,
+        Some(last),
+        MOST_MATCHED,
+    )
+    .iter()
+    .map(DateTime::timestamp)
+    .collect();
     let still_has = |slot: DateTime<Tz>| has.contains(&shift.apply(slot).timestamp());
     calendar.children.retain(|event| {
         let own = event.get("DTSTART").and_then(time::of).map(|when| when.at);

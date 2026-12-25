@@ -268,12 +268,8 @@ impl Recurrence {
             range.kind = "numbered".to_owned();
             range.number_of_occurrences = Some(count.parse().ok()?);
         } else if let Some(until) = rule.get("UNTIL") {
-            let tzid = match frame {
-                Frame::Zone(tzid) => Some(tzid.as_str()),
-                _ => None,
-            };
             range.kind = "endDate".to_owned();
-            range.end_date = Some(frame.wall(time::read(until, tzid)?.at).date());
+            range.end_date = Some(frame.wall(time::read(until, &frame.clock())?.at).date());
         }
         Some(Self { pattern, range })
     }

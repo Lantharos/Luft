@@ -66,6 +66,7 @@ pub fn known_frame(frame: &Frame) -> (Frame, &'static str) {
         Frame::Zone(tzid) => time::name(tzid)
             .and_then(zones::windows)
             .map_or((Frame::Utc, "UTC"), |name| (frame.clone(), name)),
+        Frame::Own(..) => (Frame::Utc, "UTC"),
         Frame::Floating => known_frame(&Frame::here()),
         Frame::Days | Frame::Utc => (frame.clone(), "UTC"),
     }

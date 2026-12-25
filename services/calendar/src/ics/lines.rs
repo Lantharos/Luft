@@ -1,4 +1,7 @@
 use std::fmt::Write;
+use std::sync::Arc;
+
+use super::time::OwnZone;
 
 const LONGEST_LINE: usize = 75;
 
@@ -8,6 +11,8 @@ pub struct Property {
     /// Values as the file writes them, quotes and lists included.
     pub params: Vec<(String, String)>,
     pub value: String,
+    /// The zone its `TZID` names, when only the file knows that.
+    pub own_zone: Option<Arc<OwnZone>>,
 }
 
 impl Property {
@@ -16,6 +21,7 @@ impl Property {
             name: name.to_owned(),
             params: Vec::new(),
             value: value.into(),
+            own_zone: None,
         }
     }
 
@@ -52,6 +58,7 @@ impl Property {
             name,
             params,
             value: value.to_owned(),
+            own_zone: None,
         })
     }
 

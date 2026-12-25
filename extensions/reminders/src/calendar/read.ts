@@ -58,7 +58,11 @@ function whenOf({ value, params }: Property): When | null {
 }
 
 const REPEAT_PARTS = new Set(['FREQ', 'INTERVAL', 'UNTIL', 'COUNT', 'WKST', 'BYDAY', 'BYMONTHDAY', 'BYMONTH']);
+const INTERVAL = /^0*[1-9]\d{0,2}$/;
+const MONTH_DAY = /^(?:0?[1-9]|[12]\d|3[01])$/;
+/** A repeat counted past these goes on without an end. */
 const MOST_COUNTED = 10_000;
+const LAST_COUNTED: Day = '9000-01-01';
 
 function weekdaysOf(codes: string): number[] | null {
   const weekdays = codes.split(',').map(code => WEEKDAY_CODES.indexOf(code));
@@ -68,8 +72,9 @@ function weekdaysOf(codes: string): number[] | null {
 /** How a rule repeats, or `null` for one that `Repeat` can't say. */
 function patternOf(parts: Map<string, string>, start: Day): Repeat | null {
   const unit = UNITS[parts.get('FREQ') ?? ''];
-  const every = Number(parts.get('INTERVAL') ?? 1);
-  if (!unit || !(Number.isInteger(every) && every >= 1) || [...parts.keys()].some(part => !REPEAT_PARTS.has(part))) return null;
+  const interval = parts.get('INTERVAL') ?? '1';
+  if (!unit || !INTERVAL.test(interval) || [...parts.keys()].some(part => !REPEAT_PARTS.has(part))) return null;
+  const every = Number(interval);
   const byDay = parts.get('BYDAY');
   const monthDay = parts.get('BYMONTHDAY');
   const months = parts.get('BYMONTH');
@@ -86,8 +91,9 @@ function patternOf(parts: Map<string, string>, start: Day): Repeat | null {
   }
   if (!monthDay) return { unit, every };
   if (unit === 'month' && monthDay === '-1') return { unit, every, date: 31 };
-  if (!/^\d+$/.test(monthDay) || (unit !== 'month' && Number(monthDay) !== partsOf(start).day)) return null;
-  return unit === 'month' || unit === 'year' ? { unit, every, date: Number(monthDay) } : null;
+  if (!MONTH_DAY.test(monthDay)) return null;
+  const date = Number(monthDay);
+  return unit === 'month' || (unit === 'year' && months && date === partsOf(start).day) ? { unit, every, date } : null;
 }
 
 function lastDay(repeat: Repeat, parts: Map<string, string>, start: When): Day | null {
@@ -98,9 +104,12 @@ function lastDay(repeat: Repeat, parts: Map<string, string>, start: When): Day |
     return last.time && start.time && last.time < start.time ? addDays(last.day, -1) : last.day;
   }
   const count = Number(parts.get('COUNT'));
-  if (!count) return null;
+  if (!count || count > MOST_COUNTED) return null;
   let day = start.day;
-  for (let counted = 1; counted < Math.min(count, MOST_COUNTED); counted++) day = following(repeat, day)!;
+  for (let counted = 1; counted < count; counted++) {
+    day = following(repeat, day)!;
+    if (day > LAST_COUNTED) return null;
+  }
   return day;
 }
 

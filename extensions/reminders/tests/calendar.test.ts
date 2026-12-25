@@ -26,6 +26,11 @@ test('a repeat Reminders has no words for comes once', async () => {
   expect(found[0]).toMatchObject({ when: { day: '2026-12-31' }, repeat: null });
 });
 
+test('a rule no calendar should write is read once', async () => {
+  for (const rule of ['FREQ=MONTHLY;BYMONTHDAY=0', 'FREQ=DAILY;INTERVAL=1e300', 'FREQ=WEEKLY;INTERVAL=0'])
+    expect(await read('20260101T090000', rule)).toEqual({ found: [], skipped: 1, once: 0 });
+});
+
 test('what goes out comes back the same', async () => {
   const reminder: Reminder = {
     id: 'a', title: 'a; b, c', kind: 'reminder', when: { day: '2026-12-28', time: '15:00' }, repeat: { unit: 'week', every: 2, until: '2027-03-01' },

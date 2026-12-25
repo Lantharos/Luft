@@ -9,7 +9,7 @@ use nix::unistd::{Uid, User};
 use tokio::sync::mpsc::{self, error::TrySendError};
 use zbus::fdo::DBusProxy;
 use zbus::names::BusName;
-use zbus::{Connection, Message, OwnedObjectPath, OwnedVariant, Proxy, Variant};
+use zbus::{Connection, Message, OwnedObjectPath, OwnedVariant, Proxy, Structure, Variant};
 
 const SERVICE: &str = "org.freedesktop.NetworkManager";
 const CONNECTION: &str = "org.freedesktop.NetworkManager.Settings.Connection";
@@ -27,6 +27,10 @@ const PRIVATE: [&str; 6] = [
     "cni-podman",
     "waydroid",
     "docker0",
+];
+const SCANNING: [&str; 2] = [
+    "org.freedesktop.NetworkManager.Device.Wireless",
+    "org.freedesktop.NetworkManager.Device.Statistics",
 ];
 const ACTIVATING: u32 = 1;
 const ACTIVATED: u32 = 2;
@@ -243,11 +247,32 @@ pub async fn read(connection: &Connection) -> Result<Layout, String> {
     Ok(layout)
 }
 
+/// Whether a signal of NetworkManager's can mean another layout, which the
+/// ones a Wi-Fi scan sends never do.
 fn relevant(message: &Message) -> bool {
-    message
-        .header()
-        .path()
-        .is_some_and(|path| !path.as_str().starts_with(ACCESS_POINTS))
+    let header = message.header();
+    let scanned = |path: &str| path.starts_with(ACCESS_POINTS);
+    if header.path().is_none_or(|path| scanned(path.as_str())) {
+        return false;
+    }
+    let body = message.body();
+    let first = || {
+        body.deserialize::<Structure>()
+            .ok()
+            .and_then(|body| body.into_fields().into_iter().next())
+    };
+    match header.member().map(|member| member.as_str()) {
+        Some("AccessPointAdded" | "AccessPointRemoved") => false,
+        Some("PropertiesChanged") => !matches!(
+            first(),
+            Some(Variant::Str(interface)) if SCANNING.contains(&interface.as_str())
+        ),
+        Some("InterfacesAdded" | "InterfacesRemoved") => !matches!(
+            first(),
+            Some(Variant::ObjectPath(path)) if scanned(path.as_str())
+        ),
+        _ => true,
+    }
 }
 
 pub async fn changes(connection: &Connection) -> Result<impl Stream<Item = ()> + Unpin, String> {

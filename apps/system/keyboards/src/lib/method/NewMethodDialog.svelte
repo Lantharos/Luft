@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { Dialog, TextField } from '@luft/ui';
+	import { UNTIL_CHOSEN } from '#lib/state/chooser.js';
 	import { toast } from '#lib/state/toast.svelte.js';
 	import { commands } from '#lib/bindings.js';
 	import type { SavedMethod } from '#lib/bindings.js';
@@ -36,7 +37,7 @@
 <Dialog title={t('keyboards-new-method')} {onclose}>
 	<TextField label={t('keyboards-name')} showLabel bind:value={name} placeholder={t('keyboards-new-method-placeholder')} onkeydown={keydown} />
 	{#snippet actions()}
-		<button type="button" class="plain-button mr-auto" onclick={() => void run(() => commands.methodImport())}>{t('keyboards-import-file')}</button>
+		<button type="button" class="plain-button mr-auto" onclick={() => void run(() => commands.methodImport(UNTIL_CHOSEN))}>{t('keyboards-import-file')}</button>
 		<button type="button" class="button" onclick={onclose}>{t('keyboards-cancel')}</button>
 		<button type="button" class="button primary" disabled={!name.trim() || busy} onclick={() => void run(() => commands.methodCreate({ name }))}>{t('keyboards-create')}</button>
 	{/snippet}

@@ -156,7 +156,7 @@
 	"security/data/trust/systemd/trustd-policy.path": {
 		"/etc/luft/policy.d": "Follows the policy for device encryption when a local administrator changes it"
 	},
-	"services/calendar/src/ics/time.rs": {
+	"services/calendar/src/ics/time/mod.rs": {
 		"/etc/localtime": "Reads the time zone to write new events in"
 	},
 	"services/machines/src/windows/regional.rs": {

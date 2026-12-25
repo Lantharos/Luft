@@ -372,7 +372,8 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}/luft-cache/cargo/registry/cache
-            ${{ runner.temp }}/luft-cache/cargo/git/db
+            ${{ runner.temp }}/luft-cache/cargo/git/db/*
+            !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
           key: luft-cargo-workspace-${{ hashFiles('Cargo.lock') }}
           lookup-only: true
 
@@ -386,7 +387,8 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}/luft-cache/cargo/registry/cache
-            ${{ runner.temp }}/luft-cache/cargo/git/db
+            ${{ runner.temp }}/luft-cache/cargo/git/db/*
+            !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
           key: luft-cargo-workspace-${{ hashFiles('Cargo.lock') }}
 
       - name: Build and cache the shared builder stage

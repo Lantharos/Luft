@@ -188,7 +188,8 @@ jobs:
         with:
           path: |
             /usr/local/cargo/registry
-            /usr/local/cargo/git/db
+            /usr/local/cargo/git/db/*
+            !/usr/local/cargo/git/db/luft-*
             target/desktop-stack
           key: stack-${{ hashFiles('desktop/versions.env') }}
           restore-keys: stack-

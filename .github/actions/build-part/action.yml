@@ -32,7 +32,8 @@ runs:
       with:
         path: |
           ${{ runner.temp }}/luft-cache/cargo/registry/cache
-          ${{ runner.temp }}/luft-cache/cargo/git/db
+          ${{ runner.temp }}/luft-cache/cargo/git/db/*
+          !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
         key: luft-cargo-${{ inputs.cargo }}-${{ hashFiles(inputs.cargo == 'stack' && 'desktop/versions.env' || 'Cargo.lock') }}
         restore-keys: luft-cargo-${{ inputs.cargo }}-
 
@@ -59,7 +60,8 @@ runs:
       with:
         path: |
           ${{ runner.temp }}/luft-cache/cargo/registry/cache
-          ${{ runner.temp }}/luft-cache/cargo/git/db
+          ${{ runner.temp }}/luft-cache/cargo/git/db/*
+          !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
         key: luft-cargo-stack-${{ hashFiles('desktop/versions.env') }}
 
     - name: Keep the compiler caches

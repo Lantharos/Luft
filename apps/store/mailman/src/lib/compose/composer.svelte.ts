@@ -130,14 +130,12 @@ class Composer {
 	private takeBack(id: number) {
 		return this.inTurn(async () => {
 			const saved = await this.save();
-			const cancelled = await commands.cancelSend({ id }, api.LONG);
+			if (this.current && saved !== null) this.current.replaces = saved;
+			const cancelled = await commands.cancelSend({ id }, api.LONG).finally(() => this.autosave.release());
 			if (cancelled) {
 				this.progress.forget(id);
 				this.open({ ...(this.sent.get(id) ?? this.fromReopened(cancelled)) }, true);
 				this.sent.delete(id);
-			} else if (this.current && saved !== null) {
-				this.current.replaces = saved;
-				await this.autosave.release();
 			}
 			if (saved !== null && !this.progress.showing) toasts.show(t('mailman-compose-saved'));
 			this.progress.show();

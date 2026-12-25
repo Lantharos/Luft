@@ -48,6 +48,13 @@ impl Microphone {
             thread: Some(thread),
         })
     }
+
+    /// Whether it still records or tries to reconnect.
+    pub fn listens(&self) -> bool {
+        self.thread
+            .as_ref()
+            .is_some_and(|thread| !thread.is_finished())
+    }
 }
 
 impl Drop for Microphone {

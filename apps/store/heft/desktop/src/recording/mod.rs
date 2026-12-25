@@ -31,6 +31,12 @@ struct Recording {
     encoder: JoinHandle<Result<u64, String>>,
 }
 
+impl Recording {
+    fn paused(&self) -> bool {
+        !self.microphone.as_ref().is_some_and(Microphone::listens)
+    }
+}
+
 static RECORDING: Mutex<Option<Recording>> = Mutex::new(None);
 
 #[derive(Deserialize, Type)]
@@ -121,7 +127,7 @@ fn state(Empty {}: Empty) -> Result<Option<RecordingState>, String> {
         .map(|recording| RecordingState {
             path: recording.path.clone(),
             length: recording.length.load(Ordering::Relaxed),
-            paused: recording.microphone.is_none(),
+            paused: recording.paused(),
         }))
 }
 
@@ -135,7 +141,7 @@ fn pause(Empty {}: Empty) -> Result<u64, String> {
 fn resume(Empty {}: Empty) -> Result<u64, String> {
     let mut slot = RECORDING.lock().expect("recording lock");
     let recording = slot.as_mut().ok_or("Heft isn't recording")?;
-    if recording.microphone.is_none() {
+    if recording.paused() {
         recording.microphone = Some(listen(recording.samples.clone())?);
     }
     Ok(recording.length.load(Ordering::Relaxed))

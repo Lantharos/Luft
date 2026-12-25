@@ -53,6 +53,8 @@ The check compares the 95th percentile with each display’s refresh period. It 
 
 Kestrel keeps up to eight separate changed areas per output and remembers eight frames of changes. When a buffer comes back, Kestrel repaints the changes since that buffer last appeared. It includes the space needed to sample glass and effects. If every buffer is busy, a release wakes the output while input and the other screens keep running.
 
+The scene is put together once per frame, however many pointer events and commits came in since the last one. If the GPU is still busy with earlier frames, the next one starts when it's done, and input and apps carry on in the meantime.
+
 Each output keeps up to 16 MiB of unused filter images for up to eight frames. Kestrel releases the images once the GPU finishes using them.
 
 Kestrel reads saved preferences from dconf. For settings you haven’t changed or have reset, it uses the installed schema defaults, including Luft’s desktop overrides. That keeps window glass in the same colour scheme as apps on first sign-in.
@@ -67,13 +69,15 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   A mode the display refuses falls back to the one it had.
 - Kestrel and Adler prefer hardware rendering on the display’s GPU. When Venus omits the DRM device identity, they match the display to the guest’s virtio GPU only if there is one such GPU and one matching render node. When Venus shares buffers with Virgl, Kestrel offers EGL clients only the formats both can share. This lets clients keep ten-bit colour by choosing a supported channel order.
 - Kestrel draws directly into a display buffer when its layout supports rendering. If the display can only show a layout the GPU can copy into, Kestrel keeps a render image for that display and copies the changed region on the GPU.
-- Only what changed is drawn, and each display shows its next frame on its own refresh. Kestrel leaves out windows, glass and wallpaper that something opaque covers. A window with see-through pixels counts where its opaque region says so.
-- A fullscreen window can go straight to the screen when its buffer is opaque across the display and needs no compositing effects. It covers the taskbar on its display, also while the focus is on another one. Other windows that nothing covers go on overlay planes when a test commit accepts them. While they qualify, their dmabuf feedback offers the plane's formats.
+- Only what changed is drawn, and each display shows its next frame on its own refresh. Kestrel leaves out windows, glass and wallpaper that something opaque covers, and a window behind one with rounded corners unless it shows in a corner. A window with see-through pixels counts where its opaque region says so.
+- A surface nobody can see leaves its display. Commits it holds back with `wp_fifo_v1` or `wp_commit_timing_v1` still go through, ten times a second, and its frame callbacks wait until it shows again.
+- Shared memory is uploaded only where a commit says it changed. Kestrel maps pools sealed with `F_SEAL_SHRINK` and reads the changed rows of others from their file, so an app that shrinks its file can't take the desktop down.
+- A fullscreen window can go straight to the screen when its buffer is opaque across the display and needs no compositing effects. It covers the taskbar on its display, also while the focus is on another one. Other windows that nothing covers go on overlay planes when a test commit accepts them, also with glass that draws from the wallpaper elsewhere on the display. While they qualify, their dmabuf feedback offers the plane's formats.
 - The pointer is drawn on the cursor plane, in the `cursor-theme` and `cursor-size` from `org.gnome.desktop.interface` or from the app's own cursor surface, picked for each display's scale. It follows those keys as soon as they change. It goes into the picture when there's no cursor plane, the cursor doesn't fit, or it's enlarged.
 - Shaking the pointer enlarges it for a moment while `shake-to-find-pointer` in `com.lantharos.luft` is on, and so does tapping Left Ctrl while `locate-pointer` is on. It eases up over 200 ms to 4× its size, at most 128 pixels and at least 1.5×, holds for 600 ms after the last shake or tap and eases back over 400 ms, without easing when animations are off. App cursors grow with it.
 - Each display's colour profile from colord applies as soon as it's picked, through the display's gamma ramp. Night light warms the white point on top of it, through the gamma ramp, the colour matrix when there's no profile, or a shader when the display has neither, in which case the pointer goes into the picture.
 - Turning the displays off puts them to sleep and stops drawing. Pressing a key or button, moving the pointer, scrolling or touching wakes them.
-- When the GPU resets, Kestrel starts over on a new device and every window stays where it was.
+- When the GPU resets, Kestrel starts over on a new device and every window stays where it was. Extensions send their shaders and pictures again.
 - When graphics memory runs out, the session keeps running. Glass turns into a flat colour, windows skip the animations that need a picture of them, and a window whose new picture doesn't fit keeps its last one. All of it comes back once there is room again.
 - Mouse settings control the primary button, speed, acceleration and natural scrolling. Touchpads follow the enable switch, speed, tap and drag, click method, scrolling direction, speed and method, and typing suppression. Changes apply to connected devices and to ones plugged in later.
 - Hover click and simulated secondary click run on the seat. Moving beyond the threshold cancels a hold so the same button can still drag.
@@ -135,6 +139,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   - Maris is Roof's surface colour, raised to the lightness of #2C2C2C in dark style, blended with the blurred wallpaper. On vivid wallpapers it leans further toward the surface colour, by how much the wallpaper's colourfulness passes a soft knee, so the surface stays calm.
   - Rina follows the Liquid Glass preset in Blur My Shell. The pane and its lenses use their own outlines to bend the background and catch light along the top and bottom. The bend falls away from the rim, with a nominal edge size of 32 logical pixels limited by the shape. Kestrel samples seven points only where the colour separation exceeds a fifth of a pixel. The bright line along the rim narrows towards the corners and spans at most 2.25 pixels.
   - When a [panel stretches from its anchor](/build/glass/#stretching-panels), Kestrel blends the panel and drop into one outline. Luca and Maris apply their blur, tint and grain across the join. Rina bends the background and catches light around the outside of the combined shape.
+  - Live glass keeps its blur until something within the blur's reach changes, so typing in a see-through window redraws the text and nothing around it.
   - With live glass at full frost, Kestrel samples the blur directly and skips the copy of the sharp background.
 
 ## Sandboxed apps
@@ -198,7 +203,7 @@ Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdo
 
 ## Capture and remote control
 
-- Screenshots and screencasts of a display or window go through `ext-image-copy-capture-v1`, into shared memory or straight into GPU buffers. The pointer is drawn in, or captured on its own as a cursor session. After five frames in a row that can't be drawn, a screenshot or recording ends with an error.
+- Screenshots and screencasts of a display or window go through `ext-image-copy-capture-v1`, into shared memory or straight into GPU buffers. Copies into shared memory are made on a thread of their own. They cover what changed on screen and what the client marked with `damage_buffer`, so a client that reuses a buffer has to mark what the buffer missed. The pointer is drawn in, or captured on its own as a cursor session. After five frames in a row that can't be drawn, a screenshot or recording ends with an error.
 - `kestrel_area_capture_source_manager_v1` makes a capture source of a rectangle of one display, in its logical coordinates, for recording part of the screen.
 - `kestrel_screen_sharing_v1` tells the shell whether the screen is being shared, and capture clients hold a share for as long as a stream to another app runs. Recording the screen to a file doesn't count as sharing.
 - Remote control goes through `kestrel_remote_input_v1`. A capture client limits a session to the keyboard, pointer or touchscreen and hands Kestrel a socket, which Kestrel answers as an EIS server.

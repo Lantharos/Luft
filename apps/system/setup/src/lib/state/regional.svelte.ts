@@ -25,7 +25,7 @@ class RegionalState {
 
 	async start() {
 		this.catalog = await commands.regionalCatalog();
-		await this.locate();
+		void this.locate();
 	}
 
 	async locate() {

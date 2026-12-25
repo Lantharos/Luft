@@ -56,13 +56,12 @@ class InstallState {
 		this.survey?.drives.filter((drive) => !drive.blocked).flatMap((drive) => drive.free.map((space) => ({ drive, space }))) ?? []
 	);
 
-	async start(hardware: Hardware, intent: Intent | null) {
+	start(status: InstallerState | null, hardware: Hardware, intent: Intent | null) {
+		this.status = status;
 		this.hardware = hardware;
 		this.intent = intent;
-		this.status = await commands.installerState();
-		const stop = events.installerChanged((status) => (this.status = status));
-		if (this.status?.phase === 'live') void this.look();
-		return stop;
+		if (status?.phase === 'live') void this.look();
+		return events.installerChanged((status) => (this.status = status));
 	}
 
 	async look() {

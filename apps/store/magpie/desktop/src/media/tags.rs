@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Once;
 use std::thread;
 
 use lofty::file::{AudioFile, TaggedFileExt};
@@ -32,7 +33,19 @@ pub struct Tags {
     art: Option<String>,
 }
 
+/// Drops the covers used longest ago, before any is handed out that something
+/// may still be showing.
+fn prune_art() {
+    static PRUNED: Once = Once::new();
+    PRUNED.call_once(|| {
+        if let Ok(folder) = cache::folder("art") {
+            cache::prune(&folder, ART_BUDGET);
+        }
+    });
+}
+
 pub fn read_all(paths: Vec<String>) -> Vec<Tags> {
+    prune_art();
     let paths: Vec<_> = paths
         .into_iter()
         .filter(|path| kind(Path::new(path)) == Some(Kind::Audio))
@@ -52,9 +65,6 @@ pub fn read_all(paths: Vec<String>) -> Vec<Tags> {
             .collect()
     });
     add_folder_art(&mut all);
-    if let Ok(folder) = cache::folder("art") {
-        thread::spawn(move || cache::prune(&folder, ART_BUDGET));
-    }
     all
 }
 

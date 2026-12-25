@@ -17,7 +17,7 @@
 	let valid = $derived(width >= 1 && height >= 1 && width <= MAX && height <= MAX && (width !== doc.width || height !== doc.height));
 
 	function setWidth(value: number) {
-		width = value;
+		width = Math.round(value);
 		height = Math.max(1, Math.round((value * doc.height) / doc.width));
 	}
 </script>

@@ -17,7 +17,7 @@ const DESCRIPTION_BYTES: usize = 512 * 1024 * 1024;
 /// How many tiles a layer of `document` can have, unless it's larger than
 /// Easel's documents get. A board has no layers.
 fn tiles_in(document: &Value) -> Option<u32> {
-    let [width, height] = ["width", "height"].map(|side| document[side].as_u64().unwrap_or(0));
+    let [width, height] = ["width", "height"].map(|side| document[side].as_f64().unwrap_or(0.0).ceil() as u64);
     (width.max(height) <= LONGEST_SIDE)
         .then(|| (width.div_ceil(TILE as u64) * height.div_ceil(TILE as u64)) as u32)
 }

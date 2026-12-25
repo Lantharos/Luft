@@ -19,12 +19,12 @@
 	let valid = $derived(width >= 1 && height >= 1 && width <= MAX && height <= MAX && (width !== startWidth || height !== startHeight));
 
 	function setWidth(value: number) {
-		width = value;
+		width = Math.round(value);
 		if (linked) height = Math.max(1, Math.round((value * startHeight) / startWidth));
 	}
 
 	function setHeight(value: number) {
-		height = value;
+		height = Math.round(value);
 		if (linked) width = Math.max(1, Math.round((value * startWidth) / startHeight));
 	}
 </script>

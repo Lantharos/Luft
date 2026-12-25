@@ -1,6 +1,7 @@
 /* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*- */
 #include "environment.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -34,20 +35,10 @@ name_length (const char *entry)
   return equals ? (size_t) (equals - entry) : strlen (entry);
 }
 
-bool
-luft_environment_keeps (const char *entry,
-                        bool        development)
+static bool
+keeps (const char *entry)
 {
-  size_t length = name_length (entry);
-
-  return names (LUFT_ALLOWED_ENVIRONMENT, entry, length) ||
-         (development && names (LUFT_DEVELOPMENT_ENVIRONMENT, entry, length));
-}
-
-bool
-luft_environment_is_unsafe (const char *name)
-{
-  return names (LUFT_UNSAFE_ENVIRONMENT, name, strlen (name));
+  return names (LUFT_ALLOWED_ENVIRONMENT, entry, name_length (entry));
 }
 
 static bool
@@ -57,8 +48,7 @@ is_path (const char *entry)
 }
 
 char **
-luft_environment_for_luft (char * const *environment,
-                           bool          development)
+luft_environment_for_luft (char * const *environment)
 {
   size_t count = 0, kept = 0;
   bool has_path = false;
@@ -73,7 +63,7 @@ luft_environment_for_luft (char * const *environment,
 
   for (size_t i = 0; i < count; i++)
     {
-      if (!luft_environment_keeps (environment[i], development))
+      if (!keeps (environment[i]))
         continue;
       has_path |= is_path (environment[i]);
       luft[kept++] = environment[i];

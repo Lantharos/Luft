@@ -21,7 +21,7 @@ main (int    argc,
       return 2;
     }
 
-  environment = luft_environment_for_luft (environ, false);
+  environment = luft_environment_for_luft (environ);
   if (!environment)
     return 127;
 

@@ -12,12 +12,9 @@ setup="systemctl enable usr.mount luft-shelter-check.service && useradd --create
 
 start_stage
 if from_this_tree; then
-  launch_flags=()
-  for list in "$environment/allowed.list" "$environment/development.list" "$luft/packages/identity/unsafe.list"; do
-    name=$(basename "$list" .list)
-    launch_flags+=("-DLUFT_${name^^}_ENVIRONMENT=\"$(tr -s '[:space:]' ' ' <"$list" | sed 's/ $//')\"")
-  done
-  cc -O2 -o "$vm/luft-launch" "${launch_flags[@]}" "$environment/environment.c" "$environment/luft-launch.c"
+  allowed=$(tr -s '[:space:]' ' ' <"$environment/allowed.list" | sed 's/ $//')
+  cc -O2 -o "$vm/luft-launch" "-DLUFT_ALLOWED_ENVIRONMENT=\"$allowed\"" \
+    "$environment/environment.c" "$environment/luft-launch.c"
   bun "$luft/os/image/parts/components/install.ts" "$stage/root" security/crates/keyring
   place 755 "$vm/luft-launch" /usr/libexec/luft-launch
   place 644 "$luft/os/image/stages/finalize.sh" /usr/share/luft-shelter-check/finalize.sh

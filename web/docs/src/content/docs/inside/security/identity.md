@@ -39,8 +39,6 @@ Your environment, from `~/.config/environment.d`, `systemctl --user set-environm
 - Every other app gets your whole environment as your systemd holds it at that moment, so a variable you set counts for the next app you open. So do programs Luft's apps start for you, such as a shell in Terminal, which take it from your systemd.
 - The login screen's Kestrel starts from greetd, whose environment only system configuration sets.
 
-A development build started from `KESTREL_BUILDDIR` also passes the variables in `development.list` to the apps it starts, so test sessions can point them at stand-ins. An installed Kestrel ignores that list, and ignores `KESTREL_BUILDDIR` and the other variables that point a build at its own files unless the program running is the `kestrel` inside `KESTREL_BUILDDIR`.
-
 This doesn't cover unit files and drop-ins in `~/.config/systemd/user`, which can give a Luft service or Kestrel any environment or command, or Vulkan layers listed in `~/.local/share/vulkan`. Only the [sheltered helpers](#sheltered-helpers) are out of their reach.
 
 ### Telling them apart

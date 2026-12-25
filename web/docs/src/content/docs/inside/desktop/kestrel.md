@@ -48,7 +48,7 @@ greetd reads `/run/greetd/config.toml`, which `luft-greeter-service --write-gree
 
 ## Crash recovery
 
-`kestrel-wrapper` starts Kestrel and starts it again within a moment when it crashes. It creates the session's Wayland socket, keeps it open, and hands it to each Kestrel it starts in `WAYLAND_SOCKET_NAME` and `WAYLAND_SOCKET_FD`, so the display stays where apps connect while Kestrel is away. After three crashes within a minute it gives up, the session ends and the login screen returns. Kestrel comes back on the lock screen when the screen was locked, and the session's services keep running throughout.
+`kestrel-wrapper` starts Kestrel and starts it again within a moment when it crashes or stops with an error. It creates the session's Wayland socket, keeps it open, and hands it to each Kestrel it starts in `WAYLAND_SOCKET_NAME` and `WAYLAND_SOCKET_FD`, so the display stays where apps connect while Kestrel is away. After three crashes within a minute it gives up, the session ends and the login screen returns. Kestrel comes back on the lock screen when the screen was locked, and the session's services keep running throughout.
 
 | Apps | After Kestrel crashes |
 | --- | --- |

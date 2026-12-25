@@ -19,16 +19,10 @@ const RESTARTED: &str = "KESTREL_RESTARTED";
 const HOLDS_AFTER: Duration = Duration::from_secs(3 * 60);
 
 fn crashed(status: ExitStatus) -> bool {
-    status
-        .signal()
-        .is_some_and(|signal| signal != Signal::TERM.as_raw() && signal != Signal::INT.as_raw())
-}
-
-fn exit_code(status: ExitStatus) -> ExitCode {
-    match status.code() {
-        Some(0) | None => ExitCode::SUCCESS,
-        Some(code) => ExitCode::from(code as u8),
-    }
+    let asked_to_stop = [Signal::TERM, Signal::INT]
+        .iter()
+        .any(|signal| status.signal() == Some(signal.as_raw()));
+    !status.success() && !asked_to_stop
 }
 
 fn start(
@@ -76,12 +70,12 @@ async fn run(program: OsString, arguments: Vec<OsString>) -> io::Result<ExitCode
                 _ = interrupt.recv() => return Ok(stop(kestrel).await),
                 () = &mut holding, if !held => {
                     held = true;
-                    trust::desktop_held().await;
+                    tokio::spawn(trust::desktop_held());
                 }
             }
         };
         if !crashed(status) {
-            return Ok(exit_code(status));
+            return Ok(ExitCode::SUCCESS);
         }
         if crashes.too_many_after(Instant::now()) {
             eprintln!(

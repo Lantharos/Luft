@@ -67,13 +67,14 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   A mode the display refuses falls back to the one it had.
 - Kestrel and Adler prefer hardware rendering on the display’s GPU. When Venus omits the DRM device identity, they match the display to the guest’s virtio GPU only if there is one such GPU and one matching render node. When Venus shares buffers with Virgl, Kestrel offers EGL clients only the formats both can share. This lets clients keep ten-bit colour by choosing a supported channel order.
 - Kestrel draws directly into a display buffer when its layout supports rendering. If the display can only show a layout the GPU can copy into, Kestrel keeps a render image for that display and copies the changed region on the GPU.
-- Only what changed is drawn, and each display shows its next frame on its own refresh.
-- A fullscreen window can go straight to the screen when its buffer is opaque across the display and needs no compositing effects. Other windows that nothing covers go on overlay planes when a test commit accepts them. While they qualify, their dmabuf feedback offers the plane's formats.
+- Only what changed is drawn, and each display shows its next frame on its own refresh. Kestrel leaves out windows, glass and wallpaper that something opaque covers. A window with see-through pixels counts where its opaque region says so.
+- A fullscreen window can go straight to the screen when its buffer is opaque across the display and needs no compositing effects. It covers the taskbar on its display, also while the focus is on another one. Other windows that nothing covers go on overlay planes when a test commit accepts them. While they qualify, their dmabuf feedback offers the plane's formats.
 - The pointer is drawn on the cursor plane, in the `cursor-theme` and `cursor-size` from `org.gnome.desktop.interface` or from the app's own cursor surface, picked for each display's scale. It follows those keys as soon as they change. It goes into the picture when there's no cursor plane, the cursor doesn't fit, or it's enlarged.
 - Shaking the pointer enlarges it for a moment while `shake-to-find-pointer` in `com.lantharos.luft` is on, and so does tapping Left Ctrl while `locate-pointer` is on. It eases up over 200 ms to 4× its size, at most 128 pixels and at least 1.5×, holds for 600 ms after the last shake or tap and eases back over 400 ms, without easing when animations are off. App cursors grow with it.
 - Each display's colour profile from colord applies as soon as it's picked, through the display's gamma ramp. Night light warms the white point on top of it, through the gamma ramp, the colour matrix when there's no profile, or a shader when the display has neither, in which case the pointer goes into the picture.
 - Turning the displays off puts them to sleep and stops drawing. Pressing a key or button, moving the pointer, scrolling or touching wakes them.
 - When the GPU resets, Kestrel starts over on a new device and every window stays where it was.
+- When graphics memory runs out, the session keeps running. Glass turns into a flat colour, windows skip the animations that need a picture of them, and a window whose new picture doesn't fit keeps its last one. All of it comes back once there is room again.
 - Mouse settings control the primary button, speed, acceleration and natural scrolling. Touchpads follow the enable switch, speed, tap and drag, click method, scrolling direction, speed and method, and typing suppression. Changes apply to connected devices and to ones plugged in later.
 - Hover click and simulated secondary click run on the seat. Moving beyond the threshold cancels a hold so the same button can still drag.
 - Super + Ctrl + Shift + B tries a different display mode and switches back. Kestrel remembers HDMI outputs that need this after wake.
@@ -94,6 +95,8 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 ## What apps get
 
 - Surfaces with shared-memory and dmabuf buffers, explicit and implicit sync, subsurfaces, viewports, fractional scale and content types.
+  - A window and its synchronized subsurfaces appear in the same frame, once the GPU has finished drawing all of them.
+  - A buffer that a newer one replaces before it is shown goes straight back to the app.
 - xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further.
 - Pointer, keyboard, touch, and touchpad swipes, pinches and holds. Also cursor shapes, pointer locking, confining, relative motion and warping.
 - Pens on drawing tablets and screens through `zwp_tablet_v2`, with pressure, tilt and the eraser end. Tablet pads send buttons, rings and strips. Apps without it get the pen as a pointer, its tip as the left button.
@@ -195,7 +198,7 @@ Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdo
 
 ## Capture and remote control
 
-- Screenshots and screencasts of a display or window go through `ext-image-copy-capture-v1`, into shared memory or straight into GPU buffers. The pointer is drawn in, or captured on its own as a cursor session.
+- Screenshots and screencasts of a display or window go through `ext-image-copy-capture-v1`, into shared memory or straight into GPU buffers. The pointer is drawn in, or captured on its own as a cursor session. After five frames in a row that can't be drawn, a screenshot or recording ends with an error.
 - `kestrel_area_capture_source_manager_v1` makes a capture source of a rectangle of one display, in its logical coordinates, for recording part of the screen.
 - `kestrel_screen_sharing_v1` tells the shell whether the screen is being shared, and capture clients hold a share for as long as a stream to another app runs. Recording the screen to a file doesn't count as sharing.
 - Remote control goes through `kestrel_remote_input_v1`. A capture client limits a session to the keyboard, pointer or touchscreen and hands Kestrel a socket, which Kestrel answers as an EIS server.

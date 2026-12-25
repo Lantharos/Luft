@@ -43,6 +43,8 @@ export const commands = {
 	}, options?: CallOptions) => invoke<string>("document_preview", params, options),
 	exportBegin: (params: {
 		path: string,
+		/**  The picture this is an edited version of, whose details it keeps. */
+		original?: string | null,
 		format: Format,
 		quality: number,
 		sourceWidth: number,

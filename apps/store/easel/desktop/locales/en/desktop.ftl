@@ -21,6 +21,8 @@ easel-error-document-too-large = This document is too large to save
 easel-error-empty-board = The board is empty
 # $name is the file name inside the document
 easel-error-bad-name = Easel can't keep { $name } in a document
+# Details are things like the date and place a photo was taken
+easel-error-details = The photo's details couldn't be kept
 easel-error-no-model = Easel has no model for this
 easel-error-model-missing = The model hasn't been downloaded yet
 easel-error-pdf-locked = This PDF is locked with a password

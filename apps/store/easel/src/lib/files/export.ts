@@ -14,6 +14,7 @@ export function formatOf(path: string): Format | null {
 
 export interface ExportRequest {
 	path: string;
+	original?: string;
 	format: Format;
 	quality: number;
 	width: number;
@@ -21,7 +22,7 @@ export interface ExportRequest {
 }
 
 export async function exportGrid(grid: TileGrid, request: ExportRequest) {
-	const id = await commands.exportBegin({ ...request, sourceWidth: grid.width, sourceHeight: grid.height });
+	const id = await commands.exportBegin({ original: null, ...request, sourceWidth: grid.width, sourceHeight: grid.height });
 	const sending: Promise<unknown>[] = [];
 	for await (const { indices, body } of tileBatches(grid)) sending.push(commands.exportTiles({ id, indices }, { body }));
 	await Promise.all(sending);

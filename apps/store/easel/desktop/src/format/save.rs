@@ -15,6 +15,7 @@ use super::{DESCRIPTION_BYTES, DOCUMENT, MIME, PREVIEW, tile_bytes, tiles_in};
 use crate::files::{failed, write_atomically};
 use crate::l10n::L10N;
 use crate::picture::encode;
+use crate::picture::metadata::Details;
 
 pub struct Save {
     path: PathBuf,
@@ -111,7 +112,7 @@ impl Save {
             .preview
             .map(|(width, height, mut pixels)| {
                 encode::unpremultiply(&mut pixels);
-                encode::png(width, height, &pixels)
+                encode::png(width, height, &pixels, Details::default())
             })
             .transpose()?;
         let document = serde_json::to_vec(&self.document).map_err(failed)?;

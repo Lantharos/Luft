@@ -236,7 +236,7 @@ export class App {
 		try {
 			await doc.history.save(() => {
 				doc.scene([1, 0, 0, 1, 0, 0]);
-				return exportGrid(doc.compositor.levels[0], { path: target, format: formatOf(target) ?? 'png', quality: QUALITY, width: doc.width, height: doc.height });
+				return exportGrid(doc.compositor.levels[0], { path: target, original, format: formatOf(target) ?? 'png', quality: QUALITY, width: doc.width, height: doc.height });
 			});
 			if (!doc.history.modified && doc.adjust === adjust) await sabineApp.quit();
 			return true;

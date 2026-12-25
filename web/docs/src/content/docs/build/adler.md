@@ -13,6 +13,8 @@ bun install && cargo run -p counter
 
 Interfaces import from `@lantharos/adler`, in `packages/adler`.
 
+The program's build script bundles the interface with Bun, then calls `adler_engine::compile` so V8's work on it is done at build time instead of at every start. `run_script` takes the result as `adler::interface!("main")`.
+
 ## Nodes and styles
 
 Static `class` names and `tw("…")` calls are compiled from Tailwind at build time. A node can have both a `class` and a `style`, and the style wins where they overlap.

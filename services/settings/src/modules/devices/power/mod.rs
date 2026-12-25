@@ -11,6 +11,7 @@ use std::sync::Arc;
 
 use futures_util::StreamExt;
 use tokio::sync::Mutex;
+use zbus::fdo::DBusProxy;
 use zbus::proxy::CacheProperties;
 
 use crate::context::Context;
@@ -23,8 +24,8 @@ use inhibitors::Inhibitors;
 use keyboard::{Backlight, Keyboard};
 use manager::{POWER, Power, SCREENSAVER, SESSION};
 use proxies::{BatteryDeviceProxy, PowerProfilesProxy, ScreenSaverProxy, SessionManagerProxy};
-use watches::Watches;
 
+const COMPOSITOR: &str = "com.lantharos.Kestrel";
 const NO_WARNING_CHASSIS: [&str; 2] = ["tablet", "handset"];
 const SESSION_MANAGER: Endpoint = Endpoint {
     service: "org.gnome.SessionManager",
@@ -104,9 +105,7 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
     let mut power = Power {
         settings,
         session: session.clone(),
-        watches: Watches::connect()
-            .inspect_err(|error| eprintln!("Couldn't watch for inactivity: {error}"))
-            .ok(),
+        watches: manager::watch_inactivity(),
         session_active: active.unwrap_or(true),
         inhibited: actions.unwrap_or(0),
         on_battery: battery.unwrap_or(false),
@@ -136,6 +135,10 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
         login: login.clone(),
         inhibitors: Inhibitors::new(login.clone(), system.clone()),
     };
+    let mut compositors = DBusProxy::new(session)
+        .await?
+        .receive_name_owner_changed_with_args(&[(0, COMPOSITOR)])
+        .await?;
     let mut sleeps = login.receive_prepare_for_sleep().await?;
     let mut notification_actions = NotificationsProxy::new(session)
         .await?
@@ -174,6 +177,11 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
                             power.withdraw_warning().await;
                             power.inhibitors.sync_lid().await;
                         }
+                    }
+                }
+                Some(signal) = compositors.next() => {
+                    if signal.args().is_ok_and(|args| args.new_owner.is_some()) {
+                        power.reconnect().await;
                     }
                 }
                 active = session_active.changed() => {

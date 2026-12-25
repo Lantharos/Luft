@@ -47,6 +47,12 @@ pub struct Power {
     pub inhibitors: Inhibitors,
 }
 
+pub fn watch_inactivity() -> Option<Watches> {
+    Watches::connect()
+        .inspect_err(|error| eprintln!("Couldn't watch for inactivity: {error}"))
+        .ok()
+}
+
 impl Power {
     fn sleep_action(&self) -> Action {
         let key = if self.on_battery {
@@ -113,6 +119,15 @@ impl Power {
             }
             Event::Displays => self.inhibitors.sync_lid().await,
         }
+    }
+
+    /// Watches for inactivity again, on the compositor that just started.
+    pub async fn reconnect(&mut self) {
+        self.watches = watch_inactivity();
+        self.withdraw_warning().await;
+        self.schedule = Schedule::default();
+        self.configure().await;
+        self.inhibitors.sync_lid().await;
     }
 
     pub fn external_monitor(&self) -> bool {

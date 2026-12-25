@@ -139,11 +139,12 @@ export class MethodEditor {
 	async save() {
 		clearTimeout(this.#saveTimer);
 		if (this.saved) return;
+		this.saved = true;
 		try {
 			await commands.methodSave(this.snapshot());
-			this.saved = true;
 			this.#onsaved();
 		} catch (error) {
+			this.saved = false;
 			toast.fail(error);
 		}
 	}

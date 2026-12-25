@@ -208,11 +208,12 @@ export class LayoutEditor {
 	async save() {
 		clearTimeout(this.#saveTimer);
 		if (this.saved) return;
+		this.saved = true;
 		try {
 			await commands.layoutSave($state.snapshot(this.layout));
-			this.saved = true;
 			this.#onsaved();
 		} catch (error) {
+			this.saved = false;
 			toast.fail(error);
 		}
 	}

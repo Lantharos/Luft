@@ -96,7 +96,7 @@ Use `onDrag.cancel` to discard a preview when another surface takes the pointer 
 An app can be one of three things:
 
 - **A window.**
-- **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin. `focusLayer` gives the keyboard to a `<layer>` that takes it on demand.
+- **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin. `focusLayer` gives the keyboard to a `<layer>` that takes it on demand, and the layer’s `onBlur` runs once the keyboard goes elsewhere. Setting `keyboard` to `none` gives it back to the window that had it.
 - **A lock screen**, which locks the session through `ext-session-lock-v1` until it calls `quit()`.
   - A lock screen that crashes leaves the session locked.
   - Started with `LOCK_READY_FD` set, it writes a byte to that descriptor once the session is locked, and another when `revealSession()` starts showing it again.
@@ -134,6 +134,7 @@ Keep the popup mounted for `fluidCloseMs` after setting the target to false. Can
 | `peek("hide")` | Hides windows immediately while the shell draws previews. Restore them with `peek(false)`. |
 | `workspaces()` | Gives the number of workspaces and the active one as a signal. `activateWorkspace` and `stepWorkspace` switch, `onWorkspacePointed` says when keys or the wheel picked one, and each window says its `workspace`, whether it's `sticky` and which `displays` it can move to |
 | `launching()` | Lists the apps that are starting |
+| `timeZoneChanged()` | Makes `Date` and `Intl` use the computer’s time zone again after it changed |
 | `<decoration toplevel={id}>` | Becomes that window's title bar. Dragging moves the window, double-clicking maximizes it, `onMenu` gets right-clicks and the window menu the app asks for, and popups open from the title bar. |
 | `<sheet toplevel={id} top={px}>` | Opens over that window, from `top` pixels below its top edge, and moves, minimizes and closes with it. The window's keyboard focus goes to it, and its `onKey` gets those keys. `top` can change while it's open, and `onColor` gets the colour of a titlebar the app draws itself. |
 | `represents` | Tells the compositor which windows a button minimizes to |

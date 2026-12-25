@@ -19,6 +19,7 @@ const ID_PAGE: usize = 5000;
 struct Page {
     ids: Vec<String>,
     emails: Vec<Value>,
+    more: bool,
 }
 
 pub struct Changes {
@@ -210,8 +211,12 @@ impl JmapRemote {
             Some(Err(error)) => return Err(error),
             None => Vec::new(),
         };
+        let ids = ids(&query["ids"]);
+        // A server may hand out less than was asked for, and then says how much
+        let most = query["limit"].as_u64().map_or(limit, |most| most as usize);
         Ok(Some(Page {
-            ids: ids(&query["ids"]),
+            more: !ids.is_empty() && ids.len() >= most,
+            ids,
             emails,
         }))
     }
@@ -325,9 +330,9 @@ impl JmapRemote {
         let local: HashSet<String> = context.store.remotes(mailbox.id)?.into_iter().collect();
         if local.is_empty() {
             let limit = WINDOW.min(self.client.max_objects);
-            let Page { ids, emails } = self.listed(&mailbox.remote, json!({}), limit, true)?;
+            let Page { ids, emails, more } =
+                self.listed(&mailbox.remote, json!({}), limit, true)?;
             let inserted = self.insert(context, mailbox, &emails)?;
-            let more = ids.len() == limit;
             context
                 .store
                 .set_backfill(mailbox.id, ids.last().filter(|_| more).map(String::as_str))?;
@@ -335,17 +340,14 @@ impl JmapRemote {
         }
         let mut server = Vec::new();
         loop {
-            let page = self
-                .listed(
-                    &mailbox.remote,
-                    json!({ "position": server.len() }),
-                    ID_PAGE,
-                    false,
-                )?
-                .ids;
-            let end = page.len() < ID_PAGE;
-            server.extend(page);
-            if end {
+            let page = self.listed(
+                &mailbox.remote,
+                json!({ "position": server.len() }),
+                ID_PAGE,
+                false,
+            )?;
+            server.extend(page.ids);
+            if !page.more {
                 break;
             }
         }
@@ -396,14 +398,14 @@ impl JmapRemote {
             _ => None,
         };
         let (next, end) = match anchored {
-            Some(Page { ids, emails }) => {
+            Some(Page { ids, emails, more }) => {
                 let known = context.store.known_remotes(mailbox.id, &ids)?;
                 let fresh: Vec<Value> = emails
                     .into_iter()
                     .filter(|email| email["id"].as_str().is_some_and(|id| !known.contains(id)))
                     .collect();
                 self.insert(context, mailbox, &fresh)?;
-                (ids.last().cloned(), ids.len() < limit)
+                (ids.last().cloned(), !more)
             }
             None => self.walk(context, mailbox, limit)?,
         };
@@ -422,15 +424,15 @@ impl JmapRemote {
         let mut wanted = Vec::new();
         let mut last = None;
         loop {
-            let page = self
-                .listed(
-                    &mailbox.remote,
-                    json!({ "position": position }),
-                    ID_PAGE,
-                    false,
-                )?
-                .ids;
-            let end = page.len() < ID_PAGE;
+            let Page {
+                ids: page, more, ..
+            } = self.listed(
+                &mailbox.remote,
+                json!({ "position": position }),
+                ID_PAGE,
+                false,
+            )?;
+            let end = !more;
             position += page.len();
             let known = context.store.known_remotes(mailbox.id, &page)?;
             let mut rest = page.into_iter();

@@ -1860,6 +1860,7 @@ dependencies = [
  "lopdf",
  "luft-app",
  "luft-i18n",
+ "moxcms",
  "parking_lot 0.13.0",
  "pulldown-cmark",
  "quick-xml 0.42.0",

@@ -1,3 +1,4 @@
+pub mod colour;
 pub mod decode;
 pub mod edit;
 pub mod encode;
@@ -10,6 +11,7 @@ use std::fs::{self, File};
 use std::io::BufWriter;
 use std::path::Path;
 
+use image::metadata::Orientation;
 use image::{DynamicImage, RgbaImage};
 
 use self::decode::{Decoded, Metadata};
@@ -19,69 +21,38 @@ use super::error::Result;
 use super::formats::Format;
 use super::job::{Edits, Job, Options};
 
-fn kept_metadata(decoded: Metadata, job: &Job) -> Metadata {
-    if !job.options.keep_metadata {
-        return Metadata::default();
-    }
-    let exif = if job.edits.hides_content() {
-        None
+fn with_metadata(decoded: Decoded, job: &Job) -> Decoded {
+    let Decoded { image, metadata } = decoded;
+    let keep = job.options.keep_metadata;
+    let icc = metadata.icc.as_deref().filter(|profile| {
+        keep && encode::holds_profile(&job.format) && colour::describes(profile, &image)
+    });
+    let (image, icc) = if icc.is_some() {
+        (image, metadata.icc)
     } else {
-        decoded.exif
+        (colour::to_srgb(image, metadata.icc.as_deref()), None)
     };
-    Metadata {
-        icc: decoded.icc,
-        exif: exif.map(without_orientation),
+    let exif = metadata
+        .exif
+        .filter(|_| keep && !job.edits.hides_content())
+        .map(|mut exif| {
+            let _ = Orientation::remove_from_exif_chunk(&mut exif);
+            exif
+        });
+    Decoded {
+        image,
+        metadata: Metadata { icc, exif },
     }
 }
 
-fn without_orientation(mut exif: Vec<u8>) -> Vec<u8> {
-    const ORIENTATION: u16 = 0x0112;
-    const NORMAL: u16 = 1;
-    let big_endian = exif.starts_with(b"MM");
-    let read16 = |bytes: &[u8]| {
-        let pair = [bytes[0], bytes[1]];
-        if big_endian {
-            u16::from_be_bytes(pair)
-        } else {
-            u16::from_le_bytes(pair)
-        }
-    };
-    if exif.len() < 10 {
-        return exif;
-    }
-    let raw = [exif[4], exif[5], exif[6], exif[7]];
-    let directory = if big_endian {
-        u32::from_be_bytes(raw)
-    } else {
-        u32::from_le_bytes(raw)
-    } as usize;
-    let Some(count) = exif.get(directory..directory + 2).map(read16) else {
-        return exif;
-    };
-    for entry in 0..usize::from(count) {
-        let start = directory + 2 + entry * 12;
-        let Some(tag) = exif.get(start..start + 2).map(read16) else {
-            break;
-        };
-        if tag == ORIENTATION && start + 10 <= exif.len() {
-            let value = if big_endian {
-                NORMAL.to_be_bytes()
-            } else {
-                NORMAL.to_le_bytes()
-            };
-            exif[start + 8..start + 10].copy_from_slice(&value);
-        }
-    }
-    exif
-}
-
-fn encoded(image: &DynamicImage, job: &Job) -> Result<Vec<u8>> {
+fn encoded(image: &DynamicImage, profile: Option<&[u8]>, job: &Job) -> Result<Vec<u8>> {
     let settings = Settings {
         quality: job.options.quality,
         lossless: job.options.lossless,
+        profile,
     };
     match job.options.target_bytes {
-        Some(target) => fit::to_size(image, &job.format, job.options.quality, target),
+        Some(target) => fit::to_size(image, &job.format, &settings, target),
         None => encode::encode(image, &job.format, &settings),
     }
 }
@@ -90,13 +61,14 @@ pub fn convert(job: &Job, source: &Format, progress: &Progress) -> Result<()> {
     if source.id == "gif" && job.format == "gif" {
         return animated(job, progress);
     }
-    let Decoded { image, metadata } = decode::decode(&job.inputs[0], source)?;
+    let decoded = decode::decode(&job.inputs[0], source)?;
+    let Decoded { image, metadata } = with_metadata(decoded, job);
     progress.report(0.4);
     let image = edit::apply(image, &job.edits, &job.options)?;
     progress.report(0.6);
-    let bytes = encoded(&image, job)?;
+    let bytes = encoded(&image, metadata.icc.as_deref(), job)?;
     progress.report(0.9);
-    let bytes = encode::embed(bytes, &job.format, &kept_metadata(metadata, job));
+    let bytes = encode::embed(bytes, &job.format, &metadata);
     fs::write(&job.temp, bytes)?;
     Ok(())
 }

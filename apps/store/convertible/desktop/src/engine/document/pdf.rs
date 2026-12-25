@@ -113,6 +113,7 @@ pub fn to_images(job: &Job, progress: &Progress) -> Result<()> {
     let settings = Settings {
         quality: job.options.quality,
         lossless: false,
+        profile: None,
     };
     for (index, number) in chosen.iter().enumerate() {
         let page = &pages[*number as usize - 1];

@@ -3,6 +3,7 @@ use std::path::Path;
 
 use image::DynamicImage;
 
+use super::colour;
 use super::decode;
 use super::edit;
 use super::encode::{self, Settings};
@@ -14,7 +15,8 @@ const PROXY_QUALITY: u8 = 88;
 pub fn write(source: &Path, format: &Format, edge: u32, out: &Path) -> Result<(u32, u32)> {
     let decoded = decode::decode(source, format)?;
     let dimensions = (decoded.image.width(), decoded.image.height());
-    store(&decoded.image, edge, out)?;
+    let image = colour::to_srgb(decoded.image, decoded.metadata.icc.as_deref());
+    store(&image, edge, out)?;
     Ok(dimensions)
 }
 
@@ -24,6 +26,7 @@ pub fn store(image: &DynamicImage, edge: u32, out: &Path) -> Result<()> {
     let settings = Settings {
         quality: PROXY_QUALITY,
         lossless: false,
+        profile: None,
     };
     fs::write(out, encode::encode(&scaled, id, &settings)?)?;
     Ok(())

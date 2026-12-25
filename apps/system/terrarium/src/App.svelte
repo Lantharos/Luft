@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { appearance, EmptyState, GlassShell, TitleBar, Toast } from '@luft/ui';
+	import { appearance, EmptyState, GlassShell, latinKey, TitleBar, Toast } from '@luft/ui';
 	import Monitor from '@luft/symbols/icons/monitor';
 	import { onMount } from 'svelte';
 	import DialogHost from '#lib/dialogs/DialogHost.svelte';
@@ -23,7 +23,7 @@
 		if (dialogs.current || event.defaultPrevented) return;
 		const machine = machines.selected;
 		const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable]');
-		if (event.ctrlKey && event.key.toLowerCase() === 'n') dialogs.open({ kind: 'new' });
+		if (event.ctrlKey && latinKey(event).toLowerCase() === 'n') dialogs.open({ kind: 'new' });
 		else if (machine && event.key === 'F2') dialogs.open({ kind: 'rename', machine });
 		else if (machine && event.key === 'Delete' && !typing) dialogs.open({ kind: 'delete', machine });
 		else return;

@@ -1,3 +1,4 @@
+import { latinKey } from '@luft/ui';
 import { settings } from '#lib/state/settings.svelte.js';
 import { isDirectionKey } from './layout';
 import type { Workspace } from './workspace.svelte';
@@ -34,15 +35,16 @@ const ACTIONS: Record<string, Action> = {
 const NATIVE_PASTE = new Set(['Ctrl+Shift+V', 'Shift+Insert']);
 
 function chord(event: KeyboardEvent) {
-	const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+	const typed = latinKey(event);
+	const key = typed.length === 1 ? typed.toUpperCase() : typed;
 	return [event.ctrlKey && 'Ctrl', event.altKey && 'Alt', event.shiftKey && 'Shift', key].filter(Boolean).join('+');
 }
 
 function tabAction(event: KeyboardEvent): Action | undefined {
-	if (!event.altKey || event.ctrlKey || event.shiftKey || !/^[1-9]$/.test(event.key)) return;
-	const index = Number(event.key) - 1;
+	const key = latinKey(event);
+	if (!event.altKey || event.ctrlKey || event.shiftKey || !/^[1-9]$/.test(key)) return;
 	return (workspace) => {
-		const tab = event.key === '9' ? workspace.tabs.at(-1) : workspace.tabs[index];
+		const tab = key === '9' ? workspace.tabs.at(-1) : workspace.tabs[Number(key) - 1];
 		if (tab) workspace.select(tab);
 	};
 }
@@ -53,10 +55,16 @@ function paneAction(event: KeyboardEvent, workspace: Workspace): Action | undefi
 	return () => workspace.focusNeighbor(event.key);
 }
 
+function controlCharacter(event: KeyboardEvent): Action | undefined {
+	const key = latinKey(event);
+	if (key === event.key || !event.ctrlKey || event.altKey || event.shiftKey || !/^[a-z]$/.test(key)) return;
+	return (workspace) => workspace.focused?.terminal.input(String.fromCharCode(key.charCodeAt(0) & 0x1f));
+}
+
 export function handleShortcut(event: KeyboardEvent, workspace: Workspace) {
 	const name = chord(event);
 	if (NATIVE_PASTE.has(name)) return false;
-	const action = ACTIONS[name] ?? tabAction(event) ?? paneAction(event, workspace);
+	const action = ACTIONS[name] ?? tabAction(event) ?? paneAction(event, workspace) ?? controlCharacter(event);
 	if (!action) return true;
 	event.preventDefault();
 	if (event.type === 'keydown') action(workspace);

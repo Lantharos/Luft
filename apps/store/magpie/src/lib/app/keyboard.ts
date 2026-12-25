@@ -1,4 +1,5 @@
 import { t } from '@luft/i18n';
+import { latinKey } from '@luft/ui';
 import { documentState } from '#lib/document/state.svelte.js';
 import { library } from '#lib/library/library.svelte.js';
 import { player } from '#lib/music/player.svelte.js';
@@ -32,7 +33,7 @@ function togglePanel() {
 }
 
 function common(event: KeyboardEvent, primary: boolean) {
-	const { key } = event;
+	const key = latinKey(event);
 	if (key === 'Escape') escape();
 	else if (key === 'F11' || (key === 'f' && !primary)) chrome.setFullscreen(!chrome.fullscreen);
 	else if (key === 'F9') togglePanel();
@@ -47,7 +48,7 @@ function common(event: KeyboardEvent, primary: boolean) {
 
 function photo(event: KeyboardEvent, primary: boolean) {
 	const viewport = activePhoto.viewport;
-	const { key } = event;
+	const key = latinKey(event);
 	if (key === 'ArrowRight' || key === 'ArrowLeft') library.step(key === 'ArrowRight' ? 1 : -1, slideshow.running);
 	else if (primary && key === 'c' && activePhoto.source) void copyImage(activePhoto.source).then(() => chrome.notify(t('magpie-copied')));
 	else if (key === 'F5') slideshow.start();
@@ -64,7 +65,7 @@ function photo(event: KeyboardEvent, primary: boolean) {
 }
 
 function music(event: KeyboardEvent, primary: boolean) {
-	const { key } = event;
+	const key = latinKey(event);
 	if (key === ' ') player.toggle();
 	else if (primary && key === 'ArrowRight') player.next();
 	else if (primary && key === 'ArrowLeft') player.previous();
@@ -80,7 +81,7 @@ function music(event: KeyboardEvent, primary: boolean) {
 }
 
 function pdf(event: KeyboardEvent, primary: boolean) {
-	const { key } = event;
+	const key = latinKey(event);
 	if (primary && key === 'f') documentState.finding = true;
 	else if (key === '+' || key === '=') documentState.zoom(1);
 	else if (key === '-') documentState.zoom(-1);
@@ -90,7 +91,7 @@ function pdf(event: KeyboardEvent, primary: boolean) {
 }
 
 function font(event: KeyboardEvent) {
-	const { key } = event;
+	const key = latinKey(event);
 	if (key !== 'ArrowRight' && key !== 'ArrowLeft') return false;
 	library.step(key === 'ArrowRight' ? 1 : -1);
 	return true;

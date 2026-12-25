@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { events as sabineEvents, type SingleInstanceEvent } from '@lantharos/sabine';
 	import { i18n, t } from '@luft/i18n';
-	import { appearance, CommandPalette, errorText, GlassShell } from '@luft/ui';
+	import { appearance, CommandPalette, errorText, GlassShell, latinKey } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import { recent } from '#lib/app/recent.svelte.js';
 	import { session } from '#lib/app/session.svelte.js';
@@ -67,7 +67,7 @@
 	}
 
 	function keys(event: KeyboardEvent) {
-		if (ready && (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+		if (ready && (event.ctrlKey || event.metaKey) && !event.altKey && latinKey(event).toLowerCase() === 'k') {
 			event.preventDefault();
 			palette.show(everything({ newSubject: () => (requests.newSubject = true), exportPdf: () => (requests.export = 'pdf'), exportPng: () => (requests.export = 'png') }));
 			return;

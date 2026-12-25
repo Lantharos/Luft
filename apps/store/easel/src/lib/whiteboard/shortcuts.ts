@@ -1,5 +1,6 @@
 import { clipboard } from '@lantharos/sabine';
 import { t } from '@luft/i18n';
+import { latinKey } from '@luft/ui';
 import type { App } from '#lib/app/app.svelte.js';
 import { objectId, type BoardObject, type ShapeKind } from '#lib/board/model.js';
 import { moved } from '#lib/board/transform.js';
@@ -47,7 +48,7 @@ export function boardShortcut(app: App, whiteboard: Whiteboard, event: KeyboardE
 	if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || app.dialog) return;
 	const { board, viewport } = whiteboard;
 	const mod = event.ctrlKey || event.metaKey;
-	const key = event.key.toLowerCase();
+	const key = latinKey(event).toLowerCase();
 	const run = (action: () => unknown) => {
 		event.preventDefault();
 		void action();

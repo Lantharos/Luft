@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { NativeVideo } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
-	import { canPlayNatively, decodeFailed, NativeVideoSurface, tooltip } from '@luft/ui';
+	import { canPlayNatively, decodeFailed, latinKey, NativeVideoSurface, tooltip } from '@luft/ui';
 	import Play from '@luft/symbols/icons/play';
 	import { onDestroy } from 'svelte';
 	import { commands } from '#lib/bindings.js';
@@ -131,7 +131,7 @@
 	function keydown(event: KeyboardEvent) {
 		if (!media) return false;
 		const primary = event.ctrlKey || event.metaKey;
-		const { key } = event;
+		const key = latinKey(event);
 		if (key === ' ' || key === 'k') toggle();
 		else if (primary && key === 'ArrowRight') library.step(1);
 		else if (primary && key === 'ArrowLeft') library.step(-1);

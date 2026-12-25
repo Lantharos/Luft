@@ -1,3 +1,4 @@
+import { latinKey } from '@luft/ui';
 import type { ViewMode } from '#lib/bindings.js';
 import type { ChooserState } from '../chooser.svelte';
 import type { FileManager } from '../manager.svelte';
@@ -36,8 +37,8 @@ function viewKeyAction(event: KeyboardEvent, { manager, view, chooser }: ViewKey
 	const { key } = event;
 
 	if (view.quickLook && (key === 'Escape' || key === ' ')) return () => (view.quickLook = false);
-	if (primary && !event.altKey && !event.shiftKey) return primaryAction(key, manager, view);
-	if (event.altKey && !primary) return altAction(key, manager, view);
+	if (primary && !event.altKey && !event.shiftKey) return primaryAction(latinKey(event), manager, view);
+	if (event.altKey && !primary) return altAction(latinKey(event), manager, view);
 	if (primary || event.altKey || manager.view === 'trash') return null;
 
 	const direction = DIRECTIONS[key];

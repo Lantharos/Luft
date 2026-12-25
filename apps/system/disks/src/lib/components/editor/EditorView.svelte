@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { latinKey } from '@luft/ui';
 	import type { Drive } from '#lib/bindings.js';
 	import { editor } from '#lib/editor/editor.svelte.js';
 	import { limitsOf } from '#lib/editor/limits.js';
@@ -34,7 +35,7 @@
 
 	function keydown(event: KeyboardEvent) {
 		if (event.target instanceof HTMLInputElement || dialogs.current) return;
-		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+		if ((event.ctrlKey || event.metaKey) && latinKey(event).toLowerCase() === 'z') {
 			event.preventDefault();
 			editor.undo();
 		} else if (event.key === 'Escape') {

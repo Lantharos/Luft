@@ -2,6 +2,7 @@
 	import { fileUrl } from '@lantharos/sabine';
 	import { untrack } from 'svelte';
 	import { t } from '@luft/i18n';
+	import { latinKey } from '@luft/ui';
 	import * as api from '#lib/bridge/index.js';
 	import { toasts } from '#lib/shell/toasts.svelte.js';
 	import { escapeHtml } from './html';
@@ -127,7 +128,7 @@
 		if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
 			event.preventDefault();
 			onsend();
-		} else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+		} else if ((event.ctrlKey || event.metaKey) && latinKey(event).toLowerCase() === 'k') {
 			event.preventDefault();
 			startLink();
 		}

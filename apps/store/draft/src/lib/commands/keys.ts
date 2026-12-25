@@ -1,15 +1,17 @@
 import { t } from '@luft/i18n';
+import { latinKey } from '@luft/ui';
 
 const ALIASES: Record<string, string> = { '+': '=', ' ': 'Space', Esc: 'Escape' };
 
 export function combo(event: KeyboardEvent) {
-	const key = ALIASES[event.key] ?? (event.key.length === 1 ? event.key.toUpperCase() : event.key);
+	const typed = latinKey(event);
+	const key = ALIASES[typed] ?? (typed.length === 1 ? typed.toUpperCase() : typed);
 	return [event.ctrlKey && 'Ctrl', event.altKey && 'Alt', event.shiftKey && 'Shift', key].filter(Boolean).join('+');
 }
 
 export function tabNumber(event: KeyboardEvent) {
 	if (!event.altKey || event.ctrlKey || event.shiftKey) return null;
-	const digit = Number.parseInt(event.key, 10);
+	const digit = Number.parseInt(latinKey(event), 10);
 	return digit >= 1 && digit <= 9 ? digit : null;
 }
 

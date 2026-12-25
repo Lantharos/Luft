@@ -1,3 +1,4 @@
+import { latinKey } from '@luft/ui';
 import { BUNDLES, PRIMARY } from '#lib/mail/views.js';
 import { toasts } from '#lib/shell/toasts.svelte.js';
 import type { Command } from './commands';
@@ -57,29 +58,30 @@ export function handleKeydown(event: KeyboardEvent, keyboard: Keyboard) {
 		return true;
 	};
 	const control = event.ctrlKey || event.metaKey;
-	if (control && event.key.toLowerCase() === 'k') {
+	const key = latinKey(event);
+	if (control && key.toLowerCase() === 'k') {
 		event.preventDefault();
 		return keyboard.palette();
 	}
-	if (event.key === 'F5' || (control && event.key.toLowerCase() === 'r')) return run('sync');
-	if (control && event.key === ',') return run('settings');
-	if (control && event.key.toLowerCase() === 'n') return run('compose');
-	if (control && event.key.toLowerCase() === 'q') return run('quit');
+	if (key === 'F5' || (control && key.toLowerCase() === 'r')) return run('sync');
+	if (control && key === ',') return run('settings');
+	if (control && key.toLowerCase() === 'n') return run('compose');
+	if (control && key.toLowerCase() === 'q') return run('quit');
 	if (control || event.altKey || typing(event.target) || blocked()) return;
-	if (event.key === 'z' && toasts.current?.action) {
+	if (key === 'z' && toasts.current?.action) {
 		event.preventDefault();
 		return toasts.run();
 	}
 	if (Date.now() - prefixed < PREFIX_TIMEOUT) {
 		prefixed = 0;
-		const view = GO.get(event.key.toLowerCase());
+		const view = GO.get(key.toLowerCase());
 		if (view) run(view);
 		return;
 	}
-	if (event.key === 'g') {
+	if (key === 'g') {
 		prefixed = Date.now();
 		return;
 	}
-	const id = KEYS[event.key];
+	const id = KEYS[key];
 	if (id) run(id);
 }

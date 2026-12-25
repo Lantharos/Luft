@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { appearance, bytes, MenuButton, MenuItem, MenuSeparator, rise, Spring, springTiming, tooltip, weekdayTime } from '@luft/ui';
+	import { appearance, bytes, latinKey, MenuButton, MenuItem, MenuSeparator, rise, Spring, springTiming, tooltip, weekdayTime } from '@luft/ui';
 	import Bell from '@luft/symbols/icons/bell';
 	import Bold from '@luft/symbols/icons/bold';
 	import ChevronDown from '@luft/symbols/icons/chevron-down';
@@ -93,7 +93,7 @@
 		} else if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
 			event.preventDefault();
 			send();
-		} else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'c') {
+		} else if ((event.ctrlKey || event.metaKey) && event.shiftKey && latinKey(event).toLowerCase() === 'c') {
 			event.preventDefault();
 			composition.showCopies = true;
 		}

@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { events as sabineEvents } from '@lantharos/sabine';
 	import { t } from '@luft/i18n';
-	import { appearance, droppedPaths, EmptyState, GlassShell, Spinner, Toast, WindowControls } from '@luft/ui';
+	import { appearance, droppedPaths, EmptyState, GlassShell, latinKey, Spinner, Toast, WindowControls } from '@luft/ui';
 	import { events } from '#lib/bindings.js';
 	import { App } from '#lib/app/app.svelte.js';
 	import { provideApp } from '#lib/app/context.js';
@@ -28,7 +28,7 @@
 	});
 
 	function globalKeys(event: KeyboardEvent) {
-		if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'n' || app.dialog) return;
+		if (!(event.ctrlKey || event.metaKey) || latinKey(event).toLowerCase() !== 'n' || app.dialog) return;
 		event.preventDefault();
 		if (event.shiftKey) app.dialog = 'new-board';
 		else app.dialog = 'new-image';

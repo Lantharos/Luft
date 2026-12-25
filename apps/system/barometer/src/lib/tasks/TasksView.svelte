@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { SearchField, Segmented } from '@luft/ui';
+	import { latinKey, SearchField, Segmented } from '@luft/ui';
 	import List from '@luft/symbols/icons/list';
 	import ListTree from '@luft/symbols/icons/list-tree';
 	import { tick, untrack } from 'svelte';
@@ -97,7 +97,7 @@
 	}
 
 	function shortcuts(event: KeyboardEvent) {
-		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
+		if ((event.ctrlKey || event.metaKey) && latinKey(event).toLowerCase() === 'f') {
 			event.preventDefault();
 			search?.focus();
 		}

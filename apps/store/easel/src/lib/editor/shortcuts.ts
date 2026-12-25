@@ -1,4 +1,5 @@
 import { t } from '@luft/i18n';
+import { latinKey } from '@luft/ui';
 import type { App } from '#lib/app/app.svelte.js';
 import { invertSelection, eraseSelection, selectAll } from '#lib/document/actions.js';
 import { copyImage, cutImage, pasteImage } from '#lib/files/clipboard.js';
@@ -18,7 +19,7 @@ export function editorShortcut(app: App, editor: Editor, event: KeyboardEvent) {
 	if (typing(event) || app.dialog || editor.panel) return;
 	const { doc, settings, viewport } = editor;
 	const mod = event.ctrlKey || event.metaKey;
-	const key = event.key.toLowerCase();
+	const key = latinKey(event).toLowerCase();
 	if (editor.handler.key?.(event)) return event.preventDefault();
 	const run = (action: () => unknown) => {
 		event.preventDefault();

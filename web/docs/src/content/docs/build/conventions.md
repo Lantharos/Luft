@@ -33,6 +33,7 @@ Luft's apps are written with web tools but behave like desktop apps. `@luft/ui` 
 - Enter does a dialog's default action and Escape cancels it or closes a popover.
 - Every icon-only button has a tooltip that names it, along with its shortcut when it has one.
 - Ctrl+F searches, Ctrl+W closes the window, Ctrl+, opens the app's settings and F2 renames, where the app has these things.
+- Shortcuts work whichever keyboard layout is active. Match them against `latinKey(event)` from `@luft/ui` rather than `event.key`, which is a Greek or Cyrillic letter on those layouts.
 
 ## Windows, menus and dialogs
 

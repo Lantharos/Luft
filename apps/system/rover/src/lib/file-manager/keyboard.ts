@@ -1,3 +1,4 @@
+import { latinKey } from '@luft/ui';
 import * as tools from '#lib/features/actions.js';
 import { history } from '#lib/features/history.svelte.js';
 import type { ChooserState } from './chooser.svelte';
@@ -15,7 +16,7 @@ type KeyboardContext = {
 export function handleKeydown(event: KeyboardEvent, context: KeyboardContext) {
 	const { manager, chooser } = context;
 	const primary = event.ctrlKey || event.metaKey;
-	const key = event.key.toLowerCase();
+	const key = latinKey(event).toLowerCase();
 
 	if (document.querySelector('[aria-modal="true"]')) return;
 	if (primary && !event.altKey && key === 'f') {

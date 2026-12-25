@@ -1,3 +1,4 @@
+import { latinKey } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import { editor, type Tool } from '#lib/state/editor.svelte.js';
 import { session } from '#lib/state/session.svelte.js';
@@ -21,7 +22,7 @@ function typing(event: KeyboardEvent) {
 
 function editing(event: KeyboardEvent) {
 	const primary = event.ctrlKey || event.metaKey;
-	const key = event.key.toLowerCase();
+	const key = latinKey(event).toLowerCase();
 	if (primary && key === 'z') return event.shiftKey ? editor.redo() : editor.undo();
 	if (primary && key === 'y') return editor.redo();
 	if (primary) return false;
@@ -45,7 +46,7 @@ export function handleKeydown(event: KeyboardEvent) {
 		return void session.convert();
 	}
 	if (typing(event)) return;
-	if (primary && event.key === 'o') {
+	if (primary && latinKey(event) === 'o') {
 		event.preventDefault();
 		return void commands.chooseFiles().then((paths) => session.open(paths));
 	}

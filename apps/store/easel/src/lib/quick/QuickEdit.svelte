@@ -7,7 +7,7 @@
 	import Sun from '@luft/symbols/icons/sun';
 	import Undo from '@luft/symbols/icons/undo-2';
 	import { t } from '@luft/i18n';
-	import { tooltip, WindowControls } from '@luft/ui';
+	import { latinKey, tooltip, WindowControls } from '@luft/ui';
 	import { useApp } from '#lib/app/context.js';
 	import OverlayView from '#lib/editor/stage/OverlayView.svelte';
 	import TextEditing from '#lib/editor/stage/TextEditing.svelte';
@@ -40,7 +40,7 @@
 		const target = event.target as HTMLElement | null;
 		if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || app.dialog) return;
 		if (quick.handler?.key?.(event)) return event.preventDefault();
-		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+		if ((event.ctrlKey || event.metaKey) && latinKey(event).toLowerCase() === 'z') {
 			event.preventDefault();
 			if (event.shiftKey) doc.redo();
 			else doc.undo();

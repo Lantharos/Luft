@@ -172,11 +172,12 @@ impl Held {
     }
 
     fn store(&self, stored: &mut Option<Stamp>) -> Result<(), String> {
+        let now = stamp(&self.plain);
         if let Some(lock) = &self.lock
             && self.changed(stored)
         {
             files::store(&self.plain, &self.encrypted, lock)?;
-            *stored = stamp(&self.plain);
+            *stored = now;
         }
         Ok(())
     }

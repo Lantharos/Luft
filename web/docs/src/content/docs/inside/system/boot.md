@@ -12,7 +12,7 @@ Luft starts through SushiBoot, its own UEFI boot menu, and Sushi, its boot splas
 1. The firmware starts Fedora's shim, signed by Microsoft, from the boot entry called Luft.
 2. Shim starts SushiBoot, signed with Luft's key.
 3. SushiBoot starts the newest version's startup image: kernel, initramfs and command line in one file, signed with Luft's key.
-4. The startup image's stub measures what it started into the TPM, which releases the disk key only if the computer started this way.
+4. The startup image's stub measures what it started into the TPM. With [trusted startup](/inside/security/encrypting/#requiring-trusted-startup), or a system partition the TPM unlocks, the TPM only releases its key if the computer started this way.
 5. The command line names the exact system the image was built with, as a composefs digest. The initramfs mounts the system only if every file matches it.
 
 So nothing from the firmware to `/usr` can change without Secure Boot noticing, the kernel command line included. Kernel arguments are part of the image, in `/usr/lib/bootc/kargs.d`. With Secure Boot off, SushiBoot starts the same command line without `lockdown=integrity`, so drivers people build themselves can load. [Keys, signatures and the build](/inside/security/keys/) covers which key signs what.

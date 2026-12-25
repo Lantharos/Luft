@@ -33,7 +33,7 @@ Luft's room goes next to Windows, into free space, or onto another drive that Me
 
 These drives are never offered: the one Windows starts from or that holds its EFI system partition, USB, SD, MMC, virtual and Storage Spaces drives, read-only and offline drives, and the drive holding an ISO picked with *Use an ISO I already have*. Free space on an MBR drive isn't offered either, since the installer makes GPT partitions.
 
-Meet Luft's own partitions go right after the room on the same drive, so the installer finds the room next to them and Luft grows into their space later:
+Meet Luft's own partitions go right after the room on the same drive, so the installer finds the room next to them:
 
 | Partition | Size | Holds |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ On a drive without an EFI system partition, the installer makes one and the firm
 
 `meet.json` names Meet Luft's partitions by GUID, the room (with `otherDrive` when it isn't next to Windows), the start entry, and whether the restart is to try or to install. Before each restart it also notes the display language, formats, time zone and keyboard layouts, already turned into their Linux names. Time zones go through CLDR's mapping for the formats' country, so *Central Europe Standard Time* in Slovakia becomes `Europe/Bratislava`. The installer starts from these.
 
-The live system finds its partition through `root=luft-live:PARTUUID=…` on the kernel command line. At the first start after installing, `trustd-system-disk.service` removes the start entry and Meet Luft's partitions and grows Luft into their space, as one [plan](/inside/system/resizing/).
+The live system finds its partition through `root=luft-live:PARTUUID=…` on the kernel command line. At the first start after installing, `trustd-system-disk.service` removes the start entry and Meet Luft's partitions, as one [plan](/inside/system/resizing/). A Luft on a single partition also grows into their space. With encrypted homes, their partition comes right after Luft's, so the space stays free.
 
 ## The moving box
 

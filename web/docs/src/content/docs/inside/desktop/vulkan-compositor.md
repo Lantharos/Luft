@@ -85,6 +85,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   - The shell switches layouts and IBus input methods through `kestrel_input_sources_v1`.
   - While the screen is locked or a password field has the focus, only layouts are offered.
   - Nested, Kestrel reads the keys itself, so layouts switch there too.
+  - A layout that doesn't compile is left out and noted in the journal. With none left, keys follow `us`.
 - Ctrl+Alt+F1 to F12 switch consoles. Kestrel gives up its devices as the console changes and takes them back.
 - With `terminate:ctrl_alt_bksp` among the layout options, Ctrl+Alt+Backspace ends Kestrel at once.
 - Variable refresh follows a fullscreen game, unless the window says it shows a photo or video. A window counts as a game when either:
@@ -99,6 +100,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further.
 - Pointer, keyboard, touch, and touchpad swipes, pinches and holds. Also cursor shapes, pointer locking, confining, relative motion and warping.
 - Pens on drawing tablets and screens through `zwp_tablet_v2`, with pressure, tilt and the eraser end. Tablet pads send buttons, rings and strips. Apps without it get the pen as a pointer, its tip as the left button.
+- Up to 1 MiB of events waiting for an app that has stopped reading. They go out as soon as it reads again.
 - The clipboard and drag and drop between apps and onto the shell, with copy, move and ask actions. Selecting text does not publish it to other apps.
 - Frame timing through `wp_presentation`, `wp_fifo_v1` and `wp_commit_timing_v1`.
 - Display arrangement through `wlr-output-management`, and each display's place through `xdg-output`.

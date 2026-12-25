@@ -3214,6 +3214,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "specta",
+ "tempfile",
  "tokio",
  "ureq",
 ]

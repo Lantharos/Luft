@@ -1,6 +1,7 @@
 mod copy;
 mod moving;
 mod resolve;
+mod seen;
 mod space;
 #[cfg(test)]
 mod tests;

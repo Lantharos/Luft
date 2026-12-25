@@ -7,6 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use luft_app::Events;
 
+use super::copy::copy_to;
 use super::resolve::{Resolver, available_destination};
 use super::tracker::{Mode, Tracker};
 use super::{copy_all, copy_items, move_all};
@@ -62,6 +63,31 @@ fn a_move_that_stops_halfway_leaves_every_item_in_one_place() {
         "contents"
     );
     assert!(matches!(tracker.steps.as_slice(), [Step::Moved { from, .. }] if *from == moved));
+}
+
+#[test]
+fn an_original_that_changed_during_a_move_stays() {
+    let scratch = tempfile::tempdir().unwrap();
+    let there = scratch.path().join("there");
+    fs::create_dir(&there).unwrap();
+    let queue = OperationsQueue::new(Events::default());
+    let mut tracker = Tracker::new(&queue, "", Mode::Move, Resolver::default());
+    for name in ["edited", "grown", "untouched"] {
+        let folder = scratch.path().join(name);
+        with_pipe_and_socket(&folder);
+        symlink("file", folder.join("link")).unwrap();
+        copy_to(&folder, there.join(name), true, &mut tracker).unwrap();
+    }
+    fs::write(scratch.path().join("edited/file"), "contents, edited").unwrap();
+    fs::write(scratch.path().join("grown/new"), "new").unwrap();
+
+    tracker.let_go().unwrap_err();
+
+    assert!(scratch.path().join("edited/file").exists());
+    assert!(scratch.path().join("grown/new").exists());
+    assert!(!scratch.path().join("untouched").exists());
+    assert!(there.join("untouched/file").exists());
+    assert_eq!(tracker.steps.len(), 1);
 }
 
 #[test]

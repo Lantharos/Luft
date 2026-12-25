@@ -3,13 +3,17 @@ use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 
 use luft_files::data;
+use luft_i18n::t;
 
 use super::resolve::Resolver;
+use super::seen::Seen;
 use super::space::{file_name, path_items, path_size};
 use crate::files::operations::{OperationPhase, OperationsQueue, Resolution};
 use crate::files::privileged::{self, Pair, arrived, remove_paths};
+use crate::files::text::name_of;
 use crate::files::trash;
 use crate::history::Step;
+use crate::l10n::L10N;
 use crate::locations::drives;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -18,17 +22,25 @@ pub(super) enum Mode {
     Move,
 }
 
+struct Copied {
+    original: PathBuf,
+    copy: PathBuf,
+    seen: Seen,
+}
+
 pub(super) struct Tracker<'a> {
     pub queue: &'a OperationsQueue,
     pub id: &'a str,
     pub mode: Mode,
     pub total_bytes: u64,
     pub steps: Vec<Step>,
+    /// What the item being copied held so far.
+    pub seen: Seen,
     bytes_processed: u64,
     items_processed: usize,
     resolver: Resolver,
     denied: Vec<Pair>,
-    copied: Vec<Pair>,
+    copied: Vec<Copied>,
     emptied: Vec<PathBuf>,
 }
 
@@ -40,6 +52,7 @@ impl<'a> Tracker<'a> {
             mode,
             total_bytes: 0,
             steps: Vec::new(),
+            seen: Seen::default(),
             bytes_processed: 0,
             items_processed: 0,
             resolver,
@@ -129,7 +142,11 @@ impl<'a> Tracker<'a> {
         self.steps.push(match self.mode {
             Mode::Copy => Step::Created(to),
             Mode::Move => {
-                self.copied.push((from.clone(), to.clone()));
+                self.copied.push(Copied {
+                    original: from.clone(),
+                    copy: to.clone(),
+                    seen: self.seen,
+                });
                 Step::Moved { from, to }
             }
         });
@@ -186,18 +203,18 @@ impl<'a> Tracker<'a> {
     }
 
     /// Removes the originals of what was copied to another drive, once the
-    /// copies have reached it. When they can't, the copies go instead.
+    /// copies have reached it. When they can't, the copies go instead. An
+    /// original that holds more than its copy stays.
     pub fn let_go(&mut self) -> Result<(), String> {
         let copied = std::mem::take(&mut self.copied);
         let gone = if copied.is_empty() {
             Ok(())
         } else {
             self.queue.set_phase(self.id, OperationPhase::Finalizing);
-            let (originals, copies): (Vec<_>, Vec<_>) = copied.into_iter().unzip();
-            match flush(copies.iter().map(PathBuf::as_path)) {
-                Ok(()) => remove_paths(originals),
+            match flush(copied.iter().map(|item| item.copy.as_path())) {
+                Ok(()) => remove_originals(copied),
                 Err(error) => {
-                    let _ = remove_paths(copies);
+                    let _ = remove_paths(copied.into_iter().map(|item| item.copy));
                     Err(error)
                 }
             }
@@ -229,6 +246,21 @@ impl<'a> Tracker<'a> {
             let _ = trash::restore_item(&item);
         }
     }
+}
+
+fn remove_originals(copied: Vec<Copied>) -> Result<(), String> {
+    let (whole, partial): (Vec<_>, Vec<_>) = copied
+        .into_iter()
+        .partition(|item| item.seen.is_all_of(&item.original));
+    let removed = remove_paths(whole.into_iter().map(|item| item.original));
+    let kept = partial.first().map_or(Ok(()), |item| {
+        Err(t!(
+            L10N,
+            "rover-operations-original-kept",
+            name = name_of(&item.original)
+        ))
+    });
+    removed.and(kept)
 }
 
 fn flush<'a>(items: impl Iterator<Item = &'a Path>) -> Result<(), String> {

@@ -56,7 +56,7 @@ Rover is Luft's file manager. It's also the file dialog: when any app asks you t
 
 ## Working with files
 
-- Copy and move run in the background, with a choice when names clash. Copying, moving, deleting, compressing and encrypting can all be paused or cancelled. Moving to another drive deletes the originals only once everything has reached it, so a drive pulled out too early never costs you a file. Every file operation can be undone and redone. Copies on the same Btrfs or XFS drive are instant and take no extra space until one of them changes, and files with empty stretches, such as virtual machine disks, stay as small as they were.
+- Copy and move run in the background, with a choice when names clash. Copying, moving, deleting, compressing and encrypting can all be paused or cancelled. Moving to another drive deletes the originals only once everything has reached it, so a drive pulled out too early never costs you a file, and keeps an original that you changed meanwhile. Every file operation can be undone and redone. Copies on the same Btrfs or XFS drive are instant and take no extra space until one of them changes, and files with empty stretches, such as virtual machine disks, stay as small as they were.
 - **Trash** shows when each file was deleted and where it came from. Right-click to restore files or delete them for good, and press <kbd>Space</kbd> to look at one first. Emptying the trash can be paused or cancelled like any other deletion, and what's left stays in the trash.
 - **Copy** and **Cut** put files on the clipboard for other apps as well, and **Paste** takes files copied anywhere.
 - While files are being copied, moved or deleted, the computer won't go to sleep or shut down without asking, and closing Rover asks first.

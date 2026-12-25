@@ -22,6 +22,8 @@ rover-operations-finished = The operation has already finished
 rover-operations-already-here = These items are already in this folder
 rover-operations-not-folder = Destination must be a folder
 rover-operations-inside-itself = A folder cannot be placed inside itself
+# Something in the original was saved, added or skipped during a move to another drive.
+rover-operations-original-kept = “{ $name }” changed while it was moving, so the original stays too
 rover-operations-contains-it = { $path } can't replace a folder that contains it
 # The variables are sizes, such as "1.5 GB".
 rover-operations-no-space = Not enough space on { $drive }: need { $needed }, available { $available }

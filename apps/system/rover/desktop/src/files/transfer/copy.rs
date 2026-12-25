@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use luft_i18n::t;
 
 use super::resolve::available_destination;
+use super::seen::Seen;
 use super::tracker::{Mode, Tracker};
 use crate::details::look;
 use crate::files::operations::Resolution;
@@ -32,6 +33,9 @@ pub(super) fn copy_to(
 ) -> Result<(), String> {
     tracker.guard()?;
     let metadata = fs::symlink_metadata(source).map_err(|error| error.to_string())?;
+    if record {
+        tracker.seen = Seen::default();
+    }
     let placed = loop {
         match place(source, &target, &metadata) {
             Ok(placed) => break placed,
@@ -54,7 +58,7 @@ pub(super) fn copy_to(
                     tracker.settle()?;
                     continue;
                 }
-                return copy_elevated(source, &target, record, tracker);
+                return copy_elevated(source, &target, &metadata, record, tracker);
             }
             Err(error) => return Err(error.to_string()),
         }
@@ -63,6 +67,7 @@ pub(super) fn copy_to(
         let _ = remove_path(&target);
         return Err(error);
     }
+    tracker.seen.add(source, &metadata);
     if record {
         tracker.placed(source, &target);
     }
@@ -182,6 +187,7 @@ fn stream(source: &Path, input: File, output: File, tracker: &mut Tracker) -> Re
 fn copy_elevated(
     source: &Path,
     target: &Path,
+    metadata: &Metadata,
     record: bool,
     tracker: &mut Tracker,
 ) -> Result<(), String> {
@@ -194,6 +200,7 @@ fn copy_elevated(
         return tracker.defer(source, target);
     }
     privileged::copy(&[(source.to_path_buf(), target)])?;
+    tracker.seen.add(source, metadata);
     tracker.mark_done(source)
 }
 

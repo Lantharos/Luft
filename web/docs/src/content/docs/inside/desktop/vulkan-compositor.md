@@ -150,7 +150,7 @@ These protocols are for the shell's own surfaces:
   - If the lock screen stops, its outputs stay a solid colour until a new one takes over.
   - `kestrel_lock_manager_v1` shows the session behind the lock surfaces, so they can fade away before unlocking. From version 2 it says `abandoned` when the session is locked with no lock screen, and says it straight away to a manager bound while that's so.
 - The window list through `ext_foreign_toplevel_list_v1`. Each window carries its desktop entry as its app id: X11 windows are matched by `StartupWMClass`, class name or sandbox, and Steam games show as `steam_app_<id>`.
-- `kestrel_toplevel_control_v1` activates, minimizes and closes windows. It also:
+- `kestrel_toplevel_control_v1` activates, minimizes, maximizes and closes windows. It also:
   - keeps windows on top
   - reports the usable area on each display and the size and position during a move or resize, including character columns and rows for X11 apps with a size grid
   - lets Roof place a window in a [snap layout](/windows/snap-layouts/) or [tile](/windows/tiling/), return it to its floating position, or park it when it scrolls out of view

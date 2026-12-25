@@ -194,3 +194,60 @@ fn sheets_round_trip_through_excel() {
         "name\tcount\nDoe, Jo\t3\nAna\t4.5\n"
     );
 }
+
+#[test]
+fn dates_in_a_workbook_become_dates_in_text() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("days.xlsx");
+    let mut book = rust_xlsxwriter::Workbook::new();
+    let sheet = book.add_worksheet();
+    for (column, (value, format)) in [
+        (46_380.0, "yyyy-mm-dd"),
+        (46_380.604_166_666_664, "yyyy-mm-dd hh:mm"),
+        (0.25, "hh:mm:ss"),
+        (1.5, "[h]:mm:ss"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let format = rust_xlsxwriter::Format::new().set_num_format(format);
+        sheet
+            .write_number_with_format(0, column as u16, value, &format)
+            .unwrap();
+    }
+    book.save(&source).unwrap();
+    let text = run(&job(&[&source], folder.path(), "days.csv", "csv")).unwrap();
+    assert_eq!(
+        fs::read_to_string(text).unwrap(),
+        "2026-12-24,2026-12-24 14:30:00,06:00:00,36:00:00\n"
+    );
+}
+
+#[test]
+fn only_plain_numbers_become_numbers_in_excel() {
+    use calamine::{Data, Reader};
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("people.csv");
+    let kept = [
+        "+385911234567",
+        "01069",
+        "12345678901234567890",
+        "4111111111111111",
+        "1e5",
+        "inf",
+        "nan",
+        ".5",
+    ];
+    fs::write(&source, format!("{},-12,4.5,12.50\n", kept.join(","))).unwrap();
+    let excel = run(&job(&[&source], folder.path(), "people.xlsx", "xlsx")).unwrap();
+    let mut book = calamine::open_workbook_auto(&excel).unwrap();
+    let cells = book.worksheet_range_at(0).unwrap().unwrap();
+    let row = cells.rows().next().unwrap();
+    for (cell, text) in row.iter().zip(kept) {
+        assert_eq!(*cell, Data::String(text.to_owned()));
+    }
+    assert_eq!(
+        row[kept.len()..],
+        [Data::Float(-12.0), Data::Float(4.5), Data::Float(12.5)]
+    );
+}

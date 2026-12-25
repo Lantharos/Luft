@@ -2,9 +2,9 @@ use std::fs::{self, File};
 use std::io::{BufReader, BufWriter, Write};
 use std::path::Path;
 
-use calamine::{Data, Reader, Sheets, open_workbook_auto};
+use calamine::{Data, ExcelDateTime, Reader, Sheets, open_workbook_auto};
 use csv::{ReaderBuilder, WriterBuilder};
-use rust_xlsxwriter::Workbook;
+use rust_xlsxwriter::{Format, Workbook, Worksheet};
 
 use crate::engine::Progress;
 use crate::engine::error::{Failure, Result};
@@ -23,10 +23,65 @@ fn delimited(path: &Path, id: &str) -> Result<csv::Reader<BufReader<File>>> {
         .from_reader(BufReader::new(File::open(path)?)))
 }
 
+const EXACT_DIGITS: usize = 15;
+const GENERAL_DIGITS: usize = 11;
+const DAYS_IN_CALENDAR: f64 = 2_958_466.0;
+const MILLISECONDS_IN_DAY: f64 = 86_400_000.0;
+
+fn clock_text(hours: u64, minutes: u64, seconds: u64, milliseconds: u64) -> String {
+    let clock = format!("{hours:02}:{minutes:02}:{seconds:02}");
+    if milliseconds == 0 {
+        clock
+    } else {
+        format!("{clock}.{milliseconds:03}")
+    }
+}
+
+fn duration_text(days: f64) -> String {
+    let total = (days.abs() * MILLISECONDS_IN_DAY).round() as u64;
+    let seconds = total / 1000;
+    let clock = clock_text(
+        seconds / 3600,
+        seconds / 60 % 60,
+        seconds % 60,
+        total % 1000,
+    );
+    if days < 0.0 && total > 0 {
+        format!("-{clock}")
+    } else {
+        clock
+    }
+}
+
+fn date_text(moment: &ExcelDateTime) -> String {
+    let value = moment.as_f64();
+    if moment.is_duration() {
+        return duration_text(value);
+    }
+    if !(0.0..DAYS_IN_CALENDAR).contains(&value) {
+        return value.to_string();
+    }
+    let (year, month, day, hour, minute, second, millisecond) = moment.to_ymd_hms_milli();
+    let clock = clock_text(
+        hour.into(),
+        minute.into(),
+        second.into(),
+        millisecond.into(),
+    );
+    if value < 1.0 {
+        clock
+    } else if (hour, minute, second, millisecond) == (0, 0, 0, 0) {
+        format!("{year:04}-{month:02}-{day:02}")
+    } else {
+        format!("{year:04}-{month:02}-{day:02} {clock}")
+    }
+}
+
 fn cell_text(cell: &Data) -> String {
     match cell {
         Data::Empty => String::new(),
         Data::Float(value) if value.fract() == 0.0 && value.abs() < 1e15 => format!("{value:.0}"),
+        Data::DateTime(moment) => date_text(moment),
         other => other.to_string(),
     }
 }
@@ -69,6 +124,45 @@ fn from_workbook(job: &Job, progress: &Progress) -> Result<()> {
     Ok(())
 }
 
+struct Numbers {
+    formats: [Format; EXACT_DIGITS + 1],
+}
+
+impl Numbers {
+    fn new() -> Self {
+        Self {
+            formats: std::array::from_fn(|decimals| {
+                let format = Format::new();
+                match decimals {
+                    0 => format.set_num_format("0"),
+                    decimals => format.set_num_format(format!("0.{}", "0".repeat(decimals))),
+                }
+            }),
+        }
+    }
+
+    fn write(&self, sheet: &mut Worksheet, row: u32, column: u16, text: &str) -> Result<()> {
+        let digits = text.bytes().filter(u8::is_ascii_digit).count();
+        let decimals = text
+            .split_once('.')
+            .map_or(0, |(_, decimals)| decimals.len());
+        let number = text.parse::<f64>().ok().filter(|number| {
+            number.is_finite() && digits <= EXACT_DIGITS && format!("{number:.decimals$}") == text
+        });
+        match number {
+            Some(number) if digits <= GENERAL_DIGITS && number.to_string() == text => {
+                sheet.write_number(row, column, number)
+            }
+            Some(number) => {
+                sheet.write_number_with_format(row, column, number, &self.formats[decimals])
+            }
+            None => sheet.write_string(row, column, text),
+        }
+        .map(drop)
+        .map_err(Failure::damaged)
+    }
+}
+
 fn from_delimited(job: &Job, source: &str) -> Result<()> {
     let mut reader = delimited(&job.inputs[0], source)?;
     if job.format == "xlsx" {
@@ -76,15 +170,11 @@ fn from_delimited(job: &Job, source: &str) -> Result<()> {
         let sheet = book
             .add_worksheet_with_constant_memory()
             .map_err(Failure::damaged)?;
+        let numbers = Numbers::new();
         for (row, record) in reader.records().enumerate() {
             let record = record.map_err(Failure::damaged)?;
             for (column, value) in record.iter().enumerate() {
-                let (row, column) = (row as u32, column as u16);
-                match value.parse::<f64>() {
-                    Ok(number) => sheet.write_number(row, column, number).map(|_| ()),
-                    Err(_) => sheet.write_string(row, column, value).map(|_| ()),
-                }
-                .map_err(Failure::damaged)?;
+                numbers.write(sheet, row as u32, column as u16, value)?;
             }
         }
         return book.save(&job.temp).map_err(Failure::damaged);

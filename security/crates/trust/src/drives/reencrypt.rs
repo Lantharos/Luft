@@ -9,6 +9,7 @@ use std::time::Duration;
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 
+use crate::system::host::command::Tool;
 use crate::system::secrets::secret::Secret;
 
 const IDLE_IO: libc::c_int = 3 << 13;
@@ -124,12 +125,19 @@ pub fn run(
     Ok(follow(&mut child, stop, on_battery, report))
 }
 
-/// Finishes the work at full speed, on a device nothing else uses.
+/// Finishes the work at full speed, on a device nothing else uses. A power cut leaves the piece
+/// it was on half written, which cryptsetup only puts right when it's told to.
 pub fn finish_offline(
     device: &Path,
     key: &Secret,
     report: &mut impl FnMut(Progress),
 ) -> Result<()> {
+    Tool::new("cryptsetup")
+        .args(["repair", "--batch-mode", "--key-file", "-"])
+        .arg(device)
+        .input(key)
+        .unhurried()
+        .status()?;
     let mut command = command(device, None);
     command.args(["--force-offline-reencrypt", "--batch-mode"]);
     let never = AtomicBool::new(false);

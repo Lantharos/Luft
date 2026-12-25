@@ -140,7 +140,27 @@ mkdir -p /sysroot/state/os/default/var/lib /var/lib
 mount --bind /sysroot/state/os/default/var/lib /var/lib
 guest_key="zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong"
 home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
+stop_encrypting() {
+    local process name key value
+    while kill -0 "$1" 2>/dev/null; do
+        for process in /proc/[0-9]*; do
+            read -r name 2>/dev/null <"$process/comm" || continue
+            [[ $name == cryptsetup ]] || continue
+            while read -r key value; do
+                if [[ $key == write_bytes: ]] && ((value > 128 << 20)); then
+                    kill -9 "${process#/proc/}"
+                    return
+                fi
+            done 2>/dev/null <"$process/io" || continue
+        done
+    done
+}
 if grep -qw import /proc/cmdline; then
+    trustctl encryption convert-machine "$(< /state/machine-id)" --resume <<<"$recovery" &
+    converting=$!
+    stop_encrypting "$converting"
+    if wait "$converting"; then exit 1; fi
+    echo "Interrupted the key change halfway"
     echo "$recovery" | trustctl encryption convert-machine "$(< /state/machine-id)" --resume
     status=0
     printf %s startup-passphrase | cryptsetup open --test-passphrase --key-file - /dev/vda3 || status=$?

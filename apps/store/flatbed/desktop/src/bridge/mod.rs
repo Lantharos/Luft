@@ -80,6 +80,7 @@ pub fn register(window: SabineWindow) -> SabineWindow {
     let window = scanners::declare(export::declare(camera::register(window)));
     window
         .bridge_event(&document::CHANGED)
+        .bridge_event(&document::UNSAVED)
         .command_async("app_state", |Empty {}| state::app_state())
         .command_async("choose_pictures", choose_pictures)
         .command_async("import_pictures", |Paths { paths }| {

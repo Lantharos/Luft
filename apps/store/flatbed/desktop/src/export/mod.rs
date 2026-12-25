@@ -59,11 +59,11 @@ pub struct Saved {
 }
 
 pub async fn save(request: Save) -> Result<Option<Saved>, String> {
-    let (pages, mode, _) = document::snapshot();
-    if pages.is_empty() {
+    let (asked, ..) = document::snapshot();
+    if asked.is_empty() {
         return Ok(None);
     }
-    let one_file = request.format == Format::Pdf || pages.len() == 1;
+    let one_file = request.format == Format::Pdf || asked.len() == 1;
     let target = if one_file {
         choose_file(&request).await?
     } else {
@@ -73,13 +73,21 @@ pub async fn save(request: Save) -> Result<Option<Saved>, String> {
         return Ok(None);
     };
     let paper = settings::current().paper;
-    tokio::task::spawn_blocking(move || match request.format {
-        Format::Pdf => save_pdf(&target, &request.name, &pages, paper, request.searchable),
-        format => save_pictures(&target, &request.name, &pages, mode, format),
+    tokio::task::spawn_blocking(move || {
+        document::wait_until_developed();
+        let (mut pages, mode, _) = document::snapshot();
+        pages.retain(|page| asked.iter().any(|asked| asked.id == page.id));
+        if pages.is_empty() {
+            return Ok(None);
+        }
+        match request.format {
+            Format::Pdf => save_pdf(&target, &request.name, &pages, paper, request.searchable),
+            format => save_pictures(&target, &request.name, &pages, mode, format),
+        }
+        .map(Some)
     })
     .await
     .map_err(|error| error.to_string())?
-    .map(Some)
 }
 
 async fn choose_file(request: &Save) -> Result<Option<PathBuf>, String> {

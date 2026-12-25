@@ -87,7 +87,7 @@ Until the disk is open, every device works, because the list of trusted devices 
 
 ### Thunderbolt
 
-Thunderbolt and USB4 devices that tunnel PCIe are approved by boltd, which connects new ones by itself when the computer's IOMMU protects memory. In `known-only`, portguard sets boltd's `AuthMode` to `disabled`, which boltd keeps across restarts, and writes the device's `authorized` itself, by the same rules: its vendor and device IDs and unique ID, in the same place in the Thunderbolt tree, or an administrator's approval. Other modes give it back to boltd. A computer whose firmware sets the security level to `none` or `dponly` connects devices before any program could decide, so only its IOMMU protects it. USB devices behind a Thunderbolt dock are on a USB bus of their own and follow the USB rules.
+Thunderbolt and USB4 devices that tunnel PCIe are approved by boltd, which connects new ones by itself when the computer's IOMMU protects memory. In `known-only`, portguard sets boltd's `AuthMode` to `disabled`, again at each sign-in and whenever boltd starts, which boltd keeps across restarts, and writes the device's `authorized` itself, by the same rules: its vendor and device IDs and unique ID, in the same place in the Thunderbolt tree, or an administrator's approval. Other modes give it back to boltd. A computer whose firmware sets the security level to `none` or `dponly` connects devices before any program could decide, so only its IOMMU protects it. USB devices behind a Thunderbolt dock are on a USB bus of their own and follow the USB rules.
 
 ### Rescue
 

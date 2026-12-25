@@ -295,6 +295,9 @@ impl Protection {
     pub fn switch(&mut self, signed_in: Option<SignedIn>) -> Change {
         self.track(|protection| {
             protection.unlocked.switch(signed_in);
+            if protection.unlocked.person().is_some() {
+                protection.bolt = Some(protection.mode);
+            }
             protection.settle()
         })
     }

@@ -144,9 +144,11 @@ fn register_trash(window: SabineWindow, state: &RoverState) -> SabineWindow {
         .with("delete_permanently", state, |state, Ids { ids }| {
             trash::delete_permanently(ids, &state.queue)
         })
-        .command("empty_trash", |TrashLocation { trash_path }| {
-            trash::empty_trash(trash_path)
-        })
+        .with(
+            "empty_trash",
+            state,
+            |state, TrashLocation { trash_path }| trash::empty_trash(trash_path, &state.queue),
+        )
         .with("list_operations", state, |state, Empty {}| {
             Ok(state.queue.operations())
         })

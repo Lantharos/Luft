@@ -1,6 +1,7 @@
 mod locations;
 mod put;
 
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -9,7 +10,7 @@ use luft_i18n::t;
 use serde::Serialize;
 
 use super::operations::{OperationPhase, OperationType, OperationsQueue};
-use super::privileged::{self, remove_or_defer, remove_paths};
+use super::privileged::{self, remove_or_defer};
 use crate::files::text::first_name;
 use crate::history::{History, Step};
 use crate::l10n::L10N;
@@ -148,51 +149,92 @@ pub fn delete_items(paths: Vec<String>, queue: &OperationsQueue) -> Result<(), S
 }
 
 pub fn delete_permanently(ids: Vec<String>, queue: &OperationsQueue) -> Result<(), String> {
+    let items = ids
+        .iter()
+        .map(|id| Located::find(id, &locations))
+        .collect::<Result<_, _>>()?;
+    remove_for_good(items, queue)
+}
+
+pub fn empty_trash(trash_path: Option<String>, queue: &OperationsQueue) -> Result<(), String> {
+    let locations = trash_locations()?;
+    let emptied: Vec<PathBuf> = match trash_path {
+        Some(path) if locations.iter().any(|location| location.path == path) => vec![path.into()],
+        Some(path) => return Err(t!(L10N, "rover-trash-unknown-location", path = path)),
+        None => locations
+            .into_iter()
+            .map(|location| location.path.into())
+            .collect(),
+    };
+    let items: Vec<Located> = emptied
+        .iter()
+        .flat_map(|trash| {
+            names_in(trash.join("files")).map(|name| Located::named(trash.clone(), &name))
+        })
+        .collect();
+    if !items.is_empty() {
+        remove_for_good(items, queue)?;
+    }
+    emptied.iter().for_each(|trash| forget_strays(trash));
+    Ok(())
+}
+
+/// Deletes what it can of the items, asks an administrator once about the
+/// rest, and answers the first thing that went wrong.
+fn remove_for_good(items: Vec<Located>, queue: &OperationsQueue) -> Result<(), String> {
+    let id = queue.start(OperationType::Delete, OperationPhase::Deleting, items.len());
     let locations = trash_locations()?;
     let mut denied = Vec::new();
     let mut notes = Vec::new();
-    let (id, removed) = run_batch(
-        queue,
-        OperationType::Delete,
-        OperationPhase::Deleting,
-        ids,
-        |item, id| {
-            let item = Located::find(&item, &locations)?;
-            let proceed = || queue.guard(id).map_err(io::Error::other);
-            if remove_or_defer(item.file, &mut denied, proceed)? {
-                let _ = fs::remove_file(&item.info);
-            } else {
-                notes.push(item.info);
+    let mut failed = Ok(());
+    for (index, item) in items.into_iter().enumerate() {
+        if queue.guard(&id).is_err() {
+            break;
+        }
+        queue.update_progress(
+            &id,
+            Some(item.file.to_string_lossy().into_owned()),
+            0,
+            index,
+        );
+        let proceed = || queue.guard(&id).map_err(io::Error::other);
+        match remove_or_defer(item.file, &mut denied, proceed) {
+            Ok(true) => {
+                let _ = fs::remove_file(item.info);
             }
-            Ok(())
-        },
-    );
-    let result = removed.and_then(|()| {
+            Ok(false) => notes.push(item.info),
+            Err(error) => failed = failed.and(Err(error)),
+        }
+    }
+    let result = queue.commit(&id).and_then(|()| {
         privileged::delete(&denied)?;
         for note in notes {
             let _ = fs::remove_file(note);
         }
-        Ok(())
+        failed
     });
     queue.finish(&id, result)
 }
 
-pub fn empty_trash(trash_path: Option<String>) -> Result<(), String> {
-    let locations = trash_locations()?;
-    let targets: Vec<String> = match trash_path {
-        Some(path) if locations.iter().any(|location| location.path == path) => vec![path],
-        Some(path) => return Err(t!(L10N, "rover-trash-unknown-location", path = path)),
-        None => locations
-            .into_iter()
-            .map(|location| location.path)
-            .collect(),
-    };
-    remove_paths(targets.iter().flat_map(|target| {
-        ["files", "info"]
-            .into_iter()
-            .filter_map(|folder| fs::read_dir(Path::new(target).join(folder)).ok())
-            .flat_map(|entries| entries.flatten().map(|entry| entry.path()))
-    }))
+/// Removes the notes about items that left the trash without them.
+fn forget_strays(trash: &Path) {
+    let info = trash.join("info");
+    for name in names_in(info.clone()) {
+        let gone = Path::new(&name).file_stem().is_some_and(|item| {
+            let file = trash.join("files").join(item);
+            file.symlink_metadata()
+                .is_err_and(|error| error.kind() == io::ErrorKind::NotFound)
+        });
+        if gone {
+            let _ = fs::remove_file(info.join(name));
+        }
+    }
+}
+
+fn names_in(folder: PathBuf) -> impl Iterator<Item = OsString> {
+    fs::read_dir(folder)
+        .into_iter()
+        .flat_map(|entries| entries.flatten().map(|entry| entry.file_name()))
 }
 
 /// Runs `action` on every item, showing how far it got, and answers the
@@ -236,15 +278,18 @@ impl Located {
             .any(|location| Path::new(&location.path) == trash)
         {
             return Err(t!(L10N, "rover-trash-outside", item = id));
+        Ok(Self::named(trash.to_path_buf(), name))
+    }
+
+    fn named(trash: PathBuf, name: &OsStr) -> Self {
         }
         let mut info_name = name.to_os_string();
         info_name.push(".trashinfo");
-        let info = trash.join("info").join(info_name);
-        Ok(Self {
-            trash: trash.to_path_buf(),
-            file,
-            info,
-        })
+        Self {
+            file: trash.join("files").join(name),
+            info: trash.join("info").join(info_name),
+            trash,
+        }
     }
 
     fn trashed(self) -> Result<Trashed, String> {

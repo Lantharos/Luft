@@ -5,7 +5,7 @@
 	import { commands } from '#lib/bindings.js';
 	import type { FileEntry, SecurityKey } from '#lib/bindings.js';
 	import { dialogs } from '#lib/features/dialogs.svelte.js';
-	import { LONG_WORK } from '#lib/features/encryption.svelte.js';
+	import { LONG_WORK } from '#lib/bridge/index.js';
 	import AddKeyDialog from './AddKeyDialog.svelte';
 	import KeyList from './KeyList.svelte';
 	import NewPassword from './NewPassword.svelte';

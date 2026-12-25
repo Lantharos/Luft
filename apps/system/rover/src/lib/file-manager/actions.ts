@@ -1,6 +1,7 @@
 import { appWindow } from '@lantharos/sabine';
 import { basename, isInside, join, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
+import { LONG_WORK } from '#lib/bridge/index.js';
 import { dialogs } from '#lib/features/dialogs.svelte.js';
 import * as documents from '#lib/features/documents.js';
 import { offeredFiles, offerFiles } from './clipboard';
@@ -73,7 +74,7 @@ export class FileActions {
 	};
 
 	deleteForever = async (ids: string[]) => {
-		await commands.deletePermanently({ ids }).catch(this.#manager.notify);
+		await commands.deletePermanently({ ids }, LONG_WORK).catch(this.#manager.notify);
 		await this.#manager.loadTrash();
 	};
 
@@ -81,7 +82,7 @@ export class FileActions {
 		const manager = this.#manager;
 		const previous = manager.entries;
 		this.#hideEntries(paths);
-		await commands.deleteItems({ paths }).catch((caught) => {
+		await commands.deleteItems({ paths }, LONG_WORK).catch((caught) => {
 			manager.entries = previous;
 			manager.notify(caught);
 		});
@@ -99,7 +100,7 @@ export class FileActions {
 		const previous = manager.entries;
 		this.#hideEntries(paths);
 		try {
-			await commands.moveToTrash({ paths });
+			await commands.moveToTrash({ paths }, LONG_WORK);
 			if (manager.view === 'trash') await manager.loadTrash();
 		} catch (caught) {
 			manager.entries = previous;
@@ -109,12 +110,12 @@ export class FileActions {
 
 	restoreTrash = async (ids: string[]) => {
 		if (ids.length === 0) return;
-		await commands.restoreFromTrash({ ids }).catch(this.#manager.notify);
+		await commands.restoreFromTrash({ ids }, LONG_WORK).catch(this.#manager.notify);
 		await this.#manager.loadTrash();
 	};
 
 	emptyTrash = async (trashPath: string | null) => {
-		await commands.emptyTrash({ trashPath }).catch(this.#manager.notify);
+		await commands.emptyTrash({ trashPath }, LONG_WORK).catch(this.#manager.notify);
 		if (this.#manager.view === 'trash') await this.#manager.loadTrash();
 	};
 

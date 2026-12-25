@@ -2,10 +2,10 @@ import { t } from '@luft/i18n';
 import { activationToken, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import type { FileEntry, Unlocking, Ways } from '#lib/bindings.js';
+import { LONG_WORK } from '#lib/bridge/index.js';
 import type { FileManager } from '#lib/file-manager/manager.svelte.js';
 import { dialogs } from './dialogs.svelte';
 
-export const LONG_WORK = { timeoutMs: 24 * 60 * 60 * 1000 };
 export const KEY_WAIT = { timeoutMs: 120_000 };
 
 export interface UnlockRequest {

@@ -35,6 +35,11 @@ pub(super) fn exists(user: &str) -> Result<bool> {
     Ok(rows(&current.passwd, 7).any(|row| row.name() == user))
 }
 
+pub(super) fn group_exists(gid: u32) -> Result<bool> {
+    let current = Databases::current()?;
+    Ok(rows(&current.group, 4).any(|row| row.id() == Some(gid)))
+}
+
 impl Account {
     pub(super) fn administrator(&self) -> Result<bool> {
         self.verify()?;

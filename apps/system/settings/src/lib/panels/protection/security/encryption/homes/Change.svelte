@@ -5,9 +5,10 @@
 	import { generateRecoveryKey, printRecoveryKey, saveRecoveryKey } from '../../api';
 	import Phrase from './Phrase.svelte';
 
-	let { operation, user, recoveryRequired = false, onclose, ondone }: {
-		operation: 'fingerprint' | 'add' | 'reset' | 'retire' | 'request' | 'create' | 'remove' | 'replace' | 'reseal' | 'enable';
+	let { operation, user, home, recoveryRequired = false, onclose, ondone }: {
+		operation: 'fingerprint' | 'add' | 'reset' | 'retire' | 'request' | 'create' | 'remove' | 'replace' | 'reseal' | 'enable' | 'restore' | 'erase';
 		user: string;
+		home?: string;
 		recoveryRequired?: boolean;
 		onclose: () => void;
 		ondone: () => void;
@@ -26,7 +27,7 @@
 	let adding = $derived(operation === 'add' && !handedOver);
 	let problem = $state('');
 	let busy = $state(false);
-	let forgetting = $state(false);
+	let alternative = $state(false);
 	let adminPassword = $state('');
 	let ownKey = $derived(operation === 'create' || operation === 'replace' || operation === 'remove');
 	let fresh = $derived(operation === 'create' || operation === 'replace' || (operation === 'add' && recoveryRequired));
@@ -45,12 +46,13 @@
 		(operation !== 'add' || /^[a-z][a-z0-9_-]{0,31}$/.test(name)) &&
 		(operation === 'reset' || operation === 'reseal' || Boolean(adminPassword)) &&
 		(!needsKey || Boolean(entered)) &&
+		(operation !== 'restore' || Boolean(password)) &&
 		(adding || !setting || validPassword)));
 
-	async function submit(forget = false) {
+	async function submit(other: string | null = null) {
 		if (!ready) return;
 		busy = true;
-		forgetting = forget;
+		alternative = other !== null;
 		problem = '';
 		try {
 			if (adding) {
@@ -62,7 +64,7 @@
 				return;
 			}
 			await commands.securityManageHome({
-				operation: forget ? 'forget-fingerprint' : operation, user: target,
+				operation: other ?? operation, user: home ?? target,
 				password: ownKey ? adminPassword : password,
 				authorization: operation === 'reseal' ? entered : ownKey ? '' : adminPassword,
 				phrase: operation === 'reset' || operation === 'enable' ? entered : generated
@@ -108,6 +110,10 @@
 			<p>{t('settings-homes-lockout')}</p>
 		{:else if operation === 'retire'}
 			<p>{t('settings-homes-archive', { user })}</p>
+		{:else if operation === 'restore'}
+			<p>{t('settings-homes-restore-help', { user })}</p>
+		{:else if operation === 'erase'}
+			<p>{t('settings-homes-erase-warning', { user })}</p>
 		{:else if operation === 'reset'}
 			<p>{t('settings-homes-reset-warning', { user })}</p>
 		{/if}
@@ -116,6 +122,9 @@
 		{/if}
 		{#if !handedOver && operation !== 'reset' && operation !== 'reseal'}
 			<PasswordField label={t('settings-homes-password')} showLabel bind:value={adminPassword} autocomplete="current-password" />
+		{/if}
+		{#if operation === 'restore'}
+			<PasswordField label={t('settings-homes-their-password', { user })} showLabel bind:value={password} autocomplete="off" />
 		{/if}
 		{#if setting && !adding}
 			<PasswordField label={t('settings-users-password-new')} showLabel bind:value={password} autocomplete="new-password" />
@@ -127,11 +136,13 @@
 		{#if generated || handedOver}
 			<button type="button" class="button" disabled={busy} onclick={back}>{t('settings-navigate-back')}</button>
 		{:else if operation === 'fingerprint'}
-			<button type="button" class="button" disabled={!ready} onclick={() => submit(true)}>{#if busy && forgetting}<Spinner />{/if}{t('settings-homes-forget-fingerprint')}</button>
+			<button type="button" class="button" disabled={!ready} onclick={() => submit('forget-fingerprint')}>{#if busy && alternative}<Spinner />{/if}{t('settings-homes-forget-fingerprint')}</button>
+		{:else if operation === 'retire'}
+			<button type="button" class="button danger mr-auto" disabled={!ready} onclick={() => submit('delete')}>{#if busy && alternative}<Spinner />{/if}{t('settings-homes-retire-delete')}</button>
 		{/if}
 		<button type="button" class="button" disabled={busy} onclick={onclose}>{t('settings-users-cancel')}</button>
-		<button type="button" class="button primary" disabled={!ready} onclick={() => submit()}>
-			{#if busy && !forgetting}<Spinner />{/if}{action}
+		<button type="button" class={['button', operation === 'erase' ? 'danger' : 'primary']} disabled={!ready} onclick={() => submit()}>
+			{#if busy && !alternative}<Spinner />{/if}{action}
 		</button>
 	{/snippet}
 </Dialog>

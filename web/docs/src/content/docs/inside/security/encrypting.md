@@ -141,6 +141,8 @@ After sign-out, `trustctl encryption retire-home NAME UUID --authorize OTHER_NAM
 
 The command leaves the local Unix account in place. Settings uses the administrator’s account password to add or retire an account. Removing an account in Settings also runs `userdel` after retirement. The archived home retains its own keys. Only the archived account’s own credentials can open it. Retirement cannot revoke access to earlier copies of the disk.
 
+`KeptHomes` in trustd’s `Disk` state lists the archived homes while the machine volume is open. Deleting one erases the keyslots in its LUKS header, then removes the image and its record. Restoring one first checks the account’s old password against the home, adds the Unix account again with the same numbers, and enrolls new machine slots with the administrator’s access. A recovery key keeps working, since the home holds its machine credential. Security keys, smart cards and fingerprints have to be added again. The archived record goes last, so the next attempt first undoes one that was cut off.
+
 ### Managing a personal recovery key
 
 The signed-in owner confirms their password to create, replace or remove a key. Creating a key adds slots to both volumes without rewriting the data. Removal checks the password slots first and is unavailable with trusted startup. The temporary conversion of existing installations still requires a recovery key for each person.

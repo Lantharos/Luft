@@ -391,6 +391,25 @@ RULE
         manage retire second owner-password "" ""
         [[ ! -e /var/lib/luft-accounts/$uid ]]
         if id second; then exit 1; fi
+        kept() { grep -l '"user":"second","uid":'"$uid," /run/trustd/machine/retired/*-????????????; }
+        home=$(basename "$(kept)")
+        if manage restore "$home" owner-password "" second-password; then exit 1; fi
+        if id second; then exit 1; fi
+        manage restore "$home" owner-password "" reset-password
+        [[ $(id -u second) == "$uid" && -e /var/lib/luft-accounts/$uid && ! -e /run/trustd/machine/retired/$home ]]
+        echo reset-password | trustctl encryption login second
+        mountpoint -q /var/home/second
+        trustctl encryption logout "$uid"
+        manage reset second "" "$other_key" second-password
+        manage retire second owner-password "" ""
+        manage erase "$home" owner-password "" ""
+        [[ ! -e /run/trustd/machine/retired/$home && ! -e /run/trustd/machine/retired/$home.home ]]
+        manage add second owner-password "" second-password
+        home=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "/var/lib/luft-accounts/$(id -u second)")
+        manage delete second owner-password "" ""
+        if id second; then exit 1; fi
+        [[ ! -e /run/trustd/machine/retired/$home && ! -e /run/trustd/machine/retired/$home.home ]]
+        echo "Removed accounts restored and deleted"
         /usr/libexec/login-password-check
     fi
     echo "Account management verified"

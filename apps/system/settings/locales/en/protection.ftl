@@ -609,7 +609,15 @@ settings-homes-name = Username
 settings-homes-handover = Enter your password, then let the new user finish setting up their account.
 settings-homes-choose-password = Choose a password for { $user }.
 settings-homes-retire = Remove account
-settings-homes-archive = { $user } will lose access. Their encrypted files will stay on this computer.
+settings-homes-archive = { $user } will lose access. Their files stay on this computer unless you delete them too.
+settings-homes-retire-delete = Remove and delete files
+# After the name of someone whose account was removed.
+settings-homes-kept = Removed, { $size } of files kept
+settings-homes-restore = Restore account
+settings-homes-restore-help = { $user } gets their account and files back, and signs in with the password they had.
+settings-homes-their-password = Password for { $user }
+settings-homes-erase = Delete files
+settings-homes-erase-warning = This deletes the files { $user } left on this computer for good.
 settings-homes-reset = Reset password
 settings-homes-reset-warning = Use { $user }’s recovery key. Their old password may still be needed for saved passwords.
 settings-homes-create = Create recovery key

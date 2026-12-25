@@ -35,12 +35,16 @@ impl Account {
         paths::write_private(&root.join(".machine-access"), key.bytes())?;
         File::open(root)?.sync_all()?;
         super::policy::dismiss(self)?;
+        self.mark_ready()
+    }
+
+    pub(super) fn mark_ready(&self) -> Result<()> {
         paths::write_private(&self.ready_file(), b"")?;
         File::open(super::PRIVATE)?.sync_all()?;
         Ok(())
     }
 
-    fn machine_key(&self) -> Result<account::SlotKey> {
+    pub(super) fn machine_key(&self) -> Result<account::SlotKey> {
         let mount = home::home(&self.id).0;
         account::SlotKey::from_secret(Secret::new(fs::read(
             Path::new(&mount).join(".machine-access"),

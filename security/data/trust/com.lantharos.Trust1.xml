@@ -25,6 +25,7 @@
       trust Luft's key yet), Available (b), Reason (s).
 
     Disk: Device (s), Encrypted (b),
+      KeptHomes (a(sst), the name, id and size of each home an account left behind while someone is signed in),
       Encrypting (s: "" when nothing is changing, "after-restart" once EncryptSystemDisk asked for it,
       "encrypting" while it runs, "waiting" while it's stopped, such as on battery), Progress (d, 0 to 1),
       Remaining (t, seconds),
@@ -72,6 +73,10 @@
          Otherwise a passphrase is required and is the only key until it's done: the restart asks for it
          before it starts encrypting, each later restart asks for it to unlock, and the recovery key is added
          once it's done. Neither key is kept anywhere in the clear. -->
+    <!-- The credentials are the caller's password, a recovery key and a new password, or "" where an operation
+         doesn't need one. "delete" removes an account with its home, "retire" keeps that home in KeptHomes.
+         "erase" deletes a kept home and "restore" brings its account back with the password it had; both take
+         the home's id as the user. -->
     <method name="ManagePrivateHome">
       <arg name="operation" type="s" direction="in"/>
       <arg name="user" type="s" direction="in"/>

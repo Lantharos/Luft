@@ -82,7 +82,7 @@ pub(super) fn added() -> Result<()> {
     Ok(())
 }
 
-fn forget(user: &str) -> Result<()> {
+pub(super) fn forget(user: &str) -> Result<()> {
     if let Ok((uid, _)) = local(user)
         && !Path::new(DIRECTORY).join(uid.to_string()).try_exists()?
     {

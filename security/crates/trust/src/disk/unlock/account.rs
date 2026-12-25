@@ -396,6 +396,18 @@ fn remove_factor(device: &Path, account: &str, factor: &str, before: &luks::Head
     keys::remove_slot(device, before, *id)
 }
 
+/// Removes the slots of every security key, smart card and fingerprint of an account.
+pub(crate) fn forget_devices(device: &Path, account: &str) -> Result<()> {
+    let own = ["", ENROLLMENT, RECOVERY_FACTOR];
+    for (_, token) in &header(device, account)?.tokens {
+        if token.kind == TOKEN && token.account == account && !own.contains(&token.device.as_str())
+        {
+            detach(device, account, &token.device)?;
+        }
+    }
+    Ok(())
+}
+
 pub(crate) fn require_tpm(device: &Path, account: &str) -> Result<()> {
     let before = header(device, account)?;
     for (_, token) in &before.tokens {

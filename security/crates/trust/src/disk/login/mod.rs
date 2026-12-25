@@ -19,7 +19,7 @@ pub mod password;
 pub mod recovery;
 mod registration;
 mod retirement;
-pub use retirement::retire;
+pub use retirement::{Kept, kept, retire};
 pub mod transition;
 
 use std::ffi::CString;

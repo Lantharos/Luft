@@ -306,7 +306,7 @@ Quick settings and the calendar share a popup when both buttons use the same anc
 
 When a popup or overlay closes, Adler destroys its Wayland surface and stops drawing. It keeps up to 32 MiB of Vulkan buffers for reuse. A matching panel can take those buffers once the compositor releases them. Adler paints the new contents before showing the panel. Up to 8 MiB of textures can also stay on the GPU while the app still holds the images.
 
-Roof makes a small copy of the wallpaper when it reads the desktop colours. Task View uses that copy for the workspace strip, so opening the overview never has to decode the full wallpaper.
+Roof makes a small copy of the wallpaper, takes the desktop colours from it and keeps it in `~/.cache/roof/wallpaper` until the wallpaper changes. Task View uses that copy for the workspace strip, so opening the overview never has to decode the full wallpaper.
 
 ### Finding apps and windows
 

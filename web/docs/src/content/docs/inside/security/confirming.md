@@ -11,7 +11,7 @@ These prompts can't stop malware that already runs as you, which could act on th
 
 ## How a prompt behaves
 
-Every system prompt, from the firewall's question and polkit's prompt to the portal's requests, stays until one of its buttons is picked. Clicking elsewhere, Escape and typing don't close it. For 0.75 seconds after it appears it ignores keys, clicks and taps, so a key held down for something else can't answer it.
+Every system prompt, from the firewall's question and polkit's prompt to the portal's requests, stays until it's answered. Clicking elsewhere and typing don't close it. Escape turns the request down, and so does Enter, unless the prompt is there to type or choose something, like a password or the app to open a file with. For 0.75 seconds after it appears Enter, Escape and its buttons do nothing, so a key or click meant for something else can't answer it.
 
 No prompt shows over the lock screen. Every dialog goes through one gate in Kestrel: while the screen is locked a prompt waits off screen, where it can't take the keyboard, and shows after the unlock. Keyring prompts and the confirmation to restart or log out, are refused instead and asked again later. The one prompt the lock screen lets through is the confirmation for its own power menu.
 

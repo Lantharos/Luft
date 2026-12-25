@@ -1,11 +1,11 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use luft_variant::Channel;
 use serde_json::Value;
 
-use super::{Args, REPOSITORY};
+use super::{Args, Obstacle, REPOSITORY};
 
 pub(super) fn running() -> Result<Args> {
     let output = Command::new("/usr/bin/bootc")
@@ -16,10 +16,9 @@ pub(super) fn running() -> Result<Args> {
         "Cannot determine the running system"
     );
     let host: Value = serde_json::from_slice(&output.stdout)?;
-    ensure!(
-        host.pointer("/status/staged").is_none_or(Value::is_null),
-        "Restart to finish the pending update first"
-    );
+    if !host.pointer("/status/staged").is_none_or(Value::is_null) {
+        bail!(Obstacle::Update);
+    }
     let booted = host
         .pointer("/status/booted/image")
         .context("Missing booted image")?;

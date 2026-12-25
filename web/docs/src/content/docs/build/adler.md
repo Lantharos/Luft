@@ -81,6 +81,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
 | `cursor(shape)` | Use `text` for the I-beam over editable text, `crosshair` for precise pointing, `hidden` to hide the pointer and `default` to restore the arrow |
 | `onModifiers` | Which modifier keys are held while the app has the keyboard |
+| `onKey` | Keys pressed while the app has the keyboard. `repeat` is set on the ones a held key sends |
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |
 
 A finger on a touchscreen clicks and drags like the pointer.
@@ -95,7 +96,7 @@ An app can be one of three things:
 - **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin. `focusLayer` gives the keyboard to a `<layer>` that takes it on demand.
 - **A lock screen**, which locks the session through `ext-session-lock-v1` until it calls `quit()`.
   - A lock screen that crashes leaves the session locked.
-  - Started with `LOCK_READY_FD` set, it writes a line to that descriptor once the session is locked.
+  - Started with `LOCK_READY_FD` set, it writes a byte to that descriptor once the session is locked, and another when `revealSession()` starts showing it again.
   - `revealSession()` shows the session behind it, so it can fade away first.
 
 `outputs()` lists the displays. A `<cover output={id}>` fills another display with the app's content: as the lock surface there or, for a layer-shell app, as a copy placed the same way.

@@ -3,13 +3,14 @@ mod nightly;
 mod people;
 mod sign_in;
 
+use std::fmt;
 use std::fs::{self, File};
 use std::io::Read;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use clap::Parser;
 use luft_variant::policy;
 use serde_json::Value;
@@ -53,6 +54,43 @@ struct Args {
     space_mib: u64,
 }
 
+/// What keeps the upgrade from being prepared until someone does something
+/// about it.
+#[derive(Debug)]
+enum Obstacle {
+    Update,
+    Offline,
+    Space(u64),
+}
+
+impl fmt::Display for Obstacle {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Self::Update => f.write_str("Restart to finish the pending update first"),
+            Self::Offline => f.write_str("Not connected to the internet"),
+            Self::Space(gigabytes) => write!(f, "{gigabytes} GB more have to be free"),
+        }
+    }
+}
+
+/// Whether NetworkManager found out that the internet can't be reached from
+/// here, or only through a page to sign in at first.
+fn offline() -> Result<bool> {
+    let output = Command::new("/usr/bin/busctl")
+        .args([
+            "call",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager",
+            "org.freedesktop.NetworkManager",
+            "CheckConnectivity",
+        ])
+        .output()?;
+    Ok(matches!(
+        output.stdout.as_slice(),
+        b"u 1\n" | b"u 2\n" | b"u 3\n"
+    ))
+}
+
 fn fetch(args: &Args, work: &Path) -> Result<PathBuf> {
     let hash = args
         .digest
@@ -86,6 +124,9 @@ fn fetch(args: &Args, work: &Path) -> Result<PathBuf> {
         .arg(format!("docker://{source}"))
         .arg(&destination)
         .status()?;
+    if !status.success() && offline()? {
+        bail!(Obstacle::Offline);
+    }
     ensure!(
         status.success() && fs::read_to_string(digest)?.trim() == args.digest,
         "Could not verify the selected Luft image"

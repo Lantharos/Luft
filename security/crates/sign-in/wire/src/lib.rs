@@ -16,6 +16,8 @@ pub enum Migration {
     Check(String),
     Enroll(String, [u8; 32]),
     Prepare(String, Secret),
+    /// Someone signs in because the upgrade can't go on. Nothing answers it.
+    Later,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -24,9 +26,16 @@ pub enum Preparation {
     Waiting,
     Enrolled,
     Unencrypted,
+    /// Only a restart is left.
     Ready,
     WrongKey,
     Power,
+    /// The new system can't be downloaded without the internet.
+    Offline,
+    /// How many gigabytes have to be freed first.
+    Space(u64),
+    /// An update waits for a restart.
+    Update,
     Failed,
 }
 

@@ -1,3 +1,4 @@
+use std::os::fd::AsRawFd;
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
 
@@ -7,6 +8,7 @@ pub const PASSWORD: &str = "password";
 
 const QUESTION_PATIENCE: Duration = Duration::from_secs(10);
 const WAIT_PATIENCE: Duration = Duration::from_secs(320);
+const REPEAT_MS: i32 = 400;
 
 fn connect(patience: Duration) -> Option<UnixStream> {
     let stream = UnixStream::connect(SOCKET).ok()?;
@@ -57,10 +59,22 @@ pub fn ways(user: &str) -> Vec<String> {
     }
 }
 
+fn silent(stream: &UnixStream) -> bool {
+    let mut poll = libc::pollfd {
+        fd: stream.as_raw_fd(),
+        events: libc::POLLIN,
+        revents: 0,
+    };
+    unsafe { libc::poll(&raw mut poll, 1, REPEAT_MS) <= 0 }
+}
+
 /// Runs the service's conversation for `request`, handing each question and
-/// notice to `relay`, and returns how it ended.
+/// notice to `relay`, and returns how it ended. With `repeating`, a notice is
+/// said again while the service waits for a key or card: greetd can only end
+/// a sign-in when its rules say something.
 pub fn converse(
     request: &Request,
+    repeating: bool,
     mut relay: impl FnMut(&Reply) -> Option<Vec<u8>>,
 ) -> Option<Reply> {
     let mut stream = connect(WAIT_PATIENCE)?;
@@ -74,6 +88,9 @@ pub fn converse(
             }
             Reply::Tell(_) => {
                 relay(&reply);
+                while repeating && silent(&stream) {
+                    relay(&reply)?;
+                }
             }
             ended => return Some(ended),
         }

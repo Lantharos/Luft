@@ -20,7 +20,7 @@ Read [How Luft fits together](/inside/architecture/) to find where a change belo
 
 ## Changelogs
 
-Every version has a changelog with only its own changes, grouped into Desktop, one group per app, System, and Installing (Install Luft, Meet Luft and the stick). A commit lands in a group by the files it changes. Commits that only touch CI, tests, checks, docs or development tools are left out. A nightly's changelog covers the commits since the nightly before it, and a stable release's merges every nightly since the previous release. There is no changelog file in the repository: the image carries its own, and Settings shows it under What's new.
+Every version has a changelog with only its own changes, grouped into Desktop, one group per app, System, and Installing (Install Luft, Meet Luft and the stick). A commit lands in a group by the files it changes. Commits that only touch CI, tests, checks, docs or development tools are left out. A nightly's changelog covers the commits since the nightly before it, and a stable release's merges every nightly since the previous release. There is no changelog file in the repository: the image carries its own, and Settings shows it under What's new. What people have to know before the upgrade to encrypted accounts is in `os/migration/notice.txt`, which goes first, under Before you update, in the first version that has it.
 
 ## D-Bus interfaces
 

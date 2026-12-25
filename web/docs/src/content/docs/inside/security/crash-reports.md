@@ -9,7 +9,7 @@ When one of Luft's own programs crashes, Luft can send a short report, only with
 
 ## Core dumps
 
-Crashes go to `systemd-coredump` as on Fedora. It writes the crashed thread's stack into the journal and keeps the compressed core in `/var/lib/systemd/coredump`, readable by root and the crashed program's own account, until systemd's retention removes it. Luft Keyring and its unlock service run with `LimitCORE=0`, so a crash of either leaves only the journal entry; the keyring also isn't dumpable while it runs.
+Crashes go to `systemd-coredump` as on Fedora. It writes the crashed thread's stack into the journal and keeps the compressed core in `/var/lib/systemd/coredump`, readable by root and the crashed program's own account, until systemd's retention removes it. Luft Keyring and its unlock service run with `LimitCORE=0`, so a crash of either leaves only the journal entry; the keyring also isn't dumpable while it runs. The lock screen, the login screen and the prompts people type passwords into set the same limit on themselves as they start.
 
 ## How reports are made
 

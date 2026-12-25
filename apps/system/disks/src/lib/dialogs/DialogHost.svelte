@@ -152,10 +152,12 @@
 		? t('disks-restore-drive', { drive: drive.name, size: bytes(drive.size), image: bytes(image.size) })
 		: t('disks-restore-partition', { name: target, drive: drive.name, image: bytes(image.size) })}
 	{@const run = () => disks.run(block, () => commands.disksImageRestore({ block, path: image.path }, WAIT))}
-	{#if whole && builtIn(drive)}
-		<EraseDriveDialog name={drive.name} title={t('disks-restore-title', { name: image.name })} {description} action={t('disks-restore-action')} {run} onclose={dialogs.close} />
-	{:else}
-		<ConfirmDialog title={t('disks-restore-title', { name: image.name })} {description} action={t('disks-restore-action')} danger {run} onclose={dialogs.close} />
+	{#if live(drive)}
+		{#if whole && builtIn(drive)}
+			<EraseDriveDialog name={drive.name} title={t('disks-restore-title', { name: image.name })} {description} action={t('disks-restore-action')} {run} onclose={dialogs.close} />
+		{:else}
+			<ConfirmDialog title={t('disks-restore-title', { name: image.name })} {description} action={t('disks-restore-action')} danger {run} onclose={dialogs.close} />
+		{/if}
 	{/if}
 {:else if dialog?.kind === 'finish-move'}
 	<FinishMoveDialog move={dialog.move} onclose={dialogs.close} />

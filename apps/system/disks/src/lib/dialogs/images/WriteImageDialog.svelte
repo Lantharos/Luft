@@ -17,9 +17,18 @@
 
 	let candidates = $derived(disks.drives.filter((drive) => !drive.system && !drive.readOnly && drive.size >= image.size));
 	let chosenId = $state<string | null>(null);
-	let chosen = $derived(candidates.find((drive) => drive.id === chosenId) ?? (candidates.length === 1 ? candidates[0] : null));
+	let chosen = $derived(chosenId === null && candidates.length === 1 ? candidates[0] : (candidates.find((drive) => drive.id === chosenId) ?? null));
 	let confirming = $state(false);
 	let working = $state(false);
+
+	$effect(() => {
+		if (!chosen) confirming = false;
+	});
+
+	function confirm() {
+		chosenId = chosen!.id;
+		confirming = true;
+	}
 
 	async function submit() {
 		if (!chosen) return;
@@ -63,7 +72,7 @@
 		</div>
 		{#snippet actions()}
 			<button type="button" class="button" onclick={onclose}>{t('disks-cancel')}</button>
-			<button type="button" class="button primary" disabled={!chosen} onclick={() => (confirming = true)}>{t('disks-continue')}</button>
+			<button type="button" class="button primary" disabled={!chosen} onclick={confirm}>{t('disks-continue')}</button>
 		{/snippet}
 	</Dialog>
 {/if}

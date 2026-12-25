@@ -159,6 +159,10 @@
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key": "Makes the post-quantum host key next to the ones sshd-keygen makes",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Labels the public half of the post-quantum host key for SELinux"
 	},
+	"security/data/trust/certificates/refresh.sh": {
+		"/etc/pki/ca-trust": "Brings the certificate store ca-certificates keeps there in line with the image after an update",
+		"/etc/pki/tls/certs": "Brings the certificate index OpenSSL reads in line with the image after an update"
+	},
 	"security/data/trust/dracut/module-setup.sh": {
 		"/etc/selinux/targeted/contexts/files/file_contexts$suffix": "Reads the SELinux file labels to include in the signed startup image"
 	},

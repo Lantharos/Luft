@@ -189,11 +189,13 @@ impl Places {
                 .map_or(Ok(()), |caches| empty(&caches.path)),
             Cleanup::Downloads => {
                 let old = self.old.lock().take().unwrap_or_default();
-                old.paths.iter().try_for_each(|path| {
-                    gio::File::for_path(path)
-                        .trash(gio::Cancellable::NONE)
-                        .map_err(|error| error.to_string())
-                })
+                let mut failure = None;
+                for path in &old.paths {
+                    if let Err(error) = gio::File::for_path(path).trash(gio::Cancellable::NONE) {
+                        failure = Some(error.to_string());
+                    }
+                }
+                failure.map_or(Ok(()), Err)
             }
         }
     }

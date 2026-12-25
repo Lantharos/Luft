@@ -5,6 +5,7 @@ mod packages;
 mod record;
 
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::{Context, Result, bail};
 use luft_i18n::t;
@@ -59,9 +60,12 @@ fn startups(plan: &Plan, at: &Path) -> Result<Vec<String>> {
     Ok(record::startups_on(esp.path()))
 }
 
-fn startup_partition(plan: &Plan) -> Result<()> {
+fn startup_partition(plan: &Plan, erased: &AtomicBool) -> Result<()> {
     match &plan.boot {
-        Some(boot) => disks::format(boot, Role::Xbootldr),
+        Some(boot) => {
+            erased.store(true, Ordering::Relaxed);
+            disks::format(boot, Role::Xbootldr)
+        }
         None => Ok(()),
     }
 }
@@ -70,6 +74,7 @@ pub fn prepare(
     plan: &Plan,
     target: &Path,
     protection: Option<&Protection>,
+    erased: &AtomicBool,
 ) -> Result<(Mounted, Kept)> {
     writable(&plan.root)?;
     writable(&plan.home.part)?;
@@ -87,7 +92,7 @@ pub fn prepare(
         let old = old::read(&top.path().join(subvolume));
         let old_name = disks::free_name(top.path(), OLD_SYSTEM);
         disks::new_subvolume(top.path())?;
-        startup_partition(plan)?;
+        startup_partition(plan, erased)?;
         disks::mark_root(&plan.root)?;
         let mounted = Mounted::open(
             &plan.root.device,
@@ -115,7 +120,8 @@ pub fn prepare(
         )?;
         old::read(opened.path())
     };
-    startup_partition(plan)?;
+    startup_partition(plan, erased)?;
+    erased.store(true, Ordering::Relaxed);
     let mounted = match protection {
         Some(protection) => {
             disks::erase(&plan.root, Role::Root)?;

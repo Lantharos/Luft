@@ -57,6 +57,7 @@
       <arg name="done" type="b"/>
     </signal>
     <property name="Early" type="b" access="read"/>
+    <property name="Erased" type="b" access="read"/>
     <property name="Error" type="s" access="read"/>
     <property name="Phase" type="s" access="read"/>
     <property name="Progress" type="d" access="read"/>

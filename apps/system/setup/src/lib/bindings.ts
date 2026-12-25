@@ -462,6 +462,7 @@ export type InstallerState = {
 	progress: number,
 	error: string,
 	secureBootCode: string,
+	erased: boolean,
 	release: Release,
 };
 

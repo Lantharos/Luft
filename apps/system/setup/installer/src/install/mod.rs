@@ -7,6 +7,7 @@ mod startup;
 pub mod windows;
 
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Condvar, Mutex};
 
 use anyhow::{Context, Result};
@@ -192,6 +193,8 @@ pub struct Job<'a> {
     pub protection: Option<Protection>,
     pub box_code: Option<Code>,
     pub organization: Option<Enrollment>,
+    /// Set once what the computer started before is being erased.
+    pub erased: &'a AtomicBool,
 }
 
 fn unpack_box(
@@ -231,7 +234,7 @@ fn prepare(job: &Job) -> Result<(Mounted, Option<Kept>)> {
                     anyhow::bail!(t!(L10N, "installer-encryption-failed"))
                 }
             };
-            let parts = wait(partition::apply(plan, &layout, temporary))?;
+            let parts = wait(partition::apply(plan, &layout, temporary, job.erased))?;
             let skipped: Vec<&str> = job
                 .meet
                 .iter()
@@ -244,7 +247,8 @@ fn prepare(job: &Job) -> Result<(Mounted, Option<Kept>)> {
             ))
         }
         Destination::Replace(plan) => {
-            let (mounted, kept) = replace::prepare(plan, job.target, job.protection.as_ref())?;
+            let (mounted, kept) =
+                replace::prepare(plan, job.target, job.protection.as_ref(), job.erased)?;
             Ok((mounted, Some(kept)))
         }
     }

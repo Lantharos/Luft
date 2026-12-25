@@ -55,6 +55,8 @@ pub struct Installer {
     status: Arc<Mutex<Status>>,
     answers: Arc<Answers>,
     started: Arc<AtomicBool>,
+    /// Whether an install since setup started erased what the computer started before.
+    erased: Arc<AtomicBool>,
     meet: Option<Handoff>,
     box_code: Arc<Mutex<Option<Zeroizing<String>>>>,
     enrollment: tokio::sync::Mutex<Option<Enrollment>>,
@@ -71,6 +73,7 @@ impl Installer {
             status: Arc::new(Mutex::new(Status::idle())),
             answers: Arc::default(),
             started: Arc::default(),
+            erased: Arc::default(),
             box_code: Arc::default(),
             enrollment: tokio::sync::Mutex::default(),
         }
@@ -153,6 +156,9 @@ async fn forward(installer: InterfaceRef<Installer>, mut updates: watch::Receive
             status.clone(),
         );
         let emitter = installer.signal_emitter();
+        if status.stage == Stage::Failed {
+            let _ = inner.erased_changed(emitter).await;
+        }
         if previous.stage != status.stage {
             let _ = inner.stage_changed(emitter).await;
         }
@@ -192,6 +198,11 @@ impl Installer {
     #[zbus(property)]
     fn secure_boot_code(&self) -> String {
         self.current().secure_boot_code
+    }
+
+    #[zbus(property)]
+    fn erased(&self) -> bool {
+        self.erased.load(Ordering::Relaxed)
     }
 
     #[zbus(property)]
@@ -290,12 +301,13 @@ impl Installer {
         let (sender, updates) = watch::channel(Status::idle());
         let installer = server.interface::<_, Installer>(PATH).await?;
         tokio::spawn(forward(installer, updates));
-        let (options, answers, idle, meet, started) = (
+        let (options, answers, idle, meet, started, erased) = (
             self.options.clone(),
             self.answers.clone(),
             self.idle.clone(),
             self.meet.clone(),
             self.started.clone(),
+            self.erased.clone(),
         );
         tokio::spawn(async move {
             let _activity = idle.hold();
@@ -310,6 +322,7 @@ impl Installer {
                     protection,
                     box_code: box_code.as_deref().and_then(|code| Code::parse(code)),
                     organization,
+                    erased: &erased,
                 };
                 install::run(job, |status| {
                     let _ = sender.send(status);

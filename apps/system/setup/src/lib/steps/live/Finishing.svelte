@@ -26,6 +26,10 @@
 	let problem = $state('');
 	let showingDetails = $state(false);
 	let fromStick = $derived(!install.intent);
+	let failure = $derived.by(() => {
+		if (status?.erased) return 'setup-finishing-failed-erased';
+		return fromStick ? 'setup-finishing-failed-stick' : 'setup-finishing-failed-trying';
+	});
 	let installed = $derived.by(() => {
 		if (install.forSomeoneElse && code) return { title: 'setup-secure-boot-finish-title', description: fromStick ? 'setup-handover-secure-boot-stick' : 'setup-handover-secure-boot' };
 		if (install.forSomeoneElse) return { title: 'setup-finishing-installed-title', description: fromStick ? 'setup-handover-restart-stick' : 'setup-handover-restart' };
@@ -45,7 +49,7 @@
 </script>
 
 {#if install.failed}
-	<StepFrame title={t('setup-finishing-failed-title')} description={t(fromStick ? 'setup-finishing-failed-stick' : 'setup-finishing-failed-trying')}>
+	<StepFrame title={t('setup-finishing-failed-title')} description={t(failure)}>
 		{#snippet actions()}
 			{#if status?.error}
 				<button type="button" class="plain-button large" onclick={() => (showingDetails = true)}>{t('setup-finishing-details')}</button>

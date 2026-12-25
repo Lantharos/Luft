@@ -344,6 +344,8 @@ setup-account-mismatch = The passwords don’t match
 
 setup-finishing-failed-title = Luft couldn’t be installed
 setup-finishing-failed-stick = Your computer still starts the way it did before. Try again, or keep using Luft from the USB stick.
+# Shown when the drive or the system Luft replaces was already erased when installing stopped
+setup-finishing-failed-erased = What Luft replaces was already erased, so your computer may not start. Try again before you restart it.
 setup-finishing-failed-trying = Your computer still starts the way it did before. Try again, or keep using Luft as it is now.
 setup-finishing-try-again = Try again
 setup-finishing-details = Details

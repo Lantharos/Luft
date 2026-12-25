@@ -56,6 +56,7 @@ pub struct InstallerState {
     progress: f64,
     error: String,
     secure_boot_code: String,
+    erased: bool,
     release: Release,
 }
 
@@ -97,6 +98,7 @@ pub async fn state() -> Result<Option<InstallerState>, String> {
         progress: get(&map, "Progress").unwrap_or_default(),
         error: text(&map, "Error"),
         secure_boot_code: text(&map, "SecureBootCode"),
+        erased: get(&map, "Erased").unwrap_or_default(),
         release: Release {
             early: get(&map, "Early").unwrap_or_default(),
             nightly: Version::is_nightly(&text(&map, "Version")),

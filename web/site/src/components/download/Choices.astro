@@ -4,6 +4,7 @@ import { formatSize, iso, meet } from '../../data/downloads';
 import { localize } from '../../i18n/pages';
 
 const { locale, t } = localize(Astro);
+const nightly = t('download-nightly', { nightly: iso.nightly }).replace('<a ', '<a data-astro-prefetch="false" ');
 const sized = (size: number | null) => (size ? ` · ${formatSize(size, locale)}` : '');
 ---
 
@@ -35,7 +36,7 @@ const sized = (size: number | null) => (size ? ` · ${formatSize(size, locale)}`
 		</p>
 		<div>
 			<Checksum />
-			<p class="mt-8 hidden max-w-md text-sm text-ink-muted [&_a]:link" data-nightly set:html={t('download-nightly', { nightly: iso.nightly })} />
+			<p class="mt-8 hidden max-w-md text-sm text-ink-muted [&_a]:link" data-nightly set:html={nightly} />
 		</div>
 	</div>
 </section>

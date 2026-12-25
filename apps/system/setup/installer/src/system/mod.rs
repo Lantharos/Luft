@@ -2,6 +2,7 @@ pub mod accounts;
 pub mod command;
 pub mod files;
 pub mod greetd;
+pub mod measure;
 pub mod mount;
 
 use std::ffi::CString;
@@ -10,7 +11,6 @@ use std::mem::MaybeUninit;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
-use command::Tool;
 use tokio::runtime::Handle;
 
 /// Waits for `future` on the service's runtime, from an install job's blocking thread.
@@ -33,14 +33,4 @@ pub fn used_space(path: &Path) -> Option<u64> {
 
 pub fn free_space(path: &Path) -> Option<u64> {
     measure(path).map(|stat| stat.f_bavail * stat.f_frsize)
-}
-
-pub fn size_of(folder: &Path) -> u64 {
-    Tool::new("du")
-        .args(["--summarize", "--one-file-system", "--bytes"])
-        .arg(folder)
-        .output()
-        .ok()
-        .and_then(|text| text.split_whitespace().next()?.parse().ok())
-        .unwrap_or(0)
 }

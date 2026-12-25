@@ -254,7 +254,7 @@ fn prepare(job: &Job) -> Result<(Mounted, Option<Kept>)> {
 
 fn first_account(
     job: &Job,
-    kept: &Option<Kept>,
+    kept: &mut Option<Kept>,
     account: Option<Account>,
     deployment: &mut Deployment,
     mounted: &Mounted,
@@ -306,7 +306,7 @@ fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
     for windows in &job.windows {
         windows.change();
     }
-    let (mounted, kept) = prepare(job)?;
+    let (mounted, mut kept) = prepare(job)?;
     let moving_box = job
         .meet
         .as_ref()
@@ -354,7 +354,7 @@ fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
     if for_someone_else {
         handoff::wait_for_owner(&deployment, phase::WITH_INSTALLER)?;
     } else {
-        let user = first_account(job, &kept, account, &mut deployment, &mounted, |done| {
+        let user = first_account(job, &mut kept, account, &mut deployment, &mounted, |done| {
             report(Status::at(
                 Stage::Configuring,
                 copied + (COPIED - copied) * done,

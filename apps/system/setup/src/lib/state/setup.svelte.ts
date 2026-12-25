@@ -34,8 +34,9 @@ class SetupState {
 			.trustState()
 			.catch(() => null)
 			.then((trust) => (this.trust = trust));
-		const [state, status] = await Promise.all([commands.appState(), commands.installerState(), i18n.ready]);
+		const [state, status] = await Promise.all([commands.appState(), commands.installerState()]);
 		const stops = [appearance.start(state)];
+		await i18n.ready;
 		this.hardware = state.hardware;
 		install.encryption = state.encryption;
 		stops.push(install.start(status, state.hardware, state.meet));

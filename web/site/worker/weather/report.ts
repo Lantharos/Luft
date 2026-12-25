@@ -19,10 +19,11 @@ function dayOf(start: number, end: number, periods: Period[]) {
 
 export async function report(latitude: number, longitude: number) {
 	const { hours, periods } = await forecast(latitude, longitude);
-	const first = Math.max(0, hours.findLastIndex(({ time }) => time <= Date.now() / 1000));
+	const time = Date.now() / 1000;
+	const first = Math.max(0, hours.findLastIndex((hour) => hour.time <= time));
 	const now = hours[first];
 	const midnight = calendar(zoneAt(latitude, longitude));
-	const midnights = Array.from({ length: DAYS + 1 }, (_, days) => midnight(now.time, days));
+	const midnights = Array.from({ length: DAYS + 1 }, (_, days) => midnight(time, days));
 	const sunOn = (day: number) => sunNear((midnights[day] + midnights[day + 1]) / 2, latitude, longitude);
 	return {
 		...now,

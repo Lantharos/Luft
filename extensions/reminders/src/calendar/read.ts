@@ -69,7 +69,7 @@ function weekdaysOf(codes: string): number[] | null {
 function patternOf(parts: Map<string, string>, start: Day): Repeat | null {
   const unit = UNITS[parts.get('FREQ') ?? ''];
   const every = Number(parts.get('INTERVAL') ?? 1);
-  if (!unit || !(every >= 1) || [...parts.keys()].some(part => !REPEAT_PARTS.has(part))) return null;
+  if (!unit || !(Number.isInteger(every) && every >= 1) || [...parts.keys()].some(part => !REPEAT_PARTS.has(part))) return null;
   const byDay = parts.get('BYDAY');
   const monthDay = parts.get('BYMONTHDAY');
   const months = parts.get('BYMONTH');

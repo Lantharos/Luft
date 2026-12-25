@@ -69,12 +69,11 @@ pub(super) fn arrivals(plan: &[(PathBuf, PathBuf)], steps: &[Step]) -> Vec<Strin
 }
 
 fn moved(source: &Path, target: PathBuf, tracker: &mut Tracker) -> Result<(), String> {
-    tracker.mark_done(&target)?;
     tracker.steps.push(Step::Moved {
         from: source.to_path_buf(),
-        to: target,
+        to: target.clone(),
     });
-    Ok(())
+    tracker.mark_done(&target)
 }
 
 fn merge(source: &Path, target: &Path, tracker: &mut Tracker) -> Result<(), String> {

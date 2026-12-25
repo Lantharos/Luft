@@ -1,6 +1,6 @@
-// Written by kestrel/ui/extensionApi.ts from kestrel/ui/src/extensions/api/v1/types.ts. Change that file, then run it again.
+// The extension API, version 1. Roof's side of it is in its crates/system/extensions/app/api/v1.
 
-/** Something an extension made that it, or Kestrel when the extension is turned off, can take away again. */
+/** Something an extension made that it, or Roof when the extension is turned off, can take away again. */
 export interface Disposable {
   dispose(): void;
 }
@@ -68,7 +68,7 @@ export interface Capabilities {
   network: Network;
 }
 
-/** Why Kestrel took an effect off the screen: its shader didn't compile, or frames got very slow with it. */
+/** Why Roof took an effect off the screen: its shader didn't compile, or frames got very slow with it. */
 export type ScreenEffectProblem = 'shader' | 'slow';
 
 /** A window as effects see it. */
@@ -82,7 +82,7 @@ export interface EffectWindow {
 }
 
 export interface ScreenEffectOptions {
-  /** The effect's name, translated, for the notification when Kestrel has to turn it off. */
+  /** The effect's name, translated, for the notification when Roof has to turn it off. */
   label: string;
   /**
    * Whether it stays on over something fullscreen. Off, which is the default, it comes off a fullscreen window, or the
@@ -90,18 +90,18 @@ export interface ScreenEffectOptions {
    */
   fullscreen?: boolean;
   /**
-   * Whether it moves by itself: `true` for 30 frames a second, or a number of them. Kestrel sets its time uniform on each,
+   * Whether it moves by itself: `true` for 30 frames a second, or a number of them. Roof sets its time uniform on each,
    * and stops while nobody would see it: on the lock screen, with the display off, after 30 seconds without input, in power
    * saving and with reduced motion. Leave it off when nothing moves, so nothing draws until something changes.
    */
   animated?: boolean | number;
-  /** Called after Kestrel turned the effect off and told the person, so the extension can show it's off. */
+  /** Called after Roof turned the effect off and told the person, so the extension can show it's off. */
   onProblem?(problem: ScreenEffectProblem, detail: string): void;
 }
 
 /** What every effect can do after it's added. */
 export interface ScreenEffectBase extends Disposable {
-  /** Why Kestrel took it off the screen, or `null`. It stays off until it's added again. */
+  /** Why Roof took it off the screen, or `null`. It stays off until it's added again. */
   readonly problem: ScreenEffectProblem | null;
   /** Sets a `float`, `vec2`, `vec3` or `vec4` uniform of its shader. */
   set(name: string, ...values: number[]): void;
@@ -214,7 +214,7 @@ export interface DesktopFilter extends ScreenEffectBase {
 export type EffectSurface = 'taskbar' | 'quick-settings' | 'gust' | 'notifications';
 
 /**
- * Something drawn over Kestrel's own surfaces, such as lines across the taskbar, as {@link WindowOverlayOptions} without a
+ * Something drawn over Roof's own surfaces, such as lines across the taskbar, as {@link WindowOverlayOptions} without a
  * margin. It moves and fades with them, and costs a rectangle each time they draw.
  */
 export interface SurfaceOverlayOptions extends ScreenEffectOptions {
@@ -234,8 +234,8 @@ export interface ShaderSource {
 }
 
 /**
- * Shaders on windows, on whole displays and on Kestrel's surfaces. An effect whose shader doesn't compile, or that makes frames
- * very slow, comes off the screen by itself, with a notification; the extension keeps running. A shortcut of Kestrel's, not of
+ * Shaders on windows, on whole displays and on Roof's surfaces. An effect whose shader doesn't compile, or that makes frames
+ * very slow, comes off the screen by itself, with a notification; the extension keeps running. A shortcut of Roof's, not of
  * any extension, turns all of them off at once and they stay off until people turn them back on. Nothing is attached and
  * nothing runs for an effect that's disabled, and without an effect nothing here costs anything.
  */
@@ -268,7 +268,7 @@ export interface Basics {
   readonly version: string;
   /** The extension's folder, for files it ships. */
   readonly path: string;
-  /** A folder of the extension's own for files it writes, kept across updates and deleted when it's removed. Kestrel makes it on first use. */
+  /** A folder of the extension's own for files it writes, kept across updates and deleted when it's removed. Roof makes it on first use. */
   readonly dataPath: string;
   readonly settings: Settings;
   /** The extension's own page in Settings. */
@@ -286,7 +286,7 @@ export interface Basics {
   readonly appearance: Appearance;
   /** Widgets people can put on their desktop. */
   readonly widgets: Widgets;
-  /** A message from the extension's translations, in the language Kestrel uses. Kestrel turns the extension off and on again when the language changes. */
+  /** A message from the extension's translations, in the language Roof uses. Roof turns the extension off and on again when the language changes. */
   t(id: string, args?: Record<string, string | number>): string;
   /**
    * Opens an `https:` link in the browser, a `mailto:` address, a `schelf:` page, or a file or folder in the app that opens
@@ -298,7 +298,7 @@ export interface Basics {
   openSettings(): void;
   /**
    * Asks people to pick files with the file chooser, right after they used the extension, such as from a button on
-   * its Settings page. Kestrel copies what they picked into {@link dataPath} and returns the copies' paths, or none
+   * its Settings page. Roof copies what they picked into {@link dataPath} and returns the copies' paths, or none
    * when they cancel, so the extension never depends on where the files were.
    */
   pickFiles(options: PickOptions): Promise<string[]>;
@@ -335,7 +335,7 @@ type CamelCase<Name extends string> = Name extends `${infer Head}-${infer Tail}`
  */
 export type Extension<Granted extends Capability = never> = Basics & { readonly [Name in Granted as CamelCase<Name>]: Capabilities[Name] };
 
-/** The default export of an extension's module. Kestrel calls it each time the extension is turned on. */
+/** The default export of an extension's module. Roof calls it each time the extension is turned on. */
 export type Enable<Granted extends Capability = never> = (extension: Extension<Granted>) => void | Promise<void>;
 
 /** A switch's `boolean`, a slider's `number`, a choice's or colour's `string`, or the options picked in a `choices` setting. */
@@ -413,7 +413,7 @@ export interface Appearance {
 }
 
 export interface PickOptions {
-  /** What the file chooser says it's for, in the language Kestrel uses. */
+  /** What the file chooser says it's for, in the language Roof uses. */
   title: string;
   /**
    * Pictures (PNG, WebP, SVG, GIF or JPEG), sounds (Ogg, FLAC, WAV or MP3), calendars (iCalendar `.ics`), text (plain
@@ -427,7 +427,7 @@ export interface PickOptions {
 }
 
 export interface ChooseOptions {
-  /** What the file chooser says it's for, in the language Kestrel uses. */
+  /** What the file chooser says it's for, in the language Roof uses. */
   title: string;
   /** Asks for a folder instead of files. */
   folder?: boolean;
@@ -436,7 +436,7 @@ export interface ChooseOptions {
 }
 
 export interface SaveOptions {
-  /** What the file chooser says it's for, in the language Kestrel uses. */
+  /** What the file chooser says it's for, in the language Roof uses. */
   title: string;
   /** The file name it suggests, such as `reminders.ics`. */
   name: string;
@@ -450,7 +450,7 @@ export type Stored = null | boolean | number | string | readonly Stored[] | { re
 /** Values kept across restarts and updates, up to 1 MB in all, and deleted when the extension is removed. */
 export interface Storage {
   get<Value extends Stored = Stored>(key: string): Value | undefined;
-  /** Keeps a value. Kestrel writes it to disk soon after, and when the extension is turned off. */
+  /** Keeps a value. Roof writes it to disk soon after, and when the extension is turned off. */
   set(key: string, value: Stored): void;
   delete(key: string): void;
   keys(): string[];
@@ -573,7 +573,7 @@ export interface DesktopPointerEvent {
 }
 
 export interface SurfaceDisplay {
-  /** Which display this is, as Kestrel numbers them. It can change when displays come and go. */
+  /** Which display this is, as Roof numbers them. It can change when displays come and go. */
   readonly index: number;
   /** What the display is known by across restarts and being plugged in again, for keeping things per display. */
   readonly id: string;
@@ -642,7 +642,7 @@ export interface SpritePlace {
 export interface SpriteOptions {
   sheet: SpriteSheet;
   /**
-   * About how tall it shows, in pixels. Kestrel takes the nearest whole number of screen pixels for each pixel of the
+   * About how tall it shows, in pixels. Roof takes the nearest whole number of screen pixels for each pixel of the
    * sheet on each display, so the picture stays crisp at every display scale; {@link Sprite.sizeOn} says what that came to.
    */
   height: number;
@@ -670,7 +670,7 @@ export interface SpriteOptions {
   /** Runs when someone clicks or taps it without moving it. */
   onClick?(): void;
   /**
-   * Runs when someone starts dragging it. Kestrel moves it with the pointer, above the windows, until it's dropped.
+   * Runs when someone starts dragging it. Roof moves it with the pointer, above the windows, until it's dropped.
    * Without this people can't pick it up.
    */
   onPicked?(): void;
@@ -741,7 +741,7 @@ export interface LayerOptions {
    * The part of each display the layer covers, relative to its top left corner, such as a band along the bottom, or
    * `null` to leave the display out. The shader only runs there, which costs far less than the whole display. A list
    * of rectangles covers each of them on its own, such as the two sides, and {@link LayerDisplay.part} tells them
-   * apart. It covers every display whole without this. Kestrel asks again when displays change and after
+   * apart. It covers every display whole without this. Roof asks again when displays change and after
    * {@link Layer.reshape}.
    */
   area?(display: LayerArea): Rect | readonly Rect[] | null;
@@ -755,7 +755,7 @@ export interface LayerOptions {
 }
 
 export interface LayerArea {
-  /** Which display this is, as Kestrel numbers them. */
+  /** Which display this is, as Roof numbers them. */
   readonly index: number;
   readonly primary: boolean;
   readonly width: number;
@@ -772,7 +772,7 @@ export interface LayerFrame {
 }
 
 export interface LayerDisplay {
-  /** Which display this is, as Kestrel numbers them. */
+  /** Which display this is, as Roof numbers them. */
   readonly index: number;
   /** Which of the rectangles {@link LayerOptions.area} returned this entry draws, counting from 0. */
   readonly part: number;
@@ -854,7 +854,7 @@ export interface Taskbar {
   /** Adds a button next to the clock. */
   addItem(item: TaskbarItemOptions): TaskbarItem;
   /**
-   * Adds an element to the taskbar, drawn by Kestrel from views the extension gives. People decide where it goes: an
+   * Adds an element to the taskbar, drawn by Roof from views the extension gives. People decide where it goes: an
    * island of its own or part of another one, on any edge, so it can be laid out across or along the taskbar.
    */
   addElement(element: TaskbarElementOptions): TaskbarElement;
@@ -880,7 +880,7 @@ export interface TaskbarElementOptions {
   key: string;
   /** What screen readers call it, and its name where people arrange the taskbar. */
   label: string;
-  /** What it shows. Kestrel calls it again when the element moves to another edge or size, and after {@link TaskbarElement.refresh}. */
+  /** What it shows. Roof calls it again when the element moves to another edge or size, and after {@link TaskbarElement.refresh}. */
   content(layout: ElementLayout): View;
   /** What it grows to while the pointer is over it. It grows and shrinks smoothly. */
   expanded?(layout: ElementLayout): View;
@@ -920,7 +920,7 @@ export interface TaskbarItem extends Disposable {
 }
 
 export interface Popups {
-  /** Opens a panel or a small window that Kestrel draws from `content`, in Luft's style. */
+  /** Opens a panel or a small window that Roof draws from `content`, in Luft's style. */
   open(options: PopupOptions): Popup;
 }
 
@@ -1181,7 +1181,7 @@ export interface InputSounds {
 }
 
 /**
- * Whether people are in a call: an app records from the microphone or films with the camera. Kestrel's own dictation
+ * Whether people are in a call: an app records from the microphone or films with the camera. Roof's own dictation
  * and level meters don't count.
  */
 export interface Calls {
@@ -1198,7 +1198,7 @@ export interface AudioLevels {
   readonly playing: boolean;
   onPlayingChanged(changed: () => void): Disposable;
   /**
-   * Starts listening to everything the computer plays, split into `bands` from low to high, 1 to 64. Kestrel only
+   * Starts listening to everything the computer plays, split into `bands` from low to high, 1 to 64. Roof only
    * listens while a listener is open and something plays, so an open listener costs nothing in silence.
    */
   listen(bands: number): AudioListener;
@@ -1224,7 +1224,7 @@ export interface Search {
 
 export interface SearchProvider {
   title: string;
-  /** Results for what someone typed, best first. Kestrel shows the first few and drops answers to older queries. */
+  /** Results for what someone typed, best first. Roof shows the first few and drops answers to older queries. */
   search(query: string): readonly SearchResult[] | Promise<readonly SearchResult[]>;
 }
 
@@ -1284,7 +1284,7 @@ export interface NotificationHold extends Disposable {
   onHeld(changed: () => void): Disposable;
   /**
    * Ends the hold and returns what came in, for the extension to sum up itself. Disposing the hold, or the extension
-   * being turned off, ends it too, and then Kestrel sums up what came in with a notification of its own.
+   * being turned off, ends it too, and then Roof sums up what came in with a notification of its own.
    */
   release(): readonly HeldNotifications[];
 }
@@ -1374,7 +1374,7 @@ export interface FileActionOptions {
   /** Which files and folders it shows for. It shows for anything people choose when left out. */
   on?: FileTargets;
   /**
-   * Gives the action a menu of its own, such as the devices to send to. Kestrel asks again after
+   * Gives the action a menu of its own, such as the devices to send to. Roof asks again after
    * {@link FileAction.refresh}, and Rover keeps what it got, so the menu opens without waiting.
    */
   items?(): FileActionItem[];
@@ -1395,7 +1395,7 @@ export interface FileAction extends Disposable {
 export interface Helper {
   /**
    * Starts the native helper the manifest declares, in the extension's folder, with `LUFT_EXTENSION_DIR` set to it.
-   * Kestrel stops it when the extension is turned off.
+   * Roof stops it when the extension is turned off.
    */
   start(args?: string[]): HelperProcess;
 }
@@ -1490,7 +1490,7 @@ export interface MediaPlayer {
   readonly artist: string;
   readonly album: string;
   /**
-   * A picture of what plays, as a file Kestrel keeps that views can show by its path, or `null` while there's none or
+   * A picture of what plays, as a file Roof keeps that views can show by its path, or `null` while there's none or
    * it's still being fetched. {@link Media.onChanged} runs once it's there.
    */
   readonly artwork: string | null;
@@ -1606,7 +1606,7 @@ export interface ProvidedCalendar extends Disposable {
   update(changes: Partial<OwnCalendar>): void;
 }
 
-/** Which extension API a manifest targets. Kestrel keeps every version it shipped working. */
+/** Which extension API a manifest targets. Roof keeps every version it shipped working. */
 export type ApiVersion = 1;
 
 /**
@@ -1710,7 +1710,7 @@ export interface ShortcutDescription {
  */
 export interface SettingsPage {
   /**
-   * Describes the page. Kestrel calls `build` only while Settings shows the page: when it opens, after a declared
+   * Describes the page. Roof calls `build` only while Settings shows the page: when it opens, after a declared
    * setting changes, and after {@link refresh}. While the extension is off, Settings shows none of its settings.
    */
   describe(build: () => readonly PageSection[]): Disposable;
@@ -1901,7 +1901,7 @@ export type WidgetSize = 'small' | 'wide' | 'tall' | 'large' | 'extra-wide' | 'e
 export interface Widgets {
   /**
    * Offers a widget in the widget picker. People put it on their desktop, as often as they like and in the sizes it
-   * has, and Kestrel draws each one from views the extension gives, on glass or straight on the wallpaper.
+   * has, and Roof draws each one from views the extension gives, on glass or straight on the wallpaper.
    */
   add(widget: DesktopWidgetOptions): DesktopWidget;
 }
@@ -1920,14 +1920,14 @@ export interface DesktopWidgetOptions {
   name: string;
   /** The sizes people can choose from, in the order the picker shows them. */
   sizes: readonly WidgetSize[];
-  /** What it shows in a size. Kestrel calls it for every size shown and again after {@link DesktopWidget.refresh}. */
+  /** What it shows in a size. Roof calls it for every size shown and again after {@link DesktopWidget.refresh}. */
   content(layout: WidgetLayout): View;
   /**
    * Runs when its widgets start showing and when the last one stops: none are on the desktop or in the picker, or the
    * desktop is covered, behind something full screen, or the display is off. Only follow what they show while it's on.
    */
   onShownChanged?(shown: boolean): void;
-  /** Entries to add to its menu on the desktop, after Kestrel's own. */
+  /** Entries to add to its menu on the desktop, after Roof's own. */
   menu?: ActionItem[];
 }
 

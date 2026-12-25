@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-An extension is a JavaScript module written against the versioned API object Roof hands it, never against Roof's own code. Where it runs decides what holds it. An extension inside Roof shares the compositor's process and JavaScript realm, so it can draw in the same scene as the desktop, and nothing walls it off. An extension in a sandbox reaches only what the API serves it across a process boundary. Luft runs an extension inside Roof only when someone vouched for it.
+An extension is a JavaScript module written against the versioned API object Roof hands it, never against Roof's own code. Where it runs decides what holds it. An extension inside Roof runs in Roof's `roof-extensions` program, in one JavaScript realm with every other extension there, so it can draw in the desktop itself, and nothing walls it off. An extension in a sandbox reaches only what the API serves it across a process boundary. Luft runs an extension inside Roof only when someone vouched for it.
 
 There are three ways an extension runs:
 
@@ -37,7 +37,7 @@ A copy in the account's own folder of an extension a store folder already has is
 With [Developer tools](/system/security/#developer-tools) on, a person can run an extension from their own folder inside Roof: one they trust that isn't on schelf.store, or one they are writing that needs a part of the API a [sandbox leaves out](/build/extensions/manifest/#in-a-sandbox). Settings offers two ways on the extension's page, each after a modal that says what it means and an administrator's password, every time:
 
 - **Install a copy** hands the system packages service the extension's folder as an open file descriptor. The service reads beneath that descriptor alone, refusing links, other mounts, anything that isn't a file or a folder and anything that doesn't belong to the caller, and puts a copy owned by root in the account's folder of unreviewed copies. What runs can't change afterwards. Updating means installing a copy again.
-- **Run from its folder** records the exact folder in a file owned by root, and Roof runs the extension from there, so an edit runs on reload. Anything that can write that folder can then run code in the compositor, which the modal says.
+- **Run from its folder** records the exact folder in a file owned by root, and Roof runs the extension from there, so an edit runs on reload. Anything that can write that folder can then run code inside Roof, which the modal says.
 
 The service refuses both while Developer tools is off and to every program but Settings from the system image. It reads the switch from `com.lantharos.Greeter1` itself, and so does Roof, never from the home folder, settings or its environment. Turning the switch off puts every unreviewed extension back in its sandbox at once, whatever was approved. Taking an approval away needs no password. Settings marks these extensions **Not reviewed** wherever it lists them.
 

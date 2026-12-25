@@ -111,6 +111,7 @@ export class FileManager {
 	#finishedOperations = new Set<string>();
 	#selectingWhenDone = new Set<string>();
 	#offeringApps = new Set<string>();
+	#cutWhenDone = new Map<string, string[]>();
 	#capture: () => ViewMemory | null = () => null;
 	#recalling: ViewMemory | null = null;
 	#viewer: number;
@@ -150,7 +151,19 @@ export class FileManager {
 		this.selectWhenDone(id);
 	};
 
+	offerMovedWhenDone = (id: string, cut: string[]) => {
+		this.#cutWhenDone.set(id, cut);
+		const finished = this.operations.find((operation) => operation.id === id && operation.completedAt !== null);
+		if (finished) void this.#settle([finished]);
+	};
+
 	async #settle(settled: Operation[]) {
+		for (const operation of settled) {
+			const cut = this.#cutWhenDone.get(operation.id);
+			if (!cut) continue;
+			this.#cutWhenDone.delete(operation.id);
+			if (operation.status === 'Completed' && operation.created.length > 0) void this.actions.offerMoved(cut, operation.created);
+		}
 		for (const operation of settled.filter((operation) => this.#offeringApps.delete(operation.id) && operation.status === 'Completed'))
 			for (const path of operation.created) void api.offerApp(path).catch(this.notify);
 		await (this.view === 'trash' ? this.#refreshTrash() : this.refreshListing(this.currentPath));

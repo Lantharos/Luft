@@ -1,5 +1,5 @@
 import { appWindow } from '@lantharos/sabine';
-import { basename, isInside, join, parent } from '@luft/ui';
+import { isInside, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import { LONG_WORK } from '#lib/bridge/index.js';
 import { dialogs } from '#lib/features/dialogs.svelte.js';
@@ -33,11 +33,17 @@ export class FileActions {
 		const manager = this.#manager;
 		const carried = await offeredFiles();
 		if (!carried || manager.view !== 'home') return;
-		const destination = manager.currentPath;
-		await this.transfer(carried.paths, destination, carried.move);
-		if (!carried.move) return;
+		const moving = await this.transfer(carried.paths, manager.currentPath, carried.move);
+		if (!carried.move || !moving) return;
 		manager.clipboard = { items: [], operation: null };
-		await offerFiles(carried.paths.map((path) => join(destination, basename(path))), false).catch(manager.notify);
+		manager.offerMovedWhenDone(moving, carried.paths);
+	};
+
+	/** Offers what a cut and paste moved at its new place, unless something else was copied meanwhile. */
+	offerMoved = async (cut: string[], arrived: string[]) => {
+		const carried = await offeredFiles();
+		if (!carried?.move || carried.paths.join('\n') !== cut.join('\n')) return;
+		await offerFiles(arrived, false).catch(this.#manager.notify);
 	};
 
 	watchClipboard = async () => {
@@ -54,12 +60,10 @@ export class FileActions {
 		if (sources.length === 0 || sources.some((source) => isInside(destination, source))) return;
 		if (move && sources.every((source) => parent(source) === destination)) return;
 		try {
-			if (move) {
-				await commands.moveItems({ sources, destination });
-				if (destination !== manager.currentPath) this.#hideEntries(sources);
-			} else {
-				await commands.copyItems({ sources, destination });
-			}
+			if (!move) return await commands.copyItems({ sources, destination });
+			const moving = await commands.moveItems({ sources, destination });
+			if (destination !== manager.currentPath) this.#hideEntries(sources);
+			return moving;
 		} catch (caught) {
 			manager.notify(caught);
 		}

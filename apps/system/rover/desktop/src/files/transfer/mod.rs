@@ -200,6 +200,9 @@ fn start(
                 .steps
                 .iter()
                 .any(|step| matches!(step, Step::Trashed(_)));
+        if mode == Mode::Move && result.is_ok() {
+            queue.set_created(&operation_id, moving::arrivals(&plan, &tracker.steps));
+        }
         history.record(labels.done, labels.undone, tracker.steps, notify);
         let _ = queue.finish(&operation_id, result);
     });

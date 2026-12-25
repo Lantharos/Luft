@@ -56,7 +56,7 @@
 
 	function shouldShow(operation: Operation) {
 		if (lingerEnded(operation)) return false;
-		if (operation.status === 'Failed' || operation.status === 'Cancelled') return true;
+		if (operation.status === 'Failed' || operation.status === 'Cancelled' || operation.leftOut > 0) return true;
 		return (operation.completedAt ?? now) - operation.startedAt >= ATTENTION_DELAY_MS;
 	}
 

@@ -7,9 +7,10 @@ use std::path::Path;
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-use super::SystemDisk;
 use super::layout::{self, TopLevel};
 use super::requests::{self, ERASE};
+use super::{SystemDisk, login};
+use crate::drives::{Change, Record};
 use crate::errors::Unsupported;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
@@ -40,10 +41,28 @@ fn kept_bytes(top: &Path) -> Result<u64> {
         .context("Luft's own files couldn't be measured")
 }
 
+fn require_whole_drives() -> Result<()> {
+    let Some(record) = Record::all()
+        .into_iter()
+        .find(|record| record.change == Some(Change::Decrypt))
+    else {
+        return Ok(());
+    };
+    let device = record.device().canonicalize();
+    let drive = device.map_or_else(
+        |_| "a drive that isn't connected".to_owned(),
+        |device| device.display().to_string(),
+    );
+    bail!(Unsupported(format!(
+        "Finish decrypting {drive} in Disks first. Until then, the only key to it is on this computer."
+    )))
+}
+
 pub fn request() -> Result<()> {
     let _working = layout::claim()?;
+    require_whole_drives()?;
     let disk = SystemDisk::find()?;
-    if disk.root.fstype != "btrfs" {
+    if login::installed() || disk.root.fstype != "btrfs" {
         bail!(Unsupported(
             "This computer can't be erased from here.".to_owned()
         ));

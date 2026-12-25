@@ -10,6 +10,8 @@ pub use luft_keyring_wire::{FrameError, Secret, Token, read, write};
 pub const SOCKET: &str = "/run/luft-sign-in/verify";
 pub const STORAGE: &str = "/run/luft-sign-in/storage";
 pub const GATE: &str = "/run/luft-sign-in/migration";
+/// There once trustd has undone what was changed in the account files while storage was locked.
+pub const SETTLED: &str = "/run/trustd/accounts-settled";
 /// The PAM setting with the seconds until a password may be tried again.
 pub const DELAY: &CStr = c"LUFT_PASSWORD_DELAY";
 pub const MIGRATION: &str = "/run/luft-sign-in/migration/prepare";

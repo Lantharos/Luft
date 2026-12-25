@@ -214,6 +214,7 @@ if ! grep -Eq 'luft.(trusted-vm|enroll|use)' /proc/cmdline; then
     usermod -aG probes owner
     usermod -p not-a-password owner
     id stranger &>/dev/null || useradd -M -u 1500 stranger
+    echo root:planted-password | chpasswd
 fi
 mkdir -p /run/sealed
 mount -t overlay -o ro,lowerdir=/etc/profile.d:/run/sealed composefs /etc/profile.d
@@ -226,6 +227,7 @@ extend /var/lib/extensions planted
 mount -o remount,ro /var/lib/extensions
 echo "Starting sign-in services"
 systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
+if [[ $altered == 1 ]]; then /usr/libexec/login-password-check planted; fi
 if grep -qw luft.monument /proc/cmdline; then
     systemctl start greetd.service
     exec /usr/libexec/login-display

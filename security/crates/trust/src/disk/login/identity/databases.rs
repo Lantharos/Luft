@@ -7,6 +7,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 use luft_identity::accounts::database;
+use luft_sign_in_wire::SETTLED;
 use rustix::fs::{FlockOperation, fcntl_lock, inotify};
 use serde::{Deserialize, Serialize};
 
@@ -17,7 +18,6 @@ use crate::paths;
 const ETC: &str = "/etc";
 const FILES: [&CStr; 3] = [c"passwd", c"shadow", c"group"];
 const SAVED: &str = "/run/trustd/machine/accounts/.databases";
-const SETTLED: &str = "/run/trustd/accounts-settled";
 const RESTART: &[u8] = b"restart";
 const PEOPLE: std::ops::Range<u32> = 1000..60000;
 

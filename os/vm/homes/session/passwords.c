@@ -45,8 +45,23 @@ static void check(const char *service, bool correct, bool delayed) {
     check_from(NULL, service, correct, delayed);
 }
 
+static void check_planted(void) {
+    struct attempt attempt = {"planted-password", false};
+    struct pam_conv conversation = {answer, &attempt};
+    pam_handle_t *handle = NULL;
+    assert(pam_start("password-auth", "root", &conversation, &handle) == PAM_SUCCESS);
+    int status = pam_authenticate(handle, 0);
+    pam_end(handle, status);
+    assert(status == PAM_AUTH_ERR);
+    puts("Planted root password refused");
+}
+
 int main(int argc, char **argv) {
     assert(access("/usr/libexec/login-check", X_OK) == 0);
+    if (argc == 2 && !strcmp(argv[1], "planted")) {
+        check_planted();
+        return 0;
+    }
     if (argc == 2 && !strcmp(argv[1], "resume")) {
         check("sudo", false, false);
         check("luft-unlock-screen", true, true);

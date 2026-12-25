@@ -1,9 +1,7 @@
-use std::ffi::OsStr;
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::fs::{self, DirBuilder, File, OpenOptions};
 use std::io;
-use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt, PermissionsExt};
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::ptr;
@@ -11,7 +9,7 @@ use std::ptr;
 use luft_sign_in_wire::{self as wire, Admission, Secret, Session, exchange};
 
 use super::handle::{Cleanup, Handle, PamHandle, pam_get_data, pam_set_data};
-use super::{PAM_IGNORE, PAM_SERVICE_ERR, PAM_SUCCESS};
+use super::{PAM_IGNORE, PAM_SERVICE_ERR, PAM_SUCCESS, locked};
 
 const PAM_SERVICE: c_int = 1;
 const PAM_RHOST: c_int = 4;
@@ -122,11 +120,14 @@ extern "C" fn cleanup(_: *mut PamHandle, data: *mut c_void, _: c_int) {
     let _ = login.close();
 }
 
-fn enabled(handle: &Handle) -> Result<Option<String>, c_int> {
-    if !Path::new("/sysroot/luft-accounts")
+pub(super) fn installed() -> Result<bool, c_int> {
+    Path::new("/sysroot/luft-accounts")
         .try_exists()
-        .map_err(|_| PAM_SERVICE_ERR)?
-    {
+        .map_err(|_| PAM_SERVICE_ERR)
+}
+
+fn enabled(handle: &Handle) -> Result<Option<String>, c_int> {
+    if !installed()? {
         return Ok(None);
     }
     let user = handle.user().ok_or(PAM_SERVICE_ERR)?;
@@ -135,7 +136,7 @@ fn enabled(handle: &Handle) -> Result<Option<String>, c_int> {
     Ok((!system).then_some(user))
 }
 
-fn entry<'a>(handle: &'a Handle, name: &CStr) -> Option<&'a libc::passwd> {
+pub(super) fn entry<'a>(handle: &'a Handle, name: &CStr) -> Option<&'a libc::passwd> {
     unsafe { pam_modutil_getpwnam(handle.0, name.as_ptr()).as_ref() }
 }
 
@@ -225,7 +226,7 @@ fn stash(handle: &Handle, name: &CStr, key: Secret, forget: Cleanup) -> c_int {
     PAM_SUCCESS
 }
 
-fn personal(handle: &Handle) -> Result<Option<String>, c_int> {
+pub(super) fn personal(handle: &Handle) -> Result<Option<String>, c_int> {
     let Some(user) = enabled(handle)? else {
         return Ok(None);
     };
@@ -240,29 +241,6 @@ fn remote(handle: &Handle) -> bool {
     let mut host = ptr::null();
     let status = unsafe { pam_get_item(handle.0, PAM_RHOST, &raw mut host) };
     status == PAM_SUCCESS && !host.is_null() && !unsafe { CStr::from_ptr(host.cast()) }.is_empty()
-}
-
-pub(super) fn home(handle: &Handle) -> c_int {
-    let user = match personal(handle) {
-        Ok(Some(user)) => user,
-        Ok(None) => return PAM_IGNORE,
-        Err(status) => return status,
-    };
-    let owned = CString::new(user)
-        .ok()
-        .and_then(|name| entry(handle, &name))
-        .is_some_and(|entry| {
-            let folder = OsStr::from_bytes(unsafe { CStr::from_ptr(entry.pw_dir) }.to_bytes());
-            fs::metadata(folder).is_ok_and(|info| info.uid() == entry.pw_uid)
-        });
-    if owned {
-        return PAM_IGNORE;
-    }
-    handle.tell(
-        "Your files are locked. Sign in at the computer first.",
-        true,
-    );
-    super::PAM_AUTH_ERR
 }
 
 fn failed(handle: &Handle) -> c_int {
@@ -302,7 +280,7 @@ fn delayed(handle: &Handle, seconds: u64) {
 pub(super) fn local(handle: &Handle) -> c_int {
     let user = match personal(handle) {
         Ok(Some(user)) => user,
-        Ok(None) => return PAM_IGNORE,
+        Ok(None) => return locked::system(handle),
         Err(status) => return status,
     };
     let recovery = take(handle, RECOVERY);

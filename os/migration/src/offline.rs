@@ -340,10 +340,8 @@ fn prepare(
     file.write_all(&record)?;
     file.sync_all()?;
     drop(file);
-    let esp = journal.parent().unwrap();
-    crate::entries::keep_running(esp)?;
     fs::rename(temp, journal)?;
-    File::open(esp)?.sync_all()?;
+    File::open(journal.parent().unwrap())?.sync_all()?;
     Ok(())
 }
 

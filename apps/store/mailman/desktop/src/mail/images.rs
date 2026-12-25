@@ -115,9 +115,12 @@ fn download(agent: &ureq::Agent, url: &str, path: &Path) -> Option<()> {
     response
         .into_body()
         .into_reader()
-        .take(MAX_IMAGE_BYTES)
+        .take(MAX_IMAGE_BYTES + 1)
         .read_to_end(&mut bytes)
         .ok()?;
+    if bytes.len() as u64 > MAX_IMAGE_BYTES {
+        return None;
+    }
     let partial = path.with_extension(DOWNLOADS.fetch_add(1, Ordering::Relaxed).to_string());
     std::fs::write(&partial, bytes)
         .and_then(|()| std::fs::rename(&partial, path))

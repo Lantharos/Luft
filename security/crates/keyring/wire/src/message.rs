@@ -10,6 +10,9 @@ pub enum Request {
     Seal {
         pin: Option<Secret>,
     },
+    /// The key the chip holds, or the one Install Luft left, for someone who
+    /// just signed in.
+    Open,
     Unseal {
         pin: Secret,
     },
@@ -78,10 +81,8 @@ pub enum Event {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Unlock {
     pub reason: GrantReason,
-    pub key: Option<Secret>,
     pub password: Option<Secret>,
     pub token: Option<Token>,
-    pub problem: Option<Problem>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

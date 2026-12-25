@@ -35,6 +35,26 @@ pub struct Service {
 struct User {
     listener: Option<(u64, mpsc::UnboundedSender<Event>)>,
     pending: Option<(Grant, Instant)>,
+    may_open: Option<Instant>,
+}
+
+impl User {
+    fn announce(&mut self, grant: Grant) -> Unlock {
+        let Grant {
+            password,
+            token,
+            reason,
+            ..
+        } = grant;
+        if matches!(reason, GrantReason::SignIn | GrantReason::Unlock) {
+            self.may_open = Some(Instant::now());
+        }
+        Unlock {
+            reason,
+            password,
+            token,
+        }
+    }
 }
 
 impl Service {
@@ -52,7 +72,7 @@ impl Service {
     pub fn is_idle(&self) -> bool {
         self.users()
             .values()
-            .all(|user| !user.pending.as_ref().is_some_and(fresh))
+            .all(|user| !user.pending.as_ref().is_some_and(|(_, at)| fresh(at)))
     }
 
     fn users(&self) -> MutexGuard<'_, HashMap<u32, User>> {
@@ -68,7 +88,7 @@ impl Service {
         };
         let reply = match (request, peer) {
             (Request::Grant(grant), Peer::Root) => {
-                self.grant(grant).await;
+                self.grant(grant);
                 Reply::Done
             }
             (Request::Attach, Peer::Keyring(user)) => return self.attach(user, stream).await,
@@ -90,6 +110,7 @@ impl Service {
             Request::Seal { pin } => self
                 .seal(user, pin.as_ref())
                 .map(|key| Reply::Sealed { key }),
+            Request::Open => self.open(user).map(|key| Reply::Unsealed { key }),
             Request::Unseal { pin } => self
                 .unseal(user, Some(&pin))
                 .map(|key| Reply::Unsealed { key }),
@@ -150,57 +171,26 @@ impl Service {
         Ok(Secret::copy_of(&key))
     }
 
-    async fn grant(self: &Arc<Self>, grant: Grant) {
-        let user = grant.user;
-        let listener = {
-            let mut users = self.users();
-            let entry = users.entry(user).or_default();
-            match &entry.listener {
-                Some((_, listener)) if !listener.is_closed() => Some(listener.clone()),
-                _ => {
-                    entry.pending = Some((grant, Instant::now()));
-                    return;
-                }
-            }
-        };
-        if let Some(listener) = listener {
-            let _ = listener.send(self.clone().unlock(grant).await);
-        }
+    fn open(&self, user: u32) -> Result<Secret, Problem> {
+        self.users()
+            .get_mut(&user)
+            .and_then(|entry| entry.may_open.take())
+            .filter(fresh)
+            .ok_or(Problem::NotAllowed)?;
+        self.unseal(user, None)
+            .or_else(|problem| self.handoffs.key(user).ok_or(problem))
     }
 
-    async fn unlock(self: Arc<Self>, grant: Grant) -> Event {
-        let Grant {
-            user,
-            password,
-            token,
-            reason,
-        } = grant;
-        if matches!(reason, GrantReason::PasswordChanged | GrantReason::KeyAdded) {
-            return Event::Unlock(Unlock {
-                reason,
-                key: None,
-                password,
-                token,
-                problem: None,
-            });
+    fn grant(&self, grant: Grant) {
+        let mut users = self.users();
+        let entry = users.entry(grant.user).or_default();
+        match &entry.listener {
+            Some((_, listener)) if !listener.is_closed() => {
+                let listener = listener.clone();
+                let _ = listener.send(Event::Unlock(entry.announce(grant)));
+            }
+            _ => entry.pending = Some((grant, Instant::now())),
         }
-        let key = tokio::task::spawn_blocking(move || {
-            self.unseal(user, None)
-                .or_else(|problem| self.handoffs.key(user).ok_or(problem))
-        })
-        .await
-        .unwrap_or_else(|error| Err(Problem::Failed(error.to_string())));
-        let (key, problem) = match key {
-            Ok(key) => (Some(key), None),
-            Err(problem) => (None, Some(problem)),
-        };
-        Event::Unlock(Unlock {
-            reason,
-            key,
-            password,
-            token,
-            problem,
-        })
     }
 
     async fn attach(self: Arc<Self>, user: u32, stream: UnixStream) {
@@ -210,22 +200,26 @@ impl Service {
         }
         let id = self.attachments.fetch_add(1, Ordering::Relaxed);
         let (sender, mut events) = mpsc::unbounded_channel();
-        let pending = {
+        {
             let mut users = self.users();
             let entry = users.entry(user).or_default();
             entry.listener = Some((id, sender.clone()));
-            entry.pending.take().filter(fresh).map(|(grant, _)| grant)
-        }
-        .or_else(|| {
-            self.handoffs.waiting(user).then_some(Grant {
-                user,
-                password: None,
-                token: None,
-                reason: GrantReason::SignIn,
-            })
-        });
-        if let Some(grant) = pending {
-            let _ = sender.send(self.clone().unlock(grant).await);
+            let pending = entry
+                .pending
+                .take()
+                .filter(|(_, at)| fresh(at))
+                .map(|(grant, _)| grant)
+                .or_else(|| {
+                    self.handoffs.waiting(user).then_some(Grant {
+                        user,
+                        password: None,
+                        token: None,
+                        reason: GrantReason::SignIn,
+                    })
+                });
+            if let Some(grant) = pending {
+                let _ = sender.send(Event::Unlock(entry.announce(grant)));
+            }
         }
         let mut probe = [0; 1];
         loop {
@@ -246,6 +240,6 @@ impl Service {
     }
 }
 
-fn fresh((_, at): &(Grant, Instant)) -> bool {
+fn fresh(at: &Instant) -> bool {
     at.elapsed() < GRANT_LIFETIME
 }

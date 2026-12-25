@@ -61,14 +61,9 @@ impl Daemon {
     async fn receive(self: Arc<Self>, unlock: Unlock) {
         let Unlock {
             reason,
-            key,
             password,
             token,
-            problem,
         } = unlock;
-        if matches!(problem, Some(Problem::PolicyChanged | Problem::NotSealed)) {
-            self.reseal.store(true, Ordering::Relaxed);
-        }
         if reason == GrantReason::PasswordChanged {
             if let Some(password) = password {
                 self.rewrap(&password).await;
@@ -88,12 +83,21 @@ impl Daemon {
         if reason == GrantReason::KeyAdded {
             return;
         }
-        if let Some(key) = &key
-            && self.open_with_chip_key(key).await.is_ok()
-        {
-            self.keep_token(token.as_ref()).await;
-            self.unlocked_now(password).await;
-            return;
+        self.signing_in.send_replace(true);
+        let problem = match link::request(Request::Open).await {
+            Ok(Reply::Unsealed { key }) => {
+                if self.open_with_chip_key(&key).await.is_ok() {
+                    self.keep_token(token.as_ref()).await;
+                    self.unlocked_now(password).await;
+                    return;
+                }
+                None
+            }
+            Ok(reply) => Some(Problem::Failed(format!("{reply:?}"))),
+            Err(problem) => Some(problem),
+        };
+        if matches!(problem, Some(Problem::PolicyChanged | Problem::NotSealed)) {
+            self.reseal.store(true, Ordering::Relaxed);
         }
         if let Some(token) = &token {
             match self.open_with_token(token).await {

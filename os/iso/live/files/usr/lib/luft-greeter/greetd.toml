@@ -1,3 +1,6 @@
+[general]
+source_profile = false
+
 [terminal]
 vt = 7
 

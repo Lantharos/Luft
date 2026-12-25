@@ -126,9 +126,7 @@ fn with_initial_session(defaults: &str, login: Option<Login>) -> Result<String, 
     let mut document = defaults.parse::<DocumentMut>()?;
     if let Some(Login { session, kiosk }) = login {
         if kiosk {
-            let mut general = Table::new();
-            general["runfile"] = value("/run/greetd/kiosk.run");
-            document["general"] = Item::Table(general);
+            document["general"]["runfile"] = value("/run/greetd/kiosk.run");
         }
         document[INITIAL_SESSION] = Item::Table(session);
     }
@@ -141,6 +139,9 @@ mod tests {
 
     const DEFAULTS: &str = "\
 # Luft's greetd configuration
+[general]
+source_profile = false
+
 [terminal]
 vt = 1 # the first console
 
@@ -171,6 +172,20 @@ user = \"greetd\"
             )
         );
         assert_eq!(with_initial_session(DEFAULTS, None).unwrap(), DEFAULTS);
+    }
+
+    #[test]
+    fn a_kiosk_signs_in_again_after_greetd_restarts() {
+        let login = session("user = \"till\"\ncommand = \"kestrel\"\n").map(|login| Login {
+            kiosk: true,
+            ..login
+        });
+        let config = with_initial_session(DEFAULTS, login).unwrap();
+        assert!(
+            config.contains(
+                "[general]\nsource_profile = false\nrunfile = \"/run/greetd/kiosk.run\"\n"
+            )
+        );
     }
 
     #[test]

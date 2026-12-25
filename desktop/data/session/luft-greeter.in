@@ -1,4 +1,13 @@
 #!/bin/sh
+export PATH=/usr/local/bin:/usr/bin
+while IFS='=' read -r name value; do
+  case "$name" in
+    LANG | LC_*)
+      value="${value#\"}"
+      command export "$name=${value%\"}"
+      ;;
+  esac
+done < /etc/locale.conf
 XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 case ":$XDG_DATA_DIRS:" in
   *:@datadir@:*) ;;

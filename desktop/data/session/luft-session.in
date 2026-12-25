@@ -17,9 +17,23 @@ if [ "$1" = --desktop ]; then
   exec @bindir@/roof "$@"
 fi
 
+read_profile() {
+  if [ -r "$HOME/.profile" ]; then command . "$HOME/.profile"; fi
+}
+
 if [ -z "$KESTREL_LOGIN_SHELL" ]; then
   export KESTREL_LOGIN_SHELL=1
-  exec "${SHELL:-/bin/sh}" -l -c 'exec "$0" "$@"' "$0" "$@"
+  if [ -x "$SHELL" ]; then
+    case "${SHELL##*/}" in
+      bash) if [ -e "$HOME/.bash_profile" ] || [ -e "$HOME/.bash_login" ]; then read_profile; fi ;;
+      zsh) read_profile ;;
+    esac
+    case "${SHELL##*/}" in
+      sh | bash | zsh | dash | ksh) exec "$SHELL" -l -c 'exec "$0" "$@"' "$0" "$@" ;;
+      fish) exec /bin/sh -l -c 'exec "$SHELL" -l -c "exec \$argv" "$0" "$@"' "$0" "$@" ;;
+    esac
+  fi
+  exec /bin/sh -l -c 'exec "$0" "$@"' "$0" "$@"
 fi
 unset KESTREL_LOGIN_SHELL
 

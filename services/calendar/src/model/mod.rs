@@ -1,3 +1,4 @@
+pub mod events;
 pub mod ids;
 mod state;
 

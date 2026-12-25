@@ -1,3 +1,4 @@
+use luft_calendar::types::Repeat;
 use serde::{Deserialize, Serialize};
 
 use crate::ics::Component;
@@ -10,12 +11,15 @@ pub struct Instance {
     pub start: i64,
     pub end: i64,
     pub all_day: bool,
-    #[serde(default)]
     pub location: Option<String>,
-    #[serde(default)]
     pub join_url: Option<String>,
-    #[serde(default)]
-    pub alerts: Vec<i64>,
+    /// Minutes before the start.
+    pub reminder: Option<u32>,
+    pub repeat: Repeat,
+    /// The series it's an occurrence of.
+    pub series: Option<String>,
+    /// Whether it's someone else's event.
+    pub invited: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -85,9 +89,29 @@ pub struct Objects {
     pub objects: Vec<Object>,
 }
 
+#[derive(Serialize)]
+struct Kept<'a> {
+    tag: Option<String>,
+    objects: Vec<&'a Object>,
+}
+
 impl Objects {
     pub fn parsed(mut self) -> Self {
         self.objects.iter_mut().for_each(Object::parse);
         self
+    }
+
+    /// What's written once `new` is in place of the object at `href`, without a
+    /// tag because the calendar changes where it came from too.
+    pub fn with(&self, href: &str, new: Option<&Object>) -> serde_json::Result<Vec<u8>> {
+        serde_json::to_vec(&Kept {
+            tag: None,
+            objects: self
+                .objects
+                .iter()
+                .filter(|object| object.href != href)
+                .chain(new)
+                .collect(),
+        })
     }
 }

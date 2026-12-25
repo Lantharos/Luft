@@ -1,0 +1,118 @@
+mod files;
+mod moving;
+mod outlook;
+mod place;
+
+use std::sync::Arc;
+
+use anyhow::{Result, bail};
+use luft_calendar::types::{Access, Event, EventDraft, Repeat, Scope};
+
+use crate::bus::Error;
+use crate::hub::Hub;
+use crate::ics::{self, Change};
+use crate::model::ids::{self, EventId};
+use place::{Home, Place};
+
+/// Which event someone wants to change, how it looked to them, and whether all
+/// its occurrences are meant.
+pub struct Ask<'a> {
+    pub id: EventId<'a>,
+    pub version: &'a str,
+    pub scope: Scope,
+}
+
+impl<'a> Ask<'a> {
+    pub fn new(id: &'a str, version: &'a str, scope: Scope) -> Result<Self> {
+        Ok(Self {
+            id: ids::parse_event(id).ok_or_else(gone)?,
+            version,
+            scope,
+        })
+    }
+}
+
+fn gone() -> anyhow::Error {
+    Error::Gone("That event isn't there anymore.".to_owned()).into()
+}
+
+fn read_only() -> anyhow::Error {
+    Error::ReadOnly("That can't be changed here.".to_owned()).into()
+}
+
+fn changed() -> anyhow::Error {
+    Error::Changed("That event changed in the meantime.".to_owned()).into()
+}
+
+fn is_changed(error: &anyhow::Error) -> bool {
+    matches!(error.downcast_ref(), Some(Error::Changed(_)))
+}
+
+fn checked(new: &EventDraft) -> Result<()> {
+    if new.end < new.start {
+        bail!(Error::Unreadable(
+            "An event can't end before it starts.".to_owned()
+        ));
+    }
+    Ok(())
+}
+
+/// What `new` changes about an event, if that's allowed. One occurrence on its
+/// own can't repeat in another way.
+fn change(shown: &Event, new: &EventDraft, one: bool) -> Result<Change> {
+    let change = Change::between(shown, new);
+    if change.title.as_deref() == Some("") {
+        bail!(Error::Unreadable("An event needs a title.".to_owned()));
+    }
+    if one && change.repeat.is_some() {
+        bail!(Error::Unreadable(
+            "Only all occurrences together can repeat in another way.".to_owned()
+        ));
+    }
+    match shown.access {
+        Access::Full => Ok(change),
+        Access::Reminder if change.only_reminder() => Ok(change),
+        Access::Reminder | Access::None => Err(read_only()),
+    }
+}
+
+/// Adds an event and returns its id.
+pub async fn create(hub: &Arc<Hub>, new: EventDraft) -> Result<String> {
+    checked(&new)?;
+    if new.title.trim().is_empty() || new.repeat == Repeat::Custom {
+        bail!(Error::Unreadable(
+            "A new event needs a title and a repeat that can be named.".to_owned()
+        ));
+    }
+    let _writing = hub.writing.lock().await;
+    let place = Place::open(hub, &new.calendar_id).await?;
+    let uid = ids::random();
+    let file = ics::new_calendar(&uid, &new);
+    let added = place.add(&uid, file, None).await;
+    let added = place.explained(added).await?;
+    Ok(place.id_at(&added, new.start))
+}
+
+/// Makes an event, one of its occurrences or all of them, as `new` says, also
+/// in another calendar, and returns the id it has then.
+pub async fn update(hub: &Arc<Hub>, ask: &Ask<'_>, new: EventDraft) -> Result<String> {
+    checked(&new)?;
+    let _writing = hub.writing.lock().await;
+    let place = Place::open(hub, ask.id.calendar).await?;
+    if new.calendar_id != ask.id.calendar {
+        let to = Place::open(hub, &new.calendar_id).await?;
+        return moving::between(&place, &to, ask, &new).await;
+    }
+    let updated = match &place.home {
+        Home::Graph { graph, remote } => place.update_outlook(graph, remote, ask, &new).await,
+        _ => place.update_file(ask, &new).await,
+    };
+    place.explained(updated).await
+}
+
+/// Deletes an event, one of its occurrences or all of them.
+pub async fn delete(hub: &Arc<Hub>, ask: &Ask<'_>) -> Result<()> {
+    let _writing = hub.writing.lock().await;
+    let place = Place::open(hub, ask.id.calendar).await?;
+    place.delete(ask, true).await
+}

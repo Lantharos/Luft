@@ -1,11 +1,14 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Days, Duration, Utc};
+use chrono::{DateTime, Days, Duration, NaiveDate, Utc};
+use luft_calendar::types::Repeat;
 use rrule::{RRule, RRuleSet, Tz, Unvalidated};
 
+use super::alarm::{alerts, reminder};
 use super::component::Component;
 use super::join::join_url;
-use super::time::{self, When};
+use super::rule::Rule;
+use super::time::{self, Frame, When, local_date};
 
 const MOST_OCCURRENCES: u16 = 5000;
 
@@ -13,6 +16,9 @@ const MOST_OCCURRENCES: u16 = 5000;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Occurrence {
     pub uid: String,
+    /// When the event's rule puts it, which stays the same when it's moved on
+    /// its own; none for an event that doesn't repeat.
+    pub slot: Option<DateTime<Tz>>,
     pub start: DateTime<Tz>,
     pub end: DateTime<Tz>,
     pub all_day: bool,
@@ -21,54 +27,53 @@ pub struct Occurrence {
     pub join_url: Option<String>,
     /// When to remind people, as instants.
     pub alerts: Vec<DateTime<Tz>>,
+    pub repeat: Repeat,
+    pub reminder: Option<u32>,
 }
 
-struct Span {
-    start: When,
-    length: Length,
+pub struct Span {
+    pub start: When,
+    pub length: Length,
 }
 
-#[derive(Clone, Copy)]
-enum Length {
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Length {
     Days(u64),
     Time(Duration),
 }
 
 impl Length {
-    fn end(self, start: DateTime<Tz>) -> DateTime<Tz> {
+    pub fn between(start: DateTime<Tz>, end: DateTime<Tz>, all_day: bool) -> Self {
+        if all_day {
+            let days = (local_date(end) - local_date(start)).num_days();
+            Length::Days(days.max(1) as u64)
+        } else {
+            Length::Time((end - start).max(Duration::zero()))
+        }
+    }
+
+    pub fn end(self, start: DateTime<Tz>) -> DateTime<Tz> {
         match self {
-            Length::Days(days) => {
-                time::midnight(start.with_timezone(&Tz::LOCAL).date_naive() + Days::new(days))
-            }
+            Length::Days(days) => time::midnight(local_date(start) + Days::new(days)),
             Length::Time(duration) => start + duration,
         }
     }
 }
 
-fn span(event: &Component) -> Option<Span> {
+pub fn span(event: &Component) -> Option<Span> {
     let start = time::of(event.get("DTSTART")?)?;
     let end = event.get("DTEND").and_then(time::of);
-    let length = match (
-        end,
-        event
-            .get("DURATION")
-            .and_then(|duration| time::duration(&duration.value)),
-    ) {
-        (Some(end), _) if start.all_day => Length::Days(day_count(start.at, end.at)),
-        (Some(end), _) => Length::Time((end.at - start.at).max(Duration::zero())),
+    let duration = event
+        .get("DURATION")
+        .and_then(|duration| time::duration(&duration.value));
+    let length = match (end, duration) {
+        (Some(end), _) => Length::between(start.at, end.at, start.all_day),
         (None, Some(duration)) if start.all_day => Length::Days(duration.num_days().max(1) as u64),
         (None, Some(duration)) => Length::Time(duration.max(Duration::zero())),
         (None, None) if start.all_day => Length::Days(1),
         (None, None) => Length::Time(Duration::zero()),
     };
     Some(Span { start, length })
-}
-
-fn day_count(start: DateTime<Tz>, end: DateTime<Tz>) -> u64 {
-    let days = (end.with_timezone(&Tz::LOCAL).date_naive()
-        - start.with_timezone(&Tz::LOCAL).date_naive())
-    .num_days();
-    days.max(1) as u64
 }
 
 fn cancelled(event: &Component) -> bool {
@@ -81,54 +86,37 @@ fn overlaps(start: DateTime<Tz>, end: DateTime<Tz>, from: DateTime<Tz>, to: Date
     start < to && (end > from || (end == start && start >= from))
 }
 
-fn alerts(event: &Component, start: DateTime<Tz>, end: DateTime<Tz>) -> Vec<DateTime<Tz>> {
-    event
-        .children
-        .iter()
-        .filter(|child| child.name == "VALARM")
-        .filter_map(|alarm| alarm.get("TRIGGER"))
-        .filter_map(|trigger| {
-            if trigger.param("VALUE") == Some("DATE-TIME") {
-                return time::read(&trigger.value, None).map(|when| when.at);
-            }
-            let offset = time::duration(&trigger.value)?;
-            let anchor = if trigger.param("RELATED") == Some("END") {
-                end
-            } else {
-                start
-            };
-            Some(anchor + offset)
-        })
-        .collect()
-}
-
 fn occurrence(
     uid: &str,
     event: &Component,
-    fallback: Option<&Component>,
+    slot: Option<DateTime<Tz>>,
+    span: &Span,
     start: DateTime<Tz>,
-    end: DateTime<Tz>,
-    all_day: bool,
+    repeat: Repeat,
 ) -> Occurrence {
-    let text = |name: &str| {
-        event
-            .text(name)
-            .or_else(|| fallback.and_then(|master| master.text(name)))
-    };
-    let with_alarms = if event.children.iter().any(|child| child.name == "VALARM") {
-        event
-    } else {
-        fallback.unwrap_or(event)
-    };
+    let end = span.length.end(start);
     Occurrence {
         uid: uid.to_owned(),
+        slot,
         start,
         end,
-        all_day,
-        title: text("SUMMARY").unwrap_or_default(),
-        location: text("LOCATION"),
-        join_url: join_url(event).or_else(|| fallback.and_then(join_url)),
-        alerts: alerts(with_alarms, start, end),
+        all_day: span.start.all_day,
+        title: event.text("SUMMARY").unwrap_or_default(),
+        location: event.text("LOCATION"),
+        join_url: join_url(event),
+        alerts: alerts(event, start, end),
+        repeat,
+        reminder: reminder(event),
+    }
+}
+
+/// How an event repeats, as far as the event dialog can say it.
+pub fn repeat_of(master: &Component, first: NaiveDate) -> Repeat {
+    let mut rules = master.all("RRULE");
+    match (rules.next(), rules.next(), master.get("RDATE")) {
+        (None, _, None) => Repeat::Never,
+        (Some(rule), None, None) => Rule::parse(&rule.value).repeat(first),
+        _ => Repeat::Custom,
     }
 }
 
@@ -161,25 +149,31 @@ fn rule_in_utc(rule: &str, start: &When, zone: Option<&str>) -> String {
         .join(";")
 }
 
+/// The instants an event's repeat rules give, without its exceptions, or none
+/// when one of them can't be read.
+pub fn rule_set(master: &Component, start: &When) -> Option<RRuleSet> {
+    let zone = master.get("DTSTART").and_then(|start| start.param("TZID"));
+    let mut set = RRuleSet::new(start.at);
+    for rule in master.all("RRULE") {
+        let parsed = rule_in_utc(&rule.value, start, zone)
+            .parse::<RRule<Unvalidated>>()
+            .ok()?;
+        set = set.rrule(parsed.validate(start.at).ok()?);
+    }
+    Some(set)
+}
+
 fn recurrences(
     master: &Component,
     span: &Span,
     from: DateTime<Tz>,
     to: DateTime<Tz>,
 ) -> Option<Vec<DateTime<Tz>>> {
-    let rules: Vec<_> = master.all("RRULE").collect();
     let extra: Vec<_> = master.all("RDATE").flat_map(time::list).collect();
-    if rules.is_empty() && extra.is_empty() {
+    if master.get("RRULE").is_none() && extra.is_empty() {
         return None;
     }
-    let zone = master.get("DTSTART").and_then(|start| start.param("TZID"));
-    let mut set = RRuleSet::new(span.start.at);
-    for rule in rules {
-        let parsed = rule_in_utc(&rule.value, &span.start, zone)
-            .parse::<RRule<Unvalidated>>()
-            .ok()?;
-        set = set.rrule(parsed.validate(span.start.at).ok()?);
-    }
+    let mut set = rule_set(master, &span.start)?;
     if !extra.is_empty() {
         set = set.rdate(span.start.at);
     }
@@ -200,12 +194,9 @@ fn recurrences(
 
 /// Every occurrence in a calendar file that overlaps `from` to `to`.
 pub fn occurrences(calendar: &Component, from: DateTime<Tz>, to: DateTime<Tz>) -> Vec<Occurrence> {
-    let mut by_uid: HashMap<String, (Option<&Component>, Vec<&Component>)> = HashMap::new();
+    let mut by_uid: HashMap<&str, (Option<&Component>, Vec<&Component>)> = HashMap::new();
     for event in calendar.events() {
-        let uid = event
-            .get("UID")
-            .map(|uid| uid.value.clone())
-            .unwrap_or_default();
+        let uid = event.get("UID").map_or("", |uid| uid.value.as_str());
         let entry = by_uid.entry(uid).or_default();
         if event.get("RECURRENCE-ID").is_some() {
             entry.1.push(event);
@@ -215,48 +206,86 @@ pub fn occurrences(calendar: &Component, from: DateTime<Tz>, to: DateTime<Tz>) -
     }
     let mut found = Vec::new();
     for (uid, (master, moved)) in by_uid {
-        let replaced: Vec<i64> = moved
-            .iter()
-            .filter_map(|event| event.get("RECURRENCE-ID").and_then(time::of))
-            .map(|when| when.at.timestamp())
-            .collect();
-        if let Some(master) = master.filter(|master| !cancelled(master))
-            && let Some(span) = span(master)
-        {
-            let starts =
-                recurrences(master, &span, from, to).unwrap_or_else(|| vec![span.start.at]);
-            for start in starts
+        let replaced: Vec<DateTime<Tz>> = moved.iter().filter_map(|event| slot_of(event)).collect();
+        let mut repeat = Repeat::Never;
+        if let Some((master, span)) = master.and_then(|master| Some((master, span(master)?))) {
+            repeat = repeat_of(master, first_date(master, &span));
+            let slots = recurrences(master, &span, from, to);
+            let repeats = slots.is_some();
+            for start in slots
+                .unwrap_or_else(|| vec![span.start.at])
                 .into_iter()
-                .filter(|start| !replaced.contains(&start.timestamp()))
+                .filter(|start| !cancelled(master) && !replaced.contains(start))
             {
-                let end = span.length.end(start);
-                if overlaps(start, end, from, to) {
-                    found.push(occurrence(
-                        &uid,
-                        master,
-                        None,
-                        start,
-                        end,
-                        span.start.all_day,
-                    ));
+                if overlaps(start, span.length.end(start), from, to) {
+                    let slot = repeats.then_some(start);
+                    found.push(occurrence(uid, master, slot, &span, start, repeat));
                 }
             }
         }
         for event in moved.into_iter().filter(|event| !cancelled(event)) {
             let Some(own) = span(event) else { continue };
-            let end = own.length.end(own.start.at);
-            if overlaps(own.start.at, end, from, to) {
-                found.push(occurrence(
-                    &uid,
-                    event,
-                    master,
-                    own.start.at,
-                    end,
-                    own.start.all_day,
-                ));
+            let start = own.start.at;
+            if overlaps(start, own.length.end(start), from, to) {
+                found.push(occurrence(uid, event, slot_of(event), &own, start, repeat));
             }
         }
     }
     found.sort_by_key(|occurrence| (occurrence.start, occurrence.end));
     found
+}
+
+/// The day a series starts on by its own clock, which its rule counts from.
+fn first_date(master: &Component, span: &Span) -> NaiveDate {
+    let frame = master.get("DTSTART").map_or(Frame::Floating, Frame::of);
+    frame.wall(span.start.at).date()
+}
+
+/// The occurrence of a repeating event a changed one stands in for.
+pub fn slot_of(event: &Component) -> Option<DateTime<Tz>> {
+    event
+        .get("RECURRENCE-ID")
+        .and_then(time::of)
+        .map(|when| when.at)
+}
+
+/// The occurrence of event `uid` in its rule's `slot`, or the event itself when
+/// it has none, unless it's gone.
+pub fn occurrence_at(
+    calendar: &Component,
+    uid: &str,
+    slot: Option<DateTime<Tz>>,
+) -> Option<Occurrence> {
+    let own = |event: &&Component| event.get("UID").is_some_and(|found| found.value == uid);
+    let master = calendar
+        .events()
+        .filter(own)
+        .find(|event| event.get("RECURRENCE-ID").is_none());
+    let whole = master.and_then(|master| Some((master, span(master)?)));
+    let repeat = whole.as_ref().map_or(Repeat::Never, |(master, span)| {
+        repeat_of(master, first_date(master, span))
+    });
+    let changed = calendar
+        .events()
+        .filter(own)
+        .find(|event| slot.is_some() && slot_of(event) == slot);
+    if let Some(event) = changed {
+        let span = span(event)?;
+        return (!cancelled(event))
+            .then(|| occurrence(uid, event, slot, &span, span.start.at, repeat));
+    }
+    let (master, span) = whole.filter(|(master, _)| !cancelled(master))?;
+    let start = match (slot, recurrences_at(master, &span, slot)) {
+        (None, None) => span.start.at,
+        (Some(slot), Some(true)) => slot,
+        _ => return None,
+    };
+    Some(occurrence(uid, master, slot, &span, start, repeat))
+}
+
+/// Whether an event's rule has `slot`, or none when the event doesn't repeat.
+fn recurrences_at(master: &Component, span: &Span, slot: Option<DateTime<Tz>>) -> Option<bool> {
+    let slot = slot.unwrap_or(span.start.at);
+    recurrences(master, span, slot, slot + Duration::seconds(1))
+        .map(|starts| starts.contains(&slot))
 }

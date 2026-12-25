@@ -27,6 +27,40 @@ pub struct Calendar {
     pub problem: Option<String>,
 }
 
+/// How often an event repeats. `Custom` is any rule the other values can't say,
+/// and saving an event with it keeps the rule as it is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Repeat {
+    #[default]
+    Never,
+    Daily,
+    Weekly,
+    Monthly,
+    Yearly,
+    Custom,
+}
+
+/// What can be changed about an event here.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Access {
+    /// Everything, and it can be deleted.
+    Full,
+    /// Someone else's event you're invited to: only its reminder, and it can be deleted.
+    Reminder,
+    /// Nothing: its calendar is read-only.
+    None,
+}
+
+/// Which occurrences of a repeating event a change is for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Scope {
+    One,
+    All,
+}
+
 /// One occurrence of an event. Times are milliseconds since 1970; an all-day
 /// event starts and ends at local midnight.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -45,24 +79,34 @@ pub struct Event {
     /// When to remind people, in milliseconds since 1970.
     #[serde(default)]
     pub alerts: Vec<i64>,
+    pub repeat: Repeat,
+    /// Minutes before the start of the reminder that can be changed, or none.
+    /// `alerts` also has any others the event holds.
+    pub reminder: Option<u32>,
+    pub access: Access,
+    /// Changes whenever anything above that can be edited does.
+    pub version: String,
 }
 
-/// An event to add, or what an event becomes when it's edited.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+/// An event to add, or everything that can be edited about one as it should be.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct NewEvent {
+pub struct EventDraft {
+    pub calendar_id: String,
     pub title: String,
     pub start: i64,
+    /// For an all-day event, the midnight after its last day.
     pub end: i64,
     #[serde(default)]
     pub all_day: bool,
+    /// A place, or the link of an online meeting.
     #[serde(default)]
     pub location: Option<String>,
     #[serde(default)]
-    pub join_url: Option<String>,
-    /// Minutes before the start to remind people, or none.
+    pub repeat: Repeat,
+    /// Minutes before the start, or none.
     #[serde(default)]
-    pub alert: Option<u32>,
+    pub reminder: Option<u32>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, Type)]

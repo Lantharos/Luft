@@ -1,12 +1,11 @@
 use std::collections::HashMap;
 
 use luft_calendar::types::{self, Event, Source};
-use rrule::Tz;
 use serde::{Deserialize, Serialize};
 
-use super::ids;
+use super::events;
 use crate::ics::{self, time};
-use crate::store::{Choice, Data, Objects, Settings};
+use crate::store::{Choice, Data, Object, Objects, Settings};
 
 const PALETTE: [&str; 8] = [
     "#4f7cff", "#e5484d", "#30a46c", "#f5a524", "#8e4ec6", "#12a594", "#e93d82", "#978365",
@@ -39,12 +38,18 @@ pub struct Known {
     pub title: String,
     pub color: Option<String>,
     pub writable: bool,
+    /// What its events call the person it belongs to, in lower case, such as
+    /// `mailto:ada@example.com`.
+    pub addresses: Vec<String>,
 }
 
 pub struct Calendar {
     pub known: Known,
     pub problem: Option<String>,
     pub contents: Objects,
+    /// How often its events were changed here, so a sync that began before a
+    /// change can tell and doesn't undo it.
+    pub changes: u64,
 }
 
 impl Calendar {
@@ -53,6 +58,7 @@ impl Calendar {
             known,
             problem: None,
             contents,
+            changes: 0,
         }
     }
 
@@ -65,6 +71,14 @@ impl Calendar {
             Origin::Account { account, .. } => Some(account),
             _ => None,
         }
+    }
+
+    /// The object that holds the event its calendar knows by `uid`.
+    pub fn holding(&self, uid: &str) -> Option<&Object> {
+        self.contents
+            .objects
+            .iter()
+            .find(|object| object.uid() == Some(uid) || object.href == uid)
     }
 }
 
@@ -179,27 +193,19 @@ impl State {
             for object in &calendar.contents.objects {
                 match (&object.data, &object.parsed) {
                     (Data::Ics { .. }, Some(parsed)) => {
-                        events.extend(
-                            ics::occurrences(parsed, start, end)
-                                .into_iter()
-                                .map(|occurrence| occurrence_event(calendar.id(), occurrence)),
-                        );
+                        events.extend(ics::occurrences(parsed, start, end).into_iter().map(
+                            |occurrence| events::from_file(&calendar.known, parsed, occurrence),
+                        ));
                     }
                     (Data::Instance(instance), _)
                         if instance.start < to
                             && (instance.end > from || instance.start >= from) =>
                     {
-                        events.push(Event {
-                            id: ids::event(calendar.id(), instance.start, &object.href),
-                            calendar_id: calendar.id().to_owned(),
-                            title: instance.title.clone(),
-                            start: instance.start,
-                            end: instance.end,
-                            all_day: instance.all_day,
-                            location: instance.location.clone(),
-                            join_url: instance.join_url.clone(),
-                            alerts: instance.alerts.clone(),
-                        });
+                        events.push(events::from_outlook(
+                            &calendar.known,
+                            &object.href,
+                            instance,
+                        ));
                     }
                     _ => {}
                 }
@@ -207,24 +213,5 @@ impl State {
         }
         events.sort_by_key(|event| (event.start, event.end));
         events
-    }
-}
-
-fn occurrence_event(calendar: &str, occurrence: ics::Occurrence) -> Event {
-    let start = occurrence.start.timestamp_millis();
-    Event {
-        id: ids::event(calendar, start, &occurrence.uid),
-        calendar_id: calendar.to_owned(),
-        title: occurrence.title,
-        start,
-        end: occurrence.end.timestamp_millis(),
-        all_day: occurrence.all_day,
-        location: occurrence.location,
-        join_url: occurrence.join_url,
-        alerts: occurrence
-            .alerts
-            .iter()
-            .map(|alert| alert.with_timezone(&Tz::UTC).timestamp_millis())
-            .collect(),
     }
 }

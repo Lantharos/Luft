@@ -5,6 +5,7 @@ const LONGEST_LINE: usize = 75;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Property {
     pub name: String,
+    /// Values as the file writes them, quotes and lists included.
     pub params: Vec<(String, String)>,
     pub value: String,
 }
@@ -19,7 +20,12 @@ impl Property {
     }
 
     pub fn with(mut self, param: &str, value: &str) -> Self {
-        self.params.push((param.to_owned(), value.to_owned()));
+        let value = if value.contains([':', ';', ',']) {
+            format!("\"{value}\"")
+        } else {
+            value.to_owned()
+        };
+        self.params.push((param.to_owned(), value));
         self
     }
 
@@ -27,7 +33,7 @@ impl Property {
         self.params
             .iter()
             .find(|(param, _)| param.eq_ignore_ascii_case(name))
-            .map(|(_, value)| value.as_str())
+            .map(|(_, value)| value.trim_matches('"'))
     }
 
     pub fn text(&self) -> String {
@@ -40,7 +46,7 @@ impl Property {
         let name = parts.next()?.trim().to_ascii_uppercase();
         let params = parts
             .filter_map(|part| part.split_once('='))
-            .map(|(key, value)| (key.to_ascii_uppercase(), value.trim_matches('"').to_owned()))
+            .map(|(key, value)| (key.to_ascii_uppercase(), value.to_owned()))
             .collect();
         Some(Self {
             name,
@@ -52,12 +58,7 @@ impl Property {
     pub fn write(&self, out: &mut String) {
         let mut line = self.name.clone();
         for (key, value) in &self.params {
-            let quoted = value.contains([':', ';', ',']);
-            let _ = if quoted {
-                write!(line, ";{key}=\"{value}\"")
-            } else {
-                write!(line, ";{key}={value}")
-            };
+            let _ = write!(line, ";{key}={value}");
         }
         line.push(':');
         line.push_str(&self.value);
@@ -166,6 +167,14 @@ mod tests {
         let attendee = Property::parse(&lines[2]).unwrap();
         assert_eq!(attendee.param("cn"), Some("Ada; Lovelace"));
         assert_eq!(attendee.value, "mailto:ada@example.com");
+    }
+
+    #[test]
+    fn parameters_are_written_back_as_they_were() {
+        let line = "ATTENDEE;MEMBER=\"mailto:a@b.c\",\"mailto:d@b.c\";X-TAGS=ONE,TWO:mailto:ada@example.com";
+        let mut out = String::new();
+        Property::parse(line).unwrap().write(&mut out);
+        assert_eq!(unfolded(&out), [line]);
     }
 
     #[test]

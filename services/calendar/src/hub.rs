@@ -3,13 +3,11 @@ use std::sync::{Mutex, MutexGuard};
 
 use anyhow::Result;
 use tokio::sync::Notify;
-use zbus::object_server::SignalEmitter;
-use zbus::{Connection, ObjectPath};
 
-use crate::bus::Calendars;
 use crate::model::{Calendar, Known, Origin, State, ids};
 use crate::paths::Paths;
-use crate::store::{Objects, Settings, files};
+use crate::sources::{Reach, Reaching, blocking};
+use crate::store::{Data, Object, Objects, Settings, files};
 
 pub const NAME: &str = "com.lantharos.Calendar1";
 pub const PATH: &str = "/com/lantharos/Calendar1";
@@ -17,9 +15,12 @@ pub const PATH: &str = "/com/lantharos/Calendar1";
 pub struct Hub {
     pub paths: Paths,
     pub poke: Notify,
+    /// Held while an event is written, so changes to one follow each other.
+    pub writing: tokio::sync::Mutex<()>,
     forced: AtomicBool,
+    unannounced: Notify,
     state: Mutex<State>,
-    session: Connection,
+    reaching: Reaching,
 }
 
 fn local() -> Known {
@@ -29,6 +30,7 @@ fn local() -> Known {
         title: String::new(),
         color: None,
         writable: true,
+        addresses: Vec::new(),
     }
 }
 
@@ -44,6 +46,7 @@ fn subscribed(id: &str, url: &str) -> Known {
             .unwrap_or_default(),
         color: None,
         writable: false,
+        addresses: Vec::new(),
     }
 }
 
@@ -99,7 +102,7 @@ fn load(paths: &Paths) -> Result<State> {
 }
 
 impl Hub {
-    pub fn new(paths: Paths, session: Connection) -> Result<Self> {
+    pub fn new(paths: Paths, reaching: Reaching) -> Result<Self> {
         let mut state = load(&paths)?;
         if state.claim_colors() {
             files::write(&paths.settings, &state.settings)?;
@@ -108,13 +111,19 @@ impl Hub {
             state: Mutex::new(state),
             paths,
             poke: Notify::new(),
+            writing: tokio::sync::Mutex::new(()),
             forced: AtomicBool::new(false),
-            session,
+            unannounced: Notify::new(),
+            reaching,
         })
     }
 
     pub fn state(&self) -> MutexGuard<'_, State> {
         self.state.lock().expect("calendars are never poisoned")
+    }
+
+    pub async fn reach(&self, account: &str) -> Result<Reach> {
+        (self.reaching)(account.to_owned()).await
     }
 
     /// Brings every calendar up to date now, subscriptions too.
@@ -149,11 +158,7 @@ impl Hub {
     }
 
     pub fn save_contents(&self, calendar: &Calendar) {
-        let path = if calendar.id() == ids::LOCAL {
-            self.paths.local.clone()
-        } else {
-            self.paths.contents(calendar.id())
-        };
+        let path = self.paths.contents(calendar.id());
         if let Err(error) = files::write(&path, &calendar.contents) {
             eprintln!("Couldn't save the events of {}: {error:#}", calendar.id());
         }
@@ -163,13 +168,58 @@ impl Hub {
         files::remove(&self.paths.contents(calendar));
     }
 
-    pub async fn changed(&self) {
-        let emitter = SignalEmitter::from_parts(
-            self.session.clone(),
-            ObjectPath::from_static_str_unchecked(PATH),
-        );
-        if let Err(error) = Calendars::changed(&emitter).await {
-            eprintln!("Couldn't announce a change: {error}");
+    /// Puts `new` in place of what a calendar holds at `href`. What's kept on
+    /// this computer only is on the drive before it counts.
+    pub async fn put(&self, calendar: &str, href: &str, new: Option<Object>) -> Result<()> {
+        if calendar == ids::LOCAL {
+            let bytes = match self.state().get(calendar) {
+                Some(local) => local.contents.with(href, new.as_ref())?,
+                None => return Ok(()),
+            };
+            let path = self.paths.local.clone();
+            blocking(move || files::write_through(&path, &bytes)).await?;
         }
+        self.replace(calendar, |object| object.href == href, new);
+        Ok(())
+    }
+
+    /// Puts `new` in place of everything there is of an event in Outlook.
+    pub fn put_occurrences(&self, calendar: &str, event: &str, new: Vec<Object>) {
+        let of_it = |object: &Object| {
+            object.href == event
+                || matches!(&object.data, Data::Instance(own) if own.series.as_deref() == Some(event))
+        };
+        self.replace(calendar, of_it, new);
+    }
+
+    fn replace(
+        &self,
+        calendar: &str,
+        old: impl Fn(&Object) -> bool,
+        new: impl IntoIterator<Item = Object>,
+    ) {
+        let mut state = self.state();
+        let Some(calendar) = state.get_mut(calendar) else {
+            return;
+        };
+        calendar.contents.objects.retain(|object| !old(object));
+        calendar.contents.objects.extend(new);
+        calendar.contents.tag = None;
+        calendar.changes += 1;
+        if calendar.id() != ids::LOCAL {
+            self.save_contents(calendar);
+        }
+        drop(state);
+        self.changed();
+    }
+
+    /// Has the desktop told that something changed.
+    pub fn changed(&self) {
+        self.unannounced.notify_one();
+    }
+
+    /// Waits until there's a change the desktop hasn't been told.
+    pub async fn announced(&self) {
+        self.unannounced.notified().await;
     }
 }

@@ -6,6 +6,8 @@ mod paths;
 mod sources;
 mod store;
 mod sync;
+#[cfg(test)]
+mod tests;
 mod watch;
 mod writes;
 
@@ -29,7 +31,10 @@ fn main() -> Result<()> {
 
 async fn serve() -> Result<()> {
     let session = zbus::Connection::session().await?;
-    let hub = Arc::new(Hub::new(Paths::from_environment()?, session.clone())?);
+    let hub = Arc::new(Hub::new(
+        Paths::from_environment()?,
+        Box::new(sources::reach),
+    )?);
     session
         .object_server()
         .at(PATH, Calendars::new(hub.clone()))
@@ -39,6 +44,7 @@ async fn serve() -> Result<()> {
         Ok(system) => watch::follow(&hub, system),
         Err(error) => eprintln!("Not following the network and sleep: {error}"),
     }
+    tokio::spawn(bus::announce(hub.clone(), session.clone()));
     tokio::spawn(sync::run(hub));
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;

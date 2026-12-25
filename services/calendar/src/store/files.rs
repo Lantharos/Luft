@@ -1,5 +1,5 @@
-use std::fs;
-use std::io::ErrorKind;
+use std::fs::{self, File};
+use std::io::{ErrorKind, Write};
 use std::path::Path;
 
 use anyhow::{Context, Result};
@@ -17,14 +17,25 @@ pub fn read<T: DeserializeOwned + Default>(path: &Path) -> Result<T> {
     }
 }
 
-/// Replaces what `path` holds in one go, so a crash leaves the old copy or the new one.
-pub fn write<T: Serialize>(path: &Path, value: &T) -> Result<()> {
+fn replace(path: &Path, bytes: &[u8], keep: impl Fn(&File) -> std::io::Result<()>) -> Result<()> {
     let folder = path.parent().context("A calendar file has no folder")?;
     fs::create_dir_all(folder)?;
     let temporary = path.with_extension("json.new");
-    fs::write(&temporary, serde_json::to_vec(value)?)?;
+    let mut file = File::create(&temporary)?;
+    file.write_all(bytes)?;
+    keep(&file)?;
     fs::rename(&temporary, path)?;
     Ok(())
+}
+
+/// Replaces what `path` holds in one go, so a crash leaves the old copy or the new one.
+pub fn write<T: Serialize>(path: &Path, value: &T) -> Result<()> {
+    replace(path, &serde_json::to_vec(value)?, |_| Ok(()))
+}
+
+/// The same for what's kept nowhere else: `bytes` are on the drive once this returns.
+pub fn write_through(path: &Path, bytes: &[u8]) -> Result<()> {
+    replace(path, bytes, File::sync_all)
 }
 
 pub fn remove(path: &Path) {

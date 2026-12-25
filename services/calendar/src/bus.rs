@@ -1,22 +1,58 @@
 use std::sync::Arc;
 
-use luft_calendar::types::{CalendarChange, NewEvent};
+use luft_calendar::types::CalendarChange;
 use luft_dbus_macros::introspect;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
-use zbus::{Connection, interface};
+use zbus::{Connection, DBusError, ObjectPath, interface};
 
-use crate::hub::Hub;
+use crate::hub::{Hub, PATH};
+use crate::ics::FixedRepeat;
 use crate::model::{Calendar, Known, Origin, ids};
 use crate::sources::subscription;
 use crate::store::{Choice, Objects, Subscription};
-use crate::{sync, writes};
+use crate::sync;
+use crate::writes::{self, Ask};
 
 luft_dbus::errors!("com.lantharos.Calendar1.Error" {
-    Gone,
+    Offline,
+    Unavailable,
+    SignIn,
     ReadOnly,
+    Gone,
+    Changed,
+    Refused,
+    Unmovable,
+    FixedRepeat,
+    Crossing,
     Unreadable,
 });
+
+impl From<FixedRepeat> for Error {
+    fn from(FixedRepeat: FixedRepeat) -> Self {
+        Self::FixedRepeat("That event repeats in a way that can't move to that day.".to_owned())
+    }
+}
+
+/// What to say about an error, without its name on the bus.
+pub fn words(error: &anyhow::Error) -> String {
+    error
+        .downcast_ref::<Error>()
+        .and_then(|named| named.description())
+        .map_or_else(|| format!("{error:#}"), str::to_owned)
+}
+
+/// Tells the desktop that calendars or events changed, once for changes that
+/// come together.
+pub async fn announce(hub: Arc<Hub>, session: Connection) {
+    let emitter = SignalEmitter::from_parts(session, ObjectPath::from_static_str_unchecked(PATH));
+    loop {
+        hub.announced().await;
+        if let Err(error) = Calendars::changed(&emitter).await {
+            eprintln!("Couldn't announce a change: {error}");
+        }
+    }
+}
 
 const SHELL: &str = "/usr/libexec/roof/shell";
 const EXTENSIONS: &str = "/usr/libexec/roof/roof-extensions";
@@ -45,6 +81,10 @@ fn json<T: serde::Serialize>(value: &T) -> String {
 fn parse<T: for<'de> serde::Deserialize<'de>>(text: &str) -> Result<T, Error> {
     serde_json::from_str(text)
         .map_err(|_| Error::Unreadable("That request couldn't be read.".to_owned()))
+}
+
+fn parse_word<T: for<'de> serde::Deserialize<'de>>(word: &str) -> Result<T, Error> {
+    parse(&json(&word))
 }
 
 pub struct Calendars {
@@ -84,11 +124,10 @@ impl Calendars {
         &self,
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
-        calendar: String,
         event: String,
     ) -> Result<String, Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
-        Ok(writes::create(&self.hub, &calendar, parse::<NewEvent>(&event)?).await?)
+        Ok(writes::create(&self.hub, parse(&event)?).await?)
     }
 
     async fn update_event(
@@ -96,10 +135,13 @@ impl Calendars {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
         id: String,
+        version: String,
+        scope: String,
         event: String,
-    ) -> Result<(), Error> {
+    ) -> Result<String, Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
-        Ok(writes::update(&self.hub, &id, parse::<NewEvent>(&event)?).await?)
+        let ask = Ask::new(&id, &version, parse_word(&scope)?)?;
+        Ok(writes::update(&self.hub, &ask, parse(&event)?).await?)
     }
 
     async fn delete_event(
@@ -107,9 +149,12 @@ impl Calendars {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
         id: String,
+        version: String,
+        scope: String,
     ) -> Result<(), Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
-        Ok(writes::delete(&self.hub, &id).await?)
+        let ask = Ask::new(&id, &version, parse_word(&scope)?)?;
+        Ok(writes::delete(&self.hub, &ask).await?)
     }
 
     async fn change_calendar(
@@ -138,7 +183,7 @@ impl Calendars {
             }
             self.hub.save_settings(&state);
         }
-        self.hub.changed().await;
+        self.hub.changed();
         Ok(())
     }
 
@@ -151,7 +196,7 @@ impl Calendars {
     ) -> Result<String, Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
         let address =
-            subscription::address(&url).map_err(|error| Error::Unreadable(error.to_string()))?;
+            subscription::address(&url).map_err(|error| Error::Unreadable(words(&error)))?;
         let id = ids::random();
         {
             let mut state = self.hub.state();
@@ -163,6 +208,7 @@ impl Calendars {
                 title: address.host_str().unwrap_or_default().to_owned(),
                 color: None,
                 writable: false,
+                addresses: Vec::new(),
             };
             state
                 .calendars
@@ -190,14 +236,14 @@ impl Calendars {
                 .subscriptions
                 .retain(|subscription| subscription.id != id);
             state.settings.choices.remove(&id);
-            return Err(Error::Unreadable(format!("{error:#}")));
+            return Err(Error::Unreadable(words(&error)));
         }
         {
             let mut state = self.hub.state();
             self.hub.save_settings(&state);
             self.hub.save_known(&mut state);
         }
-        self.hub.changed().await;
+        self.hub.changed();
         Ok(id)
     }
 
@@ -228,7 +274,7 @@ impl Calendars {
             self.hub.save_known(&mut state);
         }
         self.hub.forget_contents(&calendar);
-        self.hub.changed().await;
+        self.hub.changed();
         Ok(())
     }
 

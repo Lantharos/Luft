@@ -3,13 +3,14 @@ mod xml;
 
 use std::collections::HashMap;
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use chrono::{DateTime, Utc};
 use url::Url;
 
-pub use discover::calendars;
+pub use discover::{calendars, writable};
 
 use super::http::{Auth, send};
+use crate::bus::Error;
 use crate::store::{Data, Object, Objects};
 
 const BATCH: usize = 100;
@@ -71,70 +72,98 @@ pub fn sync(
         }
     }
     for batch in wanted.chunks(BATCH) {
-        let hrefs: Vec<&str> = batch.iter().map(String::as_str).collect();
-        let answer = send(
-            "REPORT",
-            collection,
-            auth,
-            &[("Depth", "1"), XML],
-            Some(&xml::multiget(&hrefs)),
-        )?
-        .successful("reading events")?;
-        for found in xml::multistatus(&answer.body)? {
-            if let Some(text) = found.data {
-                let href = collection.join(&found.href)?.path().to_owned();
-                kept.push(Object::new(href, found.etag, Data::Ics { text }));
-            }
-        }
+        kept.extend(read_all(collection, auth, batch)?);
     }
     Ok(Some(Objects { tag, objects: kept }))
 }
 
-fn file_name(uid: &str) -> String {
-    let safe: String = uid
-        .chars()
-        .map(|character| {
-            if character.is_ascii_alphanumeric() || "-_.@".contains(character) {
-                character
-            } else {
-                '-'
-            }
-        })
-        .collect();
-    format!("{safe}.ics")
+fn read_all(collection: &Url, auth: &Auth, hrefs: &[String]) -> Result<Vec<Object>> {
+    let answer = send(
+        "REPORT",
+        collection,
+        auth,
+        &[("Depth", "1"), XML],
+        Some(&xml::multiget(hrefs)),
+    )?
+    .successful("reading events")?;
+    let mut objects = Vec::new();
+    for found in xml::multistatus(&answer.body)? {
+        if let Some(text) = found.data {
+            let href = collection.join(&found.href)?.path().to_owned();
+            objects.push(Object::new(href, found.etag, Data::Ics { text }));
+        }
+    }
+    Ok(objects)
 }
 
-/// Writes an event's file, as a new one when `href` is none. Returns where
-/// it is and its new ETag, when the server says.
-pub fn put(
+/// One event's file as the server has it now, or none when it's gone.
+pub fn read(collection: &Url, auth: &Auth, href: &str) -> Result<Option<Object>> {
+    Ok(read_all(collection, auth, &[href.to_owned()])?.pop())
+}
+
+const FILE: (&str, &str) = ("Content-Type", "text/calendar; charset=utf-8");
+
+/// Adds an event's file under a name of its own, and returns where it is.
+pub fn add(collection: &Url, auth: &Auth, uid: &str, text: &str) -> Result<String> {
+    let url = collection.join(&format!("{uid}.ics"))?;
+    let answer = send("PUT", &url, auth, &[FILE], Some(text))?;
+    if answer.status == 409 {
+        bail!(Error::Gone("That calendar isn't there anymore.".to_owned()));
+    }
+    answer.successful("saving the event")?;
+    Ok(url.path().to_owned())
+}
+
+fn unless_changed(etag: Option<&str>) -> Option<(&str, &str)> {
+    etag.map(|etag| ("If-Match", etag))
+}
+
+/// Replaces an event's file, unless it isn't the one with `etag` anymore.
+pub fn replace(
     collection: &Url,
     auth: &Auth,
-    uid: &str,
-    existing: Option<(&str, Option<&str>)>,
+    href: &str,
+    etag: Option<&str>,
     text: &str,
-) -> Result<(String, Option<String>)> {
-    let url = match existing {
-        Some((href, _)) => collection.join(href)?,
-        None => collection.join(&file_name(uid))?,
-    };
-    let mut headers = vec![("Content-Type", "text/calendar; charset=utf-8")];
-    match existing {
-        Some((_, Some(etag))) => headers.push(("If-Match", etag)),
-        Some((_, None)) => {}
-        None => headers.push(("If-None-Match", "*")),
-    }
-    let answer = send("PUT", &url, auth, &headers, Some(text))?;
-    let answer = answer.successful("saving the event")?;
-    Ok((url.path().to_owned(), answer.etag))
+) -> Result<()> {
+    let headers: Vec<_> = [FILE].into_iter().chain(unless_changed(etag)).collect();
+    send("PUT", &collection.join(href)?, auth, &headers, Some(text))?
+        .successful("saving the event")?;
+    Ok(())
 }
 
 pub fn delete(collection: &Url, auth: &Auth, href: &str, etag: Option<&str>) -> Result<()> {
-    let url = collection.join(href)?;
-    let headers: Vec<(&str, &str)> = etag.map(|etag| ("If-Match", etag)).into_iter().collect();
-    let answer = send("DELETE", &url, auth, &headers, None)?;
-    if answer.status == 404 || answer.ok() {
-        return Ok(());
+    let headers: Vec<_> = unless_changed(etag).into_iter().collect();
+    let answer = send("DELETE", &collection.join(href)?, auth, &headers, None)?;
+    if !matches!(answer.status, 404 | 410) {
+        answer.successful("removing the event")?;
     }
-    answer.successful("removing the event")?;
-    bail!("The server didn't remove the event")
+    Ok(())
+}
+
+/// Moves an event's file to another of the account's calendars, guests and
+/// all, and returns where it is there. Google and some others can't.
+pub fn relocate(
+    collection: &Url,
+    auth: &Auth,
+    href: &str,
+    etag: Option<&str>,
+    to: &Url,
+) -> Result<String> {
+    let from = collection.join(href)?;
+    let name = from
+        .path_segments()
+        .and_then(|mut segments| segments.next_back())
+        .context("An event's address has no name")?;
+    let target = to.join(name)?;
+    let mut headers = vec![("Destination", target.as_str()), ("Overwrite", "F")];
+    headers.extend(unless_changed(etag));
+    let answer = send("MOVE", &from, auth, &headers, None)?;
+    if matches!(answer.status, 400 | 403 | 405 | 501 | 502) {
+        bail!(Error::Unmovable(
+            "The server can't move an event with guests.".to_owned()
+        ));
+    }
+    answer.successful("moving the event")?;
+    Ok(target.path().to_owned())
 }

@@ -1,24 +1,18 @@
+mod definition;
+mod frame;
+pub mod zones;
+
 use std::str::FromStr;
 
 use chrono::{DateTime, Duration, NaiveDate, NaiveDateTime, TimeZone, Utc};
 use rrule::Tz;
 
+pub use definition::definition;
+pub use frame::Frame;
+
 use super::lines::Property;
 
-const WINDOWS_ZONES: [(&str, &str); 12] = [
-    ("UTC", "UTC"),
-    ("GMT Standard Time", "Europe/London"),
-    ("W. Europe Standard Time", "Europe/Berlin"),
-    ("Romance Standard Time", "Europe/Paris"),
-    ("Central Europe Standard Time", "Europe/Budapest"),
-    ("Central European Standard Time", "Europe/Warsaw"),
-    ("E. Europe Standard Time", "Europe/Chisinau"),
-    ("FLE Standard Time", "Europe/Kyiv"),
-    ("Eastern Standard Time", "America/New_York"),
-    ("Central Standard Time", "America/Chicago"),
-    ("Mountain Standard Time", "America/Denver"),
-    ("Pacific Standard Time", "America/Los_Angeles"),
-];
+const WALL: &str = "%Y%m%dT%H%M%S";
 
 /// A start or end as an iCalendar file gives it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -27,17 +21,22 @@ pub struct When {
     pub all_day: bool,
 }
 
-/// The zone a `TZID` names: an IANA name, one wrapped in a vendor's prefix
-/// such as `/mozilla.org/20050126_1/Europe/Brussels`, or a common Windows
-/// name; the local zone when it's none of those.
-pub fn zone(tzid: &str) -> Tz {
+/// The IANA name of the zone a `TZID` names: that name itself, one wrapped in a
+/// vendor's prefix such as `/mozilla.org/20050126_1/Europe/Brussels`, or a
+/// Windows name.
+pub fn name(tzid: &str) -> Option<&str> {
     let tzid = tzid.trim();
-    if let Some((_, iana)) = WINDOWS_ZONES.iter().find(|(windows, _)| *windows == tzid) {
-        return Tz::Tz(chrono_tz::Tz::from_str(iana).expect("the table holds IANA names"));
-    }
-    let parts: Vec<&str> = tzid.split('/').filter(|part| !part.is_empty()).collect();
-    (0..parts.len())
-        .find_map(|skip| chrono_tz::Tz::from_str(&parts[skip..].join("/")).ok())
+    zones::iana(tzid).or_else(|| {
+        std::iter::once(tzid)
+            .chain(tzid.match_indices('/').map(|(index, _)| &tzid[index + 1..]))
+            .find(|name| chrono_tz::Tz::from_str(name).is_ok())
+    })
+}
+
+/// The zone a `TZID` names, or the local one when it's none that's known.
+pub fn zone(tzid: &str) -> Tz {
+    name(tzid)
+        .and_then(|name| chrono_tz::Tz::from_str(name).ok())
         .map_or(Tz::LOCAL, Tz::Tz)
 }
 
@@ -45,12 +44,21 @@ fn date(value: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(value.get(..8)?, "%Y%m%d").ok()
 }
 
+/// The instant a clock on the wall in `zone` shows `wall`, or an hour later
+/// when clocks skip that time.
+pub fn at_wall(zone: Tz, wall: NaiveDateTime) -> DateTime<Tz> {
+    [wall, wall + Duration::hours(1)]
+        .iter()
+        .find_map(|wall| zone.from_local_datetime(wall).earliest())
+        .unwrap_or_else(|| zone.from_utc_datetime(&wall))
+}
+
 pub fn midnight(day: NaiveDate) -> DateTime<Tz> {
-    let start = day.and_hms_opt(0, 0, 0).expect("midnight exists");
-    Tz::LOCAL
-        .from_local_datetime(&start)
-        .earliest()
-        .unwrap_or_else(|| Tz::LOCAL.from_utc_datetime(&start))
+    at_wall(Tz::LOCAL, day.and_time(chrono::NaiveTime::MIN))
+}
+
+pub fn local_date(at: DateTime<Tz>) -> NaiveDate {
+    at.with_timezone(&Tz::LOCAL).date_naive()
 }
 
 /// Reads a `DATE` or `DATE-TIME` value, in the zone its `TZID` names, in UTC
@@ -67,17 +75,16 @@ pub fn read(value: &str, tzid: Option<&str>) -> Option<When> {
         Some(wall) => (wall, true),
         None => (value, false),
     };
-    let wall = NaiveDateTime::parse_from_str(wall, "%Y%m%dT%H%M%S").ok()?;
+    let wall = NaiveDateTime::parse_from_str(wall, WALL).ok()?;
     let zone = if utc {
         Tz::UTC
     } else {
         tzid.map_or(Tz::LOCAL, zone)
     };
-    let at = zone.from_local_datetime(&wall).earliest().or_else(|| {
-        zone.from_local_datetime(&(wall + Duration::hours(1)))
-            .earliest()
-    })?;
-    Some(When { at, all_day: false })
+    Some(When {
+        at: at_wall(zone, wall),
+        all_day: false,
+    })
 }
 
 pub fn of(property: &Property) -> Option<When> {
@@ -148,37 +155,11 @@ pub fn instant(milliseconds: i64) -> DateTime<Tz> {
         .with_timezone(&Tz::UTC)
 }
 
-/// Writes an instant the way a property with `TZID` of `zone` wants it, or
-/// in UTC with a `Z` when there's no zone to keep.
-pub fn write(name: &str, at: DateTime<Tz>, zone: Option<&str>) -> Property {
-    match zone {
-        Some(tzid) => Property::new(
-            name,
-            at.with_timezone(&self::zone(tzid))
-                .format("%Y%m%dT%H%M%S")
-                .to_string(),
-        )
-        .with("TZID", tzid),
-        None => Property::new(
-            name,
-            at.with_timezone(&Utc).format("%Y%m%dT%H%M%SZ").to_string(),
-        ),
-    }
-}
-
-pub fn write_date(name: &str, at: DateTime<Tz>) -> Property {
-    Property::new(
-        name,
-        at.with_timezone(&Tz::LOCAL).format("%Y%m%d").to_string(),
-    )
-    .with("VALUE", "DATE")
-}
-
 #[cfg(test)]
 mod tests {
     use chrono::Duration;
 
-    use super::{duration, read, zone};
+    use super::{duration, read, zone, zones};
 
     #[test]
     fn zones_are_found_behind_prefixes_and_windows_names() {
@@ -188,6 +169,10 @@ mod tests {
         );
         assert_eq!(zone("W. Europe Standard Time").to_string(), "Europe/Berlin");
         assert_eq!(zone("Europe/Tirane").to_string(), "Europe/Tirane");
+        assert_eq!(
+            zones::windows("Europe/Zagreb"),
+            zones::windows("Europe/Warsaw")
+        );
     }
 
     #[test]

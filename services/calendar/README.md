@@ -8,5 +8,6 @@ The session service that keeps Luft's calendars: one on this computer, those of 
 | --- | --- |
 | `com.lantharos.Calendar1.service` | `/usr/share/dbus-1/services/` |
 | `luft-calendar.service` | `/usr/lib/systemd/user/` |
+| `windows-zones.txt` | The program itself: the time zones Windows and Outlook have their own names for, from Unicode's CLDR |
 
-`cargo test` here covers iCalendar parsing, repeats, time zones, edits and meeting links.
+`cargo test` here covers iCalendar parsing, repeats, time zones, edits and meeting links, and adds, changes, moves and deletes events against a small CalDAV server and Outlook of its own in `src/tests/servers`.

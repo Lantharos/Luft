@@ -3,19 +3,26 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use luft_accounts::client;
 use url::Url;
 
+use crate::bus::words;
 use crate::hub::Hub;
 use crate::model::{Known, Origin, ids};
-use crate::sources::{Reach, caldav, graph, reach, subscription};
+use crate::sources::{Reach, blocking, caldav, subscription};
 use crate::store::Objects;
 
 const EVERY: Duration = Duration::from_secs(15 * 60);
 const SUBSCRIPTIONS_EVERY: Duration = Duration::from_secs(60 * 60);
 const BEHIND: chrono::Duration = chrono::Duration::days(400);
 const AHEAD: chrono::Duration = chrono::Duration::days(730);
+
+/// The time events are kept for.
+pub fn kept_for() -> (DateTime<Utc>, DateTime<Utc>) {
+    let now = Utc::now();
+    (now - BEHIND, now + AHEAD)
+}
 
 /// Keeps every calendar up to date: now, every quarter of an hour, and
 /// whenever something asks for it, such as the network coming back.
@@ -33,12 +40,6 @@ pub async fn run(hub: Arc<Hub>) {
             () = hub.poke.notified() => {}
         }
     }
-}
-
-async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> Result<T> + Send + 'static,
-) -> Result<T> {
-    tokio::task::spawn_blocking(work).await?
 }
 
 async fn accounts(hub: &Arc<Hub>) {
@@ -78,12 +79,12 @@ async fn accounts(hub: &Arc<Hub>) {
             hub.save_known(&mut state);
         }
     }
-    hub.changed().await;
+    hub.changed();
     for account in accounts {
         if let Err(error) = sync_account(hub, &account.id).await {
-            set_problem(hub, &account.id, &format!("{error:#}"));
+            set_problem(hub, &account.id, &words(&error));
         }
-        hub.changed().await;
+        hub.changed();
     }
 }
 
@@ -100,82 +101,86 @@ fn set_problem(hub: &Hub, account: &str, problem: &str) {
 }
 
 async fn offered(account: &str, reach: &Reach) -> Result<Vec<Known>> {
-    let (auth, server) = (reach.auth.clone(), reach.server.clone());
-    let known =
-        |remote: String, title: String, color: Option<String>, writable: bool, graph: bool| Known {
-            id: ids::of_remote(account, &remote),
-            origin: Origin::Account {
-                account: account.to_owned(),
-                remote,
-                graph,
-            },
-            title,
-            color,
-            writable,
-        };
-    Ok(match server {
-        Some(server) => blocking(move || caldav::calendars(&server, &auth))
+    let origin = |remote: String, graph: bool| Origin::Account {
+        account: account.to_owned(),
+        remote,
+        graph,
+    };
+    Ok(match reach.clone() {
+        Reach::Caldav { server, auth } => blocking(move || caldav::calendars(&server, &auth))
             .await?
             .into_iter()
-            .map(|offered| {
-                known(
-                    offered.url.to_string(),
-                    offered.title,
-                    offered.color,
-                    offered.writable,
-                    false,
-                )
+            .map(|offered| Known {
+                id: ids::of_remote(account, offered.url.as_str()),
+                origin: origin(offered.url.to_string(), false),
+                title: offered.title,
+                color: offered.color,
+                writable: offered.writable,
+                addresses: offered.addresses,
             })
             .collect(),
-        None => blocking(move || graph::calendars(&auth))
+        Reach::Graph(graph) => blocking(move || graph.calendars())
             .await?
             .into_iter()
-            .map(|offered| {
-                known(
-                    offered.id,
-                    offered.title,
-                    offered.color,
-                    offered.writable,
-                    true,
-                )
+            .map(|offered| Known {
+                id: ids::of_remote(account, &offered.id),
+                origin: origin(offered.id, true),
+                title: offered.title,
+                color: offered.color,
+                writable: offered.writable,
+                addresses: Vec::new(),
             })
             .collect(),
     })
 }
 
-/// Brings one calendar's events up to date from where they come from.
-pub async fn calendar(hub: &Hub, id: &str, reach: &Reach) -> Result<()> {
-    let (origin, cached) = {
-        let state = hub.state();
-        let Some(calendar) = state.get(id) else {
+/// Brings one calendar's events up to date from where they come from, again
+/// when one was changed here meanwhile.
+async fn calendar(hub: &Hub, id: &str, reach: &Reach) -> Result<()> {
+    loop {
+        let (origin, cached, changes) = {
+            let state = hub.state();
+            let Some(calendar) = state.get(id) else {
+                return Ok(());
+            };
+            (
+                calendar.known.origin.clone(),
+                calendar.contents.clone(),
+                calendar.changes,
+            )
+        };
+        let Origin::Account { remote, .. } = origin else {
             return Ok(());
         };
-        (calendar.known.origin.clone(), calendar.contents.clone())
-    };
-    let Origin::Account { remote, graph, .. } = origin else {
-        return Ok(());
-    };
-    let auth = reach.auth.clone();
-    let now = Utc::now();
-    let fresh: Option<Objects> = if graph {
-        Some(blocking(move || graph::sync(&auth, &remote, now - BEHIND, now + AHEAD)).await?)
-    } else {
-        let collection = Url::parse(&remote)?;
-        blocking(move || caldav::sync(&collection, &auth, &cached, now - BEHIND)).await?
-    };
-    let mut state = hub.state();
-    if let Some(calendar) = state.get_mut(id) {
+        let (from, to) = kept_for();
+        let fresh: Option<Objects> = match reach.clone() {
+            Reach::Caldav { auth, .. } => {
+                let collection = Url::parse(&remote)?;
+                blocking(move || caldav::sync(&collection, &auth, &cached, from)).await?
+            }
+            Reach::Graph(graph) => {
+                Some(blocking(move || graph.sync(&remote, &cached, from, to)).await?)
+            }
+        };
+        let mut state = hub.state();
+        let Some(calendar) = state.get_mut(id) else {
+            return Ok(());
+        };
+        if calendar.changes != changes {
+            continue;
+        }
         calendar.problem = None;
         if let Some(fresh) = fresh {
             calendar.contents = fresh;
             hub.save_contents(calendar);
         }
+        return Ok(());
     }
-    Ok(())
 }
 
-async fn sync_account(hub: &Hub, account: &str) -> Result<()> {
-    let reach = reach(account).await?;
+/// Brings an account's list of calendars and their events up to date.
+pub async fn sync_account(hub: &Hub, account: &str) -> Result<()> {
+    let reach = hub.reach(account).await?;
     let offered = offered(account, &reach).await?;
     let ids: Vec<String> = offered.iter().map(|known| known.id.clone()).collect();
     {
@@ -195,9 +200,10 @@ async fn sync_account(hub: &Hub, account: &str) -> Result<()> {
     }
     for id in ids {
         if let Err(error) = calendar(hub, &id, &reach).await {
-            eprintln!("Couldn't bring calendar {id} up to date: {error:#}");
+            let problem = words(&error);
+            eprintln!("Couldn't bring calendar {id} up to date: {problem}");
             if let Some(calendar) = hub.state().get_mut(&id) {
-                calendar.problem = Some(format!("{error:#}"));
+                calendar.problem = Some(problem);
             }
         }
     }
@@ -245,11 +251,12 @@ async fn subscriptions(hub: &Hub) {
         .collect();
     for id in ids {
         if let Err(error) = subscription(hub, &id).await {
-            eprintln!("Couldn't read subscribed calendar {id}: {error:#}");
+            let problem = words(&error);
+            eprintln!("Couldn't read subscribed calendar {id}: {problem}");
             if let Some(calendar) = hub.state().get_mut(&id) {
-                calendar.problem = Some(format!("{error:#}"));
+                calendar.problem = Some(problem);
             }
         }
-        hub.changed().await;
+        hub.changed();
     }
 }

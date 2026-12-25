@@ -14,15 +14,16 @@ path = "src/main.rs"
 [dependencies]
 anyhow.workspace = true
 base64.workspace = true
-chrono.workspace = true
+chrono = { workspace = true, features = ["serde"] }
 chrono-tz.workspace = true
-futures-util.workspace = true
+futures-util = { workspace = true, features = ["alloc"] }
 luft-accounts.workspace = true
 luft-calendar.workspace = true
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 luft-identity.workspace = true
 luft-tls = { workspace = true, features = ["ureq"] }
+percent-encoding.workspace = true
 rand.workspace = true
 roxmltree.workspace = true
 rrule.workspace = true
@@ -33,6 +34,9 @@ tokio = { workspace = true, features = ["fs", "macros", "rt-multi-thread", "sign
 ureq = { workspace = true, features = ["json"] }
 url.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true

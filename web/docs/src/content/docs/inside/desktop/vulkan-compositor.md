@@ -204,7 +204,7 @@ Kestrel owns `com.lantharos.Kestrel` on the session bus and answers the [watchdo
 ## Capture and remote control
 
 - Screenshots and screencasts of a display or window go through `ext-image-copy-capture-v1`, into shared memory or straight into GPU buffers. Copies into shared memory are made on a thread of their own. They cover what changed on screen and what the client marked with `damage_buffer`, so a client that reuses a buffer has to mark what the buffer missed. The pointer is drawn in, or captured on its own as a cursor session. After five frames in a row that can't be drawn, a screenshot or recording ends with an error.
-- `kestrel_area_capture_source_manager_v1` makes a capture source of a rectangle of one display, in its logical coordinates, for recording part of the screen.
+- `kestrel_area_capture_source_manager_v1` makes a capture source of a rectangle of one display, in its logical coordinates, for recording part of the screen. A frame comes only when something in the rectangle changed.
 - `kestrel_screen_sharing_v1` tells the shell whether the screen is being shared, and capture clients hold a share for as long as a stream to another app runs. Recording the screen to a file doesn't count as sharing.
 - Remote control goes through `kestrel_remote_input_v1`. A capture client limits a session to the keyboard, pointer or touchscreen and hands Kestrel a socket, which Kestrel answers as an EIS server.
   - Each shared display or window gets its own absolute pointer and touchscreen.
@@ -234,6 +234,7 @@ kestrel-screencast --window 4f2a remote --confined
 
 - **A screenshot without a target** puts every display at its place, at the largest scale among them, and prints each display's name, position and size.
 - **`screenshot --settled`** of a window waits until it stops redrawing, for up to two seconds.
+- **`screenshot --quick`** compresses lightly, for a picture that is read once and thrown away.
 - **A screenshot into a folder** takes every target given at once and saves each as `<n>.png` in the order given, printing its number and size.
 - **`stream`** prints the PipeWire node id, its serial, the size and the mapping id. It then sends a frame each time the picture changes, up to 60 a second, as DMA-BUFs when the consumer takes them and in shared memory otherwise.
 - **`record`** streams the same way for a recording, which doesn't count as sharing the screen.

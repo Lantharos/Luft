@@ -85,7 +85,7 @@ impl ScreenshotPortal {
         };
         let picked = async {
             let path = screenshot_path()?;
-            let layout = screenshot(None, &path).await;
+            let layout = screenshot(None, &path, true).await;
             let picked = match layout {
                 Ok(layout) => {
                     let shown = path.to_string_lossy();
@@ -127,7 +127,7 @@ impl ScreenshotPortal {
         };
         let taken = async {
             let path = screenshot_path()?;
-            screenshot(chosen.as_ref(), &path).await?;
+            screenshot(chosen.as_ref(), &path, false).await?;
             anyhow::Ok(gio::File::for_path(&path).uri())
         };
         match taken.await {

@@ -175,7 +175,7 @@ impl Models {
     }
 
     fn remove(&self, model: String) -> Result<(), Error> {
-        Ok(self.hub.models.remove(listed(&model)?)?)
+        Ok(self.hub.remove(listed(&model)?)?)
     }
 
     #[zbus(signal)]

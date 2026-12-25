@@ -5,7 +5,7 @@ use anyhow::{Context, Result};
 
 use crate::catalog::Entry;
 
-const REMOVED: &str = "removed";
+const DECLINED: &str = "declined";
 
 /// Downloaded models, each in a folder of its own under
 /// `~/.local/share/<service>/models`.
@@ -55,21 +55,24 @@ impl Store {
         Ok(())
     }
 
-    /// Whether the person removed this model and hasn't asked for it since.
-    pub fn removed<E>(&self, entry: &Entry<E>) -> bool {
-        self.folder(entry).join(REMOVED).exists()
+    pub fn declined<E>(&self, entry: &Entry<E>) -> bool {
+        self.folder(entry).join(DECLINED).exists()
     }
 
     pub fn remove<E>(&self, entry: &Entry<E>) -> Result<()> {
+        gone(fs::remove_dir_all(self.folder(entry)))
+    }
+
+    /// Notes that the person doesn't want this model for now.
+    pub fn decline<E>(&self, entry: &Entry<E>) -> Result<()> {
         let folder = self.folder(entry);
-        gone(fs::remove_dir_all(&folder))?;
         fs::create_dir_all(&folder)?;
-        fs::write(folder.join(REMOVED), [])?;
+        fs::write(folder.join(DECLINED), [])?;
         Ok(())
     }
 
     pub fn want<E>(&self, entry: &Entry<E>) -> Result<()> {
-        gone(fs::remove_file(self.folder(entry).join(REMOVED)))
+        gone(fs::remove_file(self.folder(entry).join(DECLINED)))
     }
 }
 

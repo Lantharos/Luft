@@ -161,6 +161,8 @@ JSON
     setfiles -F -r /run/extension /etc/selinux/targeted/contexts/files/file_contexts /run/extension
     mkfs.erofs "$build/luft-system-packages.raw" /run/extension
     extend /run/packages/state/os/default/var/lib/extensions own
+    own=/run/packages/state/os/default/var/lib/extensions/own
+    setfiles -F -r "$own" /etc/selinux/targeted/contexts/files/file_contexts "$own"
     umount /run/packages
     cryptsetup close packages
     touch /var/lib/luft-login-package

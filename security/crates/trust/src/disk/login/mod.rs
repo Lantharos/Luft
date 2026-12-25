@@ -1,4 +1,5 @@
 mod activation;
+pub(super) use activation::volume_key;
 pub mod boot;
 pub mod devices;
 mod fingerprint;

@@ -186,6 +186,11 @@ fn settle() -> Result<Option<Duration>> {
     }
 }
 
+/// Lets the machine volume's file system use all of its partition.
+pub(in crate::disk) fn fill() -> Result<()> {
+    btrfs::resize_at(STATE, 1, None)
+}
+
 /// Shares what is left on the machine volume between the open homes, whenever one is opened or
 /// closed, when swap grows and as the volume fills up.
 pub fn share() -> Result<()> {
@@ -193,6 +198,9 @@ pub fn share() -> Result<()> {
         File::open("/proc/self/mountinfo")?,
         File::open("/proc/swaps")?,
     ];
+    if let Err(error) = fill() {
+        eprintln!("Couldn't use all of the encrypted partition: {error:#}");
+    }
     loop {
         let wait = settle().unwrap_or_else(|error| {
             eprintln!("Couldn't adjust the homes to the space that's left: {error:#}");

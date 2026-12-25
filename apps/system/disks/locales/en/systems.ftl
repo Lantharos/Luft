@@ -55,7 +55,7 @@ disks-system-step-delete-recovery = Deleting Windows’ recovery partition
 disks-system-step-delete-files = Deleting { $name }’s files
 disks-system-step-grow = Giving Luft the space
 disks-remove-grown = Luft grew by { $size }.
-disks-remove-key = The space right after Luft is free. Enter the disk’s passphrase or recovery key to give it to Luft.
+disks-remove-key = The space right after Luft is free. Enter your password or recovery key to give it to Luft.
 disks-remove-grow = Give Luft the space
 disks-remove-given-back = Windows has its { $size } back.
 disks-remove-free-windows = { $size } is free right after Windows. Give it back to Windows, or make it a partition for your files.
@@ -86,7 +86,7 @@ disks-give-copies-size = Copying its { $size } takes a few minutes, and you can 
 disks-give-plugged-in = Keep it plugged in.
 disks-give-moving = Moving the partition next to Luft
 disks-give-copied = { $copied } of { $total } copied. Keep the computer on until this is done.
-disks-give-key = Enter the disk’s passphrase or recovery key to give the space to Luft.
+disks-give-key = Enter your password or recovery key to give the space to Luft.
 disks-give-working = Giving
 disks-give-working-moving = Moving
 

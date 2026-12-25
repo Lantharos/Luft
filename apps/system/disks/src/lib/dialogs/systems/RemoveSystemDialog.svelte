@@ -24,7 +24,7 @@
 
 	type Phase = 'confirm' | 'working' | 'failed' | 'done';
 
-	const request = new KeyRequest();
+	const request = new KeyRequest(true);
 
 	let phase = $state<Phase>('confirm');
 	let growStarted = $state(false);

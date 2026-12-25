@@ -1,6 +1,6 @@
 mod space;
 pub use space::share as share_space;
-pub(super) use space::spare;
+pub(super) use space::{fill, spare};
 
 use std::fs::{self, File};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};

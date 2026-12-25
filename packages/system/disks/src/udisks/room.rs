@@ -5,6 +5,7 @@ use super::volumes::{Segment, Volume};
 
 const ROOTS: [&str; 2] = ["/sysroot", "/"];
 const STARTUP_TYPE: &str = "bc13c2ff-59e6-4262-a352-b275fd6f7172";
+const STATE_TYPE: &str = "b23cae22-dcd5-4f2d-80ad-61e815236589";
 
 #[derive(Serialize, Clone, Debug, PartialEq, Eq, Type)]
 #[serde(
@@ -39,11 +40,11 @@ fn is_root(volume: &Volume) -> bool {
         .any(|point| ROOTS.contains(&point.as_str()))
 }
 
-fn is_startup(segment: &Segment) -> bool {
+fn typed(segment: &Segment, kind: &str) -> bool {
     matches!(segment, Segment::Volume(volume) if volume
         .partition_type
         .as_deref()
-        .is_some_and(|kind| kind.eq_ignore_ascii_case(STARTUP_TYPE)))
+        .is_some_and(|own| own.eq_ignore_ascii_case(kind)))
 }
 
 fn blocks(segments: &[Segment]) -> Vec<String> {
@@ -63,20 +64,25 @@ pub fn rooms(segments: &[Segment]) -> Vec<Room> {
     else {
         return Vec::new();
     };
-    let front = if root > 0 && is_startup(&segments[root - 1]) {
+    let front = if root > 0 && typed(&segments[root - 1], STARTUP_TYPE) {
         root - 1
     } else {
         root
     };
+    let storage = segments
+        .get(root + 1)
+        .is_some_and(|next| typed(next, STATE_TYPE));
+    let back = root + usize::from(storage);
     segments
         .iter()
         .enumerate()
+        .filter(|(index, _)| !storage || *index > back)
         .filter_map(|(index, segment)| {
             let Segment::Free { offset, size } = segment else {
                 return None;
             };
             let (between, reach) = if index > root {
-                (blocks(&segments[root + 1..index]), Reach::After)
+                (blocks(&segments[back + 1..index]), Reach::After)
             } else {
                 (blocks(&segments[index + 1..front]), Reach::Before)
             };
@@ -165,5 +171,25 @@ mod tests {
             }]
         );
         assert!(rooms(&[free(0), volume("data", "", "")]).is_empty());
+    }
+
+    #[test]
+    fn encrypted_storage_only_grows_into_the_space_after_it() {
+        assert_eq!(
+            reaches(&[
+                free(0),
+                volume("luft", "", "/sysroot"),
+                volume("storage", STATE_TYPE, ""),
+                free(1),
+                volume("data", "", ""),
+                free(2),
+            ]),
+            [
+                Reach::After,
+                Reach::Apart {
+                    between: vec!["data".to_owned()]
+                }
+            ]
+        );
     }
 }

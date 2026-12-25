@@ -1,5 +1,6 @@
 import { t } from '@luft/i18n';
 import type { Support } from '#lib/bindings.js';
+import { STORAGE_TYPE } from '#lib/luft.js';
 import { alignUp, end, MiB, type Layout, type Part } from './model';
 
 const OFFLINE_SHRINK = 2;
@@ -58,7 +59,8 @@ function resizing(part: Part, support: (filesystem: string) => Support | undefin
 export function limitsOf(layout: Layout, part: Part, support: (filesystem: string) => Support | undefined): Limits {
 	const { before, after } = neighbours(layout, part);
 	const notes: string[] = [];
-	const size = resizing(part, support);
+	const ownStorage = part.system && layout.parts.some((candidate) => candidate.system && candidate.type === STORAGE_TYPE);
+	const size = ownStorage ? { grow: false, shrink: false, smallest: part.size } : resizing(part, support);
 	const movable = !part.system && !part.logical;
 	const movesAtStart = part.system && !part.logical && size.grow && part.offset - before >= SMALLEST_MOVE;
 	if (movesAtStart) {

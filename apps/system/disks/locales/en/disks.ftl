@@ -392,7 +392,9 @@ disks-encryption-turn-off-title = Turn off encryption for “{ $name }”?
 disks-encryption-turn-off-description = Afterwards, anyone who has the drive can read what’s on it.
 disks-encryption-turn-off = Turn off encryption
 disks-encryption-key-prompt = Passphrase or recovery key
+disks-encryption-own-key-prompt = Password or recovery key
 disks-encryption-wrong-key = That passphrase or recovery key doesn’t unlock it
+disks-encryption-wrong-own-key = That password or recovery key isn’t right
 # On a partition's row while it's encrypted or decrypted, such as "Encrypting… 40%".
 disks-encryption-row-running = { $change ->
     [decrypt] Decrypting… { $progress }

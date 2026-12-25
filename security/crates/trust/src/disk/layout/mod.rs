@@ -1,4 +1,5 @@
 mod journal;
+mod machine;
 pub mod old_system;
 pub(crate) mod parts;
 mod plan;
@@ -130,7 +131,7 @@ fn carry_on() -> Result<()> {
 fn refuse_while_encrypting() -> Result<()> {
     if super::login::installed() {
         bail!(Unsupported(
-            "The system partition is followed by encrypted account storage.".to_owned()
+            "Luft can only grow into the free space right after it on this computer.".to_owned()
         ));
     }
     if encrypting::underway() {
@@ -211,6 +212,9 @@ fn change_in_place(
 }
 
 pub fn grow(typed: &Secret) -> Result<u64> {
+    if super::login::installed() {
+        return machine::grow(typed);
+    }
     let (before, after) = change_in_place(typed, |disk, root| {
         Ok(disk.free_after(root.span.end()).map(|free| Step::Grow {
             at: root.span.offset,

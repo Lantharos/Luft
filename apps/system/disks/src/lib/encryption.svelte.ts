@@ -33,10 +33,17 @@ export class KeyRequest {
 	key = $state('');
 	error = $state('');
 
+	/** Whether it asks for somebody's own password, instead of a drive's passphrase. */
+	constructor(private readonly own = false) {}
+
+	get label() {
+		return t(this.own ? 'disks-encryption-own-key-prompt' : 'disks-encryption-key-prompt');
+	}
+
 	async run(action: (unlock: string) => Promise<Outcome<unknown>>) {
 		const outcome = await action(this.asking ? this.key : '');
 		if (!('wrongKey' in outcome)) return true;
-		if (this.asking) this.error = t('disks-encryption-wrong-key');
+		if (this.asking) this.error = t(this.own ? 'disks-encryption-wrong-own-key' : 'disks-encryption-wrong-key');
 		this.asking = true;
 		return false;
 	}

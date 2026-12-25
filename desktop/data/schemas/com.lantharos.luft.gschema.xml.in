@@ -249,11 +249,6 @@
       <default>["screenshot", "settings", "lock", "rotation-0", "com.lantharos.Rain/0"]</default>
       <summary>Quick Settings tiles removed by the user</summary>
     </key>
-    <key name="quick-tiles-known" type="as">
-      <default>["screenshot", "settings", "lock"]</default>
-      <summary>Tiles hidden by default that the Quick Settings layout already knows about</summary>
-      <description>Tiles hidden by default that are not listed here are new, and stay hidden in a customized layout until the user adds them.</description>
-    </key>
     <key name="live-wallpaper" type="s">
       <default>''</default>
       <summary>Video shown as a live wallpaper in light mode</summary>
@@ -830,6 +825,10 @@
     <key name="board-enter-window" type="as">
       <default>["&lt;Super&gt;Return","&lt;Super&gt;KP_Enter"]</default>
       <summary>Enter the focused window on the board</summary>
+    </key>
+    <key name="board-fit" type="as">
+      <default>["&lt;Super&gt;0"]</default>
+      <summary>Fit the whole board on the screen</summary>
     </key>
     <key name="tiling-focus-left" type="as">
       <default>["&lt;Super&gt;Left"]</default>

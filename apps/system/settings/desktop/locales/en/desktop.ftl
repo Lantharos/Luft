@@ -41,6 +41,7 @@ desktop-shortcut-snap-layouts = Show snap layouts for the focused window
 # The board is the overview that shows all open windows side by side
 desktop-shortcut-board-zoom-in = Zoom in on the board
 desktop-shortcut-board-zoom-out = Zoom out of the board
+desktop-shortcut-board-fit = Fit the whole board on the screen
 desktop-shortcut-board-enter-window = Enter the focused window on the board
 desktop-shortcut-switch-input-source = Switch to the next keyboard layout
 desktop-shortcut-switch-input-source-backward = Switch to the previous keyboard layout

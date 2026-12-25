@@ -18,6 +18,7 @@ fn message(key: &str) -> Option<&'static str> {
         "snap-layouts" => "desktop-shortcut-snap-layouts",
         "board-zoom-in" => "desktop-shortcut-board-zoom-in",
         "board-zoom-out" => "desktop-shortcut-board-zoom-out",
+        "board-fit" => "desktop-shortcut-board-fit",
         "board-enter-window" => "desktop-shortcut-board-enter-window",
         "switch-input-source" => "desktop-shortcut-switch-input-source",
         "switch-input-source-backward" => "desktop-shortcut-switch-input-source-backward",

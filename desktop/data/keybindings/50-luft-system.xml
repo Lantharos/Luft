@@ -38,6 +38,9 @@
 	<KeyListEntry name="board-zoom-out"
                       description="Zoom out of the board"/>
 
+	<KeyListEntry name="board-fit"
+                      description="Fit the whole board on the screen"/>
+
 	<KeyListEntry name="board-enter-window"
                       description="Enter the focused window on the board"/>
 

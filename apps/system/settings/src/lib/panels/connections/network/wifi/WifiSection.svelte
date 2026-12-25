@@ -77,7 +77,7 @@
 			attempt = null;
 			const network = wifi.networks.find((candidate) => candidate.ssid === ssid);
 			if (failure.reason === 'password' && network && needsPassword(network.security)) {
-				joining = { ssid, security: network.security, replace: true, problem: t('settings-network-wifi-saved-password-failed') };
+				joining = { ssid, security: network.security, saved: network.saved ?? undefined, problem: t('settings-network-wifi-saved-password-failed') };
 			} else {
 				problems[ssid] = t('settings-network-wifi-connect-failed');
 			}

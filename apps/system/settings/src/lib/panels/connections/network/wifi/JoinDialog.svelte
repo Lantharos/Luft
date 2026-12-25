@@ -12,12 +12,12 @@
 		device: string;
 		ssid?: string;
 		security?: Security;
-		replace?: boolean;
+		saved?: string;
 		problem?: string;
 		onclose: () => void;
 	}
 
-	let { device, ssid, security = 'psk', replace = false, problem = '', onclose }: Props = $props();
+	let { device, ssid, security = 'psk', saved, problem = '', onclose }: Props = $props();
 
 	const initial = untrack(() => ({ name: ssid ?? '', security, problem }));
 
@@ -55,13 +55,13 @@
 		busy = true;
 		error = '';
 		try {
-			if (replace) await commands.networkForget({ ssid: name });
 			await commands.networkJoin({
 				device,
 				ssid: name.trim(),
 				security: choice,
 				password: needsPassword(choice) || corporate ? password : '',
 				hidden,
+				saved,
 				enterprise: corporate ? $state.snapshot(enterprise) : undefined
 			});
 		} catch {

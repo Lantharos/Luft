@@ -170,11 +170,28 @@ pub async fn save(
     if let Some(wireless) = &profile.wireless {
         wireless::store(&mut settings, wireless, secret.as_deref());
     }
+    update(&connection, settings).await?;
+    reapply::reapply(&path).await
+}
+
+async fn update(connection: &Proxy<'_>, settings: Settings) -> Result<(), String> {
     connection
         .call_with_flags::<_, _, ()>("Update", MethodFlags::ALLOW_INTERACTIVE_AUTH, &(settings,))
         .await
-        .map_err(|error| explain(&error))?;
-    reapply::reapply(&path).await
+        .map(drop)
+        .map_err(|error| explain(&error))
+}
+
+/// Changes how a saved network is signed in to and leaves the rest of it.
+pub async fn set_wireless(
+    path: &str,
+    wireless: &Wireless,
+    secret: Option<&str>,
+) -> Result<(), String> {
+    let connection = connection(path).await?;
+    let mut settings = settings(&connection).await?;
+    wireless::store(&mut settings, wireless, secret);
+    update(&connection, settings).await
 }
 
 pub async fn secret(path: &str) -> Result<Option<String>, String> {

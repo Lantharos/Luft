@@ -178,6 +178,7 @@ export const commands = {
 	}, options?: CallOptions) => invoke<null>("apps_folder_remove", params, options),
 	appsFullAccessAsk: (params: {
 		app: string,
+		token: string | null,
 	}, options?: CallOptions) => invoke<null>("apps_full_access_ask", params, options),
 	appsFullAccessRevoke: (params: {
 		app: string,
@@ -458,6 +459,7 @@ export const commands = {
 		password?: string,
 		hidden?: boolean,
 		enterprise?: Enterprise | null,
+		saved?: string | null,
 	}, options?: CallOptions) => invoke<null>("network_join", params, options),
 	networkOpen: (options?: CallOptions) => invoke<Network>("network_open", {}, options),
 	networkOpenPort: (params: {
@@ -534,7 +536,9 @@ export const commands = {
 	penDevices: (options?: CallOptions) => invoke<PenDevice[]>("pen_devices", {}, options),
 	penNotesInstalled: (options?: CallOptions) => invoke<boolean>("pen_notes_installed", {}, options),
 	policy: (options?: CallOptions) => invoke<Policy>("policy", {}, options),
-	postGetLocalsend: (options?: CallOptions) => invoke<null>("post_get_localsend", {}, options),
+	postGetLocalsend: (params: {
+		token?: string | null,
+	}, options?: CallOptions) => invoke<null>("post_get_localsend", params, options),
 	postStartPairing: (options?: CallOptions) => invoke<string>("post_start_pairing", {}, options),
 	postState: (options?: CallOptions) => invoke<PostState>("post_state", {}, options),
 	postStopPairing: (options?: CallOptions) => invoke<null>("post_stop_pairing", {}, options),

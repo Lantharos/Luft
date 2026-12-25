@@ -37,6 +37,7 @@ export const commands = {
 		password?: string,
 		hidden?: boolean,
 		enterprise?: Enterprise | null,
+		saved?: string | null,
 	}, options?: CallOptions) => invoke<null>("network_join", params, options),
 	networkOpen: (options?: CallOptions) => invoke<Network>("network_open", {}, options),
 	networkOpenPort: (params: {

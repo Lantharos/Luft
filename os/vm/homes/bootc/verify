@@ -65,6 +65,10 @@ EOF
             /var/lib/systemd/coredump /var/lib/crashd /var/log/journal; do
             [[ $(findmnt -no SOURCE "$path") == /dev/mapper/luft-machine\[* ]]
         done
+        if [[ -e /var/lib/crashd/report ]]; then
+            systemctl start crashd.service
+            [[ $(stat -c %U /var/lib/crashd/report) == luft-crash-reports ]]
+        fi
         systemctl is-active NetworkManager.service
         systemctl is-active trustd-diagnostics.service
         systemctl is-active systemd-journal-flush.service

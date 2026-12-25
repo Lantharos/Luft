@@ -19,9 +19,9 @@ const BURST_MS = 420;
 const SECOND = 1000;
 
 /** Where `curved` puts a point of the picture on the tube, found the way a fixed point is, since it has no closed form. */
-function shownOnTube(curvature: number) {
-  const bend = 0.07 * curvature;
+function shownOnTube(curvature: () => number) {
   return (x: number, y: number): [number, number] => {
+    const bend = 0.07 * curvature();
     const [sceneX, sceneY] = [x * 2 - 1, y * 2 - 1];
     let [shownX, shownY] = [sceneX, sceneY];
     for (let step = 0; step < CURVE_STEPS; step++) {
@@ -32,10 +32,11 @@ function shownOnTube(curvature: number) {
   };
 }
 
-/** Everything chosen for the whole screen as one filter, built again only when what's on changes. */
+/** Everything chosen for the whole screen as one filter, its shaders swapped only when what's on changes. */
 export class ScreenFilter {
   private filter: DesktopFilter | null = null;
   private shape = '';
+  private shaders = '';
   private nextBurst: Disposable | null = null;
 
   constructor(private readonly phosphor: Extension<Granted>) {}
@@ -90,9 +91,11 @@ export class ScreenFilter {
     const scope = settings.get<'screen' | 'desktop'>('filters-scope');
     const reach = this.reach(choices);
     const animated = this.rate(choices, appearance.reducedMotion);
-    const shape = on ? `${JSON.stringify(choices)} ${settings.get<boolean>('filters-fullscreen')} ${scope} ${reach} ${animated}` : '';
-    if (shape !== this.shape) {
+    const shape = on ? `${settings.get<boolean>('filters-fullscreen')} ${scope} ${animated} ${choices.curved}` : '';
+    const shaders = `${JSON.stringify(choices)} ${choices.curved ? settings.get<number>('crt-curvature') : 0}`;
+    if (shape !== this.shape || (shaders !== this.shaders && this.filter?.problem)) {
       this.shape = shape;
+      this.shaders = shaders;
       this.filter?.dispose();
       this.filter = !on ? null : screenEffects.addDesktopFilter({
         label: t('desktop-filters'),
@@ -103,9 +106,13 @@ export class ScreenFilter {
         captured: settings.get<boolean>('filters-captured'),
         scope,
         reach,
-        shownAt: choices.curved ? shownOnTube(settings.get<number>('crt-curvature')) : undefined,
+        shownAt: choices.curved ? shownOnTube(() => settings.get<number>('crt-curvature')) : undefined,
       });
+    } else if (shaders !== this.shaders) {
+      this.shaders = shaders;
+      this.filter?.setPasses(passes(choices));
     }
+    this.filter?.setReach(reach);
     this.apply(choices);
     this.burstLater(choices.glitch);
   }

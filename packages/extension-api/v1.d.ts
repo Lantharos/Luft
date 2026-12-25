@@ -73,7 +73,7 @@ export type ScreenEffectProblem = 'shader' | 'slow';
 
 /** A window as effects see it. */
 export interface EffectWindow {
-  /** The app's desktop file id, such as `com.lantharos.terminal.desktop`, or `null` for a window of no known app. */
+  /** The app's desktop file id without `.desktop`, as {@link ScreenEffects.apps} lists it, or `null` for a window of no known app. */
   appId: string | null;
   kind: 'normal' | 'dialog' | 'utility';
   focused: boolean;
@@ -203,6 +203,8 @@ export interface DesktopFilter extends ScreenEffectBase {
   /** Changes the shaders without a flash. A shader that doesn't compile turns the filter off. */
   setPasses(passes: readonly FilterPass[]): void;
   setCaptured(captured: boolean): void;
+  /** Changes {@link DesktopFilterOptions.reach}. */
+  setReach(reach: number): void;
   /**
    * Moves `filter_play` from 0 to 1 over `milliseconds`, at the filter's frame rate or 30 a second, and back to 0, for
    * something that happens now and then, such as a glitch every so often. It only draws while it plays, and doesn't play
@@ -247,7 +249,7 @@ export interface ScreenEffects {
   onOffChanged(changed: () => void): Disposable;
   /** Brings effects back, right after people used the extension. */
   turnBackOn(): void;
-  /** The apps on this computer, for rules about them. */
+  /** The apps on this computer, for rules about them, by desktop file id without `.desktop`. */
   apps(): { id: string; name: string }[];
   /** Tries a shader on this computer's driver and says what's wrong with it, or `null`. */
   check(source: ShaderSource): string | null;

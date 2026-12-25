@@ -147,10 +147,13 @@ impl Engine {
     }
 
     pub fn queue(&self, account: i64, operation: &Operation) -> Result<(), String> {
-        let encoded = serde_json::to_string(operation).map_err(|error| error.to_string())?;
-        self.shared.store.enqueue(account, &encoded)?;
-        self.post(account, Job::Flush);
+        self.shared.store.enqueue(account, operation)?;
+        self.flush(account);
         Ok(())
+    }
+
+    pub fn flush(&self, account: i64) {
+        self.post(account, Job::Flush);
     }
 
     pub fn request_body(&self, account: i64, id: i64) {

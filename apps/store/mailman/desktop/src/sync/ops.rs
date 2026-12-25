@@ -25,7 +25,10 @@ pub enum Operation {
     Append {
         mailbox: i64,
         raw: String,
-        draft: bool,
+    },
+    Draft {
+        mailbox: i64,
+        message: i64,
     },
     Identity {
         id: i64,
@@ -40,6 +43,13 @@ pub enum Operation {
 pub struct Target {
     pub id: i64,
     pub remote: String,
+}
+
+pub fn folder(store: &Store, mailbox: i64) -> Result<String, String> {
+    store
+        .mailbox(mailbox)?
+        .map(|mailbox| mailbox.remote)
+        .ok_or_else(|| t!(L10N, "mailman-error-folder-missing"))
 }
 
 pub fn resolve(store: &Store, mailbox: i64, messages: &[Target]) -> Result<Vec<Target>, String> {
@@ -87,7 +97,7 @@ pub fn give_up(
             store.return_destroyed(*mailbox, &ids)?;
             ("mailman-error-delete-failed", messages, Some(*mailbox))
         }
-        Operation::Append { draft: false, .. } => {
+        Operation::Append { .. } => {
             return Ok(Some(GaveUp {
                 message: t!(L10N, "mailman-error-copy-not-saved", error = error),
                 resync: None,

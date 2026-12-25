@@ -77,7 +77,7 @@
 		if (!link) return;
 		event.preventDefault();
 		const href = link.getAttribute('href') ?? '';
-		if (/^mailto:/i.test(href)) composer.mailto(href);
+		if (/^mailto:/i.test(href)) void composer.mailto(href);
 		else if (/^https?:/i.test(href)) void api.openUri(href);
 	}
 

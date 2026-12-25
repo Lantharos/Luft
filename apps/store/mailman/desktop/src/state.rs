@@ -43,6 +43,10 @@ pub fn cache_folder() -> PathBuf {
     luft_app::folders::cache(APP_ID)
 }
 
+fn is_inside(canonical: &Path, folder: &Path) -> bool {
+    std::fs::canonicalize(folder).is_ok_and(|folder| canonical.starts_with(folder))
+}
+
 impl MailmanState {
     pub fn new() -> Self {
         let events = Events::default();
@@ -82,15 +86,19 @@ impl MailmanState {
         if !canonical.is_file() {
             return false;
         }
-        if let Ok(composing) = std::fs::canonicalize(cache::composing())
-            && canonical.starts_with(&composing)
-        {
+        if is_inside(&canonical, &cache::composing()) {
             return true;
         }
         self.allowed_files
             .lock()
             .expect("never poisoned")
             .contains(&canonical)
+    }
+
+    /// Whether Mailman wrote the file itself, such as a picture out of a message.
+    pub fn is_own_file(&self, path: &Path) -> bool {
+        std::fs::canonicalize(path)
+            .is_ok_and(|path| path.is_file() && is_inside(&path, &cache_folder()))
     }
 
     pub fn start(&self) {

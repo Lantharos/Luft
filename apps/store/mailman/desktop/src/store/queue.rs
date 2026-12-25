@@ -1,6 +1,7 @@
-use rusqlite::params;
+use rusqlite::{Connection, params};
 
 use super::Store;
+use crate::sync::Operation;
 
 pub struct Queued {
     pub id: i64,
@@ -8,15 +9,24 @@ pub struct Queued {
     pub attempts: i64,
 }
 
-impl Store {
-    pub fn enqueue(&self, account: i64, operation: &str) -> Result<(), String> {
-        self.writing(|connection| {
-            connection.execute(
-                "INSERT INTO operations (account, operation) VALUES (?1, ?2)",
-                params![account, operation],
-            )
-        })
+pub(super) fn push(
+    connection: &Connection,
+    account: i64,
+    operation: &Operation,
+) -> rusqlite::Result<()> {
+    let operation = serde_json::to_string(operation)
+        .map_err(|error| rusqlite::Error::ToSqlConversionFailure(error.into()))?;
+    connection
+        .execute(
+            "INSERT INTO operations (account, operation) VALUES (?1, ?2)",
+            params![account, operation],
+        )
         .map(drop)
+}
+
+impl Store {
+    pub fn enqueue(&self, account: i64, operation: &Operation) -> Result<(), String> {
+        self.writing(|connection| push(connection, account, operation))
     }
 
     pub fn queued(&self, account: i64) -> Result<Vec<Queued>, String> {

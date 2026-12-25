@@ -71,11 +71,6 @@ impl Store {
             let mut entries = Vec::new();
             for message in messages {
                 if let Some(id) = insert(&transaction, mailbox, message)? {
-                    let thread = thread_for(&transaction, id, &message.envelope)?;
-                    transaction.execute(
-                        "UPDATE messages SET thread = ?2 WHERE id = ?1",
-                        params![id, thread],
-                    )?;
                     entries.push(entry(id, message));
                     remember_people(&transaction, mailbox.role, &message.envelope)?;
                     screen(&transaction, mailbox.role, account_added, message)?;
@@ -241,17 +236,6 @@ impl Store {
         })
     }
 
-    pub fn find_message(&self, mailbox: i64, message_id: &str) -> Result<Option<i64>, String> {
-        self.reading(|connection| {
-            connection
-                .prepare_cached(
-                    "SELECT id FROM messages WHERE mailbox = ?1 AND message_id = ?2 ORDER BY id DESC LIMIT 1",
-                )?
-                .query_row(params![mailbox, message_id], |row| row.get(0))
-                .optional()
-        })
-    }
-
     pub fn forget(&self, ids: &[i64]) -> Result<(), String> {
         self.writing(|connection| {
             let transaction = connection.transaction()?;
@@ -289,6 +273,16 @@ impl Store {
                 .collect()
         })
     }
+}
+
+pub(super) fn file(
+    transaction: &Transaction,
+    mailbox: &Mailbox,
+    message: &NewMessage,
+) -> rusqlite::Result<i64> {
+    let id = insert(transaction, mailbox, message)?.ok_or(rusqlite::Error::QueryReturnedNoRows)?;
+    index::add(transaction, vec![entry(id, message)])?;
+    Ok(id)
 }
 
 fn insert(
@@ -331,7 +325,16 @@ fn insert(
         envelope.category.as_str(),
         unsubscribe,
     ])?;
-    Ok((changed > 0).then(|| transaction.last_insert_rowid()))
+    if changed == 0 {
+        return Ok(None);
+    }
+    let id = transaction.last_insert_rowid();
+    let thread = thread_for(transaction, id, envelope)?;
+    transaction.execute(
+        "UPDATE messages SET thread = ?2 WHERE id = ?1",
+        params![id, thread],
+    )?;
+    Ok(Some(id))
 }
 
 fn thread_for(transaction: &Transaction, id: i64, envelope: &Envelope) -> rusqlite::Result<i64> {

@@ -63,7 +63,7 @@
 
 <aside class="glass-sidebar drag-region gap-3 p-(--sheet-inset)">
 	<div class="flex flex-none items-center gap-2">
-		<button type="button" class="write" class:rail aria-label={rail ? t('mailman-sidebar-write') : undefined} onclick={() => composer.start()} {@attach tooltip(t('mailman-sidebar-write-tooltip'))}>
+		<button type="button" class="write" class:rail aria-label={rail ? t('mailman-sidebar-write') : undefined} onclick={() => void composer.start()} {@attach tooltip(t('mailman-sidebar-write-tooltip'))}>
 			<PenLine size={rail ? 18 : 16} />
 			{#if !rail}<span>{t('mailman-sidebar-write')}</span>{/if}
 		</button>

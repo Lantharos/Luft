@@ -3,30 +3,19 @@ use base64::engine::general_purpose::STANDARD;
 use serde::Serialize;
 use specta::Type;
 
-use super::Worker;
-use crate::events::OUTBOX;
-use crate::mail::envelope;
-use crate::store::{Delivery, Mailbox, Outgoing, Role, Store};
+use super::{Kept, Worker};
+use crate::events::{CHANGED, OUTBOX};
+use crate::mail::{compose, envelope};
+use crate::store::{Delivery, Mailbox, Origin, Outgoing, Role, Store};
 use crate::sync::ops::Operation;
 
 #[derive(Serialize, Type)]
 #[serde(tag = "state", rename_all = "camelCase")]
 pub enum OutboxEvent {
-    Sending {
-        id: i64,
-    },
-    Sent {
-        id: i64,
-    },
-    Failed {
-        id: i64,
-        reason: String,
-    },
-    Refused {
-        id: i64,
-        reason: String,
-        draft: Option<i64>,
-    },
+    Sending { id: i64 },
+    Sent { id: i64 },
+    Failed { id: i64, reason: String },
+    Refused { id: i64, reason: String, draft: i64 },
 }
 
 impl Worker {
@@ -70,7 +59,7 @@ impl Worker {
                     .add_reminder(&message_id, self.account.id, &sent.subject, at)?;
             }
         }
-        self.flush()?;
+        self.flush(Kept::Later)?;
         if let Some(sent) = self
             .shared
             .store
@@ -97,29 +86,21 @@ impl Worker {
         else {
             return self.retry_later(outgoing.id, reason);
         };
-        let shelved = append(&drafts, outgoing, true)?;
-        self.shared
+        let raw = compose::with_bcc(&outgoing.raw, &outgoing.bcc);
+        let draft = self
+            .shared
             .store
-            .settle_outgoing(outgoing.id, self.account.id, Some(&shelved))?;
-        let draft = self.find_draft(&drafts, outgoing);
+            .file_draft(&drafts, &raw, Origin::Outbox(outgoing.id))?;
+        self.shared.events.emit(CHANGED, self.account.id);
         self.shared.events.emit(
             OUTBOX,
             OutboxEvent::Refused {
                 id: outgoing.id,
                 reason,
-                draft: draft.as_ref().ok().copied().flatten(),
+                draft,
             },
         );
-        draft.map(drop)
-    }
-
-    fn find_draft(&mut self, drafts: &Mailbox, outgoing: &Outgoing) -> Result<Option<i64>, String> {
-        self.flush()?;
-        self.sync_mailbox(drafts)?;
-        match envelope::parse(&outgoing.raw).message_id {
-            Some(message_id) => self.shared.store.find_message(drafts.id, &message_id),
-            None => Ok(None),
-        }
+        self.sync_one(drafts.id)
     }
 }
 
@@ -130,19 +111,17 @@ fn record_accepted(
     saves_itself: bool,
 ) -> Result<(), String> {
     let copy = match store.mailbox_with_role(account, Role::Sent)? {
-        Some(sent) if !saves_itself => Some(append(&sent, outgoing, false)?),
+        Some(sent) if !saves_itself => Some(sent_copy(&sent, outgoing)),
         _ => None,
     };
-    store.settle_outgoing(outgoing.id, account, copy.as_deref())
+    store.settle_outgoing(outgoing.id, account, copy.as_ref())
 }
 
-fn append(mailbox: &Mailbox, outgoing: &Outgoing, draft: bool) -> Result<String, String> {
-    serde_json::to_string(&Operation::Append {
-        mailbox: mailbox.id,
+fn sent_copy(sent: &Mailbox, outgoing: &Outgoing) -> Operation {
+    Operation::Append {
+        mailbox: sent.id,
         raw: STANDARD.encode(&outgoing.raw),
-        draft,
-    })
-    .map_err(|error| error.to_string())
+    }
 }
 
 #[cfg(test)]
@@ -150,7 +129,7 @@ mod tests {
     use super::record_accepted;
     use crate::mail::compose::Draft;
     use crate::store::fixture::Account;
-    use crate::store::{Outgoing, now};
+    use crate::store::{Outgoing, Sent, now};
     use crate::sync::ops::{self, Operation};
 
     fn due(account: &Account) -> Outgoing {
@@ -160,6 +139,7 @@ mod tests {
             raw: b"Subject: Harbour photos\r\n\r\nSee you there.\r\n".to_vec(),
             sender: "mara@example.test".into(),
             recipients: vec!["theo@example.test".into()],
+            bcc: Vec::new(),
             remind_at: None,
             placed: None,
         };
@@ -172,6 +152,7 @@ mod tests {
             bcc: Vec::new(),
             subject: "Harbour photos".into(),
             html: String::new(),
+            quote: String::new(),
             text: "See you there.".into(),
             attachments: Vec::new(),
             in_reply_to: None,
@@ -181,7 +162,7 @@ mod tests {
         };
         account
             .store
-            .queue_outgoing(&outgoing, &draft, now() - 1)
+            .queue_outgoing(&outgoing, &draft, now() - 1, Sent::Itself)
             .unwrap();
         account.store.due_outgoing().unwrap().remove(0)
     }
@@ -197,7 +178,7 @@ mod tests {
         let copy: Operation = serde_json::from_str(&queued[0].operation).unwrap();
         assert!(matches!(
             copy,
-            Operation::Append { mailbox, draft: false, .. } if mailbox == account.sent.id
+            Operation::Append { mailbox, .. } if mailbox == account.sent.id
         ));
         let gave_up = ops::give_up(&account.store, &copy, "NO [TRYCREATE] No such folder");
         assert!(gave_up.unwrap().is_some());

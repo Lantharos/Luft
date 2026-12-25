@@ -15,6 +15,7 @@ use super::ops::{self, Operation};
 use super::remote::{Context, Remote};
 use crate::accounts::{Login, SignInError};
 use crate::l10n::L10N;
+use crate::protocols::Failure;
 use crate::protocols::jmap::{CORE, Client, MAIL};
 use crate::store::{Delivery, Flag, Mailbox, Outgoing, RemoteFolder, Role};
 use mail::Changes;
@@ -68,7 +69,7 @@ impl JmapRemote {
         self.state = Some((state, Instant::now()));
     }
 
-    fn set_email(&self, update: Map<String, Value>) -> Result<(), String> {
+    fn set_email(&self, update: Map<String, Value>) -> Result<(), Failure> {
         let responses = self.client.call(
             &[CORE, MAIL],
             vec![(
@@ -80,14 +81,16 @@ impl JmapRemote {
             .as_object()
             .and_then(|failed| failed.values().next())
         {
-            Some(failure) => Err(failure["description"]
-                .as_str()
-                .map_or_else(|| t!(L10N, "mailman-error-change-refused"), str::to_owned)),
+            Some(failure) => Err(Failure::Refused(
+                failure["description"]
+                    .as_str()
+                    .map_or_else(|| t!(L10N, "mailman-error-change-refused"), str::to_owned),
+            )),
             None => Ok(()),
         }
     }
 
-    fn import(&self, raw: &[u8], mailbox: &str, keywords: Value) -> Result<String, String> {
+    fn import(&self, raw: &[u8], mailbox: &str, keywords: Value) -> Result<String, Failure> {
         let blob = self.client.upload(raw)?;
         let responses = self.client.call(
             &[CORE, MAIL],
@@ -95,11 +98,12 @@ impl JmapRemote {
         )?;
         responses[0]["created"]["new"]["id"]
             .as_str()
+            .or(responses[0]["notCreated"]["new"]["existingId"].as_str())
             .map(str::to_owned)
-            .ok_or_else(|| t!(L10N, "mailman-error-message-not-kept"))
+            .ok_or_else(|| Failure::Refused(t!(L10N, "mailman-error-message-not-kept")))
     }
 
-    fn mailboxes(&self) -> Result<Vec<Value>, String> {
+    fn mailboxes(&self) -> Result<Vec<Value>, Failure> {
         self.client.call(
             &[CORE, MAIL],
             vec![
@@ -109,7 +113,7 @@ impl JmapRemote {
         )
     }
 
-    fn destroy(&self, ids: &[String]) -> Result<(), String> {
+    fn destroy(&self, ids: &[String]) -> Result<(), Failure> {
         self.client
             .call(
                 &[CORE, MAIL],
@@ -201,7 +205,7 @@ impl Remote for JmapRemote {
         self.fetch_bodies(wanted)
     }
 
-    fn apply(&mut self, context: &Context, operation: &Operation) -> Result<(), String> {
+    fn apply(&mut self, context: &Context, operation: &Operation) -> Result<(), Failure> {
         match operation {
             Operation::Flag {
                 mailbox,
@@ -233,16 +237,8 @@ impl Remote for JmapRemote {
                 )
             }
             Operation::Move { from, to, messages } => {
-                let source = context
-                    .store
-                    .mailbox(*from)?
-                    .ok_or_else(|| t!(L10N, "mailman-error-folder-missing"))?
-                    .remote;
-                let target = context
-                    .store
-                    .mailbox(*to)?
-                    .ok_or_else(|| t!(L10N, "mailman-error-folder-missing"))?
-                    .remote;
+                let source = ops::folder(context.store, *from)?;
+                let target = ops::folder(context.store, *to)?;
                 let messages = ops::resolve(context.store, *from, messages)?;
                 let update = messages
                     .iter()
@@ -263,23 +259,22 @@ impl Remote for JmapRemote {
                     .collect();
                 self.destroy(&remotes)
             }
-            Operation::Append {
-                mailbox,
-                raw,
-                draft,
-            } => {
-                let target = context
-                    .store
-                    .mailbox(*mailbox)?
-                    .ok_or_else(|| t!(L10N, "mailman-error-folder-missing"))?
-                    .remote;
+            Operation::Append { mailbox, raw } => {
+                let target = ops::folder(context.store, *mailbox)?;
                 let raw = STANDARD.decode(raw).map_err(|error| error.to_string())?;
-                let keywords = if *draft {
-                    json!({ "$seen": true, "$draft": true })
-                } else {
-                    json!({ "$seen": true })
+                self.import(&raw, &target, json!({ "$seen": true }))
+                    .map(drop)
+            }
+            Operation::Draft { mailbox, message } => {
+                let Some(raw) = context.store.unsaved_draft(*message)? else {
+                    return Ok(());
                 };
-                self.import(&raw, &target, keywords).map(drop)
+                let target = ops::folder(context.store, *mailbox)?;
+                let remote =
+                    self.import(&raw, &target, json!({ "$seen": true, "$draft": true }))?;
+                Ok(context
+                    .store
+                    .settle_remote(*message, *mailbox, Some(&remote))?)
             }
             Operation::Identity { id, remote } => {
                 self.push_identity(context, *id, remote.as_deref())

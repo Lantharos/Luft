@@ -7,9 +7,9 @@
 	import type { Account, Identity } from '#lib/bindings.js';
 	import { mail } from '#lib/mail/mail.svelte.js';
 	import { toasts } from '#lib/shell/toasts.svelte.js';
-	import type { Composition } from './composer.svelte';
+	import type { Composition } from '../composition';
 	import ComposeField from './ComposeField.svelte';
-	import { covers, isAddress, isWildcard } from './identity';
+	import { covers, isAddress, isWildcard } from '../identity';
 
 	interface Props {
 		composition: Composition;

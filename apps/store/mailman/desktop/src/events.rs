@@ -10,6 +10,7 @@ pub const BODY: AppEvent<BodyArrived> = AppEvent::new("mailman.body");
 pub const IMAGES: AppEvent<Vec<(String, Option<String>)>> = AppEvent::new("mailman.images");
 pub const IDENTITIES: AppEvent<i64> = AppEvent::new("mailman.identities");
 pub const RETURNED: AppEvent<String> = AppEvent::new("mailman.returned");
+pub const CLOSE_ASKED: AppEvent<()> = AppEvent::new("mailman.closeAsked");
 
 pub fn declare(window: SabineWindow) -> SabineWindow {
     window
@@ -21,4 +22,5 @@ pub fn declare(window: SabineWindow) -> SabineWindow {
         .bridge_event(&IMAGES)
         .bridge_event(&IDENTITIES)
         .bridge_event(&RETURNED)
+        .bridge_event(&CLOSE_ASKED)
 }

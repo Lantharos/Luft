@@ -32,7 +32,7 @@
 
 	function reply() {
 		if (!opened) return;
-		composer.start({ to: [opened.from], subject: /^re:/i.test(opened.subject) ? opened.subject : `Re: ${opened.subject}` });
+		void composer.start({ to: [opened.from], subject: /^re:/i.test(opened.subject) ? opened.subject : `Re: ${opened.subject}` });
 	}
 </script>
 

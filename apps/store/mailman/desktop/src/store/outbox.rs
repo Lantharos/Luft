@@ -1,7 +1,10 @@
 use rusqlite::{OptionalExtension, Row, params};
 
-use super::{Store, now};
+use super::mail::replace;
+use super::{Located, Store, now, queue, unfinished};
 use crate::mail::compose::Draft;
+use crate::mail::envelope::Address;
+use crate::sync::Operation;
 
 const RETRY_SECONDS: i64 = 60;
 
@@ -11,13 +14,21 @@ pub struct Outgoing {
     pub raw: Vec<u8>,
     pub sender: String,
     pub recipients: Vec<String>,
+    pub bcc: Vec<Address>,
     pub remind_at: Option<i64>,
     pub placed: Option<String>,
 }
 
+/// Mail that can still be taken back.
+pub struct Waiting {
+    pub account: i64,
+    pub raw: Vec<u8>,
+    pub bcc: Vec<Address>,
+    pub remind_after: Option<i64>,
+}
+
 pub struct Cancelled {
     pub account: i64,
-    pub draft: Draft,
     pub placed: Option<String>,
 }
 
@@ -34,15 +45,24 @@ pub struct Reminder {
 
 fn outgoing(row: &Row) -> rusqlite::Result<Outgoing> {
     let recipients: String = row.get(4)?;
+    let bcc: String = row.get(7)?;
     Ok(Outgoing {
         id: row.get(0)?,
         account: row.get(1)?,
         raw: row.get(2)?,
         sender: row.get(3)?,
         recipients: serde_json::from_str(&recipients).unwrap_or_default(),
+        bcc: serde_json::from_str(&bcc).unwrap_or_default(),
         remind_at: row.get(5)?,
         placed: row.get(6)?,
     })
+}
+
+/// What sent the mail: the composer, which is done with it and with the draft
+/// it came from, or Mailman itself.
+pub enum Sent {
+    Composed(Option<Located>),
+    Itself,
 }
 
 impl Store {
@@ -51,23 +71,33 @@ impl Store {
         outgoing: &Outgoing,
         draft: &Draft,
         send_at: i64,
+        sent: Sent,
     ) -> Result<i64, String> {
         let recipients =
             serde_json::to_string(&outgoing.recipients).map_err(|error| error.to_string())?;
         let draft = serde_json::to_string(draft).map_err(|error| error.to_string())?;
         self.writing(|connection| {
-            connection.execute(
+            let transaction = connection.transaction()?;
+            transaction.execute(
                 "INSERT INTO outbox (account, raw, sender, recipients, draft, send_at, remind_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
                 params![outgoing.account, outgoing.raw, outgoing.sender, recipients, draft, send_at, outgoing.remind_at],
             )?;
-            Ok(connection.last_insert_rowid())
+            let id = transaction.last_insert_rowid();
+            if let Sent::Composed(replaced) = sent {
+                unfinished::clear(&transaction)?;
+                if let Some(replaced) = replaced {
+                    replace(&transaction, replaced)?;
+                }
+            }
+            transaction.commit()?;
+            Ok(id)
         })
     }
 
     pub fn due_outgoing(&self) -> Result<Vec<Outgoing>, String> {
         self.reading(|connection| {
             connection
-                .prepare_cached("SELECT id, account, raw, sender, recipients, remind_at, placed FROM outbox WHERE send_at <= ?1 ORDER BY send_at")?
+                .prepare_cached("SELECT id, account, raw, sender, recipients, remind_at, placed, json_extract(draft, '$.bcc') FROM outbox WHERE send_at <= ?1 ORDER BY send_at")?
                 .query_map([now()], outgoing)?
                 .collect()
         })
@@ -79,29 +109,47 @@ impl Store {
         })
     }
 
-    pub fn cancel_outgoing(&self, id: i64) -> Result<Option<Cancelled>, String> {
-        let cancelled = self.writing(|connection| {
+    pub fn waiting_outgoing(&self, id: i64) -> Result<Option<Waiting>, String> {
+        self.reading(|connection| {
             connection
                 .query_row(
-                    "DELETE FROM outbox WHERE id = ?1 AND send_at > ?2 RETURNING account, draft, placed",
+                    "SELECT account, raw, json_extract(draft, '$.bcc'), json_extract(draft, '$.remindAfter') FROM outbox WHERE id = ?1 AND send_at > ?2",
                     params![id, now()],
-                    |row| Ok((row.get(0)?, row.get::<_, String>(1)?, row.get(2)?)),
+                    |row| {
+                        let bcc: String = row.get(2)?;
+                        Ok(Waiting {
+                            account: row.get(0)?,
+                            raw: row.get(1)?,
+                            bcc: serde_json::from_str(&bcc).unwrap_or_default(),
+                            remind_after: row.get(3)?,
+                        })
+                    },
                 )
                 .optional()
-        })?;
-        Ok(cancelled.and_then(|(account, draft, placed)| {
-            Some(Cancelled {
-                account,
-                draft: serde_json::from_str(&draft).ok()?,
-                placed,
-            })
-        }))
+        })
+    }
+
+    pub fn cancel_outgoing(&self, id: i64) -> Result<Option<Cancelled>, String> {
+        self.writing(|connection| {
+            connection
+                .query_row(
+                    "DELETE FROM outbox WHERE id = ?1 AND send_at > ?2 RETURNING account, placed",
+                    params![id, now()],
+                    |row| {
+                        Ok(Cancelled {
+                            account: row.get(0)?,
+                            placed: row.get(1)?,
+                        })
+                    },
+                )
+                .optional()
+        })
     }
 
     pub fn mentions_anywhere_kept(&self, text: &str) -> Result<bool, String> {
         self.reading(|connection| {
             connection.query_row(
-                "SELECT EXISTS (SELECT 1 FROM outbox WHERE instr(draft, ?1))
+                "SELECT EXISTS (SELECT 1 FROM unfinished WHERE instr(composition, ?1))
                     OR EXISTS (SELECT 1 FROM templates WHERE instr(body, ?1))
                     OR EXISTS (SELECT 1 FROM identities WHERE instr(signature, ?1))",
                 [text],
@@ -114,16 +162,13 @@ impl Store {
         &self,
         id: i64,
         account: i64,
-        follow_up: Option<&str>,
+        follow_up: Option<&Operation>,
     ) -> Result<(), String> {
         self.writing(|connection| {
             let transaction = connection.transaction()?;
             transaction.execute("DELETE FROM outbox WHERE id = ?1", [id])?;
             if let Some(operation) = follow_up {
-                transaction.execute(
-                    "INSERT INTO operations (account, operation) VALUES (?1, ?2)",
-                    params![account, operation],
-                )?;
+                queue::push(&transaction, account, operation)?;
             }
             transaction.commit()
         })

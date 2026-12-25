@@ -23,21 +23,25 @@ export const commands = {
 	appState: (options?: CallOptions) => invoke<AppState>("app_state", {}, options),
 	cancelSend: (params: {
 		id: number,
-	}, options?: CallOptions) => invoke<Draft | null>("cancel_send", params, options),
-	chooseFiles: (options?: CallOptions) => invoke<Chosen[]>("choose_files", {}, options),
+	}, options?: CallOptions) => invoke<Reopened | null>("cancel_send", params, options),
+	chooseFiles: (options?: CallOptions) => invoke<File[]>("choose_files", {}, options),
 	contacts: (params: {
 		query: string,
 	}, options?: CallOptions) => invoke<Address[]>("contacts", params, options),
 	conversation: (params: {
 		thread: number,
 	}, options?: CallOptions) => invoke<ConversationMessage[]>("conversation", params, options),
+	copyAttachments: (params: {
+		id: number,
+		indexes: number[],
+	}, options?: CallOptions) => invoke<File[]>("copy_attachments", params, options),
 	counts: (options?: CallOptions) => invoke<Counts>("counts", {}, options),
 	deleteTemplate: (params: {
 		id: number,
 	}, options?: CallOptions) => invoke<null>("delete_template", params, options),
 	describeFiles: (params: {
 		paths: string[],
-	}, options?: CallOptions) => invoke<Chosen[]>("describe_files", params, options),
+	}, options?: CallOptions) => invoke<File[]>("describe_files", params, options),
 	discover: (params: {
 		email: string,
 	}, options?: CallOptions) => invoke<Discovery>("discover", params, options),
@@ -45,6 +49,9 @@ export const commands = {
 	imagesAllowed: (params: {
 		email: string,
 	}, options?: CallOptions) => invoke<boolean>("images_allowed", params, options),
+	keepUnfinished: (params: {
+		composition?: Composition | null,
+	}, options?: CallOptions) => invoke<null>("keep_unfinished", params, options),
 	mailboxes: (options?: CallOptions) => invoke<Mailbox[]>("mailboxes", {}, options),
 	messageBody: (params: {
 		id: number,
@@ -85,7 +92,7 @@ export const commands = {
 	}, options?: CallOptions) => invoke<null>("rename_account", params, options),
 	reopenDraft: (params: {
 		id: number,
-	}, options?: CallOptions) => invoke<ReopenedDraft>("reopen_draft", params, options),
+	}, options?: CallOptions) => invoke<Reopened>("reopen_draft", params, options),
 	saveAttachment: (params: {
 		id?: number | null,
 		file?: string | null,
@@ -95,7 +102,7 @@ export const commands = {
 	saveDraft: (params: {
 		draft: Draft,
 		replaces?: number | null,
-	}, options?: CallOptions) => invoke<null>("save_draft", params, options),
+	}, options?: CallOptions) => invoke<number>("save_draft", params, options),
 	saveIdentity: (params: {
 		identity: Identity,
 	}, options?: CallOptions) => invoke<number>("save_identity", params, options),
@@ -113,6 +120,7 @@ export const commands = {
 	}, options?: CallOptions) => invoke<Verdict>("screen", params, options),
 	send: (params: {
 		draft: Draft,
+		replaces?: number | null,
 	}, options?: CallOptions) => invoke<Queued>("send", params, options),
 	setFocused: (params: {
 		focused: boolean,
@@ -135,6 +143,7 @@ export const commands = {
 		after?: Cursor | null,
 		limit: number,
 	}, options?: CallOptions) => invoke<ThreadPage>("threads", params, options),
+	unfinished: (options?: CallOptions) => invoke<Composition | null>("unfinished", {}, options),
 	unsubscribe: (params: {
 		id: number,
 		token?: string | null,
@@ -151,6 +160,7 @@ export const events = {
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
 	mailmanBody: (callback: (payload: BodyArrived) => void) => listen<BodyArrived>("mailman.body", callback),
 	mailmanChanged: (callback: (payload: number) => void) => listen<number>("mailman.changed", callback),
+	mailmanCloseAsked: (callback: (payload: null) => void) => listen<null>("mailman.closeAsked", callback),
 	mailmanIdentities: (callback: (payload: number) => void) => listen<number>("mailman.identities", callback),
 	mailmanImages: (callback: (payload: ([string, string | null])[]) => void) => listen<([string, string | null])[]>("mailman.images", callback),
 	mailmanOpen: (callback: (payload: null) => void) => listen<null>("mailman.open", callback),
@@ -213,7 +223,7 @@ export type Appearance = {
 export type Attached = {
 	path: string,
 	name: string,
-	cid: string | null,
+	cid?: string | null,
 };
 
 export type Attachment = {
@@ -231,10 +241,23 @@ export type BodyArrived = {
 
 export type Category = "primary" | "newsletter" | "receipt" | "notification";
 
-export type Chosen = {
-	path: string,
-	name: string,
-	size: number,
+/**  A mail as the composer holds it, so it can be put back as it was. */
+export type Composition = {
+	account: number,
+	identity: number,
+	from: string | null,
+	to: Address[],
+	cc: Address[],
+	bcc: Address[],
+	showCopies: boolean,
+	subject: string,
+	body: string,
+	quote: string,
+	attachments: File[],
+	inReplyTo: string | null,
+	references: string[],
+	replaces: number | null,
+	remindAfter: number | null,
 };
 
 export type ConversationMessage = {
@@ -288,18 +311,25 @@ export type Discovery = {
 export type Draft = {
 	account: number,
 	identity: number,
-	from: string | null,
+	from?: string | null,
 	to: Address[],
 	cc: Address[],
 	bcc: Address[],
 	subject: string,
 	html: string,
+	quote: string,
 	text: string,
 	attachments: Attached[],
-	inReplyTo: string | null,
+	inReplyTo?: string | null,
 	references: string[],
-	sendAt: number | null,
-	remindAfter: number | null,
+	sendAt?: number | null,
+	remindAfter?: number | null,
+};
+
+export type File = {
+	path: string,
+	name: string,
+	size: number,
 };
 
 export type IconPaint = {
@@ -354,7 +384,7 @@ export type Opening = {
 	thread: number | null,
 };
 
-export type OutboxEvent = { state: "sending"; id: number } | { state: "sent"; id: number } | { state: "failed"; id: number; reason: string } | { state: "refused"; id: number; reason: string; draft: number | null };
+export type OutboxEvent = { state: "sending"; id: number } | { state: "sent"; id: number } | { state: "failed"; id: number; reason: string } | { state: "refused"; id: number; reason: string; draft: number };
 
 export type Palette = {
 	accent: string,
@@ -399,13 +429,20 @@ export type Rendered = {
 	attachments: Attachment[],
 };
 
-export type ReopenedDraft = {
+/**  A written mail taken apart again for the composer. */
+export type Reopened = {
 	account: number,
 	from: string,
-	recipients: Recipients,
+	to: Address[],
+	cc: Address[],
+	bcc: Address[],
 	subject: string,
 	html: string,
-	text: string,
+	quote: string,
+	attachments: File[],
+	inReplyTo: string | null,
+	references: string[],
+	remindAfter: number | null,
 };
 
 export type Role = "inbox" | "sent" | "drafts" | "archive" | "all" | "trash" | "junk";

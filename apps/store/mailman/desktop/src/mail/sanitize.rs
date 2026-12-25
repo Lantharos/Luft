@@ -7,6 +7,10 @@ use ammonia::{Builder, UrlRelative};
 use lol_html::{RewriteStrSettings, element, rewrite_str, text};
 use url::Url;
 
+use super::plain::{escape, unescape};
+
+pub const FILE: &str = "data-mm-file";
+pub const REMOTE: &str = "data-mm-remote";
 const EXTRA_TAGS: [&str; 4] = ["style", "font", "center", "big"];
 const EXTRA_ATTRIBUTES: [&str; 17] = [
     "style",
@@ -83,7 +87,8 @@ fn editor_sanitizer() -> &'static Builder<'static> {
     BUILDER.get_or_init(|| {
         let mut builder = Builder::default();
         builder
-            .url_schemes(HashSet::from(["http", "https", "mailto", "tel"]))
+            .url_schemes(HashSet::from(SCHEMES))
+            .add_allowed_classes("div", ["signature"])
             .url_relative(UrlRelative::Deny)
             .link_rel(Some("noopener noreferrer"))
             .strip_comments(true);
@@ -91,8 +96,34 @@ fn editor_sanitizer() -> &'static Builder<'static> {
     })
 }
 
-pub fn clean_editor(html: &str) -> String {
-    editor_sanitizer().clean(html).to_string()
+/// A draft's text for the editor, with the pictures in it pointing at their
+/// files, and the ones it uses.
+pub fn clean_editor(html: &str, inline: &HashMap<String, PathBuf>) -> (String, Vec<PathBuf>) {
+    let safe = editor_sanitizer().clean(html).to_string();
+    let mut used = Vec::new();
+    let rewritten = rewrite_str(
+        &safe,
+        RewriteStrSettings::new().append_element_content_handler(element!("img", |image| {
+            let source = image.get_attribute("src").unwrap_or_default();
+            image.remove_attribute("src");
+            match source.split_once(':') {
+                Some(("cid", cid)) => match inline.get(&unescape(cid)) {
+                    Some(path) => {
+                        image.set_attribute("data-path", &escape(&path.to_string_lossy()))?;
+                        let name = path.file_name().unwrap_or_default().to_string_lossy();
+                        image.set_attribute("data-name", &escape(&name))?;
+                        used.push(path.clone());
+                    }
+                    None => image.remove(),
+                },
+                Some(("http" | "https", _)) => image.set_attribute(REMOTE, &source)?,
+                _ => image.remove(),
+            }
+            Ok(())
+        })),
+    )
+    .unwrap_or(safe);
+    (rewritten, used)
 }
 
 fn strip_css_urls(css: &str) -> String {
@@ -181,14 +212,14 @@ pub fn clean(html: &str, inline: &HashMap<String, PathBuf>) -> Cleaned {
         &safe,
         RewriteStrSettings::new()
             .append_element_content_handler(element!("img", |image| {
-                let source = image.get_attribute("src").unwrap_or_default();
+                let source = unescape(&image.get_attribute("src").unwrap_or_default());
                 image.remove_attribute("src");
                 image.remove_attribute("srcset");
                 match Url::parse(&source) {
                     Ok(url) if url.scheme() == "cid" => {
                         let cid = source.trim().split_once(':').map_or("", |(_, cid)| cid);
                         if let Some(path) = inline.get(cid) {
-                            image.set_attribute("data-mm-file", &path.to_string_lossy())?;
+                            image.set_attribute(FILE, &escape(&path.to_string_lossy()))?;
                             cids.borrow_mut().push(cid.to_owned());
                         }
                     }
@@ -201,7 +232,7 @@ pub fn clean(html: &str, inline: &HashMap<String, PathBuf>) -> Cleaned {
                             *trackers.borrow_mut() += 1;
                             image.remove();
                         } else {
-                            image.set_attribute("data-mm-remote", url.as_str())?;
+                            image.set_attribute(REMOTE, &escape(url.as_str()))?;
                             remote.borrow_mut().push(url.into());
                         }
                     }

@@ -2,35 +2,14 @@ use luft_app::portal::FileChooser;
 use luft_app::{Commands, Empty};
 use luft_i18n::t;
 use sabine::{CommandError, CommandRequest, CommandResponse, CommandResult, SabineWindow};
-use serde::Serialize;
-use specta::Type;
 
 use super::params::*;
 use crate::l10n::L10N;
+use crate::mail::files::{self, File};
 use crate::services::{cache, compose};
 use crate::state::MailmanState;
 
-#[derive(Serialize, Type)]
-struct Chosen {
-    path: String,
-    name: String,
-    size: u64,
-}
-
-fn chosen(path: &std::path::Path) -> Chosen {
-    Chosen {
-        size: std::fs::metadata(path)
-            .map(|metadata| metadata.len())
-            .unwrap_or(0),
-        name: path
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_default(),
-        path: path.to_string_lossy().into_owned(),
-    }
-}
-
-async fn choose_files(state: MailmanState, Empty {}: Empty) -> Result<Vec<Chosen>, String> {
+async fn choose_files(state: MailmanState, Empty {}: Empty) -> Result<Vec<File>, String> {
     let chooser = FileChooser {
         title: &t!(L10N, "mailman-dialog-attach"),
         multiple: true,
@@ -42,38 +21,17 @@ async fn choose_files(state: MailmanState, Empty {}: Empty) -> Result<Vec<Chosen
         .iter()
         .filter_map(|uri| luft_app::portal::uri_path(uri))
         .inspect(|path| state.allow_file(path))
-        .map(|path| chosen(&path))
+        .map(|path| File::at(&path))
         .collect())
 }
 
-fn describe_files(state: &MailmanState, Paths { paths }: Paths) -> Result<Vec<Chosen>, String> {
+fn describe_files(state: &MailmanState, Paths { paths }: Paths) -> Result<Vec<File>, String> {
     Ok(paths
         .iter()
         .map(std::path::Path::new)
         .filter(|path| state.is_file_allowed(path))
-        .map(chosen)
+        .map(File::at)
         .collect())
-}
-
-fn safe_stash_name(name: &str) -> String {
-    let base = std::path::Path::new(name)
-        .file_name()
-        .and_then(|value| value.to_str())
-        .unwrap_or("file");
-    let cleaned: String = base
-        .chars()
-        .map(|c| match c {
-            '/' | '\\' | '\0' => '_',
-            c if c.is_control() => '_',
-            other => other,
-        })
-        .collect();
-    let trimmed = cleaned.trim().trim_matches('.');
-    if trimmed.is_empty() {
-        "file".to_owned()
-    } else {
-        trimmed.to_owned()
-    }
 }
 
 fn stash(command: CommandRequest) -> CommandResult {
@@ -84,17 +42,15 @@ fn stash(command: CommandRequest) -> CommandResult {
 }
 
 fn write_stash(name: &str, bytes: &[u8]) -> Result<String, String> {
-    let folder = cache::new_composing_folder();
-    std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
-    let path = folder.join(safe_stash_name(name));
-    std::fs::write(&path, bytes).map_err(|error| error.to_string())?;
-    Ok(path.to_string_lossy().into_owned())
+    files::write(&cache::new_composing_folder(), name, bytes)
+        .map(|path| path.to_string_lossy().into_owned())
+        .map_err(|error| error.to_string())
 }
 
 pub fn register(window: SabineWindow, state: &MailmanState) -> SabineWindow {
     window
-        .with("send", state, |state, Send { draft }| {
-            compose::send(state, draft)
+        .with("send", state, |state, Send { draft, replaces }| {
+            compose::send(state, draft, replaces)
         })
         .with("cancel_send", state, |state, Id { id }| {
             compose::cancel(state, id)
@@ -106,6 +62,19 @@ pub fn register(window: SabineWindow, state: &MailmanState) -> SabineWindow {
         )
         .with("reopen_draft", state, |state, Id { id }| {
             compose::reopen(state, id)
+        })
+        .with(
+            "copy_attachments",
+            state,
+            |state, Attachments { id, indexes }| compose::copy_attachments(state, id, &indexes),
+        )
+        .with(
+            "keep_unfinished",
+            state,
+            |state, Unfinished { composition }| compose::keep(state, composition),
+        )
+        .with("unfinished", state, |state, Empty {}| {
+            compose::unfinished(state)
         })
         .with("unsubscribe", state, |state, Unsubscribe { id, token }| {
             compose::unsubscribe(state, id, token.as_deref())

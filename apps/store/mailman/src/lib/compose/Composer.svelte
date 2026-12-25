@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { t } from '@luft/i18n';
 	import { appearance, bytes, MenuButton, MenuItem, MenuSeparator, rise, Spring, springTiming, tooltip, weekdayTime } from '@luft/ui';
 	import Bell from '@luft/symbols/icons/bell';
@@ -18,12 +19,13 @@
 	import * as api from '#lib/bridge/index.js';
 	import { REMINDERS, SEND_LATER } from '#lib/app/when.js';
 	import { toasts } from '#lib/shell/toasts.svelte.js';
-	import { composer, type Composition } from './composer.svelte';
-	import ComposeField from './ComposeField.svelte';
-	import Editor from './Editor.svelte';
-	import QuotedMail from './QuotedMail.svelte';
-	import RecipientField from './RecipientField.svelte';
-	import SenderField from './SenderField.svelte';
+	import { composer } from './composer.svelte';
+	import type { Composition } from './composition';
+	import Editor from './editor/Editor.svelte';
+	import QuotedMail from './editor/QuotedMail.svelte';
+	import ComposeField from './fields/ComposeField.svelte';
+	import RecipientField from './fields/RecipientField.svelte';
+	import SenderField from './fields/SenderField.svelte';
 
 	interface Props {
 		composition: Composition;
@@ -54,24 +56,23 @@
 		sheet.animate({ clipPath: [`inset(${top}px 0 0 ${left}px round ${round}px)`, `inset(0 round ${round}px)`] }, timing);
 	});
 
-	let editor = $state<Editor>();
+	let shown = 0;
+
+	$effect(() => {
+		$state.snapshot(composition);
+		if (shown === composition.key) untrack(() => composer.touch());
+		shown = composition.key;
+	});
+
 	let showQuote = $state(false);
 	let templates = $state<Template[]>([]);
 
 	let title = $derived(composition.subject.trim() || (composition.inReplyTo ? t('mailman-compose-reply') : t('mailman-compose-new')));
 	let reminder = $derived(REMINDERS.find((option) => option.seconds === composition.remindAfter));
 
-	function send(at: number | null = null) {
-		if (editor) void composer.send(editor.content(), at);
-	}
-
-	function close() {
-		void composer.close(editor?.content() ?? null);
-	}
-
 	async function attach() {
 		const chosen = await commands.chooseFiles(api.FOREVER).catch(toasts.fail);
-		if (chosen) composition.attachments = [...composition.attachments, ...chosen.map((file) => ({ ...file, cid: null }))];
+		if (chosen) composition.attachments = [...composition.attachments, ...chosen];
 	}
 
 	async function loadTemplates() {
@@ -79,8 +80,8 @@
 	}
 
 	async function saveTemplate() {
-		const content = editor?.content();
-		if (!content || content.empty) return toasts.show(t('mailman-compose-write-first'));
+		const content = composer.editor!.content();
+		if (content.empty) return toasts.show(t('mailman-compose-write-first'));
 		const name = composition.subject.trim() || content.text.split('\n')[0].slice(0, 40);
 		await commands.saveTemplate({ id: null, name, body: content.source });
 		toasts.show(t('mailman-compose-template-saved', { name }));
@@ -89,10 +90,10 @@
 	function keydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') {
 			event.preventDefault();
-			close();
+			void composer.close();
 		} else if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
 			event.preventDefault();
-			send();
+			void composer.send();
 		} else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'c') {
 			event.preventDefault();
 			composition.showCopies = true;
@@ -109,29 +110,29 @@
 			<button type="button" class="icon-button small" aria-label={composer.expanded ? t('mailman-compose-shrink') : t('mailman-compose-enlarge')} onclick={() => (composer.expanded = !composer.expanded)} {@attach tooltip(composer.expanded ? t('mailman-compose-shrink') : t('mailman-compose-enlarge'))}>
 				{#if composer.expanded}<Minimize size={15} />{:else}<Maximize size={15} />{/if}
 			</button>
-			<button type="button" class="icon-button small" aria-label={t('mailman-compose-close')} onclick={close} {@attach tooltip(t('mailman-compose-close-tooltip'))}>
+			<button type="button" class="icon-button small" aria-label={t('mailman-compose-close')} onclick={() => void composer.close()} {@attach tooltip(t('mailman-compose-close-tooltip'))}>
 				<X size={17} />
 			</button>
 		</header>
-		<div class="fields">
-			<SenderField {composition} onchoose={(identity) => editor?.replaceSignature(composer.signature(identity.id))} />
-			<RecipientField label={t('mailman-compose-to')} bind:addresses={composition.to} autofocus={!composition.to.length}>
-				{#snippet trailing()}
-					{#if !composition.showCopies}
-						<button type="button" class="plain-button copies" tabindex="-1" onclick={() => (composition.showCopies = true)} {@attach tooltip(t('mailman-compose-copies-tooltip'))}>{t('mailman-compose-copies')}</button>
-					{/if}
-				{/snippet}
-			</RecipientField>
-			{#if composition.showCopies}
-				<RecipientField label={t('mailman-compose-cc')} bind:addresses={composition.cc} />
-				<RecipientField label={t('mailman-compose-bcc')} bind:addresses={composition.bcc} />
-			{/if}
-			<ComposeField label={t('mailman-compose-subject')}>
-				<input class="subject" bind:value={composition.subject} aria-label={t('mailman-compose-subject')} onkeydown={(event) => event.key === 'Enter' && (event.preventDefault(), editor?.focus())} />
-			</ComposeField>
-		</div>
 		{#key composition.key}
-			<Editor bind:this={editor} html={composition.body} placeholder={t('mailman-compose-placeholder')} autofocus={composition.to.length > 0} onsend={() => send()} />
+			<div class="fields">
+				<SenderField {composition} onchoose={(identity) => composer.editor?.replaceSignature(composer.signature(identity.id))} />
+				<RecipientField label={t('mailman-compose-to')} bind:addresses={composition.to} autofocus={!composition.to.length}>
+					{#snippet trailing()}
+						{#if !composition.showCopies}
+							<button type="button" class="plain-button copies" tabindex="-1" onclick={() => (composition.showCopies = true)} {@attach tooltip(t('mailman-compose-copies-tooltip'))}>{t('mailman-compose-copies')}</button>
+						{/if}
+					{/snippet}
+				</RecipientField>
+				{#if composition.showCopies}
+					<RecipientField label={t('mailman-compose-cc')} bind:addresses={composition.cc} />
+					<RecipientField label={t('mailman-compose-bcc')} bind:addresses={composition.bcc} />
+				{/if}
+				<ComposeField label={t('mailman-compose-subject')}>
+					<input class="subject" bind:value={composition.subject} aria-label={t('mailman-compose-subject')} onkeydown={(event) => event.key === 'Enter' && (event.preventDefault(), composer.editor?.focus())} />
+				</ComposeField>
+			</div>
+			<Editor bind:this={composer.editor} html={composition.body} placeholder={t('mailman-compose-placeholder')} autofocus={composition.to.length > 0} onsend={() => void composer.send()} onchange={() => composer.touch()} />
 		{/key}
 		{#if composition.quote}
 			<div class="px-5 pb-2">
@@ -157,13 +158,13 @@
 		{/if}
 		<footer class="flex h-[58px] flex-none items-center gap-1 px-3">
 			<div class="send">
-				<button type="button" class="button primary main" disabled={composer.sending} onclick={() => send()} {@attach tooltip(t('mailman-compose-send-tooltip'))}>{t('mailman-compose-send')}</button>
+				<button type="button" class="button primary main" disabled={composer.sending} onclick={() => void composer.send()} {@attach tooltip(t('mailman-compose-send-tooltip'))}>{t('mailman-compose-send')}</button>
 				<MenuButton label={t('mailman-compose-send-later')} class="button primary chevron" align="start" {@attach tooltip(t('mailman-compose-send-later'))}>
 					{#snippet trigger()}<ChevronDown size={13} />{/snippet}
 					{#snippet children(closeMenu)}
 						{#each SEND_LATER as moment (moment.id)}
 							{@const at = moment.at()}
-							<MenuItem onclick={() => (closeMenu(), send(at))}>
+							<MenuItem onclick={() => (closeMenu(), void composer.send(at))}>
 								<span class="flex-1">{moment.label()}</span><span class="text-[12px] text-[var(--text-muted)]">{weekdayTime(at)}</span>
 							</MenuItem>
 						{/each}
@@ -181,15 +182,15 @@
 			</MenuButton>
 			<button type="button" class="icon-button" aria-label={t('mailman-compose-attach')} onclick={() => void attach()} {@attach tooltip(t('mailman-compose-attach'))}><Paperclip size={17} /></button>
 			<span class="divider"></span>
-			<button type="button" class="icon-button" aria-label={t('mailman-compose-bold')} onclick={() => editor?.command('bold')} {@attach tooltip(t('mailman-compose-bold-tooltip'))}><Bold size={16} /></button>
-			<button type="button" class="icon-button" aria-label={t('mailman-compose-italic')} onclick={() => editor?.command('italic')} {@attach tooltip(t('mailman-compose-italic-tooltip'))}><Italic size={16} /></button>
-			<button type="button" class="icon-button" aria-label={t('mailman-compose-list')} onclick={() => editor?.command('insertUnorderedList')} {@attach tooltip(t('mailman-compose-list'))}><List size={16} /></button>
-			<button type="button" class="icon-button" aria-label={t('mailman-compose-link')} onclick={() => editor?.command('link')} {@attach tooltip(t('mailman-compose-link-tooltip'))}><Link size={16} /></button>
+			<button type="button" class="icon-button" aria-label={t('mailman-compose-bold')} onclick={() => composer.editor?.command('bold')} {@attach tooltip(t('mailman-compose-bold-tooltip'))}><Bold size={16} /></button>
+			<button type="button" class="icon-button" aria-label={t('mailman-compose-italic')} onclick={() => composer.editor?.command('italic')} {@attach tooltip(t('mailman-compose-italic-tooltip'))}><Italic size={16} /></button>
+			<button type="button" class="icon-button" aria-label={t('mailman-compose-list')} onclick={() => composer.editor?.command('insertUnorderedList')} {@attach tooltip(t('mailman-compose-list'))}><List size={16} /></button>
+			<button type="button" class="icon-button" aria-label={t('mailman-compose-link')} onclick={() => composer.editor?.command('link')} {@attach tooltip(t('mailman-compose-link-tooltip'))}><Link size={16} /></button>
 			<MenuButton label={t('mailman-compose-templates')} class="plain-button templates" align="start" onpointerdown={() => void loadTemplates()}>
 				{#snippet trigger()}{t('mailman-compose-templates')}{/snippet}
 				{#snippet children(closeMenu)}
 					{#each templates as template (template.id)}
-						<MenuItem onclick={() => (closeMenu(), editor?.insert(template.body))}>{template.name}</MenuItem>
+						<MenuItem onclick={() => (closeMenu(), composer.editor?.insert(template.body))}>{template.name}</MenuItem>
 					{:else}
 						<p class="px-2.5 py-2 text-[12.5px] text-[var(--text-muted)]">{t('mailman-compose-templates-empty')}</p>
 					{/each}
@@ -201,7 +202,7 @@
 			{#if reminder}
 				<span class="mr-1 text-[12px] text-[var(--text-muted)]">{reminder.chip()}</span>
 			{/if}
-			<button type="button" class="icon-button" aria-label={t('mailman-compose-discard')} onclick={() => composer.discard()} {@attach tooltip(t('mailman-compose-discard'))}><Trash size={16} /></button>
+			<button type="button" class="icon-button" aria-label={t('mailman-compose-discard')} onclick={() => void composer.discard()} {@attach tooltip(t('mailman-compose-discard'))}><Trash size={16} /></button>
 		</footer>
 	</div>
 </div>

@@ -118,7 +118,7 @@ fn address(address: Mailbox<'_>) -> Address {
     }
 }
 
-fn addresses(list: Option<AddressList<'_>>) -> Vec<Address> {
+pub fn addresses(list: Option<AddressList<'_>>) -> Vec<Address> {
     list.map(|list| {
         list.mailboxes()
             .map(address)

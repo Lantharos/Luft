@@ -105,6 +105,7 @@ mailman-error-push-scheme = Push over { $scheme } isn't supported
 
 ## Changes the server didn't take; $error says why
 
+mailman-error-draft-not-uploaded = Your draft is only on this computer: { $error }
 mailman-error-copy-not-saved = Sent, but couldn't save a copy to Sent: { $error }
 mailman-error-move-failed = { $count ->
     [1] Couldn't move a message: { $error }

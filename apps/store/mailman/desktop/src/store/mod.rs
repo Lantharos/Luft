@@ -9,6 +9,7 @@ mod schema;
 mod senders;
 mod settings;
 mod templates;
+mod unfinished;
 
 use std::path::Path;
 use std::sync::Arc;
@@ -19,9 +20,11 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 pub use accounts::Identity;
-pub use mail::{Cursor, Fetched, Flag, Flags, Inserted, Located, NewMessage, Notable, View};
+pub use mail::{
+    Cursor, Fetched, Flag, Flags, Inserted, Located, NewMessage, Notable, Origin, View,
+};
 pub use mailboxes::{Mailbox, RemoteFolder};
-pub use outbox::{Delivery, Outgoing};
+pub use outbox::{Delivery, Outgoing, Sent};
 pub use senders::Verdict;
 pub use settings::Settings;
 

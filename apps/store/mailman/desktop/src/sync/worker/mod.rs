@@ -5,6 +5,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use crossbeam_channel::{Receiver, Sender, TryRecvError, select};
+use luft_i18n::t;
 use serde::Serialize;
 use specta::Type;
 
@@ -17,7 +18,9 @@ use super::ops::{self, Operation};
 use super::remote::{self, Connection, Context, Remote};
 use crate::accounts::{Account, Protocol, SignInError};
 use crate::events::{CHANGED, IDENTITIES, RETURNED, STATUS};
+use crate::l10n::L10N;
 use crate::mail::render;
+use crate::protocols::Failure;
 use crate::store::Store;
 use crate::store::{Fetched, Inserted, Mailbox, Outgoing, Role, now};
 
@@ -110,6 +113,14 @@ pub fn spawn(account: Account, shared: Shared) -> (Queue, Option<JoinHandle<()>>
         refreshing,
     };
     (queue, thread)
+}
+
+/// When to offer the server the drafts it has refused before, which stay on
+/// this computer until it takes them.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kept {
+    Now,
+    Later,
 }
 
 struct Worker {
@@ -220,7 +231,7 @@ impl Worker {
             }
             Job::Arrived => self.syncing(Self::sync_arrivals),
             Job::Mailbox(id) => self.syncing(|worker| worker.sync_one(id)),
-            Job::Flush => self.syncing(Self::flush),
+            Job::Flush => self.syncing(|worker| worker.flush(Kept::Later)),
             Job::Send(outgoing) => self.send(&outgoing),
             Job::Stop => {}
         }
@@ -242,10 +253,10 @@ impl Worker {
         }
     }
 
-    fn with_remote<T>(
+    fn with_remote<T, E: From<Failure>>(
         &mut self,
-        work: impl FnOnce(&mut dyn Remote, &Context) -> Result<T, String>,
-    ) -> Result<T, String> {
+        work: impl FnOnce(&mut dyn Remote, &Context) -> Result<T, E>,
+    ) -> Result<T, E> {
         let store = self.shared.store.clone();
         let account = self.account.clone();
         let events = self.shared.events.clone();
@@ -264,7 +275,7 @@ impl Worker {
             }
         };
         let account = self.account.clone();
-        let remote = self.connect()?;
+        let remote = self.connect().map_err(Failure::Lost)?;
         let context = Context {
             store: &store,
             account: &account,
@@ -277,7 +288,7 @@ impl Worker {
     fn sync_all(&mut self) -> Result<(), String> {
         self.poll_at = Instant::now() + POLL;
         self.status(SyncState::Syncing, None);
-        self.flush()?;
+        self.flush(Kept::Now)?;
         for mailbox in self.folders()? {
             if self.shared.stopping.load(Ordering::Acquire) {
                 return Ok(());
@@ -291,7 +302,7 @@ impl Worker {
     }
 
     fn sync_arrivals(&mut self) -> Result<(), String> {
-        self.flush()?;
+        self.flush(Kept::Later)?;
         let watched = match self.account.config.protocol {
             Protocol::Imap { .. } => self
                 .shared
@@ -322,7 +333,7 @@ impl Worker {
         let Some(mailbox) = self.shared.store.mailbox(id)? else {
             return Ok(());
         };
-        self.flush()?;
+        self.flush(Kept::Later)?;
         self.sync_mailbox(&mailbox)
     }
 
@@ -336,8 +347,14 @@ impl Worker {
         Ok(())
     }
 
-    fn flush(&mut self) -> Result<(), String> {
-        let queued = self.shared.store.queued(self.account.id)?;
+    /// Makes the changes waiting for the server, oldest first. A lost
+    /// connection stops here and leaves the rest for the next one; only what
+    /// the server refuses again and again is given up on.
+    fn flush(&mut self, kept: Kept) -> Result<(), String> {
+        let mut queued = self.shared.store.queued(self.account.id)?;
+        if kept == Kept::Later {
+            queued.retain(|item| item.attempts < GIVE_UP_AFTER);
+        }
         if queued.is_empty() {
             return Ok(());
         }
@@ -349,7 +366,21 @@ impl Worker {
             };
             match self.with_remote(|remote, context| remote.apply(context, &operation)) {
                 Ok(()) => self.shared.store.dequeue(item.id)?,
-                Err(error) if item.attempts + 1 >= GIVE_UP_AFTER => {
+                Err(Failure::Lost(error)) => return Err(error),
+                Err(Failure::Refused(error)) if item.attempts + 1 < GIVE_UP_AFTER => {
+                    self.shared.store.attempted(item.id)?;
+                    return Err(error);
+                }
+                Err(Failure::Refused(error)) if matches!(operation, Operation::Draft { .. }) => {
+                    if item.attempts + 1 == GIVE_UP_AFTER {
+                        self.shared.events.emit(
+                            RETURNED,
+                            t!(L10N, "mailman-error-draft-not-uploaded", error = error),
+                        );
+                    }
+                    self.shared.store.attempted(item.id)?;
+                }
+                Err(Failure::Refused(error)) => {
                     self.shared.store.dequeue(item.id)?;
                     match ops::give_up(&self.shared.store, &operation, &error)? {
                         Some(gave_up) => {
@@ -358,10 +389,6 @@ impl Worker {
                         }
                         None => self.status(SyncState::Error, Some(error)),
                     }
-                }
-                Err(error) => {
-                    self.shared.store.attempted(item.id)?;
-                    return Err(error);
                 }
             }
         }

@@ -36,6 +36,8 @@ fn window(window: SabineWindow, state: &MailmanState, opens_window: bool) -> Sab
     let attached = state.notifier.clone();
     let unfocused = state.notifier.clone();
     let engine = state.engine.clone();
+    let store = state.store.clone();
+    let asking = state.events.clone();
     let window = WINDOW
         .apply(window)
         .background()
@@ -49,6 +51,13 @@ fn window(window: SabineWindow, state: &MailmanState, opens_window: bool) -> Sab
             if !visibility.visible {
                 unfocused.set_focused(false);
             }
+        })
+        .on_close_requested(move |_| {
+            let writing = store.has_unfinished();
+            if writing {
+                asking.emit(events::CLOSE_ASKED, ());
+            }
+            !writing
         })
         .on_quit(move || engine.stop());
     bridge::register(window, state)

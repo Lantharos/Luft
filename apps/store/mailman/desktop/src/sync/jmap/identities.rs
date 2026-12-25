@@ -3,6 +3,7 @@ use serde_json::{Value, json};
 
 use super::JmapRemote;
 use crate::l10n::L10N;
+use crate::protocols::Failure;
 use crate::protocols::jmap::{CORE, MAIL, SUBMISSION};
 use crate::store::Identity;
 use crate::sync::remote::Context;
@@ -53,7 +54,7 @@ impl JmapRemote {
         Ok(responses[0]["list"].as_array().cloned().unwrap_or_default())
     }
 
-    fn set_identity(&self, change: Value) -> Result<Value, String> {
+    fn set_identity(&self, change: Value) -> Result<Value, Failure> {
         let mut arguments = json!({ "accountId": self.client.account });
         for (key, value) in change.as_object().into_iter().flatten() {
             arguments[key] = value.clone();
@@ -65,9 +66,11 @@ impl JmapRemote {
             .iter()
             .find_map(|key| responses[0][key].as_object()?.values().next().cloned());
         match refused {
-            Some(failure) => Err(failure["description"]
-                .as_str()
-                .map_or_else(|| t!(L10N, "mailman-error-address-refused"), str::to_owned)),
+            Some(failure) => Err(Failure::Refused(
+                failure["description"]
+                    .as_str()
+                    .map_or_else(|| t!(L10N, "mailman-error-address-refused"), str::to_owned),
+            )),
             None => Ok(responses[0].clone()),
         }
     }
@@ -98,7 +101,7 @@ impl JmapRemote {
         context: &Context,
         id: i64,
         remote: Option<&str>,
-    ) -> Result<(), String> {
+    ) -> Result<(), Failure> {
         match (context.store.identity(id)?, remote) {
             (Some(identity), None) => {
                 let mut created = settings(&identity);
@@ -107,7 +110,7 @@ impl JmapRemote {
                 let remote = response["created"]["new"]["id"]
                     .as_str()
                     .ok_or_else(|| t!(L10N, "mailman-error-address-not-kept"))?;
-                context.store.set_identity_remote(id, remote)
+                Ok(context.store.set_identity_remote(id, remote)?)
             }
             (Some(identity), Some(remote)) => self
                 .set_identity(json!({ "update": { remote: settings(&identity) } }))

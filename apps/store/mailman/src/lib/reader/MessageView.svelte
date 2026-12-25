@@ -67,7 +67,7 @@
 			{#if message.draft}
 				<button type="button" class="plain-button edit" onclick={() => void composer.reopen(message.id)}>{t('mailman-reader-continue')}</button>
 			{:else}
-				<button type="button" class="icon-button reply" aria-label={t('mailman-reader-reply')} onclick={() => composer.reply(message, rendered, false)} {@attach tooltip(t('mailman-reader-reply-tooltip'))}>
+				<button type="button" class="icon-button reply" aria-label={t('mailman-reader-reply')} onclick={() => void composer.reply(message, rendered, false)} {@attach tooltip(t('mailman-reader-reply-tooltip'))}>
 					<Reply size={16} />
 				</button>
 			{/if}

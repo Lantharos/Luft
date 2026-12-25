@@ -4,17 +4,18 @@
 	import { t } from '@luft/i18n';
 	import * as api from '#lib/bridge/index.js';
 	import { toasts } from '#lib/shell/toasts.svelte.js';
-	import { escapeHtml } from './html';
-	import { applyShortcuts, extract } from './editor';
+	import { escapeHtml } from '../html';
+	import { applyShortcuts, extract } from './content';
 
 	interface Props {
 		html: string;
 		placeholder?: string;
 		autofocus?: boolean;
 		onsend: () => void;
+		onchange: () => void;
 	}
 
-	let { html, placeholder = '', autofocus = false, onsend }: Props = $props();
+	let { html, placeholder = '', autofocus = false, onsend, onchange }: Props = $props();
 
 	let editor = $state<HTMLDivElement>();
 	let linking = $state<{ range: Range; url: string } | null>(null);
@@ -53,6 +54,7 @@
 	function start(element: HTMLDivElement) {
 		untrack(() => {
 			element.innerHTML = sanitizeEditorHtml(html);
+			element.querySelectorAll<HTMLImageElement>('img[data-path]').forEach((image) => (image.src = fileUrl(image.dataset.path!)));
 			updateEmpty();
 			if (!autofocus) return;
 			element.focus();
@@ -66,6 +68,10 @@
 
 	export function content() {
 		return extract(editor!);
+	}
+
+	export function source() {
+		return editor!.innerHTML;
 	}
 
 	export function focus() {
@@ -136,6 +142,7 @@
 	function input(event: Event) {
 		applyShortcuts(editor!, event as InputEvent);
 		updateEmpty();
+		onchange();
 	}
 
 	async function paste(event: ClipboardEvent) {

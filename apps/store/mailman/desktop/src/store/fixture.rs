@@ -13,6 +13,7 @@ pub struct Account {
     pub inbox: Mailbox,
     pub trash: Mailbox,
     pub sent: Mailbox,
+    pub drafts: Mailbox,
 }
 
 impl Account {
@@ -42,6 +43,7 @@ impl Account {
                     folder("INBOX", Role::Inbox),
                     folder("Trash", Role::Trash),
                     folder("Sent", Role::Sent),
+                    folder("Drafts", Role::Drafts),
                 ],
             )
             .unwrap();
@@ -56,6 +58,7 @@ impl Account {
             inbox: find(Role::Inbox),
             trash: find(Role::Trash),
             sent: find(Role::Sent),
+            drafts: find(Role::Drafts),
             id: account.id,
             added: account.added,
             store,

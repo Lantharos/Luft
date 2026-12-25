@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 use crate::accounts::{Login, SignInError};
 use crate::l10n::L10N;
+use crate::protocols::Failure;
 
 const TIMEOUT: Duration = Duration::from_secs(60);
 const MAX_REDIRECTS: usize = 5;
@@ -48,6 +49,21 @@ pub fn authorization(login: &Login) -> String {
         ),
         Login::Bearer { token, .. } => format!("Bearer {token}"),
     }
+}
+
+fn accepted(status: ureq::http::StatusCode) -> Result<(), Failure> {
+    if status.is_success() {
+        return Ok(());
+    }
+    let reason = t!(
+        L10N,
+        "mailman-error-refused-status",
+        status = status.to_string()
+    );
+    Err(match status.as_u16() {
+        401 | 408 | 429 | 502..=504 => Failure::Lost(reason),
+        _ => Failure::Refused(reason),
+    })
 }
 
 impl Client {
@@ -137,7 +153,7 @@ impl Client {
         &self,
         using: &[&str],
         calls: Vec<(&str, Value)>,
-    ) -> Result<Vec<Result<Value, String>>, String> {
+    ) -> Result<Vec<Result<Value, String>>, Failure> {
         let method_calls: Vec<Value> = calls
             .into_iter()
             .enumerate()
@@ -148,20 +164,14 @@ impl Client {
             .post(&self.session.api_url)
             .header("Authorization", &self.authorization)
             .send_json(json!({ "using": using, "methodCalls": method_calls }))
-            .map_err(|error| error.to_string())?;
-        if !response.status().is_success() {
-            return Err(t!(
-                L10N,
-                "mailman-error-refused-status",
-                status = response.status().to_string()
-            ));
-        }
+            .map_err(|error| Failure::Lost(error.to_string()))?;
+        accepted(response.status())?;
         let response: Value = response
             .body_mut()
             .with_config()
             .limit(MAX_RESPONSE)
             .read_json()
-            .map_err(|error| error.to_string())?;
+            .map_err(|error| Failure::Lost(error.to_string()))?;
         let responses = response["methodResponses"]
             .as_array()
             .cloned()
@@ -178,8 +188,11 @@ impl Client {
             .collect())
     }
 
-    pub fn call(&self, using: &[&str], calls: Vec<(&str, Value)>) -> Result<Vec<Value>, String> {
-        self.calls(using, calls)?.into_iter().collect()
+    pub fn call(&self, using: &[&str], calls: Vec<(&str, Value)>) -> Result<Vec<Value>, Failure> {
+        self.calls(using, calls)?
+            .into_iter()
+            .map(|response| response.map_err(Failure::Refused))
+            .collect()
     }
 
     pub fn download(&self, blob: &str) -> Result<Vec<u8>, String> {
@@ -202,24 +215,26 @@ impl Client {
             .map_err(|error| error.to_string())
     }
 
-    pub fn upload(&self, raw: &[u8]) -> Result<String, String> {
+    pub fn upload(&self, raw: &[u8]) -> Result<String, Failure> {
         let url = self
             .session
             .upload_url
             .replace("{accountId}", &self.account);
-        let response: Value = self
+        let mut response = self
             .agent
             .post(&url)
             .header("Authorization", &self.authorization)
             .header("Content-Type", "message/rfc822")
             .send(raw)
-            .map_err(|error| error.to_string())?
+            .map_err(|error| Failure::Lost(error.to_string()))?;
+        accepted(response.status())?;
+        let uploaded: Value = response
             .body_mut()
             .read_json()
-            .map_err(|error| error.to_string())?;
-        response["blobId"]
+            .map_err(|error| Failure::Lost(error.to_string()))?;
+        uploaded["blobId"]
             .as_str()
             .map(str::to_owned)
-            .ok_or_else(|| t!(L10N, "mailman-error-message-not-kept"))
+            .ok_or_else(|| Failure::Refused(t!(L10N, "mailman-error-message-not-kept")))
     }
 }

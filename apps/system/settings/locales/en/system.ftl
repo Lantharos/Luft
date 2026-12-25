@@ -417,7 +417,7 @@ settings-accounts-provider-caldav = Any calendar server, such as Fastmail or you
 
 # Dialog title; $account is the account's name
 settings-accounts-sign-in-again-title = Sign in to { $account } again
-# $provider is Microsoft or Dropbox
+# $provider is Google or Dropbox
 settings-accounts-browser = Your browser opens so you can sign in with { $provider }. Luft never sees your password.
 # $user is the account's email address
 settings-accounts-password-for = Enter the password for { $user }.

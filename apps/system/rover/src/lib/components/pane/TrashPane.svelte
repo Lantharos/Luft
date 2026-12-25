@@ -27,7 +27,13 @@
 	}
 </script>
 
-{#if items.length > 0 || locationOptions.length > 1}
+{#if items.length === 0}
+	{#if manager.loading.skeleton}
+		<LoadingRows />
+	{:else if !manager.loading.active}
+		<EmptyState icon={Trash} title={t('rover-trash-empty')} />
+	{/if}
+{:else}
 	<div class="trash-bar">
 		{#if locationOptions.length > 1 && shown}
 			<Segmented options={locationOptions} value={shown} label={t('rover-trash-location')} onchange={manager.chooseTrash} />
@@ -38,17 +44,9 @@
 			<button class="button" type="button" disabled={manager.selection.size === 0} onclick={() => manager.actions.restoreTrash([...manager.selection])}>
 				{t('rover-trash-restore')}
 			</button>
-			<button class="button danger" type="button" disabled={items.length === 0} onclick={() => dialogs.emptyTrash(shown)}>{t('rover-empty-trash')}</button>
+			<button class="button danger" type="button" onclick={() => dialogs.emptyTrash(shown)}>{t('rover-empty-trash')}</button>
 		</div>
 	</div>
-{/if}
-{#if items.length === 0}
-	{#if manager.loading.skeleton}
-		<LoadingRows />
-	{:else if !manager.loading.active}
-		<EmptyState icon={Trash} title={t('rover-trash-empty')} />
-	{/if}
-{:else}
 	<VirtualScroller class="entry-scroller" {items} key={(item) => item.id} layout={LAYOUT} role="listbox" aria-label={t('rover-place-trash')}>
 
 		{#snippet children(item)}

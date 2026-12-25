@@ -32,7 +32,7 @@ Swap files are only made when the filesystem holding `/var` sits on dm-crypt: th
 
 Encrypting swap files on such a drive with a key made at each start, through a loop device and dm-crypt, was tried and froze the computer under memory pressure: writing out a swap page then needs the loop device's worker and the filesystem below it to allocate memory, which is exactly what is running out. Mapping the file's blocks on the partition directly avoids that, but btrfs can move those blocks when it balances or shrinks, which Disks does when it resizes Luft, and nothing would stop it from overwriting other files then.
 
-The policy in `luft-swap.cil` labels `/var/swap` and its files `swapfile_t`. A new btrfs subvolume starts out unlabelled, so `luft-swap prepare` runs `restorecon` on the folder at every start, and the files made in it inherit its label.
+The policy in `luft-swap.cil` labels `/var/swap` and its files `swapfile_t`. A new btrfs subvolume starts out unlabelled, so `luft-swap prepare` runs `restorecon` on the folder at every start, and the files made in it inherit its label. The policy also lets systemd open `vm.swappiness` and `vm.page-cluster` to the service's sandbox, which sets them for swap files once zram is off.
 
 ## The app in front
 

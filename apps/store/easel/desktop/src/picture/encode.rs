@@ -1,5 +1,6 @@
 use glycin::{Creator, MemoryFormat, MimeType};
 use jpeg_encoder::{ColorType, Encoder as JpegEncoder};
+use luft_i18n::t;
 use png::{BitDepth, ColorType as PngColor, Compression, Encoder as PngEncoder, Info};
 use rayon::prelude::*;
 use serde::Deserialize;
@@ -8,6 +9,7 @@ use specta::Type;
 use super::metadata::{self, Details};
 use super::{loaders_sandbox, on_glycin};
 use crate::files::failed;
+use crate::l10n::L10N;
 
 const XMP_IN_JPEG: &[u8] = b"http://ns.adobe.com/xap/1.0/\0";
 const XMP_IN_PNG: &str = "XML:com.adobe.xmp";
@@ -72,6 +74,14 @@ pub fn encode(
     quality: u8,
     details: Details,
 ) -> Result<Vec<u8>, String> {
+    let longest = match format {
+        Format::Webp => 16383,
+        Format::Jpeg => u32::from(u16::MAX),
+        Format::Png | Format::Avif => u32::MAX,
+    };
+    if width.max(height) > longest {
+        return Err(t!(L10N, "easel-error-export-too-large", size = longest));
+    }
     match format {
         Format::Png => png(width, height, &rgba, details),
         Format::Jpeg => {

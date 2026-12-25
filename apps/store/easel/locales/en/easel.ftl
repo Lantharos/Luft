@@ -13,6 +13,7 @@ easel-open-failed = This couldn't be opened: { $reason }
 easel-save-failed = This couldn't be saved: { $reason }
 # $size is the largest width or height in pixels
 easel-error-too-large = Pictures up to { $size } pixels on each side can be opened
+easel-error-export-too-large = This format holds up to { $size } pixels on each side
 
 ## Shared buttons
 

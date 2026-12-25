@@ -7,6 +7,7 @@ import { finishing } from './jobs';
 export const FORMATS: Format[] = ['png', 'jpeg', 'webp', 'avif'];
 export const EXTENSIONS: Record<Format, string> = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif' };
 export const LOSSY = new Set<Format>(['jpeg', 'webp', 'avif']);
+export const LONGEST_SIDES: Partial<Record<string, number>> = { jpeg: 65535, webp: 16383 };
 
 export function formatOf(path: string): Format | null {
 	const extension = path.split('.').pop()!.toLowerCase();

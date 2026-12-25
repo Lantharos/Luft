@@ -3,7 +3,7 @@
 	import { t } from '@luft/i18n';
 	import { Dialog, errorText, Segmented, Slider } from '@luft/ui';
 	import type { Format } from '#lib/bindings.js';
-	import { LOSSY, type ExportChoice } from '#lib/files/export.js';
+	import { LONGEST_SIDES, LOSSY, type ExportChoice } from '#lib/files/export.js';
 
 	interface Props {
 		size: (area: string) => { width: number; height: number };
@@ -27,13 +27,15 @@
 	let { width, height } = $derived(size(area));
 	let raster = $derived(format !== 'svg' && format !== 'pdf');
 	let lossy = $derived(raster && LOSSY.has(format as Format));
+	let most = $derived(Math.min(vector ? 4 : 1, (LONGEST_SIDES[format] ?? Infinity) / Math.max(width, height)));
+	let fitted = $derived(Math.min(scale, most));
 	let formats = $derived([...(['png', 'jpeg', 'webp', 'avif'] as const).map((value) => ({ value, label: NAMES[value] })), ...(vector ? (['svg', 'pdf'] as const).map((value) => ({ value, label: value.toUpperCase() })) : [])]);
 
 	async function start() {
 		busy = true;
 		error = '';
 		try {
-			if (await run({ format, quality, scale, area })) onclose();
+			if (await run({ format, quality, scale: fitted, area })) onclose();
 		} catch (reason) {
 			error = errorText(reason);
 		}
@@ -49,8 +51,8 @@
 		<Segmented label={t('easel-export-format')} value={format} options={formats} onchange={(value) => (format = value)} />
 		{#if raster}
 			<div class="flex flex-col gap-2">
-				<div class="flex justify-between text-[13px]"><span>{t('easel-export-size')}</span><span class="text-(--text-muted) tabular-nums">{Math.max(1, Math.round(width * scale))} × {Math.max(1, Math.round(height * scale))}</span></div>
-				<Slider label={t('easel-export-size')} value={scale} min={0.1} max={vector ? 4 : 1} step={0.05} onchange={(value) => (scale = value)} oninput={(value) => (scale = value)} />
+				<div class="flex justify-between text-[13px]"><span>{t('easel-export-size')}</span><span class="text-(--text-muted) tabular-nums">{Math.max(1, Math.round(width * fitted))} × {Math.max(1, Math.round(height * fitted))}</span></div>
+				<Slider label={t('easel-export-size')} value={fitted} min={Math.min(0.1, most)} max={most} step={0.05} onchange={(value) => (scale = value)} oninput={(value) => (scale = value)} />
 			</div>
 		{/if}
 		{#if lossy}

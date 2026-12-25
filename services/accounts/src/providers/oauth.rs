@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::fmt;
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::time::Duration;
 
@@ -216,7 +217,23 @@ fn redeem(app: &App, code: &str, verifier: &str) -> Result<Tokens> {
     )
 }
 
-fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse> {
+/// Why a service gave no token.
+#[derive(Debug)]
+pub enum Denied {
+    Unreachable(String),
+    Refused(String),
+}
+
+impl fmt::Display for Denied {
+    fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+        let (Denied::Unreachable(words) | Denied::Refused(words)) = self;
+        formatter.write_str(words)
+    }
+}
+
+impl std::error::Error for Denied {}
+
+fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse, Denied> {
     let mut form = form.to_vec();
     form.push(("client_id", app.client_id));
     form.extend(app.client_secret.map(|secret| ("client_secret", secret)));
@@ -226,22 +243,26 @@ fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse> {
         .http_status_as_error(false)
         .build()
         .send_form(form)
-        .map_err(|error| anyhow!("Signing in failed: {error}"))?;
+        .map_err(|error| Denied::Unreachable(format!("Signing in failed: {error}")))?;
     if !answer.status().is_success() {
         let refusal: Refusal = answer.body_mut().read_json().unwrap_or_default();
         let reason = refusal
             .error_description
             .or(refusal.error)
             .unwrap_or_else(|| answer.status().to_string());
-        bail!(
+        let words = format!(
             "Signing in didn't finish: {}",
             reason.lines().next().unwrap_or_default()
         );
+        return Err(if answer.status().is_client_error() {
+            Denied::Refused(words)
+        } else {
+            Denied::Unreachable(words)
+        });
     }
-    answer
-        .body_mut()
-        .read_json()
-        .context("The sign-in answer couldn't be read")
+    answer.body_mut().read_json().map_err(|error| {
+        Denied::Unreachable(format!("The sign-in answer couldn't be read: {error}"))
+    })
 }
 
 #[derive(Deserialize)]
@@ -305,7 +326,7 @@ mod tests {
     use std::thread::{self, JoinHandle};
 
     use super::super::apps::{DROPBOX, ONEDRIVE, REDIRECT};
-    use super::{App, authorization, redeem, redirect_outcome};
+    use super::{App, Denied, authorization, redeem, redirect_outcome, refresh};
 
     const VERIFIER: &str = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
     const CHALLENGE: &str = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
@@ -419,6 +440,30 @@ mod tests {
         assert_eq!(rclone["access_token"], "fake-access");
         assert_eq!(rclone["refresh_token"], "fake-refresh");
         assert!(rclone["expiry"].as_str().unwrap().ends_with('Z'));
+    }
+
+    #[test]
+    fn a_refused_sign_in_is_told_apart_from_a_service_that_cannot_answer() {
+        let answering = |status: &'static str| {
+            let server = TcpListener::bind("127.0.0.1:0").unwrap();
+            let address = format!("http://{}/token", server.local_addr().unwrap());
+            thread::spawn(move || {
+                let (mut stream, _) = server.accept().unwrap();
+                let mut asked = [0; 4096];
+                let _ = stream.read(&mut asked).unwrap();
+                write!(stream, "HTTP/1.1 {status}\r\nContent-Length: 0\r\n\r\n").unwrap();
+            });
+            let app = pointed_at(&ONEDRIVE, Box::leak(address.into_boxed_str()));
+            refresh(&app, r#"{"refresh_token":"old"}"#, None)
+                .unwrap_err()
+                .downcast::<Denied>()
+                .unwrap()
+        };
+        assert!(matches!(answering("400 Bad Request"), Denied::Refused(_)));
+        assert!(matches!(
+            answering("503 Service Unavailable"),
+            Denied::Unreachable(_)
+        ));
     }
 
     #[test]

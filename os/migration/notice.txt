@@ -1,0 +1,3 @@
+After this update, signing in starts an upgrade that gives every account its own encryption. It can take several hours and can't be undone.
+Have your drive's recovery key at hand. Settings shows it under Privacy and security, and can replace an older one with 12 words.
+Back up your files, free up space, and keep the computer plugged in and online until it's done.

@@ -7,7 +7,7 @@ use anyhow::Result;
 use luft_disks::systems;
 
 use crate::install::configure::deployment::Deployment;
-use crate::install::configure::{handoff, keyring, setup_account};
+use crate::install::configure::{account, handoff, keyring, setup_account};
 use crate::phase::{self, Phase};
 use crate::system::{greetd, wait};
 
@@ -32,6 +32,11 @@ pub fn expire(state_dir: &Path) -> Result<()> {
     let initial_session = Path::new("/var").join(greetd::INITIAL_SESSION);
     if greetd::signs_in(&initial_session).as_deref() == Some(setup_account::NAME) {
         handoff::sign_in(&Deployment::running(), &user)?;
+    }
+    if account::ids(Path::new("/etc"), setup_account::NAME).is_ok()
+        && let Err(error) = setup_account::remove()
+    {
+        eprintln!("The setup account wasn't removed: {error:#}");
     }
     window::count_boot(state_dir)?;
     if window::is_open(state_dir) {

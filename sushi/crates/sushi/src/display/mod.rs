@@ -80,8 +80,10 @@ fn plan(card: &Card, hints: &ModeHints) -> io::Result<Vec<Planned>> {
     let identities: Vec<String> = connected.iter().map(|info| card.identity(info)).collect();
     let set = modes::monitor_set(&identities);
     let mut plan: Vec<Planned> = Vec::new();
+    let mut lit = connected.len();
     for (info, identity) in connected.iter().zip(&identities) {
-        if hints.is_off(&set, identity) {
+        if lit > 1 && hints.is_off(&set, identity) {
+            lit -= 1;
             continue;
         }
         let taken: Vec<crtc::Handle> = plan.iter().map(|planned| planned.crtc).collect();

@@ -52,7 +52,7 @@ fn parse(line: &str) -> Option<Saved> {
         refresh,
         _transform,
         enabled,
-        _,
+        ..,
     ] = fields[..]
     else {
         return None;

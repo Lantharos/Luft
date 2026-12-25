@@ -4,11 +4,21 @@ use sushi::system;
 
 use crate::screen::Fader;
 
+const TELLING: f32 = 30.0;
+
+/// Where a long step began, to tell how much longer it takes.
+struct Pace {
+    since: f32,
+    from: u8,
+}
+
 pub struct Activity {
     mode: Mode,
     destination: String,
     title: Option<String>,
     progress: Option<u8>,
+    pace: Option<Pace>,
+    left: Option<String>,
     bar: Fader,
     alpha: Fader,
 }
@@ -28,6 +38,17 @@ fn title(mode: Mode, destination: &str) -> Option<String> {
     }
 }
 
+fn left(seconds: f32) -> String {
+    let minutes = (seconds / 60.0).round() as u32;
+    let time = match minutes {
+        0 | 1 => "a minute".to_owned(),
+        2..50 => format!("{minutes} minutes"),
+        50..90 => "an hour".to_owned(),
+        _ => format!("{} hours", (minutes + 30) / 60),
+    };
+    format!("About {time} left in this step")
+}
+
 impl Activity {
     pub fn new() -> Self {
         Self {
@@ -35,6 +56,8 @@ impl Activity {
             destination: String::new(),
             title: None,
             progress: None,
+            pace: None,
+            left: None,
             bar: Fader::at(0.0),
             alpha: Fader::at(0.0),
         }
@@ -60,7 +83,23 @@ impl Activity {
         self.set_mode(Mode::Moving, now);
     }
 
+    fn estimate(&mut self, percent: u8, now: f32) -> Option<String> {
+        if self.progress.is_none_or(|shown| shown > percent) {
+            self.pace = None;
+        }
+        let pace = self.pace.get_or_insert(Pace {
+            since: now,
+            from: percent,
+        });
+        let (taken, done) = (now - pace.since, percent - pace.from);
+        (done > 0 && taken >= TELLING)
+            .then(|| left(taken / f32::from(done) * f32::from(100 - percent)))
+    }
+
     pub fn set_progress(&mut self, percent: Option<u8>, now: f32) {
+        self.left = percent
+            .filter(|_| matches!(self.mode, Mode::Upgrade | Mode::Moving))
+            .and_then(|percent| self.estimate(percent, now));
         self.progress = percent;
         match percent {
             Some(value) => self.bar.fade_to(f32::from(value) / 100.0, now),
@@ -99,8 +138,38 @@ impl Activity {
                 None => Progress::Waiting(now),
             },
             note,
-            detail: None,
+            detail: self.left.clone(),
         };
         Some((status, alpha))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_long_step_says_how_much_longer_it_takes() {
+        let mut activity = Activity::new();
+        activity.set_mode(Mode::Upgrade, 0.0);
+        let mut left = |percent, now| {
+            activity.set_progress(Some(percent), now);
+            activity.left.clone()
+        };
+        assert_eq!(left(0, 0.0), None);
+        assert_eq!(left(1, 10.0), None);
+        assert_eq!(
+            left(10, 600.0).as_deref(),
+            Some("About 2 hours left in this step")
+        );
+        assert_eq!(
+            left(50, 600.0).as_deref(),
+            Some("About 10 minutes left in this step")
+        );
+        assert_eq!(left(0, 700.0), None);
+        assert_eq!(
+            left(20, 760.0).as_deref(),
+            Some("About 4 minutes left in this step")
+        );
     }
 }

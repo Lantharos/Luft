@@ -1,5 +1,5 @@
 import { appearance, droppedPaths } from '@luft/ui';
-import { t } from '@luft/i18n';
+import { i18n, t } from '@luft/i18n';
 import { commands, events } from '#lib/bindings.js';
 import type { Board, Hotkey, Library, Meters, Mix, Settings, Sound, Status } from '#lib/bindings.js';
 import { toast } from './toast.svelte';
@@ -39,10 +39,15 @@ class AppStore {
 		this.triggers = state.triggers;
 		this.hotkeysAvailable = state.hotkeysAvailable;
 		this.soundsFolder = state.soundsFolder;
-		if (state.unreadLibrary) toast.show(t('library-unread'), { failed: true, duration: null, detail: { title: t('library-unread'), text: t('library-unread-body', { path: state.unreadLibrary }) } });
 		events.soundboardStatus((status) => (this.status = status));
 		events.soundboardTriggers((triggers) => (this.triggers = triggers));
 		events.soundboardMeters((meters) => (this.meters = meters));
+		if (state.unreadLibrary) await this.#tellUnread(state.unreadLibrary);
+	}
+
+	async #tellUnread(path: string) {
+		await i18n.ready;
+		toast.show(t('library-unread'), { failed: true, duration: null, detail: { title: t('library-unread'), text: t('library-unread-body', { path }) } });
 	}
 
 	keysOf(sound: Sound) {

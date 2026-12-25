@@ -216,12 +216,12 @@ impl Installer {
     ) -> Result<String, Error> {
         self.authorize(connection, &header, INSTALL).await?;
         let _activity = self.idle.hold();
-        let smallest = self.config.smallest_system;
+        let config = self.config.clone();
         let handoff = self.meet.clone();
         let scratch = self.options.target.with_extension("moving-box");
         Self::blocking(move || {
             let survey =
-                survey::take(smallest, handoff.as_ref(), &scratch).map_err(anyhow::Error::msg)?;
+                survey::take(&config, handoff.as_ref(), &scratch).map_err(anyhow::Error::msg)?;
             Ok(serde_json::to_string(&survey.found)?)
         })
         .await
@@ -255,12 +255,12 @@ impl Installer {
             (true, _) => Some(Protection::Temporary),
             (false, encryption) => encryption.map(Protection::Owner),
         };
-        let smallest = self.config.smallest_system;
+        let config = self.config.clone();
         let handoff = self.meet.clone();
         let scratch = self.options.target.with_extension("moving-box");
         let (destination, windows) = Self::blocking(move || {
             let survey =
-                survey::take(smallest, handoff.as_ref(), &scratch).map_err(anyhow::Error::msg)?;
+                survey::take(&config, handoff.as_ref(), &scratch).map_err(anyhow::Error::msg)?;
             let destination = plan::resolve(&survey, &request.target)?;
             let windows = match destination {
                 Destination::Partitions(_) => {

@@ -46,6 +46,12 @@ impl Config {
         toml::from_str(&text).with_context(|| format!("Couldn't parse {}", path.display()))
     }
 
+    /// What a partition needs to hold the largest image and the version that later replaces it.
+    pub fn smallest_root(&self) -> u64 {
+        let sizes = self.images.values().map(|source| source.size);
+        2 * sizes.max().unwrap_or_default()
+    }
+
     fn chosen(&self, wanted: &str) -> Option<(&str, &Source)> {
         if let Some((name, source)) = self.images.get_key_value(wanted) {
             return Some((name, source));

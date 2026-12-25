@@ -15,9 +15,10 @@ use super::drive::layout::Role;
 use super::drive::target::Mounted;
 use crate::L10N;
 use crate::survey::linux::old::{self, OldSystem};
-use crate::survey::linux::{Part, Plan};
+use crate::survey::linux::{LUFT_SUBVOLUME, Part, Plan};
 use crate::system::command::Tool;
 use crate::system::mount::{self, Mounted as Opened};
+use crate::system::size_of;
 
 const OLD_SYSTEM: &str = "old-system";
 const LIVE_HOST: &str = "/run/luft/host";
@@ -90,7 +91,7 @@ pub fn prepare(
         disks::mark_root(&plan.root)?;
         let mounted = Mounted::open(
             &plan.root.device,
-            &format!("subvol={}", disks::LUFT_SUBVOLUME),
+            &format!("subvol={}", LUFT_SUBVOLUME),
             target,
             &plan.root.uuid,
             esp,
@@ -140,16 +141,6 @@ pub fn prepare(
             old_name: None,
         },
     ))
-}
-
-fn size_of(path: &Path) -> u64 {
-    Tool::new("du")
-        .args(["--summarize", "--one-file-system", "--bytes"])
-        .arg(path)
-        .output()
-        .ok()
-        .and_then(|text| text.split_whitespace().next()?.parse().ok())
-        .unwrap_or(0)
 }
 
 impl Kept {

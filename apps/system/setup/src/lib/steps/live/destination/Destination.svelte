@@ -151,7 +151,7 @@
 				<Choice
 					icon={ArrowRightLeft}
 					title={t('setup-destination-replace-choice', { system: system.name })}
-					description={system.blocked ? whyNotReplaced(system) : t('setup-destination-replace-choice-description')}
+					description={system.blocked ? whyNotReplaced(system, survey.smallestRoot) : t('setup-destination-replace-choice-description')}
 					disabled={!!system.blocked}
 					onclick={() => {
 						replacing = system.id;

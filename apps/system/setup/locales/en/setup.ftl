@@ -294,6 +294,10 @@ setup-replace-blocked-single = Your files share one partition with the system, s
 setup-replace-blocked-layout = Its drive is laid out in a way Luft can’t replace yet.
 setup-replace-blocked-startup = Its EFI system partition is too small for Luft, and there’s no /boot partition to use instead.
 setup-replace-blocked-no-account = It has no account to bring over.
+# $size is how much space to free, like "12 GB"
+setup-replace-blocked-full = Its drive is too full for Luft. Free up about { $size } in it, then start Luft again.
+# $size is how much space is needed, like "12 GB"
+setup-replace-blocked-too-small = Its system partition is too small. Luft needs at least { $size }.
 setup-replace-blocked-running = Luft is starting from it right now. Start Luft from a USB stick to replace it.
 setup-replace-blocked-read-only = Its drive is read-only.
 

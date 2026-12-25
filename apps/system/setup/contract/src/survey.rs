@@ -10,6 +10,8 @@ pub struct Survey {
     pub drives: Vec<Drive>,
     pub hints: Hints,
     pub smallest_system: u64,
+    /// What replacing a Linux system needs, in bytes, to hold Luft and the version after it.
+    pub smallest_root: u64,
     pub meet: Option<MeetSurvey>,
     pub systems: Vec<LinuxSystem>,
 }
@@ -97,6 +99,10 @@ pub enum SystemBlock {
     ReadOnly,
     Startup,
     NoAccount,
+    /// Too little is free beside the system, which stays.
+    Full,
+    /// The system's partition, which Luft takes, is too small.
+    TooSmall,
     Running,
 }
 
@@ -122,6 +128,8 @@ pub struct LinuxSystem {
     pub name: String,
     pub drive: String,
     pub layout: Layout,
+    /// How much space Luft gets by replacing it.
+    pub room: u64,
     pub blocked: Option<SystemBlock>,
     pub owner: Option<Owner>,
     pub accounts: usize,

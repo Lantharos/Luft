@@ -17,6 +17,9 @@ use old::OldSystem;
 pub use volumes::Part;
 
 use crate::system::mount::{self, Mounted};
+use crate::system::{free_space, size_of};
+
+pub const LUFT_SUBVOLUME: &str = "luft";
 
 const READABLE: [&str; 3] = ["btrfs", "ext4", "xfs"];
 const SMALLEST_SHARED_ESP: u64 = 1 << 30;
@@ -48,6 +51,7 @@ struct Found<'a> {
     root: &'a Part,
     subvolume: Option<String>,
     old: OldSystem,
+    room: u64,
 }
 
 fn home(found: &Found, parts: &[Part]) -> Result<(Layout, Option<Home>), Layout> {
@@ -120,7 +124,22 @@ fn running_from(part: &Part) -> bool {
         .any(|point| LIVE_MEDIUM.iter().any(|medium| point.starts_with(medium)))
 }
 
-fn describe(found: Found, parts: &[Part]) -> (LinuxSystem, Option<Plan>) {
+/// The space Luft gets in place of the system in `subvolume`: what's free beside it with what an
+/// unfinished install left there, or without a subvolume the whole partition.
+fn room(root: &Part, subvolume: Option<&str>, top: &Path) -> u64 {
+    if subvolume.is_none() {
+        return root.size;
+    }
+    let leftover = top.join(LUFT_SUBVOLUME);
+    let given_back = if leftover.exists() {
+        size_of(&leftover)
+    } else {
+        0
+    };
+    free_space(top).unwrap_or(0) + given_back
+}
+
+fn describe(found: Found, parts: &[Part], smallest_root: u64) -> (LinuxSystem, Option<Plan>) {
     let old = &found.old;
     let (layout, home) = match home(&found, parts) {
         Ok(found) => found,
@@ -143,6 +162,12 @@ fn describe(found: Found, parts: &[Part]) -> (LinuxSystem, Option<Plan>) {
         Some(SystemBlock::Startup)
     } else if owner.is_none() {
         Some(SystemBlock::NoAccount)
+    } else if found.room < smallest_root {
+        Some(if found.subvolume.is_some() {
+            SystemBlock::Full
+        } else {
+            SystemBlock::TooSmall
+        })
     } else if layout == Layout::SeparateHome && running_from(found.root) {
         Some(SystemBlock::Running)
     } else {
@@ -168,6 +193,7 @@ fn describe(found: Found, parts: &[Part]) -> (LinuxSystem, Option<Plan>) {
         name: old.release.name.clone(),
         drive: found.drive.block.clone(),
         layout,
+        room: found.room,
         blocked,
         accounts: old.accounts.len(),
         owner,
@@ -230,6 +256,7 @@ fn systems_on(
     drive: &snapshot::Drive,
     root: &Part,
     parts: &[Part],
+    smallest_root: u64,
     scratch: &Path,
 ) -> Vec<(LinuxSystem, Option<Plan>)> {
     let opened = match Looking::open(root, scratch) {
@@ -258,16 +285,22 @@ fn systems_on(
                 Found {
                     drive,
                     root,
+                    room: room(root, subvolume.as_deref(), opened.path()),
                     subvolume,
                     old,
                 },
                 parts,
+                smallest_root,
             )
         })
         .collect()
 }
 
-pub fn find(drives: &[snapshot::Drive], scratch: &Path) -> Vec<(LinuxSystem, Option<Plan>)> {
+pub fn find(
+    drives: &[snapshot::Drive],
+    smallest_root: u64,
+    scratch: &Path,
+) -> Vec<(LinuxSystem, Option<Plan>)> {
     let parts = volumes::parts(drives);
     drives
         .iter()
@@ -277,7 +310,7 @@ pub fn find(drives: &[snapshot::Drive], scratch: &Path) -> Vec<(LinuxSystem, Opt
                 .filter(|part| {
                     part.drive == drive.block && READABLE.contains(&part.fs_type.as_str())
                 })
-                .flat_map(|part| systems_on(drive, part, &parts, scratch))
+                .flat_map(|part| systems_on(drive, part, &parts, smallest_root, scratch))
                 .collect::<Vec<_>>()
         })
         .collect()

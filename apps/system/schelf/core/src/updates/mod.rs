@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 
 use luft_dbus::runtime::block_on;
 use luft_i18n::t;
@@ -11,15 +11,17 @@ use serde::Serialize;
 use specta::Type;
 use tokio::task::{JoinHandle, spawn_blocking};
 
-use crate::l10n::L10N;
+use crate::l10n::{L10N, list_of};
 use crate::library::Source;
 use crate::store;
 use crate::store::listing::Format;
 use crate::store::record;
-use crate::store::updates::StoreUpdate;
+use crate::store::updates::{Checked, StoreUpdate, Unchecked};
 use crate::{host, tools};
 
 mod held;
+
+const NAMED: usize = 3;
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -240,7 +242,7 @@ async fn joined<T>(work: JoinHandle<Result<T, String>>) -> Result<T, String> {
     work.await.unwrap_or_else(|error| Err(error.to_string()))
 }
 
-fn store_tools(updates: Vec<tools::ToolUpdate>) -> Vec<AppUpdate> {
+fn from_tools(updates: Vec<tools::ToolUpdate>) -> Vec<AppUpdate> {
     updates
         .into_iter()
         .map(|update| AppUpdate {
@@ -262,6 +264,38 @@ fn store_tools(updates: Vec<tools::ToolUpdate>) -> Vec<AppUpdate> {
         .collect()
 }
 
+fn failure(source: &str, reason: &str) -> String {
+    t!(
+        L10N,
+        "core-updates-check-failed",
+        source = source,
+        reason = reason
+    )
+}
+
+/// What to say about the apps or tools of `source` that couldn't be checked: which ones, unless
+/// the same thing stood in the way of many.
+fn failures(source: &str, unchecked: Vec<Unchecked>) -> Vec<String> {
+    let mut by_reason: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for Unchecked { name, reason } in unchecked {
+        by_reason.entry(reason).or_default().push(name);
+    }
+    by_reason
+        .into_iter()
+        .map(|(reason, names)| {
+            if names.len() > NAMED {
+                return failure(source, &reason);
+            }
+            t!(
+                L10N,
+                "core-updates-check-failed-named",
+                names = list_of(&names),
+                reason = reason
+            )
+        })
+        .collect()
+}
+
 fn when(
     available: bool,
     find: impl FnOnce() -> Result<Vec<AppUpdate>, String>,
@@ -270,43 +304,52 @@ fn when(
 }
 
 /// Updates for everything installed, from the places this system has.
-pub async fn find() -> (Vec<AppUpdate>, Vec<String>) {
+pub struct Found {
+    pub apps: Vec<AppUpdate>,
+    /// What couldn't be checked, in words.
+    pub failed: Vec<String>,
+    /// Luft's own apps that update when the version of Luft waiting for the
+    /// next restart starts.
+    pub ahead: Vec<String>,
+}
+
+pub async fn find() -> Found {
     let luft = host::luft();
     let flatpaks = spawn_blocking(|| when(host::flatpak(), || flatpak::updates().map(flatpaks)));
     let system = spawn_blocking(move || when(luft, system));
     let appimages = spawn_blocking(appimages);
     let debs = spawn_blocking(move || when(luft, || debian::updates().map(debs)));
-    let store = spawn_blocking(|| store::updates::find().map(from_store));
-    let store_tools = spawn_blocking(|| tools::updates().map(store_tools));
+    let store = spawn_blocking(store::updates::check);
+    let store_tools = spawn_blocking(tools::updates);
     let debs = joined(debs).await;
-    let store = joined(store).await;
-    let store_tools = joined(store_tools).await;
+    let Checked {
+        updates: store,
+        ahead,
+        unchecked,
+    } = store.await.unwrap_or_default();
+    let (tools, unchecked_tools) = store_tools.await.unwrap_or_default();
     let flatpaks = joined(flatpaks).await;
     let system = joined(system).await;
-    let appimages = appimages.await.unwrap_or_default();
-    let failed = [
+    let mut failed: Vec<String> = [
         ("flathub", flatpaks.as_ref().err()),
         ("system", system.as_ref().err()),
         ("ubuntu", debs.as_ref().err()),
-        ("store", store.as_ref().err()),
-        ("store-tools", store_tools.as_ref().err()),
     ]
     .into_iter()
-    .filter_map(|(source, reason)| {
-        Some(t!(
-            L10N,
-            "core-updates-check-failed",
-            source = source,
-            reason = reason?.as_str()
-        ))
-    })
+    .filter_map(|(source, reason)| Some(failure(source, reason?)))
     .collect();
+    failed.extend(failures("store", unchecked));
+    failed.extend(failures("store-tools", unchecked_tools));
     let mut apps: Vec<AppUpdate> = flatpaks.unwrap_or_default();
-    apps.extend(appimages);
+    apps.extend(appimages.await.unwrap_or_default());
     apps.extend(system.unwrap_or_default());
     apps.extend(debs.unwrap_or_default());
-    apps.extend(store.unwrap_or_default());
-    apps.extend(store_tools.unwrap_or_default());
+    apps.extend(from_store(store));
+    apps.extend(from_tools(tools));
     apps.sort_by_cached_key(|update| (update.platform, update.name.to_lowercase()));
-    (apps, failed)
+    Found {
+        apps,
+        failed,
+        ahead: ahead.into_iter().map(|update| update.name).collect(),
+    }
 }

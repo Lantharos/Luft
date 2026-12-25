@@ -13,6 +13,7 @@ use luft_software::task::{Cancel, Task};
 use luft_policy::{Confined, Policy, Shown};
 use schelf_core::operations::Job;
 use schelf_core::store;
+use schelf_core::store::updates::Unchecked;
 
 const SEEDS: &str = "/usr/share/luft/preinstall";
 
@@ -177,14 +178,20 @@ fn install_seed(seed: &Path) -> Result<(), String> {
     ))
 }
 
+fn unchecked(apps: Vec<Unchecked>, failures: &mut Vec<String>) {
+    failures.extend(
+        apps.into_iter()
+            .map(|Unchecked { name, reason }| format!("{name}: {reason}")),
+    );
+}
+
 /// Updates the store apps that have a release this Luft takes. Over a
 /// metered connection only those whose file is on the computer already are.
 fn update_store_apps(failures: &mut Vec<String>, metered: bool) {
-    let found = match store::updates::find() {
-        Ok(found) => found,
-        Err(error) => return failures.push(error),
-    };
-    for update in found
+    let checked = store::updates::check();
+    unchecked(checked.unchecked, failures);
+    for update in checked
+        .updates
         .into_iter()
         .filter(|update| !update.widens && (update.at_hand || !metered))
     {

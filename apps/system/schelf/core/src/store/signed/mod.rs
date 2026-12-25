@@ -3,7 +3,7 @@ mod stamp;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use luft_i18n::t;
 use luft_software::http::{self, missing, offline};
@@ -35,7 +35,16 @@ pub fn refused(error: ureq::Error) -> String {
 }
 const LENGTH: usize = size_of::<u64>();
 
-static KEYS: Mutex<Option<Arc<Keys>>> = Mutex::new(None);
+/// How long keys schelf.store just sent count as its current ones, so
+/// checking many listings asks for them once.
+const KEYS_CURRENT: Duration = Duration::from_secs(60);
+
+struct HeldKeys {
+    keys: Arc<Keys>,
+    asked: Option<Instant>,
+}
+
+static KEYS: Mutex<Option<HeldKeys>> = Mutex::new(None);
 
 /// How long a copy on disk is used without asking schelf.store whether it changed.
 #[derive(Clone, Copy)]
@@ -226,20 +235,37 @@ fn load<T>(
 
 fn keys(age: Age) -> Result<Arc<Keys>, String> {
     let mut slot = KEYS.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let (Some(keys), Age::Within(_)) = (slot.as_ref(), age) {
-        return Ok(keys.clone());
+    if let Some(held) = slot.as_ref()
+        && (matches!(age, Age::Within(_))
+            || held
+                .asked
+                .is_some_and(|asked| asked.elapsed() < KEYS_CURRENT))
+    {
+        return Ok(held.keys.clone());
     }
     let (_, keys) = load(STORE_KEYS, age, Expiry::WhenGiven, None, Keys::read)?;
     let keys = Arc::new(keys);
-    *slot = Some(keys.clone());
+    *slot = Some(HeldKeys {
+        keys: keys.clone(),
+        asked: matches!(age, Age::Current).then(Instant::now),
+    });
     Ok(keys)
+}
+
+/// The keys as schelf.store has them now, for when `refused` ones don't
+/// match a seal.
+fn newer_keys(refused: &Arc<Keys>) -> Result<Arc<Keys>, String> {
+    KEYS.lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .take_if(|held| Arc::ptr_eq(&held.keys, refused));
+    keys(Age::Current)
 }
 
 fn verified(document: &str, age: Age, session: Option<&str>) -> Result<Vec<u8>, String> {
     let (body, ()) = load(document, age, Expiry::Required, session, |body, seal| {
-        keys(age)?
-            .verify(body, seal)
-            .or_else(|_| keys(Age::Current)?.verify(body, seal))
+        let keys = keys(age)?;
+        keys.verify(body, seal)
+            .or_else(|_| newer_keys(&keys)?.verify(body, seal))
     })?;
     Ok(body)
 }

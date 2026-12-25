@@ -5,6 +5,7 @@ pub mod signin;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use luft_i18n::t;
 use luft_store_seal::invited_document;
@@ -204,8 +205,13 @@ pub fn listing(id: &str, age: Age) -> Read {
 }
 
 /// Acts on schelf.store refusing the session for `id`: the invitation was
-/// taken back, or your sign-in ended.
+/// taken back, or your sign-in ended. One refusal at a time, since what's
+/// kept about your invitations changes as a whole.
 fn refused(id: &str, refusal: Refusal) -> Result<(), String> {
+    static ACTING: Mutex<()> = Mutex::new(());
+    let _acting = ACTING
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     match refusal {
         Refusal::TakenBack => lost(id),
         Refusal::SignedOut => ended(),

@@ -8,6 +8,7 @@ pub mod host;
 mod l10n;
 pub mod library;
 pub mod operations;
+mod parallel;
 pub mod store;
 pub mod tools;
 pub mod updates;

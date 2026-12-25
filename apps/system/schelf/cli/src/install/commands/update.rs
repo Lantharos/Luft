@@ -3,7 +3,7 @@ use luft_i18n::t;
 use luft_software::apps::flatpak::Installation;
 use schelf_core::library::Source;
 use schelf_core::operations::{Job, Request};
-use schelf_core::updates::{self, AppUpdate};
+use schelf_core::updates::{self, AppUpdate, Found};
 
 use crate::install::Exit;
 use crate::install::arguments::Arguments;
@@ -207,7 +207,11 @@ fn unknown(names: &[String], updates: &[AppUpdate], only: Option<Origin>) -> Opt
 pub fn run(arguments: &Arguments) -> Exit {
     let line = Line::default();
     line.say(&t!(L10N, "cli-update-checking"));
-    let (mut updates, failed) = block_on(updates::find());
+    let Found {
+        apps: mut updates,
+        failed,
+        ..
+    } = block_on(updates::find());
     line.clear();
     for failure in &failed {
         eprintln!("{failure}");

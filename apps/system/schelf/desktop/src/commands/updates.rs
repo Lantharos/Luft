@@ -5,7 +5,7 @@ use luft_app::{Commands, Empty};
 use sabine::SabineWindow;
 use schelf_core::library::Source;
 use schelf_core::store;
-use schelf_core::updates::{self, AppUpdate};
+use schelf_core::updates::{self, AppUpdate, Found};
 use serde::Serialize;
 use specta::Type;
 
@@ -60,14 +60,11 @@ fn named(mut apps: Vec<AppUpdate>) -> Vec<AppUpdate> {
 }
 
 async fn check(Empty {}: Empty) -> Result<Updates, String> {
-    let (apps, failed) = updates::find().await;
-    let ahead = tokio::task::spawn_blocking(store::updates::ahead)
-        .await
-        .map_err(|error| error.to_string())?
-        .unwrap_or_default()
-        .into_iter()
-        .map(|update| update.name)
-        .collect();
+    let Found {
+        apps,
+        failed,
+        ahead,
+    } = updates::find().await;
     let updating: Vec<String> = apps
         .iter()
         .filter_map(|update| Some(update.store.as_ref()?.id.clone()))

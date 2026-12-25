@@ -17,9 +17,11 @@ use schelf_publish::tools::{self as names, File, Handle, Release, STORE_TOOL, To
 
 use crate::host;
 use crate::l10n::L10N;
+use crate::parallel::at_once;
 use crate::store::install::download::{self, Published};
 use crate::store::revocations::{self, Severity};
 use crate::store::signed::{self, Age};
+use crate::store::updates::Unchecked;
 use crate::store::{DOWNLOADS, device, invited};
 
 pub use record::{InstalledTool, all as installed, get};
@@ -270,25 +272,35 @@ pub struct ToolUpdate {
     pub to: String,
 }
 
-/// The tools with another release for this computer than the one installed.
-pub fn updates() -> Result<Vec<ToolUpdate>, String> {
+fn update(name: &str, installed: &InstalledTool) -> Result<Option<ToolUpdate>, String> {
+    let Some(tool) = find(&installed.address, &installed.channel)? else {
+        return Ok(None);
+    };
+    Ok(tool
+        .offer()
+        .filter(|(release, _)| release.version != installed.version)
+        .map(|(release, _)| ToolUpdate {
+            name: name.to_owned(),
+            address: installed.address.clone(),
+            from: installed.version.clone(),
+            to: release.version.clone(),
+        }))
+}
+
+/// The tools with another release for this computer than the one installed,
+/// and those that couldn't be checked.
+pub fn updates() -> (Vec<ToolUpdate>, Vec<Unchecked>) {
+    let tools: Vec<(String, InstalledTool)> = installed().into_iter().collect();
+    let looked = at_once(&tools, |(name, installed)| update(name, installed));
     let mut found = Vec::new();
-    for (name, installed) in installed() {
-        let Some(tool) = find(&installed.address, &installed.channel)? else {
-            continue;
-        };
-        if let Some((release, _)) = tool.offer()
-            && release.version != installed.version
-        {
-            found.push(ToolUpdate {
-                name,
-                address: installed.address,
-                from: installed.version,
-                to: release.version.clone(),
-            });
+    let mut unchecked = Vec::new();
+    for ((name, _), result) in tools.into_iter().zip(looked) {
+        match result {
+            Ok(update) => found.extend(update),
+            Err(reason) => unchecked.push(Unchecked { name, reason }),
         }
     }
-    Ok(found)
+    (found, unchecked)
 }
 
 /// Downloads the newest release of the installed tool `name`.

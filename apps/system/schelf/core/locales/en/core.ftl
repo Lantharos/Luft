@@ -121,6 +121,8 @@ core-updates-check-failed = { $source ->
     [store] Couldn't check your schelf.store apps. { $reason }
    *[store-tools] Couldn't check your tools from schelf.store. { $reason }
 }
+# $names is one to three apps or tools and $reason why they couldn't be checked
+core-updates-check-failed-named = Couldn't check { $names }. { $reason }
 
 ## Fedora's packages
 

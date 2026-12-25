@@ -160,7 +160,7 @@ pub(super) async fn fork(
 ) -> Result<String, Error> {
     let _held = service.idle.hold();
     let caller = service
-        .allowed(connection, header, &id, Action::Run, "")
+        .allowed(connection, header, &id, Action::Copy, "")
         .await?;
     let origin = match (caller.is_trusted(), service.hub.config(&id)?.origin) {
         (true, _) => Origin::You,

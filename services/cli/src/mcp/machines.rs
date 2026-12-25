@@ -98,7 +98,7 @@ pub const TOOLS: [Tool; 17] = [
     },
     Tool {
         name: "stop_machine",
-        description: "Shuts a machine down, or switches it off at once with force.",
+        description: "Shuts a machine down, or switches it off at once with force, which also drops what a sleeping machine had running.",
         schema: || with(json!({ "force": { "type": "boolean" } }), &[]),
         writes: true,
     },
@@ -304,7 +304,7 @@ async fn run(id: &str, arguments: &Map<String, Json>) -> Outcome<Json> {
     )?;
     stdin.rewind()?;
     let (stdout, stderr) = (tempfile::tempfile()?, tempfile::tempfile()?);
-    let code = reviewed(id, Action::Run, &command.line(), || {
+    let code = reviewed(id, Action::Run, &command.detail(), || {
         client::run(id, &command, stdin.as_fd(), stdout.as_fd(), stderr.as_fd())
     })
     .await?;
@@ -360,7 +360,7 @@ async fn on_machine(name: &str, arguments: &Map<String, Json>) -> Outcome<Reply>
         }
         "snapshot_machine" => {
             let name = optional(arguments, "name").unwrap_or_default();
-            json!({ "snapshot": client::snapshot(id, &name).await.map_err(failure)? })
+            json!({ "snapshot": reviewed(id, Action::Change, "", || client::snapshot(id, &name)).await? })
         }
         "restore_machine" => {
             let wanted = text(arguments, "snapshot")?;
@@ -379,7 +379,7 @@ async fn on_machine(name: &str, arguments: &Map<String, Json>) -> Outcome<Reply>
         }
         "fork_machine" => {
             let name = optional(arguments, "name").unwrap_or_default();
-            let copy = reviewed(id, Action::Run, "", || client::fork(id, &name)).await?;
+            let copy = reviewed(id, Action::Copy, "", || client::fork(id, &name)).await?;
             to_json(&client::machine(&copy).await.map_err(failure)?)?
         }
         "delete_machine" => {
@@ -392,7 +392,7 @@ async fn on_machine(name: &str, arguments: &Map<String, Json>) -> Outcome<Reply>
             let source = std::fs::File::open(from)?;
             let mode =
                 std::os::unix::fs::PermissionsExt::mode(&source.metadata()?.permissions()) & 0o7777;
-            reviewed(id, Action::Run, to, || {
+            reviewed(id, Action::Write, to, || {
                 client::copy_in(id, source.as_fd(), to, mode)
             })
             .await?;
@@ -401,7 +401,7 @@ async fn on_machine(name: &str, arguments: &Map<String, Json>) -> Outcome<Reply>
         "copy_from_machine" => {
             let (from, to) = (text(arguments, "from")?, text(arguments, "to")?);
             let target = std::fs::File::create(to)?;
-            reviewed(id, Action::Run, from, || {
+            reviewed(id, Action::Read, from, || {
                 client::copy_out(id, from, target.as_fd())
             })
             .await?;

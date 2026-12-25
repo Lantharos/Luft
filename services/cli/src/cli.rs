@@ -332,7 +332,7 @@ pub enum MachinesAction {
         #[arg(long)]
         wait_ready: bool,
     },
-    /// Shut a machine down, or switch it off at once with --force
+    /// Shut a machine down, or switch it off at once, even while it sleeps, with --force
     Stop {
         machine: String,
         #[arg(long)]

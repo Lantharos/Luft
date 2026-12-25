@@ -28,7 +28,7 @@ pub(super) async fn run(
     let _held = service.idle.hold();
     let command: Command = parse(&command)?;
     service
-        .allowed(connection, header, &id, Action::Run, &command.line())
+        .allowed(connection, header, &id, Action::Run, &command.detail())
         .await?;
     let run = service.running(&id)?;
     let line = command.line();
@@ -47,7 +47,7 @@ pub(super) async fn copy_in(
 ) -> Result<(), Error> {
     let _held = service.idle.hold();
     service
-        .allowed(connection, header, &id, Action::Run, &path)
+        .allowed(connection, header, &id, Action::Write, &path)
         .await?;
     let run = service.running(&id)?;
     Ok(guest::copy_in(&run, file(source), path, mode).await?)
@@ -63,7 +63,7 @@ pub(super) async fn copy_out(
 ) -> Result<(), Error> {
     let _held = service.idle.hold();
     service
-        .allowed(connection, header, &id, Action::Run, &path)
+        .allowed(connection, header, &id, Action::Read, &path)
         .await?;
     let run = service.running(&id)?;
     Ok(guest::copy_out(&run, path, file(target)).await?)
@@ -102,7 +102,7 @@ pub(super) async fn launch(
 ) -> Result<(), Error> {
     let _held = service.idle.hold();
     service
-        .allowed(connection, header, &id, Action::Run, &app)
+        .allowed(connection, header, &id, Action::Open, &app)
         .await?;
     if service.hub.run(&id)?.is_none() {
         lifecycle::start(&service.hub, &id).await?;

@@ -212,6 +212,11 @@ impl Command {
     pub fn line(&self) -> String {
         self.argv.join(" ")
     }
+
+    /// Everything about the command, for whoever approves it.
+    pub fn detail(&self) -> String {
+        serde_json::to_string(self).expect("commands always serialize")
+    }
 }
 
 /// An app inside a Windows machine, as its Start menu lists it.
@@ -238,8 +243,17 @@ pub enum Button {
 pub enum Action {
     Stop,
     Delete,
+    /// Running a command, with `Command::detail` as what's approved.
     Run,
+    /// Reading the file at a path.
+    Read,
+    /// Writing the file at a path, over one that's there.
+    Write,
+    /// Opening an app.
+    Open,
     Drive,
+    /// Copying the machine into one of the agent's own.
+    Copy,
     Restore,
     Change,
 }
@@ -250,7 +264,11 @@ impl Action {
             Self::Stop => "stop",
             Self::Delete => "delete",
             Self::Run => "run",
+            Self::Read => "read",
+            Self::Write => "write",
+            Self::Open => "open",
             Self::Drive => "drive",
+            Self::Copy => "copy",
             Self::Restore => "restore",
             Self::Change => "change",
         }
@@ -261,7 +279,11 @@ impl Action {
             Self::Stop,
             Self::Delete,
             Self::Run,
+            Self::Read,
+            Self::Write,
+            Self::Open,
             Self::Drive,
+            Self::Copy,
             Self::Restore,
             Self::Change,
         ]

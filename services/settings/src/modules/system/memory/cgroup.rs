@@ -8,11 +8,12 @@ const APP_SLICES: [&str; 3] = ["app.slice", "background.slice", "user.slice"];
 const SESSION: &str = "session.slice";
 const COMPOSITOR: &str = "session.slice/kestrel.service";
 
+#[derive(Clone)]
 pub struct Unit {
     pub name: String,
     pub bytes: u64,
     pub slices: Vec<String>,
-    path: PathBuf,
+    pub(super) path: PathBuf,
 }
 
 impl Unit {
@@ -20,8 +21,12 @@ impl Unit {
         fs::write(self.path.join("cgroup.kill"), "1")
     }
 
-    pub fn biggest_process(&self) -> Option<u32> {
+    pub fn processes(&self) -> Vec<u32> {
         processes(&self.path)
+    }
+
+    pub fn biggest_process(&self) -> Option<u32> {
+        self.processes()
             .into_iter()
             .max_by_key(|&pid| process_memory(pid))
     }

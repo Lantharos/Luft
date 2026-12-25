@@ -9,6 +9,7 @@ const GRANULE: u64 = 256 * MIB;
 const GROW_BELOW: u64 = 2 * GIB;
 const KEEP_AFTER_SHRINKING: u64 = GROW_BELOW + GIB;
 const LEFT_IN_EMPTY: u64 = 256 * MIB;
+const CALM_SHARE: u64 = 4;
 const EMPTY_FOR: Duration = Duration::from_secs(5 * 60);
 const MARGIN_PERCENT: u64 = 10;
 const MARGIN_LEAST: u64 = 4 * GIB;
@@ -100,6 +101,12 @@ impl Reading {
             .then_some(last)
     }
 
+    /// Whether nothing is likely to need swap soon: a file given back while memory is short comes
+    /// straight back, and so does the writing it takes.
+    fn calm(&self) -> bool {
+        self.available >= self.memory / CALM_SHARE
+    }
+
     pub fn check_again(&self) -> Duration {
         if self.free() < WATCH_CLOSELY_BELOW {
             CLOSE_EVERY
@@ -125,7 +132,7 @@ impl Plan {
             return Step::Wait;
         };
         let since = match self.empty {
-            Some((index, since)) if index == extra.index => since,
+            Some((index, since)) if index == extra.index && reading.calm() => since,
             _ => now,
         };
         if reading.drive.crowded() || now.duration_since(since) >= EMPTY_FOR {
@@ -281,6 +288,21 @@ mod tests {
         assert_eq!(plan.next(&busy, start + EMPTY_FOR / 2), Step::Wait);
         assert_eq!(plan.next(&emptied, start + EMPTY_FOR), Step::Wait);
         assert_eq!(plan.next(&emptied, start + 2 * EMPTY_FOR), Step::Remove(1));
+    }
+
+    #[test]
+    fn keeps_an_empty_file_while_memory_is_short() {
+        let mut plan = Plan::default();
+        let start = Instant::now();
+        let calm = reading(16 * GIB, &[(4 * GIB, 0), (4 * GIB, 0)], ROOMY);
+        let short = Reading {
+            available: 2 * GIB,
+            ..calm.clone()
+        };
+        assert_eq!(plan.next(&short, start), Step::Wait);
+        assert_eq!(plan.next(&short, start + EMPTY_FOR), Step::Wait);
+        assert_eq!(plan.next(&calm, start + EMPTY_FOR), Step::Wait);
+        assert_eq!(plan.next(&calm, start + 2 * EMPTY_FOR), Step::Remove(1));
     }
 
     #[test]

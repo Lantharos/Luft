@@ -4,6 +4,7 @@ mod notices;
 mod policy;
 pub mod pressure;
 mod protection;
+mod spared;
 mod windows;
 
 use std::collections::HashMap;
@@ -19,6 +20,7 @@ use notices::{Listing, Notices};
 use policy::{App, Choice};
 use pressure::Trigger;
 use protection::Protection;
+use spared::Spared;
 use windows::{Label, Window};
 
 const BUILDING_STALL: Duration = Duration::from_millis(100);
@@ -138,6 +140,7 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
     board.state().windows = listing.current().await;
     tokio::spawn(async move {
         let budget = protection.budget();
+        let mut spared = Spared::default();
         let mut sampling: Option<Instant> = None;
         let mut pressed_at = Instant::now();
         loop {
@@ -163,7 +166,9 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
                 }
             };
             let assessment = board.assess(&manager, sampled);
-            protection.give(board.protected(&assessment, budget)).await;
+            let protected = board.protected(&assessment, budget);
+            protection.give(protected).await;
+            spared.keep(protected.filter(|_| sampling.is_some()));
             if sampled && sampling.is_some() {
                 warn_ahead(&board, &notices, &assessment, budget);
             }

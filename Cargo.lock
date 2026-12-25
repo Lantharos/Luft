@@ -7214,6 +7214,7 @@ dependencies = [
  "rustix",
  "serde",
  "serde_json",
+ "tempfile",
  "tokio",
  "tzf-rs",
  "wayland-client",

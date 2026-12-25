@@ -127,7 +127,8 @@ async fn offered(account: &str, reach: &Reach) -> Result<Vec<Known>> {
 }
 
 /// Brings one calendar's events up to date from where they come from, again
-/// when one was changed here meanwhile.
+/// when one was changed here meanwhile. What's being written stays as it was
+/// found until it's done.
 async fn calendar(hub: &Hub, id: &str, reach: &Reach) -> Result<()> {
     loop {
         let (origin, cached, changes) = {
@@ -154,6 +155,7 @@ async fn calendar(hub: &Hub, id: &str, reach: &Reach) -> Result<()> {
                 Some(blocking(move || graph.sync(&remote, &cached, from, to)).await?)
             }
         };
+        let _writing = hub.writing.lock().await;
         let mut state = hub.state();
         let Some(calendar) = state.get_mut(id) else {
             return Ok(());

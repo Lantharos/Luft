@@ -127,5 +127,5 @@ pub async fn update(hub: &Arc<Hub>, ask: &Ask<'_>, new: EventDraft) -> Result<St
 pub async fn delete(hub: &Arc<Hub>, ask: &Ask<'_>) -> Result<()> {
     let _writing = hub.writing.lock().await;
     let place = Place::open(hub, ask.id.calendar).await?;
-    place.delete(ask, true).await
+    place.delete(ask, true, None).await
 }

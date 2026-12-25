@@ -1,10 +1,12 @@
 use luft_calendar::types::{Repeat, Scope};
+use serde_json::json;
 
 use super::servers::{Caldav, Outlook};
 use super::{Desk, ONE_MINUTE, at, refusal};
 use crate::bus::Error;
 use crate::model::ids;
 
+const LUNCH: &str = "lunch=";
 const STANDUP: &str = "/ada/work/standup.ics";
 const WEEKLY: &str = "BEGIN:VCALENDAR\r
 VERSION:2.0\r
@@ -171,4 +173,47 @@ async fn a_series_moves_into_outlook_and_back_out() {
     .unwrap();
     assert_eq!(starts(&desk, ids::LOCAL), before);
     assert!(outlook.mailbox().events.is_empty());
+}
+
+#[tokio::test]
+async fn an_event_changed_in_outlook_while_it_moves_away_stays() {
+    let (outlook, server) = (Outlook::start(), Caldav::start());
+    outlook
+        .mailbox()
+        .write(LUNCH, super::outlook::lunch("Room 1"));
+    let accounts = [("ada", (&server).into()), ("grace", (&outlook).into())];
+    let desk = Desk::with(&accounts).await;
+    let home = desk.calendar("/ada/home/");
+    let theirs = outlook.clone();
+    server.shelves().meanwhile = Some(Box::new(move |_| {
+        let changes = json!({"categories": ["Everyone"]});
+        theirs.mailbox().write(LUNCH, changes);
+    }));
+    let moved = desk
+        .save(&desk.events()[0], Scope::All, |new| {
+            new.calendar_id.clone_from(&home)
+        })
+        .await;
+    assert!(matches!(refusal(moved), Error::Changed(_)));
+    assert_eq!(outlook.mailbox().events[LUNCH]["categories"][0], "Everyone");
+    assert!(server.shelves().files.is_empty());
+}
+
+#[tokio::test]
+async fn an_event_with_guests_stays_when_its_series_cannot_go_to_the_new_day() {
+    let server = Caldav::start();
+    let file = with_guest().replace("INTERVAL=2;COUNT=3", "BYMONTH=11;BYDAY=MO");
+    server.shelves().write(STANDUP, &file);
+    server.shelves().moves_files = true;
+    let desk = Desk::with(&[("ada", (&server).into())]).await;
+    let home = desk.calendar("/ada/home/");
+    let refused = desk
+        .save(&desk.event(at("20261102T093000")), Scope::All, |new| {
+            new.calendar_id.clone_from(&home);
+            new.start += 24 * 60 * ONE_MINUTE;
+            new.end += 24 * 60 * ONE_MINUTE;
+        })
+        .await;
+    assert!(matches!(refusal(refused), Error::FixedRepeat(_)));
+    assert_eq!(server.shelves().text(STANDUP), file);
 }

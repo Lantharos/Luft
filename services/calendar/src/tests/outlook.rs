@@ -37,6 +37,16 @@ fn moment(offset: u64, clock: &str) -> Value {
     json!({"dateTime": format!("{}T{clock}:00", day(offset)), "timeZone": ZONE})
 }
 
+pub fn lunch(place: &str) -> Value {
+    json!({
+        "subject": "Lunch",
+        "start": moment(0, "12:00"),
+        "end": moment(0, "13:00"),
+        "isAllDay": false,
+        "location": {"displayName": place},
+    })
+}
+
 /// Six weekly standups on Mondays, the second deleted and the fourth moved to
 /// the afternoon with a text of its own.
 async fn with_series() -> (Outlook, Desk) {

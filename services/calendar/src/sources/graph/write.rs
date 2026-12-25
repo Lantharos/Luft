@@ -58,6 +58,10 @@ fn slot_days(event: &Component, frame: &Frame) -> Vec<NaiveDate> {
 }
 
 impl Copied {
+    pub fn etag(&self) -> Option<String> {
+        self.raw["@odata.etag"].as_str().map(str::to_owned)
+    }
+
     /// The event as a file for a calendar that isn't Microsoft's.
     pub fn file_elsewhere(&self) -> Component {
         let mut file = self.file.clone();

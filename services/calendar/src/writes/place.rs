@@ -136,10 +136,13 @@ impl Place {
     }
 
     /// Deletes what `ask` means, trying again when only something nobody was
-    /// shown changed on the server and `again` allows it.
-    pub async fn delete(&self, ask: &Ask<'_>, again: bool) -> Result<()> {
+    /// shown changed on the server and `again` allows it. In Outlook that's
+    /// also told by the `etag` it had, if that's known.
+    pub async fn delete(&self, ask: &Ask<'_>, again: bool, etag: Option<&str>) -> Result<()> {
         let deleted = match &self.home {
-            Home::Graph { graph, remote } => self.delete_outlook(graph, remote, ask, again).await,
+            Home::Graph { graph, remote } => {
+                self.delete_outlook(graph, remote, ask, again, etag).await
+            }
             _ => self.delete_file(ask, again).await,
         };
         self.explained(deleted).await

@@ -16,6 +16,8 @@ use crate::store::Object;
 struct Taken {
     file: Component,
     copied: Option<Arc<Copied>>,
+    /// The tag it had in Outlook.
+    etag: Option<String>,
 }
 
 fn has_guests(place: &Place, file: &Component) -> bool {
@@ -43,11 +45,15 @@ pub async fn between(from: &Place, to: &Place, ask: &Ask<'_>, new: &EventDraft) 
         }
     }
     let uid = ids::random();
-    let Taken { mut file, copied } = take(from, to, ask, new).await?;
+    let Taken {
+        mut file,
+        copied,
+        etag,
+    } = take(from, to, ask, new).await?;
     ics::adopt(&mut file, &uid);
     let added = to.add(&uid, file, copied).await;
     let added = to.explained(added).await?;
-    if let Err(error) = from.delete(ask, false).await {
+    if let Err(error) = from.delete(ask, false, etag.as_deref()).await {
         match from.still_has(ask).await {
             Ok(false) => {}
             Ok(true) => {
@@ -85,6 +91,7 @@ async fn take(from: &Place, to: &Place, ask: &Ask<'_>, new: &EventDraft) -> Resu
         return Ok(Taken {
             file: found.file,
             copied: None,
+            etag: None,
         });
     };
     let found = from.find_outlook(graph, remote, ask).await?;
@@ -97,15 +104,18 @@ async fn take(from: &Place, to: &Place, ask: &Ask<'_>, new: &EventDraft) -> Resu
     blocking(move || {
         let mut copied = graph.copy(&remote, &found.meant, to_outlook)?;
         found.edit(&mut copied.file, &change, &new)?;
+        let etag = copied.etag();
         Ok(if to_outlook {
             Taken {
                 file: copied.file.clone(),
                 copied: Some(Arc::new(copied)),
+                etag,
             }
         } else {
             Taken {
                 file: copied.file_elsewhere(),
                 copied: None,
+                etag,
             }
         })
     })
@@ -133,7 +143,8 @@ async fn with_guests(
     else {
         return Err(read_only());
     };
-    change(&found.shown, new, false)?;
+    let change = change(&found.shown, new, false)?;
+    files::edit(&mut found.clone(), &change, new)?;
     let (collection, auth, target) = (collection.clone(), auth.clone(), target.clone());
     let object = found.object.clone();
     let href = blocking(move || {

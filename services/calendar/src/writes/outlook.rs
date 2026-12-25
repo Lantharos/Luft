@@ -105,11 +105,14 @@ impl Place {
         remote: &str,
         ask: &Ask<'_>,
         mut again: bool,
+        etag: Option<&str>,
     ) -> Result<()> {
         loop {
             let found = self.find_outlook(graph, remote, ask).await?;
             let (graph, remote, meant) = (graph.clone(), remote.to_owned(), found.meant.clone());
-            let etag = found.etag.filter(|_| !meant.series);
+            let etag = etag
+                .map(str::to_owned)
+                .or(found.etag.filter(|_| !meant.series));
             let removed = blocking(move || graph.remove(&remote, &meant.id, etag.as_deref())).await;
             match removed {
                 Err(error) if again && is_changed(&error) => again = false,

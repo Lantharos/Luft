@@ -56,7 +56,7 @@ Refusals are named `com.lantharos.Calendar1.Error.` and one of these:
 | `Unmovable` | The other calendar can't take the event |
 | `FixedRepeat` | The series repeats in a way that can't move to that day |
 | `Crossing` | Outlook doesn't let an occurrence pass the one before or after it |
-| `Unreadable` | The event has no title, ends before it starts, or gives one occurrence a repeat of its own |
+| `Unreadable` | The event has no title, ends before it starts, gives one occurrence a repeat of its own, or only one is meant of a series whose rule can't be read |
 
 ## How changes are written
 
@@ -66,7 +66,7 @@ Outlook gets only the fields that differ. It forgets the changed and deleted occ
 
 An event moves to another calendar as a copy that's added there first and deleted here second. When the second step fails, the copy is taken back, so an event is never lost. Moving one with guests would call it off for them, so that's only done within a CalDAV account whose server can move files, which Google's can't.
 
-New events are written in this computer's time zone with its definition. A calendar on this computer is on the drive before a change is answered.
+New events are written in this computer's time zone with its definition. A calendar on this computer is on the drive before a change is answered. If its file can't be read, the calendar says so in `problem` and can't be changed, so nothing is written over it.
 
 ## Where calendars come from
 
@@ -79,7 +79,7 @@ New events are written in this computer's time zone with its definition. A calen
 
 Account credentials stay in `luft-accounts`. The calendar service asks it through `com.lantharos.Accounts1.Calendars`, which admits only `/usr/libexec/luft-calendar` and hands the password or a fresh access token over a pipe, never in a message on the bus. Each account chooses what it's used for, files, calendars or both, and an iCloud account needs an app-specific password for calendars, kept in its keyring entry beside the Apple Account sign-in.
 
-Everything fetched is cached in `~/.cache/luft-calendar`, so events show while offline. Accounts are brought up to date every 15 minutes and subscriptions every hour, and both right away when the network comes back, after the computer wakes, and when accounts change. A calendar that couldn't be reached keeps what it had and says why in `problem`. When an event is changed while its calendar is being brought up to date, that calendar is read again.
+Everything fetched is cached in `~/.cache/luft-calendar`, so events show while offline. Accounts are brought up to date every 15 minutes and subscriptions every hour, and both right away when the network comes back, after the computer wakes, and when accounts change. A calendar that couldn't be reached keeps what it had and says why in `problem`. Nothing that was fetched is taken over while an event is being written, and a calendar whose events changed while it was being brought up to date is read again.
 
 ## Time zones and repeats
 

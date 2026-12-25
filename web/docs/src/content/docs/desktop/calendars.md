@@ -67,20 +67,20 @@ Add an event from the notification center, or open one there to change or delete
 | Start and end | The day, and the time unless it's all day |
 | Repeat | Never, or every day, week, month or year |
 | Reminder | None, at the start, or 10 minutes, 1 hour or 1 day before |
-| Calendar | Any calendar on this computer, or one of your accounts you can change |
+| Calendar | Any calendar you can change whose events are shown |
 | Location or meeting link | A place, or a link that gives the event a **Join** button |
 
 Changes show right away and go to the calendar's account at the same time, so you need to be online unless the calendar is on this computer. When someone changed the event somewhere else in the meantime, Luft shows you their version instead of replacing it.
 
 Everything else an event has, such as its guests, description and other reminders, stays as it was. Changing or deleting an event with guests lets them know, the way your calendar's service does.
 
-Pick another calendar to move an event there. Events with guests can only move within their account, and stay where they are on Google and Outlook. Outlook also keeps events with attachments or an online meeting.
+Pick another calendar to move an event there. Events with guests can only move within their account, and stay where they are on Google and Outlook. Outlook also keeps events with attachments or an online meeting, and takes none with attachments or several reminders.
 
 For an event someone else invited you to, you can set the reminder or delete it from your calendar; the rest is up to them. Subscriptions and calendars shared with you to look at can't be changed.
 
 ## Repeating events
 
-When you save or delete an event that repeats, choose whether you mean only this event or all of them. Events you moved or deleted on their own stay that way when you change all of them.
+When you save or delete an event that repeats, choose whether you mean only this event or all of them. Events you moved or deleted on their own stay that way when you change all of them. A new repeat is always for all of them.
 
 An event that repeats in another way, such as every second Tuesday, keeps doing that unless you pick something else.
 

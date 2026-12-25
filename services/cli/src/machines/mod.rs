@@ -15,7 +15,7 @@ use luft_machines::types::{
     Action, Button, Change, Command, Kind, Machine, NewMachine, Origin, State,
 };
 
-pub use calls::{failure, resolve, reviewed};
+pub use calls::{copy_out, failure, resolve, reviewed};
 
 use crate::bus::block_on;
 use crate::cli::{MachineKind, MachinesAction, MouseButton, Switch};
@@ -95,7 +95,9 @@ fn create(new: NewMachine, start: bool, output: Output) -> Outcome {
         let id = client::create(&new).await.map_err(failure)?;
         if start {
             client::start(&id).await.map_err(failure)?;
-            client::wait_ready(&id).await.map_err(failure)?;
+            if new.kind != Some(Kind::Disc) {
+                client::wait_ready(&id).await.map_err(failure)?;
+            }
         }
         let machine = client::machine(&id).await.map_err(failure)?;
         output.show(&machine, || described(&machine))
@@ -123,11 +125,7 @@ fn copy(from: &str, to: &str) -> Outcome {
             }
             (Some((machine, path)), None) => {
                 let id = resolve(&machine).await?;
-                let target = std::fs::File::create(to)?;
-                reviewed(&id, Action::Read, &path, || {
-                    client::copy_out(&id, &path, target.as_fd())
-                })
-                .await
+                copy_out(&id, &path, to).await
             }
             _ => Err(Failure::invalid(
                 "Name the machine on one side, as MACHINE:/path.",

@@ -66,6 +66,14 @@ pub fn used(folder: &Path) -> u64 {
         .sum()
 }
 
+/// Puts what was added to, renamed in and removed from a folder on the disk
+/// now, so it still holds after a power cut.
+pub fn sync(folder: &Path) -> Result<()> {
+    fs::File::open(folder)
+        .and_then(|folder| folder.sync_all())
+        .with_context(|| format!("writing {}", folder.display()))
+}
+
 pub fn remove(path: &Path) -> Result<()> {
     match fs::remove_dir_all(path) {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => {

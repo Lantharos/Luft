@@ -57,12 +57,18 @@
 		{#if stopped}
 			<MenuItem onclick={() => act(() => commands.start({ id }))}>{state === 'asleep' ? t('terrarium-wake') : t('terrarium-start')}</MenuItem>
 		{/if}
+		{#if state === 'asleep'}
+			<MenuItem onclick={() => ask(() => dialogs.open({ kind: 'turn-off', machine }))}>{t('terrarium-turn-off-asleep')}</MenuItem>
+		{/if}
 		{#if live}
 			{#if !accelerated}
 				<MenuItem onclick={() => act(() => commands.sleep({ id }))}>{t('terrarium-sleep')}</MenuItem>
 			{/if}
 			<MenuItem onclick={() => act(() => commands.restart({ id }))}>{t('terrarium-restart')}</MenuItem>
 			<MenuItem onclick={() => act(() => commands.stop({ id, force: false }))}>{t('terrarium-shut-down')}</MenuItem>
+			<MenuItem onclick={() => act(() => commands.stop({ id, force: true }))}>{t('terrarium-turn-off')}</MenuItem>
+		{/if}
+		{#if state === 'stopping'}
 			<MenuItem onclick={() => act(() => commands.stop({ id, force: true }))}>{t('terrarium-turn-off')}</MenuItem>
 		{/if}
 		<MenuSeparator />

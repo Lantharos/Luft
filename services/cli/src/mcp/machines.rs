@@ -2,7 +2,7 @@
 //! agent makes are its own to drive, and touching the person's machines
 //! waits for them to approve it on the screen.
 
-use std::io::{Read, Seek};
+use std::io::{Read, Seek, SeekFrom};
 use std::os::fd::AsFd;
 
 use base64::Engine;
@@ -12,7 +12,9 @@ use serde_json::{Map, Value as Json, json};
 
 use super::tools::{Tool, text, to_json};
 use crate::failure::{Failure, Outcome};
-use crate::machines::{failure, resolve, reviewed};
+use crate::machines::{copy_out, failure, resolve, reviewed};
+
+const OUTPUT_KEPT: u64 = 256 * 1024;
 
 pub enum Reply {
     Json(Json),
@@ -98,7 +100,7 @@ pub const TOOLS: [Tool; 17] = [
     },
     Tool {
         name: "stop_machine",
-        description: "Shuts a machine down, or switches it off at once with force.",
+        description: "Shuts a machine down, or switches it off at once with force, which also drops what a sleeping machine had running.",
         schema: || with(json!({ "force": { "type": "boolean" } }), &[]),
         writes: true,
     },
@@ -278,16 +280,25 @@ async fn create(arguments: &Map<String, Json>, agent: Option<String>) -> Outcome
     let id = client::create(&new).await.map_err(failure)?;
     if flag(arguments, "start").unwrap_or(true) {
         client::start(&id).await.map_err(failure)?;
-        client::wait_ready(&id).await.map_err(failure)?;
+        if kind != Kind::Disc {
+            client::wait_ready(&id).await.map_err(failure)?;
+        }
     }
     to_json(&client::machine(&id).await.map_err(failure)?)
 }
 
+/// The end of what a command wrote, saying how much before it was left out.
 fn read_back(mut file: std::fs::File) -> Outcome<String> {
-    let mut text = String::new();
-    file.rewind()?;
-    file.read_to_string(&mut text)?;
-    Ok(text)
+    let left_out = file.metadata()?.len().saturating_sub(OUTPUT_KEPT);
+    file.seek(SeekFrom::Start(left_out))?;
+    let mut kept = Vec::new();
+    file.read_to_end(&mut kept)?;
+    let text = String::from_utf8_lossy(&kept);
+    Ok(if left_out == 0 {
+        text.into_owned()
+    } else {
+        format!("[{left_out} bytes left out]\n{text}")
+    })
 }
 
 async fn run(id: &str, arguments: &Map<String, Json>) -> Outcome<Json> {
@@ -304,7 +315,7 @@ async fn run(id: &str, arguments: &Map<String, Json>) -> Outcome<Json> {
     )?;
     stdin.rewind()?;
     let (stdout, stderr) = (tempfile::tempfile()?, tempfile::tempfile()?);
-    let code = reviewed(id, Action::Run, &command.line(), || {
+    let code = reviewed(id, Action::Run, &command.detail(), || {
         client::run(id, &command, stdin.as_fd(), stdout.as_fd(), stderr.as_fd())
     })
     .await?;
@@ -360,7 +371,7 @@ async fn on_machine(name: &str, arguments: &Map<String, Json>) -> Outcome<Reply>
         }
         "snapshot_machine" => {
             let name = optional(arguments, "name").unwrap_or_default();
-            json!({ "snapshot": client::snapshot(id, &name).await.map_err(failure)? })
+            json!({ "snapshot": reviewed(id, Action::Change, "", || client::snapshot(id, &name)).await? })
         }
         "restore_machine" => {
             let wanted = text(arguments, "snapshot")?;
@@ -379,7 +390,7 @@ async fn on_machine(name: &str, arguments: &Map<String, Json>) -> Outcome<Reply>
         }
         "fork_machine" => {
             let name = optional(arguments, "name").unwrap_or_default();
-            let copy = reviewed(id, Action::Run, "", || client::fork(id, &name)).await?;
+            let copy = reviewed(id, Action::Copy, "", || client::fork(id, &name)).await?;
             to_json(&client::machine(&copy).await.map_err(failure)?)?
         }
         "delete_machine" => {
@@ -392,7 +403,7 @@ async fn on_machine(name: &str, arguments: &Map<String, Json>) -> Outcome<Reply>
             let source = std::fs::File::open(from)?;
             let mode =
                 std::os::unix::fs::PermissionsExt::mode(&source.metadata()?.permissions()) & 0o7777;
-            reviewed(id, Action::Run, to, || {
+            reviewed(id, Action::Write, to, || {
                 client::copy_in(id, source.as_fd(), to, mode)
             })
             .await?;
@@ -400,11 +411,7 @@ async fn on_machine(name: &str, arguments: &Map<String, Json>) -> Outcome<Reply>
         }
         "copy_from_machine" => {
             let (from, to) = (text(arguments, "from")?, text(arguments, "to")?);
-            let target = std::fs::File::create(to)?;
-            reviewed(id, Action::Run, from, || {
-                client::copy_out(id, from, target.as_fd())
-            })
-            .await?;
+            copy_out(id, from, to).await?;
             json!({ "copied": to })
         }
         "machine_screenshot" => {

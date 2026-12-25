@@ -5,6 +5,8 @@ export type Dialog =
 	| { kind: 'rename'; machine: Machine }
 	| { kind: 'fork'; machine: Machine }
 	| { kind: 'settings'; machine: Machine }
+	| { kind: 'snapshots'; id: string }
+	| { kind: 'turn-off'; machine: Machine }
 	| { kind: 'delete'; machine: Machine }
 	| { kind: 'restore'; machine: Machine; snapshot: Snapshot }
 	| { kind: 'delete-snapshot'; machine: Machine; snapshot: Snapshot };

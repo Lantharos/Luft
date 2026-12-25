@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 
 use super::download::{self, Progress};
+use crate::hub::Hub;
 
 const ARCHIVE: &str = "virtio-win-08032022.zip";
 const SHA256: &str = "3a642436f9e90e55c8dcd77273e08c463eb279b6dcd6e11ccab05da1282f58a5";
@@ -22,9 +23,9 @@ fn url() -> String {
     )
 }
 
-pub async fn fetch(cache: &Path, progress: Progress, part: usize) -> Result<PathBuf> {
-    let archive = cache.join(ARCHIVE);
-    download::fetch(url(), &archive, Some(SHA256), progress, part).await?;
+pub async fn fetch(hub: &Hub, progress: Progress, part: usize) -> Result<PathBuf> {
+    let archive = hub.paths.cache().join(ARCHIVE);
+    download::fetch(hub, url(), &archive, Some(SHA256), progress, part).await?;
     Ok(archive)
 }
 

@@ -5,9 +5,10 @@
 use std::path::{Path, PathBuf};
 
 use luft_machines::guest::{READY_PORT, TOKEN};
-use luft_machines::types::{Graphics, Kind, Memory as Limit};
+use luft_machines::types::{Graphics, Kind};
 use serde_json::json;
 
+use super::setup::{Keep, Setup};
 use crate::config::Config;
 use crate::host::{Firmware, Host};
 
@@ -26,11 +27,6 @@ pub const BALLOON: &str = "/machine/peripheral/balloon";
 /// once windows draw into them.
 pub const SHARED_MEMORY: &str = "seamless.shm";
 const SHARED_MEMORY_SIZE: &str = "512M";
-/// What Windows starts with; hv-balloon adds the rest as it needs it, so
-/// Windows never zeroes memory it wasn't given.
-const WINDOWS_START_MB: u32 = 4096;
-/// Windows Setup gets what Windows 11 asks a computer to have, and more.
-const WINDOWS_INSTALL_MB: u32 = 8192;
 /// hv-balloon places the memory it adds at a 32 GiB boundary, so the guest's
 /// address space needs that much room beyond it.
 const HOT_ADD_ALIGNMENT_MB: u32 = 32 * 1024;
@@ -48,21 +44,13 @@ pub enum Memory<'a> {
     Capture(&'a Path),
 }
 
-/// How a drive's writes reach the disk: straight through for drives that
-/// are kept, through the page cache without flushing for those thrown away.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Keep {
-    Kept,
-    Throwaway,
-}
-
 pub struct Launch<'a> {
     pub id: &'a str,
     pub config: &'a Config,
+    pub setup: &'a Setup,
     pub host: &'a Host,
     pub run: &'a Path,
     pub disk: &'a Path,
-    pub keep: Keep,
     pub vars: &'a Path,
     pub tpm: Option<&'a Path>,
     pub memory: Memory<'a>,
@@ -126,34 +114,19 @@ fn firmware<'a>(launch: &'a Launch) -> &'a Firmware {
     }
 }
 
-fn reserved(launch: &Launch) -> bool {
-    matches!(launch.config.limits.memory, Limit::Reserved { .. })
-}
-
-/// How much of a machine's memory it starts with, and how much hv-balloon
-/// can add later.
-fn split(launch: &Launch) -> (u32, u32) {
-    let total = launch.config.memory_mb(launch.host);
-    if launch.config.kind != Kind::Windows || reserved(launch) {
-        return (total, 0);
-    }
-    let start = if launch.config.installing {
-        WINDOWS_INSTALL_MB
-    } else {
-        WINDOWS_START_MB
-    }
-    .min(total);
-    (start, total - start)
-}
-
 fn memory(launch: &Launch, args: &mut Vec<String>) {
-    let (start, more) = split(launch);
+    let Setup {
+        memory_mb: start,
+        more_mb: more,
+        reserved,
+        ..
+    } = *launch.setup;
     let size = format!("{start}M");
     let backend = match launch.memory {
-        Memory::Shared if reserved(launch) && launch.huge_pages => format!(
+        Memory::Shared if reserved && launch.huge_pages => format!(
             "memory-backend-memfd,id=ram,size={size},share=on,prealloc=on,hugetlb=on,hugetlbsize=2M"
         ),
-        Memory::Shared if reserved(launch) => {
+        Memory::Shared if reserved => {
             format!("memory-backend-memfd,id=ram,size={size},share=on,prealloc=on")
         }
         Memory::Shared => format!("memory-backend-memfd,id=ram,size={size},share=on"),
@@ -183,12 +156,12 @@ fn memory(launch: &Launch, args: &mut Vec<String>) {
 /// memory, which its own driver serves, other guests through a virtio
 /// balloon their free pages are reported to. Reserved memory stays put.
 fn balloon(launch: &Launch, args: &mut Vec<String>) {
-    if reserved(launch) {
+    if launch.setup.reserved {
         return;
     }
     if launch.config.kind == Kind::Windows {
         let mut device = "hv-balloon,id=balloon,status-report=on".to_owned();
-        if split(launch).1 > 0 {
+        if launch.setup.more_mb > 0 {
             device.push_str(",memdev=more");
         }
         args.extend([
@@ -207,7 +180,7 @@ fn balloon(launch: &Launch, args: &mut Vec<String>) {
 
 fn display(launch: &Launch, args: &mut Vec<String>) {
     let size = format!("xres={SCREEN_WIDTH},yres={SCREEN_HEIGHT}");
-    let gpu = match launch.config.graphics {
+    let gpu = match launch.setup.graphics {
         Graphics::Accelerated => {
             format!("virtio-vga-gl,blob=on,hostmem={VENUS_MEMORY},venus=on,edid=on,{size}")
         }
@@ -323,12 +296,7 @@ fn guest_agent(launch: &Launch, args: &mut Vec<String>) {
 /// The computer's processors, as cores of one socket, since Windows
 /// licenses count sockets. Idle ones cost nothing; how much time they get
 /// together is up to the machine's scope.
-fn topology(kind: Kind, host: &Host) -> String {
-    let processors = if kind == Kind::Windows {
-        host.cores
-    } else {
-        host.processors
-    };
+fn topology(processors: u32) -> String {
     format!("cpus={processors},sockets=1,cores={processors},threads=1")
 }
 
@@ -337,7 +305,10 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
     let windows = config.kind == Kind::Windows;
     let firmware = firmware(launch);
     let run = launch.run;
-    let mut machine = "q35,accel=kvm,memory-backend=ram,vmport=off".to_owned();
+    let mut machine = format!(
+        "{},accel=kvm,memory-backend=ram,vmport=off",
+        launch.setup.machine
+    );
     if windows {
         machine.push_str(",smm=on,hpet=off");
     }
@@ -364,7 +335,7 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         "-cpu".to_owned(),
         cpu(config.kind, launch.host),
         "-smp".to_owned(),
-        topology(config.kind, launch.host),
+        topology(launch.setup.processors),
     ]);
     memory(launch, &mut args);
     if windows {
@@ -395,7 +366,7 @@ pub fn qemu(launch: &Launch) -> Vec<String> {
         "-object".to_owned(),
         "iothread,id=io".to_owned(),
         "-blockdev".to_owned(),
-        blockdev("disk", launch.disk, "qcow2", launch.keep, false),
+        blockdev("disk", launch.disk, "qcow2", launch.setup.keep, false),
         "-device".to_owned(),
         "virtio-blk-pci,iothread=io,num-queues=4,drive=disk,bootindex=0".to_owned(),
     ]);

@@ -3,13 +3,13 @@
 
 use std::os::fd::OwnedFd;
 
-use luft_machines::types::{Action, Command};
+use luft_machines::types::{Action, Command, Kind};
 use zbus::message::Header;
 use zbus::{Connection, OwnedFd as BusFd};
 
 use super::caller;
 use super::machines::{Machines, file, json, parse};
-use crate::error::{Error, not_now};
+use crate::error::{Error, not_now, unsupported};
 use crate::guest;
 use crate::hub::lifecycle;
 use crate::qemu::args;
@@ -28,7 +28,7 @@ pub(super) async fn run(
     let _held = service.idle.hold();
     let command: Command = parse(&command)?;
     service
-        .allowed(connection, header, &id, Action::Run, &command.line())
+        .allowed(connection, header, &id, Action::Run, &command.detail())
         .await?;
     let run = service.running(&id)?;
     let line = command.line();
@@ -47,7 +47,7 @@ pub(super) async fn copy_in(
 ) -> Result<(), Error> {
     let _held = service.idle.hold();
     service
-        .allowed(connection, header, &id, Action::Run, &path)
+        .allowed(connection, header, &id, Action::Write, &path)
         .await?;
     let run = service.running(&id)?;
     Ok(guest::copy_in(&run, file(source), path, mode).await?)
@@ -63,7 +63,7 @@ pub(super) async fn copy_out(
 ) -> Result<(), Error> {
     let _held = service.idle.hold();
     service
-        .allowed(connection, header, &id, Action::Run, &path)
+        .allowed(connection, header, &id, Action::Read, &path)
         .await?;
     let run = service.running(&id)?;
     Ok(guest::copy_out(&run, path, file(target)).await?)
@@ -76,6 +76,11 @@ pub(super) async fn wait_ready(
     id: String,
 ) -> Result<(), Error> {
     caller::of(connection, header).await?;
+    if service.hub.config(&id)?.kind == Kind::Disc {
+        return Err(
+            unsupported("A machine started from a disc has no guest agent to wait for.").into(),
+        );
+    }
     Ok(service.running(&id)?.wait_ready().await?)
 }
 
@@ -102,7 +107,7 @@ pub(super) async fn launch(
 ) -> Result<(), Error> {
     let _held = service.idle.hold();
     service
-        .allowed(connection, header, &id, Action::Run, &app)
+        .allowed(connection, header, &id, Action::Open, &app)
         .await?;
     if service.hub.run(&id)?.is_none() {
         lifecycle::start(&service.hub, &id).await?;

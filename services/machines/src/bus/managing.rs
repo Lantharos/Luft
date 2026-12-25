@@ -7,7 +7,7 @@ use zbus::message::Header;
 use super::caller;
 use super::machines::{Machines, json, parse};
 use crate::error::{Error, invalid};
-use crate::hub::{lifecycle, saving};
+use crate::hub::{changing, creating, lifecycle, saving};
 
 pub(super) async fn machines(
     service: &Machines,
@@ -46,7 +46,7 @@ pub(super) async fn create(
     let caller = caller::of(connection, header).await?;
     let mut new: NewMachine = parse(&machine)?;
     let origin = caller.origin(new.agent.take());
-    Ok(lifecycle::create(&service.hub, new, origin).await?)
+    Ok(creating::create(&service.hub, new, origin).await?)
 }
 
 pub(super) async fn change(
@@ -60,7 +60,7 @@ pub(super) async fn change(
     service
         .allowed(connection, header, &id, Action::Change, "")
         .await?;
-    Ok(lifecycle::change(&service.hub, &id, parse::<Change>(&change)?).await?)
+    Ok(changing::change(&service.hub, &id, parse::<Change>(&change)?).await?)
 }
 
 pub(super) async fn start(
@@ -160,7 +160,7 @@ pub(super) async fn fork(
 ) -> Result<String, Error> {
     let _held = service.idle.hold();
     let caller = service
-        .allowed(connection, header, &id, Action::Run, "")
+        .allowed(connection, header, &id, Action::Copy, "")
         .await?;
     let origin = match (caller.is_trusted(), service.hub.config(&id)?.origin) {
         (true, _) => Origin::You,
@@ -182,7 +182,7 @@ pub(super) async fn take_over(
             "Only Terrarium can take a machine over.".to_owned(),
         ));
     }
-    Ok(lifecycle::take_over(&service.hub, &id).await?)
+    Ok(changing::take_over(&service.hub, &id).await?)
 }
 
 pub(super) async fn snapshot(

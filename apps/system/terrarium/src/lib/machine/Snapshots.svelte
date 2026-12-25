@@ -1,8 +1,14 @@
+<script lang="ts" module>
+	import { SvelteMap } from 'svelte/reactivity';
+
+	const pictures = new SvelteMap<string, string>();
+</script>
+
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { ContextMenu, dateTime, MenuItem, Spinner, tooltip } from '@luft/ui';
 	import Plus from '@luft/symbols/icons/plus';
-	import { SvelteMap } from 'svelte/reactivity';
+	import Ellipsis from '@luft/symbols/icons/ellipsis';
 	import { snapshotName } from '#lib/format.js';
 	import { commands, type Machine, type Snapshot } from '#lib/bindings.js';
 	import { dialogs, type Dialog } from '#lib/state/dialogs.svelte.js';
@@ -10,18 +16,19 @@
 
 	interface Props {
 		machine: Machine;
+		all?: boolean;
 	}
 
-	let { machine }: Props = $props();
+	let { machine, all = false }: Props = $props();
 
 	const VISIBLE = 4;
 
-	const pictures = new SvelteMap<string, string>();
 	let menu = $state.raw<{ snapshot: Snapshot; at: { x: number; y: number } } | null>(null);
 	let taking = $state(false);
 
-	let shown = $derived(machine.snapshots.toSorted((a, b) => b.created - a.created).slice(0, VISIBLE));
-	let canTake = $derived(machine.graphics !== 'accelerated' && machine.state !== 'preparing');
+	let newest = $derived(machine.snapshots.toSorted((a, b) => b.created - a.created));
+	let shown = $derived(all ? newest : newest.slice(0, VISIBLE));
+	let canTake = $derived(!all && machine.graphics !== 'accelerated' && machine.state !== 'preparing');
 
 	$effect(() => {
 		const id = machine.id;
@@ -54,7 +61,7 @@
 	}
 </script>
 
-<div class="snapshots">
+<div class="snapshots" class:all>
 	{#each shown as snapshot (snapshot.id)}
 		{@const picture = pictures.get(`${machine.id}/${snapshot.id}`)}
 		<button type="button" class="snap" onclick={(event) => open(snapshot, event)} oncontextmenu={(event) => open(snapshot, event)} {@attach tooltip(dateTime(snapshot.created))}>
@@ -62,6 +69,12 @@
 			<span class="name">{snapshot.name}</span>
 		</button>
 	{/each}
+	{#if !all && newest.length > VISIBLE}
+		<button type="button" class="snap add" onclick={() => dialogs.open({ kind: 'snapshots', id: machine.id })}>
+			<span class="picture"><Ellipsis size={16} /></span>
+			<span class="name">{t('terrarium-snapshots-all')}</span>
+		</button>
+	{/if}
 	{#if canTake}
 		<button type="button" class="snap add" disabled={taking} onclick={take}>
 			<span class="picture">
@@ -86,6 +99,11 @@
 		margin-left: auto;
 		align-items: flex-start;
 		gap: 10px;
+	}
+
+	.all {
+		margin-left: 0;
+		flex-wrap: wrap;
 	}
 
 	.snap {

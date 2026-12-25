@@ -1,3 +1,8 @@
+use std::fs::{self, OpenOptions, Permissions};
+use std::os::fd::AsFd;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+
 use luft_machines::client::{self, Refused};
 use luft_machines::types::Action;
 
@@ -55,4 +60,37 @@ where
         }
         answered => answered.map_err(failure),
     }
+}
+
+/// Copies a file out of a machine, replacing `to` only once it arrived
+/// whole. Pipes and devices are written to as they are.
+pub async fn copy_out(id: &str, from: &str, to: &str) -> Outcome {
+    let existing = fs::metadata(to).ok();
+    if existing.as_ref().is_some_and(|found| !found.is_file()) {
+        let target = OpenOptions::new().write(true).open(to)?;
+        return reviewed(id, Action::Read, from, || {
+            client::copy_out(id, from, target.as_fd())
+        })
+        .await;
+    }
+    let target = match existing {
+        Some(_) => fs::canonicalize(to)?,
+        None => PathBuf::from(to),
+    };
+    let folder = target
+        .parent()
+        .filter(|folder| !folder.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let partial = tempfile::Builder::new()
+        .permissions(Permissions::from_mode(0o666))
+        .tempfile_in(folder)?;
+    if let Some(found) = existing {
+        partial.as_file().set_permissions(found.permissions())?;
+    }
+    reviewed(id, Action::Read, from, || {
+        client::copy_out(id, from, partial.as_file().as_fd())
+    })
+    .await?;
+    partial.persist(&target).map_err(|refused| refused.error)?;
+    Ok(())
 }

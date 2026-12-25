@@ -6,6 +6,7 @@ use std::process::Stdio;
 
 use anyhow::{Context, Result, bail};
 use futures_util::StreamExt;
+use rustix::process::{Pid, Signal, kill_process};
 use zbus::{Connection, Variant as Value};
 
 use crate::systemd::ManagerProxy;
@@ -47,6 +48,13 @@ fn pid_in(file: &Path) -> Result<u32> {
         .context("The program wrote no process id")
 }
 
+/// Ends a program that wrote its process id to `file`, if it did.
+pub fn terminate(file: &Path) {
+    if let Some(pid) = pid_in(file).ok().and_then(|pid| Pid::from_raw(pid as i32)) {
+        let _ = kill_process(pid, Signal::TERM);
+    }
+}
+
 /// What a machine's scope lets it take from the computer.
 pub struct Share {
     pub accelerated: bool,
@@ -69,7 +77,8 @@ fn quota(processors: Option<u32>) -> u64 {
 
 /// Starts a program that puts itself in the background, such as QEMU with
 /// `-daemonize`, inside `luft-machine-<id>.scope` from its first page on,
-/// so all the memory it takes counts against the machine.
+/// so all the memory it takes counts against the machine. The scope outlives
+/// the service, also when the session ends and both have to stop.
 pub async fn daemonize_in_scope(id: &str, share: &Share, argv: &[String]) -> Result<()> {
     let mut command: Vec<String> = [
         "systemd-run",
@@ -80,6 +89,7 @@ pub async fn daemonize_in_scope(id: &str, share: &Share, argv: &[String]) -> Res
         "--slice=app.slice",
         "--description=A Luft virtual machine",
         "--property=Delegate=yes",
+        "--property=Before=luft-machines.service",
     ]
     .map(str::to_owned)
     .into();

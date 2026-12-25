@@ -6,29 +6,20 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use anyhow::{Result, bail};
-use luft_machines::types::{Command, Graphics, Kind, Limits, Memory as Limit, Origin};
-use serde::{Deserialize, Serialize};
+use luft_machines::types::{Graphics, Kind, Limits, Memory as Limit, Origin};
 
 use super::install::{self, Base};
-use crate::config::{Config, now, write_atomically};
+use super::sign_in;
+use crate::config::{Config, now};
 use crate::files;
-use crate::guest;
 use crate::hub::Hub;
 use crate::qemu;
-use crate::qemu::args::{Keep, Launch, Memory, vars_file};
+use crate::qemu::args::{Launch, Memory, vars_file};
 use crate::qemu::run::{Run, Saving};
+use crate::qemu::setup::Setup;
 
 const DESCRIBED: &str = "template.toml";
-const READY_WITHIN: Duration = Duration::from_secs(300);
-
-#[derive(Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-struct Template {
-    base: String,
-    memory_mb: u32,
-    cpus: u32,
-    created: i64,
-}
+const DESKTOP_WITHIN: Duration = Duration::from_secs(600);
 
 fn folder(hub: &Hub, key: &str) -> PathBuf {
     hub.paths.templates().join(key)
@@ -51,6 +42,24 @@ pub fn forget(hub: &Hub, base: &str) -> Result<()> {
     Ok(())
 }
 
+/// Removes the warmed templates that aren't in `used`. The empty folder that
+/// notes an image can't be warmed stays.
+pub fn remove_unused(hub: &Hub, used: &[String]) -> Result<()> {
+    let Ok(folders) = std::fs::read_dir(hub.paths.templates()) else {
+        return Ok(());
+    };
+    for folder in folders {
+        let folder = folder?.path();
+        let unused = folder
+            .file_name()
+            .is_some_and(|name| used.iter().all(|key| name != key.as_str()));
+        if unused && folder.join(DESCRIBED).exists() {
+            files::remove(&folder)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn ram(hub: &Hub, key: &str) -> PathBuf {
     folder(hub, key).join("ram")
 }
@@ -67,35 +76,20 @@ pub fn vars(hub: &Hub, key: &str) -> PathBuf {
     vars_file(&folder(hub, key), &hub.host)
 }
 
-/// Whether a machine can start from the template: it has to have exactly
-/// the hardware the template was saved with.
-pub fn fits(hub: &Hub, key: &str, config: &Config) -> bool {
-    let Ok(text) = std::fs::read_to_string(folder(hub, key).join(DESCRIBED)) else {
-        return false;
+/// What a machine that would start with `setup` starts with from the
+/// template, if it has the hardware the template was saved on. The version of
+/// QEMU's machine is the template's, whichever new machines get by now.
+pub fn fitting(hub: &Hub, key: &str, setup: &Setup) -> Option<Setup> {
+    let saved = Setup::load(&folder(hub, key).join(DESCRIBED)).ok()?;
+    let fitting = Setup {
+        machine: saved.machine.clone(),
+        ..setup.clone()
     };
-    toml::from_str::<Template>(&text).is_ok_and(|template| {
-        template.memory_mb == config.memory_mb(&hub.host)
-            && template.cpus == hub.host.processors
-            && config.graphics == Graphics::Standard
-            && !matches!(config.limits.memory, Limit::Reserved { .. })
-    })
-}
-
-/// Waits until the person's session is signed in and has settled, so the
-/// template saves a desktop rather than a login screen. Images that don't
-/// sign in by themselves are saved at their login screen.
-async fn settle(run: &Run, user: &str) {
-    let wait = format!(
-        "for _ in $(seq 240); do [ \"$(loginctl show-user {user} -p State --value 2>/dev/null)\" = active ] && exec sleep 5; sleep 0.25; done; exit 1"
-    );
-    let _ = guest::quietly(
-        run,
-        Command {
-            argv: vec!["sh".to_owned(), "-c".to_owned(), wait],
-            ..Command::default()
-        },
-    )
-    .await;
+    let same = Setup {
+        keep: setup.keep,
+        ..saved
+    };
+    (same == fitting).then_some(fitting)
 }
 
 async fn capture(
@@ -104,6 +98,7 @@ async fn capture(
     key: &str,
     work: &std::path::Path,
     config: &Config,
+    setup: &Setup,
 ) -> Result<bool> {
     let dir = hub.paths.run(&format!("template-{key}"));
     files::remove(&dir)?;
@@ -115,10 +110,10 @@ async fn capture(
         Launch {
             id: &format!("template-{key}"),
             config,
+            setup,
             host: &hub.host,
             run: &dir,
             disk: &work.join("disk.qcow2"),
-            keep: Keep::Kept,
             vars: &vars_file(work, &hub.host),
             tpm: None,
             memory: Memory::Capture(&ram),
@@ -131,34 +126,45 @@ async fn capture(
     )
     .await?;
     let captured = async {
-        if tokio::time::timeout(READY_WITHIN, run.wait_ready())
-            .await
-            .is_err()
-        {
+        let desktop = async {
+            run.wait_ready().await?;
+            sign_in::sign_in(&run, &base.account).await
+        };
+        let up = match tokio::time::timeout(DESKTOP_WITHIN, desktop).await {
+            Ok(Ok(up)) => up,
+            Ok(Err(error)) => {
+                eprintln!("signing in to {key}: {error:#}");
+                false
+            }
+            Err(_) => false,
+        };
+        if !up {
             return Ok(false);
         }
-        settle(&run, &base.account.user).await;
         run.stop().await?;
         run.save(&work.join("state"), Saving::AllButTemplate)
             .await?;
         anyhow::Ok(true)
     }
     .await;
-    run.quit().await?;
+    run.discard(&hub.bus, &format!("template-{key}")).await;
     files::remove(&dir)?;
     captured
 }
 
 /// The template machines of this image and hardware start from, made now
 /// unless it exists. `None` when the image has no guest agent to say it
-/// started, so its machines start from cold.
+/// started or its desktop didn't come up, so its machines start from cold;
+/// an empty folder keeps that from being tried for every machine.
 pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<String>> {
     let cpus = hub.host.processors;
-    let key = format!("{}-{memory_mb}m-{cpus}c", base.key);
+    let machine = hub.host.machine().await?;
+    let key = format!("{}-{memory_mb}m-{cpus}c-{machine}", base.key);
     let building = hub.building(&format!("template-{key}"));
     let _held = building.lock().await;
-    if folder(hub, &key).join(DESCRIBED).exists() {
-        return Ok(Some(key));
+    let folder = folder(hub, &key);
+    if folder.exists() {
+        return Ok(folder.join(DESCRIBED).exists().then_some(key));
     }
     let work = hub.paths.templates().join(format!("{key}.partial"));
     files::remove(&work)?;
@@ -186,23 +192,15 @@ pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<Str
         token: None,
         seamless: false,
     };
+    let setup = Setup::new(&config, &hub.host).await?;
     let made = async {
         qemu::overlay(&work.join("disk.qcow2"), &install::disk(hub, &base.key)).await?;
         files::clone(&install::vars(hub, &base.key), &vars_file(&work, &hub.host))?;
-        if !capture(hub, base, &key, &work, &config).await? {
+        if !capture(hub, base, &key, &work, &config, &setup).await? {
             return Ok(false);
         }
-        let template = Template {
-            base: base.key.clone(),
-            memory_mb,
-            cpus,
-            created: now(),
-        };
-        write_atomically(
-            &work.join(DESCRIBED),
-            toml::to_string(&template)?.as_bytes(),
-        )?;
-        std::fs::rename(&work, folder(hub, &key))?;
+        setup.save(&work.join(DESCRIBED))?;
+        std::fs::rename(&work, &folder)?;
         anyhow::Ok(true)
     }
     .await;
@@ -210,6 +208,7 @@ pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<Str
         Ok(true) => Ok(Some(key)),
         Ok(false) => {
             files::remove(&work)?;
+            std::fs::create_dir(&folder)?;
             Ok(None)
         }
         Err(error) => {

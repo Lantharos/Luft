@@ -1,7 +1,12 @@
 //! Every machine the service knows, what each is doing, and the signals
 //! that tell apps when that changes.
 
+pub mod changing;
+pub mod creating;
+mod drives;
 pub mod grants;
+mod launching;
+pub mod leaving;
 pub mod lifecycle;
 pub mod saving;
 pub mod thumbnails;
@@ -11,7 +16,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-use luft_machines::types::{Disk, Kind, Machine, Preparing, State, Usage};
+use luft_machines::types::{Disk, Machine, Preparing, State, Usage};
 use tokio::sync::{Notify, watch};
 use zbus::Connection;
 use zbus::object_server::SignalEmitter;
@@ -25,11 +30,14 @@ use crate::memory::usage::Sample;
 use crate::paths::Paths;
 use crate::qemu::run::Run;
 
+/// What a sleeping machine, a snapshot or a sleeping copy had running: its
+/// memory, what it was saved on, and whether its guest agent answered.
 pub const SLEEP: &str = "sleep.state";
+pub const SLEEP_SETUP: &str = "sleep-setup.toml";
 pub const SLEEP_READY: &str = "sleep.ready";
 pub const SLEEP_PARTIAL: &str = "sleep.partial";
+/// The drive of a machine that starts fresh every time, while it runs.
 pub const THROWAWAY: &str = "run.qcow2";
-/// The copy of its template's memory a machine runs on while it starts from one.
 pub const DISK: &str = "disk.qcow2";
 pub const THUMBNAIL: &str = "thumbnail.png";
 
@@ -69,6 +77,8 @@ pub struct Hub {
     pub bus: Connection,
     machines: Mutex<HashMap<String, Entry>>,
     building: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
+    /// Held by every Luft machine being prepared, also one deleted meanwhile.
+    pub preparations: tokio::sync::RwLock<()>,
     pub thumbnails: thumbnails::Thumbnails,
     pub grants: grants::Grants,
     pub quiet: Notify,
@@ -84,6 +94,7 @@ impl Hub {
             bus,
             machines: Mutex::default(),
             building: Mutex::default(),
+            preparations: Default::default(),
             thumbnails: thumbnails::Thumbnails::default(),
             grants: grants::Grants::default(),
             quiet: Notify::new(),
@@ -92,6 +103,8 @@ impl Hub {
     }
 
     /// Reads the machines kept on disk, and takes up those still running.
+    /// One whose memory is saved can't have run since, so a QEMU left from
+    /// putting it to sleep or waking it goes and it sleeps on.
     pub async fn load(self: &Arc<Self>) -> Result<()> {
         files::drive_folder(&self.paths.machines())?;
         std::fs::create_dir_all(self.paths.run(""))?;
@@ -101,8 +114,12 @@ impl Hub {
             .collect();
         for folder in folders {
             let id = folder.file_name().unwrap().to_string_lossy().into_owned();
-            let Ok(config) = Config::load(&folder) else {
-                continue;
+            let config = match Config::load(&folder) {
+                Ok(config) => config,
+                Err(error) => {
+                    eprintln!("The machine {id} couldn't be read: {error:#}");
+                    continue;
+                }
             };
             let kind = config.kind;
             let state = if !folder.join(DISK).exists() {
@@ -118,19 +135,17 @@ impl Hub {
                 .insert(id.clone(), Entry::new(config, state));
             files::remove_file(&folder.join(SLEEP_PARTIAL))?;
             if state == State::Preparing {
-                if kind == Kind::Windows {
-                    tokio::spawn(crate::windows::prepare(self.clone(), id));
-                } else {
-                    tokio::spawn(crate::luft::prepare(self.clone(), id));
-                }
+                creating::prepare(self, &id, kind);
                 continue;
             }
             let run = self.paths.run(&id);
             match Run::attach(&run).await {
-                Ok(attached) => lifecycle::adopt(self, &id, attached).await,
-                Err(_) => {
-                    let _ = files::remove(&run);
+                Ok(left) if state == State::Asleep => {
+                    left.discard(&self.bus, &id).await;
+                    files::remove(&run)?;
                 }
+                Ok(attached) => lifecycle::adopt(self, &id, attached).await,
+                Err(_) => files::remove(&run)?,
             }
         }
         Ok(())
@@ -156,6 +171,21 @@ impl Hub {
         ids.into_iter().map(|(_, id)| id).collect()
     }
 
+    /// Whether every machine kept on disk is known, so what none of them
+    /// uses can go.
+    pub fn knows_every_machine(&self) -> Result<bool> {
+        let machines = self.machines.lock().unwrap();
+        for entry in std::fs::read_dir(self.paths.machines())? {
+            let entry = entry?;
+            if entry.file_type()?.is_dir()
+                && !machines.contains_key(entry.file_name().to_string_lossy().as_ref())
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     pub fn with<R>(&self, id: &str, change: impl FnOnce(&mut Entry) -> R) -> Result<R> {
         self.machines
             .lock()
@@ -179,6 +209,13 @@ impl Hub {
 
     pub fn lock(&self, id: &str) -> Result<Arc<tokio::sync::Mutex<()>>> {
         self.with(id, |entry| entry.lock.clone())
+    }
+
+    /// Waits until a machine is deleted.
+    pub async fn deleted(&self, id: &str) {
+        if let Ok(mut prepared) = self.with(id, |entry| entry.prepared.subscribe()) {
+            while prepared.changed().await.is_ok() {}
+        }
     }
 
     /// Changes a machine's settings and keeps them.

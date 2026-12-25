@@ -11,9 +11,11 @@ use std::os::fd::AsFd;
 use std::path::Path;
 
 use luft_machines::client;
-use luft_machines::types::{Button, Change, Command, Kind, Machine, NewMachine, Origin, State};
+use luft_machines::types::{
+    Action, Button, Change, Command, Kind, Machine, NewMachine, Origin, State,
+};
 
-pub use calls::{failure, resolve, reviewed};
+pub use calls::{copy_out, failure, resolve, reviewed};
 
 use crate::bus::block_on;
 use crate::cli::{MachineKind, MachinesAction, MouseButton, Switch};
@@ -93,7 +95,9 @@ fn create(new: NewMachine, start: bool, output: Output) -> Outcome {
         let id = client::create(&new).await.map_err(failure)?;
         if start {
             client::start(&id).await.map_err(failure)?;
-            client::wait_ready(&id).await.map_err(failure)?;
+            if new.kind != Some(Kind::Disc) {
+                client::wait_ready(&id).await.map_err(failure)?;
+            }
         }
         let machine = client::machine(&id).await.map_err(failure)?;
         output.show(&machine, || described(&machine))
@@ -114,18 +118,14 @@ fn copy(from: &str, to: &str) -> Outcome {
                 let mode =
                     std::os::unix::fs::PermissionsExt::mode(&source.metadata()?.permissions())
                         & 0o7777;
-                reviewed(&id, luft_machines::types::Action::Run, &path, || {
+                reviewed(&id, Action::Write, &path, || {
                     client::copy_in(&id, source.as_fd(), &path, mode)
                 })
                 .await
             }
             (Some((machine, path)), None) => {
                 let id = resolve(&machine).await?;
-                let target = std::fs::File::create(to)?;
-                reviewed(&id, luft_machines::types::Action::Run, &path, || {
-                    client::copy_out(&id, &path, target.as_fd())
-                })
-                .await
+                copy_out(&id, &path, to).await
             }
             _ => Err(Failure::invalid(
                 "Name the machine on one side, as MACHINE:/path.",
@@ -144,12 +144,9 @@ fn exec(machine: &str, command: Command) -> Outcome {
         } else {
             stdin.as_fd()
         };
-        reviewed(
-            &id,
-            luft_machines::types::Action::Run,
-            &command.line(),
-            || client::run(&id, &command, input, stdout.as_fd(), stderr.as_fd()),
-        )
+        reviewed(&id, Action::Run, &command.detail(), || {
+            client::run(&id, &command, input, stdout.as_fd(), stderr.as_fd())
+        })
         .await
     })??;
     if code != 0 {
@@ -159,7 +156,6 @@ fn exec(machine: &str, command: Command) -> Outcome {
 }
 
 pub fn run(action: MachinesAction, output: Output) -> Outcome {
-    use luft_machines::types::Action;
     match action {
         MachinesAction::List => block_on(async {
             let machines = client::machines().await.map_err(failure)?;
@@ -234,9 +230,9 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
         }),
         MachinesAction::Snapshot { machine, name } => block_on(async {
             let id = resolve(&machine).await?;
-            let snapshot = client::snapshot(&id, name.as_deref().unwrap_or_default())
-                .await
-                .map_err(failure)?;
+            let name = name.unwrap_or_default();
+            let snapshot =
+                reviewed(&id, Action::Change, "", || client::snapshot(&id, &name)).await?;
             output.show(&serde_json::json!({ "snapshot": snapshot }), || {
                 snapshot.clone()
             })
@@ -258,7 +254,7 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
         MachinesAction::Fork { machine, name } => block_on(async {
             let id = resolve(&machine).await?;
             let name = name.unwrap_or_default();
-            let copy = reviewed(&id, Action::Run, "", || client::fork(&id, &name)).await?;
+            let copy = reviewed(&id, Action::Copy, "", || client::fork(&id, &name)).await?;
             let machine = client::machine(&copy).await.map_err(failure)?;
             output.show(&machine, || described(&machine))
         })?,
@@ -341,7 +337,7 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
         })?,
         MachinesAction::Launch { machine, app } => block_on(async {
             let id = resolve(&machine).await?;
-            reviewed(&id, Action::Run, &app, || client::launch(&id, &app)).await
+            reviewed(&id, Action::Open, &app, || client::launch(&id, &app)).await
         })?,
         MachinesAction::Seamless { machine, switch } => {
             let change = Change {
@@ -375,7 +371,7 @@ pub fn run(action: MachinesAction, output: Output) -> Outcome {
     }
 }
 
-fn simple<F, Fut>(machine: &str, action: luft_machines::types::Action, call: F) -> Outcome
+fn simple<F, Fut>(machine: &str, action: Action, call: F) -> Outcome
 where
     F: Fn(String) -> Fut,
     Fut: Future<Output = Result<(), client::Refused>>,

@@ -45,6 +45,8 @@ terrarium-restart = Restart
 terrarium-shut-down = Shut down
 # Switches the machine off at once, without asking its system.
 terrarium-turn-off = Turn off
+# Switches a sleeping machine off after asking, which loses what was running.
+terrarium-turn-off-asleep = Turn off…
 terrarium-rename = Rename…
 terrarium-fork = Copy as a new machine…
 terrarium-settings = Settings…
@@ -72,9 +74,16 @@ terrarium-up-to-processors = { $count ->
 terrarium-disk = { $used } of { $size }
 # The button that takes a snapshot, under the row of snapshots.
 terrarium-snapshot-short = Snapshot
+# The button after the newest snapshots that shows every one.
+terrarium-snapshots-all = All
+terrarium-snapshots-title = Snapshots
+terrarium-done = Done
 terrarium-restore = Go back to this
 terrarium-delete-snapshot = Delete
 terrarium-take-over = Take over
+# { $user } is the account inside the machine, such as "luft".
+terrarium-copy-password = Copy { $user }’s password
+terrarium-password-copied = Copied
 
 ## Dialogs
 
@@ -120,6 +129,9 @@ terrarium-fork-action = Copy
 # The suggested name of a copy of a machine.
 terrarium-fork-name = { $name } copy
 terrarium-settings-title = { $name } settings
+terrarium-settings-off = Turn the machine off to change its memory or whether it starts fresh.
+terrarium-turn-off-title = Turn off { $name }?
+terrarium-turn-off-detail = What was running when it went to sleep is lost.
 terrarium-delete-title = Delete { $name }?
 terrarium-delete-detail = Its drive and snapshots are deleted too.
 terrarium-delete-action = Delete machine

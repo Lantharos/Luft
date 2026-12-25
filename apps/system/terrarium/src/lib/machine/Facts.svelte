@@ -6,7 +6,9 @@
 	import MemoryStick from '@luft/symbols/icons/memory-stick';
 	import type { Machine } from '#lib/bindings.js';
 	import { gigabytes } from '#lib/format.js';
+	import { showsLive } from '#lib/screen/live.js';
 	import { machines } from '#lib/state/machines.svelte.js';
+	import Password from './Password.svelte';
 
 	interface Props {
 		machine: Machine;
@@ -33,6 +35,7 @@
 	{#if processors}<li><Cpu size={15} />{processors}</li>{/if}
 	{#if memory}<li><MemoryStick size={15} />{memory}</li>{/if}
 	<li><HardDrive size={15} />{t('terrarium-disk', { used: bytes(machine.disk.used), size: bytes(machine.disk.size) })}</li>
+	{#if machine.account && showsLive(machine.state)}<li><Password account={machine.account} /></li>{/if}
 </ul>
 
 <style>

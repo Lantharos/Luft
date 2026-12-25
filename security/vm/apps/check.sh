@@ -32,6 +32,18 @@ refused() {
   grep -q 'Operation not permitted' <<< "$answer" || { say "answered: $answer"; return 1; }
 }
 
+maps() {
+  as "$1" python3 -c '
+import ctypes, os, sys
+READ, EXECUTE, PRIVATE = 1, 4, 2
+size = ctypes.c_size_t(4096)
+libc = ctypes.CDLL(None)
+libc.mmap.restype = ctypes.c_void_p
+at = ctypes.c_void_p(libc.mmap(None, size, READ, PRIVATE, os.open(sys.argv[1], os.O_RDONLY), ctypes.c_long(0)))
+sys.exit(libc.mprotect(at, size, READ | EXECUTE) != 0)
+' "$2"
+}
+
 attached() { ls -l "/proc/$(systemctl show -P MainPID appguard)/fd" | grep -q bpf; }
 
 before() {
@@ -51,6 +63,8 @@ blocking() {
   refused pat "$flatpak" || fail "a Flatpak installed for everyone isn't held back"
   refused pat "$own_flatpak" || fail "a Flatpak in the person's own folder isn't held back"
   ! runs pat /lib64/ld-linux-x86-64.so.2 /usr/lib/game/run || fail "loading the game through the dynamic loader works"
+  ! maps pat /usr/lib/game/run || fail "the game can be made executable once it's in memory"
+  maps pat /usr/bin/true || fail "other programs can't be made executable in memory"
   runs ada /usr/lib/game/run || fail "an administrator can't run a blocked app"
   runs ada "$flatpak" || fail "an administrator can't run a blocked Flatpak"
   /usr/lib/game/run || fail "root can't run a blocked app"

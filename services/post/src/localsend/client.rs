@@ -80,6 +80,11 @@ pub async fn connect(
 }
 
 impl Connection {
+    /// Whether another request can be sent over this connection.
+    pub async fn ready(&mut self) -> bool {
+        self.sender.ready().await.is_ok()
+    }
+
     pub async fn send(
         &mut self,
         method: Method,
@@ -141,6 +146,15 @@ pub async fn json<T: DeserializeOwned>(response: Response<hyper::body::Incoming>
         .await
         .map_err(io::Error::other)?;
     serde_json::from_slice(&body.to_bytes()).map_err(io::Error::other)
+}
+
+/// Reads an answer to its end, which frees its connection for the next request.
+pub async fn finish(response: Response<hyper::body::Incoming>) -> io::Result<()> {
+    Limited::new(response.into_body(), ANSWER_LIMIT)
+        .collect()
+        .await
+        .map(drop)
+        .map_err(io::Error::other)
 }
 
 pub fn failed(status: StatusCode) -> io::Error {

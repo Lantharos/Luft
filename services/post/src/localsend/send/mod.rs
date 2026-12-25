@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use files::Outgoing;
-use futures_util::{StreamExt, TryStreamExt, stream};
+use futures_util::future::try_join_all;
 use hyper::{Method, StatusCode};
 use tokio::sync::{oneshot, watch};
 
@@ -233,34 +233,44 @@ async fn upload_all(
     files: &[Outgoing],
     prepared: &Prepared,
 ) -> io::Result<()> {
-    let uploads: Vec<_> = files
-        .iter()
-        .filter_map(|file| {
-            Some(upload(
-                app,
-                transfer,
-                target,
-                file,
-                &prepared.session_id,
-                prepared.files.get(&file.dto.id)?,
-            ))
-        })
-        .collect();
-    stream::iter(uploads)
-        .buffer_unordered(FILES_AT_ONCE)
-        .try_collect()
+    let queue = Mutex::new(
+        files
+            .iter()
+            .filter_map(|file| Some((file, prepared.files.get(&file.dto.id)?))),
+    );
+    let queue = &queue;
+    let worker = || async move {
+        let mut open: Option<Connection> = None;
+        loop {
+            let next = queue.lock().unwrap().next();
+            let Some((file, token)) = next else {
+                return io::Result::Ok(());
+            };
+            if let Some(connection) = &mut open
+                && !connection.ready().await
+            {
+                open = None;
+            }
+            let mut connection = match open.take() {
+                Some(connection) => connection,
+                None => client::connect(&app.identity, target, REACH_WITHIN).await?,
+            };
+            upload(&mut connection, transfer, file, &prepared.session_id, token).await?;
+            open = Some(connection);
+        }
+    };
+    try_join_all((0..FILES_AT_ONCE).map(|_| worker()))
         .await
+        .map(drop)
 }
 
 async fn upload(
-    app: &App,
+    connection: &mut Connection,
     transfer: &Transfer,
-    target: &Target<'_>,
     file: &Outgoing,
     session: &str,
     token: &str,
 ) -> io::Result<()> {
-    let mut connection: Connection = client::connect(&app.identity, target, REACH_WITHIN).await?;
     let route = format!(
         "upload?{}",
         query(&[
@@ -274,7 +284,7 @@ async fn upload(
         .send(Method::POST, &route, body, Some(file.dto.size))
         .await?;
     match response.status() {
-        StatusCode::OK => Ok(()),
+        StatusCode::OK => client::finish(response).await,
         status => Err(client::failed(status)),
     }
 }

@@ -146,6 +146,7 @@ rover-vcs-untrusted = { $folder } isn't a trusted folder
 
 # The name of the drive Luft runs from, in the sidebar.
 rover-drives-system = System
+rover-drives-home = Home
 rover-drives-not-found = Drive not found: { $folder }
 rover-drives-cant-unmount = { $drive } can't be unmounted
 # The second variable is what the tools that tried said went wrong.

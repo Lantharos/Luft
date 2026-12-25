@@ -9,8 +9,9 @@ use parking_lot::Mutex;
 use serde::Serialize;
 use specta::Type;
 
-use super::entries::{FileEntry, file_entry, mount_points};
+use super::entries::{FileEntry, file_entry};
 use crate::app::events::DIRECTORY_CHANGED;
+use crate::locations::drives;
 
 const MOST_CHANGES: usize = 256;
 
@@ -121,11 +122,15 @@ fn changes(changed: Vec<PathBuf>) -> Option<Changes> {
     if changed.len() > MOST_CHANGES {
         return None;
     }
-    let mut mounts: Option<HashSet<PathBuf>> = None;
+    let mut folders: Option<HashSet<PathBuf>> = None;
     let mut changes = Changes::default();
     for path in changed {
         match file_entry(&path) {
-            Ok(entry) if !mounts.get_or_insert_with(mount_points).contains(&path) => {
+            Ok(entry)
+                if !folders
+                    .get_or_insert_with(drives::drive_folders)
+                    .contains(&path) =>
+            {
                 changes.present.push(entry);
             }
             _ => changes.gone.push(path.to_string_lossy().into_owned()),

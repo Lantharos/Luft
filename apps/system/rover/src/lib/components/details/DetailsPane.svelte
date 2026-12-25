@@ -26,7 +26,7 @@
 	);
 	let totalSize = $derived(selected.reduce((total, item) => total + (item.isDir ? 0 : item.size), 0));
 	let folderCount = $derived(selected.filter((item) => item.isDir).length);
-	let drive = $derived(manager.view === 'home' ? manager.drives.holding(manager.currentPath) : undefined);
+	let drive = $derived(manager.view === 'home' ? manager.drives.filling(manager.currentPath) : undefined);
 	let folderTitle = $derived(
 		manager.view === 'recent' ? t('rover-place-recent') : manager.currentPath === manager.homePath ? t('rover-place-home') : basename(manager.currentPath) || '/'
 	);

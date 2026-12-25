@@ -108,7 +108,7 @@ fn register_files(window: SabineWindow, state: &RoverState) -> SabineWindow {
         .command("open_link", |Link { uri, token }| {
             luft_app::launch::open_web_link(&uri, token.as_deref())
         })
-        .command("list_drives", |Empty {}| Ok(drives::list_drives()))
+        .command("list_drives", |Empty {}| Ok(drives::drives()))
         .command("eject_drive", |MountPoint { mount_point, .. }| {
             drives::eject_drive(mount_point)
         })

@@ -24,7 +24,7 @@
 		return selectedSize > 0 ? t('rover-status-selected-size', { ...selected, size: bytes(selectedSize) }) : t('rover-status-selected', selected);
 	});
 	let cloudDrive = $derived(manager.view === 'home' ? manager.cloud.holding(manager.currentPath) : undefined);
-	let drive = $derived(manager.view === 'home' && !cloudDrive ? manager.drives.holding(manager.currentPath) : undefined);
+	let drive = $derived(manager.view === 'home' && !cloudDrive ? manager.drives.filling(manager.currentPath) : undefined);
 	let status = $derived.by(() => {
 		if (vcs.busy === 'sync') return t('rover-vcs-syncing');
 		if (vcs.busy === 'save') return t('rover-vcs-committing');

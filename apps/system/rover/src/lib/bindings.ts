@@ -205,7 +205,7 @@ export const commands = {
 		path: string,
 		showHidden: boolean,
 	}, options?: CallOptions) => invoke<DirectoryContents>("list_directory", params, options),
-	listDrives: (options?: CallOptions) => invoke<DriveInfo[]>("list_drives", {}, options),
+	listDrives: (options?: CallOptions) => invoke<Drives>("list_drives", {}, options),
 	listFolders: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<string[]>("list_folders", params, options),
@@ -536,6 +536,15 @@ export type DriveInfo = {
 };
 
 export type DriveState = "connecting" | "ready" | "offline" | "signInAgain" | "problem";
+
+/**
+ *  The drives to list, and the volume the person's home has to itself, whose free space is what
+ *  their files can take up.
+ */
+export type Drives = {
+	list: DriveInfo[],
+	home: DriveInfo | null,
+};
 
 export type ExportFormat = "office" | "openDocument" | "pdf" | "csv" | "png" | "svg";
 

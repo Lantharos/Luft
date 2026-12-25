@@ -1,3 +1,5 @@
+mod arrival;
+
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::process::{Child, ExitStatus};
 
@@ -7,6 +9,7 @@ use super::capture::{Kind, Watch};
 use super::devices::Decoys;
 use super::display::x11;
 use super::stand_ins::StandIns;
+pub use arrival::{Arrivals, Mounts};
 
 pub enum Event {
     Exited(ExitStatus),
@@ -26,7 +29,7 @@ pub struct Watched<'a> {
     pub stand_ins: &'a StandIns,
 }
 
-fn pidfd(child: &Child) -> Result<OwnedFd, String> {
+pub fn pidfd(child: &Child) -> Result<OwnedFd, String> {
     let fd = unsafe { libc::syscall(libc::SYS_pidfd_open, child.id(), 0) };
     if fd < 0 {
         return Err(std::io::Error::last_os_error().to_string());

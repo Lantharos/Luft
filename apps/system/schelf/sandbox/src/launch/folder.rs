@@ -1,5 +1,5 @@
 use std::fs::{self, File, OpenOptions};
-use std::os::fd::AsRawFd;
+use std::os::fd::{AsFd, AsRawFd};
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
@@ -9,10 +9,12 @@ use std::time::{Duration, Instant};
 
 use luft_software::apps::appimage::talk_target;
 
+use super::wait::{Arrivals, pidfd};
+
 const SERVER_WAIT: Duration = Duration::from_secs(10);
 const QUIT_WAIT: Duration = Duration::from_secs(20);
 const UNSANDBOXED_APP: &str = "unsandboxed";
-const SERVER_POLL: Duration = Duration::from_millis(50);
+const QUIT_POLL: Duration = Duration::from_millis(50);
 pub const INSIDE_SERVER: &str = "/run/luft-sandbox";
 pub const SERVER_SOCKET: &str = "launch";
 
@@ -79,28 +81,23 @@ impl Folder {
     }
 
     /// Waits until the sandbox is set up and its server listens, or the
-    /// sandbox ends first.
-    pub fn wait_for_server_or(&self, sandbox: &mut Child) {
-        let socket = self.server().join(SERVER_SOCKET);
-        let started = Instant::now();
-        while !socket.exists()
-            && started.elapsed() < SERVER_WAIT
-            && sandbox.try_wait().is_ok_and(|status| status.is_none())
-        {
-            sleep(SERVER_POLL);
-        }
-    }
-
-    pub fn wait_for_server(&self) -> Result<(), String> {
-        let socket = self.server().join(SERVER_SOCKET);
-        let started = Instant::now();
-        while !socket.exists() {
-            if started.elapsed() > SERVER_WAIT {
+    /// `sandbox` this launch started ends first.
+    pub fn wait_for_server(&self, sandbox: Option<&Child>) -> Result<(), String> {
+        let server = self.server();
+        let socket = server.join(SERVER_SOCKET);
+        let process = sandbox.map(pidfd).transpose()?;
+        let until = Instant::now() + SERVER_WAIT;
+        let arrivals = Arrivals::new()?;
+        arrivals.watch(&self.path)?;
+        loop {
+            arrivals.watch(&server)?;
+            if socket.exists() {
+                return Ok(());
+            }
+            if !arrivals.next(process.as_ref().map(AsFd::as_fd), until)? {
                 return Err("The app is still starting.".into());
             }
-            sleep(SERVER_POLL);
         }
-        Ok(())
     }
 
     /// Remembers the app a launch started without a sandbox, so later
@@ -128,7 +125,7 @@ impl Folder {
             if started.elapsed() > QUIT_WAIT {
                 return Err("The app didn't quit.".into());
             }
-            sleep(SERVER_POLL);
+            sleep(QUIT_POLL);
         }
         Ok(())
     }

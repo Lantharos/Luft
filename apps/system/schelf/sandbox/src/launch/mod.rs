@@ -87,7 +87,7 @@ fn start(id: &str, arguments: Vec<String>) -> Result<i32, String> {
     let arguments = runtime.block_on(files::forward(&session, id, arguments))?;
     match lock {
         Lock::Running => {
-            folder.wait_for_server()?;
+            folder.wait_for_server(None)?;
             Request::Launch { arguments }
                 .send(folder.connect()?)
                 .map_err(|error| error.to_string())?;
@@ -201,7 +201,7 @@ fn sandbox(
     fds::pass(&mut command, &info_file, profile::INFO_FD);
     let started = Instant::now();
     let mut child = command.spawn().map_err(|error| error.to_string())?;
-    folder.wait_for_server_or(&mut child);
+    let listening = folder.wait_for_server(Some(&child));
     let pid = sandbox_pid(&instance);
     if let Some(pid) = pid {
         bus.sandbox_started(pid);
@@ -213,7 +213,7 @@ fn sandbox(
         pid.and_then(crate::drives::pidfd),
         folder.server().join(folder::SERVER_SOCKET),
     );
-    let Ok(server) = folder.connect() else {
+    let Ok(server) = listening.and_then(|()| folder.connect()) else {
         let _ = child.kill();
         let _ = child.wait();
         return Err("The sandbox couldn't be set up.".into());

@@ -60,5 +60,3 @@ A client that breaks the protocol is disconnected with one of these errors:
 | `too_many_buttons` | A seventh button |
 | `duplicate_role` | A second `default` or `cancel` button |
 | `invalid_role` | A role that isn't in the enum |
-
-The alerts check in `kestrel/tools/checks/windows/alerts.ts` drives every request through a small client in `kestrel/tools/fixtures/clients/wayland/alertClient.py`, which is a short example of the wire protocol.

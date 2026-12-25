@@ -340,7 +340,7 @@ When a Wi-Fi network needs a password, NetworkManager asks Roof’s guard. The g
 
 The screencast part serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Roof/Screencast`, with the methods of GNOME Shell's `org.gnome.Shell.Screencast`: `Screencast`, `ScreencastArea` and `StopScreencast`, the `Error` signal and `ScreencastSupported`. Only the shell may call it. The `output` option names the display to record, or the display an area's coordinates are on; without it, an area is in desktop coordinates and a whole recording takes the first display.
 
-It streams the picture from `kestrel-screencast` into GStreamer, trying the same encoders in the same order as today's desktop and remembering one that crashed, and saves into `~/Videos/Screencasts`. A file name template expands `%d` and `%t` to the date and time. Recording stops when the caller leaves the bus.
+It streams the picture from `kestrel-screencast` into GStreamer, trying the encoders in turn and remembering one that crashed, and saves into `~/Videos/Screencasts`. A file name template expands `%d` and `%t` to the date and time. Recording stops when the caller leaves the bus.
 
 ### Tandem
 
@@ -376,7 +376,7 @@ Kestrel sends frame callbacks to a live wallpaper only while some part of a disp
 
 ### Colours
 
-The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent and palette the same way as [today's desktop](/build/colours-and-motion/), from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.luft`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance` plus `WallpaperChroma`, the mean colourfulness of the wallpaper that Kestrel softens Maris by, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes. Glyphs come from the same icon files, at the same sizes, as on today's desktop.
+The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent and palette the [colours](/build/colours-and-motion/) from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.luft`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance` plus `WallpaperChroma`, the mean colourfulness of the wallpaper that Kestrel softens Maris by, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes.
 
 Settings handles [theme files](/inside/desktop/themes/). Opening a file asks before adding it to the library. Select the new theme under Appearance → Themes to apply it.
 

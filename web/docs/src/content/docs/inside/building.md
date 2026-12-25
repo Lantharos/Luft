@@ -87,7 +87,7 @@ os/image/build.sh stage PART FOLDER  # what one folder installs into its part
 os/iso/build.sh                      # the USB stick, in os/iso/state
 ```
 
-The first build downloads Fedora packages, the desktop sources and the web runtime, and takes about an hour. Later builds only remake the parts whose sources changed, and the web runtime when a newer CEF build comes out: the image ships the CEF build Sabine would install, which `os/image/build.sh cef` prints and `LUFT_CEF` pins. Without signing keys, builds make throwaway ones.
+The first build downloads Fedora packages, the desktop sources and the web runtime, and takes about an hour. Later builds only remake the parts whose sources changed, and the web runtime when `os/image/parts/cef.lock` changes. That file pins the CEF build the image ships and its checksum, which the CEF workflow moves to the newest one Sabine would install. Without signing keys, builds make throwaway ones.
 
 ### The parts
 

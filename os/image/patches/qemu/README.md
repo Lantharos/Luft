@@ -1,6 +1,6 @@
 # QEMU patches
 
-The image build rebuilds Fedora's qemu package with these patches ([`parts/stages/rebuild.sh`](../../parts/stages/rebuild.sh)), from the source of the newest version in Fedora's repositories. Its packages are offered as a local repository while the image installs its packages, so they replace Fedora's as a set.
+The image build rebuilds Fedora's qemu package with these patches ([`parts/stages/rebuild.sh`](../../parts/stages/rebuild.sh)), from the source of the newest version in Fedora's repositories. Its packages are offered as a local repository while the image installs its packages, so they replace Fedora's as a set. The ones the image leaves out are published for [system packages](https://docs.luft.computer/inside/system/system-packages/#lufts-qemu) that need them, such as libvirt.
 
 | Patch | Why |
 | --- | --- |

@@ -11,7 +11,7 @@ spec="$top/SPECS/$package.spec"
 source "$(dirname "$0")/../../stages/koji.sh"
 
 mkdir -p "$top"
-dnf install -y --setopt=keepcache=True rpm-build createrepo_c
+dnf install -y --setopt=keepcache=True rpm-build
 curl -fsSL --retry 5 --output "$top/$package-$version.src.rpm" \
   "$(koji_signed "$package" "${version%-*}" "${version##*-}" src)/$package-$version.src.rpm"
 require_fedora_signature "$top/$package-$version.src.rpm"
@@ -30,7 +30,6 @@ env -u CARGO_TARGET_DIR CARGO_PROFILE_RELEASE_LTO=off GIT_AUTHOR_NAME=Luft GIT_A
 mkdir -p "$out"
 if [[ "$every" == every ]]; then
   find "$top/RPMS" -name '*.rpm' -not -name '*-debug*' -exec cp -t "$out" {} +
-  createrepo_c --quiet "$out"
 else
   cp "$top/RPMS"/*/"$package"-[0-9]*.rpm "$out/"
 fi

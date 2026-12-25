@@ -98,10 +98,10 @@ fn special(mode: u32) -> bool {
 }
 
 /// Whether a package only adds programs and files that run with the rights of whoever starts
-/// them: it comes from Fedora's own repositories, and brings none of what changes what the
+/// them: it comes from Fedora's own repositories or Luft's, and brings none of what changes what the
 /// system does as root, no setuid, setgid or file capability programs, and no users or groups.
 pub fn package(rpm: &Rpm) -> bool {
-    rpm.origin == Origin::Fedora
+    matches!(rpm.origin, Origin::Fedora | Origin::Luft)
         && rpm.files.iter().all(|file| {
             !file.capabilities
                 && !special(file.mode)

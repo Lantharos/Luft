@@ -49,7 +49,7 @@ For a release, the identity names `release.yml` instead.
 
 ## What the build trusts
 
-- **Fedora.** Each build resolves `quay.io/fedora/fedora-bootc` to a digest once and copies its x86-64 image, unchanged, to `ghcr.io/lantharos/luft-cache`. Every part is built on exactly that copy by digest, so a build run again still finds it after Fedora has dropped it, and the image's `org.opencontainers.image.base.name` label records it. Fedora doesn't sign the base image, so committing the digest would prove nothing more. Packages come from Fedora's and RPM Fusion's repositories with their signatures checked. The two packages Luft patches and rebuilds, bootc and xdg-desktop-portal, come from Koji's signed copies and are checked against Fedora's key before they're unpacked.
+- **Fedora.** Each build resolves `quay.io/fedora/fedora-bootc` to a digest once and copies its x86-64 image, unchanged, to `ghcr.io/lantharos/luft-cache`. Every part is built on exactly that copy by digest, so a build run again still finds it after Fedora has dropped it, and the image's `org.opencontainers.image.base.name` label records it. Fedora doesn't sign the base image, so committing the digest would prove nothing more. Packages come from Fedora's and RPM Fusion's repositories with their signatures checked. The sources of the packages Luft patches and rebuilds, such as bootc and QEMU, come from Koji's signed copies and are checked against Fedora's key before they're unpacked.
 - **Tools and downloads.** `os/versions.env` pins Bun by version and checksum, and the images the build runs in by digest. CEF is pinned in `os/image/parts/cef.lock` by version and SHA-256. Helium is checked against its publisher's signature, the cursors against a committed checksum, Zypak is fetched at a commit and Sabine at a tag.
 - **Parts.** Each part pushed to `ghcr.io/lantharos/luft-parts` is signed without a key by the workflow that built it. A build only reuses a part whose signature names that workflow, and pulls it by the digest it checked. Anything else under the same tag counts as missing and is built again. The Sabine CLI kept there is signed and checked the same way. It's built once for each Sabine tag and Fedora release, on the Fedora image of the night it was first needed, and the web runtime part ships that build.
 - **The Secure Boot key** is only mounted into build steps without network access: one signs SushiBoot, one the startup image and one NVIDIA's modules. The modules are built first, without any key, in a stage that downloads and runs NVIDIA's code. A second, clean stage that holds only Fedora's kernel headers signs what the first produced.
@@ -58,7 +58,7 @@ Signing only happens in builds from `main`. Builds anywhere else, including your
 
 ## Downloads
 
-USB sticks and their descriptions are published on get.luft.computer:
+USB sticks, their descriptions and Luft's QEMU packages are published on get.luft.computer:
 
 | Path | Holds |
 | --- | --- |
@@ -66,6 +66,7 @@ USB sticks and their descriptions are published on get.luft.computer:
 | `1/luft-VERSION.iso` | Stable releases |
 | `…/latest.json` | The newest stick in that folder: its `path`, `name`, `version`, `size` and `sha256` |
 | `…/notes/VERSION.json` | That version's changelog |
+| `packages/qemu/…` | [The QEMU packages the image leaves out](/inside/system/system-packages/#lufts-qemu), signed with a key made for each build |
 
 Every stick has a `.sha256` next to it, signed twice, with Ed25519 in `.sha256.ed25519.sig` and with ML-DSA-65 in `.sha256.ml-dsa-65.sig`. A checksum only counts when both signatures hold, so a forger would have to break both: ML-DSA-65 stands against quantum computers, and Ed25519 against flaws not yet found in a newer algorithm. The public halves are on luft.computer as [`luft-iso-ed25519.pem`](https://luft.computer/keys/luft-iso-ed25519.pem) and [`luft-iso-ml-dsa-65.pem`](https://luft.computer/keys/luft-iso-ml-dsa-65.pem), and [Making a USB stick](/start/usb-stick/#downloading-luft) shows how to check them with OpenSSL 3.5 or newer.
 

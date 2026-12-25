@@ -88,10 +88,11 @@ FROM builder AS qemu-build
 ARG QEMU
 COPY os/image/patches/qemu/patches /src/os/image/patches/qemu/patches
 COPY os/image/stages/koji.sh /src/os/image/stages/koji.sh
-COPY os/image/parts/stages/rebuild.sh /src/os/image/parts/stages/rebuild.sh
+COPY os/image/parts/stages/rebuild.sh os/image/parts/stages/offer.sh /src/os/image/parts/stages/
 RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     --mount=type=cache,from=cache,source=sccache,target=/var/cache/sccache \
-    /src/os/image/parts/stages/rebuild.sh qemu "${QEMU}" /out/qemu every
+    /src/os/image/parts/stages/rebuild.sh qemu "${QEMU}" /out/qemu every && \
+    /src/os/image/parts/stages/offer.sh qemu /out/qemu /stage
 
 FROM builder AS bootc-build
 ARG BOOTC
@@ -136,6 +137,7 @@ RUN /src/os/image/parts/stages/zypak.sh "${ZYPAK}" /stage
 
 FROM scratch AS upstream
 COPY --from=qemu-build /out/ /
+COPY --from=qemu-build /stage /stage
 COPY --from=bootc-build /rpms/ /rpms/
 COPY --from=xdg-desktop-portal-build /rpms/ /rpms/
 COPY --from=virglrenderer-build /rpms/ /rpms/

@@ -5,12 +5,13 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
-/// Where a package came from: Fedora, a repository file that was added, or a package file
-/// installed by itself.
+/// Where a package came from: Fedora, Luft's own builds of packages the image changes, a
+/// repository file that was added, or a package file installed by itself.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum Origin {
     Fedora,
+    Luft,
     Repository(String),
     File,
 }

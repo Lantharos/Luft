@@ -19,7 +19,7 @@ asks:
   - { ask: third party repo, to: software-sources }
 ---
 
-Everything Schelf installs from Fedora goes into the system as a system package: command-line tools such as `htop` or `gh`, services that start with the computer, such as Tailscale, Docker or libvirt, udev rules for devices, and apps their vendors only ship as system packages, such as 1Password. They come from Fedora or from [software sources you add](#software-sources), and are there for everyone on the computer.
+Everything Schelf installs from Fedora goes into the system as a system package: command-line tools such as `htop` or `gh`, services that start with the computer, such as Tailscale, Docker or libvirt, udev rules for devices, and apps their vendors only ship as system packages, such as 1Password. They come from Fedora or from [software sources you add](#software-sources), except QEMU's, which are Luft's own builds, and are there for everyone on the computer.
 
 ```sh
 schelf install htop
@@ -34,7 +34,7 @@ schelf remove tailscale
 dnf install libvirt-daemon-kvm libvirt-daemon-config-network libvirt-client
 ```
 
-Luft downloads the packages and what they need, checks the signature on every one against Fedora's keys or those of the source it came from, and adds them to the system without changing Luft itself, so their commands work right away and their services start now and with every start after. Schelf lists them under Installed, Packages, where they can be removed too. Opening a package's page in Schelf already starts downloading it, unless the connection is metered.
+Luft downloads the packages and what they need, checks the signature on every one against the keys of where it came from, and adds them to the system without changing Luft itself, so their commands work right away and their services start now and with every start after. Schelf lists them under Installed, Packages, where they can be removed too. Opening a package's page in Schelf already starts downloading it, unless the connection is metered.
 
 - **Apps come with what they recommend**, as on any Fedora, such as `unpaper` for cleaning up scans in gscan2pdf, and are in Gust as soon as they're installed.
 - **Schelf says when an app can't start.** If an app closes right after you open it, Schelf tells you why. When it's missing a library or a program that a package has, Schelf offers to add that package.

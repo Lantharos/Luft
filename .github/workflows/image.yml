@@ -578,6 +578,28 @@ jobs:
         if: always()
         run: rm -rf "$LUFT_KEYS"
 
+      - name: Publish the QEMU packages the image leaves out
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          part="$LUFT_IMAGE_STATE/parts/upstream"
+          address="$(sed -n 's/^baseurl=//p' "$part/stage/usr/share/dnf5/repos.d/luft-qemu.repo")"
+          if ! curl -sfI -o /dev/null "$address/repodata/repomd.xml"; then
+            copy() {
+              aws s3 cp "$part/qemu" "s3://$R2_BUCKET/${address#"$DOWNLOADS"/}" --recursive --exclude "*" --include "$1" \
+                --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+            }
+            copy "*.rpm"
+            copy "repodata/*.xml.*"
+            copy "repodata/repomd.xml"
+          fi
+
       - name: Compare packages, services and image sizes
         id: inventory
         shell: bash

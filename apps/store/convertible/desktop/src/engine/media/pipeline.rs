@@ -13,7 +13,10 @@ use crate::engine::Progress;
 use crate::engine::error::{Failure, Result};
 use crate::engine::job::{Job, Range};
 
+type Blocks = Arc<Mutex<Option<Vec<(gst::Pad, gst::PadProbeId)>>>>;
+
 const TICK: Duration = Duration::from_millis(250);
+
 fn seconds(value: f64) -> gst::ClockTime {
     gst::ClockTime::from_nseconds((value.max(0.0) * 1e9) as u64)
 }
@@ -134,36 +137,28 @@ pub fn run(
     };
     build.routes_for(plan)?;
     let routes = Arc::new(Mutex::new(std::mem::take(&mut build.routes)));
-    let (ready_sender, ready) = mpsc::channel::<()>();
-    let streams = usize::from(info.video.is_some()) + info.audio.len();
-    let blocks: Arc<Mutex<Vec<(gst::Pad, gst::PadProbeId)>>> = Arc::default();
-    let trimming = job.edits.trim.is_some();
-    {
+    let (arrived, ready) = mpsc::channel::<()>();
+    let blocks: Blocks = Arc::new(Mutex::new(job.edits.trim.map(|_| Vec::new())));
+    parser.connect_pad_added({
         let (routes, pipeline, blocks) = (routes.clone(), pipeline.clone(), blocks.clone());
-        let sender = Mutex::new(ready_sender);
-        parser.connect_pad_added(move |_, pad| {
-            if trimming {
+        move |_, pad| {
+            if let Some(blocked) = blocks
+                .lock()
+                .expect("the block list isn't poisoned")
+                .as_mut()
+            {
+                let arrived = arrived.clone();
                 let probe = pad.add_probe(
                     gst::PadProbeType::BLOCK | gst::PadProbeType::BUFFER,
-                    |_, _| gst::PadProbeReturn::Ok,
+                    move |_, _| {
+                        let _ = arrived.send(());
+                        gst::PadProbeReturn::Ok
+                    },
                 );
-                if let Some(probe) = probe {
-                    blocks
-                        .lock()
-                        .expect("the block list isn't poisoned")
-                        .push((pad.clone(), probe));
-                }
+                blocked.extend(probe.map(|probe| (pad.clone(), probe)));
             }
             route_pad(&routes, &pipeline, pad);
-            let seen = blocks.lock().expect("the block list isn't poisoned").len();
-            if trimming && seen == streams {
-                let _ = sender.lock().expect("the sender isn't poisoned").send(());
-            }
-        });
-    }
-    parser.connect_no_more_pads({
-        let routes = routes.clone();
-        move |_| release_unused(&routes)
+        }
     });
     pipeline
         .set_state(gst::State::Playing)
@@ -188,24 +183,11 @@ pub fn run(
     gif_sink::finish()
 }
 
-fn release_unused(routes: &Mutex<Vec<Route>>) {
-    for route in routes
-        .lock()
-        .expect("the route list isn't poisoned")
-        .iter()
-        .filter(|route| !route.taken)
-    {
-        if let Some(pad) = route.target.static_pad("sink") {
-            pad.send_event(gst::event::Eos::new());
-        }
-    }
-}
-
 fn seek(
     ready: &mpsc::Receiver<()>,
     pipeline: &gst::Pipeline,
     trim: Range,
-    blocks: &Mutex<Vec<(gst::Pad, gst::PadProbeId)>>,
+    blocks: &Blocks,
 ) -> Result<()> {
     let bus = pipeline.bus().expect("a pipeline has a bus");
     while ready.recv_timeout(TICK).is_err() {
@@ -224,9 +206,13 @@ fn seek(
         gst::SeekType::Set,
         seconds(trim.end),
     );
-    let mut blocks = blocks.lock().expect("the block list isn't poisoned");
+    let blocks = blocks
+        .lock()
+        .expect("the block list isn't poisoned")
+        .take()
+        .unwrap_or_default();
     let sent = blocks.first().is_some_and(|(pad, _)| pad.send_event(event));
-    for (pad, probe) in blocks.drain(..) {
+    for (pad, probe) in blocks {
         pad.remove_probe(probe);
     }
     if sent {

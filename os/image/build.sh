@@ -44,8 +44,8 @@ localhost/luft-kernel:$FEDORA, where os/image/seal.sh takes it from.
 
 The image is put together from parts: Kestrel, the boot services, the Twemoji font, the assets (Luft's
 cursors and what the FIDO Alliance's Metadata Service says about each model of
-security key), the upstream programs (bootc, IBus, xdg-desktop-portal, virglrenderer and QEMU rebuilt with
-Luft's patches, and Zypak), the cloud drive helper, the web runtime, Helium, the system services, each app, the
+security key), the upstream programs (bootc, IBus, xdg-desktop-portal, virglrenderer, libusbmuxd and QEMU
+rebuilt with Luft's patches, and Zypak), the cloud drive helper, the web runtime, Helium, the system services, each app, the
 schelf.store releases it preinstalls and NVIDIA's driver. Each part is an image named after a hash of everything it's
 built from, the Fedora image's digest and the CEF build included, in LUFT_PARTS (default
 localhost/luft-parts), so a build only makes the parts that changed. The apps that are missing
@@ -188,22 +188,23 @@ resolve_upstream() {
     return
   fi
   pull_base
-  local name version ibus="" portal="" virgl="" qemu="" rclone=""
+  local name version ibus="" portal="" virgl="" usbmuxd="" qemu="" rclone=""
   while IFS='=' read -r name version; do
     case "$name" in
       ibus) ibus="$version" ;;
       xdg-desktop-portal) portal="$version" ;;
       virglrenderer) virgl="$version" ;;
+      libusbmuxd) usbmuxd="$version" ;;
       qemu) qemu="$version" ;;
       rclone) rclone="$version" ;;
     esac
   done < <(podman run --rm "$base" dnf repoquery --quiet --latest-limit 1 --arch "$(uname -m)" \
-    --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' ibus xdg-desktop-portal virglrenderer qemu rclone)
-  [[ -n "$ibus" && -n "$portal" && -n "$virgl" && -n "$qemu" && -n "$rclone" ]] || {
-    echo "Failed to resolve upstream versions (ibus=$ibus portal=$portal virgl=$virgl qemu=$qemu rclone=$rclone)" >&2
+    --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' ibus xdg-desktop-portal virglrenderer libusbmuxd qemu rclone)
+  [[ -n "$ibus" && -n "$portal" && -n "$virgl" && -n "$usbmuxd" && -n "$qemu" && -n "$rclone" ]] || {
+    echo "Failed to resolve upstream versions (ibus=$ibus portal=$portal virgl=$virgl usbmuxd=$usbmuxd qemu=$qemu rclone=$rclone)" >&2
     return 1
   }
-  echo "IBUS=$ibus PORTAL=$portal VIRGL=$virgl QEMU=$qemu RCLONE=$rclone"
+  echo "IBUS=$ibus PORTAL=$portal VIRGL=$virgl USBMUXD=$usbmuxd QEMU=$qemu RCLONE=$rclone"
 }
 
 resolve_rebuilds() {

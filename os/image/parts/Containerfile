@@ -129,6 +129,14 @@ RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     /src/os/image/parts/stages/rebuild.sh ibus "${IBUS}" /out every && \
     mkdir /rpms && cp /out/ibus{,-libs,-gtk3,-gtk4,-panel,-wayland}-[0-9]*.rpm /out/python3-ibus-[0-9]*.rpm /rpms/
 
+FROM builder AS libusbmuxd-build
+ARG USBMUXD
+COPY os/image/patches/libusbmuxd/patches /src/os/image/patches/libusbmuxd/patches
+COPY os/image/stages/koji.sh /src/os/image/stages/koji.sh
+COPY os/image/parts/stages/rebuild.sh /src/os/image/parts/stages/rebuild.sh
+RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
+    /src/os/image/parts/stages/rebuild.sh libusbmuxd "${USBMUXD}" /rpms
+
 FROM builder AS zypak-build
 ARG ZYPAK=693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
 COPY os/image/parts/stages/zypak.sh /src/os/image/parts/stages/zypak.sh
@@ -141,6 +149,7 @@ COPY --from=bootc-build /rpms/ /rpms/
 COPY --from=xdg-desktop-portal-build /rpms/ /rpms/
 COPY --from=virglrenderer-build /rpms/ /rpms/
 COPY --from=ibus-build /rpms/ /rpms/
+COPY --from=libusbmuxd-build /rpms/ /rpms/
 COPY --from=zypak-build /stage /stage
 
 FROM builder AS sabine-build

@@ -27,6 +27,8 @@ jobs:
             repository: https://github.com/flatpak/xdg-desktop-portal.git
           - package: virglrenderer
             repository: https://gitlab.freedesktop.org/virgl/virglrenderer.git
+          - package: libusbmuxd
+            repository: https://github.com/libimobiledevice/libusbmuxd.git
           - package: qemu
             repository: https://gitlab.com/qemu-project/qemu.git
           - package: ibus

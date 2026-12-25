@@ -29,11 +29,12 @@ pub fn expire(state_dir: &Path) -> Result<()> {
     let Some(user) = phase::pending_user(state_dir) else {
         return Ok(());
     };
-    let initial_session = Path::new("/var").join(greetd::INITIAL_SESSION);
+    let system = Deployment::running();
+    let initial_session = system.var(greetd::INITIAL_SESSION);
     if greetd::signs_in(&initial_session).as_deref() == Some(setup_account::NAME) {
-        handoff::sign_in(&Deployment::running(), &user)?;
+        handoff::sign_in(&system, &user)?;
     }
-    if account::ids(Path::new("/etc"), setup_account::NAME).is_ok()
+    if account::ids(&system.etc(""), setup_account::NAME).is_ok()
         && let Err(error) = setup_account::remove()
     {
         eprintln!("The setup account wasn't removed: {error:#}");

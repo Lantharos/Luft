@@ -185,7 +185,9 @@ At sign-in Roof opens each app once, leaving apps that start automatically to th
 
 ## Crash recovery
 
-`kestrel-wrapper` holds the Wayland socket and starts Kestrel again when it crashes, passing the socket in `WAYLAND_SOCKET_NAME` and `WAYLAND_SOCKET_FD` and setting `KESTREL_RESTARTED`. A restarted Kestrel doesn't run its command again, since the shell that command started is still running. After three crashes within a minute the session ends.
+`kestrel-wrapper` holds the Wayland socket and starts Kestrel again when it crashes or exits with an error, passing the socket in `WAYLAND_SOCKET_NAME` and `WAYLAND_SOCKET_FD` and setting `KESTREL_RESTARTED`. Kestrel notes the process of the command it ran in `$XDG_RUNTIME_DIR/kestrel/<socket>/session`, so a restarted Kestrel follows the shell that's still running instead of starting another, and ends the session when that shell does. When the first Kestrel failed before it ran its command, the next one runs it. After three crashes or errors within a minute the session ends.
+
+Most errors never get that far. Kestrel logs one that belongs to a single event or app and carries on. When the GPU was reset or a frame couldn't be drawn, it starts over on a new GPU device and uploads every window again. Only four failed frames in a row, or losing the seat, make it exit.
 
 Half a second after windows change, Kestrel writes where they are to `$XDG_RUNTIME_DIR/kestrel/<socket>/windows.json`: each window's process, app id, title, position, size, whether it's maximized, fullscreen, minimized, kept on top or snapped, and which one has the focus. After a restart it waits up to a minute for those processes to reconnect. A window from the same process and app, preferring the same title, takes the saved place before its first configure, then its stacking, state and the focus come back. Kestrel follows the waited-for processes through pidfds, so an app whose processes all end before its windows come back counts as lost straight away. Lost apps are handed to the first `kestrel_activation_v1` of version 3 to reopen once, or to the next one bound if that one is gone.
 

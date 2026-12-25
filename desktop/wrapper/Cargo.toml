@@ -1,7 +1,7 @@
 [package]
 name = "kestrel-wrapper"
 version = "0.1.0"
-description = "Holds Kestrel's Wayland socket and starts Kestrel again after a crash, so apps that reconnect keep their windows"
+description = "Holds Kestrel's Wayland socket and starts Kestrel again when it crashes or fails, so apps that reconnect keep their windows"
 authors = ["Kristof"]
 edition.workspace = true
 rust-version.workspace = true

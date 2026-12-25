@@ -20,15 +20,17 @@ static DOWNLOADS: AtomicU64 = AtomicU64::new(0);
 fn is_on_the_internet(address: IpAddr) -> bool {
     match address {
         IpAddr::V4(address) => {
-            let [first, second, ..] = address.octets();
+            let [first, second, third, _] = address.octets();
             !(address.is_loopback()
                 || address.is_private()
                 || address.is_link_local()
                 || address.is_unspecified()
-                || address.is_broadcast()
                 || address.is_multicast()
                 || first == 0
-                || (first == 100 && second & 0xc0 == 64))
+                || first >= 240
+                || (first == 100 && second & 0xc0 == 64)
+                || (first == 198 && second & 0xfe == 18)
+                || (first, second, third) == (192, 0, 0))
         }
         IpAddr::V6(address) => match address.to_ipv4_mapped() {
             Some(mapped) => is_on_the_internet(IpAddr::V4(mapped)),
@@ -170,6 +172,9 @@ mod tests {
             "192.168.1.1",
             "169.254.169.254",
             "100.64.0.1",
+            "198.18.0.1",
+            "192.0.0.8",
+            "255.255.255.255",
             "0.0.0.0",
             "::1",
             "::",

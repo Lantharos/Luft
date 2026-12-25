@@ -10,14 +10,19 @@
 
 	interface Props {
 		access: Access;
+		problem: string;
 		refresh: () => Promise<void>;
 		onclose: () => void;
 	}
 
-	let { access, refresh, onclose }: Props = $props();
+	let { access, problem, refresh, onclose }: Props = $props();
 </script>
 
 <SubPage title={t('settings-passwords-apps')} {onclose}>
+	{#if problem}
+		<p class="-my-3 px-2 text-[13px] text-[var(--danger)]">{problem}</p>
+	{/if}
+
 	<div class="flex">
 		<Card title={t('settings-passwords-apps-allowed')} icon={AppWindow} span={6} onclick={() => app.open('apps')}>
 			<span class="text-[13.5px] text-[var(--text-soft)]">{t('settings-passwords-apps-allowed-hint')}</span>

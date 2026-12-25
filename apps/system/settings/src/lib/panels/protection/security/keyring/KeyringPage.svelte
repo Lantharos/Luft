@@ -1,6 +1,7 @@
 <script lang="ts">
 	import KeyRound from '@luft/symbols/icons/key-round';
 	import { t } from '@luft/i18n';
+	import { errorText } from '@luft/ui';
 	import type { Access } from '#lib/bindings.js';
 	import StateHero from '#lib/components/cards/StateHero.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
@@ -23,6 +24,7 @@
 	const runner = new Runner(() => keyring.load());
 
 	let access = $state<Access | null>(null);
+	let accessProblem = $state('');
 	let unlocked = $derived(!!keyring.current && !keyring.current.locked);
 	let latestAccessRequest = 0;
 
@@ -33,25 +35,31 @@
 	function closeAccess() {
 		latestAccessRequest++;
 		access = null;
+		accessProblem = '';
 	}
 
 	async function loadAccess() {
 		const asked = ++latestAccessRequest;
-		const loaded = await keyringAccess().catch(() => null);
-		if (asked === latestAccessRequest && unlocked) access = loaded;
+		accessProblem = '';
+		try {
+			const loaded = await keyringAccess();
+			if (asked === latestAccessRequest && unlocked) access = loaded;
+		} catch (reason) {
+			if (asked === latestAccessRequest) accessProblem = errorText(reason);
+		}
 	}
 </script>
 
 {#if access && unlocked}
-	<AccessPage {access} refresh={loadAccess} onclose={closeAccess} />
+	<AccessPage {access} problem={accessProblem} refresh={loadAccess} onclose={closeAccess} />
 {:else}
 	<SubPage title={t('settings-passwords-title')} {onclose}>
 		{#if keyring.current === null}
 			<StateHero title={t('settings-passwords-title')} detail={t('settings-passwords-not-running')} icon={KeyRound} tint="protection" />
 		{:else if keyring.current}
 			<KeyringHero keyring={keyring.current} {runner} />
-			{#if runner.error}
-				<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{runner.error}</p>
+			{#if runner.error || accessProblem}
+				<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{runner.error || accessProblem}</p>
 			{/if}
 			<UnlockTiles keyring={keyring.current} {fingerprintReader} {runner} onaccess={loadAccess} />
 

@@ -17,6 +17,7 @@ use crate::L10N;
 use crate::context::Context;
 use crate::shared::notify::{self, Notification, NotificationsProxy, Sound, URGENCY_CRITICAL};
 use crate::shared::settings::Schemas;
+use crate::shared::system::LoginProxy;
 use disk_space::{DiskSpace, Low};
 use trash::Trash;
 
@@ -38,6 +39,10 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
         .await?
         .receive_action_invoked()
         .await?;
+    let mut sleeps = LoginProxy::new(&context.system)
+        .await?
+        .receive_prepare_for_sleep()
+        .await?;
     let session = context.session.clone();
     tokio::spawn(async move {
         let mut disk_space = DiskSpace::default();
@@ -45,7 +50,7 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
         let mut warned_path = PathBuf::new();
         let mut thumbnails_due = Some(Instant::now() + SETTLE);
         let mut files_due = Some(Instant::now() + SETTLE);
-        let mut daily = interval_at(Instant::now() + DAILY, DAILY);
+        let (mut daily_ran, mut hourly_ran) = (SystemTime::now(), SystemTime::now());
         let mut hourly = interval_at(Instant::now() + HOURLY, HOURLY);
         let mut disk_check = interval(DISK_CHECK);
         loop {
@@ -67,12 +72,22 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
                     purge_temp(&settings).await;
                     trash_screenshots(&settings).await;
                 }
-                _ = daily.tick() => {
-                    purge_thumbnails(&settings).await;
-                    purge_temp(&settings).await;
-                    trash_screenshots(&settings).await;
+                _ = hourly.tick() => {
+                    hourly_ran = SystemTime::now();
+                    purge_trash(&settings).await;
+                    if overdue(daily_ran, DAILY) {
+                        daily_ran = SystemTime::now();
+                        purge_thumbnails(&settings).await;
+                        purge_temp(&settings).await;
+                        trash_screenshots(&settings).await;
+                    }
                 }
-                _ = hourly.tick() => purge_trash(&settings).await,
+                Some(signal) = sleeps.next() => {
+                    let woke = signal.args().is_ok_and(|args| !args.start);
+                    if woke && overdue(hourly_ran, HOURLY) {
+                        hourly.reset_immediately();
+                    }
+                }
                 _ = disk_check.tick() => {
                     let volumes = tokio::task::spawn_blocking(disk_space::volumes)
                         .await
@@ -100,6 +115,12 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
         }
     });
     Ok(())
+}
+
+/// Whether `every` has passed since `ran` by the wall clock, which unlike
+/// timers goes on while the computer sleeps.
+fn overdue(ran: SystemTime, every: Duration) -> bool {
+    ran.elapsed().is_ok_and(|since| since >= every)
 }
 
 async fn purge_thumbnails(settings: &Schemas) {

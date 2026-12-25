@@ -3,6 +3,7 @@
 //! closing, and what is under a point of them.
 
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -42,6 +43,10 @@ struct Pressed {
 }
 
 static LAST_KEY: Mutex<Option<Pressed>> = Mutex::new(None);
+/// Whether the pointer is over the window the desktop last put it on. While
+/// it couldn't go there, presses would land in whatever is under it instead.
+static ARRIVED: AtomicBool = AtomicBool::new(false);
+static HELD: Mutex<Vec<Button>> = Mutex::new(Vec::new());
 
 fn send(inputs: &[INPUT]) {
     // SAFETY: the inputs are complete structs of the size given.
@@ -116,12 +121,11 @@ fn uncover(window: HWND, point: POINT) -> bool {
 }
 
 pub fn pointer(id: u64, x: f64, y: f64) {
-    let Some(point) = on_screen(id, x, y) else {
+    let point = on_screen(id, x, y).filter(|point| uncover(handle(id), *point));
+    ARRIVED.store(point.is_some(), Ordering::Relaxed);
+    let Some(point) = point else {
         return;
     };
-    if !uncover(handle(id), point) {
-        return;
-    }
     let (width, height) = screen();
     let scale = |at: i32, size: u32| (at.clamp(0, size as i32 - 1) * 65535) / (size as i32 - 1);
     send(&[mouse(
@@ -132,7 +136,26 @@ pub fn pointer(id: u64, x: f64, y: f64) {
     )]);
 }
 
+/// Whether a press or release goes to Windows: a press only where the
+/// pointer arrived, a release only after its press.
+fn goes_through(button: Button, pressed: bool) -> bool {
+    let mut held = HELD.lock().unwrap();
+    let before = held.len();
+    held.retain(|other| *other != button);
+    if !pressed {
+        return held.len() < before;
+    }
+    let arrived = ARRIVED.load(Ordering::Relaxed);
+    if arrived {
+        held.push(button);
+    }
+    arrived
+}
+
 pub fn button(button: Button, pressed: bool) {
+    if !goes_through(button, pressed) {
+        return;
+    }
     let (down, up, data) = match button {
         Button::Left => (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, 0),
         Button::Middle => (MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP, 0),
@@ -149,6 +172,9 @@ pub fn button(button: Button, pressed: bool) {
 }
 
 pub fn scroll(vertical: i32, horizontal: i32) {
+    if !ARRIVED.load(Ordering::Relaxed) {
+        return;
+    }
     if vertical != 0 {
         send(&[mouse(MOUSEEVENTF_WHEEL, 0, 0, vertical)]);
     }

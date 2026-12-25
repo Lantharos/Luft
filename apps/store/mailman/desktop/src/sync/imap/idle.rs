@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::accounts::{Account, Credentials, Protocol};
+use crate::accounts::{Account, Credentials, Protocol, SignInError};
 use crate::protocols::imap::Client;
 use crate::store::now;
 use crate::sync::push::{Ended, Watch};
@@ -16,11 +16,12 @@ pub fn listen(
     let Protocol::Imap { imap, .. } = &account.config.protocol else {
         return Ok(Ended::Unsupported);
     };
-    let (mut client, expires) = signed_in(account, credentials, |login| -> Result<_, String> {
-        let mut client = Client::connect(imap)?;
-        client.login(&login)?;
-        Ok(client)
-    })?;
+    let (mut client, expires) =
+        signed_in(account, credentials, |login| -> Result<_, SignInError> {
+            let mut client = Client::connect(imap)?;
+            client.login(&login)?;
+            Ok(client)
+        })?;
     if !client.has("IDLE") {
         client.logout();
         return Ok(Ended::Unsupported);

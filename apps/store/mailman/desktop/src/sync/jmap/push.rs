@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::accounts::{Account, Credentials};
+use crate::accounts::{Account, Credentials, SignInError};
 use crate::protocols::jmap::{self, Client};
 use crate::protocols::sse::EventStream;
 use crate::store::now;
@@ -15,7 +15,7 @@ pub fn listen(
     credentials: &Credentials,
     watch: &Watch,
 ) -> Result<Ended, String> {
-    let (source, expires) = signed_in(account, credentials, |login| -> Result<_, String> {
+    let (source, expires) = signed_in(account, credentials, |login| -> Result<_, SignInError> {
         Ok(Client::connect(session, &login)?
             .event_source()
             .map(|url| (url, jmap::authorization(&login))))

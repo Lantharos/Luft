@@ -50,11 +50,11 @@ fn open(account: &Account, login: Login) -> Result<Box<dyn Remote>, SignInError>
     })
 }
 
-pub fn signed_in<T, E: From<SignInError>>(
+pub fn signed_in<T>(
     account: &Account,
     credentials: &Credentials,
-    mut attempt: impl FnMut(Login) -> Result<T, E>,
-) -> Result<(T, Option<i64>), E> {
+    mut attempt: impl FnMut(Login) -> Result<T, SignInError>,
+) -> Result<(T, Option<i64>), SignInError> {
     let login = credentials.login(account)?;
     let expires = login.expires();
     let token = match &login {
@@ -63,12 +63,12 @@ pub fn signed_in<T, E: From<SignInError>>(
     };
     match (attempt(login), token) {
         (Ok(value), _) => Ok((value, expires)),
-        (Err(_), Some(rejected)) => {
+        (Err(SignInError::Refused(_)), Some(rejected)) => {
             let login = credentials.renew(account, &rejected)?;
             let expires = login.expires();
             attempt(login).map(|value| (value, expires))
         }
-        (Err(error), None) => Err(error),
+        (Err(error), _) => Err(error),
     }
 }
 

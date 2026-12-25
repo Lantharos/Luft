@@ -183,7 +183,6 @@ pub(super) fn activate(
     phrase: &Secret,
     password: &Secret,
 ) -> Result<()> {
-    account::check_password(password)?;
     let phrase = keys::recovery_key(phrase)?;
     replace(
         user,

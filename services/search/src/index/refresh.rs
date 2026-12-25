@@ -8,6 +8,8 @@ use super::tree::{Changes, Folder, Kind, ROOT, Tree};
 use super::walk::Visit;
 use super::watch::Event;
 
+const DAY: i64 = 24 * 60 * 60 * 1_000_000_000;
+
 #[derive(Default)]
 struct Pending {
     lost: bool,
@@ -162,10 +164,12 @@ impl Tree {
             if let Some(info) = stat(&path)
                 && node.modified != info.modified
             {
+                if node.modified / DAY != info.modified / DAY {
+                    folder.revision = self.revision;
+                    self.changes.names = true;
+                }
                 node.modified = info.modified;
                 node.kind = Kind::file(&info);
-                folder.revision = self.revision;
-                self.changes.names = true;
             }
             path.pop();
             self.changes.files.push(child);

@@ -73,6 +73,10 @@ export const commands = {
 		name: string,
 		value: Value,
 	}, options?: CallOptions) => invoke<null>("settings_save", params, options),
+	share: (params: {
+		from: string,
+		to: string,
+	}, options?: CallOptions) => invoke<null>("share", params, options),
 	transcribe: (params: {
 		path: string,
 		from: number,
@@ -109,6 +113,7 @@ export const events = {
 	recordingFailed: (callback: (payload: string) => void) => listen<string>("recording.failed", callback),
 	recordingLevel: (callback: (payload: number) => void) => listen<number>("recording.level", callback),
 	speechChanged: (callback: (payload: null) => void) => listen<null>("speech.changed", callback),
+	windowCloseAsked: (callback: (payload: null) => void) => listen<null>("window.closeAsked", callback),
 	windowPresent: (callback: (payload: null) => void) => listen<null>("window.present", callback),
 };
 

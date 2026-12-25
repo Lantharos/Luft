@@ -1,18 +1,12 @@
 <script lang="ts">
-	import { appWindow } from '@lantharos/sabine';
 	import Settings from '@luft/symbols/icons/settings-2';
 	import { t } from '@luft/i18n';
 	import { IconButton, WindowControls } from '@luft/ui';
 	import SettingsDialog from '#lib/settings/SettingsDialog.svelte';
-	import { session } from '#lib/app/session.svelte.js';
+	import { closing } from '#lib/app/closing.svelte.js';
 	import Tabs from './Tabs.svelte';
 
 	let settingsOpen = $state(false);
-
-	async function close() {
-		await session.settle();
-		await appWindow.close();
-	}
 </script>
 
 <header class="drag-region flex h-[50px] flex-none items-center gap-3 pr-4 pl-3">
@@ -21,7 +15,7 @@
 	<div data-no-drag>
 		<IconButton icon={Settings} label={t('settings-title')} onclick={() => (settingsOpen = true)} />
 	</div>
-	<WindowControls onclose={() => void close()} />
+	<WindowControls onclose={() => void closing.close()} />
 </header>
 
 {#if settingsOpen}

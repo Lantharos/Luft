@@ -51,7 +51,7 @@ fn visibility_changed(visibility: WindowVisibility) {
 }
 
 fn window(window: SabineWindow) -> SabineWindow {
-    bridge::register(WINDOW.apply(window))
+    bridge::register(luft_app::page_closes(WINDOW.apply(window), &EVENTS))
         .bridge_event(&PRESENT)
         .background()
         .on_launched(|process| {

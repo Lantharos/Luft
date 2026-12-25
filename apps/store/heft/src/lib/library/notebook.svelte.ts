@@ -1,5 +1,6 @@
 import { recent } from '#lib/app/recent.svelte.js';
-import { readFile, replaceFile, WriteQueue, writeJson } from '#lib/bridge/files.js';
+import { writeJson } from '#lib/bridge/files.js';
+import { WriteQueue } from '#lib/bridge/saving.svelte.js';
 import { commands } from '#lib/bindings.js';
 import { newId } from '#lib/ink/stroke.js';
 import { SvelteMap } from 'svelte/reactivity';
@@ -18,7 +19,7 @@ export class OpenNotebook {
 	readonly loaded = new Map<string, PageStore>();
 	readonly revisions = new SvelteMap<string, number>();
 	private readonly loading = new Map<string, Promise<PageStore>>();
-	private readonly queue = new WriteQueue();
+	private readonly queue = new WriteQueue(() => writeJson(`${this.folder}/notebook.json`, $state.snapshot(this.meta)));
 	private readonly undone: string[] = [];
 	private readonly done: string[] = [];
 	private readonly shown = new Map<string, number>();
@@ -62,7 +63,7 @@ export class OpenNotebook {
 					if (change.objects) void searchIndex.setTyped(this.entry, id, store.document.objects.map((object) => object.text ?? '').join('\n').trim());
 				});
 				this.loaded.set(id, store);
-				this.evict();
+				void this.evict();
 				return store;
 			});
 			this.loading.set(id, pending);
@@ -87,16 +88,14 @@ export class OpenNotebook {
 			const count = (this.shown.get(id) ?? 1) - 1;
 			if (count) this.shown.set(id, count);
 			else this.shown.delete(id);
-			this.evict();
+			void this.evict();
 		};
 	}
 
-	private evict() {
-		for (const [id, store] of this.loaded) {
-			if (this.loaded.size <= KEEP_LOADED) break;
-			if (this.shown.has(id)) continue;
-			this.loaded.delete(id);
-			void store.compact();
+	private async evict() {
+		const idle = [...this.loaded].filter(([id]) => !this.shown.has(id)).slice(0, Math.max(0, this.loaded.size - KEEP_LOADED));
+		for (const [id, store] of idle) {
+			if ((await store.compact()) && store.compacted && !this.shown.has(id) && this.loaded.get(id) === store) this.loaded.delete(id);
 		}
 	}
 
@@ -129,9 +128,8 @@ export class OpenNotebook {
 
 	async duplicatePage(index: number): Promise<PageEntry> {
 		const source = this.meta.pages[index];
-		await (await this.load(source.id)).compact(true);
 		const copy: PageEntry = { ...$state.snapshot(source), id: newId(), created: Date.now() };
-		await replaceFile(`${this.folder}/pages/${copy.id}.page`, await readFile(`${this.folder}/pages/${source.id}.page`));
+		await (await this.load(source.id)).writeTo(`${this.folder}/pages/${copy.id}.page`);
 		this.meta.pages.splice(index + 1, 0, copy);
 		this.changed();
 		return copy;
@@ -162,16 +160,21 @@ export class OpenNotebook {
 	async sendPage(index: number, target: OpenNotebook, at = target.meta.pages.length) {
 		const page = this.meta.pages[index];
 		const store = await this.load(page.id);
-		await store.compact(true);
+		const files = store.document.objects.flatMap(({ asset }) => (asset ? [`assets/${asset}`] : []));
+		if (page.pdf) files.push(`sources/${page.pdf.source}`);
+		await Promise.all(files.map((file) => commands.share({ from: `${this.folder}/${file}`, to: `${target.folder}/${file}` })));
+		await store.writeTo(`${target.folder}/pages/${page.id}.page`);
 		this.loaded.delete(page.id);
-		await commands.rename({ from: `${this.folder}/pages/${page.id}.page`, to: `${target.folder}/pages/${page.id}.page` });
-		await commands.remove({ path: `${this.folder}/pages/${page.id}.journal` });
-		this.meta.pages.splice(index, 1);
+		store.drop();
+		this.meta.pages.splice(this.indexOf(page.id), 1);
 		this.meta.sections = this.meta.sections.filter((section) => section.page !== page.id);
 		if (!this.meta.pages.length) this.addPage(0);
 		target.meta.pages.splice(at, 0, page);
-		this.changed();
 		target.changed();
+		this.changed();
+		void searchIndex.move(page.id, this.entry, target.entry);
+		if (!(await target.save()) || !(await this.save())) return;
+		await Promise.all(['page', 'journal'].map((kind) => commands.remove({ path: `${this.folder}/pages/${page.id}.${kind}` })));
 	}
 
 	setPaper(paper: Paper, page: string | undefined, own: boolean) {
@@ -208,17 +211,18 @@ export class OpenNotebook {
 
 	save() {
 		clearTimeout(this.saveTimer);
-		const snapshot = $state.snapshot(this.meta);
-		return this.queue.run(() => writeJson(`${this.folder}/notebook.json`, snapshot));
+		this.saveTimer = 0;
+		return this.queue.run();
 	}
 
 	async settle() {
-		await this.save();
-		await Promise.all([...this.loaded.values()].map((store) => store.compact()));
+		await Promise.all([this.saveTimer ? this.save() : this.queue.settled, ...[...this.loaded.values()].map((store) => store.compact())]);
 	}
 
 	drop() {
 		clearTimeout(this.saveTimer);
+		this.queue.drop();
+		for (const store of this.loaded.values()) store.drop();
 		this.loaded.clear();
 	}
 }

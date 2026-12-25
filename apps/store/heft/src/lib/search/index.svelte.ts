@@ -113,6 +113,19 @@ class SearchIndex {
 	setTyped(notebook: NotebookEntry, page: string, text: string) {
 		const entries = (this.pages.get(notebook.meta.id) ?? []).filter((entry) => !(entry.page === page && entry.kind === 'typed'));
 		if (text) entries.push({ page, kind: 'typed', text, folded: fold(text) });
+		return this.keep(notebook, entries);
+	}
+
+	async move(page: string, from: NotebookEntry, to: NotebookEntry) {
+		const moves = (entry: PageText) => entry.page === page && entry.kind !== 'said';
+		const entries = this.pages.get(from.meta.id);
+		const others = this.pages.get(to.meta.id);
+		if (!entries || !others) return;
+		await this.keep(to, [...others, ...entries.filter(moves)]);
+		await this.keep(from, entries.filter((entry) => !moves(entry)));
+	}
+
+	private keep(notebook: NotebookEntry, entries: PageText[]) {
 		this.pages.set(notebook.meta.id, entries);
 		this.revision++;
 		const typed = Object.fromEntries(entries.filter((entry) => entry.kind === 'typed').map((entry) => [entry.page, entry.text]));

@@ -1,3 +1,4 @@
+import { toasts } from '#lib/app/toasts.js';
 import { library } from '#lib/library/library.svelte.js';
 import { drag, type Payload, type Target } from './drag.svelte';
 
@@ -38,7 +39,7 @@ async function dropSubject(id: string, target: Target, after: boolean) {
 }
 
 drag.handler = (payload, target, after) => {
-	if (payload.kind === 'page') void dropPage(payload, target, after);
-	else if (payload.kind === 'notebook') void dropNotebook(payload.id, target);
-	else void dropSubject(payload.id, target, after);
+	if (payload.kind === 'page') void dropPage(payload, target, after).catch(toasts.fail);
+	else if (payload.kind === 'notebook') void dropNotebook(payload.id, target).catch(toasts.fail);
+	else void dropSubject(payload.id, target, after).catch(toasts.fail);
 };

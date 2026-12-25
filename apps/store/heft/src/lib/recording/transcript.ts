@@ -1,4 +1,5 @@
-import { readJson, WriteQueue, writeJson } from '#lib/bridge/files.js';
+import { readJson, writeJson } from '#lib/bridge/files.js';
+import { WriteQueue } from '#lib/bridge/saving.svelte.js';
 import type { Heading, Notes, Said } from '#lib/bindings.js';
 import type { RecordingEntry } from './model';
 
@@ -42,8 +43,7 @@ export function transcriptOf(notebook: Folder, recording: RecordingEntry): Promi
 }
 
 export function saveTranscript(notebook: Folder, recording: RecordingEntry, transcript: Transcript) {
-	const queue = queues.get(recording.id) ?? new WriteQueue();
+	const queue = queues.get(recording.id) ?? new WriteQueue(() => writeJson(pathOf(notebook, recording), transcript));
 	queues.set(recording.id, queue);
-	const snapshot = structuredClone(transcript);
-	return queue.run(() => writeJson(pathOf(notebook, recording), snapshot));
+	return queue.run();
 }

@@ -1,4 +1,5 @@
 import { readOutside, replaceFile } from '#lib/bridge/files.js';
+import { toasts } from '#lib/app/toasts.js';
 import { commands } from '#lib/bindings.js';
 import { newId } from '#lib/ink/stroke.js';
 import type { PageDocument } from '#lib/page/document.js';
@@ -76,7 +77,12 @@ export async function addPicture(document: PageDocument, folder: string, page: {
 	const natural = await size(bytes);
 	if (!natural.width) return null;
 	const asset = `${newId()}.${extension(name)}`;
-	await replaceFile(`${folder}/assets/${asset}`, bytes);
+	try {
+		await replaceFile(`${folder}/assets/${asset}`, bytes);
+	} catch (error) {
+		toasts.fail(error);
+		return null;
+	}
 	const width = at?.width ?? Math.min(natural.width, page.width * PICTURE_SHARE);
 	const height = (natural.height * width) / natural.width;
 	const x = at?.x ?? (page.width - width) / 2;

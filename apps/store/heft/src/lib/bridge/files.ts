@@ -19,17 +19,3 @@ export async function readJson<T>(path: string): Promise<T | null> {
 	const bytes = await readFile(path);
 	return bytes.length ? (JSON.parse(decoder.decode(bytes)) as T) : null;
 }
-
-export class WriteQueue {
-	private tail: Promise<unknown> = Promise.resolve();
-
-	run<T>(write: () => Promise<T>): Promise<T> {
-		const next = this.tail.then(write, write);
-		this.tail = next.catch((error) => console.error('Heft could not save', error));
-		return next;
-	}
-
-	get settled() {
-		return this.tail;
-	}
-}

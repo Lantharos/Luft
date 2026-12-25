@@ -1,4 +1,5 @@
-import { readJson, WriteQueue, writeJson } from '#lib/bridge/files.js';
+import { readJson, writeJson } from '#lib/bridge/files.js';
+import { WriteQueue } from '#lib/bridge/saving.svelte.js';
 import type { NotebookEntry } from '#lib/library/library.svelte.js';
 import type { Box } from '#lib/search/index.svelte.js';
 
@@ -68,10 +69,11 @@ class ReadText {
 		clearTimeout(this.timers.get(id));
 		this.timers.set(
 			id,
-			window.setTimeout(() => {
-				const queue = this.queues.get(id) ?? new WriteQueue();
+			window.setTimeout(async () => {
+				const stored = await this.load(notebook);
+				const queue = this.queues.get(id) ?? new WriteQueue(() => writeJson(`${notebook.folder}/${FILE}`, stored));
 				this.queues.set(id, queue);
-				void this.load(notebook).then((stored) => queue.run(() => writeJson(`${notebook.folder}/${FILE}`, stored)));
+				void queue.run();
 			}, SAVE_AFTER)
 		);
 	}

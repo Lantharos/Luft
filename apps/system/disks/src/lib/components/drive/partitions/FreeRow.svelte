@@ -18,7 +18,7 @@
 
 	let key = $derived(`free:${offset}`);
 	let blank = $derived(!drive.table);
-	let room = $derived(luftRoom(drive, offset));
+	let room = $derived(luftRoom(drive, offset, disks.protection));
 	let waiting = $derived(disks.protection.systemResize === 'grow' && room?.reach.kind === 'before');
 	let changeable = $derived(!drive.readOnly && !(luftMoving(disks.protection) && room !== null));
 	let calling = $derived(disks.busy.has(key));

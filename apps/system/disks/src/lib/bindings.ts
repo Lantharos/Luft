@@ -518,6 +518,8 @@ export type Protection = {
 	available: boolean,
 	autoUnlock: string,
 	drives: { [key in string]: DriveEncryption },
+	canResize: boolean,
+	canMove: boolean,
 	systemResize: string,
 	resizeProgress: number,
 	resizeDrive: string,

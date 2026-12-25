@@ -384,7 +384,7 @@ export type Opening = {
 	thread: number | null,
 };
 
-export type OutboxEvent = { state: "sending"; id: number } | { state: "sent"; id: number } | { state: "failed"; id: number; reason: string } | { state: "refused"; id: number; reason: string; draft: number };
+export type OutboxEvent = { state: "sending"; id: number } | { state: "sent"; id: number } | { state: "failed"; id: number; reason: string; offline: boolean } | { state: "refused"; id: number; reason: string; draft: number };
 
 export type Palette = {
 	accent: string,

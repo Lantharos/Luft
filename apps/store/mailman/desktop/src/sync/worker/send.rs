@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde::Serialize;
@@ -9,13 +11,27 @@ use crate::mail::{compose, envelope};
 use crate::store::{Delivery, Mailbox, Origin, Outgoing, Role, Store};
 use crate::sync::ops::Operation;
 
+const RETRY: Duration = Duration::from_secs(60);
+
 #[derive(Serialize, Type)]
 #[serde(tag = "state", rename_all = "camelCase")]
 pub enum OutboxEvent {
-    Sending { id: i64 },
-    Sent { id: i64 },
-    Failed { id: i64, reason: String },
-    Refused { id: i64, reason: String, draft: i64 },
+    Sending {
+        id: i64,
+    },
+    Sent {
+        id: i64,
+    },
+    Failed {
+        id: i64,
+        reason: String,
+        offline: bool,
+    },
+    Refused {
+        id: i64,
+        reason: String,
+        draft: i64,
+    },
 }
 
 impl Worker {
@@ -31,8 +47,9 @@ impl Worker {
             Err(reason) => self.retry_later(id, reason),
         };
         self.shared.sending.lock().remove(&id);
-        if let Err(error) = settled {
-            self.fail(error);
+        match settled {
+            Ok(()) => self.shared.schedule.changed(),
+            Err(error) => self.fail(error),
         }
     }
 
@@ -57,6 +74,7 @@ impl Worker {
                 self.shared
                     .store
                     .add_reminder(&message_id, self.account.id, &sent.subject, at)?;
+                self.shared.schedule.changed();
             }
         }
         self.flush(Kept::Later)?;
@@ -71,10 +89,16 @@ impl Worker {
     }
 
     fn retry_later(&mut self, id: i64, reason: String) -> Result<(), String> {
-        self.shared.store.retry_outgoing(id, &reason)?;
-        self.shared
-            .events
-            .emit(OUTBOX, OutboxEvent::Failed { id, reason });
+        let wait = self.shared.network.patience(RETRY);
+        self.shared.store.retry_outgoing(id, &reason, wait)?;
+        self.shared.events.emit(
+            OUTBOX,
+            OutboxEvent::Failed {
+                id,
+                reason,
+                offline: self.shared.network.offline(),
+            },
+        );
         Ok(())
     }
 

@@ -51,7 +51,7 @@ export class Progress {
 		if (event.state === 'failed') {
 			if (!watched && this.failed.has(event.id)) return;
 			this.failed.add(event.id);
-			return this.fail(event.id, t('mailman-compose-retrying'), event.reason, () => this.handlers.takeBack(event.id));
+			return this.fail(event.id, t(event.offline ? 'mailman-compose-offline' : 'mailman-compose-retrying'), event.reason, () => this.handlers.takeBack(event.id));
 		}
 		this.handlers.settled(event.id);
 		this.failed.delete(event.id);

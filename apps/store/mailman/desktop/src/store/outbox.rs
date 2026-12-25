@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use rusqlite::{OptionalExtension, Row, params};
 
 use super::mail::replace;
@@ -5,8 +7,6 @@ use super::{Located, Store, now, queue, unfinished};
 use crate::mail::compose::Draft;
 use crate::mail::envelope::Address;
 use crate::sync::Operation;
-
-const RETRY_SECONDS: i64 = 60;
 
 pub struct Outgoing {
     pub id: i64,
@@ -103,9 +103,17 @@ impl Store {
         })
     }
 
-    pub fn next_outgoing(&self) -> Result<Option<i64>, String> {
+    /// When there's next something to send, bring back or be reminded of. Mail
+    /// that was already due is being sent.
+    pub fn next_due(&self, since: i64) -> Result<Option<i64>, String> {
         self.reading(|connection| {
-            connection.query_row("SELECT min(send_at) FROM outbox", [], |row| row.get(0))
+            connection.query_row(
+                "SELECT min(due) FROM (SELECT min(send_at) AS due FROM outbox WHERE send_at > ?1
+                    UNION ALL SELECT min(snoozed_until) FROM messages WHERE snoozed_until IS NOT NULL
+                    UNION ALL SELECT min(remind_at) FROM reminders)",
+                [since],
+                |row| row.get(0),
+            )
         })
     }
 
@@ -184,11 +192,21 @@ impl Store {
         .map(drop)
     }
 
-    pub fn retry_outgoing(&self, id: i64, error: &str) -> Result<(), String> {
+    pub fn retry_outgoing(&self, id: i64, error: &str, wait: Duration) -> Result<(), String> {
         self.writing(|connection| {
             connection.execute(
                 "UPDATE outbox SET error = ?2, send_at = ?3 WHERE id = ?1",
-                params![id, error, now() + RETRY_SECONDS],
+                params![id, error, now() + wait.as_secs() as i64],
+            )
+        })
+        .map(drop)
+    }
+
+    pub fn retry_outgoing_now(&self) -> Result<(), String> {
+        self.writing(|connection| {
+            connection.execute(
+                "UPDATE outbox SET send_at = ?1 WHERE error IS NOT NULL AND send_at > ?1",
+                [now()],
             )
         })
         .map(drop)

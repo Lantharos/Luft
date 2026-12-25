@@ -29,6 +29,7 @@ parking_lot.workspace = true
 rand.workspace = true
 roxmltree.workspace = true
 rusqlite = { workspace = true, features = ["bundled"] }
+rustix = { workspace = true, features = ["event", "time"] }
 rustls.workspace = true
 rustls-platform-verifier.workspace = true
 sabine.workspace = true

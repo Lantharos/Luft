@@ -187,10 +187,11 @@ pub fn act(state: &MailmanState, request: Request) -> Result<Undo, String> {
                 .collect::<Vec<_>>();
             flag(state, &latest, Flag::Flagged, value).map(|_| Undo::default())
         }
-        Action::Snooze { until } => state
-            .store
-            .snooze(&ids, Some(until))
-            .map(|_| Undo::default()),
+        Action::Snooze { until } => {
+            state.store.snooze(&ids, Some(until))?;
+            state.engine.reschedule();
+            Ok(Undo::default())
+        }
         Action::Unsnooze => state.store.snooze(&ids, None).map(|_| Undo::default()),
         Action::Move { mailbox } => {
             let folder = state

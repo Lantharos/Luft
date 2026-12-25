@@ -19,7 +19,7 @@ pub const SUBMISSION: &str = "urn:ietf:params:jmap:submission";
 pub const BLOB: &str = "urn:ietf:params:jmap:blob";
 const MAX_OBJECTS: usize = 1000;
 const MAX_CALLS: usize = 32;
-pub const PING: u64 = 30;
+pub const PING: u64 = 4 * 60;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

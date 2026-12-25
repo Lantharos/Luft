@@ -55,7 +55,7 @@ An account can send from several addresses, each with its own signature and repl
 - What you write is kept as you type. Closing the window, quitting or starting another message puts it in Drafts with its attachments and hidden recipients, and if Mailman ends unexpectedly, the message is open again the next time you start it.
 - Drafts work offline too. They stay on this computer until your account's server has a copy.
 - Forwarding a message takes its attachments along.
-- **Undo send** for 5 to 30 seconds, and **send later**. When mail can't go out, Mailman tries again every minute; mail the server refuses goes back to Drafts. Once the server takes a message, Mailman won't send it again, even if saving its copy in Sent fails.
+- **Undo send** for 5 to 30 seconds, and **send later**. When mail can't go out, Mailman tries again every minute, or when you're back online; mail the server refuses goes back to Drafts. Once the server takes a message, Mailman won't send it again, even if saving its copy in Sent fails.
 - Mailman opens `mailto:` links and `.eml` files.
 
 ## Reading safely
@@ -68,7 +68,7 @@ Search works offline across every account. Combine words with `from:`, `to:`, `s
 
 ## In the background
 
-Closing Mailman's window leaves it running in the background. It keeps every account in sync and tells you about new mail, using little memory while the window is closed. Opening Mailman or clicking one of its notifications brings the window back. To quit Mailman altogether, press <kbd>Ctrl</kbd>+<kbd>Q</kbd> or choose **Quit Mailman** in the command palette.
+Closing Mailman's window leaves it running in the background. It tells you about new mail, using little memory while the window is closed, and hardly touches the battery: it waits for your server to announce mail instead of asking for it. An IMAP server only does that for the inbox, so your other folders there catch up every half hour, or when you open the window. Opening Mailman or clicking one of its notifications brings the window back. To quit Mailman altogether, press <kbd>Ctrl</kbd>+<kbd>Q</kbd> or choose **Quit Mailman** in the command palette.
 
 Add Mailman to the apps that start when you sign in, in [Settings](/apps/settings/) → Apps, and it starts in the background without a window.
 

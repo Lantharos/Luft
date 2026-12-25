@@ -15,6 +15,7 @@ pub use send::OutboxEvent;
 
 use super::Shared;
 use super::ops::{self, Operation};
+use super::push::Arrivals;
 use super::remote::{self, Connection, Context, Remote};
 use crate::accounts::{Account, Protocol, SignInError};
 use crate::events::{CHANGED, IDENTITIES, RETURNED, STATUS};
@@ -25,6 +26,7 @@ use crate::store::Store;
 use crate::store::{Fetched, Inserted, Mailbox, Outgoing, Role, now};
 
 const POLL: Duration = Duration::from_secs(5 * 60);
+const POLL_WITH_PUSH: Duration = Duration::from_secs(30 * 60);
 // After a failure, try again soon, then less often while it keeps failing
 const FIRST_RETRY: Duration = Duration::from_secs(20);
 const PREFETCH_BATCH: usize = 25;
@@ -39,13 +41,14 @@ pub enum Job {
     Mailbox(i64),
     Flush,
     Send(Outgoing),
+    Watched,
     Stop,
 }
 
 #[derive(Clone)]
 pub struct Queue {
     jobs: Sender<Job>,
-    arrivals: Sender<()>,
+    arrivals: Arrivals,
     refreshing: Arc<AtomicBool>,
 }
 
@@ -60,11 +63,8 @@ impl Queue {
         }
     }
 
-    pub fn arrivals(&self) -> impl Fn() + Send + 'static {
-        let arrivals = self.arrivals.clone();
-        move || {
-            let _ = arrivals.try_send(());
-        }
+    pub fn arrivals(&self) -> Arrivals {
+        self.arrivals.clone()
     }
 }
 
@@ -89,18 +89,21 @@ pub fn spawn(account: Account, shared: Shared) -> (Queue, Option<JoinHandle<()>>
     let (jobs, queued) = crossbeam_channel::unbounded();
     let (arrivals, arrived) = crossbeam_channel::bounded(1);
     let refreshing = Arc::new(AtomicBool::new(false));
+    let live = Arc::new(AtomicBool::new(false));
     let worker = Worker {
         account,
         shared,
         queued,
         arrived,
+        live: live.clone(),
         refreshing: refreshing.clone(),
         connection: None,
         signed_out: false,
         prefetch: VecDeque::new(),
         backfill: VecDeque::new(),
         backfilling: false,
-        poll_at: Instant::now() + POLL,
+        synced: None,
+        retry_at: None,
         retry: FIRST_RETRY,
     };
     let thread = std::thread::Builder::new()
@@ -109,7 +112,10 @@ pub fn spawn(account: Account, shared: Shared) -> (Queue, Option<JoinHandle<()>>
         .ok();
     let queue = Queue {
         jobs,
-        arrivals,
+        arrivals: Arrivals {
+            sender: arrivals,
+            live,
+        },
         refreshing,
     };
     (queue, thread)
@@ -128,13 +134,15 @@ struct Worker {
     shared: Shared,
     queued: Receiver<Job>,
     arrived: Receiver<()>,
+    live: Arc<AtomicBool>,
     refreshing: Arc<AtomicBool>,
     connection: Option<Connection>,
     signed_out: bool,
     prefetch: VecDeque<Mailbox>,
     backfill: VecDeque<i64>,
     backfilling: bool,
-    poll_at: Instant,
+    synced: Option<Instant>,
+    retry_at: Option<Instant>,
     retry: Duration,
 }
 
@@ -152,34 +160,29 @@ fn order(mailbox: &Mailbox) -> u8 {
 
 impl Worker {
     fn run(mut self) {
-        let mut next = Some(Job::Sync);
         loop {
-            let job = match next.take() {
-                Some(job) => job,
-                None if self.arrived.try_recv().is_ok() => Job::Arrived,
-                None if !self.prefetch.is_empty() || !self.backfill.is_empty() => {
-                    match self.queued.try_recv() {
-                        Ok(job) => job,
-                        Err(TryRecvError::Empty) => {
-                            self.idle_step();
-                            continue;
-                        }
-                        Err(TryRecvError::Disconnected) => return,
+            let job = if self.arrived.try_recv().is_ok() {
+                Job::Arrived
+            } else if !self.prefetch.is_empty() || !self.backfill.is_empty() {
+                match self.queued.try_recv() {
+                    Ok(job) => job,
+                    Err(TryRecvError::Empty) => {
+                        self.idle_step();
+                        continue;
                     }
+                    Err(TryRecvError::Disconnected) => return,
                 }
-                None => {
-                    let wait = self.poll_at.saturating_duration_since(Instant::now());
-                    select! {
-                        recv(self.arrived) -> arrival => match arrival {
-                            Ok(()) => Job::Arrived,
-                            Err(_) => return,
-                        },
-                        recv(self.queued) -> job => match job {
-                            Ok(job) => job,
-                            Err(_) => return,
-                        },
-                        default(wait) => Job::Sync,
-                    }
+            } else {
+                select! {
+                    recv(self.arrived) -> arrival => match arrival {
+                        Ok(()) => Job::Arrived,
+                        Err(_) => return,
+                    },
+                    recv(self.queued) -> job => match job {
+                        Ok(job) => job,
+                        Err(_) => return,
+                    },
+                    default(self.until_sync()) => Job::Sync,
                 }
             };
             if self.shared.stopping.load(Ordering::Acquire) {
@@ -187,6 +190,21 @@ impl Worker {
             }
             self.handle(job);
         }
+    }
+
+    /// A server that says when mail arrives needs asking less often. Over IMAP
+    /// that covers only the inbox, so the other folders are kept fresh while
+    /// someone is looking.
+    fn until_sync(&self) -> Duration {
+        let covered = self.live.load(Ordering::Acquire)
+            && (matches!(self.account.config.protocol, Protocol::Jmap { .. })
+                || !self.shared.watched.load(Ordering::Acquire));
+        let every = if covered { POLL_WITH_PUSH } else { POLL };
+        self.retry_at
+            .or(self.synced.map(|synced| synced + every))
+            .map_or(Duration::ZERO, |at| {
+                at.saturating_duration_since(Instant::now())
+            })
     }
 
     fn status(&self, state: SyncState, message: Option<String>) {
@@ -216,7 +234,7 @@ impl Worker {
 
     fn fail(&mut self, error: String) {
         self.connection = None;
-        self.poll_at = self.poll_at.min(Instant::now() + self.retry);
+        self.retry_at = Some(Instant::now() + self.shared.network.patience(self.retry));
         self.retry = (self.retry * 2).min(POLL);
         self.status(SyncState::Error, Some(error));
     }
@@ -233,7 +251,7 @@ impl Worker {
             Job::Mailbox(id) => self.syncing(|worker| worker.sync_one(id)),
             Job::Flush => self.syncing(|worker| worker.flush(Kept::Later)),
             Job::Send(outgoing) => self.send(&outgoing),
-            Job::Stop => {}
+            Job::Watched | Job::Stop => {}
         }
     }
 
@@ -247,6 +265,7 @@ impl Worker {
         match result {
             Ok(()) => {
                 self.retry = FIRST_RETRY;
+                self.retry_at = None;
                 self.status(SyncState::Ready, None);
             }
             Err(error) => self.fail(error),
@@ -286,7 +305,6 @@ impl Worker {
     }
 
     fn sync_all(&mut self) -> Result<(), String> {
-        self.poll_at = Instant::now() + POLL;
         self.status(SyncState::Syncing, None);
         self.flush(Kept::Now)?;
         for mailbox in self.folders()? {
@@ -298,6 +316,8 @@ impl Worker {
                 self.sync_arrivals()?;
             }
         }
+        self.synced = Some(Instant::now());
+        self.shared.schedule.changed();
         self.shared.store.optimize()
     }
 

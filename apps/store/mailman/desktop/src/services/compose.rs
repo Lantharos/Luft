@@ -208,7 +208,7 @@ fn queue(state: &MailmanState, draft: Draft, sent: Sent) -> Result<Queued, Strin
         .cloned()
         .collect();
     state.store.meet(&recipients)?;
-    state.engine.wake_outbox();
+    state.engine.reschedule();
     Ok(Queued { id, send_at })
 }
 

@@ -98,7 +98,7 @@ impl Survey {
     }
 
     pub fn free_after(&self) -> u64 {
-        let end = self.luft.root.end();
+        let end = self.luft.end();
         self.gaps()
             .into_iter()
             .find(|gap| gap.offset >= end && gap.offset - end < ALIGNMENT)
@@ -133,6 +133,8 @@ impl Survey {
         let encryption = self.luft.encryption;
         if pending.is_some() {
             Some(Blocked::Busy)
+        } else if self.luft.accounts.is_some() {
+            Some(Blocked::Accounts)
         } else if encryption.is_some_and(|encryption| !encryption.tpm) {
             Some(Blocked::Passphrase)
         } else if self.luft.allocated.is_none() {
@@ -157,7 +159,7 @@ impl Survey {
                 .trim()
                 .to_owned(),
             beside_windows: self.next_to_windows(),
-            size: self.luft.root.size,
+            size: self.luft.size(),
             allocated: self.luft.allocated,
             free_before: self.free_before(),
             free_after: self.free_after(),

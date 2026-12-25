@@ -7,6 +7,8 @@ sidebar:
 
 An installed Luft changes the size and place of its own partition, because only the running system can resize its btrfs. Requests come from [Meet Luft](/inside/system/meet-luft/) on Windows and from [Disks](/apps/disks/) on Luft, and trustd carries them out at the next start.
 
+Where people's accounts are encrypted on their own, their partition follows Luft's directly, so Luft keeps its size. trustd clears a waiting `LuftResize` request at the next start, and Meet Luft counts both partitions as Luft, says why the size is fixed and removes both when Luft is removed.
+
 Meet Luft recognises an installed Luft by a partition of the root type `4f68bce3-e8cd-4db1-96e7-fbcaf984b709` named *Luft*, and shows *Your Luft*. To tell how full it is, it reads the btrfs superblock. An encrypted Luft can't be read from Windows, so Luft reports its own use: at every start, `trustd-system-disk.service` writes `{"partition":"…","allocated":…}` to the UEFI variable `LuftSpace` whenever the value moved by a gigabyte or more.
 
 ## Moving Luft

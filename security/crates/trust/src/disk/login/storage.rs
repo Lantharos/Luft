@@ -324,19 +324,19 @@ pub(super) fn activate() {
 pub fn open_for_kiosk() -> Result<()> {
     let _lock = layout::wait_claim()?;
     let partition = super::device()?;
-    if home::machine_mounted(&partition)? {
-        return Ok(());
+    let mounted = home::machine_mounted(&partition)?;
+    if !mounted {
+        ensure!(
+            startup::verified(&partition)?,
+            "This computer's storage opens when someone signs in"
+        );
+        home::mount_prepared()?;
     }
-    ensure!(
-        startup::verified(&partition)?,
-        "This computer's storage opens when someone signs in"
-    );
-    home::mount_prepared()?;
     let attached = identity::settle().and_then(|_| attach_storage());
-    if attached.is_err() {
+    if attached.is_err() && !mounted {
         Tool::new("umount").arg(home::STATE).status()?;
-        return attached;
     }
+    attached?;
     activate();
     Ok(())
 }

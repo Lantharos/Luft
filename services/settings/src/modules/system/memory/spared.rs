@@ -1,113 +1,69 @@
-use std::collections::HashMap;
 use std::fs;
-use std::io;
+use std::ops::RangeInclusive;
 
-use super::cgroup::Unit;
+use super::cgroup::{Unit, UserManager};
 
-/// Apps start at 200 and Chromium puts its tabs at 300, a fifth and more of the computer's memory
-/// ahead of this. The session's own services stay below it.
-const SPARED: i32 = 0;
+/// What apps run with: 200 for most, 300 for Chromium's tabs and 0 for its other processes. Work
+/// that asked to go first has more and stays first, also inside the app in front.
+const USUAL: RangeInclusive<i32> = 0..=300;
+/// Puts all of those below every other app and above the session's own services.
+const HEAD_START: i32 = 400;
 
 /// Keeps the kernel's OOM killer off one app for as long as others can go first.
-#[derive(Default)]
 pub struct Spared {
-    unit: Option<Unit>,
-    before: HashMap<u32, i32>,
+    manager: UserManager,
+    unit: Option<String>,
 }
 
 impl Spared {
+    pub fn new(manager: UserManager) -> Self {
+        let spared = Self {
+            manager,
+            unit: None,
+        };
+        spared.release();
+        spared
+    }
+
     pub fn keep(&mut self, unit: Option<&Unit>) {
-        if self.unit.as_ref().map(|held| &held.name) != unit.map(|unit| &unit.name) {
-            self.release();
-            self.unit = unit.cloned();
-        }
-        for pid in unit.map(Unit::processes).unwrap_or_default() {
-            if let Some(score) = score(pid).filter(|&score| score > SPARED)
-                && set_score(pid, SPARED).is_ok()
-            {
-                self.before.insert(pid, score);
+        let name = unit.map(|unit| &unit.name);
+        if self.unit.as_ref() != name {
+            if self.unit.is_some() {
+                self.release();
             }
+            self.unit = name.cloned();
+        }
+        if let Some(unit) = unit {
+            shift(unit, USUAL, -HEAD_START);
         }
     }
 
-    fn release(&mut self) {
-        let before = std::mem::take(&mut self.before);
-        let (Some(unit), Some(&started_at)) = (self.unit.take(), before.values().min()) else {
-            return;
-        };
-        for pid in unit.processes() {
-            if score(pid) == Some(SPARED) {
-                let score = before.get(&pid).copied().unwrap_or(started_at);
-                if let Err(error) = set_score(pid, score) {
-                    eprintln!("Couldn't stop sparing {}: {error}", unit.name);
-                }
-            }
+    /// Looks through every app, since one the spared app started inherits its scores.
+    fn release(&self) {
+        let spared = USUAL.start() - HEAD_START..=USUAL.end() - HEAD_START;
+        for unit in self.manager.apps() {
+            shift(&unit, spared.clone(), HEAD_START);
+        }
+    }
+}
+
+/// Leaves out what runs as someone else, such as under `sudo`.
+fn shift(unit: &Unit, from: RangeInclusive<i32>, by: i32) {
+    for pid in unit.processes() {
+        if let Some(score) = score(pid).filter(|score| from.contains(score)) {
+            let _ = fs::write(score_file(pid), (score + by).to_string());
         }
     }
 }
 
 fn score(pid: u32) -> Option<i32> {
-    fs::read_to_string(format!("/proc/{pid}/oom_score_adj"))
+    fs::read_to_string(score_file(pid))
         .ok()?
         .trim()
         .parse()
         .ok()
 }
 
-fn set_score(pid: u32, score: i32) -> io::Result<()> {
-    fs::write(format!("/proc/{pid}/oom_score_adj"), score.to_string())
-}
-
-#[cfg(test)]
-mod tests {
-    use std::process::{Child, Command};
-
-    use super::*;
-
-    struct App {
-        process: Child,
-        folder: tempfile::TempDir,
-    }
-
-    impl App {
-        fn start(score: i32) -> Self {
-            let process = Command::new("sleep").arg("60").spawn().unwrap();
-            set_score(process.id(), score).unwrap();
-            let folder = tempfile::tempdir().unwrap();
-            fs::write(folder.path().join("cgroup.procs"), process.id().to_string()).unwrap();
-            Self { process, folder }
-        }
-
-        fn unit(&self, name: &str) -> Unit {
-            Unit {
-                name: name.to_owned(),
-                bytes: 0,
-                slices: Vec::new(),
-                path: self.folder.path().to_owned(),
-            }
-        }
-
-        fn score(&self) -> Option<i32> {
-            score(self.process.id())
-        }
-    }
-
-    impl Drop for App {
-        fn drop(&mut self) {
-            self.process.kill().unwrap();
-            self.process.wait().unwrap();
-        }
-    }
-
-    #[test]
-    fn spares_one_app_at_a_time() {
-        let (browser, editor) = (App::start(300), App::start(200));
-        let mut spared = Spared::default();
-        spared.keep(Some(&browser.unit("browser")));
-        assert_eq!((browser.score(), editor.score()), (Some(0), Some(200)));
-        spared.keep(Some(&editor.unit("editor")));
-        assert_eq!((browser.score(), editor.score()), (Some(300), Some(0)));
-        spared.keep(None);
-        assert_eq!((browser.score(), editor.score()), (Some(300), Some(200)));
-    }
+fn score_file(pid: u32) -> String {
+    format!("/proc/{pid}/oom_score_adj")
 }

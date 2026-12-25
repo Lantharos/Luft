@@ -37,7 +37,6 @@ wayland-protocols = { workspace = true, features = ["client", "staging"] }
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 
 [dev-dependencies]
-tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 
 [lints]

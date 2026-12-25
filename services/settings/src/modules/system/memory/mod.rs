@@ -140,7 +140,7 @@ pub async fn start(context: &Context) -> zbus::Result<()> {
     board.state().windows = listing.current().await;
     tokio::spawn(async move {
         let budget = protection.budget();
-        let mut spared = Spared::default();
+        let mut spared = Spared::new(manager.clone());
         let mut sampling: Option<Instant> = None;
         let mut pressed_at = Instant::now();
         loop {

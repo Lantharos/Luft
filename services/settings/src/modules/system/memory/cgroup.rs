@@ -8,12 +8,11 @@ const APP_SLICES: [&str; 3] = ["app.slice", "background.slice", "user.slice"];
 const SESSION: &str = "session.slice";
 const COMPOSITOR: &str = "session.slice/kestrel.service";
 
-#[derive(Clone)]
 pub struct Unit {
     pub name: String,
     pub bytes: u64,
     pub slices: Vec<String>,
-    pub(super) path: PathBuf,
+    path: PathBuf,
 }
 
 impl Unit {

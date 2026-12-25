@@ -1,6 +1,4 @@
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
 
 use anyhow::{Context, Result};
 
@@ -9,6 +7,7 @@ use super::copy::{self, Progress};
 use super::request::{Asked, Request, Stage};
 use crate::boot::esp;
 use crate::disk::ROOT_PARTITION;
+use crate::disk::splash::{self, Bar};
 use crate::disk::unlock::luks::SYSTEMD_CRYPTSETUP;
 use crate::paths;
 use crate::system::host::blocks;
@@ -17,8 +16,6 @@ use luft_disks::moving::layout::{ESP_TYPE, XBOOTLDR_TYPE};
 
 const ROOT_MAPPING: &str = "/dev/mapper/root";
 const MAPPING: &str = "luft-moving";
-const TICK: Duration = Duration::from_secs(1);
-const LOGGED_EVERY: u64 = 10;
 
 struct Opened {
     device: PathBuf,
@@ -81,10 +78,6 @@ impl Drop for Mount {
     }
 }
 
-fn sushi(arguments: &[&str]) {
-    let _ = Tool::new("sushictl").args(arguments).status();
-}
-
 fn file_system_of(device: &Path) -> Option<String> {
     Tool::new("blkid")
         .args(["--output", "value", "--match-tag", "UUID"])
@@ -105,36 +98,15 @@ fn make_file_system(device: &Path, uuid: &str) -> Result<()> {
         .context("Luft's new partition couldn't be formatted")
 }
 
-fn show_progress(progress: &Progress, copying: &AtomicBool) {
-    let mut logged = None;
-    while copying.load(Ordering::Relaxed) {
-        std::thread::sleep(TICK);
-        let total = progress.total.load(Ordering::Relaxed);
-        if total == 0 {
-            continue;
-        }
-        let percent = (progress.done.load(Ordering::Relaxed) * 100 / total).min(99);
-        sushi(&["progress", &percent.to_string()]);
-        let step = percent / LOGGED_EVERY * LOGGED_EVERY;
-        if logged.is_none_or(|last| step > last) {
-            eprintln!("Moving Luft: {step}%");
-            logged = Some(step);
-        }
-    }
-}
-
 fn copy_system(request: &Request, from: &Mount, encrypted: bool) -> Result<()> {
     let target = Opened::new(request, encrypted)?;
     make_file_system(&target.device, &request.filesystem)?;
     let to = Mount::new(&target.device, "to", "subvolid=5,compress=zstd:1,noatime")?;
     let progress = Progress::default();
-    let copying = AtomicBool::new(true);
-    std::thread::scope(|scope| {
-        scope.spawn(|| show_progress(&progress, &copying));
-        let copied = copy::tree(&from.path, &to.path, &progress);
-        copying.store(false, Ordering::Relaxed);
-        copied
-    })
+    Bar::new("Moving Luft").follow(
+        || progress.percent(),
+        || copy::tree(&from.path, &to.path, &progress),
+    )
 }
 
 fn mount_on(disk: &str, kind: &str, name: &str) -> Result<Option<Mounted>> {
@@ -166,7 +138,7 @@ fn copy_startup(request: &Request, root: &str) -> Result<()> {
 }
 
 fn run(request: &Request, root: &str, from: &Mount, encrypted: bool) -> Result<()> {
-    sushi(&["moving", &request.to.name]);
+    splash::show(&["moving", &request.to.name]);
     copy_system(request, from, encrypted)?;
     copy_startup(request, root)
 }
@@ -192,11 +164,11 @@ pub fn copy_at_start() -> Result<()> {
     };
     if let Err(error) = run(&request, &root, &from, encrypted) {
         eprintln!("Luft didn't move: {error:#}");
-        sushi(&["show", "boot-up"]);
+        splash::show(&["show", "boot-up"]);
         request.fail(&format!("{error:#}"))?;
         return Ok(());
     }
-    sushi(&["progress", "100"]);
+    splash::show(&["progress", "100"]);
     request.advance(Stage::Copied)?;
     boot_files::add_trial_entry(
         &Path::new("/dev/disk/by-partuuid").join(&request.to.esp),

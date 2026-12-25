@@ -1,0 +1,41 @@
+use std::fs;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result};
+
+use super::{Progress, REMOVED, file};
+
+fn delete(child: &Path) -> Result<()> {
+    match fs::remove_file(child) {
+        Err(error) if error.kind() == ErrorKind::PermissionDenied => {
+            file::unlock(child)?;
+            fs::remove_file(child)
+        }
+        removed => removed,
+    }
+    .with_context(|| format!("{} couldn't be deleted", child.display()))
+}
+
+fn children(folder: &Path) -> Result<Vec<(PathBuf, bool)>> {
+    fs::read_dir(folder)?
+        .map(|entry| {
+            let entry = entry?;
+            Ok((entry.path(), entry.file_type()?.is_dir()))
+        })
+        .collect()
+}
+
+/// Deletes a tree, also what's locked against changes in it.
+pub fn remove(tree: &Path, progress: &Progress) -> Result<()> {
+    file::open_dir(tree)?;
+    for (child, folder) in children(tree)? {
+        if folder {
+            remove(&child, progress)?;
+        } else {
+            delete(&child)?;
+        }
+        progress.add(REMOVED);
+    }
+    fs::remove_dir(tree).with_context(|| format!("{} couldn't be deleted", tree.display()))
+}

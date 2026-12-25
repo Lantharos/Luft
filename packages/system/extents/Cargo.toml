@@ -1,0 +1,15 @@
+[package]
+name = "luft-extents"
+version = "0.1.0"
+description = "Where files lie on Btrfs, and how much room their copies need, shared by trustd and the encrypted home upgrade"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+libc.workspace = true
+rustix = { workspace = true, features = ["fs"] }
+
+[lints]
+workspace = true

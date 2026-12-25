@@ -1,15 +1,28 @@
-use std::fs;
+use std::fs::{self, File};
+use std::io::Read;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
+use sha2::{Digest, Sha256};
 
 use super::{MARKER, ROOT_TYPE, check_type, device, home, layout, startup};
 use crate::disk::layout::parts::btrfs;
-use crate::disk::moving::copy::transfer;
 use crate::disk::unlock::{account, keys, luks};
 use crate::system::host::{blocks, command::Tool};
 use crate::system::secrets::secret::Secret;
+
+fn sha256(file: &mut File) -> Result<[u8; 32]> {
+    let mut hash = Sha256::new();
+    let mut buffer = vec![0; 1 << 20];
+    loop {
+        let read = file.read(&mut buffer)?;
+        if read == 0 {
+            return Ok(hash.finalize().into());
+        }
+        hash.update(&buffer[..read]);
+    }
+}
 
 fn verify_source(header: &luks::Header) -> Result<()> {
     let recovery = header.slots_of(luks::RECOVERY);
@@ -53,7 +66,7 @@ fn verify_deployment(expected: &str, size: u64) -> Result<()> {
             && info.mode() & 0o022 == 0,
         "Expected a root-owned deployment image matching the public partition size"
     );
-    let hash = transfer::digest(&mut file)?;
+    let hash = sha256(&mut file)?;
     ensure!(
         luft_meet::resize::deployment_sha256(&hash) == expected,
         "Staged deployment digest differs"
@@ -245,7 +258,7 @@ pub fn release(system: &Path, digest: &str, typed: &Secret) -> Result<()> {
         .custom_flags(libc::O_EXCL)
         .open(system)?;
     ensure!(
-        luft_meet::resize::deployment_sha256(&transfer::digest(&mut published)?) == digest,
+        luft_meet::resize::deployment_sha256(&sha256(&mut published)?) == digest,
         "Public system verification failed"
     );
     let size = blocks::size_bytes(&name);

@@ -2,6 +2,7 @@ use std::fs;
 use std::io::Write;
 
 use crate::common::{job, run, write_scene};
+use convertible_lib::engine::job::Conflict;
 use lopdf::Document;
 use tempfile::tempdir;
 use zip::write::SimpleFileOptions;
@@ -67,7 +68,30 @@ fn pdfs_merge_and_split() {
     split.options.split = true;
     let output = run(&split).unwrap();
     assert!(output.is_dir());
-    assert_eq!(fs::read_dir(&output).unwrap().count(), 5);
+    for page in 1..=5 {
+        let path = output.join(format!("merged {page}.pdf"));
+        assert_eq!(pages(&path), 1);
+        assert_eq!(rendered(&path), {
+            convertible_lib::engine::document::pdf::render_page(&merged, page - 1, 72)
+                .unwrap()
+                .to_rgba8()
+        });
+    }
+}
+
+#[test]
+fn splitting_leaves_a_folder_nobody_agreed_to_replace() {
+    let folder = tempdir().unwrap();
+    let source = pdf_of(folder.path(), "report", 2);
+    let earlier = folder.path().join("report");
+    fs::create_dir(&earlier).unwrap();
+    fs::write(earlier.join("notes.txt"), "mine").unwrap();
+    let mut split = job(&[&source], folder.path(), "report.pdf", "pdf");
+    split.options.split = true;
+    split.conflict = Conflict::Replace;
+    let output = run(&split).unwrap();
+    assert_eq!(output, folder.path().join("report (1)"));
+    assert_eq!(fs::read(earlier.join("notes.txt")).unwrap(), b"mine");
 }
 
 #[test]
@@ -263,6 +287,7 @@ fn word_document(path: &std::path::Path) {
     let body = r#"<?xml version="1.0"?><w:document xmlns:w="w"><w:body>
 <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Plan &amp; budget</w:t></w:r></w:p>
 <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Bold</w:t></w:r><w:r><w:t xml:space="preserve"> then plain</w:t></w:r></w:p>
+<w:p><w:r><w:t xml:space="preserve"> # typed &lt;b&gt; *as is*</w:t></w:r></w:p>
 <w:p><w:pPr><w:numPr><w:ilvl w:val="0"/></w:numPr></w:pPr><w:r><w:t>First item</w:t></w:r></w:p>
 <w:tbl><w:tr><w:tc><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>B</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
 </w:body></w:document>"#;
@@ -284,75 +309,47 @@ fn word_files_give_up_their_text() {
     assert!(markdown.contains("# Plan & budget"), "{markdown}");
     assert!(markdown.contains("**Bold** then plain"), "{markdown}");
     assert!(markdown.contains("- First item"), "{markdown}");
+    let page =
+        fs::read_to_string(run(&job(&[&source], folder.path(), "plan.html", "html")).unwrap())
+            .unwrap();
+    assert!(page.contains("<p># typed &lt;b&gt; *as is*</p>"), "{page}");
     assert!(markdown.contains("| A | B |"), "{markdown}");
 }
 
 #[test]
-fn sheets_round_trip_through_excel() {
+fn a_pdf_shows_wide_gamut_photos_in_their_colours() {
+    use moxcms::{ColorProfile, Layout, TransformOptions};
     let folder = tempdir().unwrap();
-    let source = folder.path().join("data.csv");
-    fs::write(&source, "name,count\n\"Doe, Jo\",3\nAna,4.5\n").unwrap();
-    let excel = run(&job(&[&source], folder.path(), "data.xlsx", "xlsx")).unwrap();
-    let back = run(&job(&[&excel], folder.path(), "back.tsv", "tsv")).unwrap();
-    assert_eq!(
-        fs::read_to_string(back).unwrap(),
-        "name\tcount\nDoe, Jo\t3\nAna\t4.5\n"
-    );
-}
-
-#[test]
-fn dates_in_a_workbook_become_dates_in_text() {
-    let folder = tempdir().unwrap();
-    let source = folder.path().join("days.xlsx");
-    let mut book = rust_xlsxwriter::Workbook::new();
-    let sheet = book.add_worksheet();
-    for (column, (value, format)) in [
-        (46_380.0, "yyyy-mm-dd"),
-        (46_380.604_166_666_664, "yyyy-mm-dd hh:mm"),
-        (0.25, "hh:mm:ss"),
-        (1.5, "[h]:mm:ss"),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let format = rust_xlsxwriter::Format::new().set_num_format(format);
-        sheet
-            .write_number_with_format(0, column as u16, value, &format)
-            .unwrap();
+    let mut colour = [200, 90, 60];
+    let profile = ColorProfile::new_display_p3();
+    let mut bytes = Vec::new();
+    let mut encoder = jpeg_encoder::Encoder::new(&mut bytes, 95);
+    encoder.add_icc_profile(&profile.encode().unwrap()).unwrap();
+    encoder
+        .encode(
+            &colour.repeat(64 * 64),
+            64,
+            64,
+            jpeg_encoder::ColorType::Rgb,
+        )
+        .unwrap();
+    let photo = folder.path().join("wide.jpg");
+    fs::write(&photo, bytes).unwrap();
+    profile
+        .create_in_place_transform_8bit(
+            Layout::Rgb,
+            &ColorProfile::new_srgb(),
+            TransformOptions::default(),
+        )
+        .unwrap()
+        .transform(&mut colour)
+        .unwrap();
+    let pdf = run(&job(&[&photo], folder.path(), "wide.pdf", "pdf")).unwrap();
+    let shown = rendered(&pdf).get_pixel(24, 24).0;
+    for channel in 0..3 {
+        assert!(
+            shown[channel].abs_diff(colour[channel]) <= 6,
+            "{shown:?} instead of {colour:?}"
+        );
     }
-    book.save(&source).unwrap();
-    let text = run(&job(&[&source], folder.path(), "days.csv", "csv")).unwrap();
-    assert_eq!(
-        fs::read_to_string(text).unwrap(),
-        "2026-12-24,2026-12-24 14:30:00,06:00:00,36:00:00\n"
-    );
-}
-
-#[test]
-fn only_plain_numbers_become_numbers_in_excel() {
-    use calamine::{Data, Reader};
-    let folder = tempdir().unwrap();
-    let source = folder.path().join("people.csv");
-    let kept = [
-        "+385911234567",
-        "01069",
-        "12345678901234567890",
-        "4111111111111111",
-        "1e5",
-        "inf",
-        "nan",
-        ".5",
-    ];
-    fs::write(&source, format!("{},-12,4.5,12.50\n", kept.join(","))).unwrap();
-    let excel = run(&job(&[&source], folder.path(), "people.xlsx", "xlsx")).unwrap();
-    let mut book = calamine::open_workbook_auto(&excel).unwrap();
-    let cells = book.worksheet_range_at(0).unwrap().unwrap();
-    let row = cells.rows().next().unwrap();
-    for (cell, text) in row.iter().zip(kept) {
-        assert_eq!(*cell, Data::String(text.to_owned()));
-    }
-    assert_eq!(
-        row[kept.len()..],
-        [Data::Float(-12.0), Data::Float(4.5), Data::Float(12.5)]
-    );
 }

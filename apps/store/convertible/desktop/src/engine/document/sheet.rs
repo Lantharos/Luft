@@ -1,11 +1,13 @@
+use std::borrow::Cow;
 use std::fs::{self, File};
-use std::io::{BufWriter, Cursor, Write};
+use std::io::{BufRead, BufReader, BufWriter, Read, Write};
 use std::path::Path;
 
 use calamine::{Data, ExcelDateTime, Reader, Sheets, open_workbook_auto};
 use chardetng::{EncodingDetector, Iso2022JpDetection, Utf8Detection};
 use csv::{ReaderBuilder, WriterBuilder};
-use encoding_rs::UTF_8;
+use encoding_rs::Encoding;
+use encoding_rs_io::{DecodeReaderBytes, DecodeReaderBytesBuilder};
 use rust_xlsxwriter::{Format, Workbook, Worksheet};
 
 use crate::engine::Progress;
@@ -14,73 +16,116 @@ use crate::engine::formats;
 use crate::engine::job::Job;
 
 const SAMPLED_LINES: usize = 10;
+const SAMPLED_BYTES: u64 = 1 << 20;
+const COMMA: usize = 0;
+const SEMICOLON: usize = 2;
+const SEPARATORS: [u8; 3] = *b",\t;";
+
+type Rows = csv::Reader<DecodeReaderBytes<File, Vec<u8>>>;
 
 fn delimiter(id: &str) -> u8 {
     if id == "tsv" { b'\t' } else { b',' }
 }
 
-fn decoded(bytes: &[u8]) -> String {
-    let encoding = if std::str::from_utf8(bytes).is_ok() {
-        UTF_8
-    } else {
-        let mut detector = EncodingDetector::new(Iso2022JpDetection::Deny);
-        detector.feed(bytes, true);
-        detector.guess(None, Utf8Detection::Deny)
-    };
-    encoding.decode(bytes).0.into_owned()
+fn encoding_of(path: &Path) -> Result<&'static Encoding> {
+    let mut detector = EncodingDetector::new(Iso2022JpDetection::Deny);
+    let mut input = BufReader::new(File::open(path)?);
+    loop {
+        let chunk = input.fill_buf()?;
+        if chunk.is_empty() {
+            detector.feed(chunk, true);
+            return Ok(detector.guess(None, Utf8Detection::Allow));
+        }
+        detector.feed(chunk, false);
+        let read = chunk.len();
+        input.consume(read);
+    }
 }
 
-/// The separator that splits the first lines alike, since spreadsheets write
-/// semicolons where the comma marks decimals.
-fn separator(text: &str) -> u8 {
-    const CANDIDATES: [u8; 3] = *b",\t;";
-    let mut counts = vec![[0_usize; 3]];
-    let mut quoted = false;
-    for byte in text.bytes() {
-        match byte {
-            b'"' => quoted = !quoted,
-            b'\n' if !quoted => {
-                if counts.len() == SAMPLED_LINES {
-                    break;
+fn decoded(path: &Path, encoding: &'static Encoding) -> Result<DecodeReaderBytes<File, Vec<u8>>> {
+    Ok(DecodeReaderBytesBuilder::new()
+        .encoding(Some(encoding))
+        .bom_override(true)
+        .build(File::open(path)?))
+}
+
+struct Dialect {
+    separator: u8,
+    decimal: char,
+}
+
+impl Dialect {
+    fn of(sample: &[u8]) -> Self {
+        let mut lines = vec![[0_usize; SEPARATORS.len()]];
+        let (mut line, mut quoted) = (0, false);
+        let (mut decimal_commas, mut other_commas) = (false, false);
+        let digit = |at: Option<usize>| {
+            at.and_then(|at| sample.get(at))
+                .is_some_and(u8::is_ascii_digit)
+        };
+        for (at, byte) in sample.trim_ascii_end().iter().enumerate() {
+            match byte {
+                b'"' => quoted = !quoted,
+                _ if quoted => {}
+                b'\n' => {
+                    line += 1;
+                    if line < SAMPLED_LINES {
+                        lines.push(Default::default());
+                    }
                 }
-                counts.push([0; 3]);
-            }
-            _ if !quoted => {
-                if let Some(at) = CANDIDATES.iter().position(|candidate| *candidate == byte) {
-                    counts.last_mut().expect("a line")[at] += 1;
+                _ => {
+                    let Some(found) = SEPARATORS.iter().position(|one| one == byte) else {
+                        continue;
+                    };
+                    let decimal = found == COMMA && digit(at.checked_sub(1)) && digit(Some(at + 1));
+                    decimal_commas |= decimal;
+                    if let Some(counts) = lines.get_mut(line) {
+                        counts[found] += 1;
+                        other_commas |= found == COMMA && !decimal;
+                    }
                 }
             }
-            _ => {}
+        }
+        let best = (0..SEPARATORS.len())
+            .rev()
+            .max_by_key(|&at| {
+                let alike = lines[0][at] > 0 && lines.iter().all(|line| line[at] == lines[0][at]);
+                let around_decimals = at == SEMICOLON && decimal_commas && !other_commas;
+                let total: usize = lines.iter().map(|line| line[at]).sum();
+                (alike, around_decimals, total, at != COMMA && total > 0)
+            })
+            .expect("there are separators");
+        Self {
+            separator: SEPARATORS[best],
+            decimal: if best == SEMICOLON && decimal_commas {
+                ','
+            } else {
+                '.'
+            },
         }
     }
-    if text.ends_with('\n') && counts.len() > 1 && counts.last() == Some(&[0; 3]) {
-        counts.pop();
-    }
-    let best = (0..CANDIDATES.len())
-        .max_by_key(|&at| {
-            let first = counts[0][at];
-            let alike = first > 0 && counts.iter().all(|line| line[at] == first);
-            (alike, counts.iter().map(|line| line[at]).sum::<usize>())
-        })
-        .expect("candidates");
-    if counts.iter().all(|line| line[best] == 0) {
-        b','
-    } else {
-        CANDIDATES[best]
-    }
 }
 
-fn delimited(path: &Path, id: &str) -> Result<csv::Reader<Cursor<String>>> {
-    let text = decoded(&fs::read(path)?);
-    let delimiter = match id {
-        "csv" => separator(&text),
-        _ => delimiter(id),
+fn delimited(path: &Path, id: &str) -> Result<(Rows, char)> {
+    let encoding = encoding_of(path)?;
+    let dialect = if id == "csv" {
+        let mut sample = Vec::new();
+        decoded(path, encoding)?
+            .take(SAMPLED_BYTES)
+            .read_to_end(&mut sample)?;
+        Dialect::of(&sample)
+    } else {
+        Dialect {
+            separator: delimiter(id),
+            decimal: '.',
+        }
     };
-    Ok(ReaderBuilder::new()
-        .delimiter(delimiter)
+    let rows = ReaderBuilder::new()
+        .delimiter(dialect.separator)
         .has_headers(false)
         .flexible(true)
-        .from_reader(Cursor::new(text)))
+        .from_reader(decoded(path, encoding)?);
+    Ok((rows, dialect.decimal))
 }
 
 const EXACT_DIGITS: usize = 15;
@@ -137,11 +182,22 @@ fn date_text(moment: &ExcelDateTime) -> String {
     }
 }
 
+fn iso_duration_text(duration: &str) -> Option<String> {
+    let (hours, rest) = duration.strip_prefix("PT")?.split_once('H')?;
+    let (minutes, rest) = rest.split_once('M')?;
+    let seconds = rest.strip_suffix('S')?;
+    Some(format!("{hours}:{minutes}:{seconds}"))
+}
+
 fn cell_text(cell: &Data) -> String {
     match cell {
         Data::Empty => String::new(),
         Data::Float(value) if value.fract() == 0.0 && value.abs() < 1e15 => format!("{value:.0}"),
         Data::DateTime(moment) => date_text(moment),
+        Data::DateTimeIso(moment) => moment.replace('T', " "),
+        Data::DurationIso(duration) => {
+            iso_duration_text(duration).unwrap_or_else(|| duration.clone())
+        }
         other => other.to_string(),
     }
 }
@@ -185,12 +241,14 @@ fn from_workbook(job: &Job, progress: &Progress) -> Result<()> {
 }
 
 struct Numbers {
+    decimal: char,
     formats: [Format; EXACT_DIGITS + 1],
 }
 
 impl Numbers {
-    fn new() -> Self {
+    fn new(decimal: char) -> Self {
         Self {
+            decimal,
             formats: std::array::from_fn(|decimals| {
                 let format = Format::new();
                 match decimals {
@@ -201,16 +259,25 @@ impl Numbers {
         }
     }
 
+    fn point<'a>(&self, text: &'a str) -> Option<Cow<'a, str>> {
+        if self.decimal == '.' {
+            Some(Cow::Borrowed(text))
+        } else {
+            (!text.contains('.')).then(|| Cow::Owned(text.replacen(self.decimal, ".", 1)))
+        }
+    }
+
     fn write(&self, sheet: &mut Worksheet, row: u32, column: u16, text: &str) -> Result<()> {
         let digits = text.bytes().filter(u8::is_ascii_digit).count();
-        let decimals = text
+        let point = self.point(text).unwrap_or_default();
+        let decimals = point
             .split_once('.')
             .map_or(0, |(_, decimals)| decimals.len());
-        let number = text.parse::<f64>().ok().filter(|number| {
-            number.is_finite() && digits <= EXACT_DIGITS && format!("{number:.decimals$}") == text
+        let number = point.parse::<f64>().ok().filter(|number| {
+            number.is_finite() && digits <= EXACT_DIGITS && format!("{number:.decimals$}") == point
         });
         match number {
-            Some(number) if digits <= GENERAL_DIGITS && number.to_string() == text => {
+            Some(number) if digits <= GENERAL_DIGITS && number.to_string() == point => {
                 sheet.write_number(row, column, number)
             }
             Some(number) => {
@@ -224,13 +291,13 @@ impl Numbers {
 }
 
 fn from_delimited(job: &Job, source: &str) -> Result<()> {
-    let mut reader = delimited(&job.inputs[0], source)?;
+    let (mut reader, decimal) = delimited(&job.inputs[0], source)?;
     if job.format == "xlsx" {
         let mut book = Workbook::new();
         let sheet = book
             .add_worksheet_with_constant_memory()
             .map_err(Failure::damaged)?;
-        let numbers = Numbers::new();
+        let numbers = Numbers::new(decimal);
         for (row, record) in reader.records().enumerate() {
             let record = record.map_err(Failure::damaged)?;
             for (column, value) in record.iter().enumerate() {

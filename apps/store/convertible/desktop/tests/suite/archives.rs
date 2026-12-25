@@ -170,6 +170,35 @@ fn nothing_is_unpacked_through_a_link() {
 }
 
 #[test]
+fn files_with_the_same_name_all_stay_in_an_archive() {
+    let work = tempdir().unwrap();
+    let notes: Vec<_> = ["one", "two"]
+        .map(|folder| {
+            let folder = work.path().join(folder);
+            fs::create_dir(&folder).unwrap();
+            let path = folder.join("notes v1.2.txt");
+            fs::write(&path, folder.as_os_str().as_encoded_bytes()).unwrap();
+            path
+        })
+        .into();
+    let packed = run(&job(
+        &[&notes[0], &notes[1]],
+        work.path(),
+        "my.project.zip",
+        "zip",
+    ))
+    .unwrap();
+    let folder = run(&job(&[&packed], work.path(), "my.project", "folder")).unwrap();
+    assert_eq!(folder, work.path().join("my.project"));
+    for (note, name) in notes.iter().zip(["notes v1.2.txt", "notes v1.2 (1).txt"]) {
+        assert_eq!(
+            fs::read(note).unwrap(),
+            fs::read(folder.join(name)).unwrap()
+        );
+    }
+}
+
+#[test]
 fn archives_convert_directly_into_each_other() {
     let work = tempdir().unwrap();
     let source = sample(work.path());

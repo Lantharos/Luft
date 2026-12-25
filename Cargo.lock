@@ -1837,6 +1837,7 @@ dependencies = [
  "csv",
  "dirs",
  "encoding_rs",
+ "encoding_rs_io",
  "fast_image_resize",
  "flate2",
  "gif",
@@ -2871,6 +2872,15 @@ dependencies = [
  "rustversion",
  "scopeguard",
  "simdutf8",
+]
+
+[[package]]
+name = "encoding_rs_io"
+version = "0.1.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fba3fe847045ecff794b9c138293a80db914678c453ad63fbf0c6a9eb6e00b22"
+dependencies = [
+ "encoding_rs",
 ]
 
 [[package]]

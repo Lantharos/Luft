@@ -16,5 +16,7 @@ mod media;
 mod offline;
 #[path = "suite/redaction.rs"]
 mod redaction;
+#[path = "suite/sheets.rs"]
+mod sheets;
 #[path = "suite/worker.rs"]
 mod worker;

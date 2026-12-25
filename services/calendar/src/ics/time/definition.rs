@@ -142,6 +142,8 @@ fn days_in(year: i32, month: u32) -> Option<u32> {
 
 /// The clock change from `from` to `to` every year. One that comes on the day
 /// before or after its weekday is written by the days of the month it can fall on.
+/// One at the end of a last weekday, which may end the month too, is written as
+/// that day's last second.
 fn observance(kind: &str, from: &Name, to: &Name, change: &Change) -> Option<Component> {
     let length = i64::from(days_in(REFERENCE_YEAR, change.month)?);
     let week = i64::from(change.week);
@@ -150,9 +152,13 @@ fn observance(kind: &str, from: &Name, to: &Name, change: &Change) -> Option<Com
     } else {
         7 * (week - 1) + 1
     };
-    let later = change.after.num_seconds().div_euclid(86_400);
+    let after = match change.week {
+        5 => change.after.num_seconds().min(86_399),
+        _ => change.after.num_seconds(),
+    };
+    let later = after.div_euclid(86_400);
     let time = NaiveTime::from_num_seconds_from_midnight_opt(
-        u32::try_from(change.after.num_seconds().rem_euclid(86_400)).ok()?,
+        u32::try_from(after.rem_euclid(86_400)).ok()?,
         0,
     )?;
     let weekday = (i64::try_from(change.weekday).ok()? + later).rem_euclid(7) as usize;
@@ -207,5 +213,8 @@ mod tests {
         let nuuk = written("<-02>2<-01>,M3.5.0/-1,M10.5.0/0");
         assert!(nuuk.contains("DTSTART:19700328T230000"), "{nuuk}");
         assert!(nuuk.contains("BYMONTH=3;BYDAY=SA;BYMONTHDAY=24,25,26,27,28,29,30"));
+        let cairo = written("EET-2EEST,M4.5.5/0,M10.5.4/24");
+        assert!(cairo.contains("DTSTART:19701029T235959"), "{cairo}");
+        assert!(cairo.contains("BYMONTH=10;BYDAY=-1TH"));
     }
 }

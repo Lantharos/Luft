@@ -80,20 +80,13 @@ pub(super) fn finish(system: &Path, ticket: &Ticket, keys: &[Words]) -> Result<(
             &[&keys[0]],
         )?;
     }
-    {
-        let size = fs::read_to_string(ticket_size(ticket)?)?
-            .trim()
-            .parse::<u64>()?
-            / 2048;
-        let secrets = keys.iter().map(|key| key.as_slice()).collect::<Vec<_>>();
-        pipe(
-            Command::new("/usr/bin/trustctl")
-                .args(["encryption", "import-accounts", "--size-mib"])
-                .arg(size.to_string())
-                .args(ticket.people.keys()),
-            &secrets,
-        )?;
-    }
+    let secrets = keys.iter().map(|key| key.as_slice()).collect::<Vec<_>>();
+    pipe(
+        Command::new("/usr/bin/trustctl")
+            .args(["encryption", "import-accounts"])
+            .args(ticket.people.keys()),
+        &secrets,
+    )?;
     check(Command::new("/usr/bin/setfiles").args([
         "-F",
         "/file_contexts",
@@ -105,11 +98,4 @@ pub(super) fn finish(system: &Path, ticket: &Ticket, keys: &[Words]) -> Result<(
     }
     check(Command::new("/usr/bin/umount").arg("/var/lib"))?;
     check(Command::new("/usr/bin/umount").arg(ROOT))
-}
-
-fn ticket_size(ticket: &Ticket) -> Result<PathBuf> {
-    let device = ticket.partition(true)?.canonicalize()?;
-    Ok(Path::new("/sys/class/block")
-        .join(device.file_name().context("Missing machine disk")?)
-        .join("size"))
 }

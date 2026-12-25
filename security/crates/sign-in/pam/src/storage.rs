@@ -1,7 +1,9 @@
+use std::ffi::OsStr;
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::fs::{self, DirBuilder, File, OpenOptions};
 use std::io;
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::ptr;
@@ -12,6 +14,7 @@ use super::handle::{Handle, PamHandle, pam_get_data, pam_set_data};
 use super::{PAM_IGNORE, PAM_SERVICE_ERR, PAM_SUCCESS};
 
 const PAM_SERVICE: c_int = 1;
+const PAM_RHOST: c_int = 4;
 const PAM_AUTHTOK: c_int = 6;
 const PAM_SESSION_ERR: c_int = 14;
 const STORAGE: &CStr = c"luft-login-storage";
@@ -28,10 +31,11 @@ unsafe extern "C" {
 }
 
 fn request(message: Session) -> io::Result<()> {
-    if exchange(message)? != Admission::Ready {
-        return Err(io::ErrorKind::PermissionDenied.into());
+    match exchange(message)? {
+        Admission::Ready => Ok(()),
+        Admission::Failed(reason) => Err(io::Error::other(reason)),
+        _ => Err(io::ErrorKind::PermissionDenied.into()),
     }
-    Ok(())
 }
 
 fn active_displays() -> Vec<File> {
@@ -122,7 +126,13 @@ fn enabled(handle: &Handle) -> Result<Option<String>, c_int> {
         return Ok(None);
     }
     let user = handle.user().ok_or(PAM_SERVICE_ERR)?;
-    Ok((user != "greetd").then_some(user))
+    let name = CString::new(user.as_str()).map_err(|_| PAM_SERVICE_ERR)?;
+    let system = entry(handle, &name).is_some_and(|entry| (1..1000).contains(&entry.pw_uid));
+    Ok((!system).then_some(user))
+}
+
+fn entry<'a>(handle: &'a Handle, name: &CStr) -> Option<&'a libc::passwd> {
+    unsafe { pam_modutil_getpwnam(handle.0, name.as_ptr()).as_ref() }
 }
 
 const MANAGED: &CStr = c"luft-managed-encryption";
@@ -210,10 +220,39 @@ fn personal(handle: &Handle) -> Result<Option<String>, c_int> {
         return Ok(None);
     };
     let name = CString::new(user.as_str()).map_err(|_| PAM_SERVICE_ERR)?;
-    let Some(entry) = (unsafe { pam_modutil_getpwnam(handle.0, name.as_ptr()).as_ref() }) else {
+    let Some(entry) = entry(handle, &name) else {
         return Ok(None);
     };
     Ok((entry.pw_uid >= 1000 && entry.pw_uid != 65534).then_some(user))
+}
+
+fn remote(handle: &Handle) -> bool {
+    let mut host = ptr::null();
+    let status = unsafe { pam_get_item(handle.0, PAM_RHOST, &raw mut host) };
+    status == PAM_SUCCESS && !host.is_null() && !unsafe { CStr::from_ptr(host.cast()) }.is_empty()
+}
+
+pub(super) fn home(handle: &Handle) -> c_int {
+    let user = match personal(handle) {
+        Ok(Some(user)) => user,
+        Ok(None) => return PAM_IGNORE,
+        Err(status) => return status,
+    };
+    let owned = CString::new(user)
+        .ok()
+        .and_then(|name| entry(handle, &name))
+        .is_some_and(|entry| {
+            let folder = OsStr::from_bytes(unsafe { CStr::from_ptr(entry.pw_dir) }.to_bytes());
+            fs::metadata(folder).is_ok_and(|info| info.uid() == entry.pw_uid)
+        });
+    if owned {
+        return PAM_IGNORE;
+    }
+    handle.tell(
+        "Your files are locked. Sign in at the computer first.",
+        true,
+    );
+    super::PAM_AUTH_ERR
 }
 
 pub(super) fn local(handle: &Handle) -> c_int {
@@ -236,6 +275,7 @@ pub(super) fn local(handle: &Handle) -> c_int {
         user,
         password,
         recovery: recovery.clone(),
+        remote: remote(handle),
     });
     if let Some(key) = recovery
         && stash(handle, RECOVERY, key) != PAM_SUCCESS
@@ -302,7 +342,7 @@ pub(super) fn remember(handle: &Handle) -> c_int {
     let Ok(name) = CString::new(user.as_str()) else {
         return PAM_SERVICE_ERR;
     };
-    let Some(entry) = (unsafe { pam_modutil_getpwnam(handle.0, name.as_ptr()).as_ref() }) else {
+    let Some(entry) = entry(handle, &name) else {
         return PAM_SERVICE_ERR;
     };
     let mut item = ptr::null();
@@ -358,7 +398,7 @@ pub(super) fn remember(handle: &Handle) -> c_int {
     PAM_IGNORE
 }
 
-fn session(handle: &Handle, opening: bool) -> c_int {
+fn with_login(handle: &Handle, action: impl FnOnce(&mut Login) -> c_int) -> c_int {
     let mut data = ptr::null();
     let status = unsafe { pam_get_data(handle.0, STORAGE.as_ptr(), &raw mut data) };
     if status != PAM_SUCCESS || data.is_null() {
@@ -368,15 +408,33 @@ fn session(handle: &Handle, opening: bool) -> c_int {
         };
     }
     let login = unsafe { &mut *data.cast_mut().cast::<Login>() };
-    let result = if opening {
-        if handle.user().as_deref() != Some(&login.user) {
-            return PAM_SESSION_ERR;
+    if handle.user().as_deref() != Some(&login.user) {
+        return PAM_SESSION_ERR;
+    }
+    action(login)
+}
+
+pub(super) fn open(handle: &Handle) -> c_int {
+    with_login(handle, |login| match login.open() {
+        Ok(()) => PAM_SUCCESS,
+        Err(error) => {
+            eprintln!("pam_luft_sign_in: {error}");
+            handle.tell(&format!("Your files couldn't be opened: {error}"), true);
+            super::PAM_AUTH_ERR
         }
-        login.open()
+    })
+}
+
+fn opened(login: &mut Login) -> c_int {
+    if login.lease.is_some() {
+        PAM_SUCCESS
     } else {
-        login.close()
-    };
-    match result {
+        PAM_SESSION_ERR
+    }
+}
+
+fn close(login: &mut Login) -> c_int {
+    match login.close() {
         Ok(()) => PAM_SUCCESS,
         Err(error) => {
             eprintln!("pam_luft_sign_in: {error}");
@@ -392,7 +450,7 @@ pub extern "C" fn pam_sm_open_session(
     _: c_int,
     _: *const *const c_char,
 ) -> c_int {
-    catch_unwind(AssertUnwindSafe(|| session(&Handle(pamh), true))).unwrap_or(PAM_SESSION_ERR)
+    catch_unwind(AssertUnwindSafe(|| with_login(&Handle(pamh), opened))).unwrap_or(PAM_SESSION_ERR)
 }
 
 #[unsafe(no_mangle)]
@@ -402,5 +460,5 @@ pub extern "C" fn pam_sm_close_session(
     _: c_int,
     _: *const *const c_char,
 ) -> c_int {
-    catch_unwind(AssertUnwindSafe(|| session(&Handle(pamh), false))).unwrap_or(PAM_SESSION_ERR)
+    catch_unwind(AssertUnwindSafe(|| with_login(&Handle(pamh), close))).unwrap_or(PAM_SESSION_ERR)
 }

@@ -109,6 +109,23 @@ pub fn generate(folder: &Path) -> Result<()> {
     Ok(())
 }
 
+pub fn start(records: &[Record]) -> Result<()> {
+    let units: Vec<String> = records
+        .iter()
+        .filter(|record| record.present())
+        .filter_map(unit)
+        .map(|unit| unit.name)
+        .collect();
+    if units.is_empty() {
+        return Ok(());
+    }
+    Tool::new("systemctl").arg("daemon-reload").status()?;
+    Tool::new("systemctl")
+        .args(["start", "--no-block", "local-fs.target"])
+        .args(units)
+        .status()
+}
+
 pub fn changed(before: Option<&Record>, after: Option<&Record>) {
     if before.and_then(unit) != after.and_then(unit) {
         let _ = Tool::new("systemctl").arg("daemon-reload").status();

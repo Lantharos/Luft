@@ -15,6 +15,8 @@ asks:
 
 In Settings, open **System**, choose **More**, then **Erase** next to **Erase everything**. Luft asks whether you're sure and for an administrator's password, then restarts, erases and restarts once more. A computer that asks for a passphrase when it starts asks for it one last time. It takes about a minute, longer on a drive that wasn't encrypted. Keep the computer plugged in.
 
+On a computer that encrypts [each person's home](/system/security/#device-encryption) on its own, Settings can't erase everything. Install Luft [for someone else](/start/for-someone-else/) onto the whole drive instead, from [a USB stick](/start/usb-stick/). That deletes the keys to everything that was on it.
+
 Afterwards the computer [welcomes its next owner](/start/for-someone-else/#when-its-owner-starts-it) as if Luft had just been installed for them.
 
 Nothing that was on the drive can be read again, not with your password, your recovery key or the computer's TPM, and not by looking at the drive with other tools. Luft doesn't delete your files one by one: it moves itself onto a newly encrypted part of the drive and throws away the keys of everything else.

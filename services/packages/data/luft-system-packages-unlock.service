@@ -2,11 +2,13 @@
 Description=Activate encrypted system packages after sign-in
 ConditionPathIsMountPoint=/var/lib/luft/system-packages
 ConditionPathIsMountPoint=/var/cache/luft/system-packages
+Wants=luft-system-packages-start.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/libexec/packager unlock
+TimeoutStartSec=1min
 SyslogIdentifier=packager
 UMask=0022
 IPAddressDeny=any

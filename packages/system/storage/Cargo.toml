@@ -1,0 +1,11 @@
+[package]
+name = "luft-storage"
+version = "0.1.0"
+description = "What a computer with encrypted homes keeps where, shared by trustd, the packager and Disks"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

@@ -4,7 +4,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 
 use super::secret::Secret;
-use crate::disk::unlock::generations;
+use crate::disk::{login, unlock::generations};
 use crate::system::host::command::Tool;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -47,6 +47,14 @@ impl Protection {
     }
 }
 
+fn systemd_creds() -> Tool {
+    let tool = Tool::new("systemd-creds");
+    match login::host_secret() {
+        Some(secret) => tool.env("SYSTEMD_CREDENTIAL_SECRET", secret),
+        None => tool,
+    }
+}
+
 fn private(path: &Path) -> Result<()> {
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
     Ok(())
@@ -54,7 +62,7 @@ fn private(path: &Path) -> Result<()> {
 
 pub fn seal(name: &str, secret: &Secret, protection: Protection, path: &Path) -> Result<()> {
     let (public_key, signed_pcrs) = protection.signed_policy()?;
-    Tool::new("systemd-creds")
+    systemd_creds()
         .arg("encrypt")
         .arg(format!("--name={name}"))
         .arg(format!("--with-key={}", protection.key()))
@@ -69,7 +77,7 @@ pub fn seal(name: &str, secret: &Secret, protection: Protection, path: &Path) ->
 }
 
 pub fn unseal(name: &str, path: &Path) -> Result<Secret> {
-    Tool::new("systemd-creds")
+    systemd_creds()
         .arg("decrypt")
         .arg(format!("--name={name}"))
         .arg(path)

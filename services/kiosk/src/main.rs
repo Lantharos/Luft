@@ -21,6 +21,7 @@ use reset::{Resets, SystemdProxy};
 use service::{Kiosk, NAME, PATH};
 
 const NEEDED: &str = "--needed";
+const STORAGE: &str = "trustd-kiosk.service";
 
 /// Whether anything is there to look after: a kiosk, one-app accounts or an account an
 /// administrator unlocked.
@@ -28,12 +29,21 @@ fn needed(policy: &Policy) -> bool {
     policy.kiosk.running().is_some() || !policy.one_app.accounts.is_empty() || unlocked::any()
 }
 
-async fn ensure_account(policy: &Policy) {
-    if let Some((name, _)) = policy.kiosk.running()
-        && let Err(error) = account::ensure(name).await
-    {
+async fn prepare(connection: &Connection, name: &str) {
+    if let Err(error) = account::ensure(name).await {
         eprintln!("{error:#}");
     }
+    if let Err(error) = open_storage(connection).await {
+        eprintln!("Couldn't open this computer's storage for the kiosk: {error}");
+    }
+}
+
+async fn open_storage(connection: &Connection) -> zbus::Result<()> {
+    SystemdProxy::new(connection)
+        .await?
+        .start_unit(STORAGE, "replace")
+        .await?;
+    Ok(())
 }
 
 async fn reload(connection: &Connection) -> zbus::Result<()> {
@@ -42,7 +52,9 @@ async fn reload(connection: &Connection) -> zbus::Result<()> {
 
 /// Makes the kiosk's account and gives a web kiosk its browser policy.
 async fn apply(connection: &Connection, policy: &Policy) {
-    ensure_account(policy).await;
+    if let Some((name, _)) = policy.kiosk.running() {
+        prepare(connection, name).await;
+    }
     match browser::apply(policy) {
         Ok(true) => {
             if let Err(error) = reload(connection).await {

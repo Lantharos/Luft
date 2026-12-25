@@ -1,6 +1,7 @@
 [Unit]
 Description=Check for apps schelf.store pulled every hour
-ConditionUser=!@system
+ConditionUser=|!@system
+ConditionGroup=|luft-kiosk
 
 [Timer]
 OnStartupSec=2min

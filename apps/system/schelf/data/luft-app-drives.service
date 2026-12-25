@@ -2,7 +2,8 @@
 Description=Ask before sandboxed apps use the drives they look for
 After=luft-session.target graphical-session.target
 PartOf=graphical-session.target
-ConditionUser=!@system
+ConditionUser=|!@system
+ConditionGroup=|luft-kiosk
 
 [Service]
 ExecStart=/usr/libexec/luft-launch /usr/lib/sabine/com.lantharos.schelf/schelf --watch-drives

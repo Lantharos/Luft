@@ -8,7 +8,7 @@ use crate::build::selinux::SHIPPED;
 use luft_command::run;
 
 /// Whether the running system enforces or at least loads an SELinux policy.
-fn active() -> bool {
+pub fn active() -> bool {
     Path::new("/sys/fs/selinux/load").exists()
 }
 

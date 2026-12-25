@@ -59,6 +59,7 @@ pub enum Admission {
     Administrator,
     StartupUnavailable,
     Denied,
+    Failed(String),
 }
 
 #[derive(Serialize, Deserialize)]
@@ -73,6 +74,7 @@ pub enum Session {
         user: String,
         password: Secret,
         recovery: Option<Secret>,
+        remote: bool,
     },
     Startup {
         user: String,

@@ -1,7 +1,8 @@
 [Unit]
 Description=Update apps
 After=luft-sign-in.service
-ConditionUser=!@system
+ConditionUser=|!@system
+ConditionGroup=|luft-kiosk
 
 [Service]
 Type=oneshot

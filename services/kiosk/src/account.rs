@@ -5,6 +5,7 @@ use anyhow::{Context, Result, bail};
 use tokio::process::Command;
 
 const PEOPLE: &str = "/etc/passwd";
+const GROUP: &str = "luft-kiosk";
 
 /// An account as the account files have it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -43,14 +44,16 @@ impl Account {
     }
 }
 
-/// The kiosk's account, made with a home and no password when it doesn't exist yet.
+/// The kiosk's account, made with a home and no password when it doesn't exist yet. A system
+/// account's home stays outside the encrypted ones, which only open for someone who signs in,
+/// and its group gets it the services that look after people's apps.
 pub async fn ensure(name: &str) -> Result<Account> {
     if let Some(account) = Account::named(name) {
         return Ok(account);
     }
     let status = Command::new("useradd")
-        .args(["--create-home", "--comment", "Kiosk", "--"])
-        .arg(name)
+        .args(["--system", "--create-home", "--gid", GROUP])
+        .args(["--comment", "Kiosk", "--", name])
         .status()
         .await
         .context("Running useradd")?;

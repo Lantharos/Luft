@@ -39,3 +39,16 @@ pub fn run(command: &mut Command) -> Result<Vec<u8>> {
 pub fn text(command: &mut Command) -> Result<String> {
     Ok(String::from_utf8_lossy(&run(command)?).into_owned())
 }
+
+/// The outcome of steps that were all tried, whether or not one before failed: the first
+/// failure, with the others in the journal.
+pub fn all(results: impl IntoIterator<Item = Result<()>>) -> Result<()> {
+    let mut failures = results.into_iter().filter_map(Result::err);
+    let Some(first) = failures.next() else {
+        return Ok(());
+    };
+    for failure in failures {
+        eprintln!("{failure:#}");
+    }
+    Err(first)
+}

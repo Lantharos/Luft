@@ -1,7 +1,8 @@
 [Unit]
 Description=Look after apps once the desktop is up
 PartOf=graphical-session.target
-ConditionUser=!@system
+ConditionUser=|!@system
+ConditionGroup=|luft-kiosk
 
 [Timer]
 OnActiveSec=5s

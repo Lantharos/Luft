@@ -19,14 +19,6 @@ impl Deployment {
     }
 
     pub fn create_private(&mut self, system: &Path, state: &str, account: &Account) -> Result<()> {
-        let size = Tool::new("blockdev")
-            .args(["--getsize64", state])
-            .output()?
-            .trim()
-            .parse::<u64>()?;
-        let size_mib = (size >> 20)
-            .checked_sub(4096)
-            .with_context(|| t!(L10N, "installer-data-space"))?;
         let phrase = account.recovery_key.as_str();
         ensure!(
             !phrase.contains(['\n', '\r']),
@@ -59,8 +51,6 @@ impl Deployment {
             format!("{phrase}\n{password}\n"),
         )
         .args(["--initialize", state, "--populate"])
-        .arg("--size-mib")
-        .arg(size_mib.to_string())
         .run()?;
         self.relabel(&[
             self.root.join("sysroot/luft-accounts"),

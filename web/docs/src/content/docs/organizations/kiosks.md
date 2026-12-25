@@ -80,3 +80,5 @@ Nothing else gets anyone out: the apps the account can't open don't run for it h
 A web kiosk's limits on the browser hold only for the kiosk. Everyone else who signs in to that computer gets the browser as usual.
 
 The kiosk only starts by itself once the computer starts with the policy in place. A policy that adds or changes a kiosk on a running computer takes effect at the next start.
+
+The kiosk's home folder isn't encrypted, since it opens without a password. On a computer with encrypted homes, `account` can't be someone's own account, and the kiosk only has network by itself with [trusted startup](/system/security/#device-encryption). Without it, the network starts once someone signs in.

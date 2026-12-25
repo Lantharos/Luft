@@ -43,6 +43,7 @@ enum Mode {
     Startup,
     Local,
     Storage,
+    Home,
     Verified,
     Password { confirming: bool },
     Fingerprint { confirming: bool },
@@ -67,6 +68,7 @@ fn method(name: &[u8]) -> Option<Mode> {
     Some(match name {
         b"local" => Mode::Local,
         b"storage" => Mode::Storage,
+        b"home" => Mode::Home,
         b"startup" => Mode::Startup,
         b"password" => Mode::Password { confirming: false },
         b"confirm-password" => Mode::Password { confirming: true },

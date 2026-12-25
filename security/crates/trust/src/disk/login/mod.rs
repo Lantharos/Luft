@@ -6,12 +6,14 @@ mod identity;
 mod import;
 mod managed;
 mod policy;
+pub use identity::follow as keep_accounts;
 pub use import::import_accounts;
 pub(crate) use policy::recovery_users;
 pub mod manage;
 mod provision;
 mod storage;
 pub use provision::{initialize_machine, provision, require_trusted_startup};
+pub use storage::open_for_kiosk;
 pub mod password;
 pub mod recovery;
 mod registration;
@@ -68,9 +70,11 @@ fn relabel(paths: &[PathBuf]) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn installed() -> bool {
+pub(crate) fn installed() -> bool {
     Path::new(MARKER).exists()
 }
+
+pub(crate) use storage::{host_secret, stored};
 
 pub(super) fn device() -> Result<PathBuf> {
     let system = blocks::mount_at("/sysroot").context("Missing system volume")?;
@@ -262,6 +266,7 @@ pub fn serve() -> Result<()> {
             user,
             password,
             recovery,
+            remote,
         } => {
             let answer = password::authenticate(
                 &user,
@@ -269,6 +274,7 @@ pub fn serve() -> Result<()> {
                 recovery
                     .map(|value| Secret::new(value.expose().to_vec()))
                     .as_ref(),
+                remote,
             )?;
             wire::write(&mut std::io::stdout().lock(), &answer)?;
             return Ok(());
@@ -315,14 +321,19 @@ pub fn serve() -> Result<()> {
             let key = Secret::new(credential.expose().to_vec());
             drop(credential);
             let recovery = recovery.map(|v| Secret::new(v.expose().to_vec()));
-            open_with(
+            let opened = open_with(
                 &user,
                 authenticator.as_deref().unwrap_or_default(),
                 &key,
                 recovery.as_ref(),
                 derived.map(|v| Secret::new(v.expose().to_vec())).as_ref(),
                 None,
-            )?;
+            );
+            if let Err(error) = opened {
+                let failed = wire::Admission::Failed(error.to_string());
+                wire::write(&mut std::io::stdout().lock(), &failed)?;
+                return Err(error);
+            }
         }
         Session::Close { uid } => close(uid)?,
     }
@@ -418,6 +429,7 @@ fn open_with(
         access.as_ref(),
         home_recovery,
         |mount| {
+            ensure!(!identity::settle()?, "Accounts restored; sign in again");
             account.verify()?;
             ensure!(
                 factor.is_empty() || !account.changing().try_exists()?,
@@ -458,11 +470,7 @@ fn open_with(
             Ok(())
         },
     )?;
-    if let Err(error) = storage::activate() {
-        unbind(&account.target())?;
-        home::lock_home(&account.id)?;
-        return Err(error);
-    }
+    storage::activate();
     Ok(())
 }
 

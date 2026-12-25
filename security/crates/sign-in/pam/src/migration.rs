@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
 use super::handle::{Handle, PamHandle};
-use super::{PAM_AUTH_ERR, PAM_CONV_ERR, PAM_IGNORE, PAM_SERVICE_ERR};
+use super::{Mode, PAM_AUTH_ERR, PAM_CONV_ERR, PAM_IGNORE, PAM_SERVICE_ERR, mode, storage};
 
 #[link(name = "pam")]
 unsafe extern "C" {
@@ -145,8 +145,14 @@ fn gate(handle: &Handle) -> c_int {
 pub extern "C" fn pam_sm_acct_mgmt(
     pamh: *mut PamHandle,
     _: c_int,
-    _: c_int,
-    _: *const *const c_char,
+    argc: c_int,
+    argv: *const *const c_char,
 ) -> c_int {
-    catch_unwind(AssertUnwindSafe(|| gate(&Handle(pamh)))).unwrap_or(PAM_SERVICE_ERR)
+    let account = match mode(argc, argv) {
+        Some(Mode::SignIn) => gate,
+        Some(Mode::Storage) => storage::open,
+        Some(Mode::Home) => storage::home,
+        _ => return PAM_SERVICE_ERR,
+    };
+    catch_unwind(AssertUnwindSafe(|| account(&Handle(pamh)))).unwrap_or(PAM_SERVICE_ERR)
 }

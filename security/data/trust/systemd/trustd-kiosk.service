@@ -1,0 +1,24 @@
+[Unit]
+Description=Open this computer's own storage for its kiosk
+Documentation=https://docs.luft.computer/organizations/kiosks/
+ConditionPathIsDirectory=/sysroot/luft-accounts
+ConditionPathExists=/run/trustd/trusted-startup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/trustctl encryption open-for-kiosk
+TimeoutStartSec=3min
+UMask=0077
+SupplementaryGroups=lp
+LimitCORE=0
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_FOWNER CAP_SYS_ADMIN CAP_IPC_LOCK CAP_SYS_RESOURCE
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @raw-io @reboot @swap
+IPAddressDeny=any

@@ -12,6 +12,8 @@ part = "services"
     "data/luft-system-packages-activate@.service",
     "data/luft-system-packages-link.service",
     "data/luft-system-packages-unlock.service",
+    "data/luft-system-packages-start.service",
+    "data/luft-system-packages-withdraw.service",
     "data/luft-system-packages-settle.service",
     "data/luft-system-packages-rebuild.service",
     "data/luft-system-packages-metadata.service",

@@ -50,7 +50,7 @@ impl Account {
     pub(super) fn confirm(&self, password: &Secret) -> Result<()> {
         ensure!(
             self.active()?
-                && super::password::authenticate(&self.user, password, None)?
+                && super::password::authenticate(&self.user, password, None, false)?
                     == luft_sign_in_wire::Admission::Ready,
             "Confirm your account password"
         );

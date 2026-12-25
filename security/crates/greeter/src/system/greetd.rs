@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use luft_policy::{KIOSK_LEFT, Policy};
 use toml_edit::{DocumentMut, Item, Table, TomlError, value};
 
-use super::sessions;
+use super::{sessions, users};
 use crate::files::{self, Readers, write_atomically};
 
 const DEFAULTS: &str = "/usr/lib/luft-greeter/greetd.toml";
@@ -61,25 +61,26 @@ impl Greetd {
     }
 
     fn initial_session(&self) -> Option<Login> {
-        if Path::new("/sysroot/luft-accounts")
+        if Path::new("/run/luft-sign-in/migration")
             .try_exists()
             .unwrap_or(true)
-            || Path::new("/run/luft-sign-in/migration")
-                .try_exists()
-                .unwrap_or(true)
         {
             return None;
         }
+        let encrypted_homes = Path::new("/sysroot/luft-accounts")
+            .try_exists()
+            .unwrap_or(true);
         let policy = Policy::load();
         if let Some((account, _)) = policy.kiosk.running()
             && !Path::new(KIOSK_LEFT).exists()
+            && !(encrypted_homes && users::is_regular(account))
         {
             return kiosk(account).map(|session| Login {
                 session,
                 kiosk: true,
             });
         }
-        if !policy.accounts.automatic_sign_in {
+        if encrypted_homes || !policy.accounts.automatic_sign_in {
             return None;
         }
         let text = match fs::read_to_string(&self.initial_session) {

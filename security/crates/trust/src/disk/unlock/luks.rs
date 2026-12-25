@@ -172,7 +172,11 @@ pub fn read(device: &Path, detached: Option<&Path>, device_size: u64) -> Result<
         None => tool,
     };
     let source = detached.unwrap_or(device);
-    if !Tool::new("cryptsetup").arg("isLuks").arg(source).succeeds() {
+    if !Tool::new("cryptsetup")
+        .args(["isLuks", "--type", "luks2"])
+        .arg(source)
+        .succeeds()
+    {
         return Ok(None);
     }
     let json = with_header(Tool::new("cryptsetup").args(["luksDump", "--dump-json-metadata"]))

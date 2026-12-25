@@ -102,6 +102,14 @@ pub fn plan() -> Result<Option<Journal>> {
     )))
 }
 
+pub fn refuse() -> Result<()> {
+    if efi::luft_variable(VARIABLE).is_some() {
+        forget()?;
+        eprintln!("Luft keeps its size, since encrypted account storage follows it");
+    }
+    Ok(())
+}
+
 pub fn forget() -> Result<()> {
     efi::set_luft_variable(VARIABLE, None).context("Luft's resize request couldn't be cleared")
 }

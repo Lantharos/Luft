@@ -171,7 +171,11 @@ impl Trust {
     }
 
     async fn generate_recovery_key(&self) -> Result<Shown, Error> {
-        Ok(Shown(keys::generate_recovery_key()?))
+        let key = match disk::unclaimed::owner_key() {
+            Some(key) => key,
+            None => keys::generate_recovery_key()?,
+        };
+        Ok(Shown(key))
     }
 
     async fn manage_private_home(

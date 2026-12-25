@@ -16,6 +16,7 @@ account    required    pam_sepermit.so
 account    required    pam_nologin.so
 account    substack    system-auth
 account    [ignore=ignore default=die]  @pamdir@/pam_luft_sign_in.so
+account    [success=ok ignore=ignore default=die]  @pamdir@/pam_luft_sign_in.so storage
 
 password   include     system-auth
 -password  optional    @pamdir@/pam_luft_keyring.so

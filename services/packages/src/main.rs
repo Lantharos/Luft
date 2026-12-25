@@ -14,6 +14,8 @@ fn main() -> ExitCode {
         None => service::run(),
         Some("activate") => activation::serve(),
         Some("unlock") => activation::unlock(),
+        Some("start") => activation::start(),
+        Some("withdraw") => activation::withdraw(),
         Some("link") => activation::link(),
         Some("settle") => activation::settle(),
         Some(other) => Err(anyhow::anyhow!("Unknown command {other}")),

@@ -12,7 +12,7 @@ use crate::system::host::{blocks, command::Tool, uuid};
 use crate::system::secrets::secret::Secret;
 
 pub fn initialize_machine(partition: &Path, recovery: &Secret) -> Result<()> {
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     initialize(partition, |state| {
         let key = keys::recovery_key(recovery)?;
         encryption::initialize(state, &key)?;
@@ -55,8 +55,40 @@ struct Plan {
     owner: Account,
     machine: String,
     slot: u32,
-    size_mib: u64,
     import: bool,
+}
+
+const ADDING: &str = "/run/trustd/machine/accounts/.adding";
+
+/// Someone whose account is being made, but whose home isn't planned yet.
+pub(super) fn adding() -> Result<Option<String>> {
+    if !Path::new(ADDING).try_exists()? {
+        return Ok(None);
+    }
+    Ok(Some(fs::read_to_string(ADDING)?))
+}
+
+pub(super) fn add(user: &str) -> Result<()> {
+    paths::write_private(Path::new(ADDING), user.as_bytes())?;
+    File::open(PRIVATE)?.sync_all()?;
+    Ok(())
+}
+
+pub(super) fn added() -> Result<()> {
+    if Path::new(ADDING).try_exists()? {
+        fs::remove_file(ADDING)?;
+        File::open(PRIVATE)?.sync_all()?;
+    }
+    Ok(())
+}
+
+fn forget(user: &str) -> Result<()> {
+    if let Ok((uid, _)) = local(user)
+        && !Path::new(DIRECTORY).join(uid.to_string()).try_exists()?
+    {
+        Tool::new("userdel").args(["--", user]).status()?;
+    }
+    added()
 }
 
 pub(super) fn pending_owner() -> Result<Option<Account>> {
@@ -73,7 +105,7 @@ pub(super) fn discard_unpublished(partition: &Path, access: &account::Access) ->
     home::with_access(partition, access, || {
         let intent = Path::new(PRIVATE).join(".provision");
         if !intent.try_exists()? {
-            return Ok(());
+            return adding()?.map_or(Ok(()), |user| forget(&user));
         }
         let plan: Plan = serde_json::from_slice(&fs::read(&intent)?)?;
         let published = Path::new(DIRECTORY)
@@ -105,12 +137,7 @@ pub(super) fn discard_unpublished(partition: &Path, access: &account::Access) ->
         }
         fs::remove_file(intent)?;
         File::open(PRIVATE)?.sync_all()?;
-        if local(&plan.owner.user).is_ok() {
-            Tool::new("userdel")
-                .args(["--", &plan.owner.user])
-                .status()?;
-        }
-        Ok(())
+        forget(&plan.owner.user)
     })
 }
 
@@ -121,7 +148,6 @@ impl Plan {
         access: &account::Access,
         recovery: Option<&Secret>,
         password: &account::DiskKeys,
-        importing: &[(String, u32)],
     ) -> Result<()> {
         let images = Path::new(home::STATE).join("homes");
         registration::directory(&images)?;
@@ -132,7 +158,7 @@ impl Plan {
             fs::remove_file(partial)?;
         }
         if !owner.image().try_exists()? {
-            home::create_locked(&images, id, self.size_mib, recovery, &password.home)?;
+            home::create_locked(&images, id, recovery, &password.home)?;
         }
         account::verify_registration(&owner.image(), id, &password.home, recovery)?;
         if owner.trusted_startup {
@@ -157,16 +183,7 @@ impl Plan {
             owner.trusted_startup,
             None,
             None,
-            |_| {
-                registration::register_locked(
-                    &owner.user,
-                    id,
-                    self.import,
-                    recovery,
-                    password,
-                    importing,
-                )
-            },
+            |_| registration::register_locked(&owner.user, id, self.import, recovery, password),
         )?;
         home::lock_home(id)
     }
@@ -181,7 +198,6 @@ pub(super) enum Sponsor<'a> {
 
 pub fn provision(
     user: &str,
-    size_mib: u64,
     authorization: Option<(&str, &Secret)>,
     previous: Option<&Secret>,
     recovery: &Secret,
@@ -194,18 +210,16 @@ pub fn provision(
         (_, Some((name, key))) => Sponsor::Recovery(name, key),
         (_, None) => Sponsor::Initial(previous),
     };
-    enroll(user, size_mib, sponsor, recovery, password, &[])
+    enroll(user, sponsor, recovery, password)
 }
 
 pub(super) fn enroll(
     user: &str,
-    size_mib: u64,
     sponsor: Sponsor<'_>,
     recovery: &Secret,
     password: Option<&Secret>,
-    importing: &[(String, u32)],
 ) -> Result<String> {
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     let import = password.is_none();
     if let Some(password) = password {
         account::check_password(password)?;
@@ -229,14 +243,6 @@ pub(super) fn enroll(
     );
     let (uid, gid) = local(user)?;
     let partition = device()?;
-    ensure!(
-        size_mib >= 256
-            && size_mib
-                <= blocks::size_bytes(
-                    &blocks::kernel_name(&partition).context("Missing state partition")?
-                ) >> 20,
-        "Invalid home size"
-    );
     ensure!(
         !Path::new(&format!("/run/user/{uid}")).try_exists()?
             && blocks::mount_at(&format!("/var/home/{user}")).is_none(),
@@ -311,7 +317,6 @@ pub(super) fn enroll(
                     && uuid::is_uuid(&plan.owner.id)
                     && plan.owner.trusted_startup == trusted_startup
                     && plan.machine == metadata.uuid
-                    && plan.size_mib == size_mib
                     && plan.import == import,
                 "Finish the previous account first"
             );
@@ -353,11 +358,11 @@ pub(super) fn enroll(
                     metadata.free_slot()?
                 },
                 machine: metadata.uuid.clone(),
-                size_mib,
                 import,
             };
             paths::write_private(&intent, &serde_json::to_vec(&plan)?)?;
             File::open(PRIVATE)?.sync_all()?;
+            added()?;
             plan
         };
         if !published {
@@ -378,7 +383,7 @@ pub(super) fn enroll(
         };
         if published {
             ensure!(Account::read(uid)? == plan.owner, "Account changed");
-            plan.owner.verify_enrollment(importing)?;
+            plan.owner.verify()?;
             account::verify_registration(
                 &plan.owner.image(),
                 &plan.owner.id,
@@ -390,7 +395,7 @@ pub(super) fn enroll(
             }
             home::lock_home(&plan.owner.id)?;
         } else {
-            plan.finish(&partition, access, recovery, &password, importing)?;
+            plan.finish(&partition, access, recovery, &password)?;
         }
         plan.owner
             .finish_recovery(&partition, &metadata, recovery)?;
@@ -405,7 +410,7 @@ pub fn require_trusted_startup(
     user: Option<&str>,
     recovery: &Secret,
 ) -> Result<()> {
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     ensure!(
         partition.canonicalize()? == device()?.canonicalize()?,
         "Unexpected machine partition"

@@ -1,6 +1,7 @@
 [Unit]
 Description=Check for apps schelf.store pulled
-ConditionUser=!@system
+ConditionUser=|!@system
+ConditionGroup=|luft-kiosk
 
 [Service]
 Type=oneshot

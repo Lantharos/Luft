@@ -3,9 +3,9 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 
-use super::record::Record;
-use crate::disk;
+use super::record::{FOLDER, Record};
 use crate::disk::unlock::{keys, luks};
+use crate::disk::{self, login};
 use crate::errors::Unsupported;
 use crate::paths;
 use crate::system::firmware::tpm;
@@ -19,7 +19,11 @@ const KEY_BYTES: usize = 64;
 const ESCROW_NAME: &str = "trustd.drive-recovery-key";
 
 pub fn system_protected() -> bool {
-    disk::encrypted()
+    if login::installed() {
+        login::stored(FOLDER)
+    } else {
+        disk::encrypted()
+    }
 }
 
 pub fn require_system_protected() -> Result<()> {

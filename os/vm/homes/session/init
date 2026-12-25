@@ -31,7 +31,10 @@ if grep -Eq 'luft.(enroll|use)-key' /proc/cmdline; then insmod /uhid.ko; fi
 cd /target
 mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/luft-login-check.service etc/systemd/system/multi-user.target.wants/
-if [[ ! -d etc/authselect/custom/luft ]]; then chroot /target /usr/libexec/login-passwords; fi
+if ! grep -q 'pam_luft_sign_in.so home' etc/pam.d/sshd; then
+    chroot /target rm -rf /etc/authselect/custom/luft
+    chroot /target /usr/libexec/login-passwords
+fi
 chroot /target /usr/sbin/setfiles -F /etc/selinux/targeted/contexts/files/file_contexts /
 mount --bind usr usr
 mount -o remount,bind,ro usr

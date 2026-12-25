@@ -15,7 +15,7 @@ use crate::system::secrets::secret::Secret;
 
 const IMPORT: &str = "/sysroot/luft-importing";
 
-pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> Result<()> {
+pub fn import_accounts(users: &[String], phrases: &[Secret]) -> Result<()> {
     ensure!(
         crate::disk::in_initrd()?
             && (1..=15).contains(&users.len())
@@ -33,15 +33,12 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
         );
     }
     let mut ids = BTreeSet::new();
-    let mut importing = Vec::with_capacity(users.len());
     for user in users {
-        let uid = local(user)?.0;
-        ensure!(ids.insert(uid), "Duplicate account");
-        importing.push((user.clone(), uid));
+        ensure!(ids.insert(local(user)?.0), "Duplicate account");
     }
     let partition = device()?;
     let progress = Path::new(IMPORT);
-    let plan = serde_json::to_vec(&(users, size_mib))?;
+    let plan = serde_json::to_vec(users)?;
     let header = startup::metadata(&partition)?;
     let pending = progress.try_exists()?;
     let complete = !pending && !header.has(luks::RECOVERY);
@@ -77,7 +74,7 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
             let owner = Account::named(user)?;
             let access = owner.access(&partition, personal)?;
             let finished = home::with_access(&partition, &access, || {
-                owner.verify_enrollment(&importing)?;
+                owner.verify()?;
                 ensure!(
                     owner.pending(PRIVATE)? && owner.pending(DIRECTORY)?,
                     "Expected an imported account"
@@ -92,7 +89,6 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
         ensure!(!complete, "Incomplete account import");
         enroll(
             user,
-            size_mib,
             if index == 0 {
                 Sponsor::Initial(Some(&phrases[0]))
             } else {
@@ -100,7 +96,6 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
             },
             personal,
             None,
-            &importing,
         )?;
     }
     ensure!(

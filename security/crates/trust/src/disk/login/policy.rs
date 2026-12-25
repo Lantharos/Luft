@@ -48,7 +48,7 @@ pub(crate) fn recovery_users(header: &luks::Header) -> Result<(Vec<String>, bool
 pub(super) fn request(owner: &Account, password: &Secret) -> Result<()> {
     ensure!(!owner.trusted_startup, "Already enabled");
     owner.confirm(password)?;
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     ensure!(owner.active()?, "Sign in first");
     paths::write_private(&Path::new(PRIVATE).join(REQUEST), b"")?;
     File::open(PRIVATE)?.sync_all()?;
@@ -108,7 +108,7 @@ fn eligible(header: &luks::Header, people: &[Account]) -> Result<()> {
 pub(super) fn enable(owner: Account, password: &Secret, phrase: &Secret) -> Result<()> {
     ensure!(!owner.trusted_startup, "Already enabled");
     owner.confirm(password)?;
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     let partition = device()?;
     ensure!(owner.active()?, "Sign in first");
     let access = begin(owner, &partition, phrase)?;
@@ -171,14 +171,12 @@ pub(super) fn resume(partition: &Path) -> Result<()> {
             current == *original || current == next,
             "Account changed during enrollment"
         );
-        if next.verify().is_err() {
+        let record = serde_json::to_vec(&next)?;
+        if Account::saved(&next.id)? != next {
             original.verify()?;
-            paths::write_private(&root.join(&next.id), &next.identity()?)?;
+            paths::write_private(&root.join(&next.id), &record)?;
         }
-        paths::write_private(
-            &Path::new(DIRECTORY).join(next.uid.to_string()),
-            &serde_json::to_vec(&next)?,
-        )?;
+        paths::write_private(&Path::new(DIRECTORY).join(next.uid.to_string()), &record)?;
     }
     File::open(root)?.sync_all()?;
     File::open(DIRECTORY)?.sync_all()?;

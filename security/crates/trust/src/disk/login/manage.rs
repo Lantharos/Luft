@@ -1,8 +1,8 @@
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Result, bail, ensure};
 
-use super::{Account, device, password, provision, recovery, require_trusted_startup};
+use super::{Account, device, home, password, provision, recovery, require_trusted_startup};
 use crate::disk::unlock::account;
-use crate::system::host::{blocks, command::Tool};
+use crate::system::host::command::Tool;
 use crate::system::secrets::secret::Secret;
 
 fn add(
@@ -33,12 +33,11 @@ fn add(
     );
     let partition = device()?;
     let access = admin.authorize(authorization)?;
-    super::provision::discard_unpublished(&partition, &access)?;
-    let name = blocks::kernel_name(&partition).context("Missing data partition")?;
-    let size = (blocks::size_bytes(&name) >> 20)
-        .checked_sub(4096)
-        .context("Insufficient data space")?;
-    Tool::new("useradd")
+    provision::discard_unpublished(&partition, &access)?;
+    ensure!(home::spare()? > 0, "Insufficient data space");
+    ensure!(!super::identity::exists(user)?, "Account already exists");
+    provision::add(user)?;
+    let result = Tool::new("useradd")
         .args([
             "--no-create-home",
             "--password",
@@ -48,25 +47,21 @@ fn add(
             "--",
             user,
         ])
-        .status()?;
-    let result = (|| {
-        provision::enroll(
-            user,
-            size,
-            provision::Sponsor::Existing(&access),
-            phrase,
-            Some(password),
-            &[],
-        )?;
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = super::provision::discard_unpublished(&partition, &access);
-        if Account::named(user).is_err() && super::local(user).is_ok() {
-            let _ = Tool::new("userdel").args(["--", user]).status();
-        }
+        .status()
+        .and_then(|()| {
+            provision::enroll(
+                user,
+                provision::Sponsor::Existing(&access),
+                phrase,
+                Some(password),
+            )
+        });
+    if result.is_err()
+        && let Err(error) = provision::discard_unpublished(&partition, &access)
+    {
+        eprintln!("Couldn't take back the account for {user}: {error:#}");
     }
-    result
+    result.map(drop)
 }
 
 pub fn change(
@@ -86,7 +81,8 @@ pub fn change(
         "retire" => {
             admin.confirm(authorization)?;
             super::retirement::authorized(user, &admin)?;
-            Tool::new("userdel").args(["--", user]).status()
+            Tool::new("userdel").args(["--", user]).status()?;
+            super::identity::keep()
         }
         "create" | "replace" => {
             ensure!(

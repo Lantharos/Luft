@@ -5,17 +5,19 @@ use std::path::Path;
 
 use drm::control::{Mode, ModeFlags, ModeTypeFlags};
 
-#[derive(Debug, Clone, PartialEq)]
-struct Wanted {
-    connector: String,
-    width: u16,
-    height: u16,
+#[derive(Debug)]
+struct Saved {
+    set: String,
+    identity: String,
+    size: (u16, u16),
     rate: f64,
+    enabled: bool,
 }
 
+/// How the login screen will arrange the displays, as Kestrel saved it.
 #[derive(Debug, Default)]
 pub struct ModeHints {
-    arrangements: Vec<Vec<Wanted>>,
+    saved: Vec<Saved>,
 }
 
 const LARGEST_ARRANGEMENT: u64 = 1 << 20;
@@ -37,20 +39,38 @@ fn saved(path: &Path) -> Option<String> {
     Some(text)
 }
 
-fn tag<'a>(text: &'a str, name: &str) -> Option<&'a str> {
-    let open = format!("<{name}>");
-    let start = text.find(&open)? + open.len();
-    let end = text[start..].find(&format!("</{name}>"))? + start;
-    Some(text[start..end].trim())
+fn parse(line: &str) -> Option<Saved> {
+    let fields: Vec<&str> = line.split('\t').collect();
+    let [
+        set,
+        identity,
+        _x,
+        _y,
+        _scale,
+        width,
+        height,
+        refresh,
+        _transform,
+        enabled,
+        _,
+    ] = fields[..]
+    else {
+        return None;
+    };
+    Some(Saved {
+        set: set.to_owned(),
+        identity: identity.to_owned(),
+        size: (width.parse().ok()?, height.parse().ok()?),
+        rate: refresh.parse::<f64>().ok()? / 1000.0,
+        enabled: enabled != "0",
+    })
 }
 
-fn blocks<'a>(text: &'a str, name: &str) -> Vec<&'a str> {
-    let open = format!("<{name}>");
-    let close = format!("</{name}>");
-    text.split(open.as_str())
-        .skip(1)
-        .filter_map(|rest| rest.split(close.as_str()).next())
-        .collect()
+/// The name Kestrel saves an arrangement of these monitors under.
+pub fn monitor_set(identities: &[String]) -> String {
+    let mut identities = identities.to_vec();
+    identities.sort();
+    identities.join(" + ")
 }
 
 impl ModeHints {
@@ -61,72 +81,47 @@ impl ModeHints {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.arrangements.is_empty()
+        self.saved.is_empty()
     }
 
     pub fn only_size(&self) -> Option<(u32, u32)> {
         let mut sizes = self
-            .arrangements
+            .saved
             .iter()
-            .flatten()
-            .map(|wanted| (u32::from(wanted.width), u32::from(wanted.height)));
+            .map(|saved| (u32::from(saved.size.0), u32::from(saved.size.1)));
         let first = sizes.next()?;
         sizes.all(|size| size == first).then_some(first)
     }
 
     fn parse(text: &str) -> Self {
-        let arrangements = blocks(text, "configuration")
-            .into_iter()
-            .map(|configuration| {
-                blocks(configuration, "monitor")
-                    .into_iter()
-                    .filter_map(|monitor| {
-                        let mode = tag(monitor, "mode")?;
-                        Some(Wanted {
-                            connector: tag(monitor, "connector")?.to_owned(),
-                            width: tag(mode, "width")?.parse().ok()?,
-                            height: tag(mode, "height")?.parse().ok()?,
-                            rate: tag(mode, "rate")?.parse().ok()?,
-                        })
-                    })
-                    .collect::<Vec<_>>()
-            })
-            .filter(|arrangement| !arrangement.is_empty())
-            .collect();
-        Self { arrangements }
+        Self {
+            saved: text.lines().filter_map(parse).collect(),
+        }
     }
 
-    fn wanted(&self, connector: &str, connected: &[String]) -> Option<&Wanted> {
-        let matches_exactly = |arrangement: &&Vec<Wanted>| {
-            arrangement.len() == connected.len()
-                && arrangement
-                    .iter()
-                    .all(|wanted| connected.contains(&wanted.connector))
-        };
-        let arrangement = self.arrangements.iter().find(matches_exactly).or_else(|| {
-            self.arrangements.iter().find(|arrangement| {
-                arrangement
-                    .iter()
-                    .any(|wanted| wanted.connector == connector)
-            })
-        })?;
-        arrangement
+    fn wanted(&self, set: &str, identity: &str) -> Option<&Saved> {
+        self.saved
             .iter()
-            .find(|wanted| wanted.connector == connector)
+            .find(|saved| saved.set == set && saved.identity == identity)
     }
 
-    pub fn choose(&self, connector: &str, connected: &[String], modes: &[Mode]) -> Option<Mode> {
+    pub fn is_off(&self, set: &str, identity: &str) -> bool {
+        self.wanted(set, identity)
+            .is_some_and(|saved| !saved.enabled)
+    }
+
+    pub fn choose(&self, set: &str, identity: &str, modes: &[Mode]) -> Option<Mode> {
         let preferred = modes
             .iter()
             .find(|mode| mode.mode_type().contains(ModeTypeFlags::PREFERRED))
             .or_else(|| modes.first())
             .copied();
-        let Some(wanted) = self.wanted(connector, connected) else {
+        let Some(wanted) = self.wanted(set, identity) else {
             return preferred;
         };
         modes
             .iter()
-            .filter(|mode| mode.size() == (wanted.width, wanted.height))
+            .filter(|mode| mode.size() == wanted.size)
             .min_by(|a, b| {
                 (refresh_rate(a) - wanted.rate)
                     .abs()
@@ -182,45 +177,23 @@ pub fn refresh_rate(mode: &Mode) -> f64 {
 mod tests {
     use super::*;
 
-    const SAVED: &str = r#"<monitors version="2">
-  <configuration>
-    <layoutmode>logical</layoutmode>
-    <logicalmonitor><x>0</x><y>0</y><scale>1</scale><primary>yes</primary>
-      <monitor>
-        <monitorspec><connector>DP-1</connector><vendor>HKC</vendor><product>34GH949BW3</product><serial>1</serial></monitorspec>
-        <mode><width>3440</width><height>1440</height><rate>165.001</rate></mode>
-      </monitor>
-    </logicalmonitor>
-  </configuration>
-  <configuration>
-    <logicalmonitor><x>0</x><y>0</y><scale>1</scale><primary>yes</primary>
-      <monitor>
-        <monitorspec><connector>DP-1</connector><vendor>HKC</vendor><product>34GH949BW3</product><serial>1</serial></monitorspec>
-        <mode><width>2560</width><height>1080</height><rate>60</rate></mode>
-      </monitor>
-    </logicalmonitor>
-    <logicalmonitor><x>2560</x><y>0</y><scale>1</scale>
-      <monitor>
-        <monitorspec><connector>HDMI-A-1</connector><vendor>X</vendor><product>Y</product><serial>2</serial></monitorspec>
-        <mode><width>1920</width><height>1080</height><rate>60</rate></mode>
-      </monitor>
-    </logicalmonitor>
-  </configuration>
-</monitors>"#;
+    const SAVED: &str = "\
+HKC 34GH949BW3 1\tHKC 34GH949BW3 1\t0\t0\t120\t3440\t1440\t165001\t0\t1\t1
+HKC 34GH949BW3 1 + XYZ TV HDMI-A-1\tHKC 34GH949BW3 1\t0\t0\t120\t2560\t1080\t60000\t0\t1\t0
+HKC 34GH949BW3 1 + XYZ TV HDMI-A-1\tXYZ TV HDMI-A-1\t2560\t0\t120\t1920\t1080\t60000\t0\t0\t0
+";
 
     #[test]
-    fn picks_the_arrangement_matching_the_connected_monitors() {
+    fn picks_the_arrangement_saved_for_the_connected_monitors() {
         let hints = ModeHints::parse(SAVED);
-        let alone = hints.wanted("DP-1", &["DP-1".into()]).unwrap();
-        assert_eq!(
-            (alone.width, alone.height, alone.rate),
-            (3440, 1440, 165.001)
-        );
-        let paired = hints
-            .wanted("DP-1", &["DP-1".into(), "HDMI-A-1".into()])
-            .unwrap();
-        assert_eq!((paired.width, paired.height), (2560, 1080));
-        assert!(hints.wanted("eDP-1", &["eDP-1".into()]).is_none());
+        let (screen, tv) = ("HKC 34GH949BW3 1", "XYZ TV HDMI-A-1");
+        let alone = hints.wanted(screen, screen).unwrap();
+        assert_eq!((alone.size, alone.rate), ((3440, 1440), 165.001));
+        let both = monitor_set(&[tv.into(), screen.into()]);
+        assert_eq!(hints.wanted(&both, screen).unwrap().size, (2560, 1080));
+        assert!(hints.is_off(&both, tv));
+        assert!(!hints.is_off(tv, tv));
+        assert!(hints.wanted(tv, tv).is_none());
     }
 
     fn mode(clock: u32, htotal: u16, vtotal: u16) -> Mode {

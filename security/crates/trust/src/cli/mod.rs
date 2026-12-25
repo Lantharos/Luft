@@ -165,14 +165,18 @@ enum EncryptionAction {
     ChangeLogin,
     #[command(hide = true)]
     Session,
+    #[command(hide = true)]
+    OpenForKiosk,
+    #[command(hide = true)]
+    KeepAccounts,
+    #[command(hide = true)]
+    ShareSpace,
     /// Reset a signed-out account with personal recovery and the new password on stdin
     ResetLogin {
         user: String,
     },
     #[command(hide = true)]
     ImportAccounts {
-        #[arg(long)]
-        size_mib: u64,
         #[arg(required = true)]
         users: Vec<String>,
     },
@@ -197,8 +201,6 @@ enum EncryptionAction {
         #[arg(long, requires = "initialize")]
         populate: bool,
         user: String,
-        #[arg(long)]
-        size_mib: u64,
         /// Import offline without a password. The first import also needs the previous disk key first
         #[arg(long)]
         import: bool,
@@ -340,6 +342,9 @@ fn follow_up() {
     if let Err(error) = disk::unclaimed::seal_when_possible() {
         eprintln!("Couldn't seal the disk's temporary key to the TPM: {error:#}");
     }
+    if let Err(error) = disk::unclaimed::follow_up() {
+        eprintln!("Couldn't forget the recovery key of a finished takeover: {error:#}");
+    }
     if let Err(error) = disk::unlock::luks::ensure_flags() {
         eprintln!("Couldn't update the encrypted disk's flags: {error:#}");
     }
@@ -452,10 +457,13 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         EncryptionAction::PrepareStartup => disk::login::prepare_startup(),
         EncryptionAction::ProtectStartup => disk::login::boot::protect(),
         EncryptionAction::Session => disk::login::serve(),
+        EncryptionAction::OpenForKiosk => disk::login::open_for_kiosk(),
+        EncryptionAction::KeepAccounts => disk::login::keep_accounts(),
+        EncryptionAction::ShareSpace => disk::home::share_space(),
         EncryptionAction::ChangeLogin => disk::login::password::serve(),
-        EncryptionAction::ImportAccounts { size_mib, users } => {
+        EncryptionAction::ImportAccounts { users } => {
             let phrases = ask::piped(users.len() + 1)?;
-            disk::login::import_accounts(&users, size_mib, &phrases)
+            disk::login::import_accounts(&users, &phrases)
         }
         EncryptionAction::ReplacePersonalKey { uid } => {
             let keys = ask::piped(2)?;
@@ -475,7 +483,6 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             initialize,
             populate,
             user,
-            size_mib,
             import,
             authorize,
         } => {
@@ -483,7 +490,6 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             let keys = ask::piped(prior + 1 + usize::from(!import))?;
             let id = disk::login::provision(
                 &user,
-                size_mib,
                 authorize.as_deref().map(|name| (name, &keys[0])),
                 (import && authorize.is_none()).then_some(&keys[0]),
                 &keys[prior],

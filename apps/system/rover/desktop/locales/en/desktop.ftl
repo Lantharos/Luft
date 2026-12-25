@@ -187,6 +187,11 @@ rover-encryption-share-title = Save encrypted copy
 rover-encryption-share-nowhere = The copy can't be saved there
 rover-encryption-not-plain-file = Only files with one name can be encrypted, not links
 rover-encryption-identity-damaged = Your encryption key in the keyring is damaged
+rover-encryption-unsaved = Changes to “{ $name }” aren't saved
+rover-encryption-unsaved-open = { $reason }. Save it again once that's sorted out.
+rover-encryption-unsaved-closed = { $reason }. Rover keeps them until you sign out, and tries again when you open an encrypted file.
+rover-encryption-beside = “{ $name }” couldn't take your changes
+rover-encryption-beside-where = They're next to it in “{ $copy }”.
 rover-recovery-sheet = This key opens what you encrypted when every password and security key is lost.
 rover-recovery-sheet-name = Encrypted files
 # The file name a recovery key is saved under.

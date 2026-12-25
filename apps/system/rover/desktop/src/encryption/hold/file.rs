@@ -13,7 +13,7 @@ use tokio::sync::mpsc;
 use zbus::Connection;
 
 use super::claim::Claimed;
-use super::session;
+use super::{Kept, notice, session};
 use crate::encryption::files;
 use crate::encryption::lock::Lock;
 
@@ -73,6 +73,7 @@ pub async fn hold(claimed: Claimed) -> Result<(), String> {
         .await
         .map_err(|error| error.to_string())?;
     let mut stored = stamp(&held.plain);
+    let mut failing = false;
     let (changed, mut changes) = mpsc::unbounded_channel();
     let watcher = FolderWatcher::spawn(
         Watch {
@@ -107,7 +108,15 @@ pub async fn hold(claimed: Claimed) -> Result<(), String> {
             () = &mut locked => break,
             _ = ending.recv() => break,
             _ = hanging_up.recv() => break,
-            Some(()) = changes.recv() => held.store(&mut stored),
+            Some(()) = changes.recv() => match held.store(&mut stored) {
+                Ok(()) => failing = false,
+                Err(reason) => {
+                    if !failing {
+                        notice::not_saved(&connection, &held.encrypted, &reason).await;
+                    }
+                    failing = true;
+                }
+            },
             event = async {
                 match windows.as_mut() {
                     Some(stream) => stream.next().await,
@@ -147,9 +156,11 @@ pub async fn hold(claimed: Claimed) -> Result<(), String> {
     if let Some((id, _)) = &document {
         session::forget_document(&connection, id).await;
     }
-    if held.keep(&stored) {
+    let kept = held.keep(&stored);
+    if kept.is_ok() {
         super::let_go(&held.plain);
     }
+    notice::closed(&connection, &held.encrypted, &kept).await;
     drop(claimed);
     Ok(())
 }
@@ -160,23 +171,24 @@ impl Held {
         now.is_some() && now != *stored
     }
 
-    fn store(&self, stored: &mut Option<Stamp>) {
-        let Some(lock) = &self.lock else {
-            return;
-        };
-        if self.changed(stored) && files::store(&self.plain, &self.encrypted, lock).is_ok() {
+    fn store(&self, stored: &mut Option<Stamp>) -> Result<(), String> {
+        if let Some(lock) = &self.lock
+            && self.changed(stored)
+        {
+            files::store(&self.plain, &self.encrypted, lock)?;
             *stored = stamp(&self.plain);
         }
+        Ok(())
     }
 
-    /// Whether every change is locked away, beside the file when it can't take
-    /// it, so the copy can go.
-    fn keep(&self, stored: &Option<Stamp>) -> bool {
+    /// Locks every change away, beside the file when it can't take it, so the
+    /// copy can go.
+    fn keep(&self, stored: &Option<Stamp>) -> Result<Kept, String> {
         match &self.lock {
             Some(lock) if self.changed(stored) => {
-                super::keep_edits(&self.plain, &self.encrypted, lock).is_ok()
+                super::keep_edits(&self.plain, &self.encrypted, lock)
             }
-            _ => true,
+            _ => Ok(Kept::InPlace),
         }
     }
 

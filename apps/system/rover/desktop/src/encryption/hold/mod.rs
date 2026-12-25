@@ -10,6 +10,7 @@
 
 mod claim;
 mod file;
+mod notice;
 mod recent;
 mod session;
 mod vault;
@@ -23,6 +24,7 @@ use std::process::{Command, Stdio};
 
 pub use claim::{Claim, Claimed, StoredStanza};
 pub use recent::forget as forget_recent;
+use zbus::Connection;
 
 use super::files;
 use super::lock::Lock;
@@ -46,7 +48,10 @@ fn block_on(work: impl Future<Output = Result<(), String>>) -> Result<(), String
 /// descriptor 3.
 pub fn hold_file() -> Result<(), String> {
     let claimed = Claimed::read(unsafe { File::from_raw_fd(CLAIM_DESCRIPTOR) })?;
-    sweep();
+    block_on(async {
+        sweep().await;
+        Ok(())
+    })?;
     file::launch(&claimed)?;
     block_on(file::hold(claimed))
 }
@@ -120,17 +125,24 @@ pub fn let_go(plain: &Path) {
     private::forget_thumbnails();
 }
 
+/// Where the changes made to a copy ended up.
+enum Kept {
+    InPlace,
+    Beside(PathBuf),
+}
+
 /// Locks what a copy holds now into the file it came from, or beside it when
 /// that file can't take it. Fails, keeping the copy, only when neither works.
-fn keep_edits(plain: &Path, encrypted: &Path, lock: &Lock) -> Result<(), String> {
+fn keep_edits(plain: &Path, encrypted: &Path, lock: &Lock) -> Result<Kept, String> {
     files::store(plain, encrypted, lock)
-        .or_else(|_| files::store_beside(plain, encrypted, lock).map(drop))
+        .map(|()| Kept::InPlace)
+        .or_else(|_| files::store_beside(plain, encrypted, lock).map(Kept::Beside))
 }
 
 /// Cleans up after holders that ended without doing so themselves, as when
 /// they crashed: a copy changed since it was last locked is locked first, and
 /// a copy that can't be locked anywhere stays until it can.
-pub fn sweep() {
+async fn sweep() {
     let Ok(entries) = private::folder(OPENED).and_then(fs::read_dir) else {
         return;
     };
@@ -146,7 +158,13 @@ pub fn sweep() {
                 editable: true,
                 ..
             }) if newer(plain, encrypted) => match Lock::of(&claim::stanzas(header)) {
-                Ok(Some(lock)) => keep_edits(plain, encrypted, &lock),
+                Ok(Some(lock)) => {
+                    let kept = keep_edits(plain, encrypted, &lock);
+                    if let Ok(connection) = Connection::session().await {
+                        notice::closed(&connection, encrypted, &kept).await;
+                    }
+                    kept.map(drop)
+                }
                 _ => Err(String::new()),
             },
             _ => Ok(()),

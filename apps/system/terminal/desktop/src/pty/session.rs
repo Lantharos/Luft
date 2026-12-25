@@ -26,6 +26,7 @@ pub struct Session {
     input: Sender<Vec<u8>>,
     wake: Arc<OwnedFd>,
     output: Arc<Output>,
+    _closing: OwnedFd,
 }
 
 impl Session {
@@ -42,13 +43,14 @@ impl Session {
         let shell = Pid::from_child(&spawned.child);
         let (wake_reader, wake_writer) = rustix::pipe::pipe_with(rustix::pipe::PipeFlags::CLOEXEC)?;
         let wake = Arc::new(wake_writer);
+        let (closed, closing) = rustix::pipe::pipe_with(rustix::pipe::PipeFlags::CLOEXEC)?;
         let output = Output::new(id, events, budget);
         let (input, queue) = mpsc::channel();
 
         let reader = (master.clone(), output.clone());
         thread::spawn(move || read(&reader.0, &wake_reader, &reader.1));
         let writer = master.clone();
-        thread::spawn(move || write(&writer, &queue));
+        thread::spawn(move || write(&writer, &closed, &queue));
         let waiter = (wake.clone(), output.clone());
         thread::spawn(move || wait(spawned.child, &waiter.0, &waiter.1));
 
@@ -58,6 +60,7 @@ impl Session {
             input,
             wake,
             output,
+            _closing: closing,
         })
     }
 
@@ -142,15 +145,20 @@ fn drain(master: &OwnedFd, state: &mut State) -> bool {
     true
 }
 
-fn write(master: &OwnedFd, queue: &Receiver<Vec<u8>>) {
+fn write(master: &OwnedFd, closed: &OwnedFd, queue: &Receiver<Vec<u8>>) {
     for bytes in queue {
         let mut written = 0;
         while written < bytes.len() {
             match rustix::io::write(master, &bytes[written..]) {
                 Ok(count) => written += count,
                 Err(Errno::AGAIN) => {
-                    let mut fds = [PollFd::new(master, PollFlags::OUT)];
-                    if poll(&mut fds, None).is_err_and(|error| error != Errno::INTR) {
+                    let mut fds = [
+                        PollFd::new(master, PollFlags::OUT),
+                        PollFd::new(closed, PollFlags::IN),
+                    ];
+                    if poll(&mut fds, None).is_err_and(|error| error != Errno::INTR)
+                        || !fds[1].revents().is_empty()
+                    {
                         return;
                     }
                 }

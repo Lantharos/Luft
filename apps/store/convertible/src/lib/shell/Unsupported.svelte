@@ -9,7 +9,7 @@
 		{ title: t('unsupported-office-title'), body: t('unsupported-office-body') },
 		{ title: t('unsupported-pdf-word-title'), body: t('unsupported-pdf-word-body') },
 		{ title: t('unsupported-locked-title'), body: t('unsupported-locked-body') },
-		{ title: t('unsupported-alphabets-title'), body: t('unsupported-alphabets-body') },
+		{ title: t('unsupported-right-to-left-title'), body: t('unsupported-right-to-left-body') },
 		{ title: t('unsupported-rar-title'), body: t('unsupported-rar-body') },
 		{ title: t('unsupported-subtitles-title'), body: t('unsupported-subtitles-body') },
 		{ title: t('unsupported-drm-title'), body: t('unsupported-drm-body') },

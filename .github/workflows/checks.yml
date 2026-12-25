@@ -184,9 +184,23 @@ jobs:
 
       - uses: ./.github/actions/bun
 
-      - run: dnf install -y --setopt=install_weak_deps=False libinput-devel libseat-devel mesa-libgbm-devel libgudev-devel libicu-devel
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /usr/local/cargo/registry
+            /usr/local/cargo/git/db
+            target/desktop-stack
+          key: stack-${{ hashFiles('desktop/versions.env') }}
+          restore-keys: stack-
 
       - run: .github/scripts/desktop.sh
+
+      - name: Keep only the dependencies in the cache
+        run: |
+          find target/desktop-stack/debug -maxdepth 1 -type f -delete
+          find target/desktop-stack/debug/deps -maxdepth 1 -type f -executable ! -name '*.so' -delete
+          (($(du -sm target/desktop-stack | cut -f1) < 1536)) || rm -rf target/desktop-stack
+        shell: bash
 
   units:
     name: Service sandboxing

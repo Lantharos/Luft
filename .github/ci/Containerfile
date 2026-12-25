@@ -9,6 +9,7 @@ RUN dnf install --assumeyes --setopt=install_weak_deps=False \
       pipewire pipewire-utils pipewire-pulseaudio wireplumber \
       glycin-loaders bubblewrap dbus-daemon \
       fontconfig-devel wayland-devel libxkbcommon-devel libdrm-devel \
+      libinput-devel libseat-devel mesa-libgbm-devel libgudev-devel libicu-devel \
       pam-devel systemd-devel libseccomp-devel tpm2-tss-devel sqlite-devel \
       onnxruntime-devel vulkan-headers vulkan-loader-devel glslc spirv-headers-devel swtpm mingw64-gcc && \
     dnf clean all

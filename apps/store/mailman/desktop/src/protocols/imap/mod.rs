@@ -4,7 +4,8 @@ mod response;
 mod utf7;
 
 pub use client::Client;
-use parse::quote;
+use mail_parser::MessageParser;
+use parse::{Value, quote};
 pub use parse::{parse_uid_set, uid_set};
 use response::Untagged;
 
@@ -38,6 +39,7 @@ pub struct Header {
     pub uid: u32,
     pub flags: Vec<String>,
     pub size: u64,
+    pub arrived: Option<i64>,
     pub raw: Vec<u8>,
 }
 
@@ -143,7 +145,7 @@ impl Client {
     pub fn fetch_headers(&mut self, set: &str) -> Result<Vec<Header>, Failure> {
         let fields = HEADERS.join(" ");
         let reply = self.run(&format!(
-            "UID FETCH {set} (UID FLAGS RFC822.SIZE BODY.PEEK[HEADER.FIELDS ({fields})])"
+            "UID FETCH {set} (UID FLAGS INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER.FIELDS ({fields})])"
         ))?;
         Ok(fetches(reply.untagged)
             .filter_map(|fetch| {
@@ -151,6 +153,10 @@ impl Client {
                     uid: fetch.uid()?,
                     flags: fetch.flags().unwrap_or_default(),
                     size: fetch.number("RFC822.SIZE").unwrap_or(0),
+                    arrived: fetch
+                        .get("INTERNALDATE")
+                        .and_then(Value::text)
+                        .and_then(|date| internal_date(&date)),
                     raw: fetch
                         .section("BODY[")
                         .filter(|raw| !raw.is_empty())?
@@ -310,4 +316,14 @@ fn remote_mailbox(
         path,
         role,
     }
+}
+
+/// When the server took the message in, written like a mail's own date but with
+/// dashes in it.
+fn internal_date(text: &str) -> Option<i64> {
+    let header = format!("Date: {}\r\n\r\n", text.trim().replacen('-', " ", 2));
+    MessageParser::new()
+        .parse_headers(header.as_bytes())?
+        .date()
+        .map(|date| date.to_timestamp())
 }

@@ -232,7 +232,7 @@ fn new_message(header: Header) -> NewMessage {
         envelope: envelope::parse(&header.raw),
         flags: Flags::from_imap(&header.flags),
         size: header.size as i64,
-        received: now(),
+        received: header.arrived.unwrap_or_else(now),
     }
 }
 

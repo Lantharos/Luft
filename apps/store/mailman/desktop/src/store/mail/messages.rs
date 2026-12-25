@@ -315,7 +315,7 @@ fn insert(
         envelope.from.name,
         envelope.from.address,
         recipients,
-        envelope.date.unwrap_or(message.received),
+        date(message),
         message.flags.seen,
         message.flags.flagged,
         message.flags.answered,
@@ -384,6 +384,15 @@ fn remember_people(
     Ok(())
 }
 
+/// When the message was written, unless its sender claims a time after it
+/// arrived.
+fn date(message: &NewMessage) -> i64 {
+    message
+        .envelope
+        .date
+        .map_or(message.received, |date| date.min(message.received))
+}
+
 fn entry(id: i64, message: &NewMessage) -> Entry {
     let envelope = &message.envelope;
     let recipients = &envelope.recipients;
@@ -395,7 +404,7 @@ fn entry(id: i64, message: &NewMessage) -> Entry {
         .join(" ");
     Entry {
         message: id,
-        date: envelope.date.unwrap_or(message.received),
+        date: date(message),
         subject: envelope.subject.clone(),
         people,
         body: String::new(),
@@ -419,7 +428,7 @@ fn screen(
             }
         }
         Some(Role::Inbox) if !envelope.from.address.is_empty() => {
-            let date = envelope.date.unwrap_or(message.received);
+            let date = date(message);
             let trusted = date < account_added
                 || message.flags.seen
                 || classify::is_delivery_report(&envelope.from);

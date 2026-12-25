@@ -7,7 +7,7 @@ CONFIG=/var/lib/luft-greeter/config.json
 ID=com.example.Clock
 FOLDER=/home/mara/.local/share/luft/extensions/$ID
 UNREVIEWED=/var/lib/luft/unreviewed-extensions/1000
-RULE=/etc/polkit-1/rules.d/50-packager-check.rules
+RULE=/run/polkit-1/rules.d/50-packager-check.rules
 
 report() { echo "packager-check: $*" > /dev/ttyS0; }
 fail() {

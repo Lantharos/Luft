@@ -2,8 +2,10 @@
 set -uo pipefail
 
 BUS=(com.lantharos.Packages1 /com/lantharos/Packages1 com.lantharos.Packages1)
-RULE=/etc/polkit-1/rules.d/50-luft-system-packages-check.rules
-REQUESTED=/var/lib/luft/system-packages/packages
+RULE=/run/polkit-1/rules.d/50-luft-system-packages-check.rules
+STATE=/var/lib/luft/system-packages
+CACHE=/var/cache/luft/system-packages
+REQUESTED=$STATE/packages
 ACCOUNT=luft
 MISSING=luft-check-no-such-package
 APP_WATCH=/run/luft-system-packages-check-app
@@ -24,6 +26,13 @@ remove() { as_person Remove as "$#" "$@"; }
 listed() {
   busctl --system --json=short call "${BUS[@]}" List |
     python3 -c "import json, sys; print(eval(sys.argv[1], {'packages': json.loads(json.load(sys.stdin)['data'][0])}))" "$1"
+}
+
+# The check signs nobody in, so the folders stand in for the ones of the machine volume.
+attach() {
+  mkdir -p "$STATE" "$CACHE"
+  mount --bind "$STATE" "$STATE" && mount --bind "$CACHE" "$CACHE" || fail "the folders for the packages couldn't be attached"
+  restorecon "$STATE" "$CACHE"
 }
 
 allowed() { runuser -u "$ACCOUNT" -- sh -c "exec pkcheck --action-id $1 --process \$\$" > /dev/null 2>&1; }
@@ -91,6 +100,7 @@ administrator_installs() {
   merged /usr/bin/at
   [[ "$(stat -c %a /usr/bin/at)" == 4755 ]] || fail "at lost its setuid bit"
   systemctl is-active --quiet atd.service || fail "atd didn't start"
+  [[ "$(ls -Zd /usr/bin/at | cut -d' ' -f1)" == "$(matchpathcon -n /usr/bin/at)" ]] || fail "at is labelled $(ls -Zd /usr/bin/at)"
   pass "an administrator installs a package with a service and a setuid program"
 }
 
@@ -195,6 +205,22 @@ updates() {
   pass "the person at the computer updates the system packages"
 }
 
+old_program_reads_on() {
+  local fonts=/usr/share/figlet program before
+  install figlet > /dev/null || fail "installing figlet was refused: $(install figlet 2>&1)"
+  before="$(sha256sum < $fonts/standard.flf)"
+  (cd $fonts && exec sleep infinity) &
+  program=$!
+  remove figlet > /dev/null || fail "removing figlet was refused: $(remove figlet 2>&1)"
+  install tree > /dev/null || fail "installing tree was refused: $(install tree 2>&1)"
+  absent $fonts/standard.flf
+  echo 3 > /proc/sys/vm/drop_caches
+  [[ "$(sha256sum < /proc/$program/cwd/standard.flf)" == "$before" ]] || fail "a program from an earlier build lost its files"
+  kill "$program"
+  remove tree > /dev/null || fail "removing tree was refused: $(remove tree 2>&1)"
+  pass "a program from an earlier build keeps its files through two changes"
+}
+
 last_one_goes() {
   remove htop > /dev/null || fail "removing the last plain tool was refused: $(remove htop 2>&1)"
   absent /usr/bin/htop
@@ -202,6 +228,7 @@ last_one_goes() {
 }
 
 nm-online --quiet --timeout=300 || fail "the network didn't come up"
+attach
 defaults
 plain_tool
 privileged_needs_an_administrator
@@ -213,6 +240,7 @@ app_comes_and_goes
 missing_package
 one_left_out
 updates
+old_program_reads_on
 last_one_goes
 rm -f "$RULE"
 pass "everything"

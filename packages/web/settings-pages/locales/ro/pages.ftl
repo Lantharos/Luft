@@ -24,7 +24,7 @@ settings-page-privacy = Confidențialitate
 settings-page-security = Securitate
     .keywords = secure boot, pornire securizată, tpm, criptare, criptare disc, criptarea dispozitivului, bitlocker, luks, cheie de recuperare, pin, firmware, securitate hardware, cheie de semnare, usb, parole, portchei
 settings-page-accounts = Conturi
-    .keywords = conturi online, cloud, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sincronizare, fișiere la cerere, conectare
+    .keywords = conturi online, cloud, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sincronizare, fișiere la cerere, conectare
 settings-page-language = Limbă și oră
 settings-page-system = Sistem
 
@@ -43,7 +43,7 @@ settings-page-keyring = Parole și chei
 settings-page-login = Ecran de conectare
     .keywords = ecran de întâmpinare, conectare, autentificare, conectare automată, autentificare automată, autologin, sesiune, imagine de fundal, utilizatori, ecran de blocare, utilizatori ascunși
 settings-page-add-account = Adaugă un cont
-    .keywords = conectare, conturi online, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = conectare, conturi online, icloud, dropbox, nextcloud, webdav
 settings-page-about = Despre
     .keywords = nume dispozitiv, numele computerului, sistem, hardware, memorie, ram, procesor, placă video, grafică, stocare, spațiu
 

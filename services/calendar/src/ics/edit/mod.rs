@@ -17,7 +17,7 @@ use super::time::Frame;
 pub use change::Change;
 pub use one::{change_one, detach, exclude};
 pub use series::{FixedRepeat, change_all};
-pub use whole::{adopt, define_zones, new_calendar, new_event};
+pub use whole::{adopt, define_zones, new_calendar};
 
 fn stamp() -> String {
     Utc::now().format("%Y%m%dT%H%M%SZ").to_string()

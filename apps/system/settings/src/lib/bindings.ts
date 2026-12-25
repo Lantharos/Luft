@@ -2071,7 +2071,7 @@ export type Protection = {
 
 export type Protocol = "tcp" | "udp";
 
-export type Provider = "onedrive" | "dropbox" | "icloud" | "nextcloud" | "webdav" | "google" | "caldav";
+export type Provider = "dropbox" | "icloud" | "nextcloud" | "webdav" | "google" | "caldav";
 
 export type Purpose = "authority" | "client" | "key";
 

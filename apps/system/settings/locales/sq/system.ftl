@@ -248,7 +248,6 @@ settings-accounts-remove-note = Skedarët e tu mbeten në { $provider }. Ndryshi
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Llogaria jote Apple, e konfirmuar me një kod nga iPhone, iPad ose Mac
-settings-accounts-provider-onedrive = Një llogari Microsoft personale, pune ose shkolle, në shfletues
 settings-accounts-provider-dropbox = Një llogari Dropbox, në shfletues
 settings-accounts-provider-nextcloud = Serveri yt ose i organizatës tënde
 settings-accounts-provider-webdav = Çdo server që përdor WebDAV

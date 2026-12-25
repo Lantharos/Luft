@@ -252,7 +252,6 @@ settings-accounts-remove-note = Sinu failid jäävad teenusesse { $provider }. S
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Sinu Apple’i konto, kinnitatud koodiga sinu iPhone’ist, iPadist või Macist
-settings-accounts-provider-onedrive = Microsofti isiklik, töö- või koolikonto, brauseri kaudu
 settings-accounts-provider-dropbox = Dropboxi konto, brauseri kaudu
 settings-accounts-provider-nextcloud = Sinu enda või sinu organisatsiooni server
 settings-accounts-provider-webdav = Mis tahes server, mis toetab WebDAV-i

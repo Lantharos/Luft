@@ -252,7 +252,6 @@ settings-accounts-remove-note = Jūsu faili paliek pakalpojumā { $provider }. V
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Jūsu Apple konts, apstiprināts ar kodu no iPhone, iPad vai Mac
-settings-accounts-provider-onedrive = Personisks, darba vai mācību iestādes Microsoft konts, pārlūkā
 settings-accounts-provider-dropbox = Dropbox konts, pārlūkā
 settings-accounts-provider-nextcloud = Jūsu vai jūsu organizācijas serveris
 settings-accounts-provider-webdav = Jebkurš serveris, kas atbalsta WebDAV

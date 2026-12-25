@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::events;
 use crate::ics::{self, time};
-use crate::store::{Choice, Data, Object, Objects, Settings};
+use crate::store::{Choice, Object, Objects, Settings};
 
 const PALETTE: [&str; 8] = [
     "#4f7cff", "#e5484d", "#30a46c", "#f5a524", "#8e4ec6", "#12a594", "#e93d82", "#978365",
@@ -16,13 +16,10 @@ const PALETTE: [&str; 8] = [
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Origin {
     Local,
-    /// `remote` is the CalDAV collection's address, or Microsoft's id for the
-    /// calendar when `graph`.
-    #[serde(rename_all = "camelCase")]
+    /// `remote` is the CalDAV collection's address.
     Account {
         account: String,
         remote: String,
-        graph: bool,
     },
     Subscription {
         url: String,
@@ -195,23 +192,14 @@ impl State {
             .filter(|calendar| self.shown(calendar.id()))
         {
             for object in &calendar.contents.objects {
-                match (&object.data, &object.parsed) {
-                    (Data::Ics { .. }, Some(parsed)) => {
-                        events.extend(ics::occurrences(parsed, start, end).into_iter().map(
-                            |occurrence| events::from_file(&calendar.known, parsed, occurrence),
-                        ));
-                    }
-                    (Data::Instance(instance), _)
-                        if instance.start < to
-                            && (instance.end > from || instance.start >= from) =>
-                    {
-                        events.push(events::from_outlook(
-                            &calendar.known,
-                            &object.href,
-                            instance,
-                        ));
-                    }
-                    _ => {}
+                if let Some(parsed) = &object.parsed {
+                    events.extend(
+                        ics::occurrences(parsed, start, end)
+                            .into_iter()
+                            .map(|occurrence| {
+                                events::from_file(&calendar.known, parsed, occurrence)
+                            }),
+                    );
                 }
             }
         }

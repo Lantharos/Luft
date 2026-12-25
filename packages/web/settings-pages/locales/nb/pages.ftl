@@ -24,7 +24,7 @@ settings-page-privacy = Personvern
 settings-page-security = Sikkerhet
     .keywords = secure boot, sikker oppstart, tpm, sikkerhetsbrikke, kryptering, diskkryptering, enhetskryptering, bitlocker, luks, gjenopprettingsnøkkel, pin, pin-kode, fastvare, firmware, maskinvaresikkerhet, signeringsnøkkel, usb, passord, nøkkelring
 settings-page-accounts = Kontoer
-    .keywords = nettkontoer, sky, skylagring, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, synkronisering, filer ved behov, logg inn
+    .keywords = nettkontoer, sky, skylagring, icloud, icloud drive, apple, dropbox, nextcloud, webdav, synkronisering, filer ved behov, logg inn
 settings-page-language = Språk og tid
 settings-page-system = System
 
@@ -43,7 +43,7 @@ settings-page-keyring = Passord og nøkler
 settings-page-login = Påloggingsskjerm
     .keywords = pålogging, logg inn, innlogging, automatisk pålogging, autopålogging, økt, bakgrunnsbilde, brukere, låseskjerm, skjulte brukere
 settings-page-add-account = Legg til en konto
-    .keywords = logg inn, nettkontoer, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = logg inn, nettkontoer, icloud, dropbox, nextcloud, webdav
 settings-page-about = Om
     .keywords = enhetsnavn, datamaskinnavn, system, maskinvare, minne, ram, prosessor, grafikk, skjermkort, lagring, versjon
 

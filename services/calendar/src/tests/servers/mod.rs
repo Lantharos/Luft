@@ -1,5 +1,4 @@
 mod caldav;
-mod outlook;
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -10,13 +9,11 @@ use std::thread;
 use url::Url;
 
 pub use caldav::Caldav;
-pub use outlook::Outlook;
 
 pub struct Request {
     pub method: String,
     /// Still encoded, as it was sent.
     pub path: String,
-    pub query: HashMap<String, String>,
     pub headers: HashMap<String, String>,
     pub body: String,
 }
@@ -46,7 +43,7 @@ fn read(stream: &TcpStream) -> Option<Request> {
     let mut line = String::new();
     reader.read_line(&mut line).ok()?;
     let mut words = line.split_whitespace();
-    let (method, target) = (words.next()?.to_owned(), words.next()?.to_owned());
+    let (method, path) = (words.next()?.to_owned(), words.next()?.to_owned());
     let mut headers = HashMap::new();
     loop {
         let mut line = String::new();
@@ -61,14 +58,9 @@ fn read(stream: &TcpStream) -> Option<Request> {
         .map_or(0, |length| length.parse().unwrap());
     let mut body = vec![0; length];
     reader.read_exact(&mut body).ok()?;
-    let url = Url::parse("http://localhost")
-        .unwrap()
-        .join(&target)
-        .unwrap();
     Some(Request {
         method,
-        path: url.path().to_owned(),
-        query: url.query_pairs().into_owned().collect(),
+        path,
         headers,
         body: String::from_utf8(body).unwrap(),
     })

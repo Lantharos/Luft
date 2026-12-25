@@ -142,7 +142,7 @@ pub fn reports_usage(provider: Provider) -> bool {
 pub fn offers_links(provider: Provider) -> bool {
     matches!(
         provider,
-        Provider::Onedrive | Provider::Dropbox | Provider::Nextcloud | Provider::Google
+        Provider::Dropbox | Provider::Nextcloud | Provider::Google
     )
 }
 

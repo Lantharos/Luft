@@ -48,15 +48,6 @@ impl Rule {
         )
     }
 
-    pub fn new(parts: &[(&str, String)]) -> Self {
-        Self(
-            parts
-                .iter()
-                .map(|(key, value)| ((*key).to_owned(), value.clone()))
-                .collect(),
-        )
-    }
-
     /// The rule that repeats as `repeat` says, unless that's never or in a way
     /// it can't say.
     pub fn simple(repeat: Repeat) -> Option<Self> {
@@ -67,7 +58,7 @@ impl Rule {
             Repeat::Yearly => "YEARLY",
             Repeat::Never | Repeat::Custom => return None,
         };
-        Some(Self::new(&[("FREQ", frequency.to_owned())]))
+        Some(Self(vec![("FREQ".to_owned(), frequency.to_owned())]))
     }
 
     pub fn text(&self) -> String {

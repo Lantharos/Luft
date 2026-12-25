@@ -24,7 +24,6 @@ luft_dbus::errors!("com.lantharos.Calendar1.Error" {
     Refused,
     Unmovable,
     FixedRepeat,
-    Crossing,
     Unreadable,
 });
 

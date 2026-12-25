@@ -248,7 +248,6 @@ settings-accounts-remove-note = Je bestanden blijven in { $provider }. Wijziging
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Je Apple Account, bevestigd met een code van je iPhone, iPad of Mac
-settings-accounts-provider-onedrive = Een persoonlijk Microsoft-account of een account van werk of school, in je browser
 settings-accounts-provider-dropbox = Een Dropbox-account, in je browser
 settings-accounts-provider-nextcloud = Je eigen server of die van je organisatie
 settings-accounts-provider-webdav = Elke server die WebDAV ondersteunt

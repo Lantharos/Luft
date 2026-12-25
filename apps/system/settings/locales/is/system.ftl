@@ -248,7 +248,6 @@ settings-accounts-remove-note = Skrárnar þínar verða áfram í { $provider }
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Apple-aðgangurinn þinn, staðfestur með kóða frá iPhone, iPad eða Mac
-settings-accounts-provider-onedrive = Microsoft-aðgangur til einkanota eða frá vinnustað eða skóla, í vafranum
 settings-accounts-provider-dropbox = Dropbox-aðgangur, í vafranum
 settings-accounts-provider-nextcloud = Þinn eigin netþjónn eða netþjónn fyrirtækisins þíns
 settings-accounts-provider-webdav = Hvaða netþjónn sem er sem styður WebDAV

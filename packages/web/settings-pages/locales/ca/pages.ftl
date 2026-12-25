@@ -24,7 +24,7 @@ settings-page-privacy = Privadesa
 settings-page-security = Seguretat
     .keywords = secure boot, arrencada segura, tpm, xifratge, xifratge del disc, bitlocker, luks, clau de recuperació, pin, microprogramari, firmware, seguretat del maquinari, clau de signatura, usb, contrasenyes, clauer
 settings-page-accounts = Comptes
-    .keywords = comptes en línia, núvol, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sincronització, fitxers a demanda, iniciar la sessió
+    .keywords = comptes en línia, núvol, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sincronització, fitxers a demanda, iniciar la sessió
 settings-page-language = Llengua i hora
 settings-page-system = Sistema
 
@@ -43,7 +43,7 @@ settings-page-keyring = Contrasenyes i claus
 settings-page-login = Pantalla d’inici de sessió
     .keywords = salutació, inici de sessió, inici de sessió automàtic, autologin, sessió, fons de pantalla, usuaris, pantalla de bloqueig, usuaris amagats
 settings-page-add-account = Afegeix un compte
-    .keywords = iniciar la sessió, comptes en línia, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = iniciar la sessió, comptes en línia, icloud, dropbox, nextcloud, webdav
 settings-page-about = Quant a
     .keywords = informació, nom del dispositiu, sistema, maquinari, memòria, processador, gràfics, emmagatzematge
 

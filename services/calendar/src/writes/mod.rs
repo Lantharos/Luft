@@ -1,6 +1,5 @@
 mod files;
 mod moving;
-mod outlook;
 mod place;
 
 use std::sync::Arc;
@@ -13,7 +12,7 @@ use crate::bus::Error;
 use crate::hub::Hub;
 use crate::ics::{self, Change, time};
 use crate::model::ids::{self, EventId};
-use place::{Home, Place};
+use place::Place;
 
 /// Which event someone wants to change, how it looked to them, and whether all
 /// its occurrences are meant.
@@ -101,9 +100,9 @@ pub async fn create(hub: &Arc<Hub>, new: EventDraft) -> Result<String> {
     let place = Place::open(hub, &new.calendar_id).await?;
     let uid = ids::random();
     let file = ics::new_calendar(&uid, &new);
-    let added = place.add(&uid, file, None).await;
-    let added = place.explained(added).await?;
-    Ok(place.id_at(&added, new.start))
+    let added = place.add(&uid, file).await;
+    place.explained(added).await?;
+    Ok(place.id_at(&uid, new.start))
 }
 
 /// Makes an event, one of its occurrences or all of them, as `new` says, also
@@ -116,10 +115,7 @@ pub async fn update(hub: &Arc<Hub>, ask: &Ask<'_>, new: EventDraft) -> Result<St
         let to = Place::open(hub, &new.calendar_id).await?;
         return moving::between(&place, &to, ask, &new).await;
     }
-    let updated = match &place.home {
-        Home::Graph { graph, remote } => place.update_outlook(graph, remote, ask, &new).await,
-        _ => place.update_file(ask, &new).await,
-    };
+    let updated = place.update(ask, &new).await;
     place.explained(updated).await
 }
 
@@ -127,5 +123,5 @@ pub async fn update(hub: &Arc<Hub>, ask: &Ask<'_>, new: EventDraft) -> Result<St
 pub async fn delete(hub: &Arc<Hub>, ask: &Ask<'_>) -> Result<()> {
     let _writing = hub.writing.lock().await;
     let place = Place::open(hub, ask.id.calendar).await?;
-    place.delete(ask, true, None).await
+    place.delete(ask, true).await
 }

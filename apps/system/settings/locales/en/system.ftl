@@ -390,7 +390,7 @@ settings-accounts-remove = Remove
 # Button that confirms removing an account
 settings-accounts-remove-confirm = Remove from this computer
 settings-accounts-removing = Removing
-# $provider is the service's name, like "OneDrive"
+# $provider is the service's name, like "Dropbox"
 settings-accounts-remove-note = Your files stay in { $provider }. Changes made here are sent up first.
 # For an account used only for calendars; $provider is the service's name, like "Google"
 settings-accounts-remove-calendars-note = Your calendars stay in { $provider }.
@@ -407,7 +407,6 @@ settings-accounts-error-app-specific-password = Enter the app-specific password
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Your Apple Account, confirmed with a code from your iPhone, iPad or Mac
-settings-accounts-provider-onedrive = A personal, work or school Microsoft account, in your browser
 settings-accounts-provider-dropbox = A Dropbox account, in your browser
 settings-accounts-provider-nextcloud = Your own or your organization’s server
 settings-accounts-provider-webdav = Any server that speaks WebDAV
@@ -447,7 +446,7 @@ settings-accounts-try-again = Try again
 settings-accounts-continue = Continue
 # $provider is the service's name, like "iCloud Drive"
 settings-accounts-working = Talking to { $provider }
-# $provider is the service's name, like "OneDrive"
+# $provider is the service's name, like "Dropbox"
 settings-accounts-finish-in-browser = Finish signing in with { $provider } in your browser. Luft never sees your password.
 settings-accounts-no-browser = No browser opened. Copy the link and open it in a browser.
 settings-accounts-open-again = Open the page again

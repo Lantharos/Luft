@@ -9,7 +9,7 @@
 
 	let { manager }: { manager: FileManager } = $props();
 
-	const PROVIDER_NAMES: Partial<Record<Provider, string>> = { onedrive: 'OneDrive', dropbox: 'Dropbox', icloud: 'iCloud Drive', nextcloud: 'Nextcloud' };
+	const PROVIDER_NAMES: Partial<Record<Provider, string>> = { dropbox: 'Dropbox', icloud: 'iCloud Drive', nextcloud: 'Nextcloud' };
 
 	let notes = $derived(manager.view === 'home' ? manager.cloud.conflictsIn(manager.currentPath) : []);
 

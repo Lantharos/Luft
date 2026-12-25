@@ -140,7 +140,7 @@
 			{/if}
 			{#if chosen.signIn === 'browser'}
 				<p class="text-[14px] leading-relaxed text-[var(--text-soft)]">
-					{t('settings-accounts-browser', { provider: chosen.id === 'onedrive' ? 'Microsoft' : chosen.name })}
+					{t('settings-accounts-browser', { provider: chosen.name })}
 				</p>
 			{:else if chosen.signIn === 'apple'}
 				{#if again}

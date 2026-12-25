@@ -1,13 +1,12 @@
 ---
 title: Calendars
-description: Bring in calendars from iCloud, Google, Outlook, Nextcloud, any CalDAV server or a subscription, and see and plan your day beside the clock.
+description: Bring in calendars from iCloud, Google, Nextcloud, any CalDAV server or a subscription, and see and plan your day beside the clock.
 sidebar:
   order: 5.5
 asks:
   - calendars
   - calendar accounts
   - google calendar
-  - outlook calendar
   - icloud calendar
   - caldav
   - { ask: add an event, to: adding-and-editing-events }
@@ -44,7 +43,6 @@ In Settings, under **Accounts**, choose **Add account**:
 | --- | --- |
 | iCloud | Files, calendars or both |
 | Google | Files, calendars or both, signed in through your browser |
-| OneDrive | Files, calendars or both, with a Microsoft account; its calendars are your Outlook calendars |
 | Nextcloud | Files, calendars or both |
 | CalDAV | Calendars from any server that speaks CalDAV, such as Fastmail or your own, with its address, user name and password |
 
@@ -74,7 +72,7 @@ Changes show right away and go to the calendar's account at the same time, so yo
 
 Everything else an event has, such as its guests, description and other reminders, stays as it was. Changing or deleting an event with guests lets them know, the way your calendar's service does.
 
-Pick another calendar to move an event there. Events with guests can only move within their account, and stay where they are on Google and Outlook. Outlook also keeps events with attachments or an online meeting, and takes none with attachments or several reminders.
+Pick another calendar to move an event there. Events with guests can only move within their account, and stay where they are on Google.
 
 For an event someone else invited you to, you can set the reminder or delete it from your calendar; the rest is up to them. Subscriptions and calendars shared with you to look at can't be changed.
 

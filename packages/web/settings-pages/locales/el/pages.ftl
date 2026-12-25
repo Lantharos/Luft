@@ -24,7 +24,7 @@ settings-page-privacy = Απόρρητο
 settings-page-security = Ασφάλεια
     .keywords = secure boot, ασφαλής εκκίνηση, tpm, τσιπ ασφαλείας, κρυπτογράφηση, κρυπτογράφηση δίσκου, bitlocker, luks, κλειδί αποκατάστασης, pin, υλικολογισμικό, firmware, ασφάλεια υλικού, κλειδί υπογραφής, usb, κωδικοί πρόσβασης, κλειδοθήκη
 settings-page-accounts = Λογαριασμοί
-    .keywords = διαδικτυακοί λογαριασμοί, cloud, νέφος, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, συγχρονισμός, αρχεία κατ’ απαίτηση, σύνδεση
+    .keywords = διαδικτυακοί λογαριασμοί, cloud, νέφος, icloud, icloud drive, apple, dropbox, nextcloud, webdav, συγχρονισμός, αρχεία κατ’ απαίτηση, σύνδεση
 settings-page-language = Γλώσσα και ώρα
 settings-page-system = Σύστημα
 
@@ -43,7 +43,7 @@ settings-page-keyring = Κωδικοί πρόσβασης και κλειδιά
 settings-page-login = Οθόνη σύνδεσης
     .keywords = παράθυρο σύνδεσης, σύνδεση, αυτόματη σύνδεση, autologin, περίοδος λειτουργίας, ταπετσαρία, χρήστες, οθόνη κλειδώματος, κρυφοί χρήστες
 settings-page-add-account = Προσθήκη λογαριασμού
-    .keywords = σύνδεση, διαδικτυακοί λογαριασμοί, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = σύνδεση, διαδικτυακοί λογαριασμοί, icloud, dropbox, nextcloud, webdav
 settings-page-about = Πληροφορίες
     .keywords = όνομα συσκευής, σύστημα, υλικό, μνήμη, ram, επεξεργαστής, cpu, γραφικά, κάρτα γραφικών, αποθηκευτικός χώρος, έκδοση
 

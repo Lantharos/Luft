@@ -13,7 +13,7 @@ use tokio::task::AbortHandle;
 use zeroize::Zeroizing;
 
 use crate::hub::Hub;
-use crate::providers::trouble;
+use crate::providers::{apps, trouble};
 use crate::store::new_id;
 
 const FORGET_AFTER: Duration = Duration::from_secs(5 * 60);
@@ -113,7 +113,7 @@ pub struct Typed {
 
 fn uses_browser(provider: Provider, typed: &Typed) -> bool {
     match provider {
-        Provider::Onedrive | Provider::Dropbox | Provider::Google => true,
+        Provider::Dropbox | Provider::Google => true,
         Provider::Nextcloud => typed.password.is_none(),
         Provider::Icloud | Provider::Webdav | Provider::Caldav => false,
     }
@@ -186,7 +186,8 @@ async fn run(flow: Flow) {
 async fn attempt(mut flow: Flow) -> Step {
     let provider = flow.provider;
     let outcome = match provider {
-        Provider::Onedrive | Provider::Dropbox | Provider::Google => oauth::run(&mut flow).await,
+        Provider::Dropbox => oauth::run(&mut flow, &apps::DROPBOX).await,
+        Provider::Google => oauth::run(&mut flow, &apps::GOOGLE).await,
         Provider::Caldav => password::caldav(&mut flow).await,
         Provider::Nextcloud if flow.password.is_none() => {
             password::nextcloud_login(&mut flow).await

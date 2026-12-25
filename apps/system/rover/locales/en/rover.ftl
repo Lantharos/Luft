@@ -79,7 +79,7 @@ rover-cloud-syncing-changes = { $count ->
 }
 # $used and $total are sizes, such as "4 GB".
 rover-cloud-usage = { $used } of { $total } used
-# $file and $copy are file names, shown in bold; $provider is a service such as OneDrive.
+# $file and $copy are file names, shown in bold; $provider is a service such as Dropbox.
 rover-cloud-conflict = { $file } changed on this computer and in { $provider } at the same time. Both versions are kept; the other one is { $copy }.
 # $file and $copy are file names, shown in bold.
 rover-cloud-conflict-server = { $file } changed on this computer and in the server at the same time. Both versions are kept; the other one is { $copy }.

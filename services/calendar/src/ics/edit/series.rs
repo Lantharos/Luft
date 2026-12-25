@@ -1,5 +1,4 @@
 use std::collections::{HashMap, HashSet};
-use std::fmt;
 
 use chrono::{DateTime, Duration, NaiveDateTime, NaiveTime};
 use luft_calendar::types::{Event, EventDraft, Repeat};
@@ -22,14 +21,6 @@ const MOST_MATCHED: u16 = 5000;
 /// A series whose rule can't be said for the day it would move to.
 #[derive(Debug, PartialEq, Eq)]
 pub struct FixedRepeat;
-
-impl fmt::Display for FixedRepeat {
-    fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
-        formatter.write_str("This event repeats in a way that can't move to another day.")
-    }
-}
-
-impl std::error::Error for FixedRepeat {}
 
 /// How far everything in a series moves, by the clock on the wall so that it
 /// keeps its hour when clocks change, and how long it lasts now if that changed.

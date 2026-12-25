@@ -248,7 +248,6 @@ settings-accounts-remove-note = A fájlok megmaradnak itt: { $provider }. Az itt
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Apple-fiókja, iPhone-on, iPaden vagy Macen kapott kóddal megerősítve
-settings-accounts-provider-onedrive = Személyes, munkahelyi vagy iskolai Microsoft-fiók, a böngészőben
 settings-accounts-provider-dropbox = Dropbox-fiók, a böngészőben
 settings-accounts-provider-nextcloud = Saját vagy a szervezete kiszolgálója
 settings-accounts-provider-webdav = Bármely WebDAV-kiszolgáló

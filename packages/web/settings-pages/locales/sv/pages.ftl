@@ -24,7 +24,7 @@ settings-page-privacy = Integritet
 settings-page-security = Säkerhet
     .keywords = secure boot, säker start, tpm, säkerhetschip, kryptering, diskkryptering, enhetskryptering, bitlocker, luks, återställningsnyckel, pin, firmware, maskinvarusäkerhet, hårdvarusäkerhet, signeringsnyckel, usb, lösenord, nyckelring
 settings-page-accounts = Konton
-    .keywords = onlinekonton, molnet, moln, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, synkronisering, synka, filer på begäran, logga in
+    .keywords = onlinekonton, molnet, moln, icloud, icloud drive, apple, dropbox, nextcloud, webdav, synkronisering, synka, filer på begäran, logga in
 settings-page-language = Språk och tid
 settings-page-system = System
 
@@ -43,7 +43,7 @@ settings-page-keyring = Lösenord och nycklar
 settings-page-login = Inloggningsskärm
     .keywords = inloggning, logga in, automatisk inloggning, autologin, session, bakgrundsbild, användare, låsskärm, dolda användare
 settings-page-add-account = Lägg till konto
-    .keywords = logga in, onlinekonton, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = logga in, onlinekonton, icloud, dropbox, nextcloud, webdav
 settings-page-about = Om
     .keywords = enhetsnamn, datornamn, system, maskinvara, hårdvara, minne, ram, processor, grafik, grafikkort, lagring, lagringsutrymme
 

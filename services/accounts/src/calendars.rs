@@ -37,22 +37,9 @@ pub async fn access(hub: &Hub, id: &str) -> Result<CalendarAccess> {
         .unwrap_or(record.user.clone());
     let server = record.server.clone().unwrap_or_default();
     Ok(match (record.provider, secret) {
-        (Provider::Onedrive, Secret::Token { token: saved }) => CalendarAccess::Graph {
-            token: token(
-                hub,
-                id,
-                &apps::ONEDRIVE,
-                saved,
-                Some(apps::OUTLOOK_CALENDARS),
-            )
-            .await
-            .map_err(named)?,
-        },
         (Provider::Google, Secret::Token { token: saved }) => CalendarAccess::CaldavToken {
             url: caldav::google_address(&record.user),
-            token: token(hub, id, &apps::GOOGLE, saved, None)
-                .await
-                .map_err(named)?,
+            token: token(hub, id, &apps::GOOGLE, saved).await.map_err(named)?,
         },
         (
             Provider::Icloud,

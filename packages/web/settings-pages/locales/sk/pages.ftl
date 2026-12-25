@@ -24,7 +24,7 @@ settings-page-privacy = Súkromie
 settings-page-security = Zabezpečenie
     .keywords = bezpečnosť, secure boot, tpm, šifrovanie, šifrovanie disku, bitlocker, luks, kľúč na obnovenie, pin, firmvér, firmware, hardvérové zabezpečenie, podpisový kľúč, usb, heslá, zväzok kľúčov, kľúčenka
 settings-page-accounts = Účty
-    .keywords = online účty, cloud, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, synchronizácia, súbory na požiadanie, prihlásiť sa, prihlásenie
+    .keywords = online účty, cloud, icloud, icloud drive, apple, dropbox, nextcloud, webdav, synchronizácia, súbory na požiadanie, prihlásiť sa, prihlásenie
 settings-page-language = Jazyk a čas
 settings-page-system = Systém
 
@@ -43,7 +43,7 @@ settings-page-keyring = Heslá a kľúče
 settings-page-login = Prihlasovacia obrazovka
     .keywords = prihlásenie, prihlásiť sa, automatické prihlásenie, autologin, relácia, pozadie, používatelia, uzamknutá obrazovka, skrytí používatelia
 settings-page-add-account = Pridať účet
-    .keywords = prihlásiť sa, online účty, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = prihlásiť sa, online účty, icloud, dropbox, nextcloud, webdav
 settings-page-about = Informácie
     .keywords = o systéme, názov zariadenia, názov počítača, systém, verzia, hardvér, pamäť, procesor, grafika, úložisko
 

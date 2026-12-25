@@ -1,7 +1,6 @@
 mod caldav;
 mod local;
 mod moving;
-mod outlook;
 mod servers;
 
 use std::collections::HashMap;
@@ -16,11 +15,10 @@ use crate::bus::Error;
 use crate::hub::Hub;
 use crate::paths::Paths;
 use crate::sources::Reach;
-use crate::sources::graph::Graph;
 use crate::sources::http::Auth;
 use crate::writes::{self, Ask};
 use crate::{ics::time, sync};
-use servers::{Caldav, Outlook};
+use servers::Caldav;
 
 const ONE_MINUTE: i64 = 60_000;
 
@@ -45,18 +43,12 @@ fn hub(home: &TempDir, accounts: HashMap<String, Reach>) -> Arc<Hub> {
 
 impl From<&Caldav> for Reach {
     fn from(server: &Caldav) -> Self {
-        Reach::Caldav {
+        Reach {
             server: server.address.clone(),
             auth: Auth::Bearer {
                 token: "test".to_owned(),
             },
         }
-    }
-}
-
-impl From<&Outlook> for Reach {
-    fn from(server: &Outlook) -> Self {
-        Reach::Graph(Graph::new(server.address.clone(), "test".to_owned()))
     }
 }
 

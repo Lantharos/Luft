@@ -248,7 +248,6 @@ settings-accounts-remove-note = Tiedostosi pysyvät palvelussa { $provider }. T�
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Apple-tilisi, vahvistus koodilla iPhonesta, iPadista tai Macista
-settings-accounts-provider-onedrive = Henkilökohtainen, työpaikan tai koulun Microsoft-tili selaimessa
 settings-accounts-provider-dropbox = Dropbox-tili selaimessa
 settings-accounts-provider-nextcloud = Oma tai organisaatiosi palvelin
 settings-accounts-provider-webdav = Mikä tahansa WebDAV-palvelin

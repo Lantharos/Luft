@@ -252,7 +252,6 @@ settings-accounts-remove-note = Vaše datoteke ostaju u usluzi { $provider }. Iz
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Vaš Apple nalog, potvrđen kodom sa uređaja iPhone, iPad ili Mac
-settings-accounts-provider-onedrive = Lični, poslovni ili školski Microsoft nalog, u pregledaču
 settings-accounts-provider-dropbox = Dropbox nalog, u pregledaču
 settings-accounts-provider-nextcloud = Vaš server ili server vaše organizacije
 settings-accounts-provider-webdav = Bilo koji server koji podržava WebDAV

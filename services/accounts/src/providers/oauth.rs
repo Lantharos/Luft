@@ -43,8 +43,6 @@ pub struct Tokens {
 #[derive(Default, Deserialize)]
 pub struct Claims {
     pub email: Option<String>,
-    pub preferred_username: Option<String>,
-    pub name: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -270,19 +268,14 @@ struct Saved {
     refresh_token: Zeroizing<String>,
 }
 
-/// A new access token, for `scope` or what was granted at sign-in, from the
-/// refresh token saved then. It lasts until the returned time.
-pub fn refresh(
-    app: &App,
-    saved: &str,
-    scope: Option<&str>,
-) -> Result<(Zeroizing<String>, OffsetDateTime)> {
+/// A new access token from the refresh token saved at sign-in. It lasts until
+/// the returned time.
+pub fn refresh(app: &App, saved: &str) -> Result<(Zeroizing<String>, OffsetDateTime)> {
     let saved: Saved = serde_json::from_str(saved).context("The saved sign-in is damaged")?;
-    let mut form = vec![
+    let form = [
         ("grant_type", "refresh_token"),
         ("refresh_token", saved.refresh_token.as_str()),
     ];
-    form.extend(scope.map(|scope| ("scope", scope)));
     let response = post(app, &form)?;
     let expires = OffsetDateTime::now_utc()
         + time::Duration::seconds(response.expires_in.unwrap_or(TOKEN_LIFETIME));
@@ -325,7 +318,7 @@ mod tests {
     use std::net::TcpListener;
     use std::thread::{self, JoinHandle};
 
-    use super::super::apps::{DROPBOX, ONEDRIVE, REDIRECT};
+    use super::super::apps::{DROPBOX, REDIRECT};
     use super::{App, Denied, authorization, redeem, redirect_outcome, refresh};
 
     const VERIFIER: &str = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
@@ -352,16 +345,7 @@ mod tests {
             }
             let mut body = vec![0; length];
             reader.read_exact(&mut body).unwrap();
-            let id_token = format!(
-                "x.{}.y",
-                base64::Engine::encode(
-                    &base64::engine::general_purpose::URL_SAFE_NO_PAD,
-                    br#"{"email":"ada@example.com"}"#
-                )
-            );
-            let reply = format!(
-                r#"{{"access_token":"fake-access","refresh_token":"fake-refresh","expires_in":14400,"token_type":"bearer","id_token":"{id_token}"}}"#
-            );
+            let reply = r#"{"access_token":"fake-access","refresh_token":"fake-refresh","expires_in":14400,"token_type":"bearer"}"#;
             write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{reply}", reply.len()).unwrap();
             url::form_urlencoded::parse(&body).into_owned().collect()
         });
@@ -453,8 +437,8 @@ mod tests {
                 let _ = stream.read(&mut asked).unwrap();
                 write!(stream, "HTTP/1.1 {status}\r\nContent-Length: 0\r\n\r\n").unwrap();
             });
-            let app = pointed_at(&ONEDRIVE, Box::leak(address.into_boxed_str()));
-            refresh(&app, r#"{"refresh_token":"old"}"#, None)
+            let app = pointed_at(&DROPBOX, Box::leak(address.into_boxed_str()));
+            refresh(&app, r#"{"refresh_token":"old"}"#)
                 .unwrap_err()
                 .downcast::<Denied>()
                 .unwrap()
@@ -464,15 +448,5 @@ mod tests {
             answering("503 Service Unavailable"),
             Denied::Unreachable(_)
         ));
-    }
-
-    #[test]
-    fn onedrive_still_redeems_with_rclones_secret() {
-        let (token, serving) = token_endpoint();
-        let tokens = redeem(&pointed_at(&ONEDRIVE, token), "fake-code", VERIFIER).unwrap();
-        let form = serving.join().unwrap();
-        assert_eq!(form["code_verifier"], VERIFIER);
-        assert_eq!(Some(form["client_secret"].as_str()), ONEDRIVE.client_secret);
-        assert_eq!(tokens.claims.email.as_deref(), Some("ada@example.com"));
     }
 }

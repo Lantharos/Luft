@@ -24,7 +24,7 @@ settings-page-privacy = Конфіденційність
 settings-page-security = Безпека
     .keywords = secure boot, безпечне завантаження, tpm, шифрування, шифрування диска, bitlocker, luks, ключ відновлення, pin-код, мікропрограма, прошивка, апаратна безпека, ключ підпису, usb, паролі, в’язка ключів
 settings-page-accounts = Облікові записи
-    .keywords = онлайн-облікові записи, хмара, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, синхронізація, файли на вимогу, увійти
+    .keywords = онлайн-облікові записи, хмара, icloud, icloud drive, apple, dropbox, nextcloud, webdav, синхронізація, файли на вимогу, увійти
 settings-page-language = Мова й час
 settings-page-system = Система
 
@@ -43,7 +43,7 @@ settings-page-keyring = Паролі й ключі
 settings-page-login = Екран входу
     .keywords = вітальний екран, вхід, автоматичний вхід, автовхід, сеанс, шпалери, користувачі, екран блокування, приховані користувачі
 settings-page-add-account = Додати обліковий запис
-    .keywords = увійти, онлайн-облікові записи, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = увійти, онлайн-облікові записи, icloud, dropbox, nextcloud, webdav
 settings-page-about = Про систему
     .keywords = назва пристрою, ім’я комп’ютера, система, обладнання, пам’ять, оперативна пам’ять, процесор, відеокарта, графіка, сховище, диск
 

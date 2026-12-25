@@ -24,7 +24,7 @@ settings-page-privacy = Privatësia
 settings-page-security = Siguria
     .keywords = secure boot, tpm, çipi i sigurisë, enkriptim, enkriptimi i diskut, bitlocker, luks, çelës rikuperimi, pin, firmware, siguria e harduerit, çelës nënshkrimi, usb, fjalëkalime, varg çelësash
 settings-page-accounts = Llogaritë
-    .keywords = llogari në internet, llogari online, cloud, re, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sinkronizim, skedarë sipas kërkesës, hyr
+    .keywords = llogari në internet, llogari online, cloud, re, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sinkronizim, skedarë sipas kërkesës, hyr
 settings-page-language = Gjuha dhe ora
 settings-page-system = Sistemi
 
@@ -43,7 +43,7 @@ settings-page-keyring = Fjalëkalimet dhe çelësat
 settings-page-login = Ekrani i hyrjes
     .keywords = hyrje, hyr, hyrje automatike, autologin, seancë, sfond, përdorues, ekrani i bllokimit, përdorues të fshehur
 settings-page-add-account = Shto një llogari
-    .keywords = hyr, llogari në internet, llogari online, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = hyr, llogari në internet, llogari online, icloud, dropbox, nextcloud, webdav
 settings-page-about = Rreth
     .keywords = emri i pajisjes, sistemi, hardueri, memoria, procesori, grafika, karta grafike, hapësira, ruajtja, disku
 

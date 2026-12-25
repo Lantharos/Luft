@@ -24,7 +24,7 @@ settings-page-privacy = Príobháideachas
 settings-page-security = Slándáil
     .keywords = secure boot, tpm, slis slándála, criptiú, criptiú diosca, bitlocker, luks, eochair athshlánaithe, uap, pin, dochtearraí, slándáil crua-earraí, eochair sínithe, usb, pasfhocail, fáinne eochrach
 settings-page-accounts = Cuntais
-    .keywords = cuntais ar líne, néal, scamall, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sioncrónú, comhaid ar éileamh, sínigh isteach
+    .keywords = cuntais ar líne, néal, scamall, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sioncrónú, comhaid ar éileamh, sínigh isteach
 settings-page-language = Teanga agus am
 settings-page-system = Córas
 
@@ -43,7 +43,7 @@ settings-page-keyring = Pasfhocail agus eochracha
 settings-page-login = Scáileán sínithe isteach
     .keywords = fáilteoir, sínigh isteach, logáil isteach, síniú isteach uathoibríoch, logáil isteach uathoibríoch, autologin, seisiún, cúlbhrat, úsáideoirí, scáileán glasála, úsáideoirí folaithe
 settings-page-add-account = Cuir cuntas leis
-    .keywords = sínigh isteach, cuntais ar líne, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = sínigh isteach, cuntais ar líne, icloud, dropbox, nextcloud, webdav
 settings-page-about = Eolas
     .keywords = maidir le, faoi, ainm gléis, córas, crua-earraí, cuimhne, próiseálaí, grafaic, stóras
 

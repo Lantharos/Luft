@@ -26,7 +26,7 @@ fn first_meeting(text: &str) -> Option<String> {
 
 /// The online meeting a location leads to: a known service's link in it, or any
 /// link that's all there is.
-pub fn in_location(location: &str) -> Option<String> {
+fn in_location(location: &str) -> Option<String> {
     let whole = location.trim();
     first_meeting(whole).or_else(|| {
         (whole.starts_with("https://") && !whole.contains(char::is_whitespace))

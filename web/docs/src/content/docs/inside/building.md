@@ -112,7 +112,7 @@ The apps that need building are built together: one `bun install`, the Rust they
 
 Luft builds Sabine's Linux host with thread-safe initialization of C++ local statics. The host warms up Vulkan in the background while Chromium can already be drawing. Both paths must use the same device for each frame and its fences.
 
-The cloud drive helper includes OneDrive, Dropbox, iCloud Drive, Google Drive and WebDAV, which also handles Nextcloud. It can mount drives, combine them and sync files kept locally. For the general-purpose `rclone` command and other providers, install the Fedora package through Schelf.
+The cloud drive helper includes Dropbox, iCloud Drive, Google Drive and WebDAV, which also handles Nextcloud. It can mount drives, combine them and sync files kept locally. For the general-purpose `rclone` command and other providers, install the Fedora package through Schelf.
 
 The system installs Fedora’s glibc language packs for the languages in `packages/i18n/src/locales.ts`, including the regional variants those packs provide. The image build checks each listed locale. To use an additional system locale, install its `glibc-langpack-*` package. Machines uses the x86-64 QEMU emulator. The image leaves out the separate i386 emulator and QEMU’s SystemTap tracing scripts.
 

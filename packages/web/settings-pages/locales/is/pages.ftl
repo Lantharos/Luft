@@ -24,7 +24,7 @@ settings-page-privacy = Persónuvernd
 settings-page-security = Öryggi
     .keywords = secure boot, örugg ræsing, tpm, öryggiskubbur, dulritun, dulkóðun, dulritun disks, bitlocker, luks, endurheimtarlykill, pin, pin-númer, fastbúnaður, vélbúnaðaröryggi, undirritunarlykill, usb, lykilorð, lyklakippa
 settings-page-accounts = Aðgangar
-    .keywords = netaðgangar, ský, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, samstilling, skrár eftir þörfum, innskráning, skrá inn
+    .keywords = netaðgangar, ský, icloud, icloud drive, apple, dropbox, nextcloud, webdav, samstilling, skrár eftir þörfum, innskráning, skrá inn
 settings-page-language = Tungumál og tími
 settings-page-system = Kerfi
 
@@ -43,7 +43,7 @@ settings-page-keyring = Lykilorð og lyklar
 settings-page-login = Innskráningarskjár
     .keywords = innskráning, skrá inn, sjálfvirk innskráning, autologin, seta, bakgrunnsmynd, notendur, læsiskjár, faldir notendur
 settings-page-add-account = Bæta við aðgangi
-    .keywords = skrá inn, innskráning, netaðgangar, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = skrá inn, innskráning, netaðgangar, icloud, dropbox, nextcloud, webdav
 settings-page-about = Um tölvuna
     .keywords = um, heiti tækis, nafn tölvu, kerfi, vélbúnaður, minni, vinnsluminni, örgjörvi, skjákort, grafík, geymslurými, diskur
 

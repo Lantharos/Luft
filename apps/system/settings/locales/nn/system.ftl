@@ -248,7 +248,6 @@ settings-accounts-remove-note = Filene dine blir verande i { $provider }. Endrin
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Apple-kontoen din, stadfesta med ein kode frå iPhone, iPad eller Mac
-settings-accounts-provider-onedrive = Ein personleg Microsoft-konto eller ein jobb- eller skulekonto, i nettlesaren
 settings-accounts-provider-dropbox = Ein Dropbox-konto, i nettlesaren
 settings-accounts-provider-nextcloud = Din eigen tenar eller tenaren til organisasjonen din
 settings-accounts-provider-webdav = Alle tenarar som støttar WebDAV

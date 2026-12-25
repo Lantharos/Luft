@@ -21,7 +21,7 @@ fn empty_calendar() -> Component {
     calendar
 }
 
-pub fn new_event(uid: &str) -> Component {
+fn new_event(uid: &str) -> Component {
     let mut event = Component::new("VEVENT");
     event.properties = vec![
         Property::new("UID", uid),

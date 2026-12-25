@@ -211,7 +211,7 @@ mod tests {
 
     use rrule::Tz;
 
-    use super::{Clock, duration, read, zone, zones};
+    use super::{Clock, duration, read, zone};
 
     #[test]
     fn zones_are_found_behind_prefixes_and_windows_names() {
@@ -221,10 +221,6 @@ mod tests {
         );
         assert_eq!(zone("W. Europe Standard Time").to_string(), "Europe/Berlin");
         assert_eq!(zone("Europe/Tirane").to_string(), "Europe/Tirane");
-        assert_eq!(
-            zones::windows("Europe/Zagreb"),
-            zones::windows("Europe/Warsaw")
-        );
     }
 
     #[test]

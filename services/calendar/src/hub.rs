@@ -9,7 +9,7 @@ use tokio::sync::Notify;
 use crate::model::{Calendar, Known, Origin, State, ids};
 use crate::paths::Paths;
 use crate::sources::{Reach, Reaching, blocking};
-use crate::store::{Choice, Data, Object, Objects, Settings, files};
+use crate::store::{Choice, Object, Objects, Settings, files};
 
 pub const NAME: &str = "com.lantharos.Calendar1";
 pub const PATH: &str = "/com/lantharos/Calendar1";
@@ -229,30 +229,14 @@ impl Hub {
             let path = self.paths.kept(calendar);
             blocking(move || files::write_through(&path, &bytes)).await?;
         }
-        self.replace(calendar, |object| object.href == href, new);
-        Ok(())
-    }
-
-    /// Puts `new` in place of everything there is of an event in Outlook.
-    pub fn put_occurrences(&self, calendar: &str, event: &str, new: Vec<Object>) {
-        let of_it = |object: &Object| {
-            object.href == event
-                || matches!(&object.data, Data::Instance(own) if own.series.as_deref() == Some(event))
-        };
-        self.replace(calendar, of_it, new);
-    }
-
-    fn replace(
-        &self,
-        calendar: &str,
-        old: impl Fn(&Object) -> bool,
-        new: impl IntoIterator<Item = Object>,
-    ) {
         let mut state = self.state();
         let Some(calendar) = state.get_mut(calendar) else {
-            return;
+            return Ok(());
         };
-        calendar.contents.objects.retain(|object| !old(object));
+        calendar
+            .contents
+            .objects
+            .retain(|object| object.href != href);
         calendar.contents.objects.extend(new);
         calendar.contents.tag = None;
         calendar.changes += 1;
@@ -261,6 +245,7 @@ impl Hub {
         }
         drop(state);
         self.changed();
+        Ok(())
     }
 
     /// Has the desktop told that something changed.

@@ -30,7 +30,7 @@ settings-page-privacy = Privaatsus
 settings-page-security = Turve
     .keywords = turvalisus, secure boot, turvaline algkäivitus, tpm, turvakiip, krüptimine, krüpteerimine, ketta krüptimine, seadme krüptimine, bitlocker, luks, taastevõti, pin, pin-kood, püsivara, firmware, riistvara turve, allkirjastusvõti, usb, salasõnad, paroolid, võtmerõngas, ssh, sisselogimine eemalt
 settings-page-accounts = Kontod
-    .keywords = võrgukontod, veebikontod, pilv, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sünkroonimine, sünk, failid vajadusel, sisselogimine
+    .keywords = võrgukontod, veebikontod, pilv, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sünkroonimine, sünk, failid vajadusel, sisselogimine
 settings-page-language = Keel ja aeg
 settings-page-system = Süsteem
 
@@ -53,7 +53,7 @@ settings-page-remote-login = Sisselogimine eemalt
 settings-page-login = Sisselogimiskuva
     .keywords = sisselogimine, sisse logimine, automaatne sisselogimine, autologin, seanss, taustapilt, kasutajad, lukustuskuva, peidetud kasutajad
 settings-page-add-account = Lisa konto
-    .keywords = sisselogimine, logi sisse, võrgukontod, veebikontod, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = sisselogimine, logi sisse, võrgukontod, veebikontod, icloud, dropbox, nextcloud, webdav
 settings-page-about = Teave
     .keywords = seadme nimi, arvuti nimi, süsteem, riistvara, mälu, ram, protsessor, cpu, graafika, videokaart, salvestusruum, kettaruum
 

@@ -11,7 +11,7 @@ pub use discover::{calendars, writable};
 
 use super::http::{Auth, send};
 use crate::bus::Error;
-use crate::store::{Data, Object, Objects};
+use crate::store::{Object, Objects};
 
 const BATCH: usize = 100;
 const XML: (&str, &str) = ("Content-Type", "application/xml; charset=utf-8");
@@ -90,7 +90,7 @@ fn read_all(collection: &Url, auth: &Auth, hrefs: &[String]) -> Result<Vec<Objec
     for found in xml::multistatus(&answer.body)? {
         if let Some(text) = found.data {
             let href = collection.join(&found.href)?.path().to_owned();
-            objects.push(Object::new(href, found.etag, Data::Ics { text }));
+            objects.push(Object::new(href, found.etag, text));
         }
     }
     Ok(objects)

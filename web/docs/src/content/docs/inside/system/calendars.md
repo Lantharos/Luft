@@ -55,14 +55,11 @@ Refusals are named `com.lantharos.Calendar1.Error.` and one of these:
 | `Refused` | The server didn't take the change |
 | `Unmovable` | The other calendar can't take the event |
 | `FixedRepeat` | The series repeats in a way that can't move to that day |
-| `Crossing` | Outlook doesn't let an occurrence pass the one before or after it |
 | `Unreadable` | The event has no title, ends before it starts, gives one occurrence a repeat of its own, or only one is meant of a series whose rule can't be read |
 
 ## How changes are written
 
 On CalDAV, the event's file is changed and put back with `If-Match`, so a file that changed on the server isn't replaced: it's read again and the edit repeated on it, if the event still looks the same. One occurrence becomes an overridden occurrence with a `RECURRENCE-ID`. When a whole series moves, its `BYDAY`, `UNTIL`, `EXDATE`, `RDATE` and overridden occurrences move along, by the clock on the wall, and each exception stays with the same occurrence, counted from the first. After a file is written it's read back for its new ETag.
-
-Outlook gets only the fields that differ. It forgets the changed and deleted occurrences of a series that moves, so the service writes those again afterwards.
 
 An event moves to another calendar as a copy that's added there first and deleted here second. When the second step fails, the copy is taken back, so an event is never lost. Moving one with guests would call it off for them, so that's only done within a CalDAV account whose server can move files, which Google's can't.
 
@@ -74,7 +71,6 @@ New events are written in this computer's time zone with its definition. A calen
 | --- | --- |
 | On this computer | Personal, which is always there, and the calendars people add, each a file in `~/.local/share/luft-calendar` |
 | iCloud, Nextcloud, Google and any CalDAV server | CalDAV: the account's principal, its calendar home and each calendar in it; then the collection's sync token or ctag, the ETags of what changed, and the changed objects fetched 100 at a time |
-| OneDrive | Microsoft Graph, through `calendarView` in UTC, and the rule of each series that changed |
 | Subscriptions | `https://` and `webcal://` addresses, fetched with their ETag |
 
 Account credentials stay in `luft-accounts`. The calendar service asks it through `com.lantharos.Accounts1.Calendars`, which admits only `/usr/libexec/luft-calendar` and hands the password or a fresh access token over a pipe, never in a message on the bus. Each account chooses what it's used for, files, calendars or both, and an iCloud account needs an app-specific password for calendars, kept in its keyring entry beside the Apple Account sign-in.
@@ -83,7 +79,7 @@ Everything fetched is cached in `~/.cache/luft-calendar`, so events show while o
 
 ## Time zones and repeats
 
-Events are parsed from iCalendar in the service. Times with a `TZID` use the IANA zone, with Outlook's Windows zone names and vendor prefixes mapped to it; floating times and all-day events are local. Repeats follow `RRULE`, `RDATE`, `EXDATE` and overridden occurrences, and cancelled ones are left out. Alarms become `alerts`, the times to remind people, in milliseconds since 1970.
+Events are parsed from iCalendar in the service. Times with a `TZID` use the IANA zone it names, also by its Windows name or behind a vendor's prefix. When the name means nothing, the file's own `VTIMEZONE` is followed, for repeats and edits too, and stays in the file as it was. Floating times and all-day events are local. Repeats follow `RRULE`, `RDATE`, `EXDATE` and overridden occurrences, and cancelled ones are left out. Alarms become `alerts`, the times to remind people, in milliseconds since 1970.
 
 ## In Roof
 

@@ -4,7 +4,6 @@ use specta::Type;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Provider {
-    Onedrive,
     Dropbox,
     Icloud,
     Nextcloud,
@@ -14,8 +13,7 @@ pub enum Provider {
 }
 
 impl Provider {
-    pub const ALL: [Provider; 7] = [
-        Provider::Onedrive,
+    pub const ALL: [Provider; 6] = [
         Provider::Dropbox,
         Provider::Icloud,
         Provider::Nextcloud,
@@ -26,7 +24,6 @@ impl Provider {
 
     pub fn name(self) -> &'static str {
         match self {
-            Provider::Onedrive => "OneDrive",
             Provider::Dropbox => "Dropbox",
             Provider::Icloud => "iCloud Drive",
             Provider::Nextcloud => "Nextcloud",
@@ -39,7 +36,7 @@ impl Provider {
     /// What an account of this kind can be used for.
     pub fn services(self) -> &'static [Service] {
         match self {
-            Provider::Onedrive | Provider::Icloud | Provider::Nextcloud | Provider::Google => {
+            Provider::Icloud | Provider::Nextcloud | Provider::Google => {
                 &[Service::Files, Service::Calendars]
             }
             Provider::Dropbox | Provider::Webdav => &[Service::Files],
@@ -205,9 +202,6 @@ pub enum CalendarAccess {
     },
     CaldavToken {
         url: String,
-        token: String,
-    },
-    Graph {
         token: String,
     },
 }

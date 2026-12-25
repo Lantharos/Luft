@@ -252,7 +252,6 @@ settings-accounts-remove-note = Fișierele rămân în { $provider }. Modificăr
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Contul Apple, confirmat cu un cod de pe iPhone, iPad sau Mac
-settings-accounts-provider-onedrive = Un cont Microsoft personal, de la serviciu sau de la școală, în browser
 settings-accounts-provider-dropbox = Un cont Dropbox, în browser
 settings-accounts-provider-nextcloud = Serverul propriu sau al organizației
 settings-accounts-provider-webdav = Orice server care folosește WebDAV

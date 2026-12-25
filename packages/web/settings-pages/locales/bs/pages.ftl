@@ -24,7 +24,7 @@ settings-page-privacy = Privatnost
 settings-page-security = Sigurnost
     .keywords = secure boot, tpm, šifriranje, šifriranje diska, bitlocker, luks, ključ za oporavak, pin, firmver, sigurnost hardvera, sigurnosni čip, ključ za potpisivanje, usb, lozinke, privjesak ključeva
 settings-page-accounts = Računi
-    .keywords = online računi, mrežni računi, oblak, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sinhronizacija, fajlovi na zahtjev, prijava
+    .keywords = online računi, mrežni računi, oblak, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sinhronizacija, fajlovi na zahtjev, prijava
 settings-page-language = Jezik i vrijeme
 settings-page-system = Sistem
 
@@ -43,7 +43,7 @@ settings-page-keyring = Lozinke i ključevi
 settings-page-login = Ekran za prijavu
     .keywords = prijava, automatska prijava, sesija, pozadina, korisnici, zaključani ekran, skriveni korisnici
 settings-page-add-account = Dodaj račun
-    .keywords = prijava, online računi, mrežni računi, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = prijava, online računi, mrežni računi, icloud, dropbox, nextcloud, webdav
 settings-page-about = O sistemu
     .keywords = naziv uređaja, ime računara, sistem, hardver, memorija, procesor, grafika, grafička kartica, pohrana, prostor
 

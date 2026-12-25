@@ -144,7 +144,7 @@ impl Place {
         Ok(())
     }
 
-    pub async fn update_file(&self, ask: &Ask<'_>, new: &EventDraft) -> Result<String> {
+    pub async fn update(&self, ask: &Ask<'_>, new: &EventDraft) -> Result<String> {
         self.rewrite(ask, true, |mut found| {
             let change = change(&found.shown, new, found.one)?;
             if change.is_empty() {
@@ -160,44 +160,35 @@ impl Place {
         })
     }
 
-    pub async fn delete_file(&self, ask: &Ask<'_>, again: bool) -> Result<()> {
-        self.rewrite(ask, again, |mut found| {
-            let left = match found.slot {
-                Some(slot) if found.one => ics::exclude(&mut found.file, ask.id.uid, slot),
-                _ => false,
-            };
-            Ok(if left {
-                Outcome::Changed(found.file)
-            } else {
-                Outcome::Deleted
+    /// Deletes what `ask` means, trying again when only something nobody was
+    /// shown changed on the server and `again` allows it.
+    pub async fn delete(&self, ask: &Ask<'_>, again: bool) -> Result<()> {
+        let deleted = self
+            .rewrite(ask, again, |mut found| {
+                let left = match found.slot {
+                    Some(slot) if found.one => ics::exclude(&mut found.file, ask.id.uid, slot),
+                    _ => false,
+                };
+                Ok(if left {
+                    Outcome::Changed(found.file)
+                } else {
+                    Outcome::Deleted
+                })
             })
-        })
-        .await
+            .await;
+        self.explained(deleted).await
     }
 
     /// Removes an event that was only just added, as if it never was.
     pub async fn take_back(&self, uid: &str) -> Result<()> {
-        match &self.home {
-            Home::Graph { graph, remote } => {
-                let (graph, remote, id) = (graph.clone(), remote.clone(), uid.to_owned());
-                blocking(move || graph.remove(&remote, &id, None)).await?;
-                self.hub.put_occurrences(self.id(), uid, Vec::new());
-                Ok(())
-            }
-            _ => match self.holding(uid) {
-                Some(object) => {
-                    self.save(
-                        &Object {
-                            etag: None,
-                            ..object
-                        },
-                        None,
-                    )
-                    .await
-                }
-                None => Ok(()),
-            },
-        }
+        let Some(object) = self.holding(uid) else {
+            return Ok(());
+        };
+        let object = Object {
+            etag: None,
+            ..object
+        };
+        self.save(&object, None).await
     }
 }
 

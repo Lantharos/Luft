@@ -1,5 +1,4 @@
 pub mod caldav;
-pub mod graph;
 pub mod http;
 pub mod subscription;
 
@@ -10,14 +9,13 @@ use luft_accounts::types::CalendarAccess;
 use url::Url;
 
 use crate::bus::Error;
-use graph::Graph;
 use http::Auth;
 
 /// Where an account's calendars are and how to get in.
 #[derive(Clone)]
-pub enum Reach {
-    Caldav { server: Url, auth: Auth },
-    Graph(Graph),
+pub struct Reach {
+    pub server: Url,
+    pub auth: Auth,
 }
 
 /// How to find an account's calendars, asked again for every use because
@@ -40,17 +38,14 @@ pub fn reach(account: String) -> BoxFuture<'static, Result<Reach>> {
                 url,
                 user,
                 password,
-            } => Reach::Caldav {
+            } => Reach {
                 server: Url::parse(&url)?,
                 auth: Auth::Basic { user, password },
             },
-            CalendarAccess::CaldavToken { url, token } => Reach::Caldav {
+            CalendarAccess::CaldavToken { url, token } => Reach {
                 server: Url::parse(&url)?,
                 auth: Auth::Bearer { token },
             },
-            CalendarAccess::Graph { token } => {
-                Reach::Graph(Graph::new(Url::parse(graph::ADDRESS)?, token))
-            }
         })
     })
 }

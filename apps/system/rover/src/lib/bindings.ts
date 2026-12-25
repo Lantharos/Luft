@@ -744,7 +744,7 @@ export type PluggedKey = {
 /**  Whether the computer is used as a laptop or folded into a tablet. */
 export type Posture = "laptop" | "tablet";
 
-export type Provider = "onedrive" | "dropbox" | "icloud" | "nextcloud" | "webdav" | "google" | "caldav";
+export type Provider = "dropbox" | "icloud" | "nextcloud" | "webdav" | "google" | "caldav";
 
 export type Ready = {
 	path: string,

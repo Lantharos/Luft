@@ -163,7 +163,7 @@ mod tests {
     fn folder_names_stay_inside_the_cloud_folder() {
         assert_eq!(folder_name("Work/Personal"), "Work Personal");
         assert_eq!(folder_name(".."), "Cloud");
-        assert_eq!(folder_name("  OneDrive  "), "OneDrive");
+        assert_eq!(folder_name("  Dropbox  "), "Dropbox");
         assert_eq!(folder_name(".hidden"), "hidden");
     }
 }

@@ -260,7 +260,6 @@ settings-accounts-remove-note = Il-fajls jibqgħu f’{ $provider }. Il-bidliet 
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Apple Account, ikkonfermat b’kodiċi mill-iPhone, l-iPad jew il-Mac
-settings-accounts-provider-onedrive = Kont Microsoft personali, tax-xogħol jew tal-iskola, fil-browser
 settings-accounts-provider-dropbox = Kont Dropbox, fil-browser
 settings-accounts-provider-nextcloud = Is-server tiegħek jew tal-organizzazzjoni
 settings-accounts-provider-webdav = Kwalunkwe server li jaħdem b’WebDAV

@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 use luft_accounts::client;
 use url::Url;
 
@@ -16,13 +16,6 @@ use crate::store::Objects;
 const EVERY: Duration = Duration::from_secs(15 * 60);
 const SUBSCRIPTIONS_EVERY: Duration = Duration::from_secs(60 * 60);
 const BEHIND: chrono::Duration = chrono::Duration::days(400);
-const AHEAD: chrono::Duration = chrono::Duration::days(730);
-
-/// The time events are kept for.
-pub fn kept_for() -> (DateTime<Utc>, DateTime<Utc>) {
-    let now = Utc::now();
-    (now - BEHIND, now + AHEAD)
-}
 
 /// Keeps every calendar up to date: now, every quarter of an hour, and
 /// whenever something asks for it, such as the network coming back.
@@ -93,37 +86,22 @@ fn set_problem(hub: &Hub, account: &str, problem: &str) {
 }
 
 async fn offered(account: &str, reach: &Reach) -> Result<Vec<Known>> {
-    let origin = |remote: String, graph: bool| Origin::Account {
-        account: account.to_owned(),
-        remote,
-        graph,
-    };
-    Ok(match reach.clone() {
-        Reach::Caldav { server, auth } => blocking(move || caldav::calendars(&server, &auth))
-            .await?
-            .into_iter()
-            .map(|offered| Known {
-                id: ids::of_remote(account, offered.url.as_str()),
-                origin: origin(offered.url.to_string(), false),
-                title: offered.title,
-                color: offered.color,
-                writable: offered.writable,
-                addresses: offered.addresses,
-            })
-            .collect(),
-        Reach::Graph(graph) => blocking(move || graph.calendars())
-            .await?
-            .into_iter()
-            .map(|offered| Known {
-                id: ids::of_remote(account, &offered.id),
-                origin: origin(offered.id, true),
-                title: offered.title,
-                color: offered.color,
-                writable: offered.writable,
-                addresses: Vec::new(),
-            })
-            .collect(),
-    })
+    let Reach { server, auth } = reach.clone();
+    let offered = blocking(move || caldav::calendars(&server, &auth)).await?;
+    Ok(offered
+        .into_iter()
+        .map(|offered| Known {
+            id: ids::of_remote(account, offered.url.as_str()),
+            origin: Origin::Account {
+                account: account.to_owned(),
+                remote: offered.url.to_string(),
+            },
+            title: offered.title,
+            color: offered.color,
+            writable: offered.writable,
+            addresses: offered.addresses,
+        })
+        .collect())
 }
 
 /// Brings one calendar's events up to date from where they come from, again
@@ -145,16 +123,9 @@ async fn calendar(hub: &Hub, id: &str, reach: &Reach) -> Result<()> {
         let Origin::Account { remote, .. } = origin else {
             return Ok(());
         };
-        let (from, to) = kept_for();
-        let fresh: Option<Objects> = match reach.clone() {
-            Reach::Caldav { auth, .. } => {
-                let collection = Url::parse(&remote)?;
-                blocking(move || caldav::sync(&collection, &auth, &cached, from)).await?
-            }
-            Reach::Graph(graph) => {
-                Some(blocking(move || graph.sync(&remote, &cached, from, to)).await?)
-            }
-        };
+        let (collection, auth) = (Url::parse(&remote)?, reach.auth.clone());
+        let from = Utc::now() - BEHIND;
+        let fresh = blocking(move || caldav::sync(&collection, &auth, &cached, from)).await?;
         let _writing = hub.writing.lock().await;
         let mut state = hub.state();
         let Some(calendar) = state.get_mut(id) else {

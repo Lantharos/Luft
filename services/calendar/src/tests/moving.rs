@@ -1,12 +1,10 @@
 use luft_calendar::types::{Repeat, Scope};
-use serde_json::json;
 
-use super::servers::{Caldav, Outlook};
+use super::servers::Caldav;
 use super::{Desk, ONE_MINUTE, at, refusal};
 use crate::bus::Error;
 use crate::model::ids;
 
-const LUNCH: &str = "lunch=";
 const STANDUP: &str = "/ada/work/standup.ics";
 const WEEKLY: &str = "BEGIN:VCALENDAR\r
 VERSION:2.0\r
@@ -146,57 +144,6 @@ async fn an_event_with_guests_only_moves_where_its_server_can_do_it() {
             .text("/ada/home/standup.ics")
             .contains("ATTENDEE:mailto:grace@example.com\r\n")
     );
-}
-
-#[tokio::test]
-async fn a_series_moves_into_outlook_and_back_out() {
-    let (server, outlook) = (Caldav::start(), Outlook::start());
-    server
-        .shelves()
-        .write(STANDUP, &super::outlook::upcoming(WEEKLY));
-    let accounts = [("ada", (&server).into()), ("grace", (&outlook).into())];
-    let desk = Desk::with(&accounts).await;
-    let before: Vec<i64> = desk.events().iter().map(|event| event.start).collect();
-    let calendar = desk.calendar("Calendar");
-    let moved = desk
-        .save(&desk.events()[0], Scope::All, |new| {
-            new.calendar_id.clone_from(&calendar);
-        })
-        .await
-        .unwrap();
-    assert_eq!(starts(&desk, &calendar), before);
-    assert!(server.shelves().files.is_empty());
-    desk.save(&moved, Scope::All, |new| {
-        new.calendar_id = ids::LOCAL.into()
-    })
-    .await
-    .unwrap();
-    assert_eq!(starts(&desk, ids::LOCAL), before);
-    assert!(outlook.mailbox().events.is_empty());
-}
-
-#[tokio::test]
-async fn an_event_changed_in_outlook_while_it_moves_away_stays() {
-    let (outlook, server) = (Outlook::start(), Caldav::start());
-    outlook
-        .mailbox()
-        .write(LUNCH, super::outlook::lunch("Room 1"));
-    let accounts = [("ada", (&server).into()), ("grace", (&outlook).into())];
-    let desk = Desk::with(&accounts).await;
-    let home = desk.calendar("/ada/home/");
-    let theirs = outlook.clone();
-    server.shelves().meanwhile = Some(Box::new(move |_| {
-        let changes = json!({"categories": ["Everyone"]});
-        theirs.mailbox().write(LUNCH, changes);
-    }));
-    let moved = desk
-        .save(&desk.events()[0], Scope::All, |new| {
-            new.calendar_id.clone_from(&home)
-        })
-        .await;
-    assert!(matches!(refusal(moved), Error::Changed(_)));
-    assert_eq!(outlook.mailbox().events[LUNCH]["categories"][0], "Everyone");
-    assert!(server.shelves().files.is_empty());
 }
 
 #[tokio::test]

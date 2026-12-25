@@ -216,6 +216,8 @@ impl Remote for JmapRemote {
     }
 
     fn apply(&mut self, context: &Context, operation: &Operation) -> Result<(), Failure> {
+        self.state = None;
+        self.changes.clear();
         match operation {
             Operation::Flag {
                 mailbox,

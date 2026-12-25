@@ -1,4 +1,3 @@
-mod accounts;
 mod confinement;
 mod desktop;
 mod guard;
@@ -9,6 +8,7 @@ use std::path::Path;
 
 use futures_util::StreamExt;
 use inotify::{Inotify, WatchMask};
+use luft_identity::accounts;
 use luft_policy::{Follow, KIOSK_APPLIED, KIOSK_UNLOCKED, Policy};
 use tokio::io::Interest;
 use tokio::io::unix::AsyncFd;

@@ -6,7 +6,6 @@ use luft_dbus_macros::introspect;
 use luft_identity::caller;
 use luft_identity::unit::SessionUnit;
 use tokio::sync::Mutex;
-use zbus::fdo::DBusProxy;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, OwnedObjectPath, interface};
@@ -119,12 +118,9 @@ async fn chosen_in(connection: &Connection, header: &Header<'_>) -> Option<&'sta
 }
 
 async fn user(connection: &Connection, header: &Header<'_>) -> Result<u32, Error> {
-    let sender = header.sender().ok_or_else(Error::not_authorized)?;
-    Ok(DBusProxy::new(connection)
+    luft_dbus::caller::uid(connection, header)
         .await?
-        .get_connection_unix_user(sender.clone().into())
-        .await
-        .map_err(zbus::Error::from)?)
+        .ok_or_else(Error::not_authorized)
 }
 
 fn identity(kind: &str, id: &str) -> Result<Identity, Error> {

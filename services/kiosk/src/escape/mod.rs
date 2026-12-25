@@ -1,21 +1,16 @@
 mod cards;
 mod devices;
 
-use std::fs;
-
 use anyhow::Result;
 use luft_dbus_macros::introspect;
+use luft_identity::accounts::administrators;
 use tokio::sync::mpsc;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, proxy};
 
-use crate::account::Account;
 use crate::service::{Kiosk, PATH};
 use cards::Cards;
 use devices::{Devices, Plugged, card_reader_plugged};
-
-const GROUPS: &str = "/etc/group";
-const ADMINISTRATORS: &str = "wheel";
 
 #[introspect]
 #[proxy(
@@ -25,23 +20,6 @@ const ADMINISTRATORS: &str = "wheel";
 )]
 trait SignIn {
     fn present(&self) -> zbus::Result<Vec<u32>>;
-}
-
-/// The members of the administrators' group, by number.
-fn administrators() -> Vec<u32> {
-    let groups = fs::read_to_string(GROUPS).unwrap_or_default();
-    let members = groups.lines().find_map(|line| {
-        line.strip_prefix(ADMINISTRATORS)?
-            .strip_prefix(':')?
-            .rsplit(':')
-            .next()
-    });
-    members
-        .into_iter()
-        .flat_map(|members| members.split(','))
-        .filter_map(Account::named)
-        .map(|account| account.uid)
-        .collect()
 }
 
 async fn administrator_here(connection: &Connection) -> zbus::Result<bool> {

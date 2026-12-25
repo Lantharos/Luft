@@ -5,7 +5,7 @@ use luft_dbus_macros::introspect;
 use luft_policy::Policy;
 use remoted::choices::Choices;
 use tokio::sync::Mutex;
-use zbus::fdo::{self, DBusProxy};
+use zbus::fdo;
 use zbus::message::Header;
 use zbus::object_server::{InterfaceRef, SignalEmitter};
 use zbus::{Connection, interface};
@@ -53,12 +53,9 @@ async fn authorize(
 }
 
 async fn caller(connection: &Connection, header: &Header<'_>) -> Result<Option<Account>, Error> {
-    let sender = header.sender().ok_or_else(Error::not_authorized)?;
-    let uid = DBusProxy::new(connection)
+    let uid = luft_dbus::caller::uid(connection, header)
         .await?
-        .get_connection_unix_user(sender.clone().into())
-        .await
-        .map_err(zbus::Error::from)?;
+        .ok_or_else(Error::not_authorized)?;
     Ok(Account::by_uid(uid))
 }
 

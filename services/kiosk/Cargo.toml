@@ -13,6 +13,7 @@ futures-util = { workspace = true, features = ["std"] }
 libloading.workspace = true
 luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true
+luft-identity.workspace = true
 luft-policy = { workspace = true, features = ["follow"] }
 rustix = { workspace = true, features = ["net"] }
 serde_json.workspace = true

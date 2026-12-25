@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex};
 use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use luft_policy::{KIOSK_LEFT, Policy};
-use zbus::fdo::DBusProxy;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, interface};
@@ -45,14 +44,9 @@ impl Kiosk {
 }
 
 async fn caller(connection: &Connection, header: &Header<'_>) -> Result<u32, Error> {
-    let sender = header
-        .sender()
-        .ok_or_else(|| Error::NotAuthorized("The call has no sender.".to_owned()))?;
-    Ok(DBusProxy::new(connection)
+    luft_dbus::caller::uid(connection, header)
         .await?
-        .get_connection_unix_user(sender.clone().into())
-        .await
-        .map_err(zbus::Error::from)?)
+        .ok_or_else(|| Error::NotAuthorized("The call has no sender.".to_owned()))
 }
 
 #[introspect]

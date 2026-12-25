@@ -5,7 +5,6 @@ use luft_dbus::idle::Idle;
 use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use luft_files::client::Process;
-use zbus::fdo::DBusProxy;
 use zbus::message::Header;
 use zbus::{Connection, interface};
 
@@ -59,11 +58,9 @@ fn each<Item>(
 }
 
 async fn caller(connection: &Connection, header: &Header<'_>) -> Result<u32, Error> {
-    let sender = header.sender().ok_or_else(Error::not_authorized)?;
-    Ok(DBusProxy::new(connection)
+    luft_dbus::caller::uid(connection, header)
         .await?
-        .get_connection_unix_user(sender.to_owned().into())
-        .await?)
+        .ok_or_else(Error::not_authorized)
 }
 
 #[introspect]

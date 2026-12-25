@@ -14,6 +14,7 @@ use crate::program::{self, Program};
 use crate::unit::{self, SessionUnit};
 
 pub use crate::process::pid_of;
+pub use luft_dbus::caller::uid;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Caller {
@@ -109,16 +110,4 @@ pub async fn refuse_sandboxed(connection: &Connection, header: &Header<'_>) -> f
             "Sandboxed apps can't use this service.".into(),
         )),
     }
-}
-
-/// The account the sender of a message runs as.
-pub async fn uid(connection: &Connection, header: &Header<'_>) -> zbus::Result<Option<u32>> {
-    let Some(sender) = header.sender() else {
-        return Ok(None);
-    };
-    Ok(DBusProxy::new(connection)
-        .await?
-        .get_connection_credentials(BusName::Unique(sender.to_owned()))
-        .await?
-        .unix_user_id())
 }

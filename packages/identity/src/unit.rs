@@ -1,6 +1,7 @@
 //! Which unit of a person's own systemd a process runs in.
 
-const LEVELS: usize = 5;
+/// How deep the control group of a unit in a person's own systemd is.
+pub const UNIT_LEVEL: usize = 5;
 const SESSION_SLICE: &str = "session.slice";
 
 /// A unit in the session slice of a person's own systemd, where Kestrel and
@@ -13,7 +14,8 @@ pub struct SessionUnit {
     pub cgroup: String,
 }
 
-fn plain(name: &str) -> bool {
+/// Whether a part of a control group's path only has characters unit names use.
+pub fn plain(name: &str) -> bool {
     name.bytes()
         .all(|byte| byte.is_ascii_alphanumeric() || b":_.\\@-".contains(&byte))
 }
@@ -37,7 +39,7 @@ pub fn session_unit(cgroup: &str) -> Option<SessionUnit> {
         SessionUnit {
             uid,
             name: unit.to_owned(),
-            cgroup: parts[..LEVELS].join("/"),
+            cgroup: parts[..UNIT_LEVEL].join("/"),
         }
     })
 }

@@ -17,7 +17,7 @@ const RELEVANT: [&str; 7] = [
     "clocksource",
     "amdgpu",
 ];
-const FAILURES: [&str; 10] = [
+const FAILURES: [&str; 14] = [
     "NVRM: Xid",
     "GPU is probably locked",
     "TLB invalidation failed",
@@ -25,7 +25,11 @@ const FAILURES: [&str; 10] = [
     "flip_done timed out",
     "hw_done timed out",
     "GPU HANG",
-    "GPU reset begin",
+    "GPU reset(",
+    "GPU reset succeeded",
+    "Timedout job",
+    "reset failed",
+    "as wedged",
     "ring gfx",
     "GPU recovery action",
 ];

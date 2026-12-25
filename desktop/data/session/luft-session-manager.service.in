@@ -1,5 +1,5 @@
 [Unit]
-Description=Kestrel session manager
+Description=Luft session manager
 CollectMode=inactive-or-failed
 PartOf=luft-session.target
 PartOf=luft-setup.target

@@ -1,5 +1,5 @@
 [Unit]
-Description=Kestrel unlock authentication
+Description=Luft unlock authentication
 CollectMode=inactive-or-failed
 
 [Service]

@@ -1,7 +1,7 @@
 [package]
 name = "luft-session-manager"
 version = "0.1.0"
-description = "Kestrel's session manager: org.gnome.SessionManager, presence and the freedesktop screen saver"
+description = "Luft's session manager: org.gnome.SessionManager, presence and the freedesktop screen saver"
 authors = ["Kristof"]
 edition.workspace = true
 rust-version.workspace = true

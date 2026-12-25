@@ -111,8 +111,10 @@ pub async fn follow_changes(hub: Arc<Hub>, mut changes: Changes) {
             })
             .await;
         }
-        hub.drives
-            .update(&account, |live| live.dirty = Some(Instant::now()));
+        hub.drives.update(&account, |live| {
+            live.dirty = Some(Instant::now());
+            live.used = live.dirty;
+        });
         hub.drives.changed.notify_one();
     }
 }

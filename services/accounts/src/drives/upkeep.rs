@@ -8,7 +8,7 @@ use tokio::time::{Instant, sleep_until};
 
 use super::attach::{self, stale};
 use super::keep::{self, sync};
-use super::{conflicts, filters, google, reports_usage, signed_in, union};
+use super::{Live, conflicts, filters, google, reports_usage, signed_in, union};
 use crate::hub::Hub;
 use crate::providers::trouble::{self, Trouble};
 
@@ -18,7 +18,9 @@ const SETTLE: Duration = Duration::from_secs(3);
 const SYNC_EVERY: Duration = Duration::from_secs(5 * 60);
 const CHECK_EVERY: Duration = Duration::from_secs(10 * 60);
 const RETRY_EVERY: Duration = Duration::from_secs(30);
-const FOLLOW_EVERY: Duration = Duration::from_secs(30);
+const FOLLOW_USED_EVERY: Duration = Duration::from_secs(30);
+const FOLLOW_EVERY: Duration = Duration::from_secs(10 * 60);
+const USED_FOR: Duration = Duration::from_secs(5 * 60);
 const HOLD: f64 = 120.0;
 const HOLD_WHEN_BELOW: f64 = 30.0;
 const RELEASE: f64 = -1_000_000_000.0;
@@ -28,7 +30,6 @@ struct Rounds {
     synced: Instant,
     checked: Instant,
     retried: Instant,
-    followed: Instant,
 }
 
 impl Rounds {
@@ -38,7 +39,6 @@ impl Rounds {
             synced: now,
             checked: now,
             retried: now,
-            followed: now,
         }
     }
 
@@ -47,8 +47,17 @@ impl Rounds {
         if hub.conditions().online && unready(hub) {
             next = next.min(self.retried + RETRY_EVERY);
         }
-        if hub.conditions().online && !hub.google.attached().is_empty() {
-            next = next.min(self.followed + FOLLOW_EVERY);
+        if syncs(hub)
+            && let Some(due) = hub
+                .google
+                .attached()
+                .iter()
+                .map(|account| hub.drives.get(account))
+                .filter(Live::can_sync)
+                .map(|live| follow_due(&live))
+                .min()
+        {
+            next = next.min(due);
         }
         if busy(hub) {
             let every = if hub.conditions().pause.is_some() {
@@ -66,9 +75,8 @@ impl Rounds {
             follow_uploads(hub, false).await;
             sync_settled(hub);
         }
-        if self.followed.elapsed() >= FOLLOW_EVERY && hub.conditions().online {
-            self.followed = Instant::now();
-            follow_google(hub);
+        if syncs(hub) {
+            follow_google(hub, |live| follow_due(live) <= Instant::now());
         }
         if self.synced.elapsed() >= SYNC_EVERY {
             self.synced = Instant::now();
@@ -227,9 +235,28 @@ async fn retry_unready(hub: &Arc<Hub>) {
     }
 }
 
-fn follow_google(hub: &Arc<Hub>) {
+/// Often while the drive is in use, and now and then otherwise.
+fn follow_due(live: &Live) -> Instant {
+    let now = Instant::now();
+    let Some(followed) = live.followed else {
+        return now;
+    };
+    let used = live.used.is_some_and(|used| used.elapsed() < USED_FOR);
+    let every = if used {
+        FOLLOW_USED_EVERY
+    } else {
+        FOLLOW_EVERY
+    };
+    Instant::from_std(followed) + every
+}
+
+fn follow_google(hub: &Arc<Hub>, due: impl Fn(&Live) -> bool) {
     for account in hub.google.attached() {
-        if hub.drives.get(&account).can_sync() {
+        let live = hub.drives.get(&account);
+        if live.can_sync() && due(&live) {
+            hub.drives.update(&account, |live| {
+                live.followed = Some(std::time::Instant::now());
+            });
             let hub = hub.clone();
             tokio::spawn(async move { google::poll(&hub, &account).await });
         }
@@ -237,7 +264,9 @@ fn follow_google(hub: &Arc<Hub>) {
 }
 
 async fn recover(hub: &Arc<Hub>) {
-    follow_google(hub);
+    if syncs(hub) {
+        follow_google(hub, |_| true);
+    }
     let records: Vec<_> = hub.records().drives().cloned().collect();
     for record in records {
         let live = hub.drives.get(&record.id);

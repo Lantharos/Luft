@@ -17,7 +17,7 @@ pub struct Tokens {
 }
 
 impl Tokens {
-    fn get(&self, account: &str) -> Option<Zeroizing<String>> {
+    pub fn get(&self, account: &str) -> Option<Zeroizing<String>> {
         let fresh = self.fresh.lock().expect("never poisoned");
         fresh
             .get(account)

@@ -4,7 +4,7 @@ use std::sync::{Arc, OnceLock};
 
 use luft_i18n::t;
 use parking_lot::Mutex;
-use sabine::{SabineProcessHandle, SabineWindow};
+use sabine::{SabineProcessHandle, SabineWindow, WindowId};
 use serde::Serialize;
 use specta::Type;
 use tokio::sync::oneshot;
@@ -70,6 +70,12 @@ struct Open {
     answer: oneshot::Sender<ChooserResponse>,
 }
 
+/// A chooser on screen: its window, and the answer once there is one.
+pub struct Shown {
+    pub window: WindowId,
+    pub answered: oneshot::Receiver<ChooserResponse>,
+}
+
 impl Choosers {
     pub fn attach(&self, process: SabineProcessHandle) {
         let _ = self.inner.process.set(process);
@@ -82,7 +88,7 @@ impl Choosers {
         config: ChooserConfig,
         parent: &str,
         closed: impl Fn(u32) + Send + Sync + 'static,
-    ) -> Result<oneshot::Receiver<ChooserResponse>, String> {
+    ) -> Result<Shown, String> {
         let process = self
             .inner
             .process
@@ -110,11 +116,11 @@ impl Choosers {
             .open
             .lock()
             .insert(request, Open { config, answer });
-        if let Err(error) = process.open_window(window) {
+        let window = process.open_window(window).map_err(|error| {
             self.inner.open.lock().remove(&request);
-            return Err(error.to_string());
-        }
-        Ok(answered)
+            error.to_string()
+        })?;
+        Ok(Shown { window, answered })
     }
 
     pub fn config(&self, request: u32) -> Result<ChooserConfig, String> {

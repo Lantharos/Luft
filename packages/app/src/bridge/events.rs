@@ -1,6 +1,6 @@
 use std::sync::{Arc, OnceLock};
 
-use sabine::{AppEvent, BridgeEventEmitter, Bytes, WindowRegions};
+use sabine::{AppEvent, BridgeEventEmitter, Bytes, WindowId, WindowRegions};
 use serde::Serialize;
 
 #[derive(Clone, Default)]
@@ -15,6 +15,12 @@ impl Events {
         self.0
             .get()
             .is_some_and(|emitter| emitter.send(&event, &payload))
+    }
+
+    pub fn close_window(&self, window: WindowId) -> bool {
+        self.0
+            .get()
+            .is_some_and(|emitter| emitter.close_window(window))
     }
 
     pub fn set_square_corners(&self, square: bool) -> bool {

@@ -123,7 +123,7 @@ fn idle(journal: &Path) -> Result<()> {
 }
 
 pub fn ensure_idle(efi: &Path) -> Result<()> {
-    mounted(efi, true, idle)
+    mounted(efi, false, idle)
 }
 
 fn authorize(

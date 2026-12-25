@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Result, ensure};
 use luft_sign_in_wire::Admission;
 
-use super::{Account, DIRECTORY, PRIVATE, device, registration, startup};
+use super::{Account, DIRECTORY, PRIVATE, device_fast, registration, startup};
 use crate::disk::unlock::{
     account::{self, DiskKeys},
     keys,
@@ -62,7 +62,7 @@ impl Account {
             "Unexpected pending account policy"
         );
         if let Some(typed) = recovery {
-            return Ok(if self.access(&device()?, typed).is_ok() {
+            return Ok(if self.access(&device_fast()?, typed).is_ok() {
                 Admission::Ready
             } else {
                 Admission::Denied
@@ -71,7 +71,7 @@ impl Account {
         if pending {
             return Ok(Admission::Activate);
         }
-        let partition = device()?;
+        let partition = device_fast()?;
         let header = startup::metadata(&partition)?;
         if self.trusted_startup || header.has(crate::disk::unlock::luks::TPM2) {
             if !startup::verified(&partition)? {

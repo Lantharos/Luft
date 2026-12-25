@@ -59,6 +59,7 @@ pub fn change(uid: u32, current: &Password, new: &Password) -> Result<(), Error>
         pam::Outcome::WrongPassword => Err(Error::WrongPassword(
             "The current password isn't right".into(),
         )),
+        pam::Outcome::Wait(seconds) => Err(Error::Wait(seconds.to_string())),
         pam::Outcome::Refused => Err(Error::TooWeak(quality::REJECTED.into())),
         pam::Outcome::Failed(status) => {
             eprintln!("Changing the password failed with PAM status {status}");

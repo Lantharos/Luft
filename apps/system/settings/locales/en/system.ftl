@@ -71,6 +71,10 @@ settings-users-password-confirm-placeholder = Type it again
 settings-users-password-change = Change password
 settings-users-password-changing = Changing
 settings-users-password-wrong = That isn’t your current password
+settings-users-password-wait = { $seconds ->
+    [one] Too many wrong passwords. Try again in { $seconds } second.
+   *[other] Too many wrong passwords. Try again in { $seconds } seconds.
+}
 settings-users-password-mismatch = The passwords don’t match
 settings-users-password-too-short = This password is too short
 settings-users-password-too-similar = This is too similar to your current password

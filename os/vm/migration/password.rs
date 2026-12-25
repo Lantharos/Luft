@@ -75,6 +75,7 @@ fn main() {
     match pam::change(1000, c"owner", c"owner-password", c"replacement-password") {
         pam::Outcome::Changed => (),
         pam::Outcome::Failed(code) => panic!("PAM error {code}"),
+        pam::Outcome::Wait(seconds) => panic!("Another try is {seconds} seconds away"),
         _ => panic!("Password refused"),
     }
     server.join().unwrap();

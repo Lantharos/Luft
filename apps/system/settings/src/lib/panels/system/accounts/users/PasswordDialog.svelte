@@ -42,6 +42,7 @@
 			const outcome = await changePassword(user.hasPassword ? current : null, password);
 			if (outcome === 'changed') return onclose();
 			if (outcome === 'wrongPassword') rejectedCurrent = current;
+			else if ('wait' in outcome) problem = t('settings-users-password-wait', { seconds: outcome.wait });
 			else rejection = { password, message: WEAKNESSES[outcome.tooWeak] };
 		} catch (reason) {
 			problem = errorText(reason);

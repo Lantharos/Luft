@@ -168,12 +168,17 @@ pub(in crate::disk::login) fn authenticate(
         let Some(access) = account::Access::password(&partition, &owner.id, &keys.machine)? else {
             return Ok(Admission::Denied);
         };
-        home::with_access(&partition, &access, || {
-            if verify(&owner, password)? == Admission::Ready {
-                Ok(Admission::Derived(Grant::copy_of(seed.bytes())))
-            } else {
-                Ok(Admission::Denied)
-            }
-        })
+        home::with_access_until(
+            &partition,
+            &access,
+            |answer| remote || *answer == Admission::Denied,
+            || {
+                if verify(&owner, password)? == Admission::Ready {
+                    Ok(Admission::Derived(Grant::copy_of(seed.bytes())))
+                } else {
+                    Ok(Admission::Denied)
+                }
+            },
+        )
     })
 }

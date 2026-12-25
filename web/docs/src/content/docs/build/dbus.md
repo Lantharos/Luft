@@ -80,7 +80,7 @@ A new kind of data for the keyring gets its own place in the vault's `Contents`,
 
 ## Changing a password
 
-`com.lantharos.Password1` at `/com/lantharos/Password1` on the system bus changes the caller's own password, for people in an active session at the computer: `ChangePassword(h current, h new)`, both through file descriptors. It checks the new password against the system's rules, then runs the `luft-password` PAM rules, which need the current password and lock Luft Keyring with the new one in the same step. It answers `WrongPassword`, `TooWeak` with the broken rule as its message (`too-short`, `too-similar`, `dictionary-word`, `contains-name`, `too-simple` or `rejected`), or `Failed`.
+`com.lantharos.Password1` at `/com/lantharos/Password1` on the system bus changes the caller's own password, for people in an active session at the computer: `ChangePassword(h current, h new)`, both through file descriptors. It checks the new password against the system's rules, then runs the `luft-password` PAM rules, which need the current password and lock Luft Keyring with the new one in the same step. It answers `WrongPassword`, `Wait` with the seconds until the next try as its message after too many wrong ones, `TooWeak` with the broken rule as its message (`too-short`, `too-similar`, `dictionary-word`, `contains-name`, `too-simple` or `rejected`), or `Failed`.
 
 It runs as `luft-password.service`, which D-Bus starts for the call and which quits half a minute later, so the login screen's own settings service has no way to write `/etc`.
 

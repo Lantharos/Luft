@@ -10,7 +10,7 @@ use std::ptr;
 
 use luft_sign_in_wire::{self as wire, Admission, Secret, Session, exchange};
 
-use super::handle::{Handle, PamHandle, pam_get_data, pam_set_data};
+use super::handle::{Cleanup, Handle, PamHandle, pam_get_data, pam_set_data};
 use super::{PAM_IGNORE, PAM_SERVICE_ERR, PAM_SUCCESS};
 
 const PAM_SERVICE: c_int = 1;
@@ -27,6 +27,7 @@ unsafe extern "C" {
         prompt: *const c_char,
     ) -> c_int;
     fn pam_get_item(pamh: *const PamHandle, kind: c_int, value: *mut *const c_void) -> c_int;
+    fn pam_set_item(pamh: *mut PamHandle, kind: c_int, value: *const c_void) -> c_int;
     fn pam_modutil_getpwnam(pamh: *mut PamHandle, user: *const c_char) -> *const libc::passwd;
 }
 
@@ -71,6 +72,7 @@ struct Login {
     credential: Option<Secret>,
     derived: Option<Secret>,
     recovery: Option<Secret>,
+    unlocked: bool,
     lease: Option<File>,
     displays: Vec<File>,
 }
@@ -108,6 +110,8 @@ impl Login {
         self.displays.clear();
         if self.lease.take().is_some() {
             request(Session::Close { uid: self.uid })?;
+        } else if self.unlocked {
+            request(Session::Release)?;
         }
         Ok(())
     }
@@ -148,6 +152,12 @@ extern "C" fn discard(_: *mut PamHandle, data: *mut c_void, _: c_int) {
     drop(unsafe { Box::from_raw(data.cast::<Option<Secret>>()) });
 }
 
+extern "C" fn release(_: *mut PamHandle, data: *mut c_void, _: c_int) {
+    if unsafe { Box::from_raw(data.cast::<Option<Secret>>()) }.is_some() {
+        let _ = request(Session::Release);
+    }
+}
+
 fn take(handle: &Handle, name: &CStr) -> Option<Secret> {
     let mut data = ptr::null();
     if unsafe { pam_get_data(handle.0, name.as_ptr(), &raw mut data) } != PAM_SUCCESS
@@ -178,7 +188,7 @@ pub(super) fn startup(handle: &Handle) -> c_int {
         }
         Ok(Admission::Machine) => false,
         Ok(Admission::Activate) => true,
-        _ => return PAM_SERVICE_ERR,
+        _ => return failed(handle),
     };
     handle.tell(
         if activation {
@@ -197,18 +207,18 @@ pub(super) fn startup(handle: &Handle) -> c_int {
         recovery: Some(key.clone()),
     }) {
         Ok(Admission::Ready) => (),
-        Err(_) => return PAM_SERVICE_ERR,
+        Err(_) => return failed(handle),
         Ok(_) => {
             handle.tell("That isn't your personal recovery key", true);
             return super::PAM_AUTH_ERR;
         }
     }
-    stash(handle, RECOVERY, key)
+    stash(handle, RECOVERY, key, discard)
 }
 
-fn stash(handle: &Handle, name: &CStr, key: Secret) -> c_int {
+fn stash(handle: &Handle, name: &CStr, key: Secret, forget: Cleanup) -> c_int {
     let data = Box::into_raw(Box::new(Some(key)));
-    if unsafe { pam_set_data(handle.0, name.as_ptr(), data.cast(), Some(discard)) } != PAM_SUCCESS {
+    if unsafe { pam_set_data(handle.0, name.as_ptr(), data.cast(), Some(forget)) } != PAM_SUCCESS {
         drop(unsafe { Box::from_raw(data) });
         return PAM_SERVICE_ERR;
     }
@@ -255,47 +265,78 @@ pub(super) fn home(handle: &Handle) -> c_int {
     super::PAM_AUTH_ERR
 }
 
+fn failed(handle: &Handle) -> c_int {
+    handle.tell("Something went wrong. Try again.", true);
+    PAM_SERVICE_ERR
+}
+
+fn typed(handle: &Handle) -> Result<Secret, c_int> {
+    let mut token = ptr::null();
+    let status = unsafe { pam_get_authtok(handle.0, PAM_AUTHTOK, &raw mut token, ptr::null()) };
+    if status != PAM_SUCCESS {
+        return Err(status);
+    }
+    if token.is_null() {
+        return Err(super::PAM_AUTH_ERR);
+    }
+    Ok(Secret::copy_of(unsafe { CStr::from_ptr(token) }.to_bytes()))
+}
+
+fn changes_password(handle: &Handle) -> bool {
+    let mut service = ptr::null();
+    let status = unsafe { pam_get_item(handle.0, PAM_SERVICE, &raw mut service) };
+    status == PAM_SUCCESS
+        && !service.is_null()
+        && unsafe { CStr::from_ptr(service.cast()) } == c"luft-password"
+}
+
+fn delayed(handle: &Handle, seconds: u64) {
+    if changes_password(handle) {
+        handle.export(wire::DELAY, seconds);
+    }
+    let unit = if seconds == 1 { "second" } else { "seconds" };
+    handle.tell(&format!("Try again in {seconds} {unit}"), true);
+}
+
+/// Checks the password. Someone who had to type their recovery key first gets a few tries with it.
 pub(super) fn local(handle: &Handle) -> c_int {
     let user = match personal(handle) {
         Ok(Some(user)) => user,
         Ok(None) => return PAM_IGNORE,
         Err(status) => return status,
     };
-    let mut token = ptr::null();
-    let status = unsafe { pam_get_authtok(handle.0, PAM_AUTHTOK, &raw mut token, ptr::null()) };
-    if status != PAM_SUCCESS {
-        return status;
-    }
-    if token.is_null() {
-        return super::PAM_AUTH_ERR;
-    }
-    let password = Secret::copy_of(unsafe { CStr::from_ptr(token) }.to_bytes());
     let recovery = take(handle, RECOVERY);
-    let answer = exchange(Session::Password {
-        user,
-        password,
-        recovery: recovery.clone(),
-        remote: remote(handle),
-    });
-    if let Some(key) = recovery
-        && stash(handle, RECOVERY, key) != PAM_SUCCESS
-    {
-        return PAM_SERVICE_ERR;
-    }
-    match answer {
-        Ok(Admission::Derived(seed)) => {
-            if stash(handle, DERIVED, seed) != PAM_SUCCESS {
-                return PAM_SERVICE_ERR;
-            }
+    let mut left = if recovery.is_some() { 5 } else { 1 };
+    let derived = loop {
+        let password = match typed(handle) {
+            Ok(password) => password,
+            Err(status) => return status,
+        };
+        left -= 1;
+        match exchange(Session::Password {
+            user: user.clone(),
+            password,
+            recovery: recovery.clone(),
+            remote: remote(handle),
+        }) {
+            Ok(Admission::Derived(seed)) => break Some(seed),
+            Ok(Admission::Ready) => break None,
+            Ok(Admission::Wait(seconds)) => delayed(handle, seconds),
+            Ok(_) if left > 0 => handle.tell("That isn't your password", true),
+            Ok(_) => (),
+            Err(_) => return failed(handle),
         }
-        Ok(Admission::Ready) => (),
-        Ok(Admission::Wait(seconds)) => {
-            let unit = if seconds == 1 { "second" } else { "seconds" };
-            handle.tell(&format!("Try again in {seconds} {unit}"), true);
+        if left == 0 || unsafe { pam_set_item(handle.0, PAM_AUTHTOK, ptr::null()) } != PAM_SUCCESS {
             return super::PAM_AUTH_ERR;
         }
-        Ok(_) => return super::PAM_AUTH_ERR,
-        Err(_) => return PAM_SERVICE_ERR,
+    };
+    let kept: [(_, _, Cleanup); 2] = [(RECOVERY, recovery, discard), (DERIVED, derived, release)];
+    for (name, secret, forget) in kept {
+        if let Some(secret) = secret
+            && stash(handle, name, secret, forget) != PAM_SUCCESS
+        {
+            return PAM_SERVICE_ERR;
+        }
     }
     if handle.mark(AUTHENTICATED) {
         PAM_SUCCESS
@@ -317,12 +358,7 @@ pub extern "C" fn pam_sm_chauthtok(
             Ok(None) => PAM_IGNORE,
             Err(status) => status,
             Ok(Some(_)) => {
-                let mut service = ptr::null();
-                if handle.has_data(AUTHENTICATED)
-                    && unsafe { pam_get_item(pamh, PAM_SERVICE, &raw mut service) } == PAM_SUCCESS
-                    && !service.is_null()
-                    && unsafe { CStr::from_ptr(service.cast()) } == c"luft-password"
-                {
+                if handle.has_data(AUTHENTICATED) && changes_password(&handle) {
                     PAM_SUCCESS
                 } else {
                     super::PAM_AUTH_ERR
@@ -375,7 +411,12 @@ pub(super) fn remember(handle: &Handle) -> c_int {
         }
         match super::managed::apply(handle, &user, &credential, derived.as_ref()) {
             Ok(key) => key,
-            Err(status) => return status,
+            Err(status) => {
+                if derived.is_some() {
+                    let _ = request(Session::Release);
+                }
+                return status;
+            }
         }
     } else {
         take(handle, RECOVERY)
@@ -385,6 +426,7 @@ pub(super) fn remember(handle: &Handle) -> c_int {
         uid: entry.pw_uid,
         authenticator,
         credential: Some(credential),
+        unlocked: derived.is_some(),
         derived,
         recovery,
         lease: None,

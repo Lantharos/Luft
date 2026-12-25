@@ -6648,6 +6648,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-policy",
+ "luft-sign-in-wire",
  "nix 0.31.4",
  "seccompiler",
  "serde",

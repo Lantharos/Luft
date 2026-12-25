@@ -336,6 +336,7 @@ pub fn serve() -> Result<()> {
             }
         }
         Session::Close { uid } => close(uid)?,
+        Session::Release => home::release()?,
     }
     wire::write(&mut std::io::stdout().lock(), &wire::Admission::Ready)?;
     Ok(())
@@ -381,7 +382,7 @@ fn open_with(
     if account.active()? {
         return managed::check(&account);
     }
-    let partition = device()?;
+    let partition = device_fast()?;
     if account.trusted_startup && recovery.is_none() {
         ensure!(
             startup::verified(&partition)?,

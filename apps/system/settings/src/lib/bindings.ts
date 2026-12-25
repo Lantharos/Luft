@@ -1881,7 +1881,7 @@ export type Palette = {
 	appIcons: AppIcons,
 };
 
-export type PasswordOutcome = "changed" | "wrongPassword" | { tooWeak: Weakness };
+export type PasswordOutcome = "changed" | "wrongPassword" | { wait: number } | { tooWeak: Weakness };
 
 export type Pause = "metered" | "battery";
 

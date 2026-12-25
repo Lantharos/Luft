@@ -33,6 +33,7 @@ pub enum Weakness {
 pub enum PasswordOutcome {
     Changed,
     WrongPassword,
+    Wait(u32),
     TooWeak(Weakness),
 }
 
@@ -64,6 +65,10 @@ pub async fn change(
         Ok(_) => Ok(PasswordOutcome::Changed),
         Err(refused) => match error::kind(&refused).as_deref() {
             Some("WrongPassword") => Ok(PasswordOutcome::WrongPassword),
+            Some("Wait") => explain(&refused)
+                .parse()
+                .map(PasswordOutcome::Wait)
+                .map_err(|_| explain(&refused)),
             Some("TooWeak") => Ok(PasswordOutcome::TooWeak(
                 parse(explain(&refused)).unwrap_or(Weakness::Rejected),
             )),

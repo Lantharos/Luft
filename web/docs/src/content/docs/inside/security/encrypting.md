@@ -29,7 +29,7 @@ Machine storage contains system package images and a root-only `homes` directory
 
 Homes and the system’s own data share the machine volume. A home image has the size of the whole volume but only takes up what is stored in it, so its file system is what decides how much a person can still save. While a home is open, `trustd-space.service` keeps that file system as large as what the home stores plus its share of the space left on the volume. Homes that are open at the same time get equal shares, and a closed home leaves its share to the others. 4 GiB stay free for the system. On a volume under 64 GiB, it’s a sixteenth of it.
 
-What an app or the low space warning reads as free is therefore space that exists. When a home gets smaller, blocks past its new end move first, one Btrfs chunk at a time with pauses in between, so signing in and unlocking the screen never wait for all of them. The service sleeps until a home is opened or closed or swap grows or shrinks, and otherwise looks again after 10 seconds to 5 minutes, sooner the less space is left.
+What an app or the low space warning reads as free is therefore space that exists. When a home gets smaller, blocks past its new end move first, one Btrfs chunk at a time with pauses in between, so signing in and unlocking the screen never wait for all of them. The service sleeps until a home is opened or closed or swap grows, and otherwise looks again after 10 seconds to 5 minutes, sooner the less space is left. Space that a deleted swap file gives back reaches the homes at that next look.
 
 ### Preparing an existing drive
 

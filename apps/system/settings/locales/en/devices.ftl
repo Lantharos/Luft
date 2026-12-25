@@ -323,7 +323,7 @@ settings-keyboard-source-edit = Edit in Keyboards
 settings-keyboard-source-up = Move up
 settings-keyboard-source-down = Move down
 settings-keyboard-source-remove = Remove
-settings-keyboard-add-source-button = Add input source
+settings-keyboard-add-source-button = Add input source…
 settings-keyboard-own = Your own layouts and input methods
 settings-keyboard-own-layout = Make a layout
 settings-keyboard-own-layout-description = Start from a layout and change what its keys type
@@ -468,6 +468,7 @@ settings-shortcuts-custom-description = Run a command or open an app with a key 
 settings-shortcuts-untitled = Untitled
 # Dialog title and button label
 settings-shortcuts-add = Add shortcut
+settings-shortcuts-add-open = Add shortcut…
 settings-shortcuts-edit = Edit shortcut
 settings-shortcuts-custom-name = Name
 # The command the shortcut runs
@@ -604,6 +605,7 @@ settings-pen-tablet-choose-description = Choose the display this tablet draws on
 ## Printers
 
 settings-printers-add = Add a printer
+settings-printers-add-open = Add a printer…
 settings-printers-available = On this network
 settings-printers-default = Default
 # $count is the number of documents waiting to print

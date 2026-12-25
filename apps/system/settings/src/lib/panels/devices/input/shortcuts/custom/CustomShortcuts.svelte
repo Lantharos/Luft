@@ -20,7 +20,7 @@
 	<div class="p-2">
 		<button type="button" class="plain-button" onclick={() => (editing = 'new')}>
 			<Plus size={16} />
-			{t('settings-shortcuts-add')}
+			{t('settings-shortcuts-add-open')}
 		</button>
 	</div>
 </Section>

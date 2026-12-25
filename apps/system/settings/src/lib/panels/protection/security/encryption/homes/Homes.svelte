@@ -32,15 +32,15 @@
 		<div class="flex items-center gap-2">
 			<span class="min-w-0 flex-1 truncate">{me.realName || me.userName}</span>
 			{#if available && !trusted && me.administrator && hasKey && !missing.length}
-				<button type="button" class="button" onclick={() => (request = { operation: 'enable', user: me.userName })}>{t('settings-homes-enable')}…</button>
+				<button type="button" class="button" onclick={() => (request = { operation: 'enable', user: me.userName })}>{t('settings-homes-enable-open')}</button>
 			{/if}
 			{#if trusted && me.administrator}
-				<button type="button" class="button" onclick={() => (request = { operation: 'reseal', user: me.userName })}>{t('settings-homes-reseal')}…</button>
+				<button type="button" class="button" onclick={() => (request = { operation: 'reseal', user: me.userName })}>{t('settings-homes-reseal-open')}</button>
 			{/if}
 			{#if hasKey && !required}
-				<button type="button" class="button" onclick={() => (request = { operation: 'remove', user: me.userName })}>{t('settings-homes-remove')}…</button>
+				<button type="button" class="button" onclick={() => (request = { operation: 'remove', user: me.userName })}>{t('settings-homes-remove-open')}</button>
 			{/if}
-			<button type="button" class="button" onclick={() => (request = { operation: hasKey ? 'replace' : 'create', user: me.userName })}>{t(hasKey ? 'settings-homes-replace' : 'settings-homes-create')}…</button>
+			<button type="button" class="button" onclick={() => (request = { operation: hasKey ? 'replace' : 'create', user: me.userName })}>{t(hasKey ? 'settings-homes-replace-open' : 'settings-homes-create-open')}</button>
 		</div>
 		{#if available && !trusted && me.administrator && !hasKey}
 			<p class="text-[var(--text-soft)]">{t('settings-homes-need-key')}</p>
@@ -52,20 +52,20 @@
 			</div>
 		{/if}
 		{#if trusted}
-			<button type="button" class="button self-start" onclick={() => (request = { operation: 'fingerprint', user: me.userName })}>{t('settings-homes-fingerprint')}…</button>
+			<button type="button" class="button self-start" onclick={() => (request = { operation: 'fingerprint', user: me.userName })}>{t('settings-homes-fingerprint-open')}</button>
 		{/if}
 		{#if me.administrator}
 			{#each accounts.others as user (user.userName)}
 				<div class="flex items-center gap-2">
 					<span class="min-w-0 flex-1 truncate">{user.realName || user.userName}</span>
 					{#if ready.includes(user.userName)}
-						<button type="button" class="button" onclick={() => (request = { operation: 'reset', user: user.userName })}>{t('settings-homes-reset')}…</button>
+						<button type="button" class="button" onclick={() => (request = { operation: 'reset', user: user.userName })}>{t('settings-homes-reset-open')}</button>
 					{/if}
-					<button type="button" class="button" onclick={() => (request = { operation: 'retire', user: user.userName })}>{t('settings-homes-retire')}…</button>
+					<button type="button" class="button" onclick={() => (request = { operation: 'retire', user: user.userName })}>{t('settings-homes-retire-open')}</button>
 				</div>
 			{/each}
 			{#if policy.current?.accounts.add}
-				<button type="button" class="button self-start" onclick={() => (request = { operation: 'add', user: '' })}>{t('settings-homes-add')}…</button>
+				<button type="button" class="button self-start" onclick={() => (request = { operation: 'add', user: '' })}>{t('settings-homes-add-open')}</button>
 			{/if}
 		{/if}
 	{/if}

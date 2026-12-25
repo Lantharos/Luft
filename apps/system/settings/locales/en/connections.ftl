@@ -119,6 +119,7 @@ settings-network-wifi-saved-password-failed = The saved password didn't work. En
 settings-network-wifi-settings = Network settings
 settings-network-wifi-searching = Looking for networks
 settings-network-hidden = Connect to a hidden network
+settings-network-hidden-open = Connect to a hidden network…
 settings-network-hidden-name = Network name
 
 ## Network: joining a Wi‑Fi network
@@ -138,6 +139,11 @@ settings-network-forget = Forget this network
     .button = Forget
 settings-network-remove-vpn = Remove this VPN
 settings-network-remove-connection = Remove this connection
+settings-network-forget-title = Forget { $network }?
+settings-network-forget-description = You’ll need its password to connect again.
+settings-network-remove-title = Remove { $name }?
+settings-network-remove-description = Its settings and keys are deleted.
+settings-network-remove-action = Remove
 
 settings-network-general = General
 settings-network-autoconnect = Connect automatically
@@ -330,6 +336,7 @@ settings-network-firewall-udp = UDP
 settings-network-firewall-close-port = Close this port
 settings-network-firewall-open-port = Open a port
     .description = For a service on this computer, such as a web or file server
+settings-network-firewall-open-port-open = Open a port…
 settings-network-firewall-port-number = Port
 settings-network-firewall-protocol = Protocol
 # Button

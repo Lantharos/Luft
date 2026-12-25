@@ -57,7 +57,7 @@
 		{#if available.length}
 			<button type="button" class="button mt-auto self-start" disabled={managed} onclick={() => (enrolling = true)}>
 				{#if managed}<Lock size={13} />{/if}
-				{t('settings-users-fingerprint-add')}
+				{t('settings-users-fingerprint-add-open')}
 			</button>
 		{/if}
 	</Card>

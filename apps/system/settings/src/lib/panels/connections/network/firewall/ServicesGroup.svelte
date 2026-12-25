@@ -46,7 +46,7 @@
 				<BigValue value={String(port.port)} mono />
 			</Card>
 		{/each}
-		<AddTile title={t('settings-network-firewall-open-port')} disabled={policy.current?.firewall['open-ports'] === false} onclick={() => (adding = true)} />
+		<AddTile title={t('settings-network-firewall-open-port-open')} disabled={policy.current?.firewall['open-ports'] === false} onclick={() => (adding = true)} />
 	</Dash>
 </Group>
 

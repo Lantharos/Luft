@@ -103,8 +103,15 @@ fn command(installation: Installation) -> Command {
     command
 }
 
+/// Has Flatpak write its sizes with a decimal point, whatever the region.
+fn plain_numbers(command: &mut Command) -> &mut Command {
+    command.env_remove("LC_ALL").env("LC_NUMERIC", "C.UTF-8")
+}
+
 fn query(installation: Installation, args: &[&str]) -> Result<String, String> {
-    let output = command(installation)
+    let output = plain_numbers(&mut command(installation))
+        .env("LC_MESSAGES", "C.UTF-8")
+        .env_remove("LANGUAGE")
         .args(args)
         .output()
         .map_err(|_| "Flatpak isn't installed.".to_string())?;

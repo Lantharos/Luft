@@ -25,7 +25,7 @@ const REPEAT_ANNOUNCEMENT_AFTER: [Duration; 3] = [
 ];
 const ANSWERS_WITHIN: Duration = Duration::from_secs(3);
 const REACH_WITHIN: Duration = Duration::from_secs(2);
-const SCAN_AT_ONCE: usize = 64;
+const SCAN_AT_ONCE: usize = 256;
 const ANSWERS_AT_ONCE: usize = 16;
 
 #[derive(PartialEq, Eq)]

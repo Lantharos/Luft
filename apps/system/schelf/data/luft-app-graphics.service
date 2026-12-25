@@ -2,7 +2,8 @@
 Description=Give apps the graphics driver
 After=luft-session.target graphical-session.target luft-preinstall.service
 PartOf=graphical-session.target
-ConditionUser=!@system
+ConditionUser=|!@system
+ConditionGroup=|luft-kiosk
 ConditionPathExists=/sys/module/nvidia
 
 [Service]

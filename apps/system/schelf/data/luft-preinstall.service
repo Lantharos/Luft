@@ -2,7 +2,8 @@
 Description=Install the apps Luft comes with
 After=luft-session.target graphical-session.target
 PartOf=graphical-session.target
-ConditionUser=!@system
+ConditionUser=|!@system
+ConditionGroup=|luft-kiosk
 
 [Service]
 Type=oneshot

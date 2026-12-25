@@ -158,7 +158,7 @@ jobs:
     container:
       image: quay.io/fedora/fedora:45
     steps:
-      - run: dnf install --assumeyes --setopt=install_weak_deps=False gcc pkgconf-pkg-config json-glib-devel pam-devel dconf cldr-emoji-annotation glib2-devel unzip
+      - run: dnf install --assumeyes --setopt=install_weak_deps=False gcc pkgconf-pkg-config json-glib-devel pam-devel cldr-emoji-annotation glib2-devel unzip
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

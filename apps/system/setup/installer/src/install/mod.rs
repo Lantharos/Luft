@@ -91,6 +91,8 @@ impl Status {
 #[derive(Default)]
 struct Inputs {
     private_home: bool,
+    /// Whether the account is one from the system being replaced, which only takes a password.
+    keeps_account: bool,
     recovery_required: bool,
     regional: Option<Regional>,
     account: Option<Account>,
@@ -108,16 +110,21 @@ impl Answers {
         self.given.notify_all();
     }
 
-    pub fn begin(&self, private_home: bool, recovery_required: bool) {
+    pub fn begin(&self, private_home: bool, keeps_account: bool, recovery_required: bool) {
         let mut inputs = self.inputs.lock().expect("answers lock");
         inputs.account = None;
         inputs.private_home = private_home;
+        inputs.keeps_account = keeps_account;
         inputs.recovery_required = recovery_required;
     }
 
     pub fn set_account(&self, account: Account) -> Result<()> {
         let mut inputs = self.inputs.lock().expect("answers lock");
-        account.check()?;
+        if inputs.keeps_account {
+            account.check_password()?;
+        } else {
+            account.check()?;
+        }
         anyhow::ensure!(
             !inputs.recovery_required || !account.recovery_key.is_empty(),
             t!(L10N, "installer-managed-recovery")
@@ -367,7 +374,7 @@ fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
     if let Some(kept) = kept {
         kept.finish()?;
     }
-    mounted.finish()?;
+    mounted.finish();
     report(Status {
         secure_boot_code,
         ..Status::at(Stage::Finished, 1.0)

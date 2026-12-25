@@ -45,6 +45,10 @@ impl Account {
         if self.full_name.contains([':', '\n', ',']) {
             bail!(t!(L10N, "installer-full-name-invalid"));
         }
+        self.check_password()
+    }
+
+    pub fn check_password(&self) -> Result<()> {
         if self.password.is_empty() || self.password.contains('\n') {
             bail!(t!(L10N, "installer-password-missing"));
         }

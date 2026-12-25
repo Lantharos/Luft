@@ -313,7 +313,7 @@ pull_part() {
 }
 
 cache_dirs() {
-  mkdir -p "$cache"/{cargo,sccache,ccache,bun,sabine} "$@"
+  mkdir -p "$cache"/{cargo,sccache,bun,sabine} "$@"
 }
 
 scratch_dir() {

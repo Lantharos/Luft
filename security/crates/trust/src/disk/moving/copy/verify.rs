@@ -113,7 +113,8 @@ impl Checker {
             return Ok(());
         }
         ensure!(
-            old.mtime() == new.mtime() && old.mtime_nsec() == new.mtime_nsec(),
+            file::is_placeholder(old)
+                || (old.mtime() == new.mtime() && old.mtime_nsec() == new.mtime_nsec()),
             "Modification time differs"
         );
         if old.is_dir() || old.is_file() {

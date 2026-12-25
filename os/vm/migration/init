@@ -49,6 +49,10 @@ if grep -qw journal /proc/cmdline; then
     cp /bin/sync "$previous/program"
     cp /bin/sync "$previous/capable"
     (cd "$previous" && sha256sum large Documents/twin compressible program capable >/state/large)
+    btrfs subvolume create "$previous/project"
+    btrfs subvolume create "$previous/project/nested"
+    echo nested >"$previous/project/nested/document"
+    btrfs subvolume snapshot "$previous/project" "$previous/snapshot"
     chown -R 1000:1000 "$previous"
     chmod 4755 "$previous/program"
     chmod 2750 "$previous/Documents"
@@ -295,6 +299,8 @@ copied="/run/trustd/homes/$owner/home"
 grep -qx private "$copied/Documents/link"
 [[ -u "$copied/program" && -g "$copied/Documents" ]]
 [[ "$(getcap "$copied/capable")" == *cap_net_raw=ep ]]
+grep -qx nested "$copied/project/nested/document"
+[[ -d "$copied/snapshot/nested" && ! -e "$copied/snapshot/nested/document" ]]
 read -r flags _ <<<"$(lsattr "$copied/locked")"
 [[ $flags == *i* ]]
 read -r flags _ <<<"$(lsattr "$copied/transient")"

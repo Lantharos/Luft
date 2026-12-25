@@ -2,6 +2,7 @@ failure-damaged = This file couldn't be read: { $detail }
 failure-unsupported = { $source } can't become { $target }.
 failure-file = The file couldn't be read or written: { $detail }
 failure-no-room = There isn't enough room on this drive to unpack everything.
+failure-too-large = This picture is too large for { $format }. Its sides can be at most { $side } pixels.
 failure-not-offline = Convertible couldn't run this offline, so it didn't start.
 failure-target-size = That size is too small to reach, even at the lowest quality.
 failure-no-video-encoder = This computer has no video encoder for { $format }.

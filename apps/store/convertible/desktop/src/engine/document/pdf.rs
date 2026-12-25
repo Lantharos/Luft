@@ -333,7 +333,7 @@ fn picture(path: &Path, job: &Job) -> Result<Picture> {
     let decoded = decode::decode(path, source)?;
     let image = colour::to_srgb(decoded.image, decoded.metadata.icc.as_deref());
     let image = edit::apply(image, &job.edits, &job.options)?;
-    let rgb = image.to_rgb8();
+    let rgb = encode::flattened(&image);
     let (width, height) = rgb.dimensions();
     let dictionary = dictionary! {
         "Type" => "XObject", "Subtype" => "Image", "Width" => width as i64, "Height" => height as i64,

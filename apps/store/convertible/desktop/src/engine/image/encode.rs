@@ -12,6 +12,9 @@ use jpeg_encoder::{ColorType as JpegColor, Encoder as JpegEncoder};
 use super::decode::{Metadata, glycin_block_on};
 use super::{edit, gif};
 use crate::engine::error::{Failure, Result};
+use crate::engine::formats;
+use crate::l10n::L10N;
+use luft_i18n::t;
 
 const ICON_SIZES: [u32; 5] = [16, 32, 48, 128, 256];
 
@@ -35,7 +38,25 @@ pub const fn holds_profile(id: &str) -> bool {
     )
 }
 
+fn largest_side(id: &str) -> Option<u32> {
+    match id {
+        "jpeg" | "gif" => Some(u32::from(u16::MAX)),
+        "webp" => Some(16383),
+        _ => None,
+    }
+}
+
 pub fn encode(image: &DynamicImage, id: &str, settings: &Settings<'_>) -> Result<Vec<u8>> {
+    if let Some(side) = largest_side(id)
+        && image.width().max(image.height()) > side
+    {
+        return Err(Failure::new(t!(
+            L10N,
+            "failure-too-large",
+            format = formats::by_id(id).map_or(id, |format| format.label),
+            side = side.to_string()
+        )));
+    }
     match id {
         "png" => png(image),
         "jpeg" => jpeg(image, settings.quality),
@@ -44,7 +65,7 @@ pub fn encode(image: &DynamicImage, id: &str, settings: &Settings<'_>) -> Result
         "avif" => creator(image, MimeType::AVIF, settings),
         "heic" => creator(image, MimeType::HEIC, settings),
         "jxl" => creator(
-            &DynamicImage::ImageRgb8(image.to_rgb8()),
+            &DynamicImage::ImageRgb8(flattened(image)),
             MimeType::JXL,
             settings,
         ),
@@ -59,13 +80,13 @@ pub fn encode(image: &DynamicImage, id: &str, settings: &Settings<'_>) -> Result
             &DynamicImage::ImageRgba8(image.to_rgba8()),
             ImageFormat::Qoi,
         ),
-        "pnm" => written(&DynamicImage::ImageRgb8(image.to_rgb8()), ImageFormat::Pnm),
+        "pnm" => written(&DynamicImage::ImageRgb8(flattened(image)), ImageFormat::Pnm),
         "exr" => written(
             &DynamicImage::ImageRgba32F(image.to_rgba32f()),
             ImageFormat::OpenExr,
         ),
         "hdr" => written(
-            &DynamicImage::ImageRgb32F(image.to_rgb32f()),
+            &DynamicImage::ImageRgb32F(flattened_float(image)),
             ImageFormat::Hdr,
         ),
         _ => Err(Failure::unsupported("", id)),
@@ -126,7 +147,7 @@ fn jpeg(image: &DynamicImage, quality: u8) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-fn flattened(image: &DynamicImage) -> image::RgbImage {
+pub fn flattened(image: &DynamicImage) -> image::RgbImage {
     if !image.color().has_alpha() {
         return image.to_rgb8();
     }
@@ -137,6 +158,20 @@ fn flattened(image: &DynamicImage) -> image::RgbImage {
         for channel in 0..3 {
             target[channel] =
                 ((u16::from(pixel[channel]) * alpha + 255 * (255 - alpha)) / 255) as u8;
+        }
+    }
+    flat
+}
+
+fn flattened_float(image: &DynamicImage) -> image::Rgb32FImage {
+    if !image.color().has_alpha() {
+        return image.to_rgb32f();
+    }
+    let source = image.to_rgba32f();
+    let mut flat = image::Rgb32FImage::new(source.width(), source.height());
+    for (target, pixel) in flat.pixels_mut().zip(source.pixels()) {
+        for channel in 0..3 {
+            target[channel] = pixel[channel] * pixel[3] + (1.0 - pixel[3]);
         }
     }
     flat

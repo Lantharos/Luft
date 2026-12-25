@@ -1,6 +1,7 @@
 pub mod counts;
 pub mod entries;
 pub mod folders;
+pub(crate) mod identity;
 pub mod operations;
 pub mod privileged;
 pub mod rename;

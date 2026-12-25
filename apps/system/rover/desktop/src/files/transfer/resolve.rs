@@ -4,7 +4,9 @@ use std::time::UNIX_EPOCH;
 
 use luft_i18n::t;
 
+use super::copy::parent;
 use super::space::path_size;
+use crate::files::identity;
 use crate::files::operations::{Conflict, ConflictItem, Decision, OperationsQueue, Resolution};
 use crate::l10n::L10N;
 
@@ -30,7 +32,7 @@ impl Resolver {
         source: &Path,
         target: &Path,
     ) -> Result<Resolution, String> {
-        if source == target {
+        if is_itself(source, target) {
             return Ok(Resolution::KeepBoth);
         }
         if let Some(resolution) = self.forced {
@@ -59,7 +61,7 @@ impl Resolver {
             (Resolution::Replace, true) => Resolution::Merge,
             (resolution, _) => resolution,
         };
-        if resolution == Resolution::Replace && source.starts_with(target) {
+        if resolution == Resolution::Replace && holds(target, source) {
             return Err(t!(
                 L10N,
                 "rover-operations-contains-it",
@@ -100,6 +102,15 @@ pub(crate) fn available_destination(source: &Path, destination: &Path) -> Result
         counter += 1;
     }
     Ok(target)
+}
+
+fn is_itself(source: &Path, target: &Path) -> bool {
+    source.file_name() == target.file_name()
+        && identity::of_folder(parent(source)) == identity::of_folder(parent(target))
+}
+
+fn holds(folder: &Path, item: &Path) -> bool {
+    identity::of_item(folder).is_some_and(|folder| identity::around(parent(item)).contains(&folder))
 }
 
 fn is_dir(path: &Path) -> bool {

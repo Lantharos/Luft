@@ -6,11 +6,13 @@ mod space;
 mod tests;
 mod tracker;
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::thread;
 
 use luft_i18n::t;
 
+use super::identity::{self, Identity};
 use super::operations::{OperationPhase, OperationType, OperationsQueue, Resolution};
 use crate::files::text::{first_name, name_of};
 use crate::history::{History, Step};
@@ -65,9 +67,10 @@ pub fn move_items(
     history: &History,
 ) -> Result<String, String> {
     let destination = PathBuf::from(destination);
+    let here = identity::of_folder(&destination);
     let sources: Vec<String> = sources
         .into_iter()
-        .filter(|source| Path::new(source).parent() != Some(destination.as_path()))
+        .filter(|source| identity::of_folder(copy::parent(Path::new(source))) != here)
         .collect();
     if sources.is_empty() {
         return Err(t!(L10N, "rover-operations-already-here"));
@@ -162,11 +165,16 @@ fn start(
     queue: &OperationsQueue,
     history: &History,
 ) -> Result<String, String> {
+    let mut around: Option<(&Path, HashSet<Identity>)> = None;
     for (source, destination) in &plan {
-        if !destination.is_dir() {
-            return Err(t!(L10N, "rover-operations-not-folder"));
-        }
-        if destination.starts_with(source) {
+        let folders = match &mut around {
+            Some((folder, folders)) if folder == destination => folders,
+            _ if !destination.is_dir() => {
+                return Err(t!(L10N, "rover-operations-not-folder"));
+            }
+            other => &mut other.insert((destination, identity::around(destination))).1,
+        };
+        if identity::of_item(source).is_some_and(|source| folders.contains(&source)) {
             return Err(t!(L10N, "rover-operations-inside-itself"));
         }
     }

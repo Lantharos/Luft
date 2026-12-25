@@ -1,5 +1,5 @@
 use std::fs;
-use std::os::unix::fs::{FileTypeExt, MetadataExt};
+use std::os::unix::fs::{FileTypeExt, MetadataExt, symlink};
 use std::os::unix::net::UnixListener;
 use std::path::Path;
 use std::process::Command;
@@ -8,9 +8,9 @@ use luft_app::Events;
 
 use super::resolve::Resolver;
 use super::tracker::{Mode, Tracker};
-use super::{copy_all, move_all};
+use super::{copy_all, copy_items, move_all};
 use crate::files::operations::OperationsQueue;
-use crate::history::Step;
+use crate::history::{History, Step};
 
 fn with_pipe_and_socket(folder: &Path) {
     fs::create_dir(folder).unwrap();
@@ -61,4 +61,25 @@ fn a_move_that_stops_halfway_leaves_every_item_in_one_place() {
         "contents"
     );
     assert!(matches!(tracker.steps.as_slice(), [Step::Moved { from, .. }] if *from == moved));
+}
+
+#[test]
+fn a_folder_is_not_copied_into_itself_through_a_link() {
+    let scratch = tempfile::tempdir().unwrap();
+    let folder = scratch.path().join("folder");
+    fs::create_dir_all(folder.join("inside")).unwrap();
+    let link = scratch.path().join("link");
+    symlink(&folder, &link).unwrap();
+    let text = |path: &Path| path.to_string_lossy().into_owned();
+    let events = Events::default();
+    let queue = OperationsQueue::new(events.clone());
+    let history = History::new(events, queue.clone());
+
+    copy_items(
+        vec![text(&folder)],
+        text(&link.join("inside")),
+        &queue,
+        &history,
+    )
+    .unwrap_err();
 }

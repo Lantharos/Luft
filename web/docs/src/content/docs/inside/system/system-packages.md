@@ -69,7 +69,7 @@ Installing at runtime builds, then has the activation service link the build, ru
 
 In the [account volume VM](/inside/security/encrypting/#account-volumes), the early link and settle units stay off. The first successful login attaches `/var/lib/luft/system-packages` and `/var/cache/luft/system-packages` from the encrypted machine volume. When packages are requested, two units take over from there:
 
-- `luft-system-packages-unlock.service` does what a session needs before it starts, and signing in waits for it, for a minute at most. It runs the same build selection, merges the extension, and brings in users, groups, configuration, the library cache and SELinux policy.
+- `luft-system-packages-unlock.service` does what a session needs before it starts, and signing in waits for it, for a minute at most. It runs the same build selection, merges the extension, and brings in users, groups, state folders, configuration, the library cache and SELinux policy.
 - `luft-system-packages-start.service` runs next to the starting session. It has systemd read the packages' units, applies their udev rules, creates temporary files and starts the services that are turned on. When the other one ran out of time, it finishes that first.
 
 Neither decides whether someone can sign in. A step that fails is logged and the others still run. When the extension itself can't be merged, the session starts without the packages, and Schelf shows why next to each one. A missing build queues a rebuild for the running image.
@@ -82,9 +82,13 @@ Folders of `/etc` such as `profile.d`, `cron.daily` and `sysconfig` always come 
 
 Shutting down with an update waiting merges `/etc` into the new version's. `luft-system-packages-withdraw.service` takes the overlays and empty folders away before that, so nothing of the packages ends up in it.
 
+### State on the encrypted volume
+
+The folders packages keep in `/var/lib`, `/var/cache`, `/var/log`, `/var/spool` and `/var/opt` are on the encrypted machine volume, mounted at their usual paths before the services start. These are the folders among those noted in `footprint.json` ([below](#removing)) that a package brings, that tmpfiles.d or a unit's `StateDirectory=` and its kind make, or that are named after a package or service that runs. The folder of a service with `DynamicUser=` is mounted in `/var/lib/private`, where systemd keeps it. What a service writes anywhere else in `/var` isn't encrypted.
+
 ## Removing
 
-Before a build is merged, `footprint.json` notes every path it declares that doesn't exist yet: package files in `/etc` and `/var`, tmpfiles.d entries, `StateDirectory=` and the folders daemons conventionally make for themselves, named after a package or unit. Users and groups are noted the same way. When a package leaves the list, whatever is noted and no longer declared is deleted, after ending what still runs as those users. Paths that existed before are never touched, and what fails to go stays noted, so removing again finishes the job.
+Before a build is merged, `footprint.json` notes every path it declares that doesn't exist yet: package files in `/etc` and `/var`, tmpfiles.d entries, `StateDirectory=` and the folders daemons conventionally make for themselves, named after a package or unit. Users and groups are noted the same way. When a package leaves the list, whatever is noted and no longer declared is deleted, on the encrypted volume too, after ending what still runs as those users. Paths that existed before are never touched, and what fails to go stays noted, so removing again finishes the job.
 
 Nothing is deleted at any other time, not even when an update's build stops declaring a folder. What a daemon makes where nothing names it, such as the empty `/etc/cni/net.d` Docker's containerd leaves, also stays: deleting by guesswork, such as every path a program mentions, would sooner or later delete another program's files.
 

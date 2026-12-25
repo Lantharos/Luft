@@ -1,0 +1,241 @@
+use std::collections::BTreeSet;
+use std::fs;
+use std::io::ErrorKind;
+use std::os::unix::fs::DirBuilderExt;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use anyhow::{Context, Result, ensure};
+use luft_storage::{MACHINE, encrypted_homes};
+use rustix::mount::mount_bind;
+
+use super::{defaults, mounts};
+use crate::build::declared;
+use crate::command::{all, run};
+use crate::state::footprint::{Footprint, declares, remove};
+use crate::state::manifest::{Build, Declared, Package};
+
+const SHARED: [&str; 5] = [
+    "/var/lib",
+    "/var/cache",
+    "/var/log",
+    "/var/spool",
+    "/var/opt",
+];
+const FOLDER_LINES: [char; 5] = ['d', 'D', 'v', 'q', 'Q'];
+const DYNAMIC: &str = "private";
+
+/// Whether a path is below one of the folders of /var that keep what services store.
+fn stored(path: &str) -> bool {
+    SHARED
+        .iter()
+        .any(|shared| Path::new(path).starts_with(shared) && path != *shared)
+}
+
+/// Where a folder of /var is on the encrypted volume.
+fn encrypted(path: &Path) -> PathBuf {
+    Path::new(MACHINE).join(path.strip_prefix("/").unwrap_or(path))
+}
+
+/// Where systemd keeps the folder of a service that runs as a user of its own each time.
+fn dynamic(path: &str) -> Option<PathBuf> {
+    SHARED.iter().find_map(|shared| {
+        let name = Path::new(path).strip_prefix(shared).ok()?;
+        Some(Path::new(shared).join(DYNAMIC).join(name))
+    })
+}
+
+fn inside(folders: &BTreeSet<String>, root: &str) -> bool {
+    folders
+        .iter()
+        .any(|folder| Path::new(folder).starts_with(root))
+}
+
+/// What a service unit says about its folders.
+#[derive(Default)]
+struct Service {
+    folders: BTreeSet<String>,
+    dynamic: bool,
+}
+
+fn service(text: &str) -> Service {
+    let mut declared = Declared::default();
+    let mut dynamic = false;
+    for line in text.lines().map(str::trim) {
+        declared::unit(line, &mut declared);
+        if let Some(value) = line.strip_prefix("DynamicUser=") {
+            dynamic = matches!(value.trim(), "yes" | "true" | "on" | "1");
+        }
+    }
+    Service {
+        folders: declared.paths,
+        dynamic,
+    }
+}
+
+/// The folders under /var that the packages keep state in: the ones they bring, the ones
+/// systemd makes for them and the ones named after the packages and services that run.
+#[derive(Default)]
+struct Folders {
+    own: BTreeSet<String>,
+    dynamic: BTreeSet<String>,
+}
+
+impl Folders {
+    fn read(build: &Build) -> Self {
+        let mut folders = Self::default();
+        for entry in &build.placed {
+            if Path::new("/usr/share/factory")
+                .join(entry.path.trim_start_matches('/'))
+                .is_dir()
+            {
+                folders.own.insert(entry.path.clone());
+            }
+        }
+        for file in &build.tmpfiles {
+            let text = fs::read_to_string(Path::new("/usr/lib/tmpfiles.d").join(file));
+            for line in text.unwrap_or_default().lines() {
+                if line.trim_start().starts_with(FOLDER_LINES) {
+                    let mut declared = Declared::default();
+                    declared::tmpfiles(line, &mut declared);
+                    folders.own.append(&mut declared.paths);
+                }
+            }
+        }
+        for package in &build.packages {
+            folders.add_services(package);
+        }
+        folders
+    }
+
+    fn add_services(&mut self, package: &Package) {
+        let services = package
+            .units
+            .iter()
+            .filter(|unit| unit.ends_with(".service"));
+        let mut names = Vec::new();
+        for unit in services {
+            let text = fs::read_to_string(Path::new("/usr/lib/systemd/system").join(unit));
+            let mut service = service(&text.unwrap_or_default());
+            if service.dynamic {
+                self.dynamic.append(&mut service.folders);
+            } else {
+                self.own.append(&mut service.folders);
+                names.extend([package.name.as_str(), unit.as_str()]);
+            }
+        }
+        let mut declared = Declared::default();
+        declared::conventional(names, &mut declared);
+        self.own.append(&mut declared.paths);
+    }
+
+    /// Whether something the packages keep is `root` or in it.
+    fn hold(&self, root: &str) -> bool {
+        inside(&self.own, root) || encrypted(Path::new(root)).is_dir()
+    }
+}
+
+fn make(path: &Path, mode: u32) -> Result<()> {
+    match fs::DirBuilder::new().mode(mode).create(path) {
+        Err(error) if error.kind() != ErrorKind::AlreadyExists => {
+            Err(error).with_context(|| format!("Making {}", path.display()))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Keeps `path` on the encrypted volume, where it's made unless it's there.
+fn attach(path: &Path, build: &Build) -> Result<()> {
+    let source = encrypted(path);
+    if fs::symlink_metadata(&source).is_err() {
+        if let Some(parent) = source.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        make(&source, 0o711)?;
+        if let Some(entry) = build
+            .placed
+            .iter()
+            .find(|entry| Path::new(&entry.path) == path)
+        {
+            defaults::own(&source, entry)?;
+        }
+    }
+    ensure!(
+        source.symlink_metadata()?.is_dir(),
+        "{} isn't a folder",
+        source.display()
+    );
+    make(path, 0o700)?;
+    ensure!(
+        path.symlink_metadata()?.is_dir(),
+        "{} isn't a folder",
+        path.display()
+    );
+    mount_bind(&source, path).with_context(|| format!("Mounting {}", path.display()))
+}
+
+/// Keeps what the packages store in /var on the encrypted volume, when homes are encrypted on
+/// their own.
+pub fn keep_private(build: &Build, footprint: &Footprint) -> Result<()> {
+    if !encrypted_homes() {
+        return Ok(());
+    }
+    let mounted: BTreeSet<PathBuf> = mounts::all()?
+        .into_iter()
+        .map(|mount| mount.target)
+        .collect();
+    let folders = Folders::read(build);
+    let mut results = Vec::new();
+    let mut attached = Vec::new();
+    for root in footprint.paths() {
+        if !stored(root) || !declares(&build.declared, root) {
+            continue;
+        }
+        let path = if inside(&folders.dynamic, root) {
+            let Some(path) = dynamic(root) else { continue };
+            if let Some(parent) = path.parent() {
+                for folder in [parent.to_owned(), encrypted(parent)] {
+                    results.push(make(&folder, 0o700));
+                }
+            }
+            path
+        } else if folders.hold(root) {
+            root.into()
+        } else {
+            continue;
+        };
+        if mounted.contains(&path) {
+            continue;
+        }
+        match attach(&path, build) {
+            Ok(()) => attached.push(path),
+            Err(error) => results.push(Err(error)),
+        }
+    }
+    if !attached.is_empty() {
+        results.push(run(Command::new("restorecon").arg("-F").args(&attached)).map(drop));
+    }
+    all(results)
+}
+
+/// Deletes what's stored on the encrypted volume for a path of a package that leaves.
+pub fn forget(path: &str) -> Result<()> {
+    if !encrypted_homes() || !stored(path) {
+        return Ok(());
+    }
+    for path in [Some(PathBuf::from(path)), dynamic(path)]
+        .into_iter()
+        .flatten()
+    {
+        let source = encrypted(&path);
+        if fs::symlink_metadata(&source).is_err() {
+            continue;
+        }
+        if mounts::all()?.iter().any(|mount| mount.target == path) {
+            mounts::detach(&path)?;
+            remove(&path)?;
+        }
+        remove(&source)?;
+    }
+    Ok(())
+}

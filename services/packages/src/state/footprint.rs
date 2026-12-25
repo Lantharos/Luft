@@ -43,7 +43,8 @@ pub fn first_missing(path: &str, exists: impl Fn(&str) -> bool) -> Option<String
     None
 }
 
-fn declares(declared: &Declared, root: &str) -> bool {
+/// Whether something `declared` names is `root` or in it.
+pub fn declares(declared: &Declared, root: &str) -> bool {
     declared.paths.iter().any(|path| {
         path == root
             || path
@@ -52,7 +53,7 @@ fn declares(declared: &Declared, root: &str) -> bool {
     })
 }
 
-fn remove(path: &str) -> Result<()> {
+pub fn remove(path: &Path) -> Result<()> {
     let removed = match fs::symlink_metadata(path) {
         Ok(metadata) if metadata.is_dir() => fs::remove_dir_all(path),
         Ok(_) => fs::remove_file(path),
@@ -60,7 +61,7 @@ fn remove(path: &str) -> Result<()> {
     };
     match removed {
         Err(error) if error.kind() != ErrorKind::NotFound => {
-            Err(error).with_context(|| format!("Removing {path}"))
+            Err(error).with_context(|| format!("Removing {}", path.display()))
         }
         _ => Ok(()),
     }
@@ -77,6 +78,10 @@ impl Footprint {
 
     pub fn save(&self, path: &Path) -> Result<()> {
         super::replace(path, &serde_json::to_vec_pretty(self)?)
+    }
+
+    pub fn paths(&self) -> impl Iterator<Item = &str> {
+        self.paths.iter().map(String::as_str)
     }
 
     pub fn users(&self) -> &BTreeSet<String> {
@@ -119,16 +124,26 @@ impl Footprint {
         );
     }
 
-    /// Takes away everything noted that `declared` no longer brings. Every entry is tried, and
-    /// those that couldn't be taken away stay noted for the next try.
-    pub fn clear(&mut self, declared: &Declared) -> Result<()> {
+    /// Takes away everything noted that `declared` no longer brings, after `forget` deleted what
+    /// is stored for a path elsewhere. Every entry is tried, and those that couldn't be taken
+    /// away stay noted for the next try.
+    pub fn clear(
+        &mut self,
+        declared: &Declared,
+        forget: impl Fn(&str) -> Result<()>,
+    ) -> Result<()> {
         let mut failures = Vec::new();
         let leaving: Vec<String> = self.users.difference(&declared.users).cloned().collect();
         for user in &leaving {
             end_processes(user);
         }
-        self.paths
-            .retain(|path| declares(declared, path) || kept_after(remove(path), &mut failures));
+        self.paths.retain(|path| {
+            declares(declared, path)
+                || kept_after(
+                    forget(path).and_then(|()| remove(Path::new(path))),
+                    &mut failures,
+                )
+        });
         self.users.retain(|user| {
             declared.users.contains(user)
                 || kept_after(delete("passwd", "userdel", user), &mut failures)

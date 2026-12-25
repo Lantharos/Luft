@@ -1,5 +1,6 @@
 mod defaults;
 mod exports;
+mod folders;
 mod libraries;
 mod mounts;
 pub mod request;
@@ -71,7 +72,7 @@ fn take_away(old: Option<&Build>) -> Result<()> {
         .and_then(|()| exports::export(old, None));
     let withdrawn = defaults::withdraw();
     let cleared = state::footprint().and_then(|mut footprint| {
-        let cleared = footprint.clear(&Declared::default());
+        let cleared = footprint.clear(&Declared::default(), folders::forget);
         state::save_footprint(&footprint)?;
         cleared
     });
@@ -95,12 +96,12 @@ fn apply(
     units::stop_leaving(old, Some(build))?;
     system::link(Some(&folder(digest, "")))?;
     system::refresh()?;
-    system::settle(build)?;
+    system::settle(build, footprint)?;
     system::announce_devices(build)?;
     exports::export(old, Some(build))?;
     system::create_tmpfiles(build)?;
     if removes(old, build) {
-        footprint.clear(&build.declared)?;
+        footprint.clear(&build.declared, folders::forget)?;
         state::save_footprint(footprint)?;
     }
     system::after_removal(old, Some(build))?;
@@ -126,7 +127,7 @@ fn restore(
         .and_then(|()| exports::export(Some(build), old));
     let placed = old.map_or_else(defaults::withdraw, defaults::place);
     let cleared = footprint
-        .clear(&before.with(old.map(|old| &old.declared)))
+        .clear(&before.with(old.map(|old| &old.declared)), folders::forget)
         .and_then(|()| state::save_footprint(footprint));
     let settled = system::after_removal(Some(build), old);
     let started = old.map_or(Ok(()), |old| units::start_arriving(Some(build), old));
@@ -175,7 +176,10 @@ fn settle_build(build: &Build) -> Result<()> {
     let mut footprint = state::footprint()?;
     footprint.note(&build.declared);
     state::save_footprint(&footprint)?;
-    all([system::settle(build), exports::export(None, Some(build))])
+    all([
+        system::settle(build, &footprint),
+        exports::export(None, Some(build)),
+    ])
 }
 
 /// At the first sign-in, when homes are encrypted on their own: brings in what a session needs

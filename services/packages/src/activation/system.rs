@@ -6,8 +6,9 @@ use std::process::Command;
 
 use anyhow::Result;
 
-use super::{defaults, libraries, selinux};
+use super::{defaults, folders, libraries, selinux};
 use crate::command::{all, run};
+use crate::state::footprint::Footprint;
 use crate::state::manifest::Build;
 use crate::state::{IMAGE, NAME};
 
@@ -55,14 +56,15 @@ pub fn reload_units() -> Result<()> {
     run(Command::new("systemctl").arg("daemon-reload")).map(drop)
 }
 
-/// Brings in what the merged packages need besides their files: users and groups,
-/// configuration in /etc, the library cache and SELinux policy.
-pub fn settle(build: &Build) -> Result<()> {
+/// Brings in what the merged packages need besides their files: users and groups, folders for
+/// their state, configuration in /etc, the library cache and SELinux policy.
+pub fn settle(build: &Build, footprint: &Footprint) -> Result<()> {
     let declared = &build.declared;
     let mut results = Vec::new();
     if !declared.users.is_empty() || !declared.groups.is_empty() {
         results.push(run(&mut Command::new("systemd-sysusers")).map(drop));
     }
+    results.push(folders::keep_private(build, footprint));
     results.push(defaults::place(build));
     if build.libraries {
         results.push(libraries::cache());

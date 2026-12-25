@@ -103,7 +103,7 @@ An update carries `/etc` over to the next version while the computer shuts down.
 
 NetworkManager waits for encrypted connection profiles and network state. Bluetooth, Bolt, CUPS and the fingerprint service wait for their private directories. The storage service belongs to the `lp` group so it can set the group on print directories without a general permission to change file ownership. Before CUPS starts, trustd restores the SELinux labels on its cache and spool directories, including `rss` and `tmp`. The machine volume holds these directories, so they remain available after logout. The signed system keeps logs and temporary files in memory and disables core dumps while storage is locked. After the first unlock the journal flushes to encrypted storage, core dumps are enabled on the private volume and the crash collector can access its encrypted report queue. Other files in `/var/log` and `/var/tmp` remain volatile.
 
-The public system holds the rest of `/var`, so the [swap service](/inside/system/memory/) uses compressed memory. Unlocking a home does not enable disk swap. The signed test installation has no hibernation target.
+What system packages store in `/var` is [on the machine volume too](/inside/system/system-packages/#state-on-the-encrypted-volume). The public system holds the rest of `/var`, so the [swap service](/inside/system/memory/) uses compressed memory. Unlocking a home does not enable disk swap. The signed test installation has no hibernation target.
 
 ### Enrolling a security key or smart card
 

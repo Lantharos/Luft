@@ -151,6 +151,8 @@ JSON
         >/run/extension/usr/lib/systemd/system/login-probe.service
     printf '[Service]\nDynamicUser=yes\nStateDirectory=login-probe-dynamic\nExecStart=/usr/bin/touch /var/lib/login-probe-dynamic/started\n' \
         >/run/extension/usr/lib/systemd/system/login-probe-dynamic.service
+    mkdir -p /run/packages/state/os/default/var/lib/login-probe
+    echo kept >/run/packages/state/os/default/var/lib/login-probe/key
     setfiles -F -r /run/extension /etc/selinux/targeted/contexts/files/file_contexts /run/extension
     mkfs.erofs "$build/luft-system-packages.raw" /run/extension
     umount /run/packages
@@ -244,12 +246,15 @@ done
 [[ -x /etc/cron.daily/login-probe ]]
 ls "${scripts[@]}" >/dev/null
 journalctl -b -t packager -g 'Adding /etc/missing' -n 1 --no-pager
-timeout 30 bash -c "until [[ -e /var/lib/login-probe/started && -e /var/lib/login-probe-dynamic/started ]]; do sleep 0.2; done"
+machine=/run/trustd/machine/state/os/default/var/lib
+timeout 30 bash -c "until [[ -e $machine/login-probe/started && -e $machine/private/login-probe-dynamic/started ]]; do sleep 0.2; done"
+[[ $(</var/lib/login-probe/key) == kept ]]
+matchpathcon -V /var/lib/login-probe
 systemctl stop luft-system-packages-withdraw.service
 if compgen -G '/etc/*/login-probe*' || findmnt -S luft-system-packages; then exit 1; fi
 ls "${scripts[@]}" >/dev/null
 mountpoint /etc/NetworkManager/system-connections
-echo "Packages kept their configuration"
+echo "Packages kept their configuration and state"
 [[ $(stat -c %u /var/home/owner) == 1000 ]]
 matchpathcon -V /var/home/owner /var/lib/luft/system-packages /var/cache/luft/system-packages
 if [[ $altered == 1 ]]; then

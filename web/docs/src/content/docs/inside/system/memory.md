@@ -22,7 +22,7 @@ The files live in `/var/swap`, numbered from 0. On btrfs, `luft-swap prepare` ma
 | Remove a file | the last added one, once it has held under 256 MB for five minutes while the others would still have 3 GB free and memory has room for what it holds |
 | Space wanted back | when the drive is past its margin, such a file goes at once |
 
-`luft-swap` checks every 10 seconds, every second while less than 3 GB of swap is free, and at once when tasks wait on memory for 100 ms within 2 seconds, so swap grows before it is needed rather than when it's already full. At start it turns file 0 back on and deletes any other file left from before; after a restart of the service it takes over the files that are still on.
+`luft-swap` checks every 10 seconds and at once when tasks wait on memory for 100 ms within 2 seconds. In the half minute after that it checks every second, if less than 3 GB of swap is free and there is room for more, so swap grows before it is needed rather than when it's already full. At start it turns file 0 back on and deletes any other file left from before; after a restart of the service it takes over the files that are still on.
 
 With encrypted homes, `/var/swap` is on the machine volume, which opens at the first sign-in. The computer starts with zram, and trustd starts `luft-swap.service` again once the volume is open. The service turns on its first file, moves what zram holds into it as soon as that fits in the memory that’s free, removes zram and turns zswap on.
 

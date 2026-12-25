@@ -1,3 +1,4 @@
+mod download;
 mod error;
 mod interface;
 

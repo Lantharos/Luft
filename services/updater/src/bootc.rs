@@ -1,8 +1,9 @@
 use std::collections::BTreeMap;
-use std::fs::File;
+use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Read};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::process::CommandExt;
+use std::path::Path;
 use std::process::{Child, ChildStderr, Command, Stdio};
 use std::sync::{Arc, Mutex};
 
@@ -25,6 +26,8 @@ const OLDER: &str =
     "This update is older than the version of Luft on this computer, so it wasn't installed.";
 const VERSION: &str = "/config/Labels/org.opencontainers.image.version";
 const NOT_PUBLISHED: [&str; 2] = ["manifest unknown", "name unknown"];
+const FULL: &str = "No space left on device";
+const CONFIGS: &str = "/run/updater";
 const KEPT_TO_GO_BACK_TO: &str = "same fs-verity digest as the existing Some(Rollback) deployment";
 const SIGNATURE_REFUSALS: [&str; 4] = [
     "A signature was required",
@@ -76,14 +79,31 @@ fn inspect(digest: &str) -> Option<Value> {
 }
 
 /// The config of an image on the computer. A digest names one image for good, so each is read
-/// once.
+/// once after a start.
 fn image_config(digest: &str) -> Option<Value> {
     static KNOWN: Mutex<BTreeMap<String, Value>> = Mutex::new(BTreeMap::new());
     let mut known = KNOWN.lock().expect("image configs");
     if !known.contains_key(digest) {
-        known.insert(digest.to_owned(), inspect(digest)?);
+        let kept = Path::new(CONFIGS).join(format!("{digest}.json"));
+        let config = match fs::read(&kept) {
+            Ok(config) => serde_json::from_slice(&config).ok()?,
+            Err(_) => {
+                let config = inspect(digest)?;
+                if let Err(error) = keep(&kept, &config) {
+                    eprintln!("Keeping {}: {error}", kept.display());
+                }
+                config
+            }
+        };
+        known.insert(digest.to_owned(), config);
     }
     known.get(digest).cloned()
+}
+
+fn keep(path: &Path, config: &Value) -> std::io::Result<()> {
+    let partial = path.with_extension("new");
+    fs::write(&partial, config.to_string())?;
+    fs::rename(&partial, path)
 }
 
 fn digests(host: &Value) -> impl Iterator<Item = &str> {
@@ -388,6 +408,22 @@ impl Process {
     }
 }
 
+/// Why a download left no update. One that broke off may work when it's tried again, unlike one
+/// that was stopped or refused.
+pub struct Failure {
+    pub error: anyhow::Error,
+    pub broke_off: bool,
+}
+
+impl From<anyhow::Error> for Failure {
+    fn from(error: anyhow::Error) -> Self {
+        Self {
+            error,
+            broke_off: false,
+        }
+    }
+}
+
 pub struct Fetch {
     process: Process,
     errors: ChildStderr,
@@ -447,7 +483,7 @@ impl Fetch {
         self.process.clone()
     }
 
-    pub fn follow(self, mut downloaded: impl FnMut(u64)) -> Result<()> {
+    pub fn follow(self, mut downloaded: impl FnMut(u64)) -> Result<(), Failure> {
         let mut stderr = self.errors;
         let errors = std::thread::spawn(move || {
             let mut text = Vec::new();
@@ -466,23 +502,27 @@ impl Fetch {
             if read.is_err() {
                 let _ = child.kill();
             }
-            child.wait()?
+            child.wait().context("Waiting for bootc")?
         };
         let errors = errors.join().unwrap_or_default();
         read.context("Following the download")?;
         if !status.success() {
             if status.code().is_none() {
-                bail!("The download was stopped.");
+                return Err(anyhow!("The download was stopped.").into());
             }
             if unsigned(&errors) {
-                bail!(UNSIGNED);
+                return Err(anyhow!(UNSIGNED).into());
             }
-            if self.switching && String::from_utf8_lossy(&errors).contains(KEPT_TO_GO_BACK_TO) {
-                return start_kept_version();
+            let text = String::from_utf8_lossy(&errors);
+            if self.switching && text.contains(KEPT_TO_GO_BACK_TO) {
+                return Ok(start_kept_version()?);
             }
-            return Err(command::failure(BOOTC, &errors));
+            return Err(Failure {
+                error: command::failure(BOOTC, &errors),
+                broke_off: !text.contains(FULL),
+            });
         }
-        check_staged()
+        Ok(check_staged()?)
     }
 }
 

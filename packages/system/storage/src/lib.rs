@@ -7,6 +7,13 @@ const DRIVES: [&str; 4] = ["/mnt", "/media", "/run/media", "/var/mnt"];
 /// `/var` by their usual paths.
 pub const MACHINE: &str = "/run/trustd/machine/state/os/default";
 
+const LARGEST_RESERVE: u64 = 4 << 30;
+
+/// How much of an encrypted volume of `size` bytes homes leave free for the system.
+pub fn reserve(size: u64) -> u64 {
+    LARGEST_RESERVE.min(size / 16)
+}
+
 /// What `/etc` always has from the signed image on a computer with encrypted homes.
 pub const PROTECTED: &[&str] = &[
     "NetworkManager",

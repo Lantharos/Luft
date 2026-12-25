@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{Context, Result};
-use luft_storage::{encrypted_homes, protected};
+use luft_storage::protected;
 use rustix::mount::{MountFlags, mount};
 
 use super::{RUNTIME, mounts, selinux};
@@ -81,9 +81,7 @@ pub fn place(build: &Build) -> Result<()> {
     let mut covering = Vec::new();
     for entry in &build.placed {
         let path = located(&entry.path);
-        if encrypted_homes()
-            && let Some(name) = protected(&path)
-        {
+        if let Some(name) = protected(&path) {
             covering.push((name, path, entry));
             continue;
         }
@@ -161,9 +159,6 @@ fn show(name: &str) -> Result<()> {
 /// Takes what [`place`] shows on top of /etc away again, with the empty folders and files that
 /// were made to show it on.
 pub fn withdraw() -> Result<()> {
-    if !encrypted_homes() {
-        return Ok(());
-    }
     let root = staged(Path::new("/etc"));
     let ours = Path::new("/").join(root.strip_prefix("/run")?);
     let mut results = Vec::new();

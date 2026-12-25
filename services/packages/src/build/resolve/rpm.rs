@@ -6,14 +6,18 @@ use anyhow::{Context, Result, bail};
 use crate::state::manifest::Origin;
 use luft_command::text;
 
-const QUERY: &str = "%{NAME}\\t%|EPOCH?{%{EPOCH}:}:{}|%{VERSION}-%{RELEASE}\\t%{ARCH}\\t[%{PROVIDENAME} ]\\t%{SUMMARY}\\n\
-[%{FILENAMES}\\t%{FILEUSERNAME}\\t%{FILEGROUPNAME}\\t%{FILEMODES}\\t%{FILEFLAGS}\\t%{FILECAPS}\\n]";
+const QUERY: &str = "%{NAME}\\t%|EPOCH?{%{EPOCH}:}:{}|%{VERSION}-%{RELEASE}\\t%{ARCH}\\t[%{PROVIDENAME} ]\\t%{LONGSIZE}\\t%{FILEDIGESTALGO}\\t%{SUMMARY}\\n\
+[%{FILENAMES}\\t%{FILEUSERNAME}\\t%{FILEGROUPNAME}\\t%{FILEMODES}\\t%{FILEFLAGS}\\t\
+%{LONGFILESIZES}\\t%{FILEMTIMES}\\t%{FILEDIGESTS}\\t%{FILECAPS}\\n]";
 const NO_CAPABILITIES: [&str; 2] = ["", "(none)"];
 const NO_FILES: &str = "(contains no files)";
 
 /// RPMFILE_GHOST: the package claims the path, but its scriptlets or the program make it.
 const GHOST: u32 = 1 << 6;
+/// PGPHASHALGO_SHA256, as rpm numbers the digests of files.
+const SHA256: &str = "8";
 const DIRECTORY: u32 = 0o040000;
+const DIGEST: usize = 64;
 const KIND: u32 = 0o170000;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -24,6 +28,10 @@ pub struct File {
     pub mode: u32,
     pub ghost: bool,
     pub capabilities: bool,
+    pub size: u64,
+    pub modified: i64,
+    /// The SHA-256 of what's in it, when the package names one.
+    pub digest: Option<String>,
 }
 
 impl File {
@@ -40,6 +48,8 @@ pub struct Rpm {
     pub arch: String,
     pub summary: String,
     pub provides: Vec<String>,
+    /// What installing it takes, in bytes.
+    pub size: u64,
     pub files: Vec<File>,
     pub origin: Origin,
 }
@@ -76,13 +86,15 @@ impl Rpm {
 
 pub fn parse(path: &Path, output: &str) -> Option<Rpm> {
     let mut lines = output.lines();
-    let mut header = lines.next()?.splitn(5, '\t');
+    let mut header = lines.next()?.splitn(7, '\t');
     let (name, version, arch, provides) = (
         header.next()?,
         header.next()?,
         header.next()?,
         header.next()?,
     );
+    let size = header.next()?.parse().ok()?;
+    let sha256 = header.next()? == SHA256;
     let summary = header.next().unwrap_or_default();
     let files = lines
         .filter_map(|line| {
@@ -96,6 +108,12 @@ pub fn parse(path: &Path, output: &str) -> Option<Rpm> {
                     .next()
                     .and_then(|flags| flags.parse::<u32>().ok())
                     .is_some_and(|flags| flags & GHOST != 0),
+                size: fields.next()?.parse().ok()?,
+                modified: fields.next()?.parse().ok()?,
+                digest: fields
+                    .next()
+                    .filter(|digest| sha256 && digest.len() == DIGEST)
+                    .map(str::to_owned),
                 capabilities: fields
                     .next()
                     .is_some_and(|capabilities| !NO_CAPABILITIES.contains(&capabilities)),
@@ -110,6 +128,7 @@ pub fn parse(path: &Path, output: &str) -> Option<Rpm> {
         arch: arch.to_owned(),
         summary: summary.to_owned(),
         provides: provides.split_whitespace().map(str::to_owned).collect(),
+        size,
         files,
         origin: Origin::Fedora,
     })
@@ -202,6 +221,7 @@ pub fn sample(name: &str, paths: &[&str]) -> Rpm {
         arch: "x86_64".to_owned(),
         summary: String::new(),
         provides: Vec::new(),
+        size: 0,
         files: paths
             .iter()
             .map(|path| File {
@@ -211,6 +231,9 @@ pub fn sample(name: &str, paths: &[&str]) -> Rpm {
                 mode: 0o100644,
                 ghost: false,
                 capabilities: false,
+                size: 0,
+                modified: 0,
+                digest: None,
             })
             .collect(),
         origin: Origin::Fedora,
@@ -223,25 +246,32 @@ mod tests {
 
     #[test]
     fn reads_the_header_and_every_file() {
-        let output = "tailscale\t1.98.8-1.fc45\tx86_64\ttailscale tailscale(x86-64) \tThe easiest, most secure way to use WireGuard\n\
-                      /usr/bin/tailscaled\troot\troot\t33261\t0\tcap_net_admin=ep\n\
-                      /var/lib/tailscale\troot\troot\t16832\t0\t\n\
-                      /etc/default/tailscaled\troot\troot\t33188\t64\t\n";
-        let rpm = parse(Path::new("t.rpm"), output).unwrap();
+        let digest = "298b3adcf29ddc144a8ee937ca5e37cf63d3bf1810a34a29407f92beb0cd56f7";
+        let output = format!(
+            "tailscale\t1.98.8-1.fc45\tx86_64\ttailscale tailscale(x86-64) \t70251\t8\tThe easiest, most secure way to use WireGuard\n\
+                      /usr/bin/tailscaled\troot\troot\t33261\t0\t70219\t1789603200\t{digest}\tcap_net_admin=ep\n\
+                      /var/lib/tailscale\troot\troot\t16832\t0\t0\t1789603200\t\t\n\
+                      /etc/default/tailscaled\troot\troot\t33188\t64\t32\t1789603200\t\t\n"
+        );
+        let rpm = parse(Path::new("t.rpm"), &output).unwrap();
         assert_eq!(rpm.name, "tailscale");
         assert_eq!(rpm.version, "1.98.8-1.fc45");
         assert_eq!(rpm.files.len(), 3);
         assert_eq!(rpm.files[1].mode, 0o40700);
         assert!(!rpm.files[1].ghost && rpm.files[2].ghost);
         assert!(rpm.files[0].capabilities && !rpm.files[1].capabilities);
+        assert_eq!((rpm.size, rpm.files[0].size), (70251, 70219));
+        assert_eq!(rpm.files[0].modified, 1789603200);
+        assert_eq!(rpm.files[0].digest.as_deref(), Some(digest));
+        assert_eq!(rpm.files[2].digest, None);
         assert!(rpm.answers("tailscale(x86-64)") && !rpm.answers("tail"));
     }
 
     #[test]
     fn one_query_splits_into_its_packages() {
-        let output = "htop\t3.5.3-1.fc45\tx86_64\thtop \tViewer\n/usr/bin/htop\troot\troot\t33261\t0\t\n\
-                      nano-meta\t1-1\tnoarch\t\tMeta\n(contains no files)\troot\troot\t0\t0\t(none)\n\
-                      xrdb\t1.2-1\tx86_64\txrdb \tX\n/usr/bin/xrdb\troot\troot\t33261\t0\t\n";
+        let output = "htop\t3.5.3-1.fc45\tx86_64\thtop \t9\t8\tViewer\n/usr/bin/htop\troot\troot\t33261\t0\t9\t1\t\t\n\
+                      nano-meta\t1-1\tnoarch\t\t0\t(none)\tMeta\n(contains no files)\troot\troot\t0\t0\t0\t0\t(none)\t(none)\n\
+                      xrdb\t1.2-1\tx86_64\txrdb \t9\t8\tX\n/usr/bin/xrdb\troot\troot\t33261\t0\t9\t1\t\t\n";
         let packages = split(output);
         assert_eq!(packages.len(), 3);
         assert!(packages[1].starts_with("nano-meta") && packages[2].starts_with("xrdb"));
@@ -249,7 +279,7 @@ mod tests {
 
     #[test]
     fn a_package_without_files_has_none() {
-        let output = "moby-engine-nano\t29.8.2-2.fc45\tnoarch\t\tMeta\n(contains no files)\troot\troot\t0\t0\t(none)\n";
+        let output = "moby-engine-nano\t29.8.2-2.fc45\tnoarch\t\t0\t(none)\tMeta\n(contains no files)\troot\troot\t0\t0\t0\t0\t(none)\t(none)\n";
         assert!(parse(Path::new("m.rpm"), output).unwrap().files.is_empty());
     }
 }

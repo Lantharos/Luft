@@ -1,5 +1,5 @@
 [Unit]
-Description=Keep the metadata of the system packages' repositories up to date
+Description=Keep system packages tidy and their metadata up to date
 
 [Timer]
 OnBootSec=15min

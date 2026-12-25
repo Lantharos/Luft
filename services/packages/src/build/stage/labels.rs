@@ -107,6 +107,7 @@ mod tests {
             lower: Path::new("/nothing"),
             root: Path::new("/nothing"),
             layers: &[] as &[PathBuf],
+            files: HashMap::new(),
         };
         let mut tree = Tree::of(&layout).unwrap();
         tree.write(Path::new("/opt/odd/a/file"), String::new())

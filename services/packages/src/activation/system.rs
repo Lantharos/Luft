@@ -6,32 +6,66 @@ use std::process::Command;
 
 use anyhow::Result;
 
-use super::{defaults, folders, libraries, selinux};
+use super::{MOUNTS, defaults, folders, libraries, mounts, selinux};
+use crate::state::NAME;
+use crate::state::builds::{self, IMAGE, listed, make_private, retired};
 use crate::state::footprint::Footprint;
 use crate::state::manifest::Build;
-use crate::state::{IMAGE, NAME};
+use crate::store::objects;
 use luft_command::{all, run};
 
 const EXTENSIONS: &str = "/run/extensions";
 
 fn link_path() -> PathBuf {
-    Path::new(EXTENSIONS).join(format!("{NAME}.raw"))
+    Path::new(EXTENSIONS).join(NAME)
 }
 
-/// The folder of the build that's linked for merging, if any.
+/// Where the build that's linked for merging is mounted, if any.
+pub fn mounted() -> Option<PathBuf> {
+    fs::read_link(link_path()).ok()
+}
+
+/// The folder of the build that's linked for merging, if any. It's found by its image's number,
+/// so it's the one that's really mounted, whatever its folder was named since.
 pub fn linked() -> Option<PathBuf> {
-    let target = fs::read_link(link_path()).ok()?;
-    target.parent().map(Path::to_path_buf)
+    let mount = mounted()?;
+    let number = mount.file_name()?;
+    let folders = listed(&builds::builds()).ok()?;
+    folders
+        .into_iter()
+        .chain([retired().join(number)])
+        .find(|folder| builds::number(folder).is_ok_and(|found| *number == *found))
 }
 
-pub fn link(build: Option<&Path>) -> Result<()> {
+/// Mounts the build in `folder` beside any other and links it for merging.
+pub fn attach(folder: &Path) -> Result<()> {
+    make_private(Path::new(MOUNTS))?;
+    let target = Path::new(MOUNTS).join(builds::number(folder)?);
+    let there = mounts::all()?.iter().any(|mount| mount.target == target);
+    if !there {
+        fs::create_dir_all(&target)?;
+        mounts::build(&folder.join(IMAGE), &objects(), &target)?;
+    }
+    link(Some(&target))
+}
+
+/// Unmounts every build but the one at `mount`, once the merged system no longer needs them.
+pub fn detach_others(mount: Option<&Path>) -> Result<()> {
+    mounts::all()?
+        .into_iter()
+        .map(|there| there.target)
+        .filter(|there| there.starts_with(MOUNTS) && Some(there.as_path()) != mount)
+        .try_for_each(|there| mounts::detach(&there))
+}
+
+pub fn link(mount: Option<&Path>) -> Result<()> {
     let link = link_path();
-    match build {
-        Some(build) => {
+    match mount {
+        Some(mount) => {
             fs::create_dir_all(EXTENSIONS)?;
-            let partial = link.with_extension("new");
+            let partial = Path::new(MOUNTS).join("link");
             let _ = fs::remove_file(&partial);
-            symlink(build.join(IMAGE), &partial)?;
+            symlink(mount, &partial)?;
             fs::rename(&partial, &link)?;
         }
         None => match fs::remove_file(&link) {

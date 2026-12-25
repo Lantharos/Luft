@@ -7,20 +7,19 @@ use anyhow::{Context, Result, bail};
 use super::super::DNF_CACHE;
 use super::super::resolve::download;
 use crate::state::sources::Sources;
-use crate::state::{self, deployment};
+use crate::state::{deployment, remove_folder};
 use luft_command::run;
 
 /// The folders of a mounted build root: the system it's for, what installing changes over it,
-/// the two together, where the extension is written out and the downloaded packages.
+/// the two together and the downloaded packages.
 pub struct Folders {
     pub tree: PathBuf,
     pub upper: PathBuf,
     pub root: PathBuf,
-    pub stage: PathBuf,
     pub store: PathBuf,
 }
 
-const WORK: &str = "/var/cache/luft/system-packages/build";
+pub const WORK: &str = "/var/cache/luft/system-packages/build";
 
 /// The folder a build is made in, with what it mounted there, which goes away with it.
 pub struct Workspace {
@@ -30,7 +29,7 @@ pub struct Workspace {
 
 impl Workspace {
     pub fn new() -> Result<Self> {
-        state::remove_folder(Path::new(WORK))?;
+        remove_folder(Path::new(WORK))?;
         fs::create_dir(WORK).context("Making a folder to build in")?;
         Ok(Self {
             path: PathBuf::from(WORK),
@@ -84,7 +83,6 @@ impl Workspace {
             tree,
             upper,
             root,
-            stage: self.path.join("stage"),
             store: self.path.join("store"),
         })
     }

@@ -9,10 +9,11 @@ use serde::Deserialize;
 
 use super::super::{DNF_CACHE, DNF_STATE};
 use crate::repositories::{self, FOLDER, KEYS};
+use crate::state::builds::{builds, listed, load};
 use crate::state::manifest::{Origin, Package};
+use crate::state::remove_folder;
 use crate::state::requested::Requested;
 use crate::state::sources::Sources;
-use crate::state::{builds, load, remove_folder};
 use luft_command::{failure, run};
 
 const PERSIST: &str = "var/lib/dnf";
@@ -93,11 +94,9 @@ fn file_name(package: &Package) -> OsString {
 /// Leaves dnf's cache only the packages of the builds on the computer and the files in
 /// `also`, so the next build of any of them doesn't download them again.
 pub fn tidy(also: &HashSet<OsString>) -> Result<()> {
-    let built: HashSet<OsString> = fs::read_dir(builds())
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|entry| load(&entry.path()))
+    let built: HashSet<OsString> = listed(&builds())?
+        .iter()
+        .filter_map(|folder| load(folder))
         .flat_map(|build| build.packages)
         .map(|package| file_name(&package))
         .collect();

@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use luft_app::dbus;
 use parking_lot::Mutex;
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -10,14 +11,11 @@ use super::tree::Node;
 
 const ROOT_OVERRIDE: &str = "LUFT_SYSTEM_ROOT";
 const FILES: &[&str] = &["home"];
-const APPS: [&[&str]; 4] = [
-    &["lib", "flatpak"],
-    &["lib", "luft", "system-packages"],
-    &["opt"],
-    &["usrlocal"],
-];
+const APPS: [&[&str]; 3] = [&["lib", "flatpak"], &["opt"], &["usrlocal"]];
 const UPDATER: &str = "com.lantharos.Updater1";
 const UPDATER_PATH: &str = "/com/lantharos/Updater1";
+const PACKAGES: &str = "com.lantharos.Packages1";
+const PACKAGES_PATH: &str = "/com/lantharos/Packages1";
 
 /// Where Luft's own folders hang from: `/` on Luft.
 fn root() -> PathBuf {
@@ -65,14 +63,23 @@ struct Space {
     older: u64,
 }
 
-/// How much each version of Luft holds, which only the updater can read.
-#[derive(Default)]
-pub struct Versions(Mutex<Option<Option<Space>>>);
+#[derive(Deserialize)]
+struct Packages {
+    size: u64,
+}
 
-async fn ask() -> Result<Space, String> {
+/// What only services can read, once they answered: how much each version of Luft holds, and
+/// the system packages.
+#[derive(Default)]
+pub struct Measures {
+    versions: Mutex<Option<Option<Space>>>,
+    packages: Mutex<Option<u64>>,
+}
+
+async fn ask<T: DeserializeOwned>(service: &str, path: &str, method: &str) -> Result<T, String> {
     let reply = dbus::system()
         .await?
-        .call_method(Some(UPDATER), UPDATER_PATH, Some(UPDATER), "Space", &())
+        .call_method(Some(service), path, Some(service), method, &())
         .await
         .map_err(|error| error.to_string())?;
     let json: String = reply
@@ -82,21 +89,29 @@ async fn ask() -> Result<Space, String> {
     serde_json::from_str(&json).map_err(|error| error.to_string())
 }
 
-impl Versions {
-    pub fn measure() -> Arc<Self> {
-        let versions = Arc::new(Self::default());
-        let measuring = versions.clone();
+impl Measures {
+    pub fn start() -> Arc<Self> {
+        let measures = Arc::new(Self::default());
+        let versions = measures.clone();
         luft_app::spawn(async move {
-            let space = ask()
+            let space = ask(UPDATER, UPDATER_PATH, "Space")
                 .await
                 .inspect_err(|error| eprintln!("Measuring Luft's versions: {error}"))
                 .ok();
-            *measuring.0.lock() = Some(space);
+            *versions.versions.lock() = Some(space);
         });
-        versions
+        let packages = measures.clone();
+        luft_app::spawn(async move {
+            let size = ask::<Packages>(PACKAGES, PACKAGES_PATH, "List")
+                .await
+                .inspect_err(|error| eprintln!("Measuring the system packages: {error}"))
+                .map_or(0, |packages| packages.size);
+            *packages.packages.lock() = Some(size);
+        });
+        measures
     }
 
-    fn parts(&self) -> Vec<Part> {
+    fn versions(&self) -> Vec<Part> {
         let part = |kind, size| Part {
             kind,
             size,
@@ -104,7 +119,7 @@ impl Versions {
             path: Vec::new(),
             version: None,
         };
-        match &*self.0.lock() {
+        match &*self.versions.lock() {
             None => vec![Part {
                 measured: false,
                 ..part(PartKind::Luft, 0)
@@ -126,16 +141,17 @@ fn components(path: &[&str]) -> Vec<String> {
     path.iter().map(|part| (*part).to_owned()).collect()
 }
 
-/// The parts of Luft's drive, largest first, from a scan of its state folder and what the
-/// updater measured of Luft's versions. What's left of the state folder is the system's own.
-pub fn parts(state: &Arc<Node>, versions: &Versions) -> Vec<Part> {
+/// The parts of Luft's drive, largest first, from a scan of its state folder and what services
+/// measured. What's left of the state folder is the system's own.
+pub fn parts(state: &Arc<Node>, measures: &Measures) -> Vec<Part> {
     let files = state.find(&components(FILES));
     let apps: Vec<Arc<Node>> = APPS
         .iter()
         .filter_map(|path| state.find(&components(path)))
         .collect();
     let files_size = files.as_ref().map_or(0, |node| node.size());
-    let apps_size = apps.iter().map(|node| node.size()).sum();
+    let apps_size: u64 = apps.iter().map(|node| node.size()).sum();
+    let packages = *measures.packages.lock();
     let mut parts = vec![
         Part {
             kind: PartKind::Files,
@@ -146,8 +162,8 @@ pub fn parts(state: &Arc<Node>, versions: &Versions) -> Vec<Part> {
         },
         Part {
             kind: PartKind::Apps,
-            size: apps_size,
-            measured: apps.iter().all(|node| node.done()),
+            size: apps_size + packages.unwrap_or(0),
+            measured: packages.is_some() && apps.iter().all(|node| node.done()),
             path: Vec::new(),
             version: None,
         },
@@ -159,7 +175,7 @@ pub fn parts(state: &Arc<Node>, versions: &Versions) -> Vec<Part> {
             version: None,
         },
     ];
-    parts.extend(versions.parts());
+    parts.extend(measures.versions());
     parts.retain(|part| part.size > 0 || !part.measured);
     parts.sort_by_key(|part| std::cmp::Reverse(part.size));
     parts
@@ -183,7 +199,6 @@ mod tests {
         };
         fill("home/mara/trip.mov", 8 << 20);
         fill("lib/flatpak/app/notes", 2 << 20);
-        fill("lib/luft/system-packages/tool", 1 << 20);
         fill("log/journal", 5 << 20);
 
         let explorer = Explorer::default();
@@ -192,14 +207,17 @@ mod tests {
             .unwrap();
         let scan = explorer.current().unwrap();
         wait(&scan);
-        let versions = Versions(Mutex::new(Some(Some(Space {
-            version: Some("1.2-nightly.27".to_owned()),
-            running: 9 << 30,
-            downloaded: 0,
-            older: 3 << 30,
-        }))));
+        let measures = Measures {
+            versions: Mutex::new(Some(Some(Space {
+                version: Some("1.2-nightly.27".to_owned()),
+                running: 9 << 30,
+                downloaded: 0,
+                older: 3 << 30,
+            }))),
+            packages: Mutex::new(Some(1 << 20)),
+        };
 
-        let parts = parts(&scan.root, &versions);
+        let parts = parts(&scan.root, &measures);
         let size = |kind| {
             parts
                 .iter()
@@ -225,7 +243,7 @@ mod tests {
                 .filter(|part| part.kind != PartKind::Luft && part.kind != PartKind::OlderLuft)
                 .map(|part| part.size)
                 .sum::<u64>(),
-            scan.root.size()
+            scan.root.size() + (1 << 20)
         );
         assert!(parts.iter().all(|part| part.measured));
         assert_eq!(parts[0].version.as_deref(), Some("1.2-nightly.27"));

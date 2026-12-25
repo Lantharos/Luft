@@ -9,14 +9,16 @@ mod system;
 mod units;
 
 use std::fs;
+use std::path::Path;
 use std::process::Command;
 
 use anyhow::{Context, Result, bail};
 
+use crate::state::builds::{self, READY, folder, load, matching};
 use crate::state::footprint::Footprint;
 use crate::state::manifest::{Build, Declared};
 use crate::state::sources::Sources;
-use crate::state::{self, deployment, folder, image, load};
+use crate::state::{self, deployment, image};
 pub use defaults::withdraw;
 use luft_command::{all, run};
 use request::Request;
@@ -25,6 +27,10 @@ pub use system::linked;
 const REBUILD_UNIT: &str = "luft-system-packages-rebuild.service";
 const UNLOCK_UNIT: &str = "luft-system-packages-unlock.service";
 const RUNTIME: &str = "/run/luft/system-packages";
+
+/// Where builds are mounted, each in a folder named by its number. The folder stays until the
+/// restart, since programs may use a build long after it was replaced.
+pub const MOUNTS: &str = "/run/luft/system-packages/mounts";
 const PROBLEM: &str = "/run/luft/system-packages/problem";
 
 fn booted() -> Result<String> {
@@ -50,21 +56,26 @@ pub fn serve() -> Result<()> {
 /// Puts the build made for `digest` in place and makes the running system use it, or, when
 /// that fails, the one it had before.
 fn bring_in(digest: &str) -> Result<()> {
-    let old = merged();
+    let (old, mount) = (merged(), system::mounted());
     let build =
-        load(&folder(digest, ".new")).context("The new build of the system packages is missing")?;
+        load(&folder(digest, READY)).context("The new build of the system packages is missing")?;
     let mut footprint = state::footprint()?;
     let before = footprint.clone();
     footprint.note(&build.declared);
     state::save_footprint(&footprint)?;
-    state::swap_in(digest)?;
+    builds::exchange(digest)?;
     if let Err(error) = apply(digest, old.as_ref(), &build, &mut footprint) {
-        if let Err(restoring) = restore(digest, old.as_ref(), &build, &mut footprint, &before) {
+        let previous = Previous {
+            build: old.as_ref(),
+            mount: mount.as_deref(),
+            footprint: &before,
+        };
+        if let Err(restoring) = restore(digest, &previous, &build, &mut footprint) {
             eprintln!("Putting the system packages back: {restoring:#}");
         }
         return Err(error);
     }
-    state::remove_folder(&folder(digest, ".old"))
+    system::detach_others(system::mounted().as_deref())
 }
 
 /// Takes every system package away. Every step is tried, and what couldn't be taken away stays
@@ -73,7 +84,8 @@ fn take_away(old: Option<&Build>) -> Result<()> {
     let stopped = units::stop_leaving(old, None);
     let unlinked = system::link(None)
         .and_then(|()| system::refresh())
-        .and_then(|()| exports::export(old, None));
+        .and_then(|()| exports::export(old, None))
+        .and_then(|()| system::detach_others(None));
     let withdrawn = defaults::withdraw();
     let cleared = state::footprint().and_then(|mut footprint| {
         footprint.hand_over(&image::declared()?);
@@ -102,7 +114,7 @@ fn apply(
     footprint: &mut Footprint,
 ) -> Result<()> {
     units::stop_leaving(old, Some(build))?;
-    system::link(Some(&folder(digest, "")))?;
+    system::attach(&folder(digest, ""))?;
     system::refresh()?;
     system::settle(build, footprint)?;
     system::announce_devices(build)?;
@@ -121,94 +133,112 @@ fn apply(
     Ok(())
 }
 
+/// What the running system had before a build was put in place.
+struct Previous<'a> {
+    build: Option<&'a Build>,
+    mount: Option<&'a Path>,
+    footprint: &'a Footprint,
+}
+
 /// Undoes a build that couldn't be brought in: back to the one before, or to none, deleting
-/// only what this build made beyond what was noted `before` it. Every step is tried, so one
+/// only what this build made beyond what was noted before it. Every step is tried, so one
 /// that fails doesn't leave the rest in place.
 fn restore(
     digest: &str,
-    old: Option<&Build>,
+    previous: &Previous,
     build: &Build,
     footprint: &mut Footprint,
-    before: &Footprint,
 ) -> Result<()> {
+    let old = previous.build;
     let stopped = units::stop_leaving(Some(build), old);
-    let relinked = relink(digest, old)
+    let relinked = system::link(previous.mount)
         .and_then(|()| system::refresh())
-        .and_then(|()| exports::export(Some(build), old));
+        .and_then(|()| exports::export(Some(build), old))
+        .and_then(|()| system::detach_others(previous.mount));
+    let swapped = put_back(digest);
     let placed = old.map_or_else(defaults::withdraw, defaults::place);
+    let declared = previous.footprint.with(old.map(|old| &old.declared));
     let cleared = footprint
-        .clear(&before.with(old.map(|old| &old.declared)), folders::forget)
+        .clear(&declared, folders::forget)
         .and_then(|()| state::save_footprint(footprint));
     let settled = system::after_removal(Some(build), old);
     let started = old.map_or(Ok(()), |old| units::start_arriving(Some(build), old));
-    all([stopped, relinked, placed, cleared, settled, started])
+    all([
+        stopped, relinked, swapped, placed, cleared, settled, started,
+    ])
 }
 
-fn relink(digest: &str, old: Option<&Build>) -> Result<()> {
-    let (current, previous) = (folder(digest, ""), folder(digest, ".old"));
-    state::remove_folder(&current)?;
-    if old.is_none() {
-        return system::link(None);
+/// Puts the build that was in place before the last exchange back, if there was one, and
+/// retires the one that failed.
+fn put_back(digest: &str) -> Result<()> {
+    let mut failed = folder(digest, "");
+    if folder(digest, READY).exists() {
+        builds::exchange(digest)?;
+        failed = folder(digest, READY);
     }
-    fs::rename(&previous, &current)?;
-    system::link(Some(&current))
+    builds::retire(&failed)
 }
 
-/// At startup, before systemd-sysext merges: offers the build made for this version, or queues
-/// one to be made once the network is up.
-pub fn link() -> Result<()> {
+fn queue_rebuild() -> Result<()> {
+    run(Command::new("systemctl").args(["start", "--no-block", REBUILD_UNIT])).map(drop)
+}
+
+/// Mounts and links the build made for this version and the packages on the list, or queues
+/// one to be made once the network is up. A build that can't be mounted is made anew.
+fn offer() -> Result<()> {
     let requested = state::requested()?;
     if requested.is_empty() {
         return Ok(());
     }
-    match state::current_for(&booted()?, &requested, &Sources::current(None)) {
-        Some(folder) => system::link(Some(&folder)),
-        None => {
-            run(Command::new("systemctl").args(["start", "--no-block", REBUILD_UNIT])).map(drop)
-        }
+    match matching(&booted()?, &requested, &Sources::current(None))? {
+        Some(folder) => system::attach(&folder)
+            .or_else(|error| all([Err(error), builds::retire(&folder), queue_rebuild()])),
+        None => queue_rebuild(),
     }
 }
 
-/// At startup, after systemd-sysext merged and before tmpfiles: brings in users, groups,
-/// configuration and udev rules for what's merged.
-pub fn settle() -> Result<()> {
-    let Some(build) = merged() else {
-        return Ok(());
+fn settle_build(build: &Build) -> Result<()> {
+    let noted = state::footprint()?;
+    let mut footprint = noted.clone();
+    footprint.note(&build.declared);
+    let saved = if footprint == noted {
+        Ok(())
+    } else {
+        state::save_footprint(&footprint)
     };
     all([
-        settle_build(&build),
-        system::announce_devices(&build),
-        units::queue_enabled(&build),
-    ])
-}
-
-fn settle_build(build: &Build) -> Result<()> {
-    let mut footprint = state::footprint()?;
-    footprint.note(&build.declared);
-    state::save_footprint(&footprint)?;
-    all([
+        saved,
         system::settle(build, &footprint),
         exports::export(None, Some(build)),
     ])
 }
 
-/// At the first sign-in, when homes are encrypted on their own: merges the packages and every
-/// other system extension, and brings in what a session needs of the packages before it starts.
+/// At the first sign-in, when the encrypted volume opens: merges the packages and every other
+/// system extension, and brings in what a session needs of the packages before it starts.
 pub fn unlock() -> Result<()> {
     let _lock = state::Lock::take()?;
     prepare_session()
 }
 
+fn note_problem(error: &anyhow::Error) -> Result<()> {
+    fs::create_dir_all(RUNTIME)?;
+    fs::write(PROBLEM, error.to_string()).context("Noting what's wrong with the system packages")
+}
+
+/// Packages that can't be used never keep the other extensions from being merged.
 fn prepare_session() -> Result<()> {
-    let linked = link();
+    let offered = offer();
+    if let Err(error) = &offered {
+        note_problem(error)?;
+    }
     let build = merged();
     if let Err(error) = system::merge() {
-        if build.is_none() {
+        if system::mounted().is_none() {
             return Err(error);
         }
+        note_problem(&error)?;
         system::link(None)?;
-        fs::create_dir_all(RUNTIME)?;
-        fs::write(PROBLEM, error.to_string())?;
+        system::detach_others(None)?;
         system::merge()?;
         return Err(error);
     }
@@ -217,7 +247,7 @@ fn prepare_session() -> Result<()> {
     {
         eprintln!("Setting up the system packages: {error:#}");
     }
-    linked
+    offered
 }
 
 /// Why the packages couldn't be merged at sign-in, unless they were since.

@@ -1,9 +1,9 @@
 mod labels;
 mod made;
-mod tree;
+pub mod tree;
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fs::{self, Metadata};
 use std::io::Read;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
@@ -34,14 +34,34 @@ const ENABLING: [&str; 3] = [".wants", ".requires", ".upholds"];
 const SOURCES: [&str; 2] = ["/etc/yum.repos.d/", "/etc/pki/rpm-gpg/"];
 
 /// The folders of a build: `lower` is Luft's own system, `root` the same with the packages
-/// installed over it and `layers` only what installing them changed, the newest first.
+/// installed over it, `layers` only what installing them changed, the newest first, and `files`
+/// what the packages say about each of theirs.
 pub struct Layout<'a> {
     pub lower: &'a Path,
     pub root: &'a Path,
     pub layers: &'a [PathBuf],
+    pub files: HashMap<&'a Path, &'a File>,
+}
+
+/// The files of the packages by their paths.
+pub fn files(rpms: &[Rpm]) -> HashMap<&Path, &File> {
+    rpms.iter()
+        .flat_map(|rpm| &rpm.files)
+        .map(|file| (Path::new(&file.path), file))
+        .collect()
 }
 
 impl Layout<'_> {
+    /// The digest a package names for the file at `path`, when the file still has the size and
+    /// time the package gave it.
+    fn packaged(&self, path: &Path, metadata: &Metadata) -> Option<String> {
+        let file = self.files.get(path)?;
+        let as_packaged = file.size == metadata.len()
+            && file.modified == metadata.mtime()
+            && metadata.mtime_nsec() == 0;
+        as_packaged.then(|| file.digest.clone())?
+    }
+
     /// What installing the packages made or changed under `top`, as absolute paths that
     /// are still there and don't lead through a link that came later.
     pub fn changed(&self, top: &str) -> Result<BTreeSet<PathBuf>> {
@@ -270,4 +290,39 @@ fn harvest_links(tree: &mut Tree, layout: &Layout) -> Result<Vec<String>> {
     enabled.sort();
     enabled.dedup();
     Ok(enabled)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::build::resolve::rpm::sample;
+
+    #[test]
+    fn a_file_changed_since_it_was_installed_has_no_known_digest() {
+        let scratch = tempfile::tempdir().unwrap();
+        let file = scratch.path().join("a");
+        fs::write(&file, "packaged").unwrap();
+        let at = |seconds| std::time::UNIX_EPOCH + std::time::Duration::from_secs(seconds);
+        let opened = fs::File::options().write(true).open(&file).unwrap();
+        opened.set_modified(at(1789603200)).unwrap();
+        let mut rpm = sample("a", &["/usr/bin/a"]);
+        let file_of = rpm.files.remove(0);
+        rpm.files.push(File {
+            size: 8,
+            modified: 1789603200,
+            digest: Some("d".repeat(64)),
+            ..file_of
+        });
+        let rpms = [rpm];
+        let layout = Layout {
+            lower: Path::new("/nothing"),
+            root: scratch.path(),
+            layers: &[],
+            files: files(&rpms),
+        };
+        let known = || layout.packaged(Path::new("/usr/bin/a"), &file.metadata().unwrap());
+        assert_eq!(known(), Some("d".repeat(64)));
+        fs::write(&file, "scripted").unwrap();
+        assert_eq!(known(), None);
+    }
 }

@@ -31,11 +31,29 @@ impl Time {
     }
 }
 
+/// A file in one of the build root's layers, with the digest of its content as its package
+/// names it, unless a scriptlet may have changed it since.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Source {
+    pub file: PathBuf,
+    pub size: u64,
+    pub digest: Option<String>,
+}
+
 /// What a file holds: a file in one of the build root's layers, or text the build makes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Content {
-    Layer(PathBuf),
+    Layer(Source),
     Text(String),
+}
+
+impl Content {
+    pub fn size(&self) -> u64 {
+        match self {
+            Self::Layer(source) => source.size,
+            Self::Text(text) => text.len() as u64,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -122,7 +140,11 @@ impl<'a> Tree<'a> {
         } else if metadata.is_symlink() {
             Kind::Link(fs::read_link(&at)?)
         } else if metadata.is_file() {
-            Kind::File(Content::Layer(self.layer(path)?))
+            Kind::File(Content::Layer(Source {
+                file: self.layer(path)?,
+                size: metadata.len(),
+                digest: self.layout.packaged(path, metadata),
+            }))
         } else {
             bail!("It's neither a file, a folder nor a link");
         };
@@ -209,6 +231,17 @@ impl<'a> Tree<'a> {
             .map(|(path, entry)| (path.as_path(), entry))
     }
 
+    /// The size of all the files together.
+    pub fn size(&self) -> u64 {
+        self.entries
+            .values()
+            .filter_map(|entry| match &entry.kind {
+                Kind::File(content) => Some(content.size()),
+                _ => None,
+            })
+            .sum()
+    }
+
     /// Where the tree's links lead, to be changed.
     pub fn links(&mut self) -> impl Iterator<Item = &mut PathBuf> {
         self.entries
@@ -250,7 +283,9 @@ impl<'a> Tree<'a> {
         for _ in 0..FOLLOWED {
             path = match &self.entries.get(&path)?.kind {
                 Kind::File(Content::Text(text)) => return Some(text.clone()),
-                Kind::File(Content::Layer(file)) => return fs::read_to_string(file).ok(),
+                Kind::File(Content::Layer(source)) => {
+                    return fs::read_to_string(&source.file).ok();
+                }
                 Kind::Link(target) => joined(path.parent()?, target),
                 Kind::Folder => return None,
             };
@@ -261,6 +296,7 @@ impl<'a> Tree<'a> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
     use std::os::unix::fs::{PermissionsExt, symlink};
 
     use rustix::fs::{XattrFlags, lsetxattr};
@@ -297,6 +333,7 @@ mod tests {
             lower: Path::new("/nothing"),
             root: &root,
             layers: &layers,
+            files: HashMap::new(),
         };
         let mut tree = Tree::of(&layout).unwrap();
         for (from, at) in [
@@ -308,11 +345,15 @@ mod tests {
             tree.add(Path::new(from), Path::new(at)).unwrap();
         }
         let found = |path: &str| &tree.entries[Path::new(path)];
+        let source = |file: PathBuf, size| {
+            Kind::File(Content::Layer(Source {
+                file,
+                size,
+                digest: None,
+            }))
+        };
         let program = found("/usr/bin/a");
-        assert_eq!(
-            program.kind,
-            Kind::File(Content::Layer(layers[0].join("usr/bin/a")))
-        );
+        assert_eq!(program.kind, source(layers[0].join("usr/bin/a"), 5));
         assert_eq!(program.mode, 0o104711);
         assert_eq!(
             program.attributes,
@@ -320,7 +361,7 @@ mod tests {
         );
         assert_eq!(
             found("/usr/share/factory/etc/odd/b").kind,
-            Kind::File(Content::Layer(layers[1].join("etc/odd/b")))
+            source(layers[1].join("etc/odd/b"), 14)
         );
         assert_eq!(found("/usr/share/factory/etc/odd").mode, 0o040750);
         assert_eq!(found("/usr/share/factory").mode, PLAIN_FOLDER);

@@ -1,12 +1,11 @@
 mod accounts;
 pub mod declared;
-mod image;
 mod install;
 mod plain;
 mod resolve;
 pub mod root;
 pub mod selinux;
-mod stage;
+pub mod stage;
 mod units;
 
 use std::collections::{BTreeSet, HashSet};
@@ -21,6 +20,8 @@ use crate::state::manifest::{Build, Package};
 use crate::state::requested::Requested;
 use crate::state::sources::Sources;
 use crate::state::{self, NAME};
+use crate::store::objects::{self, Copy};
+use crate::store::{self, image, space};
 use resolve::checks::{self, Place};
 pub use resolve::download::provider;
 use resolve::rpm::Rpm;
@@ -68,6 +69,7 @@ fn release(tree: &mut Tree, os: &OsRelease) -> Result<()> {
 /// Downloads what building `requested` for `digest` will, over the kept root when the build
 /// could go on from it, so the build that follows finds every package in dnf's cache.
 pub fn prepare(digest: &str, requested: &Requested, sources: &Sources) -> Result<()> {
+    space::check(0)?;
     let kept = kept::usable(digest, requested, sources);
     let mut work = Workspace::new()?;
     let folders = work.mount(
@@ -138,11 +140,13 @@ impl Gate {
     }
 }
 
-/// A build of the system packages in `requested` for the deployment `digest` into `image`.
+/// A build of the system packages in `requested` for the deployment `digest`, with its image
+/// at `image` and what's in its files in the store.
 /// Nothing is built when the newest packages are the versions `newer_than` already has. The
 /// packages in `needed` fail the build when they can't be in it; anything else that can't
 /// is left out. With `keep`, for the running system, the build root is kept, and a change
-/// that only adds packages installs them over the one kept before.
+/// that only adds packages installs them over the one kept before. With `check`, after the
+/// drive was damaged, everything is installed anew and every object the build needs is read.
 pub struct Plan<'a> {
     pub digest: &'a str,
     pub requested: &'a Requested,
@@ -152,14 +156,22 @@ pub struct Plan<'a> {
     pub gate: Option<&'a Gate>,
     pub needed: &'a [String],
     pub keep: bool,
+    pub check: bool,
+}
+
+/// A finished build, and the files of its kept root that take up space a second time.
+pub struct Built {
+    pub build: Build,
+    pub copies: Vec<Copy>,
 }
 
 /// Builds the plan from Fedora's repositories for the deployment's version and the sources,
 /// against the packages it has, leaving out what can't be built and trying again.
-pub fn build(plan: &Plan, step: &dyn Fn(Step)) -> Result<Option<Build>> {
+pub fn build(plan: &Plan, step: &dyn Fn(Step)) -> Result<Option<Built>> {
+    space::check(0)?;
     let mut choices = Choices::needing(plan.needed);
     let mut escalated = false;
-    let mut kept = (plan.keep && plan.newer_than.is_none())
+    let mut kept = (plan.keep && !plan.check && plan.newer_than.is_none())
         .then(|| kept::usable(plan.digest, plan.requested, plan.sources))
         .flatten();
     loop {
@@ -184,7 +196,7 @@ fn attempt(
     choices: &mut Choices,
     escalated: &mut bool,
     step: &dyn Fn(Step),
-) -> Result<Option<Build>> {
+) -> Result<Option<Built>> {
     let requested = plan.requested;
     let kept_layers = kept.map_or(&[][..], |kept| &kept.layers[..]);
     let mut work = Workspace::new()?;
@@ -192,7 +204,6 @@ fn attempt(
         tree: system,
         upper,
         root,
-        stage,
         store,
     } = work.mount(plan.digest, kept_layers, plan.sources)?;
     let rpms_folder = store.join("packages");
@@ -242,6 +253,11 @@ fn attempt(
         .iter()
         .filter(|rpm| !there.contains(&(rpm.name.as_str(), rpm.arch.as_str())))
         .collect();
+    space::check(adding.iter().map(|rpm| rpm.size).sum()).inspect_err(|_| {
+        if let Err(error) = tidy() {
+            eprintln!("Making room again: {error:#}");
+        }
+    })?;
     install::install(&root, &os.version_id, &rpms_folder, &adding)?;
     Links::of(&root)?.locate(&mut rpms)?;
     if let Some(refused) = checks::check(&rpms, &base).into_iter().next() {
@@ -257,6 +273,7 @@ fn attempt(
         lower: &system,
         root: &root,
         layers: &layers,
+        files: stage::files(&rpms),
     };
     let mut tree = Tree::of(&layout)?;
     let enabled = stage::enable(&mut tree, &layout, &rpms, requested)?;
@@ -321,13 +338,30 @@ fn attempt(
         placed,
         declared,
         privileges,
+        size: tree.size(),
     };
-    image::image(&tree, &root, &stage, plan.image)?;
+    let labels = stage::labels(&tree, &root.join(selinux::FILE_CONTEXTS))?;
+    let stored = objects::store(&tree, plan.check)?;
+    let description = image::describe(&tree, &labels, &stored.digests)?;
     if plan.keep {
         work.unmount()?;
-        kept::keep(plan.digest, &upper, kept, &build, &accounts, plan.sources)?;
+    } else {
+        drop(work);
     }
-    Ok(Some(build))
+    store::flush()?;
+    image::make(&description, plan.image)?;
+    let mut copies = Vec::new();
+    if plan.keep
+        && let Some(into) = kept::keep(plan.digest, &upper, kept, &build, &accounts, plan.sources)?
+    {
+        copies.extend(
+            stored
+                .copies
+                .into_iter()
+                .filter_map(|copy| copy.moved(&upper, &into)),
+        );
+    }
+    Ok(Some(Built { build, copies }))
 }
 
 fn separate_mounts() -> io::Result<()> {

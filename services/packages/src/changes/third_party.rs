@@ -23,10 +23,11 @@ pub fn install_file(package: File, report: Report) -> Result<Afterwards> {
         None,
         &report,
     ) {
-        Ok(requested) => Ok(Afterwards {
+        Ok((requested, copies)) => Ok(Afterwards {
             _lock: lock,
             requested,
             sources,
+            copies,
         }),
         Err(error) => {
             sources::discard(std::slice::from_ref(&name))?;
@@ -62,7 +63,7 @@ pub fn remove_repository(file: &str, report: Report) -> Result<Afterwards> {
     let packages = merged().map(|build| build.packages).unwrap_or_default();
     let current = state::requested()?;
     let sources = Sources::current(Some(file));
-    let requested = if packages.iter().any(|package| from_it(&package)) {
+    let (requested, copies) = if packages.iter().any(|package| from_it(&package)) {
         let leaving: Vec<String> = packages
             .iter()
             .filter(from_it)
@@ -71,12 +72,13 @@ pub fn remove_repository(file: &str, report: Report) -> Result<Afterwards> {
             .collect();
         change_locked(&current, &[], &leaving, &sources, None, &report)?
     } else {
-        current
+        (current, Vec::new())
     };
     repositories::forget(file)?;
     Ok(Afterwards {
         _lock: lock,
         requested,
         sources,
+        copies,
     })
 }

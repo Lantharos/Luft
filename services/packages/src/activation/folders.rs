@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{Context, Result, ensure};
-use luft_storage::{MACHINE, encrypted_homes};
+use luft_storage::MACHINE;
 use rustix::mount::mount_bind;
 
 use super::{defaults, mounts};
@@ -174,12 +174,8 @@ fn attach(path: &Path, build: &Build) -> Result<()> {
     mount_bind(&source, path).with_context(|| format!("Mounting {}", path.display()))
 }
 
-/// Keeps what the packages store in /var on the encrypted volume, when homes are encrypted on
-/// their own.
+/// Keeps what the packages store in /var on the encrypted volume.
 pub fn keep_private(build: &Build, footprint: &Footprint) -> Result<()> {
-    if !encrypted_homes() {
-        return Ok(());
-    }
     let mounted: BTreeSet<PathBuf> = mounts::all()?
         .into_iter()
         .map(|mount| mount.target)
@@ -220,7 +216,7 @@ pub fn keep_private(build: &Build, footprint: &Footprint) -> Result<()> {
 
 /// Deletes what's stored on the encrypted volume for a path of a package that leaves.
 pub fn forget(path: &str) -> Result<()> {
-    if !encrypted_homes() || !stored(path) {
+    if !stored(path) {
         return Ok(());
     }
     for path in [Some(PathBuf::from(path)), dynamic(path)]

@@ -5,6 +5,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
+use luft_storage::reserve;
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::{statvfs, syncfs};
 use rustix::ioctl::{Updater, ioctl, opcode};
@@ -15,7 +16,6 @@ use crate::disk::layout::parts::btrfs;
 use crate::system::host::blocks;
 
 const MIB: u64 = 1 << 20;
-const RESERVE: u64 = 4096 * MIB;
 const LEAST: u64 = 512 * MIB;
 const NOTICEABLE: u64 = 256 * MIB;
 const FILLED_EACH_SECOND: u64 = 256 * MIB;
@@ -40,7 +40,7 @@ impl Space {
 /// The machine volume without what the system keeps for itself.
 fn shared() -> Result<Space> {
     let machine = Space::at(Path::new(STATE))?;
-    let reserve = RESERVE.min(machine.size / 16);
+    let reserve = reserve(machine.size);
     Ok(Space {
         size: machine.size - reserve,
         free: machine.free.saturating_sub(reserve),

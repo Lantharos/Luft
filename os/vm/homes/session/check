@@ -160,7 +160,7 @@ JSON
     mkdir -p /run/packages/state/os/default/var/lib/login-probe
     echo kept >/run/packages/state/os/default/var/lib/login-probe/key
     setfiles -F -r /run/extension /etc/selinux/targeted/contexts/files/file_contexts /run/extension
-    mkfs.erofs "$build/luft-system-packages.raw" /run/extension
+    mkcomposefs --digest-store="$state/objects" /run/extension "$build/image"
     extend /run/packages/state/os/default/var/lib/extensions own
     umount /run/packages
     cryptsetup close packages
@@ -270,6 +270,17 @@ if compgen -G '/etc/*/login-probe*' || findmnt -S luft-system-packages; then exi
 ls "${scripts[@]}" >/dev/null
 mountpoint /etc/NetworkManager/system-connections
 echo "Packages kept their configuration and state"
+if [[ $altered == 1 ]]; then
+    state=/var/lib/luft/system-packages
+    systemctl stop luft-system-packages-unlock.service
+    rm /run/extensions/luft-system-packages
+    head -c 100000 /dev/urandom >"$state/broken"
+    mv "$state/broken" "$state/builds/login-vm/image"
+    if systemctl start luft-system-packages-unlock.service; then exit 1; fi
+    [[ ! -e /opt/login-probe && ! -e $state/builds/login-vm ]]
+    grep -qx own /usr/lib/login-extension
+    echo "A broken build only left the packages out"
+fi
 [[ $(stat -c %u /var/home/owner) == 1000 ]]
 matchpathcon -V /var/home/owner /var/lib/luft/system-packages /var/cache/luft/system-packages
 if [[ $altered == 1 ]]; then

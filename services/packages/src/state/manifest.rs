@@ -60,6 +60,8 @@ pub struct Build {
     pub selinux_modules: Vec<String>,
     /// What in the build changes what the system does as root or who may do what.
     pub privileges: BTreeSet<String>,
+    /// The size of all its files together.
+    pub size: u64,
 }
 
 impl Build {

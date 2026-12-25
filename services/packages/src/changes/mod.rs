@@ -2,21 +2,25 @@ mod third_party;
 
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::{Context, Result, bail};
+use luft_command::all;
 use serde_json::json;
 
 use crate::activation::request::{self, Request};
 use crate::activation::{self, linked};
-use crate::build::{self, CACHE, Gate, Plan};
+use crate::build::{self, Built, CACHE, Gate, Plan};
 use crate::repositories;
+use crate::state::builds::{self, IMAGE, READY, UNFINISHED, folder, load, matching};
 use crate::state::deployment;
 use crate::state::manifest::Build;
 use crate::state::requested::{self, Requested};
 use crate::state::sources::{self, Sources};
-use crate::state::{self, IMAGE, Lock, STATE, builds, current_for, folder, load, remove_folder};
+use crate::state::{self, Lock, STATE, remove_folder};
+use crate::store::objects::{self, Copy};
+use crate::store::{self, cleanup, damage};
 
 pub use third_party::{add_repository, describe_repository, install_file, remove_repository};
 
@@ -74,8 +78,8 @@ impl Asked {
     }
 }
 
-/// Builds the packages for `digest` into its `.new` folder and says whether it did: with
-/// `newer_than`, a build that would have the same versions isn't made again.
+/// Builds the packages for `digest` into its `.ready` folder and returns the files of the kept
+/// root that are stored too, or nothing when the build would have the versions `newer_than` has.
 fn build_into(
     digest: &str,
     requested: &Requested,
@@ -83,71 +87,89 @@ fn build_into(
     newer_than: Option<Build>,
     asked: Asked,
     report: &Report,
-) -> Result<bool> {
+) -> Result<Option<Vec<Copy>>> {
+    builds::retire(&folder(digest, READY))?;
+    cleanup::run()?;
+    let check = damage::found()?;
     let keep = deployment::booted().as_deref() == Some(digest);
-    let partial = folder(digest, ".new");
-    remove_folder(&partial)?;
-    fs::create_dir_all(&partial)?;
-    let (digest, wanted, sources, report, image) = (
-        digest.to_owned(),
+    let partial = folder(digest, UNFINISHED);
+    builds::make_private(&partial)?;
+    let (wanted, sources, report, image) = (
         requested.clone(),
         sources.clone(),
         report.clone(),
         partial.join(IMAGE),
     );
+    let building = digest.to_owned();
     let built = build::isolated(move || {
         let plan = Plan {
-            digest: &digest,
+            digest: &building,
             requested: &wanted,
             sources: &sources,
             image: &image,
-            newer_than: newer_than.as_ref(),
+            newer_than: newer_than.as_ref().filter(|_| !check),
             gate: asked.gate.as_ref(),
             needed: &asked.needed,
             keep,
+            check,
         };
         build::build(&plan, &*report)
     });
-    match built {
-        Ok(Some(build)) => state::save(&build, &partial).map(|()| true),
-        Ok(None) => remove_folder(&partial).map(|()| false),
-        Err(error) => {
-            let _ = remove_folder(&partial);
-            Err(error)
-        }
+    let finished = built.and_then(|built| match built {
+        Some(Built { build, copies }) => builds::finish(digest, &build).map(|()| Some(copies)),
+        None => Ok(None),
+    });
+    remove_folder(&partial)?;
+    if matches!(finished, Ok(Some(_))) {
+        store::settled()?;
     }
+    finished
 }
 
-fn prune() -> Result<()> {
+/// Retires the builds of versions that can't start on the computer any more.
+fn retire_gone() -> Result<()> {
     build::root::kept::prune(deployment::booted().as_deref())?;
-    let kept = deployment::all()?;
-    let Ok(entries) = fs::read_dir(builds()) else {
-        return Ok(());
-    };
-    for entry in entries.flatten() {
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if !kept.contains(&name) {
-            remove_folder(&entry.path())?;
+    let versions = deployment::all()?;
+    for build in builds::listed(&builds::builds())? {
+        let starts = build.file_name().is_some_and(|name| {
+            let name = name.to_string_lossy();
+            versions
+                .iter()
+                .any(|digest| name.strip_suffix(READY).unwrap_or(&name) == digest)
+        });
+        if !starts {
+            builds::retire(&build)?;
         }
     }
     Ok(())
 }
 
+/// Frees what nothing uses any more.
+fn prune() -> Result<()> {
+    all([retire_gone(), cleanup::run()])
+}
+
 /// Leaves nothing of the system packages behind once there are none, but the software sources
-/// that were added.
+/// that were added, and what may be in use until the restart.
 fn forget() -> Result<()> {
+    state::save_requested(&Requested::new())?;
+    for build in builds::listed(&builds::builds())? {
+        builds::retire(&build)?;
+    }
     let kept = [
         PathBuf::from(repositories::FOLDER),
         PathBuf::from(repositories::KEYS),
         state::lock(),
+        builds::builds(),
+        builds::retired(),
+        store::objects(),
     ];
     for folder in [CACHE, STATE] {
-        for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
-            let path = entry.path();
+        for path in builds::listed(Path::new(folder))? {
             if kept.contains(&path) {
                 continue;
             }
-            let removed = if entry.file_type()?.is_dir() {
+            let removed = if path.symlink_metadata()?.is_dir() {
                 fs::remove_dir_all(&path)
             } else {
                 fs::remove_file(&path)
@@ -155,7 +177,7 @@ fn forget() -> Result<()> {
             removed.with_context(|| format!("Removing {}", path.display()))?;
         }
     }
-    Ok(())
+    cleanup::run()
 }
 
 pub fn merged() -> Option<Build> {
@@ -163,14 +185,14 @@ pub fn merged() -> Option<Build> {
 }
 
 /// Builds the packages in `requested` for the running version and has the running system use
-/// them, or takes them all away when there are none.
+/// them, or takes them all away when there are none. Returns what [`build_into`] does.
 fn activate(
     digest: &str,
     requested: &Requested,
     sources: &Sources,
     asked: Asked,
     report: &Report,
-) -> Result<()> {
+) -> Result<Vec<Copy>> {
     if requested.is_empty() {
         if let Some(gate) = &asked.gate
             && gate.current.as_ref().is_some_and(|build| {
@@ -180,11 +202,18 @@ fn activate(
             (gate.escalate)()?;
         }
         request::send(Request::TakeAway)?;
-        return forget();
+        return forget().map(|()| Vec::new());
     }
-    build_into(digest, requested, sources, None, asked, report)?;
+    let copies = build_into(digest, requested, sources, None, asked, report)?;
     report(Step::Starting);
-    request::send(Request::BringIn)
+    request::send(Request::BringIn)?;
+    Ok(copies.unwrap_or_default())
+}
+
+/// Puts the build just made for a version that isn't running in place for its next start.
+fn swap_in(digest: &str) -> Result<()> {
+    builds::exchange(digest)?;
+    builds::retire(&folder(digest, READY))
 }
 
 fn prepare_others(requested: &Requested, sources: &Sources) {
@@ -194,12 +223,17 @@ fn prepare_others(requested: &Requested, sources: &Sources) {
         .iter()
         .filter(|other| Some(*other) != booted.as_ref())
     {
-        if requested.is_empty() || current_for(other, requested, sources).is_some() {
+        if requested.is_empty() {
             continue;
         }
-        if let Err(error) = build_into(other, requested, sources, None, Asked::nothing(), &quiet())
-            .and_then(|_| state::swap_in(other))
-        {
+        let prepared = matching(other, requested, sources).and_then(|there| {
+            if there.is_some() {
+                return Ok(());
+            }
+            build_into(other, requested, sources, None, Asked::nothing(), &quiet())?;
+            swap_in(other)
+        });
+        if let Err(error) = prepared {
             eprintln!("Preparing the system packages for {other}: {error:#}");
         }
     }
@@ -209,16 +243,20 @@ fn booted() -> Result<String> {
     deployment::booted().context("System packages need a sealed Luft system.")
 }
 
-/// What's left of a change once the running system has it: the builds for the other versions
-/// on the computer, made after the caller has its answer.
+/// What's left of a change once the running system has it, done after the caller has its answer:
+/// the builds for the other versions on the computer, and giving back space.
 pub struct Afterwards {
     _lock: Lock,
     requested: Requested,
     sources: Sources,
+    copies: Vec<Copy>,
 }
 
 impl Afterwards {
     pub fn finish(self) -> Result<()> {
+        if let Err(error) = objects::share(&self.copies) {
+            eprintln!("Sharing the build root's files: {error:#}");
+        }
         prepare_others(&self.requested, &self.sources);
         prune()
     }
@@ -260,7 +298,8 @@ pub fn set_service(unit: &str, on: bool) -> Result<()> {
 
 /// Adds and removes system packages with the sources in `sources`, and makes the running
 /// system use the new set. With `escalate`, a change that isn't plain asks for an
-/// administrator before anything is merged.
+/// administrator before anything is merged. The build before is only retired once the new list
+/// is saved, so a sign-in after a power cut always finds the one that belongs to the list.
 fn change_locked(
     current: &Requested,
     add: &[String],
@@ -268,7 +307,9 @@ fn change_locked(
     sources: &Sources,
     escalate: Option<Escalate>,
     report: &Report,
-) -> Result<Requested> {
+) -> Result<(Requested, Vec<Copy>)> {
+    let digest = booted()?;
+    matching(&digest, current, sources)?;
     let before = merged();
     let asked = Asked {
         gate: escalate.map(|escalate| Gate {
@@ -278,15 +319,16 @@ fn change_locked(
         needed: add.to_vec(),
     };
     let changed = requested::changed(current, add, remove).and_then(|next| {
-        activate(&booted()?, &next, sources, asked, report)?;
+        let copies = activate(&digest, &next, sources, asked, report)?;
         state::save_requested(&next)?;
-        Ok(next)
+        Ok((next, copies))
     });
     match changed {
-        Ok(next) => {
+        Ok(changed) => {
+            builds::retire(&folder(&digest, READY))?;
             sources::discard(remove)?;
             forget_services(before, remove)?;
-            Ok(next)
+            Ok(changed)
         }
         Err(error) => {
             if current.is_empty() {
@@ -307,7 +349,7 @@ pub fn change(
 ) -> Result<Afterwards> {
     let lock = Lock::take()?;
     let sources = Sources::current(None);
-    let requested = change_locked(
+    let (requested, copies) = change_locked(
         &state::requested()?,
         add,
         remove,
@@ -319,6 +361,7 @@ pub fn change(
         _lock: lock,
         requested,
         sources,
+        copies,
     })
 }
 
@@ -328,36 +371,47 @@ pub fn rebuild() -> Result<()> {
     if state::requested()?.is_empty() {
         return Ok(());
     }
-    let _lock = Lock::take()?;
+    let lock = Lock::take()?;
     let requested = state::requested()?;
     let sources = Sources::current(None);
-    if current_for(&booted()?, &requested, &sources).is_none() {
-        activate(&booted()?, &requested, &sources, Asked::nothing(), &quiet())?;
+    let digest = booted()?;
+    let mut copies = Vec::new();
+    if matching(&digest, &requested, &sources)?.is_none() {
+        copies = activate(&digest, &requested, &sources, Asked::nothing(), &quiet())?;
+        builds::retire(&folder(&digest, READY))?;
     }
-    prepare_others(&requested, &sources);
-    prune()
+    Afterwards {
+        _lock: lock,
+        requested,
+        sources,
+        copies,
+    }
+    .finish()
 }
 
-/// Builds the packages for `digest` again when newer versions of them are out, and puts the
-/// build in place: into the running system for the running version, with the build before
-/// put back when that fails, and for its next start for any other.
+/// Builds the packages for `digest` again when newer versions of them are out, or when the
+/// drive damaged some of them, and puts the build in place: into the running system for the
+/// running version, with the build before put back when that fails, and for its next start for
+/// any other.
 fn refresh(digest: &str, requested: &Requested, sources: &Sources, running: bool) -> Result<()> {
-    let current = current_for(digest, requested, sources).and_then(|folder| load(&folder));
-    if !build_into(
+    let current = matching(digest, requested, sources)?.and_then(|folder| load(&folder));
+    let Some(copies) = build_into(
         digest,
         requested,
         sources,
         current,
         Asked::nothing(),
         &quiet(),
-    )? {
+    )?
+    else {
         return Ok(());
+    };
+    if !running {
+        return swap_in(digest);
     }
-    if running {
-        request::send(Request::BringIn)
-    } else {
-        state::swap_in(digest)
-    }
+    request::send(Request::BringIn)?;
+    builds::retire(&folder(digest, READY))?;
+    objects::share(&copies)
 }
 
 /// Brings the system packages up to their newest versions for every version on the computer,
@@ -370,11 +424,17 @@ pub fn update() -> Result<()> {
     let requested = state::requested()?;
     let sources = Sources::current(None);
     let booted = booted()?;
+    let damaged = damage::found()?;
     let updated = refresh(&booted, &requested, &sources, true);
+    let mut whole = updated.is_ok();
     for other in deployment::all()?.iter().filter(|other| **other != booted) {
         if let Err(error) = refresh(other, &requested, &sources, false) {
             eprintln!("Updating the system packages for {other}: {error:#}");
+            whole = false;
         }
+    }
+    if damaged && whole {
+        damage::note()?;
     }
     prune()?;
     updated
@@ -399,6 +459,15 @@ pub fn refresh_metadata() -> Result<()> {
     }
     match Lock::try_take()? {
         Some(_lock) => build::refresh_metadata(),
+        None => Ok(()),
+    }
+}
+
+/// Frees what no build needs any more, unless the packages are being changed, which does it
+/// anyway.
+pub fn clean() -> Result<()> {
+    match Lock::try_take()? {
+        Some(_lock) => cleanup::run(),
         None => Ok(()),
     }
 }
@@ -437,6 +506,7 @@ pub fn list() -> Result<String> {
         "services": merged.as_ref().map(|build| &build.enabled[..]).unwrap_or_default(),
         "servicesOff": state::services_off()?,
         "leftOut": left_out,
+        "size": merged.as_ref().map_or(0, |build| build.size),
         "pending": merged.map(|build| build.requested).unwrap_or_default() != requested,
         "repositories": repositories::list(),
     })

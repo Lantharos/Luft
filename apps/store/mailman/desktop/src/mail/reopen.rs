@@ -159,4 +159,11 @@ mod tests {
             "{quote}"
         );
     }
+    #[test]
+    fn a_draft_from_another_app_keeps_all_of_its_text() {
+        let raw = b"Content-Type: text/html\r\n\r\n<div>On Monday Theo wrote:</div><blockquote>Come over</blockquote>\r\n";
+        let reopened = reopen(raw, 1, Path::new("/nonexistent")).unwrap();
+        assert!(reopened.html.contains("Theo") && reopened.html.contains("Come over"));
+        assert!(reopened.quote.is_empty());
+    }
 }

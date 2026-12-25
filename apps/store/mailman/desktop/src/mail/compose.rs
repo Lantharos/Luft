@@ -77,8 +77,8 @@ pub struct Sender {
 pub fn split_quote(html: &str) -> (&str, &str) {
     let html = html.trim();
     let (written, quoted) = html
-        .rsplit_once("</div>")
-        .and_then(|(html, _)| html.strip_prefix(WRITTEN))
+        .strip_prefix(WRITTEN)
+        .and_then(|html| html.strip_suffix("</div>"))
         .map_or((html, ""), |html| {
             html.split_once(QUOTED).unwrap_or((html, ""))
         });

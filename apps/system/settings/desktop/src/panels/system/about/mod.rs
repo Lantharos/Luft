@@ -7,7 +7,7 @@ use std::ffi::CString;
 use std::fs;
 
 use gio::prelude::*;
-use luft_app::dbus::{self, failed};
+use luft_app::dbus::{self, failed, power};
 use luft_app::launch::{self, Token};
 use luft_app::{Commands, Empty, Events};
 use luft_i18n::t;
@@ -275,6 +275,6 @@ pub fn register(window: SabineWindow, _events: &Events) -> SabineWindow {
         .command("about_problems", |Empty {}| problems::problems())
         .command_async("about_report_problem", report::report)
         .command_async("about_firmware_restart", |Empty {}| {
-            problems::restart_to_firmware()
+            power::restart_to_firmware()
         })
 }

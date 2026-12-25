@@ -82,23 +82,3 @@ pub fn problems() -> Result<Vec<Problem>, String> {
     problems.sort_by_key(|problem| std::cmp::Reverse(problem.time));
     Ok(problems)
 }
-
-pub async fn restart_to_firmware() -> Result<(), String> {
-    let login = Proxy::new(
-        dbus::system().await?,
-        "org.freedesktop.login1",
-        "/org/freedesktop/login1",
-        "org.freedesktop.login1.Manager",
-    )
-    .await
-    .map_err(failed)?;
-    login
-        .call_method("SetRebootToFirmwareSetup", &(true,))
-        .await
-        .map_err(failed)?;
-    login
-        .call_method("Reboot", &(true,))
-        .await
-        .map(|_| ())
-        .map_err(failed)
-}

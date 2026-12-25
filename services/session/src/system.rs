@@ -30,6 +30,7 @@ trait Login {
     fn power_off(&self, interactive: bool) -> zbus::Result<()>;
     fn reboot(&self, interactive: bool) -> zbus::Result<()>;
     fn suspend(&self, interactive: bool) -> zbus::Result<()>;
+    fn set_reboot_to_firmware_setup(&self, enable: bool) -> zbus::Result<()>;
 }
 
 #[introspect]
@@ -66,6 +67,12 @@ pub async fn perform(system: &Connection, action: Power) -> zbus::Result<()> {
         Power::Reboot => login.reboot(true).await,
         Power::Suspend => login.suspend(true).await,
     }
+}
+
+pub async fn reboot_to_firmware(system: &Connection) -> zbus::Result<()> {
+    let login = LoginProxy::new(system).await?;
+    login.set_reboot_to_firmware_setup(true).await?;
+    login.reboot(true).await
 }
 
 pub async fn stop_session(session: &Connection) -> zbus::Result<()> {

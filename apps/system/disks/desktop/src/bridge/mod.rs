@@ -218,7 +218,7 @@ fn register_systems(window: SabineWindow, state: &State) -> SabineWindow {
         .command_async("disks_cancel_system_resize", |Empty {}| {
             systems::luft::cancel_resize()
         })
-        .command_async("disks_restart", |Empty {}| luft::restart())
+        .command_async("disks_restart", |Empty {}| luft_app::dbus::power::restart())
         .command_async("disks_move_options", |Empty {}| moving::options())
         .command_async("disks_move_luft", |MoveLuft { choice }| {
             moving::apply(choice)

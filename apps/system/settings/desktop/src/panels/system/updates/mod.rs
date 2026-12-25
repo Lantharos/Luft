@@ -132,21 +132,6 @@ async fn firmware_updates(Empty {}: Empty) -> Result<Vec<Firmware>, String> {
     firmware::updates().await
 }
 
-async fn restart(Empty {}: Empty) -> Result<(), String> {
-    dbus::session()
-        .await?
-        .call_method(
-            Some("org.gnome.SessionManager"),
-            "/org/gnome/SessionManager",
-            Some("org.gnome.SessionManager"),
-            "Reboot",
-            &(),
-        )
-        .await
-        .map(|_| ())
-        .map_err(failed)
-}
-
 async fn policy(Empty {}: Empty) -> Result<UpdatePolicy, String> {
     system_image::policy().await
 }

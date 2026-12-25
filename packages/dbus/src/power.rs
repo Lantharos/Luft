@@ -21,8 +21,37 @@ const DISPLAY_DEVICE: Service = Service {
     interface: "org.freedesktop.UPower.Device",
 };
 
+const SESSION_MANAGER: &str = "org.gnome.SessionManager";
+const SESSION_MANAGER_PATH: &str = "/org/gnome/SessionManager";
+
 const LOWEST_CHARGE: f64 = 30.0;
 const DISCHARGING: u32 = 2;
+
+/// Asks the session to restart the computer, so open apps can finish and
+/// whatever holds the restart back is shown first.
+pub async fn restart() -> Result<(), String> {
+    ask_session("Reboot").await
+}
+
+/// Like [`restart`], ending up in the computer's firmware settings.
+pub async fn restart_to_firmware() -> Result<(), String> {
+    ask_session("RebootToFirmware").await
+}
+
+async fn ask_session(method: &str) -> Result<(), String> {
+    crate::session()
+        .await?
+        .call_method(
+            Some(SESSION_MANAGER),
+            SESSION_MANAGER_PATH,
+            Some(SESSION_MANAGER),
+            method,
+            &(),
+        )
+        .await
+        .map(drop)
+        .map_err(crate::failed)
+}
 
 /// Whether the computer runs on its battery, as UPower sees it: a battery
 /// is discharging and no charger is plugged in. Without UPower, or without

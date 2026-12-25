@@ -1,6 +1,5 @@
 mod homes;
 mod hsi;
-use luft_app::dbus::service as properties;
 mod recovery;
 mod trust;
 mod usb;
@@ -8,24 +7,19 @@ mod usb;
 use std::sync::Once;
 
 use futures_util::StreamExt;
+use luft_app::dbus::power;
 use luft_app::{Commands, Empty, Events};
 use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 
 use luft_trust::TRUST;
-use properties::Service;
+use luft_app::dbus::service::Service;
 use specta::Type;
 use trust::Trust;
 use usb::{USB_PROTECTION, UsbMode, UsbProtection};
 
 const TRUST_CHANGED: AppEvent<Trust> = AppEvent::new("security.trust");
 const USB_CHANGED: AppEvent<UsbProtection> = AppEvent::new("security.usb");
-
-const LOGIN: Service = Service {
-    name: "org.freedesktop.login1",
-    path: "/org/freedesktop/login1",
-    interface: "org.freedesktop.login1.Manager",
-};
 
 static WATCH_TRUST: Once = Once::new();
 static WATCH_USB: Once = Once::new();
@@ -97,14 +91,7 @@ async fn usb_protection(events: Events, Empty {}: Empty) -> Result<Option<UsbPro
 }
 
 async fn on_battery(Empty {}: Empty) -> Result<bool, String> {
-    Ok(luft_app::dbus::power::on_battery(luft_app::dbus::system().await?).await)
-}
-
-async fn restart(Empty {}: Empty) -> Result<(), String> {
-    LOGIN
-        .change::<_, ()>("Reboot", &true)
-        .await
-        .map_err(|error| error.to_string())
+    Ok(power::on_battery(luft_app::dbus::system().await?).await)
 }
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
@@ -180,5 +167,5 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command_async("security_print_key", |RecoveryKey { key }| async move {
             recovery::print(&key).await
         })
-        .command_async("security_restart", restart)
+        .command_async("security_restart", |Empty {}| power::restart())
 }

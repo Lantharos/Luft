@@ -27,11 +27,11 @@ enum Start {
     Cold,
 }
 
-fn plan(hub: &Hub, folder: &Path, config: &Config) -> Result<(Start, Setup)> {
+async fn plan(hub: &Hub, folder: &Path, config: &Config) -> Result<(Start, Setup)> {
     if folder.join(SLEEP).exists() {
         return Ok((Start::Wake, Setup::load(&folder.join(SLEEP_SETUP))?));
     }
-    let setup = Setup::new(config, &hub.host);
+    let setup = Setup::new(config, &hub.host).await?;
     let template = config.template.as_ref().filter(|_| config.pristine);
     Ok(
         match template.and_then(|key| Some((key, templates::fitting(hub, key, &setup)?))) {
@@ -84,7 +84,7 @@ pub async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run
     let dir = hub.paths.run(id);
     files::remove(&dir)?;
     std::fs::create_dir_all(&dir)?;
-    let (start, setup) = plan(hub, &folder, config)?;
+    let (start, setup) = plan(hub, &folder, config).await?;
     let disk = drive(hub, id, &start, setup.keep).await?;
     let template_ram = match &start {
         Start::Template(key) => Some(templates::ram(hub, key)),

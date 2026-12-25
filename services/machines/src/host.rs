@@ -8,6 +8,7 @@ use anyhow::{Context, Result};
 use luft_machines::graphics;
 use luft_machines::types::Memory;
 use serde::Deserialize;
+use tokio::sync::OnceCell;
 
 const DESCRIPTORS: &str = "/usr/share/qemu/firmware";
 const KVM_CREATE_VM: libc::c_ulong = 0xae01;
@@ -34,9 +35,7 @@ pub struct Firmware {
 
 #[derive(Clone, Debug)]
 pub struct Host {
-    /// The machine type new machines get, by its versioned name, such as
-    /// `pc-q35-11.1`: what `q35` means changes with QEMU's version.
-    pub machine: String,
+    machine: OnceCell<String>,
     pub firmware: Firmware,
     pub secure_firmware: Firmware,
     /// The Secure Boot firmware's settings without Microsoft's keys, so it
@@ -200,10 +199,11 @@ fn cores() -> Option<u32> {
 }
 
 /// The versioned machine type an unversioned one such as `q35` stands for.
-fn versioned(machine: &str) -> Result<String> {
-    let listed = std::process::Command::new("qemu-system-x86_64")
+async fn versioned(machine: &str) -> Result<String> {
+    let listed = tokio::process::Command::new("qemu-system-x86_64")
         .args(["-machine", "help"])
         .output()
+        .await
         .context("QEMU isn't installed")?;
     String::from_utf8_lossy(&listed.stdout)
         .lines()
@@ -275,7 +275,7 @@ impl Host {
             u32::try_from(threads.get()).unwrap_or(u32::MAX)
         });
         Ok(Self {
-            machine: versioned("q35")?,
+            machine: OnceCell::new(),
             firmware: Firmware {
                 code: insecure.code,
                 vars: secure.vars.clone(),
@@ -290,6 +290,16 @@ impl Host {
             processors,
             cores: cores().unwrap_or(processors),
         })
+    }
+
+    /// The machine type new machines get, by its versioned name, such as
+    /// `pc-q35-11.1`: what `q35` means changes with QEMU's version. QEMU is
+    /// only asked once a machine starts.
+    pub async fn machine(&self) -> Result<&str> {
+        self.machine
+            .get_or_try_init(|| versioned("q35"))
+            .await
+            .map(String::as_str)
     }
 }
 

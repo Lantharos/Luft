@@ -50,7 +50,7 @@ pub struct Setup {
 
 impl Setup {
     /// What a machine starts with from cold.
-    pub fn new(config: &Config, host: &Host) -> Self {
+    pub async fn new(config: &Config, host: &Host) -> Result<Self> {
         let windows = config.kind == Kind::Windows;
         let reserved = matches!(config.limits.memory, Memory::Reserved { .. });
         let total = config.memory_mb(host);
@@ -59,15 +59,15 @@ impl Setup {
             (true, true) => WINDOWS_INSTALL_MB.min(total),
             (true, false) => WINDOWS_START_MB.min(total),
         };
-        Self {
-            machine: host.machine.clone(),
+        Ok(Self {
+            machine: host.machine().await?.to_owned(),
             processors: if windows { host.cores } else { host.processors },
             memory_mb,
             more_mb: total - memory_mb,
             reserved,
             graphics: config.graphics,
             keep: Keep::unless(config.fresh && !config.installing),
-        }
+        })
     }
 
     pub fn can_save_memory(&self) -> bool {

@@ -158,7 +158,7 @@ async fn capture(
 /// an empty folder keeps that from being tried for every machine.
 pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<String>> {
     let cpus = hub.host.processors;
-    let machine = &hub.host.machine;
+    let machine = hub.host.machine().await?;
     let key = format!("{}-{memory_mb}m-{cpus}c-{machine}", base.key);
     let building = hub.building(&format!("template-{key}"));
     let _held = building.lock().await;
@@ -192,7 +192,7 @@ pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<Str
         token: None,
         seamless: false,
     };
-    let setup = Setup::new(&config, &hub.host);
+    let setup = Setup::new(&config, &hub.host).await?;
     let made = async {
         qemu::overlay(&work.join("disk.qcow2"), &install::disk(hub, &base.key)).await?;
         files::clone(&install::vars(hub, &base.key), &vars_file(&work, &hub.host))?;

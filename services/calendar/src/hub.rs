@@ -78,7 +78,7 @@ fn kept(paths: &Paths, id: &str) -> Calendar {
 
 /// Everything kept on disk, so calendars show right away, also offline.
 fn load(paths: &Paths) -> Result<State> {
-    let settings: Settings = files::read(&paths.settings)?;
+    let settings: Settings = files::recover(&paths.settings)?;
     let known: Vec<Known> = files::read(&paths.known()).unwrap_or_default();
     let mut calendars: Vec<Calendar> = iter::once(ids::LOCAL)
         .chain(settings.added.iter().map(String::as_str))

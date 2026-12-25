@@ -17,6 +17,19 @@ pub fn read<T: DeserializeOwned + Default>(path: &Path) -> Result<T> {
     }
 }
 
+/// The same, starting over from a damaged file, which stays beside it under another name.
+pub fn recover<T: DeserializeOwned + Default>(path: &Path) -> Result<T> {
+    read(path).or_else(|error| {
+        if !error.is::<serde_json::Error>() {
+            return Err(error);
+        }
+        let damaged = path.with_extension("json.damaged");
+        eprintln!("{error:#}. It was kept as {}", damaged.display());
+        fs::rename(path, damaged)?;
+        Ok(T::default())
+    })
+}
+
 fn replace(path: &Path, bytes: &[u8], keep: impl Fn(&File) -> std::io::Result<()>) -> Result<()> {
     let folder = path.parent().context("A calendar file has no folder")?;
     fs::create_dir_all(folder)?;

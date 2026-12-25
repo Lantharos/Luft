@@ -63,7 +63,7 @@ On CalDAV, the event's file is changed and put back with `If-Match`, so a file t
 
 An event moves to another calendar as a copy that's added there first and deleted here second. When the second step fails, the copy is taken back, so an event is never lost. Moving one with guests would call it off for them, so that's only done within a CalDAV account whose server can move files, which Google's can't.
 
-New events are written in this computer's time zone with its definition. A calendar on this computer is on the drive before a change is answered. If its file can't be read, the calendar says so in `problem` and can't be changed, so nothing is written over it.
+New events are written in this computer's time zone with its definition. A calendar on this computer is on the drive before a change is answered. If its file can't be read, the calendar says so in `problem` and can't be changed, so nothing is written over it. What people chose for their calendars is in `~/.config/luft/calendars.json`. When that file is damaged, the service keeps it as `calendars.json.damaged` and starts with the defaults.
 
 ## Where calendars come from
 

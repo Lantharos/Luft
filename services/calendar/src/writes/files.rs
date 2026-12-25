@@ -7,7 +7,7 @@ use super::place::{Home, Place};
 use super::{Ask, change, changed, gone, is_changed};
 use crate::bus::Error;
 use crate::ics::{self, Component, time};
-use crate::model::events;
+use crate::model::{events, ids};
 use crate::sources::{blocking, caldav};
 use crate::store::Object;
 
@@ -148,7 +148,10 @@ impl Place {
             Ok(Outcome::Changed(found.file))
         })
         .await?;
-        Ok(self.id_at(ask.id.uid, new.start))
+        Ok(match ask.id.slot {
+            Some(slot) if ask.scope == Scope::One => ids::event(self.id(), Some(slot), ask.id.uid),
+            _ => self.id_at(ask.id.uid, new.start),
+        })
     }
 
     pub async fn delete_file(&self, ask: &Ask<'_>, again: bool) -> Result<()> {

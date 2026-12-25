@@ -229,7 +229,11 @@ fn move_series(
         .max()
         .unwrap_or(old.start.at);
     let was = endless(&rules, &shift.old, old.start.at)
-        .map(|set| set.before(last).all(MOST_MATCHED).dates)
+        .map(|set| {
+            set.before(last + Duration::seconds(1))
+                .all(MOST_MATCHED)
+                .dates
+        })
         .unwrap_or_default();
     let is = endless(&moved, &shift.new, first)
         .map(|set| set.all(was.len() as u16).dates)
@@ -343,7 +347,11 @@ fn repeat_anew(
         .max()
         .map_or(shown, |last| shift.apply(last));
     let has: HashSet<i64> = endless(std::slice::from_ref(&rule), &shift.new, start)
-        .map(|set| set.before(last).all(MOST_MATCHED).dates)
+        .map(|set| {
+            set.before(last + Duration::seconds(1))
+                .all(MOST_MATCHED)
+                .dates
+        })
         .unwrap_or_default()
         .iter()
         .map(DateTime::timestamp)

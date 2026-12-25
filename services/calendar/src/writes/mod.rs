@@ -6,11 +6,12 @@ mod place;
 use std::sync::Arc;
 
 use anyhow::{Result, bail};
+use chrono::Days;
 use luft_calendar::types::{Access, Event, EventDraft, Repeat, Scope};
 
 use crate::bus::Error;
 use crate::hub::Hub;
-use crate::ics::{self, Change};
+use crate::ics::{self, Change, time};
 use crate::model::ids::{self, EventId};
 use place::{Home, Place};
 
@@ -48,13 +49,25 @@ fn is_changed(error: &anyhow::Error) -> bool {
     matches!(error.downcast_ref(), Some(Error::Changed(_)))
 }
 
-fn checked(new: &EventDraft) -> Result<()> {
+/// The event as calendars can hold it: in whole seconds, and in whole days
+/// when it's all day.
+fn checked(mut new: EventDraft) -> Result<EventDraft> {
     if new.end < new.start {
         bail!(Error::Unreadable(
             "An event can't end before it starts.".to_owned()
         ));
     }
-    Ok(())
+    let (start, end) = (time::instant(new.start), time::instant(new.end));
+    if new.all_day {
+        let first = time::local_date(start);
+        let after = time::local_date(end).max(first + Days::new(1));
+        new.start = time::midnight(first).timestamp_millis();
+        new.end = time::midnight(after).timestamp_millis();
+    } else {
+        new.start = start.timestamp() * 1000;
+        new.end = end.timestamp() * 1000;
+    }
+    Ok(new)
 }
 
 /// What `new` changes about an event, if that's allowed. One occurrence on its
@@ -78,7 +91,7 @@ fn change(shown: &Event, new: &EventDraft, one: bool) -> Result<Change> {
 
 /// Adds an event and returns its id.
 pub async fn create(hub: &Arc<Hub>, new: EventDraft) -> Result<String> {
-    checked(&new)?;
+    let new = checked(new)?;
     if new.title.trim().is_empty() || new.repeat == Repeat::Custom {
         bail!(Error::Unreadable(
             "A new event needs a title and a repeat that can be named.".to_owned()
@@ -96,7 +109,7 @@ pub async fn create(hub: &Arc<Hub>, new: EventDraft) -> Result<String> {
 /// Makes an event, one of its occurrences or all of them, as `new` says, also
 /// in another calendar, and returns the id it has then.
 pub async fn update(hub: &Arc<Hub>, ask: &Ask<'_>, new: EventDraft) -> Result<String> {
-    checked(&new)?;
+    let new = checked(new)?;
     let _writing = hub.writing.lock().await;
     let place = Place::open(hub, ask.id.calendar).await?;
     if new.calendar_id != ask.id.calendar {

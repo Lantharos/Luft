@@ -49,6 +49,7 @@ impl Answer {
             401 => Error::SignIn(format!(
                 "The server didn't accept the sign-in while {doing}"
             )),
+            403 => Error::Refused(format!("The server doesn't allow {doing}")),
             404 | 410 => Error::Gone("The server doesn't have that anymore".to_owned()),
             409 | 412 => Error::Changed("It changed on the server meanwhile".to_owned()),
             429 | 500..=599 => {

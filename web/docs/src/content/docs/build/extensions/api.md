@@ -7,7 +7,7 @@ sidebar:
 
 The default export of `extension.js` gets one object. The basics are always there; the rest only when the manifest asks for it. The types are in `@luft/extension-api`, and they say the same as this page.
 
-Everything an extension adds returns a `Disposable` with `dispose()`, to take it away early. When the extension is turned off, Roof disposes whatever is left. A callback that throws turns the extension off.
+Everything an extension adds returns a `Disposable` with `dispose()`, to take it away early. When the extension is turned off, Roof disposes whatever is left. A callback that throws, or that doesn't return within ten seconds, turns the extension off.
 
 An extension in your own folder runs in a sandbox and gets this same object, without the parts that only work inside the desktop; the [manifest reference](/build/extensions/manifest/#in-a-sandbox) lists them.
 

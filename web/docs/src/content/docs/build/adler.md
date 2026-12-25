@@ -74,7 +74,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onClick` | Clicks |
 | `onMiddleClick` | Middle button clicks |
 | `onDrag` | Drags, with their release velocity |
-| `onScroll` | Wheel scrolling |
+| `onScroll` | Wheel and touchpad scrolling, down as the first value and right as the second |
 | `onMenu` | Right-clicks |
 | `onHover` | Hover |
 | `onMove` | Pointer movement |

@@ -62,6 +62,7 @@ pub async fn add(hub: &Arc<Hub>, account: NewAccount, replacing: Option<String>)
     let id = match existing {
         Some(id) => {
             hub.keyring.store(&id, &account.secret).await?;
+            hub.tokens.forget(&id);
             hub.records().edit(&id, |record| {
                 record.user = account.user;
                 record.options = account.options;

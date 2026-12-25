@@ -219,12 +219,11 @@ impl Graph {
         request: &str,
     ) -> Result<String> {
         let event = master(file)?;
-        let alarms = event
-            .children
-            .iter()
-            .filter(|child| child.name == "VALARM")
-            .count();
-        if event.get("ATTACH").is_some() || alarms > usize::from(reminder(event).is_some()) {
+        let holds_too_much = |event: &Component| {
+            let alarms = event.children.iter().filter(|child| child.name == "VALARM");
+            event.get("ATTACH").is_some() || alarms.count() > usize::from(reminder(event).is_some())
+        };
+        if file.events().any(holds_too_much) {
             return Err(unmovable(
                 "Outlook can't take an event with attachments or several reminders.",
             ));

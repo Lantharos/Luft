@@ -246,6 +246,9 @@
 	"services/updater/src/storage.rs": {
 		"/etc": "Reads the active local account records before rolling back a system with encrypted homes"
 	},
+	"services/windows/src/notice.rs": {
+		"/etc/adjtime": "Reads whether an administrator keeps the hardware clock in local time"
+	},
 	"sushi/crates/sushi/src/config.rs": {
 		"/etc/sushi/sushi.conf": "Reads the boot splash settings an administrator chose"
 	},

@@ -3203,6 +3203,7 @@ dependencies = [
  "flate2",
  "image",
  "imageproc",
+ "jpeg-decoder",
  "jpeg-encoder",
  "libc",
  "libloading 0.9.1",
@@ -5577,6 +5578,15 @@ checksum = "a1cd2b3c7d559deea925c21c9ec750b70fccb124d77d9d66bdaad54796a61be2"
 dependencies = [
  "getrandom 0.4.4",
  "libc",
+]
+
+[[package]]
+name = "jpeg-decoder"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00810f1d8b74be64b13dbf3db89ac67740615d6c891f0e7b6179326533011a07"
+dependencies = [
+ "rayon",
 ]
 
 [[package]]

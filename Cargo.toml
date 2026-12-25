@@ -375,6 +375,7 @@ img-parts = "0.4.2"
 infer = { version = "0.22.0", default-features = false, features = ["std"] }
 inotify = { version = "0.11.5", default-features = false }
 jiff = "1.1.1"
+jpeg-decoder = "0.3.2"
 jpeg-encoder = "0.7.1"
 jxl-oxide = { version = "0.12.6", features = ["image"] }
 kamadak-exif = "0.6.1"

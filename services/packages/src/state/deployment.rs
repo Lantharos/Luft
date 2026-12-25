@@ -3,19 +3,43 @@ use std::path::Path;
 use std::process::Command;
 
 use anyhow::{Context, Result};
+use serde_json::Value;
 
 use crate::command::run;
 
 const REPOSITORY: &str = "/sysroot/composefs";
-const DEPLOYMENTS: &str = "/sysroot/state/deploy";
+const SLOTS: [&str; 3] = ["booted", "staged", "rollback"];
+const UPDATER: [&str; 4] = [
+    "com.lantharos.Updater1",
+    "/com/lantharos/Updater1",
+    "com.lantharos.Updater1",
+    "Status",
+];
 
-/// The digests of the versions on the computer: the running one, one staged to start next and
-/// the one to go back to.
+/// The digests of the versions that can start on the computer: the running one, one staged to
+/// start next and the one to go back to. The updater knows them, since bootc keeps the state of
+/// others that can't start any more.
 pub fn all() -> Result<Vec<String>> {
-    fs::read_dir(DEPLOYMENTS)
-        .context("Listing the versions on this computer")?
-        .map(|entry| Ok(entry?.file_name().to_string_lossy().into_owned()))
-        .collect()
+    let answer = run(Command::new("busctl")
+        .args(["--json=short", "call"])
+        .args(UPDATER))
+    .context("Listing the versions on this computer")?;
+    versions(&answer).context("The updater listed no versions")
+}
+
+fn versions(answer: &[u8]) -> Option<Vec<String>> {
+    let answer: Value = serde_json::from_slice(answer).ok()?;
+    let status: Value = serde_json::from_str(answer.pointer("/data/0")?.as_str()?).ok()?;
+    let versions: Vec<String> = SLOTS
+        .iter()
+        .filter_map(|slot| {
+            status
+                .pointer(&format!("/host/status/{slot}/composefs/verity"))?
+                .as_str()
+        })
+        .map(str::to_owned)
+        .collect();
+    (!versions.is_empty()).then_some(versions)
 }
 
 /// The digest of the running system, from the command line the startup image was sealed with.

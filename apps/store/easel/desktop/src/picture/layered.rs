@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use psd::Psd;
+use psd::{Psd, PsdLayer};
 use rayon::prelude::*;
 use serde::Serialize;
 use specta::Type;
@@ -9,9 +9,19 @@ use specta::Type;
 use super::premultiply;
 use crate::files::{cache_file, failed};
 
+/// The part of a layer on the canvas that holds pixels.
+#[derive(Serialize, Type)]
+pub struct ImportedPixels {
+    file: String,
+    x: u32,
+    y: u32,
+    width: u32,
+    height: u32,
+}
+
 #[derive(Serialize, Type)]
 pub struct ImportedLayer {
-    file: String,
+    pixels: Option<ImportedPixels>,
     name: String,
     opacity: f64,
     visible: bool,
@@ -58,18 +68,59 @@ fn shown(psd: &Psd, hidden_bit: bool, mut group: Option<u32>) -> bool {
     true
 }
 
-fn written(mut rgba: Vec<u8>) -> Result<String, String> {
-    premultiply(&mut rgba);
-    let target = cache_file("layer")?;
-    fs::write(&target, rgba).map_err(failed)?;
-    Ok(target.to_string_lossy().into_owned())
+impl ImportedPixels {
+    fn write(mut rgba: Vec<u8>, x: u32, y: u32, width: u32, height: u32) -> Result<Self, String> {
+        premultiply(&mut rgba);
+        let target = cache_file("layer")?;
+        fs::write(&target, rgba).map_err(failed)?;
+        Ok(Self {
+            file: target.to_string_lossy().into_owned(),
+            x,
+            y,
+            width,
+            height,
+        })
+    }
+}
+
+/// Where the part of a layer from `first` to `last` meets a canvas of `size`
+/// pixels.
+fn span(first: i32, last: i32, size: u32) -> Option<(u32, u32)> {
+    let from = first.max(0) as u32;
+    let to = (i64::from(last) + 1).clamp(0, i64::from(size)) as u32;
+    (from < to).then_some((from, to - from))
+}
+
+fn pixels(psd: &Psd, layer: &PsdLayer) -> Result<Option<ImportedPixels>, String> {
+    let across = span(layer.layer_left(), layer.layer_right(), psd.width());
+    let down = span(layer.layer_top(), layer.layer_bottom(), psd.height());
+    let (Some((x, width)), Some((y, height))) = (across, down) else {
+        return Ok(None);
+    };
+    let canvas = layer.rgba();
+    let row = psd.width() as usize * 4;
+    let mut rgba = Vec::with_capacity(width as usize * height as usize * 4);
+    for line in canvas
+        .chunks_exact(row)
+        .skip(y as usize)
+        .take(height as usize)
+    {
+        rgba.extend_from_slice(&line[x as usize * 4..(x + width) as usize * 4]);
+    }
+    ImportedPixels::write(rgba, x, y, width, height).map(Some)
 }
 
 pub fn open_psd(path: &Path) -> Result<Layered, String> {
     let psd = Psd::from_bytes(&fs::read(path).map_err(failed)?).map_err(failed)?;
     let layers = if psd.layers().is_empty() {
         vec![ImportedLayer {
-            file: written(psd.rgba())?,
+            pixels: Some(ImportedPixels::write(
+                psd.rgba(),
+                0,
+                0,
+                psd.width(),
+                psd.height(),
+            )?),
             name: String::new(),
             opacity: 1.0,
             visible: true,
@@ -81,7 +132,7 @@ pub fn open_psd(path: &Path) -> Result<Layered, String> {
             .rev()
             .map(|layer| {
                 Ok(ImportedLayer {
-                    file: written(layer.rgba())?,
+                    pixels: pixels(&psd, layer)?,
                     name: layer.name().to_string(),
                     opacity: f64::from(layer.opacity()) / 255.0,
                     visible: shown(&psd, layer.visible(), layer.parent_id()),

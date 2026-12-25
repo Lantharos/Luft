@@ -37,7 +37,7 @@ export async function pictureDocument(path: string) {
 	tooLarge(decoded.width, decoded.height);
 	const doc = new ImageDocument(decoded.width, decoded.height);
 	const layer = doc.newLayer('raster', baseName(path));
-	uploadImage(layer.pixels, await fetchBytes(decoded.file), decoded.width, decoded.height);
+	uploadImage(layer.pixels, await fetchBytes(decoded.file), doc.bounds);
 	await commands.releaseFiles({ paths: [decoded.file] });
 	return finish(doc, layer);
 }
@@ -52,10 +52,10 @@ export async function layeredDocument(path: string) {
 		layer.opacity = entry.opacity;
 		layer.visible = entry.visible;
 		layer.blend = entry.blend as BlendMode;
-		uploadImage(layer.pixels, await fetchBytes(entry.file), layered.width, layered.height);
+		if (entry.pixels) uploadImage(layer.pixels, await fetchBytes(entry.pixels.file), entry.pixels);
 		layers.push(layer);
 	}
-	await commands.releaseFiles({ paths: layered.layers.map((entry) => entry.file) });
+	await commands.releaseFiles({ paths: layered.layers.flatMap(({ pixels }) => pixels?.file ?? []) });
 	doc.layers = layers;
 	doc.activeId = layers[layers.length - 1].id;
 	doc.invalidate();
@@ -66,7 +66,7 @@ export async function pdfDocument(path: string, page: number) {
 	const decoded = await commands.renderPdfPage({ path, page, longest: MAX_SIDE });
 	const doc = new ImageDocument(decoded.width, decoded.height);
 	const paper = doc.newLayer('raster', t('easel-pdf-page', { number: page + 1 }));
-	uploadImage(paper.pixels, await fetchBytes(decoded.file), decoded.width, decoded.height);
+	uploadImage(paper.pixels, await fetchBytes(decoded.file), doc.bounds);
 	await commands.releaseFiles({ paths: [decoded.file] });
 	const ink = doc.newLayer('raster', t('easel-layer-name', { number: 1 }));
 	doc.layers = [paper, ink];

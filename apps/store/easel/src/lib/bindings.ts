@@ -178,11 +178,20 @@ export type IconPaint = {
 };
 
 export type ImportedLayer = {
-	file: string,
+	pixels: ImportedPixels | null,
 	name: string,
 	opacity: number,
 	visible: boolean,
 	blend: string,
+};
+
+/**  The part of a layer on the canvas that holds pixels. */
+export type ImportedPixels = {
+	file: string,
+	x: number,
+	y: number,
+	width: number,
+	height: number,
 };
 
 export type LayerPixels = {

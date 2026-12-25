@@ -70,7 +70,7 @@ async fn run(program: OsString, arguments: Vec<OsString>) -> io::Result<ExitCode
                 _ = interrupt.recv() => return Ok(stop(kestrel).await),
                 () = &mut holding, if !held => {
                     held = true;
-                    trust::desktop_held().await;
+                    tokio::spawn(trust::desktop_held());
                 }
             }
         };

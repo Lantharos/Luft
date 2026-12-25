@@ -6,7 +6,7 @@ use super::departures::{depart, depart_removed};
 use super::index::{self, Entry};
 use crate::mail::classify;
 use crate::mail::envelope::Envelope;
-use crate::store::{Mailbox, Role, Store, now};
+use crate::store::{Mailbox, Role, Store, now, queue};
 
 pub struct NewMessage {
     pub remote: String,
@@ -43,6 +43,14 @@ impl Flag {
 }
 
 impl Flags {
+    fn set(&mut self, flag: Flag, value: bool) {
+        match flag {
+            Flag::Seen => self.seen = value,
+            Flag::Flagged => self.flagged = value,
+            Flag::Answered => self.answered = value,
+        }
+    }
+
     pub fn from_imap(flags: &[String]) -> Self {
         let has = |name: &str| flags.iter().any(|flag| flag.eq_ignore_ascii_case(name));
         Self {
@@ -71,11 +79,6 @@ impl Store {
             let mut entries = Vec::new();
             for message in messages {
                 if let Some(id) = insert(&transaction, mailbox, message)? {
-                    let thread = thread_for(&transaction, id, &message.envelope)?;
-                    transaction.execute(
-                        "UPDATE messages SET thread = ?2 WHERE id = ?1",
-                        params![id, thread],
-                    )?;
                     entries.push(entry(id, message));
                     remember_people(&transaction, mailbox.role, &message.envelope)?;
                     screen(&transaction, mailbox.role, account_added, message)?;
@@ -91,13 +94,18 @@ impl Store {
     pub fn update_flags(&self, mailbox: i64, changes: &[(String, Flags)]) -> Result<usize, String> {
         self.writing(|connection| {
             let transaction = connection.transaction()?;
+            let pending = queue::pending_flags(&transaction, mailbox)?;
             let mut changed = 0;
             {
                 let mut update = transaction.prepare_cached(
                     "UPDATE messages SET seen = ?3, flagged = ?4, answered = ?5, draft = ?6
                      WHERE mailbox = ?1 AND remote = ?2 AND NOT (seen = ?3 AND flagged = ?4 AND answered = ?5 AND draft = ?6)",
                 )?;
-                for (remote, flags) in changes {
+                for (remote, server) in changes {
+                    let mut flags = *server;
+                    for (flag, value) in pending.get(remote).into_iter().flatten() {
+                        flags.set(*flag, *value);
+                    }
                     changed += update.execute(params![mailbox, remote, flags.seen, flags.flagged, flags.answered, flags.draft])?;
                 }
             }
@@ -241,17 +249,6 @@ impl Store {
         })
     }
 
-    pub fn find_message(&self, mailbox: i64, message_id: &str) -> Result<Option<i64>, String> {
-        self.reading(|connection| {
-            connection
-                .prepare_cached(
-                    "SELECT id FROM messages WHERE mailbox = ?1 AND message_id = ?2 ORDER BY id DESC LIMIT 1",
-                )?
-                .query_row(params![mailbox, message_id], |row| row.get(0))
-                .optional()
-        })
-    }
-
     pub fn forget(&self, ids: &[i64]) -> Result<(), String> {
         self.writing(|connection| {
             let transaction = connection.transaction()?;
@@ -291,6 +288,16 @@ impl Store {
     }
 }
 
+pub(super) fn file(
+    transaction: &Transaction,
+    mailbox: &Mailbox,
+    message: &NewMessage,
+) -> rusqlite::Result<i64> {
+    let id = insert(transaction, mailbox, message)?.ok_or(rusqlite::Error::QueryReturnedNoRows)?;
+    index::add(transaction, vec![entry(id, message)])?;
+    Ok(id)
+}
+
 fn insert(
     transaction: &Transaction,
     mailbox: &Mailbox,
@@ -321,7 +328,7 @@ fn insert(
         envelope.from.name,
         envelope.from.address,
         recipients,
-        envelope.date.unwrap_or(message.received),
+        date(message),
         message.flags.seen,
         message.flags.flagged,
         message.flags.answered,
@@ -331,7 +338,16 @@ fn insert(
         envelope.category.as_str(),
         unsubscribe,
     ])?;
-    Ok((changed > 0).then(|| transaction.last_insert_rowid()))
+    if changed == 0 {
+        return Ok(None);
+    }
+    let id = transaction.last_insert_rowid();
+    let thread = thread_for(transaction, id, envelope)?;
+    transaction.execute(
+        "UPDATE messages SET thread = ?2 WHERE id = ?1",
+        params![id, thread],
+    )?;
+    Ok(Some(id))
 }
 
 fn thread_for(transaction: &Transaction, id: i64, envelope: &Envelope) -> rusqlite::Result<i64> {
@@ -381,6 +397,15 @@ fn remember_people(
     Ok(())
 }
 
+/// When the message was written, unless its sender claims a time after it
+/// arrived.
+fn date(message: &NewMessage) -> i64 {
+    message
+        .envelope
+        .date
+        .map_or(message.received, |date| date.min(message.received))
+}
+
 fn entry(id: i64, message: &NewMessage) -> Entry {
     let envelope = &message.envelope;
     let recipients = &envelope.recipients;
@@ -392,7 +417,7 @@ fn entry(id: i64, message: &NewMessage) -> Entry {
         .join(" ");
     Entry {
         message: id,
-        date: envelope.date.unwrap_or(message.received),
+        date: date(message),
         subject: envelope.subject.clone(),
         people,
         body: String::new(),
@@ -416,7 +441,7 @@ fn screen(
             }
         }
         Some(Role::Inbox) if !envelope.from.address.is_empty() => {
-            let date = envelope.date.unwrap_or(message.received);
+            let date = date(message);
             let trusted = date < account_added
                 || message.flags.seen
                 || classify::is_delivery_report(&envelope.from);

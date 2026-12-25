@@ -13,6 +13,7 @@ use super::remote::{Context, Remote};
 use crate::accounts::{Account, Login, Provider, SignInError};
 use crate::l10n::L10N;
 use crate::mail::envelope;
+use crate::protocols::Failure;
 use crate::protocols::imap::{Client, Header, Selected, uid_set};
 use crate::protocols::net::Server;
 use crate::protocols::smtp;
@@ -58,7 +59,7 @@ impl ImapRemote {
         })
     }
 
-    fn select(&mut self, path: &str) -> Result<(), String> {
+    fn select(&mut self, path: &str) -> Result<(), Failure> {
         if self.selected.as_deref() != Some(path) {
             self.client.select(path, None, false)?;
             self.selected = Some(path.to_owned());
@@ -174,12 +175,17 @@ impl ImapRemote {
                 .map(|change| (change.uid.to_string(), Flags::from_imap(&change.flags)))
                 .collect();
             context.store.update_flags(mailbox.id, &changes)?;
-            let newer = if selected.uidnext > highest + 1 {
-                self.client.search_uids(&format!("UID {}:*", highest + 1))?
-            } else {
-                Vec::new()
-            };
-            return Ok(newer.into_iter().filter(|uid| *uid > highest).collect());
+            let mut wanted: HashSet<u32> = selected
+                .changed
+                .iter()
+                .map(|change| change.uid)
+                .filter(|uid| !local.contains(uid))
+                .collect();
+            if selected.uidnext > highest + 1 {
+                let newer = self.client.search_uids(&format!("UID {}:*", highest + 1))?;
+                wanted.extend(newer.into_iter().filter(|uid| *uid > highest));
+            }
+            return Ok(wanted.into_iter().collect());
         }
         let server: HashSet<u32> = if selected.exists > 0 {
             self.client.search_uids("ALL")?.into_iter().collect()
@@ -204,14 +210,6 @@ impl ImapRemote {
         }
         Ok(server.difference(&local).copied().collect())
     }
-
-    fn path_of(&self, context: &Context, mailbox: i64) -> Result<String, String> {
-        context
-            .store
-            .mailbox(mailbox)?
-            .map(|mailbox| mailbox.remote)
-            .ok_or_else(|| t!(L10N, "mailman-error-folder-missing"))
-    }
 }
 
 fn settle_departures(
@@ -234,7 +232,7 @@ fn new_message(header: Header) -> NewMessage {
         envelope: envelope::parse(&header.raw),
         flags: Flags::from_imap(&header.flags),
         size: header.size as i64,
-        received: now(),
+        received: header.arrived.unwrap_or_else(now),
     }
 }
 
@@ -356,7 +354,7 @@ impl Remote for ImapRemote {
             .collect())
     }
 
-    fn apply(&mut self, context: &Context, operation: &Operation) -> Result<(), String> {
+    fn apply(&mut self, context: &Context, operation: &Operation) -> Result<(), Failure> {
         match operation {
             Operation::Flag {
                 mailbox,
@@ -368,7 +366,7 @@ impl Remote for ImapRemote {
                 if uids.is_empty() {
                     return Ok(());
                 }
-                let path = self.path_of(context, *mailbox)?;
+                let path = ops::folder(context.store, *mailbox)?;
                 self.select(&path)?;
                 let name = match flag {
                     crate::store::Flag::Seen => "\\Seen",
@@ -378,8 +376,8 @@ impl Remote for ImapRemote {
                 self.client.store_flag(&uids, name, *value)
             }
             Operation::Move { from, to, messages } => {
-                let source = self.path_of(context, *from)?;
-                let target = self.path_of(context, *to)?;
+                let source = ops::folder(context.store, *from)?;
+                let target = ops::folder(context.store, *to)?;
                 let messages = ops::resolve(context.store, *from, messages)?;
                 let pairs: Vec<(i64, u32)> = messages
                     .iter()
@@ -401,22 +399,24 @@ impl Remote for ImapRemote {
                 if uids.is_empty() {
                     return Ok(());
                 }
-                let path = self.path_of(context, *mailbox)?;
+                let path = ops::folder(context.store, *mailbox)?;
                 self.select(&path)?;
                 self.client.expunge(&uids)
             }
-            Operation::Append {
-                mailbox,
-                raw,
-                draft,
-            } => {
-                let path = self.path_of(context, *mailbox)?;
+            Operation::Append { mailbox, raw } => {
+                let path = ops::folder(context.store, *mailbox)?;
                 let raw = STANDARD.decode(raw).map_err(|error| error.to_string())?;
-                self.client.append(
-                    &path,
-                    if *draft { "\\Seen \\Draft" } else { "\\Seen" },
-                    &raw,
-                )
+                self.client.append(&path, "\\Seen", &raw).map(drop)
+            }
+            Operation::Draft { mailbox, message } => {
+                let Some(raw) = context.store.unsaved_draft(*message)? else {
+                    return Ok(());
+                };
+                let path = ops::folder(context.store, *mailbox)?;
+                let remote = self.append_draft(&path, &raw)?.map(|uid| uid.to_string());
+                Ok(context
+                    .store
+                    .settle_remote(*message, *mailbox, remote.as_deref())?)
             }
             Operation::Identity { .. } | Operation::DiscardPlaced { .. } => Ok(()),
         }

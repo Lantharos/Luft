@@ -150,7 +150,7 @@ pub fn agent() -> Agent {
     Agent::config_builder()
         .tls_config(luft_tls::ureq(Peer::Luft))
         .timeout_connect(Some(CONNECT_TIMEOUT))
-        .timeout_recv_body(Some(READ_TIMEOUT))
+        .timeout_per_read(Some(READ_TIMEOUT))
         .http_status_as_error(true)
         .build()
         .into()
@@ -255,34 +255,57 @@ pub struct Download {
 
 impl Download {
     pub fn open(agent: &Agent, url: &str) -> io::Result<Self> {
-        let response = agent.get(url).call().map_err(failed)?;
+        Self::open_from(agent, url, 0)
+    }
+
+    /// Carries on at `from` where the server can, and starts over where it can't.
+    pub fn open_from(agent: &Agent, url: &str, from: u64) -> io::Result<Self> {
+        let response = match from {
+            0 => agent.get(url).call(),
+            _ => match ranged(agent, url, from) {
+                Err(ureq::Error::StatusCode(416)) => agent.get(url).call(),
+                answered => answered,
+            },
+        }
+        .map_err(failed)?;
+        let position = if response.status() == 206 { from } else { 0 };
         let total = response
             .headers()
             .get("content-length")
-            .and_then(|value| value.to_str().ok()?.parse().ok())
-            .unwrap_or(0);
+            .and_then(|value| value.to_str().ok()?.parse::<u64>().ok())
+            .map_or(0, |length| position + length);
         Ok(Self {
             agent: agent.clone(),
             url: url.to_owned(),
-            position: 0,
+            position,
             total,
             body: Box::new(response.into_body().into_reader()),
         })
     }
 
+    pub fn position(&self) -> u64 {
+        self.position
+    }
+
     fn resume(&mut self) -> io::Result<()> {
-        let response = self
-            .agent
-            .get(&self.url)
-            .header("Range", format!("bytes={}-", self.position))
-            .call()
-            .map_err(failed)?;
+        let response = ranged(&self.agent, &self.url, self.position).map_err(failed)?;
         if response.status() != 206 {
             return Err(io::Error::other(t!(L10N, "live-download-not-resumable")));
         }
         self.body = Box::new(response.into_body().into_reader());
         Ok(())
     }
+}
+
+fn ranged(
+    agent: &Agent,
+    url: &str,
+    from: u64,
+) -> Result<ureq::http::Response<ureq::Body>, ureq::Error> {
+    agent
+        .get(url)
+        .header("Range", format!("bytes={from}-"))
+        .call()
 }
 
 impl Read for Download {
@@ -316,7 +339,7 @@ pub struct Hashing<R, F> {
     progress: F,
 }
 
-impl<R: Read, F: FnMut(u64)> Hashing<R, F> {
+impl<R: Read, F: FnMut(u64) -> io::Result<()>> Hashing<R, F> {
     pub fn new(inner: R, progress: F) -> Self {
         Self {
             inner,
@@ -326,17 +349,26 @@ impl<R: Read, F: FnMut(u64)> Hashing<R, F> {
         }
     }
 
+    pub fn then<N: Read>(self, inner: N) -> Hashing<N, F> {
+        Hashing {
+            inner,
+            hasher: self.hasher,
+            read: self.read,
+            progress: self.progress,
+        }
+    }
+
     pub fn digest(self) -> [u8; 32] {
         self.hasher.finalize().into()
     }
 }
 
-impl<R: Read, F: FnMut(u64)> Read for Hashing<R, F> {
+impl<R: Read, F: FnMut(u64) -> io::Result<()>> Read for Hashing<R, F> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         let read = self.inner.read(buffer)?;
         self.hasher.update(&buffer[..read]);
         self.read += read as u64;
-        (self.progress)(self.read);
+        (self.progress)(self.read)?;
         Ok(read)
     }
 }

@@ -24,6 +24,10 @@ pub fn ensure(partition: &Partition, number: u16) -> Result<u16, String> {
     entries::ensure(&Nvram, partition, LOADER, number)
 }
 
+pub fn remove_made(number: u16) -> Result<(), String> {
+    entries::remove_made(&Nvram, number)
+}
+
 pub fn remove(numbers: &[u16]) -> Result<(), String> {
     entries::remove(&Nvram, numbers)
 }

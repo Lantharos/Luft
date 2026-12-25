@@ -29,7 +29,7 @@
 	});
 
 	function reply(all: boolean) {
-		if (latest) composer.reply(latest, reader.bodies.get(latest.id) ?? null, all);
+		if (latest) void composer.reply(latest, reader.bodies.get(latest.id) ?? null, all);
 	}
 </script>
 
@@ -65,7 +65,7 @@
 		<div class="flex gap-2 pt-3 pl-1">
 			<button type="button" class="button" onclick={() => reply(false)}><Reply size={16} />{t('mailman-reader-reply')}</button>
 			<button type="button" class="button" onclick={() => reply(true)}><ReplyAll size={16} />{t('mailman-reader-reply-all')}</button>
-			<button type="button" class="button" onclick={() => latest && composer.forward(latest, reader.bodies.get(latest.id) ?? null)}><Forward size={16} />{t('mailman-reader-forward')}</button>
+			<button type="button" class="button" onclick={() => latest && void composer.forward(latest)}><Forward size={16} />{t('mailman-reader-forward')}</button>
 		</div>
 	</div>
 </div>

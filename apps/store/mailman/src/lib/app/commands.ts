@@ -48,7 +48,7 @@ async function opened() {
 function replyTo(all: boolean) {
 	return () =>
 		void opened().then((found) => {
-			if (found) composer.reply(found.latest, found.rendered, all);
+			if (found) void composer.reply(found.latest, found.rendered, all);
 		});
 }
 
@@ -64,12 +64,10 @@ export function shellCommands(shell: Shell): Command[] {
 	const folders = mail.mailboxes
 		.filter((mailbox) => mailbox.selectable && !mailbox.role)
 		.map((mailbox) => ({ id: `go-mailbox:${mailbox.id}`, title: t('mailman-command-go', { folder: mailbox.name }), run: () => navigate(`mailbox:${mailbox.id}`) }));
-	const moves = mail.mailboxes
-		.filter((mailbox) => mailbox.selectable && !mailbox.role)
-		.map((mailbox) => ({ id: `move-${mailbox.id}`, title: t('mailman-command-move', { folder: mailbox.name }), run: onThreads((threads) => actions.moveTo(mailbox.id, threads)) }));
+	const moves = actions.foldersFor(targets()).map((mailbox) => ({ id: `move-${mailbox.id}`, title: t('mailman-command-move', { folder: mailbox.name }), run: onThreads((threads) => actions.moveTo(mailbox.id, threads)) }));
 	const starred = (threads: number[]) => threads.every((thread) => list.rows.find((row) => row.thread === thread)?.flagged);
 	return [
-		{ id: 'compose', title: t('mailman-command-compose'), keys: 'C', run: () => composer.start() },
+		{ id: 'compose', title: t('mailman-command-compose'), keys: 'C', run: () => void composer.start() },
 		{ id: 'search', title: t('mailman-command-search'), keys: '/', run: shell.focusSearch },
 		{ id: 'archive', title: t('mailman-command-archive'), keys: 'E', run: onThreads((threads) => actions.move('archive', threads)) },
 		{ id: 'trash', title: t('mailman-command-delete'), keys: '#', run: onThreads((threads) => actions.move(list.view === 'trash' ? 'deleteForever' : 'trash', threads)) },
@@ -79,7 +77,7 @@ export function shellCommands(shell: Shell): Command[] {
 		{ id: 'read', title: t('mailman-command-read'), keys: 'Shift I', run: onThreads((threads) => void actions.setRead(threads, true)) },
 		{ id: 'reply', title: t('mailman-command-reply'), keys: 'R', run: replyTo(false) },
 		{ id: 'reply-all', title: t('mailman-command-reply-all'), keys: 'A', run: replyTo(true) },
-		{ id: 'forward', title: t('mailman-command-forward'), keys: 'F', run: () => void opened().then((found) => found && composer.forward(found.latest, found.rendered)) },
+		{ id: 'forward', title: t('mailman-command-forward'), keys: 'F', run: () => void opened().then((found) => found && composer.forward(found.latest)) },
 		{ id: 'junk', title: t('mailman-command-junk'), keys: '!', run: onThreads((threads) => actions.move('spam', threads)) },
 		{ id: 'inbox', title: t('mailman-command-inbox'), keys: 'Shift V', run: onThreads((threads) => actions.move('inbox', threads)) },
 		{ id: 'choose', title: t('mailman-command-choose'), keys: 'X', run: () => list.selected !== null && list.choose(list.selected) },
@@ -98,7 +96,7 @@ export function shellCommands(shell: Shell): Command[] {
 		{ id: 'toggle-screener', title: mail.settings.screener ? t('mailman-command-screener-off') : t('mailman-command-screener-on'), run: () => void mail.updateSettings({ screener: !mail.settings.screener }).then(list.load) },
 		{ id: 'toggle-bundles', title: mail.settings.bundles ? t('mailman-command-bundles-off') : t('mailman-command-bundles-on'), run: () => void mail.updateSettings({ bundles: !mail.settings.bundles }).then(list.load) },
 		{ id: 'shortcuts', title: t('mailman-command-shortcuts'), keys: '?', run: shell.showShortcuts },
-		{ id: 'quit', title: t('mailman-command-quit'), keys: 'Ctrl Q', run: () => void commands.quit() }
+		{ id: 'quit', title: t('mailman-command-quit'), keys: 'Ctrl Q', run: () => void composer.leave(commands.quit) }
 	];
 }
 

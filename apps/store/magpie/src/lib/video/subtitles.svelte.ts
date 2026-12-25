@@ -7,10 +7,6 @@ function seconds(hours: string | undefined, minutes: string, secs: string, fract
 	return Number(hours ?? 0) * 3600 + Number(minutes) * 60 + Number(secs) + Number(fraction.padEnd(3, '0')) / 1000;
 }
 
-export function plainCues(cues: Cue[]) {
-	return cues.map((cue) => ({ ...cue, text: cue.text.replace(MARKUP, '').trim() }));
-}
-
 export function parseSubtitles(text: string): Cue[] {
 	const cues: Cue[] = [];
 	for (const block of text.replace(/\r/g, '').split(/\n{2,}/)) {
@@ -18,19 +14,13 @@ export function parseSubtitles(text: string): Cue[] {
 		const timingAt = lines.findIndex((line) => TIMING.test(line));
 		if (timingAt < 0) continue;
 		const match = TIMING.exec(lines[timingAt])!;
-		const body = lines
-			.slice(timingAt + 1)
-			.join('\n')
-			.replace(MARKUP, '')
-			.trim();
-		if (!body) continue;
 		cues.push({
 			start: seconds(match[1], match[2], match[3], match[4]),
 			end: seconds(match[5], match[6], match[7], match[8]),
-			text: body
+			text: lines.slice(timingAt + 1).join('\n')
 		});
 	}
-	return cues.sort((a, b) => a.start - b.start);
+	return cues;
 }
 
 /** A media element or native video the cues follow. */
@@ -39,14 +29,25 @@ type Timeline = Pick<HTMLMediaElement, 'currentTime' | 'paused' | 'playbackRate'
 export class CueClock {
 	text = $state('');
 	#cues: Cue[] = [];
+	#known = new Set<string>();
 	#media: Timeline | null = null;
 	#timer: ReturnType<typeof setTimeout> | undefined;
 
-	attach(media: Timeline, cues: Cue[]) {
+	attach(media: Timeline) {
 		this.detach();
 		this.#media = media;
-		this.#cues = cues;
 		for (const event of ['play', 'pause', 'seeked', 'ratechange', 'playing', 'waiting']) media.addEventListener(event, this.sync);
+	}
+
+	add(cues: Cue[]) {
+		for (const { start, end, text } of cues) {
+			const plain = text.replace(MARKUP, '').trim();
+			const key = `${start} ${plain}`;
+			if (!plain || this.#known.has(key)) continue;
+			this.#known.add(key);
+			this.#cues.push({ start, end, text: plain });
+		}
+		this.#cues.sort((a, b) => a.start - b.start);
 		this.sync();
 	}
 
@@ -55,6 +56,7 @@ export class CueClock {
 		for (const event of ['play', 'pause', 'seeked', 'ratechange', 'playing', 'waiting']) this.#media?.removeEventListener(event, this.sync);
 		this.#media = null;
 		this.#cues = [];
+		this.#known.clear();
 		this.text = '';
 	}
 

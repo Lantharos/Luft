@@ -7,7 +7,7 @@ class Opened {
 
 	handle(launches: Launch[], initial: boolean) {
 		for (const launch of launches) {
-			if (launch.kind === 'mailto') composer.mailto(launch.url);
+			if (launch.kind === 'mailto') void composer.mailto(launch.url);
 			else this.file = launch.path;
 		}
 		if (initial) this.focused = launches.length > 0 && launches.every((launch) => launch.kind === 'message');

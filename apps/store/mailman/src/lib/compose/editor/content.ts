@@ -1,6 +1,6 @@
 import type { Attached } from '#lib/bindings.js';
-import type { Content } from './composer.svelte';
-import { escapeHtml } from './html';
+import type { Content } from '../composition';
+import { escapeHtml } from '../html';
 
 const BLOCKS = new Set(['P', 'DIV', 'LI', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'PRE', 'UL', 'OL', 'TR']);
 

@@ -75,6 +75,6 @@ pub fn add(context: &Context, stick: &Block, image: &Image, replace: bool) -> Re
         uncached,
     };
     copy::add(&ventoy, image, replace, |stage, done, total| {
-        context.progress(stage, done, total)
+        context.advance(stage, done, total)
     })
 }

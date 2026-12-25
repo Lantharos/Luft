@@ -55,7 +55,7 @@ pub fn write(context: &Context, source: &Source, spots: &Spots) -> Result<(), St
     let opened = source.open().map_err(|error| error.to_string())?;
     let total = opened.total;
     let mut hashing = Hashing::new(opened.reader, |read| {
-        context.progress(Stage::Downloading, read, total)
+        context.advance(Stage::Downloading, read, total)
     });
     let mut volumes = Volumes::new(target(spots.loader.to_owned(), spots.folder.to_owned()));
     iso::extract(&mut hashing, &mut volumes)

@@ -7608,6 +7608,7 @@ dependencies = [
  "rand 0.10.5",
  "roxmltree",
  "rusqlite",
+ "rustix",
  "rustls",
  "rustls-platform-verifier",
  "sabine",

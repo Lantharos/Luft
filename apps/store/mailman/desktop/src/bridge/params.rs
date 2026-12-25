@@ -2,7 +2,7 @@ use serde::Deserialize;
 use specta::Type;
 
 use crate::accounts::{AccountConfig, Provider};
-use crate::mail::compose::Draft;
+use crate::mail::compose::{Composition, Draft};
 use crate::store::{Cursor, Identity, Settings, Verdict};
 
 #[derive(Deserialize, Type)]
@@ -135,6 +135,18 @@ pub struct Query {
 #[derive(Deserialize, Type)]
 pub struct Send {
     pub draft: Draft,
+    pub replaces: Option<i64>,
+}
+
+#[derive(Deserialize, Type)]
+pub struct Unfinished {
+    pub composition: Option<Composition>,
+}
+
+#[derive(Deserialize, Type)]
+pub struct Attachments {
+    pub id: i64,
+    pub indexes: Vec<u32>,
 }
 
 #[derive(Deserialize, Type)]

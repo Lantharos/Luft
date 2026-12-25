@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use super::ImapRemote;
 use crate::mail::envelope;
+use crate::protocols::Failure;
 use crate::protocols::imap::uid_set;
 
 impl ImapRemote {
@@ -10,7 +11,7 @@ impl ImapRemote {
         source: &str,
         target: &str,
         uids: &[u32],
-    ) -> Result<HashMap<u32, u32>, String> {
+    ) -> Result<HashMap<u32, u32>, Failure> {
         if self.client.has("UIDPLUS") {
             self.select(source)?;
             return Ok(self
@@ -45,11 +46,38 @@ impl ImapRemote {
         Ok(moved)
     }
 
+    /// Puts a draft in a folder and says which number it got there, unless the
+    /// server keeps that to itself.
+    pub(super) fn append_draft(&mut self, path: &str, raw: &[u8]) -> Result<Option<u32>, Failure> {
+        const FLAGS: &str = "\\Seen \\Draft";
+        if self.client.has("UIDPLUS") {
+            return self.client.append(path, FLAGS, raw);
+        }
+        let first_new = self.client.select(path, None, false)?.uidnext;
+        self.selected = Some(path.to_owned());
+        self.client.append(path, FLAGS, raw)?;
+        Ok(self.appended_since(path, first_new, raw).unwrap_or(None))
+    }
+
+    fn appended_since(
+        &mut self,
+        path: &str,
+        first_new: u32,
+        raw: &[u8],
+    ) -> Result<Option<u32>, Failure> {
+        self.client.select(path, None, false)?;
+        let message_id = envelope::parse(raw).message_id;
+        Ok(self
+            .unique_message_ids(&format!("{first_new}:*"), first_new)?
+            .into_iter()
+            .find_map(|(uid, found)| (Some(found) == message_id).then_some(uid)))
+    }
+
     fn unique_message_ids(
         &mut self,
         set: &str,
         lowest: u32,
-    ) -> Result<HashMap<u32, String>, String> {
+    ) -> Result<HashMap<u32, String>, Failure> {
         let found: Vec<(u32, String)> = self
             .client
             .fetch_headers(set)?

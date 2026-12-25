@@ -47,7 +47,7 @@ pub fn write(
     length: u64,
     sector: u64,
     device: &mut impl Write,
-    mut progress: impl FnMut(u64),
+    mut progress: impl FnMut(u64) -> io::Result<()>,
 ) -> io::Result<[u8; 32]> {
     let mut buffer = Aligned::new();
     let mut hasher = Sha256::new();
@@ -61,7 +61,7 @@ pub fn write(
         chunk[wanted..whole].fill(0);
         device.write_all(&chunk[..whole])?;
         done += wanted as u64;
-        progress(done);
+        progress(done)?;
     }
     device.flush()?;
     Ok(hasher.finalize().into())
@@ -71,7 +71,7 @@ pub fn read_back(
     device: &mut impl Read,
     length: u64,
     sector: u64,
-    mut progress: impl FnMut(u64),
+    mut progress: impl FnMut(u64) -> io::Result<()>,
 ) -> io::Result<[u8; 32]> {
     let mut buffer = Aligned::new();
     let mut hasher = Sha256::new();
@@ -89,7 +89,7 @@ pub fn read_back(
         }
         hasher.update(&chunk[..wanted]);
         done += wanted as u64;
-        progress(done);
+        progress(done)?;
     }
     Ok(hasher.finalize().into())
 }
@@ -110,13 +110,14 @@ mod tests {
         let mut stick = Cursor::new(vec![0xff; CHUNK * 3]);
         let mut seen = Vec::new();
         let written = write(&mut &iso[..], iso.len() as u64, 512, &mut stick, |done| {
-            seen.push(done)
+            seen.push(done);
+            Ok(())
         })
         .unwrap();
         assert_eq!(written, <[u8; 32]>::from(Sha256::digest(&iso)));
         assert_eq!(seen.last(), Some(&(iso.len() as u64)));
         stick.set_position(0);
-        let read = read_back(&mut stick, iso.len() as u64, 512, |_| {}).unwrap();
+        let read = read_back(&mut stick, iso.len() as u64, 512, |_| Ok(())).unwrap();
         assert_eq!(read, written);
         assert_eq!(&stick.get_ref()[..iso.len()], &iso[..]);
     }
@@ -125,7 +126,14 @@ mod tests {
     fn the_last_chunk_fills_a_whole_sector() {
         let iso = image(4096 + 2048);
         let mut stick = Cursor::new(vec![0xff; 16384]);
-        write(&mut &iso[..], iso.len() as u64, 4096, &mut stick, |_| {}).unwrap();
+        write(
+            &mut &iso[..],
+            iso.len() as u64,
+            4096,
+            &mut stick,
+            |_| Ok(()),
+        )
+        .unwrap();
         assert_eq!(stick.position(), 8192);
         assert!(
             stick.get_ref()[iso.len()..8192]
@@ -138,11 +146,11 @@ mod tests {
     fn a_damaged_stick_reads_back_differently() {
         let iso = image(CHUNK + 4096);
         let mut stick = Cursor::new(vec![0; CHUNK * 2]);
-        let written = write(&mut &iso[..], iso.len() as u64, 512, &mut stick, |_| {}).unwrap();
+        let written = write(&mut &iso[..], iso.len() as u64, 512, &mut stick, |_| Ok(())).unwrap();
         stick.get_mut()[CHUNK + 7] ^= 1;
         stick.set_position(0);
         assert_ne!(
-            read_back(&mut stick, iso.len() as u64, 512, |_| {}).unwrap(),
+            read_back(&mut stick, iso.len() as u64, 512, |_| Ok(())).unwrap(),
             written
         );
     }
@@ -151,6 +159,6 @@ mod tests {
     fn a_short_iso_is_an_error() {
         let iso = image(1000);
         let mut stick = Cursor::new(vec![0; 4096]);
-        assert!(write(&mut &iso[..], 2048, 512, &mut stick, |_| {}).is_err());
+        assert!(write(&mut &iso[..], 2048, 512, &mut stick, |_| Ok(())).is_err());
     }
 }

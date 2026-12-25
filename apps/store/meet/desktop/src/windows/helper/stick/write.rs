@@ -34,7 +34,7 @@ pub fn flash(
     let sector = stick.LogicalSectorSize.max(512) as u64;
     context.progress(Stage::Writing, 0, length);
     let written = flash::write(&mut iso, length, sector, &mut device, |done| {
-        context.progress(Stage::Writing, done, length)
+        context.advance(Stage::Writing, done, length)
     })
     .map_err(|error| t!(L10N, "stick-write-stopped", error = error.to_string()))?;
     device
@@ -46,7 +46,7 @@ pub fn flash(
         .map_err(|error| error.to_string())?;
     context.progress(Stage::Verifying, 0, length);
     let read = flash::read_back(&mut device, length, sector, |done| {
-        context.progress(Stage::Verifying, done, length)
+        context.advance(Stage::Verifying, done, length)
     })
     .map_err(|error| t!(L10N, "stick-read-back-failed", error = error.to_string()))?;
     read_back_matches(&written, &read)?;

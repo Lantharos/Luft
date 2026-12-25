@@ -71,7 +71,6 @@
 		document.documentElement.dataset.scheme = appearance.scheme;
 	});
 
-
 	onMount(() => {
 		const stops = [
 			events.mailmanChanged(scheduleRefresh),
@@ -81,6 +80,7 @@
 			events.mailmanIdentities(() => void mail.reloadSenders()),
 			events.mailmanOpen(() => void takeOpening()),
 			events.mailmanOutbox(composer.receive),
+			events.mailmanCloseAsked(() => void composer.leave(appWindow.close)),
 			events.mailmanReturned((message) => toasts.show(message, { failed: true })),
 			sabineEvents.openUrlsAvailable(() => void api.takeLaunches().then((launches) => opened.handle(launches, false)))
 		];
@@ -92,6 +92,7 @@
 		const [state, reading] = await Promise.all([commands.appState(), appWindow.restoredState<Reading>()]);
 		appearance.start(state);
 		mail.start(state);
+		void composer.restore();
 		opened.handle(await api.takeLaunches(), true);
 		await reopen(reading ?? undefined);
 		keepReading();
@@ -137,7 +138,7 @@
 		if (!paths?.length) return;
 		if (!composer.current) return void (opened.file = paths[0]);
 		const attached = await commands.describeFiles({ paths }).catch(toasts.fail);
-		if (attached && composer.current) composer.current.attachments = [...composer.current.attachments, ...attached.map((file) => ({ ...file, cid: null }))];
+		if (attached && composer.current) composer.current.attachments = [...composer.current.attachments, ...attached];
 	}
 
 	function showPalette() {

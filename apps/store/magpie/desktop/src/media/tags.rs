@@ -1,5 +1,7 @@
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Once;
 use std::thread;
 
 use lofty::file::{AudioFile, TaggedFileExt};
@@ -11,6 +13,7 @@ use specta::Type;
 use crate::cache;
 use crate::folder::kinds::{Kind, kind};
 
+const ART_BUDGET: u64 = 256 * 1024 * 1024;
 const FOLDER_ART: [&str; 4] = ["cover", "folder", "front", "album"];
 const ART_EXTENSIONS: [&str; 4] = ["jpg", "jpeg", "png", "webp"];
 
@@ -30,14 +33,26 @@ pub struct Tags {
     art: Option<String>,
 }
 
+/// Drops the covers used longest ago, before any is handed out that something
+/// may still be showing.
+fn prune_art() {
+    static PRUNED: Once = Once::new();
+    PRUNED.call_once(|| {
+        if let Ok(folder) = cache::folder("art") {
+            cache::prune(&folder, ART_BUDGET);
+        }
+    });
+}
+
 pub fn read_all(paths: Vec<String>) -> Vec<Tags> {
+    prune_art();
     let paths: Vec<_> = paths
         .into_iter()
         .filter(|path| kind(Path::new(path)) == Some(Kind::Audio))
         .collect();
     let workers = thread::available_parallelism().map_or(2, |cores| cores.get().min(4));
     let chunk = paths.len().div_ceil(workers).max(1);
-    thread::scope(|scope| {
+    let mut all: Vec<Tags> = thread::scope(|scope| {
         let handles: Vec<_> = paths
             .chunks(chunk)
             .map(|chunk| {
@@ -48,7 +63,21 @@ pub fn read_all(paths: Vec<String>) -> Vec<Tags> {
             .into_iter()
             .flat_map(|handle| handle.join().unwrap_or_default())
             .collect()
-    })
+    });
+    add_folder_art(&mut all);
+    all
+}
+
+fn add_folder_art(all: &mut [Tags]) {
+    let mut found: HashMap<PathBuf, Option<String>> = HashMap::new();
+    for tags in all.iter_mut().filter(|tags| tags.art.is_none()) {
+        if let Some(folder) = Path::new(&tags.path).parent() {
+            tags.art = found
+                .entry(folder.to_owned())
+                .or_insert_with(|| folder_art(folder))
+                .clone();
+        }
+    }
 }
 
 fn read(path: &str) -> Tags {
@@ -65,7 +94,6 @@ fn read(path: &str) -> Tags {
         })
         .unwrap_or_default();
     tags.path = path.to_string();
-    tags.art = tags.art.or_else(|| folder_art(source));
     tags
 }
 
@@ -109,14 +137,15 @@ fn embedded_art(tag: &Tag) -> Option<String> {
         .unwrap_or("jpg");
     let folder = cache::folder("art").ok()?;
     let target = folder.join(format!("{}.{extension}", cache::digest(picture.data())));
-    if !target.exists() {
+    if target.exists() {
+        cache::touch(&target);
+    } else {
         luft_app::files::replace(&target, picture.data()).ok()?;
     }
     Some(target.to_string_lossy().into_owned())
 }
 
-fn folder_art(source: &Path) -> Option<String> {
-    let folder = source.parent()?;
+fn folder_art(folder: &Path) -> Option<String> {
     let entries: Vec<PathBuf> = fs::read_dir(folder)
         .ok()?
         .flatten()

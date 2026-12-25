@@ -20,15 +20,17 @@ static DOWNLOADS: AtomicU64 = AtomicU64::new(0);
 fn is_on_the_internet(address: IpAddr) -> bool {
     match address {
         IpAddr::V4(address) => {
-            let [first, second, ..] = address.octets();
+            let [first, second, third, _] = address.octets();
             !(address.is_loopback()
                 || address.is_private()
                 || address.is_link_local()
                 || address.is_unspecified()
-                || address.is_broadcast()
                 || address.is_multicast()
                 || first == 0
-                || (first == 100 && second & 0xc0 == 64))
+                || first >= 240
+                || (first == 100 && second & 0xc0 == 64)
+                || (first == 198 && second & 0xfe == 18)
+                || (first, second, third) == (192, 0, 0))
         }
         IpAddr::V6(address) => match address.to_ipv4_mapped() {
             Some(mapped) => is_on_the_internet(IpAddr::V4(mapped)),
@@ -71,15 +73,23 @@ impl Resolver for InternetOnly {
     }
 }
 
-fn agent() -> ureq::Agent {
+/// An agent that reaches nothing on this computer or its network, checked on
+/// the address really used, also after a redirect.
+pub fn internet_only(config: Config) -> ureq::Agent {
     ureq::Agent::with_parts(
+        config,
+        DefaultConnector::default(),
+        InternetOnly(DefaultResolver::default()),
+    )
+}
+
+fn agent() -> ureq::Agent {
+    internet_only(
         ureq::Agent::config_builder()
             .timeout_global(Some(TIMEOUT))
             .user_agent(USER_AGENT)
             .tls_config(luft_tls::ureq(luft_tls::Peer::Anyone))
             .build(),
-        DefaultConnector::default(),
-        InternetOnly(DefaultResolver::default()),
     )
 }
 
@@ -107,9 +117,12 @@ fn download(agent: &ureq::Agent, url: &str, path: &Path) -> Option<()> {
     response
         .into_body()
         .into_reader()
-        .take(MAX_IMAGE_BYTES)
+        .take(MAX_IMAGE_BYTES + 1)
         .read_to_end(&mut bytes)
         .ok()?;
+    if bytes.len() as u64 > MAX_IMAGE_BYTES {
+        return None;
+    }
     let partial = path.with_extension(DOWNLOADS.fetch_add(1, Ordering::Relaxed).to_string());
     std::fs::write(&partial, bytes)
         .and_then(|()| std::fs::rename(&partial, path))
@@ -159,6 +172,9 @@ mod tests {
             "192.168.1.1",
             "169.254.169.254",
             "100.64.0.1",
+            "198.18.0.1",
+            "192.0.0.8",
+            "255.255.255.255",
             "0.0.0.0",
             "::1",
             "::",

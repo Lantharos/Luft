@@ -78,7 +78,7 @@ impl Packing {
         path: &str,
         modified: Option<u64>,
         source: &mut impl Read,
-        progress: impl FnMut(u64),
+        progress: impl FnMut(u64) -> io::Result<()>,
     ) -> io::Result<()> {
         let blob = self.files.len() as u64 + 1;
         let size = self.chunks.seal(&self.root, blob, source, progress)?;
@@ -97,7 +97,7 @@ impl Packing {
         };
         let list = serde_json::to_vec(&contents).map_err(damaged)?;
         self.chunks
-            .seal(&self.root, LIST, &mut list.as_slice(), |_| {})
+            .seal(&self.root, LIST, &mut list.as_slice(), |_| Ok(()))
             .map(drop)
     }
 }

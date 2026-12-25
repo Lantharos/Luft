@@ -101,6 +101,13 @@ pub fn remove(variables: &impl Variables, numbers: &[u16]) -> Result<(), String>
     )
 }
 
+pub fn remove_made(variables: &impl Variables, number: u16) -> Result<(), String> {
+    match entry(variables, number)? {
+        Some(option) if !load_option::ours(&option) => Ok(()),
+        _ => remove(variables, &[number]),
+    }
+}
+
 pub fn boot_next(variables: &impl Variables, number: u16) -> Result<(), String> {
     variables.write("BootNext", &number.to_le_bytes())
 }

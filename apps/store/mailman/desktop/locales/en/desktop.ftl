@@ -47,6 +47,7 @@ mailman-error-no-drafts = This account has no Drafts folder
 mailman-error-no-sent = This account has no Sent folder
 mailman-error-folder-gone = This folder is gone
 mailman-error-folder-missing = That folder no longer exists
+mailman-error-other-account = That folder belongs to another account
 mailman-error-message-gone = That message is gone
 mailman-error-this-message-gone = This message is gone
 mailman-error-message-unreadable = This message can't be read
@@ -104,6 +105,7 @@ mailman-error-push-scheme = Push over { $scheme } isn't supported
 
 ## Changes the server didn't take; $error says why
 
+mailman-error-draft-not-uploaded = Your draft is only on this computer: { $error }
 mailman-error-copy-not-saved = Sent, but couldn't save a copy to Sent: { $error }
 mailman-error-move-failed = { $count ->
     [1] Couldn't move a message: { $error }

@@ -11,7 +11,6 @@
 	import Trash from '@luft/symbols/icons/trash-2';
 	import * as actions from '#lib/mail/actions.js';
 	import { list } from '#lib/mail/list.svelte.js';
-	import { mail } from '#lib/mail/mail.svelte.js';
 	import LaterPopover from '#lib/shell/LaterPopover.svelte';
 	import { reader } from './reader.svelte';
 
@@ -21,8 +20,7 @@
 	let rows = $derived(list.rows.filter((row) => threads.includes(row.thread)));
 	let starred = $derived(bulk ? rows.every((row) => row.flagged) : reader.messages.some((message) => message.flagged));
 	let archivable = $derived(list.view !== 'archive' && (bulk || reader.messages.some((message) => message.role === 'inbox')));
-	let account = $derived(latest?.account ?? rows[0]?.account ?? null);
-	let folders = $derived(account === null || rows.some((row) => row.account !== account) ? [] : mail.folders(account));
+	let folders = $derived(actions.foldersFor(threads));
 	let laterAnchor = $state<HTMLElement | null>(null);
 
 	export function later(anchor: HTMLElement | null = null) {

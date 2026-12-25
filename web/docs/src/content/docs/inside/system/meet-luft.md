@@ -15,7 +15,7 @@ Every computer gets the same ISO, which starts the standard image and carries th
 {"name": "luft-1.1.iso", "version": "1.1", "size": 2147483648, "sha256": "…"}
 ```
 
-Meet Luft takes the name and size from it, and the checksum from the ISO's signed `.sha256`; when the two checksums disagree, it refuses the download. Both files are signed, and [Keys, signatures and the build](/inside/security/keys/) says with what and how old builds are kept out. Meet Luft remembers the copied build by its checksum in `LiveOS\iso.sha256`, which is how it knows a newer one is out.
+Meet Luft takes the name and size from it, and the checksum from the ISO's signed `.sha256`; when the two checksums disagree, it refuses the download. An ISO being downloaded for a USB stick stays when the connection drops or Meet Luft closes, and the next try carries on from it. Both files are signed, and [Keys, signatures and the build](/inside/security/keys/) says with what and how old builds are kept out. Meet Luft remembers the copied build by its checksum in `LiveOS\iso.sha256`, which is how it knows a newer one is out.
 
 On Windows, the live system is unpacked from the ISO under temporary names as it downloads, and only takes their place once the whole ISO matched its checksum. If an update of the copied build stops halfway, Meet Luft won't restart into Luft until it finishes.
 
@@ -26,6 +26,8 @@ Windows shrinks its own partition through its storage service, as Disk Managemen
 Meet Luft adds a firmware start entry called *Meet Luft* at the end of the boot order and asks for it once with `BootNext`. Some firmware drops entries it doesn't recognise, so the entry is put back before every restart. Luft starts through Fedora's signed shim and GRUB, as the stick does, so Secure Boot can stay on.
 
 The window runs as the signed-in person, so it sees their folders and settings. A helper does the disk and firmware work with the administrator rights Windows grants once. The helper loads Windows' libraries only from `System32`, never from the folder Meet Luft runs from, and keeps what it handles, such as exported Wi-Fi networks and Bluetooth keys, in `C:\ProgramData\Lantharos\Meet Luft`, which only administrators can open. Failed steps are logged to `%LOCALAPPDATA%\Sabine\logs\meet.jsonl`.
+
+The helper, on Linux too, ends with the window. A download, a moving box or a stick still being written stops within moments of closing Meet Luft, which also takes back the partitions or folder of a first setup. Steps that can't stop halfway, such as shrinking Windows, finish first, and the helper of a reopened Meet Luft waits for them.
 
 ### Where Luft goes
 

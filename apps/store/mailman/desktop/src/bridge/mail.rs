@@ -10,7 +10,7 @@ use super::params::*;
 use crate::events::IMAGES;
 use crate::l10n::L10N;
 use crate::mail::envelope::{self, Address};
-use crate::mail::{images, render};
+use crate::mail::{files, images, render};
 use crate::services::{actions, cache};
 use crate::state::MailmanState;
 use crate::store::View;
@@ -61,33 +61,13 @@ fn remote_images(state: &MailmanState, Urls { urls }: Urls) -> Result<(), String
     Ok(())
 }
 
-fn safe_name(name: &str) -> String {
-    let cleaned: String = name
-        .chars()
-        .map(|character| {
-            if matches!(character, '/' | '\\' | '\0') {
-                '_'
-            } else {
-                character
-            }
-        })
-        .collect();
-    if cleaned.trim_matches('.').is_empty() {
-        "attachment".into()
-    } else {
-        cleaned
-    }
-}
-
 fn open_attachment(state: &MailmanState, part: Part) -> Result<(), String> {
     let (name, bytes) = raw_attachment(state, &part)?;
     let folder = match &part.file {
         Some(file) => cache::opened_file(file).join("attachments"),
         None => cache::message_attachments(part.id.unwrap_or_default()),
     };
-    std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
-    let path = folder.join(safe_name(&name));
-    std::fs::write(&path, bytes).map_err(|error| error.to_string())?;
+    let path = files::write(&folder, &name, &bytes).map_err(|error| error.to_string())?;
     block_on(portal::open_path(&path, part.token.as_deref()))
 }
 
@@ -95,7 +75,7 @@ async fn save_attachment(state: MailmanState, part: Part) -> Result<Option<Strin
     let (name, bytes) = spawn_blocking(move || raw_attachment(&state, &part))
         .await
         .map_err(|error| error.to_string())??;
-    let name = safe_name(&name);
+    let name = files::safe_name(&name);
     let downloads = dirs::download_dir();
     let chooser = FileChooser {
         title: &t!(L10N, "mailman-dialog-save-attachment"),

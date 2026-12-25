@@ -4,11 +4,13 @@ mod response;
 mod utf7;
 
 pub use client::Client;
-use parse::quote;
+use mail_parser::MessageParser;
+use parse::{Value, quote};
 pub use parse::{parse_uid_set, uid_set};
 use response::Untagged;
 
 use crate::mail::envelope::HEADERS;
+use crate::protocols::Failure;
 use crate::store::Role;
 
 pub struct RemoteMailbox {
@@ -37,6 +39,7 @@ pub struct Header {
     pub uid: u32,
     pub flags: Vec<String>,
     pub size: u64,
+    pub arrived: Option<i64>,
     pub raw: Vec<u8>,
 }
 
@@ -73,7 +76,7 @@ impl Client {
             .collect())
     }
 
-    pub fn create_archive(&mut self) -> Result<(), String> {
+    pub fn create_archive(&mut self) -> Result<(), Failure> {
         let command = if self.has("CREATE-SPECIAL-USE") {
             r#"CREATE "Archive" (USE (\Archive))"#
         } else {
@@ -87,7 +90,7 @@ impl Client {
         path: &str,
         known: Option<(u32, u64)>,
         qresync: bool,
-    ) -> Result<Selected, String> {
+    ) -> Result<Selected, Failure> {
         let modifier = match known {
             Some((uidvalidity, modseq)) if qresync => {
                 format!(" (QRESYNC ({uidvalidity} {modseq}))")
@@ -139,10 +142,10 @@ impl Client {
             .collect())
     }
 
-    pub fn fetch_headers(&mut self, set: &str) -> Result<Vec<Header>, String> {
+    pub fn fetch_headers(&mut self, set: &str) -> Result<Vec<Header>, Failure> {
         let fields = HEADERS.join(" ");
         let reply = self.run(&format!(
-            "UID FETCH {set} (UID FLAGS RFC822.SIZE BODY.PEEK[HEADER.FIELDS ({fields})])"
+            "UID FETCH {set} (UID FLAGS INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER.FIELDS ({fields})])"
         ))?;
         Ok(fetches(reply.untagged)
             .filter_map(|fetch| {
@@ -150,6 +153,10 @@ impl Client {
                     uid: fetch.uid()?,
                     flags: fetch.flags().unwrap_or_default(),
                     size: fetch.number("RFC822.SIZE").unwrap_or(0),
+                    arrived: fetch
+                        .get("INTERNALDATE")
+                        .and_then(Value::text)
+                        .and_then(|date| internal_date(&date)),
                     raw: fetch
                         .section("BODY[")
                         .filter(|raw| !raw.is_empty())?
@@ -185,7 +192,7 @@ impl Client {
             .collect())
     }
 
-    pub fn store_flag(&mut self, uids: &[u32], flag: &str, add: bool) -> Result<(), String> {
+    pub fn store_flag(&mut self, uids: &[u32], flag: &str, add: bool) -> Result<(), Failure> {
         let sign = if add { '+' } else { '-' };
         self.run(&format!(
             "UID STORE {} {sign}FLAGS.SILENT ({flag})",
@@ -194,7 +201,11 @@ impl Client {
         .map(drop)
     }
 
-    pub fn move_messages(&mut self, uids: &[u32], target: &str) -> Result<Vec<(u32, u32)>, String> {
+    pub fn move_messages(
+        &mut self,
+        uids: &[u32],
+        target: &str,
+    ) -> Result<Vec<(u32, u32)>, Failure> {
         let set = uid_set(uids);
         if self.has("MOVE") {
             let reply = self.run(&format!("UID MOVE {set} {}", quote(target)))?;
@@ -205,7 +216,7 @@ impl Client {
         Ok(copied(&reply))
     }
 
-    pub fn expunge(&mut self, uids: &[u32]) -> Result<(), String> {
+    pub fn expunge(&mut self, uids: &[u32]) -> Result<(), Failure> {
         let set = uid_set(uids);
         self.run(&format!("UID STORE {set} +FLAGS.SILENT (\\Deleted)"))?;
         let command = if self.has("UIDPLUS") {
@@ -216,10 +227,18 @@ impl Client {
         self.run(&command).map(drop)
     }
 
-    pub fn append(&mut self, path: &str, flags: &str, raw: &[u8]) -> Result<(), String> {
-        self.run_with_literal(&format!("APPEND {} ({flags})", quote(path)), raw)
-            .map(drop)
+    pub fn append(&mut self, path: &str, flags: &str, raw: &[u8]) -> Result<Option<u32>, Failure> {
+        let reply = self.run_with_literal(&format!("APPEND {} ({flags})", quote(path)), raw)?;
+        Ok(reply.code.as_deref().and_then(appended))
     }
+}
+
+fn appended(code: &str) -> Option<u32> {
+    let mut words = code.split_whitespace();
+    words
+        .next()
+        .filter(|word| word.eq_ignore_ascii_case("APPENDUID"))?;
+    words.nth(1)?.parse().ok()
 }
 
 fn copied(reply: &client::Reply) -> Vec<(u32, u32)> {
@@ -297,4 +316,14 @@ fn remote_mailbox(
         path,
         role,
     }
+}
+
+/// When the server took the message in, written like a mail's own date but with
+/// dashes in it.
+fn internal_date(text: &str) -> Option<i64> {
+    let header = format!("Date: {}\r\n\r\n", text.trim().replacen('-', " ", 2));
+    MessageParser::new()
+        .parse_headers(header.as_bytes())?
+        .date()
+        .map(|date| date.to_timestamp())
 }

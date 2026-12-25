@@ -10,6 +10,10 @@ use std::os::windows::io::AsRawHandle;
 use serde_json::Value;
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::System::Pipes::GetNamedPipeServerProcessId;
+use windows::Win32::System::Threading::{
+    CreateMutexW, INFINITE, ReleaseMutex, WaitForSingleObject,
+};
+use windows::core::{Owned, w};
 
 use crate::protocol::{Call, Fitting, Preparing, Resizing, Restarting, Searching, Sourced};
 pub use crate::serving::Context;
@@ -39,7 +43,26 @@ fn server_is(pipe: &File, parent: u32) -> bool {
         && server == parent
 }
 
+struct Alone(Owned<HANDLE>);
+
+impl Alone {
+    /// Waits for the helper of a Meet Luft that has closed to clear up after itself.
+    fn wait() -> windows::core::Result<Self> {
+        let name = w!(r"Global\com.lantharos.meet.helper");
+        let mutex = unsafe { Owned::new(CreateMutexW(None, false, name)?) };
+        unsafe { WaitForSingleObject(*mutex, INFINITE) };
+        Ok(Self(mutex))
+    }
+}
+
+impl Drop for Alone {
+    fn drop(&mut self) {
+        let _ = unsafe { ReleaseMutex(*self.0) };
+    }
+}
+
 fn handle(context: &Context, call: Call) -> Result<Value, String> {
+    let _alone = Alone::wait().map_err(|error| error.to_string())?;
     let value = match call {
         Call::Check(Sourced { source }) => serde_json::to_value(prepare::check(&source)?),
         Call::Prepare(Preparing {

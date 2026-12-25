@@ -61,6 +61,6 @@ pub fn add(
         uncached,
     };
     copy::add(&ventoy, image, replace, |stage, done, total| {
-        context.progress(stage, done, total)
+        context.advance(stage, done, total)
     })
 }

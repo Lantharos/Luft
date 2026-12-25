@@ -9,6 +9,7 @@ use luft_i18n::t;
 use super::response::{self, Response, Status, Untagged};
 use crate::accounts::{Login, SignInError};
 use crate::l10n::L10N;
+use crate::protocols::Failure;
 use crate::protocols::net::{Security, Server, Stream};
 
 const READ_TIMEOUT: Duration = Duration::from_secs(90);
@@ -166,9 +167,10 @@ impl Client {
             .map_err(|error| error.to_string())
     }
 
-    pub fn run(&mut self, command: &str) -> Result<Reply, String> {
+    pub fn run(&mut self, command: &str) -> Result<Reply, Failure> {
         let tag = self.tag();
-        self.send(format!("{tag} {command}\r\n").as_bytes())?;
+        self.send(format!("{tag} {command}\r\n").as_bytes())
+            .map_err(Failure::Lost)?;
         self.finish(&tag, command)
     }
 
@@ -181,8 +183,10 @@ impl Client {
             .map_err(|refused| SignInError::Refused(failed(refused)))
     }
 
-    fn finish(&mut self, tag: &str, command: &str) -> Result<Reply, String> {
-        self.outcome(tag, command)?
+    fn finish(&mut self, tag: &str, command: &str) -> Result<Reply, Failure> {
+        self.outcome(tag, command)
+            .map_err(Failure::Lost)?
+            .map_err(Failure::Refused)
     }
 
     fn outcome(&mut self, tag: &str, command: &str) -> Result<Result<Reply, String>, String> {
@@ -217,20 +221,25 @@ impl Client {
         }
     }
 
-    pub fn run_with_literal(&mut self, command: &str, literal: &[u8]) -> Result<Reply, String> {
+    pub fn run_with_literal(&mut self, command: &str, literal: &[u8]) -> Result<Reply, Failure> {
         let tag = self.tag();
         if self.has("LITERAL+") {
-            self.send(format!("{tag} {command} {{{}+}}\r\n", literal.len()).as_bytes())?;
+            self.send(format!("{tag} {command} {{{}+}}\r\n", literal.len()).as_bytes())
+                .map_err(Failure::Lost)?;
         } else {
-            self.send(format!("{tag} {command} {{{}}}\r\n", literal.len()).as_bytes())?;
-            match self.read()? {
-                Response::Continue => {}
-                Response::Tagged { text, .. } => return Err(text),
-                Response::Untagged(_) => return Err("the server didn't accept the message".into()),
+            self.send(format!("{tag} {command} {{{}}}\r\n", literal.len()).as_bytes())
+                .map_err(Failure::Lost)?;
+            loop {
+                match self.read().map_err(Failure::Lost)? {
+                    Response::Continue => break,
+                    Response::Tagged { text, .. } => return Err(Failure::Refused(text)),
+                    Response::Untagged(_) => {}
+                }
             }
         }
-        self.send(literal)?;
-        self.send(b"\r\n")?;
+        self.send(literal)
+            .and_then(|_| self.send(b"\r\n"))
+            .map_err(Failure::Lost)?;
         self.finish(&tag, command)
     }
 

@@ -5,7 +5,7 @@
 	import Play from '@luft/symbols/icons/play';
 	import { onDestroy } from 'svelte';
 	import { commands } from '#lib/bindings.js';
-	import type { Cue, Item, MediaAction, SubtitleTrack, VideoInfo } from '#lib/bindings.js';
+	import type { Item, MediaAction, SubtitleTrack, VideoInfo } from '#lib/bindings.js';
 	import { chrome } from '#lib/app/chrome.svelte.js';
 	import { registerKeys } from '#lib/app/keys.js';
 	import { fileSource } from '#lib/bridge/index.js';
@@ -14,9 +14,10 @@
 	import { volume } from '#lib/playback/volume.svelte.js';
 	import CantShow from '#lib/shell/CantShow.svelte';
 	import { explain, playable } from './codecs';
+	import { EmbeddedSubtitles } from './embedded-subtitles';
 	import { FramePreview } from './frame-preview';
 	import { savedPosition, savePosition } from './positions';
-	import { CueClock, parseSubtitles, plainCues } from './subtitles.svelte';
+	import { CueClock, parseSubtitles } from './subtitles.svelte';
 	import VideoControls from './VideoControls.svelte';
 
 	const SAVE_EVERY_MS = 5000;
@@ -28,7 +29,7 @@
 		timeupdate: progress,
 		play: playing,
 		pause: playing,
-		seeked: () => mediaSession.update(owner),
+		seeked,
 		ratechange: () => ((rate = media!.playbackRate), mediaSession.update(owner)),
 		ended: remember
 	};
@@ -37,6 +38,7 @@
 
 	const source = $derived(fileSource(item.path, item.modified));
 	const clock = new CueClock();
+	const embedded = new EmbeddedSubtitles((cues) => clock.add(cues));
 	const track = Math.floor(Math.random() * 1e9);
 
 	let video = $state<HTMLVideoElement>();
@@ -151,6 +153,7 @@
 	onDestroy(() => {
 		if (current) chrome.watching = false;
 		remember();
+		embedded.stop();
 		clock.detach();
 		mediaSession.release(owner);
 	});
@@ -200,13 +203,20 @@
 		remember();
 	}
 
+	function seeked() {
+		embedded.seek(media!.currentTime);
+		mediaSession.update(owner);
+	}
+
 	async function chooseSubtitle(next: SubtitleTrack | null) {
 		subtitle = next;
-		if (!next || !media) return clock.detach();
-		const cues: Cue[] = next.path
-			? parseSubtitles(await fetch(fileSource(next.path)).then((response) => response.text()))
-			: plainCues(await commands.subtitleCues({ path: item.path, id: next.id }, { timeoutMs: 5 * 60 * 1000 }));
-		if (subtitle === next && media) clock.attach(media, cues);
+		embedded.stop();
+		clock.detach();
+		if (!next || !media) return;
+		clock.attach(media);
+		if (!next.path) return embedded.read(item.path, next.id, media.currentTime);
+		const text = await fetch(fileSource(next.path)).then((response) => response.text());
+		if (subtitle === next) clock.add(parseSubtitles(text));
 	}
 
 	function failed() {

@@ -9,6 +9,7 @@ mod restart;
 mod stick;
 mod undo;
 
+use std::fs::File;
 use std::io;
 
 use serde_json::Value;
@@ -24,7 +25,17 @@ pub fn requested() -> Option<String> {
     args.next()
 }
 
+const LOCK: &str = "/run/luft-meet.lock";
+
+/// Waits for the helper of a Meet Luft that has closed to clear up after itself.
+fn alone() -> io::Result<File> {
+    let lock = File::create(LOCK)?;
+    lock.lock()?;
+    Ok(lock)
+}
+
 fn handle(context: &Context, call: Call) -> Result<Value, String> {
+    let _alone = alone().map_err(|error| error.to_string())?;
     let value = match call {
         Call::Check(Sourced { source }) => serde_json::to_value(prepare::check(&source)?),
         Call::Prepare(Preparing { source, .. }) => {

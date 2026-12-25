@@ -80,6 +80,7 @@ mailman-compose-sending-many = { $count ->
 }
 mailman-compose-refused = Not sent. Saved to Drafts.
 mailman-compose-retrying = Not sent yet. Trying again in a minute.
+mailman-compose-offline = Offline. Sending when you're back.
 mailman-compose-open-draft = Open draft
 mailman-compose-why = Why it wasn't sent
 mailman-compose-saved = Saved to Drafts

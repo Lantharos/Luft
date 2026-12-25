@@ -2,6 +2,7 @@ use rusqlite::{OptionalExtension, Row, params};
 use serde::Serialize;
 use specta::Type;
 
+use super::mail::forget_folder;
 use super::{Role, Store};
 
 #[derive(Clone, Debug, Serialize, Type)]
@@ -71,7 +72,7 @@ impl Store {
                     .collect::<rusqlite::Result<_>>()?;
                 for (id, remote) in known {
                     if !folders.iter().any(|folder| folder.remote == remote) {
-                        transaction.execute("DELETE FROM mailboxes WHERE id = ?1", [id])?;
+                        forget_folder(&transaction, account, id)?;
                     }
                 }
             }
@@ -145,7 +146,7 @@ impl Store {
     pub fn clear_mailbox(&self, id: i64) -> Result<(), String> {
         self.writing(|connection| {
             connection.execute_batch(&format!(
-                "DELETE FROM messages WHERE mailbox = {id}; DELETE FROM departures WHERE mailbox = {id}; UPDATE mailboxes SET backfill = NULL WHERE id = {id};"
+                "DELETE FROM messages WHERE mailbox = {id} AND remote NOT LIKE '~%'; DELETE FROM departures WHERE mailbox = {id}; UPDATE mailboxes SET backfill = NULL WHERE id = {id};"
             ))
         })
     }

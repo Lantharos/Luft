@@ -16,7 +16,7 @@ fn packed(name: &str, files: &[(&str, Vec<u8>)]) -> (PathBuf, Code) {
     let (mut packing, code) = Packing::start(&root).unwrap();
     for (path, bytes) in files {
         packing
-            .add(path, Some(7), &mut bytes.as_slice(), |_| {})
+            .add(path, Some(7), &mut bytes.as_slice(), |_| Ok(()))
             .unwrap();
     }
     packing.finish(Manifest::default()).unwrap();

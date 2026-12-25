@@ -338,7 +338,7 @@ When a Wi-Fi network needs a password, NetworkManager asks Roof’s guard. The g
 
 ### Recording
 
-The screencast part serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Roof/Screencast`, with the methods of GNOME Shell's `org.gnome.Shell.Screencast`: `Screencast`, `ScreencastArea` and `StopScreencast`, the `Error` signal and `ScreencastSupported`. Only the shell may call it. The `output` option names the display to record, or the display an area's coordinates are on; without it, an area is in desktop coordinates and a whole recording takes the first display.
+The screencast part serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Roof/Screencast`, with `ScreencastArea`, `StopScreencast` and the `Error` signal. Only the shell may call it. The `output` option names the display an area's coordinates are on; without it, the area is in desktop coordinates.
 
 It streams the picture from `kestrel-screencast` into GStreamer, and encodes H.264 on the graphics card, through VA or NVENC, or with x264 when there's no encoder for it. VP8 comes last. An encoder that crashed is remembered and passed over. Recordings go into `~/Videos/Screencasts`. A file name template expands `%d` and `%t` to the date and time. Recording stops when the caller leaves the bus.
 

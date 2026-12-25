@@ -251,7 +251,7 @@ def capture_permissions(check: Check):
     )
     for part, method, arguments, error in (
         ("Tandem", "List", "''", "com.lantharos.Roof.Tandem.Error.Denied"),
-        ("Screencast", "Screencast", "capture '{}'", "org.freedesktop.DBus.Error.AccessDenied"),
+        ("Screencast", "ScreencastArea", "0 0 16 16 capture '{}'", "org.freedesktop.DBus.Error.AccessDenied"),
     ):
         name = f"com.lantharos.Roof.{part}"
         command = f"{sandbox} --dest {name} --object-path /com/lantharos/Roof/{part} --method {name}.{method} {arguments}"

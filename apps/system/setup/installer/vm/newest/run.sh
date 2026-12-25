@@ -61,8 +61,8 @@ stage_check() {
   place 755 "$installer/vm/started.sh" /usr/libexec/installer-started
   place 644 "$installer/vm/installer-started.service" /usr/lib/systemd/system/installer-started.service
   place 644 "$keys/luft.pub" /usr/share/pki/containers/luft.pub
-  printf '[Service]\nEnvironment=STORAGE_OPTS=additionalimagestore=/run/luft/store\n' |
-    install -Dm644 /dev/stdin "$stage/root/usr/lib/systemd/system/installer.service.d/50-newest-check.conf"
+  place 644 "$luft/os/iso/live/files/etc/containers/storage.rootful.conf.d/50-luft-live.conf" \
+    /etc/containers/storage.rootful.conf.d/50-luft-live.conf
   printf 'docker:\n  %s:%s:\n    use-sigstore-attachments: true\n  %s:%s:\n    use-sigstore-attachments: true\n' \
     "$guest_host" "$good" "$guest_host" "$dropping" | install -Dm644 /dev/stdin "$stage/root/etc/containers/registries.d/newest-check.yaml"
   printf 'version = "%s"\n\n[images.default]\nsource = "containers-storage:%s"\ntarget = "%s"\nsize = %s\n' \

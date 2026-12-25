@@ -7,11 +7,9 @@ use crate::{L10N, schemas};
 
 const CUSTOM_KEYBINDINGS: &str = "custom-keybindings";
 const CUSTOM_KEYBINDING: &str = "com.lantharos.luft.custom-keybinding";
-const KEYBINDING_SCHEMAS: [&str; 5] = [
+const KEYBINDING_SCHEMAS: [&str; 3] = [
     "org.gnome.desktop.wm.keybindings",
     "com.lantharos.luft.keybindings",
-    "org.gnome.mutter.keybindings",
-    "org.gnome.mutter.wayland.keybindings",
     "com.lantharos.luft.media-keys",
 ];
 const TYPING_MODIFIERS: [&str; 3] = ["shift", "mod2", "lock"];

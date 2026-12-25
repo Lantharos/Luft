@@ -17,7 +17,11 @@ const REPLACED_WHILE_TILING = new Set([
 	'move-to-monitor-left',
 	'move-to-monitor-right',
 	'move-to-monitor-up',
-	'move-to-monitor-down'
+	'move-to-monitor-down',
+	'workspace-1',
+	'switch-to-workspace-last',
+	'move-to-workspace-1',
+	'move-to-workspace-last'
 ]);
 
 type Accelerators = Record<string, string[]>;

@@ -41,6 +41,20 @@
 	<KeyListEntry name="board-enter-window"
                       description="Enter the focused window on the board"/>
 
+	<KeyListEntry name="switch-input-source"
+                      schema="org.gnome.desktop.wm.keybindings"
+                      description="Switch to the next keyboard layout"/>
+
+	<KeyListEntry name="switch-input-source-backward"
+                      schema="org.gnome.desktop.wm.keybindings"
+                      description="Switch to the previous keyboard layout"/>
+
+	<KeyListEntry name="switch-monitor"
+                      description="Switch displays"/>
+
+	<KeyListEntry name="restore-shortcuts"
+                      description="Restore the keyboard shortcuts"/>
+
 	<KeyListEntry name="system-monitor"
                       description="Open the system monitor to see what's running"/>
 

@@ -7,11 +7,9 @@ use specta::Type;
 
 use super::names;
 
-const SCHEMAS: [&str; 5] = [
+const SCHEMAS: [&str; 3] = [
     "org.gnome.desktop.wm.keybindings",
     "com.lantharos.luft.keybindings",
-    "org.gnome.mutter.keybindings",
-    "org.gnome.mutter.wayland.keybindings",
     "com.lantharos.luft.media-keys",
 ];
 const KESTREL: &str = "com.lantharos.luft.keybindings";
@@ -116,7 +114,7 @@ fn category(key: &str, group: &str) -> Category {
     if key.contains("tiled")
         || key.starts_with("switcher-")
         || key == "snap-layouts"
-        || matches!(group, "Navigation" | "Windows")
+        || group == "Windows"
     {
         return Category::Windows;
     }

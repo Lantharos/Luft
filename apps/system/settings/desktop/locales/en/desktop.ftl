@@ -42,6 +42,10 @@ desktop-shortcut-snap-layouts = Show snap layouts for the focused window
 desktop-shortcut-board-zoom-in = Zoom in on the board
 desktop-shortcut-board-zoom-out = Zoom out of the board
 desktop-shortcut-board-enter-window = Enter the focused window on the board
+desktop-shortcut-switch-input-source = Switch to the next keyboard layout
+desktop-shortcut-switch-input-source-backward = Switch to the previous keyboard layout
+# Super+P: mirror, join, or use only one of the displays
+desktop-shortcut-switch-monitor = Switch displays
 desktop-shortcut-system-monitor = Open the system monitor to see what's running
 desktop-shortcut-relight-displays = Light the displays again when one shows no picture
 desktop-shortcut-screen-brightness-up = Increase screen brightness
@@ -126,9 +130,7 @@ desktop-shortcut-switch-panels = Switch system controls
 # Like the switchers above, but jumps straight to the next one without showing a switcher
 desktop-shortcut-cycle-windows = Switch windows directly
 desktop-shortcut-cycle-group = Switch windows of an app directly
-desktop-shortcut-cycle-panels = Switch system controls directly
 desktop-shortcut-show-desktop = Hide all normal windows
-desktop-shortcut-panel-run-dialog = Show the run command prompt
 # Gives back the keyboard shortcuts after an app took them over, for example a remote desktop or a game
 desktop-shortcut-restore-shortcuts = Restore the keyboard shortcuts
 desktop-shortcut-activate-window-menu = Activate the window menu
@@ -141,12 +143,6 @@ desktop-shortcut-close = Close window
 desktop-shortcut-minimize = Hide window
 desktop-shortcut-begin-move = Move window
 desktop-shortcut-begin-resize = Resize window
-desktop-shortcut-toggle-on-all-workspaces = Toggle window on all workspaces or one
-desktop-shortcut-raise-or-lower = Raise window if covered, otherwise lower it
-desktop-shortcut-raise = Raise window above other windows
-desktop-shortcut-lower = Lower window below other windows
-desktop-shortcut-maximize-vertically = Maximize window vertically
-desktop-shortcut-maximize-horizontally = Maximize window horizontally
 desktop-shortcut-toggle-tiled-left = Snap the window to the left half
 desktop-shortcut-toggle-tiled-right = Snap the window to the right half
 desktop-shortcut-tiling-focus-left = Focus the window on the left

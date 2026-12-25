@@ -795,6 +795,26 @@
       <default>["&lt;Super&gt;period","&lt;Super&gt;semicolon"]</default>
       <summary>Insert emoji</summary>
     </key>
+    <key name="overlay-key" type="s">
+      <default>"Super_L"</default>
+      <summary>Key that opens Start on its own</summary>
+    </key>
+    <key name="toggle-tiled-left" type="as">
+      <default>["&lt;Super&gt;Left"]</default>
+      <summary>Snap the window to the left half</summary>
+    </key>
+    <key name="toggle-tiled-right" type="as">
+      <default>["&lt;Super&gt;Right"]</default>
+      <summary>Snap the window to the right half</summary>
+    </key>
+    <key name="switch-monitor" type="as">
+      <default>["&lt;Super&gt;p","XF86Display"]</default>
+      <summary>Switch displays</summary>
+    </key>
+    <key name="restore-shortcuts" type="as">
+      <default>["&lt;Super&gt;Escape"]</default>
+      <summary>Restore the keyboard shortcuts</summary>
+    </key>
     <key name="snap-layouts" type="as">
       <default>["&lt;Super&gt;z"]</default>
       <summary>Show snap layouts for the focused window</summary>
@@ -930,7 +950,7 @@
       <summary>Light the displays again when one shows no picture</summary>
     </key>
     <key name="workspace-1" type="as">
-      <default>["&lt;Super&gt;1"]</default>
+      <default>["&lt;Super&gt;1","&lt;Super&gt;Home"]</default>
       <summary>Switch to workspace 1</summary>
     </key>
     <key name="workspace-2" type="as">

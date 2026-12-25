@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<KeyListEntries schema="org.gnome.desktop.wm.keybindings"
+                group="workspaces"
+                name="Workspaces"
+                wm_name="GNOME Shell"
+                package="gnome-shell">
+
+	<KeyListEntry name="switch-to-workspace-left"
+                      description="Switch to workspace on the left"/>
+
+	<KeyListEntry name="switch-to-workspace-right"
+                      description="Switch to workspace on the right"/>
+
+	<KeyListEntry name="switch-to-workspace-last"
+                      description="Switch to last workspace"/>
+
+	<KeyListEntry name="move-to-workspace-left"
+                      description="Move window one workspace to the left"/>
+
+	<KeyListEntry name="move-to-workspace-right"
+                      description="Move window one workspace to the right"/>
+
+	<KeyListEntry name="move-to-workspace-last"
+                      description="Move window to last workspace"/>
+
+	<KeyListEntry name="move-to-workspace-1"
+                      description="Move window to workspace 1"/>
+
+	<KeyListEntry name="move-to-workspace-2"
+                      description="Move window to workspace 2"/>
+
+	<KeyListEntry name="move-to-workspace-3"
+                      description="Move window to workspace 3"/>
+
+	<KeyListEntry name="move-to-workspace-4"
+                      description="Move window to workspace 4"/>
+
+	<KeyListEntry name="move-to-workspace-5"
+                      description="Move window to workspace 5"/>
+
+	<KeyListEntry name="move-to-workspace-6"
+                      description="Move window to workspace 6"/>
+
+	<KeyListEntry name="move-to-workspace-7"
+                      description="Move window to workspace 7"/>
+
+	<KeyListEntry name="move-to-workspace-8"
+                      description="Move window to workspace 8"/>
+
+	<KeyListEntry name="move-to-workspace-9"
+                      description="Move window to workspace 9"/>
+
+	<KeyListEntry name="move-to-workspace-10"
+                      description="Move window to workspace 10"/>
+
+</KeyListEntries>

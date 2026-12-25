@@ -7,6 +7,7 @@ pub mod login;
 pub mod moving;
 pub mod rekey;
 mod requests;
+mod splash;
 pub mod unclaimed;
 pub mod unlock;
 

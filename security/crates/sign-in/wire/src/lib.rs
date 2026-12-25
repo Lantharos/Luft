@@ -16,17 +16,33 @@ pub enum Migration {
     Check(String),
     Enroll(String, [u8; 32]),
     Prepare(String, Secret),
+    /// Someone signs in because the upgrade can't go on. Nothing answers it.
+    Later,
 }
 
 #[derive(Serialize, Deserialize)]
 pub enum Preparation {
     Personal,
-    Waiting,
+    /// Who still has to save a key.
+    Waiting(Vec<String>),
     Enrolled,
     Unencrypted,
+    /// How much of the new system is downloaded, in percent. Another answer follows.
+    Downloading(u8),
+    /// Only a restart is left.
     Ready,
     WrongKey,
     Power,
+    /// The new system can't be downloaded without the internet.
+    Offline,
+    /// How many gigabytes have to be freed first.
+    Space(u64),
+    /// An update waits for a restart.
+    Update,
+    /// The recovery key is of the older kind, which has to be replaced first.
+    OlderKey,
+    /// The drive or the accounts are set up in a way that can't be upgraded.
+    Unsupported,
     Failed,
 }
 

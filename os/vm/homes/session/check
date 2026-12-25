@@ -37,6 +37,7 @@ if grep -qw luft.migration-gate /proc/cmdline; then
     chcon --reference=/ /sysroot
     mkdir -p /sysroot/state/os/default/var/home/{owner,guest}
     mount -o remount,bind,ro /sysroot
+    semodule -i /usr/share/selinux/packages/luft/luft-migration.cil
     systemctl start luft-sign-in.socket
     /usr/libexec/luft-stage gate
     if grep -qw luft.monument /proc/cmdline; then

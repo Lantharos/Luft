@@ -6606,6 +6606,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-extents"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "rustix",
+]
+
+[[package]]
 name = "luft-fido"
 version = "0.1.0"
 dependencies = [
@@ -6971,6 +6979,7 @@ dependencies = [
  "crc32fast",
  "hmac",
  "libc",
+ "luft-extents",
  "luft-identity",
  "luft-meet",
  "luft-recovery-key",
@@ -12582,6 +12591,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-disks",
+ "luft-extents",
  "luft-identity",
  "luft-meet",
  "luft-policy",

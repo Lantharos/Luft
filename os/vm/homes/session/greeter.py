@@ -32,15 +32,15 @@ def login(boot, other_phrase=False, user="owner"):
                     response = "smart-card"
                 else:
                     response = "security-key" if security_key else "password"
-            elif (gate or "luft.install-owner" in boot) and reply["auth_message"].startswith("luft-migration:save:"):
+            elif (gate or "luft.install-owner" in boot) and reply["auth_message"].startswith(("luft-migration:save:", "luft-managed:save:")):
                 saved = reply["auth_message"].split(":")[-1]
                 assert len(saved.split()) == 12
                 response = "continue"
             elif (gate or "luft.install-owner" in boot) and reply["auth_message"] == "Confirm personal recovery key: ":
                 response = saved
-            elif gate and user == "guest" and reply["auth_message"] == "luft-migration:waiting":
-                reply = exchange(connection, type="post_auth_message_response", response="continue")
-                assert reply["type"] == "error", reply
+            elif gate and user == "guest" and reply["auth_message"] == "luft-migration:waiting:owner":
+                reply = exchange(connection, type="post_auth_message_response", response="later")
+                assert reply["type"] == "success", reply
                 exchange(connection, type="cancel_session")
                 return
             elif gate and reply["auth_message"] == "luft-migration:encrypt":

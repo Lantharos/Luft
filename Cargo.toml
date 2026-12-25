@@ -65,6 +65,7 @@ members = [
     "packages/system/calendar",
     "packages/system/cups",
     "packages/system/disks",
+    "packages/system/extents",
     "packages/system/fido",
     "packages/system/fingerprint",
     "packages/system/handwriting",
@@ -182,6 +183,7 @@ default-members = [
     "packages/system/calendar",
     "packages/system/cups",
     "packages/system/disks",
+    "packages/system/extents",
     "packages/system/fido",
     "packages/system/fingerprint",
     "packages/system/handwriting",
@@ -257,6 +259,7 @@ luft-daylight = { path = "packages/daylight" }
 luft-dbus = { path = "packages/dbus" }
 luft-dbus-macros = { path = "packages/dbus/macros" }
 luft-disks = { path = "packages/system/disks" }
+luft-extents = { path = "packages/system/extents" }
 luft-files = { path = "services/files" }
 luft-fido = { path = "packages/system/fido" }
 luft-fingerprint = { path = "packages/system/fingerprint" }

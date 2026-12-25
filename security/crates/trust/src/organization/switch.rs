@@ -125,7 +125,7 @@ fn switch_checked(organization: &Organization, image: &str) -> Result<()> {
                     std::ptr::null(),
                     root.as_ptr(),
                     std::ptr::null(),
-                    libc::MS_REC | libc::MS_PRIVATE,
+                    libc::MS_REC | libc::MS_SLAVE,
                     std::ptr::null(),
                 ) != 0
             {

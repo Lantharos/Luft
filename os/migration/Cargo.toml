@@ -12,6 +12,7 @@ clap.workspace = true
 libc.workspace = true
 crc32fast.workspace = true
 hmac.workspace = true
+luft-extents.workspace = true
 luft-identity.workspace = true
 luft-meet.workspace = true
 luft-recovery-key.workspace = true

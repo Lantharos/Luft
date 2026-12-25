@@ -15,9 +15,8 @@ Environment=PATH=/usr/sbin:/usr/bin
 TimeoutStartSec=infinity
 PrivateMounts=yes
 UMask=0077
-CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID CAP_IPC_LOCK CAP_MKNOD CAP_SYS_ADMIN CAP_SYS_RESOURCE
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID CAP_IPC_LOCK CAP_LINUX_IMMUTABLE CAP_MKNOD CAP_SETFCAP CAP_SYS_ADMIN CAP_SYS_RESOURCE
 RestrictNamespaces=yes
-RestrictSUIDSGID=yes
 MemoryDenyWriteExecute=yes
 IPAddressDeny=any
 LimitCORE=0

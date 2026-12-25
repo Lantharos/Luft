@@ -6,3 +6,4 @@ sources = ["os/image/files/etc/containers/policy.json", "desktop/data/fonts/Open
 
 [files]
 "/usr/lib/systemd/system/" = ["luft-migration.socket", "luft-migration@.service"]
+"/usr/share/selinux/packages/luft/" = ["luft-migration.cil"]

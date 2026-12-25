@@ -64,6 +64,7 @@ if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
     cargo build -p luft-migration --bin luft-stage
     install -s target/debug/luft-stage "$usr/libexec/"
     install -m644 os/migration/luft-migration{.socket,@.service} "$units/"
+    install -Dm644 os/migration/luft-migration.cil "$usr/share/selinux/packages/luft/luft-migration.cil"
 fi
 gcc -O2 -Wall -Wextra -Werror "$here/passwords.c" -lpam -o "$usr/libexec/login-password-check"
 install -m755 "$here/check" "$usr/libexec/login-check"
@@ -132,7 +133,7 @@ if [[ ! -f "$DISK" ]]; then
         trap 'podman rm "$container" >/dev/null' EXIT
         podman export -o "$scratch/system.tar" "$container"
     )
-    truncate -s 18G "$DISK"
+    if [[ ${MIGRATION_GATE:-0} == 1 ]]; then truncate -s 38G "$DISK"; else truncate -s 18G "$DISK"; fi
     export DRIVES="$scratch/system.tar:ro" APPEND="$APPEND install"
     if [[ ${INSTALLER:-0} == 1 ]]; then APPEND+=" luft.install-owner"; fi
 fi

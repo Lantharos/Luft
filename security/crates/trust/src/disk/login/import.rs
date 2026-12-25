@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::path::Path;
 
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 
 use super::{
     Account, DIRECTORY, PRIVATE, device, home, local,
@@ -14,6 +14,16 @@ use crate::paths;
 use crate::system::secrets::secret::Secret;
 
 const IMPORT: &str = "/sysroot/luft-importing";
+
+/// How many homes move before the one of `user`, and how many do in all.
+pub(super) fn moved(user: &str) -> Result<(u64, u64)> {
+    let users: Vec<String> = serde_json::from_slice(&fs::read(IMPORT)?)?;
+    let before = users.iter().position(|importing| importing == user);
+    Ok((
+        before.context("Unexpected account")? as u64,
+        users.len() as u64,
+    ))
+}
 
 pub fn import_accounts(users: &[String], phrases: &[Secret]) -> Result<()> {
     ensure!(
@@ -55,8 +65,10 @@ pub fn import_accounts(users: &[String], phrases: &[Secret]) -> Result<()> {
                 .map(|entry| Ok(entry?.file_name()))
                 .collect::<Result<BTreeSet<_>>>()?;
             ensure!(
-                folders == users.iter().map(std::ffi::OsString::from).collect(),
-                "Include every home in this migration"
+                users
+                    .iter()
+                    .all(|user| folders.contains(std::ffi::OsStr::new(user))),
+                "Expected a home for every account"
             );
             ensure!(
                 header.keyslots.len() == 1 && header.has(luks::RECOVERY),

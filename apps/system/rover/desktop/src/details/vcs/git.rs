@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::Path;
 
@@ -10,6 +11,7 @@ use crate::l10n::L10N;
 #[derive(Default)]
 pub(super) struct Status {
     pub files: Statuses,
+    renamed_from: HashMap<String, String>,
     pub branch: Option<String>,
     pub ahead: Option<usize>,
     pub behind: Option<usize>,
@@ -75,8 +77,16 @@ pub(super) fn status(root: &Path) -> Result<Status, String> {
             }
             "1" => changed(8).map(|(path, (x, y))| (path, file_status(x, y))),
             "2" => {
-                records.next();
-                changed(9).map(|(path, (x, y))| (path, file_status(x, y)))
+                let origin = records.next();
+                changed(9).map(|(path, (x, y))| {
+                    let state = file_status(x, y);
+                    if let (VcsFileStatus::Renamed, Some(origin)) = (state, origin) {
+                        status
+                            .renamed_from
+                            .insert(path.clone(), origin.into_owned());
+                    }
+                    (path, state)
+                })
             }
             "u" => changed(10).map(|(path, _)| (path, VcsFileStatus::Conflicted)),
             "?" => Some((folder_or_file(rest), VcsFileStatus::Untracked)),
@@ -96,7 +106,7 @@ pub(super) fn diff(root: &Path, file_path: Option<String>) -> Result<String, Str
     let file = file_path.as_deref().map(|path| relative_path(root, path));
     let with_file = |base: &[&str]| {
         let mut command = reading(base);
-        command.extend(file.iter().map(OsString::from));
+        command.extend(file.iter().map(|file| literal(file)));
         command
     };
     let diff = run_text_with_codes(
@@ -135,12 +145,50 @@ pub(super) fn diff(root: &Path, file_path: Option<String>) -> Result<String, Str
 pub(super) fn save(root: &Path, message: &str, files: &[String]) -> Result<(), String> {
     if files.is_empty() {
         run(root, &["add", "-A"])?;
-    } else {
-        let mut command = args(&["add", "--"]);
-        command.extend(files.iter().map(OsString::from));
-        run_text_with_codes(root, command, &[0])?;
+        return run(root, &["commit", "-m", message]).map(|_| ());
     }
-    run(root, &["commit", "-m", message]).map(|_| ())
+    let status = status(root)?;
+    let exists = |file: &&str| root.join(file).symlink_metadata().is_ok();
+    let (present, mut missing): (Vec<&str>, Vec<&str>) =
+        files.iter().map(String::as_str).partition(exists);
+    missing.extend(
+        files
+            .iter()
+            .filter_map(|file| status.renamed_from.get(file))
+            .map(String::as_str)
+            .filter(|origin| !exists(origin)),
+    );
+    run_on(root, &["add", "--"], &present)?;
+    if finishing_merge(root) {
+        run_on(
+            root,
+            &["rm", "-r", "--cached", "--quiet", "--ignore-unmatch", "--"],
+            &missing,
+        )?;
+        return run(root, &["commit", "-m", message]).map(|_| ());
+    }
+    let chosen = [present, missing].concat();
+    run_on(root, &["commit", "--only", "-m", message, "--"], &chosen)
+}
+
+/// Git commits everything staged when it ends a merge or cherry-pick, and refuses to be given files.
+fn finishing_merge(root: &Path) -> bool {
+    ["MERGE_HEAD", "CHERRY_PICK_HEAD"]
+        .iter()
+        .any(|head| run(root, &["rev-parse", "--quiet", "--verify", head]).is_ok())
+}
+
+fn literal(file: &str) -> OsString {
+    format!(":(literal){file}").into()
+}
+
+fn run_on(root: &Path, values: &[&str], files: &[&str]) -> Result<(), String> {
+    if files.is_empty() {
+        return Ok(());
+    }
+    let mut command = args(values);
+    command.extend(files.iter().map(|file| literal(file)));
+    run_text_with_codes(root, command, &[0]).map(|_| ())
 }
 
 pub(super) fn sync(root: &Path) -> Result<(), String> {
@@ -183,5 +231,96 @@ fn file_status(x: char, y: char) -> VcsFileStatus {
         ('R', _) | (_, 'R') => VcsFileStatus::Renamed,
         ('A', _) | (_, 'A') => VcsFileStatus::Added,
         _ => VcsFileStatus::Modified,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+
+    fn repository() -> tempfile::TempDir {
+        let folder = tempfile::tempdir().unwrap();
+        for command in [
+            &["init", "--quiet"][..],
+            &["config", "user.name", "Rover"],
+            &["config", "user.email", "rover@example.com"],
+            &["config", "commit.gpgsign", "false"],
+        ] {
+            run(folder.path(), command).unwrap();
+        }
+        folder
+    }
+
+    fn write(root: &Path, files: &[&str]) {
+        for file in files {
+            fs::write(root.join(file), format!("{file}\n").repeat(20)).unwrap();
+        }
+    }
+
+    fn last_commit(root: &Path) -> Vec<String> {
+        let shown = run(
+            root,
+            &["show", "--no-renames", "--format=", "--name-status", "HEAD"],
+        );
+        shown.unwrap().lines().map(str::to_owned).collect()
+    }
+
+    fn chosen(files: &[&str]) -> Vec<String> {
+        files.iter().map(|file| (*file).to_owned()).collect()
+    }
+
+    #[test]
+    fn saves_the_chosen_files_and_nothing_else() {
+        let folder = repository();
+        let root = folder.path();
+        write(root, &["first", "deleted", "removed", "old"]);
+        save(root, "First", &chosen(&["first"])).unwrap();
+        assert_eq!(last_commit(root), ["A\tfirst"]);
+        save(root, "The rest", &[]).unwrap();
+
+        write(root, &["staged", "new[1]", "new1"]);
+        run(root, &["add", "staged"]).unwrap();
+        run(root, &["rm", "--quiet", "removed"]).unwrap();
+        run(root, &["mv", "old", "renamed"]).unwrap();
+        fs::remove_file(root.join("deleted")).unwrap();
+        save(
+            root,
+            "Chosen",
+            &chosen(&["new[1]", "deleted", "removed", "renamed"]),
+        )
+        .unwrap();
+        assert_eq!(
+            last_commit(root),
+            [
+                "D\tdeleted",
+                "A\tnew[1]",
+                "D\told",
+                "D\tremoved",
+                "A\trenamed"
+            ]
+        );
+        assert!(status(root).unwrap().files.contains_key("staged"));
+    }
+
+    #[test]
+    fn finishes_a_merge_with_the_files_that_settle_it() {
+        let folder = repository();
+        let root = folder.path();
+        write(root, &["shared", "dropped"]);
+        save(root, "First", &[]).unwrap();
+        run(root, &["branch", "other"]).unwrap();
+        fs::write(root.join("shared"), "mine\n").unwrap();
+        save(root, "Mine", &[]).unwrap();
+        run(root, &["checkout", "--quiet", "other"]).unwrap();
+        fs::write(root.join("shared"), "theirs\n").unwrap();
+        save(root, "Theirs", &[]).unwrap();
+        run(root, &["merge", "--quiet", "-"]).unwrap_err();
+        fs::write(root.join("shared"), "both\n").unwrap();
+        fs::remove_file(root.join("dropped")).unwrap();
+        save(root, "Both", &chosen(&["shared", "dropped"])).unwrap();
+        assert!(status(root).unwrap().files.is_empty());
+        run(root, &["rev-parse", "--verify", "HEAD^2"]).unwrap();
     }
 }

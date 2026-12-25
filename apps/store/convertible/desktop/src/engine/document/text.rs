@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::fs;
 use std::path::Path;
 
@@ -50,13 +51,56 @@ pub fn html_to_markdown(html: &str) -> Result<String> {
     htmd::convert(html).map_err(Failure::damaged)
 }
 
+/// Backslashes what would be read as Markdown or HTML inside a line.
+pub fn escape_inline(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut characters = text.chars().peekable();
+    let mut before = None;
+    while let Some(character) = characters.next() {
+        let special = match character {
+            '\\' | '`' | '*' | '[' | '~' | '|' => true,
+            '<' | '&' => characters.peek().is_none_or(|next| !next.is_whitespace()),
+            '_' => {
+                !(before.is_some_and(char::is_alphanumeric)
+                    && characters.peek().is_some_and(|next| next.is_alphanumeric()))
+            }
+            _ => false,
+        };
+        if special {
+            out.push('\\');
+        }
+        out.push(character);
+        before = Some(character);
+    }
+    out
+}
+
+/// Backslashes what would make a line a heading, list, quote or rule.
+pub fn escape_start(line: &str) -> Cow<'_, str> {
+    if line.starts_with(['#', '-', '+', '=', '>']) {
+        return Cow::Owned(format!("\\{line}"));
+    }
+    let digits = line.len() - line.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    match line.split_at(digits) {
+        (number, rest) if digits > 0 && rest.starts_with(['.', ')']) => {
+            Cow::Owned(format!("{number}\\{rest}"))
+        }
+        _ => Cow::Borrowed(line),
+    }
+}
+
 pub fn escape_plain(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for line in text.lines() {
-        if line.trim().is_empty() {
+        let rest = line.trim_start();
+        if rest.is_empty() {
             out.push('\n');
         } else {
-            out.push_str(line);
+            for indent in line[..line.len() - rest.len()].chars() {
+                let width = if indent == '\t' { 4 } else { 1 };
+                out.extend(std::iter::repeat_n('\u{a0}', width));
+            }
+            out.push_str(&escape_start(&escape_inline(rest)));
             out.push_str("  \n");
         }
     }

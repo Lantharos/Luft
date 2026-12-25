@@ -17,7 +17,7 @@ use super::library::{self, AppImage};
 use crate::http::{self, offline};
 use crate::l10n::L10N;
 use crate::progress::Stage;
-use crate::task::Task;
+use crate::task::{Exclusive, Task};
 use digest::Expected;
 use source::{Control, resolve, secure};
 
@@ -124,6 +124,7 @@ pub struct Staged {
     app: AppImage,
     staging: PathBuf,
     bundle: Bundle,
+    _claim: Exclusive,
 }
 
 impl Drop for Staged {
@@ -144,24 +145,25 @@ impl Staged {
     }
 }
 
-/// Downloads and checks the newest version of `app`, without changing it yet.
-pub fn download(app: &AppImage, task: Task) -> Result<Staged, String> {
+/// Downloads and checks the newest version of `app`, without changing it yet. There's nothing
+/// to put in place when it's up to date already, such as when something else just updated it.
+pub fn download(app: &AppImage, task: Task) -> Result<Option<Staged>, String> {
+    let claim = task.claim(&app.id)?;
     task.progress(Stage::Preparing, None);
-    let available = check(app)?.ok_or("This app is already up to date.")?;
+    let Some(available) = check(app)? else {
+        return Ok(None);
+    };
     let key = signature::key(&app.path);
-    let staging = app.path.with_extension("AppImage.part");
+    let staging = app.path.with_extension("AppImage.update");
     http::download(&available.url, &staging, Some(available.size), task)?;
     task.progress(Stage::Installing, None);
     let bundle = verified(&staging, &available, key.as_deref()).inspect_err(|_| {
         let _ = fs::remove_file(&staging);
     })?;
-    Ok(Staged {
+    Ok(Some(Staged {
         app: app.clone(),
         staging,
         bundle,
-    })
-}
-
-pub fn apply(app: &AppImage, task: Task) -> Result<AppImage, String> {
-    download(app, task)?.apply()
+        _claim: claim,
+    }))
 }

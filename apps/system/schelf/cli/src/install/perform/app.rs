@@ -5,7 +5,7 @@ use luft_i18n::t;
 use luft_software::progress::{Progress, Stage};
 use luft_software::task::Cancel;
 use schelf_core::operations::bus::{NAME, SchelfProxy};
-use schelf_core::operations::{OperationState, Request};
+use schelf_core::operations::{OperationState, Outcome, Request};
 use zbus::fdo::DBusProxy;
 use zbus::names::BusName;
 
@@ -43,7 +43,7 @@ async fn follow(
     request: &str,
     report: Report<'_>,
     cancel: &Cancel,
-) -> Result<(), String> {
+) -> Result<(), Failure> {
     let mut changes = proxy.receive_changed().await.map_err(failed)?;
     let mut finishes = proxy.receive_finished().await.map_err(failed)?;
     let mut owners = proxy
@@ -68,15 +68,19 @@ async fn follow(
                 Some(finish) = finishes.next() => {
                     let finish = finish.args().map_err(failed)?;
                     if finish.id == id {
-                        return if finish.error.is_empty() { Ok(()) } else { Err(finish.error) };
+                        return match finish.outcome.as_str() {
+                            outcome if outcome == Outcome::Failed.name() => Err(Failure::Failed(finish.error)),
+                            outcome if outcome == Outcome::Cancelled.name() => Err(Failure::Cancelled),
+                            _ => Ok(()),
+                        };
                     }
                 }
                 Some(owner) = owners.next() => {
                     if owner.is_none() {
-                        return Err(t!(L10N, "cli-perform-app-closed"));
+                        return Err(Failure::Failed(t!(L10N, "cli-perform-app-closed")));
                     }
                 }
-                else => return Err(t!(L10N, "cli-perform-app-closed")),
+                else => return Err(Failure::Failed(t!(L10N, "cli-perform-app-closed"))),
             }
         }
     };
@@ -90,7 +94,7 @@ async fn follow(
         Some(result) => result,
         None => {
             let _ = proxy.cancel(id).await;
-            Err(luft_software::task::cancelled())
+            Err(Failure::Cancelled)
         }
     }
 }
@@ -102,5 +106,5 @@ pub fn run(
     cancel: &Cancel,
 ) -> Result<(), Failure> {
     let request = serde_json::to_string(request).map_err(|error| error.to_string())?;
-    block_on(follow(proxy, &request, report, cancel)).map_err(Failure::from)
+    block_on(follow(proxy, &request, report, cancel))
 }

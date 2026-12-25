@@ -113,16 +113,10 @@ pub enum Job {
     },
 }
 
-/// Sets up the Flatpak apps just installed or updated, and on Luft gives them the extensions for
-/// the NVIDIA drivers of its versions on the computer that Flatpak didn't fetch with them.
-fn settle_flatpaks(task: Task) {
+/// Sets up the Flatpak apps just installed or updated.
+fn settle_flatpaks() {
     flatpak::integrate();
     if let Err(error) = startup::refresh_all() {
-        eprintln!("{error}");
-    }
-    if host::luft()
-        && let Err(error) = flatpak::drivers::apply(&flatpak::drivers::changes(), task)
-    {
         eprintln!("{error}");
     }
 }
@@ -141,7 +135,7 @@ fn install_flatpak_bundle(path: &Path, task: Task) -> Result<(), String> {
         ),
         Ok(()) => error,
     })?;
-    settle_flatpaks(task);
+    settle_flatpaks();
     Ok(())
 }
 
@@ -179,7 +173,7 @@ impl Job {
     /// Whether the job downloads what it needs before it takes the account's
     /// software lock, so several can download at once and only change
     /// things one after another.
-    fn downloads_first(&self) -> bool {
+    pub fn downloads_first(&self) -> bool {
         matches!(
             self,
             Self::InstallFlathub { .. }
@@ -192,6 +186,18 @@ impl Job {
                     installation: Installation::User,
                     ..
                 }
+        )
+    }
+
+    /// Whether the job brings Flatpak apps or runtimes, which may need extensions for the
+    /// NVIDIA drivers of Luft's versions on the computer that Flatpak doesn't fetch with them.
+    fn brings_flatpaks(&self) -> bool {
+        matches!(
+            self,
+            Self::InstallFlathub { .. }
+                | Self::InstallFlatpakRef { .. }
+                | Self::InstallFlatpakBundle { .. }
+                | Self::UpdateFlatpaks { .. }
         )
     }
 
@@ -256,6 +262,17 @@ impl Job {
                 luft_policy::MANAGED.to_owned()
             });
         }
+        self.perform(task)?;
+        if self.brings_flatpaks()
+            && host::luft()
+            && let Err(error) = flatpak::drivers::apply(&flatpak::drivers::changes(), task)
+        {
+            eprintln!("{error}");
+        }
+        Ok(())
+    }
+
+    fn perform(&self, task: Task) -> Result<(), String> {
         let _exclusive = if self.downloads_first() {
             None
         } else {
@@ -270,7 +287,7 @@ impl Job {
                 flatpak::install(Installation::User, FLATHUB, id, Step::Download, task)?;
                 let _exclusive = task.exclusive()?;
                 flatpak::install(Installation::User, FLATHUB, id, Step::Deploy, task)?;
-                settle_flatpaks(task);
+                settle_flatpaks();
                 Ok(())
             }
             Self::InstallStore { id, consent } => {
@@ -286,7 +303,7 @@ impl Job {
             Self::RemoveStore { id } => store::install::remove(id),
             Self::InstallFlatpakRef { path } => {
                 flatpak::install_ref(Installation::User, path, task)?;
-                settle_flatpaks(task);
+                settle_flatpaks();
                 Ok(())
             }
             Self::InstallFlatpakBundle { path } => install_flatpak_bundle(path, task),
@@ -339,11 +356,13 @@ impl Job {
                         None
                     }
                 };
-                settle_flatpaks(task);
+                settle_flatpaks();
                 Ok(())
             }
             Self::UpdateAppImage { id } => {
-                let staged = appimage::download_update(&appimage::find(id)?, task)?;
+                let Some(staged) = appimage::download_update(&appimage::find(id)?, task)? else {
+                    return Ok(());
+                };
                 let _exclusive = task.exclusive()?;
                 staged.apply().map(drop)
             }

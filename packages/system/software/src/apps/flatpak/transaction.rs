@@ -27,14 +27,14 @@ pub enum Step {
 }
 
 impl Step {
-    fn flag(self) -> &'static str {
+    pub(super) fn flag(self) -> &'static str {
         match self {
             Self::Download => "--no-deploy",
             Self::Deploy => "--no-pull",
         }
     }
 
-    fn stage(self) -> Option<Stage> {
+    pub(super) fn stage(self) -> Option<Stage> {
         match self {
             Self::Download => Some(Stage::Downloading),
             Self::Deploy => None,
@@ -135,13 +135,17 @@ pub fn add_remote(installation: Installation, name: &str, file: &Path) -> Result
     .map(|_| ())
 }
 
-pub(super) fn run(command: &mut Command, task: Task) -> Result<(), String> {
+fn run(command: &mut Command, task: Task) -> Result<(), String> {
     run_as(command, None, task)
 }
 
 /// Runs `command`, reporting its progress as `stage` when it's given instead of
 /// the stage Flatpak names.
-fn run_as(command: &mut Command, stage: Option<Stage>, task: Task) -> Result<(), String> {
+pub(super) fn run_as(
+    command: &mut Command,
+    stage: Option<Stage>,
+    task: Task,
+) -> Result<(), String> {
     let mut child = command
         .env("LC_ALL", "C.UTF-8")
         .env_remove("LANGUAGE")

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use super::catalog::Kind;
 use super::device;
-use super::listing::{Declared, ExtensionAccess, Format};
+use super::listing::{Declared, ExtensionAccess, Format, Listing, Offer};
 
 /// A store app or extension on this computer, with the access you agreed to.
 #[derive(Deserialize, Serialize, Clone)]
@@ -30,6 +30,13 @@ impl Installed {
     /// Whether it's an extension that runs inside Luft.
     pub fn inside_luft(&self) -> bool {
         self.format == Format::LuftExtension && !self.sandboxed
+    }
+
+    /// Whether it's what `offer` of `listing` installs.
+    pub fn is(&self, listing: &Listing, offer: &Offer) -> bool {
+        self.version == offer.release.version
+            && self.format == offer.format
+            && self.sandboxed == listing.sandboxes(offer.release, offer.format)
     }
 }
 

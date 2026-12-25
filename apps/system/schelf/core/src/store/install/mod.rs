@@ -8,7 +8,7 @@ use luft_dbus::runtime::block_on;
 use luft_i18n::t;
 use luft_software::apps::{appimage, flatpak};
 use luft_software::progress::Stage;
-use luft_software::task::Task;
+use luft_software::task::{Exclusive, Task};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -199,7 +199,7 @@ fn place(
             local: local.clone(),
             agreed: release.permissions.clone(),
             agreed_extension: release.extension.clone(),
-            sandboxed: format == Format::LuftExtension && !listing.runs_in_shell(release),
+            sandboxed: listing.sandboxes(release, format),
         },
     )?;
     match previous {
@@ -266,6 +266,7 @@ impl Drop for Downloaded {
 pub struct Fetched {
     download: Option<Downloaded>,
     replaces: Option<String>,
+    claims: Vec<Exclusive>,
 }
 
 impl Fetched {
@@ -288,21 +289,28 @@ impl Fetched {
 }
 
 /// Downloads what installing or updating `id` from schelf.store needs, as you
-/// agreed to in `consent`, without changing anything yet.
+/// agreed to in `consent`, without changing anything yet. An update something
+/// else just finished needs nothing.
 pub fn fetch(id: &str, consent: &Consent, reason: Reason, task: Task) -> Result<Fetched, String> {
+    let claim = task.claim(id)?;
     task.progress(Stage::Preparing, None);
+    let updating = matches!(reason, Reason::Update);
+    let installed = record::get(id);
+    if updating && installed.is_none() {
+        return Ok(Fetched::default());
+    }
     let listing = listing::fetch(id, Age::Current)?;
-    if let (Reason::Update, Some(replacement)) = (reason, &listing.replaced_by) {
-        let fetched = match record::get(&replacement.id) {
+    if let (true, Some(replacement)) = (updating, &listing.replaced_by) {
+        let mut fetched = match record::get(&replacement.id) {
             Some(_) => Fetched::default(),
             None => fetch(&replacement.id, consent, Reason::Install, task)?,
         };
-        return Ok(Fetched {
-            replaces: Some(id.to_owned()),
-            ..fetched
-        });
+        fetched.replaces = Some(id.to_owned());
+        fetched.claims.push(claim);
+        return Ok(fetched);
     }
-    let offer = record::get(id)
+    let offer = installed
+        .as_ref()
         .map_or_else(
             || listing.release(false),
             |installed| listing.update(&installed.version, installed.inside_luft()),
@@ -315,6 +323,9 @@ pub fn fetch(id: &str, consent: &Consent, reason: Reason, task: Task) -> Result<
                 .ok_or_else(|| t!(L10N, "core-store-app-needs-sabine", name = listing.name()))?,
             _ => offer,
         };
+    if updating && installed.is_some_and(|installed| installed.is(&listing, &offer)) {
+        return Ok(Fetched::default());
+    }
     agreed(&listing, offer.release, consent)?;
     refuse_pulled(&listing, offer.release)?;
     let file = download::verified(&listing.id, offer.artifact, reason.query(), task)
@@ -329,12 +340,14 @@ pub fn fetch(id: &str, consent: &Consent, reason: Reason, task: Task) -> Result<
             full_access: consent.full_access,
         }),
         replaces: None,
+        claims: vec![claim],
     })
 }
 
 /// Downloads the release `id` moves to with the version of Luft waiting for
 /// the next restart, as you agreed to in `consent`, to install at its start.
 pub fn download_ahead(id: &str, consent: &Consent, task: Task) -> Result<(), String> {
+    let _claim = task.claim(id)?;
     task.progress(Stage::Preparing, None);
     let listing = listing::fetch(id, Age::Current)?;
     let installed = record::get(id).ok_or_else(|| t!(L10N, "core-not-installed"))?;
@@ -363,12 +376,6 @@ pub fn offered(id: &str) -> Result<Consent, String> {
             .as_ref()
             .is_none_or(|declared| declared.unsandboxed.is_some()),
     })
-}
-
-/// Installs or updates `id` from schelf.store, as you agreed to in `consent`.
-/// Updating an app another took the place of moves you to that one.
-pub fn install(id: &str, consent: &Consent, reason: Reason, task: Task) -> Result<(), String> {
-    fetch(id, consent, reason, task)?.place(task)
 }
 
 /// Installs a store app from the copy of its listing and its

@@ -24,6 +24,24 @@ impl OperationState {
     }
 }
 
+/// How an operation ended.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Outcome {
+    Done,
+    Failed,
+    Cancelled,
+}
+
+impl Outcome {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Done => "done",
+            Self::Failed => "failed",
+            Self::Cancelled => "cancelled",
+        }
+    }
+}
+
 #[derive(Deserialize, Serialize, Type)]
 pub struct Request {
     pub key: String,

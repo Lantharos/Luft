@@ -12,7 +12,7 @@ use std::time::Duration;
 use luft_i18n::t;
 use luft_software::http::missing;
 use luft_software::progress::Stage;
-use luft_software::task::Task;
+use luft_software::task::{Exclusive, Task};
 use schelf_publish::tools::{self as names, File, Handle, Release, STORE_TOOL, ToolIndex};
 
 use crate::host;
@@ -166,6 +166,7 @@ pub struct Fetched {
     release: Release,
     file: File,
     download: PathBuf,
+    _claim: Exclusive,
 }
 
 impl Drop for Fetched {
@@ -199,8 +200,10 @@ pub fn fetch(address: &str, channel: &str, reason: &str, task: Task) -> Result<F
         .offer()
         .ok_or_else(|| t!(L10N, "core-tool-no-version"))?;
     pulled(&tool.index, release)?;
+    let name = format!("tool-{}", tool.index.name);
+    let claim = task.claim(&name)?;
     let download = download::published_file(
-        &format!("tool-{}", tool.index.name),
+        &name,
         &Published {
             url: &file.url,
             size: file.size,
@@ -215,6 +218,7 @@ pub fn fetch(address: &str, channel: &str, reason: &str, task: Task) -> Result<F
         release,
         file,
         download,
+        _claim: claim,
     })
 }
 

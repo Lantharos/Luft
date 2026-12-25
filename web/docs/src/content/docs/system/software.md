@@ -138,7 +138,7 @@ A name schelf.store has comes from there, and when it has both an app and a tool
 
 Installing, updating or removing several things lists each on a line of its own, with how far its download got, its size and speed, and works on three at a time, starting the next as soon as one finishes. Downloads run side by side; putting things in place goes one at a time, since package managers and your account's apps can only take one change at once. System packages, `.deb` apps and Flatpak apps for everyone do all their work in that one-at-a-time step, and the system packages you name in one command go in together. When one fails the rest carry on, the summary at the end names what didn't work, and the command exits with an error.
 
-While the Schelf app is open, the command hands its work to the app, so both show the same progress and the app's queue runs one thing at a time. Otherwise the command does the work itself, and waits if the app or another terminal is already changing your software.
+While the Schelf app is open, the command hands its work to the app, so both show the same progress and share the app's queue, which works on three things at a time too. Otherwise the command does the work itself, and waits if the app or another terminal is already changing your software.
 
 The same command runs on other Linux systems too, where `curl -fsSL https://schelf.store/install | sh` puts it in `~/.local/bin` and it keeps itself up to date. There it installs apps from schelf.store as AppImages in your account, without a sandbox, and apps from Flathub when Flatpak is installed. Fedora's packages, extensions and full access say they need Luft.
 

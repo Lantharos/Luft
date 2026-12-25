@@ -13,7 +13,6 @@ use luft_software::task::{Cancel, Task};
 use luft_policy::{Confined, Policy, Shown};
 use schelf_core::operations::Job;
 use schelf_core::store;
-use schelf_core::store::install::Reason;
 
 const SEEDS: &str = "/usr/share/luft/preinstall";
 
@@ -189,9 +188,11 @@ fn update_store_apps(failures: &mut Vec<String>, metered: bool) {
         .into_iter()
         .filter(|update| !update.widens && (update.at_hand || !metered))
     {
-        match quietly(|task| {
-            store::install::install(&update.id, &update.consent, Reason::Update, task)
-        }) {
+        let job = Job::UpdateStore {
+            id: update.id,
+            consent: update.consent,
+        };
+        match unwatched(|task| job.run(task)) {
             Ok(()) => match &update.replacement {
                 Some(replacement) => eprintln!("Replaced {} with {replacement}", update.name),
                 None => eprintln!("Updated {} to {}", update.name, update.to),
@@ -209,7 +210,7 @@ fn update_drivers() -> Result<(), String> {
     if changes.downloads() {
         block_on(flatpak::drivers::online());
     }
-    quietly(|task| flatpak::drivers::apply(&changes, task))
+    unwatched(|task| flatpak::drivers::apply(&changes, task))
 }
 
 /// Updates apps. When a version of Luft started or was staged since apps
@@ -240,8 +241,8 @@ fn update_apps(with_luft: bool) -> Result<(), String> {
         luft::download_ahead(&mut failures);
     }
     update_flatpaks(&mut failures);
-    if let Err(error) = quietly(|task| flatpak::drivers::apply(&flatpak::drivers::changes(), task))
-    {
+    let drivers = flatpak::drivers::changes();
+    if let Err(error) = unwatched(|task| flatpak::drivers::apply(&drivers, task)) {
         failures.push(error);
     }
     update_appimages(&mut failures);
@@ -259,19 +260,21 @@ fn update_flatpaks(failures: &mut Vec<String>) {
         Ok(updates) => updates,
         Err(error) => return failures.push(error),
     };
-    let references: Vec<&str> = updates
-        .iter()
+    let references: Vec<String> = updates
+        .into_iter()
         .filter(|update| update.installed.installation == Installation::User)
-        .map(|update| update.installed.reference.as_str())
+        .map(|update| update.installed.reference)
         .collect();
     if references.is_empty() {
         return;
     }
-    match quietly(|task| flatpak::update(Installation::User, &references, None, task)) {
-        Ok(()) => {
-            eprintln!("Updated {} Flatpak apps and runtimes", references.len());
-            flatpak::integrate();
-        }
+    let count = references.len();
+    let job = Job::UpdateFlatpaks {
+        installation: Installation::User,
+        references,
+    };
+    match unwatched(|task| job.run(task)) {
+        Ok(()) => eprintln!("Updated {count} Flatpak apps and runtimes"),
         Err(error) => failures.push(error),
     }
 }
@@ -281,15 +284,16 @@ fn update_appimages(failures: &mut Vec<String>) {
         .into_values()
         .map(|installed| installed.local)
         .collect();
-    for (app, _) in updates::appimages()
+    for (app, available) in updates::appimages()
         .into_iter()
         .filter(|(app, _)| !managed.contains(&app.id))
     {
-        match quietly(|task| appimage::update(&app, task)) {
-            Ok(updated) => eprintln!(
+        let job = Job::UpdateAppImage { id: app.id };
+        match unwatched(|task| job.run(task)) {
+            Ok(()) => eprintln!(
                 "Updated {} to {}",
-                updated.name,
-                updated.version.as_deref().unwrap_or("its newest version")
+                app.name,
+                available.version.as_deref().unwrap_or("its newest version")
             ),
             Err(error) => failures.push(format!("{}: {error}", app.name)),
         }

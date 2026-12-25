@@ -26,4 +26,4 @@ pub use integrate::{
 };
 pub(crate) use library::icon_path;
 pub use library::{AppImage, IconSize, find, list};
-pub use update::{Available, Staged, apply as update, check, download as download_update};
+pub use update::{Available, Staged, check, download as download_update};

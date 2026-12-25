@@ -3,7 +3,6 @@ use crate::changes::{self, Request};
 use crate::cli::DeveloperAction;
 use crate::failure::Outcome;
 use crate::output::Output;
-use crate::settings;
 
 const SWITCH: &str = "security.developer-tools";
 
@@ -17,7 +16,5 @@ pub fn run(action: Option<DeveloperAction>, output: Output) -> Outcome {
                 format!("Developer tools is {}.", if on { "on" } else { "off" })
             })
         }
-        DeveloperAction::List => settings::list(true, None, output),
-        DeveloperAction::Set(set) => changes::set(&set.changes, true, output),
     }
 }

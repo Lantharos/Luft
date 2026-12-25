@@ -66,8 +66,6 @@ pub struct Setting {
     pub page: Option<String>,
     pub title: Option<String>,
     pub name: Option<String>,
-    #[serde(default)]
-    pub developer: bool,
     #[serde(rename = "type")]
     pub declared: Option<Declared>,
     pub key: Option<String>,

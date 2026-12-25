@@ -73,7 +73,7 @@ describe('the settings luft and the review of changes offer', () => {
 		for (const id of ids) expect(id).toMatch(/^[a-z]+(\.[a-z0-9-]+)+$/);
 	});
 
-	for (const setting of SETTINGS.filter((setting) => !setting.developer)) {
+	for (const setting of SETTINGS) {
 		test(`${setting.id} is on its page in Settings, under the name Settings shows`, () => {
 			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page!.split('/').pop()}`);
 			expect(messages.has(setting.title!)).toBe(true);
@@ -105,7 +105,6 @@ describe('the settings luft and the review of changes offer', () => {
 			expect(kinds.length).toBe(1);
 			if (setting.system) expect(SYSTEM_SETTINGS).toContain(setting.system);
 			if (!setting.key) expect(setting.type).toBeDefined();
-			if (setting.developer) expect(setting.key?.startsWith('com.lantharos.luft.diagnostics ')).toBe(true);
 		}
 	});
 });

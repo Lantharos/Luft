@@ -159,12 +159,3 @@ libinput ignores a pen's touchscreen while the pen is near it, but the pens of m
 | After 4.5 s, on another screen, or anywhere else | | Let through at once |
 
 The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm above it to 95 mm below, ahead meaning towards the writing hand's side, which `hand` in `com.lantharos.luft.pen` sets. The numbers come from recordings in `kestrel/tools/fixtures/pen`, which the `tablet:palm` check replays for either hand. A new recording, made with `sudo libinput debug-events` while writing, becomes a fixture with `bun kestrel/tools/pen/convert.ts RECORDING NAME TOUCHES`. `MUTTER_DEBUG=input` logs every touch the filter judges.
-
-## Diagnostics
-
-Two switches in `com.lantharos.luft.diagnostics` log to the journal (`journalctl --user -u kestrel.service`): `log-direct-scanout`, when a display starts or stops showing a window's buffer directly, and `log-variable-refresh`, whether a display's refresh rate follows the window covering it, and why.
-
-```sh
-gsettings set com.lantharos.luft.diagnostics log-direct-scanout true
-gsettings reset com.lantharos.luft.diagnostics log-direct-scanout
-```

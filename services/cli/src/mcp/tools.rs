@@ -177,11 +177,11 @@ fn named_settings(arguments: &Map<String, Json>) -> Outcome<Vec<&'static catalog
     match arguments.get("settings").and_then(Json::as_array) {
         Some(names) => names
             .iter()
-            .map(|name| settings::resolve(name.as_str().unwrap_or_default(), false))
+            .map(|name| settings::resolve(name.as_str().unwrap_or_default()))
             .collect(),
         None => Ok(catalogue::all()
             .iter()
-            .filter(|setting| !setting.developer && page.is_none_or(|page| setting.on_page(page)))
+            .filter(|setting| page.is_none_or(|page| setting.on_page(page)))
             .collect()),
     }
 }

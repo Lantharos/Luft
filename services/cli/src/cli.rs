@@ -44,7 +44,7 @@ pub enum Command {
     },
     /// Show the release channel, or move to stable or nightly versions
     Channel { channel: Option<Channel> },
-    /// Turn Developer tools on or off, and change the switches only developers need
+    /// Turn Developer tools on or off
     Developer {
         #[command(subcommand)]
         action: Option<DeveloperAction>,
@@ -129,10 +129,6 @@ pub enum DeveloperAction {
     Off,
     /// Show whether Developer tools is on
     Status,
-    /// List the switches only developers need
-    List,
-    /// Change switches only developers need, while Developer tools is on
-    Set(SetArgs),
 }
 
 #[derive(Subcommand)]

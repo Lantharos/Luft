@@ -104,38 +104,28 @@ pub fn start_status(root: String, settings: &Settings, events: Events) -> String
     id
 }
 
-pub fn diff(
-    root: String,
-    file_path: Option<String>,
-    settings: &Settings,
-) -> Result<String, String> {
-    git::diff(&project_root(&root, settings)?, file_path)
+pub fn diff(root: &Path, file_path: Option<String>) -> Result<String, String> {
+    git::diff(root, file_path)
 }
 
-pub fn save(
-    root: String,
-    message: String,
-    files: Option<Vec<String>>,
-    settings: &Settings,
-) -> Result<(), String> {
+pub fn save(root: &Path, message: &str, files: Option<Vec<String>>) -> Result<(), String> {
     if message.trim().is_empty() {
         return Err(t!(L10N, "rover-vcs-message-required"));
     }
-    let root = project_root(&root, settings)?;
     let files: Vec<String> = files
         .unwrap_or_default()
         .iter()
-        .map(|path| relative_path(&root, path))
+        .map(|path| relative_path(root, path))
         .filter(|path| !path.is_empty())
         .collect();
-    git::save(&root, &message, &files)
+    git::save(root, message, &files)
 }
 
-pub fn sync(root: String, settings: &Settings) -> Result<(), String> {
-    git::sync(&project_root(&root, settings)?)
+pub fn sync(root: &Path) -> Result<(), String> {
+    git::sync(root)
 }
 
-fn project_root(root: &str, settings: &Settings) -> Result<PathBuf, String> {
+pub fn project_root(root: &str, settings: &Settings) -> Result<PathBuf, String> {
     if !Path::new(root).is_dir() {
         return Err(t!(L10N, "rover-vcs-folder-gone", folder = root));
     }

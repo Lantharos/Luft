@@ -180,7 +180,8 @@ fn register_vcs(window: SabineWindow, state: &RoverState) -> SabineWindow {
             ))
         })
         .with("vcs_diff", state, |state, VcsDiff { root, file_path }| {
-            vcs::diff(root, file_path, &state.settings.read())
+            let root = vcs::project_root(&root, &state.settings.read())?;
+            vcs::diff(&root, file_path)
         })
         .with(
             "vcs_save",
@@ -190,10 +191,14 @@ fn register_vcs(window: SabineWindow, state: &RoverState) -> SabineWindow {
                  root,
                  message,
                  files,
-             }| { vcs::save(root, message, files, &state.settings.read()) },
+             }| {
+                let root = vcs::project_root(&root, &state.settings.read())?;
+                vcs::save(&root, &message, files)
+            },
         )
         .with("vcs_sync", state, |state, VcsRoot { root }| {
-            vcs::sync(root, &state.settings.read())
+            let root = vcs::project_root(&root, &state.settings.read())?;
+            vcs::sync(&root)
         })
 }
 

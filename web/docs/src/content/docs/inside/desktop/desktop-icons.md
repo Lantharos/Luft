@@ -22,7 +22,7 @@ With `icons` off, Kestrel only watches that one key. Turning it on creates the l
 
 The icons sit in one reactive actor that spans the stage, in the desktop layer above the wallpaper and below every window. While a live wallpaper plays, its window is a desktop window, so the layer moves into the window group just above it, as extension layers below windows do. The layer is hidden in the overview and on a board, and takes the desktop's right-click menu over from the wallpaper, adding its own entries in front.
 
-Each icon is a fixed-size actor placed with `set_position`, so nothing is laid out again when icons change: an icon whose entry changed gets new artwork, one that moved glides to its new place, and the rest are left alone. Pictures are decoded through glycin, in its sandbox, two at a time, at the icon's size; a file with a valid thumbnail in the shared thumbnail cache, as Rover makes them, uses that instead.
+Each icon is a fixed-size actor placed with `set_position`, so nothing is laid out again when icons change: an icon whose entry changed gets new artwork, one that moved glides to its new place, and the rest are left alone. A file with a valid thumbnail in the shared thumbnail cache, as Rover makes them, shows that, and lets go of it when the file changes or leaves.
 
 ## Placement
 
@@ -47,6 +47,6 @@ Over Kestrel's own actors the drag arrives like any file drag from an app: the d
 
 ## How icons look
 
-Kestrel draws every icon itself, from one set of light surfaces and soft folds: files as a page with a folded corner and their kind's symbol, folders with a back, a sheet and a front flap in the accent colour or the colour picked in Rover, the home folder as a house, the trash as a bin that shows when something is in it, internal drives as a disk, removable ones as a USB stick, discs and network locations as a disc and a globe. Pictures show their thumbnail. Labels take dark ink where the wallpaper under them is light and light ink where it's dark, from the same samples of the wallpaper the taskbar picks its ink from.
+Icons are Mochi symbols. A file's comes from its content type, which GIO reads from the name and, when that isn't enough, the first bytes: the first of the type's symbols that Mochi has, such as an archive box, a note or a film, and a page of text when it has none. Folders, the home folder, the trash, drives and network locations each have their own. A file with a thumbnail shows it instead of the symbol.
 
 Cut and copy put the files on the clipboard with `x-special/gnome-copied-files` beside the URI list, so Rover and other file managers know whether to move or copy them.

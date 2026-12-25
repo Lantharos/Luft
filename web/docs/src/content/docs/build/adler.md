@@ -79,6 +79,9 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onLayout` | The size the node was laid out at |
 | `onFiles` | Files dragged from other apps |
 | `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
+| `placed` | Includes the view in what `places()` returns |
+| `places()` | The `placed` views of the surface a key was pressed on, with each one's node, position and size, for moving focus with the arrow keys. Views that are faded out aren't in it |
+| `holds(ancestor, node)` | Whether a node is inside another |
 | `cursor(shape)` | Use `text` for the I-beam over editable text, `crosshair` for precise pointing, `hidden` to hide the pointer and `default` to restore the arrow |
 | `onModifiers` | Which modifier keys are held while the app has the keyboard |
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |

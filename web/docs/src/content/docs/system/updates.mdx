@@ -21,6 +21,7 @@ asks:
   - { ask: bios update, to: updating-firmware-and-apps }
   - { ask: firmware update, to: updating-firmware-and-apps }
   - { ask: apps not updated, to: updating-firmware-and-apps }
+  - { ask: upgrade encryption, to: moving-to-encrypted-homes }
   - { ask: bootc, to: from-the-command-line }
 ---
 
@@ -51,6 +52,25 @@ You can also go back while the computer starts: in the boot menu, which shows it
 ## When an update doesn't start
 
 A new version gets three tries to reach the login screen. If it doesn't get there, Luft starts the version that last worked, explains what happened before the login screen, and doesn't offer that update again; the next release replaces it.
+
+## Moving to encrypted homes
+
+A computer that was installed with one system partition, encrypted or not, gets an update that gives every account its own encryption. After it, signing in starts the upgrade. It can take several hours and can't be undone.
+
+Before you start:
+
+- Back up your files and free up space.
+- On an encrypted computer, have the disk's recovery key at hand. Settings, under Privacy and security, shows it, and can replace an older one with 12 words.
+- Plug the computer in, and connect it to the internet. The login screen can't join a Wi-Fi network, so use a cable, or upgrade later and join the network on the desktop first.
+
+Then:
+
+1. Each person signs in, saves a new recovery key of 12 words of their own and types it back.
+2. Once everyone has one, an administrator starts the upgrade, with the disk's recovery key if the computer was encrypted.
+3. Luft downloads and restarts. On a computer that was encrypted, it asks for the disk's recovery key first. Everyone then enters their new key.
+4. Keep it plugged in until it's done. If the power cuts out or the computer turns off, start it again and enter the same keys, and it carries on where it was.
+
+**Upgrade later** shows when the upgrade can't go ahead yet, such as without internet, power or space, and signs you in as before. You're asked again the next time.
 
 ## Releases and nightly builds
 

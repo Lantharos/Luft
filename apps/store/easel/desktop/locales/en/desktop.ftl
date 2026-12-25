@@ -14,6 +14,7 @@ easel-error-no-bytes = The command needs the picture's data
 easel-error-tiles-short = The picture's data ends early
 easel-error-not-tiles = This isn't picture data Easel can read
 easel-error-not-document = This isn't an Easel document
+easel-error-document-too-large = This document is too large to save
 easel-error-empty-board = The board is empty
 # $name is the file name inside the document
 easel-error-bad-name = Easel can't keep { $name } in a document

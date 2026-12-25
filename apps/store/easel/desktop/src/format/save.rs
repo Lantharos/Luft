@@ -11,7 +11,7 @@ use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
 use super::tiles::{self, Tile};
-use super::{DOCUMENT, MASK_TILE_BYTES, MIME, PREVIEW, TILE_BYTES};
+use super::{DESCRIPTION_BYTES, DOCUMENT, MIME, PREVIEW, tile_bytes, tiles_in};
 use crate::files::{failed, write_atomically};
 use crate::l10n::L10N;
 use crate::picture::encode;
@@ -82,11 +82,7 @@ impl Save {
         raw: &[u8],
         mask: bool,
     ) -> Result<(), String> {
-        let compressed = tiles::compress(
-            indices,
-            raw,
-            if mask { MASK_TILE_BYTES } else { TILE_BYTES },
-        )?;
+        let compressed = tiles::compress(indices, raw, tile_bytes(mask))?;
         let grids = if mask {
             &mut self.masks
         } else {
@@ -118,6 +114,10 @@ impl Save {
                 encode::png(width, height, &pixels)
             })
             .transpose()?;
+        let document = serde_json::to_vec(&self.document).map_err(failed)?;
+        if tiles_in(&self.document).is_none() || document.len() > DESCRIPTION_BYTES {
+            return Err(t!(L10N, "easel-error-document-too-large"));
+        }
         write_atomically(&self.path, |file: &mut File| {
             let mut zip = ZipWriter::new(file);
             let mut put =
@@ -126,11 +126,7 @@ impl Save {
                     zip.write_all(data).map_err(failed)
                 };
             put("mimetype", stored, MIME.as_bytes())?;
-            put(
-                DOCUMENT,
-                deflated,
-                &serde_json::to_vec_pretty(&self.document).map_err(failed)?,
-            )?;
+            put(DOCUMENT, deflated, &document)?;
             for (layer, tiles) in &self.masks {
                 put(
                     &format!("masks/{layer}.tiles"),

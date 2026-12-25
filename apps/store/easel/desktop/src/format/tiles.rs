@@ -1,3 +1,5 @@
+use std::io::{Read, Write};
+
 use luft_i18n::t;
 use rayon::prelude::*;
 
@@ -10,6 +12,7 @@ const VERSION: u16 = 1;
 const LEVEL: i32 = 2;
 const HEADER: usize = 12;
 const ENTRY: usize = 8;
+const AT_ONCE: usize = 32;
 
 pub struct Tile {
     pub index: u32,
@@ -18,7 +21,7 @@ pub struct Tile {
 
 pub fn compress(indices: &[u32], raw: &[u8], tile_bytes: usize) -> Result<Vec<Tile>, String> {
     if raw.len() != indices.len() * tile_bytes {
-        return Err(t!(L10N, "easel-error-tiles-short"));
+        return Err(short());
     }
     indices
         .par_iter()
@@ -48,42 +51,70 @@ pub fn encode(tiles: &[Tile]) -> Vec<u8> {
     out
 }
 
-fn word(data: &[u8], at: usize) -> Result<u32, String> {
-    data.get(at..at + 4)
-        .map(|bytes| u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
-        .ok_or_else(|| t!(L10N, "easel-error-tiles-short"))
+fn word(data: &[u8]) -> u32 {
+    u32::from_le_bytes([data[0], data[1], data[2], data[3]])
 }
 
-pub fn decode(data: &[u8], tile_bytes: usize) -> Result<(Vec<u32>, Vec<u8>), String> {
-    if data.get(..4) != Some(MAGIC) || data.get(6..8) != Some(&(TILE as u16).to_le_bytes()) {
+fn decompress(frame: &[u8], target: &mut [u8]) -> Result<(), String> {
+    let written = zstd::bulk::decompress_to_buffer(frame, target).map_err(failed)?;
+    (written == target.len()).then_some(()).ok_or_else(short)
+}
+
+fn short() -> String {
+    t!(L10N, "easel-error-tiles-short")
+}
+
+/// Writes the pixels of every tile in `data` to `out`, a few at a time, and
+/// gives where they belong among the layer's `most` tiles.
+pub fn decode(
+    data: &mut impl Read,
+    most: u32,
+    tile_bytes: usize,
+    out: &mut impl Write,
+) -> Result<Vec<u32>, String> {
+    let mut read = |length: usize| -> Result<Vec<u8>, String> {
+        let mut bytes = vec![0; length];
+        data.read_exact(&mut bytes).map_err(|_| short())?;
+        Ok(bytes)
+    };
+    let header = read(HEADER)?;
+    if header[..4] != *MAGIC || header[6..8] != (TILE as u16).to_le_bytes() {
         return Err(t!(L10N, "easel-error-not-tiles"));
     }
-    let count = word(data, 8)? as usize;
-    let mut entries = Vec::with_capacity(count);
-    let mut offset = HEADER + count * ENTRY;
-    for slot in 0..count {
-        let index = word(data, HEADER + slot * ENTRY)?;
-        let length = word(data, HEADER + slot * ENTRY + 4)? as usize;
-        let frame = data
-            .get(offset..offset + length)
-            .ok_or_else(|| t!(L10N, "easel-error-tiles-short"))?;
-        entries.push((index, frame));
-        offset += length;
+    let count = word(&header[8..]);
+    if count > most {
+        return Err(t!(L10N, "easel-error-not-tiles"));
     }
-    let mut pixels = vec![0u8; count * tile_bytes];
-    pixels
-        .par_chunks_mut(tile_bytes)
-        .zip(entries.par_iter())
-        .try_for_each(|(target, (_, frame))| {
-            zstd::bulk::decompress_to_buffer(frame, target)
-                .map_err(failed)
-                .and_then(|written| {
-                    (written == tile_bytes)
-                        .then_some(())
-                        .ok_or_else(|| t!(L10N, "easel-error-tiles-short"))
-                })
-        })?;
-    Ok((entries.iter().map(|(index, _)| *index).collect(), pixels))
+    let entries: Vec<(u32, usize)> = read(count as usize * ENTRY)?
+        .as_chunks::<ENTRY>()
+        .0
+        .iter()
+        .map(|entry| (word(entry), word(&entry[4..]) as usize))
+        .collect();
+    let longest = zstd::compress_bound(tile_bytes);
+    if entries
+        .iter()
+        .any(|&(index, length)| index >= most || length > longest)
+    {
+        return Err(t!(L10N, "easel-error-not-tiles"));
+    }
+    let mut pixels = vec![0; entries.len().min(AT_ONCE) * tile_bytes];
+    for batch in entries.chunks(AT_ONCE) {
+        let frames = batch
+            .iter()
+            .map(|&(_, length)| read(length))
+            .collect::<Result<Vec<_>, _>>()?;
+        let pixels = &mut pixels[..batch.len() * tile_bytes];
+        pixels
+            .par_chunks_mut(tile_bytes)
+            .zip(&frames)
+            .try_for_each(|(target, frame)| decompress(frame, target))?;
+        out.write_all(pixels).map_err(failed)?;
+    }
+    if data.read(&mut [0]).map_err(failed)? != 0 {
+        return Err(t!(L10N, "easel-error-not-tiles"));
+    }
+    Ok(entries.into_iter().map(|(index, _)| index).collect())
 }
 
 #[cfg(test)]
@@ -97,7 +128,8 @@ mod tests {
             .map(|value| (value * 7 % 251) as u8)
             .collect();
         let tiles = compress(&[4, 9, 2], &raw, tile_bytes).unwrap();
-        let (indices, pixels) = decode(&encode(&tiles), tile_bytes).unwrap();
+        let mut pixels = Vec::new();
+        let indices = decode(&mut encode(&tiles).as_slice(), 10, tile_bytes, &mut pixels).unwrap();
         assert_eq!(indices, [4, 9, 2]);
         assert_eq!(pixels, raw);
     }

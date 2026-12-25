@@ -84,7 +84,7 @@ fn final_path(job: &Job) -> PathBuf {
 fn move_into_place(job: &Job) -> Result<PathBuf> {
     let destination = final_path(job);
     let folder = job.temp.is_dir();
-    if job.conflict == Conflict::Replace {
+    if job.conflict == Conflict::Replace && destination == job.destination {
         replace(&job.temp, &destination)?;
         return Ok(destination);
     }

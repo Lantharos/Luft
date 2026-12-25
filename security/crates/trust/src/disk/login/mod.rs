@@ -6,7 +6,7 @@ mod identity;
 mod import;
 mod managed;
 mod policy;
-pub use identity::keep as keep_accounts;
+pub use identity::follow as keep_accounts;
 pub use import::import_accounts;
 pub(crate) use policy::recovery_users;
 pub mod manage;

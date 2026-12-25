@@ -224,8 +224,11 @@ if [[ $altered == 1 ]]; then
     grep -Fq 'owner:*:' /etc/shadow
     matchpathcon -V /etc/passwd /etc/shadow /etc/group
     [[ $(stat -c %a /etc/shadow) == 0 ]]
+    saved=/run/trustd/machine/accounts/.databases
     usermod -aG probes owner
-    timeout 15 bash -c "until grep -Eq 'probes:x:[0-9]+:owner' /run/trustd/machine/accounts/.databases; do sleep 0.2; done"
+    timeout 15 bash -c "until grep -Eq 'probes:x:[0-9]+:owner' $saved; do sleep 0.2; done"
+    gpasswd -d owner probes
+    timeout 15 bash -c "while grep -Eq 'probes:x:[0-9]+:owner' $saved; do sleep 0.2; done"
     echo "Accounts restored, then kept"
 fi
 if grep -qw luft.recover /proc/cmdline; then

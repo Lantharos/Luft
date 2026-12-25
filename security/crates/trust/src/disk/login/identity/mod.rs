@@ -1,8 +1,8 @@
 mod databases;
 mod restore;
 
-pub use databases::keep;
-pub(super) use databases::{record, settle};
+pub use databases::follow;
+pub(super) use databases::{keep, record, settle};
 
 use std::fs;
 use std::path::Path;

@@ -126,7 +126,7 @@
 		"/etc/fstab": "Turns user-added mount entries that reach into the system into comments during startup"
 	},
 	"security/crates/trust/src/disk/login/identity/databases.rs": {
-		"/etc": "Puts back the accounts from encrypted storage when they changed while it was locked",
+		"/etc": "Keeps the copy of the accounts in encrypted storage current, and puts them back when they changed while it was locked",
 		"/etc/.pwd.lock": "Takes the lock account tools take before changing the account files",
 		"/etc/{name}": "Reports which account file was put back"
 	},
@@ -161,11 +161,6 @@
 	},
 	"security/data/trust/network.conf": {
 		"/etc/NetworkManager/system-connections": "Starts NetworkManager only after its encrypted connection directory is mounted"
-	},
-	"security/data/trust/systemd/trustd-accounts.path": {
-		"/etc/group": "Keeps the copy of the accounts in encrypted storage current",
-		"/etc/passwd": "Keeps the copy of the accounts in encrypted storage current",
-		"/etc/shadow": "Keeps the copy of the accounts in encrypted storage current"
 	},
 	"security/data/trust/systemd/trustd-policy.path": {
 		"/etc/luft/policy.d": "Follows the policy for device encryption when a local administrator changes it"

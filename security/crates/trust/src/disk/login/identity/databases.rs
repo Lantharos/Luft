@@ -1,11 +1,13 @@
+use std::ffi::CStr;
 use std::fs::{self, File};
 use std::io::ErrorKind;
+use std::mem::MaybeUninit;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 use luft_identity::accounts::database;
-use rustix::fs::{FlockOperation, fcntl_lock};
+use rustix::fs::{FlockOperation, fcntl_lock, inotify};
 use serde::{Deserialize, Serialize};
 
 use super::restore::{Restore, passwords, rows};
@@ -13,6 +15,7 @@ use crate::disk::login::{Account, PRIVATE, provision, retirement};
 use crate::paths;
 
 const ETC: &str = "/etc";
+const FILES: [&CStr; 3] = [c"passwd", c"shadow", c"group"];
 const SAVED: &str = "/run/trustd/machine/accounts/.databases";
 const SETTLED: &str = "/run/trustd/accounts-settled";
 const RESTART: &[u8] = b"restart";
@@ -145,9 +148,30 @@ pub(in crate::disk::login) fn record() -> Result<()> {
     Databases::current()?.save()
 }
 
-/// Saves the accounts as the running system changed them, unless someone who has an encrypted
-/// home went missing.
-pub fn keep() -> Result<()> {
+/// Saves the accounts each time the running system changes them.
+pub fn follow() -> Result<()> {
+    let watcher = inotify::init(inotify::CreateFlags::CLOEXEC)?;
+    inotify::add_watch(
+        &watcher,
+        ETC,
+        inotify::WatchFlags::MOVED_TO | inotify::WatchFlags::CLOSE_WRITE,
+    )?;
+    let mut buffer = [MaybeUninit::uninit(); 4096];
+    let mut events = inotify::Reader::new(&watcher, &mut buffer);
+    loop {
+        if let Err(error) = keep() {
+            eprintln!("Couldn't keep the changed accounts: {error:#}");
+        }
+        while events
+            .next()?
+            .file_name()
+            .is_some_and(|name| !FILES.contains(&name))
+        {}
+    }
+}
+
+/// Saves the accounts as they are now, unless someone who has an encrypted home went missing.
+pub(in crate::disk::login) fn keep() -> Result<()> {
     if !Path::new(SAVED).try_exists()? || !settled()? {
         return Ok(());
     }

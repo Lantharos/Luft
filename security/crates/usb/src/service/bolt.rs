@@ -76,14 +76,9 @@ pub async fn follow(connection: Connection, mut mode: watch::Receiver<Mode>) -> 
                     Ok(()) => break,
                     Err(_) => return Ok(()),
                 },
-                Some(owner) = owners.next() => {
-                    let wanted = *mode.borrow();
-                    if owner.args()?.new_owner().is_some()
-                        && let Err(error) = set(&connection, wanted).await
-                    {
-                        eprintln!("Couldn't tell boltd how to treat Thunderbolt devices: {error}");
-                    }
-                }
+                Some(owner) = owners.next() => if owner.args()?.new_owner().is_some() {
+                    break;
+                },
             }
         }
     }

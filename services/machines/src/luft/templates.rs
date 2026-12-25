@@ -42,6 +42,24 @@ pub fn forget(hub: &Hub, base: &str) -> Result<()> {
     Ok(())
 }
 
+/// Removes the warmed templates that aren't in `used`. The empty folder that
+/// notes an image can't be warmed stays.
+pub fn remove_unused(hub: &Hub, used: &[String]) -> Result<()> {
+    let Ok(folders) = std::fs::read_dir(hub.paths.templates()) else {
+        return Ok(());
+    };
+    for folder in folders {
+        let folder = folder?.path();
+        let unused = folder
+            .file_name()
+            .is_some_and(|name| used.iter().all(|key| name != key.as_str()));
+        if unused && folder.join(DESCRIBED).exists() {
+            files::remove(&folder)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn ram(hub: &Hub, key: &str) -> PathBuf {
     folder(hub, key).join("ram")
 }

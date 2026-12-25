@@ -3,13 +3,13 @@
 
 use std::os::fd::OwnedFd;
 
-use luft_machines::types::{Action, Command};
+use luft_machines::types::{Action, Command, Kind};
 use zbus::message::Header;
 use zbus::{Connection, OwnedFd as BusFd};
 
 use super::caller;
 use super::machines::{Machines, file, json, parse};
-use crate::error::{Error, not_now};
+use crate::error::{Error, not_now, unsupported};
 use crate::guest;
 use crate::hub::lifecycle;
 use crate::qemu::args;
@@ -76,6 +76,11 @@ pub(super) async fn wait_ready(
     id: String,
 ) -> Result<(), Error> {
     caller::of(connection, header).await?;
+    if service.hub.config(&id)?.kind == Kind::Disc {
+        return Err(
+            unsupported("A machine started from a disc has no guest agent to wait for.").into(),
+        );
+    }
     Ok(service.running(&id)?.wait_ready().await?)
 }
 

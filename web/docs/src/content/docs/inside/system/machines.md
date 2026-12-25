@@ -69,7 +69,7 @@ A machine that starts fresh every time runs on `run.qcow2`, an overlay over its 
 
 ## Luft machines
 
-A machine made from a Luft image doesn't install anything when it's made. The first machine of an image installs it once: a helper machine started from the image's own kernel runs the image's installer onto an empty drive, with an account whose password the machine shows. Later machines grow from that drive.
+A machine made from a Luft image doesn't install anything when it's made. The first machine of an image installs it once: a helper machine started from the image's own kernel runs the image's installer onto an empty drive, with an account whose password the machine shows. Later machines grow from that drive. Each new machine asks the registry for a newer image first and keeps the one on this computer when there's none or it can't be reached. Deleting a machine removes the templates no other machine grows from, and deleting the last Luft machine removes the installed images too. When preparing a machine fails, starting it tries again.
 
 Then the service boots the installed system once, types the account's password at the login screen, waits until the desktop is up, and saves it as it runs into a warm template. If the desktop doesn't come up, there's no template and machines of that image start from cold. A machine made from a template maps the template's memory privately and only loads its devices, so it is at its desktop in a few seconds and shares every page it doesn't change. A template is made for one amount of memory, number of processors and version of QEMU's machine type. A machine starts from it only while its own drive is still the template's: on its first start, or on every start when it starts fresh every time.
 

@@ -36,16 +36,18 @@ pub async fn podman(arguments: &[&str]) -> Result<String> {
     Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
 
-/// The image, downloaded first when this computer doesn't have it.
-pub async fn fetch(reference: &str) -> Result<Image> {
-    let present = tokio::process::Command::new("podman")
-        .args(["image", "exists", reference])
-        .status()
+async fn id_of(reference: &str) -> Option<String> {
+    podman(&["image", "inspect", "--format", "{{.Id}}", reference])
         .await
-        .context("Podman isn't installed")?
-        .success();
-    if !present {
-        podman(&["pull", "--quiet", reference])
+        .ok()
+}
+
+/// The image, downloaded when this computer doesn't have it or the registry
+/// has a newer one. The one it replaces is removed.
+pub async fn fetch(reference: &str) -> Result<Image> {
+    let before = id_of(reference).await;
+    if before.is_none() || !reference.starts_with("localhost/") {
+        podman(&["pull", "--quiet", "--policy=newer", reference])
             .await
             .with_context(|| format!("{reference} couldn't be downloaded"))?;
     }
@@ -60,6 +62,9 @@ pub async fn fetch(reference: &str) -> Result<Image> {
     let (id, size) = inspected
         .split_once(' ')
         .context("Podman didn't describe the image")?;
+    if let Some(older) = before.filter(|older| older != id) {
+        let _ = podman(&["rmi", &older]).await;
+    }
     let follows = if reference == STABLE || reference.starts_with("localhost/") {
         STABLE
     } else {

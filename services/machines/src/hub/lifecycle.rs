@@ -5,13 +5,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Result;
-use luft_machines::types::{Preparing, State, Step};
+use luft_machines::types::{Kind, Preparing, State, Step};
 
+use super::creating;
 use super::launching::launch;
 use super::saving::forget_sleep;
 use super::{DISK, Hub, SLEEP, THROWAWAY};
 use crate::error::not_now;
 use crate::files;
+use crate::luft;
 use crate::memory;
 use crate::qemu::process;
 use crate::qemu::run::Run;
@@ -30,9 +32,30 @@ async fn wait_prepared(hub: &Hub, id: &str) -> Result<()> {
     Ok(())
 }
 
+/// Prepares a machine once more when an earlier try left it without a drive.
+async fn prepare_again(hub: &Arc<Hub>, id: &str) -> Result<()> {
+    let lock = hub.lock(id)?;
+    let _held = lock.lock().await;
+    if hub.paths.machine(id).join(DISK).exists() || hub.state(id)? == State::Preparing {
+        return Ok(());
+    }
+    let kind = hub.config(id)?.kind;
+    if kind != Kind::Disc {
+        hub.update(id, |entry| {
+            entry.state = State::Preparing;
+            entry.problem = None;
+            entry.prepared.send_replace(false);
+        })
+        .await;
+        creating::prepare(hub, id, kind);
+    }
+    Ok(())
+}
+
 /// Starts a machine: wakes it if it sleeps, starts it from its warm template
 /// while it still is that template, and from cold otherwise.
 pub async fn start(hub: &Arc<Hub>, id: &str) -> Result<()> {
+    prepare_again(hub, id).await?;
     wait_prepared(hub, id).await?;
     let lock = hub.lock(id)?;
     let _held = lock.lock().await;
@@ -158,17 +181,24 @@ async fn power_down(run: &Run) -> bool {
     if *run.paused.borrow() && run.cont().await.is_err() {
         return false;
     }
+    let mut turn_off = run.turn_off.subscribe();
     run.qmp
         .call("system_powerdown", serde_json::json!({}))
         .await
         .is_ok()
-        && run.wait_exit(SHUT_DOWN_WITHIN).await
+        && tokio::select! {
+            off = run.wait_exit(SHUT_DOWN_WITHIN) => off,
+            _ = turn_off.wait_for(|turn_off| *turn_off) => false,
+        }
 }
 
 /// Shuts a machine down as its power button would and waits until it's
 /// off, switching it off when it doesn't within two minutes or `force`
 /// asks. `force` also drops what a sleeping machine had running.
 pub async fn stop(hub: &Arc<Hub>, id: &str, force: bool) -> Result<()> {
+    if force && let Some(run) = hub.run(id)? {
+        run.turn_off.send_replace(true);
+    }
     let lock = hub.lock(id)?;
     let _held = lock.lock().await;
     halt(hub, id, force).await
@@ -225,5 +255,5 @@ pub async fn delete(hub: &Arc<Hub>, id: &str) -> Result<()> {
     hub.remove(id);
     hub.thumbnails.forget(id);
     hub.removed(id).await;
-    Ok(())
+    luft::tidy(hub)
 }

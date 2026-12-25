@@ -37,8 +37,7 @@ pub(super) async fn watch(
 
 pub(super) async fn unwatch(service: &Machines, header: &Header<'_>) {
     let sender = header.sender().map(ToString::to_string).unwrap_or_default();
-    service.hub.thumbnails.unwatch(&sender);
-    service.hub.quiet.notify_waiters();
+    thumbnails::unwatch(&service.hub, &sender);
 }
 
 pub(super) async fn thumbnail(
@@ -133,8 +132,8 @@ pub(super) async fn click(
         Button::Right => "right",
     };
     let run = service.running(&id)?;
-    let screen = run.screen().await?;
-    let mut events = input::pointer(x, y, screen.width, screen.height);
+    let (width, height) = run.size().await?;
+    let mut events = input::pointer(x, y, width, height);
     events.push(input::button(name, true));
     run.input(events).await?;
     run.input(vec![input::button(name, false)]).await?;
@@ -154,8 +153,6 @@ pub(super) async fn move_pointer(
         .allowed(connection, header, &id, Action::Drive, "")
         .await?;
     let run = service.running(&id)?;
-    let screen = run.screen().await?;
-    Ok(run
-        .input(input::pointer(x, y, screen.width, screen.height))
-        .await?)
+    let (width, height) = run.size().await?;
+    Ok(run.input(input::pointer(x, y, width, height)).await?)
 }

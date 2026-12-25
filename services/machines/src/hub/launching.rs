@@ -16,6 +16,7 @@ use crate::host;
 use crate::luft::templates;
 use crate::qemu;
 use crate::qemu::args::{self, Launch, Memory as Backing};
+use crate::qemu::process;
 use crate::qemu::run::{self, Run, Saving};
 use crate::qemu::setup::{Keep, Setup};
 use crate::windows;
@@ -49,6 +50,7 @@ async fn drive(hub: &Hub, id: &str, start: &Start, keep: Keep) -> Result<PathBuf
     if keep == Keep::Kept {
         if hub.config(id)?.pristine {
             hub.save(id, |config| config.pristine = false)?;
+            files::sync(&folder)?;
         }
         return Ok(disk);
     }
@@ -117,7 +119,10 @@ pub async fn launch(hub: &Arc<Hub>, id: &str, config: &Config) -> Result<Arc<Run
         )
         .await?;
         if let Err(error) = resume(hub, &folder, &start, &run).await {
-            let _ = run.quit().await;
+            if run.quit().await.is_err() || *run.alive.borrow() {
+                let _ = process::kill(&hub.bus, id).await;
+            }
+            let _ = process::gone(&hub.bus, id).await;
             return Err(error);
         }
         Ok(run)

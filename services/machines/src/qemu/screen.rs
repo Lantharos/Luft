@@ -61,6 +61,15 @@ pub fn read(file: &Path) -> Result<Screen> {
     read_ppm(&std::fs::read(file)?)
 }
 
+pub fn png_size(png: &[u8]) -> Result<(u32, u32)> {
+    let field = |at: usize| {
+        png.get(at..at + 4)
+            .map(|bytes| u32::from_be_bytes(bytes.try_into().expect("four bytes")))
+            .context("The screenshot ended early")
+    };
+    Ok((field(16)?, field(20)?))
+}
+
 pub fn png(screen: &Screen, fast: bool) -> Vec<u8> {
     let mut encoded = Vec::new();
     let (compression, filter) = if fast {

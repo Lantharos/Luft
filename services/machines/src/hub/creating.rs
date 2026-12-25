@@ -90,6 +90,15 @@ fn default_name(hub: &Hub, kind: Kind, image: Option<&str>) -> String {
         .expect("some name is free")
 }
 
+/// Gets a Luft or Windows machine's drive ready in the background.
+pub fn prepare(hub: &Arc<Hub>, id: &str, kind: Kind) {
+    if kind == Kind::Windows {
+        tokio::spawn(windows::prepare(hub.clone(), id.to_owned()));
+    } else {
+        tokio::spawn(luft::prepare(hub.clone(), id.to_owned()));
+    }
+}
+
 /// Makes a machine. Disc machines are ready at once; a Luft machine is
 /// prepared in the background, from its image to a warm template, and a
 /// Windows machine downloads what it needs and installs itself.
@@ -133,11 +142,7 @@ pub async fn create(hub: &Arc<Hub>, new: NewMachine, origin: Origin) -> Result<S
     if kind != Kind::Disc {
         hub.insert(id.clone(), Entry::new(config, State::Preparing));
         hub.changed(&id).await;
-        if kind == Kind::Luft {
-            tokio::spawn(luft::prepare(hub.clone(), id.clone()));
-        } else {
-            tokio::spawn(windows::prepare(hub.clone(), id.clone()));
-        }
+        prepare(hub, &id, kind);
         return Ok(id);
     }
     let made = async {

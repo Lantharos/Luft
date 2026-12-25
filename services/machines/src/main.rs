@@ -29,11 +29,13 @@ const EXIT_WHEN_IDLE_FOR: Duration = Duration::from_secs(30);
 
 fn main() -> Result<()> {
     luft_dbus::panics::report();
-    tokio::runtime::Builder::new_multi_thread()
+    let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
-        .build()?
-        .block_on(serve())
+        .build()?;
+    let served = runtime.block_on(serve());
+    runtime.shutdown_background();
+    served
 }
 
 /// Returns once no machine runs or is being prepared, no app watches and no

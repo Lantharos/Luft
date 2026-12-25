@@ -48,10 +48,6 @@ impl Thumbnails {
         !self.watchers.lock().unwrap().is_empty()
     }
 
-    pub fn unwatch(&self, caller: &str) {
-        self.watchers.lock().unwrap().remove(caller);
-    }
-
     /// The newest picture of a machine: the one kept fresh while it runs, or
     /// the one taken when it went to sleep.
     pub fn get(&self, hub: &Hub, id: &str) -> Option<Vec<u8>> {
@@ -60,6 +56,11 @@ impl Thumbnails {
         }
         std::fs::read(hub.paths.machine(id).join(THUMBNAIL)).ok()
     }
+}
+
+pub fn unwatch(hub: &Hub, caller: &str) {
+    hub.thumbnails.watchers.lock().unwrap().remove(caller);
+    hub.quiet.notify_waiters();
 }
 
 /// Adds `caller` to those watching, until it calls Unwatch or leaves the bus.
@@ -86,7 +87,7 @@ pub async fn watch(hub: &Arc<Hub>, caller: String) -> zbus::Result<()> {
         if still_there {
             gone.next().await;
         }
-        hub.thumbnails.unwatch(&caller);
+        unwatch(&hub, &caller);
     });
     Ok(())
 }

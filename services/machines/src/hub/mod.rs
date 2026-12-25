@@ -16,7 +16,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-use luft_machines::types::{Disk, Kind, Machine, Preparing, State, Usage};
+use luft_machines::types::{Disk, Machine, Preparing, State, Usage};
 use tokio::sync::{Notify, watch};
 use zbus::Connection;
 use zbus::object_server::SignalEmitter;
@@ -77,6 +77,8 @@ pub struct Hub {
     pub bus: Connection,
     machines: Mutex<HashMap<String, Entry>>,
     building: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
+    /// Held by every Luft machine being prepared, also one deleted meanwhile.
+    pub preparations: tokio::sync::RwLock<()>,
     pub thumbnails: thumbnails::Thumbnails,
     pub grants: grants::Grants,
     pub quiet: Notify,
@@ -92,6 +94,7 @@ impl Hub {
             bus,
             machines: Mutex::default(),
             building: Mutex::default(),
+            preparations: Default::default(),
             thumbnails: thumbnails::Thumbnails::default(),
             grants: grants::Grants::default(),
             quiet: Notify::new(),
@@ -109,8 +112,12 @@ impl Hub {
             .collect();
         for folder in folders {
             let id = folder.file_name().unwrap().to_string_lossy().into_owned();
-            let Ok(config) = Config::load(&folder) else {
-                continue;
+            let config = match Config::load(&folder) {
+                Ok(config) => config,
+                Err(error) => {
+                    eprintln!("The machine {id} couldn't be read: {error:#}");
+                    continue;
+                }
             };
             let kind = config.kind;
             let state = if !folder.join(DISK).exists() {
@@ -126,11 +133,7 @@ impl Hub {
                 .insert(id.clone(), Entry::new(config, state));
             files::remove_file(&folder.join(SLEEP_PARTIAL))?;
             if state == State::Preparing {
-                if kind == Kind::Windows {
-                    tokio::spawn(crate::windows::prepare(self.clone(), id));
-                } else {
-                    tokio::spawn(crate::luft::prepare(self.clone(), id));
-                }
+                creating::prepare(self, &id, kind);
                 continue;
             }
             let run = self.paths.run(&id);
@@ -162,6 +165,21 @@ impl Hub {
             .collect();
         ids.sort();
         ids.into_iter().map(|(_, id)| id).collect()
+    }
+
+    /// Whether every machine kept on disk is known, so what none of them
+    /// uses can go.
+    pub fn knows_every_machine(&self) -> Result<bool> {
+        let machines = self.machines.lock().unwrap();
+        for entry in std::fs::read_dir(self.paths.machines())? {
+            let entry = entry?;
+            if entry.file_type()?.is_dir()
+                && !machines.contains_key(entry.file_name().to_string_lossy().as_ref())
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     pub fn with<R>(&self, id: &str, change: impl FnOnce(&mut Entry) -> R) -> Result<R> {

@@ -9,8 +9,9 @@ pub mod templates;
 use std::sync::Arc;
 
 use anyhow::Result;
-use luft_machines::types::{Graphics, Memory, Preparing, State, Step};
+use luft_machines::types::{Graphics, Kind, Memory, Preparing, State, Step};
 
+use crate::config::Config;
 use crate::files;
 use crate::hub::{DISK, Hub};
 use crate::qemu;
@@ -72,6 +73,9 @@ fn forget_older(hub: &Hub, image: &str, current: &str) -> Result<()> {
         .iter()
         .filter_map(|id| hub.config(id).ok()?.base)
         .collect();
+    if !hub.knows_every_machine()? {
+        return Ok(());
+    }
     for older in install::installed(hub)? {
         if older.image != image || older.key == current || used.contains(&older.key) {
             continue;
@@ -82,9 +86,38 @@ fn forget_older(hub: &Hub, image: &str, current: &str) -> Result<()> {
     Ok(())
 }
 
+/// Removes the templates no machine grows from, and once no Luft machine is
+/// left the installed images too. Waits for another time while one is being
+/// prepared.
+pub fn tidy(hub: &Hub) -> Result<()> {
+    let Ok(_nothing_prepared) = hub.preparations.try_write() else {
+        return Ok(());
+    };
+    if !hub.knows_every_machine()? {
+        return Ok(());
+    }
+    let configs: Vec<Config> = hub
+        .ids()
+        .iter()
+        .filter_map(|id| hub.config(id).ok())
+        .collect();
+    if configs.iter().all(|config| config.kind != Kind::Luft) {
+        files::remove(&hub.paths.templates())?;
+        return files::remove(&hub.paths.bases());
+    }
+    let used: Vec<String> = configs
+        .into_iter()
+        .filter_map(|config| config.template)
+        .collect();
+    templates::remove_unused(hub, &used)
+}
+
 /// Gets a Luft machine ready to start, and says how far along it is.
 pub async fn prepare(hub: Arc<Hub>, id: String) {
+    let preparing = hub.preparations.read().await;
     let outcome = prepared(&hub, &id).await;
+    drop(preparing);
+    let deleted = hub.config(&id).is_err();
     hub.update(&id, |entry| {
         entry.state = State::Off;
         entry.preparing = None;
@@ -92,4 +125,7 @@ pub async fn prepare(hub: Arc<Hub>, id: String) {
         entry.prepared.send_replace(true);
     })
     .await;
+    if deleted && let Err(error) = tidy(&hub) {
+        eprintln!("Couldn't remove what {id} was made from: {error:#}");
+    }
 }

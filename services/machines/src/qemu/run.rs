@@ -4,6 +4,7 @@
 use std::os::fd::{AsFd, OwnedFd};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
@@ -47,9 +48,14 @@ pub struct Run {
     pub paused: watch::Sender<bool>,
     pub alive: watch::Sender<bool>,
     pub settled: watch::Sender<bool>,
+    /// Set when someone asks to switch the machine off without waiting.
+    pub turn_off: watch::Sender<bool>,
     /// What Windows last said of its memory, through Hyper-V's dynamic memory.
     pub memory: watch::Sender<Option<Report>>,
     displays: AtomicU64,
+    dumps: AtomicU64,
+    /// The screen's size in the last picture taken of it.
+    size: Mutex<Option<(u32, u32)>>,
     migration: watch::Sender<String>,
 }
 
@@ -85,16 +91,12 @@ impl Run {
                 format!("{SMBIOS_TOKEN}{token}").as_bytes(),
             )?;
         }
-        let mut started = Vec::new();
+        let swtpm_pid = dir.join("tpm.pid");
         if let Some(state) = launch.tpm {
             std::fs::create_dir_all(state)?;
             let mut swtpm = args::swtpm(state, &dir);
-            swtpm.extend([
-                "--pid".to_owned(),
-                format!("file={}", dir.join("tpm.pid").display()),
-            ]);
+            swtpm.extend(["--pid".to_owned(), format!("file={}", swtpm_pid.display())]);
             process::daemonize(&swtpm).await?;
-            started.push(dir.join("tpm.pid"));
         }
         let share = Share {
             accelerated: launch.setup.graphics == Graphics::Accelerated,
@@ -109,15 +111,26 @@ impl Run {
                 Err(error) if attempts < 3 && error.to_string().contains("guest cid") => {
                     attempts += 1
                 }
-                Err(error) => return Err(error),
+                Err(error) => {
+                    process::terminate(&swtpm_pid);
+                    return Err(error);
+                }
             }
         }
-        write_atomically(&dir.join("cid"), launch.cid.to_string().as_bytes())?;
-        let started: Vec<&Path> = started.iter().map(PathBuf::as_path).collect();
-        if !started.is_empty() {
-            process::join(bus, id, &started).await?;
+        let connected = async {
+            write_atomically(&dir.join("cid"), launch.cid.to_string().as_bytes())?;
+            if launch.tpm.is_some() {
+                process::join(bus, id, &[&swtpm_pid]).await?;
+            }
+            Self::connect(dir.clone(), launch.cid, token, launch.setup.clone(), false).await
         }
-        Self::connect(dir, launch.cid, token, launch.setup.clone(), false).await
+        .await;
+        if connected.is_err() {
+            process::terminate(&swtpm_pid);
+            let _ = process::kill(bus, id).await;
+            let _ = process::gone(bus, id).await;
+        }
+        connected
     }
 
     /// Takes up a machine that kept running while the service was away.
@@ -155,8 +168,11 @@ impl Run {
             paused: watch::Sender::new(false),
             alive: watch::Sender::new(true),
             settled: watch::Sender::new(false),
+            turn_off: watch::Sender::new(false),
             memory: watch::Sender::new(None),
             displays: AtomicU64::new(0),
+            dumps: AtomicU64::new(0),
+            size: Mutex::default(),
             migration: watch::Sender::new(String::new()),
         });
         tokio::spawn(follow(run.clone(), received));
@@ -193,7 +209,8 @@ impl Run {
             Err(_) if !*self.alive.borrow() => {}
             Err(error) => return Err(error),
         }
-        self.wait_exit(Duration::from_secs(10)).await;
+        let mut alive = self.alive.subscribe();
+        let _ = tokio::time::timeout(Duration::from_secs(10), alive.wait_for(|alive| !alive)).await;
         Ok(())
     }
 
@@ -314,22 +331,44 @@ impl Run {
         self.qmp.call("stop", json!({})).await.map(drop)
     }
 
+    async fn dump(&self, format: &str) -> Result<PathBuf> {
+        let count = self.dumps.fetch_add(1, Ordering::Relaxed);
+        let file = self.dir.join(format!("screen-{count}.{format}"));
+        self.qmp
+            .call("screendump", json!({ "filename": file, "format": format }))
+            .await?;
+        Ok(file)
+    }
+
     /// The screen as it is now.
     pub async fn screen(&self) -> Result<Screen> {
-        let file = self.dir.join("screen.ppm");
-        self.qmp
-            .call("screendump", json!({ "filename": file, "format": "ppm" }))
-            .await?;
-        tokio::task::spawn_blocking(move || screen::read(&file)).await?
+        let file = self.dump("ppm").await?;
+        let screen = tokio::task::spawn_blocking(move || {
+            let screen = screen::read(&file);
+            let _ = std::fs::remove_file(&file);
+            screen
+        })
+        .await??;
+        *self.size.lock().unwrap() = Some((screen.width, screen.height));
+        Ok(screen)
     }
 
     /// The screen as a PNG, written by QEMU.
     pub async fn screenshot(&self) -> Result<Vec<u8>> {
-        let file = self.dir.join("screen.png");
-        self.qmp
-            .call("screendump", json!({ "filename": file, "format": "png" }))
-            .await?;
-        Ok(tokio::fs::read(&file).await?)
+        let file = self.dump("png").await?;
+        let png = tokio::fs::read(&file).await?;
+        tokio::fs::remove_file(&file).await?;
+        *self.size.lock().unwrap() = Some(screen::png_size(&png)?);
+        Ok(png)
+    }
+
+    /// The screen's size, as the last picture of it had it.
+    pub async fn size(&self) -> Result<(u32, u32)> {
+        if let Some(size) = *self.size.lock().unwrap() {
+            return Ok(size);
+        }
+        let screen = self.screen().await?;
+        Ok((screen.width, screen.height))
     }
 
     pub async fn input(&self, events: Vec<Value>) -> Result<()> {

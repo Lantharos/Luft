@@ -29,6 +29,7 @@ pub const PROTECTED: &[&str] = &[
     "egl",
     "environment",
     "environment.d",
+    "extensions",
     "fonts",
     "fprintd.conf",
     "glvnd",

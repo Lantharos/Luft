@@ -18,6 +18,7 @@ const CACHE: &str = "/var/cache/luft/system-packages";
 
 const REPORTS: &str = "/var/lib/crashd";
 const TEMPORARY: &str = "/var/tmp";
+const EXTENSIONS: [&str; 2] = ["/var/lib/extensions", "/var/lib/luft/dev-layer"];
 const SERVICE_TEMPORARY: &str = "systemd-private-";
 
 struct Mount {
@@ -215,6 +216,17 @@ fn attach_temporary() -> Result<()> {
     super::relabel(&[PathBuf::from(TEMPORARY)])
 }
 
+fn attach_extensions(target: &str) -> Result<()> {
+    let backing = source(target);
+    fs::create_dir_all(&backing)?;
+    fs::set_permissions(&backing, Permissions::from_mode(0o755))?;
+    if same(&backing.metadata()?, &fs::symlink_metadata(target)?) {
+        return Ok(());
+    }
+    mount_bind(&backing, target)?;
+    super::relabel(&[PathBuf::from(target)])
+}
+
 fn attach_all(private: &[Mount], optional: &[Mount]) -> Result<()> {
     let mut mounted = Vec::new();
     let mut labels = Vec::new();
@@ -298,10 +310,16 @@ fn systemd() -> bool {
 pub(super) fn attach_storage() -> Result<()> {
     let optional = if systemd() { OPTIONAL } else { &[] };
     attach_all(PRIVATE, optional)?;
-    if systemd()
-        && let Err(error) = attach_temporary()
-    {
+    if !systemd() {
+        return Ok(());
+    }
+    if let Err(error) = attach_temporary() {
         eprintln!("Temporary files stay in memory: {error:#}");
+    }
+    for target in EXTENSIONS {
+        if let Err(error) = attach_extensions(target) {
+            eprintln!("Leaving out what {target} would add to the system: {error:#}");
+        }
     }
     Ok(())
 }
@@ -315,8 +333,6 @@ fn start(arguments: &[&str]) {
 pub(super) fn activate() {
     if systemd() {
         start(&["--no-block", "trustd-storage.target"]);
-    }
-    if Path::new(STATE).join("packages").exists() {
         start(&["luft-system-packages-unlock.service"]);
     }
 }
@@ -324,19 +340,19 @@ pub(super) fn activate() {
 pub fn open_for_kiosk() -> Result<()> {
     let _lock = layout::wait_claim()?;
     let partition = super::device()?;
-    if home::machine_mounted(&partition)? {
-        return Ok(());
+    let mounted = home::machine_mounted(&partition)?;
+    if !mounted {
+        ensure!(
+            startup::verified(&partition)?,
+            "This computer's storage opens when someone signs in"
+        );
+        home::mount_prepared()?;
     }
-    ensure!(
-        startup::verified(&partition)?,
-        "This computer's storage opens when someone signs in"
-    );
-    home::mount_prepared()?;
     let attached = identity::settle().and_then(|_| attach_storage());
-    if attached.is_err() {
+    if attached.is_err() && !mounted {
         Tool::new("umount").arg(home::STATE).status()?;
-        return attached;
     }
+    attached?;
     activate();
     Ok(())
 }

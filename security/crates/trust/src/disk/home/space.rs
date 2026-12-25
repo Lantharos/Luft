@@ -187,7 +187,7 @@ fn settle() -> Result<Option<Duration>> {
 }
 
 /// Shares what is left on the machine volume between the open homes, whenever one is opened or
-/// closed, when swap grows or shrinks and as the volume fills up.
+/// closed, when swap grows and as the volume fills up.
 pub fn share() -> Result<()> {
     let changes = [
         File::open("/proc/self/mountinfo")?,

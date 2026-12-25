@@ -3,14 +3,16 @@ mod fstab;
 
 use std::ffi::CString;
 use std::fs;
+use std::io::ErrorKind;
 use std::os::unix::fs::{PermissionsExt, symlink};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
 use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, mount_remount, unmount};
 
 use super::{STATE_TYPE, adjacent, private_dir, storage};
 use crate::disk::unlock::{account, luks};
+use crate::paths;
 use crate::system::host::blocks;
 
 const ROOT: &str = "/sysroot/sysroot";
@@ -18,6 +20,13 @@ const IMAGE: &str = "/run/luft-image";
 
 const USRLOCAL_SUBDIRS: &[&str] = &[
     "bin", "etc", "games", "include", "lib", "lib64", "libexec", "sbin", "share", "src",
+];
+
+const UNSIGNED: [&str; 4] = [
+    "lib/extensions",
+    "lib/extensions.mutable",
+    "lib/confexts",
+    "lib/luft/dev-layer",
 ];
 
 fn holds_accounts(part: &str) -> bool {
@@ -46,7 +55,7 @@ fn split() -> Result<bool> {
             adjacent(&root.source)?;
             return Ok(true);
         }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => (),
+        Err(error) if error.kind() == ErrorKind::NotFound => (),
         Err(error) => return Err(error.into()),
     }
     if let Some(part_name) = blocks::kernel_name(&root.source)
@@ -62,19 +71,27 @@ fn split() -> Result<bool> {
     Ok(false)
 }
 
-fn volatile(name: &str, flags: MountFlags, options: &str) -> Result<std::path::PathBuf> {
-    let mut target = Path::new("/sysroot/var").to_owned();
+fn folder(name: &str) -> Result<PathBuf> {
+    let mut target = PathBuf::from("/sysroot/var");
     ensure!(target.canonicalize()? == target, "Unexpected /var link");
     for directory in name.split('/') {
+        let parent = target.clone();
         target.push(directory);
-        if !target.try_exists()? {
-            fs::create_dir(&target)?;
+        match target.symlink_metadata() {
+            Ok(info) if info.is_dir() => continue,
+            Ok(_) => configuration::set_aside(&target)?,
+            Err(error) if error.kind() == ErrorKind::NotFound => (),
+            Err(error) => return Err(error.into()),
         }
-        ensure!(
-            target.symlink_metadata()?.is_dir(),
-            "Unexpected /var/{name} link"
-        );
+        fs::create_dir(&target)?;
+        fs::set_permissions(&target, fs::Permissions::from_mode(0o755))?;
+        paths::copy_label(&parent, &target)?;
     }
+    Ok(target)
+}
+
+fn volatile(name: &str, flags: MountFlags, options: &str) -> Result<PathBuf> {
+    let target = folder(name)?;
     let data = CString::new(options)?;
     mount("tmpfs", &target, "tmpfs", flags, data.as_c_str())
         .with_context(|| format!("Could not mount volatile /var/{name}"))?;
@@ -113,6 +130,13 @@ pub fn protect() -> Result<()> {
         MountFlags::NOSUID | MountFlags::NODEV,
         "mode=1777,size=25%",
     )?;
+    for name in UNSIGNED {
+        volatile(
+            name,
+            MountFlags::RDONLY | MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
+            "mode=0755,size=4k",
+        )?;
+    }
     let usrlocal = volatile(
         "usrlocal",
         MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,

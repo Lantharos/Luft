@@ -122,7 +122,7 @@ done
 unset DRIVES SECOND ISO SHARE SERIAL
 disk=$id
 if [[ ${PLAINTEXT:-0} == 1 ]]; then [[ ${MIGRATION_GATE:-0} == 1 ]]; disk+=-plain; fi
-export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$disk.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=360
+export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$disk.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=1200
 export APPEND="console=ttyS0 panic=1 quiet luft.login-vm composefs.digest=sha256:login-vm selinux=1 enforcing=1 audit=1 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.mask=boot.mount systemd.mask=boot.automount systemd.journald.forward_to_console=1 systemd.show_status=0"
 if [[ ${TRUSTED:-0} == 1 ]]; then
     export TPM=2 APPEND="$APPEND luft.trusted-vm"

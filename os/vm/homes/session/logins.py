@@ -25,7 +25,10 @@ def ssh(password, source):
 
 
 def shown():
-    return Path("/dev/vcs3").read_bytes().decode("latin-1")
+    try:
+        return Path("/dev/vcs3").read_bytes().decode("latin-1")
+    except FileNotFoundError:
+        return ""
 
 
 def wait(found, what):

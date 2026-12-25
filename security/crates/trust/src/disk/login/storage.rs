@@ -34,22 +34,6 @@ const fn dir(target: &'static str, mode: u32) -> Mount {
     }
 }
 
-fn user_uid(name: &CStr) -> Option<u32> {
-    let mut pwd = std::mem::MaybeUninit::<libc::passwd>::uninit();
-    let mut buf = vec![0u8; 4096];
-    let mut result = std::ptr::null_mut();
-    let status = unsafe {
-        libc::getpwnam_r(
-            name.as_ptr(),
-            pwd.as_mut_ptr(),
-            buf.as_mut_ptr().cast(),
-            buf.len(),
-            &raw mut result,
-        )
-    };
-    (status == 0 && !result.is_null()).then(|| unsafe { pwd.assume_init() }.pw_uid)
-}
-
 fn group_gid(name: &CStr) -> Option<u32> {
     let mut grp = std::mem::MaybeUninit::<libc::group>::uninit();
     let mut buf = vec![0u8; 4096];
@@ -87,9 +71,7 @@ fn folder(path: &Path, spec: &Mount, backing: bool) -> Result<()> {
         }
     }
     let info = path.symlink_metadata()?;
-    let collector = spec.target == REPORTS
-        && info.uid() != 0
-        && user_uid(c"luft-crash-reports") == Some(info.uid());
+    let collector = spec.target == REPORTS && info.mode() & 0o077 == 0;
     let group_write_allowed = spec.mode & 0o020 != 0 && expected_gid == Some(info.gid());
     let forbidden_mode = if group_write_allowed { 0o002 } else { 0o022 };
     ensure!(
@@ -194,12 +176,20 @@ fn attach(spec: &Mount, mounted: &mut Vec<&'static str>, labels: &mut Vec<PathBu
     prepare_children(spec, newly_mounted, labels)
 }
 
-fn attach_all<'a>(mut mounts: impl Iterator<Item = &'a Mount>) -> Result<()> {
+fn attach_all(private: &[Mount], diagnostics: &[Mount]) -> Result<()> {
     let mut mounted = Vec::new();
     let mut labels = Vec::new();
-    let result = mounts
+    let result = private
+        .iter()
         .try_for_each(|spec| attach(spec, &mut mounted, &mut labels))
-        .and_then(|()| super::relabel(&labels));
+        .and_then(|()| {
+            for spec in diagnostics {
+                if let Err(error) = attach(spec, &mut mounted, &mut labels) {
+                    eprintln!("Could not keep {} encrypted: {error:#}", spec.target);
+                }
+            }
+            super::relabel(&labels)
+        });
     if result.is_err() {
         for target in mounted.into_iter().rev() {
             super::unbind(target)?;
@@ -214,7 +204,7 @@ pub(super) fn check_fingerprints() -> Result<()> {
 }
 
 pub(super) fn attach_fingerprints() -> Result<()> {
-    attach_all(std::iter::once(&dir("/var/lib/fprint", 0o700)))
+    attach_all(&[dir("/var/lib/fprint", 0o700)], &[])
 }
 
 const PRIVATE: &[Mount] = &[
@@ -259,7 +249,7 @@ fn systemd() -> bool {
 
 pub(super) fn attach_storage() -> Result<()> {
     let diagnostics = if systemd() { DIAGNOSTICS } else { &[] };
-    attach_all(PRIVATE.iter().chain(diagnostics))
+    attach_all(PRIVATE, diagnostics)
 }
 
 pub(super) fn activate() -> Result<()> {

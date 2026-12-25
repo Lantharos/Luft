@@ -2,7 +2,7 @@
 	import Trash2 from '@luft/symbols/icons/trash-2';
 	import { onMount } from 'svelte';
 	import { t } from '@luft/i18n';
-	import { errorText, Spinner } from '@luft/ui';
+	import { ConfirmDialog, errorText, Spinner } from '@luft/ui';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import Dash from '#lib/components/cards/Dash.svelte';
 	import DangerButton from '#lib/components/values/DangerButton.svelte';
@@ -33,6 +33,7 @@
 	let customMac = $state(false);
 	let saving = $state(false);
 	let problem = $state('');
+	let confirming = $state(false);
 
 	let live = $derived(describeLive(target, network));
 	let originalSecurity = $derived(original ? (JSON.parse(original) as Profile).wireless?.security : undefined);
@@ -64,19 +65,10 @@
 		}
 	}
 
-	async function forgetNetwork(ssid: string) {
-		await commands.networkForget({ ssid });
+	async function remove() {
+		if (target.kind === 'wifi') await commands.networkForget({ ssid: target.ssid }, waitForPerson);
+		else await commands.networkRemove({ path: target.path }, waitForPerson);
 		onclose();
-	}
-
-	async function removeConnection() {
-		problem = '';
-		try {
-			await commands.networkRemove({ path: target.path }, waitForPerson);
-			onclose();
-		} catch (reason) {
-			problem = errorText(reason);
-		}
 	}
 
 	onMount(() => {
@@ -111,11 +103,21 @@
 			<NetworkCard bind:profile bind:password {errors} saved={!passwordNeeded} onreveal={reveal} />
 			<AddressesCard bind:profile bind:custom={customMac} {errors} />
 		</Dash>
-		{#if target.kind === 'wifi'}
-			{@const ssid = target.ssid}
-			<DangerButton title={t('settings-network-forget')} icon={Trash2} onclick={() => forgetNetwork(ssid)} />
-		{:else}
-			<DangerButton title={target.kind === 'vpn' ? t('settings-network-remove-vpn') : t('settings-network-remove-connection')} icon={Trash2} onclick={removeConnection} />
-		{/if}
+		<DangerButton
+			title={target.kind === 'wifi' ? t('settings-network-forget') : target.kind === 'vpn' ? t('settings-network-remove-vpn') : t('settings-network-remove-connection')}
+			icon={Trash2}
+			onclick={() => (confirming = true)}
+		/>
 	{/if}
 </SubPage>
+
+{#if confirming}
+	<ConfirmDialog
+		title={target.kind === 'wifi' ? t('settings-network-forget-title', { network: title }) : t('settings-network-remove-title', { name: title })}
+		description={target.kind === 'wifi' ? t('settings-network-forget-description') : t('settings-network-remove-description')}
+		action={target.kind === 'wifi' ? t('settings-network-forget.button') : t('settings-network-remove-action')}
+		danger
+		run={remove}
+		onclose={() => (confirming = false)}
+	/>
+{/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Settings from '@luft/symbols/icons/settings';
 	import { t } from '@luft/i18n';
-	import { errorText, IconButton, Row, Section, Segmented, Spinner } from '@luft/ui';
+	import { ConfirmDialog, errorText, IconButton, Row, Section, Segmented, Spinner } from '@luft/ui';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { waitForPerson, type Known, type Network, type NetworkType } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
@@ -16,7 +16,7 @@
 
 	let { network, onconfigure, onclose }: Props = $props();
 
-	let forgetting = $state<string | null>(null);
+	let forgetting = $state<Known | null>(null);
 	let problem = $state('');
 
 	let types = $derived<{ value: NetworkType; label: string }[]>([
@@ -41,18 +41,6 @@
 		}
 	}
 
-	async function forget(known: Known) {
-		forgetting = known.connection;
-		problem = '';
-		try {
-			await commands.networkRemove({ path: known.connection }, waitForPerson);
-		} catch (reason) {
-			problem = errorText(reason);
-		} finally {
-			forgetting = null;
-		}
-	}
-
 	$effect(() => {
 		if (network.known.length === 0) onclose();
 	});
@@ -74,9 +62,21 @@
 						label={t('settings-network-wifi-settings')}
 						onclick={() => onconfigure({ kind: 'wifi', path: known.connection, ssid: known.ssid }, known.ssid)}
 					/>
-					<button type="button" class="button" disabled={forgetting === known.connection} onclick={() => forget(known)}>{t('settings-network-forget.button')}</button>
+					<button type="button" class="button" onclick={() => (forgetting = known)}>{t('settings-network-forget.button')}</button>
 				{/if}
 			</Row>
 		{/each}
 	</Section>
 </SubPage>
+
+{#if forgetting}
+	{@const known = forgetting}
+	<ConfirmDialog
+		title={t('settings-network-forget-title', { network: known.ssid })}
+		description={t('settings-network-forget-description')}
+		action={t('settings-network-forget.button')}
+		danger
+		run={() => commands.networkRemove({ path: known.connection }, waitForPerson).then(() => true)}
+		onclose={() => (forgetting = null)}
+	/>
+{/if}

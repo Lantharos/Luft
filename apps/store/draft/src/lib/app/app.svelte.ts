@@ -137,6 +137,7 @@ export class App {
 	}
 
 	refreshFromDisk() {
+		this.files.invalidate();
 		return checkAll(this.workspace);
 	}
 

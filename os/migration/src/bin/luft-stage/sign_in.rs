@@ -15,6 +15,7 @@ use super::{Obstacle, nightly, stage};
 
 pub(super) const ROOT: &str = "/sysroot";
 const STAGED: &str = "staged";
+const QUEUED: &str = "queued";
 /// What the staged system takes up besides the partition it moves to.
 const UNPACKED: u64 = 6 << 30;
 
@@ -122,7 +123,12 @@ fn invoke(command: &mut Command, key: &[u8]) -> Result<bool> {
 
 pub(super) fn serve() -> Result<()> {
     let mut socket = UnixStream::from(std::io::stdin().as_fd().try_clone_to_owned()?);
-    let result = match wire::read(&mut socket)? {
+    let request = wire::read(&mut socket)?;
+    if Path::new(wire::GATE).join(QUEUED).try_exists()? {
+        wire::write(&mut socket, &Preparation::Ready)?;
+        return Ok(());
+    }
+    let result = match request {
         Migration::Check(user) => super::people::register(&user, None),
         Migration::Enroll(user, digest) => super::people::register(&user, Some(digest)),
         Migration::Prepare(user, key) => prepare(&user, key),
@@ -290,5 +296,6 @@ fn prepare(user: &str, key: Secret) -> Result<Preparation> {
         invoke(&mut authorize, key.expose())?,
         "Cannot queue the upgrade"
     );
+    File::create_new(gate.join(QUEUED))?;
     Ok(Preparation::Ready)
 }

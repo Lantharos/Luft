@@ -25,9 +25,9 @@ const FAILED: &str = "luft-migration:failed";
 const UPGRADE: &str = "luft-migration";
 pub(super) const MANAGED: &str = "luft-managed";
 
-/// Why signing in stops at the upgrade.
+/// Why the upgrade stops.
 pub(super) enum Stop {
-    /// They want to sign in without upgrading.
+    /// Something stands in its way, and they sign in without it.
     Later,
     Closed,
     Refused,
@@ -48,15 +48,27 @@ fn exchange(request: Migration) -> io::Result<Preparation> {
 }
 
 fn ask(handle: &Handle, question: &str, visible: bool) -> Result<Vec<u8>, Stop> {
-    let answer = handle.ask(question, visible).ok_or(Stop::Closed)?;
+    handle.ask(question, visible).ok_or(Stop::Closed)
+}
+
+fn proceed(handle: &Handle, screen: &str) -> Result<(), Stop> {
+    if ask(handle, screen, true)? != b"continue" {
+        return Err(Stop::Closed);
+    }
+    Ok(())
+}
+
+/// Asks where the upgrade can't go on, so signing in without it is allowed.
+fn ask_or_postpone(handle: &Handle, question: &str, visible: bool) -> Result<Vec<u8>, Stop> {
+    let answer = ask(handle, question, visible)?;
     if answer == b"later" {
         return Err(Stop::Later);
     }
     Ok(answer)
 }
 
-fn wait_for(handle: &Handle, screen: &str, answer: &[u8]) -> Result<(), Stop> {
-    if ask(handle, screen, true)? != answer {
+fn retry(handle: &Handle, obstacle: &str) -> Result<(), Stop> {
+    if ask_or_postpone(handle, obstacle, true)? != b"retry" {
         return Err(Stop::Closed);
     }
     Ok(())
@@ -79,12 +91,15 @@ fn enroll(
             state = exchange(Migration::Enroll(user.to_owned(), digest));
         }
         if let Ok(
-            state @ (Preparation::Waiting | Preparation::Enrolled | Preparation::Unencrypted),
+            state @ (Preparation::Waiting
+            | Preparation::Enrolled
+            | Preparation::Unencrypted
+            | Preparation::Ready),
         ) = state
         {
             return Ok(state);
         }
-        wait_for(handle, FAILED, b"retry")?;
+        retry(handle, FAILED)?;
     }
 }
 
@@ -94,7 +109,7 @@ pub(super) fn save_personal_key(handle: &Handle, purpose: &str) -> Result<Secret
         "{purpose}:save:{}",
         std::str::from_utf8(&words).map_err(|_| Stop::Refused)?
     ));
-    wait_for(handle, &question, b"continue")?;
+    proceed(handle, &question)?;
     let mut prompt = "Confirm personal recovery key: ";
     for _ in 0..5 {
         let answer = Zeroizing::new(ask(handle, prompt, false)?);
@@ -109,18 +124,22 @@ pub(super) fn save_personal_key(handle: &Handle, purpose: &str) -> Result<Secret
 }
 
 /// Prepares the upgrade with whoever signs in. Nobody gets to the desktop
-/// through here unless they ask to upgrade later.
+/// through here while nothing stands in its way.
 fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
+    let restart = || ask(handle, "luft-migration:restart", true).map(drop);
     let prepare = || -> Result<(), Stop> {
         let mut confirmed = None;
         let state = enroll(handle, user, &mut confirmed)?;
+        if matches!(state, Preparation::Ready) {
+            return restart();
+        }
         if matches!(state, Preparation::Waiting) {
-            return ask(handle, "luft-migration:waiting", true).map(drop);
+            return ask_or_postpone(handle, "luft-migration:waiting", true).map(drop);
         }
         if !administrator {
-            return ask(handle, "luft-migration:admin", true).map(drop);
+            return ask_or_postpone(handle, "luft-migration:admin", true).map(drop);
         }
-        let (screen, prompt, retry) = if matches!(state, Preparation::Unencrypted) {
+        let (screen, prompt, again) = if matches!(state, Preparation::Unencrypted) {
             (
                 "luft-migration:encrypt",
                 "Your personal recovery key: ",
@@ -134,21 +153,18 @@ fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
                 "Check the disk recovery key: ",
             )
         };
-        wait_for(handle, screen, b"continue")?;
+        proceed(handle, screen)?;
         let mut question = prompt;
         let mut wrong = 0;
         while wrong < 5 {
             let key = match confirmed.take() {
                 Some(key) => key,
-                None => Secret::new(ask(handle, question, false)?),
+                None => Secret::new(ask_or_postpone(handle, question, false)?),
             };
             let obstacle = match exchange(Migration::Prepare(user.to_owned(), key.clone())) {
-                Ok(Preparation::Ready) => {
-                    handle.ask("luft-migration:restart", true);
-                    return Ok(());
-                }
+                Ok(Preparation::Ready) => return restart(),
                 Ok(Preparation::WrongKey) => {
-                    question = retry;
+                    question = again;
                     wrong += 1;
                     continue;
                 }
@@ -159,7 +175,7 @@ fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
                 _ => FAILED,
             };
             confirmed = Some(key);
-            wait_for(handle, obstacle, b"retry")?;
+            retry(handle, obstacle)?;
         }
         Ok(())
     };

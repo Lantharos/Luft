@@ -16,7 +16,7 @@ pub enum Migration {
     Check(String),
     Enroll(String, [u8; 32]),
     Prepare(String, Secret),
-    /// Someone signs in without upgrading. Nothing answers it.
+    /// Someone signs in because the upgrade can't go on. Nothing answers it.
     Later,
 }
 
@@ -26,6 +26,7 @@ pub enum Preparation {
     Waiting,
     Enrolled,
     Unencrypted,
+    /// Only a restart is left.
     Ready,
     WrongKey,
     Power,

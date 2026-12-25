@@ -2,7 +2,7 @@ use std::ffi::CStr;
 use std::io;
 use std::os::fd::{AsFd, OwnedFd};
 
-use luft_files::data;
+use luft_files::{data, removal};
 use rustix::fs::{
     AtFlags, Dir, FileType, Gid, Mode, OFlags, RenameFlags, Stat, Timespec, Timestamps, Uid,
     fchmod, fchown, futimens, mkdirat, openat, readlinkat, renameat, renameat_with, statat,
@@ -11,7 +11,7 @@ use rustix::fs::{
 use rustix::io::Errno;
 
 use super::place::{Owner, Place, enter};
-use super::remove::remove_in;
+use super::remove::remove;
 
 const KEPT_BITS: u32 = 0o1777;
 const WHILE_COPYING: Mode = Mode::from_raw_mode(0o700);
@@ -41,22 +41,43 @@ pub fn copy(from: &Place, to: &Place) -> io::Result<()> {
     copy_in(&from.folder, &from.name, &to.folder, &to.name, owned)
 }
 
-/// Moves an item without replacing anything. Across drives it's copied with
-/// its owner kept, then removed.
-pub fn move_to(from: &Place, to: &Place) -> io::Result<()> {
+#[derive(Debug, PartialEq)]
+pub enum Moved {
+    Renamed,
+    /// To another drive, with the original still in its place.
+    Copied,
+}
+
+/// Moves an item without replacing anything. One going to another drive is
+/// copied with its owner kept, and its original may go after [`keep`].
+pub fn move_to(from: &Place, to: &Place) -> io::Result<Moved> {
     match rename_new(&from.folder, &from.name, &to.folder, &to.name) {
-        Err(Errno::XDEV) => {
-            copy_in(
-                &from.folder,
-                &from.name,
-                &to.folder,
-                &to.name,
-                Owned::AsBefore,
-            )?;
-            remove_in(&from.folder, &from.name)
-        }
-        renamed => Ok(renamed?),
+        Err(Errno::XDEV) => copy_in(
+            &from.folder,
+            &from.name,
+            &to.folder,
+            &to.name,
+            Owned::AsBefore,
+        )
+        .map(|()| Moved::Copied),
+        renamed => Ok(renamed.map(|()| Moved::Renamed)?),
     }
+}
+
+/// Waits until copies have reached their drive, and takes them away again
+/// when they can't.
+pub fn keep(copies: &[&[u8]]) -> io::Result<()> {
+    let kept = data::flush(
+        copies
+            .iter()
+            .map(|copy| Place::find(copy).map(|place| place.folder)),
+    );
+    if kept.is_err() {
+        for copy in copies {
+            let _ = Place::find(copy).and_then(|place| remove(&place));
+        }
+    }
+    kept
 }
 
 pub fn rename_new(
@@ -155,6 +176,7 @@ fn copy_in(
             )?;
             data::contents(&source, &target, stat.st_size as u64, |_| Ok(()))
                 .and_then(|()| kept.settle(&source, &target))
+                .and_then(|()| data::close(target))
         }
         _ => {
             return Err(io::Error::other(
@@ -163,7 +185,7 @@ fn copy_in(
         }
     };
     if filled.is_err() {
-        let _ = remove_in(&to, to_name);
+        let _ = removal::remove_in(&to, to_name, &mut || Ok(()));
     }
     filled
 }

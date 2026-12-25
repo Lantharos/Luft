@@ -1,3 +1,6 @@
+mod awake;
+mod progress;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -10,9 +13,10 @@ use parking_lot::{Condvar, Mutex, RwLock};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::awake::Awake;
 use crate::app::events::OPERATIONS_CHANGED;
 use crate::l10n::L10N;
+use awake::Awake;
+pub use progress::Progress;
 
 const PROGRESS_EMIT_INTERVAL: Duration = Duration::from_millis(100);
 const FINISHED_RETENTION_MS: i64 = 30_000;
@@ -103,6 +107,7 @@ pub struct Operation {
     pub error: Option<String>,
     pub full: Option<String>,
     pub created: Vec<String>,
+    pub stoppable: bool,
     pub started_at: i64,
     pub completed_at: Option<i64>,
 }
@@ -177,6 +182,7 @@ impl OperationsQueue {
                 error: None,
                 full: None,
                 created: Vec::new(),
+                stoppable: true,
                 started_at: now,
                 completed_at: None,
             });
@@ -198,7 +204,7 @@ impl OperationsQueue {
         self.inner.operations.read().iter().rev().cloned().collect()
     }
 
-    pub fn status(&self, id: &str) -> Option<OperationStatus> {
+    fn status(&self, id: &str) -> Option<OperationStatus> {
         self.inner
             .operations
             .read()
@@ -207,7 +213,23 @@ impl OperationsQueue {
             .map(|operation| operation.status)
     }
 
-    pub fn status_once_unpaused(&self, id: &str) -> Option<OperationStatus> {
+    /// Waits while the operation is paused, and fails once it's cancelled.
+    pub fn guard(&self, id: &str) -> Result<(), String> {
+        match self.status_once_unpaused(id) {
+            Some(OperationStatus::Cancelled) => Err(t!(L10N, "rover-operations-cancelled")),
+            _ => Ok(()),
+        }
+    }
+
+    /// The last [`OperationsQueue::guard`] of an operation whose remaining
+    /// step can't be paused or cancelled.
+    pub fn commit(&self, id: &str) -> Result<(), String> {
+        self.guard(id)?;
+        self.update(id, true, |operation| operation.stoppable = false);
+        Ok(())
+    }
+
+    fn status_once_unpaused(&self, id: &str) -> Option<OperationStatus> {
         let status = self.status(id);
         if status != Some(OperationStatus::Paused) {
             return status;
@@ -230,7 +252,9 @@ impl OperationsQueue {
         items_processed: usize,
     ) {
         self.update(id, false, |operation| {
-            operation.current_file = current_file;
+            if current_file.is_some() {
+                operation.current_file = current_file;
+            }
             operation.bytes_processed = bytes_processed.min(operation.total_bytes);
             operation.items_processed = items_processed.min(operation.total_items);
             operation.progress = if operation.total_bytes > 0 {
@@ -242,7 +266,11 @@ impl OperationsQueue {
     }
 
     pub fn set_phase(&self, id: &str, phase: OperationPhase) {
-        self.update(id, true, |operation| operation.phase = phase);
+        self.update(id, true, |operation| {
+            operation.phase = phase;
+            operation.stoppable = phase != OperationPhase::Finalizing
+                && operation.status != OperationStatus::Cancelled;
+        });
     }
 
     pub fn set_full(&self, id: &str, folder: String) {
@@ -292,10 +320,13 @@ impl OperationsQueue {
             .map_err(|_| t!(L10N, "rover-operations-finished"))
     }
 
-    pub fn finish<T>(&self, id: &str, result: Result<T, String>) -> Result<T, String> {
+    /// Closes the operation and answers what went wrong, which being cancelled
+    /// isn't.
+    pub fn finish(&self, id: &str, result: Result<(), String>) -> Result<(), String> {
         let completed_at = Some(now_timestamp());
+        let cancelled = self.status(id) == Some(OperationStatus::Cancelled);
         match &result {
-            Ok(_) => self.update(id, true, |operation| {
+            Ok(()) => self.update(id, true, |operation| {
                 operation.status = OperationStatus::Completed;
                 operation.phase = if operation.destination_is_removable {
                     OperationPhase::SafeToEject
@@ -306,14 +337,16 @@ impl OperationsQueue {
                 operation.bytes_processed = operation.total_bytes;
                 operation.items_processed = operation.total_items;
                 operation.current_file = None;
+                operation.stoppable = false;
                 operation.completed_at = completed_at;
             }),
             Err(error) => self.update(id, true, |operation| {
-                if operation.status != OperationStatus::Cancelled {
+                if !cancelled {
                     operation.status = OperationStatus::Failed;
                     operation.error = Some(error.clone());
                 }
                 operation.current_file = None;
+                operation.stoppable = false;
                 operation.completed_at = completed_at;
             }),
         }
@@ -322,13 +355,14 @@ impl OperationsQueue {
             .awake
             .keep(operations.iter().any(|operation| !operation.is_finished()));
         drop(operations);
-        result
+        if cancelled { Ok(()) } else { result }
     }
 
     pub fn cancel(&self, id: &str) {
         self.update(id, true, |operation| {
-            if !operation.is_finished() {
+            if operation.stoppable {
                 operation.status = OperationStatus::Cancelled;
+                operation.stoppable = false;
             }
         });
         self.inner.decisions.lock().remove(id);
@@ -337,7 +371,7 @@ impl OperationsQueue {
 
     pub fn pause(&self, id: &str) {
         self.update(id, true, |operation| {
-            if operation.status == OperationStatus::InProgress {
+            if operation.stoppable && operation.status == OperationStatus::InProgress {
                 operation.status = OperationStatus::Paused;
             }
         });

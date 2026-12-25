@@ -9,7 +9,7 @@ use specta::Type;
 use zip::CompressionMethod;
 use zip::write::{SimpleFileOptions, ZipWriter};
 
-use super::progress::{Counted, Progress};
+use crate::files::operations::Progress;
 
 const ZSTD_LEVEL: i32 = 3;
 const READ_BUFFER: usize = 256 * 1024;
@@ -85,7 +85,7 @@ fn write_tar_zst(
             let mut header = tar::Header::new_gnu();
             header.set_metadata(&metadata);
             let reader =
-                BufReader::with_capacity(READ_BUFFER, Counted::new(File::open(&path)?, progress));
+                BufReader::with_capacity(READ_BUFFER, progress.counted(File::open(&path)?));
             builder.append_data(&mut header, &name, reader)?;
         } else {
             builder.append_path_with_name(&path, &name)?;
@@ -119,8 +119,7 @@ fn entries(sources: &[PathBuf]) -> impl Iterator<Item = io::Result<Entry>> + '_ 
 }
 
 fn copy_file(path: &Path, writer: &mut impl Write, progress: &Progress) -> io::Result<()> {
-    let mut reader =
-        BufReader::with_capacity(READ_BUFFER, Counted::new(File::open(path)?, progress));
+    let mut reader = BufReader::with_capacity(READ_BUFFER, progress.counted(File::open(path)?));
     io::copy(&mut reader, writer).map(drop)
 }
 

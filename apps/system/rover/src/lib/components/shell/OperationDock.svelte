@@ -41,7 +41,11 @@
 	});
 
 	function isActive(operation: Operation) {
-		return operation.status === 'InProgress' || operation.status === 'Paused';
+		return operation.completedAt === null;
+	}
+
+	function isFinalizing(operation: Operation) {
+		return isActive(operation) && operation.phase === 'Finalizing';
 	}
 
 	function lingerEnded(operation: Operation) {
@@ -63,7 +67,7 @@
 			if (operation.phase === 'SafeToEject') return t('rover-operation-safe-to-eject');
 			return t('rover-operation-done', { operation: kind });
 		}
-		if (operation.phase === 'Finalizing') return destination ? t('rover-operation-finalizing-to', { destination }) : t('rover-operation-finalizing');
+		if (isFinalizing(operation)) return destination ? t('rover-operation-finalizing-to', { destination }) : t('rover-operation-finalizing');
 		if (operation.phase === 'Preparing') return t('rover-operation-preparing');
 		if (destination && (operation.opType === 'Copy' || operation.opType === 'Move')) return t('rover-operation-running-to', { operation: kind, destination });
 		return t('rover-operation-running', { operation: kind });
@@ -81,7 +85,7 @@
 
 	function subject(operation: Operation) {
 		if (!isActive(operation)) return operation.status === 'Failed' ? t('rover-operation-failed') : t('rover-operation-finished-short');
-		if (operation.phase === 'Finalizing') return operation.destinationIsRemovable ? t('rover-operation-do-not-unplug') : t('rover-operation-finishing-writes');
+		if (isFinalizing(operation)) return operation.destinationIsRemovable ? t('rover-operation-do-not-unplug') : t('rover-operation-finishing-writes');
 		return operation.currentFile ? basename(operation.currentFile) : t('rover-operation-preparing');
 	}
 
@@ -96,10 +100,10 @@
 			return t('rover-operation-finished', { count: operation.totalItems });
 		}
 		if (operation.status === 'Failed') return operation.error ?? t('rover-operation-failed');
-		if (operation.status === 'Cancelled') return t('rover-operation-cancelled');
-		if (operation.phase === 'Finalizing') {
+		if (isFinalizing(operation)) {
 			return operation.destinationIsRemovable ? t('rover-operation-finalizing-unplug') : t('rover-operation-finalizing');
 		}
+		if (operation.status === 'Cancelled') return t('rover-operation-cancelled');
 		if (operation.totalBytes === 0) return t('rover-operation-items', { done: operation.itemsProcessed, count: operation.totalItems });
 		const rate = speed(operation);
 		const remaining = operation.totalBytes - operation.bytesProcessed;
@@ -141,7 +145,7 @@
 					{#if operation.full}
 						{@const folder = operation.full}
 						<button class="button shrink-0" type="button" onclick={() => exploreSpace(folder).catch(onerror)}>{t('rover-free-up-space')}</button>
-					{:else if isActive(operation)}
+					{:else if operation.stoppable}
 						<div class="flex shrink-0 items-center gap-1">
 							{#if operation.status === 'InProgress'}
 								<button class="icon-button" type="button" aria-label={t('rover-operation-pause')} onclick={() => commands.pauseOperation({ id: operation.id })}>

@@ -2,6 +2,7 @@ mod locations;
 mod put;
 
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use luft_i18n::t;
@@ -86,7 +87,7 @@ pub fn move_to_trash(
         OperationType::Trash,
         OperationPhase::Moving,
         paths,
-        |path| {
+        |path, _| {
             if is_cloud(&path) {
                 return Err(t!(L10N, "rover-trash-cloud"));
             }
@@ -114,8 +115,8 @@ pub fn restore(ids: Vec<String>, queue: &OperationsQueue, history: &History) -> 
         OperationType::Move,
         OperationPhase::Moving,
         ids,
-        |id| {
-            let item = Located::find(&id, &locations)?.trashed()?;
+        |item, _| {
+            let item = Located::find(&item, &locations)?.trashed()?;
             if restore_or_defer(&item, &mut denied)? {
                 steps.push(Step::Created(item.original));
             }
@@ -138,7 +139,10 @@ pub fn delete_items(paths: Vec<String>, queue: &OperationsQueue) -> Result<(), S
         OperationType::Delete,
         OperationPhase::Deleting,
         paths,
-        |path| remove_or_defer(PathBuf::from(path), &mut denied).map(drop),
+        |path, id| {
+            let proceed = || queue.guard(id).map_err(io::Error::other);
+            remove_or_defer(PathBuf::from(path), &mut denied, proceed).map(drop)
+        },
     );
     queue.finish(&id, removed.and_then(|()| privileged::delete(&denied)))
 }
@@ -152,9 +156,10 @@ pub fn delete_permanently(ids: Vec<String>, queue: &OperationsQueue) -> Result<(
         OperationType::Delete,
         OperationPhase::Deleting,
         ids,
-        |id| {
-            let item = Located::find(&id, &locations)?;
-            if remove_or_defer(item.file, &mut denied)? {
+        |item, id| {
+            let item = Located::find(&item, &locations)?;
+            let proceed = || queue.guard(id).map_err(io::Error::other);
+            if remove_or_defer(item.file, &mut denied, proceed)? {
                 let _ = fs::remove_file(&item.info);
             } else {
                 notes.push(item.info);
@@ -191,20 +196,23 @@ pub fn empty_trash(trash_path: Option<String>) -> Result<(), String> {
 }
 
 /// Runs `action` on every item, showing how far it got, and answers the
-/// operation to finish once what's left of the work is done.
+/// operation to finish once what's left of the work is done, which can't be
+/// stopped.
 fn run_batch(
     queue: &OperationsQueue,
     op_type: OperationType,
     phase: OperationPhase,
     items: Vec<String>,
-    mut action: impl FnMut(String) -> Result<(), String>,
+    mut action: impl FnMut(String, &str) -> Result<(), String>,
 ) -> (String, Result<(), String>) {
     let id = queue.start(op_type, phase, items.len());
     let result = items.into_iter().enumerate().try_for_each(|(index, item)| {
+        queue.guard(&id)?;
         queue.update_progress(&id, Some(item.clone()), 0, index);
-        action(item)
+        action(item, &id)
     });
-    (id, result)
+    let committed = result.and_then(|()| queue.commit(&id));
+    (id, committed)
 }
 
 struct Located {

@@ -4,6 +4,7 @@ use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Component, Path};
 
+pub use luft_files::removal::enter;
 use rustix::fs::{AtFlags, CWD, Gid, Mode, OFlags, Uid, chownat, fstat, mkdirat, openat};
 use rustix::io::Errno;
 
@@ -74,15 +75,6 @@ impl Place {
     pub fn folder(&self) -> BorrowedFd<'_> {
         self.folder.as_fd()
     }
-}
-
-pub fn enter(folder: impl AsFd, name: &CStr) -> io::Result<OwnedFd> {
-    Ok(openat(
-        folder,
-        name,
-        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
-        Mode::empty(),
-    )?)
 }
 
 /// Makes a folder, answering whether it's new.

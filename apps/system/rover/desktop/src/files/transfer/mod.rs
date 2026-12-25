@@ -2,13 +2,10 @@ mod copy;
 mod moving;
 mod resolve;
 mod space;
+#[cfg(test)]
+mod tests;
 mod tracker;
 
-use std::collections::{BTreeSet, HashSet};
-use std::fs::File;
-use std::io;
-use std::os::fd::AsRawFd;
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::thread;
 
@@ -130,16 +127,31 @@ pub fn duplicate_items(
     start(Mode::Copy, plan, resolver, labels, queue, history)
 }
 
-pub(crate) fn relocate(
-    from: &Path,
-    to: &Path,
-    queue: &OperationsQueue,
-    id: &str,
-) -> Result<(), String> {
-    let mut tracker = Tracker::new(queue, id, Mode::Move, Resolver::default());
-    tracker.prepare(&[(from.to_path_buf(), copy::parent(to).to_path_buf())])?;
-    copy::copy_to(from, to.to_path_buf(), true, &mut tracker)?;
-    tracker.settle()
+/// Items an undo brings back from another drive, all at once so the drive is
+/// waited for once.
+pub(crate) struct Relocation<'a>(Tracker<'a>);
+
+impl<'a> Relocation<'a> {
+    pub fn new(queue: &'a OperationsQueue, id: &'a str) -> Self {
+        Self(Tracker::new(queue, id, Mode::Move, Resolver::default()))
+    }
+
+    pub fn add(&mut self, from: &Path, to: &Path) -> Result<(), String> {
+        self.0
+            .prepare(&[(from.to_path_buf(), copy::parent(to).to_path_buf())])?;
+        copy::copy_to(from, to.to_path_buf(), true, &mut self.0)
+    }
+
+    /// Completes the moves added since the last time, putting each on `done`.
+    pub fn finish(&mut self, done: &mut Vec<Step>) -> Result<(), String> {
+        let settled = self.0.guard().and_then(|()| self.0.settle());
+        let gone = self.0.let_go();
+        if !self.0.steps.is_empty() {
+            done.append(&mut self.0.steps);
+            self.0.queue.set_phase(self.0.id, OperationPhase::Moving);
+        }
+        gone.and(settled)
+    }
 }
 
 fn start(
@@ -203,23 +215,23 @@ fn copy_all(plan: &Plan, tracker: &mut Tracker) -> Result<(), String> {
         copy::copy_to(source, target(source, destination)?, true, tracker)?;
     }
     tracker.settle()?;
-    finalize(tracker)
+    tracker.finalize()
 }
 
 fn move_all(plan: &Plan, tracker: &mut Tracker) -> Result<(), String> {
-    let crossing = space::crosses_device(plan);
-    if crossing && let Some((_, destination)) = plan.first() {
+    if space::crosses_device(plan)
+        && let Some((_, destination)) = plan.first()
+    {
         make_sure_it_fits(destination, tracker)?;
     }
     tracker.queue.set_phase(tracker.id, OperationPhase::Moving);
-    for (source, destination) in plan {
-        moving::move_to(source, target(source, destination)?, tracker)?;
-    }
-    tracker.settle()?;
-    if crossing {
-        finalize(tracker)?;
-    }
-    Ok(())
+    let moved = plan
+        .iter()
+        .try_for_each(|(source, destination)| {
+            moving::move_to(source, target(source, destination)?, tracker)
+        })
+        .and_then(|()| tracker.settle());
+    tracker.let_go().and(moved)
 }
 
 fn target(source: &Path, destination: &Path) -> Result<PathBuf, String> {
@@ -227,29 +239,6 @@ fn target(source: &Path, destination: &Path) -> Result<PathBuf, String> {
         .file_name()
         .map(|name| destination.join(name))
         .ok_or_else(|| t!(L10N, "rover-files-invalid-source"))
-}
-
-fn finalize(tracker: &mut Tracker) -> Result<(), String> {
-    tracker
-        .queue
-        .set_phase(tracker.id, OperationPhase::Finalizing);
-    let parents: BTreeSet<&Path> = tracker
-        .created()
-        .filter_map(|target| target.parent())
-        .collect();
-    let mut flushed = HashSet::new();
-    parents
-        .into_iter()
-        .try_for_each(|parent| {
-            let directory = File::open(parent)?;
-            if flushed.insert(directory.metadata()?.dev())
-                && unsafe { libc::syncfs(directory.as_raw_fd()) } != 0
-            {
-                return Err(io::Error::last_os_error());
-            }
-            Ok(())
-        })
-        .map_err(|error| error.to_string())
 }
 
 fn copies_removed(paths: &[String]) -> String {

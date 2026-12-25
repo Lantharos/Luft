@@ -20,7 +20,7 @@ use super::unlocking::{Opener, Unlocking};
 use super::vault;
 use crate::app::events::ENCRYPTION_TOUCH;
 use crate::app::state::RoverState;
-use crate::files::operations::{OperationPhase, OperationType, OperationsQueue};
+use crate::files::operations::{OperationPhase, OperationType, OperationsQueue, Progress};
 use crate::l10n::L10N;
 
 #[derive(Deserialize, Type)]
@@ -87,6 +87,8 @@ pub async fn enroll(
     .map_err(|error| error.to_string())?
 }
 
+/// Encrypts each item and answers the recovery key that opens them, or
+/// nothing when it was cancelled before any was done.
 pub async fn encrypt(
     state: RoverState,
     Encrypting {
@@ -94,7 +96,7 @@ pub async fn encrypt(
         password,
         keys,
     }: Encrypting,
-) -> Result<String, String> {
+) -> Result<Option<String>, String> {
     super::keep_from_dumps();
     if password.is_none() && keys.is_empty() {
         return Err(t!(L10N, "rover-encryption-needs-a-way"));
@@ -114,7 +116,7 @@ pub async fn encrypt(
         OperationPhase::Encrypting,
         paths.len(),
     );
-    tokio::task::spawn_blocking(move || {
+    let any = tokio::task::spawn_blocking(move || {
         let password = password.map(Zeroizing::new);
         let password = password
             .as_deref()
@@ -129,13 +131,13 @@ pub async fn encrypt(
             if path.is_dir() && !path.is_symlink() {
                 vault::create(path, &lock, &check, progress).map(drop)
             } else {
-                files::encrypt(path, &lock, &check).map(drop)
+                files::encrypt(path, &lock, &check, progress).map(drop)
             }
         })
     })
     .await
     .map_err(|error| error.to_string())??;
-    Ok(key.to_string())
+    Ok(any.then(|| key.to_string()))
 }
 
 /// The seed of every key new to a lock, which was added in this dialog.
@@ -170,48 +172,52 @@ pub async fn decrypt(
             if vault::is_vault(path) {
                 vault::decrypt(path, &opener, progress).map(drop)
             } else {
-                files::decrypt(path, &opener).map(drop)
+                files::decrypt(path, &opener, progress).map(drop)
             }
         })
     })
     .await
     .map_err(|error| error.to_string())?
+    .map(drop)
 }
 
 /// Works through `paths` as one operation, carrying on past an item that
-/// fails, and fails only when none succeeded.
+/// fails, and fails only when none succeeded. Answers whether any did.
 fn each(
     queue: &OperationsQueue,
     id: &str,
     paths: &[String],
-    mut work: impl FnMut(&Path, &mut dyn FnMut(u64, usize)) -> Result<(), String>,
-) -> Result<(), String> {
+    mut work: impl FnMut(&Path, &Progress) -> Result<(), String>,
+) -> Result<bool, String> {
     let sizes: Vec<vault::Size> = paths.iter().map(|path| size(Path::new(path))).collect();
     queue.set_totals(
         id,
         sizes.iter().map(|size| size.bytes).sum(),
         sizes.iter().map(|size| size.items).sum(),
     );
+    let progress = Progress::new(queue, id);
     let (mut bytes, mut items) = (0, 0);
-    let mut failure = None;
+    let mut result = Ok(());
     let mut succeeded = false;
     for (path, size) in paths.iter().zip(&sizes) {
+        if let Err(cancelled) = queue.guard(id) {
+            result = Err(cancelled);
+            break;
+        }
         let path = Path::new(path);
-        let current = Some(path.to_string_lossy().into_owned());
-        queue.update_progress(id, current.clone(), bytes, items);
-        let done = work(path, &mut |inside, counted| {
-            queue.update_progress(id, current.clone(), bytes + inside, items + counted);
-        });
+        progress.start(path, bytes, items);
+        match work(path, &progress) {
+            Ok(()) => succeeded = true,
+            Err(error) => result = Err(error),
+        }
         bytes += size.bytes;
         items += size.items;
-        match done {
-            Ok(()) => succeeded = true,
-            Err(error) => failure = Some(error),
-        }
     }
-    let result = failure.map_or(Ok(()), Err);
-    queue.finish(id, result.clone())?;
-    if succeeded { Ok(()) } else { result }
+    let finished = queue.finish(id, result);
+    if succeeded {
+        return Ok(true);
+    }
+    finished.map(|()| false)
 }
 
 fn size(path: &Path) -> vault::Size {

@@ -1,7 +1,6 @@
 mod apps;
 mod compress;
 mod extract;
-mod progress;
 
 use std::fs::{self, File};
 use std::io;
@@ -10,7 +9,7 @@ use std::thread;
 
 use luft_i18n::t;
 
-use crate::files::operations::{OperationPhase, OperationType, OperationsQueue};
+use crate::files::operations::{OperationPhase, OperationType, OperationsQueue, Progress};
 use crate::files::privileged::remove_path;
 use crate::files::text::{first_name, name_of};
 use crate::files::transfer::{available_destination, path_size};
@@ -18,7 +17,6 @@ use crate::history::{History, Step};
 use crate::l10n::L10N;
 pub use apps::offer as offer_app;
 pub use compress::ArchiveFormat;
-use progress::Progress;
 
 pub fn compress(
     paths: Vec<String>,
@@ -75,7 +73,7 @@ pub fn compress(
                 false,
             );
         }
-        let _ = queue.finish(&operation_id, result);
+        let _ = queue.finish(&operation_id, result.map(drop));
     });
     Ok(id)
 }

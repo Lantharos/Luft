@@ -131,7 +131,7 @@ export const commands = {
 		paths: string[],
 		password?: string | null,
 		keys: SecurityKey[],
-	}, options?: CallOptions) => invoke<string>("encrypt_items", params, options),
+	}, options?: CallOptions) => invoke<string | null>("encrypt_items", params, options),
 	encryptionCancelKey: (options?: CallOptions) => invoke<null>("encryption_cancel_key", {}, options),
 	encryptionChange: (params: {
 		path: string,
@@ -682,6 +682,7 @@ export type Operation = {
 	error: string | null,
 	full: string | null,
 	created: string[],
+	stoppable: boolean,
 	startedAt: number,
 	completedAt: number | null,
 };

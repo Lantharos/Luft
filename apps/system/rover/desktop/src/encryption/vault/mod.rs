@@ -22,6 +22,7 @@ use super::files::{self, failed};
 use super::lock::{Lock, Ways, seeds};
 use super::private;
 use super::unlocking::Opener;
+use crate::files::operations::Progress;
 use crate::l10n::L10N;
 use crate::locations::drives::mount_table;
 
@@ -70,7 +71,7 @@ pub fn create(
     folder: &Path,
     lock: &Lock,
     check: &dyn Identity,
-    progress: &mut dyn FnMut(u64, usize),
+    progress: &Progress,
 ) -> Result<PathBuf, String> {
     if !tree::only_plain(folder).map_err(failed)? {
         return Err(t!(L10N, "rover-vault-unusual-contents"));
@@ -97,7 +98,7 @@ fn fill(
     vault: &Path,
     lock: &Lock,
     check: &dyn Identity,
-    progress: &mut dyn FnMut(u64, usize),
+    progress: &Progress,
 ) -> Result<(), String> {
     let data = vault.join(DATA);
     DirBuilder::new()
@@ -111,7 +112,8 @@ fn fill(
         tree::copy(folder, inside, progress).map_err(failed)
     })?;
     with_scratch(&data, password.as_bytes(), |inside| {
-        tree::holds_the_same(folder, inside).map_err(|_| t!(L10N, "rover-encryption-check-failed"))
+        tree::holds_the_same(folder, inside, progress)
+            .map_err(|_| t!(L10N, "rover-encryption-check-failed"))
     })
 }
 
@@ -169,11 +171,7 @@ pub fn forget(folder: &Path) {
 }
 
 /// Turns a vault back into a plain folder, checked like [`create`].
-pub fn decrypt(
-    vault: &Path,
-    opener: &Opener,
-    progress: &mut dyn FnMut(u64, usize),
-) -> Result<PathBuf, String> {
+pub fn decrypt(vault: &Path, opener: &Opener, progress: &Progress) -> Result<PathBuf, String> {
     let password = password(vault, opener)?;
     let folder = folder_of(vault);
     DirBuilder::new()
@@ -185,7 +183,8 @@ pub fn decrypt(
         })?;
     let copied = with_scratch(&vault.join(DATA), &password, |inside| {
         tree::copy(inside, &folder, progress).map_err(failed)?;
-        tree::holds_the_same(inside, &folder).map_err(|_| t!(L10N, "rover-encryption-check-failed"))
+        tree::holds_the_same(inside, &folder, progress)
+            .map_err(|_| t!(L10N, "rover-encryption-check-failed"))
     });
     if copied.is_err() {
         let _ = fs::remove_dir_all(&folder);

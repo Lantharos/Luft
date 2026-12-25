@@ -72,7 +72,7 @@ pub(super) fn copy_to(
         return Err(error);
     }
     if record {
-        tracker.placed(source, &target)?;
+        tracker.placed(source, &target);
     }
     Ok(())
 }
@@ -152,6 +152,7 @@ fn stream(source: &Path, input: File, output: File, tracker: &mut Tracker) -> Re
     if let Ok(modified) = metadata.modified() {
         let _ = output.set_modified(modified);
     }
+    data::close(output).map_err(|error| error.to_string())?;
     tracker.add_item(source)
 }
 

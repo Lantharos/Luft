@@ -23,7 +23,7 @@ Services test their own logic with `cargo test`, often against a stand-in server
 
 ## Desktop integration
 
-Run `.github/scripts/desktop.sh` from the Luft checkout. It fetches the Kestrel, Adler and Roof commits in `desktop/versions.env` into a temporary directory and builds against the local extension API. Both workspaces must resolve `luft-identity` at `IDENTITY_REV`. The check runs that revision’s identity tests, the Kestrel and Roof workspace tests, and Roof’s type and translation checks.
+Run `.github/scripts/desktop.sh` from the Luft checkout. It fetches the Kestrel, Adler and Roof commits in `desktop/versions.env` into `target/desktop-stack-src` and builds against the local extension API. Both workspaces must resolve `luft-identity` at `IDENTITY_REV`. The check runs that revision’s identity tests, the Kestrel and Roof workspace tests, and Roof’s type and translation checks.
 
 ## D-Bus interfaces
 

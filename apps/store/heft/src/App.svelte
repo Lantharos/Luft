@@ -1,13 +1,16 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { events as sabineEvents, type SingleInstanceEvent } from '@lantharos/sabine';
 	import { i18n, t } from '@luft/i18n';
-	import { appearance, CommandPalette, errorText, GlassShell } from '@luft/ui';
-	import { commands } from '#lib/bindings.js';
+	import { appearance, CommandPalette, ConfirmDialog, errorText, GlassShell, Toast } from '@luft/ui';
+	import { commands, events } from '#lib/bindings.js';
+	import { closing } from '#lib/app/closing.svelte.js';
 	import { recent } from '#lib/app/recent.svelte.js';
 	import { session } from '#lib/app/session.svelte.js';
 	import { settings } from '#lib/app/settings.svelte.js';
 	import { appState } from '#lib/app/state.js';
+	import { toasts } from '#lib/app/toasts.js';
+	import { saving } from '#lib/bridge/saving.svelte.js';
 	import DragGhost from '#lib/drag/DragGhost.svelte';
 	import '#lib/drag/drops.js';
 	import Home from '#lib/home/Home.svelte';
@@ -37,7 +40,7 @@
 	let stopRecording = () => {};
 
 	onMount(() => {
-		const stops = [pen.start(), sabineEvents.singleInstance((activation) => void activate(activation))];
+		const stops = [pen.start(), sabineEvents.singleInstance((activation) => void activate(activation)), events.windowCloseAsked(() => void closing.close())];
 		start().catch((error) => (failure = errorText(error)));
 		return () => {
 			stops.forEach((stop) => stop());
@@ -48,6 +51,14 @@
 
 	$effect(() => {
 		document.documentElement.dataset.scheme = appearance.scheme;
+	});
+
+	$effect(() => {
+		const problem = saving.failure;
+		untrack(() => {
+			if (!problem) toasts.dismiss();
+			else if (!toasts.current) toasts.show(t('save-failed'), { failed: true, duration: null, detail: { title: t('save-failed-title'), text: problem.reason } });
+		});
 	});
 
 	async function start() {
@@ -107,6 +118,17 @@
 <DragGhost />
 <CarryGhost />
 <CommandPalette {palette} />
+<Toast toast={toasts.current} ondismiss={toasts.dismiss} onhold={toasts.hold} onrelease={toasts.release} />
+{#if closing.asking}
+	<ConfirmDialog
+		title={t('close-unsaved-title')}
+		description={t('close-unsaved-body')}
+		action={t('close-unsaved-action')}
+		danger
+		run={closing.leave}
+		onclose={() => (closing.asking = false)}
+	/>
+{/if}
 {#if requests.newSubject}
 	<SubjectDialog onclose={() => (requests.newSubject = false)} />
 {/if}

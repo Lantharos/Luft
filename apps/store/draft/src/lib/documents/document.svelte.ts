@@ -7,6 +7,10 @@ import type { LineEnding } from './encodings';
 
 export type DiskState = 'current' | 'changed' | 'deleted';
 
+export function sameStat(a: Stat, b: Stat) {
+	return a.modified === b.modified && a.size === b.size;
+}
+
 let untitledCount = 0;
 let nextId = 0;
 

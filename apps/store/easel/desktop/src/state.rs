@@ -18,6 +18,7 @@ pub struct EaselState {
     pub exports: Jobs<Export>,
     pub models: Models,
     pub ai: Jobs<ai::Job>,
+    pub uploads: Jobs<Vec<u8>>,
 }
 
 #[derive(Serialize, Type)]
@@ -38,6 +39,7 @@ impl EaselState {
             exports: Jobs::default(),
             models: Models::new(events.clone()),
             ai: Jobs::default(),
+            uploads: Jobs::default(),
             events,
         }
     }

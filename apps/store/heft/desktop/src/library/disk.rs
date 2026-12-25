@@ -90,6 +90,15 @@ pub fn copy_in(source: &Path, to: &Path) -> Result<u64, String> {
     copied.map_err(failed)
 }
 
+/// Copies a file that several notebooks can use, unless it's already there or
+/// was gone before.
+pub fn share(from: &Path, to: &Path) -> Result<(), String> {
+    if to.exists() || !from.exists() {
+        return Ok(());
+    }
+    copy_in(from, to).map(|_| ())
+}
+
 fn partial(path: &Path) -> PathBuf {
     let mut name = OsString::from(".");
     name.push(path.file_name().unwrap_or_default());

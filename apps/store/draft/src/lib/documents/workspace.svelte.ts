@@ -1,3 +1,4 @@
+import { appWindow } from '@lantharos/sabine';
 import { errorText } from '@luft/ui';
 import { countColumn } from '@codemirror/state';
 import type { ViewUpdate } from '@codemirror/view';
@@ -127,6 +128,7 @@ export class Workspace {
 		const dirty = documents.filter((document) => document.dirty);
 		if (!dirty.length) return Promise.resolve(true);
 		this.closeRequest?.resolve(false);
+		if (!window.document.hasFocus()) void appWindow.requestAttention();
 		return new Promise<boolean>((resolve) => {
 			this.closeRequest = {
 				documents: dirty,

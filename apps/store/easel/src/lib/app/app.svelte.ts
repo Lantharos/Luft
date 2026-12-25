@@ -1,4 +1,4 @@
-import { app as sabineApp } from '@lantharos/sabine';
+import { app as sabineApp, appWindow } from '@lantharos/sabine';
 import { t } from '@luft/i18n';
 import { appearance, errorText, fileUrlPath, Toasts } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
@@ -19,14 +19,15 @@ import { premultiplied } from '#lib/raster/color.js';
 import { StampPatch } from '#lib/tools/retouch/patch.svelte.js';
 import { Whiteboard } from '#lib/whiteboard/whiteboard.svelte.js';
 import { QuickEdit } from '#lib/quick/quick.svelte.js';
-import { exportGrid, formatOf } from '#lib/files/export.js';
+import { exportGrid, EXTENSIONS, formatOf, FORMATS } from '#lib/files/export.js';
 import { recent } from './recent.svelte';
 import { templateObjects, type Template } from '#lib/board/templates.js';
 
+type DocumentScreen = { kind: 'editor'; editor: Editor; path: string | null; name: string } | { kind: 'board'; whiteboard: Whiteboard; path: string | null; name: string };
+
 export type Screen =
 	| { kind: 'home' }
-	| { kind: 'editor'; editor: Editor; path: string | null; name: string }
-	| { kind: 'board'; whiteboard: Whiteboard; path: string | null; name: string }
+	| DocumentScreen
 	| { kind: 'quick'; quick: QuickEdit; path: string; name: string };
 
 export type DialogKind = 'new-image' | 'new-board' | 'develop' | 'export' | 'history' | 'resize' | 'unsaved' | 'save-back' | 'pdf-page' | null;
@@ -49,6 +50,7 @@ export class App {
 	readonly patch = new StampPatch();
 	readonly toasts = new Toasts(TOAST_MS);
 	#leaving: ((choice: 'save' | 'discard' | 'cancel') => void) | null = null;
+	#saving: Promise<boolean> = Promise.resolve(true);
 
 	async start() {
 		const state = await commands.appState();
@@ -208,8 +210,8 @@ export class App {
 		editor.viewport.whenSized(() => editor.viewport.fit(quick.doc.width, quick.doc.height));
 	}
 
-	async finishQuick() {
-		if (this.screen.kind !== 'quick') return;
+	finishQuick() {
+		if (this.screen.kind !== 'quick' || this.busy) return;
 		this.dialog = 'save-back';
 	}
 
@@ -217,23 +219,26 @@ export class App {
 		this.dialog = null;
 		const screen = this.screen;
 		if (screen.kind !== 'quick' || choice === 'cancel') return false;
-		const original = formatOf(screen.path);
-		let path: string | null = screen.path;
-		if (choice === 'copy' || !original) {
-			const extension = original ? screen.path.split('.').pop() : 'png';
-			path = await commands.chooseSave({ name: `${baseName(screen.path)} ${t('easel-edited')}.${extension}`, folder: screen.path.slice(0, screen.path.lastIndexOf('/')) }, CHOOSER);
+		const original = screen.path;
+		const format = formatOf(original);
+		let path: string | null = original;
+		if (choice === 'copy' || !format) {
+			const kind = format ? extension(original) : 'png';
+			const others = FORMATS.filter((other) => other !== formatOf(kind)).map((other) => EXTENSIONS[other]);
+			path = await commands.chooseSave({ name: `${baseName(original)} ${t('easel-edited')}.${kind}`, folder: original.slice(0, original.lastIndexOf('/')), extensions: [kind, ...others] }, CHOOSER);
 		}
 		if (!path) return false;
+		const target = path;
 		const { doc } = screen.quick;
-		screen.quick.text.commit();
-		screen.quick.applyCrop();
+		screen.quick.settle();
+		const { adjust } = doc;
 		this.busy = true;
 		try {
-			doc.scene([1, 0, 0, 1, 0, 0]);
-			await exportGrid(doc.compositor.levels[0], { path, format: formatOf(path) ?? 'png', quality: QUALITY, width: doc.width, height: doc.height });
-			doc.history.markSaved();
-			doc.adjust = null;
-			await sabineApp.quit();
+			await doc.history.save(() => {
+				doc.scene([1, 0, 0, 1, 0, 0]);
+				return exportGrid(doc.compositor.levels[0], { path: target, original, format: formatOf(target) ?? 'png', quality: QUALITY, width: doc.width, height: doc.height });
+			});
+			if (!doc.history.modified && doc.adjust === adjust) await sabineApp.quit();
 			return true;
 		} catch (error) {
 			this.toasts.show(t('easel-save-failed', { reason: errorText(error) }));
@@ -271,24 +276,24 @@ export class App {
 		const screen = this.screen;
 		if (screen.kind === 'home') return false;
 		if (screen.kind === 'quick') {
-			this.dialog = 'save-back';
+			this.finishQuick();
 			return false;
 		}
 		let path = screen.path;
 		if (as || !path) {
-			path = await commands.chooseSave({ name: `${screen.name}.easel`, folder: this.pictures }, CHOOSER);
-			if (!path) return false;
-			if (!path.endsWith('.easel')) path += '.easel';
+			path = await commands.chooseSave({ name: `${screen.name}.easel`, folder: this.pictures, extensions: ['easel'] }, CHOOSER);
+			if (!path || this.screen !== screen) return false;
 		}
+		const target = path;
+		this.#saving = this.#saving.then(() => this.#write(screen, target));
+		return this.#saving;
+	}
+
+	async #write(screen: DocumentScreen, path: string) {
 		this.busy = true;
 		try {
-			if (screen.kind === 'editor') {
-				screen.editor.finishTool();
-				await saveImage(screen.editor.doc, path);
-			} else {
-				screen.whiteboard.finishEditing();
-				await saveBoard(screen.whiteboard.board, path);
-			}
+			this.#settle();
+			await (screen.kind === 'editor' ? saveImage(screen.editor.doc, path) : saveBoard(screen.whiteboard.board, path));
 			screen.path = path;
 			screen.name = baseName(path);
 			recent.touch(path);
@@ -301,12 +306,21 @@ export class App {
 		}
 	}
 
-	async leave() {
+	#settle() {
+		if (this.screen.kind === 'editor') this.screen.editor.finishTool();
+		if (this.screen.kind === 'board') this.screen.whiteboard.finishEditing();
+		if (this.screen.kind === 'quick') this.screen.quick.settle();
+	}
+
+	async leave(): Promise<boolean> {
+		await this.#saving;
+		this.#settle();
 		if (!this.modified) return true;
 		this.dialog = 'unsaved';
+		if (!document.hasFocus()) void appWindow.requestAttention();
 		const choice = await new Promise<'save' | 'discard' | 'cancel'>((resolve) => (this.#leaving = resolve));
 		this.dialog = null;
-		if (choice === 'save') return this.save();
+		if (choice === 'save') return (await this.save()) && this.leave();
 		return choice === 'discard';
 	}
 
@@ -319,6 +333,11 @@ export class App {
 		if (this.screen.kind === 'home') return sabineApp.quit();
 		if (!(await this.leave())) return;
 		this.#closeScreen();
+	}
+
+	async quit() {
+		if (this.dialog === 'unsaved') return;
+		if (await this.leave()) await sabineApp.quit();
 	}
 
 	#closeScreen() {

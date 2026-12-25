@@ -78,7 +78,7 @@ Heft reads handwriting on this computer and on its graphics card when it has one
 
 Your hand can rest on the screen while you write: while the pen is near, touches are ignored. Two fingers scroll and zoom, and one finger scrolls unless you turn that off. <kbd>Ctrl</kbd> and the mouse wheel zoom; <kbd>Ctrl</kbd>+<kbd>0</kbd> fits the page's width.
 
-Everything is saved as you write. There is no save button.
+Everything is saved as you write. There is no save button. If a page can't be saved, such as when the disk is full, Heft says so and keeps trying, and it asks before closing with notes that aren't saved.
 
 **Settings** at the top right sets the pressure curve, how much shaky lines are smoothed, whether a finger can draw, and whether Heft draws slightly ahead of the pen so fast writing doesn't lag. It also puts the tools along the top, down the side or floating over the page when the window is wider than it is tall, shows pages one after another or one at a time, and turns on searching handwriting. What the pen's buttons do is set for every app in [Settings → Devices → Pen](/desktop/pen/).
 
@@ -118,7 +118,8 @@ The microphone button above the page records the class into the notebook, so you
 
 - **Pause** closes the microphone until you go on; the pause is left out of the recording.
 - Closing Heft doesn't stop the recording. Open Heft again to see it and stop it.
-- The recording is saved second by second, so if the computer turns off mid-class you keep everything up to then.
+- The recording is saved as it goes, so if the computer turns off mid-class you lose no more than the last ten seconds.
+- If the microphone or the sound service goes away, Heft connects again by itself. It stops the recording and says so if that doesn't work.
 
 ### Listening
 

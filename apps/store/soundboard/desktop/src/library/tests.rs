@@ -2,10 +2,10 @@ use std::fs::File;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use zip::ZipWriter;
 use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipWriter};
 
-use super::{Look, Store, Trigger, peaks, prepare};
+use super::{Board, Look, Store, Trigger, Unpacked, peaks, prepare};
 use crate::audio::{CHANNELS, RATE};
 
 const FRAMES: u32 = RATE / 2;
@@ -61,6 +61,31 @@ impl Fixture {
     fn path(&self, name: &str) -> PathBuf {
         self.folder.path().join(name)
     }
+
+    fn import(&mut self, path: &Path) -> Result<u32, String> {
+        let unpacked = Unpacked::read(self.store.folder(), path)?;
+        self.store.add_unpacked(unpacked)
+    }
+
+    fn sound_files(&self) -> usize {
+        std::fs::read_dir(self.store.sounds_folder())
+            .unwrap()
+            .count()
+    }
+}
+
+fn board_file(path: &Path, board: &Board, sounds: &[(&str, &[u8])]) {
+    let mut archive = ZipWriter::new(File::create(path).unwrap());
+    let stored = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+    let mut put = |name: &str, bytes: &[u8]| {
+        archive.start_file(name, stored).unwrap();
+        archive.write_all(bytes).unwrap();
+    };
+    put("board.json", &serde_json::to_vec(board).unwrap());
+    for (name, bytes) in sounds {
+        put(&format!("sounds/{name}"), bytes);
+    }
+    archive.finish().unwrap();
 }
 
 #[test]
@@ -85,12 +110,7 @@ fn a_file_that_isnt_sound_is_refused_and_leaves_nothing_behind() {
     let path = fixture.path("notes.wav");
     std::fs::write(&path, "these are not sounds").unwrap();
     assert!(prepare(&fixture.store.sounds_folder(), &path).is_err());
-    assert_eq!(
-        std::fs::read_dir(fixture.store.sounds_folder())
-            .unwrap()
-            .count(),
-        0
-    );
+    assert_eq!(fixture.sound_files(), 0);
 }
 
 #[test]
@@ -136,12 +156,7 @@ fn removing_a_sound_removes_its_files() {
     let mut fixture = fixture();
     let id = fixture.add("removed.wav", RATE);
     fixture.store.remove(id).unwrap();
-    assert_eq!(
-        std::fs::read_dir(fixture.store.sounds_folder())
-            .unwrap()
-            .count(),
-        0
-    );
+    assert_eq!(fixture.sound_files(), 0);
     assert!(fixture.store.library.sound(id).is_none());
 }
 
@@ -162,7 +177,7 @@ fn a_board_survives_export_and_import_with_its_settings_and_new_ids() {
     fixture.store.export(fixture.board, &file).unwrap();
 
     let mut other = self::fixture();
-    let board = other.store.import(&file).unwrap();
+    let board = other.import(&file).unwrap();
     let imported = &other
         .store
         .library
@@ -192,19 +207,8 @@ fn a_board_file_cant_write_outside_the_data_folder() {
     let mut board = fixture.store.library.boards[0].clone();
     board.sounds[0].file = "../../escaped.wav".into();
     let file = fixture.path("evil.soundboard");
-    let mut archive = ZipWriter::new(File::create(&file).unwrap());
-    archive
-        .start_file("board.json", SimpleFileOptions::default())
-        .unwrap();
-    archive
-        .write_all(&serde_json::to_vec(&board).unwrap())
-        .unwrap();
-    archive
-        .start_file("sounds/../../escaped.wav", SimpleFileOptions::default())
-        .unwrap();
-    archive.write_all(b"nope").unwrap();
-    archive.finish().unwrap();
-    assert!(fixture.store.import(&file).is_err());
+    board_file(&file, &board, &[("../../escaped.wav", b"nope")]);
+    assert!(fixture.import(&file).is_err());
     assert!(!fixture.path("escaped.wav").exists());
     assert!(fixture.store.library.sound(id).is_some());
 }
@@ -216,4 +220,61 @@ fn a_waveform_shows_where_the_sound_is_loud() {
     let shape = peaks(&fixture.store.pcm(id).unwrap(), 32);
     assert_eq!(shape.len(), 32);
     assert!(shape.iter().all(|peak| *peak > 0.2));
+}
+
+#[test]
+fn a_library_that_cant_be_read_is_kept_beside_the_new_one() {
+    let folder = tempfile::tempdir().unwrap();
+    let saved = folder.path().join("library.json");
+    std::fs::write(&saved, "{\"boards\": [{\"id\": 7, \"na").unwrap();
+    let store = Store::open(folder.path().to_owned()).unwrap();
+    let kept = store.unread.unwrap();
+    assert!(std::fs::read_to_string(kept).unwrap().contains("\"id\": 7"));
+}
+
+#[test]
+fn an_imported_trim_past_the_end_of_its_sound_is_brought_back_inside() {
+    let mut fixture = fixture();
+    let id = fixture.add("long.wav", RATE);
+    let mut board = fixture.store.library.boards[0].clone();
+    let frames = board.sounds[0].frames;
+    board.sounds[0].file = "long.wav".into();
+    board.sounds[0].frames = frames * 4;
+    board.sounds[0].trim_end = frames * 4;
+    board.sounds[0].level = 90.0;
+    let file = fixture.path("long.soundboard");
+    let bytes = std::fs::read(fixture.path("long.wav")).unwrap();
+    board_file(&file, &board, &[("long.wav", &bytes)]);
+    fixture.import(&file).unwrap();
+    let imported = fixture
+        .store
+        .library
+        .sounds()
+        .find(|sound| sound.id != id)
+        .unwrap();
+    assert_eq!((imported.frames, imported.trim_end), (frames, frames));
+    assert_eq!(imported.level, 2.0);
+}
+
+#[test]
+fn a_board_that_cant_be_imported_leaves_nothing_behind() {
+    let mut fixture = fixture();
+    fixture.add("good.wav", RATE);
+    let mut board = fixture.store.library.boards[0].clone();
+    board.sounds[0].file = "good.wav".into();
+    let mut bad = board.sounds[0].clone();
+    bad.file = "bad.wav".into();
+    board.sounds.push(bad);
+    let file = fixture.path("half.soundboard");
+    let bytes = std::fs::read(fixture.path("good.wav")).unwrap();
+    let before = fixture.sound_files();
+    board_file(&file, &board, &[("good.wav", &bytes), ("bad.wav", b"nope")]);
+    assert!(fixture.import(&file).is_err());
+    assert_eq!(fixture.sound_files(), before);
+    assert_eq!(fixture.store.library.boards.len(), 1);
+    let importing = std::fs::read_dir(fixture.store.folder())
+        .unwrap()
+        .filter(|entry| entry.as_ref().unwrap().path().is_dir())
+        .count();
+    assert_eq!(importing, 1);
 }

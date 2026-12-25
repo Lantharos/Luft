@@ -1,8 +1,8 @@
 import { fileUrl } from '@lantharos/sabine';
 import { device } from '#lib/gpu/device.js';
 import { kit } from '#lib/gpu/kit.js';
-import { newTile, TILE, TILE_BYTES, type TileGrid } from '#lib/gpu/tiles.js';
-import { readTiles } from '#lib/raster/readback.js';
+import { newTile, TILE, TILE_BYTES, type Rect, type TileGrid } from '#lib/gpu/tiles.js';
+import { readTiles, writeRegion } from '#lib/raster/readback.js';
 
 const BODY_TILES = 30;
 
@@ -22,14 +22,12 @@ export function uploadTiles(grid: TileGrid, indices: number[], data: Uint8Array)
 	});
 }
 
-export function uploadImage(grid: TileGrid, pixels: Uint8Array, width: number, height: number) {
-	kit.flush();
-	for (const index of grid.all()) {
-		const rect = grid.rectOf(index);
+export function uploadImage(grid: TileGrid, pixels: Uint8Array, area: Rect) {
+	writeRegion(grid, pixels, area, (index) => {
 		const texture = newTile(grid.format);
-		device.queue.writeTexture({ texture }, pixels, { offset: (rect.y * width + rect.x) * 4, bytesPerRow: width * 4, rowsPerImage: height }, [rect.width, rect.height]);
 		grid.set(index, texture);
-	}
+		return texture;
+	});
 }
 
 export function uploadBitmap(grid: TileGrid, bitmap: ImageBitmap, x = 0, y = 0) {

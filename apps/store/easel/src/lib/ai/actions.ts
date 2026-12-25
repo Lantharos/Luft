@@ -133,7 +133,7 @@ export async function upscale(doc: ImageDocument, factor: 2 | 4) {
 		if (raster && layer.pixels.tiles.size) {
 			const pixels = await readRegion(layer.pixels, doc.bounds);
 			const result = await runModel(task, pixels, doc.width, doc.height);
-			uploadImage(next.pixels, result.data, result.width, result.height);
+			uploadImage(next.pixels, result.data, { x: 0, y: 0, width: result.width, height: result.height });
 		}
 		layers.push(next);
 	}

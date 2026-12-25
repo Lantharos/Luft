@@ -8,7 +8,8 @@ import { kit } from '#lib/gpu/kit.js';
 import { Compositor } from '#lib/gpu/compositor.js';
 import { newTile, TILE, TileGrid } from '#lib/gpu/tiles.js';
 import { exportGrid, type ExportRequest } from './export';
-import { FORMAT, sendPreview } from './image-file.svelte';
+import { FORMAT, readPreview, sendPreview } from './image-file.svelte';
+import { finishing, inParts, upload } from './jobs';
 import { fetchBytes } from './pixels';
 
 const DISPLAY_SIDE = 2048;
@@ -78,26 +79,32 @@ export async function exportBoard(board: BoardDocument, request: Omit<ExportRequ
 
 export async function exportVector(board: BoardDocument, path: string, pdf: boolean, area: Box) {
 	const svg = boardSvg(board.objects, board.lookup, board.assets, PRINT, area);
-	const body = new TextEncoder().encode(svg);
-	await (pdf ? commands.exportPdf({ path }, { body }) : commands.exportFile({ path }, { body }));
+	const id = await upload(new TextEncoder().encode(svg));
+	await (pdf ? commands.exportPdf({ id, path }) : commands.exportFile({ id, path }));
 }
 
-export async function saveBoard(board: BoardDocument, path: string) {
-	const used = new Set(board.objects.flatMap((object) => (object.kind === 'picture' ? [object.asset] : [])));
-	const types: Record<string, string> = {};
-	for (const id of used) types[id] = board.assets.get(id)!.type;
-	const record: BoardRecord = { format: FORMAT, kind: 'board', objects: board.objects, assets: types };
-	const id = await commands.saveBegin({ path, document: record as never });
-	await Promise.all([...used].map((asset) => commands.saveAsset({ id, name: asset }, { body: board.assets.get(asset)!.bytes })));
+function boardPreview(board: BoardDocument) {
 	const area = boardArea(board);
 	const grid = rasterize(board, Math.min(1, PREVIEW_SIDE / Math.max(area.w, area.h)), area);
 	const compositor = new Compositor(grid.width, grid.height);
 	compositor.render(grid.tiles.keys(), [{ kind: 'pixels', pixels: grid, mask: null, opacity: 1, blend: 'normal', visible: true, stroke: null, adjust: null }], null);
-	await sendPreview(id, { width: grid.width, height: grid.height, compositor });
-	compositor.destroy();
-	grid.destroy();
-	await commands.saveCommit({ id });
-	board.history.markSaved();
+	return readPreview({ width: grid.width, height: grid.height, compositor }).finally(() => {
+		compositor.destroy();
+		grid.destroy();
+	});
+}
+
+export function saveBoard(board: BoardDocument, path: string) {
+	return board.history.save(async () => {
+		const preview = boardPreview(board);
+		const used = [...new Set(board.objects.flatMap((object) => (object.kind === 'picture' ? [object.asset] : [])))].map((name) => ({ name, asset: board.assets.get(name)! }));
+		const record: BoardRecord = { format: FORMAT, kind: 'board', objects: board.objects, assets: Object.fromEntries(used.map(({ name, asset }) => [name, asset.type])) };
+		const id = await commands.saveBegin({ path, document: record as never });
+		await finishing(id, async () => {
+			await Promise.all([sendPreview(id, preview), ...used.map(({ name, asset }) => inParts(asset.bytes, (body) => commands.saveAsset({ id, name }, { body })))]);
+			await commands.saveCommit({ id });
+		});
+	});
 }
 
 export async function openBoard(record: BoardRecord, files: { name: string; file: string }[]) {

@@ -9,6 +9,7 @@ use super::microphone::RATE;
 
 const FRAME: usize = RATE as usize / 50;
 const FRAMES_A_PAGE: u32 = 50;
+const PAGES_A_SYNC: u32 = 10;
 const BITRATE: i32 = 24_000;
 const LONGEST_PACKET: usize = 1500;
 const SERIAL: u32 = 0x4865_6674;
@@ -25,6 +26,7 @@ pub struct OpusFile {
     pre_skip: u64,
     encoded: u64,
     in_page: u32,
+    unsynced: u32,
 }
 
 impl OpusFile {
@@ -70,6 +72,7 @@ impl OpusFile {
             pre_skip,
             encoded: 0,
             in_page: 0,
+            unsynced: 0,
         })
     }
 
@@ -106,7 +109,11 @@ impl OpusFile {
             .map_err(failed)?;
         if !matches!(end, PacketWriteEndInfo::NormalPacket) {
             self.in_page = 0;
-            self.writer.inner_mut().sync_data().map_err(failed)?;
+            self.unsynced += 1;
+            if last || self.unsynced == PAGES_A_SYNC {
+                self.unsynced = 0;
+                self.writer.inner_mut().sync_data().map_err(failed)?;
+            }
         }
         Ok(())
     }

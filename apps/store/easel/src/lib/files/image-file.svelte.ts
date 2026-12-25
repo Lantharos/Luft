@@ -7,6 +7,7 @@ import { readTiles } from '#lib/raster/readback.js';
 import { renderText } from '#lib/raster/text.js';
 import type { Effects, LayerKind, TextStyle } from '#lib/document/layers.svelte.js';
 import type { Adjustment } from '#lib/adjust/adjustments.js';
+import { finishing } from './jobs';
 import { fetchBytes, tileBatches, uploadTiles } from './pixels';
 
 export const FORMAT = 1;
@@ -60,7 +61,7 @@ export function imageRecord(doc: ImageDocument): ImageRecord {
 	};
 }
 
-export async function sendPreview(id: number, doc: { width: number; height: number; compositor: { levels: import('#lib/gpu/tiles.js').TileGrid[] } }) {
+export async function readPreview(doc: { width: number; height: number; compositor: { levels: TileGrid[] } }) {
 	let level = 0;
 	while (level < LEVELS - 1 && Math.max(doc.width, doc.height) >> level > PREVIEW) level++;
 	const grid = doc.compositor.levels[level];
@@ -75,21 +76,29 @@ export async function sendPreview(id: number, doc: { width: number; height: numb
 		const span = Math.min(size, width - left) * 4;
 		for (let row = 0; row < Math.min(size, height - top); row++) image.set(tile.subarray(row * size * 4, row * size * 4 + span), ((top + row) * width + left) * 4);
 	}
+	return { width, height, image };
+}
+
+export async function sendPreview(id: number, preview: ReturnType<typeof readPreview>) {
+	const { width, height, image } = await preview;
 	await commands.savePreview({ id, width, height }, { body: image });
 }
 
-export async function saveImage(doc: ImageDocument, path: string) {
-	doc.scene([1, 0, 0, 1, 0, 0]);
-	const id = await commands.saveBegin({ path, document: imageRecord(doc) as never });
-	const sending: Promise<unknown>[] = [];
-	for (const layer of doc.layers) {
-		for await (const { indices, body } of tileBatches(layer.pixels)) sending.push(commands.saveTiles({ id, layer: layer.id, indices, mask: false }, { body }));
-		if (layer.mask) for await (const { indices, body } of tileBatches(layer.mask)) sending.push(commands.saveTiles({ id, layer: layer.id, indices, mask: true }, { body }));
-	}
-	sending.push(sendPreview(id, doc));
-	await Promise.all(sending);
-	await commands.saveCommit({ id });
-	doc.history.markSaved();
+export function saveImage(doc: ImageDocument, path: string) {
+	return doc.history.save(async () => {
+		doc.scene([1, 0, 0, 1, 0, 0]);
+		const preview = readPreview(doc);
+		const grids = doc.layers.flatMap(({ id, pixels, mask }) => [{ layer: id, grid: pixels.snapshot(), mask: false }, ...(mask ? [{ layer: id, grid: mask.snapshot(), mask: true }] : [])]);
+		const id = await commands.saveBegin({ path, document: imageRecord(doc) as never });
+		await finishing(id, async () => {
+			const sending: Promise<unknown>[] = [sendPreview(id, preview)];
+			for (const { layer, grid, mask } of grids) {
+				for await (const { indices, body } of tileBatches(grid)) sending.push(commands.saveTiles({ id, layer, indices, mask }, { body }));
+			}
+			await Promise.all(sending);
+			await commands.saveCommit({ id });
+		});
+	});
 }
 
 export async function openImage(record: ImageRecord, pixels: { layer: string; file: string; indices: number[]; mask: boolean }[]) {

@@ -6,6 +6,14 @@ default-notebook = Class notes
 start-failed-title = Heft couldn't open your notebooks
 start-failed-body = { $error }
 
+## Saving
+
+save-failed = Heft can't save your notes, and keeps trying
+save-failed-title = Your notes aren't saved
+close-unsaved-title = Close without saving?
+close-unsaved-body = Heft couldn't save your latest notes. They're lost if you close it now.
+close-unsaved-action = Close anyway
+
 ## Toolbar
 
 toolbar-label = Tools

@@ -22,6 +22,8 @@ pub struct Open {
 pub struct Save {
     name: String,
     folder: Option<PathBuf>,
+    /// The kinds of file it can become, the one it's named as first.
+    extensions: Vec<String>,
 }
 
 fn path_of(uri: &str) -> Option<String> {
@@ -48,11 +50,44 @@ pub async fn choose_open(Open { folder }: Open) -> Result<Vec<String>, String> {
     .map(|uris| uris.iter().filter_map(|uri| path_of(uri)).collect())
 }
 
-pub async fn choose_save(Save { name, folder }: Save) -> Result<Option<String>, String> {
+fn kind_name(extension: &str) -> String {
+    match extension {
+        "easel" => t!(L10N, "easel-dialog-documents"),
+        _ => t!(L10N, "easel-dialog-files", kind = extension.to_uppercase()),
+    }
+}
+
+fn patterns(extension: &str) -> Vec<String> {
+    let extensions = match extension {
+        "jpg" | "jpeg" => vec!["jpg", "jpeg"],
+        _ => vec![extension],
+    };
+    extensions
+        .iter()
+        .map(|extension| format!("*.{extension}"))
+        .collect()
+}
+
+pub async fn choose_save(
+    Save {
+        name,
+        folder,
+        extensions,
+    }: Save,
+) -> Result<Option<String>, String> {
+    let kinds: Vec<String> = extensions.iter().map(|kind| kind_name(kind)).collect();
     FileChooser {
         title: &t!(L10N, "easel-dialog-save"),
         current_name: Some(&name),
         current_folder: folder.as_deref(),
+        filters: kinds
+            .iter()
+            .zip(&extensions)
+            .map(|(name, extension)| Filter {
+                name,
+                patterns: patterns(extension),
+            })
+            .collect(),
         ..FileChooser::default()
     }
     .save()

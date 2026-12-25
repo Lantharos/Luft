@@ -59,6 +59,13 @@ export class TileGrid {
 		return Array.from({ length: this.cols * this.rows }, (_, index) => index);
 	}
 
+	/** A grid with the tiles this one has now, which it still owns. */
+	snapshot() {
+		const taken = new TileGrid(this.width, this.height, this.format);
+		for (const [index, texture] of this.tiles) taken.tiles.set(index, texture);
+		return taken;
+	}
+
 	destroy() {
 		for (const texture of this.tiles.values()) texture.destroy();
 		this.tiles.clear();

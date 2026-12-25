@@ -104,8 +104,11 @@ pub fn register(window: SabineWindow) -> SabineWindow {
     .command("remove", |Path { path }| {
         disk::remove(&library::resolve(&path)?)
     })
-    .command("rename", |Rename { from, to }| {
+    .command("rename", |Transfer { from, to }| {
         disk::rename(&library::resolve(&from)?, &library::resolve(&to)?)
+    })
+    .command("share", |Transfer { from, to }| {
+        disk::share(&library::resolve(&from)?, &library::resolve(&to)?)
     })
     .command("import_file", |Import { source, to }| {
         let source = std::path::Path::new(&source);

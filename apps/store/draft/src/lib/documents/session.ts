@@ -1,4 +1,4 @@
-import { commands } from '#lib/bindings.js';
+import { commands, type Stat } from '#lib/bindings.js';
 import { writeStore } from '#lib/bridge/index.js';
 import type { Cursor } from '#lib/editor/editor.js';
 import { debounce } from '#lib/utils/debounce.js';
@@ -11,6 +11,7 @@ interface SessionDocument {
 	cursor: Cursor;
 	top: number;
 	backup: string | null;
+	stat: Stat | null;
 }
 
 export interface Session {
@@ -32,7 +33,8 @@ function snapshot(workspace: Workspace): Session {
 			path: document.path,
 			cursor: workspace.editor.cursor(document),
 			top: document === shown ? workspace.editor.topPosition() : document.top,
-			backup: document.backup
+			backup: document.backup,
+			stat: document.stat
 		})),
 		active: workspace.active?.id ?? null
 	};
@@ -51,7 +53,7 @@ export function sessionWriter(workspace: Workspace) {
 }
 
 async function restoreDocument(workspace: Workspace, saved: SessionDocument) {
-	const options: OpenOptions = { activate: false, id: saved.id, cursor: saved.cursor, top: saved.top, backup: saved.backup };
+	const options: OpenOptions = { activate: false, id: saved.id, cursor: saved.cursor, top: saved.top, backup: saved.backup, stat: saved.stat };
 	if (saved.path && (await commands.fileStat({ path: saved.path }))) {
 		const document = await openPath(workspace, saved.path, options);
 		if (document || !saved.backup) return document;

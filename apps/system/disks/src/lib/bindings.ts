@@ -195,13 +195,13 @@ export const events = {
 	appearancePosture: (callback: (payload: Posture) => void) => listen<Posture>("appearance.posture", callback),
 	appearanceTypography: (callback: (payload: Typography) => void) => listen<Typography>("appearance.typography", callback),
 	disksChanged: (callback: (payload: Snapshot) => void) => listen<Snapshot>("disks.changed", callback),
-	disksCloseAsked: (callback: (payload: null) => void) => listen<null>("disks.closeAsked", callback),
 	disksImage: (callback: (payload: ImageProgress) => void) => listen<ImageProgress>("disks.image", callback),
 	disksPlan: (callback: (payload: MoveProgress) => void) => listen<MoveProgress>("disks.plan", callback),
 	disksSystem: (callback: (payload: SystemStep) => void) => listen<SystemStep>("disks.system", callback),
 	disksTrust: (callback: (payload: Protection) => void) => listen<Protection>("disks.trust", callback),
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
 	spaceUpdate: (callback: (payload: SpaceUpdate) => void) => listen<SpaceUpdate>("space.update", callback),
+	windowCloseAsked: (callback: (payload: null) => void) => listen<null>("window.closeAsked", callback),
 };
 
 /**

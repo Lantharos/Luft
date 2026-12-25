@@ -29,6 +29,8 @@ export const commands = {
 	chooseSave: (params: {
 		name: string,
 		folder?: string | null,
+		/**  The kinds of file it can become, the one it's named as first. */
+		extensions: string[],
 	}, options?: CallOptions) => invoke<string | null>("choose_save", params, options),
 	decodePicture: (params: {
 		path: string,
@@ -41,6 +43,8 @@ export const commands = {
 	}, options?: CallOptions) => invoke<string>("document_preview", params, options),
 	exportBegin: (params: {
 		path: string,
+		/**  The picture this is an edited version of, whose details it keeps. */
+		original?: string | null,
 		format: Format,
 		quality: number,
 		sourceWidth: number,
@@ -52,15 +56,20 @@ export const commands = {
 		id: number,
 	}, options?: CallOptions) => invoke<null>("export_commit", params, options),
 	exportFile: (params: {
+		id: number,
 		path: string,
-	}, options?: InvokeOptions) => invoke<null>("export_file", params, options),
+	}, options?: CallOptions) => invoke<null>("export_file", params, options),
 	exportPdf: (params: {
+		id: number,
 		path: string,
-	}, options?: InvokeOptions) => invoke<null>("export_pdf", params, options),
+	}, options?: CallOptions) => invoke<null>("export_pdf", params, options),
 	exportTiles: (params: {
 		id: number,
 		indices: number[],
 	}, options?: InvokeOptions) => invoke<null>("export_tiles", params, options),
+	jobDiscard: (params: {
+		id: number,
+	}, options?: CallOptions) => invoke<null>("job_discard", params, options),
 	openDocument: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<Opened>("open_document", params, options),
@@ -111,6 +120,9 @@ export const commands = {
 		name: StoreName,
 		value: Value,
 	}, options?: CallOptions) => invoke<null>("store_write", params, options),
+	upload: (params: {
+		id?: number | null,
+	}, options?: InvokeOptions) => invoke<number>("upload", params, options),
 };
 
 export const events = {
@@ -124,6 +136,7 @@ export const events = {
 	easelModels: (callback: (payload: null) => void) => listen<null>("easel.models", callback),
 	easelThumbnails: (callback: (payload: ThumbnailBatch) => void) => listen<ThumbnailBatch>("easel.thumbnails", callback),
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
+	windowCloseAsked: (callback: (payload: null) => void) => listen<null>("window.closeAsked", callback),
 };
 
 export type AppIconStyle = "default" | "tinted" | "clear" | "monochrome";
@@ -177,11 +190,20 @@ export type IconPaint = {
 };
 
 export type ImportedLayer = {
-	file: string,
+	pixels: ImportedPixels | null,
 	name: string,
 	opacity: number,
 	visible: boolean,
 	blend: string,
+};
+
+/**  The part of a layer on the canvas that holds pixels. */
+export type ImportedPixels = {
+	file: string,
+	x: number,
+	y: number,
+	width: number,
+	height: number,
 };
 
 export type LayerPixels = {

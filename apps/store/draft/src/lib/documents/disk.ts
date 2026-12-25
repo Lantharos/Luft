@@ -1,6 +1,6 @@
 import { parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
-import type { Document } from './document.svelte';
+import { sameStat, type Document } from './document.svelte';
 import { reload } from './opening';
 import type { Workspace } from './workspace.svelte';
 
@@ -17,7 +17,7 @@ async function check(workspace: Workspace, document: Document) {
 		document.disk = 'deleted';
 		return;
 	}
-	if (document.stat && stat.modified === document.stat.modified && stat.size === document.stat.size) {
+	if (document.stat && sameStat(stat, document.stat)) {
 		if (document.disk === 'deleted') document.disk = 'current';
 		return;
 	}
@@ -37,7 +37,8 @@ export function checkAll(workspace: Workspace) {
 	return Promise.all(workspace.documents.map((document) => check(workspace, document)));
 }
 
-export async function keepMine(document: Document) {
+export async function keepMine(workspace: Workspace, document: Document) {
 	document.stat = document.path ? await commands.fileStat({ path: document.path }) : null;
 	document.disk = 'current';
+	workspace.changed();
 }

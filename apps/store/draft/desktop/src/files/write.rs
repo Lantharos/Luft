@@ -84,7 +84,7 @@ fn replace(target: &Path, bytes: &[u8], id: u64) -> Result<Stat, String> {
     let written = OpenOptions::new()
         .write(true)
         .create_new(true)
-        .mode(0o600)
+        .mode(if permissions.is_some() { 0o600 } else { 0o666 })
         .open(&staging)
         .and_then(|mut file| {
             file.write_all(bytes)?;

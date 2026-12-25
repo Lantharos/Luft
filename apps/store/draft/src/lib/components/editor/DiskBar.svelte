@@ -14,7 +14,7 @@
 <div class="disk-bar" role="status">
 	{#if document.disk === 'changed'}
 		<span class="flex-1 truncate">{t('draft-disk-changed')}</span>
-		<button type="button" class="plain-button" onclick={() => void keepMine(document)}>{t('draft-disk-keep')}</button>
+		<button type="button" class="plain-button" onclick={() => void keepMine(app.workspace, document)}>{t('draft-disk-keep')}</button>
 		<button type="button" class="button" onclick={() => void reload(app.workspace, document)}>{t('draft-disk-reload')}</button>
 	{:else}
 		<span class="flex-1 truncate">{t('draft-disk-deleted')}</span>

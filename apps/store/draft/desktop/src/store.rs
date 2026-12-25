@@ -1,4 +1,5 @@
-use std::fs;
+use std::fs::{self, Permissions};
+use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 
 use luft_i18n::t;
@@ -50,6 +51,7 @@ pub fn backups() -> Result<PathBuf, String> {
         .join("draft")
         .join("backups");
     fs::create_dir_all(&folder).map_err(failed)?;
+    fs::set_permissions(&folder, Permissions::from_mode(0o700)).map_err(failed)?;
     Ok(folder)
 }
 

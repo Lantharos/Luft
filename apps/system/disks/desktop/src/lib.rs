@@ -17,7 +17,6 @@ pub fn run() -> ! {
     luft_app::run(
         &state.events,
         |window| {
-            let asking = state.events.clone();
             let title = t!(L10N, "disks-app-name");
             let window = GlassWindow {
                 title: &title,
@@ -27,11 +26,8 @@ pub fn run() -> ! {
                 single_instance: Some("com.lantharos.disks"),
                 backdrop: Backdrop::WINDOW,
             }
-            .apply(window)
-            .on_close_requested(move |_| {
-                asking.emit(events::CLOSE_ASKED, ());
-                false
-            });
+            .apply(window);
+            let window = luft_app::page_closes(window, &state.events);
             bridge::register(events::declare(window), &state)
         },
         |events| {

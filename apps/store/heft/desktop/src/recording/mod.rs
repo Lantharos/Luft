@@ -31,6 +31,12 @@ struct Recording {
     encoder: JoinHandle<Result<u64, String>>,
 }
 
+impl Recording {
+    fn paused(&self) -> bool {
+        !self.microphone.as_ref().is_some_and(Microphone::listens)
+    }
+}
+
 static RECORDING: Mutex<Option<Recording>> = Mutex::new(None);
 
 #[derive(Deserialize, Type)]
@@ -83,13 +89,19 @@ fn encode(
     file.finish()
 }
 
+fn listen(samples: Sender<Vec<f32>>) -> Result<Microphone, String> {
+    Microphone::open(samples, |error| {
+        crate::EVENTS.emit(RECORDING_FAILED, error);
+    })
+}
+
 fn start(Start { path }: Start) -> Result<(), String> {
     let mut slot = RECORDING.lock().expect("recording lock");
     if slot.is_some() {
         return Err("Heft is already recording".into());
     }
     let (samples, received) = mpsc::channel();
-    let microphone = Microphone::open(samples.clone())?;
+    let microphone = listen(samples.clone())?;
     let file = OpusFile::create(&library::resolve(&path)?)?;
     let length = Arc::new(AtomicU64::new(0));
     let written = length.clone();
@@ -115,7 +127,7 @@ fn state(Empty {}: Empty) -> Result<Option<RecordingState>, String> {
         .map(|recording| RecordingState {
             path: recording.path.clone(),
             length: recording.length.load(Ordering::Relaxed),
-            paused: recording.microphone.is_none(),
+            paused: recording.paused(),
         }))
 }
 
@@ -129,8 +141,8 @@ fn pause(Empty {}: Empty) -> Result<u64, String> {
 fn resume(Empty {}: Empty) -> Result<u64, String> {
     let mut slot = RECORDING.lock().expect("recording lock");
     let recording = slot.as_mut().ok_or("Heft isn't recording")?;
-    if recording.microphone.is_none() {
-        recording.microphone = Some(Microphone::open(recording.samples.clone())?);
+    if recording.paused() {
+        recording.microphone = Some(listen(recording.samples.clone())?);
     }
     Ok(recording.length.load(Ordering::Relaxed))
 }

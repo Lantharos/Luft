@@ -120,6 +120,7 @@ export type AppState = {
 	triggers: Hotkey[],
 	hotkeysAvailable: boolean,
 	soundsFolder: string,
+	unreadLibrary: string | null,
 } & Appearance;
 
 export type Appearance = {

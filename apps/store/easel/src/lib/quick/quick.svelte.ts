@@ -136,6 +136,11 @@ export class QuickEdit {
 		this.doc.onchange();
 	}
 
+	settle() {
+		this.text.commit();
+		this.applyCrop();
+	}
+
 	applyCrop() {
 		const rect = this.crop.rect;
 		const { width, height } = this.doc;

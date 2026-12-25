@@ -7,7 +7,7 @@ pub struct Path {
 }
 
 #[derive(Deserialize, Type)]
-pub struct Rename {
+pub struct Transfer {
     pub from: String,
     pub to: String,
 }

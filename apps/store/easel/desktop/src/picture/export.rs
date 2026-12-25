@@ -8,12 +8,14 @@ use serde::Deserialize;
 use specta::Type;
 
 use super::encode::{self, Format};
+use super::metadata::Details;
 use crate::files::{failed, write_atomically};
 use crate::format::{TILE, TILE_BYTES};
 use crate::l10n::L10N;
 
 pub struct Export {
     path: PathBuf,
+    original: Option<PathBuf>,
     format: Format,
     quality: u8,
     source: (u32, u32),
@@ -25,6 +27,8 @@ pub struct Export {
 #[serde(rename_all = "camelCase")]
 pub struct Begin {
     pub path: String,
+    /// The picture this is an edited version of, whose details it keeps.
+    pub original: Option<String>,
     pub format: Format,
     pub quality: u8,
     pub source_width: u32,
@@ -43,6 +47,7 @@ impl Export {
     pub fn new(begin: Begin) -> Self {
         Self {
             path: PathBuf::from(begin.path),
+            original: begin.original.map(PathBuf::from),
             format: begin.format,
             quality: begin.quality,
             source: (begin.source_width, begin.source_height),
@@ -88,7 +93,13 @@ impl Export {
             target.into_vec()
         };
         encode::unpremultiply(&mut pixels);
-        let encoded = encode::encode(self.format, width, height, pixels, self.quality)?;
+        let details = self
+            .original
+            .filter(|original| original.exists())
+            .map(|original| Details::of(&original, width, height))
+            .transpose()?
+            .unwrap_or_default();
+        let encoded = encode::encode(self.format, width, height, pixels, self.quality, details)?;
         write_atomically(&self.path, |file| file.write_all(&encoded).map_err(failed))
     }
 }

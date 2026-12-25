@@ -104,10 +104,6 @@ class Session {
 		this.open(notebook, page.id);
 	}
 
-	settle() {
-		return Promise.all(this.tabs.map((tab) => tab.settle()));
-	}
-
 	private remember() {
 		void appState.save({ tabs: { tabs: this.tabs.map((tab) => tab.meta.id), current: this.current?.meta.id ?? null } });
 	}

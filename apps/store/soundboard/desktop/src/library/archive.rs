@@ -11,6 +11,7 @@ use crate::L10N;
 
 const MANIFEST: &str = "board.json";
 const SOUNDS: &str = "sounds";
+const MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 
 fn listed_files(board: &Board) -> impl Iterator<Item = &str> {
     board.sounds.iter().flat_map(|sound| {
@@ -57,27 +58,37 @@ fn plain_name(file: &str) -> bool {
     )
 }
 
+fn damaged() -> String {
+    t!(L10N, "error-board-damaged")
+}
+
+/// Puts a board's files in `folder`. They're kept uncompressed, so together
+/// they're never larger than the board's own file.
 pub fn read(path: &Path, folder: &Path) -> Result<Board, String> {
-    let mut archive = ZipArchive::new(File::open(path).map_err(failed)?).map_err(failed)?;
+    let file = File::open(path).map_err(failed)?;
+    let mut left = file.metadata().map_err(failed)?.len();
+    let mut archive = ZipArchive::new(file).map_err(failed)?;
     let mut manifest = String::new();
     archive
         .by_name(MANIFEST)
         .map_err(failed)?
+        .take(MANIFEST_BYTES)
         .read_to_string(&mut manifest)
         .map_err(failed)?;
     let mut board: Board = serde_json::from_str(&manifest).map_err(failed)?;
     if !listed_files(&board).all(plain_name) {
-        return Err(t!(L10N, "error-board-damaged"));
+        return Err(damaged());
     }
     let mut unpack = |file: &str, name: String| -> Result<String, String> {
-        let mut entry = archive
+        let entry = archive
             .by_name(&format!("{SOUNDS}/{file}"))
             .map_err(failed)?;
-        io::copy(
-            &mut entry,
+        let size = io::copy(
+            &mut entry.take(left + 1),
             &mut File::create(folder.join(&name)).map_err(failed)?,
         )
         .map_err(failed)?;
+        left = left.checked_sub(size).ok_or_else(damaged)?;
         Ok(name)
     };
     for sound in &mut board.sounds {

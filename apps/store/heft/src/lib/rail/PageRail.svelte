@@ -2,6 +2,7 @@
 	import Ellipsis from '@luft/symbols/icons/ellipsis';
 	import { t } from '@luft/i18n';
 	import { ContextMenu, date, MenuItem, MenuSeparator, Segmented, tooltip } from '@luft/ui';
+	import { toasts } from '#lib/app/toasts.js';
 	import { draggable, dropTarget } from '#lib/drag/drag.svelte.js';
 	import type { OpenNotebook } from '#lib/library/notebook.svelte.js';
 	import type { PageEntry, Section } from '#lib/library/model.js';
@@ -101,7 +102,7 @@
 	<ContextMenu at={menu} onclose={() => (menu = null)}>
 		<MenuItem onclick={() => run((index) => notebook.addPage(index))}>{t('rail-add-before')}</MenuItem>
 		<MenuItem onclick={() => run((index) => notebook.addPage(index + 1))}>{t('rail-add-after')}</MenuItem>
-		<MenuItem onclick={() => run((index) => void notebook.duplicatePage(index))}>{t('rail-duplicate')}</MenuItem>
+		<MenuItem onclick={() => run((index) => void notebook.duplicatePage(index).catch(toasts.fail))}>{t('rail-duplicate')}</MenuItem>
 		<MenuItem onclick={() => run((index) => (naming = { page: notebook.meta.pages[index].id }))}>{t('rail-section')}</MenuItem>
 		{#if !notebook.meta.pages[menu.index]?.pdf}
 			<MenuItem onclick={() => run((index) => (papering = notebook.meta.pages[index]))}>{t('rail-paper')}</MenuItem>

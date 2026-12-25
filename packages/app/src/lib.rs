@@ -40,4 +40,6 @@ pub use bridge::{Commands, Empty};
 pub use desktop::declare_appearance;
 pub use sample::sample_system;
 pub use tasks::{block_on, spawn};
-pub use window::{Appearance, Backdrop, GlassWindow, run, run_with_process, whole_window_regions};
+pub use window::{
+    Appearance, Backdrop, GlassWindow, page_closes, run, run_with_process, whole_window_regions,
+};

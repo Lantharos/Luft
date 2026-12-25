@@ -1,4 +1,5 @@
-import { appendFile, readFile, replaceFile, WriteQueue } from '#lib/bridge/files.js';
+import { appendFile, readFile, replaceFile } from '#lib/bridge/files.js';
+import { WriteQueue } from '#lib/bridge/saving.svelte.js';
 import { crc32, readStroke, strokeSize, writeStroke } from '#lib/ink/codec.js';
 import type { Stroke } from '#lib/ink/stroke.js';
 import { PageDocument, type Change } from './document';
@@ -53,6 +54,7 @@ function encodeStrokes(change: Change): Uint8Array {
 	return bytes;
 }
 
+/** Gives whether all of the journal could be read, which a record cut off by a power cut or a full disk stops. */
 function replayJournal(document: PageDocument, bytes: Uint8Array) {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	let at = 0;
@@ -82,6 +84,7 @@ function replayJournal(document: PageDocument, bytes: Uint8Array) {
 		}
 		at = end;
 	}
+	return at === bytes.length;
 }
 
 function encodePage(document: PageDocument): Uint8Array {
@@ -118,7 +121,7 @@ function readPage(document: PageDocument, bytes: Uint8Array) {
 
 export class PageStore {
 	readonly document: PageDocument;
-	private readonly queue = new WriteQueue();
+	private readonly queue = new WriteQueue(() => this.rewrite());
 	private journalSize = 0;
 	private compactedRevision = 0;
 
@@ -137,14 +140,15 @@ export class PageStore {
 		const store = new PageStore(folder, pageId);
 		const [page, journal] = await Promise.all([readFile(`${store.base}.page`), readFile(`${store.base}.journal`)]);
 		readPage(store.document, page);
-		replayJournal(store.document, journal);
+		const whole = replayJournal(store.document, journal);
 		store.journalSize = journal.length;
 		store.compactedRevision = journal.length ? -1 : store.document.revision;
+		if (!whole) await store.compact();
 		return store;
 	}
 
-	get settled() {
-		return this.queue.settled;
+	get compacted() {
+		return this.compactedRevision === this.document.revision;
 	}
 
 	private append(change: Change) {
@@ -153,17 +157,28 @@ export class PageStore {
 		records.reduce((at, part) => (record.set(part, at), at + part.length), 0);
 		this.journalSize += record.length;
 		void this.queue.run(() => appendFile(`${this.base}.journal`, record));
-		if (this.journalSize > COMPACT_AFTER) this.compact();
+		if (this.journalSize > COMPACT_AFTER) void this.compact();
 	}
 
-	compact(always = false) {
-		if (!always && this.compactedRevision === this.document.revision) return this.queue.settled;
-		const bytes = encodePage(this.document);
-		this.compactedRevision = this.document.revision;
+	/** Puts the whole page in its file, and gives whether the disk has all of it. */
+	compact() {
+		if (this.compacted) return this.queue.settled;
 		this.journalSize = 0;
-		return this.queue.run(async () => {
-			await replaceFile(`${this.base}.page`, bytes);
-			await replaceFile(`${this.base}.journal`, new Uint8Array());
-		});
+		return this.queue.run();
+	}
+
+	writeTo(path: string) {
+		return replaceFile(path, encodePage(this.document));
+	}
+
+	drop() {
+		this.queue.drop();
+	}
+
+	private async rewrite() {
+		const { revision } = this.document;
+		await this.writeTo(`${this.base}.page`);
+		await replaceFile(`${this.base}.journal`, new Uint8Array());
+		this.compactedRevision = revision;
 	}
 }

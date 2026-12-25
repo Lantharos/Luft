@@ -18,7 +18,7 @@
 	provideApp(app);
 
 	onMount(() => {
-		const stops = [events.easelThumbnails(previews.receive), sabineEvents.openUrlsAvailable(() => void app.openPending()), models.start()];
+		const stops = [events.easelThumbnails(previews.receive), sabineEvents.openUrlsAvailable(() => void app.openPending()), events.windowCloseAsked(() => void app.quit()), models.start()];
 		void app.start().then(() => app.openPending());
 		return () => stops.forEach((stop) => stop());
 	});

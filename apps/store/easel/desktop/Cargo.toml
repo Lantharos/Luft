@@ -38,5 +38,8 @@ webp.workspace = true
 zip = { workspace = true }
 zstd.workspace = true
 
+[dev-dependencies]
+kamadak-exif.workspace = true
+
 [lints]
 workspace = true

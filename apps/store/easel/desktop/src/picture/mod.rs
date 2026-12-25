@@ -2,6 +2,7 @@ pub mod decode;
 pub mod encode;
 pub mod export;
 pub mod layered;
+pub mod metadata;
 pub mod pdf;
 pub mod raw;
 

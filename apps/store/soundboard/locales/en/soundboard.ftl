@@ -37,6 +37,9 @@ empty-search = Nothing matches { $search }
 
 ## Messages
 
+library-unread = Your boards couldn't be read
+# $path is where the file with the boards is
+library-unread-body = Soundboard started with an empty library. The one it couldn't read is kept at { $path }, and its sounds are still in the folder beside it.
 add-failed = { $count ->
     [one] { $name } couldn't be read as sound
    *[other] { $count } files couldn't be read as sound

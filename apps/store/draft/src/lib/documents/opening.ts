@@ -1,11 +1,11 @@
 import { Text } from '@codemirror/state';
-import { commands } from '#lib/bindings.js';
+import { commands, type Stat } from '#lib/bindings.js';
 import { readFile } from '#lib/bridge/index.js';
 import type { Cursor } from '#lib/editor/editor.js';
 import { detectIndentation } from '#lib/editor/indentation.js';
 import { detectLanguage } from '#lib/editor/languages.js';
 import { decode, type DecodedText } from './decode';
-import { Document } from './document.svelte';
+import { Document, sameStat } from './document.svelte';
 import type { Workspace } from './workspace.svelte';
 
 const LARGE_CHARS = 10 * 1024 * 1024;
@@ -16,6 +16,8 @@ export interface OpenOptions {
 	cursor?: Cursor;
 	top?: number;
 	backup?: string | null;
+	/** How the file was when the backed up text was taken from it. */
+	stat?: Stat | null;
 }
 
 const opening = new Map<string, Promise<Document | null>>();
@@ -60,6 +62,10 @@ async function readDocument(workspace: Workspace, path: string, options: OpenOpt
 		document.markSaved(splitLines(decoded.text));
 		document.dirty = !document.saved.eq(document.state.doc);
 		document.backup = options.backup ?? null;
+		if (document.dirty && options.stat && stat && !sameStat(options.stat, stat)) {
+			document.stat = options.stat;
+			document.disk = 'changed';
+		}
 	}
 	document.top = options.top ?? 0;
 	return document;

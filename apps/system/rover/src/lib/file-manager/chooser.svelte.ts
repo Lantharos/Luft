@@ -4,7 +4,7 @@ import { basename, join, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import type { ChooserConfig, FileEntry, PinnedItem } from '#lib/bindings.js';
 import { googleDocument } from '#lib/utils/kinds.js';
-import { filterMatcher } from './chooser-filter';
+import { completeName, filterMatcher } from './chooser-filter';
 import { expandHome } from './location/expand';
 import type { FileManager } from './manager.svelte';
 
@@ -145,8 +145,10 @@ export class ChooserState {
 		const manager = this.#manager;
 		const folder = this.#folder();
 		if (this.config.mode === 'save') {
-			const name = this.saveName.trim();
-			return name ? [join(folder, name)] : [];
+			const typed = this.saveName.trim();
+			if (!typed) return [];
+			const name = this.filter === null ? typed : completeName(typed, this.config.filters[this.filter], this.config.filters);
+			return [join(folder, name)];
 		}
 		const selected = manager.entries.filter((entry) => manager.selection.has(entry.path));
 		if (this.config.mode === 'save_files') {

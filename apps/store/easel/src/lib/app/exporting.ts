@@ -30,7 +30,7 @@ export async function runExport(app: App, choice: ExportChoice) {
 	const extension = choice.format === 'svg' || choice.format === 'pdf' ? choice.format : EXTENSIONS[choice.format];
 	const frame = screen.kind === 'board' ? screen.whiteboard.board.lookup(choice.area) : undefined;
 	const name = frame?.kind === 'frame' && frame.text.trim() ? frame.text.trim() : screen.name;
-	const path = await commands.chooseSave({ name: `${name}.${extension}`, folder: app.pictures }, CHOOSER);
+	const path = await commands.chooseSave({ name: `${name}.${extension}`, folder: app.pictures, extensions: [extension] }, CHOOSER);
 	if (!path) return false;
 	const { width, height } = exportSize(app);
 	if (screen.kind === 'editor') {

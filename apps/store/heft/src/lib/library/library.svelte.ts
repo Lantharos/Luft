@@ -183,6 +183,10 @@ class Library {
 		this.open.delete(entry.meta.id);
 	}
 
+	async settle() {
+		await Promise.all([...this.open.values()].map((notebook) => notebook.settle()));
+	}
+
 	private async settleIn(notebooks: NotebookEntry[]) {
 		await Promise.all(notebooks.map((entry) => this.open.get(entry.meta.id)?.settle()));
 	}

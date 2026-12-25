@@ -85,7 +85,9 @@ class InstallState {
 	async install(target: Target, encryption: Encryption | null) {
 		this.starting = true;
 		this.startError = '';
+		this.replacing = target.kind === 'replace' ? (this.systems.find((system) => system.id === target.system) ?? null) : null;
 		try {
+			await this.configure();
 			await commands.installerInstall(
 				{
 					target,
@@ -97,9 +99,7 @@ class InstallState {
 				},
 				WAIT_FOR_PERSON
 			);
-			this.replacing = target.kind === 'replace' ? (this.systems.find((system) => system.id === target.system) ?? null) : null;
 			this.status = await commands.installerState();
-			await this.configure();
 			return true;
 		} catch (error) {
 			this.startError = String(error);
@@ -110,7 +110,8 @@ class InstallState {
 	}
 
 	suggestHostname(name: string) {
-		return `${name || NAME_FALLBACK}-${this.hardware.portable ? 'laptop' : 'computer'}`;
+		const owner = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+		return `${owner || NAME_FALLBACK}-${this.hardware.portable ? 'laptop' : 'computer'}`;
 	}
 
 	private regional() {

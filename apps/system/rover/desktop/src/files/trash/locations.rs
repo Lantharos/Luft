@@ -2,6 +2,9 @@ use std::collections::HashSet;
 use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf};
+use std::sync::mpsc;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use chrono::{Local, NaiveDateTime};
 use luft_i18n::t;
@@ -9,8 +12,12 @@ use percent_encoding::percent_decode_str;
 use serde::Serialize;
 use specta::Type;
 
+use crate::files::identity;
+use crate::files::text::name_of;
 use crate::l10n::L10N;
-use crate::locations::drives;
+use crate::locations::drives::{self, MountEntry};
+
+const REMOTE_PATIENCE: Duration = Duration::from_secs(2);
 
 #[derive(Debug, Serialize, Clone, Type)]
 pub struct TrashLocation {
@@ -19,38 +26,68 @@ pub struct TrashLocation {
 }
 
 pub(crate) fn trash_locations() -> Result<Vec<TrashLocation>, String> {
+    let home = home_trash()?;
+    let mut seen = HashSet::from([identity::of_folder(&home)]);
     let mut locations = vec![TrashLocation {
         name: "Home".to_string(),
-        path: home_trash()?.to_string_lossy().into_owned(),
+        path: home.to_string_lossy().into_owned(),
     }];
-    let mut seen: HashSet<String> = locations
-        .iter()
-        .map(|location| location.path.clone())
+    let found: Vec<(PathBuf, PathBuf)> = trashes_on_mounts()
+        .into_iter()
+        .filter(|(_, trash)| seen.insert(identity::of_folder(trash)))
         .collect();
-    let uid = current_uid();
-
-    for drive in drives::list_drives() {
-        let mount = Path::new(&drive.mount_point);
-        let shared = mount.join(".Trash");
-        let candidates = [
-            is_sticky_dir(&shared).then(|| shared.join(uid.to_string())),
-            Some(mount.join(format!(".Trash-{uid}"))),
-        ];
-        for path in candidates
-            .into_iter()
-            .flatten()
-            .filter(|path| is_real_dir(path))
-        {
-            let path = path.to_string_lossy().into_owned();
-            if seen.insert(path.clone()) {
-                locations.push(TrashLocation {
-                    name: drive.name.clone(),
-                    path,
-                });
-            }
-        }
+    if found.is_empty() {
+        return Ok(locations);
     }
+    let drives = drives::list_drives();
+    locations.extend(found.into_iter().map(|(mount, trash)| {
+        let drive = drives
+            .iter()
+            .find(|drive| Path::new(&drive.mount_point) == mount);
+        TrashLocation {
+            name: drive.map_or_else(|| name_of(&mount), |drive| drive.name.clone()),
+            path: trash.to_string_lossy().into_owned(),
+        }
+    }));
     Ok(locations)
+}
+
+/// This person's trash on every mounted filesystem, next to where it's mounted.
+/// A server that doesn't answer in time is left out rather than waited for.
+fn trashes_on_mounts() -> Vec<(PathBuf, PathBuf)> {
+    let (remote, local): (Vec<MountEntry>, Vec<MountEntry>) = drives::mount_table()
+        .into_iter()
+        .filter(|mount| !mount.is_virtual())
+        .partition(MountEntry::is_remote);
+    let (found, finds) = mpsc::channel();
+    for mount in remote {
+        let found = found.clone();
+        thread::spawn(move || found.send(trashes_at(mount.mount_point)));
+    }
+    drop(found);
+    let mut trashes: Vec<_> = local
+        .into_iter()
+        .flat_map(|mount| trashes_at(mount.mount_point))
+        .collect();
+    let deadline = Instant::now() + REMOTE_PATIENCE;
+    while let Ok(more) = finds.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
+        trashes.extend(more);
+    }
+    trashes
+}
+
+fn trashes_at(mount: PathBuf) -> Vec<(PathBuf, PathBuf)> {
+    let uid = current_uid();
+    let shared = mount.join(".Trash");
+    [
+        is_sticky_dir(&shared).then(|| shared.join(uid.to_string())),
+        Some(mount.join(format!(".Trash-{uid}"))),
+    ]
+    .into_iter()
+    .flatten()
+    .filter(|trash| is_real_dir(trash))
+    .map(|trash| (mount.clone(), trash))
+    .collect()
 }
 
 pub(super) fn home_trash() -> Result<PathBuf, String> {

@@ -216,17 +216,21 @@ fn replace(
     };
     paths::write_private(&user.changing(), &serde_json::to_vec(&pending)?)?;
     File::open(PRIVATE)?.sync_all()?;
-    let machine = pending
+    let staged = pending
         .machine
         .zip(machine_device)
         .map(|(reservation, path)| reservation.stage(path, &user.id, outer, &new.machine))
-        .transpose()?;
-    let home = match pending.home.stage(&image, &user.id, inner, &new.home) {
-        Ok(change) => change,
+        .transpose()
+        .and_then(|machine| {
+            Ok((
+                machine,
+                pending.home.stage(&image, &user.id, inner, &new.home)?,
+            ))
+        });
+    let (machine, home) = match staged {
+        Ok(changes) => changes,
         Err(error) => {
-            if let Some(machine) = machine {
-                machine.finish(false)?;
-            }
+            finish_pending(user, partition, outer, inner)?;
             return Err(error);
         }
     };

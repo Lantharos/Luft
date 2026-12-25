@@ -94,4 +94,4 @@ gocryptfs keeps file contents and names encrypted, but the vault shows how many 
 
 ## Testing
 
-`cargo test -p rover encryption` covers the format: round trips, wrong passwords, tampering, the recovery key, saving edits and changing the lock. The headless Rover check, `kestrel/tools/session.sh capture --only apps:rover`, encrypts a file and a folder, opens them with a password, edits through a stand-in app, and checks the copy's cleanup and the vault locking with the screen.
+`cargo test -p rover encryption` covers the format: round trips, wrong passwords, tampering, the recovery key, saving edits and changing the lock.

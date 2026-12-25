@@ -28,7 +28,7 @@ Luft Keyring, GnuPG's pinentry, the `luft` command and Schelf's app sandboxes ne
 | `warning` | `s` | `Password` | Shown above the field, such as after a wrong password |
 | `numeric`, `confirm` | `b` | `Password` | A PIN, and a second field that must match |
 
-The response is 0 when allowed or entered, 1 when declined, and 2 when closed by `Close`, the screen locking, or a newer prompt with the same handle. After `Password` returns, the dialog stays open until `Close`, and calling `Password` again with the same handle and a `warning` asks again in the same dialog. Prompts wait while the screen is locked, and handles are separate per caller.
+The response is 0 when allowed or entered, 1 when declined, and 2 when closed by `Close`, the screen locking, or a newer prompt with the same handle. After `Password` returns, the dialog stays open until `Close`, and calling `Password` again with the same handle and a `warning` asks again in the same dialog. Prompts wait while the screen is locked, and handles are separate per caller. A caller that leaves the bus takes its prompts with it, both the one on screen and those still waiting.
 
 ## Pinentry
 

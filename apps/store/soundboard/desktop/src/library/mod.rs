@@ -182,12 +182,15 @@ impl Store {
     pub fn update(&mut self, sound: Sound) -> Result<(), String> {
         let current = self.library.sound_mut(sound.id).ok_or_else(sound_gone)?;
         let frames = current.frames;
+        let before = current.look.clone();
         *current = Sound {
             file: current.file.clone(),
             ..sound
         };
         current.fit(frames);
-        self.save()
+        self.save()?;
+        self.forget_picture(&before);
+        Ok(())
     }
 
     pub fn remove(&mut self, id: SoundId) -> Result<(), String> {
@@ -218,8 +221,19 @@ impl Store {
         let file = format!("{}-picture.{extension}", new_id());
         fs::copy(picture, self.file_path(&file)).map_err(failed)?;
         let sound = self.library.sound_mut(id).ok_or_else(sound_gone)?;
-        sound.look = Look::Picture(file);
-        self.save()
+        let before = std::mem::replace(&mut sound.look, Look::Picture(file));
+        self.save()?;
+        self.forget_picture(&before);
+        Ok(())
+    }
+
+    /// Deletes the file of a picture that no sound shows any more.
+    fn forget_picture(&self, look: &Look) {
+        if let Look::Picture(file) = look
+            && !self.library.sounds().any(|sound| sound.look == *look)
+        {
+            let _ = fs::remove_file(self.file_path(file));
+        }
     }
 
     fn forget_files(&mut self, sound: &Sound) {

@@ -5,14 +5,15 @@ use std::path::{Path, PathBuf};
 use hayro::hayro_interpret::InterpreterSettings;
 use hayro::hayro_syntax::Pdf;
 use hayro::{PixmapSettings, RenderCache, RenderSettings, render};
+use image::metadata::Orientation;
 use image::{DynamicImage, RgbaImage};
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, dictionary};
 
 use crate::engine::Progress;
 use crate::engine::error::{Failure, Result};
 use crate::engine::formats::{self, Family};
-use crate::engine::image::decode;
 use crate::engine::image::encode::{self, Settings};
+use crate::engine::image::{colour, decode, edit, jpeg};
 use crate::engine::job::{Job, PageSize};
 use crate::l10n::L10N;
 use luft_i18n::t;
@@ -270,7 +271,40 @@ pub fn split(job: &Job, progress: &Progress) -> Result<()> {
     Ok(())
 }
 
-fn image_stream(path: &Path, job: &Job) -> Result<(Stream, u32, u32)> {
+struct Picture {
+    stream: Stream,
+    width: u32,
+    height: u32,
+    orientation: Orientation,
+}
+
+impl Picture {
+    fn displayed(&self) -> (u32, u32) {
+        match self.orientation {
+            Orientation::Rotate90
+            | Orientation::Rotate270
+            | Orientation::Rotate90FlipH
+            | Orientation::Rotate270FlipH => (self.height, self.width),
+            _ => (self.width, self.height),
+        }
+    }
+
+    fn placed(&self, (x, y, width, height): (f32, f32, f32, f32)) -> [f32; 6] {
+        let (right, top) = (x + width, y + height);
+        match self.orientation {
+            Orientation::NoTransforms => [width, 0.0, 0.0, height, x, y],
+            Orientation::Rotate90 => [0.0, -height, width, 0.0, x, top],
+            Orientation::Rotate180 => [-width, 0.0, 0.0, -height, right, top],
+            Orientation::Rotate270 => [0.0, height, -width, 0.0, right, y],
+            Orientation::FlipHorizontal => [-width, 0.0, 0.0, height, right, y],
+            Orientation::FlipVertical => [width, 0.0, 0.0, -height, x, top],
+            Orientation::Rotate90FlipH => [0.0, -height, -width, 0.0, right, top],
+            Orientation::Rotate270FlipH => [0.0, height, width, 0.0, x, y],
+        }
+    }
+}
+
+fn picture(path: &Path, job: &Job) -> Result<Picture> {
     let source = formats::detect(path).ok_or_else(|| Failure::unsupported("", "PDF"))?;
     let unedited =
         !job.edits.changes_pixels() && job.options.width.is_none() && job.options.height.is_none();
@@ -279,12 +313,26 @@ fn image_stream(path: &Path, job: &Job) -> Result<(Stream, u32, u32)> {
         let (width, height) = decode::dimensions(path).ok_or_else(|| Failure::damaged("jpeg"))?;
         let dictionary = dictionary! {
             "Type" => "XObject", "Subtype" => "Image", "Width" => width as i64, "Height" => height as i64,
-            "ColorSpace" => jpeg_color_space(&bytes), "BitsPerComponent" => 8, "Filter" => "DCTDecode",
+            "ColorSpace" => color_space(jpeg::components(&bytes)), "BitsPerComponent" => 8, "Filter" => "DCTDecode",
         };
-        return Ok((Stream::new(dictionary, bytes), width, height));
+        let orientation = jpeg::exif(&bytes)
+            .and_then(Orientation::from_exif_chunk)
+            .unwrap_or(Orientation::NoTransforms);
+        let bytes = if job.options.keep_metadata {
+            bytes
+        } else {
+            jpeg::without_metadata(&bytes)
+        };
+        return Ok(Picture {
+            stream: Stream::new(dictionary, bytes),
+            width,
+            height,
+            orientation,
+        });
     }
     let decoded = decode::decode(path, source)?;
-    let image = crate::engine::image::edit::apply(decoded.image, &job.edits, &job.options)?;
+    let image = colour::to_srgb(decoded.image, decoded.metadata.icc.as_deref());
+    let image = edit::apply(image, &job.edits, &job.options)?;
     let rgb = image.to_rgb8();
     let (width, height) = rgb.dimensions();
     let dictionary = dictionary! {
@@ -293,25 +341,20 @@ fn image_stream(path: &Path, job: &Job) -> Result<(Stream, u32, u32)> {
     };
     let mut stream = Stream::new(dictionary, rgb.into_raw());
     stream.compress().map_err(Failure::damaged)?;
-    Ok((stream, width, height))
+    Ok(Picture {
+        stream,
+        width,
+        height,
+        orientation: Orientation::NoTransforms,
+    })
 }
 
-fn jpeg_color_space(bytes: &[u8]) -> &'static str {
-    const START_OF_FRAME: [u8; 2] = [0xC0, 0xC2];
-    let mut at = 2;
-    while at + 9 < bytes.len() && bytes[at] == 0xFF {
-        let marker = bytes[at + 1];
-        let length = usize::from(u16::from_be_bytes([bytes[at + 2], bytes[at + 3]]));
-        if START_OF_FRAME.contains(&marker) {
-            return match bytes[at + 9] {
-                1 => "DeviceGray",
-                4 => "DeviceCMYK",
-                _ => "DeviceRGB",
-            };
-        }
-        at += 2 + length;
+fn color_space(components: Option<u8>) -> &'static str {
+    match components {
+        Some(1) => "DeviceGray",
+        Some(4) => "DeviceCMYK",
+        _ => "DeviceRGB",
     }
-    "DeviceRGB"
 }
 
 fn page_box(job: &Job, width: u32, height: u32) -> ((f32, f32), (f32, f32, f32, f32)) {
@@ -345,10 +388,12 @@ fn image_document(paths: &[PathBuf], job: &Job, first_id: u32) -> Result<Documen
     let tree = document.new_object_id();
     let mut kids = Vec::with_capacity(paths.len());
     for path in paths {
-        let (stream, width, height) = image_stream(path, job)?;
-        let image = document.add_object(stream);
-        let (page, (x, y, drawn_width, drawn_height)) = page_box(job, width, height);
-        let content = format!("q {drawn_width} 0 0 {drawn_height} {x} {y} cm /Image Do Q");
+        let picture = picture(path, job)?;
+        let (width, height) = picture.displayed();
+        let (page, area) = page_box(job, width, height);
+        let [a, b, c, d, e, f] = picture.placed(area);
+        let content = format!("q {a} {b} {c} {d} {e} {f} cm /Image Do Q");
+        let image = document.add_object(picture.stream);
         let content = document.add_object(Stream::new(Dictionary::new(), content.into_bytes()));
         let resources = dictionary! { "XObject" => dictionary! { "Image" => image } };
         let id = document.add_object(dictionary! {

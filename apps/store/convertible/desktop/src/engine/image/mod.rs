@@ -4,6 +4,7 @@ pub mod edit;
 pub mod encode;
 mod fit;
 pub mod gif;
+pub mod jpeg;
 pub mod marks;
 pub mod proxy;
 

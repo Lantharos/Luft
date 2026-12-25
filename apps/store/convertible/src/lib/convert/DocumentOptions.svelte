@@ -43,4 +43,5 @@
 	<Field label={t('option-page-size')}>
 		<Segmented label={t('option-page-size')} options={sizes} value={options.pageSize} onchange={(value) => (options.pageSize = value)} />
 	</Field>
+	<Toggle label={t('option-keep-metadata')} description={t('option-keep-metadata-note')} checked={options.keepMetadata} onchange={(value) => (options.keepMetadata = value)} />
 {/if}

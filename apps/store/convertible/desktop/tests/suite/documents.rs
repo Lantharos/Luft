@@ -154,6 +154,66 @@ fn letters_the_page_font_lacks_are_refused_rather_than_shown_as_boxes() {
     assert_eq!(crate::common::only_entries(folder.path()), ["japanese.md"]);
 }
 
+fn rendered(path: &std::path::Path) -> image::RgbaImage {
+    convertible_lib::engine::document::pdf::render_page(path, 0, 72)
+        .unwrap()
+        .to_rgba8()
+}
+
+fn quadrants(folder: &std::path::Path, orientation: u8) -> std::path::PathBuf {
+    let pixels = image::RgbImage::from_fn(64, 32, |x, y| {
+        image::Rgb(match (x < 32, y < 16) {
+            (true, true) => [230, 20, 20],
+            (false, true) => [20, 230, 20],
+            (true, false) => [20, 20, 230],
+            (false, false) => [230, 230, 20],
+        })
+    });
+    let mut exif = b"MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0".to_vec();
+    exif.extend([orientation, 0, 0, 0, 0, 0, 0]);
+    exif.extend(b"46.05N 14.5E");
+    let mut bytes = Vec::new();
+    let mut encoder = jpeg_encoder::Encoder::new(&mut bytes, 95);
+    encoder.add_exif_metadata(&exif).unwrap();
+    encoder
+        .encode(pixels.as_raw(), 64, 32, jpeg_encoder::ColorType::Rgb)
+        .unwrap();
+    let path = folder.join(format!("photo-{orientation}.jpg"));
+    fs::write(&path, bytes).unwrap();
+    path
+}
+
+#[test]
+fn photos_stand_upright_in_a_pdf_and_lose_their_location_on_request() {
+    let folder = tempdir().unwrap();
+    for orientation in 1..=8 {
+        let photo = quadrants(folder.path(), orientation);
+        let format = convertible_lib::engine::formats::by_id("jpeg").unwrap();
+        let expected = convertible_lib::engine::image::decode::decode(&photo, format)
+            .unwrap()
+            .image
+            .to_rgba8();
+        let mut convert = job(&[&photo], folder.path(), "photo.pdf", "pdf");
+        convert.options.keep_metadata = false;
+        let pdf = run(&convert).unwrap();
+        let page = rendered(&pdf);
+        assert_eq!(page.width() > page.height(), orientation < 5);
+        for (across, down) in [(1, 1), (3, 1), (1, 3), (3, 3)] {
+            let shown = page.get_pixel(page.width() * across / 4, page.height() * down / 4);
+            let wanted =
+                expected.get_pixel(expected.width() * across / 4, expected.height() * down / 4);
+            for channel in 0..3 {
+                assert!(
+                    shown[channel].abs_diff(wanted[channel]) < 40,
+                    "orientation {orientation}: {shown:?} instead of {wanted:?}"
+                );
+            }
+        }
+        let bytes = fs::read(&pdf).unwrap();
+        assert!(!bytes.windows(12).any(|window| window == b"46.05N 14.5E"));
+    }
+}
+
 fn word_document(path: &std::path::Path) {
     let body = r#"<?xml version="1.0"?><w:document xmlns:w="w"><w:body>
 <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Plan &amp; budget</w:t></w:r></w:p>

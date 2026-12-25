@@ -1,104 +1,143 @@
-use anyhow::Result;
+use std::path::Path;
+
+use anyhow::{Context, Result};
 
 use super::esp::Esp;
+use super::options::{self, LoadOption};
+use crate::system::host::blocks;
 use crate::system::host::command::Tool;
 
 const SYSTEMD_BOOT: &str = "Linux Boot Manager";
+const PARTITIONS: &str = "/dev/disk/by-partuuid";
 
-struct Listing {
-    order: Vec<String>,
-    entries: Vec<(String, String)>,
+#[derive(Clone, Copy)]
+pub struct Entry {
+    pub label: &'static str,
+    pub loader: &'static str,
 }
 
-fn listing() -> Listing {
-    let output = Tool::new("efibootmgr").output().unwrap_or_default();
-    let order = output
-        .lines()
-        .find_map(|line| line.strip_prefix("BootOrder: "))
-        .map(|order| order.trim().split(',').map(str::to_owned).collect())
-        .unwrap_or_default();
-    let entries = output
-        .lines()
-        .filter_map(|line| {
-            let (number, rest) = line.strip_prefix("Boot")?.split_once(' ')?;
-            let number = number.trim_end_matches('*');
-            let label = rest
-                .trim_start_matches('*')
-                .trim_start()
-                .split('\t')
-                .next()?;
-            (number.len() == 4).then(|| (number.to_owned(), label.to_owned()))
-        })
-        .collect();
-    Listing { order, entries }
+pub fn partition_of(esp: &Esp) -> Result<String> {
+    blocks::partuuid(&esp.name).context("The EFI system partition has no GUID")
 }
 
-fn numbers(listing: &Listing, label: &str) -> Vec<String> {
-    listing
-        .entries
-        .iter()
-        .filter(|(_, shown)| shown == label)
-        .map(|(number, _)| number.clone())
-        .collect()
+impl Entry {
+    fn starts_with(self, option: &LoadOption, partition: &str) -> bool {
+        option.partition.as_deref() == Some(partition)
+            && option.path.eq_ignore_ascii_case(self.loader)
+    }
+
+    fn leads_nowhere(self, option: &LoadOption, partition: &str) -> bool {
+        option.label == self.label
+            && option.partition.as_deref().is_some_and(|on| {
+                if on == partition {
+                    !self.starts_with(option, partition)
+                } else {
+                    !Path::new(PARTITIONS).join(on).exists()
+                }
+            })
+    }
+
+    fn number(self, options: &[LoadOption], partition: &str) -> Option<u16> {
+        options
+            .iter()
+            .find(|option| option.label == self.label && self.starts_with(option, partition))
+            .map(|option| option.number)
+    }
+
+    /// Makes the firmware list this entry for `esp`, and forget those that
+    /// start a partition that's gone.
+    pub fn ensure(self, esp: &Esp) -> Result<()> {
+        let partition = partition_of(esp)?;
+        let (doomed, kept): (Vec<_>, Vec<_>) = options::all().into_iter().partition(|option| {
+            self.leads_nowhere(option, &partition)
+                || (option.label == SYSTEMD_BOOT
+                    && option.partition.as_deref() == Some(&*partition))
+        });
+        doomed.iter().try_for_each(delete)?;
+        if kept
+            .iter()
+            .any(|option| self.starts_with(option, &partition))
+        {
+            return Ok(());
+        }
+        Tool::new("efibootmgr")
+            .arg("--create")
+            .arg("--disk")
+            .arg(format!("/dev/{}", esp.disk))
+            .arg("--part")
+            .arg(esp.partition.to_string())
+            .args(["--label", self.label, "--loader", self.loader])
+            .status()
+    }
+
+    pub fn start_next(self, partition: &str) -> Result<()> {
+        self.number(&options::all(), partition)
+            .map_or(Ok(()), start_next)
+    }
 }
 
-pub fn delete(number: &str) -> Result<()> {
+pub fn delete(option: &LoadOption) -> Result<()> {
     Tool::new("efibootmgr")
-        .args(["--bootnum", number, "--delete-bootnum"])
+        .args(["--bootnum", &format!("{:04X}", option.number)])
+        .arg("--delete-bootnum")
         .status()
-}
-
-pub fn exists(label: &str) -> bool {
-    !numbers(&listing(), label).is_empty()
 }
 
 pub fn remove(label: &str) -> Result<()> {
-    numbers(&listing(), label)
+    options::all()
         .iter()
-        .try_for_each(|number| delete(number))
+        .filter(|option| option.label == label)
+        .try_for_each(delete)
 }
 
-pub fn ensure(esp: &Esp, label: &str, loader: &str) -> Result<()> {
-    remove(SYSTEMD_BOOT)?;
-    if exists(label) {
-        return Ok(());
-    }
+fn start_next(number: u16) -> Result<()> {
     Tool::new("efibootmgr")
-        .arg("--create")
-        .arg("--disk")
-        .arg(format!("/dev/{}", esp.disk))
-        .arg("--part")
-        .arg(esp.partition.to_string())
-        .args(["--label", label, "--loader", loader])
+        .args(["--bootnext", &format!("{number:04X}")])
         .status()
 }
 
-pub fn start_next(label: &str) -> Result<()> {
-    match numbers(&listing(), label).first() {
-        Some(number) => Tool::new("efibootmgr")
-            .args(["--bootnext", number])
-            .status(),
-        None => Ok(()),
-    }
+pub fn start_label_next(label: &str) -> Result<()> {
+    let number = options::all()
+        .iter()
+        .find(|option| option.label == label)
+        .map(|option| option.number)
+        .context("The firmware lost the start entry")?;
+    start_next(number)
 }
 
-pub fn put_first(labels: &[&str]) -> Result<()> {
-    let listing = listing();
-    let first: Vec<String> = labels
+/// The partition the first of `entries` in the firmware's order starts from.
+pub fn first_partition(entries: &[Entry]) -> Option<String> {
+    let mut options = options::all();
+    let place = options::order()
         .iter()
-        .flat_map(|label| numbers(&listing, label))
+        .filter_map(|number| options.iter().position(|option| option.number == *number))
+        .find(|place| {
+            let option = &options[*place];
+            option.partition.as_deref().is_some_and(|partition| {
+                entries.iter().any(|entry| {
+                    option.label == entry.label && entry.starts_with(option, partition)
+                })
+            })
+        })?;
+    options.swap_remove(place).partition
+}
+
+pub fn put_first(entries: &[Entry], partition: &str) -> Result<()> {
+    let options = options::all();
+    let mut order: Vec<u16> = entries
+        .iter()
+        .filter_map(|entry| entry.number(&options, partition))
         .collect();
-    let mut order = first.clone();
-    order.extend(
-        listing
-            .order
-            .iter()
-            .filter(|number| !first.contains(number))
-            .cloned(),
-    );
-    if order == listing.order {
+    let before = options::order();
+    for number in &before {
+        if !order.contains(number) {
+            order.push(*number);
+        }
+    }
+    if order == before {
         return Ok(());
     }
+    let order: Vec<String> = order.iter().map(|number| format!("{number:04X}")).collect();
     Tool::new("efibootmgr")
         .args(["--bootorder", &order.join(",")])
         .status()

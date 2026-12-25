@@ -2,9 +2,10 @@ use std::path::Path;
 
 use anyhow::Result;
 
+use super::entry::{self, Entry};
 use super::esp::{self, Esp};
 use super::files::{self, SECOND_STAGE, SHIM};
-use super::{entry, fallback, partition};
+use super::{fallback, partition};
 use crate::disk::unlock::seal;
 use crate::keys::{self, mok};
 use crate::system::firmware::efi::{self, SecureBoot};
@@ -18,9 +19,14 @@ const ORGANIZATION_CERTIFICATE: &str = "organization.cer";
 const NEXT_CERTIFICATE: &str = "luft-next.cer";
 const SYSTEMD_BOOT: &str = "EFI/systemd";
 const BOOTCTL_FOLDERS: [&str; 3] = ["loader/keys", "loader/entries", "EFI/Linux"];
-const LOADER: &str = "\\EFI\\luft\\shimx64.efi";
-const LABEL: &str = "Luft";
-const FALLBACK_LABEL: &str = "Luft without its key";
+const LUFT: Entry = Entry {
+    label: "Luft",
+    loader: "\\EFI\\luft\\shimx64.efi",
+};
+const WITHOUT_KEY: Entry = Entry {
+    label: "Luft without its key",
+    loader: fallback::LOADER,
+};
 
 fn remove_systemd_boot(esp: &Esp) {
     let _ = std::fs::remove_dir_all(esp.file(SYSTEMD_BOOT));
@@ -38,13 +44,13 @@ fn place_fallback(esp: &Esp) -> Result<bool> {
     if needs_fallback() {
         let changed = fallback::place(esp, &boot)?;
         if efi::booted_with_uefi() {
-            entry::ensure(esp, FALLBACK_LABEL, fallback::LOADER)?;
+            WITHOUT_KEY.ensure(esp)?;
         }
         Ok(changed)
     } else {
         fallback::remove(esp, &boot);
         if efi::booted_with_uefi() {
-            entry::remove(FALLBACK_LABEL)?;
+            entry::remove(WITHOUT_KEY.label)?;
         }
         Ok(false)
     }
@@ -76,8 +82,8 @@ pub fn place(esp: &Esp) -> Result<bool> {
     remove_systemd_boot(esp);
     changed |= place_fallback(esp)?;
     if efi::booted_with_uefi() {
-        entry::ensure(esp, LABEL, LOADER)?;
-        arrange()?;
+        LUFT.ensure(esp)?;
+        arrange_on(&entry::partition_of(esp)?)?;
     }
     Ok(changed)
 }
@@ -88,20 +94,26 @@ fn waiting_for_key() -> Option<mok::Enrollment> {
         .then_some(enrollment)
 }
 
-fn entries_in_order() -> [&'static str; 2] {
+fn entries_in_order() -> [Entry; 2] {
     match waiting_for_key() {
-        Some(mok::Enrollment::None) => [FALLBACK_LABEL, LABEL],
-        _ => [LABEL, FALLBACK_LABEL],
+        Some(mok::Enrollment::None) => [WITHOUT_KEY, LUFT],
+        _ => [LUFT, WITHOUT_KEY],
     }
 }
 
-pub fn arrange() -> Result<()> {
-    if !efi::booted_with_uefi() {
-        return Ok(());
-    }
-    entry::put_first(&entries_in_order())?;
+fn arrange_on(partition: &str) -> Result<()> {
+    entry::put_first(&entries_in_order(), partition)?;
     if waiting_for_key() == Some(mok::Enrollment::Pending) {
-        entry::start_next(FALLBACK_LABEL)?;
+        WITHOUT_KEY.start_next(partition)?;
+    }
+    Ok(())
+}
+
+pub fn arrange() -> Result<()> {
+    if efi::booted_with_uefi()
+        && let Some(partition) = entry::first_partition(&entries_in_order())
+    {
+        arrange_on(&partition)?;
     }
     Ok(())
 }
@@ -113,7 +125,7 @@ pub fn install(esp: Option<&Path>) -> Result<()> {
     };
     place(&esp)?;
     if efi::booted_with_uefi() {
-        entry::start_next(entries_in_order()[0])?;
+        entries_in_order()[0].start_next(&entry::partition_of(&esp)?)?;
         arrange()?;
     }
     Ok(())

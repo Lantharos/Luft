@@ -149,12 +149,11 @@ pub async fn json<T: DeserializeOwned>(response: Response<hyper::body::Incoming>
 }
 
 /// Reads an answer to its end, which frees its connection for the next request.
-pub async fn finish(response: Response<hyper::body::Incoming>) -> io::Result<()> {
-    Limited::new(response.into_body(), ANSWER_LIMIT)
+/// A connection that breaks here isn't ready again.
+pub async fn finish(response: Response<hyper::body::Incoming>) {
+    let _ = Limited::new(response.into_body(), ANSWER_LIMIT)
         .collect()
-        .await
-        .map(drop)
-        .map_err(io::Error::other)
+        .await;
 }
 
 pub fn failed(status: StatusCode) -> io::Error {

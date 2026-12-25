@@ -284,7 +284,10 @@ async fn upload(
         .send(Method::POST, &route, body, Some(file.dto.size))
         .await?;
     match response.status() {
-        StatusCode::OK => client::finish(response).await,
+        StatusCode::OK => {
+            client::finish(response).await;
+            Ok(())
+        }
         status => Err(client::failed(status)),
     }
 }

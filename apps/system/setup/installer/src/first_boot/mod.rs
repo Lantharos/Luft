@@ -6,7 +6,8 @@ use std::path::Path;
 use anyhow::Result;
 use luft_disks::systems;
 
-use crate::install::configure::{keyring, setup_account};
+use crate::install::configure::deployment::Deployment;
+use crate::install::configure::{handoff, keyring, setup_account};
 use crate::phase::{self, Phase};
 use crate::system::{greetd, wait};
 
@@ -30,7 +31,7 @@ pub fn expire(state_dir: &Path) -> Result<()> {
     };
     let initial_session = Path::new("/var").join(greetd::INITIAL_SESSION);
     if greetd::signs_in(&initial_session).as_deref() == Some(setup_account::NAME) {
-        greetd::sign_in_at_start(&initial_session, &user)?;
+        handoff::sign_in(&Deployment::running(), &user)?;
     }
     window::count_boot(state_dir)?;
     if window::is_open(state_dir) {

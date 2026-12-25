@@ -74,6 +74,8 @@ pub struct SystemPackages {
     pub requested: Vec<String>,
     pub packages: Vec<Package>,
     pub services: Vec<String>,
+    /// Those of `services` someone turned off.
+    pub services_off: Vec<String>,
     /// Requested packages the running system's build couldn't have, with why.
     pub left_out: BTreeMap<String, String>,
     pub pending: bool,
@@ -185,6 +187,14 @@ pub async fn install(names: &[String], task: Task<'_>) -> Result<(), String> {
 pub async fn install_file(path: &str, task: Task<'_>) -> Result<(), String> {
     let file = File::open(path).map_err(|error| error.to_string())?;
     rebuild("InstallFile", &(Fd::from(&file),), task).await
+}
+
+/// Has a service of the system packages start by itself, or never.
+pub async fn set_service(unit: &str, on: bool) -> Result<(), String> {
+    PACKAGES
+        .change::<_, ()>("SetService", &(unit, on))
+        .await
+        .map_err(|error| dbus::explain(&error))
 }
 
 /// Brings the system packages up to their newest versions now, rather than at the next check

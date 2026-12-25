@@ -1,10 +1,11 @@
 mod third_party;
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use serde_json::json;
 
 use crate::activation::linked;
@@ -223,6 +224,40 @@ impl Afterwards {
     }
 }
 
+/// Forgets what was chosen for the services of packages that are gone, so they start again when
+/// the packages come back.
+fn forget_services(before: Option<Build>, removed: &[String]) -> Result<()> {
+    let off = state::services_off()?;
+    let gone: BTreeSet<String> = before
+        .into_iter()
+        .flat_map(|build| build.packages)
+        .filter(|package| removed.contains(&package.name))
+        .flat_map(|package| package.units)
+        .collect();
+    if off.is_disjoint(&gone) {
+        return Ok(());
+    }
+    state::save_services_off(&(&off - &gone))
+}
+
+/// Has a service of the system packages start by itself, now and at every start, or never.
+pub fn set_service(unit: &str, on: bool) -> Result<()> {
+    let _lock = Lock::take()?;
+    if !merged().is_some_and(|build| build.enabled.iter().any(|service| service == unit)) {
+        bail!("{unit} isn't a service of a system package.");
+    }
+    let mut off = state::services_off()?;
+    let changed = if on {
+        off.remove(unit)
+    } else {
+        off.insert(unit.to_owned())
+    };
+    if changed {
+        state::save_services_off(&off)?;
+    }
+    request::send(Request::Service(unit.to_owned()))
+}
+
 /// Adds and removes system packages with the sources in `sources`, and makes the running
 /// system use the new set. With `escalate`, a change that isn't plain asks for an
 /// administrator before anything is merged.
@@ -234,9 +269,10 @@ fn change_locked(
     escalate: Option<Escalate>,
     report: &Report,
 ) -> Result<Requested> {
+    let before = merged();
     let asked = Asked {
         gate: escalate.map(|escalate| Gate {
-            current: merged(),
+            current: before.clone(),
             escalate,
         }),
         needed: add.to_vec(),
@@ -249,6 +285,7 @@ fn change_locked(
     match changed {
         Ok(next) => {
             sources::discard(remove)?;
+            forget_services(before, remove)?;
             Ok(next)
         }
         Err(error) => {
@@ -388,6 +425,7 @@ pub fn list() -> Result<String> {
         "requested": requested,
         "packages": packages,
         "services": merged.as_ref().map(|build| &build.enabled[..]).unwrap_or_default(),
+        "servicesOff": state::services_off()?,
         "leftOut": merged.as_ref().map(|build| build.left_out.clone()).unwrap_or_default(),
         "pending": merged.map(|build| build.requested).unwrap_or_default() != requested,
         "repositories": repositories::list(),

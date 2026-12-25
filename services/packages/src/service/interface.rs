@@ -299,6 +299,17 @@ impl Packages {
         .await
     }
 
+    async fn set_service(
+        &self,
+        unit: String,
+        on: bool,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> Result<(), Error> {
+        Self::authorize(connection, &header, CHANGE).await?;
+        self.blocking(move || changes::set_service(&unit, on)).await
+    }
+
     async fn provider(&self, capability: String) -> Result<String, Error> {
         if capability.is_empty()
             || capability.len() > LONGEST_CAPABILITY

@@ -50,6 +50,11 @@ app-commands = Commands
 app-commands-description = Run them in Terminal
 app-services = Services
 app-services-description = Start with the computer
+app-services-none = None start with the computer
+# Verb: opens the dialog to change it
+app-services-change = Change…
+# $name is the package's name
+app-services-title = What { $name } starts with the computer
 app-developer = Developer
 app-license = License
 app-license-proprietary = Proprietary

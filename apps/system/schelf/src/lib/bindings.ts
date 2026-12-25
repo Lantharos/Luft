@@ -203,6 +203,10 @@ export const commands = {
 		switch: Switch,
 		on: boolean,
 	}, options?: CallOptions) => invoke<boolean>("library_set_sandbox_switch", params, options),
+	librarySetService: (params: {
+		unit: string,
+		on: boolean,
+	}, options?: CallOptions) => invoke<null>("library_set_service", params, options),
 	libraryTakeDrive: (params: {
 		app: string,
 		uuid: string,
@@ -624,7 +628,7 @@ export type InstalledApp = {
 	package: string | null,
 	path: string | null,
 	commands: string[],
-	services: string[],
+	services: PackageService[],
 	/**  The schelf.store app it was installed as. */
 	listing: string | null,
 };
@@ -816,6 +820,12 @@ export type OrganizationPolicy = {
 };
 
 export type Origin = "schelf" | "flathub" | "fedora";
+
+/**  A service of a system package that starts by itself, unless someone turned it off. */
+export type PackageService = {
+	unit: string,
+	on: boolean,
+};
 
 export type PackageSummary = {
 	package: string,

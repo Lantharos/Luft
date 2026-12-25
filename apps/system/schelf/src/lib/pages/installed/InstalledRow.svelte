@@ -19,7 +19,8 @@
 	const update = $derived(library.update(app.key));
 	const detail = $derived.by(() => {
 		if (operation?.state === 'failed') return operation.error;
-		const services = app.services.length ? t('installed-runs', { services: app.services.join(', ') }) : null;
+		const running = app.services.filter((service) => service.on).map((service) => service.unit);
+		const services = running.length ? t('installed-runs', { services: running.join(', ') }) : null;
 		const parts = [sourceName(app), app.version, app.size ? bytes(app.size) : null, services];
 		return parts.filter(Boolean).join(' · ');
 	});

@@ -6,7 +6,7 @@ mod units;
 
 use std::process::Command;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 
 use crate::command::run;
 use crate::state::footprint::Footprint;
@@ -31,6 +31,10 @@ pub fn serve() -> Result<()> {
     request::answer(|request| match request {
         Request::BringIn => bring_in(&booted()?),
         Request::TakeAway => take_away(merged().as_ref()),
+        Request::Service(unit) => match merged() {
+            Some(build) if build.enabled.contains(&unit) => units::follow_choice(&unit),
+            _ => bail!("{unit} isn't a service of a system package."),
+        },
     })
 }
 

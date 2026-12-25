@@ -8,6 +8,7 @@ use luft_app::apps::{App, custom_icon};
 use luft_app::{Commands, Empty};
 use luft_i18n::t;
 use luft_software::apps::flatpak::{self, Installation, Permissions};
+use luft_software::system::system_packages;
 use sabine::SabineWindow;
 use schelf_core::library::{self, InstalledApp, Source};
 use serde::Deserialize;
@@ -61,11 +62,22 @@ fn permissions(
     flatpak::permissions(installation, &reference)
 }
 
+#[derive(Deserialize, Type)]
+struct ServiceChoice {
+    unit: String,
+    on: bool,
+}
+
+async fn set_service(ServiceChoice { unit, on }: ServiceChoice) -> Result<(), String> {
+    system_packages::set_service(&unit, on).await
+}
+
 pub fn register(window: SabineWindow) -> SabineWindow {
     window
         .command("library_installed", |Empty {}| Ok(installed()))
         .command_async("library_open", opening::open)
         .command("library_permissions", permissions)
+        .command_async("library_set_service", set_service)
         .command_async("library_sandbox", sandbox::sandbox)
         .command_async("library_set_sandbox_switch", sandbox::set_switch)
         .command_async("library_full_access", sandbox::has_full_access)

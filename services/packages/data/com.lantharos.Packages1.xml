@@ -12,7 +12,7 @@
     than Fedora's own repositories, or the build gains or loses a unit, device rule, setuid,
     setgid or file capability program, PAM or NSS module, polkit rule or action, D-Bus system
     service, sudo setting, policy module, user, group or anything else that changes what the
-    system does as root. InstallFile needs com.lantharos.packages.change, AddRepository and
+    system does as root. SetService and InstallFile need com.lantharos.packages.change, AddRepository and
     RemoveRepository com.lantharos.packages.sources. Those that change the packages return once
     the running system uses the new set; Step tells how far they are. List, Provider and
     DescribeRepository need nothing. Only root can call Rebuild and RefreshMetadata; Update needs
@@ -31,7 +31,8 @@
     <!-- JSON: {"requested": [names], "packages": [{"name", "version", "arch", "summary",
          "requested", "units", "apps": [desktop entries], "commands": [names in /usr/bin],
          "origin": "fedora", "file" or {"repository": file}, "plain"}] merged now,
-         dependencies included, "services": [units turned on], "leftOut": {name: why} for
+         dependencies included, "services": [units that start by themselves],
+         "servicesOff": [those of them someone turned off], "leftOut": {name: why} for
          requested packages the merged build couldn't have, "pending": true when the merged
          set isn't the requested one yet, "repositories": [{"file", "sources": [{"id", "name",
          "url"}]}]}. -->
@@ -40,6 +41,12 @@
     </method>
     <method name="Install">
       <arg name="names" type="as" direction="in"/>
+    </method>
+    <!-- Has a unit "services" lists start by itself, now and at every start, or stops it and
+         keeps it from starting. It returns once the unit started or stopped. -->
+    <method name="SetService">
+      <arg name="unit" type="s" direction="in"/>
+      <arg name="on" type="b" direction="in"/>
     </method>
     <!-- Installs a package file, kept so every version builds it again. Its digests are
          checked, not a signature. -->

@@ -4,7 +4,7 @@ use std::process::Command;
 use anyhow::Result;
 
 use crate::command::{run, text};
-use crate::state::manifest::Build;
+use crate::state::{self, manifest::Build};
 
 const UNSTARTABLE: [&str; 3] = [
     "RefuseManualStart=yes",
@@ -65,7 +65,21 @@ fn start(verb: &[&str], units: impl IntoIterator<Item = String>) -> Result<()> {
 /// At startup the units are only merged once the boot's targets are queued, so their links
 /// don't pull them in by themselves.
 pub fn queue_enabled(build: &Build) -> Result<()> {
-    start(&["start", "--no-block"], build.enabled.iter().cloned())
+    start(&["start", "--no-block"], wanted(build)?)
+}
+
+/// The services that start by themselves, without those someone turned off.
+fn wanted(build: &Build) -> Result<BTreeSet<String>> {
+    Ok(&enabled(Some(build)) - &state::services_off()?)
+}
+
+pub fn follow_choice(unit: &str) -> Result<()> {
+    let verb = if state::services_off()?.contains(unit) {
+        "stop"
+    } else {
+        "start"
+    };
+    run(Command::new("systemctl").args([verb, unit])).map(drop)
 }
 
 fn enabled(build: Option<&Build>) -> BTreeSet<String> {
@@ -99,7 +113,7 @@ pub fn start_arriving(old: Option<&Build>, new: &Build) -> Result<()> {
         &["try-restart"],
         changed.flat_map(|package| package.units.iter().cloned()),
     )?;
-    start(&["start"], &enabled(Some(new)) - &enabled(old))
+    start(&["start"], &wanted(new)? - &enabled(old))
 }
 
 #[cfg(test)]

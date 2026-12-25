@@ -5,6 +5,7 @@ pub mod manifest;
 pub mod requested;
 pub mod sources;
 
+use std::collections::BTreeSet;
 use std::fs::{self, File, TryLockError};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
@@ -22,6 +23,7 @@ pub const STATE: &str = "/var/lib/luft/system-packages";
 const MANIFEST: &str = "build.json";
 const FOOTPRINT: &str = "footprint.json";
 const REQUESTED: &str = "packages";
+const SERVICES_OFF: &str = "services-off.json";
 const LOCK: &str = "lock";
 
 pub fn replace(path: &Path, contents: &[u8]) -> Result<()> {
@@ -134,4 +136,18 @@ pub fn requested() -> Result<Requested> {
 
 pub fn save_requested(requested: &Requested) -> Result<()> {
     requested::save(&state(REQUESTED), requested)
+}
+
+/// The services of system packages someone turned off, which nothing starts by itself.
+pub fn services_off() -> Result<BTreeSet<String>> {
+    let path = state(SERVICES_OFF);
+    match fs::read(&path) {
+        Ok(text) => Ok(serde_json::from_slice(&text)?),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(BTreeSet::new()),
+        Err(error) => Err(error).with_context(|| format!("Reading {}", path.display())),
+    }
+}
+
+pub fn save_services_off(units: &BTreeSet<String>) -> Result<()> {
+    replace(&state(SERVICES_OFF), &serde_json::to_vec(units)?)
 }

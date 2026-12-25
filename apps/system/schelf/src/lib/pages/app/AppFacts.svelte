@@ -5,6 +5,7 @@
 	import type { AppDetails } from '#lib/catalog/types.js';
 	import { sourceName } from '#lib/format.js';
 	import { openUrl } from '#lib/bridge/index.js';
+	import Services from './Services.svelte';
 
 	let { details, installed }: { details: AppDetails | null; installed: InstalledApp | null } = $props();
 
@@ -47,7 +48,7 @@
 		<Row title={t('app-commands')} description={t('app-commands-description')}><span class="max-w-[320px] truncate" data-selectable>{installed.commands.join(', ')}</span></Row>
 	{/if}
 	{#if installed?.services.length}
-		<Row title={t('app-services')} description={t('app-services-description')}><span class="max-w-[320px] truncate" data-selectable>{installed.services.join(', ')}</span></Row>
+		<Services app={installed} />
 	{/if}
 	{#if details?.developer}
 		<Row title={t('app-developer')} description={details.verified ?? undefined}><span class="text-right" data-selectable>{details.developer}</span></Row>

@@ -24,6 +24,10 @@
     <method name="Remove">
       <arg name="names" type="as" direction="in"/>
     </method>
+    <method name="SetService">
+      <arg name="unit" type="s" direction="in"/>
+      <arg name="on" type="b" direction="in"/>
+    </method>
     <method name="Provider">
       <arg name="capability" type="s" direction="in"/>
       <arg type="s" direction="out"/>

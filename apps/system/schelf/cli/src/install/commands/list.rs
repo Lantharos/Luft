@@ -23,8 +23,14 @@ fn extra(app: &InstalledApp) -> String {
     if !app.commands.is_empty() {
         parts.push(app.commands.join(" "));
     }
-    if !app.services.is_empty() {
-        parts.push(t!(L10N, "cli-list-runs", services = app.services.join(" ")));
+    let services: Vec<&str> = app
+        .services
+        .iter()
+        .filter(|service| service.on)
+        .map(|service| service.unit.as_str())
+        .collect();
+    if !services.is_empty() {
+        parts.push(t!(L10N, "cli-list-runs", services = services.join(" ")));
     }
     if app.source == Source::System && app.version.is_none() {
         parts.push(

@@ -13,6 +13,7 @@ gio = { workspace = true, features = ["v2_66"] }
 gio-unix.workspace = true
 glib-unix.workspace = true
 kestrel-protocols.workspace = true
+luft-dbus.workspace = true
 luft-i18n.workspace = true
 reis.workspace = true
 rustix = { workspace = true, features = ["fs", "net", "pipe"] }

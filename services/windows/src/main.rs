@@ -6,6 +6,7 @@ mod service;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    luft_dbus::panics::report();
     let result = match std::env::args().nth(1).as_deref() {
         None => service::run(),
         Some("boot") => boot::run(),

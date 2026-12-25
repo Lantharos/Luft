@@ -31,6 +31,7 @@ const DO_NOT_QUEUE: u32 = 4;
 const PRIMARY_OWNER: u32 = 1;
 
 fn main() -> anyhow::Result<()> {
+    luft_dbus::panics::report();
     let connection = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE)?;
     let _owner = portal::watch_owner(&connection);
     capture::prune_screenshots();

@@ -53,6 +53,7 @@ fn run(cli: Cli) -> Outcome {
 
 fn main() -> ExitCode {
     luft_dbus::panics::report();
+    unsafe { libc::signal(libc::SIGPIPE, libc::SIG_DFL) };
     let cli = Cli::parse();
     let json = cli.json;
     match run(cli) {

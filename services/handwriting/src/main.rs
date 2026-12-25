@@ -17,6 +17,7 @@ use bus::Models;
 use hub::{CATALOG, Hub, NAME, PATH};
 
 fn main() -> Result<()> {
+    luft_dbus::panics::report();
     #[cfg(feature = "measure")]
     if std::env::args().nth(1).as_deref() == Some("measure") {
         accuracy::accuracy();

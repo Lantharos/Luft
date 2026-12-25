@@ -53,6 +53,7 @@ fn measure(what: &str) -> Result<()> {
 }
 
 fn main() -> Result<()> {
+    luft_dbus::panics::report();
     #[cfg(feature = "measure")]
     if let [_, measuring, what] = std::env::args().collect::<Vec<_>>().as_slice()
         && measuring == "measure"

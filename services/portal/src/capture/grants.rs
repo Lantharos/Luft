@@ -1,11 +1,14 @@
-use gio::glib::{Variant, VariantTy};
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+use gio::glib::{self, Variant, VariantTy};
 use gio::prelude::*;
 
 const ROOF: &str = "com.lantharos.Roof";
 const PATH: &str = "/com/lantharos/Roof/Sharing";
 const INTERFACE: &str = "com.lantharos.Roof.Sharing";
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Screen,
     Control,
@@ -40,66 +43,75 @@ async fn call(
         .await?)
 }
 
-/// Keeps that an app may share again without asking, so Settings can show
-/// and take back the choice, and gives back what names it.
-pub async fn remember(
-    connection: &gio::DBusConnection,
-    app_id: &str,
-    kind: Kind,
-) -> anyhow::Result<String> {
-    let reply = call(
-        connection,
-        "Remember",
-        (app_id, kind.name()).to_variant(),
-        "(s)",
-    )
-    .await?;
-    Ok(reply
-        .get::<(String,)>()
-        .map(|(grant,)| grant)
-        .unwrap_or_default())
-}
-
-pub async fn remembers(
-    connection: &gio::DBusConnection,
-    grant: &str,
-    app_id: &str,
-    kind: Kind,
-) -> bool {
-    call(
-        connection,
-        "Remembers",
-        (grant, app_id, kind.name()).to_variant(),
-        "(b)",
-    )
-    .await
-    .is_ok_and(|reply| reply.get::<(bool,)>().is_some_and(|(kept,)| kept))
-}
-
-pub async fn forget(connection: &gio::DBusConnection, grant: &str) {
-    if let Err(error) = call(connection, "Forget", (grant,).to_variant(), "()").await {
-        eprintln!("luft-portal: a remembered choice wasn't forgotten: {error}");
-    }
-}
-
-/// Shows that an app shares now, until the use is dropped.
-pub struct Live {
+/// The choices that let apps share again without asking. Roof keeps the ones
+/// that last until the person takes them back, so Settings can show them. The
+/// ones that last until the app quits are only kept here: the desktop portal
+/// forgets what names them when the app leaves the bus.
+pub struct Grants {
     connection: gio::DBusConnection,
-    pub id: String,
+    until_quit: RefCell<HashMap<String, (String, Kind)>>,
 }
 
-impl Live {
-    pub async fn begin(
-        connection: &gio::DBusConnection,
-        app_id: &str,
-        kind: Kind,
-        grant: Option<&str>,
-    ) -> Option<Self> {
-        let arguments = (app_id, kind.name(), grant.unwrap_or_default()).to_variant();
-        match call(connection, "Begin", arguments, "(s)").await {
-            Ok(reply) => reply.get::<(String,)>().map(|(id,)| Self {
-                connection: connection.clone(),
+impl Grants {
+    pub fn new(connection: gio::DBusConnection) -> Self {
+        Self {
+            connection,
+            until_quit: RefCell::default(),
+        }
+    }
+
+    pub fn remember_until_quit(&self, app_id: &str, kind: Kind) -> String {
+        let grant = glib::uuid_string_random().to_string();
+        self.until_quit
+            .borrow_mut()
+            .insert(grant.clone(), (app_id.to_owned(), kind));
+        grant
+    }
+
+    pub async fn remember_until_revoked(&self, app_id: &str, kind: Kind) -> anyhow::Result<String> {
+        let arguments = (app_id, kind.name()).to_variant();
+        let reply = call(&self.connection, "Remember", arguments, "(s)").await?;
+        Ok(reply.try_get::<(String,)>()?.0)
+    }
+
+    pub fn remembers_until_quit(&self, grant: &str, app_id: &str, kind: Kind) -> bool {
+        self.until_quit
+            .borrow()
+            .get(grant)
+            .is_some_and(|(app, granted)| app == app_id && *granted == kind)
+    }
+
+    pub async fn remembers_until_revoked(&self, grant: &str, app_id: &str, kind: Kind) -> bool {
+        let arguments = (grant, app_id, kind.name()).to_variant();
+        call(&self.connection, "Remembers", arguments, "(b)")
+            .await
+            .is_ok_and(|reply| reply.get::<(bool,)>().is_some_and(|(kept,)| kept))
+    }
+
+    pub async fn forget(&self, grant: &str) {
+        if self.forget_until_quit(grant) {
+            return;
+        }
+        if let Err(error) = call(&self.connection, "Forget", (grant,).to_variant(), "()").await {
+            eprintln!("luft-portal: a remembered choice wasn't forgotten: {error}");
+        }
+    }
+
+    pub fn forget_until_quit(&self, grant: &str) -> bool {
+        self.until_quit.borrow_mut().remove(grant).is_some()
+    }
+
+    /// Shows that an app shares now, and which of the choices Roof keeps allows it.
+    pub async fn begin(&self, app_id: &str, kind: Kind, grant: Option<&str>) -> Option<Live> {
+        let kept = grant
+            .filter(|&grant| !self.until_quit.borrow().contains_key(grant))
+            .unwrap_or_default();
+        let arguments = (app_id, kind.name(), kept).to_variant();
+        match call(&self.connection, "Begin", arguments, "(s)").await {
+            Ok(reply) => reply.get::<(String,)>().map(|(id,)| Live {
+                connection: self.connection.clone(),
                 id,
+                grant: grant.map(str::to_owned),
             }),
             Err(error) => {
                 eprintln!("luft-portal: sharing by {app_id} isn't shown: {error}");
@@ -107,6 +119,13 @@ impl Live {
             }
         }
     }
+}
+
+/// Shows that an app shares now, until the use is dropped.
+pub struct Live {
+    connection: gio::DBusConnection,
+    pub id: String,
+    pub grant: Option<String>,
 }
 
 impl Drop for Live {

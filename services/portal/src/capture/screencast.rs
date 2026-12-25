@@ -3,9 +3,9 @@ use std::rc::Rc;
 use gio::glib::{self, Variant};
 use gio::prelude::*;
 
-use super::grants::Kind;
+use super::grants::{Grants, Kind};
 use super::kestrel::CursorMode;
-use super::picker::{DISPLAYS, Purpose, WINDOWS};
+use super::picker::{DISPLAYS, WINDOWS};
 use super::session::{self, Remembered, Sessions};
 use crate::portal::{CANCELLED, ENDED, Results, SUCCESS, option, register, respond, unknown};
 
@@ -36,13 +36,19 @@ type Handle = glib::variant::ObjectPath;
 
 pub struct ScreenCastPortal {
     connection: gio::DBusConnection,
+    grants: Rc<Grants>,
     sessions: Sessions,
 }
 
 impl ScreenCastPortal {
-    pub fn new(connection: gio::DBusConnection, sessions: Sessions) -> Rc<Self> {
+    pub fn new(
+        connection: gio::DBusConnection,
+        grants: Rc<Grants>,
+        sessions: Sessions,
+    ) -> Rc<Self> {
         Rc::new(Self {
             connection,
+            grants,
             sessions,
         })
     }
@@ -145,11 +151,11 @@ impl ScreenCastPortal {
         };
         let outcome = session::share(
             &self.connection,
+            &self.grants,
             &self.sessions,
             handle,
             session_handle,
             &wanted,
-            Purpose::Screencast,
             Kind::Screen,
         )
         .await;
@@ -169,7 +175,7 @@ impl ScreenCastPortal {
             }
         };
         let live = outcome
-            .begin(&self.connection, &wanted.app_id, Kind::Screen)
+            .begin(&self.grants, &wanted.app_id, Kind::Screen)
             .await;
         let mut sessions = self.sessions.borrow_mut();
         let Some(session) = sessions.get_mut(session_handle) else {

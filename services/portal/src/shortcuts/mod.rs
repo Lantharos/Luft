@@ -72,11 +72,19 @@ impl GlobalShortcutsPortal {
             sessions: RefCell::default(),
         });
         let heard = Rc::downgrade(&portal);
-        let bindings = Bindings::connect(move |event| {
-            if let Some(portal) = heard.upgrade() {
-                portal.trigger(event);
-            }
-        })?;
+        let reconnected = heard.clone();
+        let bindings = Bindings::connect(
+            move |event| {
+                if let Some(portal) = heard.upgrade() {
+                    portal.trigger(event);
+                }
+            },
+            move || {
+                if let Some(portal) = reconnected.upgrade() {
+                    portal.grab_again();
+                }
+            },
+        )?;
         portal.bindings.replace(Some(bindings));
         Ok(portal)
     }
@@ -346,13 +354,17 @@ impl GlobalShortcutsPortal {
 
     fn forget(&self, handle: &str) {
         self.sessions.borrow_mut().remove(handle);
-        let others: Vec<(String, String)> = self
+        self.grab_again();
+    }
+
+    fn grab_again(&self) {
+        let sessions: Vec<(String, String)> = self
             .sessions
             .borrow()
             .iter()
             .map(|(handle, session)| (handle.clone(), session.app_id.clone()))
             .collect();
-        for (handle, app_id) in others {
+        for (handle, app_id) in sessions {
             self.grab(&handle, &self.store.app(&app_id));
         }
     }
@@ -374,12 +386,14 @@ impl GlobalShortcutsPortal {
                     .map(|held| (handle.clone(), held.id.clone()))
             })
             .collect();
+        let options: Results = heard
+            .token
+            .map(|token| ("activation_token".to_owned(), token.to_variant()))
+            .into_iter()
+            .collect();
         for (handle, id) in fired {
             let time = u64::from(heard.time);
-            self.emit(
-                signal,
-                (as_path(&handle), id, time, Results::new()).to_variant(),
-            );
+            self.emit(signal, (as_path(&handle), id, time, &options).to_variant());
         }
     }
 

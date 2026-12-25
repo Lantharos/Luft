@@ -6,6 +6,5 @@ mod screenshot;
 pub mod session;
 
 pub use kestrel::RemoteInput;
-pub use picker::Purpose;
 pub use screencast::ScreenCastPortal;
 pub use screenshot::ScreenshotPortal;

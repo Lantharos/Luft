@@ -160,10 +160,16 @@ impl Drop for RemoteInput {
     }
 }
 
-pub async fn screenshot(source: Option<&Source>, path: &Path) -> anyhow::Result<Vec<Placed>> {
+pub async fn screenshot(
+    source: Option<&Source>,
+    path: &Path,
+    quick: bool,
+) -> anyhow::Result<Vec<Placed>> {
     let command: Vec<OsString> = std::iter::once(program())
         .chain(source.map(target).unwrap_or_default())
-        .chain(["screenshot".into(), path.as_os_str().to_owned()])
+        .chain(["screenshot".into()])
+        .chain(quick.then(|| "--quick".into()))
+        .chain([path.as_os_str().to_owned()])
         .collect();
     let process = spawn(
         &gio::SubprocessLauncher::new(gio::SubprocessFlags::STDOUT_PIPE),

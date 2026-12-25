@@ -29,6 +29,7 @@ Every call into an extension's code is guarded. One that throws while it turns o
 Screen effects can hang the GPU, so they get more:
 
 - An effect whose shader doesn't compile never goes on screen. Roof compiles it on a real pipeline first, calls the extension's `onProblem` and names the effect in a notification.
+- A wallpaper layer whose shader makes frames very slow is turned off too, and a notification names the extension.
 - While effects are on, Roof times the GPU right after a paint, every two seconds. Three frames in a row of 250 ms or more, or one of 1.5 seconds, turn off the most expensive effect.
 - <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Esc</kbd> is Roof's own shortcut, so it works whatever an extension does. It detaches every effect without running extension code, and the choice lasts across restarts, so an unreadable filter doesn't come back at the next sign-in.
 - Roof notes that effects are about to go on and removes the note once the GPU finished a frame with them. A note left at the next start means the computer or the desktop went down first, which a crash count wouldn't see after the computer restarted, so Roof starts with effects off and says so.

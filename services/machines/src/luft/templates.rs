@@ -6,12 +6,12 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use anyhow::{Result, bail};
-use luft_machines::types::{Command, Graphics, Kind, Limits, Memory as Limit, Origin};
+use luft_machines::types::{Graphics, Kind, Limits, Memory as Limit, Origin};
 
 use super::install::{self, Base};
+use super::sign_in;
 use crate::config::{Config, now};
 use crate::files;
-use crate::guest;
 use crate::hub::Hub;
 use crate::qemu;
 use crate::qemu::args::{Launch, Memory, vars_file};
@@ -74,23 +74,6 @@ pub fn fitting(hub: &Hub, key: &str, setup: &Setup) -> Option<Setup> {
     (same == fitting).then_some(fitting)
 }
 
-/// Waits until the person's session is signed in and has settled, so the
-/// template saves a desktop rather than a login screen. Images that don't
-/// sign in by themselves are saved at their login screen.
-async fn settle(run: &Run, user: &str) {
-    let wait = format!(
-        "for _ in $(seq 240); do [ \"$(loginctl show-user {user} -p State --value 2>/dev/null)\" = active ] && exec sleep 5; sleep 0.25; done; exit 1"
-    );
-    let _ = guest::quietly(
-        run,
-        Command {
-            argv: vec!["sh".to_owned(), "-c".to_owned(), wait],
-            ..Command::default()
-        },
-    )
-    .await;
-}
-
 async fn capture(
     hub: &Hub,
     base: &Base,
@@ -131,7 +114,13 @@ async fn capture(
         {
             return Ok(false);
         }
-        settle(&run, &base.account.user).await;
+        let signed_in = sign_in::sign_in(&run, &base.account).await;
+        if !signed_in.unwrap_or_else(|error| {
+            eprintln!("signing in to {key}: {error:#}");
+            false
+        }) {
+            return Ok(false);
+        }
         run.stop().await?;
         run.save(&work.join("state"), Saving::AllButTemplate)
             .await?;
@@ -145,15 +134,17 @@ async fn capture(
 
 /// The template machines of this image and hardware start from, made now
 /// unless it exists. `None` when the image has no guest agent to say it
-/// started, so its machines start from cold.
+/// started or its desktop didn't come up, so its machines start from cold;
+/// an empty folder keeps that from being tried for every machine.
 pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<String>> {
     let cpus = hub.host.processors;
     let machine = &hub.host.machine;
     let key = format!("{}-{memory_mb}m-{cpus}c-{machine}", base.key);
     let building = hub.building(&format!("template-{key}"));
     let _held = building.lock().await;
-    if folder(hub, &key).join(DESCRIBED).exists() {
-        return Ok(Some(key));
+    let folder = folder(hub, &key);
+    if folder.exists() {
+        return Ok(folder.join(DESCRIBED).exists().then_some(key));
     }
     let work = hub.paths.templates().join(format!("{key}.partial"));
     files::remove(&work)?;
@@ -189,7 +180,7 @@ pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<Str
             return Ok(false);
         }
         setup.save(&work.join(DESCRIBED))?;
-        std::fs::rename(&work, folder(hub, &key))?;
+        std::fs::rename(&work, &folder)?;
         anyhow::Ok(true)
     }
     .await;
@@ -197,6 +188,7 @@ pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<Str
         Ok(true) => Ok(Some(key)),
         Ok(false) => {
             files::remove(&work)?;
+            std::fs::create_dir(&folder)?;
             Ok(None)
         }
         Err(error) => {

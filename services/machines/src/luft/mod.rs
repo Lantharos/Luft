@@ -3,6 +3,7 @@
 
 pub mod image;
 pub mod install;
+mod sign_in;
 pub mod templates;
 
 use std::sync::Arc;

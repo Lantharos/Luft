@@ -15,7 +15,7 @@ Terrarium and `luft machines` run virtual machines through one session service. 
 | --- | --- |
 | `Machines()`, `Machine(id)` | Every machine, or one: state, owner, what it's running, its limits and what it uses, snapshots and how far along preparing it is |
 | `Create(machine)`, `Change(id, change)`, `Delete(id)` | Make, change and delete machines; `Create` returns the new id |
-| `Start`, `Stop(id, force)`, `Restart`, `Pause`, `Resume`, `Sleep` | Run a machine; `Start` wakes one that sleeps |
+| `Start`, `Stop(id, force)`, `Restart`, `Pause`, `Resume`, `Sleep` | Run a machine; `Start` wakes one that sleeps, and stopping a sleeping one with `force` drops what it had running |
 | `Snapshot(id, name)`, `Restore(id, snapshot)`, `DeleteSnapshot`, `SnapshotPicture` | Keep a machine as it is, with what's running, and go back to it |
 | `Fork(id, name)` | Copy a machine, even while it runs |
 | `OpenDisplay(id)` | A peer D-Bus connection to the machine's `org.qemu.Display1` |
@@ -41,6 +41,8 @@ On a Luft host, Virgl and Venus negotiate a buffer layout so a Luft guest can pa
 
 Each machine's processes run in their own `luft-machine-<id>.scope`, started there through `systemd-run`, so all the memory a machine touches counts against it and a machine keeps running when the service quits or restarts. The service takes it up again from its QMP socket in `$XDG_RUNTIME_DIR/luft-machines`. The QMP connection closing is how the service learns a machine stopped; nothing is polled.
 
+When you sign out, restart or shut down, the user's systemd stops the service before it stops the scopes, and the service puts every running machine to sleep at the same time. Machines that can't sleep because they have accelerated graphics are shut down as their power button would. `luft-machines.service` gets 150 seconds for this and `user@.service` 180.
+
 ## Sharing the processors and memory
 
 Machines share the computer the way apps do instead of holding a fixed part of it. A Linux machine sees all of the computer's threads and a Windows machine one per physical core, as cores of one socket, and idle virtual processors halt in KVM and cost nothing. Windows spins on locks held by processors the computer isn't running at that moment, so with one per thread it slows down whenever the desktop is busy. Its scope has a CPU weight of 20 against an app's 100, so the desktop always wins when both want time. A processor limit sets the scope's `cpu.max`, and changing it applies to a running machine at once.
@@ -55,25 +57,27 @@ The service also listens to the kernel's memory pressure through a trigger on `/
 
 | Method | Does |
 | --- | --- |
-| `Change(id, {"limits": …})` | Sets a machine's memory, `shared`, `capped` or `reserved` with an amount in MB, and its processor limit |
+| `Change(id, {"limits": …})` | Sets a machine's memory, `shared`, `capped` or `reserved` with an amount in MB, while it's off, and its processor limit at any time |
 
 While an app watches, the service reads each running machine's CPU time and its anonymous and shared memory, leaving out page cache it shares with other machines, from its scope every few seconds and puts them in the machine's `usage`.
 
 ## Sleep, snapshots and copies
 
-Sleeping pauses the machine and saves its memory and devices to one file with QEMU's mapped-ram format over several channels, then stops it. Waking starts QEMU waiting for that file, loads it and carries on, in about a second. Snapshots of a running machine do the same without stopping it, and a fork of a running machine is a snapshot that becomes a sleeping machine of its own.
+Sleeping pauses the machine and saves its memory and devices to one file with QEMU's mapped-ram format over several channels, then stops it. Waking starts QEMU waiting for that file, loads it and carries on, in about a second. Memory only loads into the hardware it was saved on, so the version of QEMU's machine type, the processors, the memory a machine started with and its graphics are written next to it, in `sleep-setup.toml`, and waking uses those rather than the machine's current settings. A machine that slept through an update of QEMU, or a snapshot from before you changed the memory limit, still wakes. Snapshots of a running machine do the same without stopping it, and a fork of a running machine is a snapshot that becomes a sleeping machine of its own.
+
+A machine that starts fresh every time runs on `run.qcow2`, an overlay over its own drive that goes when it shuts down. Windows installs onto the machine's own drive first and starts fresh from the next start on. Copies and snapshots of a machine take every drive in its folder that the copied one grows from, so deleting the original never breaks them.
 
 ## Luft machines
 
 A machine made from a Luft image doesn't install anything when it's made. The first machine of an image installs it once: a helper machine started from the image's own kernel runs the image's installer onto an empty drive, with an account whose password the machine shows. Later machines grow from that drive.
 
-Then the service boots the installed system once, waits until the desktop is up and signed in, and saves it as it runs into a warm template. A machine made from a template maps the template's memory privately and only loads its devices, so it is at its desktop in a few seconds and shares every page it doesn't change. A machine stays on the template until its memory limit changes.
+Then the service boots the installed system once, types the account's password at the login screen, waits until the desktop is up, and saves it as it runs into a warm template. If the desktop doesn't come up, there's no template and machines of that image start from cold. A machine made from a template maps the template's memory privately and only loads its devices, so it is at its desktop in a few seconds and shares every page it doesn't change. A template is made for one amount of memory, number of processors and version of QEMU's machine type. A machine starts from it only while its own drive is still the template's: on its first start, or on every start when it starts fresh every time.
 
 The guest agent, `luft-guest`, is in every Luft image and only starts inside a virtual machine. It listens on vsock port 7100 and runs commands, copies files and opens a virtio port once the desktop is up, which is how the service knows a machine is ready. The host proves itself with a token it gives the machine through QEMU's firmware configuration each time the machine starts or wakes.
 
 ## Windows machines
 
-A Windows machine installs itself. When it's made, the service downloads Windows 11 from Microsoft's download page, the way the page itself does in a browser, in the language Luft is set to, or uses a disc you chose. Alongside, it downloads Fedora's virtio-win drivers at a version whose checksum it knows. Both stay in `~/.cache/luft-machines`, so later machines download nothing, and an earlier Windows disc is used when Microsoft won't hand out a new one.
+A Windows machine installs itself. When it's made, the service downloads Windows 11 from Microsoft's download page, the way the page itself does in a browser, in the language Luft is set to, or uses a disc you chose. Alongside, it downloads Fedora's virtio-win drivers at a version whose checksum it knows. Both stay in `~/.cache/luft-machines`, so later machines download nothing, and an earlier Windows disc is used when Microsoft won't hand out a new one. Two machines that need the same file share one download, deleting a machine stops its own, and a download that was cut off goes on only if the server still has the same file.
 
 The service then builds a small install disc: an answer file, the drivers in the folder Windows Setup loads them from, and what first sign-in installs. The answer file partitions the drive, picks Windows 11 Pro, skips every setup screen and the network requirement, turns off advertising, suggestions and telemetry as far as Windows allows, and makes a local administrator named after your account that signs in by itself. Language, formats, keyboard layouts and time zone are Luft's. At first sign-in it installs the virtio guest tools, QEMU's guest agent and `luft-guest-windows`, and turns off hibernation and sleep, which the machine's own sleep replaces. Once the guest agent answers, Windows is installed and both discs are gone.
 
@@ -124,4 +128,4 @@ Each window is a toplevel whose content is a subsurface, with a few transparent 
 
 ## Agents
 
-Anything that isn't Terrarium or the desktop counts as an agent, and apps in a sandbox can't reach the service at all. A machine an agent makes is that agent's: it may drive, change and delete it without asking. Stopping, deleting, changing, restoring, running commands in or seeing the screen of one of your machines needs you to approve it. luft asks the desktop, which shows what the agent asked for and, once you approve, calls `Grant` for exactly that one call from that program, valid for two minutes.
+Anything that isn't Terrarium or the desktop counts as an agent, and apps in a sandbox can't reach the service at all. A machine an agent makes is that agent's: it may drive, change and delete it without asking. Stopping, deleting, changing, restoring or copying one of your machines, running a command, reading or writing a file or opening an app in it, and seeing its screen each need you to approve them. luft asks the desktop, which shows what the agent asked for and, once you approve, calls `Grant` for exactly that one call from that program, valid for two minutes. For a command, that covers its arguments, the account it runs as, its folder and its environment.

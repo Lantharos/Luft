@@ -128,15 +128,12 @@ fn explain(handle: &Handle, problem: &Problem) {
 }
 
 fn converse(handle: &Handle, request: &Request) -> Option<Reply> {
-    service::converse(request, |reply| match reply {
+    service::converse(request, handle.has_data(METHOD), |reply| match reply {
         Reply::Ask(asked) => {
             let (text, visible) = question(*asked);
             handle.ask(text, visible)
         }
-        Reply::Tell(told) => {
-            handle.tell(notice(*told), false);
-            Some(Vec::new())
-        }
+        Reply::Tell(told) => handle.tell(notice(*told), false).then(Vec::new),
         _ => Some(Vec::new()),
     })
 }

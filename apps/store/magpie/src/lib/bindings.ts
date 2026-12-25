@@ -68,6 +68,12 @@ export const commands = {
 		path: string,
 	}, options?: CallOptions) => invoke<App[]>("other_apps", params, options),
 	places: (options?: CallOptions) => invoke<Location[]>("places", {}, options),
+	readSubtitles: (params: {
+		request: number,
+		path: string,
+		id: string,
+		position: number,
+	}, options?: CallOptions) => invoke<null>("read_subtitles", params, options),
 	requestThumbnails: (params: {
 		paths: string[],
 		size: ThumbnailSize,
@@ -86,10 +92,9 @@ export const commands = {
 		path: string,
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("show_in_folder", params, options),
-	subtitleCues: (params: {
-		path: string,
-		id: string,
-	}, options?: CallOptions) => invoke<Cue[]>("subtitle_cues", params, options),
+	stopSubtitles: (params: {
+		request: number,
+	}, options?: CallOptions) => invoke<null>("stop_subtitles", params, options),
 	videoInfo: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<VideoInfo>("video_info", params, options),
@@ -105,6 +110,7 @@ export const events = {
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
 	magpieFolder: (callback: (payload: Listing) => void) => listen<Listing>("magpie.folder", callback),
 	magpieMedia: (callback: (payload: MediaAction) => void) => listen<MediaAction>("magpie.media", callback),
+	magpieSubtitles: (callback: (payload: SubtitlesFound) => void) => listen<SubtitlesFound>("magpie.subtitles", callback),
 	magpieThumbnails: (callback: (payload: ThumbnailBatch) => void) => listen<ThumbnailBatch>("magpie.thumbnails", callback),
 };
 
@@ -300,6 +306,12 @@ export type SubtitleTrack = {
 	label: string | null,
 	language: string | null,
 	path: string | null,
+};
+
+export type SubtitlesFound = {
+	request: number,
+	cues: Cue[],
+	done: boolean,
 };
 
 export type Tags = {

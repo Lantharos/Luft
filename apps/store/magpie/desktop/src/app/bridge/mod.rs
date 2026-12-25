@@ -92,9 +92,23 @@ fn register_media(window: SabineWindow, state: &MagpieState) -> SabineWindow {
         .command("video_info", |Path { path }| {
             Ok(video::info(FilePath::new(&path)))
         })
-        .command("subtitle_cues", |Subtitles { path, id }| {
-            video::cues(FilePath::new(&path), &id)
+        .with("read_subtitles", state, |state, wanted: Subtitles| {
+            state.subtitles.read(
+                wanted.request,
+                wanted.path.into(),
+                wanted.id,
+                wanted.position,
+            );
+            Ok(())
         })
+        .with(
+            "stop_subtitles",
+            state,
+            |state, SubtitleRequest { request }| {
+                state.subtitles.stop(request);
+                Ok(())
+            },
+        )
         .with_async(
             "media_update",
             state,

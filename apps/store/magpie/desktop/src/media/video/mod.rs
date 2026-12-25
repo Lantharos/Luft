@@ -1,6 +1,7 @@
 mod external;
 mod matroska;
 mod mp4;
+mod reader;
 
 use std::path::Path;
 
@@ -10,6 +11,8 @@ use specta::Type;
 
 use crate::folder::kinds::extension;
 use crate::l10n::L10N;
+use reader::Found;
+pub use reader::{SubtitleReader, SubtitlesFound};
 
 #[derive(Serialize, Default, Type)]
 pub struct VideoInfo {
@@ -26,7 +29,7 @@ pub struct SubtitleTrack {
     path: Option<String>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Clone, Serialize, Type)]
 pub struct Cue {
     start: f64,
     end: f64,
@@ -55,11 +58,19 @@ pub fn info(path: &Path) -> VideoInfo {
     info
 }
 
-pub fn cues(path: &Path, id: &str) -> Result<Vec<Cue>, String> {
+fn cues(path: &Path, id: &str, position: f64, found: &mut Found) -> Result<(), String> {
     let unknown = || t!(L10N, "magpie-video-unknown-track");
     match id.split_once(':') {
-        Some(("mkv", track)) => matroska::cues(path, track.parse().map_err(|_| unknown())?),
-        Some(("mp4", track)) => mp4::cues(path, track.parse().map_err(|_| unknown())?),
-        _ => Err(unknown()),
+        Some(("mkv", track)) => {
+            matroska::Subtitles::open(path, track.parse().map_err(|_| unknown())?)?
+                .read(position, found);
+        }
+        Some(("mp4", track)) => {
+            mp4::cues(path, track.parse().map_err(|_| unknown())?)?
+                .into_iter()
+                .for_each(|cue| found.push(cue));
+        }
+        _ => return Err(unknown()),
     }
+    Ok(())
 }

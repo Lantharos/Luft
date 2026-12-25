@@ -8,6 +8,7 @@ use specta::Type;
 use crate::app::events::THUMBNAILS_READY;
 use crate::folder::FolderWatcher;
 use crate::launch;
+use crate::media::video::SubtitleReader;
 use crate::mpris::Mpris;
 
 #[derive(Clone)]
@@ -16,6 +17,7 @@ pub struct MagpieState {
     pub thumbnails: Thumbnails,
     pub folders: FolderWatcher,
     pub mpris: Mpris,
+    pub subtitles: SubtitleReader,
     launch_paths: Arc<Vec<String>>,
 }
 
@@ -34,6 +36,7 @@ impl MagpieState {
             thumbnails: Thumbnails::new(crate::APP_ID, events.clone(), THUMBNAILS_READY),
             folders: FolderWatcher::new(events.clone()),
             mpris: Mpris::new(events.clone()),
+            subtitles: SubtitleReader::new(events.clone()),
             launch_paths: Arc::new(launch::resolve(&Activation::current_process())),
             events,
         }

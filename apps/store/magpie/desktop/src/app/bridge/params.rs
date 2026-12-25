@@ -27,8 +27,15 @@ pub struct ThumbnailRequest {
 
 #[derive(Deserialize, Type)]
 pub struct Subtitles {
+    pub request: u32,
     pub path: String,
     pub id: String,
+    pub position: f64,
+}
+
+#[derive(Deserialize, Type)]
+pub struct SubtitleRequest {
+    pub request: u32,
 }
 
 #[derive(Deserialize, Type)]

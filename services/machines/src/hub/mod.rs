@@ -103,6 +103,8 @@ impl Hub {
     }
 
     /// Reads the machines kept on disk, and takes up those still running.
+    /// One whose memory is saved can't have run since, so a QEMU left from
+    /// putting it to sleep or waking it goes and it sleeps on.
     pub async fn load(self: &Arc<Self>) -> Result<()> {
         files::drive_folder(&self.paths.machines())?;
         std::fs::create_dir_all(self.paths.run(""))?;
@@ -138,10 +140,12 @@ impl Hub {
             }
             let run = self.paths.run(&id);
             match Run::attach(&run).await {
-                Ok(attached) => lifecycle::adopt(self, &id, attached).await,
-                Err(_) => {
-                    let _ = files::remove(&run);
+                Ok(left) if state == State::Asleep => {
+                    left.discard(&self.bus, &id).await;
+                    files::remove(&run)?;
                 }
+                Ok(attached) => lifecycle::adopt(self, &id, attached).await,
+                Err(_) => files::remove(&run)?,
             }
         }
         Ok(())

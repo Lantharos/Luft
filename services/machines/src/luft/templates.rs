@@ -147,7 +147,7 @@ async fn capture(
         anyhow::Ok(true)
     }
     .await;
-    run.quit().await?;
+    run.discard(&hub.bus, &format!("template-{key}")).await;
     files::remove(&dir)?;
     captured
 }

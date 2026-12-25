@@ -214,6 +214,15 @@ impl Run {
         Ok(())
     }
 
+    /// Ends a machine nobody follows, killing it when QEMU doesn't answer,
+    /// and waits until its scope is gone.
+    pub async fn discard(&self, bus: &Connection, id: &str) {
+        if self.quit().await.is_err() || *self.alive.borrow() {
+            let _ = process::kill(bus, id).await;
+        }
+        let _ = process::gone(bus, id).await;
+    }
+
     async fn migrate(&self, capabilities: &[(&str, bool)], channels: bool) -> Result<()> {
         let capabilities: Vec<Value> = capabilities
             .iter()

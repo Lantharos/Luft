@@ -88,8 +88,11 @@ impl Store {
     fn open_decoded(&mut self) -> Result<(), String> {
         let before: Vec<Sound> = self.library.sounds().cloned().collect();
         for sound in &before {
-            if self.open_pcm(sound.id) != Some(sound.frames) {
-                let _ = self.decode_again(sound.id);
+            match self.stored_pcm(sound.id) {
+                Some((pcm, frames)) if frames == sound.frames => self.keep(sound.id, pcm, frames),
+                _ => {
+                    let _ = self.decode_again(sound.id);
+                }
             }
         }
         if self.library.sounds().eq(&before) {
@@ -98,23 +101,34 @@ impl Store {
         self.save()
     }
 
-    /// Makes a sound playable and gives how many frames it has.
-    fn open_pcm(&mut self, id: SoundId) -> Option<u32> {
+    /// A sound as it was decoded before, and how many frames that has.
+    fn stored_pcm(&self, id: SoundId) -> Option<(Pcm, u32)> {
         let pcm = Pcm::open(&self.pcm_path(id)).ok()?;
         let frames = frames(pcm.samples()).ok()?;
-        self.library.sound_mut(id)?.fit(frames);
-        self.decoded.insert(id, Arc::new(pcm));
-        Some(frames)
+        Some((pcm, frames))
+    }
+
+    /// Makes a sound playable.
+    fn keep(&mut self, id: SoundId, pcm: Pcm, frames: u32) {
+        if let Some(sound) = self.library.sound_mut(id) {
+            sound.fit(frames);
+            self.decoded.insert(id, Arc::new(pcm));
+        }
+    }
+
+    fn open_pcm(&mut self, id: SoundId) -> Result<(), String> {
+        let (pcm, frames) = self
+            .stored_pcm(id)
+            .ok_or_else(|| t!(L10N, "error-unreadable"))?;
+        self.keep(id, pcm, frames);
+        Ok(())
     }
 
     fn decode_again(&mut self, id: SoundId) -> Result<(), String> {
-        self.decoded.remove(&id);
         let sound = self.library.sound(id).ok_or_else(sound_gone)?;
         let samples = decode::decode(&self.file_path(&sound.file))?;
         pcm::write(&self.pcm_path(id), &samples).map_err(failed)?;
         self.open_pcm(id)
-            .map(drop)
-            .ok_or_else(|| t!(L10N, "error-unreadable"))
     }
 
     fn pcm_path(&self, id: SoundId) -> PathBuf {
@@ -271,8 +285,7 @@ impl Store {
         self.library.boards.push(board);
         self.save()?;
         for sound in sounds {
-            self.open_pcm(sound)
-                .ok_or_else(|| t!(L10N, "error-unreadable"))?;
+            self.open_pcm(sound)?;
         }
         Ok(id)
     }

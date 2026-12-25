@@ -214,3 +214,12 @@ async fn a_sync_that_began_before_a_change_does_not_undo_it() {
     assert_eq!(desk.event(shown.start).title, "Daily");
     assert!(server.shelves().text(STANDUP).contains("SUMMARY:Daily\r\n"));
 }
+
+#[tokio::test]
+async fn a_sync_says_whether_the_desktop_has_to_look_again() {
+    let (server, desk, _) = with_standup().await;
+    assert!(!sync::sync_account(&desk.hub, "ada").await.unwrap());
+    let renamed = WEEKLY.replace("Standup", "Daily");
+    server.shelves().write(STANDUP, &renamed);
+    assert!(sync::sync_account(&desk.hub, "ada").await.unwrap());
+}

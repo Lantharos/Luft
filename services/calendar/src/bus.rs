@@ -230,7 +230,7 @@ impl Calendars {
         let read = sync::subscription(&self.hub, &id).await;
         {
             let mut state = self.hub.state();
-            let saved = read.and_then(|()| {
+            let saved = read.and_then(|_| {
                 self.hub.choose(&mut state, |settings| {
                     settings.subscriptions.push(Subscription {
                         id: id.clone(),

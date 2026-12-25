@@ -79,6 +79,15 @@ impl Objects {
         self
     }
 
+    pub fn same_events(&self, other: &Self) -> bool {
+        self.objects.len() == other.objects.len()
+            && self
+                .objects
+                .iter()
+                .zip(&other.objects)
+                .all(|(own, other)| own.href == other.href && own.data.text == other.data.text)
+    }
+
     /// What's written once `new` is in place of the object at `href`, without a
     /// tag because the calendar changes where it came from too.
     pub fn with(&self, href: &str, new: Option<&Object>) -> serde_json::Result<Vec<u8>> {

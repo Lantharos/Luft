@@ -105,7 +105,7 @@ fn load(paths: &Paths) -> Result<State> {
         {
             calendars.push(Calendar::new(
                 subscribed(&subscription.id, &subscription.url),
-                Objects::default(),
+                cached(&paths.contents(&subscription.id)),
             ));
         }
     }
@@ -188,11 +188,14 @@ impl Hub {
         }
     }
 
-    /// Drops the calendars that are `gone` from their accounts, with what's cached of them.
-    pub fn forget(&self, state: &mut State, gone: impl Fn(&Calendar) -> bool) {
+    /// Drops the calendars that are `gone` from their accounts, with what's cached of them, and
+    /// says whether there were any.
+    pub fn forget(&self, state: &mut State, gone: impl Fn(&Calendar) -> bool) -> bool {
+        let before = state.calendars.len();
         for calendar in state.calendars.extract_if(.., |calendar| gone(calendar)) {
             files::remove(&self.paths.contents(calendar.id()));
         }
+        state.calendars.len() < before
     }
 
     /// Adds a calendar that's only on this computer and returns its id.

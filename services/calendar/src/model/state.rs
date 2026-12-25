@@ -28,7 +28,7 @@ pub enum Origin {
 
 /// A calendar as its service describes it, kept so calendars show before the
 /// service answers.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Known {
     pub id: String,
     pub origin: Origin,
@@ -72,6 +72,20 @@ impl Calendar {
             Origin::Account { account, .. } => Some(account),
             _ => None,
         }
+    }
+
+    /// Sets or clears what stands in its way, and says whether that's news.
+    pub fn set_problem(&mut self, problem: Option<String>) -> bool {
+        let news = self.problem != problem;
+        self.problem = problem;
+        news
+    }
+
+    /// Takes what it holds now where it comes from, and says whether its events differ.
+    pub fn refresh(&mut self, fresh: Objects) -> bool {
+        let news = !fresh.same_events(&self.contents);
+        self.contents = fresh;
+        news
     }
 
     /// The object that holds the event its calendar knows by `uid`.

@@ -29,7 +29,7 @@ pub fn undo(context: &Context) -> Result<(), String> {
     context.progress(Stage::Removing, 0, STEPS);
     if let Some(number) = boot_entry {
         forget_boot_next(number)?;
-        entries::remove(&Efivars, &[number])?;
+        entries::remove_made(&Efivars, number)?;
         Made::update(|made| made.boot_entry = None)?;
     }
     context.progress(Stage::Removing, 1, STEPS);

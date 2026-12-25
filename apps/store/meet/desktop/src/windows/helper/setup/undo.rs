@@ -31,7 +31,7 @@ pub fn undo(context: &Context) -> Result<(), String> {
     let drive = windows_drive::find()?;
     let found = state::find(&storage.all_partitions()?);
     if let Some(number) = found.boot_entry {
-        start_entries::remove(&[number])?;
+        start_entries::remove_made(number)?;
         record::set_boot_entry(None)?;
     }
     give_back(context, &storage, &drive, &found.made)

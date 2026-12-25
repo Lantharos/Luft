@@ -58,6 +58,14 @@ pub fn starts(option: &[u8], partition: &Partition, loader: &str) -> bool {
             .any(|window| window == path.as_slice())
 }
 
+/// Whether Meet Luft made this entry, rather than another system that has since
+/// taken its number.
+pub fn ours(option: &[u8]) -> bool {
+    option
+        .get(6..)
+        .is_some_and(|rest| rest.starts_with(&utf16_with_nul(DESCRIPTION)))
+}
+
 #[cfg(any(windows, test))]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Decoded {

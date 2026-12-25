@@ -129,7 +129,7 @@ fn rebuild(
         .ok_or_else(|| t!(L10N, "drive-live-no-volume"))?;
     let logs = KeptLogs::take(&live)?;
     context.progress(Stage::Partitioning, 0, 2);
-    start_entries::remove(&[handoff.boot_entry])?;
+    start_entries::remove_made(handoff.boot_entry)?;
     record::set_boot_entry(None)?;
     for partition in old {
         storage.delete(&storage.refreshed(partition)?)?;

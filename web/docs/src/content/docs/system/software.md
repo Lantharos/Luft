@@ -74,7 +74,7 @@ System packages don't run in a sandbox, so they have full access already. Settin
 
 ## AppImages
 
-Open an `.AppImage` file and Schelf offers to install it. It keeps it out of your folders, in `~/.local/share/luft/appimages`, and adds it to Gust with its own icon, so it opens like any other app. AppImages you set up earlier with other tools, such as Gear Lever, are picked up too.
+Open an `.AppImage` file and Schelf offers to install it. It keeps it out of your folders, in `~/.local/share/luft/appimages`, and adds it to Start with its own icon, so it opens like any other app. AppImages you set up earlier with other tools, such as Gear Lever, are picked up too.
 
 AppImages run in a sandbox, like Flatpak apps:
 
@@ -87,13 +87,13 @@ An AppImage that closes right after it starts, or looks for a USB or serial devi
 
 ## Apps from archives
 
-Some apps, such as VS Code, Discord or the JetBrains IDEs, come as an archive with the app's folder inside. Open the archive in Rover and, when the folder holds an app, Schelf offers to install it. The folder moves to `~/.local/share/luft/programs` and the app joins Gust with its icon. It runs as you, outside any sandbox, like a program you start yourself, and doesn't update by itself: installing a newer folder replaces the old one.
+Some apps, such as VS Code, Discord or the JetBrains IDEs, come as an archive with the app's folder inside. Open the archive in Rover and, when the folder holds an app, Schelf offers to install it. The folder moves to `~/.local/share/luft/programs` and the app joins Start with its icon. It runs as you, outside any sandbox, like a program you start yourself, and doesn't update by itself: installing a newer folder replaces the old one.
 
 ## Apps from .deb files
 
 Some apps only come as a `.deb` file, made for Debian and Ubuntu. Open one and Schelf first looks for the same app on Flathub: when it's there, **Install from Flathub** is the better way, sandboxed and keeping itself up to date.
 
-Otherwise, **Install the .deb anyway** installs it into Ubuntu 26.04, kept in your account in `~/.local/share/luft/ubuntu`, along with the Ubuntu software it needs. The first one downloads Ubuntu from Ubuntu's own servers, a few hundred megabytes, and only uses it once it matches what Ubuntu signed. The app gets a place in Gust with its own icon and opens as quickly as any other, and links it opens go to your browser.
+Otherwise, **Install the .deb anyway** installs it into Ubuntu 26.04, kept in your account in `~/.local/share/luft/ubuntu`, along with the Ubuntu software it needs. The first one downloads Ubuntu from Ubuntu's own servers, a few hundred megabytes, and only uses it once it matches what Ubuntu signed. The app gets a place in Start with its own icon and opens as quickly as any other, and links it opens go to your browser.
 
 - It isn't sandboxed: it can read and change everything in your home folder, as it would on Ubuntu. The rest of the computer is at `/run/host`, and `flatpak-spawn --host` runs a command there.
 - Packages that add their maker's software source when installed, as many do, get updates in Schelf. Others stay at their version until you open a newer file.
@@ -173,13 +173,13 @@ Programs you install by hand, or with an install script such as `curl … | sh`,
 
 ## App names and icons
 
-Any installed app can have a name and an icon of your own. Open the app in Schelf and choose **Rename** next to **Name**; the new name shows in Gust, search, the taskbar and the Luft apps, and an empty name brings back the app's own.
+Any installed app can have a name and an icon of your own. Open the app in Schelf and choose **Rename** next to **Name**; the new name shows in Start, search, the taskbar and the Luft apps, and an empty name brings back the app's own.
 
 Choose **Change** next to **Icon** to pick a PNG or SVG image. Luft draws the glyph that the Tinted, Clear and Monochrome icon styles use from it, or you can choose **Change** next to **Symbolic icon** to give it an SVG of your own. **Reset** puts back the icons the app came with. App updates don't replace any of this: names are kept in `~/.local/share/luft/app-names`, icons in `~/.local/share/luft/app-icons` and symbolic icons in `~/.local/share/icons/hicolor/symbolic/apps`.
 
 ## Starting apps when you sign in
 
-Settings, under Apps, starts the apps you add to its startup list each time you sign in, the way each app asks to be started then, such as without a window. An app in the list starts the same way its icon in Gust does, even after an update, a move or a change to its sandbox, and turning it off stays off. Removing an app, of any kind, takes it out of the list too.
+Settings, under Apps, starts the apps you add to its startup list each time you sign in, the way each app asks to be started then, such as without a window. An app in the list starts the same way its icon in Start does, even after an update, a move or a change to its sandbox, and turning it off stays off. Removing an app, of any kind, takes it out of the list too.
 
 ## Fonts and cursors
 

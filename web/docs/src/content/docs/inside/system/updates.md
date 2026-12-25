@@ -34,7 +34,7 @@ What's new comes from the image's `com.lantharos.release-notes` label, or, when 
 Changing the image needs root, so Settings and Schelf go through `updater` (`com.lantharos.Updater1`, in `services/updater`), a small service started on demand that runs `bootc`. Its sandbox only keeps it away from home folders, kernel modules and logs, since bootc mounts the boot partitions and writes the system's deployments.
 
 - **Finding.** The updater asks the registry for the image's layers with `skopeo` and compares them with every version on the computer, so checking needs no rights and Settings can show how much a download takes.
-- **Staging.** `Download` runs `bootc upgrade --download-only`. A staged update stays locked until Kestrel's restart and power off dialog calls `Apply`, so leaving the box there unticked simply doesn't install it.
+- **Staging.** `Download` runs `bootc upgrade --download-only`. A staged update stays locked until Roof's restart and power off dialog calls `Apply`, so leaving the box there unticked simply doesn't install it.
 - **Going back.** `Rollback` makes the previous version start next time. Calling it again stays on the current one.
 - **Switching images.** `SwitchVariant` runs `bootc switch` to the other image on the same channel and version, derived from the reference the system follows, so `:1-nightly` becomes `:1-nightly-nvidia` and `:1.1` becomes `:1.1-nvidia`.
 

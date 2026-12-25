@@ -85,7 +85,7 @@ fn failed(error: impl std::fmt::Display) -> String {
     error.to_string()
 }
 
-/// Lists the app among those with notification settings, as Kestrel does when it first hears from it.
+/// Lists the app among those with notification settings, as the desktop does when it first hears from it.
 fn remember(settings: &AppSettings) -> Result<(), String> {
     settings
         .options

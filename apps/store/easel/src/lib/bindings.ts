@@ -29,6 +29,8 @@ export const commands = {
 	chooseSave: (params: {
 		name: string,
 		folder?: string | null,
+		/**  The kinds of file it can become, the one it's named as first. */
+		extensions: string[],
 	}, options?: CallOptions) => invoke<string | null>("choose_save", params, options),
 	decodePicture: (params: {
 		path: string,

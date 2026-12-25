@@ -4,6 +4,9 @@ easel-dialog-open = Open
 easel-dialog-save = Save
 # The kinds of files offered in the Open dialog
 easel-dialog-filter = Pictures, PDFs and Easel documents
+# The kinds of files offered in the Save dialog; $kind is a format like PNG or SVG
+easel-dialog-documents = Easel documents
+easel-dialog-files = { $kind } files
 
 ## Problems
 

@@ -19,7 +19,7 @@ import { premultiplied } from '#lib/raster/color.js';
 import { StampPatch } from '#lib/tools/retouch/patch.svelte.js';
 import { Whiteboard } from '#lib/whiteboard/whiteboard.svelte.js';
 import { QuickEdit } from '#lib/quick/quick.svelte.js';
-import { exportGrid, formatOf } from '#lib/files/export.js';
+import { exportGrid, EXTENSIONS, formatOf, FORMATS } from '#lib/files/export.js';
 import { recent } from './recent.svelte';
 import { templateObjects, type Template } from '#lib/board/templates.js';
 
@@ -224,7 +224,8 @@ export class App {
 		let path: string | null = original;
 		if (choice === 'copy' || !format) {
 			const kind = format ? extension(original) : 'png';
-			path = await commands.chooseSave({ name: `${baseName(original)} ${t('easel-edited')}.${kind}`, folder: original.slice(0, original.lastIndexOf('/')) }, CHOOSER);
+			const others = FORMATS.filter((other) => other !== formatOf(kind)).map((other) => EXTENSIONS[other]);
+			path = await commands.chooseSave({ name: `${baseName(original)} ${t('easel-edited')}.${kind}`, folder: original.slice(0, original.lastIndexOf('/')), extensions: [kind, ...others] }, CHOOSER);
 		}
 		if (!path) return false;
 		const target = path;
@@ -280,9 +281,8 @@ export class App {
 		}
 		let path = screen.path;
 		if (as || !path) {
-			path = await commands.chooseSave({ name: `${screen.name}.easel`, folder: this.pictures }, CHOOSER);
+			path = await commands.chooseSave({ name: `${screen.name}.easel`, folder: this.pictures, extensions: ['easel'] }, CHOOSER);
 			if (!path || this.screen !== screen) return false;
-			if (!path.endsWith('.easel')) path += '.easel';
 		}
 		const target = path;
 		this.#saving = this.#saving.then(() => this.#write(screen, target));

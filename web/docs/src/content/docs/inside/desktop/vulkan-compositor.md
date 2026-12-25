@@ -80,6 +80,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - Keyboard repeat follows the delay and interval in Settings. Apps receive the rate in repeats per second, or zero when repeat is off. A nested session takes its repeat settings from the host.
 - Touchscreens touch the window under the finger, on the built-in display when there is one.
 - Keys follow the layouts, model and layout options picked in Settings, and change as soon as those do. Num Lock and Caps Lock stay as they were when the layouts change, and `numlock-state` in `org.gnome.desktop.peripherals.keyboard`, when it's set, turns Num Lock on or off.
+  - Kestrel watches `~/.config/xkb/symbols`, so saving a custom layout that's in use changes the keys right away.
   - The shell switches layouts and IBus input methods through `kestrel_input_sources_v1`.
   - While the screen is locked or a password field has the focus, only layouts are offered.
   - Nested, Kestrel reads the keys itself, so layouts switch there too.
@@ -108,11 +109,12 @@ The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm ab
 
 ## What apps get
 
-- Surfaces with shared-memory and dmabuf buffers, explicit and implicit sync, subsurfaces, viewports, fractional scale and content types.
-- xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further.
+- Surfaces with shared-memory and dmabuf buffers, explicit and implicit sync, subsurfaces, viewports, fractional scale, buffer transforms and content types.
+- xdg-shell windows and popups. Popups keep 8px from the screen's edges and move in step with the frame that resizes them. The click that dismisses a popup goes no further. A popup can take the keyboard when it answers its app's latest key press, click, tap or shortcut, or when its app is under the pointer or has the focus.
+- Dialogs shown by another program, such as the file chooser, sit over the app's window through `zxdg_exporter_v2` and `zxdg_importer_v2`. When the app's window closes, the dialog's program is told and the dialog stays open on its own.
 - Pointer, keyboard, touch, and touchpad swipes, pinches and holds. Also cursor shapes, pointer locking, confining, relative motion and warping.
 - Pens on drawing tablets and screens through `zwp_tablet_v2`, with pressure, tilt and the eraser end. Tablet pads send buttons, rings and strips. Apps without it get the pen as a pointer, its tip as the left button.
-- The clipboard and drag and drop between apps and onto the shell, with copy, move and ask actions. Selecting text does not publish it to other apps.
+- The clipboard and drag and drop between apps and onto the shell, with copy, move and ask actions, using the pointer or a finger. Selecting text does not publish it to other apps.
 - Frame timing through `wp_presentation`, `wp_fifo_v1` and `wp_commit_timing_v1`.
 - Display arrangement through `wlr-output-management`, and each display's place through `xdg-output`.
 - Idle notifications through `ext_idle_notify_v1`, timed from the last input. An idle inhibitor on a shown surface holds them off, and so does an app keeping the session awake through the session manager. Sandboxed apps wait at least ten seconds.
@@ -125,7 +127,7 @@ The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm ab
 - [Alerts](/build/alerts/) through `kestrel-alert-v1`, which Kestrel hands to the shell to draw. Alerts shown before their window appears, or after it closes, open on their own.
 - The bell through `xdg_system_bell_v1` and from X11 apps through XKB, which the shell plays as `dialog-error` while event sounds and `audible-bell` are on. With `visual-bell` on, Kestrel also darkens the whole screen for a moment, or with `visual-bell-type` set to `frame-flash` just the window that rang. A bell within half a second of the last one doesn't flash again, and one within three seconds flashes once instead of twice.
 - Kestrel pings a window through `xdg_wm_base` or `_NET_WM_PING` when it's focused, clicked, pointed at or asked to close. A window that hasn't answered within five seconds counts as not responding until it answers, and asking to wait checks again five seconds later.
-- Windows come forward through `xdg-activation-v1` only with a token made for the latest key press or click; otherwise they ask for attention. The shell can always give the keyboard to one of its own layer surfaces this way, as the taskbar does for an alert without a window.
+- Windows come forward through `xdg-activation-v1` only with a token made for the latest key press, click or tap; otherwise they ask for attention. The shell can always give the keyboard to one of its own layer surfaces this way, as the taskbar does for an alert without a window.
   - An app launched with a token that names it counts as starting until a window of it appears or 15 seconds pass.
   - Meanwhile the pointer shows it's busy.
 - Text input through `zwp_text_input_v3`, input methods through `zwp_input_method_v2`, and on-screen keyboards through `zwp_virtual_keyboard_v1`.
@@ -137,6 +139,7 @@ The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm ab
 - X11 apps through Xwayland:
   - Xwayland starts when the first one connects and stops ten seconds after the last one leaves.
   - X11 windows share focus, stacking and the clipboard with Wayland windows. If an X11 selection owner disappears or stops sending data for 15 seconds, Kestrel ends the transfer.
+  - Files, text and anything else can be dragged between X11 and Wayland apps, copying or moving. Kestrel speaks XDND with the X11 side and `wl_data_device` with the Wayland side.
   - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and the `Xft` and `Xcursor` resources, which follow Settings as it changes. Windows that set no cursor of their own show the theme's arrow.
   - Kestrel merges `~/.Xresources` with the desktop font and cursor settings. It publishes the accessibility bus address on the root window and keeps GTK input methods, modules, contrast and font changes in sync through XSETTINGS.
   - X11 apps can use IBus through XIM. Kestrel starts the XIM server alongside Xwayland and closes both when the last app leaves.
@@ -159,7 +162,7 @@ Sandboxed apps don't see the protocols in [What the shell gets](#what-the-shell-
 
 These protocols are for the shell's own surfaces:
 
-- Layer-shell for panels and the wallpaper.
+- Layer-shell for panels and the wallpaper. A surface made without an output goes to the one the pointer is on each time it is shown, and an on-screen keyboard to the one with the text field.
 - Session locking through `ext-session-lock-v1`, which keeps the desktop out of sight and directs input to the lock screen.
   - The installed Roof shell can place the screenshot tool over the lock screen for the current lock. Only area and display captures are available there.
   - If the lock screen stops, its outputs stay a solid colour until a new one takes over.

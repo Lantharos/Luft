@@ -31,6 +31,8 @@ pub struct Space {
     pub stored: u64,
     /// The part of `stored` that stays in use until the whole copy is complete.
     pub kept: u64,
+    /// The part of `stored` that stays in use even then, because something else shares it.
+    pub outside: u64,
     /// The largest file that can be emptied once it's copied.
     pub largest: u64,
     metadata: u64,
@@ -109,6 +111,7 @@ impl Tally {
         self.space.data += other.space.data;
         self.space.stored += other.space.stored;
         self.space.kept += other.space.kept;
+        self.space.outside += other.space.outside;
         self.space.largest = self.space.largest.max(other.space.largest);
         self.space.metadata += other.space.metadata;
         self.space.extents += other.space.extents;
@@ -125,9 +128,11 @@ impl Tally {
                 .min(uses[0].stored);
             self.space.extents += uses.len() as u64;
             self.space.stored += bytes;
-            if uses.iter().any(|used| !used.releasable)
-                || (uses.len() as u64) < shared.uses(uses[0].start)
-            {
+            let outside = (uses.len() as u64) < shared.uses(uses[0].start);
+            if outside {
+                self.space.outside += bytes;
+            }
+            if outside || uses.iter().any(|used| !used.releasable) {
                 self.space.kept += bytes;
             }
         }
@@ -245,6 +250,11 @@ impl Space {
         self.stored + self.metadata() + self.margin()
     }
 
+    /// How much more is in use once a copy has replaced the source.
+    fn growth(&self) -> u64 {
+        self.outside + self.metadata() + self.margin()
+    }
+
     /// The room for a copy that empties large files as soon as they're safe in it.
     pub fn least(&self, batch: u64) -> u64 {
         self.kept + self.metadata() + (self.largest + batch).max(3 * batch) + self.margin()
@@ -252,7 +262,7 @@ impl Space {
 }
 
 /// How many bytes more than `free` it takes to move homes one after another. Each is deleted
-/// once its copy is complete, and leaves only its larger metadata behind.
+/// once its copy is complete.
 fn short(homes: &[Space], free: u64) -> u64 {
     let mut short = 0;
     loop {
@@ -261,8 +271,8 @@ fn short(homes: &[Space], free: u64) -> u64 {
         let mut most = 0;
         for home in homes {
             let needed = grown + (home.whole() + RESERVE).min(home.least(batch));
-            most = most.max(needed + needed / 32);
-            grown += home.metadata();
+            most = most.max(needed + needed / 32 + RESERVE);
+            grown += home.growth();
         }
         if most <= free + short {
             return short;
@@ -304,6 +314,7 @@ mod tests {
             data: 600 * GIB,
             stored: 400 * GIB,
             kept,
+            outside: 10 * GIB,
             largest,
             metadata: GIB,
             extents: 2_000_000,

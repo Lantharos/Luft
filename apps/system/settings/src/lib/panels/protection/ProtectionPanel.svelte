@@ -38,7 +38,7 @@
 {:else if app.section === 'keyring'}
 	<KeyringPage {keyring} fingerprintReader={security.fingerprintReader} onclose={close} />
 {:else if remote.current && app.section === 'remote-login'}
-	<RemoteLoginPage {remote} current={remote.current} onclose={close} />
+	<RemoteLoginPage {remote} current={remote.current} privateHomes={security.trust?.disk.privateHomes} onclose={close} />
 {:else if app.section === 'sharing'}
 	<SharingPage onclose={close} />
 {:else if app.section === 'protections'}

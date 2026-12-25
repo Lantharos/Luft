@@ -84,6 +84,8 @@ Luft's defaults, `/etc/ssh/sshd_config.d/05-luft.conf`, come before Fedora's fil
 - no X11 forwarding, and connections that stop answering are ended after 3 minutes;
 - per-source penalties: an address that keeps failing is refused, even with the right key, for up to an hour.
 
+With [encrypted homes](/inside/security/encrypting/#signing-in), Wi-Fi passwords and other connection profiles are on the encrypted machine volume, so NetworkManager doesn't start before the first sign-in at the computer, and nothing can reach sshd until then.
+
 Who may sign in, and whether passwords are allowed, reach sshd through `/run/remoted/sshd.conf`, which `05-luft.conf` includes first and which is written from the choices whenever sshd starts or they change. With nobody allowed it says `DenyUsers *`. Turning anything on needs an administrator after a warning; turning things off doesn't.
 
 Keys are each account's own `~/.ssh/authorized_keys`. The service, which runs as root with only `CAP_SETUID` and `CAP_SETGID` and no network, edits that file on a thread switched to the caller's user and groups, so it can't touch anything the account couldn't. Only public keys are taken, checked by decoding them. Every SSH sign-in is announced as an urgent notification in every signed-in session, lock screen included. sshd itself is Fedora's.

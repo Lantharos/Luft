@@ -165,6 +165,8 @@ The first time a device connects, SSH shows a fingerprint and asks whether to tr
 
 Every time someone signs in over SSH, a notification says so, with the account and the other device's address, even during Do Not Disturb. **Signed in now** lists who's connected, and **Disconnect** ends a connection right away. Turning remote login off disconnects everyone.
 
+When [each person's home is encrypted](#device-encryption), the computer only goes online once someone has signed in on it after it started, and your keys are in your own home. So after every restart, sign in at the computer once before you connect. Signing out closes your home again, unless something of yours keeps running, while locking the screen doesn't.
+
 The page also chooses which accounts can sign in. Each one adds its own keys while signed in to it. Two more switches are there for when they're really needed, each with a warning and an administrator's password:
 
 - **Allow passwords** lets accounts sign in with their password as well. Anyone who knows or guesses it can then get in, so it's only for a device that can't use a key.

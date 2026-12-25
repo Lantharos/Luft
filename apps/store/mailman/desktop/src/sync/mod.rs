@@ -86,6 +86,7 @@ impl Engine {
         for account in self.shared.store.accounts().unwrap_or_default() {
             self.add(account);
         }
+        self.retry_outgoing();
         schedule::start(self.clone());
         network::start(self.clone());
     }
@@ -150,10 +151,14 @@ impl Engine {
         for running in self.running.lock().values() {
             running.refresh();
         }
+        self.retry_outgoing();
+        self.reschedule();
+    }
+
+    fn retry_outgoing(&self) {
         if let Err(error) = self.shared.store.retry_outgoing_now() {
             eprintln!("mailman: can't try sending again: {error}");
         }
-        self.reschedule();
     }
 
     pub fn set_watched(&self, watched: bool) {

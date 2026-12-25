@@ -2,6 +2,7 @@ import { t } from '@luft/i18n';
 import { isInside } from '@luft/ui';
 import { SvelteSet } from 'svelte/reactivity';
 import { commands } from '#lib/bindings.js';
+import { LONG_WORK } from '#lib/bridge/index.js';
 import type { NetworkAsk, NetworkLocation, NetworkPlace, PluggedDevice } from '#lib/bindings.js';
 import { settings } from '#lib/state/settings.svelte.js';
 import { addressName, normalizeAddress, sameAddress } from '../location/addresses';
@@ -86,7 +87,7 @@ export class NetworkState {
 	async #mount(uri: string) {
 		this.connecting.add(uri);
 		try {
-			const location = await commands.networkConnect({ uri });
+			const location = await commands.networkConnect({ uri }, LONG_WORK);
 			await this.load();
 			return location;
 		} catch (caught) {

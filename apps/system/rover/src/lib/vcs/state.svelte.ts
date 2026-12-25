@@ -1,6 +1,7 @@
 import { t } from '@luft/i18n';
 import { errorText, isInside } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
+import { LONG_WORK } from '#lib/bridge/index.js';
 import type { VcsFileStatus, VcsProject, VcsStatusEvent } from '#lib/bindings.js';
 import { settings } from '#lib/state/settings.svelte.js';
 import { absolutePath, relativePath } from '#lib/utils/paths.js';
@@ -126,7 +127,7 @@ export class VcsState {
 		const project = this.project;
 		if (!project) return;
 		await this.#run('save', async () => {
-			await commands.vcsSave({ root: project.root, message, files: files.map((path) => absolutePath(project.root, path)) });
+			await commands.vcsSave({ root: project.root, message, files: files.map((path) => absolutePath(project.root, path)) }, LONG_WORK);
 			this.saveDialogOpen = false;
 			this.lastResult = t('rover-vcs-committed');
 		});
@@ -136,7 +137,7 @@ export class VcsState {
 		const project = this.project;
 		if (!project) return;
 		await this.#run('sync', async () => {
-			await commands.vcsSync({ root: project.root });
+			await commands.vcsSync({ root: project.root }, LONG_WORK);
 			this.lastResult = t('rover-vcs-synced');
 
 		});

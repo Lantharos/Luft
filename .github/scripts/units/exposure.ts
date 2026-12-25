@@ -7,7 +7,6 @@ import type { Unit } from './units';
 const UNSAFE_ENVIRONMENT = join(import.meta.dir, '../../../packages/identity/unsafe.list');
 const SUBSTITUTIONS: Record<string, string> = {
 	bindir: '/usr/bin',
-	gjs: '/usr/bin/gjs',
 	libexecdir: '/usr/libexec',
 	pkgdatadir: '/usr/share/luft',
 	schemadir: '/usr/share/glib-2.0/schemas',

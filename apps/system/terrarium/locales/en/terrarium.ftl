@@ -74,6 +74,10 @@ terrarium-up-to-processors = { $count ->
 terrarium-disk = { $used } of { $size }
 # The button that takes a snapshot, under the row of snapshots.
 terrarium-snapshot-short = Snapshot
+# The button after the newest snapshots that shows every one.
+terrarium-snapshots-all = All
+terrarium-snapshots-title = Snapshots
+terrarium-done = Done
 terrarium-restore = Go back to this
 terrarium-delete-snapshot = Delete
 terrarium-take-over = Take over

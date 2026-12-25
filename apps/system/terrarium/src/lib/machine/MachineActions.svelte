@@ -68,6 +68,9 @@
 			<MenuItem onclick={() => act(() => commands.stop({ id, force: false }))}>{t('terrarium-shut-down')}</MenuItem>
 			<MenuItem onclick={() => act(() => commands.stop({ id, force: true }))}>{t('terrarium-turn-off')}</MenuItem>
 		{/if}
+		{#if state === 'stopping'}
+			<MenuItem onclick={() => act(() => commands.stop({ id, force: true }))}>{t('terrarium-turn-off')}</MenuItem>
+		{/if}
 		<MenuSeparator />
 		<MenuItem onclick={() => ask(() => dialogs.open({ kind: 'rename', machine }))}>{t('terrarium-rename')}</MenuItem>
 		{#if !isAgents(machine)}

@@ -7,6 +7,7 @@
 	import NameDialog from './NameDialog.svelte';
 	import NewMachineDialog from './NewMachineDialog.svelte';
 	import SettingsDialog from './SettingsDialog.svelte';
+	import SnapshotsDialog from './SnapshotsDialog.svelte';
 
 	let current = $derived(dialogs.current);
 </script>
@@ -27,6 +28,8 @@
 	/>
 {:else if current?.kind === 'settings'}
 	<SettingsDialog machine={current.machine} onclose={dialogs.close} />
+{:else if current?.kind === 'snapshots'}
+	<SnapshotsDialog id={current.id} onclose={dialogs.close} />
 {:else if current?.kind === 'turn-off'}
 	{@const { id, name } = current.machine}
 	<ConfirmDialog title={t('terrarium-turn-off-title', { name })} description={t('terrarium-turn-off-detail')} action={t('terrarium-turn-off')} danger run={async () => void (await commands.stop({ id, force: true }))} onclose={dialogs.close} />
